@@ -10,7 +10,8 @@ import FormalRV.Compile.Passes.Layout.LayoutMainM
 /-!
 # The layout rules over a family table allocate soundly
 
-The multi-family form of `FormalRV/Compile/Passes/Allocation/AllocationSound.lean`: the same lemmas over a family table.
+The multi-family form of `FormalRV/Compile/Passes/Allocation/AllocationSound.lean`: the same lemmas
+over a family table.
 
 `Allocation` states what the allocations of a printed program must satisfy.  This module proves that
 every program the layout rules `LayoutM.Lays fams πm ck` produce passes that walk, at every
@@ -30,8 +31,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL PLayout PFam FusedGate Trio phiF phiO phiL
-  toffPorts toffRecords toffV toffVLeaves toffGItems
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
+  PLayout PFam FusedGate Trio phiF phiO phiL toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
@@ -76,7 +78,7 @@ theorem portTarget_live {fams : List String} {env : Env} {Γ : LState} {L : Ledg
         · exfalso
           simp only [Env.ground] at hgf
           exact hfam _ hf hgf
-        · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using! hg) hgf
+        · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using hg) hgf
       · cases h
   | .port e kind :: ops, t, h => by
       simp only [portTargetM] at h
@@ -90,13 +92,14 @@ theorem portTarget_live {fams : List String} {env : Env} {Γ : LState} {L : Ledg
           have := hgood.ports s patch hs
           simp only [Env.ground, hlf, ite_true]
           exact this
-        · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using! hg) hgf
+        · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using hg) hgf
       · cases h
 
 /-! ## §6. Loops and cursors -/
 
 /-- The rules only move the physical cursor forward. -/
-theorem lays_phys {fams : List String} {ck : String → Nat} {πm : ProtocolM} {sums : String → Option GSum}
+theorem lays_phys {fams : List String} {ck : String → Nat} {πm : ProtocolM}
+    {sums : String → Option GSum}
     {C : IdxExpr} {F : List Fact} (env : Env) {Γ Γ' : LState} {v : VProg} {q : Prog}
     (h : Lays fams πm ck sums C F Γ v q Γ') : env.eval Γ.cur.phys ≤ env.eval Γ'.cur.phys := by
   induction h with
@@ -107,8 +110,8 @@ theorem lays_phys {fams : List String} {ck : String → Nat} {πm : ProtocolM} {
       omega
   | readout | readoutStore => exact le_refl _
   | fused | fusedH | fusedPair =>
-      simp only [LState.afterFusedM, Cursors.fused₄M, Cursors.fused₃M, Cursors.fused₂, Cursors.fused₁,
-        Cursors.advance, Env.eval_add]
+      simp only [LState.afterFusedM, Cursors.fused₄M, Cursors.fused₃M, Cursors.fused₂,
+        Cursors.fused₁, Cursors.advance, Env.eval_add]
       omega
   | ccz =>
       simp only [LState.afterCczM, cczPlanM, Cursors.fused₄M, Cursors.fused₃M, Cursors.fused₂,
@@ -164,8 +167,8 @@ def AllocSim (call : ACall) (C : IdxExpr) (bound : Nat) (F : List Fact) (Γ Γ' 
     (∀ x ∈ vbinders v, x ∉ vbelow R v) → FactsHold env F → env.eval C ≤ bound →
     ∀ L, Good env Γ L → ∃ L', allocBody call env q L = .ok L' ∧ Good env Γ' L' ∧ Grows L L'
 
-variable {fams R P} {π : Protocol} {ck : String → Nat} {πm : ProtocolM} {sums : String → Option GSum}
-  {call : ACall} {C : IdxExpr} {bound : Nat} {F : List Fact}
+variable {fams R P} {π : Protocol} {ck : String → Nat} {πm : ProtocolM}
+    {sums : String → Option GSum} {call : ACall} {C : IdxExpr} {bound : Nat} {F : List Fact}
 
 theorem allocSim_forRange {Γ Γb : LState} {v : String} {lo hi : IdxExpr} {b : VProg}
     {qb : Prog} {W : Cursors} {X X' : List Entry} {blk : Nat} (hvd : v ≠ rvDatabase)
@@ -239,7 +242,8 @@ end rules
 
 section rules2
 
-variable {fams : List String} {R : String → List String} {P : VarEnv} {π : Protocol} {ck : String → Nat} {πm : ProtocolM}
+variable {fams : List String} {R : String → List String} {P : VarEnv} {π : Protocol}
+    {ck : String → Nat} {πm : ProtocolM}
   {sums : String → Option GSum} {call : ACall} {C : IdxExpr} {bound : Nat} {F : List Fact}
 
 theorem allocSim_forDown {Γ Γb : LState} {v kv : String} {hi : IdxExpr} {b : VProg}
@@ -286,7 +290,8 @@ theorem allocSim_forDown {Γ Γb : LState} {v kv : String} {hi : IdxExpr} {b : V
     omega
   have hinner : ∀ j L, allocBody call (env.bind kv (0 + j))
       (.forRange v (.sub (.sub hi (.lit 1)) (.var kv))
-        (.add (.sub (.sub hi (.lit 1)) (.var kv)) (.lit 1)) qb) L = allocBody call (envj j) qb L := by
+        (.add (.sub (.sub hi (.lit 1)) (.var kv)) (.lit 1)) qb) L =
+        allocBody call (envj j) qb L := by
     intro j L
     rw [allocBody_forRange, hone, show List.range 1 = [0] from rfl, allocTrips_singleton]
     simp only [envj, Env.eval_sub, Env.eval_lit, Nat.zero_add, Nat.add_zero, hhij,
@@ -346,19 +351,21 @@ end rules2
 
 section rules3
 
-variable {fams : List String} {R : String → List String} {P : VarEnv} {π : Protocol} {ck : String → Nat} {πm : ProtocolM}
+variable {fams : List String} {R : String → List String} {P : VarEnv} {π : Protocol}
+    {ck : String → Nat} {πm : ProtocolM}
   {sums : String → Option GSum} {call : ACall} {C : IdxExpr} {bound : Nat} {F : List Fact}
 
 theorem allocSim_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb : Prog}
     {g : IdxExpr} {gv ev : String}
     (hg : ∀ (σ : VarEnv) (aenv : ArrEnv), g.eval σ aenv = if p.eval σ aenv then 1 else 0)
     (hgfree : srcFree g = true) (hgv : reserved gv = true) (hev : reserved ev = true)
-    (hgvΓ : gv ∉ Γ.freeVars) (hevΓ : ev ∉ (⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ : LState).freeVars)
+    (hgvΓ : gv ∉ Γ.freeVars)
+    (hevΓ : ev ∉ (⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ : LState).freeVars)
     (hgvF : gv ∉ factsFV F) (hevF : ev ∉ factsFV F)
     (hgvC : gv ∉ C.freeVars []) (hevC : ev ∉ C.freeVars [])
     (ha : Lays fams πm ck sums C (.nz g :: F) Γ a qa Γ₁)
-    (hb : Lays fams πm ck sums C (.nz (.sub (.lit 1) g) :: F) ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩
-      b qb Γ₂)
+    (hb : Lays fams πm ck sums C (.nz (.sub (.lit 1) g) :: F)
+    ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ b qb Γ₂)
     (hgv₁ : gv ∉ Γ₁.cur.freeVars) (hev₂ : ev ∉ Γ₂.cur.freeVars)
     (iha : AllocSim fams R P call C bound (.nz g :: F) Γ Γ₁ a qa)
     (ihb : AllocSim fams R P call C bound (.nz (.sub (.lit 1) g) :: F)
@@ -459,10 +466,12 @@ theorem allocSim_guard {Γ Γ₁ : LState} {s : CSite} {b : VProg} {q : Prog} {s
 /-- A-Toffoli allocates as its program does: its port masks name no block. -/
 theorem allocSim_toff {Γ Γ₁ : LState} {a b t : FormalRV.QParamQEC.Syntax.LFactor}
     {pre : Option FormalRV.Compile.Passes.Select.Quart} {x₁ : FormalRV.Compile.Passes.Select.Quart}
-    {us : List FormalRV.Compile.Passes.Select.TUnit} {ns : List FormalRV.Compile.Passes.Select.Quart}
+    {us : List FormalRV.Compile.Passes.Select.TUnit}
+    {ns : List FormalRV.Compile.Passes.Select.Quart}
     {x₂ : FormalRV.Compile.Passes.Select.Quart} {post : Option FormalRV.Compile.Passes.Select.Quart}
     {q : Prog} {rd : FormalRV.PPM.Prog.PKind → Bool} (hports : ∃ ppre, Γ₁.ports = ppre ++ Γ.ports ∧
-      ∀ env, PMaskedBy env ppre (pmasks sums (FormalRV.Compile.Passes.Readout.toffVR rd a b t pre x₁ us ns x₂ post)))
+      ∀ env, PMaskedBy env ppre
+      (pmasks sums (FormalRV.Compile.Passes.Readout.toffVR rd a b t pre x₁ us ns x₂ post)))
     (ih : AllocSim fams R P call C bound F Γ Γ₁
       (FormalRV.Compile.Passes.Readout.toffVR rd a b t pre x₁ us ns x₂ post) q) :
     AllocSim fams R P call C bound F Γ
@@ -555,7 +564,8 @@ theorem allocSim_condFrame {Γ : LState} {s : CSite} {ops : List Operand} {targe
 theorem allocSim_rotate {Γ : LState} {ng : Bool} {ops : List Operand}
     {exp magic al ah cl ch : IdxExpr} {target : LTarget}
     (htarget : portTargetM fams Γ.ports ops = some target) :
-    AllocSim fams R P call C bound F Γ (Γ.afterRot ah ch) (.leaf (.rotate ng ops exp magic al ah cl ch))
+    AllocSim fams R P call C bound F Γ (Γ.afterRot ah ch)
+    (.leaf (.rotate ng ops exp magic al ah cl ch))
       (.stmt (.ppmRot (Γ.cur.rotSpec π ng target exp magic al ah cl ch))) := by
   intro _ env hA _ _ _ _ _ L hgood
   have hbelow : ∀ j ∈ L.phys, j.empty = true ∨ j.2 ≤ env.physAt Γ.cur.phys := hgood.phys
@@ -578,7 +588,8 @@ theorem allocSim_rotate {Γ : LState} {ng : Bool} {ops : List Operand}
 
 theorem allocSim_prepare {Γ : LState} {sp : FormalRV.QParamPPM.MagicSpecies} {slot : IdxExpr} :
     AllocSim fams R P call C bound F Γ (Γ.afterPrep sp slot) (.leaf (.prepare sp slot))
-      (.seq (.stmt (.alloc .logical (Γ.cur.prepBand sp))) (.stmt (prepStmt sp (Γ.cur.prepBand sp)))) := by
+      (.seq (.stmt (.alloc .logical (Γ.cur.prepBand sp)))
+      (.stmt (prepStmt sp (Γ.cur.prepBand sp)))) := by
   intro _ env _ _ _ _ _ _ L hgood
   set l := env.frame.logical + env.eval Γ.cur.logical with hl
   set ar := FormalRV.Compile.PreparationExecution.arity sp with har
@@ -641,7 +652,8 @@ theorem alloc_fused'M (call : ACall) (env : Env) (hlfam : env.logicalFamily = "L
       L'.logLive = (env.frame.logical + env.eval cur.logical,
         env.frame.logical + env.eval cur.logical + 1) :: L.logLive ∧
       ∀ j ∈ L'.phys, j ∈ L.phys ∨
-        (env.physAt cur.phys ≤ j.1 ∧ j.2 ≤ env.physAt (cur.fused₄M π₁ π₂ reserve₁ reserve₂ w).phys) := by
+        (env.physAt cur.phys ≤ j.1 ∧ j.2 ≤
+        env.physAt (cur.fused₄M π₁ π₂ reserve₁ reserve₂ w).phys) := by
   set l := env.frame.logical + env.eval cur.logical with hl
   have hiv : logIv env ⟨cur.logical, .add cur.logical (.lit 1)⟩ = (l, l + 1) := by
     simp only [logIv, Env.eval_add, Env.eval_lit, hl, Nat.add_assoc]
@@ -687,7 +699,8 @@ theorem alloc_fused'M (call : ACall) (env : Env) (hlfam : env.logicalFamily = "L
       obtain ⟨j, hj, hin⟩ := hlive
       exact ⟨j, by rw [hll1]; exact hj, hin⟩
     · exact absurd hfam (hdata f' (List.mem_cons_of_mem _ hf'))
-  obtain ⟨L2, e4, hl2, hll2, hph2⟩ := alloc_surgery' call env (cur.fused₂ π₁ reserve₁) (blk + 1) L1 π₂
+  obtain ⟨L2, e4, hl2, hll2, hph2⟩ :=
+    alloc_surgery' call env (cur.fused₂ π₁ reserve₁) (blk + 1) L1 π₂
     (ancillaFactor cur.logical .x :: ts) width₂ reserve₂ hreserve₂
     (fun j hj ↦ by
       rcases hph1 j hj with h | ⟨_, h⟩
@@ -735,8 +748,8 @@ cursor and delivered after they are allocated; the surgeries allocate as surgeri
 readouts name the live blocks and the frames data blocks only; each fix-up allocates its block
 and bands between the bands of the fix-ups printed before it, and leaves scope after its guard. -/
 theorem allocSim_ccz {Γ : LState} {v : VProg} {a b c : LFactor} {ports : List IdxExpr}
-    {recs : List CSite} {wx wz : Nat} (πof : LTarget → Protocol) (wd : LTarget → IdxExpr × IdxExpr) (ha : a.lfam ∈ fams)
-    (hb : b.lfam ∈ fams) (hc : c.lfam ∈ fams)
+    {recs : List CSite} {wx wz : Nat} (πof : LTarget → Protocol) (wd : LTarget → IdxExpr × IdxExpr)
+    (ha : a.lfam ∈ fams) (hb : b.lfam ∈ fams) (hc : c.lfam ∈ fams)
     (hres : ∀ (t : LTarget) (env : Env), env.eval (wd t).1 ≤ env.eval (wd t).2) :
     AllocSim fams R P call C bound F Γ (Γ.afterCczM πof wd a b c wx wz ports recs) v
       (cczPlanM πof wd a b c Γ.cur Γ.blk wx wz).1 := by
@@ -753,26 +766,35 @@ theorem allocSim_ccz {Γ : LState} {v : VProg} {a b c : LFactor} {ports : List I
   set c₅ : Cursors := { c₄ with records := .add c₄.records (.lit wx) } with hc₅
   set c₆ : Cursors := { c₅ with records := .add c₅.records (.lit wx) } with hc₆
   set c₇ : Cursors := { c₆ with records := .add c₆.records (.lit wx) } with hc₇
-  set c₈ := c₇.fused₄M (πof [a, ancillaFactor c₇.logical .z]) (πof [ancillaFactor c₇.logical .x, b]) (wd [a, ancillaFactor c₇.logical .z]).2 (wd [ancillaFactor c₇.logical .x, b]).2 wz with hc₈
-  set c₉ := c₈.fused₄M (πof [a, ancillaFactor c₈.logical .z]) (πof [ancillaFactor c₈.logical .x, c]) (wd [a, ancillaFactor c₈.logical .z]).2 (wd [ancillaFactor c₈.logical .x, c]).2 wz with hc₉
-  set cF := c₉.fused₄M (πof [b, ancillaFactor c₉.logical .z]) (πof [ancillaFactor c₉.logical .x, c]) (wd [b, ancillaFactor c₉.logical .z]).2 (wd [ancillaFactor c₉.logical .x, c]).2 wz with hcF
-  set fbbc := fusedBlockM (πof [b, ancillaFactor c₉.logical .z]) (πof [ancillaFactor c₉.logical .x, c]) b [c] c₉ (Γ.blk + 7) (wd [b, ancillaFactor c₉.logical .z]).1
+  set c₈ := c₇.fused₄M (πof [a, ancillaFactor c₇.logical .z]) (πof [ancillaFactor c₇.logical .x, b])
+    (wd [a, ancillaFactor c₇.logical .z]).2 (wd [ancillaFactor c₇.logical .x, b]).2 wz with hc₈
+  set c₉ := c₈.fused₄M (πof [a, ancillaFactor c₈.logical .z]) (πof [ancillaFactor c₈.logical .x, c])
+    (wd [a, ancillaFactor c₈.logical .z]).2 (wd [ancillaFactor c₈.logical .x, c]).2 wz with hc₉
+  set cF := c₉.fused₄M (πof [b, ancillaFactor c₉.logical .z]) (πof [ancillaFactor c₉.logical .x, c])
+    (wd [b, ancillaFactor c₉.logical .z]).2 (wd [ancillaFactor c₉.logical .x, c]).2 wz with hcF
+  set fbbc := fusedBlockM (πof [b, ancillaFactor c₉.logical .z])
+    (πof [ancillaFactor c₉.logical .x, c]) b [c] c₉ (Γ.blk + 7)
+    (wd [b, ancillaFactor c₉.logical .z]).1
     (wd [b, ancillaFactor c₉.logical .z]).2 (wd [ancillaFactor c₉.logical .x, c]).1
     (wd [ancillaFactor c₉.logical .x, c]).2 wz with hfbbc
-  set fbac := fusedBlockM (πof [a, ancillaFactor c₈.logical .z]) (πof [ancillaFactor c₈.logical .x, c]) a [c] c₈ (Γ.blk + 5) (wd [a, ancillaFactor c₈.logical .z]).1
+  set fbac := fusedBlockM (πof [a, ancillaFactor c₈.logical .z])
+    (πof [ancillaFactor c₈.logical .x, c]) a [c] c₈ (Γ.blk + 5)
+    (wd [a, ancillaFactor c₈.logical .z]).1
     (wd [a, ancillaFactor c₈.logical .z]).2 (wd [ancillaFactor c₈.logical .x, c]).1
     (wd [ancillaFactor c₈.logical .x, c]).2 wz with hfbac
-  set fbab := fusedBlockM (πof [a, ancillaFactor c₇.logical .z]) (πof [ancillaFactor c₇.logical .x, b]) a [b] c₇ (Γ.blk + 3) (wd [a, ancillaFactor c₇.logical .z]).1
+  set fbab := fusedBlockM (πof [a, ancillaFactor c₇.logical .z])
+    (πof [ancillaFactor c₇.logical .x, b]) a [b] c₇ (Γ.blk + 3)
+    (wd [a, ancillaFactor c₇.logical .z]).1
     (wd [a, ancillaFactor c₇.logical .z]).2 (wd [ancillaFactor c₇.logical .x, b]).1
     (wd [ancillaFactor c₇.logical .x, b]).2 wz with hfbab
   have hplan : (cczPlanM πof wd a b c Γ.cur Γ.blk wx wz).1 = seqList [.stmt (.alloc .logical band),
       .stmt (.magic .cczState (.lit 1) (some band)),
       surgeryBlock ta (c₁.merged (πof ta) ta Γ.blk) (.lit (πof ta).rounds) (c₁.syndrome (wd ta).1)
         (c₁.parent (πof ta) (wd ta).1),
-      surgeryBlock tb (c₂.merged (πof tb) tb (Γ.blk + 1)) (.lit (πof tb).rounds) (c₂.syndrome (wd tb).1)
-        (c₂.parent (πof tb) (wd tb).1),
-      surgeryBlock tc (c₃.merged (πof tc) tc (Γ.blk + 2)) (.lit (πof tc).rounds) (c₃.syndrome (wd tc).1)
-        (c₃.parent (πof tc) (wd tc).1),
+      surgeryBlock tb (c₂.merged (πof tb) tb (Γ.blk + 1)) (.lit (πof tb).rounds)
+        (c₂.syndrome (wd tb).1) (c₂.parent (πof tb) (wd tb).1),
+      surgeryBlock tc (c₃.merged (πof tc) tc (Γ.blk + 2)) (.lit (πof tc).rounds)
+        (c₃.syndrome (wd tc).1) (c₃.parent (πof tc) (wd tc).1),
       readoutBlock (ancillaFactor (.add Γ.cur.logical (.lit 0)) .x) (c₄.readoutBand wx),
       readoutBlock (ancillaFactor (.add Γ.cur.logical (.lit 1)) .x) (c₅.readoutBand wx),
       readoutBlock (ancillaFactor (.add Γ.cur.logical (.lit 2)) .x) (c₆.readoutBand wx),
@@ -854,7 +876,8 @@ theorem allocSim_ccz {Γ : LState} {v : VProg} {a b c : LFactor} {ports : List I
     rcases List.mem_cons.mp hi with rfl | hi
     · exact Or.inr hle
     · exact (hgood.log i hi).imp id (fun h ↦ by omega)
-  obtain ⟨L2, e3, hgood₂, hg2⟩ := alloc_surgery call env { Γ with cur := c₁ } L1 (πof ta) ta (wd ta).1
+  obtain ⟨L2, e3, hgood₂, hg2⟩ :=
+    alloc_surgery call env { Γ with cur := c₁ } L1 (πof ta) ta (wd ta).1
     (wd ta).2 ⟨.lit 0, .c⟩ (hres ta env) hgood₁ (htS a 0 L1 ha (by norm_num) (Grows.refl _))
   obtain ⟨L3, e4, hgood₃, hg3⟩ := alloc_surgery call env _ L2 (πof tb) tb (wd tb).1 (wd tb).2
     ⟨.lit 0, .c⟩ (hres tb env) hgood₂ (htS b 1 L2 hb (by norm_num) hg2)
@@ -908,17 +931,23 @@ theorem allocSim_ccz {Γ : LState} {v : VProg} {a b c : LFactor} {ports : List I
     rcases hf with rfl | rfl
     · exact hdata _ hp
     · exact hdata _ hq
-  obtain ⟨M5, e12, hl5, hll5, hph5⟩ := alloc_fused'M call env hA.lfam c₉ (Γ.blk + 7) (πof [b, ancillaFactor c₉.logical .z]) (πof [ancillaFactor c₉.logical .x, c]) b [c]
+  obtain ⟨M5, e12, hl5, hll5, hph5⟩ :=
+    alloc_fused'M call env hA.lfam c₉ (Γ.blk + 7) (πof [b, ancillaFactor c₉.logical .z])
+      (πof [ancillaFactor c₉.logical .x, c]) b [c]
     (wd [b, ancillaFactor c₉.logical .z]).1 (wd [b, ancillaFactor c₉.logical .z]).2
-    (wd [ancillaFactor c₉.logical .x, c]).1 (wd [ancillaFactor c₉.logical .x, c]).2 wz L4 (hfd b c hb hc) (hres _ env) (hres _ env)
+    (wd [ancillaFactor c₉.logical .x, c]).1 (wd [ancillaFactor c₉.logical .x, c]).2 wz L4
+      (hfd b c hb hc) (hres _ env) (hres _ env)
     (fun j hj ↦ (hlog₄ j hj).imp id (fun h ↦ Or.inl (by rw [hl₉]; omega)))
     (fun j hj ↦ (hphys₄ j hj).imp id (fun h ↦ Or.inl (by omega)))
   let L5 : Ledger := { M5 with physLive := L4.physLive, logLive := L4.logLive }
   have e12' : allocBody call env (.guard [.bits .cRec (c₁.selector (πof ta)) 0] fbbc) L4 = .ok L5 :=
     hguard e12
-  obtain ⟨M6, e13, hl6, hll6, hph6⟩ := alloc_fused'M call env hA.lfam c₈ (Γ.blk + 5) (πof [a, ancillaFactor c₈.logical .z]) (πof [ancillaFactor c₈.logical .x, c]) a [c]
+  obtain ⟨M6, e13, hl6, hll6, hph6⟩ :=
+    alloc_fused'M call env hA.lfam c₈ (Γ.blk + 5) (πof [a, ancillaFactor c₈.logical .z])
+      (πof [ancillaFactor c₈.logical .x, c]) a [c]
     (wd [a, ancillaFactor c₈.logical .z]).1 (wd [a, ancillaFactor c₈.logical .z]).2
-    (wd [ancillaFactor c₈.logical .x, c]).1 (wd [ancillaFactor c₈.logical .x, c]).2 wz L5 (hfd a c ha hc) (hres _ env) (hres _ env)
+    (wd [ancillaFactor c₈.logical .x, c]).1 (wd [ancillaFactor c₈.logical .x, c]).2 wz L5
+      (hfd a c ha hc) (hres _ env) (hres _ env)
     (fun j hj ↦ by
       change j ∈ M5.log at hj
       rw [hl5] at hj
@@ -933,9 +962,12 @@ theorem allocSim_ccz {Γ : LState} {v : VProg} {a b c : LFactor} {ports : List I
   let L6 : Ledger := { M6 with physLive := L5.physLive, logLive := L5.logLive }
   have e13' : allocBody call env (.guard [.bits .cRec (c₂.selector (πof tb)) 0] fbac) L5 = .ok L6 :=
     hguard e13
-  obtain ⟨M7, e14, hl7, hll7, hph7⟩ := alloc_fused'M call env hA.lfam c₇ (Γ.blk + 3) (πof [a, ancillaFactor c₇.logical .z]) (πof [ancillaFactor c₇.logical .x, b]) a [b]
+  obtain ⟨M7, e14, hl7, hll7, hph7⟩ :=
+    alloc_fused'M call env hA.lfam c₇ (Γ.blk + 3) (πof [a, ancillaFactor c₇.logical .z])
+      (πof [ancillaFactor c₇.logical .x, b]) a [b]
     (wd [a, ancillaFactor c₇.logical .z]).1 (wd [a, ancillaFactor c₇.logical .z]).2
-    (wd [ancillaFactor c₇.logical .x, b]).1 (wd [ancillaFactor c₇.logical .x, b]).2 wz L6 (hfd a b ha hb) (hres _ env) (hres _ env)
+    (wd [ancillaFactor c₇.logical .x, b]).1 (wd [ancillaFactor c₇.logical .x, b]).2 wz L6
+      (hfd a b ha hb) (hres _ env) (hres _ env)
     (fun j hj ↦ by
       change j ∈ M6.log at hj
       rw [hl6] at hj
@@ -998,9 +1030,9 @@ theorem allocSim_ccz {Γ : LState} {v : VProg} {a b c : LFactor} {ports : List I
     · exact (hgood.ports s p h).mono (hg1.trans (hg14.trans hg47))
 
 /-- **The printed fan surgery allocates as the surgery block does** (its merge and split name only
-the fixed factors, its extraction the same workspace): its helper, its check ancillas and its extraction
-workspace are fresh bands at the physical cursor, sized to the measurements that consume them,
-used only after they are allocated; the cursor moves past all three. -/
+the fixed factors, its extraction the same workspace): its helper, its check ancillas and its
+extraction workspace are fresh bands at the physical cursor, sized to the measurements that consume
+them, used only after they are allocated; the cursor moves past all three. -/
 theorem alloc_fanSurgery (call : ACall) (env : Env) (Γ : LState) (L : Ledger) (π : Protocol)
     (fixed : LTarget) (fan : Fan) (wd reserve : IdxExpr) (dst : CSite)
     (hres : env.eval wd ≤ env.eval reserve) (hgood : Good env Γ L)
@@ -1261,7 +1293,8 @@ theorem allocSim_fan {Γ : LState} {v : VProg} {c : LFactor} {fan : Fan} {gname 
     obtain ⟨f, hf, rfl⟩ := hf'
     exact absurd hfam (hdata f (hfs f hf))
   -- the frame loop: every trip's frames name the member, a data block
-  have e7 : allocBody call env (.forRange fan.binder fan.lo fan.hi (.forRange gname (.lit 0) fan.mask
+  have e7 : allocBody call env
+    (.forRange fan.binder fan.lo fan.hi (.forRange gname (.lit 0) fan.mask
       (.seq (.stmt (.condFrame [.bits .cRec (Γ.cur.fused₁.selector π₁) 0] [fan.factor]))
         (.stmt (.condFrame [.bits .cRec ((Γ.cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w) 0]
           [fan.factor]))))) L2 = .ok L2 := by
@@ -1292,11 +1325,12 @@ prepared after it is allocated; the three surgeries allocate as surgeries do; th
 the ancilla block, which is live, and the frames name the data block only. -/
 theorem allocSim_had {Γ : LState} {v : VProg} {q : LFactor} {ports : List IdxExpr}
     {recs : List CSite} {w : Nat}
-    (π₁ π₂ π₃ : Protocol) (width₁ reserve₁ width₂ reserve₂ width₃ reserve₃ : IdxExpr) (hq : q.lfam ∈ fams)
-    (hreserve₁ : ∀ env : Env, env.eval width₁ ≤ env.eval reserve₁)
+    (π₁ π₂ π₃ : Protocol) (width₁ reserve₁ width₂ reserve₂ width₃ reserve₃ : IdxExpr)
+    (hq : q.lfam ∈ fams) (hreserve₁ : ∀ env : Env, env.eval width₁ ≤ env.eval reserve₁)
     (hreserve₂ : ∀ env : Env, env.eval width₂ ≤ env.eval reserve₂)
     (hreserve₃ : ∀ env : Env, env.eval width₃ ≤ env.eval reserve₃) :
-    AllocSim fams R P call C bound F Γ (Γ.afterHadM π₁ π₂ π₃ reserve₁ reserve₂ reserve₃ w ports recs) v
+    AllocSim fams R P call C bound F Γ
+    (Γ.afterHadM π₁ π₂ π₃ reserve₁ reserve₂ reserve₃ w ports recs) v
       (hadBlockM π₁ π₂ π₃ q Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ width₃ reserve₃ w) := by
   intro _ env hA _ _ _ _ _ L hgood
   set l := env.frame.logical + env.eval Γ.cur.logical with hl
@@ -1392,8 +1426,8 @@ end rules3
 
 section main
 
-variable {fams : List String} {R : String → List String} {P : VarEnv} {π : Protocol} {ck : String → Nat} {πm : ProtocolM}
-  {sums : String → Option GSum}
+variable {fams : List String} {R : String → List String} {P : VarEnv} {π : Protocol}
+    {ck : String → Nat} {πm : ProtocolM} {sums : String → Option GSum}
 
 variable (fams R P sums) in
 /-- The call walk allocates soundly for every summarised gadget at every call site whose rank
@@ -1434,11 +1468,11 @@ theorem lays_alloc {call : ACall} {bound : Nat}
   | readout ht _ _ _ _ _ => exact allocSim_readout ht
   | readoutStore ht _ _ _ _ _ => exact allocSim_readoutStore ht
   | fused w₁ r₁ w₂ r₂ hc ht _ _ _ _ _ _ _ hr₁ hr₂ _ _ _ =>
-      exact allocSim_fused _ _ w₁ r₁ w₂ r₂ hc (fun f hf ↦ by rw [List.mem_singleton.mp hf]; exact ht)
-        hr₁ hr₂
+      exact allocSim_fused _ _ w₁ r₁ w₂ r₂ hc
+        (fun f hf ↦ by rw [List.mem_singleton.mp hf]; exact ht) hr₁ hr₂
   | fusedH w₁ r₁ w₂ r₂ hc ht _ _ _ _ _ _ _ _ hr₁ hr₂ _ _ _ =>
-      exact allocSim_fused _ _ w₁ r₁ w₂ r₂ hc (fun f hf ↦ by rw [List.mem_singleton.mp hf]; exact ht)
-        hr₁ hr₂
+      exact allocSim_fused _ _ w₁ r₁ w₂ r₂ hc
+        (fun f hf ↦ by rw [List.mem_singleton.mp hf]; exact ht) hr₁ hr₂
   | fusedPair w₁ r₁ w₂ r₂ hc ht hu _ _ _ _ _ _ _ hr₁ hr₂ _ _ _ =>
       exact allocSim_fused _ _ w₁ r₁ w₂ r₂ hc (fun f hf ↦ by
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
@@ -1487,7 +1521,7 @@ theorem lays_alloc {call : ACall} {bound : Nat}
       exact allocSim_fan _ _ w₁ r₁ w₂ r₂ hc ht hr₁ hr₂
   | fan _ _ _ ih =>
       intro vctx env hA hvis hglob hbind
-      exact ih vctx env hA (by simpa [vbelow, vcalls, fanV] using! hvis) hglob
+      exact ih vctx env hA (by simpa [vbelow, vcalls, fanV] using hvis) hglob
         (by simp [vbinders, vbelow, vcalls, fanV])
   | conv _ hc ih =>
       intro vctx env hA hvis hglob hbind hF hC L hgood
@@ -1577,9 +1611,9 @@ theorem allocCallsOK_fuel {vgs : List VGadget} {qgs : List Gadget}
           ⟨zeroCursors, [], [], 0, sg.finish.mirror⟩ L := by
         refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_, fun s q hs ↦ absurd hs List.not_mem_nil⟩
         · have := hgood.phys i hi
-          simpa [Env.physAt, calleeEnv, zeroCursors, Env.eval_lit] using! this
+          simpa [Env.physAt, calleeEnv, zeroCursors, Env.eval_lit] using this
         · have := hgood.log i hi
-          simpa [calleeEnv, zeroCursors, Env.eval_lit] using! this
+          simpa [calleeEnv, zeroCursors, Env.eval_lit] using this
       obtain ⟨L2, hrun, hgood2, hgrow⟩ := lays_alloc ih (allocSelfCallsOK_of_callsOK hlaid hRg ih)
         hlays (staticCtx P vctx vg args δ) (calleeEnv env sg.params args δ Γ.cur) hAc
         (static_visible R P vctx vg args δ hlen2 hnb') (by simp [calleeEnv, hglob]) hbinders
@@ -1636,8 +1670,8 @@ its rank ceiling: the allocation walk of the printed body, calls included, succe
 empty ledger, so every allocation site takes a fresh band and every ancilla a statement names
 was allocated before it, is in scope, and is sized to its measurements; and every band lies
 below the layout's final cursors. -/
-theorem ledger_sound (hfam : ∀ F ∈ fams, F ≠ "LogicalAncilla") {vgs : List VGadget} {qgs : List Gadget}
-    (hlaid : GadgetsLaid fams πm ck sums R vgs qgs)
+theorem ledger_sound (hfam : ∀ F ∈ fams, F ≠ "LogicalAncilla") {vgs : List VGadget}
+    {qgs : List Gadget} (hlaid : GadgetsLaid fams πm ck sums R vgs qgs)
     (hRg : ∀ g, ∀ x ∈ R g, reserved x = false ∧ x ≠ rvDatabase) (fuel : Nat)
     {v : VProg} {q q2 : Prog} {C : IdxExpr} {Γ2 : LState} {mir : List FormalRV.QParamPPM.CReg}
     (hlays : Lays fams πm ck sums C [] ⟨zeroCursors, [], [], 0, mir⟩ v q Γ2)

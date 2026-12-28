@@ -3,14 +3,14 @@ import FormalRV.Core.UnitarySem
 /-!
 # Exact Clifford+T synthesis of the π/4-multiple z-rotations
 
-This module is the rotation layer of compiling QPE to Clifford+T. It proves the phase-composition law for
-z-rotations `R_z(λ) = diag(1, e^{iλ})` (`rotation_zz_diag`, `rotation_Rz_compose`, `rotation_Rz_pow`) and hence
-`tPow_eq_rotation`, `T^k = R_z(k·π/4)`; with the QFT phase rotation `qftRot k = R_z(2π/2^k)` this gives the
-exact cases `qftRot_one_eq_TPow4` (`R_1 = Z = T⁴`), `qftRot_two_eq_TSq` (`R_2 = S = T²`) and
-`qftRot_three_eq_T`. It defines `IsCliffordT`, the predicate that a `BaseUCom` is built from
-`{H, S, T, S†, T†, I}` and `CNOT`. The existence of a Clifford+T approximation for off-lattice rotations
-(the Solovay–Kitaev contract) is not axiomatized: `FormalRV.Core.ApproxQFT` drops those rotations and derives
-the resulting error.
+This module is the rotation layer of compiling QPE to Clifford+T. It proves the phase-composition
+law for z-rotations `R_z(λ) = diag(1, e^{iλ})` (`rotation_zz_diag`, `rotation_Rz_compose`,
+`rotation_Rz_pow`) and hence `tPow_eq_rotation`, `T^k = R_z(k·π/4)`; with the QFT phase rotation
+`qftRot k = R_z(2π/2^k)` this gives the exact cases `qftRot_one_eq_TPow4` (`R_1 = Z = T⁴`),
+`qftRot_two_eq_TSq` (`R_2 = S = T²`) and `qftRot_three_eq_T`. It defines `IsCliffordT`, the
+predicate that a `BaseUCom` is built from `{H, S, T, S†, T†, I}` and `CNOT`. The existence of a
+Clifford+T approximation for off-lattice rotations (the Solovay–Kitaev contract) is not axiomatized:
+`FormalRV.Core.ApproxQFT` drops those rotations and derives the resulting error.
 -/
 
 namespace FormalRV.Framework.CliffordTRotations

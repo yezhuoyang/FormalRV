@@ -5,14 +5,13 @@ import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
 # The words of the runway modular-exponentiation loop
 
 This module defines the words of the multiplication loop of the runway `gModExpIdealLoaded`.
-Multiplication `m` reads exponent window `m` and updates both registers; after `r` of them the registers
-hold the two halves of the source define `rwModState` at `r` (`reSN`, `reStN`, layout `RELay`). It
-proves that each multiplication admits and advances the word before it (`re_adm`, `re_step`), and
-sequences the multiplications by `margLoop` (`re_chain`).
+Multiplication `m` reads exponent window `m` and updates both registers; after `r` of them the
+registers hold the two halves of the source define `rwModState` at `r` (`reSN`, `reStN`, layout
+`RELay`). It proves that each multiplication admits and advances the word before it (`re_adm`,
+`re_step`), and sequences the multiplications by `margLoop` (`re_chain`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gModExpIdealLoaded` with runways: the words of the multiplication loop
 
@@ -179,7 +178,7 @@ theorem re_step (G : RELay dim W P L pb wb ob az xw nM nW wE wM ctrl cb) {m : Na
           cb + m * (2 * nW * laM (wE + wM) W) + 2 * nW * laM (wE + wM) W ≤ q)) := by omega
   rcases hr with h | h | h | h | h | h | h | h | h <;>
     simp (disch := omega) only [mrPreN, mrClrN, testBit_setRegN_in, testBit_setRegN_out,
-      Nat.zero_testBit, Nat.sub_self]
+      Nat.zero_testBit]
 
 /-- multiplication `m` admits the word before it -/
 theorem re_adm (G : RELay dim W P L pb wb ob az xw nM nW wE wM ctrl cb) {m : Nat} (hm : m < nM)
@@ -210,7 +209,7 @@ theorem re_adm (G : RELay dim W P L pb wb ob az xw nM nW wE wM ctrl cb) {m : Nat
           cb + m * (2 * nW * laM (wE + wM) W) + 2 * nW * laM (wE + wM) W ≤ q)) := by omega
   rcases hr with h | h | h | h | h | h | h | h | h <;>
     simp (disch := omega) only [reStN, mrPreN, mrClrN, testBit_setRegN_in, testBit_setRegN_out,
-      Nat.zero_testBit, Nat.sub_self]
+      Nat.zero_testBit]
 
 theorem re_lt (G : RELay dim W P L pb wb ob az xw nM nW wE wM ctrl cb) (r : Nat) {z : Nat}
     (hz : z < 2 ^ dim) :
@@ -255,12 +254,10 @@ theorem re_fO (G : RELay dim W P L pb wb ob az xw nM nW wE wM ctrl cb) {m : Nat}
       (bandFrame_setRegN _ _ 0 _ _ (Or.inl (by omega)))).comp
       (bandFrame_setRegN _ _ 1 _ _ (Or.inl (by omega)))
   · intro x y hxy
-    beta_reduce
     rw [getRegN_congr (fun j hj ↦ hxy (pb + j) (Or.inl (by omega))),
       getRegN_congr (y := y) (fun j hj ↦ hxy (wb + j) (Or.inl (by omega))),
       getRegN_congr (y := y) (fun j hj ↦ hxy (xw + m * wE + j) (Or.inl (by omega)))]
   · intro x y hxy
-    beta_reduce
     rw [getRegN_congr (fun j hj ↦ hxy (pb + j) (Or.inl (by omega))),
       getRegN_congr (y := y) (fun j hj ↦ hxy (wb + j) (Or.inl (by omega))),
       getRegN_congr (y := y) (fun j hj ↦ hxy (xw + m * wE + j) (Or.inl (by omega)))]

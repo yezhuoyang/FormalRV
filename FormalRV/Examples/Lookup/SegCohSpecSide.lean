@@ -4,25 +4,24 @@ import FormalRV.QParamSpec.ExprLemmas
 /-!
 # The spec side of `unaryQROMSegCoh` at a symbolic depth, width and table
 
-This module lifts both conjuncts of `SegCohGeneric.lkSeg_spec_side_generic` off the `d = 2`, `W = 2`,
-`T ≡ 1` point, at the packed layout `segCtxG` (which is `ctx2` at `d = W = 2`, `segCtxG_is_ctx2`).
-Conjunct 1, `lkSeg_restWires_generic`, proves `restWires dim (Ket.wires … lkSegKet) = recBand cb d` for every
-`d`, `W` and table, since `Ket.wires` reads bands only. For conjunct 2 it evaluates `xorLow` at a symbolic
-width (`xorLowN_eq`) and shows that term `k` of the `ensures` state is term `k` of the `assumes` state moved
-by `cxFold`, the fold of `CX`s named by the bits of `T[k]` (`outVec_is_dataFold_generic`), which collapses to
-a single `CNOT ctlW posBase` only at a constant table (`outVec_is_cnot_generic`). The corrected statement
-`lkSeg_spec_side_generic'` is proved by `lkSeg_spec_side_generic'_holds` and has a non-constant model; at
-the table `T = [1,2]` the single `CNOT` carries the `k = 0` term and misses the `k = 1` term
-(`cnot_carries_term0_at_a_nonconstant_table`, `cnot_misses_term1_at_a_nonconstant_table`).
+This module lifts both conjuncts of `SegCohGeneric.lkSeg_spec_side_generic` off the `d = 2`,
+`W = 2`, `T ≡ 1` point, at the packed layout `segCtxG` (which is `ctx2` at `d = W = 2`,
+`segCtxG_is_ctx2`). Conjunct 1, `lkSeg_restWires_generic`, proves
+`restWires dim (Ket.wires … lkSegKet) = recBand cb d` for every `d`, `W` and table, since
+`Ket.wires` reads bands only. For conjunct 2 it evaluates `xorLow` at a symbolic width
+(`xorLowN_eq`) and shows that term `k` of the `ensures` state is term `k` of the `assumes` state
+moved by `cxFold`, the fold of `CX`s named by the bits of `T[k]` (`outVec_is_dataFold_generic`),
+which collapses to a single `CNOT ctlW posBase` only at a constant table (`outVec_is_cnot_generic`).
+The corrected statement `lkSeg_spec_side_generic'` is proved by `lkSeg_spec_side_generic'_holds` and
+has a non-constant model; at the table `T = [1,2]` the single `CNOT` carries the `k = 0` term and
+misses the `k = 1` term (`cnot_carries_term0_at_a_nonconstant_table`,
+`cnot_misses_term1_at_a_nonconstant_table`).
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.unusedSimpArgs false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 800000
 
 namespace FormalRV.Examples.Lookup.SegCohSpecSide
 
@@ -161,7 +160,7 @@ theorem wbFrom_getElem : ∀ (ws : List Nat), ws.Nodup → ∀ (v o : Nat) (f : 
           rw [wbFrom_cons, wbFrom_notMem t v (o+1) _ w hnd.1]
           simp [setAt]
       | (m+1) =>
-          have hm : m < t.length := by simpa using! hj
+          have hm : m < t.length := by simpa using hj
           show wbFrom (w :: t) v o f t[m] = _
           rw [wbFrom_cons, wbFrom_getElem t hnd.2 v (o+1) _ m hm]
           congr 1
@@ -355,11 +354,11 @@ end Wires
 `Ket.toVec … lkSegKet = uc_eval (CNOT ct tg) * Assertion.toVec … lkSegPre` — one operator, applied
 to the whole `Σ k` sum.  But the `ensures` writes `|xorLow(W, y, u·T[tOff+base+k])⟩` on the pos
 band, and that value depends on `k`: term `k` of the sum is moved by an operator determined by the
-bits of `T[tOff+base+k]`, and different terms are moved by different operators.  The single `CNOT (ctlW, posBase)` the shipped
-statement names carries term `k` only where `T[…] = 1`; §4c exhibits, by `decide` on the real
-basis assignments, a table at which it carries one term and misses another.
-(`SegCohGeneric.lkSeg_leaves_differ_at_a_nonconstant_table` says the same thing on the circuit
-side.)
+bits of `T[tOff+base+k]`, and different terms are moved by different operators.  The single
+`CNOT (ctlW, posBase)` the shipped statement names carries term `k` only where `T[…] = 1`; §4c
+exhibits, by `decide` on the real basis assignments, a table at which it carries one term and misses
+another. (`SegCohGeneric.lkSeg_leaves_differ_at_a_nonconstant_table` says the same thing on the
+circuit side.)
 
 The honest general form, and what §3 proves:
 
@@ -397,7 +396,8 @@ def xorLowN : Nat → Nat → Nat → Nat
 theorem xorLowN_eq : ∀ (n x z : Nat), xorLowN n x z = (x ^^^ z) % 2 ^ n
   | 0,     x, z => by simp [xorLowN, Nat.mod_one]
   | n + 1, x, z => by
-      rw [xorLowN, xorLowN_eq n x z, mod_two_pow_succ, FormalRV.QParamSpec.BasisRail.div_mod_two_eq_bit, Nat.testBit_xor, natXor_bits]
+      rw [xorLowN, xorLowN_eq n x z, mod_two_pow_succ,
+        FormalRV.QParamSpec.BasisRail.div_mod_two_eq_bit, Nat.testBit_xor, natXor_bits]
 
 /-- `xorLow(n, x, z)` is the low-`n`-bit XOR, bit by bit. -/
 theorem xorLowN_testBit (n x z i : Nat) :
@@ -413,10 +413,10 @@ theorem bit_app (F : Nat) (c : Ctx) (ax am : SExpr) (x m : Nat)
   rw [SExpr.evalF, FormalRV.Examples.Lookup.find_bit]
   simp only [List.map_cons, List.map_nil, hx, hm]
   show SExpr.evalF lkDefs F _ (((SExpr.var "e").shr (SExpr.var "k")).mod (SExpr.lit 2)) = _
-  have he : ({ c with vars := (["e","k"].zip [((x:Nat):ℂ), ((m:Nat):ℂ)]) ++ c.vars } : Ctx).lookupVar
-      "e" = ((x:Nat):ℂ) := rfl
-  have hk : ({ c with vars := (["e","k"].zip [((x:Nat):ℂ), ((m:Nat):ℂ)]) ++ c.vars } : Ctx).lookupVar
-      "k" = ((m:Nat):ℂ) := rfl
+  have he : ({ c with vars := (["e","k"].zip [((x:Nat):ℂ), ((m:Nat):ℂ)]) ++ c.vars } :
+    Ctx).lookupVar "e" = ((x:Nat):ℂ) := rfl
+  have hk : ({ c with vars := (["e","k"].zip [((x:Nat):ℂ), ((m:Nat):ℂ)]) ++ c.vars } :
+    Ctx).lookupVar "k" = ((m:Nat):ℂ) := rfl
   have hshr : SExpr.evalF lkDefs F
       { c with vars := (["e","k"].zip [((x:Nat):ℂ), ((m:Nat):ℂ)]) ++ c.vars }
       ((SExpr.var "e").shr (SExpr.var "k")) = (((x / 2^m : Nat)) : ℂ) := by
@@ -429,7 +429,7 @@ theorem bit_app (F : Nat) (c : Ctx) (ax am : SExpr) (x m : Nat)
   rw [SExpr.evalF, hshr, hlit2, toI_natCast, toI_natCast,
     ite_eq_right (by norm_num : ¬ (((2:Nat):ℤ) = 0)),
     show Int.emod (((x / 2^m : Nat)):ℤ) (((2:Nat)):ℤ) = ((((x / 2^m) % 2 : Nat)):ℤ) from
-      (Int.natCast_mod _ _).symm,
+      (Int.natCast_emod _ _).symm,
     FormalRV.QParamSpec.BasisRail.div_mod_two_eq_bit]
   exact Int.cast_natCast _
 
@@ -473,7 +473,7 @@ theorem xorLow_body : ∀ (n F : Nat), n + 1 ≤ F → ∀ (c : Ctx) (x z : Nat)
       have hr : SExpr.evalF lkDefs F c (SExpr.lit 0) = ((0:Nat):ℂ) := by
         simp only [SExpr.evalF]
       rw [hl, hr, ite_eq_left (by simp [cmpHolds])]
-      simp only [SExpr.evalF, xorLowN]
+      simp only [xorLowN]
   | succ m ih =>
       intro F hF c x z hk hx hy
       obtain ⟨F2, rfl⟩ : ∃ F2, F = F2 + 1 := ⟨F - 1, by omega⟩
@@ -505,8 +505,8 @@ theorem xorLow_body : ∀ (n F : Nat), n + 1 ≤ F → ∀ (c : Ctx) (x z : Nat)
           (SExpr.app "bit" [SExpr.var "y", (SExpr.var "k").sub (SExpr.lit 1)])
           = (((if z.testBit m then 1 else 0 : Nat)) : ℂ) :=
         bit_app F2 c _ _ z m (hyv F2) (hdec F2)
-      have hpow : SExpr.evalF lkDefs (F2+1) c ((SExpr.lit 2).pow ((SExpr.var "k").sub (SExpr.lit 1)))
-          = ((2 ^ m : Nat) : ℂ) := by
+      have hpow : SExpr.evalF lkDefs (F2+1) c
+        ((SExpr.lit 2).pow ((SExpr.var "k").sub (SExpr.lit 1))) = ((2 ^ m : Nat) : ℂ) := by
         simp only [SExpr.evalF, hdec (F2+1)]
         exact pow2_cast m
       rw [xorLowBody, SExpr.evalF, hl, hr,
@@ -552,15 +552,18 @@ theorem wrapW_basis (e : SExpr) (i : Nat) :
   simp only [SegCohD2Run.wrapW, basisOf, addr_wires, pos_wires, anc_wires, ctl_wires, hkv, huv]
   rcases Nat.lt_or_ge i d with h1 | h1
   · rw [writeBits_bandOf_miss (2*d+W) 1 ju i _ (by omega),
-      FormalRV.QParamSpec.BasisRail.foldl_setAtBit_notMem false (bandOf d d) _ i (fun hm => absurd ((mem_bandOf d d i).mp hm) (by omega)),
+      FormalRV.QParamSpec.BasisRail.foldl_setAtBit_notMem false (bandOf d d) _ i
+      (fun hm => absurd ((mem_bandOf d d i).mp hm) (by omega)),
       writeBits_bandOf_miss (2*d) W _ i _ (by omega),
       writeBits_bandOf_hit' 0 d j i ⟨by omega, by omega⟩]
     simp only [segBasisAt, ite_eq_left h1, Nat.sub_zero]
   · rcases Nat.lt_or_ge i (2*d) with h2 | h2
     · rw [writeBits_bandOf_miss (2*d+W) 1 ju i _ (by omega),
-        FormalRV.QParamSpec.BasisRail.foldl_setAtBit_mem false (bandOf d d) _ i ((mem_bandOf d d i).mpr ⟨by omega, by omega⟩)]
+        FormalRV.QParamSpec.BasisRail.foldl_setAtBit_mem false (bandOf d d) _ i
+        ((mem_bandOf d d i).mpr ⟨by omega, by omega⟩)]
       simp only [segBasisAt, ite_eq_right (by omega : ¬ (i < d)),
-        ite_eq_right (by omega : ¬ (2*d ≤ i ∧ i < 2*d + W)), ite_eq_right (by omega : ¬ (i = 2*d + W))]
+        ite_eq_right (by omega : ¬ (2*d ≤ i ∧ i < 2*d + W)),
+        ite_eq_right (by omega : ¬ (i = 2*d + W))]
     · rcases Nat.lt_or_ge i (2*d + W) with h3 | h3
       · rw [writeBits_bandOf_miss (2*d+W) 1 ju i _ (by omega),
           FormalRV.QParamSpec.BasisRail.foldl_setAtBit_notMem false (bandOf d d) _ i
@@ -573,7 +576,7 @@ theorem wrapW_basis (e : SExpr) (i : Nat) :
           subst hi
           rw [writeBits_bandOf_hit' (2*d+W) 1 ju (2*d+W) ⟨by omega, by omega⟩]
           simp only [segBasisAt, ite_eq_right (by omega : ¬ (2*d + W < d)),
-            ite_eq_right (by omega : ¬ (2*d ≤ 2*d + W ∧ 2*d + W < 2*d + W)), ite_eq_left (rfl : 2*d+W = 2*d+W),
+            ite_eq_right (by omega : ¬ (2*d ≤ 2*d + W ∧ 2*d + W < 2*d + W)),
             Nat.sub_self]
           simp
         · rw [writeBits_bandOf_miss (2*d+W) 1 ju i _ (by omega),
@@ -582,7 +585,8 @@ theorem wrapW_basis (e : SExpr) (i : Nat) :
             writeBits_bandOf_miss (2*d) W _ i _ (by omega),
             writeBits_bandOf_miss 0 d j i _ (by omega)]
           simp only [segBasisAt, ite_eq_right (by omega : ¬ (i < d)),
-            ite_eq_right (by omega : ¬ (2*d ≤ i ∧ i < 2*d + W)), ite_eq_right (by omega : ¬ (i = 2*d + W))]
+            ite_eq_right (by omega : ¬ (2*d ≤ i ∧ i < 2*d + W)),
+            ite_eq_right (by omega : ¬ (i = 2*d + W))]
 
 end Basis
 
@@ -660,7 +664,7 @@ theorem cxFold_basis (dim ctl pb z : Nat) (hctl : ctl < dim) :
 
 theorem testBit_one_succ (m : Nat) : Nat.testBit 1 (m+1) = false := by
   have h : Nat.testBit 1 (m+1) = (1 / 2^(m+1) % 2 == 1) := by
-    simp [Nat.testBit, Nat.shiftRight_eq_div_pow, Nat.and_one_is_mod]
+    simp [Nat.testBit, Nat.shiftRight_eq_div_pow]
   have h2 : (1:Nat) < 2^(m+1) := by
     have he : (2:Nat)^(m+1) = 2 * 2^m := by rw [pow_succ]; ring
     have h3 : 1 ≤ 2^m := Nat.one_le_pow _ _ (by norm_num)
@@ -675,7 +679,8 @@ theorem cxFold_one_is_cnot (dim ctl pb : Nat) :
       cxFold dim ctl pb 1 m = uc_eval (BaseUCom.CNOT ctl pb : BaseUCom dim)
   | 0,     h => absurd h (by omega)
   | 1,     _ => by
-      rw [cxFold_succ, cxFold_zero, Matrix.mul_one, ite_eq_left (by decide : Nat.testBit 1 0 = true)]
+      rw [cxFold_succ, cxFold_zero, Matrix.mul_one,
+        ite_eq_left (by decide : Nat.testBit 1 0 = true)]
       norm_num
   | m + 2, _ => by
       rw [cxFold_succ, ite_eq_right (by rw [testBit_one_succ]; exact Bool.false_ne_true),
@@ -777,8 +782,8 @@ theorem inVec_nf_generic :
       = ((List.range (2^d)).map
           (fun j => g j • f_to_vec (2*d + W + 2^d) (segBasisAt d W j jy ju))).sum := by
   rw [Assertion.toVec, SegCohD2.lkSegPre_ket, SegCohD2Run.preKet_pin,
-    FormalRV.QParamSpec.QParamSpec.Meaning.toVec_sumBasis lkDefs 64 (segCtxAtG d W sl ss tf jy ju g) (2*d + W + 2^d) "k" _ "α" _
-      SegCohD2Run.preW SegCohD2Run.preW_isBasis (2^d)
+    FormalRV.QParamSpec.QParamSpec.Meaning.toVec_sumBasis lkDefs 64 (segCtxAtG d W sl ss tf jy ju g)
+    (2*d + W + 2^d) "k" _ "α" _ SegCohD2Run.preW SegCohD2Run.preW_isBasis (2^d)
       (nK_generic d W sl ss tf jy ju g)]
   refine congrArg List.sum (List.map_congr_left (fun j _ => ?_))
   rw [cKG_unfold, alphaCoef, preBasis_eq, mul_one]
@@ -791,8 +796,8 @@ theorem outVec_nf_generic (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 �
           (fun j => g j • f_to_vec (2*d + W + 2^d)
             (segBasisAt d W j (xorLowN W jy (ju * tv j)) ju))).sum := by
   rw [SegCohD2Run.postKet_pin,
-    FormalRV.QParamSpec.QParamSpec.Meaning.toVec_sumBasis lkDefs 64 (segCtxAtG d W sl ss tf jy ju g) (2*d + W + 2^d) "k" _ "α" _
-      SegCohD2Run.postW SegCohD2Run.postW_isBasis (2^d)
+    FormalRV.QParamSpec.QParamSpec.Meaning.toVec_sumBasis lkDefs 64 (segCtxAtG d W sl ss tf jy ju g)
+    (2*d + W + 2^d) "k" _ "α" _ SegCohD2Run.postW SegCohD2Run.postW_isBasis (2^d)
       (nK_generic d W sl ss tf jy ju g)]
   refine congrArg List.sum (List.map_congr_left (fun j _ => ?_))
   rw [cKG_unfold, alphaCoef, postBasis_eq d W sl ss tf tv jy ju g htf hW, mul_one]
@@ -837,7 +842,8 @@ theorem outVec_is_one_op_at_constant_table (htf : ∀ k, tf k = ((tv k : Nat):�
     (hW : W + 2 ≤ 64) (hju : ju < 2) (t0 : Nat) (hc : ∀ j, j < 2^d → tv j = t0) :
     Ket.toVec lkDefs 64 (segCtxAtG d W sl ss tf jy ju g) (2*d + W + 2^d) lkSegKet
       = cxFold (2*d + W + 2^d) (2*d + W) (2*d) t0 W
-          * Assertion.toVec lkDefs 64 (segCtxAtG d W sl ss tf jy ju g) (2*d + W + 2^d) lkSegPre := by
+          * Assertion.toVec lkDefs 64 (segCtxAtG d W sl ss tf jy ju g) (2*d + W + 2^d)
+          lkSegPre := by
   rw [inVec_nf_generic d W sl ss tf jy ju g, mul_map_sum,
     outVec_is_dataFold_generic d W sl ss tf tv jy ju g htf hW hju]
   refine congrArg List.sum (List.map_congr_left (fun j hj => ?_))
@@ -933,7 +939,8 @@ theorem cxFold_targets_differ :
 /-- **The whole hypothesis bundle of `lkSeg_spec_side_generic'_holds` has a model at a
     non-constant table** — every conjunct satisfied by a concrete instance, with `T` provably not
     constant on the block's window, so the statement is not secretly the constant-table one.
-    (`lkSeg_spec_side_generic_at_d2_via_generic` is the second witness, at the real corpus point.) -/
+    (`lkSeg_spec_side_generic_at_d2_via_generic` is the second witness, at the real corpus
+    point.) -/
 theorem lkSeg_spec_side_generic'_has_a_nonconstant_model :
     ∃ (d W sl ss : Nat) (tf : ℕ → ℂ) (tv : ℕ → ℕ) (jy ju : Nat) (g : ℕ → ℂ),
       (∀ k, tf k = ((tv k : Nat):ℂ)) ∧ W + 2 ≤ 64 ∧ ju < 2

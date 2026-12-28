@@ -5,26 +5,26 @@ import FormalRV.QParamSpec.Basis.Rail
 # Resource rows for `gidney_modadd.prog`: the flag, swap and bitmask gadgets
 
 This module states the resource column of six gadgets of `ModularAdder/gidney_modadd.prog` over its
-own `prog_env maG` (30 gadgets, 15 of them read through `use` of `gidney.prog`, pinned by `maG_count`):
-`maCopyFlag`, `maRegSwap`, `maRevRegSwap`, `maMultTargetSwap`, `maPrepConst` and `maPrepMasked`. Each
-row has a `_resource_is_the_parse` pin, a `_resource_is_not_empty` check, a `_cost` at a literal fuel,
-a `_specCostOK` over the five constrained keys (toffoli, t, clifford, rot, meas; `ops` and `qubits`
-are not checked) and a `_refutes_a_wrong_clifford` negative control, with an inhabited instance for
-the five parametric rows. `popc_app_eval` evaluates the file's nested `popc`/`bit` defines to `popcN`,
-which needs two levels of fuel, so the two bitmask rows' `_specCostOK` is stated at fuel `F + 2`.
-§7 records `Circ.cost?` measurements of the nine `gidAdder`-based rows, seven of which
-`CorpusArithResourceModAddChain` closes, and §7b pins the descending loop of `gidPropRevPatched`
-(`gidPropRevPatched_body_is_descending`, `descending_loop_elaborates_to_unrollDown`) and
-`maSubConst_body_is_maAddConst_at_the_complement`.
+own `prog_env maG` (30 gadgets, 15 of them read through `use` of `gidney.prog`, pinned by
+`maG_count`): `maCopyFlag`, `maRegSwap`, `maRevRegSwap`, `maMultTargetSwap`, `maPrepConst` and
+`maPrepMasked`. Each row has a `_resource_is_the_parse` pin, a `_resource_is_not_empty` check, a
+`_cost` at a literal fuel, a `_specCostOK` over the five constrained keys (toffoli, t, clifford,
+rot, meas; `ops` and `qubits` are not checked) and a `_refutes_a_wrong_clifford` negative control,
+with an inhabited instance for the five parametric rows. `popc_app_eval` evaluates the file's nested
+`popc`/`bit` defines to `popcN`, which needs two levels of fuel, so the two bitmask rows'
+`_specCostOK` is stated at fuel `F + 2`. §7 records `Circ.cost?` measurements of the nine
+`gidAdder`-based rows, seven of which `CorpusArithResourceModAddChain` closes, and §7b pins the
+descending loop of `gidPropRevPatched` (`gidPropRevPatched_body_is_descending`,
+`descending_loop_elaborates_to_unrollDown`) and `maSubConst_body_is_maAddConst_at_the_complement`.
 
-The state column of the same `.prog` is in `CorpusArithModularAdder`; `maG` re-reads the same text and
-is not a second source. `specCostOK` quantifies over the block's resource list, so an empty list holds
-of every cost; `_resource_is_not_empty` rules that out. Each row is also checked by `#verify_clean`
-(axioms exactly `propext`, `Classical.choice`, `Quot.sound`). The fuel must be a numeral: `elabAt` at
-a fuel such as `F + 4` does not reduce, and the `rfl` then fails with a metavariable mismatch that looks
-like a wrong cost. The `.prog` is not a Lake dependency and Lake hashes content, so after editing
-`gidney_modadd.prog` this file's text must change, or the `rfl` pins keep the old parse. The file uses
-no `sorry`, `axiom` or `native_decide`.
+The state column of the same `.prog` is in `CorpusArithModularAdder`; `maG` re-reads the same text
+and is not a second source. `specCostOK` quantifies over the block's resource list, so an empty list
+holds of every cost; `_resource_is_not_empty` rules that out. Each row is also checked by
+`#verify_clean` (axioms exactly `propext`, `Classical.choice`, `Quot.sound`). The fuel must be a
+numeral: `elabAt` at a fuel such as `F + 4` does not reduce, and the `rfl` then fails with a
+metavariable mismatch that looks like a wrong cost. The `.prog` is not a Lake dependency and Lake
+hashes content, so after editing `gidney_modadd.prog` this file's text must change, or the `rfl`
+pins keep the old parse. The file uses no `sorry`, `axiom` or `native_decide`.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -35,7 +35,8 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ popcN_eq_list_sum sum_bitmask cost_call_forRange_sum cost_call_forRange_const)
+open FormalRV.QParamSpec.BasisCostAlgebra
+  (popcN popcN_succ popcN_eq_list_sum sum_bitmask cost_call_forRange_sum cost_call_forRange_const)
 
 /-! ## §0 The file, as a parse -/
 
@@ -133,7 +134,8 @@ theorem maCopyFlag_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk :
 /-! ## §2 `maRegSwap` — a constant-cell loop, parametric in `n`
 
 `cost_call_forRange_const` is the whole proof: the `call → forRange → cell` descent is the
-rail's (`popcN_succ` in `FormalRV/QParamSpec/Basis/CostAlgebra.lean`), the cell is three `CX`s and discharges with `fun k => rfl`. -/
+rail's (`popcN_succ` in `FormalRV/QParamSpec/Basis/CostAlgebra.lean`), the cell is three `CX`s and
+discharges with `fun k => rfl`. -/
 
 qparmspec_def maRegSwapR from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maRegSwap"

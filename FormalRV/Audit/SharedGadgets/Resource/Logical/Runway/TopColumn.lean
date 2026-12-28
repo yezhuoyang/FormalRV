@@ -6,13 +6,13 @@ import FormalRV.QParamSpec.GenvCongr
 /-!
 # Runway resource column of `ge2021Ideal` at every parameter point: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.TopColumn` that read no program:
-`toffPrepN`. Zhou2025 use them. `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.TopColumn` keeps the
-rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.TopColumn` that read no
+program: `toffPrepN`. Zhou2025 use them.
+`FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.TopColumn` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Resource column: `ge2021Ideal` with runways, for every parameter
 

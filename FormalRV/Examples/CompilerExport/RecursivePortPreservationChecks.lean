@@ -54,7 +54,7 @@ theorem preserved_after_call
   apply EffectPortReturn.inferred_lookup d env "LogicalAncilla" imports
     (index := .lit 7) (patch := .lit 0) ?_ return_lookup
   intro c member
-  have same : c = initial := by simpa using! member
+  have same : c = initial := by simpa using member
   subst c
   exact initial_tracked env
 

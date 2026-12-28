@@ -7,10 +7,11 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail
 
 This module proves coherent measurement transfer for the record-writing and exponent-measurement
 commands: pair-channel lemmas for `writeCell`, `mzInto`, CNOT, CCX and the measurement cell
-(`writeCell_pair_channel`, `mzInto_pair_channel`, `emCell_pair`), and the loop results `emLoop_pair` and
-`emLoop_superposition`. These results retain off-diagonal entries until the actual measured source bits
-disagree. Record initialization is explicit; basis-state correctness alone does not justify this
-extension. The file ends with `cif_deterministic` in `FormalRV.Audit.Gidney2025.HoareLoop4StepChannel`.
+(`writeCell_pair_channel`, `mzInto_pair_channel`, `emCell_pair`), and the loop results `emLoop_pair`
+and `emLoop_superposition`. These results retain off-diagonal entries until the actual measured
+source bits disagree. Record initialization is explicit; basis-state correctness alone does not
+justify this extension. The file ends with `cif_deterministic` in
+`FormalRV.Audit.Gidney2025.HoareLoop4StepChannel`.
 -/
 
 set_option autoImplicit false
@@ -201,7 +202,7 @@ theorem emLoop_pair (dim EW CB RB N : Nat)
       · intro h; exact ⟨fun j hj => h j (by omega), h k (by omega)⟩
       · rintro ⟨h, he⟩ j hj
         by_cases hlast : j = k
-        · simpa [hlast] using! he
+        · simpa [hlast] using he
         · exact h j (by omega)
     simp only [hall]
     split_ifs <;> simp_all

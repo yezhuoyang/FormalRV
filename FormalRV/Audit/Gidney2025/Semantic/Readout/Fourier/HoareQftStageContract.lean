@@ -10,18 +10,17 @@ import FormalRV.Core.PadAction.PadActionGateEntry.FToVecBridge
 /-!
 # Geometry, lowering and channel of the semiclassical QFT stage `gQftStage`
 
-This module parses the semiclassical QFT stage `gQftStage` (one Hadamard, then one recorded measurement of
-the same wire) as `gQftStageReq` and proves the lemmas its row rests on: the row context and geometry
-derived from the parsed guard, the lowering and the command, the exact channel on the prepared two-term
-input, the parsed input vector (`input_vec`), the support of the output (`out_support`), and the parsed
-resource line (`stage_cost`). The stage touches only its two named wires, the stage wire and a fresh record
-wire. The parsed row is the spectator-framed coherent family (`∀ r < 2 . ∀α`, a `given` record and
-`outcomes none`); its row is proved in `QftStageFramed`, which uses these lemmas. Nothing here claims the
-enclosing `gQftMeasure` row.
+This module parses the semiclassical QFT stage `gQftStage` (one Hadamard, then one recorded
+measurement of the same wire) as `gQftStageReq` and proves the lemmas its row rests on: the row
+context and geometry derived from the parsed guard, the lowering and the command, the exact channel
+on the prepared two-term input, the parsed input vector (`input_vec`), the support of the output
+(`out_support`), and the parsed resource line (`stage_cost`). The stage touches only its two named
+wires, the stage wire and a fresh record wire. The parsed row is the spectator-framed coherent
+family (`∀ r < 2 . ∀α`, a `given` record and `outcomes none`); its row is proved in
+`QftStageFramed`, which uses these lemmas. Nothing here claims the enclosing `gQftMeasure` row.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1200000
 
 namespace FormalRV.Audit.Gidney2025.HoareQftStageContract
 
@@ -141,10 +140,10 @@ theorem slot_wires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c)
   have hlo := valN_sub gDefs F c _ _ _ _ hmb ht hafter
   have hhi' := valN_sub gDefs F c _ _ _ _ hhi ht (by omega)
   have hw := RecordPlacement.relative_range_wires gDefs F c _ _ (v "mb") 1
-    (by simpa only [hc.record_base] using! hafter)
-    (by simpa only [hc.record_base] using! valN_toN hlo)
-    (by simpa only [hc.record_base] using! valN_toN hhi')
-  simpa [recordSlot, strideWires] using! hw
+    (by simpa only [hc.record_base] using hafter)
+    (by simpa only [hc.record_base] using valN_toN hlo)
+    (by simpa only [hc.record_base] using valN_toN hhi')
+  simpa [recordSlot, strideWires] using hw
 
 theorem row_context (F : Nat) (v : String → Nat) (env : VarEnv)
     (hv : ∀ n ∈ names,
@@ -154,7 +153,7 @@ theorem row_context (F : Nat) (v : String → Nat) (env : VarEnv)
   have ht := valN_toN (valN_var gDefs F
     (blockCtx gQftStageReq gDefs F (v "dim") env) "top" _ (hv _ (by simp [names])))
   have hq : gQftStageReq.qWidth = some (.var "top") := rfl
-  simpa only [blockCtx, Ctx.recBase, hq, SExpr.evalF, Ctx.lookupVar] using! ht
+  simpa only [blockCtx, Ctx.recBase, hq, SExpr.evalF, Ctx.lookupVar] using ht
 
 theorem output_cells (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (r : Nat)
     (hr : c.lookupVar "r" = (r : ℂ)) :

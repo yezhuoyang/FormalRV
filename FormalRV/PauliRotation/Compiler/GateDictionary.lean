@@ -19,11 +19,11 @@ The dictionary follows Litinski's Table 1 (with `P_θ = exp(-iθP)` as above):
     H = Z_{π/4} · X_{π/4} · Z_{π/4}
     CNOT(c,t) = (Z_c X_t)_{π/4} · (Z_c)_{−π/4} · (X_t)_{−π/4}
 
-`CCZ(a,b,c)` for `a < b < c` comes from the phase polynomial `4xyz = x + y + z − x⊕y − x⊕z − y⊕z + x⊕y⊕z`:
-`+π/8` on each single `Z`, `−π/8` on each pair `ZZ` and `+π/8` on the triple `ZZZ`, so `countPi8 = 7` (cf.
-`FormalRV/PPM/Rules/EightTToCCZScheme.lean`). The matrix rows and their global phases are proved elsewhere,
-for example `hGate_denote` (phase `−i`), `cnot_rots_applyNat` (phase `e^{iπ/4}`) and `ccz_rots_denote`
-(phase `e^{−iπ/8}`).
+`CCZ(a,b,c)` for `a < b < c` comes from the phase polynomial
+`4xyz = x + y + z − x⊕y − x⊕z − y⊕z + x⊕y⊕z`: `+π/8` on each single `Z`, `−π/8` on each pair `ZZ`
+and `+π/8` on the triple `ZZZ`, so `countPi8 = 7` (cf. `FormalRV/PPM/Rules/EightTToCCZScheme.lean`).
+The matrix rows and their global phases are proved elsewhere, for example `hGate_denote` (phase
+`−i`), `cnot_rots_applyNat` (phase `e^{iπ/4}`) and `ccz_rots_denote` (phase `e^{−iπ/8}`).
 -/
 
 namespace FormalRV.PauliRotation

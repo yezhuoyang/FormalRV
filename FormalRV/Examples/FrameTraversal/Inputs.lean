@@ -4,11 +4,12 @@ import FormalRV.Examples.PublicCalls.Resources
 /-!
 # Frame-traversal inputs moved by fixed register offsets
 
-This module defines the traversal `transform`, which shifts ancilla qubits by `quantumOffset` and classical bits by
-`classicalOffset`, and `move`, which applies it to every gadget, the program body and the totals of a parsed system
-program. `inputs` moves the three `FormalRV.Examples.PublicCalls` programs (`parallel`, `decoder_limited`,
-`slow_decoder`). `whole_materialization` proves that materializing a moved program gives the moved operations, and
-`whole_images` that every successful materialization has an image under the traversal for any loop count.
+This module defines the traversal `transform`, which shifts ancilla qubits by `quantumOffset` and
+classical bits by `classicalOffset`, and `move`, which applies it to every gadget, the program body
+and the totals of a parsed system program. `inputs` moves the three `FormalRV.Examples.PublicCalls`
+programs (`parallel`, `decoder_limited`, `slow_decoder`). `whole_materialization` proves that
+materializing a moved program gives the moved operations, and `whole_images` that every successful
+materialization has an image under the traversal for any loop count.
 -/
 
 namespace FormalRV.Examples.FrameTraversal

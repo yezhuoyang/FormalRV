@@ -11,7 +11,6 @@ label after the prime loop is the row label of the `ensures` writer (`out_lab`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
@@ -115,7 +114,8 @@ theorem x0Out_last (TB : Tables) (y : Nat) :
   have hK := hu.K_pos
   have hLp := Lp_pos hu
   unfold LaneTrips.x0Out
-  rw [ite_eq_right (show ¬ (u "K" - 1 + 1 < (trips u).base.K) by show ¬ (u "K" - 1 + 1 < u "K"); omega)]
+  rw [ite_eq_right (show ¬ (u "K" - 1 + 1 <
+    (trips u).base.K) by show ¬ (u "K" - 1 + 1 < u "K"); omega)]
   have hP : (u "K" - 1) * (u "P" / u "K") + (u "P" / u "K" - 1) + 1 = u "P" := by
     have := hu.KP
     have h2 : (u "K" - 1) * (u "P" / u "K") + u "P" / u "K" = u "K" * (u "P" / u "K") := by

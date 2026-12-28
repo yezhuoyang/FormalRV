@@ -10,11 +10,13 @@ cascade, then `gidneyMeasFullReverse`), whose reverse cascade replaces each per-
 `CCX(read i, target i, carry i)` by `EGate.mz (carry i)` and keeps every CX, so it is Toffoli-free
 (`tcount_gidneyMeasFullReverse`); in the Boolean `EGate` model `mz` is the net effect of Gidney's
 temporary-AND uncompute, applied here to a negated input (see below). It proves that the measured
-reverse agrees with the unitary reverse on read/target wires (`gidneyMeasFullReverse_rt`) and releases every carry (`gidneyMeasFullReverse_carry_clear`), the
-index congruence `EGate.applyNat_congr_lt` with the bound `gidneyAdderMeasured_boundedBy`, and the
-controlled adder `gidneyAdderMeasuredControlled` built from the CCX mask `ctrlMaskRead` with
+reverse agrees with the unitary reverse on read/target wires (`gidneyMeasFullReverse_rt`) and
+releases every carry (`gidneyMeasFullReverse_carry_clear`), the index congruence
+`EGate.applyNat_congr_lt` with the bound `gidneyAdderMeasured_boundedBy`, and the controlled adder
+`gidneyAdderMeasuredControlled` built from the CCX mask `ctrlMaskRead` with
 `ctrlMaskRead_eq_adder_input`. The layout is fixed at `read/target/carry = 3i/3i+1/3i+2`, so
-`q_start` does not shift indices. `MeasuredAdderCorrectness` and `MeasuredAdderResource` build on it.
+`q_start` does not shift indices. `MeasuredAdderCorrectness` and `MeasuredAdderResource` build on
+it.
 
 ## Construction
 
@@ -306,7 +308,8 @@ theorem gidneyMeasPropReverse_carry :
           show (i < p + 2 → EGate.applyNat (gidneyMeasPropReverse (p + 1))
                   (EGate.applyNat (gidneyMeasInteriorReverse (p + 1)) f) (carry_idx i) = false)
             ∧ (p + 2 ≤ i → EGate.applyNat (gidneyMeasPropReverse (p + 1))
-                  (EGate.applyNat (gidneyMeasInteriorReverse (p + 1)) f) (carry_idx i) = f (carry_idx i))
+                  (EGate.applyNat (gidneyMeasInteriorReverse (p + 1)) f) (carry_idx i) =
+                  f (carry_idx i))
           rw [gidneyMeasInteriorReverse_eq]
           refine ⟨?_, ?_⟩
           · intro hi
@@ -690,7 +693,8 @@ private theorem ctrlMaskRead_preserves_high_read (ctrl : Nat) :
 register are disjoint from every read index (`ctrl, srcA_idx ctrl _ ≠ read_idx _`),
 which holds when `ctrl` is above the block.  (Public: reused by
 `Shor.GidneyCheapControlledModMul` to bridge a QROM-loaded source register into the controlled
-keystone's input footprint — the mask's action on a read target as a function of `{read, ctrl, src}`.) -/
+keystone's input footprint — the mask's action on a read target as a function of
+`{read, ctrl, src}`.) -/
 theorem ctrlMaskRead_read (ctrl : Nat) :
     ∀ (k : Nat),
       (∀ j, j < k → ctrl ≠ read_idx j) →

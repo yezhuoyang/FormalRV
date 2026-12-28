@@ -6,10 +6,10 @@ import Mathlib.Data.Nat.Lattice
 # Semantics of the QEC table maximum
 
 This module gives the exact semantics of the QEC table maximum `tableMaximum` and the compiler's
-table-bound rule: every entry below the bound is at most the maximum (`entry_le`), which is the least such
-value (`least`) and is monotone in the bound (`monotone`, `empty`, `singleton`). `eval_entry_bound` and
-`eval_bound_mono` lift these laws to `IdxExpr` evaluation, and `parse_control`, `empty_control`,
-`malformed_control` and `spike_control` are concrete controls.
+table-bound rule: every entry below the bound is at most the maximum (`entry_le`), which is the
+least such value (`least`) and is monotone in the bound (`monotone`, `empty`, `singleton`).
+`eval_entry_bound` and `eval_bound_mono` lift these laws to `IdxExpr` evaluation, and
+`parse_control`, `empty_control`, `malformed_control` and `spike_control` are concrete controls.
 -/
 
 namespace FormalRV.QParamQEC.TableMax
@@ -63,7 +63,8 @@ theorem parse_control :
     parseIdx "tablemax(synthAnc, n + 2)" =
       some (.tableMax "synthAnc" (.add (.var "n") (.lit 2))) := by decide +kernel
 
-theorem empty_control : (IdxExpr.tableMax "missing" (.lit 0)).eval (fun (_ : String) ↦ 0) [] = 0 := rfl
+theorem empty_control : (IdxExpr.tableMax "missing" (.lit 0)).eval (fun (_ : String) ↦ 0) [] = 0 :=
+  rfl
 
 theorem malformed_control :
     parseIdx "tablemax(synthAnc)" = none ∧

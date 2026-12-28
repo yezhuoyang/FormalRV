@@ -8,9 +8,9 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment.ControlsA
 
 `CircTwoRailBridge` §6 carries any *reversible* forward gadget's value to its density channel.  The
 G25 step gadgets are not reversible: `gidneyModAddSub`, `gidneyModAddBack`, `conditionalAddPNC`,
-`addConstMeasured` and `mzDescending` all contain measurement-based uncomputation, so `slFwd` refuses
-them and `Circ.applyNat` does not describe them — it sends `.measure` and `.cif` to the identity
-(`GateLang.lean`), erasing exactly the reset that makes the gadget work.
+`addConstMeasured` and `mzDescending` all contain measurement-based uncomputation, so `slFwd`
+refuses them and `Circ.applyNat` does not describe them — it sends `.measure` and `.cif` to the
+identity (`GateLang.lean`), erasing exactly the reset that makes the gadget work.
 
 The target semantics is that of `EGate`: the `mz` peephole becomes `EGate.mz`, whose `applyNat` is
 a genuine `Function.update … false`.  This module proves that on the fragment `dFrag`, the density

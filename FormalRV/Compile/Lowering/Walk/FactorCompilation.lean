@@ -4,9 +4,9 @@ import FormalRV.Compile.Lowering.Walk.PortPreparation
 /-!
 # Semantic grounding of factor lowering
 
-Factor lowering derives semantic grounding from scalar, placement and active-port invariants. This module
-defines the invariant `Scope` and the factor lowering `lower`, and proves `sound` and `list_sound`. No
-matching atom, replay plan or successful whole-program check is an input.
+Factor lowering derives semantic grounding from scalar, placement and active-port invariants. This
+module defines the invariant `Scope` and the factor lowering `lower`, and proves `sound` and
+`list_sound`. No matching atom, replay plan or successful whole-program check is an input.
 -/
 
 namespace FormalRV.Compile.FactorCompilation
@@ -41,7 +41,7 @@ theorem Scope.index (env : Environment) (ctx : Instrument.Context) (cursor : Cur
     (accepted : SourceIndex.lower source = some target) : ctx.index source = env.eval target := by
   have h := SourceIndex.sound source target ctx.env ctx.aenv accepted
   rw [scope.scalars, scope.arrays] at h
-  simpa only [Instrument.Context.index, scope.arrays, Environment.eval] using! h
+  simpa only [Instrument.Context.index, scope.arrays, Environment.eval] using h
 
 theorem sound (code : CodeBlock) (positive : 0 < code.k) (env : Environment)
     (ctx : Instrument.Context) (cursor : Cursor) (base : IdxExpr)

@@ -4,18 +4,16 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Approx
 /-!
 # Source-definition closure for rebasing arithmetic guards
 
-This module checks the source-definition closure `names` used to rebase arithmetic guards. The source
-reads its prime, generator and window-logarithm tables from the arrays `Pmod`, `Gpr`, `DLW` (`pAt`,
-`gpAt`, `dwAt`); `lookup1` closes over `dwAtP`, `dwPrev` and `dwAt`. The table-law definitions
-(`lookupVal`, `anfFold`, `bitXor`, `isSubmask`, `lookup3aInvVal`, `modInv`, `lookup4Val`, `contribOf`,
-`resProd`) are included, so the table laws the guards carry rebase with the rest. `eval_cb` and
-`holds_cb` show that rebinding the record `cb` preserves every expression and proposition whose
-definition closure lies in `names`.
+This module checks the source-definition closure `names` used to rebase arithmetic guards. The
+source reads its prime, generator and window-logarithm tables from the arrays `Pmod`, `Gpr`, `DLW`
+(`pAt`, `gpAt`, `dwAt`); `lookup1` closes over `dwAtP`, `dwPrev` and `dwAt`. The table-law
+definitions (`lookupVal`, `anfFold`, `bitXor`, `isSubmask`, `lookup3aInvVal`, `modInv`,
+`lookup4Val`, `contribOf`, `resProd`) are included, so the table laws the guards carry rebase with
+the rest. `eval_cb` and `holds_cb` show that rebinding the record `cb` preserves every expression
+and proposition whose definition closure lies in `names`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareAdmissionDefinitions
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning

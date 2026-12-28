@@ -6,17 +6,18 @@ import FormalRV.QParam.Ex1_ParallelH
 /-!
 # Windowed product-addition circuit over the Gate IR
 
-This module builds the windowed multiplier as a `Gate` circuit for arbitrary window size: on a register
-holding `y` it computes `acc += a·y` (Gidney's windowed product-addition, arXiv:1905.07682) window by
-window, CX-copying the window into the lookup address (`copyWindow`), reading the table entry into the
-adder's addend register (`lookupReadAt`), adding, and unreading. The generic engine (`windowStepOf`,
-`windowedMulOf`, `windowedMulCircuitOf` and the table-generic `windowedMulCircuitTOf`) takes any
-`Adder`, and the Cuccaro specialization gives `windowedMulCircuit`, with integers encoded in qubits by
-`FormalRV.QParam.Ex1.bandAssign`. It proves the closed-form count `windowedMulCircuit_toffoli`, `numWin · (4·w·2^w + 2·bits)`
-Toffolis, its padded form `windowedMulCircuit_toffoli_padded`, the structural qubit count `width`, and the
-count `composedModExp_toffoli` of `numMults` multipliers in sequence. A closing note compares this
-no-optimization bound with Gidney–Ekerå's `0.3 n³` Toffolis; the gap is the Gray-code ordering and the
-measurement-based uncompute of the table reads.
+This module builds the windowed multiplier as a `Gate` circuit for arbitrary window size: on a
+register holding `y` it computes `acc += a·y` (Gidney's windowed product-addition, arXiv:1905.07682)
+window by window, CX-copying the window into the lookup address (`copyWindow`), reading the table
+entry into the adder's addend register (`lookupReadAt`), adding, and unreading. The generic engine
+(`windowStepOf`, `windowedMulOf`, `windowedMulCircuitOf` and the table-generic
+`windowedMulCircuitTOf`) takes any `Adder`, and the Cuccaro specialization gives
+`windowedMulCircuit`, with integers encoded in qubits by `FormalRV.QParam.Ex1.bandAssign`. It proves
+the closed-form count `windowedMulCircuit_toffoli`, `numWin · (4·w·2^w + 2·bits)` Toffolis, its
+padded form `windowedMulCircuit_toffoli_padded`, the structural qubit count `width`, and the count
+`composedModExp_toffoli` of `numMults` multipliers in sequence. A closing note compares this
+no-optimization bound with Gidney–Ekerå's `0.3 n³` Toffolis; the gap is the Gray-code ordering and
+the measurement-based uncompute of the table reads.
 -/
 
 namespace FormalRV.Shor.WindowedCircuit
@@ -244,7 +245,8 @@ theorem tcount_windowedMulCircuitOf (A : Adder) (w bits a numWin : Nat) :
       = numWin * (28 * w * 2 ^ w + tcount (A.circuit bits (1 + 2 * w))) := by
   rw [windowedMulCircuitOf, tcount_windowedMulOf]; ring
 
-/-! ### Cuccaro corollaries (closed-form, since `tcount (cuccaro_n_bit_adder_full bits q) = 14·bits`). -/
+/-! ### Cuccaro corollaries (closed-form, since
+`tcount (cuccaro_n_bit_adder_full bits q) = 14·bits`). -/
 
 theorem tcount_lookupAddAt (w W : Nat) (T : Nat → Nat) (bits q_start : Nat) :
     tcount (lookupAddAt w W T bits q_start) = 2 * (14 * w * 2 ^ w) + 14 * bits := by

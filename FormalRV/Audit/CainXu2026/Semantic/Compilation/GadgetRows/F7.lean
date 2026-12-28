@@ -3,13 +3,13 @@ import FormalRV.Audit.CainXu2026.Semantic.Compilation.GadgetRows.Defs
 /-!
 # Cain–Xu gadget rows: rotation-free library and fresh define names
 
-This module proves two kernel facts of the Cain–Xu library: `f_quiet` (`LibRotFree` holds of the artifact's
-gadgets outside the readout, `quietGadgets`) and `f_fresh` (the source and count `define` names are fresh
-for the location names, `defsFreshK`). `Facts` assembles them with the other kernel facts of the library.
+This module proves two kernel facts of the Cain–Xu library: `f_quiet` (`LibRotFree` holds of the
+artifact's gadgets outside the readout, `quietGadgets`) and `f_fresh` (the source and count `define`
+names are fresh for the location names, `defsFreshK`). `Facts` assembles them with the other kernel
+facts of the library.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.CainXu2026.Compilation.GadgetRows
 

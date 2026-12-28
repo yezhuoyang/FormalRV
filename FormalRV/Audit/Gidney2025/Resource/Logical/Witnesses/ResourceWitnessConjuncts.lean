@@ -10,27 +10,26 @@ import Mathlib.Tactic.NormNum.PowMod
 /-!
 # Gidney 2025 top `requires`: the conjuncts other than the table laws
 
-This module proves the conjuncts of the parsed Gidney 2025 top `requires` at the admissibility witness point
-(`WitnessPoint.admCtx tanf tbar`), for any lookup tables: every conjunct other than the two table laws
-(leaves 57 and 58 of the 65) holds at every fuel above 400 (`adm_of_tables`). `ResourceWitnessAdmissible`
-adds the constructed tables, the resource column and the control.
+This module proves the conjuncts of the parsed Gidney 2025 top `requires` at the admissibility
+witness point (`WitnessPoint.admCtx tanf tbar`), for any lookup tables: every conjunct other than
+the two table laws (leaves 57 and 58 of the 65) holds at every fuel above 400 (`adm_of_tables`).
+`ResourceWitnessAdmissible` adds the constructed tables, the resource column and the control.
 
 ## The witness instance
 
 The instance is the 40-bit fixture with all six of its primes (`WitnessPoint.admParams`, `admArrs`,
 `admTables`). The two window-table clauses `dwAt(w1, i, j, a) < pAt(i) - 1` and
-`powMod(gpAt(i), dwAt(w1, i, j, a), pAt(i)) = winProd(w1, mx, j, a) % pAt(i)` are checked at the stored
-logarithms (`dwW_law`); `trunc = Mtrunc(modN, shT) = modN // 2^shT = 730295` (`mtruncVal`);
-`modN^W1 ≤ resProd(P)` and `2^f * bmodAbs(resProd(P), modN) < modN` hold at the product of the six primes
-(`HoareContributionValues.resProdN_fixture`, `L mod modN = 27501`); and
+`powMod(gpAt(i), dwAt(w1, i, j, a), pAt(i)) = winProd(w1, mx, j, a) % pAt(i)` are checked at the
+stored logarithms (`dwW_law`); `trunc = Mtrunc(modN, shT) = modN // 2^shT = 730295` (`mtruncVal`);
+`modN^W1 ≤ resProd(P)` and `2^f * bmodAbs(resProd(P), modN) < modN` hold at the product of the six
+primes (`HoareContributionValues.resProdN_fixture`, `L mod modN = 27501`); and
 `baseG^ehLogD * baseH ≡ 1 (mod modN)` at `baseH = 478606674682`. The last conjunct
-`∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (`HoareResidueReconstruction.crtClause`) holds
-because the six fixture primes are distinct (`adm_crtUnits`).
+`∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (`HoareResidueReconstruction.crtClause`)
+holds because the six fixture primes are distinct (`adm_crtUnits`).
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 40000
 
 namespace FormalRV.Audit.Gidney2025.ResourceWitnessAdmissible
 
@@ -111,7 +110,7 @@ theorem dwW_law (i j a : Nat) (hi : i < 6) (hj : j < 2) (ha : a < 4) :
   rw [winProdW j a hj ha]
   interval_cases i <;> interval_cases j <;> interval_cases a <;>
     norm_num [dwW, wpW, pAtN, HoarePrimeArithmetic.gpAtN] <;>
-    (apply powmod_of_zmod (by norm_num); try push_cast; reduce_mod_char)
+    (apply powmod_of_zmod (by norm_num); push_cast; reduce_mod_char)
 
 /-- the six primes of the fixture are distinct primes, so the witness tables satisfy the
 reconstruction law `CrtUnits` (the 65th conjunct of the parsed `requires`) -/
@@ -150,8 +149,8 @@ theorem adm_entry_range (tanf tbar : Nat → Nat) (F i j a : Nat)
   have hw1 : (((admCtx tanf tbar).withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar "w1" =
       ((2 : Nat) : ℂ) := rfl
   rw [valN_toN (valN_pow _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw1))] at ha
-  exact ⟨by simpa only [evalF_var_any, adm_P, toN_natCast] using! hi,
-    by simpa only [evalF_var_any, hW1, toN_natCast] using! hj, by simpa using! ha⟩
+  exact ⟨by simpa only [evalF_var_any, adm_P, toN_natCast] using hi,
+    by simpa only [evalF_var_any, hW1, toN_natCast] using hj, by simpa using ha⟩
 
 /-- Every conjunct of the parsed top `requires` except the two table laws holds at the
 witness, for any tables and every fuel above 400. -/
@@ -222,7 +221,7 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
   case primeArrays =>
     intro i hi
     have hi' : i < 6 := by
-      simpa only [evalF_var_any, adm_P, toN_natCast] using! hi
+      simpa only [evalF_var_any, adm_P, toN_natCast] using hi
     set c := (admCtx tanf tbar).withVar "i" (i : ℂ) with hc
     have lv (s : String) (hs : s ≠ "i") : c.lookupVar s = (admCtx tanf tbar).lookupVar s := by
       simp [hc, Ctx.withVar, Ctx.lookupVar, Ne.symm hs]
@@ -320,7 +319,7 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
       interval_cases i <;> norm_num [pAtN, toI]
   case dlogB =>
     intro i hi y _
-    have hi' : i < 6 := by simpa only [evalF_var_any, adm_P, toN_natCast] using! hi
+    have hi' : i < 6 := by simpa only [evalF_var_any, adm_P, toN_natCast] using hi
     set c := ((admCtx tanf tbar).withVar "i" (i : ℂ)).withVar "y" (y : ℂ) with hc
     have lv (s : String) (h1 : s ≠ "i") (h2 : s ≠ "y") :
         c.lookupVar s = (admCtx tanf tbar).lookupVar s := by
@@ -343,7 +342,7 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
       (evalF_add_nat _ _ _ _ _ i 1 (vi _) (evalF_lit_any _ _ _ _)) (vy _)
     have hbound := HoareDlogBounds.current_sum_lt admTables 2 2 y 6 2 i 21 18
       (by norm_num) (prime_table_facts i).1.one_lt
-      (fun k hk a ha => (dwW_law i k a hi' hk (by simpa using! ha)).1)
+      (fun k hk a ha => (dwW_law i k a hi' hk (by simpa using ha)).1)
     have hpi : SExpr.evalF gDefs (G + 2 * (i + 1) + 2 + 2 + 10) c
         (.app "pAt" [.var "i"]) = (pAtN i : ℂ) := by
       rw [show G + 2 * (i + 1) + 2 + 2 + 10 = (G + 2 * i + 14) + 2 by omega]

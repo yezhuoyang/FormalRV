@@ -7,33 +7,36 @@ import FormalRV.Examples.DJ.GadgetSpec.DepthRow
 /-!
 # Deutsch–Jozsa as a `GadgetSpec`
 
-This module states the Deutsch–Jozsa program `djProg` as a `FormalRV.QParamSpec.GadgetSpec`, one record field per
-line of its specification: well-formedness `dj_W`, the semantic action `dj_S` over the record-band
-read-off `probAllRecordsZero`, ancilla cleanliness `dj_A`, the resource count and depth `dj_R_count` and
-`dj_R_depth`, and the non-vacuity clauses `dj_N_moves` and `dj_N_false_at`. `djSpec : DJObligations → GadgetSpec`
-assembles the record from the obligations, and the file proves them (`dj_promise`, `dj_S_holds`, `dj_A_holds`,
-`dj_R_holds`, `dj_R_depth_holds`, `dj_N_moves_holds`, `dj_W_is_satisfiable`), giving `djObligations_proved`,
-`djSpecProved` and `dj_decides_constancy_final`, which says the program decides constancy of the oracle. Its
+This module states the Deutsch–Jozsa program `djProg` as a `FormalRV.QParamSpec.GadgetSpec`, one
+record field per line of its specification: well-formedness `dj_W`, the semantic action `dj_S` over
+the record-band read-off `probAllRecordsZero`, ancilla cleanliness `dj_A`, the resource count and
+depth `dj_R_count` and `dj_R_depth`, and the non-vacuity clauses `dj_N_moves` and `dj_N_false_at`.
+`djSpec : DJObligations → GadgetSpec` assembles the record from the obligations, and the file proves
+them (`dj_promise`, `dj_S_holds`, `dj_A_holds`, `dj_R_holds`, `dj_R_depth_holds`,
+`dj_N_moves_holds`, `dj_W_is_satisfiable`), giving `djObligations_proved`, `djSpecProved` and
+`dj_decides_constancy_final`, which says the program decides constancy of the oracle. Its
 
 The parts, in order:
 
-- `SpecFields` defines the program and the record's fields, proves the promise, assembles `djSpec`, and
-  holds the vacuity findings, the `#guard` checks and the first verifier gate.
+- `SpecFields` defines the program and the record's fields, proves the promise, assembles `djSpec`,
+  and holds the vacuity findings, the `#guard` checks and the first verifier gate.
 - `LoweringAndCount` proves groundness and lowering at abstract `n` and `a` and discharges the count
   line `dj_R_holds`.
-- `KickbackAndReadOff` proves `dj_N_refuted_holds` and the phase-kickback and joint read-off calculus.
+- `KickbackAndReadOff` proves `dj_N_refuted_holds` and the phase-kickback and joint read-off
+  calculus.
 - `SemanticRows` proves `dj_S_holds`, `dj_A_holds` and `dj_N_moves_holds`.
-- `DepthRow` proves `dj_R_depth_holds`, closes `djObligations_proved`, pins the read-off to the core's,
-  and lists the limits of the claims.
+- `DepthRow` proves `dj_R_depth_holds`, closes `djObligations_proved`, pins the read-off to the
+  core's, and lists the limits of the claims.
 
-`#guard` checks are small-scale sanity checks on the untrusted evaluator, and §11 lists what remains open.
+`#guard` checks are small-scale sanity checks on the untrusted evaluator, and §11 lists what remains
+open.
 
 ## Record band
 
-The program declares `program[q: rec + n, c: n]`, and the parser places a program's private 0-based classical
-register directly above its qubit width, so record slot `i` is wire `rec + n + i`: the band base is
-`djRecBase env = djRec env + djN env`, and `rec` itself is not a wire index. `recProj`, `probAllRecordsZero` and
-the readout schedule take the band base as a parameter.
+The program declares `program[q: rec + n, c: n]`, and the parser places a program's private 0-based
+classical register directly above its qubit width, so record slot `i` is wire `rec + n + i`: the
+band base is `djRecBase env = djRec env + djN env`, and `rec` itself is not a wire index. `recProj`,
+`probAllRecordsZero` and the readout schedule take the band base as a parameter.
 
 ## Changes against `SPECS.md` §1
 
@@ -50,8 +53,8 @@ the readout schedule take the band base as a parameter.
 
 ## Limits
 
-`R`'s `meas = n` is the cost model's count: `cif` is priced at its body but lowers to `Com.meas`, so the lowered
-program has `2n` measurement nodes. `A3` follows from `A2` up to normalisation of `ρ`, so it is not an independent
-guard. `loopsLiveSource` does not see the oracle's own loop, because `loopsRun` has no `.call` arm; `W1` excludes
-that zero-trip point.
+`R`'s `meas = n` is the cost model's count: `cif` is priced at its body but lowers to `Com.meas`, so
+the lowered program has `2n` measurement nodes. `A3` follows from `A2` up to normalisation of `ρ`,
+so it is not an independent guard. `loopsLiveSource` does not see the oracle's own loop, because
+`loopsRun` has no `.call` arm; `W1` excludes that zero-trip point.
 -/

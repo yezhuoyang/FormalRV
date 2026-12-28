@@ -4,10 +4,11 @@ import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveCallReturn
 /-!
 # Caller-visible record summaries of a callee body
 
-This module generates caller-visible recursive record summaries from the actual constructed callee body:
-`generate` produces a `Returning` receipt, and `Returning.histories` and `Returning.tracked` give the returned
-histories and their tracking. The simultaneous substitution `bindings` includes the five administrative bases
-(`bound`), and callee offsets are already placed, so returned writes are not shifted a second time.
+This module generates caller-visible recursive record summaries from the actual constructed callee
+body: `generate` produces a `Returning` receipt, and `Returning.histories` and `Returning.tracked`
+give the returned histories and their tracking. The simultaneous substitution `bindings` includes
+the five administrative bases (`bound`), and callee offsets are already placed, so returned writes
+are not shifted a second time.
 -/
 
 namespace FormalRV.Compile.CallBodyReturn

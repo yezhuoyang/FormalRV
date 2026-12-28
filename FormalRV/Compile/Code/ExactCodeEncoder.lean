@@ -4,12 +4,13 @@ import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 /-!
 # Exact arithmetic certificates for code encoders
 
-This module gives an exact arithmetic certificate for a concrete code encoder. Gaussian-integer tensor
-matrices (`exactPauli`, `exactSigned`) read the same signed Pauli supports as the quantum semantics
-(`exactPauli_correct`, `exactSigned_correct`). A finite orbit table (`Witness`) is checked for injectivity,
-stabilizer action and every logical X/Y/Z action (`Witness.check`). An accepted table yields a
-`Certificate`, which constructs an isometry and proves these actions over complex matrices
-(`Certificate.isometry`, `Certificate.stabilizer`, `Certificate.logical`); no matrix law is a trusted input.
+This module gives an exact arithmetic certificate for a concrete code encoder. Gaussian-integer
+tensor matrices (`exactPauli`, `exactSigned`) read the same signed Pauli supports as the quantum
+semantics (`exactPauli_correct`, `exactSigned_correct`). A finite orbit table (`Witness`) is checked
+for injectivity, stabilizer action and every logical X/Y/Z action (`Witness.check`). An accepted
+table yields a `Certificate`, which constructs an isometry and proves these actions over complex
+matrices (`Certificate.isometry`, `Certificate.stabilizer`, `Certificate.logical`); no matrix law is
+a trusted input.
 -/
 
 namespace FormalRV.Compile.ExactCodeEncoder
@@ -88,7 +89,8 @@ theorem exactOrbit_correct (address : S × L → P) :
   ext p l
   simp [exactOrbit, orbitSum, slice, Matrix.map_apply, Matrix.sum_apply]
 
-/-- Apply a physical matrix to orbit columns without iterating over the whole input Hilbert basis. -/
+/-- Apply a physical matrix to orbit columns without iterating over the whole input Hilbert
+basis. -/
 def physicalOrbit (physical : Matrix P P GI) (address : S × L → P) : Matrix P L GI :=
   fun p l ↦ ∑ s, physical p (address (s, l))
 
@@ -128,7 +130,7 @@ theorem exact_intertwines (address : S × L → P) (physical : Matrix P P GI)
       encoder address * logical.map GaussianInt.toComplex := by
   have hc := congrArg (Matrix.map · GaussianInt.toComplex) h
   simp only [Matrix.map_mul, exactOrbit_correct] at hc
-  simpa only [encoder, Matrix.mul_smul, Matrix.smul_mul] using!
+  simpa only [encoder, Matrix.mul_smul, Matrix.smul_mul] using
     congrArg (fun M ↦ normalization S • M) hc
 
 /-- The unencoded logical Pauli at its declared logical index. -/
@@ -154,7 +156,8 @@ def Witness.Valid (w : Witness code) : Prop :=
 def Witness.check (w : Witness code) : Bool :=
   checkCode code && decide (0 < w.orbitCount ∧ Function.Injective w.address) &&
     code.stabs.all (fun op ↦ decide
-      (physicalOrbit (exactSigned code.n (denseOper code.n op)) w.address = exactOrbit w.address)) &&
+      (physicalOrbit (exactSigned code.n (denseOper code.n op)) w.address =
+      exactOrbit w.address)) &&
     (List.range code.k).all (fun i ↦ [.x, .y, .z].all fun kind ↦
       match selectedLogical code kind i with
       | none => false
@@ -170,18 +173,18 @@ theorem Certificate.valid (c : Certificate code) : c.witness.Valid := by
   simp only [Witness.check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
   refine ⟨h.1.1.2.1, h.1.1.2.2, ?_, ?_⟩
   · intro op hop
-    simpa only [physicalOrbit_correct] using! h.1.2 op hop
+    simpa only [physicalOrbit_correct] using h.1.2 op hop
   · intro i kind
     have hk := h.2 i (List.mem_range.mpr i.isLt) kind (by cases kind <;> simp)
     cases hp : selectedLogical code kind i with
     | none => simp [hp] at hk
     | some p => exact ⟨p, rfl, by
-        simpa [hp, physicalOrbit_correct, orbitLogical_correct] using! hk⟩
+        simpa [hp, physicalOrbit_correct, orbitLogical_correct] using hk⟩
 
 noncomputable def Certificate.matrix (c : Certificate code) := encoder c.witness.address
 
 theorem Certificate.isometry (c : Certificate code) : c.matrix.conjTranspose * c.matrix = 1 := by
-  haveI : Nonempty (Fin c.witness.orbitCount) := ⟨⟨0, c.valid.1⟩⟩
+  have : Nonempty (Fin c.witness.orbitCount) := ⟨⟨0, c.valid.1⟩⟩
   exact encoder_isometry c.witness.address c.valid.2.1
 
 theorem Certificate.stabilizer (c : Certificate code) (op : CodeOper) (hop : op ∈ code.stabs) :
@@ -189,8 +192,8 @@ theorem Certificate.stabilizer (c : Certificate code) (op : CodeOper) (hop : op 
   have h := c.valid.2.2.1 op hop
   have h' : exactSigned code.n (denseOper code.n op) * exactOrbit c.witness.address =
       exactOrbit c.witness.address * (1 : Matrix (Fin (2 ^ code.k)) (Fin (2 ^ code.k)) GI) := by
-        simpa using! h
-  simpa [Certificate.matrix, exactSigned_correct] using!
+        simpa using h
+  simpa [Certificate.matrix, exactSigned_correct] using
     exact_intertwines c.witness.address _ _ h'
 
 theorem Certificate.logical (c : Certificate code) (kind : FormalRV.PPM.Prog.PKind)
@@ -200,7 +203,7 @@ theorem Certificate.logical (c : Certificate code) (kind : FormalRV.PPM.Prog.PKi
   obtain ⟨p', hp', h⟩ := c.valid.2.2.2 i kind
   have heq : p' = p := Option.some.inj (hp'.symm.trans hp)
   subst p'
-  simpa [Certificate.matrix, exactSigned_correct] using!
+  simpa [Certificate.matrix, exactSigned_correct] using
     exact_intertwines c.witness.address _ _ h
 
 #verify_clean exactPauli_correct

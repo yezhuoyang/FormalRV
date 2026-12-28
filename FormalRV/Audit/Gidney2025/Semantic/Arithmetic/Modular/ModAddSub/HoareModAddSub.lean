@@ -3,15 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddChain
 /-!
 # Subtraction-stage wrapper on the no-carry source contract
 
-This module binds the subtraction-stage wrapper of the modular adder and states its source assertions: the
-`width`, `band`, `dataWriter`, `input` and `output` with their cells (`band_wires`, `data_cells`,
-`input_cells`, `output_cells`) and the lowering `lower`. It consumes the actual no-carry source contract;
-its input addend is the caller's encoded subtraction word, not an implicit negation.
+This module binds the subtraction-stage wrapper of the modular adder and states its source
+assertions: the `width`, `band`, `dataWriter`, `input` and `output` with their cells (`band_wires`,
+`data_cells`, `input_cells`, `output_cells`) and the lowering `lower`. It consumes the actual
+no-carry source contract; its input addend is the caller's encoded subtraction word, not an implicit
+negation.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddSub
 

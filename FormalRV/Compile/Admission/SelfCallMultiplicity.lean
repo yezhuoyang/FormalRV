@@ -4,11 +4,12 @@ import FormalRV.Compile.Source.SourceIndex
 /-!
 # A checked upper bound on immediate self-call visits
 
-This module bounds the immediate self-call visits of a body, `visits`, including loop multiplicity. A
-`Bound` derivation (built by `generate`) is sound: `Bound.sound` gives `visits name ctx program ≤ bound`,
-with constant loop counts handled by `Constant` (`Constant.sound`) and sequences by `sum_bound`. Both
-parameter arms and runtime guard bodies reserve space conservatively. This counts one body traversal, not
-recursive descendants; the resource recurrence accounts for descendants.
+This module bounds the immediate self-call visits of a body, `visits`, including loop multiplicity.
+A `Bound` derivation (built by `generate`) is sound: `Bound.sound` gives
+`visits name ctx program ≤ bound`, with constant loop counts handled by `Constant`
+(`Constant.sound`) and sequences by `sum_bound`. Both parameter arms and runtime guard bodies
+reserve space conservatively. This counts one body traversal, not recursive descendants; the
+resource recurrence accounts for descendants.
 -/
 
 namespace FormalRV.Compile.SelfCallMultiplicity
@@ -103,33 +104,33 @@ theorem Bound.sound (b : Bound name program bound) (ctx : Context) :
       have h := sum_bound (List.range (ctx.index hiIndex - ctx.index loIndex))
         (fun i ↦ visits name { ctx with env := (binder, ctx.index loIndex + i) :: ctx.env }
           program) count (fun i _ ↦ ih _)
-      simpa only [List.length_range, lo.sound ctx, hi.sound ctx] using! h
+      simpa only [List.length_range, lo.sound ctx, hi.sound ctx] using h
   | @descending hiIndex upper program count binder hi body ih =>
       unfold visits
       have h := sum_bound (List.range (ctx.index hiIndex)).reverse
         (fun i ↦ visits name { ctx with env := (binder, i) :: ctx.env } program) count
         (fun i _ ↦ ih _)
-      simpa only [List.length_reverse, List.length_range, hi.sound ctx] using! h
+      simpa only [List.length_reverse, List.length_range, hi.sound ctx] using h
   | @rangeSpan hiIndex loIndex trips program count binder span body ih
     | @headFirstSpan hiIndex loIndex trips program count binder span body ih =>
       have spanValue : ctx.index hiIndex - ctx.index loIndex = trips := span.sound ctx
       have h := sum_bound (List.range (ctx.index hiIndex - ctx.index loIndex))
         (fun i ↦ visits name { ctx with env := (binder, ctx.index loIndex + i) :: ctx.env }
           program) count (fun i _ ↦ ih _)
-      simpa only [visits, List.length_range, spanValue] using! h
+      simpa only [visits, List.length_range, spanValue] using h
 
   | @rangeZero program binder lo hi body ih | @headFirstZero program binder lo hi body ih =>
       unfold visits
       have h := sum_bound (List.range (ctx.index hi - ctx.index lo))
         (fun i ↦ visits name { ctx with env := (binder, ctx.index lo + i) :: ctx.env }
           program) 0 (fun i _ ↦ ih _)
-      simpa using! h
+      simpa using h
   | @descendingZero program binder hi body ih =>
       unfold visits
       have h := sum_bound (List.range (ctx.index hi)).reverse
         (fun i ↦ visits name { ctx with env := (binder, i) :: ctx.env } program) 0
         (fun i _ ↦ ih _)
-      simpa using! h
+      simpa using h
 
 def generate (name : String) (program : QParamPPMAST) :
     Option (Σ count, Bound name program count) :=

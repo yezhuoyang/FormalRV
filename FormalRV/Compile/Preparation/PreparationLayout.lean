@@ -4,10 +4,11 @@ import FormalRV.Compile.Execution.ObservedPreparationExecution
 # Kraus diagrams for active-register replacement
 
 This module gives concrete finite Kraus diagrams for active-register replacement: `discardRight`,
-`discardMiddle` and `reset` with their runs, the composite `reset_rebind_diagram`, and the relabelling
-`transport` and `transport_diagram` of virtual basis coordinates. They account for arbitrary entanglement with
-discarded old registers and contain no channel-equality assumptions. `logical_carrier_operator` shows that
-canonical logical carriers are exactly the transported reset Kraus matrices.
+`discardMiddle` and `reset` with their runs, the composite `reset_rebind_diagram`, and the
+relabelling `transport` and `transport_diagram` of virtual basis coordinates. They account for
+arbitrary entanglement with discarded old registers and contain no channel-equality assumptions.
+`logical_carrier_operator` shows that canonical logical carriers are exactly the transported reset
+Kraus matrices.
 -/
 
 namespace FormalRV.Compile.PreparationLayout
@@ -68,7 +69,7 @@ noncomputable def reset_rebind_diagram (ψ : Fin n → ℂ) :
       ((reset (s := s) ψ).compose (discardRight (s := s × Fin n))) where
   index := Equiv.refl _
   exact i := by
-    simp only [Kraus.compose, Equiv.refl_apply, reset]
+    simp only [Kraus.compose, reset]
     exact discard_reset_operator (s := s) ψ _ _
 
 section Transport
@@ -87,7 +88,8 @@ theorem transport_compose_operator (a : Kraus P L) (b : Kraus Q P)
   simp only [transport, Kraus.compose, Matrix.submatrix_mul_equiv]
 
 noncomputable def transport_diagram {a b : Kraus P L} (h : a.Equivalent b)
-    (out : L' ≃ L) (input : P' ≃ P) : (transport a out input).Equivalent (transport b out input) where
+    (out : L' ≃ L) (input : P' ≃ P) :
+    (transport a out input).Equivalent (transport b out input) where
   index := h.index
   exact i := congrArg (fun M ↦ M.submatrix out input) (h.exact i)
 
@@ -97,7 +99,8 @@ variable [DecidableEq P] [DecidableEq L]
 finite subsystem partition. This also applies to physical delivery for an identity code. -/
 theorem logical_carrier_operator (c : LogicalCarrier P species) (old : Fin (2 ^ arity species)) :
     (carrierKraus c.carrier).operator old =
-      (transport (reset (s := Fin c.spectators) (ket species)) c.partition c.partition).operator old := by
+      (transport (reset (s := Fin c.spectators) (ket species)) c.partition c.partition).operator
+      old := by
   change (resetKraus c.carrier.prepared old).submatrix c.partition c.partition =
     (resetKraus (ket species) old).submatrix c.partition c.partition
   rw [LogicalCarrier.prepared]

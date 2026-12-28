@@ -6,8 +6,6 @@ namespace FormalRV.CompilerExportTests.ParametricRotationControls
 
 open FormalRV.Compile ParametricRotationCertificate
 
-set_option maxRecDepth 100000
-
 artifact_checked_text loopText of ParametricRotationLoop.qecText
 
 artifact_render_checked loop_rows :

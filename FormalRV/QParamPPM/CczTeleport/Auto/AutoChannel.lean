@@ -206,7 +206,8 @@ operator `autoPrepP`. -/
 theorem autoPrepCom_eval {x y z p1 q1 p2 q2 p3 q3 : Fin dim}
     (hd : [(x : Nat), y, z, p1, q1, p2, q2, p3, q3].Nodup) (τ : DensityMat dim)
     (hc : ∀ w : Fin dim, w ∈ [x, y, z, p1, q1, p2, q2, p3, q3] → SuppAt dim w false τ) :
-    c_eval (autoPrepCom x y z p1 q1 p2 q2 p3 q3) τ = conjBy (autoPrepP x y z p1 q1 p2 q2 p3 q3) τ := by
+    c_eval (autoPrepCom x y z p1 q1 p2 q2 p3 q3) τ =
+    conjBy (autoPrepP x y z p1 q1 p2 q2 p3 q3) τ := by
   simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
     List.nodup_nil, and_true] at hd
   obtain ⟨⟨hxy, hxz, hxp1, hxq1, hxp2, hxq2, hxp3, hxq3⟩, ⟨hyz, hyp1, hyq1, hyp2, hyq2, hyp3, hyq3⟩,
@@ -251,29 +252,41 @@ theorem autoPrepCom_eval {x y z p1 q1 p2 q2 p3 q3 : Fin dim}
           (BaseUCom.proj q1 dim false * prepP x y z)))))))) by
     simp only [autoPrepP, pairPrepP, pairG, Matrix.mul_assoc]]
   have nc0p3 : (p3 : Nat) ∉ [(x : Nat), y, z] := by
-    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]; exact ⟨(Ne.symm hxp3), (Ne.symm hyp3), (Ne.symm hzp3)⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
+    exact ⟨(Ne.symm hxp3), (Ne.symm hyp3), (Ne.symm hzp3)⟩
   have nc1p3 : (p3 : Nat) ∉ [(p1 : Nat), q1, y, z] := by
-    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]; exact ⟨(Ne.symm hp1p3), (Ne.symm hq1p3), (Ne.symm hyp3), (Ne.symm hzp3)⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
+    exact ⟨(Ne.symm hp1p3), (Ne.symm hq1p3), (Ne.symm hyp3), (Ne.symm hzp3)⟩
   have nc2p3 : (p3 : Nat) ∉ [(p2 : Nat), q2, x, z] := by
-    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]; exact ⟨(Ne.symm hp2p3), (Ne.symm hq2p3), (Ne.symm hxp3), (Ne.symm hzp3)⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
+    exact ⟨(Ne.symm hp2p3), (Ne.symm hq2p3), (Ne.symm hxp3), (Ne.symm hzp3)⟩
   have nc0q3 : (q3 : Nat) ∉ [(x : Nat), y, z] := by
-    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]; exact ⟨(Ne.symm hxq3), (Ne.symm hyq3), (Ne.symm hzq3)⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
+    exact ⟨(Ne.symm hxq3), (Ne.symm hyq3), (Ne.symm hzq3)⟩
   have nc1q3 : (q3 : Nat) ∉ [(p1 : Nat), q1, y, z] := by
-    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]; exact ⟨(Ne.symm hp1q3), (Ne.symm hq1q3), (Ne.symm hyq3), (Ne.symm hzq3)⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
+    exact ⟨(Ne.symm hp1q3), (Ne.symm hq1q3), (Ne.symm hyq3), (Ne.symm hzq3)⟩
   have nc2q3 : (q3 : Nat) ∉ [(p2 : Nat), q2, x, z] := by
-    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]; exact ⟨(Ne.symm hp2q3), (Ne.symm hq2q3), (Ne.symm hxq3), (Ne.symm hzq3)⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
+    exact ⟨(Ne.symm hp2q3), (Ne.symm hq2q3), (Ne.symm hxq3), (Ne.symm hzq3)⟩
   have nc0p2 : (p2 : Nat) ∉ [(x : Nat), y, z] := by
-    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]; exact ⟨(Ne.symm hxp2), (Ne.symm hyp2), (Ne.symm hzp2)⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
+    exact ⟨(Ne.symm hxp2), (Ne.symm hyp2), (Ne.symm hzp2)⟩
   have nc1p2 : (p2 : Nat) ∉ [(p1 : Nat), q1, y, z] := by
-    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]; exact ⟨(Ne.symm hp1p2), (Ne.symm hq1p2), (Ne.symm hyp2), (Ne.symm hzp2)⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
+    exact ⟨(Ne.symm hp1p2), (Ne.symm hq1p2), (Ne.symm hyp2), (Ne.symm hzp2)⟩
   have nc0q2 : (q2 : Nat) ∉ [(x : Nat), y, z] := by
-    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]; exact ⟨(Ne.symm hxq2), (Ne.symm hyq2), (Ne.symm hzq2)⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
+    exact ⟨(Ne.symm hxq2), (Ne.symm hyq2), (Ne.symm hzq2)⟩
   have nc1q2 : (q2 : Nat) ∉ [(p1 : Nat), q1, y, z] := by
-    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]; exact ⟨(Ne.symm hp1q2), (Ne.symm hq1q2), (Ne.symm hyq2), (Ne.symm hzq2)⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
+    exact ⟨(Ne.symm hp1q2), (Ne.symm hq1q2), (Ne.symm hyq2), (Ne.symm hzq2)⟩
   have nc0p1 : (p1 : Nat) ∉ [(x : Nat), y, z] := by
-    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]; exact ⟨(Ne.symm hxp1), (Ne.symm hyp1), (Ne.symm hzp1)⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
+    exact ⟨(Ne.symm hxp1), (Ne.symm hyp1), (Ne.symm hzp1)⟩
   have nc0q1 : (q1 : Nat) ∉ [(x : Nat), y, z] := by
-    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]; exact ⟨(Ne.symm hxq1), (Ne.symm hyq1), (Ne.symm hzq1)⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
+    exact ⟨(Ne.symm hxq1), (Ne.symm hyq1), (Ne.symm hzq1)⟩
   simp only [Matrix.mul_assoc]
   rw [show BaseUCom.proj (p1 : Nat) dim false * BaseUCom.proj (q1 : Nat) dim false =
       BaseUCom.proj (p1 : Nat) dim false * (BaseUCom.proj (q1 : Nat) dim false * 1) by

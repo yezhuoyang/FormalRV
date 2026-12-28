@@ -5,11 +5,11 @@ import FormalRV.QParamSpecSys.Certificate.HeaderTiming
 
 This module reads authored machine and scoped time and qubit budgets over the strict resource
 certificate: `required`, `Budget` (`readBudget`, `Budget.check`, `Budget.sound`), `readFactory` and
-`machineBinds`. All fields come from the same source text as QParamSys, and missing or duplicate required
-fields fail (`missing_budget_refused`, `duplicate_budget_refused`, `incomplete_factory_refused`). Gadget
-budgets use a name prefix; the unprefixed budget belongs to the whole program. Factory implementation
-reservations are assumptions, checked against each emitted request. No alternative resource interpreter
-or peak calculation is introduced.
+`machineBinds`. All fields come from the same source text as QParamSys, and missing or duplicate
+required fields fail (`missing_budget_refused`, `duplicate_budget_refused`,
+`incomplete_factory_refused`). Gadget budgets use a name prefix; the unprefixed budget belongs to
+the whole program. Factory implementation reservations are assumptions, checked against each emitted
+request. No alternative resource interpreter or peak calculation is introduced.
 -/
 
 namespace FormalRV.QParamSpecSys.AuthoredResourceSpec
@@ -111,7 +111,7 @@ theorem Budget.sound (budget : Budget) {timing : SysParams} {env : String → Na
     certificate.ledger.peak ≤ budget.qubits ∧
       ∀ window ∈ MachineContract.traceWindows timing env certificate.ops,
         window.2.1 ≤ budget.runtimeNs := by
-  simpa only [Budget.check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] using! accepted
+  simpa only [Budget.check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] using accepted
 
 theorem missing_budget_refused : readBudget [] = none := by decide +kernel
 

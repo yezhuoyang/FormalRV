@@ -4,12 +4,12 @@ import FormalRV.Compile.Lowering.Records.RecordComposition
 /-!
 # Record context of scalar writes and parametric loop families
 
-This module defines one newest-first record context for scalar writes and parametric loop families: `Family`
-and `Export`, with `Known`, `writes` and `Represents` giving their semantics. Family syntax is retained, and
-evaluation does not expand the compiled program. `readOne` and `resolve` look up records, and `readOne_sound`
-and `resolve_sound` prove that a failed newest lookup stops the search, so uncertain or unsupported families
-cannot reveal stale records. `Tracks`, with `Tracks.empty`, `Tracks.push` and `Tracks.selector`, relates the
-context to a cursor.
+This module defines one newest-first record context for scalar writes and parametric loop families:
+`Family` and `Export`, with `Known`, `writes` and `Represents` giving their semantics. Family syntax
+is retained, and evaluation does not expand the compiled program. `readOne` and `resolve` look up
+records, and `readOne_sound` and `resolve_sound` prove that a failed newest lookup stops the search,
+so uncertain or unsupported families cannot reveal stale records. `Tracks`, with `Tracks.empty`,
+`Tracks.push` and `Tracks.selector`, relates the context to a cursor.
 -/
 
 namespace FormalRV.Compile.RecordFamilies
@@ -90,14 +90,14 @@ theorem readOne_sound (env : Environment) (reg : CReg) (index : IdxExpr)
           simp [readOne, found, Except.bind, Bind.bind] at accepted
       | ok selected =>
           have same : selected.map (fun band ↦ band.at env) = result := by
-            simpa [readOne, found, Except.bind, Bind.bind, Except.pure, Pure.pure] using! accepted
+            simpa [readOne, found, Except.bind, Bind.bind, Except.pure, Pure.pure] using accepted
           have selected := SymbolicRecordLookup.sound env reg index [(entry, taken 0 0)]
             (by intro item member; obtain rfl := List.mem_singleton.mp member; exact known)
             selected found
           have head : RecordLedger.latest reg (env.eval index)
               (writes env (.scalar entry) taken) = result := by
             simpa only [writes, SymbolicRecordLookup.history, List.flatMap_cons,
-              List.flatMap_nil, List.append_nil, same] using! selected
+              List.flatMap_nil, List.append_nil, same] using selected
           rw [RecordLedger.lookup, head]
   | loop family =>
       cases found : SymbolicLoopRecords.resolve (family.context env) family.sites family.entry
@@ -107,8 +107,8 @@ theorem readOne_sound (env : Environment) (reg : CReg) (index : IdxExpr)
       | ok selected =>
           have same : selected.map (fun pair ↦
               (env.eval family.base + pair.1, env.eval family.base + pair.2)) = result := by
-            simpa [readOne, found, Except.bind, Bind.bind, Except.pure, Pure.pure] using! accepted
-          simpa only [writes, same] using! SymbolicLoopRecords.lookup (family.context env)
+            simpa [readOne, found, Except.bind, Bind.bind, Except.pure, Pure.pure] using accepted
+          simpa only [writes, same] using SymbolicLoopRecords.lookup (family.context env)
             family.sites family.entry taken known reg (env.eval index) selected found
             (env.eval family.base) caller
 
@@ -136,13 +136,13 @@ theorem resolve_sound (env : Environment) (reg : CReg) (index : IdxExpr)
           cases selected with
           | some pair =>
               have same : some pair = result := by
-                simpa [resolve, found, Except.bind, Bind.bind] using! accepted
+                simpa [resolve, found, Except.bind, Bind.bind] using accepted
               rw [← same]
               rfl
           | none =>
               exact ih (fun entry member ↦ represented entry (by simp [member]))
                 (by simpa [resolve, found, Except.bind, Bind.bind, Except.pure, Pure.pure]
-                  using! accepted)
+                  using accepted)
 
 def Tracks (env : Environment) (entries : List Export) (records : ExecutionSimulation.Records) :
     Prop :=

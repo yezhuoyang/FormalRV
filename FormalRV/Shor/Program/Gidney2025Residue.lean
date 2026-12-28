@@ -19,10 +19,10 @@ The paper's central claim checked here: `g^e mod N` can be replaced by a sum of 
 constants selected by the bits of per-prime residues, with total modular deviation
 `O(|P| · ℓ · 2^{-f})`, which lets an `n`-bit modular problem run with an accumulator of
 `f = O(log log N)` bits. The prime set is found by the search of main.tex:334-348 (Assumption 1):
-random sets of small primes until `Δ_N(∏P) < 2^{-f}`. The instance (§3) is `N = 765770679491` (40 bits,
-a product of two 20-bit primes), `f = t = 20`, `|P| = 6`, `ℓ = 16`, `e = 3` (so `L = ∏P ≥ N²` is
-required); its bound `3|P|ℓ/2^f ≈ 2.7e−4` is well below 1, so passing it is non-vacuous. The control
-(§5) replaces 35597 by the next prime 35603, keeping every structural condition.
+random sets of small primes until `Δ_N(∏P) < 2^{-f}`. The instance (§3) is `N = 765770679491` (40
+bits, a product of two 20-bit primes), `f = t = 20`, `|P| = 6`, `ℓ = 16`, `e = 3` (so `L = ∏P ≥ N²`
+is required); its bound `3|P|ℓ/2^f ≈ 2.7e−4` is well below 1, so passing it is non-vacuous. The
+control (§5) replaces 35597 by the next prime 35603, keeping every structural condition.
 -/
 
 namespace FormalRV.Shor.Program.Gidney2025Residue
@@ -176,7 +176,8 @@ still ≥ N², still a product of 16-bit primes — every structural condition s
 `Δ_N(L) < 2^{-f}` fails. The approximation then degrades by five orders of magnitude.
 
 This is what makes §4 evidence rather than a coincidence: the algorithm is not robust to the
-prime set, and the thing that makes it work is exactly the criterion the paper says to search for. -/
+prime set, and the thing that makes it work is exactly the criterion the paper says to search
+for. -/
 
 def Pbad : List Nat := [35603, 44071, 46103, 53719, 55819, 65171]
 def Lbad : Nat := Pbad.foldl (· * ·) 1
@@ -254,8 +255,8 @@ def cosetSum (g e N f : Nat) (P : List Nat) : Nat :=
     rep s!"coset binding at g = {g}: (Σ coset_i) mod M = {cosetSum g e N f P % M}, approxModexp ≫ t = {approxModexp g e N f P >>> t}"
       (cosetSum g e N f P % M == approxModexp g e N f P >>> t)
 
--- ...and with a mask, which is the shape the fold theorem actually has (`perPrimesFold_result_value`
--- is stated from an initial mask, not from |0…0⟩).
+-- ...and with a mask, which is the shape the fold theorem actually has
+-- (`perPrimesFold_result_value` is stated from an initial mask, not from |0…0⟩).
 #guard
   let t := bitLen N - f
   let M := N >>> t

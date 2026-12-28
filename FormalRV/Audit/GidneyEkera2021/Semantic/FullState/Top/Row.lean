@@ -6,14 +6,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.IdealIQFTSpec
 /-!
 # The eight statements of `ge2021Ideal`, read off the parse
 
-This module defines the pieces of the top program `ge2021Ideal` as the parse writes them: the widths and
-record count (`topW`, `topRecE`, `topNE`), the call arguments (`topA2` to `topA7`) and the statements
-(`topSt2` to `topSt7`). It also reads the `cosetPrepFromZero` row's action from the row alone
-(`coset_rowAction`).
+This module defines the pieces of the top program `ge2021Ideal` as the parse writes them: the widths
+and record count (`topW`, `topRecE`, `topNE`), the call arguments (`topA2` to `topA7`) and the
+statements (`topSt2` to `topSt7`). It also reads the `cosetPrepFromZero` row's action from the row
+alone (`coset_rowAction`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `ge2021Ideal`: the source row from its eight statements' rows
 

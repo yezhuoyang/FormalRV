@@ -7,17 +7,16 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Preparation.Hadamards
 # Full-state row of the `hadamards` leaf
 
 This module parses the `hadamards` gadget of `GE2021.prog` and proves its full-state row, a uniform
-superposition output: `Σ z α(z)|setReg(z, base, n, 0)⟩ ↦ Σ z Σ e<2^n (α(z)/√2^n)|setReg(z, base, n, e)⟩`.
-The output column is a double sum (`fullKet2Body`, read by `fullKet2_toVec`), and the leaf's action is
-the band matrix on a clear band (`had_pairAction`). The results are `had_block`, `had_parsedCall` and
-`had_rowAction`.
+superposition output: `Σ z α(z)|setReg(z, base, n, 0)⟩ ↦ Σ z Σ e<2^n (α(z)/√2^n)|setReg(z, base, n,
+e)⟩`. The output column is a double sum (`fullKet2Body`, read by `fullKet2_toVec`), and the leaf's
+action is the band matrix on a clear band (`had_pairAction`). The results are `had_block`,
+`had_parsedCall` and `had_rowAction`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Preparation.Hadamards`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The `hadamards` leaf under its full-state row: a uniform superposition output
 

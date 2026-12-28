@@ -6,10 +6,11 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
 /-!
 # Resource column of `Pauli.prog`
 
-This module reads the program and spec of `FormalRV/Examples/Pauli/Pauli.prog` as parses (`p90`, `r90`),
-computes the cost of the one-gate program (`p90_cost`), pins the parsed resource row (`r90_parse`), and proves
-that the declared resource line holds (`r90_specCostOK`). The `depth`, `width`, `ops` and `qubits` entries
-are not `specCostOK` keys: they are a separate claim, left exactly as declared and not proved here.
+This module reads the program and spec of `FormalRV/Examples/Pauli/Pauli.prog` as parses (`p90`,
+`r90`), computes the cost of the one-gate program (`p90_cost`), pins the parsed resource row
+(`r90_parse`), and proves that the declared resource line holds (`r90_specCostOK`). The `depth`,
+`width`, `ops` and `qubits` entries are not `specCostOK` keys: they are a separate claim, left
+exactly as declared and not proved here.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -20,7 +21,8 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ sum_bitmask cost_unrollAsc_const cost_unrollAsc_sum)
+open FormalRV.QParamSpec.BasisCostAlgebra
+  (popcN popcN_succ sum_bitmask cost_unrollAsc_const cost_unrollAsc_sum)
 
 
 /-! ## §1 The files, as parses -/

@@ -9,11 +9,12 @@ import FormalRV.Verifier.ProofGate
 # Dictionary between the rotation IR and `uc_eval`
 
 This module relates the rotation IR's banded inverse-QFT operators to the `BaseUCom` objects under
-`uc_eval`. The two IRs index basis states in opposite bit orders, so each entry is a conjugation by the
-bit-reversal permutation `revPerm` with the wire labels unchanged, and `dictionary_needs_conjugation`
-shows that plain equality fails. The per-gate entries are `controlled_Rz_dictionary`, `csDag_dictionary`,
-`hadamard_dictionary`, `cnot_dictionary` and `swap_dictionary`, and they assemble into
-`compileLadder_dictionary`, `bandedIQFT_dictionary` and `aqft2Rots_uc_eval_bridge`.
+`uc_eval`. The two IRs index basis states in opposite bit orders, so each entry is a conjugation by
+the bit-reversal permutation `revPerm` with the wire labels unchanged, and
+`dictionary_needs_conjugation` shows that plain equality fails. The per-gate entries are
+`controlled_Rz_dictionary`, `csDag_dictionary`, `hadamard_dictionary`, `cnot_dictionary` and
+`swap_dictionary`, and they assemble into `compileLadder_dictionary`, `bandedIQFT_dictionary` and
+`aqft2Rots_uc_eval_bridge`.
 
 ## Bit order
 

@@ -4,20 +4,20 @@ import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Leaves
 # Cain–Xu resource columns: the first measuring, composite and data-dependent gadgets
 
 This module proves the welded resource columns of three groups of Cain–Xu gadgets. §11 treats
-`cxExpMeasure`, the first measuring column, whose parse pin declares seven keys (no `depth`, `toffdepth` or
-`width`), so its `rcases` chain is not nine long. §12 treats `relocAdder`, the first composite column and
-the first `define`-valued line (`toffRelocAdder_value`, `cliffRelocAdder_value`). §13 treats `cPrepConst`
-and `cPrepMasked`, the first data-dependent columns, priced through the `popCount` define
-(`popCount_cst_n_value`).
+`cxExpMeasure`, the first measuring column, whose parse pin declares seven keys (no `depth`,
+`toffdepth` or `width`), so its `rcases` chain is not nine long. §12 treats `relocAdder`, the first
+composite column and the first `define`-valued line (`toffRelocAdder_value`,
+`cliffRelocAdder_value`). §13 treats `cPrepConst` and `cPrepMasked`, the first data-dependent
+columns, priced through the `popCount` define (`popCount_cst_n_value`).
 
 ## Shape of each column
 
-Each column has a parse pin (`*_resource_is_the_parse`), a spec half (`*_R_count_parsed`), `*_defines` pins
-against `cxGadgets`, a pricing lemma on the elaborated call (`*_elab_cost`), the welded column
-(`cxExpMeasure_R_count_parsed_holds`, `relocAdder_R_count_parsed_holds`, `cPrepConst_R_count_parsed_holds`,
-`cPrepMasked_R_count_parsed_holds`), an anti-vacuity witness at a point the gadget's own `requires` admits
-(`*_column_is_satisfiable`) and negative controls such as `relocAdder_unelaborated_call_refuses_to_price`
-and `toffRelocAdder_at_empty_defenv_reads_zero`.
+Each column has a parse pin (`*_resource_is_the_parse`), a spec half (`*_R_count_parsed`),
+`*_defines` pins against `cxGadgets`, a pricing lemma on the elaborated call (`*_elab_cost`), the
+welded column (`cxExpMeasure_R_count_parsed_holds`, `relocAdder_R_count_parsed_holds`,
+`cPrepConst_R_count_parsed_holds`, `cPrepMasked_R_count_parsed_holds`), an anti-vacuity witness at a
+point the gadget's own `requires` admits (`*_column_is_satisfiable`) and negative controls such as
+`relocAdder_unelaborated_call_refuses_to_price` and `toffRelocAdder_at_empty_defenv_reads_zero`.
 -/
 
 set_option autoImplicit false
@@ -27,7 +27,8 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 
 -- `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is off above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets, for the same reason.
+--   `autoImplicit` is off above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets,
+--   for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
@@ -41,8 +42,9 @@ open FormalRV.QParam (elabAt)
 written in `n` alone, so `cxCtx dim n` sufficed.  `cxExpMeasure`'s line is written in `numMults`
 and `wExp` — the gadget's own parameters — and `ctxOf`'s environment argument is exactly where a
 lane supplies them.  A column stated in `cxCtx dim n` would evaluate both to `0` (an unbound name
-reads as `0`, `lookupVar` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`) and would then be a true statement about `2·0·0 = 0`.  ⇒ the
-new context below is not cosmetic; it is what stops the column being vacuous.
+reads as `0`, `lookupVar` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`) and would then be a true
+statement about `2·0·0 = 0`.  ⇒ the new context below is not cosmetic; it is what stops the column
+being vacuous.
 
 And this is the one gadget in the file that owns records (`c: cb + numMults*wExp`), so §1's
 caveat about `ctxOf`'s `rbase` finally has a subject.  It still does not bite: `specCostOK` reads
@@ -86,8 +88,9 @@ theorem cxExpMeasure_resource_is_the_parse :
       , (ResKey.ops, .mul (.mul (.lit 3) (.var "numMults")) (.var "wExp"))
       , (ResKey.qubits, .mul (.mul (.lit 2) (.var "numMults")) (.var "wExp")) ] := rfl
 
-/-- One trip is `measure` (`{ meas := 1 }`, `Circ.costN?` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean`) then a `cif` whose body is
-    `CX ⨾ X` (`{ cliff := 2 }`; the `cif` arm costs its body at zero accumulated controls). -/
+/-- One trip is `measure` (`{ meas := 1 }`, `Circ.costN?` in
+    `FormalRV/QParam/GateLang/CostAndInstantiation.lean`) then a `cif` whose body is `CX ⨾ X`
+    (`{ cliff := 2 }`; the `cif` arm costs its body at zero accumulated controls). -/
 def expMeasureCost (numMults wExp : Nat) : Cost :=
   { cliff := 2 * (numMults * wExp), meas := numMults * wExp }
 
@@ -100,14 +103,14 @@ theorem cxExpMeasure_R_count_parsed (dim numMults wExp : Nat) :
   rw [cxExpMeasure_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', expMeasureCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', expMeasureCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · refine toI_of_natCast_eq (m := 2 * (numMults * wExp)) ?_
-    simp only [evalF_mul', evalF_var', evalF_lit', look_numMults, look_wExp, expMeasureCost]
+    simp only [evalF_mul', evalF_var', evalF_lit', look_numMults, look_wExp]
     push_cast; ring
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', expMeasureCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · refine toI_of_natCast_eq (m := numMults * wExp) ?_
-    simp only [evalF_mul', evalF_var', look_numMults, look_wExp, expMeasureCost]
+    simp only [evalF_mul', evalF_var', look_numMults, look_wExp]
     push_cast; ring
   · trivial   -- ops    : not constrained by `specCostOK`
   · trivial   -- qubits : ditto
@@ -220,11 +223,12 @@ Three firsts, and each is the reason this column was worth doing before the QCLA
 1. **The obligation is written in `define`s.**  `toffoli: toffRelocAdder(n)`, not `2*n`.  §4–§11
    all read `resource` lines built from `SExpr` arithmetic alone; this one has to go through
    `SExpr.evalF`'s `.app` arm, which is the only fuel-consuming arm and the one that returns `0`
-   both when the name is missing and when the fuel runs out (`SExpr.evalF` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`).  A column
-   proved against `de := []` would be a true statement about the constant `0` — that is
-   `prog-defines-never-reach-lean`, already paid for once — so the recipe is `FormalRV/QParamSpec/Basis/Rail.lean`
-   §3's: a `rfl` lookup pin, then `conv_lhs => rw [SExpr.evalF]`.  `rfl` reduces the `find?`;
-   `simp`/`decide` do not, because `"a" == "b"` is `Bool`-valued.
+   both when the name is missing and when the fuel runs out (`SExpr.evalF` in
+   `FormalRV/QParamSpec/QParam/QParamExpr.lean`).  A column proved against `de := []` would be a
+   true statement about the constant `0` — that is `prog-defines-never-reach-lean`, already paid for
+   once — so the recipe is `FormalRV/QParamSpec/Basis/Rail.lean` §3's: a `rfl` lookup pin, then
+   `conv_lhs => rw [SExpr.evalF]`.  `rfl` reduces the `find?`; `simp`/`decide` do not, because
+   `"a" == "b"` is `Bool`-valued.
 2. **The cell is an `ite` whose two arms are different circuits with the same cost.**
    `relocMajChain`'s `k = 0` trip places the carry-in at `addBase + n` and every other trip at
    `addBase + k − 1`; the predicate is therefore not decided here at all —
@@ -469,7 +473,8 @@ theorem relocUmaChainRev_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
 
 /-- **`relocAdder`'s elaborated call costs `{ t := 14n, toff := 2n, cliff := 4n }`.**
     `Grover.cost_seq` over the two chains; `Cost.add` does not unfold in `simp only` —
-    `Grover.cost_add_eq` is the tree's lemma for it (`FormalRV/QParamSpec/Basis/CostAlgebra.lean`, `rfl`). -/
+    `Grover.cost_add_eq` is the tree's lemma for it (`FormalRV/QParamSpec/Basis/CostAlgebra.lean`,
+    `rfl`). -/
 theorem relocAdder_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE accE addE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
     (hnE : nE.eval eenv aenv = nv) :
@@ -492,7 +497,8 @@ theorem relocAdder_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   rw [FormalRV.QParam.elab_call_idM cxGadgets aenv (f + 8) eenv hfind [nE, accE, addE] hm, hsub,
       show f + 8 = f + 7 + 1 from rfl, FormalRV.QParam.elab_seq]
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
-    (relocMajChain_elab_cost eenv lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl nv (by simpa using! hnE))
+    (relocMajChain_elab_cost eenv lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl nv
+    (by simpa using! hnE))
     (relocUmaChainRev_elab_cost eenv lenv f _ _ _ (MapExpr.gen (.var "#i")) rfl nv
       (by simpa using! hnE))) ?_
   simp only [Option.some_inj, relocAdderCost, majChainCost, umaChainCost,
@@ -547,8 +553,9 @@ theorem toffRelocAdder_at_empty_defenv_reads_zero (dim n : Nat) :
 **The cell's cost is not constant, and no `requires` can make it so.**  Both bodies are
 `for 0 ≤ i < n: if (cst >> i) % 2 = 1: <one gate>`, so trip `i` costs one Clifford or nothing
 depending on a bit of a compile-time constant.  `Grover.cost_unrollAsc_const`'s hypothesis
-`∀ k, … = some c` is unsatisfiable here (`FormalRV/QParamSpec/Basis/CostAlgebra.lean` §13.2b ships the counterexample at `C = 5`),
-so this is the file's first consumer of **`Grover.cost_call_forRange_sum`** — the varying-cell rule.
+`∀ k, … = some c` is unsatisfiable here (`FormalRV/QParamSpec/Basis/CostAlgebra.lean` §13.2b ships
+the counterexample at `C = 5`), so this is the file's first consumer of
+**`Grover.cost_call_forRange_sum`** — the varying-cell rule.
 
 And the parsed line agrees by construction, not by luck: it is `popCount(cst, n)`, a `define`
 whose body is `Σ i < n . bit(x, i)`.  The circuit rail produces `∑_{k<n} (if testBit cst k then 1
@@ -773,7 +780,7 @@ theorem cPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, cPrepConstCost, Cost.mk.injEq, maskCell, apply_ite Cost.t,
     apply_ite Cost.toff, apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-  simpa using! FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount cstv nv
+  simpa using FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount cstv nv
 
 theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (ctrlE addBaseE cstE nE : GExpr) (m : MapExpr) (hm : m.isId = true) (cstv nv : Nat)
@@ -824,7 +831,7 @@ theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, cPrepMaskedCost, Cost.mk.injEq, maskCell, apply_ite Cost.t,
     apply_ite Cost.toff, apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-  simpa using! FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount cstv nv
+  simpa using FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount cstv nv
 
 /-! ### §13g The columns, welded -/
 

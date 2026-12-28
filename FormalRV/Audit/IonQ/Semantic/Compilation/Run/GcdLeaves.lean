@@ -130,7 +130,6 @@ theorem cswapW_val (c : Bool) {aB bB n : Nat} (g : Word) (A B : Nat)
       seg_self hB]
   · rw [cswapW_true, ite_eq_left rfl, ite_eq_left rfl, seg_congr hA, seg_congr hB]
 
-set_option maxHeartbeats 2000000 in
 /-- **`iqCswap(n, ctl, aB, bB)` on words**, called on the caller's wires: the registers on
 `[aB, aB + n)` and `[bB, bB + n)` are swapped when the wire `ctl` is set. -/
 theorem cswap_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
@@ -228,7 +227,6 @@ theorem shrW_step (b k : Nat) (g : Word) :
           ite_eq_left (by omega)]
       · rw [shrW, shrW, seg_out (by omega), seg_out (by omega)]
 
-set_option maxHeartbeats 2000000 in
 /-- **The ascending chain of `CX` pairs on words**: for `k < m`, `CX (b + k + 1) (b + k)` then
 `CX (b + k) (b + k + 1)`. -/
 theorem shrLoop_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (v : String)
@@ -296,7 +294,6 @@ theorem shlS_step (b m j : Nat) (g : Word) (hj : j < m) :
   simp only [shlS, update]
   split_ifs <;> first | rfl | (exfalso; omega) | (congr 2; omega)
 
-set_option maxHeartbeats 2000000 in
 /-- **The descending chain of `CX` pairs on words**: for `k` from `m − 1` down to `0`,
 `CX (b + k) (b + k + 1)` then `CX (b + k + 1) (b + k)`. -/
 theorem shlLoop_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (v : String)

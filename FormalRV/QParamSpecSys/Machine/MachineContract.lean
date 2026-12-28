@@ -4,22 +4,23 @@ import FormalRV.QParamSpecSys.Core.Laws
 # Machine declarations and service bounds
 
 This module gives complete machine declarations and reusable service bounds for an explicitly
-materialized system trace. A `Supply` (read by `supplyOf`) gives the `capacity` of each service `Axis`,
-`weight` charges each operation, and `check` tests a trace (`check_service_bound`, `check_qubit_bound`);
-`requiredSupply` with `required_capacity`, `accepted_meets_requirement` and `required_supply_accepts`
-gives the least sufficient supply, and `check_refines_actual` and `check_refines_implementation` relate
-the check to implementation contracts. It uses the nanosecond operation model and `Laws.peakSpec`, and
-does not assume the unproved equality between the fast sweep and its specification.
+materialized system trace. A `Supply` (read by `supplyOf`) gives the `capacity` of each service
+`Axis`, `weight` charges each operation, and `check` tests a trace (`check_service_bound`,
+`check_qubit_bound`); `requiredSupply` with `required_capacity`, `accepted_meets_requirement` and
+`required_supply_accepts` gives the least sufficient supply, and `check_refines_actual` and
+`check_refines_implementation` relate the check to implementation contracts. It uses the nanosecond
+operation model and `Laws.peakSpec`, and does not assume the unproved equality between the fast
+sweep and its specification.
 
 ## Scope and reservations
 
 The qubit peak argument must be bound to the same trace by a lifetime certificate. This module alone
-proves service capacity, not allocation discipline or quantum correctness. Network reservations charge
-every explicit record read and write once and every routed qubit once, uniformly over its operation
-window, rounded upwards to integral units per microsecond (`ratePerUs`). Internal traffic of an opaque
-service requires a separate implementation contract, which may add a per-operation reservation on each
-service axis. All reservations use the same operation window and the same semantic maximum; they do not
-introduce another resource-checking path.
+proves service capacity, not allocation discipline or quantum correctness. Network reservations
+charge every explicit record read and write once and every routed qubit once, uniformly over its
+operation window, rounded upwards to integral units per microsecond (`ratePerUs`). Internal traffic
+of an opaque service requires a separate implementation contract, which may add a per-operation
+reservation on each service axis. All reservations use the same operation window and the same
+semantic maximum; they do not introduce another resource-checking path.
 -/
 
 namespace FormalRV.QParamSpecSys.MachineContract
@@ -278,8 +279,8 @@ private theorem sum_map_eq_filter_of_zero {α : Type} (items : List α)
       cases hactive : active item with
       | false =>
           have zero := outside item (by simp) hactive
-          simpa [List.filter_cons, hactive, zero] using! tail
-      | true => simpa [List.filter_cons, hactive] using! congrArg (demand item + ·) tail
+          simpa [List.filter_cons, hactive, zero] using tail
+      | true => simpa [List.filter_cons, hactive] using congrArg (demand item + ·) tail
 
 /-- A complete implementation contract bounds the total demand of all operation instances:
 inside each reserved window demand is bounded by its reservation, and outside it demand is zero.

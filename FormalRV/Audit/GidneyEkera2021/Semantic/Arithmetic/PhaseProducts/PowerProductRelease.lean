@@ -11,14 +11,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PowerProdu
 # The `powerProductRelease` block: lowering, word and parse
 
 The block `powerProductRelease` of `GE2021.prog`, over the gadget with record band
-`c: cb + 2^k - k - 1`, uncomputes `powerProduct`: the `2^k`-wide power-product tree is measured away and
-the address band comes back untouched, at the cost of `2^k - k - 1` uniform record bits. Its `assumes` is
-not a state the caller prepares from `|0⟩` but the tree `powerProduct` left behind. This module proves
-that GE2021's parse of the body is definitionally Gidney2025's (`pprBody_eq_ppRelBody`), lowers the body
-at an arbitrary gadget environment (`ppr_cell_lower`, `ppr_inner_lower`, `ppr_outer_lower`,
-`ppr_undo_lower`, `ppr_body_lower`), and shows that the parsed `assumes` expression evaluates to the
-power-product word `ppWordN` of `SharedGadgets/Semantic/Arithmetic/PhaseProducts/PowerProductRelease`
-(`ppr_word_value`).
+`c: cb + 2^k - k - 1`, uncomputes `powerProduct`: the `2^k`-wide power-product tree is measured away
+and the address band comes back untouched, at the cost of `2^k - k - 1` uniform record bits. Its
+`assumes` is not a state the caller prepares from `|0⟩` but the tree `powerProduct` left behind.
+This module proves that GE2021's parse of the body is definitionally Gidney2025's
+(`pprBody_eq_ppRelBody`), lowers the body at an arbitrary gadget environment (`ppr_cell_lower`,
+`ppr_inner_lower`, `ppr_outer_lower`, `ppr_undo_lower`, `ppr_body_lower`), and shows that the parsed
+`assumes` expression evaluates to the power-product word `ppWordN` of
+`SharedGadgets/Semantic/Arithmetic/PhaseProducts/PowerProductRelease` (`ppr_word_value`).
 
 ## The block
 
@@ -36,16 +36,17 @@ power-product word `ppWordN` of `SharedGadgets/Semantic/Arithmetic/PhaseProducts
 
 ## No `0 < k` in the `requires`
 
-The `requires` carries no `0 < k` on purpose: the circuit is correct at `k = 0` (both loops are empty and
-the trailing `X` clears the single wire holding the empty product), and the caller `ge2021Unlookup`
-cannot discharge `0 < halfLo(w)` at `w = 1`. So the release's action on the product band is
-`relAct_clears_pp_at_every_k` rather than Gidney2025's `relAct_clears_pp`, which assumes `0 < a`.
+The `requires` carries no `0 < k` on purpose: the circuit is correct at `k = 0` (both loops are
+empty and the trailing `X` clears the single wire holding the empty product), and the caller
+`ge2021Unlookup` cannot discharge `0 < halfLo(w)` at `w = 1`. So the release's action on the product
+band is `relAct_clears_pp_at_every_k` rather than Gidney2025's `relAct_clears_pp`, which assumes
+`0 < a`.
 
 ## Scope
 
-The sections for the row itself (§R4), its anti-vacuity witness (§R5) and the `resource` line (§R6) hold
-no declarations in this module. §R6 records that `powerProductRelease_elab_cost` prices the artifact's
-own call at `ppReleaseCost k`.
+The sections for the row itself (§R4), its anti-vacuity witness (§R5) and the `resource` line (§R6)
+hold no declarations in this module. §R6 records that `powerProductRelease_elab_cost` prices the
+artifact's own call at `ppReleaseCost k`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PowerProductRelease`.
@@ -53,7 +54,6 @@ Its declarations that read no program are in
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.QParamSpec
@@ -80,8 +80,9 @@ open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc)
 /-! ## §R0 The block, bound — the artifact, never a draft and never a hand-built `SpecBlock` -/
 
 /-- The two papers' transcriptions are the same `Circ`.  `pprBody` is GE2021's pinned parse
-(`FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean`), `ppRelBody` is Gidney-25's; they are definitionally equal, which is what
-lets §R1 reuse `Gidney2025.Semantic.PPReleaseLowering` instead of re-deriving it. -/
+(`FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean`), `ppRelBody` is Gidney-25's;
+they are definitionally equal, which is what lets §R1 reuse `Gidney2025.Semantic.PPReleaseLowering`
+instead of re-deriving it. -/
 theorem pprBody_eq_ppRelBody (K A P CB : GExpr) : pprBody K A P CB = ppRelBody K A P CB := rfl
 
 /-! ## §R1 The lowering, at an arbitrary gadget environment
@@ -245,8 +246,12 @@ theorem ppr_body_lower (genv : GadgetEnv) (dim k addrBase ppBase cb gf : Nat)
 /-! ## §R3 The parse, pinned -/
 
 open FormalRV.QParamSpec.BasisRail (pureOf)
-open FormalRV.QParamSpec.BasisRail (valN_var valN_pow valN_sub valN_toN valN_sum writer_proj_support writerCells strideWires wires_range_q writeBits_stride_at writeBits_stride_off)
-open FormalRV.Audit.Gidney2025.LookupPP (relAct FixesOn_relAct relAct_clears_pp update_read_eq writerCells_rangeAt_mem writerCells_rangeConst_mem notMem_strideWires)
+open FormalRV.QParamSpec.BasisRail
+  (valN_var valN_pow valN_sub valN_toN valN_sum writer_proj_support writerCells strideWires
+  wires_range_q writeBits_stride_at writeBits_stride_off)
+open FormalRV.Audit.Gidney2025.LookupPP
+  (relAct FixesOn_relAct relAct_clears_pp update_read_eq writerCells_rangeAt_mem
+  writerCells_rangeConst_mem notMem_strideWires)
 open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture bandMix_support bandMix_conjT)
 open FormalRV.Examples.MeasAdder.Spec (bandMix)
 
@@ -264,8 +269,8 @@ theorem ppr_word_value (F : Nat) (cx : Ctx) (k a : Nat)
   intro S _
   refine evalF_mul_nat geDefs (F + 2) _ _ _ (ppProd a S k) (2 ^ S) ?_ ?_
   · refine ge_ppSpec_value F (cx.withVar "S" ((S : Nat) : ℂ)) k a S ?_ ?_ ?_
-    · exact valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hkl)
-    · exact valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hal)
+    · exact valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hkl)
+    · exact valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hal)
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   · exact valN_pow _ _ _ _ _ 2 S (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))

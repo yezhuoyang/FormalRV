@@ -3,15 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Calls.HoareLoo
 /-!
 # Fourth-loop lookup composed with the arithmetic, readout and fixup
 
-This module composes the fourth-loop lookup with the actual arithmetic, readout and inline fixup. The ANF
-array determines the operand `operand`; no intended lookup value is silently assumed. `frame` is the lookup's
-frame, `frame_disjoint` shows that the lookup leaves every later arithmetic input and fresh record untouched,
-and `handoff` that the child postcondition supplies the operand expected by the arithmetic row.
+This module composes the fourth-loop lookup with the actual arithmetic, readout and inline fixup.
+The ANF array determines the operand `operand`; no intended lookup value is silently assumed.
+`frame` is the lookup's frame, `frame_disjoint` shows that the lookup leaves every later arithmetic
+input and fresh record untouched, and `handoff` that the child postcondition supplies the operand
+expected by the arithmetic row.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4LookupArithmetic
 

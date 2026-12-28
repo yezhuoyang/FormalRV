@@ -289,7 +289,8 @@ theorem forgetRest_hCellJ (dim : Nat) (A R : Nat → Nat → Nat) (i : Nat) (rs 
   have hd : ∀ w ∈ hCellPriv A R i, w < dim := hlt
   have hc : ∀ w ∈ hCellPriv A R i, SuppAt dim w false τ := hτ
   -- cleanliness of the later wires after the earlier junks
-  have h1 : CleanOn dim [A i 1, R i 3, A i 2, R i 6] (qrJunk dim (A i 0) (R i 0) (R i 1) (R i 2) τ) := by
+  have h1 : CleanOn dim [A i 1, R i 3, A i 2, R i 6]
+    (qrJunk dim (A i 0) (R i 0) (R i 1) (R i 2) τ) := by
     refine qrJunk_keeps_clean (hd _ (by simp [hCellPriv])) ?_ τ ?_
     · intro w hw
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hw

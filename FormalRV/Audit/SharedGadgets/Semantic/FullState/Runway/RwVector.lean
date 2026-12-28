@@ -6,13 +6,12 @@ import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareStraddledExponent
 /-!
 # The vector error of the runway modular exponentiation: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwVector` that read no program:
-`rresN`, `table_facts`, `rres_succ`. Beverland2022 and GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwVector` that read no
+program: `rresN`, `table_facts`, `rres_succ`. Beverland2022 and GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwVector` keeps the rest.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The runway modular exponentiation's vector error
 

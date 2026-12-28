@@ -40,7 +40,8 @@ Composing it into whole gadgets is a further step, not done here.
 `Circ.toBaseCom`'s two measured arms read
 
     | .measure q c, env, off =>
-        some (Com.meas (off + q.eval env aenv) (Com.embedU (BaseUCom.X (c.eval env aenv))) Com.cskip)
+        some (Com.meas (off + q.eval env aenv) (Com.embedU (BaseUCom.X (c.eval env aenv)))
+        Com.cskip)
     | .cif c b,     env, off => … Com.meas (c.eval env aenv) b' Com.cskip
 
 so the record index is honoured (measure the qubit, flip the record wire on outcome 1) and is not
@@ -100,7 +101,8 @@ theorem c_eval_meas_pureOf (dim n : Nat) (hn : n < dim) (A B : BaseCom dim) (f :
   by_cases h : f n = true
   · rw [ite_eq_left h, ite_eq_left h, ite_eq_right (by simp [h]), c_eval_zero, add_zero]
   · simp only [Bool.not_eq_true] at h
-    rw [ite_eq_right (by simp [h]), ite_eq_left h, ite_eq_right (by simp [h]), c_eval_zero, zero_add]
+    rw [ite_eq_right (by simp [h]), ite_eq_left h, ite_eq_right (by simp [h]), c_eval_zero,
+    zero_add]
 
 /-- **A bare Z-measurement is the identity on a basis state.**  This is the fact that makes the
 whole measured column tractable: a `Com.meas` with two `cskip` branches is semantically invisible on
@@ -132,8 +134,8 @@ record wire `r` is flipped exactly when the measured wire `j` reads 1.
 
 It is a *flip*, not an assignment — `Com` has no clear instruction.  That is why the language
 contract is records start at 0 and a slot is written at most once (`GateLangLower.lean`'s `.measure`
-arm; enforced by `FormalRV/QParamSpec/Parser.lean`'s `checkFile`).  Under `f r = false` the flip is the
-assignment `r := f j`, which is the form every consumer below uses. -/
+arm; enforced by `FormalRV/QParamSpec/Parser.lean`'s `checkFile`).  Under `f r = false` the flip is
+the assignment `r := f j`, which is the form every consumer below uses. -/
 theorem writeCell_pureOf (dim j r : Nat) (hj : j < dim) (hr : r < dim) (f : Nat → Bool) :
     c_eval (writeCell dim j r) (pureOf dim f)
       = pureOf dim (if f j then update f r (!f r) else f) := by
@@ -304,9 +306,10 @@ theorem mz_general_label_differs (j r : Nat) (hne : r ≠ j) (f : Nat → Bool)
 
 /-! ### §4b. The ∀-offset release is recovered — by the constructor built for it
 
-`Circ.mzInto q rec = measure q rec ⨾ cif rec (X q)` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) is the recycling primitive
-the honoured record index made possible.  It has no alias, so nothing degenerates at `off ≠ 0`, and
-its statement says more than the old `mz` one did: where the outcome went. -/
+`Circ.mzInto q rec = measure q rec ⨾ cif rec (X q)` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`)
+is the recycling primitive the honoured record index made possible.  It has no alias, so nothing
+degenerates at `off ≠ 0`, and its statement says more than the old `mz` one did: where the outcome
+went. -/
 
 /-- `mzInto`'s image, in the named cells. -/
 theorem mzInto_toBaseCom_cells (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
@@ -346,11 +349,11 @@ theorem mz_not_identity (j : Nat) :
   rw [update_apply] at this
   simp at this
 
-/-! **Why basis states, and not superpositions.**  §1 is where the restriction enters: `|f⟩⟨f|` is an
-eigenstate of the measured observable, so one projector is the identity and the other is zero.  On a
-superposition both projectors act nontrivially and the channel genuinely mixes — the output is no
-longer pure, and no statement of the form `c_eval C ρ = pureOf dim f'` can hold.  Any extension to
-superpositions has to carry the coherence explicitly, which is what the `Finset`-indexed forms in
+/-! **Why basis states, and not superpositions.**  §1 is where the restriction enters: `|f⟩⟨f|` is
+an eigenstate of the measured observable, so one projector is the identity and the other is zero.
+On a superposition both projectors act nontrivially and the channel genuinely mixes — the output is
+no longer pure, and no statement of the form `c_eval C ρ = pureOf dim f'` can hold.  Any extension
+to superpositions has to carry the coherence explicitly, which is what the `Finset`-indexed forms in
 `MeasuredLookupUncompute` do instead. -/
 
 /-! ## §5. The weld kit — composing basis-state channels
@@ -401,15 +404,16 @@ theorem foldl_useq_pureOf (dim : Nat) (cell : Nat → BaseCom dim)
 
 /-! ## §6. A whole shipped release loop, on the density rail
 
-`mzDescending` (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`) is the frozen program's Z-basis release loop:
-`for k < W do mz (base + stride*(W-1-k))`.  It is H-free, so §5's rules carry it whole.
+`mzDescending` (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`) is the
+frozen program's Z-basis release loop: `for k < W do mz (base + stride*(W-1-k))`.  It is H-free, so
+§5's rules carry it whole.
 
 ⇒ Its quantum channel clears the entire band, at ∀ width — a measured composite gadget of the
 parametric program, fully characterised on the density rail.
 
 Claim restated: this used to read "∀ width and ∀ layout" and carried an offset argument.  It is
-now stated at `off = 0` for the reason recorded in §4 — `Circ.mz`'s record slot is not offset-shifted
-— and `mzDescending` is only ever lowered at `off = 0`. -/
+now stated at `off = 0` for the reason recorded in §4 — `Circ.mz`'s record slot is not
+offset-shifted — and `mzDescending` is only ever lowered at `off = 0`. -/
 
 /-- The shipped `mzDescending` body. -/
 def mzDescBody : Circ :=
@@ -422,8 +426,8 @@ def mzDescBody : Circ :=
 -- body, so §6 is about this transcription.
 
 /-- **The release loop's channel clears the band.**  At every width, stride and base, provided
-the band lies on the register, `mzDescending`'s density channel maps `|f⟩⟨f|` to the basis state with
-every band wire cleared — descending, exactly as the paper's uncompute requires. -/
+the band lies on the register, `mzDescending`'s density channel maps `|f⟩⟨f|` to the basis state
+with every band wire cleared — descending, exactly as the paper's uncompute requires. -/
 theorem mzDescBody_channel_clears (dim : Nat) (W base stride : Nat)
     (hb : ∀ k, base + stride * (W - 1 - k) < dim) (f : Nat → Bool) :
     ∃ C : BaseCom dim,
@@ -828,11 +832,11 @@ is the form each of them needs.
 Claim restated: "∀ offset" is gone (§4).  The loop still holds at every environment and every
 index expression; it is the `off` argument, and only that, that is pinned to 0.
 
-The band hypothesis is **bounded** (`k < hi − lo`), because an unbounded `∀ k, jf k < dim` is unsatisfiable whenever
-the index grows with `k`, and a theorem carrying it is vacuous while still passing `#verify_clean`
-exactly like a real proof.  §6's and §11's `∀ k` forms happen to be harmless — their index counts
-down through a truncated subtraction, so it is bounded by `base + stride*(W−1)` — but the shape must
-not be copied to a loop whose index ascends. -/
+The band hypothesis is **bounded** (`k < hi − lo`), because an unbounded `∀ k, jf k < dim` is
+unsatisfiable whenever the index grows with `k`, and a theorem carrying it is vacuous while still
+passing `#verify_clean` exactly like a real proof.  §6's and §11's `∀ k` forms happen to be harmless
+— their index counts down through a truncated subtraction, so it is bounded by `base + stride*(W−1)`
+— but the shape must not be copied to a loop whose index ascends. -/
 
 /-- §5's fold rule, with the per-cell obligation restricted to the indices the fold actually
 visits.  This is the bounded rung; prefer it. -/

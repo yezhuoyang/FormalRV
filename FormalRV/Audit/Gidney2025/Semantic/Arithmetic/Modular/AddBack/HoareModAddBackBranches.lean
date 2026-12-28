@@ -7,8 +7,8 @@ import FormalRV.QParamSpec.Hoare.Record.RecordFrame
 
 This module shows that the add-back's flag release selects the actual X-readout branch even when the
 preceding callee gives only a marginal on its retained wires: `release_as_chain`, `release_avoids`,
-`release_selected` and `release_selected_marginal`. Discarded scratch records stay disjoint from the flag
-and its persistent record. This instrument bridge is not a conditional source row.
+`release_selected` and `release_selected_marginal`. Discarded scratch records stay disjoint from the
+flag and its persistent record. This instrument bridge is not a conditional source row.
 -/
 
 set_option autoImplicit false
@@ -52,8 +52,8 @@ theorem release_selected (dim flag rec : Nat) (hf : flag < dim) (hr : rec < dim)
   have hclean : ∀ i ∈ S, ∀ k < 1, f i (rec + k) = false := by
     intro i hi k hk
     have hk0 : k = 0 := by omega
-    simpa only [hk0, Nat.add_zero] using! hz i hi
-  simpa only [pow_one] using! HoareXReadoutBranches.chain_family_selected dim 1 flag 1 rec
+    simpa only [hk0, Nat.add_zero] using hz i hi
+  simpa only [pow_one] using HoareXReadoutBranches.chain_family_selected dim 1 flag 1 rec
     (by decide) hdata (by omega) hsep S a f hclean m
 
 theorem release_selected_marginal (dim flag rec : Nat)
@@ -72,7 +72,7 @@ theorem release_selected_marginal (dim flag rec : Nat)
     rw [← c_eval_forgetRest_comm rs hc, ← c_eval_forgetRest_comm rs hc, row]
   have hb := RecordPartition.branch_marginal_transport dim rec 1 rs (by
     intro w hw q hq
-    have he : q = rec := by simpa [strideWires] using! hq
+    have he : q = rec := by simpa [strideWires] using hq
     subst q
     exact (hrs w hw).2.symm) m _ _ hm
   rw [release_selected dim flag rec hf hr hne S a f hz m] at hb

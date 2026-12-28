@@ -6,11 +6,12 @@ import FormalRV.Compile.Preparation.PreparationPositivity
 /-!
 # Quantum register from the cursor's source bindings
 
-The actual cursor's partial source bindings and the checked physical inventory determine one quantum register:
-a `Cursor` is a logical layout certificate, with its `mapping` and `layout`, and `full`, `observation` and
-`initial` build the register, its observation and its initial encoding. Unbound source slots are explicitly
-initialized to zero. The recovery, codespace and trace laws (`initial_recovers`, `initial_globalSpace`,
-`trace`, `positive`, `initial_positive`) concern the interpreter's declared signed parent checks.
+The actual cursor's partial source bindings and the checked physical inventory determine one quantum
+register: a `Cursor` is a logical layout certificate, with its `mapping` and `layout`, and `full`,
+`observation` and `initial` build the register, its observation and its initial encoding. Unbound
+source slots are explicitly initialized to zero. The recovery, codespace and trace laws
+(`initial_recovers`, `initial_globalSpace`, `trace`, `positive`, `initial_positive`) concern the
+interpreter's declared signed parent checks.
 -/
 
 namespace FormalRV.Compile.CursorRegister
@@ -92,7 +93,7 @@ theorem trace
   intro A hA
   have ha := InventoryRegisterChecks.checks_declared block width place inventory h A hA
   have hh := (InventoryRegisterActions.parent_actions block width place inventory h A ha).2
-  simpa only [hh] using! hs A ha
+  simpa only [hh] using hs A ha
 
 theorem positive
     (c : Cursor (code := code) (dataCapacity := dataCapacity)

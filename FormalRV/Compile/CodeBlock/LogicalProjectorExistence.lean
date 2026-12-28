@@ -5,11 +5,11 @@ import FormalRV.Compile.CodeBlock.LogicalEncoderSearch
 /-!
 # A nonzero seed for the signed logical encoder
 
-This module derives a nonzero seed for the signed logical encoder from the code declaration. Conjugating by a
-declared logical X cancels the unwanted trace term when adding its logical Z (`trace_cancel`,
-`x_commutes_projector`), so the joint positive projector has the same nonzero trace as the stabilizer
-projector (`joint_trace`, `joint_ne_zero`). `zero_column_exists` concludes that some seed gives a nonzero
-zero column.
+This module derives a nonzero seed for the signed logical encoder from the code declaration.
+Conjugating by a declared logical X cancels the unwanted trace term when adding its logical Z
+(`trace_cancel`, `x_commutes_projector`), so the joint positive projector has the same nonzero trace
+as the stabilizer projector (`joint_trace`, `joint_ne_zero`). `zero_column_exists` concludes that
+some seed gives a nonzero zero column.
 -/
 
 namespace FormalRV.Compile.LogicalProjectorExistence
@@ -63,7 +63,7 @@ theorem trace_factors_with_duals {P : Type*} [Fintype P] [DecidableEq P] {r : Na
     (hpair : ∀ i, d i * s i = -(s i * d i))
     (hother : ∀ i j, i ≠ j → d i * s j = s j * d i) :
     Matrix.trace ((List.finRange r).map (fun i ↦ 1 + s i)).prod = Fintype.card P := by
-  simpa using! trace_logicals (1 : Matrix P P ℂ) d s hd (by simp) hpair hother
+  simpa using trace_logicals (1 : Matrix P P ℂ) d s hd (by simp) hpair hother
     (List.finRange r) (List.nodup_finRange _)
 
 theorem projector_append (n : Nat) (as bs : List CodeOper) :
@@ -87,7 +87,7 @@ theorem joint_trace (code : CodeBlock) (hc : checkCode code = true) :
   have hm : (List.finRange code.k).map (fun i ↦ 1 + Z code hc i) =
       code.logZ.map (fun op ↦ 1 + signedMatrix code.n (denseOper code.n op)) := by
     apply List.ext_getElem
-    · simpa using! hlen.symm
+    · simpa using hlen.symm
     · intro j hj hj'
       simp [Z, zWord]
   rw [projector_append, projector_eq_prod code.n code.logZ, ← hm]

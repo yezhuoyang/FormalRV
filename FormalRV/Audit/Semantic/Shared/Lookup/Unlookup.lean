@@ -17,14 +17,14 @@ register is cleared coherently (`unlookup_pair`, by GE2021's `relLoopParL_pair`)
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Shared.UnaryQROM
 
 open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.ParityGridPair (ind)
-open FormalRV.QParamSpec.Basis (mix mix_add mix_smul mix_xConj mix_append XCov XCov_X XCov_useq XCov_CNOT XCov_CCX cEval_mix)
+open FormalRV.QParamSpec.Basis
+  (mix mix_add mix_smul mix_xConj mix_append XCov XCov_X XCov_useq XCov_CNOT XCov_CCX cEval_mix)
 open FormalRV.QParamSpec.Basis (xConj xConj_smul)
 open FormalRV.QParamSpec.Hoare (XCov_comAsc)
 open FormalRV.QParam.ExE (comAsc)
@@ -68,7 +68,8 @@ theorem recCount_flip {b e j : Nat} (hj : j < W) (F : Nat → Bool) :
   unfold recCount
   have hmem : j ∈ Finset.range W := Finset.mem_range.mpr hj
   rw [← Finset.add_sum_erase _ _ hmem, ← Finset.add_sum_erase _ _ hmem]
-  have hrest : ∑ i ∈ (Finset.range W).erase j, ind (msk b e i && update F (cb + j) (!F (cb + j)) (cb + i)) =
+  have hrest : ∑ i ∈ (Finset.range W).erase j,
+    ind (msk b e i && update F (cb + j) (!F (cb + j)) (cb + i)) =
       ∑ i ∈ (Finset.range W).erase j, ind (msk b e i && F (cb + i)) := by
     apply Finset.sum_congr rfl
     intro i hi
@@ -116,7 +117,8 @@ structure UnlGeom : Prop where
   q1 : QGeom (dim := dim) aw anc (flatRecOf D rec) (phaseTgt W cbm uB (2 ^ L)) D msb (2 ^ D) 0
   q2 : QGeom (dim := dim) aw anc (flatRecOf D rec) (phaseTgt W cbm uB (2 ^ L)) D msb 0
     (0 + 2 ^ D - 1)
-  disj : ∀ w ∈ recsOf (flatRecOf D rec) D (2 ^ D) 0, w ∉ recsOf (flatRecOf D rec) D 0 (0 + 2 ^ D - 1)
+  disj : ∀ w ∈ recsOf (flatRecOf D rec) D (2 ^ D) 0, w ∉ recsOf (flatRecOf D rec) D 0
+    (0 + 2 ^ D - 1)
   hW : cbm + W ≤ dim
   recm_u : ∀ i, i < W → cbm + i < uB ∨ uB + 2 ^ L ≤ cbm + i
   sweep_off : ∀ w ∈ sweepRecs D rec, (w < uB ∨ uB + 2 ^ L ≤ w) ∧ (w < aB ∨ aB + L ≤ w) ∧
@@ -239,7 +241,8 @@ theorem unlBit_congr {F F' : Nat → Bool} (ha : ∀ i, i < L → F (aB + i) = F
   have hA : uAddr aB F L = uAddr aB F' L := addrOf_congr _ L ha
   have h1 : addrOf aw (oneLab uB (2 ^ L) F (uVal aB F L 0)) D =
       addrOf aw (oneLab uB (2 ^ L) F' (uVal aB F' L 0)) D :=
-    addrOf_congr aw D (fun i hi ↦ by rw [oneLab_off (hwu i hi), oneLab_off (hwu i hi)]; exact hw i hi)
+    addrOf_congr aw D (fun i
+      hi ↦ by rw [oneLab_off (hwu i hi), oneLab_off (hwu i hi)]; exact hw i hi)
   unfold unlBit splitAddr hotLab
   rw [hA, h1, oneLab_off hmu, oneLab_off hmu, hm]
 
@@ -260,7 +263,8 @@ theorem uClean_upd {w : Nat} (h : CleanOff L uB anc D rec cbd w) {F : Nat → Bo
     fun u hu ↦ by rw [update_neq _ _ _ _ (fun (e : u = w) ↦ h.2.2.2 (e ▸ hu))]; exact hF.2.2.2 u hu⟩
 
 theorem uClean_phAct (Pg : UnlPos (dim := dim) pos W cbm aB L uB aw anc msb D rec cbd)
-    {F : Nat → Bool} (hF : UClean L uB anc D rec cbd F) : UClean L uB anc D rec cbd (phAct pos W F) := by
+    {F : Nat → Bool} (hF : UClean L uB anc D rec cbd F) :
+    UClean L uB anc D rec cbd (phAct pos W F) := by
   have hoff : ∀ w, (∀ i, i < W → w ≠ pos i) → phAct pos W F w = F w := fun w hw ↦
     phAct_off pos W F w hw
   refine ⟨fun q hq ↦ ?_, fun j hj ↦ ?_, fun u hu ↦ ?_, fun u hu ↦ ?_⟩
@@ -348,7 +352,8 @@ theorem unlookup_xcov (Gm : UnlGeom (dim := dim) W cbm aB L uB aw anc msb D rec 
   -- the sweep, through the split lookup it equals
   have hS : XCov dim w (flatCom aw anc msb D (phaseLeaf (dim := dim) (unlMask L v) W cbm uB (2 ^ L))
       rec) := by
-    have hsplit : XCov dim w (splitCom aw anc (phaseLeaf (dim := dim) (unlMask L v) W cbm uB (2 ^ L))
+    have hsplit : XCov dim w
+      (splitCom aw anc (phaseLeaf (dim := dim) (unlMask L v) W cbm uB (2 ^ L))
         (flatRecOf D rec) D msb 0) := by
       have hleafX : ∀ c b u, c < dim → ¬ phaseTgt W cbm uB (2 ^ L) c → u < dim →
           ¬ phaseTgt W cbm uB (2 ^ L) u → u ≠ c →
@@ -374,9 +379,10 @@ abbrev unlRecs (W' cbm' L' D' : Nat) (rec' : Nat → Nat → Nat) (cbd' : Nat) :
 /-- the measured unlookup as a measuring relabelling: the register cleared -/
 theorem unlookup_mix (Gm : UnlGeom (dim := dim) W cbm aB L uB aw anc msb D rec cbd)
     (Pg : UnlPos (dim := dim) pos W cbm aB L uB aw anc msb D rec cbd) :
-    FormalRV.QParamSpec.Hoare.MixAct (unlookupCom (dim := dim) pos W cbm aB L uB aw anc msb D rec cbd v)
-      (fun F ↦ UClean L uB anc D rec cbd F ∧ (∀ i, i < W → F (pos i) = unlBit aB L uB aw msb D v i F) ∧
-        ∀ i, i < W → F (cbm + i) = false)
+    FormalRV.QParamSpec.Hoare.MixAct
+      (unlookupCom (dim := dim) pos W cbm aB L uB aw anc msb D rec cbd v)
+      (fun F ↦ UClean L uB anc D rec cbd F ∧
+      (∀ i, i < W → F (pos i) = unlBit aB L uB aw msb D v i F) ∧ ∀ i, i < W → F (cbm + i) = false)
       (unlRecs W cbm L D rec cbd) (phAct pos W) := by
   intro F G hF hG
   rw [unlookup_pair Gm Pg F G hF.1 hG.1 hF.2.1 hG.2.1 hF.2.2 hG.2.2]

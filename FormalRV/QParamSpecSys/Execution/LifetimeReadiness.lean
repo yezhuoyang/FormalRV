@@ -5,8 +5,8 @@ import FormalRV.QParamSpecSys.Execution.LifetimeFraming
 
 This module reuses a canonical local run with inputs that became ready before a nonzero call entry.
 `normalize` resets readiness to the entry time (`available_normalize`, `validStep_normalize`,
-`advance_normalize`, `run_of_normalize`, `normalized_peak`, `normalized_keys`, `normalize_initial`), and
-`run_on_ready_inputs` is the main result.
+`advance_normalize`, `run_of_normalize`, `normalized_peak`, `normalized_keys`, `normalize_initial`),
+and `run_on_ready_inputs` is the main result.
 -/
 namespace FormalRV.QParamSpecSys.LifetimeReadiness
 open FormalRV.System.SysProg Lifetimes
@@ -75,7 +75,7 @@ theorem normalized_peak {entry : Nat} {actual reference : Ledger}
 theorem normalized_keys {entry : Nat} {actual reference : Ledger}
     (same : normalize entry actual = normalize entry reference) :
     actual.live.map Lease.key = reference.live.map Lease.key := by
-  simpa [normalize, List.map_map, Function.comp_def] using!
+  simpa [normalize, List.map_map, Function.comp_def] using
     congrArg (fun ledger ↦ ledger.live.map Lease.key) same
 
 /-- Real inputs may retain arbitrary readiness history before entry, and an earlier peak. -/

@@ -39,7 +39,7 @@ theorem support_of_local {dim r : Nat} {Cs : BaseCom dim}
     SuppAt dim r true (c_eval Cs σ) := by
   show BaseUCom.proj r dim true * c_eval Cs σ * BaseUCom.proj r dim true = _
   have h := hlocal σ
-  simpa only [BaseUCom.proj_conjTranspose, suppAt_keep hσ] using! h
+  simpa only [BaseUCom.proj_conjTranspose, suppAt_keep hσ] using h
 
 /-- The local approximation premise is only the child gadget. The parent conditional's
 resource map is derived, including the identity action on the untaken branch. -/

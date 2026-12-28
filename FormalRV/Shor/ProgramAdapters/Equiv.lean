@@ -181,7 +181,8 @@ theorem toGate_forRangeH (env) (v : String) (bodyOf : Nat → Circ)
       show Gate.seq (cell (q + 2*0)) _ = Gate.seq (cell q) (rec k (q+2))
       rw [show q + 2*0 = q from by omega]
       congr 1
-      show (List.range k).foldr (fun j acc => Gate.seq (cell ((q+2) + 2*j)) acc) Gate.I = rec k (q+2)
+      show (List.range k).foldr (fun j acc => Gate.seq (cell ((q+2) + 2*j)) acc) Gate.I =
+        rec k (q+2)
       rw [← e2]
       exact ih2
 
@@ -294,7 +295,7 @@ theorem eval_cons_of_noVar {v : String} {e : GExpr} (h : noVar v e = true)
       have h1 : ¬ (v = s) := by
         simp only [noVar, bne_iff_ne, ne_eq] at h
         exact fun hh => h hh.symm
-      simp [nexpr_eval, List.find?_cons, h1]
+      simp [nexpr_eval, h1]
   | lit n => rfl
   | add a b iha ihb =>
       simp only [noVar, Bool.and_eq_true] at h
@@ -319,7 +320,7 @@ theorem eval_cons_of_noVar {v : String} {e : GExpr} (h : noVar v e = true)
       simp [nexpr_eval, ihp h.1.1.1, ihq h.1.1.2, iha h.1.2, ihb h.2]
   | idx n i ih =>
       simp only [noVar] at h
-      simp [nexpr_eval, ih h]
+      simp [nexpr_eval]
   | tableMax n i ih =>
       simp only [noVar] at h
       simp [nexpr_eval, ih h]
@@ -331,7 +332,8 @@ theorem eval_cons_of_noVar {v : String} {e : GExpr} (h : noVar v e = true)
 
 `toGate` of a `forRangeDown` folds left over `(range n).reverse`, i.e. it builds
 `((I ; cell_{n-1}) ; cell_{n-2}) ; … ; cell_0` — exactly the repo's descending chain recursion
-`rec (n+1) q = seq (rec n (q+2)) (cell q)` (`cuccaro_uma_chain_reverse`, `cuccaro_maj_chain_inv`). -/
+`rec (n+1) q = seq (rec n (q+2)) (cell q)` (`cuccaro_uma_chain_reverse`,
+`cuccaro_maj_chain_inv`). -/
 
 /-- Fold core of the descending rule (stated over `foldr` after `List.foldl_reverse`). -/
 theorem foldr_range_stride2_desc (cell : Nat → Gate) (rec : Nat → Nat → Gate)
@@ -400,7 +402,8 @@ theorem majChain_toGate_env (env) (n q : Nat) :
     (fun _ => rfl) (fun _ _ => rfl)
     (by intro q k; simp [cMajBody, Circ.toGate, nexpr_eval, cuccaro_MAJ]) n q
 
-/-- **Syntactic equality**: AST `umaChainRev` ≡ repo `cuccaro_uma_chain_reverse` (descending rule). -/
+/-- **Syntactic equality**: AST `umaChainRev` ≡ repo `cuccaro_uma_chain_reverse` (descending
+rule). -/
 theorem umaChainRev_toGate (env) (n q : Nat) :
     Circ.toGate env (.forRangeDown "k" (.lit n) (cUmaBody q)) = cuccaro_uma_chain_reverse n q :=
   toGate_forRangeDown env "k" (cUmaBody q) cuccaro_uma_chain_reverse
@@ -464,14 +467,15 @@ theorem prepConstG_toGate (env) (bits q : Nat) (cE : GExpr) (hc : noVar "b" cE =
       have hb : (GExpr.var "b").eval (("b", 0 + k) :: env) = k := by simp [nexpr_eval]
       have hp : (GPred.testBit cE (GExpr.var "b")).eval (("b", 0 + k) :: env)
               = (cE.eval env).testBit k := by
-        show (cE.eval (("b", 0 + k) :: env)).testBit ((GExpr.var "b").eval (("b", 0 + k) :: env)) = _
+        show (cE.eval (("b", 0 + k) :: env)).testBit ((GExpr.var "b").eval (("b", 0 + k) :: env)) =
+          _
         rw [hcv, hb]
       have hx : (GExpr.add (GExpr.add (GExpr.lit q) (GExpr.mul (GExpr.lit 2) (GExpr.var "b")))
                   (GExpr.lit 2)).eval (("b", 0 + k) :: env) = q + 2 * k + 2 := by
         show q + 2 * ((GExpr.var "b").eval (("b", 0 + k) :: env)) + 2 = _
         rw [hb]
       rw [toGate_ite, hp, toGate_X, hx, toGate_skip]
-      cases h : (cE.eval env).testBit k <;> simp [h])
+      cases h : (cE.eval env).testBit k <;> simp)
     bits
 
 /-- **Syntactic equality** for the symbolic-constant masked read. -/
@@ -491,14 +495,15 @@ theorem prepMaskedG_toGate (env) (bits q : Nat) (cE flagE : GExpr)
       have hb : (GExpr.var "b").eval (("b", 0 + k) :: env) = k := by simp [nexpr_eval]
       have hp : (GPred.testBit cE (GExpr.var "b")).eval (("b", 0 + k) :: env)
               = (cE.eval env).testBit k := by
-        show (cE.eval (("b", 0 + k) :: env)).testBit ((GExpr.var "b").eval (("b", 0 + k) :: env)) = _
+        show (cE.eval (("b", 0 + k) :: env)).testBit ((GExpr.var "b").eval (("b", 0 + k) :: env)) =
+          _
         rw [hcv, hb]
       have hx : (GExpr.add (GExpr.add (GExpr.lit q) (GExpr.mul (GExpr.lit 2) (GExpr.var "b")))
                   (GExpr.lit 2)).eval (("b", 0 + k) :: env) = q + 2 * k + 2 := by
         show q + 2 * ((GExpr.var "b").eval (("b", 0 + k) :: env)) + 2 = _
         rw [hb]
       rw [toGate_ite, hp, toGate_CX, hx, hfv, toGate_skip]
-      cases h : (cE.eval env).testBit k <;> simp [h])
+      cases h : (cE.eval env).testBit k <;> simp)
     bits
 
 /-! ## Step 5 — the swap family. -/
@@ -829,12 +834,15 @@ example : Circ.expand shorGadgets 12 (.call "majChainInv" [.lit 3, .lit 2] MapEx
 example : Circ.expand shorGadgets 12 (.call "prepConst" [.lit 3, .lit 2, .lit 5] MapExpr.idM)
         = cPrepConst 3 2 5 := by decide
 
-example : Circ.expand shorGadgets 12 (.call "prepMasked" [.lit 3, .lit 2, .lit 5, .lit 1] MapExpr.idM)
+example : Circ.expand shorGadgets 12
+    (.call "prepMasked" [.lit 3, .lit 2, .lit 5, .lit 1] MapExpr.idM)
         = cPrepMasked 3 2 5 1 := by decide
 
-example : Circ.expand shorGadgets 12 (.call "swapAccMult" [.lit 3] MapExpr.idM) = cSwapAccMult 3 := by decide
+example : Circ.expand shorGadgets 12 (.call "swapAccMult" [.lit 3] MapExpr.idM) =
+    cSwapAccMult 3 := by decide
 
-example : Circ.expand shorGadgets 12 (.call "encodeAdapter" [.lit 3] MapExpr.idM) = cEncodeAdapter 3 := by decide
+example : Circ.expand shorGadgets 12 (.call "encodeAdapter" [.lit 3] MapExpr.idM) =
+    cEncodeAdapter 3 := by decide
 
 example : Circ.expand shorGadgets 12 (.call "revRegSwap" [.lit 3, .lit 0, .lit 9] MapExpr.idM)
         = cRevRegSwapG 3 (.lit 0) (.lit 9) := by decide
@@ -846,13 +854,16 @@ example : Circ.expand shorGadgets 12 (.call "majChain" [.lit 3, .lit 2] MapExpr.
 
 /-- **The capstone now applies to the library program**: expanding the gadget library's own
     `modMulMCP` call yields exactly the term `modMulMCP_toGate` is about (checked at bits = 2,3). -/
-example : Circ.expand shorGadgets 16 (.call "modMulMCP" [.lit 2, .lit 3, .lit 2, .lit 2] MapExpr.idM)
+example : Circ.expand shorGadgets 16
+    (.call "modMulMCP" [.lit 2, .lit 3, .lit 2, .lit 2] MapExpr.idM)
         = cModMulMCP 2 3 2 2 := by decide
-example : Circ.expand shorGadgets 16 (.call "modMulMCP" [.lit 3, .lit 5, .lit 2, .lit 3] MapExpr.idM)
+example : Circ.expand shorGadgets 16
+    (.call "modMulMCP" [.lit 3, .lit 5, .lit 2, .lit 3] MapExpr.idM)
         = cModMulMCP 3 5 2 3 := by decide
 
 /-- Composite-gadget anchors (the transcription the capstone rests on). -/
-example : Circ.expand shorGadgets 16 (.call "adder" [.lit 3, .lit 2] MapExpr.idM) = cAdder 3 2 := by decide
+example : Circ.expand shorGadgets 16 (.call "adder" [.lit 3, .lit 2] MapExpr.idM) = cAdder 3 2 := by
+  decide
 example : Circ.expand shorGadgets 16 (.call "modMulInPlace" [.lit 2, .lit 3, .lit 2, .lit 2] MapExpr.idM)
         = cModMulInPlaceG 2 (.lit 3) (.lit 2) (.lit 2) := by decide
 

@@ -68,7 +68,7 @@ theorem rotsSound_ccx (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (e
       (ccxWindow a b c e₁ e₂ e₃ e₄ e₅ fneg) := by
   intro st bb am hst
   have hoff : cfg.dataOff.eval env ae = cfg.dataOff.eval [] ae := hL.closed.data env
-  have hm : Function.Injective (litFrom K) := fun i j h ↦ by simpa [litFrom] using! h
+  have hm : Function.Injective (litFrom K) := fun i j h ↦ by simpa [litFrom] using h
   have hbase : (cczAfter cfg st (litFrom K)).base.eval [] ae = st.base.eval [] ae + 36 :=
     cczAfter_base cfg ae [] st _ _ rfl
   have hclosed : ClosedE ae (cczAfter cfg st (litFrom K)).base := fun e ↦ by
@@ -96,9 +96,12 @@ theorem rotsSound_ccx (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (e
     let x : Fin dim := ⟨cfg.ancBase.eval [] ae + bb, by omega⟩
     let y : Fin dim := ⟨cfg.ancBase.eval [] ae + (bb + 1), by omega⟩
     let z : Fin dim := ⟨cfg.ancBase.eval [] ae + (bb + 2), by omega⟩
-    have nab : qa ≠ qb := fun e ↦ hab (by have := congrArg Fin.val e; simp only [qa, qb] at this; omega)
-    have nac : qa ≠ qc := fun e ↦ hac (by have := congrArg Fin.val e; simp only [qa, qc] at this; omega)
-    have nbc : qb ≠ qc := fun e ↦ hbc (by have := congrArg Fin.val e; simp only [qb, qc] at this; omega)
+    have nab : qa ≠ qb := fun e ↦
+      hab (by have := congrArg Fin.val e; simp only [qa, qb] at this; omega)
+    have nac : qa ≠ qc := fun e ↦
+      hac (by have := congrArg Fin.val e; simp only [qa, qc] at this; omega)
+    have nbc : qb ≠ qc := fun e ↦
+      hbc (by have := congrArg Fin.val e; simp only [qb, qc] at this; omega)
     have hlow := ccx_lowering cfg ae dim [] st (litFrom K) (litFrom bb) (litE env ae a)
       (litE env ae b) (litE env ae c) (st.base.eval [] ae) bb rfl hs qa qb qc x y z
       (by rw [ea]) (by rw [eb]) (by rw [ec]) rfl rfl rfl
@@ -135,8 +138,8 @@ theorem rotsSound_ccx (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (e
       · simp only [czTouched, List.mem_append, List.mem_cons, List.not_mem_nil, or_false]; omega
       · simp only [czTouched, List.mem_append, List.mem_cons, List.not_mem_nil, or_false]; omega
       · simp only [czTouched, List.mem_append, List.mem_cons, List.not_mem_nil, or_false]; omega
-    · rw [ccxWindow, ccx_ideal env ae (cfg.dataOff.eval [] ae) a b c qa qb qc rfl rfl rfl nab nac nbc
-        e₁ e₂ e₃ e₄ e₅ fneg h₁ h₂ h₃ h₄ h₅, ← ccxP_eq qa qb qc nac nbc]
+    · rw [ccxWindow, ccx_ideal env ae (cfg.dataOff.eval [] ae) a b c qa qb qc rfl rfl rfl
+        nab nac nbc e₁ e₂ e₃ e₄ e₅ fneg h₁ h₂ h₃ h₄ h₅, ← ccxP_eq qa qb qc nac nbc]
       rfl
 
 #verify_clean rotsSound_ccx

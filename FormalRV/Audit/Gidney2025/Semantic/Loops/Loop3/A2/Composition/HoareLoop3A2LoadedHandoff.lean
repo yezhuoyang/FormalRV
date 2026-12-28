@@ -4,12 +4,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Ar
 /-!
 # Live lookup handoff to the measured arithmetic
 
-This module shows, pointwise for the maintained actions with arbitrary spectators, that the live lookup
-supplies the measured arithmetic and the conditional add-back: the loaded label keeps its frame and
-carry (`loaded_frame`, `loaded_carry`), and after the readout and the release the arithmetic's input, the
-product tree and the address are as required (`after_read_input`, `after_release_input`,
-`after_read_tree`, `after_read_address`). The parent still has to consume the source rows in the command
-composition.
+This module shows, pointwise for the maintained actions with arbitrary spectators, that the live
+lookup supplies the measured arithmetic and the conditional add-back: the loaded label keeps its
+frame and carry (`loaded_frame`, `loaded_carry`), and after the readout and the release the
+arithmetic's input, the product tree and the address are as required (`after_read_input`,
+`after_release_input`, `after_read_tree`, `after_read_address`). The parent still has to consume the
+source rows in the command composition.
 -/
 
 set_option autoImplicit false

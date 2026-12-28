@@ -23,11 +23,14 @@ namespace FormalRV.Audit.Jacinto2026.HierarchicalRuntime
 
 open FormalRV.Resource.Runtime
 
-runtime_services progServices from "FormalRV/Audit/Jacinto2026/Resource/Runtime/Jacinto2026.prog.services"
+runtime_services progServices
+  from "FormalRV/Audit/Jacinto2026/Resource/Runtime/Jacinto2026.prog.services"
 runtime_bound progBound from "FormalRV/Audit/Jacinto2026/Resource/Runtime/Jacinto2026.prog.runtime"
-runtime_services qppmServices from "FormalRV/Audit/Jacinto2026/Resource/Runtime/Jacinto2026.qppm.services"
+runtime_services qppmServices
+  from "FormalRV/Audit/Jacinto2026/Resource/Runtime/Jacinto2026.qppm.services"
 runtime_bound qppmBound from "FormalRV/Audit/Jacinto2026/Resource/Runtime/Jacinto2026.qppm.runtime"
-runtime_services qecServices from "FormalRV/Audit/Jacinto2026/Resource/Runtime/Jacinto2026.qec.services"
+runtime_services qecServices
+  from "FormalRV/Audit/Jacinto2026/Resource/Runtime/Jacinto2026.qec.services"
 runtime_bound qecBound from "FormalRV/Audit/Jacinto2026/Resource/Runtime/Jacinto2026.qec.runtime"
 
 /-- Full QParam program: 5-ns ticks; the paper's serial cost algebra at `d = 35`, `t_c = 1 µs`,
@@ -57,12 +60,12 @@ theorem qec_assumptions :
   ⟨by norm_num [qecServices], rfl, rfl, rfl⟩
 
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the monolithic
-point, checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Jacinto2026.<stage>.json`),
-each after the planner fix of 17 November 2026. The PPM stage is walked with `walk marks`: a unit's
-record marks join its wires as the reference of the lagging-wire rule; raising a wire only delays.
-It is also walked with `walk one-record jcMultiplication`: the source cells named under each
-multiplication are one record, which only adds dependencies; so the bound is still a checked upper
-bound.
+point, checked by the checker of record
+(`Resource/Reports/HierarchicalRuntime/Jacinto2026.<stage>.json`), each after the planner fix of 17
+November 2026. The PPM stage is walked with `walk marks`: a unit's record marks join its wires as
+the reference of the lagging-wire rule; raising a wire only delays. It is also walked with
+`walk one-record jcMultiplication`: the source cells named under each multiplication are one record,
+which only adds dependencies; so the bound is still a checked upper bound.
 The QEC stage is walked with `walk loop-runs`: a loop whose body makes no call joins its run of
 statements as one unit, which changes the units, not the dependencies. -/
 theorem bounds : progBound = 1745982675800000 ∧ qppmBound = 149859779258926000 ∧

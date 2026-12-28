@@ -13,26 +13,26 @@ This module lowers the two gadgets `gLoop2Step` is built from, each a three-line
   conditionalAddPNC(W, f, p, cb) = prepMaskedP(W,p,f) ; gidneyAddNoCarry(W,cb) ; prepMaskedP(W,p,f)
 
 The preparations are lowered in `PrepGadgets` and the adder in `MeasAdderShared`, so
-`g_addConstNoCarry_lower` and `g_conditionalAddPNC_lower` are assembly. The module then builds the mixture
-ledgers: the carry-free adder as one ledger entry (`MxLC_addNoCarry`), its data map against the
-carry-computing one off the carries (`ncAll_eq_vAll_off_carry`, `ncAll_eq_vAll_off_band`), the rule for a
-pure gate after a mixture (`MxLC_seq_pure`), the framing of the record band by the preparations
-(`Frames_prepareConstRead`, `Frames_prepareMaskedConstRead`), and the two composed ledgers
-`MxLC_addConstNoCarry` and `MxLC_condAddPNC`, also at an arbitrary base (`MxLC_addConstNoCarryAt`,
-`MxLC_condAddPNCAt`).
+`g_addConstNoCarry_lower` and `g_conditionalAddPNC_lower` are assembly. The module then builds the
+mixture ledgers: the carry-free adder as one ledger entry (`MxLC_addNoCarry`), its data map against
+the carry-computing one off the carries (`ncAll_eq_vAll_off_carry`, `ncAll_eq_vAll_off_band`), the
+rule for a pure gate after a mixture (`MxLC_seq_pure`), the framing of the record band by the
+preparations (`Frames_prepareConstRead`, `Frames_prepareMaskedConstRead`), and the two composed
+ledgers `MxLC_addConstNoCarry` and `MxLC_condAddPNC`, also at an arbitrary base
+(`MxLC_addConstNoCarryAt`, `MxLC_condAddPNCAt`).
 
 ## Offset and fuel
 
 The lowerings are stated at offset `0`: the `Gate` they land on carries absolute wire indices, and
 `gLoop2Step` supplies the offset outside them with `@ shift(dlogBase)`, a `Circ.embed` applied by
-`toBaseCom`'s offset accumulator. The body is `seq A (seq B C)`, so at top fuel `F+23` the three parts land
-at `F+21`, `F+20`, `F+20`; `gidneyAddNoCarry` itself needs `F+20`. These are lowerings, not rows: the
-arithmetic step (`(x + d) mod 2^W`) is in `AddConstIsAddition` and the rows in `HoareConstAddCoherent`.
+`toBaseCom`'s offset accumulator. The body is `seq A (seq B C)`, so at top fuel `F+23` the three
+parts land at `F+21`, `F+20`, `F+20`; `gidneyAddNoCarry` itself needs `F+20`. These are lowerings,
+not rows: the arithmetic step (`(x + d) mod 2^W`) is in `AddConstIsAddition` and the rows in
+`HoareConstAddCoherent`.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 400000
 
 namespace FormalRV.Audit.Gidney2025.ConstAdders
 
@@ -51,7 +51,8 @@ open FormalRV.QParamSpec.CorpusArithModularAdder (maPrepConst_wt)
 -- `shiftMap` and its algebra live in `MeasAdder` (MeasAdderShift); the `*At` cells live in
 --   `CorpusMeasAdder` (ShiftedLedger).  Splitting them matters: one bad name kills a whole
 --   `open` list.
-open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_comp shiftMap_id Frames_shiftMap Frames_mono)
+open FormalRV.Examples.MeasAdder.Spec
+  (shiftMap shiftMap_comp shiftMap_id Frames_shiftMap Frames_mono)
 open FormalRV.Examples.MeasAdder (MxLC_seq')
 open FormalRV.Examples.MeasAdder (fpCell_zero_basisAt fpCell_succ_basisAt
   fpAct_foldAt cxAct_foldAt cxAct_shift MxLC_ncTailAt)
@@ -746,7 +747,8 @@ theorem gLoop2Step_lower (dim n cl modulus dlogBase cb F : Nat)
           (Circ.call "addConstNoCarry"
             [GExpr.lit (n + 1), GExpr.lit (l2D n cl modulus), GExpr.lit cb]
             MapExpr.idM))).toBaseCom [] dim venv 0
-      = some (Com.useq (gateCom dim (shiftGate dlogBase (prepareConstRead (n + 1) (l2D n cl modulus))))
+      = some (Com.useq (gateCom dim
+        (shiftGate dlogBase (prepareConstRead (n + 1) (l2D n cl modulus))))
           (Com.useq (addNoCarryComAt dim dlogBase (n + 1) cb)
             (gateCom dim (shiftGate dlogBase (prepareConstRead (n + 1) (l2D n cl modulus)))))) := by
     show (elabAt gGadgets [] (F + 23) env
@@ -867,13 +869,15 @@ theorem Frames_l2sMap1 (dlogBase m cl modulus B : Nat)
         (Frames_vRevSeg (3 * (m + 1) + 6) (m + 1) (by omega) (m + 1))
         (Frames_vMFirst (3 * (m + 1) + 6) (by omega)))
   have hFrA1 : Frames B (fun f => shiftMap dlogBase
-      (fun h => vMFirst (vRevSeg (m + 1) (m + 1) (vCas (m + 1 + 2) (vFwd (m + 1) h)))) (Gate.applyNat (shiftGate dlogBase
+      (fun h => vMFirst (vRevSeg (m + 1) (m + 1) (vCas (m + 1 + 2) (vFwd (m + 1) h))))
+      (Gate.applyNat (shiftGate dlogBase
       (prepareConstRead (m + 1 + 2) (l2D (m + 2) cl modulus))) f)) :=
     Frames_comp B (Gate.applyNat (shiftGate dlogBase
       (prepareConstRead (m + 1 + 2) (l2D (m + 2) cl modulus)))) (shiftMap dlogBase
       (fun h => vMFirst (vRevSeg (m + 1) (m + 1) (vCas (m + 1 + 2) (vFwd (m + 1) h))))) hpC hcC
   exact Frames_comp B (fun f => shiftMap dlogBase
-    (fun h => vMFirst (vRevSeg (m + 1) (m + 1) (vCas (m + 1 + 2) (vFwd (m + 1) h)))) (Gate.applyNat (shiftGate dlogBase
+    (fun h => vMFirst (vRevSeg (m + 1) (m + 1) (vCas (m + 1 + 2) (vFwd (m + 1) h))))
+    (Gate.applyNat (shiftGate dlogBase
     (prepareConstRead (m + 1 + 2) (l2D (m + 2) cl modulus))) f)) (Gate.applyNat (shiftGate dlogBase
     (prepareConstRead (m + 1 + 2) (l2D (m + 2) cl modulus)))) hFrA1 hpC
 
@@ -899,12 +903,16 @@ theorem Frames_l2sMap2 (dlogBase m cl modulus B : Nat)
         (Frames_vFwd (3 * m + 6) m (by omega)) (Frames_vCas (3 * m + 6) (m + 2) (by omega)))
       (Frames_comp (3 * m + 6) (vRevSeg m m) vMFirst
         (Frames_vRevSeg (3 * m + 6) m (by omega) m) (Frames_vMFirst (3 * m + 6) (by omega)))
-  have hFrB1 : Frames B (fun f => shiftMap dlogBase (fun h => vMFirst (vRevSeg m m (vCas (m + 2) (vFwd m h)))) (Gate.applyNat (shiftGate dlogBase
+  have hFrB1 : Frames B (fun f => shiftMap dlogBase
+    (fun h => vMFirst (vRevSeg m m (vCas (m + 2) (vFwd m h)))) (Gate.applyNat (shiftGate dlogBase
       (prepareMaskedConstRead (m + 2) (l2P (m + 2) cl modulus) (3 * (m + 2) + 1))) f)) :=
     Frames_comp B (Gate.applyNat (shiftGate dlogBase
-      (prepareMaskedConstRead (m + 2) (l2P (m + 2) cl modulus) (3 * (m + 2) + 1)))) (shiftMap dlogBase (fun h => vMFirst (vRevSeg m m (vCas (m + 2) (vFwd m h))))) hpM hcM
-  exact Frames_comp B (fun f => shiftMap dlogBase (fun h => vMFirst (vRevSeg m m (vCas (m + 2) (vFwd m h)))) (Gate.applyNat (shiftGate dlogBase
-    (prepareMaskedConstRead (m + 2) (l2P (m + 2) cl modulus) (3 * (m + 2) + 1))) f)) (Gate.applyNat (shiftGate dlogBase
+      (prepareMaskedConstRead (m + 2) (l2P (m + 2) cl modulus) (3 * (m + 2) + 1))))
+      (shiftMap dlogBase (fun h => vMFirst (vRevSeg m m (vCas (m + 2) (vFwd m h))))) hpM hcM
+  exact Frames_comp B (fun f => shiftMap dlogBase
+    (fun h => vMFirst (vRevSeg m m (vCas (m + 2) (vFwd m h)))) (Gate.applyNat (shiftGate dlogBase
+    (prepareMaskedConstRead (m + 2) (l2P (m + 2) cl modulus) (3 * (m + 2) + 1))) f))
+    (Gate.applyNat (shiftGate dlogBase
     (prepareMaskedConstRead (m + 2) (l2P (m + 2) cl modulus) (3 * (m + 2) + 1)))) hFrB1 hpM
 
 theorem MxLC_gLoop2Step (dim m cl modulus dlogBase cb : Nat)
@@ -958,23 +966,30 @@ theorem MxLC_gLoop2Step (dim m cl modulus dlogBase cb : Nat)
   -- Both factors pinned at every `Frames_comp`: with `_ _` the higher-order unifier takes
   --   `F := id` and the composite is about a different pair of maps than the one written.
   have hFrA1 : Frames cb (fun f => shiftMap dlogBase
-      (fun h => vMFirst (vRevSeg (m + 1) (m + 1) (vCas (m + 1 + 2) (vFwd (m + 1) h)))) (Gate.applyNat (shiftGate dlogBase
+      (fun h => vMFirst (vRevSeg (m + 1) (m + 1) (vCas (m + 1 + 2) (vFwd (m + 1) h))))
+      (Gate.applyNat (shiftGate dlogBase
       (prepareConstRead (m + 1 + 2) (l2D (m + 2) cl modulus))) f)) :=
     Frames_comp cb (Gate.applyNat (shiftGate dlogBase
       (prepareConstRead (m + 1 + 2) (l2D (m + 2) cl modulus)))) (shiftMap dlogBase
       (fun h => vMFirst (vRevSeg (m + 1) (m + 1) (vCas (m + 1 + 2) (vFwd (m + 1) h))))) hpC hcC
   have hFrA : Frames cb (l2sMap1 dlogBase m cl modulus) :=
     Frames_comp cb (fun f => shiftMap dlogBase
-      (fun h => vMFirst (vRevSeg (m + 1) (m + 1) (vCas (m + 1 + 2) (vFwd (m + 1) h)))) (Gate.applyNat (shiftGate dlogBase
-      (prepareConstRead (m + 1 + 2) (l2D (m + 2) cl modulus))) f)) (Gate.applyNat (shiftGate dlogBase
+      (fun h => vMFirst (vRevSeg (m + 1) (m + 1) (vCas (m + 1 + 2) (vFwd (m + 1) h))))
+      (Gate.applyNat (shiftGate dlogBase
+      (prepareConstRead (m + 1 + 2) (l2D (m + 2) cl modulus))) f))
+        (Gate.applyNat (shiftGate dlogBase
       (prepareConstRead (m + 1 + 2) (l2D (m + 2) cl modulus)))) hFrA1 hpC
-  have hFrB1 : Frames cb (fun f => shiftMap dlogBase (fun h => vMFirst (vRevSeg m m (vCas (m + 2) (vFwd m h)))) (Gate.applyNat (shiftGate dlogBase
+  have hFrB1 : Frames cb (fun f => shiftMap dlogBase
+    (fun h => vMFirst (vRevSeg m m (vCas (m + 2) (vFwd m h)))) (Gate.applyNat (shiftGate dlogBase
       (prepareMaskedConstRead (m + 2) (l2P (m + 2) cl modulus) (3 * (m + 2) + 1))) f)) :=
     Frames_comp cb (Gate.applyNat (shiftGate dlogBase
-      (prepareMaskedConstRead (m + 2) (l2P (m + 2) cl modulus) (3 * (m + 2) + 1)))) (shiftMap dlogBase (fun h => vMFirst (vRevSeg m m (vCas (m + 2) (vFwd m h))))) hpM hcM
+      (prepareMaskedConstRead (m + 2) (l2P (m + 2) cl modulus) (3 * (m + 2) + 1))))
+      (shiftMap dlogBase (fun h => vMFirst (vRevSeg m m (vCas (m + 2) (vFwd m h))))) hpM hcM
   have hFrB : Frames cb (l2sMap2 dlogBase m cl modulus) :=
-    Frames_comp cb (fun f => shiftMap dlogBase (fun h => vMFirst (vRevSeg m m (vCas (m + 2) (vFwd m h)))) (Gate.applyNat (shiftGate dlogBase
-      (prepareMaskedConstRead (m + 2) (l2P (m + 2) cl modulus) (3 * (m + 2) + 1))) f)) (Gate.applyNat (shiftGate dlogBase
+    Frames_comp cb (fun f => shiftMap dlogBase
+      (fun h => vMFirst (vRevSeg m m (vCas (m + 2) (vFwd m h)))) (Gate.applyNat (shiftGate dlogBase
+      (prepareMaskedConstRead (m + 2) (l2P (m + 2) cl modulus) (3 * (m + 2) + 1))) f))
+      (Gate.applyNat (shiftGate dlogBase
       (prepareMaskedConstRead (m + 2) (l2P (m + 2) cl modulus) (3 * (m + 2) + 1)))) hFrB1 hpM
   exact MxLC_seq' (dim := dim) cb cb (m + 2) (m + 1) (2 * m + 3)
     (l2sCom1 dim dlogBase m cl modulus cb) (l2sCom2 dim dlogBase m cl modulus cb)

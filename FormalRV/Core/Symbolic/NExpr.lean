@@ -1,24 +1,24 @@
 /-!
 # The natural-number index language `NExpr`
 
-This module defines `NExpr`, the one natural-number index language of every layer, with its environments
-(`ScalarEnv`, `Env`, `VarEnv`, `ArrEnv`), its one evaluator `NExpr.eval` and the total structural order
-`NExpr.compare` that fixes canonical term order in the normal form of `Poly.lean`. The module has no
-FormalRV imports, so every layer may import it: `FormalRV/QEC` (rule R2 forbids it from importing
-`FormalRV.Shor.*`), the QParam circuit language, the readers of the generated stages and the audit lanes.
-`GExpr` (`FormalRV/QParam/GateLang.lean`) and `IdxExpr` (`FormalRV/QParamQEC/IdxExpr.lean`) are
-`abbrev`s of this type, with their constructor names and methods re-exported in their own namespaces, so
-there is one inductive, one evaluator and one normal form. See `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md`
-§3.1 and §9.
+This module defines `NExpr`, the one natural-number index language of every layer, with its
+environments (`ScalarEnv`, `Env`, `VarEnv`, `ArrEnv`), its one evaluator `NExpr.eval` and the total
+structural order `NExpr.compare` that fixes canonical term order in the normal form of `Poly.lean`.
+The module has no FormalRV imports, so every layer may import it: `FormalRV/QEC` (rule R2 forbids it
+from importing `FormalRV.Shor.*`), the QParam circuit language, the readers of the generated stages
+and the audit lanes. `GExpr` (`FormalRV/QParam/GateLang.lean`) and `IdxExpr`
+(`FormalRV/QParamQEC/IdxExpr.lean`) are `abbrev`s of this type, with their constructor names and
+methods re-exported in their own namespaces, so there is one inductive, one evaluator and one normal
+form. See `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.1 and §9.
 
 ## One type for `GExpr` and `IdxExpr`
 
-- Constructor names: a table read is the constructor `idx`; `NExpr.arr` is a `@[match_pattern]` alias
-  for it, usable in patterns.
+- Constructor names: a table read is the constructor `idx`; `NExpr.arr` is a `@[match_pattern]`
+  alias for it, usable in patterns.
 - Constructor set: the union of both languages (`ifLt` and `recBand` from `GExpr`, `tableMax` from
-  `IdxExpr`). A bounded sum is not a constructor: the OCaml compiler abstracts a `Σ` column as an opaque
-  atom before asking the normaliser, and a binder inside the program-layer carrier would make every
-  substitution lemma over it capture-sensitive.
+  `IdxExpr`). A bounded sum is not a constructor: the OCaml compiler abstracts a `Σ` column as an
+  opaque atom before asking the normaliser, and a binder inside the program-layer carrier would make
+  every substitution lemma over it capture-sensitive.
 - Environments: the one evaluator takes any `ScalarEnv`. Association lists (`VarEnv`, the default
   instance, so `e.eval []` elaborates) and functions (`Env`) are both instances, and the `@[simp]`
   lemmas `ScalarEnv.get_varEnv`, `ScalarEnv.get_fun`, `ScalarEnv.update_varEnv` and
@@ -26,14 +26,15 @@ there is one inductive, one evaluator and one normal form. See `docs/design/SYMB
 
 ## Conventions
 
-- Semantics are those of `Nat`: `a - b` truncates, `a / 0 = 0`, `a % 0 = a`, an unbound name reads `0`
-  and an unbound table reads `0`. Nothing here is cleverer than `Nat`, because the theorems of
+- Semantics are those of `Nat`: `a - b` truncates, `a / 0 = 0`, `a % 0 = a`, an unbound name reads
+  `0` and an unbound table reads `0`. Nothing here is cleverer than `Nat`, because the theorems of
   `Poly.lean` are stated against this evaluator.
-- Every function is structural. The tactics of plan §3.5 evaluate the normaliser inside the kernel on
-  concrete trees with thousands of nodes, and a `termination_by` definition does not reduce there.
+- Every function is structural. The tactics of plan §3.5 evaluate the normaliser inside the kernel
+  on concrete trees with thousands of nodes, and a `termination_by` definition does not reduce
+  there.
 - The order is written by hand, not derived. `NExpr.compare` orders terms by constructor order as
-  declared (`NExpr.rank`), then fields left to right, strings by code point and naturals numerically.
-  Append constructors, never insert: the rank is part of the canonical form.
+  declared (`NExpr.rank`), then fields left to right, strings by code point and naturals
+  numerically. Append constructors, never insert: the rank is part of the canonical form.
 -/
 
 namespace FormalRV.Symbolic
@@ -144,12 +145,12 @@ def sumBelow (f : Nat → Nat) : Nat → Nat
 
 /-- **the reserved `ArrEnv` key a `recBand` reads** — slot `j` ↦ its bit (`0`/nonzero).
 **record-indexed, NOT wire-indexed.**  `Ctx.regs` is indexed by wire and `Ctx.rbase` is the
-record base — `c[j]` is wire `rbase + j` (`Ctx.recBase` in `FormalRV/QParamSpec/QParam/QParamAst.lean`).  The offset is applied once, by
-the supplier `recRegsEnv` below, at the one place that knows the base; the node itself is
-0-based and private, exactly as a `c[k]` slot in a circuit is (`Parser.lean`'s `parseSlot`).
-an unsupplied key decodes to `0`, the same honest neutral `Ctx.regs` already declares for
-itself.  `#` cannot occur in a surface identifier, so `#regs` is unforgeable from program
-text — the same guarantee `idxVar` relies on. -/
+record base — `c[j]` is wire `rbase + j` (`Ctx.recBase` in
+`FormalRV/QParamSpec/QParam/QParamAst.lean`).  The offset is applied once, by the supplier
+`recRegsEnv` below, at the one place that knows the base; the node itself is 0-based and private,
+exactly as a `c[k]` slot in a circuit is (`Parser.lean`'s `parseSlot`). an unsupplied key decodes to
+`0`, the same honest neutral `Ctx.regs` already declares for itself.  `#` cannot occur in a surface
+identifier, so `#regs` is unforgeable from program text — the same guarantee `idxVar` relies on. -/
 def recRegsArr : String := "#regs"
 
 /-- The `ArrEnv` entry a consumer supplies for `c[band]`, built from a wire-indexed register

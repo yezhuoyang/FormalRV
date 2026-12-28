@@ -4,15 +4,15 @@ import FormalRV.Arithmetic.Adder.ContiguousTransport
 # Relocated contiguous two-base adder by a gap-parameterized relabel
 
 This module builds `relocatedContiguousAdder`, a `TwoBaseBoundedAdder` whose accumulator block
-`[accBase, accBase+n)` and addend block `[addBase, addBase+n)` sit at independent bases with the carry at
-`addBase + n`, valid when `accBase + n ≤ addBase`; it generalizes `contiguousPackedAdder` (the case
-`addBase = accBase + n`). It relabels the verified Cuccaro adder through the permutation `relocate`,
-which also fills the gap `[accBase+n, addBase)` bijectively and is injective via the left inverse
-`relocateInv` (`relocate_injective`). The transported obligations include `relocated_sumCorrect`,
-`relocated_frame` and `relocated_gap_frame`, which shows the gap is left untouched. Section 4
-instantiates the two passes of the product-add layout of `Shor/GidneyInPlace/Adder/Def/ProductAddLayout`
-(`relocated_pass1_valid`, `relocated_pass2_valid`, `relocated_pass2_multiplicand_preserved`); the module
-proves no product-add arithmetic.
+`[accBase, accBase+n)` and addend block `[addBase, addBase+n)` sit at independent bases with the
+carry at `addBase + n`, valid when `accBase + n ≤ addBase`; it generalizes `contiguousPackedAdder`
+(the case `addBase = accBase + n`). It relabels the verified Cuccaro adder through the permutation
+`relocate`, which also fills the gap `[accBase+n, addBase)` bijectively and is injective via the
+left inverse `relocateInv` (`relocate_injective`). The transported obligations include
+`relocated_sumCorrect`, `relocated_frame` and `relocated_gap_frame`, which shows the gap is left
+untouched. Section 4 instantiates the two passes of the product-add layout of
+`Shor/GidneyInPlace/Adder/Def/ProductAddLayout` (`relocated_pass1_valid`, `relocated_pass2_valid`,
+`relocated_pass2_multiplicand_preserved`); the module proves no product-add arithmetic.
 -/
 
 namespace FormalRV.Arithmetic
@@ -103,7 +103,8 @@ theorem relocated_sumCorrect (n accBase addBase : Nat) (f : Nat → Bool)
     decodeReg (fun i => accBase + i) n (Gate.applyNat (relocatedAdderCircuit accBase addBase n) f)
       = (decodeReg (fun i => accBase + i) n f
           + decodeReg (fun i => addBase + i) n f) % 2 ^ n := by
-  have hσ : Function.Injective (relocate accBase addBase n) := relocate_injective accBase addBase n hv
+  have hσ : Function.Injective (relocate accBase addBase n) :=
+    relocate_injective accBase addBase n hv
   have htrans : ∀ p, Gate.applyNat (relocatedAdderCircuit accBase addBase n) f
       (relocate accBase addBase n p)
       = Gate.applyNat (cuccaro_n_bit_adder_full n accBase)
@@ -113,7 +114,8 @@ theorem relocated_sumCorrect (n accBase addBase : Nat) (f : Nat → Bool)
     show (fun q' => f (relocate accBase addBase n q')) accBase = false
     show f (relocate accBase addBase n accBase) = false
     rw [relocate_carry]; exact hclean
-  have hsum := cuccaroAdder.sumCorrect n accBase (fun q' => f (relocate accBase addBase n q')) hcleanσ
+  have hsum := cuccaroAdder.sumCorrect n accBase (fun q' => f (relocate accBase addBase n q'))
+    hcleanσ
   rw [decodeReg_congr (fun i => accBase + i) (fun i => accBase + 2 * i + 1) n
         (Gate.applyNat (relocatedAdderCircuit accBase addBase n) f)
         (Gate.applyNat (cuccaro_n_bit_adder_full n accBase)

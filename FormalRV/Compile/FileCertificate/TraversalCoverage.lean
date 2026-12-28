@@ -7,9 +7,10 @@ import FormalRV.Compile.Register.VirtualLayout
 /-!
 # Coverage with global source and resource checks discharged
 
-This module proves coverage with the global source and resource checks discharged by syntax inductions
-(`scope`, `complete`). Local source bounds and allocation windows remain explicit well-formedness obligations.
-Physical action validity and the source/target compilation derivations are separate inputs.
+This module proves coverage with the global source and resource checks discharged by syntax
+inductions (`scope`, `complete`). Local source bounds and allocation windows remain explicit
+well-formedness obligations. Physical action validity and the source/target compilation derivations
+are separate inputs.
 -/
 
 namespace FormalRV.Compile.TraversalCoverage
@@ -33,7 +34,7 @@ theorem scope (source : SourceFile) (target : File) (env : Environment)
     DynamicFileScope.check source target env program tree = true := by
   obtain ⟨ha, hr, hs, hl⟩ := ReservationTraversal.checked resources _ prior capacity
   simp only [DynamicFileScope.check, hh, hc, hp, sourceBound, ha, hr, hs]
-  simpa using! hl
+  simpa using hl
 
 variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
 

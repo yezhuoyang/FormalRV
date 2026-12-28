@@ -5,8 +5,8 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBackConditional.
 
 This module gives single-label instances of the proposed add-back conditional family: the selected
 `reading`, its `values`, and the one-label amplitude `delta` (`delta_amplitude`, `sum_delta`,
-`family_delta`, `input_delta`). The input does not depend on the selected reading, and the selected output
-keeps its source scale and phase explicitly.
+`family_delta`, `input_delta`). The input does not depend on the selected reading, and the selected
+output keeps its source scale and phase explicitly.
 -/
 
 set_option autoImplicit false
@@ -40,7 +40,7 @@ theorem reading_values (c : Ctx) (v : String → Nat) (a : Nat → ℂ) (m : Nat
   intro n
   by_cases hn : n = "m"
   · subst n; simp [reading, values, Ctx.withVar, Ctx.lookupVar]
-  · simpa [reading, values, Ctx.withVar, Ctx.lookupVar, hn, Ne.symm hn] using! hv n
+  · simpa [reading, values, Ctx.withVar, Ctx.lookupVar, hn, Ne.symm hn] using hv n
 
 theorem encode_injective (dim bits : Nat) (i k : Index)
     (hi : i ∈ indices dim bits) (hk : k ∈ indices dim bits)
@@ -51,7 +51,7 @@ theorem encode_injective (dim bits : Nat) (i k : Index)
   have hz : i.1 = k.1 := by
     have hh := congrArg (· % 2 ^ dim) he
     simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hi.1,
-      Nat.mod_eq_of_lt hk.1] using! hh
+      Nat.mod_eq_of_lt hk.1] using hh
   rw [hz] at he
   exact Prod.ext hz (Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _)
     (Nat.add_left_cancel he))

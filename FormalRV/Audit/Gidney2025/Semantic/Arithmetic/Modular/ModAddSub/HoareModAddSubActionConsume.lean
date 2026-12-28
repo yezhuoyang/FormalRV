@@ -4,9 +4,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.ModAddSub.HoareModA
 /-!
 # Placed subtraction row in label-action notation
 
-This module consumes the placed subtraction row in the caller's label-action notation: `output_action`,
-`row_on_action`, `row_on_action_pair`, `row_on_supported` and `row_on_cells`. Only the promised retained
-marginal is used; no scratch distribution is inferred and the lowered arithmetic channel is not invoked.
+This module consumes the placed subtraction row in the caller's label-action notation:
+`output_action`, `row_on_action`, `row_on_action_pair`, `row_on_supported` and `row_on_cells`. Only
+the promised retained marginal is used; no scratch distribution is inferred and the lowered
+arithmetic channel is not invoked.
 -/
 
 set_option autoImplicit false
@@ -29,7 +30,7 @@ theorem output_action (dim off bits cb : Nat) (f : Nat → Bool) (hw : 1 ≤ bit
       addAct off (bits - 1) f q := by
   have clean : ∀ i, i ≤ (bits - 1) + 1 → f (off + 3 * i + 2) = false := by
     intro i hi
-    simpa only [Nat.add_assoc] using! hc i (by omega)
+    simpa only [Nat.add_assoc] using hc i (by omega)
   change labOut off (bits + 1) cb (bitWord f dim)
     (bitWord (fun i ↦ f (off + 3 * i)) (bits + 1))
     (bitWord (fun i ↦ f (off + (3 * i + 1))) (bits + 1)) q = _
@@ -49,15 +50,15 @@ theorem output_action (dim off bits cb : Nat) (f : Nat → Bool) (hw : 1 ≤ bit
         (fun j hj ↦ (testBit_bitWord (fun u ↦ f (off + 3 * u))
           (bits + 1) j (by omega)).symm)
         (fun j hj ↦ by
-          simpa only [Nat.add_assoc] using! (testBit_bitWord
+          simpa only [Nat.add_assoc] using (testBit_bitWord
             (fun u ↦ f (off + (3 * u + 1))) (bits + 1) j (by omega)).symm)
         i (by omega)
       simpa only [Nat.add_assoc, Nat.testBit_mod_two_pow, hi, decide_true,
-        Bool.true_and] using! ht.symm
+        Bool.true_and] using ht.symm
     · obtain ⟨i, hi, rfl⟩ : ∃ i < bits + 1, q = off + (3 * i + 2) :=
         ⟨(q - off) / 3, by omega, by omega⟩
       rw [HoareModAddSubCoherent.labOut_rail2 _ bits _ _ _ _ i hi]
-      simpa only [Nat.add_assoc] using! (final_carry off (bits - 1) f clean i (by omega)).symm
+      simpa only [Nat.add_assoc] using (final_carry off (bits - 1) f clean i (by omega)).symm
   rw [final_rest off (bits - 1) f clean q (fun i hi ↦ by omega)]
   unfold labOut labIn
   rw [ite_eq_right hd]
@@ -119,9 +120,9 @@ theorem row_on_action_pair (F : Nat) (c : Ctx) (dim off bits cb : Nat)
       (fun b _ ↦ by cases b <;> simp only [lab, Bool.false_eq_true, ite_false, ite_true]
                     <;> assumption) rs hcover C row
     simpa only [superOf_eq_ket, ik, ok, LinearMap.sum_apply, LinearMap.smulRight_apply,
-      LinearMap.proj_apply] using! step
+      LinearMap.proj_apply] using step
   have hp := marginal_pair_of_pure_family C rs ik ok hr (Pi.single false 1) (Pi.single true 1)
-  simpa [ik, ok, lab, outerOf] using! hp
+  simpa [ik, ok, lab, outerOf] using hp
 
 #verify_clean row_on_action_pair
 
@@ -165,8 +166,6 @@ theorem row_on_supported (F : Nat) (c : Ctx) (dim off bits cb : Nat)
 section
 
 set_option autoImplicit false
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 16000
 
 open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning

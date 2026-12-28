@@ -4,8 +4,8 @@ import Mathlib.Data.Finset.Card
 /-!
 # Distinct-parent arithmetic for merged measurements
 
-This module verifies the distinct-parent arithmetic used by R1: each operand contributes one exactly when
-no earlier operand has the same family and block (`key`, `equalIndex`, `first`, `count`, with
+This module verifies the distinct-parent arithmetic used by R1: each operand contributes one exactly
+when no earlier operand has the same family and block (`key`, `equalIndex`, `first`, `count`, with
 `equalIndex_eval`, `first_eval` and `count_eval`). Logical indices and Pauli axes do not distinguish
 parents. Expressions are shown before the OCaml arithmetic simplifier; every valuation is covered.
 `exact_count` and `count_bound` relate the count to the number of distinct parents.
@@ -45,7 +45,7 @@ theorem first_eval (env : Environment) (f : LFactor) (seen : List LFactor) :
           rw [equalIndex_eval, ite_eq_left block]
           have same : key env f = key env g := Prod.ext family block
           simp [same]
-        · have distinct : key env f ≠ key env g := by simpa [key, family] using! block
+        · have distinct : key env f ≠ key env g := by simpa [key, family] using block
           change env.eval (if f.lfam = g.lfam then _ else _) = _
           rw [ite_eq_left family]
           change env.eval (first f seen) * (1 - env.eval (equalIndex f.patch g.patch)) = _
@@ -77,12 +77,12 @@ theorem count_eval (env : Environment) (seen target : List LFactor) :
         tauto
       rw [reorder] at h
       by_cases member : key env f ∈ seen.map (key env)
-      · simpa [member] using! h
+      · simpa [member] using h
       · have absentSet : key env f ∉ (seen.map (key env)).toFinset := by
-          simpa only [List.mem_toFinset] using! member
+          simpa only [List.mem_toFinset] using member
         simp only [List.map_cons, List.toFinset_cons,
           Finset.card_insert_of_notMem absentSet] at h
-        simpa [member, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using! h
+        simpa [member, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using h
 
 theorem dedup_loop_card {α : Type*} [DecidableEq α] [BEq α] [LawfulBEq α]
     (xs acc : List α) (nodup : acc.Nodup) :
@@ -94,7 +94,7 @@ theorem dedup_loop_card {α : Type*} [DecidableEq α] [BEq α] [LawfulBEq α]
       simp only [List.eraseDupsBy.loop]
       split
       · next h =>
-        have member : x ∈ acc := by simpa using! h
+        have member : x ∈ acc := by simpa using h
         rw [ih acc nodup]
         simp [List.toFinset_cons, Finset.insert_union, member]
       · next h =>

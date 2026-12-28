@@ -12,7 +12,6 @@ band's entries `ppBase + 2^j` agree with the address wires from the power produc
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Clean
 
@@ -160,10 +159,10 @@ theorem gLoop1_step (L : Lay) (hL : L.Ok) (K : Know) (cb j : Nat) (envj : VarEnv
             (L.ppBase + 2 ^ L.w1 ≤ w ∧ w < L.top))) ?_ ?_
           · refine zeroOn_forget (zeroOn_forget (zeroOn_ppSt (zeroOn_forget hZah ?_) hpw ?_) ?_) ?_
             all_goals (ev_simp [hdl]; lay_tac)
-          all_goals (ev_simp [hdl]; lay_tac)
+          (ev_simp [hdl]; lay_tac)
         all_goals (ev_simp [hdl]; lay_tac)
-      all_goals (ev_simp [hdl]; lay_tac)
-    all_goals (ev_simp [hdl, had]; lay_tac)
+      (ev_simp [hdl]; lay_tac)
+    (ev_simp [hdl, had]; lay_tac)
   case hA7 =>
     refine Agree.forget (Agree.zeroOn (Agree.forget (Agree.forget (Agree.zeroOn (Agree.forget
       (Agree.forget (Agree.ppSt (hA0.forget ?_) (by omega)) ?_) ?_) ?_) ?_) ?_) ?_) ?_

@@ -100,14 +100,15 @@ leaves `Circ.toQParamPPMAST` emits can be printed and read back; `File.lean` par
 
 /-- **`measure <P> -> c[e]`** — a Pauli-product measurement.
 This used to be refused.  `QParamPPMAST` had only single-wire `meas`, so the parametric layer could
-not express its own ground layer's principal leaf; `QParamPPMAST.measP` was added for exactly this. -/
+not express its own ground layer's principal leaf; `QParamPPMAST.measP` was added for exactly
+this. -/
 def measStmt (P : List PFactorS) (dst : CSite) : Except String Body :=
   if P.isEmpty then .error "`measure` needs at least one Pauli factor" else .ok (.measP P dst)
 
 /-- **`gate X[q]` / `gate CX[a,b]` / `gate CCX[a,b,c]`** — the reversible leaf.
 
-`Circ.toQParamPPMAST` maps `.X`/`.CX`/`.CCX` straight to `QParamPPMAST.gate`, so without this production a
-gadget body containing a single CNOT was unprintable. -/
+`Circ.toQParamPPMAST` maps `.X`/`.CX`/`.CCX` straight to `QParamPPMAST.gate`, so without this
+production a gadget body containing a single CNOT was unprintable. -/
 def gateStmt (nm : String) (args : List GExpr) : Except String Body :=
   match nm, args with
   | "X",   [q]       => .ok (.gate (.X q))

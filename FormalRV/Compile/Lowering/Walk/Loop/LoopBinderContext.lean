@@ -6,11 +6,11 @@ import FormalRV.Compile.Lowering.Walk.EnvironmentTransport
 /-!
 # Imported bindings across loop iterations
 
-This module transports imported bindings between loop iterations. Only indices free of the loop binder are
-retained (`portFree`, `recordFree`, `free`, `eval_free`). Resource positions may depend on the binder and
-advance by a separate arithmetic bound (`transfer`). The actual cursor, including active ports and its entire
-allocation log, is unchanged; `leave` restores the enclosing scalar scope while keeping every real allocation
-and active port.
+This module transports imported bindings between loop iterations. Only indices free of the loop
+binder are retained (`portFree`, `recordFree`, `free`, `eval_free`). Resource positions may depend
+on the binder and advance by a separate arithmetic bound (`transfer`). The actual cursor, including
+active ports and its entire allocation log, is unchanged; `leave` restores the enclosing scalar
+scope while keeping every real allocation and active port.
 -/
 
 namespace FormalRV.Compile.LoopBinderContext

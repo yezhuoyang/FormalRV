@@ -7,12 +7,11 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.ArtifactIsTheCompilat
 `ArtifactIsTheCompilation` pins the artifact's gadget and program bodies to the pass chain.  This
 module pins its `spec` blocks to the source's (`Descent/Passes/SpecText.lean`).
 
-`spec_transport_audit` (`Descent/Passes/SpecTextAudit.lean`) declares the parsed rows of both files, checks
-the text clause by clause and proves the five theorems every audit states about them.
+`spec_transport_audit` (`Descent/Passes/SpecTextAudit.lean`) declares the parsed rows of both files,
+checks the text clause by clause and proves the five theorems every audit states about them.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.SpecTransport
 

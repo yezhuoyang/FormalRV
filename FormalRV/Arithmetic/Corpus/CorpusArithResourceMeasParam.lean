@@ -4,8 +4,8 @@ import FormalRV.QParamSpec.Basis.Rail
 /-!
 # Parametric resource columns of `MeasAdder.prog`, with two refuted aggregate rows
 
-This module prices the gadgets of `FormalRV/Examples/MeasAdder/MeasAdder.prog`, bound through its own
-`prog_env mmG`, and discharges `specCostOK` for seven rows: the parametric `finalCxCascade`,
+This module prices the gadgets of `FormalRV/Examples/MeasAdder/MeasAdder.prog`, bound through its
+own `prog_env mmG`, and discharges `specCostOK` for seven rows: the parametric `finalCxCascade`,
 `gidneyForwardProp` and `gidneyForward` (`fcc_specCostOK`, `gfp_specCostOK`, `gfwd_specCostOK`),
 through `cost_unrollAsc_const`, `cost_unrollAsc_head_rest` and `cost_seq` with no new loop
 induction, and the four measurement leaves `measANDNRelease`, `gidneyMeasFirstRev`,
@@ -31,8 +31,8 @@ the sums of the pre-repair leaf values (`6 + 8*(n−2) + 7 = 8n − 3`), the pri
 the repaired values (`8 + 10*(n−2) + 9 = 10n − 3`).
 
 The `measAdder` program block (`gidneyAddMeasured(n, 0) @ id()`, copying that block's resource line)
-carries the same shortfall but cannot be stated as a row here, because `prog_env` binds gadgets only.
-Separately, it passes `cb = 0` while `gidneyAddMeasured` requires `3*n ≤ cb`, which no `n ≥ 1`
+carries the same shortfall but cannot be stated as a row here, because `prog_env` binds gadgets
+only. Separately, it passes `cb = 0` while `gidneyAddMeasured` requires `3*n ≤ cb`, which no `n ≥ 1`
 satisfies. No theorem here edits the `.prog`.
 
 ## Proof conventions
@@ -125,8 +125,10 @@ theorem fcc_cost (N F : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt mmG [] (F+6) (("i", 0+k) :: env)
             (Circ.CX (GExpr.mul (GExpr.lit 3) (GExpr.var "i"))
-              (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.var "i")) (GExpr.lit 1)))) N).costN? 0 env [] = _
-  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0 { cliff := 1 } (fun _ => rfl) N]
+              (GExpr.add (GExpr.mul (GExpr.lit 3) (GExpr.var "i")) (GExpr.lit 1)))) N).costN? 0
+              env [] = _
+  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0 { cliff := 1 }
+    (fun _ => rfl) N]
   simp
 
 /-- §3a.4 the column. -/
@@ -186,8 +188,9 @@ theorem gfp_resource_is_the_parse :
 theorem gfp_resource_is_not_empty : gfpR.resource ≠ [] := by
   rw [gfp_resource_is_the_parse]; simp
 
-/-- The priced parse.  `FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest` at §2's two cells — itself an
-    instance of `Core.Ledger.unrollAsc_head_rest`, so this is the one traversal. -/
+/-- The priced parse.  `FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest` at §2's two
+    cells — itself an instance of `Core.Ledger.unrollAsc_head_rest`, so this is the one
+    traversal. -/
 theorem gfp_cost (M : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt mmG [] 16 env
         (Circ.call "gidneyForwardProp" [GExpr.lit (M+1)] MapExpr.idM))
@@ -934,7 +937,8 @@ example : ¬ specCostOK gfwdR mmGD 64 (cN 4) { cliff := 12 } :=
 
 example : specCostOK manrR mmGD 64 (cN 0) { t := 0, toff := 0, cliff := 7, rot := 0, meas := 1 } :=
   manr_specCostOK 64 (cN 0)
-example : ¬ specCostOK manrR mmGD 64 (cN 0) { t := 0, toff := 0, cliff := 5, rot := 0, meas := 1 } :=
+example : ¬ specCostOK manrR mmGD 64 (cN 0)
+    { t := 0, toff := 0, cliff := 5, rot := 0, meas := 1 } :=
   manr_refutes_the_pre_repair_five 64 (cN 0)
 
 example : specCostOK gmfR mmGD 64 (cN 0) { t := 0, toff := 0, cliff := 9, rot := 0, meas := 1 } :=

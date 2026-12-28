@@ -20,17 +20,17 @@ import FormalRV.Audit.Textbook.Semantic.Composition.Proof.BindingsAndFirstRows
 /-!
 # Cain–Xu full-state leaves: band leaves and carry-tree level leaves
 
-This module proves the gate-loop leaves of Cain–Xu's carry-lookahead adder under their full-state rows. It
-defines one word per gate-loop shape (`xWN`, `cxWN`, `ccxWN`) with their pair actions, and the general leaf
-lemma `row_at`. It proves the four band leaves `qclaNotB`, `qclaInitP`, `qclaSumIn` and `qclaInitG`
-(`notB_block`, `initP_block`, `sumIn_block`, `initG_block`) against the define table `cxNewDefs`, and the
-three carry-tree level leaves (`pLevelWN`, `gLevelWN`, `cLevelWN`; `pLevel_parsedCall`, `gLevel_parsedCall`,
-`cLevel_parsedCall`). It ends with what one level's word does to the carry-tree bands (`pLevelWN_tree`,
-`gLevelWN_tree`, `cLevelWN_tree`). `Rounds` builds on it.
+This module proves the gate-loop leaves of Cain–Xu's carry-lookahead adder under their full-state
+rows. It defines one word per gate-loop shape (`xWN`, `cxWN`, `ccxWN`) with their pair actions, and
+the general leaf lemma `row_at`. It proves the four band leaves `qclaNotB`, `qclaInitP`, `qclaSumIn`
+and `qclaInitG` (`notB_block`, `initP_block`, `sumIn_block`, `initG_block`) against the define table
+`cxNewDefs`, and the three carry-tree level leaves (`pLevelWN`, `gLevelWN`, `cLevelWN`;
+`pLevel_parsedCall`, `gLevel_parsedCall`, `cLevel_parsedCall`). It ends with what one level's word
+does to the carry-tree bands (`pLevelWN_tree`, `gLevelWN_tree`, `cLevelWN_tree`). `Rounds` builds on
+it.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Cain–Xu full-state leaves: one word per gate-loop shape
 
@@ -415,7 +415,8 @@ theorem initP_block (F dim n qa qb st : Nat) (c : Ctx) (hd : c.lookupVar "dim" =
       (fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
       (fun i j ↦ aff_value _ _ _ _ _ _ qa st i
         (lk_ne _ (by decide) (lk_ne _ (by decide) hqa))
-        (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
+        (lk_ne _ (by decide) (lk_ne _ (by decide) hst))
+          (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
       (fun i j ↦ aff_value _ _ _ _ _ _ qb st j
         (lk_ne _ (by decide) (lk_ne _ (by decide) hqb))
         (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lookupVar_withVar_shadows _ _ _)) h3
@@ -464,7 +465,8 @@ theorem sumIn_block (F dim n qb st qz : Nat) (c : Ctx) (hd : c.lookupVar "dim" =
       (fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
       (fun i j ↦ aff_value _ _ _ _ _ _ qb st i
         (lk_ne _ (by decide) (lk_ne _ (by decide) hqb))
-        (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
+        (lk_ne _ (by decide) (lk_ne _ (by decide) hst))
+          (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
       (fun i j ↦ evalF_add_nat _ _ _ _ _ qz j
         (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lk_ne _ (by decide) hqz)))
         (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) h3
@@ -503,7 +505,8 @@ theorem initG_block (F dim n qa qb st qz : Nat) (c : Ctx) (hd : c.lookupVar "dim
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqa)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
-      (evalF_add_nat _ _ _ _ _ qz 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqz)) (evalF_lit_any _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ qz 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqz))
+        (evalF_lit_any _ _ _ _))
       (evalF_lit_any _ _ _ _)
   · intro a hreq
     have hd := lk_amp a hd
@@ -524,7 +527,8 @@ theorem initG_block (F dim n qa qb st qz : Nat) (c : Ctx) (hd : c.lookupVar "dim
         (((ampCtx c a).withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
         (((SExpr.var "qz").add (.var "j")).add (.lit 1)) = ((qz + j + 1 : Nat) : ℂ) :=
       fun i j ↦ evalF_add_nat _ _ _ _ _ (qz + j) 1
-        (evalF_add_nat _ _ _ _ _ qz j (valN_var _ _ _ _ _ (lkij "qz" qz i j (by decide) (by decide) hqz))
+        (evalF_add_nat _ _ _ _ _ qz j
+        (valN_var _ _ _ _ _ (lkij "qz" qz i j (by decide) (by decide) hqz))
           (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) (evalF_lit_any _ _ _ _)
     have ai : ∀ (s : String) (v : Nat), "i" ≠ s → "j" ≠ s →
         (ampCtx c a).lookupVar s = (v : ℂ) →
@@ -532,7 +536,8 @@ theorem initG_block (F dim n qa qb st qz : Nat) (c : Ctx) (hd : c.lookupVar "dim
           (((ampCtx c a).withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
           ((SExpr.var s).add ((SExpr.var "st").mul (.var "i"))) = ((v + st * i : Nat) : ℂ) :=
       fun s v hsi hsj h i j ↦ aff_value _ _ _ _ _ _ v st i (lkij s v i j hsi hsj h)
-        (lkij "st" st i j (by decide) (by decide) hst) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))
+        (lkij "st" st i j (by decide) (by decide) hst)
+        (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))
     have hN := valN_var cxNewDefs (F + 2) (ampCtx c a) "n" n hn
     have hM : ∀ i : Nat, SExpr.evalF cxNewDefs (F + 2) ((ampCtx c a).withVar "i" (i : ℂ))
         (.var "n") = (n : ℂ) := fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)
@@ -829,7 +834,8 @@ theorem ev_mSub {e : SExpr} {k : Nat} (he : SExpr.evalF cxNewDefs fu c e = (k : 
 theorem ev_lin (x y : String) (X a Y : Nat) (hx : c.lookupVar x = (X : ℂ))
     (hy : c.lookupVar y = (Y : ℂ)) :
     SExpr.evalF cxNewDefs fu c ((V x).add ((L a).mul (V y))) = ((X + a * Y : Nat) : ℂ) :=
-  evalF_add_nat _ _ _ _ _ X (a * Y) (ev_v hx) (evalF_mul_nat _ _ _ _ _ a Y (evalF_lit_any _ _ _ _) (ev_v hy))
+  evalF_add_nat _ _ _ _ _ X (a * Y) (ev_v hx)
+    (evalF_mul_nat _ _ _ _ _ a Y (evalF_lit_any _ _ _ _) (ev_v hy))
 
 theorem ev_addL {e : SExpr} {X : Nat} (a : Nat) (he : SExpr.evalF cxNewDefs fu c e = (X : ℂ)) :
     SExpr.evalF cxNewDefs fu c (e.add (L a)) = ((X + a : Nat) : ℂ) :=
@@ -1060,7 +1066,8 @@ theorem tree_disj (F : Nat) (c : Ctx) (n qb st qz qx : Nat)
   have pj : ∀ (s : String) (v : Nat), "i" ≠ s → "j" ≠ s → c.lookupVar s = (v : ℂ) →
       ∀ i j : Nat, SExpr.evalF cxNewDefs F ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
         ((V s).add (V "j")) = ((v + j : Nat) : ℂ) :=
-    fun s v hsi hsj h i j ↦ evalF_add_nat _ _ _ _ _ v j (valN_var _ _ _ _ _ (lkij s v i j hsi hsj h))
+    fun s v hsi hsj h i j ↦ evalF_add_nat _ _ _ _ _ v j
+      (valN_var _ _ _ _ _ (lkij s v i j hsi hsj h))
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   have hN : SExpr.evalF cxNewDefs F c (V "n") = (n : ℂ) := valN_var _ _ _ _ _ hn
   have hN1 : SExpr.evalF cxNewDefs F c ((V "n").add (L 1)) = ((n + 1 : Nat) : ℂ) :=
@@ -1069,7 +1076,8 @@ theorem tree_disj (F : Nat) (c : Ctx) (n qb st qz qx : Nat)
     fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)
   have hMi1 : ∀ i : Nat, SExpr.evalF cxNewDefs F (c.withVar "i" (i : ℂ)) ((V "n").add (L 1))
       = ((n + 1 : Nat) : ℂ) :=
-    fun _ ↦ evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)) (evalF_lit_any _ _ _ _)
+    fun _ ↦ evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
+      (evalF_lit_any _ _ _ _)
   have e1 : ∀ i, i < n → ∀ j, j < n + 1 → qb + st * i ≠ qz + j :=
     disj_of_holds _ _ c _ _ _ _ n (n + 1) (fun i ↦ qb + st * i) (fun j ↦ qz + j) hN hMi1
       (bi "qb" qb (by decide) (by decide) hqb) (pj "qz" qz (by decide) (by decide) hqz) d1
@@ -1101,7 +1109,8 @@ theorem pLevel_block (F dim n qb st qx s : Nat) (c : Ctx) (h1 : 1 ≤ s)
     exact pLevelWord_value F _ _ _ _ _ _ _ n qb st qx s z h1
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqx))
-      (valN_var _ _ _ _ _ (lk_ne _ (by decide) hs)) (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
+      (valN_var _ _ _ _ _ (lk_ne _ (by decide) hs))
+        (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · intro a hreq
     have hd := lk_amp a hd
     have hn := lk_amp a hn
@@ -1116,7 +1125,8 @@ theorem pLevel_block (F dim n qb st qx s : Nat) (c : Ctx) (h1 : 1 ≤ s)
       disj_of_holds _ _ (ampCtx c a) _ _ _ _ n n (fun i ↦ qb + st * i) (fun j ↦ qx + j)
         (valN_var _ _ _ _ _ hn) (fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
         (fun i j ↦ aff_value _ _ _ _ _ _ qb st i (lk_ne _ (by decide) (lk_ne _ (by decide) hqb))
-          (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
+          (lk_ne _ (by decide) (lk_ne _ (by decide) hst))
+          (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
         (fun i j ↦ evalF_add_nat _ _ _ _ _ qx j
           (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lk_ne _ (by decide) hqx)))
           (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) h4

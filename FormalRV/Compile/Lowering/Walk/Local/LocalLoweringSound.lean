@@ -4,11 +4,12 @@ import FormalRV.Compile.Lowering.Walk.Local.LocalRotationMatch
 /-!
 # Soundness of local leaf lowering
 
-Accepted local lowering constructs source composition and the final compiler invariant. This module proves the
-leaf matching theorems `prepare_match`, `measP_match`, `meas_match` and `leaf_match`, with the protocol facts
-`protocol_checked`, `framed_checked` and `pair_fresh`, and builds `leaf_derivation`. Only code and operand
-conditions and the entry invariant are assumptions; the write histories, intermediate cursors, output
-instructions and final invariant are derived by the source walk.
+Accepted local lowering constructs source composition and the final compiler invariant. This module
+proves the leaf matching theorems `prepare_match`, `measP_match`, `meas_match` and `leaf_match`,
+with the protocol facts `protocol_checked`, `framed_checked` and `pair_fresh`, and builds
+`leaf_derivation`. Only code and operand conditions and the entry invariant are assumptions; the
+write histories, intermediate cursors, output instructions and final invariant are derived by the
+source walk.
 -/
 
 namespace FormalRV.Compile.LocalLowering
@@ -35,7 +36,7 @@ theorem measurement_shape (accepted : measurement cfg state source destination =
       | some index =>
           exact ⟨target, index, rfl, rfl, by
             simpa [measurement, Except.bind, Bind.bind, Except.pure, Pure.pure, hf, hi]
-              using! accepted.symm⟩
+              using accepted.symm⟩
 
 theorem protocol_checked (valid : Invariant cfg env ctx state cursor)
     (positive : 0 < cfg.code.k) (rounds : 0 < cfg.code.d)
@@ -86,7 +87,7 @@ theorem prepare_match (valid : Invariant cfg env ctx state cursor) (positive : 0
     rw [valid.bindings.reserved, valid.family]
     rfl
   rw [emitted]
-  simpa only [update, indexed] using!
+  simpa only [update, indexed] using
     GuardedPreparationCursor.true_matches cursor cfg.code decls ctx species source positive
 
 theorem measP_match (valid : Invariant cfg env ctx state cursor)
@@ -110,7 +111,7 @@ theorem measP_match (valid : Invariant cfg env ctx state cursor)
       (ExecutionMatch.finalPair env (({} : ValidationTraversal.CallFrame).protocol cfg.ancillaFamily
         (protocol cfg state target)))) at matched
   simpa only [action, update, valid.index destination.idx index indexed, framed_final_pair,
-    final_pair] using! matched
+    final_pair] using matched
 
 theorem meas_match (valid : Invariant cfg env ctx state cursor)
     (positive : 0 < cfg.code.k) (rounds : 0 < cfg.code.d)
@@ -133,7 +134,7 @@ theorem meas_match (valid : Invariant cfg env ctx state cursor)
       (ExecutionMatch.finalPair env (({} : ValidationTraversal.CallFrame).protocol cfg.ancillaFamily
         (protocol cfg state target)))) at matched
   simpa only [action, update, valid.index destination index indexed, framed_final_pair,
-    final_pair] using! matched
+    final_pair] using matched
 
 theorem leaf_match (valid : Invariant cfg env ctx state cursor)
     (positive : 0 < cfg.code.k) (rounds : 0 < cfg.code.d)
@@ -146,7 +147,7 @@ theorem leaf_match (valid : Invariant cfg env ctx state cursor)
       | none => simp [leaf, hi] at accepted
       | some index =>
           have eq : Op.prepare species index = op := by
-            simpa [leaf, Except.pure, Pure.pure, hi] using! accepted
+            simpa [leaf, Except.pure, Pure.pure, hi] using accepted
           subst op
           exact prepare_match valid positive species source index hi
   | measP source destination =>
@@ -160,7 +161,7 @@ theorem leaf_match (valid : Invariant cfg env ctx state cursor)
       | error error => simp [leaf, Except.bind, Bind.bind, hf] at accepted
       | ok target =>
           have eq : Op.frame target = op := by
-            simpa [leaf, Except.bind, Bind.bind, Except.pure, Pure.pure, hf] using! accepted
+            simpa [leaf, Except.bind, Bind.bind, Except.pure, Pure.pure, hf] using accepted
           subst op
           exact PreparationMatch.Atom.ordinary (.frame (valid.factors positive source target hf))
   | ppmRot negative source exponent magic ancLo ancHi bitLo bitHi =>
@@ -183,7 +184,7 @@ theorem leaf_match (valid : Invariant cfg env ctx state cursor)
                     | ok target =>
                         have eq : Op.conditional band target = op := by
                           simpa [leaf, Except.bind, Bind.bind, Except.pure, Pure.pure, hi, hr, hf]
-                            using! accepted
+                            using accepted
                         subst op
                         apply PreparationMatch.Atom.ordinary
                         apply ExecutionMatch.Atom.conditional
@@ -212,8 +213,8 @@ def leaf_derivation (cfg : Config) (env : Environment) (ctx : Instrument.Context
     | cons cursor rest ih =>
         exact .cons (leaf_match (valid cursor (by simp)) positive rounds accepted conditions)
           (ih (fun c hc ↦ valid c (by simp [hc])))
-  cases program <;> try { exact .leaf (by trivial) paired } <;>
-    try { simp [leaf] at accepted }
+  cases program <;> try { exact .leaf (by trivial) paired }
+  try { simp [leaf] at accepted }
   case cond site inside =>
     cases inside <;> try { simp [leaf] at accepted }
     exact .conditionalFrame paired

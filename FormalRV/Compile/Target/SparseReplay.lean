@@ -5,9 +5,10 @@ import FormalRV.Compile.Execution.Dynamic.DynamicReplaySimulation
 
 This module defines replay with unused allocation slots. A `Plan` interleaves matched atoms with
 administrative cursor advances (`advance`, `advanceState`), and `Plan.run` executes it. These
-reservations change neither physical execution nor source observation (`Plan.erases`, `Plan.cursors`),
-and `Plan.correct` proves the plan correct from the existing matched-atom laws `LocalLaws` alone, with
-no new quantum axiom. Existing consecutive-allocation receipts remain unchanged.
+reservations change neither physical execution nor source observation (`Plan.erases`,
+`Plan.cursors`), and `Plan.correct` proves the plan correct from the existing matched-atom laws
+`LocalLaws` alone, with no new quantum axiom. Existing consecutive-allocation receipts remain
+unchanged.
 -/
 
 namespace FormalRV.Compile.SparseReplay
@@ -81,7 +82,7 @@ theorem Plan.erases (plan : Plan code decls before source target after)
       simp only [Plan.run, GuardedTargetExecution.sequence, GuardedTargetExecution.run,
         List.flatMap_singleton', List.all_cons, List.all_nil, Bool.and_true]
       split
-      · simpa only [DynamicReplay.target_run_spine] using! ih state
+      · simpa only [DynamicReplay.target_run_spine] using ih state
       · rfl
 
 theorem Plan.cursors (plan : Plan code decls before source target after)

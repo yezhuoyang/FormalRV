@@ -577,7 +577,8 @@ theorem toBaseCom_unrollDown_is_descending (aenv : ArrEnv) (dim : Nat) (env : Va
 theorem toVec_smul (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (e : SExpr) (k : Ket) :
     Ket.toVec de fuel c dim (.smul e k)
       = (SExpr.evalF de fuel c e) • Ket.toVec de fuel c dim k := by
-  simp only [Ket.toVec, Ket.denote, List.map_map, List.smul_sum, Function.comp_def, SemigroupAction.mul_smul]
+  simp only [Ket.toVec, Ket.denote, List.map_map, List.smul_sum, Function.comp_def,
+    SemigroupAction.mul_smul]
 
 /-- the list fact `List.sum_flatMap` does not have: a flattened sum is the sum of the sums. -/
 theorem sum_flatMap {α β : Type*} [AddMonoid β] (l : List α) (g : α → List β) :

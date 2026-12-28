@@ -151,9 +151,9 @@ theorem rot_controlled_pauli {A B : Matrix m m ℂ}
     Matrix.one_mul, Matrix.mul_one]
   rw [show B * A = A * B from hAB.symm, h1, h2, h4]
   match_scalars <;>
-    (try ring_nf) <;>
-    (try simp only [Complex.I_sq, hI3, hs3]) <;>
-    try ring
+    (ring_nf) <;>
+    (simp only [Complex.I_sq, hI3, hs3]) <;>
+    ring
 
 /-! ## §3. The n-qubit CX row. -/
 

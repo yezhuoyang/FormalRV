@@ -12,13 +12,14 @@ import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.InverseAndInPlace
 # In-place modular multiplier clean bundle and MultiplyCircuitProperty bridge
 
 This module proves `modmult_inplace_candidate_clean`: after `modmult_inplace_candidate` acts on
-`modmult_input_F bits x 0`, the decoded target and read registers are `0`, the flag and top-carry bits
-are `false`, and the multiplier register holds `(a * x) % N`. It then connects the internal layout to
-the external `encodeDataZeroAnc` layout through shift lemmas (`Gate.applyNat_shift_at_lo`,
+`modmult_input_F bits x 0`, the decoded target and read registers are `0`, the flag and top-carry
+bits are `false`, and the multiplier register holds `(a * x) % N`. It then connects the internal
+layout to the external `encodeDataZeroAnc` layout through shift lemmas (`Gate.applyNat_shift_at_lo`,
 `Gate.applyNat_shift_at_hi`, `Gate.shift_wellTyped`) and the self-inverse register adapter
 (`encode_to_mult_adapter_correct`, `encode_to_mult_adapter_involution`), giving
-`modmult_MCP_gate_apply_encode`, which maps the encoding of `x` to that of `(a * x) % N`. The headline
-`modmult_correct` (`ModMultCorrectness`) turns it into `FormalRV.SQIRPort.MultiplyCircuitProperty`.
+`modmult_MCP_gate_apply_encode`, which maps the encoding of `x` to that of `(a * x) % N`. The
+headline `modmult_correct` (`ModMultCorrectness`) turns it into
+`FormalRV.SQIRPort.MultiplyCircuitProperty`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -378,8 +379,10 @@ theorem reverse_register_swap_involution_general
           have h_q_ge_B : offsetB ≤ q := by omega
           have h_q_lt_B_n : q < offsetB + n := by omega
           exact absurd (h_in_B h_q_ge_B) (by omega)
-      rw [reverse_register_swap_aux_at_other n offsetA offsetB n _ q h_disjoint (le_refl _) h_outside]
-      rw [reverse_register_swap_aux_at_other n offsetA offsetB n _ q h_disjoint (le_refl _) h_outside]
+      rw [reverse_register_swap_aux_at_other n offsetA offsetB n _ q h_disjoint (le_refl _)
+        h_outside]
+      rw [reverse_register_swap_aux_at_other n offsetA offsetB n _ q h_disjoint (le_refl _)
+        h_outside]
 
 /-- **Adapter is self-inverse.** -/
 theorem encode_to_mult_adapter_involution

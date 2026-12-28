@@ -4,10 +4,10 @@ import FormalRV.Compile.Lowering.Loops.LoopPortReturn
 /-!
 # Returned port context of a production loop
 
-This module constructs the production loop's single returned port context from every real iteration history.
-`copies` and `repeated_eq` describe the repeated barriers, `compress` collapses them to one copy, and
-`returned` and `summary_tracks` supply the full tracking witness that factor compilation and later writes
-require.
+This module constructs the production loop's single returned port context from every real iteration
+history. `copies` and `repeated_eq` describe the repeated barriers, `compress` collapses them to one
+copy, and `returned` and `summary_tracks` supply the full tracking witness that factor compilation
+and later writes require.
 -/
 
 namespace FormalRV.Compile.LoopPortContext

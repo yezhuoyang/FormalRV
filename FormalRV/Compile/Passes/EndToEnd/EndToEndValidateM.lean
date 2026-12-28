@@ -6,10 +6,10 @@ import FormalRV.Compile.Passes.EndToEnd.EndToEnd
 # Translation validation of one program body, over a family table
 
 `EndToEnd.validateBody` and `compile_sound_validate` for a layout `L` (the chooser `sel`, the modes
-`μ`), the families `fams`, per-family check counts `ck` and one protocol per target (`π : ProtocolM`):
-select (`frontBodyPL`, the optional passes included), lay out with `derive`, convert to the printed
-body.  The point check of the layout (`InFamilies`, decided by `Select.famsB`) is a hypothesis of
-the soundness theorem; `Certify` decides it.
+`μ`), the families `fams`, per-family check counts `ck` and one protocol per target
+(`π : ProtocolM`): select (`frontBodyPL`, the optional passes included), lay out with `derive`,
+convert to the printed body.  The point check of the layout (`InFamilies`, decided by
+`Select.famsB`) is a hypothesis of the soundness theorem; `Certify` decides it.
 -/
 
 set_option autoImplicit false
@@ -83,7 +83,8 @@ theorem compile_sound_validateM (hM : M.Laws) (E : Encoding M N dc lw k)
     (env : VarEnv) (aenv : ArrEnv)
     (hsel : ∀ v, frontBodyPL L sel μ πm.base.eligible p = some v →
       (∀ x ∈ vbinders v, x ∉ vbelow rd v) ∧
-      LeavesOK N dc lw (CallOKs sums N dc lw env vgs fuel) { env := env, aenv := aenv, base := 0 } v)
+      LeavesOK N dc lw (CallOKs sums N dc lw env vgs fuel)
+      { env := env, aenv := aenv, base := 0 } v)
     (hinfam : InFamilies L sel N dc μ (desugared gs) fuel .global [] (.lit 0)
       { env := env, aenv := aenv, base := 0 } (desugar p))
     (hq : QOK M (QCallOK M qgs fuel) (qenv { env := env, aenv := aenv, base := 0 }) body)

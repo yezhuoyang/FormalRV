@@ -17,14 +17,14 @@ block prepares its ancilla, applies CNOTs over the row support and measures. The
 `toStim` of the Steane X̄-surgery round equals `StimEmit.surgeryToStim`. `ExtractionCount` and
 `CircuitSemantics` build the counts and the stabilizer semantics on these objects.
 
-An X-check block prepares its ancilla in `|+⟩`, applies `CX anc→s` for each `s` in the row support and
-measures in the X basis; a Z-check block prepares `|0⟩`, applies `CX s→anc` and measures in the Z basis
-(`CheckBlock.ops`). X-check blocks come first, matching the `StimEmit` layout. The builders are recursive
-rather than `zipIdx.map` so that the counting and semantics theorems go by structural induction. The
-tree-walk counters are in `FormalRV/Resource/QECCircuitCount.lean`, and `ExtractionCount` ties them to the
-gadget-field counters such as `surgeryPhysQubits`. The Stim agreement is pinned on instances only (Steane
-here, the surface-3 gadget in `ExtractionCount`), by `decide +kernel`; the parametric string-level
-identity is not proved.
+An X-check block prepares its ancilla in `|+⟩`, applies `CX anc→s` for each `s` in the row support
+and measures in the X basis; a Z-check block prepares `|0⟩`, applies `CX s→anc` and measures in the
+Z basis (`CheckBlock.ops`). X-check blocks come first, matching the `StimEmit` layout. The builders
+are recursive rather than `zipIdx.map` so that the counting and semantics theorems go by structural
+induction. The tree-walk counters are in `FormalRV/Resource/QECCircuitCount.lean`, and
+`ExtractionCount` ties them to the gadget-field counters such as `surgeryPhysQubits`. The Stim
+agreement is pinned on instances only (Steane here, the surface-3 gadget in `ExtractionCount`), by
+`decide +kernel`; the parametric string-level identity is not proved.
 -/
 
 namespace FormalRV.QEC.Circuit

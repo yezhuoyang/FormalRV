@@ -4,14 +4,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Va
 /-!
 # Saved third-loop phase from the parent's table law
 
-The saved third-loop phase follows from the actual parent's authored table law. `encoded_wrap` shows that the
-recorded high bit is precisely the borrow bit, including a zero table entry, and `source_phase` that the
-actual child phase is determined by the parent's table clause at the call.
+The saved third-loop phase follows from the actual parent's authored table law. `encoded_wrap` shows
+that the recorded high bit is precisely the borrow bit, including a zero table entry, and
+`source_phase` that the actual child phase is determined by the parent's table clause at the call.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3ParentPhase
 

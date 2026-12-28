@@ -7,17 +7,18 @@ import FormalRV.Descent.Passes.Noise.StochasticValue
 The printed row's outcome is `Pr[ ehGoodPair(…) ∧ c[cb, cb + mx) ≠ 0 ] ≥ 1/8 − E − L`, `E` the
 phase-gradient preparation's synthesis budget and `L` the located logical error.  Once `L`
 exceeds `1/8 − E` the row proves nothing.  Under independent stochastic faults
-(`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`: each location of the run, whatever happened before it,
-runs as intended with probability at least `1 − q`), every realisation of the artifact whose
-locations' budget `Σ q/(1 − q)` is at most `Λ` satisfies
+(`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`: each location of the run, whatever happened
+before it, runs as intended with probability at least `1 − q`), every realisation of the artifact
+whose locations' budget `Σ q/(1 − q)` is at most `Λ` satisfies
 
     Pr[ ehGoodPair(…) ∧ c[cb, cb + mx) ≠ 0 ]  ≥  exp(−Λ) · (1/8 − E)
 
 (`success_probability_printed`, `success_probability_fault`).  The approximation error `E` is
-subtracted and the logical error multiplies.  The artifact states these obligations itself, in its `noise` block (`faults`, `success`,
-`shots`; `QParamSpecPPM/Surface/NoiseSurface.lean`): `fault_clauses` shows the printed lines are the
-row's, `success_probability_printed` proves the `success` line, and `expected_runs_printed` the
-`shots` line (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`, `expected_runs_le`).
+subtracted and the logical error multiplies.  The artifact states these obligations itself, in its
+`noise` block (`faults`, `success`, `shots`; `QParamSpecPPM/Surface/NoiseSurface.lean`):
+`fault_clauses` shows the printed lines are the row's, `success_probability_printed` proves the
+`success` line, and `expected_runs_printed` the `shots` line
+(`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`, `expected_runs_le`).
   The paper's Assumption 2 and the instance's numeric margin remain hypotheses, as in
 `artifact_meets_printed_spec`.  The event supplies one useful sample of the paper's multi-sample
 recovery; its reciprocal is not a number of factoring attempts.
@@ -34,7 +35,6 @@ the useful-pair event a probability of at least `0.0441` per run.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Gidney2025.Compilation
 
@@ -66,7 +66,8 @@ theorem fault_clauses :
 
 /-- The printed `success` line, unfolded: `Pr[ useful pair ] ≥ exp(−Λ)·(1/8 − E)`. -/
 theorem success_line :
-    g25Noise.success = some (.prPred tPred .ge (.sub ((SExpr.lit 1).div (SExpr.lit 8)) gradBound)) := by
+    g25Noise.success = some (.prPred tPred .ge
+    (.sub ((SExpr.lit 1).div (SExpr.lit 8)) gradBound)) := by
   rw [fault_clauses.2.1, t_outcomes]; rfl
 
 /-- **The printed `success` line of `Gidney2025.qppm`, proved.**  Under the hypotheses of
@@ -184,8 +185,11 @@ theorem success_probability_fault
     Real.exp (-Λ) *
         (1 / 8 - (SExpr.evalF g25Row_defs (topFuel F u) (zeroCtx F u c) gradBound).re) ≤
       (eventProb g25Row_defs (topFuel F u) (zeroCtx F u c) (u "dim") (N ρ) tPred).re := by
-  have h := success_probability_printed F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hreq hA2 hmargin hsyn hwL hwT hfuel D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl _ _ success_line
-  rwa [evalF_sub_any, Complex.sub_re, FormalRV.Audit.ShorSucceedsWithBoundedProbability.evalF_one_eighth] at h
+  have h := success_probability_printed F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hreq
+    hA2 hmargin hsyn hwL hwT hfuel D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites
+    hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl _ _ success_line
+  rwa [evalF_sub_any, Complex.sub_re,
+    FormalRV.Audit.ShorSucceedsWithBoundedProbability.evalF_one_eighth] at h
 
 /-- **The printed `shots` line of `Gidney2025.qppm`, proved.**  If every run, whatever
 happened in the runs before it, misses the useful pair with probability at most `1 − exp(−Λ)·b`,
@@ -210,8 +214,8 @@ proved at the `.qppm` layer: its locations are the installed `.qppm`'s, at the p
 rates, as `compiler/analysis/system_sensitivity/shot_count.ml` reads them
 (`export_hierarchy.exe --expected-attempts`).  The layers below are assumed to realise these rates
 and supply only the time of an attempt; here, that of the System row, the written deadline
-`583,201,379,307,414 ns` = 6.75 days of the strict-mode listing on the machine of the seven-audit standard
-(`Resource/Reports/HierarchicalRuntime/Gidney2025.system.json`):
+`583,201,379,307,414 ns` = 6.75 days of the strict-mode listing on the machine of the seven-audit
+standard (`Resource/Reports/HierarchicalRuntime/Gidney2025.system.json`):
 * the `.qppm`'s printed counts: `N_L = 182,061,360,886` logical measurements and `|Y+>`
   preparations, each one logical measurement's `d = 25` rounds at the memory rate, `25·10⁻¹⁵`;
   `782,383,382` CCZ-type states (`|CCZ>` or `|AutoCCZ>`, one per Toffoli) at `10⁻¹²`

@@ -4,12 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.HoareLoop2Core
 /-!
 # `gLoop2` row pin and strided constant-band cells
 
-This module keeps two facts about `gLoop2`'s parsed row. `gL2Row_is_a_full_triple` pins that the row has
-both an `assumes` and an `ensures` (`specTriple` reads a missing `ensures` as `False`), and
-`writerCells_strided_const_mem` reads one cell of a strided `ketConst` band, the cleanliness companion of
-`StridedBand.writerCells_strided_mem`, which the reverse loop reuses. The loop's row is not proved here:
-`spec gLoop2` is a coherent, spectator-scoped row at the gadget's declared `D+2`-cell register, proved
-one trip at a time from the step row in `HoareLoop2Source` (`parsed_contract`).
+This module keeps two facts about `gLoop2`'s parsed row. `gL2Row_is_a_full_triple` pins that the row
+has both an `assumes` and an `ensures` (`specTriple` reads a missing `ensures` as `False`), and
+`writerCells_strided_const_mem` reads one cell of a strided `ketConst` band, the cleanliness
+companion of `StridedBand.writerCells_strided_mem`, which the reverse loop reuses. The loop's row is
+not proved here: `spec gLoop2` is a coherent, spectator-scoped row at the gadget's declared
+`D+2`-cell register, proved one trip at a time from the step row in `HoareLoop2Source`
+(`parsed_contract`).
 -/
 
 set_option autoImplicit false
@@ -27,7 +28,8 @@ open FormalRV.Examples.MeasAdder.Spec (bandMix)
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.Audit.Gidney2025.Loop2Arith (loop2StepNat)
 open FormalRV.Audit.Gidney2025.Loop2LoopValue (gPyLoop2_value)
-open FormalRV.Audit.Gidney2025.Loop2Row (gL2Row l2Cell l2F l2LoopCom_eq_comAsc MxLC_gLoop2_full gLoop2_lower)
+open FormalRV.Audit.Gidney2025.Loop2Row
+  (gL2Row l2Cell l2F l2LoopCom_eq_comAsc MxLC_gLoop2_full gLoop2_lower)
 open FormalRV.Audit.Gidney2025.Loop2FoldState
   (l2Fold_target l2Fold_target_carry l2Fold_target_helper)
 open FormalRV.QParam.ExE (comAsc)

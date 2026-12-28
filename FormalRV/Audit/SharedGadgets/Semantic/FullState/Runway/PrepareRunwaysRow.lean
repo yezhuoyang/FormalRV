@@ -6,14 +6,13 @@ import FormalRV.QParamSpec.GenvCongr
 /-!
 # The parsed row of `gePrepareRunways`: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.PrepareRunwaysRow` that read no
-program: `prBinds`, `prOut`. GidneyEkera2021 and Zhou2025 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.PrepareRunwaysRow` keeps the rows that read
-`GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.PrepareRunwaysRow`
+that read no program: `prBinds`, `prOut`. GidneyEkera2021 and Zhou2025 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.PrepareRunwaysRow` keeps the rows that
+read `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gePrepareRunways`: the parsed row, from its two calls' rows -/
 

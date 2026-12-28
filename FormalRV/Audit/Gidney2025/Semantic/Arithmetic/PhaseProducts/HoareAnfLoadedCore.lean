@@ -4,9 +4,9 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareAnfSubCl
 /-!
 # Live ANF lookup, subtraction and cleanup: pointwise facts
 
-This module gives pointwise facts for the live lookup, the subtraction and the corrected cleanup (`add_off`,
-`add_frame`, `add_word`, `add_address`, `add_tree`, `clear_eq_after_read`) and derives from the original
-clean work bands the input of the conditional add-back (`core_input`).
+This module gives pointwise facts for the live lookup, the subtraction and the corrected cleanup
+(`add_off`, `add_frame`, `add_word`, `add_address`, `add_tree`, `clear_eq_after_read`) and derives
+from the original clean work bands the input of the conditional add-back (`core_input`).
 -/
 
 set_option autoImplicit false
@@ -35,7 +35,7 @@ theorem add_off (q : Nat) (hq : off + 3 * (bits + 1) ≤ q) :
       loaded k (bits + 1) off ab pp tOff tanf f q := by
   apply final_rest
   · intro i hi
-    simpa only [Nat.add_assoc] using!
+    simpa only [Nat.add_assoc] using
       loaded_carry k bits off ab pp tOff tanf f hk hd ha hc i (by omega)
   · intro i hi
     exact ⟨by omega, by omega, by omega⟩

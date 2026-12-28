@@ -3,10 +3,11 @@ import FormalRV.Compile.CodeBlock.LogicalEncoderCandidate
 /-!
 # Exact finite logical-X orbits
 
-This module defines exact finite logical-X orbits (`run`, over the Gaussian integers `GI`) and proves their
-norm and eigenvalue laws (`run_inner`, `run_eigen`, `selected_sign`), with the exact logical operators
-`xExact` and `zExact` (`x_unitary`, `z_hermitian`, `zx_sign`). The executable sparse column construction is
-identified with the same orbit (`sparse_fold`, `column_run`, `column_inner`); signs are Gaussian integers.
+This module defines exact finite logical-X orbits (`run`, over the Gaussian integers `GI`) and
+proves their norm and eigenvalue laws (`run_inner`, `run_eigen`, `selected_sign`), with the exact
+logical operators `xExact` and `zExact` (`x_unitary`, `z_hermitian`, `zx_sign`). The executable
+sparse column construction is identified with the same orbit (`sparse_fold`, `column_run`,
+`column_inner`); signs are Gaussian integers.
 -/
 
 namespace FormalRV.Compile.LogicalEncoderOrbit
@@ -50,7 +51,7 @@ theorem run_eigen {P I : Type*} [Fintype P]
     A *ᵥ run x chosen is v =
       ((is.map (fun i ↦ if chosen i then sign i else 1)).prod * s) • run x chosen is v := by
   induction is generalizing v s with
-  | nil => simpa [run] using! hv
+  | nil => simpa [run] using hv
   | cons i is ih =>
       simp only [run, List.map_cons, List.prod_cons]
       by_cases hb : chosen i = true
@@ -61,7 +62,7 @@ theorem run_eigen {P I : Type*} [Fintype P]
         rw [ih _ _ hh]
         congr 1
         ring
-      · simpa [hb] using! ih v s hv
+      · simpa [hb] using ih v s hv
 
 theorem selected_sign {I : Type*} [DecidableEq I] (i : I) (c : GI)
     (is : List I) (hn : is.Nodup) :
@@ -146,7 +147,7 @@ theorem column_run (code : CodeBlock) (hc : checkCode code = true)
     (getElem code.logX i.val (by have := (checkCode_basis code hc).1; omega), i.val)
   have he : code.logX.zipIdx = (List.finRange code.k).map row := by
     apply List.ext_getElem
-    · simpa using! (checkCode_basis code hc).1
+    · simpa using (checkCode_basis code hc).1
     · intro i hi hj
       simp [row]
   rw [column, sparse_fold, he, run_map]

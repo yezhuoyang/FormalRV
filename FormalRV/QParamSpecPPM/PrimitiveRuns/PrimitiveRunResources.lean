@@ -5,10 +5,10 @@ import FormalRV.QParamSpecPPM.Capsules.ResourceCommutation
 # Resource locality and commutation of primitive rotation runs
 
 This module proves that the junk of primitive rotations is additive (`junkAdditive_comp`,
-`conditional_additive`, `primitive_additive`), that its touched wires are in range (`touched_bounded`)
-and that it is local to unitaries commuting on those wires (`primitive_local`). `primitive_commutes`,
-`fold_commutes` and `commutes` show that the junk of a primitive rotation, of a step list and of a whole
-ready run commutes with any command fresh on the touched wires.
+`conditional_additive`, `primitive_additive`), that its touched wires are in range
+(`touched_bounded`) and that it is local to unitaries commuting on those wires (`primitive_local`).
+`primitive_commutes`, `fold_commutes` and `commutes` show that the junk of a primitive rotation, of
+a step list and of a whole ready run commutes with any command fresh on the touched wires.
 -/
 
 set_option autoImplicit false
@@ -38,12 +38,14 @@ theorem primitive_additive (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv 
   · simp only [junk, hz]; exact fun _ _ ↦ rfl
   · simp only [junk, hz]; exact ResourceCommutation.quarter_additive _ _ _ _ _
   · have hp : JunkAdditive (FormalRV.QParamPPM.GenericTProduction.positiveJ dim
-        (HCompilation.ancilla cfg env aenv site 0) (HCompilation.record cfg st env aenv 0) (HCompilation.record cfg st env aenv 1) (HCompilation.record cfg st env aenv 2)
-        (HCompilation.ancilla cfg env aenv site 1) (HCompilation.record cfg st env aenv 3) (HCompilation.record cfg st env aenv 4) (HCompilation.record cfg st env aenv 5)) :=
+        (HCompilation.ancilla cfg env aenv site 0) (HCompilation.record cfg st env aenv 0)
+        (HCompilation.record cfg st env aenv 1) (HCompilation.record cfg st env aenv 2)
+        (HCompilation.ancilla cfg env aenv site 1) (HCompilation.record cfg st env aenv 3)
+          (HCompilation.record cfg st env aenv 4) (HCompilation.record cfg st env aenv 5)) :=
       junkAdditive_comp (ResourceCommutation.quarter_additive _ _ _ _ _)
         (conditional_additive _ _ (ResourceCommutation.quarter_additive _ _ _ _ _))
     cases hn : r.neg with
-    | false => simpa only [junk,hz,hn,Bool.false_eq_true,ite_false] using! hp
+    | false => simpa only [junk,hz,hn,Bool.false_eq_true,ite_false] using hp
     | true => simp only [junk,hz,hn,ite_true,TFrameClosure.negativeJ]
               exact junkAdditive_comp hp (ResourceCommutation.quarter_additive _ _ _ _ _)
 

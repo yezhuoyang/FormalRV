@@ -4,14 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphOutcome
 /-!
 # Conditional state and probability clauses of one X-readout run
 
-This module shows that the conditional state and exact probability clauses describe the same parsed readout
-run: `mx_outcomes_pin` pins the parsed outcome clause, `mx_semantic` gives the row's semantics, and
-`mx_parsed_contract` ties every record and amplitude binder to the actual parsed gadget.
+This module shows that the conditional state and exact probability clauses describe the same parsed
+readout run: `mx_outcomes_pin` pins the parsed outcome clause, `mx_semantic` gives the row's
+semantics, and `mx_parsed_contract` ties every record and amplitude binder to the actual parsed
+gadget.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareReadoutContracts
 

@@ -5,11 +5,12 @@ import FormalRV.Descent.CtrlElim
 
 This module removes a control over a gadget call without inlining the gadget or unrolling a loop. A
 controlled call becomes a call of the callee's controlled twin, named with the `!ctl!` marker
-(`ctlName`), which takes the control and the scratch wire as extra arguments; `twin` builds one twin and
-`ctlClose` closes the environment under twins, refusing on fuel exhaustion. `ctrlOneG` eliminates one
-control layer through calls, windows and the unitary leaves, and the whole-program pass `elimCtrlG`
-produces programs satisfying `ctrlPPMReady`, where a controlled `Rz` is the only control left. The module
-checks these definitions numerically by `#guard`, including the `Shor` shape and the refusals.
+(`ctlName`), which takes the control and the scratch wire as extra arguments; `twin` builds one twin
+and `ctlClose` closes the environment under twins, refusing on fuel exhaustion. `ctrlOneG`
+eliminates one control layer through calls, windows and the unitary leaves, and the whole-program
+pass `elimCtrlG` produces programs satisfying `ctrlPPMReady`, where a controlled `Rz` is the only
+control left. The module checks these definitions numerically by `#guard`, including the `Shor`
+shape and the refusals.
 
 `Circ.ctrlOne` of `CtrlElim` refuses `call` and `embed`, which is exactly the shape of the
 controlled modular multiplication in `Shor.prog` (`ctrl j: modMulMCP(…) @ shift(m)`, a `ctrl` over a
@@ -52,9 +53,10 @@ open FormalRV.Descent.CtrlElim
 
 /-! ## §1. Naming — the `!ctl!` marker, mirroring `!rev!`.
 
-`List Char`, not `String.startsWith`, for the same reason `revMark` is (`FormalRV/QParam/GateLang/CircAndGadgets.lean`):
-a structural `List Char` function reduces with `"abc".toList`, so `isCtl`/`dropCtl` close by
-`rfl` at any literal name.  `String.splitOn` and friends do not. -/
+`List Char`, not `String.startsWith`, for the same reason `revMark` is
+(`FormalRV/QParam/GateLang/CircAndGadgets.lean`): a structural `List Char` function reduces with
+`"abc".toList`, so `isCtl`/`dropCtl` close by `rfl` at any literal name.  `String.splitOn` and
+friends do not. -/
 
 def ctlMark : List Char := ['!', 'c', 't', 'l', '!']
 def ctlPrefix : String := String.ofList ctlMark
@@ -89,16 +91,17 @@ abbrev SlotTable := String → CtlSlots
 
 /-! ## §3. The body rule.
 
-The first nine arms are `Circ.ctrlOne`'s (`FormalRV/Descent/CtrlElim.lean`) verbatim — same X→CX, CX→CCX,
-CCX→three-Toffolis-through-`anc`, and the same structural congruences.  Only the last two are new. -/
+The first nine arms are `Circ.ctrlOne`'s (`FormalRV/Descent/CtrlElim.lean`) verbatim — same X→CX,
+CX→CCX, CCX→three-Toffolis-through-`anc`, and the same structural congruences.  Only the last two
+are new. -/
 
 /-! ### §3a. Controlled Hadamard — the gate spellings it needs.
 
-**`Circ.Rz q k` is the *negative* standard rotation.**  Its docstring (`Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`)
-says it puts `exp(-i·π/2^k)` on `|1⟩`, so `Rz q k ∝ Rz_std(-π/2^k)`: `Rz q 0` is `Z`, `Rz q 1` is
-`S†`, `Rz q 2` is `T†`.  The positive gates are composites, and getting this backwards silently
-conjugates by `Ry(-π/4)` instead of `Ry(π/4)` — which is still unitary, still type-checks, and
-produces `(Z-X)/√2` instead of `H`. -/
+**`Circ.Rz q k` is the *negative* standard rotation.**  Its docstring (`Circ` in
+`FormalRV/QParam/GateLang/CircAndGadgets.lean`) says it puts `exp(-i·π/2^k)` on `|1⟩`, so
+`Rz q k ∝ Rz_std(-π/2^k)`: `Rz q 0` is `Z`, `Rz q 1` is `S†`, `Rz q 2` is `T†`.  The positive gates
+are composites, and getting this backwards silently conjugates by `Ry(-π/4)` instead of `Ry(π/4)` —
+which is still unitary, still type-checks, and produces `(Z-X)/√2` instead of `H`. -/
 
 /-- `S = Z·S†` — the positive quarter turn, as a composite. -/
 def sGateC (q : GExpr) : Circ := .seq (.Rz q (.lit 0)) (.Rz q (.lit 1))
@@ -120,8 +123,8 @@ phase, which the emitter already takes natively — so a controlled Hadamard cos
 Toffoli, only the two `T`-type rotations inside the two `Ry`s.
 
 `Circ.applyNat` cannot see this.  It maps both `H` and `Rz` to the identity
-(`Circ.applyNat` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), so §4's sweep is blind here and would pass for any emission.  §6
-validates it against the 2×2 matrices instead. -/
+(`Circ.applyNat` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), so §4's sweep is blind here and
+would pass for any emission.  §6 validates it against the 2×2 matrices instead. -/
 def ctrlH (cw q : GExpr) : Circ :=
   .seq (.seq (ryNegC q) (.ctrl cw (.Rz q (.lit 0)))) (ryPosC q)
 
@@ -155,8 +158,9 @@ def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
   | .forRangeDown v hi b => (ctrlOneG slots anc cw b).map (Circ.forRangeDown v hi)
   -- New arm 1 — cite the twin.  `cw`/`anc` are appended as wire arguments in the CALLEE's own
   --   frame, so the placement must be the identity: `expand1` substitutes the arguments and then
-  --   places the whole body (`Circ.expand1` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), so a non-identity map would shift them
-  --   along with everything else and the control would land somewhere else entirely.
+  --   places the whole body (`Circ.expand1` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), so
+  --   a non-identity map would shift them along with everything else and the control would land
+  --   somewhere else entirely.
   | .call n args m =>
       if m.isId then some (.call (ctlName n) (args ++ [cw, anc]) m)
       else
@@ -236,11 +240,13 @@ def ctlClose (slots : SlotTable) : GadgetEnv → Nat → List String → Option 
 
 /-! ## §4. Numeric validation — every input assignment, and every way of being wrong.
 
-The reference is always `Circ.applyNat env <source>`: its `.ctrl` arm (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) is the
-definition of control and its `.embed` arm (`:550-552`) is the definition of the window.
+The reference is always `Circ.applyNat env <source>`: its `.ctrl` arm
+(`FormalRV/QParam/GateLang/CircAndGadgets.lean`) is the definition of control and its `.embed` arm
+(`:550-552`) is the definition of the window.
 
 Never route a comparison through `Circ.toGate` — its `.ctrl` arm is `| .ctrl _ b => b.toGate env`
-(`Circ.toGate` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), i.e. the control is erased, and every guard below would pass. -/
+(`Circ.toGate` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), i.e. the control is erased, and
+every guard below would pass. -/
 
 private def bitsOfN (n : Nat) : Nat → Bool := fun i => n.testBit i
 
@@ -256,7 +262,8 @@ private def sweepG (g g' : GadgetEnv) (fuel : Nat) (env : VarEnv) (s w : Nat)
 
 /-! ### §4a. The leaf arms — X and CX had zero numeric coverage in this repo.
 
-`twoToff` (`FormalRV/Descent/CtrlElim.lean`) and `gT`/`gTT` (`CtrlAncReuse.lean:153`) are CCX-only. -/
+`twoToff` (`FormalRV/Descent/CtrlElim.lean`) and `gT`/`gTT` (`CtrlAncReuse.lean:153`) are
+CCX-only. -/
 
 def gLeaf : Circ :=
   .seq (.seq (.X (.lit 0)) (.CX (.lit 0) (.lit 1))) (.CCX (.lit 0) (.lit 1) (.lit 2))
@@ -293,7 +300,8 @@ def srcCall : Circ := .ctrl (.lit 3) (.call "toff" [.lit 0, .lit 1, .lit 2] MapE
 def outCall : Circ :=
   (ctrlOneG slots0 (.lit 4) (.lit 3) (.call "toff" [.lit 0, .lit 1, .lit 2] MapExpr.idM)).getD .skip
 
--- N0 — run this first.  `applyNat` reads a `.call` as the identity (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so
+-- N0 — run this first.  `applyNat` reads a `.call` as the identity
+-- (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so
 --   without expansion every guard below compares identity with identity and passes for any
 --   emission.  This is the guard that the battery is about something.
 #guard (Circ.expand tenv 8 srcCall).hasCall = false
@@ -334,7 +342,8 @@ def outEmbedMutSub : Circ :=
 -- N3b — dropping the uncopy is invisible on the data wires and caught only by `w > s`.
 def outEmbedMutNoUncopy : Circ :=
   .seq (.CX (.lit 0) (.add (.lit 1) (.lit 3)))
-       (.embed (.lit 1) (.call (ctlName "toff") [.lit 0, .lit 1, .lit 2, .lit 3, .lit 4] MapExpr.idM))
+       (.embed (.lit 1) (.call (ctlName "toff") [.lit 0, .lit 1, .lit 2, .lit 3, .lit 4]
+       MapExpr.idM))
 #guard sweepG tenv tenv' 8 [] 4 4 srcEmbed outEmbedMutNoUncopy = true   -- data wires agree…
 #guard sweepG tenv tenv' 8 [] 4 6 srcEmbed outEmbedMutNoUncopy = false  -- …the scratch does not
 
@@ -518,8 +527,9 @@ def toyShorOut : Circ := (elimCtrlG slots0 ancDemo toyShor).getD .skip
 
 **§4'S sweep is blind here and would pass for any emission.**  `Circ.applyNat` maps `H` to the
 identity ("not diagonal: no bit-value meaning") and `Rz` to the identity ("diagonal: genuinely the
-identity on bit values") — `Circ.applyNat` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`.  So the bit-value column cannot see a
-controlled Hadamard at all, and a numeric guard written in that column would be a tautology.
+identity on bit values") — `Circ.applyNat` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`.  So
+the bit-value column cannot see a controlled Hadamard at all, and a numeric guard written in that
+column would be a tautology.
 
 The check reduces to two 2×2 facts.  `ctrlH` emits `(I⊗U†) · CZ · (I⊗U)` — as a matrix,
 `onB(U) · CZ · onB(U†)`, whose blocks are `|0><0|⊗(U·U†)` and `|1><1|⊗(U·Z·U†)`.  So it is `CH`
@@ -555,7 +565,8 @@ private def piF2 : Float := 3.14159265358979323846
 private def hM : M2 :=
   let r := 1.0 / Float.sqrt 2.0
   ⟨(r, 0.0), (r, 0.0), (r, 0.0), (-r, 0.0)⟩
-/-- `Rz q k` puts `exp(-i·π/2^k)` on `|1⟩` — `Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`. -/
+/-- `Rz q k` puts `exp(-i·π/2^k)` on `|1⟩` — `Circ` in
+`FormalRV/QParam/GateLang/CircAndGadgets.lean`. -/
 private def rzM (k : Nat) : M2 :=
   ⟨(1.0, 0.0), (0.0, 0.0), (0.0, 0.0),
    (Float.cos (piF2 / 2.0 ^ k.toFloat), -(Float.sin (piF2 / 2.0 ^ k.toFloat)))⟩
@@ -620,8 +631,8 @@ private def uDepth3 : M2 :=
         | .seq (.seq _ (.ctrl _ (.Rz _ _))) _ => true | _ => false)
 -- …so the whole thing stays inside `ctrlPPMReady`.
 --   The two guards that the PPM emitter takes it, and that it costs exactly two `T`, live in
---   `FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean` — this module is a `Circ`-level pass and must not
---   import the PPM compiler.
+--   `FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean` — this module is a `Circ`-level
+--   pass and must not import the PPM compiler.
 #guard ctrlPPMReady (ctrlH (.lit 0) (.lit 1)) = true
 
 

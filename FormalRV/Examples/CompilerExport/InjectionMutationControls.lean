@@ -9,8 +9,6 @@ namespace FormalRV.CompilerExportTests.InjectionMutationControls
 open FormalRV.Compile FormalRV.QParamPPM FormalRV.QParamQEC.Syntax
 open TranslationValidation AddressedPauliMatrix
 
-set_option maxRecDepth 20000
-set_option maxHeartbeats 8000000
 set_option Elab.async false
 
 def check (source : SourceFile) (target : File) : Bool :=

@@ -5,14 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4StepOutput
 /-!
 # Members of the framed gLoop4Step row after the copy
 
-This module shows that the framed `gLoop4Step` row's members after the copy satisfy every premise of the
-whole-step theorem (`family_premises`), and that off the record band the step's output label is the exit label
-with the ensured accumulator (`out_label`). `famLab` is the member label, and `lsLabel_keep2` and
-`addback_gap` record which wires the lookup, subtraction and add-back keep.
+This module shows that the framed `gLoop4Step` row's members after the copy satisfy every premise of
+the whole-step theorem (`family_premises`), and that off the record band the step's output label is
+the exit label with the ensured accumulator (`out_label`). `famLab` is the member label, and
+`lsLabel_keep2` and `addback_gap` record which wires the lookup, subtraction and add-back keep.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
@@ -78,8 +77,8 @@ theorem family_premises (v : String → Nat) (h : Layout v) (p : HoareLoop4Famil
     rw [hreg _ (by omega), HoareLoop4StepCoherent.lab0_rail0 v _ _ _ k hk, Nat.zero_testBit]
   · intro q hq
     simp only [carryZ, flagC, recAB, recFix, laterCells, recL2, recCmp, recMx2, recRelL,
-      recRelH, recSub, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
-      List.mem_singleton] at hq
+      recRelH, recSub, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
+      mem_zeroBandCells, List.mem_singleton] at hq
     rcases hq with (((((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) |
       ((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩)) |
       ⟨k, hk, rfl⟩)
@@ -94,7 +93,6 @@ theorem family_premises (v : String → Nat) (h : Layout v) (p : HoareLoop4Famil
       dsimp only
       first
       | exact hband _ (by omega) (by omega)
-      | exact hband _ (by unfold fixSlot; omega) (by unfold fixSlot; omega)
   · have e : accW v (famLab v p) = p.2.2 := by
       apply (bitWord_eq_iff _ _ _ hlt).mpr
       intro k hk
@@ -114,7 +112,7 @@ theorem lab0_acc_congr (v : String → Nat) (sp : Nat → Bool) (a a' r q : Nat)
     (hq : ¬ HoareLoop4StepCoherent.onRail (v "accBase") 1 (v "f" + 1) q) :
     lab0 v sp a r q = lab0 v sp a' r q := by
   unfold lab0
-  split_ifs <;> first | rfl | exact absurd ‹_› hq
+  split_ifs <;> rfl
 
 section keep
 variable (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (f : Nat → Bool)
@@ -144,7 +142,7 @@ theorem lsLabel_keep2 (q : Nat) (hq : q < v "dim")
   have hc : ∀ j, j ≤ v "f" - 1 + 1 → HoareLookupConsume.familyLabel false lv (arrAt aenv "Tanf")
       (HoareLookupConsume.canonical lv f) (v "accBase" + 3 * j + 2) = false := fun j hj ↦ by
     rw [keepLk _ (by omega) (Or.inl (by omega)) (fun i hi ↦ by omega)]
-    simpa only [Nat.add_assoc] using! hcar j (by omega)
+    simpa only [Nat.add_assoc] using hcar j (by omega)
   unfold lsLabel
   rw [HoareAddNoCarryLabels.final_rest _ _ _ hc q (fun j hj ↦ by omega)]
   exact keepLk q hq hlo (fun j hj ↦ by omega)
@@ -175,7 +173,8 @@ def q0 (v : String → Nat) : R15 v := Sum.inr (⟨0, Nat.two_pow_pos _⟩, ⟨0
 accumulator. -/
 theorem out_label (T : Tables) (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
     (hfirst : ∀ addr < 2 ^ v "w4", anf1 v aenv addr =
-      encoded v (HoareContributionValues.windowContribution T (v "P") (v "modN") (v "shT") (v "w4") (v "i") (v "j") addr))
+      encoded v (HoareContributionValues.windowContribution T (v "P") (v "modN") (v "shT") (v "w4")
+      (v "i") (v "j") addr))
     (p : HoareLoop4Family.Index) (hp : p ∈ rowIdx v) (w : Nat) (hw : w < v "dim")
     (hB : w < v "cb" ∨ v "cb" + stepSize v ≤ w) :
     copyAct v (s15LabelL v aenv (q0 v) (lsLabel v aenv (famLab v p))) w =
@@ -197,7 +196,7 @@ theorem out_label (T : Tables) (v : String → Nat) (h : Layout v) (aenv : ArrEn
   obtain ⟨_, hr0, hr1, _⟩ := s14LabelL_facts v h r0 m0 (lsLabel v aenv (famLab v p))
   have hcar : ∀ k < v "f" + 1, famLab v p (v "accBase" + (3 * k + 2)) = false := hin.1
   have h0 : ∀ k < v "f" + 1, famLab v p (v "accBase" + 3 * k) = false := fun k hk ↦ by
-    simpa using! hin.2.2.2 k hk
+    simpa using hin.2.2.2 k hk
   have hacW : result (v "f") (v "trunc") (accW v (lsLabel v aenv (famLab v p))) =
       (p.2.2 + HoareLoop4StepContract.contribution T v p.2.1) % v "trunc" := by
     have hx := HoareLoop4StepContract.contribution_lt T v h p.2.1

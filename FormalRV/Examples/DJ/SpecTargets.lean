@@ -5,19 +5,22 @@ import FormalRV.QParamSpecPPM.Surface.SourceRowSurface
 /-!
 # Deutsch–Jozsa spec rows parsed from `DJ.qppm`
 
-This module declares the Deutsch–Jozsa obligations as parsed constants: `qppm_source_row_def` reads the `program`,
-`nparH` and `probe` rows of `FormalRV/Examples/DJ/DJ.qppm` beside the source rows of `DJ.prog` (`djProgram`,
-`djNparH`, `djProbe`), so no obligation is written by hand and a row with an unresolved name is refused. `rfl`
-examples check that the rows DJ shares with the primer equal those of `FormalRV.Examples.Primer.SpecTargets`, and
-`djProgram_transport`, `djNparH_transport` and `djProbe_transport` prove that the artifact's printed rows are the
-exact rows transported with each unit's logical-error term. `ppmSpecSat` itself is not discharged here.
+This module declares the Deutsch–Jozsa obligations as parsed constants: `qppm_source_row_def` reads
+the `program`, `nparH` and `probe` rows of `FormalRV/Examples/DJ/DJ.qppm` beside the source rows of
+`DJ.prog` (`djProgram`, `djNparH`, `djProbe`), so no obligation is written by hand and a row with an
+unresolved name is refused. `rfl` examples check that the rows DJ shares with the primer equal those
+of `FormalRV.Examples.Primer.SpecTargets`, and `djProgram_transport`, `djNparH_transport` and
+`djProbe_transport` prove that the artifact's printed rows are the exact rows transported with each
+unit's logical-error term. `ppmSpecSat` itself is not discharged here.
 
-A unit's rotation axis is counted without the gadget's parity ancilla: a quarter-rotation gadget for axis
-`P` measures `P ⊗ Z anc[0]`, so a single-qubit `H` would otherwise show up as two Pauli factors.
+A unit's rotation axis is counted without the gadget's parity ancilla: a quarter-rotation gadget for
+axis `P` measures `P ⊗ Z anc[0]`, so a single-qubit `H` would otherwise show up as two Pauli
+factors.
 
-`ppmSpecSat b …` with an unsatisfiable `b.pre` is true and says nothing, so every target needs a companion
-satisfiability witness (§4; the `nparH` witness `nparH_is_satisfiable` lives with its block in the primer's
-targets), and a unit without one is not to be reported as proved even once `ppmSpecSat` is discharged.
+`ppmSpecSat b …` with an unsatisfiable `b.pre` is true and says nothing, so every target needs a
+companion satisfiability witness (§4; the `nparH` witness `nparH_is_satisfiable` lives with its
+block in the primer's targets), and a unit without one is not to be reported as proved even once
+`ppmSpecSat` is discharged.
 -/
 
 open FormalRV.QParamSpec

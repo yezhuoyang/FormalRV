@@ -16,9 +16,9 @@ The compiler on the left is the rule-based pass chain of `FormalRV/Descent/Passe
 the loop pitch from the verified interval analysis, and selection with the window rules `S-CCX`
 and `S-CCX-OPEN` (`compileKW false .plainOpen`, `docs/design/CCZ_SELECTION_PASS.md` §8.16): every
 Toffoli window `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)` is one plain `|CCZ>` teleportation, and
-so is the open window without its closing `Q(Z_t)` (Cuccaro's `UMA`), followed by `Q(−Z_t)`.  `printed` is the printer's view of a term
-(verified normal form of every index, one flat `App` chain).  Both equations are checked by the
-kernel (`qppm_kernel_rfl`), with no `native_decide`.
+so is the open window without its closing `Q(Z_t)` (Cuccaro's `UMA`), followed by `Q(−Z_t)`.
+`printed` is the printer's view of a term (verified normal form of every index, one flat `App`
+chain).  Both equations are checked by the kernel (`qppm_kernel_rfl`), with no `native_decide`.
 
 What this buys, and what it does not:
 * Every one of the 63 gadget bodies and the program body is exactly what the verified rules
@@ -33,8 +33,6 @@ What this buys, and what it does not:
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
--- the parsed artifact is a deep term; its elaboration needs the larger recursion budget
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.CainXu2026.Compilation
 

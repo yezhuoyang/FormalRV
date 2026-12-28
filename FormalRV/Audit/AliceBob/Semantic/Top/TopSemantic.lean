@@ -36,8 +36,6 @@ margin and trace preservation of the lowered program are hypotheses.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Top
 

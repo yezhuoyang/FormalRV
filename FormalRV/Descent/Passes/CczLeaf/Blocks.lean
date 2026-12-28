@@ -6,10 +6,10 @@ import FormalRV.Descent.Passes.CczLeaf.Mixed
 `tirW ccz tof` is P5 ∘ P4 on one run, P4 by Toffoli form (`mergeRunW`), with the optional rules
 `S-CCZ` and the Toffoli window rule `tof` (`S-CCX`, `S-ACCX`, or `S-AND` at the head of the run, and
 the cat form's rules under `.andOpen`) and the run's read; without the options it is `tir`.  Its
-block is `selC` of the run's read and source (`tirW_faithful`).  `selectIRWith ccz tof (mergeW tof R)`
-is `tirW` over `markReadsL R` (`selectIRWith_merge`), whose sources, leaves and admission are `R`'s
-(`srcL_markReadsL`, `leavesL_markReadsL`, `admitL_markReadsL`).  Pending runs flush as the
-concatenation of their blocks (`pendL_sound_with`).
+block is `selC` of the run's read and source (`tirW_faithful`).
+`selectIRWith ccz tof (mergeW tof R)` is `tirW` over `markReadsL R` (`selectIRWith_merge`), whose
+sources, leaves and admission are `R`'s (`srcL_markReadsL`, `leavesL_markReadsL`,
+`admitL_markReadsL`).  Pending runs flush as the concatenation of their blocks (`pendL_sound_with`).
 -/
 
 set_option autoImplicit false
@@ -173,7 +173,7 @@ theorem admitI_markReadsI : ∀ (i : Item Run) (env : VarEnv) (off : Nat),
   | .condPar v n s q b, env, off, h => by
       obtain ⟨h1, h2, h3, h4⟩ := h
       refine ⟨h1, h2, ?_, admitL_markReadsL b env off h4⟩
-      simpa only [srcL_markReadsL] using! h3
+      simpa only [srcL_markReadsL] using h3
 
 /-- **The reads keep a program's admission.** -/
 theorem admitL_markReadsL : ∀ (is : List (Item Run)) (env : VarEnv) (off : Nat),
@@ -193,7 +193,8 @@ variable (pol : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
 
 /-- **The run rule, as a hypothesis**: every admitted run, at any block offsets, from any state
 and with any read, is sound against its block. -/
-def RunSoundR (L : VarEnv → Nat → Circ → FormalRV.Framework.BaseCom dim → Prop) (ccz : Bool) (tof : TofForm) (adm : Circ → VarEnv → Nat → Prop) : Prop :=
+def RunSoundR (L : VarEnv → Nat → Circ → FormalRV.Framework.BaseCom dim → Prop) (ccz : Bool)
+    (tof : TofForm) (adm : Circ → VarEnv → Nat → Prop) : Prop :=
   ∀ (cfg : Placement) (env : VarEnv) (σ : Cursor) (n mn : Nat) (c : Circ) (st : ACursor)
     (bb : Nat) (am : AMap), GLayout cfg ae dim D Bmax Rmax → ClosedE ae st.base →
     adm c env (cfg.dataOff.eval env ae) → ∀ read : Option GExpr,

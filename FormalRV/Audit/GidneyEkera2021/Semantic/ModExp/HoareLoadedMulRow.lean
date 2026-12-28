@@ -12,16 +12,15 @@ import FormalRV.QParamSpec.Hoare.MarginalComposition
 /-!
 # Layout of GE2021's `gMultiplicationRwLoaded` row
 
-This module states the band endpoints of GE2021's `gMultiplicationRwLoaded` row (both windowed passes of
-one multiplication step) — `exponentStop`, `recordStop`, with `HoareLoadedModExpWriters.zoneStop` — and
-`Layout`, the geometry its `requires` states. `Layout.family` shows that every member of the row's
-full-register family (`Σ z e x y`, every wire named) meets that layout. The sections for the row's
-superposition, normal form, pass action and `Block` hold no declarations in this module.
+This module states the band endpoints of GE2021's `gMultiplicationRwLoaded` row (both windowed
+passes of one multiplication step) — `exponentStop`, `recordStop`, with
+`HoareLoadedModExpWriters.zoneStop` — and `Layout`, the geometry its `requires` states.
+`Layout.family` shows that every member of the row's full-register family (`Σ z e x y`, every wire
+named) meets that layout. The sections for the row's superposition, normal form, pass action and
+`Block` hold no declarations in this module.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1600000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedMulRow
 
@@ -77,18 +76,18 @@ theorem Layout.family (v : String → Nat) (h : Layout v) (z e x y : Nat) :
     Layout (familyValues v z e x y) := by
   rcases h with ⟨hn, hg, hp, hwe, hwm, hfit, hpw, hwz, hze, hec, hcr, hdim, hW⟩
   constructor
-  · simpa [familyValues] using! hn
-  · simpa [familyValues] using! hg
-  · simpa [familyValues] using! hp
-  · simpa [familyValues] using! hwe
-  · simpa [familyValues] using! hwm
-  · simpa [familyValues] using! hfit
-  · simpa [familyValues] using! hpw
-  · simpa [familyValues] using! hwz
-  · simpa [familyValues, zoneStop] using! hze
-  · simpa [familyValues, exponentStop] using! hec
-  · simpa [familyValues] using! hcr
-  · simpa [familyValues, recordStop] using! hdim
-  · simpa [familyValues] using! hW
+  · simpa [familyValues] using hn
+  · simpa [familyValues] using hg
+  · simpa [familyValues] using hp
+  · simpa [familyValues] using hwe
+  · simpa [familyValues] using hwm
+  · simpa [familyValues] using hfit
+  · simpa [familyValues] using hpw
+  · simpa [familyValues] using hwz
+  · simpa [familyValues, zoneStop] using hze
+  · simpa [familyValues, exponentStop] using hec
+  · simpa [familyValues] using hcr
+  · simpa [familyValues, recordStop] using hdim
+  · simpa [familyValues] using hW
 
 end FormalRV.Audit.GidneyEkera2021.HoareLoadedMulRow

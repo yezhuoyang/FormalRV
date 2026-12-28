@@ -5,17 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnlo
 /-!
 # Input of the coherent gLoop3 row
 
-This module reads the coherent `gLoop3` row's input. Its parsed `requires` gives the production layout and
-`top ≤ cb` (`layout_draft`); its parsed `assumes` is the finite family over `(z, dlog)` of the closed-form
-labels `lab0`, which name every wire (`in_vector`, `in_rest`); and the input state satisfies the branch
-invariant with no record written yet (`brInv_input`).
+This module reads the coherent `gLoop3` row's input. Its parsed `requires` gives the production
+layout and `top ≤ cb` (`layout_draft`); its parsed `assumes` is the finite family over `(z, dlog)`
+of the closed-form labels `lab0`, which name every wire (`in_vector`, `in_rest`); and the input
+state satisfies the branch invariant with no record written yet (`brInv_input`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent
 
@@ -98,20 +94,20 @@ theorem spanE_value (fl : Nat) : SExpr.evalF l3Defs fl ck spanE = ((spanN v : Na
     (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w3"))
   have h2 := evalF_mul_nat l3Defs fl ck _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w3")
   have hd := valN_sub l3Defs fl ck _ _ _ _ hp h2 (by omega)
-  have hstep := evalF_add_nat l3Defs fl ck _ _ _ _ hd (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3)
-    (vv "ell"))
+  have hstep := evalF_add_nat l3Defs fl ck _ _ _ _ hd
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3) (vv "ell"))
   have hround := evalF_add_nat l3Defs fl ck _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
     (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") hstep) (vv "ell")) (evalF_lit_any _ _ _ 1)
   have hfirst := valN_sub l3Defs fl ck _ _ _ _ hd (evalF_lit_any _ _ _ 1) (by omega)
   exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hfirst
-    (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (evalF_lit_any _ _ _ 2) ha) hround))
-    (vv "ell")) (evalF_lit_any _ _ _ 1)
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (evalF_lit_any _ _ _ 2) ha)
+    hround)) (vv "ell")) (evalF_lit_any _ _ _ 1)
 
 /-- Every band of the `assumes` writer, at fuel `F`. -/
 theorem in_bands :
     (Band.range .q (.lit 0) (.var "dim")).wires l3Defs F ck = strideWires 0 1 (v "dim") ∧
-    HoareUnloop3Coherent.dlogFullBand.wires l3Defs F ck = strideWires (v "dlogBase" + 1) 3 (v "W3a" * v "w3") ∧
-    (Band.range .q (.var "resBase") (.var "helpBase")).wires l3Defs F ck =
+    HoareUnloop3Coherent.dlogFullBand.wires l3Defs F ck = strideWires (v "dlogBase" + 1) 3
+    (v "W3a" * v "w3") ∧ (Band.range .q (.var "resBase") (.var "helpBase")).wires l3Defs F ck =
       strideWires (v "resBase") 1 (v "helpBase" - v "resBase") ∧
     (Band.range .q (.var "helpBase") (.var "addrBase")).wires l3Defs F ck =
       strideWires (v "helpBase") 1 (v "addrBase" - v "helpBase") ∧
@@ -132,15 +128,15 @@ theorem in_bands :
     evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) ha) (vv "W3b")
   have tidy (a n : Nat) : a + n - a = n := by omega
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa using! wires_range_q l3Defs F ck _ _ 0 (v "dim") (lit 0) (vv "dim")
+  · simpa using wires_range_q l3Defs F ck _ _ 0 (v "dim") (lit 0) (vv "dim")
   · rw [HoareUnloop3Coherent.dlogFullBand, wires_strided_q _ _ _ _ _ _ (v "dlogBase" + 1)
       (v "dlogBase" + 1 + 3 * (v "W3a" * v "w3")) 3
       (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase") (lit 1))
       (by rw [show v "dlogBase" + 1 + 3 * (v "W3a" * v "w3") =
           v "dlogBase" + 3 * (v "W3a" * v "w3") + 1 by ring]
           exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase")
-            (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3a") (vv "w3"))))
-            (lit 1)) (lit 3) (by decide),
+            (evalF_mul_nat _ _ _ _ _ _ _ (lit 3)
+            (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3a") (vv "w3")))) (lit 1)) (lit 3) (by decide),
       show v "dlogBase" + 1 + 3 * (v "W3a" * v "w3") - (v "dlogBase" + 1) + 3 - 1 =
         3 * (v "W3a" * v "w3") + 3 - 1 by omega, stride_cells _ _ (by decide)]
   · exact wires_range_q l3Defs F ck _ _ _ _ (vv "resBase") (vv "helpBase")
@@ -201,7 +197,8 @@ theorem in_vector :
     HoareUnloop3Coherent.rd_amp F c v hv p, in_basis F c v hv hpg ha p]
 
 theorem in_rest :
-    restWires (v "dim") (Ket.wires l3Defs F c (HoareUnloop3Coherent.rdFam (.amp "α" idxE) inW)) = [] := by
+    restWires (v "dim") (Ket.wires l3Defs F c (HoareUnloop3Coherent.rdFam (.amp "α" idxE) inW)) =
+    [] := by
   unfold restWires
   rw [List.filter_eq_nil_iff]
   intro q hq

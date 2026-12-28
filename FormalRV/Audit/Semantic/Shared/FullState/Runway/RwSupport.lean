@@ -5,9 +5,9 @@ import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
 /-!
 # Support discrepancy under injective steps
 
-An equal-amplitude family's support moves under an injective step as a set. A step maps the ideal support
-into the next ideal support except at bad labels (`step_symmDiff`), so the actual and ideal supports drift
-apart by at most twice the bad labels per step (`steps_symmDiff`). The set lemmas
+An equal-amplitude family's support moves under an injective step as a set. A step maps the ideal
+support into the next ideal support except at bad labels (`step_symmDiff`), so the actual and ideal
+supports drift apart by at most twice the bad labels per step (`steps_symmDiff`). The set lemmas
 `BasisPermutationOverlap.card_symmDiff_add_twice_inter` and `card_symmDiff_triangle` support the
 count.
 -/

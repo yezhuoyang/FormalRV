@@ -6,11 +6,11 @@ import FormalRV.QParamSpec.Core.ProgramSource
 # Bounded kernel checks for artifact text
 
 This module checks artifact text in bounded pieces: each leaf is checked separately, then the proved
-newline composition rule `join_checked` (with `normalize_join` and `normalize_text`) connects every leaf to
-the complete text. The commands `artifact_line_text_def` and `artifact_checked_text` produce the checked
-pieces; `artifact_checked_text X of c` takes the text from a constant that a text literal defines.
-File embedding has the same I/O boundary as `ArtifactText`; these commands never certify a target
-syntax tree.
+newline composition rule `join_checked` (with `normalize_join` and `normalize_text`) connects every
+leaf to the complete text. The commands `artifact_line_text_def` and `artifact_checked_text` produce
+the checked pieces; `artifact_checked_text X of c` takes the text from a constant that a text
+literal defines. File embedding has the same I/O boundary as `ArtifactText`; these commands never
+certify a target syntax tree.
 -/
 
 namespace FormalRV.Compile.ArtifactTextChunks

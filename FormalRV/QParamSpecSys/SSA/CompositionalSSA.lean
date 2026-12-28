@@ -5,13 +5,13 @@ import FormalRV.QParamSpecSys.SSA.SSAFrames
 /-!
 # Compositional historical SSA
 
-This module composes historical SSA from local gadget proofs and reserved identity intervals. Intervals
-reserve names, not live qubits, and all retired allocations and factory workspaces stay in the histories.
-The results are `of_histories`, `append_checked`, `transported_histories`, `transported_checked`,
-`bounded_disjoint`, `flatMap_checked`, `loop_checked` and `loop_bounded`, with `Inside` and `Bounded`
-describing intervals. Loop bodies may vary with the iteration and parameter environment; only their local
-uniqueness and containment in disjoint frames are required. These are preservation rules, not a claim
-that the OCaml allocator always meets their premises.
+This module composes historical SSA from local gadget proofs and reserved identity intervals.
+Intervals reserve names, not live qubits, and all retired allocations and factory workspaces stay in
+the histories. The results are `of_histories`, `append_checked`, `transported_histories`,
+`transported_checked`, `bounded_disjoint`, `flatMap_checked`, `loop_checked` and `loop_bounded`,
+with `Inside` and `Bounded` describing intervals. Loop bodies may vary with the iteration and
+parameter environment; only their local uniqueness and containment in disjoint frames are required.
+These are preservation rules, not a claim that the OCaml allocator always meets their premises.
 -/
 namespace FormalRV.QParamSpecSys.WholeTraceSSA
 open FormalRV.System.SysProg IdentityTransport
@@ -131,7 +131,7 @@ theorem loop_checked (env : String → Nat) (count : Nat) (body : Nat → List S
   apply bounded_disjoint (bounded i hi) (bounded j hj)
   intro space
   have advance := Nat.mul_le_mul_right (pitch space) ordered
-  simpa [Nat.add_mul, Nat.add_assoc] using! Nat.add_le_add_left advance (base space)
+  simpa [Nat.add_mul, Nat.add_assoc] using Nat.add_le_add_left advance (base space)
 
 theorem mem_flatMap {α : Type} (env : String → Nat) (clients : List α)
     (body : α → List SysOp) (key : Identity) :

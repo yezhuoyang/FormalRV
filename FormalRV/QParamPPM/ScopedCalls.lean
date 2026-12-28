@@ -42,7 +42,8 @@ theorem addIndex_eval (a b : GExpr) (env : VarEnv) (ae : ArrEnv) :
   split <;> simp_all [nexpr_eval]
 
 /-- A positive offset never returns the same address: the guard rule `next == base` sees it. -/
-theorem addIndex_lit_beq (e : GExpr) {k : Nat} (hk : k ≠ 0) : (addIndex e (.lit k) == e) = false := by
+theorem addIndex_lit_beq (e : GExpr) {k : Nat} (hk : k ≠ 0) :
+    (addIndex e (.lit k) == e) = false := by
   rw [beq_eq_false_iff_ne]
   intro h
   have := congrArg (fun g : GExpr ↦ g.eval [] []) h

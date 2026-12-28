@@ -5,14 +5,17 @@ import FormalRV.Arithmetic.RippleCarryAdder
 # The Gidney patched ripple-carry adder as an `Adder` instance
 
 This module packages the Gidney patched ripple-carry adder as `gidneyAdder`, an instance of the
-layout-parametric `Adder` interface with span `3n+2`: addend (read) bit `i` at `q + 3i`, restored, augend
-(target) bit `i` at `q + 3i + 1`, which becomes the sum, and carry bit `i` at `q + 3i + 2`, required clean
-and restored. Because `gidney_adder_full_faithful_no_measurement_patched` is fixed at base 0, the module
-defines the index shift `Gate.shiftBy` with transfer lemmas `Gate.shiftBy_applyNat` and
-`Gate.shiftBy_wellTyped`, proves tight well-typedness in `3*bits` qubits (`gidney_patched_wt_tight`), and
-lifts correctness to arbitrary clean-carry inputs (`gidney_target_arbitrary`, `gidney_read_arbitrary`,
-`gidney_carry_arbitrary`). The circuit `gidneyCircuit` is the identity for `n = 0`, a single `CX` for
-`n = 1`, and the shifted patched adder for `n ≥ 2`.
+layout-parametric `Adder` interface with span `3n+2`: addend (read) bit `i` at `q + 3i`, restored,
+augend
+(target) bit `i` at `q + 3i + 1`, which becomes the sum, and carry bit `i` at `q + 3i + 2`, required
+         clean
+and restored. Because `gidney_adder_full_faithful_no_measurement_patched` is fixed at base 0, the
+module defines the index shift `Gate.shiftBy` with transfer lemmas `Gate.shiftBy_applyNat` and
+`Gate.shiftBy_wellTyped`, proves tight well-typedness in `3*bits` qubits
+(`gidney_patched_wt_tight`), and lifts correctness to arbitrary clean-carry inputs
+(`gidney_target_arbitrary`, `gidney_read_arbitrary`, `gidney_carry_arbitrary`). The circuit
+`gidneyCircuit` is the identity for `n = 0`, a single `CX` for `n = 1`, and the shifted patched
+adder for `n ≥ 2`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -135,7 +138,7 @@ theorem gidney_decodeReg_augend_eq_target (n q : Nat) (f : Nat → Bool) :
         have hidx : q + 3 * k + 1 = q + (3 * k + 1) := by ring
         rw [hidx]; ring_nf
   have := key n 0
-  simpa using! this
+  simpa using this
 
 /-- `decodeReg (fun i => q + 3i)` agrees with the base-0 `gidney_read_val`
 decoder applied to the down-shifted stream `fun j => f (q + j)`.
@@ -158,7 +161,7 @@ theorem gidney_decodeReg_addend_eq_read (n q : Nat) (f : Nat → Bool) :
         simp only [List.foldl_cons, List.foldl_nil, gidney_read_val, read_idx]
         ring_nf
   have := key n 0
-  simpa using! this
+  simpa using this
 
 /-! ## Per-bit extraction of the base decoders (converse direction). -/
 

@@ -75,7 +75,7 @@ theorem addC_point (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0
         WeierstrassCurve.Affine.Point.some _ _ ((mem_nsPts W).mp hT) =
       WeierstrassCurve.Affine.Point.some _ _ hB := by
   have hT' : W.Nonsingular ((qT.1.val : ℕ) : ZMod p) ((qT.2.val : ℕ) : ZMod p) := by
-    simpa only [ZMod.natCast_zmod_val] using! (mem_nsPts W).mp hT
+    simpa only [ZMod.natCast_zmod_val] using (mem_nsPts W).mp hT
   have hne' : qA.1 ≠ ((qT.1.val : ℕ) : ZMod p) := by rwa [ZMod.natCast_zmod_val]
   obtain ⟨hB, hsum⟩ := affSum_add W ha₁ ha₂ ha₃ ((mem_nsPts W).mp hA) hT' hne'
   refine ⟨hB, ?_⟩
@@ -105,7 +105,7 @@ theorem neg_mem (ha₁ : W.a₁ = 0) (ha₃ : W.a₃ = 0) {q : ZMod p × ZMod p}
     (q.1, -q.2) ∈ nsPts W := by
   have := (WeierstrassCurve.Affine.nonsingular_neg q.1 q.2).mpr ((mem_nsPts W).mp hq)
   rw [WeierstrassCurve.Affine.negY, ha₁, ha₃] at this
-  exact (mem_nsPts W).mpr (by simpa using! this)
+  exact (mem_nsPts W).mpr (by simpa using this)
 
 /-- `y_T + y_B` is the slope times `x_T − x_B`, `B = A + T`. -/
 theorem addC_ysum {qA qT : ZMod p × ZMod p} (hne : qA.1 ≠ qT.1) :
@@ -152,7 +152,8 @@ theorem affL_eq (hKk : K ≤ 2 ^ kap) {qA qT : ZMod (2 ^ nb - K) × ZMod (2 ^ nb
 
 /-- A wrap addition of a reduced number to a value, as the value of the sum. -/
 theorem wrap_val_eq {R : Nat} (hR : R < 2 ^ nb - K) (d : ZMod (2 ^ nb - K))
-    (h : AddOk nb kap K R d.val) : wrapVal nb kap 0 K R d.val = ((R : ZMod (2 ^ nb - K)) + d).val := by
+    (h : AddOk nb kap K R d.val) :
+    wrapVal nb kap 0 K R d.val = ((R : ZMod (2 ^ nb - K)) + d).val := by
   rw [wrapVal_mod hR (ZMod.val_lt d) h, ZMod.val_add, ZMod.val_cast_of_lt hR]
 
 /-- The third table, `3·tx` reduced, is `3` times the entry's `x`. -/
@@ -297,7 +298,8 @@ variable {p : Nat} [Fact p.Prime] {W : WeierstrassCurve.Affine (ZMod p)}
 /-- The values of a predicate on reduced numbers, counted on the field. -/
 theorem card_val_le (Q : Nat → Prop) [DecidablePred Q] :
     ((univ : Finset (ZMod p)).filter (fun x ↦ Q x.val)).card ≤ ((range p).filter Q).card := by
-  refine card_le_card_of_injOn (fun x ↦ x.val) (fun x hx ↦ ?_) (fun a _ b _ h ↦ ZMod.val_injective _ h)
+  refine card_le_card_of_injOn (fun x ↦ x.val) (fun x hx ↦ ?_)
+    (fun a _ b _ h ↦ ZMod.val_injective _ h)
   simp only [mem_coe, mem_filter, mem_univ, true_and, mem_range] at hx ⊢
   exact ⟨ZMod.val_lt x, hx⟩
 
@@ -309,8 +311,8 @@ theorem card_affine_le (Q : ZMod p → Prop) [DecidablePred Q] (s c : ZMod p) (h
   · simp only [mem_coe, mem_filter, mem_univ, true_and] at hx ⊢; exact hx
   · simp only at h
     rcases hs with rfl | rfl
-    · simpa using! h
-    · simpa using! h
+    · simpa using h
+    · simpa using h
 
 /-- **At most two points of a set of points have their `x` meeting `Q`, per value.** -/
 theorem card_x_fiber {PA : Finset (ZMod p × ZMod p)} (hPA : PA ⊆ curvePts W) (Q : ZMod p → Prop)
@@ -341,8 +343,8 @@ theorem card_y_fiber (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ =
           sum_le_sum fun y _ ↦ card_pts_y W ha₁ ha₂ ha₃ y
       _ = 3 * ((univ : Finset (ZMod p)).filter Q).card := by rw [sum_const, smul_eq_mul, mul_comm]
 
-/-- **Through `B = A + T`**: the points `A` of a set, `x` not `T`'s, with `A + T` meeting `Q`, are at
-most the nonsingular points meeting `Q`. -/
+/-- **Through `B = A + T`**: the points `A` of a set, `x` not `T`'s, with `A + T` meeting `Q`, are
+at most the nonsingular points meeting `Q`. -/
 theorem card_B_fiber (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0)
     {PA : Finset (ZMod p × ZMod p)} (hPA : PA ⊆ nsPts W) {qT : ZMod p × ZMod p}
     (hT : qT ∈ nsPts W) (Q : ZMod p × ZMod p → Prop) [DecidablePred Q] :
@@ -428,12 +430,23 @@ variable (P : WinPar) (qA qT : ZMod (2 ^ P.nb - P.K) × ZMod (2 ^ P.nb - P.K)) (
 
 /-- The sites of a point addition's window, each the first of its operations to fail. -/
 def E0 : Prop := qA.1 = qT.1
-def E1 : Prop := ¬ (SubOk P.nb P.kap P.K qT.1.val qA.1.val ∧ wrapOk P.nb P.kap P.del 0 P.K qT.1.val (complVal P.nb P.kap P.K qA.1.val))
-def E2 : Prop := ¬ (SubOk P.nb P.kap P.K qT.2.val qA.2.val ∧ wrapOk P.nb P.kap P.del 0 P.K qT.2.val (complVal P.nb P.kap P.K qA.2.val))
-def ED : Prop := qA.1 ≠ qT.1 ∧ SubOk P.nb P.kap P.K qT.1.val qA.1.val ∧ SubOk P.nb P.kap P.K qT.2.val qA.2.val ∧ ¬ DivOk P (subVal P.nb P.kap P.K qT.1.val qA.1.val) (subVal P.nb P.kap P.K qT.2.val qA.2.val)
-def E4 : Prop := SubOk P.nb P.kap P.K qT.1.val qA.1.val ∧ ¬ wrapOk P.nb P.kap P.del 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val)
-def E5 : Prop := SubOk P.nb P.kap P.K qT.1.val qA.1.val ∧ ¬ AddOk P.nb P.kap P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val)
-def E6 : Prop := SubOk P.nb P.kap P.K qT.1.val qA.1.val ∧ AddOk P.nb P.kap P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val) ∧ ¬ (AddOk P.nb P.kap P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val)) ∧ wrapOk P.nb P.kap P.del 0 P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val)))
+def E1 : Prop := ¬ (SubOk P.nb P.kap P.K qT.1.val qA.1.val ∧ wrapOk P.nb P.kap P.del 0 P.K qT.1.val
+    (complVal P.nb P.kap P.K qA.1.val))
+def E2 : Prop := ¬ (SubOk P.nb P.kap P.K qT.2.val qA.2.val ∧ wrapOk P.nb P.kap P.del 0 P.K qT.2.val
+    (complVal P.nb P.kap P.K qA.2.val))
+def ED : Prop := qA.1 ≠ qT.1 ∧ SubOk P.nb P.kap P.K qT.1.val qA.1.val ∧
+    SubOk P.nb P.kap P.K qT.2.val qA.2.val ∧ ¬ DivOk P (subVal P.nb P.kap P.K qT.1.val qA.1.val)
+    (subVal P.nb P.kap P.K qT.2.val qA.2.val)
+def E4 : Prop := SubOk P.nb P.kap P.K qT.1.val qA.1.val ∧ ¬ wrapOk P.nb P.kap P.del 0 P.K R
+    (subVal P.nb P.kap P.K qT.1.val qA.1.val)
+def E5 : Prop := SubOk P.nb P.kap P.K qT.1.val qA.1.val ∧
+    ¬ AddOk P.nb P.kap P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val)
+def E6 : Prop := SubOk P.nb P.kap P.K qT.1.val qA.1.val ∧
+    AddOk P.nb P.kap P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val) ∧
+    ¬ (AddOk P.nb P.kap P.K (3 * qT.1.val % (2 ^ P.nb - P.K))
+    (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val)) ∧
+    wrapOk P.nb P.kap P.del 0 P.K (3 * qT.1.val % (2 ^ P.nb - P.K))
+    (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val)))
 def EQ : Prop := SubOk P.nb P.kap P.K qT.1.val qA.1.val ∧ SubOk P.nb P.kap P.K qT.2.val qA.2.val ∧ qA.1 ≠ qT.1 ∧ AddOk P.nb P.kap P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val) ∧ AddOk P.nb P.kap P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val)) ∧ ¬ (SquareSubExact P.sg P.t P.nb P.kap P.K P.gw P.hw P.rr (affL P.nb P.kap P.K qA.1.val qA.2.val qT.1.val qT.2.val) (wrapVal P.nb P.kap 0 P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val))) ∧ squareSubOk P.sg P.t P.nb P.kap P.del P.K P.gw P.hw P.rr (affL P.nb P.kap P.K qA.1.val qA.2.val qT.1.val qT.2.val) (wrapVal P.nb P.kap 0 P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val))) ∧ (squareSubVal P.sg P.t P.nb P.kap P.K P.gw P.hw P.rr (affL P.nb P.kap P.K qA.1.val qA.2.val qT.1.val qT.2.val) (wrapVal P.nb P.kap 0 P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val)))) < (2 ^ P.nb - P.K))
 def E9 : Prop := (SubOk P.nb P.kap P.K qT.1.val qA.1.val ∧ SubOk P.nb P.kap P.K qT.2.val qA.2.val ∧ qA.1 ≠ qT.1 ∧ AddOk P.nb P.kap P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val) ∧ AddOk P.nb P.kap P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val)) ∧ SquareSubExact P.sg P.t P.nb P.kap P.K P.gw P.hw P.rr (affL P.nb P.kap P.K qA.1.val qA.2.val qT.1.val qT.2.val) (wrapVal P.nb P.kap 0 P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val))) ∧ (squareSubVal P.sg P.t P.nb P.kap P.K P.gw P.hw P.rr (affL P.nb P.kap P.K qA.1.val qA.2.val qT.1.val qT.2.val) (wrapVal P.nb P.kap 0 P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val)))) < (2 ^ P.nb - P.K)) ∧ ¬ AddOk P.nb P.kap P.K (((2 ^ P.nb - P.K) - R) % (2 ^ P.nb - P.K)) (squareSubVal P.sg P.t P.nb P.kap P.K P.gw P.hw P.rr (affL P.nb P.kap P.K qA.1.val qA.2.val qT.1.val qT.2.val) (wrapVal P.nb P.kap 0 P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val))))
 def E7 : Prop := (SubOk P.nb P.kap P.K qT.1.val qA.1.val ∧ SubOk P.nb P.kap P.K qT.2.val qA.2.val ∧ qA.1 ≠ qT.1 ∧ AddOk P.nb P.kap P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val) ∧ AddOk P.nb P.kap P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val)) ∧ SquareSubExact P.sg P.t P.nb P.kap P.K P.gw P.hw P.rr (affL P.nb P.kap P.K qA.1.val qA.2.val qT.1.val qT.2.val) (wrapVal P.nb P.kap 0 P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val))) ∧ (squareSubVal P.sg P.t P.nb P.kap P.K P.gw P.hw P.rr (affL P.nb P.kap P.K qA.1.val qA.2.val qT.1.val qT.2.val) (wrapVal P.nb P.kap 0 P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val)))) < (2 ^ P.nb - P.K)) ∧ ¬ wrapOk P.nb P.kap P.del 0 P.K (((2 ^ P.nb - P.K) - R) % (2 ^ P.nb - P.K)) (squareSubVal P.sg P.t P.nb P.kap P.K P.gw P.hw P.rr (affL P.nb P.kap P.K qA.1.val qA.2.val qT.1.val qT.2.val) (wrapVal P.nb P.kap 0 P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val))))
@@ -443,7 +456,8 @@ def E13 : Prop := ((SubOk P.nb P.kap P.K qT.1.val qA.1.val ∧ SubOk P.nb P.kap 
 def E14 : Prop := ((SubOk P.nb P.kap P.K qT.1.val qA.1.val ∧ SubOk P.nb P.kap P.K qT.2.val qA.2.val ∧ qA.1 ≠ qT.1 ∧ AddOk P.nb P.kap P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val) ∧ AddOk P.nb P.kap P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val)) ∧ SquareSubExact P.sg P.t P.nb P.kap P.K P.gw P.hw P.rr (affL P.nb P.kap P.K qA.1.val qA.2.val qT.1.val qT.2.val) (wrapVal P.nb P.kap 0 P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val))) ∧ (squareSubVal P.sg P.t P.nb P.kap P.K P.gw P.hw P.rr (affL P.nb P.kap P.K qA.1.val qA.2.val qT.1.val qT.2.val) (wrapVal P.nb P.kap 0 P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val)))) < (2 ^ P.nb - P.K)) ∧ AddOk P.nb P.kap P.K (((2 ^ P.nb - P.K) - R) % (2 ^ P.nb - P.K)) (squareSubVal P.sg P.t P.nb P.kap P.K P.gw P.hw P.rr (affL P.nb P.kap P.K qA.1.val qA.2.val qT.1.val qT.2.val) (wrapVal P.nb P.kap 0 P.K (3 * qT.1.val % (2 ^ P.nb - P.K)) (wrapVal P.nb P.kap 0 P.K R (subVal P.nb P.kap P.K qT.1.val qA.1.val))))) ∧ SubOk P.nb P.kap P.K qT.1.val (affX5 P.nb P.kap P.K P.gw P.hw P.rr P.sg P.t qA.1.val qA.2.val qT.1.val qT.2.val (3 * qT.1.val % (2 ^ P.nb - P.K)) R (((2 ^ P.nb - P.K) - R) % (2 ^ P.nb - P.K))) ∧ ¬ NegOk P.nb P.kap P.tau P.K (subVal P.nb P.kap P.K qT.1.val (affX5 P.nb P.kap P.K P.gw P.hw P.rr P.sg P.t qA.1.val qA.2.val qT.1.val qT.2.val (3 * qT.1.val % (2 ^ P.nb - P.K)) R (((2 ^ P.nb - P.K) - R) % (2 ^ P.nb - P.K))))
 
 /-- **A window that fails fails at one of its sites.** -/
-theorem sites_of_not_winOk [Fact (2 ^ P.nb - P.K).Prime] (h : ¬ WinOk P qA.1.val qA.2.val qT.1.val qT.2.val R) :
+theorem sites_of_not_winOk [Fact (2 ^ P.nb - P.K).Prime]
+    (h : ¬ WinOk P qA.1.val qA.2.val qT.1.val qT.2.val R) :
     E0 P qA qT ∨ E1 P qA qT ∨ E2 P qA qT ∨ ED P qA qT ∨ E4 P qA qT R ∨ E5 P qA qT R ∨
       E6 P qA qT R ∨ EQ P qA qT R ∨ E9 P qA qT R ∨ E7 P qA qT R ∨ EM P qA qT R ∨
       E12 P qA qT R ∨ E13 P qA qT R ∨ E14 P qA qT R := by

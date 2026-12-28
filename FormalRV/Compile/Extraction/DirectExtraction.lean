@@ -4,12 +4,12 @@ import FormalRV.Compile.Code.CodeInterpretation
 /-!
 # Validation of direct single-block CSS extraction followed by decode
 
-This module validates the complete input and output of a direct single-block CSS extraction followed by
-decode (`Request`, `read`, `check`). It binds the executable QEC source, the declared code, every extraction
-round and the exact decoder records to the entire supplied system trace (`checked_input`,
-`every_round_measures_input`, `checked_decoder_after`, `decoder_records`). It proves per-check observables,
-not a full noisy channel or correctness of every Rules2 branch. Resource admission must concern this same
-trace.
+This module validates the complete input and output of a direct single-block CSS extraction followed
+by decode (`Request`, `read`, `check`). It binds the executable QEC source, the declared code, every
+extraction round and the exact decoder records to the entire supplied system trace (`checked_input`,
+`every_round_measures_input`, `checked_decoder_after`, `decoder_records`). It proves per-check
+observables, not a full noisy channel or correctness of every Rules2 branch. Resource admission must
+concern this same trace.
 -/
 
 namespace FormalRV.Compile.DirectExtraction
@@ -107,7 +107,7 @@ theorem decoder_writes {env : String → Nat} {request : Request} {decoder : Sys
   | none => simp [decoderMatches, found] at accepted
   | some rounds =>
       simp only [decoderMatches, found, Option.any_some, Bool.and_eq_true] at accepted
-      simpa using! accepted.1.1.2
+      simpa using accepted.1.1.2
 
 #verify_clean decoder_writes
 
@@ -171,7 +171,7 @@ theorem checked_decoder_after {source : File} {declared : CodeBlock}
   | none => simp [check, found] at accepted
   | some request =>
       simp only [check, found, Bool.and_eq_true, decide_eq_true_eq] at accepted
-      simpa only [List.all_eq_true, decide_eq_true_eq] using! accepted.1.2
+      simpa only [List.all_eq_true, decide_eq_true_eq] using accepted.1.2
 
 #verify_clean read_exact
 #verify_clean checked_input

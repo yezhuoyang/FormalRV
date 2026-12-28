@@ -60,8 +60,8 @@ def VLeaf.fv : VLeaf → List String
       opsFv [.data a, .data b, .data c] ++ (cczPorts us ns).flatMap (·.freeVars []) ++
         (cczRecords us ns).flatMap (·.idx.freeVars [])
   | .toffoli a b t pre x₁ us ns x₂ post =>
-      opsFv [.data a, .data b, .data t] ++ (toffPorts pre x₁ us ns x₂ post).flatMap (·.freeVars []) ++
-        (toffRecords pre x₁ us ns x₂ post).flatMap (·.idx.freeVars [])
+      opsFv [.data a, .data b, .data t] ++ (toffPorts pre x₁ us ns x₂ post).flatMap
+        (·.freeVars []) ++ (toffRecords pre x₁ us ns x₂ post).flatMap (·.idx.freeVars [])
 
 /-- The names a VQEC program reads, bound loop binders excepted. -/
 def vfv : VProg → List String
@@ -139,8 +139,8 @@ theorem CtxAgree.pred {xs : List String} {c1 c2 : VContext} (h : CtxAgree xs c1 
       simp only [GPred.eval,
         hc c (fun x hx ↦ by simp [GPred.freeVars, hx]),
         hc n (fun x hx ↦ by simp [GPred.freeVars, hx])]
-  | isZero e => simp only [GPred.eval, hc e (fun x hx ↦ by simpa [GPred.freeVars] using! hx)]
-  | nonzero e => simp only [GPred.eval, hc e (fun x hx ↦ by simpa [GPred.freeVars] using! hx)]
+  | isZero e => simp only [GPred.eval, hc e (fun x hx ↦ by simpa [GPred.freeVars] using hx)]
+  | nonzero e => simp only [GPred.eval, hc e (fun x hx ↦ by simpa [GPred.freeVars] using hx)]
 
 theorem CtxAgree.bind {xs : List String} {c1 c2 : VContext} (h : CtxAgree xs c1 c2) (v : String)
     (n : Nat) (ys : List String) (hys : ∀ x ∈ ys, x ≠ v → x ∈ xs) :
@@ -207,8 +207,8 @@ theorem fusedHLeaves_fv (c t : FormalRV.QParamQEC.Syntax.LFactor) (h₁ p h₂ :
     simp only [opsFv, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.mem_append] at hx ⊢
     exact Or.inr hx
   have htx : ∀ x, x ∈ opsFv [.data t.asX] → x ∈ opsFv [.data c, .data t] := fun x hx ↦ by
-    simp only [opsFv, Operand.fv, FormalRV.QParamQEC.Syntax.LFactor.asX, List.flatMap_cons, List.flatMap_nil,
-      List.append_nil, List.mem_append] at hx ⊢
+    simp only [opsFv, Operand.fv, FormalRV.QParamQEC.Syntax.LFactor.asX, List.flatMap_cons,
+      List.flatMap_nil, List.append_nil, List.mem_append] at hx ⊢
     exact Or.inr hx
   have hct : ∀ x, x ∈ opsFv [.data c, .data t.asX] → x ∈ opsFv [.data c, .data t] := fun x hx ↦ by
     simpa only [opsFv, Operand.fv, FormalRV.QParamQEC.Syntax.LFactor.asX] using! hx
@@ -546,7 +546,8 @@ theorem get_append_key (x : String) :
       ScalarEnv.get (pre ++ e1) x = ScalarEnv.get (pre ++ e2) x
   | [], _, _, h => by simp at h
   | p :: pre, e1, e2, h => by
-      rw [List.cons_append, List.cons_append, Symbolic.ScalarEnv.get_cons, Symbolic.ScalarEnv.get_cons]
+      rw [List.cons_append, List.cons_append, Symbolic.ScalarEnv.get_cons,
+        Symbolic.ScalarEnv.get_cons]
       split_ifs with hp
       · rfl
       · simp only [List.map_cons, List.mem_cons] at h
@@ -560,7 +561,8 @@ theorem called_agree (R : String → List String) {c1 c2 : VContext} (vg : VGadg
     (hclosed : (∀ x ∈ vfv vg.body, x ∈ vg.params ∨ x = rvDatabase ∨ x ∈ R vg.name) ∧
       ∀ x ∈ vbelow R vg.body, x ∈ R vg.name)
     (hlen : vg.params.length = args.length) :
-    CtxAgree (vfv vg.body ++ vbelow R vg.body) (c1.called vg args base) (c2.called vg args base) := by
+    CtxAgree (vfv vg.body ++ vbelow R vg.body) (c1.called vg args base)
+    (c2.called vg args base) := by
   have hargs : args.map c1.eval = args.map c2.eval := by
     apply List.map_congr_left
     intro e he
@@ -585,7 +587,7 @@ theorem called_agree (R : String → List String) {c1 c2 : VContext} (vg : VGadg
 
 theorem find_name {vgs : List VGadget} {g : String} {vg : VGadget}
     (h : vgs.find? (fun vg ↦ vg.name == g) = some vg) : vg.name = g := by
-  simpa using! List.find?_some h
+  simpa using List.find?_some h
 
 /-- The context a callee runs in under the target's static scope: its formals over the
 program's globals `P`. -/

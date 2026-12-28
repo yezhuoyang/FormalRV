@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupCells
 # Names used by a coherent consumer of the lookup row
 
 This module defines the names a coherent consumer of the lookup row uses: the looked-up output word
-`output`, the amplitude-extended context `ampCtx`, and the released record band `released`, owned on entry
-and unnamed on exit (`mem_released`). `state_spectator` shows that the lookup's state leaves every wire
-outside the owned bands to the spectator. With the row at spectator scope a coherent consumer applies the
-row directly at the collected amplitude, so nothing here polarizes.
+`output`, the amplitude-extended context `ampCtx`, and the released record band `released`, owned on
+entry and unnamed on exit (`mem_released`). `state_spectator` shows that the lookup's state leaves
+every wire outside the owned bands to the spectator. With the row at spectator scope a coherent
+consumer applies the row directly at the collected amplitude, so nothing here polarizes.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLookupCoherentUse
 
@@ -36,7 +34,7 @@ theorem state_spectator (v : String → Nat) (a y q : Nat) (hq : q ∉ owned v t
       (∀ j < records v, q ≠ v "cb" + j) := by
     simpa only [owned, ite_true, List.mem_append, strideWires, List.mem_map,
       List.mem_range, Nat.one_mul, not_or, not_exists, not_and, ne_eq, eq_comm,
-      and_assoc] using! hq
+      and_assoc] using hq
   exact state_off v a y q hs.2.1 hs.1
 
 /-- the record band the release measures: owned on entry, unnamed on exit -/

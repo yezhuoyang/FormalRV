@@ -6,8 +6,8 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MulRwCall
 
 This module states the `requires` of the runway multiplication `gMultiplicationRwLoaded` over values
 (`RMGeom`), derives each pass's `requires` at its record base (`rm_maGeom`) and converts between the
-parsed `requires` and the geometry (`rm_reqGeom`, `rm_req`). It proves the parsed call and its row from
-the two passes' rows (`rm_parsedCall`) and reads the row's marginal action from the row alone
+parsed `requires` and the geometry (`rm_reqGeom`, `rm_req`). It proves the parsed call and its row
+from the two passes' rows (`rm_parsedCall`) and reads the row's marginal action from the row alone
 (`rm_rowAction`).
 
 Its declarations that read no program are in
@@ -15,7 +15,6 @@ Its declarations that read no program are in
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gMultiplicationRwLoaded` with runways: requires, parsed call, row action -/
 
@@ -111,7 +110,8 @@ theorem rm_reqGeom (F : Nat) (c : Ctx)
       (v _ _ _ (hc.get "eBase" eb) _) h7,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "eBase" eb) _)
       (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "eWin" ew) _)
-        (evalF_lit_any _ _ _ _)) (v _ _ _ (hc.get "wExp" wE) _))) (v _ _ _ (hc.get "ctrl" ctrl) _) h8,
+        (evalF_lit_any _ _ _ _)) (v _ _ _ (hc.get "wExp" wE) _))) (v _ _ _ (hc.get "ctrl" ctrl) _)
+        h8,
     lt_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrl" ctrl) _) (v _ _ _ (hc.get "dim" dim) _) h9,
     lt_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrl" ctrl) _) (v _ _ _ (hc.get "cb" cb) _) h10,
     le_of_holds _ _ _ _ _ _ _ (rmHI_value (F + 4) c hc) (v _ _ _ (hc.get "dim" dim) _) h11, hb,

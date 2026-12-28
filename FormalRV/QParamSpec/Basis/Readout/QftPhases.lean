@@ -5,13 +5,13 @@ import FormalRV.QPE.QPE
 /-!
 # Inverse-QFT phases and bit reversal
 
-The bit reversal `revN` (`revBitsN_eq_fb`, `testBit_revN`) and the low-bit xor `xorLow`, in namespace
-`FormalRV.QParamSpec.CorpusShor`; and, in namespace `FormalRV.QParamSpec.QftInv`, the phase
-`ph a m = e^{-2πi·a/2^m}` with its laws (`ph_add`, `ph_turn`, `ph_shift`, `ph_double`, `ph_half`),
-one controlled-rotation rung of the inverse QFT (`rungCell`), the bit calculus of a band value
-`y + 2^i * W` (`tb_lo`, `tb_hi`, `tb_band`) and the recursion `revN_succ`. The inverse-QFT ladder
-(`IQFTLadder`), the semiclassical readout kernel and the full-state inverse-QFT amplitudes are stated
-with them.
+The bit reversal `revN` (`revBitsN_eq_fb`, `testBit_revN`) and the low-bit xor `xorLow`, in
+namespace `FormalRV.QParamSpec.CorpusShor`; and, in namespace `FormalRV.QParamSpec.QftInv`, the
+phase `ph a m = e^{-2πi·a/2^m}` with its laws (`ph_add`, `ph_turn`, `ph_shift`, `ph_double`,
+`ph_half`), one controlled-rotation rung of the inverse QFT (`rungCell`), the bit calculus of a band
+value `y + 2^i * W` (`tb_lo`, `tb_hi`, `tb_band`) and the recursion `revN_succ`. The inverse-QFT
+ladder (`IQFTLadder`), the semiclassical readout kernel and the full-state inverse-QFT amplitudes
+are stated with them.
 -/
 
 namespace FormalRV.QParamSpec.CorpusShor

@@ -4,10 +4,10 @@ import FormalRV.Examples.Lookup.GadgetSpec.ReleaseControl
 # Lookup spec: the X-basis release at the demo point
 
 This part proves the parts of the coherent-load argument that hold of the shipped program at the
-demo point. `demoCom_is_the_lowering` and `demo_release_is_measStep` pin the lowering and its release
-by `rfl`, `demoRelease_records_into_a_private_slot` and `LookupW_constrains_the_record_band` place the
-record slot above the qubit footprint, `demoPrefix_transports_the_superposition` carries the address
-superposition through the reversible prefix, and `demoLab5_is_the_AND` and
+demo point. `demoCom_is_the_lowering` and `demo_release_is_measStep` pin the lowering and its
+release by `rfl`, `demoRelease_records_into_a_private_slot` and `LookupW_constrains_the_record_band`
+place the record slot above the qubit footprint, `demoPrefix_transports_the_superposition` carries
+the address superposition through the reversible prefix, and `demoLab5_is_the_AND` and
 `demoLab5_released_is_the_load` show the released label is the ideal load. `lookup_S_stands_open`
 records what remains of `S`.
 -/
@@ -302,15 +302,15 @@ theorem demoLab5_released_is_the_load (f : Nat → Bool) (hf1 : f 1 = false) (hf
   · funext w
     match w with
     | 0 => simp [demoLab5, demoLab4, demoLab3, demoLab2, demoLab1, demoLab0, writeAddr, update,
-             loadAt, setBit, xorWord, wordBitAt, posAt, demoTbl, hf1, hf3]
-    | 1 => simp [demoLab5, demoLab4, demoLab3, demoLab2, demoLab1, demoLab0, writeAddr, update,
-             loadAt, setBit, xorWord, wordBitAt, posAt, demoTbl, hf1, hf3]
+             loadAt, setBit, xorWord, wordBitAt, posAt]
+    | 1 => simp [writeAddr, update,
+             loadAt, setBit, xorWord, wordBitAt, posAt, hf1]
     | 2 => simp [demoLab5, demoLab4, demoLab3, demoLab2, demoLab1, demoLab0, writeAddr, update,
              loadAt, setBit, xorWord, wordBitAt, posAt, demoTbl, hf1, hf3]
     | 3 => simp [demoLab5, demoLab4, demoLab3, demoLab2, demoLab1, demoLab0, writeAddr, update,
-             loadAt, setBit, xorWord, wordBitAt, posAt, demoTbl, hf1, hf3]
+             loadAt, setBit, hf3]
     | (n+4) => simp [demoLab5, demoLab4, demoLab3, demoLab2, demoLab1, demoLab0, writeAddr, update,
-             loadAt, setBit, xorWord, wordBitAt, posAt, demoTbl, hf1, hf3]
+             loadAt, setBit, xorWord, wordBitAt, posAt]
 
 /-! #### §10a-ter-bis. `S` at the demo point: what is claimed and what is missing
 

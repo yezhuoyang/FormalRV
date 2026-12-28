@@ -4,16 +4,17 @@ import FormalRV.Core.PadAction
 /-!
 # Control-compiler surface for `BaseUCom` and `BaseCom`
 
-This module organizes the control compiler `BaseUCom.control` (defined in `Core/UnitaryOps.lean`), which
-witnesses that the base alphabet `{R, CNOT}` is closed under adding one control, and adds the syntactic
-pieces around it. It defines the wire footprint `UCom.support` with the bridge `not_mem_support_iff_is_fresh`
-to the `is_fresh` hypothesis of the adequacy theorem `SQIRPort.uc_eval_control_eq_proj_decomp`, proves the
-anti-vacuity facts `control_X_ne_X` and `control_CNOT_eq_CCX`, and gives the falsification witness
-`control_formula_fails_on_support_wire`: with the control on a support wire the projector formula is false,
-so freshness is load-bearing. It then defines the `Com`-level compile `Com.control?` (per-leaf `control`
-guarded by `c ∉ u.support`, `cskip ↦ cskip`, `meas` refused) with `Com.leafWires`, `Com.LeafWT` and the
-support lemmas `support_control_subset` and `Com.leafWires_control?`; the adequacy proofs live outside
-`Core`, in `QPE/ControlCompileAdequacy.lean` and `QPE/ControlCompileChannel.lean`.
+This module organizes the control compiler `BaseUCom.control` (defined in `Core/UnitaryOps.lean`),
+which witnesses that the base alphabet `{R, CNOT}` is closed under adding one control, and adds the
+syntactic pieces around it. It defines the wire footprint `UCom.support` with the bridge
+`not_mem_support_iff_is_fresh` to the `is_fresh` hypothesis of the adequacy theorem
+`SQIRPort.uc_eval_control_eq_proj_decomp`, proves the anti-vacuity facts `control_X_ne_X` and
+`control_CNOT_eq_CCX`, and gives the falsification witness `control_formula_fails_on_support_wire`:
+with the control on a support wire the projector formula is false, so freshness is load-bearing. It
+then defines the `Com`-level compile `Com.control?` (per-leaf `control` guarded by `c ∉ u.support`,
+`cskip ↦ cskip`, `meas` refused) with `Com.leafWires`, `Com.LeafWT` and the support lemmas
+`support_control_subset` and `Com.leafWires_control?`; the adequacy proofs live outside `Core`, in
+`QPE/ControlCompileAdequacy.lean` and `QPE/ControlCompileChannel.lean`.
 
 ## The compiler being organized
 
@@ -396,21 +397,21 @@ theorem Com.leafWires_control? {dim : Nat} (c : Nat) :
         have : C' = Com.embedU (control c u) := (Option.some.inj h).symm
         subst this
         rcases support_control_subset c u w hw with h' | h'
-        · exact Or.inl ⟨h', by simpa using! UCom.support_ne_nil u⟩
-        · exact Or.inr (by simpa using! h')
+        · exact Or.inl ⟨h', by simpa using UCom.support_ne_nil u⟩
+        · exact Or.inr (by simpa using h')
   | useq a b iha ihb =>
       intro C' h w hw
       obtain ⟨a', b', ha, hb, rfl⟩ := Com.control?_useq_inv c h
-      rcases List.mem_append.mp (by simpa using! hw) with h' | h'
+      rcases List.mem_append.mp (by simpa using hw) with h' | h'
       · rcases iha a' ha w h' with ⟨rfl, hne⟩ | hmem
         · refine Or.inl ⟨rfl, ?_⟩
           intro hnil
-          exact hne (List.append_eq_nil_iff.mp (by simpa using! hnil)).1
+          exact hne (List.append_eq_nil_iff.mp (by simpa using hnil)).1
         · exact Or.inr (by simp [hmem])
       · rcases ihb b' hb w h' with ⟨rfl, hne⟩ | hmem
         · refine Or.inl ⟨rfl, ?_⟩
           intro hnil
-          exact hne (List.append_eq_nil_iff.mp (by simpa using! hnil)).2
+          exact hne (List.append_eq_nil_iff.mp (by simpa using hnil)).2
         · exact Or.inr (by simp [hmem])
   | meas n a b _ _ => intro C' h; exact absurd h (by simp)
 

@@ -4,18 +4,17 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.RunwayAdd
 /-!
 # Full-state row of `gRunwayAdd` from its `relocAdder` rows
 
-This module parses the `gRunwayAdd` gadget of `GE2021.prog` and proves its row from `relocAdder` rows
-only. Piece `k` adds the addend slot `[outBase + k*(pieceLen+1), +pieceLen)` of the shared lookup-output
-area into its accumulator band through one `relocAdder` call; the row clears every slot's carry and ends
-with the runway prefix holding every piece's sum (`rw_loop`). The size defines are pinned to the
-canonical table's text, and the row is `rwa_parsedCall`.
+This module parses the `gRunwayAdd` gadget of `GE2021.prog` and proves its row from `relocAdder`
+rows only. Piece `k` adds the addend slot `[outBase + k*(pieceLen+1), +pieceLen)` of the shared
+lookup-output area into its accumulator band through one `relocAdder` call; the row clears every
+slot's carry and ends with the runway prefix holding every piece's sum (`rw_loop`). The size defines
+are pinned to the canonical table's text, and the row is `rwa_parsedCall`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.RunwayAdd`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gRunwayAdd` from its `relocAdder` rows only
 
@@ -66,7 +65,7 @@ theorem rw_carry {P L ob k : Nat} (hk : k < P) (z : Nat) :
     subst hj0
     rw [show ob + k * (L + 1) + L + 0 = ob + L + (L + 1) * k by ring, rwClearN,
       setRegSN_at (Nat.succ_pos L) hk, Nat.zero_testBit]
-    all_goals decide
+    decide
   · simp [hj]
 
 theorem rw_clean {P L rb ob k w : Nat} (hob : rb + P * L ≤ ob) (hk : k < P)
@@ -93,8 +92,8 @@ theorem rw_loop {dim P L rb ob : Nat} (hL : 0 < L) (hob : rb + P * L ≤ ob)
   have hloop := PairAction.rangeOn Cm (rwStepO L rb ob) (rwClearN P L ob) P
     (fun k hk ↦ (((hcells k hk).precomp (rwClearN P L ob)
       (fun z hz ↦ rwClear_lt hz hfit)).congr_inp (inp' := rwClearN P L ob)
-        (fun z _ ↦ by beta_reduce; rw [rw_carry hk])).congr
-      (fun z _ ↦ by beta_reduce; rw [rw_carry hk]; rfl))
+        (fun z _ ↦ by rw [rw_carry hk])).congr
+      (fun z _ ↦ by rw [rw_carry hk]; rfl))
     (fun z hz ↦ rwClear_lt hz hfit)
     (fun z ↦ setRegSN_idem _ _ _ _ _ (Nat.succ_pos L))
     (fun k z hk hz ↦ by

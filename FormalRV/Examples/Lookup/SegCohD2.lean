@@ -3,21 +3,20 @@ import FormalRV.Examples.Lookup.ListDriver
 /-!
 # The `unaryQROMSegCoh` row at `d = 2`: the lowering and the bounded reduction
 
-This module pins the channel `lkSegC` of `Lookup.prog`'s `unaryQROMSegCoh` block at `d = 2` to the block's
-own total lowering (`lkSeg_lowering_is_total`, `lkSegC_is_the_lowering`). It shows that the run hypothesis
-of `lkSeg_row_at_d2_of_run`, taken over all `y` and `u`, has no model: the one-wire control band makes the
-input state equal at `u = 0` and `u = 2` (`lkSeg_inVec_collides_u0_u2`) while the targets differ
-(`lkSeg_outVec_differs_u0_u2`), so `lkSeg_run_hypothesis_is_unsatisfiable` derives `False`. It proves the
-corrected reduction `lkSeg_row_at_d2_of_run_bounded`, whose hypothesis ranges only over the binder bounds
-`y < 4` and `u < 2`, and states the remaining obligation `lkSegResidual` against `lkSegC`, which closes
-the row by `lkSeg_row_at_d2_of_residual`.
+This module pins the channel `lkSegC` of `Lookup.prog`'s `unaryQROMSegCoh` block at `d = 2` to the
+block's own total lowering (`lkSeg_lowering_is_total`, `lkSegC_is_the_lowering`). It shows that the
+run hypothesis of `lkSeg_row_at_d2_of_run`, taken over all `y` and `u`, has no model: the one-wire
+control band makes the input state equal at `u = 0` and `u = 2` (`lkSeg_inVec_collides_u0_u2`) while
+the targets differ (`lkSeg_outVec_differs_u0_u2`), so `lkSeg_run_hypothesis_is_unsatisfiable`
+derives `False`. It proves the corrected reduction `lkSeg_row_at_d2_of_run_bounded`, whose
+hypothesis ranges only over the binder bounds `y < 4` and `u < 2`, and states the remaining
+obligation `lkSegResidual` against `lkSegC`, which closes the row by `lkSeg_row_at_d2_of_residual`.
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.unusedSimpArgs false
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 800000
 
@@ -82,22 +81,22 @@ theorem inVec_eq (jy ju : Nat) (g : ℕ → ℂ) :
   rw [inVec, Assertion.toVec, lkSegPre_ket]
 
 /-- **The input state is the same at `u = 0` and at `u = 2`.**  `|u⟩_q[ctlW]` is a one-wire
-    band, so `writeBits` writes `Nat.testBit u 0` and nothing else — and `testBit 0 0 = testBit 2 0`.
-    This is the half of the refutation that does the work: the hypothesis of
-    `lkSeg_row_at_d2_of_run` fixes `c_eval C` on this one vector twice, with two different
-    right-hand sides. -/
+    band, so `writeBits` writes `Nat.testBit u 0` and nothing else — and
+    `testBit 0 0 = testBit 2 0`. This is the half of the refutation that does the work: the
+    hypothesis of `lkSeg_row_at_d2_of_run` fixes `c_eval C` on this one vector twice, with two
+    different right-hand sides. -/
 theorem lkSeg_inVec_collides_u0_u2 (jy : Nat) (g : ℕ → ℂ) : inVec jy 0 g = inVec jy 2 g := by
   rw [inVec_eq, inVec_eq]
   unfold Ket.toVec
   simp [lkSegPreKet, ctxAt, ctx2, Ctx.withVar, Ket.denote, Writer.denote, Band.wires,
-    SExpr.evalF, Ctx.lookupVar, Ctx.lookupAmp, toN, toI, writeBits, setAt]
+    SExpr.evalF, Ctx.lookupVar, Ctx.lookupAmp, toN, toI, writeBits]
 
 /-- …and the same at `u = 1` vs `u = 3`. -/
 theorem lkSeg_inVec_collides_u1_u3 (jy : Nat) (g : ℕ → ℂ) : inVec jy 1 g = inVec jy 3 g := by
   rw [inVec_eq, inVec_eq]
   unfold Ket.toVec
   simp [lkSegPreKet, ctxAt, ctx2, Ctx.withVar, Ket.denote, Writer.denote, Band.wires,
-    SExpr.evalF, Ctx.lookupVar, Ctx.lookupAmp, toN, toI, writeBits, setAt]
+    SExpr.evalF, Ctx.lookupVar, Ctx.lookupAmp, toN, toI, writeBits]
 
 /-- **The consequence, as one line.**  Any `C` satisfying `lkSeg_row_at_d2_of_run`'s hypothesis
     must send one input to two right-hand sides.  So the hypothesis is satisfiable if and only if
@@ -122,7 +121,8 @@ bounds away.  Keeping them costs two `rfl`-shaped arithmetic facts and buys a hy
 not refuted by §2. -/
 
 /-- the `y` binder's bound, evaluated at `ctx2`. -/
-theorem lkSeg_ybound : toN (SExpr.evalF lkDefs 64 ctx2 ((SExpr.lit 2).pow (SExpr.var "W"))) = 4 := by
+theorem lkSeg_ybound : toN (SExpr.evalF lkDefs 64 ctx2 ((SExpr.lit 2).pow (SExpr.var "W"))) =
+    4 := by
   simp [ctx2, SExpr.evalF, Ctx.lookupVar, toN, toI]
   norm_num
 
@@ -168,18 +168,18 @@ theorem outVec_u0_entry (g : ℕ → ℂ) : outVec 0 0 g 0 0 = g 0 := by
   unfold outVec Ket.toVec
   simp [lkSegKet, ctxAt, ctx2, Ctx.withVar, Ket.denote, Writer.denote, Band.wires,
     SExpr.evalF, Ctx.lookupVar, Ctx.lookupArr, Ctx.lookupAmp, toN, toI, writeBits, setAt,
-    find_bit, find_xorLow, cmpHolds, f_to_vec, basis_vector, funbool_to_nat, four, four_nat,
+    find_bit, find_xorLow, cmpHolds, f_to_vec, basis_vector, funbool_to_nat, four_nat,
     List.range_succ, List.sum_cons, List.sum_nil, Matrix.add_apply, Matrix.smul_apply,
-    Matrix.zero_apply, Nat.testBit]
+    Nat.testBit]
 
 /-- …and at `u = 2` it is zero, because `xorLow(2, 0, 2*T[k]) = 2` puts wire 5 at `|1⟩`. -/
 theorem outVec_u2_entry (g : ℕ → ℂ) : outVec 0 2 g 0 0 = 0 := by
   unfold outVec Ket.toVec
   simp [lkSegKet, ctxAt, ctx2, Ctx.withVar, Ket.denote, Writer.denote, Band.wires,
     SExpr.evalF, Ctx.lookupVar, Ctx.lookupArr, Ctx.lookupAmp, toN, toI, writeBits, setAt,
-    find_bit, find_xorLow, cmpHolds, f_to_vec, basis_vector, funbool_to_nat, four, four_nat,
+    find_bit, find_xorLow, cmpHolds, f_to_vec, basis_vector, funbool_to_nat, four_nat,
     List.range_succ, List.sum_cons, List.sum_nil, Matrix.add_apply, Matrix.smul_apply,
-    Matrix.zero_apply, Nat.testBit]
+    Nat.testBit]
   intro _ h2
   norm_num [Nat.shiftRight_eq_div_pow, show Nat.xor 0 1 = 1 from rfl,
     show ((2 : ℤ)).toNat = 2 from rfl] at h2
@@ -243,7 +243,7 @@ theorem outVec_supp0 (g : ℕ → ℂ) (w : Nat) (hw : w = 7 ∨ w = 8 ∨ w = 9
     refine proj_false_on_denote_sum 10 _ (by norm_num) _ ?_
     simp [lkSegKet, ctxAt, ctx2, Ctx.withVar, Ket.denote, Writer.denote, Band.wires,
       SExpr.evalF, Ctx.lookupVar, Ctx.lookupArr, Ctx.lookupAmp, toN, toI, writeBits, setAt,
-      find_bit, find_xorLow, cmpHolds, four, List.range_succ, Nat.testBit]
+      find_bit, find_xorLow, cmpHolds, List.range_succ, Nat.testBit]
 
 theorem outVec_supp2 (g : ℕ → ℂ) (w : Nat) (hw : w = 7 ∨ w = 8 ∨ w = 9) :
     BaseUCom.proj w 10 false * outVec 0 2 g = outVec 0 2 g := by
@@ -252,7 +252,7 @@ theorem outVec_supp2 (g : ℕ → ℂ) (w : Nat) (hw : w = 7 ∨ w = 8 ∨ w = 9
     refine proj_false_on_denote_sum 10 _ (by norm_num) _ ?_
     simp [lkSegKet, ctxAt, ctx2, Ctx.withVar, Ket.denote, Writer.denote, Band.wires,
       SExpr.evalF, Ctx.lookupVar, Ctx.lookupArr, Ctx.lookupAmp, toN, toI, writeBits, setAt,
-      find_bit, find_xorLow, cmpHolds, four, List.range_succ, Nat.testBit]
+      find_bit, find_xorLow, cmpHolds, List.range_succ, Nat.testBit]
 
 theorem outVec_forget (ju : Nat) (g : ℕ → ℂ)
     (hs : ∀ w, w = 7 ∨ w = 8 ∨ w = 9 → BaseUCom.proj w 10 false * outVec 0 ju g = outVec 0 ju g) :

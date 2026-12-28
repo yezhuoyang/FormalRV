@@ -6,27 +6,26 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 /-!
 # The calls of `abOnePrime`, lowered in the program's gadget table
 
-This module lowers five of the calls of `abOnePrime` in the program's gadget table `abGadgets`, each at
-any argument expressions that evaluate to the callee's values. `Swap` (`swap_call_lower`) and `Loop4Call`
-(`gLoop4_lower`) lower the other two kinds of call.
+This module lowers five of the calls of `abOnePrime` in the program's gadget table `abGadgets`, each
+at any argument expressions that evaluate to the callee's values. `Swap` (`swap_call_lower`) and
+`Loop4Call` (`gLoop4_lower`) lower the other two kinds of call.
 
 - `reduce_call_lower`, `unreduce_call_lower`: the calls of `abReduce` and `abUnreduce` lower, at the
-  program's array environment, to `Reduce.command` and `Unreduce.command`. `Reduce.abReduce_lower` and
-  `Unreduce.abUnreduce_lower` lower the two calls at literal arguments and the empty array environment.
-  A call elaborates as the call at its arguments' values (`call_at_values`), and the gadgets the two calls
-  reach, `abR2`, read no table (`abR2_closed`), so they lower alike under every array environment
-  (`ArrFreeLower.lower_congr`).
-- `gLoop1_lower`, `gLoop3_lower`, `gUnloop3_lower`: the calls of the first, the third and the reverse
-  third loop lower to Gidney2025's commands. These gadgets are taken from `Gidney2025.prog`, so their
-  calls elaborate as in Gidney2025's table (`g25_call_elab`), where that audit lowers them.
+  program's array environment, to `Reduce.command` and `Unreduce.command`. `Reduce.abReduce_lower`
+  and `Unreduce.abUnreduce_lower` lower the two calls at literal arguments and the empty array
+  environment. A call elaborates as the call at its arguments' values (`call_at_values`), and the
+  gadgets the two calls reach, `abR2`, read no table (`abR2_closed`), so they lower alike under
+  every array environment (`ArrFreeLower.lower_congr`).
+- `gLoop1_lower`, `gLoop3_lower`, `gUnloop3_lower`: the calls of the first, the third and the
+  reverse third loop lower to Gidney2025's commands. These gadgets are taken from `Gidney2025.prog`,
+  so their calls elaborate as in Gidney2025's table (`g25_call_elab`), where that audit lowers them.
 
-It follows Gidney2025's `OnePrimeRow/OnePrimeLower1` (`R2`, `call_lits`, `loop2_lower`, `unloop2_lower`,
-`loop3_lower`). `LowerUnit` composes these lowerings into the lowering of the `abOnePrime` call.
+It follows Gidney2025's `OnePrimeRow/OnePrimeLower1` (`R2`, `call_lits`, `loop2_lower`,
+`unloop2_lower`, `loop3_lower`). `LowerUnit` composes these lowerings into the lowering of the
+`abOnePrime` call.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
@@ -65,7 +64,8 @@ theorem call_at_values (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEn
 /-! ### The reduction of the exponent and its inverse -/
 
 /-- the gadgets the calls of `abReduce` and `abUnreduce` reach -/
-def abR2 : List String := ["abReduce", "abUnreduce", "gLoop2Step", "gUnloop2Step", "addConstNoCarry",
+def abR2 : List String :=
+  ["abReduce", "abUnreduce", "gLoop2Step", "gUnloop2Step", "addConstNoCarry",
   "conditionalAddPNC", "prepConst", "gidneyAddNoCarry", "prepMaskedP", "gidneyForwardProp",
   "finalCxCascade", "gidneyMeasInteriorRev", "gidneyMeasFirstRev", "gidneyInterior",
   "gidneyFirst"]

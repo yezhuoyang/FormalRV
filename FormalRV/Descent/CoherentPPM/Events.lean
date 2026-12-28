@@ -86,10 +86,12 @@ def QParamPPMAST.eventsStep (genv : PPMGadgetEnv)
   | .gate g      => (gateRots (g.eval env aenv off)).map (fun r => .rot (ofRot r))
   | .rot r       => [.rot (r.eval env aenv off)]
   | .meas q c    => [.meas (off + q.eval env aenv) (c.eval env aenv)]
-  | .measP P dst => [.measP ((P.map (fun f => (⟨f.reg.offset off ancBase + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
-                              (fun a b => a.qubit ≤ b.qubit)) (dst.eval env aenv)]
-  | .frameP P    => [.frameP ((P.map (fun f => (⟨f.reg.offset off ancBase + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
-                              (fun a b => a.qubit ≤ b.qubit))]
+  | .measP P dst => [.measP
+    ((P.map (fun f => (⟨f.reg.offset off ancBase + f.qubit.eval env aenv, f.kind⟩ :
+    PFactor))).mergeSort (fun a b => a.qubit ≤ b.qubit)) (dst.eval env aenv)]
+  | .frameP P    => [.frameP
+    ((P.map (fun f => (⟨f.reg.offset off ancBase + f.qubit.eval env aenv, f.kind⟩ :
+    PFactor))).mergeSort (fun a b => a.qubit ≤ b.qubit))]
   -- A Clifford frame update has no ground `PPMStmt`.  `PPMStmt.frame` carries a Pauli, and
   --   emitting one here would write `Z` where the program said `S` -- a wrong instruction, not a
   --   lossy one.  So it produces nothing, and the loss is reported by `needsCliffordFrame` rather
@@ -103,17 +105,23 @@ def QParamPPMAST.eventsStep (genv : PPMGadgetEnv)
   | .condNot _ _ => []
   -- invisible on the ground rail, exactly as `prepMagic` (no `Event` draws a resource)
   | .prepAutoCcz _ => []
-  | .cond c b    => [.cond (c.eval env aenv) (QParamPPMAST.eventsStep genv recCall env aenv off ancBase b)]
-  | .app p q     => QParamPPMAST.eventsStep genv recCall env aenv off ancBase p ++ QParamPPMAST.eventsStep genv recCall env aenv off ancBase q
+  | .cond c b    => [.cond (c.eval env aenv)
+    (QParamPPMAST.eventsStep genv recCall env aenv off ancBase b)]
+  | .app p q     => QParamPPMAST.eventsStep genv recCall env aenv off ancBase p ++
+    QParamPPMAST.eventsStep genv recCall env aenv off ancBase q
   | .embed o b   => QParamPPMAST.eventsStep genv recCall env aenv (off + o.eval env aenv) ancBase b
-  | .ite p x y   => if p.eval env aenv then QParamPPMAST.eventsStep genv recCall env aenv off ancBase x
-                                        else QParamPPMAST.eventsStep genv recCall env aenv off ancBase y
+  | .ite p x y   => if p.eval env aenv then QParamPPMAST.eventsStep genv recCall env aenv off
+    ancBase x
+                                        else QParamPPMAST.eventsStep genv recCall env aenv off
+                                        ancBase y
   | .forRange v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
-        (fun acc k => acc ++ QParamPPMAST.eventsStep genv recCall ((v, lo.eval env aenv + k) :: env) aenv off ancBase b) []
+        (fun acc k => acc ++ QParamPPMAST.eventsStep genv recCall ((v, lo.eval env aenv + k) :: env)
+        aenv off ancBase b) []
   | .forRangeH v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldr
-        (fun k acc => QParamPPMAST.eventsStep genv recCall ((v, lo.eval env aenv + k) :: env) aenv off ancBase b ++ acc) []
+        (fun k acc => QParamPPMAST.eventsStep genv recCall ((v, lo.eval env aenv + k) :: env) aenv
+        off ancBase b ++ acc) []
   | .forRangeDown v hi b =>
       -- **`.reverse` is load-bearing, and it was missing.**  `forRangeDown` is the descending
       -- loop (`for n > k >= 0:`), so trip `k = hi-1` runs first.  Written without the reverse,
@@ -123,7 +131,8 @@ def QParamPPMAST.eventsStep (genv : PPMGadgetEnv)
       -- time-reversed through the Phase L0 route, and `ShorLegacy.prog` is the file that uses it.
       -- The four `paramPPM = groundPPM` `#guard`s ride on `events` below and could not see this.
       ((List.range (hi.eval env aenv)).reverse).foldl
-        (fun acc k => acc ++ QParamPPMAST.eventsStep genv recCall ((v, k) :: env) aenv off ancBase b) []
+        (fun acc k => acc ++ QParamPPMAST.eventsStep genv recCall ((v, k) :: env) aenv off
+        ancBase b) []
   -- A prepared magic state is invisible on the ground rail, and that is a real gap, not a
   --   convention.  `Event` has no magic constructor, so there is nothing here to emit; the
   --   ground `PPMStmt` records only the consumption (`useT`/`useCCZ`) and never the draw.
@@ -149,10 +158,12 @@ def QParamPPMAST.eventsInAt (genv : PPMGadgetEnv) (ancBase : Nat) :
     Nat → VarEnv → ArrEnv → Nat → QParamPPMAST → List Event
   | 0,        _,   _,    _,   _ => []
   | fuel + 1, env, aenv, off, t =>
-      QParamPPMAST.eventsStep genv (QParamPPMAST.eventsInAt genv ancBase fuel) env aenv off ancBase t
+      QParamPPMAST.eventsStep genv (QParamPPMAST.eventsInAt genv ancBase fuel) env aenv off
+        ancBase t
 
 /-- The ancilla base for callers that do not know the program's wire bound.  Deliberately large:
-overlapping the data region is a wrong program, whereas a gap in the wire numbering is only waste. -/
+overlapping the data region is a wrong program, whereas a gap in the wire numbering is only
+waste. -/
 def ancBaseDefault : Nat := 64
 
 /-- The call-nesting budget `eventsIn` elaborates with.  It is a ceiling, not a count: a corpus
@@ -162,8 +173,8 @@ different budget states it rather than editing this. -/
 def callFuelDefault : Nat := 256
 
 /-- **Stage one.**  Signature and behaviour unchanged — this is `eventsInAt` at the default call
-budget, and every existing consumer (`FormalRV/QParamSpecPPM/Surface/Spec.lean`, the `Pins.lean` `#guard`s) reads it
-exactly as before. -/
+budget, and every existing consumer (`FormalRV/QParamSpecPPM/Surface/Spec.lean`, the `Pins.lean`
+`#guard`s) reads it exactly as before. -/
 def QParamPPMAST.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     (t : QParamPPMAST) : List Event :=
   QParamPPMAST.eventsInAt genv ancBaseDefault callFuelDefault env aenv off t
@@ -203,16 +214,19 @@ partial def QParamPPMAST.callRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv
   -- an `|AutoCCZ⟩` preparation contains no call
   | .prepAutoCcz _ => 0
   | .cond _ b    => QParamPPMAST.callRefusals genv env aenv b
-  | .app p q     => QParamPPMAST.callRefusals genv env aenv p + QParamPPMAST.callRefusals genv env aenv q
+  | .app p q     => QParamPPMAST.callRefusals genv env aenv p + QParamPPMAST.callRefusals genv
+    env aenv q
   | .embed _ b   => QParamPPMAST.callRefusals genv env aenv b
   | .ite p x y   => if p.eval env aenv then QParamPPMAST.callRefusals genv env aenv x
                                         else QParamPPMAST.callRefusals genv env aenv y
   | .forRange v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
-        (fun acc k => acc + QParamPPMAST.callRefusals genv ((v, lo.eval env aenv + k) :: env) aenv b) 0
+        (fun acc k => acc + QParamPPMAST.callRefusals genv ((v, lo.eval env aenv + k) :: env)
+        aenv b) 0
   | .forRangeH v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
-        (fun acc k => acc + QParamPPMAST.callRefusals genv ((v, lo.eval env aenv + k) :: env) aenv b) 0
+        (fun acc k => acc + QParamPPMAST.callRefusals genv ((v, lo.eval env aenv + k) :: env)
+        aenv b) 0
   | .forRangeDown v hi b =>
       (List.range (hi.eval env aenv)).foldl
         (fun acc k => acc + QParamPPMAST.callRefusals genv ((v, k) :: env) aenv b) 0
@@ -225,7 +239,8 @@ partial def QParamPPMAST.callRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv
 on this function, so Phase L0 added `eventsIn` beside it rather than rewriting it.  A `.call` here
 yields no events and is counted by `refusals` — use `eventsIn` with a gadget environment to expand
 one. -/
-def QParamPPMAST.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ancBase : Nat) : QParamPPMAST → List Event
+def QParamPPMAST.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ancBase : Nat) :
+    QParamPPMAST → List Event
   | .call _ _ _  => []
   | .nop         => []
   | .gate g      => (gateRots (g.eval env aenv off)).map (fun r => .rot (ofRot r))
@@ -233,10 +248,12 @@ def QParamPPMAST.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ancBase : Na
   | .meas q c    => [.meas (off + q.eval env aenv) (c.eval env aenv)]
   -- Every factor's wire is offset by `off`, exactly as the single-wire arm does — the placement
   -- discipline must not differ between the one-factor and many-factor forms.
-  | .measP P dst => [.measP ((P.map (fun f => (⟨f.reg.offset off ancBase + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
-                              (fun a b => a.qubit ≤ b.qubit)) (dst.eval env aenv)]
-  | .frameP P    => [.frameP ((P.map (fun f => (⟨f.reg.offset off ancBase + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
-                              (fun a b => a.qubit ≤ b.qubit))]
+  | .measP P dst => [.measP
+    ((P.map (fun f => (⟨f.reg.offset off ancBase + f.qubit.eval env aenv, f.kind⟩ :
+    PFactor))).mergeSort (fun a b => a.qubit ≤ b.qubit)) (dst.eval env aenv)]
+  | .frameP P    => [.frameP
+    ((P.map (fun f => (⟨f.reg.offset off ancBase + f.qubit.eval env aenv, f.kind⟩ :
+    PFactor))).mergeSort (fun a b => a.qubit ≤ b.qubit))]
   -- A Clifford frame update has no ground `PPMStmt`.  `PPMStmt.frame` carries a Pauli, and
   --   emitting one here would write `Z` where the program said `S` -- a wrong instruction, not a
   --   lossy one.  So it produces nothing, and the loss is reported by `needsCliffordFrame` rather
@@ -246,16 +263,19 @@ def QParamPPMAST.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ancBase : Na
   | .condNot _ _ => []
   | .prepAutoCcz _ => []
   | .cond c b    => [.cond (c.eval env aenv) (QParamPPMAST.events env aenv off ancBase b)]
-  | .app p q     => QParamPPMAST.events env aenv off ancBase p ++ QParamPPMAST.events env aenv off ancBase q
+  | .app p q     => QParamPPMAST.events env aenv off ancBase p ++ QParamPPMAST.events env aenv off
+    ancBase q
   | .embed o b   => QParamPPMAST.events env aenv (off + o.eval env aenv) ancBase b
   | .ite p x y   => if p.eval env aenv then QParamPPMAST.events env aenv off ancBase x
                                         else QParamPPMAST.events env aenv off ancBase y
   | .forRange v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
-        (fun acc k => acc ++ QParamPPMAST.events ((v, lo.eval env aenv + k) :: env) aenv off ancBase b) []
+        (fun acc k => acc ++ QParamPPMAST.events ((v, lo.eval env aenv + k) :: env) aenv off
+        ancBase b) []
   | .forRangeH v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldr
-        (fun k acc => QParamPPMAST.events ((v, lo.eval env aenv + k) :: env) aenv off ancBase b ++ acc) []
+        (fun k acc => QParamPPMAST.events ((v, lo.eval env aenv + k) :: env) aenv off ancBase
+        b ++ acc) []
   | .forRangeDown v hi b =>
       ((List.range (hi.eval env aenv)).reverse).foldl
         (fun acc k => acc ++ QParamPPMAST.events ((v, k) :: env) aenv off ancBase b) []
@@ -275,9 +295,10 @@ def QParamPPMAST.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ancBase : Na
 /-! ## §4. Stage two — the allocator.
 
 Ancilla wires and classical slots are allocated in program order, exactly as `lowerFlat` /
-`lowerFlatN` already thread them.  The one addition is `cmap`: the source program names its classical
-bits (`recBase + g`, `q` itself for `mz`), while `PPMStmt.wfAt` forces a measurement's `dst` to be
-the next unbound slot.  So the two numbering schemes must be related by a map, and `cmap` is it.
+`lowerFlatN` already thread them.  The one addition is `cmap`: the source program names its
+classical bits (`recBase + g`, `q` itself for `mz`), while `PPMStmt.wfAt` forces a measurement's
+`dst` to be the next unbound slot.  So the two numbering schemes must be related by a map, and
+`cmap` is it.
 
 A source bit may be measured more than once (`mz` reuses `q` as its own record slot, and the
 program measures-and-resets the same wire in successive rounds).  `cmap` therefore holds the most
@@ -392,16 +413,17 @@ def refusals : List Event → Nat
   | .rot _ :: es | .meas _ _ :: es | .measP _ _ :: es | .frameP _ :: es => refusals es
   | .cond _ body :: es =>
       -- inside a `cond`, a nested `cond`'s own body is gated twice; `condStmt` handles the outer
-      -- gate only, so a nested block whose statements are already `measureSel2` is the refused case.
+      -- gate only, so a nested block whose statements are already `measureSel2` is the refused
+      -- case.
       (body.countP (fun e => match e with | .rot r => decide (4 ≤ r.angle.exp) | _ => false))
         + refusals body + refusals es
 
 /-! ## §4b. The pooled allocator — and the measurement that forced it.
 
-`alloc` above is monotone: every rotation gets a fresh ancilla wire and no wire is ever reused.  That
-is what `lowerFlat` / `lowerFlatN` have always done, and for a rotation-list semantics it is the right
-choice — the denotation theorems (`lowerGate_denote`, `lowerRotN`'s cascade) are stated over an
-ancilla region that is written once.
+`alloc` above is monotone: every rotation gets a fresh ancilla wire and no wire is ever reused.
+That is what `lowerFlat` / `lowerFlatN` have always done, and for a rotation-list semantics it is
+the right choice — the denotation theorems (`lowerGate_denote`, `lowerRotN`'s cascade) are stated
+over an ancilla region that is written once.
 
 **It is not a machine.**  Measured on the GE2021 coherent program at the toy environment: 13 344
 rotations ⇒ **14 557 ancilla wires**, against 901 data wires.  Fed to the FTQ VM's `ge2021-d27`
@@ -421,8 +443,8 @@ hold, and neither is an assumption:
 1. `PPMListing.emit` gives layer `i` the window `[i·2τ, (i+1)·2τ)` — merge then decode — so distinct
    layers are disjoint in time by construction.
 2. Within one layer, the greedy scheduler pairs only `sitesDisjoint` statements
-   (`PPMListing` §7), and two blocks drawn from the same pool slot share that site.  So the scheduler
-   refuses to pair them — automatically, with no extra check.
+   (`PPMListing` §7), and two blocks drawn from the same pool slot share that site.  So the
+   scheduler refuses to pair them — automatically, with no extra check.
 
 **What does not transfer, stated plainly.**  A reused patch is not a fresh `|0⟩`: the previous
 block left it in an `X` or `Y` eigenstate.  The physical machine re-prepares it (`request_ancilla`),
@@ -438,8 +460,9 @@ def poolTake (poolBase poolSize cur k : Nat) : Nat × Nat :=
   if cur + k ≤ poolSize then (poolBase + cur, cur + k) else (poolBase, min k poolSize)
 
 /-- **The pooled allocator.**  Identical to `alloc` except that ancilla wires are drawn from the
-window rather than from an ever-rising counter.  Classical slots are still monotone — an outcome slot
-is classical memory, it is not a patch, and `PPMStmt.wfAt` forces `dst` to be the next unbound one.
+window rather than from an ever-rising counter.  Classical slots are still monotone — an outcome
+slot is classical memory, it is not a patch, and `PPMStmt.wfAt` forces `dst` to be the next unbound
+one.
 
 It is structural, as `alloc` is: the recursion into a `cond`'s body goes through `Event`'s nested
 `List Event`, which Lean's structural recursion accepts and which still reduces in the kernel. -/
@@ -513,7 +536,8 @@ from `[dataW+1, dataW+1+poolSize)`.  The total wire footprint is then `dataW + 1
 independent of the program's length — which is what a device has. -/
 def lowerPooled (env : VarEnv) (aenv : ArrEnv) (dataW poolSize : Nat) (c : Circ) : Option PPMProg :=
   (Circ.toQParamPPMAST c).map (fun p =>
-    (allocPool dataW (dataW + 1) poolSize 0 ⟨dataW + 1, 0, [], 0⟩ (QParamPPMAST.events env aenv 0 (dataW + 1) p)).1)
+    (allocPool dataW (dataW + 1) poolSize 0 ⟨dataW + 1, 0, [], 0⟩
+      (QParamPPMAST.events env aenv 0 (dataW + 1) p)).1)
 
 /-- The events a program elaborates to — exposed so the resource census and the refusal count read
 the same object the lowering does. -/
@@ -524,9 +548,10 @@ def eventsOf (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Option (List Event) :=
 
 Counting the lowered `PPMProg` would count `useT` statements, which is only the depth-3 magic.
 A depth-`e ≥ 4` rotation emits one `useT` and `e − 3` deeper states that `lowerRotN`'s cascade
-consumes without a `useT` statement (`headBlock` in `FormalRV/Descent/LowerRotN.lean` — "No `useT`: at depth ≥ 4 the consumed
-state is not a T state").  So the T-count of the lowered program under-counts the magic, exactly as
-`ExactShorPPM.lean:1232` proves.  This census reports both columns. -/
+consumes without a `useT` statement (`headBlock` in `FormalRV/Descent/LowerRotN.lean` — "No `useT`:
+at depth ≥ 4 the consumed state is not a T state").  So the T-count of the lowered program
+under-counts the magic, exactly as `ExactShorPPM.lean:1232` proves.  This census reports both
+columns. -/
 
 structure Census where
   /-- rotations by depth: `0` (identity), `1` (Pauli frame), `2` (π/4, Clifford), `3` (π/8 = T) -/
@@ -577,8 +602,8 @@ body), so "the refused arms refuse" is still pinned by the same figures.
 **It is a straight-line census and must not be compared with `magicCount`.**  It has no
 environment, so `.ite` adds both arms where the compiler takes the one that runs, and a loop body
 is counted once where `magicCount` multiplies by the trip count.  §7d's figures are exact because
-those programs have neither; `scripts/lean_checks/CompileAllProgs.lean` records what happens to anyone who
-forgets — six programs reported as losing magic, `Grover` at exactly 2×.
+those programs have neither; `scripts/lean_checks/CompileAllProgs.lean` records what happens to
+anyone who forgets — six programs reported as losing magic, `Grover` at exactly 2×.
 
 `.call` scores zero — the same known under-count `magicCount`'s call arm carries, and for the
 same reason: resolving a callee needs the gadget environment and, for a recursive gadget, a fuel

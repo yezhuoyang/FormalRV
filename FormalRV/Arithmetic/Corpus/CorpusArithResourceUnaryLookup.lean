@@ -5,13 +5,13 @@ import FormalRV.QParamSpec.Cost.CostCallLoop
 # Resource rows for the prefix ladder of `unarylookup.prog`
 
 This module binds `UnaryLookup/unarylookup.prog` (`prog_env ulG`, 33 gadgets including the spliced
-`cuccaro.prog`, pinned by `ulG_is_the_file`) and prices four rows of its prefix ladder: the one-`CCX`
-leaf `ulPrefixStep`, the loops `ulPrefixCascade` and `ulPrefixUncompute`, and their composite
-`ulPrefixComputeUncompute`. The two loops have a gadget call as their cell and are priced by
-`CostCallLoop.cost_call_forRange_const_env` from `ulStep_cost` (`ulCasc_cost`, `ulUnc_cost`), and
-`ulCU_cost` composes them by `cost_seq`; all four rows are Toffoli-only with `clifford = 0`. Each row
-has a `_specCostOK`, and `ulCasc_refutes_a_wrong_toffoli`, `ulCasc_refutes_a_nonzero_clifford` and
-`ulCU_refutes_a_wrong_toffoli` are the negative controls. The file's other rows (`ulAddrFlips`,
+`cuccaro.prog`, pinned by `ulG_is_the_file`) and prices four rows of its prefix ladder: the
+one-`CCX` leaf `ulPrefixStep`, the loops `ulPrefixCascade` and `ulPrefixUncompute`, and their
+composite `ulPrefixComputeUncompute`. The two loops have a gadget call as their cell and are priced
+by `CostCallLoop.cost_call_forRange_const_env` from `ulStep_cost` (`ulCasc_cost`, `ulUnc_cost`), and
+`ulCU_cost` composes them by `cost_seq`; all four rows are Toffoli-only with `clifford = 0`. Each
+row has a `_specCostOK`, and `ulCasc_refutes_a_wrong_toffoli`, `ulCasc_refutes_a_nonzero_clifford`
+and `ulCU_refutes_a_wrong_toffoli` are the negative controls. The file's other rows (`ulAddrFlips`,
 `ulWordCnots`, `ulIteration`, `ulMultiIteration`, `ulGrayWalk`, `ulGrayRead`) are not priced here.
 
 The rows have different shapes: a leaf (`ulPrefixStep`), loops whose cell is a call

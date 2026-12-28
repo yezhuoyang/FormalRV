@@ -3,10 +3,11 @@ import FormalRV.Compile.Injection.Canonical.CanonicalQuarterChannel
 /-!
 # Correctness of the canonical quarter-rotation capsule
 
-This module proves that the actual `quarterRot` source capsule equals its signed rotation branch instrument,
-including all external records: `correct` for distinct source axes and `correct_compatible` for compatible
-ones, with the branch outputs given by `output`. The helper preparation and readout remain explicit here;
-tracing out that helper is left to the data-observation theorem.
+This module proves that the actual `quarterRot` source capsule equals its signed rotation branch
+instrument, including all external records: `correct` for distinct source axes and
+`correct_compatible` for compatible ones, with the branch outputs given by `output`. The helper
+preparation and readout remain explicit here; tracing out that helper is left to the
+data-observation theorem.
 -/
 
 namespace FormalRV.Compile.CanonicalQuarterCorrect

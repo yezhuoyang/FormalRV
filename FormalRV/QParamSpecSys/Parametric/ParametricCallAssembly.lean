@@ -7,17 +7,17 @@ import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveServiceGroups
 
 This module evaluates per-invocation resource clauses at opaque call boundaries (`Specifications`,
 `namedExpressions`, `callFields`, `resourceClosed`, `itemOfProof`). Source expansion, service
-reservations, local storage and memory contracts, and mixed ordering use the canonical definitions; only
-the named-field environment changes at a call. Child contracts stay inside their parent's local proof,
-and callers keep one complete reservation and memory item. A `Block` (`Block.seq`, `Block.events`)
-assembles a program, with `Layout.expands`, `Layout.items_exact`, `Block.schedule_exact` and
-`Block.machine_check` as results.
+reservations, local storage and memory contracts, and mixed ordering use the canonical definitions;
+only the named-field environment changes at a call. Child contracts stay inside their parent's local
+proof, and callers keep one complete reservation and memory item. A `Block` (`Block.seq`,
+`Block.events`) assembles a program, with `Layout.expands`, `Layout.items_exact`,
+`Block.schedule_exact` and `Block.machine_check` as results.
 
 ## Scope
 
-This layer covers the finite scalar call and loop fragment of `Materialize.Expands`. Runtime guards still
-require the separate event-language rules. Protocol admission is not inferred from a memory or service
-certificate.
+This layer covers the finite scalar call and loop fragment of `Materialize.Expands`. Runtime guards
+still require the separate event-language rules. Protocol admission is not inferred from a memory or
+service certificate.
 -/
 namespace FormalRV.QParamSpecSys.ParametricCallAssembly
 open FormalRV.System.SysProg FormalRV.QEC.Parametric Materialize SourceServices
@@ -69,7 +69,8 @@ mutual
           [.primitive (instantiateOp (locals ++ globals) offset op)]
     | seq {locals active offset a b left right leftItems rightItems}
         (first : Layout timing gadgets globals specs extra locals active offset a left leftItems)
-        (second : Layout timing gadgets globals specs extra locals active offset b right rightItems) :
+        (second : Layout timing gadgets globals specs extra locals active offset b right
+          rightItems) :
         Layout timing gadgets globals specs extra locals active offset (.seq a b)
           (left ++ right) (leftItems ++ rightItems)
     | loop {locals active offset binder lo hi period body groups items}
@@ -88,7 +89,8 @@ mutual
           args.all (exprClosed (locals ++ globals)) &&
           exprClosed (locals ++ globals) time.value) = true)
         (spanClosed : exprClosed
-          (SourceCompletion.arguments globals locals gadget args ++ globals) gadget.span.value = true)
+          (SourceCompletion.arguments globals locals gadget args ++ globals) gadget.span.value =
+          true)
         (fieldsClosed : resourceClosed specs globals locals name gadget args = true)
         (body : Layout timing gadgets globals specs extra
           (SourceCompletion.arguments globals locals gadget args) (name :: active)
@@ -99,7 +101,8 @@ mutual
           ⟨SourceCompletion.start globals locals offset time,
             SourceCompletion.start globals locals offset time +
               SourceCompletion.span globals locals gadget args, profile⟩ = true)
-        (proof : LocalProof timing (envOf globals) (callFields specs globals locals name gadget args)
+        (proof : LocalProof timing (envOf globals)
+          (callFields specs globals locals name gadget args)
           name (SourceCompletion.start globals locals offset time)
           (SourceCompletion.start globals locals offset time +
             SourceCompletion.span globals locals gadget args)
@@ -112,7 +115,8 @@ mutual
       Bindings → List String → Nat → String → Nat → Nat → SysProg → List Nat →
         Groups timing globals extra → List (Item timing (envOf globals)) → Prop
     | nil {locals active offset binder first step body} :
-        Trips timing gadgets globals specs extra locals active offset binder first step body [] [] []
+        Trips timing gadgets globals specs extra locals active offset binder first step body
+        [] [] []
     | cons {locals active offset binder first step body j js head tail headItems tailItems}
         (trip : Layout timing gadgets globals specs extra ((binder, first + j) :: locals) active
           (offset + j * step) body head headItems)
@@ -136,14 +140,14 @@ theorem Layout.expands
           (gs.flatMap CertifiedGroup.ops)) with
   | skip => exact .skip
   | op closed => exact .op closed
-  | seq _ _ first second => simpa only [List.flatMap_append] using! Expands.seq first second
+  | seq _ _ first second => simpa only [List.flatMap_append] using Expands.seq first second
   | loop closed _ trips => exact .loop closed trips
   | call fresh found closed _ _ _ _ _ _ body =>
       simpa only [List.flatMap_cons, List.flatMap_nil, List.append_nil, composed] using!
         Expands.call fresh found closed body
   | nil => exact .nil
   | cons _ _ first rest =>
-      simpa only [List.flatMap_append] using! Materialize.Trips.cons first rest
+      simpa only [List.flatMap_append] using Materialize.Trips.cons first rest
 
 theorem Layout.items_exact
     (layout : Layout timing gadgets globals specs extra locals active offset program groups items) :

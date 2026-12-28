@@ -5,9 +5,9 @@ import FormalRV.Compile.Target.TargetDerivationFuel
 # Equivalence of successful target derivations
 
 This module composes independent representation changes and compares successful target derivations
-without assuming equal syntax budgets. It proves that atom compatibility is reflexive, transitive and
-symmetric (`atom_refl`, `atom_trans`, `atom_symm`), that flat relations compose (`flat_trans`), and
-`decoding_unique`.
+without assuming equal syntax budgets. It proves that atom compatibility is reflexive, transitive
+and symmetric (`atom_refl`, `atom_trans`, `atom_symm`), that flat relations compose (`flat_trans`),
+and `decoding_unique`.
 -/
 
 namespace FormalRV.Compile.TargetReplayEquivalence

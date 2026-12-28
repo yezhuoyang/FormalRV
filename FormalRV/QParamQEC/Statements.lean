@@ -6,12 +6,12 @@ import FormalRV.QEC.Kernel.Syntax
 # Builders for `.qec` statements over logical addresses
 
 This module defines smart builders for the `.qec` statement surface: they resolve
-`family[block][logical]` addresses against the `codes:` declaration to the flat virtual logical index
-(`flatIdx`, `flatPatch`) and emit ordinary statements, adding no new program IR. The builders are
-`mergeAt`, `mergeBatchAt`, `extractStmt`, `splitStmt`, `decodeStmt`, `magicStmt`, `frameStmt` and
-`condFrameStmt`, each `Option`-valued so that an unresolvable address is an error. The surgery cost of a
-built merge comes from the declaration (`mergeWt`, `mergeAncData`, `mergeAncCheck`). The checks are in
-`StatementsPins.lean`.
+`family[block][logical]` addresses against the `codes:` declaration to the flat virtual logical
+index (`flatIdx`, `flatPatch`) and emit ordinary statements, adding no new program IR. The builders
+are `mergeAt`, `mergeBatchAt`, `extractStmt`, `splitStmt`, `decodeStmt`, `magicStmt`, `frameStmt`
+and `condFrameStmt`, each `Option`-valued so that an unresolvable address is an error. The surgery
+cost of a built merge comes from the declaration (`mergeWt`, `mergeAncData`, `mergeAncCheck`). The
+checks are in `StatementsPins.lean`.
 
 A structured address is a view of the flat virtual logical index, which is why no new IR is
 needed. Index convention: families are laid out consecutively in declaration order and each block of
@@ -105,9 +105,9 @@ def mergeAt (D : QecDecl) (axis : PKind) (as : List Addr) : Option QECStmt :=
 
 /-- One target of a batch, with per-factor axes.
 
-Deliberately not `commonAxis`-based: `File.lean`'s `targetAt` (`FormalRV/QParamQEC/File/Addresses.lean`) maps `factorAt`
-per factor, so forcing a uniform axis here would make the two readers disagree about the same text
-— which is a defect in itself. -/
+Deliberately not `commonAxis`-based: `File.lean`'s `targetAt`
+(`FormalRV/QParamQEC/File/Addresses.lean`) maps `factorAt` per factor, so forcing a uniform axis
+here would make the two readers disagree about the same text — which is a defect in itself. -/
 def targetOfFactors (D : QecDecl) (fs : List (PKind × Addr)) : Option LTarget :=
   fs.mapM (fun p => factorAt D p.1 p.2)
 

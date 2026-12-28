@@ -4,10 +4,11 @@ import FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis
 # Runway adder layout and piece independence
 
 This module proves the layout facts of a runway add, one loop over `P` independent adders at fixed
-offsets from `runBase`, as used by `GE2021.prog`'s `gRunwayAdd` and `CainXu2026.prog`'s `qclaRunwayAddC`.
-It defines the accumulator and addend bands (`raAcc`, `raAdd`) and proves their disjointness, the frame
-of one piece's trip on every other piece (`raGt_frame`), the fold in which piece `p` sees exactly one
-trip (`raFold`), well-typedness and the encoding facts a row reads (`raEnc_acc`, `raEnc_carry`).
+offsets from `runBase`, as used by `GE2021.prog`'s `gRunwayAdd` and `CainXu2026.prog`'s
+`qclaRunwayAddC`. It defines the accumulator and addend bands (`raAcc`, `raAdd`) and proves their
+disjointness, the frame of one piece's trip on every other piece (`raGt_frame`), the fold in which
+piece `p` sees exactly one trip (`raFold`), well-typedness and the encoding facts a row reads
+(`raEnc_acc`, `raEnc_carry`).
 -/
 
 set_option autoImplicit false
@@ -130,7 +131,6 @@ the carry band is what `relocated_sumCorrect` and `relocated_ancRestored` both n
 -- `applyNat_ascGate_zero` / `_succ` are generic `ascGate` facts in `BasisRail` §12b, resolved
 --   below through this file's `open ... BasisRail`.
 
-set_option maxHeartbeats 1000000 in
 /-- **The runway fold.**  After `m` trips: piece `p`'s accumulator holds `x` if the trip
 at `p` has not run yet and `(x + y) % 2^pieceLen` once it has, piece `p`'s addend is untouched, and
 every piece's carry is clean.
@@ -174,12 +174,14 @@ theorem raFold (runBase P pieceLen p x y : Nat) (hp : p < P) (f : BasisFn)
         by_cases hkp : k = p
         · -- The one trip that acts — `relocated_sumCorrect`, read per bit
           subst hkp
-          have hgacc : FormalRV.Arithmetic.decodeReg (fun i => raAcc runBase pieceLen k + i) pieceLen
+          have hgacc : FormalRV.Arithmetic.decodeReg (fun i => raAcc runBase pieceLen k + i)
+            pieceLen
               (FormalRV.Arithmetic.Gate.applyNat (ascGate (raGt runBase P pieceLen) k) f) = x := by
             rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ pieceLen x _
               (fun i hi => by rw [iha i hi, ite_eq_right (by omega)])]
             exact Nat.mod_eq_of_lt hx
-          have hgadd : FormalRV.Arithmetic.decodeReg (fun i => raAdd runBase P pieceLen k + i) pieceLen
+          have hgadd : FormalRV.Arithmetic.decodeReg (fun i => raAdd runBase P pieceLen k + i)
+            pieceLen
               (FormalRV.Arithmetic.Gate.applyNat (ascGate (raGt runBase P pieceLen) k) f) = y := by
             rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ pieceLen y _
               (fun i hi => ihd i hi)]

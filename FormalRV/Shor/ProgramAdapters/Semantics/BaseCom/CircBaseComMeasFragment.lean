@@ -110,17 +110,18 @@ theorem collapses_of_measFreeB {dim : Nat} (hd : 0 < dim) (c : BaseCom dim)
 
 /-! ## §3. The boundary, and the controls
 
-§3a records exactly what the unguarded statement would assert, so `measFree` is visibly load-bearing.
-§3b confirms the fragment is a proper subset. §3c states the structural reason no `embedU` target can
-ever cover measurement — the fact the next increment (`AltNF`) has to start from. -/
+§3a records exactly what the unguarded statement would assert, so `measFree` is visibly
+load-bearing. §3b confirms the fragment is a proper subset. §3c states the structural reason no
+`embedU` target can ever cover measurement — the fact the next increment (`AltNF`) has to start
+from. -/
 
 /-- **What the statement would say without `measFree`.**  `flattenU` sends every `Com.meas` to
     `ID 0`, so dropping the hypothesis would assert that measurement is the identity channel.
 
     Attributability, stated honestly: this is a `rfl` restatement of `flattenU`'s own defining
     equation.  It documents what the unguarded claim would be; it does not refute that claim, and it
-    would still elaborate if `measFree` were weakened to accept `Com.meas`.  The load-bearing control
-    is `flattenU_forgets_every_measurement` below. -/
+    would still elaborate if `measFree` were weakened to accept `Com.meas`.  The load-bearing
+    control is `flattenU_forgets_every_measurement` below. -/
 theorem without_measFree_the_target_is_the_identity {dim : Nat} (n : Nat) (c₁ c₂ : BaseCom dim) :
     Com.embedU (flattenU (Com.meas n c₁ c₂)) = Com.embedU (BaseUCom.ID 0 : BaseUCom dim) := rfl
 

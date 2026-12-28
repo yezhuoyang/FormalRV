@@ -135,7 +135,7 @@ theorem cx_cFromPG_value (pv gv : Nat) :
         intro f
         have h := valN_sub cxDefs f c' (.var "k") (.lit 1) (K + 1) 1 (hvk f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using! h
+        simpa using h
       have hrec : SExpr.evalF cxDefs (F + (K + 1)) c'
           (SExpr.app "cFromPG" [SExpr.sub (.var "k") (.lit 1), .var "p", .var "g"])
           = ((boolN (cPG pv gv K) : Nat) : ℂ) := ih F c' _ _ _ (hpred _) (hvp _) (hvg _)
@@ -165,7 +165,7 @@ theorem cx_cFromPG_value (pv gv : Nat) :
 theorem bitWord_eq_foldl (b : Nat → Bool) : ∀ w,
     bitWord b w = (List.range w).foldl (fun acc j => acc + boolN (b j) * 2 ^ j) 0 := by
   intro w
-  simpa only [boolN, ite_mul, one_mul, zero_mul] using!
+  simpa only [boolN, ite_mul, one_mul, zero_mul] using
     FormalRV.QParamSpec.BasisReadoutEvent.bitWord_eq_foldl b w
 
 /-- **`cWordPG(n, p, g)` is the word whose bit `j` is the carry into position `j`.**
@@ -470,7 +470,7 @@ theorem pLevelGate_off (n qb st qx m : Nat) (f : BasisFn) (w : Nat)
   | zero =>
       refine ccxLevel_off _ _ _ _ _ _ f w _ (fun k hk => ?_)
       rw [show qx + pBase n 0 + 1 + 1 * k = qx + pBase n 0 + 1 + k from by ring]
-      exact hw k (by simpa using! hk)
+      exact hw k (by simpa using hk)
   | succ t =>
       refine ccxLevel_off _ _ _ _ _ _ f w _ (fun k hk => ?_)
       rw [show qx + pBase n (t + 1) + 1 + 1 * k = qx + pBase n (t + 1) + 1 + k from by ring]

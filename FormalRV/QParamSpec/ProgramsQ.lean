@@ -5,10 +5,10 @@ import FormalRV.QParamSpec.GadgetLibrary
 /-!
 # Gadget blocks of the exercise `.prog` files
 
-This module checks the gadget blocks of the five exercise `.prog` files, which `prog_def` does not read,
-against the canonical gadget library: `dj_gadgets_are_the_parsed_file` and its siblings show that each
-file's parsed gadgets agree with the library entries (`gadgetsAgree`), and `parsed_gadget_counts` pins
-how many each file declares.
+This module checks the gadget blocks of the five exercise `.prog` files, which `prog_def` does not
+read, against the canonical gadget library: `dj_gadgets_are_the_parsed_file` and its siblings show
+that each file's parsed gadgets agree with the library entries (`gadgetsAgree`), and
+`parsed_gadget_counts` pins how many each file declares.
 -/
 
 namespace FormalRV.QParamSpec.ProgramsQ

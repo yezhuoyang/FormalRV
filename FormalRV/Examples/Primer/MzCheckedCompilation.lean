@@ -6,19 +6,19 @@ import FormalRV.QParamSpecPPM.Surface.SourceRowSurface
 /-!
 # Primer measurement/reset gadget through the compilation checker
 
-This module runs the parsed Primer measurement/reset gadget through the full compilation checker. The
-exact source quantum proof is reused. Its optional source outcome proof names the actual parsed source
-row and actual source command; target outcomes follow by compiler correctness (`verified`,
+This module runs the parsed Primer measurement/reset gadget through the full compilation checker.
+The exact source quantum proof is reused. Its optional source outcome proof names the actual parsed
+source row and actual source command; target outcomes follow by compiler correctness (`verified`,
 `outcome_conditions`, with the raw model `rawModel` and `raw_realizes`).
 
 ## Exact and printed rows
 
 The artifact's `mz` row prints `within ||Tr_anc(.)||_1 <= 2 * (L_mz)` and its two `=` outcomes as four
-relaxed one-sided bounds. The checker here is the exact (noiseless) compilation checker, so its target
-is the exact row: `checkedTarget` is the source's `spec mz:` read in the artifact's definitions
-(`qppm_source_row_def`, the same four constants `qppm_compilation_def` declares), and
-`checkedTarget_transport` proves in the kernel that the row the artifact prints is that row transported
-with `mz`'s own logical-error term.
+relaxed one-sided bounds. The checker here is the exact (noiseless) compilation checker, so its
+target is the exact row: `checkedTarget` is the source's `spec mz:` read in the artifact's
+definitions (`qppm_source_row_def`, the same four constants `qppm_compilation_def` declares), and
+`checkedTarget_transport` proves in the kernel that the row the artifact prints is that row
+transported with `mz`'s own logical-error term.
 -/
 
 set_option autoImplicit false
@@ -133,14 +133,15 @@ theorem verified (dim Q CB theta phaseNum phaseDen fuel : Nat)
   cases k with
   | sourceSpec => exact source_spec _ fuel dim Q CB theta phaseNum phaseDen hCB hQR
   | parameterBindings =>
-      exact ⟨context_correct dim Q CB theta phaseNum phaseDen, raw_inputs Q CB theta phaseNum phaseDen⟩
+      exact ⟨context_correct dim Q CB theta phaseNum phaseDen,
+        raw_inputs Q CB theta phaseNum phaseDen⟩
   | executionPins =>
       exact ⟨raw_compilation, rfl, source_pin dim Q CB theta phaseNum phaseDen,
         raw_realizes dim Q CB theta phaseNum phaseDen⟩
   | preservedClauses => exact preserved_clauses
   | localCompilation =>
       simpa [q, r, nexpr_eval, runEnv] using! certificate dim
-        (runEnv Q CB theta phaseNum phaseDen) (by simpa [q, nexpr_eval, runEnv] using!
+        (runEnv Q CB theta phaseNum phaseDen) (by simpa [q, nexpr_eval, runEnv] using
           (show Q < dim by omega))
   | cleanResources => exact cleanOn_nil _
   | localFrame => exact ⟨frameClosed_id _ _ _, cleanOn_nil _, fun _ ↦ rfl⟩

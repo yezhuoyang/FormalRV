@@ -3,16 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Halves.HoareUnl
 /-!
 # gUnloop3HalfA member label and the trip row on it
 
-This module defines the `gUnloop3HalfA` member label `hLab` (its parsed `ensures` writers at an accumulator),
-reads the half's geometry `HLay` from its parsed `requires` (`hlay_of_facts`), and shows what each trip's
-parsed step row does to the label: it meets the row's cells (`hLab_meets`), and the row's exit label is the
-half's label at the next accumulator (`outL_hLab`).
+This module defines the `gUnloop3HalfA` member label `hLab` (its parsed `ensures` writers at an
+accumulator), reads the half's geometry `HLay` from its parsed `requires` (`hlay_of_facts`), and
+shows what each trip's parsed step row does to the label: it meets the row's cells (`hLab_meets`),
+and the row's exit label is the half's label at the next accumulator (`outL_hLab`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -137,7 +135,7 @@ theorem hlay_of_facts (v : String → Nat) (tanf tb : Nat → Nat) (hW : 0 < v "
   · have := h0.pp_top; rwa [tr_ppBase, tr_w3, tr_top] at this
   · have := h0.top_cb; rwa [tr_top, tr_cb, Nat.zero_mul, Nat.add_zero] at this
   · unfold hEnd; omega
-  · unfold hEnd at *; omega
+  · omega
   · exact hrec
 
 /-! ### The half's member label -/
@@ -187,53 +185,53 @@ theorem hLab_slot : hLab v z x r a (slotA v) = false := by
 
 theorem hLab_flag : hLab v z x r a (flag v) = false := by
   have hh := h.all
-  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false]
+  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true]
 
 theorem hLab_rail2 (i : Nat) (hi : i < v "ell" + 1) :
     hLab v z x r a (v "helpBase" + 2 + 3 * i) = false := by
   have hh := h.all
-  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false]
+  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
 
 theorem hLab_rail1 (i : Nat) (hi : i < v "ell" + 1) :
     hLab v z x r a (v "helpBase" + 1 + 3 * i) = a.testBit i := by
   have hh := h.all
-  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false]
+  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
   congr 1; omega
 
 theorem hLab_rail0 (i : Nat) (hi : i < v "ell" + 1) :
     hLab v z x r a (v "helpBase" + 3 * i) = false := by
   have hh := h.all
-  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false]
+  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
 
 theorem hLab_pp (t : Nat) (ht : t < 2 ^ (2 * v "w3")) :
     hLab v z x r a (v "ppBase" + t) = false := by
   have hh := h.all
-  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false]
+  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
 
 theorem hLab_addr (t : Nat) (ht : t < 2 * v "w3") :
     hLab v z x r a (v "addrBase" + t) = false := by
   have hh := h.all
-  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false]
+  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
 
 theorem hLab_res (i : Nat) (hi : i < v "W3b" * v "w3") :
     hLab v z x r a (v "resBase" + 1 + 3 * i) = r.testBit i := by
   have hh := h.all
-  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false]
+  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
   congr 1; omega
 
 theorem hLab_dlog (i : Nat) (hi : i < v "w3") :
     hLab v z x r a (dlogLo v + 3 * i) = x.testBit i := by
   have hh := h.all
-  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false]
+  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
   congr 1; omega
 
 theorem hLab_band (q : Nat) (hq : v "cb" ≤ q ∧ q < hEnd v) : hLab v z x r a q = false := by
   have hh := h.all
-  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false]
+  rw [hLab_ite]; simp (disch := omega) only [ite_eq_right]
 
 theorem hLab_out (q : Nat) (hq : v "dim" ≤ q) : hLab v z x r a q = false := by
   have hh := h.all
-  rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false]
+  rw [hLab_ite]; simp (disch := omega) only [ite_eq_right]
 
 /-- Off the accumulator rail the label does not read the accumulator. -/
 theorem hLab_acc (a' q : Nat)
@@ -267,12 +265,12 @@ theorem hInLab_eq (v : String → Nat) (h : HLay v) (z x r : Nat) :
   by_cases c1 : q = slotA v
   · simp [c1]
   by_cases c2 : v "cb" ≤ q ∧ q < hEnd v
-  · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right]
   by_cases c3 : v "dim" ≤ q
-  · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false]
+  · simp (disch := omega) only [ite_eq_right]
   by_cases c4 : q < v "cb"
-  · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, Nat.sub_zero]
-  · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, Nat.sub_zero]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right, Nat.sub_zero]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right, Nat.sub_zero]
     rw [Nat.testBit_shiftRight]
     congr 1; omega
 
@@ -409,7 +407,7 @@ theorem outLabel_trip_low (v : String → Nat) (h : HLay v) (k : Nat) (hk : k �
   have hkb : k * bandWidth v ≤ v "W3b" * bandWidth v := Nat.mul_le_mul_right _ hk
   have hkw := kw_le v k h.wb_pos
   rw [outLabel_trip_ite v false k _ _ _ _ _ _ rfl, tr_rOff]
-  simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, Nat.sub_zero]
+  simp (disch := omega) only [ite_eq_left, ite_eq_right, Nat.sub_zero]
 
 /-- The trip row's exit label reads the spectator word only at the wire itself. -/
 theorem outLabel_congr_z (w : String → Nat) (m Z Z' X Y o q : Nat)
@@ -442,19 +440,19 @@ theorem outL_hLab (v : String → Nat) (h : HLay v) (k : Nat) (hk : k < v "W3b")
   funext q
   by_cases cD : v "dim" ≤ q
   · rw [hLab_out v h _ _ _ _ q cD, outLabel_trip_ite v false k _ _ _ _ _ _ (tr_slot v h k hk)]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false]
+    simp (disch := omega) only [ite_eq_right]
   have hqd : q < v "dim" := by omega
   rw [outLabel_trip_ite v false k _ _ _ _ _ _ (tr_slot v h k hk)]
   by_cases c1 : q = slotA v
   · subst c1
     rw [hLab_slot v h]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, Nat.zero_testBit]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, Nat.zero_testBit]
   by_cases c4 : v "helpBase" + 1 ≤ q ∧ q < v "helpBase" + 1 + 3 * (v "ell" + 1) ∧
       (q - (v "helpBase" + 1)) % 3 = 0
   · obtain ⟨i, hi, rfl⟩ : ∃ i < v "ell" + 1, q = v "helpBase" + 1 + 3 * i :=
       ⟨(q - (v "helpBase" + 1)) / 3, by omega, by omega⟩
     rw [hLab_rail1 v h z x r o i hi]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
     congr 1; omega
   have hacc : hLab v z x r o q = hLab v z x r a q := hLab_acc v h z x r o a q c4
   rw [hacc]
@@ -467,7 +465,7 @@ theorem outL_hLab (v : String → Nat) (h : HLay v) (k : Nat) (hk : k < v "W3b")
     rw [show v "resBase" + 3 * ((v "W3b" - 1 - k) * v "w3") + 1 + 3 * i =
         v "resBase" + 1 + 3 * ((v "W3b" - 1 - k) * v "w3" + i) by ring,
       hLab_res v h _ _ _ _ _ (by omega)]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
     rw [show (v "resBase" + 1 + 3 * ((v "W3b" - 1 - k) * v "w3" + i) -
         (v "resBase" + 3 * ((v "W3b" - 1 - k) * v "w3") + 1)) / 3 = i by omega]
     unfold winR
@@ -478,22 +476,22 @@ theorem outL_hLab (v : String → Nat) (h : HLay v) (k : Nat) (hk : k < v "W3b")
       ⟨(q - dlogLo v) / 3, by omega, by omega⟩
     rw [hLab_dlog v h _ _ _ _ _ hi]
     have e : v "dlogBase" + 3 * ((v "W3a" - 1 - v "u2") * v "w3") + 1 = dlogLo v := rfl
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, e]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, e]
     congr 1; omega
   by_cases cB : v "cb" + k * bandWidth v ≤ q ∧ q < v "cb" + k * bandWidth v + bandWidth v
   · rw [hLab_band v h _ _ _ _ q (by omega)]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false]
+    simp (disch := omega) only [ite_eq_right]
   have e1 := Z_testBit v h k hk z x r a q hqd
   by_cases cT : q < v "top"
-  · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, Nat.sub_zero]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right, Nat.sub_zero]
     rw [e1]
     split_ifs <;> first
       | rfl
-      | (rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false])
+      | (rw [hLab_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right])
   by_cases cL : q < v "cb" + k * bandWidth v
-  · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, Nat.sub_zero]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right, Nat.sub_zero]
     exact e1
-  · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, Nat.sub_zero]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right, Nat.sub_zero]
     rw [Nat.testBit_shiftRight,
       show v "cb" + k * bandWidth v + bandWidth v + (q - (v "cb" + k * bandWidth v +
         bandWidth v)) = q by omega, e1]

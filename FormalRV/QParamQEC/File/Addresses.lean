@@ -18,9 +18,9 @@ open FormalRV.PPM.Prog FormalRV.QParamQEC.Parser
 
 /-! ## §1. A symbolic address — `family[E][E]`.
 
-`Addr` (`FormalRV/QParamQEC/Layout.lean`) has `Nat` block and logical indices, so it cannot name `P[i][0]` inside a
-loop.  `AddrE` is its symbolic image; `evalAddrE` grounds it at a parameter point, which is where
-`addrOK` is checked. -/
+`Addr` (`FormalRV/QParamQEC/Layout.lean`) has `Nat` block and logical indices, so it cannot name
+`P[i][0]` inside a loop.  `AddrE` is its symbolic image; `evalAddrE` grounds it at a parameter
+point, which is where `addrOK` is checked. -/
 
 /-- `family[E][E]` — a logical qubit, addressed symbolically. -/
 structure AddrE where
@@ -34,7 +34,8 @@ def AddrE.at (env : String → Nat) (a : AddrE) : Addr :=
   ⟨a.family, a.block.eval env, a.logical.eval env⟩
 
 /-- `P[i][0]` → `⟨"P", .var "i", .lit 0⟩`.  The logical index is always written, even at `k = 1`:
-`lp39_surgery_cost_is_logical_index_dependent` proves it selects a different cost inside one block. -/
+`lp39_surgery_cost_is_logical_index_dependent` proves it selects a different cost inside one
+block. -/
 def parseAddrE (s : String) : Option AddrE :=
   match s.trimAscii.copy.splitOn "[" with
   | [fam, b, l] => do
@@ -345,8 +346,8 @@ def declAt (fs : List FamilyE) (env : String → Nat) (aenv : FormalRV.Symbolic.
 
 /-- `.add`, with literal folding — so a patch offset over literal counts stays a `.lit`.
 
-Not an optimisation.  `Render.addrOf` (`FormalRV/QParamQEC/Render.lean`) reads a patch expression back only
-in the shapes `.lit n`, `.add (.lit off) b` and `.add b (.lit off)`; an unfolded
+Not an optimisation.  `Render.addrOf` (`FormalRV/QParamQEC/Render.lean`) reads a patch expression
+back only in the shapes `.lit n`, `.add (.lit off) b` and `.add b (.lit off)`; an unfolded
 `.add (.add (.lit 0) (.lit 2)) b` prints `?patch(…)`, which no reader accepts. -/
 def addE : IdxExpr → IdxExpr → IdxExpr
   | .lit 0, b => b
@@ -502,11 +503,11 @@ def targetAt (bs : RegBases) (fac : List (PKind × AddrE)) : LTarget := fac.map 
 /-- **One factor, with its own axis.**
 
 `commonAxisE` (§1) is not used here, and its docstring is wrong.  `LFactor` carries `kind` per
-factor (`LFactor` in `FormalRV/QEC/Kernel/Syntax.lean`) precisely because Cain–Xu's instruction set is mixed — every
-PPM there is `Z̄_i P̄` with `P̄` an arbitrary logical Pauli on another block (main.tex:444) — and
-`Lower.lean:22-24` measures 873 of 5,485 measurements vanishing from the corpus because
-`commonAxis` refuses them, *leaving no line at all*.  A single-axis gate here would rebuild exactly
-that hole.  `merge Z[A[i][0]] X[B[0][2]]` is legal. -/
+factor (`LFactor` in `FormalRV/QEC/Kernel/Syntax.lean`) precisely because Cain–Xu's instruction set
+is mixed — every PPM there is `Z̄_i P̄` with `P̄` an arbitrary logical Pauli on another block
+(main.tex:444) — and `Lower.lean:22-24` measures 873 of 5,485 measurements vanishing from the corpus
+because `commonAxis` refuses them, *leaving no line at all*.  A single-axis gate here would rebuild
+exactly that hole.  `merge Z[A[i][0]] X[B[0][2]]` is legal. -/
 def factorE (fs : List FamilyE) (ka : PKind × AddrE) : LFactor :=
   ⟨patchE fs ka.2, ka.2.logical, ka.1⟩
 

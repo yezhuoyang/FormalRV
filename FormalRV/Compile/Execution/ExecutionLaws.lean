@@ -4,13 +4,14 @@ import FormalRV.Compile.Execution.AddressedExecution
 /-!
 # Concrete quantum laws for the execution matcher
 
-This module gives the execution matcher its concrete quantum laws. The source leaf interpreter `sourceLeaf`
-reads only the source context and source factors; its target counterpart reads the independently expanded
-QEC protocol and record selectors. Accepted signed supports derive all matrix hypotheses (`Atom.correct`,
-`derivation_correct`), and `checked_execution_correct` is the translation-validation theorem: every
-virtual placement, loop count and finite call depth is quantified, and acceptance and initial membership in
-the global addressed parent code spaces are the only premises. Preparation and synthesis are explicit
-unsupported leaves in this measurement/frame fragment.
+This module gives the execution matcher its concrete quantum laws. The source leaf interpreter
+`sourceLeaf` reads only the source context and source factors; its target counterpart reads the
+independently expanded QEC protocol and record selectors. Accepted signed supports derive all matrix
+hypotheses (`Atom.correct`, `derivation_correct`), and `checked_execution_correct` is the
+translation-validation theorem: every virtual placement, loop count and finite call depth is
+quantified, and acceptance and initial membership in the global addressed parent code spaces are the
+only premises. Preparation and synthesis are explicit unsupported leaves in this measurement/frame
+fragment.
 -/
 
 namespace FormalRV.Compile.ExecutionLaws
@@ -119,8 +120,8 @@ theorem Atom.correct (code : CodeBlock) (decls : List (String × String × Nat))
         rfl
     | @conditional guardContext site frameContext factors pair target hselector hf =>
         simp only [SourceExecution.run,
-          observe_selector before initial state site.reg (guardContext.index site.idx) pair hselector,
-          sourceLeaf, hf, TargetExecution.densityLeaf, List.map_cons, List.map_nil]
+          observe_selector before initial state site.reg (guardContext.index site.idx) pair
+          hselector, sourceLeaf, hf, TargetExecution.densityLeaf, List.map_cons, List.map_nil]
         cases state.outcomes pair <;> rfl
   · rw [run_one]
     exact AddressedExecution.checked_densityLeaf_preserves code width place inventory delivery
@@ -167,7 +168,8 @@ theorem checked_execution_correct (code : CodeBlock) (decls : List (String × St
       targetProgram.spine = .ok instructions)
     (before : Records)
     (hmatched : ExecutionMatch.check code decls addressing before
-      (SourceExecution.expand sourceGadgets sourceFuel sourceContext sourceProgram) instructions = true)
+      (SourceExecution.expand sourceGadgets sourceFuel sourceContext sourceProgram) instructions =
+      true)
     (hquantum : instructions.all
       (AddressedExecution.checkExecutionAction code width place inventory) = true)
     (state : TargetExecution.State (Density width))

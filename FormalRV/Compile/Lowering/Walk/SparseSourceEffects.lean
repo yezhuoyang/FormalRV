@@ -4,12 +4,12 @@ import FormalRV.Compile.Target.SparseReplayCoverage
 /-!
 # Source effects under sparse replay
 
-Source effect inference applies to sparse replay as well as dense composition. This module proves the order
-facts of `covers` (`covers_iff`, `covers_refl`, `covers_trans`, `covers_join`), that reservation gaps preserve
-bindings (`reserve`), and that the computed source summary bounds every expanded branch at every loop count
-and call depth (`sequence`, `expandBody`, `expanded`, `replay`). `inferred` therefore supplies the
-preservation facts of sparse accepted lowering, so loop re-entry does not require a separate preservation
-premise.
+Source effect inference applies to sparse replay as well as dense composition. This module proves
+the order facts of `covers` (`covers_iff`, `covers_refl`, `covers_trans`, `covers_join`), that
+reservation gaps preserve bindings (`reserve`), and that the computed source summary bounds every
+expanded branch at every loop count and call depth (`sequence`, `expandBody`, `expanded`, `replay`).
+`inferred` therefore supplies the preservation facts of sparse accepted lowering, so loop re-entry
+does not require a separate preservation premise.
 -/
 
 namespace FormalRV.Compile.SparseSourceEffects
@@ -117,7 +117,7 @@ theorem expanded (table : EffectInference.Table)
             have selected := List.find?_some (p := fun g : PPMGadget ↦ g.name == name) resolved
             have equal : gadget.name = name := beq_iff_eq.mp selected
             have bound := List.all_eq_true.mp checked gadget member
-            exact covers_trans (by simpa only [equal] using! bound) (ih _ _)
+            exact covers_trans (by simpa only [equal] using bound) (ih _ _)
           · exact covers_empty _
 
 theorem reserve (effects : Flags) (before : List Cursor) (amount : Cursor → Nat) :

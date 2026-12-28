@@ -3,14 +3,13 @@ import FormalRV.Shor.CFS.EkeraLemma7
 /-!
 # Overlap counts of the Ekerå–Håstad integer fibres
 
-This module gives exact overlap counts for the Ekerå–Håstad integer fibres. Double-counting pairs in each
-fibre gives their second moment without the generic Cauchy–Schwarz loss: `eh_pair_fibre_count`,
+This module gives exact overlap counts for the Ekerå–Håstad integer fibres. Double-counting pairs in
+each fibre gives their second moment without the generic Cauchy–Schwarz loss: `eh_pair_fibre_count`,
 `eh_fibre_energy` and `eh_fibre_energy_ge`. This is arithmetic about `ehBe`; it introduces no
 probability semantics.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.CFS.EkeraLemma7
 open scoped BigOperators
@@ -30,7 +29,7 @@ private theorem sum_distance_last (n : Nat) :
   have h := Finset.sum_range_id_mul_two n
   have hR : (∑ i ∈ Finset.range n, (i : ℝ)) * 2 = (n : ℝ) * (n - 1) := by
     simpa only [Nat.cast_mul, Nat.cast_ofNat, Nat.cast_sub (by omega : 1 ≤ n),
-      Nat.cast_one, Nat.cast_sum] using! congrArg (fun k : Nat ↦ (k : ℝ)) h
+      Nat.cast_one, Nat.cast_sum] using congrArg (fun k : Nat ↦ (k : ℝ)) h
   linarith
 
 private theorem sum_pair_distance (n : Nat) :
@@ -42,7 +41,7 @@ private theorem sum_pair_distance (n : Nat) :
     simp only [Finset.sum_range_succ]
     rw [Finset.sum_add_distrib, ih, sum_distance_last]
     have hs : (∑ j ∈ Finset.range n, |(n : ℝ) - j|) = (n : ℝ) * (n + 1) / 2 := by
-      simpa only [abs_sub_comm] using! sum_distance_last n
+      simpa only [abs_sub_comm] using sum_distance_last n
     rw [hs]
     push_cast
     rw [sub_self, abs_zero]
@@ -65,7 +64,7 @@ theorem eh_pair_fibre_count (ℓ m d b c : Nat) (hd : d < 2 ^ m)
   have hcd := bound c hc
   wlog hbc : b ≤ c generalizing b c
   · have h := this c b hc hb hc0 hb0 hcd hbd (by omega)
-    simpa only [and_comm, abs_sub_comm] using! h
+    simpa only [and_comm, abs_sub_comm] using h
   have hprod : (b : ℤ) * d ≤ (c : ℤ) * d :=
     mul_le_mul_of_nonneg_right (by exact_mod_cast hbc) (by positivity)
   have heq : (ehE ℓ m).filter (fun e ↦ b ∈ ehBe ℓ m d e ∧ c ∈ ehBe ℓ m d e) =

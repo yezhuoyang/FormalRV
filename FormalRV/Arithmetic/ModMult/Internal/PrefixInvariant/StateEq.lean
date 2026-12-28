@@ -16,9 +16,9 @@ This module proves `modmult_step_state_eq`: one step `modmult_step_gate bits N a
 `(acc + (a * 2^j) % N) % N` when bit `j` of `m` is set and `acc` otherwise;
 `modmult_step_state_eq_qstart` is the version with free `q_start`,
 `flagPos` and `dim`. By induction on `k`, `modmult_prefix_state_eq` shows that the prefix gate turns
-`modmult_input_F bits m 0` into `modmult_input_F bits m (modmult_acc_spec N a m k)`, with the corollary
-`modmult_prefix_target_decode`. The headline `modmult_const_gate_target_decode` states that after
-`modmult_const_gate bits N a` the target register decodes to `(a * m) % N`, and
+`modmult_input_F bits m 0` into `modmult_input_F bits m (modmult_acc_spec N a m k)`, with the
+corollary `modmult_prefix_target_decode`. The headline `modmult_const_gate_target_decode` states
+that after `modmult_const_gate bits N a` the target register decodes to `(a * m) % N`, and
 `modmult_const_gate_target_decode_qstart` is its `q_start`-parametric port.
 -/
 
@@ -336,7 +336,8 @@ Composes:
 
 /-- q_start-parametric: decoded target of the initial input state
 equals the accumulator value (assuming `acc < 2^bits`).  Port of
-`mult_input_target_decode` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
+`mult_input_target_decode`
+(`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem mult_input_target_decode_qstart
     (bits q_start m acc : Nat) (hacc : acc < 2 ^ bits) :
     cuccaro_target_val bits q_start (mult_input_F_qstart bits q_start m acc) = acc := by

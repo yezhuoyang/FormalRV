@@ -690,11 +690,11 @@ theorem v_btSum (F : Nat) (c : Ctx) (Dv NWv TOv Vv : Nat) (TVa : Nat → Nat)
         = (((popcN (TVa (TOv + Vv + j)) NWv : Nat)) : ℂ) := by
     intro j _
     have hnw' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "nWord" = ((NWv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hnw
+      simpa [Ctx.withVar, Ctx.lookupVar] using hnw
     have hto' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TOv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hto
+      simpa [Ctx.withVar, Ctx.lookupVar] using hto
     have hv' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "v" = ((Vv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hv
+      simpa [Ctx.withVar, Ctx.lookupVar] using hv
     have hk' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "k" = ((j : ℕ) : ℂ) := by
       simp [Ctx.withVar, Ctx.lookupVar]
     have hidx : SExpr.evalF bqD (F+1) (c.withVar "k" ((j : ℕ) : ℂ))
@@ -725,9 +725,9 @@ theorem v_brSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
         = (((popcN (TVa (TOv + j)) NWv : Nat)) : ℂ) := by
     intro j _
     have hnw' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "nWord" = ((NWv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hnw
+      simpa [Ctx.withVar, Ctx.lookupVar] using hnw
     have hto' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TOv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hto
+      simpa [Ctx.withVar, Ctx.lookupVar] using hto
     have hk' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "k" = ((j : ℕ) : ℂ) := by
       simp [Ctx.withVar, Ctx.lookupVar]
     have hidx : SExpr.evalF bqD (F+1) (c.withVar "k" ((j : ℕ) : ℂ))
@@ -756,9 +756,9 @@ theorem v_blSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
         = (((popcN (TVa (TOv + j)) NWv : Nat)) : ℂ) := by
     intro j _
     have hnw' : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "nWord" = ((NWv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hnw
+      simpa [Ctx.withVar, Ctx.lookupVar] using hnw
     have hto' : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TOv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hto
+      simpa [Ctx.withVar, Ctx.lookupVar] using hto
     have hv' : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "v" = ((j : ℕ) : ℂ) := by
       simp [Ctx.withVar, Ctx.lookupVar]
     have hidx : SExpr.evalF bqD (F+1) (c.withVar "v" ((j : ℕ) : ℂ))
@@ -1026,7 +1026,8 @@ qparmspec_def rBL from "FormalRV/Arithmetic/BabbushQROM/babbushqrom.prog" for "b
 theorem bqLookupAdd_resource_is_the_parse :
     rBL.resource
       = [(ResKey.toffoli,
-           SExpr.add (SExpr.mul (SExpr.lit 2) bn1) (SExpr.mul (SExpr.lit 2) (SExpr.var "addWidth"))),
+           SExpr.add (SExpr.mul (SExpr.lit 2) bn1)
+           (SExpr.mul (SExpr.lit 2) (SExpr.var "addWidth"))),
          (ResKey.t,
            SExpr.add (SExpr.mul (SExpr.lit 14) bn1)
              (SExpr.mul (SExpr.lit 14) (SExpr.var "addWidth"))),
@@ -1066,7 +1067,7 @@ theorem bqLookupAdd_cost (TVa : Nat → Nat)
             MapExpr.idM)))).costN? 0 env aenv = _
   refine Eq.trans (cost_seq hR1 (cost_seq hA hR2)) ?_
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, scale_btP, btS, Nat.add_zero]
-  and_intros <;> first | trivial | ring | omega
+  and_intros <;> first | trivial | ring
 
 theorem v_bl (F : Nat) (c : Ctx) (NAv NWv TOv AWv : Nat) (TVa : Nat → Nat)
     (hna : c.lookupVar "nAddr" = ((NAv : ℕ) : ℂ)) (hnw : c.lookupVar "nWord" = ((NWv : ℕ) : ℂ))

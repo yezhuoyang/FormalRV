@@ -8,14 +8,13 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 /-!
 # The parsed row of `gLaRunwayAt`: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddRow` that read no
-program: `laBuild`, `laPcE`, `laPreEc`, `laQEc`, `laHI`, `laBindsN`. CainXu2026 and GidneyEkera2021 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddRow` keeps the rows that read
-`GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddRow` that
+read no program: `laBuild`, `laPcE`, `laPreEc`, `laQEc`, `laHI`, `laBindsN`. CainXu2026 and
+GidneyEkera2021 use them. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddRow`
+keeps the rows that read `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gLaRunwayAt`: the parsed row, the parsed call and its action -/
 

@@ -3,10 +3,11 @@ import FormalRV.Compile.NativePlan.NativePlanAllocation
 /-!
 # Bounds of native prepared-port metadata
 
-This module bounds native prepared-port metadata. Loop bodies reset their local allocator to zero, so
-inherited ports are checked against their producer's enclosing reservation (`Frames`, `capacity`, `portCheck`,
-`stateCheck`, `check`, `checkFile`). Unknown ports remain barriers and cannot establish a successful lookup
-(`lookup_member`, `lookup_reserved`, `enclosing_port_separated`, `file_lookup_reserved`).
+This module bounds native prepared-port metadata. Loop bodies reset their local allocator to zero,
+so inherited ports are checked against their producer's enclosing reservation (`Frames`, `capacity`,
+`portCheck`, `stateCheck`, `check`, `checkFile`). Unknown ports remain barriers and cannot establish
+a successful lookup (`lookup_member`, `lookup_reserved`, `enclosing_port_separated`,
+`file_lookup_reserved`).
 -/
 
 namespace FormalRV.Compile.NativePlanPortBounds
@@ -55,11 +56,11 @@ theorem lookup_member (found : lookup index ports = some (patch, depth)) :
     | prepared source allocated level =>
       cases hc : NativePlanOperands.compare source index with
       | same law =>
-        have eq : allocated = patch ∧ level = depth := by simpa [lookup, hc] using! found
+        have eq : allocated = patch ∧ level = depth := by simpa [lookup, hc] using found
         rcases eq with ⟨rfl, rfl⟩
         exact ⟨source, List.mem_cons_self⟩
       | apart law =>
-        obtain ⟨src, member⟩ := ih (by simpa [lookup, hc] using! found)
+        obtain ⟨src, member⟩ := ih (by simpa [lookup, hc] using found)
         exact ⟨src, List.mem_cons_of_mem _ member⟩
       | unknown => simp [lookup, hc] at found
     | uncertain source why =>
@@ -68,7 +69,7 @@ theorem lookup_member (found : lookup index ports = some (patch, depth)) :
       | some source =>
         cases hc : NativePlanOperands.compare source index with
         | apart law =>
-          obtain ⟨src, member⟩ := ih (by simpa [lookup, hc] using! found)
+          obtain ⟨src, member⟩ := ih (by simpa [lookup, hc] using found)
           exact ⟨src, List.mem_cons_of_mem _ member⟩
         | same _ | unknown => simp [lookup, hc] at found
 

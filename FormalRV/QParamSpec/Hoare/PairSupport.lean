@@ -4,9 +4,9 @@ import FormalRV.QParamSpec.Hoare.Cells
 # Support proofs from measurement-weighted pair actions
 
 This module proves support for channels whose pair action includes measurement coefficients. The
-conversion uses the basis expansion and the projector entry theorem (`satCells_smul`, `satCells_sum`,
-`satCells_outerOf`), giving `triple_of_pair_support` and `eval_eq_of_pair_on_cells`. It does not treat a
-proof on diagonal basis states as a proof on arbitrary density matrices.
+conversion uses the basis expansion and the projector entry theorem (`satCells_smul`,
+`satCells_sum`, `satCells_outerOf`), giving `triple_of_pair_support` and `eval_eq_of_pair_on_cells`.
+It does not treat a proof on diagonal basis states as a proof on arbitrary density matrices.
 -/
 
 set_option autoImplicit false

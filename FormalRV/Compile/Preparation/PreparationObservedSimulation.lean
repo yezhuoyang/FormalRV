@@ -3,13 +3,14 @@ import FormalRV.Compile.Execution.ObservedPreparationExecution
 /-!
 # Simulation under a changing active-register observation
 
-This module proves simulation of the whole execution under a changing active-register observation. The logical
-source interpreter is independent of physical allocation. Every preparation can leave entangled discarded
-blocks behind, while record lookup still follows the latest writer. `Compatible` and `Simulates` state the
-local certificates, which contain finite operator diagrams; `atom_correct`, `derivation_correct` and
-`execution_correct`, the last over the actual parametric AST semantics, never assume source/target channel
-equality. Producing those diagrams and proving that the initial observation represents the intended logical
-input are separate certificate obligations, not implicit consequences of the syntactic compiler matcher.
+This module proves simulation of the whole execution under a changing active-register observation.
+The logical source interpreter is independent of physical allocation. Every preparation can leave
+entangled discarded blocks behind, while record lookup still follows the latest writer. `Compatible`
+and `Simulates` state the local certificates, which contain finite operator diagrams;
+`atom_correct`, `derivation_correct` and `execution_correct`, the last over the actual parametric
+AST semantics, never assume source/target channel equality. Producing those diagrams and proving
+that the initial observation represents the intended logical input are separate certificate
+obligations, not implicit consequences of the syntactic compiler matcher.
 -/
 
 namespace FormalRV.Compile.PreparationObservedSimulation
@@ -32,7 +33,8 @@ theorem atom_natural (logical : LogicalModel L) (physical : OperatorModel P)
     (state : Instrument.State (Matrix P P ℂ)) :
     SourceExecution.run (sourceLeaf logical) source (liftState (observations before.ports) state) =
       (SourceExecution.run (PreparationMatch.sourceLeaf physical code services) source
-        (PreparationMatch.lift before.ports state)).map (List.map (observeMemory observations)) := by
+        (PreparationMatch.lift before.ports state)).map
+        (List.map (observeMemory observations)) := by
   cases matched with
   | ordinary atom =>
       exact ordinaryAtom_natural logical physical code decls services observations before.ports
@@ -47,9 +49,10 @@ inductive Compatible (logical : LogicalModel L) (physical : OperatorModel P)
     {target : List TargetExecution.Action} →
     PreparationMatch.Derivation code decls before source target after → Prop where
   | skip (cursor) : Compatible logical physical code decls services observations (.skip cursor)
-  | leaf {before after source target} (atom : PreparationMatch.Atom code decls before source target after)
-      (compatible : AtomCompatible logical physical code services observations before.ports source) :
-      Compatible logical physical code decls services observations (.leaf atom)
+  | leaf {before after source target}
+    (atom : PreparationMatch.Atom code decls before source target after)
+      (compatible : AtomCompatible logical physical code services observations before.ports
+      source) : Compatible logical physical code decls services observations (.leaf atom)
   | seq {before middle after first second left right}
       {a : PreparationMatch.Derivation code decls before first left middle}
       {b : PreparationMatch.Derivation code decls middle second right after}
@@ -85,14 +88,15 @@ theorem atom_correct (logical : LogicalModel L) (code : CodeBlock)
     Simulates logical code width place inventory services observations initial before after
       source [target] := by
   intro state hs
-  have physical := matched.correct code decls width place inventory services initial hq hlaws state hs
+  have physical := matched.correct code decls width place inventory services initial hq hlaws
+    state hs
   have natural := atom_natural logical (AddressedExecution.model width place) code decls services
     observations matched hc (ExecutionSimulation.observe before.records initial state)
   change _ = (SourceExecution.run _ source (before.observe initial state)).map _ at natural
   rw [physical.1] at natural
   refine ⟨?_, physical.2⟩
-  simpa only [Except.map, List.map_map, Function.comp_def, observeMemory, PreparationMatch.Cursor.observe,
-    PreparationMatch.lift, observeState, liftState] using! natural
+  simpa only [Except.map, List.map_map, Function.comp_def, observeMemory,
+    PreparationMatch.Cursor.observe, PreparationMatch.lift, observeState, liftState] using! natural
 
 omit [Fintype L] [Fintype P] [DecidableEq L] [DecidableEq P] in
 private theorem collect_map (f : Instrument.Step (Matrix L L ℂ))
@@ -115,14 +119,17 @@ theorem derivation_correct (logical : LogicalModel L) (code : CodeBlock)
     (observations : Ports → Kraus (Fin (2 ^ width)) L) (initial : CReg → Nat → Bool)
     {before after : Cursor} {source : SourceExecution.Action} {target : List TargetExecution.Action}
     (matched : PreparationMatch.Derivation code decls before source target after)
-    (hc : Compatible logical (AddressedExecution.model width place) code decls services observations matched)
+    (hc : Compatible logical (AddressedExecution.model width place) code decls services observations
+    matched)
     (hq : ∀ action ∈ target, PreparationMatch.quantumCheck code width place inventory action = true)
-    (hlaws : ∀ action ∈ target, PreparationMatch.DeliveryLaws code width place inventory services action) :
-    Simulates logical code width place inventory services observations initial before after source target := by
+    (hlaws : ∀ action ∈ target, PreparationMatch.DeliveryLaws code width place inventory services
+    action) :
+    Simulates logical code width place inventory services observations initial before after source
+    target := by
   induction hc with
   | skip cursor =>
       intro state hs
-      exact ⟨rfl, by simpa [ExecutionSimulation.Valid, TargetExecution.run] using! hs⟩
+      exact ⟨rfl, by simpa [ExecutionSimulation.Valid, TargetExecution.run] using hs⟩
   | leaf atom compatible =>
       exact atom_correct logical code decls width place inventory services observations initial
         atom compatible (hq _ List.mem_cons_self) (hlaws _ List.mem_cons_self)

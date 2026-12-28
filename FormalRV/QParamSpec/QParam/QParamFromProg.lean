@@ -5,17 +5,17 @@ import FormalRV.QParamSpec.Core.SourceLoad
 # The `qparmspec_def` commands: spec obligations as parses of `.prog` files
 
 This module defines the commands `qparmspec_def` and `qparmspec_defs` (`elabQParamDef`,
-`elabQParamDefs`), which read a `.prog` file at elaboration time and declare a Lean constant equal to the
-parse of one of its spec blocks (`blockOf`) or of its `define` table (`defenvOf`). It follows the
-mechanism of `prog_def` in `FormalRV/QParamSpec/FromProg.lean`, so that a lane proves against the parsed
-obligation rather than a Lean restatement.
+`elabQParamDefs`), which read a `.prog` file at elaboration time and declare a Lean constant equal
+to the parse of one of its spec blocks (`blockOf`) or of its `define` table (`defenvOf`). It follows
+the mechanism of `prog_def` in `FormalRV/QParamSpec/FromProg.lean`, so that a lane proves against
+the parsed obligation rather than a Lean restatement.
 
-This is layer 5 of the spec language, the consumer that makes the parser of layers 1 to 4 load-bearing:
-proof obligations are not written in Lean but parsed from `.prog` files. The mechanism is the same three
-steps as `prog_def` and `spec_def`: read the file at elaboration time, parse it, reflect the result with
-`ToExpr` and install a constant with `addAndCompile` (not `addDecl`, which installs it for the kernel
-only, without compiled code). The trust boundary is therefore the same: the parser and the `ToExpr`
-reflection, nothing else.
+This is layer 5 of the spec language, the consumer that makes the parser of layers 1 to 4
+load-bearing: proof obligations are not written in Lean but parsed from `.prog` files. The mechanism
+is the same three steps as `prog_def` and `spec_def`: read the file at elaboration time, parse it,
+reflect the result with `ToExpr` and install a constant with `addAndCompile` (not `addDecl`, which
+installs it for the kernel only, without compiled code). The trust boundary is therefore the same:
+the parser and the `ToExpr` reflection, nothing else.
 
 ## Known limitation
 
@@ -48,8 +48,8 @@ def defenvOf (src : String) : Except String DefEnv := do
   let f ← parseSpecFile src
   return f.defenv
 
-/-- `qparmspec_def name from "FormalRV/Examples/Shor/Shor.prog" for "shor"` — declare `name : SpecBlock` as the
-    parse of that file's `spec shor:` block.
+/-- `qparmspec_def name from "FormalRV/Examples/Shor/Shor.prog" for "shor"` — declare
+    `name : SpecBlock` as the parse of that file's `spec shor:` block.
 
     The whole block, not just `requires`: `assumes`, `ensures`, `outcomes` and `resource` are
     the S, A and R columns, and the law is that all of them are parsed.  `spec_def` could only
@@ -92,9 +92,10 @@ and nothing here can prevent that.  `FormalRV/QParamSpec/QParam/QParamBinding.le
 lane's `DefEnv` to a distinguishing member of its own file with a `rfl` control, so a mismatch
 fails the build. -/
 
-/-- `qparmspec_defs groverDefs from "FormalRV/Examples/Grover/GroverLegacy.prog"` — declare `groverDefs : DefEnv`
-    as the folded `define` table of that file.  Same reader, same file, same trust boundary as
-    `qparmspec_def`; what is trusted is the parser and the `ToExpr` reflection, and nothing else. -/
+/-- `qparmspec_defs groverDefs from "FormalRV/Examples/Grover/GroverLegacy.prog"` — declare
+    `groverDefs : DefEnv` as the folded `define` table of that file.  Same reader, same file, same
+    trust boundary as `qparmspec_def`; what is trusted is the parser and the `ToExpr` reflection,
+    and nothing else. -/
 syntax (name := specTemDefs) "qparmspec_defs " ident " from " str : command
 
 open Lean.Elab.Command in

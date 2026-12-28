@@ -7,16 +7,15 @@ import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoareModExpPreparationH
 /-!
 # Cain–Xu modexp input on the prepared state
 
-This module interprets the actual Cain–Xu modexp input on the state produced by preparation. It names the
-register ends of the source tensor (`width`, `pEnd`, `wEnd`, `ancEnd`, `zoneEnd`, `expEnd`, `recEnd`),
-defines `sourceWriter`, the source tensor including the extra clean ancilla band, and the `Geometry` needed
-to interpret the ordered writer on a clean background (`registerWidth`, `zoneStop`, `recordStop`). The
-finite amplitude family is the shared GE family; no circuit action is assumed here.
+This module interprets the actual Cain–Xu modexp input on the state produced by preparation. It
+names the register ends of the source tensor (`width`, `pEnd`, `wEnd`, `ancEnd`, `zoneEnd`,
+`expEnd`, `recEnd`), defines `sourceWriter`, the source tensor including the extra clean ancilla
+band, and the `Geometry` needed to interpret the ordered writer on a clean background
+(`registerWidth`, `zoneStop`, `recordStop`). The finite amplitude family is the shared GE family; no
+circuit action is assumed here.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 500000
 
 namespace FormalRV.Audit.CainXu2026.HoareModExpInput
 open scoped BigOperators Classical

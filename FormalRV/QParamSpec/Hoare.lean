@@ -269,7 +269,7 @@ theorem range (cell : Nat → BaseCom dim) (I : Nat → Predicate dim) (n : Nat)
 theorem forRange (cell : Nat → BaseCom dim) (I : Nat → Predicate dim) (lo n : Nat)
     (hstep : ∀ k, k < n → {{ I (lo + k) }} cell (lo + k) {{ I (lo + (k + 1)) }}) :
     {{ I lo }} for k < n do cell (lo + k) end {{ I (lo + n) }} := by
-  simpa only [Nat.add_zero] using! range (fun k ↦ cell (lo + k)) (fun k ↦ I (lo + k)) n hstep
+  simpa only [Nat.add_zero] using range (fun k ↦ cell (lo + k)) (fun k ↦ I (lo + k)) n hstep
 
 /-- The loop rule with entry and exit: the invariant holds on entry, every executed iteration keeps
 it, and after `n` iterations it gives the postcondition. -/

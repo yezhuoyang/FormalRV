@@ -210,7 +210,7 @@ theorem bad_imp (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0)
       show blkPos (iqWid v) (m.val + 1) + v "wWin" = blkPos (iqWid v) (m.val + 2) from rfl]
     exact Nat.mod_lt _ (by positivity)
   obtain ⟨htx, hty, hT, hTG⟩ := (hM ω).tab (m.val + 1) (by omega) (addrOf v m E)
-    (by simpa [iqWid] using! ha)
+    (by simpa [iqWid] using ha)
   have hT' : Tof Gpt m E ω = .some _ _ hT := by
     unfold Tof; rw [hTG]
     congr 2

@@ -6,23 +6,24 @@ import FormalRV.QParam.ExE_Loops
 
 This module extends the two-step composition `MxLC_seq'` of mixture ledgers to `n` trips, as every
 measuring `for` loop needs. `bandOffset` places each trip's record band after the previous ones,
-`foldMap` composes the bit maps, and `MxLC_foldl` and `MxLC_comAsc` give the ledger of the folded loop,
-the second in the shape a lowered loop lands on (`comAsc_eq_foldl`). `gLoop2_bands_abut` checks the band
-layout on a corpus loop.
+`foldMap` composes the bit maps, and `MxLC_foldl` and `MxLC_comAsc` give the ledger of the folded
+loop, the second in the shape a lowered loop lands on (`comAsc_eq_foldl`). `gLoop2_bands_abut`
+checks the band layout on a corpus loop.
 
 ## §0 Why a fold of mixture ledgers
 
 The measuring loops of the corpus (`gLoop2`, `gUnloop2`, `gLoop3`, `gLoop4`, `gUnloop3`) need the
 `n`-fold ledger. The pure fold `FormalRV.Examples.Grover.Mcz.c_eval_foldl_pureOf` does not serve: it
-folds cells mapping `pureOf ↦ pureOf`, but these loop bodies contain the measuring `addNoCarryComAt`,
-so each cell maps `pureOf ↦ bandMix`. The fold must track a mixture of mixtures, which is `MxLC`.
+folds cells mapping `pureOf ↦ pureOf`, but these loop bodies contain the measuring
+`addNoCarryComAt`, so each cell maps `pureOf ↦ bandMix`. The fold must track a mixture of mixtures,
+which is `MxLC`.
 
 ## §1 Why the record bands add up
 
-`MxLC dim base k C F` says `C` sends `pureOf f` to `bandMix dim base k (F f)` whenever the `k` record
-slots at `base` start clean. Trips must therefore write adjacent record bands: trip `k` at
-`base + bandOffset w k`, width `w k`. That is the layout the artifacts use: `gLoop2` places trip `u` at
-`cb + u*(2D-2-u)` with width `2(D-1-u)-1`, and
+`MxLC dim base k C F` says `C` sends `pureOf f` to `bandMix dim base k (F f)` whenever the `k`
+record slots at `base` start clean. Trips must therefore write adjacent record bands: trip `k` at
+`base + bandOffset w k`, width `w k`. That is the layout the artifacts use: `gLoop2` places trip `u`
+at `cb + u*(2D-2-u)` with width `2(D-1-u)-1`, and
 
     u*(2D-2-u) + (2(D-1-u)-1) = (u+1)*(2D-2-(u+1))
 
@@ -31,8 +32,9 @@ so the bands abut with no gap and no overlap (`gLoop2_bands_abut`).
 ## §2 The loop shape
 
 `MxLC_foldl` is stated over `(List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip`,
-the target counterpart of the left fold `unrollAsc` that `elab_forRange` (`QParam/Elab.lean`) gives a
-`.prog` `for` loop. The cell-by-cell lowering emits the recursive `comAsc` instead; §2b bridges the two.
+the target counterpart of the left fold `unrollAsc` that `elab_forRange` (`QParam/Elab.lean`) gives
+a `.prog` `for` loop. The cell-by-cell lowering emits the recursive `comAsc` instead; §2b bridges
+the two.
 -/
 
 set_option autoImplicit false

@@ -6,13 +6,14 @@ import FormalRV.Verifier.ProofGate
 # Circuit-level error bound for approximate QFT gate replacement
 
 This module lifts the approximate-QFT error budget from single rotations to circuits.
-`FormalRV.Core.ApproxQFT` proves the per-rotation drop error (`‖e^{iθ}−1‖ ≤ |θ|`) and the arithmetic of
-the dropped tail (`∑ m ∈ Ico c n, π/2^m ≤ 2π/2^c`); this module proves that replacing gates inside a
-product changes the product by at most the sum of the individual changes (`prod_dist_le`, with
-`prod_norm_le_one` and the corollary `prod_dist_le_of_bound`). `rotationMat_sub_one_norm_le` gives the
-per-gate drop bound at the matrix level, and `aqft_circuit_error_le` assembles the circuit-level AQFT
-error bound `2π/2^c`. The results are stated for arbitrary matrices with `‖·‖ ≤ 1` (which unitaries
-satisfy in the L2 operator norm), so they apply to any gate-replacement compiler, not just the AQFT.
+`FormalRV.Core.ApproxQFT` proves the per-rotation drop error (`‖e^{iθ}−1‖ ≤ |θ|`) and the arithmetic
+of the dropped tail (`∑ m ∈ Ico c n, π/2^m ≤ 2π/2^c`); this module proves that replacing gates
+inside a product changes the product by at most the sum of the individual changes (`prod_dist_le`,
+with `prod_norm_le_one` and the corollary `prod_dist_le_of_bound`). `rotationMat_sub_one_norm_le`
+gives the per-gate drop bound at the matrix level, and `aqft_circuit_error_le` assembles the
+circuit-level AQFT error bound `2π/2^c`. The results are stated for arbitrary matrices with
+`‖·‖ ≤ 1` (which unitaries satisfy in the L2 operator norm), so they apply to any gate-replacement
+compiler, not just the AQFT.
 -/
 
 namespace FormalRV.Descent.Approx

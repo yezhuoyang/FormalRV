@@ -4,15 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Callees.OnePrimeCanon
 /-!
 # The second loop and its reversal as branch-invariant stages
 
-This module turns the second loop and its reversal into stages of the branch invariant: a label is admitted
-when it is the loop's label at its canonical member `canon2` (its own spectator word, its rail-1 word), and
-the loop's label reads the spectator word only off its own bands (`l2_spect`, `u2_spect`). `l2_stage` and
-`u2_stage` give the forward and reverse second loop as stages, from their parsed rows.
+This module turns the second loop and its reversal into stages of the branch invariant: a label is
+admitted when it is the loop's label at its canonical member `canon2` (its own spectator word, its
+rail-1 word), and the loop's label reads the spectator word only off its own bands (`l2_spect`,
+`u2_spect`). `l2_stage` and `u2_stage` give the forward and reverse second loop as stages, from
+their parsed rows.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -92,7 +91,8 @@ theorem l2_stage (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     {κ : Type} (T : Finset κ) (amp : Nat → κ → ℂ) (lab : Nat → κ → Nat → Bool)
     (rho : DensityMat dim) (I : BrInv W B T amp lab rho)
     (hlab : ∀ m < 2 ^ W.length, ∀ x ∈ T, CAdm (dim := dim) (indices dim D cl modulus)
-      (fun p ↦ HoareLoop2Coherent.labL D cl dlogBase cb p.1 p.2) (canon2 dim dlogBase D) (lab m x)) :
+      (fun p ↦ HoareLoop2Coherent.labL D cl dlogBase cb p.1 p.2) (canon2 dim dlogBase D)
+      (lab m x)) :
     BrInv W (restWires dim (Ket.wires gDefs (fuel F D cl) c (family output)) ++ B) T amp
       (fun m x ↦ HoareLoop2Coherent.labL D cl dlogBase cb (canon2 dim dlogBase D (lab m x)).1
         (valT D cl modulus (canon2 dim dlogBase D (lab m x)).2 (D - cl)))
@@ -120,7 +120,8 @@ theorem l2_stage (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
       show HoareLoop2Coherent.labL D cl dlogBase cb _ _ w = f w
       rw [l2_spect D cl dlogBase cb _ _ w (hBreg w hw), canon2_spect _ _ _ f w hwd])
     (fun f f' hag q hq hqB ↦ by
-      show HoareLoop2Coherent.labL D cl dlogBase cb _ _ q = HoareLoop2Coherent.labL D cl dlogBase cb _ _ q
+      show HoareLoop2Coherent.labL D cl dlogBase cb _ _ q = HoareLoop2Coherent.labL D cl dlogBase
+        cb _ _ q
       by_cases hreg : Reg2 D cl dlogBase cb q
       · rw [l2_reg D cl dlogBase cb _ (canon2 dim dlogBase D f').1 _ q hreg,
           canon2_x dim D cl dlogBase cb B hBreg hfit f f' hag]
@@ -134,7 +135,8 @@ theorem l2_stage (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
       show HoareLoop2Coherent.labL D cl dlogBase cb _ _ w = f w
       rw [l2_spect D cl dlogBase cb _ _ w (hWreg w hw), canon2_spect _ _ _ f w (hW w hw)])
     (fun f f' hag q hq hqB ↦ by
-      show HoareLoop2Coherent.labL D cl dlogBase cb _ _ q = HoareLoop2Coherent.labL D cl dlogBase cb _ _ q
+      show HoareLoop2Coherent.labL D cl dlogBase cb _ _ q = HoareLoop2Coherent.labL D cl dlogBase
+        cb _ _ q
       by_cases hreg : Reg2 D cl dlogBase cb q
       · rw [l2_reg D cl dlogBase cb _ (canon2 dim dlogBase D f').1 _ q hreg,
           canon2_x dim D cl dlogBase cb B hBreg hfit f f' hag]
@@ -177,8 +179,8 @@ theorem u2_stage (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
       (fun p ↦ HoareLoop2Coherent.labL D cl dlogBase cb p.1 (valF D cl modulus p.2))
       (canonU dim dlogBase D cl modulus) (lab m x)) :
     BrInv W (restWires dim (Ket.wires gDefs (fuel F D cl) c (family output)) ++ B) T amp
-      (fun m x ↦ HoareLoop2Coherent.labL D cl dlogBase cb (canonU dim dlogBase D cl modulus (lab m x)).1
-        (canonU dim dlogBase D cl modulus (lab m x)).2)
+      (fun m x ↦ HoareLoop2Coherent.labL D cl dlogBase cb
+      (canonU dim dlogBase D cl modulus (lab m x)).1 (canonU dim dlogBase D cl modulus (lab m x)).2)
       (c_eval (command dim D cl modulus dlogBase cb) rho) := by
   have hva (α : ℕ → ℂ) : Values (ampC c α) dim D cl modulus dlogBase cb :=
     values_amps c dim D cl modulus dlogBase cb hv α
@@ -208,7 +210,8 @@ theorem u2_stage (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
       show HoareLoop2Coherent.labL D cl dlogBase cb _ _ w = f w
       rw [u2_spect D cl dlogBase cb _ _ w (hBreg w hw), hsp f w hwd])
     (fun f f' hag q hq hqB ↦ by
-      show HoareLoop2Coherent.labL D cl dlogBase cb _ _ q = HoareLoop2Coherent.labL D cl dlogBase cb _ _ q
+      show HoareLoop2Coherent.labL D cl dlogBase cb _ _ q = HoareLoop2Coherent.labL D cl dlogBase
+        cb _ _ q
       by_cases hreg : Reg2 D cl dlogBase cb q
       · rw [u2_reg D cl dlogBase cb _ (canonU dim dlogBase D cl modulus f').1 _ q hreg, hx f f' hag]
       · rw [u2_spect D cl dlogBase cb _ _ q hreg, u2_spect D cl dlogBase cb _ _ q hreg,
@@ -221,7 +224,8 @@ theorem u2_stage (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
       show HoareLoop2Coherent.labL D cl dlogBase cb _ _ w = f w
       rw [u2_spect D cl dlogBase cb _ _ w (hWreg w hw), hsp f w (hW w hw)])
     (fun f f' hag q hq hqB ↦ by
-      show HoareLoop2Coherent.labL D cl dlogBase cb _ _ q = HoareLoop2Coherent.labL D cl dlogBase cb _ _ q
+      show HoareLoop2Coherent.labL D cl dlogBase cb _ _ q = HoareLoop2Coherent.labL D cl dlogBase
+        cb _ _ q
       by_cases hreg : Reg2 D cl dlogBase cb q
       · rw [u2_reg D cl dlogBase cb _ (canonU dim dlogBase D cl modulus f').1 _ q hreg, hx f f' hag]
       · rw [u2_spect D cl dlogBase cb _ _ q hreg, u2_spect D cl dlogBase cb _ _ q hreg,

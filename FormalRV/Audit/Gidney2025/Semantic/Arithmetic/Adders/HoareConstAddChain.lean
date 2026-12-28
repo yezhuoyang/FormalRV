@@ -5,15 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryRow
 /-!
 # Constant adder as a preparation, adder, unpreparation chain
 
-This module composes the constant adder from its three source contracts: preparation, carry-free adder and
-unpreparation. It states the `Layout`, the intermediate states with explicit addend, target, carry and
-record assertions (`state`, `tail`), the steps `prep_step`, `adder_step` and `xor_unprepare`, and the
-composite `command` with `sequence`.
+This module composes the constant adder from its three source contracts: preparation, carry-free
+adder and unpreparation. It states the `Layout`, the intermediate states with explicit addend,
+target, carry and record assertions (`state`, `tail`), the steps `prep_step`, `adder_step` and
+`xor_unprepare`, and the composite `command` with `sequence`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareConstAddChain
 
@@ -72,7 +70,7 @@ theorem flags_fit (masked : Bool) (dim W cb flag s : Nat)
     (h : Layout masked dim W cb flag) : ∀ p ∈ flags masked flag s, p.1 < dim := by
   cases masked with
   | false => simp [flags]
-  | true => simpa [flags] using! (h.flag_geometry rfl).2.1
+  | true => simpa [flags] using (h.flag_geometry rfl).2.1
 
 theorem state_fit (masked : Bool) (dim W cb flag s a x : Nat) (fresh : Bool)
     (h : Layout masked dim W cb flag) :
@@ -113,23 +111,24 @@ theorem adder_step (masked : Bool) (dim W cb flag s a x : Nat) (c : Ctx)
     (h : Layout masked dim W cb flag) (ha : a < 2^W) (hx : x < 2^W) :
     CellStep dim (addNoCarryCom dim W cb) (state masked W cb flag s a x true)
       (state masked W cb flag s a ((a+x)%2^W) false) := by
-  have hc := HoareAddNoCarryRow.cells_of_row dim W cb a x c h.width h.records_after h.records_fit ha hx
+  have hc := HoareAddNoCarryRow.cells_of_row dim W cb a x c h.width h.records_after
+    h.records_fit ha hx
   have hn : W-2+2 = W := by have := h.width; omega
   have hf := frame_contract_at dim 0 (W-2) cb (flags masked flag s)
-    (by simpa [hn] using! h.records_after) (by have := h.records_fit; omega)
+    (by simpa [hn] using h.records_after) (by have := h.records_fit; omega)
     (flags_fit _ _ _ _ _ _ h) (by
       intro p hp
       cases masked with
       | false => simp [flags] at hp
       | true =>
-        have hp' : p = (flag, s.testBit 0) := by simpa [flags] using! hp
+        have hp' : p = (flag, s.testBit 0) := by simpa [flags] using hp
         subst p; right; have := (h.flag_geometry rfl).1; dsimp; omega)
     (by
       intro p hp i hi
       cases masked with
       | false => simp [flags] at hp
       | true =>
-        have hp' : p = (flag, s.testBit 0) := by simpa [flags] using! hp
+        have hp' : p = (flag, s.testBit 0) := by simpa [flags] using hp
         subst p
         have := (h.flag_geometry rfl).2.2; dsimp; omega)
   rw [hn, addNoCarryComAt_zero] at hf
@@ -140,7 +139,7 @@ theorem adder_step (masked : Bool) (dim W cb flag s a x : Nat) (c : Ctx)
   have hd := hc ρ (satCells_of_sub _ _ _ hfit (by
     intro p hp
     simpa only [state, tail, inputCells, dataCells, read_rail, ite_true,
-      List.mem_append, or_assoc] using! Or.inr hp) ρ hρ)
+      List.mem_append, or_assoc] using Or.inr hp) ρ hρ)
   have hflag := hf ρ (satCells_of_sub _ _ _ hfit (by
     intro p hp
     simp only [state, tail, ite_true, List.mem_append] at *
@@ -152,7 +151,7 @@ theorem adder_step (masked : Bool) (dim W cb flag s a x : Nat) (c : Ctx)
       (fun hp ↦ (dataCells_bound _ _ _ p hp).trans_le h.data_fit)
   · intro p hp
     simpa only [state, tail, Bool.false_eq_true, ite_false, List.append_nil, dataCells, read_rail,
-      List.mem_append, or_assoc] using! hp
+      List.mem_append, or_assoc] using hp
 
 theorem xor_zero_mod (W d : Nat) : xorNN W 0 d = d%2^W := by
   apply Nat.eq_of_testBit_eq
@@ -168,7 +167,7 @@ theorem xor_unprepare (W d : Nat) : xorNN W (d%2^W) d = 0 := by
   intro i
   by_cases hi : i < W
   · simp [testBit_xorNN _ _ W i hi, Nat.testBit_mod_two_pow, hi]
-  · simpa only [Nat.zero_testBit] using! Nat.testBit_eq_false_of_lt ((xorNN_lt W (d%2^W) d).trans_le
+  · simpa only [Nat.zero_testBit] using Nat.testBit_eq_false_of_lt ((xorNN_lt W (d%2^W) d).trans_le
       (Nat.pow_le_pow_right (by decide) (by omega : W ≤ i)))
 
 noncomputable def command (masked : Bool) (dim W cb d flag : Nat) : BaseCom dim :=

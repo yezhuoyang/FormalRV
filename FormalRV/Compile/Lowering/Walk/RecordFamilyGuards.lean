@@ -4,9 +4,9 @@ import FormalRV.Compile.Lowering.Walk.GuardExports
 /-!
 # Guard return for retained record families
 
-Guard return weakens new scalar and retained-family records (`weaken`). Both the actual body history (`taken`)
-and an empty skipped history (`skipped`, `empty`) satisfy the same returned producer context; `known`,
-`writes` and `represented` give the meaning of a weakened export.
+Guard return weakens new scalar and retained-family records (`weaken`). Both the actual body history
+(`taken`) and an empty skipped history (`skipped`, `empty`) satisfy the same returned producer
+context; `known`, `writes` and `represented` give the meaning of a weakened export.
 -/
 
 namespace FormalRV.Compile.RecordFamilyGuards
@@ -89,7 +89,7 @@ theorem skipped (newer : List Export) (tracked : Tracks env older records) :
         rcases List.mem_cons.mp member with rfl | member
         · exact empty env item
         · exact valid pair member
-      · simpa only [history, List.flatMap_cons, List.nil_append] using! same
+      · simpa only [history, List.flatMap_cons, List.nil_append] using same
 
 #verify_clean entry
 #verify_clean known

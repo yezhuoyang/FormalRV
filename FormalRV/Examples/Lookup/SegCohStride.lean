@@ -6,26 +6,26 @@ import FormalRV.QParamSpec.Basis.Rail
 /-!
 # The three `Lookup.prog` rows at an arbitrary positive position stride
 
-This module removes the `posStride = 1` pin of `SegCohGenLayout`. It states the two leaf facts that need a
-contiguous target band as the `Prop`s `LeafActsStrided` and `LeafXCovStrided`, and from them rebuilds at an
-arbitrary `posStride` the strided data map `xorStride`, the realiser `QopS`, the depth-`d` run
-(`segChanS_run`), the spec side over the strided band `strideWires`, the residual `SegCohInclusion`
-consumes (`lkSegResidualGen_holds_at_an_arbitrary_stride`), the `unaryQROMSegCoh` row
-(`lkSeg_row_at_an_arbitrary_stride`), all three rows (`all_three_rows_at_an_arbitrary_stride`) and the
-`lookup` row against `lkProgC`'s own lowering. The controls show that it reproves the `posStride = 1` result
-(`FormalRV.Examples.Lookup.SegCohGenLayout.lkSeg_row_at_a_general_separated_layout_holds`) and that `0 < posStride` is needed. It then proves both
-leaf facts for every positive stride (`leafActsStrided_holds`, `leafXCovStrided_holds`), so
-`all_three_rows_at_an_arbitrary_positive_stride` and `lookup_row_at_an_arbitrary_positive_stride` carry
-no assumed piece, and instantiates the rows at `posStride = 2` on a gapped layout with a non-constant table.
+This module removes the `posStride = 1` pin of `SegCohGenLayout`. It states the two leaf facts that
+need a contiguous target band as the `Prop`s `LeafActsStrided` and `LeafXCovStrided`, and from them
+rebuilds at an arbitrary `posStride` the strided data map `xorStride`, the realiser `QopS`, the
+depth-`d` run (`segChanS_run`), the spec side over the strided band `strideWires`, the residual
+`SegCohInclusion` consumes (`lkSegResidualGen_holds_at_an_arbitrary_stride`), the `unaryQROMSegCoh`
+row (`lkSeg_row_at_an_arbitrary_stride`), all three rows (`all_three_rows_at_an_arbitrary_stride`)
+and the `lookup` row against `lkProgC`'s own lowering. The controls show that it reproves the
+`posStride = 1` result
+(`FormalRV.Examples.Lookup.SegCohGenLayout.lkSeg_row_at_a_general_separated_layout_holds`) and that
+`0 < posStride` is needed. It then proves both leaf facts for every positive stride
+(`leafActsStrided_holds`, `leafXCovStrided_holds`), so
+`all_three_rows_at_an_arbitrary_positive_stride` and `lookup_row_at_an_arbitrary_positive_stride`
+carry no assumed piece, and instantiates the rows at `posStride = 2` on a gapped layout with a
+non-constant table.
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.unusedSimpArgs false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 800000
 
 namespace FormalRV.Examples.Lookup.StrideAssembly
 
@@ -206,13 +206,13 @@ theorem leafMatG_is_ctlMat_strided (dim W posB posS segL segS ctl z : Nat)
   show (if strideBit posB posS W z i = true then xor (f i) (f ctl) else f i)
       = (cond (f ctl) (xorStride posB posS W z f) f) i
   by_cases hct : f ctl = true
-  · rw [hct, cond_true]
+  · rw [hct, Bool.cond_true]
     show _ = (if strideBit posB posS W z i = true then !f i else f i)
     by_cases hin : strideBit posB posS W z i = true
     · rw [ite_eq_left hin, ite_eq_left hin, Bool.xor_true]
     · rw [ite_eq_right hin, ite_eq_right hin]
-  · have hcf : f ctl = false := by simpa using! hct
-    rw [hcf, cond_false]
+  · have hcf : f ctl = false := by simpa using hct
+    rw [hcf, Bool.cond_false]
     by_cases hin : strideBit posB posS W z i = true
     · rw [ite_eq_left hin, Bool.xor_false]
     · rw [ite_eq_right hin]
@@ -358,8 +358,8 @@ theorem s_k : (sCK d W addrB ancB posB posS sl ss ct base tOff cb dim tf jy ju g
     = ((j:Nat):ℂ) := rfl
 theorem s_T : (sCK d W addrB ancB posB posS sl ss ct base tOff cb dim tf jy ju g j).lookupArr "T"
     = tf := rfl
-theorem s_alpha : (sCK d W addrB ancB posB posS sl ss ct base tOff cb dim tf jy ju g j).lookupAmp "α"
-    = g := rfl
+theorem s_alpha : (sCK d W addrB ancB posB posS sl ss ct base tOff cb dim tf jy ju g j).lookupAmp
+    "α" = g := rfl
 
 /-! ### §4a The four bands — three contiguous, one strided -/
 
@@ -375,8 +375,8 @@ theorem s_anc_wires :
       = bandOf ancB d := by
   rw [gen_range_wires _ "ancBase" ancB d (s_ancBase ..) (s_d ..)]
 
-/-- **The position band is `strideWires posB posS W`** — `FormalRV/QParamSpec/Basis/Rail.lean`'s own notion,
-    which at `posS = 1` is `bandOf posB W`.  `0 < posS` is needed for the cell count. -/
+/-- **The position band is `strideWires posB posS W`** — `FormalRV/QParamSpec/Basis/Rail.lean`'s own
+    notion, which at `posS = 1` is `bandOf posB W`.  `0 < posS` is needed for the cell count. -/
 theorem s_pos_wires (hps : 0 < posS) :
     Band.wires lkDefs 64 (sCK d W addrB ancB posB posS sl ss ct base tOff cb dim tf jy ju g j)
         posBand
@@ -456,9 +456,11 @@ theorem s_wrapW_basis (hps : 0 < posS) (e : SExpr) (i : Nat) :
           (fun m hm hc => hpos ((mem_strideWires posB posS W i).mpr ⟨m, hm, hc⟩))]
         by_cases hadr : addrB ≤ i ∧ i < addrB + d
         · rw [writeBits_bandOf_hit' addrB d j i hadr]
-          simp only [sBasisAt, ite_eq_right hct, ite_eq_right hanc, ite_eq_right hpos, ite_eq_left hadr]
+          simp only [sBasisAt, ite_eq_right hct, ite_eq_right hanc, ite_eq_right hpos,
+          ite_eq_left hadr]
         · rw [writeBits_bandOf_miss addrB d j i _ hadr]
-          simp only [sBasisAt, ite_eq_right hct, ite_eq_right hanc, ite_eq_right hpos, ite_eq_right hadr]
+          simp only [sBasisAt, ite_eq_right hct, ite_eq_right hanc, ite_eq_right hpos,
+          ite_eq_right hadr]
 
 end Basis
 
@@ -474,7 +476,8 @@ theorem sBasisAt_pos (d W addrB ancB posB posS ct av pv cv m : Nat) (hps : 0 < p
   have hmem : posB + posS * m ∈ strideWires posB posS W := mem_strideWires_at posB posS W m hm
   have hlt := strideWires_lt posB posS W _ hps hmem
   unfold sBasisAt
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hmem, strideRead_at posB posS W pv m hps hm]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hmem,
+    strideRead_at posB posS W pv m hps hm]
 
 theorem sBasisAt_addr (d W addrB ancB posB posS ct av pv cv i : Nat) (hps : 0 < posS)
     (haa : addrB + d ≤ ancB) (hap : ancB + d ≤ posB) (hpc : posB + posS * W ≤ ct) (hi : i < d) :
@@ -685,30 +688,30 @@ theorem s_QopS_term (d W addrB ancB posB posS sl ss ct wb dim : Nat) (tv : ℕ �
       xorLowN_testBit, decide_eq_true hm, Bool.true_and,
       mul_testBit_of_lt_two ju (tv (wb + j)) m hju]
     by_cases hu : Nat.testBit ju 0 = true
-    · rw [hu, cond_true, Bool.and_true]
+    · rw [hu, Bool.cond_true, Bool.and_true]
       show (if strideBit posB posS W (tv (wb + j)) (posB + posS * m) = true
               then !(sBasisAt d W addrB ancB posB posS ct j jy ju (posB + posS * m))
               else sBasisAt d W addrB ancB posB posS ct j jy ju (posB + posS * m)) = _
       rw [strideBit_at posB posS W (tv (wb + j)) m hps hm, hf]
       by_cases hb : Nat.testBit (tv (wb + j)) m = true
       · rw [ite_eq_left hb, hb, Bool.xor_true]
-      · have hb' : Nat.testBit (tv (wb + j)) m = false := by simpa using! hb
+      · have hb' : Nat.testBit (tv (wb + j)) m = false := by simpa using hb
         rw [ite_eq_right hb, hb', Bool.xor_false]
-    · have hu' : Nat.testBit ju 0 = false := by simpa using! hu
-      rw [hu', cond_false, Bool.and_false, Bool.xor_false, hf]
+    · have hu' : Nat.testBit ju 0 = false := by simpa using hu
+      rw [hu', Bool.cond_false, Bool.and_false, Bool.xor_false, hf]
   · have hoff := sBasisAt_off_pos d W addrB ancB posB posS ct j
       (xorLowN W jy (ju * tv (wb + j))) jy ju i hin
     rw [hoff]
     by_cases hu : Nat.testBit ju 0 = true
-    · rw [hu, cond_true]
+    · rw [hu, Bool.cond_true]
       show (if strideBit posB posS W (tv (wb + j)) i = true
               then !(sBasisAt d W addrB ancB posB posS ct j jy ju i)
               else sBasisAt d W addrB ancB posB posS ct j jy ju i) = _
       rw [ite_eq_right (by
         rw [strideBit_off posB posS W (tv (wb + j)) i hin]
         exact Bool.false_ne_true)]
-    · have hu' : Nat.testBit ju 0 = false := by simpa using! hu
-      rw [hu', cond_false]
+    · have hu' : Nat.testBit ju 0 = false := by simpa using hu
+      rw [hu', Bool.cond_false]
 
 /-- **…so the realiser carries the whole `assumes` to the whole `ensures`**, at an
     arbitrary stride, an arbitrary separated layout, a symbolic depth and an arbitrary table. -/
@@ -735,7 +738,8 @@ theorem s_QopS_inVec_is_outVec (d W addrB ancB posB posS sl ss ct base tOff cb d
 /-! ## §6 The residual `SegCohInclusion` consumes, discharged at an arbitrary stride
 
 `SegCohInclusion.lkSegResidualGen` is stated at arbitrary `posStride` already — it is the
-`SegCohInclusion.lkSeg_row_at_a_general_layout_of_residual` bridge's own hypothesis.  §6 proves it. -/
+`SegCohInclusion.lkSeg_row_at_a_general_layout_of_residual` bridge's own hypothesis.  §6 proves
+it. -/
 
 theorem lkSegResidualGen_holds_at_an_arbitrary_stride
     (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat)
@@ -1248,8 +1252,8 @@ theorem all_three_rows_at_an_arbitrary_positive_stride
           (segCtxGen d W addrB ancB posB posS sl ss ct 0 0 cb dim tf) dim
           (Com.useq (Com.embedU (BaseUCom.X ct)) C) :=
   all_three_rows_at_an_arbitrary_stride extra d W addrB ancB posB posS sl ss ct cb dim tv tf htf hW
-    (leafActsStrided_holds dim W posB posS sl ss hps) (leafXCovStrided_holds dim W posB posS sl ss hps)
-    hps haa hap hpc hcc hcd htgt C hC
+    (leafActsStrided_holds dim W posB posS sl ss hps)
+    (leafXCovStrided_holds dim W posB posS sl ss hps) hps haa hap hpc hcc hcd htgt C hC
 
 theorem lookup_row_at_an_arbitrary_positive_stride
     (extra : VarEnv) (d W addrB ancB posB posS ct dim : Nat) (tv : ℕ → ℕ) (tf : ℕ → ℂ)

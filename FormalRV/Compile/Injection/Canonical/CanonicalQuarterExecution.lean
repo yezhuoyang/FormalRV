@@ -6,11 +6,11 @@ import FormalRV.Descent.CoherentPPM
 /-!
 # Exact interpretation of the canonical quarterRot syntax
 
-This module interprets the `quarterRot` syntax exactly with the canonical source services. The only premises
-resolve source names and the actual Y carrier; no channel law is supplied. `ancilla_word`, `x_words` and
-`joint_words` resolve the helper and joint source words, `append_product` and `single_product` express their
-products as padded local axes, and `eval_pin` reduces the capsule's evaluation to
-`ExternalQuarterExecution.run` on the resolved operators.
+This module interprets the `quarterRot` syntax exactly with the canonical source services. The only
+premises resolve source names and the actual Y carrier; no channel law is supplied. `ancilla_word`,
+`x_words` and `joint_words` resolve the helper and joint source words, `append_product` and
+`single_product` express their products as padded local axes, and `eval_pin` reduces the capsule's
+evaluation to `ExternalQuarterExecution.run` on the resolved operators.
 -/
 
 namespace FormalRV.Compile.CanonicalQuarterExecution
@@ -51,7 +51,7 @@ theorem append_product (width : Nat) (words : List Word) (helper : Fin width)
 theorem single_product (width : Nat) (helper : Fin width) (kind : FormalRV.PPM.Prog.PKind) :
     product width [(kind, helper.val)] =
       pad_u width (width - helper.val - 1) (CanonicalInjectionAxes.localAxis kind) := by
-  simpa [product] using! append_product width [] helper kind
+  simpa [product] using append_product width [] helper kind
 
 theorem eval_pin (dataCapacity width : Nat) (ctx : Context) (a : GExpr)
     (m0 m1 : Nat) (r : RotSym) (words : List Word)

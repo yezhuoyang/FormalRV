@@ -10,7 +10,6 @@ of future record slots. The parsed arithmetic row imports this proof and uses it
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop2
 

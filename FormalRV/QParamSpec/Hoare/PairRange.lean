@@ -3,8 +3,9 @@ import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
 /-!
 # Coherent basis-pair composition over a range
 
-This module composes coherent basis-pair rows through the bounded Hoare loop rule. `range_pair` iterates
-a pair row over a range of cells, and `range_phase_family` gives the version for a phase family.
+This module composes coherent basis-pair rows through the bounded Hoare loop rule. `range_pair`
+iterates a pair row over a range of cells, and `range_phase_family` gives the version for a phase
+family.
 -/
 
 set_option autoImplicit false

@@ -17,7 +17,6 @@ states that they are in the table.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.AliceBob.Semantic
@@ -35,11 +34,14 @@ def g25Names : List String :=
   ["gidneyAddNoCarry", "gidneyForward", "gidneyForwardProp", "gidneyFirst", "gidneyInterior",
     "gidneyLast", "finalCxCascade", "gidneyMeasInteriorRev", "gidneyMeasFirstRev", "gGradientPrep",
     "gQftStage", "gQftMeasure", "gLoop1", "gLoop2Step", "gUnloop2Step",
-    "gLoop3Step", "gLoop3", "gLoop4Step", "gLoop4", "gUnloop3Step", "gUnloop3HalfA", "gUnloop3HalfB",
+    "gLoop3Step", "gLoop3", "gLoop4Step", "gLoop4", "gUnloop3Step", "gUnloop3HalfA",
+      "gUnloop3HalfB",
     "gUnloop3Round", "gUnloop3Rounds", "gUnloop3", "mxDescending", "mzDescending", "lookupPP",
-    "ventCorrectAt", "gidneyModAddSub", "gidneyModAddBack", "gidneyModAddBackRec", "gidneyAddMeasured",
+    "ventCorrectAt", "gidneyModAddSub", "gidneyModAddBack", "gidneyModAddBackRec",
+      "gidneyAddMeasured",
     "gidneyMeasReverse", "gidneyMeasLastRev", "prepMaskedP", "prepConst", "conditionalAddPNC",
-    "addConstMeasured", "addConstNoCarry", "gidneyCompare", "cxCascade", "scatterBand", "powerProduct",
+    "addConstMeasured", "addConstNoCarry", "gidneyCompare", "cxCascade", "scatterBand",
+      "powerProduct",
     "powerProductRelease", "accYSwapG", "tailAfterPrimes"]
 
 theorem g25Names_length : g25Names.length = 47 := rfl

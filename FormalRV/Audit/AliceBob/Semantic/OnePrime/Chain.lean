@@ -11,33 +11,30 @@ import FormalRV.Audit.AliceBob.Semantic.OnePrime.ValuesPark
 # The `abOnePrime` body on its master family
 
 This module runs the lowered body of `abOnePrime` (`abBody`) on its master family, call by call: the
-eight calls' stages composed on the branch invariant, the third loop's records merged, and the state left
-once every call's records are forgotten. `ab_one_prime_chain` states that each member then holds the next
-prime's dlog word and its accumulator plus the prime's contributions, modulo `trunc`.
+eight calls' stages composed on the branch invariant, the third loop's records merged, and the state
+left once every call's records are forgotten. `ab_one_prime_chain` states that each member then
+holds the next prime's dlog word and its accumulator plus the prime's contributions, modulo `trunc`.
 
-The calls act on the dlog word of a member `y` as follows. The first loop leaves `D1 y` and `abReduce`
-leaves the reduced word `E2 y` (`run1`, `reduce_run`). The swap exchanges bit `cl` of the word, the first
-quotient bit of the reduction, with the register's top bit `D + 1`, which is `0` (`swap_run`), so the
-third loop, the fourth loop and the reverse third loop run at the word
-`parkBit cl (D + 1) (E2 y)` (`run3_word`, `run4`, `run5_word`). At that word the residue the third loop
-writes is the generator raised to the next prime's dlog word, modulo the prime (`py3_park`); it is
-below the prime, hence below `2^ell`, which is what the fourth loop asks under `ell ≤ W4*w4`. The swap
-again gives `E2 y` back (`swap_run_back`), and `abUnreduce` merges the third loop's records and returns
-`D1 y` (`unreduce_run`).
+The calls act on the dlog word of a member `y` as follows. The first loop leaves `D1 y` and
+`abReduce` leaves the reduced word `E2 y` (`run1`, `reduce_run`). The swap exchanges bit `cl` of the
+word, the first quotient bit of the reduction, with the register's top bit `D + 1`, which is `0`
+(`swap_run`), so the third loop, the fourth loop and the reverse third loop run at the word
+`parkBit cl (D + 1) (E2 y)` (`run3_word`, `run4`, `run5_word`). At that word the residue the third
+loop writes is the generator raised to the next prime's dlog word, modulo the prime (`py3_park`); it
+is below the prime, hence below `2^ell`, which is what the fourth loop asks under `ell ≤ W4*w4`. The
+swap again gives `E2 y` back (`swap_run_back`), and `abUnreduce` merges the third loop's records and
+returns `D1 y` (`unreduce_run`).
 
 The swaps write no record, and the two reduction gadgets forget the record bands of `gLoop2` and
 `gUnloop2`, so the forgotten wires are Gidney2025's list `allRecs` and the two families are its
 expressions. The fourth loop's context and `requires` are premises at the valuation `w4v' v`, whose
 `ell` is one smaller.
 
-It follows Gidney2025's `Body/OnePrimeChain` (`one_prime_chain`), with the unit's scalar facts `ABNum` in
-place of `OPNum`.
+It follows Gidney2025's `Body/OnePrimeChain` (`one_prime_chain`), with the unit's scalar facts
+`ABNum` in place of `OPNum`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 

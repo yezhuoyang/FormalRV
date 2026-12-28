@@ -7,13 +7,14 @@ import FormalRV.Compile.Lowering.Calls.CallConvention
 /-!
 # Checking recursive resource summaries from the OCaml lowering
 
-This module checks resource summaries exported from the actual OCaml lowering. A `Report` of `Row`s is
-checked into a `Certificate` (`generate`, `ofAccepted`), whose conclusions are the numerical recurrence and
-its preservation under full callee entry: `Certificate.width`, `Certificate.cost_preserved`,
-`Certificate.rank_decreases` (the rank drops by one at every recursive call), `Certificate.child_width`
-and `Certificate.reserved_step`. `LayoutCertificate` and `checkLayout` check the cursor layout
-(`LayoutCertificate.cursor`, `LayoutCertificate.all_cursors`). Source admission, local probe adequacy,
-emission placement and artifact association are separate obligations.
+This module checks resource summaries exported from the actual OCaml lowering. A `Report` of `Row`s
+is checked into a `Certificate` (`generate`, `ofAccepted`), whose conclusions are the numerical
+recurrence and its preservation under full callee entry: `Certificate.width`,
+`Certificate.cost_preserved`, `Certificate.rank_decreases` (the rank drops by one at every recursive
+call), `Certificate.child_width` and `Certificate.reserved_step`. `LayoutCertificate` and
+`checkLayout` check the cursor layout (`LayoutCertificate.cursor`, `LayoutCertificate.all_cursors`).
+Source admission, local probe adequacy, emission placement and artifact association are separate
+obligations.
 -/
 
 namespace FormalRV.Compile.RecursiveResourceCheck

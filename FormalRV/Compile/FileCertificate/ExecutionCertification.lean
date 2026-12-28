@@ -3,10 +3,11 @@ import FormalRV.Compile.Execution.EncodedExecution
 /-!
 # Producer equalities for explicitly checked execution certificates
 
-An explicitly checked certificate is accepted by its executable producer when that producer receives the
-same witness. This module states these lemmas (`checked_certify`, `rank_certify`, `ranked_certify`,
-`encoded_certify`, `encoded_check`), which reuse component proofs instead of repeatedly reducing large
-raw-file certifier computations. They do not assert acceptance without a certificate.
+An explicitly checked certificate is accepted by its executable producer when that producer receives
+the same witness. This module states these lemmas (`checked_certify`, `rank_certify`,
+`ranked_certify`, `encoded_certify`, `encoded_check`), which reuse component proofs instead of
+repeatedly reducing large raw-file certifier computations. They do not assert acceptance without a
+certificate.
 -/
 
 namespace FormalRV.Compile.ExecutionCertification
@@ -29,17 +30,17 @@ theorem checked_certify
       simp only [CheckedExecution.certify, shape, dite_true]
       split
       next actual hdecl =>
-        have hcode : actual = code := by simpa [hc] using! hdecl.symm
+        have hcode : actual = code := by simpa [hc] using hdecl.symm
         subst actual
         split
         next hnone => simp [hs] at hnone
         next actual hbody =>
-          have hb : actual = body := by simpa [hs] using! hbody.symm
+          have hb : actual = body := by simpa [hs] using hbody.symm
           subst actual
           split
           next message herror => simp [he] at herror
           next actual hexp =>
-            have hi : actual = instructions := by simpa [he] using! hexp.symm
+            have hi : actual = instructions := by simpa [he] using hexp.symm
             subst actual
             simp only [matched, operators, dite_true]
             rfl

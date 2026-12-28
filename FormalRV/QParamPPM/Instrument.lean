@@ -4,22 +4,22 @@ import FormalRV.QEC.Semantics.CanonicalSurgery
 /-!
 # Branch-sensitive semantics of parametric PPM programs
 
-This module gives branch-sensitive semantics for the existing parametric PPM syntax. `eval` interprets a
-`QParamPPMAST` over a `LeafAlgebra` and a `CallAlgebra`, producing a list of `State` branches or an
-explicit `Error`; `eval_congr` and `eval_contract` show that local leaf contracts (`LeafAgreement`,
-`LeafContract`) lift to the whole existing AST. The quantum payload is abstract in the compositional
-theorem and is instantiated in the `Density` section by density matrices, where `densityLeaves`,
-`eval_density_surgery`, `eval_density_surgery_codespace` and `eval_checked_density_surgery` interpret
-surgery measurements through a `SurgeryPlan`.
+This module gives branch-sensitive semantics for the existing parametric PPM syntax. `eval`
+interprets a `QParamPPMAST` over a `LeafAlgebra` and a `CallAlgebra`, producing a list of `State`
+branches or an explicit `Error`; `eval_congr` and `eval_contract` show that local leaf contracts
+(`LeafAgreement`, `LeafContract`) lift to the whole existing AST. The quantum payload is abstract in
+the compositional theorem and is instantiated in the `Density` section by density matrices, where
+`densityLeaves`, `eval_density_surgery`, `eval_density_surgery_codespace` and
+`eval_checked_density_surgery` interpret surgery measurements through a `SurgeryPlan`.
 
 ## Conventions and scope
 
-Records in `c` and `m` remain distinct. A branch contains an unnormalized quantum state, so measurement
-probabilities and coherence are retained; this is not a computational-basis interpreter. Call fuel
-bounds call nesting only. Exhaustion, missing gadgets, and arity mismatches are explicit errors. Loops,
-parameter guards, runtime record guards, argument environments, and placement are interpreted directly
-from `QParamPPMAST`. This structural result does not itself certify a parser or an external compiler's
-output.
+Records in `c` and `m` remain distinct. A branch contains an unnormalized quantum state, so
+measurement probabilities and coherence are retained; this is not a computational-basis interpreter.
+Call fuel bounds call nesting only. Exhaustion, missing gadgets, and arity mismatches are explicit
+errors. Loops, parameter guards, runtime record guards, argument environments, and placement are
+interpreted directly from `QParamPPMAST`. This structural result does not itself certify a parser or
+an external compiler's output.
 -/
 
 namespace FormalRV.QParamPPM.Instrument
@@ -118,7 +118,8 @@ theorem runIndices_congr (f g : Nat → Step α) (h : ∀ i, f i = g i) (is : Li
   have heq : f = g := funext h
   rw [heq]
 
-/-- Exactly the executable leaves of the existing syntax. Structural nodes are not leaf contracts. -/
+/-- Exactly the executable leaves of the existing syntax. Structural nodes are not leaf
+contracts. -/
 def IsLeaf : QParamPPMAST → Prop
   | .gate _ | .rot _ | .meas _ _ | .measP _ _ | .frameP _ | .frameC _ |
       .prepMagic _ _ | .ppmRot _ _ _ _ _ _ _ _ | .parityC _ _ _ _ _ | .prepAutoCcz _ => True
@@ -220,7 +221,7 @@ def StepContract (inv : State α → Prop) (a b : Step α) : Prop :=
 
 theorem pureStep_contract (inv : State α → Prop) : StepContract inv pureStep pureStep := by
   intro s hs
-  exact ⟨rfl, by simpa [pureStep, Valid] using! hs⟩
+  exact ⟨rfl, by simpa [pureStep, Valid] using hs⟩
 
 theorem collect_contract (inv : State α → Prop) (f g : Step α)
     (hfg : StepContract inv f g) (ss : List (State α))
@@ -238,8 +239,8 @@ theorem collect_contract (inv : State α → Prop) (f g : Step α)
           | error e => exact ⟨rfl, trivial⟩
           | ok rest =>
               refine ⟨rfl, ?_⟩
-              have ho : ∀ t ∈ out, inv t := by simpa [hf, Valid] using! hvalid
-              have hr : ∀ t ∈ rest, inv t := by simpa [ht, Valid] using! hvTail
+              have ho : ∀ t ∈ out, inv t := by simpa [hf, Valid] using hvalid
+              have hr : ∀ t ∈ rest, inv t := by simpa [ht, Valid] using hvTail
               intro t hmem
               rcases List.mem_append.mp hmem with h | h
               · exact ho t h

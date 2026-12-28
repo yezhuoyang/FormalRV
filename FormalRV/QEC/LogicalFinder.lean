@@ -100,7 +100,8 @@ theorem bbSmall_logicalX_genuine : logicalX_genuine bbSmall = true := by decide
 /-! ## §4. Cross-checks on known codes -/
 
 /-- Steane [[7,1,3]]: the finder returns exactly 1 logical qubit, genuine. -/
-theorem steane_1_logical : numLogicals FormalRV.QEC.steaneCSS = 1 ∧ logicalZ_genuine FormalRV.QEC.steaneCSS = true := by
+theorem steane_1_logical : numLogicals FormalRV.QEC.steaneCSS = 1 ∧
+    logicalZ_genuine FormalRV.QEC.steaneCSS = true := by
   decide
 
 /-- [[4,2,2]]: the finder returns exactly 2 logical qubits, genuine. -/

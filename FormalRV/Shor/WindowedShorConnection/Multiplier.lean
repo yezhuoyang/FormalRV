@@ -185,7 +185,8 @@ theorem windowed2SelectedAddGate_wellTyped
   | zero =>
     rw [windowed2SelectedAddGate_zero]
     show 0 < dim
-    exact lt_of_lt_of_le (show 0 < sqir_modmult_rev_anc bits by unfold sqir_modmult_rev_anc; omega) h_anc_le
+    exact lt_of_lt_of_le (show 0 < sqir_modmult_rev_anc bits by unfold sqir_modmult_rev_anc; omega)
+      h_anc_le
   | succ n ih =>
     have hlt : n < n + 1 := Nat.lt_succ_self n
     rw [windowed2SelectedAddGate_succ]

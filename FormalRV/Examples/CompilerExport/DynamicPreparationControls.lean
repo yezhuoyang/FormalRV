@@ -8,9 +8,6 @@ namespace FormalRV.CompilerArtifactTests.DynamicPreparationControls
 open FormalRV.QParamPPM FormalRV.Compile
 open DynamicPreparationMatch GuardedOverwriteModel
 
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
-
 def source := SourceExecution.expand [] 8 ctx sourceBody
 
 theorem actual_accepted :

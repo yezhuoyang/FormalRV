@@ -6,14 +6,14 @@ import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.PropagationInvariant
 /-!
 # Carry-free measured adder agrees with the carry-computing one
 
-`Gidney2025.prog` ships two measured adders, `gidneyAddMeasured` and the carry-free `gidneyAddNoCarry`,
-whose agreement had been checked only numerically for `n = 2..5`; this module proves it at every width,
-on every read/target wire. `noCarry_post_eq_full_post` states
+`Gidney2025.prog` ships two measured adders, `gidneyAddMeasured` and the carry-free
+`gidneyAddNoCarry`, whose agreement had been checked only numerically for `n = 2..5`; this module
+proves it at every width, on every read/target wire. `noCarry_post_eq_full_post` states
 it on post-states: the two adders differ by the matched last forward and last reverse steps, which
 write only `carry_idx (n+1)`, the final CX cascade between them never touches a carry
 (`cascade_post_update_carry`), and the propagation reverse cannot see that wire
-(`propagation_reverse_clear_carry_insensitive`). `measNoCarry_eq_measFull` carries it to the measured
-circuits through `gidneyMeasPropReverse_rt` and `gidneyMeasFullReverse_rt`. The hypothesis
+(`propagation_reverse_clear_carry_insensitive`). `measNoCarry_eq_measFull` carries it to the
+measured circuits through `gidneyMeasPropReverse_rt` and `gidneyMeasFullReverse_rt`. The hypothesis
 `∀ m, q ≠ carry_idx m` is needed, since the two adders differ on the carry band
 (`forward_halves_differ_at_the_top_carry`).
 
@@ -22,11 +22,11 @@ The two adders are
     gidneyAddMeasured(n, cb) = gidneyForward(n)       ; finalCxCascade(n) ; gidneyMeasReverse(n, cb)
     gidneyAddNoCarry(n, cb)  = gidneyForwardProp(n-1) ; finalCxCascade(n) ; <propagation reverse>
 
-and they differ by the matched pair `gidney_adder_bit_step_faithful_last (n+1)` in the forward and its
-`_reverse` in the reverse. The carry-computing adder leaves a released top carry that the carry-free
-one never writes, which is why they own `n` and `n-1` record slots. §1 proves two frames, §2 the
-cancellation on post-states, §3 the transfer to the measured circuits. The file uses no `sorry`,
-`axiom` or `native_decide`.
+and they differ by the matched pair `gidney_adder_bit_step_faithful_last (n+1)` in the forward and
+its `_reverse` in the reverse. The carry-computing adder leaves a released top carry that the
+carry-free one never writes, which is why they own `n` and `n-1` record slots. §1 proves two frames,
+§2 the cancellation on post-states, §3 the transfer to the measured circuits. The file uses no
+`sorry`, `axiom` or `native_decide`.
 -/
 
 set_option autoImplicit false

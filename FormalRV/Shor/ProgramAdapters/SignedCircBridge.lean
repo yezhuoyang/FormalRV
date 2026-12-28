@@ -13,10 +13,10 @@ signed rail has no consumer and says nothing about `Gidney2025Direct`.  This mod
 `c_eval : BaseCom dim → DensityMat dim → DensityMat dim` is a superoperator, so it cannot mention a
 vector and therefore cannot mention a sign — that is `pureOf_is_blind_to_the_sign` again, one level
 up.  But on the fragment `toBaseCom` actually emits for a unitary `Circ` — `cskip`, `embedU` and
-`useq`, and nothing else (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`: `seq` emits `useq`, `embed` recurses,
-`forRange`/`forRangeH`/`forRangeDown` are folds of `useq` over `cskip`) — the whole `BaseCom`
-denotes conjugation by a single composite unitary.  `comUnitary` extracts it, and
-`c_eval_of_comUnitary` proves the extraction is faithful.
+`useq`, and nothing else (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`: `seq`
+emits `useq`, `embed` recurses, `forRange`/`forRangeH`/`forRangeDown` are folds of `useq` over
+`cskip`) — the whole `BaseCom` denotes conjugation by a single composite unitary.  `comUnitary`
+extracts it, and `c_eval_of_comUnitary` proves the extraction is faithful.
 
 Once you have that `u`, every theorem of the signed rail applies verbatim.
 
@@ -167,8 +167,8 @@ theorem comUnitary_useq_chain {dim : Nat} (u₁ u₂ : BaseUCom dim) :
 `comUnitary` is `none` on any term containing `Com.meas`, so it cannot silently treat a measured
 release as a unitary.  That refusal is the reason `SignedRelease` has to exist as a separate module
 rather than being folded into this one. -/
-theorem comUnitary_refuses_measurement {dim : Nat} (n : Nat) (a b : BaseCom dim) (u : BaseUCom dim) :
-    comUnitary (Com.useq (Com.meas n a b) (Com.embedU u)) = none := rfl
+theorem comUnitary_refuses_measurement {dim : Nat} (n : Nat) (a b : BaseCom dim)
+    (u : BaseUCom dim) : comUnitary (Com.useq (Com.meas n a b) (Com.embedU u)) = none := rfl
 
 #verify_clean c_eval_of_comUnitary
 #verify_clean circ_channel_of_signedAction

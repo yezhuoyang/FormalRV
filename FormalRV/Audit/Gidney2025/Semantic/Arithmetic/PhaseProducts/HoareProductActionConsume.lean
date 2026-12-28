@@ -5,13 +5,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductS
 
 This module restates the consumed source product rows in the caller's pointwise label notation:
 `compute_label_action`, `release_label_action`, `compute_on_action`, `release_on_action` and
-`release_on_marginal`. The adapters consume the supplied rows; the action lemmas only identify their already
-specified labels.
+`release_on_marginal`. The adapters consume the supplied rows; the action lemmas only identify their
+already specified labels.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareProductActionConsume
 

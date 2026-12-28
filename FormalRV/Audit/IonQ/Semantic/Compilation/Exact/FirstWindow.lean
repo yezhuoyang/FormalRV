@@ -16,8 +16,6 @@ its rest the model's function of its outcomes.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.IonQ.Compilation.Exact
 
@@ -43,7 +41,6 @@ def FirstBranch (dim : Nat) (ae : ArrEnv) (v : String → Nat) (K : Square dim) 
       f_to_vec dim (qromWord ae (v "w0") (v "nb") (iqXw v) (v "nb" + 1) 0 (iqCtl v) 0 0 (iqQ v)
         o f)
 
-set_option maxHeartbeats 2000000 in
 /-- **The first window is exact** for every model that reads the first lookup's words, at every
 parameter point whose values meet the clauses of the row's `requires`. -/
 theorem first_exact {δ : Type} (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : String → Nat)
@@ -150,19 +147,19 @@ theorem first_exact {δ : Type} (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : S
     · have hrec : ¬ (iqQ v ≤ w ∧ w < iqQ v + (2 ^ v "w0" - 1)) := by omega
       have ho1 : ¬ (v "nb" + 1 ≤ w ∧ w < v "nb" + 1 + v "nb") := by omega
       have ho2 : ¬ w < v "nb" := by omega
-      simp only [hR, hrec, ho1, ho2, ite_true, ite_false]
+      simp only [hR, hrec, ho1, ho2, ite_false]
     · by_cases hX : iqXw v ≤ w ∧ w < iqXw v + v "w0"
       · have hrec : ¬ (iqQ v ≤ w ∧ w < iqQ v + (2 ^ v "w0" - 1)) := by omega
         have ho1 : ¬ (v "nb" + 1 ≤ w ∧ w < v "nb" + 1 + v "nb") := by omega
         have ho2 : ¬ w < v "nb" := by omega
-        simp only [hR, hX, hrec, ho1, ho2, ite_true, ite_false]
+        simp only [hR, hX, hrec, ho1, ho2, ite_false]
       · by_cases hrec : iqQ v ≤ w ∧ w < iqQ v + (2 ^ v "w0" - 1)
-        · simp only [hR, hX, hrec, ite_true, ite_false]
+        · simp only [hR, hX, hrec, ite_false]
         · by_cases ho1 : v "nb" + 1 ≤ w ∧ w < v "nb" + 1 + v "nb"
-          · simp only [hR, hX, hrec, ho1, ite_true, ite_false]
+          · simp only [hR, hX, hrec, ho1, ite_false]
           · by_cases ho2 : w < v "nb"
             · simp only [hR, hX, hrec, ho1, ho2, ite_true, ite_false]
-            · simp only [hR, hX, hrec, ho1, ho2, ite_true, ite_false]
+            · simp only [hR, hX, hrec, ho1, ho2, ite_false]
   · rw [(hcomp K hK).resolve_right hb f hP, ite_eq_right hb, zero_smul]
 
 #verify_clean first_exact

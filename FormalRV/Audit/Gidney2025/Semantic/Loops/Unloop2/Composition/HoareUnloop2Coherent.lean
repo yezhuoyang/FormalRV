@@ -7,20 +7,19 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.Loop2Inverse
 /-!
 # Coherent gUnloop2 row: fields, labels, family and trips
 
-This module keeps the source interfaces, lowering, geometry and label algebra of the coherent `gUnloop2` row.
-It binds the row's fields (`source_fields`, `binders_shape`) and geometry (`Layout`, `layout_of_requires`),
-defines the loop's labels and trip chain (`HoareLoop2Coherent.labL`, `labU`, `cbAt`; `valU_last` shows that after every trip the
-register is back to `x0`), reads the family as a density (`family_vector`, `family_density`) and the writers
-on a clean background as the labels (`input_basis`, `output_basis`), consumes the reverse step row on the
-loop's superposition (`step_on_superposition`), and identifies each trip with the reverse step's lowered body
-(`cell_eq`). It contains no caller proof that uses a callee body or callee-body locality, and none of the
-semantic claims that depended on such proofs; the composition is to be rebuilt through parsed
+This module keeps the source interfaces, lowering, geometry and label algebra of the coherent
+`gUnloop2` row. It binds the row's fields (`source_fields`, `binders_shape`) and geometry (`Layout`,
+`layout_of_requires`), defines the loop's labels and trip chain (`HoareLoop2Coherent.labL`, `labU`,
+`cbAt`; `valU_last` shows that after every trip the register is back to `x0`), reads the family as a
+density (`family_vector`, `family_density`) and the writers on a clean background as the labels
+(`input_basis`, `output_basis`), consumes the reverse step row on the loop's superposition
+(`step_on_superposition`), and identifies each trip with the reverse step's lowered body
+(`cell_eq`). It contains no caller proof that uses a callee body or callee-body locality, and none
+of the semantic claims that depended on such proofs; the composition is to be rebuilt through parsed
 pre/postconditions.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop2Coherent
 
@@ -37,7 +36,8 @@ open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open FormalRV.QParam.ExE (comAsc)
 open ResourceProof (gDefs gGadgets)
 open HoareAddNoCarryCoherent (recs mem_recs)
-open HoareConstAddCoherent (ampCtx writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow)
+open HoareConstAddCoherent
+  (ampCtx writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow)
 open HoareConstAddConsume (superOf_reindex)
 open HoareLoop2StepCoherent (labS)
 open HoareUnloop2StepCoherent (stepRow labSOut borrow borrow_testBit x2
@@ -109,12 +109,12 @@ theorem values_withVar (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (h : s ≠ "dim" ∧ s ≠ "D" ∧ s ≠ "cl" ∧ s ≠ "modulus" ∧ s ≠ "dlogBase" ∧ s ≠ "cb") (a : ℂ) :
     Values (c.withVar s a) dim D cl modulus dlogBase cb := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
-  exact ⟨by simpa [Ctx.withVar, Ctx.lookupVar, h1, Ne.symm h1] using! hv.hdim,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h2, Ne.symm h2] using! hv.hD,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h3, Ne.symm h3] using! hv.hcl,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h4, Ne.symm h4] using! hv.hmd,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h5, Ne.symm h5] using! hv.hdb,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h6, Ne.symm h6] using! hv.hcb⟩
+  exact ⟨by simpa [Ctx.withVar, Ctx.lookupVar, h1, Ne.symm h1] using hv.hdim,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h2, Ne.symm h2] using hv.hD,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h3, Ne.symm h3] using hv.hcl,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h4, Ne.symm h4] using hv.hmd,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h5, Ne.symm h5] using hv.hdb,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h6, Ne.symm h6] using hv.hcb⟩
 
 theorem values_amps (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb) (α : ℕ → ℂ) :
@@ -131,12 +131,14 @@ theorem ends_value (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   have hb := valN_var gDefs F c "dlogBase" dlogBase hv.hdb
   have hD := valN_var gDefs F c "D" D hv.hD
   have hc := valN_var gDefs F c "cl" cl hv.hcl
-  refine ⟨hb, evalF_add_nat _ _ _ _ _ _ _ hb (evalF_mul_nat _ _ _ _ _ 3 (D + 2) (evalF_lit_any _ _ _ _)
+  refine ⟨hb, evalF_add_nat _ _ _ _ _ _ _ hb
+    (evalF_mul_nat _ _ _ _ _ 3 (D + 2) (evalF_lit_any _ _ _ _)
       (evalF_add_nat _ _ _ _ _ _ _ hD (evalF_lit_any _ _ _ _))), valN_var _ _ _ _ _ hv.hcb, ?_,
     valN_pow _ _ _ _ _ 2 D (evalF_lit_any _ _ _ _) hD⟩
   exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hcb)
     (evalF_mul_nat _ _ _ _ _ (D - cl) (D + cl - 2) (valN_sub _ _ _ _ _ D cl hD hc hcl)
-      (valN_sub _ _ _ _ _ (D + cl) 2 (evalF_add_nat _ _ _ _ _ _ _ hD hc) (evalF_lit_any _ _ _ _) h2))
+      (valN_sub _ _ _ _ _ (D + cl) 2 (evalF_add_nat _ _ _ _ _ _ _ hD hc)
+      (evalF_lit_any _ _ _ _) h2))
 
 theorem layout_of_requires (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb)
@@ -229,12 +231,14 @@ theorem unloop2StepNat_testBit_mod (n cl modulus x : Nat) (hthr : l2thrNat cl mo
     x2_mod]
   by_cases hi1 : i < n + 1
   · rw [ite_eq_left hi1, ite_eq_left hi1]
-  · rw [ite_eq_right hi1, ite_eq_right hi1, Nat.testBit_mod_two_pow, decide_eq_true hi, Bool.true_and]
+  · rw [ite_eq_right hi1, ite_eq_right hi1, Nat.testBit_mod_two_pow, decide_eq_true hi,
+      Bool.true_and]
 
 /-! ### the trip chain of labels -/
 
 theorem labL_high (dim D cl modulus dlogBase cb z x : Nat) (h : Layout dim D cl modulus dlogBase cb)
-    (hz : z < 2 ^ dim) (q : Nat) (hq : dim ≤ q) : HoareLoop2Coherent.labL D cl dlogBase cb z x q = false := by
+    (hz : z < 2 ^ dim) (q : Nat) (hq : dim ≤ q) : HoareLoop2Coherent.labL D cl dlogBase cb z x q =
+    false := by
   have := h.records_after; have := h.records_fit
   unfold HoareLoop2Coherent.labL
   rw [ite_eq_right (by omega), ite_eq_right (by omega)]
@@ -264,12 +268,16 @@ theorem labU_is_step (dim D cl modulus dlogBase cb k z x0 : Nat)
   simp only [u2M] at hnext hsucc ⊢
   apply HoareLoop2Coherent.labS_of_facts dim dlogBase (cl + k - 2 + 2) (cbAt cl cb k) _ _
     ⟨by omega, by omega⟩
-  · intro i hi; unfold labU HoareLoop2Coherent.labL; rw [ite_eq_left (by omega), ite_eq_right (by omega)]
   · intro i hi; unfold labU HoareLoop2Coherent.labL
-    rw [ite_eq_left (by omega), ite_eq_left (by omega), show (dlogBase + (3 * i + 1) - dlogBase) / 3 = i by
+    rw [ite_eq_left (by omega), ite_eq_right (by omega)]
+  · intro i hi; unfold labU HoareLoop2Coherent.labL
+    rw [ite_eq_left (by omega), ite_eq_left (by omega), show (dlogBase + (3 * i + 1) - dlogBase) /
+    3 = i by
       omega, Nat.testBit_mod_two_pow, decide_eq_true hi, Bool.true_and]
-  · intro i hi; unfold labU HoareLoop2Coherent.labL; rw [ite_eq_left (by omega), ite_eq_right (by omega)]
-  · intro j hj; unfold labU HoareLoop2Coherent.labL; rw [ite_eq_right (by omega), ite_eq_left (by omega)]
+  · intro i hi; unfold labU HoareLoop2Coherent.labL
+    rw [ite_eq_left (by omega), ite_eq_right (by omega)]
+  · intro j hj; unfold labU HoareLoop2Coherent.labL
+    rw [ite_eq_right (by omega), ite_eq_left (by omega)]
   · intro q hq; exact labL_high dim D cl modulus dlogBase cb z _ h hz q hq
 
 theorem labSOut_is_next (dim D cl modulus dlogBase cb k z x0 : Nat)
@@ -309,7 +317,7 @@ theorem labSOut_is_next (dim D cl modulus dlogBase cb k z x0 : Nat)
         (cb + (D - cl) * (D + cl - 2) ≤ q) by omega) with
       hc | hc | hc | hc | hc | hc | hc | hc | hc
     · simp (disch := omega) only [ite_eq_left, ite_eq_right]
-    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · simp (disch := omega) only [ite_eq_left]
       exact unloop2StepNat_testBit_mod n cl modulus _ hthr _ (by omega)
     · simp (disch := omega) only [ite_eq_left, ite_eq_right]
     · simp (disch := omega) only [ite_eq_left, ite_eq_right]
@@ -370,8 +378,9 @@ theorem family_vector (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   apply Finset.sum_congr rfl
   intro z _
   have hD : (c.withVar "z" (z : ℂ)).lookupVar "D" = (D : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hD
-  rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 D (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hD))]
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv.hD
+  rw [sum_toVec _ _ _ _ _ _ _ _
+    (valN_pow _ _ _ _ _ 2 D (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hD))]
   apply Finset.sum_congr rfl
   intro x _
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ hw]
@@ -381,7 +390,7 @@ theorem family_vector (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
     · apply evalF_mul_nat
       · exact valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _)
-          (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hdim))
+          (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hdim))
       · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   change SExpr.evalF gDefs F _ (.amp "α" ampIdx) • _ = _
   rw [SExpr.evalF, hindex, toN_natCast]
@@ -408,12 +417,12 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   have hlo : SExpr.evalF gDefs F c (if r = 0 then .var "dlogBase" else
       .add (.var "dlogBase") (.lit r)) = ((dlogBase + r : Nat) : ℂ) := by
     by_cases hr : r = 0
-    · subst hr; simpa using! hb
+    · subst hr; simpa using hb
     · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ hb (evalF_lit_any _ _ _ _)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((dlogBase + 3 * (D + 2) + r : Nat) : ℂ) := by
     by_cases hr : r = 0
-    · subst hr; simpa using! he
+    · subst hr; simpa using he
     · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
   rw [rail, wires_strided_q _ _ _ _ _ _ (dlogBase + r) (dlogBase + 3 * (D + 2) + r) 3 hlo hhi
     (evalF_lit_any _ _ _ _) (by decide),
@@ -427,7 +436,8 @@ theorem core_wires (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
         strideWires (dlogBase + 1) 3 (D + 2)) ++ strideWires (dlogBase + 2) 3 (D + 2)) ++
         strideWires (dlogBase + 3 * (D + 2)) 1 (cb - (dlogBase + 3 * (D + 2))) := by
   obtain ⟨hb, he, hc, _, _⟩ := ends_value F c dim D cl modulus dlogBase cb hv hcl h2
-  have s0 := wires_range_q gDefs F c (.lit 0) (.var "dlogBase") 0 dlogBase (evalF_lit_any _ _ _ _) hb
+  have s0 := wires_range_q gDefs F c (.lit 0) (.var "dlogBase") 0 dlogBase
+    (evalF_lit_any _ _ _ _) hb
   have s1 := wires_range_q gDefs F c railEnd recStart (dlogBase + 3 * (D + 2)) cb he hc
   simp only [core, spect0, spectW, Writer.wires, rail_wires F c dim D cl modulus dlogBase cb hv,
     s0, s1, Nat.sub_zero, List.append_assoc]
@@ -454,7 +464,8 @@ theorem output_wires (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
 theorem input_covers (dim D cl modulus dlogBase cb : Nat) (h : Layout dim D cl modulus dlogBase cb)
     (q : Nat) (hq : q < dim) : q ∈ HoareLoop2Coherent.inputList dim D cl dlogBase cb := by
   have := h.records_after; have := h.records_fit
-  simp only [HoareLoop2Coherent.inputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
+  simp only [HoareLoop2Coherent.inputList, List.mem_append,
+    FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
   omega
 
 theorem output_covers (dim D cl modulus dlogBase cb : Nat)
@@ -462,14 +473,17 @@ theorem output_covers (dim D cl modulus dlogBase cb : Nat)
     (hrec : ¬ (cb ≤ q ∧ q < cb + (D - cl) * (D + cl - 2))) :
     q ∈ HoareLoop2Coherent.outputList dim D cl dlogBase cb := by
   have := h.records_after; have := h.records_fit
-  simp only [HoareLoop2Coherent.outputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
+  simp only [HoareLoop2Coherent.outputList, List.mem_append,
+    FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
   omega
 
 theorem output_no_record (dim D cl modulus dlogBase cb : Nat)
-    (h : Layout dim D cl modulus dlogBase cb) (q : Nat) (hq : q ∈ HoareLoop2Coherent.outputList dim D cl dlogBase cb) :
+    (h : Layout dim D cl modulus dlogBase cb) (q : Nat)
+    (hq : q ∈ HoareLoop2Coherent.outputList dim D cl dlogBase cb) :
     ¬ (cb ≤ q ∧ q < cb + (D - cl) * (D + cl - 2)) := by
   have := h.records_after; have := h.records_fit
-  simp only [HoareLoop2Coherent.outputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3] at hq
+  simp only [HoareLoop2Coherent.outputList, List.mem_append,
+    FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3] at hq
   omega
 
 theorem family_mem (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
@@ -597,7 +611,8 @@ theorem output_basis (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   have hR0 := rail_wires F c dim D cl modulus dlogBase cb hv 0
   have hR1 := rail_wires F c dim D cl modulus dlogBase cb hv 1
   have hR2 := rail_wires F c dim D cl modulus dlogBase cb hv 2
-  have s0 := wires_range_q gDefs F c (.lit 0) (.var "dlogBase") 0 dlogBase (evalF_lit_any _ _ _ _) hb
+  have s0 := wires_range_q gDefs F c (.lit 0) (.var "dlogBase") 0 dlogBase
+    (evalF_lit_any _ _ _ _) hb
   have s1 := wires_range_q gDefs F c railEnd recStart (dlogBase + 3 * (D + 2)) cb he hc
   have st := wires_range_q gDefs F c recEnd (.var "dim") (cb + (D - cl) * (D + cl - 2)) dim hce
     (valN_var _ _ _ _ _ hv.hdim)
@@ -636,7 +651,7 @@ theorem step_encode_injective (dim n : Nat) (p q : Nat × Nat)
   unfold HoareUnloop2StepCoherent.encode at h
   have h1 : p.1 = q.1 := by
     have := congrArg (· % 2 ^ dim) h
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using! this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using this
   rw [h1] at h
   exact Prod.ext h1 (Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel h))
 
@@ -772,11 +787,11 @@ theorem stepCtx_values (c : Ctx) (dim D cl modulus dlogBase cb k : Nat)
     (hv : Values c dim D cl modulus dlogBase cb) :
     HoareUnloop2StepCoherent.Values (stepCtx c cl cb k) dim (u2M cl k + 2) cl modulus dlogBase
       (cbAt cl cb k) :=
-  ⟨by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hdim,
+  ⟨by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using hv.hdim,
     by simp [stepCtx, Ctx.withVar, Ctx.lookupVar],
-    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hcl,
-    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hmd,
-    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hdb,
+    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using hv.hcl,
+    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using hv.hmd,
+    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using hv.hdb,
     by simp [stepCtx, Ctx.withVar, Ctx.lookupVar]⟩
 
 /-- the loop's trip `k` is the reverse step's lowered body at trip `k`'s values -/

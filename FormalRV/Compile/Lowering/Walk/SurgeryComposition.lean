@@ -5,11 +5,11 @@ import FormalRV.Compile.Source.SourceComposition
 /-!
 # Local measurement matching from the R1 template
 
-This module generates local measurement matching from the R1 template and distinct-parent arithmetic:
-`protocol` is the surgery protocol for a target, `width` its merged width (`exact_width`, `width_bound`),
-`checked` its protocol check, and `measurement` the measurement derivation. No successful protocol check or
-leaf matching receipt is a premise. Source factor grounding, commutation, declared logical bounds and incoming
-cursor ceilings are local obligations.
+This module generates local measurement matching from the R1 template and distinct-parent
+arithmetic: `protocol` is the surgery protocol for a target, `width` its merged width
+(`exact_width`, `width_bound`), `checked` its protocol check, and `measurement` the measurement
+derivation. No successful protocol check or leaf matching receipt is a premise. Source factor
+grounding, commutation, declared logical bounds and incoming cursor ceilings are local obligations.
 -/
 
 namespace FormalRV.Compile.SurgeryComposition
@@ -35,7 +35,7 @@ theorem exact_width (code : CodeBlock) (target : LTarget) (env : Environment) :
 theorem width_bound (code : CodeBlock) (target : LTarget) (env : Environment) :
     env.eval (width code target) ≤ target.length * code.d * code.stabs.length := by
   change env.eval (ParentCount.count [] target) * (code.d * code.stabs.length) ≤ _
-  simpa [Nat.mul_assoc] using!
+  simpa [Nat.mul_assoc] using
     Nat.mul_le_mul_right (code.d * code.stabs.length) (ParentCount.count_bound env target)
 
 variable (code : CodeBlock) (target : LTarget) (typeName blockName : String)

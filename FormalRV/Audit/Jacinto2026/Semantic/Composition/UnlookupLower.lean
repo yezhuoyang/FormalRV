@@ -7,19 +7,16 @@ import FormalRV.Audit.Semantic.Shared.Lookup.Unlookup
 `jcUnlookup`'s parts lower to the shared measured unlookup's (`Shared/Lookup/Unlookup`): the
 `X`-measurement of the looked-up register `jcMeasureX` to GE2021's `relLoop0` (`measX_lower`), the
 unary encoding `jcUnaryInit` to `unaryInitCom` (`uinit_lower`) and its measured release
-`jcUnaryDeinit` to `unaryDeinitCom` (`udeinit_lower`).  The whole gadget `jcUnlookup(D + 1, sB, tOff,
-cb)`, its globals `bits`, `tBase`, `wExp`, `expWire`, `cBase` read from the environment, lowers to
-those parts with the AND ladder and the `2^(D+1)` steps of the flat sweep in between (`unl_lower`,
-`jcUnlCom`): the sweep's address is the source register `[sB, sB + D]`, its ladder on
-`[cBase + 2^wExp, …)`, its leaf the phase leaf over the table entries `T[tOff + j + 2^wExp b]`, its
-records level-grouped from `cb + bits` (`levelRec`).  Its channel is the shared `unlookupCom`'s
-(`jcUnl_eval`).
+`jcUnaryDeinit` to `unaryDeinitCom` (`udeinit_lower`).  The whole gadget
+`jcUnlookup(D + 1, sB, tOff, cb)`, its globals `bits`, `tBase`, `wExp`, `expWire`, `cBase` read from
+the environment, lowers to those parts with the AND ladder and the `2^(D+1)` steps of the flat sweep
+in between (`unl_lower`, `jcUnlCom`): the sweep's address is the source register `[sB, sB + D]`, its
+ladder on `[cBase + 2^wExp, …)`, its leaf the phase leaf over the table entries
+`T[tOff + j + 2^wExp b]`, its records level-grouped from `cb + bits` (`levelRec`).  Its channel is
+the shared `unlookupCom`'s (`jcUnl_eval`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
@@ -47,7 +44,8 @@ theorem jcCtl_eval (anc msb D k : Nat) (hk : k < D) :
     omega
 
 /-- the leaf's control, `(1 - 1//hq)·anc + (1//hq)·msb`, is `ctlQ` at `0` -/
-theorem jcCtl0_eval (anc msb D : Nat) : (1 - 1 / (D + 1)) * anc + 1 / (D + 1) * msb = ctlQ anc msb D 0 := by
+theorem jcCtl0_eval (anc msb D : Nat) : (1 - 1 / (D + 1)) * anc + 1 / (D + 1) * msb =
+    ctlQ anc msb D 0 := by
   unfold ctlQ
   by_cases h : 0 < D
   · rw [ite_eq_left h, Nat.div_eq_of_lt (by omega)]
@@ -125,7 +123,8 @@ theorem udeinit_lower (L aB uB cb F : Nat) :
   simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst]
   refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun p hp ↦ ?_)
   gate_simp
-  have hjj' : jj < L := by simpa [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst] using! hjj
+  have hjj' : jj < L := by
+    simpa [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst] using hjj
   rw [show aB + L - 1 - jj = aB + (L - 1 - jj) by omega]
   simp [deinitCell, dRec, relCell, czCom, czUCom,
     FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell]
@@ -193,7 +192,7 @@ theorem unl_lower (W tB L eB cB D sB tOff cb F : Nat)
     rw [show F + 33 = (F + 32) + 1 by rfl, FormalRV.QParam.elab_seq]
     refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
     · rw [show F + 32 = (F + 31) + 1 by rfl, FormalRV.QParam.elab_forRange]
-      simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst]
+      simp [FormalRV.Symbolic.NExpr.eval]
       refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun k hk ↦ ?_)
       rw [show F + 31 = (F + 30) + 1 by rfl, FormalRV.QParam.elab_ite]
       by_cases hc : (t + 1) % 2 ^ (k + 1) = 0
@@ -215,16 +214,16 @@ theorem unl_lower (W tB L eB cB D sB tOff cb F : Nat)
     rw [show F + 31 = (F + 30) + 1 by rfl, FormalRV.QParam.elab_seq]
     refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
     · rw [show F + 30 = (F + 29) + 1 by rfl, FormalRV.QParam.elab_forRange]
-      simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst]
+      simp [FormalRV.Symbolic.NExpr.eval]
       refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun k hk ↦ ?_)
       rw [show F + 29 = (F + 28) + 1 by rfl, FormalRV.QParam.elab_ite]
       by_cases hc1 : (t + 1) % 2 ^ k = 0
       · simp [GPred.eval, GPred.subst, FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval, hc1]
         rw [show F + 28 = (F + 27) + 1 by rfl, FormalRV.QParam.elab_ite]
         by_cases hc2 : (t + 1) % 2 ^ (k + 1) = 0
-        · simp [GPred.eval, GPred.subst, FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval, hc2]
+        · simp [GPred.eval, FormalRV.Symbolic.NExpr.eval, hc2]
           gate_simp
-        · simp [GPred.eval, GPred.subst, FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval, hc2]
+        · simp [GPred.eval, FormalRV.Symbolic.NExpr.eval, hc2]
           gate_simp
           simp only [hcB, hL, jcCtl_eval _ _ _ _ hk, togCell]
       · simp [GPred.eval, GPred.subst, FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval, hc1]
@@ -236,14 +235,14 @@ theorem unl_lower (W tB L eB cB D sB tOff cb F : Nat)
     · simp [GPred.eval, GPred.subst, FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval, hc]
       rw [show F + 29 = (F + 28) + 1 by rfl, FormalRV.QParam.elab_forRangeDown,
         FormalRV.QParam.ExE.unrollDown_eq_unrollAsc_rev]
-      simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst]
+      simp [FormalRV.Symbolic.NExpr.eval]
       refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun i hi ↦ ?_)
       rw [show F + 28 = (F + 27) + 1 by rfl, FormalRV.QParam.elab_ite]
       by_cases hc' : (t + 1) % 2 ^ (D - 1 - i + 1) = 0
-      · simp [GPred.eval, GPred.subst, FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval, hc']
+      · simp [GPred.eval, FormalRV.Symbolic.NExpr.eval, hc']
         gate_simp
         simp only [hcB, hL, ladCell, jcCtl_eval _ _ _ _ (show D - 1 - i < D by omega)]
-      · simp [GPred.eval, GPred.subst, FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval, hc']
+      · simp [GPred.eval, FormalRV.Symbolic.NExpr.eval, hc']
         gate_simp
   · rw [show F + 35 = (F + 34) + 1 by rfl, call_lits aenv env rfl _
       [L, eB, cB, cb + W + 2 ^ (D + 1) - 2] (M' := MapExpr.idM) (by rfl) rfl

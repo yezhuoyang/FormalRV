@@ -120,7 +120,8 @@ theorem XCov_meas (dim w m : Nat) (T E : BaseCom dim) (hwm : w ≠ m)
     BaseUCom.proj_conjTranspose, BaseUCom.proj_conjTranspose]
   rw [conj_xConj dim w _ (hcomm true), conj_xConj dim w _ (hcomm false), hT, hE, xConj_add]
 
-/-- A command covariant under a flip on every record wire maps the mixture of `A` to the mixture of its image of `A`. -/
+/-- A command covariant under a flip on every record wire maps the mixture of `A` to the mixture of
+its image of `A`. -/
 theorem cEval_mix (dim : Nat) (C : BaseCom dim) : ∀ (ws : List Nat) (A B : DensityMat dim),
     (∀ w ∈ ws, XCov dim w C) → c_eval C A = B → c_eval C (mix dim ws A) = mix dim ws B
   | [],     A, B, _, hA => by rw [mix_nil, mix_nil, hA]

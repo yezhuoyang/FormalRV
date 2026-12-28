@@ -8,8 +8,6 @@ namespace FormalRV.CompilerExportTests.GuardComposition.Loop
 open FormalRV.Compile FormalRV.QParamPPM FormalRV.QParamQEC.Syntax
 open TranslationValidation
 open FormalRV.QEC.Parametric (IdxExpr)
-set_option maxRecDepth 30000
-set_option maxHeartbeats 8000000
 
 def reservations (indices : List Nat) : DynamicFileScope.Bands :=
   { physical := indices.flatMap (fun i ↦ [(i * 3, i * 3 + 1),
@@ -32,7 +30,7 @@ theorem collected (count : Nat) :
           Prog.spine, readPrefix, ValidationTraversal.CallFrame.protocol,
           ValidationTraversal.offsetBand, Band.at, Environment.eval, inside, nexpr_eval,
           ih, reservations]
-  simpa [tree, GuardedTargetExecution.atoms] using! aux (List.range count)
+  simpa [tree, GuardedTargetExecution.atoms] using aux (List.range count)
 
 theorem source_bounds (count : Nat) : DynamicFileScope.sourceBounds 0 (expanded count) = true := by
   exact (source_requirements count).bounds.1

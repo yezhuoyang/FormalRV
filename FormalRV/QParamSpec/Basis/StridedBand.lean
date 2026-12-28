@@ -4,15 +4,15 @@ import FormalRV.QParamSpec.Basis.Rail
 # Writer cells over strided bands
 
 This module adds the writer-cell layer over the strided bands of `Rail`: the wire list of a strided
-`q`-band (`wires_strided_q`), which wire and bit a strided ket cell carries (`writerCells_strided_mem`),
-and the basis state it prepares (`basisOf_strided_q`). It names the stride-3 target register
-(`wires_targetBand`), treats the same band in `c`-space with its record base (`wires_strided_c`), and
-shows that a band of stride zero has no wires (`wires_strided_stride_zero`).
+`q`-band (`wires_strided_q`), which wire and bit a strided ket cell carries
+(`writerCells_strided_mem`), and the basis state it prepares (`basisOf_strided_q`). It names the
+stride-3 target register (`wires_targetBand`), treats the same band in `c`-space with its record
+base (`wires_strided_c`), and shows that a band of stride zero has no wires
+(`wires_strided_stride_zero`).
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 4000
 
 namespace FormalRV.QParamSpec.BasisStridedBand
 

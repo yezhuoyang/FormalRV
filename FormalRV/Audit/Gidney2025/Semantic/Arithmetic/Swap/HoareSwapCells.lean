@@ -5,17 +5,16 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
 /-!
 # Fixed-register cell readings of the coherent swap row
 
-This module reads fixed-register consequences from the shared coherent swap source interface; the source
-block, including its three child contracts, remains the proof owner. The swap row's `requires` comes
-from the cascade geometry (`HoareSwapFullRow.requires_of_geometry`), `family_mem` and
-`basis_vector` place basis states in the row's family, and `source_cells` specializes either paper's shared coherent source shape to fixed
-registers through the coherent-to-cell adapter. `gidney_cells` reads the swap's register cells from the
-parsed full-register row `HoareSwapFullRow.block`, consumed through `HoareSwapFullRow.swap_frame`.
+This module reads fixed-register consequences from the shared coherent swap source interface; the
+source block, including its three child contracts, remains the proof owner. The swap row's
+`requires` comes from the cascade geometry (`HoareSwapFullRow.requires_of_geometry`), `family_mem`
+and `basis_vector` place basis states in the row's family, and `source_cells` specializes either
+paper's shared coherent source shape to fixed registers through the coherent-to-cell adapter.
+`gidney_cells` reads the swap's register cells from the parsed full-register row
+`HoareSwapFullRow.block`, consumed through `HoareSwapFullRow.swap_frame`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.HoareSwapCells
 
@@ -37,14 +36,14 @@ theorem family_mem (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
   constructor
   · rintro ⟨z, _, hz⟩
     simpa only [Writer.wires, (band_values de F c v h z).1,
-      (band_values de F c v h z).2] using! hz
+      (band_values de F c v h z).2] using hz
   · intro hq
     refine ⟨0, ?_, ?_⟩
     · simp only [bound_value, toN_natCast, List.bind_eq_flatMap, List.pure_def,
         List.mem_flatMap, List.mem_range, List.mem_singleton]
       exact ⟨0, Nat.two_pow_pos _, by simp⟩
     · simpa only [Writer.wires, (band_values de F c v h 0).1,
-        (band_values de F c v h 0).2] using! hq
+        (band_values de F c v h 0).2] using hq
 
 theorem basis_vector (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
     (h : Geometry (forward v)) (x y : Nat)
@@ -127,7 +126,7 @@ theorem gidney_cells (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry (for
   have hf := HoareSwapFullRow.swap_frame F c v h _ (HoareSwapFullRow.block F c v) x y []
     (fun p hp ↦ (List.not_mem_nil hp).elim) (fun p hp ↦ (List.not_mem_nil hp).elim)
   unfold CellStep
-  simpa only [List.append_nil] using! hf
+  simpa only [List.append_nil] using hf
 
 theorem command_avoids (v : String → Nat) (q : Nat)
     (ha : ∀ i < v "bits", q ≠ v "aBase" + v "aStride" * i)

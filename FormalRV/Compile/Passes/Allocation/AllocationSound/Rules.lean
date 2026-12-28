@@ -21,8 +21,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv NExpr)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext VGadget rvDatabase Visible vbinders vbelow vcalls
-  visible_bind staticCtx static_visible)
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext VGadget rvDatabase Visible vbinders
+  vbelow vcalls visible_bind staticCtx static_visible)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.Passes.Allocation
 
@@ -120,9 +121,10 @@ an earlier state. -/
 theorem Good.moveTo {env env' env₀ : Env} {Γ Γ' Γ₀ : LState} {L₀ L : Ledger} (h : Good env Γ L)
     (h₀ : Good env₀ Γ₀ L₀) (hg : Grows L₀ L)
     (hp : env.physAt Γ.cur.phys ≤ env'.physAt Γ'.cur.phys)
-    (hl : env.frame.logical + env.eval Γ.cur.logical ≤ env'.frame.logical + env'.eval Γ'.cur.logical)
-    (hports : ∀ s q, PEntry.bound s q ∈ Γ'.ports →
-      PEntry.bound s q ∈ Γ₀.ports ∧ env'.frame.logical + env'.eval q = env₀.frame.logical + env₀.eval q) :
+    (hl : env.frame.logical + env.eval Γ.cur.logical ≤ env'.frame.logical +
+    env'.eval Γ'.cur.logical) (hports : ∀ s q, PEntry.bound s q ∈ Γ'.ports →
+      PEntry.bound s q ∈ Γ₀.ports ∧ env'.frame.logical + env'.eval q = env₀.frame.logical +
+      env₀.eval q) :
     Good env' Γ' L :=
   h.weaken hp hl (fun s q hs ↦ by
     obtain ⟨hs', he⟩ := hports s q hs
@@ -178,7 +180,8 @@ theorem allocSim_forDown {Γ Γb : LState} {v kv : String} {hi : IdxExpr} {b : V
     omega
   have hinner : ∀ j L, allocBody call (env.bind kv (0 + j))
       (.forRange v (.sub (.sub hi (.lit 1)) (.var kv))
-        (.add (.sub (.sub hi (.lit 1)) (.var kv)) (.lit 1)) qb) L = allocBody call (envj j) qb L := by
+        (.add (.sub (.sub hi (.lit 1)) (.var kv)) (.lit 1)) qb) L =
+        allocBody call (envj j) qb L := by
     intro j L
     rw [allocBody_forRange, hone, show List.range 1 = [0] from rfl, allocTrips_singleton]
     simp only [envj, Env.eval_sub, Env.eval_lit, Nat.zero_add, Nat.add_zero, hhij,
@@ -245,12 +248,13 @@ theorem allocSim_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb 
     {g : IdxExpr} {gv ev : String}
     (hg : ∀ (σ : VarEnv) (aenv : ArrEnv), g.eval σ aenv = if p.eval σ aenv then 1 else 0)
     (hgfree : srcFree g = true) (hgv : reserved gv = true) (hev : reserved ev = true)
-    (hgvΓ : gv ∉ Γ.freeVars) (hevΓ : ev ∉ (⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ : LState).freeVars)
+    (hgvΓ : gv ∉ Γ.freeVars)
+    (hevΓ : ev ∉ (⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ : LState).freeVars)
     (hgvF : gv ∉ factsFV F) (hevF : ev ∉ factsFV F)
     (hgvC : gv ∉ C.freeVars []) (hevC : ev ∉ C.freeVars [])
     (ha : Lays fam π nchecks sums C (.nz g :: F) Γ a qa Γ₁)
-    (hb : Lays fam π nchecks sums C (.nz (.sub (.lit 1) g) :: F) ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩
-      b qb Γ₂)
+    (hb : Lays fam π nchecks sums C (.nz (.sub (.lit 1) g) :: F)
+    ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ b qb Γ₂)
     (hgv₁ : gv ∉ Γ₁.cur.freeVars) (hev₂ : ev ∉ Γ₂.cur.freeVars)
     (iha : AllocSim fam R P call C bound (.nz g :: F) Γ Γ₁ a qa)
     (ihb : AllocSim fam R P call C bound (.nz (.sub (.lit 1) g) :: F)
@@ -351,10 +355,12 @@ theorem allocSim_guard {Γ Γ₁ : LState} {s : CSite} {b : VProg} {q : Prog} {s
 /-- A-Toffoli allocates as its program does: its port masks name no block. -/
 theorem allocSim_toff {Γ Γ₁ : LState} {a b t : FormalRV.QParamQEC.Syntax.LFactor}
     {pre : Option FormalRV.Compile.Passes.Select.Quart} {x₁ : FormalRV.Compile.Passes.Select.Quart}
-    {us : List FormalRV.Compile.Passes.Select.TUnit} {ns : List FormalRV.Compile.Passes.Select.Quart}
+    {us : List FormalRV.Compile.Passes.Select.TUnit}
+    {ns : List FormalRV.Compile.Passes.Select.Quart}
     {x₂ : FormalRV.Compile.Passes.Select.Quart} {post : Option FormalRV.Compile.Passes.Select.Quart}
     {q : Prog} {rd : FormalRV.PPM.Prog.PKind → Bool} (hports : ∃ ppre, Γ₁.ports = ppre ++ Γ.ports ∧
-      ∀ env, PMaskedBy env ppre (pmasks sums (FormalRV.Compile.Passes.Readout.toffVR rd a b t pre x₁ us ns x₂ post)))
+      ∀ env, PMaskedBy env ppre
+      (pmasks sums (FormalRV.Compile.Passes.Readout.toffVR rd a b t pre x₁ us ns x₂ post)))
     (ih : AllocSim fam R P call C bound F Γ Γ₁
       (FormalRV.Compile.Passes.Readout.toffVR rd a b t pre x₁ us ns x₂ post) q) :
     AllocSim fam R P call C bound F Γ
@@ -447,7 +453,8 @@ theorem allocSim_condFrame {Γ : LState} {s : CSite} {ops : List Operand} {targe
 theorem allocSim_rotate {Γ : LState} {ng : Bool} {ops : List Operand}
     {exp magic al ah cl ch : IdxExpr} {target : LTarget}
     (htarget : portTarget fam Γ.ports ops = some target) :
-    AllocSim fam R P call C bound F Γ (Γ.afterRot ah ch) (.leaf (.rotate ng ops exp magic al ah cl ch))
+    AllocSim fam R P call C bound F Γ (Γ.afterRot ah ch)
+    (.leaf (.rotate ng ops exp magic al ah cl ch))
       (.stmt (.ppmRot (Γ.cur.rotSpec π ng target exp magic al ah cl ch))) := by
   intro _ env hA _ _ _ _ _ L hgood
   have hbelow : ∀ j ∈ L.phys, j.empty = true ∨ j.2 ≤ env.physAt Γ.cur.phys := hgood.phys
@@ -470,7 +477,8 @@ theorem allocSim_rotate {Γ : LState} {ng : Bool} {ops : List Operand}
 
 theorem allocSim_prepare {Γ : LState} {sp : FormalRV.QParamPPM.MagicSpecies} {slot : IdxExpr} :
     AllocSim fam R P call C bound F Γ (Γ.afterPrep sp slot) (.leaf (.prepare sp slot))
-      (.seq (.stmt (.alloc .logical (Γ.cur.prepBand sp))) (.stmt (prepStmt sp (Γ.cur.prepBand sp)))) := by
+      (.seq (.stmt (.alloc .logical (Γ.cur.prepBand sp)))
+      (.stmt (prepStmt sp (Γ.cur.prepBand sp)))) := by
   intro _ env _ _ _ _ _ _ L hgood
   set l := env.frame.logical + env.eval Γ.cur.logical with hl
   set ar := FormalRV.Compile.PreparationExecution.arity sp with har
@@ -915,7 +923,8 @@ theorem allocSim_ccz {Γ : LState} {v : VProg} {a b c : LFactor} {ports : List I
     · exact hdata _ hq
   obtain ⟨M5, e12, hl5, hll5, hph5⟩ := alloc_fused' call env hA.lfam c₉ (Γ.blk + 7) π b [c]
     (wd [b, ancillaFactor c₉.logical .z]).1 (wd [b, ancillaFactor c₉.logical .z]).2
-    (wd [ancillaFactor c₉.logical .x, c]).1 (wd [ancillaFactor c₉.logical .x, c]).2 wz L4 (hfd b c hb hc) (hres _ env) (hres _ env)
+    (wd [ancillaFactor c₉.logical .x, c]).1 (wd [ancillaFactor c₉.logical .x, c]).2 wz L4
+      (hfd b c hb hc) (hres _ env) (hres _ env)
     (fun j hj ↦ (hlog₄ j hj).imp id (fun h ↦ Or.inl (by rw [hl₉]; omega)))
     (fun j hj ↦ (hphys₄ j hj).imp id (fun h ↦ Or.inl (by omega)))
   let L5 : Ledger := { M5 with physLive := L4.physLive, logLive := L4.logLive }
@@ -923,7 +932,8 @@ theorem allocSim_ccz {Γ : LState} {v : VProg} {a b c : LFactor} {ports : List I
     hguard e12
   obtain ⟨M6, e13, hl6, hll6, hph6⟩ := alloc_fused' call env hA.lfam c₈ (Γ.blk + 5) π a [c]
     (wd [a, ancillaFactor c₈.logical .z]).1 (wd [a, ancillaFactor c₈.logical .z]).2
-    (wd [ancillaFactor c₈.logical .x, c]).1 (wd [ancillaFactor c₈.logical .x, c]).2 wz L5 (hfd a c ha hc) (hres _ env) (hres _ env)
+    (wd [ancillaFactor c₈.logical .x, c]).1 (wd [ancillaFactor c₈.logical .x, c]).2 wz L5
+      (hfd a c ha hc) (hres _ env) (hres _ env)
     (fun j hj ↦ by
       change j ∈ M5.log at hj
       rw [hl5] at hj
@@ -940,7 +950,8 @@ theorem allocSim_ccz {Γ : LState} {v : VProg} {a b c : LFactor} {ports : List I
     hguard e13
   obtain ⟨M7, e14, hl7, hll7, hph7⟩ := alloc_fused' call env hA.lfam c₇ (Γ.blk + 3) π a [b]
     (wd [a, ancillaFactor c₇.logical .z]).1 (wd [a, ancillaFactor c₇.logical .z]).2
-    (wd [ancillaFactor c₇.logical .x, b]).1 (wd [ancillaFactor c₇.logical .x, b]).2 wz L6 (hfd a b ha hb) (hres _ env) (hres _ env)
+    (wd [ancillaFactor c₇.logical .x, b]).1 (wd [ancillaFactor c₇.logical .x, b]).2 wz L6
+      (hfd a b ha hb) (hres _ env) (hres _ env)
     (fun j hj ↦ by
       change j ∈ M6.log at hj
       rw [hl6] at hj

@@ -4,18 +4,19 @@ import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Bindings
 # Cain–Xu resource lane: the leaf columns, welded
 
 This module proves the resource columns of the Cain–Xu leaf gadgets: `qclaInitG`, `qclaInitP` and
-`hadamards` (§4-§6), `qclaSumOut`, `qclaSumIn` and `qclaNotB` (§7), and `cuccaroMAJ` and `cuccaroUMA` (§9).
-For each gadget, `*_R_count_parsed` states that the parsed `resource` block holds of the cost, `*_defines`
-pins the body against `cxGadgets`, `*_elab_cost` prices the elaborated call, and `*_R_count_parsed_holds`
-welds the two, so the subject is the elaborated call and not a look-alike. §5 states what is not proved
-here, and §8 says how the QCLA composite columns follow Draper and where they are proved.
+`hadamards` (§4-§6), `qclaSumOut`, `qclaSumIn` and `qclaNotB` (§7), and `cuccaroMAJ` and
+`cuccaroUMA` (§9). For each gadget, `*_R_count_parsed` states that the parsed `resource` block holds
+of the cost, `*_defines` pins the body against `cxGadgets`, `*_elab_cost` prices the elaborated
+call, and `*_R_count_parsed_holds` welds the two, so the subject is the elaborated call and not a
+look-alike. §5 states what is not proved here, and §8 says how the QCLA composite columns follow
+Draper and where they are proved.
 
 ## Anti-vacuity witnesses and negative controls
 
-The anti-vacuity witnesses (`*_column_is_satisfiable`, at a non-degenerate point) and the negative controls
-(`*_unelaborated_call_refuses_to_price`, showing that `Circ.cost?` refuses an un-inlined call) stay beside
-the columns they guard: `specCostOK` is not conditioned on `requires`, so a column can be true and vacuous,
-and the witness that excludes this is readable only beside the statement.
+The anti-vacuity witnesses (`*_column_is_satisfiable`, at a non-degenerate point) and the negative
+controls (`*_unelaborated_call_refuses_to_price`, showing that `Circ.cost?` refuses an un-inlined
+call) stay beside the columns they guard: `specCostOK` is not conditioned on `requires`, so a column
+can be true and vacuous, and the witness that excludes this is readable only beside the statement.
 -/
 
 set_option autoImplicit false
@@ -25,7 +26,8 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 
 -- `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is off above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets, for the same reason.
+--   `autoImplicit` is off above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets,
+--   for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
@@ -44,13 +46,14 @@ theorem qclaInitG_R_count_parsed (dim n : Nat) :
   intro key val hmem
   rw [qclaInitG_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
-  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, initGCost])
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl,
+    rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n])
   · refine toI_of_natCast_eq (m := 7 * n) ?_
-    simp only [evalF_mul', evalF_var', evalF_lit', look_n, initGCost]; push_cast; ring
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', initGCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', initGCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', initGCost])
+    simp only [evalF_mul', evalF_var', evalF_lit', look_n]; push_cast; ring
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial   -- depth  : not constrained by `specCostOK`
   · trivial   -- width  : ditto
   · trivial   -- ops    : ditto
@@ -62,12 +65,13 @@ theorem qclaInitP_R_count_parsed (dim n : Nat) :
   intro key val hmem
   rw [qclaInitP_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
-  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', initPCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', initPCost])
-  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, initPCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', initPCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', initPCost])
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl,
+    rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial
   · trivial
   · trivial
@@ -81,12 +85,13 @@ theorem hadamards_R_count_parsed (dim n : Nat) :
   intro key val hmem
   rw [hadamards_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
-  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', hadamardsCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', hadamardsCost])
-  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, hadamardsCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', hadamardsCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', hadamardsCost])
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl,
+    rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial
   · trivial
   · trivial
@@ -96,14 +101,14 @@ theorem hadamards_R_count_parsed (dim n : Nat) :
 
 §4 is the spec half: the artifact's own `resource` line evaluates to the stated cost. It is a
 statement about the parsed block and is not by itself tied to the circuit. The full column is
-`SpecCost`, i.e. `∃ cost, Circ.cost? env aenv <the elaborated gadget call> = some cost ∧ specCostOK …`;
-the weld makes the column a fact about the program rather than about a list of `SExpr`s.
+`SpecCost`, i.e. `∃ cost, Circ.cost? env aenv <the elaborated gadget call> = some cost ∧ specCostOK
+…`; the weld makes the column a fact about the program rather than about a list of `SExpr`s.
 `SpecCost.intro` closes it from §4 plus one pricing lemma per gadget; §6 does this for all three
 gadgets, consuming §4's lemmas verbatim.
 
 `depth`, `width`, `ops` and `qubits` are not proved by any of it: `specCostOK` reads them as `True`.
-`depth` is `specLayeringOK`'s key (`FormalRV.Examples.MeasAdder.Parsed.ma_R_depth_parsed_holds` is the
-worked example); the other three have no checker. -/
+`depth` is `specLayeringOK`'s key (`FormalRV.Examples.MeasAdder.Parsed.ma_R_depth_parsed_holds` is
+the worked example); the other three have no checker. -/
 
 /-! ## §6 The weld — the subject is the elaborated call, not a look-alike
 
@@ -146,8 +151,8 @@ correctly anyway, because `Circ.costN?` reads the constructor and the loop arm f
 
 ## What is reused
 
-`FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const` — the loop rule for a constant cell, in the
-`unrollAsc` form `elabAt` actually produces.  It is exactly what
+`FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const` — the loop rule for a constant cell, in
+the `unrollAsc` form `elabAt` actually produces.  It is exactly what
 `MeasAdderResource.finalCxCascade_elab_cost` reaches for, and `finalCxCascade`'s body
 (`for i < n: CX(3i, 3i+1)`) is structurally the same object as `qclaInitP`'s and `hadamards`'s;
 `qclaInitG` differs only in the leaf.  No loop rule, no sequence rule and no leaf cost is
@@ -157,8 +162,9 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §6a The `*_defines` pins — `rfl` against `cxGadgets`
 
-Each body below was `#eval`'d off the parse before it was written down.  `qz + k + 1` really does parse left-associated as `(qz + k) + 1`, and a
-hand-written `qz + (k + 1)` would not close by `rfl` — which is the point of measuring first. -/
+Each body below was `#eval`'d off the parse before it was written down.  `qz + k + 1` really does
+parse left-associated as `(qz + k) + 1`, and a hand-written `qz + (k + 1)` would not close by `rfl`
+— which is the point of measuring first. -/
 
 theorem qclaInitG_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "qclaInitG" = some d
@@ -190,8 +196,8 @@ theorem hadamards_defines :
 /-! ### §6b The pricing lemmas — `hprice`, on the elaborated call
 
 `eenv` is the elaboration environment and `lenv` the one the cost walk reads; they are kept
-independent for the same reason `FormalRV/Examples/MeasAdder/Resource.lean` §R2 keeps them so — a caller's loop
-elaborates a cell under an extended environment and prices it under its own.
+independent for the same reason `FormalRV/Examples/MeasAdder/Resource.lean` §R2 keeps them so — a
+caller's loop elaborates a cell under an extended environment and prices it under its own.
 
 The arguments are universally quantified `GExpr`s and only the first is constrained
 (`hnE : nE.eval eenv aenv = nv`).  That is not laxity, it is measured content: `Circ.costN?`
@@ -200,7 +206,8 @@ cannot move the vector.  A hypothesis pinning them would have hidden that. -/
 
 /-- **`qclaInitG`'s elaborated call costs `initGCost n = { t := 7n, toff := n }`.**
     `n` trips of one `CCX`, and `xCtrlCost 2 = some { t := 7, toff := 1 }` is frozen
-    (`xCtrlCost_two` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean`) — the leaf cost is quoted, not re-derived.
+    (`xCtrlCost_two` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean`) — the leaf cost is
+    quoted, not re-derived.
 
     The proof goes through `BasisCostAlgebra.cost_call_forRange_const`, which performs the
     `call → forRange → leaf` descent (a `show` at `f+2+1`, the `elab_call_idM` rewrite, the
@@ -232,7 +239,8 @@ theorem qclaInitG_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   and_intros <;> omega
 
 /-- **`qclaInitP`'s elaborated call costs `initPCost n = { cliff := n }`.**
-    `xCtrlCost 1 = some { cliff := 1 }` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`, frozen). -/
+    `xCtrlCost 1 = some { cliff := 1 }` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`,
+    frozen). -/
 theorem qclaInitP_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE qaE qbE stE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
     (hnE : nE.eval eenv aenv = nv) :
@@ -259,8 +267,9 @@ theorem qclaInitP_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   and_intros <;> omega
 
 /-- **`hadamards`'s elaborated call costs `hadamardsCost n = { cliff := n }`.**
-    `hCtrlCost 0 = some { cliff := 1 }` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`, frozen).  Same cost as
-    `qclaInitP` and a different circuit — the two are welded to different parsed blocks below. -/
+    `hCtrlCost 0 = some { cliff := 1 }` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`,
+    frozen).  Same cost as `qclaInitP` and a different circuit — the two are welded to different
+    parsed blocks below. -/
 theorem hadamards_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (baseE nE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
     (hnE : nE.eval eenv aenv = nv) :
@@ -287,7 +296,8 @@ theorem hadamards_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 `SpecCost.intro (hprice) (hblock)` — §6b supplies `hprice` about the elaborated call, §4 supplies
 `hblock` about the parsed block, and neither is restated.  `Circ.cost? env aenv c` is
-`c.costN? 0 env aenv` by `rfl` (`Circ.cost?` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean`), which is why §6b's lemmas apply directly.
+`c.costN? 0 env aenv` by `rfl` (`Circ.cost?` in
+`FormalRV/QParam/GateLang/CostAndInstantiation.lean`), which is why §6b's lemmas apply directly.
 
 The `∃` in `SpecCost` is load-bearing and it is discharged, not assumed: `Circ.cost?` is `none`
 on any surviving `.call`, so a `some` here says **no `.call` survived the elaboration**.
@@ -422,8 +432,9 @@ Their value is §8.  The refutation of `qclaInPlace`'s Clifford column is `6n` a
 an assertion about a body into a machine-checked fact about the elaborated call.
 
 Nothing new is derived.  Each is `Grover.cost_unrollAsc_const` at a different frozen leaf:
-`xCtrlCost 1 = { cliff := 1 }` (CX, `FormalRV/QParam/GateLang/CostAndInstantiation.lean`), `xCtrlCost 0 = { cliff := 1 }` (X,
-`:1677`) and `xCtrlCost 2 = { t := 7, toff := 1 }` (CCX, `:1679`). -/
+`xCtrlCost 1 = { cliff := 1 }` (CX, `FormalRV/QParam/GateLang/CostAndInstantiation.lean`),
+`xCtrlCost 0 = { cliff := 1 }` (X, `:1677`) and `xCtrlCost 2 = { t := 7, toff := 1 }` (CCX,
+`:1679`). -/
 
 /-! ### §7a The parse pins — `#eval`'d off the artifact -/
 
@@ -454,7 +465,8 @@ theorem qclaNotB_resource_is_the_parse :
 def sumOutCost (n : Nat) : Cost := { cliff := n }
 /-- `n` CNOTs. -/
 def sumInCost (n : Nat) : Cost := { cliff := n }
-/-- `n` `X`s — `xCtrlCost 0 = some { cliff := 1 }` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`). -/
+/-- `n` `X`s — `xCtrlCost 0 = some { cliff := 1 }`
+(`FormalRV/QParam/GateLang/CostAndInstantiation.lean`). -/
 def notBCost (n : Nat) : Cost := { cliff := n }
 /-! ### §7c The spec half -/
 
@@ -463,12 +475,13 @@ theorem qclaSumOut_R_count_parsed (dim n : Nat) :
   intro key val hmem
   rw [qclaSumOut_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
-  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', sumOutCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', sumOutCost])
-  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, sumOutCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', sumOutCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', sumOutCost])
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl,
+    rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial
   · trivial
   · trivial
@@ -479,12 +492,13 @@ theorem qclaSumIn_R_count_parsed (dim n : Nat) :
   intro key val hmem
   rw [qclaSumIn_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
-  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', sumInCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', sumInCost])
-  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, sumInCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', sumInCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', sumInCost])
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl,
+    rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial
   · trivial
   · trivial
@@ -495,12 +509,13 @@ theorem qclaNotB_R_count_parsed (dim n : Nat) :
   intro key val hmem
   rw [qclaNotB_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
-  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', notBCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', notBCost])
-  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, notBCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', notBCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', notBCost])
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl,
+    rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial
   · trivial
   · trivial
@@ -669,12 +684,12 @@ theorem qclaNotB_column_is_satisfiable :
 /-! ## §8 The QCLA composite columns
 
 The QCLA `resource` lines in `CainXu2026.prog` are Draper's closed forms (`log-adder.tex`), and the
-circuit follows Draper: `qclaOutOfPlace` runs the propagate step from `i = 1` (`qclaInitP(n - 1, …)`) and
-repairs `Z[0]` with a single `CX`, and `qclaInPlace` follows `mod-2n-sec`, with the carry circuit at
-width `n − 1`. The columns are proved by `qclaCarry_R_count_parsed_holds`
-(`Loops/CarryTree.lean`), `qclaOutOfPlace_R_count_parsed_holds` (`Loops/OutOfPlace.lean`) and
-`qclaInPlace_R_count_parsed_holds` (`Loops/InPlace.lean`). As in §5, `depth`, `width`, `ops` and `qubits`
-are `True` under `specCostOK`. -/
+circuit follows Draper: `qclaOutOfPlace` runs the propagate step from `i = 1`
+(`qclaInitP(n - 1, …)`) and repairs `Z[0]` with a single `CX`, and `qclaInPlace` follows
+`mod-2n-sec`, with the carry circuit at width `n − 1`. The columns are proved by
+`qclaCarry_R_count_parsed_holds` (`Loops/CarryTree.lean`), `qclaOutOfPlace_R_count_parsed_holds`
+(`Loops/OutOfPlace.lean`) and `qclaInPlace_R_count_parsed_holds` (`Loops/InPlace.lean`). As in §5,
+`depth`, `width`, `ops` and `qubits` are `True` under `specCostOK`. -/
 
 /-! ## §9 Two more welded columns — `cuccaroMAJ`, `cuccaroUMA`
 
@@ -684,14 +699,14 @@ they are the ripple adder Cain–Xu's substitution *replaces* — retained becau
 preparation still adds at register width, not in runway pieces.  Both state our counts.
 
 Why they are worth proving anyway.  `cuccaroMAJ`/`cuccaroUMA` are the first straight-line bodies in
-this file (`CX ⨾ CX ⨾ CCX`), so they exercise `elab_seq` rather than `elab_forRange`, and they are the
-leaves of `relocAdder` → `mulInPlaceConst` → `cosetPrepFromZero` → the program column. -/
+this file (`CX ⨾ CX ⨾ CCX`), so they exercise `elab_seq` rather than `elab_forRange`, and they are
+the leaves of `relocAdder` → `mulInPlaceConst` → `cosetPrepFromZero` → the program column. -/
 
 /-! ### §9a The parse pins — `#eval`'d off the artifact
 
 `cuccaroMAJ`/`cuccaroUMA` write **ten** keys, not nine: they are the only blocks in the file
-carrying `toffdepth`.  A nine-long `rcases` chain would not close, and pinning the list is what makes
-that visible instead of mysterious. -/
+carrying `toffdepth`.  A nine-long `rcases` chain would not close, and pinning the list is what
+makes that visible instead of mysterious. -/
 
 theorem cuccaroMAJ_resource_is_the_parse :
     cxMAJReq.resource =
@@ -709,7 +724,8 @@ theorem cuccaroUMA_resource_is_the_parse :
 
 /-! ### §9b The cost witnesses -/
 
-/-- `CX ⨾ CX ⨾ CCX`: `xCtrlCost 1 = { cliff := 1 }` twice and `xCtrlCost 2 = { t := 7, toff := 1 }`. -/
+/-- `CX ⨾ CX ⨾ CCX`: `xCtrlCost 1 = { cliff := 1 }` twice and `xCtrlCost 2 = { t := 7, toff := 1
+}`. -/
 def majCost : Cost := { t := 7, toff := 1, cliff := 2 }
 /-- `CCX ⨾ CX ⨾ CX` — the same multiset in the other order, hence the same vector. -/
 def umaCost : Cost := { t := 7, toff := 1, cliff := 2 }
@@ -720,12 +736,13 @@ theorem cuccaroMAJ_R_count_parsed (dim n : Nat) :
   intro key val hmem
   rw [cuccaroMAJ_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
-  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 1) (by simp [evalF_lit', majCost])
-  · exact toI_of_natCast_eq (m := 7) (by simp [evalF_lit', majCost])
-  · exact toI_of_natCast_eq (m := 2) (by simp [evalF_lit', majCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', majCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', majCost])
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl,
+    rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 1) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 7) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 2) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial   -- depth     : not constrained by `specCostOK`
   · trivial   -- toffdepth : ditto
   · trivial   -- width     : ditto
@@ -737,12 +754,13 @@ theorem cuccaroUMA_R_count_parsed (dim n : Nat) :
   intro key val hmem
   rw [cuccaroUMA_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
-  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 1) (by simp [evalF_lit', umaCost])
-  · exact toI_of_natCast_eq (m := 7) (by simp [evalF_lit', umaCost])
-  · exact toI_of_natCast_eq (m := 2) (by simp [evalF_lit', umaCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', umaCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', umaCost])
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl,
+    rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 1) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 7) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 2) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial
   · trivial
   · trivial

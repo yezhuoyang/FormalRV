@@ -7,24 +7,24 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResourceModAdd
 This module closes the resource rows `maAddConst`, `maCondAdd`, `maSubConst`, `maModAddDirty`,
 `maFlagUncompute`, `maModAddConst` and `maCtrlModAddConst` of `ModularAdder/gidney_modadd.prog` as
 `cost_seq` compositions over `CorpusArithResourceB.gadder_cost` and `CorpusArithResourceModAdd`'s
-`maPrepConst_cost`, `maPrepMasked_cost` and `popc_app_eval`, with the bridges `addCliff_app_eval` and
-`ctrlCliff_app_eval` for the `.prog`'s defines. `gadder_cost_maG` is `gadder_cost` itself, because
-`use` splices `gidney.prog` first so `elabAt` on the `gidAdder` subtree is defeq across the two envs;
-the rows are stated at `bits = m+2` or `bits = m+1`, their own `requires`. §9 proves the corrected
-column of the aliases `cmaGidneyBackend` (`ctrlmodadd.prog`) and `mrGidneyBackend` (`modaddreg.prog`),
-which carry the callee's `ctrlCliff(bits+1, N, cst)`, and refutes their old `clifford` line
-(`cma_refutes_the_old_clifford_at_six_A`, `mr_refutes_the_old_clifford_at_six_A`). The `ops` key is not
-proved, and `maModMultConst` and `maModMultInPlace` are closed in `CorpusArithResourceModMultFold`
-(§11).
+`maPrepConst_cost`, `maPrepMasked_cost` and `popc_app_eval`, with the bridges `addCliff_app_eval`
+and `ctrlCliff_app_eval` for the `.prog`'s defines. `gadder_cost_maG` is `gadder_cost` itself,
+because `use` splices `gidney.prog` first so `elabAt` on the `gidAdder` subtree is defeq across the
+two envs; the rows are stated at `bits = m+2` or `bits = m+1`, their own `requires`. §9 proves the
+corrected column of the aliases `cmaGidneyBackend` (`ctrlmodadd.prog`) and `mrGidneyBackend`
+(`modaddreg.prog`), which carry the callee's `ctrlCliff(bits+1, N, cst)`, and refutes their old
+`clifford` line (`cma_refutes_the_old_clifford_at_six_A`, `mr_refutes_the_old_clifford_at_six_A`).
+The `ops` key is not proved, and `maModMultConst` and `maModMultInPlace` are closed in
+`CorpusArithResourceModMultFold` (§11).
 
 ## Conventions
 
 The width is `bits = m+2` for the three adders `maAddConst`, `maCondAdd` and `maSubConst`
 (`requires 2 ≤ bits`) and `bits = m+1` for the modular rows (`requires 1 ≤ bits`). The shape is
 forced: `gidAdder` reaches `gidForwardProp(n-1)` through a truncated subtraction, so at a symbolic
-`bits` there is no closed elaboration to price. It also removes the subtraction mismatch: the declared
-`addCliff(n,c) = (8n - 6) + 2*popc(n,c)` is true subtraction over ℂ while `Cost.cliff` is ℕ, and at
-`n = m+2` the ℕ side is already `8m+10`.
+`bits` there is no closed elaboration to price. It also removes the subtraction mismatch: the
+declared `addCliff(n,c) = (8n - 6) + 2*popc(n,c)` is true subtraction over ℂ while `Cost.cliff` is
+ℕ, and at `n = m+2` the ℕ side is already `8m+10`.
 
 The transport in §0 works because `use` splices the callee file textually (`expandUses`), so the
 `gidney.prog` gadgets come first in both gadget lists and every `GadgetEnv.find` agrees, at a
@@ -1088,7 +1088,8 @@ moves with the popcounts of `N` and `cst`.  No closed form in `bits` can do that
 not a number — it is `ctrlCliff(bits+1, N, cst)`, the callee's own cell.
 
 **The env transport again.**  Each alias file has its own `prog_env`, and `elabAt` on the
-`maCtrlModAddConst` subtree is defeq across all three envs, so §7's cost row is reused, not redone. -/
+`maCtrlModAddConst` subtree is defeq across all three envs, so §7's cost row is reused, not
+redone. -/
 
 prog_env cmaG from "FormalRV/Arithmetic/ControlledModAdd/ctrlmodadd.prog"
 qparmspec_defs cmaGD from "FormalRV/Arithmetic/ControlledModAdd/ctrlmodadd.prog"

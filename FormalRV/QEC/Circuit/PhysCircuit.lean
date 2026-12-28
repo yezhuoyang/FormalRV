@@ -13,8 +13,8 @@ resource counters can import it without seeing any gadget constructor or proof.
 
 The QEC layer assumes unboundedly many qubits and free allocation; whether a finite machine realises
 the demand in a given time is the `FormalRV.System` layer's question. A `CheckBlock` is exactly the
-`RX/CX…/MX` or `R/CX…/M` block Stim sees, so the string emitter `QEC/LatticeSurgery/StimEmit.lean` is a
-serializer of this IR, with the bridge theorems in `SyndromeExtraction.lean`.
+`RX/CX…/MX` or `R/CX…/M` block Stim sees, so the string emitter `QEC/LatticeSurgery/StimEmit.lean`
+is a serializer of this IR, with the bridge theorems in `SyndromeExtraction.lean`.
 -/
 
 namespace FormalRV.QEC.Circuit

@@ -10,8 +10,6 @@ open FormalRV.Compile FormalRV.QParamPPM FormalRV.Framework Instrument
 open CanonicalSourceExecution ObservedPreparationExecution
 open TCompositionControls DataDiscardControls
 
-set_option maxRecDepth 20000
-set_option maxHeartbeats 8000000
 set_option Elab.async false
 
 theorem qec_instrument (negative : Bool) (initial : CReg → Nat → Bool)

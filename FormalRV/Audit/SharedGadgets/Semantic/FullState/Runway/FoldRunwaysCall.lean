@@ -7,13 +7,12 @@ import FormalRV.QParamSpec.GenvCongr
 /-!
 # Parsed calls of `geFoldRunways` and `geUnfoldRunways`: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.FoldRunwaysCall` that read no
-program: `FaLk`. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.FoldRunwaysCall` keeps the rows
-that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.FoldRunwaysCall` that
+read no program: `FaLk`. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.FoldRunwaysCall`
+keeps the rows that read `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `geFoldRunways` / `geUnfoldRunways` from their per-runway rows only -/
 

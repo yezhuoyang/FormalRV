@@ -4,17 +4,15 @@ import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpWriterAction
 /-!
 # Cain–Xu modexp scalar admission
 
-This module discharges the scalar admission of the Cain–Xu modexp call from the top row. `scalarGuard` is
-the first 26 conjuncts of the call's guard in the row's order, `Numeric` the implementation conditions
-decoded from the gadget's own guard, and `scalar_guard_of_top` derives every scalar guard from the top row
-at the renamed call. `tableGuard` projects the two remaining table clauses from the parsed row, and
-`requires_of_parts` and `pre_of_top_tables` assemble the call's `requires` once the table clauses are
-supplied; the table laws remain separate obligations.
+This module discharges the scalar admission of the Cain–Xu modexp call from the top row.
+`scalarGuard` is the first 26 conjuncts of the call's guard in the row's order, `Numeric` the
+implementation conditions decoded from the gadget's own guard, and `scalar_guard_of_top` derives
+every scalar guard from the top row at the renamed call. `tableGuard` projects the two remaining
+table clauses from the parsed row, and `requires_of_parts` and `pre_of_top_tables` assemble the
+call's `requires` once the table clauses are supplied; the table laws remain separate obligations.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.CainXu2026.HoareModExpScalars
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -34,7 +32,8 @@ private def sharedFields (lg : String) : List SProp' :=
    .cmp .lt (.lit 0) (.var "wExp"), .cmp .lt (.lit 0) (.var "wMul"),
    .cmp .eq (.var "numWinMul") windows,
    .cmp .le (.mul (.var "numWinMul") (.var "wMul")) width,
-   .cmp .le (.sub (.pow (.lit 2) (.add (.add (.var "wExp") (.var "wMul")) (.lit 1))) (.lit 1)) width,
+   .cmp .le (.sub (.pow (.lit 2) (.add (.add (.var "wExp") (.var "wMul")) (.lit 1))) (.lit 1))
+     width,
    .cmp .lt (.lit 0) (.var "gSep"), .cmp .lt (.lit 2) (.var "pieceLen"),
    .cmp .le (.var "gSep") (.var "pieceLen"),
    .cmp .le (.pow (.lit 2) (.var lg)) (.var "pieceLen"),
@@ -49,7 +48,8 @@ def scalarGuard : SProp' :=
     .cmp .lt (.lit 0) (.var "wExp"), .cmp .lt (.lit 0) (.var "wMul"),
     .cmp .eq (.var "numWinMul") windows,
     .cmp .le (.mul (.var "numWinMul") (.var "wMul")) width,
-    .cmp .le (.sub (.pow (.lit 2) (.add (.add (.var "wExp") (.var "wMul")) (.lit 1))) (.lit 1)) width,
+    .cmp .le (.sub (.pow (.lit 2) (.add (.add (.var "wExp") (.var "wMul")) (.lit 1))) (.lit 1))
+      width,
     .cmp .le (.add (.var "pBase") width) (.var "wBase"),
     .cmp .le (.add (.var "wBase") width) (.var "anzBase"),
     .cmp .le (.add (.var "anzBase") width) (.var "addrZone"),
@@ -82,8 +82,8 @@ theorem window_value (F : Nat) (c : Ctx) (v : String → Nat)
   let cc : Ctx := { c with vars := ("x", (n : ℂ)) :: ("y", (v "wMul" : ℂ)) :: c.vars }
   exact valN_fdiv cxDefs (F + 4) cc _ _ (n + v "wMul" - 1) (v "wMul")
     (valN_sub _ _ _ _ _ _ 1
-      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ (by simp [cc, Ctx.lookupVar])))
-      (evalF_lit_any _ _ _ _) (by omega))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl)
+      (valN_var _ _ _ _ _ (by simp [cc, Ctx.lookupVar]))) (evalF_lit_any _ _ _ _) (by omega))
     (valN_var _ _ _ _ _ (by simp [cc, Ctx.lookupVar])) hw
 
 /-- Implementation conditions decoded from the standalone gadget's own guard. -/
@@ -119,10 +119,12 @@ theorem scalar_guard_of_top (F : Nat) (c cc : Ctx) (v : String → Nat)
     window_value F cx vx hx hgap hwm
   have vv (f : Nat) (name : String) := valN_var cxDefs f c name (v name) (hv name)
   have vc (f : Nat) (name : String) := valN_var cxDefs f cc name (modValues v name) (hcc name)
-  have wr := ResourceProof.regWidth_value_at (F + 2) c _ _ _ _ _ _ (vv _ "bits") (vv _ "gSep") (vv _ "pieceLen") (by omega)
-  have wc := ResourceProof.regWidth_value_at (F + 2) cc _ _ _ _ _ _ (vc _ "bits") (vc _ "gSep") (vc _ "pieceLen")
-    (by change 1 ≤ v "bits" + v "gSep"; omega)
-  have pc := ResourceProof.pieceCount_value_at (F + 3) c _ _ _ _ (vv _ "bits") (vv _ "gSep") (by omega)
+  have wr := ResourceProof.regWidth_value_at (F + 2) c _ _ _ _ _ _ (vv _ "bits") (vv _ "gSep")
+    (vv _ "pieceLen") (by omega)
+  have wc := ResourceProof.regWidth_value_at (F + 2) cc _ _ _ _ _ _ (vc _ "bits") (vc _ "gSep")
+    (vc _ "pieceLen") (by change 1 ≤ v "bits" + v "gSep"; omega)
+  have pc := ResourceProof.pieceCount_value_at (F + 3) c _ _ _ _ (vv _ "bits") (vv _ "gSep")
+    (by omega)
   have qc := ResourceProof.pieceCount_value_at (F + 3) cc _ _ _ _ (vc _ "bits") (vc _ "gSep")
     (by change 1 ≤ v "bits" + v "gSep"; omega)
   have zc := HoareIQFTAdmission.stride_value (F + 2) cc _ _ (hcc "wExp") (hcc "wMul")
@@ -132,12 +134,16 @@ theorem scalar_guard_of_top (F : Nat) (c cc : Ctx) (v : String → Nat)
   have ww := evals c v hv hg hw
   have wwc := evals cc (modValues v) hcc hg hw
   dsimp only [windows, pieces] at ww wwc
-  have powV (cx : Ctx) (vx : String → Nat) (hx : ∀ name, cx.lookupVar name = (vx name : ℂ)) (s : String) :=
-    valN_pow cxDefs (F + 5) cx (.lit 2) (.var s) 2 (vx s) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hx s))
+  have powV (cx : Ctx) (vx : String → Nat) (hx : ∀ name, cx.lookupVar name = (vx name : ℂ))
+    (s : String) :=
+    valN_pow cxDefs (F + 5) cx (.lit 2) (.var s) 2 (vx s) (evalF_lit_any _ _ _ _)
+      (valN_var _ _ _ _ _ (hx s))
   have pw := valN_pow cxDefs (F + 5) c (.lit 2) (.add (.var "wExp") (.var "wMul")) 2
-    (v "wExp" + v "wMul") (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _ (vv _ "wExp") (vv _ "wMul"))
+    (v "wExp" + v "wMul") (evalF_lit_any _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (vv _ "wExp") (vv _ "wMul"))
   have pwc := valN_pow cxDefs (F + 5) cc (.lit 2) (.add (.var "wExp") (.var "wMul")) 2
-    (modValues v "wExp" + modValues v "wMul") (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _ (vc _ "wExp") (vc _ "wMul"))
+    (modValues v "wExp" + modValues v "wMul") (evalF_lit_any _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (vc _ "wExp") (vc _ "wMul"))
   -- the decoded lookup's fit: `2^(wExp + wMul + 1) - 1`, at the top and at the call
   have fw := valN_sub cxDefs (F + 5) c _ (.lit 1) _ 1
     (valN_pow cxDefs (F + 5) c (.lit 2) (.add (.add (.var "wExp") (.var "wMul")) (.lit 1)) 2
@@ -154,11 +160,11 @@ theorem scalar_guard_of_top (F : Nat) (c cc : Ctx) (v : String → Nat)
   have geometry := HoareModExpInputLayout.geometry_of_top F c v hv htop
   rcases geometry with ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
   simp only [sharedFields, List.foldr, SProp'.holds, CmpOp.rel, width, windows, pieces,
-    wr, pc, ww, pw, fw, powV c v hv, evalF_add_any, evalF_mul_any, evalF_var_any, evalF_lit_any,
-    hv, ← Nat.cast_add, ← Nat.cast_mul, toI_natCast] at hf
+    wr, pc, ww, pw, fw, powV c v hv, evalF_mul_any, evalF_var_any, evalF_lit_any,
+    hv, ← Nat.cast_mul, toI_natCast] at hf
   norm_cast at hf
-  simp only [scalarGuard, List.foldr, SProp'.holds, CmpOp.rel, width, windows, pieces, zones, records,
-    wc, qc, wwc, zc, rc, pwc, fwc, powV cc (modValues v) hcc, evalF_add_any, evalF_mul_any,
+  simp only [scalarGuard, List.foldr, SProp'.holds, CmpOp.rel, width, windows, pieces, zones,
+    records, wc, qc, wwc, zc, rc, pwc, fwc, powV cc (modValues v) hcc, evalF_add_any, evalF_mul_any,
     evalF_var_any, evalF_lit_any, hcc, ← Nat.cast_add, ← Nat.cast_mul, toI_natCast]
   simp (disch := decide) only [modValues, registerWidth, zoneStop, recordStop,
     ite_eq_left, ite_eq_right] at *

@@ -44,8 +44,8 @@ from the one-semantics rule.
 No `sorry`, `admit`, `decide`, `native_decide` or new axiom.
 -/
 
--- Same hygiene as `FormalRV/QParam/Elab.lean`: an auto-bound implicit in a theorem statement is a vacuity
--- hazard (a mistyped identifier silently becomes a fresh universal variable).
+-- Same hygiene as `FormalRV/QParam/Elab.lean`: an auto-bound implicit in a theorem statement is a
+-- vacuity hazard (a mistyped identifier silently becomes a fresh universal variable).
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -72,9 +72,9 @@ open Matrix
       * `ke = .var iv`  — the QFT's descending phase ladder (`main.tex:530`), where trip `k`
                           carries angle `-π/2^k`.
 
-    `Circ.Rz q k` is `exp(-i·π/2^k)` on `|1⟩` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), not a free angle: the
-    language costs rotations by their index (`rzCost`), so the angle has to be recoverable from the
-    syntax.  §3.1 and §7 D4-D5 record what that does to §B2's `R`. -/
+    `Circ.Rz q k` is `exp(-i·π/2^k)` on `|1⟩` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), not
+    a free angle: the language costs rotations by their index (`rzCost`), so the angle has to be
+    recoverable from the syntax.  §3.1 and §7 D4-D5 record what that does to §B2's `R`. -/
 def rzLadder (qv nv iv : String) (ke : GExpr) : Circ :=
   .forRange iv (.lit 0) (.var nv) (Circ.Rz (.var qv) ke)
 
@@ -946,11 +946,11 @@ a state appear in the same statement. -/
 
 /-! ## §5.1 §B1's `S` — cited, not restated
 
-`Ex1.hLayer_uniform_superposition` (`FormalRV/QParam/Ex1_ParallelH.lean`) already proves, at abstract
-`dim`, abstract `base`, abstract `n` with `base + n ≤ dim`, that the gadget lowers to the Hadamard
-band and takes |0…0⟩ to the uniform superposition over that band.  `SPEC_NORM.md` rule 4 forbids
-restating it here.  What this file contributes to §B1 is its `R` (§3), which did not exist.  The
-theorem below joins the two — the same gadget, both specifications, one statement — without
+`Ex1.hLayer_uniform_superposition` (`FormalRV/QParam/Ex1_ParallelH.lean`) already proves, at
+abstract `dim`, abstract `base`, abstract `n` with `base + n ≤ dim`, that the gadget lowers to the
+Hadamard band and takes |0…0⟩ to the uniform superposition over that band.  `SPEC_NORM.md` rule 4
+forbids restating it here.  What this file contributes to §B1 is its `R` (§3), which did not exist.
+The theorem below joins the two — the same gadget, both specifications, one statement — without
 re-proving either. -/
 
 /-- **§B1 complete: `S` (cited) and `R` (proved here), at one gadget.**
@@ -1129,11 +1129,12 @@ reading of the source rather than a proof.
   open path gap.
 
 * **D3 — `Rz` is invisible to `Circ.writeWires`.**  `writeWires` has arms for `X`, `CX`, `CCX` and
-  `measure` and falls through to `[]` for `Rz` (`Circ.writeWires` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`).  Witnessed below.
-  Combined with `Circ.denote`'s erasure of `Rz` (recorded in `NORM.md` §1), this is why §B2's `S`
-  is unstatable on the legacy rails: the constructor carrying the claim is dropped before the claim
-  can be made.  `Circ.wires` does see it (`rz_visible_to_wires`), so two static analyses of the
-  same gate disagree about it.
+  `measure` and falls through to `[]` for `Rz` (`Circ.writeWires` in
+  `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`).  Witnessed below. Combined with
+  `Circ.denote`'s erasure of `Rz` (recorded in `NORM.md` §1), this is why §B2's `S` is unstatable on
+  the legacy rails: the constructor carrying the claim is dropped before the claim can be made.
+  `Circ.wires` does see it (`rz_visible_to_wires`), so two static analyses of the same gate disagree
+  about it.
 
 * **D4 — the rotation index is not an angle, and the spec reads as if it were.**  `SPECS.md` §B2
   writes `Rz θ q`; the language has `Rz q k` with angle `−π/2^k` fixed by the index

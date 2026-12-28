@@ -5,19 +5,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeResidueValue
 /-!
 # Exact values of the truncated CRT contribution functions
 
-This module evaluates the source's truncated CRT contribution functions exactly. These are bridges through
-the maintained expression evaluator, not new circuit semantics. The values read the instance's tables `T`
-(`resProd(P)`, `pAt(i)`, `gpAt(i)`) and the parameters `modN`, `shT`, in the source's own arithmetic
-(`x % 0 = 0`, `powMod` is `0` at a modulus `≤ 1`), so they hold without side conditions. The main results
-are `contribOf_app_value` (the exact coefficient), `accResidue_app_value` (the nested contribution of one
-prime's residue), `approxResidue_app_value` (the approximate residue as the sum over processed primes), and
-`source_prefix_step` and `source_prefix_zero`, which show that the caller prefix starts at zero and advances
-by exactly the callee contribution.
+This module evaluates the source's truncated CRT contribution functions exactly. These are bridges
+through the maintained expression evaluator, not new circuit semantics. The values read the
+instance's tables `T` (`resProd(P)`, `pAt(i)`, `gpAt(i)`) and the parameters `modN`, `shT`, in the
+source's own arithmetic (`x % 0 = 0`, `powMod` is `0` at a modulus `≤ 1`), so they hold without side
+conditions. The main results are `contribOf_app_value` (the exact coefficient),
+`accResidue_app_value` (the nested contribution of one prime's residue), `approxResidue_app_value`
+(the approximate residue as the sum over processed primes), and `source_prefix_step` and
+`source_prefix_zero`, which show that the caller prefix starts at zero and advances by exactly the
+callee contribution.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 800000
 
 namespace FormalRV.Audit.Gidney2025.HoareContributionValues
 open scoped BigOperators
@@ -236,9 +235,9 @@ theorem lookup4_app_value (F : Nat) (c : Ctx) (W I J A : SExpr) (w i j addr : Na
   let cc : Ctx := { c with vars := [("wW", (w : ℂ)), ("i", (i : ℂ)),
     ("j", (j : ℂ)), ("addr", (addr : ℂ))] ++ c.vars }
   change SExpr.evalF gDefs (F + w + 4) cc HoareContributionBounds.lookupBody = _
-  have cP : cc.lookupVar "P" = (P : ℂ) := by simpa [cc, Ctx.lookupVar] using! hP
-  have cN : cc.lookupVar "modN" = (N : ℂ) := by simpa [cc, Ctx.lookupVar] using! hN
-  have cT : cc.lookupVar "shT" = (t : ℂ) := by simpa [cc, Ctx.lookupVar] using! ht
+  have cP : cc.lookupVar "P" = (P : ℂ) := by simpa [cc, Ctx.lookupVar] using hP
+  have cN : cc.lookupVar "modN" = (N : ℂ) := by simpa [cc, Ctx.lookupVar] using hN
+  have cT : cc.lookupVar "shT" = (t : ℂ) := by simpa [cc, Ctx.lookupVar] using ht
   have vL (f : Nat) := resProd_app_value f cc (.var "P") P T hT (valN_var _ _ _ _ _ cP)
   have vc := contribOf_app_value_any (F + w + 1) cc (.app "resProd" [.var "P"])
     (.app "pAt" [.var "i"]) (resProdN T P) (T.pr i) (vL (F + w))
@@ -278,13 +277,13 @@ theorem accContrib_app_value (F : Nat) (c : Ctx) (I R : SExpr) (windows w i r : 
   let cc : Ctx := { c with vars := [("i", (i : ℂ)), ("r", (r : ℂ))] ++ c.vars }
   change SExpr.evalF gDefs (F + w + 5) cc _ = _
   have hcount : SExpr.evalF gDefs (F + w + 5) cc (.var "W4") = (windows : ℂ) := by
-    simpa [cc, evalF_var_any, Ctx.lookupVar] using! hwindows
+    simpa [cc, evalF_var_any, Ctx.lookupVar] using hwindows
   have hcell (j : Nat) : SExpr.evalF gDefs (F + w + 5) (cc.withVar "j" (j : ℂ))
       contributionBody =
         (windowContribution T P N t w i j ((r / 2 ^ (j * w)) % 2 ^ w) : ℂ) := by
     let cj := cc.withVar "j" (j : ℂ)
     have vw : SExpr.evalF gDefs (F + w + 4) cj (.var "w4") = (w : ℂ) := by
-      simpa [cj, cc, Ctx.withVar, evalF_var_any, Ctx.lookupVar] using! hw
+      simpa [cj, cc, Ctx.withVar, evalF_var_any, Ctx.lookupVar] using hw
     have vi : SExpr.evalF gDefs (F + w + 4) cj (.var "i") = (i : ℂ) :=
       valN_var _ _ _ _ _ rfl
     have vj : SExpr.evalF gDefs (F + w + 4) cj (.var "j") = (j : ℂ) :=
@@ -292,18 +291,18 @@ theorem accContrib_app_value (F : Nat) (c : Ctx) (I R : SExpr) (windows w i r : 
     have vr : SExpr.evalF gDefs (F + w + 4) cj (.var "r") = (r : ℂ) :=
       valN_var _ _ _ _ _ rfl
     have jP : cj.lookupVar "P" = (P : ℂ) := by
-      simpa [cj, cc, Ctx.withVar, Ctx.lookupVar] using! hP
+      simpa [cj, cc, Ctx.withVar, Ctx.lookupVar] using hP
     have jN : cj.lookupVar "modN" = (N : ℂ) := by
-      simpa [cj, cc, Ctx.withVar, Ctx.lookupVar] using! hN
+      simpa [cj, cc, Ctx.withVar, Ctx.lookupVar] using hN
     have jT : cj.lookupVar "shT" = (t : ℂ) := by
-      simpa [cj, cc, Ctx.withVar, Ctx.lookupVar] using! ht
+      simpa [cj, cc, Ctx.withVar, Ctx.lookupVar] using ht
     have vm := evalF_mul_nat gDefs (F + w + 4) cj _ _ j w vj vw
     have vs := valN_shr gDefs (F + w + 4) cj _ _ r (j * w) vr vm
     have vp := valN_pow gDefs (F + w + 4) cj (.lit 2) (.var "w4")
       2 w (evalF_lit_any _ _ _ _) vw
     exact lookup4_app_value F cj _ _ _ _ w i j _ T hT P N t jP jN jT vw vi vj
       (valN_mod _ _ _ _ _ _ _ vs vp (Nat.two_pow_pos w))
-  simpa only [contributionValue, foldl_range_add_eq_sum] using!
+  simpa only [contributionValue, foldl_range_add_eq_sum] using
     valN_sum gDefs (F + w + 5) cc "j" (.var "W4") contributionBody windows
       (fun j ↦ windowContribution T P N t w i j ((r / 2 ^ (j * w)) % 2 ^ w))
       hcount (fun j _ ↦ hcell j)
@@ -389,30 +388,30 @@ theorem approxResidue_app_value (n F : Nat) (c : Ctx) (Ne Y : SExpr)
         (contributionValue T p N t windows w4 i (residueValue T p d w j i y) : ℂ) := by
     let ci := cc.withVar "i" (i : ℂ)
     have cp : ci.lookupVar "P" = (p : ℂ) := by
-      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using! hp
+      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using hp
     have cm : ci.lookupVar "mx" = (mx : ℂ) := by
-      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using! hm
+      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using hm
     have cN : ci.lookupVar "modN" = (N : ℂ) := by
-      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using! hN
+      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using hN
     have cT : ci.lookupVar "shT" = (t : ℂ) := by
-      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using! ht
+      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using ht
     have cd : ci.lookupVar "D" = (d : ℂ) := by
-      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using! hd
+      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using hd
     have cw : ci.lookupVar "w1" = (w : ℂ) := by
-      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using! hw
+      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using hw
     have cj : ci.lookupVar "W1" = (j : ℂ) := by
-      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using! hj
+      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using hj
     have cwin : ci.lookupVar "W4" = (windows : ℂ) := by
-      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using! hwin
+      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using hwin
     have cw4 : ci.lookupVar "w4" = (w4 : ℂ) := by
-      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using! hw4
+      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using hw4
     have hval := accResidue_app_value i (F + 2 * (n - i)) ci (.var "i") (.var "y")
       p mx d w j windows w4 y T hT N t cN cT cp cm cd cw cj cwin cw4
       (fun f ↦ valN_var _ f _ _ _ rfl) (fun f ↦ valN_var _ f _ _ _ rfl)
     rw [show F + 2 * (n - i) + 2 * i + j + w + w4 + 20 =
       F + 2 * n + j + w + w4 + 20 by omega] at hval
     exact hval
-  simpa only [residuePrefix, foldl_range_add_eq_sum] using!
+  simpa only [residuePrefix, foldl_range_add_eq_sum] using
     valN_sum gDefs (F + 2 * n + j + w + w4 + 20) cc "i" (.var "nP")
       (.app "accContrib" [.var "i", .app "resAt" [.var "i", .var "y"]]) n
       (fun i ↦ contributionValue T p N t windows w4 i (residueValue T p d w j i y))

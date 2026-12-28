@@ -14,12 +14,10 @@ This row's `requires` carries `resBase + 3*(ell+2) ≤ helpBase` (the residue ra
 lies below the helper) and `cb + 2*W3b*S ≤ recBase` (every trip's fixup slot lies above the
 round's record band); both are `gUnloop3`'s own conjuncts.
 
-The coherent row is `Loops/Unloop3/Coherent/Round/HoareUnloop3RoundRow`; it reads its geometry through
-`geometry_of_pieces` and the frames here. -/
+The coherent row is `Loops/Unloop3/Coherent/Round/HoareUnloop3RoundRow`; it reads its geometry
+through `geometry_of_pieces` and the frames here. -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3RoundCells
 
@@ -35,7 +33,9 @@ open HoareUnloop3RoundLowering
 open HoareUnloop3HalfLowering (trip trip_cb trip_rOff_false trip_rOff_true)
 open HoareUnloop3HalfCells (StepReq block_req withK2 k2_values withK2_ne blockBody cbK
   bandWidth_trip width_at rec_cells)
-open HoareUnloop3StepCells (bandWidth Layout addrC ppZ carryZ flagC widthE geo mem_zeroBand_add fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit addrBand carryBand flagBand rowOutput withAddr addr_values)
+open HoareUnloop3StepCells
+  (bandWidth Layout addrC ppZ carryZ flagC widthE geo mem_zeroBand_add fit_of_zeroBand addrC_fit
+  ppZ_fit carryZ_fit flagC_fit addrBand carryBand flagBand rowOutput withAddr addr_values)
 open HoareTailRow (triple_lists satCells_append_iff triple_of_blockAt)
 open FormalRV.QParamSpec.Hoare (fit_app)
 open HoareLoop1CopyCells (wordCells)
@@ -138,9 +138,9 @@ theorem i_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v 
   intro s
   by_cases hs : s = "i"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withI]
-  · simpa [Ctx.withVar, Ctx.lookupVar, withI, hs, Ne.symm hs] using! hv s
+  · simpa [Ctx.withVar, Ctx.lookupVar, withI, hs, Ne.symm hs] using hv s
 theorem withI_ne (v : String → Nat) (i : Nat) (s : String) (hs : s ≠ "i") : withI v i s = v s := by
-  simp [withI, hs]
+  simp [withI]
 
 /-- a round's geometry from the six pieces of a round-shaped `requires`, read at a context `c`
 whose values are `w`; `w'` is the round's own value map (`w' "cb" = cb0`, the base the pieces
@@ -184,7 +184,8 @@ theorem geometry_of_pieces (F : Nat) (c : Ctx) (w : String → Nat)
       (cb0 + w' "W3b" * bandWidth w')
       (by
         rw [hW3b', hbw]
-        exact evalF_add_nat _ _ _ _ _ _ _ (hcbE k2) (evalF_mul_nat _ _ _ _ _ _ _ (vk "W3b" (by decide))
+        exact evalF_add_nat _ _ _ _ _ _ _ (hcbE k2)
+          (evalF_mul_nat _ _ _ _ _ _ _ (vk "W3b" (by decide))
           (width_at F _ w (vk "w3" (by decide)) (vk "ell" (by decide))))) k2
       (by rw [withK2_ne w k2 "W3b" (by decide), ← hW3b']; exact hk2) rfl (halfBValues w')
       (by rw [halfBValues, withCb_cb, hw'cb])
@@ -300,7 +301,8 @@ theorem core_off_rails (v : String → Nat) (h : Geometry v) (addr : Nat) :
   have := hl.help_addr; have := hl.addr_pp; have := hl.pp_top; have := hl.top_cb
   have := hl.w2_lt; have := hl.halves; have := h.res_help
   intro p hp i hi
-  simp only [mid, core, bandB, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, addrC, ppZ,
+  simp only [mid, core, bandB, List.mem_append,
+    FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, addrC, ppZ,
     carryZ, flagC, List.mem_singleton] at hp
   rcases hp with (((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | rfl) | ⟨k, hk, rfl⟩ <;>
     dsimp only <;> (try simp only [HoareUnloop3StepLowering.flag]) <;> constructor <;> omega
@@ -367,7 +369,7 @@ theorem halfB_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s =
   by_cases hs : s = "cb"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, halfBValues, withCb]
   · rw [halfBValues, withCb_ne v _ s hs]
-    simpa [Ctx.withVar, Ctx.lookupVar, hs, Ne.symm hs] using! hv s
+    simpa [Ctx.withVar, Ctx.lookupVar, hs, Ne.symm hs] using hv s
 
 
 /-! ## §6 The parsed row -/
@@ -375,7 +377,8 @@ theorem halfB_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s =
 def recBand : Band :=
   .range .q (.var "cb") ((SExpr.var "cb").add (((SExpr.lit 2).mul (.var "W3b")).mul widthE))
 def rowInput : Writer :=
-  ((((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
+  ((((Writer.ketE (.var "addr") addrBand).tensor
+    (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor (.ketConst false recBand)
 
 section writers
@@ -388,7 +391,8 @@ theorem rec_cells' : writerCells gDefs f c (.ketConst false recBand) =
   have lit (n : Nat) := evalF_lit_any gDefs f c n
   unfold recBand
   rw [HoareLoop1Contract.range_zero f c _ _ (v "cb") (v "cb" + 2 * v "W3b" * bandWidth v) (vv "cb")
-    (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 2)
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "cb")
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 2)
       (vv "W3b")) (HoareUnloop3StepCells.width_value f c v hv))), Nat.add_sub_cancel_left]
 
 theorem input_cells : writerCells gDefs f c rowInput =

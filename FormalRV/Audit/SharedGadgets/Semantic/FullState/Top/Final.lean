@@ -3,13 +3,12 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.LoadedWords
 /-!
 # Helper quantities for the `ge2021Ideal` top row
 
-This module defines quantities the top row of `ge2021Ideal` reads: the mod-exp records' count `topMR`
-and the address zones' length `topNZ`. It proves that the rows' prepared amplitude is production's
-(`topB4_eq`) and that the zero ket is the zero word (`zeroKet_word`).
+This module defines quantities the top row of `ge2021Ideal` reads: the mod-exp records' count
+`topMR` and the address zones' length `topNZ`. It proves that the rows' prepared amplitude is
+production's (`topB4_eq`) and that the zero ket is the zero word (`zeroKet_word`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `ge2021Ideal` from its eight statements' rows
 

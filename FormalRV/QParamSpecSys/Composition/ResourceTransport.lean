@@ -3,18 +3,16 @@ import FormalRV.QParamSpecSys.Composition.ExecutionComposition
 /-!
 # Injective physical-resource relocation
 
-This module relocates physical resources injectively. Quantum keys may cross register namespaces, while
-classical record kinds stay fixed (`Renaming`, `Renaming.ofIndices`, `Renaming.comp`). Local instruction
-images, `OpImage`, still check allocation and release shape, complete operands, payloads, timing and
-record effects; `memory_run`, `protocol_run` and `execution` transport the run. This is the common
-execution transport behind the register-preserving compatibility API and borrowed-ancilla placement. No
-new machine interpreter or admission predicate is introduced.
+This module relocates physical resources injectively. Quantum keys may cross register namespaces,
+while classical record kinds stay fixed (`Renaming`, `Renaming.ofIndices`, `Renaming.comp`). Local
+instruction images, `OpImage`, still check allocation and release shape, complete operands,
+payloads, timing and record effects; `memory_run`, `protocol_run` and `execution` transport the run.
+This is the common execution transport behind the register-preserving compatibility API and
+borrowed-ancilla placement. No new machine interpreter or admission predicate is introduced.
 -/
 namespace FormalRV.QParamSpecSys.ResourceTransport
 open FormalRV.System.SysProg FormalRV.QEC.Parametric
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 10000
 
 structure Renaming where
   qubit : Lifetimes.Key → Lifetimes.Key
@@ -252,7 +250,7 @@ theorem protocol_valid (state : Protocol.State) (h : OpImage ρ fromEnv toEnv so
   cases kind : source.kind <;>
     simp_all only [Protocol.validStep, Protocol.routeOK, Protocol.recordsOK, h.kind, h.start,
       h.qubits, h.sitesValid, h.reads, h.writes, h.readsValid, h.writesValid, h.adaptive,
-      Materialize.kindExprs, List.mem_cons, List.mem_singleton, forall_eq_or_imp, forall_eq,
+      Materialize.kindExprs,
       List.all_map, List.length_map, List.isEmpty_map, Function.comp_def, raw_ready,
       control_ready, frame_ready, route_ready, unique] <;>
     simp_all [protocol, record, Function.comp_def, ρ.classical_register] <;> rfl
@@ -271,9 +269,9 @@ theorem protocol_advance (timing : SysParams) (state : Protocol.State)
   cases kind : source.kind <;>
     simp only [h.reads, h.writes, h.qubits,
       h.allocated, h.work, h.released, protocol, record, route, List.filter_map, List.map_map,
-      Function.comp_def, apply_ite, kind] <;>
-    simp [record, route, List.map_map, List.filter_map, Function.comp_def, apply_ite,
-      containsFunction, List.any_map] <;> try rfl
+      Function.comp_def, apply_ite] <;>
+    simp [record, route, List.map_map, Function.comp_def,
+      containsFunction, List.any_map]
 
 theorem protocol_step (timing : SysParams) (state : Protocol.State)
     (h : OpImage ρ fromEnv toEnv source target) :

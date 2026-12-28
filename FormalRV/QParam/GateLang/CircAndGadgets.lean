@@ -203,7 +203,8 @@ def Circ.applyNat (env : List (String × Nat)) : Circ → (Nat → Bool) → (Na
   | .skip,       f => f
   | .X q,        f => setBit f (q.eval env) (!(f (q.eval env)))
   | .CX a b,     f => setBit f (b.eval env) (xor (f (b.eval env)) (f (a.eval env)))
-  | .CCX a b c,  f => setBit f (c.eval env) (xor (f (c.eval env)) (f (a.eval env) && f (b.eval env)))
+  | .CCX a b c,  f => setBit f (c.eval env)
+    (xor (f (c.eval env)) (f (a.eval env) && f (b.eval env)))
   | .H _,        f => f   -- Not diagonal: no bit-value meaning; `applyNatDefined` rejects it
   | .Rz _ _,     f => f   -- diagonal: genuinely the identity on bit values
   | .measure _ _, f => f  -- classical bits are not in this state space; use `denote`
@@ -228,7 +229,8 @@ def Circ.applyNat (env : List (String × Nat)) : Circ → (Nat → Bool) → (Na
         (fun acc k => b.applyNat ((v, k) :: env) acc) f
 
 /-- Shift every qubit index of a `Gate` up by `off`. Mirrors the repo's `Gate.shift` (defined in the
-    arithmetic layer, which this frozen module must not import — they are proved equal in `Equiv`). -/
+    arithmetic layer, which this frozen module must not import — they are proved equal in
+    `Equiv`). -/
 def gateShift (off : Nat) : FormalRV.Framework.Gate → FormalRV.Framework.Gate
   | .I         => .I
   | .X q       => .X (off + q)
@@ -294,8 +296,8 @@ def Circ.render (ind : String) : Circ → List String
   | .measure q c => [ind ++ "measure(" ++ q.pretty ++ ") → c[" ++ c.pretty ++ "]"]
   | .cif c b     => (ind ++ "if c[" ++ c.pretty ++ "]:") :: Circ.render (ind ++ "  ") b
   | .cifPar v n c q b =>
-      (ind ++ "when ⊕ " ++ v ++ " < " ++ n.pretty ++ " . (c[" ++ c.pretty ++ "] ∧ " ++ q.pretty ++ "):")
-        :: Circ.render (ind ++ "  ") b
+      (ind ++ "when ⊕ " ++ v ++ " < " ++ n.pretty ++ " . (c[" ++ c.pretty ++ "] ∧ " ++
+        q.pretty ++ "):") :: Circ.render (ind ++ "  ") b
   | .prim n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
   -- The placement prints.  `@ (i ↦ …)` is suppressed only for the identity, which is the
   -- absence of a placement; every other map is written out, because a printer that hides where a
@@ -303,7 +305,8 @@ def Circ.render (ind : String) : Circ → List String
   | .call n args m =>
       [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"
         ++ (if m.isId then "" else " @ (" ++ m.pretty ++ ")")]
-  | .ctrl c b    => (ind ++ "controlled by qubit " ++ c.pretty ++ ":") :: Circ.render (ind ++ "  ") b
+  | .ctrl c b    => (ind ++ "controlled by qubit " ++ c.pretty ++ ":") ::
+    Circ.render (ind ++ "  ") b
   | .embed o b   => (ind ++ "at offset " ++ o.pretty ++ ":") :: Circ.render (ind ++ "  ") b
   | .ite p a .skip => (ind ++ "if " ++ p.pretty ++ ":") :: Circ.render (ind ++ "  ") a
   | .ite p .skip b => (ind ++ "unless " ++ p.pretty ++ ":") :: Circ.render (ind ++ "  ") b
@@ -410,7 +413,8 @@ def Circ.place : MapExpr → Circ → Option Circ
   -- supplied by the caller as an ordinary parameter (`Gidney2025.prog` §9.6), so it already
   -- arrives in the caller's absolute frame and is not shifted again.  For example,
   --   `gidneyModAddBackRec(ell, modulus, …)`, which measures and reads `when c[…]`, is placed
-  --   under `@ shift(helpBase)`, and its records stay at the `cb + …` its unit's `c:` band declares.
+  --   under `@ shift(helpBase)`, and its records stay at the `cb + …` its unit's `c:` band
+  --   declares.
   --
   -- This makes the four rails agree: `Circ.toBaseCom`, `Circ.runAt`, `Circ.denote` and
   --   `Circ.place` all leave the record unshifted (`EmbedIsAMap.lean`), so
@@ -468,8 +472,8 @@ construction — the direction travels with the call and is resolved where the b
 there is no window in which a reversal can be applied to something that has not been inlined yet.
 
 The marker is unforgeable.  `!` is not admitted in a surface identifier
-(`FormalRV/QParamSpec/Parser.lean`'s atom rule takes alphanumerics and `_` only), so `!rev!g` cannot be
-written in a `.prog` file and can only arise from `Circ.reverse`. -/
+(`FormalRV/QParamSpec/Parser.lean`'s atom rule takes alphanumerics and `_` only), so `!rev!g` cannot
+be written in a `.prog` file and can only arise from `Circ.reverse`. -/
 
 /-- The prefix marking a gadget name as "run this gadget backwards", as a `List Char`.
 
@@ -600,7 +604,8 @@ def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
           -- The placement is realised here, and only here — inlining is what turns a map on a
           -- call into wire indices.  At the identity the body is returned untouched, so every
           -- program written before `place` existed expands to exactly the term it always did.
-          if m.isId then body else (Circ.place m body).getD (.call (if isRev n then dropRev n else n) args m)
+          if m.isId then body else (Circ.place m body).getD
+            (.call (if isRev n then dropRev n else n) args m)
       | none   => .call n args m
   | .ctrl c b    => .ctrl c (b.expand1 genv)
   | .cif c b     => .cif c (b.expand1 genv)
@@ -660,7 +665,8 @@ def Circ.peval1 (genv : GadgetEnv) (aenv : ArrEnv) (known : VarEnv) : Circ → C
           -- Reversing the substituted body first leaves nothing for the fallback to cancel.
           let body0 := d.body.substE (d.params.zip args)
           let body := if isRev n then body0.reverse else body0
-          if m.isId then body else (Circ.place m body).getD (.call (if isRev n then dropRev n else n) args m)
+          if m.isId then body else (Circ.place m body).getD
+            (.call (if isRev n then dropRev n else n) args m)
       | none   => .call n args m
   | .ite p a b   =>
       if (p.freeVars (known.map (·.1))).isEmpty then
@@ -685,7 +691,8 @@ def Circ.peval1 (genv : GadgetEnv) (aenv : ArrEnv) (known : VarEnv) : Circ → C
     dominate the runtime. -/
 def Circ.pevalAt (genv : GadgetEnv) (aenv : ArrEnv) (known : VarEnv) : Nat → Circ → Circ
   | 0,      c => c
-  | fuel+1, c => if !c.hasCall then c else Circ.pevalAt genv aenv known fuel (c.peval1 genv aenv known)
+  | fuel+1, c => if !c.hasCall then c else Circ.pevalAt genv aenv known fuel
+    (c.peval1 genv aenv known)
 
 /-- Render at gadget level: calls print with their parameter names, e.g.
     `cAddModN(bits=bits, q=off+2, N=N, c=…, ctrl=…, flag=off+1)`. -/
@@ -701,8 +708,8 @@ def Circ.renderG (genv : GadgetEnv) (ind : String) : Circ → List String
   | .measure q c => [ind ++ "measure(" ++ q.pretty ++ ") → c[" ++ c.pretty ++ "]"]
   | .cif c b     => (ind ++ "if c[" ++ c.pretty ++ "]:") :: Circ.renderG genv (ind ++ "  ") b
   | .cifPar v n c q b =>
-      (ind ++ "when ⊕ " ++ v ++ " < " ++ n.pretty ++ " . (c[" ++ c.pretty ++ "] ∧ " ++ q.pretty ++ "):")
-        :: Circ.renderG genv (ind ++ "  ") b
+      (ind ++ "when ⊕ " ++ v ++ " < " ++ n.pretty ++ " . (c[" ++ c.pretty ++ "] ∧ " ++
+        q.pretty ++ "):") :: Circ.renderG genv (ind ++ "  ") b
   | .prim n args => [ind ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"]
   | .call n args m =>
       let shown := match genv.find (if isRev n then dropRev n else n) with
@@ -710,7 +717,8 @@ def Circ.renderG (genv : GadgetEnv) (ind : String) : Circ → List String
             ((d.params.zip args).map (fun pa => pa.1 ++ "=" ++ pa.2.pretty))
         | none   => String.intercalate ", " (args.map GExpr.pretty)
       [ind ++ n ++ "(" ++ shown ++ ")" ++ (if m.isId then "" else " @ (" ++ m.pretty ++ ")")]
-  | .ctrl c b      => (ind ++ "controlled by qubit " ++ c.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") b
+  | .ctrl c b      => (ind ++ "controlled by qubit " ++ c.pretty ++ ":") :: Circ.renderG genv
+    (ind ++ "  ") b
   | .embed o b     => (ind ++ "at offset " ++ o.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") b
   | .ite p a .skip => (ind ++ "if " ++ p.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") a
   | .ite p .skip b => (ind ++ "unless " ++ p.pretty ++ ":") :: Circ.renderG genv (ind ++ "  ") b

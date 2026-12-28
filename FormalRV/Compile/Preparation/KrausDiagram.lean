@@ -4,12 +4,13 @@ import Mathlib.Data.Matrix.Basis
 /-!
 # Finite preparation diagrams on projected matrix units
 
-This module defines finite preparation diagrams with arbitrary Kraus-family sizes. A `Certificate` for two
-Kraus families and a projection `J` holds equality on the projected matrix units of the maps `linear` and
-`restricted`, which gives equality on every operator supported by the projection (`Certificate.linear_eq`,
-`Certificate.correct`); `of_equivalent` builds one from equivalent families. This admits physical encoded
-carriers with more discarded basis values than their logical source register. The certificate contains
-finitely many explicit matrix equations, not a channel-equality axiom.
+This module defines finite preparation diagrams with arbitrary Kraus-family sizes. A `Certificate`
+for two Kraus families and a projection `J` holds equality on the projected matrix units of the maps
+`linear` and `restricted`, which gives equality on every operator supported by the projection
+(`Certificate.linear_eq`, `Certificate.correct`); `of_equivalent` builds one from equivalent
+families. This admits physical encoded carriers with more discarded basis values than their logical
+source register. The certificate contains finitely many explicit matrix equations, not a
+channel-equality axiom.
 -/
 
 namespace FormalRV.Compile.KrausDiagram
@@ -63,9 +64,9 @@ theorem Certificate.correct {a b : Kraus P L} {J : Matrix P P ℂ}
     a.run ρ = b.run ρ := by
   have h := DFunLike.congr_fun c.linear_eq ρ
   change a.run (J * ρ * J.conjTranspose) = b.run (J * ρ * J.conjTranspose) at h
-  simpa only [hρ] using! h
+  simpa only [hρ] using h
 
-def of_equivalent [Fintype L] {a b : Kraus P L} (c : a.Equivalent b) (J : Matrix P P ℂ) :
+theorem of_equivalent [Fintype L] {a b : Kraus P L} (c : a.Equivalent b) (J : Matrix P P ℂ) :
     Certificate a b J :=
   ⟨fun _ _ ↦ c.correct _⟩
 

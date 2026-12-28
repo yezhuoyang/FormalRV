@@ -4,10 +4,10 @@ import FormalRV.Compile.Lowering.Resources.ResourceComposition
 # Composition of allocation windows in four resource namespaces
 
 This module composes local allocation windows (`Window`, `Windows`) in the four independent resource
-namespaces, with ordered bases (`Bases`, `Ordered`). A `Derivation` records how a program reserves them
-(`Derivation.windows`, `Derivation.unused`): retained guards reserve their complete body, including skipped
-outcomes (`optional`), and calls and loop iterations compose in their already-rebased frames (`sequence`,
-`checked`); no global band check is assumed.
+namespaces, with ordered bases (`Bases`, `Ordered`). A `Derivation` records how a program reserves
+them (`Derivation.windows`, `Derivation.unused`): retained guards reserve their complete body,
+including skipped outcomes (`optional`), and calls and loop iterations compose in their
+already-rebased frames (`sequence`, `checked`); no global band check is assumed.
 -/
 
 namespace FormalRV.Compile.ReservationTraversal
@@ -152,9 +152,9 @@ theorem sequence (bases : Nat → Bases) (trees : Nat → Action) (trips : Nat)
           simp at hi ⊢
           omega))
         simpa [List.range'_succ, GuardedTargetExecution.sequence, Nat.add_assoc,
-          Nat.add_comm, Nat.add_left_comm] using! Derivation.seq first rest
+          Nat.add_comm, Nat.add_left_comm] using Derivation.seq first rest
   rw [List.range_eq_range']
-  simpa using! aux trips 0 (fun i hi ↦ steps i (by simpa using! hi))
+  simpa using aux trips 0 (fun i hi ↦ steps i (by simpa using hi))
 
 theorem checked (d : Derivation start tree finish) (prior : Bands)
     (old : Windows {} start prior) (capacity : Ordered finish limit) :

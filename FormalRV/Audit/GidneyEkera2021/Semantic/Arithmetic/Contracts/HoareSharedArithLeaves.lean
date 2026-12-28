@@ -10,20 +10,19 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Contracts.HoareSharedAri
 /-!
 # Context, geometry and lowerings for GE2021's `cuccaroMAJ` and `cuccaroUMA` rows
 
-This module prepares GE2021's `cuccaroMAJ` and `cuccaroUMA` rows, the leaves of GE2021's shared-file adder
-subtree. Both rows are coherent triple Σ-kets over three single wires
+This module prepares GE2021's `cuccaroMAJ` and `cuccaroUMA` rows, the leaves of GE2021's shared-file
+adder subtree. Both rows are coherent triple Σ-kets over three single wires
 (`Σ u < 2 . Σ v < 2 . Σ z < 2 . α(u + 2v + 4z) * (|u⟩_a ⊗ |v⟩_b ⊗ |z⟩_cin)`). The module gives the rows'
 requirement `mReq`, context `MCtx` and geometry `MGeom` (three distinct wires below `dim`), and the
-lowerings of the parsed calls at `geGadgets` (`cuccaroMAJ_lower`, `cuccaroUMA_lower`). The sections for the
-reverse bridge, the basis states and cell actions, the rows' vectors and the two rows themselves are empty:
-this module does not prove the two rows.
+lowerings of the parsed calls at `geGadgets` (`cuccaroMAJ_lower`, `cuccaroUMA_lower`). The sections
+for the reverse bridge, the basis states and cell actions, the rows' vectors and the two rows
+themselves are empty: this module does not prove the two rows.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Contracts.HoareSharedArithLeaves`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1200000
 
 namespace FormalRV.Audit.GidneyEkera2021.SharedArithLeaves
 

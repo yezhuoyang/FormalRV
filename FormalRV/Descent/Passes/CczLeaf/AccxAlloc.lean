@@ -319,7 +319,10 @@ theorem accx_allocated (hm : Function.Injective m) :
       (QParamPPMAST.seqAll (accxTail m a b c)) (accxTailCom cfg st ae dim env m a b c) :=
     d1.app (d2.app (d3.app (f3.app (f4.app f5))))
   unfold accxList
-  exact QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ hhead (QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ q1 (QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ q2 (QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ q3 htail)))
+  exact QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ hhead
+    (QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ q1
+    (QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ q2
+    (QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ q3 htail)))
 
 end
 

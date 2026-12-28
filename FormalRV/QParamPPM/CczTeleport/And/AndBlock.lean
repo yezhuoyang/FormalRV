@@ -26,8 +26,8 @@ open FormalRV.QParamPPM.PauliBasisConjugation
 variable {dim : Nat}
 
 /-- **A `CNOT` block is `CNOT`, then junk.** -/
-theorem cnot_block_channel {t : Nat} (ht : t < dim) (M u A₁ rr₁ p₁ q₁ A₂ rr₂ p₂ q₂ A₃ rr₃ p₃ q₃ : Nat)
-    (Fu Fv Fuv : BaseCom dim) {B : BaseCom dim}
+theorem cnot_block_channel {t : Nat} (ht : t < dim)
+    (M u A₁ rr₁ p₁ q₁ A₂ rr₂ p₂ q₂ A₃ rr₃ p₃ q₃ : Nat) (Fu Fv Fuv : BaseCom dim) {B : BaseCom dim}
     (hrel : HRel t B (czBlock2 dim M u t A₁ rr₁ p₁ q₁ A₂ rr₂ p₂ q₂ A₃ rr₃ p₃ q₃ Fu Fv Fuv))
     (hu : u < dim) (hut : u ≠ t)
     (h₁ : Resources dim A₁ M rr₁ p₁ q₁) (h₂ : Resources dim A₂ M rr₂ p₂ q₂)

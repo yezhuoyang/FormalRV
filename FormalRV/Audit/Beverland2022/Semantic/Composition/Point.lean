@@ -7,26 +7,26 @@ import FormalRV.Audit.Beverland2022.Semantic.Readout.Geometry
 `bv_source_success` leaves the point as hypotheses. Here they are read off the parsed `requires` of
 `beverlandRecycled`, clause by clause, with the shared clause decoders (`BasisRail.eq_of_holds`,
 `lt_of_holds`, `le_of_holds`, `valN_mod`, `valN_pow`) and the Beverland decoders already proved: the
-register layout (`beverland_multiplication_fields`, `beverland_readout_layout`), the multiplication's
-geometry (`beverland_multiplication_geometry`), the window count and record span, the table identity
-and its word bounds (`beverland_table_entry`, `beverland_table_word_bound`) and the phase tables
-(`beverland_unlookup_table`). `bv_point_fields` reads the arithmetic clauses: the exponent lengths,
-the table size, `N` odd and below `2^bits`, the inverse `Ninv` and the generator's inverse.
+register layout (`beverland_multiplication_fields`, `beverland_readout_layout`), the
+multiplication's geometry (`beverland_multiplication_geometry`), the window count and record span,
+the table identity and its word bounds (`beverland_table_entry`, `beverland_table_word_bound`) and
+the phase tables (`beverland_unlookup_table`). `bv_point_fields` reads the arithmetic clauses: the
+exponent lengths, the table size, `N` odd and below `2^bits`, the inverse `Ninv` and the generator's
+inverse.
 
 `bv_source_success_of_requires`: from the parsed `requires`, the parsed program's channel reads a
-recoverable outcome with probability at least `1 − (√ehTail + √(2K/2^cm))²`. Its premises are what the
-`requires` do not carry, all of them the paper instance's: the factorisation `N = p·q` with the
+recoverable outcome with probability at least `1 − (√ehTail + √(2K/2^cm))²`. Its premises are what
+the `requires` do not carry, all of them the paper instance's: the factorisation `N = p·q` with the
 logarithm `d` (`2(d + 2^m + 1) = p + q`, `d < 2^m`), the period guard, the cutoffs `A`, `r₀`, and
 `5 ≤ nA`; and the program's declared register, `dim = ctrl + 1 + recSlots`.
 
 `bv_source_success_at_assumed`: at the assumed point (`Resource/Inputs/Assumed/Assumed.inputs`:
 `cm = 44`, `nA = 2048`, `ehL = 1024`, cutoffs `2^1031`, `2^1017`), at least `0.9958`
-(`bound_at_assumed`), the premises the factorisation of RSA-2048, its logarithm and the period guard.
+(`bound_at_assumed`), the premises the factorisation of RSA-2048, its logarithm and the period
+guard.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 20000
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
@@ -79,7 +79,8 @@ theorem bv_point_fields (F : Nat) (c : Ctx) (v : String → Nat)
     (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
       (evalF_add_nat _ _ _ _ _ _ _ (x _ "wExp") (x _ "wMul"))) r4
   have odd := eq_of_holds _ _ _ _ _ _ _
-    (valN_mod _ _ _ _ _ _ _ (x _ "N") (evalF_lit_any _ _ _ 2) (by decide)) (evalF_lit_any _ _ _ _) r5
+    (valN_mod _ _ _ _ _ _ _ (x _ "N") (evalF_lit_any _ _ _ 2) (by decide))
+    (evalF_lit_any _ _ _ _) r5
   have Nbits := lt_of_holds _ _ _ _ _ _ _ (x _ "N")
     (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (x _ "bits")) r6
   have hpow2 := valN_pow bvDefs F c _ _ 2 _ (evalF_lit_any _ _ _ _)
@@ -96,8 +97,8 @@ theorem bv_point_fields (F : Nat) (c : Ctx) (v : String → Nat)
   exact ⟨nA0, ehL0, ehLnA, ts, odd, Nbits, inv, Ninv, g1, gN, ginv⟩
 
 /-- **The parsed program's source success, from its parsed requirements.** For a context meeting the
-`requires` of `beverlandRecycled`, the parsed program lowers to a channel whose state, from all wires
-clear, reads an outcome recoverable by Ekerå's lattice step with probability at least
+`requires` of `beverlandRecycled`, the parsed program lowers to a channel whose state, from all
+wires clear, reads an outcome recoverable by Ekerå's lattice step with probability at least
 `1 − (√ehTail + √(2K/2^cm))²`. The premises are the paper instance's: the factorisation with the
 logarithm `d`, the period guard, the cutoffs, `5 ≤ nA`; and the program's declared register. -/
 theorem bv_source_success_of_requires (F f : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx)
@@ -161,7 +162,8 @@ theorem bv_source_success_of_requires (F f : Nat) (env venv : VarEnv) (aenv : Ar
     have h := GM0.hze
     rw [hwE] at h
     exact h
-  have hX : 2 * v "numWinMul" * GEFullStatePilot.laM (5 + v "wMul") (v "W") = v "windowRecords" := by
+  have hX : 2 * v "numWinMul" * GEFullStatePilot.laM (5 + v "wMul") (v "W") =
+    v "windowRecords" := by
     rw [hspan, hwE]
   have hcov : ∀ k < v "numMults", k * 5 < v "nA" + v "ehL" := by
     intro k hk
@@ -246,7 +248,8 @@ theorem bv_source_success_at_assumed (F f : Nat) (env venv : VarEnv) (aenv : Arr
     (by rw [hm]; exact Nat.pow_le_pow_right (by norm_num) (by norm_num))
   refine ⟨B, hBl, ?_⟩
   -- the point's window counts
-  obtain ⟨hb2048, -, hwM5, -, -, -, hG, hL, -⟩ := beverland_multiplication_fields (F + 8) c v hv hreq
+  obtain ⟨hb2048, -, hwM5, -, -, -, hG, hL, -⟩ :=
+    beverland_multiplication_fields (F + 8) c v hv hreq
   have hnM := beverland_window_count F c v hv hreq
   rw [hnA, hehL] at hnM
   norm_num at hnM

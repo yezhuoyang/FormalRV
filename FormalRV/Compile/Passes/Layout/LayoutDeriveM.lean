@@ -4,7 +4,8 @@ import FormalRV.Compile.Passes.Layout.LayoutSimM
 /-!
 # L5 over a family table as a function
 
-The multi-family form of `FormalRV/Compile/Passes/Layout/LayoutDerive.lean`: the same lemmas over a family table.
+The multi-family form of `FormalRV/Compile/Passes/Layout/LayoutDerive.lean`: the same lemmas over a
+family table.
 
 `derive fams π ck sums C` lays a VQEC program out over several families.  A surgery's width is
 its rounds times the checks of its distinct parent blocks, each counted by its family
@@ -51,7 +52,7 @@ theorem firstSum_eq (ck : String → Nat) :
       simp only [firstSum]
       rw [firstSum_eq ck (r :: S) R]
       by_cases hr : S.contains r = true
-      · have hrm : r ∈ S := by simpa using! hr
+      · have hrm : r ∈ S := by simpa using hr
         rw [ite_eq_left hr, Nat.zero_add, List.filter_cons, ite_eq_right (by simp [hrm])]
         congr 2
         apply List.filter_congr
@@ -59,7 +60,7 @@ theorem firstSum_eq (ck : String → Nat) :
         by_cases hx : x = r
         · subst hx; simp [hrm]
         · simp [hx]
-      · rw [ite_eq_right hr, List.filter_cons, ite_eq_left (by simpa using! hr), List.eraseDups_cons,
+      · rw [ite_eq_right hr, List.filter_cons, ite_eq_left (by simpa using hr), List.eraseDups_cons,
           cksum_cons, List.filter_filter]
         congr 3
         apply List.filter_congr
@@ -132,12 +133,12 @@ def deriveBase (F : List Fact) (Γ : LState) (n : Nat) : VLeaf → Out
       | some target =>
           if opsFree ops && srcFree dst.idx then
             some (if dst.reg ∈ Γ.mirror then
-                .seq (surgeryBlock target (Γ.cur.merged (π.at target) target Γ.blk) (.lit (π.at target).rounds)
-                    (Γ.cur.syndrome (widthE π ck target))
+                .seq (surgeryBlock target (Γ.cur.merged (π.at target) target Γ.blk)
+                  (.lit (π.at target).rounds) (Γ.cur.syndrome (widthE π ck target))
                     (Γ.cur.parent (π.at target) (widthE π ck target)))
                   (.stmt (.storeSrc dst.reg dst.idx (.bits .cRec (Γ.cur.selector (π.at target)) 0)))
-              else surgeryBlock target (Γ.cur.merged (π.at target) target Γ.blk) (.lit (π.at target).rounds)
-                (Γ.cur.syndrome (widthE π ck target))
+              else surgeryBlock target (Γ.cur.merged (π.at target) target Γ.blk)
+                (.lit (π.at target).rounds) (Γ.cur.syndrome (widthE π ck target))
                 (Γ.cur.parent (π.at target) (widthE π ck target)),
               { cur := Γ.cur.advance (π.at target) (reserveE π ck target)
                 recs := .bound dst (Γ.cur.selector (π.at target)) :: Γ.recs, ports := Γ.ports
@@ -196,8 +197,8 @@ def deriveBase (F : List Fact) (Γ : LState) (n : Nat) : VLeaf → Out
               [r₀, r₁, r₂, r₃, r₄, r₅].all (fun r ↦ !Γ.mirror.contains r.reg) then
             let t₁ : LTarget := [c, ancillaFactor Γ.cur.logical .z]
             let t₂ : LTarget := [ancillaFactor Γ.cur.logical .x, t]
-            some (fusedBlockM (π.at t₁) (π.at t₂) c [t] Γ.cur Γ.blk (widthE π ck t₁) (reserveE π ck t₁)
-                (widthE π ck t₂) (reserveE π ck t₂) w,
+            some (fusedBlockM (π.at t₁) (π.at t₂) c [t] Γ.cur Γ.blk (widthE π ck t₁)
+              (reserveE π ck t₁) (widthE π ck t₂) (reserveE π ck t₂) w,
               Γ.afterFusedM (π.at t₁) (π.at t₂) (reserveE π ck t₁) (reserveE π ck t₂) w [a₀, a₁, a₂]
                 [r₀, r₁, r₂, r₃, r₄, r₅], n)
           else none
@@ -216,8 +217,8 @@ def deriveBase (F : List Fact) (Γ : LState) (n : Nat) : VLeaf → Out
               (h₁.records ++ p.records ++ h₂.records).all (fun r ↦ !Γ.mirror.contains r.reg) then
             let t₁ : LTarget := [c, ancillaFactor Γ.cur.logical .z]
             let t₂ : LTarget := [ancillaFactor Γ.cur.logical .x, t]
-            some (fusedBlockM (π.at t₁) (π.at t₂) c [t] Γ.cur Γ.blk (widthE π ck t₁) (reserveE π ck t₁)
-                (widthE π ck t₂) (reserveE π ck t₂) w,
+            some (fusedBlockM (π.at t₁) (π.at t₂) c [t] Γ.cur Γ.blk (widthE π ck t₁)
+              (reserveE π ck t₁) (widthE π ck t₂) (reserveE π ck t₂) w,
               Γ.afterFusedM (π.at t₁) (π.at t₂) (reserveE π ck t₁) (reserveE π ck t₂) w
                 (h₁.ports ++ p.ports ++ h₂.ports) (h₁.records ++ p.records ++ h₂.records), n)
           else none
@@ -234,8 +235,8 @@ def deriveBase (F : List Fact) (Γ : LState) (n : Nat) : VLeaf → Out
               (p.records ++ [r₆, r₇]).all (fun r ↦ !Γ.mirror.contains r.reg) then
             let t₁ : LTarget := [c, ancillaFactor Γ.cur.logical .z]
             let t₂ : LTarget := [ancillaFactor Γ.cur.logical .x, t, u]
-            some (fusedBlockM (π.at t₁) (π.at t₂) c [t, u] Γ.cur Γ.blk (widthE π ck t₁) (reserveE π ck t₁)
-                (widthE π ck t₂) (reserveE π ck t₂) w,
+            some (fusedBlockM (π.at t₁) (π.at t₂) c [t, u] Γ.cur Γ.blk (widthE π ck t₁)
+              (reserveE π ck t₁) (widthE π ck t₂) (reserveE π ck t₂) w,
               Γ.afterFusedM (π.at t₁) (π.at t₂) (reserveE π ck t₁) (reserveE π ck t₂) w
                 (p.ports ++ [a₃]) (p.records ++ [r₆, r₇]), n)
           else none
@@ -271,11 +272,11 @@ def deriveBase (F : List Fact) (Γ : LState) (n : Nat) : VLeaf → Out
             let t₁ : LTarget := [q.asX, ancillaFactor Γ.cur.logical .z]
             let t₂ : LTarget := [q]
             let t₃ : LTarget := [ancillaFactor Γ.cur.logical .x, q.asX]
-            some (hadBlockM (π.at t₁) (π.at t₂) (π.at t₃) q Γ.cur Γ.blk (widthE π ck t₁) (reserveE π ck t₁)
-                (widthE π ck t₂) (reserveE π ck t₂) (widthE π ck t₃)
+            some (hadBlockM (π.at t₁) (π.at t₂) (π.at t₃) q Γ.cur Γ.blk (widthE π ck t₁)
+              (reserveE π ck t₁) (widthE π ck t₂) (reserveE π ck t₂) (widthE π ck t₃)
                 (reserveE π ck t₃) w,
-              Γ.afterHadM (π.at t₁) (π.at t₂) (π.at t₃) (reserveE π ck t₁) (reserveE π ck t₂) (reserveE π ck t₃)
-                w h.ports h.records, n)
+              Γ.afterHadM (π.at t₁) (π.at t₂) (π.at t₃) (reserveE π ck t₁) (reserveE π ck t₂)
+                (reserveE π ck t₃) w h.ports h.records, n)
           else none
   | .toffoli _ _ _ _ _ _ _ _ _ => none
 
@@ -298,7 +299,8 @@ def deriveToff (a b t : LFactor) (pre : Option Quart) (x₁ : Quart) (us : List 
       decide (us.length = 7 ∧ ns.length = 3) &&
       (toffRecords pre x₁ us ns x₂ post).all (fun r ↦ !Γ.mirror.contains r.reg) then
     match deriveLeaves fams π ck
-        (Readout.readoutLeaves π.base.eligible.readout [] (toffVLeaves a b t pre x₁ us ns x₂ post)) F Γ n with
+        (Readout.readoutLeaves π.base.eligible.readout [] (toffVLeaves a b t pre x₁ us ns x₂ post))
+        F Γ n with
     | none => none
     | some (q, Γ₁, n₁) =>
         some (q, { Γ₁ with recs := (toffRecords pre x₁ us ns x₂ post).map .barrier ++ Γ.recs,
@@ -426,8 +428,8 @@ theorem deriveBase_sound (l : VLeaf) :
         · simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
           obtain ⟨⟨⟨⟨⟨⟨⟨⟨hcf, htf⟩, hfree⟩, hrec⟩, hdist⟩, hports⟩, hkind⟩, hw0⟩, hmir⟩ := hc
           cases h
-          exact .fused _ _ _ _ hcf htf hfree hrec (by simpa only [Bool.and_eq_true] using! hdist)
-            (by simpa only [Bool.and_eq_true] using! hports) hkind
+          exact .fused _ _ _ _ hcf htf hfree hrec (by simpa only [Bool.and_eq_true] using hdist)
+            (by simpa only [Bool.and_eq_true] using hports) hkind
             (widthE_eval π ck _) (widthE_eval π ck _)
             (widthE_le_reserveE π ck _) (widthE_le_reserveE π ck _) hw hw0 hmir
   | fusedH c t h₁ p h₂ =>
@@ -453,7 +455,7 @@ theorem deriveBase_sound (l : VLeaf) :
         obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hcf, htf⟩, huf⟩, hfree⟩, hpfree⟩, hrec⟩, hdist⟩, hkind⟩, hw0⟩, hmir⟩ := hc
         cases h
         exact .fusedPair _ _ _ _ hcf htf huf hfree hpfree hrec
-          (by simpa only [Bool.and_eq_true] using! hdist) hkind
+          (by simpa only [Bool.and_eq_true] using hdist) hkind
           (widthE_eval π ck _) (widthE_eval π ck _)
           (widthE_le_reserveE π ck _) (widthE_le_reserveE π ck _) hw hw0 hmir
   | ccz a b c us ns =>
@@ -482,8 +484,8 @@ theorem deriveBase_sound (l : VLeaf) :
         obtain ⟨⟨⟨⟨⟨⟨⟨⟨hqf, hfree⟩, hpfree⟩, hrec⟩, hdist⟩, hports⟩, hkind⟩, hw0⟩, hmir⟩ := hc
         cases h
         exact .hadamard _ _ _ _ _ _ hqf hfree hpfree hrec
-          (by simpa only [Bool.and_eq_true] using! hdist)
-          (by simpa only [Bool.and_eq_true] using! hports) hkind
+          (by simpa only [Bool.and_eq_true] using hdist)
+          (by simpa only [Bool.and_eq_true] using hports) hkind
           (widthE_eval π ck _) (widthE_eval π ck _) (widthE_eval π ck _)
           (widthE_le_reserveE π ck _) (widthE_le_reserveE π ck _)
           (widthE_le_reserveE π ck _) hw hw0 hmir
@@ -724,7 +726,7 @@ theorem deriveDown_sound {v : String} {hi : IdxExpr} {b : VProg} {rb : Rec}
                 (not_mem_of_contains hvC) (not_mem_of_contains hkC) (hb _ _ _ _ _ _ h₁)
                 (fun env h1 h2 ↦ within_of_bound hp hbW (Nat.zero_le _) (by omega))
                 (atLeastOnce (.lit 0) hi)
-                (fun h env ↦ by have := atLeastOnce_sound h env; simpa using! this)
+                (fun h env ↦ by have := atLeastOnce_sound h env; simpa using this)
             · cases h
         · cases h
   · cases h

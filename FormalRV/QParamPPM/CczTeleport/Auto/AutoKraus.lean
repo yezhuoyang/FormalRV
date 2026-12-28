@@ -25,7 +25,8 @@ variable {dim : Nat}
 theorem rv_zR (w : Fin dim) (s : Bool) : rv dim (zR w s) = projHalf (pad_u dim w σz) s := by
   rw [zR, rv_projHalf, rv_zW]
 
-theorem rv_ifte (p : Bool) (A B : Square dim) : rv dim (if p then A else B) = if p then rv dim A else rv dim B := by
+theorem rv_ifte (p : Bool) (A B : Square dim) :
+    rv dim (if p then A else B) = if p then rv dim A else rv dim B := by
   cases p <;> rfl
 
 /-- The branch operator the channel builds. -/
@@ -86,7 +87,12 @@ theorem autoK_eq {a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim}
   have hd' := hd
   simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
     List.nodup_nil, and_true] at hd'
-  obtain ⟨⟨hab, hac, hax, hay, haz, hap1, haq1, hap2, haq2, hap3, haq3⟩, ⟨hbc, hbx, hby, hbz, hbp1, hbq1, hbp2, hbq2, hbp3, hbq3⟩, ⟨hcx, hcy, hcz, hcp1, hcq1, hcp2, hcq2, hcp3, hcq3⟩, ⟨hxy, hxz, hxp1, hxq1, hxp2, hxq2, hxp3, hxq3⟩, ⟨hyz, hyp1, hyq1, hyp2, hyq2, hyp3, hyq3⟩, ⟨hzp1, hzq1, hzp2, hzq2, hzp3, hzq3⟩, ⟨hp1q1, hp1p2, hp1q2, hp1p3, hp1q3⟩, ⟨hq1p2, hq1q2, hq1p3, hq1q3⟩, ⟨hp2q2, hp2p3, hp2q3⟩, ⟨hq2p3, hq2q3⟩, hp3q3, -⟩ := hd'
+  obtain ⟨⟨hab, hac, hax, hay, haz, hap1, haq1, hap2, haq2, hap3, haq3⟩,
+    ⟨hbc, hbx, hby, hbz, hbp1, hbq1, hbp2, hbq2, hbp3, hbq3⟩,
+    ⟨hcx, hcy, hcz, hcp1, hcq1, hcp2, hcq2, hcp3, hcq3⟩,
+    ⟨hxy, hxz, hxp1, hxq1, hxp2, hxq2, hxp3, hxq3⟩, ⟨hyz, hyp1, hyq1, hyp2, hyq2, hyp3, hyq3⟩,
+    ⟨hzp1, hzq1, hzp2, hzq2, hzp3, hzq3⟩, ⟨hp1q1, hp1p2, hp1q2, hp1p3, hp1q3⟩,
+    ⟨hq1p2, hq1q2, hq1p3, hq1q3⟩, ⟨hp2q2, hp2p3, hp2q3⟩, ⟨hq2p3, hq2q3⟩, hp3q3, -⟩ := hd'
   have nx : ∀ {u v : Fin dim}, u ≠ v → (u : Nat) ≠ v := fun h e ↦ h (Fin.ext e)
   rw [autoK_rv (nx hcz) (nx hby) (nx hax) hxy hxz hyz]
   unfold autoKW

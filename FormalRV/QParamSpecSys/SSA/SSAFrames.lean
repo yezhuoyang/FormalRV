@@ -4,11 +4,11 @@ import FormalRV.QParamSpecSys.Materialize.ParameterScope
 # Fresh coordinates for nested allocation frames
 
 This module gives fresh coordinates for arbitrary nested allocation frames. A `Shape` has a
-`Shape.width` and `Position`s, and `offset` and `address` place them (`offset_lt`, `offset_injective`,
-`address_bounds`, `address_injective`, `separate_frames`, `distinct_writes`). Widths and repetition
-counts are unrestricted natural numbers, so these rules apply after any parameter valuation, including
-zero-sized bodies. A frame is a namespace reservation, not a live qubit count, and releasing an
-allocation does not make its SSA identity fresh again.
+`Shape.width` and `Position`s, and `offset` and `address` place them (`offset_lt`,
+`offset_injective`, `address_bounds`, `address_injective`, `separate_frames`, `distinct_writes`).
+Widths and repetition counts are unrestricted natural numbers, so these rules apply after any
+parameter valuation, including zero-sized bodies. A frame is a namespace reservation, not a live
+qubit count, and releasing an allocation does not make its SSA identity fresh again.
 -/
 namespace FormalRV.QParamSpecSys.SSAFrames
 set_option autoImplicit false
@@ -58,7 +58,7 @@ theorem slot_coordinates {width i j a b : Nat} (ha : a < width) (hb : b < width)
       nlinarith
     · have step := Nat.mul_le_mul_right width (show j + 1 ≤ i from after)
       nlinarith
-  exact ⟨equal, by simpa only [equal, Nat.add_left_cancel_iff] using! same⟩
+  exact ⟨equal, by simpa only [equal, Nat.add_left_cancel_iff] using same⟩
 
 /-- Arbitrarily nested frame placement cannot alias distinct dynamic occurrences. -/
 theorem offset_injective (shape : Shape) : Function.Injective (offset shape) := by

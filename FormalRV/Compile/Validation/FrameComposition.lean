@@ -3,10 +3,10 @@ import FormalRV.Compile.Validation.CallFrame
 /-!
 # Composition of nested gadget call frames
 
-This module proves that nested gadget frames compose independently in each virtual resource namespace.
-`combine` composes two frames and is `associative`, and `classical`, `physical`, `records`, `factor` and
-`target` show that applying the combined frame equals applying both. Data factors retain their explicit
-data-base argument; only the logical-ancilla family is shifted.
+This module proves that nested gadget frames compose independently in each virtual resource
+namespace. `combine` composes two frames and is `associative`, and `classical`, `physical`,
+`records`, `factor` and `target` show that applying the combined frame equals applying both. Data
+factors retain their explicit data-base argument; only the logical-ancilla family is shifted.
 -/
 
 namespace FormalRV.Compile.FrameComposition

@@ -3,7 +3,6 @@ import FormalRV.Compile.Artifact.ArtifactRenderChunks
 /-! Exact-byte and significant-line controls for bounded artifact checks. -/
 namespace FormalRV.Examples.CompilerExport.TextChunks
 open FormalRV.Compile
-set_option maxRecDepth 100000
 
 artifact_checked_text edge := "# header\r\n  prepare |+> -> ancilla[0,1)  # x\r\n\t\nλ😀\n"
 artifact_line_text_def rawEdge := "# header\r\n  prepare |+> -> ancilla[0,1)  # x\r\n\t\nλ😀\n"

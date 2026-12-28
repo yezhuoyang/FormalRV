@@ -6,8 +6,6 @@ namespace FormalRV.CompilerExportTests.ParametricNestedComposition
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation
 open ParametricRotationCertificate (code request bodyTree)
-set_option maxRecDepth 30000
-set_option maxHeartbeats 8000000
 
 def source := ParametricRotationNested.source
 def target := ParametricRotationNested.target
@@ -69,7 +67,7 @@ noncomputable def sourceDerivation (count columns exponent : Nat) :
     (fun _ ↦ [cursor count columns exponent])
     (fun j ↦ [.atom (.rotation (request exponent (i * columns + j)))]) (fun j _ ↦ by
       simpa only [context, Instrument.Context.index,
-        nexpr_eval, Nat.zero_add] using! steps i j)
+        nexpr_eval, Nat.zero_add] using steps i j)
   have outer := SourceComposition.Derivation.range
     (code := code) (decls := []) (gadgets := source.gadgets) (fuel := 8)
     (ctx := CheckedExecution.sourceContext (environment count columns exponent))

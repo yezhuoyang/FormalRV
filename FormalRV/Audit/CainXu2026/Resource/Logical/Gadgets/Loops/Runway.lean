@@ -27,7 +27,8 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
 
-open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
+open FormalRV.QParamSpec.BasisRail
+  (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
 /-! ## §18 The runway adders — `qclaRunwayAdd` and `qclaRunwayAddC`, the substitution
 itself
@@ -42,9 +43,10 @@ no cost induction is written.
 No `costN?_env_congr` / `CostCallLoop` transport is needed here, and that is worth recording
 because the rail note calls that lemma "the hole under every loop whose cell is a call".  It is —
 for a `<g>_cost` lemma stated with one environment in both positions.  **Every `*_elab_cost` in this
-file takes `(eenv lenv : VarEnv) SEPARATELY`**, so `hcell`'s `elabAt … ((v, lo + k) :: eenv) … |>.costN?
-0 lenv` instantiates verbatim.  That is the reason to keep the two-environment statement, and a
-future consolidation that collapses `eenv`/`lenv` into one would break these two columns.
+file takes `(eenv lenv : VarEnv) SEPARATELY`**, so `hcell`'s
+`elabAt … ((v, lo + k) :: eenv) … |>.costN? 0 lenv` instantiates verbatim.  That is the reason to
+keep the two-environment statement, and a future consolidation that collapses `eenv`/`lenv` into one
+would break these two columns.
 
 The division runs on two rails, and §18d is where they meet.  The circuit's trip count is
 `(bits + gSep − 1) / gSep` in ℕ — the `.prog` spells the `ceilDiv` out inline, because a `define`
@@ -230,7 +232,8 @@ theorem evalF_app4_unfold (nm p q r s : String) (bd : SExpr)
 
 theorem pieceCount_lookup :
     cxDefs.find? (fun p => p.1 == "pieceCount")
-      = some ("pieceCount", ⟨["bits", "gSep"], [], SExpr.app "ceilDiv" [.var "bits", .var "gSep"]⟩) := rfl
+      = some ("pieceCount", ⟨["bits", "gSep"], [],
+      SExpr.app "ceilDiv" [.var "bits", .var "gSep"]⟩) := rfl
 
 theorem ceilDiv_lookup :
     cxDefs.find? (fun p => p.1 == "ceilDiv")
@@ -496,7 +499,6 @@ theorem qclaRunwayAdd_at_twenty_peels_refuses :
           [.lit 8, .lit 4, .lit 5, .lit 2, .lit 0, .lit 22] MapExpr.idM))
       = none := rfl
 
-set_option maxHeartbeats 1000000 in
 theorem qclaRunwayAdd_at_twentyone_peels_reads_two_pieces :
     Circ.cost? [] []
       (elabAt cxGadgets [] 21 []
@@ -504,7 +506,6 @@ theorem qclaRunwayAdd_at_twentyone_peels_reads_two_pieces :
           [.lit 8, .lit 4, .lit 5, .lit 2, .lit 0, .lit 22] MapExpr.idM))
       = some { t := 280, toff := 40, cliff := 46 } := rfl
 
-set_option maxHeartbeats 1000000 in
 theorem qclaRunwayAddC_at_twentytwo_peels_reads_two_pieces :
     Circ.cost? [] []
       (elabAt cxGadgets [] 22 []

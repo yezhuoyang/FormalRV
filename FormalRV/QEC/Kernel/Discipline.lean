@@ -155,14 +155,16 @@ A scan that accepted everything would satisfy §2.  These are the programs it mu
 
 /-- **A seam with no extraction is rejected.** -/
 theorem unextracted_seam_rejected (d : IdxExpr) :
-    extractionOK d (.seq (.stmt (.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩])) (.stmt .split)) = false := by
+    extractionOK d (.seq (.stmt (.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩])) (.stmt .split)) =
+    false := by
   simp [extractionOK, scanE, stmtScanE, quiet]
 
 /-- **A seam extracted for the wrong number of rounds is rejected.**  `d − 1` rounds is not `d`
 rounds, and the discipline is what notices. -/
 theorem wrong_round_count_rejected :
     extractionOK (.lit 25)
-      (.seq (.stmt (.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩])) (.stmt (.extract (.lit 24)))) = false := by
+      (.seq (.stmt (.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩])) (.stmt (.extract (.lit 24)))) =
+      false := by
   simp [extractionOK, scanE, stmtScanE, quiet]
 
 /-- **An extracted but undecoded seam is rejected.**  This is the one that matters: the program
@@ -184,8 +186,9 @@ theorem decoded_seam_accepted :
 
 /-! ## §4. The idle half — a charge, not an insertion.
 
-`QECStmt.extract` carries a round count and no patch list, so per-patch extraction is not writable and
-idle extraction cannot be a scan.  It is a charge: every resident patch is measured every cycle. -/
+`QECStmt.extract` carries a round count and no patch list, so per-patch extraction is not writable
+and idle extraction cannot be a scan.  It is a charge: every resident patch is measured every
+cycle. -/
 
 /-- **The idle syndrome charge.**  Board area times elapsed cycles times the per-patch, per-round
 check count — the shape both Gidney papers use for their spacetime volume. -/
@@ -194,10 +197,10 @@ def idleChecks (P : ResourceLayers.PhysSpec) (d : Nat) (env : String → Nat) (p
 
 /-- **The compiler's idle charge is zero — because nothing is ever allocated.**
 
-Not an approximation and not a modelling choice: `compileStmt` emits no `QECStmt.alloc`, so the board
-is empty, so the idle term vanishes identically. Every check figure this layer reports is therefore
-the active merge's extraction alone, and the whole-board syndrome — which is most of what a real
-machine spends its rounds on — is missing.
+Not an approximation and not a modelling choice: `compileStmt` emits no `QECStmt.alloc`, so the
+board is empty, so the idle term vanishes identically. Every check figure this layer reports is
+therefore the active merge's extraction alone, and the whole-board syndrome — which is most of what
+a real machine spends its rounds on — is missing.
 
 This composes `Residency.noAlloc_board_zero` with the definition above; it is the defect stated as a
 theorem rather than as a header caveat. -/

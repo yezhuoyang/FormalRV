@@ -32,11 +32,11 @@ theorem block_of_range_basis {b : SpecBlock} {de : DefEnv} {F dim W : Nat} {c : 
   apply underBinders_mp1 de F b.binders c _ _ ?_ hbound
   intro cc hb hr
   have hw : Band.wires de F cc (.range .q (.lit 0) bound) = strideWires 0 1 W := by
-    simpa only [Nat.sub_zero] using! wires_range_q de F cc (.lit 0) bound 0 W
+    simpa only [Nat.sub_zero] using wires_range_q de F cc (.lit 0) bound 0 W
       (evalF_lit_any _ _ _ _) (hb hr)
   have cells (e : SExpr) : writerCells de F cc (.ketE e (.range .q (.lit 0) bound)) =
       (List.range W).map (fun i ↦ (i, (toN (SExpr.evalF de F cc e)).testBit i)) := by
-    simpa only [Nat.one_mul, Nat.zero_add] using!
+    simpa only [Nat.one_mul, Nat.zero_add] using
       cellsEq_ketE_stride de F cc e (.range .q (.lit 0) bound) 0 1 W _ hw rfl
   rw [cells before, cells after]
   have mem_bound (v : Nat) (p : Nat × Bool)

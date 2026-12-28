@@ -4,10 +4,10 @@ import FormalRV.Compile.Injection.Canonical.CanonicalCompatibleAxes
 /-!
 # Quarter-rotation branch equations for the canonical Y service
 
-This module proves the quarter-rotation branch equations for the actual canonical Y reset and source Pauli
-operators. `branch_channel` takes distinct source axes and `branch_channel_compatible` compatible ones
-(`CanonicalCompatibleAxes.Compatible`); both include both rotation signs, all reset terms and arbitrary
-entangled inputs.
+This module proves the quarter-rotation branch equations for the actual canonical Y reset and source
+Pauli operators. `branch_channel` takes distinct source axes and `branch_channel_compatible`
+compatible ones (`CanonicalCompatibleAxes.Compatible`); both include both rotation signs, all reset
+terms and arbitrary entangled inputs.
 -/
 
 namespace FormalRV.Compile.CanonicalQuarterChannel

@@ -3,21 +3,21 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 /-!
 # Gidney 2025 resource lane: the five leaf columns, welded
 
-This module proves the resource columns of the five Gidney 2025 leaf gadgets `cxCascade`, `scatterBand`,
-`mxDescending`, `mzDescending` and `ventCorrectAt`. §5 is the spec half (`*_R_count_parsed`: the parsed
-`resource` block holds of the cost). §6 welds it to the elaborated call: `*_defines` pins against
-`gGadgets`, the pricing lemmas `*_elab_cost`, the columns `*_R_count_parsed_holds`, anti-vacuity witnesses
-at a nonzero point (`*_column_is_satisfiable`), the control that `Circ.cost?` refuses an un-inlined call
-(`*_unelaborated_call_refuses_to_price`) and a second control, `mx_and_mz_do_not_cost_the_same`. §7 notes
-that the `resource` lines are worst-case bounds. `specCostOK` is not conditioned on `requires`, so the
-anti-vacuity witnesses stay beside their columns.
+This module proves the resource columns of the five Gidney 2025 leaf gadgets `cxCascade`,
+`scatterBand`, `mxDescending`, `mzDescending` and `ventCorrectAt`. §5 is the spec half
+(`*_R_count_parsed`: the parsed `resource` block holds of the cost). §6 welds it to the elaborated
+call: `*_defines` pins against `gGadgets`, the pricing lemmas `*_elab_cost`, the columns
+`*_R_count_parsed_holds`, anti-vacuity witnesses at a nonzero point (`*_column_is_satisfiable`), the
+control that `Circ.cost?` refuses an un-inlined call (`*_unelaborated_call_refuses_to_price`) and a
+second control, `mx_and_mz_do_not_cost_the_same`. §7 notes that the `resource` lines are worst-case
+bounds. `specCostOK` is not conditioned on `requires`, so the anti-vacuity witnesses stay beside
+their columns.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -36,11 +36,11 @@ theorem cxCascade_R_count_parsed (dim n maskBits W width : Nat) :
   rw [cxCascade_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', cxCascadeCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', cxCascadeCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', cxCascadeCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', cxCascadeCost])
-  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, cxCascadeCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n])
   · trivial   -- ops : not constrained by `specCostOK`
 
 /-- **`scatterBand`'s `resource` column holds.**  Nine keys; four are `True`. -/
@@ -52,12 +52,12 @@ theorem scatterBand_R_count_parsed (dim n maskBits W width : Nat) :
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|
     ⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', scatterBandCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', scatterBandCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', scatterBandCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', scatterBandCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := maskBits)
-      (by simp only [evalF_var', look_maskBits, scatterBandCost])
+      (by simp only [evalF_var', look_maskBits])
   · trivial   -- depth
   · trivial   -- width
   · trivial   -- ops
@@ -71,12 +71,12 @@ theorem mxDescending_R_count_parsed (dim n maskBits W width : Nat) :
   rw [mxDescending_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', mxDescCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', mxDescCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', mxDescCost])
-  · exact toI_of_natCast_eq (m := W) (by simp only [evalF_var', look_W, mxDescCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := W) (by simp only [evalF_var', look_W])
   · refine toI_of_natCast_eq (m := 2 * W) ?_
-    simp only [evalF_mul', evalF_var', evalF_lit', look_W, mxDescCost]; push_cast; ring
+    simp only [evalF_mul', evalF_var', evalF_lit', look_W]; push_cast; ring
   · trivial   -- ops
   · trivial   -- qubits
 
@@ -89,11 +89,11 @@ theorem mzDescending_R_count_parsed (dim n maskBits W width : Nat) :
   rw [mzDescending_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', mzDescCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', mzDescCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', mzDescCost])
-  · exact toI_of_natCast_eq (m := W) (by simp only [evalF_var', look_W, mzDescCost])
-  · exact toI_of_natCast_eq (m := W) (by simp only [evalF_var', look_W, mzDescCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := W) (by simp only [evalF_var', look_W])
+  · exact toI_of_natCast_eq (m := W) (by simp only [evalF_var', look_W])
   · trivial   -- ops
   · trivial   -- qubits
 
@@ -106,19 +106,20 @@ theorem ventCorrectAt_R_count_parsed (dim n maskBits W width : Nat) :
   rw [ventCorrectAt_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', ventCorrectCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', ventCorrectCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', ventCorrectCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', ventCorrectCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := width)
-      (by simp only [evalF_var', look_width, ventCorrectCost])
+      (by simp only [evalF_var', look_width])
   · trivial   -- ops
   · trivial   -- qubits
 
 /-! ## §6 The weld — the subject is the elaborated call, not a look-alike
 
 A weld whose subject is a hand-built `⨾` composite does not hold, and the reason is fuel
-(`FormalRV/Examples/MeasAdder/Gadgets.lean` §7).  So the subject of every `SpecCost` below is literally
+(`FormalRV/Examples/MeasAdder/Gadgets.lean` §7).  So the subject of every `SpecCost` below is
+literally
 
     `elabAt gGadgets [] (off + k) env (Circ.call "<name>" [args] m)`
 
@@ -136,13 +137,13 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §6a The `*_defines` pins — `rfl` against `gGadgets`
 
-Each body was `#eval`'d off the parse before it was written down.  **`scatterBand` takes no parameters** — `maskBits` and `accBase` are file-level params,
-free in the body, so they are resolved against the elaboration environment, not by substitution.
-That is why its pricing lemma below is hypothesised on `(GExpr.var "maskBits").eval eenv aenv` and
-not on an argument.  `gadget-body-free-names-are-silently-wrong-circuits` is the memory that says
-a free name can also elaborate to `0`; here the caller (`gApproxModexp`) is in scope of the same
-file-level params, so the name is bound — but the hypothesis makes that a stated fact, not an
-assumption. -/
+Each body was `#eval`'d off the parse before it was written down.  **`scatterBand` takes no
+parameters** — `maskBits` and `accBase` are file-level params, free in the body, so they are
+resolved against the elaboration environment, not by substitution. That is why its pricing lemma
+below is hypothesised on `(GExpr.var "maskBits").eval eenv aenv` and not on an argument.
+`gadget-body-free-names-are-silently-wrong-circuits` is the memory that says a free name can also
+elaborate to `0`; here the caller (`gApproxModexp`) is in scope of the same file-level params, so
+the name is bound — but the hypothesis makes that a stated fact, not an assumption. -/
 
 theorem cxCascade_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "cxCascade" = some d
@@ -249,7 +250,7 @@ theorem scatterBand_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (Circ.call "scatterBand" [] m)).costN? 0 lenv aenv = _
   rw [FormalRV.QParam.elab_call_idM gGadgets aenv (f + 2) eenv hfind [] hm, hparams, hbody,
       show f + 2 = f + 1 + 1 from rfl]
-  simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
+  simp only [Circ.substE, List.map_nil, FormalRV.QParam.elab_forRange]
   show (FormalRV.QParam.unrollAsc
       (fun k => elabAt gGadgets aenv (f + 1) (("b", (0 : Nat) + k) :: eenv)
         (Circ.H (GExpr.add (GExpr.add (.var "accBase") (GExpr.mul (.lit 3) (.var "b")))
@@ -502,9 +503,9 @@ theorem mx_and_mz_do_not_cost_the_same :
 /-! ## §7 The `resource` lines are worst-case bounds
 
 `Circ.costN?` charges a `cif` by its body, so a static count is the branch-taken count, and
-`gLoop4Step` declares its `c:` band counting the conditional block's slots unconditionally.  Gidney's
-published column is an expectation over 50 % measurement branches (`detailed:242-244`, `:290-292`,
-`:316-318`), a different quantity; halving the lines to match it would trade a provable bound for an
-average. -/
+`gLoop4Step` declares its `c:` band counting the conditional block's slots unconditionally.
+Gidney's published column is an expectation over 50 % measurement branches (`detailed:242-244`,
+`:290-292`, `:316-318`), a different quantity; halving the lines to match it would trade a provable
+bound for an average. -/
 
 end FormalRV.Audit.Gidney2025.ResourceProof

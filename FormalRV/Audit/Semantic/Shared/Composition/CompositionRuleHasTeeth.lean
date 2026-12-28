@@ -6,19 +6,20 @@ import FormalRV.Verifier.ProofGate
 /-!
 # The `hpres` hypothesis of `SpecTriple.seqWriter` is not vacuous
 
-`QParamCompose` proves `seqWriter_hpres_is_satisfiable` (the empty circuit preserves every band); this
-module proves the other half, `seqWriter_hpres_has_teeth`: a circuit that flips the band's own wire (`X 0`
+`QParamCompose` proves `seqWriter_hpres_is_satisfiable` (the empty circuit preserves every band);
+this module proves the other half, `seqWriter_hpres_has_teeth`: a circuit that flips the band's own
+wire (`X 0`
 on `dim = 1`, writer `zeroWriter` = `|0⟩_q[0,1)`, state `|0⟩⟨0|`) fails the hypothesis. Together the two
-bracket `hpres` from both sides. The proof needs no matrix evaluation: `bandProj_mul_f_to_vec` (a band
-projector keeps a basis state or annihilates it) does the work at the operator level. The module also
-proves `satisfiesWriter_tensor` and `satisfiesWriter_tensor_of_both`: two satisfied writers give a
-satisfied tensor writer, for any two writers and without a commutation hypothesis.
+bracket `hpres` from both sides. The proof needs no matrix evaluation: `bandProj_mul_f_to_vec` (a
+band projector keeps a basis state or annihilates it) does the work at the operator level. The
+module also proves `satisfiesWriter_tensor` and `satisfiesWriter_tensor_of_both`: two satisfied
+writers give a satisfied tensor writer, for any two writers and without a commutation hypothesis.
 
 ## Why it matters
 
 `SpecTriple.seqWriter` is the composition rule the composite cleanliness rows use, since `seqBlind`
-cannot carry a writer `ensures`. If every circuit satisfied `hpres`, every row proved through this rule
-would be worth nothing. The cleanliness composites whose `ensures` is a `⊗` of all-`|0⟩` bands
+cannot carry a writer `ensures`. If every circuit satisfied `hpres`, every row proved through this
+rule would be worth nothing. The cleanliness composites whose `ensures` is a `⊗` of all-`|0⟩` bands
 (`gidney2025`, `ge2021Ideal`, `cainxu2026`, `gApproxModexp`, `gOnePrime`, `gModExpIdealLoaded`,
 `gMultiplyAddRwLoaded`) each need the tensor split of §2.
 -/
@@ -100,7 +101,8 @@ Seven of the remaining open rows are cleanliness composites whose `ensures` is a
 bands (`gidney2025`, `ge2021Ideal`, `cainxu2026`, `gApproxModexp`, `gOnePrime`,
 `gModExpIdealLoaded`, `gMultiplyAddRwLoaded`).  Every one of them has to turn "each band is
 stabilised" into "the tensor writer is satisfied".  The tree had this only for the special
-`ketConst b ⊗ ketConst !b` shape (`satisfiesWriter_wire_collision_forces_zero` in `FormalRV/QParamSpec/Basis/Rail/BasisRule.lean`); here it is for any two writers.
+`ketConst b ⊗ ketConst !b` shape (`satisfiesWriter_wire_collision_forces_zero` in
+`FormalRV/QParamSpec/Basis/Rail/BasisRule.lean`); here it is for any two writers.
 
 No commutation hypothesis is needed, and that is the point — `(P₁P₂) ρ (P₁P₂)ᴴ` peels from the
 inside out, so `P₂` is used first and `P₁` second, each on a state it already stabilises. -/

@@ -4,11 +4,11 @@ import FormalRV.QParamSpec.Hoare
 /-!
 # The `xorBitAt` define as a natural number
 
-This module states the `Nat` model `xorBitAtN` of the header define `xorBitAt` of `GE2021.shared.prog` (`x` with bit `p`
-replaced by `x_p ⊕ v`, written out arithmetically) and its bit lemmas: the regrouping `xorBitAtN_group`, and
-that it touches bit `p` and nothing else (`testBit_xorBitAtN_at`, `testBit_xorBitAtN_off`). GidneyEkera2021's
-`Preparation/CopyWindow` builds the `copyWindowTo` model on it, and the position registers of
-`FullState/Core/WordContract` use it.
+This module states the `Nat` model `xorBitAtN` of the header define `xorBitAt` of
+`GE2021.shared.prog` (`x` with bit `p` replaced by `x_p ⊕ v`, written out arithmetically) and its
+bit lemmas: the regrouping `xorBitAtN_group`, and that it touches bit `p` and nothing else
+(`testBit_xorBitAtN_at`, `testBit_xorBitAtN_off`). GidneyEkera2021's `Preparation/CopyWindow` builds
+the `copyWindowTo` model on it, and the position registers of `FullState/Core/WordContract` use it.
 -/
 
 set_option autoImplicit false
@@ -28,7 +28,8 @@ open FormalRV.QParamSpec.BasisRail
     define xorBitAt(x, p, v)  = x%2^p + 2^p*(bit(x, p) ⊕ v) + 2^(p+1)*(x >> (p+1))
 
 `xorBitAt` is "x with bit p replaced by `x_p ⊕ v`" written out in arithmetic, and the three summands
-occupy disjoint bit ranges (below `p`, exactly `p`, above `p`); `Nat.testBit_two_pow_mul_add` reads them. -/
+occupy disjoint bit ranges (below `p`, exactly `p`, above `p`); `Nat.testBit_two_pow_mul_add` reads
+them. -/
 
 /-- the `.prog`'s `xorBitAt`, as a `Nat` function.  Transcribed operator-for-operator, not
 simplified to `x ^^^ (v * 2^p)` — the row must be about what the artifact says. -/
@@ -58,7 +59,7 @@ theorem testBit_xorBitAtN_off (x p v q : Nat) (hv : v < 2) (hq : q ≠ p) :
     -- above `p` the value is the shifted tail, and the shift composes
     rw [show Nat.xor (bitN x p) v + 2 * (x >>> (p+1))
            = 2^1 * (x >>> (p+1)) + Nat.xor (bitN x p) v from by ring,
-        Nat.testBit_two_pow_mul_add _ (by simpa using! hb) (q - p)]
+        Nat.testBit_two_pow_mul_add _ (by simpa using hb) (q - p)]
     rw [ite_eq_right (by omega), Nat.testBit_shiftRight]
     congr 1
     omega
@@ -73,10 +74,10 @@ theorem testBit_xorBitAtN_at (x p v : Nat) (hv : v < 2) :
       ite_eq_right (by omega),
       show Nat.xor (bitN x p) v + 2 * (x >>> (p+1))
          = 2^1 * (x >>> (p+1)) + Nat.xor (bitN x p) v from by ring,
-      Nat.testBit_two_pow_mul_add _ (by simpa using! hb) (p - p),
+      Nat.testBit_two_pow_mul_add _ (by simpa using hb) (p - p),
       ite_eq_left (by omega)]
   unfold bitN
-  cases hx : Nat.testBit x p <;> interval_cases v <;> simp [Nat.testBit] <;> decide
+  cases hx : Nat.testBit x p <;> interval_cases v <;> simp [Nat.testBit]
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
 
@@ -94,7 +95,8 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
-/-! ## §1b The `Nat` model of `copyWindow` — the arithmetic half of `copyWindowTo`, with no parse in it
+/-! ## §1b The `Nat` model of `copyWindow` — the arithmetic half of `copyWindowTo`, with no parse in
+it
 
 Written first and kept separate on purpose: these are statements about `Nat`, so they can be read
 and checked without any of the `.prog` machinery, and a fuel-bookkeeping mistake in the value chain
@@ -104,8 +106,8 @@ and checked without any of the `.prog` machinery, and a fuel-bookkeeping mistake
     define copyWindow(n+1, f, w, yBase, j, addrBase) =
              xorBitAt(copyWindow(n, …), copyTgt(addrBase, n), bit(f, copySrc(w, yBase, j, n)))
 
-`xorBitAtN`, the `Nat` model of `xorBitAt` ("x with bit p replaced by `x_p ⊕ v`"), and its bit lemmas
-are in `SharedGadgets/Semantic/Preparation/CopyWindow`, which this module imports. -/
+`xorBitAtN`, the `Nat` model of `xorBitAt` ("x with bit p replaced by `x_p ⊕ v`"), and its bit
+lemmas are in `SharedGadgets/Semantic/Preparation/CopyWindow`, which this module imports. -/
 
 /-- the `.prog`'s `copyWindow`, as a `Nat` function.  The recursion variable is the first
 argument and counts trips, exactly as the `define`'s `0` / `n+1` split does. -/

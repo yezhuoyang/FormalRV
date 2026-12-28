@@ -6,10 +6,11 @@ import FormalRV.QParamSpec.Basis.Probability.PureEventDistance
 
 `born_event_sub_le_twice_sqrt` loses `2√δ` on every event. The loss is the same whether the event is
 rare or almost certain, and for a high-probability event most of it is not real: the root of the
-*failure* mass is Lipschitz in the vector (`PureEventSqrt.sqrt_event_sub_le`), so a state at distance
-`D` from a reference that fails with probability `f` fails with probability at most `(√f + D)²`
-(`born_event_ge_compl`). At `f = 0` the loss is `D²`, linear in the squared distance; the `2√δ` form
-is the first-order worst case at `f ≈ 1/2`. Both vectors must be normalised, unlike the root form.
+*failure* mass is Lipschitz in the vector (`PureEventSqrt.sqrt_event_sub_le`), so a state at
+distance `D` from a reference that fails with probability `f` fails with probability at most
+`(√f + D)²` (`born_event_ge_compl`). At `f = 0` the loss is `D²`, linear in the squared distance;
+the `2√δ` form is the first-order worst case at `f ≈ 1/2`. Both vectors must be normalised, unlike
+the root form.
 
 `born_event_ge_compl_two` is the same with the squared distance written `2δ`, as the arithmetic
 deviation theorems state it, and `pure_isometry_event_ge_compl` moves it under a shared isometry.
@@ -109,14 +110,15 @@ whole space `a² + b²`, and the squared distance is `(a' − a)² + (b' − b)�
 theorem pair_masses (a b a' b' : ℝ) :
     (∑ i ∈ ({0} : Finset (Fin 2)), Complex.normSq (pairVec a b i 0)) = a ^ 2 ∧
       (∑ i, Complex.normSq (pairVec a b i 0)) = a ^ 2 + b ^ 2 ∧
-      (∑ i, Complex.normSq (pairVec a' b' i 0 - pairVec a b i 0)) = (a' - a) ^ 2 + (b' - b) ^ 2 := by
+      (∑ i, Complex.normSq (pairVec a' b' i 0 - pairVec a b i 0)) = (a' - a) ^ 2 +
+      (b' - b) ^ 2 := by
   refine ⟨?_, ?_, ?_⟩ <;>
     simp [pairVec, Fin.sum_univ_two, Complex.normSq_ofReal, ← Complex.ofReal_sub, sq]
 
 /-- **A distance bound and a failure value give no linear count**: two unit vectors whose event
 masses are given rationals, at a given squared distance. The failure `1 − a'²` of the second exceeds
-the first's failure `1 − a²` plus `κ` times the squared distance whenever the stated inequality holds,
-though `born_event_ge_compl` bounds it by `(√(1 − a²) + D)²`. -/
+the first's failure `1 − a²` plus `κ` times the squared distance whenever the stated inequality
+holds, though `born_event_ge_compl` bounds it by `(√(1 − a²) + D)²`. -/
 theorem no_linear_count (a b a' b' κ : ℝ) (h1 : a ^ 2 + b ^ 2 = 1) (h2 : a' ^ 2 + b' ^ 2 = 1)
     (hgap : 1 - a ^ 2 + κ * ((a' - a) ^ 2 + (b' - b) ^ 2) < 1 - a' ^ 2) :
     ∃ ψ φ : Matrix (Fin 2) (Fin 1) ℂ,

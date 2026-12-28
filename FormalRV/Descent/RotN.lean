@@ -3,13 +3,14 @@ import FormalRV.Descent.AngleDepth
 /-!
 # Matrix semantics of depth-parametric rotations
 
-This module gives the depth-parametric rotations `RotN` of `Descent/AngleDepth.lean` their denotation
-`denote n r = rotOf r.theta (axisMat n r.axis)`, reusing the existing Pauli-rotation semantics, with
-`denoteSeq`, `denoteLayer` and `denoteProg` for lists, layers and programs. It proves that the embedding
-`ofRot` and the down-conversion `toRot?` preserve semantics (`denote_ofRot`, `denote_toRot?`), that depth
-at most 3 is exactly expressibility in `Rot` (`depth_le_three_iff_expressible_in_Rot`), and the merge,
-inverse and commutation laws (`denote_mul_same_axis`, `denote_mul_inv`, `denote_comm`). It also gives the
-exact inverse-QFT ladder rung as a rotation, `rungRot`.
+This module gives the depth-parametric rotations `RotN` of `Descent/AngleDepth.lean` their
+denotation `denote n r = rotOf r.theta (axisMat n r.axis)`, reusing the existing Pauli-rotation
+semantics, with `denoteSeq`, `denoteLayer` and `denoteProg` for lists, layers and programs. It
+proves that the embedding `ofRot` and the down-conversion `toRot?` preserve semantics
+(`denote_ofRot`, `denote_toRot?`), that depth at most 3 is exactly expressibility in `Rot`
+(`depth_le_three_iff_expressible_in_Rot`), and the merge, inverse and commutation laws
+(`denote_mul_same_axis`, `denote_mul_inv`, `denote_comm`). It also gives the exact inverse-QFT
+ladder rung as a rotation, `rungRot`.
 
 `RotN` is the record of `neg : Bool`, `angle : RAngleN` and `axis : PauliProduct`, with
 `RAngleN.val = π / 2 ^ exp`. `Rot.denote` is the same expression at the same two functions `rotOf`
@@ -30,10 +31,10 @@ characterization the depth-at-most-3 side produces the actual `List Rot` `out` w
   `uc_eval (BaseUCom.QFTinv m)` is proved here.
 - No T-count: `magicDepth` is a syntactic maximum, and the fact that `countPi8` is the T-count holds
   for the finite `RAngle` alphabet only and is not claimed for `RAngleN`.
-- The negative results `rungRot_exact_but_not_in_Rot_image` and `demoHigh_exact_and_not_in_Rot_image`
-  concern a single rotation: a depth-at-least-4 rotation is not `ofRot s` for any `s : Rot`, and its
-  angle is no `RAngle` value. They do not say that no sequence of `Rot` rotations has the same
-  denotation.
+- The negative results `rungRot_exact_but_not_in_Rot_image` and
+  `demoHigh_exact_and_not_in_Rot_image` concern a single rotation: a depth-at-least-4 rotation is
+  not `ofRot s` for any `s : Rot`, and its angle is no `RAngle` value. They do not say that no
+  sequence of `Rot` rotations has the same denotation.
 - `denoteLayer` is the list-order product, like `RotLayer.denote`, while `denoteSeq` puts later
   rotations on the left, like `seqDenote`; the two orders differ unless the axes commute.
 
@@ -371,7 +372,7 @@ theorem demoHigh_exact_and_not_in_Rot_image :
     unfold RotN.theta
     norm_num [RAngleN.val]
   · intro r hr s hs
-    have hr' : r = ⟨false, ⟨4⟩, [⟨0, PKind.z⟩]⟩ := by simpa [demoHigh] using! hr
+    have hr' : r = ⟨false, ⟨4⟩, [⟨0, PKind.z⟩]⟩ := by simpa [demoHigh] using hr
     subst hr'
     have h1 : (ofRAngle s.angle).exp = 4 := congrArg (fun x => x.angle.exp) hs
     have h2 := ofRAngle_exp_le_three s.angle

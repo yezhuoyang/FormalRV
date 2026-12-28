@@ -4,12 +4,12 @@ import FormalRV.Examples.Grover.GadgetSpec
 # Grover depth: the serialisation rungs
 
 This part adds the rungs of `FormalRV.Shor.Program.Layering.Serial` that the depth proof needs, as
-general rules beside the serialisation layer of `FormalRV/QParam/DepthOne.lean`. `opSupports_forRange_eq`
-gives `opSupports` on a loop equationally; `Ripple_foldl_range` and `Ripple_unrollAsc` carry `Ripple`
-through the loop fold, `Ripple_reverse` through reversal, `Ripple_palindrome_mid` and
-`Ripple_repeat` through palindromes and repeated blocks, and `mem_foldl_append_of_mem` gives
-membership through the loop fold. Each rule has a negative control (`f1_negative_control` and its
-neighbours).
+general rules beside the serialisation layer of `FormalRV/QParam/DepthOne.lean`.
+`opSupports_forRange_eq` gives `opSupports` on a loop equationally; `Ripple_foldl_range` and
+`Ripple_unrollAsc` carry `Ripple` through the loop fold, `Ripple_reverse` through reversal,
+`Ripple_palindrome_mid` and `Ripple_repeat` through palindromes and repeated blocks, and
+`mem_foldl_append_of_mem` gives membership through the loop fold. Each rule has a negative control
+(`f1_negative_control` and its neighbours).
 -/
 
 open FormalRV.QParamSpec
@@ -495,7 +495,7 @@ theorem Ripple_of_countP_zero (bound : Nat) : ∀ (L : List (Bool × List Nat)),
       intro h p
       obtain ⟨b, s⟩ := a
       cases b
-      · exact ih (by simpa [List.countP_cons] using! h) p
+      · exact ih (by simpa [List.countP_cons] using h) p
       · rw [List.countP_cons] at h; simp at h
 
 theorem lastTagged_idem (B : List (Bool × List Nat)) :
@@ -618,14 +618,14 @@ theorem m_blockNo_ripples : Ripple 12 none mBlkNoUncompute := by
 
 theorem m_repeat_positive_control :
     Ripple 12 none ((List.range 2).foldl (fun a _ => a ++ mBlk) [])
-      ∧ layerWidthsOf 12 ((List.range 2).foldl (fun a _ => a ++ mBlk) []) = List.replicate 16 1 := by
+      ∧ layerWidthsOf 12 ((List.range 2).foldl (fun a _ => a ++ mBlk) []) =
+      List.replicate 16 1 := by
   have h := Ripple_repeat_same_cell 12 mBlk m_block_ripples rfl
     (fun fr hfr => ⟨0, by cases hfr; simp, by omega⟩) 2
   refine ⟨h, ?_⟩
   have hc : ((List.range 2).foldl (fun a _ => a ++ mBlk) []).countP (fun op => op.1) = 16 := rfl
   rw [layerWidthsOf_ripple 12 _ h, hc]
 
-set_option maxRecDepth 8000 in
 theorem m_repeat_negative_control :
     layerWidthsOf 12 mBlkNoUncompute = List.replicate 4 1
       ∧ ¬ Ripple 12 none ((List.range 2).foldl (fun a _ => a ++ mBlkNoUncompute) [])

@@ -5,8 +5,8 @@ import FormalRV.Audit.Textbook.Semantic.Composition.Proof.AdderRow
 
 The `define`s `bit`, `xorN`, `maj3`, `carryAt` and `majWord` read as values over `shDefs`
 (`sh_bit_value`, `sh_xorN_value`, `sh_maj3_value`, `sh_carryAt_value`), the carry bridge
-`carryAtN_eq_cuccaro_carry` to Cuccaro's `cuccaro_carry`, and the three chain rows `majChain_correct`,
-`umaChainRev_correct` and `majChainInv_correct`, whose channel is the identity.
+`carryAtN_eq_cuccaro_carry` to Cuccaro's `cuccaro_carry`, and the three chain rows
+`majChain_correct`, `umaChainRev_correct` and `majChainInv_correct`, whose channel is the identity.
 -/
 
 open FormalRV.QParamSpec.BasisZeroAt
@@ -92,7 +92,8 @@ theorem sh_xorN_value_is_satisfiable (c : Ctx) :
     SExpr.evalF shDefs 3 c (SExpr.app "xorN" [SExpr.lit 2, SExpr.lit 1, SExpr.lit 3])
       = ((2 : Nat) : ℂ) := by
   have h := sh_xorN_value 1 3 2 0 c (SExpr.lit 2) (SExpr.lit 1) (SExpr.lit 3)
-    (fun _ => evalF_lit_any _ _ _ _) (fun _ => evalF_lit_any _ _ _ _) (fun _ => evalF_lit_any _ _ _ _)
+    (fun _ => evalF_lit_any _ _ _ _) (fun _ => evalF_lit_any _ _ _ _)
+    (fun _ => evalF_lit_any _ _ _ _)
   have e : xorNN 2 1 3 = 2 := by decide
   rw [e] at h
   exact h
@@ -189,7 +190,7 @@ theorem sh_carryAt_value (u v cin : Nat) :
         intro f
         have h := valN_sub shDefs f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using! h
+        simpa using h
       have hrec : SExpr.evalF shDefs (F + (2*K+1)) c'
           (SExpr.app "carryAt" [SExpr.sub (.var "k") (.lit 1), .var "u", .var "v", .var "cin"])
           = ((carryAtN K u v cin : Nat) : ℂ) := ih F c' _ _ _ _ hpred hvu hvv hvc
@@ -401,7 +402,8 @@ theorem wires_carryband (de : DefEnv) (F : Nat) (c : Ctx) (B N : Nat)
           (SExpr.add (SExpr.var "base") (SExpr.mul (SExpr.lit 2) (SExpr.var "n"))) (SExpr.lit 2))
       = strideWires B 2 N := by
   rw [wires_strided_q de F c _ _ _ B (B+2*N) 2 hb
-        (evalF_add_nat _ _ _ _ _ B (2*N) hb (evalF_mul_nat _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) hn))
+        (evalF_add_nat _ _ _ _ _ B (2*N) hb
+        (evalF_mul_nat _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) hn))
         (evalF_lit_any _ _ _ _) (by omega)]
   congr 1
   omega
@@ -414,8 +416,8 @@ theorem wires_top (de : DefEnv) (F : Nat) (c : Ctx) (B N : Nat)
       = [B + 2*N] := by
   have hsp : ((Space.q == Space.c) = false) := by decide
   simp only [Band.wires,
-    valN_toN (evalF_add_nat _ _ _ _ _ B (2*N) hb (evalF_mul_nat _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) hn)),
-    hsp, Bool.false_eq_true, ite_false]
+    valN_toN (evalF_add_nat _ _ _ _ _ B (2*N) hb
+    (evalF_mul_nat _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) hn)), hsp, Bool.false_eq_true, ite_false]
   simp
 
 theorem testBit_zero_of_bool (b : Bool) : Nat.testBit (if b then 1 else 0) 0 = b := by
@@ -443,7 +445,6 @@ theorem majChain_ensures : shMajChainReq.ensures
 
 /-! ## The row -/
 
-set_option maxHeartbeats 4000000 in
 theorem majChain_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
     (hdim : B + 2*N + 1 ≤ dim) :
@@ -469,13 +470,13 @@ theorem majChain_correct (F : Nat) (c : Ctx) (dim N B : Nat)
   intro ju hju jv hjv
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hcc
   have hb : SExpr.evalF shDefs (F + (2*N+1)) cc (SExpr.var "base") = (B : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
   have hn : SExpr.evalF shDefs (F + (2*N+1)) cc (SExpr.var "n") = (N : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have hbA : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "base") = (B : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
   have hnA : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "n") = (N : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have hu : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar])
   have hv : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
@@ -487,14 +488,15 @@ theorem majChain_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     rw [hpow c (valN_var _ _ _ _ _ hnc)] at hju; exact hju
   have hjvN : jv < 2^N := by
     rw [hpow (c.withVar "u" ((ju : Nat) : ℂ))
-        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc))] at hjv
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc))] at hjv
     exact hjv
   have hin := adder_basisOf shDefs (F + (2*N+1)) cc B N ju jv hb hn (hu _) (hv _) hjuN hjvN
   set f0 := cuccaro_input_F B false ju jv with hf0
   -- the three ensures values
   have hMW : toN (SExpr.evalF shDefs (F + (2*N+1)) cc
       (SExpr.app "majWord" [.var "n", .var "u", .var "v", .lit 0])) = majWordN N ju jv 0 :=
-    valN_toN (sh_majWord_value ju jv 0 N F cc _ _ _ _ hnA (hu) (hv) (fun f => evalF_lit_any _ _ _ _))
+    valN_toN (sh_majWord_value ju jv 0 N F cc _ _ _ _ hnA (hu) (hv)
+      (fun f => evalF_lit_any _ _ _ _))
   have hXN : toN (SExpr.evalF shDefs (F + (2*N+1)) cc
       (SExpr.app "xorN" [.var "n", .var "u", .var "v"])) = xorNN N ju jv := by
     refine valN_toN ?_
@@ -503,7 +505,8 @@ theorem majChain_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     exact sh_xorN_value ju jv N (F+N) cc _ _ _ hnA (hu) (hv)
   have hCA : toN (SExpr.evalF shDefs (F + (2*N+1)) cc
       (SExpr.app "carryAt" [.var "n", .var "u", .var "v", .lit 0])) = carryAtN N ju jv 0 :=
-    valN_toN (sh_carryAt_value ju jv 0 N F cc _ _ _ _ hnA (hu) (hv) (fun f => evalF_lit_any _ _ _ _))
+    valN_toN (sh_carryAt_value ju jv 0 N F cc _ _ _ _ hnA (hu) (hv)
+      (fun f => evalF_lit_any _ _ _ _))
   refine ⟨?_, ?_⟩
   · intro p hp
     simp only [writerCells, wires_carryband shDefs (F + (2*N+1)) cc B N hb hn,
@@ -517,7 +520,7 @@ theorem majChain_correct (F : Nat) (c : Ctx) (dim N B : Nat)
       obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem B 2 N q hq
       refine ⟨by simp only [hqe]; omega, ?_⟩
-      simp only [hqe, ← hf0]
+      simp only [hqe]
       rw [testBit_majWordN B ju jv N q.2 hlt,
           cuccaro_maj_chain_at_carry_a N B f0 q.2 hlt, hf0, cuccaro_input_F_at_a]
     · -- the `b` band (odd wires) — `xorN`
@@ -525,7 +528,7 @@ theorem majChain_correct (F : Nat) (c : Ctx) (dim N B : Nat)
       obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+1) 2 N q hq
       refine ⟨by simp only [hqe]; omega, ?_⟩
-      simp only [hqe, ← hf0]
+      simp only [hqe]
       rw [testBit_xorNN ju jv N q.2 hlt,
           show B + 1 + 2 * q.2 = B + 2 * q.2 + 1 by omega,
           cuccaro_maj_chain_at_b_xor N B f0 q.2 hlt, hf0,
@@ -535,7 +538,7 @@ theorem majChain_correct (F : Nat) (c : Ctx) (dim N B : Nat)
       simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
       subst hp
       refine ⟨by omega, ?_⟩
-      simp only [← hf0]
+      simp only
       rw [carryAtN_eq_cuccaro_carry B ju jv N, testBit_zero_of_bool,
           cuccaro_maj_chain_at_top_carry N B f0]
   · exact c_eval_gateCom _ hwt _
@@ -676,7 +679,6 @@ theorem majChain_post_basisOf (F : Nat) (cc : Ctx) (B N ju jv : Nat)
 
 /-! ## The row -/
 
-set_option maxHeartbeats 4000000 in
 theorem umaChainRev_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
     (hdim : B + 2*N + 1 ≤ dim) :
@@ -704,9 +706,9 @@ theorem umaChainRev_correct (F : Nat) (c : Ctx) (dim N B : Nat)
   intro ju hju jv hjv
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hcc
   have hb : SExpr.evalF shDefs (F + (2*N+1)) cc (SExpr.var "base") = (B : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
   have hnA : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "n") = (N : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have hu : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar])
   have hv : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
@@ -717,7 +719,7 @@ theorem umaChainRev_correct (F : Nat) (c : Ctx) (dim N B : Nat)
   have hjuN : ju < 2^N := by rw [hpow c (valN_var _ _ _ _ _ hnc)] at hju; exact hju
   have hjvN : jv < 2^N := by
     rw [hpow (c.withVar "u" ((ju : Nat) : ℂ))
-        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc))] at hjv
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc))] at hjv
     exact hjv
   have hMW : toN (SExpr.evalF shDefs (F + (2*N+1)) cc
       (SExpr.app "majWord" [.var "n", .var "u", .var "v", .lit 0])) = majWordN N ju jv 0 :=
@@ -802,9 +804,10 @@ So this block says "the inverse chain undoes the chain", and
 `cuccaro_maj_chain_inv_after_chain_eq_id` says exactly that, already proved.  The `ensures` cells
 are then just `cuccaro_input_F_at_c_in` / `_at_b` / `_at_a` — the register read-backs.
 
-The shape is `umaChainRev`'s, reused: `cuccaro_maj_chain_inv (n+1) q = seq (inv n (q+2)) (MAJ_inv q …)`
-peels the same end as `cuccaro_uma_chain_reverse`, so §12b's `downGate` / `toBaseCom_downFrom_gate`
-/ `downGate_succ_outer` apply unchanged.  `MAJinv`'s `.prog` body is `cuccaro_MAJ_inv` verbatim.
+The shape is `umaChainRev`'s, reused:
+`cuccaro_maj_chain_inv (n+1) q = seq (inv n (q+2)) (MAJ_inv q …)` peels the same end as
+`cuccaro_uma_chain_reverse`, so §12b's `downGate` / `toBaseCom_downFrom_gate` /
+`downGate_succ_outer` apply unchanged.  `MAJinv`'s `.prog` body is `cuccaro_MAJ_inv` verbatim.
 
 `cuccaro_maj_chain_inv` lives in `CuccaroSQIRStyle.lean`, not `CuccaroFull.lean` — the forward
 chain and its inverse are in different files, which is why the first search for it came up empty. -/
@@ -888,7 +891,6 @@ theorem majChainInv_lower (dim N B : Nat) :
 
 /-! ## The row -/
 
-set_option maxHeartbeats 4000000 in
 theorem majChainInv_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
     (hdim : B + 2*N + 1 ≤ dim) :
@@ -915,9 +917,9 @@ theorem majChainInv_correct (F : Nat) (c : Ctx) (dim N B : Nat)
   intro ju hju jv hjv
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hcc
   have hb : SExpr.evalF shDefs (F + (2*N+1)) cc (SExpr.var "base") = (B : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
   have hnA : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "n") = (N : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have hu : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar])
   have hv : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
@@ -928,7 +930,7 @@ theorem majChainInv_correct (F : Nat) (c : Ctx) (dim N B : Nat)
   have hjuN : ju < 2^N := by rw [hpow c (valN_var _ _ _ _ _ hnc)] at hju; exact hju
   have hjvN : jv < 2^N := by
     rw [hpow (c.withVar "u" ((ju : Nat) : ℂ))
-        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc))] at hjv
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc))] at hjv
     exact hjv
   have hMW : toN (SExpr.evalF shDefs (F + (2*N+1)) cc
       (SExpr.app "majWord" [.var "n", .var "u", .var "v", .lit 0])) = majWordN N ju jv 0 :=

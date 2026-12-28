@@ -5,11 +5,12 @@ import FormalRV.QParamSpec.Core.SourceLoad
 # Checks for the `.qec` resource obligation
 
 This module runs the resource check `specQECCostOK` on
-`FormalRV/Examples/QECLanguage/cnot_surface_d3.qec`, bound by `qec_def` and read with its own `resource`
-line, so that every key the file writes must equal what the parsed program counts. Each check is paired
-with `resourceKeysPresent`, because a file that writes no key passes trivially, and the negative controls
-show that the checker refuses wrong claims. It also records that the flat parser emits no statement for
-`alloc` lines, so the `allocs` count is zero on every parsed `.qec` program and is not evidence.
+`FormalRV/Examples/QECLanguage/cnot_surface_d3.qec`, bound by `qec_def` and read with its own
+`resource` line, so that every key the file writes must equal what the parsed program counts. Each
+check is paired with `resourceKeysPresent`, because a file that writes no key passes trivially, and
+the negative controls show that the checker refuses wrong claims. It also records that the flat
+parser emits no statement for `alloc` lines, so the `allocs` count is zero on every parsed `.qec`
+program and is not evidence.
 
 `QParamQEC` holds a `.qec` file to its structure; `QParamSpecQEC` holds it to its cost. The subject
 is a hand-written file because a `.qec` is written and parsed, never rendered out of a Lean term.
@@ -86,8 +87,8 @@ in `allocd`/`ancTotal` to check the `anc:` header and emits no `QECStmt` for the
 `QECStmt.alloc` never appears in a parsed `.qec` program.
 
 This is the defect the scoped `alloc anc[lo,hi):` production exists to close — see
-`FormalRV/Examples/QECLanguage/loop_seam.qec`.  Until the parametric reader lands the column stays dead,
-and no file may quote `allocs` as evidence. -/
+`FormalRV/Examples/QECLanguage/loop_seam.qec`.  Until the parametric reader lands the column stays
+dead, and no file may quote `allocs` as evidence. -/
 
 #guard (costOf cnotBody).allocs == 0
 

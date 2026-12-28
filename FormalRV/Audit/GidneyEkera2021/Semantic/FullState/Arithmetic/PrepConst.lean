@@ -7,15 +7,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.PrepConst
 This module parses the `cPrepConst` and `cPrepMasked` gadgets of `GE2021.prog` and proves their
 full-state rows from their own gates. `cPrepConst` xors a constant into a register (`cp_fold_eq`,
 `cpc_pairAction`); `cPrepMasked` xors it under a control bit (`cm_fold_eq`, `cpm_pairAction`). Each
-exports its parsed call and its row's action: `cpc_parsedCall`, `cpc_rowAction`, `cpm_parsedCall` and
-`cpm_rowAction`.
+exports its parsed call and its row's action: `cpc_parsedCall`, `cpc_rowAction`, `cpm_parsedCall`
+and `cpm_rowAction`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.PrepConst`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The constant-prep leaves under full-state rows
 
@@ -63,7 +62,7 @@ theorem cpStep_at (addBase cst k w : Nat) :
   unfold cpStep
   cases h : cst.testBit k
   · simp
-  · simp [testBit_flip]
+  · simp
 
 theorem cpStep_off {addBase cst k w q : Nat} (hq : q ≠ addBase + k) :
     (cpStep addBase cst k w).testBit q = w.testBit q := by
@@ -221,7 +220,7 @@ theorem cmStep_at (ctrl addBase cst k w : Nat) :
     (cmStep ctrl addBase cst k w).testBit (addBase + k) =
       xor (w.testBit (addBase + k)) (cst.testBit k && w.testBit ctrl) := by
   unfold cmStep
-  cases h1 : cst.testBit k <;> cases h2 : w.testBit ctrl <;> simp [testBit_flip]
+  cases h1 : cst.testBit k <;> cases h2 : w.testBit ctrl <;> simp
 
 theorem cmStep_off {ctrl addBase cst k w q : Nat} (hq : q ≠ addBase + k) :
     (cmStep ctrl addBase cst k w).testBit q = w.testBit q := by
@@ -285,9 +284,9 @@ theorem cm_gate_bits (ctrl addBase cst k z q : Nat) :
     by_cases hq : q = addBase + k
     · subst hq
       rw [FormalRV.Framework.update_eq]
-      cases hc : z.testBit ctrl <;> simp [testBit_flip]
+      cases hc : z.testBit ctrl <;> simp
     · rw [FormalRV.Framework.update_neq _ _ _ _ hq]
-      cases hc : z.testBit ctrl <;> simp [testBit_flip, Ne.symm hq]
+      cases hc : z.testBit ctrl <;> simp [Ne.symm hq]
 
 noncomputable def cmCom (dim ctrl addBase cst n : Nat) : BaseCom dim :=
   (List.range n).foldl (fun acc k ↦ Com.useq acc (cmCell dim ctrl addBase cst k)) Com.cskip

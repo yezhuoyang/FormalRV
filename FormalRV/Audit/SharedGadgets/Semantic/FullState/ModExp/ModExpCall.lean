@@ -14,7 +14,6 @@ layout the multiplication loop uses (`me_lay`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gModExpIdealLoaded`: requires, lowering, parsed call, row action -/
 

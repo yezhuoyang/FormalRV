@@ -5,17 +5,17 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroDecoded
 /-!
 # Words of the relocated Cuccaro adder's half chains
 
-This module evaluates the source `define`s that `spec relocMajChain` and `relocUmaChainRev` use to name the
-middle state: `x ⊕ y` on the accumulator band, `geAdderMiddle(n, x, y)` on the addend band (carry into `j+1`
-xor `y`'s bit `j+1`) and `bit(y, 0)` on the carry wire. It pins the parsed bodies `geAdderCarryBody` and
-`geAdderMiddleBody`, defines their Lean mirrors `carryB` and `middleN`, and bridges the arithmetic carry
-`((x%2^k)+(y%2^k))//2^k` to the majority recursion of the Cuccaro lemmas (`adder_carry_eq_carryB`,
-`cuccaro_carry_reloc`). It then reads the MAJ half on the relocated encoding at the three bands
-(`maj_reloc_acc`, `maj_reloc_add`, `maj_reloc_carry`, `maj_reloc_off`). Nothing here is about a channel.
+This module evaluates the source `define`s that `spec relocMajChain` and `relocUmaChainRev` use to
+name the middle state: `x ⊕ y` on the accumulator band, `geAdderMiddle(n, x, y)` on the addend band
+(carry into `j+1` xor `y`'s bit `j+1`) and `bit(y, 0)` on the carry wire. It pins the parsed bodies
+`geAdderCarryBody` and `geAdderMiddleBody`, defines their Lean mirrors `carryB` and `middleN`, and
+bridges the arithmetic carry `((x%2^k)+(y%2^k))//2^k` to the majority recursion of the Cuccaro
+lemmas (`adder_carry_eq_carryB`, `cuccaro_carry_reloc`). It then reads the MAJ half on the relocated
+encoding at the three bands (`maj_reloc_acc`, `maj_reloc_add`, `maj_reloc_carry`, `maj_reloc_off`).
+Nothing here is about a channel.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.CainXu2026.RelocWords
 
@@ -85,9 +85,9 @@ theorem adder_carry_eq_carryB (x y : Nat) :
     rcases Nat.mod_two_eq_zero_or_one (y / 2 ^ k) with hb | hb <;>
     by_cases hc : 2 ^ k ≤ x % 2 ^ k + y % 2 ^ k <;>
     simp only [ha, hb, hc, decide_true, decide_false, Bool.and_true, Bool.and_false,
-      Bool.true_and, Bool.false_and, Bool.xor_false, Bool.false_xor, Bool.xor_true,
-      Bool.true_xor, Bool.not_true, Bool.not_false, Nat.mul_zero, Nat.mul_one, Nat.add_zero,
-      one_ne_zero, zero_ne_one] <;>
+      Bool.xor_false, Bool.xor_true,
+      Bool.not_true, Bool.not_false, Nat.mul_zero, Nat.mul_one, Nat.add_zero,
+      zero_ne_one] <;>
     first
     | (rw [decide_eq_true (by omega)])
     | (rw [decide_eq_false (by omega)])

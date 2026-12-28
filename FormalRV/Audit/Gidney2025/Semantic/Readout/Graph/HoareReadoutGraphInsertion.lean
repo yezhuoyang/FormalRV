@@ -3,14 +3,12 @@ import FormalRV.QParam.Ex1_HBandWires
 /-!
 # The `mxPut` insertion agrees with the band writer
 
-This module shows that the numeric insertion authored by `mxPut` agrees with the maintained band writer:
-`packed` places the bits of a word on distinct wires, and `packed_bits` shows that adding it to a word clean
-on those wires is `bandOverW`.
+This module shows that the numeric insertion authored by `mxPut` agrees with the maintained band
+writer: `packed` places the bits of a word on distinct wires, and `packed_bits` shows that adding it
+to a word clean on those wires is `bandOverW`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 set_option autoImplicit false
 
@@ -35,13 +33,13 @@ theorem testBit_add_pow (a k : Nat) (h : a.testBit k = false) (j : Nat) :
       simpa only [Nat.pow_zero, Nat.testBit_add_one, Nat.add_one_ne_zero, ↓reduceIte, hd]
   | succ k ih =>
     have hk : (a / 2).testBit k = false := by
-      simpa only [Nat.testBit_add_one] using! h
+      simpa only [Nat.testBit_add_one] using h
     cases j with
     | zero => simp [Nat.testBit_zero, Nat.pow_succ, Nat.add_mod]
     | succ j =>
       simpa only [Nat.testBit_add_one, Nat.pow_succ,
         Nat.add_mul_div_right _ _ (by decide : 0 < 2), Nat.add_left_inj]
-        using! ih (a / 2) hk j
+        using ih (a / 2) hk j
 
 def packed (wire : Nat → Nat) (n y : Nat) : Nat :=
   ∑ k ∈ Finset.range n, (if y.testBit k then 1 else 0 : Nat) * 2 ^ wire k
@@ -71,12 +69,12 @@ theorem packed_bits (wire : Nat → Nat) (n y z : Nat)
       funext q
       by_cases hq : q = wire n
       · subst q
-        simpa only [update, ↓reduceIte] using! fresh
+        simpa only [update, ↓reduceIte] using fresh
       · simp [update, hq]
     | true =>
       simp only [↓reduceIte, one_mul]
       funext q
-      simpa only [update] using! testBit_add_pow (z + packed wire n y) (wire n) fresh q
+      simpa only [update] using testBit_add_pow (z + packed wire n y) (wire n) fresh q
 
 #print axioms testBit_add_pow
 #print axioms packed_bits

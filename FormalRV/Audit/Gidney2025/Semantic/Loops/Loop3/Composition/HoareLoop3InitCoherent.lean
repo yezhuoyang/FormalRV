@@ -7,15 +7,13 @@ import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 # Parsed gLoop3 initialization on coherent families
 
 This module runs the parsed initialization on coherent families, with retained scratch. In
-`HoareLoop3InitCoherent`, `copy_family` shows that both copies consume the supplied coherent row at their
-actual scalar arguments, and `from_rows` derives the retained output from the callees' ensures, with no raw
-channel assumption. `HoareLoop3InitAdmission` proves the input, record and scratch admissions
-(`input_products`, `input_records`, `scratch_fit`, `ready_disjoint`).
+`HoareLoop3InitCoherent`, `copy_family` shows that both copies consume the supplied coherent row at
+their actual scalar arguments, and `from_rows` derives the retained output from the callees'
+ensures, with no raw channel assumption. `HoareLoop3InitAdmission` proves the input, record and
+scratch admissions (`input_products`, `input_records`, `scratch_fit`, `ready_disjoint`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3InitCoherent
 

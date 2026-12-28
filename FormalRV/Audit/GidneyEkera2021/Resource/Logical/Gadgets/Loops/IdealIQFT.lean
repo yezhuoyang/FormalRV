@@ -68,10 +68,10 @@ which is `Σ_m {tIdealRead, cliffIdealRead, rotIdealRead}` exactly.
 
 /-! ### §18a The two missing ℕ bridges — `min` and a `max` over A ℂ subtraction
 
-These belong in `FormalRV/QParamSpec/QParam/QParamEval.lean` beside `evalF_add_nat`/`evalF_sub_nat`, and are
-stated here only because this pass owns one file.  **They are general — nothing in either mentions
-GE2021** except the `geDefs` instantiation.  Reported as a rail request rather than added behind a
-sibling's back. -/
+These belong in `FormalRV/QParamSpec/QParam/QParamEval.lean` beside `evalF_add_nat`/`evalF_sub_nat`,
+and are stated here only because this pass owns one file.  **They are general — nothing in either
+mentions GE2021** except the `geDefs` instantiation.  Reported as a rail request rather than added
+behind a sibling's back. -/
 
 private theorem evalF_min_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
     (hA : SExpr.evalF geDefs F c A = ((av : ℕ) : ℂ)) :
@@ -244,7 +244,6 @@ def idealIQFTCost (wExp nA numMults : Nat) : Cost :=
 
 /-! ### §18d The pricing lemmas -/
 
-set_option maxHeartbeats 1000000 in
 /-- **The nested varying-cell loop.**  The inner `forRange`'s lower bound reads the outer
 binder, and `cost_unrollAsc_sum` does not care: it is indexed by the trip number. -/
 theorem gIdealIQFTRead_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -314,7 +313,7 @@ theorem gIdealIQFTRead_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
           FormalRV.QParam.elab_Rz, cost_ctrl_Rz_lit]
       congr 2
       simp [nexpr_eval, ladderLenN]
-      all_goals omega
+      omega
     rw [show f + 4 = f + 3 + 1 from rfl, FormalRV.QParam.elab_seq]
     refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (x := ({ t := 2 * min (ladderLenN wExp nA mv k) 1,
@@ -352,12 +351,11 @@ theorem gIdealIQFTRead_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   and_intros <;>
     first
       | (trivial; done)
-      | (simp; done)
+      | (simp)
       | (rw [Finset.mul_sum]; done)
       | (rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul,
              Nat.mul_one, Finset.mul_sum]; omega)
 
-set_option maxHeartbeats 1000000 in
 /-- One `gIdealIQFTRead` per exponent bit, at `wExp = 1`. -/
 theorem gIdealIQFT_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (expWireE nEE nAE : GExpr) (mp : MapExpr) (hmp : mp.isId = true) (nA nE : Nat)
@@ -394,7 +392,7 @@ theorem gIdealIQFT_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       - (GExpr.lit 0).eval eenv aenv = nEE.eval eenv aenv := by simp [nexpr_eval]
   rw [htrip]
   simp only [Option.some_inj, idealIQFTCost, idealReadCost, Cost.mk.injEq]
-  and_intros <;> first | (trivial; done) | (rfl; done) | (simp; done)
+  and_intros <;> first | (trivial) | (rfl; done) | (simp)
 
 /-! ### §18e The spec half — `ladderLen`, and the three `Σ`s over it -/
 
@@ -471,7 +469,6 @@ theorem ladderLen_value (F : Nat) (c : Ctx) (WE NE ME IE : SExpr) (wExp nA mv i 
         (evalF_mul_nat geDefs F c1 _ _ mv wExp (lm F) (lw F)) (ln F))
       (ln F))
 
-set_option maxHeartbeats 1000000 in
 /-- The three `Σ`-over-`ladderLen` value lemmas, one shape.  The three bodies differ only in the
 summand wrapper (`min _ 1`, `max (_ − 1) 0`, bare), which is exactly the difference between the `t`,
 `rot` and `clifford` keys. -/
@@ -615,7 +612,6 @@ theorem gIdealIQFT_resource_is_the_parse :
       , (ResKey.meas, .lit 0)
       , (ResKey.qubits, .var "nE") ] := rfl
 
-set_option maxHeartbeats 1000000 in
 /-- **`gIdealIQFT`'s `resource` column holds** — and it is this file's first column whose `rot`
 key is not `0`. -/
 theorem gIdealIQFT_R_count_parsed (dim nA nE : Nat) :

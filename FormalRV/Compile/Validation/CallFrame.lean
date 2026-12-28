@@ -3,9 +3,9 @@ import FormalRV.Compile.Validation.TranslationValidation
 /-!
 # Call frames for the QEC calling convention
 
-The executable QEC calling convention gives each gadget local physical, logical-ancilla, syndrome, and
-outcome bands. This module defines the `CallFrame` that embeds these four independent namespaces in its
-caller, with `offsetBand` (`offsetBand_at`, `offsetBand_compose_at`) and the frame actions
+The executable QEC calling convention gives each gadget local physical, logical-ancilla, syndrome,
+and outcome bands. This module defines the `CallFrame` that embeds these four independent namespaces
+in its caller, with `offsetBand` (`offsetBand_at`, `offsetBand_compose_at`) and the frame actions
 `CallFrame.classical`, `CallFrame.factor`, `CallFrame.target`, `CallFrame.address` and
 `CallFrame.protocol`. Data factors already contain the explicit `rv_database` argument and are not
 shifted again (`CallFrame.data_factor_unchanged`), and records do not depend on the syndrome base

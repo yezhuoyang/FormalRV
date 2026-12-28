@@ -5,16 +5,17 @@ import FormalRV.QParamSpec.Core.Ledger
 /-!
 # Structural and non-vacuity obligations of the lookup gadget spec
 
-This module discharges the structural fields of the lookup `GadgetSpec` and relates its `A` clauses to `S`.
-By induction on the `unaryQROMSegCoh` recursion it proves that the elaborate is ground, `comReady` and
-`ctrlFree` at every fuel `6 * d + 8 + e` (`segCall_OKb`), hence at every address width, word width, layout
-and table (`lookupElab_OKb`), which gives the `lowers` and `loopsLive` fields (`lookup_lowers_holds`,
-`lookup_loopsLive_holds`). It computes the two-branch channel at the demo point to prove the `N` field
-(`lookup_N_moves_holds`, `lookup_N_holds`) and to refute `lookupS` at that lowering
-(`lookupS_fails_at_the_shipped_lowering`, `lookupS_holds_is_refuted_at_demoTbl`). It derives the `A`
-clauses from `S` at abstract parameters (`lookupA_pointwise`, `lookup_A_holds_of_S`) and assembles
-`lookupSpec_fourSlotsFilled`, which fills four of the seven obligation fields and takes the record-sliced
-`lookupS_recorded`, `R` and `R_depth` obligations as hypotheses.
+This module discharges the structural fields of the lookup `GadgetSpec` and relates its `A` clauses
+to `S`. By induction on the `unaryQROMSegCoh` recursion it proves that the elaborate is ground,
+`comReady` and `ctrlFree` at every fuel `6 * d + 8 + e` (`segCall_OKb`), hence at every address
+width, word width, layout and table (`lookupElab_OKb`), which gives the `lowers` and `loopsLive`
+fields (`lookup_lowers_holds`, `lookup_loopsLive_holds`). It computes the two-branch channel at the
+demo point to prove the `N` field (`lookup_N_moves_holds`, `lookup_N_holds`) and to refute `lookupS`
+at that lowering (`lookupS_fails_at_the_shipped_lowering`, `lookupS_holds_is_refuted_at_demoTbl`).
+It derives the `A` clauses from `S` at abstract parameters (`lookupA_pointwise`,
+`lookup_A_holds_of_S`) and assembles `lookupSpec_fourSlotsFilled`, which fills four of the seven
+obligation fields and takes the record-sliced `lookupS_recorded`, `R` and `R_depth` obligations as
+hypotheses.
 
 ## The induction
 
@@ -25,22 +26,24 @@ at `d = 1, 2, 3`, i.e. `lookupFuel = 6 * d + 10`): the step spends its two recur
 in one index space: slot `c[j]` is wire `qubits + j`, so the program passes its qubit width
 `ctrl + 1` as record base; in `segNode` the release records into `cb + 2^d - 2`, the `cif` guards on
 that slot, and the second recursive call takes record base `cb + 2^(d-1) - 1`. Everything in the
-induction is parametric in the record base, and `segCoh_defines` (`rfl`) pins `segNode` to the gadget.
+induction is parametric in the record base, and `segCoh_defines` (`rfl`) pins `segNode` to the
+gadget.
 
 ## What each field is worth
 
 * `lookup_lowers_holds` uses only the layout `hw` fixes, no `LookupW` clause: none is needed for the
   lowering.
-* `lookup_loopsLive_holds` is bookkeeping: `lookup_loopsLive_is_vacuous` shows the field cannot fail,
-  since `Circ.instantiate` unrolls every loop.
+* `lookup_loopsLive_holds` is bookkeeping: `lookup_loopsLive_is_vacuous` shows the field cannot
+  fail, since `Circ.instantiate` unrolls every loop.
 * `lookupNmoves` is a closed proposition (`demoTbl`, `dim = 5`, one layout; `dim = 5` is forced by
-  `LookupW.hdim : ctrl + 2^d ≤ dim`, the fifth wire being the record slot), so `lookup_N_moves_holds`
-  fills the field for every `d` and `tbl` by how the field is stated. Its proof computes the channel:
-  `demoPre_on_branch` then `demoRelease_on_basis` give a two-branch, half-weight mixture, read off by
-  `outcomeProb_add`, `outcomeProb_half` and `outcomeProb_pureOf`. The release touches wires 1, 3 and 4
-  while `N` reads wire 2 (`demoOut_target_reads_the_table`).
+  `LookupW.hdim : ctrl + 2^d ≤ dim`, the fifth wire being the record slot), so
+  `lookup_N_moves_holds` fills the field for every `d` and `tbl` by how the field is stated. Its
+  proof computes the channel: `demoPre_on_branch` then `demoRelease_on_basis` give a two-branch,
+  half-weight mixture, read off by `outcomeProb_add`, `outcomeProb_half` and `outcomeProb_pureOf`.
+  The release touches wires 1, 3 and 4 while `N` reads wire 2 (`demoOut_target_reads_the_table`).
 * `lookupS_holds_is_refuted_at_demoTbl` is structural: a recording release cannot meet the rank-one
-  postcondition of `lookupS` at any layout, which is why the record's `S` field is `lookupS_recorded`.
+  postcondition of `lookupS` at any layout, which is why the record's `S` field is
+  `lookupS_recorded`.
 * `lookup_A_holds_of_S` does not prove `A`; it shows `A` is not a second obligation. `A` at the demo
   point is open: this file computes the channel only at the two address indicators.
 * `funbool_to_nat` is big-endian (nat bit `j` is wire `dim - 1 - j`), as the `hrw` step in
@@ -50,9 +53,9 @@ induction is parametric in the record base, and `segCoh_defines` (`rfl`) pins `s
 
 `lookupS_recorded` is open in general. The induction transports a syntactic predicate through the
 recursion; the same skeleton will not carry a channel equation, because at `d ≥ 2` the release cells
-are interleaved with the reversible blocks. The missing rule is the whole-gadget `dFrag` induction at
-pair strength, which `CircPairRail.lean` does not provide. `R` and `R_depth` are not attempted here
-(`R` is in `Resource.lean`).
+are interleaved with the reversible blocks. The missing rule is the whole-gadget `dFrag` induction
+at pair strength, which `CircPairRail.lean` does not provide. `R` and `R_depth` are not attempted
+here (`R` is in `Resource.lean`).
 -/
 
 open FormalRV.QParamSpec
@@ -92,11 +95,11 @@ theorem OKb_seq {a b : Circ} (ha : OKb a = true) (hb : OKb b = true) : OKb (a �
 
 theorem OKb_cif {c : Nat} {b : Circ} (hb : OKb b = true) : OKb (Circ.cif (.lit c) b) = true := by
   simpa only [OKb, isGround, Circ.comReady, ctrlFree, isLitE, Bool.and_eq_true, Bool.true_and,
-    true_and] using! hb
+    true_and] using hb
 
 /-- Lookup's structural column as an instance of the one traversal — see
-    `FormalRV/QParamSpec/Core/Ledger.lean`.  Same walk as Grover's `revOK`, MeasAdder's `WirL` and the
-    semantic columns; only the carrier differs (here `Unit`: a property, no value). -/
+    `FormalRV/QParamSpec/Core/Ledger.lean`.  Same walk as Grover's `revOK`, MeasAdder's `WirL` and
+    the semantic columns; only the carrier differs (here `Unit`: a property, no value). -/
 def OKbLedger : FormalRV.QParamSpec.Core.Ledger Unit :=
   FormalRV.QParamSpec.Core.Ledger.ofProp (fun c => OKb c = true) rfl (fun ha hb => OKb_seq ha hb)
 
@@ -277,7 +280,8 @@ theorem segCall_OKb (aenv : ArrEnv) :
       intro e env a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 h0
       rw [ecall (f := 6 * (d + 1) + 8 + e) (g := 6 * d + e + 13) (by omega)
             a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11, h0, segBody,
-          eite_true (f := 6 * d + e + 13) (g := 6 * d + e + 12) (by omega) (by simp [GPred.eval, nexpr_eval]),
+          eite_true (f := 6 * d + e + 13) (g := 6 * d + e + 12) (by omega)
+            (by simp [GPred.eval, nexpr_eval]),
           segNode,
           eseq (f := 6 * d + e + 12) (g := 6 * d + e + 11) (by omega)]
       refine OKb_seq (OKb_e_CCX (g := 6 * d + e + 10) (by omega) _ _ _) ?_
@@ -426,7 +430,8 @@ theorem lookupLower_isSome_ops (tbl : List Nat) (dim d W ab nb pb ps c : Nat) :
   · show (lookupElab tbl d W ab nb pb ps c).toBaseCom (lookupAenv tbl) dim
         (lookupEnv d W ab nb pb ps c) 0 = _
     rw [hhead]
-    exact FormalRV.QParamSpec.lower_seq_eq (lookupAenv tbl) (Ca := Com.embedU (BaseUCom.X (0 + c))) rfl hCR
+    exact FormalRV.QParamSpec.lower_seq_eq (lookupAenv tbl)
+      (Ca := Com.embedU (BaseUCom.X (0 + c))) rfl hCR
   · simp only [comOps]
     omega
 
@@ -494,7 +499,8 @@ branches (`demoOut_target_reads_the_table`) — measured through the composed ch
 asserted. -/
 
 /-- The label the guard leaves: it reads the record slot — wire `4 = ctrl + 1` at this
-configuration — and on `1` applies `CZ(3,0)` (a pure phase, invisible on a density) and `X 1`.  The guard wire is `4`, not `addrBase = 0`. -/
+configuration — and on `1` applies `CZ(3,0)` (a pure phase, invisible on a density) and `X 1`.  The
+guard wire is `4`, not `addrBase = 0`. -/
 def demoRelBranch (h : Nat → Bool) : Nat → Bool :=
   if h 4 = true then update h 1 (!(h 1)) else h
 
@@ -553,7 +559,8 @@ theorem demoGuard_on_basis (h : Nat → Bool) :
   by_cases hb : h 4 = true
   · rw [ite_eq_left hb, demoCorr_on_basis, demoRelBranch, ite_eq_left hb]
   · simp only [Bool.not_eq_true] at hb
-    rw [ite_eq_right (by simp [hb]), BaseCom.c_eval_skip, demoRelBranch, ite_eq_right (by simp [hb])]
+    rw [ite_eq_right (by simp [hb]), BaseCom.c_eval_skip, demoRelBranch,
+    ite_eq_right (by simp [hb])]
 
 /-- **Proved — the recorded X-basis release on a basis label: two half-weight branches.**
 `H 1` splits the ancilla, the recording measurement writes the outcome onto wire `4`, and the guard
@@ -584,8 +591,8 @@ theorem demoRelease_on_basis (g : Nat → Bool) :
   rw [hmid, BaseCom.c_eval_add, BaseCom.c_eval_smul, BaseCom.c_eval_smul,
     demoGuard_on_basis, demoGuard_on_basis]
 
-/-- **Proved — the reversible prefix on one address branch.**  `demoPrefix_transports_the_superposition`
-at the indicator of `k`. -/
+/-- **Proved — the reversible prefix on one address branch.**
+`demoPrefix_transports_the_superposition` at the indicator of `k`. -/
 theorem demoPre_on_branch (k : Nat) (hk : k < 2) :
     c_eval demoPreComOLD (pureOf 5 (demoIn k)) = pureOf 5 (demoLab5 (fun _ => false) k) := by
   have hind : ∀ h : Nat → (Nat → Bool),
@@ -822,7 +829,7 @@ theorem pureVec_sum_ne_zero (dim : Nat) (S : Finset Nat) (α : Nat → ℂ) (F :
   rw [show pureVec dim (∑ k ∈ S, α k • f_to_vec dim (F k))
       = (∑ k ∈ S, α k • f_to_vec dim (F k)) * (∑ k ∈ S, α k • f_to_vec dim (F k))ᴴ from rfl,
     Matrix.mul_apply, Fin.sum_univ_one, Matrix.conjTranspose_apply, hcomp] at hentry
-  exact hα (by simpa using! mul_eq_zero.mp hentry)
+  exact hα (by simpa using mul_eq_zero.mp hentry)
 
 /-- **The `2^d` loaded branches carry distinct labels** — because the address band still reads
 `k`. -/
@@ -926,7 +933,7 @@ theorem weighted_pureVec_sum_ne_zero (dim N : Nat) (T : Finset Nat)
   have hpos : 0 < ∑ r ∈ T, (1 / 2 ^ N : ℝ) * Complex.normSq (v r i0 0) := by
     refine Finset.sum_pos'
       (fun r _ => mul_nonneg (by positivity) (Complex.normSq_nonneg _)) ⟨r0, hr0, ?_⟩
-    exact mul_pos (by positivity) (by simpa [Complex.normSq_pos] using! hv)
+    exact mul_pos (by positivity) (by simpa [Complex.normSq_pos] using hv)
   rw [hre] at hpos
   exact lt_irrefl _ hpos
 

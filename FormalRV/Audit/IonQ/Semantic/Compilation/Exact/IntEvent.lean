@@ -14,7 +14,6 @@ integer run exact and leaving no sign (`IqWinInt`, `IqIntEx`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Exact
 
@@ -56,7 +55,6 @@ def IqIntEx (aenv : ArrEnv) (v : String → Nat) : Nat → Nat → Prop
       IqWinInt aenv v m (E / 2 ^ blkPos (iqWid v) (m + 1))
         (iqPt aenv v (m + 1) (E % 2 ^ blkPos (iqWid v) (m + 1)))
 
-set_option maxHeartbeats 4000000 in
 /-- **Good integer windows are exact windows of the model**: on the integer event the first `k`
 windows are exact and leave the integer trajectory's point. -/
 theorem iq_exact_of_int (aenv : ArrEnv) (v : String → Nat) (dim : Nat) [Fact (iqP v).Prime]

@@ -22,9 +22,10 @@ the sparse product law is built here and only the single-site atom is reused.
 
 This is a statement about the logical Pauli algebra only: it says nothing about whether a merge
 correctly measures its operator, which needs the code that this layer does not mention.
-`commutes` presumes each target names a site at most once (a Pauli product, not a word); `wellFormed`
-states this as a separate hypothesis so a caller can see when it is required. Commutation is a `±1`
-question and needs no phases; the Pauli-frame update, which does, is not attempted here.
+`commutes` presumes each target names a site at most once (a Pauli product, not a word);
+`wellFormed` states this as a separate hypothesis so a caller can see when it is required.
+Commutation is a `±1` question and needs no phases; the Pauli-frame update, which does, is not
+attempted here.
 -/
 
 namespace FormalRV.QEC.Kernel.LPauli
@@ -196,9 +197,11 @@ theorem logical_field_is_load_bearing :
 
 /-! ### (e) a mixed product — the `mergeOp` generalisation, exercised.
 
-A single merge measuring `Z̄` on one patch and `X̄` on another was inexpressible before `mergeOp`. -/
+A single merge measuring `Z̄` on one patch and `X̄` on another was inexpressible before
+`mergeOp`. -/
 
-/-- **A mixed merge commutes with a disjoint one**, and anticommutes with one that meets it oddly. -/
+/-- **A mixed merge commutes with a disjoint one**, and anticommutes with one that meets it
+oddly. -/
 theorem mixed_merge_examples :
     commutes [Z 0, X 1] [Z 2, X 3] = true
       ∧ commutes [Z 0, X 1] [Z 1, Z 2] = false := by
@@ -219,8 +222,8 @@ matters. -/
 def magic : Nat := 9
 
 /-- **The two branches anticommute** — measured on the magic patch alone, `Z̄` and `X̄` meet at one
-site with different kinds.  Picking the wrong branch is therefore not a harmless approximation, which
-is why `condMerge` had to keep both. -/
+site with different kinds.  Picking the wrong branch is therefore not a harmless approximation,
+which is why `condMerge` had to keep both. -/
 theorem selective_destruction_branches_anticommute :
     commutes [Z magic] [X magic] = false := by decide
 

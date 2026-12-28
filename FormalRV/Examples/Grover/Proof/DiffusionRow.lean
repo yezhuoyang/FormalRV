@@ -6,9 +6,9 @@ import FormalRV.Examples.Grover.Proof.OracleRow
 This part proves the `groverDiffusion` row: the H band and X band around `mcz`, whose matrix is the
 reflection about the zero word. `xBandCom` and `xbAct` are the X band and its basis permutation,
 `gdMid` the X-masked `mcz`, `gdMat` the whole diffusion matrix, and `gd_sum_identity` the Σ algebra
-behind `grvNegDiffuse`. `groverDiffusion_correct` and `groverDiffusion_correct_n2` prove both arms, and
-`groverDiffusion_row_is_satisfiable` and `grvNegDiffuse_is_not_the_identity` are the anti-vacuity
-controls.
+behind `grvNegDiffuse`. `groverDiffusion_correct` and `groverDiffusion_correct_n2` prove both arms,
+and `groverDiffusion_row_is_satisfiable` and `grvNegDiffuse_is_not_the_identity` are the
+anti-vacuity controls.
 -/
 
 open FormalRV.QParamSpec
@@ -312,7 +312,6 @@ theorem gr_ampSum_value (F : Nat) (c : Ctx) (bd : SExpr) (N : Nat)
   rw [evalF_sum_any, hbd]
   simp only [hcell, ampSum]
 
-set_option maxHeartbeats 1000000 in
 theorem gr_grvNegDiffuse_value (F : Nat) (c : Ctx) (n j : Nat)
     (hn : c.lookupVar "n" = ((n : Nat) : ℂ))
     (hx : c.lookupVar "x" = ((j : Nat) : ℂ)) :
@@ -332,8 +331,8 @@ theorem gr_grvNegDiffuse_value (F : Nat) (c : Ctx) (n j : Nat)
       gr_grvDiffuse_unfold F c1 (SExpr.var "n") (SExpr.var "α") (SExpr.var "x"),
       valN_var grDefs F c1 "x" j hc1x, valN_var grDefs F c1 "n" n hc1n]
   set av2 : ℂ := SExpr.evalF grDefs F c1 (SExpr.var "α") with hav2
-  set c2 : Ctx := { c1 with vars := [("x", ((j:Nat):ℂ)), ("n", ((n:Nat):ℂ)), ("α", av2)] ++ c1.vars }
-    with hc2
+  set c2 : Ctx := { c1 with vars := [("x", ((j:Nat):ℂ)), ("n", ((n:Nat):ℂ)), ("α", av2)] ++
+    c1.vars } with hc2
   have hc2x : c2.lookupVar "x" = ((j:Nat):ℂ) := rfl
   have hc2n : c2.lookupVar "n" = ((n:Nat):ℂ) := rfl
   have hc2a : c2.lookupAmp "α" = c.lookupAmp "α" := rfl
@@ -430,7 +429,6 @@ theorem gd_sum_identity {dim : Nat} (N : Nat) (a : Nat → ℂ)
 
 /-! ## §D11 The row -/
 
-set_option maxHeartbeats 4000000 in
 /-- **The `groverDiffusion` driver.**  Every step that is about the parse — the `∀α`
     binder, the `Σ x < 2ⁿ`, the parsed writer, the `grvNegDiffuse` value chain — is discharged
     here, at an arbitrary `n ≥ 2` and an arbitrary matrix.  A caller owes exactly two facts: the
@@ -461,10 +459,10 @@ theorem groverDiffusion_row_of_matrix (F : Nat) (c : Ctx) (dim n anc : Nat) (C :
       ← finset_range_sum_eq_list, ← finset_range_sum_eq_list]
   have hn' : ∀ j : Nat, ((({ c with amps := ("α", α) :: c.amps } : Ctx).withVar "x"
       ((j : Nat) : ℂ)) : Ctx).lookupVar "n" = ((n : Nat) : ℂ) := fun _ => by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hnc
+    simpa [Ctx.withVar, Ctx.lookupVar] using hnc
   have ha' : ∀ j : Nat, ((({ c with amps := ("α", α) :: c.amps } : Ctx).withVar "x"
       ((j : Nat) : ℂ)) : Ctx).lookupVar "anc" = ((anc : Nat) : ℂ) := fun _ => by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hac
+    simpa [Ctx.withVar, Ctx.lookupVar] using hac
   have hx' : ∀ j : Nat, ((({ c with amps := ("α", α) :: c.amps } : Ctx).withVar "x"
       ((j : Nat) : ℂ)) : Ctx).lookupVar "x" = ((j : Nat) : ℂ) := fun _ => by
     simp [Ctx.withVar, Ctx.lookupVar]
@@ -629,8 +627,8 @@ theorem gd_midSpec_n2 (dim : Nat) (hdim : 2 ≤ dim) :
       rw [h1] at hb
       simp only [Nat.zero_add]
       interval_cases i
-      · simpa using! ha
-      · simpa using! hb
+      · simpa using ha
+      · simpa using hb
     · intro h
       have ha := h 0 (by omega)
       have hb := h 1 (by omega)

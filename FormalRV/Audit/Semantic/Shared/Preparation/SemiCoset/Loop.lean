@@ -15,7 +15,6 @@ superpositions `cosetOut` (`coset_word`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Shared.SemiCoset
 
@@ -23,7 +22,8 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.QParamSpec.QParamSpec.Meaning (forgetRest)
 open FormalRV.QParamSpec.BasisRail (bitWord testBit_bitWord)
-open GEWordContract (word outer_label_word setRegN getRegN testBit_setRegN testBit_getRegN forgetRest_sum')
+open GEWordContract (word outer_label_word setRegN getRegN testBit_setRegN testBit_getRegN
+  forgetRest_sum')
 open GEFullStatePilot (hadS)
 open FormalRV.QParamSpec.Hoare (ComAvoids c_eval_forgetRest_comm loopRecs mem_loopRecs)
 open FormalRV.QParam.ExE (comAsc)
@@ -83,7 +83,8 @@ noncomputable def cosetStep (k : Nat) : BaseCom dim :=
     (cb + k * (2 * nL) + nL)
 
 /-- the preparation: `m` steps -/
-noncomputable def cosetCom (m : Nat) : BaseCom dim := comAsc (cosetStep (dim := dim) zB cB nL ctl N cb) m
+noncomputable def cosetCom (m : Nat) : BaseCom dim :=
+  comAsc (cosetStep (dim := dim) zB cB nL ctl N cb) m
 
 /-- The preparation's wires: register, carries (the top one may be the control) and the record
 band `[cb, cb + 2m·nL)` apart. -/
@@ -152,7 +153,8 @@ theorem cLab_zero {zB nL N : Nat} (F : Nat → Bool) : cLab zB nL N F 0 = F := b
   rw [cLab, Nat.zero_mul, Nat.add_zero, bandUpd_zWord]
 
 theorem zWord_cLab {zB nL N : Nat} (F : Nat → Bool) {j : Nat}
-    (hv : zWord zB nL F + j * N < 2 ^ nL) : zWord zB nL (cLab zB nL N F j) = zWord zB nL F + j * N :=
+    (hv : zWord zB nL F + j * N < 2 ^ nL) :
+    zWord zB nL (cLab zB nL N F j) = zWord zB nL F + j * N :=
   zWord_bandUpd F hv
 
 theorem cLab_step {zB nL N : Nat} (F : Nat → Bool) {j m : Nat} (hv : zWord zB nL F + j * N < 2 ^ nL)
@@ -267,7 +269,8 @@ theorem coset_pair {m : Nat} (Ly : CosetLay dim zB cB nL ctl cb m) (hN : 0 < N)
       congr 1
       refine Finset.sum_congr rfl (fun a _ ↦ Finset.sum_congr rfl (fun b _ ↦ ?_))
       rw [cLab_step F (by omega) a, cLab_step G (by omega) b]
-    simp only [c_eval_smul, c_eval_finset_sum, FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul, forgetRest_sum']
+    simp only [c_eval_smul, c_eval_finset_sum,
+      FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul, forgetRest_sum']
     rw [Finset.sum_congr rfl (fun j hj ↦ Finset.sum_congr rfl (fun j' hj' ↦
       hpair j (Finset.mem_range.mp hj) j' (Finset.mem_range.mp hj')))]
     simp only [sum_range_two_pow_succ]
@@ -300,8 +303,10 @@ theorem bitWord_cLab {dim zB nL N z : Nat} (j : Nat) (hz : z < 2 ^ dim) (hd : zB
   rw [testBit_setRegN]
   by_cases hq : q < dim
   · rw [testBit_bitWord _ _ _ hq, cLab, bandUpd, zWord_testBit]
-  · rw [FormalRV.QParamSpec.BasisRail.testBit_bitWord_high _ _ _ (by omega), ite_eq_right (by omega),
-      Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hz (Nat.pow_le_pow_right (by norm_num) (by omega)))]
+  · rw [FormalRV.QParamSpec.BasisRail.testBit_bitWord_high _ _ _ (by omega),
+      ite_eq_right (by omega),
+      Nat.testBit_eq_false_of_lt
+      (lt_of_lt_of_le hz (Nat.pow_le_pow_right (by norm_num) (by omega)))]
 
 /-- **The semiclassical coset preparation, on words**: on a pair of words whose register value
 is below `N` and whose control, carries and records are clear, `m` steps leave, the records

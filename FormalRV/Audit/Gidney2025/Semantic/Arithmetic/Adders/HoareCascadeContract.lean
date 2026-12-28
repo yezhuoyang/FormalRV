@@ -8,17 +8,16 @@ import FormalRV.QParamSpec.Basis.BasisAct
 # The parsed coherent cascade row at spectator scope
 
 This module proves the parsed coherent `cxCascade` row at spectator scope: the family is
-`Σ z < 2^dim . Σ x < 2^(2*n) . α(z + 2^dim*x)` with `|z⟩_q[0, dim)` first and the two bands after it, so
-every wire is named (`names_all`) and a coherent parent can present its entangled superposition to the row.
-The geometry is derived at the call context (`Geometry`, `geometry_iff`); the circuit action is
-`ccEnc_step_on` (`action`), applied to the whole superposition through `FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map`. `block` is the row on
-every admitted superposition, `call_lower` evaluates the caller's arguments before the cascade lowering, and
+`Σ z < 2^dim . Σ x < 2^(2*n) . α(z + 2^dim*x)` with `|z⟩_q[0, dim)` first and the two bands after
+it, so every wire is named (`names_all`) and a coherent parent can present its entangled
+superposition to the row. The geometry is derived at the call context (`Geometry`, `geometry_iff`);
+the circuit action is `ccEnc_step_on` (`action`), applied to the whole superposition through
+`FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map`. `block` is the row on every admitted
+superposition, `call_lower` evaluates the caller's arguments before the cascade lowering, and
 `parsed_call_contract` binds the contract to the parsed gadget and the evaluated call.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 12000
 
 namespace FormalRV.Audit.Gidney2025.HoareCascadeContract
 
@@ -154,7 +153,8 @@ theorem operand_values (F : Nat) (c : Ctx) (v : String → Nat) (z x : Nat) :
     simpa only [Nat.shiftRight_eq_div_pow] using! valN_shr _ _ _ _ _ _ _ (vx f) (vn f)
   refine ⟨hc _, ht _, AnfFold.bitXor_value_at _ _ (v "n") F _ _ _ _ (vn _) (ht _) (hc _), ?_⟩
   exact evalF_add_nat _ _ _ _ _ _ _ (vz _)
-    (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (vd _)) (vx _))
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (vd _))
+    (vx _))
 
 /-! ### the family as a finite superposition -/
 
@@ -182,11 +182,11 @@ theorem encode_injective (v : String → Nat) (p q : Index) (hp : p ∈ indices 
   have h1 : p.1 = q.1 := by
     have := congrArg (· % 2 ^ v "dim") h
     simpa [encode, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1]
-      using! this
+      using this
   have h2 : p.2 = q.2 := by
     have := congrArg (· / 2 ^ v "dim") h
     simpa [encode, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt hp.1,
-      Nat.div_eq_of_lt hq.1] using! this
+      Nat.div_eq_of_lt hq.1] using this
   exact Prod.ext h1 h2
 
 theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry v)
@@ -319,7 +319,8 @@ theorem block (F : Nat) (c : Ctx) (v : String → Nat) :
     have hwt := cascGateS_ascGate_wellTyped (v "dim") (v "cBase") (v "cStride") (v "tBase")
       (v "tStride") (v "n") h0 h.control_fit h.target_fit (fun i hi ↦ h.separated i i hi hi)
     unfold command
-    rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map _ _ _ _ _ _ (fun x _ y _ ↦ IsPairChannel.gateCom _ _ hwt _ _)]
+    rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map _ _ _ _ _ _
+      (fun x _ y _ ↦ IsPairChannel.gateCom _ _ hwt _ _)]
     apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr
     intro p _
     exact action v h p

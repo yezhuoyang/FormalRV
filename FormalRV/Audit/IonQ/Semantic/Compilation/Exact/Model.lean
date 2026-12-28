@@ -27,7 +27,6 @@ statement about the runs alone; what the model computes is then the business of 
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Exact
 
@@ -205,7 +204,8 @@ theorem iq_first (aenv : ArrEnv) (v : String → Nat) (dim : Nat) (hnb : v "nb" 
     · exact hbits w hw
     · rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hz' (Nat.pow_le_pow_right (by omega)
         (by omega))), firstBits, ite_eq_right (by unfold iqR0 at hdim; omega),
-        ite_eq_right (by unfold iqR0 iqQ at hdim; omega), ite_eq_right (by unfold iqR0 iqQ at hdim; omega),
+        ite_eq_right (by unfold iqR0 iqQ at hdim; omega),
+          ite_eq_right (by unfold iqR0 iqQ at hdim; omega),
         Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hz (Nat.pow_le_pow_right (by omega)
           (by omega)))]
   refine ⟨⟨fun w hw hk ↦ ?_, fun w hw ↦ ?_⟩, ?_, ?_⟩
@@ -223,7 +223,8 @@ theorem iq_first (aenv : ArrEnv) (v : String → Nat) (dim : Nat) (hnb : v "nb" 
     by_cases hi : i < iqQ v
     · rw [decide_eq_true hi, Bool.true_and, firstNx, regVal_testBit 0 _ hi, Nat.zero_add, hall]
       have hc : iqCtl v < iqQ v := by unfold iqCtl iqQ iqXw; omega
-      simp only [firstBits, ite_eq_right (show ¬ (iqQ v ≤ i ∧ i < iqQ v + (2 ^ v "w0" - 1)) by omega),
+      simp only [firstBits, ite_eq_right
+        (show ¬ (iqQ v ≤ i ∧ i < iqQ v + (2 ^ v "w0" - 1)) by omega),
         Nat.testBit_mod_two_pow, decide_eq_true hi, decide_eq_true hc, Bool.true_and]
     · rw [decide_eq_false hi, Bool.false_and, firstNx, Nat.testBit_eq_false_of_lt (lt_of_lt_of_le
         (regVal_lt _ _ _) (Nat.pow_le_pow_right (by omega) (by omega)))]

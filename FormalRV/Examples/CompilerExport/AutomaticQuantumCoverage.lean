@@ -9,7 +9,6 @@ namespace FormalRV.CompilerExportTests.AutomaticQuantumCoverage
 open FormalRV.Compile
 open TranslationValidation
 open GuardComposition.Loop
-set_option maxRecDepth 100000
 set_option maxHeartbeats 8000000
 
 theorem constructed :

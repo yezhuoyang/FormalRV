@@ -5,15 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBack.HoareModAdd
 /-!
 # Lowering of the fourth step's arithmetic prefix
 
-This module defines the actual arithmetic-prefix lowering `command` and its scratch cells `scratch`; `lower`
-shows that the parsed adder-readout and fixup statements lower to `command`. It contains no proof that uses
-callee-body locality, and none of the claims that depended on such proofs; it does not prove the whole-parent
-composition.
+This module defines the actual arithmetic-prefix lowering `command` and its scratch cells `scratch`;
+`lower` shows that the parsed adder-readout and fixup statements lower to `command`. It contains no
+proof that uses callee-body locality, and none of the claims that depended on such proofs; it does
+not prove the whole-parent composition.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4ArithmeticFrame
 

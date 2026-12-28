@@ -9,8 +9,6 @@ namespace FormalRV.CompilerExportTests.ConstructedGuard
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation LocalLowering
 open FormalRV.CompilerArtifactTests.GuardedPreparation (source target)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def cfg : Config := { code := target.codes[0] }
 def ctx := CheckedExecution.sourceContext ({} : Environment)

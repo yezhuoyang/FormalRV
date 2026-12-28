@@ -4,12 +4,13 @@ import FormalRV.Compile.Lowering.Resources.ReservationProducer
 /-!
 # Allocation windows from native leaf admission
 
-This module derives uniform allocation windows from actual native leaf admission: `call_derivation` for a
-checked ordinary call composed with its callee induction hypothesis, `measurement_windows`,
+This module derives uniform allocation windows from actual native leaf admission: `call_derivation`
+for a checked ordinary call composed with its callee induction hypothesis, `measurement_windows`,
 `measurement_derivation`, `measurement_body` and `measurement_producer` for measurements, and
-`preparation_windows` and `rotation_windows`. These results consume the existing symbolic checks, not sampled
-environments or assumed resource windows, and gadget frames are arbitrary. The resulting derivations are
-inputs to the existing composition and producer theorems; no alternative resource semantics is introduced.
+`preparation_windows` and `rotation_windows`. These results consume the existing symbolic checks,
+not sampled environments or assumed resource windows, and gadget frames are arbitrary. The resulting
+derivations are inputs to the existing composition and producer theorems; no alternative resource
+semantics is introduced.
 -/
 
 namespace FormalRV.Compile.NativePlanWindows
@@ -103,7 +104,8 @@ theorem call_derivation (ctx : TargetExecution.Context) (params args) (dataBase)
     Derivation (bases ctx.environment ctx.frame start) tree
       (bases ctx.environment ctx.frame stop) := by
   dsimp only at body
-  rw [call_start, call_finish ctx params args dataBase start widths stop independent accepted] at body
+  rw [call_start, call_finish ctx params args dataBase start widths stop independent
+    accepted] at body
   exact body
 
 #verify_clean call_start
@@ -157,7 +159,8 @@ theorem preparation_windows (width : Nat) (accepted : preparationCheck s width =
     (family : String) :
     Windows (bases env frame s.before.resources) (bases env frame s.after.resources)
       (DynamicFileScope.collect
-        [.preparation species family ((ValidationTraversal.offsetBand frame.logical band).at env)]) := by
+        [.preparation species family
+        ((ValidationTraversal.offsetBand frame.logical band).at env)]) := by
   have checked := accepted
   simp only [preparationCheck, actual, Bool.and_eq_true] at checked
   obtain ⟨lower, upper, _⟩ := preparation_width accepted actual

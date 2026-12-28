@@ -18,8 +18,6 @@ the master label with lane `k` moved (`mlab_move`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 
@@ -49,14 +47,15 @@ variable (L : LaneSys)
 
 /-- lane `k`'s loop-1 valuation -/
 def vk (k : Nat) : String → Nat :=
-  Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update L.v "dlogBase" (L.dl k))
+  Symbolic.Env.update (Symbolic.Env.update
+    (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update L.v "dlogBase" (L.dl k))
     "addrBase" (L.ad k)) "ppBase" (L.pp k)) "tOff" (L.tO k)) "cb" (L.rc k)
 
 theorem vk_ne (k : Nat) (s : String) (h : s ∉ ["dlogBase", "addrBase", "ppBase", "tOff", "cb"]) :
     L.vk k s = L.v s := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
-  simp only [vk, Symbolic.Env.update, ite_eq_right h.1, ite_eq_right h.2.1, ite_eq_right h.2.2.1, ite_eq_right h.2.2.2.1,
-    ite_eq_right h.2.2.2.2]
+  simp only [vk, Symbolic.Env.update, ite_eq_right h.1, ite_eq_right h.2.1, ite_eq_right h.2.2.1,
+    ite_eq_right h.2.2.2.1, ite_eq_right h.2.2.2.2]
 
 @[simp] theorem vk_dlog (k : Nat) : L.vk k "dlogBase" = L.dl k := by simp [vk, Symbolic.Env.update]
 @[simp] theorem vk_addr (k : Nat) : L.vk k "addrBase" = L.ad k := by simp [vk, Symbolic.Env.update]
@@ -104,15 +103,15 @@ variable (L : LaneSys) (tanf : Nat → Nat)
 
 /-- lane `k`'s window label: its loop-1 label at window `jv k`, with the address register holding
 window `jw`'s slice when `cp = some jw` -/
-noncomputable def laneLab (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat → Nat) (cp : Option Nat)
-    (k : Nat) : Nat → Bool :=
+noncomputable def laneLab (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat → Nat)
+    (cp : Option Nat) (k : Nat) : Nat → Bool :=
   match cp with
   | some jw => copyAct (L.vk k) jw (lab (L.vk k) tanf sp (x0 k) y (jv k))
   | none => lab (L.vk k) tanf sp (x0 k) y (jv k)
 
 /-- the master label -/
-noncomputable def mlab (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat → Nat) (cp : Option Nat)
-    (q : Nat) : Bool :=
+noncomputable def mlab (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat → Nat)
+    (cp : Option Nat) (q : Nat) : Bool :=
   if L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m" then y.testBit (q - L.v "expBase")
   else match L.own q with
     | some k => L.laneLab tanf sp x0 y jv cp k q
@@ -156,7 +155,7 @@ theorem copy_addr_reg (k j i : Nat) (hk : k < L.K) (hi : i < width (L.vk k) j) :
 include LG in
 theorem copy_ctrl_exp (k j i : Nat) (hk : k < L.K) (hj : j < L.v "W1")
     (hi : i < width (L.vk k) j) : L.Exp (L.v "expBase" + j * L.v "w1" + 1 * i) := by
-  have := slice_bound (L.vk k) j (LG.geo k hk) (by simpa using! hj)
+  have := slice_bound (L.vk k) j (LG.geo k hk) (by simpa using hj)
   simp only [LaneSys.vk_w1, LaneSys.vk_m] at this
   unfold LaneSys.Exp
   constructor <;> omega
@@ -174,7 +173,7 @@ theorem laneLab_off (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat �
     show copyAct (L.vk k) jw _ q = _
     unfold copyAct
     rw [cascActS_off _ _ _ _ _ _ q (fun i hi h ↦ hr (h ▸ by
-      simpa using! copy_addr_reg L k jw i hk hi))]
+      simpa using copy_addr_reg L k jw i hk hi))]
     exact lab_off L tanf k sp _ _ _ q hr he
 
 include LG in
@@ -191,12 +190,12 @@ theorem laneLab_on (sp sp' : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Na
     unfold copyAct
     by_cases ht : ∃ i, i < width (L.vk k) jw ∧ q = L.vk k "addrBase" + 1 * i
     · obtain ⟨i, hi, rfl⟩ := ht
-      have hsep := copy_sep (L.vk k) (LG.geo k hk) jw (by simpa using! hj)
+      have hsep := copy_sep (L.vk k) (LG.geo k hk) jw (by simpa using hj)
       rw [cascActS_at _ _ _ _ _ _ i hi hsep (copy_inj (L.vk k) jw),
         cascActS_at _ _ _ _ _ _ i hi hsep (copy_inj (L.vk k) jw),
-        lab_on L tanf k sp sp' _ _ _ _ (Or.inl (by simpa using! copy_addr_reg L k jw i hk hi)),
+        lab_on L tanf k sp sp' _ _ _ _ (Or.inl (by simpa using copy_addr_reg L k jw i hk hi)),
         lab_on L tanf k sp sp' _ _ _ (L.vk k "expBase" + jw * L.vk k "w1" + 1 * i)
-          (Or.inr (by simpa using! copy_ctrl_exp L LG k jw i hk hj hi))]
+          (Or.inr (by simpa using copy_ctrl_exp L LG k jw i hk hj hi))]
     · push Not at ht
       rw [cascActS_off _ _ _ _ _ _ q (fun i hi ↦ ht i hi),
         cascActS_off _ _ _ _ _ _ q (fun i hi ↦ ht i hi)]
@@ -220,7 +219,7 @@ theorem laneLab_exp (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat �
     show copyAct (L.vk k) jw _ q = _
     unfold copyAct
     rw [cascActS_off _ _ _ _ _ _ q (fun i hi h ↦ hr (h ▸ by
-      simpa using! copy_addr_reg L k jw i hk hi))]
+      simpa using copy_addr_reg L k jw i hk hi))]
     exact hlab
 
 include LG in
@@ -260,7 +259,8 @@ theorem mlab_move (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat →
     rw [ite_eq_right (show ¬ (L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m") from he), hown]
   · rw [laneLab_off L LG tanf _ x0 y _ cp hcp k q hk hr he]
     unfold LaneSys.mlab
-    rw [ite_eq_right (show ¬ (L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m") from he), ite_eq_right (show ¬ (L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m") from he)]
+    rw [ite_eq_right (show ¬ (L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m") from he),
+      ite_eq_right (show ¬ (L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m") from he)]
     match h : L.own q with
     | none => rfl
     | some k' =>

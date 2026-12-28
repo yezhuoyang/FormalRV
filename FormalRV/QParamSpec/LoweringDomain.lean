@@ -7,12 +7,12 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Domain of the canonical lowering and totality of the cost walk
 
-This module characterizes the circuits that `Circ.toBaseCom` lowers. It shows that the syntactic guard
-`comReady` alone does not imply a lowering (`comReady_does_not_imply_lowering`) and that `ctrlFree` is
-the missing conjunct (`toBaseCom_isSome_of_comReady_ctrlFree`), and presents the domain by introduction
-rules (`lower_X`, `lower_seq`, `lower_ctrl`, `lower_forRange`), with `call` and `prim` never lowering. It
-then proves that the cost walk is total on every lowerable circuit (`CostTotalOnLowerable`,
-`costN?_isSome_of_lowers`, `cost_is_total_on_lowerable`).
+This module characterizes the circuits that `Circ.toBaseCom` lowers. It shows that the syntactic
+guard `comReady` alone does not imply a lowering (`comReady_does_not_imply_lowering`) and that
+`ctrlFree` is the missing conjunct (`toBaseCom_isSome_of_comReady_ctrlFree`), and presents the
+domain by introduction rules (`lower_X`, `lower_seq`, `lower_ctrl`, `lower_forRange`), with `call`
+and `prim` never lowering. It then proves that the cost walk is total on every lowerable circuit
+(`CostTotalOnLowerable`, `costN?_isSome_of_lowers`, `cost_is_total_on_lowerable`).
 -/
 
 set_option autoImplicit false
@@ -68,9 +68,9 @@ constructors and otherwise recurses or returns `true`; `FormalRV.QParam.isGround
 outright.  ∀ circuit, ∀ `aenv`, ∀ `env`.
 
 This is what makes `GadgetSpec.loopsLive` dischargeable — and, read the other way, it is the
-proof that the field is vacuous as the record states it (`FormalRV/Examples/DJ/GadgetSpec.lean` §9 finding 1):
-`loopsLive`'s subject is `elabAt … prog`, elaboration unrolls every `forRange` into a `.seq`
-chain, and this lemma then hands back `true` with no reference to any trip count. A lane must
+proof that the field is vacuous as the record states it (`FormalRV/Examples/DJ/GadgetSpec.lean` §9
+finding 1): `loopsLive`'s subject is `elabAt … prog`, elaboration unrolls every `forRange` into a
+`.seq` chain, and this lemma then hands back `true` with no reference to any trip count. A lane must
 also carry the guard on the source (`DJObligations.loopsLiveSource`) for it to mean anything. -/
 theorem loopsRun_of_isGround :
     ∀ (c : Circ), FormalRV.QParam.isGround c = true →
@@ -93,16 +93,16 @@ theorem loopsRun_of_isGround :
       exact fun _ _ ↦ ih hb aenv _
   | cif _ b ih =>
       intro h aenv env
-      exact ih ((by simpa [FormalRV.QParam.isGround] using! h : _ ∧ _).2) aenv env
+      exact ih ((by simpa [FormalRV.QParam.isGround] using h : _ ∧ _).2) aenv env
   | ctrl _ b ih =>
       intro h aenv env
-      exact ih ((by simpa [FormalRV.QParam.isGround] using! h : _ ∧ _).2) aenv env
+      exact ih ((by simpa [FormalRV.QParam.isGround] using h : _ ∧ _).2) aenv env
   | embed _ b ih =>
       intro h aenv env
-      exact ih ((by simpa [FormalRV.QParam.isGround] using! h : _ ∧ _).2) aenv env
+      exact ih ((by simpa [FormalRV.QParam.isGround] using h : _ ∧ _).2) aenv env
   | seq a b iha ihb =>
       intro h aenv env
-      have h' := Bool.and_eq_true_iff.mp (by simpa [FormalRV.QParam.isGround] using! h)
+      have h' := Bool.and_eq_true_iff.mp (by simpa [FormalRV.QParam.isGround] using h)
       simp only [loopsRun, iha h'.1 aenv env, ihb h'.2 aenv env, Bool.and_self]
 
 /-! ## §1b. What the syntactic guards actually guarantee — a design finding, and a repair
@@ -113,12 +113,13 @@ supposed to certify.  **Almost nothing in the tree relates them to each other, o
 the name asserts.**  `loopsRun_of_isGround` above is one of the few, and it did not exist until
 this lane needed it.
 
-**And one of the names is false.**  `Circ.comReady`'s docstring (`FormalRV/Shor/Program/GateLangLower.lean`)
-reads *"the fragment `toBaseCom` accepts: anything except an un-inlined `call`, an unresolved
-`inv`, or a `prim`"*.  That enumeration is incomplete, and the two theorems below prove it: the
-`.ctrl` arm has a fourth refusal that `comReady` does not see.  A lane that reads the docstring and
-concludes "`comReady` ⟹ the lowering succeeds" is reasoning from a claim the code does not make —
-and it is exactly the claim `GadgetSpec.lowers` needs.
+**And one of the names is false.**  `Circ.comReady`'s docstring
+(`FormalRV/Shor/Program/GateLangLower.lean`) reads *"the fragment `toBaseCom` accepts: anything
+except an un-inlined `call`, an unresolved `inv`, or a `prim`"*.  That enumeration is incomplete,
+and the two theorems below prove it: the `.ctrl` arm has a fourth refusal that `comReady` does not
+see.  A lane that reads the docstring and concludes "`comReady` ⟹ the lowering succeeds" is
+reasoning from a claim the code does not make — and it is exactly the claim `GadgetSpec.lowers`
+needs.
 
 The repair is to extend `comReady`, not to add a guard.  `GateLangLower.lean` is in the frozen
 program layer, so the missing conjunct is carried here as `ctrlFree` and marked for merging.  This
@@ -128,11 +129,12 @@ is a completion of an existing guard, not a tenth one. -/
     opens; it is not a new guard, it is the fourth arm of an existing one.
 
     **The controlled-phase arm is not an exception — it is the fragment's actual boundary.**
-    `Circ.toBaseCom` has a dedicated arm for `.ctrl q (.Rz t k)` (`FormalRV/Shor/Program/GateLangLower.lean`, the
-    ABC-decomposed `CRz`) which emits a single `Com.embedU` and never consults `Com.control?` —
-    so it can never refuse.  Returning `false` on every `.ctrl` would make
-    `toBaseCom_isSome_of_comReady_ctrlFree` inapplicable to every program containing a controlled
-    phase — i.e. to `mcz`, and therefore to §2 Grover, since `Circ.Z q = Rz q 0`. -/
+    `Circ.toBaseCom` has a dedicated arm for `.ctrl q (.Rz t k)`
+    (`FormalRV/Shor/Program/GateLangLower.lean`, the ABC-decomposed `CRz`) which emits a single
+    `Com.embedU` and never consults `Com.control?` — so it can never refuse.  Returning `false` on
+    every `.ctrl` would make `toBaseCom_isSome_of_comReady_ctrlFree` inapplicable to every program
+    containing a controlled phase — i.e. to `mcz`, and therefore to §2 Grover, since
+    `Circ.Z q = Rz q 0`. -/
 def ctrlFree : Circ → Bool
   | .ctrl _ (.Rz _ _) => true
   | .ctrl _ _ => false
@@ -231,7 +233,7 @@ theorem toBaseCom_isSome_of_comReady_ctrlFree {dim : Nat} (aenv : ArrEnv) :
   | cif cq b ih =>
       intro h1 h2 env off
       obtain ⟨b', hb⟩ := Option.isSome_iff_exists.mp
-        (ih (by simpa [Circ.comReady] using! h1) (by simpa [ctrlFree] using! h2) env off)
+        (ih (by simpa [Circ.comReady] using h1) (by simpa [ctrlFree] using h2) env off)
       -- The guard index is the record index and is not shifted by `off`
       -- (`GateLangLower.lean`'s `.cif` arm reads `c.eval env aenv`, matching `Circ.runAt`'s
       -- `rd s.c (c.eval env aenv)`).
@@ -241,20 +243,20 @@ theorem toBaseCom_isSome_of_comReady_ctrlFree {dim : Nat} (aenv : ArrEnv) :
       rw [hb]; rfl
   | embed o b ih =>
       intro h1 h2 env off
-      exact ih (by simpa [Circ.comReady] using! h1) (by simpa [ctrlFree] using! h2) env _
+      exact ih (by simpa [Circ.comReady] using h1) (by simpa [ctrlFree] using h2) env _
   | ite p a b iha ihb =>
       intro h1 h2 env off
-      have c1 := Bool.and_eq_true_iff.mp (by simpa [Circ.comReady] using! h1)
-      have c2 := Bool.and_eq_true_iff.mp (by simpa [ctrlFree] using! h2)
+      have c1 := Bool.and_eq_true_iff.mp (by simpa [Circ.comReady] using h1)
+      have c2 := Bool.and_eq_true_iff.mp (by simpa [ctrlFree] using h2)
       show (if p.eval env aenv then a.toBaseCom aenv dim env off
             else b.toBaseCom aenv dim env off).isSome = true
       cases p.eval env aenv
-      · simpa using! ihb c1.2 c2.2 env off
-      · simpa using! iha c1.1 c2.1 env off
+      · simpa using ihb c1.2 c2.2 env off
+      · simpa using iha c1.1 c2.1 env off
   | seq a b iha ihb =>
       intro h1 h2 env off
-      have c1 := Bool.and_eq_true_iff.mp (by simpa [Circ.comReady] using! h1)
-      have c2 := Bool.and_eq_true_iff.mp (by simpa [ctrlFree] using! h2)
+      have c1 := Bool.and_eq_true_iff.mp (by simpa [Circ.comReady] using h1)
+      have c2 := Bool.and_eq_true_iff.mp (by simpa [ctrlFree] using h2)
       obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp (iha c1.1 c2.1 env off)
       obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp (ihb c1.2 c2.2 env off)
       show (match a.toBaseCom aenv dim env off, b.toBaseCom aenv dim env off with
@@ -264,22 +266,22 @@ theorem toBaseCom_isSome_of_comReady_ctrlFree {dim : Nat} (aenv : ArrEnv) :
   | forRange v lo hi b ih =>
       intro h1 h2 env off
       exact foldl_useq_isSome _
-        (fun k => ih (by simpa [Circ.comReady] using! h1) (by simpa [ctrlFree] using! h2) _ off) _
+        (fun k => ih (by simpa [Circ.comReady] using h1) (by simpa [ctrlFree] using h2) _ off) _
         (some Com.cskip) rfl
   | forRangeH v lo hi b ih =>
       intro h1 h2 env off
       exact foldr_useq_isSome _
-        (fun k => ih (by simpa [Circ.comReady] using! h1) (by simpa [ctrlFree] using! h2) _ off) _
+        (fun k => ih (by simpa [Circ.comReady] using h1) (by simpa [ctrlFree] using h2) _ off) _
   | forRangeDown v hi b ih =>
       intro h1 h2 env off
       exact foldl_useq_isSome _
-        (fun k => ih (by simpa [Circ.comReady] using! h1) (by simpa [ctrlFree] using! h2) _ off) _
+        (fun k => ih (by simpa [Circ.comReady] using h1) (by simpa [ctrlFree] using h2) _ off) _
         (some Com.cskip) rfl
   -- a record parity lowers over an admitted body (`comReady` is `Circ.parBody` there), whose
   --   lowering is one unitary leaf at every trip.
   | cifPar v n c q b _ =>
       intro h1 _ env off
-      have hpb : Circ.parBody b = true := by simpa [Circ.comReady] using! h1
+      have hpb : Circ.parBody b = true := by simpa [Circ.comReady] using h1
       show (match Circ.parBody b with | false => none | true => _).isSome = true
       rw [hpb]
       refine foldl_useq_isSome _ (fun k => ?_) _ (some Com.cskip) rfl
@@ -358,8 +360,8 @@ theorem lower_ite {p : GPred} {a b : Circ} {env : VarEnv} {off : Nat}
   show (if p.eval env aenv then a.toBaseCom aenv dim env off
         else b.toBaseCom aenv dim env off).isSome = true
   cases p.eval env aenv
-  · simpa using! hb
-  · simpa using! ha
+  · simpa using hb
+  · simpa using ha
 
 /-- **The control rule — and its side condition is the point.**
 
@@ -478,12 +480,13 @@ standard discipline is the opposite one —
 That preservation lemma is the missing piece and is proved below.  It also says what `ctrlFree` is
 really for: not "exclude quantum control", but **the body of a control must itself be
 control-free**.  Nested control is multi-control, a different compilation problem, and in this
-development it is correctly a gadget (`mcz` in `FormalRV/QParamSpec/Oracles.lean` builds it from `CCX` chains
-and ancillas) rather than a compiler feature. -/
+development it is correctly a gadget (`mcz` in `FormalRV/QParamSpec/Oracles.lean` builds it from
+`CCX` chains and ancillas) rather than a compiler feature. -/
 
 /-- The `CRz` arm's control-introduction, in isolation.  `.ctrl q (.Rz t k)` compiles to one
-    `Com.embedU` whose support is exactly `{off+q, off+t}` (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so freshness
-    on the source wires `[q, t]` is already the per-leaf test `Com.control?` performs.
+    `Com.embedU` whose support is exactly `{off+q, off+t}` (`Circ.toBaseCom` in
+    `FormalRV/Shor/Program/GateLangLower.lean`), so freshness on the source wires `[q, t]` is
+    already the per-leaf test `Com.control?` performs.
 
     Kept as a named lemma rather than inlined into the induction below: the case split there is on
     a constructor whose fields are inaccessible, and binding them by position is exactly the kind
@@ -523,19 +526,19 @@ theorem control?_isSome_of_fresh :
       intro _ _ _ env off C hC w hw
       cases Option.some.inj hC
       rw [Com.control?_embedU_of_not_mem _ _
-        (by simpa [BaseUCom.X] using! hw _ (by simp [Circ.wires]))]
+        (by simpa [BaseUCom.X] using hw _ (by simp [Circ.wires]))]
       rfl
   | H q =>
       intro _ _ _ env off C hC w hw
       cases Option.some.inj hC
       rw [Com.control?_embedU_of_not_mem _ _
-        (by simpa [BaseUCom.H] using! hw _ (by simp [Circ.wires]))]
+        (by simpa [BaseUCom.H] using hw _ (by simp [Circ.wires]))]
       rfl
   | Rz q k =>
       intro _ _ _ env off C hC w hw
       cases Option.some.inj hC
       rw [Com.control?_embedU_of_not_mem _ _
-        (by simpa [BaseUCom.Rz] using! hw _ (by simp [Circ.wires]))]
+        (by simpa [BaseUCom.Rz] using hw _ (by simp [Circ.wires]))]
       rfl
   | CX a b =>
       intro _ _ _ env off C hC w hw
@@ -574,9 +577,10 @@ theorem control?_isSome_of_fresh :
   | cifPar _ _ _ _ _ _ => intro _ h; exact absurd h (by simp [FormalRV.QParam.unitaryFrag])
   | embed o b ih =>
       intro hg hu hcf env off C hC w hw
-      refine ih (by simpa [FormalRV.QParam.isGround] using!
-                    (Bool.and_eq_true_iff.mp (by simpa [FormalRV.QParam.isGround] using! hg)).2)
-        (by simpa [FormalRV.QParam.unitaryFrag] using! hu) (by simpa [ctrlFree] using! hcf) env _ C hC w ?_
+      refine ih (by simpa [FormalRV.QParam.isGround] using
+                    (Bool.and_eq_true_iff.mp (by simpa [FormalRV.QParam.isGround] using hg)).2)
+        (by simpa [FormalRV.QParam.unitaryFrag] using hu) (by simpa [ctrlFree] using hcf) env _
+          C hC w ?_
       intro u hu2
       have hmem : o.eval env aenv + u ∈ (Circ.embed o b).wires env aenv := by
         show o.eval env aenv + u ∈ (b.wires env aenv).map (fun v => o.eval env aenv + v)
@@ -585,9 +589,9 @@ theorem control?_isSome_of_fresh :
       omega
   | seq a b iha ihb =>
       intro hg hu hcf env off C hC w hw
-      have g2 := Bool.and_eq_true_iff.mp (by simpa [FormalRV.QParam.isGround] using! hg)
-      have u2 := Bool.and_eq_true_iff.mp (by simpa [FormalRV.QParam.unitaryFrag] using! hu)
-      have f2 := Bool.and_eq_true_iff.mp (by simpa [ctrlFree] using! hcf)
+      have g2 := Bool.and_eq_true_iff.mp (by simpa [FormalRV.QParam.isGround] using hg)
+      have u2 := Bool.and_eq_true_iff.mp (by simpa [FormalRV.QParam.unitaryFrag] using hu)
+      have f2 := Bool.and_eq_true_iff.mp (by simpa [ctrlFree] using hcf)
       cases ha : a.toBaseCom aenv dim env off with
       | none =>
           exfalso
@@ -625,8 +629,8 @@ theorem control?_isSome_of_fresh :
     obligation, which is where the spec norm puts preconditions. -/
 theorem lower_ctrl_of_fresh {q : GExpr} {b : Circ} {env : VarEnv} {off : Nat}
     (hnotRz : ∀ t k : GExpr, b ≠ Circ.Rz t k)
-    (hg : FormalRV.QParam.isGround b = true) (hu : FormalRV.QParam.unitaryFrag b = true) (hcf : ctrlFree b = true)
-    (hfresh : ∀ u, u ∈ b.wires env aenv → q.eval env aenv ≠ u)
+    (hg : FormalRV.QParam.isGround b = true) (hu : FormalRV.QParam.unitaryFrag b = true)
+    (hcf : ctrlFree b = true) (hfresh : ∀ u, u ∈ b.wires env aenv → q.eval env aenv ≠ u)
     (hb : (b.toBaseCom aenv dim env off).isSome = true) :
     ((Circ.ctrl q b).toBaseCom aenv dim env off).isSome = true := by
   obtain ⟨C, hC⟩ := Option.isSome_iff_exists.mp hb
@@ -725,7 +729,8 @@ theorem measFree_of_control? (w : Nat) :
 
 /-- The general `.ctrl` lowering arm, inverted — for a body that is not the special controlled-phase
     shape.  `Circ.toBaseCom` matches `.ctrl q (.Rz t k)` before `.ctrl q b`, so recovering the
-    general equation needs the same `cases b` discharge `lower_ctrl` uses in the forward direction. -/
+    general equation needs the same `cases b` discharge `lower_ctrl` uses in the forward
+    direction. -/
 theorem ctrl_body_lowers {q : GExpr} {b : Circ} {env : VarEnv} {off : Nat} {C : BaseCom dim}
     (hnotRz : ∀ t k : GExpr, b ≠ Circ.Rz t k)
     (hC : (Circ.ctrl q b).toBaseCom aenv dim env off = some C) :
@@ -746,10 +751,10 @@ theorem ctrl_body_lowers {q : GExpr} {b : Circ} {env : VarEnv} {off : Nat} {C : 
 /-! #### The two fold shapes.
 
 `Circ.costN?` folds left for all three loop constructors.  `Circ.toBaseCom` folds left for
-`forRange`/`forRangeDown` and right for `forRangeH` (head-first association, `Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).
-So the transfer needs one inversion lemma per lowering shape — "the fold produced a term, therefore
-every cell produced one, and measurement-freeness of the result reaches every cell" — plus one
-totality lemma for the cost shape. -/
+`forRange`/`forRangeDown` and right for `forRangeH` (head-first association, `Circ.toBaseCom` in
+`FormalRV/Shor/Program/GateLangLower.lean`). So the transfer needs one inversion lemma per lowering
+shape — "the fold produced a term, therefore every cell produced one, and measurement-freeness of
+the result reaches every cell" — plus one totality lemma for the cost shape. -/
 
 /-- The lowering's left-fold step, named so the inversion lemmas can talk about it. -/
 private def useqL (F : Nat → Option (BaseCom dim)) :
@@ -1052,7 +1057,7 @@ theorem costN?_isSome_of_lowers :
       obtain ⟨Ck, hCk, hm⟩ :=
         (foldl_useqL_pieces (fun k => bd.toBaseCom aenv dim ((v, lo.eval env aenv + k) :: env) off)
           (List.range (hi.eval env aenv - lo.eval env aenv)) (some Com.cskip) C hC).2 k (by
-            simpa using! ‹k ∈ List.range (hi.eval env aenv - lo.eval env aenv)›)
+            simpa using ‹k ∈ List.range (hi.eval env aenv - lo.eval env aenv)›)
       exact ih n ((v, lo.eval env aenv + k) :: env) off Ck hCk (hn.imp id hm)
   | forRangeH v lo hi bd ih =>
       intro n env off C hC hn
@@ -1061,7 +1066,7 @@ theorem costN?_isSome_of_lowers :
       obtain ⟨Ck, hCk, hm⟩ :=
         foldr_useqR_pieces (fun k => bd.toBaseCom aenv dim ((v, lo.eval env aenv + k) :: env) off)
           (List.range (hi.eval env aenv - lo.eval env aenv)) (some Com.cskip) C hC k
-          (by simpa using! ‹k ∈ List.range (hi.eval env aenv - lo.eval env aenv)›)
+          (by simpa using ‹k ∈ List.range (hi.eval env aenv - lo.eval env aenv)›)
       exact ih n ((v, lo.eval env aenv + k) :: env) off Ck hCk (hn.imp id hm)
   | forRangeDown v hi bd ih =>
       intro n env off C hC hn
@@ -1070,7 +1075,7 @@ theorem costN?_isSome_of_lowers :
       obtain ⟨Ck, hCk, hm⟩ :=
         (foldl_useqL_pieces (fun k => bd.toBaseCom aenv dim ((v, k) :: env) off)
           ((List.range (hi.eval env aenv)).reverse) (some Com.cskip) C hC).2 k
-          (by simpa using! ‹k ∈ (List.range (hi.eval env aenv)).reverse›)
+          (by simpa using ‹k ∈ (List.range (hi.eval env aenv)).reverse›)
       exact ih n ((v, k) :: env) off Ck hCk (hn.imp id hm)
 
 /-- A term the compiler accepts has a cost.

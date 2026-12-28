@@ -7,15 +7,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.ReadoutRow
 /-!
 # Statements 7-8 of `ge2021Ideal`: the two measuring rows
 
-This module proves `top_meas`, the two measuring statements of `ge2021Ideal` on the retained state. Each
-measuring call enters through its per-word row and its command's well-formedness only. On any positive
-state with clear copy band and record bands, the exponent records after both statements read the exponent
-band's distribution before them, the exponent band and the scratch cells end clear, and the trace is
-kept.
+This module proves `top_meas`, the two measuring statements of `ge2021Ideal` on the retained state.
+Each measuring call enters through its per-word row and its command's well-formedness only. On any
+positive state with clear copy band and record bands, the exponent records after both statements
+read the exponent band's distribution before them, the exponent band and the scratch cells end
+clear, and the trace is kept.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `ge2021Ideal`, statements 7-8: the two measuring rows on the retained state
 

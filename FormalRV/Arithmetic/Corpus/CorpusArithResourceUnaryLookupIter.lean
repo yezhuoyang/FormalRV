@@ -6,24 +6,25 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
 
 This module prices the rows of `UnaryLookup/unarylookup.prog` with a nonzero `clifford` line,
 `ulAddrFlips`, `ulWordCnots`, `ulIteration` and `ulMultiIteration`, over the env `ulG` bound in
-`CorpusArithResourceUnaryLookup`. `ulAddrFlips` flips the wires where `v` is clear, so its `clifford`
-is `w − popc(w, v)`: `sum_bitmask_zeros` pairs the clear-bit count with `sum_bitmask`, and `popcN_le`
-gives the `popc(w, v) ≤ w` side condition that the spec-side subtraction needs. Both bitmask loops
-read bit `(w−1)−k`, which `Finset.sum_range_reflect` turns back into the forward sum, and
-`ulWordCnots` reads its mask from the table entry `T[tOff + v]`, so it is stated over a non-empty
-`ArrEnv` and `Ctx.lookupArr`. `ulIteration_cost` composes five calls by `cost_seq`, and
-`ulMultiIteration_cost` sums its `k`-dependent call cell with `CostCallLoop.cost_call_forRange_sum_env`
-at fuel `F + 14`, with `v_mi_gen` and `sum_map_range_eq_finset_sum` on the spec side; each row has a
-`_specCostOK` and a `_refutes_a_wrong_clifford` control.
+`CorpusArithResourceUnaryLookup`. `ulAddrFlips` flips the wires where `v` is clear, so its
+`clifford` is `w − popc(w, v)`: `sum_bitmask_zeros` pairs the clear-bit count with `sum_bitmask`,
+and `popcN_le` gives the `popc(w, v) ≤ w` side condition that the spec-side subtraction needs. Both
+bitmask loops read bit `(w−1)−k`, which `Finset.sum_range_reflect` turns back into the forward sum,
+and `ulWordCnots` reads its mask from the table entry `T[tOff + v]`, so it is stated over a
+non-empty `ArrEnv` and `Ctx.lookupArr`. `ulIteration_cost` composes five calls by `cost_seq`, and
+`ulMultiIteration_cost` sums its `k`-dependent call cell with
+`CostCallLoop.cost_call_forRange_sum_env` at fuel `F + 14`, with `v_mi_gen` and
+`sum_map_range_eq_finset_sum` on the spec side; each row has a `_specCostOK` and a
+`_refutes_a_wrong_clifford` control.
 
-The four prefix-ladder rows (`clifford = 0`) are in `CorpusArithResourceUnaryLookup`. The bitmask loops
-read the address most-significant-first. `GPred` has no negation, so the `.prog`'s guard
+The four prefix-ladder rows (`clifford = 0`) are in `CorpusArithResourceUnaryLookup`. The bitmask
+loops read the address most-significant-first. `GPred` has no negation, so the `.prog`'s guard
 `(v >> ((w-1)-k)) % 2 = 0` parses as `GPred.testBit` with the branches swapped (`skip` on the true
 branch). `specCostOK` constrains five keys (toffoli, t, clifford, rot, meas); `ops` and `qubits` are
 not checked. §6 pins the parametric costs at the points `Circ.cost?` was run at, with popcounts that
-include both extremes. The `.prog` is not a Lake dependency, so after editing `unarylookup.prog` this
-file's text must change, or the `rfl`-pinned parses keep the old text. The file uses no `sorry`,
-`axiom` or `native_decide`.
+include both extremes. The `.prog` is not a Lake dependency, so after editing `unarylookup.prog`
+this file's text must change, or the `rfl`-pinned parses keep the old text. The file uses no
+`sorry`, `axiom` or `native_decide`.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -38,7 +39,8 @@ namespace FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter
 
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookup (ulG ulD ulCasc_cost ulUnc_cost)
 open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popcBody popc_value_gen)
-open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum)
+open FormalRV.QParamSpec.BasisCostAlgebra
+  (popcN popcN_succ sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum)
 /-! ## §1 The zero-bit sum, and `popcN ≤ m` — without a new induction
 
 `Grover.sum_bitmask` counts set bits.  `ulAddrFlips` counts clear ones.  Rather than write a
@@ -754,11 +756,11 @@ theorem v_mi_gen (de : DefEnv)
         = (((2*(W - popcN j W) + popcN (TV j) WD : Nat)) : ℂ) := by
     intro j _
     have hw2 : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "w" = ((W : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hw
+      simpa [Ctx.withVar, Ctx.lookupVar] using hw
     have hwd2 : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "W" = ((WD : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hwd
+      simpa [Ctx.withVar, Ctx.lookupVar] using hwd
     have hto2 : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TO : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hto
+      simpa [Ctx.withVar, Ctx.lookupVar] using hto
     have hv2 : (c.withVar "v" ((j : ℕ) : ℂ)).lookupVar "v" = ((j : ℕ) : ℂ) := by
       simp [Ctx.withVar, Ctx.lookupVar]
     have hTc2 : (c.withVar "v" ((j : ℕ) : ℂ)).lookupArr "T" (TO + j) = ((TV j : ℕ) : ℂ) := by

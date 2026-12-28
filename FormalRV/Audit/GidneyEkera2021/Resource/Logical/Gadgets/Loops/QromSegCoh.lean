@@ -41,10 +41,10 @@ recursion depth — and then proved by induction on `d` with `f` generalised.  N
 because the induction is the recursion; `elabAt`'s own `call` rule is the peel.
 
 The six is measured, not chosen.  One level of the body spends `call`(1) + `ite`(1) + seven `seq`s,
-and the two recursive calls sit at `+10` and `+8` above the residual fuel `h`.  So the deeper call is
-reached at `f + 6·(d−1) + 14` — the induction hypothesis at the same `f` — while the shallower one is
-reached at `f + 6·d + 10 = (f+2) + 6·(d−1) + 14`, the hypothesis at `f + 2`.  Generalising `f` inside
-the induction is what makes both instantiations legal, and it is the whole trick.
+and the two recursive calls sit at `+10` and `+8` above the residual fuel `h`.  So the deeper call
+is reached at `f + 6·(d−1) + 14` — the induction hypothesis at the same `f` — while the shallower
+one is reached at `f + 6·d + 10 = (f+2) + 6·(d−1) + 14`, the hypothesis at `f + 2`.  Generalising
+`f` inside the induction is what makes both instantiations legal, and it is the whole trick.
 
 ## What the tree actually costs, and why the array-Σ is not a second problem
 
@@ -175,7 +175,6 @@ def qromCost (Wv tOff : Nat) (tb : Nat → Nat) (base dv : Nat) : Cost :=
   { t := 7 * (2 ^ dv - 1), toff := 2 ^ dv - 1,
     cliff := 7 * (2 ^ dv - 1) + qromLeafSum Wv tOff tb base dv, meas := 2 ^ dv - 1 }
 
-set_option maxHeartbeats 1000000 in
 /-- **The leaf.**  The `resource` line indexes bits by `j`, the circuit by `W − 1 − j`;
 `Finset.sum_range_reflect` is the whole of the reconciliation. -/
 theorem qrom_leaf_cost {aenv : ArrEnv} (tb : Nat → Nat)
@@ -218,7 +217,6 @@ theorem qrom_leaf_cost {aenv : ArrEnv} (tb : Nat → Nat)
     Nat.add_zero, popW]
   exact Finset.sum_range_reflect (fun j => if (tb (tOff + base)).testBit j then 1 else 0) Wv
 
-set_option maxHeartbeats 1000000 in
 /-- **The internal node**, at abstract sub-call costs.  The fuel offsets `+10` and `+8` are the
 measured positions of the two recursive calls inside the body; every other summand is `rfl`. -/
 theorem qrom_node_cost {aenv : ArrEnv} (h : Nat) (eenv lenv : VarEnv)
@@ -245,7 +243,8 @@ theorem qrom_node_cost {aenv : ArrEnv} (h : Nat) (eenv lenv : VarEnv)
   simp only [qromSub]
   rw [show h + 13 = h + 12 + 1 from rfl, FormalRV.QParam.elab_ite, hpred]
   simp only [ite_true]
-  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ t := 7, toff := 1 } : Cost)) rfl
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
+    (x := ({ t := 7, toff := 1 } : Cost)) rfl
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := c1) hc1
       (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl
         (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := c2) hc2
@@ -275,7 +274,6 @@ theorem qromLeafSum_succ (Wv tOff : Nat) (tb : Nat → Nat) (base dv : Nat) :
   have he : tOff + base + (2 ^ dv + a) = tOff + (base + 2 ^ dv) + a := by omega
   rw [he]
 
-set_option maxHeartbeats 1000000 in
 /-- **The recursive column's circuit half, at every `d`.**  The fuel is `f + 6·d + 14` and
 `f` is generalised inside the induction — that pair is exactly what §10.4 said could not be had. -/
 theorem unaryQROM_elab_cost {aenv : ArrEnv} (tb : Nat → Nat)
@@ -452,7 +450,6 @@ theorem measQROM_value (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
   exact evalF_sub_nat geDefs 63 c1 _ _ (2 ^ dv) 1 Nat.one_le_two_pow
     (evalF_pow_two_var geDefs 63 c1 "d" dv l1) (evalF_lit_any geDefs 63 c1 1)
 
-set_option maxHeartbeats 1000000 in
 /-- **The array-Σ, two levels deep, over a `T` read.**  Same recipe as §13's `czMasked_value`;
 the extra `.app` level and the three-term index `tOff + base + a` are the only differences. -/
 theorem cliffQROM_value (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :

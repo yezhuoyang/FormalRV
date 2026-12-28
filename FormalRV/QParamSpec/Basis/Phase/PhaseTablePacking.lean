@@ -6,12 +6,13 @@ import Mathlib.Tactic
 /-!
 # Packed algebraic-normal-form coefficients of the phase table
 
-The source phase table packs algebraic-normal-form coefficients into natural-number words. This module
-connects that representation to the existing finite-set inversion theorem: `mem_bitIndices_iff_testBit`,
-`bitIndices_subset_range_iff`, `sum_range_bitsets` and `bitIndices_subset_iff` relate bit indices to
-subsets, `range_coefficient_eq_anf` and `range_anf_evaluation` recover the truth bits from the subset
-coefficients, and `packed_testBit_iff` shows that packing bit coefficients introduces no carries. It
-introduces no circuit or probability semantics.
+The source phase table packs algebraic-normal-form coefficients into natural-number words. This
+module connects that representation to the existing finite-set inversion theorem:
+`mem_bitIndices_iff_testBit`, `bitIndices_subset_range_iff`, `sum_range_bitsets` and
+`bitIndices_subset_iff` relate bit indices to subsets, `range_coefficient_eq_anf` and
+`range_anf_evaluation` recover the truth bits from the subset coefficients, and `packed_testBit_iff`
+shows that packing bit coefficients introduces no carries. It introduces no circuit or probability
+semantics.
 -/
 
 set_option autoImplicit false
@@ -32,7 +33,7 @@ theorem mem_bitIndices_iff_testBit (n j : Nat) :
     | succ j =>
       simpa only [Nat.bitIndices_bit_false, Nat.bitIndices_bit_true, List.mem_cons,
         List.mem_map, Nat.testBit_bit_succ, Nat.succ_ne_zero, false_or,
-        Nat.add_one_inj, exists_eq_right] using! ih j
+        Nat.add_one_inj, exists_eq_right] using ih j
 
 theorem bitIndices_subset_range_iff (n w : Nat) :
     equivBitIndices n ⊆ range w ↔ n < 2 ^ w := by
@@ -58,7 +59,7 @@ theorem sum_range_bitsets {M : Type*} [AddCommMonoid M] (w : Nat)
     refine ⟨equivBitIndices.symm s, ?_, by simp⟩
     apply mem_range.mpr
     apply (bitIndices_subset_range_iff _ w).mp
-    simpa using! mem_powerset.mp hs
+    simpa using mem_powerset.mp hs
   · intros
     rfl
 

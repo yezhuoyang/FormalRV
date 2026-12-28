@@ -4,17 +4,17 @@ import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.LoadedAddColumn
 /-!
 # Runway resource column: the loaded lookup-addition with a folded window
 
-This module proves the runway resource column of `gLaRwAtLoaded` (`gLaRwAtLoaded_rw_R_count_parsed_holds`),
-on the windows the multiplication uses: it copies the exponent window (`copyWindowTo`) and the multiplicand
-window of the folded register (`geCopyFoldedWindow`), runs the unchanged `gLaRunwayAt`, and uncopies
-(`laRwCost`). Its `clifford` line is `2·wExp + 2·min(wMul, vwWidth − k·wMul) + cliffLookupAdd(…)`.
+This module proves the runway resource column of `gLaRwAtLoaded`
+(`gLaRwAtLoaded_rw_R_count_parsed_holds`), on the windows the multiplication uses: it copies the
+exponent window (`copyWindowTo`) and the multiplicand window of the folded register
+(`geCopyFoldedWindow`), runs the unchanged `gLaRunwayAt`, and uncopies (`laRwCost`). Its `clifford`
+line is `2·wExp + 2·min(wMul, vwWidth − k·wMul) + cliffLookupAdd(…)`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.LoadedAddColumn`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Resource column: the loaded lookup-addition with a folded multiplicand window
 
@@ -61,7 +61,6 @@ theorem gLaRwAtLoaded_rw_defines :
           (.var "eBase") (.var "eWin") (.var "k") (.var "ctrl") (.var "tOff") (.var "cb") :=
   ⟨_, rfl, rfl, rfl⟩
 
-set_option maxHeartbeats 2000000 in
 theorem gLaRwAtLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (weE wmE WE bE gE pE sbE tbE obE azE ebE ewE mE kE ctE toE cbE : GExpr)
     (m : MapExpr) (hm : m.isId = true) (tT : Nat → Nat)

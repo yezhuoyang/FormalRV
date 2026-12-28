@@ -4,19 +4,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 /-!
 # Coherent gUnloop3Round row from its callees' parsed rows
 
-This module proves the coherent `gUnloop3Round` row at the lowered round, from its callees' parsed rows:
-HalfA's and HalfB's coherent rows (`rowA_members`, `rowB_members`), the vent's full-register row
-(`rowV_members`) and the swap's full-register row (its pair action and bit facts, `hS`/`hT`, supplied by the
-installed `HoareSwapFullRow`). The prime and generator are the context's tables (`T.At c`); `2 ≤ pAt(i)` and
-Fermat come from the row's `requires` (`round_num`). `rd_blockAt`, `rd_block` and `rd_source_row` are the row
-at one binder context, over its parsed binders, and at the lowered round.
+This module proves the coherent `gUnloop3Round` row at the lowered round, from its callees' parsed
+rows: HalfA's and HalfB's coherent rows (`rowA_members`, `rowB_members`), the vent's full-register
+row (`rowV_members`) and the swap's full-register row (its pair action and bit facts, `hS`/`hT`,
+supplied by the installed `HoareSwapFullRow`). The prime and generator are the context's tables
+(`T.At c`); `2 ≤ pAt(i)` and Fermat come from the row's `requires` (`round_num`). `rd_blockAt`,
+`rd_block` and `rd_source_row` are the row at one binder context, over its parsed binders, and at
+the lowered round.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -65,7 +63,7 @@ theorem halfBCtx_values (c : Ctx) (w : String → Nat) (hv : ∀ s, c.lookupVar 
   by_cases h2 : s = "cb"
   · subst s; simp [halfBCtx, Ctx.withVar, Ctx.lookupVar, vb_cb]
   rw [vb_ne w ms s h2 h1]
-  simpa [halfBCtx, Ctx.withVar, Ctx.lookupVar, h1, h2, Ne.symm h1, Ne.symm h2] using! hv s
+  simpa [halfBCtx, Ctx.withVar, Ctx.lookupVar, h1, h2, Ne.symm h1, Ne.symm h2] using hv s
 
 /-- The coherent `gUnloop3Round` row at one binder context. -/
 theorem rd_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)

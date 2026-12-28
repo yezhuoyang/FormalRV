@@ -3,28 +3,30 @@ import FormalRV.QParamSpecSys.Core.Spec
 /-!
 # Parallelism model of a system schedule
 
-This module states, over the text of a `.sysprog` alone, that its schedule could not have been tighter.
-It reads each line as a task (`Task`, with resource axes `Res`), derives dependences (`depBetween`,
-`releaseOf`) and the seeded background of idle extraction, and defines feasibility against all other
-tasks (`fitsAt`, `scheduleFeasible`) and tightness, under which no instruction could start earlier
-(`tightAt`, `scheduleTight`). It builds tasks region by region (`regionsOf`, `loopRegionsOf`) and gives
-the file-level verdicts (`scheduleReport`, `scheduleTightFile`, `scheduleWitness`).
+This module states, over the text of a `.sysprog` alone, that its schedule could not have been
+tighter. It reads each line as a task (`Task`, with resource axes `Res`), derives dependences
+(`depBetween`, `releaseOf`) and the seeded background of idle extraction, and defines feasibility
+against all other tasks (`fitsAt`, `scheduleFeasible`) and tightness, under which no instruction
+could start earlier (`tightAt`, `scheduleTight`). It builds tasks region by region (`regionsOf`,
+`loopRegionsOf`) and gives the file-level verdicts (`scheduleReport`, `scheduleTightFile`,
+`scheduleWitness`).
 
-A `.sysprog` records where each instruction was placed, not how, so "the emitter ran list scheduling"
-is not a property of the artifact. The obligation is stated over the text: an instruction starts at
-the release time of its dependences, or every instant in between was infeasible. `tightAt` re-derives
-the dependence graph and the resource load from the parse and never consults the scheduler, so an
-emitted listing and a hand-written one are held to the same condition.
+A `.sysprog` records where each instruction was placed, not how, so "the emitter ran list
+scheduling" is not a property of the artifact. The obligation is stated over the text: an
+instruction starts at the release time of its dependences, or every instant in between was
+infeasible. `tightAt` re-derives the dependence graph and the resource load from the parse and never
+consults the scheduler, so an emitted listing and a hand-written one are held to the same condition.
 
 Tightness is local: it is the classical active-schedule ("no left shift") condition, that no node
-could start earlier while every other node stays fixed. It does not say the makespan is minimal, since
-an earlier greedy choice can consume the axis a later critical node needed.
+could start earlier while every other node stays fixed. It does not say the makespan is minimal,
+since an earlier greedy choice can consume the axis a later critical node needed.
 
 Three details keep the predicate from holding of everything. A task is not counted in its own load
 (`others`); otherwise the site test compares a task with itself, feasibility fails for every op that
-names a qubit, and tightness holds vacuously. The load is tested over the whole window, since another task may start inside
-`[t, t+dur)` (`fitsAt` sweeps the breakpoints). `capOf` returns `none` for an axis the machine block
-declares no ceiling for, so that axis can never block a task; `unboundedAxes` counts such axes.
+names a qubit, and tightness holds vacuously. The load is tested over the whole window, since
+another task may start inside `[t, t+dur)` (`fitsAt` sweeps the breakpoints). `capOf` returns `none`
+for an axis the machine block declares no ceiling for, so that axis can never block a task;
+`unboundedAxes` counts such axes.
 -/
 
 namespace FormalRV.QParamSpecSys
@@ -45,10 +47,10 @@ the wrong reason.  There is no index arithmetic anywhere in this file.
 
 `qubits` is deliberately absent.  A qubit's lifetime runs `alloc_ancilla` → `consumes`, spanning
 many windows, so it is not an instantaneous additive weight and `loadAt` cannot express it.
-`peakLive ≤ machine.qubits` remains a separate `machineFits` column, checked post-hoc.  The direction
-matters: removing an axis removes possible blocking witnesses, so tightness becomes harder to
-satisfy, never easier — safe here, and not safe for feasibility, which is why `machineFits` is still
-required alongside. -/
+`peakLive ≤ machine.qubits` remains a separate `machineFits` column, checked post-hoc.  The
+direction matters: removing an axis removes possible blocking witnesses, so tightness becomes harder
+to satisfy, never easier — safe here, and not safe for feasibility, which is why `machineFits` is
+still required alongside. -/
 inductive Res where
   | gates | routes | decoders | factories | bandwidth
   deriving DecidableEq, Repr
@@ -176,7 +178,8 @@ def releaseOf (P : SysParams) (ts : List Task) (b : Task) : Nat :=
     | none          => acc) 0
 
 /-- The defect counter.  Record WAW/war edges, which the single-assignment discipline says cannot
-exist.  A non-zero count is a bug in the EMITTER's band allocation, reported rather than absorbed. -/
+exist.  A non-zero count is a bug in the EMITTER's band allocation, reported rather than
+absorbed. -/
 def wawEdges (ts : List Task) : Nat :=
   (ts.flatMap (fun b => ts.filter (fun a =>
     a.idx < b.idx && (b.writes.any (fun w => a.writes.any (bandsOverlap w))
@@ -222,7 +225,8 @@ def noBackground : Res → Nat := fun _ => 0
 
 /-- **`b` is excluded from its own load.**  Without this line the site conjunct compares `b`
 against itself and `scheduleFeasible` is identically false on every op that names a qubit; the
-demand is also double-counted.  One line, and it is the difference between a check and a constant. -/
+demand is also double-counted.  One line, and it is the difference between a check and a
+constant. -/
 def others (ts : List Task) (b : Task) : List Task := ts.filter (fun a => a.idx != b.idx)
 
 /-- Total demand on one axis at instant `u`, background included. -/
@@ -306,8 +310,9 @@ def scheduleTight (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
 /-- **The negative control's instrument: push one instruction later.**
 
 A tightness predicate that holds of everything is worthless, and the control that used to prove this
-one could fail — "it refuses the shipped serial corpus" — **expired the moment the scheduler landed**.
-The corpus is tight now, so a check pinned against its slackness proves nothing about the check.
+one could fail — "it refuses the shipped serial corpus" — **expired the moment the scheduler
+landed**. The corpus is tight now, so a check pinned against its slackness proves nothing about the
+check.
 
 This is the replacement, and it cannot expire: take the schedule as shipped, delay one instruction,
 and the predicate must refuse it.  It is a property of `tightAt`, not of the artifact, so it stays a
@@ -334,8 +339,8 @@ def slackOps (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
 def unfitOps (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
     (ts : List Task) : List (Nat × Nat × Nat) :=
   let bks := breaks ts
-  (ts.filter (fun b => !(decide (releaseOf P ts b ≤ b.start) && fitsAtB bg cap bks ts b b.start))).map
-    (fun b => (b.idx, releaseOf P ts b, b.start))
+  (ts.filter (fun b => !(decide (releaseOf P ts b ≤ b.start) &&
+    fitsAtB bg cap bks ts b b.start))).map (fun b => (b.idx, releaseOf P ts b, b.start))
 
 
 /-! ## §7. Building the tasks — one region at a time. -/
@@ -346,8 +351,8 @@ namespace Sched
 
 This is a **superset** of what `occsOf` uses, deliberately, and the direction is load-bearing.
 `occsOf` (`Spec.lean`) maps `qubits` alone; disjointness on supersets implies it on subsets, so a
-schedule this file calls feasible is one `siteExclusive` also accepts.  It is not "the same predicate
-reused" and must not be documented as such. -/
+schedule this file calls feasible is one `siteExclusive` also accepts.  It is not "the same
+predicate reused" and must not be documented as such. -/
 def siteKeys (env : String → Nat) (o : SysOp) : List SiteKey :=
   (operandKeysAt env o ++ o.consumes.flatMap (siteKeysAt env 1)).eraseDups
 
@@ -552,7 +557,8 @@ def rebaseTasks (ts : List Task) : List Task :=
   ts.map (fun t => { t with start := t.start - base })
 
 /-- The companion: calls this region could not resolve.  A non-empty list means `tasksOfRegion`
-silently dropped work, and every verdict computed from it is about a smaller program than the text. -/
+silently dropped work, and every verdict computed from it is about a smaller program than the
+text. -/
 def unresolvedCallsOf (G : List SysGadget) (p : SysProg) : List String :=
   (Sched.stmtsOf p).filterMap (fun st =>
     match st with

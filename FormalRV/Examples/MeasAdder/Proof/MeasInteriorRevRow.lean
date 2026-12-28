@@ -159,8 +159,9 @@ theorem ma_vMInt_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
 
 /-! ### §14c The reading calculus — `proj w dim v * σ = σ`, transported
 
-`Grover.ZeroAt` is this at `v = false` and `FormalRV.Examples.MeasAdder.Ancilla.OneAt` at `v = true`; the row needs
-it at an arbitrary bit, on every wire of a `3*i+5`-wide band, so it is stated once over `v`. -/
+`Grover.ZeroAt` is this at `v = false` and `FormalRV.Examples.MeasAdder.Ancilla.OneAt` at
+`v = true`; the row needs it at an arbitrary bit, on every wire of a `3*i+5`-wide band, so it is
+stated once over `v`. -/
 
 /-- a gate that does not touch `w` carries the reading. -/
 theorem rd_embedU_fresh (dim w : Nat) (v : Bool) (u : BaseUCom dim)
@@ -171,9 +172,10 @@ theorem rd_embedU_fresh (dim w : Nat) (v : Bool) (u : BaseUCom dim)
     (FormalRV.SQIRPort.pad_u_comm_uc_eval_of_fresh w u hfr _) ρ h
 
 /-- **`proj w` commutes with a `controlled_Rz` at *every* wire, including its target.**
-    `FormalRV.Examples.Grover.Spec.proj_comm_controlled_Rz` carries `q ≠ ct` and therefore cannot see the target wire —
-    which is the one this gadget's `CZ(3*i, 3*i+1)` fixup needs.  Both matrices are diagonal in the
-    computational basis (each scales `f_to_vec f` by a scalar), and scalars commute. -/
+    `FormalRV.Examples.Grover.Spec.proj_comm_controlled_Rz` carries `q ≠ ct` and therefore cannot
+    see the target wire — which is the one this gadget's `CZ(3*i, 3*i+1)` fixup needs.  Both
+    matrices are diagonal in the computational basis (each scales `f_to_vec f` by a scalar), and
+    scalars commute. -/
 theorem rd_proj_comm_crz (dim w cq ct : Nat) (hw : w < dim) (hcq : cq < dim) (hct : ct < dim)
     (hne : cq ≠ ct) (v : Bool) (lam : ℝ) :
     BaseUCom.proj w dim v * uc_eval (BaseUCom.controlled_Rz cq ct lam : BaseUCom dim)
@@ -290,9 +292,9 @@ theorem rd_rel (dim Q0 Q1 A CB w : Nat) (v : Bool) (lam : ℝ)
     (fun σ hσ => rd_fix dim Q0 Q1 A w v lam hw hQ0 hQ1 hQ01 hwA σ hσ)
     (fun _ hσ => hσ) _ h1
 
-/-- **The carry wire is released.**  `FormalRV.Examples.MeasAdder.Ancilla.zeroAt_release_cell` verbatim; the
-    only thing this row owes is that this fixup clears a `|1⟩` carry, which is `X(A)` at the end
-    with three carry-fresh gates before it. -/
+/-- **The carry wire is released.**  `FormalRV.Examples.MeasAdder.Ancilla.zeroAt_release_cell`
+    verbatim; the only thing this row owes is that this fixup clears a `|1⟩` carry, which is `X(A)`
+    at the end with three carry-fresh gates before it. -/
 theorem rd_rel_carry (dim Q0 Q1 A CB : Nat) (lam : ℝ)
     (hA : A < dim) (hQ0 : Q0 < dim) (hQ1 : Q1 < dim) (hQ01 : Q0 ≠ Q1)
     (hAQ1 : A ≠ Q1) (hACB : A ≠ CB)
@@ -358,7 +360,6 @@ theorem mIntRev_lower (dim off I CB : Nat) :
 
 /-! ### §14h The row -/
 
-set_option maxHeartbeats 1000000 in
 theorem gidneyMeasInteriorRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
     (hIc : c.lookupVar "i" = (I : ℂ)) (hI1 : 1 ≤ I) (hdim : 3*I+5 ≤ dim)
     (hCB : 3*I+5 ≤ CB) (hCBd : CB < dim) :
@@ -374,7 +375,7 @@ theorem gidneyMeasInteriorRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
   set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
   -- `i` and `cb` are gadget parameters, not spec binders: they survive `withVar "x"`.
   have hli : cc.lookupVar "i" = (I : ℂ) := by
-    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hIc
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hIc
   have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
   have hvi : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "i") = (I : ℂ) :=
     fun f => valN_var _ _ _ _ _ hli
@@ -487,7 +488,7 @@ theorem gidneyMeasInteriorRev_meets_its_spec (F : Nat) (c : Ctx) (dim I CB : Nat
     specTriple maGidneyMeasInteriorRevReq maDefs (F+8) c dim C := by
   rw [mIntRev_lower] at hC
   cases hC
-  simpa using! gidneyMeasInteriorRev_correct F c dim I CB hIc hI1 hdim hCB hCBd
+  simpa using gidneyMeasInteriorRev_correct F c dim I CB hIc hI1 hdim hCB hCBd
 
 /-! ### §14i Anti-vacuity — the witness, and why `i = 1` is not degenerate
 

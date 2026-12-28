@@ -4,15 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2PostF
 /-!
 # Footprint of the A2 parsed output writer
 
-The parsed output writer keeps the two spectator slices, declared data and the persistent record, omitting
-exactly the local scratch interval. `source_shape` writes the output as `prepend spectator` applied to the
-common step writer, tensored with the record; `scratchEnd` is the end of the scratch interval, and
-`writer_mem` characterises the named wires as those below `dim` and outside `[cb, cb + recordCount v)`.
+The parsed output writer keeps the two spectator slices, declared data and the persistent record,
+omitting exactly the local scratch interval. `source_shape` writes the output as `prepend spectator`
+applied to the common step writer, tensored with the record; `scratchEnd` is the end of the scratch
+interval, and `writer_mem` characterises the named wires as those below `dim` and outside
+`[cb, cb + recordCount v)`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2PostWriter
 
@@ -87,7 +86,7 @@ theorem state_before (v : String → Nat) (h : StepLayout v) (x y ad b : Nat) :
     Bool.false_eq_true, ite_false, Nat.one_mul] at hm
   rcases hm with (rfl | ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩)) |
     (((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩)
-  all_goals simp only [Prod.fst, ModAddBackRow.flagW]
+  all_goals simp only [ModAddBackRow.flagW]
   all_goals omega
 
 theorem common_before (F : Nat) (c : Ctx) (v : String → Nat)

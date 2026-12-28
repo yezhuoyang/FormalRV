@@ -3,9 +3,9 @@ import FormalRV.Compile.Lowering.Scoped.Control.ScopedControlContext
 /-!
 # Decoding of retained scoped control syntax
 
-This module decodes retained scoped control syntax independently of allocation admission: `Lowered.decoding`
-gives the decoding and `Lowered.expands` shows the target expansion succeeds, with `pack_spine`, `pack_move`
-and `normalized` as the syntactic steps.
+This module decodes retained scoped control syntax independently of allocation admission:
+`Lowered.decoding` gives the decoding and `Lowered.expands` shows the target expansion succeeds,
+with `pack_spine`, `pack_move` and `normalized` as the syntactic steps.
 -/
 
 namespace FormalRV.Compile.ScopedControlLowering

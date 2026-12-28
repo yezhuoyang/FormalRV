@@ -45,7 +45,7 @@ theorem prepared_classical {given : Band × SExpr} {b : SpecBlock} {de : DefEnv}
   have hp := row.2 (PreparedState de fuel c dim pre) ⟨pre, ha, rfl⟩
   obtain ⟨post, he, _⟩ := hp.1
   rw [ha, he]
-  simpa only [he] using! hp.2.2.2
+  simpa only [he] using hp.2.2.2
 
 theorem preparedColumn_classical {given : Band × SExpr} {b : SpecBlock} {de : DefEnv}
     {fuel : Nat} {c : Ctx} {dim : Nat} {C : BaseCom dim}

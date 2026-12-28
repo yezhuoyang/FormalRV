@@ -9,10 +9,10 @@ classical, including its correlations with every retained data wire. This module
 invariant, `ClassicalAt`, through the dephasing channel; it does not change any compiler or channel
 semantics. It proves closure lemmas (`classical_add`, `classical_dephase`,
 `recorded_measurement_classical`, `conditional_classical`) and the marginal results
-`frameClosed_on_classical`, `conditional_retained_marginal` and `conditional_retained_marginal_of_fresh`.
-These theorems do not assert the all-input `FrameClosedOn` contract when a coherent guarding wire is
-retained: `unconditional_identity_rejected` shows that without a classical-input invariant even identity
-child junk dephases a retained wire.
+`frameClosed_on_classical`, `conditional_retained_marginal` and
+`conditional_retained_marginal_of_fresh`. These theorems do not assert the all-input `FrameClosedOn`
+contract when a coherent guarding wire is retained: `unconditional_identity_rejected` shows that
+without a classical-input invariant even identity child junk dephases a retained wire.
 -/
 
 set_option autoImplicit false
@@ -45,7 +45,7 @@ theorem classical_add {dim r : Nat} {ρ σ : DensityMat dim}
 
 theorem classical_dephase (dim r : Nat) (ρ : DensityMat dim) :
     ClassicalAt dim r (dephaseOn dim r ρ) := by
-  simpa only [dephaseOn, BaseUCom.proj_conjTranspose] using!
+  simpa only [dephaseOn, BaseUCom.proj_conjTranspose] using
     classical_add (classical_of_supported (suppAt_of_proj dim r true ρ))
       (classical_of_supported (suppAt_of_proj dim r false ρ))
 
@@ -57,7 +57,7 @@ theorem recorded_measurement_classical (dim q r : Nat) (hr : r < dim) (hqr : q �
   have ht := suppAt_flip_ft hr (suppAt_proj_other hqr true hρ)
   have hf := suppAt_proj_other hqr false hρ
   simpa only [MeasurementCapsule.command, c_eval, BaseUCom.proj_conjTranspose,
-    uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose] using!
+    uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose] using
     classical_add (classical_of_supported ht) (classical_of_supported hf)
 
 /-- Commands that avoid a record preserve the classical invariant established by measurement. -/
@@ -73,7 +73,7 @@ theorem conditional_classical {dim r : Nat} {Cs : BaseCom dim}
     (hlocal : ResourceLocal (BaseUCom.proj r dim true) (c_eval Cs))
     (ρ : DensityMat dim) :
     ClassicalAt dim r (c_eval (Com.meas r Cs Com.cskip) ρ) := by
-  simpa only [c_eval, BaseUCom.proj_conjTranspose] using!
+  simpa only [c_eval, BaseUCom.proj_conjTranspose] using
     classical_add
       (classical_of_supported (support_of_local hlocal (suppAt_of_proj dim r true ρ)))
       (classical_of_supported (suppAt_of_proj dim r false ρ))
@@ -105,7 +105,7 @@ theorem frameClosed_on_classical {dim r : Nat} {data clean : List Nat}
       BaseUCom.proj r dim false * ρ * BaseUCom.proj r dim false) = _
   rw [forgetRest_add, hJ _ hp, ← forgetRest_add]
   exact congrArg (forgetRest dim (restWires dim data))
-    (by simpa only [ClassicalAt, dephaseOn, BaseUCom.proj_conjTranspose] using! hclass)
+    (by simpa only [ClassicalAt, dephaseOn, BaseUCom.proj_conjTranspose] using hclass)
 
 /-- An exact child certificate gives equality of the complete retained marginal for the
 actual conditional commands. Only child correctness and structural source freshness are

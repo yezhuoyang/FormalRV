@@ -4,10 +4,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Inne
 /-!
 # Branch-weight and packed-reading handoff between inner iterations
 
-This module proves the exact branch-weight and packed-reading handoff for successive inner iterations.
-`weight` is the branch weight, and `selected_target_succ` shows that the next selected family has exactly one
-more factor of one half in density weight; `records` lists the saved records, placed by `records_fit` and
-`records_outside`.
+This module proves the exact branch-weight and packed-reading handoff for successive inner
+iterations. `weight` is the branch weight, and `selected_target_succ` shows that the next selected
+family has exactly one more factor of one half in density weight; `records` lists the saved records,
+placed by `records_fit` and `records_outside`.
 -/
 
 set_option autoImplicit false
@@ -39,7 +39,8 @@ theorem selected_target_succ (T : Tables) (Q : Nat) (c : Ctx) (v : String → Na
       weight (k + 1) • superOf (v "dim") S
         (evolve T Q c v j S x r a f (k + 1) (m + 2 ^ k * n.val)).1
         (evolve T Q c v j S x r a f (k + 1) (m + 2 ^ k * n.val)).2 := by
-  rw [evolve, FormalRV.Audit.Gidney2025.HoareCompareCoherent.pack_mod k m n.val hm, reading_high k m n.val hm]
+  rw [evolve, FormalRV.Audit.Gidney2025.HoareCompareCoherent.pack_mod k m n.val hm,
+    reading_high k m n.val hm]
   simp only [selectedTarget, smul_smul, weight, pow_succ]
 
 def records (v : String → Nat) (j k : Nat) : List Nat :=

@@ -14,14 +14,13 @@ import Mathlib.Data.Int.Star
 The registers after `m` windows are the runway register states `physT` (`qpeRegs`), window by window
 (`qpeRegs_succ`). All `nE` bits read, the branch amplitude is the inverse-QFT coefficient on the
 runway family (`semiAmp_iqft`: per register, the semiclassical stages multiply to the coherent
-ladder's entry). So the probability that the records read `v` (`qpe_band_read`) is the same fibre sum
-over the register pairs as the probability that an exponent band reads `v` after an inverse QFT
+ladder's entry). So the probability that the records read `v` (`qpe_band_read`) is the same fibre
+sum over the register pairs as the probability that an exponent band reads `v` after an inverse QFT
 (`ge_band_read`). `GidneyEkera2021/Semantic/Readout/Semiclassical/Reference` reads that band against
 GE2021's parsed inverse QFT and bounds the recoverable outcome (`qpe_records_read_ge`, `qpe_bound`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
@@ -252,7 +251,8 @@ theorem qpe_band_read {dim : Nat} (LY : QPELayout p1 p2 PL xw wE R0 nE) (hK : K 
         (∑ r ∈ Finset.range (2 ^ nE), qpePhi dim K p1 p2 PL xw wE R0 nE regsF Pcm nA nE r *
           (qpePhi dim K p1 p2 PL xw wE R0 nE regsF Pcm nA nE r)ᴴ) =
       ∑ z : Fin (2 ^ PL * 2 ^ PL), ((Complex.normSq (∑ x ∈ ixSet Pcm nE,
-        (if regCode PL (regsF x) = z.val then (1 : ℂ) else 0) * semiAmp Pcm nA nE v x) : ℝ) : ℂ) := by
+        (if regCode PL (regsF x) = z.val then (1 : ℂ) else 0) * semiAmp Pcm nA nE v x) : ℝ) :
+        ℂ) := by
   classical
   have hws : ∀ w ∈ (List.range nE).map (fun j ↦ R0 + j), w < dim := by
     intro w hw

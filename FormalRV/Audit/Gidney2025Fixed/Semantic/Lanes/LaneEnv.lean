@@ -11,7 +11,6 @@ in the lane program.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
@@ -29,11 +28,14 @@ def g25Names : List String :=
   ["gidneyAddNoCarry", "gidneyForward", "gidneyForwardProp", "gidneyFirst", "gidneyInterior",
     "gidneyLast", "finalCxCascade", "gidneyMeasInteriorRev", "gidneyMeasFirstRev", "gGradientPrep",
     "gQftStage", "gQftMeasure", "gLoop1", "gLoop2Step", "gLoop2", "gUnloop2Step", "gUnloop2",
-    "gLoop3Step", "gLoop3", "gLoop4Step", "gLoop4", "gUnloop3Step", "gUnloop3HalfA", "gUnloop3HalfB",
+    "gLoop3Step", "gLoop3", "gLoop4Step", "gLoop4", "gUnloop3Step", "gUnloop3HalfA",
+      "gUnloop3HalfB",
     "gUnloop3Round", "gUnloop3Rounds", "gUnloop3", "mxDescending", "mzDescending", "lookupPP",
-    "ventCorrectAt", "gidneyModAddSub", "gidneyModAddBack", "gidneyModAddBackRec", "gidneyAddMeasured",
+    "ventCorrectAt", "gidneyModAddSub", "gidneyModAddBack", "gidneyModAddBackRec",
+      "gidneyAddMeasured",
     "gidneyMeasReverse", "gidneyMeasLastRev", "prepMaskedP", "prepConst", "conditionalAddPNC",
-    "addConstMeasured", "addConstNoCarry", "gidneyCompare", "cxCascade", "scatterBand", "powerProduct",
+    "addConstMeasured", "addConstNoCarry", "gidneyCompare", "cxCascade", "scatterBand",
+      "powerProduct",
     "powerProductRelease", "accYSwapG", "tailAfterPrimes"]
 
 theorem g25Names_find : ∀ n ∈ g25Names, GadgetEnv.find lGadgets n = GadgetEnv.find gGadgets n := by

@@ -3,14 +3,14 @@ import FormalRV.Examples.Lookup.SegCohD2
 /-!
 # The `unaryQROMCoh` row of `Lookup.prog` at `d = 2`
 
-This module states the `unaryQROMCoh` row at `d = 2` against the real lowering. The gadget's body is one call to
-`unaryQROMSegCoh`, and at this point the two elaborate to the same term (`lkCoh_elab_is_lkSeg_elab`,
-`lkCohC_is_lkSegC`), with the same wires and the sibling's assertions at `u = 1` (`cohInVec_eq`,
-`cohOutVec_eq`). So the row follows from the sibling row for every channel (`lkCoh_row_at_d2_of_lkSeg_row`),
-from a bounded run (`lkCoh_row_at_d2_of_run_bounded`) or from a residual (`lkCoh_row_at_d2_of_residual`,
-`lkCoh_row_at_d2_of_shared_residual`); each theorem names its hypothesis. It also proves that the point
-satisfies the gadget's `requires` and that the binder fits its band (`lkCoh_requires_holds_at_d2`,
-`lkCoh_binder_fits_its_band`).
+This module states the `unaryQROMCoh` row at `d = 2` against the real lowering. The gadget's body is
+one call to `unaryQROMSegCoh`, and at this point the two elaborate to the same term
+(`lkCoh_elab_is_lkSeg_elab`, `lkCohC_is_lkSegC`), with the same wires and the sibling's assertions
+at `u = 1` (`cohInVec_eq`, `cohOutVec_eq`). So the row follows from the sibling row for every
+channel (`lkCoh_row_at_d2_of_lkSeg_row`), from a bounded run (`lkCoh_row_at_d2_of_run_bounded`) or
+from a residual (`lkCoh_row_at_d2_of_residual`, `lkCoh_row_at_d2_of_shared_residual`); each theorem
+names its hypothesis. It also proves that the point satisfies the gadget's `requires` and that the
+binder fits its band (`lkCoh_requires_holds_at_d2`, `lkCoh_binder_fits_its_band`).
 
 ## Scope
 
@@ -35,7 +35,6 @@ open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.unusedSimpArgs false
 set_option maxHeartbeats 4000000
 set_option maxRecDepth 800000
 
@@ -168,7 +167,8 @@ noncomputable def cohOutVec (jy : Nat) (g : ℕ → ℂ) : Matrix (Fin (2 ^ 10))
 the `ensures` does not name, and it is the same list. -/
 
 /-- `Ket.wires` reads the bands, and no band of this block mentions `y` or `α` — so the named set
-    is the same at every point of the `∀` prefix, which is what lets one `rs` serve the whole row. -/
+    is the same at every point of the `∀` prefix, which is what lets one `rs` serve the whole
+    row. -/
 theorem lkCoh_wires_at_d2 (jy : Nat) (g : ℕ → ℂ) :
     Ket.wires lkDefs 64 (cohCtxAt jy g) lkCohKet
       = [0,1,4,5,2,3,6, 0,1,4,5,2,3,6, 0,1,4,5,2,3,6, 0,1,4,5,2,3,6] := by
@@ -197,14 +197,14 @@ theorem cohInVec_eq (jy : Nat) (g : ℕ → ℂ) : cohInVec jy g = inVec jy 1 g 
   rw [inVec_eq, cohInVec]
   unfold Ket.toVec
   simp [lkCohPreKet, lkSegPreKet, cohCtxAt, ctxAt, ctx2, Ctx.withVar, Ket.denote, Writer.denote,
-    Band.wires, SExpr.evalF, Ctx.lookupVar, Ctx.lookupAmp, toN, toI, writeBits, setAt]
+    Band.wires, SExpr.evalF, Ctx.lookupVar, Ctx.lookupAmp, toN, toI, writeBits]
 
 theorem cohOutVec_eq (jy : Nat) (g : ℕ → ℂ) : cohOutVec jy g = outVec jy 1 g := by
   rw [outVec, cohOutVec]
   unfold Ket.toVec
   simp [lkCohKet, lkSegKet, cohCtxAt, ctxAt, ctx2, Ctx.withVar, Ket.denote, Writer.denote,
     Band.wires, SExpr.evalF, Ctx.lookupVar, Ctx.lookupArr, Ctx.lookupAmp, toN, toI, writeBits,
-    setAt, find_bit, find_xorLow, cmpHolds]
+    find_bit, find_xorLow, cmpHolds]
 
 /-! ## §5 The row, three ways — and none of them hides an unbounded binder
 

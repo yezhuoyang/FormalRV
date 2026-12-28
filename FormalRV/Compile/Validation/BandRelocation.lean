@@ -3,10 +3,11 @@ import FormalRV.Compile.Validation.CallFrame
 /-!
 # Relocation of a source workspace band into a target reservation
 
-This module defines `Relocated`, the translation of a source-local workspace band into a fresh target
-reservation. The width is exact (`exact_width`, `changed_width_refused`); both endpoints move by the
-same nonnegative amount (`offset`, `translation`), and relocations compose (`compose`). Global
-separation is checked by `DynamicFileScope`, independently of this local relocation condition.
+This module defines `Relocated`, the translation of a source-local workspace band into a fresh
+target reservation. The width is exact (`exact_width`, `changed_width_refused`); both endpoints move
+by the same nonnegative amount (`offset`, `translation`), and relocations compose (`compose`).
+Global separation is checked by `DynamicFileScope`, independently of this local relocation
+condition.
 -/
 
 namespace FormalRV.Compile.BandRelocation

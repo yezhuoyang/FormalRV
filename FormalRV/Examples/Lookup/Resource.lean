@@ -6,12 +6,12 @@ import FormalRV.Examples.DJ.GadgetSpec
 
 This module proves `lookup_R_count_holds : ∀ d tbl, lookup_R_count d tbl`, the resource field of
 `LookupObligations` at every address width, table, word width and layout, and the quantified reading
-`lookup_R_count_at_every_d_holds`. Since `unaryQROMSegCoh` recurses on `d`, the partially evaluated program is a
-tree of depth `d` and the count cannot be computed by `rfl`; the file introduces the convergence algebra `Reach`
-and `ConvC` for `Circ.pevalAt` (with `Reach.seq` and `ConvC.seq`), proves `seg_ConvC` by induction on the
-recursion, and evaluates the resulting `CostExpr` with `segCE_eval`. It then fills the record as
-`lookupSpec_fiveSlotsFilled` (`hR_discharged`) and notes the degenerate `d = 0` case
-(`lookup_S_at_d_zero_is_vacuous`).
+`lookup_R_count_at_every_d_holds`. Since `unaryQROMSegCoh` recurses on `d`, the partially evaluated
+program is a tree of depth `d` and the count cannot be computed by `rfl`; the file introduces the
+convergence algebra `Reach` and `ConvC` for `Circ.pevalAt` (with `Reach.seq` and `ConvC.seq`),
+proves `seg_ConvC` by induction on the recursion, and evaluates the resulting `CostExpr` with
+`segCE_eval`. It then fills the record as `lookupSpec_fiveSlotsFilled` (`hR_discharged`) and notes
+the degenerate `d = 0` case (`lookup_S_at_d_zero_is_vacuous`).
 
 ## Why the count is not `rfl`
 
@@ -35,9 +35,10 @@ guard of `unaryQROMSegCoh`; the partially evaluated term is then a tree of depth
    `segBodyE` is pinned to the frozen gadget by `segCohE_defines` (`rfl`), so a drift in the gadget
    is a build error.
 3. §4, `segCE_eval`. One `CostExpr` evaluated at an abstract word width and layout, reusing
-   `FormalRV.Examples.DJ.Spec.foldl_guard_cost` and `FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq`. The
-   leaf loop reads bit `W-1-j`, so its `filter` runs over the reversed window; `filter_rev_len`
-   (via `EGateFlatten.range_map_desc`) shows the count is unchanged.
+   `FormalRV.Examples.DJ.Spec.foldl_guard_cost` and
+   `FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq`. The leaf loop reads bit `W-1-j`, so its
+   `filter` runs over the reversed window; `filter_rev_len` (via `EGateFlatten.range_map_desc`)
+   shows the count is unchanged.
 
 Nothing here mentions `BaseCom`, `c_eval`, `pureOf` or a matrix: `R` stays the independent column
 required by `FormalRV/QParam/SPEC_NORM.md`.
@@ -160,7 +161,7 @@ theorem Reach.pred {n m : Nat} {c z : Circ} (h : Reach aenv known n c z) (hnm : 
         show (if !c.hasCall then c else _) = _
         rw [ite_eq_right (by simp [hc])]] at hstep
     exact hstep
-  · have hcf : c.hasCall = false := by simpa using! hc
+  · have hcf : c.hasCall = false := by simpa using hc
     have hcz : c = z := by
       have := h.2 (max n f) (by omega)
       rwa [pevalAt_noCall aenv known hcf] at this
@@ -191,7 +192,7 @@ theorem Reach.seq_aux : ∀ (f n : Nat) (A B za zb : Circ),
       · rw [ite_eq_left (by simp [hc])]
         have hc' : A.hasCall = false ∧ B.hasCall = false := by
           simp only [Circ.hasCall, Bool.or_eq_true, not_or] at hc
-          simpa using! hc
+          simpa using hc
         rw [← hA.2 (max n 0) (by omega), ← hB.2 (max n 0) (by omega),
           pevalAt_noCall aenv known hc'.1, pevalAt_noCall aenv known hc'.2]
 
@@ -282,7 +283,7 @@ theorem peval1_segBodyE_zero (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr)
       = (segLeafE a1 a4 a5 a6 a7 a8 a9 a10).peval1 lookupGenv aenv known := by
   show (if (GPred.freeVars (known.map (·.1)) (GPred.nonzero a0)).isEmpty then
           (if GPred.eval known aenv (GPred.nonzero a0) then _ else _) else _) = _
-  rw [ite_eq_left (by simpa [GPred.freeVars] using! hfv),
+  rw [ite_eq_left (by simpa [GPred.freeVars] using hfv),
     ite_eq_right (by simp [GPred.eval, h0])]
 
 theorem peval1_segBodyE_succ (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr) (d : Nat)
@@ -292,7 +293,7 @@ theorem peval1_segBodyE_succ (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr) (d 
       = segNodeP a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 := by
   show (if (GPred.freeVars (known.map (·.1)) (GPred.nonzero a0)).isEmpty then
           (if GPred.eval known aenv (GPred.nonzero a0) then _ else _) else _) = _
-  rw [ite_eq_left (by simpa [GPred.freeVars] using! hfv),
+  rw [ite_eq_left (by simpa [GPred.freeVars] using hfv),
     ite_eq_left (by simp [GPred.eval, h0])]
   exact peval1_segNodeE aenv known _ _ _ _ _ _ _ _ _ _ _ _
 
@@ -482,7 +483,8 @@ theorem segCE_eval
       simp only [hbody, hW0, Nat.sub_zero]
       rw [FormalRV.Examples.DJ.Spec.foldl_guard_cost]
       simp only [Nat.pow_zero, Nat.sub_self, Nat.mul_zero, Nat.zero_add]
-      have : rangeSum 1 (fun k => wordPop W (Tf (tOff + base + k))) = wordPop W (Tf (tOff + base)) := by
+      have : rangeSum 1 (fun k => wordPop W (Tf (tOff + base + k))) =
+        wordPop W (Tf (tOff + base)) := by
         simp [rangeSum]
       rw [this, filter_rev_len W (fun i => (Tf (tOff + base)).testBit i)]
       simp [wordPop]
@@ -584,8 +586,9 @@ theorem lookup_R_count_at_every_d_holds : lookup_R_count_at_every_d :=
 This does not make Lookup close.  `hS` here is the same hypothesis `lookupSpec_fourSlotsFilled`
 takes, and it is unproved at every point; this is one slot better than that and no better.  `hS`
 carries `lookupS_recorded` (`Examples/Lookup/GadgetSpec.lean` §4-bis), the record-sliced reading
-Gidney's X-basis release can meet, so the refutation `LookupStructure.lookupS_holds_is_refuted_at_demoTbl`
-(of the rank-one `lookupS`) does not apply to it.  The `S` line is open, not false. -/
+Gidney's X-basis release can meet, so the refutation
+`LookupStructure.lookupS_holds_is_refuted_at_demoTbl` (of the rank-one `lookupS`) does not apply to
+it.  The `S` line is open, not false. -/
 noncomputable def lookupSpec_fiveSlotsFilled (d : Nat) (tbl : List Nat)
     (hS : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → ∀ C : BaseCom dim,
       (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg).toBaseCom

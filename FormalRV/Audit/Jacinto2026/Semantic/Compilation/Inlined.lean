@@ -21,7 +21,6 @@ same to the parsed source, checked by the kernel:
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Jacinto2026.Compilation
 
@@ -36,7 +35,8 @@ def jcInlinedGadgets : GadgetEnv := ((mapInline jcGadgets jcProgram).map Prod.fs
 def jcInlinedProgram : Circ := ((mapInline jcGadgets jcProgram).map Prod.snd).getD .skip
 
 /-- **The Lean mirror of `Map_inline` inlines the source.** -/
-theorem mapInline_jc : mapInline jcGadgets jcProgram = some (jcInlinedGadgets, jcInlinedProgram) := by
+theorem mapInline_jc : mapInline jcGadgets jcProgram =
+    some (jcInlinedGadgets, jcInlinedProgram) := by
   qppm_kernel_rfl
 
 -- The inlined gadgets as a literal list, for the proofs that read their bodies.
@@ -63,7 +63,8 @@ theorem side_conditions :
 to is one the source eventually lowers to. -/
 theorem inlined_gAt (ae : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
     (C : FormalRV.Framework.BaseCom dim) :
-    GAt jcInlinedGadgets ae dim env off jcInlinedProgram C → GAt jcGadgets ae dim env off jcProgram C :=
+    GAt jcInlinedGadgets ae dim env off jcInlinedProgram C →
+    GAt jcGadgets ae dim env off jcProgram C :=
   mapInline_gAt jcGadgets ae dim mapInline_jc (libOK_of_b side_conditions.1)
     (ambientOK_of_b side_conditions.2.1) (idxOK_of_b side_conditions.2.2.1)
     side_conditions.2.2.2.1 side_conditions.2.2.2.2.1 side_conditions.2.2.2.2.2 env off C

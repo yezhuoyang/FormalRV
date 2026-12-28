@@ -4,11 +4,11 @@ import FormalRV.Compile.Lowering.Loops.LoopRecordHistory
 /-!
 # Returned record family of a compiled loop
 
-This module recovers a path to each final branch (`path`) and constructs the loop's returned record `family`
-from the body compiled at its symbolic iteration positions; `row`, `ledger`, `returned` and `correct` relate
-the family to the iteration histories. The record bands are absolute: zero extra translation does not mean
-zero reserved capacity, and allocation remains governed by the four bounds of
-`CompiledLoopIterations.histories`.
+This module recovers a path to each final branch (`path`) and constructs the loop's returned record
+`family` from the body compiled at its symbolic iteration positions; `row`, `ledger`, `returned` and
+`correct` relate the family to the iteration histories. The record bands are absolute: zero extra
+translation does not mean zero reserved capacity, and allocation remains governed by the four bounds
+of `CompiledLoopIterations.histories`.
 -/
 
 namespace FormalRV.Compile.CompiledLoopRecords
@@ -40,15 +40,15 @@ theorem path (envs : Nat → Environment) (before after : State) (cursors : Nat 
         ih (fun i hi ↦ steps i (by omega)) previous present
       refine ⟨Function.update nodes (count + 1) output,
         Function.update histories count history, ?_, by simp, ?_⟩
-      · simpa using! initial
+      · simpa using initial
       · intro i hi
         by_cases finalStep : i = count
         · subst i
-          simpa [last] using! related
+          simpa [last] using related
         · have hn : i ≠ count + 1 := by omega
           have hs : i + 1 ≠ count + 1 := by omega
           simpa only [Function.update_of_ne finalStep, Function.update_of_ne hn,
-            Function.update_of_ne hs] using! earlier i (by omega)
+            Function.update_of_ne hs] using earlier i (by omega)
 
 /-- Bands in this descriptor already contain the iteration's absolute allocation offset. -/
 def family (binder : String) (lo hi : IdxExpr) (before after : State) : RecordFamilies.Family :=
@@ -152,7 +152,7 @@ theorem correct (cfg : Config) (env : Environment) (binder : String)
       (fun i hi ↦ (steps i hi).1)
   · exact returned env binder targetLo targetHi (entry gadgets source imports position)
       result.after cursors (fun i hi ↦ (steps i hi).2) exports
-      (by simpa only [initial] using! tracked)
+      (by simpa only [initial] using tracked)
 
 #verify_clean path
 #verify_clean row

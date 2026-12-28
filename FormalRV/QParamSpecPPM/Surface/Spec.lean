@@ -9,27 +9,28 @@ import FormalRV.Resource.PPMCount
 
 This module is the spec language for QParamPPM programs. `specPPMCostOK` elaborates a program at an
 environment, lowers it to a ground `PPMProg` (`lowerAt`), counts it with the counters of
-`FormalRV/Resource/PPMCount.lean` (`costOf`, `PPMCost`) and compares key by key with the file's declared
-`resource` line (`declared`, `declaredAt`); `specPPMCostLE` is the upper-bound form. `refusalsAt` and
-`frameRefusals` count what the lowering dropped, and `resourceKeysPresent` lists the keys a file writes.
-It is the sibling of `FormalRV/QParamSpec/` as `QParamPPM/` is of `QParam/`:
+`FormalRV/Resource/PPMCount.lean` (`costOf`, `PPMCost`) and compares key by key with the file's
+declared `resource` line (`declared`, `declaredAt`); `specPPMCostLE` is the upper-bound form.
+`refusalsAt` and `frameRefusals` count what the lowering dropped, and `resourceKeysPresent` lists
+the keys a file writes. It is the sibling of `FormalRV/QParamSpec/` as `QParamPPM/` is of `QParam/`:
 
     spec program:
       requires  0 < n
       resource  { meas: n, correct: n, magicT: 0, magicCCZ: 0 }
 
-The resource line is checked, not declared: a file whose numbers are wrong fails, and a file that omits
-a key says nothing about it. The keys are counted by `countMeas` (`meas`, Pauli-product measurements,
-the dominant PPM cost), `countCorrect` (`correct`, outcome-conditioned frame corrections),
-`countMagicT` (`magicT`, `|T⟩` states consumed), `countMagicCCZ` (`magicCCZ`, `|CCZ⟩` states consumed)
-and `List.length` (`stmts`).
+The resource line is checked, not declared: a file whose numbers are wrong fails, and a file that
+omits a key says nothing about it. The keys are counted by `countMeas` (`meas`, Pauli-product
+measurements, the dominant PPM cost), `countCorrect` (`correct`, outcome-conditioned frame
+corrections), `countMagicT` (`magicT`, `|T⟩` states consumed), `countMagicCCZ` (`magicCCZ`, `|CCZ⟩`
+states consumed) and `List.length` (`stmts`).
 
 ## Limitations
 
-- `magicT` under-counts: a depth-`e ≥ 4` rotation emits one `useT` and consumes `e − 3` deeper states
-  with no `useT` statement.
-- `magicCCZ` has no source anchor: nothing in the lowering to the ground `PPMProg` emits `.useCCZ`, so
-  `magicCCZ: 0` holds of every compiled program and such a line in a corpus file is evidence of nothing.
+- `magicT` under-counts: a depth-`e ≥ 4` rotation emits one `useT` and consumes `e − 3` deeper
+  states with no `useT` statement.
+- `magicCCZ` has no source anchor: nothing in the lowering to the ground `PPMProg` emits `.useCCZ`,
+  so `magicCCZ: 0` holds of every compiled program and such a line in a corpus file is evidence of
+  nothing.
 - `requires` is carried but not evaluated here; nothing in this module claims a precondition holds.
 -/
 
@@ -71,8 +72,8 @@ counted.  That is how `GadgetLoop.qppm` could lower to the empty program with `r
 
 /-- **Clifford frame updates the lowering silently deletes.**
 
-`QParamPPMAST.events`/`eventsIn` both carry the arm `| .frameC _ => []`, and `injectT` turns every π/4
-rotation into a `.frameC`.  A `CNOT` is three π/4 rotations and an `H` is three more, so **every
+`QParamPPMAST.events`/`eventsIn` both carry the arm `| .frameC _ => []`, and `injectT` turns every
+π/4 rotation into a `.frameC`.  A `CNOT` is three π/4 rotations and an `H` is three more, so **every
 Clifford in a program vanishes on the way to the ground layer.**  Measured on `DJ.qppm` at
 `n = 3`: nine `frameC` in, zero Cliffords out — `eventsIn` returns the measurement skeleton and
 nothing else.

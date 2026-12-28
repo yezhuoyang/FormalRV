@@ -4,14 +4,15 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline
 /-!
 # Correctness of the Gidney-based modular adder
 
-This module states the semantic correctness of the Gidney-based modular adder `(x + c) mod N` from the
-proofs in `Gidney.ForwardFaithfulness`, `Gidney.ControlledPipeline` and
-`Gidney.PowerOfTwoCase`. `modAddConst_correct` shows that `modAddConstGate bits N c` on the clean input
-`adder_input_F (bits + 1) 0 x` is `WellTyped` on `adder_n_qubits (bits + 1) + 1` qubits, decodes the
-target register to `(x + c) mod N`, and restores the read register, the carry register and the comparison
-flag to zero. The controlled gate's theorem is `controlledModAddConstGate_correct` in
-`Gidney.ControlledPipeline`: `controlledModAddConstGate` writes `(x + c) mod N` to the target when the
-control bit is set and leaves `x` otherwise, with all workspace and the control bit restored.
+This module states the semantic correctness of the Gidney-based modular adder `(x + c) mod N` from
+the proofs in `Gidney.ForwardFaithfulness`, `Gidney.ControlledPipeline` and
+`Gidney.PowerOfTwoCase`. `modAddConst_correct` shows that `modAddConstGate bits N c` on the clean
+input `adder_input_F (bits + 1) 0 x` is `WellTyped` on `adder_n_qubits (bits + 1) + 1` qubits,
+decodes the target register to `(x + c) mod N`, and restores the read register, the carry register
+and the comparison flag to zero. The controlled gate's theorem is
+`controlledModAddConstGate_correct` in `Gidney.ControlledPipeline`: `controlledModAddConstGate`
+writes `(x + c) mod N` to the target when the control bit is set and leaves `x` otherwise, with all
+workspace and the control bit restored.
 -/
 
 namespace FormalRV.Arithmetic

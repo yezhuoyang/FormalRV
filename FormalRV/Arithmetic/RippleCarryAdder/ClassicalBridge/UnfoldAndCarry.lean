@@ -10,14 +10,15 @@ import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderForwardAndCost
 /-!
 # Structural unfolding of the faithful Gidney adder and carry algebra helpers
 
-This module proves `gidney_adder_forward_faithful_full_reverse_correct`, the reverse cascade's correctness
-on basis states, and `gidney_adder_full_faithful_no_measurement_unfold`, which writes the full faithful
-adder's action on a basis state as the reverse cascade applied to the final-CX and forward post-states. It
-shows that each step and the whole adder fix the zero input (`gidney_propagation_post_state_on_zero`,
-`gidney_adder_full_faithful_no_measurement_on_zero`), and a `decide` example checks the RSA-2048 T-counts
-(231 with the measurement-based uncompute, 462 without). It also provides the `Adder.carry`/`sumfb` helpers
-`Adder.carry_false_zero`, `Adder.carry_sym`, `Adder.sumfb_zero` and `Adder.carry_succ`; the
-propagation-invariant backbone is `PropagationInvariantBackbone`.
+This module proves `gidney_adder_forward_faithful_full_reverse_correct`, the reverse cascade's
+correctness on basis states, and `gidney_adder_full_faithful_no_measurement_unfold`, which writes
+the full faithful adder's action on a basis state as the reverse cascade applied to the final-CX and
+forward post-states. It shows that each step and the whole adder fix the zero input
+(`gidney_propagation_post_state_on_zero`, `gidney_adder_full_faithful_no_measurement_on_zero`), and
+a `decide` example checks the RSA-2048 T-counts (231 with the measurement-based uncompute, 462
+without). It also provides the `Adder.carry`/`sumfb` helpers `Adder.carry_false_zero`,
+`Adder.carry_sym`, `Adder.sumfb_zero` and `Adder.carry_succ`; the propagation-invariant backbone is
+`PropagationInvariantBackbone`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -217,7 +218,8 @@ theorem gidney_adder_full_faithful_no_measurement_on_zero
 /-- **Concrete forward action check** at every qubit position for
     the 2-bit adder on `inputF_1_plus_0`. After the forward cascade
     (first-bit step + last-bit step):
-    - read_0 stays 1 (CCX has read_0 as control; control=1 but target_0=0, so CCX writes 1 ∧ 0 = 0 into carry — no change)
+    - read_0 stays 1 (CCX has read_0 as control; control=1 but target_0=0, so CCX writes 1 ∧ 0 = 0
+      into carry — no change)
     - target_0 stays 0
     - carry_0 = 0 (read_0 ∧ target_0 = 1 ∧ 0 = 0)
     - read_1, target_1, carry_1 all stay 0 (no propagation since carry_0 = 0).
@@ -298,7 +300,8 @@ example :
     ∧ post 1 = false  -- target_0 = 1 ⊕ 1 = 0 (sum bit 0 ✓)
     ∧ post 2 = true   -- carry_0 = 1
     ∧ post 3 = false  -- read_1 = 0
-    ∧ post 4 = true   -- target_1 = 1 ⊕ 0 = 1 (sum bit 1 = a_1⊕b_1⊕carry_0 = 1⊕0⊕1 = 0... let me re-check)
+    -- target_1 = 1 ⊕ 0 = 1 (sum bit 1 = a_1⊕b_1⊕carry_0 = 1⊕0⊕1 = 0... let me re-check)
+    ∧ post 4 = true
     ∧ post 5 = true   -- carry_1 = 1
     ∧ post 6 = true   -- read_2 = 1
     ∧ post 7 = false  -- target_2 = 1 ⊕ 1 = 0 (pre-reverse; reverse will flip to 1)
@@ -385,9 +388,12 @@ example :
     ∧ post 2 = true   -- carry_0 unchanged
     ∧ post 3 = false  -- read_1 unchanged (this reverse doesn't touch read_1 directly)
     ∧ post 4 = true   -- target_1 unchanged
-    ∧ post 5 = false  -- carry_1 (undone via chain CX + CCX): was 1, after CX(carry_0=1, carry_1)=0, after CCX(r_1=0 ∧ t_1=1)=0 stays 0
+    -- carry_1 (undone via chain CX + CCX): was 1, after CX(carry_0=1, carry_1)=0, after CCX(r_1=0 ∧
+    -- t_1=1)=0 stays 0
+    ∧ post 5 = false
     ∧ post 6 = false  -- read_2 (was 1, undone via CX with carry_1=1 → flipped to 0)
-    ∧ post 7 = true   -- target_2 (was 0 after CX, now 0 ⊕ carry_1(was 1, now updated) — needs careful eval)
+    -- target_2 (was 0 after CX, now 0 ⊕ carry_1(was 1, now updated) — needs careful eval)
+    ∧ post 7 = true
     ∧ post 8 = false  -- carry_2 unchanged
     := by decide
 
@@ -414,7 +420,8 @@ example :
     ∧ post 8 = true   -- carry_2 unchanged
     ∧ post 9 = true   -- read_3 unchanged
     ∧ post 10 = false -- target_3 unchanged (pre full reverse cascade)
-    ∧ post 11 = true  -- carry_3: was 0, after CX with carry_2=1 → 1, after CCX (read_3=1 ∧ target_3=0)=0 → stays 1
+    -- carry_3: was 0, after CX with carry_2=1 → 1, after CCX (read_3=1 ∧ target_3=0)=0 → stays 1
+    ∧ post 11 = true
     := by decide
 
 /-- **Smoke lemma**: carry with carry-in zero, both inputs zero,

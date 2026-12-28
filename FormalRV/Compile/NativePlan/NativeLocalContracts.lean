@@ -3,13 +3,14 @@ import FormalRV.Compile.NativePlan.NativeScopedArtifact
 /-!
 # D2 local protocol contracts of admitted artifacts
 
-This module extracts D2 local protocol evidence from the public artifact gates: a `NodeContract` per plan node
-and a `Contract` per file, built by `ofChecks` and reached from
-`NativePlanArtifact.DataCertificate.local_contracts` and `NativeScopedArtifact.CheckedData.local_contracts`.
-No new compiler or certificate input is introduced. Code identity includes signed stabilizers and logical
-words. The node theorems cover measurements, guarded measurements, preparations, rotations and frames, with
-the demand facts `NodeContract.preparation_demand` and `Contract.extraction_demand`. These contracts concern
-abstract QEC instructions; private service circuits and noisy fault tolerance are separate implementation
+This module extracts D2 local protocol evidence from the public artifact gates: a `NodeContract` per
+plan node and a `Contract` per file, built by `ofChecks` and reached from
+`NativePlanArtifact.DataCertificate.local_contracts` and
+`NativeScopedArtifact.CheckedData.local_contracts`. No new compiler or certificate input is
+introduced. Code identity includes signed stabilizers and logical words. The node theorems cover
+measurements, guarded measurements, preparations, rotations and frames, with the demand facts
+`NodeContract.preparation_demand` and `Contract.extraction_demand`. These contracts concern abstract
+QEC instructions; private service circuits and noisy fault tolerance are separate implementation
 contracts. Whole-program placement is the D3 boundary.
 -/
 
@@ -58,7 +59,7 @@ theorem ofChecks
   simp only [NativePlanOperands.checkFile, codes, Bool.and_eq_true] at operands
   split at operands
   next actualCode dfCode dw df lfCode lw lf sameCode families =>
-    have equalCode : actualCode = code := by simpa using! sameCode.symm
+    have equalCode : actualCode = code := by simpa using sameCode.symm
     subst actualCode
     have headers := operands.1
     simp only [NativePlanHeaders.checkFile, NativePlanCalls.checkFile,
@@ -94,7 +95,7 @@ theorem NodeContract.measurement_body
       Nonempty (NativePlanMeasurements.Certificate code decls
         p.step.before.resources p.step.after.resources protocol) := by
   apply NativePlanMeasurements.body_certificate
-  rcases kind with h | h <;> simpa [NativePlanMeasurements.localCheck, h] using! c.measurement
+  rcases kind with h | h <;> simpa [NativePlanMeasurements.localCheck, h] using c.measurement
 
 theorem NodeContract.guarded_measurement
     (c : NodeContract code decls df lf plans p)
@@ -123,15 +124,15 @@ theorem NodeContract.preparation
     Eq.comm (a := ([] : List QParamPPMAST)), List.map_eq_nil_iff] at children
   have emitted := c.emission
   have reserved := c.reservation
-  refine ⟨by simpa [NativePlanCoverage.emitted, kind, children] using! emitted, ?_⟩
+  refine ⟨by simpa [NativePlanCoverage.emitted, kind, children] using emitted, ?_⟩
   cases species <;>
-    simpa [NativePlanReservations.localCheck, kind, children, preparationWidth] using! reserved
+    simpa [NativePlanReservations.localCheck, kind, children, preparationWidth] using reserved
 
 theorem NodeContract.rotation
     (c : NodeContract code decls df lf plans p)
     (kind : p.step.source = .ppmRot negative factors exponent magic alo ahi blo bhi) :
     NativePlanMeasurements.rotationCheck p.step = true := by
-  simpa [NativePlanMeasurements.localCheck, kind] using! c.measurement
+  simpa [NativePlanMeasurements.localCheck, kind] using c.measurement
 
 theorem NodeContract.preparation_demand
     (c : NodeContract code decls df lf plans p)
@@ -170,7 +171,7 @@ theorem NodeContract.frame
     env.eval p.step.after.resources.records = env.eval p.step.before.resources.records := by
   have h : NativePlanReservations.sameResources
       p.step.before.resources p.step.after.resources = true := by
-    rcases kind with h | h <;> simpa [NativePlanMeasurements.localCheck, h] using! c.measurement
+    rcases kind with h | h <;> simpa [NativePlanMeasurements.localCheck, h] using c.measurement
   obtain ⟨a, b, c, d⟩ := NativePlanMeasurements.resources_eval h env
   exact ⟨a.symm, b.symm, c.symm, d.symm⟩
 
@@ -182,8 +183,8 @@ theorem NativePlanArtifact.DataCertificate.local_contracts
   NativeLocalContracts.ofChecks c.codeSelected c.planChecked c.extractionChecked
 
 theorem NativeScopedArtifact.CheckedData.local_contracts
-    (c : NativeScopedArtifact.CheckedData scope sourceText targetText source normalized target plans) :
-    NativeLocalContracts.Contract source normalized target plans :=
+    (c : NativeScopedArtifact.CheckedData scope sourceText targetText source normalized target
+    plans) : NativeLocalContracts.Contract source normalized target plans :=
   NativeLocalContracts.ofChecks c.codeSelected c.planChecked c.extractionChecked
 
 #verify_clean NativeLocalContracts.ofChecks

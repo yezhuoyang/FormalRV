@@ -4,22 +4,22 @@ import FormalRV.Compile.Index.IndexNormalization
 /-!
 # Total renderers for the compiler's `.qppm` and `.qec` surface
 
-This module gives total renderers for the executable compiler's `.qppm` and `.qec` surface (`sourceLines`,
-`targetLines`) and the association checks `checkSource`, `checkTarget` and `checkTargetWithoutSummary`,
-with soundness theorems `checkSource_sound`, `checkTarget_sound` and `checkTargetWithoutSummary_sound`.
-They provide a kernel-reducible association check between exported ASTs and actual artifact text, without
-invoking the older partial readers or their resource-only QEC projection. The index printer folds constants
-(`foldIndex`, `foldIndex_correct`, `normalizedIndex_correct`). Unsupported source spelling is an explicit
-refusal.
+This module gives total renderers for the executable compiler's `.qppm` and `.qec` surface
+(`sourceLines`, `targetLines`) and the association checks `checkSource`, `checkTarget` and
+`checkTargetWithoutSummary`, with soundness theorems `checkSource_sound`, `checkTarget_sound` and
+`checkTargetWithoutSummary_sound`. They provide a kernel-reducible association check between
+exported ASTs and actual artifact text, without invoking the older partial readers or their
+resource-only QEC projection. The index printer folds constants (`foldIndex`, `foldIndex_correct`,
+`normalizedIndex_correct`). Unsupported source spelling is an explicit refusal.
 
 ## What the comparison covers
 
-The QEC renderer preserves every printed instruction, code support, merged declaration, call, loop and
-header. Compiler-only depth/parent-count metadata is checked separately by `CheckedExecution`; this renderer
-does not claim it occurs in the surface. Only blank lines, trailing whitespace and `#` comments are
-ignored, and indentation is retained. No line, resource statement, declaration, instruction, parameter or
-specification is skipped, so an additional non-comment line always needs a corresponding renderer
-production.
+The QEC renderer preserves every printed instruction, code support, merged declaration, call, loop
+and header. Compiler-only depth/parent-count metadata is checked separately by `CheckedExecution`;
+this renderer does not claim it occurs in the surface. Only blank lines, trailing whitespace and `#`
+comments are ignored, and indentation is retained. No line, resource statement, declaration,
+instruction, parameter or specification is skipped, so an additional non-comment line always needs a
+corresponding renderer production.
 -/
 
 namespace FormalRV.Compile.ArtifactSurface
@@ -54,7 +54,8 @@ def combineSum (a b : IdxExpr) : IdxExpr :=
   let y := coefficient b
   if x.1 = y.1 then .mul x.1 (.lit (x.2 + y.2)) else appendSum a b
 
-theorem combineSum_correct (a b : IdxExpr) (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
+theorem combineSum_correct (a b : IdxExpr) (env : String → Nat)
+    (arrays : FormalRV.Symbolic.ArrEnv) :
     (combineSum a b).eval env arrays = a.eval env arrays + b.eval env arrays := by
   simp only [combineSum]
   split
@@ -119,7 +120,6 @@ private theorem powerOne (a b : Nat) (h : 1 = b) : a = a ^ b := by simp [← h]
 private theorem maximumZero (table : Nat → Nat) (n : Nat) (h : 0 = n) :
     n = FormalRV.Symbolic.tableMaximum table n := by simp [← h, FormalRV.Symbolic.tableMaximum]
 
-set_option maxRecDepth 10000 in
 /-- Printer folding preserves every index value for arbitrary scalar and array environments. -/
 theorem foldIndex_correct (e : IdxExpr) (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) :
     (foldIndex e).eval env aenv = e.eval env aenv := by
@@ -167,14 +167,16 @@ def region : Region → String
   | .rect a b c => "{row " ++ a.pretty ++ ", cols " ++ b.pretty ++ " +" ++ c.pretty ++ "}"
 
 def statement : Stmt → String
-  | .alloc r b => "alloc " ++ (match r with | .logical => "LogicalAncilla" | .phys => "ancilla") ++ band b
+  | .alloc r b => "alloc " ++ (match r with | .logical => "LogicalAncilla" | .phys => "ancilla") ++
+    band b
   | .prepPlus b => "prepare |+> -> ancilla" ++ band b
   | .request r => "syscall request " ++ region r
   | .mergeOp t none => "merge " ++ target t
   | .mergeOp t (some m) => m.mty ++ " " ++ m.mname ++ " = merge " ++ target t ++
       " with ancilla" ++ band m.manc ++ " checks ancilla" ++ band m.mcheckAnc ++
       " -> c" ++ band m.mout ++ " commuting=" ++ proven m.mcommuting
-  | .condMerge sels a b => "condmerge on " ++ selectors sels ++ " ? " ++ target a ++ " : " ++ target b
+  | .condMerge sels a b => "condmerge on " ++ selectors sels ++ " ? " ++ target a ++ " : " ++
+    target b
   | .mergeBatch ts => "mergebatch " ++ String.intercalate " & " (ts.map target)
   | .extract r none => "extract rounds=" ++ index r
   | .extract r (some s) => "extract " ++ address s.eblk ++ " rounds=" ++ index r ++
@@ -196,7 +198,8 @@ def statement : Stmt → String
       index r.rrounds ++ " ancilla" ++ band r.ranc ++ " c" ++ band r.rbits ++
       " requires=commuting_factors(P) commuting=" ++ proven r.rcommuting
   | .storeSrc r i sel => "source " ++ r.pretty ++ "[" ++ index i ++ "] <- " ++ selector sel
-  | .transversal g bs => "transversal " ++ g ++ String.join (bs.map fun f ↦ " " ++ f.lfam ++ "[" ++ index f.patch ++ "]")
+  | .transversal g bs => "transversal " ++ g ++
+    String.join (bs.map fun f ↦ " " ++ f.lfam ++ "[" ++ index f.patch ++ "]")
 
 def program (level : Nat) : Prog → List String
   | .skip => [indent level ++ "skip"]
@@ -205,7 +208,8 @@ def program (level : Nat) : Prog → List String
   | .forRange v lo hi body =>
       (indent level ++ "for " ++ index lo ++ " <= " ++ v ++ " < " ++ index hi ++ ":") ::
         program (level + 1) body
-  | .guard sels body => (indent level ++ "when " ++ selectors sels ++ ":") :: program (level + 1) body
+  | .guard sels body => (indent level ++ "when " ++ selectors sels ++ ":") ::
+    program (level + 1) body
   | .call name args => [indent level ++ callName name ++ "(" ++ comma (args.map index) ++ ")"]
 
 def formal : Formal → String
@@ -215,8 +219,8 @@ def codeOperator (o : CodeOper) : String :=
   (if o.negative then "-" else "") ++
     String.join (o.sites.map fun site ↦ kind site.2 ++ "[" ++ toString site.1 ++ "]")
 def codeLines (c : CodeBlock) : List String :=
-  ["  " ++ c.name ++ " [[" ++ toString c.n ++ "," ++ toString c.k ++ "," ++ toString c.d ++ "]]:"] ++
-    c.stabs.map (fun o ↦ "    stab    " ++ codeOperator o) ++
+  ["  " ++ c.name ++ " [[" ++ toString c.n ++ "," ++ toString c.k ++ "," ++ toString c.d ++
+    "]]:"] ++ c.stabs.map (fun o ↦ "    stab    " ++ codeOperator o) ++
     (c.logX.zipIdx.map fun (o, i) ↦ "    logX[" ++ toString i ++ "] " ++ codeOperator o) ++
     (c.logZ.zipIdx.map fun (o, i) ↦ "    logZ[" ++ toString i ++ "] " ++ codeOperator o) ++
     (c.phases.map fun ph ↦ "    phase " ++ ph.name ++ " every " ++ ph.period.pretty ++
@@ -233,7 +237,8 @@ def mergedLine (d : String × String × Nat) : String :=
   " k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a])" ++
   " check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z"
 def gadgetLines (g : Gadget) : List String :=
-  ["gadget " ++ g.gname ++ "[LogicData: " ++ index g.gtotals.tQubits ++ ", c: " ++ index g.gtotals.tBits ++
+  ["gadget " ++ g.gname ++ "[LogicData: " ++ index g.gtotals.tQubits ++ ", c: " ++
+    index g.gtotals.tBits ++
     ", ancilla: " ++ index g.gtotals.tAnc ++ "](" ++ comma (g.gformals.map formal) ++ "):"] ++
     program 1 g.gbody
 def namedNats (xs : List (String × Nat)) : String :=
@@ -271,7 +276,8 @@ def targetLines (f : File) : List String :=
   (if f.witness.isEmpty then [] else ["witness " ++ namedNats f.witness]) ++ ["codes:"] ++
   f.codes.flatMap codeLines ++ f.mergedDecls.map mergedLine ++ f.gadgets.flatMap gadgetLines ++
   ["program[" ++ comma ([f.progQ.map (fun e ↦ "LogicData: " ++ index e),
-    f.progC.map (fun e ↦ "c: " ++ index e), f.progAnc.map (fun e ↦ "ancilla: " ++ index e)].filterMap id) ++
+    f.progC.map (fun e ↦ "c: " ++ index e),
+    f.progAnc.map (fun e ↦ "ancilla: " ++ index e)].filterMap id) ++
     "] (" ++ comma (f.progFormals.map formal) ++ "):"] ++ program 1 f.body ++ [resourceLine f]
 
 def splitLines (cs : List Char) : List (List Char) :=
@@ -309,7 +315,8 @@ def significantChars (text : String) : List (List Char) :=
     let content := ((line.takeWhile (· != '#')).reverse.dropWhile whitespace).reverse
     if content.all whitespace then none else some content
 
-/-- Preserve executable line content and indentation; strip comments and trailing whitespace only. -/
+/-- Preserve executable line content and indentation; strip comments and trailing whitespace
+only. -/
 def significantLines (text : String) : List String :=
   (significantChars text).map String.ofList
 
@@ -363,7 +370,8 @@ def sourceProgram (level : Nat) : QParamPPMAST → Option (List String)
   | .nop => none
   | .meas q c => return [indent level ++ "measure Z data[" ++ (← sourceExpr q) ++
       "] -> c[" ++ (← sourceExpr c) ++ "]"]
-  | .measP p c => return [indent level ++ "measure " ++ (← sourceTarget p) ++ " -> " ++ (← sourceSlot c)]
+  | .measP p c => return [indent level ++ "measure " ++ (← sourceTarget p) ++ " -> " ++
+    (← sourceSlot c)]
   | .frameP p => return [indent level ++ "frame " ++ (← sourceTarget p)]
   | .app a b => return (← sourceProgram level a) ++ (← sourceProgram level b)
   | .cond c body => return (indent level ++ "when " ++ (← sourceSlot c) ++ ":") ::
@@ -422,16 +430,17 @@ def checkSource (text : String) (f : SourceFile) : Bool :=
 theorem checkSource_sound (text : String) (f : SourceFile) (h : checkSource text f = true) :
     sourceLines f = some (significantLines text) := by
   have he : (sourceLines f).map (List.map String.toList) = some (significantChars text) := by
-    simpa [checkSource] using! h
+    simpa [checkSource] using h
   have mapped := congrArg (Option.map (List.map String.ofList)) he
-  simpa [significantLines, Option.map_map, List.map_map, Function.comp_def, String.ofList_toList] using! mapped
+  simpa [significantLines, Option.map_map, List.map_map, Function.comp_def,
+    String.ofList_toList] using mapped
 
 theorem checkTarget_sound (text : String) (f : File) (h : checkTarget text f = true) :
     significantLines text = targetLines f := by
   have he : significantChars text = (targetLines f).map String.toList := by
-    simpa [checkTarget] using! h
+    simpa [checkTarget] using h
   have mapped := congrArg (List.map String.ofList) he
-  simpa [significantLines, List.map_map, Function.comp_def, String.ofList_toList] using! mapped
+  simpa [significantLines, List.map_map, Function.comp_def, String.ofList_toList] using mapped
 
 #verify_clean checkTarget_sound
 
@@ -439,9 +448,9 @@ theorem checkTargetWithoutSummary_sound (text : String) (f : File)
     (h : checkTargetWithoutSummary text f = true) :
     significantLines text = (targetLines f).dropLast := by
   have he : significantChars text = (targetLines f).dropLast.map String.toList := by
-    simpa [checkTargetWithoutSummary] using! h
+    simpa [checkTargetWithoutSummary] using h
   have mapped := congrArg (List.map String.ofList) he
-  simpa [significantLines, List.map_map, Function.comp_def, String.ofList_toList] using! mapped
+  simpa [significantLines, List.map_map, Function.comp_def, String.ofList_toList] using mapped
 
 #verify_clean checkTargetWithoutSummary_sound
 #verify_clean checkSource_sound

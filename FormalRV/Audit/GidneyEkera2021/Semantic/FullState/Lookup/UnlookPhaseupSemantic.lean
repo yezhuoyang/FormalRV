@@ -4,15 +4,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookPhaseupRow
 # `ge2021UnlookPhaseup` with its fair-record outcomes
 
 This module proves the authored row of `ge2021UnlookPhaseup`, its fair-record `outcomes` included
-(`upp_semantic`), for the loop followed by any command meeting the `maskedPhaseParity` row. On a valid
-input the loop leaves the record mixture `(1/2)^W · mix` of the uncomputed superposition (`upp_pair`);
-the pre and post word maps have the same fibres (`upp_fibres`), so each record reads `1` with
-probability `1/2`. `upp_parsedCall` gives the parsed call and its row from the parity call's parsed call
-and row alone.
+(`upp_semantic`), for the loop followed by any command meeting the `maskedPhaseParity` row. On a
+valid input the loop leaves the record mixture `(1/2)^W · mix` of the uncomputed superposition
+(`upp_pair`); the pre and post word maps have the same fibres (`upp_fibres`), so each record reads
+`1` with probability `1/2`. `upp_parsedCall` gives the parsed call and its row from the parity
+call's parsed call and row alone.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `ge2021UnlookPhaseup`: `SemanticAt`, its fair-record `outcomes` included
 
@@ -101,8 +100,8 @@ theorem upp_fibres {dim W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat → Nat
     · by_cases hq : ∃ m, m < W ∧ q = posWireN pb ps sl ss m
       · obtain ⟨m, hm, rfl⟩ := hq
         rw [uppOutN, uppOutN, testBit_setRegN, testBit_setRegN,
-          ite_eq_right (fun h ↦ hc ⟨h.1, by omega⟩), ite_eq_right (fun h ↦ hc ⟨h.1, by omega⟩), uppQN, uppQN,
-          testBit_posSetN_at _ _ _ _ _ _ _ _ G.hinj hm,
+          ite_eq_right (fun h ↦ hc ⟨h.1, by omega⟩), ite_eq_right (fun h ↦ hc ⟨h.1, by omega⟩),
+          uppQN, uppQN, testBit_posSetN_at _ _ _ _ _ _ _ _ G.hinj hm,
           testBit_posSetN_at _ _ _ _ _ _ _ _ G.hinj hm]
       · have hq' : ∀ m, m < W → q ≠ posWireN pb ps sl ss m := fun m hm he ↦ hq ⟨m, hm, he⟩
         rw [uppOutN_keep hq' hc z, uppOutN_keep hq' hc z']
@@ -168,8 +167,8 @@ theorem upp_semantic (F dim W pb ps sl ss kL kH pl ph tv cb : Nat) (tb : Nat →
         (wordKet dim (uppOutN W pb ps sl ss cb) g)ᴴ) := by
     rw [hρ0]
     exact c_eval_wordKet_of_pairs _ _ _ (fun A ↦ (1 / 2 : ℂ) ^ W • mix dim (uppRec W cb) A)
-      (fun A B ↦ by beta_reduce; rw [mix_add, smul_add])
-      (fun k A ↦ by beta_reduce; rw [mix_smul, smul_comm])
+      (fun A B ↦ by rw [mix_add, smul_add])
+      (fun k A ↦ by rw [mix_smul, smul_comm])
       (fun z z' hz hz' ↦ upp_pair G Cq (hCq G) z z' hz hz') g
   have htr : Matrix.trace (wordKet dim (uppOutN W pb ps sl ss cb) g *
       (wordKet dim (uppOutN W pb ps sl ss cb) g)ᴴ) = 1 := by

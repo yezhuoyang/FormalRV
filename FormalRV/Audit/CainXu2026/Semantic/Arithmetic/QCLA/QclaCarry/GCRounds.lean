@@ -276,7 +276,7 @@ theorem gLevelGate_off (n qb st qz qx m : Nat) (f : BasisFn) (w : Nat)
   | zero =>
       refine ccxLevel_off _ _ _ _ _ _ f w _ (fun k hk => ?_)
       rw [show qz + 2 + 2 * k = qz + 2 ^ (0 + 1) * (k + 1) from by norm_num; ring]
-      exact hw k (by simpa using! hk)
+      exact hw k (by simpa using hk)
   | succ t =>
       refine ccxLevel_off _ _ _ _ _ _ f w _ (fun k hk => ?_)
       rw [show qz + 2 ^ (t + 2) + 2 ^ (t + 2) * k = qz + 2 ^ (t + 1 + 1) * (k + 1) from by ring]
@@ -560,7 +560,7 @@ theorem cLevelGate_off (n qb st qz qx e : Nat) (f : BasisFn) (w : Nat)
   | zero =>
       refine ccxLevel_off _ _ _ _ _ _ f w _ (fun k hk => ?_)
       rw [show qz + 3 + 2 * k = qz + 2 ^ 0 * (2 * (1 + k) + 1) from by norm_num; ring]
-      exact hw (1 + k) (by omega) (hfitcell 0 k (by simpa using! hk))
+      exact hw (1 + k) (by omega) (hfitcell 0 k (by simpa using hk))
   | succ t =>
       refine ccxLevel_off _ _ _ _ _ _ f w _ (fun k hk => ?_)
       rw [show qz + 3 * 2 ^ (t + 1) + 2 ^ (t + 2) * k

@@ -4,17 +4,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Halves.HoareUnl
 /-!
 # gUnloop3HalfB member label and the trip row on it
 
-This module defines the `gUnloop3HalfB` member label `hLabB` (its parsed `ensures` writers at an accumulator,
-with the forward saved bits `ms` on their band), reads the half's geometry `HLayB` from its parsed `requires`
-(`hlayB_of_facts`), and shows what each trip's parsed step row does to the label at the trip's saved reading
-`mB`, that is `bitN ms (W3b-1-k)`: it meets the row's cells (`hLabB_meets`), and the row's exit label is the
-half's label at the next accumulator (`outL_hLabB`).
+This module defines the `gUnloop3HalfB` member label `hLabB` (its parsed `ensures` writers at an
+accumulator, with the forward saved bits `ms` on their band), reads the half's geometry `HLayB` from
+its parsed `requires` (`hlayB_of_facts`), and shows what each trip's parsed step row does to the
+label at the trip's saved reading `mB`, that is `bitN ms (W3b-1-k)`: it meets the row's cells
+(`hLabB_meets`), and the row's exit label is the half's label at the next accumulator
+(`outL_hLabB`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -289,8 +288,8 @@ theorem hInLabB_eq (v : String → Nat) (h : HLayB v) (ms z x r a : Nat) :
   by_cases c3 : v "dim" ≤ q
   · ite_omega
   by_cases c4 : q < v "cb"
-  · split_ifs <;> first | rfl | (exfalso; omega) | simp only [Nat.sub_zero]
-  · (ite_omega <;> try simp only [Nat.sub_zero])
+  · split_ifs <;> first | rfl | (exfalso; omega)
+  · (ite_omega; simp only [Nat.sub_zero])
     rw [Nat.testBit_shiftRight]
     congr 1; omega
 
@@ -389,7 +388,7 @@ theorem outLabelB_trip_low (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k 
   have hkw := kw_le v k h.wb_pos
   rw [outLabel_trip_ite v true k _ _ _ _ _ _ rfl, HoareUnloop3HalfLowering.trip_rOff_true]
   unfold slotB0 at hh
-  (ite_omega <;> try simp only [Nat.sub_zero])
+  (ite_omega)
 
 /-- The trip row's exit label on the half's label is the half's label at the row's output. -/
 theorem outL_hLabB (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k < v "W3b")
@@ -441,22 +440,22 @@ theorem outL_hLabB (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k < v "W3b
       ⟨(q - dlogLo v) / 3, by omega, by omega⟩
     rw [hLabB_dlog v h _ _ _ _ _ _ hi]
     have e : v "dlogBase" + 3 * ((v "W3a" - 1 - v "u2") * v "w3") + 1 = dlogLo v := rfl
-    (ite_omega <;> try simp only [e])
+    (ite_omega; simp only [e])
     congr 1; omega
   by_cases cB : v "cb" + k * bandWidth v ≤ q ∧ q < v "cb" + k * bandWidth v + bandWidth v
   · rw [hLabB_band v h _ _ _ _ _ q (by omega)]
     ite_omega
   have e1 := ZB_testBit v h k hk ms z x r a q hqd
   by_cases cT : q < v "top"
-  · (ite_omega <;> try simp only [Nat.sub_zero])
+  · (ite_omega; simp only [Nat.sub_zero])
     rw [e1]
     split_ifs <;> first
       | rfl
       | (rw [hLabB_ite]; unfold slotB0 at *; ite_omega)
   by_cases cL : q < v "cb" + k * bandWidth v
-  · (ite_omega <;> try simp only [Nat.sub_zero])
+  · (ite_omega; simp only [Nat.sub_zero])
     exact e1
-  · (ite_omega <;> try simp only [Nat.sub_zero])
+  · (ite_omega; try simp only [Nat.sub_zero])
     rw [Nat.testBit_shiftRight,
       show v "cb" + k * bandWidth v + bandWidth v + (q - (v "cb" + k * bandWidth v +
         bandWidth v)) = q by omega, e1]

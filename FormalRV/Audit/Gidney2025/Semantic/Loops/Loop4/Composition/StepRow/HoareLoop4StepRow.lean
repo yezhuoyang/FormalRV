@@ -4,16 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupRow
 /-!
 # Framed gLoop4Step row from the table laws and callee rows
 
-This module proves the framed `gLoop4Step` row: from the `requires`' table laws and the parsed callee rows,
-the lowered step meets the framed spec at every binding of the prime index and every amplitude family.
-`StepCallees` collects the parsed callee rows, `row_block` is the framed row over every prime index and
-amplitude family, `callees_at` supplies each callee from its proved parsed row, and `source_row_closed` is the
-framed source row with no callee premise.
+This module proves the framed `gLoop4Step` row: from the `requires`' table laws and the parsed
+callee rows, the lowered step meets the framed spec at every binding of the prime index and every
+amplitude family. `StepCallees` collects the parsed callee rows, `row_block` is the framed row over
+every prime index and amplitude family, `callees_at` supplies each callee from its proved parsed
+row, and `source_row_closed` is the framed source row with no callee premise.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -45,10 +43,11 @@ theorem tables_of_requires (F : Nat) (cc : Ctx) (T : Tables) (v : String → Nat
     (hr : SProp'.holds gDefs (fuel F v) cc gL4StepReq.requires) :
     Layout v ∧
     (∀ addr < 2 ^ v "w4", anf1 v aenv addr =
-      encoded v (HoareContributionValues.windowContribution T (v "P") (v "modN") (v "shT") (v "w4") (v "i") (v "j") addr)) ∧
+      encoded v (HoareContributionValues.windowContribution T (v "P") (v "modN") (v "shT") (v "w4")
+      (v "i") (v "j") addr)) ∧
     (∀ addr < 2 ^ v "w4", table2 v aenv addr = 2 ^ (v "f" + 1) - (v "trunc" -
-      (v "trunc" - HoareContributionValues.windowContribution T (v "P") (v "modN") (v "shT") (v "w4") (v "i") (v "j") addr) %
-        v "trunc")) ∧
+      (v "trunc" - HoareContributionValues.windowContribution T (v "P") (v "modN") (v "shT")
+      (v "w4") (v "i") (v "j") addr) % v "trunc")) ∧
     VentLaw v (arrAt aenv "Tanf") tb (v "tOff") ∧
     VentLaw v (arrAt aenv "Tanf") tb (v "tOff" + 2 ^ v "w4") := by
   have hg := guard_of_requires F cc v hvR hr
@@ -64,13 +63,13 @@ theorem tables_of_requires (F : Nat) (cc : Ctx) (T : Tables) (v : String → Nat
     tb htR hbR).mp (by rw [hfuel]; exact hlaw.2.1)
   refine ⟨hL, fun addr ha ↦ law_numeric F cc v hvR hr _ htR T hT addr ha, fun addr ha ↦ ?_, ?_, ?_⟩
   · have e := ncmp addr ha
-    simpa [HoareLoop4LawNumeric.offset, table2] using! e
+    simpa [HoareLoop4LawNumeric.offset, table2] using e
   · intro b hb lo hlo hi hhi
     have e := nvent 0 (by norm_num) b hb lo hlo hi hhi
-    simpa [HoareLoop4LawNumeric.offset, half, rest] using! e
+    simpa [HoareLoop4LawNumeric.offset, half, rest] using e
   · intro b hb lo hlo hi hhi
     have e := nvent 1 (by norm_num) b hb lo hlo hi hhi
-    simpa [HoareLoop4LawNumeric.offset, half, rest] using! e
+    simpa [HoareLoop4LawNumeric.offset, half, rest] using e
 
 /-- The framed row at one context, from the parsed callee rows. -/
 theorem row_blockAt (F Fc : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv)
@@ -122,8 +121,8 @@ theorem row_blockAt (F Fc : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (fun p hp ↦ (prem p hp).1) (fun p hp ↦ (prem p hp).2.1) (fun p hp ↦ (prem p hp).2.2.1)
     lookupRow subRow (fun p hp ↦ (prem p hp).2.2.2.1) cAB hcAB hrAB callees lookupRow2 cmpRow
     mxRow2 tb htb cc hvR hbR hA hB
-    (fun A ↦ (v "trunc" - HoareContributionValues.windowContribution T (v "P") (v "modN") (v "shT") (v "w4") (v "i") (v "j") A) %
-      v "trunc")
+    (fun A ↦ (v "trunc" - HoareContributionValues.windowContribution T (v "P") (v "modN") (v "shT")
+      (v "w4") (v "i") (v "j") A) % v "trunc")
     (fun A hA ↦ hfirst A hA) (fun A hA ↦ hsecond A hA)
     (fun A _ ↦ Nat.mod_lt _ hL.trunc_pos) (fun p hp ↦ (prem p hp).2.2.2.2)
     (fun p ↦ lab0 v (fun q ↦ p.1.testBit q) p.2.2 p.2.1) (fun p _ ↦ rfl) (q0 v)
@@ -196,7 +195,8 @@ theorem row_block (F Fc : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEnv)
   intro i _ α hr
   have hv' := bind_values cRow v hvR "i" i
   have k := K i
-  exact row_blockAt F Fc _ (Symbolic.Env.update v "i" i) aenv tb (fun s ↦ hv' s) htR hbR T hT hr c k.hv
+  exact row_blockAt F Fc _ (Symbolic.Env.update v "i" i) aenv tb (fun s ↦ hv' s) htR hbR T hT
+    hr c k.hv
     k.ht k.lookupRow k.subRow k.cAB k.hcAB k.hrAB k.callees k.lookupRow2 k.cmpRow k.mxRow2 k.htb
 
 /-! ### Every callee row of the step, from its proved parsed row -/
@@ -231,7 +231,7 @@ theorem addback_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s
   have hb := bind_values c v hv "i" i n
   simp only [Ctx.withVar, Ctx.lookupVar] at hb
   simpa [addbackCtx, addbackValues, Ctx.withVar, Ctx.lookupVar, h0, h1, h2, h3, h4,
-    Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4] using! hb
+    Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4] using hb
 
 /-- The step's parsed callee rows at one binding of the prime index, each from its proved
 parsed row: both lookups, subtraction, add-back, comparison and second readout. -/

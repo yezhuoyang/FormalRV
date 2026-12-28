@@ -434,8 +434,8 @@ theorem lowerFlat_denote :
                 smul_smul] <;>
             congr 1 <;>
             ring_nf <;>
-            (try simp only [Complex.I_sq]) <;>
-            (try ring)
+            (simp only [Complex.I_sq]) <;>
+            (ring)
       | piQuarter =>
           show (progDenote (ampsWidth (m + 1) (ancAmps rs)) ω outs
               (lowerRot m outs.length ⟨rneg, RAngle.piQuarter, rax⟩

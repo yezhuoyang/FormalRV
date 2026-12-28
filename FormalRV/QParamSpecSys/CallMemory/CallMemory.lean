@@ -3,11 +3,12 @@ import FormalRV.QParamSpecSys.CallMemory.CallBorrowedPreservation
 /-!
 # Opaque call frames in the memory ledger
 
-This module defines the opaque-call memory ledger: call frames reserve private memory until return, and
-direct operations reuse `Lifetimes`. A call is described by a `Summary`, the trace by `Action` and
-`Event` (sorted by `events`), and the ledger by `State` with `transition`, `step` and `run`. It proves
-peak monotonicity and demand bounds (`run_peak_mono`, `run_demand_bound`) and defines the `Certificate`
-produced by `certify` (`certify_eq`, `Certificate.prefix_bound`, `Certificate.prefix_exists`).
+This module defines the opaque-call memory ledger: call frames reserve private memory until return,
+and direct operations reuse `Lifetimes`. A call is described by a `Summary`, the trace by `Action`
+and `Event` (sorted by `events`), and the ledger by `State` with `transition`, `step` and `run`. It
+proves peak monotonicity and demand bounds (`run_peak_mono`, `run_demand_bound`) and defines the
+`Certificate` produced by `certify` (`certify_eq`, `Certificate.prefix_bound`,
+`Certificate.prefix_exists`).
 -/
 namespace FormalRV.QParamSpecSys.CallMemory
 open FormalRV.System.SysProg Lifetimes

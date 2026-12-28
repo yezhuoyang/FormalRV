@@ -7,13 +7,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.QromFrame
 
 This module defines the words of `gLaRwAtLoaded`: two window copies load the zone's address, the
 lookup-add adds the addressed entry into the target runway, and the two copies are undone (`lwX1` to
-`lwX4`, with the zone stride `lwS` and the layout `LWLay`). It proves that the copies load the zone with
-the exponent and multiplicand windows (`lw_addr`), that the lookup-add admits the loaded word (`lw_A3`),
-and that after the uncopies the target holds `runwayLookupAdd` and the zone is clear again (`lw_final`).
+`lwX4`, with the zone stride `lwS` and the layout `LWLay`). It proves that the copies load the zone
+with the exponent and multiplicand windows (`lw_addr`), that the lookup-add admits the loaded word
+(`lw_A3`), and that after the uncopies the target holds `runwayLookupAdd` and the zone is clear
+again (`lw_final`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gLaRwAtLoaded`: the words the loaded lookup-add passes through
 
@@ -217,7 +217,7 @@ theorem lw_A3 (G : LWLay dim W g L P tg ob zb ctrl cb eb ew sb k wE wM) (z : Nat
   intro q
   rcases lw_regions G q with h | h | h | h | h | h | h | h | h | h <;>
     simp (disch := omega) only [lwX2, lwX1, lwPreN, lwClrN, testBit_cwN_in, testBit_cwN_out,
-      testBit_setRegN_in, testBit_setRegN_out, Nat.zero_testBit, Nat.sub_self]
+      testBit_setRegN_in, testBit_setRegN_out, Nat.zero_testBit]
 
 /-- after the uncopies: the target holds `runwayLookupAdd`, the zone is clear again -/
 theorem lw_final (G : LWLay dim W g L P tg ob zb ctrl cb eb ew sb k wE wM) (z : Nat) :
@@ -237,7 +237,7 @@ theorem lw_final (G : LWLay dim W g L P tg ob zb ctrl cb eb ew sb k wE wM) (z : 
   intro q
   rcases lw_regions G q with h | h | h | h | h | h | h | h | h | h <;>
     simp (disch := omega) only [lwX2, lwX1, lwPreN, lwClrN, laClrN, testBit_cwN_in,
-      testBit_cwN_out, testBit_setRegN_in, testBit_setRegN_out, Nat.zero_testBit, Nat.sub_self,
+      testBit_cwN_out, testBit_setRegN_in, testBit_setRegN_out, Nat.zero_testBit,
       Bool.false_xor, Bool.xor_self]
 
 #verify_clean lw_addr

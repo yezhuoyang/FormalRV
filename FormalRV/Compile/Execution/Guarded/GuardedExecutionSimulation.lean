@@ -4,12 +4,13 @@ import FormalRV.Compile.Execution.Guarded.GuardedTargetExecution
 /-!
 # Composition through retained QEC guards
 
-This module composes execution through actual retained QEC guards with branch-local cursor bookkeeping
-(`run`, `Derivation`). Erasing the cursors recovers the independent physical target execution (`run_erases`,
-`denote_erases`). Skipped bodies reserve their syntactic preparation bands while preserving active
-quantum/record observation (`run_reservations`). Local quantum certificates remain separate premises; this
-module supplies the control-flow composition theorem (`Derivation.correct`, `compiled_execution_correct`),
-not a complete-file certificate producer for compound guards.
+This module composes execution through actual retained QEC guards with branch-local cursor
+bookkeeping (`run`, `Derivation`). Erasing the cursors recovers the independent physical target
+execution (`run_erases`, `denote_erases`). Skipped bodies reserve their syntactic preparation bands
+while preserving active quantum/record observation (`run_reservations`). Local quantum certificates
+remain separate premises; this module supplies the control-flow composition theorem
+(`Derivation.correct`, `compiled_execution_correct`), not a complete-file certificate producer for
+compound guards.
 -/
 
 namespace FormalRV.Compile.GuardedExecutionSimulation
@@ -138,7 +139,7 @@ theorem Derivation.correct
   | seq a b iha ihb =>
       exact GuardedObservation.simulates_seq source _ _ _ _ _ _ _ _ iha ihb
   | targetSkip checked ih =>
-      simpa only [run, List.flatMap_singleton'] using! ih
+      simpa only [run, List.flatMap_singleton'] using ih
   | @guard before after ctx site body target pair checked selector skipped ih =>
       change Simulates source (observe observations initial) before after (.guard ctx site body)
         (fun state ↦ if [pair].all state.physical.outcomes then run tracked target state
@@ -146,7 +147,7 @@ theorem Derivation.correct
       apply GuardedObservation.simulates_guard source _ before after ctx site body
         _ (run tracked target) (fun state ↦ state.reserve (reservations target)) ih
       · intro state hs
-        simpa using! GuardedObservation.observe_selector observations initial state ctx site pair
+        simpa using GuardedObservation.observe_selector observations initial state ctx site pair
           (selector state hs)
       · intro state _
         exact GuardedObservation.observe_reserve observations initial state _

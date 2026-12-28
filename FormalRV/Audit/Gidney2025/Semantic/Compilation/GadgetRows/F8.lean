@@ -3,13 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Compilation.GadgetRows.Defs
 /-!
 # Gidney2025 gadget rows: count functions and row checks
 
-This module proves three kernel facts: `f_cnt` shows that every entry of `g25Cnt` is a count function,
-`f_body` that the bodies of the source definitions call no count function, and `f_checks` that every
-row of `g25Rows` passes `rowChecks`. The checks run by `qppm_kernel_rfl`.
+This module proves three kernel facts: `f_cnt` shows that every entry of `g25Cnt` is a count
+function, `f_body` that the bodies of the source definitions call no count function, and `f_checks`
+that every row of `g25Rows` passes `rowChecks`. The checks run by `qppm_kernel_rfl`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Gidney2025.Compilation.GadgetRows
 

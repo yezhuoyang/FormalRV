@@ -3,17 +3,17 @@ import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecLevel
 /-!
 # Decoded lookup: the unitary stages as gate trees, on the lookup's states
 
-This module gives the unitary stages of Cain–Xu's decoded lookup as gate trees and says what each does to
-the lookup's states (`dqSt`). It defines the copy tree (`cpFirst`, `cpDbl`, `cpRound`, `cpGate`, and
-`cpInvGate` for `decQROMCopiesInv`) and the un-level CNOTs `ulGate`, proves their effect on any bits
-(`cpRound_at`, `cpRound_off`, `lvGate_hi`, `ulGate_lo`, ...) and on the states: `cpGate_state` (every copy
-of every address bit from a clear copy band), `cpInvGate_state` (the band clear again), `lv_state` and
-`lvAll_state` (the levels move the flag to the address under the control) and `ul_state`. It ends with
-well-typedness and window facts (`cpGate_wt`, `cpGate_gin`, ...). `DecWrite` builds on it.
+This module gives the unitary stages of Cain–Xu's decoded lookup as gate trees and says what each
+does to the lookup's states (`dqSt`). It defines the copy tree (`cpFirst`, `cpDbl`, `cpRound`,
+`cpGate`, and `cpInvGate` for `decQROMCopiesInv`) and the un-level CNOTs `ulGate`, proves their
+effect on any bits (`cpRound_at`, `cpRound_off`, `lvGate_hi`, `ulGate_lo`, ...) and on the states:
+`cpGate_state` (every copy of every address bit from a clear copy band), `cpInvGate_state` (the band
+clear again), `lv_state` and `lvAll_state` (the levels move the flag to the address under the
+control) and `ul_state`. It ends with well-typedness and window facts (`cpGate_wt`, `cpGate_gin`,
+...). `DecWrite` builds on it.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The decoded lookup's gates, on its states
 
@@ -528,7 +528,7 @@ theorem lvAll_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (pv z : Nat) :
   ascGate_states (fun j ↦ lvGate j fB (fB + 2 ^ d))
     (fun j ↦ Nat.testBit
       (dqSt W pb ps sl ss fB cb d (fvJ d ab ctl j z) (cvR (d - 1) z ab d) pv z)) d
-    (fun j hj ↦ lv_state G pv z hj)
+    (fun _j hj ↦ lv_state G pv z hj)
 
 /-- **un-level `j`'s CNOTs**: the flag back at the low `j` address bits' place, its copy
 `2^j` places up still set when address bit `j` is -/

@@ -16,7 +16,6 @@ open FormalRV.QEC.Parametric (IdxExpr)
 
 set_option Elab.async false
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 artifact_text_def sourceBytes from "compiler/test/fixtures/translation/DescendingRecordRead.qppm"
 artifact_text_def targetBytes from

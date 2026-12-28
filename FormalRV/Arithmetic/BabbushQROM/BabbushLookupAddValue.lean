@@ -9,14 +9,15 @@ import FormalRV.Verifier.ProofGate
 # Guarded value round-trip of the reversible Babbush lookup-add gate
 
 This module proves the per-window value fact for the reversible Babbush lookup-add gate
-`babbushLookupAdd`, which reads `T[addr]` into `word` with `babbushQROMRead`, runs a Cuccaro add with
-`word` placed at the addend positions `q_start + 2j + 2`, and undoes the read with `Gate.reverse`. The
-headline `babbushLookupAdd_value_roundtrip` shows that under the clean-input guard
-`CleanBabbushLookupInput` the accumulator gains `T[addr]` modulo `2^addWidth` while `word` and the tree
-ancillas return to 0; it rests on `babbushQROMRead_addend_decode`, the `Avoids` lemmas for the read tree
-and the bridge `applyNat_avoids_overwriteOn`. It also defines the lookup-gadget interface
-`WindowLookupAddSpec` (value step, clean word and ancillas, Toffoli count) with the Babbush instance
-`babbushWindowLookupAddSpec`, so that windowed-oracle proofs can be parametric in the lookup gadget.
+`babbushLookupAdd`, which reads `T[addr]` into `word` with `babbushQROMRead`, runs a Cuccaro add
+with `word` placed at the addend positions `q_start + 2j + 2`, and undoes the read with
+`Gate.reverse`. The headline `babbushLookupAdd_value_roundtrip` shows that under the clean-input
+guard `CleanBabbushLookupInput` the accumulator gains `T[addr]` modulo `2^addWidth` while `word` and
+the tree ancillas return to 0; it rests on `babbushQROMRead_addend_decode`, the `Avoids` lemmas for
+the read tree and the bridge `applyNat_avoids_overwriteOn`. It also defines the lookup-gadget
+interface `WindowLookupAddSpec` (value step, clean word and ancillas, Toffoli count) with the
+Babbush instance `babbushWindowLookupAddSpec`, so that windowed-oracle proofs can be parametric in
+the lookup gadget.
 
 ## Role in the windowed oracle
 
@@ -95,7 +96,7 @@ example :
       obtain rfl : i = 0 := by omega
       decide)
   refine ⟨fun s hs => by
-    have hs2 : s < 2 := by simpa [ancCount] using! hs
+    have hs2 : s < 2 := by simpa [ancCount] using hs
     have : (100 + s = 200) = False := by simp; omega
     simp [this], fun j hj => by
     obtain rfl : j = 0 := by omega
@@ -129,7 +130,8 @@ theorem babbushQROMRead_addend_decode (nAddr bits : Nat) (addr anc : Nat → Nat
     (haddranc : ∀ t s, t < nAddr → s < ancCount nAddr → addr t ≠ anc s)
     (hancinj : ∀ s s', s < ancCount nAddr → s' < ancCount nAddr → anc s = anc s' → s = s') :
     decodeReg (fun i => q_start + 2 * i + 2) bits
-        (Gate.applyNat (babbushQROMRead nAddr bits addr (fun j => q_start + 2 * j + 2) anc root T) f)
+        (Gate.applyNat (babbushQROMRead nAddr bits addr (fun j => q_start + 2 * j + 2) anc root T)
+        f)
       = T a := by
   set word : Nat → Nat := fun j => q_start + 2 * j + 2 with hwdef
   have winj : ∀ x y, x < bits → y < bits → word x = word y → x = y := by
@@ -211,7 +213,7 @@ theorem babbushQROMRead_avoids (nAddr nWord : Nat) (addr word anc : Nat → Nat)
     (haddr : ∀ t, t < nAddr → q ≠ addr t) (hroot : q ≠ root) :
     Avoids q (babbushQROMRead nAddr nWord addr word anc root T) :=
   qromTree_avoids addr word anc nWord T q hword nAddr (nAddr - 1) 0 root 0 hroot
-    (fun s _ hs2 => hanc s (by simpa using! hs2))
+    (fun s _ hs2 => hanc s (by simpa using hs2))
     (fun t ht => haddr t (by omega))
 
 /-! ## §4. The "agree off a set ⇒ output agrees off the set" bridge.
@@ -248,7 +250,8 @@ theorem applyNat_avoids_overwriteOn (S : Nat → Prop) [DecidablePred S] :
     simp only [Gate.applyNat_CX, update_apply, overwriteOn]
     have hSc : ¬ S c := fun hSc => (hav c hSc).1 rfl
     by_cases hpt : p = t
-    · rw [ite_eq_left hpt, ite_eq_left hpt, ite_eq_right (show ¬ S t from hpt ▸ hp), ite_eq_right hSc]
+    · rw [ite_eq_left hpt, ite_eq_left hpt, ite_eq_right (show ¬ S t from hpt ▸ hp),
+        ite_eq_right hSc]
     · rw [ite_eq_right hpt, ite_eq_right hpt, ite_eq_right hp]
   | CCX a b t =>
     intro f₂ f₁ hav p hp
@@ -256,7 +259,8 @@ theorem applyNat_avoids_overwriteOn (S : Nat → Prop) [DecidablePred S] :
     have hSa : ¬ S a := fun hSa => (hav a hSa).1 rfl
     have hSb : ¬ S b := fun hSb => (hav b hSb).2.1 rfl
     by_cases hpt : p = t
-    · rw [ite_eq_left hpt, ite_eq_left hpt, ite_eq_right (show ¬ S t from hpt ▸ hp), ite_eq_right hSa, ite_eq_right hSb]
+    · rw [ite_eq_left hpt, ite_eq_left hpt, ite_eq_right (show ¬ S t from hpt ▸ hp),
+        ite_eq_right hSa, ite_eq_right hSb]
     · rw [ite_eq_right hpt, ite_eq_right hpt, ite_eq_right hp]
   | seq g₁ g₂ ih₁ ih₂ =>
     intro f₂ f₁ hav p hp
@@ -387,10 +391,10 @@ theorem babbushLookupAdd_value_roundtrip
   have hg1_addend : decodeReg word bits g1 = T a := by
     rw [hg1def, hrddef]
     exact babbushQROMRead_addend_decode nAddr bits addr anc root T a q_start hn ha hTlt f
-      (fun j hj => by simpa [hwdef] using! hword j hj) haddr hanc hroot
-      (fun s j hs hj => by have := hanc_word s j hs hj; simpa [hwdef] using! this)
-      (fun t j ht hj => by have := haddr_word t j ht hj; simpa [hwdef] using! this)
-      (fun j hj => by have := hroot_word j hj; simpa [hwdef] using! this)
+      (fun j hj => by simpa [hwdef] using hword j hj) haddr hanc hroot
+      (fun s j hs hj => by have := hanc_word s j hs hj; simpa [hwdef] using this)
+      (fun t j ht hj => by have := haddr_word t j ht hj; simpa [hwdef] using this)
+      (fun j hj => by have := hroot_word j hj; simpa [hwdef] using this)
       hrootanc hrootaddr haddranc hancinj
   -- `rd` avoids the carry-in `q_start` (outside word ∪ anc, ≠ addr/root)
   have hrd_avoids_carry : Avoids q_start rd := by
@@ -431,7 +435,7 @@ theorem babbushLookupAdd_value_roundtrip
     rw [hsc]
     -- addend decode over word = T a; augend decode over g1 = over f
     have hword_eq : decodeReg (fun i => q_start + 2 * i + 2) bits g1 = T a := by
-      simpa [hwdef] using! hg1_addend
+      simpa [hwdef] using hg1_addend
     rw [hg1_aug_dec, hword_eq]
   -- g2 agrees with g1 off the augend register
   -- cuccaro frames off the block, restores the addend register and the carry-in;
@@ -575,7 +579,8 @@ def babbushWindowLookupAddSpec
       hblk_addr hblk_anc hblk_root haddranc hrootanc hrootaddr hancinj hg).2.2
   toffoli := 2 * (2 ^ nAddr - 1) + 2 * bits
   toffoli_count :=
-    babbushLookupAdd_toffoliCount nAddr bits addr (fun j => q_start + 2 * j + 2) anc root T bits q_start
+    babbushLookupAdd_toffoliCount nAddr bits addr (fun j => q_start + 2 * j + 2) anc root T
+      bits q_start
 
 /-! ## §7. Kernel-cleanliness certificates. -/
 

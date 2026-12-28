@@ -14,8 +14,6 @@ release inputs following from the product postconditions (`products_vents_family
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -216,7 +214,7 @@ theorem recsAfterL1_positions (v : String → Nat) (h : Layout v) (p : Nat × Bo
     recMx2, recRelL, recRelH, mem_zeroBandCells, List.mem_singleton] at hp
   rcases hp with (((((((((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | rfl) | rfl) |
     ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) <;>
-    (try dsimp only) <;> (try simp only [release, records, fixup, lkRecords, relW, bandWidth] at
+    (dsimp only) <;> (simp only [release, records, fixup, lkRecords, relW, bandWidth] at
         *) <;>
     constructor <;> omega
 
@@ -237,7 +235,7 @@ theorem recsAfterMx1_positions (v : String → Nat) (h : Layout v) (p : Nat × B
     recRelL, recRelH, mem_zeroBandCells, List.mem_singleton] at hp
   rcases hp with (((((((⟨i, hi, rfl⟩ | rfl) | rfl) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) |
     ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) <;>
-    (try dsimp only) <;> (try simp only [release, records, fixup, lkRecords, relW, bandWidth] at
+    (dsimp only) <;> (simp only [release, records, fixup, lkRecords, relW, bandWidth] at
         *) <;>
     constructor <;> omega
 
@@ -254,8 +252,8 @@ theorem recsAfterAB_positions (v : String → Nat) (h : Layout v) (p : Nat × Bo
   simp only [recsAfterAB, List.mem_append, recFix2, recL2, recCmp, recMx2, recRelL, recRelH,
     mem_zeroBandCells, List.mem_singleton] at hp
   rcases hp with ((((rfl | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) |
-    ⟨i, hi, rfl⟩ <;> (try dsimp only) <;>
-    (try simp only [release, records, fixup, lkRecords, relW, bandWidth] at *) <;>
+    ⟨i, hi, rfl⟩ <;> (dsimp only) <;>
+    (simp only [release, records, fixup, lkRecords, relW, bandWidth] at *) <;>
     constructor <;> omega
 
 theorem step10 (v : String → Nat) (h : Layout v) (c : Ctx) (aenv : ArrEnv) (x y a r0 r1 : Nat) :
@@ -285,7 +283,8 @@ theorem step10 (v : String → Nat) (h : Layout v) (c : Ctx) (aenv : ArrEnv) (x 
       · exact fit_app (fit_app (flagC_fit v h) (helper_fit v h 0 _)) hRfit
       · intro p hp; simp only [List.mem_append, s2X] at hp ⊢; tauto
   · intro p hp
-    simp only [List.mem_append, winD, winR, addrC, ppZ, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp
+    simp only [List.mem_append, winD, winR, addrC, ppZ,
+    FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp
     rcases hp with (((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | hp <;>
       (try dsimp only)
     · left; omega
@@ -294,7 +293,8 @@ theorem step10 (v : String → Nat) (h : Layout v) (c : Ctx) (aenv : ArrEnv) (x 
     · right; omega
     · right; have := recsAfterAB_positions v h p hp; unfold fixup release at *; omega
   · intro p hp i hi
-    simp only [List.mem_append, winD, winR, addrC, ppZ, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp
+    simp only [List.mem_append, winD, winR, addrC, ppZ,
+    FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp
     rcases hp with (((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | hp <;>
       (try dsimp only)
     · omega
@@ -303,7 +303,8 @@ theorem step10 (v : String → Nat) (h : Layout v) (c : Ctx) (aenv : ArrEnv) (x 
     · omega
     · have := recsAfterAB_positions v h p hp; unfold fixup release at *; omega
   · intro p hp
-    simp only [List.mem_append, winD, winR, addrC, ppZ, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp
+    simp only [List.mem_append, winD, winR, addrC, ppZ,
+    FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp
     rcases hp with (((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | hp <;>
       (try dsimp only)
     · unfold fixup release; omega
@@ -325,8 +326,8 @@ theorem recsAfterFix_positions (v : String → Nat) (h : Layout v) (p : Nat × B
   simp only [recsAfterFix, List.mem_append, recL2, recCmp, recMx2, recRelL, recRelH,
     mem_zeroBandCells] at hp
   rcases hp with (((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) |
-    ⟨i, hi, rfl⟩ <;> (try dsimp only) <;>
-    (try simp only [release, records, fixup, lkRecords, relW, bandWidth] at *) <;>
+    ⟨i, hi, rfl⟩ <;> (dsimp only) <;>
+    (simp only [release, records, fixup, lkRecords, relW, bandWidth] at *) <;>
     constructor <;> omega
 
 theorem step14 (v : String → Nat) (h : Layout v) (x y a s : Nat) :
@@ -345,7 +346,8 @@ theorem step14 (v : String → Nat) (h : Layout v) (x y a s : Nat) :
   have hwires : ∀ p ∈ winD v x ++ winR v y ++ addrC v a ++ ppZ v ++ helper v 0 s ++ recsAfterFix v,
       p.1 ≠ flag v ∧ p.1 ≠ fixup v + 1 := by
     intro p hp
-    simp only [List.mem_append, winD, winR, addrC, ppZ, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
+    simp only [List.mem_append, winD, winR, addrC, ppZ,
+      FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
       helper_split, rail0, rail1, carryZ] at hp
     rcases hp with ((((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) |
       (⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩)) | hp <;> (try dsimp only)
@@ -365,8 +367,7 @@ theorem step14 (v : String → Nat) (h : Layout v) (x y a s : Nat) :
         (winR_fit v h y)) (addrC_fit v h a)) (ppZ_fit v h)) (helper_fit v h 0 s))
         (flagC_fit v h)) (recsAfterAB_fit v h)
     · intro p hp
-      simp only [List.mem_cons, List.mem_append, flagC, recsAfterAB, recsAfterFix, recFix2,
-        List.mem_singleton] at hp ⊢
+      simp only [List.mem_cons, List.mem_append, flagC, recsAfterAB, recsAfterFix, recFix2] at hp ⊢
       tauto
   · intro ρ hρ
     refine satCells_of_sub _ _ _ ?_ ?_ ρ hρ
@@ -375,7 +376,7 @@ theorem step14 (v : String → Nat) (h : Layout v) (x y a s : Nat) :
       · exact flagC_fit v h _ (by simp [flagC])
       · exact hL0 p hp
     · intro p hp
-      simp only [List.mem_cons, List.mem_append, flagC, List.mem_singleton] at hp ⊢
+      simp only [List.mem_cons, List.mem_append, flagC] at hp ⊢
       tauto
 
 /-- the release records -/
@@ -386,8 +387,8 @@ theorem recsRel_positions (v : String → Nat) (h : Layout v) (p : Nat × Bool)
     (hp : p ∈ recsRel v) : records v + 5 * v "ell" + 5 ≤ p.1 ∧ p.1 < v "cb" + bandWidth v := by
   have hg := geo v h
   simp only [recsRel, List.mem_append, recRelL, recRelH, mem_zeroBandCells] at hp
-  rcases hp with ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ <;> (try dsimp only) <;>
-    (try simp only [release, records, fixup, lkRecords, relW, bandWidth] at *) <;>
+  rcases hp with ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ <;> (dsimp only) <;>
+    (simp only [records, relW, bandWidth] at *) <;>
     constructor <;> omega
 
 
@@ -423,11 +424,13 @@ def recBand : Band := .range .q (.var "cb") cbWidthE
 
 /-- the basis-cleanup input writer (the step's assumes before its coherent restatement) -/
 def rowInput : Writer :=
-  ((((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
+  ((((Writer.ketE (.var "addr") addrBand).tensor
+    (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor (.ketConst false recBand)
 /-- the basis-cleanup output writer, still the halves' and round's `ensures` -/
 def rowOutput : Writer :=
-  (((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
+  (((Writer.ketE (.var "addr") addrBand).tensor
+    (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false flagBand)).tensor (.ketConst false carryBand)
 
 
@@ -444,12 +447,14 @@ theorem addr_cells : writerCells gDefs f c (.ketE (.var "addr") addrBand) = addr
     (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))),
     Nat.add_sub_cancel_left]
 
-theorem pp_cells : writerCells gDefs f c (.ketConst false HoareLoop3StepWriters.productBand) = ppZ v := by
+theorem pp_cells : writerCells gDefs f c (.ketConst false HoareLoop3StepWriters.productBand) =
+    ppZ v := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
   have lit (n : Nat) := evalF_lit_any gDefs f c n
   unfold HoareLoop3StepWriters.productBand ppZ
   rw [HoareLoop1Contract.range_zero f c _ _ (v "ppBase") (v "ppBase" + 2 ^ (2 * v "w3"))
-    (vv "ppBase") (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") (valN_pow _ _ _ _ _ 2 (2 * v "w3") (lit 2)
+    (vv "ppBase") (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase")
+    (valN_pow _ _ _ _ _ 2 (2 * v "w3") (lit 2)
       (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3")))), Nat.add_sub_cancel_left]
 
 theorem carry_wires :
@@ -460,11 +465,12 @@ theorem carry_wires :
       ((SExpr.lit 3).mul ((SExpr.var "ell").add (.lit 1)))).add (.lit 2)) =
       ((v "helpBase" + 2 + 3 * (v "ell" + 1) : Nat) : ℂ) := by
     rw [evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase")
-      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1)))) (lit 2)]
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1))))
+      (lit 2)]
     push_cast; ring
   rw [carryBand, wires_strided_q _ _ _ _ _ _ (v "helpBase" + 2) (v "helpBase" + 2 +
-    3 * (v "ell" + 1)) 3 (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase") (lit 2)) hhi (lit 3) (by decide),
-    Nat.add_sub_cancel_left, stride_cells _ _ (by decide)]
+    3 * (v "ell" + 1)) 3 (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase") (lit 2)) hhi (lit 3)
+    (by decide), Nat.add_sub_cancel_left, stride_cells _ _ (by decide)]
 
 theorem carry_cells : writerCells gDefs f c (.ketConst false carryBand) = carryZ v := by
   rw [cellsEq_ketConst_stride _ _ _ _ _ _ _ _ (carry_wires f c v hv)]
@@ -506,7 +512,7 @@ theorem addr_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
   intro s
   by_cases hs : s = "addr"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withAddr]
-  · simpa [Ctx.withVar, Ctx.lookupVar, withAddr, hs, Ne.symm hs] using! hv s
+  · simpa [Ctx.withVar, Ctx.lookupVar, withAddr, hs, Ne.symm hs] using hv s
 
 
 #verify_clean layout_of_requires
@@ -574,7 +580,7 @@ theorem products_family (v : String → Nat) (h : Layout v)
   intro i hi j hj
   rw [GidneyEkera2021.SemanticProof.ppAct_off _ _ _ h.w_pos (by omega) _ _
     (by rintro ⟨k, hk, he⟩; omega)]
-  simpa only [Nat.add_assoc] using! hz i hi (2 ^ v "w3" + j) (by omega)
+  simpa only [Nat.add_assoc] using hz i hi (2 ^ v "w3" + j) (by omega)
 
 #verify_clean products_family
 
@@ -586,10 +592,11 @@ noncomputable def ventSign (v : String → Nat) (tb : Nat → Nat) (base b : Nat
 
 /-- the grid's sign on one label, its records read off the label itself -/
 theorem grid_sign_self (v : String → Nat) (tb : Nat → Nat) (rec base : Nat) (a : Nat → Bool) :
-    (-1 : ℂ) ^ FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCount (phaseMask v tb base) (v "ppBase") (v "ppBase" + 2 ^ v "w3")
-        rec (v "ell" + 1) (2 ^ v "w3") (2 ^ v "w3") a =
+    (-1 : ℂ) ^ FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCount (phaseMask v tb base)
+    (v "ppBase") (v "ppBase" + 2 ^ v "w3") rec (v "ell" + 1) (2 ^ v "w3") (2 ^ v "w3") a =
       ∏ b ∈ Finset.range (v "ell" + 1), if a (rec + b) then ventSign v tb base b a else 1 := by
-  rw [FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCount_sign _ _ _ _ _ _ _ a (fun b ↦ a (rec + b)) (fun _ _ ↦ rfl)]
+  rw [FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCount_sign _ _ _ _ _ _ _ a
+    (fun b ↦ a (rec + b)) (fun _ _ ↦ rfl)]
   rfl
 
 /-- One phaseup grid on a superposition whose records are fixed. -/
@@ -601,7 +608,8 @@ theorem vent_family (v : String → Nat) (h : Layout v) (tb : Nat → Nat)
       superOf (v "dim") S (fun x ↦ α x * ∏ b ∈ Finset.range (v "ell" + 1),
         if record b then ventSign v tb base b (lab x) else 1) lab := by
   have hg := geo v h
-  exact FormalRV.Shor.ProgramAdapters.ParityGridPair.mpp_super_sign _ _ _ _ _ _ _ _ le_rfl (by omega) hr S α lab record hrec
+  exact FormalRV.Shor.ProgramAdapters.ParityGridPair.mpp_super_sign _ _ _ _ _ _ _ _ le_rfl
+    (by omega) hr S α lab record hrec
 
 #verify_clean grid_sign_self
 #verify_clean vent_family
@@ -777,7 +785,7 @@ theorem products_release_inputs (v : String → Nat) (h : Layout v) (f : Nat →
     intro j hj
     rw [ppAct_off (v "w3") (v "addrBase") (v "ppBase") h.w_pos hsL _ _
       (by rintro ⟨t, ht, he⟩; omega)]
-    simpa only [Nat.add_assoc] using! hz (2 ^ v "w3" + j) (by omega)
+    simpa only [Nat.add_assoc] using hz (2 ^ v "w3" + j) (by omega)
   have addrH (t : Nat) (ht : t < v "w3") :
       ppAct (v "w3") (v "addrBase") (v "ppBase") f (v "addrBase" + v "w3" + t) =
         (bitWord (fun t ↦ relAct (v "w3") (v "addrBase") (v "ppBase")
@@ -823,7 +831,7 @@ theorem products_release_cancel (v : String → Nat) (h : Layout v) (f : Nat →
         (fun t ht ↦ (testBit_bitWord (fun s ↦ relAct (v "w3") (v "addrBase")
           (v "ppBase") (productsLabel v f) (v "addrBase" + v "w3" + s))
           (v "w3") t ht).symm)]
-      simpa only [Nat.add_assoc] using! (hz (2 ^ v "w3" + j) (by omega)).symm
+      simpa only [Nat.add_assoc] using (hz (2 ^ v "w3" + j) (by omega)).symm
     · rw [relAct_off (v "w3") (v "addrBase" + v "w3") (v "ppBase" + 2 ^ v "w3")
         hsH _ _ hh, relAct_off (v "w3") (v "addrBase") (v "ppBase") hsL _ _ hl]
       unfold productsLabel

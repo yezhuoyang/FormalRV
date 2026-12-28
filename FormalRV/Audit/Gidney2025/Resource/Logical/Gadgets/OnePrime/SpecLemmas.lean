@@ -12,7 +12,6 @@ context: `pAt` (`pAtN`, `pAt_app_value`), the `L2`/`U2` lines (`toffL2_app_value
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -117,7 +116,6 @@ theorem toffU2_app_value (F : Nat) (c : Ctx) (DE clE : SExpr) (Dv clv mdv : Nat)
           (by rw [evalF_var_any, hclW']) (by rw [evalF_var_any, hu])))
       (evalF_lit_any _ _ _ _)
 
-set_option maxHeartbeats 1000000 in
 theorem cliffL2_app_value (F : Nat) (c : Ctx) (DE clE mdE : SExpr) (Dv clv mdv : Nat)
     (hD : SExpr.evalF gDefs (F + 4) c DE = ((Dv : ℕ) : ℂ))
     (hcl : SExpr.evalF gDefs (F + 4) c clE = ((clv : ℕ) : ℂ))
@@ -162,7 +160,6 @@ theorem cliffL2_app_value (F : Nat) (c : Ctx) (DE clE mdE : SExpr) (Dv clv mdv :
         show Dv - 3 - i + 2 = Dv - 1 - i from by omega]
     omega
 
-set_option maxHeartbeats 1000000 in
 theorem cliffU2_app_value (F : Nat) (c : Ctx) (DE clE mdE : SExpr) (Dv clv mdv : Nat)
     (hD : SExpr.evalF gDefs (F + 4) c DE = ((Dv : ℕ) : ℂ))
     (hcl : SExpr.evalF gDefs (F + 4) c clE = ((clv : ℕ) : ℂ))
@@ -205,7 +202,6 @@ theorem cliffU2_app_value (F : Nat) (c : Ctx) (DE clE mdE : SExpr) (Dv clv mdv :
 /-! §31b-ii `toffL3` / `measL3` / `cliffL3` at an arbitrary `Ctx`.  §23f's three are pinned to
 `gCtxL3`. -/
 
-set_option maxHeartbeats 1000000 in
 theorem toffL3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE : SExpr)
     (w3 W3a W3b e : Nat) (tv md : Nat) (tb : Nat → Nat)
     (hw : SExpr.evalF gDefs (F + 2) c wE = ((w3 : ℕ) : ℂ))
@@ -242,7 +238,6 @@ theorem toffL3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE : SExpr)
           (by rw [evalF_var_any, hell'])))]
   rw [l3Total_toff]
 
-set_option maxHeartbeats 1000000 in
 theorem measL3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE : SExpr)
     (w3 W3a W3b e : Nat) (tv md : Nat) (tb : Nat → Nat)
     (hw : SExpr.evalF gDefs (F + 2) c wE = ((w3 : ℕ) : ℂ))
@@ -296,7 +291,6 @@ theorem measL3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE : SExpr)
       (evalF_lit_any _ _ _ _)]
   rw [l3Total_meas]
 
-set_option maxHeartbeats 4000000 in
 theorem cliffL3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE mdE tE : SExpr)
     (w3 W3a W3b e md tv : Nat) (tb : Nat → Nat)
     (harr : ∀ j, c.lookupArr "Tanf" j = ((tb j : ℕ) : ℂ))
@@ -380,8 +374,8 @@ theorem cliffL3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE mdE tE : SExpr)
         have hpow : SExpr.evalF gDefs (F + 4) c3
             (SExpr.pow (.lit 2) (SExpr.mul (.lit 2) (.var "wW")))
             = ((2 ^ (2 * w3) : ℕ) : ℂ) :=
-          FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 4) c3 _ _ 2 (2 * w3) (evalF_lit_any _ _ _ _)
-            (evalF_mul_nat gDefs (F + 4) c3 _ _ 2 w3 (evalF_lit_any _ _ _ _)
+          FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 4) c3 _ _ 2 (2 * w3)
+            (evalF_lit_any _ _ _ _) (evalF_mul_nat gDefs (F + 4) c3 _ _ 2 w3 (evalF_lit_any _ _ _ _)
               (by rw [evalF_var_any, hw3]))
         exact cliffL3Step_app_value F c3 _ _ _ _ w3 e md (l3InnerT w3 W3b tv u v) tb harr3
           (by rw [evalF_var_any, hw3]) (by rw [evalF_var_any, hell3])
@@ -443,7 +437,6 @@ theorem cliffL3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE mdE tE : SExpr)
 /-! §31b-iii `toffU3` / `measU3` / `cliffU3` at an arbitrary `Ctx`.  §30h's three are pinned to
 `gCtxU3`. -/
 
-set_option maxHeartbeats 1000000 in
 theorem toffU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE : SExpr)
     (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat)
     (hw : SExpr.evalF gDefs (F + 3) c wE = ((w3 : ℕ) : ℂ))
@@ -484,7 +477,6 @@ theorem toffU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE : SExpr)
           (by rw [evalF_var_any, hw'])))]
   rw [toffVentN_two_mul, u3Total_toff_eq]
 
-set_option maxHeartbeats 1000000 in
 theorem measU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE : SExpr)
     (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat)
     (hw : SExpr.evalF gDefs (F + 3) c wE = ((w3 : ℕ) : ℂ))
@@ -533,7 +525,6 @@ theorem measU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE : SExpr)
           (by rw [evalF_var_any, hw'])))]
   rw [toffVentN_two_mul, u3Total_meas_eq]
 
-set_option maxHeartbeats 2000000 in
 /-- One worker for both double Σs, fuel-general.  §30h's `u3_double_sum_evalF` is the same
     argument pinned to fuel `63`. -/
 theorem u3_double_sum_app (F : Nat) (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat)
@@ -602,8 +593,8 @@ theorem u3_double_sum_app (F : Nat) (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat 
       have hpow : SExpr.evalF gDefs (F + 4) c3
           (SExpr.pow (.lit 2) (SExpr.mul (.lit 2) (.var "wW")))
           = ((2 ^ (2 * w3) : ℕ) : ℂ) :=
-        FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 4) c3 _ _ 2 (2 * w3) (evalF_lit_any _ _ _ _)
-          (evalF_mul_nat gDefs (F + 4) c3 _ _ 2 w3 (evalF_lit_any _ _ _ _)
+        FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 4) c3 _ _ 2 (2 * w3)
+          (evalF_lit_any _ _ _ _) (evalF_mul_nat gDefs (F + 4) c3 _ _ 2 w3 (evalF_lit_any _ _ _ _)
             (by rw [evalF_var_any, hw3]))
       exact cliffU3Step_app_value F c3 _ _ _ _ w3 e md
         (tv + 2 * ((u + 2) * (2 * W3b) + xtra + k) * 2 ^ (2 * w3)) tanf tbar hanf3 hbar3
@@ -620,7 +611,6 @@ theorem u3_double_sum_app (F : Nat) (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat 
                 (hmid u k) (by rw [evalF_var_any, hk3])))
             hpow))
 
-set_option maxHeartbeats 4000000 in
 theorem cliffU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE mdE tE vAE vCE : SExpr)
     (w3 W3a W3b e md tv vA vC : Nat) (tanf tbar : Nat → Nat)
     (hanf : ∀ j, c.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ))
@@ -662,7 +652,7 @@ theorem cliffU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE mdE tE vAE vCE : 
         = ((u : ℕ) : ℂ) := by simp [Ctx.withVar, Ctx.lookupVar]
     have hWB : ((c1.withVar "u" ((u : ℕ) : ℂ)).withVar "k" ((k : ℕ) : ℂ)).lookupVar "WB"
         = ((W3b : ℕ) : ℂ) := by rw [← hWB1]; simp [Ctx.withVar, Ctx.lookupVar]
-    simpa using!
+    simpa using
       evalF_mul_nat gDefs (F + 4) _ _ _ (u + 2) (2 * W3b)
         (evalF_add_nat gDefs (F + 4) _ _ _ u 2 (by rw [evalF_var_any, hu])
           (evalF_lit_any _ _ _ _))
@@ -678,7 +668,7 @@ theorem cliffU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE mdE tE vAE vCE : 
     have hWB : ((c1.withVar "u" ((u : ℕ) : ℂ)).withVar "k" ((k : ℕ) : ℂ)).lookupVar "WB"
         = ((W3b : ℕ) : ℂ) := by rw [← hWB1]; simp [Ctx.withVar, Ctx.lookupVar]
     exact evalF_add_nat gDefs (F + 4) _ _ _ ((u + 2) * (2 * W3b)) W3b
-      (by simpa using! hmidA u k) (by rw [evalF_var_any, hWB])
+      (by simpa using hmidA u k) (by rw [evalF_var_any, hWB])
   have hSA := u3_double_sum_app F w3 W3a W3b e md tv tanf tbar c1 _ 0
     hw1 hWA1 hWB1 hell1 hmd1 ht1 hanf1 hbar1 hWa hmidA
   have hSB := u3_double_sum_app F w3 W3a W3b e md tv tanf tbar c1 _ W3b
@@ -689,7 +679,7 @@ theorem cliffU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE mdE tE vAE vCE : 
       = ((cliffPPTotalN w3 + cliffPPTotalN w3 + 3 * (2 ^ w3 * 2 ^ w3) : ℕ) : ℂ) := by
     have hdiv : 2 * w3 / 2 = w3 := by omega
     have hsub2 : 2 * w3 - w3 = w3 := by omega
-    simpa only [hdiv, hsub2] using!
+    simpa only [hdiv, hsub2] using
       cliffVent_app_value (F + 1) c1 _ (2 * w3)
         (evalF_mul_nat gDefs (F + 4) c1 _ _ 2 w3 (evalF_lit_any _ _ _ _)
           (by rw [evalF_var_any, hw1]))

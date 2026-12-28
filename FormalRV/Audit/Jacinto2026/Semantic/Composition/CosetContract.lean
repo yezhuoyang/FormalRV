@@ -14,7 +14,6 @@ the coset initialisers' contracts hold at fuel `40` (`jc_coset_contracts`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
@@ -80,7 +79,8 @@ theorem jc_coset_action (R : JcReq v T) {zB cb : Nat} (hz : zB + v "jL" ≤ v "c
     (le_of_lt (jc_coset_fit R)) _ (fun w hw ↦ by have := (hmem w).mp hw; omega)
     (fun w hw ↦ by have := (hmem w).mp hw; omega)
     (fun i hi ↦ (hmem _).mpr ⟨by omega, by omega⟩) hz1 hz1' (hctl z hc.1) (hctl z' hc'.1)
-    (fun i hi ↦ hc.1 i (by simp only [jcNS]; omega)) (fun i hi ↦ hc'.1 i (by simp only [jcNS]; omega))
+    (fun i hi ↦ hc.1 i (by simp only [jcNS]; omega))
+      (fun i hi ↦ hc'.1 i (by simp only [jcNS]; omega))
     (hrec z hc.2) (hrec z' hc'.2) hu hu'
 
 /-- **The coset initialisers' contracts, discharged**: at the point's values and coset tables,

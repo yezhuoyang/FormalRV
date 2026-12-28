@@ -85,7 +85,7 @@ theorem block_bit
     (BlockRegister.wire n (addresses inventory).length b slot)
   rw [BlockRegister.index_bit] at he
   simpa only [hw, InventoryPhysicalLayout.ordered, Function.comp_apply,
-    Equiv.symm_apply_apply] using! he
+    Equiv.symm_apply_apply] using he
 
 #verify_clean physical
 #verify_clean logical

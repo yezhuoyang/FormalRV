@@ -4,14 +4,15 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Gidney2025Fixed: the written runtime specifications of the hierarchy
 
-Each stage's assumptions (`Resource/Runtime/Gidney2025Fixed.<stage>.services`: a tick and the duration
-of every primitive of the layer) and written bound (`Gidney2025Fixed.<stage>.runtime`) are read as Lean
-terms. The services are Gidney2025's at `d = 27`: a lattice-surgery period of `d` µs, the CCZ
-factory's six periods `6d = 162` µs, and the reaction scaled with the syndrome volume of a window,
-`10 µs·(27/25)³ = 12.598` µs. The bound's meaning is `FormalRV.Resource.Runtime.longestPath`: the longest path of the stage's dependency graph
-at the point (Ekerå–Håstad `s = 1`, 50,064 primes), every primitive priced by the services, is at
-most the bound. Whether the complete stage satisfies it is checked by the checker of record on a
-certificate of the exact stage (`export_hierarchy --hrs check`, report in
+Each stage's assumptions (`Resource/Runtime/Gidney2025Fixed.<stage>.services`: a tick and the
+duration of every primitive of the layer) and written bound (`Gidney2025Fixed.<stage>.runtime`) are
+read as Lean terms. The services are Gidney2025's at `d = 27`: a lattice-surgery period of `d` µs,
+the CCZ factory's six periods `6d = 162` µs, and the reaction scaled with the syndrome volume of a
+window, `10 µs·(27/25)³ = 12.598` µs. The bound's meaning is
+`FormalRV.Resource.Runtime.longestPath`: the longest path of the stage's dependency graph at the
+point (Ekerå–Håstad `s = 1`, 50,064 primes), every primitive priced by the services, is at most the
+bound. Whether the complete stage satisfies it is checked by the checker of record on a certificate
+of the exact stage (`export_hierarchy --hrs check`, report in
 `Resource/Reports/HierarchicalRuntime/`), not by the kernel.
 -/
 
@@ -21,11 +22,14 @@ namespace FormalRV.Audit.Gidney2025Fixed.HierarchicalRuntime
 
 open FormalRV.Resource.Runtime
 
-runtime_services progServices from "FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/Gidney2025Fixed.prog.services"
+runtime_services progServices
+  from "FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/Gidney2025Fixed.prog.services"
 runtime_bound progBound from "FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/Gidney2025Fixed.prog.runtime"
-runtime_services qppmServices from "FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/Gidney2025Fixed.qppm.services"
+runtime_services qppmServices
+  from "FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/Gidney2025Fixed.qppm.services"
 runtime_bound qppmBound from "FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/Gidney2025Fixed.qppm.runtime"
-runtime_services qecServices from "FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/Gidney2025Fixed.qec.services"
+runtime_services qecServices
+  from "FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/Gidney2025Fixed.qec.services"
 runtime_bound qecBound from "FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/Gidney2025Fixed.qec.runtime"
 
 /-- Full program: 1-µs ticks; a Toffoli takes one `d = 27`-µs lattice-surgery period; every other
@@ -54,7 +58,8 @@ theorem qec_assumptions :
   ⟨by norm_num [qecServices], rfl, rfl, rfl⟩
 
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the point,
-checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Gidney2025Fixed.<stage>.json`). -/
+checked by the checker of record
+(`Resource/Reports/HierarchicalRuntime/Gidney2025Fixed.<stage>.json`). -/
 theorem bounds :
     progBound = 63952387947000 ∧ qppmBound = 656370563526246 ∧ qecBound = 761003615162258 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]

@@ -5,15 +5,13 @@ import FormalRV.QParamSpec.Hoare.Basis.BasisSpectator
 /-!
 # Product-release row with arbitrary future spectators
 
-This module consumes the local product-release row while retaining arbitrary future spectators. Polarization
-obtains the cross terms from the universal amplitude row (`familyLinear`, `pair_of_families`), and
-structural locality then attaches independent ket and bra spectators without tracing them away
-(`frame_pair`).
+This module consumes the local product-release row while retaining arbitrary future spectators.
+Polarization obtains the cross terms from the universal amplitude row (`familyLinear`,
+`pair_of_families`), and structural locality then attaches independent ket and bra spectators
+without tracing them away (`frame_pair`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareProductSpectatorConsume
 
@@ -45,9 +43,9 @@ theorem pair_of_families {I : Type} (dim : Nat) (S : Finset I)
     (familyLinear dim S g) (by
       intro a
       simpa only [FormalRV.QParamSpec.BasisTransport.superOf_eq_ket,
-        familyLinear, LinearMap.coe_mk, AddHom.coe_mk] using! row a)
+        familyLinear, LinearMap.coe_mk, AddHom.coe_mk] using row a)
     (fun x ↦ if x = i then 1 else 0) (fun x ↦ if x = j then 1 else 0)
-  simpa [familyLinear, outerOf, hi, hj] using! h
+  simpa [familyLinear, outerOf, hi, hj] using h
 
 theorem frame_pair (dim : Nat) (ws rs : List Nat) (hn : ws.Nodup)
     (hw : ∀ q ∈ ws, q < dim) (C : BaseCom dim)

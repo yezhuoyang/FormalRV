@@ -4,8 +4,8 @@ import FormalRV.Examples.MeasAdder.Proof.ReverseRow
 # MeasAdder rows: the gidneyAddMeasured row
 
 This part proves row (b), the composite `gidneyAddMeasured`. It gives the last define `vAll` its
-value chain (`vAllNat`, `ma_vAll_value`), with the single-fuel restatement `ma_vCas_value1`, pins the
-composite lowering `maAdd_lower` from the forward, cascade and reverse pieces (`maFwd_lower22`,
+value chain (`vAllNat`, `ma_vAll_value`), with the single-fuel restatement `ma_vCas_value1`, pins
+the composite lowering `maAdd_lower` from the forward, cascade and reverse pieces (`maFwd_lower22`,
 `maCas_lower21`, `maRev_lower21`), composes the prefix channel `maPrefix_chan`, and proves
 `gidneyAddMeasured_correct` and `gidneyAddMeasured_meets_its_spec`.
 -/
@@ -67,7 +67,7 @@ theorem ma_vCas_value1 (x : Nat) :
         intro f
         have h := valN_sub maDefs f c2 (.var "m") (.lit 1) (M+1) 1 (hvm f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using! h
+        simpa using h
       have hu : ∀ f, SExpr.evalF maDefs f c2
           (SExpr.mul (.lit 3) (SExpr.sub (.var "m") (.lit 1))) = ((3*M:Nat):ℂ) :=
         fun f => evalF_mul_nat _ _ _ _ _ 3 M (evalF_lit_any _ _ _ _) (hpred f)
@@ -125,7 +125,6 @@ theorem ma_vAll_unfold (F : Nat) (c : Ctx) (Je Xe : SExpr) :
   rw [vAll_lookup]
   rfl
 
-set_option maxHeartbeats 1000000 in
 theorem ma_vAll_value (F : Nat) (c : Ctx) (Je Xe : SExpr) (J x : Nat)
     (hJ : SExpr.evalF maDefs (F + 2*J + 13) c Je = (J : ℂ))
     (hx : SExpr.evalF maDefs (F + 2*J + 13) c Xe = (x : ℂ)) :
@@ -453,7 +452,6 @@ theorem gidneyAddMeasured_ensures : maGidneyAddMeasuredReq.ensures
         (.app "vAll" [SExpr.sub (.var "n") (.lit 2), .var "x"])
         (.range .q (.lit 0) (SExpr.mul (.lit 3) (.var "n")))) } := rfl
 
-set_option maxHeartbeats 2000000 in
 theorem gidneyAddMeasured_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
     (hNc : c.lookupVar "n" = ((J+2 : Nat) : ℂ))
     (hdim : 3*J+6 ≤ dim) (hcbn : 3*J+6 ≤ CB) (hcbd : CB + (J+2) ≤ dim) :
@@ -465,7 +463,7 @@ theorem gidneyAddMeasured_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
   intro jx _hjx
   set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
   have hln : cc.lookupVar "n" = ((J+2 : Nat) : ℂ) := by
-    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hNc
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc
   have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
   have hvn : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "n") = ((J+2 : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ hln
@@ -478,7 +476,7 @@ theorem gidneyAddMeasured_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
       = ((J : Nat) : ℂ) := by
     intro f
     have h := valN_sub maDefs f cc _ _ (J+2) 2 (hvn f) (evalF_lit_any _ _ _ _) (by omega)
-    simpa using! h
+    simpa using h
   have hvalue : SExpr.evalF maDefs (F + 2*J + 14) cc
       (SExpr.app "vAll" [SExpr.sub (.var "n") (.lit 2), .var "x"])
       = ((vAllNat J jx : Nat) : ℂ) :=
@@ -493,7 +491,8 @@ theorem gidneyAddMeasured_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
   have hchan : c_eval
       (Com.useq (maFwdCom dim 0 J) (Com.useq (maCasCom dim 0 (J+2)) (maRevComAt dim 0 J CB)))
       (pureOf dim (writeBits (List.range (3*(J+2))) jx (fun _ => false)))
-      = bandMix dim CB (J+2) (writeBits (List.range (3*(J+2))) (vAllNat J jx) (fun _ => false)) := by
+      = bandMix dim CB (J+2) (writeBits (List.range (3*(J+2))) (vAllNat J jx)
+        (fun _ => false)) := by
     rw [maCasCom_zero, maRevComAt_zero]
     show c_eval (maRevCom dim J CB)
       (c_eval (maCasCom0 dim (J+2)) (c_eval (maFwdCom dim 0 J) (pureOf dim _))) = _

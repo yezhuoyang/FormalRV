@@ -5,30 +5,32 @@ import FormalRV.QEC.LogicalFinder
 # Physical resource model behind `.qec` resource lines
 
 This module defines the physical cost that the `resource` lines of a `.qec` file are read from, as a
-function of the stabilizer group rather than of the code parameters. Per syndrome-extraction round it
-gives the CNOT count `stabCx`, the extraction ancillas `extractionAnc`, the preparations and measurements
-`stabPrep` and `stabMeas`, the patch qubits `patchPhys` and the bundle `roundCost`, with parametric laws
-such as `stabCx_uniform`. It also defines the per-logical-qubit weights `xLogicalWt` and `zLogicalWt`, on
-which a gadget's surgery cost depends, and the chain ancilla counts `chainAncData` and `chainAncCheck`.
-The design is `docs/design/QEC_SURFACE_DESIGN.md`; the checks are in `ResourceModelPins.lean`.
+function of the stabilizer group rather than of the code parameters. Per syndrome-extraction round
+it gives the CNOT count `stabCx`, the extraction ancillas `extractionAnc`, the preparations and
+measurements `stabPrep` and `stabMeas`, the patch qubits `patchPhys` and the bundle `roundCost`,
+with parametric laws such as `stabCx_uniform`. It also defines the per-logical-qubit weights
+`xLogicalWt` and `zLogicalWt`, on which a gadget's surgery cost depends, and the chain ancilla
+counts `chainAncData` and `chainAncCheck`. The design is `docs/design/QEC_SURFACE_DESIGN.md`; the
+checks are in `ResourceModelPins.lean`.
 
 ## Where the per-round cost comes from
 
-`QEC/Circuit/ExtractionCount.lean` and `QEC/Circuit/PhysCircuit.lean` prove, per stabilizer check `b`:
-`b.ops` is one preparation, `|b.supp|` CNOTs and one measurement (`CheckBlock.ops_length`,
+`QEC/Circuit/ExtractionCount.lean` and `QEC/Circuit/PhysCircuit.lean` prove, per stabilizer check
+`b`: `b.ops` is one preparation, `|b.supp|` CNOTs and one measurement (`CheckBlock.ops_length`,
 `cxCountC_block`, `measCountC_block`), and one round spans `n + |hx| + |hz|` qubits
-(`widthC_extractionBlocks`), one syndrome ancilla per check. Hence CNOTs per round are the sum of the
-stabilizer weights and ancillas per round are the check count. Both are properties of the stabilizer
-group, not of `(n, k, d)`, which is why `stabCx` folds over `hx` and `hz` instead of taking a parameter.
+(`widthC_extractionBlocks`), one syndrome ancilla per check. Hence CNOTs per round are the sum of
+the stabilizer weights and ancillas per round are the check count. Both are properties of the
+stabilizer group, not of `(n, k, d)`, which is why `stabCx` folds over `hx` and `hz` instead of
+taking a parameter.
 
 ## Ancilla convention
 
 `extractionAnc` counts both bases, `|hx| + |hz|`, matching `widthC_extractionBlocks` and the proved
 `patchPhysQubits` of a distance-27 surface patch (1457). Cain-Xu (arXiv:2603.28627) count one basis,
 assuming X and Z stabilizers are measured sequentially: at `d = 27` that is 1093 instead of 1457 per
-patch, about a quarter of a total qubit count. `extractionAncOneBasis` states the rival so the gap is
-computable (`convention_gap_surface5`, `convention_gap_surface7`); a surface program must say which
-convention it uses.
+patch, about a quarter of a total qubit count. `extractionAncOneBasis` states the rival so the gap
+is computable (`convention_gap_surface5`, `convention_gap_surface7`); a surface program must say
+which convention it uses.
 -/
 
 namespace FormalRV.QParamQEC

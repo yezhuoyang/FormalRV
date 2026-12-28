@@ -8,21 +8,21 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PPReleaseL
 # `powerProductRelease`'s body, lowered from the parse
 
 This module shows that the parsed body of `powerProductRelease`, read from
-`GadgetEnv.find gGadgets "powerProductRelease"` through the resource lane's `prog_env`, lowers to the
-command whose semantics `PPReleaseCell` proves. It pins the parse (`pprel_is_the_parse`, `pprel_params`),
-lowers the cell, the two measured loops and the trailing pure loops (`pprel_cell_lower`,
-`pprel_inner_lower`, `pprel_outer_lower`, `pprel_undo_lower`, `pprel_body_lower`), shows that the `.prog`'s
-`CZ` is `controlled_Rz` (`czCom_is_controlled_Rz`), and proves the gadget end to end
-(`pprel_release_from_the_parse`).
+`GadgetEnv.find gGadgets "powerProductRelease"` through the resource lane's `prog_env`, lowers to
+the command whose semantics `PPReleaseCell` proves. It pins the parse (`pprel_is_the_parse`,
+`pprel_params`), lowers the cell, the two measured loops and the trailing pure loops
+(`pprel_cell_lower`, `pprel_inner_lower`, `pprel_outer_lower`, `pprel_undo_lower`,
+`pprel_body_lower`), shows that the `.prog`'s `CZ` is `controlled_Rz` (`czCom_is_controlled_Rz`),
+and proves the gadget end to end (`pprel_release_from_the_parse`).
 
 ## Slot arithmetic
 
 The `.prog` writes the record slot of trip `(i, S)` as `cb + (2^i - 1)*2^(k-i) - i + (S - 1)`, and
 `PPReleaseCell` states the ledger at `cb + wsum (relW k) i + s`, with `relW k i = 2^(k-1-i)-1` and
-`S = 1 + s`. §1 proves these are the same number (`slot_spelling`); both are ℕ subtractions and the identity
-needs `i < k`, which the loop `for 0 ≤ i < k` supplies, not the `requires`. The spelling cannot be changed
-to the arithmetically identical `2^k - 2^(k-i)`: the normalizer folds `(2^i - 1)*2^(k-i)` to `cb` at the
-first trip and refuses the other form.
+`S = 1 + s`. §1 proves these are the same number (`slot_spelling`); both are ℕ subtractions and the
+identity needs `i < k`, which the loop `for 0 ≤ i < k` supplies, not the `requires`. The spelling
+cannot be changed to the arithmetically identical `2^k - 2^(k-i)`: the normalizer folds
+`(2^i - 1)*2^(k-i)` to `cb` at the first trip and refuses the other form.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PPReleaseLowering`.
@@ -30,7 +30,6 @@ Its declarations that read no program are in
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.PPRelease
 
@@ -118,7 +117,8 @@ def ppRelBody (kE abE pbE cbE : GExpr) : Circ :=
 
 /-- **The transcription is the file.** -/
 theorem pprel_is_the_parse :
-    (GadgetEnv.find gGadgets "powerProductRelease").map (·.body) = some (ppRelBody (.var "k") (.var "addrBase") (.var "ppBase") (.var "cb")) := rfl
+    (GadgetEnv.find gGadgets "powerProductRelease").map (·.body) =
+    some (ppRelBody (.var "k") (.var "addrBase") (.var "ppBase") (.var "cb")) := rfl
 
 theorem pprel_params :
     (GadgetEnv.find gGadgets "powerProductRelease").map (·.params)
@@ -139,17 +139,19 @@ theorem czCom_is_controlled_Rz (dim a b : Nat) :
 Two environments: `elabAt` reads the loop-extended `("S", 1+s) :: eenv`; `toBaseCom` reads the
 gadget's own `venv` and is never extended.  `for 1 <= S` re-indexes: trip `s` carries `S = 1+s`.
 The record slot goes through §1 — the artifact's spelling, not a restatement of the ledger. -/
-theorem pprel_cell_lower (dim k addrBase ppBase cb i s gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv)
-    (eenv venv : VarEnv) (hik : i < k)
+theorem pprel_cell_lower (dim k addrBase ppBase cb i s gf : Nat) (kE abE pbE cbE : GExpr)
+    (aenv : ArrEnv) (eenv venv : VarEnv) (hik : i < k)
     (hk : ∀ x : Nat, kE.eval (("S", x) :: eenv) aenv = k)
     (hab : ∀ x : Nat, abE.eval (("S", x) :: eenv) aenv = addrBase)
     (hpb : ∀ x : Nat, pbE.eval (("S", x) :: eenv) aenv = ppBase)
     (hcbv : ∀ x : Nat, cbE.eval (("S", x) :: eenv) aenv = cb)
     (hi : ∀ x : Nat, (GExpr.var "i").eval (("S", x) :: eenv) aenv = i) :
-    (elabAt gGadgets aenv (gf + 6) (("S", 1 + s) :: eenv) (relCellCirc kE abE pbE cbE)).toBaseCom aenv dim venv 0
+    (elabAt gGadgets aenv (gf + 6) (("S", 1 + s) :: eenv) (relCellCirc kE abE pbE cbE)).toBaseCom
+    aenv dim venv 0
       = some (relInnerCell dim k addrBase ppBase i (cb + wsum (relW k) i) s lamCZ) := by
   have hS : (GExpr.var "S").eval (("S", 1 + s) :: eenv) aenv = 1 + s := by simp [nexpr_eval]
-  have hanc : (ancE kE pbE).eval (("S", 1 + s) :: eenv) aenv = ppBase + (1 + s) + 2 ^ (k - 1 - i) := by
+  have hanc : (ancE kE pbE).eval (("S", 1 + s) :: eenv) aenv = ppBase + (1 + s) +
+    2 ^ (k - 1 - i) := by
     show pbE.eval _ aenv + (GExpr.var "S").eval _ aenv
         + 2 ^ (kE.eval _ aenv - 1 - (GExpr.var "i").eval _ aenv) = _
     rw [hpb (1 + s), hS, hk (1 + s), hi (1 + s)]
@@ -170,7 +172,8 @@ theorem pprel_cell_lower (dim k addrBase ppBase cb i s gf : Nat) (kE abE pbE cbE
     omega
   rw [relCellCirc, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_H, FormalRV.QParam.elab_seq,
     FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif, FormalRV.QParam.elab_seq,
-    FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_Rz, FormalRV.QParam.elab_X, hanc, hslot, hctl, htgt]
+    FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_Rz, FormalRV.QParam.elab_X, hanc, hslot,
+      hctl, htgt]
   show (Circ.seq (Circ.H (GExpr.lit _))
       (Circ.seq (Circ.measure (GExpr.lit _) (GExpr.lit _))
         (Circ.cif (GExpr.lit _)
@@ -210,8 +213,8 @@ theorem toBaseCom_unrollAsc_lt (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off :
 /-! ## §4.  The two measured loops lower. -/
 
 /-- **The inner loop lowers to `relInnerBlk`** — the block `MxLC_relInnerBlk` is about. -/
-theorem pprel_inner_lower (dim k addrBase ppBase cb i gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv)
-    (eenv venv : VarEnv) (hik : i < k)
+theorem pprel_inner_lower (dim k addrBase ppBase cb i gf : Nat) (kE abE pbE cbE : GExpr)
+    (aenv : ArrEnv) (eenv venv : VarEnv) (hik : i < k)
     (hk0 : kE.eval eenv aenv = k)
     (hi0 : (GExpr.var "i").eval eenv aenv = i)
     (hk : ∀ x : Nat, kE.eval (("S", x) :: eenv) aenv = k)
@@ -237,8 +240,8 @@ theorem pprel_inner_lower (dim k addrBase ppBase cb i gf : Nat) (kE abE pbE cbE 
 /-- **The outer loop lowers to `relMeasPhase`** — the whole measured phase, whose ledger
 `MxLC_relMeasPhase` proves.  The `for 0 <= i < k` bound is what supplies `i < k` to §1; the
 `requires` never states it. -/
-theorem pprel_outer_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv) (env venv : VarEnv)
-    (hk0 : kE.eval env aenv = k)
+theorem pprel_outer_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : GExpr)
+    (aenv : ArrEnv) (env venv : VarEnv) (hk0 : kE.eval env aenv = k)
     (hki : ∀ x : Nat, kE.eval (("i", x) :: env) aenv = k)
     (hk : ∀ x y : Nat, kE.eval (("S", y) :: ("i", x) :: env) aenv = k)
     (hab : ∀ x y : Nat, abE.eval (("S", y) :: ("i", x) :: env) aenv = addrBase)
@@ -268,8 +271,8 @@ theorem pprel_outer_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : 
 /-! ## §5.  The trailing pure loops, and the whole gadget body. -/
 
 /-- **The undo loop and its `X` lower to `relUndo`.** -/
-theorem pprel_undo_lower (dim k addrBase ppBase gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv) (env venv : VarEnv)
-    (hk0 : kE.eval env aenv = k)
+theorem pprel_undo_lower (dim k addrBase ppBase gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv)
+    (env venv : VarEnv) (hk0 : kE.eval env aenv = k)
     (hpb0 : pbE.eval env aenv = ppBase)
     (hab : ∀ x : Nat, abE.eval (("i", x) :: env) aenv = addrBase)
     (hpb : ∀ x : Nat, pbE.eval (("i", x) :: env) aenv = ppBase) :
@@ -309,8 +312,8 @@ theorem pprel_undo_lower (dim k addrBase ppBase gf : Nat) (kE abE pbE cbE : GExp
 This is the arrow that makes `PPReleaseCell`'s ledger a statement about the artifact: `ppReleaseCom`
 is not a hand-written `BaseCom`; it is what `Gidney2025.prog`'s gadget elaborates and
 lowers to. -/
-theorem pprel_body_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv) (env venv : VarEnv)
-    (hk0 : kE.eval env aenv = k)
+theorem pprel_body_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : GExpr)
+    (aenv : ArrEnv) (env venv : VarEnv) (hk0 : kE.eval env aenv = k)
     (hpb0 : pbE.eval env aenv = ppBase)
     (habi : ∀ x : Nat, abE.eval (("i", x) :: env) aenv = addrBase)
     (hpbi : ∀ x : Nat, pbE.eval (("i", x) :: env) aenv = ppBase)
@@ -324,7 +327,8 @@ theorem pprel_body_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : G
   rw [ppRelBody, FormalRV.QParam.elab_seq]
   show _ = some (Com.useq _ _)
   exact toBaseCom_seq_some aenv dim venv 0 _ _ _ _
-    (pprel_outer_lower dim k addrBase ppBase cb gf kE abE pbE cbE aenv env venv hk0 hki hk hab hpb hcbv)
+    (pprel_outer_lower dim k addrBase ppBase cb gf kE abE pbE cbE aenv env venv hk0 hki hk hab
+    hpb hcbv)
     (pprel_undo_lower dim k addrBase ppBase gf kE abE pbE cbE aenv env venv hk0 hpb0 habi hpbi)
 
 /-! ## §6.  The gadget, end to end. -/
@@ -345,8 +349,8 @@ appears anywhere in the chain.
 The three wire hypotheses are the block's own `requires` (`addrBase + a <= ppBase`,
 `ppBase + 2^a <= dim`, `cb + 2^a - a - 1 <= dim`); the fourth (`ppBase + 2^k <= cb`) is the
 record/data separation `lookupPP`'s caller supplies. -/
-theorem pprel_release_from_the_parse (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv)
-    (env venv : VarEnv)
+theorem pprel_release_from_the_parse (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : GExpr)
+    (aenv : ArrEnv) (env venv : VarEnv)
     (hpp : ppBase + 2 ^ k ≤ dim) (haddr : addrBase + k ≤ ppBase)
     (hcb : ppBase + 2 ^ k ≤ cb) (hcbd : cb + (2 ^ k - k - 1) ≤ dim)
     (hk0 : kE.eval env aenv = k)
@@ -359,12 +363,12 @@ theorem pprel_release_from_the_parse (dim k addrBase ppBase cb gf : Nat) (kE abE
     (hpb : ∀ x y : Nat, pbE.eval (("S", y) :: ("i", x) :: env) aenv = ppBase)
     (hcbv : ∀ x y : Nat, cbE.eval (("S", y) :: ("i", x) :: env) aenv = cb) :
     ∃ C : BaseCom dim,
-      (elabAt gGadgets aenv (gf + 9) env (ppRelBody kE abE pbE cbE)).toBaseCom aenv dim venv 0 = some C
-        ∧ MxLC dim cb (2 ^ k - k - 1) C
+      (elabAt gGadgets aenv (gf + 9) env (ppRelBody kE abE pbE cbE)).toBaseCom aenv dim venv 0 =
+      some C ∧ MxLC dim cb (2 ^ k - k - 1) C
             (fun f => relUndoAll k addrBase ppBase (actFold (relInnerAct ppBase k) k f)) := by
   refine ⟨ppReleaseCom dim k addrBase ppBase cb lamCZ,
-    pprel_body_lower dim k addrBase ppBase cb gf kE abE pbE cbE aenv env venv hk0 hpb0 habi hpbi hki hk hab hpb hcbv,
-    ?_⟩
+    pprel_body_lower dim k addrBase ppBase cb gf kE abE pbE cbE aenv env venv hk0 hpb0 habi hpbi hki
+    hk hab hpb hcbv, ?_⟩
   have h := MxLC_ppRelease dim k addrBase ppBase cb lamCZ hpp haddr hcb hcbd
   rwa [relBandWidth k] at h
 

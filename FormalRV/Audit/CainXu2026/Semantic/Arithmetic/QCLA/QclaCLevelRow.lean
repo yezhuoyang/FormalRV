@@ -3,17 +3,16 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaGLevelRow
 /-!
 # One carry level of the QCLA tree: the `qclaCLevel` row's facts
 
-This module serves the parsed `qclaCLevel` row, one carry level `s` of the carry-lookahead tree: the `qz`
-band goes from `cTreeWord(s+1, n, p, g)` to `cTreeWord(s, …)` (`b = 0`), so the wires of 2-adic valuation
-exactly `s` go from their generate-tree value to the final carry, or the reverse (`b = 1`). It proves the
-level gate's locality (`cLevelGate_local`), the carry word wire by wire (`cTreeBitB_wire0`,
-`cTreeBitB_tree`, `cTreeBitB_final`, `carry_reads`) and one carry level on a basis state of the row's shape
-(`clevel_value`, `clevel_action`). The binding, the `Block` row on the lowered gate and its converse (§0,
-§5, §6) are not proved in this module.
+This module serves the parsed `qclaCLevel` row, one carry level `s` of the carry-lookahead tree: the
+`qz` band goes from `cTreeWord(s+1, n, p, g)` to `cTreeWord(s, …)` (`b = 0`), so the wires of 2-adic
+valuation exactly `s` go from their generate-tree value to the final carry, or the reverse
+(`b = 1`). It proves the level gate's locality (`cLevelGate_local`), the carry word wire by wire
+(`cTreeBitB_wire0`, `cTreeBitB_tree`, `cTreeBitB_final`, `carry_reads`) and one carry level on a
+basis state of the row's shape (`clevel_value`, `clevel_action`). The binding, the `Block` row on
+the lowered gate and its converse (§0, §5, §6) are not proved in this module.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1200000
 
 namespace FormalRV.Audit.CainXu2026.QclaCLevelRow
 
@@ -69,7 +68,7 @@ theorem lowPowN_odd (n e r : Nat) (hle : 2 ^ e * (2 * r + 1) ≤ n) :
     omega
   apply le_antisymm
   · by_contra hlt
-    push_neg at hlt
+    push Not at hlt
     have hd2 : 2 ^ (e + 1) ∣ 2 ^ e * (2 * r + 1) :=
       dvd_trans (Nat.pow_dvd_pow 2 (Nat.succ_le_of_lt hlt))
         (two_pow_lowPowN_dvd (2 ^ e * (2 * r + 1)) n)
@@ -105,8 +104,8 @@ theorem carry_reads (n qz pv gv e : Nat) (f : BasisFn)
   · have hne : 2 ^ (e + 1) * r ≠ 0 := (Nat.mul_pos (Nat.two_pow_pos _) (by omega)).ne'
     have hge : e + 1 ≤ lowPowN (2 ^ (e + 1) * r) n :=
       lowPowN_ge _ n (e + 1)
-        (by have := (Nat.lt_two_pow_self (n := (e + 1))); have := pow_le_mul (2 ^ (e + 1)) r hr; omega)
-        (Nat.dvd_mul_right _ _)
+        (by have := (Nat.lt_two_pow_self (n := (e + 1))); have := pow_le_mul (2 ^
+        (e + 1)) r hr; omega) (Nat.dvd_mul_right _ _)
     rw [hz _ hle, cTreeBitB_final _ _ _ _ _ hne (by omega)]
 
 /-! ## §4 One carry level on a basis state of the row's shape -/
@@ -171,10 +170,10 @@ theorem clevel_value (n qb st qz qx pv gv Lv e : Nat) (hst : 0 < st) (heL : e �
             have hv := cLevel_zero_value n qb st qz pv gv hst f
               (fun r hr hle' => by
                 have := hzT r hr (by rw [pow_zero, one_mul]; exact hle')
-                simpa only [pow_zero, one_mul, zero_add, pow_one] using! this)
+                simpa only [pow_zero, one_mul, zero_add, pow_one] using this)
               (fun r hr hle' => by
                 have := hzD r hr (by rw [zero_add, pow_one]; exact hle')
-                simpa only [zero_add, pow_one] using! this)
+                simpa only [zero_add, pow_one] using this)
               hb hbz r' (by omega)
             rw [show 2 * (1 + r') + 1 = 2 * (r' + 1) + 1 from by ring] at hv
             rw [show cLevelGate n qb st qz qx 0

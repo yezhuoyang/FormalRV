@@ -4,9 +4,9 @@ import FormalRV.Compile.Lowering.Scoped.Program.ScopedProgramPorts
 /-!
 # Active-port histories of the recursive record dispatcher
 
-This module proves exact active-port histories for the recursive record dispatcher (`of_replay`): its
-canonical replay fixes the output cursors (`same_outputs`), and the port histories are proved against those
-same executed branches.
+This module proves exact active-port histories for the recursive record dispatcher (`of_replay`):
+its canonical replay fixes the output cursors (`same_outputs`), and the port histories are proved
+against those same executed branches.
 -/
 
 namespace FormalRV.Compile.RecordContextPorts

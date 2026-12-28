@@ -78,7 +78,8 @@ noncomputable def runK (ctx : VContext) : List VLeaf → Step (Density lw) → S
 
 theorem runGItems_leaves (ctx : VContext) :
     ∀ (ls : List VLeaf) (rest : List GItem),
-      runGItems dc lw k ctx (ls.map .leaf ++ rest) = runK dc lw k ctx ls (runGItems dc lw k ctx rest)
+      runGItems dc lw k ctx (ls.map .leaf ++ rest) =
+      runK dc lw k ctx ls (runGItems dc lw k ctx rest)
   | [], _ => rfl
   | l :: ls, rest => by
       funext s
@@ -219,7 +220,8 @@ theorem tOut_records (P : Density lw) (y : Fin lw) (W : Fin (arity .tState) → 
     (tOut P y W ra rb s x z).records reg i = s.records reg i := by
   obtain ⟨ha, hb⟩ := h
   simp only [tOut, State.write]
-  rw [ite_eq_right (fun h' ↦ hb (Prod.ext h'.2 h'.1)), ite_eq_right (fun h' ↦ ha (Prod.ext h'.2 h'.1))]
+  rw [ite_eq_right (fun h' ↦ hb (Prod.ext h'.2 h'.1)),
+    ite_eq_right (fun h' ↦ ha (Prod.ext h'.2 h'.1))]
 
 theorem tOut_ra (P : Density lw) (y : Fin lw) (W : Fin (arity .tState) → Fin lw)
     (ra rb : Nat × CReg) (hab : ra ≠ rb) (s : State (Density lw)) (x z : Bool) :
@@ -520,13 +522,13 @@ theorem mem_tbitsL {neg : Bool} {b : TBits} (hb : b ∈ tbitsL neg) :
 
 /-- `P`'s quarter after the head's `T†` is a `T`. -/
 theorem tQ_quarter {P : Density lw} (hP : P * P = 1) : injQ P false * tQ P true = tQ P false := by
-  rw [injQ, tQ, tQ, rot_mul hP, injPhase_false, tPhase, tPhase, ite_eq_left rfl, ite_eq_right (by simp),
-    quarter_tdag]
+  rw [injQ, tQ, tQ, rot_mul hP, injPhase_false, tPhase, tPhase, ite_eq_left rfl,
+    ite_eq_right (by simp), quarter_tdag]
 
 /-- A negative unit's trailing quarter after a `T` is a `T†`. -/
 theorem tQ_neg {P : Density lw} (hP : P * P = 1) : injQ P true * tQ P false = tQ P true := by
-  rw [injQ, tQ, tQ, rot_mul hP, injPhase_true, tPhase, tPhase, ite_eq_right (by simp), ite_eq_left rfl,
-    negquarter_t]
+  rw [injQ, tQ, tQ, rot_mul hP, injPhase_true, tPhase, tPhase, ite_eq_right (by simp),
+    ite_eq_left rfl, negquarter_t]
 
 theorem smul_conj_smul (c c' : ℂ) (Q Q' R : Density lw) :
     c • (Q * (c' • (Q' * R * Q'ᴴ)) * Qᴴ) = (c * c') • ((Q * Q') * R * (Q * Q')ᴴ) := by
@@ -558,7 +560,8 @@ theorem TUnitV.Good.off {U : TUnitV lw} (hU : U.Good dc) {y : Fin lw} (hy : dc �
   exact offWire_product_port hdw hy
 
 theorem TUnitV.Good.lifts {U : TUnitV lw} (hU : U.Good dc) {ω : Wiring lw lw}
-    (hfix : DataFixed dc ω) (γ : ℂ) : ω.Lifts (eigP U.P + γ • eigM U.P) (eigP U.P + γ • eigM U.P) := by
+    (hfix : DataFixed dc ω) (γ : ℂ) :
+    ω.Lifts (eigP U.P + γ • eigM U.P) (eigP U.P + γ • eigM U.P) := by
   obtain ⟨words, hPw, hdw⟩ := hU.words
   rw [hPw]
   have hl := hfix.lifts hdw
@@ -602,7 +605,7 @@ theorem out_view {U : TUnitV lw} (hU : U.Good dc) {ω : Wiring lw lw} (hfix : Da
   | none =>
       simp only [List.nil_append, Option.isSome_none]
       rw [show ([U.yq, U.y] : List (Fin lw)) = [U.yq] ++ [U.y] from rfl, Wiring.killSrcs_append]
-      simpa [tbWt] using! h2
+      simpa [tbWt] using h2
   | some t =>
       obtain ⟨yn, Wn, na, nb⟩ := t
       obtain ⟨hyn, hWn⟩ := hU.tn _ (by rw [htn]; rfl)
@@ -669,7 +672,7 @@ theorem units_view :
         · rw [hy]; exact hU.y
       have h1 := out_view hU hfix hq b
       have ih := units_view Us (fun V hV ↦ hG V (List.mem_cons_of_mem _ hV))
-        (ω.killSrcs U.ports) _ _ (hfix.killSrcs hports) h1 bs (by simpa using! hl)
+        (ω.killSrcs U.ports) _ _ (hfix.killSrcs hports) h1 bs (by simpa using hl)
       simp only [unitsPorts, unitsOut, unitsQ, unitsWt, List.map_cons, prodEval]
       rw [Wiring.killSrcs_append, ih]
       congr 1
@@ -695,10 +698,10 @@ theorem mem_prodL_forall {α : Type*} :
       simp only [prodL, List.mem_flatMap, List.mem_map] at h
       obtain ⟨a, ha, bs', hbs', rfl⟩ := h
       cases i with
-      | zero => simpa using! ha
+      | zero => simpa using ha
       | succ i =>
           simp only [List.getElem_cons_succ]
-          exact mem_prodL_forall Ls bs' hbs' i (by simpa using! h₁) (by simpa using! h₂)
+          exact mem_prodL_forall Ls bs' hbs' i (by simpa using h₁) (by simpa using h₂)
 
 theorem units_records :
     ∀ (Us : List (TUnitV lw)) (bs : List TBits) (s : State (Density lw)) (reg : CReg) (i : Nat),
@@ -793,7 +796,8 @@ theorem unitV_good (ctx : VContext) (words : List Word) (u : TUnit) (n : Option 
       exact ⟨Nat.le_add_right _ _, Fin.ext rfl⟩
 
 theorem zz_inv {x y : Fin lw} (hxy : x ≠ y) :
-    wireOp lw x (FormalRV.BQCode.Pauli.Z).toMatrix * wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix *
+    wireOp lw x (FormalRV.BQCode.Pauli.Z).toMatrix *
+    wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix *
       (wireOp lw x (FormalRV.BQCode.Pauli.Z).toMatrix *
         wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix) = 1 := by
   rw [Matrix.mul_assoc, ← Matrix.mul_assoc _ _ (wireOp lw y _), WireView.wireOp_comm hxy.symm,
@@ -832,7 +836,8 @@ theorem ccz_source (ctx : VContext) {a b c : LFactor} {ya yb yc : Fin lw} {κ : 
         (wireOp lw yb (FormalRV.BQCode.Pauli.Z).toMatrix) (kW κ yc) ∧
       (∀ rest s, runGItems dc lw k ctx
         (cczGItems a b c [u₁, u₂, u₃, u₄, u₅, u₆, u₇] [n₄, n₅, n₆] ++ rest) s =
-          collect (runGItems dc lw k ctx rest) ((prodL (unitsL Us)).map fun bs ↦ unitsOut Us bs s)) ∧
+          collect (runGItems dc lw k ctx rest)
+          ((prodL (unitsL Us)).map fun bs ↦ unitsOut Us bs s)) ∧
       (∀ y ∈ unitsPorts Us, ∃ e ∈ cczPorts [u₁, u₂, u₃, u₄, u₅, u₆, u₇] [n₄, n₅, n₆],
         y.val = dc + ctx.eval e) ∧
       (∀ U ∈ Us, ∀ x ∈ U.cells, ∃ r ∈ cczRecords [u₁, u₂, u₃, u₄, u₅, u₆, u₇] [n₄, n₅, n₆],
@@ -932,13 +937,15 @@ theorem ccz_source (ctx : VContext) {a b c : LFactor} {ya yb yc : Fin lw} {κ : 
     · exact unitV_good ctx _ _ _ _ _ _ (hdw _ (by simp)) (by rw [hPabc]; exact habc_inv)
         (by rw [hPabc]; exact habc_herm)
   · show (((((((1 * tQ (product lw [wa, wb, wc]) false) * tQ (product lw [wb, wc]) true) *
-      tQ (product lw [wa, wc]) true) * tQ (product lw [wa, wb]) true) * tQ (product lw [wc]) false) *
-      tQ (product lw [wb]) false) * tQ (product lw [wa]) false) = _
+      tQ (product lw [wa, wc]) true) * tQ (product lw [wa, wb]) true) *
+      tQ (product lw [wc]) false) * tQ (product lw [wb]) false) * tQ (product lw [wa]) false) = _
     rw [hPabc, hPbc, hPac, hPab, hPc, hPb, hPa, ← tRots_ccz htri]
-    simp only [tQ, tPhase, Bool.false_eq_true, ite_false, ite_true, Matrix.one_mul, Matrix.mul_assoc]
+    simp only [tQ, tPhase, Bool.false_eq_true, ite_false, ite_true, Matrix.one_mul,
+      Matrix.mul_assoc]
   · intro rest s
     have hrun := runGItems_units_rest (dc := dc) (lw := lw) (k := k) ctx
-      [(tItems [.data a] u₁ none, U₁), (tItems [.data b] u₂ none, U₂), (tItems [.data c] u₃ none, U₃),
+      [(tItems [.data a] u₁ none, U₁), (tItems [.data b] u₂ none, U₂),
+      (tItems [.data c] u₃ none, U₃),
         (tItems [.data a, .data b] u₄ (some n₄), U₄), (tItems [.data a, .data c] u₅ (some n₅), U₅),
         (tItems [.data b, .data c] u₆ (some n₆), U₆),
         (tItems [.data a, .data b, .data c] u₇ none, U₇)] ?_ rest s
@@ -962,17 +969,20 @@ theorem ccz_source (ctx : VContext) {a b c : LFactor} {ya yb yc : Fin lw} {κ : 
         subst hq
         exact hn _ hn'
       rcases hu' with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      · exact runGItems_tItems ctx _ _ _ _ rest (vWords_one hva) (mA u₁ (by simp [hus])) (mQ u₁ (by simp [hus])) hnone h1.1 h1.2 hnn s'
-      · exact runGItems_tItems ctx _ _ _ _ rest (vWords_one hvb) (mA u₂ (by simp [hus])) (mQ u₂ (by simp [hus])) hnone h2.1 h2.2 hnn s'
-      · exact runGItems_tItems ctx _ _ _ _ rest (vWords_one hvc) (mA u₃ (by simp [hus])) (mQ u₃ (by simp [hus])) hnone h3.1 h3.2 hnn s'
-      · exact runGItems_tItems ctx _ _ _ _ rest (vWords_two hva hvb) (mA u₄ (by simp [hus])) (mQ u₄ (by simp [hus]))
-          (mN n₄ (by simp [hns])) h4.1 h4.2
+      · exact runGItems_tItems ctx _ _ _ _ rest (vWords_one hva) (mA u₁ (by simp [hus]))
+          (mQ u₁ (by simp [hus])) hnone h1.1 h1.2 hnn s'
+      · exact runGItems_tItems ctx _ _ _ _ rest (vWords_one hvb) (mA u₂ (by simp [hus]))
+          (mQ u₂ (by simp [hus])) hnone h2.1 h2.2 hnn s'
+      · exact runGItems_tItems ctx _ _ _ _ rest (vWords_one hvc) (mA u₃ (by simp [hus]))
+          (mQ u₃ (by simp [hus])) hnone h3.1 h3.2 hnn s'
+      · exact runGItems_tItems ctx _ _ _ _ rest (vWords_two hva hvb) (mA u₄ (by simp [hus]))
+          (mQ u₄ (by simp [hus])) (mN n₄ (by simp [hns])) h4.1 h4.2
           (hns' n₄ (by simp [hns])) s'
-      · exact runGItems_tItems ctx _ _ _ _ rest (vWords_two hva hvc) (mA u₅ (by simp [hus])) (mQ u₅ (by simp [hus]))
-          (mN n₅ (by simp [hns])) h5.1 h5.2
+      · exact runGItems_tItems ctx _ _ _ _ rest (vWords_two hva hvc) (mA u₅ (by simp [hus]))
+          (mQ u₅ (by simp [hus])) (mN n₅ (by simp [hns])) h5.1 h5.2
           (hns' n₅ (by simp [hns])) s'
-      · exact runGItems_tItems ctx _ _ _ _ rest (vWords_two hvb hvc) (mA u₆ (by simp [hus])) (mQ u₆ (by simp [hus]))
-          (mN n₆ (by simp [hns])) h6.1 h6.2
+      · exact runGItems_tItems ctx _ _ _ _ rest (vWords_two hvb hvc) (mA u₆ (by simp [hus]))
+          (mQ u₆ (by simp [hus])) (mN n₆ (by simp [hns])) h6.1 h6.2
           (hns' n₆ (by simp [hns])) s'
       · exact runGItems_tItems ctx _ _ _ _ rest (vWords_three' hva hvb hvc) (mA u₇ (by simp [hus]))
           (mQ u₇ (by simp [hus])) hnone h7.1 h7.2 hnn s'

@@ -4,10 +4,11 @@ import FormalRV.Compile.Lowering.Walk.RecordFamilyGuards
 /-!
 # Runtime guard return in scoped lowering
 
-This module defines the runtime guard return (`port`, `record`, `ports`, `records`, `close`), which retains
-resource reservations and producer origins while weakening only the body's new exports. Incoming records,
-families and active ports remain visible (`ports_prefix`, `records_prefix`, `port_move`, `record_move`,
-`placed_ports`, `placed_records`), and `taken`, `skipped` and `allocated` cover both guard outcomes.
+This module defines the runtime guard return (`port`, `record`, `ports`, `records`, `close`), which
+retains resource reservations and producer origins while weakening only the body's new exports.
+Incoming records, families and active ports remain visible (`ports_prefix`, `records_prefix`,
+`port_move`, `record_move`, `placed_ports`, `placed_records`), and `taken`, `skipped` and
+`allocated` cover both guard outcomes.
 -/
 
 namespace FormalRV.Compile.ScopedGuardReturn
@@ -89,12 +90,12 @@ theorem taken (valid : ScopedCursorContext.Invariant cfg offset above env ctx af
   · rw [placed_ports, ports_prefix portShape]
     apply GuardExports.ports_taken
     simpa only [portShape, List.map_append, ScopedPortRelocation.erase]
-      using! valid.scope.ports
+      using valid.scope.ports
   · unfold ScopedRecordContext.Tracks
     rw [placed_records, records_prefix recordShape]
     apply RecordFamilyGuards.taken
     simpa only [ScopedRecordContext.Tracks, ScopedRecordContext.placed, recordShape,
-      List.map_append, ScopedRecordOrigins.erase] using! valid.records
+      List.map_append, ScopedRecordOrigins.erase] using valid.records
 
 theorem skipped (valid : ScopedCursorContext.Invariant cfg offset above env ctx before cursor)
     (count : Nat)

@@ -6,8 +6,8 @@ import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
 # Gidney2025's parsed success event
 
 The parsed `bmodAbs` definition of `Gidney2025.prog` is the balanced-residue expression of
-`FormalRV.Shor.EkeraHastad.SourceEvent` (`gidney_bmodAbs_definition`), and its top `outcomes` row is the
-nonzero good-pair test with bound `1/8` (`gidney_outcomes_is_the_nonzero_good_pair_test`).
+`FormalRV.Shor.EkeraHastad.SourceEvent` (`gidney_bmodAbs_definition`), and its top `outcomes` row is
+the nonzero good-pair test with bound `1/8` (`gidney_outcomes_is_the_nonzero_good_pair_test`).
 -/
 
 set_option autoImplicit false

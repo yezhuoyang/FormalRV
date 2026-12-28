@@ -5,17 +5,16 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Preparation.Coset
 # Full-state row of `cosetPrepFromZero` from its callees' rows
 
 This module parses the `cosetPrepFromZero` gadget of `GE2021.prog` and proves its row from its three
-callees' rows only. The `hadamards` row turns the clear register into a uniform superposition, and the
-`mulFromLowConst` and `addConstInto` rows act on each branch (`PairAction.seqSum`), giving `k + x*N`
-(`coset_branch`, `coset_action`). The output column holds the register `k + j*N` in every branch `j`
-(`coset_Q`), and `coset_parsedCall` is the parsed call with its row.
+callees' rows only. The `hadamards` row turns the clear register into a uniform superposition, and
+the `mulFromLowConst` and `addConstInto` rows act on each branch (`PairAction.seqSum`), giving
+`k + x*N` (`coset_branch`, `coset_action`). The output column holds the register `k + j*N` in every
+branch `j` (`coset_Q`), and `coset_parsedCall` is the parsed call with its row.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Preparation.Coset`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `cosetPrepFromZero` from its three callees' rows only
 
@@ -55,7 +54,8 @@ theorem prepZeroBody_value (F : Nat) (c' : Ctx) {bits reg acc add z : Nat}
   have s2 := setReg_value newDefs new_setReg_lookup (F + 1) c' _ _ _ _ _ acc bits 0 s1
     (v _ _ ha _) (v _ _ hb _) (evalF_lit_any _ _ _ _)
   exact setReg_value newDefs new_setReg_lookup (F + 2) c' _ _ _ _ _ add (bits + 1) 0 s2
-    (v _ _ hd _) (evalF_add_nat _ _ _ _ _ _ _ (v _ _ hb _) (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _)
+    (v _ _ hd _) (evalF_add_nat _ _ _ _ _ _ _ (v _ _ hb _) (evalF_lit_any _ _ _ _))
+    (evalF_lit_any _ _ _ _)
 
 def cosetE : SExpr :=
   .app "setReg" [cosetP, .var "regBase", .var "bits",

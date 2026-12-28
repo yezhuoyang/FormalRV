@@ -4,9 +4,10 @@ import FormalRV.Compile.Lowering.Scoped.TargetReplayTransport
 /-!
 # Surgery correspondence between symbolic relocation and a call frame
 
-This module proves a generic canonical surgery correspondence between symbolic relocation and a resolved call
-frame: `symbolic` and `concrete` give the two forms, and `operands`, `validity` and `compatible` show that
-they agree. The code, operands, parameter environment and four offsets are arbitrary.
+This module proves a generic canonical surgery correspondence between symbolic relocation and a
+resolved call frame: `symbolic` and `concrete` give the two forms, and `operands`, `validity` and
+`compatible` show that they agree. The code, operands, parameter environment and four offsets are
+arbitrary.
 -/
 
 namespace FormalRV.Compile.CallSurgeryCorrespondence

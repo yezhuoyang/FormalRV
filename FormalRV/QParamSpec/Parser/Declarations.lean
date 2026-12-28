@@ -4,10 +4,11 @@ import FormalRV.QParamSpec.Core.Normalise
 import FormalRV.QParamSpec.Core.SpecAst
 -- **The ket reader, imported rather than rebuilt.**  `assumes`/`ensures` carry the state
 -- language of `GRAMMAR.md` §6 (`Band`/`Writer`/`Ket`/`Assertion`), and that grammar already has a
--- reader: `QParamParser.parseAssertion`.  This file used to skip both lines (`specLinesNotYet`), so a
--- malformed assertion in a shipped `.prog` was invisible on this rail.
+-- reader: `QParamParser.parseAssertion`.  This file used to skip both lines (`specLinesNotYet`), so
+-- a malformed assertion in a shipped `.prog` was invisible on this rail.
 -- No cycle: `QParamParser → QParamAst → QParamExpr → Mathlib`, and none of the three names this
---   module.  A second ket AST here would be exactly the duplicate rail the one-grammar rule forbids.
+--   module.  A second ket AST here would be exactly the duplicate rail the one-grammar rule
+--   forbids.
 import FormalRV.QParamSpec.QParam.QParamParser
 
 /-!
@@ -143,7 +144,8 @@ inductive Err where
       directly, or written by a callee at the base this unit hands it -- lives in one band: the
       program's starts at its declared `q:` width, a gadget's at its record-base parameter.  An
       origin based anywhere else re-bases the register mid-flight, which is exactly how
-      `MeasAdderLegacy.prog` and `LookupLegacy.prog` shipped with a free `cb` and slots `[0, cb)` dead. -/
+      `MeasAdderLegacy.prog` and `LookupLegacy.prog` shipped with a free `cb` and slots `[0, cb)`
+      dead. -/
   | recBaseNotOwn (gadget : String) (origin base : GExpr)
   /-- The first record write is not at the unit's own base.  `slotsDoNotStartAtZero` says
       this of slots a unit writes directly, and only when the offset is closed.  This says it of

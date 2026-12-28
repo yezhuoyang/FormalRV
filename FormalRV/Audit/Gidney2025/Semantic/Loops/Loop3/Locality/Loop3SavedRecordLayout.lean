@@ -5,9 +5,10 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Arithmetic layout of the third loop's saved records
 
-This module gives the arithmetic layout of exactly the wrap records and the final readout band of each trip.
-`wire` places each record under the geometry `Geometry`; `wire_of_wrap`, `wire_of_swap` and `swap_below_wrap`
-locate the two kinds, and `wire_fit`, `wire_injective_on` and `wires_nodup` give bounds and distinctness.
+This module gives the arithmetic layout of exactly the wrap records and the final readout band of
+each trip. `wire` places each record under the geometry `Geometry`; `wire_of_wrap`, `wire_of_swap`
+and `swap_below_wrap` locate the two kinds, and `wire_fit`, `wire_injective_on` and `wires_nodup`
+give bounds and distinctness.
 -/
 
 set_option autoImplicit false
@@ -69,7 +70,7 @@ theorem wire_injective_on (trips wrap width pitch origin rec dim i j : Nat)
     (he : wire wrap width pitch origin rec i = wire wrap width pitch origin rec j) : i = j := by
   by_cases hwi : i < wrap <;> by_cases hwj : j < wrap
   · simpa only [wire_of_wrap _ _ _ _ _ _ hwi, wire_of_wrap _ _ _ _ _ _ hwj,
-      Nat.add_left_cancel_iff] using! he
+      Nat.add_left_cancel_iff] using he
   · have hs := swap_below_wrap trips wrap width pitch origin rec dim j h (by omega) hj
     rw [wire_of_wrap _ _ _ _ _ _ hwi] at he
     omega

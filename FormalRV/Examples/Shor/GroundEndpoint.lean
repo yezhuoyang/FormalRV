@@ -19,7 +19,6 @@ every layout the footprint fits.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b
@@ -37,7 +36,8 @@ theorem shift_free :
 
 /-- 27 data wires, call depth 12. -/
 theorem admitted :
-    (dict elaborated.2).map (fun R ↦ admitLB 27 [] (admitCallB elaborated.1 27 [] (synthOKB 27 []) 12)
+    (dict elaborated.2).map (fun R ↦ admitLB 27 []
+    (admitCallB elaborated.1 27 [] (synthOKB 27 []) 12)
       (synthOKB 27 []) witness 0 R) = some true := by
   qppm_kernel_rfl
 

@@ -13,8 +13,6 @@ open FormalRV.QParamQEC.Syntax
 open CallBinderCaptureFixture (source target)
 
 set_option Elab.async false
-set_option maxRecDepth 30000
-set_option maxHeartbeats 4000000
 
 theorem same_source : CallBinderCaptureBefore.source = source := rfl
 

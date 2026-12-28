@@ -4,11 +4,11 @@ import FormalRV.Compile.Lowering.Loops.LoopBodySlots
 /-!
 # Bounded resource slots for ascending loop bodies
 
-This module extracts a loop body's resource demand, bounds it with the certified symbolic walk, and checks
-that the emitted cursor uses exactly that pitch: `generate` produces a `Certificate`. A successful generation
-supplies iteration ordering for every environment and every in-range iteration (`Certificate.position`,
-`Certificate.step`, `Certificate.initial`), with translated forms `Certificate.moved_step` and
-`Certificate.moved_initial`.
+This module extracts a loop body's resource demand, bounds it with the certified symbolic walk, and
+checks that the emitted cursor uses exactly that pitch: `generate` produces a `Certificate`. A
+successful generation supplies iteration ordering for every environment and every in-range iteration
+(`Certificate.position`, `Certificate.step`, `Certificate.initial`), with translated forms
+`Certificate.moved_step` and `Certificate.moved_initial`.
 -/
 
 namespace FormalRV.Compile.BoundedLoopSlot
@@ -43,7 +43,7 @@ theorem Certificate.position (certificate : Certificate binder lo hi initial bef
     (env : Environment) :
     env.eval before = env.eval (LoopBodySlots.index binder lo initial certificate.bound.upper) := by
   have same := congrArg (fun e ↦ env.eval e) certificate.layout
-  simpa only [Environment.eval, SymbolicLoopAffine.normal_eval] using! same
+  simpa only [Environment.eval, SymbolicLoopAffine.normal_eval] using same
 
 theorem Certificate.step (certificate : Certificate binder lo hi initial before after)
     (env : Environment) (i : Nat) (inside : i < env.eval hi - env.eval lo) :
@@ -71,7 +71,7 @@ theorem Certificate.initial {initial : IdxExpr}
     (certificate : Certificate binder lo hi initial before after)
     (env : Environment) : (bind env binder (env.eval lo)).eval before = env.eval initial := by
   rw [certificate.position]
-  simpa only [Nat.add_zero, Nat.zero_mul] using! LoopBodySlots.index_eval env binder lo initial
+  simpa only [Nat.add_zero, Nat.zero_mul] using LoopBodySlots.index_eval env binder lo initial
     certificate.bound.upper certificate.lowerFree certificate.initialFree
     certificate.bound.upper_free 0
 

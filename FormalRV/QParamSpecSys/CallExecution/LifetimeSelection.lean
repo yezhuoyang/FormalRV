@@ -5,12 +5,12 @@ import FormalRV.QParamSpecSys.CallMemory.WholeAllocationRelease
 # Local ownership selection for the lifetime interpreter
 
 This module gives local ownership replacement for the canonical lifetime interpreter. A `Selection`
-accounts for every incoming and outgoing lease. Omitted leases keep their complete readiness information
-and must be disjoint from every touched identity, including fresh factory workspace; only the selected
-leases enter the local transition. Joining selections (`join`) permits a balanced, shared representation
-without replaying unchanged allocations at each instruction. A `Derivation` is built with `nil`,
-`single`, `block`, `append`, `transport` and `rebase`, and its conclusion is execution of
-`Lifetimes.run` with exact peak and chronological clock (`exists_run`, `closed_run`).
+accounts for every incoming and outgoing lease. Omitted leases keep their complete readiness
+information and must be disjoint from every touched identity, including fresh factory workspace;
+only the selected leases enter the local transition. Joining selections (`join`) permits a balanced,
+shared representation without replaying unchanged allocations at each instruction. A `Derivation` is
+built with `nil`, `single`, `block`, `append`, `transport` and `rebase`, and its conclusion is
+execution of `Lifetimes.run` with exact peak and chronological clock (`exists_run`, `closed_run`).
 -/
 namespace FormalRV.QParamSpecSys.LifetimeSelection
 open FormalRV.System.SysProg Lifetimes LifetimeFrame LifetimeLeaseRefinement
@@ -42,13 +42,13 @@ theorem join {keys : List Key} {a a' b b' x x' y y' : List Lease}
   obtain ⟨rf, ri, ro, rd⟩ := right.partition
   refine ⟨lf ++ rf, ?_, ?_, ?_⟩
   · exact (li.append ri).trans (by
-      simpa only [List.append_assoc] using!
+      simpa only [List.append_assoc] using
         (List.Perm.append_left lf (List.perm_append_comm (l₁ := x) (l₂ := rf))).append_right y)
   · exact (lo.append ro).trans (by
-      simpa only [List.append_assoc] using!
+      simpa only [List.append_assoc] using
         (List.Perm.append_left lf (List.perm_append_comm (l₁ := x') (l₂ := rf))).append_right y')
   · intro key member present
-    rcases List.mem_append.mp (by simpa only [List.map_append] using! present) with l | r
+    rcases List.mem_append.mp (by simpa only [List.map_append] using present) with l | r
     · exact ld key member l
     · exact rd key member r
 

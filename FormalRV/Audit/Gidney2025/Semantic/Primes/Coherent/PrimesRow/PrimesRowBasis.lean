@@ -4,14 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRow.OnePrimeRo
 /-!
 # The `gPrimes` row's `assumes` writer at one member
 
-This module evaluates the `gPrimes` row's writers at one member of its family, pointwise: from a member's
-context `pctx` (the spectator word, the exponent and the input accumulator), `in_basis` shows that the
-`assumes` writer writes the loop label before the first prime. The `ensures` writer is handled in
-`PrimesRowBasis2`.
+This module evaluates the `gPrimes` row's writers at one member of its family, pointwise: from a
+member's context `pctx` (the spectator word, the exponent and the input accumulator), `in_basis`
+shows that the `assumes` writer writes the loop label before the first prime. The `ensures` writer
+is handled in `PrimesRowBasis2`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.PrimesFramed
@@ -54,13 +53,13 @@ theorem pval_ne (u : String → Nat) (x : Nat × Nat × Nat) (s : String) (h : s
   simp only [pval, Symbolic.Env.update, ite_eq_right h.1, ite_eq_right h.2.1, ite_eq_right h.2.2]
 
 theorem pW_pval (u : String → Nat) (x : Nat × Nat × Nat) : pW (pval u x) = pW u := by
-  simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,
-    HoareLoop1LookupContract.recordStride, pval, Symbolic.Env.update]
+  simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth,
+    OnePrimeFramed.u3W, HoareLoop1LookupContract.recordStride, pval, Symbolic.Env.update]
 
 section member
 variable (FL : Nat) (hFL : 1 ≤ FL) (c : Ctx) (TB : Tables) (u : String → Nat)
-  (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hT : TB.At c) (G : PGeo u) (hD : 2 ≤ u "D") (hcl : u "cl" ≤ u "D")
-  (ha : 2 ≤ u "W3a") (x : Nat × Nat × Nat)
+  (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hT : TB.At c) (G : PGeo u) (hD : 2 ≤ u "D")
+  (hcl : u "cl" ≤ u "D") (ha : 2 ≤ u "W3a") (x : Nat × Nat × Nat)
 include hFL hu G hD hcl ha
 
 omit G in

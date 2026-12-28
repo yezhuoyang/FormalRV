@@ -4,10 +4,10 @@ import FormalRV.Compile.Lowering.Scoped.Program.ScopedProgramLowering
 /-!
 # Framed decoding of scoped program lowering
 
-This module extracts relative syntax from actual scoped program construction (`relative`, `check`) and proves
-that its framed decoding matches the compiler's symbolically relocated output, including retained ranges
-(`relocated`). `construct` builds the framing evidence from the lowering derivation and `accepted` states the
-result for an accepted lowering.
+This module extracts relative syntax from actual scoped program construction (`relative`, `check`)
+and proves that its framed decoding matches the compiler's symbolically relocated output, including
+retained ranges (`relocated`). `construct` builds the framing evidence from the lowering derivation
+and `accepted` states the result for an accepted lowering.
 -/
 
 namespace FormalRV.Compile.ScopedProgramFraming
@@ -57,7 +57,7 @@ noncomputable def construct
       let cb := ib right
       refine ⟨TargetContinuation.attach ca.tree cb.tree,
         TargetContinuation.append ca.decoding cb.decoding, ?_⟩
-      simpa only [Lowered.tree, TargetContinuation.spine_attach] using!
+      simpa only [Lowered.tree, TargetContinuation.spine_attach] using
         List.rel_append ca.compatible cb.compatible
 
 theorem accepted

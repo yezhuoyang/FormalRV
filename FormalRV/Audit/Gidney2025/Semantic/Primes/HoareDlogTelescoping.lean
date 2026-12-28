@@ -4,14 +4,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.State.HoareLoop1Value
 # Telescoping of the discrete-log table differences
 
 This module shows that the table differences telescope modulo the reversible accumulator width:
-`iteration_telescopes` states that an iteration replaces the selected table sum of the previous prime by
-that of this prime, with no separately assumed arithmetic transition for the accumulator. `HoareDlogAfter`
-applies this algebra to the parsed recurrence.
+`iteration_telescopes` states that an iteration replaces the selected table sum of the previous
+prime by that of this prime, with no separately assumed arithmetic transition for the accumulator.
+`HoareDlogAfter` applies this algebra to the parsed recurrence.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 800000
 
 namespace FormalRV.Audit.Gidney2025.HoareDlogTelescoping
 open HoareDlogValues HoareLoop1Lookup HoareLoop1Value HoareDlogTables
@@ -48,7 +46,7 @@ theorem iteration_telescopes (T : Tables) (j p W1 d w i y : Nat) :
     simp only [ZMod.natCast_mod, Nat.cast_add, windowSum_cast]
     ring
   have hv := congrArg ZMod.val hc
-  simpa only [ZMod.val_natCast, Nat.mod_mod] using! hv
+  simpa only [ZMod.val_natCast, Nat.mod_mod] using hv
 
 @[simp] theorem previous_zero (T : Tables) (j p W1 w y : Nat) :
     weightedWindows j w y (dPrevN T p W1 w 0) = 0 := by

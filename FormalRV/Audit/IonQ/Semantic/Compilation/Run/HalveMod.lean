@@ -83,7 +83,6 @@ def halveVal (n kap K B : Nat) : Nat :=
 
 /-! ## The halving -/
 
-set_option maxHeartbeats 8000000 in
 /-- **`iqHalveMod(n, kap, K, bB, cB, cb)` on words**, called on the caller's wires.  From the
 register `B` on the `n + 1` wires from `bB`, and the carry and scratch wires and the `kap − 1`
 records clear, the register becomes `halveVal n kap K B`; the carry and scratch wires are left
@@ -343,7 +342,6 @@ def doubleVal (n kap K B : Nat) : Nat :=
   flipIf ((dmAdd n kap K (dmShl n (dmStart n B))).testBit 0) n
     (dmAdd n kap K (dmShl n (dmStart n B)))
 
-set_option maxHeartbeats 8000000 in
 /-- **`iqDoubleMod(n, kap, K, bB, cB, cb)` on words**, called on the caller's wires.  From the
 register `B` on the `n + 1` wires from `bB`, and the carry and scratch wires and the `kap − 1`
 records clear, the register becomes `doubleVal n kap K B`; the carry and scratch wires are left

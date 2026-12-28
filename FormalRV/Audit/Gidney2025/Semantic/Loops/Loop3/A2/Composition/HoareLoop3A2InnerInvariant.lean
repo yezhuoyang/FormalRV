@@ -6,17 +6,15 @@ import FormalRV.QParamSpec.Hoare.LoweringEnv
 /-!
 # Inner third-loop range: lowering and accumulator
 
-This module treats the executed inner third-loop range `statement` (`source_shape`: a `forRange "k"` up
-to `W3b`), which multiplies the residue by one exponent window's modular power. It lowers each step and
-the whole range (`step_lower`, `step_ground`, `lower`), defines the window factor `factor` and the
-running `accumulator` with its recursion (`accumulator_zero`, `accumulator_succ`), and places the inner
-state at entry in the ready frame (`ready_entry`). The generator is the context's table `Gpr[i]`:
-`factor` and `accumulator` take the tables `T`.
+This module treats the executed inner third-loop range `statement` (`source_shape`: a `forRange "k"`
+up to `W3b`), which multiplies the residue by one exponent window's modular power. It lowers each
+step and the whole range (`step_lower`, `step_ground`, `lower`), defines the window factor `factor`
+and the running `accumulator` with its recursion (`accumulator_zero`, `accumulator_succ`), and
+places the inner state at entry in the ready frame (`ready_entry`). The generator is the context's
+table `Gpr[i]`: `factor` and `accumulator` take the tables `T`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2InnerInvariant
 
@@ -109,7 +107,7 @@ theorem accumulator_succ (T : Tables) (v : String → Nat) (j k x r : Nat)
     rw [Nat.add_comm, Nat.mul_add_div (Nat.two_pow_pos _), Nat.div_eq_of_lt hy, Nat.add_zero]
   unfold contribution
   rw [hlo, hhi]
-  simpa only [accumulator, factor, hm, window] using!
+  simpa only [accumulator, factor, hm, window] using
     HoareLoop3Round.round_arithmetic r (v "w3") k (factor T v j x) (T.pr (v "i"))
 
 

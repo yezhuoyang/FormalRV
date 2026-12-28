@@ -4,13 +4,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesPair
 # The prime loop as a branch-invariant stage
 
 This module makes the prime loop a stage of the branch invariant (`p_stage`): its member labels are
-spectator-local on the loop's region (the exponent, dlog, accumulator and workspace bands, and every prime's
-records; `wordsQ_reg`), so its framed pair rows move every admitted label of the caller.
+spectator-local on the loop's region (the exponent, dlog, accumulator and workspace bands, and every
+prime's records; `wordsQ_reg`), so its framed pair rows move every admitted label of the caller.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.PrimesFramed
 
@@ -47,8 +45,8 @@ theorem wordsQ_reg (u : String → Nat) (G : PGeo u) (g g' : Nat → Bool)
       h _ (by omega) (Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩))))]
 
 /-- the prime loop as a stage of the branch invariant, from its framed pair rows -/
-theorem p_stage (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
-    (hu : ∀ s, c.lookupVar s = (u s : ℂ))
+theorem p_stage (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv)
+    (tb : Nat → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (hT : TB.At c)
     (hr : SProp'.holds gDefs (pFuel F u) c prow.requires)

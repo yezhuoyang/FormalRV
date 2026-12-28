@@ -3,10 +3,10 @@ import FormalRV.Compile.CodeBlock.BlockEncoding
 /-!
 # Uniform block families of encoders
 
-This module builds a uniform family of `n` copies of a block certificate (`repeated`, over `Space P n`), with
-the port action `onPort`. The certificate and port-action laws hold for every block count, including zero
-(`repeated_intertwines`, `repeated_isometry`, `repeated_complete`), without enumerating a parameter
-valuation or a global dense matrix.
+This module builds a uniform family of `n` copies of a block certificate (`repeated`, over
+`Space P n`), with the port action `onPort`. The certificate and port-action laws hold for every
+block count, including zero (`repeated_intertwines`, `repeated_isometry`, `repeated_complete`),
+without enumerating a parameter valuation or a global dense matrix.
 -/
 
 namespace FormalRV.Compile.BlockEncoding

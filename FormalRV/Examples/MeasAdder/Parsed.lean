@@ -7,20 +7,21 @@ import FormalRV.Examples.MeasAdder.Depth
 /-!
 # Parsed count and depth columns of the measured adder
 
-This module proves the measured adder's parsed `resource` block, `measReq.resource`, against the elaborated
-program `elabProg env`: `ma_R_count_parsed_holds` gives a priced cost `maCost`
+This module proves the measured adder's parsed `resource` block, `measReq.resource`, against the
+elaborated program `elabProg env`: `ma_R_count_parsed_holds` gives a priced cost `maCost`
 (`t = 7n`, `toff = n`, `cliff = 14n − 6`, `rot = 0`, `meas = n`) satisfying `specCostOK`, and
 `ma_R_depth_parsed_holds` gives `specLayeringOK` from `measAdder_R_depth_holds`, both at every
-`measAdder_W`-admitted environment through the context `maCtx`. The two columns are about one circuit by the
-weld `measAdder_R_same_object_holds` of `MeasAdder.Resource`. As a negative control,
-`ma_resource_refutes_a_wrong_clifford` and `measAdder_corpus_clifford_is_refuted` show the block rejects any
-clifford count other than `14n − 6`, including the corpus value `12n − 6`.
+`measAdder_W`-admitted environment through the context `maCtx`. The two columns are about one
+circuit by the weld `measAdder_R_same_object_holds` of `MeasAdder.Resource`. As a negative control,
+`ma_resource_refutes_a_wrong_clifford` and `measAdder_corpus_clifford_is_refuted` show the block
+rejects any clifford count other than `14n − 6`, including the corpus value `12n − 6`.
 
-The obligations are not defined in Lean: `measReq` is the parse of the `.prog` source's spec block, so with an
-empty `resource` line `specCostOK` would hold of every cost. The weld matters because the two underlying
-theorems price different terms: `measAdder_R_holds` costs `Circ.pevalAt` with loops left symbolic, while
-`measAdder_R_depth_holds` schedules `elabProg env` with loops unrolled; `measAdder_R_same_object_holds` equates
-their costs at every `W`-admitted environment, so both columns are stated about `elabProg env`.
+The obligations are not defined in Lean: `measReq` is the parse of the `.prog` source's spec block,
+so with an empty `resource` line `specCostOK` would hold of every cost. The weld matters because the
+two underlying theorems price different terms: `measAdder_R_holds` costs `Circ.pevalAt` with loops
+left symbolic, while `measAdder_R_depth_holds` schedules `elabProg env` with loops unrolled;
+`measAdder_R_same_object_holds` equates their costs at every `W`-admitted environment, so both
+columns are stated about `elabProg env`.
 -/
 
 open FormalRV.QParamSpec
@@ -29,7 +30,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.MeasAdder.Parsed
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+  FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Framework
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.MeasAdder.Spec
@@ -102,7 +104,7 @@ theorem ma_R_count_parsed_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim
       push_cast; ring
     · refine toI_of_natCast_eq (m := (maCost (nOf env)).cliff) ?_
       simp only [evalF_sub', evalF_mul', evalF_var', evalF_lit', maLookup_n, c14 _ hn, maCost]
-    · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', maCost])
+    · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
     · exact toI_of_natCast_eq (m := (maCost (nOf env)).meas)
         (by simp only [evalF_var', maLookup_n, maCost])
     · trivial          -- `depth` is `specLayeringOK`'s key
@@ -146,9 +148,9 @@ theorem ma_resource_refutes_a_wrong_clifford (dim n : Nat) (hn : 2 ≤ n) (c : C
   exact hc (by exact_mod_cast hEq)
 
 /-- **And the design corpus's own number is one of the refused ones.**
-`FormalRV/Examples/MeasAdder/MeasAdder.prog:50` writes `clifford: 12*n - 6`.  At `n = 2` that is `18` against the
-proved `22`.  The gap is `2*n`, so it grows — this is a per-cell miscount, not Grover's
-per-`CZ` misprice. -/
+`FormalRV/Examples/MeasAdder/MeasAdder.prog:50` writes `clifford: 12*n - 6`.  At `n = 2` that is
+`18` against the proved `22`.  The gap is `2*n`, so it grows — this is a per-cell miscount, not
+Grover's per-`CZ` misprice. -/
 theorem measAdder_corpus_clifford_is_refuted :
     ¬ specCostOK measReq measDefs 64 (maCtx 8 2) { maCost 2 with cliff := 12 * 2 - 6 } := by
   refine ma_resource_refutes_a_wrong_clifford 8 2 (by norm_num) _ ?_

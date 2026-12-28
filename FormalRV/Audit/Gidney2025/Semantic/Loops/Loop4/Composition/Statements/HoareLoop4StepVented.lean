@@ -3,14 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Statements.Hoa
 /-!
 # Fourth-loop step with both vents applied
 
-This module shows that, with both vents applied, every lookup-table readout sign of the fourth-loop step
-cancels (`step_vented`). `s15Weight_split` splits the statement-15 weight into its table signs, and
-`tableSign_mul_self` shows that a table sign squares to one.
+This module shows that, with both vents applied, every lookup-table readout sign of the fourth-loop
+step cancels (`step_vented`). `s15Weight_split` splits the statement-15 weight into its table signs,
+and `tableSign_mul_self` shows that a table sign squares to one.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -175,9 +173,9 @@ theorem step_vented :
       ring
     have hmf := flag_meets F c v h hv aenv ht S a lab table hpp hrec lookupRow subRow clean z hw
     have hvent := s15_vents v h aenv tb hA hB (Sum.inl (m2, z)) hmf.1 hmf.2
-    simp only [Sum.elim_inl, id_eq] at hvent
+    simp only [Sum.elim_inl] at hvent
     rw [hvent]
-    simp only [Sum.elim_inl, id_eq, mx2_sign v h aenv]
+    simp only [Sum.elim_inl, mx2_sign v h aenv]
     rw [tableSign_congr v _ _ _ _ _ (hadr z _ hmf.1),
       tableSign_congr v _ _ _ _ _ (hadr z _ hmf.2)]
     simp only [star_mul', hstar]
@@ -206,7 +204,7 @@ theorem step_vented :
     have h0 (i : Fin (2 ^ v "dim")) :
         tableSign v (arrAt aenv "Tanf") (v "tOff" + 2 ^ (v "w4")) 0 (labelOf (v "dim") i) =
           1 := sign_zero _ _
-    simp only [Sum.elim_inr, id_eq, h0, star_one, mul_one, star_mul', hstar]
+    simp only [Sum.elim_inr, id_eq, h0, star_one, mul_one, hstar]
     set t1 := tableSign v (arrAt aenv "Tanf") (v "tOff") z.1.val (labelOf (v "dim") z.2.2.1)
     set t2 := tableSign v (arrAt aenv "Tanf") (v "tOff") z.1.val (labelOf (v "dim") z.2.2.2)
     set V := s15Vented v aenv table S a lab (Sum.inr z)

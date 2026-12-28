@@ -4,11 +4,11 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Normalization of natural-index sums
 
-This module normalizes natural-index sums of `IdxExpr`: `normalize` splits a sum into its `terms`, collects
-the coefficients of equal symbolic terms in first-occurrence order (`collect`), and rebuilds the sum with one
-trailing literal (`rebuild`, `assemble`). Subtraction nodes remain intact. `normalize_correct` proves that the
-normalized expression evaluates to the same value under every environment and array table; `sum_correct` does
-the same for the normalizing addition `sum`.
+This module normalizes natural-index sums of `IdxExpr`: `normalize` splits a sum into its `terms`,
+collects the coefficients of equal symbolic terms in first-occurrence order (`collect`), and
+rebuilds the sum with one trailing literal (`rebuild`, `assemble`). Subtraction nodes remain intact.
+`normalize_correct` proves that the normalized expression evaluates to the same value under every
+environment and array table; `sum_correct` does the same for the normalizing addition `sum`.
 -/
 
 namespace FormalRV.Compile.IndexNormalization

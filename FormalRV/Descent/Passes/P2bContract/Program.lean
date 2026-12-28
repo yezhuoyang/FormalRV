@@ -25,7 +25,8 @@ open FormalRV.SQIRPort.ControlChannel
 open FormalRV.Shor.Program.GateLang FormalRV.QParam
 open FormalRV.Descent.Passes FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b
 
-variable {gs gs' : GadgetEnv} {ae : ArrEnv} {dim : Nat} {slots : SlotTable} {S : String → List String}
+variable {gs gs' : GadgetEnv} {ae : ArrEnv} {dim : Nat} {slots : SlotTable}
+    {S : String → List String}
 
 /-! ## §1. Wires a command touches, and keeping clean -/
 
@@ -61,9 +62,12 @@ theorem keeps_of_noTouch {W : List Nat} :
   | meas n a b iha ihb =>
       intro hn ρ h
       have hnW : n ∉ W := fun hm ↦ hn n hm (List.mem_cons_self ..)
-      have hna : NoTouch W a := fun w hw hm ↦ hn w hw (List.mem_cons_of_mem _ (List.mem_append_left _ hm))
-      have hnb : NoTouch W b := fun w hw hm ↦ hn w hw (List.mem_cons_of_mem _ (List.mem_append_right _ hm))
-      have hp : ∀ bb : Bool, BaseUCom.proj n dim bb * cleanP dim W = cleanP dim W * BaseUCom.proj n dim bb :=
+      have hna : NoTouch W a :=
+        fun w hw hm ↦ hn w hw (List.mem_cons_of_mem _ (List.mem_append_left _ hm))
+      have hnb : NoTouch W b :=
+        fun w hw hm ↦ hn w hw (List.mem_cons_of_mem _ (List.mem_append_right _ hm))
+      have hp : ∀ bb : Bool, BaseUCom.proj n dim bb * cleanP dim W = cleanP dim W *
+        BaseUCom.proj n dim bb :=
         fun bb ↦ cleanP_comm_pad _ W hnW
       exact clean_add (iha hna _ (clean_conj (hp true) h)) (ihb hnb _ (clean_conj (hp false) h))
 
@@ -78,13 +82,15 @@ theorem prel_useq {W : List Nat} {X Y X' Y' : BaseCom dim} (hx : PRel W X X') (h
 
 theorem noTouch_useq {W : List Nat} {X Y : BaseCom dim} (h : NoTouch W (Com.useq X Y)) :
     NoTouch W X ∧ NoTouch W Y :=
-  ⟨fun w hw hm ↦ h w hw (List.mem_append_left _ hm), fun w hw hm ↦ h w hw (List.mem_append_right _ hm)⟩
+  ⟨fun w hw hm ↦ h w hw (List.mem_append_left _ hm),
+    fun w hw hm ↦ h w hw (List.mem_append_right _ hm)⟩
 
 theorem prel_foldl {W : List Nat} (X Y : Nat → BaseCom dim) :
     ∀ (ks : List Nat) (S0 S0' : BaseCom dim),
       (NoTouch W S0 → PRel W S0 S0') → (∀ k ∈ ks, NoTouch W (X k) → PRel W (X k) (Y k)) →
       NoTouch W (ks.foldl (fun acc k ↦ Com.useq acc (X k)) S0) →
-      PRel W (ks.foldl (fun acc k ↦ Com.useq acc (X k)) S0) (ks.foldl (fun acc k ↦ Com.useq acc (Y k)) S0')
+      PRel W (ks.foldl (fun acc k ↦ Com.useq acc (X k)) S0)
+      (ks.foldl (fun acc k ↦ Com.useq acc (Y k)) S0')
   | [], _, _, h0, _, hn => h0 hn
   | k :: ks, S0, S0', h0, hk, hn =>
       prel_foldl X Y ks _ _ (fun hn' ↦ by
@@ -112,7 +118,8 @@ def RzHeadFree : Circ → Bool
   | _ => true
 
 theorem foldl_seq_ne_rz (g : Nat → Circ) (t k : GExpr) :
-    ∀ (l : List Nat) (acc : Circ), acc ≠ .Rz t k → l.foldl (fun a j ↦ Circ.seq a (g j)) acc ≠ .Rz t k
+    ∀ (l : List Nat) (acc : Circ), acc ≠ .Rz t k → l.foldl (fun a j ↦ Circ.seq a (g j)) acc ≠
+    .Rz t k
   | [], _, h => h
   | j :: l, acc, _ => foldl_seq_ne_rz g t k l _ (by intro h; cases h)
 
@@ -173,7 +180,7 @@ theorem control?_some {c : Nat} :
   intro B
   induction B with
   | cskip => intro _ _; exact ⟨_, rfl⟩
-  | embedU u => intro _ h; exact ⟨_, Com.control?_embedU_of_not_mem c u (by simpa using! h)⟩
+  | embedU u => intro _ h; exact ⟨_, Com.control?_embedU_of_not_mem c u (by simpa using h)⟩
   | useq a b iha ihb =>
       intro hm h
       simp only [Com.leafWires_useq, List.mem_append, not_or] at h
@@ -198,7 +205,8 @@ theorem elab_ext (hext : ∀ n d, gs.find n = some d → gs'.find n = some d)
     cases c with
     | call n args m =>
         obtain ⟨d, hd, hr, hm, -⟩ := callOK_call hc
-        rw [elab_call_idM gs' ae f env (hext n d hd) args hm hr, elab_call_idM gs ae f env hd args hm hr]
+        rw [elab_call_idM gs' ae f env (hext n d hd) args hm hr,
+          elab_call_idM gs ae f env hd args hm hr]
         apply ih
         rw [zip_litSub]
         exact callOK_subst_lit gs d.body _ (hok n d hd)
@@ -219,19 +227,23 @@ theorem elab_ext (hext : ∀ n d, gs.find n = some d → gs'.find n = some d)
         simp only [elabAt, Circ.instantiate, key _ _ hc]
     | forRange v lo hi b =>
         simp only [callOK] at hc
-        have hb : ∀ e, Circ.instantiate gs' ae f e b = Circ.instantiate gs ae f e b := fun e ↦ key e b hc
+        have hb : ∀ e, Circ.instantiate gs' ae f e b = Circ.instantiate gs ae f e b :=
+          fun e ↦ key e b hc
         simp only [elabAt, Circ.instantiate, hb]
     | forRangeH v lo hi b =>
         simp only [callOK] at hc
-        have hb : ∀ e, Circ.instantiate gs' ae f e b = Circ.instantiate gs ae f e b := fun e ↦ key e b hc
+        have hb : ∀ e, Circ.instantiate gs' ae f e b = Circ.instantiate gs ae f e b :=
+          fun e ↦ key e b hc
         simp only [elabAt, Circ.instantiate, hb]
     | forRangeDown v hi b =>
         simp only [callOK] at hc
-        have hb : ∀ e, Circ.instantiate gs' ae f e b = Circ.instantiate gs ae f e b := fun e ↦ key e b hc
+        have hb : ∀ e, Circ.instantiate gs' ae f e b = Circ.instantiate gs ae f e b :=
+          fun e ↦ key e b hc
         simp only [elabAt, Circ.instantiate, hb]
     | cifPar v n k q b =>
         simp only [callOK] at hc
-        have hb : ∀ e, Circ.instantiate gs' ae f e b = Circ.instantiate gs ae f e b := fun e ↦ key e b hc
+        have hb : ∀ e, Circ.instantiate gs' ae f e b = Circ.instantiate gs ae f e b :=
+          fun e ↦ key e b hc
         simp only [elabAt, Circ.instantiate, hb]
     | _ => rfl
 
@@ -242,8 +254,8 @@ theorem gat_ext (hext : ∀ n d, gs.find n = some d → gs'.find n = some d)
   obtain ⟨f, hf⟩ := h
   exact ⟨f, fun g hg r ↦ by rw [← elab_ext hext hok g env c hc]; exact hf g hg r⟩
 
-theorem elimCtrl_id {anc : GExpr} {b b' : Circ} (h : ElimCtrl slots anc b b') (hb : hasCtrl b = false) :
-    b' = b := by
+theorem elimCtrl_id {anc : GExpr} {b b' : Circ} (h : ElimCtrl slots anc b b')
+    (hb : hasCtrl b = false) : b' = b := by
   induction h with
   | ctrlRz => simp [hasCtrl] at hb
   | ctrl => simp [hasCtrl] at hb

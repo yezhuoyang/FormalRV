@@ -3,16 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Statements.Hoa
 /-!
 # Fourth-loop step: vent loops cancelling the readout table signs
 
-This module shows that, under the two table laws, each vent loop of the fourth-loop step cancels its readout's
-table sign on every admitted pair, and that the weights that remain carry no table-dependent readout sign.
-`vent_readout_cancel` and `s15_vents` are the cancellations, and `s14Vented` and `s15Vented` the vented
-weights.
+This module shows that, under the two table laws, each vent loop of the fourth-loop step cancels its
+readout's table sign on every admitted pair, and that the weights that remain carry no
+table-dependent readout sign. `vent_readout_cancel` and `s15_vents` are the cancellations, and
+`s14Vented` and `s15Vented` the vented weights.
 -/
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -137,8 +135,6 @@ theorem ventPhase_signs (v : String → Nat) (h : Layout v) (tanf tb : Nat → N
 end FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -234,7 +230,7 @@ theorem s15Label_words (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
       exact out2_off v h aenv (pick x) hp q hq hlo hpos
     refine ⟨bitWord_congr _ _ _ (fun k hk ↦ keep _ (by
         have := recMx1_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using! this) (Or.inl (by omega)) (fun j _ ↦ by omega)
+        simpa using this) (Or.inl (by omega)) (fun j _ ↦ by omega)
         (fun j _ ↦ by unfold rec2; omega)),
       bitWord_congr _ _ _ (fun k hk ↦ keep _ (by omega) (Or.inr (by omega))
         (fun j _ ↦ by omega) (fun j _ ↦ by unfold rec2; omega)), ?_⟩
@@ -259,8 +255,6 @@ theorem s15Label_words (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
 end FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -342,7 +336,7 @@ theorem s15_vents (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (tb : Nat 
   rw [hv, r1f, r1g, wf.2.2, wg.2.2,
     tableSign_congr v _ (v "tOff") _ _ _ af, tableSign_congr v _ (v "tOff") _ _ _ ag,
     tableSign_congr v _ (v "tOff" + 2 ^ (v "w4")) _ _ _ af,
-    tableSign_congr v _ (v "tOff" + 2 ^ (v "w4")) _ _ _ ag] <;> rfl
+    tableSign_congr v _ (v "tOff" + 2 ^ (v "w4")) _ _ _ ag]
 
 #verify_clean tableSign_congr
 #verify_clean s15Label_suffix
@@ -351,8 +345,6 @@ theorem s15_vents (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (tb : Nat 
 end FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 

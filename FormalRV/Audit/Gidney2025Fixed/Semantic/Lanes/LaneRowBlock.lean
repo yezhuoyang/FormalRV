@@ -13,10 +13,6 @@ the loop forgets are the ones the `ensures` leaves unnamed (`B_restL`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
@@ -55,7 +51,8 @@ theorem lane_pgeo (u : String → Nat) (L : LaneFacts u) (hM : 1 ≤ u "modN" / 
     by omega, hM, hMt⟩
 
 /-- the row's fuel is a lane prime's unit fuel -/
-theorem unit_fuel_L (F : Nat) (u : String → Nat) (k t : Nat) (hi : k * (u "P" / u "K") + t ≤ u "P") :
+theorem unit_fuel_L (F : Nat) (u : String → Nat) (k t : Nat)
+    (hi : k * (u "P" / u "K") + t ≤ u "P") :
     OnePrimeFramed.unitFuel (F + 2 * (u "P" - (k * (u "P" / u "K") + t)))
       ((lanes u).vr (rest u) k t) = pFuel F u := by
   have hv (s : String) (h : s ∉ S9) : (lanes u).vr (rest u) k t s = u s :=
@@ -100,7 +97,8 @@ theorem B_band (u : String → Nat) (hu : LaneFacts u) (q : Nat)
   have hrb : u "recBase" + u "K" * (u "W1" * recordStride u) ≤ rb3 u := by unfold rb3; omega
   have hw : u "W1" * recordStride u ≤ pW u := by unfold pW; omega
   rcases List.mem_append.mp hq with h | h
-  · obtain ⟨t, ht, k, hk, h⟩ := (LaneTrips.mem_Bin (trips u) (rest u) (fun t ht ↦ trip_geo hu t ht) q
+  · obtain ⟨t, ht, k, hk, h⟩ :=
+      (LaneTrips.mem_Bin (trips u) (rest u) (fun t ht ↦ trip_geo hu t ht) q
       (u "P" / u "K") le_rfl).mp h
     have N := vr_num hu k t hk ht
     have G := N.geo
@@ -273,7 +271,8 @@ theorem p_blockAtL :
       (fun _ x ↦ ((trips u).trip (rest u) 0).mlab (arrAt aenv "Tanf")
         ((lanes u).spE x.1 x.2.2) (fun _ ↦ 0) x.2.1 (fun _ ↦ 0) none) ρ := by
     rw [hin]
-    refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr (HoareLoop3Coherent.brInv_input _ _ _)
+    refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr
+      (HoareLoop3Coherent.brInv_input _ _ _)
       (fun _ h ↦ absurd h List.not_mem_nil) (fun _ _ _ _ ↦ rfl) (fun _ _ x _ q _ ↦ ?_)
     exact labL_in LF (arrAt aenv "Tanf") x.1 x.2.1 x.2.2 q
   have I := prime_loop LF TB aenv tb (laneCs F c TB u aenv tb hu ht hb hT hr)
@@ -310,8 +309,9 @@ theorem p_blockL (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : 
   unfold Block
   rw [prowL_binders]
   intro α hr
-  exact p_blockAtL F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using! hu s)
-    (fun n ↦ by simpa [Ctx.lookupArr] using! ht n) (fun n ↦ by simpa [Ctx.lookupArr] using! hb n) hT hr
+  exact p_blockAtL F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hu s)
+    (fun n ↦ by simpa [Ctx.lookupArr] using ht n) (fun n ↦ by simpa [Ctx.lookupArr] using hb n) hT
+    hr
 
 /-- the lane prime loop's row at its command -/
 theorem p_rowL (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv)

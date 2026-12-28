@@ -10,7 +10,6 @@ GidneyEkera2021's swap rows meet these.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace GEFullStatePilot
 
@@ -67,7 +66,7 @@ theorem swap_word {n aB aS yB yS : Nat} (haS : 0 < aS) (hyS : 0 < yS)
       xorRegSN_off hyS (fun j' hj' ↦ hsep j j' hj hj'), testBit_getRegSN, testBit_natXor,
       decide_eq_true hj, Bool.true_and]
     cases z.testBit (aB + aS * j) <;> cases z.testBit (yB + yS * j) <;> rfl
-  · push_neg at hA hY
+  · push Not at hA hY
     simp only [xorRegSN_off hyS hY, xorRegSN_off haS hA]
 
 end GEFullStatePilot

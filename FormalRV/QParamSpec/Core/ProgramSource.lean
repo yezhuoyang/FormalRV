@@ -1,18 +1,18 @@
 /-!
 # Program stages given as a file or a source folder
 
-This module reads and writes program stages (`.prog`, `.qppm`, `.qec`, `.sysprog`) that may be a single
-file or a folder holding a header, the main program, one file per gadget and per gadget spec, and a build
-list `sources`; the stage's text is the listed files joined in order. `members` reads and checks the
-build list, `readText` and `readBytes` return a stage's text, and `writeText` writes a stage in its
-existing form, re-splitting a folder. Every Lean reader of program text goes through this module, which
-depends only on `IO`.
+This module reads and writes program stages (`.prog`, `.qppm`, `.qec`, `.sysprog`) that may be a
+single file or a folder holding a header, the main program, one file per gadget and per gadget spec,
+and a build list `sources`; the stage's text is the listed files joined in order. `members` reads
+and checks the build list, `readText` and `readBytes` return a stage's text, and `writeText` writes
+a stage in its existing form, re-splitting a folder. Every Lean reader of program text goes through
+this module, which depends only on `IO`.
 -/
 
 namespace FormalRV.ProgramSource
 
-/-- The member files of a stage folder, in build order: the `sources` list, which must name exactly the
-    folder's other files. -/
+/-- The member files of a stage folder, in build order: the `sources` list, which must name exactly
+    the folder's other files. -/
 def members (dir : System.FilePath) : IO (List String) := do
   let listed ← IO.FS.readFile (dir / "sources")
   let names := (listed.splitOn "\n").map (·.trimAscii.toString) |>.filter (· ≠ "")
@@ -25,7 +25,8 @@ def members (dir : System.FilePath) : IO (List String) := do
       s!"{dir}: `sources` must list exactly the folder's files (missing {missing}, not listed {unlisted})"
   return names
 
-/-- The text of a program stage: a folder's listed members joined in order, or a single file's text. -/
+/-- The text of a program stage: a folder's listed members joined in order, or a single file's
+text. -/
 def readText (p : System.FilePath) : IO String := do
   if ← p.isDir then
     let mut out := ""
@@ -43,10 +44,10 @@ def readBytes (p : System.FilePath) : IO ByteArray := do
     IO.FS.readBinFile p
 
 /-- Write a program stage, keeping the target's form.  A stage folder is re-split from `text` by
-    `python3 scripts/program_sources.py split` (run from the repo root, the CWD `lake` runs in) into a
-    staging folder beside it, swapped in whole, and its join checked against `text`; any other target is
-    written as a single file.  Leftovers of an interrupted write are refused, never removed: the set-aside
-    copy may be the only one. -/
+    `python3 scripts/program_sources.py split` (run from the repo root, the CWD `lake` runs in) into
+    a staging folder beside it, swapped in whole, and its join checked against `text`; any other
+    target is written as a single file.  Leftovers of an interrupted write are refused, never
+    removed: the set-aside copy may be the only one. -/
 def writeText (p : System.FilePath) (text : String) : IO Unit := do
   unless ← p.isDir do
     IO.FS.writeFile p text
@@ -67,7 +68,8 @@ def writeText (p : System.FilePath) (text : String) : IO Unit := do
     IO.FS.writeFile tmp text
     IO.FS.createDirAll staging
     let out ← IO.Process.output
-      { cmd := "python3", args := #["scripts/program_sources.py", "split", tmp.toString, staged.toString] }
+      { cmd := "python3", args := #["scripts/program_sources.py", "split", tmp.toString,
+      staged.toString] }
     unless out.exitCode == 0 do
       throw <| IO.userError s!"{p}: `program_sources.py split` refused the new text: {out.stderr}{out.stdout}"
     unless (← readText staged) == text do

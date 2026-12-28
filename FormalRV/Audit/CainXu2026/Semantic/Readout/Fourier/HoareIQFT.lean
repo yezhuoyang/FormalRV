@@ -7,19 +7,18 @@ import FormalRV.QParamSpec.Basis.Readout.IQFTLadder
 /-!
 # Cain–Xu IQFT: the zone-stride sign lemma
 
-This module proves that the parsed zone stride of the Cain–Xu IQFT is nonnegative, the sign fact that
-keeps the workspace bands below the exponent band: `iqft_zoneStride_lookup` pins the parsed `zoneStride` define
-(`GEFullStatePilot.zsBody`), and `iqft_zoneStride_nonneg` shows that at every fuel its value has nonnegative
-real part on natural parameters, using `iqft_pow_two_re_nonneg`.
+This module proves that the parsed zone stride of the Cain–Xu IQFT is nonnegative, the sign fact
+that keeps the workspace bands below the exponent band: `iqft_zoneStride_lookup` pins the parsed
+`zoneStride` define (`GEFullStatePilot.zsBody`), and `iqft_zoneStride_nonneg` shows that at every
+fuel its value has nonnegative real part on natural parameters, using `iqft_pow_two_re_nonneg`.
 
 `spec cxIQFT` carries GE2021's coherent `∀α .` row, whose `assumes` is a `Σ`-family.
-`HoareIQFTContract` proves that row under `cxDefs`, its universal Hoare block, and its binding to the
-program's statement 6; `HoareIQFTRequires` derives the circuit's six arithmetic conditions from the
-parsed top requirement.
+`HoareIQFTContract` proves that row under `cxDefs`, its universal Hoare block, and its binding to
+the program's statement 6; `HoareIQFTRequires` derives the circuit's six arithmetic conditions from
+the parsed top requirement.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.CainXu2026.HoareProof
 

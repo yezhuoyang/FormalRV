@@ -5,17 +5,17 @@ import Mathlib.Data.ZMod.Basic
 /-!
 # Arithmetic of one reverse third-loop round
 
-This module gives the arithmetic of one reverse third-loop round, at the natural numbers. A forward round
-multiplies the old residue by `c = g^(x·2^(j·w)) mod p` window by window (`fsum`). The reverse round's first
-half adds the windows of the new residue times `c⁻¹ = (g^(p-2))^(x·2^(j·w))` and so recovers the old residue
-(`asumA`, `asumA_full`); its second half subtracts the forward terms from the new residue, passing through the
-forward partial sums in reverse order, and so clears it (`bsum`, `bsum_eq_fsum`); and each of its trips' wrap
-bits is the complement of the matching forward step's (`wrap_complement`). The congruences are computed in
-`ZMod p`; every accumulator is an exact residue below `p`.
+This module gives the arithmetic of one reverse third-loop round, at the natural numbers. A forward
+round multiplies the old residue by `c = g^(x·2^(j·w)) mod p` window by window (`fsum`). The reverse
+round's first half adds the windows of the new residue times `c⁻¹ = (g^(p-2))^(x·2^(j·w))` and so
+recovers the old residue (`asumA`, `asumA_full`); its second half subtracts the forward terms from
+the new residue, passing through the forward partial sums in reverse order, and so clears it
+(`bsum`, `bsum_eq_fsum`); and each of its trips' wrap bits is the complement of the matching forward
+step's (`wrap_complement`). The congruences are computed in `ZMod p`; every accumulator is an exact
+residue below `p`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -59,7 +59,7 @@ theorem fsum_cast (c w r : Nat) : ∀ n,
 
 theorem fsum_lt (c w r : Nat) (hp : 0 < p) (n : Nat) : fsum p c w r n < p := by
   cases n with
-  | zero => simpa [fsum] using! hp
+  | zero => simpa [fsum] using hp
   | succ n => exact Nat.mod_lt _ hp
 
 /-- A residue below `p` is determined by its class. -/
@@ -75,7 +75,7 @@ theorem inv_cancel (g p e : Nat) (hp : 2 ≤ p) (hg : g ^ (p - 1) % p = 1) :
     ((g ^ e % p * ((g ^ (p - 2) % p) ^ e % p) : Nat) : ZMod p) = 1 := by
   have h2 : ((g : ZMod p)) ^ (p - 1) = 1 := by
     have h1 : ((g ^ (p - 1) % p : Nat) : ZMod p) = 1 := by rw [hg, Nat.cast_one]
-    simpa only [ZMod.natCast_mod, Nat.cast_pow] using! h1
+    simpa only [ZMod.natCast_mod, Nat.cast_pow] using h1
   simp only [Nat.cast_mul, ZMod.natCast_mod, Nat.cast_pow]
   rw [← pow_mul, ← pow_add,
     show e + (p - 2) * e = (p - 1) * e by
@@ -100,7 +100,7 @@ theorem asumA_cast (p ci w B r : Nat) : ∀ n,
 
 theorem asumA_lt (p ci w B r : Nat) (hp : 0 < p) (n : Nat) : asumA p ci w B r n < p := by
   cases n with
-  | zero => simpa [asumA] using! hp
+  | zero => simpa [asumA] using hp
   | succ n => exact Nat.mod_lt _ hp
 
 /-- The first half recovers the old residue: after all `B` trips on the new residue

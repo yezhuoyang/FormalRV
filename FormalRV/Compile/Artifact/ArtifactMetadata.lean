@@ -3,16 +3,16 @@ import FormalRV.Compile.Artifact.ArtifactIndexParse
 /-!
 # Compatibility of the QEC AST metadata with its printed surface
 
-This module checks the information-bearing QEC AST against its printed surface. The accepted fragment
-reconstructs data-factor binding depths, selector depths and extraction parent metadata deterministically
-from printed declarations and lexical scope (`statement`, `program`, `file`, `sourceFile`), and refuses
-metadata that cannot be recovered this way: passing a text equality never licenses an arbitrary unprinted
-parent list or a captured selector from a different loop level. `validation_ignores_file_totals`,
-`expansion_ignores_file_totals` and `quantum_check_ignores_file_totals` show that the checks do not read
-the file totals.
+This module checks the information-bearing QEC AST against its printed surface. The accepted
+fragment reconstructs data-factor binding depths, selector depths and extraction parent metadata
+deterministically from printed declarations and lexical scope (`statement`, `program`, `file`,
+`sourceFile`), and refuses metadata that cannot be recovered this way: passing a text equality never
+licenses an arbitrary unprinted parent list or a captured selector from a different loop level.
+`validation_ignores_file_totals`, `expansion_ignores_file_totals` and
+`quantum_check_ignores_file_totals` show that the checks do not read the file totals.
 
-This is deliberately conservative for prepared ancilla bindings and inherited selectors; their general
-surface-to-binding reconstruction is a separate extension, not an assumption here.
+This is deliberately conservative for prepared ancilla bindings and inherited selectors; their
+general surface-to-binding reconstruction is a separate extension, not an assumption here.
 -/
 
 namespace FormalRV.Compile.ArtifactMetadata
@@ -33,7 +33,8 @@ def expressionNames : IdxExpr → Bool
   | .lit _ => true
   | .var n => name n
   | .arr n i | .tableMax n i => name n && expressionNames i
-  | .ifLt x y a b => expressionNames x && expressionNames y && expressionNames a && expressionNames b
+  | .ifLt x y a b => expressionNames x && expressionNames y && expressionNames a &&
+    expressionNames b
   | .recBand lo hi st => expressionNames lo && expressionNames hi && expressionNames st
   | .add a b | .sub a b | .mul a b | .pow a b | .div a b | .mod a b =>
       expressionNames a && expressionNames b
@@ -68,7 +69,8 @@ def statement (depth : Nat) (parents : Parents) (s : Stmt) : Option Parents := d
   | .request (.rect a b c) => plain (rawExpression a && rawExpression b && rawExpression c)
   | .mergeOp t none => plain (target t)
   | .mergeOp t (some m) =>
-      if target t && name m.mty && name m.mname && band m.manc && band m.mcheckAnc && band m.mout then
+      if target t && name m.mty && name m.mname && band m.manc && band m.mcheckAnc &&
+        band m.mout then
         some ((m.mname, t) :: parents) else none
   | .condMerge sels a b => plain (selectors depth sels && target a && target b)
   | .mergeBatch ts => plain (ts.all target)
@@ -149,8 +151,8 @@ theorem validation_ignores_file_totals (source : SourceFile) (target : File) (t 
 /-- Unprinted file totals do not affect the independent actual target execution expansion. -/
 theorem expansion_ignores_file_totals (target : File) (t : Totals)
     (context : TargetExecution.Context) (syntaxBudget callFuel : Nat) :
-    TargetExecution.expand ({ target with ftotals := t } : File).gadgets syntaxBudget callFuel context
-        ({ target with ftotals := t } : File).body.spine =
+    TargetExecution.expand ({ target with ftotals := t } : File).gadgets syntaxBudget
+    callFuel context ({ target with ftotals := t } : File).body.spine =
       TargetExecution.expand target.gadgets syntaxBudget callFuel context target.body.spine := rfl
 
 /-- The complete public quantum acceptance check never reads unprinted file totals. -/
@@ -159,23 +161,29 @@ theorem quantum_check_ignores_file_totals (source : SourceFile) (target : File) 
     (inventory : List TranslationValidation.GroundFactor) (loopBudget callFuel syntaxBudget : Nat) :
     CheckedExecution.check source { target with ftotals := t } env width place inventory
         loopBudget callFuel syntaxBudget =
-      CheckedExecution.check source target env width place inventory loopBudget callFuel syntaxBudget := by
+      CheckedExecution.check source target env width place inventory loopBudget callFuel
+        syntaxBudget := by
   have hpure {α : Type} (value : α) : (pure value : Except String α) = .ok value := rfl
-  have hthrow {α : Type} (message : String) : (throw message : Except String α) = .error message := rfl
+  have hthrow {α : Type} (message : String) : (throw message : Except String α) = .error message :=
+    rfl
   have hv : ValidationTraversal.checkFile source { target with ftotals := t }
-      env loopBudget callFuel = ValidationTraversal.checkFile source target env loopBudget callFuel := rfl
+      env loopBudget callFuel = ValidationTraversal.checkFile source target env loopBudget
+      callFuel := rfl
   by_cases hshape : ValidationTraversal.checkFile source target env loopBudget callFuel = true
   · rcases target with ⟨params, witness, codes, declarations, gadgets, formals, q, c, a, program, totals⟩
     rcases source with ⟨sourceParams, sourceGadgets, sourceQ, sourceC, sourceBody, sourceCode, sourceWitness⟩
     cases codes with
-    | nil => simp only [CheckedExecution.check, CheckedExecution.certify, hv, hshape, ↓reduceDIte, hthrow]
+    | nil => simp only [CheckedExecution.check, CheckedExecution.certify, hv, hshape,
+      ↓reduceDIte, hthrow]
     | cons code rest =>
       cases rest with
       | cons other rest =>
-          simp only [CheckedExecution.check, CheckedExecution.certify, hv, hshape, ↓reduceDIte, hthrow]
+          simp only [CheckedExecution.check, CheckedExecution.certify, hv, hshape,
+            ↓reduceDIte, hthrow]
       | nil =>
         cases sourceBody with
-        | none => simp only [CheckedExecution.check, CheckedExecution.certify, hv, hshape, ↓reduceDIte, hthrow]
+        | none => simp only [CheckedExecution.check, CheckedExecution.certify, hv, hshape,
+          ↓reduceDIte, hthrow]
         | some body =>
           cases he : TargetExecution.expand gadgets syntaxBudget callFuel
               (CheckedExecution.targetContext env) program.spine with
@@ -183,15 +191,15 @@ theorem quantum_check_ignores_file_totals (source : SourceFile) (target : File) 
               simp only [CheckedExecution.check, CheckedExecution.certify, hv, hshape, ↓reduceDIte]
               repeat' (split at * <;> simp_all)
           | ok instructions =>
-            by_cases hm : ExecutionMatch.check code declarations (CheckedExecution.addressing env) {}
-                (SourceExecution.expand sourceGadgets callFuel
+            by_cases hm : ExecutionMatch.check code declarations (CheckedExecution.addressing env)
+              {} (SourceExecution.expand sourceGadgets callFuel
                   (CheckedExecution.sourceContext env) body) instructions = true
             · by_cases ho : instructions.all
                 (AddressedExecution.checkExecutionAction code width place inventory) = true
               all_goals simp only [CheckedExecution.check, CheckedExecution.certify,
                 hv, hshape, ↓reduceDIte]
               all_goals repeat' (split at * <;> simp_all)
-              all_goals aesop
+              aesop
             · simp only [CheckedExecution.check, CheckedExecution.certify,
                 hv, hshape, ↓reduceDIte]
               repeat' (split at * <;> simp_all)

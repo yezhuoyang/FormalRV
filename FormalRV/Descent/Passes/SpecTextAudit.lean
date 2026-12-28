@@ -4,12 +4,12 @@ import FormalRV.Descent.Passes.SpecText
 # One command for a paper's spec transport
 
 Every paper audit states the same five facts about the `spec` blocks of its `.qppm` stage: they are
-the source's rows transported by P8 (`specs_are_the_transport`), each source row is used once and the
-program row is last (`source_specs_used_once`), the specified units are the artifact's gadgets then
-`program` (`spec_units`), the units without a source spec are the stated ones (`bare_units`), and the
-row counts (`spec_counts`). `spec_transport_audit` declares the rows (`spec_transport_def`), runs the
-text check (`#spec_text_transport`) and proves the five theorems in the current namespace, each with
-`#verify_clean`.
+the source's rows transported by P8 (`specs_are_the_transport`), each source row is used once and
+the program row is last (`source_specs_used_once`), the specified units are the artifact's gadgets
+then `program` (`spec_units`), the units without a source spec are the stated ones (`bare_units`),
+and the row counts (`spec_counts`). `spec_transport_audit` declares the rows (`spec_transport_def`),
+runs the text check (`#spec_text_transport`) and proves the five theorems in the current namespace,
+each with `#verify_clean`.
 -/
 
 namespace FormalRV.Descent.Passes.SpecText
@@ -17,8 +17,8 @@ namespace FormalRV.Descent.Passes.SpecText
 set_option hygiene false in
 /-- `spec_transport_audit x from "A.prog" to "A.qppm" artifact a bare [u, …] counts s t b`: the spec
 transport of one audit. `a` is the parsed artifact (its `gadgets` are the units), `[u, …]` the units
-with no source spec, and `s t b` the numbers of source rows, of artifact rows and of rows transported
-with a synthesis budget. -/
+with no source spec, and `s t b` the numbers of source rows, of artifact rows and of rows
+transported with a synthesis budget. -/
 macro "spec_transport_audit " x:ident " from " src:str " to " art:str
     &" artifact " a:ident " bare " "[" bs:str,* "]" &" counts " s:num t:num b:num : command => do
     let part (suffix : String) : Lean.Ident := Lean.mkIdent (x.getId.appendAfter suffix)
@@ -31,14 +31,15 @@ macro "spec_transport_audit " x:ident " from " src:str " to " art:str
 
       #spec_text_transport $src to $art logical bare []
 
-      /-- The artifact's spec rows are the source's rows transported by P8, every gadget row with its
-      own logical-error term at the artifact's formals and the program row with `programLterm`. -/
+      /-- The artifact's spec rows are the source's rows transported by P8, every gadget row with
+      its own logical-error term at the artifact's formals and the program row with
+      `programLterm`. -/
       theorem specs_are_the_transport :
           transportAll (some programLterm) $formals $source $plan = some $rows := by
         qppm_kernel_rfl
 
-      /-- Every source spec row is the origin of exactly one artifact row, and only the last artifact
-      row is the program's. -/
+      /-- Every source spec row is the origin of exactly one artifact row, and only the last
+      artifact row is the program's. -/
       theorem source_specs_used_once :
           usedOnce $plan ($source).length = true ∧ programLast $plan = true := by
         decide

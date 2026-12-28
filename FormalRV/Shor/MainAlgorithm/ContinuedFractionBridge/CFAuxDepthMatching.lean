@@ -24,7 +24,7 @@ theorem cf_aux_full_matches_mathlib_zero (o m : Nat) (h_m_pos : 0 < m)
     (GenContFract.of ((o : ℝ) / m)).dens 0 = (((cf_aux_full 2 o m 0 1 1 0).2.2.1 : Nat) : ℝ) ∧
     (GenContFract.of ((o : ℝ) / m)).dens 1 = (((cf_aux_full 2 o m 0 1 1 0).2.2.2 : Nat) : ℝ) := by
   have h_mod : o % m ≠ 0 := nondiv_of_not_terminated_zero o m h_not_term
-  have h_cast : ((o : ℝ) / m) = (((o : Nat) : ℝ) / ((m : Nat) : ℝ)) := by push_cast; rfl
+  have h_cast : ((o : ℝ) / m) = (((o : Nat) : ℝ) / ((m : Nat) : ℝ)) := by rfl
   rw [cf_aux_full_2_nondiv o m h_m_pos h_mod]
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [h_cast]; exact mathlib_nums_zero_eq o m h_m_pos
@@ -138,7 +138,8 @@ theorem cf_aux_full_general_match
       -- Step (c): build h_eucl' for new (m, o%m) at K+1, via h_eucl@(i+1).
       have h_eucl' : ∀ i : ℕ, ¬ (GenContFract.of v0).TerminatedAt (K + 1 + i) →
           (GenContFract.of v0).s.get? (K + 1 + i) =
-            some ⟨1, (((euclidean_iter i m (o%m)).1 / (euclidean_iter i m (o%m)).2 : Nat) : ℝ)⟩ := by
+            some ⟨1, (((euclidean_iter i m (o%m)).1 / (euclidean_iter i m (o%m)).2 : Nat) :
+            ℝ)⟩ := by
         intros i h_nt
         have h_shift : K + 1 + i = K + (i + 1) := by ring
         rw [h_shift] at h_nt ⊢

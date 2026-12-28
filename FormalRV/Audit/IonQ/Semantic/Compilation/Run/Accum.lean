@@ -17,7 +17,6 @@ subtracts.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -41,7 +40,7 @@ def accVal (sg w rr X Y : Nat) : Nat :=
 theorem testBit_of_mod_eq {m x y i : Nat} (h : x % 2 ^ m = y % 2 ^ m) (hi : i < m) :
     x.testBit i = y.testBit i := by
   have h' := congrArg (fun v ↦ v.testBit i) h
-  simpa [Nat.testBit_mod_two_pow, hi] using! h'
+  simpa [Nat.testBit_mod_two_pow, hi] using h'
 
 theorem mod_eq_of_testBit {m x y : Nat} (h : ∀ i < m, x.testBit i = y.testBit i) :
     x % 2 ^ m = y % 2 ^ m :=
@@ -100,7 +99,6 @@ theorem acc_inv (sg w rr X Y : Nat) :
 
 /-! ## The subtracting step -/
 
-set_option maxHeartbeats 2000000 in
 /-- **Complement, padded addition, complement**: the slice is subtracted from the window.  A run
 of `w + rr − 1` releases. -/
 theorem padSub_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (a1 a2 a3 : List GExpr)

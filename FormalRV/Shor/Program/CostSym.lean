@@ -15,10 +15,10 @@ read its index (`CostExpr.boundVars`, `CostExpr.readsVar`), which makes the coun
 scale. The module imports only the language, so it sits beside `GateLang` rather than in
 `FormalRV/Resource/`.
 
-`rzAt` exists because `Rz q k` costs by the value of `k` (`rzCost`: `k = 0` is `Z` and `k = 1` is `S`,
-both Clifford; `k = 2` is `T`; only `k ≥ 3` needs synthesis), which a symbolic `k` does not decide.
-Because the soundness theorems tie the two walkers together rule for rule, the symbolic count is not
-a second cost model that could drift from `costN?`.
+`rzAt` exists because `Rz q k` costs by the value of `k` (`rzCost`: `k = 0` is `Z` and `k = 1` is
+`S`, both Clifford; `k = 2` is `T`; only `k ≥ 3` needs synthesis), which a symbolic `k` does not
+decide. Because the soundness theorems tie the two walkers together rule for rule, the symbolic
+count is not a second cost model that could drift from `costN?`.
 -/
 
 namespace FormalRV.Shor.Program.GateLang
@@ -201,7 +201,8 @@ theorem costSymN_sound (aenv : ArrEnv) :
       simp only [Circ.costSymN, Option.map_eq_some_iff] at h
       obtain ⟨x, hx, rfl⟩ := h
       simp only [Circ.costN?, CostExpr.eval]
-      exact foldl_opt_sound _ _ (fun k => ih n x ((v, (GExpr.lit 0).eval env aenv + k) :: env) hx) _ _
+      exact foldl_opt_sound _ _ (fun k => ih n x ((v, (GExpr.lit 0).eval env aenv + k) :: env) hx) _
+        _
   | ctrl q b ih =>
       intro n ce env h
       simp only [Circ.costSymN] at h
@@ -334,7 +335,8 @@ def CostExpr.evalFast (env : VarEnv) (aenv : ArrEnv) : CostExpr → Cost
   | .sum v lo hi b =>
       let n := hi.eval env aenv - lo.eval env aenv
       if b.readsVar v then
-        (List.range n).foldl (fun acc k => acc + b.evalFast ((v, lo.eval env aenv + k) :: env) aenv) {}
+        (List.range n).foldl (fun acc k => acc + b.evalFast ((v, lo.eval env aenv + k) :: env) aenv)
+          {}
       else Cost.scale n (b.evalFast ((v, lo.eval env aenv) :: env) aenv)
   | .sumDown v hi b =>
       let n := hi.eval env aenv

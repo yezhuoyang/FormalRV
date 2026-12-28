@@ -293,14 +293,12 @@ theorem IQFT_matrix_succ_entry_decomp
   set yL : ℕ := y.val % 2^n
   have hx_split : (x.val : ℂ) = (xH : ℂ) * 2^n + (xL : ℂ) := by
     have h := Nat.div_add_mod' x.val (2^n)
-    push_cast
     rw [show ((x.val / 2^n : Nat) : ℂ) * (2^n : ℂ) + ((x.val % 2^n : Nat) : ℂ)
           = ((x.val / 2^n * 2^n + x.val % 2^n : Nat) : ℂ) from by push_cast; ring]
     congr 1
     exact_mod_cast h.symm
   have hy_split : (y.val : ℂ) = (yH : ℂ) * 2^n + (yL : ℂ) := by
     have h := Nat.div_add_mod' y.val (2^n)
-    push_cast
     rw [show ((y.val / 2^n : Nat) : ℂ) * (2^n : ℂ) + ((y.val % 2^n : Nat) : ℂ)
           = ((y.val / 2^n * 2^n + y.val % 2^n : Nat) : ℂ) from by push_cast; ring]
     congr 1
@@ -332,7 +330,8 @@ theorem IQFT_matrix_succ_entry_decomp
   -- LHS and RHS differ only by associativity of multiplication
   -- inside Complex.exp and outside.
   have h_exp_eq : Complex.exp (-((Real.pi : ℂ) * Complex.I) * (xL : ℂ) * (yL : ℂ) / (2^n : ℂ))
-      = Complex.exp (-(Real.pi : ℂ) * Complex.I * ((⟨xL, Nat.mod_lt _ (Nat.two_pow_pos n)⟩ : Fin (2^n)).val : ℂ)
+      = Complex.exp (-(Real.pi : ℂ) * Complex.I *
+      ((⟨xL, Nat.mod_lt _ (Nat.two_pow_pos n)⟩ : Fin (2^n)).val : ℂ)
             * ((⟨yL, Nat.mod_lt _ (Nat.two_pow_pos n)⟩ : Fin (2^n)).val : ℂ) / (2^n : ℂ)) := by
     congr 1
     ring

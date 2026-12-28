@@ -5,13 +5,13 @@ import FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis
 # Lowering of the separated-band adder at `geGadgets`
 
 This module lowers GE2021's separated-band adder at `geGadgets`: `relocMajChain_lower` and
-`relocUmaChainRev_lower` lower the two halves and `relocAdder_lower` the whole `relocAdder`. The gadgets
-`relocAdder`, `relocMajChain`, `relocUmaChainRev`, `cuccaroMAJ` and `cuccaroUMA` are the same text in
-`GE2021.prog` and `CainXu2026.prog`, and everything about them that does not mention a gadget table lives in
-`FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis`. A lowering is the one thing that cannot be shared,
-since `elabAt geGadgets … (Circ.call "cuccaroMAJ" …)` reduces only because `geGadgets.find` computes, so
-each lemma here instantiates the shared lowering at `geGadgets` by `rfl`. `gRunwayAdd`, `mulInPlaceConst`
-and `mulFromLowConst` all reach `relocAdder`.
+`relocUmaChainRev_lower` lower the two halves and `relocAdder_lower` the whole `relocAdder`. The
+gadgets `relocAdder`, `relocMajChain`, `relocUmaChainRev`, `cuccaroMAJ` and `cuccaroUMA` are the
+same text in `GE2021.prog` and `CainXu2026.prog`, and everything about them that does not mention a
+gadget table lives in `FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis`. A lowering is the one
+thing that cannot be shared, since `elabAt geGadgets … (Circ.call "cuccaroMAJ" …)` reduces only
+because `geGadgets.find` computes, so each lemma here instantiates the shared lowering at
+`geGadgets` by `rfl`. `gRunwayAdd`, `mulInPlaceConst` and `mulFromLowConst` all reach `relocAdder`.
 -/
 
 set_option autoImplicit false

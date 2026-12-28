@@ -11,16 +11,17 @@ import FormalRV.QParamQEC.CodeRegistry
 # Reader for `.qec` declarations and statements
 
 This module reads `.qec` text into a `QecDecl` and its statements: the `codes:` lines (`parseCode`,
-`parseFamily`), addresses `family[block][logical]` with the logical index always written (`parseAddr`),
-Pauli factors (`parseFactors`), classical ranges (`parseCRange`) and round counts. A code is named by its
-construction, so `codeOfName`, the single closed registry of constructions, takes the constructor name
-(such as `rotatedSurface`) and nothing else, and path loading reuses `QParamSpec.Core.SourceLoad`. The
-`program[...]` section is read in `ParserProgram.lean`.
+`parseFamily`), addresses `family[block][logical]` with the logical index always written
+(`parseAddr`), Pauli factors (`parseFactors`), classical ranges (`parseCRange`) and round counts. A
+code is named by its construction, so `codeOfName`, the single closed registry of constructions,
+takes the constructor name (such as `rotatedSurface`) and nothing else, and path loading reuses
+`QParamSpec.Core.SourceLoad`. The `program[...]` section is read in `ParserProgram.lean`.
 
 A family and distance would not determine the code: the rotated surface code at distance 3 has
 `n = 9` and the hypergraph-product surface code `surfaceHGP 3` has `n = 13`, so a `surface(3)` would
-not fix the physical qubit count. The logical index of an address is written even at `k = 1`, because
-it can select a different cost inside one block (`lp39_surgery_cost_is_logical_index_dependent`).
+not fix the physical qubit count. The logical index of an address is written even at `k = 1`,
+because it can select a different cost inside one block
+(`lp39_surgery_cost_is_logical_index_dependent`).
 
 Editing a `.qec` file changes nothing Lake tracks, so a build after such an edit replays; change the
 `.lean` file that reads it before trusting a result.
@@ -104,7 +105,8 @@ def parseCode (s : String) : Except String (CSSCode × Nat) :=
       | [nS, kS, dS] =>
           match nS.trimAscii.copy.toNat?, kS.trimAscii.copy.toNat? with
           | some n, some k =>
-              let d := (dS.trimAscii.copy.toNat?).getD 0     -- `?` ⇒ 0, unused except by rotatedSurface
+              -- `?` ⇒ 0, unused except by rotatedSurface
+              let d := (dS.trimAscii.copy.toNat?).getD 0
               match codeOfName nm.trimAscii.copy d with
               | none => .error s!"unknown code construction `{nm.trimAscii.copy}` — the registry is closed"
               | some c =>
@@ -136,7 +138,8 @@ def parseFamily (l : String) : Except String BlockFamily :=
       | [cnt, code] =>
           match cnt.trimAscii.copy.toNat? with
           | none => .error s!"bad count in `{l}`"
-          | some c => (parseCode code.trimAscii.copy).map (fun (cd, k) => ⟨nm.trimAscii.copy, c, cd, k⟩)
+          | some c => (parseCode code.trimAscii.copy).map
+            (fun (cd, k) => ⟨nm.trimAscii.copy, c, cd, k⟩)
       | _ => .error s!"expected `count x construction` in `{l}`"
   | _ => .error s!"expected `name : count x construction` in `{l}`"
 

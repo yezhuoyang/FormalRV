@@ -4,14 +4,15 @@ import FormalRV.Shor.Program.WiresFootprint
 /-!
 # Exercise E: the three loop constructors
 
-This module proves the specification of `forRange`, `forRangeH` and `forRangeDown` at an abstract body,
-trip count, environment and fuel, without unrolling at a number. `forRangeDown` elaborates as an
-ascending loop over the reversed range (`elab_forRangeDown_as_unrollAsc`), and `forRange` and
-`forRangeH`, which differ only in `seq` association, give the same channel (`forRangeH_same_channel`),
-the same unitary on the measurement-free fragment (`forRangeH_same_unitary`), the same cell schedule and
-depth (`cellsOf_unrollHead`, `circLayerDepth_forRangeH_eq`) and the same cost expression
-(`costSym_forRange_eq_forRangeH`), though they elaborate to different terms
-(`Elab.unrollAsc_ne_unrollHead`, the premise that makes §4's agreement theorems non-trivial).
+This module proves the specification of `forRange`, `forRangeH` and `forRangeDown` at an abstract
+body, trip count, environment and fuel, without unrolling at a number. `forRangeDown` elaborates as
+an ascending loop over the reversed range (`elab_forRangeDown_as_unrollAsc`), and `forRange` and
+`forRangeH`, which differ only in `seq` association, give the same channel
+(`forRangeH_same_channel`), the same unitary on the measurement-free fragment
+(`forRangeH_same_unitary`), the same cell schedule and depth (`cellsOf_unrollHead`,
+`circLayerDepth_forRangeH_eq`) and the same cost expression (`costSym_forRange_eq_forRangeH`),
+though they elaborate to different terms (`Elab.unrollAsc_ne_unrollHead`, the premise that makes
+§4's agreement theorems non-trivial).
 
 The specification is `FormalRV/QParam/SPECS.md` §E1. No obligation is discharged by `decide`,
 `native_decide` or `rfl` on an instantiated program.
@@ -40,8 +41,8 @@ the findings E-1 to E-8; §8 the verifier gate. The only `Circ`-consuming functi
 `unrollDown`, `downFrom` and their peel rules are reused from `QParam/Elab.lean`.
 -/
 
--- Same hygiene as `FormalRV/QParam/Elab.lean`: an auto-bound implicit in a theorem statement is a vacuity
--- hazard (a mistyped identifier silently becomes a fresh universal variable).
+-- Same hygiene as `FormalRV/QParam/Elab.lean`: an auto-bound implicit in a theorem statement is a
+-- vacuity hazard (a mistyped identifier silently becomes a fresh universal variable).
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -93,7 +94,8 @@ theorem elab_forRangeDown_at (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env :
 /-! ## §1.2 The descending loop is an ascending loop
 
 The first half of the design answer, and it is pure list algebra: `forRangeDown` folds left over the
-reversed range, and a left fold over `l.reverse` is a left fold over `l` with the index reflected. -/
+reversed range, and a left fold over `l.reverse` is a left fold over `l` with the index
+reflected. -/
 
 /-- `(range n).reverse` is `(range n)` with every index reflected through `n-1`.  The one list fact
 the descending collapse needs. -/
@@ -158,9 +160,10 @@ theorem elab_loops_zero_trip (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env :
    by rw [elab_forRangeDown_at genv aenv f env v hi b 0 h0', unrollDown_zero]⟩
 
 /-- **W, hazard 1 — A misspelled bound is a successful elaboration of nothing.**
-`GExpr.eval`'s `var` arm ends in `.getD 0` (`FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`), so a name that is not in the
-environment is not an error: it is `0`.  A loop whose upper bound is an unbound name therefore
-makes zero trips and elaborates to `Circ.skip` — for all three constructors, at an abstract body.
+`GExpr.eval`'s `var` arm ends in `.getD 0` (`FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`), so a
+name that is not in the environment is not an error: it is `0`.  A loop whose upper bound is an
+unbound name therefore makes zero trips and elaborates to `Circ.skip` — for all three constructors,
+at an abstract body.
 
 This is the vacuity generator the exercise warns about, and there is no elaboration-time detector:
 `isGround (Circ.skip) = true`. -/
@@ -183,10 +186,11 @@ theorem elab_forRange_backwards (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (en
 
 /-- **W, hazard 3 — the bound is read in the outer environment, the body in the extended one.**
 `instantiate` evaluates `lo` and `hi` in `env` and only then conses `(v, …)` for the body
-(`Circ.runAt` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`).  So a bound that mentions the binder reads whatever `v` meant outside the
-loop — a shadowed parameter, or `0` — and the loop does not diverge, it silently runs the wrong
-number of trips.  Witnessed here: the loop `for v in 0 ..< v` over a binder that is not in the outer
-environment makes zero trips whatever the body is. -/
+(`Circ.runAt` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`).  So a bound that mentions the
+binder reads whatever `v` meant outside the loop — a shadowed parameter, or `0` — and the loop does
+not diverge, it silently runs the wrong number of trips.  Witnessed here: the loop
+`for v in 0 ..< v` over a binder that is not in the outer environment makes zero trips whatever the
+body is. -/
 theorem elab_forRange_bound_reads_outer (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
     (v : String) (b : Circ) (h : env.find? (fun p => p.1 == v) = none) :
     elabAt genv aenv (f + 1) env (.forRange v (.lit 0) (.var v) b) = Circ.skip :=
@@ -207,7 +211,8 @@ theorem unrollAsc_one_ne_skip (g : Nat → Circ) : unrollAsc g 1 ≠ Circ.skip :
 
 /-- **The descending loop is not the ascending one.**  At two trips and an abstract cell
 function whose first two cells differ, the two unrollings are different circuits — so
-`unrollDown_eq_unrollAsc_rev`'s reflection is doing real work and is not a rewriting of the identity.
+`unrollDown_eq_unrollAsc_rev`'s reflection is doing real work and is not a rewriting of the
+identity.
 
 This is a structural separation.  The semantic separation (the two channels differ) holds only
 when the cells fail to commute and is not proved here — see finding **E-5**. -/
@@ -217,7 +222,7 @@ theorem unrollDown_ne_unrollAsc (g : Nat → Circ) (hne : g 0 ≠ g 1) :
   have h' : ((Circ.skip ⨾ g 1) ⨾ g 0) = ((Circ.skip ⨾ g 0) ⨾ g 1) := by
     rw [unrollDown_eq_unrollAsc_rev] at h
     simpa only [unrollAsc, List.range_succ, List.range_zero, List.foldl_nil, List.foldl_cons,
-      List.foldl_append] using! h
+      List.foldl_append] using h
   injection h' with _ h2
   exact hne h2
 
@@ -452,7 +457,8 @@ theorem comUnitary_comHead {dim : Nat} :
 /-! # §3. The shipped lowering — `Circ` to the repo's `BaseCom`
 
 Still structure: `Option (BaseCom dim)` equations.  `Circ.toBaseCom` is the repo's own lowering
-(`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`); nothing here defines a second one. -/
+(`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`); nothing here defines a second
+one. -/
 
 /-- **The ascending bridge.**  Abstract cell function, abstract trip count, abstract `off`, `dim`,
 `env`. -/
@@ -524,7 +530,8 @@ third induction. -/
 theorem toBaseCom_unrollDown {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (g : Nat → Circ) (cell : Nat → BaseCom dim) (n : Nat)
     (h : ∀ k, Circ.toBaseCom aenv dim (g k) env off = some (cell k)) :
-    Circ.toBaseCom aenv dim (unrollDown g n) env off = some (comAsc (fun k => cell (n - 1 - k)) n) := by
+    Circ.toBaseCom aenv dim (unrollDown g n) env off =
+    some (comAsc (fun k => cell (n - 1 - k)) n) := by
   rw [unrollDown_eq_unrollAsc_rev]
   exact toBaseCom_unrollAsc aenv env off (fun k => g (n - 1 - k)) (fun k => cell (n - 1 - k))
     (fun k => h (n - 1 - k)) n
@@ -644,9 +651,10 @@ Independent of §1–§4: nothing below mentions a state, a matrix or a `BaseCom
 
 **The resource path already treats the two ascending loops as one.**  `Circ.costSymN`'s
 `forRange` and `forRangeH` arms emit the same `CostExpr.sum` (`CostSym.lean:131-132`), and
-`Circ.costN?` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`) and `Circ.wires` (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) go further: there the
-two constructors literally share one match arm.  So the count half of the R-spec
-cannot distinguish them even in principle — the distinction is carried only by `instantiate`. -/
+`Circ.costN?` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`) and `Circ.wires`
+(`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) go further: there the two constructors
+literally share one match arm.  So the count half of the R-spec cannot distinguish them even in
+principle — the distinction is carried only by `instantiate`. -/
 
 /-- **The count cannot see the difference.**  Definitional, at an abstract body and abstract
 bounds: the shipped symbolic cost of the two ascending loops is literally the same expression. -/
@@ -654,7 +662,8 @@ theorem costSym_forRange_eq_forRangeH (v : String) (lo hi : GExpr) (b : Circ) :
     Circ.costSym (.forRange v lo hi b) = Circ.costSym (.forRangeH v lo hi b) := rfl
 
 /-- **The count of a loop is the sum over trips.**  Through the one-call resource entry point
-`Lang.circCostSym?` (fuel `0` — the loop must not be unrolled, or the parametricity is destroyed). -/
+`Lang.circCostSym?` (fuel `0` — the loop must not be unrolled, or the parametricity is
+destroyed). -/
 theorem circCostSym?_forRange (v : String) (lo hi : GExpr) (b : Circ) (ce : CostExpr)
     (env : VarEnv) (genv : GadgetEnv) (aenv : ArrEnv) (h : Circ.costSymN 0 b = some ce) :
     circCostSym? (.forRange v lo hi b) env genv aenv 0 = some (CostExpr.sum v lo hi ce) := by
@@ -697,7 +706,7 @@ theorem foldl_cost_const (c : Cost) : ∀ (l : List Nat) (g : Nat → Cost) (ini
       intro g init h
       rw [List.foldl_cons, h k (List.mem_cons_self ..),
         ih g (init + c) (fun j hj => h j (List.mem_cons_of_mem _ hj))]
-      simpa using! cost_add_scale init c ks.length
+      simpa using cost_add_scale init c ks.length
 
 /-- **`Σ_{k<n} cost(b[k]) = n · cost b`.**  ∀ trip count, ∀ environment, at an abstract cost
 expression: when the body's cost does not depend on the loop index, the loop's cost is the trip
@@ -917,7 +926,7 @@ theorem layerDepth_of_all_singleton (q : Nat) : ∀ (l : List (List Nat)), (∀ 
     intro w hw
     obtain ⟨W, hW, hwW⟩ := List.mem_flatten.mp hw
     rw [h W hW] at hwW
-    simpa using! hwW
+    simpa using hwW
   cases l with
   | nil => simp [layerDepth, peak]
   | cons W rest =>
@@ -936,8 +945,8 @@ theorem layerDepth_of_all_singleton (q : Nat) : ∀ (l : List (List Nat)), (∀ 
 the test `q ∈ [q]` does not reduce definitionally — which is exactly why this is a theorem and why
 none of the depth claims in this file is a closed-term evaluation. -/
 theorem layerDepth_single (q : Nat) : layerDepth [[q]] = 1 := by
-  have h := layerDepth_of_all_singleton q [[q]] (by intro W hW; simpa using! hW)
-  simpa using! h
+  have h := layerDepth_of_all_singleton q [[q]] (by intro W hW; simpa using hW)
+  simpa using h
 
 /-! ### §5.2.2 The loop's gate sequence — concatenation over trips -/
 
@@ -1041,10 +1050,11 @@ a controlled block's gates all touch the control, so none of them can be schedul
 anything else on that wire.
 
 **Scope, stated so it is not over-read.**  The three loop arms mirror `Circ.wires`'
-(`Circ.wires` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) folds so that `cellsOf` is total on the `comReady` fragment, but nothing below
-uses them: every depth theorem in this file is stated on the elaborated circuit, where no loop node
-survives, and the agreement between the loop arms and the elaborated form is not proved.  Do not
-rely on `cellsOf` of an un-elaborated loop.  (Finding **E-1**.) -/
+(`Circ.wires` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) folds so that `cellsOf` is
+total on the `comReady` fragment, but nothing below uses them: every depth theorem in this file is
+stated on the elaborated circuit, where no loop node survives, and the agreement between the loop
+arms and the elaborated form is not proved.  Do not rely on `cellsOf` of an un-elaborated loop.
+(Finding **E-1**.) -/
 
 /-- **The gate sequence of a circuit** — one wire list per gate, in program order. -/
 def cellsOf (aenv : ArrEnv) : Circ → VarEnv → Option (List (List Nat))
@@ -1218,7 +1228,7 @@ theorem sameWire_ladder_depth_n (aenv : ArrEnv) (env : VarEnv) (q n : Nat) :
   · omega
   · intro W hW
     obtain ⟨i, _, hWi⟩ := Sched.mem_concatUpto _ W n hW
-    simpa using! hWi
+    simpa using hWi
 
 /-- **The general lower bound — A shared wire costs `n · depth b`.**  Not restricted to
 single-gate bodies: if every gate of every trip touches a common wire, the loop's depth is at least
@@ -1398,13 +1408,14 @@ theorem circLayerDepth_forRange_call_none (v : String) (lo hi : GExpr) (nm : Str
     (hn : hi.eval env aenv - lo.eval env aenv = n + 1) :
     circLayerDepth aenv env (.forRange v lo hi (.call nm args MapExpr.idM)) = none := by
   show ((List.range (hi.eval env aenv - lo.eval env aenv)).foldl
-      (fun acc k => match acc, cellsOf aenv (Circ.call nm args MapExpr.idM) ((v, lo.eval env aenv + k) :: env)
-                    with | some x, some y => some (x ++ y) | _, _ => none)
+      (fun acc k => match acc, cellsOf aenv (Circ.call nm args MapExpr.idM)
+      ((v, lo.eval env aenv + k) :: env) with | some x, some y => some (x ++ y) | _, _ => none)
       (some [])).map Sched.layerDepth = none
   rw [hn]
   have hnone : ∀ (l : List Nat) (a : Option (List (List Nat))),
       l.foldl (fun acc k =>
-        match acc, cellsOf aenv (Circ.call nm args MapExpr.idM) ((v, lo.eval env aenv + k) :: env) with
+        match acc, cellsOf aenv (Circ.call nm args MapExpr.idM)
+          ((v, lo.eval env aenv + k) :: env) with
         | some x, some y => some (x ++ y) | _, _ => none) a
         = if l = [] then a else none := by
     intro l
@@ -1413,7 +1424,8 @@ theorem circLayerDepth_forRange_call_none (v : String) (lo hi : GExpr) (nm : Str
     | cons k ks ih =>
         intro a
         rw [List.foldl_cons]
-        have : (match a, cellsOf aenv (Circ.call nm args MapExpr.idM) ((v, lo.eval env aenv + k) :: env) with
+        have : (match a, cellsOf aenv (Circ.call nm args MapExpr.idM)
+          ((v, lo.eval env aenv + k) :: env) with
                 | some x, some y => some (x ++ y) | _, _ => none) = none := by
           cases a <;> rfl
         rw [this, ih none]
@@ -1428,11 +1440,12 @@ of the source rather than a proof.
 
 * **E-1 — the tree had no layering, so the R-spec's depth column was unstatable.**  `Cost` is a
   five-field tally (`t`, `toff`, `cliff`, `rot`, `meas`); `Circ.costSymN` sums it; nothing anywhere
-  schedules.  `FormalRV/QParam/Unitary.lean` §7 names this as an open path gap.  §5.2 closes it for the loop
-  fragment: `Sched.layerDepth` is an ASAP scheduler over gate footprints, `cellsOf` is the `Circ`
-  side, and `Sched.layerDepth_append_of_disjoint` is the parallelism theorem everything rests on.
-  **What is not closed**, three things, none of them worked around:
-  (i) `layerDepth` is not proved subadditive (`layerDepth (l₁ ++ l₂) ≤ layerDepth l₁ + layerDepth l₂`),
+  schedules.  `FormalRV/QParam/Unitary.lean` §7 names this as an open path gap.  §5.2 closes it for
+  the loop fragment: `Sched.layerDepth` is an ASAP scheduler over gate footprints, `cellsOf` is the
+  `Circ` side, and `Sched.layerDepth_append_of_disjoint` is the parallelism theorem everything rests
+  on. **What is not closed**, three things, none of them worked around:
+  (i) `layerDepth` is not proved subadditive
+      (`layerDepth (l₁ ++ l₂) ≤ layerDepth l₁ + layerDepth l₂`),
   which is what a general "depth of a loop `≤ n · depth b`" upper bound would need.  The disjoint
   case is proved exactly (`layerDepth_concatUpto_of_disjoint`), the fully-shared single-wire case is
   proved exactly (`sameWire_ladder_depth_n`), and the general shared case is proved only as a lower
@@ -1492,8 +1505,8 @@ of the source rather than a proof.
   already inconsistent about whether the two constructors are one object, and the inconsistency runs
   in the direction that makes a resource theorem transfer while a correctness theorem does not.
 
-* **E-8 — `cellsOf` refuses what `Circ.wires` silently zeroes.**  `Circ.wires` has no `.call` arm and
-  returns `[]` (`WiresFootprint.Circ.wires_call_is_empty`), so an un-inlined gadget has an empty
+* **E-8 — `cellsOf` refuses what `Circ.wires` silently zeroes.**  `Circ.wires` has no `.call` arm
+  and returns `[]` (`WiresFootprint.Circ.wires_call_is_empty`), so an un-inlined gadget has an empty
   footprint and a confinement claim about it is vacuously true.  `cellsOf` is `none` on exactly the
   three constructors `Circ.toBaseCom` refuses (`cellsOf_call`, `circLayerDepth_call`,
   `circLayerDepth_forRange_call_none`), so a loop over an un-inlined body has no depth rather than

@@ -47,7 +47,8 @@ def tauVit (w d : Nat) : ℚ :=
 /-- The flip and miss probabilities the paper uses, at weights 16, 19, 30 and 36. -/
 theorem flip_and_miss :
     pFlip 16 = 336 / 100000 ∧ pFlip 19 = 399 / 100000 ∧ pFlip 30 = 63 / 10000 ∧
-    pFlip 36 = 756 / 100000 ∧ pMiss 16 = 8 / 1000 ∧ pMiss 30 = 15 / 1000 ∧ pMiss 36 = 18 / 1000 := by
+    pFlip 36 = 756 / 100000 ∧ pMiss 16 = 8 / 1000 ∧ pMiss 30 = 15 / 1000 ∧ pMiss 36 =
+    18 / 1000 := by
   unfold pFlip pMiss pPhys; norm_num
 
 /-- The vote margin is five: five is the least `d` with `odds^d ≥ (1 - ε)/ε`, at weight 16 for the
@@ -95,7 +96,8 @@ theorem edm_three_rounds :
 def eta : ℚ := 1 / 20
 
 /-- Operation cycles to prepare and verify a cat state of even weight `w` with `m` verification
-rounds (Eq. `cat-preparation-time`): `⌈log₂ w⌉ + 3m + 3` cycles and `w/2 + m - 1` transport steps. -/
+rounds (Eq. `cat-preparation-time`): `⌈log₂ w⌉ + 3m + 3` cycles and `w/2 + m - 1` transport
+steps. -/
 def catPrep (w m : Nat) : ℚ := Nat.clog 2 w + 3 * m + 3 + eta * (w / 2 + m - 1)
 
 /-- Transport steps of the loop round a block of `n` data qubits (Eq.

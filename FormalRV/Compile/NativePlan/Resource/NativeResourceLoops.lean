@@ -4,10 +4,10 @@ import FormalRV.Compile.NativePlan.NativePlanLoopWindows
 /-!
 # Emitted native ranges from placement and pitch
 
-This module constructs an emitted native range (`range`) from its accepted placement and pitch, plus the body
-induction hypothesis. Iteration windows and unused pitch are derived here, not supplied by each example
-(`free`, `pitch_eval`, `pitches_eval`, `placement`, `placement_eval`, `placement_room`). Bounds, tables,
-nonzero lower endpoints and outer call frames remain arbitrary.
+This module constructs an emitted native range (`range`) from its accepted placement and pitch, plus
+the body induction hypothesis. Iteration windows and unused pitch are derived here, not supplied by
+each example (`free`, `pitch_eval`, `pitches_eval`, `placement`, `placement_eval`,
+`placement_room`). Bounds, tables, nonzero lower endpoints and outer call frames remain arbitrary.
 -/
 
 namespace FormalRV.Compile.NativeResourceLoops
@@ -36,7 +36,7 @@ theorem pitch_eval (accepted : NativePlanReservations.pitchCheck v lo hi demand 
   | none => simp [NativePlanReservations.pitchCheck, found] at accepted
   | some ceiling =>
     have same : NativePlanReservations.equalIndex pitch ceiling = true := by
-      simpa [NativePlanReservations.pitchCheck, found] using! accepted
+      simpa [NativePlanReservations.pitchCheck, found] using accepted
     rw [CallBinderSubstitution.bound_eval]
     simp only [Environment.eval]
     rw [NativePlanReservations.equalIndex_eval same,
@@ -109,8 +109,10 @@ def range (s : Step) (child : Plan) (v : String) (lo hi : IdxExpr) (body : Prog)
       let offset := placement s.before.resources pitch v lo
       Certificate gadgets budget fuel { ctx with environment := env }
         (ProgramRelocation.program offset s.before.depth child.step.target).spine
-        (bases env (NativeResourceRelocation.frame env ctx.frame offset) child.step.before.resources)
-        (bases env (NativeResourceRelocation.frame env ctx.frame offset) child.step.after.resources))
+        (bases env (NativeResourceRelocation.frame env ctx.frame offset)
+          child.step.before.resources)
+        (bases env (NativeResourceRelocation.frame env ctx.frame offset)
+          child.step.after.resources))
     (tail : Certificate gadgets budget fuel ctx rest
       (bases ctx.environment ctx.frame s.after.resources) finish) :
     Certificate gadgets (budget + 1) fuel ctx (.forRange v lo hi body :: rest)
@@ -128,13 +130,13 @@ def range (s : Step) (child : Plan) (v : String) (lo hi : IdxExpr) (body : Prog)
     simp [cursor, NativePlanLoopWindows.advance]
   rw [← startCursor]
   apply NativeResourceComposition.range (cursor ctx.environment ctx.frame s.before.resources pitch)
-    (tail := by simpa only [lastCursor] using! tail)
+    (tail := by simpa only [lastCursor] using tail)
   intro i inside
   let env := EnvironmentTransport.bind ctx.environment v (ctx.environment.eval lo + i)
   let offset := placement s.before.resources pitch v lo
   let c := steps i inside
   refine ⟨c.tree, ?_, .reserve c.resources ?_ ?_⟩
-  · simpa only [accepted.2, placement, EnvironmentTransport.bind] using! c.decoded
+  · simpa only [accepted.2, placement, EnvironmentTransport.bind] using c.decoded
   · have atStart := same_bases accepted.1.1.1.1 env
       (NativeResourceRelocation.frame env ctx.frame offset)
     rw [atStart, placement_eval baseFree loFree accepted.1.1.2]

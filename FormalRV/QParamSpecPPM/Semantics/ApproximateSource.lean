@@ -51,7 +51,7 @@ theorem assertion_of_source_id (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     approxAssertionHolds de fuel c dim target ρin ρp := by
   apply assertion_of_source de fuel c dim source target hin ρin ρs ρp id ε 1 hs hw hc
     (by norm_num) (by intros; simp only [id_eq, one_mul, le_refl]) (fun _ h ↦ h)
-  simpa only [one_mul] using! hb
+  simpa only [one_mul] using hb
 
 #verify_clean FormalRV.QParamSpecPPM.ApproximateSource.assertion_of_source
 #verify_clean FormalRV.QParamSpecPPM.ApproximateSource.assertion_of_source_id

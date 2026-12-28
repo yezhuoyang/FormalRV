@@ -24,17 +24,16 @@ import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
 
 This module states whole-machine contracts that callers consume only through their parsed pre- and
 postconditions. A full-state source row reads `Σ z < 2^dim . α(z) * |P⟩_q[0, dim)` before and
-`Σ z < 2^dim . α(z) * |Q⟩_q[0, dim)` after; it names every wire, so its universal `Block` pins the exact
-action of the command on the span of the admitted words. `pairAction_of_block` extracts that action from
-the parsed row alone, by polarization, and `block_of_pairAction` states a proved action as the parsed
-row; composition (`PairAction.seq`, `PairAction.range`, `PairAction.rangeOn`) never looks inside a
-callee. The module also pins the register words, parameter contexts and size defines of `GE2021.prog`
-(`setReg_value`, `ceilDiv_value`, `runwaySum_value`), the measuring-row contract `MargAction.of_pair`,
-and the bit helpers shared by the measuring parents.
+`Σ z < 2^dim . α(z) * |Q⟩_q[0, dim)` after; it names every wire, so its universal `Block` pins the
+exact action of the command on the span of the admitted words. `pairAction_of_block` extracts that
+action from the parsed row alone, by polarization, and `block_of_pairAction` states a proved action
+as the parsed row; composition (`PairAction.seq`, `PairAction.range`, `PairAction.rangeOn`) never
+looks inside a callee. The module also pins the register words, parameter contexts and size defines
+of `GE2021.prog` (`setReg_value`, `ceilDiv_value`, `runwaySum_value`), the measuring-row contract
+`MargAction.of_pair`, and the bit helpers shared by the measuring parents.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace GEWordContract
 
@@ -610,7 +609,7 @@ theorem setRegSN_idem (z base stride n v : Nat) (hs : 0 < stride) :
   by_cases h : ∃ i, i < n ∧ q = base + stride * i
   · obtain ⟨i, hi, rfl⟩ := h
     rw [setRegSN_at hs hi, setRegSN_at hs hi]
-  · push_neg at h
+  · push Not at h
     rw [setRegSN_off hs h, setRegSN_off hs h]
 
 /-- a strided write and a register write on disjoint wires commute -/
@@ -622,7 +621,7 @@ theorem setRegSN_setRegN_comm {z base stride n v b m u : Nat} (hs : 0 < stride)
   · obtain ⟨i, hi, rfl⟩ := h
     rw [setRegSN_at hs hi, testBit_setRegN,
       ite_eq_right (by rcases hd i hi with h | h <;> omega), setRegSN_at hs hi]
-  · push_neg at h
+  · push Not at h
     rw [setRegSN_off hs h, testBit_setRegN, testBit_setRegN, setRegSN_off hs h]
 
 def setRegSBody : SExpr :=
@@ -795,7 +794,8 @@ theorem regWidth_value (de : DefEnv)
     (pieceCount_value de hpc hcd F _ _ _ bits gSep (valN_var _ _ _ _ _ rfl)
       (valN_var _ _ _ _ _ rfl) hg)
     (evalF_add_nat _ _ _ _ _ (2 * L) 1
-      (evalF_mul_nat _ _ _ _ _ 2 L (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)) (evalF_lit_any _ _ _ _))
+      (evalF_mul_nat _ _ _ _ _ 2 L (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))
+      (evalF_lit_any _ _ _ _))
 
 /-- `regWidth` or `outWidth` of the runway source: `pieceCount(bits, gSep)*(pieceLen + 1)` -/
 theorem slotWidth_value (de : DefEnv) (name : String)
@@ -913,8 +913,7 @@ theorem runwaySum_value (de : DefEnv)
     SExpr.evalF de (F + 5) c (.app "runwaySumWord" [Be, Ge, Le, Re, Ze]) =
       (rwSumN ((bits + gSep - 1) / gSep) L rb z : ℂ) := by
   rw [evalF_app_any de (F + 4) c "runwaySumWord" "runwaySumWord" _ _ hsw]
-  simp only [List.map_cons, List.map_nil, hB, hG, hL, hR, hZ, List.zip_cons_cons,
-    List.zip_nil_right, List.cons_append, List.nil_append]
+  simp only [List.map_cons, List.map_nil, hB, hG, hL, hR, hZ]
   exact runwaySumBody_value de hset hget hpc hcd F _ rfl rfl rfl rfl rfl hpos
 
 /-- piece `p`'s term of `runwaySumWord(bits, gSep, pieceLen, runBase, outBase, z)` -/
@@ -1318,8 +1317,8 @@ theorem gapKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (LO HI E : SExpr) 
     FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _ E (.lit 0) LO
       (e z) 0 lo q _ (hE z) (evalF_lit_any _ _ _ _) (hLO z), testBit_setRegN, Nat.zero_testBit]
   by_cases h1 : hi ≤ q ∧ q < dim
-  · rw [ite_eq_left h1, ite_eq_right (by omega), ← Nat.shiftRight_eq_div_pow, Nat.testBit_shiftRight,
-      show hi + (q - hi) = q by omega]
+  · rw [ite_eq_left h1, ite_eq_right (by omega), ← Nat.shiftRight_eq_div_pow,
+      Nat.testBit_shiftRight, show hi + (q - hi) = q by omega]
   · rw [ite_eq_right h1]
     by_cases h2 : 0 ≤ q ∧ q < lo
     · rw [ite_eq_left h2, ite_eq_right (by omega), Nat.sub_zero]
@@ -1573,7 +1572,8 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter (labelOf expand_outerOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
-open FormalRV.QParamSpec.Basis (mix mix_nil mix_append mix_smul XCov XCov_useq XCov_meas XCov_skip XCov_H XCov_X cEval_mix)
+open FormalRV.QParamSpec.Basis
+  (mix mix_nil mix_append mix_smul XCov XCov_useq XCov_meas XCov_skip XCov_H XCov_X cEval_mix)
 open FormalRV.QParamSpec.Basis (xConj)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (phAct phAct_off)
 open Matrix

@@ -17,9 +17,10 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Composition.SemanticProof
 
 The Gidney-Ekera 2021 paper audit: the modules of `FormalRV/Audit/GidneyEkera2021`.
 
-It also builds the compilation and validation modules that the paper's Compilation README lists as checked guarantees
-(`EndToEnd` through `PrintedSpec`, `SpecText`, `ArtifactMeetsSpecCT`) and its paper point, which no other aggregator
-imports.
+It also builds the compilation and validation modules that the paper's Compilation README lists as
+checked guarantees (`EndToEnd` through `PrintedSpec`, `SpecText`, `ArtifactMeetsSpecCT`) and its
+paper point, which no other aggregator imports.
 
-Build it with `lake build FormalRV.Targets.GidneyEkera2021`. It is part of `FormalRV.Targets.All`, not of the default target.
+Build it with `lake build FormalRV.Targets.GidneyEkera2021`. It is part of `FormalRV.Targets.All`,
+not of the default target.
 -/

@@ -14,12 +14,12 @@ blocks.
 
 ## The commuting square
 
-`paramPPM` and `groundPPM` compare the two routes on concrete parameter tuples. The per-rule obligation
-`SqAt` says that if the parametric compiler succeeds, its instantiation is the ground compilation; the
-rules `P_Skip` through `P_ForRangeH` prove it for each constructor, `sqAt` assembles them, and
-`toPPMSym_elab` shows that the parametric compilation instantiates to the ground one at every
-environment. Every semantic theorem proved about the ground route therefore transfers to the parametric
-route.
+`paramPPM` and `groundPPM` compare the two routes on concrete parameter tuples. The per-rule
+obligation `SqAt` says that if the parametric compiler succeeds, its instantiation is the ground
+compilation; the rules `P_Skip` through `P_ForRangeH` prove it for each constructor, `sqAt`
+assembles them, and `toPPMSym_elab` shows that the parametric compilation instantiates to the ground
+one at every environment. Every semantic theorem proved about the ground route therefore transfers
+to the parametric route.
 -/
 
 namespace FormalRV.Descent
@@ -170,7 +170,8 @@ theorem P_Cif (env aenv off) (c b) : SqAt env aenv off (.cif c b) := by intro p 
 theorem P_CifPar (env aenv off) (v n c q b) : SqAt env aenv off (.cifPar v n c q b) := by
   intro p hp; cases hp
 theorem P_Prim (env aenv off) (n args) : SqAt env aenv off (.prim n args) := by intro p hp; cases hp
-theorem P_Call (env aenv off) (n args) : SqAt env aenv off (.call n args MapExpr.idM) := by intro p hp; cases hp
+theorem P_Call (env aenv off) (n args) : SqAt env aenv off (.call n args MapExpr.idM) := by
+  intro p hp; cases hp
 theorem P_Ctrl (env aenv off) (c b) : SqAt env aenv off (.ctrl c b) := by intro p hp; cases hp
 
 /-! ### Structural rules — each hypothesis is the sub-obligation. -/

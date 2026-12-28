@@ -13,28 +13,27 @@ This module lowers `gidneyModAddBack` and proves its row. The gadget is
   conditionalAddPNC(bits+1, F, p, cb)     add `p` if the flag is set
   H(F) ; measure F ↦ c[cb+bits] ; when: X(F)        release the flag
 
-with `F = 3*(bits+1)+2`, which computes `modAddBackVal(bits, p, b) = (b + bit(b,bits)*p) % 2^(bits+1)`. The
-module proves the lowering `gModAddBack_lower` (§2), the channel as a `J+2`-slot mixture `MxLC_modAddBack`
-(§3), that the data map is `modAddBackValNat` (§4: `dataMap_target`, `cx_makes_the_flag`; §5:
-`gModAddBackVal_value`), that the assumed state is the adder's input shape (`input_is_adder_input_F`, §6),
-the row `gidneyModAddBack_correct` (§7) and its binding to the resource lane's parse
+with `F = 3*(bits+1)+2`, which computes
+`modAddBackVal(bits, p, b) = (b + bit(b,bits)*p) % 2^(bits+1)`. The module proves the lowering
+`gModAddBack_lower` (§2), the channel as a `J+2`-slot mixture `MxLC_modAddBack` (§3), that the data
+map is `modAddBackValNat` (§4: `dataMap_target`, `cx_makes_the_flag`; §5: `gModAddBackVal_value`),
+that the assumed state is the adder's input shape (`input_is_adder_input_F`, §6), the row
+`gidneyModAddBack_correct` (§7) and its binding to the resource lane's parse
 (`gBackReqRow_is_gBackReq`, §8).
 
 ## Flag, records and fuel
 
 The flag sits at `3*(bits+1)+2`, which is `adder_n_qubits (bits+1)` exactly, so
-`conditionalAddConstGate_state_eq` applies as stated. The outer `when` body is a bare `X(F)`, which is
-`mxInto_chan_mixture` at `Pc = Com.cskip`, so the release needs no new channel lemma. The record slot
-`c[cb+bits]` lowers to wire `cb+bits` in the same index space as the qubits, the convention `MxLC dim CB m`
-assumes. A five-statement body parses `s₁ ⨾ (s₂ ⨾ (s₃ ⨾ (s₄ ⨾ s₅)))`, so from an outer `G` the call costs 1
-and each `.seq` one more down the spine; `conditionalAddPNC` needs `F+23` at position 2, which forces
-`G = F+26`.
+`conditionalAddConstGate_state_eq` applies as stated. The outer `when` body is a bare `X(F)`, which
+is `mxInto_chan_mixture` at `Pc = Com.cskip`, so the release needs no new channel lemma. The record
+slot `c[cb+bits]` lowers to wire `cb+bits` in the same index space as the qubits, the convention
+`MxLC dim CB m` assumes. A five-statement body parses `s₁ ⨾ (s₂ ⨾ (s₃ ⨾ (s₄ ⨾ s₅)))`, so from an
+outer `G` the call costs 1 and each `.seq` one more down the spine; `conditionalAddPNC` needs `F+23`
+at position 2, which forces `G = F+26`.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 400000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.ModAddBackRow
 
@@ -64,7 +63,8 @@ open FormalRV.Audit.Gidney2025.ConstAdders (MxLC_condAddPNC Frames_applyNat_CX
   Frames_prepareMaskedConstRead)
 open FormalRV.Audit.Gidney2025.AddConstIsAddition (condAddAll_eq_condAddGate_off_band
   modAddBack_flag_off_band adder_input_F_target)
-open FormalRV.Arithmetic (adder_input_F adder_input_F_at_carry_idx conditionalAddConstGate conditionalAddConstGate_state_eq
+open FormalRV.Arithmetic
+  (adder_input_F adder_input_F_at_carry_idx conditionalAddConstGate conditionalAddConstGate_state_eq
   target_idx carry_idx read_idx adder_n_qubits)
 
 /-- the whole gadget, as a `BaseCom`. -/
@@ -325,7 +325,7 @@ theorem input_is_adder_input_F (J bv : Nat) :
     have h1 : (3 * (J + 2) + 2) % 3 = 2 := by omega
     rw [hAF, h1]
     simp [setAt]
-  · have hne : (w == 3 * (J + 2) + 2) = false := by simpa using! hw
+  · have hne : (w == 3 * (J + 2) + 2) = false := by simpa using hw
     simp only [setAt, hne, Bool.false_eq_true, ite_false]
     by_cases hb : ∃ j, j < J + 2 ∧ w = 1 + 3 * j
     · obtain ⟨j, hj, rfl⟩ := hb
@@ -363,9 +363,9 @@ theorem gidneyModAddBack_correct (F : Nat) (c : Ctx) (dim J P CB : Nat)
   intro bv hbv
   set cc : Ctx := c.withVar "b" ((bv : Nat) : ℂ) with hcc
   have hlb : cc.lookupVar "bits" = ((J + 1 : Nat) : ℂ) := by
-    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbitsC
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hbitsC
   have hlp : cc.lookupVar "p" = ((P : Nat) : ℂ) := by
-    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hpC
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hpC
   have hlv : cc.lookupVar "b" = ((bv : Nat) : ℂ) := by rw [hcc]; rfl
   have vbits : ∀ f, SExpr.evalF gDefs f cc (SExpr.var "bits") = ((J + 1 : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ hlb
@@ -466,7 +466,7 @@ theorem gidneyModAddBack_correct (F : Nat) (c : Ctx) (dim J P CB : Nat)
         show [0 + toN (SExpr.evalF gDefs (F + 2) cc _)] = _
         rw [valN_toN (hFl _), Nat.zero_add]
       simp only [writerCells, hw1, List.zipIdx, List.map] at hr
-      have hq' : q = (3 * (J + 2) + 2, false) := by simpa using! hr
+      have hq' : q = (3 * (J + 2) + 2, false) := by simpa using hr
       rw [hq']
       refine ⟨by omega, ?_⟩
       rw [hh (3 * (J + 2) + 2) (by omega)]
@@ -481,8 +481,9 @@ theorem gidneyModAddBack_correct (F : Nat) (c : Ctx) (dim J P CB : Nat)
 /-! ## §8 The ledger binding
 
 A proved row is uncounted unless its own file binds the block.  The survey's corpus is one
-directory plus every file containing a `qparmspec_def`; `gBackReq` lives in `FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Adders.lean`,
-so without this the row above would be proved and invisible.  Same lesson as `SegCohTransport`. -/
+directory plus every file containing a `qparmspec_def`; `gBackReq` lives in
+`FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Adders.lean`, so without this the row above
+would be proved and invisible.  Same lesson as `SegCohTransport`. -/
 
 qparmspec_def gBackReqRow from "FormalRV/Audit/Gidney2025/Gidney2025.prog"
   for "gidneyModAddBack"

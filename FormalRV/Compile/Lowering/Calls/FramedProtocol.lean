@@ -3,10 +3,11 @@ import FormalRV.Compile.Lowering.Resources.ResourceFrame
 /-!
 # Canonical surgery validity under a virtual call frame
 
-This module proves that canonical surgery validity survives a virtual call frame (`valid`, `checked`,
-`band_at`): the exact parent count, merged type declaration, preparation band, extraction workspace, split
-yields and independent resource histories are transported together. The merged block name must not alias the
-logical family, because its extraction address denotes the merged block, not a resource port.
+This module proves that canonical surgery validity survives a virtual call frame (`valid`,
+`checked`, `band_at`): the exact parent count, merged type declaration, preparation band, extraction
+workspace, split yields and independent resource histories are transported together. The merged
+block name must not alias the logical family, because its extraction address denotes the merged
+block, not a resource port.
 -/
 
 namespace FormalRV.Compile.FramedProtocol
@@ -30,31 +31,31 @@ theorem valid (env : Environment) (frame : CallFrame) (family : String) (p : Pro
   refine ⟨hk, hd, ?_, ?_, congrArg (offsetBand frame.physical) ha,
     congrArg (offsetBand frame.physical) hm, congrArg (offsetBand frame.physical) hc,
     hr, ?_, ?_, ?_, hpr, ?_, hprd, hor, ?_, hord, hs, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa [CallFrame.target] using! hn
-  · simpa [CallFrame.target] using! ht
+  · simpa [CallFrame.target] using hn
+  · simpa [CallFrame.target] using ht
   · simp [he, CallFrame.address, name]
   · simp [hp]
-  · simpa [CallFrame.target] using! hb
-  · simpa [hpr, CallFrame.classical] using! congrArg (offsetBand frame.syndrome) hpb
-  · simpa [hor, CallFrame.classical] using! congrArg (offsetBand frame.record) hob
+  · simpa [CallFrame.target] using hb
+  · simpa [hpr, CallFrame.classical] using congrArg (offsetBand frame.syndrome) hpb
+  · simpa [hor, CallFrame.classical] using congrArg (offsetBand frame.record) hob
   · exact congrArg (frame.target family) hy
   · exact ResourceFrame.commuting env frame family p.target hcomm
   · exact (ResourceFrame.logical env frame family p.target code.k).mpr hlog
   · simpa [offsetBand, ResourceFrame.eval, Environment.eval, nexpr_eval,
-      environment, Nat.add_assoc] using! congrArg (frame.physical + ·) hdata
+      environment, Nat.add_assoc] using congrArg (frame.physical + ·) hdata
   · simpa [offsetBand, ResourceFrame.eval, Environment.eval, nexpr_eval,
-      environment, Nat.add_assoc] using! congrArg (frame.physical + ·) hcheck
+      environment, Nat.add_assoc] using congrArg (frame.physical + ·) hcheck
   · simpa [offsetBand, ResourceFrame.eval, Environment.eval, nexpr_eval,
-      environment, Nat.add_assoc] using! congrArg (frame.record + ·) hout
+      environment, Nat.add_assoc] using congrArg (frame.record + ·) hout
   · rw [ResourceFrame.parent_count]
     simpa [offsetBand, ResourceFrame.eval, Environment.eval, nexpr_eval,
-      environment, Nat.add_assoc] using! congrArg (frame.syndrome + ·) hsyn
+      environment, Nat.add_assoc] using congrArg (frame.syndrome + ·) hsyn
   · obtain ⟨pa, member, width, disj₁, disj₂, disj₃, fresh⟩ := hanc
     refine ⟨offsetBand frame.physical pa, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · simpa only [Option.mem_def] using! congrArg (Option.map (offsetBand frame.physical)) member
     · rw [ResourceFrame.parent_count]
       simpa [offsetBand, ResourceFrame.eval, Environment.eval, nexpr_eval,
-        environment, Nat.add_assoc] using! congrArg (frame.physical + ·) width
+        environment, Nat.add_assoc] using congrArg (frame.physical + ·) width
     · exact (ResourceFrame.disjoint_band _ _ _).mpr disj₁
     · exact (ResourceFrame.disjoint_band _ _ _).mpr disj₂
     · exact (ResourceFrame.disjoint_band _ _ _).mpr disj₃

@@ -22,7 +22,6 @@ states consumed by a schedule, or a physical estimate. No `sorry`, no `axiom`, n
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
 
 namespace FormalRV.Audit.Zhou2025.ResourceCount
 
@@ -146,12 +145,12 @@ private theorem var_self (b : String) (x : Nat) (e : VarEnv) (aenv : ArrEnv) :
 
 /-! ## Pricing -/
 
-set_option maxHeartbeats 2000000 in
 /-- A readout cell with `L` ladder rotations prices to `cellCost L`. -/
 theorem cell_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (cbE : GExpr) (L : Nat)
     (hL : (GExpr.add (.mod (.add (.mul (.var "m") (.var "wExp")) (.var "i")) (.var "nA"))
         (.lit 1)).eval env aenv - (GExpr.lit 1).eval env aenv = L) :
-    (elabAt ResourceProof.geGadgets aenv (f + 5) env (cellBody cbE)).costN? 0 lenv aenv = some (cellCost L) := by
+    (elabAt ResourceProof.geGadgets aenv (f + 5) env (cellBody cbE)).costN? 0 lenv aenv =
+    some (cellCost L) := by
   rw [show f + 5 = (f + 4) + 1 from rfl, cellBody, FormalRV.QParam.elab_seq]
   refine cost_seq ?_ ?_
   · rw [show f + 4 = (f + 3) + 1 from rfl, FormalRV.QParam.elab_forRange, hL]
@@ -163,11 +162,11 @@ theorem cell_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (cbE : GExp
   · rw [show f + 4 = (f + 3) + 1 from rfl, FormalRV.QParam.elab_seq]
     refine cost_seq (by rw [show f + 3 = (f + 2) + 1 from rfl, FormalRV.QParam.elab_H]; rfl) ?_
     rw [show f + 3 = (f + 2) + 1 from rfl, FormalRV.QParam.elab_seq]
-    refine cost_seq (by rw [show f + 2 = (f + 1) + 1 from rfl, FormalRV.QParam.elab_measure]; rfl) ?_
+    refine cost_seq (by rw [show f + 2 = (f + 1) + 1 from rfl, FormalRV.QParam.elab_measure]; rfl)
+      ?_
     rw [show f + 2 = (f + 1) + 1 from rfl, FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
     rfl
 
-set_option maxHeartbeats 4000000 in
 /-- Window `k` (the binder `m = k`) prices to `windowCost v tT k`. -/
 theorem window_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : String → Nat)
     (tT : Nat → Nat) (cbE : GExpr) (k : Nat)
@@ -225,15 +224,14 @@ theorem window_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : Stri
         e2 "nA" (by decide) (by decide) (by decide)]
       omega
 
-set_option maxHeartbeats 4000000 in
 /-- The inlined driver prices to `zhCost` at every parameter point. -/
 theorem zhBody_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : String → Nat)
     (tT : Nat → Nat) (cbE : GExpr)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
     (hTT : aenv.find? (fun q => q.1 == "T") = some ("T", tT))
     (hw2 : 2 ≤ v "wExp" + v "wMul") :
-    (elabAt ResourceProof.geGadgets aenv (f + 6 * (v "wExp" + v "wMul") + 38) env (zhBody cbE)).costN? 0 lenv aenv
-      = some (zhCost v tT) := by
+    (elabAt ResourceProof.geGadgets aenv (f + 6 * (v "wExp" + v "wMul") + 38) env
+    (zhBody cbE)).costN? 0 lenv aenv = some (zhCost v tT) := by
   set W6 := 6 * (v "wExp" + v "wMul") with hW6
   have ev : ∀ s, s ≠ "dim" → (GExpr.var s).eval env aenv = v s := hargs
   rw [show f + W6 + 38 = (f + W6 + 37) + 1 by omega, zhBody, FormalRV.QParam.elab_seq]
@@ -264,7 +262,6 @@ theorem zhBody_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : Stri
       rw [show f + W6 + 34 = (f + 1) + 6 * (v "wExp" + v "wMul") + 33 by omega]
       exact window_elab_cost (f + 1) env lenv aenv v tT cbE k hargs hTT hw2
 
-set_option maxHeartbeats 4000000 in
 /-- **The parsed call `zhRecycled(cb)` prices to `zhCost`**, in the Zhou program's own gadget
 table, at every parameter point: the call is inlined, its body is moved to GE2021's table by
 `zhou_arithmetic_elab`, and every statement is priced by GE2021's lemmas. -/
@@ -305,10 +302,12 @@ theorem zhCost_toff (v : String → Nat) (tT : Nat → Nat)
     (zhCost v tT).toff = 2 * toffPrepN (v "bits") (v "cm") (v "gSep")
       + v "numMults" * (2 * (v "numWinMul" * toffLookupAddN (v "wExp" + v "wMul") (v "bits")
           (v "gSep") (v "pieceLen")
-        + 2 * ((v "bits" + v "gSep" - 1) / v "gSep" - 1) * (2 * (v "pieceLen" - v "gSep" + 1)))) := by
+        + 2 * ((v "bits" + v "gSep" - 1) / v "gSep" - 1) *
+        (2 * (v "pieceLen" - v "gSep" + 1)))) := by
   have hmul : ∀ m, (mulRwCost (v "wExp") (v "wMul") (v "W") (v "bits") (v "gSep") (v "pieceLen") m
       (v "numWinMul") (v "tSize") tT).toff
-      = 2 * (v "numWinMul" * toffLookupAddN (v "wExp" + v "wMul") (v "bits") (v "gSep") (v "pieceLen")
+      = 2 * (v "numWinMul" * toffLookupAddN (v "wExp" + v "wMul") (v "bits") (v "gSep")
+        (v "pieceLen")
         + 2 * ((v "bits" + v "gSep" - 1) / v "gSep" - 1) * (2 * (v "pieceLen" - v "gSep" + 1))) :=
     fun m => (mulRwCost_fields (v "wExp") (v "wMul") (v "W") (v "bits") (v "gSep") (v "pieceLen") m
       (v "numWinMul") (v "tSize") tT tT hnw).1

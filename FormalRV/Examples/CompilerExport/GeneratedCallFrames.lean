@@ -11,7 +11,6 @@ open FormalRV.QEC.Parametric (IdxExpr)
 open CallReturnFixture (target)
 
 set_option Elab.async false
-set_option maxRecDepth 30000
 
 def request : String × List IdxExpr :=
   (target.body.spine.findSome? fun

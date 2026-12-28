@@ -84,12 +84,13 @@ theorem wipe_supp {r : Nat} {x : Bool} {τ : DensityMat dim} (h : SuppAt dim r x
       refine suppAt_sum' _ _ fun c _ ↦ suppAt_conjBy _ ?_
         (wipe_supp h ws fun v hv ↦ hw v (List.mem_cons_of_mem _ hv))
       exact FormalRV.QParamPPM.CczTeleport.Within.pad (S := [w.val]) (by simp) _ r
-        (by simpa using! Ne.symm (hw w (List.mem_cons_self ..))) _
+        (by simpa using Ne.symm (hw w (List.mem_cons_self ..))) _
 
 /-! ## Records -/
 
 /-- Flip the wires of `ws` that hold `1`. -/
-noncomputable def stamp (dim : Nat) (v : Nat → Bool) : List (Fin dim) → DensityMat dim → DensityMat dim
+noncomputable def stamp (dim : Nat) (v : Nat → Bool) :
+    List (Fin dim) → DensityMat dim → DensityMat dim
   | [], τ => τ
   | w :: ws, τ => stamp dim v ws (if v w then conjBy (pad_u dim w σx) τ else τ)
 
@@ -110,7 +111,7 @@ theorem restore_one (w : Fin dim) {x : Bool} {τ : DensityMat dim} (h : SuppAt d
     show rv dim (reset0 dim w (rv dim _)) = _
     rw [reset0_clean hσ, rv_rv]
   cases x with
-  | false => simpa using! hclean h
+  | false => simpa using hclean h
   | true =>
     simp only [ite_true]
     have h1 : SuppAt dim w false (conjBy (pad_u dim w σx) τ) := by
@@ -149,7 +150,8 @@ variable (L : Layout)
 
 /-- The data wires, read in a logical register. -/
 def dataOut : Wiring L.dim L.lw :=
-  ⟨fun w ↦ if h : w.val < L.dc ∧ w.val < L.dim then some ⟨w.val, h.2⟩ else none, fun e f w h1 h2 ↦ by
+  ⟨fun w ↦ if h : w.val < L.dc ∧ w.val < L.dim then some ⟨w.val, h.2⟩ else none,
+    fun e f w h1 h2 ↦ by
     split at h1 <;> split at h2 <;> simp_all [Fin.ext_iff]⟩
 
 /-- The record wires. -/
@@ -173,15 +175,15 @@ theorem wipe_view (hL : L.OK) {st : LinkSt} {ω : Wiring L.lw L.dim} (hω : Carr
   have o0 := hL.data; have o1 := hL.records
   have hdead : (dataOut L).view (ω.clean q) = (dataOut L).view q := by
     refine view_resets_dead _ _ _ fun w hw ↦ ?_
-    have hl : ¬ ω.Live w := by simpa using! (List.mem_filter.mp hw).2
+    have hl : ¬ ω.Live w := by simpa using (List.mem_filter.mp hw).2
     simp only [dataOut]
     rw [dite_eq_right]
     rintro ⟨h1, h2⟩
     exact hl ⟨⟨w.val, h2⟩, (hω _ _).mpr (.inl ⟨rfl, h1⟩)⟩
   have hmem : ∀ w : Fin L.dim, w ∈ recordWires L ++ workWires L ↔ L.dc ≤ w.val := by
     intro w
-    simp only [recordWires, workWires, List.mem_append, List.mem_filter, List.mem_finRange, true_and,
-      decide_eq_true_eq]
+    simp only [recordWires, workWires, List.mem_append, List.mem_filter, List.mem_finRange,
+      true_and, decide_eq_true_eq]
     omega
   have hcomp : (Wiring.id L.dim).killSrcs (recordWires L ++ workWires L) =
       Wiring.comp (dataOut L) ω := by
@@ -211,9 +213,9 @@ theorem branch_trace (hL : L.OK) {st : LinkSt} {s : State (Density L.lw)} {τ : 
     Matrix.trace (O * τ) = Matrix.trace (O * place L s) := by
   obtain ⟨ω, hω, hq⟩ := h.wires
   have hwork : ∀ w ∈ workWires L, L.D ≤ w.val := fun w hw ↦ by
-    simpa [workWires] using! hw
+    simpa [workWires] using hw
   have hrec : ∀ w ∈ recordWires L, L.dc ≤ w.val ∧ w.val < L.D := fun w hw ↦ by
-    simpa [recordWires] using! hw
+    simpa [recordWires] using hw
   have happ : wipe L.dim (recordWires L ++ workWires L) τ =
       wipe L.dim (recordWires L) (wipe L.dim (workWires L) τ) := by
     show rv L.dim (resets L.dim _ (rv L.dim τ)) =

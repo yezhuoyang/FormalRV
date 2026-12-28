@@ -416,7 +416,7 @@ theorem get_cons (env : VarEnv) (v x : String) (n : Nat) :
   simp only [ScalarEnv.get_varEnv, List.find?_cons]
   by_cases h : x = v
   · subst h; simp
-  · have hb : (v == x) = false := by simpa [beq_iff_eq] using! fun e ↦ h e.symm
+  · have hb : (v == x) = false := by simpa [beq_iff_eq] using fun e ↦ h e.symm
     simp [hb, h]
 
 theorem get_append_of_not_mem : ∀ (l env : VarEnv) (x : String), x ∉ l.map Prod.fst →
@@ -432,7 +432,7 @@ theorem rn_cons (v v' x : String) (σ : Ren) :
   simp only [rn, List.lookup]
   by_cases h : x = v
   · subst h; simp
-  · have hb : (x == v) = false := by simpa [beq_iff_eq] using! h
+  · have hb : (x == v) = false := by simpa [beq_iff_eq] using h
     simp [hb, h]
 
 theorem rn_fixed : ∀ (σ : Ren) (y : String), (∀ q ∈ σ, q.1 = y → q.2 = y) → rn σ y = y
@@ -512,10 +512,10 @@ theorem mem_freeVars : ∀ (e : NExpr) (bound : List String) (x : String),
       by_cases h : bound.contains y
       · simp only [h, ite_true, List.not_mem_nil, false_iff, List.contains_nil, Bool.false_eq_true,
           ite_false, List.mem_singleton, not_and]
-        intro hx; subst hx; simpa using! h
+        intro hx; subst hx; simpa using h
       · simp only [h, Bool.false_eq_true, ite_false, List.contains_nil, List.mem_singleton]
         constructor
-        · rintro rfl; exact ⟨rfl, by simpa using! h⟩
+        · rintro rfl; exact ⟨rfl, by simpa using h⟩
         · exact fun hx ↦ hx.1
   | .lit _, _, _ => by simp [NExpr.freeVars]
   | .add a b, bound, x | .sub a b, bound, x | .mul a b, bound, x | .div a b, bound, x
@@ -644,7 +644,7 @@ theorem Rel.mapAt {σ : Ren} {D : List String} {c c' : Context} (h : Rel σ D c 
       · subst hxi
         rw [rn_idxVar hk, get_cons, get_cons, ite_eq_left rfl, ite_eq_left rfl]
       · rw [get_cons, get_cons, ite_eq_right (rn_ne_idxVar hk hxi), ite_eq_right hxi]
-        exact h.vars x (hm x ((mem_freeVars e [idxVar] x).mpr ⟨hx, by simpa using! hxi⟩))
+        exact h.vars x (hm x ((mem_freeVars e [idxVar] x).mpr ⟨hx, by simpa using hxi⟩))
   | table es =>
       simp only [renM, Instrument.mapAt]
       rw [List.getElem?_map]
@@ -706,13 +706,13 @@ theorem alphaB_leaf {R : String → List String} {σ : Ren} {p p' : QParamPPMAST
 theorem free_loop {v : String} {lo hi : NExpr} {b : QParamPPMAST} {x : String}
     (hx : x ∈ free [] b) (hv : x ≠ v) : x ∈ free [] (.forRange v lo hi b) := by
   simp only [free, List.mem_append]
-  exact .inr ((mem_free b [v] x).mpr ⟨hx, by simpa using! hv⟩)
+  exact .inr ((mem_free b [v] x).mpr ⟨hx, by simpa using hv⟩)
 
 theorem binderOK_spec {R : String → List String} {σ : Ren} {v v' : String} {b : QParamPPMAST}
     (hok : binderOK R σ v v' b = true) :
     (v' = v ∨ (v ∉ below R b ∧ v' ∉ below R b)) ∧ v ≠ idxVar ∧ v' ≠ idxVar ∧
       ∀ x ∈ free [] b, x = v ∨ rn σ x ≠ v' := by
-  simpa [binderOK, and_assoc, or_assoc] using! hok
+  simpa [binderOK, and_assoc, or_assoc] using hok
 
 /-- The body of a loop over `v` renamed to `v'`: its context relation. -/
 theorem rel_binder {R : String → List String} {σ : Ren} {v v' : String} {b : QParamPPMAST}
@@ -969,7 +969,7 @@ theorem rn_zip_mem : ∀ (ps ps' : List String) (a : String), ps'.length = ps.le
       by_cases hap : a = p
       · subst hap; simp
       · rw [ite_eq_right hap]
-        exact .inr (rn_zip_mem ps ps' a hl (by simpa [hap] using! ha))
+        exact .inr (rn_zip_mem ps ps' a hl (by simpa [hap] using ha))
   | _ :: _, [], _, hl, _ => by simp at hl
 
 /-- Formals renamed injectively carry the same actual values. -/
@@ -985,7 +985,7 @@ theorem get_zip_ren : ∀ (ps ps' : List String) (vs : List Nat) (E E' : VarEnv)
       by_cases hap : a = p
       · subst hap; rw [ite_eq_left rfl, ite_eq_left rfl, ite_eq_left rfl]
       · rw [ite_eq_right hap, ite_eq_right hap]
-        have ha' : a ∈ ps := by simpa [hap] using! ha
+        have ha' : a ∈ ps := by simpa [hap] using ha
         have hmem := rn_zip_mem ps ps' a hl ha'
         have hne : rn (ps.zip ps') a ≠ p' := fun e ↦ hap ((hinj (a, rn (ps.zip ps') a)
           (by simp [List.zip_cons_cons, hmem]) (p, p') (by simp [List.zip_cons_cons])).mp e)
@@ -1041,9 +1041,9 @@ theorem gadgetOK_spec {R : String → List String} {g g' : PPMGadget} (h : gadge
   simp only [gadgetOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨hn, hl⟩, h1⟩, h2⟩, h3⟩, h4⟩ := h
   refine ⟨hn, hl, fun q hq ↦ ?_, fun q hq r hr ↦ ?_, fun y hy ↦ ?_, h4⟩
-  · simpa [or_assoc, and_assoc] using! h1 q hq
-  · simpa using! h2 q hq r hr
-  · simpa using! h3 y hy
+  · simpa [or_assoc, and_assoc] using h1 q hq
+  · simpa using h2 q hq r hr
+  · simpa using h3 y hy
 
 theorem readsClosed_spec {R : String → List String} {gs : PPMGadgetEnv}
     (h : readsClosedB R gs = true) :
@@ -1083,7 +1083,7 @@ theorem eval_alpha {α : Type*} (leaf : LeafAlgebra α) (hleaf : RespectsRen lea
           obtain ⟨_, hl, hkeep, hinj, hcap, halpha⟩ := gadgetOK_spec (hok _ hmem)
           dsimp only at hl hkeep hinj hcap halpha
           have hg : g ∈ gs := (List.of_mem_zip hmem).1
-          have hgn : g.name = name := by simpa using! List.find?_some hf
+          have hgn : g.name = name := by simpa using List.find?_some hf
           obtain ⟨hcf, hcb⟩ := readsClosed_spec hclosed g hg
           -- what the callee reads is what the call reads
           have hcallR : ∀ y ∈ R g.name, y ∈ below R (.call name args m) := fun y hy ↦ by
@@ -1182,7 +1182,8 @@ theorem sourceWords_ren (dc lw : Nat) {σ : Ren} {D : List String} {c c' : Conte
       rw [sourceWord_ren dc lw hr f (h f (List.mem_cons_self ..)), ih]
 
 /-- **The canonical source leaf respects renaming.** -/
-theorem sourceLeaf_respects (dc lw : Nat) : RespectsRen (CanonicalPreparation.sourceLeaf dc lw) := by
+theorem sourceLeaf_respects (dc lw : Nat) :
+    RespectsRen (CanonicalPreparation.sourceLeaf dc lw) := by
   intro σ c c' p hp hr
   funext s
   have hin : ∀ e ∈ expressions p, ∀ x ∈ e.freeVars [], x ∈ free [] p := by
@@ -1199,7 +1200,8 @@ theorem sourceLeaf_respects (dc lw : Nat) : RespectsRen (CanonicalPreparation.so
       have hd := hr.index d (hin d (by simp [expressions]))
       simp only [renLeaf, CanonicalPreparation.sourceLeaf, hd]
   | meas q d =>
-      have hq : ∀ f ∈ ExecutionMatch.ordinaryFactors q, ∀ x ∈ f.qubit.freeVars [], x ∈ free [] (.meas q d) :=
+      have hq : ∀ f ∈ ExecutionMatch.ordinaryFactors q, ∀ x ∈ f.qubit.freeVars [],
+        x ∈ free [] (.meas q d) :=
         hfs _ fun f hf ↦ by simp [ExecutionMatch.ordinaryFactors] at hf; simp [hf, expressions]
       have hw := sourceWords_ren dc lw hr _ hq
       have hd := hr.index d (hin d (by simp [expressions]))

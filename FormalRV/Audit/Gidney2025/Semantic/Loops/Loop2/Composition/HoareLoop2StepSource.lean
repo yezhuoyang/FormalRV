@@ -6,16 +6,14 @@ import FormalRV.QParamSpec.Hoare.SourceRows
 /-!
 # `gLoop2Step` source row from its two leaves' parsed rows
 
-This module proves the `gLoop2Step` source row from its two leaves' parsed rows (`block`, `source_row`)
-and binds it to the literal parsed call (`parsed_contract`). The first leaf's row acts on the step's
-family and forgets its records; the second leaf's row acts on the resulting mixed state through its pair
-rows (the placed row polarized on clean labels), carried by the retained marginal (`step_channel`). No
-callee body or callee-body locality is used.
+This module proves the `gLoop2Step` source row from its two leaves' parsed rows (`block`,
+`source_row`) and binds it to the literal parsed call (`parsed_contract`). The first leaf's row acts
+on the step's family and forgets its records; the second leaf's row acts on the resulting mixed
+state through its pair rows (the placed row polarized on clean labels), carried by the retained
+marginal (`step_channel`). No callee body or callee-body locality is used.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop2StepCoherent
 
@@ -94,13 +92,13 @@ theorem step_channel (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
   have hL2dim : ∀ p ∈ L2, p.1 < dim := by
     intro p hp
     simp only [L2, cells, List.mem_append, List.mem_flatMap, List.mem_range, List.mem_cons,
-      List.mem_singleton, List.not_mem_nil, or_false, List.mem_map] at hp
+      List.not_mem_nil, or_false, List.mem_map] at hp
     rcases hp with ⟨i, hi, rfl | rfl⟩ | ⟨j, hj, rfl⟩ <;> dsimp only <;> omega
   have hdis : ∀ p ∈ L2, ∀ w ∈ rs1, p.1 ≠ w := by
     intro p hp w hw
     have := (mem1 w).mp hw
     simp only [L2, cells, List.mem_append, List.mem_flatMap, List.mem_range, List.mem_cons,
-      List.mem_singleton, List.not_mem_nil, or_false, List.mem_map] at hp
+      List.not_mem_nil, or_false, List.mem_map] at hp
     rcases hp with ⟨i, hi, rfl | rfl⟩ | ⟨j, hj, rfl⟩ <;> dsimp only <;> omega
   have hrs1 : ∀ w ∈ rs1, w < dim := fun w hw ↦ by have := (mem1 w).mp hw; omega
   have hR : ∀ w ∈ R, w < dim := fun w hw ↦ by have := (memR w).mp hw; omega
@@ -188,7 +186,8 @@ theorem step_channel (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
   show forgetRest dim rs (c_eval C2 sigma) = _
   rw [← forgetRest_absorb_subset dim _ rs hsub hfit (c_eval C2 sigma)]
   change forgetRest dim rs (forgetRest dim (R ++ rs1) (evalLin C2 sigma)) = _
-  rw [hstage, forgetRest_absorb_subset dim _ rs hsub hfit, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
+  rw [hstage, forgetRest_absorb_subset dim _ rs hsub hfit,
+    Shor.ProgramAdapters.CircPairRail.superOf_pairs]
   refine congrArg _ (Finset.sum_congr rfl (fun p hp ↦ ?_))
   obtain ⟨h1p, h2p⟩ := Finset.mem_product.mp hp
   rw [mul_one, hfin p.1 h1p, hfin p.2 h2p]

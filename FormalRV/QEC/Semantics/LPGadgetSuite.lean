@@ -64,8 +64,8 @@ def lp2S (m : Nat) : BoolMat :=
 
 /-! ## §2. Single-target, X-type — the low-rate gadget on the real code. -/
 
-/-- Measure `X̄₀ = X₂X₃` with a one-qubit ancilla graph.  The Z-check `{2,3,14}` meets `{2,3}` twice,
-so it deforms consistently. -/
+/-- Measure `X̄₀ = X₂X₃` with a one-qubit ancilla graph.  The Z-check `{2,3,14}` meets `{2,3}`
+twice, so it deforms consistently. -/
 def lpX0 : SympGadget :=
   { dataN := 15, dataS := lpS 15, ancillaN := 1
     mergedS :=
@@ -174,13 +174,9 @@ def lpCross2 : SympGadget :=
     detachZ := [true, true]
     qldpcBound := 4 }
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 /-- **A cross-block `t = 2` batch on the two-block register verifies.** -/
 theorem lpCross2_verifies : lpCross2.verify = true := by decide
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 /-- `k̃ = 4 = k − t = 6 − 2` on the two-block register. -/
 theorem lpCross2_ledger : (4 : Nat) + lpCross2.targets.length = 6 :=
   lpCross2.k_ledger_verified 6 4 (by decide) (by decide) lpCross2_verifies

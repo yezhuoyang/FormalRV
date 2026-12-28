@@ -5,10 +5,10 @@ import FormalRV.Compile.Register.Inventory.InventorySignedDelivery
 /-!
 # Signed delivery followed by cursor observation
 
-This module reduces actual signed delivery followed by a generated cursor observation to a purely logical
-operation, on encoded inputs (`encoded`) and on every operator in the declared codespace (`supported`). This
-leaves the finite source-port rebinding identity, without any remaining caller-supplied physical encoder,
-delivery equation or decoding law.
+This module reduces actual signed delivery followed by a generated cursor observation to a purely
+logical operation, on encoded inputs (`encoded`) and on every operator in the declared codespace
+(`supported`). This leaves the finite source-port rebinding identity, without any remaining
+caller-supplied physical encoder, delivery equation or decoding law.
 -/
 
 namespace FormalRV.Compile.CursorDeliveryReduction

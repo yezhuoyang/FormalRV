@@ -5,14 +5,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.MaskedPhase
 /-!
 # The `ge2021UnlookPhaseup` loop under its measuring full-state row: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookPhaseup` that read no
-program: `uppQN`, `mpfCount_congr`, `neg_one_pow_parity`, `uppOmega`, `uppQ_pair`. CainXu2026 and
-GidneyEkera2021 use them. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookPhaseup` keeps the
-rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookPhaseup` that
+read no program: `uppQN`, `mpfCount_congr`, `neg_one_pow_parity`, `uppOmega`, `uppQ_pair`.
+CainXu2026 and GidneyEkera2021 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookPhaseup` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `ge2021UnlookPhaseup` under its measuring full-state row
 

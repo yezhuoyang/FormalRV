@@ -5,18 +5,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Rounds.HoareUnl
 /-!
 # Parsed ensures writer of the coherent gLoop3 row
 
-This module reads the coherent `gLoop3` row's parsed `ensures` writer. Its bands are the spectator below `cb`
-and above the local region, the exponent, the residue lanes (the final residue on lane 1), the clean helper,
-address and products, the records at `l3RecPos` (the given band's wires), and the final readout's clean
-records. Every other wire (the lookup's and the steps' scratch) is unnamed. `outLab` and `outWires` are the
-label and named wires at a member (`out_basis`, `out_wires`), `phase_eq` identifies the trips' phase with the
-parsed `l3Phase`, and `coef_value` evaluates the coefficient.
+This module reads the coherent `gLoop3` row's parsed `ensures` writer. Its bands are the spectator
+below `cb` and above the local region, the exponent, the residue lanes (the final residue on lane
+1), the clean helper, address and products, the records at `l3RecPos` (the given band's wires), and
+the final readout's clean records. Every other wire (the lookup's and the steps' scratch) is
+unnamed. `outLab` and `outWires` are the label and named wires at a member (`out_basis`,
+`out_wires`), `phase_eq` identifies the trips' phase with the parsed `l3Phase`, and `coef_value`
+evaluates the coefficient.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent
@@ -130,9 +128,9 @@ theorem out_bands :
         3 * (v "ell" + 1) + 3 - 1 by omega, stride_cells _ _ (by decide)]
   have tidy (a n : Nat) : a + n - a = n := by omega
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa using! wires_range_q l3Defs F ck _ _ 0 (v "cb") (lit 0) (vv "cb")
+  · simpa using wires_range_q l3Defs F ck _ _ 0 (v "cb") (lit 0) (vv "cb")
   · exact wires_range_q l3Defs F ck _ _ _ _ (endE_value F ck v hw hpg ha) (vv "dim")
-  · exact lane 0 _ _ (by simpa using! vv "resBase") (by simpa using! hre)
+  · exact lane 0 _ _ (by simpa using vv "resBase") (by simpa using hre)
   · exact lane 1 _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase") (lit 1))
       (evalF_add_nat _ _ _ _ _ _ _ hre (lit 1))
   · exact lane 2 _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase") (lit 2))
@@ -151,7 +149,8 @@ theorem out_rec : recB.wires l3Defs (F + 1) ck = givenW v := by
   simp only [Band.wires]
   have hn : SExpr.evalF l3Defs (F + 1) ck NE = ((nRec v : Nat) : ℂ) := by
     have := evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv (F + 1) "W3a") (lit _ 2) ha)
-      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv (F + 1) "W3b") (vv (F + 1) "ell"))
+      (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (vv (F + 1) "W3b") (vv (F + 1) "ell"))
         (lit _ 1))
     unfold NE; rw [this]; unfold nRec tripLen; congr 2
   rw [valN_toN hn]
@@ -163,7 +162,7 @@ theorem out_rec : recB.wires l3Defs (F + 1) ck = givenW v := by
   have vt (s : String) (hs : s ≠ "t") :
       SExpr.evalF l3Defs F (ck.withVar "t" (t : ℂ)) (.var s) = (v s : ℂ) := by
     apply valN_var
-    simpa [Symbolic.Env.update, hs] using! hwt s
+    simpa [Symbolic.Env.update, hs] using hwt s
   have hp := HoareUnloop3Coherent.l3RecPos_app_value F (ck.withVar "t" (t : ℂ)) (.var "t")
     (.var "w3") (.var "W3a") (.var "W3b") (.var "ell") (.var "recBase") (.var "cb") t (v "w3")
     (v "W3a") (v "W3b") (v "ell") (v "recBase") (v "cb")
@@ -195,7 +194,8 @@ theorem endN_vals : endN (HoareUnloop3Coherent.valsR v p) = endN v := by
 
 theorem mzB_vals : mzB (HoareUnloop3Coherent.valsR v p) = mzB v := by
   simp [mzB, HoareLoop3Layout.stepBase, HoareLoop3Layout.firstSize, HoareLoop3Layout.roundSize,
-    HoareLoop3Layout.stepSize, HoareLoop3State.recordCount, HoareUnloop3Coherent.valsR, Symbolic.Env.update]
+    HoareLoop3Layout.stepSize, HoareLoop3State.recordCount, HoareUnloop3Coherent.valsR,
+    Symbolic.Env.update]
 
 theorem outWires_vals : outWires (HoareUnloop3Coherent.valsR v p) = outWires v := by
   unfold outWires
@@ -263,7 +263,8 @@ theorem toNat_bitN (e k : Nat) : (e.testBit k).toNat = bitN e k := by
   unfold bitN; cases e.testBit k <;> rfl
 
 theorem contribution_eq (T : Tables) (w i j k a : Nat) :
-    HoareLoop3TableAgreement.contribution T w i j k a = HoareLoop3TableAgreement.contribution T w i j k a :=
+    HoareLoop3TableAgreement.contribution T w i j k a = HoareLoop3TableAgreement.contribution T w i
+    j k a :=
   rfl
 
 /-- The parent table's borrow is the parsed `l3Wrap` bit. -/
@@ -319,7 +320,8 @@ theorem phase_eq (rec d : Nat) :
     have hb' := Finset.mem_range.mp hb
     rw [show v "W3b" + b + tripLen v * u = u * tripLen v + (v "W3b" + b) by ring,
       gidx_at v u _ (by unfold tripLen; omega), ite_eq_right (by omega),
-      coefT_at T v u _ d (by unfold tripLen; omega), ite_eq_right (by omega), Nat.add_sub_cancel_left,
+      coefT_at T v u _ d (by unfold tripLen; omega), ite_eq_right (by omega),
+        Nat.add_sub_cancel_left,
       hres, toNat_bitN, toNat_bitN]
     rfl
 
@@ -356,7 +358,8 @@ theorem coef_value (G : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.looku
   have hN : SExpr.evalF l3Defs (G + 1) (ctx2 c p) NE = ((nRec v : Nat) : ℂ) := by
     have := evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
       (vv (G + 1) "W3a" (by decide) (by decide)) (evalF_lit_any _ _ _ 2) ha)
-      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv (G + 1) "W3b" (by decide) (by decide))
+      (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (vv (G + 1) "W3b" (by decide) (by decide))
         (vv (G + 1) "ell" (by decide) (by decide))) (evalF_lit_any _ _ _ 1))
     unfold NE; rw [this]; unfold nRec tripLen; congr 2
   have hamp : SExpr.evalF l3Defs (G + 1) (ctx2 c p) (.amp "α" idxE) =

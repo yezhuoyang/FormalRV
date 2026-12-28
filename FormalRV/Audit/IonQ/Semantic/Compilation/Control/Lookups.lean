@@ -9,11 +9,7 @@ ancillas.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedTactic false
-set_option linter.unreachableTactic false
-set_option linter.unnecessarySeqFocus false
 
 namespace FormalRV.Audit.IonQ.Compilation.Control
 
@@ -25,10 +21,9 @@ open FormalRV.Audit.IonQ.Compilation.Admission
 variable (q Q D : Nat) (ae : ArrEnv) (hqQ : q < Q)
 
 include hqQ in
-set_option maxHeartbeats 2000000 in
 theorem frz_qrom2 : GadgetFrz q Q D ae Q "iqQrom2" := by
   ctl_special
-  simp [FrzL, FrzI, runFrz, leafCtl, nexpr_eval, GPred.eval]
+  simp [FrzL, FrzI, runFrz, nexpr_eval, GPred.eval]
   simp only [hu]
   refine ⟨fun hd0 ↦ ?_, fun hd0 k hk ↦ ?_⟩
   · have e : 2 ^ u "d" = 2 * 2 ^ (u "d" - 1) := by rw [← pow_succ']; congr 1; omega
@@ -39,10 +34,9 @@ theorem frz_qrom2 : GadgetFrz q Q D ae Q "iqQrom2" := by
     all_goals omega
 
 include hqQ in
-set_option maxHeartbeats 2000000 in
 theorem frz_qrom1 : GadgetFrz q Q D ae Q "iqQrom1" := by
   ctl_special
-  simp [FrzL, FrzI, runFrz, leafCtl, nexpr_eval, GPred.eval]
+  simp [FrzL, FrzI, runFrz, nexpr_eval, GPred.eval]
   simp only [hu]
   refine ⟨fun hd0 ↦ ?_, fun hd0 k hk ↦ ?_⟩
   · have e : 2 ^ u "d" = 2 * 2 ^ (u "d" - 1) := by rw [← pow_succ']; congr 1; omega
@@ -50,24 +44,23 @@ theorem frz_qrom1 : GadgetFrz q Q D ae Q "iqQrom1" := by
     repeat' (first | apply And.intro | intro)
     all_goals (first | (upgX; omega) | omega)
   · repeat' (first | apply And.intro | intro)
-    all_goals omega
+    omega
 
 include hqQ in
 theorem frz_pfFinish : GadgetFrz q Q D ae Q "iqPfFinish" := by
   ctl_special
-  simp [FrzL, FrzI, runFrz, leafCtl, nexpr_eval, GPred.eval]
+  simp [FrzL, FrzI, runFrz, nexpr_eval]
   simp only [hu]
   repeat' (first | apply And.intro | intro)
-  all_goals (first | omega | (split_ifs at * <;> omega))
+  all_goals (omega)
 
 include hqQ in
-set_option maxHeartbeats 2000000 in
 theorem frz_pfStep : GadgetFrz q Q D ae Q "iqPfStep" := by
   ctl_special
-  simp [FrzL, FrzI, runFrz, leafCtl, nexpr_eval, GPred.eval]
+  simp [FrzL, FrzI, runFrz, nexpr_eval, GPred.eval]
   simp only [hu]
   repeat' (first | apply And.intro | intro)
-  all_goals (first | omega | (split_ifs at * <;> omega))
+  all_goals (omega)
 
 #verify_clean frz_qrom2
 #verify_clean frz_qrom1

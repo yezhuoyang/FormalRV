@@ -22,8 +22,6 @@ curve's facts, the masks' arrays, the point's `requires` and fuel.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.IonQFixed.Compilation
 
@@ -60,8 +58,8 @@ and `exp Λ ≤ e`: at least any `val` with `val·e ≤ 0.65665`. -/
 theorem ionq_fixed_mean
     (F : Nat) (v0 : String → Nat) [Fact (Exact.iqP v0).Prime]
     (num : IonQ.Failure.Omega v0 (v0 "ordR") → Nat)
-    (aenv : IonQ.Failure.Omega v0 (v0 "ordR") → ArrEnv) (env : IonQ.Failure.Omega v0 (v0 "ordR") → VarEnv)
-    (c : IonQ.Failure.Omega v0 (v0 "ordR") → Ctx)
+    (aenv : IonQ.Failure.Omega v0 (v0 "ordR") → ArrEnv)
+    (env : IonQ.Failure.Omega v0 (v0 "ordR") → VarEnv) (c : IonQ.Failure.Omega v0 (v0 "ordR") → Ctx)
     (hv : ∀ ω name, (c ω).lookupVar name = (withNum v0 (num ω) name : ℂ))
     (hargs : ∀ ω name, name ≠ "dim" →
       (GExpr.var name).eval (env ω) (aenv ω) = withNum v0 (num ω) name)
@@ -82,7 +80,8 @@ theorem ionq_fixed_mean
     (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0) (Gpt : W.Point)
     (hord : addOrderOf Gpt = v0 "ordR")
     -- the paper's arrays for each sample of the masks
-    (hmask : ∀ ω, IonQ.Failure.MaskedArrays (aenv ω) v0 W Gpt (IonQ.Failure.offOf ω) (IonQ.Failure.ROf ω))
+    (hmask : ∀ ω, IonQ.Failure.MaskedArrays (aenv ω) v0 W Gpt (IonQ.Failure.offOf ω)
+    (IonQ.Failure.ROf ω))
     -- the command each run's source eventually lowers to, and the run's bound
     (Cs : IonQ.Failure.Omega v0 (v0 "ordR") → BaseCom (v0 "dim"))
     (hCs : ∀ ω, GAt iqInlinedGadgets (aenv ω) (v0 "dim") (env ω) 0 iqInlinedProgram (Cs ω))
@@ -115,7 +114,8 @@ theorem ionq_fixed_mean
       ∑ ω, (1 / (Fintype.card (IonQ.Failure.Omega v0 (v0 "ordR")) : ℝ)) *
         (eventProb iqRow_defs (F + 6) (zeroCtx F (c ω)) (v0 "dim") (N ω (ρ ω)) iqEvent).re := by
   obtain ⟨-, -, -, -, hcard⟩ := omega_counts v0 hW0 hwW hordR
-  have hcardR : (0 : ℝ) < Fintype.card (IonQ.Failure.Omega v0 (v0 "ordR")) := by exact_mod_cast hcard
+  have hcardR : (0 : ℝ) < Fintype.card (IonQ.Failure.Omega v0 (v0 "ordR")) := by
+    exact_mod_cast hcard
   exact ionq_mean_at_point_int F v0 num aenv env c hv hargs hrecord harr hreq hsynEq hwL hwT hfuel
     hS.toIqField (Failure.iqPoint_fixed hS) (by rw [hS.gTr]; norm_num)
     W ha₁ ha₂ ha₃ Gpt hord IonQ.Failure.offOf (fun ω ↦ (hmask ω).tab) _

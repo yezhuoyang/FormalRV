@@ -5,10 +5,11 @@ import FormalRV.QParamPPM.Pauli.PauliBasisConjugation
 /-!
 # Index conversion for the canonical source Pauli axes
 
-This module converts the canonical source Pauli operators to padded circuit operators exactly: a source wire
-`i` is the circuit wire `width - i - 1`, and no basis-state relabeling is left implicit. `axis` and
-`logical_word` identify a one-wire axis and a logical word with `pad_u` of the local matrix `localAxis`, and
-`product` identifies the canonical source product with the Pauli product of `circuitWords`.
+This module converts the canonical source Pauli operators to padded circuit operators exactly: a
+source wire `i` is the circuit wire `width - i - 1`, and no basis-state relabeling is left implicit.
+`axis` and `logical_word` identify a one-wire axis and a logical word with `pad_u` of the local
+matrix `localAxis`, and `product` identifies the canonical source product with the Pauli product of
+`circuitWords`.
 -/
 
 namespace FormalRV.Compile.CanonicalInjectionAxes
@@ -44,7 +45,7 @@ theorem axis (width : Nat) (i : Fin width) (kind : PKind) :
     (pad_u width (width - i.val - 1) (localAxis kind)).submatrix chart.index chart.index at he
   ext a b
   have entry := congrFun (congrFun he (chart.index.symm a)) (chart.index.symm b)
-  simpa only [Matrix.submatrix_apply, Equiv.apply_symm_apply] using! entry
+  simpa only [Matrix.submatrix_apply, Equiv.apply_symm_apply] using entry
 
 theorem logical_word (width : Nat) (i : Fin width) (kind : PKind) :
     SignedPauliMatrix.signedMatrix width (ExactCodeEncoder.logicalWord width kind i.val) =

@@ -10,12 +10,12 @@ import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareWindowValue
 /-!
 # The ideal residue of a complete loaded source pass
 
-This module proves that the ideal reference of a complete loaded source pass has the intended modular
-value. The table offsets are the parsed source schedule (`packed_window_address_lt`,
-`source_loaded_addend_lt`), and the physical source coset representative is reduced away only after all
-windows have been summed (`source_pass_sum`, `passResidue_end`, `two_pass_residue_end`). Exchanging the
-roles of the two coset seeds reindexes them without moving any qubit (`swapCosetSeeds`,
-`two_coset_roles_support`, `two_coset_roles_ket`).
+This module proves that the ideal reference of a complete loaded source pass has the intended
+modular value. The table offsets are the parsed source schedule (`packed_window_address_lt`,
+`source_loaded_addend_lt`), and the physical source coset representative is reduced away only after
+all windows have been summed (`source_pass_sum`, `passResidue_end`, `two_pass_residue_end`).
+Exchanging the roles of the two coset seeds reindexes them without moving any qubit
+(`swapCosetSeeds`, `two_coset_roles_support`, `two_coset_roles_ket`).
 -/
 
 set_option autoImplicit false
@@ -164,7 +164,7 @@ theorem two_pass_residue_end {α : Type*}
     (passResidue we wm N es targetBase (fun k ↦ ((2 * m + 1) * windows + k) * tSize)
       T bgSecond residue windows = fun _ ↦ 0) := by
   constructor
-  · simpa only [ite_true, zero_add] using!
+  · simpa only [ite_true, zero_add] using
       passResidue_end bits cm N g gInv we wm nA count m 0 windows tSize es sourceBase T
         bgFirst (fun _ ↦ 0) exponent residue firstSeed hbits he hr hjFirst hcap hcover hts
         hEFirst hSFirst (htable 0 (by omega))

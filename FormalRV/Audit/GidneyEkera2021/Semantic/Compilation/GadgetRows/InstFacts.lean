@@ -5,16 +5,15 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupSemantic
 /-!
 # Kernel facts for instantiating the gadget rows at the unlookup gadgets
 
-This module proves the kernel facts for instantiating `ge2021_gadget_rows` at `ge2021UnlookPhaseup` and
-`ge2021Unlookup`. `src_defs_paper` shows that the source `define` table the library theorem reads is the
-paper proof's `newDefs`; `upp_found` and `unl_found` show that each gadget's row in the list is the
-paper's parsed source row (`newUPP`, `newUNL`: assumes, ensures, outcomes and `given`) at its formals
-(`uppXs`, `unlXs`), with no synthesis budget; and `GEFullStatePilot.unl_outcomes` states the unlookup's fair-record
-`outcomes` clause.
+This module proves the kernel facts for instantiating `ge2021_gadget_rows` at `ge2021UnlookPhaseup`
+and `ge2021Unlookup`. `src_defs_paper` shows that the source `define` table the library theorem
+reads is the paper proof's `newDefs`; `upp_found` and `unl_found` show that each gadget's row in the
+list is the paper's parsed source row (`newUPP`, `newUNL`: assumes, ensures, outcomes and `given`)
+at its formals (`uppXs`, `unlXs`), with no synthesis budget; and `GEFullStatePilot.unl_outcomes`
+states the unlookup's fair-record `outcomes` clause.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.GadgetRows
 

@@ -5,10 +5,10 @@ import FormalRV.Compile.Lowering.Loops.LoopRecordFamilyHistory
 /-!
 # Escaping loop record family of the common body
 
-This module shows that the accepted common body supplies its escaping loop record `family`: exact scoped
-branch histories reconstruct every predecessor path (`Relates`, `path`, `row`, `ledger`), and `returned`
-proves that the family retains iteration-before-site order and exports no fictional writes on skipped branches
-or zero-trip loops.
+This module shows that the accepted common body supplies its escaping loop record `family`: exact
+scoped branch histories reconstruct every predecessor path (`Relates`, `path`, `row`, `ledger`), and
+`returned` proves that the family retains iteration-before-site order and exports no fictional
+writes on skipped branches or zero-trip loops.
 -/
 
 namespace FormalRV.Compile.ScopedLoopRecordReturn
@@ -54,15 +54,15 @@ theorem path (d : ScopedRecursiveLowering.Lowered cfg depth serial before source
         ih (fun i hi ↦ steps i (by omega)) previous present
       refine ⟨Function.update nodes (count + 1) final,
         Function.update histories count history, ?_, by simp, ?_⟩
-      · simpa using! initial
+      · simpa using initial
       · intro i hi
         by_cases finalStep : i = count
         · subst i
-          simpa [last] using! related
+          simpa [last] using related
         · have hn : i ≠ count + 1 := by omega
           have hs : i + 1 ≠ count + 1 := by omega
           simpa only [Function.update_of_ne finalStep, Function.update_of_ne hn,
-            Function.update_of_ne hs] using! earlier i (by omega)
+            Function.update_of_ne hs] using earlier i (by omega)
 
 theorem row (env : Environment) (binder : String) (lo hi : IdxExpr)
     (offset : ProgramRelocation.Offsets) (above depth : Nat) (before after : State)

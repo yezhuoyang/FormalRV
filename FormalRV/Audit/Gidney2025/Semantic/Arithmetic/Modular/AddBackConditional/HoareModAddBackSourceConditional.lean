@@ -4,15 +4,13 @@ import FormalRV.QParamSpec.Hoare.SourceRows
 /-!
 # The canonical parsed add-back conditional row
 
-This module proves the canonical parsed add-back conditional row at its actual placed command. It reads the
-parsed fields (`source_fields`, `binders_shape`, `layout_of_requires`), obtains the row at a placement from
-the conditional-adder callee (`at_from_child`, `at_row`), and proves `placed`, `prepared` and `parsed`, with
-the admission `minimal_admission`.
+This module proves the canonical parsed add-back conditional row at its actual placed command. It
+reads the parsed fields (`source_fields`, `binders_shape`, `layout_of_requires`), obtains the row at
+a placement from the conditional-adder callee (`at_from_child`, `at_row`), and proves `placed`,
+`prepared` and `parsed`, with the admission `minimal_admission`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackSource
 
@@ -117,7 +115,7 @@ theorem minimal_admission (F : Nat) (c : Ctx) :
   unfold row
   simp only [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_lit_any, evalF_add_any,
     evalF_mul_any, Ctx.lookupVar, List.cons_append, List.nil_append, List.find?_cons,
-    String.reduceBEq, Option.map_some, Option.getD_some, ite_false, ite_true]
+    String.reduceBEq, Option.map_some, Option.getD_some]
   norm_num [toI, toN]
 
 #verify_clean source_fields

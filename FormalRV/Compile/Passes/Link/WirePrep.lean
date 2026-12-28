@@ -86,7 +86,7 @@ theorem insertOp_one {n : Nat} (W : Fin 1 → Fin n) (ψ : Fin 2 → ℂ) :
     insertOp n W (fun p ↦ ψ (bits.symm p : Fin (2 ^ 1))) = wireOp n (W 0) (column ψ) := by
   have hsum : column ψ = ∑ c : Fin 2, ψ c • ketBra c 0 := by
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [column, ketBra, Fin.sum_univ_two]
+    fin_cases i <;> fin_cases j <;> simp [column, ketBra]
   have hop : ∀ f : Fin 2 → Matrix (Fin 2) (Fin 2) ℂ,
       wireOp n (W 0) (∑ c, f c) = ∑ c, wireOp n (W 0) (f c) := by
     intro f

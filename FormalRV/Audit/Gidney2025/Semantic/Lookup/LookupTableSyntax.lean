@@ -3,9 +3,9 @@ import FormalRV.QParam.Elab
 /-!
 # Circuit syntax of the ANF lookup table
 
-This module defines the ANF table's three circuit syntax constructors, shared by costs and semantics:
-the parsed inner cell `tblCellCirc`, the inner loop `tblInnerCirc` and the whole loop `tblLoopCirc`.
-`Tanf` is an array name, not a variable, so substitution never touches it.
+This module defines the ANF table's three circuit syntax constructors, shared by costs and
+semantics: the parsed inner cell `tblCellCirc`, the inner loop `tblInnerCirc` and the whole loop
+`tblLoopCirc`. `Tanf` is an array name, not a variable, so substitution never touches it.
 -/
 
 set_option autoImplicit false

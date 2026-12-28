@@ -9,8 +9,8 @@ are read as Lean terms. The bound's meaning is `FormalRV.Resource.Runtime.longes
 path of the stage's dependency graph at the assumed point, every primitive priced by the services,
 is at most the bound. Whether the complete stage satisfies it is checked by the checker of record on
 a certificate of the exact stage (`export_hierarchy --hrs check`, report in
-`Resource/Reports/HierarchicalRuntime/`), not by the kernel. This module pins the assumptions and the
-exact arithmetic of the rows that are established.
+`Resource/Reports/HierarchicalRuntime/`), not by the kernel. This module pins the assumptions and
+the exact arithmetic of the rows that are established.
 
 The program and PPM rows are established. The PPM stage (`Beverland2022.qppm`, PSSPC with four-T
 Toffolis) is frame-limited and is walked with `walk marks` (its `.runtime`), which only adds
@@ -26,11 +26,14 @@ namespace FormalRV.Audit.Beverland2022.HierarchicalRuntime
 
 open FormalRV.Resource.Runtime
 
-runtime_services progServices from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.prog.services"
+runtime_services progServices
+  from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.prog.services"
 runtime_bound progBound from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.prog.runtime"
-runtime_services qppmServices from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qppm.services"
+runtime_services qppmServices
+  from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qppm.services"
 runtime_bound qppmBound from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qppm.runtime"
-runtime_services qecServices from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qec.services"
+runtime_services qecServices
+  from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qec.services"
 runtime_bound qecBound from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qec.runtime"
 
 /-- Full QParam program: 5.2-us ticks (one logical time step at d = 13); a Toffoli takes three
@@ -44,7 +47,8 @@ theorem prog_assumptions :
 reactions and state preparations take zero time (Pauli corrections are instantaneous and T states
 arrive on command). No limits. -/
 theorem qppm_assumptions :
-    qppmServices.tickNs = 5200 ∧ qppmServices.services.map Service.ticks = [0, 1, 1, 0, 0, 0, 0, 1] ∧
+    qppmServices.tickNs = 5200 ∧ qppmServices.services.map Service.ticks =
+    [0, 1, 1, 0, 0, 0, 0, 1] ∧
       qppmServices.services.all (·.cap = none) ∧ qppmServices.factory = none :=
   ⟨by norm_num [qppmServices], rfl, rfl, rfl⟩
 
@@ -64,8 +68,8 @@ theorem bounds : progBound = 42142042534800 ∧ qppmBound = 11423221888624000 �
     qecBound = 220026266710400 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
-/-- The System row: the listing's written program deadline on the machine of the seven-audit standard
-(`Resource/Inputs/Standard/Beverland2022.machine`), validated by the VM in strict mode
+/-- The System row: the listing's written program deadline on the machine of the seven-audit
+standard (`Resource/Inputs/Standard/Beverland2022.machine`), validated by the VM in strict mode
 (`Resource/Reports/HierarchicalRuntime/Beverland2022.system.json`), about 403.5 days. -/
 def systemNs : ℚ := 34865563735372224
 

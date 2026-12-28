@@ -4,15 +4,15 @@ import FormalRV.QParamSpecPPM.GateDictionary.SymbolicPauliExchange
 /-!
 # Clifford merging premises from the source-run checker
 
-The executable source-run checker supplies every semantic premise of Clifford merging. Operand bounds and
-distinctness establish the dictionary axes once, by induction over the admitted source syntax
-(`dataAxis_iff`, `leaf_axes`, `leaf_distinct`, `admitted_axes`, `admitted_distinct`, `merge_inputs`).
-The actual maximal run is accumulated and merged unchanged, and this module introduces no gate-by-gate
-flushes; `compiled_at` is the compilation result.
+The executable source-run checker supplies every semantic premise of Clifford merging. Operand
+bounds and distinctness establish the dictionary axes once, by induction over the admitted source
+syntax (`dataAxis_iff`, `leaf_axes`, `leaf_distinct`, `admitted_axes`, `admitted_distinct`,
+`merge_inputs`). The actual maximal run is accumulated and merged unchanged, and this module
+introduces no gate-by-gate flushes; `compiled_at` is the compilation result.
 
-The remaining `Ready` input consists of finite primitive-depth and physical resource obligations for that
-actual merged output. Arbitrary-angle synthesis requires its own checked local approximation rule and is
-not admitted by `Ready`.
+The remaining `Ready` input consists of finite primitive-depth and physical resource obligations for
+that actual merged output. Arbitrary-angle synthesis requires its own checked local approximation
+rule and is not admitted by `Ready`.
 -/
 
 set_option autoImplicit false

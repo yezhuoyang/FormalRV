@@ -6,12 +6,12 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
 /-!
 # Resource column of `PauliSeq.prog`
 
-This module reads the program, spec and defines of `FormalRV/Examples/PauliSeq/PauliSeq.prog` as parses (`p91`,
-`r91`, `d91`), checks that the program is `X(0); X(1)` (`p91_is_the_parse`), computes its cost (`p91_cost`), and
-proves that the declared resource line holds (`r91_specCostOK`). The negative controls
-`r91_refutes_a_wrong_clifford` and `r91_refutes_one` show that any other Clifford count is rejected.
-The `depth`, `width`, `ops` and `qubits` entries are not `specCostOK` keys: they are a separate claim,
-left exactly as declared and not proved here.
+This module reads the program, spec and defines of `FormalRV/Examples/PauliSeq/PauliSeq.prog` as
+parses (`p91`, `r91`, `d91`), checks that the program is `X(0); X(1)` (`p91_is_the_parse`), computes
+its cost (`p91_cost`), and proves that the declared resource line holds (`r91_specCostOK`). The
+negative controls `r91_refutes_a_wrong_clifford` and `r91_refutes_one` show that any other Clifford
+count is rejected. The `depth`, `width`, `ops` and `qubits` entries are not `specCostOK` keys: they
+are a separate claim, left exactly as declared and not proved here.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -22,7 +22,8 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ sum_bitmask cost_unrollAsc_const cost_unrollAsc_sum)
+open FormalRV.QParamSpec.BasisCostAlgebra
+  (popcN popcN_succ sum_bitmask cost_unrollAsc_const cost_unrollAsc_sum)
 
 
 prog_def p91 from "FormalRV/Examples/PauliSeq/PauliSeq.prog"
@@ -99,9 +100,9 @@ lowering with its own obligation (`ppmSpecSat`), and a row that quietly mixed th
 the decoration the quoted note warns about.
 
 The consolidation §3 records as *"recorded here rather than done"* is done — in
-`CorpusArithResourceCuccaro.popc_value_gen`, which is `popc_row`'s statement at an arbitrary `DefEnv`
-with the two lookups as hypotheses.  `94`'s `popc`/`bit` defines are character-identical to `93`'s,
-so the two `rfl`s below are also the check that they are. -/
+`CorpusArithResourceCuccaro.popc_value_gen`, which is `popc_row`'s statement at an arbitrary
+`DefEnv` with the two lookups as hypotheses.  `94`'s `popc`/`bit` defines are character-identical to
+`93`'s, so the two `rfl`s below are also the check that they are. -/
 
 
 

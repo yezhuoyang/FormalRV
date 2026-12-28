@@ -5,16 +5,17 @@ import Mathlib.Tactic
 /-!
 # Windowed digit expansion and windowed multiplication identities
 
-This module proves the number theory behind Gidney's windowed arithmetic (arXiv:1905.07682), independent
-of the QROM gate realization and parametric in the window size `w` and window count `n`. With
-`window w x j` the `j`-th base-`2^w` digit, `windowed_expansion` writes any `x < (2^w)^n` as the weighted
-sum of its windows and `windowed_mul` gives `k · x = Σⱼ (k · windowⱼ(x)) · (2^w)^j`, while `windowed_exp`
-and `windowed_exp_modProduct` are the multiplicative analogues for exponent windows. For the modular
-product-add it defines the table entry `tableValue` and the per-window fold `windowedLookupFold`, and
-proves `windowed_modProductAdd` and `windowedLookupFold_eq_modmul` (from a zero accumulator the fold
-computes `(a·x) mod N`). It also proves the address split `address_concat` used by the exponent-window
-lookup and states the obligation `WindowedExpCorrect` for the composition over all exponent windows.
-These results generalize the window-size-2 model of `WindowedShorConnection`.
+This module proves the number theory behind Gidney's windowed arithmetic (arXiv:1905.07682),
+independent of the QROM gate realization and parametric in the window size `w` and window count `n`.
+With `window w x j` the `j`-th base-`2^w` digit, `windowed_expansion` writes any `x < (2^w)^n` as
+the weighted sum of its windows and `windowed_mul` gives `k · x = Σⱼ (k · windowⱼ(x)) · (2^w)^j`,
+while `windowed_exp` and `windowed_exp_modProduct` are the multiplicative analogues for exponent
+windows. For the modular product-add it defines the table entry `tableValue` and the per-window fold
+`windowedLookupFold`, and proves `windowed_modProductAdd` and `windowedLookupFold_eq_modmul` (from a
+zero accumulator the fold computes `(a·x) mod N`). It also proves the address split `address_concat`
+used by the exponent-window lookup and states the obligation `WindowedExpCorrect` for the
+composition over all exponent windows. These results generalize the window-size-2 model of
+`WindowedShorConnection`.
 -/
 
 namespace FormalRV.Shor.WindowedArith

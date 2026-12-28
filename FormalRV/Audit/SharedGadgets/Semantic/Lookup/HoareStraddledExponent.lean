@@ -6,16 +6,16 @@ import FormalRV.QParamSpec.Basis.Readout.IQFTLadder
 /-!
 # Straddled exponent windows and their public modular label
 
-This module treats exponent windows whose bits carry per-bit logical weights: a window may straddle the
-boundary between the two exponent registers, and windows past the end of the second register carry
-weight zero. It proves that the product of the selected factors is the public modular label
-(`straddled_register_product`, `straddled_register_product_signed`), that the factor is invertible and
-the second pass clears (`factorS_inverse`, `second_pass_clears_S`), and evaluates the source defines
-of the straddled factor (`StraddleDefs`, `e1_value`, `e2_value`, `offset_value`, `factorS_value`).
+This module treats exponent windows whose bits carry per-bit logical weights: a window may straddle
+the boundary between the two exponent registers, and windows past the end of the second register
+carry weight zero. It proves that the product of the selected factors is the public modular label
+(`straddled_register_product`, `straddled_register_product_signed`), that the factor is invertible
+and the second pass clears (`factorS_inverse`, `second_pass_clears_S`), and evaluates the source
+defines of the straddled factor (`StraddleDefs`, `e1_value`, `e2_value`, `offset_value`,
+`factorS_value`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareStraddledExponent
 
@@ -220,11 +220,13 @@ theorem factorS_lt (N g gInv w nA nE m e : Nat) (hN : 0 < N) :
 theorem factorS_inverse (N g gInv w nA nE m e : Nat) (hInv : (g * gInv) % N = 1 % N) :
     (factorSN N g gInv w nA nE m e * factorSN N gInv g w nA nE m e) % N = 1 % N := by
   have hu : (g : ZMod N) * (gInv : ZMod N) = 1 := by
-    simpa only [Nat.cast_mul, Nat.cast_one] using! (ZMod.natCast_eq_natCast_iff' _ _ N).mpr hInv
+    simpa only [Nat.cast_mul, Nat.cast_one] using (ZMod.natCast_eq_natCast_iff' _ _ N).mpr hInv
   apply (ZMod.natCast_eq_natCast_iff' _ _ N).mp
   simp only [factorSN, Nat.cast_mul, Nat.cast_pow, ZMod.natCast_mod, Nat.cast_one]
-  calc (g : ZMod N) ^ e1WordN w nA m e * (gInv : ZMod N) ^ (offsetExpN N nA nE * e2WordN w nA nE m e) *
-        ((gInv : ZMod N) ^ e1WordN w nA m e * (g : ZMod N) ^ (offsetExpN N nA nE * e2WordN w nA nE m e)) =
+  calc (g : ZMod N) ^ e1WordN w nA m e * (gInv : ZMod N) ^
+    (offsetExpN N nA nE * e2WordN w nA nE m e) *
+        ((gInv : ZMod N) ^ e1WordN w nA m e *
+        (g : ZMod N) ^ (offsetExpN N nA nE * e2WordN w nA nE m e)) =
         ((g : ZMod N) * gInv) ^ e1WordN w nA m e *
           ((g : ZMod N) * gInv) ^ (offsetExpN N nA nE * e2WordN w nA nE m e) := by ring
     _ = 1 := by rw [hu, one_pow, one_pow, one_mul]
@@ -236,7 +238,7 @@ theorem second_pass_clears_S (N g gInv w nA nE m e x : Nat) (hN : 0 < N)
       0 := by
   have hinv : (factorSN N g gInv w nA nE m e : ZMod N) *
       (factorSN N gInv g w nA nE m e : ZMod N) = 1 := by
-    simpa only [Nat.cast_mul, Nat.cast_one] using!
+    simpa only [Nat.cast_mul, Nat.cast_one] using
       (ZMod.natCast_eq_natCast_iff' _ _ N).mpr (factorS_inverse N g gInv w nA nE m e hInv)
   have hz : ((x + (N - factorSN N gInv g w nA nE m e) *
       (factorSN N g gInv w nA nE m e * x % N) : Nat) : ZMod N) = 0 := by
@@ -253,7 +255,9 @@ theorem second_pass_clears_S (N g gInv w nA nE m e x : Nat) (hN : 0 < N)
 /-! ### The parsed defines, evaluated over any table holding their bodies -/
 
 open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.BasisRail (valN_var valN_sub valN_pow valN_mod valN_sum foldl_range_add_eq_sum bit_value_gen valN_fdiv valN_if_lt)
+open FormalRV.QParamSpec.BasisRail
+  (valN_var valN_sub valN_pow valN_mod valN_sum foldl_range_add_eq_sum bit_value_gen valN_fdiv
+  valN_if_lt)
 
 def bitBody : SExpr := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2)
 
@@ -313,7 +317,6 @@ theorem e1_value (de : DefEnv) (hd : StraddleDefs de) (F : Nat) (c : Ctx) (args 
     (valN_var _ _ _ _ _ rfl) ?_, foldl_range_add_eq_sum]
   · rfl
   intro i _
-  beta_reduce
   set ci : Ctx := c'.withVar "i" (i : ℂ)
   have x := fun (s : String) (v : Nat) (h : ci.lookupVar s = (v : ℂ)) (fu : Nat) ↦
     valN_var de fu ci s v h
@@ -346,7 +349,6 @@ theorem e2_value (de : DefEnv) (hd : StraddleDefs de) (F : Nat) (c : Ctx) (args 
     (valN_var _ _ _ _ _ rfl) ?_, foldl_range_add_eq_sum]
   · rfl
   intro i _
-  beta_reduce
   set ci : Ctx := c'.withVar "i" (i : ℂ)
   have x := fun (s : String) (v : Nat) (h : ci.lookupVar s = (v : ℂ)) (fu : Nat) ↦
     valN_var de fu ci s v h
@@ -377,8 +379,8 @@ theorem offset_value (de : DefEnv) (hd : StraddleDefs de) (F : Nat) (c : Ctx) (N
   rw [evalF_app_any de (F + 2) c _ _ _ _ hd.offset]
   have hm : SExpr.evalF de (F + 2) c (.sub (.mul (.lit 2) (.var "nA")) (.var "nE")) =
       ((2 * nA - nE : Nat) : ℂ) :=
-    valN_sub _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ 2 nA (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hAv))
-      (valN_var _ _ _ _ _ hEv) hnE
+    valN_sub _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ 2 nA (evalF_lit_any _ _ _ _)
+      (valN_var _ _ _ _ _ hAv)) (valN_var _ _ _ _ _ hEv) hnE
   simp only [List.map_cons, List.map_nil, List.zip_cons_cons, List.zip_nil_left,
     List.cons_append, List.nil_append, evalF_var_any, hNv, hm]
   set c' : Ctx := { c with vars := [("N", (N : ℂ)), ("m", ((2 * nA - nE : Nat) : ℂ))] ++ c.vars }

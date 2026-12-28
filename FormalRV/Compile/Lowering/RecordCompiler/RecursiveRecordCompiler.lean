@@ -5,10 +5,10 @@ import FormalRV.Compile.Lowering.RecordCompiler.Counter.RecordCompilerCounterRet
 /-!
 # Recursive source walk of the record compiler
 
-This module defines the recursive source walk `lower`, with `sequence` for source sequences, that constructs
-compositional receipts for sequences and retained ascending and descending loops at arbitrary depth. Both
-resource-sizing passes use this walk recursively, and guards, parameter choices and embeddings use the same
-receipt interface.
+This module defines the recursive source walk `lower`, with `sequence` for source sequences, that
+constructs compositional receipts for sequences and retained ascending and descending loops at
+arbitrary depth. Both resource-sizing passes use this walk recursively, and guards, parameter
+choices and embeddings use the same receipt interface.
 -/
 
 namespace FormalRV.Compile.RecursiveRecordCompiler
@@ -27,7 +27,7 @@ def sequence
   ports := by
     obtain ⟨a, ha⟩ := left.ports
     obtain ⟨b, hb⟩ := right.ports
-    exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using! hb⟩
+    exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using hb⟩
   ordered env := (left.ordered env).trans (right.ordered env)
   ready env ready fresh := right.ready env (left.ready env ready fresh) fresh
   histories env ctx inputs nonempty valid floors tracked ready fresh data positive rounds held
@@ -43,7 +43,7 @@ def sequence
         (left.ready env ready fresh) fresh data positive rounds held names fuel
     refine ⟨after, ?_, rightValid, rightFloors, ?_, leftPorts.trans rightPorts⟩
     · simpa only [TargetContinuation.spine_attach, SourceComposition.expansion,
-        SourceExecution.expandBody] using! SparseReplay.Derivation.seq leftReplay rightReplay
+        SourceExecution.expandBody] using SparseReplay.Derivation.seq leftReplay rightReplay
     · intro final member
       obtain ⟨middle, present, second⟩ := rightTracked final member
       obtain ⟨initial, initialMember, first⟩ := leftTracked middle present

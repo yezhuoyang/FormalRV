@@ -644,7 +644,6 @@ theorem qclaGRoundsInv_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) 
   exact toBaseCom_downFrom_gate [] venv 0 _ (gInvLevelGate n qb st qz qx) hcell (lg + 1)
     Circ.skip Gate.I rfl
 
-set_option maxHeartbeats 2000000 in
 theorem qclaCarryInv_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
     (elabAt cxGadgets [] (F + 11) env
         (Circ.call "qclaCarryInv"

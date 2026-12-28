@@ -4,9 +4,9 @@ import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringContext
 # Matching of the local symbolic rotation constructor
 
 This module gives source-derived metadata and matching for the local symbolic rotation constructor
-(`rotation_shape`, `rotation_band_translation`, `rotation_match`). Workspace bands are translated by the
-current compiler context; sign, exponent, service cost and the complete addressed axis remain independently
-checked.
+(`rotation_shape`, `rotation_band_translation`, `rotation_match`). Workspace bands are translated by
+the current compiler context; sign, exponent, service cost and the complete addressed axis remain
+independently checked.
 -/
 
 namespace FormalRV.Compile.LocalLowering
@@ -49,7 +49,7 @@ theorem rotation_shape
               | some bh =>
                 exact ⟨target, e, m, al, ah, bl, bh, rfl, rfl, rfl, rfl, rfl, rfl, rfl, by
                   simpa [rotation, ht, he, hm, hal, hah, hbl, hbh, Except.bind, Bind.bind,
-                    Except.pure, Pure.pure] using! accepted.symm⟩
+                    Except.pure, Pure.pure] using accepted.symm⟩
 
 theorem rotation_band_translation (env : Environment) (base : IdxExpr)
     (band : FormalRV.QParamQEC.Syntax.Band) (ordered : env.eval band.lo ≤ env.eval band.hi) :

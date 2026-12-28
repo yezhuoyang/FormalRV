@@ -4,10 +4,10 @@ import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopExitState
 /-!
 # Body framing through a retained range
 
-This module lifts body framing through a retained range: `construct` builds a `Certificate` for the retained
-loop `tree` from per-iteration framing (`sequence_related`). The frame is captured before the loop variable is
-bound, and `bound_context` uses the compiler's offset-freedom check to prove it agrees with each iteration's
-offsets.
+This module lifts body framing through a retained range: `construct` builds a `Certificate` for the
+retained loop `tree` from per-iteration framing (`sequence_related`). The frame is captured before
+the loop variable is bound, and `bound_context` uses the compiler's offset-freedom check to prove it
+agrees with each iteration's offsets.
 -/
 
 namespace FormalRV.Compile.CallRangeFraming
@@ -24,7 +24,7 @@ theorem bound_context (env : Environment) (offset : ProgramRelocation.Offsets)
     context (EnvironmentTransport.bind env binder value) offset =
       { context env offset with environment := EnvironmentTransport.bind env binder value } := by
   obtain ⟨⟨⟨physical, record⟩, syndrome⟩, logical⟩ :=
-    (by simpa only [ScopedLoopExitState.offsetFree, Bool.and_eq_true] using! free)
+    (by simpa only [ScopedLoopExitState.offsetFree, Bool.and_eq_true] using free)
   simp only [context, CallLocalOperands.frame,
     LoopBinderContext.eval_free env binder value offset.physical physical,
     LoopBinderContext.eval_free env binder value offset.logical logical,

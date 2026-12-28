@@ -5,10 +5,10 @@ import FormalRV.Core.UComUnitary
 /-!
 # Amplification ceiling of the reset chain
 
-This module gives a scalar ceiling for the proof-witness reset chain. Unitarity of the actual X command
-and the projector norm bound imply a factor of at most two per reset (`resetAt_factor_le_two`), and
-`resetChain_factor_le` bounds the whole chain. No reset is introduced into a compiled program by these
-bounds.
+This module gives a scalar ceiling for the proof-witness reset chain. Unitarity of the actual X
+command and the projector norm bound imply a factor of at most two per reset
+(`resetAt_factor_le_two`), and `resetChain_factor_le` bounds the whole chain. No reset is introduced
+into a compiled program by these bounds.
 -/
 
 set_option autoImplicit false
@@ -34,7 +34,7 @@ theorem resetAt_factor_le_two (dim r : Nat) (hr : r < dim) :
     rw [BaseUCom.proj_conjTranspose]
     have hn := OutcomeError.proj_norm_le r dim b
     nlinarith [norm_nonneg (BaseUCom.proj r dim b)]
-  simpa only [resetAt, ExactChannelBounds.factor, hx, one_mul, one_add_one_eq_two] using!
+  simpa only [resetAt, ExactChannelBounds.factor, hx, one_mul, one_add_one_eq_two] using
     add_le_add (hp true) (hp false)
 
 /-- Arbitrary symbolic reset-list length, with only per-wire physical bounds. -/
@@ -45,7 +45,7 @@ theorem resetChain_factor_le (dim : Nat) (W : List Nat) (hW : ∀ w ∈ W, w < d
   | cons w ws ih =>
     have htail := ih (fun v hv ↦ hW v (List.mem_cons_of_mem w hv))
     have hhead := resetAt_factor_le_two dim w (hW w List.mem_cons_self)
-    simpa only [resetChain, ExactChannelBounds.factor, List.length_cons, pow_succ] using!
+    simpa only [resetChain, ExactChannelBounds.factor, List.length_cons, pow_succ] using
       mul_le_mul htail hhead (ExactChannelBounds.factor_nonneg (resetAt dim w))
         (by positivity : (0 : ℝ) ≤ 2^ws.length)
 

@@ -4,11 +4,11 @@ import FormalRV.Compile.Lowering.Walk.CompilerContext
 /-!
 # Returning exported port and record bindings to the caller
 
-This module returns exported bindings from a gadget to its caller: `port` and `record` rebase only the new
-callee writes, and older caller bindings remain in their original frame. `represents`, `port_history` and
-`ports` prove the returned port exports track the caller's active ports, and `record_writes`, `record_history`
-and `records` do the same for records. Histories retain skipped writes and uncertain barriers, so the
-statements cover all permitted outcome branches.
+This module returns exported bindings from a gadget to its caller: `port` and `record` rebase only
+the new callee writes, and older caller bindings remain in their original frame. `represents`,
+`port_history` and `ports` prove the returned port exports track the caller's active ports, and
+`record_writes`, `record_history` and `records` do the same for records. Histories retain skipped
+writes and uncertain barriers, so the statements cover all permitted outcome branches.
 -/
 
 namespace FormalRV.Compile.CallReturn
@@ -76,7 +76,7 @@ theorem ports (env : Environment) (args : List (String × IdxExpr)) (base : IdxE
       intro item hi
       obtain ⟨original, ho, rfl⟩ := List.mem_map.mp hi
       exact represents env args base family original.1 original.2 (valid original ho))
-  simpa only [List.map_map, portChunk, Function.comp_def, port_history] using! result
+  simpa only [List.map_map, portChunk, Function.comp_def, port_history] using result
 
 def record (args : List (String × IdxExpr)) (base : IdxExpr)
     (entry : SymbolicRecordLookup.Entry) : SymbolicRecordLookup.Entry :=

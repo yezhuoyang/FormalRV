@@ -4,17 +4,16 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTableSource
 /-!
 # Cain–Xu modexp table admission from the top row
 
-This module admits the modexp call's two table clauses from the parsed Cain–Xu top row. The phase polynomial
-is evaluated by the shared GE proof (`phase_word_value`, with `phase_agree` and `phase_closed` checking its
-define dependencies against this source); `phase_of_top` supplies every packed phase-table block and
-`truth_of_top` bounds the truth-table addresses each nested loop uses. `table_guard_iff_values` decodes both
-table clauses without strengthening their quantifier domains, `table_guard_of_values` encodes them back, and
-`modexp_pre_of_top` gives the full admission of the call.
+This module admits the modexp call's two table clauses from the parsed Cain–Xu top row. The phase
+polynomial is evaluated by the shared GE proof (`phase_word_value`, with `phase_agree` and
+`phase_closed` checking its define dependencies against this source); `phase_of_top` supplies every
+packed phase-table block and `truth_of_top` bounds the truth-table addresses each nested loop uses.
+`table_guard_iff_values` decodes both table clauses without strengthening their quantifier domains,
+`table_guard_of_values` encodes them back, and `modexp_pre_of_top` gives the full admission of the
+call.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.CainXu2026.HoareModExpTables
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -139,12 +138,14 @@ theorem phase_of_top (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat → Na
   have hw (f : Nat) := width_value f cc cv hc
   have vv (f : Nat) (name : String) := valN_var cxDefs f cc name (cv name) (hc name)
   have ho (f : Nat) : SExpr.evalF cxDefs f cc offset = ((b * v "tSize" : Nat) : ℂ) := by
-    simpa [cv] using! evalF_mul_nat cxDefs f cc (.var "b") (.var "tSize") _ _ (vv f "b") (vv f "tSize")
+    simpa [cv] using! evalF_mul_nat cxDefs f cc (.var "b") (.var "tSize") _ _ (vv f "b")
+      (vv f "tSize")
   have hidx : SExpr.evalF cxDefs (F + 5) cc phaseIndex =
       (((b * v "tSize") * (v "W" * 2 ^ ((v "wExp" + v "wMul") / 2)) +
         i * 2 ^ ((v "wExp" + v "wMul") / 2) + lo : Nat) : ℂ) := by
     simpa [cv] using! evalF_add_nat cxDefs (F + 5) cc _ _ _ _
-      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (ho _) (evalF_mul_nat _ _ _ _ _ _ _ (vv _ "W") hh))
+      (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (ho _) (evalF_mul_nat _ _ _ _ _ _ _ (vv _ "W") hh))
         (evalF_mul_nat _ _ _ _ _ _ _ (vv _ "i") hh)) (vv _ "lo")
   have hr : SExpr.evalF cxDefs (F + 5) cc (.idx "Tbar" phaseIndex) =
       (tb ((b * v "tSize") * (v "W" * 2 ^ ((v "wExp" + v "wMul") / 2)) +
@@ -193,12 +194,12 @@ theorem truth_of_top (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat → Nat)
     nlinarith
   have he := hb j (by
     simpa only [evalF_mul_any, evalF_var_any, evalF_lit_any, hv,
-      ← Nat.cast_mul, toN_natCast] using! hj)
+      ← Nat.cast_mul, toN_natCast] using hj)
   apply lt_of_holds _ _ _ _ _ _ _ ?_ ?_ he
   · rw [evalF_idx_any, evalF_var_any, lookupVar_withVar_shadows, toN_natCast]
     exact hT j
   · exact valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hv "W"))
+      simpa [Ctx.withVar, Ctx.lookupVar] using hv "W"))
 
 #verify_clean truth_of_top
 
@@ -259,9 +260,12 @@ theorem table_guard_iff_values (F : Nat) (c : Ctx) (v : String → Nat) (T tb : 
     apply forall_congr'; intro i
     apply forall_congr'; intro hi
     have hci : ∀ name,
-        ((((c.withVar "m" (m : ℂ)).withVar "pass" (p : ℂ)).withVar "k" (k : ℂ)).withVar "i" (i : ℂ)).lookupVar name =
-        (Function.update (Function.update (Function.update (Function.update v "m" m) "pass" p) "k" k) "i" i name : ℂ) := by
-      exact lookup_update (lookup_update (lookup_update (lookup_update hv "m" m) "pass" p) "k" k) "i" i
+        ((((c.withVar "m" (m : ℂ)).withVar "pass" (p : ℂ)).withVar "k" (k : ℂ)).withVar "i"
+        (i : ℂ)).lookupVar name =
+        (Function.update (Function.update (Function.update (Function.update v "m" m) "pass" p) "k"
+          k) "i" i name : ℂ) := by
+      exact lookup_update (lookup_update (lookup_update (lookup_update hv "m" m) "pass" p) "k" k)
+        "i" i
     rw [half_value (F + 4) _ _ hci, toN_natCast]
     simp only [Function.update_apply, String.reduceEq, ↓reduceIte]
     apply forall_congr'; intro lo
@@ -284,7 +288,8 @@ theorem table_guard_iff_values (F : Nat) (c : Ctx) (v : String → Nat) (T tb : 
         (((b * v "tSize") * (v "W" * 2 ^ ((v "wExp" + v "wMul") / 2)) +
           i * 2 ^ ((v "wExp" + v "wMul") / 2) + lo : Nat) : ℂ) := by
       simpa [cv] using! evalF_add_nat cxDefs (F + 5) cc _ _ _ _
-        (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (ho _) (evalF_mul_nat _ _ _ _ _ _ _ (vv _ "W") hh))
+        (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ _ _ (ho _) (evalF_mul_nat _ _ _ _ _ _ _ (vv _ "W") hh))
           (evalF_mul_nat _ _ _ _ _ _ _ (vv _ "i") hh)) (vv _ "lo")
     have hr : SExpr.evalF cxDefs (F + 5) cc (.idx "Tbar" loopIndex) =
         (tb ((b * v "tSize") * (v "W" * 2 ^ ((v "wExp" + v "wMul") / 2)) +
@@ -295,8 +300,8 @@ theorem table_guard_iff_values (F : Nat) (c : Ctx) (v : String → Nat) (T tb : 
       (v "wExp" + v "wMul") (b * v "tSize") i lo T
       (by intro e he; simp only [List.mem_cons, List.not_mem_nil, or_false] at he
           rcases he with rfl | rfl | rfl | rfl <;> simp [ww, loopOffset, block, SExpr.appsOf])
-      (by simpa [cv] using! hw (F + 4)) (ho _) (by simpa [cv] using! vv (F + 4) "i")
-      (by simpa [cv] using! vv (F + 4) "lo") (fun a => hT a)
+      (by simpa [cv] using hw (F + 4)) (ho _) (by simpa [cv] using vv (F + 4) "i")
+      (by simpa [cv] using vv (F + 4) "lo") (fun a => hT a)
     exact ⟨eq_of_holds _ _ _ _ _ _ _ hr hwrd,
       holds_eq _ _ _ _ _ _ _ hr hwrd⟩
 

@@ -6,10 +6,10 @@ import FormalRV.QParamSpecSys.Machine.MachineContract
 # Strict resource certificates for physical system regions
 
 This module is the strict resource-certificate entry point for finite physical system regions. All
-checks consume the same AST, parameter environment and timing table. Initial ownership consists only of
-the declared physical data register (`dataInputs`); ancillas and factory workspace must be requested
-(`FactoryServices`, `FactoryFootprint`, `factoryFits`, `factoryFits_contract`). `certify` produces the
-`Certificate`, and the `FileCertificate` gives `prefix_qubits_fit`, `services_fit`,
+checks consume the same AST, parameter environment and timing table. Initial ownership consists only
+of the declared physical data register (`dataInputs`); ancillas and factory workspace must be
+requested (`FactoryServices`, `FactoryFootprint`, `factoryFits`, `factoryFits_contract`). `certify`
+produces the `Certificate`, and the `FileCertificate` gives `prefix_qubits_fit`, `services_fit`,
 `implementation_services_fit` and `final_identities_unique`. This is a resource and protocol
 certificate, not a quantum-circuit or fault-tolerance theorem.
 -/
@@ -24,7 +24,7 @@ def dataInputs (dataWidth : Nat) : List Lifetimes.Key :=
 theorem dataInputs_unique (dataWidth : Nat) : Lifetimes.unique (dataInputs dataWidth) = true := by
   have h : (dataInputs dataWidth).Nodup :=
     List.Nodup.map (fun _ _ equality => (Prod.mk.inj equality).2) (List.nodup_range)
-  simpa [Lifetimes.unique] using! h
+  simpa [Lifetimes.unique] using h
 
 /-- Opaque aggregates and legacy destruction fields need additional implementation contracts. -/
 def supported (env : String → Nat) (op : SysOp) : Bool :=
@@ -127,7 +127,7 @@ theorem factoryFits_contract {timing : SysParams} {env : String → Nat}
   | some factory =>
       simp only [lookup, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at accepted
       exact ⟨factory, rfl, accepted.1.1.1.1.1, accepted.1.1.1.1.2,
-        accepted.1.1.1.2, by simpa only [kind] using! accepted.1.1.2,
+        accepted.1.1.1.2, by simpa only [kind] using accepted.1.1.2,
         accepted.1.2, accepted.2⟩
 
 /-- Proof data binds the lifetime peak and service windows to the very same instruction list. -/

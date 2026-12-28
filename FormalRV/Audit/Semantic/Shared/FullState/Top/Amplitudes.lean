@@ -11,7 +11,6 @@ readout and GidneyEkera2021's full-state top row state their branch amplitudes w
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace GEFullStatePilot
 

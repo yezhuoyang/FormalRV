@@ -4,11 +4,12 @@ import FormalRV.QParamPPM.T.TProjectionBridge
 /-!
 # Corrected T-prefix channel for the canonical reset
 
-This module proves the corrected T-prefix channel for the complete canonical T reset, including old-one
-storage. `yReference` is a Y carrier on the same wire used as a mathematical reference, not an emitted
-service; `t_factor` and `y_factor` factor the two reset Kraus terms, and `corrected_sum` sums the corrected
-branches. `branch_channel` and `branch_discard` give the channel with and without the helper, each with a
-version for compatible source axes (`branch_channel_compatible`, `branch_discard_compatible`).
+This module proves the corrected T-prefix channel for the complete canonical T reset, including
+old-one storage. `yReference` is a Y carrier on the same wire used as a mathematical reference, not
+an emitted service; `t_factor` and `y_factor` factor the two reset Kraus terms, and `corrected_sum`
+sums the corrected branches. `branch_channel` and `branch_discard` give the channel with and without
+the helper, each with a version for compatible source axes (`branch_channel_compatible`,
+`branch_discard_compatible`).
 -/
 
 namespace FormalRV.Compile.CanonicalTResetChannel
@@ -118,7 +119,7 @@ theorem branch_channel_compatible (dataCapacity width destination : Nat)
     rw [t_factor dataCapacity width destination c hc old,
       y_factor dataCapacity width destination c hc old]
     simpa only [EncodingIsometry.encodeDensity, conjBy, Matrix.conjTranspose_mul,
-      Matrix.mul_assoc] using! h
+      Matrix.mul_assoc] using h
   change (ExternalInjectionBranches.guard first (rotOf (Real.pi / 4) C)
     (ExternalInjectionBranches.branch (C * Z) B C first second
       ⟨c.carrier.targetChannel ρ, initial⟩ a b)).quantum = _

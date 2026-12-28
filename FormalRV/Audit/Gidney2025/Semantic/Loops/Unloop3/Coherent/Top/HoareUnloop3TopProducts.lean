@@ -5,17 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 # Reverse third loop's closing products, vent and releases
 
 This module carries the reverse third loop's closing products, vent and releases, through the parsed
-`powerProduct` and `powerProductRelease` rows and the closing phaseup grid, at the top's own placement: the
-reverse step's family lemmas restated on the few layout facts they read (`PLay`), with the release records at
-any base (`relRecsAt`). `pp_family` and `pp_pair` give the products, and `rel_products_family` and `rel_pair`
-show that both releases undo both products with the release records forgotten.
+`powerProduct` and `powerProductRelease` rows and the closing phaseup grid, at the top's own
+placement: the reverse step's family lemmas restated on the few layout facts they read (`PLay`),
+with the release records at any base (`relRecsAt`). `pp_family` and `pp_pair` give the products, and
+`rel_products_family` and `rel_pair` show that both releases undo both products with the release
+records forgotten.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -72,7 +69,7 @@ theorem pp_family (v : String → Nat) (h : PLay v)
   intro i hi j hj
   rw [GidneyEkera2021.SemanticProof.ppAct_off _ _ _ h.w_pos (by omega) _ _
     (by rintro ⟨k, hk, he⟩; omega)]
-  simpa only [Nat.add_assoc] using! hz i hi (2 ^ v "w3" + j) (by omega)
+  simpa only [Nat.add_assoc] using hz i hi (2 ^ v "w3" + j) (by omega)
 
 theorem pp_pair (v : String → Nat) (h : PLay v) (f g : Nat → Bool)
     (hf : ∀ j < 2 ^ (2 * v "w3"), f (v "ppBase" + j) = false)
@@ -122,7 +119,7 @@ theorem rel_inputs (v : String → Nat) (h : PLay v) (f : Nat → Bool)
     intro j hj
     rw [ppAct_off (v "w3") (v "addrBase") (v "ppBase") h.w_pos hsL _ _
       (by rintro ⟨t, ht, he⟩; omega)]
-    simpa only [Nat.add_assoc] using! hz (2 ^ v "w3" + j) (by omega)
+    simpa only [Nat.add_assoc] using hz (2 ^ v "w3" + j) (by omega)
   have addrH (t : Nat) (ht : t < v "w3") :
       ppAct (v "w3") (v "addrBase") (v "ppBase") f (v "addrBase" + v "w3" + t) =
         (bitWord (fun t ↦ relAct (v "w3") (v "addrBase") (v "ppBase")
@@ -167,7 +164,7 @@ theorem rel_cancel (v : String → Nat) (h : PLay v) (f : Nat → Bool)
         (fun t ht ↦ (testBit_bitWord (fun s ↦ relAct (v "w3") (v "addrBase")
           (v "ppBase") (productsLabel v f) (v "addrBase" + v "w3" + s))
           (v "w3") t ht).symm)]
-      simpa only [Nat.add_assoc] using! (hz (2 ^ v "w3" + j) (by omega)).symm
+      simpa only [Nat.add_assoc] using (hz (2 ^ v "w3" + j) (by omega)).symm
     · rw [relAct_off (v "w3") (v "addrBase" + v "w3") (v "ppBase" + 2 ^ v "w3")
         hsH _ _ hh, relAct_off (v "w3") (v "addrBase") (v "ppBase") hsL _ _ hl]
       unfold productsLabel

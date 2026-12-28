@@ -9,8 +9,6 @@ at distances 1, 3 and 5, Steane, LP2 and FiveQubit), the `CodeBlock` the OCaml c
 them (`Code.of_name`). The file is exported by `compiler/test/code_selection.ml`.
 -/
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 namespace FormalRV.CodeRegistryAudit
 
 theorem registry_0_checked : FormalRV.Compile.CodeSelection.registry "surface" 1 = some

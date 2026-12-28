@@ -57,17 +57,20 @@ theorem vBase_congr {xs : List String} {c1 c2 : VContext} (h : CtxAgree xs c1 c2
   funext s
   cases l with
   | measure ops dst =>
-      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth) h ops (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
+      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth)
+        h ops (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
       have hd := h.eval (e := dst.idx) (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
       simp only [vBaseL, hw, hd]
   | prepare sp slot =>
-      have hd := h.eval (e := slot) (fun x hx ↦ hl x (by simpa [VLeaf.fv] using! hx))
+      have hd := h.eval (e := slot) (fun x hx ↦ hl x (by simpa [VLeaf.fv] using hx))
       simp only [vBaseL, hd]
   | frame ops =>
-      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth) h ops (fun x hx ↦ hl x (by simpa [VLeaf.fv] using! hx))
+      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth)
+        h ops (fun x hx ↦ hl x (by simpa [VLeaf.fv] using hx))
       simp only [vBaseL, vFrameL, hw]
   | condFrame site ops =>
-      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth) h ops (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
+      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth)
+        h ops (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
       have hd := h.eval (e := site.idx) (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
       simp only [vBaseL, vFrameL, hw, hd]
   | rotate => rfl
@@ -91,7 +94,8 @@ theorem runBase_congr {xs : List String} {c1 c2 : VContext} (h : CtxAgree xs c1 
 
 theorem runGItems_congr {xs : List String} {c1 c2 : VContext} (h : CtxAgree xs c1 c2) :
     ∀ items : List GItem, (∀ it ∈ items, ∀ x ∈ it.fv, x ∈ xs) →
-      runGItemsL N dataCapacity logicalWidth c1 items = runGItemsL N dataCapacity logicalWidth c2 items
+      runGItemsL N dataCapacity logicalWidth c1 items = runGItemsL N dataCapacity logicalWidth
+      c2 items
   | [], _ => rfl
   | .leaf l :: rest, hl => by
       funext s
@@ -113,25 +117,30 @@ theorem vLeaf_congr {xs : List String} {c1 c2 : VContext} (h : CtxAgree xs c1 c2
   funext s
   cases l with
   | measure ops dst =>
-      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth) h ops (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
+      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth)
+        h ops (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
       have hd := h.eval (e := dst.idx) (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
       simp only [vLeafL, hw, hd]
   | prepare sp slot =>
-      have hd := h.eval (e := slot) (fun x hx ↦ hl x (by simpa [VLeaf.fv] using! hx))
+      have hd := h.eval (e := slot) (fun x hx ↦ hl x (by simpa [VLeaf.fv] using hx))
       simp only [vLeafL, hd]
   | rotate ng axis exp magic al ah cl ch =>
-      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth) h axis (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
+      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth)
+        h axis (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
       have hd := h.eval (e := exp) (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
       simp only [vLeafL, hw, hd]
   | frame ops =>
-      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth) h ops (fun x hx ↦ hl x (by simpa [VLeaf.fv] using! hx))
+      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth)
+        h ops (fun x hx ↦ hl x (by simpa [VLeaf.fv] using hx))
       simp only [vLeafL, vFrameL, hw]
   | condFrame site ops =>
-      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth) h ops (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
+      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth)
+        h ops (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
       have hd := h.eval (e := site.idx) (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
       simp only [vLeafL, vFrameL, hw, hd]
   | readout slot kind dst =>
-      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth) h [.port slot kind] (fun x hx ↦ hl x (by
+      have hw := vWords_congr (N := N) (dataCapacity := dataCapacity) (logicalWidth := logicalWidth)
+        h [.port slot kind] (fun x hx ↦ hl x (by
           simp only [opsFv, Operand.fv, List.flatMap_cons, List.flatMap_nil, List.append_nil] at hx
           simp [VLeaf.fv, hx]))
       have hd := h.eval (e := dst.idx) (fun x hx ↦ hl x (by simp [VLeaf.fv, hx]))
@@ -161,7 +170,8 @@ theorem vLeaf_congr {xs : List String} {c1 c2 : VContext} (h : CtxAgree xs c1 c2
 
 /-- **Structural congruence**, for call algebras that read only their arguments and what
 the callee's cone reads. -/
-theorem vevalBody_congr (R : String → List String) (call1 call2 : VCallAlgebra (Density logicalWidth))
+theorem vevalBody_congr (R : String → List String)
+    (call1 call2 : VCallAlgebra (Density logicalWidth))
     (hcall : ∀ c1 c2 g args base, CtxAgree (args.flatMap (·.freeVars []) ++ base.freeVars [] ++ R g)
       c1 c2 → call1 c1 g args base = call2 c2 g args base) :
     ∀ (v : VProg) (c1 c2 : VContext), CtxAgree (vfv v ++ vbelow R v) c1 c2 →
@@ -174,9 +184,11 @@ theorem vevalBody_congr (R : String → List String) (call1 call2 : VCallAlgebra
   | .seq a b, c1, c2, h => by
       funext s
       have ha := vevalBody_congr R call1 call2 hcall a c1 c2
-        (h.mono (fun x hx ↦ by simp only [vfv, vbelow, vcalls, List.flatMap_append, List.mem_append] at hx ⊢; tauto))
+        (h.mono (fun x hx ↦ by simp only [vfv, vbelow, vcalls, List.flatMap_append,
+        List.mem_append] at hx ⊢; tauto))
       have hb := vevalBody_congr R call1 call2 hcall b c1 c2
-        (h.mono (fun x hx ↦ by simp only [vfv, vbelow, vcalls, List.flatMap_append, List.mem_append] at hx ⊢; tauto))
+        (h.mono (fun x hx ↦ by simp only [vfv, vbelow, vcalls, List.flatMap_append,
+        List.mem_append] at hx ⊢; tauto))
       simp only [vevalBody, ha, hb]
   | .forRange v lo hi b, c1, c2, h => by
       funext s
@@ -205,9 +217,11 @@ theorem vevalBody_congr (R : String → List String) (call1 call2 : VCallAlgebra
       funext s
       have hp := h.pred (p := p) (fun x hx ↦ by simp [vfv, hx])
       have ha := vevalBody_congr R call1 call2 hcall a c1 c2
-        (h.mono (fun x hx ↦ by simp only [vfv, vbelow, vcalls, List.flatMap_append, List.mem_append] at hx ⊢; tauto))
+        (h.mono (fun x hx ↦ by simp only [vfv, vbelow, vcalls, List.flatMap_append,
+        List.mem_append] at hx ⊢; tauto))
       have hb := vevalBody_congr R call1 call2 hcall b c1 c2
-        (h.mono (fun x hx ↦ by simp only [vfv, vbelow, vcalls, List.flatMap_append, List.mem_append] at hx ⊢; tauto))
+        (h.mono (fun x hx ↦ by simp only [vfv, vbelow, vcalls, List.flatMap_append,
+        List.mem_append] at hx ⊢; tauto))
       simp only [vevalBody, hp, ha, hb]
   | .guard site b, c1, c2, h => by
       funext s

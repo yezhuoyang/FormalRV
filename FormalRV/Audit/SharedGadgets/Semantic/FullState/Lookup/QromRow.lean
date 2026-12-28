@@ -3,13 +3,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Core.WordContract
 /-!
 # The parsed row of `unaryQROMSegCoh` at every depth: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromRow` that read no program:
-`uqHI`, `uqPosW`. CainXu2026 use them. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromRow`
-keeps the rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromRow` that read no
+program: `uqHI`, `uqPosW`. CainXu2026 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromRow` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `unaryQROMSegCoh`: the parsed row, and the recursion on `d`
 

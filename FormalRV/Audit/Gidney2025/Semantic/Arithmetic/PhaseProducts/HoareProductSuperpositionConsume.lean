@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 /-!
 # Caller families embedded in the product rows' source families
 
-This module embeds arbitrary finite caller families in the source families of the product rows (`canonical`,
-`canonical_mem`, `canonical_label_below`, `canonical_release_label`, `canonical_member`) and proves
-`compute_on_superposition` and `release_on_superposition`. The conclusions use the supplied local rows; no
-product or release channel implementation is used.
+This module embeds arbitrary finite caller families in the source families of the product rows
+(`canonical`, `canonical_mem`, `canonical_label_below`, `canonical_release_label`,
+`canonical_member`) and proves `compute_on_superposition` and `release_on_superposition`. The
+conclusions use the supplied local rows; no product or release channel implementation is used.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareProductSuperpositionConsume
 
@@ -51,7 +49,7 @@ theorem canonical_label_below (v : String → Nat) (scope : String) (computed : 
     exact testBit_bitWord _ _ _ hj
   rw [label_off v computed _ q hpo, writeBits_stride_off _ _ _ _ _ _ (by
     intro j hj he
-    exact ha ⟨j, hj, by simpa only [Nat.one_mul] using! he⟩)]
+    exact ha ⟨j, hj, by simpa only [Nat.one_mul] using he⟩)]
   exact testBit_bitWord _ _ _ hq
 
 theorem canonical_release_label (v : String → Nat) (f : Nat → Bool)
@@ -134,7 +132,7 @@ theorem release_on_superposition (b : SpecBlock) (F : Nat) (c : Ctx) (v : String
       superOf (v "dim") S α (fun i ↦ label v computed (canonical v "dim" (lab i))) := by
     apply superOf_congr_on
     intro i hi q hq
-    rw [canonical_member v (lab i) hfull.le (by simpa only [hfull] using! hzero i hi)]
+    rw [canonical_member v (lab i) hfull.le (by simpa only [hfull] using hzero i hi)]
   have hin := superOf_congr_on (v "dim") S α
     (fun i ↦ label v true (canonical v "dim" (lab i))) lab
     (fun i hi q hq ↦ canonical_label_below v "dim" true (lab i) hsep (hpp i hi) q hq)

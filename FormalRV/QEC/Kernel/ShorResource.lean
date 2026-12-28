@@ -14,8 +14,8 @@ constants under the `d`-rounds-per-merge cycle model: seams (`modexpSeamsAt`, `i
 deviations from GE2021 (`deviation_ledger`, `time_ratio`, `volume_exceeds_ge2021`), and gives the
 decoder load `checksPerRoundAt` (`decoder_load_2048`). The identification of `iqftSeamsN` with
 `Resource.progMerges` of the compiled ladder is not proved in this module; `ShorGrounded` builds on
-it to prove that. The per-rotation weight is tied to the program by `ShorIndexed.rotWeight_dominates`;
-the aggregate here is a closed form.
+it to prove that. The per-rotation weight is tied to the program by
+`ShorIndexed.rotWeight_dominates`; the aggregate here is a closed form.
 
 ## Model
 
@@ -56,11 +56,11 @@ Two separate facts, and only the first is the paper's.
 
 **Clear in GE2021 — we must match it.**  The magic unit is one CCZ per Toffoli: "we need to distill
 approximately 3 billion CCZ states" at n=2048, and `estimate_costs.py` passes the Toffoli count
-directly as the CCZ count (`compute_distillation_error(tof_count …)`, docstring "Number of CCZ states
-to distill").  Its published metric is "Toffoli+T/2" — a Toffoli is one magic state, a T is half of
-one.  Costing eight `|T⟩` per Toffoli while claiming GE2021's hardware was an inconsistency on our
-side.  In the paper's own normalised metric our 8 T count as four Toffoli-equivalents against its
-one — a 4× inflation, not 8×.
+directly as the CCZ count (`compute_distillation_error(tof_count …)`, docstring "Number of CCZ
+states to distill").  Its published metric is "Toffoli+T/2" — a Toffoli is one magic state, a T is
+half of one.  Costing eight `|T⟩` per Toffoli while claiming GE2021's hardware was an inconsistency
+on our side.  In the paper's own normalised metric our 8 T count as four Toffoli-equivalents against
+its one — a 4× inflation, not 8×.
 
 **Not in GE2021 — do not attribute this to the paper.**  How many lattice-surgery seams an AutoCCZ
 consumption costs.  The paper counts no seams anywhere; its only per-CCZ surgery accounting is a
@@ -226,9 +226,9 @@ theorem iqft_is_no_longer_negligible :
 
 /-! ## §3b. The one-CCZ column — GE2021's magic unit, our seam count.
 
-The same program with one CCZ per Toffoli, the unit GE2021 is explicit about.  The three-seams-per-CCZ
-figure is ours; the paper counts no seams.  §4 compares on this column because the magic unit is the
-part the paper commits to. -/
+The same program with one CCZ per Toffoli, the unit GE2021 is explicit about.  The
+three-seams-per-CCZ figure is ours; the paper counts no seams.  §4 compares on this column because
+the magic unit is the part the paper commits to. -/
 
 /-- **Modexp seams under GE2021's magic unit** at RSA-2048: `R·A·T·3`. -/
 theorem cczArch_modexp_seams_2048 :
@@ -274,10 +274,10 @@ theorem toffoli_plus_t_half_metric : 8 / 2 = 4 ∧ 4 = 4 * 1 := ⟨rfl, rfl⟩
 
 /-! ## §4b. The decoder is the binding constraint — a check ge2021 cannot make.
 
-A rotated distance-`d` patch carries `d² − 1` stabilizer checks, and every resident patch is measured
-every round.  So the board's syndrome load per round is `W · (d² − 1)`.  GE2021 has no decoder
-throughput model at all, so it never tests this; we assumed one, and at RSA scale our own assumption
-fails. -/
+A rotated distance-`d` patch carries `d² − 1` stabilizer checks, and every resident patch is
+measured every round.  So the board's syndrome load per round is `W · (d² − 1)`.  GE2021 has no
+decoder throughput model at all, so it never tests this; we assumed one, and at RSA scale our own
+assumption fails. -/
 
 /-- Board syndrome load per round: every resident patch, every round. -/
 def checksPerRoundAt (W d : Nat) : Nat := W * (d * d - 1)
@@ -306,8 +306,8 @@ theorem decoder_load_exceeds_assumed_service :
 /-! ## §5. What is not proved, named.
 
 * `iqftSeamsN R = Resource.progMerges (compileK L d iqftI)` — the loop-summation over the triangular
-  nest.  The per-rotation weight is welded (`ShorIndexed.rotWeight_dominates`); the aggregate here is
-  a closed form that has not been identified with the walk.
+  nest.  The per-rotation weight is welded (`ShorIndexed.rotWeight_dominates`); the aggregate here
+  is a closed form that has not been identified with the walk.
 * `W = 5n`.  The source AST does not say how many logical qubits textbook Shor holds; `5n` is the
   standard count (2n exponent + n product + n work + n adder ancilla) and is supplied.
 * `d = 27` is GE2021's choice at `p = 1e-3`, imported as a constant.  With no error budget — fault

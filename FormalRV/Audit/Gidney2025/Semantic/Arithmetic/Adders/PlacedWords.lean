@@ -8,10 +8,11 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 # Machine words at a placement
 
 This module describes machine words at a placement. A placed full-register row writes
-`z % 2^base + 2^base * e(z >> base)` (`placeW base e z`): the wires below the placement keep `z`, the rest
-carry the unplaced word map `e` of the word above it. A leaf's gate tree shifted by the placement acts on
-words as `placeW` of its word map (`shift_bits`), placed words compose as their maps do (`placeW_comp`), and
-the placed expression `placedE` evaluates to `placeW` under the MeasAdder define table (`placed_value`).
+`z % 2^base + 2^base * e(z >> base)` (`placeW base e z`): the wires below the placement keep `z`,
+the rest carry the unplaced word map `e` of the word above it. A leaf's gate tree shifted by the
+placement acts on words as `placeW` of its word map (`shift_bits`), placed words compose as their
+maps do (`placeW_comp`), and the placed expression `placedE` evaluates to `placeW` under the
+MeasAdder define table (`placed_value`).
 -/
 
 set_option autoImplicit false
@@ -108,7 +109,7 @@ theorem shift_wellTyped (off dim W : Nat) (g : Gate) (hW : off + W ≤ dim)
   generalize shiftGate off g = g' at h
   induction g' with
   | seq a b iha ihb => exact ⟨iha h.1, ihb h.2⟩
-  | _ => simp_all only [Gate.WellTyped] <;> omega
+  | _ => simp_all only [Gate.WellTyped]; omega
 
 /-! ### The placed expression -/
 
@@ -118,7 +119,7 @@ theorem base_value (c : Ctx) (off : Nat) :
 
 theorem dim_value (c : Ctx) (off dim : Nat) (hdim : c.lookupVar "dim" = (dim : ℂ)) :
     (c.withVar "base" (off : ℂ)).lookupVar "dim" = (dim : ℂ) := by
-  simpa [Ctx.withVar, Ctx.lookupVar] using! hdim
+  simpa [Ctx.withVar, Ctx.lookupVar] using hdim
 
 /-- `z % 2^base + 2^base * app(args, z >> base)` -/
 def placedE (app : String) (args : List SExpr) : SExpr :=

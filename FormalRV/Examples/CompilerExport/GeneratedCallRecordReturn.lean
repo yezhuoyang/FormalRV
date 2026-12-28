@@ -18,8 +18,6 @@ open ScopedEffectIterations (offset)
 open DescendingNestedFixture (target)
 
 set_option Elab.async false
-set_option maxRecDepth 30000
-set_option maxHeartbeats 800000
 
 def source := match DescendingNestedFixture.source.progBody with
   | some (.app (.forRangeDown _ _ body) _) => body
@@ -90,7 +88,7 @@ theorem names (n : Nat) : ChoiceSpine.Fresh (callee n) := by
     change 4 + serial.repr.length = 1 at size
     omega
   simpa [callee, CallSubstitution.bind, args, List.lookup,
-    beq_eq_false_iff_ne.mpr yes, beq_eq_false_iff_ne.mpr no] using!
+    beq_eq_false_iff_ne.mpr yes, beq_eq_false_iff_ne.mpr no] using
       ScopedLoopExit.initial_names n serial
 
 theorem root

@@ -12,7 +12,6 @@ the multiplication meets its named contract `JcContracts.mult` (`jc_mult_contrac
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
@@ -71,8 +70,8 @@ theorem jcPass_xcov (m p : Nat)
 /-- **The two passes of a multiplication** as one measuring relabelling -/
 theorem jc_mul_mix (m : Nat) (hnW : nW = nF + 1)
     (Pl0 : JcPassLay dim eB E (jcSrc aB bB m 0) (jcTgt aB bB m 0) cB tB W jL wM nF cbP S rb nR)
-    (Pl1 : JcPassLay dim eB E (jcSrc aB bB m 1) (jcTgt aB bB m 1) cB tB W jL wM nF (cbP + nW * S) S rb
-      nR) :
+    (Pl1 : JcPassLay dim eB E (jcSrc aB bB m 1) (jcTgt aB bB m 1) cB tB W jL wM nF
+    (cbP + nW * S) S rb nR) :
     MixAct (Com.useq
         (jcPass aenv dim (W := W) (tB := tB) (E := E) (eB := eB) (cB := cB) (jL := jL) (wM := wM)
           (aB := aB) (bB := bB) (nF := nF) (nW := nW) (tS := tS) (S := S) m 0 cbP)
@@ -80,8 +79,10 @@ theorem jc_mul_mix (m : Nat) (hnW : nW = nF + 1)
           (aB := aB) (bB := bB) (nF := nF) (nW := nW) (tS := tS) (S := S) m 1 (cbP + nW * S)))
       (ScrClean cB tB W rb nR)
       (jcPassRecs W E jL wM nF cbP S ++ jcPassRecs W E jL wM nF (cbP + nW * S) S)
-      (fun F ↦ jcPassOut aenv W eB E jL wM nF (jcSrc aB bB m 1) (jcTgt aB bB m 1) ((2 * m + 1) * nW) tS
-        (jcPassOut aenv W eB E jL wM nF (jcSrc aB bB m 0) (jcTgt aB bB m 0) ((2 * m + 0) * nW) tS F)) :=
+      (fun F ↦ jcPassOut aenv W eB E jL wM nF (jcSrc aB bB m 1) (jcTgt aB bB m 1)
+        ((2 * m + 1) * nW) tS
+        (jcPassOut aenv W eB E jL wM nF (jcSrc aB bB m 0) (jcTgt aB bB m 0) ((2 * m + 0) * nW)
+        tS F)) :=
   (jc_pass_mix aenv m 0 Pl0).seq (jc_pass_mix aenv m 1 Pl1)
     (fun w hw ↦ by
       have h := jcPass_recs Pl0 hw
@@ -131,7 +132,8 @@ theorem jc_two_pass_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.table
       else if r1 ≤ q ∧ q < r1 + jL then
         (GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
           (getRegN z eB E) nW).testBit (q - r1)
-      else (GEWordContract.setRegN (GEWordContract.setRegN z cB (jL - 1 + W) 0) rb nR 0).testBit q := by
+      else (GEWordContract.setRegN (GEWordContract.setRegN z cB (jL - 1 + W) 0) rb nR 0).testBit
+      q := by
   obtain ⟨F, hF⟩ : ∃ F : Nat → Bool,
       F = (GEWordContract.setRegN (GEWordContract.setRegN z cB (jL - 1 + W) 0) rb nR 0).testBit :=
     ⟨_, rfl⟩
@@ -143,7 +145,8 @@ theorem jc_two_pass_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.table
     rw [← bitWord_reg]
     refine FormalRV.QParamSpec.Hoare.bitWord_congr _ _ n (fun j hj ↦ ?_)
     rw [hF, testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_right (by omega)]
-  have hY0 := jc_sum_mrAcc aenv (nF := nF) (W := W) (jL := jL) (E := E) (wM := wM) (tS := tS) T hTT m 0
+  have hY0 := jc_sum_mrAcc aenv (nF := nF) (W := W) (jL := jL) (E := E) (wM := wM)
+    (tS := tS) T hTT m 0
     (getRegN z r0 jL) (getRegN z r1 jL) (getRegN z eB E) hnW (getRegN_lt _ _ _) (getRegN_lt _ _ _)
   rw [jc_pass_value Pl0 aenv _ tS F, jc_pass_value Pl1 aenv _ tS _]
   simp only [targetOf]
@@ -157,17 +160,18 @@ theorem jc_two_pass_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.table
       (getRegN z eB E) nW < 2 ^ jL := by
     have h := GERunway.mrAcc_lt T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
       (getRegN z eB E) nW
-    simpa using! h
+    simpa using h
   have hA1 : GERunway.mrAccN T 1 W jL m 1 nW tS E wM (getRegN z r0 jL)
       (GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
         (getRegN z eB E) nW) (getRegN z eB E) nW < 2 ^ jL := by
     have h := GERunway.mrAcc_lt T 1 W jL m 1 nW tS E wM (getRegN z r0 jL)
       (GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
         (getRegN z eB E) nW) (getRegN z eB E) nW
-    simpa using! h
-  have hY1 := jc_sum_mrAcc aenv (nF := nF) (W := W) (jL := jL) (E := E) (wM := wM) (tS := tS) T hTT m 1
-    (GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL) (getRegN z eB E) nW)
-    (getRegN z r0 jL) (getRegN z eB E) hnW hA0 (getRegN_lt _ _ _)
+    simpa using h
+  have hY1 := jc_sum_mrAcc aenv (nF := nF) (W := W) (jL := jL) (E := E) (wM := wM)
+    (tS := tS) T hTT m 1
+    (GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
+    (getRegN z eB E) nW) (getRegN z r0 jL) (getRegN z eB E) hnW hA0 (getRegN_lt _ _ _)
   rw [oneLab_testBit_mod (x' := GERunway.mrAccN T 1 W jL m 1 nW tS E wM (getRegN z r0 jL)
       (GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
         (getRegN z eB E) nW) (getRegN z eB E) nW) (by rw [hY1, Nat.mod_eq_of_lt hA1]),
@@ -180,8 +184,8 @@ piece, the scratch and the band cleared, the rest kept (`Words.jcMulOut`) -/
 theorem jc_mul_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
     (m : Nat) (hnW : nW = nF + 1)
     (Pl0 : JcPassLay dim eB E (jcSrc aB bB m 0) (jcTgt aB bB m 0) cB tB W jL wM nF cbP S rb nR)
-    (Pl1 : JcPassLay dim eB E (jcSrc aB bB m 1) (jcTgt aB bB m 1) cB tB W jL wM nF (cbP + nW * S) S rb
-      nR)
+    (Pl1 : JcPassLay dim eB E (jcSrc aB bB m 1) (jcTgt aB bB m 1) cB tB W jL wM nF
+    (cbP + nW * S) S rb nR)
     (hab : aB + jL ≤ bB) (htB : tB = cB + (jL - 1)) (z q : Nat) :
     jcPassOut aenv W eB E jL wM nF (jcSrc aB bB m 1) (jcTgt aB bB m 1) ((2 * m + 1) * nW) tS
         (jcPassOut aenv W eB E jL wM nF (jcSrc aB bB m 0) (jcTgt aB bB m 0) ((2 * m + 0) * nW) tS
@@ -220,8 +224,8 @@ theorem jc_mul_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf ae
 theorem jc_mul_marg (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
     (m : Nat) (hnW : nW = nF + 1)
     (Pl0 : JcPassLay dim eB E (jcSrc aB bB m 0) (jcTgt aB bB m 0) cB tB W jL wM nF cbP S rb nR)
-    (Pl1 : JcPassLay dim eB E (jcSrc aB bB m 1) (jcTgt aB bB m 1) cB tB W jL wM nF (cbP + nW * S) S rb
-      nR)
+    (Pl1 : JcPassLay dim eB E (jcSrc aB bB m 1) (jcTgt aB bB m 1) cB tB W jL wM nF
+    (cbP + nW * S) S rb nR)
     (hab : aB + jL ≤ bB) (htB : tB = cB + (jL - 1)) :
     GEWordContract.MargAction (Com.useq
         (jcPass aenv dim (W := W) (tB := tB) (E := E) (eB := eB) (cB := cB) (jL := jL) (wM := wM)
@@ -266,7 +270,8 @@ theorem jc_mul_marg (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf ae
 
 /-- a pass reads one of the two registers and adds into the other -/
 theorem jc_src_tgt {aB bB : Nat} (hab : aB ≤ bB) (m p : Nat) :
-    (jcSrc aB bB m p = aB ∧ jcTgt aB bB m p = bB) ∨ (jcSrc aB bB m p = bB ∧ jcTgt aB bB m p = aB) := by
+    (jcSrc aB bB m p = aB ∧ jcTgt aB bB m p = bB) ∨
+    (jcSrc aB bB m p = bB ∧ jcTgt aB bB m p = aB) := by
   unfold jcSrc jcTgt
   rcases Nat.mod_two_eq_zero_or_one (m + p) with h | h
   · have h' : (m + p + 1) % 2 = 1 := by omega
@@ -326,9 +331,12 @@ theorem jc_mult_contract {v : String → Nat} {T : Nat → Nat} (R : JcReq v T)
       (v "wMul") (v "aBase") (v "bBase") (v "numFullMul") (v "numWinMul") (v "tSize")
       (v "stepRec") :=
     ⟨henv _ (by decide) (by decide), henv _ (by decide) (by decide), henv _ (by decide) (by decide),
-      henv _ (by decide) (by decide), henv _ (by decide) (by decide), henv _ (by decide) (by decide),
-      henv _ (by decide) (by decide), henv _ (by decide) (by decide), henv _ (by decide) (by decide),
-      henv _ (by decide) (by decide), henv _ (by decide) (by decide), henv _ (by decide) (by decide),
+      henv _ (by decide) (by decide), henv _ (by decide) (by decide),
+      henv _ (by decide) (by decide),
+      henv _ (by decide) (by decide), henv _ (by decide) (by decide),
+        henv _ (by decide) (by decide),
+      henv _ (by decide) (by decide), henv _ (by decide) (by decide),
+        henv _ (by decide) (by decide),
       henv _ (by decide) (by decide)⟩
   have hb := R.bits; have hwE := R.wExp; have hwM := R.wMul; have hjL := R.jL; have hcm := R.cm0
   have hcb := R.cmb; have hnF := R.nFM; have hnW := R.nWc; have hwr := R.wr; have hab := R.ab

@@ -7,16 +7,15 @@ import FormalRV.QParamSpec.Basis.Readout.ExpMeasureReadout
 # Record-dependent phases of the X-readout loop
 
 This module gives the exact record-dependent phases of the existing X-readout loop: the branch label
-`branch` and phase `phase` of a recorded word, their step laws (`branch_succ`, `phase_succ_true`), each
-record word's equal weight on a fixed data word including spectator cross terms (`pair_probability`), and
-uniform readout on every matrix supported on the source's fixed-word input cells (`probability_on_cells`).
-`HoareXReadoutOutcomes` derives the uniform Born column from this channel proof. The source's fixed-word row
-does not characterize the readout's action on coherent data words.
+`branch` and phase `phase` of a recorded word, their step laws (`branch_succ`, `phase_succ_true`),
+each record word's equal weight on a fixed data word including spectator cross terms
+(`pair_probability`), and uniform readout on every matrix supported on the source's fixed-word input
+cells (`probability_on_cells`). `HoareXReadoutOutcomes` derives the uniform Born column from this
+channel proof. The source's fixed-word row does not characterize the readout's action on coherent
+data words.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1200000
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.HoareXReadoutInstrument
 
@@ -255,7 +254,7 @@ theorem branch_index_iff (dim base stride cb W m : Nat) (f g : BasisFn)
         branch_record _ _ _ _ _ _ k hk]
     have hd' : ∀ k < W, q ≠ base + stride * k := fun k hk he ↦ hD ⟨k, hk, he⟩
     have hr' : ∀ k < W, q ≠ cb + k := fun k hk he ↦ hR ⟨k, hk, he⟩
-    simpa only [branch_off _ _ _ _ _ _ _ hd' hr'] using! he' q hq
+    simpa only [branch_off _ _ _ _ _ _ _ hd' hr'] using he' q hq
 
 /-- Each record word has equal weight on a fixed data word, including spectator cross terms. -/
 theorem pair_probability (dim W base stride cb m : Nat) (hm : m < 2 ^ W)
@@ -290,14 +289,15 @@ theorem pair_probability (dim W base stride cb m : Nat) (hm : m < 2 ^ W)
           apply Nat.eq_of_testBit_eq
           intro k
           by_cases hk : k < W
-          · simpa only [branch_record _ _ _ _ _ _ k hk] using! hb k hk
+          · simpa only [branch_record _ _ _ _ _ _ k hk] using hb k hk
           · rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le (Finset.mem_range.mp hr)
                 (Nat.pow_le_pow_right (by decide) (by omega))),
               Nat.testBit_lt_two_pow (lt_of_lt_of_le hm
                 (Nat.pow_le_pow_right (by decide) (by omega)))]
         · intro he; subst r; exact fun k hk ↦ branch_record _ _ _ _ _ _ k hk
       simp only [hp, branch_index_iff dim base stride cb W r f g hst hsep hd
-        (fun k hk ↦ (hf k hk).trans (hg k hk).symm), FormalRV.Shor.ProgramAdapters.CircBornRail.trace_outerOf_delta]
+        (fun k hk ↦ (hf k hk).trans (hg k hk).symm),
+        FormalRV.Shor.ProgramAdapters.CircBornRail.trace_outerOf_delta]
       split_ifs <;> simp_all
     · intro q hq
       obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hq
@@ -337,7 +337,7 @@ theorem probability_on_cells (v : String → Nat) (hg : Geometry v) (x m : Nat)
             (List.mem_map.mpr ⟨k, List.mem_range.mpr hk, rfl⟩))).symm)
   conv_lhs => rw [expand_outerOf (v "dim") ρ]
   conv_rhs => rw [expand_outerOf (v "dim") ρ]
-  simp only [c_eval_finset_sum, c_eval_smul, bandReadsProb, Matrix.mul_sum,
+  simp only [c_eval_finset_sum, c_eval_smul, bandReadsProb,
     Matrix.mul_smul, Matrix.trace_sum, Matrix.trace_smul, Finset.mul_sum, smul_eq_mul]
   apply Finset.sum_congr rfl
   intro i hi

@@ -56,8 +56,8 @@ theorem zhWord_pre {P L ob az nZ cb nR : Nat} (hPL : PL = P * L)
   have hPL1 : P * (L + 1) = P * L + P := by ring
   apply Nat.eq_of_testBit_eq
   intro q
-  simp only [mrPreN, mrClrN, testBit_setRegN, zhWord_bit, Nat.zero_testBit, Nat.testBit_one_zero]
-  split_ifs <;> first | rfl | omega | (simp_all; omega) | simp_all
+  simp only [mrPreN, mrClrN, testBit_setRegN, zhWord_bit, Nat.zero_testBit]
+  split_ifs <;> first | rfl | omega | (simp_all; omega)
 
 /-- **The multiplication by window `m` on a driver word**: the registers become GE2021's
 `rmPN`/`rmWN` of the window's bits; every other wire is kept, its record band cleared. -/
@@ -74,10 +74,12 @@ theorem zhWord_mult (T : Nat → Nat) {P G L ob az nZ cb nR wM m nW tSize : Nat}
   subst hPL
   have hPL1 : P * (L + 1) = P * L + P := by ring
   have hL1 : P * L ≤ P * (L + 1) := Nat.mul_le_mul_left P (Nat.le_succ L)
-  have LY := zh_layout (PL := P * L) (R0 := R0) (nE := nE) (le_trans (Nat.add_le_add_left hL1 _) hpw)
+  have LY := zh_layout (PL := P * L) (R0 := R0) (nE := nE)
+    (le_trans (Nat.add_le_add_left hL1 _) hpw)
     (le_trans (Nat.add_le_add_left hL1 _) (le_trans hwo (le_trans (Nat.le_add_right _ _)
       (le_trans hoz (le_trans (Nat.le_add_right _ _) hzx))))) hxc (by omega)
-  obtain ⟨g1, g2⟩ := FormalRV.Audit.Shared.Semiclassical.qpeWord_regs (K := 2 ^ ctrl) LY regs h1 h2 a r
+  obtain ⟨g1, g2⟩ := FormalRV.Audit.Shared.Semiclassical.qpeWord_regs (K := 2 ^ ctrl) LY regs
+    h1 h2 a r
   have g3 := FormalRV.Audit.Shared.Semiclassical.qpeWord_win (K := 2 ^ ctrl) LY regs a r ha
   have b1 := (rm_bounds T P G L wE wM regs.1 regs.2 a m nW tSize).1
   have b2 := (rm_bounds T P G L wE wM regs.1 regs.2 a m nW tSize).2
@@ -85,8 +87,8 @@ theorem zhWord_mult (T : Nat → Nat) {P G L ob az nZ cb nR wM m nW tSize : Nat}
   rw [g1, g2, g3]
   apply Nat.eq_of_testBit_eq
   intro q
-  simp only [mrClrN, testBit_setRegN, zhWord_bit, Nat.zero_testBit, Nat.testBit_one_zero]
-  split_ifs <;> first | rfl | omega | (simp_all; omega) | simp_all
+  simp only [mrClrN, testBit_setRegN, zhWord_bit, Nat.zero_testBit]
+  split_ifs <;> first | rfl | omega | (simp_all; omega)
 
 /-- **The driver's words are admitted by the multiplication of any window.** -/
 theorem zhWord_cells {P L ob az nZ cb nR : Nat} (hPL : PL = P * L)

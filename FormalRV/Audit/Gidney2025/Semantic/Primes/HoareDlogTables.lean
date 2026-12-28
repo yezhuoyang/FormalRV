@@ -5,16 +5,15 @@ import FormalRV.Shor.Witness.WindowProducts
 # The source's window discrete-log table
 
 This module reads the window discrete-log table of the source:
-`dwAt(wW, i, j, a) = DLW[(i*W1 + j)*2^wW + a]` (`dwAt_app_value`), over the instance's tables `Tables`
-(primes `Pmod`, generators `Gpr`, window table `DLW`). The top `requires` states what it holds: for every
-prime index `i < P`, window `j < W1` and address `a < 2^w1`, the entry is a logarithm, below `pAt(i) - 1`,
-of the window product `winProd(w1, mx, j, a)` (a number below `modN`) to the base `gpAt(i)` modulo `pAt(i)`
-(`top_table_powers`). `winProd` evaluates to `FormalRV.Shor.Witness.winProd` (`winProd_app_value`).
+`dwAt(wW, i, j, a) = DLW[(i*W1 + j)*2^wW + a]` (`dwAt_app_value`), over the instance's tables
+`Tables` (primes `Pmod`, generators `Gpr`, window table `DLW`). The top `requires` states what it
+holds: for every prime index `i < P`, window `j < W1` and address `a < 2^w1`, the entry is a
+logarithm, below `pAt(i) - 1`, of the window product `winProd(w1, mx, j, a)` (a number below `modN`)
+to the base `gpAt(i)` modulo `pAt(i)` (`top_table_powers`). `winProd` evaluates to
+`FormalRV.Shor.Witness.winProd` (`winProd_app_value`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.HoareDlogTables
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -31,7 +30,8 @@ structure Tables where
 
 /-- A context carries the tables `T`. -/
 def Tables.At (T : Tables) (c : Ctx) : Prop :=
-  (∀ n, c.lookupArr "Pmod" n = ((T.pr n : ℕ) : ℂ)) ∧ (∀ n, c.lookupArr "Gpr" n = ((T.gr n : ℕ) : ℂ)) ∧
+  (∀ n, c.lookupArr "Pmod" n = ((T.pr n : ℕ) : ℂ)) ∧
+    (∀ n, c.lookupArr "Gpr" n = ((T.gr n : ℕ) : ℂ)) ∧
     (∀ n, c.lookupArr "DLW" n = ((T.dw n : ℕ) : ℂ))
 
 /-- Binding a name keeps the tables. -/
@@ -66,9 +66,10 @@ theorem dwAt_app_value (F : Nat) (c : Ctx) (W I J A : SExpr) (w i j a W1 : Nat)
   have va : SExpr.evalF gDefs (F + 1) cc (.var "a") = (a : ℂ) := by
     simp [cc, evalF_var_any, Ctx.lookupVar]
   have vW1 : SExpr.evalF gDefs (F + 1) cc (.var "W1") = (W1 : ℂ) := by
-    simpa [cc, evalF_var_any, Ctx.lookupVar] using! hW1
+    simpa [cc, evalF_var_any, Ctx.lookupVar] using hW1
   have vidx := evalF_add_nat gDefs (F + 1) cc _ _ _ _
-    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ vi vW1) vj)
+    (evalF_mul_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ vi vW1) vj)
       (valN_pow _ _ _ _ _ 2 w (evalF_lit_any _ _ _ _) vw)) va
   rw [evalF_idx_any, vidx, toN_natCast]
   exact hDW _
@@ -131,7 +132,7 @@ private theorem winBitH_app_value (F : Nat) (c : Ctx) (W M J B : SExpr) (w mx j 
   have vb : SExpr.evalF gDefs F cc (.var "b") = (b : ℂ) := by
     simp [cc, evalF_var_any, Ctx.lookupVar]
   have vmm : SExpr.evalF gDefs F cc (.var "m") = (m : ℂ) := by
-    simpa [cc, evalF_var_any, Ctx.lookupVar] using! hmm
+    simpa [cc, evalF_var_any, Ctx.lookupVar] using hmm
   have vpos : SExpr.evalF gDefs F cc position = ((j * w + b : Nat) : ℂ) :=
     evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ vj vw) vb
   exact evalF_mul_nat _ _ _ _ _ _ _
@@ -171,24 +172,24 @@ theorem winProd_app_value (F : Nat) (c : Ctx) (W M J A : SExpr) (w mx j a g h N 
   have vw (f : Nat) : SExpr.evalF gDefs f cc (.var "wW") = (w : ℂ) := by
     simp [cc, evalF_var_any, Ctx.lookupVar]
   have vg (f : Nat) : SExpr.evalF gDefs f cc (.var "baseG") = (g : ℂ) := by
-    simpa [cc, evalF_var_any, Ctx.lookupVar] using! hg
+    simpa [cc, evalF_var_any, Ctx.lookupVar] using hg
   have vh (f : Nat) : SExpr.evalF gDefs f cc (.var "baseH") = (h : ℂ) := by
-    simpa [cc, evalF_var_any, Ctx.lookupVar] using! hh
+    simpa [cc, evalF_var_any, Ctx.lookupVar] using hh
   have vN (f : Nat) : SExpr.evalF gDefs f cc (.var "modN") = (N : ℂ) := by
-    simpa [cc, evalF_var_any, Ctx.lookupVar] using! hN
+    simpa [cc, evalF_var_any, Ctx.lookupVar] using hN
   have vb (b f : Nat) : SExpr.evalF gDefs f (cc.withVar "b" (b : ℂ)) (.var "b") = (b : ℂ) := by
     simp [evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   have vin (b f : Nat) (name : String) (val : Nat) (hval : cc.lookupVar name = (val : ℂ))
       (hne : name ≠ "b") :
       SExpr.evalF gDefs f (cc.withVar "b" (b : ℂ)) (.var name) = (val : ℂ) := by
     rw [evalF_var_any]
-    simpa [Ctx.withVar, Ctx.lookupVar, hne, Ne.symm hne] using! hval
+    simpa [Ctx.withVar, Ctx.lookupVar, hne, Ne.symm hne] using hval
   have cw : cc.lookupVar "wW" = (w : ℂ) := by simp [cc, Ctx.lookupVar]
   have cmx : cc.lookupVar "mxW" = (mx : ℂ) := by simp [cc, Ctx.lookupVar]
   have cj : cc.lookupVar "j" = (j : ℂ) := by simp [cc, Ctx.lookupVar]
   have ca : cc.lookupVar "a" = (a : ℂ) := by simp [cc, Ctx.lookupVar]
   have cm (b : Nat) : (cc.withVar "b" (b : ℂ)).lookupVar "m" = (m : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hm
+    simpa [cc, Ctx.withVar, Ctx.lookupVar] using hm
   have hbit (b : Nat) := gBit_app_value (F + 1) (cc.withVar "b" (b : ℂ)) (.var "a") (.var "b")
     a b (vin b _ "a" a ca (by decide)) (vb b _)
   have hsG : SExpr.evalF gDefs (F + 2) cc (selected "winBitG") = (winExpG w mx j a : ℂ) := by
@@ -254,8 +255,8 @@ theorem entryBound_iff (F : Nat) (c : Ctx) (T : Tables) (i j a W1 w mx m g h N :
     (valN_var _ _ _ _ _ hc.w1) (vi _) (valN_var _ _ _ _ _ hc.j) (valN_var _ _ _ _ _ hc.a)
     hc.W1 T.dw hc.tab.2.2
   have vs := valN_sub gDefs (F + 3) c _ _ _ 1
-    (ResourceProof.pAt_app_value (F + 1) c (.var "i") i (vi _) T.pr hc.tab.1) (evalF_lit_any _ _ _ _)
-    (by omega)
+    (ResourceProof.pAt_app_value (F + 1) c (.var "i") i (vi _) T.pr hc.tab.1)
+    (evalF_lit_any _ _ _ _) (by omega)
   exact ⟨lt_of_holds gDefs (F + 3) c _ _ _ _ vd vs, holds_lt gDefs (F + 3) c _ _ _ _ vd vs⟩
 
 theorem entryLaw_iff (F : Nat) (c : Ctx) (T : Tables) (i j a W1 w mx m g h N : Nat)
@@ -285,7 +286,7 @@ theorem entryCtx_of (c : Ctx) (T : Tables) (v : String → Nat) (hT : T.At c)
   have rest (name : String) (h1 : name ≠ "i") (h2 : name ≠ "j") (h3 : name ≠ "a") :
       (((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).withVar "a" (a : ℂ)).lookupVar name =
         (v name : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar, h1, h2, h3, Ne.symm h1, Ne.symm h2, Ne.symm h3] using! hv name
+    simpa [Ctx.withVar, Ctx.lookupVar, h1, h2, h3, Ne.symm h1, Ne.symm h2, Ne.symm h3] using hv name
   exact
     { tab := hT
       i := by simp [Ctx.withVar, Ctx.lookupVar]
@@ -308,10 +309,10 @@ theorem allEntries_at (F : Nat) (c : Ctx) (v : String → Nat)
       body := by
   have hci (name : String) (hn : name ≠ "i") :
       (c.withVar "i" (i : ℂ)).lookupVar name = (v name : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar, hn, Ne.symm hn] using! hv name
+    simpa [Ctx.withVar, Ctx.lookupVar, hn, Ne.symm hn] using hv name
   have hcj (name : String) (h1 : name ≠ "i") (h2 : name ≠ "j") :
       ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar name = (v name : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar, h1, h2, Ne.symm h1, Ne.symm h2] using! hv name
+    simpa [Ctx.withVar, Ctx.lookupVar, h1, h2, Ne.symm h1, Ne.symm h2] using hv name
   refine h i ?_ j ?_ a ?_
   · rw [valN_toN (valN_var _ _ _ _ _ (hv "P"))]; exact hi
   · rw [valN_toN (valN_var _ _ _ _ _ (hci "W1" (by decide)))]; exact hj

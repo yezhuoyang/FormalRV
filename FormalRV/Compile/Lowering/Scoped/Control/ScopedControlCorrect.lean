@@ -3,8 +3,9 @@ import FormalRV.Compile.Lowering.Scoped.Placed.PlacedControlReplay
 /-!
 # Source replay and moved decoding of scoped control
 
-This module defines `Lowered.replay`: the same accepted recursive receipt constructs source replay and exact
-moved target decoding. Nested guards use generated histories on both taken and skipped branches.
+This module defines `Lowered.replay`: the same accepted recursive receipt constructs source replay
+and exact moved target decoding. Nested guards use generated histories on both taken and skipped
+branches.
 -/
 
 namespace FormalRV.Compile.ScopedControlLowering

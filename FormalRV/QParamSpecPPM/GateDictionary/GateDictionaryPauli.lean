@@ -65,7 +65,7 @@ theorem kindFn_perm_distinct {P Q : PauliProduct} (hp : P.Perm Q)
     simp [kindFn, he, hnone]
   | some f =>
     have hf : f ∈ P := List.mem_of_find?_eq_some he
-    have hfi : f.qubit = i := by simpa using! List.find?_some he
+    have hfi : f.qubit = i := by simpa using List.find?_some he
     rw [← hfi, kindFn_of_mem_distinct P f hd hf,
       kindFn_of_mem_distinct Q f ((hp.map _).nodup_iff.mp hd) (hp.mem_iff.mp hf)]
 

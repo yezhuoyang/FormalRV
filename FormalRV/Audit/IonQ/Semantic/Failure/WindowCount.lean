@@ -290,7 +290,7 @@ theorem card_neg_add (c : ZMod (2 ^ P.nb - P.K)) (Q : Nat → Prop) [DecidablePr
     ((univ : Finset (ZMod (2 ^ P.nb - P.K))).filter (fun x ↦ Q (c - x).val)).card ≤
       ((range (2 ^ P.nb - P.K)).filter Q).card := by
   refine (card_filter_mono (Q := fun x : ZMod (2 ^ P.nb - P.K) ↦ Q ((-1) * x + c).val)
-    fun x _ h ↦ by beta_reduce; rwa [neg_one_mul, neg_add_eq_sub]).trans
+    fun x _ h ↦ by rwa [neg_one_mul, neg_add_eq_sub]).trans
     ((card_affine_le (fun d ↦ Q d.val) (-1) c (Or.inr rfl)).trans (card_val_le Q))
 
 /-- A predicate of `c + x` counted on the field is a predicate of the values. -/
@@ -298,7 +298,7 @@ theorem card_add_left (c : ZMod (2 ^ P.nb - P.K)) (Q : Nat → Prop) [DecidableP
     ((univ : Finset (ZMod (2 ^ P.nb - P.K))).filter (fun x ↦ Q (c + x).val)).card ≤
       ((range (2 ^ P.nb - P.K)).filter Q).card := by
   refine (card_filter_mono (Q := fun x : ZMod (2 ^ P.nb - P.K) ↦ Q (1 * x + c).val)
-    fun x _ h ↦ by beta_reduce; rwa [one_mul, add_comm]).trans
+    fun x _ h ↦ by rwa [one_mul, add_comm]).trans
     ((card_affine_le (fun d ↦ Q d.val) 1 c (Or.inl rfl)).trans (card_val_le Q))
 
 /-- **The window's count per accumulator point**: the sites counted on the accumulator's points,
@@ -353,7 +353,8 @@ theorem card_E2 :
     ¬ (SubOk P.nb P.kap P.K b.2.val q.2.val ∧ wrapOk P.nb P.kap P.del 0 P.K b.2.val
       (complVal P.nb P.kap P.K q.2.val))) fun q _ h ↦ by unfold E2 at h; exact h).trans
     ((card_y_fiber F.a1 F.a2 F.a3 (hPA.trans (nsPts_sub W)) (fun y ↦ ¬ (SubOk P.nb P.kap P.K
-    b.2.val y.val ∧ wrapOk P.nb P.kap P.del 0 P.K b.2.val (complVal P.nb P.kap P.K y.val)))).trans ?_)
+    b.2.val y.val ∧ wrapOk P.nb P.kap P.del 0 P.K b.2.val (complVal P.nb P.kap P.K y.val)))).trans
+      ?_)
   refine Nat.mul_le_mul_left _ ((card_val_le (fun n ↦ ¬ (SubOk P.nb P.kap P.K b.2.val n ∧
     wrapOk P.nb P.kap P.del 0 P.K b.2.val (complVal P.nb P.kap P.K n)))).trans
     (card_not_sub_wrap F ?_))
@@ -396,7 +397,7 @@ theorem card_E4 :
       (by rw [Nat.shiftRight_zero, Nat.mod_eq_of_lt hv]; omega))
   · refine (card_filter_mono (Q := fun x : ZMod (2 ^ P.nb - P.K) ↦
         2 ^ P.nb < (1 * x + -b.1).val + 2 ^ (P.nb - P.del)) fun x _ h ↦ by
-          beta_reduce; rwa [one_mul, ← sub_eq_add_neg]).trans
+          rwa [one_mul, ← sub_eq_add_neg]).trans
       ((card_affine_le (fun d ↦ 2 ^ P.nb < d.val + 2 ^ (P.nb - P.del)) 1 (-b.1)
         (Or.inl rfl)).trans ((card_val_le (fun n ↦ 2 ^ P.nb < n + 2 ^ (P.nb - P.del))).trans ?_))
     refine (card_le_card (t := Ico (2 ^ P.nb - 2 ^ (P.nb - P.del)) (2 ^ P.nb)) fun n hn ↦ ?_).trans
@@ -615,7 +616,8 @@ theorem card_E12 :
         wrapOk P.nb P.kap P.del 0 P.K b.2.val (complVal P.nb P.kap P.K (b.2 + y).val)))
           (addC a b).2) fun a _ h ↦ ?_).trans
     ((card_B_y F hPA (hPT hb) (fun y ↦ ¬ (SubOk P.nb P.kap P.K b.2.val (b.2 + y).val ∧
-        wrapOk P.nb P.kap P.del 0 P.K b.2.val (complVal P.nb P.kap P.K (b.2 + y).val)))).trans (Nat.mul_le_mul_left 3
+        wrapOk P.nb P.kap P.del 0 P.K b.2.val (complVal P.nb P.kap P.K (b.2 + y).val)))).trans
+        (Nat.mul_le_mul_left 3
       ((card_add_left b.2 (fun n ↦ ¬ (SubOk P.nb P.kap P.K b.2.val n ∧
         wrapOk P.nb P.kap P.del 0 P.K b.2.val (complVal P.nb P.kap P.K n)))).trans
         (card_not_sub_wrap F (by have := ZMod.val_lt b.2; have := N_le P; omega)))))
@@ -635,7 +637,8 @@ theorem card_E13 :
         wrapOk P.nb P.kap P.del 0 P.K b.1.val (complVal P.nb P.kap P.K (b.1 - x).val)))
           (addC a b).1) fun a _ h ↦ ?_).trans
     ((card_B_x F hPA (hPT hb) (fun x ↦ ¬ (SubOk P.nb P.kap P.K b.1.val (b.1 - x).val ∧
-        wrapOk P.nb P.kap P.del 0 P.K b.1.val (complVal P.nb P.kap P.K (b.1 - x).val)))).trans (Nat.mul_le_mul_left 2
+        wrapOk P.nb P.kap P.del 0 P.K b.1.val (complVal P.nb P.kap P.K (b.1 - x).val)))).trans
+        (Nat.mul_le_mul_left 2
       ((card_neg_add b.1 (fun n ↦ ¬ (SubOk P.nb P.kap P.K b.1.val n ∧
         wrapOk P.nb P.kap P.del 0 P.K b.1.val (complVal P.nb P.kap P.K n)))).trans
         (card_not_sub_wrap F (by have := ZMod.val_lt b.1; have := N_le P; omega)))))

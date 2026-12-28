@@ -23,15 +23,16 @@ logical's weight, so no bounded ratio relates reported and actual ancilla
 whose X-logicals have different weights (`T5d_lp39_weight_spread`); `T2a_model_is_exact` and
 `T2c_family_footprints` show the model's prediction equals the compiled count.
 
-Cain–Xu is arXiv:2603.28627; its App. C.1 sizes the surgery ancilla by the physical weight of the measured
-logical. On the surface code every logical has weight Θ(d), so a model parameterised by patches and `d`
-sees the operator weight for free; on an LP code the weight is not a function of `d`, so the
-parameterisation is wrong in kind and no multiplicative bound repairs it. Reconfigurable neutral-atom
-hardware removes the placement blindness of the surface-code study (`RoutingSpec.ancillaPerMerge` sees only
-the patch count and `d`), but the leak moves to the logical's weight rather than closing. §5 pairs
-`SyscallStudy.canonicalX_matW` (the per-round CNOT count does see the weight) with the qubit count, which
-does not, and §2.1 follows from `SyscallStudy.T3_no_conformant_spec_matches_min_rounds`, which excludes
-`⌈2d/3⌉` rounds for every conformant spec.
+Cain–Xu is arXiv:2603.28627; its App. C.1 sizes the surgery ancilla by the physical weight of the
+measured logical. On the surface code every logical has weight Θ(d), so a model parameterised by
+patches and `d` sees the operator weight for free; on an LP code the weight is not a function of
+`d`, so the parameterisation is wrong in kind and no multiplicative bound repairs it. Reconfigurable
+neutral-atom hardware removes the placement blindness of the surface-code study
+(`RoutingSpec.ancillaPerMerge` sees only the patch count and `d`), but the leak moves to the
+logical's weight rather than closing. §5 pairs `SyscallStudy.canonicalX_matW` (the per-round CNOT
+count does see the weight) with the qubit count, which does not, and §2.1 follows from
+`SyscallStudy.T3_no_conformant_spec_matches_min_rounds`, which excludes `⌈2d/3⌉` rounds for every
+conformant spec.
 -/
 
 set_option maxRecDepth 16384
@@ -481,8 +482,10 @@ distance, same single block, 2.5× spread in the quantity the paper's ancilla sy
 scales with, zero spread in the reported cost. -/
 theorem T5e_lp39_identical_footprints :
     surgeryPhysQubits (canonicalXSurgery (lp39.toQECCode 7 3) ((logicalX lp39).getD 1 []) 2 8) = 78
-    ∧ surgeryPhysQubits (canonicalXSurgery (lp39.toQECCode 7 3) ((logicalX lp39).getD 0 []) 2 8) = 78
-    ∧ surgeryPhysQubits (canonicalXSurgery (lp39.toQECCode 7 3) ((logicalX lp39).getD 6 []) 2 8) = 78 := by
+    ∧ surgeryPhysQubits (canonicalXSurgery (lp39.toQECCode 7 3) ((logicalX lp39).getD 0 []) 2 8) =
+    78
+    ∧ surgeryPhysQubits (canonicalXSurgery (lp39.toQECCode 7 3) ((logicalX lp39).getD 6 []) 2 8) =
+    78 := by
   refine ⟨?_, ?_, ?_⟩ <;> decide
 
 /-- **Control — the surface code does not show the spread.**  Every computed logical of

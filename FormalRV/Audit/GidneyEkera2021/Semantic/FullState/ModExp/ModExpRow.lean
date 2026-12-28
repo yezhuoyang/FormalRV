@@ -8,16 +8,15 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.ModExpRow
 
 This module states the words of the `gModExpIdealLoaded` row through the production value lemmas of
 `measLaChain` and `geModState`: the state after the multiplications (`meStEc`), the input and output
-words (`mePreEc`, `meQEc`, `meHI`) and the binding lists (`meBinds`, `meBindsC`). The defines the words
-read are collected in `meBuild`, and `me_ev` shows that a closed word reads the same in any table that
-agrees on them.
+words (`mePreEc`, `meQEc`, `meHI`) and the binding lists (`meBinds`, `meBindsC`). The defines the
+words read are collected in `meBuild`, and `me_ev` shows that a closed word reads the same in any
+table that agrees on them.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.ModExpRow`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gModExpIdealLoaded`: the parsed row -/
 
@@ -100,7 +99,8 @@ theorem meNR_valueC (F : Nat) (cc : Ctx)
       v _ _ (h.get "W" W), v _ _ (h.get "numMults" nM), v _ _ (h.get "numWinMul" nW)]),
     show F + 5 + 1 = F + 1 + 5 by omega]
   refine (FormalRV.Audit.GidneyEkera2021.ResourceProof.measLaChain_value (F + 1) cc _ _ _ _ _ wE wM
-    W nM nW (fun f ↦ evalF_lit_any _ _ _ _) (fun f ↦ evalF_lit_any _ _ _ _) (fun f ↦ evalF_lit_any _ _ _ _)
+    W nM nW (fun f ↦ evalF_lit_any _ _ _ _) (fun f ↦ evalF_lit_any _ _ _ _)
+    (fun f ↦ evalF_lit_any _ _ _ _)
     (fun f ↦ evalF_lit_any _ _ _ _) (fun f ↦ evalF_lit_any _ _ _ _)).trans ?_
   congr 1
   unfold FormalRV.Audit.GidneyEkera2021.ResourceProof.measLaChainN

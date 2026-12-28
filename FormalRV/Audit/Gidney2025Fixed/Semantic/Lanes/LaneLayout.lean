@@ -9,7 +9,6 @@ owner map `LaneGeo` specifies (`withOwn_some`).
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 

@@ -9,15 +9,15 @@ This module proves the first composite resource columns of the GE2021 lane (§8-
 - §8 the `gRunwayAdd` deviation, including the point that a
   pin on a call cannot witness its callee, which is why the `define` pins of §11a exist
   (`gRunwayAdd_circuit_costs_two_pieceLen_per_piece`);
-- §9 `readout`, with `regWidth` read as `⌈bits/gSep⌉·(pieceLen + 1)` (`regWidth_value`) and its column
-  `readout_R_count_parsed_holds`;
+- §9 `readout`, with `regWidth` read as `⌈bits/gSep⌉·(pieceLen + 1)` (`regWidth_value`) and its
+  column `readout_R_count_parsed_holds`;
 - §11 `gRunwayAdd`, the first composite column (`gRunwayAdd_R_count_parsed_holds`);
 - §12 `powerProduct`, the first non-constant cell (`powerProduct_R_count_parsed_holds`);
 - §13 `maskedPhaseParity`, whose parity guard charges each cell once
   (`maskedPhaseParity_R_count_parsed_holds`).
 
-Each column comes with its anti-vacuity witness and a negative control showing that the unelaborated call
-refuses to price.
+Each column comes with its anti-vacuity witness and a negative control showing that the unelaborated
+call refuses to price.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -260,7 +260,8 @@ theorem readout_R_count_parsed (dim b g p : Nat) (hbg : 1 ≤ b + g) :
   intro key val hmem
   rw [readout_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
-  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl,
+    rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
@@ -378,10 +379,11 @@ Four levels of call, and not one new rule.  `gRunwayAdd` → `relocAdder` → `r
 `relocUmaChainRev` → `cuccaroMAJ` / `cuccaroUMA`.  The whole descent is
 `Grover.cost_call_forRange_const` (three times), `Core.Ledger.elab_ite_any` (twice, for the `k = 0`
 head branch), `Grover.cost_seq` (once) and `elab_call_idM` — every one of them already in the tree,
-and every one of them already used in exactly this shape by `FormalRV/Audit/CainXu2026/Resource/Logical/Summary/ResourceProof.lean`
-§12, whose `.prog` carries the same five gadget bodies.  The bodies were measured equal, not
-assumed: §11b's `*_defines` are `rfl` against `geGadgets`, and had `GE2021.prog` drifted from
-`Arithmetic/` by so much as an argument order they would not close.
+and every one of them already used in exactly this shape by
+`FormalRV/Audit/CainXu2026/Resource/Logical/Summary/ResourceProof.lean` §12, whose `.prog` carries
+the same five gadget bodies.  The bodies were measured equal, not assumed: §11b's `*_defines` are
+`rfl` against `geGadgets`, and had `GE2021.prog` drifted from `Arithmetic/` by so much as an
+argument order they would not close.
 
 ## The fuel, measured
 
@@ -830,8 +832,8 @@ theorem gRunwayAdd_R_count_parsed (dim b g p : Nat) (hbg : 1 ≤ b + g) :
   · refine toI_of_natCast_eq (m := (b + g - 1) / g * (4 * p)) ?_
     exact runwayAdd_value dim b g p hbg "cliffRunwayAdd" "cliffRelocAdder" 4
       cliffRunwayAdd_lookup cliffRelocAdder_lookup
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', runwayAddCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', runwayAddCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial   -- qubits : not constrained by `specCostOK`
 
 /-- **The column, welded.** -/
@@ -996,9 +998,10 @@ theorem powerProduct_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     rw [hpow, hone]
     refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := { cliff := 1 })
       rfl
-      (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0 ({ t := 7, toff := 1 } : Cost)
-        (fun s => rfl) _)) ?_
-    simp only [Option.some_inj, ppCellCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
+      (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
+        ({ t := 7, toff := 1 } : Cost) (fun s => rfl) _)) ?_
+    simp only [Option.some_inj, ppCellCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq,
+      Cost.mk.injEq]
     and_intros <;> omega
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := { cliff := 1 }) rfl
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := { cliff := 1 }) rfl
@@ -1045,7 +1048,8 @@ theorem toffPP_value (dim k : Nat) :
   rw [show (64 : Nat) = 63 + 1 from rfl,
       evalF_app1_unfold "toffPP" "k" _ toffPP_lookup 63 (geCtxK dim k) (.var "k")]
   rw [evalF_var_any, look_k]
-  set c1 : Ctx := { geCtxK dim k with vars := ("k", ((k : Nat) : ℂ)) :: (geCtxK dim k).vars } with hc1
+  set c1 : Ctx := { geCtxK dim k with vars := ("k", ((k : Nat) : ℂ)) ::
+    (geCtxK dim k).vars } with hc1
   have l1 : c1.lookupVar "k" = ((k : Nat) : ℂ) := by simp [hc1, Ctx.lookupVar]
   have hA : k + 1 ≤ 2 ^ k := Nat.succ_le_of_lt Nat.lt_two_pow_self
   have hpow : SExpr.evalF geDefs 63 c1 (.pow (.lit 2) (.var "k")) = ((2 ^ k : Nat) : ℂ) :=
@@ -1062,7 +1066,8 @@ theorem cliffPP_value (dim k : Nat) :
   rw [show (64 : Nat) = 63 + 1 from rfl,
       evalF_app1_unfold "cliffPP" "k" _ cliffPP_lookup 63 (geCtxK dim k) (.var "k")]
   rw [evalF_var_any, look_k]
-  set c1 : Ctx := { geCtxK dim k with vars := ("k", ((k : Nat) : ℂ)) :: (geCtxK dim k).vars } with hc1
+  set c1 : Ctx := { geCtxK dim k with vars := ("k", ((k : Nat) : ℂ)) ::
+    (geCtxK dim k).vars } with hc1
   have l1 : c1.lookupVar "k" = ((k : Nat) : ℂ) := by simp [hc1, Ctx.lookupVar]
   exact evalF_add_nat geDefs 63 c1 _ _ k 1 (by rw [evalF_var_any]; exact l1)
     (evalF_lit_any geDefs 63 c1 1)
@@ -1120,7 +1125,8 @@ binder), and `costN?` charges its body once (`costN?_cifPar`): `CZ a b` is `.ctr
 priced `crzCost 0 = { cliff := 3 }`. So the column is `3·2^kL·2^kH` whatever the table and the
 records hold, as the parsed line says. -/
 
-/-- ℕ-level bridge: the list sum `evalF_sum_nat` returns is the `Finset` sum the cost walk builds. -/
+/-- ℕ-level bridge: the list sum `evalF_sum_nat` returns is the `Finset` sum the cost walk
+builds. -/
 theorem list_map_sum_range (n : Nat) (g : Nat → Nat) :
     ((List.range n).map g).sum = ∑ k ∈ Finset.range n, g k := by
   induction n with
@@ -1165,7 +1171,6 @@ theorem maskedPhaseParity_defines :
                   (Circ.Rz (GExpr.add (.var "ppHigh") (.var "mH")) (.lit 0))))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-set_option maxHeartbeats 1000000 in
 /-- the parsed `maskedPhaseParity` call, priced: one `CZ` per cell -/
 theorem maskedPhaseParity_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (WE kLE kHE plE phE toE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (kL kH : Nat)

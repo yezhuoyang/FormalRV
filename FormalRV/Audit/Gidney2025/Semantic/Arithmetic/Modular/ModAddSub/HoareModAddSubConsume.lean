@@ -5,15 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 /-!
 # Placed subtraction row on a finite caller superposition
 
-This module consumes the placed arithmetic leaf's coherent row on a finite caller superposition, using the
-source family at fiber amplitudes (`fiberAmp`, `sourceWriter`, `familyLabel`, `prepared_family`,
-`row_on_family`, `canonical`, `row_on_superposition`). Only the promised marginal is retained: it asserts no
-record distribution and does not invoke the lowered arithmetic channel theorem.
+This module consumes the placed arithmetic leaf's coherent row on a finite caller superposition,
+using the source family at fiber amplitudes (`fiberAmp`, `sourceWriter`, `familyLabel`,
+`prepared_family`, `row_on_family`, `canonical`, `row_on_superposition`). Only the promised marginal
+is retained: it asserts no record distribution and does not invoke the lowered arithmetic channel
+theorem.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddSubConsume
 

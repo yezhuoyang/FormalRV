@@ -122,8 +122,8 @@ theorem meas_pauli_pin (ab off ma rec : GExpr) (aenv : ArrEnv) (dim : Nat) (env 
     rw [List.foldl_map]
     exact fold_seq_denote aenv dim env 0 P _ _ (fun f _ ↦ pre_lower aenv dim env _ _)
       Circ.skip Com.cskip rfl
-  have hpost : (P.foldl (fun C f ↦ Circ.seq C (fromZBasis (wireOf ab off f) f.kind)) Circ.skip).toBaseCom
-      aenv dim env 0 = some (basisPostCom dim G) := by
+  have hpost : (P.foldl (fun C f ↦ Circ.seq C (fromZBasis (wireOf ab off f) f.kind))
+    Circ.skip).toBaseCom aenv dim env 0 = some (basisPostCom dim G) := by
     unfold basisPostCom G groundAxis
     rw [List.foldl_map]
     exact fold_seq_denote aenv dim env 0 P _ _ (fun f _ ↦ post_lower aenv dim env _ _)
@@ -135,14 +135,16 @@ theorem meas_pauli_pin (ab off ma rec : GExpr) (aenv : ArrEnv) (dim : Nat) (env 
     apply fold_seq_denote
     · intro f _; simp [Circ.toBaseCom]
     · rfl
-  have hr : (P.reverse.foldl (fun C f ↦ Circ.seq C (Circ.CX (wireOf ab off f) ma)) Circ.skip).toBaseCom
+  have hr : (P.reverse.foldl (fun C f ↦ Circ.seq C (Circ.CX (wireOf ab off f) ma))
+    Circ.skip).toBaseCom
       aenv dim env 0 = some (ladderCom dim (ma.eval env aenv) (G.map PFactor.qubit).reverse) := by
     unfold ladderCom G groundAxis
     rw [List.map_map, ← List.map_reverse, List.foldl_map]
     apply fold_seq_denote
     · intro f _; simp [Circ.toBaseCom]
     · rfl
-  refine ⟨Com.useq (basisPreCom dim G) (Com.useq (ladderCom dim (ma.eval env aenv) (G.map PFactor.qubit))
+  refine ⟨Com.useq (basisPreCom dim G)
+    (Com.useq (ladderCom dim (ma.eval env aenv) (G.map PFactor.qubit))
     (Com.useq (Com.meas (ma.eval env aenv) (Com.embedU (BaseUCom.X (rec.eval env aenv))) Com.cskip)
       (Com.useq (ladderCom dim (ma.eval env aenv) (G.map PFactor.qubit).reverse)
         (basisPostCom dim G)))), ?_, ?_⟩

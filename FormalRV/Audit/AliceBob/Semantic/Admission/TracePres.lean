@@ -25,8 +25,6 @@ The admission concerns the source and its lowering only; nothing here reads a co
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Admission
 

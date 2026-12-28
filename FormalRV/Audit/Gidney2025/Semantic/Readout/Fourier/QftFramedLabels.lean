@@ -5,16 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohStag
 /-!
 # Spectator labels of the framed `gQftMeasure` family
 
-This module defines the labels of the framed `gQftMeasure` family. A label is the retained readout label
-`lab` on the row's named wires (gradient band, data word, record band) and the spectator word `z` on every
-other wire (`labZ`). The kickback, the placed adder and the stage move only named wires (`FramesIn`), so the
-retained trip identity (`trip_labels`) and stage identities (`update_stage_*`) hold on every spectator
-(`trip_labZ`, `stage_labZ`).
+This module defines the labels of the framed `gQftMeasure` family. A label is the retained readout
+label `lab` on the row's named wires (gradient band, data word, record band) and the spectator word
+`z` on every other wire (`labZ`). The kickback, the placed adder and the stage move only named wires
+(`FramesIn`), so the retained trip identity (`trip_labels`) and stage identities (`update_stage_*`)
+hold on every spectator (`trip_labZ`, `stage_labZ`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.QftMeasureFramed
 
@@ -62,7 +60,8 @@ theorem lab_high (Q : Inst) (G : Geo Q) (sd sr x k i : Nat) (hsr : sr ≤ Q.w) (
     lab Q sd sr x k i = false := by
   have := G.grad_sep; have := G.base_cb; have := G.cb_dim
   unfold lab
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_right (by omega)]
 
 /-- a map that leaves every wire of `P` alone keeps a label false above the register -/
 theorem writeAll_high (Q : Inst) (z : Nat) (L : Nat → Bool) (hL : ∀ i, Q.dim ≤ i → L i = false)

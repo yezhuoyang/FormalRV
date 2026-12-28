@@ -11,8 +11,6 @@ open TranslationValidation (GroundFactor)
 open ExactCodeEncoder SignedPauliMatrix EncodingIsometry
 
 set_option Elab.async false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 8000000
 
 abbrev code : CodeBlock := CodeInterpretation.fiveQubit
 def place : AddressedPauliMatrix.Placement := fun _ index ↦ index

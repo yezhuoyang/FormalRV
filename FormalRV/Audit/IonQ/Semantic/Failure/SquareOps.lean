@@ -86,7 +86,7 @@ theorem wrapS_inj {w t X T1 T2 : Nat} (h1 : T1 < 2 ^ (t + w)) (h2 : T2 < 2 ^ (t 
   unfold wrapS at h
   have hlo : T1 % 2 ^ t = T2 % 2 ^ t := by
     have := congrArg (· % 2 ^ t) h
-    simpa only [Nat.add_mul_mod_self_left, Nat.mod_mod] using! this
+    simpa only [Nat.add_mul_mod_self_left, Nat.mod_mod] using this
   have hhi : (X % 2 ^ w + T1 / 2 ^ t) % 2 ^ w = (X % 2 ^ w + T2 / 2 ^ t) % 2 ^ w := by
     rw [hlo] at h
     have := Nat.add_left_cancel h
@@ -206,7 +206,8 @@ theorem card_not_wrapSubExact {w kap t K X : Nat} (hk : kap ≤ t + w) (hK : K �
         · exact Or.inr (Or.inr ⟨hV, ha, hc, h⟩)
         · exact Or.inl (Or.inr ⟨hV, ha, hc⟩)
       · exact Or.inl (Or.inl (Or.inl ⟨hV, ha⟩))
-  have hCinj : Set.InjOn (fun V ↦ wrapS w t X (C V)) ((range N).filter (fun V ↦ A V) : Set Nat) := by
+  have hCinj : Set.InjOn (fun V ↦ wrapS w t X (C V))
+    ((range N).filter (fun V ↦ A V) : Set Nat) := by
     intro a ha b hb h
     simp only [mem_coe, mem_filter, mem_range, hA] at ha hb
     have := wrapS_inj (show C a < 2 ^ (t + w) by simp only [hC]; omega)
@@ -219,8 +220,8 @@ theorem card_not_wrapSubExact {w kap t K X : Nat} (hk : kap ≤ t + w) (hK : K �
     simp only [mem_filter, mem_range, hA, mem_Ico, id] at hV ⊢; omega
   have b2 : ((range N).filter (fun V ↦ ¬ (V % 2 ^ kap + K < 2 ^ kap))).card ≤
       K * 2 ^ (t + w - kap) := by
-    refine (card_le_of_inj_window (f := id) (M := t + w) (m := kap) (B := Ico (2 ^ kap - K) (2 ^ kap))
-      hk (fun V hV ↦ ?_) (fun a _ b _ h ↦ h)).trans ?_
+    refine (card_le_of_inj_window (f := id) (M := t + w) (m := kap)
+      (B := Ico (2 ^ kap - K) (2 ^ kap)) hk (fun V hV ↦ ?_) (fun a _ b _ h ↦ h)).trans ?_
     · simp only [mem_filter, mem_range, mem_Ico, id] at hV ⊢
       exact ⟨hV.1, by omega, Nat.mod_lt _ (by positivity)⟩
     · rw [Nat.card_Ico]; exact Nat.mul_le_mul_right _ (by omega)

@@ -5,15 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.LoopRow.HoareL
 /-!
 # The fourth loop on the unit's master label
 
-This module covers the fourth loop on labels: at a label's canonical member `canon4` (its word, the rail-1
-residue word, the rail-1 accumulator word) the loop's member label is the unit's master label with the
-accumulator word replaced (`l4_lab`), so the loop admits the master label and moves it to the master label
-holding the loop's new accumulator.
+This module covers the fourth loop on labels: at a label's canonical member `canon4` (its word, the
+rail-1 residue word, the rail-1 accumulator word) the loop's member label is the unit's master label
+with the accumulator word replaced (`l4_lab`), so the loop admits the master label and moves it to
+the master label holding the loop's new accumulator.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
@@ -53,11 +51,13 @@ section l4
 variable (v w : String → Nat) (W : List Nat) (h : OPGeo v) (R : L4Rel v w W) (z y d : Nat)
 include h R
 
-theorem l4_bands : v "cb" ≤ cb3 v ∧ cb3 v ≤ cb4 v ∧ cb4 v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb" + pW v := by
+theorem l4_bands : v "cb" ≤ cb3 v ∧ cb3 v ≤ cb4 v ∧ cb4 v + HoareUnloop3RecordSource.fourthWidth v ≤
+    v "cb" + pW v := by
   unfold cb4 cb3 cb2 pW; omega
 
 /-- the third loop's records lie above the workspace, off the fourth loop's record band -/
-theorem l4_wtop (q : Nat) (hq : q ∈ W) : v "top" ≤ q ∧ ¬ (cb4 v ≤ q ∧ q < cb4 v + HoareUnloop3RecordSource.fourthWidth v) := by
+theorem l4_wtop (q : Nat) (hq : q ∈ W) :
+    v "top" ≤ q ∧ ¬ (cb4 v ≤ q ∧ q < cb4 v + HoareUnloop3RecordSource.fourthWidth v) := by
   have := h.top_cb; have hr := rb_ge' v h; have hb := one_prime_band v h
   have hc := l4_bands v w W h R
   rcases R.wpos q hq with h1 | h1 <;> omega
@@ -115,7 +115,8 @@ theorem l4_lab (e py k A : Nat) (hpy : py < 2 ^ (v "ell" + 1)) (q : Nat) (hq : q
   have := h.help_addr; have := h.addr_top; have := h.top_cb; have := h.rb_top
   have hrb := rb_ge' v h; have hb := one_prime_band v h; have hc := l4_bands v w W h R
   have := R.res_pad; have := R.addr_pp; have := R.pp_top
-  have hstep : stepSize w ≤ HoareUnloop3RecordSource.fourthWidth v := R.band ▸ Nat.le_mul_of_pos_left _ R.W4pos
+  have hstep : stepSize w ≤ HoareUnloop3RecordSource.fourthWidth v :=
+    R.band ▸ Nat.le_mul_of_pos_left _ R.W4pos
   have p2 := Nat.two_pow_pos (w "w4")
   rw [canon4_res v w W h R z y d e py k hpy]
   set f := oneLab v W z y d e py k with hf

@@ -3,15 +3,15 @@ import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecGates
 /-!
 # Decoded lookup: `decQROMWrite`, one table row per flag
 
-This module treats `decQROMWrite`, which XORs each table row into the position wires under its flag. It
-defines the parsed write cell `wrCell`, proves that one table row lowers to GE2021's leaf cells under its
-flag (`wrRow_lower`) and that the parsed call lowers to `wrCom` (`wr_lower`), and shows that the lowered
-write acts as the fold of its rows' word maps `wrStep` (`wr_pairAction`). On the states it proves
-`wr_state`: after the levels, the write leaves the address's entry under the control.
+This module treats `decQROMWrite`, which XORs each table row into the position wires under its flag.
+It defines the parsed write cell `wrCell`, proves that one table row lowers to GE2021's leaf cells
+under its flag (`wrRow_lower`) and that the parsed call lowers to `wrCom` (`wr_lower`), and shows
+that the lowered write acts as the fold of its rows' word maps `wrStep` (`wr_pairAction`). On the
+states it proves `wr_state`: after the levels, the write leaves the address's entry under the
+control.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `decQROMWrite`: the table, one row per flag
 

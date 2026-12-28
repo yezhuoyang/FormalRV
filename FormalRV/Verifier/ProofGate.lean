@@ -3,12 +3,13 @@ import Lean
 /-!
 # The `#verify_clean` proof gate
 
-`#verify_clean foo` succeeds exactly when `foo` is proved from the standard axioms in `allowedAxioms`
-(`propext`, `Classical.choice`, `Quot.sound`), and otherwise fails the build. It reads the transitive
-axiom set of the declaration, so a proof that uses `sorry` or another axiom is rejected.
+`#verify_clean foo` succeeds exactly when `foo` is proved from the standard axioms in
+`allowedAxioms` (`propext`, `Classical.choice`, `Quot.sound`), and otherwise fails the build. It
+reads the transitive axiom set of the declaration, so a proof that uses `sorry` or another axiom is
+rejected.
 
-In the editor an accepted declaration is reported with the axioms it uses. A build prints nothing for an
-accepted declaration unless `verify_clean.verbose` is set.
+In the editor an accepted declaration is reported with the axioms it uses. A build prints nothing
+for an accepted declaration unless `verify_clean.verbose` is set.
 
 `FormalRVTest/Verifier/ProofGate.lean` tests the gate. The claims it must reject are an axiom and a
 `sorry`, so the test is outside the library.
@@ -18,8 +19,8 @@ open Lean Elab Command
 
 namespace FormalRV.Verifier
 
-/-- The axioms a proof may depend on: the three standard ones. Every other axiom is rejected: `sorryAx`,
-    an axiom of the project, and the axiom that each `native_decide` adds. -/
+/-- The axioms a proof may depend on: the three standard ones. Every other axiom is rejected:
+    `sorryAx`, an axiom of the project, and the axiom that each `native_decide` adds. -/
 def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
 register_option verify_clean.verbose : Bool := {
@@ -38,7 +39,8 @@ def reportPassed (message : MessageData) : CommandElabM Unit := do
   if Elab.inServer.get options || verify_clean.verbose.get options then
     logInfo message
 
-/-- `#verify_clean foo` succeeds when `foo` depends only on `allowedAxioms`, and is an error otherwise. -/
+/-- `#verify_clean foo` succeeds when `foo` depends only on `allowedAxioms`, and is an error
+otherwise. -/
 elab "#verify_clean " name:ident : command => do
   let declName ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo name
   let (axioms, disallowed) ← axiomsOf declName
@@ -47,8 +49,8 @@ elab "#verify_clean " name:ident : command => do
       A proof may rest only on {allowedAxioms}: no `sorry` and no other axiom."
   reportPassed m!"✓ verifier accepts `{declName}` (axioms: {axioms.toList})"
 
-/-- `#verify_rejects foo` is the dual check, for testing the gate: it succeeds when `#verify_clean foo`
-    would be an error, and is an error when `foo` is clean. -/
+/-- `#verify_rejects foo` is the dual check, for testing the gate: it succeeds when
+    `#verify_clean foo` would be an error, and is an error when `foo` is clean. -/
 elab "#verify_rejects " name:ident : command => do
   let declName ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo name
   let (_, disallowed) ← axiomsOf declName

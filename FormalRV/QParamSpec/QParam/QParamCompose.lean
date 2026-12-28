@@ -6,19 +6,19 @@ import FormalRV.QParamSpec.Basis.CostAlgebra
 /-!
 # Structural rules of the spec resource judgment
 
-This module states the resource judgment `SpecCost`, which says a circuit's cost meets a parsed block's
-`resource` column, and its structural rules, so that the cost of a composite follows from its parts
-without a new theorem per case. The side conditions are relations between parsed blocks (`ResourceSum`,
-`ResourceScale`, `ResourceSumOver`), and the rules are `SpecCost.seq`, `SpecCost.unrollAscSum`,
-`SpecCost.unrollAsc`, `SpecCost.conseq` and `SpecCost.seqAdd`; `SpecCost.det` shows that a complete block
-pins its cost. It also gives the semantic sequence rules `SpecTriple.seqBlind`, `SpecTriple.seqFull` and
-`SpecTriple.seqWriter`, and a frame lemma (`frame_of_commuting_replacement`), with negative controls
-throughout.
+This module states the resource judgment `SpecCost`, which says a circuit's cost meets a parsed
+block's `resource` column, and its structural rules, so that the cost of a composite follows from
+its parts without a new theorem per case. The side conditions are relations between parsed blocks
+(`ResourceSum`, `ResourceScale`, `ResourceSumOver`), and the rules are `SpecCost.seq`,
+`SpecCost.unrollAscSum`, `SpecCost.unrollAsc`, `SpecCost.conseq` and `SpecCost.seqAdd`;
+`SpecCost.det` shows that a complete block pins its cost. It also gives the semantic sequence rules
+`SpecTriple.seqBlind`, `SpecTriple.seqFull` and `SpecTriple.seqWriter`, and a frame lemma
+(`frame_of_commuting_replacement`), with negative controls throughout.
 
 The judgment welds the circuit to the block: `SpecCost env aenv circ b de fuel c` is
-`∃ cost, Circ.cost? env aenv circ = some cost ∧ specCostOK b de fuel c cost`. `specCostOK` takes a bare
-`Cost` and never mentions a circuit, so without the witness the judgment would only say that the block
-evaluates to some numbers and would compose vacuously.
+`∃ cost, Circ.cost? env aenv circ = some cost ∧ specCostOK b de fuel c cost`. `specCostOK` takes a
+bare `Cost` and never mentions a circuit, so without the witness the judgment would only say that
+the block evaluates to some numbers and would compose vacuously.
 
 ## The rules and their Hoare analogues
 
@@ -134,14 +134,16 @@ four different value functions in one application. -/
 
 A `Ctx` prepend, not a syntactic substitution: the callee's parameters shadow the caller's
 bindings of the same name and the caller's other bindings stay visible underneath
-(`SExpr.evalF` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`).  Named here because a lane must be able to state its `hbd`/`hbo`
-hypotheses in it. -/
-noncomputable def calleeCtx (de : DefEnv) (f : Nat) (c : Ctx) (d : Defn) (args : List SExpr) : Ctx :=
+(`SExpr.evalF` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`).  Named here because a lane must be
+able to state its `hbd`/`hbo` hypotheses in it. -/
+noncomputable def calleeCtx (de : DefEnv) (f : Nat) (c : Ctx) (d : Defn) (args : List SExpr) :
+    Ctx :=
   { c with vars := (d.params.zip (args.map (fun a => SExpr.evalF de f c a))) ++ c.vars }
 
-/-- the `List`→`Finset` bridge for the answer shape `evalF_sum_nat` hands back.  `FormalRV/QParamSpec/Basis/Rail.lean`'s
-    `foldl_range_add_eq_sum` is the fold form of the same bridge and lives downstream of this file,
-    so it cannot be reused here; this is the `map`/`sum` form, four lines, not a second rail. -/
+/-- the `List`→`Finset` bridge for the answer shape `evalF_sum_nat` hands back.
+    `FormalRV/QParamSpec/Basis/Rail.lean`'s `foldl_range_add_eq_sum` is the fold form of the same
+    bridge and lives downstream of this file, so it cannot be reused here; this is the `map`/`sum`
+    form, four lines, not a second rail. -/
 theorem sum_map_range_eq_finset_sum (g : Nat → Nat) : ∀ n : Nat,
     ((List.range n).map g).sum = ∑ i ∈ Finset.range n, g i := by
   intro n
@@ -244,7 +246,7 @@ theorem SpecCost.seq {env : VarEnv} {aenv : ArrEnv} {p q : Circ} {B1 B2 B : Spec
     simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq] at e1 e2 ⊢ <;>
     first
       | trivial
-      | (push_cast; push_cast at e1 e2 hsum; omega)
+      | (push_cast; omega)
 
 /-- The ℕ→ℤ cast commutes with a `Finset.range` sum — spent once per key by the loop rule below. -/
 private theorem cast_sum_congr {m : Nat} {f : Nat → Nat} {z : Nat → ℤ}
@@ -323,8 +325,8 @@ measReverse`) needs a block for the middle — which does not exist, because onl
 blocks.  Adding a `seq3` rule would be exactly the per-arity redundancy this file removes.
 
 The fix is a block-former, not a rule.  `SpecBlock.addRes` builds the summed line, so
-`ResourceSum B1 B2 (SpecBlock.addRes B1 B2)` holds by construction and `seq` chains to any arity.  The lane
-then uses `conseq` once, against its own parsed block.
+`ResourceSum B1 B2 (SpecBlock.addRes B1 B2)` holds by construction and `seq` chains to any arity.
+The lane then uses `conseq` once, against its own parsed block.
 
 And it needs an integrality side condition, which is real: `toI` is `⌊·.re⌋`, and
 `⌊x + y⌋ ≠ ⌊x⌋ + ⌊y⌋` in general.  Every shipped `resource` expression is ℕ-valued, so the condition
@@ -345,7 +347,8 @@ theorem toI_add_of_int {x y : ℂ} {a b : ℤ} (hx : x = (a : ℂ)) (hy : y = (b
   simp only [toI, Complex.intCast_re, Int.floor_intCast]
 
 /-- Every variable a ctx binds reads as an integer.  Unbound names need no clause: `lookupVar`
-    returns `0` for them (`lookupVar` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`), which is integral. -/
+    returns `0` for them (`lookupVar` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`), which is
+    integral. -/
 def CtxIntegral (c : Ctx) : Prop := ∀ p ∈ c.vars, ∃ z : ℤ, p.2 = (z : ℂ)
 
 theorem lookupVar_integral {c : Ctx} (hc : CtxIntegral c) (s : String) :
@@ -353,7 +356,7 @@ theorem lookupVar_integral {c : Ctx} (hc : CtxIntegral c) (s : String) :
   unfold Ctx.lookupVar
   cases h : (c.vars.find? (fun p => p.1 == s)) with
   | none => exact ⟨0, by simp⟩
-  | some p => obtain ⟨z, hz⟩ := hc p (List.mem_of_find?_eq_some h); exact ⟨z, by simpa using! hz⟩
+  | some p => obtain ⟨z, hz⟩ := hc p (List.mem_of_find?_eq_some h); exact ⟨z, by simpa using hz⟩
 
 /-- **The syntactic discharger for integrality.**
 
@@ -394,7 +397,7 @@ theorem integral_of_intArith {de : DefEnv} {f : Nat} {c : Ctx} (hc : CtxIntegral
   | .lit n, _ => ⟨(n : ℤ), by rw [evalF_lit_any]; push_cast; ring⟩
   | .var v, _ => by rw [evalF_var_any]; exact lookupVar_integral hc v
   | .neg a, h => by
-      obtain ⟨z, hz⟩ := integral_of_intArith hc a (by simpa [SExpr.intArith] using! h)
+      obtain ⟨z, hz⟩ := integral_of_intArith hc a (by simpa [SExpr.intArith] using h)
       exact ⟨-z, by rw [evalF_neg_any, hz]; push_cast; ring⟩
   | .add a b, h => by
       simp only [SExpr.intArith, Bool.and_eq_true] at h
@@ -469,7 +472,7 @@ theorem resourceIntegral_of_syntax {de : DefEnv} {f : Nat} {c : Ctx} {b : SpecBl
   intro k v hmem
   refine integral_of_intArith hc v ?_
   have := (List.all_eq_true.mp h) (k, v) hmem
-  simpa using! this
+  simpa using this
 
 /-- **The summed block.**  Keys of `B1`, each paired with `B1`'s expression plus `B2`'s for the
     same key.  A key `B2` does not carry is dropped — so `addRes` is total and needs no
@@ -486,11 +489,11 @@ theorem resourceIntegral_addRes {de : DefEnv} {f : Nat} {c : Ctx} {B1 B2 : SpecB
   simp only [SpecBlock.addRes, List.mem_filterMap, Option.map_eq_some_iff] at hmem
   obtain ⟨p, hp, q, hq, hpq⟩ := hmem
   obtain ⟨rfl, rfl⟩ : k = p.1 ∧ v = SExpr.add p.2 q.2 := by
-    simpa [Prod.ext_iff] using! hpq.symm
-  have hqk : q.1 = p.1 := by simpa using! List.find?_some hq
+    simpa [Prod.ext_iff] using hpq.symm
+  have hqk : q.1 = p.1 := by simpa using List.find?_some hq
   have hq2 : (p.1, q.2) ∈ B2.resource := by
-    rw [← hqk]; simpa using! List.mem_of_find?_eq_some hq
-  obtain ⟨a, ha⟩ := h1 p.1 p.2 (by simpa using! hp)
+    rw [← hqk]; simpa using List.mem_of_find?_eq_some hq
+  obtain ⟨a, ha⟩ := h1 p.1 p.2 (by simpa using hp)
   obtain ⟨b, hb⟩ := h2 p.1 q.2 hq2
   exact ⟨a + b, by rw [evalF_add_any, ha, hb]; push_cast; ring⟩
 
@@ -503,14 +506,14 @@ theorem resourceSum_addRes {de : DefEnv} {fuel : Nat} {c : Ctx} {B1 B2 : SpecBlo
   simp only [SpecBlock.addRes, List.mem_filterMap, Option.map_eq_some_iff] at hmem
   obtain ⟨p, hp, q, hq, hpq⟩ := hmem
   obtain ⟨rfl, rfl⟩ : k = p.1 ∧ v = SExpr.add p.2 q.2 := by
-    simpa [Prod.ext_iff] using! hpq.symm
+    simpa [Prod.ext_iff] using hpq.symm
   have hqmem : q ∈ B2.resource := List.mem_of_find?_eq_some hq
-  have hqk : q.1 = p.1 := by simpa using! List.find?_some hq
-  have hq2 : (p.1, q.2) ∈ B2.resource := by rw [← hqk]; simpa using! hqmem
-  refine ⟨p.2, q.2, by simpa using! hp, hq2, ?_⟩
-  obtain ⟨a, ha⟩ := h1 p.1 p.2 (by simpa using! hp)
+  have hqk : q.1 = p.1 := by simpa using List.find?_some hq
+  have hq2 : (p.1, q.2) ∈ B2.resource := by rw [← hqk]; simpa using hqmem
+  refine ⟨p.2, q.2, by simpa using hp, hq2, ?_⟩
+  obtain ⟨a, ha⟩ := h1 p.1 p.2 (by simpa using hp)
   obtain ⟨b, hb⟩ := h2 p.1 q.2 hq2
-  simpa only [evalF_add_any] using! toI_add_of_int ha hb
+  simpa only [evalF_add_any] using toI_add_of_int ha hb
 
 /-- **The N-ary sequence rule.**  `seq` against the block-former: the composite's block is
     built, so a chain of any length needs no intermediate obligation and no per-step arithmetic.
@@ -768,7 +771,7 @@ theorem resourceSumOver_rejects_a_wrong_total (de : DefEnv) :
   -- Name the detector: the clause really reached is `(4 : ℤ) = 0 + 1 + 2`, i.e. the sum of the
   --   three trips' values — not a membership failure, not a shape mismatch.
   have hfired : ((4 : Nat) : ℤ) = ∑ i ∈ Finset.range 3, ((i : Nat) : ℤ) := by
-    simpa [toI_natCast] using! heq
+    simpa [toI_natCast] using heq
   rw [show ∑ i ∈ Finset.range 3, ((i : Nat) : ℤ) = 3 from by decide] at hfired
   omega
 
@@ -797,11 +800,12 @@ theorem resourceScale_cannot_reach_a_moving_cell (de : DefEnv) :
 
 /-- **Negative control 3 — why `SpecCost`'s `∃` is load-bearing.**
 
-`Circ.cost?` is `none` on any surviving `.call` (`Circ.costSymN` in `FormalRV/Shor/Program/CostSym.lean`), so a `∀`-shaped
-resource judgment would be satisfied by a program that refuses to price — vacuously, and green.
-`SpecCost` is `∃ cost, cost? = some cost ∧ …`, so the refusal propagates: an unelaborated `gLoop2Step`
-call satisfies no block at all, whatever that block says.  ⇒ every Σ-fold column must be stated on
-the elaborated circuit, and `SpecCost.unrollAscSum`'s `hcell` is where that is checked. -/
+`Circ.cost?` is `none` on any surviving `.call` (`Circ.costSymN` in
+`FormalRV/Shor/Program/CostSym.lean`), so a `∀`-shaped resource judgment would be satisfied by a
+program that refuses to price — vacuously, and green. `SpecCost` is `∃ cost, cost? = some cost ∧ …`,
+so the refusal propagates: an unelaborated `gLoop2Step` call satisfies no block at all, whatever
+that block says.  ⇒ every Σ-fold column must be stated on the elaborated circuit, and
+`SpecCost.unrollAscSum`'s `hcell` is where that is checked. -/
 theorem unelaborated_call_refuses_to_price (env : VarEnv) (aenv : ArrEnv) :
     Circ.cost? env aenv (Circ.call "gLoop2Step" [.lit 5] MapExpr.idM) = none := rfl
 
@@ -995,10 +999,10 @@ theorem seqBlind_hblind_is_satisfiable (de : DefEnv) (fuel : Nat) (dim : Nat) (m
 /-- **The writer branch's sequence rule — the one `SpecTriple.seq` cannot cover.**
 
 **`SpecTriple.seq` refuses a bare-writer `ensures`, and that refusal is correct.**
-`satisfiesWriter` is `P * ρ * Pᴴ = ρ` (`FormalRV/QParamSpec/QParam/QParamMeaning.lean`) — a statement about support, not an
-equation pinning a state.  Many densities satisfy it.  `specTriple` hands the second triple one
-fixed input (`toVec pre * (toVec pre)ᴴ`), so a postcondition that does not determine a state cannot
-be chained through it.  Weakening `hket` would make that rule false.
+`satisfiesWriter` is `P * ρ * Pᴴ = ρ` (`FormalRV/QParamSpec/QParam/QParamMeaning.lean`) — a
+statement about support, not an equation pinning a state.  Many densities satisfy it.  `specTriple`
+hands the second triple one fixed input (`toVec pre * (toVec pre)ᴴ`), so a postcondition that does
+not determine a state cannot be chained through it.  Weakening `hket` would make that rule false.
 
 **And the restriction is real, not a modelling artefact.**  Grover's `ensures` returns the qubit
 band `[0, rec+n)` to `|0…0⟩` while the record band above it holds the measurement outcomes — so the
@@ -1074,7 +1078,8 @@ operator fact the lane usually already has, in the shape
 
 i.e. "on `P`'s eigenspace this gate is a simpler gate, and the simpler gate leaves `P` alone".
 
-**This is exactly DJ's kickback.**  `cnot_minusProj` (`FormalRV/Examples/DJ/GadgetSpec/KickbackAndReadOff.lean`) is
+**This is exactly DJ's kickback.**  `cnot_minusProj`
+(`FormalRV/Examples/DJ/GadgetSpec/KickbackAndReadOff.lean`) is
 `CNOT b c · minusProj c = Z b · minusProj c`, and `pad_comm_minusProj` (`:1844`) commutes that `Z`
 past the projector because `b ≠ c`.  So DJ's oracle preserves `|−⟩` on its target wire without the
 2ⁿ-term state expansion its proof is built to avoid.
@@ -1112,7 +1117,7 @@ theorem frame_of_commuting_replacement {dim : Nat} (P U V ρ : Square dim)
     _ = (V * P) * ρ * (V * P)ᴴ := by
           have : ((V * P)ᴴ * P) = (V * P)ᴴ := by
             have := congrArg Matrix.conjTranspose hPVP
-            simpa [Matrix.conjTranspose_mul, hPh, Matrix.mul_assoc] using! this
+            simpa [Matrix.conjTranspose_mul, hPh, Matrix.mul_assoc] using this
           rw [this]
 
 /-- **The fold rule — a band survives a whole chain if it survives each cell.**
@@ -1139,7 +1144,7 @@ theorem foldl_useq_preserves {dim : Nat} (P : Square dim) (g : Nat → BaseCom d
         = c_eval (L.foldl (fun a k => Com.useq a (g k)) acc) ρ := by
   intro L
   induction L with
-  | nil => intro _ acc ρ h; simpa using! h
+  | nil => intro _ acc ρ h; simpa using h
   | cons k t ih =>
       intro hstep acc ρ h
       -- one cell, then the rest from the extended accumulator

@@ -6,17 +6,15 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Adders
 
 This module bridges the source's recursive `bitAnd` (`parsed_definition`) to the numerical word
 `BasisRail.andNN`, whose bit properties already exist; only the source evaluator's differently named
-recursion needs the bridge (`value_at`, `value_mod`), with explicit fuel. It then evaluates the exact
-coefficient in `ventCorrectAt`: `vent_exponent_value` shows that the exponent is the source's
-`popCountBelow(width, bitAnd(width,mr,y))`, and `vent_phase_matches_source` gives the maintained vector
-action with precisely the coefficient written by the parsed row. The module retains the vector phase and
-does not infer a coherent feed-forward channel from a basis row; records are explicitly assigned by
-`vcIn`.
+recursion needs the bridge (`value_at`, `value_mod`), with explicit fuel. It then evaluates the
+exact coefficient in `ventCorrectAt`: `vent_exponent_value` shows that the exponent is the source's
+`popCountBelow(width, bitAnd(width,mr,y))`, and `vent_phase_matches_source` gives the maintained
+vector action with precisely the coefficient written by the parsed row. The module retains the
+vector phase and does not infer a coherent feed-forward channel from a basis row; records are
+explicitly assigned by `vcIn`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.BitAndValue
 
@@ -81,7 +79,7 @@ theorem value_at (x y : Nat) : ∀ (n F : Nat) (c : Ctx) (N X Y : SExpr),
       have vy (f) : SExpr.evalF gDefs f cc (.var "y") = (y : ℂ) :=
         valN_var _ _ _ _ _ rfl
       have vp (f) : SExpr.evalF gDefs f cc (.sub (.var "n") (.lit 1)) = (k : ℂ) := by
-        simpa using! valN_sub gDefs f cc (.var "n") (.lit 1) (k + 1) 1
+        simpa using valN_sub gDefs f cc (.var "n") (.lit 1) (k + 1) 1
           (vn f) (evalF_lit_any _ _ _ _) (by omega)
       have hrec := ih F cc (.sub (.var "n") (.lit 1)) (.var "x") (.var "y")
         (vp _) (vx _) (vy _)

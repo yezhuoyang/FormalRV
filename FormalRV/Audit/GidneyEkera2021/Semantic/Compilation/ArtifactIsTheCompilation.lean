@@ -17,9 +17,9 @@ the loop pitch from the verified interval analysis, and selection with the windo
 and `S-ACCX-OPEN` (`compileKW false .autoOpen`, `docs/design/CCZ_SELECTION_PASS.md` §8 and §8.16):
 every Toffoli window `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)` is one teleportation through a
 `|AutoCCZ>` state (9 sites, 18 records), and so is the open window without its closing `Q(Z_t)`
-(Cuccaro's `UMA`, whose CX on the target merged it away), followed by `Q(−Z_t)`.  `printed` is the printer's view of a term
-(verified normal form of every index, one flat `App` chain).  Both equations are checked by the
-kernel (`qppm_kernel_rfl`), with no `native_decide`.
+(Cuccaro's `UMA`, whose CX on the target merged it away), followed by `Q(−Z_t)`.  `printed` is the
+printer's view of a term (verified normal form of every index, one flat `App` chain).  Both
+equations are checked by the kernel (`qppm_kernel_rfl`), with no `native_decide`.
 
 What this buys, and what it does not:
 * Every one of the 45 gadget bodies and the program body is exactly what the verified rules

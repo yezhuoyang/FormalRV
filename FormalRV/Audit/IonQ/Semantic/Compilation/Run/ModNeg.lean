@@ -22,7 +22,6 @@ released by measurement.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -290,7 +289,6 @@ theorem ladderRel (d : Nat) (env : VarEnv) (args : List GExpr) (x : GExpr)
     rw [hword, upd_seg_out o1, h1, ← ho]
     exact seg_grow_up
 
-set_option maxHeartbeats 2000000 in
 /-- **`iqAndLadderReleaseAt(n, tau, cb, bB, cB)` on words**, called on the caller's wires.  From
 a ladder that holds the ANDs of the register's top bits as they are now, every ladder wire is
 released into its record: the ladder is left clear, the records hold the outcomes, and the
@@ -398,7 +396,6 @@ theorem andLadderRelease_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : 
           (seg (cB + n - tau) (1 + kk) (fun _ ↦ false) g))
         (pow_zero _) rfl (tau - 3) (fun k _ ↦ pow_succ _ _) (fun kk hkk ↦ ?_)).congr Iff.rfl
         (fun _ ↦ rfl) (fun _ ↦ hconvL) rfl
-      beta_reduce
       refine ladderRel ae dim tape d _ _ _ cb (cB + n - tau) (1 + kk) (cb + (1 + kk))
         (cB + n - tau + (1 + kk)) (cB + n - tau + (1 + kk) + 1) (bB + n - tau + (1 + kk))
         (fun k ↦ tape (pos + 2 * k)) g ?_ rfl ?_ rfl (by omega) (by omega) (by omega) (by omega)
@@ -486,7 +483,6 @@ theorem eqLow_inv (a b : Bool) : (!(xor (!(xor a b)) b)) = a := by
 theorem xor_cancel_right (a b c : Bool) : xor (xor a c) (xor b c) = xor a b := by
   cases a <;> cases b <;> cases c <;> rfl
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqModNegAt(n, kap, tau, K, cb, aB, bB, cB)` on words**, called on the caller's wires.
 The register `T` on `[bB, bB + n)` becomes `negVal n kap tau K T`; the carries are clear before
 and after and the `kap + tau − 2` records hold the outcomes of the complement and of the

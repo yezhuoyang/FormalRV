@@ -145,7 +145,8 @@ theorem separated_slots_are_accepted :
 def slotE (row w : IdxExpr) (i : IdxExpr) : RegionE := .rect row (.mul i w) w
 
 /-- **The syntax evaluates to the semantic slot.**  So every theorem above transfers to the
-compiled program, and the compiler can emit `alloc (slotE ..)` knowing the board stays well formed. -/
+compiled program, and the compiler can emit `alloc (slotE ..)` knowing the board stays well
+formed. -/
 theorem evalRegion_slotE (env : String → Nat) (row w i : IdxExpr) :
     evalRegion env (slotE row w i)
       = rowCells (row.eval env) (i.eval env * w.eval env) (w.eval env) := rfl

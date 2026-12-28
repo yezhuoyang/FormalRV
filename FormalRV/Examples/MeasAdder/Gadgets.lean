@@ -7,15 +7,15 @@ import FormalRV.QParamSpec.QParam.QParamCompose
 /-!
 # Parsed per-gadget cost specs of the measured adder and their composition
 
-This module binds the `resource` blocks of the eleven gadgets of `MeasAdderLegacy.spec` as Lean constants
-(`addMeasuredReq`, `forwardReq`, ..., `firstRevReq`) and proves that each parsed block evaluates to its
-named cost (`first_R_count_parsed`, ..., `addMeasured_R_count_parsed`) and that the elaboration of each
-gadget below `gidneyAddMeasured` really costs it (the `*_R_count_parsed_holds` welds); the `requires` lines,
-such as `2 ≤ n` and
-`i ≠ 0`, are consumed there. It then shows the clifford column closes through the gadget tree at every
-level, up to `gidneyAddMeasured(n) = 14n − 6` (`addMeasured_is_forward_cascade_measReverse`,
-`program_cost_from_the_gadget_tree`), and derives `gidneyForward`'s column from its two callees by the
-generic sequence rule (`forward_via_the_sequence_rule`). The three-call composite of
+This module binds the `resource` blocks of the eleven gadgets of `MeasAdderLegacy.spec` as Lean
+constants (`addMeasuredReq`, `forwardReq`, ..., `firstRevReq`) and proves that each parsed block
+evaluates to its named cost (`first_R_count_parsed`, ..., `addMeasured_R_count_parsed`) and that the
+elaboration of each gadget below `gidneyAddMeasured` really costs it (the `*_R_count_parsed_holds`
+welds); the `requires` lines, such as `2 ≤ n` and
+`i ≠ 0`, are consumed there. It then shows the clifford column closes through the gadget tree at
+every level, up to `gidneyAddMeasured(n) = 14n − 6` (`addMeasured_is_forward_cascade_measReverse`,
+`program_cost_from_the_gadget_tree`), and derives `gidneyForward`'s column from its two callees by
+the generic sequence rule (`forward_via_the_sequence_rule`). The three-call composite of
 `addMeasured_via_the_calculus` is a hand-built term rather than the gadget's own elaboration, and no
 per-gadget depth or `assumes`/`ensures` column is stated.
 
@@ -41,12 +41,12 @@ The program body is `gidneyAddMeasured(n, 3n)`, so the program's column is the t
 
 ## Reading the columns
 
-`specCostOK` takes a bare `Cost` and never mentions a `Circ`, so `<g>_R_count_parsed` alone says only
-that the parsed block evaluates to those numbers; the `_holds` weld adds the `∃ c` witness from the
-gadget's own cost lemma. `-` in the spec language is exact subtraction, not ℕ-monus, so `3*n - 3` is
-false at `n = 0`; and `gidneyLast` and `gidneyMeasLastRev` cost one Clifford less at `i = 0`, where
-their incoming-carry `CX` sits behind an `i ≠ 0` compile-time guard. The `requires` lines exclude
-both, which is why the welds take `2 ≤ n` and `i ≠ 0`.
+`specCostOK` takes a bare `Cost` and never mentions a `Circ`, so `<g>_R_count_parsed` alone says
+only that the parsed block evaluates to those numbers; the `_holds` weld adds the `∃ c` witness from
+the gadget's own cost lemma. `-` in the spec language is exact subtraction, not ℕ-monus, so
+`3*n - 3` is false at `n = 0`; and `gidneyLast` and `gidneyMeasLastRev` cost one Clifford less at
+`i = 0`, where their incoming-carry `CX` sits behind an `i ≠ 0` compile-time guard. The `requires`
+lines exclude both, which is why the welds take `2 ≤ n` and `i ≠ 0`.
 -/
 
 open FormalRV.QParamSpec
@@ -56,7 +56,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.MeasAdder.Gadgets
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+  FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.QParamSpec.FromProg
 open FormalRV.Framework
 open FormalRV.Shor.Program.GateLang
@@ -236,11 +237,11 @@ theorem cascade_R_count_parsed (dim n m i cb : Nat) :
   rw [cascade_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', cascadeCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', cascadeCost])
-  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, cascadeCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', cascadeCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', cascadeCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
 
 theorem forward_R_count_parsed (dim n m i cb : Nat) (hn : 2 ≤ n) :
     specCostOK forwardReq measDefs 64 (gCtx dim n m i cb) (forwardCost n) := by
@@ -248,13 +249,13 @@ theorem forward_R_count_parsed (dim n m i cb : Nat) (hn : 2 ≤ n) :
   rw [forward_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, forwardCost])
+  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n])
   · refine toI_of_natCast_eq (m := 7 * n) ?_
     simp only [evalF_mul', evalF_var', evalF_lit', look_n]; push_cast; ring
   · refine toI_of_natCast_eq (m := 3 * n - 3) ?_
     simp only [evalF_sub', evalF_mul', evalF_var', evalF_lit', look_n, csub 3 3 n (by omega)]
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', forwardCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', forwardCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
 
 theorem forwardProp_R_count_parsed (dim n m i cb : Nat) (hm : 1 ≤ m) :
     specCostOK forwardPropReq measDefs 64 (gCtx dim n m i cb)
@@ -263,13 +264,13 @@ theorem forwardProp_R_count_parsed (dim n m i cb : Nat) (hm : 1 ≤ m) :
   rw [forwardProp_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := m) (by simp only [evalF_var', look_m, forwardPropCost])
+  · exact toI_of_natCast_eq (m := m) (by simp only [evalF_var', look_m])
   · refine toI_of_natCast_eq (m := 7 * m) ?_
     simp only [evalF_mul', evalF_var', evalF_lit', look_m]; push_cast; ring
   · refine toI_of_natCast_eq (m := 3 * m - 1) ?_
     simp only [evalF_sub', evalF_mul', evalF_var', evalF_lit', look_m, csub 3 1 m (by omega)]
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', forwardPropCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', forwardPropCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
 
 theorem measReverse_R_count_parsed (dim n m i cb : Nat) (hn : 2 ≤ n) :
     specCostOK measReverseReq measDefs 64 (gCtx dim n m i cb)
@@ -278,12 +279,12 @@ theorem measReverse_R_count_parsed (dim n m i cb : Nat) (hn : 2 ≤ n) :
   rw [measReverse_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', measReverseCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', measReverseCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · refine toI_of_natCast_eq (m := 10 * n - 3) ?_
     simp only [evalF_sub', evalF_mul', evalF_var', evalF_lit', look_n, csub 10 3 n (by omega)]
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', measReverseCost])
-  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, measReverseCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n])
 
 theorem addMeasured_R_count_parsed (dim n m i cb : Nat) (hn : 2 ≤ n) :
     specCostOK addMeasuredReq measDefs 64 (gCtx dim n m i cb)
@@ -292,13 +293,13 @@ theorem addMeasured_R_count_parsed (dim n m i cb : Nat) (hn : 2 ≤ n) :
   rw [addMeasured_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, addMeasuredCost])
+  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n])
   · refine toI_of_natCast_eq (m := 7 * n) ?_
     simp only [evalF_mul', evalF_var', evalF_lit', look_n]; push_cast; ring
   · refine toI_of_natCast_eq (m := 14 * n - 6) ?_
     simp only [evalF_sub', evalF_mul', evalF_var', evalF_lit', look_n, csub 14 6 n (by omega)]
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', addMeasuredCost])
-  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, addMeasuredCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n])
 
 /-- …and all eleven write only keys something can check. -/
 theorem gadget_resources_are_fully_meant :
@@ -320,8 +321,8 @@ theorem gadget_resources_are_fully_meant :
 
 /-! ## §4 The weld — each gadget really costs what its block says
 
-Each cites the lane's own `#verify_clean` lemma from `FormalRV/Examples/MeasAdder/Resource.lean` §R2.
-Without this section §3 would say only "the block evaluates to these numbers". -/
+Each cites the lane's own `#verify_clean` lemma from `FormalRV/Examples/MeasAdder/Resource.lean`
+§R2. Without this section §3 would say only "the block evaluates to these numbers". -/
 
 private theorem hid : (MapExpr.idM).isId = true := rfl
 
@@ -393,8 +394,8 @@ theorem forwardProp_R_count_parsed_holds (dim n m i cb : Nat) (env : VarEnv) (hm
   obtain ⟨j, hj⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
   refine ⟨forwardPropCost m, ?_, forwardProp_R_count_parsed dim n m i cb hm⟩
   rw [gidneyForwardProp_elab_cost env env 0 (.lit m) MapExpr.idM hid j (by simpa using! hj)]
-  simp only [forwardPropCost, hj, Cost.mk.injEq]
-  and_intros <;> first | rfl | omega
+  simp only [forwardPropCost, hj]
+  rfl
 
 theorem forward_R_count_parsed_holds (dim n m i cb : Nat) (env : VarEnv) (hn : 2 ≤ n) :
     ∃ c : Cost,
@@ -404,8 +405,8 @@ theorem forward_R_count_parsed_holds (dim n m i cb : Nat) (env : VarEnv) (hn : 2
   obtain ⟨j, hj⟩ : ∃ j, n = j + 2 := ⟨n - 2, by omega⟩
   refine ⟨forwardCost n, ?_, forward_R_count_parsed dim n m i cb hn⟩
   rw [gidneyForward_elab_cost env env 0 (.lit n) MapExpr.idM hid j (by simpa using! hj)]
-  simp only [forwardCost, hj, Cost.mk.injEq]
-  and_intros <;> first | rfl | omega
+  simp only [forwardCost, hj]
+  rfl
 
 theorem measReverse_R_count_parsed_holds (dim n m i cb : Nat) (env : VarEnv) (hn : 2 ≤ n) :
     ∃ c : Cost,
@@ -416,8 +417,8 @@ theorem measReverse_R_count_parsed_holds (dim n m i cb : Nat) (env : VarEnv) (hn
   refine ⟨measReverseCost n, ?_, measReverse_R_count_parsed dim n m i cb hn⟩
   rw [gidneyMeasReverse_elab_cost env env 0 (.lit n) (.lit cb) MapExpr.idM hid j
     (by simpa using! hj)]
-  simp only [measReverseCost, hj, Cost.mk.injEq]
-  and_intros <;> first | rfl | omega
+  simp only [measReverseCost, hj]
+  rfl
 
 /-! ## §5 The composition — three levels, and it closes exactly
 
@@ -467,8 +468,8 @@ theorem addMeasured_is_forward_cascade_measReverse (n : Nat) (hn : 2 ≤ n) :
   omega
 
 /-- **And the program's column is the top gadget's.**  The program body is
-    `gidneyAddMeasured(n, 3*n)` (`MeasAdderLegacy.prog:108`), so `maCost n` and `addMeasuredCost n` are
-    the same `Cost` — not merely equal numbers, the same record. -/
+    `gidneyAddMeasured(n, 3*n)` (`MeasAdderLegacy.prog:108`), so `maCost n` and `addMeasuredCost n`
+    are the same `Cost` — not merely equal numbers, the same record. -/
 theorem program_cost_is_the_top_gadget (n : Nat) :
     FormalRV.Examples.MeasAdder.Parsed.maCost n = addMeasuredCost n := rfl
 
@@ -536,12 +537,13 @@ theorem forward_resourceSum (dim n m i cb : Nat) (hn : 2 ≤ n) (hm : m = n - 1)
 The subject is a term this file builds by hand —
 `elabAt … (call "gidneyForwardProp" [.lit m]) ⨾ elabAt … (call "gidneyLast" [.lit i])` — and
 nothing equates it to `elabAt … (Circ.call "gidneyForward" …)` (`elab_seq` is not applied;
-`gidneyForward_defines` in `Structure.lean` is what that step needs).  `forward_R_count_parsed_holds`
-(§4) is definitionally `SpecCost env [] (elabAt … (Circ.call "gidneyForward" …)) forwardReq …` —
-`Circ.cost? env aenv c` is `c.costN? 0 env aenv` by `rfl`, the defeq that lets §4's lemmas be fed to
-`SpecCost.seq` below — so §4 proves the gadget's column about the real call, and this theorem is
-weaker.  It exercises `SpecCost.seq` end to end on real elaborated circuits and real parsed blocks,
-with `forward_resourceSum` supplying only arithmetic.
+`gidneyForward_defines` in `Structure.lean` is what that step needs).
+`forward_R_count_parsed_holds` (§4) is definitionally
+`SpecCost env [] (elabAt … (Circ.call "gidneyForward" …)) forwardReq …` — `Circ.cost? env aenv c` is
+`c.costN? 0 env aenv` by `rfl`, the defeq that lets §4's lemmas be fed to `SpecCost.seq` below — so
+§4 proves the gadget's column about the real call, and this theorem is weaker.  It exercises
+`SpecCost.seq` end to end on real elaborated circuits and real parsed blocks, with
+`forward_resourceSum` supplying only arithmetic.
 
 There is no hypothesis `i = n - 1`: `lastReq`'s parsed `resource` is constant (`toffoli: 1, t: 7,
 clifford: 1, rot: 0, meas: 0`), so the composed column holds for every `i`. -/

@@ -4,14 +4,15 @@ import Mathlib.Data.Nat.Bitwise
 /-!
 # Definitions of the Gidney-based modular adder and multiplier
 
-This module defines, as `Gate`-IR data and without proofs, the Gidney-based modular adder `(x + c) mod N`
-built on the patched Gidney ripple-carry adder `gidney_adder_full_faithful_no_measurement_patched`.
-`addConstGate` loads a constant into the read register around the patched adder, `subConstGate` adds the
-two's complement `2^bits - N`, and `conditionalAddConstGate` masks the constant by a flag;
-`modAddConstGate` composes add `c`, subtract `N`, copy the high bit to a flag (`copyTargetHighBitToFlag`),
-conditional add-back of `N` and the flag uncompute `flagUncomputeGate`, and `controlledModAddConstGate` is
-its controlled form. It also defines a standalone modular multiplier that repeats the controlled modular
-adder over the multiplier bits (`modMultConstGate`, the in-place `modMultInPlace`), together with the swap
+This module defines, as `Gate`-IR data and without proofs, the Gidney-based modular adder
+`(x + c) mod N` built on the patched Gidney ripple-carry adder
+`gidney_adder_full_faithful_no_measurement_patched`. `addConstGate` loads a constant into the read
+register around the patched adder, `subConstGate` adds the two's complement `2^bits - N`, and
+`conditionalAddConstGate` masks the constant by a flag; `modAddConstGate` composes add `c`, subtract
+`N`, copy the high bit to a flag (`copyTargetHighBitToFlag`), conditional add-back of `N` and the
+flag uncompute `flagUncomputeGate`, and `controlledModAddConstGate` is its controlled form. It also
+defines a standalone modular multiplier that repeats the controlled modular adder over the
+multiplier bits (`modMultConstGate`, the in-place `modMultInPlace`), together with the swap
 primitives `qubit_swap`, `register_swap` and `reverse_register_swap`. This adder is standalone: the
 verified Shor multiplier uses the Cuccaro/SQIR family `ModularAdder.Cuccaro`.
 -/

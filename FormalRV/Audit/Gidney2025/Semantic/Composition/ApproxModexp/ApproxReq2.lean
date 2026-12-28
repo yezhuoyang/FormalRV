@@ -3,16 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxModexp.ApproxReq
 /-!
 # Approximate modexp callees' requirements from its own
 
-This module derives the approximate modexp's callees' `requires` from its own. `a_prow` gives the prime
-loop's `requires` at the caller's context, its record-width clause read through the approximate width,
-and `a_trow` gives the tail's at its call context, the record base after the primes. `a_facts` collects
-the caller's facts the transports use, and `via_free` and `via_app` transport tail clauses that are
-call-free clauses of the caller or read no record base.
+This module derives the approximate modexp's callees' `requires` from its own. `a_prow` gives the
+prime loop's `requires` at the caller's context, its record-width clause read through the
+approximate width, and `a_trow` gives the tail's at its call context, the record base after the
+primes. `a_facts` collects the caller's facts the transports use, and `via_free` and `via_app`
+transport tail clauses that are call-free clauses of the caller or read no record base.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.ApproxFramed
 
@@ -78,7 +76,8 @@ theorem a_facts :
       (cwa_value G c u hu (.var "P") (u "P") (valN_var _ _ _ _ _ (hu "P")) p4 p10 p13))
       (VC "recBase") (holds_conj _ _ _ 38 _ hr)
   · exact le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "recBase")
-      (evalF_mul_nat _ _ _ _ _ _ _ (VC "P") (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (VC "P")
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
         (valN_sub _ _ _ _ _ _ _ (VC "W3a") (L 2) p13) (VC "W3b")) (L 2)))) (VC "recTop")
       (holds_conj _ _ _ 39 _ hr)
   · exact le_of_holds _ _ _ _ _ _ _ (VC "top") (VC "cb") (holds_conj _ _ _ 37 _ hr)
@@ -235,7 +234,8 @@ theorem a_trow (TT : Tables) (hT : TT.At c) (hF : 2 * u "P" + u "W1" + u "w1" + 
       (.var "w1")) (.var "w1")) (.mul (.lit 2) (.var "D"))) (.lit 2))) =
       ((u "W1" * HoareLoop1LookupContract.recordStride u : Nat) : ℂ) :=
     evalF_mul_nat _ _ _ _ _ _ _ (V "W1" (by decide) _) (valN_sub _ _ _ _ _ _ _
-      (evalF_add_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (L 2) vw1) vw1 h1.le)
+      (evalF_add_nat _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (L 2) vw1) vw1 h1.le)
         (evalF_mul_nat _ _ _ _ _ _ _ (L 2) (V "D" (by decide) _))) (L 2) (by omega))
   have T2 : SExpr.evalF gDefs FL (ct c u) (.mul (.var "W1") (.sub (.sub (.add (.pow (.lit 2)
       (.fdiv (.var "w1") (.lit 2))) (.pow (.lit 2) (.sub (.var "w1") (.fdiv (.var "w1")
@@ -264,7 +264,8 @@ theorem a_trow (TT : Tables) (hT : TT.At c) (hF : 2 * u "P" + u "W1" + u "w1" + 
     obtain ⟨G, hG⟩ : ∃ G, FL = G + 2 * u "P" + u "W1" + u "w1" + 10 :=
       ⟨FL - (2 * u "P" + u "W1" + u "w1" + 10), by omega⟩
     rw [hG]
-    exact holds_lt _ _ _ _ _ _ _ (HoareDlogAfter.dlogAfter_app_value (u "P") G ((ct c u).withVar "y" (k : ℂ)) (.var "P")
+    exact holds_lt _ _ _ _ _ _ _
+      (HoareDlogAfter.dlogAfter_app_value (u "P") G ((ct c u).withVar "y" (k : ℂ)) (.var "P")
       (.var "y") (u "P") (u "mx") (u "D") (u "w1") (u "W1") k TT hT
       (hky "P" (by decide) (by decide))
       (hky "mx" (by decide) (by decide)) (hky "D" (by decide) (by decide))

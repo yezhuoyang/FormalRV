@@ -4,11 +4,12 @@ import FormalRV.Compile.Lowering.Walk.Source.SourceCounterExpansion
 /-!
 # Decoding of the descending counter-loop structure
 
-This module decodes the retained ascending counter and singleton source-binder structure used for a descending
-loop: `program`, `innerTree`, `tree` and `decoding` give the syntax and its decoding, with the source index
-`lowerIndex` and the iteration environment `iteration` (`lower_value`, `iteration_value`, `spine_inner`,
-`spine_tree`). Body instructions are supplied by a compiler receipt. The decoded tree keeps the administrative
-counter in each target environment and is never identified with a tree whose environments omit that counter.
+This module decodes the retained ascending counter and singleton source-binder structure used for a
+descending loop: `program`, `innerTree`, `tree` and `decoding` give the syntax and its decoding,
+with the source index `lowerIndex` and the iteration environment `iteration` (`lower_value`,
+`iteration_value`, `spine_inner`, `spine_tree`). Body instructions are supplied by a compiler
+receipt. The decoded tree keeps the administrative counter in each target environment and is never
+identified with a tree whose environments omit that counter.
 -/
 
 namespace FormalRV.Compile.DescendingCounterSyntax
@@ -74,7 +75,7 @@ noncomputable def decoding
       subst j
       have receipt := d.decoding (iteration env counter binder hi i) targetGadgets fuel
       rw [ScopedControlLowering.pack_spine, ScopedControlLowering.normalized receipt]
-      simpa [iteration, outer, EnvironmentTransport.bind, CheckedExecution.targetContext] using!
+      simpa [iteration, outer, EnvironmentTransport.bind, CheckedExecution.targetContext] using
         TargetContinuation.budget receipt 1
     · exact .nil
   · exact .nil

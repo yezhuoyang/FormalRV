@@ -8,9 +8,6 @@ open FormalRV.Compile
 open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation (Environment)
 
-set_option maxRecDepth 30000
-set_option maxHeartbeats 8000000
-
 def family : RecordFamilies.Family :=
   ⟨"j", .var "i", .add (.var "i") (.lit 3), .lit 5, .var "i",
     [⟨.c, .var "j", ⟨.var "j", .add (.var "j") (.lit 1)⟩, true⟩]⟩

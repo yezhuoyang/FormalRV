@@ -4,8 +4,8 @@ import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalFile
 # Structural certificates from hierarchical lowering
 
 This module constructs whole-file structural certificates from accepted hierarchical lowering:
-`FileReceipt.replay`, `FileReceipt.expanded` and `FileReceipt.structural_complete`. Code, sign and rank, and
-physical placement remain explicit local interpretation premises.
+`FileReceipt.replay`, `FileReceipt.expanded` and `FileReceipt.structural_complete`. Code, sign and
+rank, and physical placement remain explicit local interpretation premises.
 -/
 
 namespace FormalRV.Compile.HierarchicalLowering
@@ -30,7 +30,7 @@ theorem FileReceipt.expanded (_receipt : FileReceipt cfg env source width result
       fuel (CheckedExecution.targetContext env) (result.file cfg source width).body.spine =
         .ok (result.output.tree cfg env) := by
   simpa only [Result.file, LocalLowering.Result.file, LocalLowering.targetContext, family,
-    CheckedExecution.targetContext] using! result.output.expands cfg env [] fuel
+    CheckedExecution.targetContext] using result.output.expands cfg env [] fuel
 
 theorem FileReceipt.structural_complete
     (receipt : FileReceipt cfg env source width result fuel) (input : InputHeader cfg source env)

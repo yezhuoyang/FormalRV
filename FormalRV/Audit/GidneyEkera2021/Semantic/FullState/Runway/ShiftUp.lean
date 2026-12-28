@@ -4,13 +4,12 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.SubRunway
 # Full-state row of `geShiftUp` from its `accYSwapG` rows
 
 This module parses the `geShiftUp` gadget of `GE2021.prog` (`rwShift`) and proves its row from its
-`accYSwapG` rows only. Descending single-qubit swaps move a band up by `s` into a clear gap above it, and
-the gap ends up below the band (`shiftStep`, `shift_word`, `sh_action`). The results are
+`accYSwapG` rows only. Descending single-qubit swaps move a band up by `s` into a clear gap above
+it, and the gap ends up below the band (`shiftStep`, `shift_word`, `sh_action`). The results are
 `sh_parsedCall` and `sh_rowAction`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `geShiftUp` from its `accYSwapG` rows only
 
@@ -102,12 +101,12 @@ theorem shift_trips {base n s : Nat} (hs : 0 < s) (z : Nat) :
     have ih' := ih (by omega)
     unfold shiftBit at ih' ⊢
     by_cases hqa : q = base + n - 1 - t
-    · rw [ite_eq_left hqa, ih', ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
-        ite_eq_left (by omega)]
+    · rw [ite_eq_left hqa, ih', ite_eq_right (by omega), ite_eq_left (by omega),
+        ite_eq_right (by omega), ite_eq_left (by omega)]
     · rw [ite_eq_right hqa]
       by_cases hqb : q = base + n - 1 - t + s
-      · rw [ite_eq_left hqb, ih', ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-          ite_eq_left (by omega)]
+      · rw [ite_eq_left hqb, ih', ite_eq_left (by omega), ite_eq_right (by omega),
+          ite_eq_right (by omega), ite_eq_left (by omega)]
         congr 1; omega
       · rw [ite_eq_right hqb, ih']
         by_cases h1 : q < base + n - (t + 1)
@@ -173,7 +172,8 @@ theorem shQ_value (F : Nat) (cc : Ctx) {z n s base : Nat} (hz : cc.lookupVar "z"
   setReg_value newDefs new_setReg_lookup (F + 1) cc _ _ _ _ _ base (n + s) _
     (shP_value F cc hz hn hs hb) (valN_var _ _ _ _ _ hb)
     (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hn) (valN_var _ _ _ _ _ hs))
-    (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 s (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hs))
+    (evalF_mul_nat _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 s (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hs))
       (getReg_value newDefs new_getReg_lookup F cc _ _ _ z base n (valN_var _ _ _ _ _ hz)
         (valN_var _ _ _ _ _ hb) (valN_var _ _ _ _ _ hn)))
 

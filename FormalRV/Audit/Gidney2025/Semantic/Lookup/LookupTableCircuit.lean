@@ -5,11 +5,11 @@ import FormalRV.Audit.SharedGadgets.Semantic.Lookup.LookupTableCircuit
 /-!
 # ANF table loop of `lookupPP` as a lowered circuit
 
-This module turns `LookupTableLoop`'s basis-function statement about the middle stage of `lookupPP` into
-a statement about the artifact, with two arrows: the parse lowers through `elabAt` and `toBaseCom` to the
-command `tblAllCom` (`tbl_cell_lower`, `tbl_inner_lower`, `tbl_loop_lower`), and `tblAllCom` on a basis
-state is `tblAll`'s basis function (`tblAllCom_pure`). `actFold_eq_foldl` identifies the action fold with
-the one `LookupTableLoop` is stated over.
+This module turns `LookupTableLoop`'s basis-function statement about the middle stage of `lookupPP`
+into a statement about the artifact, with two arrows: the parse lowers through `elabAt` and
+`toBaseCom` to the command `tblAllCom` (`tbl_cell_lower`, `tbl_inner_lower`, `tbl_loop_lower`), and
+`tblAllCom` on a basis state is `tblAll`'s basis function (`tblAllCom_pure`). `actFold_eq_foldl`
+identifies the action fold with the one `LookupTableLoop` is stated over.
 
 ## The loop
 
@@ -20,9 +20,9 @@ The body is
         if (Tanf[tOff + S] >> jOut) % 2 = 1:
           CX(ppBase+S, posBase + posStride*jOut)
 
-and the guard reads an array parameter, so `elab_ite` decides it during elaboration: the cell is either
-one `CX` or `skip`, never a runtime branch. That is why `aenv` cannot be `[]` here, as it is for
-`powerProduct` and `powerProductRelease`: `Tanf` is the table.
+and the guard reads an array parameter, so `elab_ite` decides it during elaboration: the cell is
+either one `CX` or `skip`, never a runtime branch. That is why `aenv` cannot be `[]` here, as it is
+for `powerProduct` and `powerProductRelease`: `Tanf` is the table.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.Lookup.LookupTableCircuit`.
@@ -30,7 +30,6 @@ Its declarations that read no program are in
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.TableLoop
 
@@ -111,8 +110,8 @@ theorem tblAllCom_pure (dim : Nat) (tanf : Nat → Nat) (tOff ppBase posBase pos
 
 /-- **The cell lowers** — and the compile-time branch is decided here, by `elab_ite`, from
 the array environment.  `tblBit` is exactly that decision. -/
-theorem tbl_cell_lower (dim tOff ppBase posBase posStride S j gf : Nat) (pbE poE psE toE : GExpr) (aenv : ArrEnv)
-    (eenv venv : VarEnv)
+theorem tbl_cell_lower (dim tOff ppBase posBase posStride S j gf : Nat) (pbE poE psE toE : GExpr)
+    (aenv : ArrEnv) (eenv venv : VarEnv)
     (hto : toE.eval eenv aenv = tOff)
     (hpb : pbE.eval eenv aenv = ppBase)
     (hpo : poE.eval eenv aenv = posBase)
@@ -144,8 +143,8 @@ theorem tbl_cell_lower (dim tOff ppBase posBase posStride S j gf : Nat) (pbE poE
   · rw [ite_eq_right h, ite_eq_right h]; rfl
 
 /-- **The inner loop lowers to `tblOuterCom`.** -/
-theorem tbl_inner_lower (dim tOff ppBase posBase posStride W S gf : Nat) (WE pbE poE psE toE : GExpr) (aenv : ArrEnv)
-    (eenv venv : VarEnv)
+theorem tbl_inner_lower (dim tOff ppBase posBase posStride W S gf : Nat)
+    (WE pbE poE psE toE : GExpr) (aenv : ArrEnv) (eenv venv : VarEnv)
     (hW : WE.eval eenv aenv = W)
     (hto : ∀ x : Nat, toE.eval (("jOut", x) :: eenv) aenv = tOff)
     (hpb : ∀ x : Nat, pbE.eval (("jOut", x) :: eenv) aenv = ppBase)
@@ -164,13 +163,14 @@ theorem tbl_inner_lower (dim tOff ppBase posBase posStride W S gf : Nat) (WE pbE
     (fun acc j => Com.useq acc
       (tblInnerCom dim (arrAt aenv "Tanf") tOff ppBase posBase posStride S j)) Com.cskip)
   refine toBaseCom_unrollAsc aenv dim venv 0 _ _ (fun j => ?_) W
-  exact tbl_cell_lower dim tOff ppBase posBase posStride S j gf pbE poE psE toE aenv (("jOut", 0 + j) :: eenv) venv
+  exact tbl_cell_lower dim tOff ppBase posBase posStride S j gf pbE poE psE toE aenv
+    (("jOut", 0 + j) :: eenv) venv
     (hto (0 + j)) (hpb (0 + j)) (hpo (0 + j)) (hps (0 + j)) (hSv (0 + j))
     (by simp [nexpr_eval])
 
 /-- **The whole table loop lowers to `tblAllCom`** — the command §3 evaluates. -/
-theorem tbl_loop_lower (dim a tOff ppBase posBase posStride W gf : Nat) (aE WE pbE poE psE toE : GExpr) (aenv : ArrEnv)
-    (env venv : VarEnv)
+theorem tbl_loop_lower (dim a tOff ppBase posBase posStride W gf : Nat)
+    (aE WE pbE poE psE toE : GExpr) (aenv : ArrEnv) (env venv : VarEnv)
     (ha : aE.eval env aenv = a)
     (hW : ∀ x : Nat, WE.eval (("S", x) :: env) aenv = W)
     (hto : ∀ x y : Nat, toE.eval (("jOut", y) :: ("S", x) :: env) aenv = tOff)
@@ -178,7 +178,8 @@ theorem tbl_loop_lower (dim a tOff ppBase posBase posStride W gf : Nat) (aE WE p
     (hpo : ∀ x y : Nat, poE.eval (("jOut", y) :: ("S", x) :: env) aenv = posBase)
     (hps : ∀ x y : Nat,
       psE.eval (("jOut", y) :: ("S", x) :: env) aenv = posStride) :
-    (elabAt gGadgets aenv (gf + 4) env (tblLoopCirc aE WE pbE poE psE toE)).toBaseCom aenv dim venv 0
+    (elabAt gGadgets aenv (gf + 4) env (tblLoopCirc aE WE pbE poE psE toE)).toBaseCom aenv
+    dim venv 0
       = some (tblAllCom dim (arrAt aenv "Tanf") tOff ppBase posBase posStride W (2 ^ a)) := by
   rw [tblLoopCirc, FormalRV.QParam.elab_forRange]
   have hcnt : ((GExpr.lit 2).pow aE).eval env aenv - (GExpr.lit 0).eval env aenv
@@ -191,7 +192,8 @@ theorem tbl_loop_lower (dim a tOff ppBase posBase posStride W gf : Nat) (aE WE p
     (fun acc S => Com.useq acc
       (tblOuterCom dim (arrAt aenv "Tanf") tOff ppBase posBase posStride W S)) Com.cskip)
   refine toBaseCom_unrollAsc aenv dim venv 0 _ _ (fun S => ?_) (2 ^ a)
-  exact tbl_inner_lower dim tOff ppBase posBase posStride W S gf WE pbE poE psE toE aenv (("S", 0 + S) :: env) venv
+  exact tbl_inner_lower dim tOff ppBase posBase posStride W S gf WE pbE poE psE toE aenv
+    (("S", 0 + S) :: env) venv
     (hW (0 + S)) (fun x => hto (0 + S) x) (fun x => hpb (0 + S) x) (fun x => hpo (0 + S) x)
     (fun x => hps (0 + S) x) (fun x => by simp [nexpr_eval])
 

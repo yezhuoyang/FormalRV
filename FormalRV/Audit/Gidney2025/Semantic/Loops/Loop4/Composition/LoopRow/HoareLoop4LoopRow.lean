@@ -5,16 +5,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.LoopRow.HoareL
 /-!
 # Framed gLoop4 row from the framed gLoop4Step row
 
-This module proves the framed `gLoop4` row from the framed `gLoop4Step` row. The parent family's spectator is
-the whole register with the parent's record region clear; each trip is the framed step row on the mixed loop
-state (`tripsL`), and the row's rest is exactly the parent's record region. `in_vectorL` and `out_vectorL`
-read the parent families, and `loop_source_row` is the framed `gLoop4` source row at the lowered loop, from
-the framed step row at every trip with no callee premise.
+This module proves the framed `gLoop4` row from the framed `gLoop4Step` row. The parent family's
+spectator is the whole register with the parent's record region clear; each trip is the framed step
+row on the mixed loop state (`tripsL`), and the row's rest is exactly the parent's record region.
+`in_vectorL` and `out_vectorL` read the parent families, and `loop_source_row` is the framed
+`gLoop4` source row at the lowered loop, from the framed step row at every trip with no callee
+premise.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -87,7 +86,8 @@ theorem lab0_step_zr (v : String → Nat) (z a r k : Nat) (hk : k < v "W4") :
 theorem outLab_canon_sp (T : Tables) (w : String → Nat) (h : Layout w) (sp : Nat → Bool) (a r : Nat)
     (hsp : ∀ q, w "dim" ≤ q → sp q = false) (ha : a < 2 ^ (w "f" + 1))
     (hr : r < 2 ^ (w "ell" + 1)) :
-    outLab T w (canonOf w (lab0 w sp a r)) = lab0 w sp ((a + contribution T w r) % w "trunc") r := by
+    outLab T w (canonOf w (lab0 w sp a r)) =
+    lab0 w sp ((a + contribution T w r) % w "trunc") r := by
   rw [canonOf_lab0 w h sp a r ha hr]
   unfold outLab
   funext q
@@ -147,9 +147,9 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
     let cRow := stepCtx c v k 0
     have hvR : ∀ s, cRow.lookupVar s = (vk s : ℂ) := step_values c v k 0 hv
     have htR : ∀ n, cRow.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ) := fun n ↦ by
-      simpa [cRow, stepCtx, Ctx.withVar, Ctx.lookupArr] using! ht n
+      simpa [cRow, stepCtx, Ctx.withVar, Ctx.lookupArr] using ht n
     have hbR : ∀ n, cRow.lookupArr "Tbar" n = (tb n : ℂ) := fun n ↦ by
-      simpa [cRow, stepCtx, Ctx.withVar, Ctx.lookupArr] using! hb n
+      simpa [cRow, stepCtx, Ctx.withVar, Ctx.lookupArr] using hb n
     have hB := row_block F F cRow vk aenv tb hvR htR hbR T hT (calleeCtx cRow vk)
       (fun i ↦ callees_at F cRow vk aenv tb hvR htR hbR i)
     have hpre : ∀ g : Nat → ℂ,
@@ -157,8 +157,8 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
       intro g
       exact HoareLoop4LoopAdmission.step_requires_at F c v hv hr (arrAt aenv "Tanf") tb ht hb T hT
         k (by omega) 0 htp (ampCtx cRow vk g) (ampCtx_values cRow vk hvR g)
-        (fun n ↦ by simpa [ampCtx, Ctx.withVar, Ctx.lookupArr] using! htR n)
-        (fun n ↦ by simpa [ampCtx, Ctx.withVar, Ctx.lookupArr] using! hbR n) hT
+        (fun n ↦ by simpa [ampCtx, Ctx.withVar, Ctx.lookupArr] using htR n)
+        (fun n ↦ by simpa [ampCtx, Ctx.withVar, Ctx.lookupArr] using hbR n) hT
     set Bk := recs (v "cb") (k * stepSize v) with hBk
     set Bk1 := recs (v "cb") ((k + 1) * stepSize v) with hBk1
     let Rk := stepBand vk
@@ -189,7 +189,8 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
     let L := stepCellsL vk
     have hLdim : ∀ p ∈ L, p.1 < v "dim" := by
       intro p hp
-      simp only [L, stepCellsL, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
+      simp only [L, stepCellsL, List.mem_append,
+        FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
         List.mem_map, List.mem_range] at hp
       have hell := hLk.ell_lt
       rcases hp with (((((⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) |
@@ -197,7 +198,8 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
     have hdis : ∀ p ∈ L, ∀ w ∈ Bk, p.1 ≠ w := by
       intro p hp w hw
       have := (memBk w).mp hw
-      simp only [L, stepCellsL, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
+      simp only [L, stepCellsL, List.mem_append,
+        FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
         List.mem_map, List.mem_range] at hp
       have hell := hLk.ell_lt
       rcases hp with (((((⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) |
@@ -330,7 +332,8 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
       (c_eval (HoareLoop4LoopLowering.stepCmd v aenv tb k 0) sigma)]
     change forgetRest (v "dim") Bk1 (forgetRest (v "dim") (Rk ++ Bk)
       (evalLin (HoareLoop4LoopLowering.stepCmd v aenv tb k 0) sigma)) = _
-    rw [hstage, forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
+    rw [hstage, forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit,
+      Shor.ProgramAdapters.CircPairRail.superOf_pairs]
     refine congrArg _ (Finset.sum_congr rfl (fun p hp ↦ ?_))
     obtain ⟨h1p, h2p⟩ := Finset.mem_product.mp hp
     rw [mul_one, hfin p.1 h1p, hfin p.2 h2p]
@@ -350,7 +353,7 @@ theorem familyL_vector (F : Nat) (c : Ctx) (v : String → Nat)
   apply Finset.sum_congr rfl
   intro z _
   have hel : (c.withVar "z" (z : ℂ)).lookupVar "ell" = (v "ell" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "ell"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "ell"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (evalF_lit_any _ _ _ _)
       (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hel) (evalF_lit_any _ _ _ _)))]
@@ -358,7 +361,7 @@ theorem familyL_vector (F : Nat) (c : Ctx) (v : String → Nat)
   intro r _
   have ht : ((c.withVar "z" (z : ℂ)).withVar "res" (r : ℂ)).lookupVar "trunc" =
       (v "trunc" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "trunc"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "trunc"
   rw [sum_toVec _ _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ht)]
   apply Finset.sum_congr rfl
   intro a _
@@ -392,10 +395,10 @@ theorem familyL_mem (F : Nat) (c : Ctx) (v : String → Nat)
       (.pow (.lit 2) (.add (.var "ell") (.lit 1))) = ((2 ^ (v "ell" + 1) : Nat) : ℂ) := by
     apply valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
     apply evalF_add_nat _ _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
-    exact valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using! hv "ell")
+    exact valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using hv "ell")
   have h2 (z r : Nat) : SExpr.evalF gDefs F
       ((c.withVar "z" (z : ℂ)).withVar "res" (r : ℂ)) (.var "trunc") = (v "trunc" : ℂ) :=
-    valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using! hv "trunc")
+    valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using hv "trunc")
   have hcast (n : Nat) : (do let j ← List.range n; pure (j : ℂ) : List ℂ) =
       (List.range n).map (fun j : Nat ↦ (j : ℂ)) := List.flatMap_pure_eq_map _ _
   simp only [familyL, Ket.wires, hcast, List.flatMap_map,
@@ -573,7 +576,8 @@ theorem out_wires_memL (F : Nat) (c : Ctx) (v : String → Nat)
     · exact Or.inl (Or.inr ⟨hq.1, by omega⟩)
 
 theorem in_restL (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-    (h : LoopGuard v) (htp : 0 < v "trunc") : restWires (v "dim") (Ket.wires gDefs F c loopInKet) = [] := by
+    (h : LoopGuard v) (htp : 0 < v "trunc") : restWires (v "dim") (Ket.wires gDefs F c loopInKet) =
+    [] := by
   have ht := HoareLoop4LoopCoherent.trunc_pos v h htp
   unfold restWires
   rw [List.filter_eq_nil_iff]
@@ -640,8 +644,8 @@ theorem accumulator_eq_prefix' (F : Nat) (c : Ctx) (T : Tables) (v : String → 
     rw [hc, toN_natCast] at hs
     simpa only [accumulator, accumulator_eq_prefix' F c T v hv hT p hp j] using! hs
 
-theorem in_vectorL (F : Nat) (c : Ctx) (T : Tables) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-    (h : LoopGuard v) (htp : 0 < v "trunc") :
+theorem in_vectorL (F : Nat) (c : Ctx) (T : Tables) (v : String → Nat)
+    (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (h : LoopGuard v) (htp : 0 < v "trunc") :
     Ket.toVec gDefs F c (v "dim") loopInKet = ∑ p ∈ rowIdx v, rowAmp c v p •
       f_to_vec (v "dim") (pLab v p (accumulator T v p 0)) := by
   rw [loopInKet, familyL_vector F c v hv _ rfl]
@@ -651,8 +655,8 @@ theorem in_vectorL (F : Nat) (c : Ctx) (T : Tables) (v : String → Nat) (hv : �
   rw [in_basisL F _ (HoareLoop4LoopFamily.values v p) hc h htp p.1 (hc "z") hz]
   rfl
 
-theorem out_vectorL (F : Nat) (c : Ctx) (T : Tables) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-    (h : LoopGuard v) (htp : 0 < v "trunc") (hT : T.At c) :
+theorem out_vectorL (F : Nat) (c : Ctx) (T : Tables) (v : String → Nat)
+    (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (h : LoopGuard v) (htp : 0 < v "trunc") (hT : T.At c) :
     Ket.toVec gDefs (fuel F v) c (v "dim") loopOutKet = ∑ p ∈ rowIdx v, rowAmp c v p •
       f_to_vec (v "dim") (pLab v p (accumulator T v p (v "W4"))) := by
   rw [loopOutKet, familyL_vector (fuel F v) c v hv _ rfl]
@@ -700,7 +704,7 @@ theorem loop_block (F : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEnv) (
   have hP : i < v "P" := by
     rwa [valN_toN (valN_var _ _ _ _ _ (hv "P"))] at hi
   exact loop_blockAt F _ (Symbolic.Env.update v "i" i) aenv tb (fun s ↦ hv' s) ht hb T hT hr
-    (by simpa [Symbolic.Env.update] using! hP)
+    (by simpa [Symbolic.Env.update] using hP)
 
 /-- The framed `gLoop4` source row at the lowered loop, from the framed step row at
 every trip; no callee premise. -/

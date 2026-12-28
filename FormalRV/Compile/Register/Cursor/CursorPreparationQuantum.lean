@@ -5,9 +5,9 @@ import FormalRV.Compile.Register.Disjoint.DisjointRebindingQuantum
 /-!
 # Canonical source preparation from signed inventory delivery
 
-This module derives canonical source preparation from the actual signed inventory delivery and generated
-cursor rebinding (`after_chart`, `logical`). The equation holds for every operator in the declared global
-codespace (`supported`).
+This module derives canonical source preparation from the actual signed inventory delivery and
+generated cursor rebinding (`after_chart`, `logical`). The equation holds for every operator in the
+declared global codespace (`supported`).
 -/
 
 namespace FormalRV.Compile.CursorPreparationQuantum

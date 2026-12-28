@@ -9,7 +9,6 @@ at output one, leaving zero processed bits and a uniform unprocessed suffix.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 800000
 
 namespace FormalRV.QParamSpec.BasisIQFTUniform
 

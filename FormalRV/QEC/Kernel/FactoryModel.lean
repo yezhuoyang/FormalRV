@@ -16,12 +16,12 @@ a charged system parameter and `FeasibleWithBank` is the feasibility test with t
 `old_test_is_strictly_weaker` exhibits a machine and program that `DeviceContract.Feasible`
 accepts and the bank test refuses.
 
-The under-count arises because `Resource.progFactoryTiles` is a maximum over `SyscallSpec.magicTiles`, a
-per-species constant, and `Audit.audit` does not read `Device.factoryCount`. The factory figures are those
-of GE2021's cost script (anc/estimate_costs.py in the paper's code): 13 × 7 level-2 tiles at `d₁ = 15`,
-`d₂ = 27` (15 × 8 at `d₁ = 17`), a period of depth 5 times `d₂`, i.e. 135 cycles, and a qubit count
-`piece_width · piece_height · piece_count` whose dimensions are built from the factory's, so the paper does
-count the bank's qubits.
+The under-count arises because `Resource.progFactoryTiles` is a maximum over
+`SyscallSpec.magicTiles`, a per-species constant, and `Audit.audit` does not read
+`Device.factoryCount`. The factory figures are those of GE2021's cost script (anc/estimate_costs.py
+in the paper's code): 13 × 7 level-2 tiles at `d₁ = 15`, `d₂ = 27` (15 × 8 at `d₁ = 17`), a period
+of depth 5 times `d₂`, i.e. 135 cycles, and a qubit count `piece_width · piece_height · piece_count`
+whose dimensions are built from the factory's, so the paper does count the bank's qubits.
 -/
 
 namespace FormalRV.QEC.Kernel.FactoryModel
@@ -33,7 +33,8 @@ open FormalRV.QEC.Codes.Surface
 
 /-! ## §1. The paper's factory bank. -/
 
-/-- Level-2 tiles one CCZ factory occupies: `13 × 7` at `d₁ = 15`, `d₂ = 27`.  GE2021's own value. -/
+/-- Level-2 tiles one CCZ factory occupies: `13 × 7` at `d₁ = 15`, `d₂ = 27`.  GE2021's own
+value. -/
 def factoryTilesEach : Nat := 91
 
 /-- Factories per adder piece, by GE2021's rate match: a factory delivers one CCZ every
@@ -104,7 +105,8 @@ theorem load_includes_the_bank :
   rw [SyndromeLoad.load_at_27 10240, bank_is_2548, SyndromeLoad.load_at_27 12788]
   exact ⟨by decide, by decide⟩
 
-/-- **And the increase is a quarter.**  Stated as arithmetic so the factor travels with the number. -/
+/-- **And the increase is a quarter.**  Stated as arithmetic so the factor travels with the
+number. -/
 theorem bank_raises_load_by_a_quarter :
     4 * SyndromeLoad.loadOf 10240 (rotatedSurface 27)
       < 4 * SyndromeLoad.loadOf (10240 + bankTiles) (rotatedSurface 27)
@@ -147,7 +149,8 @@ latencies.
 `syndromePerRound` and `decoderDemand` are black boxes by design.  We do not verify that a factory
 meeting them exists; we require that a machine claiming to run one budgets for them. -/
 
-/-- **The factory contract.**  Everything the bank costs the machine, and nothing about how it works. -/
+/-- **The factory contract.**  Everything the bank costs the machine, and nothing about how it
+works. -/
 structure FactorySpec where
   name : String
   /-- Level-2 logical tiles one factory occupies.  GE2021: 91. -/

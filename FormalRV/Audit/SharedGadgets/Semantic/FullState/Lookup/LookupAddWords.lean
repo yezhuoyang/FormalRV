@@ -9,13 +9,12 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookupWords
 
 This module defines the words of the lookup-add. The runway holds `P` pieces of `L` bits; the shared
 lookup-output area holds `P` addend segments of `L + 1` bits, and the lookup writes entry bit `i` to
-segment `i / gSep` (`la_pos_seg`, `la_pos_at`, `la_posInj`). The words after the lookup, the runway add
-and the unlookup are `laX1`, `laX2` and `laX3`, with the source's `runwayLookupAdd` as `rlaN` and the
-geometry `LAGeom`.
+segment `i / gSep` (`la_pos_seg`, `la_pos_at`, `la_posInj`). The words after the lookup, the runway
+add and the unlookup are `laX1`, `laX2` and `laX3`, with the source's `runwayLookupAdd` as `rlaN`
+and the geometry `LAGeom`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gLaRunwayAt`: the words
 
@@ -159,7 +158,7 @@ theorem rwClear_false {P L ob x q : Nat} (h : x.testBit q = false) :
   by_cases hq : ∃ i, i < P ∧ q = ob + L + (L + 1) * i
   · obtain ⟨i, hi, rfl⟩ := hq
     rw [setRegSN_at (Nat.succ_pos L) hi, Nat.zero_testBit]
-  · push_neg at hq
+  · push Not at hq
     rw [setRegSN_off (Nat.succ_pos L) hq, h]
 
 theorem rwSum_keep {P L rb ob x q : Nat} (h : q < rb ∨ rb + P * L ≤ q) :

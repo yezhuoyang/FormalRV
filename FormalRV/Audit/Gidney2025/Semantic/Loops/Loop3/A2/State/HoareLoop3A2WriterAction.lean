@@ -3,16 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Fo
 /-!
 # Basis-writer actions of the A2 conditional output
 
-This module collects the basis-writer actions needed to compare the actual conditional output with the channel
-labels, including spectator bits outside the named data cells. `basis_off` shows that a basis writer leaves
-unnamed wires unchanged, `input_shape` spells the candidate input writer, `input_spectator` and
-`spectator_value` read the spectator bits, and `output_action` gives the output writer's action outside the
-record band.
+This module collects the basis-writer actions needed to compare the actual conditional output with
+the channel labels, including spectator bits outside the named data cells. `basis_off` shows that a
+basis writer leaves unnamed wires unchanged, `input_shape` spells the candidate input writer,
+`input_spectator` and `spectator_value` read the spectator bits, and `output_action` gives the
+output writer's action outside the record band.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2WriterAction
 
@@ -70,7 +68,7 @@ theorem spectator_value (F : Nat) (c : Ctx) (v : String → Nat)
   simp only [spectator, basisOf, hlo, hhi, valN_toN (vv "z"), hz, Nat.sub_zero,
     HoareConstAddCoherent.writeBits_ite1, HoareConstAddCoherent.testBit_div_pow]
   by_cases hq : q < v "cb"
-  · simp (disch := omega) only [ite_eq_right, ite_eq_left, Nat.sub_zero]
+  · simp (disch := omega) only [ite_eq_right, ite_eq_left]
   · simp (disch := omega) only [ite_eq_right, ite_eq_left]
     congr 1
     omega

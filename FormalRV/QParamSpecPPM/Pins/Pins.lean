@@ -4,11 +4,11 @@ import FormalRV.QParamSpecPPM.Surface.FromQppm
 # Checks for the source-bound QParamPPM corpus
 
 This module binds `.qppm` files by `qppm_def` and `qppm_file_def` (such as `zzMerge`, the parse of
-`FormalRV/Examples/QParamPPM/ZZmerge.qppm`) and checks them. The parse has exactly the shape the file
-spells (`zzMerge_shape`, `zzMerge_is_not_nop`), the `resource` line is checked against the lowered
-program by `specPPMCostOK`, and no statement was dropped. Further checks cover the gadget path, the
-descending loop, the three PPM passes, T-injection at a named site and the parametric resource count with
-the holes it must report.
+`FormalRV/Examples/QParamPPM/ZZmerge.qppm`) and checks them. The parse has exactly the shape the
+file spells (`zzMerge_shape`, `zzMerge_is_not_nop`), the `resource` line is checked against the
+lowered program by `specPPMCostOK`, and no statement was dropped. Further checks cover the gadget
+path, the descending loop, the three PPM passes, T-injection at a named site and the parametric
+resource count with the holes it must report.
 -/
 
 namespace FormalRV.QParamSpecPPM
@@ -118,7 +118,8 @@ This is the first `.qppm` obligation in the tree that runs through a `.call`. -/
 
 /-- The negative control, run not asserted — with the gadget environment emptied, the call no
 longer resolves, the program lowers to nothing, and both the refusal counter and the resource check
-must say so.  Without this, a counter or a check that stopped seeing the call would pass silently. -/
+must say so.  Without this, a counter or a check that stopped seeing the call would pass
+silently. -/
 def gadgetLoopNoEnv : QppmFile := { gadgetLoop with gadgets := [] }
 #guard refusalsAt gadgetLoopNoEnv [("n", 3), ("base", 0)] == 3
 #guard specPPMCostOK gadgetLoopNoEnv [("n", 3), ("base", 0)] 16 == false
@@ -281,7 +282,8 @@ not carry that trailing frame.  380 of the corpus's 1032 S-type rotations are ne
 #guard (rotToPPM (.lit 0) ⟨false, .lit 2, dZ⟩) != (rotToPPM (.lit 0) ⟨true, .lit 2, dZ⟩)
 
 /-! **No `frameC` survives the pass — the property the π/4 gadget exists to establish.**
-`frameRefusals` (`FormalRV/QParamSpecPPM/Surface/Spec.lean`) counts exactly what the ground lowering would drop. -/
+`frameRefusals` (`FormalRV/QParamSpecPPM/Surface/Spec.lean`) counts exactly what the ground lowering
+would drop. -/
 #guard (rotToPPM (.lit 0) ⟨false, .lit 1, dZ⟩).needsCliffordFrame == false
 #guard (rotToPPM (.lit 0) ⟨false, .lit 2, dZ⟩).needsCliffordFrame == false
 #guard (rotToPPM (.lit 0) ⟨true,  .lit 2, dZ⟩).needsCliffordFrame == false
@@ -337,8 +339,8 @@ the register a site lives in. -/
 #guard (rotToPPM (.lit 0) t8).needsMBase == true
 /-! **And a π/4 rotation needs it too.**  The π/4 arm is a measurement gadget with two `m`
 sites, not a single `frameC` (which reads no outcome).  So **every Clifford-bearing program in the
-corpus needs `mBase` bound**, not only the magic-bearing ones.  A consumer that grounds one without binding it lands the outcome bits on
-top of the records. -/
+corpus needs `mBase` bound**, not only the magic-bearing ones.  A consumer that grounds one without
+binding it lands the outcome bits on top of the records. -/
 #guard (rotToPPM (.lit 0) ⟨false, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).needsMBase == true
 /-! The contrast is `π/2`, the only rotation depth that lowers to a bare frame. -/
 #guard (rotToPPM (.lit 0) ⟨false, .lit 1, [⟨.var "d", PKind.z, .q⟩]⟩).needsMBase == false
@@ -356,13 +358,16 @@ end TInjection
 section Counts
 open FormalRV.QParamPPM FormalRV.Shor.Program.GateLang FormalRV.Descent
 
-private def gInner : PPMGadget := ⟨"inner", ["a"], QParamPPMAST.measP [⟨.var "a", PKind.z, .q⟩] ⟨.lit 0, .m⟩⟩
+private def gInner : PPMGadget :=
+  ⟨"inner", ["a"], QParamPPMAST.measP [⟨.var "a", PKind.z, .q⟩] ⟨.lit 0, .m⟩⟩
 private def gOuter : PPMGadget :=
-  ⟨"outer", ["n"], QParamPPMAST.forRange "i" (.lit 0) (.var "n") (.call "inner" [.var "i"] MapExpr.idM)⟩
+  ⟨"outer", ["n"], QParamPPMAST.forRange "i" (.lit 0) (.var "n")
+    (.call "inner" [.var "i"] MapExpr.idM)⟩
 
 /-! A call is resolved through the memo -- the callee counted once, its arguments substituted.
 Scoring a call 0 is what made `Grover`'s top level read `0 magic`. -/
-#guard ((QParamPPMAST.call "inner" [.lit 5] MapExpr.idM).countsWith (buildMemo [gInner])).meas.pretty == "1"
+#guard ((QParamPPMAST.call "inner" [.lit 5] MapExpr.idM).countsWith
+  (buildMemo [gInner])).meas.pretty == "1"
 #guard (((QParamPPMAST.call "outer" [.var "w"] MapExpr.idM).countsWith
           (buildMemo [gInner, gOuter])).fold).meas.pretty == "w"
 
@@ -388,12 +393,15 @@ bounded unrolling.  Both directions pinned: the recursive one is named, the plai
 not known until the outcome is. -/
 #guard ((QParamPPMAST.ite (.isZero (.var "x"))
            (QParamPPMAST.measP [⟨.lit 0, PKind.z, .q⟩] ⟨.lit 0, .m⟩)
-           (QParamPPMAST.measP [⟨.lit 1, PKind.z, .q⟩] ⟨.lit 0, .m⟩)).countsWith []).meas.pretty == "1+1"
+           (QParamPPMAST.measP [⟨.lit 1, PKind.z, .q⟩] ⟨.lit 0, .m⟩)).countsWith []).meas.pretty ==
+             "1+1"
 
 /-! A frame update is counted as a frame and not as a measurement: it is classical, and the
 whole point of turning a `π/2` rotation into a frame is that it costs no physical operation. -/
-#guard ((QParamPPMAST.frameC ⟨false, .lit 2, [⟨.lit 0, PKind.z, .q⟩]⟩).countsWith []).meas.pretty == "0"
-#guard ((QParamPPMAST.frameC ⟨false, .lit 2, [⟨.lit 0, PKind.z, .q⟩]⟩).countsWith []).frame.pretty == "1"
+#guard ((QParamPPMAST.frameC ⟨false, .lit 2, [⟨.lit 0, PKind.z, .q⟩]⟩).countsWith []).meas.pretty ==
+  "0"
+#guard ((QParamPPMAST.frameC ⟨false, .lit 2, [⟨.lit 0, PKind.z, .q⟩]⟩).countsWith
+  []).frame.pretty == "1"
 
 end Counts
 

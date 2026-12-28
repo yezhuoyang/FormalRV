@@ -8,15 +8,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.Lookup.UnlookPhaseup
 /-!
 # The words along the five rows of `ge2021Unlookup`
 
-This module defines the input and output words of `ge2021Unlookup` (`unlPreN`, `unlQN`), its geometry
-`UNLGeom` and the packed table law `UNLTable`. The input holds the looked-up entry on the position wires
-with both bands and all records clear; after the two products the phase-up's admitted words hold, on
-each position wire, the parity of that trip's masked phase, and `unl_parity` shows that the packed table
-makes this parity the looked-up bit.
+This module defines the input and output words of `ge2021Unlookup` (`unlPreN`, `unlQN`), its
+geometry `UNLGeom` and the packed table law `UNLTable`. The input holds the looked-up entry on the
+position wires with both bands and all records clear; after the two products the phase-up's admitted
+words hold, on each position wire, the parity of that trip's masked phase, and `unl_parity` shows
+that the packed table makes this parity the looked-up bit.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `ge2021Unlookup`: the words along the five rows
 

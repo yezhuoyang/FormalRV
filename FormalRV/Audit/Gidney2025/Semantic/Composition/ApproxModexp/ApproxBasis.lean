@@ -4,15 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesRowBas
 /-!
 # Approximate modexp row writers at one input member
 
-This module evaluates the approximate modexp row's writers at one member of its family, pointwise. It
-defines the member context `actx` and values `aval`, computes where the approximate records end at an
-input and an output member (`ecwa_in`, `ecwa_out`), and proves `ain_basis`: the `assumes` writer at an
-input member writes the clean master label. The `ensures` writer, which writes the master label with the
-accumulated residue, is evaluated in `ApproxBasis2`.
+This module evaluates the approximate modexp row's writers at one member of its family, pointwise.
+It defines the member context `actx` and values `aval`, computes where the approximate records end
+at an input and an output member (`ecwa_in`, `ecwa_out`), and proves `ain_basis`: the `assumes`
+writer at an input member writes the clean master label. The `ensures` writer, which writes the
+master label with the accumulated residue, is evaluated in `ApproxBasis2`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.ApproxFramed
@@ -41,8 +40,8 @@ theorem aval_ne (u : String → Nat) (x : Nat × Nat) (s : String) (h : s ∉ ["
   simp only [aval, Symbolic.Env.update, ite_eq_right h.1, ite_eq_right h.2]
 
 theorem pW_aval (u : String → Nat) (x : Nat × Nat) : pW (aval u x) = pW u := by
-  simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,
-    HoareLoop1LookupContract.recordStride, aval, Symbolic.Env.update]
+  simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth,
+    OnePrimeFramed.u3W, HoareLoop1LookupContract.recordStride, aval, Symbolic.Env.update]
 
 theorem tw_aval (u : String → Nat) (x : Nat × Nat) : tailWidth (aval u x) = tailWidth u := by
   simp [tailWidth, HoareTailRow.relStride, HoareLoop1LookupContract.recordStride, aval,

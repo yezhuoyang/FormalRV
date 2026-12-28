@@ -56,7 +56,8 @@ And the two columns are about the elaborated call, welded, like every column abo
 is `elabAt cxGadgets` of the gadget's own call at polymorphic fuel, and the obligation is the
 artifact's own `resource` line read off disk by `qparmspec_def`. -/
 
-open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
+open FormalRV.QParamSpec.BasisRail
+  (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
 /-! ### §15a The `*_defines` pins — `rfl` against `cxGadgets`
 
@@ -258,9 +259,9 @@ theorem sum_skip_zero (h : Nat → Nat) : ∀ m,
 /-! ### §15c The three level pricing lemmas -/
 
 /-- A `CCX` prices the same at every fuel, zero included — `Circ.costN?` walks constructors and
-    at zero fuel `elabAt` is the identity (`FormalRV/QParam/Elab.lean`), not a failure.  That is what lets the
-    three level lemmas read their `ite` arms through `Ledger.elab_ite_any` without pinning a fuel
-    to the arms. -/
+    at zero fuel `elabAt` is the identity (`FormalRV/QParam/Elab.lean`), not a failure.  That is
+    what lets the three level lemmas read their `ite` arms through `Ledger.elab_ite_any` without
+    pinning a fuel to the arms. -/
 theorem ccx_cost_any {aenv : ArrEnv} (lenv eenv : VarEnv) (F : Nat) (a b c : GExpr) :
     (elabAt cxGadgets aenv F eenv (Circ.CCX a b c)).costN? 0 lenv aenv
       = some { t := 7, toff := 1 } := by
@@ -508,8 +509,9 @@ theorem qclaCRoundsInv_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   rfl
 
 /-- **The C-rounds, descending** — `for lg > s ≥ 0`.  `Grover.cost_call_forRange_sum` does
-    not apply: `forRangeDown` has no lower bound and its fold moves the seed (`downFrom_succ` in `FormalRV/QParam/Elab.lean`), so
-    the descent is written out and closed by `Grover.cost_unrollDown_sum`, as §14d does. -/
+    not apply: `forRangeDown` has no lower bound and its fold moves the seed (`downFrom_succ` in
+    `FormalRV/QParam/Elab.lean`), so the descent is written out and closed by
+    `Grover.cost_unrollDown_sum`, as §14d does. -/
 theorem qclaCRounds_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE lgE qbE stE qzE qxE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv lgv : Nat)
     (hnE : nE.eval eenv aenv = nv) (hlgE : lgE.eval eenv aenv = lgv) :
@@ -800,7 +802,8 @@ theorem carryToff_lookup :
             (SExpr.app "cToff" [.var "n", .var "lg"])⟩) := rfl
 
 /-- `QParamEval.evalF_app_any` at a two-parameter `define`, with the callee context in cons form.
-    The one-parameter companion is §12a's `evalF_app1_unfold`; neither is a second unfolding rule. -/
+    The one-parameter companion is §12a's `evalF_app1_unfold`; neither is a second unfolding
+    rule. -/
 theorem evalF_app2_unfold (nm p q : String) (bd : SExpr)
     (hlk : cxDefs.find? (fun r => r.1 == nm) = some (nm, { params := [p, q], body := bd }))
     (F : Nat) (c : Ctx) (A B : SExpr) :

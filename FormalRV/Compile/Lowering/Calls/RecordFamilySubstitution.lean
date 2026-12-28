@@ -5,10 +5,10 @@ import FormalRV.Compile.Lowering.Records.RecordFamilies
 /-!
 # Capture-safe substitution of retained record families
 
-This module defines capture-safe simultaneous substitution of retained record families (`record`, `rebase`):
-outer bounds, pitch and base are evaluated before the iteration variable is bound, and body substitutions drop
-shadowed formals. `entry`, `cell`, `known`, `writes` and `represented` prove that the same outcomes produce
-exactly the same writes, including their order and bands.
+This module defines capture-safe simultaneous substitution of retained record families (`record`,
+`rebase`): outer bounds, pitch and base are evaluated before the iteration variable is bound, and
+body substitutions drop shadowed formals. `entry`, `cell`, `known`, `writes` and `represented` prove
+that the same outcomes produce exactly the same writes, including their order and bands.
 -/
 
 namespace FormalRV.Compile.RecordFamilySubstitution

@@ -5,16 +5,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Compilation.GadgetRows.InstFacts
 # The Gidney2025 library theorem, discharged at `ventCorrectAt`
 
 `gidney2025_gadget_rows` applied to a gadget whose source row has a full-strength proof
-(`HoareVent.semantic_of_requires`, lowered by `HoareVent.call_lower`): the conditional premise `hsrc`
-is discharged, the contract precondition of `ventCorrectAt` is stated as the contract table defines
-it, the row has no `outcomes` (`hdata` trivial) and no synthesis budget.  What remains: the context's
-values and the row's `requires` (at the binder instance the context carries), the count-table
-agreement, the Clifford+T tables, the contract's layout, the machine layout and a fuel.
+(`HoareVent.semantic_of_requires`, lowered by `HoareVent.call_lower`): the conditional premise
+`hsrc` is discharged, the contract precondition of `ventCorrectAt` is stated as the contract table
+defines it, the row has no `outcomes` (`hdata` trivial) and no synthesis budget.  What remains: the
+context's values and the row's `requires` (at the binder instance the context carries), the
+count-table agreement, the Clifford+T tables, the contract's layout, the machine layout and a fuel.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Gidney2025.Compilation.GadgetRows
 
@@ -78,7 +77,7 @@ theorem vent_row_lib
     simp only [callEnv, hargsx]
     simp only [ventName, ventXs, Admission.K, Admission.val, FormalRV.Symbolic.ScalarEnv.get_varEnv,
       List.zip, List.zipWith, List.cons_append, List.nil_append, List.find?]
-    simpa using! hpre
+    simpa using hpre
   case src =>
     intro Cs hCs
     rw [hg, hxs] at hCs

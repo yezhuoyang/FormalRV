@@ -6,13 +6,14 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroDecoded
 # The Cuccaro ripple adder as an `Adder` instance
 
 This module packages the exact-budget full Cuccaro ripple adder `cuccaro_n_bit_adder_full` as
-`cuccaroAdder`, an instance of the layout-parametric `Adder` interface. For width `n` and base `q` the
-block spans `2n+1` qubits: the clean carry-in at `q`, augend (running-sum) bit `i` at `q + 2i + 1`,
-modified in place, and addend bit `i` at `q + 2i + 2`, restored. The interface obligations are discharged
-from the symbolic and decoded Cuccaro theorems of `Cuccaro/CuccaroFull.lean` and
-`Cuccaro/CuccaroDecoded.lean`, through the bridges `decodeReg_augend_eq_target` and
-`decodeReg_addend_eq_read`, the per-bit lemmas `cuccaro_target_val_testBit` and
-`cuccaro_read_val_testBit`, and the carry extensionality lemma `Adder.carry_ext_below`.
+`cuccaroAdder`, an instance of the layout-parametric `Adder` interface. For width `n` and base `q`
+the block spans `2n+1` qubits: the clean carry-in at `q`, augend (running-sum) bit `i` at
+`q + 2i + 1`, modified in place, and addend bit `i` at `q + 2i + 2`, restored. The interface
+obligations are discharged from the symbolic and decoded Cuccaro theorems of
+`Cuccaro/CuccaroFull.lean` and `Cuccaro/CuccaroDecoded.lean`, through the bridges
+`decodeReg_augend_eq_target` and `decodeReg_addend_eq_read`, the per-bit lemmas
+`cuccaro_target_val_testBit` and `cuccaro_read_val_testBit`, and the carry extensionality lemma
+`Adder.carry_ext_below`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -40,7 +41,7 @@ theorem decodeReg_augend_eq_target (n q : Nat) (f : Nat → Bool) :
         simp only [List.foldl_cons, List.foldl_nil, cuccaro_target_val]
         ring
   have := key n 0
-  simpa using! this
+  simpa using this
 
 /-- `decodeReg (fun i => q + 2i + 2)` agrees with the `cuccaro_read_val`
 recursive decoder.  Both read LSB-first the qubits `q + 2i + 2`. -/
@@ -60,7 +61,7 @@ theorem decodeReg_addend_eq_read (n q : Nat) (f : Nat → Bool) :
         simp only [List.foldl_cons, List.foldl_nil, cuccaro_read_val]
         ring
   have := key n 0
-  simpa using! this
+  simpa using this
 
 /-! ## Per-bit extraction of the decoders (converse direction). -/
 
@@ -173,7 +174,7 @@ def cuccaroAdder : Adder where
     -- Now the goal is exactly `Adder.sumfb false A.testBit B.testBit i`.
     have h := Adder.sumfb_eq_testBit_add_gen false A B i
     unfold Adder.sumfb at h
-    simpa [Bool.toNat] using! h
+    simpa [Bool.toNat] using h
   addendRestored := by
     intro n q f _ i hi
     exact (cuccaro_n_bit_adder_full_correct n q f).2.2 i hi

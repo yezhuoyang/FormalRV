@@ -5,10 +5,11 @@ import FormalRV.Compile.Lowering.RecordCompiler.RecursiveRecordCompiler
 /-!
 # Static callee result for every caller environment
 
-This module shows that one static callee result supports every caller and parameter environment: `generate`
-produces a `Result`, and `Result.histories` gives its histories under `Result.environment` and
-`Result.context`. Its resource bases are administrative variables, not frozen semantic values. The linked body
-interface also permits retained calls once a recursive body compiler constructs their receipts.
+This module shows that one static callee result supports every caller and parameter environment:
+`generate` produces a `Result`, and `Result.histories` gives its histories under
+`Result.environment` and `Result.context`. Its resource bases are administrative variables, not
+frozen semantic values. The linked body interface also permits retained calls once a recursive body
+compiler constructs their receipts.
 -/
 
 namespace FormalRV.Compile.SymbolicCallBody

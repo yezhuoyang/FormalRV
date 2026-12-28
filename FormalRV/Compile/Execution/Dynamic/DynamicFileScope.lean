@@ -4,10 +4,10 @@ import FormalRV.Compile.Execution.SourceExecution
 /-!
 # File-scope checks for retained guards
 
-This module checks file scope for retained guards (`check`). Headers are shared with the existing validator
-(`headers`); all statically reserved protocol bands are audited across both runtime outcomes (`collect`,
-`checkBands`, `checkBands_sound`, `bands`). Source data references use independently expanded source
-contexts and the declared source width (`sourceBounds`).
+This module checks file scope for retained guards (`check`). Headers are shared with the existing
+validator (`headers`); all statically reserved protocol bands are audited across both runtime
+outcomes (`collect`, `checkBands`, `checkBands_sound`, `bands`). Source data references use
+independently expanded source contexts and the declared source width (`sourceBounds`).
 -/
 
 namespace FormalRV.Compile.DynamicFileScope
@@ -95,7 +95,7 @@ theorem bands (h : check source target env program tree = true)
         (env.usedSyndrome ++ (collect (GuardedTargetExecution.atoms tree)).syndrome) = true ∧
       checkBands header.logicalAncillas
         (collect (GuardedTargetExecution.atoms tree)).logical = true := by
-  simpa only [check, hh, hc, hp, Bool.and_eq_true, and_assoc] using! h
+  simpa only [check, hh, hc, hp, Bool.and_eq_true, and_assoc] using h
 
 #verify_clean checkBands_sound
 #verify_clean check

@@ -69,7 +69,7 @@ theorem ctEps_le_depth (ae : FormalRV.Shor.Program.GateLang.ArrEnv) (q : Synthes
   | word w f rest =>
     obtain ⟨e', he', hc, -⟩ := mode_word hm
     rw [he] at he'
-    obtain rfl : e = e' := by simpa using! he'
+    obtain rfl : e = e' := by simpa using he'
     have h3 : ¬ e ≤ 3 := by
       unfold mode at hm
       rw [he] at hm
@@ -96,7 +96,7 @@ theorem ctEps_le_depth (ae : FormalRV.Shor.Program.GateLang.ArrEnv) (q : Synthes
     rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     have ht := truncEps_le_sharp ae q
     rw [he] at ht
-    simpa only [FormalRV.Symbolic.NExpr.eval] using! ht
+    simpa only [FormalRV.Symbolic.NExpr.eval] using ht
 
 #verify_clean ctEps_le_depth
 

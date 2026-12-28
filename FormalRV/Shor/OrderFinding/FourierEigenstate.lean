@@ -88,7 +88,6 @@ theorem fourierEigenstate_eigen_lsb {d : Nat} {r : Nat} (h_r_pos : 0 < r)
   have h_s_mod_lt : s % r ≤ r := le_of_lt (Nat.mod_lt _ h_r_pos)
   have h_t_cast : (t : ℂ) = (r : ℂ) - (s % r : Nat) := by
     show ((r - s % r : Nat) : ℂ) = (r : ℂ) - (s % r : Nat)
-    push_cast
     rw [Nat.cast_sub h_s_mod_lt]
   rw [show -(2 * (Real.pi : ℂ) * Complex.I * (t * k.val : ℂ)) / (r : ℂ)
         = ((-(k.val : Nat) : ℤ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I)

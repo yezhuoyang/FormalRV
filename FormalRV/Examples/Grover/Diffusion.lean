@@ -3,38 +3,41 @@ import FormalRV.Examples.Grover.Mcz
 /-!
 # The `mcz` diffusion half of the Grover iterate at every band width
 
-This module continues the `mcz` semantic column in `FormalRV.Examples.Grover.Mcz` and inhabits L1's diffusion
-hypothesis at every `n ≥ 2`. It derives `mcz`'s `BasisAct` from the gadget's own lowering through `comUnitary`
-(`mcz_body_basisAct`, `mcz_gadget_basisAct`, covering the bare `CZ` at `n = 2` and the AND chain at `n ≥ 3`),
-and `mcz_masked_body_is_not_a_MidSpec` shows that the unrestricted `MidSpec` fails on a dirty-ancilla label
-(`gDirty`) at `n = 3`. It therefore states `MidSpecOffBandZero`, `MidSpec` restricted to labels that vanish
-off the band (the labels `bandAssign` produces, `bandAssign_off_band_zero`), replays the diffusion half
-against it (`diffusion_half_of_bandSpan_clean`, `grover_iterate_on_superOf_clean`), and proves
-`midSpecOffBandZero_forall_n` and `grover_iterate_mcz_forall_n`, one Grover iterate built from `mcz` at
-every `n ≥ 2`, conditional on `BandSpan`. Controls such as `control_restriction_is_strict` and
+This module continues the `mcz` semantic column in `FormalRV.Examples.Grover.Mcz` and inhabits L1's
+diffusion hypothesis at every `n ≥ 2`. It derives `mcz`'s `BasisAct` from the gadget's own lowering
+through `comUnitary` (`mcz_body_basisAct`, `mcz_gadget_basisAct`, covering the bare `CZ` at `n = 2`
+and the AND chain at `n ≥ 3`), and `mcz_masked_body_is_not_a_MidSpec` shows that the unrestricted
+`MidSpec` fails on a dirty-ancilla label (`gDirty`) at `n = 3`. It therefore states
+`MidSpecOffBandZero`, `MidSpec` restricted to labels that vanish off the band (the labels
+`bandAssign` produces, `bandAssign_off_band_zero`), replays the diffusion half against it
+(`diffusion_half_of_bandSpan_clean`, `grover_iterate_on_superOf_clean`), and proves
+`midSpecOffBandZero_forall_n` and `grover_iterate_mcz_forall_n`, one Grover iterate built from `mcz`
+at every `n ≥ 2`, conditional on `BandSpan`. Controls such as `control_restriction_is_strict` and
 `midSpec_two` show that the restriction is strict and that the full spec holds at `n = 2`.
 
 ## Why the spec is restricted
 
 L1's hypothesis `MidSpec` (`Iterate.lean`) asks
-`Dmid * f_to_vec dim g = (if (∀ i, i < n → g (base + i) = false) then -1 else 1) • f_to_vec dim g` for every
-label `g`, including labels whose ancilla wires are dirty, and a gadget that borrows ancillas cannot control its
-action there; the width-2 inhabitants exist only because `mcz` uses no ancilla at `n ≤ 2`. `MidSpecOffBandZero`
-quantifies only over labels vanishing off the band, which by `bandAssign_off_band_zero` are exactly the labels
-`diffusion_half_of_bandSpan` feeds `Dmid`, so nothing is lost at the point of use. The `±1` is copied verbatim
-from `MidSpec` and stays at ℤ (`midSpecOffBandZero_of_midSpec`). The `_clean` theorems sit beside the originals
-in `Iterate.lean`, which are unchanged. `BandSpan` itself is proved in `BandSpan.lean` (`bandSpan_holds`).
+`Dmid * f_to_vec dim g = (if (∀ i, i < n → g (base + i) = false) then -1 else 1) • f_to_vec dim g`
+for every label `g`, including labels whose ancilla wires are dirty, and a gadget that borrows
+ancillas cannot control its action there; the width-2 inhabitants exist only because `mcz` uses no
+ancilla at `n ≤ 2`. `MidSpecOffBandZero` quantifies only over labels vanishing off the band, which
+by `bandAssign_off_band_zero` are exactly the labels `diffusion_half_of_bandSpan` feeds `Dmid`, so
+nothing is lost at the point of use. The `±1` is copied verbatim from `MidSpec` and stays at ℤ
+(`midSpecOffBandZero_of_midSpec`). The `_clean` theorems sit beside the originals in `Iterate.lean`,
+which are unchanged. `BandSpan` itself is proved in `BandSpan.lean` (`bandSpan_holds`).
 
 ## One semantics
 
-`andChainU`, `andHeadU`, `andStepU`, `kickU`, `mczBodyU` and `mczBodyCom` are intermediate `BaseUCom`/`BaseCom`
-shapes, not a second denotation of `mcz`: `mcz_gadget_basisAct` and `grover_iterate_mcz_forall_n` both state
-that `(elabAt groverGenv aenv (fu + 9) env (Circ.call "mcz" [nE, ancE] MapExpr.idM)).toBaseCom …` is `some M`
-with `comUnitary M = some U`, so the unitary is extracted from the lowering and the shapes are proved equal to
-it. `mczMark`, `andChainRev` and `gDirty` are label functions on `Nat → Bool`.
+`andChainU`, `andHeadU`, `andStepU`, `kickU`, `mczBodyU` and `mczBodyCom` are intermediate
+`BaseUCom`/`BaseCom` shapes, not a second denotation of `mcz`: `mcz_gadget_basisAct` and
+`grover_iterate_mcz_forall_n` both state that
+`(elabAt groverGenv aenv (fu + 9) env (Circ.call "mcz" [nE, ancE] MapExpr.idM)).toBaseCom …` is
+`some M` with `comUnitary M = some U`, so the unitary is extracted from the lowering and the shapes
+are proved equal to it. `mczMark`, `andChainRev` and `gDirty` are label functions on `Nat → Bool`.
 
-This module declares into the namespace `FormalRV.Examples.Grover.Mcz` that `Mcz.lean` opens; it is the same
-semantic column, split only because a module cannot import itself.
+This module declares into the namespace `FormalRV.Examples.Grover.Mcz` that `Mcz.lean` opens; it is
+the same semantic column, split only because a module cannot import itself.
 -/
 
 open FormalRV.QParamSpec
@@ -49,7 +52,8 @@ open FormalRV.QParam (elabAt comUnitary_useq)
 open FormalRV.Examples.Grover.Spec (groverGenv andChain_defines mcz_defines)
 open FormalRV.Examples.Grover.Spec.L1
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
-open FormalRV.QParam.Ex1 (bandMat bandAssign uniformBand zeroKet bandAssign_off_band_zero bandAssign_band_bit)
+open FormalRV.QParam.Ex1
+  (bandMat bandAssign uniformBand zeroKet bandAssign_off_band_zero bandAssign_band_bit)
 open FormalRV.Shor.ProgramAdapters.SignedBasis (comUnitary comUnitary_embedU comUnitary_cskip)
 open Matrix
 
@@ -439,8 +443,8 @@ theorem mcz_masked_body_is_not_a_MidSpec (dim : Nat) (hdim : 4 < dim) :
           * uc_eval (mczBodyU dim 0 4 0)
           * FormalRV.Examples.Grover.Spec.L1.maskMat dim 0 (fun _ => false) 3) := by
   intro hMid
-  have hMask := FormalRV.Examples.Grover.Spec.L1.BasisAct.maskedOracle dim 0 (fun _ => false) 3 (by omega)
-    (mcz_body_basisAct dim 0 4 0 (by omega) (by omega))
+  have hMask := FormalRV.Examples.Grover.Spec.L1.BasisAct.maskedOracle dim 0 (fun _ => false) 3
+    (by omega) (mcz_body_basisAct dim 0 4 0 (by omega) (by omega))
   have hact := hMask (FormalRV.Examples.Grover.Spec.L1.maskPerm 0 (fun _ => false) 3 gDirty)
   simp only [id_eq] at hact
   have hscalar : FormalRV.Examples.Grover.Spec.L1.signFlip
@@ -524,7 +528,7 @@ theorem conjUpto_maskPerm_all_zero (base n : Nat) (h2 : 2 ≤ n) (g : Nat → Bo
     have hb := hc i hi
     simp only [maskPerm] at hb
     rw [ite_eq_left ⟨by omega, by omega, trivial⟩] at hb
-    simpa using! hb
+    simpa using hb
   · intro hc i hi
     simp only [maskPerm]
     rw [ite_eq_left ⟨by omega, by omega, trivial⟩, hc i hi]
@@ -557,7 +561,8 @@ theorem midSpecOffBandZero_of_basisAct {dim base n : Nat} {M : Square dim}
   have hgv : M * f_to_vec dim g = signFlip mark g • f_to_vec dim g := h g
   rw [hgv]
   by_cases hmk : mark g = true
-  · rw [show signFlip mark g = (-1 : ℂ) from by simp [signFlip, hmk], ite_eq_left ((hm g hg).mp hmk)]
+  · rw [show signFlip mark g =
+      (-1 : ℂ) from by simp [signFlip, hmk], ite_eq_left ((hm g hg).mp hmk)]
     simp
   · rw [show signFlip mark g = (1 : ℂ) from by simp [signFlip, hmk],
       ite_eq_right (fun hc => hmk ((hm g hg).mpr hc))]

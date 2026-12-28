@@ -6,12 +6,12 @@ import FormalRV.QParamSpecPPM.Semantics.CleanLowering
 /-!
 # The compiled `quarterRot` leaf encapsulates the gate `S`
 
-This module proves that the compiled `Z`-axis quarter rotation `quarterRotZComC` (one reset, one `|Y+⟩`
-preparation, two measurements and two record-conditioned corrections) is the gate `Rz (π/2)` up to junk,
-at density level and at every `dim`. The statement is `quarterRotZ_encapsulates`, at abstract wires, with
-the four branches collapsed once on an operator by the branch lemmas of `QuarterRotGeneral`. It builds
-the operator calculus (`conjBy`, `halfProj`, support transport) and the stages (`mzIntoComC`,
-`prepYComC`, `measP2ComC`, `measP1ComC`, `corrZComC`) that the proof uses.
+This module proves that the compiled `Z`-axis quarter rotation `quarterRotZComC` (one reset, one
+`|Y+⟩` preparation, two measurements and two record-conditioned corrections) is the gate `Rz (π/2)`
+up to junk, at density level and at every `dim`. The statement is `quarterRotZ_encapsulates`, at
+abstract wires, with the four branches collapsed once on an operator by the branch lemmas of
+`QuarterRotGeneral`. It builds the operator calculus (`conjBy`, `halfProj`, support transport) and
+the stages (`mzIntoComC`, `prepYComC`, `measP2ComC`, `measP1ComC`, `corrZComC`) that the proof uses.
 
 ## Statement and wires
 
@@ -402,7 +402,7 @@ theorem measP2_channel (dim Q A M r0 : Nat) (hQ : Q < dim) (hA : A < dim) (hM : 
         * (ueval_cnot dim A M * ueval_cnot dim Q M))) = pauliProjZZZ dim Q A M b := by
     intro b
     have h := ladder2_conj_proj dim Q A M hQ hA hM hQA hQM hAM b
-    simpa only [Matrix.mul_assoc] using! h
+    simpa only [Matrix.mul_assoc] using h
   simp only [hXQ, hXA, hlad, conjBy_mul]
 
 /-! ### §5d  On an `M`-clean state the `Z_A Z_Q Z_M` projector is the `Z_A Z_Q` projector -/
@@ -418,7 +418,7 @@ theorem conjBy_reduce_herm {dim : Nat} (Pi3 Pi P : Square dim) (σ : DensityMat 
     conjBy Pi3 σ = conjBy Pi σ := by
   have h2 : P * Pi3ᴴ = P * Piᴴ := by
     have := congrArg Matrix.conjTranspose h1
-    simpa only [Matrix.conjTranspose_mul, hP] using! this
+    simpa only [Matrix.conjTranspose_mul, hP] using this
   rw [← hσ]
   simp only [conjBy, hP]
   calc Pi3 * (P * σ * P) * Pi3ᴴ = (Pi3 * P) * σ * (P * Pi3ᴴ) := by simp only [Matrix.mul_assoc]
@@ -975,7 +975,8 @@ theorem quarterRotZ_encapsulates (dim Q A M rr r0 r1 : Nat)
   unfold quarterRotZComC
   simp only [c_eval_useq]
   rw [prepY_channel dim A _ h1A,
-      quarterRot_after_prep dim Q A M r0 r1 hQ hA hM hr0 hr1 hQA hQM hAM (Ne.symm hQr0) (Ne.symm hAr0)
+      quarterRot_after_prep dim Q A M r0 r1 hQ hA hM hr0 hr1 hQA hQM hAM (Ne.symm hQr0)
+      (Ne.symm hAr0)
         (Ne.symm hMr0) (Ne.symm hQr1) (Ne.symm hAr1) (Ne.symm hMr1) hr0r1 _ h1M h1r0 h1r1]
   -- RHS: `S_Q`, then the junk — and `S_Q` passes through the junk (it is fresh for `Q`)
   simp only [qrJunk, Function.comp]
@@ -1189,7 +1190,8 @@ theorem qrJunk_keeps_clean {dim A rr r0 r1 : Nat} (hr0 : r0 < dim) {W : List Nat
   refine cleanOn_of_resourceLocal_proj (fun w hw => ?_)
     (cleanOn_c_eval_of_fresh (fun w hw => (hW w hw).1) _
       (fun w hw => qrJunkCom_fresh (hW w hw).2.1 (hW w hw).2.2.1 (hW w hw).2.2.2.2) hρ)
-  exact mixOn_resourceLocal_of_comm _ (proj_comm_padX dim r0 w false hr0 (Ne.symm (hW w hw).2.2.2.1))
+  exact mixOn_resourceLocal_of_comm _
+    (proj_comm_padX dim r0 w false hr0 (Ne.symm (hW w hw).2.2.2.1))
 
 /-- Cleanliness of `Q`-free wires survives `H_Q`. -/
 theorem cleanOn_conjBy_pad {dim Q : Nat} (N : Matrix (Fin 2) (Fin 2) ℂ) {W : List Nat}
@@ -1341,7 +1343,7 @@ theorem hCell_encapsulates (dim Q M A₁ rr₁ r0₁ r1₁ A₂ rr₂ r0₂ r1�
     hrr3r03 hrr3r13 hr03r13
   have hmem4 : ∀ {a b c d w : Nat}, w ∈ [a, b, c, d] → w = a ∨ w = b ∨ w = c ∨ w = d := by
     intro a b c d w hw
-    simpa only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] using! hw
+    simpa only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] using hw
   -- `M` survives a leaf: by the leaf's encapsulation, the gate is `Q`-only and the junk keeps `M`
   have hM_X2 : ∀ ρ, CleanOn dim [M, rr₂, r0₂, r1₂] ρ
       → SuppAt dim M false (c_eval (quarterRotXComC dim Q A₂ M rr₂ r0₂ r1₂) ρ) := by

@@ -5,8 +5,8 @@ import FormalRV.QParamSpec.Hoare.Semantic
 /-!
 # The top-level all-zero assertion determines the input density: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareInitialState` that read no
-program: `normalized_zero_support`. Gidney2025 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareInitialState` that
+read no program: `normalized_zero_support`. Gidney2025 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareInitialState` keeps the rows that read
 `GE2021.prog`.
 -/
@@ -32,14 +32,14 @@ private theorem zero_projector (dim : Nat) :
     have hread :
         (∀ p ∈ (List.range dim).zipIdx, nat_to_funbool dim i.val p.1 = false) ↔
           ∀ j, j < dim → nat_to_funbool dim i.val j = false := by
-      simpa using! window_pattern_iff 0 dim (nat_to_funbool dim i.val) 0
+      simpa using window_pattern_iff 0 dim (nat_to_funbool dim i.val) 0
     rw [hread]
     constructor
     · intro h
       apply Fin.ext
       have he := funbool_to_nat_congr dim (nat_to_funbool dim i.val) (fun _ ↦ false) h
       simpa only [funbool_to_nat_nat_to_funbool dim i.val i.isLt,
-        funbool_to_nat_const_false, Fin.val_zero] using! he
+        funbool_to_nat_const_false, Fin.val_zero] using he
     · intro hi
       subst i
       simp [nat_to_funbool]

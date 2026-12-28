@@ -8,11 +8,12 @@ import FormalRV.QParamSpec.Basis.Phase.PhaseBandBasis
 /-!
 # `gGradientPrep`: the phase-gradient state, parsed and lowered
 
-This module parses the contract of `gGradientPrep`, the gadget that prepares the phase-gradient state, as
-`gGradReq`, checks that the contract carries both its assumption and its ensures clause
-(`gGradReq_is_a_full_triple`), names the parsed band and coefficient (`gpBand`, `gpNorm`, `gpOmega`), and
-proves that the gadget lowers to the Hadamard layer followed by the `Rz` layer (`gpCom`,
-`gGradientPrep_lower`). The spectator-framed row of the gadget is proved in `GradientPrepFramed`.
+This module parses the contract of `gGradientPrep`, the gadget that prepares the phase-gradient
+state, as `gGradReq`, checks that the contract carries both its assumption and its ensures clause
+(`gGradReq_is_a_full_triple`), names the parsed band and coefficient (`gpBand`, `gpNorm`,
+`gpOmega`), and proves that the gadget lowers to the Hadamard layer followed by the `Rz` layer
+(`gpCom`, `gGradientPrep_lower`). The spectator-framed row of the gadget is proved in
+`GradientPrepFramed`.
 
 ## The gadget
 
@@ -26,14 +27,14 @@ The Hadamards make the uniform superposition; the `Rz` layer stamps each `|k⟩`
 
 ## Phase arm
 
-This is a different phase arm from `specTriple_of_phase_eigen`, which handles a global phase: there every
-basis state picks up the same factor, so the state is an eigenvector. Here the factor depends on `k`, so
-there is no eigenvalue to name and the row goes term by term, through the phase-band arm of
-`FormalRV.QParamSpec.Basis.Phase.PhaseBandBasis`.
+This is a different phase arm from `specTriple_of_phase_eigen`, which handles a global phase: there
+every basis state picks up the same factor, so the state is an eigenvector. Here the factor depends
+on `k`, so there is no eigenvalue to name and the row goes term by term, through the phase-band arm
+of `FormalRV.QParamSpec.Basis.Phase.PhaseBandBasis`.
 
 The angle's exponent counts down (`g - i - 1`), which gives wire `i` the weight `2^i`:
-`2^(g-i-1) · 2^(i+1) = 2^g`. That identity needs `i < g`; at `i ≥ g` the `Nat` subtraction saturates and the
-weight would be wrong, which is why `gradAngle_eq` carries the bound.
+`2^(g-i-1) · 2^(i+1) = 2^g`. That identity needs `i < g`; at `i ≥ g` the `Nat` subtraction saturates
+and the weight would be wrong, which is why `gradAngle_eq` carries the bound.
 -/
 
 set_option autoImplicit false
@@ -79,7 +80,6 @@ noncomputable def gpCom (dim gradBase g : Nat) : BaseCom dim :=
   Com.useq (FormalRV.QParam.Ex1W.hBandComW dim (gpWire gradBase) g)
     (rzCom dim (gpWire gradBase) (gradAngle g) g)
 
-set_option maxHeartbeats 2000000 in
 theorem gGradientPrep_lower (dim gradBase g F : Nat) (env : List (String × Nat)) :
     (elabAt gGadgets [] (F + 4) (("g", g) :: ("gradBase", gradBase) :: env)
         (Circ.call "gGradientPrep" [.lit g, .lit gradBase] MapExpr.idM)).toBaseCom [] dim

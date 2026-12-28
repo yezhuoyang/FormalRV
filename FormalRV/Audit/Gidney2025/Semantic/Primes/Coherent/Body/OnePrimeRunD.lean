@@ -4,16 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Body.OnePrimeRunA2
 /-!
 # End of the framed `gOnePrime` body on its master family
 
-This module finishes the framed `gOnePrime` body on its master family (`run6`): the branches of the third
-loop's records, at the reading's own sign, merge once the records are forgotten, and the reverse second loop
-then returns the dlog word to `D1 y`, leaving the master family `L5` holding the prime's outputs. `W_clean`
-shows that the third loop's records lie off the master family's named words.
+This module finishes the framed `gOnePrime` body on its master family (`run6`): the branches of the
+third loop's records, at the reading's own sign, merge once the records are forgotten, and the
+reverse second loop then returns the dlog word to `D1 y`, leaving the master family `L5` holding the
+prime's outputs. `W_clean` shows that the third loop's records lie off the master family's named
+words.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -86,7 +84,8 @@ theorem W_clean (x : Nat × Nat × Nat) (w : Nat) (hw : w ∈ givenW (w3v TB v))
   have := h.help_addr; have := h.addr_top
   unfold L5 oneLab
   rw [ite_eq_right (List.not_mem_nil)]
-  rcases R3.wpos w hw with h1 | h1 <;> simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
+  rcases R3.wpos w hw with h1 | h1 <;>
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
 
 include h R3 hv6 hr6 hS hmd in
 /-- the records merge, and the reverse second loop returns the dlog word -/

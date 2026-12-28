@@ -3,13 +3,14 @@ import FormalRV.Compile.NativePlan.NativePlanPortBounds
 /-!
 # Parent extraction checked in the emitted syntax
 
-This module checks parent extraction after all native loop relocations, directly in the emitted syntax.
-`separate`, `parentsCheck` and `widthCheck` check distinct parent origins and merged widths, with
-`separate_sound`, `parent_keys`, `parent_count` and `width_sound`; `difference` cancels native relocation
-prefixes before normalization can reassociate their sums. The existing scoped counter is exact for addressed
-parents once distinct origins are separated. `checkFile` checks every extraction of a file, and `file_extract`
-and `file_site` show that every extraction has explicit parents and workspace. Every claim holds at arbitrary
-parameter values, without loop unrolling or a supplied history.
+This module checks parent extraction after all native loop relocations, directly in the emitted
+syntax. `separate`, `parentsCheck` and `widthCheck` check distinct parent origins and merged widths,
+with `separate_sound`, `parent_keys`, `parent_count` and `width_sound`; `difference` cancels native
+relocation prefixes before normalization can reassociate their sums. The existing scoped counter is
+exact for addressed parents once distinct origins are separated. `checkFile` checks every extraction
+of a file, and `file_extract` and `file_site` show that every extraction has explicit parents and
+workspace. Every claim holds at arbitrary parameter values, without loop unrolling or a supplied
+history.
 -/
 
 namespace FormalRV.Compile.EmittedExtraction
@@ -58,7 +59,7 @@ theorem parent_keys (accepted : parentsCheck xs = true) (env : Environment)
     by_contra different
     have pair := List.all_eq_true.mp (List.all_eq_true.mp accepted f hf) g hg
     have separated : separate f.patch g.patch = true := by
-      simpa [pairCheck, logical, ← family, different] using! pair
+      simpa [pairCheck, logical, ← family, different] using pair
     exact separate_sound separated env patch
 
 theorem parent_count (accepted : parentsCheck xs = true) (env : Environment) :
@@ -66,7 +67,7 @@ theorem parent_count (accepted : parentsCheck xs = true) (env : Environment) :
   rw [NativeParentCount.count_eval]
   have same := LogicalRelocation.count_transport env id xs
     (parent_keys accepted env) [] xs (by simp) (by simp)
-  simpa only [List.map_id, ParentCount.exact_count] using! same
+  simpa only [List.map_id, ParentCount.exact_count] using same
 
 /-- Cancel native relocation prefixes before normalization can reassociate their sums. -/
 def difference (a b : IdxExpr) : IdxExpr :=
@@ -90,7 +91,7 @@ theorem width_sound (accepted : widthCheck band width = true) (env : Environment
   have same : env.eval (difference band.hi band.lo) = env.eval width :=
     NativePlanReservations.equalIndex_eval accepted.2 _ _
   rw [difference_eval] at same
-  have zero : difference band.lo band.hi = .lit 0 := by simpa using! accepted.1
+  have zero : difference band.lo band.hi = .lit 0 := by simpa using accepted.1
   have ordered := difference_eval band.lo band.hi env
   rw [zero] at ordered
   change 0 = env.eval band.lo - env.eval band.hi at ordered

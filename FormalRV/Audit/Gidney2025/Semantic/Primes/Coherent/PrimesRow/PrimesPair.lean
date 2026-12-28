@@ -5,14 +5,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRow.OnePrimePa
 # The framed `gPrimes` row on a pair of members
 
 This module states the framed `gPrimes` row on a pair of its members (`p_pair`): polarized over its
-amplitude table, the prime loop moves the pair of input loop labels to the pair of output loop labels once
-every prime's records are forgotten. It first shows that the row's requirement reads no amplitude table
-(`prow_amp_free`) and that the member encoding `pEnc` is injective (`pEnc_inj`).
+amplitude table, the prime loop moves the pair of input loop labels to the pair of output loop
+labels once every prime's records are forgotten. It first shows that the row's requirement reads no
+amplitude table (`prow_amp_free`) and that the member encoding `pEnc` is injective (`pEnc_inj`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.PrimesFramed
 
@@ -49,16 +47,16 @@ theorem pEnc_inj (u : String → Nat) :
   have hm := Nat.two_pow_pos (u "m")
   have e1 : p1 = q1 := by
     have := congrArg (· % 2 ^ u "dim") h
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using! this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using this
   have e2 : p2 + 2 ^ u "m" * p3 = q2 + 2 ^ u "m" * q3 := by
     have := congrArg (· / 2 ^ u "dim") h
-    simpa [Nat.add_mul_div_left _ _ hd, Nat.div_eq_of_lt hp.1, Nat.div_eq_of_lt hq.1] using! this
+    simpa [Nat.add_mul_div_left _ _ hd, Nat.div_eq_of_lt hp.1, Nat.div_eq_of_lt hq.1] using this
   have e3 : p2 = q2 := by
     have := congrArg (· % 2 ^ u "m") e2
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.2.1, Nat.mod_eq_of_lt hq.2.1] using! this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.2.1, Nat.mod_eq_of_lt hq.2.1] using this
   have e4 : p3 = q3 := by
     have := congrArg (· / 2 ^ u "m") e2
-    simpa [Nat.add_mul_div_left _ _ hm, Nat.div_eq_of_lt hp.2.1, Nat.div_eq_of_lt hq.2.1] using! this
+    simpa [Nat.add_mul_div_left _ _ hm, Nat.div_eq_of_lt hp.2.1, Nat.div_eq_of_lt hq.2.1] using this
   rw [e1, e3, e4]
 
 section pair

@@ -4,8 +4,8 @@ import FormalRV.Resource.Runtime.WrittenSpec
 # Gidney2025: the written runtime specifications of the hierarchy
 
 Each stage's assumptions (`Resource/Runtime/Gidney2025.<stage>.services`: a tick and the duration of
-every primitive of the layer, nothing else) and written bound (`Gidney2025.<stage>.runtime`) are read
-as Lean terms. The bound's meaning is `FormalRV.Resource.Runtime.longestPath`: the longest path
+every primitive of the layer, nothing else) and written bound (`Gidney2025.<stage>.runtime`) are
+read as Lean terms. The bound's meaning is `FormalRV.Resource.Runtime.longestPath`: the longest path
 of the stage's dependency graph at the input, every primitive priced by the services, is at
 most the bound. Whether the complete stage satisfies it is checked by the checker of record on
 a certificate of the exact stage (`export_hierarchy --hrs check`, report in
@@ -19,26 +19,33 @@ namespace FormalRV.Audit.Gidney2025.HierarchicalRuntime
 
 open FormalRV.Resource.Runtime
 
-runtime_services progServices from "FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025.prog.services"
+runtime_services progServices
+  from "FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025.prog.services"
 runtime_bound progBound from "FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025.prog.runtime"
-runtime_services qppmServices from "FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025.qppm.services"
+runtime_services qppmServices
+  from "FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025.qppm.services"
 runtime_bound qppmBound from "FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025.qppm.runtime"
-runtime_services qecServices from "FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025.qec.services"
+runtime_services qecServices
+  from "FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025.qec.services"
 runtime_bound qecBound from "FormalRV/Audit/Gidney2025/Resource/Runtime/Gidney2025.qec.runtime"
 
-/-- Full QParam program: 1-us ticks; a Toffoli takes one 25-us lattice-surgery period; every other operation takes zero time. No limits. -/
+/-- Full QParam program: 1-us ticks; a Toffoli takes one 25-us lattice-surgery period; every other
+operation takes zero time. No limits. -/
 theorem prog_assumptions :
     progServices.tickNs = 1000 ∧ progServices.services.map Service.ticks = [0, 25] ∧
       progServices.services.all (·.cap = none) ∧ progServices.factory = none :=
   ⟨by norm_num [progServices], rfl, rfl, rfl⟩
 
-/-- PPM program: joint measurement 25 us, single measurement 1 us, reaction 10 us, CCZ and T preparations 150 us, Y preparation 0, a rotation's T step 36 us. No limits. -/
+/-- PPM program: joint measurement 25 us, single measurement 1 us, reaction 10 us, CCZ and T
+preparations 150 us, Y preparation 0, a rotation's T step 36 us. No limits. -/
 theorem qppm_assumptions :
-    qppmServices.tickNs = 1000 ∧ qppmServices.services.map Service.ticks = [0, 25, 1, 10, 150, 150, 0, 36] ∧
+    qppmServices.tickNs = 1000 ∧ qppmServices.services.map Service.ticks =
+    [0, 25, 1, 10, 150, 150, 0, 36] ∧
       qppmServices.services.all (·.cap = none) ∧ qppmServices.factory = none :=
   ⟨by norm_num [qppmServices], rfl, rfl, rfl⟩
 
-/-- QEC program: a syndrome or readout round 1 us, a decode 10 us, a magic state 150 us. No limits. -/
+/-- QEC program: a syndrome or readout round 1 us, a decode 10 us, a magic state 150 us. No
+limits. -/
 theorem qec_assumptions :
     qecServices.tickNs = 1000 ∧ qecServices.services.map Service.ticks = [0, 1, 1, 10, 150] ∧
       qecServices.services.all (·.cap = none) ∧ qecServices.factory = none :=
@@ -46,8 +53,9 @@ theorem qec_assumptions :
 
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the input,
 checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Gidney2025.<stage>.json`).
-The QEC bound is 46.837 h (the instance of 2026-11-02, 20,980 primes; the planner of 17 November 2026); the QEC planner does not bind the data base to its relocation base, so
-the gadgets' `Hot2` and `Cold` blocks are the blocks the program names directly. -/
+The QEC bound is 46.837 h (the instance of 2026-11-02, 20,980 primes; the planner of 17 November
+2026); the QEC planner does not bind the data base to its relocation base, so the gadgets' `Hot2`
+and `Cold` blocks are the blocks the program names directly. -/
 theorem bounds :
     progBound = 14359549500000 ∧ qppmBound = 146579474063000 ∧ qecBound = 168614597037000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]

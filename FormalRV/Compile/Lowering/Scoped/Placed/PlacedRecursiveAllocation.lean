@@ -4,10 +4,10 @@ import FormalRV.Compile.Lowering.Scoped.Placed.PlacedControlReplay
 /-!
 # Placed allocation readiness through recursive choices
 
-Actual placed bands remain separated through both statically reserved parameter-choice arms. This module
-proves readiness after the second arm (`second_ready`), at the join (`join_ready`) and for the whole recursive
-lowering (`ready`); `transport` shows that environment transport changes administrative names without changing
-any reservation endpoint.
+Actual placed bands remain separated through both statically reserved parameter-choice arms. This
+module proves readiness after the second arm (`second_ready`), at the join (`join_ready`) and for
+the whole recursive lowering (`ready`); `transport` shows that environment transport changes
+administrative names without changing any reservation endpoint.
 -/
 
 namespace FormalRV.Compile.PlacedRecursiveAllocation
@@ -57,12 +57,12 @@ theorem transport (same : EnvironmentTransport.Equivalent a b)
   refine ⟨?_, ?_, ?_⟩
   · intro source patch depth member
     obtain ⟨r, member, origin, lo, hi⟩ := valid.covered source patch depth member
-    exact ⟨r, member, origin, by simpa only [same.eval] using! lo,
-      by simpa only [same.eval] using! hi⟩
+    exact ⟨r, member, origin, by simpa only [same.eval] using lo,
+      by simpa only [same.eval] using hi⟩
   · intro r hr s hs different
-    simpa only [same.band] using! valid.separated r hr s hs different
+    simpa only [same.band] using valid.separated r hr s hs different
   · intro r member
-    simpa only [same.eval] using! valid.room r member
+    simpa only [same.eval] using valid.room r member
 
 #verify_clean second_ready
 #verify_clean join_ready

@@ -32,7 +32,6 @@ its fault rates and the admitted input.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Validation
 

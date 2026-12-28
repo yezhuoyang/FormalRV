@@ -50,25 +50,36 @@ two spellings — measured.)  The only consequence: a simp/rw/unfold list must n
 abbrev GExpr : Type := FormalRV.Symbolic.NExpr
 
 namespace GExpr
-/-! The constructor names of the carrier, as real declarations in this namespace (a `@[match_pattern]`
-abbreviation resolves in patterns and in terms, and — unlike an `export` alias — through a
-restricted `open … (GExpr)`).  The binders are typed `GExpr`, not `NExpr`: field notation on a
-receiver typed `GExpr` (`recE.add x`) accepts a function only if one of its parameters is typed literally
-like the receiver. -/
+/-! The constructor names of the carrier, as real declarations in this namespace (a
+`@[match_pattern]` abbreviation resolves in patterns and in terms, and — unlike an `export` alias —
+through a restricted `open … (GExpr)`).  The binders are typed `GExpr`, not `NExpr`: field notation
+on a receiver typed `GExpr` (`recE.add x`) accepts a function only if one of its parameters is typed
+literally like the receiver. -/
 @[match_pattern] abbrev var (s : String) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.var s
 @[match_pattern] abbrev lit (n : Nat) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.lit n
-@[match_pattern] abbrev add (a b : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.add a b
-@[match_pattern] abbrev sub (a b : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.sub a b
-@[match_pattern] abbrev mul (a b : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.mul a b
-@[match_pattern] abbrev div (a b : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.div a b
-@[match_pattern] abbrev pow (a b : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.pow a b
-@[match_pattern] abbrev mod (a b : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.mod a b
-@[match_pattern] abbrev idx (name : String) (i : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.idx name i
-@[match_pattern] abbrev ifLt (x y a b : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.ifLt x y a b
-@[match_pattern] abbrev tableMax (name : String) (bound : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.tableMax name bound
-@[match_pattern] abbrev recBand (lo hi stride : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.recBand lo hi stride
+@[match_pattern] abbrev add (a b : GExpr) : FormalRV.Symbolic.NExpr :=
+  FormalRV.Symbolic.NExpr.add a b
+@[match_pattern] abbrev sub (a b : GExpr) : FormalRV.Symbolic.NExpr :=
+  FormalRV.Symbolic.NExpr.sub a b
+@[match_pattern] abbrev mul (a b : GExpr) : FormalRV.Symbolic.NExpr :=
+  FormalRV.Symbolic.NExpr.mul a b
+@[match_pattern] abbrev div (a b : GExpr) : FormalRV.Symbolic.NExpr :=
+  FormalRV.Symbolic.NExpr.div a b
+@[match_pattern] abbrev pow (a b : GExpr) : FormalRV.Symbolic.NExpr :=
+  FormalRV.Symbolic.NExpr.pow a b
+@[match_pattern] abbrev mod (a b : GExpr) : FormalRV.Symbolic.NExpr :=
+  FormalRV.Symbolic.NExpr.mod a b
+@[match_pattern] abbrev idx (name : String) (i : GExpr) : FormalRV.Symbolic.NExpr :=
+  FormalRV.Symbolic.NExpr.idx name i
+@[match_pattern] abbrev ifLt (x y a b : GExpr) : FormalRV.Symbolic.NExpr :=
+  FormalRV.Symbolic.NExpr.ifLt x y a b
+@[match_pattern] abbrev tableMax (name : String) (bound : GExpr) : FormalRV.Symbolic.NExpr :=
+  FormalRV.Symbolic.NExpr.tableMax name bound
+@[match_pattern] abbrev recBand (lo hi stride : GExpr) : FormalRV.Symbolic.NExpr :=
+  FormalRV.Symbolic.NExpr.recBand lo hi stride
 /-- the `.qec` layer's spelling of the table read -/
-@[match_pattern] abbrev arr (name : String) (i : GExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.idx name i
+@[match_pattern] abbrev arr (name : String) (i : GExpr) : FormalRV.Symbolic.NExpr :=
+  FormalRV.Symbolic.NExpr.idx name i
 end GExpr
 
 /-! ### The reserved supplier of record contents — `FormalRV.Symbolic`'s, re-exported -/
@@ -114,7 +125,8 @@ theorem GExpr.eval_ifLt (env : VarEnv) (aenv : ArrEnv) (x y a b : GExpr) :
         else GExpr.eval env aenv b := rfl
 theorem GExpr.eval_tableMax (env : VarEnv) (aenv : ArrEnv) (n : String) (b : GExpr) :
     GExpr.eval env aenv (.tableMax n b)
-      = FormalRV.Symbolic.tableMaximum (FormalRV.Symbolic.tableOf aenv n) (GExpr.eval env aenv b) := rfl
+      = FormalRV.Symbolic.tableMaximum (FormalRV.Symbolic.tableOf aenv n) (GExpr.eval env aenv b) :=
+      rfl
 theorem GExpr.eval_recBand (env : VarEnv) (aenv : ArrEnv) (lo hi st : GExpr) :
     GExpr.eval env aenv (.recBand lo hi st)
       = decodeRecBand (recRegsOf aenv) (GExpr.eval env aenv lo) (GExpr.eval env aenv hi)
@@ -147,21 +159,26 @@ def _root_.FormalRV.Symbolic.NExpr.prettyP (paren : Bool) : FormalRV.Symbolic.NE
   | .lit n   => toString n
   -- No `+ 0` / `0 +` simplification.  It was display-only and it made `x+0` and `x` print
   -- identically — harmless arithmetically (0 is a unit) but it broke faithful round-tripping:
-  -- `FormalRV/QParamSpec/`'s harness could not read `encodeAdapter` back, because its index really is
-  -- `… + 0`.  A printer that hides structure misleads its reader; the extra `+0` is the price.
+  -- `FormalRV/QParamSpec/`'s harness could not read `encodeAdapter` back, because its index really
+  -- is `… + 0`.  A printer that hides structure misleads its reader; the extra `+0` is the price.
   -- (The simplification pass of plan §3.7 re-spells the tree before printing; the printer itself
   -- stays faithful.)
-  | .add a b => (if paren then "(" else "") ++ a.prettyP false ++ "+" ++ b.prettyP b.isAddSub ++ (if paren then ")" else "")
-  | .sub a b => (if paren then "(" else "") ++ a.prettyP false ++ "-" ++ b.prettyP b.isAddSub ++ (if paren then ")" else "")
+  | .add a b => (if paren then "(" else "") ++ a.prettyP false ++ "+" ++ b.prettyP b.isAddSub ++
+    (if paren then ")" else "")
+  | .sub a b => (if paren then "(" else "") ++ a.prettyP false ++ "-" ++ b.prettyP b.isAddSub ++
+    (if paren then ")" else "")
   -- Always parenthesised: a conditional has the lowest precedence here, so an unbracketed
   -- `if … then … else …` inside a `+` would re-associate on the way back in.
   | .ifLt x y a b =>
       "(if " ++ x.prettyP false ++ " < " ++ y.prettyP false ++ " then " ++ a.prettyP false
         ++ " else " ++ b.prettyP false ++ ")"
-  | .mul a b => (if paren then "(" else "") ++ a.prettyP true ++ "·" ++ b.prettyP true ++ (if paren then ")" else "")
-  | .div a b => (if paren then "(" else "") ++ a.prettyP true ++ "/" ++ b.prettyP true ++ (if paren then ")" else "")
+  | .mul a b => (if paren then "(" else "") ++ a.prettyP true ++ "·" ++ b.prettyP true ++
+    (if paren then ")" else "")
+  | .div a b => (if paren then "(" else "") ++ a.prettyP true ++ "/" ++ b.prettyP true ++
+    (if paren then ")" else "")
   | .pow a b => a.prettyP true ++ "^(" ++ b.prettyP false ++ ")"
-  | .mod a b => (if paren then "(" else "") ++ a.prettyP true ++ " mod " ++ b.prettyP true ++ (if paren then ")" else "")
+  | .mod a b => (if paren then "(" else "") ++ a.prettyP true ++ " mod " ++ b.prettyP true ++
+    (if paren then ")" else "")
   | .idx n i => n ++ "[" ++ i.prettyP false ++ "]"
   -- The `.qec` layer's exact table maximum, in the spelling `Gexpr.pp` gives it; the program
   -- reader never builds one, so this arm exists for exhaustiveness and for `tablemax` columns
@@ -190,7 +207,8 @@ def GExpr.pretty (e : GExpr) : String := FormalRV.Symbolic.NExpr.prettyP false e
 /-! ### Scope checking — a typo must not silently read as qubit 0 -/
 
 /-- Free variables of a parameter expression. -/
-def _root_.FormalRV.Symbolic.NExpr.freeVars (bound : List String) : FormalRV.Symbolic.NExpr → List String
+def _root_.FormalRV.Symbolic.NExpr.freeVars (bound : List String) :
+    FormalRV.Symbolic.NExpr → List String
   | .var s   => if bound.contains s then [] else [s]
   | .lit _   => []
   | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b =>
@@ -254,7 +272,8 @@ inductive GPred where
   | testBit (c n : GExpr)
   /-- The parameter is zero. -/
   | isZero (e : GExpr)
-  /-- The parameter is nonzero — the generic compile-time branch (`nonzero (sub b a)` is `a < b`). -/
+  /-- The parameter is nonzero — the generic compile-time branch (`nonzero (sub b a)` is `a <
+  b`). -/
   | nonzero (e : GExpr)
 deriving Repr, DecidableEq
 

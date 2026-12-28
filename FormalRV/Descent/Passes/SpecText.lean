@@ -7,16 +7,17 @@ import FormalRV.Verifier.ProofGate
 /-!
 # The spec rows of an artifact are the spec rows of its source (P8)
 
-`Progc.assemble` (`compiler/lib/prog_to_qppm/progc.ml`) writes one `spec <unit>:` block per gadget of the
-artifact, in gadget order, then `spec program:`.  Each block is the source's block of the same
-name (the program's is the source's `spec <program name>:`, else `spec program:`) with
+`Progc.assemble` (`compiler/lib/prog_to_qppm/progc.ml`) writes one `spec <unit>:` block per gadget
+of the artifact, in gadget order, then `spec program:`.  Each block is the source's block of the
+same name (the program's is the source's `spec <program name>:`, else `spec program:`) with
 
 * the source's `resource` column removed, and the artifact's own `resource` line added;
 * `  within ||Tr_anc(.)||_1 <= W` appended to the one `ensures` clause of every row: a gadget `g`
   with formals `xs` and synthesis budget `E_g` states
   `W = E_g + 2 * (L_g)` (`W = 2 * (L_g)` when `E_g = 0`), `L_g = pL * NL_g(xs) + pT * NT_g(xs) +
   pI * N_I` its own logical-error term, `g` spelled as an identifier (`!rev!` -> `rev_`, `!ctl!` ->
-  `ctl_`, `countIdent`); the program states `W = E + 2 * (L)` with `L = pL * N_L + pT * N_T + pI * N_I`;
+  `ctl_`, `countIdent`); the program states `W = E + 2 * (L)` with
+  `L = pL * N_L + pT * N_T + pI * N_I`;
 * under that bound every `Pr[ P ] ≥ q` conjunct of `outcomes` relaxed to `Pr[ P ] ≥ q - E - (L)`
   (`≤ q` to `≤ q + E + (L)`; `- E` absent when `E = 0`), `q` bracketed unless it is one number,
   fraction or name (`widen_outcomes`); `Pr[ P ] = q` becomes the two relaxed conjuncts
@@ -156,7 +157,8 @@ theorem holds_conjuncts (de : DefEnv) (fuel : Nat) (c : Ctx) {dim : Nat} (ρ : D
 
 /-- **Re-nesting a conjunction changes nothing it says.** -/
 theorem renest_holds (de : DefEnv) (fuel : Nat) (c : Ctx) {dim : Nat} (ρ : DensityMat dim)
-    (o : Outcomes) : outcomesHolds de fuel c dim ρ (renest o) ↔ outcomesHolds de fuel c dim ρ o := by
+    (o : Outcomes) : outcomesHolds de fuel c dim ρ (renest o) ↔
+    outcomesHolds de fuel c dim ρ o := by
   rw [renest, holds_nestRight, holds_conjuncts]
 
 end Renest
@@ -169,9 +171,9 @@ def locBound (E : Option SExpr) (l : SExpr) : SExpr :=
   | some e => .add e (.mul (.lit 2) l)
 
 /-- **P8 on one row.**  The source row must be exact.  With no budget and no logical-error term the
-row is unchanged.  With a budget `E` alone the row states `within E` and its outcomes relaxed by `E`.
-With a logical-error term `L` it states `within E + 2 * L` (`within 2 * L` with no budget) and its
-outcomes relaxed by `E` (if any), then by `L`. -/
+row is unchanged.  With a budget `E` alone the row states `within E` and its outcomes relaxed by
+`E`. With a logical-error term `L` it states `within E + 2 * L` (`within 2 * L` with no budget) and
+its outcomes relaxed by `E` (if any), then by `L`. -/
 def transportRow (r : Row) (unit : String) (E L : Option SExpr) : Option Row :=
   match r.bound, r.ensures.bind (·.err) with
   | none, none =>
@@ -187,8 +189,8 @@ def transportRow (r : Row) (unit : String) (E L : Option SExpr) : Option Row :=
           { r with unit := unit, outcomes := o, bound := some (locBound none l) }
   | _, _ => none
 
-/-- A derived gadget's name spelled as an identifier, as characters: `!rev!` and `!ctl!` at the front
-become `rev_` and `ctl_`, repeatedly (`Noise_count.ident_of`; `NoiseRender.countNameL` of the
+/-- A derived gadget's name spelled as an identifier, as characters: `!rev!` and `!ctl!` at the
+front become `rev_` and `ctl_`, repeatedly (`Noise_count.ident_of`; `NoiseRender.countNameL` of the
 row-errors port). -/
 def countIdentL : List Char → List Char
   | '!' :: 'r' :: 'e' :: 'v' :: '!' :: r => 'r' :: 'e' :: 'v' :: '_' :: countIdentL r
@@ -354,8 +356,8 @@ def diffRow (a b : Row) : List String :=
   let d {α : Type} [ToExpr α] (n : String) (x y : α) : List String :=
     if toExpr x == toExpr y then [] else [n]
   d "unit" a.unit b.unit ++ d "binders" a.binders b.binders ++ d "requires" a.requires b.requires
-    ++ d "assumes" a.assumes b.assumes ++ d "ensures" a.ensures b.ensures ++ d "given" a.given b.given
-    ++ d "outcomes" a.outcomes b.outcomes ++ d "bound" a.bound b.bound
+    ++ d "assumes" a.assumes b.assumes ++ d "ensures" a.ensures b.ensures ++
+    d "given" a.given b.given ++ d "outcomes" a.outcomes b.outcomes ++ d "bound" a.bound b.bound
 
 /-- The parsed check, evaluated: the mismatches between the artifact's blocks and the transport
 of the source's.  `specs_are_the_transport` is the kernel's statement of an empty result. -/
@@ -421,7 +423,8 @@ def elabSpecTransportDef : CommandElab := fun stx => do
         add (name.appendAfter "_source") (mkApp (mkConst ``List [0]) rowT) (toExpr s)
         add (name.appendAfter "_artifact") (mkApp (mkConst ``List [0]) artT) (toExpr a)
         add (name.appendAfter "_plan") (mkApp (mkConst ``List [0]) (mkConst ``Step)) (toExpr plan)
-        let fT ← Meta.mkAppM ``Prod #[mkConst ``String, mkApp (mkConst ``List [0]) (mkConst ``String)]
+        let fT ← Meta.mkAppM ``Prod
+          #[mkConst ``String, mkApp (mkConst ``List [0]) (mkConst ``String)]
         add (name.appendAfter "_formals") (mkApp (mkConst ``List [0]) fT) (toExpr fs)
   | _ => throwUnsupportedSyntax
 
@@ -600,14 +603,15 @@ def budgetOf (lgc : Option String) (W : String) : Except String (Option String �
 def clip (s : String) : String :=
   if s.length ≤ 400 then s else String.ofList (s.toList.take 400) ++ " …"
 
-/-- `ensures {{ … }} given G within W` (an artifact clause) is the clauses `ensures {{ … }} within W`
-and `given G`, as the source writes them. -/
+/-- `ensures {{ … }} given G within W` (an artifact clause) is the clauses
+`ensures {{ … }} within W` and `given G`, as the source writes them. -/
 def splitGivenClause (a : Clause) : List Clause :=
   if a.kind != "ensures" then [a] else
   match a.body.splitOn "}} given " with
   | [x, rest] =>
       match rest.splitOn (" " ++ traceMarker ++ " ") with
-      | [g, w] => [⟨a.binder, "ensures", x ++ "}} " ++ traceMarker ++ " " ++ w⟩, ⟨"", "given", trimS g⟩]
+      | [g, w] => [⟨a.binder, "ensures", x ++ "}} " ++ traceMarker ++ " " ++ w⟩,
+        ⟨"", "given", trimS g⟩]
       | [g] => [⟨a.binder, "ensures", x ++ "}}"⟩, ⟨"", "given", trimS g⟩]
       | _ => [a]
   | _ => [a]
@@ -633,7 +637,8 @@ def checkRow (lgc : Option String) (unit : String) (S A : List Clause) : List St
     if s.kind == "ensures" && a.kind == "ensures" && s.binder == a.binder then
       match ensuresBound s.body a.body with
       | .ok b => bound := b
-      | .error e => out := out ++ [tag ++ s!"ensures: {e}\n    source:   {clip s.body}\n    artifact: {clip a.body}"]
+      | .error e => out := out ++
+        [tag ++ s!"ensures: {e}\n    source:   {clip s.body}\n    artifact: {clip a.body}"]
   let budget : Except String (Option (Option String × Option String)) := match bound, lgc with
     | .exact, none => pure none
     | .exact, some _ => throw "the row must carry the logical-error term, and has no bound"
@@ -668,7 +673,8 @@ partial def baseName (n : String) : String :=
 
 /-- The value of a field of a block's `resource` line (`{ meas: …, synthEps: …, … }`). -/
 def resourceField (lines : List String) (key : String) : Option String :=
-  let r := ((logicalLines (specKeywords ++ ["∀", "∃"]) lines).map squeeze).find? (·.startsWith "resource")
+  let r := ((logicalLines (specKeywords ++ ["∀", "∃"]) lines).map squeeze).find?
+    (·.startsWith "resource")
   r.bind fun r ↦
     let inner := (("{".intercalate ((r.splitOn "{").drop 1)).splitOn "}").head?.getD ""
     ((splitTop ',' inner).map trimS).findSome? fun f ↦
@@ -779,7 +785,8 @@ def checkText (lgc : Option String) (src art : String) : Report := Id.run do
         | [], some _ =>
             out := out ++ [s!"spec `{u}`: no clause; every row must state its logical error"]
         | [a], some l =>
-            if a.kind == "ensures" && a.binder.isEmpty && a.body.startsWith "unspecified within" then
+            if a.kind == "ensures" && a.binder.isEmpty &&
+              a.body.startsWith "unspecified within" then
               let p := "unspecified " ++ traceMarker ++ " "
               if a.body.startsWith p then
                 match budgetOf (some l) (after a.body p) with
@@ -950,15 +957,19 @@ def rejects (art : String) : Bool := art != good && !accepts art && !parsedOk ar
 
 -- (a) One clause edited: a `requires` conjunct, the `ensures` state, the relaxed outcome bound,
 -- an outcome left unrelaxed, the bound and the relaxation disagreeing.
-#guard rejects (good.replace "requires  0 < n\n  assumes   {{ Σ" "requires  1 < n\n  assumes   {{ Σ")
-#guard rejects (good.replace "ensures {{ |0⟩_q[0, n) }}  within" "ensures {{ |1⟩_q[0, n) }}  within")
+#guard rejects (good.replace "requires  0 < n\n  assumes   {{ Σ"
+  "requires  1 < n\n  assumes   {{ Σ")
+#guard rejects (good.replace "ensures {{ |0⟩_q[0, n) }}  within"
+  "ensures {{ |1⟩_q[0, n) }}  within")
 #guard rejects (good.replace "1/2 - synthEps[n] - (pL * N_L" "3/4 - synthEps[n] - (pL * N_L")
 #guard rejects (good.replace "1/2 - synthEps[n] - (pL * N_L" "1/2 - (pL * N_L")
 #guard rejects (good.replace "<= synthEps[n] + 2 * (pL * N_L" "<= synthEps[n+1] + 2 * (pL * N_L")
 -- A clause dropped, a clause added.  The text check sees a dropped `outcomes none`; the parser
 -- reads an absent `outcomes` clause as `none`, so on parsed rows the two blocks are one row.
-#guard !accepts (good.replace "  outcomes  none\n" "") && parsedOk (good.replace "  outcomes  none\n" "")
-#guard rejects (good.replace "  assumes   {{ Σ z < 2^n . α(z) * |z⟩_q[0, n) }}\n  ensures " "  ensures ")
+#guard !accepts (good.replace "  outcomes  none\n" "") &&
+  parsedOk (good.replace "  outcomes  none\n" "")
+#guard rejects (good.replace "  assumes   {{ Σ z < 2^n . α(z) * |z⟩_q[0, n) }}\n  ensures "
+  "  ensures ")
 -- A second `requires` in a block: the text check sees it (the parser keeps one of the two).
 #guard !accepts (good.replace specG (specG ++ "  requires  0 < n\n"))
 #guard rejects (good.replace specH (specH ++ "  requires  0 < n\n"))
@@ -987,8 +998,13 @@ def specX : String := "\nspec x:\n  requires  0 < n\n  resource   { meas: 0, fra
 #guard rejects (good.replace ("<= synthEps[n] + 2 * (" ++ lR) ("<= synthEps[n] + (" ++ lR))
 #guard rejects (good.replace "1/2 - synthEps[n] - (pL * N_L" "1/2 - synthEps[n] - 2 * (pL * N_L")
 -- An `=` outcome kept as `=`, unrelaxed or relaxed on one side only.
-#guard rejects (good.replace ("Pr[ c[0, 1) = 0 ]  ≥  1/2 - synthEps[n] - (" ++ lR ++ ") ∧ Pr[ c[0, 1) = 0 ]  ≤  1/2 + synthEps[n] + (" ++ lR ++ ")") "Pr[ c[0, 1) = 0 ] = 1/2")
-#guard rejects (good.replace ("Pr[ c[0, 1) = 0 ]  ≥  1/2 - synthEps[n] - (" ++ lR ++ ") ∧ Pr[ c[0, 1) = 0 ]  ≤  1/2 + synthEps[n] + (" ++ lR ++ ")") ("Pr[ c[0, 1) = 0 ]  =  1/2 - synthEps[n] - (" ++ lR ++ ")"))
+#guard rejects (good.replace
+  ("Pr[ c[0, 1) = 0 ]  ≥  1/2 - synthEps[n] - (" ++ lR ++
+  ") ∧ Pr[ c[0, 1) = 0 ]  ≤  1/2 + synthEps[n] + (" ++ lR ++ ")") "Pr[ c[0, 1) = 0 ] = 1/2")
+#guard rejects (good.replace
+  ("Pr[ c[0, 1) = 0 ]  ≥  1/2 - synthEps[n] - (" ++ lR ++
+  ") ∧ Pr[ c[0, 1) = 0 ]  ≤  1/2 + synthEps[n] + (" ++ lR ++ ")")
+  ("Pr[ c[0, 1) = 0 ]  =  1/2 - synthEps[n] - (" ++ lR ++ ")"))
 #guard rejects (good.replace (" ∧ Pr[ c[0, 1) = 0 ]  ≤  1/2 + synthEps[n] + (" ++ lR ++ ")") "")
 -- The `given` changed, or dropped.
 #guard rejects (good.replace "given c[0, 1) = m  within" "given c[0, 1) = k  within")
@@ -997,18 +1013,21 @@ def specX : String := "\nspec x:\n  requires  0 < n\n  resource   { meas: 0, fra
 #guard accepts (good.replace "}} given c[0, 1) = m  within ||Tr_anc(.)||_1 <= synthEps[n] + 2 * (pL * NL_r(n) + pT * NT_r(n) + pI * N_I)"
     "}}  within ||Tr_anc(.)||_1 <= synthEps[n] + 2 * (pL * NL_r(n) + pT * NT_r(n) + pI * N_I)\n  given c[0, 1) = m")
 -- A unit with no source spec: no clause, or its count functions under the raw derived name.
-#guard rejects (good.replace specH "\nspec h:\n  resource   { meas: 0, frame: 1, magicT: 0, synthEps: 0 }\n")
+#guard rejects (good.replace specH
+  "\nspec h:\n  resource   { meas: 0, frame: 1, magicT: 0, synthEps: 0 }\n")
 #guard rejects (good.replace "NL_rev_g(n)" "NL_!rev!g(n)")
 #guard rejects (good.replace "NL_rev_g(n)" "NL_g(n)")
 -- The bound's budget against the `resource` line: reported, not a P8 mismatch.
-#guard (checkText (some ltermText) src (good.replace "synthEps: synthEps[n] }" "synthEps: 0 }")).budgetNotes.length == 1
+#guard (checkText (some ltermText) src
+  (good.replace "synthEps: synthEps[n] }" "synthEps: 0 }")).budgetNotes.length == 1
 
 -- A library: no program body, no program spec; its program row has no clause.
 def srcLib : String :=
   (src.replace "program demo[q: n + 1, c: 1]:\n  call g(n)\n" "").replace
     "\nspec demo:\n  requires  0 < n\n  assumes   {{ |0⟩_q[0, n) }}\n  ensures   {{ |0⟩_q[0, n) }}\n  outcomes  Pr[ c[0, 1) = 0 ] ≥ 1/2  ∧  Pr[ c[0, 1) = 1 ] ≤ 1 - 1/4\n" ""
 def artLib : String :=
-  artHead.replace "program[q: n+1, c: n+2]:\n  frame X q[n]\n" "" ++ specG ++ specH ++ specR ++ specD ++
+  artHead.replace "program[q: n+1, c: n+2]:\n  frame X q[n]\n" "" ++ specG ++ specH ++ specR ++
+    specD ++
     "\nspec program:\n  resource   { meas: 0, frame: 0, magicT: 0, synthEps: 0, bound: library-no-entry-point }\n"
 #guard srcLib != src && artLib != good
 #guard (checkText none srcLib artLib).ok && (checkText none srcLib artLib).bare == ["program"]
@@ -1020,7 +1039,8 @@ def artLib : String :=
 #guard (match parseExpr {} ltermText with | .ok e => toExpr e == toExpr programLterm | .error _ => false)
 #guard (match parseExpr {} (gadgetLtermText "!rev!!ctl!g" ["a", "b"]) with
   | .ok e => toExpr e == toExpr (gadgetLterm "!rev!!ctl!g" ["a", "b"]) | .error _ => false)
-#guard gadgetLtermText "!rev!!ctl!g" ["a", "b"] == "pL * NL_rev_ctl_g(a, b) + pT * NT_rev_ctl_g(a, b) + pI * N_I"
+#guard gadgetLtermText "!rev!!ctl!g" ["a", "b"] ==
+  "pL * NL_rev_ctl_g(a, b) + pT * NT_rev_ctl_g(a, b) + pI * N_I"
 
 -- `=` is two relaxed bounds, with or without a budget; `≠` has no relaxation.
 #guard (widenText (some "e") (some "L") "Pr[ c[0, 1) = 0 ] = 1/2") ==
@@ -1029,7 +1049,8 @@ def artLib : String :=
   .ok "Pr[ c[0, 1) = 0 ] ≥ 1/2 - (L) ∧ Pr[ c[0, 1) = 0 ] ≤ 1/2 + (L)"
 #guard !(widenText (some "e") none "Pr[ c[0, 1) = 0 ] ≠ 1/2").isOk
 #guard (relax (.var "e") (.prPred .tt .ne (.lit 1))).isNone
-#guard (widenText (some "e") none "Pr[ f(c[0, 1), n) ] ≥ 1 - 1/4") == .ok "Pr[ f(c[0, 1), n) ] ≥ (1 - 1/4) - e"
+#guard (widenText (some "e") none "Pr[ f(c[0, 1), n) ] ≥ 1 - 1/4") ==
+  .ok "Pr[ f(c[0, 1), n) ] ≥ (1 - 1/4) - e"
 
 end Test
 
@@ -1077,7 +1098,8 @@ theorem transport_refuses_missing :
 no clause, and with no program term a program row under a budget has no transport. -/
 theorem transport_bare :
     transportAll none [("!rev!g", ["n"])] [] [⟨.bare "!rev!g", none⟩]
-        = some [("!rev!g", some (unspecRow "!rev!g" (.mul (.lit 2) (gadgetLterm "!rev!g" ["n"]))))] ∧
+        = some [("!rev!g", some (unspecRow "!rev!g"
+        (.mul (.lit 2) (gadgetLterm "!rev!g" ["n"]))))] ∧
       transportAll none [] [] [⟨.bare "program", none⟩] = some [("program", none)] ∧
       transportAll none [] [] [⟨.bare "program", some (.var "e")⟩] = none := by
   refine ⟨?_, ?_, ?_⟩ <;> qppm_kernel_rfl

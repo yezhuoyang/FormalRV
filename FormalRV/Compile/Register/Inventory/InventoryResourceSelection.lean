@@ -43,7 +43,7 @@ theorem block_injective (h : check code width place inventory species family ban
 
 theorem capacity (h : check code width place inventory species family band = true) :
     arity species ≤ (addresses inventory).length := by
-  simpa only [Fintype.card_fin] using! Fintype.card_le_of_injective _ (block_injective h)
+  simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ (block_injective h)
 
 def selected (h : check code width place inventory species family band = true) :
     Fin (arity species) → Fin (arity species + ((addresses inventory).length - arity species)) :=

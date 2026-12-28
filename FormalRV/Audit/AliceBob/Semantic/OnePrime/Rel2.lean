@@ -4,24 +4,23 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Body.OnePrimeRel2
 /-!
 # The unit's calls against its master label
 
-This module derives, from the `abOnePrime` unit's own `requires` read as `ABNum`, the relations the label
-lemmas take for each call of the unit against its master label: `w1_rel` for the first loop, `w3_rel` for
-the third loop and `w5_rel` for the reverse third loop, with the third loop's span and record positions
-(`w3_end`, `w3_given4`). It follows Gidney2025's `OnePrimeRel2`.
+This module derives, from the `abOnePrime` unit's own `requires` read as `ABNum`, the relations the
+label lemmas take for each call of the unit against its master label: `w1_rel` for the first loop,
+`w3_rel` for the third loop and `w5_rel` for the reverse third loop, with the third loop's span and
+record positions (`w3_end`, `w3_given4`). It follows Gidney2025's `OnePrimeRel2`.
 
 The three calls are `gOnePrime`'s, on the same arguments and record bands, so the call values are
-Gidney2025's `w1v`, `w3v` and `w5v` and the relations are its structures `L1Rel`, `L3Rel` and `U3Rel`.
-The reverse loop reads the forward loop's records by Gidney2025's `w5_recw`, which takes no hypothesis.
-None of the three relations reads the bound of `W3a*w3` against `cl` or the fourth loop's window.
+Gidney2025's `w1v`, `w3v` and `w5v` and the relations are its structures `L1Rel`, `L3Rel` and
+`U3Rel`. The reverse loop reads the forward loop's records by Gidney2025's `w5_recw`, which takes no
+hypothesis. None of the three relations reads the bound of `W3a*w3` against `cl` or the fourth
+loop's window.
 
-The fourth loop's relation is not stated here. Gidney2025's `w4_rel` relates the call values `w4v v`,
-at which the fourth loop's row requires `ell + 1 ≤ W4*w4`; this unit's `requires` gives that row's
-`requires` at the call values with `ell - 1` (`ReqCall4`).
+The fourth loop's relation is not stated here. Gidney2025's `w4_rel` relates the call values
+`w4v v`, at which the fourth loop's row requires `ell + 1 ≤ W4*w4`; this unit's `requires` gives
+that row's `requires` at the call values with `ell - 1` (`ReqCall4`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 

@@ -10,15 +10,15 @@ import FormalRV.Arithmetic.Correctness
 /-!
 # Source spec of `PauliLoop.prog` proved
 
-This module reads the `program` spec row of `FormalRV/Examples/PauliLoop/PauliLoop.prog` (`loopReq`), pins its
-binders, `assumes` and `ensures` against the parse by `rfl`, and proves the source triple `loop_correct` for
-`for 0≤i<n: X(i)` at a symbolic trip count. The basis action of the loop is computed by `flip_fold_apply_lt` and
-`flip_fold_apply_ge` (bits below `n` flip, the rest stay) and matched to the `ensures` value with
-`testBit_xor_mask`. `FormalRV.Examples.PauliLoop.PPMSpecSat` uses the triple to discharge the `.qppm`
-obligation.
+This module reads the `program` spec row of `FormalRV/Examples/PauliLoop/PauliLoop.prog`
+(`loopReq`), pins its binders, `assumes` and `ensures` against the parse by `rfl`, and proves the
+source triple `loop_correct` for `for 0≤i<n: X(i)` at a symbolic trip count. The basis action of the
+loop is computed by `flip_fold_apply_lt` and `flip_fold_apply_ge` (bits below `n` flip, the rest
+stay) and matched to the `ensures` value with `testBit_xor_mask`.
+`FormalRV.Examples.PauliLoop.PPMSpecSat` uses the triple to discharge the `.qppm` obligation.
 
-In the pinned `Assertion` literals `⟨ket, none, []⟩`, `none` is the `err` field (no `within` bound, so
-the claim is exact) and `[]` is the list of classical conjuncts (no record is named).
+In the pinned `Assertion` literals `⟨ket, none, []⟩`, `none` is the `err` field (no `within` bound,
+so the claim is exact) and `[]` is the list of classical conjuncts (no record is named).
 -/
 
 namespace FormalRV.Examples.PauliLoop
@@ -40,7 +40,8 @@ theorem loop_binders : loopReq.binders = [("v", some ((SExpr.lit 2).pow (.var "n
 
 theorem loop_assumes :
     loopReq.assumes
-      = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none, []⟩ := rfl
+      = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none,
+      []⟩ := rfl
 
 
 theorem loop_ensures :
@@ -92,9 +93,9 @@ theorem testBit_xor_mask (N j w : Nat) (hw : w < N) :
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 /-- **`PauliLoop`'s program satisfies its file's spec, at a symbolic trip count.**
 
-Stated over the `Com`-level fold, exactly as `FormalRV.Examples.MeasAdder.finalCxCascade_correct` is: that is
-the form `Circ.toBaseCom`'s `forRange` arm produces, and `Rail.toBaseCom_unrollAsc` is what connects
-the two when a caller needs the `Circ` side. -/
+Stated over the `Com`-level fold, exactly as `FormalRV.Examples.MeasAdder.finalCxCascade_correct`
+is: that is the form `Circ.toBaseCom`'s `forRange` arm produces, and `Rail.toBaseCom_unrollAsc` is
+what connects the two when a caller needs the `Circ` side. -/
 
 -- `de` is explicit.  It was written `loopDefs` and `autoImplicit` silently bound it as a
 --   Variable — the theorem was true (and stronger: the `ensures` cites no `define`, so no `DefEnv`
@@ -107,7 +108,7 @@ theorem loop_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim N : Nat)
   -- `n` is a program parameter, not a spec binder: it survives `withVar "v"` untouched.
   have hvn : ∀ (j : Nat), SExpr.evalF de F (c.withVar "v" (j : ℂ)) (SExpr.var "n")
       = ((N : Nat) : ℂ) :=
-    fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hNc)
+    fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
   refine specTriple_of_range_row _ _ _ _ _ _ "v" _ _ _ N (fun j => j ^^^ (2 ^ N - 1))
     loop_binders loop_assumes loop_ensures (fun j => hvn j) (fun j => ?_) hdim (fun j => ?_)
   · -- the `ensures` value: `v ⊕ (2^n - 1)` at `v := j`
@@ -127,8 +128,8 @@ theorem loop_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim N : Nat)
     -- both sides agree wire by wire
     funext w
     by_cases hw : w < N
-    · rw [flip_fold_apply_lt N _ w hw, writeBits_range, writeBits_range, ite_eq_left hw, ite_eq_left hw,
-          testBit_xor_mask N j w hw]
+    · rw [flip_fold_apply_lt N _ w hw, writeBits_range, writeBits_range, ite_eq_left hw,
+        ite_eq_left hw, testBit_xor_mask N j w hw]
     · rw [flip_fold_apply_ge N _ w (by omega), writeBits_range, writeBits_range,
           ite_eq_right hw, ite_eq_right hw]
 

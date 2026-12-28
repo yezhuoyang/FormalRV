@@ -5,26 +5,26 @@ import FormalRV.QParamSpec.Basis.Readout.AdaptiveReadout
 /-!
 # Faithfulness of the ideal masked mass (theorem T8)
 
-This module proves theorem T8 of finding S2, stage 6. `maskedIdealMass u` (`TopAssumption2`) is defined
-on the instance's values only; with no mask (`maskBits = 0`) and no truncation (`shT = 0`) it is the
-Ekerå–Håstad good-pair probability `idealMass u`:
+This module proves theorem T8 of finding S2, stage 6. `maskedIdealMass u` (`TopAssumption2`) is
+defined on the instance's values only; with no mask (`maskBits = 0`) and no truncation (`shT = 0`)
+it is the Ekerå–Håstad good-pair probability `idealMass u`:
 
   `maskedIdealMass_unmasked : maskedIdealMass u = idealMass u`.
 
 ## The route
 
 The frequency word `M < 2^(mx+my)` is the pair `j = M mod 2^mx`, `k = M div 2^mx`
-(`sum_range_pow_add_split`). For one `M` (`maskedIdealMass_fibres_unmasked`) the exponent word `y < 2^m`
-is the pair `a = y mod 2^mx`, `b = y div 2^mx`; the measured word `eI u (y, 0)` is the residue
-`g^a · h^b mod N`, whose cast to `ZMod N` is the unit label `g^(a − d·b)` because `h · g^d ≡ 1`
-(`unitLabel_eq_natCast`); the kernel `kappa u y M` is the conjugate of the amplitude of
-`ModularFourier.modular_fourier_sum_eq_ehProb` times `2^m` (`neg_phase_eq_conj_phase`), and conjugating
-every term leaves `normSq` of a sum (`normSq_sum_conj_div`); an output word outside the image of the
-label has an empty fibre (`sum_normSq_fibres_reindex`). Finite sums only; no program object.
+(`sum_range_pow_add_split`). For one `M` (`maskedIdealMass_fibres_unmasked`) the exponent word
+`y < 2^m` is the pair `a = y mod 2^mx`, `b = y div 2^mx`; the measured word `eI u (y, 0)` is the
+residue `g^a · h^b mod N`, whose cast to `ZMod N` is the unit label `g^(a − d·b)` because
+`h · g^d ≡ 1` (`unitLabel_eq_natCast`); the kernel `kappa u y M` is the conjugate of the amplitude
+of `ModularFourier.modular_fourier_sum_eq_ehProb` times `2^m` (`neg_phase_eq_conj_phase`), and
+conjugating every term leaves `normSq` of a sum (`normSq_sum_conj_div`); an output word outside the
+image of the label has an empty fibre (`sum_normSq_fibres_reindex`). Finite sums only; no program
+object.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -231,7 +231,8 @@ theorem maskedIdealMass_fibres_unmasked (u : String → Nat)
   -- the family: the exponent word below `2^m`, the mask value `0`
   have hmemS : ∀ x : ℕ × ℕ, x ∈ PrimesFramed.SxQ u ↔ x.1 < 2 ^ u "m" ∧ x.2 = 0 := by
     intro x
-    simp only [PrimesFramed.SxQ, hmb, pow_zero, Finset.mem_product, Finset.mem_range, Nat.lt_one_iff]
+    simp only [PrimesFramed.SxQ, hmb, pow_zero, Finset.mem_product, Finset.mem_range,
+      Nat.lt_one_iff]
   -- the measured word of a member is the exact residue
   have heI : ∀ x : ℕ × ℕ, x.2 = 0 → eI u x =
       u "baseG" ^ (x.1 % 2 ^ u "mx") * u "baseH" ^ (x.1 / 2 ^ u "mx") % u "modN" := by

@@ -4,10 +4,10 @@ import FormalRV.Compile.Register.Block.BlockRegisterChecks
 /-!
 # Inventory encoder checks matched to the addressed interpreter
 
-This module relates the generated encoder's internal checks to the actual addressed interpreter checks.
-It defines the placed check operator `placedOperator` and proves `full_check_exists`, `placed_signed`
-and `checks_declared`. The connection gives `reconstruct`, which allows reconstruction and decoding on
-the interpreter's reachable codespace.
+This module relates the generated encoder's internal checks to the actual addressed interpreter
+checks. It defines the placed check operator `placedOperator` and proves `full_check_exists`,
+`placed_signed` and `checks_declared`. The connection gives `reconstruct`, which allows
+reconstruction and decoding on the interpreter's reachable codespace.
 -/
 
 namespace FormalRV.Compile.InventoryRegisterChecks
@@ -104,7 +104,7 @@ theorem reconstruct (c : CertifiedCodeBlock.Certificate code) (width : Nat)
   intro S hS
   have hm := checks_declared c width place inventory layout S hS
   have hh := (InventoryRegisterActions.parent_actions c width place inventory layout S hm).2
-  simpa only [hh] using! h S hm
+  simpa only [hh] using h S hm
 
 #verify_clean full_check_exists
 #verify_clean placed_signed

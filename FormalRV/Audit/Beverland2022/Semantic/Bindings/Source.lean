@@ -9,8 +9,6 @@ verbatim; the new integration and adaptive readout still require a composition p
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 10000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 

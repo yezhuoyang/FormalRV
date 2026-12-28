@@ -4,9 +4,9 @@ import FormalRV.Compile.Register.Disjoint.DisjointRebindingChart
 /-!
 # Rebinding chart of the source destination and resource ports
 
-This module identifies the actual contiguous source destination (`sourcePort`, `sourcePort_injective`) and
-slot-zero resource ports (`resourcePort`) with the general after-preparation chart (`selection`). Source
-bounds and freshness are finite syntactic premises.
+This module identifies the actual contiguous source destination (`sourcePort`,
+`sourcePort_injective`) and slot-zero resource ports (`resourcePort`) with the general
+after-preparation chart (`selection`). Source bounds and freshness are finite syntactic premises.
 -/
 
 namespace FormalRV.Compile.CursorRebindingChart

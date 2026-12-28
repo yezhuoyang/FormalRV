@@ -7,36 +7,39 @@ import FormalRV.QParam.ExJK_ModExp
 # Resource column of vanilla Shor: costing a controlled Toffoli, and the depth line
 
 This module studies the `R` column of the vanilla Shor spec on the parsed program
-`FormalRV.QParamSpec.Programs.shor` and on cost expressions, with no hand-written circuit. It shows that the
-cost walk prices a Toffoli under one quantum control (`ccx_under_one_control_costs`,
-`cost_prices_the_controlled_toffoli`, `Spec.controlled_toffoli_has_a_symbolic_cost`) while `Circ.toGate?` refuses it
-(`toGate_refuses_the_controlled_toffoli`), that the modular-exponentiation cell both lowers and costs
-(`shor_modexp_cell_lowers_and_costs`), and that a symbolic cost of the whole program exists, so the `R` line
-is decided by its count clauses (`an_R_count_can_now_be_reached`). It proves the depth line
-`shor_R_depth_holds` (every modexp trip touches the flag wire `m + bits + 1`, `flag_in_every_trip`), derives
-`shor_N_moves_of_S`, and assembles the partially filled records `shorSpec_rdFilled` and `shorSpec_rdnFilled`.
+`FormalRV.QParamSpec.Programs.shor` and on cost expressions, with no hand-written circuit. It shows
+that the cost walk prices a Toffoli under one quantum control (`ccx_under_one_control_costs`,
+`cost_prices_the_controlled_toffoli`, `Spec.controlled_toffoli_has_a_symbolic_cost`) while
+`Circ.toGate?` refuses it (`toGate_refuses_the_controlled_toffoli`), that the modular-exponentiation
+cell both lowers and costs (`shor_modexp_cell_lowers_and_costs`), and that a symbolic cost of the
+whole program exists, so the `R` line is decided by its count clauses
+(`an_R_count_can_now_be_reached`). It proves the depth line `shor_R_depth_holds` (every modexp trip
+touches the flag wire `m + bits + 1`, `flag_in_every_trip`), derives `shor_N_moves_of_S`, and
+assembles the partially filled records `shorSpec_rdFilled` and `shorSpec_rdnFilled`.
 
 ## Cost of a controlled gate
 
 `Circ.toBaseCom`'s `.ctrl` arm lowers the body and applies `Com.control?` to each `embedU` leaf over
-`{R, CNOT}`: a controlled `R` becomes `controlled_R` (four rotations and two CNOTs) and a controlled `CNOT`
-becomes a `CCX` tree. The cost walks `Circ.cost?` and `Circ.costSym` price exactly that expansion (`GateLang`
-§9a), so a Toffoli under one control costs 6 Toffolis and 9 controlled rotations with no ancilla
-(`ccx_under_one_control_costs`), not the 3 Toffolis over a borrowed ancilla of `Circ.ctrlOne` in
-`FormalRV/Descent/CtrlElim.lean`, which the lowering does not use. `Circ.toGate?` (through `Gate.ctrlBy`)
-still refuses a controlled `CCX`, but it is not on the lowering path. Agreement between lowering and cost is
-an inclusion, `cost_is_total_on_lowerable` (every term the compiler accepts has a cost), and cannot be an
-equality of domains: `Circ.costSymN` sees no wire values, so it cannot reproduce `Com.control?`'s refusal
-when the control lies in a leaf's support.
+`{R, CNOT}`: a controlled `R` becomes `controlled_R` (four rotations and two CNOTs) and a controlled
+`CNOT` becomes a `CCX` tree. The cost walks `Circ.cost?` and `Circ.costSym` price exactly that
+expansion (`GateLang` §9a), so a Toffoli under one control costs 6 Toffolis and 9 controlled
+rotations with no ancilla (`ccx_under_one_control_costs`), not the 3 Toffolis over a borrowed
+ancilla of `Circ.ctrlOne` in `FormalRV/Descent/CtrlElim.lean`, which the lowering does not use.
+`Circ.toGate?` (through `Gate.ctrlBy`) still refuses a controlled `CCX`, but it is not on the
+lowering path. Agreement between lowering and cost is an inclusion, `cost_is_total_on_lowerable`
+(every term the compiler accepts has a cost), and cannot be an equality of domains: `Circ.costSymN`
+sees no wire values, so it cannot reproduce `Com.control?`'s refusal when the control lies in a
+leaf's support.
 
 ## Scope
 
-No hand-written `Circ` appears: every cost claim is about `FormalRV.QParamSpec.Programs.shor` (the parse of
-`FormalRV/Examples/Shor/ShorLegacy.prog`), about a term pinned to it by an equation (the multiplier of §4 is
-a bound variable), or about a `CostExpr`. `shor_R_holds` stays an open hypothesis: its count clauses are
-stated over the controlled multiplier (`modMulToffoliCtrl`, `modMulCnot`) and are checked only at a pin
-(`shor_R_count_controlled_holds_at_pin`). §2 concerns acceptance only: this file does not use what
-`Com.control?`'s output means (the matrix adequacy is `comMat_control?`, proved elsewhere).
+No hand-written `Circ` appears: every cost claim is about `FormalRV.QParamSpec.Programs.shor` (the
+parse of `FormalRV/Examples/Shor/ShorLegacy.prog`), about a term pinned to it by an equation (the
+multiplier of §4 is a bound variable), or about a `CostExpr`. `shor_R_holds` stays an open
+hypothesis: its count clauses are stated over the controlled multiplier (`modMulToffoliCtrl`,
+`modMulCnot`) and are checked only at a pin (`shor_R_count_controlled_holds_at_pin`). §2 concerns
+acceptance only: this file does not use what `Com.control?`'s output means (the matrix adequacy is
+`comMat_control?`, proved elsewhere).
 -/
 
 open FormalRV.Examples.Shor.Spec
@@ -57,7 +60,8 @@ open FormalRV.QParam.ExJK (hasToffoli)
 
     abbrev shor_R_holds : Prop :=
       ∃ ce : CostExpr,
-        Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 FormalRV.QParamSpec.Programs.shor) = some ce
+        Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 FormalRV.QParamSpec.Programs.shor) = some
+        ce
           ∧ shor_R_count ce
 
 ### `shor_R_count` is reached, and the clause is open
@@ -126,10 +130,10 @@ theorem costSymN_embed (n : Nat) (o : GExpr) (b : Circ) :
 Their constants are not fitted.  `FormalRV/Examples/Shor/GadgetSpec.lean` §6 carries
 `modMulCnot bits := 44·bits² + 15·bits` and
 `modMulToffoliCtrl bits := 6·modMulToffoli bits + modMulCnot bits`, both read off
-`FormalRV/Examples/Shor/ShorLegacy.prog`'s gadget tree by the same walk that yields `modMulToffoli`'s
-`16·bits²` — which is the evidence the table is the program's.  `R3` is a sandwich because
-`shor_R_count` does not receive `W`, so `cAddModN`'s `if not c = 0` guard is live at `a = 0` and
-an equality is refutable there; the two halves are *the inverse QFT's rotations are all present*
+`FormalRV/Examples/Shor/ShorLegacy.prog`'s gadget tree by the same walk that yields
+`modMulToffoli`'s `16·bits²` — which is the evidence the table is the program's.  `R3` is a sandwich
+because `shor_R_count` does not receive `W`, so `cAddModN`'s `if not c = 0` guard is live at `a = 0`
+and an equality is refutable there; the two halves are *the inverse QFT's rotations are all present*
 and *the only others are the control's 36 per Toffoli*.  `3675` Toffolis and `15554` rotations at
 `m = bits = 3` are the program's counts (§1's table); the uncontrolled forms (`432`, `2`) are
 refuted by `FormalRV.Examples.Shor.Spec.shor_R_count_uncontrolled_is_false`.
@@ -145,8 +149,8 @@ claim. -/
 theorem an_R_count_can_now_be_reached (P : CostExpr → Prop)
     (hP : P (FormalRV.Examples.Shor.Spec.shorCE)) :
     ∃ ce : CostExpr,
-      Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 FormalRV.QParamSpec.Programs.shor) = some ce
-        ∧ P ce :=
+      Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 FormalRV.QParamSpec.Programs.shor) =
+      some ce ∧ P ce :=
   ⟨FormalRV.Examples.Shor.Spec.shorCE, FormalRV.Examples.Shor.Spec.shor_costSym_eq, hP⟩
 
 /-!
@@ -206,17 +210,20 @@ theorem controlled_toffoli_satisfies_CostTotalOnLowerable {dim : Nat}
 
 /-! ### §2.2 …and the construct is on vanilla shor's critical path, not a probe
 
-The refuted construct is not a toy: it is what `FormalRV/Examples/Shor/ShorLegacy.prog`'s `program` block
-emits, via `modMulMCP → modMulInPlace → modMulConst → cAddModN → condAdd → adder → majChain → MAJ`,
-whose last line is `CCX(a, b, c)` — under the block's own `ctrl j:`.
+The refuted construct is not a toy: it is what `FormalRV/Examples/Shor/ShorLegacy.prog`'s `program`
+block emits, via `modMulMCP → modMulInPlace → modMulConst → cAddModN → condAdd → adder → majChain →
+MAJ`, whose last line is `CCX(a, b, c)` — under the block's own `ctrl j:`.
 
 Three theorems already in the tree pin that, and they are cited rather than restated because each
 is a `rfl` on a closed term that belongs where it is:
 
-* `FormalRV.Examples.Shor.Spec.shorModexp_is_the_body` — the cell is `FormalRV.QParamSpec.Programs.shor`'s loop body.
-* `FormalRV.Examples.Shor.Slots.shorModexp_is_the_frozen_stage` — and it is `FormalRV.Shor.Program.shorProgram`'s
-  modexp stage too, character for character.  ⇒ "repair the program" indicts the frozen spec.
-* `FormalRV.Examples.Shor.Slots.shor_modexp_cell_lowers` — the elaborated cell lowers, at every `dim`.
+* `FormalRV.Examples.Shor.Spec.shorModexp_is_the_body` — the cell is
+  `FormalRV.QParamSpec.Programs.shor`'s loop body.
+* `FormalRV.Examples.Shor.Slots.shorModexp_is_the_frozen_stage` — and it is
+  `FormalRV.Shor.Program.shorProgram`'s modexp stage too, character for character.  ⇒ "repair the
+  program" indicts the frozen spec.
+* `FormalRV.Examples.Shor.Slots.shor_modexp_cell_lowers` — the elaborated cell lowers, at every
+  `dim`.
 
 ⇒ **alternative (a) is refuted.**  The worry that `shor_lowers_holds` might itself be false — that
 the program contains a controlled `CCX`, therefore does not lower, therefore the whole Shor column
@@ -230,8 +237,8 @@ lowers.  `FormalRV.Examples.Shor.Structure.shor_lowers_holds` stands. -/
     diagnosed, and it is repaired: the cell lowers and it costs.  Both conjuncts are citations; the
     content is putting them in one statement so a reader cannot take one without the other. -/
 theorem shor_modexp_cell_lowers_and_costs (dim : Nat) :
-    ((FormalRV.QParam.elabAt shorGenv shorAenv 64 FormalRV.Examples.Shor.Slots.cellEnv shorModexpBody).toBaseCom
-        shorAenv dim FormalRV.Examples.Shor.Slots.cellEnv 0).isSome = true
+    ((FormalRV.QParam.elabAt shorGenv shorAenv 64 FormalRV.Examples.Shor.Slots.cellEnv
+    shorModexpBody).toBaseCom shorAenv dim FormalRV.Examples.Shor.Slots.cellEnv 0).isSome = true
     ∧ (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 shorModexpBody)).isSome = true :=
   ⟨FormalRV.Examples.Shor.Slots.shor_modexp_cell_lowers, shor_every_stage_costs.1⟩
 
@@ -271,28 +278,29 @@ the same circuit.  The recursion is exact for the `.CX`/`.CCX` lineage
 
 **These are not a spec clause, and they are not a corrected `R_holds`.**  The first draft of
 this file wrapped them in a `shor_R_stagewise` stated over hand-written stage circuits; that has
-been deleted (it priced a circuit the program does not contain).  What is left is what was ever true: two closed-form
-evaluations of `CostExpr.sum` folds.  **Neither statement mentions a `Circ`.**
+been deleted (it priced a circuit the program does not contain).  What is left is what was ever
+true: two closed-form evaluations of `CostExpr.sum` folds.  **Neither statement mentions a `Circ`.**
 
 Why they are still worth keeping.  `FormalRV.QParamSpec.shor_modexp_body_is_the_only_uncosted_stage`
 proves that three of vanilla Shor's four stages do have a symbolic cost — but only as `.isSome`.
 The two folds below are the closed forms those `some`s carry, so when §2.3's repair lands they are
 the arithmetic the `R1`/`R0` lines of `shor_R_count` are discharged by, already proved.
 
-The proof shape is `FormalRV.Examples.DJ.Spec.dj_R_holds`'s, and the fold lemma is DJ's own `foldl_const_cliff` —
-imported, not restated. -/
+The proof shape is `FormalRV.Examples.DJ.Spec.dj_R_holds`'s, and the fold lemma is DJ's own
+`foldl_const_cliff` — imported, not restated. -/
 
 /-- **`meas = m` and `cliff = m` for the measurement band's cost expression, at every
     environment** — the closed form of `shor_R_count`'s `R1` line.
     `cliff = m`, not `2m`: the record migration replaced `Circ.mzRecord`'s `CX` copy with
-    `Circ.mzInto`, so only the reset `X` survives (`FormalRV/Examples/Shor/GadgetSpec.lean` §11's census note). -/
+    `Circ.mzInto`, so only the reset `X` survives (`FormalRV/Examples/Shor/GadgetSpec.lean` §11's
+    census note). -/
 theorem measure_band_costExpr_R1 (env : VarEnv) :
     ((CostExpr.sum "i" (GExpr.lit 0) (GExpr.var "m")
         (CostExpr.add (CostExpr.lit { meas := 1 }) (CostExpr.lit { cliff := 1 }))).eval env []).meas
         = look env "m"
     ∧ ((CostExpr.sum "i" (GExpr.lit 0) (GExpr.var "m")
-        (CostExpr.add (CostExpr.lit { meas := 1 }) (CostExpr.lit { cliff := 1 }))).eval env []).cliff
-        = look env "m" := by
+        (CostExpr.add (CostExpr.lit { meas := 1 }) (CostExpr.lit { cliff := 1 }))).eval env
+        []).cliff = look env "m" := by
   have h : (CostExpr.sum "i" (GExpr.lit 0) (GExpr.var "m")
       (CostExpr.add (CostExpr.lit { meas := 1 }) (CostExpr.lit { cliff := 1 }))).eval env []
       = (List.range (look env "m")).foldl
@@ -321,25 +329,26 @@ theorem nparH_band_costExpr_R0 (env : VarEnv) :
 /-!
 ## §4. The **fourth** slot — `hRd` reduced to one membership fact, with no surrogate
 
-`shor_R_depth` (`FormalRV/Examples/Shor/GadgetSpec.lean` §6) is *"every pair of modexp trips shares the
-comparison flag `m + bits + 1`"* — a refusal of parallelism, which `SPEC_NORM.md` §4 makes an
+`shor_R_depth` (`FormalRV/Examples/Shor/GadgetSpec.lean` §6) is *"every pair of modexp trips shares
+the comparison flag `m + bits + 1`"* — a refusal of parallelism, which `SPEC_NORM.md` §4 makes an
 obligation.  Two of its three layers are pure bookkeeping: the outer `Circ.ctrl` contributes its
 control wire and the `Circ.embed` shifts the body's wires by `m`.  §4 peels both, ∀-parametrically,
 leaving one fact about the multiplier.
 
 **And the multiplier is a bound variable, not a written-out term.**  The first draft named it
 `modMulCall` and spelled out four `GExpr`s — a hand-written copy of a fragment of
-`FormalRV/Examples/Shor/ShorLegacy.prog`, i.e. exactly the second-source this lane exists to remove.  Here `B`
-is universally quantified and pinned by `hB`, an equation whose left-hand side is
-`FormalRV.QParamSpec.Programs.shor`'s own loop body (via `shorModexp_is_the_body`).  `pevalAt_modexp_peels`
-proves `hB` is inhabited, so the reduction is not vacuous: deleting the program breaks it.
+`FormalRV/Examples/Shor/ShorLegacy.prog`, i.e. exactly the second-source this lane exists to remove.
+Here `B` is universally quantified and pinned by `hB`, an equation whose left-hand side is
+`FormalRV.QParamSpec.Programs.shor`'s own loop body (via `shorModexp_is_the_body`).
+`pevalAt_modexp_peels` proves `hB` is inhabited, so the reduction is not vacuous: deleting the
+program breaks it.
 
-The shape is `FormalRV.QParam.ExJK.modExpStage_trips_share_a_wire`'s (`FormalRV/QParam/ExJK_ModExp.lean`) —
-found by searching the tree rather than re-derived.  It could not be reused verbatim: ExJK's
-version is on `elabAt`, and `FormalRV/QParamSpec/Norm.lean` forbids the `R` column from elaborating
-(*"`R` does not go through `elabAt`, and must not"*), so `shor_R_depth` runs on `Circ.pevalAt`.
-The peeling below is therefore the `pevalAt` twin of that theorem, and the `rfl` that makes it
-possible is the new content. -/
+The shape is `FormalRV.QParam.ExJK.modExpStage_trips_share_a_wire`'s
+(`FormalRV/QParam/ExJK_ModExp.lean`) — found by searching the tree rather than re-derived.  It could
+not be reused verbatim: ExJK's version is on `elabAt`, and `FormalRV/QParamSpec/Norm.lean` forbids
+the `R` column from elaborating (*"`R` does not go through `elabAt`, and must not"*), so
+`shor_R_depth` runs on `Circ.pevalAt`. The peeling below is therefore the `pevalAt` twin of that
+theorem, and the `rfl` that makes it possible is the new content. -/
 
 /-- **Partial evaluation commutes with the control and the placement — and the multiplier is
     whatever it leaves behind.**  `Circ.pevalAt` is a fixpoint guarded by `Circ.hasCall`, and
@@ -363,8 +372,8 @@ theorem pevalAt_modexp_peels :
     reduction.
 
     `B` is not free to be anything: `hB` pins it to the partial evaluation of
-    `FormalRV.QParamSpec.Programs.shor`'s own modexp body, and `pevalAt_modexp_peels` proves such a `B`
-    exists. -/
+    `FormalRV.QParamSpec.Programs.shor`'s own modexp body, and `pevalAt_modexp_peels` proves such a
+    `B` exists. -/
 theorem shor_R_depth_of_flag_in_multiplier (B : Circ)
     (hB : Circ.pevalAt shorGenv shorAenv [] 24 shorModexpBody
             = Circ.ctrl (GExpr.var "j") (Circ.embed (GExpr.var "m") B))
@@ -390,13 +399,14 @@ multiplier.  It is proved here, ∀ `dim`, ∀ `W`-admitted
 by a kernel `rfl` on a closed term.  The same `rfl` peels the whole way down to the gate:
 `encodeAdapter ⨾ embed bits (modMulConst ⨾ …)`, the `for 0 ≤ w < bits` of `modMulConst`,
 `cAddModN`'s `if not c = 0` guard, and its five-statement right spine ending in
-`CX(ctrl, flag)` with `flag = 1` — `FormalRV/Examples/Shor/ShorLegacy.prog:60`.  **Nothing is written out.**
-Every sub-circuit is an existentially bound variable pinned by the equation; deleting the program
-breaks the `rfl`.  The one non-`Circ` object that is named is the guard's constant `cE : GExpr`, and
-it too is bound — `modexp_peels_to_the_flag_cx`'s first conjunct says only what it evaluates to.
+`CX(ctrl, flag)` with `flag = 1` — `FormalRV/Examples/Shor/ShorLegacy.prog:60`.  **Nothing is
+written out.** Every sub-circuit is an existentially bound variable pinned by the equation; deleting
+the program breaks the `rfl`.  The one non-`Circ` object that is named is the guard's constant
+`cE : GExpr`, and it too is bound — `modexp_peels_to_the_flag_cx`'s first conjunct says only what it
+evaluates to.
 
-**And the arithmetic obligation is `W3`, exactly as §6 of `GadgetSpec.lean` predicted.**  The guard is
-`GPred.isZero cE` with `cE ↦ ((a^(2^(m−1−j)) mod N)·2^w) mod N`; at `w = 0` it is
+**And the arithmetic obligation is `W3`, exactly as §6 of `GadgetSpec.lean` predicted.**  The guard
+is `GPred.isZero cE` with `cE ↦ ((a^(2^(m−1−j)) mod N)·2^w) mod N`; at `w = 0` it is
 `a^(2^(m−1−j)) mod N`, and `W3`'s `a·ainv ≡ 1 (mod N)` makes `a` coprime to `N`, so no power of `a`
 is `0 mod N`.  The modulus bound comes from `W3` and `W6` — not from `W2` — which is why
 `modulus_ge_two` is stated separately: at `N = 0` the congruence forces `a = 1`, which is precisely
@@ -507,7 +517,7 @@ theorem flag_in_every_trip (dim : Nat) (env : VarEnv) (hw : shor_W dim env) (j :
     have e_j : look (("w", 0) :: ("j", j) :: env) "j" = j := rfl
     have e_w : look (("w", 0) :: ("j", j) :: env) "w" = 0 := rfl
     rw [e_a, e_m, e_N, e_j, e_w, pow_zero, Nat.mul_one, Nat.mod_eq_of_lt hlt]
-    simpa using! hne
+    simpa using hne
   exact flag_mem_of_guard_false _ _ E1 E2 SW MCb A B C D ctrlE _ hbits hguard
 
 /-- **`shor_R_depth`, discharged — `shorSpec`'s sixth argument is a theorem.**
@@ -536,26 +546,28 @@ new witness or a new semantic lemma — `S` already forbids the identity, and th
   Suppose `c_eval C ρ₀ = ρ₀` at the lane's own witness `ρ₀ = shorInputRho 47 shorWitnessEnv`.
   `shorSuccessProb` mentions `C` only through `c_eval C ρ₀`, and `c_eval Com.cskip ρ₀ = ρ₀` is `rfl`
   (`c_eval_skip`), so `S`'s bound would hold verbatim of `Com.cskip`.  But
-  `FormalRV.Examples.Shor.NF4.shor_S_cskip_iff` says `shor_S dim env Com.cskip ↔ a % N = 1`, and `W6`
-  (`shor_W_excludes_the_degenerate_base`) says `a % N ≠ 1`.  Contradiction.
+  `FormalRV.Examples.Shor.NF4.shor_S_cskip_iff` says `shor_S dim env Com.cskip ↔ a % N = 1`, and
+  `W6` (`shor_W_excludes_the_degenerate_base`) says `a % N ≠ 1`.  Contradiction.
 
 **This is a reduction, not an unconditional discharge, and the difference matters.**  It removes
 `hN` as a separate obligation — four open arguments become three — but it does not prove
 `shor_N_moves` outright: the hypothesis `hS` is still owed, and on this lane `S` is reached from
-`hBridge` via `FormalRV.Examples.Shor.Slots.shor_S_holds_of_railBridge`.  Anyone reading "N is closed" as "N is proved"
-would be wrong.  The unconditional route (a direct `c_eval` computation on the final `measurePhase`
-cell, via `mzInto_toBaseCom`) is real but is a separate, larger piece of work. -/
+`hBridge` via `FormalRV.Examples.Shor.Slots.shor_S_holds_of_railBridge`.  Anyone reading "N is
+closed" as "N is proved" would be wrong.  The unconditional route (a direct `c_eval` computation on
+the final `measurePhase` cell, via `mzInto_toBaseCom`) is real but is a separate, larger piece of
+work. -/
 
 /-- **`N_moves` from `S`.**  See the section note: a reduction, not a discharge. -/
 theorem shor_N_moves_of_S (hS : shor_S_holds) : shor_N_moves := by
-  obtain ⟨C, hC, -⟩ := FormalRV.Examples.Shor.Structure.shor_lowers_holds 47 shorWitnessEnv shor_W_inhabited
+  obtain ⟨C, hC, -⟩ := FormalRV.Examples.Shor.Structure.shor_lowers_holds 47 shorWitnessEnv
+    shor_W_inhabited
   refine ⟨47, shorWitnessEnv, C, shor_W_inhabited, hC, shorInputRho 47 shorWitnessEnv, ?_⟩
   intro hEq
   refine shor_W_excludes_the_degenerate_base 47 shorWitnessEnv shor_W_inhabited ?_
   refine (FormalRV.Examples.Shor.NF4.shor_S_cskip_iff 47 shorWitnessEnv shor_W_inhabited).mp ?_
   intro r hOrd
   have h := hS 47 shorWitnessEnv shor_W_inhabited C hC r hOrd
-  simpa only [shorSuccessProb, hEq, FormalRV.Framework.BaseCom.c_eval_skip] using! h
+  simpa only [shorSuccessProb, hEq, FormalRV.Framework.BaseCom.c_eval_skip] using h
 
 /-- **The slot pin — `shorSpec` with the sixth argument gone.**  Four hypotheses left, and the
     type is the evidence: if `shor_R_depth_holds` were a weakened restatement this would not
@@ -564,28 +576,31 @@ theorem shor_N_moves_of_S (hS : shor_S_holds) : shor_N_moves := by
 noncomputable def shorSpec_rdFilled
     (hBridge : FormalRV.Examples.Shor.Slots.ShorRailBridge) (hA : shor_A_holds) (hR : shor_R_holds)
     (hN : shor_N_moves_holds) : GadgetSpec :=
-  FormalRV.Examples.Shor.Structure.shorSpec_structuralSlotsFilled hBridge hA hR shor_R_depth_holds hN
+  FormalRV.Examples.Shor.Structure.shorSpec_structuralSlotsFilled hBridge hA hR
+    shor_R_depth_holds hN
 
 /-- **Shor's assembler now takes three arguments, not four.**  `hN` is discharged from `hS`,
-    and `hS` is reached from `hBridge` (`FormalRV.Examples.Shor.Slots.shor_S_holds_of_railBridge`), so `N_moves` costs
-    the lane nothing beyond what it already owes.
+    and `hS` is reached from `hBridge` (`FormalRV.Examples.Shor.Slots.shor_S_holds_of_railBridge`),
+    so `N_moves` costs the lane nothing beyond what it already owes.
 
 Read the type, not the name.  This is still a function of three open hypotheses — `hBridge`,
 `hA`, `hR`.  It is not a `GadgetSpec`. -/
 noncomputable def shorSpec_rdnFilled
-    (hBridge : FormalRV.Examples.Shor.Slots.ShorRailBridge) (hA : shor_A_holds) (hR : shor_R_holds) : GadgetSpec :=
+    (hBridge : FormalRV.Examples.Shor.Slots.ShorRailBridge) (hA : shor_A_holds)
+    (hR : shor_R_holds) : GadgetSpec :=
   shorSpec_rdFilled hBridge hA hR
     (shor_N_moves_of_S (FormalRV.Examples.Shor.Slots.shor_S_holds_of_railBridge hBridge))
 
 /-- …and it still carries the exercise's own program. -/
 theorem shorSpec_rdnFilled_carries_the_circuit
-    (hBridge : FormalRV.Examples.Shor.Slots.ShorRailBridge) (hA : shor_A_holds) (hR : shor_R_holds) :
+    (hBridge : FormalRV.Examples.Shor.Slots.ShorRailBridge) (hA : shor_A_holds)
+    (hR : shor_R_holds) :
     (shorSpec_rdnFilled hBridge hA hR).prog = FormalRV.QParamSpec.Programs.shor := rfl
 
 /-- …and the `N_moves` slot really is the derived theorem, not a lookalike. -/
 theorem shorSpec_rdnFilled_N_is_derived
-    (hBridge : FormalRV.Examples.Shor.Slots.ShorRailBridge) (hA : shor_A_holds) (hR : shor_R_holds) :
-    (shorSpec_rdnFilled hBridge hA hR).N_moves_holds
+    (hBridge : FormalRV.Examples.Shor.Slots.ShorRailBridge) (hA : shor_A_holds)
+    (hR : shor_R_holds) : (shorSpec_rdnFilled hBridge hA hR).N_moves_holds
       = shor_N_moves_of_S (FormalRV.Examples.Shor.Slots.shor_S_holds_of_railBridge hBridge) := rfl
 
 /-- …and the pinned record still carries the exercise's own program. -/

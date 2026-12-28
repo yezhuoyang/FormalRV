@@ -25,8 +25,6 @@ arrays agreeing on `T`, `KC` and `KCbar`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 20000
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
@@ -67,7 +65,7 @@ theorem jc_ensures_iff_cells (F : Nat) (c : Ctx) (v : String → Nat)
     intro lo hi a n hl hh
     have hw := wires_range_q jcDefs (F + 6) c lo hi a (a + n) hl hh
     rw [Nat.add_sub_cancel_left] at hw
-    simpa only [zeroBandCells, Nat.one_mul] using!
+    simpa only [zeroBandCells, Nat.one_mul] using
       cellsEq_ketConst_stride jcDefs (F + 6) c false (.range .q lo hi) a 1 n hw
   rw [jcTop_ensures]
   change satisfiesWriter jcDefs (F + 6) c (v "dim") jcOutputWriter ρ ↔ _
@@ -75,7 +73,8 @@ theorem jc_ensures_iff_cells (F : Nat) (c : Ctx) (v : String → Nat)
   unfold jcOutputWriter
   rw [writerCells_tensor,
     hzr _ _ _ _ (x _ "expWire") (evalF_add_nat _ _ _ _ _ _ _ (x _ "expWire") (x _ "wExp")),
-    hzr _ _ _ _ (x _ "cBase") (by rw [← htc]; exact evalF_add_nat _ _ _ _ _ _ _ (x _ "tBase") (x _ "bits"))]
+    hzr _ _ _ _ (x _ "cBase")
+      (by rw [← htc]; exact evalF_add_nat _ _ _ _ _ _ _ (x _ "tBase") (x _ "bits"))]
 
 /-! ## The row -/
 
@@ -90,10 +89,10 @@ theorem source_outcomes :
       FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.recBound := rfl
 
 /-- **The final state of `jacinto2026`.** For every context meeting the top `requires`, if the
-contracts hold, the parsed program lowers to `jcProgCom`, and the state it leaves on `|0⟩`, the records
-off the readout forgotten, is the branch family of the recycled-window phase estimation after every
-exponent bit. The forgotten records lie below the readout. The outcome bound (`jc_top_semantic`,
-`TopCompl.jc_recoverable_compl`) is read off this. -/
+contracts hold, the parsed program lowers to `jcProgCom`, and the state it leaves on `|0⟩`, the
+records off the readout forgotten, is the branch family of the recycled-window phase estimation
+after every exponent bit. The forgotten records lie below the readout. The outcome bound
+(`jc_top_semantic`, `TopCompl.jc_recoverable_compl`) is read off this. -/
 theorem jc_final_family (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx)
     (v : String → Nat) (T : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
@@ -105,13 +104,13 @@ theorem jc_final_family (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
     (hcon : JcContracts (v "dim") aenv v T f0) :
     ∃ (CA CB : BaseCom (v "dim")) (Mf : Nat → BaseCom (v "dim")),
       (elabAt jcGadgets aenv (fuel + f0 + 13) env jcProgram).toBaseCom aenv (v "dim") venv 0 =
-        some (jcProgCom (v "dim") (v "aBase") (v "expWire") (jcRb v + v "readBase") (v "nA") (v "wExp")
-          (jcNE v) (v "numFullExp") CA CB Mf) ∧
+        some (jcProgCom (v "dim") (v "aBase") (v "expWire") (jcRb v + v "readBase") (v "nA")
+        (v "wExp") (jcNE v) (v "numFullExp") CA CB Mf) ∧
       forgetRest (v "dim") (qpeRecs (v "dim") (jcC0 v) (v "windowRecords") (v "numMults") ++
         (recBand (v "dim") (jcRb v + v "initRec") (v "initRec") ++
           recBand (v "dim") (jcRb v) (v "initRec")))
-        (c_eval (jcProgCom (v "dim") (v "aBase") (v "expWire") (jcRb v + v "readBase") (v "nA") (v "wExp")
-          (jcNE v) (v "numFullExp") CA CB Mf)
+        (c_eval (jcProgCom (v "dim") (v "aBase") (v "expWire") (jcRb v + v "readBase") (v "nA")
+        (v "wExp") (jcNE v) (v "numFullExp") CA CB Mf)
           (word (v "dim") 0 * (word (v "dim") 0)ᴴ)) =
       (∑ r ∈ Finset.range (2 ^ jcNE v),
         qpePhi (v "dim") 0 (v "aBase") (v "bBase") (1 * v "jL") (v "expWire") (v "wExp")
@@ -165,7 +164,7 @@ theorem jc_final_family (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
     have hq : jcTop.qWidth = some (.add (.var "tBase") (.var "bits")) := rfl
     rw [hq] at hw
     cases Option.some.inj hw
-    simpa only [evalF_add_any, evalF_var_any, hv, ← Nat.cast_add, toN_natCast] using! hr
+    simpa only [evalF_add_any, evalF_var_any, hv, ← Nat.cast_add, toN_natCast] using hr
   -- the program, lowered
   obtain ⟨CA, CB, Mf, hA, hB, hav, hMf, hlow⟩ :=
     prog_lower (v "dim") fuel f0 aenv env venv v T hargs hcon R.nFE hqF hqL
@@ -206,8 +205,10 @@ theorem jc_final_family (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
       omega
     · have := (mem_gapRest (by omega) q).mp hq
       omega
-  have hρ0 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving CB _ (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving CA _
-    (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving (Com.embedU (BaseUCom.X (v "aBase"))) _
+  have hρ0 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving CB _
+    (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving CA _
+    (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
+    (Com.embedU (BaseUCom.X (v "aBase"))) _
       (Matrix.posSemidef_self_mul_conjTranspose (word (v "dim") 0))))
   have hloop := qpe_loop (dim := v "dim") (K := 0) LY (Nat.two_pow_pos _) (by omega) (by omega)
     (by omega) (by omega) (Pcm := 1 * v "cm") (nA := v "nA")
@@ -257,7 +258,6 @@ theorem jc_final_family (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
         (v "numWinMul") (v "tSize") hjL k x
       rw [hL1] at b1 b2 ⊢
       have := hkX k hk
-      beta_reduce
       rw [jcMul_word hxa hab hbc (by omega)
           (by omega) _ b1 b2 a r ha', hp,
         qpeRegs_succ T 1 (v "bits") (v "jL") (v "cm") (v "N") (v "wExp") (v "wMul")
@@ -285,7 +285,8 @@ theorem jc_final_family (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
     exact hloop
   have hpsd : ρf.PosSemidef := by
     rw [hρf]
-    exact FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ (Matrix.posSemidef_self_mul_conjTranspose _)
+    exact FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _
+      (Matrix.posSemidef_self_mul_conjTranspose _)
   have hrecs := qpeRecs_mem (v "dim") (jcC0 v) (v "windowRecords") (v "numMults") (by omega)
   have hBall : ∀ w ∈ qpeRecs (v "dim") (jcC0 v) (v "windowRecords") (v "numMults") ++
       (recBand (v "dim") (jcRb v + v "initRec") (v "initRec") ++
@@ -354,7 +355,7 @@ theorem jc_top_semantic (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
     have hq : jcTop.qWidth = some (.add (.var "tBase") (.var "bits")) := rfl
     rw [hq] at hw
     cases Option.some.inj hw
-    simpa only [evalF_add_any, evalF_var_any, hv, ← Nat.cast_add, toN_natCast] using! hr
+    simpa only [evalF_add_any, evalF_var_any, hv, ← Nat.cast_add, toN_natCast] using hr
   -- the program's final state
   obtain ⟨CA, CB, Mf, hlow, hfam0, hBall⟩ := jc_final_family F fuel f0 env venv aenv c v T hv hargs
     hrecord hT hreq hcon
@@ -370,7 +371,8 @@ theorem jc_top_semantic (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
   rw [← hρf] at hfam
   have hpsd : ρf.PosSemidef := by
     rw [hρf]
-    exact FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ (Matrix.posSemidef_self_mul_conjTranspose _)
+    exact FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _
+      (Matrix.posSemidef_self_mul_conjTranspose _)
   -- the bound
   obtain ⟨p, q, hpp, hqq, hpq, hNpq, hD⟩ := R.factors
   have hcop : (v "g").Coprime (v "N") := Nat.coprime_of_mul_modEq_one (v "gInv") R.ginv

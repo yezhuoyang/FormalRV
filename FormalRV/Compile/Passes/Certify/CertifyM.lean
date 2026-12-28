@@ -6,7 +6,8 @@ import FormalRV.Compile.Passes.EndToEnd.EndToEndMultiPad
 /-!
 # Whole programs on certified code blocks over a family table, certified by computation
 
-The multi-family form of `FormalRV/Compile/Passes/Certify/Certify.lean` (up to its final theorems): the same lemmas over a family table.
+The multi-family form of `FormalRV/Compile/Passes/Certify/Certify.lean` (up to its final theorems):
+the same lemmas over a family table.
 
 `compile_sound_programM` leaves three obligations at a parameter point; this module decides them.
 The source operands (`leavesB`, `callB`, `operandsB`; calls only for the gadgets with a summary,
@@ -25,8 +26,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL PLayout PFam FusedGate Trio phiF phiO phiL
-  toffPorts toffRecords toffV toffVLeaves toffGItems
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
+  PLayout PFam FusedGate Trio phiF phiO phiL toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.Passes.QecSemantics (FanOK FCallOK)
@@ -64,7 +66,8 @@ def leavesB (callB : VContext → String → List IdxExpr → IdxExpr → Bool) 
       (match vWordsL N dc lw vctx [.data c, .data t] with
        | some [wc, wt] => wc.2 != wt.2
        | _ => false) &&
-        decide (dc + vctx.eval a₀ + 1 ≤ lw ∧ dc + vctx.eval a₁ + 1 ≤ lw ∧ dc + vctx.eval a₂ + 1 ≤ lw)
+        decide (dc + vctx.eval a₀ + 1 ≤ lw ∧ dc + vctx.eval a₁ + 1 ≤ lw ∧
+        dc + vctx.eval a₂ + 1 ≤ lw)
   | .leaf (.fusedH c t h₁ p h₂) =>
       (match vWordsL N dc lw vctx [.data c, .data t] with
        | some [wc, wt] => wc.2 != wt.2
@@ -138,7 +141,7 @@ theorem leavesB_sound {cb : VContext → String → List IdxExpr → IdxExpr →
   | .leaf (.measure _ _), _, h => Option.isSome_iff_exists.mp h
   | .leaf (.frame _), _, h => Option.isSome_iff_exists.mp h
   | .leaf (.condFrame _ _), _, h => Option.isSome_iff_exists.mp h
-  | .leaf (.prepare _ _), _, h => by simpa [leavesB, LeavesOK] using! h
+  | .leaf (.prepare _ _), _, h => by simpa [leavesB, LeavesOK] using h
   | .leaf (.rotate _ _ _ _ _ _ _ _), _, h => by
       simp only [LeavesOK]; exact Option.isSome_iff_exists.mp h
   | .leaf (.readout _ _ _), _, h => Option.isSome_iff_exists.mp h
@@ -148,7 +151,7 @@ theorem leavesB_sound {cb : VContext → String → List IdxExpr → IdxExpr →
       refine ⟨?_, hp⟩
       split at hw
       · rename_i wc wt hwords
-        exact ⟨wc, wt, hwords, by simpa using! hw⟩
+        exact ⟨wc, wt, hwords, by simpa using hw⟩
       · cases hw
   | .leaf (.fusedH c t h₁ p h₂), vctx, h => by
       simp only [leavesB, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
@@ -156,7 +159,7 @@ theorem leavesB_sound {cb : VContext → String → List IdxExpr → IdxExpr →
       refine ⟨?_, hp⟩
       split at hw
       · rename_i wc wt hwords
-        exact ⟨wc, wt, hwords, by simpa using! hw⟩
+        exact ⟨wc, wt, hwords, by simpa using hw⟩
       · cases hw
   | .leaf (.hadamard q _ h'), vctx, h => by
       simp only [leavesB, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
@@ -225,7 +228,8 @@ theorem operandsB_sound {sums : String → Option GSum} {L : FamLayout} {sel : C
     {env : VarEnv} {aenv : ArrEnv} {fuel : Nat}
     (h : operandsB N dc lw sums L sel μ el gs p env aenv fuel = true) :
     ∀ vgs v, frontGadgets L sel μ el gs = some vgs → frontBodyPL L sel μ el p = some v →
-      LeavesOK N dc lw (CallOKs sums N dc lw env vgs fuel) { env := env, aenv := aenv, base := 0 } v := by
+      LeavesOK N dc lw (CallOKs sums N dc lw env vgs fuel)
+      { env := env, aenv := aenv, base := 0 } v := by
   intro vgs v hvgs hv
   simp only [operandsB, hvgs, hv] at h
   exact leavesB_sound (callB_sound sums env vgs fuel) v _ h
@@ -304,11 +308,11 @@ theorem compile_sound_certifiedM (data : List Seg) {anc : CodeBlock}
     {πm : ProtocolM} (hR : 0 < πm.floor) {L : FamLayout} {sel : Chooser} {μ : String → Mode}
     {gs : PPMGadgetEnv} {p : QParamPPMAST} {qgs : List FormalRV.QParamQEC.Syntax.Gadget}
     {body : FormalRV.QParamQEC.Syntax.Prog}
-    (hvalid : validateProgram (data.map (·.name)) πm (multiCk data anc) L sel μ gs p qgs body = true)
-    (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
+    (hvalid : validateProgram (data.map (·.name)) πm (multiCk data anc) L sel μ gs p qgs body =
+    true) (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
     (hfuel : programFuel (data.map (·.name)) πm (multiCk data anc) L sel μ gs p env aenv ≤ fuel)
-    (hops : operandsBP (segLayout data) (segsK data) (segsK data + anc.k * ca) (data.map (·.name)) πm
-      (multiCk data anc) L sel μ gs p env aenv fuel = true)
+    (hops : operandsBP (segLayout data) (segsK data) (segsK data + anc.k * ca)
+    (data.map (·.name)) πm (multiCk data anc) L sel μ gs p env aenv fuel = true)
     (hinfam : famsB L sel (segLayout data) (segsK data) μ (desugared gs) fuel .global [] (.lit 0)
       { env := env, aenv := aenv, base := 0 } (desugar p) = true)
     (hq : qokB (codeLogicalB (multiCode data anc) (segsN data + anc.n * ca) (multiPlace data anc))
@@ -348,13 +352,15 @@ theorem compile_sound_certified_hygienicM (data : List Seg) {anc : CodeBlock}
     {πm : ProtocolM} (hR : 0 < πm.floor) {L : FamLayout} {sel : Chooser} {μ : String → Mode}
     {h : Hygiene.Header} {gs : PPMGadgetEnv} {p : QParamPPMAST}
     {qgs : List FormalRV.QParamQEC.Syntax.Gadget} {body : FormalRV.QParamQEC.Syntax.Prog}
-    (hvalid : validateHygienic (data.map (·.name)) πm (multiCk data anc) L sel μ h gs p qgs body = true)
-    (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
+    (hvalid : validateHygienic (data.map (·.name)) πm (multiCk data anc) L sel μ h gs p qgs body =
+    true) (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
     (hfuel : programFuel (data.map (·.name)) πm (multiCk data anc) L sel μ (hygienic h gs p).1
       (hygienic h gs p).2 env aenv ≤ fuel)
-    (hops : operandsBP (segLayout data) (segsK data) (segsK data + anc.k * ca) (data.map (·.name)) πm
+    (hops : operandsBP (segLayout data) (segsK data) (segsK data + anc.k * ca)
+    (data.map (·.name)) πm
       (multiCk data anc) L sel μ (hygienic h gs p).1 (hygienic h gs p).2 env aenv fuel = true)
-    (hinfam : famsB L sel (segLayout data) (segsK data) μ (desugared (hygienic h gs p).1) fuel .global []
+    (hinfam : famsB L sel (segLayout data) (segsK data) μ (desugared (hygienic h gs p).1) fuel
+    .global []
       (.lit 0) { env := env, aenv := aenv, base := 0 } (desugar (hygienic h gs p).2) = true)
     (hq : qokB (codeLogicalB (multiCode data anc) (segsN data + anc.n * ca) (multiPlace data anc))
       (encDeliverB (segsK data + anc.k * ca) (segsK data) anc.k) qgs fuel
@@ -398,18 +404,18 @@ theorem compile_sound_certifiedMPad (data : List SegP) {anc : CodeBlock}
     {πm : ProtocolM} (hR : 0 < πm.floor) {L : FamLayout} {sel : Chooser} {μ : String → Mode}
     {gs : PPMGadgetEnv} {p : QParamPPMAST} {qgs : List FormalRV.QParamQEC.Syntax.Gadget}
     {body : FormalRV.QParamQEC.Syntax.Prog}
-    (hvalid : validateProgram (data.map (·.name)) πm (multiCkP data anc) L sel μ gs p qgs body = true)
-    (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
+    (hvalid : validateProgram (data.map (·.name)) πm (multiCkP data anc) L sel μ gs p qgs body =
+    true) (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
     (hfuel : programFuel (data.map (·.name)) πm (multiCkP data anc) L sel μ gs p env aenv ≤ fuel)
-    (hops : operandsBP (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) (data.map (·.name)) πm
-      (multiCkP data anc) L sel μ gs p env aenv fuel = true)
+    (hops : operandsBP (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca)
+    (data.map (·.name)) πm (multiCkP data anc) L sel μ gs p env aenv fuel = true)
     (hinfam : famsB L sel (segLayoutP data) (segsKP data) μ (desugared gs) fuel .global [] (.lit 0)
       { env := env, aenv := aenv, base := 0 } (desugar p) = true)
-    (hq : qokB (codeLogicalB (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc))
-      (encDeliverB (segsKP data + anc.k * ca) (segsKP data) anc.k) qgs fuel
+    (hq : qokB (codeLogicalB (multiCodeP data anc) (segsNP data + anc.n * ca)
+      (multiPlaceP data anc)) (encDeliverB (segsKP data + anc.k * ca) (segsKP data) anc.k) qgs fuel
       (qenv { env := env, aenv := aenv, base := 0 }) body = true)
-    (hfan : FanOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
-        (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
+    (hfan : FanOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca)
+      (multiPlaceP data anc) (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
       (wireOf (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) anc.k)
       (FCallOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
         (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
@@ -417,8 +423,8 @@ theorem compile_sound_certifiedMPad (data : List SegP) {anc : CodeBlock}
       (qenv { env := env, aenv := aenv, base := 0 }) body)
     (R : Density (segsKP data + anc.k * ca)) (src : FormalRV.QParamPPM.CReg → Nat → Bool)
     (r y : Nat → Bool) :
-    ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf (segsKP data) (segsKP data + anc.k * ca)) gs fuel
-          { env := env, aenv := aenv } p
+    ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf (segsKP data) (segsKP data + anc.k * ca)) gs
+      fuel { env := env, aenv := aenv } p
           ⟨(dataWiring (segsKP data) (segsKP data + anc.k * ca)).view R, src⟩ = .ok S ∧
       run (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
           (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k)) qgs fuel
@@ -442,19 +448,21 @@ theorem compile_sound_certified_hygienicMPad (data : List SegP) {anc : CodeBlock
     {πm : ProtocolM} (hR : 0 < πm.floor) {L : FamLayout} {sel : Chooser} {μ : String → Mode}
     {h : Hygiene.Header} {gs : PPMGadgetEnv} {p : QParamPPMAST}
     {qgs : List FormalRV.QParamQEC.Syntax.Gadget} {body : FormalRV.QParamQEC.Syntax.Prog}
-    (hvalid : validateHygienic (data.map (·.name)) πm (multiCkP data anc) L sel μ h gs p qgs body = true)
-    (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
+    (hvalid : validateHygienic (data.map (·.name)) πm (multiCkP data anc) L sel μ h gs p qgs body =
+    true) (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
     (hfuel : programFuel (data.map (·.name)) πm (multiCkP data anc) L sel μ (hygienic h gs p).1
       (hygienic h gs p).2 env aenv ≤ fuel)
-    (hops : operandsBP (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) (data.map (·.name)) πm
+    (hops : operandsBP (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca)
+    (data.map (·.name)) πm
       (multiCkP data anc) L sel μ (hygienic h gs p).1 (hygienic h gs p).2 env aenv fuel = true)
-    (hinfam : famsB L sel (segLayoutP data) (segsKP data) μ (desugared (hygienic h gs p).1) fuel .global []
+    (hinfam : famsB L sel (segLayoutP data) (segsKP data) μ (desugared (hygienic h gs p).1) fuel
+    .global []
       (.lit 0) { env := env, aenv := aenv, base := 0 } (desugar (hygienic h gs p).2) = true)
-    (hq : qokB (codeLogicalB (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc))
-      (encDeliverB (segsKP data + anc.k * ca) (segsKP data) anc.k) qgs fuel
+    (hq : qokB (codeLogicalB (multiCodeP data anc) (segsNP data + anc.n * ca)
+      (multiPlaceP data anc)) (encDeliverB (segsKP data + anc.k * ca) (segsKP data) anc.k) qgs fuel
       (qenv { env := env, aenv := aenv, base := 0 }) body = true)
-    (hfan : FanOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
-        (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
+    (hfan : FanOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca)
+      (multiPlaceP data anc) (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
       (wireOf (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) anc.k)
       (FCallOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
         (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
@@ -462,8 +470,8 @@ theorem compile_sound_certified_hygienicMPad (data : List SegP) {anc : CodeBlock
       (qenv { env := env, aenv := aenv, base := 0 }) body)
     (R : Density (segsKP data + anc.k * ca)) (src : FormalRV.QParamPPM.CReg → Nat → Bool)
     (r y : Nat → Bool) :
-    ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf (segsKP data) (segsKP data + anc.k * ca)) gs fuel
-          { env := env, aenv := aenv } p
+    ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf (segsKP data) (segsKP data + anc.k * ca)) gs
+      fuel { env := env, aenv := aenv } p
           ⟨(dataWiring (segsKP data) (segsKP data + anc.k * ca)).view R, src⟩ = .ok S ∧
       run (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
           (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k)) qgs fuel

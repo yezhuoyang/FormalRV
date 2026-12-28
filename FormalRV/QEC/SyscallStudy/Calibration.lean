@@ -14,10 +14,11 @@ form of the merged code of `canonicalXSurgery` (`canonicalX_matW`, `rigCost_cano
 calibration profile `PatchProfile` it bounds the gap (`T1_additive_gap`, `T1_multiplicative`,
 `T1_relative_error_vanishes`), shows that exact calibration is impossible
 (`T3_no_conformant_spec_matches_min_rounds`, `T3_qubits_cannot_match`), and shows that passing
-`verify_surgery_gadget` does not certify a genuine logical (`Compile.CanonicalProduct.targets_logical_correctly`,
-`genuineness_is_extra`). The profile holds for the rotated surface code at d = 3, 5, 7
-(`profile_d3`, `profile_d5`, `profile_d7`), where `T2_realisable` exhibits verified merges that
-measure a genuine logical X in the minimum number of rounds.
+`verify_surgery_gadget` does not certify a genuine logical
+(`Compile.CanonicalProduct.targets_logical_correctly`, `genuineness_is_extra`). The profile holds
+for the rotated surface code at d = 3, 5, 7 (`profile_d3`, `profile_d5`, `profile_d7`), where
+`T2_realisable` exhibits verified merges that measure a genuine logical X in the minimum number of
+rounds.
 
 The gadgets compared are the `SurgeryGadget` merges of `FormalRV/QEC/LatticeSurgery` and
 `FormalRV/QEC/Gidney21`, whose merged codes are written out and pass `verify_surgery_gadget`;
@@ -110,7 +111,8 @@ theorem hcat_replicate (m : BoolMat) (z : BoolVec) :
 
 Proved for every data code and every target vector, so nothing below is pinned to one instance.
 `canonicalXSurgery` is the builder every verified gadget in the corpus is made by
-(`canonicalXSurgery` in `FormalRV/QEC/LatticeSurgery/XSurgeryBuilder.lean`); the demos' hand-rolled gadgets have the same shape. -/
+(`canonicalXSurgery` in `FormalRV/QEC/LatticeSurgery/XSurgeryBuilder.lean`); the demos' hand-rolled
+gadgets have the same shape. -/
 
 /-- **Check count.**  The merge adds exactly two checks to the data code's — the seam is one
 ancilla qubit carrying two X-checks. -/
@@ -163,7 +165,8 @@ def rigCost (g : SurgeryGadget) : Cost :=
 
 /-- **Column ②.**  The syscall model's prediction for a `k`-patch merge at distance `d`.
 Qubits use `CycleModel.boardQubits` — the current law; `PhysicalResource.physQubits`'s `d²` was
-superseded (`patchQubits` in `FormalRV/QEC/Parametric/CycleModel.lean`) but is still exported, and §8 shows what it costs. -/
+superseded (`patchQubits` in `FormalRV/QEC/Parametric/CycleModel.lean`) but is still exported, and
+§8 shows what it costs. -/
 def mdlCost (P : PhysSpec) (S : RoutingSpec) (k d : Nat) : Cost :=
   let c := P.checksPerRound k d
   { qubits := boardQubits k d + S.ancillaPerMerge k d
@@ -310,9 +313,10 @@ theorem tauMin_sufficient (d : Nat) : 2 * d ≤ 3 * tauMin d := by
   unfold tauMin; omega
 
 /-- **T3(i) — no contract-conformant `RoutingSpec` charges the admissible minimum.**
-`RoutingSpecOK.rounds_is_d` (`RoutingSpecOK` in `FormalRV/QEC/Parametric/RoutingContract.lean`) hard-codes `roundsPerMerge d = d` into the
-obligation bundle.  So the 3/2 over-charge in time is not a mis-tuned constant: it is required by
-the contract, and any spec that fixed it would stop satisfying `RoutingSpecOK`. -/
+`RoutingSpecOK.rounds_is_d` (`RoutingSpecOK` in `FormalRV/QEC/Parametric/RoutingContract.lean`)
+hard-codes `roundsPerMerge d = d` into the obligation bundle.  So the 3/2 over-charge in time is not
+a mis-tuned constant: it is required by the contract, and any spec that fixed it would stop
+satisfying `RoutingSpecOK`. -/
 theorem T3_no_conformant_spec_matches_min_rounds (S : RoutingSpec) (hS : RoutingSpecOK S)
     (d : Nat) (hd : 3 ≤ d) : S.roundsPerMerge d ≠ tauMin d := by
   rw [hS.rounds_is_d d]
@@ -457,15 +461,12 @@ distances at which the profile is established — `RotatedSurface.lean` proves i
 formula only at d ∈ {3, 27}, so the closed forms above are discharged at 3, 5, 7 and modelled
 elsewhere. -/
 
-set_option maxRecDepth 40000 in
 theorem profile_d3 : PatchProfile ((rotatedSurface 3).toQECCode 1 3) (logicalX 3) 3 :=
   ⟨by decide, by decide, by decide, by decide⟩
 
-set_option maxRecDepth 40000 in
 theorem profile_d5 : PatchProfile ((rotatedSurface 5).toQECCode 1 5) (logicalX 5) 5 :=
   ⟨by decide, by decide, by decide, by decide⟩
 
-set_option maxRecDepth 40000 in
 theorem profile_d7 : PatchProfile ((rotatedSurface 7).toQECCode 1 7) (logicalX 7) 7 :=
   ⟨by decide, by decide, by decide, by decide⟩
 
@@ -477,11 +478,9 @@ T1 bounds.  §6 showed the first conjunct alone is worthless, so the second is c
 `Codes.Surface.logicalX5_valid` / `logicalX7_valid` are proved by kernel `decide`, and the merge
 checks below are kernel-`decide` too, so this study's chain is axiom-clean throughout. -/
 
-set_option maxRecDepth 40000 in
 theorem rotatedXMerge5_verifies_kernel :
     SurgeryGadget.verify_surgery_gadget (rotatedXMerge 5 4 12) = true := by decide
 
-set_option maxRecDepth 40000 in
 theorem rotatedXMerge7_verifies_kernel :
     SurgeryGadget.verify_surgery_gadget (rotatedXMerge 7 5 12) = true := by decide
 
@@ -554,9 +553,10 @@ theorem cost_reads_the_gadget :
   decide
 
 /-- **The round gap is family-scoped, not universal.**  `mergeGadget` sets `tau_s := d`
-(`mergeGadget_rounds` in `FormalRV/QEC/LogicalLayout/MagicMerge.lean`), so for that builder the model's round charge is exact and the gap is zero.
-The 3/2 over-charge is a fact about builders that choose the admissible minimum, not about the
-model in general.  Stating it unscoped would be an overclaim. -/
+(`mergeGadget_rounds` in `FormalRV/QEC/LogicalLayout/MagicMerge.lean`), so for that builder the
+model's round charge is exact and the gap is zero. The 3/2 over-charge is a fact about builders that
+choose the admissible minimum, not about the model in general.  Stating it unscoped would be an
+overclaim. -/
 theorem round_gap_is_family_scoped (blocks : List CodeBlock)
     (supp : BoolVec) (d bound : Nat) :
     (FormalRV.QEC.LogicalLayout.mergeGadget blocks supp d bound).tau_s

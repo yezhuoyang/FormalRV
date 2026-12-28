@@ -239,7 +239,7 @@ theorem lowerRot_denote_quarter (n : Nat) (r : Rot)
       rw [xorParity_pair, getD_two_fst, getD_two_snd,
           ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
       cases ho₁ : ω outs.length <;> cases ho₂ : ω (outs.length + 1) <;>
-        (try simp only [Bool.false_eq_true, Bool.xor_false, Bool.xor_true,
+        (simp only [Bool.false_eq_true, Bool.xor_false, Bool.xor_true,
           Bool.not_false, Bool.not_true, ite_false, ite_true, one_mul])
       · rw [sBlock_branch_00 n r.axis hs hw hk ψ, Matrix.mulVec_smul,
             show axisMat (n + 1) ([] : PauliProduct) = 1 from
@@ -262,7 +262,7 @@ theorem lowerRot_denote_quarter (n : Nat) (r : Rot)
           ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
           ← Matrix.mulVec_mulVec]
       cases ho₁ : ω outs.length <;> cases ho₂ : ω (outs.length + 1) <;>
-        (try simp only [Bool.false_eq_true, Bool.xor_false, Bool.xor_true,
+        (simp only [Bool.false_eq_true, Bool.xor_false, Bool.xor_true,
           Bool.not_false, Bool.not_true, ite_false, ite_true])
       · rw [sBlock_branch_00 n r.axis hs hw hk ψ, Matrix.mulVec_smul,
             show axisMat (n + 1) ([] : PauliProduct) = 1 from

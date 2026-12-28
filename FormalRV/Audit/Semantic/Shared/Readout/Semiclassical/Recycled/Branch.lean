@@ -19,7 +19,6 @@ per outcome word `b < 2^w`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
@@ -203,7 +202,8 @@ theorem qpe_window_read {dim : Nat} (L : QPELayout p1 p2 PL xw wE R0 nE)
         ((∑ y ∈ ixSet Pcm p ×ˢ Finset.range (2 ^ w), (semiAmp Pcm nA p r y.1 * hadS w) •
             word dim (qpeWord K p1 p2 PL xw wE R0 nE (regsF (y.1.1, y.1.2 + 2 ^ p * y.2)) y.2 r)) *
           (∑ y ∈ ixSet Pcm p ×ˢ Finset.range (2 ^ w), (semiAmp Pcm nA p r y.1 * hadS w) •
-            word dim (qpeWord K p1 p2 PL xw wE R0 nE (regsF (y.1.1, y.1.2 + 2 ^ p * y.2)) y.2 r))ᴴ) =
+            word dim (qpeWord K p1 p2 PL xw wE R0 nE (regsF (y.1.1, y.1.2 + 2 ^ p * y.2))
+            y.2 r))ᴴ) =
       ∑ b ∈ Finset.range (2 ^ w),
         qpePhi dim K p1 p2 PL xw wE R0 nE regsF Pcm nA (p + w) (r + 2 ^ p * b) *
           (qpePhi dim K p1 p2 PL xw wE R0 nE regsF Pcm nA (p + w) (r + 2 ^ p * b))ᴴ := by

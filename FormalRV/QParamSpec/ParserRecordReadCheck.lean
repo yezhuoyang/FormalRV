@@ -3,10 +3,11 @@ import FormalRV.QParamSpec.Parser
 /-!
 # Checks for record-read coverage in the program parser
 
-This module runs `#eval` checks of the parser's record-coverage analysis. It checks that `coverOf` keeps
-a consumer endpoint built with natural subtraction as an obligation, refuses closed endpoints below or
-past the written band and accepts one inside it, and that `uncoveredReads` keeps both relative consumer
-endpoints as obligations while refusing a consumer with no producer or with a later producer.
+This module runs `#eval` checks of the parser's record-coverage analysis. It checks that `coverOf`
+keeps a consumer endpoint built with natural subtraction as an obligation, refuses closed endpoints
+below or past the written band and accepts one inside it, and that `uncoveredReads` keeps both
+relative consumer endpoints as obligations while refusing a consumer with no producer or with a
+later producer.
 -/
 
 open FormalRV.Shor.Program.GateLang Exercise.Parser

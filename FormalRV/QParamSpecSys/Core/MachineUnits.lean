@@ -3,9 +3,10 @@ import Lean
 /-!
 # Machine block units
 
-This module reads machine blocks with explicit dimensions, as `MachineSpectable.md` describes, normalized
-to nanoseconds and rates per microsecond. `machineUnit` gives the dimension of each key, `rateScale` the
-rate scale, and `parseMachineQuantity`, `parseMachineBlock` and `parseMachineUnits` parse the values.
+This module reads machine blocks with explicit dimensions, as `MachineSpectable.md` describes,
+normalized to nanoseconds and rates per microsecond. `machineUnit` gives the dimension of each key,
+`rateScale` the rate scale, and `parseMachineQuantity`, `parseMachineBlock` and `parseMachineUnits`
+parse the values.
 -/
 
 namespace FormalRV.QParamSpecSys

@@ -11,14 +11,15 @@ import FormalRV.Arithmetic.ModMult.Internal.BitPositioning.ControlIdxAndCommute
 # Install-chain bridge and the one-step modular-multiplier target decode
 
 This module proves that the multiplier input state decomposes as the install chain
-`install_mult_bits_skip_j` applied to the Cuccaro input for `acc` with the `j`-th multiplier control set
-to `m.testBit j` (`mult_input_F_eq_install_with_j`), together with its `q_start`-parametric port
+`install_mult_bits_skip_j` applied to the Cuccaro input for `acc` with the `j`-th multiplier control
+set to `m.testBit j` (`mult_input_F_eq_install_with_j`), together with its `q_start`-parametric port
 `mult_input_F_eq_install_with_j_qstart` and the `_qstart` install position lemmas such as
 `install_mult_bits_skip_j_at_j_eq_qstart`. Using the commute helpers,
 `cuccaro_target_val_through_install_mult` shows that the installed multiplier bits do not change the
-decoded target after the controlled modular add-constant gate. The headline `modmult_step_target_decode`
-states that after `modmult_step_gate bits N a j` on `modmult_input_F bits m acc` the decoded target is
-`(acc + (a * 2^j) % N) % N` when bit `j` of `m` is set and `acc` otherwise.
+decoded target after the controlled modular add-constant gate. The headline
+`modmult_step_target_decode` states that after `modmult_step_gate bits N a j` on
+`modmult_input_F bits m acc` the decoded target is `(acc + (a * 2^j) % N) % N` when bit `j` of `m`
+is set and `acc` otherwise.
 -/
 
 namespace FormalRV.Arithmetic
@@ -83,7 +84,8 @@ theorem mult_input_F_eq_install_with_j
 
 /-- q_start-parametric: install chain does not modify positions strictly
 below `q_start + 2 * bits + 1`.  Port of
-`install_mult_bits_skip_j_at_workspace_eq` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
+`install_mult_bits_skip_j_at_workspace_eq`
+(`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem install_mult_bits_skip_j_at_workspace_eq_qstart
     (bits q_start m j num_bits : Nat) (f : Nat → Bool) (q : Nat)
     (hq : q < q_start + 2 * bits + 1) :
@@ -105,7 +107,8 @@ theorem install_mult_bits_skip_j_at_workspace_eq_qstart
 
 /-- q_start-parametric: install chain at multiplier position `k`
 (`k < num_bits`, `k ≠ j`) installs `m.testBit k`.  Port of
-`install_mult_bits_skip_j_at_mult_k_eq` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
+`install_mult_bits_skip_j_at_mult_k_eq`
+(`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem install_mult_bits_skip_j_at_mult_k_eq_qstart
     (bits q_start m j num_bits k : Nat) (f : Nat → Bool)
     (h_k_lt : k < num_bits) (h_k_ne_j : k ≠ j) :
@@ -133,7 +136,8 @@ theorem install_mult_bits_skip_j_at_mult_k_eq_qstart
 
 /-- q_start-parametric: install chain at the skipped position `j` is
 preserved from the base state.  Port of
-`install_mult_bits_skip_j_at_j_eq` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
+`install_mult_bits_skip_j_at_j_eq`
+(`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem install_mult_bits_skip_j_at_j_eq_qstart
     (bits q_start m j num_bits : Nat) (f : Nat → Bool) :
     install_mult_bits_skip_j_qstart bits q_start m j num_bits f
@@ -155,7 +159,8 @@ theorem install_mult_bits_skip_j_at_j_eq_qstart
       exact ih
 
 /-- q_start-parametric: install chain identity above the multiplier
-register.  Port of `install_mult_bits_skip_j_at_above_eq` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
+register.  Port of `install_mult_bits_skip_j_at_above_eq`
+(`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem install_mult_bits_skip_j_at_above_eq_qstart
     (bits q_start m j num_bits : Nat) (h_num_le : num_bits ≤ bits)
     (f : Nat → Bool) (q : Nat)

@@ -6,15 +6,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Preparation.GradientPrep
 
 This module proves the spectator-framed row of `gGradientPrep`: the rest of the machine is carried
 coherently (`Σ z < 2^dim . α(z) * |z⟩_q[0, dim) ⊗ …`) while the gradient band goes from `|0⟩` to
-`Σ k ω(-k, 2^g)/sqrt(2^g) |k⟩`. The parsed row's writers and kets are `inW`, `outW`, `inKet` and `outKet`.
-The proof runs on the gadget's own lowered body (`gpCom`): the H band acts on every family member through
-`bandMatW_on_band_zero`, and the `Rz` layer multiplies each member by a phase read off the band bits alone
-(`rz_out`). `blockAt` gives the row at one amplitude table and `block` states the row at the lowered body.
+`Σ k ω(-k, 2^g)/sqrt(2^g) |k⟩`. The parsed row's writers and kets are `inW`, `outW`, `inKet` and
+`outKet`. The proof runs on the gadget's own lowered body (`gpCom`): the H band acts on every family
+member through `bandMatW_on_band_zero`, and the `Rz` layer multiplies each member by a phase read
+off the band bits alone (`rz_out`). `blockAt` gives the row at one amplitude table and `block`
+states the row at the lowered body.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.GradientPrepFramed
 
@@ -80,7 +79,8 @@ theorem band_wires (F : Nat) {dim A M : Nat} {c : Ctx} (h : Vals dim A M c) :
 
 theorem spect_wires (F : Nat) {dim A M : Nat} {c : Ctx} (h : Vals dim A M c) :
     spectBand.wires gDefs F c = List.range dim := by
-  rw [spectBand, wires_range_q gDefs F c _ _ 0 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.hd)]
+  rw [spectBand, wires_range_q gDefs F c _ _ 0 dim (evalF_lit_any _ _ _ _)
+    (valN_var _ _ _ _ _ h.hd)]
   simp [strideWires]
 
 /-! ### Family members -/
@@ -244,7 +244,7 @@ theorem hfit_of_requires (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c)
       (.add (.add (.var "gradBase") (.mul (.lit 3) (.var "k"))) (.lit 1))
       (.var "dim")))) at hr
   intro i hi
-  have hh := hr.2 i (by simpa only [evalF_var_any, h.hM, toN_natCast] using! hi)
+  have hh := hr.2 i (by simpa only [evalF_var_any, h.hM, toN_natCast] using hi)
   have hk := h.bind "k" (by decide) (by decide) (by decide) (i : ℂ)
   have hki : (c.withVar "k" (i : ℂ)).lookupVar "k" = (i : ℂ) := lookupVar_withVar_shadows _ _ _
   have he : SExpr.evalF gDefs F (c.withVar "k" (i : ℂ))

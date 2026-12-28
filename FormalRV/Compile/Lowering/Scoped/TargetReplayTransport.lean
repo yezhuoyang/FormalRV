@@ -3,11 +3,12 @@ import FormalRV.Compile.Lowering.Scoped.Sparse.ScopedSparseReplay
 /-!
 # Sparse replay transport between decoded target bodies
 
-This module transports canonical sparse replay between independently decoded target bodies: `Relates` and
-`AtomCompatible` relate two decoded actions, with the executable `check` and `check_sound`, and `replay`
-carries the replay across. Protocol syntax may differ after framing, but its validation result, measured
-operands and public outcome pair must agree; other primitives retain their exact payload, including
-preparation species and allocation bands. This is replay compatibility, not equality of physical circuits.
+This module transports canonical sparse replay between independently decoded target bodies:
+`Relates` and `AtomCompatible` relate two decoded actions, with the executable `check` and
+`check_sound`, and `replay` carries the replay across. Protocol syntax may differ after framing, but
+its validation result, measured operands and public outcome pair must agree; other primitives retain
+their exact payload, including preparation species and allocation bands. This is replay
+compatibility, not equality of physical circuits.
 -/
 
 namespace FormalRV.Compile.TargetReplayTransport

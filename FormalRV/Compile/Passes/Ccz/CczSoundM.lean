@@ -25,8 +25,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL PLayout PFam FusedGate Trio phiF phiO phiL
-  toffPorts toffRecords toffV toffVLeaves toffGItems
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
+  PLayout PFam FusedGate Trio phiF phiO phiL toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
@@ -39,8 +40,8 @@ open FormalRV.Compile.PreparationExecution (arity ket)
 open FormalRV.Compile.Passes.Layout
 open scoped Kronecker
 
-variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout} {dc lw k : Nat}
-  {π : Protocol} {ck : String → Nat} {πm : ProtocolM}
+variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout}
+    {dc lw k : Nat} {π : Protocol} {ck : String → Nat} {πm : ProtocolM}
 
 variable (E : Encoding M N dc lw k) (vcall : VCallAlgebra (Density lw))
   (qcall : CallAlgebra (Fin (2 ^ width)))

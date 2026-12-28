@@ -17,7 +17,7 @@ theorem step_preserves_key {timing : SysParams} {env : String → Nat}
     (present : key ∈ before.live.map Lease.key)
     (notReleased : key ∉ releasedKeys env op) : key ∈ after.live.map Lease.key := by
   rw [step_eq_advance ran, advance_live_keys]
-  exact List.mem_append_left _ (List.mem_filter.mpr ⟨present, by simpa using! notReleased⟩)
+  exact List.mem_append_left _ (List.mem_filter.mpr ⟨present, by simpa using notReleased⟩)
 
 theorem run_preserves_key {timing : SysParams} {env : String → Nat}
     {before after : Ledger} {ops : List SysOp} {key : Key}
@@ -40,7 +40,7 @@ theorem borrowed_at_prefix {timing : SysParams} {env : String → Nat}
     (ran : run timing env front (initial (borrowed env (ordered env ops))) = some middle) :
     borrowed env (ordered env ops) ⊆ middle.live.map Lease.key := by
   intro key member
-  apply run_preserves_key ran (by simpa [initial, List.map_map] using! member)
+  apply run_preserves_key ran (by simpa [initial, List.map_map] using member)
   intro op inFront released
   exact contract.no_borrowed_release (partition ▸ List.mem_append_left rest inFront)
     released member

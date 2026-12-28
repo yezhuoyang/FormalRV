@@ -4,11 +4,11 @@ import FormalRV.Core.PadAction
 /-!
 # Non-deterministic semantics for `Com` and state-vector vocabulary
 
-This module is a Lean translation of `SQIR/SQIR/NDSem.v`. It defines the pure-state vocabulary `StateVec`,
-`basisState`, `zeroState` and `prob_outcome` (the probability `|ψ k 0|²` of a computational-basis outcome),
-and the operational semantics `nd_eval c ψ ψ'` of programs with measurement: from input `ψ`, program `c`
-can output `ψ'`, branching non-deterministically on `meas`. The equivalence algebra for `Com` is
-`c_equiv` in `Core/DensitySem.lean`.
+This module is a Lean translation of `SQIR/SQIR/NDSem.v`. It defines the pure-state vocabulary
+`StateVec`, `basisState`, `zeroState` and `prob_outcome` (the probability `|ψ k 0|²` of a
+computational-basis outcome), and the operational semantics `nd_eval c ψ ψ'` of programs with
+measurement: from input `ψ`, program `c` can output `ψ'`, branching non-deterministically on `meas`.
+The equivalence algebra for `Com` is `c_equiv` in `Core/DensitySem.lean`.
 -/
 
 namespace FormalRV.Framework

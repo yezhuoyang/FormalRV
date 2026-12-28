@@ -15,7 +15,6 @@ open RecursivePortRewriteFixture (source)
 
 set_option Elab.async false
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 artifact_text_def sourceBytes from "compiler/test/fixtures/translation/RecursivePortRewrite.qppm"
 artifact_text_def targetBytes from
@@ -79,7 +78,7 @@ theorem history_from_actual_files (n : Fin 3) (offset : FormalRV.QEC.Parametric.
     ScopedPortHistory.Branches (env n) offset above older
       (⟨.barrier none, depth⟩ :: older) [DynamicFileStructure.initialCursor (env n)]
       (receipt n).after := by
-  simpa only [RecursivePortReturnHistory.returned, inferred_ports, ↓reduceIte] using!
+  simpa only [RecursivePortReturnHistory.returned, inferred_ports, ↓reduceIte] using
     RecursivePortReturnHistory.certified (env n) offset above depth older (receipt n)
 
 theorem joint_return_from_actual_files (n : Fin 3)

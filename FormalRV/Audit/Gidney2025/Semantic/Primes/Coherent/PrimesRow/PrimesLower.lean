@@ -4,16 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeLoopLowering
 /-!
 # The parsed `gPrimes` call lowers to the prime loop
 
-This module shows that the parsed call `gPrimes(cb)` lowers to the prime loop (`primes_call_lower`): each
-loop cell is the parsed call `gOnePrime(i, cb + i·width)`, which elaborates to a ground circuit
+This module shows that the parsed call `gPrimes(cb)` lowers to the prime loop (`primes_call_lower`):
+each loop cell is the parsed call `gOnePrime(i, cb + i·width)`, which elaborates to a ground circuit
 (`gOnePrime_ground`) and so lowers alike under the loop index's binding, to that prime's body
-(`cell_lower`). `primes_call_row` states that the call lowers to a command at which the framed `gPrimes` row
-holds.
+(`cell_lower`). `primes_call_row` states that the call lowers to a command at which the framed
+`gPrimes` row holds.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.PrimesFramed
 
@@ -44,7 +42,8 @@ theorem recordWidth_eq (u : String → Nat) (hD : 2 ≤ u "D") (hcl : u "cl" ≤
 
 /-- the program's modulus tables at each prime, from the row's requirement -/
 theorem tables_at (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (u : String → Nat)
-    (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hTT : TB.At c) (hr : SProp'.holds gDefs FL c prow.requires)
+    (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hTT : TB.At c)
+    (hr : SProp'.holds gDefs FL c prow.requires)
     (aenv : ArrEnv) (hPmA : ∀ n, c.lookupArr "Pmod" n = (arrAt aenv "Pmod" n : ℂ))
     (hPm1A : ∀ n, c.lookupArr "Pm1" n = (arrAt aenv "Pm1" n : ℂ)) (k : Nat) (hk : k < u "P") :
     arrAt aenv "Pmod" k = TB.pr k ∧ arrAt aenv "Pm1" k = TB.pr k - 1 := by
@@ -89,10 +88,10 @@ theorem cell_lower (k : Nat) (N : OnePrimeFramed.OPNum (vk u k))
   have hv' (s : String) (h1 : s ≠ "i") (h2 : s ≠ "cb") :
       (GExpr.var s).eval (("i", k) :: env) aenv = vk u k s := by
     rw [vk_ne u k s (by simp [h1, h2])]
-    have hb : ("i" == s) = false := by simpa using! Ne.symm h1
+    have hb : ("i" == s) = false := by simpa using Ne.symm h1
     have := hv s
     simp only [Symbolic.NExpr.eval, Symbolic.ScalarEnv.get_varEnv] at this ⊢
-    simpa [List.find?, hb] using! this
+    simpa [List.find?, hb] using this
   exact OnePrimeFramed.op_call_lower G TB (vk u k) aenv (("i", k) :: env) tb hT hv'
     (by rw [vk_i]; exact hPm1) (by rw [vk_i]; exact hPmod) N (.lit k)
     (.lit (u "cb" + k * pW u)) (by rw [vk_i]; rfl) (by rw [vk_cb]; rfl)
@@ -113,8 +112,8 @@ end lower
 
 /-- the parsed call `gPrimes(cb)` lowers to a command at which the framed `gPrimes` row
 holds -/
-theorem primes_call_row (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv)
-    (tb : Nat → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hTT : TB.At c)
+theorem primes_call_row (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv)
+    (env : VarEnv) (tb : Nat → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hTT : TB.At c)
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ))
     (hPmA : ∀ n, c.lookupArr "Pmod" n = (arrAt aenv "Pmod" n : ℂ))

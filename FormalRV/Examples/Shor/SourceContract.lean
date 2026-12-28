@@ -16,7 +16,6 @@ The slot conditions and the facts about the source's wires are checked by the ke
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Examples.Shor.SourceContract
 
@@ -41,11 +40,12 @@ def Wadd : List Nat := [21, 22, 19, 20]
 def S0 : String → List String := globalsT sourceGadgets (sourceGadgets.length + 1)
 
 theorem noCapture_of_b {gs : GadgetEnv} (h : gadgetsOKB gs = true) :
-    (∀ n d, gs.find n = some d → callOK gs d.body = true) ∧ NoCapture gs (globalsT gs (gs.length + 1)) := by
+    (∀ n d, gs.find n = some d → callOK gs d.body = true) ∧
+    NoCapture gs (globalsT gs (gs.length + 1)) := by
   have hd : ∀ n d, gs.find n = some d → d ∈ gs ∧ d.name = n := fun n d hd ↦
-    ⟨List.mem_of_find?_eq_some hd, by simpa using! List.find?_some hd⟩
+    ⟨List.mem_of_find?_eq_some hd, by simpa using List.find?_some hd⟩
   simp only [gadgetsOKB, List.all_eq_true, Bool.and_eq_true, Bool.or_eq_true,
-    List.contains_iff_mem, Bool.not_eq_true', decide_eq_true_eq] at h
+    List.contains_iff_mem, Bool.not_eq_true'] at h
   refine ⟨fun n d hn ↦ (h d (hd n d hn).1).1.1, fun n d hn ↦ ?_⟩
   obtain ⟨hmem, rfl⟩ := hd n d hn
   obtain ⟨⟨_, hfv⟩, hcal⟩ := h d hmem
@@ -114,9 +114,11 @@ theorem shor_ctrlElim_sound (dim : Nat) (hdim : 27 ≤ dim) {P : BaseCom dim}
     intro w hw; simp only [Wadd, List.mem_cons, List.not_mem_nil, or_false] at hw; omega
   have hprog := progOK_of_b (slots := shSlots) (gs' := elaborated.1) (S := S0) (anc := shAnc)
     (W := Wadd) hsrc hdim 100 witness 0 sourceProgram src_callOK prog_checked
-  have hu : ctrlElim shSlots shAnc (sourceGadgets, sourceProgram) = some (elaborated.1, elaborated.2) :=
+  have hu : ctrlElim shSlots shAnc (sourceGadgets, sourceProgram) =
+    some (elaborated.1, elaborated.2) :=
     ctrlElim_accepts
-  obtain ⟨C, hC, hrel⟩ := ctrlElim_sound hu hok hS (gadgetsOK_of_b gadgets_ok) hW src_callOK hprog hP
+  obtain ⟨C, hC, hrel⟩ := ctrlElim_sound hu hok hS (gadgetsOK_of_b gadgets_ok) hW src_callOK
+    hprog hP
   refine ⟨C, hC, hrel ?_⟩
   cases hs : srcChk sourceGadgets [] 27 100 witness 0 sourceProgram with
   | none => have := src_wires; rw [hs] at this; cases this

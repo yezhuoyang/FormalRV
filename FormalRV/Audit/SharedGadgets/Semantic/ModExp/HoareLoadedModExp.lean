@@ -6,13 +6,11 @@ import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedComposition
 This module states the source modular-exponentiation loop with alternating arithmetic registers: the
 source alternates the roles of its two registers (`activeBase`, `activeBase_cases`), and each
 multiplication's exact data action is defined only by the two proved source-pass folds
-(`multiplicationAction`). It proves that the multiplication and the whole arithmetic fold preserve the
-wires outside the two data words (`multiplicationAction_off`, `modexp_fold_off`).
+(`multiplicationAction`). It proves that the multiplication and the whole arithmetic fold preserve
+the wires outside the two data words (`multiplicationAction_off`, `modexp_fold_off`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 500000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedModExp
 

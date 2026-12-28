@@ -5,29 +5,30 @@ import FormalRV.QEC.Codes.Surface.RotatedSurface
 # Syndrome extraction as physical system calls in a parametric loop
 
 This module emits syndrome extraction as physical instructions over physical qubits. Each check
-(`checkOps`) allocates its ancilla by a system call, routes the ancilla together with its support before
-any two-qubit gate, and only then applies its CNOTs; `roundOps` gives one round and `extractionLoop`
-repeats it in a parametric loop with period `roundPeriodOf`. The pins check the construction on the
-distance-3 surface code `surf3`.
+(`checkOps`) allocates its ancilla by a system call, routes the ancilla together with its support
+before any two-qubit gate, and only then applies its CNOTs; `roundOps` gives one round and
+`extractionLoop` repeats it in a parametric loop with period `roundPeriodOf`. The pins check the
+construction on the distance-3 surface code `surf3`.
 
-This is the physical level, where a CNOT is a CNOT, unlike a logical `.sysprog` listing, in which one
-`measure` over two qubits is a lattice-surgery merge of two code patches. The model:
+This is the physical level, where a CNOT is a CNOT, unlike a logical `.sysprog` listing, in which
+one `measure` over two qubits is a lattice-surgery merge of two code patches. The model:
 
 * every syndrome ancilla is allocated by a system call (`SysOpKind.requestAncilla`) that names its
   site; there is no ambient pool;
 * qubits must be routed together before a two-qubit gate acts on them: each check emits one `route`
-  over the ancilla and its support, then its CNOTs. A `SysOpKind.route` licenses every pair inside its
-  group and is mechanism-free (transport on neutral atoms, a SWAP network on superconducting hardware);
-* the circuit is the standard one of `QEC/Circuit/SyndromeExtraction.lean`: an X-check prepares `|+⟩`
-  (allocate, then `H`), applies `CX anc→s` and measures in X; a Z-check prepares `|0⟩`, applies
-  `CX s→anc` and measures in Z.
+  over the ancilla and its support, then its CNOTs. A `SysOpKind.route` licenses every pair inside
+  its group and is mechanism-free (transport on neutral atoms, a SWAP network on superconducting
+  hardware);
+* the circuit is the standard one of `QEC/Circuit/SyndromeExtraction.lean`: an X-check prepares
+  `|+⟩` (allocate, then `H`), applies `CX anc→s` and measures in X; a Z-check prepares `|0⟩`,
+  applies `CX s→anc` and measures in Z.
 
 The round count is a parameter: the rounds are emitted as a `forRange` whose bound `R` is an
-`IdxExpr`, so the listing has the same size at every `R` (`nodes_independent_of_bounds`). One logical
-measurement at `d = 27` is 27 rounds of 728 checks with up to 4 CNOTs each, about 78,000 two-qubit
-gates, so a flat physical listing of a whole algorithm cannot be written down. The check enumeration
-is not parametric: the loop body lists the code's checks concretely, so its size grows with `d` even
-though it does not grow with the round count.
+`IdxExpr`, so the listing has the same size at every `R` (`nodes_independent_of_bounds`). One
+logical measurement at `d = 27` is 27 rounds of 728 checks with up to 4 CNOTs each, about 78,000
+two-qubit gates, so a flat physical listing of a whole algorithm cannot be written down. The check
+enumeration is not parametric: the loop body lists the code's checks concretely, so its size grows
+with `d` even though it does not grow with the round count.
 -/
 
 namespace FormalRV.System.PhysicalLowering
@@ -112,7 +113,8 @@ def roundOps (d : Nat) (c : CSSCode) (t0 : IdxExpr) : List SysOp × IdxExpr :=
 
 /-- The round's extent in cycles — the loop's period.  Computed at `t0 = 0`, where the running time
 is a literal. -/
-def roundPeriodOf (d : Nat) (c : CSSCode) : Nat := ((roundOps d c (.lit 0)).2).eval (fun (_ : String) => 0)
+def roundPeriodOf (d : Nat) (c : CSSCode) : Nat :=
+  ((roundOps d c (.lit 0)).2).eval (fun (_ : String) => 0)
 
 
 /-- **The parametric extraction loop.**  `R` rounds of the code's full syndrome extraction, as
@@ -154,14 +156,18 @@ def surf3 : CSSCode := Codes.Surface.rotatedSurface 3
 
 /-! The route covers the ancilla and its whole support, and it starts before the first CNOT.
 Without this the CNOTs would act on qubits nothing had brought together. -/
-#guard (((checkOps 3 true (.lit 0) [0, 1, 3, 4] (.lit 0)).1.filter (fun o => o.kind matches .route)).map
-          (fun o => o.qubits.map (fun q => (q.reg, q.idx.eval (fun (_ : String) => 0))))) == [[(Reg.anc, 0), (Reg.data, 0), (Reg.data, 1), (Reg.data, 3), (Reg.data, 4)]]
+#guard (((checkOps 3 true (.lit 0) [0, 1, 3, 4] (.lit 0)).1.filter
+  (fun o => o.kind matches .route)).map
+          (fun o => o.qubits.map (fun q => (q.reg, q.idx.eval (fun (_ : String) => 0))))) ==
+          [[(Reg.anc, 0), (Reg.data, 0), (Reg.data, 1), (Reg.data, 3), (Reg.data, 4)]]
 
 private def firstStart (ops : List SysOp) (p : SysOpKind → Bool) : Nat :=
-  ((ops.filter (fun o => p o.kind)).map (fun o => o.startAt.value.eval (fun (_ : String) => 0))).foldl max 0
+  ((ops.filter (fun o => p o.kind)).map
+    (fun o => o.startAt.value.eval (fun (_ : String) => 0))).foldl max 0
 
 #guard firstStart (checkOps 3 true (.lit 0) [0, 1, 3, 4] (.lit 0)).1 (fun k => k matches .route)
-         < firstStart (checkOps 3 true (.lit 0) [0, 1, 3, 4] (.lit 0)).1 (fun k => k matches .gate2q _)
+         < firstStart (checkOps 3 true (.lit 0) [0, 1, 3, 4] (.lit 0)).1
+         (fun k => k matches .gate2q _)
 
 /-! Every emitted instruction is in the physical space. -/
 #guard ((checkOps 3 true (.lit 0) [0, 1, 3, 4] (.lit 0)).1.all

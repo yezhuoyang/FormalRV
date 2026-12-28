@@ -7,16 +7,16 @@ import FormalRV.Audit.SharedGadgets.Semantic.Lookup.LookupTableCircuit
 # Lookup circuit lowering and record footprint: the part that reads no program
 
 The declarations of `FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPRow` that read no program:
-`update_read_ne`, `Frames_write`, `Frames_comp`, `Frames_foldl`, `Frames_ppInnerAct`, `Frames_ppOuterAct`,
-`Frames_ppFold`, `Frames_ppPrefixAct` and 3 more. Gidney2025 and GidneyEkera2021 use them.
-`FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPRow` keeps the rows that read `Gidney2025.prog`.
+`update_read_ne`, `Frames_write`, `Frames_comp`, `Frames_foldl`, `Frames_ppInnerAct`,
+`Frames_ppOuterAct`, `Frames_ppFold`, `Frames_ppPrefixAct` and 3 more. Gidney2025 and
+GidneyEkera2021 use them. `FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPRow` keeps the rows
+that read `Gidney2025.prog`.
 -/
 
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.LookupPP
 

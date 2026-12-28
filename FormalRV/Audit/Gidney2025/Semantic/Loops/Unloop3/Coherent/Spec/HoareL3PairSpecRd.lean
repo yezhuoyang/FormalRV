@@ -4,14 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Spec.HoareL3Pai
 /-!
 # Coherent gUnloop3Round assumes and ensures as writers
 
-This module spells the coherent `gUnloop3Round` row's `assumes` and `ensures` as writers (`rdInW`, `rdOutW`,
-`rdInKet`, `rdOutKet`) and pins them to the parse by `rfl` (`rd_binders`, `rd_given`, `rd_assumes`,
-`rd_ensures`). `bw2E` is the round's record band width and `cbFE` the forward records' base as the round sees
-it.
+This module spells the coherent `gUnloop3Round` row's `assumes` and `ensures` as writers (`rdInW`,
+`rdOutW`, `rdInKet`, `rdOutKet`) and pins them to the parse by `rfl` (`rd_binders`, `rd_given`,
+`rd_assumes`, `rd_ensures`). `bw2E` is the round's record band width and `cbFE` the forward records'
+base as the round sees it.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 

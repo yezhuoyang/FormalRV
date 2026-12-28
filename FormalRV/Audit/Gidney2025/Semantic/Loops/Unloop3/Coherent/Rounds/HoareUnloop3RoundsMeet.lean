@@ -3,14 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Rounds.HoareUnl
 /-!
 # Where the rounds' labels meet each trip's round labels
 
-This module shows where the rounds' labels meet each trip's round labels. The forward records sit below the
-rounds' base or on the saved band (`rec_where`); after `u` trips the running label (the `assumes` label with
-residue `l3Old(W3a-2-u)`) is trip `u`'s round `assumes` label at `z` with the rounds' region cleared
-(`meet_in`, with `zClr` the cleared word); after the last trip it is the rounds' `ensures` label (`meet_out`).
+This module shows where the rounds' labels meet each trip's round labels. The forward records sit
+below the rounds' base or on the saved band (`rec_where`); after `u` trips the running label (the
+`assumes` label with residue `l3Old(W3a-2-u)`) is trip `u`'s round `assumes` label at `z` with the
+rounds' region cleared (`meet_in`, with `zClr` the cleared word); after the last trip it is the
+rounds' `ensures` label (`meet_out`).
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
@@ -97,8 +97,8 @@ theorem trip_all :
   rw [h17] at h12
   refine ⟨h1, h2, h3, h5, h6, h7, h8, h9, h10, ?_, ?_, h13, h14, h15, h16, rfl, hrh, htop, hbr,
     hdo, ?_⟩
-  · have ht' : v "top" + u * (2 * v "W3b" * bandWidth v) + CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤
-        v "cb" + u * (2 * v "W3b" * bandWidth v) := htop
+  · have ht' : v "top" + u * (2 * v "W3b" * bandWidth v) + CWFN v +
+      HoareUnloop3RecordSource.fourthWidth v ≤ v "cb" + u * (2 * v "W3b" * bandWidth v) := htop
     omega
   · exact h12
   · have : RWn v = v "W3b" * v "w3" ∨ RWn v = v "ell" + 1 := hRc
@@ -214,14 +214,14 @@ theorem meet_in (z d q : Nat) (hq : q < v "dim") :
   by_cases hr : v "resBase" + 1 ≤ q ∧ q < v "resBase" + 1 + 3 * RWn v ∧
       (q - (v "resBase" + 1)) % 3 = 0
   · rw [ite_eq_left hr]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   rw [ite_eq_right hr]
   by_cases c1 : q = slotA v
   · rw [ite_eq_left c1, ite_eq_left c1]
   rw [ite_eq_right c1, ite_eq_right c1]
   by_cases creg : v "cb" ≤ q ∧ q < v "cb" + allW v
   · rw [ite_eq_left creg]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
   rw [ite_eq_right creg, ite_eq_right (show ¬ (v "cb" + u * (2 * v "W3b" * bandWidth v) ≤ q ∧
     q < v "cb" + u * (2 * v "W3b" * bandWidth v) + 2 * v "W3b" * bandWidth v) by omega)]
   simp only [ite_eq_right hr, ite_eq_right creg]
@@ -242,14 +242,14 @@ theorem meet_out (z d q : Nat) (hq : q < v "dim") :
   by_cases hr : v "resBase" + 1 ≤ q ∧ q < v "resBase" + 1 + 3 * RWn v ∧
       (q - (v "resBase" + 1)) % 3 = 0
   · rw [ite_eq_left hr]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   rw [ite_eq_right hr]
   by_cases c1 : q = slotA v
   · rw [ite_eq_left c1, ite_eq_left c1]
   rw [ite_eq_right c1, ite_eq_right c1]
   by_cases creg : v "cb" ≤ q ∧ q < v "cb" + allW v
   · rw [ite_eq_left creg]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_right]
   rw [ite_eq_right creg]
   have e : (if v "cb" + allW v ≤ q ∧ q < v "cb" + allW v + (v "dim" - (v "cb" + allW v)) then
       (z >>> (v "cb" + allW v)).testBit (q - (v "cb" + allW v))
@@ -258,7 +258,8 @@ theorem meet_out (z d q : Nat) (hq : q < v "dim") :
     by_cases hi : v "cb" + allW v ≤ q
     · rw [ite_eq_left ⟨hi, by omega⟩, ite_eq_left ⟨Nat.zero_le _, by omega⟩, Nat.testBit_shiftRight]
       congr 1; omega
-    · rw [ite_eq_right (by omega), ite_eq_left ⟨Nat.zero_le _, by omega⟩, ite_eq_left ⟨Nat.zero_le _, by omega⟩]
+    · rw [ite_eq_right (by omega), ite_eq_left ⟨Nat.zero_le _, by omega⟩,
+        ite_eq_left ⟨Nat.zero_le _, by omega⟩]
   rw [e]
   simp only [ite_eq_right hr]
 
@@ -278,7 +279,7 @@ theorem meet_base (z d q : Nat) (hq : q < v "dim") :
       rw [he] at this
       omega
     rw [rsIn, lab_off0 v u g _ q hrec, rsInIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · rw [ite_eq_right hr]
 
 end meet

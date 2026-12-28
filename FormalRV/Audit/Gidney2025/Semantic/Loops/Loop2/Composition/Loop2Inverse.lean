@@ -5,20 +5,21 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.Loop2Arith
 
 This module proves that `unloop2Step` inverts `loop2Step` with no hypotheses
 (`unloop2Step_inverts_loop2Step`), and that the whole reverse loop inverts the whole forward loop
-(`useq_inverts_lseq`, `pyUnloop2_inverts_pyLoop2`). `gUnloop2`'s spec is not the mirror of `gLoop2`'s:
-its `assumes` is `pyLoop2(D, cl, modulus, x0)` and its `ensures` is `x0`, so its row needs this inverse
-property.
+(`useq_inverts_lseq`, `pyUnloop2_inverts_pyLoop2`). `gUnloop2`'s spec is not the mirror of
+`gLoop2`'s: its `assumes` is `pyLoop2(D, cl, modulus, x0)` and its `ensures` is `x0`, so its row
+needs this inverse property.
 
 ## Why it needs no hypotheses
 
-All four defines are the same operation `lowRepl`: keep the bits at and above `M` and replace the ones
-below by a shift of themselves mod `M`. The two shifts are exact inverses mod `M` (`add_sub_mod`,
-`sub_add_mod`), and the conditional halves (`l2fix` and `u2borrow`) both test bit `n`, which neither can
-move because both write only bits `< n`; so this is one pair of lemmas (`u2borrow_inverts_l2fix`,
-`u2add_inverts_l2sub`) and not four. The forward lane's `thr < 2^n` is spare here, and the statements
-take neither it nor any bound on `x` (`inverse_holds_where_the_forward_threshold_fails`). A numerical
-check over every `cl ∈ [2,5]`, every `modulus` including values `≥ 2^cl`, every `n ∈ [cl,8)` and every
-`x < 2^(n+3)` finds no exception.
+All four defines are the same operation `lowRepl`: keep the bits at and above `M` and replace the
+ones below by a shift of themselves mod `M`. The two shifts are exact inverses mod `M`
+(`add_sub_mod`, `sub_add_mod`), and the conditional halves (`l2fix` and `u2borrow`) both test bit
+`n`, which neither can move because both write only bits `< n`; so this is one pair of lemmas
+(`u2borrow_inverts_l2fix`, `u2add_inverts_l2sub`) and not four. The forward lane's `thr < 2^n` is
+spare here, and the statements take neither it nor any bound on `x`
+(`inverse_holds_where_the_forward_threshold_fails`). A numerical check over every `cl ∈ [2,5]`,
+every `modulus` including values `≥ 2^cl`, every `n ∈ [cl,8)` and every `x < 2^(n+3)` finds no
+exception.
 -/
 
 set_option autoImplicit false

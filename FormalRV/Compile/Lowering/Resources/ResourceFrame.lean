@@ -4,11 +4,12 @@ import FormalRV.Compile.Validation.ParentCount
 /-!
 # Relocating virtual resources in a resource frame
 
-This module relocates virtual resources without changing scalar evaluation or code metadata (`band`, `parent`,
-`port`, `factor`, `environment`, `eval`). The selected logical family moves injectively (`parent_injective`),
-and distinct parents and commuting operands are preserved (`ground_factor`, `ground_target`, `commute`,
-`commuting`, `parent_key`, `parent_count`, `logical`). Physical, record and syndrome histories move in
-separate namespaces, and `disjoint_band` shows a shifted band keeps disjointness.
+This module relocates virtual resources without changing scalar evaluation or code metadata (`band`,
+`parent`, `port`, `factor`, `environment`, `eval`). The selected logical family moves injectively
+(`parent_injective`), and distinct parents and commuting operands are preserved (`ground_factor`,
+`ground_target`, `commute`, `commuting`, `parent_key`, `parent_count`, `logical`). Physical, record
+and syndrome histories move in separate namespaces, and `disjoint_band` shows a shifted band keeps
+disjointness.
 -/
 
 namespace FormalRV.Compile.ResourceFrame
@@ -88,7 +89,7 @@ theorem parent_key (env : Environment) (frame : CallFrame) (family : String) (f 
 
 private theorem dedup_card (xs : List (String × Nat)) :
     xs.eraseDups.length = xs.toFinset.card := by
-  simpa [List.eraseDups, List.eraseDupsBy] using!
+  simpa [List.eraseDups, List.eraseDupsBy] using
     ParentCount.dedup_loop_card xs [] (by simp)
 
 theorem parent_count (env : Environment) (frame : CallFrame) (family : String) (fs : LTarget) :

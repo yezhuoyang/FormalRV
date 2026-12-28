@@ -11,8 +11,6 @@ namespace FormalRV.CompilerExportTests.AutomaticDerivations
 
 open FormalRV.Compile
 open TranslationValidation (Environment)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def environment : Environment := { vars := [("n", 3), ("m", 2), ("e", 3), ("i", 0)] }
 

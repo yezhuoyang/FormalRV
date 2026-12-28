@@ -5,24 +5,22 @@ import FormalRV.Descent.Passes.Ground.GroundChannel
 # The `gidney2025` row as a semantic contract
 
 `TopRow4` proves the framed top row (`top_row`: both rails read zero) and its `outcomes` column
-under the paper's Assumption 2 (`top_outcomes_of_assumption2`), at the lowered program `topCmd`.  The
-pass chain's specification transport reads a source row as `SemanticAt`: every valid input meeting
-`assumes` runs to a valid state meeting `ensures` and `outcomes`.  This module states the row that
-way.
+under the paper's Assumption 2 (`top_outcomes_of_assumption2`), at the lowered program `topCmd`.
+The pass chain's specification transport reads a source row as `SemanticAt`: every valid input
+meeting `assumes` runs to a valid state meeting `ensures` and `outcomes`.  This module states the
+row that way.
 
 * The top `assumes` is `|0⟩` on every wire, so a valid input is the all-zero state
   (`TopRow2.clean_input`, trace `1`).
 * Validity of the output needs the source channel to preserve trace.  That is a hypothesis here;
   at a point where the source is admitted it is `GroundChannel.source_tracePres`.
 * The paper's Assumption 2 is an explicit hypothesis, stated on
-  the instance's ideal masked state: `Assumption2 u` (`Composition/Success/TopAssumption2`). With it comes
-  `SuccessMargin u` (a numeric inequality on the instance). The readout gap is proved from the `requires`
-  (`Composition/Success/TopReadoutGap.readoutGap_of_top`) and is not a hypothesis.
+  the instance's ideal masked state: `Assumption2 u` (`Composition/Success/TopAssumption2`). With it
+  comes `SuccessMargin u` (a numeric inequality on the instance). The readout gap is proved from the
+  `requires` (`Composition/Success/TopReadoutGap.readoutGap_of_top`) and is not a hypothesis.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.Compilation
 
@@ -46,8 +44,9 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
 include hu hrb
 
 /-- **The `gidney2025` row with any `outcomes` column as a semantic contract** at `topCmd` of
-any approximate modexp with the start invariant: its `requires`, `assumes` and `ensures` are the parsed row's, and the column holds at the
-program's output from `|0⟩` (`hO`), under trace preservation of the lowered program. -/
+any approximate modexp with the start invariant: its `requires`, `assumes` and `ensures` are the
+parsed row's, and the column holds at the program's output from `|0⟩` (`hO`), under trace
+preservation of the lowered program. -/
 theorem top_semantic_of_outcomes_at (CA : BaseCom (u "dim")) (I2 : StartInv T u CA)
     (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
     (O : Outcomes)

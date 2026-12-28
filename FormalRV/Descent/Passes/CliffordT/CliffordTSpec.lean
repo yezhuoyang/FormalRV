@@ -12,7 +12,6 @@ no hypothesis.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Descent.Passes.CliffordT
 

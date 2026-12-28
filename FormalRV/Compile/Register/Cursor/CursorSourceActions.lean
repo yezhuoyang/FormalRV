@@ -4,9 +4,9 @@ import FormalRV.Compile.Preparation.CanonicalPreparation
 /-!
 # Source Pauli-product observation equation
 
-This module derives the whole source Pauli-product observation equation from successful independent source
-interpretation and target grounding (`factor_action`, `product_action`, `compatible`), preserving factor order
-and signed Y actions.
+This module derives the whole source Pauli-product observation equation from successful independent
+source interpretation and target grounding (`factor_action`, `product_action`, `compatible`),
+preserving factor order and signed Y actions.
 -/
 
 namespace FormalRV.Compile.CursorSourceActions
@@ -39,7 +39,7 @@ theorem factor_action
   have hp : product sourceWidth [(f.kind, wire.val)] =
       FormalRV.PauliRotation.axisMat sourceWidth [⟨wire.val, f.kind⟩] := by
     simpa only [product, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
-      Matrix.mul_one] using! CanonicalLogicalAction.logical_word_axis sourceWidth f.kind wire
+      Matrix.mul_one] using CanonicalLogicalAction.logical_word_axis sourceWidth f.kind wire
   rw [hp]
   exact ⟨CursorRegisterActions.action c h block wire port hb f.kind branch,
     CursorRegisterActions.action_right c h block wire port hb f.kind branch⟩
@@ -76,7 +76,7 @@ theorem product_action
       | some rest =>
         simp only [sourceWords] at hws
         have he : words = word :: rest := by
-          simpa [sourceWords, List.mapM_cons, hw, hws] using! hs.symm
+          simpa [sourceWords, List.mapM_cons, hw, hws] using hs.symm
         subst words
         cases hg : groundSourceFactor code ports.addressing ctx f with
         | none => simp [groundSource, List.mapM_cons, hg] at ht
@@ -88,7 +88,7 @@ theorem product_action
           | some tail =>
             simp only [groundSource] at hgs
             have he : target = factor :: tail := by
-              simpa [groundSource, List.mapM_cons, hg, hgs] using! ht.symm
+              simpa [groundSource, List.mapM_cons, hg, hgs] using ht.symm
             subst target
             obtain ⟨hl, hr⟩ := factor_action c h block ctx f word factor hw hg branch
             obtain ⟨htl, htr⟩ := ih rest tail hws hgs
@@ -115,10 +115,10 @@ theorem compatible
       code ports (observation c h block) ctx program := by
   refine ⟨factors, target, hf, ht, ?_, ?_⟩
   · intro branch
-    simpa only [CanonicalPreparation.model, hs, Option.map_some, Option.getD_some] using!
+    simpa only [CanonicalPreparation.model, hs, Option.map_some, Option.getD_some] using
       (product_action c h block ctx factors words target hs ht branch).1
   · intro branch
-    simpa only [CanonicalPreparation.model, hs, Option.map_some, Option.getD_some] using!
+    simpa only [CanonicalPreparation.model, hs, Option.map_some, Option.getD_some] using
       (product_action c h block ctx factors words target hs ht branch).2
 
 #verify_clean factor_action

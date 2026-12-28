@@ -7,8 +7,6 @@ namespace FormalRV.CompilerExportTests.NativePlanCoverageControls
 open FormalRV.Compile NativeLoweringPlan NativePlanCoverage
 open RecursivePortPlanFixture (normalizedSource target plans)
 set_option Elab.async false
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 theorem actual_coverage : checkFile normalizedSource target plans = true := by decide +kernel
 

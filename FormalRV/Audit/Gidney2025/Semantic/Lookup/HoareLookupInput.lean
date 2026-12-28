@@ -4,18 +4,16 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
 /-!
 # Lookup contract with arbitrary coherent spectators
 
-This module consumes the parsed lookup contract with arbitrary coherent spectators. The row names every
-wire on entry, so any basis input carrying the source's state on the owned wires is a family member at
-its own spectator word, and a finite family of them is the parsed family at the collected amplitude: the
-row applies directly, with no polarization. The output basis description `restore` writes only the
-source-owned wires and restores the caller's spectator assignment everywhere else (`restore_owned`,
-`restore_spectator`), and `label_restore` identifies the exit member at the input's spectator word with
-the restored output.
+This module consumes the parsed lookup contract with arbitrary coherent spectators. The row names
+every wire on entry, so any basis input carrying the source's state on the owned wires is a family
+member at its own spectator word, and a finite family of them is the parsed family at the collected
+amplitude: the row applies directly, with no polarization. The output basis description `restore`
+writes only the source-owned wires and restores the caller's spectator assignment everywhere else
+(`restore_owned`, `restore_spectator`), and `label_restore` identifies the exit member at the
+input's spectator word with the restored output.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLookupInput
 
@@ -75,7 +73,7 @@ theorem label_restore (v : String → Nat) (h : Layout v) (f : BasisFn) (addr y 
         state_above v h addr y q (by omega)]
   · rw [restore_spectator v f addr y q hown]
     rw [mem_owned] at hown
-    push_neg at hown
+    push Not at hown
     have hrec : ¬ (v "cb" ≤ q ∧ q < recEnd v) := by
       rintro ⟨hlo, hhi⟩
       exact hown.2.2.2 rfl (q - v "cb") (by omega) (by omega)

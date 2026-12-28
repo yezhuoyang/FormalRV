@@ -5,13 +5,14 @@ import FormalRV.Verifier.ProofGate
 # The Hadamard band-span lemma and the unconditional Grover L1 results
 
 This module proves `bandSpan_holds : FormalRV.Examples.Grover.Spec.L1.BandSpan`: the Hadamard band
-`bandMat dim base n` maps a band basis state into the span of the band's basis states. The general form
-`bandMat_span` holds for any wire assignment and is proved by induction on the band width, using the band
-update `bandUpd` (the wire above the band is untouched, `bandUpd_at_top`) and the coefficient `splice`; the
-coefficients are existential, so no Walsh-Hadamard signs or character orthogonality are needed. With
-`BandSpan` discharged it restates the L1 results without that hypothesis: `diffusion_half_unconditional`,
-`grover_iterate_on_superOf_unconditional`, `grover_iterate_language_n2_unconditional`,
-`grover_iterate_mcz_forall_n_unconditional` and `control_capstone_chain_setting_unconditional`.
+`bandMat dim base n` maps a band basis state into the span of the band's basis states. The general
+form `bandMat_span` holds for any wire assignment and is proved by induction on the band width,
+using the band update `bandUpd` (the wire above the band is untouched, `bandUpd_at_top`) and the
+coefficient `splice`; the coefficients are existential, so no Walsh-Hadamard signs or character
+orthogonality are needed. With `BandSpan` discharged it restates the L1 results without that
+hypothesis: `diffusion_half_unconditional`, `grover_iterate_on_superOf_unconditional`,
+`grover_iterate_language_n2_unconditional`, `grover_iterate_mcz_forall_n_unconditional` and
+`control_capstone_chain_setting_unconditional`.
 -/
 
 open FormalRV.QParamSpec

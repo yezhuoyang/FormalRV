@@ -3,12 +3,12 @@ import FormalRV.QParamSpecSys.Certificate.ScheduledResources
 /-!
 # Whole-call service contracts
 
-This module defines whole-call service contracts that refine the canonical primitive machine checker. A
-callee proves its own `Profile` once (`check`, `check_load_bound`, `CertifiedGroup`). Caller admission
-adds full-window `Reservation`s, including unused portions of a call, and must account for every
-operation exactly once (`grouped_load_bound`, `admitted_load_bound`, `machine_check_of_reservations`,
-`check_of_child_reservations`, `compose`). No instruction weights are redefined. Quantum ownership,
-private storage and source-call binding are separate obligations.
+This module defines whole-call service contracts that refine the canonical primitive machine
+checker. A callee proves its own `Profile` once (`check`, `check_load_bound`, `CertifiedGroup`).
+Caller admission adds full-window `Reservation`s, including unused portions of a call, and must
+account for every operation exactly once (`grouped_load_bound`, `admitted_load_bound`,
+`machine_check_of_reservations`, `check_of_child_reservations`, `compose`). No instruction weights
+are redefined. Quantum ownership, private storage and source-call binding are separate obligations.
 -/
 namespace FormalRV.QParamSpecSys.GadgetServices
 open FormalRV.System.SysProg MachineContract
@@ -90,7 +90,8 @@ theorem grouped_load_bound {timing : SysParams} {env : String → Nat}
     {extra : Axis → SysOp → Nat} (groups : List (CertifiedGroup timing env extra))
     (axis : Axis) (time : Nat) :
     Laws.loadAt (weight timing env axis (extra := extra))
-      (traceWindows timing env (groups.flatMap CertifiedGroup.ops)) time ≤ load groups axis time := by
+      (traceWindows timing env (groups.flatMap CertifiedGroup.ops)) time ≤
+      load groups axis time := by
   induction groups with
   | nil => simp [load, traceWindows, Laws.loadAt]
   | cons group groups ih =>

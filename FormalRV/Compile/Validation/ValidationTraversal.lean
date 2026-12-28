@@ -157,8 +157,10 @@ def validatePrefixWith
   | .cond site (.frameP factors) => do
       let .stmt (.condFrame [selector] actual) :: rest := target
         | throw "conditional frame: expected one selector and one Pauli frame instruction"
-      require (s.selectorMatches site selector) "conditional frame: selector is not the latest source outcome"
-      require (s.targetMatches code factors actual) "conditional frame: logical Pauli differs from source"
+      require (s.selectorMatches site selector)
+        "conditional frame: selector is not the latest source outcome"
+      require (s.targetMatches code factors actual)
+        "conditional frame: logical Pauli differs from source"
       return (s, rest)
   | .prepMagic species destination => checkPreparationPrefix s species destination target
   | .embed offset body => do
@@ -221,7 +223,8 @@ def validatePrefixWith
               s.env.eval yesHi == (if selected then 1 else 0) &&
               s.env.eval noHi == (if selected then 0 else 1))
             "parameter branch: wrappers do not execute exactly the selected source arm"
-          require (decide (0 < s.loopBudget)) "parameter branch: validation iteration budget exhausted"
+          require (decide (0 < s.loopBudget))
+            "parameter branch: validation iteration budget exhausted"
           let entryVars := s.env.vars
           let inside := { s with
             loopBudget := s.loopBudget - 1
@@ -242,8 +245,10 @@ def validatePrefixWith
   | .gate _ => .error "unsupported source: circuit gate survived PPM lowering"
   | .rot _ => .error "unsupported source: coherent rotation survived PPM lowering"
   | .frameC _ => .error "unsupported source: signed-angle Clifford frame"
-  | .parityC _ _ _ _ _ => .error "unsupported source: record parity needs a parity-record target check"
-  | .ppmRot _ _ _ _ _ _ _ _ => .error "unsupported source: symbolic rotation needs a synthesis contract"
+  | .parityC _ _ _ _ _ => .error
+    "unsupported source: record parity needs a parity-record target check"
+  | .ppmRot _ _ _ _ _ _ _ _ =>
+    .error "unsupported source: symbolic rotation needs a synthesis contract"
   -- Refusal: this traversal has no check for `|AutoCCZ>` or for a negated guard yet
   | .prepAutoCcz _ => .error "unsupported source: |AutoCCZ> preparation has no validation rule"
   | .condNot _ _ => .error "unsupported source: negated runtime guard has no validation rule"
@@ -452,7 +457,8 @@ def validateHeader (source : SourceFile) (target : File) (env : Environment := {
   let some targetWidth := target.progQ | throw "file: target quantum width is absent"
   let sourceLogicalWidth := sourceWidth.eval env.vars env.arrays
   let blockWidth := (sourceLogicalWidth + code.k - 1) / code.k
-  require (env.eval targetWidth == blockWidth) "file: logical width was not converted to code blocks"
+  require (env.eval targetWidth == blockWidth)
+    "file: logical width was not converted to code blocks"
   let [.fam dataCode dataWidth dataFamily, .fam ancillaCode ancillaWidth ancillaFamily] :=
       target.progFormals
     | throw "file: expected exactly the data and logical-ancilla family declarations"

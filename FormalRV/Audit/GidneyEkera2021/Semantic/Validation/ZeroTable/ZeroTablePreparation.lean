@@ -10,16 +10,15 @@ import FormalRV.Examples.Lookup.SegCohGeneric
 # Zero-table regression: the preparation prefix
 
 This module defines the preparation prefix for the shared zero-table witness: the protected wires
-`protectedWire` (work addends and carries, QROM ancillas, the zero exponent and all fresh records), their
-clean cells `cells`, the first four statements of the checked program AST `source`, and the corresponding
-command `command` (two `cosetCom` preparations, a Hadamard band and an `X` on the control). The witness needs
-only support on the untouched preparation cells, preserving arbitrary work states; the exact source
-lowering of the full prefix is a separate obligation, and this module states no theorem about it.
+`protectedWire` (work addends and carries, QROM ancillas, the zero exponent and all fresh records),
+their clean cells `cells`, the first four statements of the checked program AST `source`, and the
+corresponding command `command` (two `cosetCom` preparations, a Hadamard band and an `X` on the
+control). The witness needs only support on the untouched preparation cells, preserving arbitrary
+work states; the exact source lowering of the full prefix is a separate obligation, and this module
+states no theorem about it.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.GidneyEkera2021.ZeroTablePreparation
 

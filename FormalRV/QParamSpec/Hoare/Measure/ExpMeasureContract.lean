@@ -7,8 +7,8 @@ import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
 
 This module proves that the measurement loop discharges its complete basis support contract:
 `emLoop_word_contract` states it for the word band `wordBandCells`, with `wordBandCells_support` and
-`wordBandCells_probability` as the read-off lemmas. The proof uses the band invariant and the coherent
-loop rule; spectators are arbitrary.
+`wordBandCells_probability` as the read-off lemmas. The proof uses the band invariant and the
+coherent loop rule; spectators are arbitrary.
 -/
 set_option autoImplicit false
 
@@ -66,9 +66,9 @@ theorem emLoop_word_contract (dim EW CB RB n e : Nat)
     simp only [zeroBandCells, wordBandCells, List.mem_append] at hp
     rcases hp with hp | hp | hp <;>
       obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hp <;> rw [List.mem_range] at hk
-    · simpa only [ite_eq_left hk] using! (hb k hk).1
-    · simpa only [ite_eq_left hk] using! (hb k hk).2.1
-    · simpa only [ite_eq_left hk] using! (hb k hk).2.2
+    · simpa only [ite_eq_left hk] using (hb k hk).1
+    · simpa only [ite_eq_left hk] using (hb k hk).2.1
+    · simpa only [ite_eq_left hk] using (hb k hk).2.2
 
 /-- Cell support implies the one-sided word projector used by classical assertions. -/
 theorem wordBandCells_support (dim base n e : Nat) (ρ : DensityMat dim)

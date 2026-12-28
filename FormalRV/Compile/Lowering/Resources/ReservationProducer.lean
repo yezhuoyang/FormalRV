@@ -4,9 +4,10 @@ import FormalRV.Compile.Lowering.Resources.ReservationTraversal
 # Allocation derivations recovered from emitted actions
 
 This module recovers the monotone allocation derivation from emitted actions: `certify` produces a
-`Certificate`, checking the production allocator's four coordinate spaces, including reserved guarded bodies
-and unused gaps (`Certificate.windows`, `window`, `windows`, `ceiling`, `finish`, `complete`). It does not
-assume intermediate cursors or infer correctness from the final resource totals alone.
+`Certificate`, checking the production allocator's four coordinate spaces, including reserved
+guarded bodies and unused gaps (`Certificate.windows`, `window`, `windows`, `ceiling`, `finish`,
+`complete`). It does not assume intermediate cursors or infer correctness from the final resource
+totals alone.
 -/
 
 namespace FormalRV.Compile.ReservationProducer

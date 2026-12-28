@@ -7,10 +7,10 @@ This module proves the lemmas about the obligations of `Contract.Obligation`, ke
 obligation can be imported without any proof. It covers precondition weakening
 (`FunctionalCorrect.mono_pre` and the other `mono_pre` lemmas), reindexing along `Interp.comap`,
 transport of the semantic obligations along `SameAction`, sequential and fold composition
-(`functionalCorrect_seq`, `invariant_foldRun`), and the cost algebra (`CostBound.seq`, `ExactCost.seq`).
-`cost_does_not_descend_along_refines` records that cost does not descend along a refinement. For compiler
-certificates it proves `CompilerRules.sound`, `CompilesTo.comp`, `Anchored.comp`,
-`erasing_compiler_is_not_anchored` and `ApproxCompiles.trans`.
+(`functionalCorrect_seq`, `invariant_foldRun`), and the cost algebra (`CostBound.seq`,
+`ExactCost.seq`). `cost_does_not_descend_along_refines` records that cost does not descend along a
+refinement. For compiler certificates it proves `CompilerRules.sound`, `CompilesTo.comp`,
+`Anchored.comp`, `erasing_compiler_is_not_anchored` and `ApproxCompiles.trans`.
 
 Transport along `SameAction` works in either direction and across IRs, so a weld, compiler
 correctness theorem or refinement carries every semantic obligation without re-derivation.
@@ -737,14 +737,16 @@ theorem accumulates_foldRun {step : Nat → S' → S'} {inv : S' → Prop}
 /-- **The bounded accumulation rule** — `hpres`/`hstep` required only at the indices the fold
 visits.
 
-`invariant_foldRun_mem` (`:714`) already exists for the invariant column; this is the missing twin for
-the accumulation column, and the asymmetry was load-bearing.  A per-iteration step whose proof rests on a
-layout bound holds for the indices a loop actually visits and fails beyond them — so with the ∀-`k` rule
-above it cannot be fed to the fold at all, even though the fold never reaches the failing index.
+`invariant_foldRun_mem` (`:714`) already exists for the invariant column; this is the missing twin
+for the accumulation column, and the asymmetry was load-bearing.  A per-iteration step whose proof
+rests on a layout bound holds for the indices a loop actually visits and fails beyond them — so with
+the ∀-`k` rule above it cannot be fed to the fold at all, even though the fold never reaches the
+failing index.
 
 Concretely, in GE2021: the loaded window geometry frames the sub-tree control wire at every window
-except `k = 71`, where the control coincides with that window's high power-product base.  `numWin = 2`, so
-the fold never goes near it — but `accumulates_foldRun`'s ∀-`k` hypothesis is unsatisfiable regardless. -/
+except `k = 71`, where the control coincides with that window's high power-product base.
+`numWin = 2`, so the fold never goes near it — but `accumulates_foldRun`'s ∀-`k` hypothesis is
+unsatisfiable regardless. -/
 theorem accumulates_foldRun_mem {step : Nat → S' → S'} {inv : S' → Prop}
     {d : S' → Nat} {word : Nat → Nat} :
     ∀ (ks : List Nat),

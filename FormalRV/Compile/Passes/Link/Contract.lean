@@ -61,16 +61,19 @@ variable {policy : Synthesis.Policy} {genv : PPMGadgetEnv} {f F : Nat} {ae : Arr
 
 /-- **A contract carried through a statement about branches.** -/
 theorem contract_carry (hE : Emitted L policy genv f F ae env p b de fl ctx r ε)
-    {ρ : DensityMat L.dim} (hv : ValidState ρ) (ha : StateAssertionHolds de fl ctx L.dim b.assumes ρ)
+    {ρ : DensityMat L.dim} (hv : ValidState ρ)
+    (ha : StateAssertionHolds de fl ctx L.dim b.assumes ρ)
     (hρ : CleanStart L ρ) {fuel : Nat} (hf : f ≤ fuel) {α β : Type*}
     {A : α → List (State (Density L.lw)) → β → Prop}
-    (h : ∃ Γ S T, eval (CanonicalPreparation.sourceLeaf L.dc L.lw) genv fuel { env := env, aenv := ae } p
+    (h : ∃ Γ S T, eval (CanonicalPreparation.sourceLeaf L.dc L.lw) genv fuel
+    { env := env, aenv := ae } p
         ⟨(dataWiring L.dc L.lw).view (input L ρ).quantum, fun _ _ ↦ false⟩ = .ok S ∧ A Γ S T) :
     ∃ Γ S T, A Γ S T ∧ ∃ σ, ValidState σ ∧ SemanticPost b de fl ctx L.dim σ ∧
       DClose L.D ε (placed L S) σ := by
   obtain ⟨G, st', hG, hlink⟩ := hE.walk
   obtain ⟨C, hC, hspec⟩ := hE.spec
-  obtain ⟨S, σ, h1, h2⟩ := contract_branches hE.layout hE.gadgets hE.body hG hlink hC hE.records hspec
+  obtain ⟨S, σ, h1, h2⟩ :=
+    contract_branches hE.layout hE.gadgets hE.body hG hlink hC hE.records hspec
     hv ha hρ hf
   obtain ⟨Γ, S', T, h3, h4⟩ := h
   rw [dataWiring_input] at h3
@@ -100,8 +103,8 @@ theorem compiled_contract {code : CodeBlock} (c : CertifiedCodeBlock.Certificate
     (hvalid : validateProgram fam π code.stabs.length code.k genv p qgs body = true)
     {fuel : Nat} (hf : f ≤ fuel)
     (hfuel : programFuel fam π code.stabs.length code.k genv p env ae ≤ fuel)
-    (hops : operandsB (code.k * cd) (code.k * (cd + ca)) code.k fam genv p env ae fuel π.eligible = true)
-    (hq : qokB (codeLogicalB code (code.n * (cd + ca)) (famPlacement code.n cd))
+    (hops : operandsB (code.k * cd) (code.k * (cd + ca)) code.k fam genv p env ae fuel π.eligible =
+    true) (hq : qokB (codeLogicalB code (code.n * (cd + ca)) (famPlacement code.n cd))
       (encDeliverB (code.k * (cd + ca)) (code.k * cd) code.k) qgs fuel
       (qenv { env := env, aenv := ae, base := 0 }) body = true)
     {ρ : DensityMat dim} (hv : ValidState ρ) (ha : StateAssertionHolds de fl ctx dim b.assumes ρ)
@@ -110,7 +113,8 @@ theorem compiled_contract {code : CodeBlock} (c : CertifiedCodeBlock.Certificate
       (run (codeModel code (code.n * (cd + ca)) (famPlacement code.n cd)
             (encDeliver (BlockRegister.certificate c.block (cd + ca)).matrix (code.k * cd) code.k))
           qgs fuel (qenv { env := env, aenv := ae, base := 0 }) body
-          ⟨encoded (multiBlock c cd ca fam) (input (blockLayout code cd ca dim D ab mb ma) ρ).quantum,
+          ⟨encoded (multiBlock c cd ca fam)
+            (input (blockLayout code cd ca dim D ab mb ma) ρ).quantum,
             r₀, y, .idle, fun _ _ ↦ false⟩ = .ok T ∧
         Layout.Sim (multiBlock c cd ca fam) (qenv { env := env, aenv := ae, base := 0 }) Γ' S T) ∧
       ∃ σ, ValidState σ ∧ SemanticPost b de fl ctx dim σ ∧
@@ -127,8 +131,8 @@ theorem compiled_contract_hygienic {code : CodeBlock} (c : CertifiedCodeBlock.Ce
     (hE : Emitted (blockLayout code cd ca dim D ab mb ma) policy genv f F ae env p b de fl ctx r ε)
     (hvalid : validateHygienic fam π code.stabs.length code.k h genv p qgs body = true)
     {fuel : Nat} (hf : f ≤ fuel)
-    (hfuel : programFuel fam π code.stabs.length code.k (hygienic h genv p).1 (hygienic h genv p).2 env
-      ae ≤ fuel)
+    (hfuel : programFuel fam π code.stabs.length code.k (hygienic h genv p).1
+    (hygienic h genv p).2 env ae ≤ fuel)
     (hops : operandsB (code.k * cd) (code.k * (cd + ca)) code.k fam (hygienic h genv p).1
       (hygienic h genv p).2 env ae fuel π.eligible = true)
     (hq : qokB (codeLogicalB code (code.n * (cd + ca)) (famPlacement code.n cd))
@@ -140,12 +144,14 @@ theorem compiled_contract_hygienic {code : CodeBlock} (c : CertifiedCodeBlock.Ce
       (run (codeModel code (code.n * (cd + ca)) (famPlacement code.n cd)
             (encDeliver (BlockRegister.certificate c.block (cd + ca)).matrix (code.k * cd) code.k))
           qgs fuel (qenv { env := env, aenv := ae, base := 0 }) body
-          ⟨encoded (multiBlock c cd ca fam) (input (blockLayout code cd ca dim D ab mb ma) ρ).quantum,
+          ⟨encoded (multiBlock c cd ca fam)
+            (input (blockLayout code cd ca dim D ab mb ma) ρ).quantum,
             r₀, y, .idle, fun _ _ ↦ false⟩ = .ok T ∧
         Layout.Sim (multiBlock c cd ca fam) (qenv { env := env, aenv := ae, base := 0 }) Γ' S T) ∧
       ∃ σ, ValidState σ ∧ SemanticPost b de fl ctx dim σ ∧
         DClose D ε (placed (blockLayout code cd ca dim D ab mb ma) S) σ :=
-  contract_carry hE hv ha hρ hf (compile_sound_certified_hygienic c hk cd ca hfam hR hvalid fuel env ae
+  contract_carry hE hv ha hρ hf
+    (compile_sound_certified_hygienic c hk cd ca hfam hR hvalid fuel env ae
     hfuel hops hq (input (blockLayout code cd ca dim D ab mb ma) ρ).quantum (fun _ _ ↦ false) r₀ y)
 
 #verify_clean contract_carry

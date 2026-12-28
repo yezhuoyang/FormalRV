@@ -13,8 +13,8 @@ of those releases does, exactly, on an arbitrary superposition.
 `Circ.mz q` is `measure q q ⨾ cif q (X q)` — a Z-basis measure-and-reset.  Gidney's release is that
 cell preceded by a Hadamard (`GidneyPrograms.lean`'s `mxDescending` body is `H ⨾ mz`), i.e. an
 **X-basis** measure-and-reset.  Under `c_eval` the whole cell is the CPTP sum over outcomes
-(`c_eval` in `FormalRV/Core/DensitySem.lean`, the `Com.meas` arm); this module gives the individual outcome branch, which
-is where a sign can live.
+(`c_eval` in `FormalRV/Core/DensitySem.lean`, the `Com.meas` arm); this module gives the individual
+outcome branch, which is where a sign can live.
 
 ## What is proved here
 
@@ -197,7 +197,8 @@ If the correction is simply omitted (`τ ≡ false`) then on outcome `b = true` 
 carrying weight: drop it and phase-cleanliness fails. -/
 theorem omitting_the_vent_is_not_phase_clean (q : Nat) (x : Nat → Bool) (hx : x q = true) :
     ¬ (∀ i ∈ ({0} : Finset (Fin 1)),
-        xor (true && (fun _ => x) i q) ((fun _ => false) (update ((fun _ => x) i) q true)) = false) := by
+        xor (true && (fun _ => x) i q) ((fun _ => false) (update ((fun _ => x) i) q true)) =
+        false) := by
   intro h
   have := h 0 (by simp)
   simp [hx] at this

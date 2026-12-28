@@ -4,12 +4,13 @@ import Mathlib.Data.Nat.ModEq
 /-!
 # Overflow guard for machine resource products
 
-This module states the nonnegative multiplication guard used by the OCaml Gexpr.checked_mul as the predicate
-`admitted`; the three local measurement products must pass it before machine multiplication. `exact_bound`
-proves that an admitted product stays within the limit, and `no_wrap` that its machine-word residue is the
-natural product. `old_parent_width_zero` and `old_reservation_zero` give products that wrap to zero on the
-host's 63-bit OCaml payload, and `guard_rejects_both` shows the guard rejects them. The module proves the
-arithmetic obligation, not the execution of OCaml or its parser.
+This module states the nonnegative multiplication guard used by the OCaml Gexpr.checked_mul as the
+predicate `admitted`; the three local measurement products must pass it before machine
+multiplication. `exact_bound` proves that an admitted product stays within the limit, and `no_wrap`
+that its machine-word residue is the natural product. `old_parent_width_zero` and
+`old_reservation_zero` give products that wrap to zero on the host's 63-bit OCaml payload, and
+`guard_rejects_both` shows the guard rejects them. The module proves the arithmetic obligation, not
+the execution of OCaml or its parser.
 -/
 
 namespace FormalRV.Compile.MachineResourceProduct

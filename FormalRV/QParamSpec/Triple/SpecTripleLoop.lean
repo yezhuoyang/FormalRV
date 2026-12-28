@@ -4,12 +4,12 @@ import FormalRV.QParam.ExA_Reversible
 /-!
 # Semantic loop rule for spec triples
 
-This module proves the loop rule for `specTriple`, the semantic counterpart of `SpecCost.unrollAsc`. The
-chain lemma `c_eval_foldl_useq_chain` shows that a fold of cells carries a chain of states, and
-`SpecTriple.loopChain` and its endpoint-exact form `SpecTriple.loopChainKet` turn it into a rule for a
-block. The blind variants `c_eval_foldl_useq_chain_blind` and `SpecTriple.loopChainBlind` cover a loop
-over calls, and `SpecTriple.unrollAscKet` assembles the rule from the `for` in the artifact. The controls
-show that the step hypothesis is inhabited and needed.
+This module proves the loop rule for `specTriple`, the semantic counterpart of `SpecCost.unrollAsc`.
+The chain lemma `c_eval_foldl_useq_chain` shows that a fold of cells carries a chain of states, and
+`SpecTriple.loopChain` and its endpoint-exact form `SpecTriple.loopChainKet` turn it into a rule for
+a block. The blind variants `c_eval_foldl_useq_chain_blind` and `SpecTriple.loopChainBlind` cover a
+loop over calls, and `SpecTriple.unrollAscKet` assembles the rule from the `for` in the artifact.
+The controls show that the step hypothesis is inhabited and needed.
 
 ## Relation to the other rules
 
@@ -32,15 +32,16 @@ invariant is therefore an indexed family `S k` with `{S k} g k {S (k+1)}`, the s
 of the indexed contexts of `SpecCost.unrollAscSum`, hence `loopChain` rather than one invariant. The
 proof rests on `c_eval (Com.useq C₁ C₂) ρ` being definitionally `c_eval C₂ (c_eval C₁ ρ)`. The cell
 hypothesis is bounded (`k < m`), because trip `k` may address wires that only `k < m` keeps inside
-`dim`, so an unbounded hypothesis would be false of the lanes; `S` is indexed by `Nat`, never re-bound.
+`dim`, so an unbounded hypothesis would be false of the lanes; `S` is indexed by `Nat`, never
+re-bound.
 
 ## Map
 
 - §1 `c_eval_foldl_useq_chain`: exact steps, free of blocks, `Ctx` and `SpecBlock`.
 - §2 `SpecTriple.loopChain`: the block rule, over the fold `toBaseCom` emits.
 - §3 `SpecTriple.loopChainKet`: the endpoint-exact corollary.
-- §4 `c_eval_foldl_useq_chain_blind`: steps that hold only up to forgetting, with per-cell blindness;
-  §1 is its empty-forget-set instance (`chain_blind_generalises_chain`).
+- §4 `c_eval_foldl_useq_chain_blind`: steps that hold only up to forgetting, with per-cell
+  blindness; §1 is its empty-forget-set instance (`chain_blind_generalises_chain`).
 - §5 `SpecTriple.loopChainBlind`: the form a loop over calls needs, since a callee's row pins its
   state only up to the wires it never names.
 - §6 `SpecTriple.unrollAscKet`: assembled from the `Circ` `for` via `BasisRail.toBaseCom_unrollAsc`;
@@ -63,8 +64,8 @@ Nothing here mentions a `SpecBlock`, a `Ctx`, a `DefEnv` or a band: it is the de
 one induction.  That is what stops it becoming a per-lane theorem.
 
 The fold is spelled exactly as `Rail.toBaseCom_unrollAsc` produces it and as
-`QParamCompose.foldl_useq_preserves` (§F) consumes it — `(List.range m).foldl (fun a k => useq a (g k))`.
-A third spelling would not `rw` against either. -/
+`QParamCompose.foldl_useq_preserves` (§F) consumes it —
+`(List.range m).foldl (fun a k => useq a (g k))`. A third spelling would not `rw` against either. -/
 
 /-- **`{S 0} cell 0 {S 1}`, …, `{S (m-1)} cell (m-1) {S m}` ⟹ `{S 0} loop {S m}`.**
 
@@ -78,7 +79,7 @@ theorem c_eval_foldl_useq_chain {dim : Nat} (g : Nat → BaseCom dim)
       c_eval ((List.range m).foldl (fun a k => Com.useq a (g k)) acc) ρ = S m := by
   intro m
   induction m with
-  | zero => intro _; simpa using! h0
+  | zero => intro _; simpa using h0
   | succ n ih =>
       intro hstep
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
@@ -202,9 +203,9 @@ is an exact density equation.  What a lane has about a cell is the callee's own 
 
 So a callee's proved row pins the state entering the next trip only up to those forgotten wires,
 and an exact chain cannot be assembled from it.  **This is the same weakening that cost
-`SpecTriple.seqBlind` its `hblind` hypothesis** (`spectriple-none-arm-is-known-wrong-and-never-fixed`),
-and it reappears here for the same reason: at a cell that reads a forgotten wire the exact rule is
-not merely unprovable, it is false.
+`SpecTriple.seqBlind` its `hblind` hypothesis**
+(`spectriple-none-arm-is-known-wrong-and-never-fixed`), and it reappears here for the same reason:
+at a cell that reads a forgotten wire the exact rule is not merely unprovable, it is false.
 
 So the loop rule gains the same honest hypothesis, once per cell: cell `k` cannot see what the
 assertion describing its input forgets.  `fs k` is that forgotten set.  §1 is the special case
@@ -231,7 +232,7 @@ theorem c_eval_foldl_useq_chain_blind {dim : Nat} (g : Nat → BaseCom dim)
         = forgetRest dim (fs m) (S m) := by
   intro m
   induction m with
-  | zero => intro _ _; simpa using! congrArg (forgetRest dim (fs 0)) h0
+  | zero => intro _ _; simpa using congrArg (forgetRest dim (fs 0)) h0
   | succ n ih =>
       intro hblind hstep
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
@@ -295,13 +296,14 @@ theorem SpecTriple.loopChainBlind {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c 
 
 /-! ## §6 Assembled — from the `for` in the artifact to the block
 
-§2, §3 and §5 speak about the fold.  A lane holds a `Circ` (what `elabAt` produced from the `for`) and
-an `Option (BaseCom dim)` (what `toBaseCom` lowered it to).  `Rail.toBaseCom_unrollAsc` §10 already
-crosses that gap for the ascending fold; this composes the two so a loop row owes exactly what a
-straight-line row owes plus the chain.
+§2, §3 and §5 speak about the fold.  A lane holds a `Circ` (what `elabAt` produced from the `for`)
+and an `Option (BaseCom dim)` (what `toBaseCom` lowered it to).  `Rail.toBaseCom_unrollAsc` §10
+already crosses that gap for the ascending fold; this composes the two so a loop row owes exactly
+what a straight-line row owes plus the chain.
 
-`Elab.elab_forRange` gives `elabAt … (.forRange v lo hi b) = unrollAsc (fun k => elabAt … ) (hi - lo)`
-by `rfl`, so the `gc` below is the lane's loop body with the trip variable bound — no unrolling. -/
+`Elab.elab_forRange` gives
+`elabAt … (.forRange v lo hi b) = unrollAsc (fun k => elabAt … ) (hi - lo)` by `rfl`, so the `gc`
+below is the lane's loop body with the trip variable bound — no unrolling. -/
 theorem SpecTriple.unrollAscKet {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
     {dim : Nat} {pre post : Assertion} {S : Ctx → Nat → DensityMat dim}
     (aenv : ArrEnv) (env : VarEnv) (off : Nat)
@@ -345,7 +347,8 @@ private theorem pureOf_bridge (dim : Nat) (f : BasisFn) :
 private def xFn (k : Nat) : BasisFn := update (fun _ => false) 0 (decide (k % 2 = 1))
 
 /-- **`hstep` is inhabited, at a cell that moves.**  ∀ trip count, ∀ `dim` above the wire —
-    nothing here is instantiated at a numeral, so the control exercises the rule's own generality. -/
+    nothing here is instantiated at a numeral, so the control exercises the rule's own
+    generality. -/
 theorem loopChain_hstep_is_inhabited (dim : Nat) (hdim : 0 < dim) (m : Nat) :
     ∀ k, k < m →
       c_eval (Com.embedU (BaseUCom.X 0) : BaseCom dim) (pureOf dim (xFn k))

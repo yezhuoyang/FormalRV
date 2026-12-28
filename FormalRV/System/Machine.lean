@@ -6,9 +6,9 @@ import FormalRV.Verifier.ProofGate
 # One machine record for the system layer
 
 This module defines `Machine`, one record for the machine that replaces several older ones, with the
-well-formedness predicate `MachineOK`. Its projections to the device, hardware, syscall and factory views
-(`Machine.toDevice`, `Machine.toHardware`, `Machine.toSyscallSpec`, `Machine.toFactorySpec`) agree by
-construction (`projections_agree`), and its qubit count is itemised by column
+well-formedness predicate `MachineOK`. Its projections to the device, hardware, syscall and factory
+views (`Machine.toDevice`, `Machine.toHardware`, `Machine.toSyscallSpec`, `Machine.toFactorySpec`)
+agree by construction (`projections_agree`), and its qubit count is itemised by column
 (`deviceQubits_is_itemised`). The presets are `ge2021_d27`, GE2021 at distance 27 sized for its own
 workload, and the small `surface_d3` and `surface_d3_bank`, with the cycle time derived from atomic
 hardware parameters (`cycle_is_derived`).
@@ -191,9 +191,9 @@ theorem machine_reads_the_code (M : Machine) (C : CodeSpec) :
 
 /-! ## §3. Qubits, with every column named.
 
-Five rival RSA-2048 totals were in the tree — 16.06 M, 19.44 M, 20.05 M, 20.74 M, 22.07 M — differing
-in whether the factory bank, the routing highway and the syndrome ancillas were counted, and none
-recording which at the point of the claim.  One function, three columns, no ambiguity. -/
+Five rival RSA-2048 totals were in the tree — 16.06 M, 19.44 M, 20.05 M, 20.74 M, 22.07 M —
+differing in whether the factory bank, the routing highway and the syndrome ancillas were counted,
+and none recording which at the point of the claim.  One function, three columns, no ambiguity. -/
 
 /-- Physical qubits held by the data register.
 
@@ -256,8 +256,8 @@ theorem ge2021_d27_ok : MachineOK ge2021_d27 :=
 
 **A surface-code cycle is not a system parameter.**  I had `cycle_ns` as a declared tunable, and
 that is backwards: a cycle is one round of syndrome extraction, so its duration is a consequence of
-how long the machine's gates, measurement and reset take.  Declaring it lets a listing assert a cycle
-duration its own gate times contradict, and nothing would catch that.
+how long the machine's gates, measurement and reset take.  Declaring it lets a listing assert a
+cycle duration its own gate times contradict, and nothing would catch that.
 
 The derivation already existed in this tree and I deleted it.  `System/Decoder/
 SyndromeMeasurementLatency.lean` — retired earlier in this session as a superseded module — carried

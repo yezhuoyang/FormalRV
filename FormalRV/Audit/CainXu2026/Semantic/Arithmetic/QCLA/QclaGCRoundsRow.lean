@@ -4,15 +4,15 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaPRoundsRow
 /-!
 # Context for the QCLA generate and carry rounds rows
 
-This module serves the parsed `qclaGRounds`, `qclaGRoundsInv`, `qclaCRounds` and `qclaCRoundsInv` rows: the
-generate levels `1 … lg` run up (`|2g⟩ → gTreeWord(lg)`) and down, and the carry levels `lg-1 … 0` run down
-(`cTreeWord(lg) → cTreeWord(0)`) and up, each by consuming the parsed `qclaGLevel` / `qclaCLevel` row once
-per level. It defines the rounds context `RGCtx` with `RGCtx.bind` and `RGCtx.level`. The values, cells,
-loops and the four rows (§2-§5) are not proved in this module.
+This module serves the parsed `qclaGRounds`, `qclaGRoundsInv`, `qclaCRounds` and `qclaCRoundsInv`
+rows: the generate levels `1 … lg` run up (`|2g⟩ → gTreeWord(lg)`) and down, and the carry levels
+`lg-1 … 0` run down (`cTreeWord(lg) → cTreeWord(0)`) and up, each by consuming the parsed
+`qclaGLevel` / `qclaCLevel` row once per level. It defines the rounds context `RGCtx` with
+`RGCtx.bind` and `RGCtx.level`. The values, cells, loops and the four rows (§2-§5) are not proved in
+this module.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1200000
 
 namespace FormalRV.Audit.CainXu2026.QclaGCRoundsRow
 

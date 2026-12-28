@@ -95,7 +95,8 @@ theorem Shor_correct_var_conditional
       · intro x hx
         rcases Finset.mem_image.mp hx with ⟨i, hi, rfl⟩
         rw [Finset.mem_range] at hi ⊢
-        exact s_closest_ub a r N m n i ⟨⟨h_a_pos, h_a_lt⟩, h_ord, ⟨h_Nsq_lt, h_2m⟩, ⟨h_N_lt, h_2n⟩⟩ hi
+        exact s_closest_ub a r N m n i ⟨⟨h_a_pos, h_a_lt⟩, h_ord, ⟨h_Nsq_lt, h_2m⟩, ⟨h_N_lt, h_2n⟩⟩
+          hi
       · intro x _ _; exact hf_nonneg x
     · rw [Finset.sum_image]
       intros i hi j hj heq
@@ -141,7 +142,6 @@ theorem Shor_correct_var_conditional
     congr 1
     -- Σ_{i<r} (if Nat.gcd i r = 1 then 1 else 0) = ϕ(r)
     rw [Nat.totient]
-    push_cast
     rw [show ((Finset.range r).filter (Nat.Coprime r)).card
           = ((Finset.range r).filter (fun i => Nat.gcd i r = 1)).card from ?_]
     · rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const_zero, add_zero,

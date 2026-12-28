@@ -8,19 +8,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesReq
 This module parses the row of `abOnePrime` as `abrow` and compares it with Gidney2025's parsed
 `gOnePrime` row `oprow` (`OnePrimeReq`, `OnePrimeRowShape`). The binders, the `given`, `assumes` and
 `ensures` columns and the `outcomes` of the two rows are the same (`abrow_binders`, `abrow_given`,
-`abrow_assumes`, `abrow_ensures`, `abrow_outcomes`), so the columns are Gidney2025's family `ofam` on
-its writers `oIn` and `oOut` (`abrow_assumes_ofam`, `abrow_ensures_ofam`).
+`abrow_assumes`, `abrow_ensures`, `abrow_outcomes`), so the columns are Gidney2025's family `ofam`
+on its writers `oIn` and `oOut` (`abrow_assumes_ofam`, `abrow_ensures_ofam`).
 
-The `requires` has 57 clauses, as `gOnePrime`'s has (`abrow_nconj`, Gidney2025's `nconj_op`), and 55 of
-them are `gOnePrime`'s clauses at the same positions (`abrow_conj`). Clause 9 is `W3a*w3 ≤ cl + 1` where
-`gOnePrime` has `W3a*w3 ≤ cl` (`abrow_conj9`, `oprow_conj9`), and clause 21 is `ell ≤ W4*w4` where
-`gOnePrime` has `ell + 1 ≤ W4*w4` (`abrow_conj21`, `oprow_conj21`). Both are weaker, so `gOnePrime`'s
-`requires` gives this row's at every context that binds the names to numbers (`abrow_of_oprow`).
+The `requires` has 57 clauses, as `gOnePrime`'s has (`abrow_nconj`, Gidney2025's `nconj_op`), and 55
+of them are `gOnePrime`'s clauses at the same positions (`abrow_conj`). Clause 9 is
+`W3a*w3 ≤ cl + 1` where `gOnePrime` has `W3a*w3 ≤ cl` (`abrow_conj9`, `oprow_conj9`), and clause 21
+is `ell ≤ W4*w4` where `gOnePrime` has `ell + 1 ≤ W4*w4` (`abrow_conj21`, `oprow_conj21`). Both are
+weaker, so `gOnePrime`'s `requires` gives this row's at every context that binds the names to
+numbers (`abrow_of_oprow`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 

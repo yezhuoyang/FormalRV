@@ -3,16 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnlo
 /-!
 # Round chain at the round's own maps
 
-This module instantiates `round_chain` at the round's own maps (`round_stages`). The four callee facts enter
-as the pair actions a caller reads from the callees' parsed rows (HalfA and HalfB on their members, the vent
-on labels carrying its record word, the swap on all words); every admission the chain needs is derived here
-from the round's input labels.
+This module instantiates `round_chain` at the round's own maps (`round_stages`). The four callee
+facts enter as the pair actions a caller reads from the callees' parsed rows (HalfA and HalfB on
+their members, the vent on labels carrying its record word, the swap on all words); every admission
+the chain needs is derived here from the round's input labels.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent

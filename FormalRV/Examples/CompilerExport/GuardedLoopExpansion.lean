@@ -8,8 +8,6 @@ open FormalRV.Compile FormalRV.QParamPPM FormalRV.QParamQEC.Syntax
 open TranslationValidation
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Shor.Program.GateLang (GExpr)
-set_option maxRecDepth 30000
-set_option maxHeartbeats 8000000
 
 def tree (count : Nat) : GuardedTargetExecution.Action :=
   .seq (GuardedTargetExecution.sequence ((List.range count).map (bodyTree count))) .skip
@@ -47,7 +45,7 @@ theorem target_expanded (count : Nat) :
     TargetExecution.Context.selector, ValidationTraversal.CallFrame.classical,
     bodyTree, GuardedCycle.targetBody, ExecutionMatch.finalPair, protocol, raw, targetBody,
     target, Prog.spine, Protocol.instructions, ValidationTraversal.CallFrame.protocol,
-    Except.bind, pure, Pure.pure, Except.pure]
+    pure, Pure.pure, Except.pure]
   rfl
 
 #verify_clean source_expanded

@@ -5,11 +5,11 @@ import FormalRV.Core.DensitySem
 # Channel of the `mz` measure-and-reset gadget
 
 This module proves the channel fact behind the `mz` gadget
-(`measure Z q[q0] -> c[cb]; when c[cb]: frame X q[q0]`) at general `dim` and wires: `mz_lands_in_zero`
-shows that the compiled body leaves the data qubit in `|0⟩`. The argument tracks supports (`SuppAt`)
-rather than enumerating branches: the ladder rung lands a clean ancilla in the correlated subspace
-(`cnot_conj_proj0`, `Corr`), the measurement splits it, and the correction selects `q = 0` on both
-branches, with the record a classical copy of the qubit (`Copies`).
+(`measure Z q[q0] -> c[cb]; when c[cb]: frame X q[q0]`) at general `dim` and wires:
+`mz_lands_in_zero` shows that the compiled body leaves the data qubit in `|0⟩`. The argument tracks
+supports (`SuppAt`) rather than enumerating branches: the ladder rung lands a clean ancilla in the
+correlated subspace (`cnot_conj_proj0`, `Corr`), the measurement splits it, and the correction
+selects `q = 0` on both branches, with the record a classical copy of the qubit (`Copies`).
 
 ## Argument
 
@@ -552,11 +552,12 @@ noncomputable def mzComC (dim q a c : Nat) : BaseCom dim :=
             (Com.useq Com.cskip Com.cskip)))))
     (Com.meas c (Com.useq Com.cskip (Com.embedU (BaseUCom.X q))) Com.cskip)
 
-/-- **`mz` lands in `|0⟩_q`** — the module docstring's argument, as one `exact` chain over §5's lemmas.
-`a` and `c` must start clean; the spec language supplies that (an `assumes` pins every unnamed
-wire to `|0⟩`), and the `ppmSpecSat` row discharges it from the `assumes` rather than assuming it.
-The proof never unfolds `c_eval` by defeq — `simp only` with the two constructor rewrites, then
-the chain.  It elaborates in well under a second where the `show`/`rfl` route exhausted 800k. -/
+/-- **`mz` lands in `|0⟩_q`** — the module docstring's argument, as one `exact` chain over §5's
+lemmas. `a` and `c` must start clean; the spec language supplies that (an `assumes` pins every
+unnamed wire to `|0⟩`), and the `ppmSpecSat` row discharges it from the `assumes` rather than
+assuming it. The proof never unfolds `c_eval` by defeq — `simp only` with the two constructor
+rewrites, then the chain.  It elaborates in well under a second where the `show`/`rfl` route
+exhausted 800k. -/
 theorem mz_lands_in_zero (dim q a c : Nat) (hq : q < dim) (ha : a < dim) (hc : c < dim)
     (hqa : q ≠ a) (hqc : q ≠ c) (hac : a ≠ c) (σ : DensityMat dim)
     (hσa : SuppAt dim a false σ) (hσc : SuppAt dim c false σ) :

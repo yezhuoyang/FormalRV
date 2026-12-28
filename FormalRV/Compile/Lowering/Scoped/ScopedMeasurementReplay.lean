@@ -3,9 +3,10 @@ import FormalRV.Compile.Lowering.Scoped.ScopedResourceContext
 /-!
 # Measurement lowering facts from generated contexts
 
-This module derives logical-index bounds, grounded operands, checked relocated surgery and record freshness
-for accepted measurement lowering from the generated compiler contexts (`factor_logical`, `logical`,
-`asPauli`, `ordinary`). `matched` constructs the source matcher under the local `Conditions`.
+This module derives logical-index bounds, grounded operands, checked relocated surgery and record
+freshness for accepted measurement lowering from the generated compiler contexts (`factor_logical`,
+`logical`, `asPauli`, `ordinary`). `matched` constructs the source matcher under the local
+`Conditions`.
 -/
 
 namespace FormalRV.Compile.ScopedMeasurementReplay
@@ -56,7 +57,7 @@ theorem logical (cfg : LocalLowering.Config) (positive : 0 < cfg.code.k) (env : 
           | ok tail =>
               have equal : first :: tail = target := by
                 simpa [List.mapM_cons, hh, ht, Except.bind, Bind.bind, Except.pure, Pure.pure]
-                  using! accepted
+                  using accepted
               subst target
               intro f member
               rcases List.mem_cons.mp member with rfl | member

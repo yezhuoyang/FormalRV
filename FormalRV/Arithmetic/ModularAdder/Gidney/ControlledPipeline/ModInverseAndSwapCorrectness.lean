@@ -3,14 +3,14 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline.MultiplierCorr
 /-!
 # Modular-inverse identities and the in-place Gidney multiplier's target swap
 
-This module proves the facts behind the in-place wrapper `modMultInPlace`, which runs the out-of-place
-multiplier by `a`, swaps registers, and runs it by `(N - ainv) % N`. The Nat identities `inv_mul_mod_eq_self`
-(`ainv * (a * x % N) % N = x`) and `mod_inv_cancel_identity` (`(x + (N - ainv) * (a * x % N)) % N = 0`)
-hold when `a * ainv % N = 1`, `x < N` and `ainv < N`. It proves well-typedness of `mult_target_swap` and
-`modMultInPlace` (also at the Shor dimension, `modMultInPlace_wellTyped_at_shor_dim`) and the
-position-level behaviour of `mult_target_swap_aux` (`mult_target_swap_aux_at_other`,
-`mult_target_swap_aux_at_mult`, `mult_target_swap_aux_at_target`). It is the fourth part of
-`Gidney.ControlledPipeline`.
+This module proves the facts behind the in-place wrapper `modMultInPlace`, which runs the
+out-of-place multiplier by `a`, swaps registers, and runs it by `(N - ainv) % N`. The Nat identities
+`inv_mul_mod_eq_self` (`ainv * (a * x % N) % N = x`) and `mod_inv_cancel_identity`
+(`(x + (N - ainv) * (a * x % N)) % N = 0`) hold when `a * ainv % N = 1`, `x < N` and `ainv < N`. It
+proves well-typedness of `mult_target_swap` and `modMultInPlace` (also at the Shor dimension,
+`modMultInPlace_wellTyped_at_shor_dim`) and the position-level behaviour of `mult_target_swap_aux`
+(`mult_target_swap_aux_at_other`, `mult_target_swap_aux_at_mult`, `mult_target_swap_aux_at_target`).
+It is the fourth part of `Gidney.ControlledPipeline`.
 -/
 
 namespace FormalRV.Arithmetic

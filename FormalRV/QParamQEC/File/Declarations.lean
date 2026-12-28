@@ -46,7 +46,8 @@ reason is indistinguishable from a control that works, and it stays that way unt
 starts passing.
 
 So there is one splitter, it counts depth over `[` and `(`, and both the comma sites and the
-whitespace sites call it.  A run of spaces yields empty pieces, which every caller already filters. -/
+whitespace sites call it.  A run of spaces yields empty pieces, which every caller already
+filters. -/
 
 /-- Split `s` at occurrences of `sep` that are at bracket depth zero.
 
@@ -422,8 +423,8 @@ def stabOK (ty : String) (n k : Nat) (d : StabDecl) : Option String :=
     some s!"`{ty}`: declared {d.logX.length} logX and {d.logZ.length} logZ but k = {k}"
   -- **The index set, not just the count.**  A length test accepts `logX[0]` written twice with
   --   `logX[1]` never declared: the count is right, and index 1 then has no representative.  That
-  --   is not a harmless omission — `BasisMasks.rep` returns `none` for it, and any check that reads a
-  --   logical's support (C11's physical-support disjointness) either refuses a legal program or,
+  --   is not a harmless omission — `BasisMasks.rep` returns `none` for it, and any check that reads
+  --   a logical's support (C11's physical-support disjointness) either refuses a legal program or,
   --   if some caller ever treats "no representative" as "empty support", silently calls an
   --   overlapping pair disjoint.  Found by an adversarial sweep, not by a passing test.
   else if (List.range k).any (fun j => (d.logX.filter (fun p => p.1 == j)).length != 1) then

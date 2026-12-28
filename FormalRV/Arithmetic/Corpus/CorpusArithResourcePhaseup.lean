@@ -5,32 +5,34 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResourceGrayWalk
 /-!
 # Resource rows for `phaseup.prog`: the self-recursive phase walk
 
-This module prices the four resource rows of `Phaseup/phaseup.prog` over its `prog_env phG` (37 gadgets).
-`phPhaseWalkSkeleton_cost` is the first row priced through `CostSelfRec`: the walk calls itself twice
-with identical arguments, so the two children differ only in fuel, and `cost_selfrec_binary_skip_fueled`
-closes it with the fuel schedule `walkThr` and the node obligations `walk_h0` and `walk_hs`, giving
-`toffoli 2·(2^d − 1)`, `t 14·(2^d − 1)` and `clifford 3·(2^d − 1)`. `phPhaseupFullSkeleton_cost` is one
-call to the walk, `phOneHotRead_cost` instantiates `CorpusArithResourceGrayWalk.ulGrayWalk_cost` through
-the lookup hypothesis `gwHas` (with `oh_args_norm` normalising the substituted `2^w1`), and
-`phPhaseupSkeleton_cost` composes two reads and a walk by `cost_seq`. The lookup predicates `pwHas`,
-`ohHas`, `psHas` and `pfHas` let a file that `use`s this one reuse the lemmas at its own env, and each
-row has a `_specCostOK` and a `_refutes_a_wrong_clifford` control.
+This module prices the four resource rows of `Phaseup/phaseup.prog` over its `prog_env phG` (37
+gadgets). `phPhaseWalkSkeleton_cost` is the first row priced through `CostSelfRec`: the walk calls
+itself twice with identical arguments, so the two children differ only in fuel, and
+`cost_selfrec_binary_skip_fueled` closes it with the fuel schedule `walkThr` and the node
+obligations `walk_h0` and `walk_hs`, giving `toffoli 2·(2^d − 1)`, `t 14·(2^d − 1)` and
+`clifford 3·(2^d − 1)`. `phPhaseupFullSkeleton_cost` is one call to the walk, `phOneHotRead_cost`
+instantiates `CorpusArithResourceGrayWalk.ulGrayWalk_cost` through the lookup hypothesis `gwHas`
+(with `oh_args_norm` normalising the substituted `2^w1`), and `phPhaseupSkeleton_cost` composes two
+reads and a walk by `cost_seq`. The lookup predicates `pwHas`, `ohHas`, `psHas` and `pfHas` let a
+file that `use`s this one reuse the lemmas at its own env, and each row has a `_specCostOK` and a
+`_refutes_a_wrong_clifford` control.
 
 ## Fuel
 
-`CostSelfRec` gives the recurrence `T d = (2^d − 1)·p + 2^d·l`. Unfolding a node gives a right-nested
-chain and `elab_seq` spends one fuel per level, so the two recursive children land at `f − 6` and
-`f − 8`; the fuel is therefore an index of the family (`cost_selfrec_binary_skip_fueled`, with the
-adequacy schedule `walkThr d = 8·d + 3`), and the gap is discharged by `omega`. `elabAt` does not
-reduce at a symbolic fuel, so every position the proof inspects sits at `g + <numeral>`: `walk_h0`
-needs `f = g + 3` to reach the `else` branch, and `walk_hs` needs `f = g + 9`, which puts the children
-at `g + 3` and `g + 1`; at `g + 8` the second child lands at `g`, where `d + 1 − 1` no longer
-normalises to `d` and the failure looks like a wrong cost. The adequacy bound is needed: depth 2 first
-prices at fuel 17 and `Circ.cost?` returns `none` below it.
+`CostSelfRec` gives the recurrence `T d = (2^d − 1)·p + 2^d·l`. Unfolding a node gives a
+right-nested chain and `elab_seq` spends one fuel per level, so the two recursive children land at
+`f − 6` and `f − 8`; the fuel is therefore an index of the family
+(`cost_selfrec_binary_skip_fueled`, with the adequacy schedule `walkThr d = 8·d + 3`), and the gap
+is discharged by `omega`. `elabAt` does not reduce at a symbolic fuel, so every position the proof
+inspects sits at `g + <numeral>`: `walk_h0` needs `f = g + 3` to reach the `else` branch, and
+`walk_hs` needs `f = g + 9`, which puts the children at `g + 3` and `g + 1`; at `g + 8` the second
+child lands at `g`, where `d + 1 − 1` no longer normalises to `d` and the failure looks like a wrong
+cost. The adequacy bound is needed: depth 2 first prices at fuel 17 and `Circ.cost?` returns `none`
+below it.
 
-`specCostOK` constrains five keys (toffoli, t, clifford, rot, meas); `ops` is not checked. The `.prog`
-is not a Lake dependency, so after editing `phaseup.prog` this file's text must change. The file uses
-no `sorry`, `axiom` or `native_decide`.
+`specCostOK` constrains five keys (toffoli, t, clifford, rot, meas); `ops` is not checked. The
+`.prog` is not a Lake dependency, so after editing `phaseup.prog` this file's text must change. The
+file uses no `sorry`, `axiom` or `native_decide`.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -458,7 +460,8 @@ theorem phOneHotRead_cost (G : GadgetEnv) (hG : gwHas G) (hO : ohHas G)
 
 /-- §6.3 the site's leaf-sum, with the walk's `vPrefix = 0` discharged.  `TO + 0 + k·2^i` is the
     walk's spelling and `tOff + k·2^w2` is the block's; here `+ 0` really is definitional (`Nat.add`
-    recurses on its second argument), unlike the `0 + k` that needed a `sum_congr` at `ulGrayRead`. -/
+    recurses on its second argument), unlike the `0 + k` that needed a `sum_congr` at
+    `ulGrayRead`. -/
 theorem gwS_oh (TVa : Nat → Nat) (W1v W2v TOv : Nat) :
     (gwS (2^W1v) TOv TVa W1v (W2v, 0, 0)).cliff
       = ∑ k ∈ Finset.range (2^W1v), popcN (TVa (TOv + k * 2^W2v)) (2^W1v) := rfl
@@ -523,11 +526,11 @@ theorem v_ohSum_gen (de : DefEnv)
         = (((popcN (TVa (TOv + j * 2^W2v)) (2^W1v) : Nat)) : ℂ) := by
     intro j _
     have hw1' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "w1" = ((W1v : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hw1
+      simpa [Ctx.withVar, Ctx.lookupVar] using hw1
     have hw2' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "w2" = ((W2v : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hw2
+      simpa [Ctx.withVar, Ctx.lookupVar] using hw2
     have hto' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TOv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hto
+      simpa [Ctx.withVar, Ctx.lookupVar] using hto
     have hk' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "k" = ((j : ℕ) : ℂ) := by
       simp [Ctx.withVar, Ctx.lookupVar]
     have hidx : SExpr.evalF de (F+1) (c.withVar "k" ((j : ℕ) : ℂ))

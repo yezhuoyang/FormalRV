@@ -35,8 +35,8 @@ theorem prepT_fresh {dim A w : Nat} (hwA : w ≠ A) : ComFresh w (prepTCom dim A
 private theorem joint_distinct (P : PauliProduct) (A : Nat)
     (hd : (P.map PFactor.qubit).Nodup) (hA : A ∉ P.map PFactor.qubit) :
     ((P ++ [(⟨A, .z⟩ : PFactor)]).map PFactor.qubit).Nodup := by
-  simpa only [List.map_append, List.map_cons, List.map_nil] using!
-    hd.append (List.nodup_singleton A) (by simpa using! hA)
+  simpa only [List.map_append, List.map_cons, List.map_nil] using
+    hd.append (List.nodup_singleton A) (by simpa using hA)
 
 private theorem joint_valid (dim A : Nat) (P : PauliProduct) (hA : A < dim)
     (hv : ∀ f ∈ P, f.qubit < dim) :
@@ -62,13 +62,13 @@ private theorem x_valid (dim A : Nat) (hA : A < dim) :
 
 private theorem x_fresh (A w : Nat) (hwA : w ≠ A) :
     w ∉ ([⟨A, .x⟩] : PauliProduct).map PFactor.qubit := by
-  simpa only [List.map_cons, List.map_nil, List.mem_singleton] using! hwA
+  simpa only [List.map_cons, List.map_nil, List.mem_singleton] using hwA
 
 theorem corrected_preserves_clean {dim r w : Nat} (D : Square dim)
     (hD : CommutesAt D w) (hrw : r ≠ w) {ρ : DensityMat dim}
     (hρ : SuppAt dim w false ρ) : SuppAt dim w false (corrected D r ρ) := by
   have hp (b : Bool) : SuppAt dim w false (conjBy (BaseUCom.proj r dim b) ρ) := by
-    simpa only [conjBy, BaseUCom.proj_conjTranspose] using! suppAt_proj_other hrw b hρ
+    simpa only [conjBy, BaseUCom.proj_conjTranspose] using suppAt_proj_other hrw b hρ
   unfold corrected
   exact suppAt_add (suppAt_conjBy D (hD.proj false) (hp true)) (hp false)
 

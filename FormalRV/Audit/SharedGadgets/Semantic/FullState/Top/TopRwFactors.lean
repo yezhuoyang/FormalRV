@@ -4,14 +4,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareSuccessRequir
 /-!
 # The factor clauses of Ekerå's offset reduction, decoded: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFactors` that read no program:
-`sumExpr`, `factorExprO`, `rootClauseO`, `factorFieldsO`, `OffsetFactorDefs`, `sum_valueD`, `factor_valueD`,
-`factorization_of_fieldsD`. CainXu2026, GidneyEkera2021, Jacinto2026 and Zhou2025 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFactors` keeps the rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFactors` that read
+no program: `sumExpr`, `factorExprO`, `rootClauseO`, `factorFieldsO`, `OffsetFactorDefs`,
+`sum_valueD`, `factor_valueD`, `factorization_of_fieldsD`. CainXu2026, GidneyEkera2021, Jacinto2026
+and Zhou2025 use them. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFactors` keeps
+the rows that read `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
 
 namespace GERunway
 
@@ -64,8 +64,8 @@ theorem OffsetFactorDefs.factor {de : DefEnv} {nn : String} (hd : OffsetFactorDe
   · exact hd.high
 
 /-- `ehSum(ehD, ehM)` is `2(d + 2^m + 1)` -/
-theorem sum_valueD (de : DefEnv) {nn : String} (hd : OffsetFactorDefs de nn) (F : Nat) (c : Ctx) (d m : Nat)
-    (hD : c.lookupVar "ehD" = (d : ℂ))
+theorem sum_valueD (de : DefEnv) {nn : String} (hd : OffsetFactorDefs de nn) (F : Nat) (c : Ctx)
+    (d m : Nat) (hD : c.lookupVar "ehD" = (d : ℂ))
     (hM : c.lookupVar "ehM" = (m : ℂ)) :
     SExpr.evalF de (F + 1) c sumExpr = ((2 * (d + 2 ^ m + 1) : Nat) : ℂ) := by
   unfold sumExpr
@@ -79,11 +79,12 @@ theorem sum_valueD (de : DefEnv) {nn : String} (hd : OffsetFactorDefs de nn) (F 
     simp [evalF_var_any, cx, Ctx.lookupVar]
   unfold sumBody
   exact evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _
-    (evalF_add_nat _ _ _ _ _ _ _ hd (valN_pow _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _) hm)) (evalF_lit_any _ _ _ _))
+    (evalF_add_nat _ _ _ _ _ _ _ hd (valN_pow _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _) hm))
+    (evalF_lit_any _ _ _ _))
 
 /-- the factor expressions on the factor sum `s` -/
-theorem factor_valueD (de : DefEnv) {nn : String} (hd : OffsetFactorDefs de nn) (F : Nat) (high : Bool)
-    (d m N : Nat) (c : Ctx)
+theorem factor_valueD (de : DefEnv) {nn : String} (hd : OffsetFactorDefs de nn) (F : Nat)
+    (high : Bool) (d m N : Nat) (c : Ctx)
     (hD : c.lookupVar "ehD" = (d : ℂ)) (hM : c.lookupVar "ehM" = (m : ℂ))
     (hN : c.lookupVar "N" = (N : ℂ))
     (hdisc : 4 * N ≤ (2 * (d + 2 ^ m + 1)) * (2 * (d + 2 ^ m + 1))) :
@@ -97,7 +98,7 @@ theorem factor_valueD (de : DefEnv) {nn : String} (hd : OffsetFactorDefs de nn) 
   let cx : Ctx := { c with vars := [("d", (s : ℂ)), (nn, (N : ℂ))] ++ c.vars }
   change SExpr.evalF de (F + 1) cx (factorBodyN nn high) = (factorN high s N : ℂ)
   have hne : ("d" == nn) = false := by
-    simpa [beq_iff_eq] using! hd.ne.symm
+    simpa [beq_iff_eq] using hd.ne.symm
   have hd : SExpr.evalF de (F + 1) cx (.var "d") = (s : ℂ) := by
     simp [evalF_var_any, cx, Ctx.lookupVar]
   have hn : SExpr.evalF de (F + 1) cx (.var nn) = (N : ℂ) := by
@@ -133,11 +134,11 @@ private theorem prime_of_clauseD (de : DefEnv) {nn : String} (hd : OffsetFactorD
   specialize h a halt
   let ca := c.withVar "a" (a : ℂ)
   have hda : ca.lookupVar "ehD" = (d : ℂ) := by
-    simpa [ca, Ctx.withVar, Ctx.lookupVar] using! hD
+    simpa [ca, Ctx.withVar, Ctx.lookupVar] using hD
   have hma : ca.lookupVar "ehM" = (m : ℂ) := by
-    simpa [ca, Ctx.withVar, Ctx.lookupVar] using! hM
+    simpa [ca, Ctx.withVar, Ctx.lookupVar] using hM
   have hna : ca.lookupVar "N" = (N : ℂ) := by
-    simpa [ca, Ctx.withVar, Ctx.lookupVar] using! hN
+    simpa [ca, Ctx.withVar, Ctx.lookupVar] using hN
   have haV : SExpr.evalF de (F + 2) ca (.var "a") = (a : ℂ) := by
     simp [ca, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   rcases h with h | h

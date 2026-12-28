@@ -6,8 +6,9 @@ import FormalRV.QParamPPM.Quarter.QuarterRotEncapsulation
 
 This module proves global continuity of concrete resource maps, using the actual matrix norm and the
 `BaseCom` bound interpreter, including reset and measurement. `comp` composes Lipschitz bounds,
-`mixFactor` with `mix_lipschitz` covers the mixing step, and `quarterFactor` with `quarter_lipschitz` the
-quarter resource map. They make no contraction assumption about a quantum channel in operator norm.
+`mixFactor` with `mix_lipschitz` covers the mixing step, and `quarterFactor` with
+`quarter_lipschitz` the quarter resource map. They make no contraction assumption about a quantum
+channel in operator norm.
 -/
 
 set_option autoImplicit false
@@ -26,7 +27,7 @@ theorem comp {dim : Nat} {J1 J2 : DensityMat dim → DensityMat dim} {B1 B2 : �
     (hJ2 : ∀ σ τ, ‖J2 σ - J2 τ‖ ≤ B2 * ‖σ - τ‖) :
     ∀ σ τ, ‖(J2 ∘ J1) σ - (J2 ∘ J1) τ‖ ≤ (B2 * B1) * ‖σ - τ‖ := by
   intro σ τ
-  exact (hJ2 _ _).trans (by simpa only [mul_assoc] using!
+  exact (hJ2 _ _).trans (by simpa only [mul_assoc] using
     mul_le_mul_of_nonneg_left (hJ1 σ τ) h2)
 
 noncomputable def mixFactor (dim r : Nat) : ℝ :=

@@ -8,8 +8,6 @@ The retained target loops are decoded compositionally; replay and file checks ar
 namespace FormalRV.CompilerExportTests.ParameterGapUniform
 open FormalRV.Compile FormalRV.QParamPPM ParameterGapFixture
 open TranslationValidation AddressedPauliMatrix
-set_option maxRecDepth 100000
-set_option maxHeartbeats 2000000
 def env (n : Nat) : Environment := { vars := [("n", n)] }
 def ctx (n : Nat) := CheckedExecution.targetContext (env n)
 def p := ((readPrefix (target.body.spine.drop 4)).get (by decide)).1
@@ -115,12 +113,12 @@ theorem sparse_accepted (n : Nat) :
       have code_eq : receipt.code = ParameterGap.code := by
         have declared := receipt.codeDeclared
         change [ParameterGap.code] = [receipt.code] at declared
-        simpa only [List.cons.injEq, and_true] using! declared.symm
+        simpa only [List.cons.injEq, and_true] using declared.symm
       apply FileQuantum.certifySparse_complete source target (env n) rfl 3 0 2
         ParameterGap.place ParameterGap.inventory 32 8 32 receipt hs rfl
         (by change 0 ≤ 0; omega) (by omega)
         (by change "LogicData" ≠ "LogicalAncilla"; decide)
-      · simpa only [expanded, receipt.sourceBody, Option.getD_some] using! source_bounds n
+      · simpa only [expanded, receipt.sourceBody, Option.getD_some] using source_bounds n
       · rw [code_eq]
         change (CursorLogicalLayout.generate ParameterGap.code 0 2 ParameterGap.inventory
           (DynamicFileStructure.initialCursor {}).ports).isOk = true

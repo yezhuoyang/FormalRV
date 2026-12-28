@@ -9,8 +9,6 @@ namespace FormalRV.CompilerExportTests.LoopRecordReentry
 open FormalRV.Compile FormalRV.QParamPPM
 open GuardedPreparationCursor (Cursor)
 open MixedLoopRecords (oldM oldC environment)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def before : Cursor := ({} : Cursor).write true .m 0 (0, 2)
 def after : Cursor := before.write true .c 3 (2, 4)

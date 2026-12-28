@@ -242,7 +242,7 @@ theorem commutesAt_dualC_resetChain :
       show CommutesAt (dualC (resetAt dim v) (dualC (resetChain dim t) M)) w
       by_cases hwv : w = v
       · subst hwv; exact commutesAt_dualC_resetAt (h w (by simp)) _
-      · have hwt : w ∈ t := by simpa [hwv] using! hw
+      · have hwt : w ∈ t := by simpa [hwv] using hw
         exact commutesAt_dualC (h w (by simp [hw])) (resetAt dim v) ⟨hwv, hwv, trivial⟩
           (commutesAt_dualC_resetChain t (fun u hu ↦ h u (by simp [hu])) M w hwt)
 

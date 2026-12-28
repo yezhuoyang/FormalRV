@@ -8,15 +8,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 
 This module consumes the actual coherent lookup row on a finite caller family. Fiber amplitudes
 (`fiberAmp`) retain interference between repeated labels; `row_on_family` reads the result from the
-parsed row's `ensures` column, `row_on_superposition` admits every caller family with fresh product and
-record bands through the canonical index `canonical`, and `row_preserves_cells` derives the preserved
-cells from the source postcondition, including on its mixed output. The conclusion determines a retained
-marginal; no distribution on the lookup's discarded records is inferred from the supplied block.
+parsed row's `ensures` column, `row_on_superposition` admits every caller family with fresh product
+and record bands through the canonical index `canonical`, and `row_preserves_cells` derives the
+preserved cells from the source postcondition, including on its mixed output. The conclusion
+determines a retained marginal; no distribution on the lookup's discarded records is inferred from
+the supplied block.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLookupConsume
 
@@ -195,8 +194,6 @@ theorem row_on_superposition (F : Nat) (c : Ctx) (v : String → Nat) (hv : Valu
 section
 
 set_option autoImplicit false
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 16000
 
 open scoped BigOperators Classical ComplexOrder
 open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
@@ -255,7 +252,6 @@ theorem row_preserves_cells (F : Nat) (c : Ctx) (v : String → Nat) (hv : Value
     (c_eval_psd_preserving C _ (by
       rw [superOf_eq_ket]
       exact Matrix.posSemidef_self_mul_conjTranspose _))
-  change satCells (v "dim") L (forgetRest (v "dim") rs _)
   rw [hm]
   apply satCells_forgetRest L rs hdis
   unfold superOf

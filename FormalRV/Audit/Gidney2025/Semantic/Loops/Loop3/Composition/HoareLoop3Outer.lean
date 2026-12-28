@@ -3,15 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Roun
 /-!
 # Outer exponentiation recurrence of the third loop
 
-The outer exponentiation recurrence accumulates precisely the processed exponent windows. Its inner calls use
-the checked modular-multiplication formula. `outer_lookup` reads the parsed recurrence, and `outer_app_value`
-shows that after `u` outer rounds it has exponentiated all bits below `(u+2)*w`; the capacity condition is the
-source's residue-window handoff.
+The outer exponentiation recurrence accumulates precisely the processed exponent windows. Its inner
+calls use the checked modular-multiplication formula. `outer_lookup` reads the parsed recurrence,
+and `outer_app_value` shows that after `u` outer rounds it has exponentiated all bits below
+`(u+2)*w`; the capacity condition is the source's residue-window handoff.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Outer
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning

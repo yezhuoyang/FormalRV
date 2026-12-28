@@ -9,6 +9,6 @@ import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant.CleanBundle
 This module re-exports the prefix-invariant layer of the modular multiplier: the one-step state
 characterization (`PrefixInvariant.OneStep`), the per-position step-gate facts
 (`PrefixInvariant.StepPositions`), the step and prefix state equalities with the constant-multiplier
-target decode (`PrefixInvariant.StateEq`), and the clean multiplier bundle with arbitrary-start state
-equalities (`PrefixInvariant.CleanBundle`).
+target decode (`PrefixInvariant.StateEq`), and the clean multiplier bundle with arbitrary-start
+state equalities (`PrefixInvariant.CleanBundle`).
 -/

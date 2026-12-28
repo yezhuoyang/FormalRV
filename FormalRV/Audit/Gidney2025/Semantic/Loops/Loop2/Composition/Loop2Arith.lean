@@ -3,12 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.ConstAdders
 /-!
 # `gLoop2Step`'s two statements compute `loop2Step`
 
-This module reconciles `gLoop2Step`'s two adders with the program's defines: what the two adders do to
-the register is what the defines say. It writes the defines as `Nat` functions (`l2thrNat`, `l2subNat`,
-`l2fixNat`, `loop2StepNat`) and proves that statement one is `l2sub` (`l2sub_is_addConst`), statement two
-is `l2fix` (`l2fix_is_condAdd`) and their composite is `loop2Step` (`loop2Step_is_composite`); it does
-the same for the inverse step of `gUnloop2Step` (`u2borrowNat`, `u2addNat`,
-`unloop2Step_is_composite`).
+This module reconciles `gLoop2Step`'s two adders with the program's defines: what the two adders do
+to the register is what the defines say. It writes the defines as `Nat` functions (`l2thrNat`,
+`l2subNat`, `l2fixNat`, `loop2StepNat`) and proves that statement one is `l2sub`
+(`l2sub_is_addConst`), statement two is `l2fix` (`l2fix_is_condAdd`) and their composite is
+`loop2Step` (`loop2Step_is_composite`); it does the same for the inverse step of `gUnloop2Step`
+(`u2borrowNat`, `u2addNat`, `unloop2Step_is_composite`).
 
 ## The defines
 
@@ -24,13 +24,13 @@ and the gadget runs `addConstNoCarry(n+1, 2^(n+1) - l2thr, cb)` then
 
 ## The core identity
 
-The whole content is one `Nat` fact (`addConst_eq_sub_core`). The circuit adds `D = 2^(n+1) − thr` and
-reduces; the define subtracts `thr % 2^(n+1)` after adding `2^(n+1)`. Those agree exactly because
-`thr < 2^n < 2^(n+1)`, which is the block's own `requires` conjunct `modulus * 2^(n-cl) < 2^n`, so that
-conjunct is load-bearing; the anti-vacuity controls show that beyond the bound the two readings differ.
-A numerical check over 173,712 states across 498 admissible `(n, cl, md)` settings finds zero
-mismatches, and four mutation controls (statements swapped, `stmt1` omitted, `stmt2` omitted, wrong
-width) all reject.
+The whole content is one `Nat` fact (`addConst_eq_sub_core`). The circuit adds `D = 2^(n+1) − thr`
+and reduces; the define subtracts `thr % 2^(n+1)` after adding `2^(n+1)`. Those agree exactly
+because `thr < 2^n < 2^(n+1)`, which is the block's own `requires` conjunct
+`modulus * 2^(n-cl) < 2^n`, so that conjunct is load-bearing; the anti-vacuity controls show that
+beyond the bound the two readings differ. A numerical check over 173,712 states across 498
+admissible `(n, cl, md)` settings finds zero mismatches, and four mutation controls (statements
+swapped, `stmt1` omitted, `stmt2` omitted, wrong width) all reject.
 -/
 
 set_option autoImplicit false

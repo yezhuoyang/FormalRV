@@ -4,13 +4,13 @@ import FormalRV.QParamSpecSys.Execution.LifetimeFrame
 /-!
 # Whole-call quantum exclusion for the source
 
-This module checks whole-call quantum exclusion for the actual finite source, before call boundaries are
-erased. A `Region` is a primitive use or a call span; `interferes`, `compatible` and `Safe` define
-exclusion, `Exposes` and `Block` relate regions to the source, and `compile` and `certify` produce the
-`Certificate` (`safe_primitives`, `compatible_disjoint`, `Block.pairwise_disjoint`). Sibling calls exclude
-shared identities throughout their spans, and calls also exclude sibling primitive uses, including
-zero-duration release events. Nested calls are checked in their own parent scope. Argument binding,
-operation instantiation and call expansion reuse `Materialize`.
+This module checks whole-call quantum exclusion for the actual finite source, before call boundaries
+are erased. A `Region` is a primitive use or a call span; `interferes`, `compatible` and `Safe`
+define exclusion, `Exposes` and `Block` relate regions to the source, and `compile` and `certify`
+produce the `Certificate` (`safe_primitives`, `compatible_disjoint`, `Block.pairwise_disjoint`).
+Sibling calls exclude shared identities throughout their spans, and calls also exclude sibling
+primitive uses, including zero-duration release events. Nested calls are checked in their own parent
+scope. Argument binding, operation instantiation and call expansion reuse `Materialize`.
 -/
 namespace FormalRV.QParamSpecSys.SourceOwnership
 set_option autoImplicit false
@@ -90,9 +90,9 @@ theorem safe_primitives {regions : List Region}
   apply List.pairwise_of_forall_mem_list
   intro a ha b hb
   have aPrimitive : a.isCall = false := by
-    simpa using! List.all_eq_true.mp primitive a ha
+    simpa using List.all_eq_true.mp primitive a ha
   have bPrimitive : b.isCall = false := by
-    simpa using! List.all_eq_true.mp primitive b hb
+    simpa using List.all_eq_true.mp primitive b hb
   simp [compatible, interferes, aPrimitive, bPrimitive]
 
 instance safeDecidable (regions : List Region) : Decidable (Safe regions) :=
@@ -185,7 +185,7 @@ theorem compatible_disjoint {a b : Region} (accepted : compatible a b = true)
   apply List.disjoint_left.mpr
   intro key member
   have absent := accepted key member
-  simpa using! absent
+  simpa using absent
 
 /-- All potentially interfering sibling regions have disjoint complete quantum footprints. -/
 theorem Block.pairwise_disjoint {timing : SysParams} {gadgets : List SysGadget}

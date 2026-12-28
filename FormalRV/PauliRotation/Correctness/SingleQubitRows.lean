@@ -104,8 +104,8 @@ theorem dict_H :
     (simp [rotOf, Pauli.toMatrix, hMat, Real.cos_pi_div_four,
        Real.sin_pi_div_four, Matrix.mul_apply, Fin.sum_univ_two,
        Matrix.smul_apply]
-     try ring_nf
-     try simp [Complex.I_sq, hs3]
-     try ring_nf)
+     ring_nf
+     simp [Complex.I_sq, hs3]
+     ring_nf)
 
 end FormalRV.PauliRotation

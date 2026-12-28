@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Ba
 /-!
 # Caller's physical state admitted to the A2 step row
 
-This module admits a caller's physical coherent state to the parsed conditional step row. The canonical
-index `canonical` of a caller label lies in the family (`canonical_mem`), the caller's state is the row's
-initial family (`initial_eq`), and `row_on_superposition` uses the physical cell facts to establish the
-child's `assumes` before its conditional `ensures` is used.
+This module admits a caller's physical coherent state to the parsed conditional step row. The
+canonical index `canonical` of a caller label lies in the family (`canonical_mem`), the caller's
+state is the row's initial family (`initial_eq`), and `row_on_superposition` uses the physical cell
+facts to establish the child's `assumes` before its conditional `ensures` is used.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2PhysicalFamily
 

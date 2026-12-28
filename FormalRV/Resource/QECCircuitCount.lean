@@ -4,11 +4,12 @@ import FormalRV.Resource.Interface
 /-!
 # Resource counters for the QEC physical-circuit IR
 
-This module defines independent counters for `FormalRV.QEC.Circuit.PhysCircuit`, importing only that IR:
-the time counters `cxCountC`, `measCountC`, `prepCountC` and `opCountC`, and the space counter `widthC`,
-with their append laws. It also walks the circuit for its ancilla and data qubits (`ancillaQubits`,
-`dataQubits`, `numPhysQubits`) and proves they are disjoint (`data_ancilla_disjoint`). Per-gadget count
-theorems live with the gadgets in `FormalRV/QEC/Circuit/ExtractionCount.lean`.
+This module defines independent counters for `FormalRV.QEC.Circuit.PhysCircuit`, importing only that
+IR: the time counters `cxCountC`, `measCountC`, `prepCountC` and `opCountC`, and the space counter
+`widthC`, with their append laws. It also walks the circuit for its ancilla and data qubits
+(`ancillaQubits`, `dataQubits`, `numPhysQubits`) and proves they are disjoint
+(`data_ancilla_disjoint`). Per-gadget count theorems live with the gadgets in
+`FormalRV/QEC/Circuit/ExtractionCount.lean`.
 -/
 
 namespace FormalRV.Resource

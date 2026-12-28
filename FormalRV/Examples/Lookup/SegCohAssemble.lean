@@ -5,23 +5,20 @@ import FormalRV.Examples.Lookup.RealiserGeneric
 /-!
 # Segment-coherent lookup rows at a symbolic depth and an arbitrary table
 
-This module assembles the `Lookup.prog` rows of the segment-coherent unary QROM at a symbolic depth `d`
-and an arbitrary Nat-valued table. It elaborates the table loop's leaf to a fold with one `CX` per set bit
-of the row (`segLeaf_elab_gen`), lowers `segChanG` with no hypothesis on the table (`segB_lowering_gen`),
-and shows that the realiser moves each address term by its own table row (`QopG_term`). At the packed
-layout it proves the three rows `unaryQROMSegCoh_row_generic_at_packed_layout`,
-`unaryQROMCoh_row_generic_at_packed_layout` and `lookup_row_generic_at_packed_layout`, binds them to the
-corpus requirements with `qparmspec_def` pins, and instantiates them at a non-constant table
-(`all_three_rows_at_a_nonconstant_table`).
+This module assembles the `Lookup.prog` rows of the segment-coherent unary QROM at a symbolic depth
+`d` and an arbitrary Nat-valued table. It elaborates the table loop's leaf to a fold with one `CX`
+per set bit of the row (`segLeaf_elab_gen`), lowers `segChanG` with no hypothesis on the table
+(`segB_lowering_gen`), and shows that the realiser moves each address term by its own table row
+(`QopG_term`). At the packed layout it proves the three rows
+`unaryQROMSegCoh_row_generic_at_packed_layout`, `unaryQROMCoh_row_generic_at_packed_layout` and
+`lookup_row_generic_at_packed_layout`, binds them to the corpus requirements with `qparmspec_def`
+pins, and instantiates them at a non-constant table (`all_three_rows_at_a_nonconstant_table`).
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.unusedSimpArgs false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 800000
 
 namespace FormalRV.Examples.Lookup.SegCohAssemble
 
@@ -323,7 +320,8 @@ theorem leafMatG_basis (dim W posB posS segL segS ctl z : Nat)
           · by_cases hbb : Nat.testBit z (i - posB)
             · by_cases hge : W - n ≤ i - posB
               · rw [ite_eq_left ⟨hin, hge, hbb⟩, ite_eq_left ⟨hin, by omega, hbb⟩]
-              · rw [ite_eq_right (by rintro ⟨-, h, -⟩; omega), ite_eq_right (by rintro ⟨-, h, -⟩; omega)]
+              · rw [ite_eq_right (by rintro ⟨-, h, -⟩; omega),
+                  ite_eq_right (by rintro ⟨-, h, -⟩; omega)]
             · rw [ite_eq_right (by rintro ⟨-, -, h⟩; exact hbb h),
                 ite_eq_right (by rintro ⟨-, -, h⟩; exact hbb h)]
           · rw [ite_eq_right (fun hc => hin hc.1), ite_eq_right (fun hc => hin hc.1)]
@@ -336,7 +334,8 @@ theorem leafMatG_basis (dim W posB posS segL segS ctl z : Nat)
               intro hc; rw [hc] at hbb; exact hb hbb
             by_cases hge : W - n ≤ i - posB
             · rw [ite_eq_left ⟨hin, hge, hbb⟩, ite_eq_left ⟨hin, by omega, hbb⟩]
-            · rw [ite_eq_right (by rintro ⟨-, h, -⟩; omega), ite_eq_right (by rintro ⟨-, h, -⟩; omega)]
+            · rw [ite_eq_right (by rintro ⟨-, h, -⟩; omega),
+                ite_eq_right (by rintro ⟨-, h, -⟩; omega)]
           · rw [ite_eq_right (by rintro ⟨-, -, h⟩; exact hbb h),
               ite_eq_right (by rintro ⟨-, -, h⟩; exact hbb h)]
         · rw [ite_eq_right (fun hc => hin hc.1), ite_eq_right (fun hc => hin hc.1)]
@@ -513,8 +512,8 @@ theorem wordMap_addrVal (addrB : Nat) (word : Nat → BasisFn → BasisFn) :
   | e + 1, wb, f => by
       rw [wordMap_succ, addrVal_succ]
       cases hc : f (addrB + e)
-      · rw [cond_false, cond_false, wordMap_addrVal addrB word e wb f]
-      · rw [cond_true, cond_true, wordMap_addrVal addrB word e (wb + 2 ^ e) f]
+      · rw [Bool.cond_false, Bool.cond_false, wordMap_addrVal addrB word e wb f]
+      · rw [Bool.cond_true, Bool.cond_true, wordMap_addrVal addrB word e (wb + 2 ^ e) f]
         rw [show wb + 2 ^ e + addrVal addrB f e = wb + (2 ^ e + addrVal addrB f e) from by omega]
 
 /-- …and the address it reads is the number whose bits the assignment carries. -/
@@ -524,10 +523,11 @@ theorem addrVal_of_testBit (addrB : Nat) (f : BasisFn) :
   | 0,     j, _  => by rw [addrVal_zero, pow_zero, Nat.mod_one]
   | e + 1, j, hf => by
       rw [addrVal_succ, addrVal_of_testBit addrB f e j (fun i hi => hf i (by omega)),
-        hf e (Nat.lt_succ_self e), mod_two_pow_succ j e, FormalRV.QParamSpec.BasisRail.div_mod_two_eq_bit j e]
+        hf e (Nat.lt_succ_self e), mod_two_pow_succ j e,
+        FormalRV.QParamSpec.BasisRail.div_mod_two_eq_bit j e]
       cases hb : Nat.testBit j e
-      · rw [cond_false, ite_eq_right (by simp), Nat.mul_zero, Nat.add_zero]
-      · rw [cond_true, ite_eq_left rfl, Nat.mul_one]
+      · rw [Bool.cond_false, ite_eq_right (by simp), Nat.mul_zero, Nat.add_zero]
+      · rw [Bool.cond_true, ite_eq_left rfl, Nat.mul_one]
         omega
 
 /-! ### §5b The `assumes` basis states -/

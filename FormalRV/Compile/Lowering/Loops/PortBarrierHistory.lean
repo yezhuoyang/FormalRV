@@ -3,11 +3,11 @@ import FormalRV.Compile.Lowering.Loops.LoopPortBarriers
 /-!
 # Compressing active-port histories into fixed loop barriers
 
-This module compresses finite active-port histories into a fixed list of loop barriers: `pack` assigns each
-write to the first matching barrier (`hit`), given that every write is `Supported`. `filter_source`,
-`partition`, `shape`, `valid`, `remainder` and `apply` prove that regrouping disjoint source slots preserves
-the exact active map, and `prepend` keeps the tracking of older exports, so the compiled barrier list need not
-grow with the iteration count.
+This module compresses finite active-port histories into a fixed list of loop barriers: `pack`
+assigns each write to the first matching barrier (`hit`), given that every write is `Supported`.
+`filter_source`, `partition`, `shape`, `valid`, `remainder` and `apply` prove that regrouping
+disjoint source slots preserves the exact active map, and `prepend` keeps the tracking of older
+exports, so the compiled barrier list need not grow with the iteration count.
 -/
 
 namespace FormalRV.Compile.PortBarrierHistory
@@ -68,7 +68,7 @@ theorem partition (keep : Nat → Bool) (writes : List Write) (initial : Map) :
   | true =>
       simp only [↓reduceIte]
       apply apply_at
-      simpa only [atIndex, Bool.not_true, Bool.false_eq_true, ↓reduceIte] using!
+      simpa only [atIndex, Bool.not_true, Bool.false_eq_true, ↓reduceIte] using
         filter_source (fun j ↦ !(keep j)) writes initial i
 
 theorem shape (env : Environment) (markers : List (Option IdxExpr)) (writes : List Write) :

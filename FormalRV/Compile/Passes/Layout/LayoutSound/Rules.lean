@@ -21,8 +21,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords vLeaf vFrame FusedGate Trio
-  toffPorts toffRecords toffV toffVLeaves toffGItems
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords vLeaf vFrame
+  FusedGate Trio toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
@@ -273,15 +274,15 @@ theorem factsHold_bind {env : Env} {F : List Fact} {v : String} (hv : v ∉ fact
   cases f with
   | nz e =>
       simp only [Fact.Holds] at hf' ⊢
-      rw [hag.eval (fun x hx ↦ hsub x (by simpa [Fact.freeVars] using! hx))]
+      rw [hag.eval (fun x hx ↦ hsub x (by simpa [Fact.freeVars] using hx))]
       exact hf'
   | range w lo hi =>
       simp only [Fact.Holds] at hf' ⊢
       rw [hag.eval (e := lo) (fun x hx ↦ hsub x (by simp [Fact.freeVars, hx])),
         hag.eval (e := hi) (fun x hx ↦ hsub x (by simp [Fact.freeVars, hx])),
         hag.eval (e := .var w) (fun x hx ↦ hsub x (by
-          simp only [FormalRV.Symbolic.NExpr.freeVars, List.contains_nil, Bool.false_eq_true, ite_false,
-            List.mem_singleton] at hx
+          simp only [FormalRV.Symbolic.NExpr.freeVars, List.contains_nil, Bool.false_eq_true,
+            ite_false, List.mem_singleton] at hx
           simp [Fact.freeVars, hx]))]
       exact hf'
 

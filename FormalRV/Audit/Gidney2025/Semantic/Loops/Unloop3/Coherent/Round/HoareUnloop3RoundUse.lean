@@ -5,16 +5,14 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 /-!
 # Round's callee rows read by a caller
 
-This module reads the round's callee rows from their parsed rows only. The coherent half rows (`ha_blockAt`,
-`hb_blockAt`) act on the pair of any two of their members (`rowA_members`, `rowB_members`); the vent's
-full-register row (`HoareVentFull.blockAt`) acts on the pair of any two labels carrying its record word,
-multiplying by the two signs (`rowV_members`). No callee body is read.
+This module reads the round's callee rows from their parsed rows only. The coherent half rows
+(`ha_blockAt`, `hb_blockAt`) act on the pair of any two of their members (`rowA_members`,
+`rowB_members`); the vent's full-register row (`HoareVentFull.blockAt`) acts on the pair of any two
+labels carrying its record word, multiplying by the two signs (`rowV_members`). No callee body is
+read.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -111,12 +109,12 @@ theorem hEnc_injective (v : String → Nat) (p q : Nat × Nat × Nat) (hp : p �
   unfold hEnc at he
   have e1 : p.1 = q.1 := by
     have := congrArg (· % 2 ^ v "dim") he
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using! this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using this
   rw [e1] at he
   have he2 := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel he)
   have e2 : p.2.1 = q.2.1 := by
     have := congrArg (· % 2 ^ v "w3") he2
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp2, Nat.mod_eq_of_lt hq2] using! this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp2, Nat.mod_eq_of_lt hq2] using this
   rw [e2] at he2
   have e3 := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel he2)
   exact Prod.ext e1 (Prod.ext e2 e3)
@@ -233,17 +231,17 @@ theorem hbEnc_injective (v : String → Nat) (p q : Nat × Nat × Nat × Nat) (h
   unfold hbEnc at he
   have e1 : p.1 = q.1 := by
     have := congrArg (· % 2 ^ v "dim") he
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using! this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using this
   rw [e1] at he
   have he2 := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel he)
   have e2 : p.2.1 = q.2.1 := by
     have := congrArg (· % 2 ^ v "w3") he2
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp2, Nat.mod_eq_of_lt hq2] using! this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp2, Nat.mod_eq_of_lt hq2] using this
   rw [e2] at he2
   have he3 := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel he2)
   have e3 : p.2.2.1 = q.2.2.1 := by
     have := congrArg (· % 2 ^ (v "W3b" * v "w3")) he3
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp3, Nat.mod_eq_of_lt hq3] using! this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp3, Nat.mod_eq_of_lt hq3] using this
   rw [e3] at he3
   have e4 := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel he3)
   exact Prod.ext e1 (Prod.ext e2 (Prod.ext e3 e4))
@@ -279,7 +277,8 @@ theorem rowB_members (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (t
     rw [Finset.sum_eq_single w]
     · simp
     · intro q' hq' hne
-      rw [Pi.single_apply, ite_eq_right (fun he ↦ hne (hbEnc_injective v q' w hq' hw he)), zero_smul]
+      rw [Pi.single_apply, ite_eq_right (fun he ↦ hne (hbEnc_injective v q' w hq' hw he)),
+      zero_smul]
     · intro hn; exact absurd hw hn
   simp only [vInB, vOutB, LinearMap.coe_sum, Finset.sum_apply, LinearMap.smulRight_apply,
     LinearMap.proj_apply] at hc

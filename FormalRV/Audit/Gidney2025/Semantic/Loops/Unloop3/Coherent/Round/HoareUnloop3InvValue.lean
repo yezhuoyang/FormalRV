@@ -7,15 +7,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 # lookup3aInvVal at the l3Defs table
 
 This module evaluates the coherent pair's `lookup3aInvVal` define at the `l3Defs` table
-(`lookup3aInv_app_value`: the window term times `c⁻¹ = (g^(p-2))^e mod p`), and transports the loop-3 value
-defines it shares with the production table (`pAt`, `gpAt`, `powMod`, `modInv`, `lookup3aVal`) to it
-(`evalF_nt`). The prime and generator are the context's tables `Pmod[i]`, `Gpr[i]` (`T.At c`); `1 < p` is the
-caller's (`2 ≤ pAt(i)` in the rows' `requires`).
+(`lookup3aInv_app_value`: the window term times `c⁻¹ = (g^(p-2))^e mod p`), and transports the
+loop-3 value defines it shares with the production table (`pAt`, `gpAt`, `powMod`, `modInv`,
+`lookup3aVal`) to it (`evalF_nt`). The prime and generator are the context's tables `Pmod[i]`,
+`Gpr[i]` (`T.At c`); `1 < p` is the caller's (`2 ≤ pAt(i)` in the rows' `requires`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -94,7 +92,8 @@ theorem lookup3aInv_app_value (F : Nat) (c : Ctx) (W I J K A : SExpr) (w i j k a
     2 (k * w) (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (vk f) (vw f))
   have vjw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.mul (.var "j") (.var "wW"))
     2 (j * w) (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (vj f) (vw f))
-  have vinv := HoareContributionValues.modInv_app_value (F + 2) cc _ _ (T.gr i) (T.pr i) (vg (F + 1)) (vp (F + 1)) hp
+  have vinv := HoareContributionValues.modInv_app_value (F + 2) cc _ _ (T.gr i) (T.pr i)
+    (vg (F + 1)) (vp (F + 1)) hp
   have vsh : SExpr.evalF gDefs (F + 4) cc (.shr (.var "addr") (.var "wW")) =
       ((a / 2 ^ w : Nat) : ℂ) := by
     exact valN_shr gDefs (F + 4) cc _ _ _ _ (va _) (vw _)

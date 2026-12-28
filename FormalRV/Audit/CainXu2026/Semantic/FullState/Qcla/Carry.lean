@@ -5,17 +5,17 @@ import FormalRV.Audit.Textbook.Semantic.Composition.Proof.BindingsAndFirstRows
 # Cain–Xu QCLA carry rows and `qclaComputeInv`, from their callees' rows
 
 This module composes the Cain–Xu carry-lookahead rows. It reads the rounds rows' actions
-(`pRounds_rowAction`, `gRounds_rowAction`, `cRounds_rowAction` and their inverses) and proves `qclaCarry`
-and `qclaCarryInv` from their four rounds rows each (`carry_parsedCall`, `carryInv_parsedCall`), with the
-carry word transferred from the canonical table (`cWordPG_val`) and the joins between rows (`join_P_in`,
-`join_P_out`, ...). It gives the band leaves called inside a gadget and their actions (`initP_parsedCallG`,
-`initP_rowAction`, ...) and proves `computeInv_parsedCall`, `qclaComputeInv` from its three callees' rows.
-It ends with band shapes (`Shape`, `Shape.eq`, `Shape.initG`, `Shape.initP`, ...), which read a machine word
-band by band. `InPlace` builds on it.
+(`pRounds_rowAction`, `gRounds_rowAction`, `cRounds_rowAction` and their inverses) and proves
+`qclaCarry` and `qclaCarryInv` from their four rounds rows each (`carry_parsedCall`,
+`carryInv_parsedCall`), with the carry word transferred from the canonical table (`cWordPG_val`) and
+the joins between rows (`join_P_in`, `join_P_out`, ...). It gives the band leaves called inside a
+gadget and their actions (`initP_parsedCallG`, `initP_rowAction`, ...) and proves
+`computeInv_parsedCall`, `qclaComputeInv` from its three callees' rows. It ends with band shapes
+(`Shape`, `Shape.eq`, `Shape.initG`, `Shape.initP`, ...), which read a machine word band by band.
+`InPlace` builds on it.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Composing rows: reparameterisation, chaining, and the rounds rows' actions -/
 
@@ -102,7 +102,8 @@ theorem cRounds_rowAction {F dim n lg qb st qz qx : Nat} {cc : Ctx} {C : BaseCom
     rfl rfl rfl h.r.dim
     (fun a z ↦ cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ lg
       (valN_var _ _ _ _ _ (h.word a z).r.lg))
-    (fun a z ↦ cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ 0 (evalF_lit_any _ _ _ _))
+    (fun a z ↦ cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ 0
+      (evalF_lit_any _ _ _ _))
     (fun a ↦ treeReq_holds (h.amp a) T) hrow
 
 theorem cRoundsInv_rowAction {F dim n lg qb st qz qx : Nat} {cc : Ctx} {C : BaseCom dim}
@@ -112,7 +113,8 @@ theorem cRoundsInv_rowAction {F dim n lg qb st qz qx : Nat} {cc : Ctx} {C : Base
       (fun z ↦ word dim (Zn n lg qb st qz qx z (cTreeWordN lg n (Pz n qb st z) (Gz n qz z)))) :=
   pairAction_of_block sCRoundsInv cxNewDefs _ dim cc C (cTreeE (L 0)) (cTreeE (V "lg")) _ _
     rfl rfl rfl h.r.dim
-    (fun a z ↦ cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ 0 (evalF_lit_any _ _ _ _))
+    (fun a z ↦ cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ 0
+      (evalF_lit_any _ _ _ _))
     (fun a z ↦ cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ lg
       (valN_var _ _ _ _ _ (h.word a z).r.lg))
     (fun a ↦ treeReq_holds (h.amp a) T) hrow
@@ -516,7 +518,8 @@ theorem initP_rowAction {F dim m qa qb st : Nat} {cc : Ctx} {C : BaseCom dim}
     (hrow : Block sInitP cxNewDefs (F + 2) cc dim C) :
     PairAction C id (fun z ↦ word dim (cxWN m z qa st qb st)) := by
   refine pairAction_of_block sInitP cxNewDefs (F + 2) dim cc C (.var "z") initPE id _
-    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_) hrow
+    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_)
+    (fun a ↦ ?_) hrow
   · have hn := lk_amp a hn
     have hqa := lk_amp a hqa
     have hqb := lk_amp a hqb
@@ -536,7 +539,8 @@ theorem initP_rowAction {F dim m qa qb st : Nat} {cc : Ctx} {C : BaseCom dim}
       holds_disj _ _ _ _ _ _ _ m m (fun i ↦ qa + st * i) (fun j ↦ qb + st * j)
         (valN_var _ _ _ _ _ hn) (fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
         (fun i j ↦ aff_value _ _ _ _ _ _ qa st i (lk_ne _ (by decide) (lk_ne _ (by decide) hqa))
-          (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
+          (lk_ne _ (by decide) (lk_ne _ (by decide) hst))
+          (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
         (fun i j ↦ aff_value _ _ _ _ _ _ qb st j (lk_ne _ (by decide) (lk_ne _ (by decide) hqb))
           (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lookupVar_withVar_shadows _ _ _)) hab,
       holds_le _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qa st m hqa hst hn) (valN_var _ _ _ _ _ hd) hfa,
@@ -554,7 +558,8 @@ theorem initG_rowAction {F dim n qa qb st qz : Nat} {cc : Ctx} {C : BaseCom dim}
     (hrow : Block sInitG cxNewDefs (F + 2) cc dim C) :
     PairAction C id (fun z ↦ word dim (ccxWN n z qa st qb st (qz + 1) 1)) := by
   refine pairAction_of_block sInitG cxNewDefs (F + 2) dim cc C (.var "z") initGE id _
-    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_) hrow
+    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_)
+    (fun a ↦ ?_) hrow
   · have hn := lk_amp a hn
     have hqa := lk_amp a hqa
     have hqb := lk_amp a hqb
@@ -565,7 +570,8 @@ theorem initG_rowAction {F dim n qa qb st qz : Nat} {cc : Ctx} {C : BaseCom dim}
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqa)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
-      (evalF_add_nat _ _ _ _ _ qz 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqz)) (evalF_lit_any _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ qz 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqz))
+        (evalF_lit_any _ _ _ _))
       (evalF_lit_any _ _ _ _)
   · have hd := lk_amp a hd
     have hn := lk_amp a hn
@@ -582,12 +588,14 @@ theorem initG_rowAction {F dim n qa qb st qz : Nat} {cc : Ctx} {C : BaseCom dim}
           (((ampCtx cc a).withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
           ((SExpr.var s).add ((SExpr.var "st").mul (.var "i"))) = ((v + st * i : Nat) : ℂ) :=
       fun s v hsi hsj h i j ↦ aff_value _ _ _ _ _ _ v st i (lkij s v i j hsi hsj h)
-        (lkij "st" st i j (by decide) (by decide) hst) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))
+        (lkij "st" st i j (by decide) (by decide) hst)
+        (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))
     have zj : ∀ i j : Nat, SExpr.evalF cxNewDefs (F + 2)
         (((ampCtx cc a).withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
         (((SExpr.var "qz").add (.var "j")).add (.lit 1)) = ((qz + j + 1 : Nat) : ℂ) :=
       fun i j ↦ evalF_add_nat _ _ _ _ _ (qz + j) 1
-        (evalF_add_nat _ _ _ _ _ qz j (valN_var _ _ _ _ _ (lkij "qz" qz i j (by decide) (by decide) hqz))
+        (evalF_add_nat _ _ _ _ _ qz j
+        (valN_var _ _ _ _ _ (lkij "qz" qz i j (by decide) (by decide) hqz))
           (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) (evalF_lit_any _ _ _ _)
     have hN := valN_var cxNewDefs (F + 2) (ampCtx cc a) "n" n hn
     have hM : ∀ i : Nat, SExpr.evalF cxNewDefs (F + 2) ((ampCtx cc a).withVar "i" (i : ℂ))
@@ -727,7 +735,8 @@ theorem sc_iff (de : DefEnv) (fuel : Nat) (c : Ctx) (s t : String) (hsi : "i" �
   have hA : ∀ i j : Nat, SExpr.evalF de fuel ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
       ((V s).add ((V "st").mul (V "i"))) = ((S + st * i : Nat) : ℂ) :=
     fun i j ↦ aff_value _ _ _ _ _ _ S st i (lk_ne _ hsj (lk_ne _ hsi hS))
-      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))
+      (lk_ne _ (by decide) (lk_ne _ (by decide) hst))
+      (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))
   have hB : ∀ i j : Nat, SExpr.evalF de fuel ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
       ((V t).add (V "j")) = ((T + j : Nat) : ℂ) :=
     fun i j ↦ evalF_add_nat _ _ _ _ _ T j (valN_var _ _ _ _ _ (lk_ne _ htj (lk_ne _ hti hT)))
@@ -748,7 +757,8 @@ theorem ss_iff (de : DefEnv) (fuel : Nat) (c : Ctx) (n S T st : Nat)
   have hA : ∀ i j : Nat, SExpr.evalF de fuel ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
       ((V "qa").add ((V "st").mul (V "i"))) = ((S + st * i : Nat) : ℂ) :=
     fun i j ↦ aff_value _ _ _ _ _ _ S st i (lk_ne _ (by decide) (lk_ne _ (by decide) hS))
-      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))
+      (lk_ne _ (by decide) (lk_ne _ (by decide) hst))
+      (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))
   have hB : ∀ i j : Nat, SExpr.evalF de fuel ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
       ((V "qb").add ((V "st").mul (V "j"))) = ((T + st * j : Nat) : ℂ) :=
     fun i j ↦ aff_value _ _ _ _ _ _ T st j (lk_ne _ (by decide) (lk_ne _ (by decide) hT))
@@ -791,7 +801,8 @@ theorem ciReq {fu : Nat} {c : Ctx} {dim n lg qa qb st qz qx : Nat}
   have hst := h.t.r.st
   have hN1 : ∀ i : Nat, SExpr.evalF cxNewDefs fu (c.withVar "i" (i : ℂ)) ((V "n").add (L 1))
       = ((n + 1 : Nat) : ℂ) :=
-    fun _ ↦ evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)) (evalF_lit_any _ _ _ _)
+    fun _ ↦ evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
+      (evalF_lit_any _ _ _ _)
   have hN : ∀ i : Nat, SExpr.evalF cxNewDefs fu (c.withVar "i" (i : ℂ)) (V "n") = (n : ℂ) :=
     fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)
   have ab := (ss_iff _ _ c n qa qb st hn h.qa hst h.t.r.qb).mp dab
@@ -801,7 +812,8 @@ theorem ciReq {fu : Nat} {c : Ctx} {dim n lg qa qb st qz qx : Nat}
     st _ hn h.qa hst h.t.r.qx hN).mp dax
   obtain ⟨hbz, hbx, hxz⟩ := tree_disj fu c n qb st qz qx hn h.t.r.qb hst h.t.qz h.t.r.qx dbz dbx dzx
   have hn1 : 1 < n := lt_of_holds _ _ _ _ _ 1 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn) h1
-  have hst0 : 0 < st := lt_of_holds _ _ _ _ _ 0 st (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hst) h2
+  have hst0 : 0 < st := lt_of_holds _ _ _ _ _ 0 st (evalF_lit_any _ _ _ _)
+    (valN_var _ _ _ _ _ hst) h2
   refine ⟨hn1, lt_of_holds _ _ _ _ _ n (2 * 2 ^ lg) (valN_var _ _ _ _ _ hn)
     (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
       (valN_pow _ _ _ _ _ 2 lg (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.t.r.lg))) h3,
@@ -898,7 +910,8 @@ theorem m1_zk (z k : Nat) (hk : k < n) :
 
 theorem m1_x (z w : Nat) (hw : w < n) : (ciM1 n qa qb st qz qx z).testBit (qx + w) = false := by
   rw [ciM1, KIn, testBit_setRegN,
-    ite_eq_right (fun h ↦ K.T.xz w hw 0 (by omega) (by omega)), testBit_setRegN, ite_eq_left (by omega)]
+    ite_eq_right (fun h ↦ K.T.xz w hw 0 (by omega) (by omega)), testBit_setRegN,
+    ite_eq_left (by omega)]
   simp
 
 theorem m1_b (z i : Nat) (hi : i < n) :
@@ -906,7 +919,8 @@ theorem m1_b (z i : Nat) (hi : i < n) :
       = xor (z.testBit (qb + st * i)) ((ciU n qa st z - ciU n qa st z % 2).testBit i) := by
   rw [ciM1, KIn, testBit_setRegN,
     ite_eq_right (fun h ↦ K.T.bz i hi 0 (by omega) (by omega)), testBit_setRegN,
-    ite_eq_right (fun h ↦ K.T.bx i hi (qb + st * i - qx) (by omega) (by omega)), ciZp, testBit_setRegN,
+    ite_eq_right (fun h ↦ K.T.bx i hi (qb + st * i - qx) (by omega) (by omega)), ciZp,
+      testBit_setRegN,
     ite_eq_right (fun h ↦ K.T.bz i hi (qb + st * i - qz) (by omega) (by omega)), ciX,
     xorRegSN_at K.T.st0 hi]
 
@@ -1036,7 +1050,8 @@ theorem ciOutE_value (F : Nat) {c : Ctx} {dim n lg qa qb st qz qx : Nat}
     SExpr.evalF cxNewDefs (F + 2 * n + 5) c ciOutE = (ciOut n qz qx z : ℂ) :=
   setReg_value cxNewDefs new_setReg_lookup (F + 2 * n + 4) c _ _ _ _ _ qz (n + 1) 0
     (zeroXE_value (F + 2 * n + 3) h.t.r z hz) (valN_var _ _ _ _ _ h.t.qz)
-    (evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ h.t.r.n) (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ h.t.r.n) (evalF_lit_any _ _ _ _))
+      (evalF_lit_any _ _ _ _)
 
 theorem ciZp_lt {dim n lg qa qb st qz qx z : Nat} (K : CmpFacts dim n lg qa qb st qz qx)
     (hz : z < 2 ^ dim) : ciZp n qa qb st qz z < 2 ^ dim :=
@@ -1190,7 +1205,8 @@ theorem Shape.setQZ {z0 w k V : Nat} {fa fb fz fx : Nat → Bool} (hk : k ≤ n 
   refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_, fun j hj ↦ ?_, fun v hv ↦ ?_, fun q hq ↦ ?_⟩
   · rw [testBit_setRegN, ite_eq_right (fun hc ↦ K.az i hi (qa + st * i - qz) (by omega) (by omega)),
       h.a i hi]
-  · rw [testBit_setRegN, ite_eq_right (fun hc ↦ K.T.bz i hi (qb + st * i - qz) (by omega) (by omega)),
+  · rw [testBit_setRegN, ite_eq_right
+      (fun hc ↦ K.T.bz i hi (qb + st * i - qz) (by omega) (by omega)),
       h.b i hi]
   · rw [testBit_setRegN, Nat.add_sub_cancel_left]
     by_cases hjk : j < k
@@ -1208,7 +1224,8 @@ theorem Shape.setQX {z0 w k V : Nat} {fa fb fz fx : Nat → Bool} (hk : k ≤ n)
   refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_, fun j hj ↦ ?_, fun v hv ↦ ?_, fun q hq ↦ ?_⟩
   · rw [testBit_setRegN, ite_eq_right (fun hc ↦ K.ax i hi (qa + st * i - qx) (by omega) (by omega)),
       h.a i hi]
-  · rw [testBit_setRegN, ite_eq_right (fun hc ↦ K.T.bx i hi (qb + st * i - qx) (by omega) (by omega)),
+  · rw [testBit_setRegN, ite_eq_right
+      (fun hc ↦ K.T.bx i hi (qb + st * i - qx) (by omega) (by omega)),
       h.b i hi]
   · rw [testBit_setRegN, ite_eq_right (fun hc ↦ K.T.xz (qz + j - qx) (by omega) j hj (by omega)),
       h.z j hj]
@@ -1231,7 +1248,8 @@ theorem Shape.initG {z0 w m : Nat} {fa fb fz fx : Nat → Bool} (hm : m ≤ n)
     · rw [ite_eq_left hin, show qz + j = qz + 1 + 1 * (j - 1) by omega,
         ccxWN_at Nat.one_pos (by omega), ← show qz + j = qz + 1 + 1 * (j - 1) by omega,
         h.z j hj, h.a (j - 1) (by omega), h.b (j - 1) (by omega)]
-    · rw [ite_eq_right hin, ccxWN_off Nat.one_pos (fun k hk he ↦ hin ⟨by omega, by omega⟩), h.z j hj]
+    · rw [ite_eq_right hin, ccxWN_off Nat.one_pos (fun k hk he ↦ hin ⟨by omega, by omega⟩),
+        h.z j hj]
   · rw [ccxWN_off Nat.one_pos (fun k hk he ↦ K.T.xz v hv (k + 1) (by omega) (by omega)),
       h.x v hv]
   · rw [ccxWN_off Nat.one_pos (fun k hk he ↦ hq.2.2.1 (k + 1) (by omega) (by omega)), h.o q hq]
@@ -1294,7 +1312,8 @@ theorem Shape.notB {z0 w m : Nat} {fa fb fz fx : Nat → Bool} (hm : m ≤ n)
   · by_cases hin : i < m
     · rw [ite_eq_left hin, xWN, testBit_natXor, testBit_maskN_at m qb st _ hst hb i hin, h.b i hi]
       simp
-    · rw [ite_eq_right hin, off _ (fun k hk he ↦ ne_stride K hst (show i ≠ k by omega) he), h.b i hi]
+    · rw [ite_eq_right hin, off _ (fun k hk he ↦ ne_stride K hst (show i ≠ k by omega) he),
+        h.b i hi]
   · rw [off _ (fun k hk he ↦ K.T.bz k (by omega) j hj he.symm), h.z j hj]
   · rw [off _ (fun k hk he ↦ K.T.bx k (by omega) v hv he.symm), h.x v hv]
   · rw [off _ (fun k hk he ↦ hq.2.1 k (by omega) he), h.o q hq]
@@ -1309,8 +1328,8 @@ theorem Shape.xorB {z0 w m V : Nat} {fa fb fz fx : Nat → Bool} (hm : m ≤ n)
   · rw [xorRegSN_off hst (fun k hk he ↦ K.ab i hi k (by omega) he), h.a i hi]
   · by_cases hin : i < m
     · rw [ite_eq_left hin, xorRegSN_at hst hin, h.b i hi]
-    · rw [ite_eq_right hin, xorRegSN_off hst (fun k hk he ↦ ne_stride K hst (show i ≠ k by omega) he),
-        h.b i hi]
+    · rw [ite_eq_right hin, xorRegSN_off hst
+        (fun k hk he ↦ ne_stride K hst (show i ≠ k by omega) he), h.b i hi]
   · rw [xorRegSN_off hst (fun k hk he ↦ K.T.bz k (by omega) j hj he.symm), h.z j hj]
   · rw [xorRegSN_off hst (fun k hk he ↦ K.T.bx k (by omega) v hv he.symm), h.x v hv]
   · rw [xorRegSN_off hst (fun k hk he ↦ hq.2.1 k (by omega) he), h.o q hq]

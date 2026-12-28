@@ -4,22 +4,20 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxModexp.ApproxLab
 /-!
 # Scalar facts of the `abApproxModexp` row's `requires`
 
-This module reads the `abApproxModexp` row's `requires` as numbers. `ApproxNum u` collects the scalar
-clauses that the layouts and the callees' `requires` read, with the record clause read through the
-approximate width (`crec`) and the truncation modulus as a number (`m_pos`, `m_trunc`); `ab_approx_num`
-derives it from `abarow.requires`.
+This module reads the `abApproxModexp` row's `requires` as numbers. `ApproxNum u` collects the
+scalar clauses that the layouts and the callees' `requires` read, with the record clause read
+through the approximate width (`crec`) and the truncation modulus as a number (`m_pos`, `m_trunc`);
+`ab_approx_num` derives it from `abarow.requires`.
 
-From `ApproxNum u` follow the layouts Gidney2025's proof of the `gApproxModexp` row reads off its own
-`requires` (`Composition/ApproxModexp/ApproxReq2`, `ApproxRun3`): the prime loop's layout `PGeo u`
-(`ApproxNum.geo`) and the layout `ALay u` of the master label (`ApproxNum.lay`). Neither of the two
-clauses in which the row differs from `gApproxModexp`'s, clauses 15 and 20, is among these facts: they
-are clauses of the prime loop's `requires` (`ReqCall.ab_a_prow`), from which `Primes/Req` and
-`Primes/CallRow` read each prime's scalar facts and modulus tables.
+From `ApproxNum u` follow the layouts Gidney2025's proof of the `gApproxModexp` row reads off its
+own `requires` (`Composition/ApproxModexp/ApproxReq2`, `ApproxRun3`): the prime loop's layout
+`PGeo u` (`ApproxNum.geo`) and the layout `ALay u` of the master label (`ApproxNum.lay`). Neither of
+the two clauses in which the row differs from `gApproxModexp`'s, clauses 15 and 20, is among these
+facts: they are clauses of the prime loop's `requires` (`ReqCall.ab_a_prow`), from which
+`Primes/Req` and `Primes/CallRow` read each prime's scalar facts and modulus tables.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Approx
 

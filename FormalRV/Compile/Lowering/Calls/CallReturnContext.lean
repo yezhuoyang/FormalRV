@@ -3,10 +3,11 @@ import FormalRV.Compile.Lowering.Calls.CallReturn
 /-!
 # Callee return preserves the joint context invariant
 
-This module proves `preservation`: returning from a callee preserves the joint context invariant, with the
-caller's resulting state and cursor given by `state` and `cursor`. The callee supplies its local write history
-and local reservation expression, whose execution and syntax induction is separate; the theorem derives the
-caller's resulting tracking and reservation rather than assuming them.
+This module proves `preservation`: returning from a callee preserves the joint context invariant,
+with the caller's resulting state and cursor given by `state` and `cursor`. The callee supplies its
+local write history and local reservation expression, whose execution and syntax induction is
+separate; the theorem derives the caller's resulting tracking and reservation rather than assuming
+them.
 -/
 
 namespace FormalRV.Compile.CallReturnContext
@@ -49,11 +50,11 @@ theorem preservation (env : Environment) (ctx : Instrument.Context) (dataBase : 
   refine ⟨⟨valid.scope.scalars, valid.scope.arrays, valid.scope.placement, ?_⟩, ?_, ?_⟩
   · have tracked := CallReturn.ports env args before.next active.family before.ports
       active.addressing.ancilla valid.scope.ports ports represented
-    simpa [state, cursor, List.map_map, Function.comp_def, valid.reserved] using! tracked
+    simpa [state, cursor, List.map_map, Function.comp_def, valid.reserved] using tracked
   · have tracked := CallReturn.records env args recordBase before.records active
       valid.records records known
     simpa [RecordComposition.Tracks, state, cursor, List.map_map, Function.comp_def]
-      using! tracked
+      using tracked
   · change env.eval before.next + env.eval (CallSubstitution.index args used) = _
     rw [valid.reserved, CallSubstitution.index_eval]
     rfl

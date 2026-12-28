@@ -4,16 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 /-!
 # Cascade row on a caller's finite coherent family
 
-This module consumes the parsed `cxCascade` row on a caller's finite coherent family. The amplitude at each
-source index is the sum over its caller fiber (`fiberAmp`, `fiberAmp_encode`); the caller's state is
-reindexed into the parsed row and read from its `ensures` (`row_on_family`), and with the packing
-`canonical` the row determines the cascade on every finite caller superposition (`row_on_superposition`).
-The row supplies the channel equation; the cascade's implementation channel is not invoked.
+This module consumes the parsed `cxCascade` row on a caller's finite coherent family. The amplitude
+at each source index is the sum over its caller fiber (`fiberAmp`, `fiberAmp_encode`); the caller's
+state is reindexed into the parsed row and read from its `ensures` (`row_on_family`), and with the
+packing `canonical` the row determines the cascade on every finite caller superposition
+(`row_on_superposition`). The row supplies the channel equation; the cascade's implementation
+channel is not invoked.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareCascadeConsume
 

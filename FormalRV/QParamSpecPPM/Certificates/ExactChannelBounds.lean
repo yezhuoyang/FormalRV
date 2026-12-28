@@ -49,7 +49,7 @@ theorem channel_bound {dim : Nat} (C : BaseCom dim) (ρ : DensityMat dim) :
   | cskip => simp [factor]
   | embedU u => exact conjugation_bound _ _
   | useq a b ha hb =>
-      exact (hb _).trans (by simpa [factor, mul_assoc] using!
+      exact (hb _).trans (by simpa [factor, mul_assoc] using
         mul_le_mul_of_nonneg_left (ha ρ) (factor_nonneg b))
   | meas r a b ha hb =>
       rw [c_eval_meas]

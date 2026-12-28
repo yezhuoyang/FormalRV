@@ -94,7 +94,7 @@ theorem quarter (r : RotSym) (he : r.exp.eval env aenv = 2)
   let F := frameCom aenv dim env cfg.ancBase cfg.dataOff r.axis
   have hP := ground_data aenv env cfg.ancBase cfg.dataOff r.axis hq
   have hPd : (P.map PFactor.qubit).Nodup := by
-    simpa only [P, hP, List.map_map, Function.comp_def] using! hd
+    simpa only [P, hP, List.map_map, Function.comp_def] using hd
   have hPv : ∀ f ∈ P, f.qubit < dim := by
     intro f hf
     rw [show P = _ from hP] at hf
@@ -102,10 +102,10 @@ theorem quarter (r : RotSym) (he : r.exp.eval env aenv = 2)
     exact hv g hg
   have hS : ∀ w ∈ [A, M, rr, r₀, r₁], w ∉ P.map PFactor.qubit := by
     intro w hw
-    simpa only [P, hP, List.map_map, Function.comp_def] using! hsep w hw
+    simpa only [P, hP, List.map_map, Function.comp_def] using hsep w hw
   have hF : ∀ ρ, c_eval F ρ = conjBy (paulis dim P) ρ := by
     intro ρ
-    simpa only [F, P, paulis_ground, conjBy] using!
+    simpa only [F, P, paulis_ground, conjBy] using
       frameCom_channel aenv dim env cfg.ancBase cfg.dataOff r.axis ρ
   apply BuiltinRotationCapsules.exact_single
   intro ρ hρ

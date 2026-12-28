@@ -4,11 +4,11 @@ import FormalRV.QParamSpec.QParam.QParamAst
 # Named evaluator steps for parsed spec expressions
 
 This module names the `SExpr.evalF` steps a parsed `resource` or `outcomes` column reduces through
-(`evalF_add_any`, `evalF_var_any`, `evalF_lit_any` and the others), so that a `simp` set descends through
-the arithmetic and stops at a `Σ` (`evalF_sum'`) instead of unfolding it. It adds the boundaries from `ℂ`
-to `ℤ` (`toI_intCast`), the popcount spec function `popCount` with `evalF_popcount`, the natural-number
-`Σ` and powers of two (`evalF_sum_nat`, `evalF_pow_two_var`), and natural-number bridges for `+`, `−`,
-`·` and `//`.
+(`evalF_add_any`, `evalF_var_any`, `evalF_lit_any` and the others), so that a `simp` set descends
+through the arithmetic and stops at a `Σ` (`evalF_sum'`) instead of unfolding it. It adds the
+boundaries from `ℂ` to `ℤ` (`toI_intCast`), the popcount spec function `popCount` with
+`evalF_popcount`, the natural-number `Σ` and powers of two (`evalF_sum_nat`, `evalF_pow_two_var`),
+and natural-number bridges for `+`, `−`, `·` and `//`.
 -/
 
 set_option autoImplicit false
@@ -189,7 +189,8 @@ theorem evalF_idx_any (de : DefEnv) (f : Nat) (c : Ctx) (nm : String) (i : SExpr
 The substitution is a `Ctx` prepend, not a syntactic subst.  The callee's parameters shadow the
 caller's bindings of the same name, and the caller's own bindings stay visible underneath — so a
 `define` body that mentions a name it does not bind reads the CALLER's value.  That is the shipped
-semantics (`SExpr.evalF` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`); this lemma just names it. -/
+semantics (`SExpr.evalF` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`); this lemma just names
+it. -/
 theorem evalF_app_any (de : DefEnv) (f : Nat) (c : Ctx) (nm k : String) (args : List SExpr)
     (d : Defn) (hfind : de.find? (fun p => p.1 == nm) = some (k, d)) :
     SExpr.evalF de (f + 1) c (.app nm args)
@@ -211,14 +212,16 @@ theorem toI_of_natCast_eq {z : ℂ} {m : ℕ} (h : z = ((m : ℕ) : ℂ)) : (m :
 /-! ## §3 The popcount — the one spec function every lane inlines
 
 Both DJ and Grover need it, and both design-corpus files declare it as a `define`
-(`popCountBelow` in `FormalRV/Examples/Primer/primer.prog`, `zeroBits` in `FormalRV/Examples/Grover/Grover.prog`).  Neither can
-be used as declared: `zeroBits` is recursive, hence fuel-bounded, and `popCountBelow` reaches DJ
-only through `use primer.prog`, which is not file inclusion — the reader has no such mechanism,
-so the name would resolve to nothing and evaluate to `0`.  Both lanes therefore inline
-`Σ i < n . (x >> i) % 2`, and this section is the proof that the inlining is the same function. -/
+(`popCountBelow` in `FormalRV/Examples/Primer/primer.prog`, `zeroBits` in
+`FormalRV/Examples/Grover/Grover.prog`).  Neither can be used as declared: `zeroBits` is recursive,
+hence fuel-bounded, and `popCountBelow` reaches DJ only through `use primer.prog`, which is not file
+inclusion — the reader has no such mechanism, so the name would resolve to nothing and evaluate to
+`0`.  Both lanes therefore inline `Σ i < n . (x >> i) % 2`, and this section is the proof that the
+inlining is the same function. -/
 
 /-- The popcount of the low `n` bits, as the tree's own `List.filter` count.
-    `FormalRV/Examples/DJ/GadgetSpec.lean`'s `popCountBelow n a` is this with the arguments swapped. -/
+    `FormalRV/Examples/DJ/GadgetSpec.lean`'s `popCountBelow n a` is this with the arguments
+    swapped. -/
 def popCount (s n : Nat) : Nat := ((List.range n).filter (fun i => s.testBit i)).length
 
 theorem popCount_succ (s m : Nat) :
@@ -286,7 +289,7 @@ theorem evalF_popcount (de : DefEnv) (c : Ctx) (nm bnd : String) (n s : Nat)
         rw [List.range_succ, List.foldl_append, ih]
         simp only [List.foldl_cons, List.foldl_nil]
         rw [evalF_bit de _ nm "i" s t (hlook t) (hlooki t), popCount_succ]
-        cases h : s.testBit t <;> simp; push_cast; ring
+        cases h : s.testBit t <;> simp; ring
   rw [evalF_sum', evalF_var', hn, toN, toI_natCast]
   norm_num
   rw [key n 0]

@@ -6,12 +6,12 @@ import FormalRV.Core.UnitaryOps
 # Constant-offset qubit relabelling of a `Gate`
 
 This module defines `shiftGate b`, which relabels every qubit index of a `Gate` by `+b`, so that any
-circuit proved at base 0 can be placed at an arbitrary base of a wider register. Its use here is the CFS
-multi-register fold, where `shiftGate (j·width) residueGate` puts residue register `j` at its own disjoint
-base. The transport law `applyNat_shiftGate` says the shifted gate acts at `i ≥ b` as `g` on the
-down-shifted register `(·+b)` and is the identity below `b` (`shiftGate_frame`, `applyNat_shiftGate_at`).
-It also proves `tcount_shiftGate`, `shiftGate_wellTyped`, the freshness lemma
-`is_fresh_toUCom_shiftGate_below` and the input-locality lemma `applyNat_congr_lt`.
+circuit proved at base 0 can be placed at an arbitrary base of a wider register. Its use here is the
+CFS multi-register fold, where `shiftGate (j·width) residueGate` puts residue register `j` at its
+own disjoint base. The transport law `applyNat_shiftGate` says the shifted gate acts at `i ≥ b` as
+`g` on the down-shifted register `(·+b)` and is the identity below `b` (`shiftGate_frame`,
+`applyNat_shiftGate_at`). It also proves `tcount_shiftGate`, `shiftGate_wellTyped`, the freshness
+lemma `is_fresh_toUCom_shiftGate_below` and the input-locality lemma `applyNat_congr_lt`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -100,8 +100,8 @@ theorem applyNat_shiftGate_at (b : Nat) (g : Gate) (f : Nat → Bool) (i : Nat) 
   rw [applyNat_shiftGate b g f (i + b), ite_eq_left (by omega), Nat.add_sub_cancel]
 
 /-- **The shifted gate is well-typed in the widened register.**  Every qubit index of `g` is below
-    `dim`, so every index of `shiftGate b g` (each `+b`) is below `b + dim`.  Structural induction on
-    the `Gate` IR (`Gate.WellTyped` is the index-`< dim` predicate). -/
+    `dim`, so every index of `shiftGate b g` (each `+b`) is below `b + dim`.  Structural induction
+    on the `Gate` IR (`Gate.WellTyped` is the index-`< dim` predicate). -/
 theorem shiftGate_wellTyped (b dim : Nat) :
     ∀ (g : Gate), Gate.WellTyped dim g → Gate.WellTyped (b + dim) (shiftGate b g) := by
   intro g
@@ -116,10 +116,10 @@ theorem shiftGate_wellTyped (b dim : Nat) :
       exact ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩
   | seq g₁ g₂ ih₁ ih₂ => intro h; exact ⟨ih₁ h.1, ih₂ h.2⟩
 
-/-- **Freshness below the shift.**  A control wire `q` strictly between `0` and the shift `b` is fresh
-    in `Gate.toUCom dim (shiftGate b g)`: every real index of the shifted gate is `≥ b > q`.  The
-    `0 < q` hypothesis is genuine — `shiftGate b Gate.I = Gate.I` compiles to `BaseUCom.ID 0` (an
-    `app1` at the unshifted index `0`), so the lone exception is the control wire `0`. -/
+/-- **Freshness below the shift.**  A control wire `q` strictly between `0` and the shift `b` is
+    fresh in `Gate.toUCom dim (shiftGate b g)`: every real index of the shifted gate is `≥ b > q`.
+    The `0 < q` hypothesis is genuine — `shiftGate b Gate.I = Gate.I` compiles to `BaseUCom.ID 0`
+    (an `app1` at the unshifted index `0`), so the lone exception is the control wire `0`. -/
 theorem is_fresh_toUCom_shiftGate_below {dim : Nat} (b q : Nat) (h0 : 0 < q) (hq : q < b) :
     ∀ (g : Gate), is_fresh q (Gate.toUCom dim (shiftGate b g)) := by
   intro g

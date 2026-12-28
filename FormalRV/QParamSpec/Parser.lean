@@ -7,11 +7,11 @@ import FormalRV.QParamSpec.Parser.FileAndChecks
 # Parser for the `.prog` surface syntax
 
 This module is the one concrete syntax of `Circ`: it parses `.prog` text directly into `Circ` and
-`GadgetDef`s, with no intermediate AST. It reads the declarations of a file (`GadgetDecl`, `ProgramDecl`,
-`ProgFile`), expands `define` as a macro, and parses index expressions (`parseExpr`), spec propositions
-(`parseSProp`), predicates (`parsePred`), wire maps, statements and whole files with their `spec` blocks
-and `define` declarations. Its declaration checks make the `q:` and `c:` widths and call names binding,
-so a violation is a parse error.
+`GadgetDef`s, with no intermediate AST. It reads the declarations of a file (`GadgetDecl`,
+`ProgramDecl`, `ProgFile`), expands `define` as a macro, and parses index expressions (`parseExpr`),
+spec propositions (`parseSProp`), predicates (`parsePred`), wire maps, statements and whole files
+with their `spec` blocks and `define` declarations. Its declaration checks make the `q:` and `c:`
+widths and call names binding, so a violation is a parse error.
 
 ## The canonical path
 

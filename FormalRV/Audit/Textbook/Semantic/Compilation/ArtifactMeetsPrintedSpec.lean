@@ -42,7 +42,6 @@ open FormalRV.Audit.ShorSucceedsWithBoundedProbability (vanillaShorBound)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Vanilla.Compilation
 
@@ -112,7 +111,7 @@ theorem count_agree (c : Ctx) (m bits N aa ainv rec : Nat)
       c.lookupVar name = (((GExpr.var name).eval (shorEnv m bits N aa ainv rec) [] : Nat) : ℂ)) :
     AgreeOff countS countA (shorEnv m bits N aa ainv rec) [] c := by
   refine ⟨fun s hs ↦ ?_, fun nm hn j ↦ ?_⟩
-  · have : s ≠ "dim" := by simpa [countS] using! hs
+  · have : s ≠ "dim" := by simpa [countS] using hs
     exact hv s this
   · simp [countA] at hn
 
@@ -351,7 +350,7 @@ theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
       (eventProb vaRow_defs F c dim (N' ρ) shPred).re := by
   have h2 := (h.2.2 ρ hv ha hcl).2
   rw [row_clauses.2.2.2.2, sh_outcomes_pin] at h2
-  simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using! h2
+  simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using h2
 
 /-- **The printed success bound, evaluated**: a located run finds the order with probability
 at least `4 / (π² · K(N)) − E − L`, `K(N)` the largest `k` with `k! ≤ N`.  This is the
@@ -364,7 +363,8 @@ theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F 
     (ha : StateAssertionHolds vaRow_defs F c dim vaRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) :
     4 / (Real.pi ^ 2 * (FormalRV.SQIRPort.invFact N : ℝ)) -
-        (SExpr.evalF vaRow_defs F c qftBound).re - (SExpr.evalF vaRow_defs F c SpecText.programLterm).re ≤
+        (SExpr.evalF vaRow_defs F c qftBound).re -
+        (SExpr.evalF vaRow_defs F c SpecText.programLterm).re ≤
       (eventProb vaRow_defs F c dim (N' ρ) shPred).re := by
   have h1 := success_probability h ρ hv ha hcl
   rwa [FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shBound_re vaRow_defs F c N hN] at h1

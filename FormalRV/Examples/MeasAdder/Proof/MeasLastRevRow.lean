@@ -138,7 +138,7 @@ theorem ma_relV_value (F : Nat) (c : Ctx) (W X : SExpr) (w x : Nat)
     have hb : Nat.testBit x w = false := by
       by_cases h : Nat.testBit x w
       · simp [h] at hcond
-      · simpa using! h
+      · simpa using h
     rw [show relNat w x = x by unfold relNat; rw [hb]; simp]
     exact hvx (F+1)
 
@@ -356,7 +356,6 @@ the lowered body is `A ⨾ (B ⨾ (C ⨾ D))`.  The two `Com`s are not equal —
 reduces to `c_eval D ∘ c_eval C ∘ c_eval B ∘ c_eval A`, so the `have hmix : … := …` below is a
 defeq re-association and no `c_useq_assoc` rewriting is needed. -/
 
-set_option maxHeartbeats 4000000 in
 theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
     (hIc : c.lookupVar "i" = (I : ℂ)) (hI1 : 1 ≤ I)
     (hdim : 3*I+3 ≤ dim) (hcbd : CB + 1 ≤ dim) (hcb : 3*I+3 ≤ CB) :
@@ -379,7 +378,7 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
   set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
   -- `i` and `cb` are gadget parameters, not spec binders: they survive `withVar "x"` untouched.
   have hli : cc.lookupVar "i" = (I : ℂ) := by
-    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hIc
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hIc
   have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
   have hvi : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "i") = (I : ℂ) :=
     fun f => valN_var _ _ _ _ _ hli

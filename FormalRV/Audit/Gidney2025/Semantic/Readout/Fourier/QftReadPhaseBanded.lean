@@ -14,8 +14,8 @@ This module writes the parsed phase, for every `g ≥ 1`, as an adaptive kernel 
 outcome bit `u` and by the phase `stageC Q u p` of the kickback word `a`, which reads the earlier
 outcomes `p` only (`ω_P_eq_kern`). The stage phase is `exp(2πi · turn g u p)` with
 `turn g u p = Σ_{1 ≤ d < min(g, u+1)} p_{u-d} / 2^(d+1)` (`stageC_eq`); dropping the terms `d ≥ g`
-moves it by at most `2π/2^g` (`turn_gap`, `stageC_gap`). With `G ≥ w` gradient bits the kernel is the
-exact Fourier kernel (`kern_exact`, from `ω_P_kernel`). Hence, by `kern_dist`:
+moves it by at most `2π/2^g` (`turn_gap`, `stageC_gap`). With `G ≥ w` gradient bits the kernel is
+the exact Fourier kernel (`kern_exact`, from `ω_P_kernel`). Hence, by `kern_dist`:
 
 * `readout_fourier_distLe`: one readout is within `w · 2π/2^g` of the exact Fourier transform, as
   operators on the data word;
@@ -23,7 +23,8 @@ exact Fourier kernel (`kern_exact`, from `ω_P_kernel`). Hence, by `kern_dist`:
   bounds of the two exact transforms.
 
 Theorem T7 of docs/design/GIDNEY2025_S2_REPAIR.md itself, the top's branch vector written through
-these kernels and the gap of the two masses, is `Composition/Success/TopReadoutGap.readoutGap_of_top`.
+these kernels and the gap of the two masses, is
+`Composition/Success/TopReadoutGap.readoutGap_of_top`.
 -/
 
 set_option autoImplicit false
@@ -67,7 +68,8 @@ theorem ω_sum (Q : Inst) (f : ℕ → ℕ) :
 /-- one stage of the readout phase: the word a set data bit adds is the stage's sign times its
 kickback phase -/
 theorem ω_bit_term (Q : Inst) (hg : 1 ≤ Q.g) (u j x : ℕ) :
-    ω Q ((bitN x j * term Q u : ℕ) : ℤ) = stage (ω Q (a Q u : ℤ)) (Q.r.testBit u) (x.testBit j) := by
+    ω Q ((bitN x j * term Q u : ℕ) : ℤ) = stage (ω Q (a Q u : ℤ)) (Q.r.testBit u)
+    (x.testBit j) := by
   have hterm : ω Q ((term Q u : ℕ) : ℤ) = stage (ω Q (a Q u : ℤ)) (Q.r.testBit u) true := by
     unfold term bitN
     cases hr : Q.r.testBit u

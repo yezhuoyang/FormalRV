@@ -5,9 +5,10 @@ import FormalRV.QParamSpec.Hoare.Record.RecordPartition
 /-!
 # Cascade row after a selected record branch
 
-This module consumes a coherent `cxCascade` row after a selected record branch, retaining only the marginal
-promised by the preceding row: `branch_channel`, `classical_channel` and `row_on_selected`. It transports
-the final address uncopies without assuming a distribution on discarded arithmetic scratch.
+This module consumes a coherent `cxCascade` row after a selected record branch, retaining only the
+marginal promised by the preceding row: `branch_channel`, `classical_channel` and `row_on_selected`.
+It transports the final address uncopies without assuming a distribution on discarded arithmetic
+scratch.
 -/
 
 set_option autoImplicit false

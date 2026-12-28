@@ -3,10 +3,10 @@ import FormalRV.QParamSpecSys.CallLeases.CallEntryReadiness
 /-!
 # Canonical execution up to lease order
 
-This module relates canonical execution up to lease order, with exact private leases after call entry.
-`Equivalent` and `Related` are the relations, preserved by `Equivalent.advance` and `run_related`;
-`private_advance`, `advance_private_equal` and `run_private_equal` keep private leases exact, and
-`run_on_ready_permuted` is the main transport result.
+This module relates canonical execution up to lease order, with exact private leases after call
+entry. `Equivalent` and `Related` are the relations, preserved by `Equivalent.advance` and
+`run_related`; `private_advance`, `advance_private_equal` and `run_private_equal` keep private
+leases exact, and `run_on_ready_permuted` is the main transport result.
 -/
 namespace FormalRV.QParamSpecSys.LifetimeLeaseRefinement
 open FormalRV.System.SysProg Lifetimes LifetimeReadiness
@@ -82,11 +82,11 @@ theorem related_initial (entry : Nat) (actual : Ledger) (inputs : List Key)
     rw [← keys.length_eq, List.length_map]
     exact sane
   have actualNormalized := normalize_initial entry actual (actual.live.map Lease.key) rfl
-    ready clock (by simpa using! sane)
+    ready clock (by simpa using sane)
   constructor
   · rw [actualNormalized]
     simpa [LifetimeReadiness.normalize, LifetimeFraming.remembering, initial, List.map_map,
-      Function.comp_def] using!
+      Function.comp_def] using
       keys.map (fun key ↦ (⟨key, entry⟩ : Lease))
   · simp [LifetimeReadiness.normalize, LifetimeFraming.remembering, initial, max_eq_left peak]
   · simp [LifetimeReadiness.normalize, LifetimeFraming.remembering, initial, max_eq_left clock]

@@ -3,15 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Stages.OnePrimeStages
 /-!
 # Spectator-local stages that write or read records
 
-This module gives the spectator-local stages that write or read records. A branching stage writes the
-records `N` on its region and, at each reading `k` of them, moves every member pair by its branch rows
-(`stage_local_branch`, from `stage_branch`). A keyed stage reads the invariant's records `W`: its member
-labels hold the reading on `W`, and its rows hold at each reading (`stage_local_keyed`, from `stage_keyed`).
+This module gives the spectator-local stages that write or read records. A branching stage writes
+the records `N` on its region and, at each reading `k` of them, moves every member pair by its
+branch rows (`stage_local_branch`, from `stage_branch`). A keyed stage reads the invariant's records
+`W`: its member labels hold the reading on `W`, and its rows hold at each reading
+(`stage_local_keyed`, from `stage_keyed`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 

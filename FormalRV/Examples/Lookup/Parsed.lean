@@ -7,21 +7,23 @@ import FormalRV.QParamSpec.QParam.QParamEval
 /-!
 # Lookup's `resource` column as a parse of `LookupLegacy.prog`
 
-This module states the `R_count` column of Lookup as the parse of the `resource` line and `define` block of
-`FormalRV/Examples/Lookup/LookupLegacy.prog` and proves it by reusing
-`FormalRV.Examples.Lookup.Spec.lookup_R_count_holds`. The Clifford count `7 * (2^d - 1) + 1 + Σ k < 2^d .
-wordPop(W, T[k])` nests a sum over a `define` call over an array read, and the file evaluates it with two
-applications of the general rule `QParamEval.evalF_sum_nat` at fuels 64 and 63, peeling one `define` with
-`evalF_app_any` (`sum_bits_eq_wordPop`, `evalF_bit_call`, `evalF_wordPop_call`). The results are
-`lookup_R_count_parsed_holds` and the control `lookup_resource_refutes_a_table_blind_cost`; the callee's
-parameter `k` correctly shadows the outer table index because `evalF` prepends a callee's parameters.
+This module states the `R_count` column of Lookup as the parse of the `resource` line and `define`
+block of `FormalRV/Examples/Lookup/LookupLegacy.prog` and proves it by reusing
+`FormalRV.Examples.Lookup.Spec.lookup_R_count_holds`. The Clifford count
+`7 * (2^d - 1) + 1 + Σ k < 2^d . wordPop(W, T[k])` nests a sum over a `define` call over an array
+read, and the file evaluates it with two applications of the general rule `QParamEval.evalF_sum_nat`
+at fuels 64 and 63, peeling one `define` with `evalF_app_any` (`sum_bits_eq_wordPop`,
+`evalF_bit_call`, `evalF_wordPop_call`). The results are `lookup_R_count_parsed_holds` and the
+control `lookup_resource_refutes_a_table_blind_cost`; the callee's parameter `k` correctly shadows
+the outer table index because `evalF` prepends a callee's parameters.
 
-The callees are `wordPop(n, x) = Σ m < n . bit(x, m)` and `bit(e, k) = (e >> k) % 2`. `.app` is the only
-fuel-consuming constructor of `evalF`, so the fuel is part of each statement: the outer `Σ` is evaluated at
-fuel 64, the `wordPop` body at 63 and the `bit` body at 62, each step a theorem at that fuel (table in §3).
-`bit`'s parameter `k` has the same name as the outer table index; were callee parameters appended rather than
-prepended to `c.vars`, `bit(x, m)` would read the row index as the bit index and the file would prove a false
-cost. What the file does not claim (`toffdepth`, `assumes`/`ensures`, the per-gadget rows) is listed in §V.
+The callees are `wordPop(n, x) = Σ m < n . bit(x, m)` and `bit(e, k) = (e >> k) % 2`. `.app` is the
+only fuel-consuming constructor of `evalF`, so the fuel is part of each statement: the outer `Σ` is
+evaluated at fuel 64, the `wordPop` body at 63 and the `bit` body at 62, each step a theorem at that
+fuel (table in §3). `bit`'s parameter `k` has the same name as the outer table index; were callee
+parameters appended rather than prepended to `c.vars`, `bit(x, m)` would read the row index as the
+bit index and the file would prove a false cost. What the file does not claim (`toffdepth`,
+`assumes`/`ensures`, the per-gadget rows) is listed in §V.
 -/
 
 open FormalRV.QParamSpec
@@ -40,9 +42,9 @@ open FormalRV.Shor.Program.GateLang
 
 `Binding.ctxOf` builds `vars` only.  Lookup's `resource` reads the table, so its context must
 carry `arrs`, and it must carry the same padding function `LookupResource` proves its cost against
-(`FormalRV.Examples.Lookup.Spec.lookupAenv tbl = [("T", fun k => tbl.getD k 0)]`).  If the two disagreed, `T[k]` would read
-`0`, the `Σ` would evaluate to `0`, and the `clifford` row would assert `7*(2^d−1)+1` — a smaller,
-false number that no build would flag. -/
+(`FormalRV.Examples.Lookup.Spec.lookupAenv tbl = [("T", fun k => tbl.getD k 0)]`).  If the two
+disagreed, `T[k]` would read `0`, the `Σ` would evaluate to `0`, and the `clifford` row would assert
+`7*(2^d−1)+1` — a smaller, false number that no build would flag. -/
 
 noncomputable def lkBase (dim : Nat) (tbl : List Nat) (env : VarEnv) : Ctx :=
   { vars := ("dim", ((dim : ℕ) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : ℕ) : ℂ)))
@@ -78,12 +80,14 @@ theorem lk_look (dim : Nat) (tbl : List Nat) (d W ab nb pb ps ct : Nat) (s : Str
 theorem look_d (dim : Nat) (tbl : List Nat) (d W ab nb pb ps ct : Nat) :
     (lkCtx dim tbl (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct)).lookupVar "d"
       = ((d : ℕ) : ℂ) :=
-  lk_look dim tbl d W ab nb pb ps ct "d" d (by simp [FormalRV.Examples.Lookup.Spec.lookupEnv]) (by decide)
+  lk_look dim tbl d W ab nb pb ps ct "d" d (by simp [FormalRV.Examples.Lookup.Spec.lookupEnv])
+    (by decide)
 
 theorem look_W (dim : Nat) (tbl : List Nat) (d W ab nb pb ps ct : Nat) :
     (lkCtx dim tbl (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct)).lookupVar "W"
       = ((W : ℕ) : ℂ) :=
-  lk_look dim tbl d W ab nb pb ps ct "W" W (by simp [FormalRV.Examples.Lookup.Spec.lookupEnv]) (by decide)
+  lk_look dim tbl d W ab nb pb ps ct "W" W (by simp [FormalRV.Examples.Lookup.Spec.lookupEnv])
+    (by decide)
 
 /-! ## §2 The `resource` line is the parse -/
 
@@ -157,8 +161,9 @@ theorem evalF_bit_call (f : Nat) (c : Ctx) (x m : Nat)
   · show SExpr.evalF lookupDefs f c (.var "m") = _
     rw [evalF_var_any, hm]
 
-/-- **`wordPop(W, T[k])` reads as the lane's own `wordPop`.**  `FormalRV.Examples.Lookup.Spec.wordPop W x` is
-    `QParamEval.popCount x W` with the arguments swapped; that is the last equality below. -/
+/-- **`wordPop(W, T[k])` reads as the lane's own `wordPop`.**
+    `FormalRV.Examples.Lookup.Spec.wordPop W x` is `QParamEval.popCount x W` with the arguments
+    swapped; that is the last equality below. -/
 theorem evalF_wordPop_call (f : Nat) (c : Ctx) (tbl : List Nat) (W k : Nat)
     (hW : c.lookupVar "W" = ((W : ℕ) : ℂ))
     (hT : ∀ j, c.lookupArr "T" j = ((tbl.getD j 0 : ℕ) : ℂ))
@@ -208,7 +213,8 @@ private theorem csub1 (e : Nat) :
 /-- **The outer `Σ` reads as the lane's `tablePop`.**  `evalF_sum_nat` again — the same rule
     the inner `Σ` used, at a different fuel over a different body. -/
 theorem lookup_evalF_tablePop (dim : Nat) (tbl : List Nat) (d W ab nb pb ps ct : Nat) :
-    SExpr.evalF lookupDefs 64 (lkCtx dim tbl (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct))
+    SExpr.evalF lookupDefs 64
+    (lkCtx dim tbl (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct))
         (.sum "k" (.pow (.lit 2) (.var "d")) (.app "wordPop" [.var "W", .idx "T" (.var "k")]))
       = ((FormalRV.Examples.Lookup.Spec.tablePop d W tbl : ℕ) : ℂ) := by
   refine (evalF_sum_nat lookupDefs 64 _ "k" (.pow (.lit 2) (.var "d")) _ (2 ^ d)
@@ -220,7 +226,8 @@ theorem lookup_evalF_tablePop (dim : Nat) (tbl : List Nat) (d W ab nb pb ps ct :
     · have hsh : (_root_.FormalRV.QParamSpec.QParamSpec.Ctx.withVar
           (lkCtx dim tbl (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct)) "k"
           ((j : ℕ) : ℂ)).lookupVar "W"
-        = (lkCtx dim tbl (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct)).lookupVar "W" := by
+        = (lkCtx dim tbl (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct)).lookupVar
+          "W" := by
         simp [Ctx.withVar, Ctx.lookupVar]
       rw [hsh, look_W]
     · intro i
@@ -228,7 +235,8 @@ theorem lookup_evalF_tablePop (dim : Nat) (tbl : List Nat) (d W ab nb pb ps ct :
       exact lkCtx_lookupT dim tbl _ i
     · simp [Ctx.withVar, Ctx.lookupVar]
   · congr 1
-    rw [FormalRV.Examples.Lookup.Spec.tablePop, FormalRV.Examples.Lookup.Spec.foldl_add_eq_sum, Nat.zero_add]
+    rw [FormalRV.Examples.Lookup.Spec.tablePop, FormalRV.Examples.Lookup.Spec.foldl_add_eq_sum,
+    Nat.zero_add]
 
 /-- **Lookup's `R_count` column, as the parsed obligation.**
 
@@ -270,8 +278,10 @@ theorem lookup_R_count_parsed_holds (dim : Nat) (tbl : List Nat) (d W ab nb pb p
     ∃ cost : Cost,
       Circ.cost? (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct)
         (FormalRV.Examples.Lookup.Spec.lookupAenv tbl)
-        (Circ.pevalAt FormalRV.Examples.Lookup.Spec.lookupGenv (FormalRV.Examples.Lookup.Spec.lookupAenv tbl)
-          (FormalRV.Examples.Lookup.Spec.lookupRknown d) (FormalRV.Examples.Lookup.Spec.lookupRfuel d)
+        (Circ.pevalAt FormalRV.Examples.Lookup.Spec.lookupGenv
+        (FormalRV.Examples.Lookup.Spec.lookupAenv tbl)
+          (FormalRV.Examples.Lookup.Spec.lookupRknown d)
+          (FormalRV.Examples.Lookup.Spec.lookupRfuel d)
           FormalRV.Examples.Lookup.Spec.lookupProg) = some cost
       ∧ specCostOK lookupReq lookupDefs 64
           (lkCtx dim tbl (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct)) cost := by

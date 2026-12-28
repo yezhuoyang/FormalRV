@@ -3,14 +3,15 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.DirtyFlagWork
 /-!
 # Clean Gidney modular adder and the conditional add's state equation
 
-This module proves the clean Gidney modular adder correct and the full state equation of the flag-masked
-constant add. After frame lemmas for `conditionalAddConstGate` and `modAddConstGate_dirtyFlag`,
-`modAddConstGate_dirtyFlag_state_eq` and `modAddConstGate_state_eq` show that `modAddConstGate bits N c`
-maps `adder_input_F (bits + 1) 0 x` to `adder_input_F (bits + 1) 0 ((x + c) % N)`
-(`Gidney.Correctness.modAddConst_correct` bundles it with well-typedness and the restored registers).
-It also proves `controlledModAddConstGate_wellTyped` (on `flagIdx + 1` qubits) and
-`conditionalAddConstGate_state_eq`, which covers both flag values: the flag is preserved and the target
-becomes `(x + (if flag then N else 0)) % 2^bits`. It is the third part of `Gidney.ForwardFaithfulness`.
+This module proves the clean Gidney modular adder correct and the full state equation of the
+flag-masked constant add. After frame lemmas for `conditionalAddConstGate` and
+`modAddConstGate_dirtyFlag`, `modAddConstGate_dirtyFlag_state_eq` and `modAddConstGate_state_eq`
+show that `modAddConstGate bits N c` maps `adder_input_F (bits + 1) 0 x` to
+`adder_input_F (bits + 1) 0 ((x + c) % N)` (`Gidney.Correctness.modAddConst_correct` bundles it with
+well-typedness and the restored registers). It also proves `controlledModAddConstGate_wellTyped` (on
+`flagIdx + 1` qubits) and `conditionalAddConstGate_state_eq`, which covers both flag values: the
+flag is preserved and the target becomes `(x + (if flag then N else 0)) % 2^bits`. It is the third
+part of `Gidney.ForwardFaithfulness`.
 -/
 
 namespace FormalRV.Arithmetic

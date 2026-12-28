@@ -3,13 +3,14 @@ import FormalRV.Descent.CoherentPPM
 /-!
 # Bit-value denotation of `QParamPPMAST`
 
-This module gives `QParamPPMAST` the bit-value semantics that `Circ.denote` gives `.prog`, arm for arm,
-over the four-register state `PSt`; the new leaf is a Pauli-product measurement, which on an all-`Z`
-product records the parity of the measured wires (`parityOf`). It proves that the Clifford merge
-preserves this semantics (`mergeCliffords_denote`) and that the arrow `Circ.toQParamPPMAST` preserves
-`Circ.denote` exactly on `Circ.basisSafe` programs (`toQParamPPMAST_denote`). Anti-vacuity facts follow,
-together with the limits of the column: `toQParamPPMAST_refuses_prim` and
-`gateToPPM_erases_the_value_column`, which shows that gate compilation is not visible in this semantics.
+This module gives `QParamPPMAST` the bit-value semantics that `Circ.denote` gives `.prog`, arm for
+arm, over the four-register state `PSt`; the new leaf is a Pauli-product measurement, which on an
+all-`Z` product records the parity of the measured wires (`parityOf`). It proves that the Clifford
+merge preserves this semantics (`mergeCliffords_denote`) and that the arrow `Circ.toQParamPPMAST`
+preserves `Circ.denote` exactly on `Circ.basisSafe` programs (`toQParamPPMAST_denote`). Anti-vacuity
+facts follow, together with the limits of the column: `toQParamPPMAST_refuses_prim` and
+`gateToPPM_erases_the_value_column`, which shows that gate compilation is not visible in this
+semantics.
 
 The registers of `PSt` are the ones the syntax names: `q` the program's qubits and `anc` the
 resource qubits (magic-state injection sites), which `@ shift` placement does not move; `c` the
@@ -246,12 +247,12 @@ value column can see that difference, so §4's agreement theorem is not a leaf-b
 it needs the merge to be meaning-preserving, and this section proves it.
 
 On this fragment the reordering side condition is not needed at all, and that is why the proof
-is short.  Every Pauli-depth rotation acts on a basis value as a set of wire flips, and flips commute
-unconditionally — even two flips of the same wire.  So `commutesDExact`'s answer never enters the
-argument: whatever `findPartner` stepped over, it was free to step over as far as this column can
-tell.  That is a statement about the value column only.  The phase column is exactly where the
-commutation side condition earns its keep, and nothing here says otherwise — which is also why
-`PauliAlgebra` §4's soundness fix is not made redundant by this theorem.
+is short.  Every Pauli-depth rotation acts on a basis value as a set of wire flips, and flips
+commute unconditionally — even two flips of the same wire.  So `commutesDExact`'s answer never
+enters the argument: whatever `findPartner` stepped over, it was free to step over as far as this
+column can tell.  That is a statement about the value column only.  The phase column is exactly
+where the commutation side condition earns its keep, and nothing here says otherwise — which is also
+why `PauliAlgebra` §4's soundness fix is not made redundant by this theorem.
 
 And the fragment is the one `basisSafe` reaches, not all of `mergeCliffords`.  A π/4 rotation has
 no value action at all (§6 exhibits that), so a merge at depth 2 is invisible here in both
@@ -281,7 +282,7 @@ theorem PSt.flipQ_comm (s : PSt) (r r' : PReg) (i i' : Nat) :
     (s.flipQ r i).flipQ r' i' = (s.flipQ r' i').flipQ r i := by
   cases s
   cases r <;> cases r' <;> simp only [PSt.flipQ, PSt.mk.injEq, and_true, true_and] <;>
-    (try (funext j; by_cases h1 : j = i <;> by_cases h2 : j = i' <;>
+    ((funext j; by_cases h1 : j = i <;> by_cases h2 : j = i' <;>
           by_cases h3 : i = i' <;> simp_all))
 
 theorem PSt.flipQ_invol (s : PSt) (r : PReg) (i : Nat) : (s.flipQ r i).flipQ r i = s := by
@@ -845,7 +846,8 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
       simp only [Circ.toPPMPending, Option.map_eq_some_iff] at h
       obtain ⟨rb, hrb, hr⟩ := h; cases hr
       refine barrier env pend _ _ s (fun u => ?_)
-      have hIH := IH hg (PendingRun.emptyAt pend.flushAt.2) (PendingRun.emptyAt_isPauli _) rb.1 rb.2 hrb env u
+      have hIH := IH hg (PendingRun.emptyAt pend.flushAt.2) (PendingRun.emptyAt_isPauli _) rb.1 rb.2
+        hrb env u
       rw [PendingRun.emptyAt_flush] at hIH
       simp only [QParamPPMAST.denote, Circ.denoteP, Circ.denote, PSt.rdC]
       by_cases hc : u.c (cc.eval env aenv) = true
@@ -859,7 +861,8 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
       simp only [Circ.toPPMPending, Option.map_eq_some_iff] at h
       obtain ⟨rb, hrb, hr⟩ := h; cases hr
       refine barrier env pend _ _ s (fun u => ?_)
-      have hIH := IH hg (PendingRun.emptyAt pend.flushAt.2) (PendingRun.emptyAt_isPauli _) rb.1 rb.2 hrb env
+      have hIH := IH hg (PendingRun.emptyAt pend.flushAt.2) (PendingRun.emptyAt_isPauli _) rb.1
+        rb.2 hrb env
       rw [PendingRun.emptyAt_flush] at hIH
       simp only [QParamPPMAST.denote, Circ.denoteP, Circ.denote]
       have h2 := hIH { u with q := fun j => u.q (j + o.eval env aenv) }
@@ -880,8 +883,10 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
         | some ry =>
           rw [hx, hy] at h; cases h
           refine barrier env pend _ _ s (fun u => ?_)
-          have hX := IHx hg.1 (PendingRun.emptyAt pend.flushAt.2) (PendingRun.emptyAt_isPauli _) rx.1 rx.2 hx env u
-          have hY := IHy hg.2 (PendingRun.emptyAt pend.flushAt.2) (PendingRun.emptyAt_isPauli _) ry.1 ry.2 hy env u
+          have hX := IHx hg.1 (PendingRun.emptyAt pend.flushAt.2) (PendingRun.emptyAt_isPauli _)
+            rx.1 rx.2 hx env u
+          have hY := IHy hg.2 (PendingRun.emptyAt pend.flushAt.2) (PendingRun.emptyAt_isPauli _)
+            ry.1 ry.2 hy env u
           rw [PendingRun.emptyAt_flush] at hX hY
           rw [show (QParamPPMAST.nop.denote env aenv u) = u from rfl] at hX hY
           simp only [QParamPPMAST.denote, Circ.denoteP, Circ.denote]
@@ -920,7 +925,7 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
           have := IH hg _ (PendingRun.emptyAt_isPauli _) rb.1 rb.2 hrb e w
           rw [PendingRun.emptyAt_flush] at this
           rw [show (QParamPPMAST.nop.denote e aenv w) = w from rfl] at this
-          simpa [Circ.denoteP] using! this) _ u
+          simpa [Circ.denoteP] using this) _ u
   | forRangeH v lo hi b IH =>
       intro hg pend _ t p' h env s
       simp only [Circ.basisSafe] at hg
@@ -938,7 +943,7 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
           have := IH hg _ (PendingRun.emptyAt_isPauli _) rb.1 rb.2 hrb e w
           rw [PendingRun.emptyAt_flush] at this
           rw [show (QParamPPMAST.nop.denote e aenv w) = w from rfl] at this
-          simpa [Circ.denoteP] using! this) _ u
+          simpa [Circ.denoteP] using this) _ u
   | forRangeDown v hi b IH =>
       intro hg pend _ t p' h env s
       simp only [Circ.basisSafe] at hg
@@ -956,7 +961,7 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
           have := IH hg _ (PendingRun.emptyAt_isPauli _) rb.1 rb.2 hrb e w
           rw [PendingRun.emptyAt_flush] at this
           rw [show (QParamPPMAST.nop.denote e aenv w) = w from rfl] at this
-          simpa [Circ.denoteP] using! this) _ u
+          simpa [Circ.denoteP] using this) _ u
 
 /-- **The transport, at the top level.**  The compiled program is not a leaf-for-leaf image of
 the circuit (the emitter gathers runs), so the proof goes through `toPPMPending_denote`. -/
@@ -970,15 +975,15 @@ theorem toQParamPPMAST_denote {aenv : ArrEnv} :
   have := @toPPMPending_denote aenv c hc PendingRun.empty PendingRun.empty_isPauli r.1 r.2 hr env s
   rw [PendingRun.empty_flush] at this
   rw [show (QParamPPMAST.nop.denote env aenv s) = s from rfl] at this
-  simpa [Circ.denoteP] using! this
+  simpa [Circ.denoteP] using this
 
 
 /-! ## §5. Anti-vacuity — the theorem above is about something, and it says something.
 
 An agreement theorem is worthless in two ways at once, and both are checked here:
 
-  * if `toQParamPPMAST` refused everything, the hypothesis would be unsatisfiable and the theorem would
-    hold of nothing;
+  * if `toQParamPPMAST` refused everything, the hypothesis would be unsatisfiable and the theorem
+    would hold of nothing;
   * if `denote` were constant, the conclusion would hold of everything.
 
 And the witness is deliberately the **measured, fed-forward** shape — `measure` then `cif` —
@@ -1025,8 +1030,8 @@ theorem toQParamPPMAST_refuses_ctrl_nonRz :
 /-! ## §6. How far this reaches — and why it stops short of the `.qppm` on disk
 
 §4 is about `toQParamPPMAST`, the first of the emitter's three passes.  The artifacts in
-`FormalRV/PPM/Examples/` are written by an emitter that applies `rotToPPM` at the leaf, and **the basis-value
-column does not survive `compileGates`.**
+`FormalRV/PPM/Examples/` are written by an emitter that applies `rotToPPM` at the leaf, and **the
+basis-value column does not survive `compileGates`.**
 
 That is a limit of the column, not a bug in the pass.  `compileGates` is right: a `CNOT` really
 is three `π/4` Pauli rotations (`cxRotsSym`, the symbolic mirror of the verified `GateDictionary`).
@@ -1038,8 +1043,8 @@ composite is basis-preserving; the three pieces it is built from are not.
 
   (a) attach the semantic column before `compileGates` — i.e. let the `.qppm` keep `gate` lines and
       treat the rotation expansion as a later, resource-only pass; or
-  (b) give `QParamPPMAST` a stabilizer/Pauli-frame semantics, in which a `π/4` rotation is meaningful,
-      and prove `compileGates` sound against that.
+  (b) give `QParamPPMAST` a stabilizer/Pauli-frame semantics, in which a `π/4` rotation is
+      meaningful, and prove `compileGates` sound against that.
 
 Option (a) is a change to what the artifact contains; (b) is a second semantics.  Neither is free,
 and the theorem below is why the question cannot be dodged. -/

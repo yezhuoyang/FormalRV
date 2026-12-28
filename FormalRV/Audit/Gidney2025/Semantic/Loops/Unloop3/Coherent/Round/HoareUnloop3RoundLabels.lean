@@ -4,16 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnlo
 /-!
 # Round row's member labels
 
-This module gives the round row's member labels `inLab` and `outLab`, as its parsed `assumes` and `ensures`
-writers write them at a member `(z, dlog)`; the forward records' positions (inside `[top, cb)` or on the saved
-band, pairwise distinct; `rec_inj`); that a member is a round `Member` (`inLab_member`); and that the round's
-output label on a member is the `ensures` label (`updRes_eq`).
+This module gives the round row's member labels `inLab` and `outLab`, as its parsed `assumes` and
+`ensures` writers write them at a member `(z, dlog)`; the forward records' positions (inside
+`[top, cb)` or on the saved band, pairwise distinct; `rec_inj`); that a member is a round `Member`
+(`inLab_member`); and that the round's output label on a member is the `ensures` label
+(`updRes_eq`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
@@ -32,7 +31,8 @@ open ReadoutGraphSupport (Meets)
 structure RdGeo (w : String → Nat) : Prop where
   hl : HLay w
   res_help2 : w "resBase" + 3 * (w "ell" + 2) ≤ w "helpBase"
-  top_ok : w "top" + w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb"
+  top_ok : w "top" + w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w +
+    HoareUnloop3RecordSource.fourthWidth w ≤ w "cb"
   band_rec : w "cb" + 2 * w "W3b" * bandWidth w ≤ w "recBase"
   dlog_ok : w "dlogBase" + 3 * (w "W3a" * w "w3") ≤ w "resBase"
 
@@ -318,26 +318,24 @@ theorem inLab_member (hp : 0 < T.pr (w "i")) (hcap : T.pr (w "i") ≤ 2 ^ (w "W3
   · rw [inLab_off T w g z d _ (off_rec w g _ (Or.inr (Or.inr (by unfold slotA; omega)))),
       inIn_ite, ite_eq_left rfl]
   · rw [low _ (by omega), inIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false,
-      ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true]
   · intro i hi; rw [low _ (by omega), inIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · intro i hi; rw [low _ (by omega), inIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · intro i hi; rw [low _ (by omega), inIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · intro t ht; rw [low _ (by omega), inIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · intro t ht; rw [low _ (by omega), inIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · intro t ht
     have hle : t < 2 * w "W3b" * bandWidth w := by
       have : w "W3b" * bandWidth w ≤ 2 * w "W3b" * bandWidth w := by
         rw [Nat.mul_assoc]; omega
       omega
     rw [inLab_off T w g z d _ (off_rec w g _ (Or.inr (Or.inl (by omega)))), inIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false,
-      ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   -- HalfB's cells
   · obtain ⟨-, -, -, -, -, -, -, e8, -, -, -, e12, -, -⟩ :=
       vb_eqs w (w "rec" / 2 ^ (uR w * w "W3b") % 2 ^ w "W3b")
@@ -353,23 +351,19 @@ theorem inLab_member (hp : 0 < T.pr (w "i")) (hcap : T.pr (w "i") ≤ 2 ^ (w "W3
   · obtain ⟨-, -, -, -, -, -, -, -, -, -, e11, -, -, -⟩ :=
       vb_eqs w (w "rec" / 2 ^ (uR w * w "W3b") % 2 ^ w "W3b")
     rw [e11, low _ (by omega), inIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true]
   · obtain ⟨e1, -, -, -, -, e6, -⟩ := vb_eqs w (w "rec" / 2 ^ (uR w * w "W3b") % 2 ^ w "W3b")
     intro i hi; rw [e6] at hi; rw [e1, low _ (by omega), inIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false,
-      ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · obtain ⟨e1, -, -, -, -, e6, -⟩ := vb_eqs w (w "rec" / 2 ^ (uR w * w "W3b") % 2 ^ w "W3b")
     intro i hi; rw [e6] at hi; rw [e1, low _ (by omega), inIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false,
-      ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · obtain ⟨-, -, e3, -, e5, -⟩ := vb_eqs w (w "rec" / 2 ^ (uR w * w "W3b") % 2 ^ w "W3b")
     intro t ht; rw [e5] at ht; rw [e3, low _ (by omega), inIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false,
-      ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · obtain ⟨-, -, -, e4, e5, -⟩ := vb_eqs w (w "rec" / 2 ^ (uR w * w "W3b") % 2 ^ w "W3b")
     intro t ht; rw [e5] at ht; rw [e4, low _ (by omega), inIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false,
-      ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, e13, e14⟩ :=
       vb_eqs w (w "rec" / 2 ^ (uR w * w "W3b") % 2 ^ w "W3b")
     have e8 := vb_ne w (w "rec" / 2 ^ (uR w * w "W3b") % 2 ^ w "W3b") "W3b" (by decide)
@@ -382,7 +376,7 @@ theorem inLab_member (hp : 0 < T.pr (w "i")) (hcap : T.pr (w "i") ≤ 2 ^ (w "W3
         ring
       omega
     rw [inLab_off T w g z d _ (off_rec w g _ (Or.inr (Or.inl (by omega)))), inIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false,
+    simp (disch := omega) only [ite_eq_left,
       ite_self]
   -- the vent's record word
   · intro b hb
@@ -396,14 +390,13 @@ theorem inLab_member (hp : 0 < T.pr (w "i")) (hcap : T.pr (w "i") ≤ 2 ^ (w "W3
   -- the window
   · intro t ht
     rw [low _ (by unfold dlogLo; omega), inIn_ite]
-    simp (disch := (unfold dlogLo; omega)) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := (unfold dlogLo; omega)) only [ite_eq_left, ite_eq_right]
     rw [testBit_window _ _ _ _ ht]
     congr 1; unfold dlogLo; omega
   -- the residue
   · intro t ht
     rw [low _ (by omega), inIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false,
-      ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
     have hx : w "W3a" - 1 - w "u2" = uR w + 2 := by unfold uR; omega
     rw [hx, new_eq T w (uR w) d hj hp hcap]
     have hu : uR w + 1 = w "W3a" - 2 - w "u2" := by unfold uR; omega
@@ -424,7 +417,7 @@ theorem updRes_eq (q : Nat) (hq : q < w "dim") :
   by_cases hr : w "resBase" + 1 ≤ q ∧ q < w "resBase" + 1 + 3 * RWn w ∧
       (q - (w "resBase" + 1)) % 3 = 0
   · rw [ite_eq_left hr, outLab_off T w g z d q (off_rec w g q (Or.inl (by omega))), outIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self, uR]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, uR]
   rw [ite_eq_right hr]
   by_cases hrec : ∃ t, t < recNN w ∧ recPosW w t = q
   · obtain ⟨t, ht, rfl⟩ := hrec
@@ -436,8 +429,7 @@ theorem updRes_eq (q : Nat) (hq : q < w "dim") :
   rw [ite_eq_right c1, ite_eq_right c1]
   by_cases cb : w "cb" ≤ q ∧ q < w "cb" + 2 * w "W3b" * bandWidth w
   · rw [ite_eq_left cb]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false,
-      ite_self]
+    simp (disch := omega) only [ite_eq_right]
   rw [ite_eq_right cb]
   by_cases c2 : q = flag w
   · rw [ite_eq_left c2, ite_eq_left c2]

@@ -4,23 +4,20 @@ import FormalRV.QParamSpec.QParam.QParamCtxCongr
 /-!
 # The `lookup` row as a reduction to the `unaryQROMCoh` row
 
-This module reduces the `lookup` program row of `Lookup.prog` to the row of the gadget `unaryQROMCoh`,
-generically in the layout, `d`, `W`, `dim`, the table, the `DefEnv` and the fuel: `lookup`'s body is `X(ctlW)`
-followed by one call to `unaryQROMCoh` at `cb = ctlW + 1`, and the two specs differ only in the control ket and
-the table offset. `lookup_row_of_coh_row` proves the implication for every channel `C`,
-`lookup_row_of_coh_row_of_offsets` states it at general offsets, and
-`lookup_row_of_coh_row_hypotheses_are_satisfiable` and `lookup_row_at_d1` check it at `d = 1`
-against `lkupC_split`. The control `ctl_flip_is_observable` shows that the `X(ctlW)` prefix matters, and §8
-relates the `unaryQROMCoh` context to the `unaryQROMSegCoh` one.
+This module reduces the `lookup` program row of `Lookup.prog` to the row of the gadget
+`unaryQROMCoh`, generically in the layout, `d`, `W`, `dim`, the table, the `DefEnv` and the fuel:
+`lookup`'s body is `X(ctlW)` followed by one call to `unaryQROMCoh` at `cb = ctlW + 1`, and the two
+specs differ only in the control ket and the table offset. `lookup_row_of_coh_row` proves the
+implication for every channel `C`, `lookup_row_of_coh_row_of_offsets` states it at general offsets,
+and `lookup_row_of_coh_row_hypotheses_are_satisfiable` and `lookup_row_at_d1` check it at `d = 1`
+against `lkupC_split`. The control `ctl_flip_is_observable` shows that the `X(ctlW)` prefix matters,
+and §8 relates the `unaryQROMCoh` context to the `unaryQROMSegCoh` one.
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.unusedSimpArgs false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 100000
 
 namespace FormalRV.Examples.Lookup.LookupGeneric
 
@@ -284,7 +281,7 @@ theorem xorE_agree (de : DefEnv) (f : Nat) (c : Ctx)
             (SExpr.var "k"))) := by
     simp only [SExpr.evalF]
     rw [ht, hb, zero_add, zero_add]
-  simp only [xorEL, xorECoh, List.map_cons, List.map_nil, hidx]
+  simp only [List.map_cons, List.map_nil, hidx]
 
 /-- the same at a symbolic fuel — one unit of fuel is genuinely needed, and that is the `.app`
     arm's, not a technicality: at fuel `0` `xorLow(…)` evaluates to `0` on both sides and the
@@ -465,7 +462,7 @@ theorem ctl_flip_is_observable (g : ℕ → ℂ) (hg : g 0 ≠ 0) : cohInL 0 g �
     rw [hsplit, ← Matrix.mul_assoc, projFT, Matrix.zero_mul]
   have e := inVecL_jy0_entry g
   rw [hz] at e
-  exact hg (by simpa using! e.symm)
+  exact hg (by simpa using e.symm)
 
 theorem ctl_flip_is_observable_witness : cohInL 0 (fun _ => 1) ≠ inVecL 0 (fun _ => 1) :=
   ctl_flip_is_observable _ one_ne_zero
@@ -490,7 +487,8 @@ proves that difference is exactly a `Ctx.withVar "u"`, by `rfl`.  Transporting a
     `c₁.lookupVar = c₂.lookupVar` (and the same `arrs`/`amps`/`regs`/`rbase`)
       ⟹ `SExpr.evalF de f c₁ e = SExpr.evalF de f c₂ e`
 
-which **does not exist in this tree**.  `FormalRV.QParamSpec.QParamSpec.CtxCongr.lookupVar_withVar_self` below shows the hypothesis of that
+which **does not exist in this tree**.
+`FormalRV.QParamSpec.QParamSpec.CtxCongr.lookupVar_withVar_self` below shows the hypothesis of that
 congruence is available at the point it is needed (re-binding `u` to the value it already carries
 does not change a single lookup), so the missing piece is precisely the induction over `SExpr` —
 mutual and fuel-recursive — and nothing beyond it.  ⇒ one lemma, not a second circuit proof. -/

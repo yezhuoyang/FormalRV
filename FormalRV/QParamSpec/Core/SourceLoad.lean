@@ -3,10 +3,11 @@ import FormalRV.QParamSpec.Core.ProgramSource
 /-!
 # Program path resolution and source loading
 
-This module turns a `.prog` path into the string a parser sees, for both the program rail (`prog_def`,
-`prog_env` and `spec_def` over `Parser.lean`) and the spec rail (`qparmspec_def` over
+This module turns a `.prog` path into the string a parser sees, for both the program rail
+(`prog_def`, `prog_env` and `spec_def` over `Parser.lean`) and the spec rail (`qparmspec_def` over
 `QParamParser.lean`). `resolveProgPath` resolves a path, `expandUses` expands `use` inclusions, and
-`loadProg` combines them. It depends only on `IO` and `String`, so `use` means the same on both rails.
+`loadProg` combines them. It depends only on `IO` and `String`, so `use` means the same on both
+rails.
 -/
 
 namespace FormalRV.QParamSpec.Core.SourceLoad
@@ -65,10 +66,12 @@ partial def expandUses (fuel : Nat) (seen : List String) (p : String) : IO Strin
   -- the using file's directory, with its trailing separator, or "" when `p` has no directory part
   let cs := p.toList
   let dir : String :=
-    (String.ofList (cs.take (cs.length - (cs.reverse.takeWhile (fun c => c != '/' && c != '\\')).length)))
+    (String.ofList (cs.take (cs.length -
+      (cs.reverse.takeWhile (fun c => c != '/' && c != '\\')).length)))
   let lines := src.splitOn "\n"
   let isUse (l : String) : Bool := l.trimAscii.copy.startsWith "use "
-  let targets := (lines.filter isUse).map (fun l => (String.ofList (l.trimAscii.copy.toList.drop 4)).trimAscii.copy)
+  let targets := (lines.filter isUse).map
+    (fun l => (String.ofList (l.trimAscii.copy.toList.drop 4)).trimAscii.copy)
   let mut acc : String := ""
   for t in targets do
     -- sibling-relative first (what the corpus writes), then repo-root-relative

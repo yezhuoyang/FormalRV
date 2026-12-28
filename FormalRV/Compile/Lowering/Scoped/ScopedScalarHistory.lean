@@ -3,11 +3,11 @@ import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveRecordCorrect
 /-!
 # Scalar measurement rows of a scoped body prefix
 
-This module bridges common recursive lowering to retained loop-family rows: a scalar body prefix has one
-origin-tagged row per possible measurement (`encode`, `rows`), and exact scoped histories recover each row's
-actual outcome without losing duplicate writes or skipped guards (`decode`, `decode_encode`, `generated`).
-`sequence_prefix`, `guard_prefix`, `control_prefix` and `recursive_prefix` build the prefix through each
-lowering form.
+This module bridges common recursive lowering to retained loop-family rows: a scalar body prefix has
+one origin-tagged row per possible measurement (`encode`, `rows`), and exact scoped histories
+recover each row's actual outcome without losing duplicate writes or skipped guards (`decode`,
+`decode_encode`, `generated`). `sequence_prefix`, `guard_prefix`, `control_prefix` and
+`recursive_prefix` build the prefix through each lowering form.
 -/
 
 namespace FormalRV.Compile.ScopedScalarHistory

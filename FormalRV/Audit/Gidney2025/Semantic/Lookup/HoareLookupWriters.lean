@@ -7,19 +7,18 @@ import FormalRV.QParamSpec.QParam.QParamCtxCongr
 /-!
 # Writers of the coherent lookup source row
 
-This module interprets the coherent lookup's actual source writers using the maintained ANF evaluator. At
-spectator scope the family is `Σ z < 2^dim . Σ addr < 2^a . Σ y < 2^W . α(z + 2^dim*(addr + 2^a*y))`:
-the register word `z` on every wire outside the record band (`spect`, the two slices written first), the
-three bands overwriting it (`label`), the record band clean on entry (`labelIn`) and unnamed on exit.
-`layout_of_requires` and `requires_of_layout` relate the source guard to the caller geometry `Layout`,
-and `writers_value`, `family_vector` and `family_density` evaluate the writers and the family. A
-coherent parent presents its entangled superposition to this row; a per-basis consumer reads cells off it
-one basis input at a time, the input's own bits being its spectator word.
+This module interprets the coherent lookup's actual source writers using the maintained ANF
+evaluator. At spectator scope the family is
+`Σ z < 2^dim . Σ addr < 2^a . Σ y < 2^W . α(z + 2^dim*(addr + 2^a*y))`: the register word `z` on
+every wire outside the record band (`spect`, the two slices written first), the three bands
+overwriting it (`label`), the record band clean on entry (`labelIn`) and unnamed on exit.
+`layout_of_requires` and `requires_of_layout` relate the source guard to the caller geometry
+`Layout`, and `writers_value`, `family_vector` and `family_density` evaluate the writers and the
+family. A coherent parent presents its entangled superposition to this row; a per-basis consumer
+reads cells off it one basis input at a time, the input's own bits being its spectator word.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 12000
 
 namespace FormalRV.Audit.Gidney2025.HoareLookupWriters
 
@@ -56,7 +55,7 @@ theorem Values.with_sums {c : Ctx} {v : String → Nat} (h : Values c v) (z a y 
   have ha : name ≠ "addr" := by intro he; subst name; simp [names] at hn
   have hy : name ≠ "y" := by intro he; subst name; simp [names] at hn
   simpa [Ctx.withVar, Ctx.lookupVar, hz, ha, hy, Ne.symm hz, Ne.symm ha, Ne.symm hy]
-    using! h name hn
+    using h name hn
 
 theorem Values.bind {c : Ctx} {v : String → Nat} (h : Values c v) (z a y : Nat) :
     Values (((c.withVar "z" (z : ℂ)).withVar "addr" (a : ℂ)).withVar "y" (y : ℂ)) v :=
@@ -133,7 +132,7 @@ theorem state_address (v : String → Nat) (h : Layout v) (a y j : Nat) (hj : j 
     have := Nat.mul_lt_mul_of_pos_left hi h.stride_pos
     have := h.data_address
     omega)]
-  simpa only [Nat.one_mul] using! writeBits_stride_at (v "addrBase") 1 a (by omega)
+  simpa only [Nat.one_mul] using writeBits_stride_at (v "addrBase") 1 a (by omega)
     (v "a") (fun _ ↦ false) j hj
 
 theorem state_position (v : String → Nat) (h : Layout v) (a y j : Nat) (hj : j < v "W") :
@@ -144,7 +143,7 @@ theorem state_off (v : String → Nat) (a y q : Nat)
     (hp : ∀ j < v "W", q ≠ v "posBase" + v "posStride" * j)
     (ha : ∀ j < v "a", q ≠ v "addrBase" + j) : state v a y q = false := by
   rw [state, writeBits_stride_off _ _ _ _ _ _ hp,
-    writeBits_stride_off _ _ _ _ _ _ (by simpa only [Nat.one_mul] using! ha)]
+    writeBits_stride_off _ _ _ _ _ _ (by simpa only [Nat.one_mul] using ha)]
 
 theorem state_above (v : String → Nat) (h : Layout v) (a y q : Nat)
     (hq : v "ppBase" ≤ q) : state v a y q = false := by
@@ -235,7 +234,7 @@ theorem label_address (v : String → Nat) (h : Layout v) (z addr y j : Nat) (hj
       have := Nat.mul_lt_mul_of_pos_left hi h.stride_pos
       have := h.data_address
       omega)]
-  simpa only [Nat.one_mul] using! writeBits_stride_at (v "addrBase") 1 addr (by omega)
+  simpa only [Nat.one_mul] using writeBits_stride_at (v "addrBase") 1 addr (by omega)
     (v "a") (spect v z) j hj
 
 theorem label_off (v : String → Nat) (z addr y q : Nat)
@@ -244,7 +243,7 @@ theorem label_off (v : String → Nat) (z addr y q : Nat)
     (ha : ∀ j < v "a", q ≠ v "addrBase" + j) : label v z addr y q = spect v z q := by
   rw [label, clearBand_notMem _ _ _ (fun hm ↦ hpp ((mem_stride1 _ _ _).mp hm)),
     writeBits_stride_off _ _ _ _ _ _ hp,
-    writeBits_stride_off _ _ _ _ _ _ (by simpa only [Nat.one_mul] using! ha)]
+    writeBits_stride_off _ _ _ _ _ _ (by simpa only [Nat.one_mul] using ha)]
 
 theorem labelIn_rec (v : String → Nat) (z addr y j : Nat) (hj : j < records v) :
     labelIn v z addr y (v "cb" + j) = false :=
@@ -319,8 +318,8 @@ theorem band_values (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (h : Layout v) :
     (Band.range .q (.var "addrBase") (.add (.var "addrBase") (.var "a"))).wires gDefs F c =
       strideWires (v "addrBase") 1 (v "a") ∧
-    FormalRV.Examples.Lookup.posBand.wires gDefs F c = strideWires (v "posBase") (v "posStride") (v "W") ∧
-    (Band.range .q (.var "ppBase") (.add (.var "ppBase")
+    FormalRV.Examples.Lookup.posBand.wires gDefs F c = strideWires (v "posBase") (v "posStride")
+    (v "W") ∧ (Band.range .q (.var "ppBase") (.add (.var "ppBase")
       (.pow (.lit 2) (.var "a")))).wires gDefs F c =
       strideWires (v "ppBase") 1 (2 ^ v "a") ∧
     lpRecordBand.wires gDefs F c = strideWires (v "cb") 1 (records v) ∧
@@ -332,7 +331,7 @@ theorem band_values (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (evalF_lit_any _ _ _ _) (vv _ (by simp [names]))
   have vr := recEnd_value F c v hv
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa only [Nat.add_sub_cancel_left] using! wires_range_q gDefs F c _ _
+  · simpa only [Nat.add_sub_cancel_left] using wires_range_q gDefs F c _ _
       (v "addrBase") (v "addrBase" + v "a") (vv _ (by simp [names]))
       (evalF_add_nat _ _ _ _ _ _ _ (vv _ (by simp [names])) (vv _ (by simp [names])))
   · rw [FormalRV.Examples.Lookup.posBand, wires_strided_q gDefs F c _ _ _ (v "posBase")
@@ -341,12 +340,12 @@ theorem band_values (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
         (evalF_mul_nat _ _ _ _ _ _ _ (vv _ (by simp [names])) (vv _ (by simp [names]))))
       (vv _ (by simp [names])) h.stride_pos, Nat.add_sub_cancel_left,
       stride_cells _ _ h.stride_pos]
-  · simpa only [Nat.add_sub_cancel_left] using! wires_range_q gDefs F c _ _
+  · simpa only [Nat.add_sub_cancel_left] using wires_range_q gDefs F c _ _
       (v "ppBase") (v "ppBase" + 2 ^ v "a") (vv _ (by simp [names]))
       (evalF_add_nat _ _ _ _ _ _ _ (vv _ (by simp [names])) vp)
-  · simpa only [lpRecordBand, Nat.add_sub_cancel_left] using! wires_range_q gDefs F c
+  · simpa only [lpRecordBand, Nat.add_sub_cancel_left] using wires_range_q gDefs F c
       (.var "cb") lpRecEnd (v "cb") (recEnd v) (vv _ (by simp [names])) vr
-  · simpa only [Nat.sub_zero] using! wires_range_q gDefs F c (.lit 0) (.var "cb") 0 (v "cb")
+  · simpa only [Nat.sub_zero] using wires_range_q gDefs F c (.lit 0) (.var "cb") 0 (v "cb")
       (evalF_lit_any _ _ _ _) (vv _ (by simp [names]))
   · exact wires_range_q gDefs F c lpRecEnd (.var "dim") (recEnd v) (v "dim") vr
       (vv _ (by simp [names]))
@@ -365,14 +364,15 @@ theorem writers_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     simp only [lpSpect, lpSpectLo, lpSpectHi, basisOf, hLo, hHi, evalF_var_any, hz,
       toN_natCast, valN_toN hsh, spect, Nat.shiftRight_eq_div_pow]
   have hb (X : SExpr) (x : Nat) (hx : SExpr.evalF gDefs F c X = (x : ℂ)) :
-      basisOf gDefs F c (((lpSpect.tensor lpAddrW).tensor (.ketE X FormalRV.Examples.Lookup.posBand)).tensor lpPPW)
+      basisOf gDefs F c (((lpSpect.tensor lpAddrW).tensor
+      (.ketE X FormalRV.Examples.Lookup.posBand)).tensor lpPPW)
         (fun _ ↦ false) = label v z addr x := by
     simp only [basisOf, lpAddrW, lpPPW, hA, hP, hZ, evalF_var_any, ha, toN_natCast, hx, hs,
       label, clearBand]
   constructor
   · change basisOf _ _ _ (.ketConst false lpRecordBand)
-      (basisOf _ _ _ (((lpSpect.tensor lpAddrW).tensor (.ketE (.var "y") FormalRV.Examples.Lookup.posBand)).tensor
-        lpPPW) _) = _
+      (basisOf _ _ _ (((lpSpect.tensor lpAddrW).tensor
+      (.ketE (.var "y") FormalRV.Examples.Lookup.posBand)).tensor lpPPW) _) = _
     rw [hb _ y (valN_var _ _ _ _ _ hy)]
     simp only [basisOf, hR, labelIn, clearBand]
   · exact hb _ out ho
@@ -446,19 +446,19 @@ theorem encode_injective (v : String → Nat) (p q : Index) (hp : p ∈ indices 
   have h1 : p.1 = q.1 := by
     have := congrArg (· % 2 ^ v "dim") h
     simpa [encode, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1]
-      using! this
+      using this
   have h2 : p.2.1 + 2 ^ v "a" * p.2.2 = q.2.1 + 2 ^ v "a" * q.2.2 := by
     have := congrArg (· / 2 ^ v "dim") h
     simpa [encode, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt hp.1,
-      Nat.div_eq_of_lt hq.1] using! this
+      Nat.div_eq_of_lt hq.1] using this
   have h21 : p.2.1 = q.2.1 := by
     have := congrArg (· % 2 ^ v "a") h2
     simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.2.1, Nat.mod_eq_of_lt hq.2.1]
-      using! this
+      using this
   have h22 : p.2.2 = q.2.2 := by
     have := congrArg (· / 2 ^ v "a") h2
     simpa [Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt hp.2.1,
-      Nat.div_eq_of_lt hq.2.1] using! this
+      Nat.div_eq_of_lt hq.2.1] using this
   exact Prod.ext h1 (Prod.ext h21 h22)
 
 theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
@@ -473,13 +473,13 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
   apply Finset.sum_congr rfl
   intro z _
   have ha : (c.withVar "z" (z : ℂ)).lookupVar "a" = (v "a" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "a" (by simp [names])
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "a" (by simp [names])
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "a") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ ha))]
   apply Finset.sum_congr rfl
   intro a _
   have hW : ((c.withVar "z" (z : ℂ)).withVar "addr" (a : ℂ)).lookupVar "W" = (v "W" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "W" (by simp [names])
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "W" (by simp [names])
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "W") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hW))]
   apply Finset.sum_congr rfl

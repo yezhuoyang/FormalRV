@@ -251,8 +251,9 @@ theorem mx_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx)
       (k : Nat) (hk : k < v "ell" + 1) : f (v "helpBase" + (3 * k + 2)) = false := by
     have hh := hf _ (List.mem_append_left _ (List.mem_append_left _
       (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
-        ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))))
-    simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using! hh
+        ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr
+        ⟨k, hk, rfl⟩))))))
+    simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hh
   have records (f : Nat → Bool) (hf : ∀ p ∈ L ++ recSub v, f p.1 = p.2)
       (k : Nat) (hk : k < v "ell") : f (release v + k) = false :=
     hf _ (List.mem_append_right _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩))
@@ -287,14 +288,14 @@ theorem mx_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx)
       ∀ p ∈ L, addAct (v "helpBase") (v "ell" - 1) f p.1 = p.2 := by
     have hc (k : Nat) (hk : k ≤ (v "ell" - 1) + 1) :
         f (v "helpBase" + 3 * k + 2) = false := by
-      simpa only [Nat.add_assoc] using! carry f hf k (by omega)
+      simpa only [Nat.add_assoc] using carry f hf k (by omega)
     intro p hp
     have hf' := hf p (List.mem_append_left _ hp)
     simp only [L, carryZ, flagC, recAB, recFix, flag, fixup,
       List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       mem_zeroBandCells, List.mem_singleton] at hp
     rcases hp with (((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) | hpe
-    · simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using!
+    · simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
         final_carry (v "helpBase") (v "ell" - 1) f hc k (by omega)
     all_goals try have he := hExtra _ hpe; dsimp only [fixup] at he
     all_goals
@@ -389,7 +390,8 @@ theorem mx_lookup_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx) (v : 
       · rcases List.mem_append.mp hp' with hcore | hpe
         · exfalso
           simp only [carryZ, flagC, recAB, recFix, flag, fixup, List.mem_append,
-            FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hcore
+            FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
+            List.mem_singleton] at hcore
           rcases hcore with (((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) <;>
             dsimp only at hpp' <;> omega
         · exact hExtraPP p hpe hpp'.1 hpp'.2
@@ -400,7 +402,8 @@ theorem mx_lookup_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx) (v : 
     left
     simp only [L, carryZ, flagC, recAB, recFix, recSub, flag, fixup,
       List.mem_append,
-      FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hp'
+      FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
+        List.mem_singleton] at hp'
     rcases hp' with ((((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) | hpe) | ⟨k, hk, rfl⟩
     all_goals try have he := hExtra _ hpe; dsimp only [fixup] at he
     all_goals
@@ -414,7 +417,8 @@ theorem mx_lookup_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx) (v : 
     have := bounds q hq
     simp only [L, carryZ, flagC, recAB, recFix, recSub, flag, fixup,
       List.mem_append,
-      FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hp'
+      FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
+        List.mem_singleton] at hp'
     rcases hp' with ((((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) | hpe) | ⟨k, hk, rfl⟩
     all_goals try have he := hExtra _ hpe; dsimp only [fixup] at he
     all_goals try dsimp only
@@ -471,10 +475,10 @@ theorem mx_lookup_subtraction_addback_clean (F : Nat) (c : Ctx) (v : String → 
     satCells (v "dim") (carryZ v ++ flagC v ++ recAB v ++ recFix v)
       (c_eval (.useq (lookupCmd v aenv (v "tOff") (v "cb")) (subCmd v))
         (superOf (v "dim") S a lab)) := by
-  simpa only [List.append_nil] using!
+  simpa only [List.append_nil] using
     mx_lookup_subtraction_addback_clean_with_cells F c v h hv [] (by simp) (by simp) aenv ht
       S a lab
-      hpp hrec (by simpa only [List.append_nil] using! hin) lookupRow subRow
+      hpp hrec (by simpa only [List.append_nil] using hin) lookupRow subRow
 
 #verify_clean mx_lookup_subtraction_addback_clean
 
@@ -561,7 +565,8 @@ theorem addback_on_readout_matrix (F : Nat) (c : Ctx) (v : String → Nat) (h : 
     have carr (z : Bool) (k : Nat) (hk : k < v "ell" + 1) :
         f' z (v "helpBase" + (3 * k + 2)) = false := by
       have hs := hf z _ (List.mem_append_left _ (List.mem_append_left _
-        (List.mem_append_left _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
+        (List.mem_append_left _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _
+        _ _).mpr ⟨k, hk, rfl⟩))))
       simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using! hs
     have flag0 (z : Bool) : f' z (flag v) = false :=
       hf z _ (List.mem_append_left _ (List.mem_append_left _
@@ -810,16 +815,16 @@ theorem flag_dance_pair (v : String → Nat) (h : Layout v) (f g : Nat → Bool)
       cell _ _ hfix hflag, cell _ _ hsaved hflag,
       cell _ _ hflag hnext, cell _ _ hnext hflag,
       cifKappa, cifSem, hfm, hgm, hff, hgf, hfr, hgr, hf, hg,
-      update_apply, hfn, hfn.symm, hfm', hfm'.symm, hfs, hfs.symm,
-      hns, hns.symm, hnm, hnm.symm, c_eval_smul, c_eval_zero,
-      update_update, update_self, ↓reduceIte, Bool.false_eq_true, Bool.true_eq_false,
+      update_apply, hfn, hfn.symm, hfs.symm,
+      c_eval_zero,
+      update_update, ↓reduceIte, Bool.false_eq_true, Bool.true_eq_false,
       Bool.not_false, Bool.not_true, Bool.false_xor, Bool.true_xor,
-      one_smul, zero_smul, mul_one, ite_true, ite_false]
+      one_smul, zero_smul]
 
   all_goals
     congr 1 <;> funext q <;>
       by_cases hq : q = flag v <;> by_cases hn : q = fixup v + 1 <;>
-        simp_all [update_apply]
+        simp_all
 
 #verify_clean flag_dance_pair
 

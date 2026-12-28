@@ -7,10 +7,11 @@ import FormalRV.Core.ControlCompile
 
 `Circ.toGate?` targets the reversible fragment `X`/`CX`/`CCX` and refuses `H`, `Rz`, `measure` and
 `cif`; this module lowers `Circ` into `BaseCom` instead (`Circ.toBaseCom`), whose `Com.meas` is
-measurement with classical branching. `Circ.comReady` is the accepted fragment (no un-inlined `call`,
-unresolved `inv` or `prim`), and `Circ.toBaseCom_of_parBody` and `Circ.toBaseCom_isSome_of_parBody`
-cover parallel bodies. The target gates are noncomputable (`BaseUCom.H`, `X`, `Rz`, `CNOT` and
-`Gate.toUCom` carry real angles), so the lowering cannot be evaluated and is reasoned about by proof.
+measurement with classical branching. `Circ.comReady` is the accepted fragment (no un-inlined
+`call`, unresolved `inv` or `prim`), and `Circ.toBaseCom_of_parBody` and
+`Circ.toBaseCom_isSome_of_parBody` cover parallel bodies. The target gates are noncomputable
+(`BaseUCom.H`, `X`, `Rz`, `CNOT` and `Gate.toUCom` carry real angles), so the lowering cannot be
+evaluated and is reasoned about by proof.
 
 ## The classical-record convention
 
@@ -18,8 +19,8 @@ cover parallel bodies. The target gates are noncomputable (`BaseUCom.H`, `X`, `R
 `Com.meas q (X c) cskip`, which flips record wire `c` on outcome 1, and `cif c body` lowers to
 `Com.meas c body cskip`, which runs `body` exactly when record `c` reads 1; neither record index is
 shifted by the `embed` offset, as in `Circ.runAt`. The flip writes `c XOR outcome`, so it is an
-assignment only under two disciplines: records start at `|0⟩`, a precondition on the input state that
-the lowering cannot enforce, and each slot is written at most once, which `checkFile` in
+assignment only under two disciplines: records start at `|0⟩`, a precondition on the input state
+that the lowering cannot enforce, and each slot is written at most once, which `checkFile` in
 `FormalRV/QParamSpec/Parser.lean` enforces.
 -/
 
@@ -115,13 +116,14 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
   -- Controlled phase — this arm must precede the general `.ctrl` arm below.
   --
   -- `Circ.CZ a b = .ctrl a (.Rz b 0)` and `Circ.cphase a b k = .ctrl a (.Rz b k)`
-  -- (`Circ.CZ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`/204).  The general `.ctrl` arm routes its body through
-  -- `toGate?`, which is `none` on `.Rz` (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) because `Gate` is
-  -- `{I,X,CX,CCX,seq}` with no Z.  So before this arm existed, every controlled
-  -- phase in the language lowered to `none` -- and since `toBaseCom!` is
-  -- `.getD Com.cskip`, any weld through it over a program containing a `CZ` was a
-  -- true theorem about the identity.  That is the paper's own `maskedPhaseFlips`
-  -- (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`) and therefore `phaseupPP`.
+  -- (`Circ.CZ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`/204).  The general `.ctrl` arm
+  -- routes its body through `toGate?`, which is `none` on `.Rz`
+  -- (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) because `Gate` is `{I,X,CX,CCX,seq}` with
+  -- no Z.  So before this arm existed, every controlled phase in the language lowered to `none` --
+  -- and since `toBaseCom!` is `.getD Com.cskip`, any weld through it over a program containing a
+  -- `CZ` was a true theorem about the identity.  That is the paper's own `maskedPhaseFlips`
+  -- (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`) and therefore
+  -- `phaseupPP`.
   --
   -- The emitted term is definitionally `FormalRV.Framework.BaseUCom.controlled_Rz`
   -- (`controlled_Rz` in `FormalRV/QPE/QPE.lean`) at the same arguments, so the link to the proved
@@ -196,7 +198,8 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
 
 /-- An admitted record-parity body (`Circ.parBody`) lowers, at every environment and offset, to one
     unitary leaf. -/
-theorem Circ.toBaseCom_of_parBody (aenv : ArrEnv) (dim : Nat) {b : Circ} (hb : Circ.parBody b = true)
+theorem Circ.toBaseCom_of_parBody (aenv : ArrEnv) (dim : Nat) {b : Circ}
+    (hb : Circ.parBody b = true)
     (env : VarEnv) (off : Nat) : ∃ U, b.toBaseCom aenv dim env off = some (Com.embedU U) := by
   match b, hb with
   | .X _, _ => exact ⟨_, rfl⟩

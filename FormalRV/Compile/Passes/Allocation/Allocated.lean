@@ -3,7 +3,8 @@ import FormalRV.Compile.Passes.Allocation.Resolved
 /-!
 # S7 — allocation, VQECᴿ → QEC, as inference rules
 
-Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.4.  OCaml twin: `compiler/lib/qppm_to_qec/lower_alloc.ml`.
+Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.4.  OCaml twin:
+`compiler/lib/qppm_to_qec/lower_alloc.ml`.
 
 Allocation is L5's storage half.  It lays every template instance out at the cursors, advances
 them, lays a loop's trips at a pitch, reserves a callee's summary, and prints each read as the
@@ -31,7 +32,8 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Compile.Passes.QecSemantics (surgeryBlock parentBlocks Env)
 open FormalRV.Compile.PreparationExecution (arity)
-open FormalRV.Compile.Passes.Layout (Entry PEntry Cursors Protocol RecInfo callSubst callActuals readoutBlock
+open FormalRV.Compile.Passes.Layout
+  (Entry PEntry Cursors Protocol RecInfo callSubst callActuals readoutBlock
   prepStmt reserved)
 open FormalRV.Compile.Passes.Resolve (Def PDef DEntry DPEntry RExport ROperand RRead RLeaf RProg
   Live)
@@ -91,13 +93,14 @@ def toSel (I : Interp) : RRead → CSel
 
 /-- The names the live bindings mention, as `Lays` keeps them. -/
 def liveFV (I : Interp) (live : Live) : List String :=
-  (live.1.map (toEntry I)).flatMap Entry.freeVars ++ (live.2.map (toPEntry I)).flatMap PEntry.freeVars
+  (live.1.map (toEntry I)).flatMap Entry.freeVars ++ (live.2.map (toPEntry I)).flatMap
+    PEntry.freeVars
 
 /-! ## §2. Summaries -/
 
 /-- What a caller's allocation knows of a gadget: its source formals, the cursors its body ends
-at (from zero) and its block counter there, its own interpretation, the binders of the families it exports, and a recursive
-gadget's recurrence. -/
+at (from zero) and its block counter there, its own interpretation, the binders of the families it
+exports, and a recursive gadget's recurrence. -/
 structure ASum where
   params : List String
   finish : Cursors
@@ -168,7 +171,8 @@ inductive Allocates : AState → RProg → Prog → AState → Prop where
       (hwidth₁ : ∀ env : Env, env.eval width₁ = π.rounds *
         ((parentBlocks (env.target [c, Layout.ancillaFactor Γ.cur.logical .z])).length * nchecks))
       (hwidth₂ : ∀ env : Env, env.eval width₂ = π.rounds *
-        ((parentBlocks (env.target (Layout.ancillaFactor Γ.cur.logical .x :: ts))).length * nchecks))
+        ((parentBlocks (env.target (Layout.ancillaFactor Γ.cur.logical .x :: ts))).length *
+        nchecks))
       (hreserve₁ : ∀ env : Env, env.eval width₁ ≤ env.eval reserve₁)
       (hreserve₂ : ∀ env : Env, env.eval width₂ ≤ env.eval reserve₂)
       (hw : π.readout .z = some w) (hw0 : 0 < w) :
@@ -252,7 +256,8 @@ inductive Allocates : AState → RProg → Prog → AState → Prop where
   | prepare {Γ : AState} {sp : FormalRV.QParamPPM.MagicSpecies} {slot : IdxExpr} {l : Nat}
       (hprep : I.prep l = Γ.cur.logical) :
       Allocates Γ (.leaf (.prepare sp slot l))
-        (.seq (.stmt (.alloc .logical (Γ.cur.prepBand sp))) (.stmt (prepStmt sp (Γ.cur.prepBand sp))))
+        (.seq (.stmt (.alloc .logical (Γ.cur.prepBand sp)))
+        (.stmt (prepStmt sp (Γ.cur.prepBand sp))))
         ⟨{ Γ.cur with logical := .add Γ.cur.logical (.lit (arity sp)) }, Γ.blk⟩
   /-- A-Call: the callee's widths at the actuals; the site records the caller's cursors. -/
   | call {Γ : AState} {g : String} {args : List IdxExpr} {δ : IdxExpr} {k : Nat} {sg : ASum}

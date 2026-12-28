@@ -4,12 +4,11 @@ import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneApproxScatter
 # The lane approximate row's `requires` at its callees
 
 The tail's `requires` at its call context from `gApproxModexpL`'s (`a_trowL`), and the caller's
-facts the transports use (`a_factsL`), as Gidney2025's `a_trow` and `a_facts` read `gApproxModexp`'s.
+facts the transports use (`a_factsL`), as Gidney2025's `a_trow` and `a_facts` read
+`gApproxModexp`'s.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
@@ -123,7 +122,8 @@ theorem a_trowL (TT : Tables) (hT : TT.At c) (hF : 2 * u "P" + u "W1" + u "w1" +
       (.var "w1")) (.var "w1")) (.mul (.lit 2) (.var "D"))) (.lit 2))) =
       ((u "W1" * HoareLoop1LookupContract.recordStride u : Nat) : ℂ) :=
     evalF_mul_nat _ _ _ _ _ _ _ (V "W1" (by decide) _) (valN_sub _ _ _ _ _ _ _
-      (evalF_add_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (L 2) vw1) vw1 h1.le)
+      (evalF_add_nat _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (L 2) vw1) vw1 h1.le)
         (evalF_mul_nat _ _ _ _ _ _ _ (L 2) (V "D" (by decide) _))) (L 2) (by omega))
   have T2 : SExpr.evalF gDefs FL (ct c u) (.mul (.var "W1") (.sub (.sub (.add (.pow (.lit 2)
       (.fdiv (.var "w1") (.lit 2))) (.pow (.lit 2) (.sub (.var "w1") (.fdiv (.var "w1")
@@ -152,7 +152,8 @@ theorem a_trowL (TT : Tables) (hT : TT.At c) (hF : 2 * u "P" + u "W1" + u "w1" +
     obtain ⟨G, hG⟩ : ∃ G, FL = G + 2 * u "P" + u "W1" + u "w1" + 10 :=
       ⟨FL - (2 * u "P" + u "W1" + u "w1" + 10), by omega⟩
     rw [hG]
-    exact holds_lt _ _ _ _ _ _ _ (HoareDlogAfter.dlogAfter_app_value (u "P") G ((ct c u).withVar "y" (k : ℂ)) (.var "P")
+    exact holds_lt _ _ _ _ _ _ _
+      (HoareDlogAfter.dlogAfter_app_value (u "P") G ((ct c u).withVar "y" (k : ℂ)) (.var "P")
       (.var "y") (u "P") (u "mx") (u "D") (u "w1") (u "W1") k TT hT
       (hky "P" (by decide) (by decide))
       (hky "mx" (by decide) (by decide)) (hky "D" (by decide) (by decide))

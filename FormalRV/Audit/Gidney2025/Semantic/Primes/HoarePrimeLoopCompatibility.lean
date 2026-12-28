@@ -5,16 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeAdmission
 /-!
 # The prime loop's reduction/exponentiation compatibility law
 
-This module discharges the prime loop's parsed reduction/exponentiation compatibility law. The recurrence
-meanings are proved independently and joined at the source boundary: `source_compatibility` shows that the
-nested source expressions agree at every admitted input exponent, and `compatibility_of_top` discharges the
-caller clause `compatibilityClause` from the canonical top guard, which states the clause itself in its
-per-prime conjunct.
+This module discharges the prime loop's parsed reduction/exponentiation compatibility law. The
+recurrence meanings are proved independently and joined at the source boundary:
+`source_compatibility` shows that the nested source expressions agree at every admitted input
+exponent, and `compatibility_of_top` discharges the caller clause `compatibilityClause` from the
+canonical top guard, which states the clause itself in its per-prime conjunct.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.HoarePrimeLoopCompatibility
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning

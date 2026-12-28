@@ -4,15 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3S
 /-!
 # Generic tools for the coherent gLoop3 row
 
-This module provides generic tools for the coherent `gLoop3` row: a retained-marginal stage on a weighted pure
-family (`fam_stage`), support of a state whose marginal is a family admitted by cells that depend on a key
-word read from other wires (`keyL`, `keyBranch`, `keyed_supported`), and splitting sums over binary words
-(`QParamSpec.BasisAdaptiveReadout.sum_range_mul_split`, `sum_split`).
+This module provides generic tools for the coherent `gLoop3` row: a retained-marginal stage on a
+weighted pure family (`fam_stage`), support of a state whose marginal is a family admitted by cells
+that depend on a key word read from other wires (`keyL`, `keyBranch`, `keyed_supported`), and
+splitting sums over binary words (`QParamSpec.BasisAdaptiveReadout.sum_range_mul_split`,
+`sum_split`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent
 
@@ -118,11 +117,11 @@ theorem key_pattern_iff (ws : List Nat) (f : Nat → Bool) (m : Nat)
     have e := h (ws[j], j) (by
       rw [List.mk_mem_zipIdx_iff_getElem?]
       simp [List.getElem?_eq_getElem hj])
-    simpa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj] using! e
+    simpa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj] using e
   · intro h p hp
     have hj : p.2 < ws.length := by
       have hh := List.snd_lt_of_mem_zipIdx hp
-      simpa using! hh
+      simpa using hh
     have hv := List.fst_eq_of_mem_zipIdx hp
     simp only [Nat.sub_zero] at hv
     have e := h p.2 hj

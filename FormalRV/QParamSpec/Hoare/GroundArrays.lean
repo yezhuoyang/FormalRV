@@ -5,9 +5,9 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Ground commands are independent of array tables
 
-A fully elaborated command has literal indices, so its density lowering is independent of the ambient
-tables. `ground_toBaseCom_arrays` states this independence. It transports array-free gadget proofs into
-table-reading callers without proving their circuits again.
+A fully elaborated command has literal indices, so its density lowering is independent of the
+ambient tables. `ground_toBaseCom_arrays` states this independence. It transports array-free gadget
+proofs into table-reading callers without proving their circuits again.
 -/
 
 set_option autoImplicit false

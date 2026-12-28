@@ -8,18 +8,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoarePowerPro
 /-!
 # Stages of a `gLoop1` window as branch-invariant stages
 
-This module reads the stages of a `gLoop1` window as branch-invariant stages. Each callee is read through
-its parsed row on every family of labels it admits: the copy and uncopy `cxCascade` (`copy_rows`),
-`powerProduct` (`pp_rows`), the placed `gidneyAddNoCarry` (`adder_rows`) and `powerProductRelease`
-(`release_rows`); the table and the vent are the parent's own statements (`table_rows`, `vent_rows`).
-Every label map commutes with writes to the record region (`frames_*`), so the stage conditions hold on
-the labels cut to the register (`stage_frames`, `rows_of_reading`).
+This module reads the stages of a `gLoop1` window as branch-invariant stages. Each callee is read
+through its parsed row on every family of labels it admits: the copy and uncopy `cxCascade`
+(`copy_rows`), `powerProduct` (`pp_rows`), the placed `gidneyAddNoCarry` (`adder_rows`) and
+`powerProductRelease` (`release_rows`); the table and the vent are the parent's own statements
+(`table_rows`, `vent_rows`). Every label map commutes with writes to the record region (`frames_*`),
+so the stage conditions hold on the labels cut to the register (`stage_frames`, `rows_of_reading`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 
@@ -379,7 +376,7 @@ theorem vent_family (aenv : ArrEnv) (m : Nat) {ι : Type} (S : Finset ι) (β : 
 /-- a readout record word's bits -/
 theorem key_bit (a n m : Nat) (f : Nat → Bool) (h : keyL (strideWires a 1 n) f = m) (b : Nat)
     (hb : b < n) : f (a + b) = m.testBit b := by
-  have hl : b < (strideWires a 1 n).length := by simpa [strideWires] using! hb
+  have hl : b < (strideWires a 1 n).length := by simpa [strideWires] using hb
   have e := congrArg (fun k ↦ Nat.testBit k b) h
   simp only [keyL] at e
   rw [testBit_bitWord _ _ _ hl] at e

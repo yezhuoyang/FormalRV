@@ -4,8 +4,9 @@ import FormalRV.Compile.Passes.Encoding.EncodingInstanceM
 /-!
 # The encoding interface over a family table, with unused logical qubits (padded form)
 
-The padded form serves `docs/design/YOKED_COLD_STORAGE_PROPOSAL.md` §5: the cold register of Gidney's program has 1280
-logicals in `[[256, 194, 4]]` blocks, so 7 blocks (1358 slots) of which 1280 are used.
+The padded form serves `docs/design/YOKED_COLD_STORAGE_PROPOSAL.md` §5: the cold register of
+Gidney's program has 1280 logicals in `[[256, 194, 4]]` blocks, so 7 blocks (1358 slots) of which
+1280 are used.
 
 It follows `EncodingInstanceM.lean`, with matrices instead of certificates and `used` instead of
 `k·count`.  `multiFamilyPad data anc ancCert ca`: the data
@@ -35,7 +36,8 @@ open FormalRV.PauliRotation (axisMat)
 open FormalRV.Compile.Passes.WireView (prepW bits)
 open FormalRV.Compile.PreparationExecution (arity ket)
 open FormalRV.Compile.EncodingIsometry (encodeDensity)
-open FormalRV.Compile.Passes.Layout (encDeliver prod_intertwine mapM_some_mem ancWire speciesOf deliveryOf)
+open FormalRV.Compile.Passes.Layout
+  (encDeliver prod_intertwine mapM_some_mem ancWire speciesOf deliveryOf)
 
 /-! ## §1. The layout, the codes and the placement of the segments -/
 
@@ -63,7 +65,7 @@ theorem segLayoutP_lookup : ∀ (segs : List SegP) (F : String),
           have hlay : segLayoutP (t :: r) = (⟨t.name, t.code.k, 0, t.used⟩ : PFam) ::
               (segLayoutP r).map fun e ↦
                 ⟨e.fam, e.k, e.lo + t.used, e.hi + t.used⟩ := rfl
-          rw [PLayout.lookup, hlay, List.find?_cons_of_neg (by simpa using! hn), List.find?_map]
+          rw [PLayout.lookup, hlay, List.find?_cons_of_neg (by simpa using hn), List.find?_map]
           rfl
         rw [hseg, Option.map_map, hl, ih, Option.map_map]
         congr 1
@@ -109,8 +111,8 @@ variable (data : List SegP) {anc : CodeBlock} (ancCert : CertifiedCodeBlock.Cert
 the isometry. -/
 theorem multi_factorP (f : GroundFactor) (w : Word) (a : PauliString)
     (hw : groundWord (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) anc.k f = some w)
-    (ha : addressedFactorM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc) f =
-      some a) :
+    (ha : addressedFactorM (multiCodeP data anc) (segsNP data + anc.n * ca)
+    (multiPlaceP data anc) f = some a) :
     signedMatrix (segsNP data + anc.n * ca) a * (multiVP data ancCert ca) =
         (multiVP data ancCert ca) *
           signedMatrix (segsKP data + anc.k * ca)
@@ -128,7 +130,8 @@ theorem multi_factorP (f : GroundFactor) (w : Word) (a : PauliString)
     split_ifs at hw with hlt
     simp only [Option.some.injEq] at hw
     subst hw
-    simp only [addressedFactorM, multiCodeP, ite_true, Option.bind_some, Option.map_eq_some_iff] at ha
+    simp only [addressedFactorM, multiCodeP, ite_true, Option.bind_some,
+      Option.map_eq_some_iff] at ha
     obtain ⟨p, hp, rfl⟩ := ha
     have hj : j < anc.k := lt_of_selectedLogical hp
     have hb : b < ca := by
@@ -145,7 +148,8 @@ theorem multi_factorP (f : GroundFactor) (w : Word) (a : PauliString)
         ⟨j, hj⟩ kind
       have hpp : p' = p := Option.some.inj (hp'.symm.trans hp)
       subst hpp
-      have hc := catP_right (regMatP data) (BlockRegister.certificate ancCert.block ca).matrix _ _ hint
+      have hc := catP_right (regMatP data) (BlockRegister.certificate ancCert.block ca).matrix
+        _ _ hint
       have hwire : (BlockRegister.wire anc.k ca ⟨b, hb⟩ ⟨j, hj⟩).val = anc.k * b + j := rfl
       have hanc : ancWire (segsKP data) anc.k b j = segsKP data + (anc.k * b + j) := by
         simp only [ancWire]; rw [Nat.mul_comm b anc.k]; omega
@@ -162,7 +166,8 @@ theorem multi_factorP (f : GroundFactor) (w : Word) (a : PauliString)
       simp only [multiCodeP, ite_true, Option.some.injEq] at hc
       subst hc
       have hfix := block_check ancCert ca b g hb hg
-      have hcf := catP_fixed_right (regMatP data) (BlockRegister.certificate ancCert.block ca).matrix _ hfix
+      have hcf := catP_fixed_right (regMatP data)
+        (BlockRegister.certificate ancCert.block ca).matrix _ hfix
       rw [← signed_right (segsNP data) (anc.n * ca) anc.n (fun x ↦ anc.n * b + x)
         (denseOper anc.n g) (fun x hx ↦ by nlinarith)] at hcf
       simp only [address]
@@ -180,8 +185,8 @@ theorem multi_factorP (f : GroundFactor) (w : Word) (a : PauliString)
       split_ifs at hw with hlt
       simp only [Option.some.injEq] at hw
       subst hw
-      simp only [addressedFactorM, multiCodeP, ite_eq_right hF, hs, Option.map_some, Option.bind_some,
-        Option.map_eq_some_iff] at ha
+      simp only [addressedFactorM, multiCodeP, ite_eq_right hF, hs, Option.map_some,
+        Option.bind_some, Option.map_eq_some_iff] at ha
       obtain ⟨p, hp, rfl⟩ := ha
       have hj : j < s.code.k := lt_of_selectedLogical hp
       have hbound := segFindP_bound data F nb kb s hs
@@ -206,7 +211,8 @@ theorem multi_factorP (f : GroundFactor) (w : Word) (a : PauliString)
       · obtain ⟨p', hp', hint⟩ := reg_factorP data F nb kb s hs b j kind hb hj hu
         have hpp : p' = p := Option.some.inj (hp'.symm.trans hp)
         subst hpp
-        have hc := catP_left (regMatP data) (BlockRegister.certificate ancCert.block ca).matrix _ _ hint
+        have hc := catP_left (regMatP data) (BlockRegister.certificate ancCert.block ca).matrix
+          _ _ hint
         have hq : kb + (s.code.k * b + j) < segsKP data := by omega
         have hlt2 : kb + b * s.code.k + j < segsKP data + anc.k * ca := hlt.2.1
         rw [axis_left _ _ _ _ hq, ← signed_left (segsNP data) (anc.n * ca) s.code.n
@@ -222,7 +228,8 @@ theorem multi_factorP (f : GroundFactor) (w : Word) (a : PauliString)
         rw [hcode, Option.some.injEq] at hc
         subst hc
         have hfix := reg_checkP data F nb kb s hs b g hb hg
-        have hcf := catP_fixed_left (regMatP data) (BlockRegister.certificate ancCert.block ca).matrix _ hfix
+        have hcf := catP_fixed_left (regMatP data)
+          (BlockRegister.certificate ancCert.block ca).matrix _ hfix
         rw [← signed_left (segsNP data) (anc.n * ca) s.code.n (fun x ↦ nb + (s.code.n * b + x))
           (denseOper s.code.n g) hnb] at hcf
         simp only [address]
@@ -281,7 +288,7 @@ noncomputable def multiFamilyPad (data : List SegP) {anc : CodeBlock}
           (multiPlaceP data anc) b := hSb
       obtain ⟨code, g, hc, hg, rfl⟩ := mem_checksM hSb'
       have hbt : ∃ f ∈ t, (f.1, f.2.1) = b := by
-        simpa [parentBlocks, List.mem_eraseDups] using! hb
+        simpa [parentBlocks, List.mem_eraseDups] using hb
       obtain ⟨f, hf, rfl⟩ := hbt
       obtain ⟨w, hw1⟩ := mapM_some_mem hw f hf
       obtain ⟨a, ha⟩ := mapM_some_mem hps f hf

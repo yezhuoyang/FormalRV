@@ -3,20 +3,21 @@ import FormalRV.Core.Gate
 /-!
 # Babbush QROM read gadget as `Gate` data
 
-This module defines Babbush's QROM read (Babbush et al. arXiv:1805.03662, Gidney arXiv:1812.00954) as
-concrete `Gate` data, generic in the table `T : Nat → Nat`, the address width `nAddr` and the word width
-`nWord`; it contains definitions only. The read `babbushQROMRead` is one shared unary-iteration selection
-tree `qromTree` of depth `nAddr`: each internal node splits its select wire with one `CCX` and two `CX`,
-so the tree has `nodeCount nAddr = 2^nAddr - 1` Toffoli nodes, and each leaf XORs `T v` into the word
-register with the Toffoli-free `leafCopy`. The select ancillas are numbered by a contiguous preorder
-index, with `ancCount d = 2^(d+1) - 2` wires per depth-`d` subtree, and are left set along the selected
-root-to-leaf path. The Toffoli count and well-typedness are in `BabbushQROMResource.lean`, the semantic
-correctness in `BabbushQROMCorrect.lean`.
+This module defines Babbush's QROM read (Babbush et al. arXiv:1805.03662, Gidney arXiv:1812.00954)
+as concrete `Gate` data, generic in the table `T : Nat → Nat`, the address width `nAddr` and the
+word width `nWord`; it contains definitions only. The read `babbushQROMRead` is one shared
+unary-iteration selection tree `qromTree` of depth `nAddr`: each internal node splits its select
+wire with one `CCX` and two `CX`, so the tree has `nodeCount nAddr = 2^nAddr - 1` Toffoli nodes, and
+each leaf XORs `T v` into the word register with the Toffoli-free `leafCopy`. The select ancillas
+are numbered by a contiguous preorder index, with `ancCount d = 2^(d+1) - 2` wires per depth-`d`
+subtree, and are left set along the selected root-to-leaf path. The Toffoli count and well-typedness
+are in `BabbushQROMResource.lean`, the semantic correctness in `BabbushQROMCorrect.lean`.
 
 The gadget is Babbush et al. §3A. Because the `2^nAddr - 1` internal AND nodes are shared across all
 addresses, the Toffoli count is independent of `T` and `nWord`, against `nAddr · 2^nAddr` for a
 per-entry cascade. A node with select wire `p`, splitting on address bit `i`, sets
-`c1 := p ∧ addr[i]` (one `CCX`, the node's only Toffoli) and `c0 := p XOR c1 = p ∧ ¬addr[i]` (two `CX`).
+`c1 := p ∧ addr[i]` (one `CCX`, the node's only Toffoli) and `c0 := p XOR c1 = p ∧ ¬addr[i]` (two
+`CX`).
 
 ## Wire layout
 

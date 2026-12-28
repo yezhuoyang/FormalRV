@@ -4,14 +4,13 @@ import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.PrepareColumns
 /-!
 # Runway resource column: copying a window of the folded register: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.CopyFoldedColumn` that read no
-program: `cfTrips`, `cfTrips_eq`. GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.CopyFoldedColumn` that
+read no program: `cfTrips`, `cfTrips_eq`. GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.CopyFoldedColumn` keeps the rows that read
 `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Resource column: copying a window of the folded register
 

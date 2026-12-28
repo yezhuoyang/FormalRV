@@ -4,9 +4,9 @@ import FormalRV.Compile.Register.Partial.PartialLogicalCross
 # Zero shadows realize the sparse logical observation
 
 This module proves that zero shadows realize exactly the existing sparse logical observation, on
-arbitrary input operators. It defines the shadow extension `extend` (`extend_entry`) and the shadowed
-observation `observe`, and proves `correct`. This is a quantum partial-trace identity, not just
-agreement on classical basis bits.
+arbitrary input operators. It defines the shadow extension `extend` (`extend_entry`) and the
+shadowed observation `observe`, and proves `correct`. This is a quantum partial-trace identity, not
+just agreement on classical basis bits.
 -/
 
 namespace FormalRV.Compile.PartialLogicalShadowObservation
@@ -39,7 +39,7 @@ theorem source_eq_zero (h : Fin (2 ^ (sourceWidth - (support ports).length)))
   have he : PartialLogicalObservation.sourceIndex ports (h, a) =
       PartialLogicalObservation.sourceIndex ports (0, 0) ↔ (h, a) = (0, 0) :=
     (PartialLogicalObservation.sourceIndex ports).injective.eq_iff
-  simpa only [source_zero, Prod.mk.injEq] using! he
+  simpa only [source_zero, Prod.mk.injEq] using he
 
 noncomputable def extend (ρ : Matrix (Fin (2 ^ storageWidth)) (Fin (2 ^ storageWidth)) ℂ) :
     Matrix (Fin (2 ^ (storageWidth + sourceWidth)))

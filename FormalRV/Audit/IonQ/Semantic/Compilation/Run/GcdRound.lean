@@ -46,7 +46,8 @@ theorem shlVal_shrVal {D : Nat} (hD : 1 ≤ D) (V : Nat) : shlVal D (shrVal D V)
     by_cases h0 : i = 0
     · subst h0
       rw [ite_eq_left rfl, testBit_shrVal (by omega), ite_eq_right (by omega)]
-    · rw [ite_eq_right h0, testBit_shrVal (by omega), ite_eq_right (by omega), testBit_shrVal (by omega),
+    · rw [ite_eq_right h0, testBit_shrVal (by omega), ite_eq_right (by omega),
+        testBit_shrVal (by omega),
         ite_eq_left (by omega), show i - 1 + 1 = i by omega, ← Bool.xor_assoc, Bool.xor_self,
         Bool.false_xor]
   · rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le (shlVal_lt D _)
@@ -83,7 +84,6 @@ theorem guW_gsW {D : Nat} (hD : 1 ≤ D) {U W : Nat} (hW : W < 2 ^ D) :
     have e : U + (N - 1 - r) = N * q + W := by omega
     rw [e, Nat.mul_add_mod, Nat.mod_eq_of_lt hW]
 
-set_option maxHeartbeats 4000000 in
 /-- **An inverse step undoes a step** on a word whose two flags are clear. -/
 theorem gcdUnstep_gcdStep {D T uB wB zA : Nat} (hD : 2 ≤ D) (huw : uB + D ≤ wB ∨ wB + D ≤ uB)
     (huz : uB + D ≤ zA ∨ zA + 2 ≤ uB) (hwz : wB + D ≤ zA ∨ zA + 2 ≤ wB) {g : Word}
@@ -184,7 +184,6 @@ theorem d6W_c6W (zB : Nat) (x : Word) : d6W zB (c6W zB x) = x := by
   unfold c6W
   rw [seg_idem, ← seg6_self zB x]
 
-set_option maxHeartbeats 4000000 in
 /-- **An inverse group undoes a group** on a word whose six flag wires are clear. -/
 theorem gcdUngroup_gcdGroup {n pad tr M nG uB wB zB j : Nat} (L : RecLay n pad M nG uB wB zB)
     (hj : j < nG) (hD : ∀ t < 3, 2 ≤ gcdD n pad (3 * j + t)) {g : Word}
@@ -310,7 +309,6 @@ theorem notAddNotAdd {a b N : Nat} (d : a + N ≤ b ∨ b + N ≤ a) (h : Word) 
   rw [h3, notW_seg, cmplN_add_cmplN hBl]
   exact seg_self fun i hi ↦ by rw [← hBd, regVal_testBit _ _ hi]
 
-set_option maxHeartbeats 4000000 in
 /-- **The inverse of the record undoes the record**, on a word on which the record's six flag
 wires are clear before each group. -/
 theorem gcdUnrecord_gcdRecord {n pad tr M nG K uB wB zB : Nat} (L : RecLay n pad M nG uB wB zB)
@@ -405,7 +403,6 @@ def RecExact (n pad tr K nG x : Nat) : Prop :=
     RecNoWrap n pad tr (2 ^ n - K) (2 * x + (2 ^ n - K)) (3 * nG) ∧
     recUW n pad tr (2 ^ n - K) (2 * x + (2 ^ n - K)) (3 * nG) = (1, 1)
 
-set_option maxHeartbeats 4000000 in
 /-- **The recorded division on words**: from a word whose GCD registers hold `x` and are clear
 otherwise, with `0` and `y` in the operand and the accumulator, the record, the division and
 the inverse record leave `y·x⁻¹` in the accumulator and the rest as it was, when the record and
@@ -456,7 +453,6 @@ theorem gcdDiv_round {n pad tr kap del tau nFix K M nG uB wB zB aB bB x y : Nat}
   unfold abW
   rw [seg_self (a := (0 : Nat).testBit) (fun i hi ↦ by rw [hA i hi]; simp)]
 
-set_option maxHeartbeats 4000000 in
 /-- **The recorded multiplication on words**: from a word whose GCD registers hold `x` and are
 clear otherwise, with `0` and `y` in the operand and the accumulator, the record, the
 multiplication and the inverse record leave `x·y` in the accumulator and the rest as it was,

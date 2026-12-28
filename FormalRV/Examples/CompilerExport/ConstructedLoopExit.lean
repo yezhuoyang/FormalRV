@@ -9,8 +9,6 @@ namespace FormalRV.CompilerExportTests.ConstructedLoopExit
 open FormalRV.Compile
 open GuardedPreparationCursor (Cursor)
 open ConstructedPreparationLoop (cfg environment body position start result bodyEnv bodyCtx)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 12000000
 
 def after := LoopExitPosition.close "i" (.lit 0) (.var "n") start
 

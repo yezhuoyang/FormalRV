@@ -6,16 +6,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Callees.OnePrimeCanon
 /-!
 # Measured stage `mzDescending` on the branch invariant
 
-This module reads the measured stage `mzDescending` on the branch invariant from its parsed row alone
-(`mz_stage`). Two members measuring one word move by the row's polarized pair rows (`mz_pairs`); two
-members measuring different words have a cross term that positivity sends onto the off-diagonal entries
-between their two outputs, and those differ on a record, so forgetting the records `mzR` clears it. The
-output label `mzOut` has the rail cleared and its word recorded.
+This module reads the measured stage `mzDescending` on the branch invariant from its parsed row
+alone (`mz_stage`). Two members measuring one word move by the row's polarized pair rows
+(`mz_pairs`); two members measuring different words have a cross term that positivity sends onto the
+off-diagonal entries between their two outputs, and those differ on a record, so forgetting the
+records `mzR` clears it. The output label `mzOut` has the rail cleared and its word recorded.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -127,7 +125,7 @@ theorem mz_pairs (x : Nat) (hx : x < 2 ^ v "W") (z z' : Nat) (hz : z < 2 ^ v "di
       rfl)
     (fun α ↦ HoareMzFramedRow.names_out de F (ctx α) v (hvx α) hg) hrow z z'
     (Finset.mem_range.mpr hz) (Finset.mem_range.mpr hz')
-  simpa only [forgetRest_nil] using! h
+  simpa only [forgetRest_nil] using h
 
 /-- the measured stage on the branch invariant: the records are forgotten -/
 theorem mz_stage {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < v "dim")
@@ -218,7 +216,8 @@ theorem mz_stage {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < v "dim")
       rw [mzOut_off v f w hw ho, mzOut_off v f' w hw ho]
       exact hag w hw hwB)
     (fun _ _ _ _ _ ↦ rfl) rows
-  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr st hW (fun m _ x _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr st hW (fun m _ x _ ↦ mul_one _)
+    (fun _ _ _ _ _ _ ↦ rfl)
 
 end pairs
 

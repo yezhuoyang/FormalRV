@@ -5,10 +5,10 @@ import FormalRV.Compile.FileCertificate.DynamicFileStructure
 /-!
 # Local requirements for every physical action in a guarded tree
 
-This module shows that local numeric and address requirements (`Operands`, `Leaf`, `All`) suffice for every
-physical action in a guarded tree (`leaf_checked`, `all_checked`, `sequence`). The requirements mention
-logical operands and exact preparation bands, not physical Pauli checks or a successful whole-file
-certificate. All guarded branches must satisfy them.
+This module shows that local numeric and address requirements (`Operands`, `Leaf`, `All`) suffice
+for every physical action in a guarded tree (`leaf_checked`, `all_checked`, `sequence`). The
+requirements mention logical operands and exact preparation bands, not physical Pauli checks or a
+successful whole-file certificate. All guarded branches must satisfy them.
 -/
 
 namespace FormalRV.Compile.PhysicalActionRequirements
@@ -58,7 +58,7 @@ theorem all_checked (code : CodeBlock) (checked : CodeInterpretation.checkCode c
   induction tree with
   | skip => rfl
   | atom action =>
-      simpa [GuardedTargetExecution.atoms] using! leaf_checked code checked layout action valid
+      simpa [GuardedTargetExecution.atoms] using leaf_checked code checked layout action valid
   | seq first second left right =>
       simp only [GuardedTargetExecution.atoms, List.all_append, Bool.and_eq_true]
       exact ⟨left valid.1, right valid.2⟩

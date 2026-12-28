@@ -3,9 +3,9 @@ import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRunRegion
 /-!
 # Resource closure for relocated primitive cells
 
-This module proves resource closure for an explicitly relocated list of primitive cells: under `Support`,
-`frame` gives the frame closure and `capsule` the interval capsule. This allows the VM to compact unused
-reserved sites without changing any data operator.
+This module proves resource closure for an explicitly relocated list of primitive cells: under
+`Support`, `frame` gives the frame closure and `capsule` the interval capsule. This allows the VM to
+compact unused reserved sites without changing any data operator.
 -/
 set_option autoImplicit false
 namespace FormalRV.QParamSpecPPM.PrimitiveItemsRegion
@@ -58,7 +58,8 @@ theorem capsule (cfg : Placement) (env : VarEnv) (ae : ArrEnv)
     (ht : ∀ i ∈ is, ∀ w ∈ touched cfg i.before env ae i.site i.rotation, D≤w ∧ w<hi)
     (hf : ∀ w, D≤w → ComFresh w Cs)
     (hl : LowersUpToJunkOn (cleanPool (stages cfg env ae dim is))
-      (commandFrom (stages cfg env ae dim is) Com.cskip) Cs (junkFrom (stages cfg env ae dim is) id)) :
+      (commandFrom (stages cfg env ae dim is) Com.cskip) Cs
+      (junkFrom (stages cfg env ae dim is) id)) :
     Capsule dim D M lo hi (commandFrom (stages cfg env ae dim is) Com.cskip)
       Cs (junkFrom (stages cfg env ae dim is) id) := by
   refine ⟨hlo,hD,hhi,hM,?_,hf,?_,?_,?_,?_⟩

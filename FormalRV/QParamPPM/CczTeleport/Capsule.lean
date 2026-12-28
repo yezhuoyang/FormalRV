@@ -51,7 +51,8 @@ variable (Fa Fb Fc B₁ B₂ B₃ : BaseCom dim)
 
 /-- The whole template. -/
 noncomputable def cczCom : BaseCom dim :=
-  Com.useq (resetCom x y z rx ry rz) (Com.useq (prepCom x y z) (Com.useq (measCom a b c x y z M m₁ m₂ m₃ s₁ s₂ s₃)
+  Com.useq (resetCom x y z rx ry rz)
+    (Com.useq (prepCom x y z) (Com.useq (measCom a b c x y z M m₁ m₂ m₃ s₁ s₂ s₃)
     (Com.useq (Com.useq (Com.meas s₁ Fa Com.cskip) (Com.useq (Com.meas s₂ Fb Com.cskip)
         (Com.meas s₃ Fc Com.cskip)))
       (Com.useq (Com.useq (Com.meas m₁ B₁ Com.cskip) (Com.useq (Com.meas m₂ B₂ Com.cskip)
@@ -282,21 +283,26 @@ theorem recs_supp {m₁ m₂ m₃ s₁ s₂ s₃ : Nat} (hR : [m₁, m₂, m₃,
       SuppAt dim s₃ p.sz (recs m₁ m₂ m₃ s₁ s₂ s₃ p τ) := by
   simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
     List.nodup_nil, and_true] at hR
-  obtain ⟨⟨a12, a13, a14, a15, a16⟩, ⟨a23, a24, a25, a26⟩, ⟨a34, a35, a36⟩, ⟨a45, a46⟩, ⟨a56, -⟩⟩ := hR
+  obtain ⟨⟨a12, a13, a14, a15, a16⟩, ⟨a23, a24, a25, a26⟩, ⟨a34, a35, a36⟩, ⟨a45, a46⟩, ⟨a56, -⟩⟩ :=
+    hR
   have l : ∀ r ∈ [m₁, m₂, m₃, s₁, s₂, s₃], r < dim := hlt
   have c : ∀ r ∈ [m₁, m₂, m₃, s₁, s₂, s₃], SuppAt dim r false τ := hτ
   unfold recs
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact flip_supp_other (Ne.symm a16) _ _ (flip_supp_other (Ne.symm a15) _ _ (flip_supp_other (Ne.symm a14) _ _
+  · exact flip_supp_other (Ne.symm a16) _ _
+      (flip_supp_other (Ne.symm a15) _ _ (flip_supp_other (Ne.symm a14) _ _
       (flip_supp_other (Ne.symm a13) _ _ (flip_supp_other (Ne.symm a12) _ _
         (flip_supp_self (l m₁ (by simp)) _ (c m₁ (by simp)))))))
-  · exact flip_supp_other (Ne.symm a26) _ _ (flip_supp_other (Ne.symm a25) _ _ (flip_supp_other (Ne.symm a24) _ _
+  · exact flip_supp_other (Ne.symm a26) _ _
+      (flip_supp_other (Ne.symm a25) _ _ (flip_supp_other (Ne.symm a24) _ _
       (flip_supp_other (Ne.symm a23) _ _ (flip_supp_self (l m₂ (by simp)) _
         (flip_supp_other a12 _ _ (c m₂ (by simp)))))))
-  · exact flip_supp_other (Ne.symm a36) _ _ (flip_supp_other (Ne.symm a35) _ _ (flip_supp_other (Ne.symm a34) _ _
+  · exact flip_supp_other (Ne.symm a36) _ _
+      (flip_supp_other (Ne.symm a35) _ _ (flip_supp_other (Ne.symm a34) _ _
       (flip_supp_self (l m₃ (by simp)) _ (flip_supp_other a23 _ _
         (flip_supp_other a13 _ _ (c m₃ (by simp)))))))
-  · exact flip_supp_other (Ne.symm a46) _ _ (flip_supp_other (Ne.symm a45) _ _ (flip_supp_self (l s₁ (by simp)) _
+  · exact flip_supp_other (Ne.symm a46) _ _
+      (flip_supp_other (Ne.symm a45) _ _ (flip_supp_self (l s₁ (by simp)) _
       (flip_supp_other a34 _ _ (flip_supp_other a24 _ _
         (flip_supp_other a14 _ _ (c s₁ (by simp)))))))
   · exact flip_supp_other (Ne.symm a56) _ _ (flip_supp_self (l s₂ (by simp)) _
@@ -325,12 +331,13 @@ theorem mzInto_commutes {A rr : Nat} {U : Square dim} (hA : CommutesAt U A) (hr 
 
 theorem resetCom_conj {x y z : Fin dim} {rx ry rz : Nat} {U : Square dim}
     (hU : ∀ w ∈ [(x : Nat), y, z, rx, ry, rz], CommutesAt U w) (ρ : DensityMat dim) :
-    conjBy U (c_eval (resetCom x y z rx ry rz) ρ) = c_eval (resetCom x y z rx ry rz) (conjBy U ρ) := by
+    conjBy U (c_eval (resetCom x y z rx ry rz) ρ) = c_eval (resetCom x y z rx ry rz)
+    (conjBy U ρ) := by
   have h := resourceLocal_c_eval U (resetCom x y z rx ry rz)
     ⟨mzInto_commutes (hU x (by simp)) (hU rx (by simp)),
       mzInto_commutes (hU y (by simp)) (hU ry (by simp)),
       mzInto_commutes (hU z (by simp)) (hU rz (by simp))⟩ ρ
-  simpa only [conjBy] using! h
+  simpa only [conjBy] using h
 
 /-! ## The branch operators after the classical steps -/
 
@@ -543,7 +550,8 @@ theorem ccz_channel (a b c x y z : Fin dim) (rx ry rz M m₁ m₂ m₃ s₁ s₂
       SuppAt dim w false (c_eval (resetCom x y z rx ry rz) ρ) := by
     intro w hw
     rcases List.mem_append.mp hw with hw | hw
-    · have hw' : w ∈ [rx, ry, rz, M, m₁, m₂, m₃, s₁, s₂, s₃] := List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hw))
+    · have hw' : w ∈ [rx, ry, rz, M, m₁, m₂, m₃, s₁, s₂, s₃] :=
+        List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hw))
       obtain ⟨wx, wy, wz⟩ := rD w hw'
       have hne : w ≠ rx ∧ w ≠ ry ∧ w ≠ rz := by
         have hRt := hR
@@ -562,10 +570,13 @@ theorem ccz_channel (a b c x y z : Fin dim) (rx ry rz M m₁ m₂ m₃ s₁ s₂
         hbR.2.2.1 (hρw w (List.mem_append_right _ hw))
   generalize hτ : c_eval (resetCom x y z rx ry rz) ρ = τ at hτx hτy hτz hτo
   have hτM : SuppAt dim M false τ := hτo M (by simp)
-  have hτR : CleanOn dim [m₁, m₂, m₃, s₁, s₂, s₃] τ := fun w hw ↦ hτo w (List.mem_append_left _ (List.mem_cons_of_mem _ hw))
+  have hτR : CleanOn dim [m₁, m₂, m₃, s₁, s₂, s₃] τ :=
+    fun w hw ↦ hτo w (List.mem_append_left _ (List.mem_cons_of_mem _ hw))
   have hRn6 : [m₁, m₂, m₃, s₁, s₂, s₃].Nodup :=
     (List.nodup_cons.mp (List.nodup_cons.mp (List.nodup_cons.mp (List.nodup_cons.mp hR).2).2).2).2
-  have hsupp := fun p ↦ recs_supp hRn6 (fun r hr ↦ hRlt r (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hr))))) p hτR
+  have hsupp := fun p ↦ recs_supp hRn6
+    (fun r hr ↦ hRlt r (List.mem_cons_of_mem _
+    (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hr))))) p hτR
   have notR : ∀ w, w ∈ M :: (WB₁ ++ WB₂ ++ WB₃) → w ∉ [m₁, m₂, m₃, s₁, s₂, s₃] := by
     intro w hw hwR
     rcases List.mem_cons.mp hw with rfl | hw
@@ -577,7 +588,8 @@ theorem ccz_channel (a b c x y z : Fin dim) (rx ry rz M m₁ m₂ m₃ s₁ s₂
       · exact M4 h
       · exact M5 h
       · exact M6 h
-    · exact (hBD w hw).2 (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hwR))))
+    · exact (hBD w hw).2 (List.mem_cons_of_mem _
+        (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hwR))))
   have hTB : ∀ (WB : List Nat), (∀ w ∈ WB, w ∈ WB₁ ++ WB₂ ++ WB₃) → ∀ p : Idx,
       CleanOn dim (M :: WB) (recs m₁ m₂ m₃ s₁ s₂ s₃ p τ) := by
     intro WB hWB p w hw
@@ -602,7 +614,9 @@ theorem ccz_channel (a b c x y z : Fin dim) (rx ry rz M m₁ m₂ m₃ s₁ s₂
   -- the run
   simp only [cczCom, c_eval_useq]
   rw [hτ, prepCom_eval τ hτx hτy hτz, after_meas a b c x y z M m₁ m₂ m₃ s₁ s₂ s₃ hax hby hcz
-    hxy hxz hyz (hRlt M (by simp)) (fun r hr ↦ nD r (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hr)))) hRM τ hτM]
+    hxy hxz hyz (hRlt M (by simp))
+    (fun r hr ↦ nD r (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hr))))
+    hRM τ hτM]
   -- the frames
   have K7W : ∀ p : Idx, Within D6 (Fz (dim := dim) a p.sx * measK a b c x y z p) :=
     fun p ↦ (Within.ite (Wz a (by simp))).mul (Wmeas p)
@@ -653,7 +667,7 @@ theorem ccz_channel (a b c x y z : Fin dim) (rx ry rz M m₁ m₂ m₃ s₁ s₂
     fun C hC WJ hWJ w hw ↦ hC w (nDJ w (hWJ w hw))
   have G1L : ∀ p, LocalJ WJ₁ (G₁ J₁ p) := by
     intro p; unfold G₁; split
-    · simpa only [Function.comp_id] using! hJ₁
+    · simpa only [Function.comp_id] using hJ₁
     · exact LocalJ.id _
   have G2L : ∀ p, LocalJ (WJ₁ ++ WJ₂) (G₂ J₁ J₂ p) := by
     intro p; unfold G₂; split
@@ -786,7 +800,8 @@ theorem ccz_channel (a b c x y z : Fin dim) (rx ry rz M m₁ m₂ m₃ s₁ s₂
   unfold cczJunk
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   have hrc : ∀ r ∈ [m₁, m₂, m₃, s₁, s₂, s₃], CommutesAt (cczP a b c) r := fun r hr ↦
-    Wccz r (nabc r (nD r (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hr))))))
+    Wccz r (nabc r (nD r (List.mem_cons_of_mem _
+      (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hr))))))
   have hxc : ∀ w ∈ [(x : Nat), y, z, rx, ry, rz], CommutesAt (cczP a b c) w := by
     intro w hw
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hw

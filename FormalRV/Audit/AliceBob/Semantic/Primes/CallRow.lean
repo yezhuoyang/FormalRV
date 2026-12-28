@@ -5,17 +5,15 @@ import FormalRV.Audit.AliceBob.Semantic.Primes.RowFinal
 # The parsed `abPrimes` call and its row
 
 This module joins the lowering of the call `abPrimes(cb)` with the row of the loop it lowers to
-(`ab_primes_call_row`): under the `abPrimes` row's `requires`, the call lowers in the program's gadget
-table to the prime loop `abLoopC`, and the `abPrimes` row holds at that command. It follows the last part
-of Gidney2025's `PrimesRow/PrimesLower` (`tables_at`, `primes_call_row`).
+(`ab_primes_call_row`): under the `abPrimes` row's `requires`, the call lowers in the program's
+gadget table to the prime loop `abLoopC`, and the `abPrimes` row holds at that command. It follows
+the last part of Gidney2025's `PrimesRow/PrimesLower` (`tables_at`, `primes_call_row`).
 
 `ab_tables_at` reads the program's modulus tables `Pmod` and `Pm1` at each prime from the row's
 `requires`; the lowering takes them, with each prime's scalar facts `ab_prime_num`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Primes
 

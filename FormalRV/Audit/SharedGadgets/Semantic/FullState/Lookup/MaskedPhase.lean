@@ -4,13 +4,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.Lookup.UnlookPhaseup
 /-!
 # Full-state phase rows of the masked-phase leaves: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.MaskedPhase` that read no
-program: `mpfCount`, `mpfParams`, `mpfPhaseBody`, `parN`, `mppBinds`. CainXu2026 and GidneyEkera2021 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.MaskedPhase` keeps the rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.MaskedPhase` that read
+no program: `mpfCount`, `mpfParams`, `mpfPhaseBody`, `parN`, `mppBinds`. CainXu2026 and
+GidneyEkera2021 use them. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.MaskedPhase`
+keeps the rows that read `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The masked-phase leaves under their full-state phase rows
 
@@ -38,8 +38,8 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf cif_pair_channel cifKap
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (mpfCom tripOff)
 open GEWordContract
 open Matrix
-open FormalRV.Shor.ProgramAdapters.ParityGridPair (parCell mppCom ind ite_sign czCom_pair parCell_pair
-  ascCom_sign mppCount mpp_pair)
+open FormalRV.Shor.ProgramAdapters.ParityGridPair
+  (parCell mppCom ind ite_sign czCom_pair parCell_pair ascCom_sign mppCount mpp_pair)
 
 /-! ### §1 `maskedPhaseFlips`: the grid, its lowering and its sign -/
 

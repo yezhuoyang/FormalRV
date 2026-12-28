@@ -6,8 +6,8 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Top.TopNonvacuous
 # The success mass of `alicebob` at the paper's RSA-2048 point
 
 At the point of `PointTables` (`mx = 1152`, `my = 128`, `P = 22658`, `W4 = 4`, `f = 33`,
-`maskBits = 28`, `gradBits = 25`) the premises of the success bound of `Success/SuccessMass` hold but
-for the paper's Assumption 2:
+`maskBits = 28`, `gradBits = 25`) the premises of the success bound of `Success/SuccessMass` hold
+but for the paper's Assumption 2:
 
 * `uS`, `aenvS` and the facts `pctx_values`, `pctx_recBase`, `pctx_Tanf`, `pctx_Tbar`, `pctx_Pmod`,
   `pctx_Pm1`, `aenvS_Tbar`, `params_values`: the point's program values and arrays are the ones its
@@ -15,20 +15,20 @@ for the paper's Assumption 2:
 * `topFuel_ge`: the top row's fuel covers the fuel `F + 46000` of `PointRequires`;
 * `point_requires_at_top_fuel`: the parsed `requires` holds at the point at the top row's fuel;
 * `point_margin_13` and `point_margin` (`SuccessMargin uS`): with `N >> 2015 = 4753864465` and
-  `accDelta = 140790`, `√(13/100) ≤ 0.3606`, the readout gap `2π·1280/2^25 ≤ 3.1·10⁻⁴`, the masked-state
-  distance `√(2·140790/2^28) ≤ 0.03239`, and their sum `0.3933` is below
+  `accDelta = 140790`, `√(13/100) ≤ 0.3606`, the readout gap `2π·1280/2^25 ≤ 3.1·10⁻⁴`, the
+  masked-state distance `√(2·140790/2^28) ≤ 0.03239`, and their sum `0.3933` is below
   `√((1 − 2^28/4753864465)/6) ≈ 0.39655`;
-* `point_success_mass`: under the paper's Assumption 2 (`Assumption2 uS`) alone, the program's mass of
-  the Ekerå–Håstad good pair at the point is at least `1/8`, the bound of the `outcomes` column of the
-  row of `alicebob`; `point_success_mass_13`: it is at least `13/100`.
+* `point_success_mass`: under the paper's Assumption 2 (`Assumption2 uS`) alone, the program's mass
+  of the Ekerå–Håstad good pair at the point is at least `1/8`, the bound of the `outcomes` column
+  of the row of `alicebob`; `point_success_mass_13`: it is at least `13/100`.
 
-The hypothesis left is the paper's Assumption 2 on the instance's ideal masked state, which the paper
-supports numerically and does not prove (`Gidney2025/Semantic/Composition/Success/TopAssumption2`).
+The hypothesis left is the paper's Assumption 2 on the instance's ideal masked state, which the
+paper supports numerically and does not prove
+(`Gidney2025/Semantic/Composition/Success/TopAssumption2`).
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Validation
 
@@ -163,9 +163,9 @@ theorem point_margin : SuccessMargin uS := by
 
 /-- **The success mass of `alicebob` at the paper's RSA-2048 point.** Under the paper's Assumption 2
 (`Assumption2 uS`) alone, the program's mass of the Ekerå–Håstad good pair at the point is at least
-`1/8`, the bound of the `outcomes` column of the row of `alicebob`: the `requires` holds at the point
-(`point_requires_at_top_fuel`), the readout gap is proved from it, and the instance's margin is
-`point_margin`. -/
+`1/8`, the bound of the `outcomes` column of the row of `alicebob`: the `requires` holds at the
+point (`point_requires_at_top_fuel`), the readout gap is proved from it, and the instance's margin
+is `point_margin`. -/
 theorem point_success_mass (hA2 : Assumption2 uS) : (1 / 8 : ℝ) ≤ progMass TR uS :=
   ab_progMass_ge_eighth 0 pctx TR uS pctx_values pctx_recBase pctx_tables
     (point_requires_at_top_fuel 0) hA2 point_margin

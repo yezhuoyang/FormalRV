@@ -4,15 +4,16 @@ import FormalRV.Compile.Execution.ExecutionSimulation
 /-!
 # Matching independently expanded source and QEC executions
 
-This module matches independently expanded source and QEC executions. Source addressing uses the saved
-source context, including its placement map (`Addressing`, `groundSource`); target factors have already been
-evaluated by the target interpreter. The finite certificate (`certify`, `certifyAll`, `check`) consumes
-every source action and every target instruction and carries a syntactic derivation rather than discarding
-unmatched suffixes; `matchAtom_sound` and `check_sound` state its soundness.
+This module matches independently expanded source and QEC executions. Source addressing uses the
+saved source context, including its placement map (`Addressing`, `groundSource`); target factors
+have already been evaluated by the target interpreter. The finite certificate (`certify`,
+`certifyAll`, `check`) consumes every source action and every target instruction and carries a
+syntactic derivation rather than discarding unmatched suffixes; `matchAtom_sound` and `check_sound`
+state its soundness.
 
-This quantum subset accepts measurements, Pauli frames and record-guarded Pauli frames. Preparation actions
-and unresolved errors are refused. Initial prepared ancilla ports are an explicit input; allocation and
-changing port environments remain separate contracts.
+This quantum subset accepts measurements, Pauli frames and record-guarded Pauli frames. Preparation
+actions and unresolved errors are refused. Initial prepared ancilla ports are an explicit input;
+allocation and changing port environments remain separate contracts.
 -/
 
 namespace FormalRV.Compile.ExecutionMatch
@@ -156,7 +157,8 @@ def matchAtom (code : CodeBlock) (decls : List (String × String × Nat)) (addre
     Option Records :=
   (checkAtom code decls addressing before source target).map Subtype.val
 
-theorem matchAtom_sound (code : CodeBlock) (decls : List (String × String × Nat)) (addressing : Addressing)
+theorem matchAtom_sound (code : CodeBlock) (decls : List (String × String × Nat))
+    (addressing : Addressing)
     (before after : Records) (source : SourceExecution.Action) (target : TargetExecution.Action)
     (h : matchAtom code decls addressing before source target = some after) :
     Atom code decls addressing before source target after := by
@@ -201,7 +203,8 @@ def certify (code : CodeBlock) (decls : List (String × String × Nat)) (address
 /-- Whole coverage refuses every unmatched target suffix. -/
 def certifyAll (code : CodeBlock) (decls : List (String × String × Nat)) (addressing : Addressing)
     (before : Records) (source : SourceExecution.Action) (input : List TargetExecution.Action) :
-    Option { after : Records // Derivation (Atom code decls addressing) before source input after } := do
+    Option { after : Records // Derivation (Atom code decls addressing) before source input
+    after } := do
   let covered ← certify code decls addressing before source input
   if hempty : covered.rest = [] then
     let hcoverage : input = covered.consumed :=
@@ -213,10 +216,12 @@ def certifyAll (code : CodeBlock) (decls : List (String × String × Nat)) (addr
   else none
 
 def check (code : CodeBlock) (decls : List (String × String × Nat)) (addressing : Addressing)
-    (before : Records) (source : SourceExecution.Action) (input : List TargetExecution.Action) : Bool :=
+    (before : Records) (source : SourceExecution.Action) (input : List TargetExecution.Action) :
+    Bool :=
   (certifyAll code decls addressing before source input).isSome
 
-theorem check_sound (code : CodeBlock) (decls : List (String × String × Nat)) (addressing : Addressing)
+theorem check_sound (code : CodeBlock) (decls : List (String × String × Nat))
+    (addressing : Addressing)
     (before : Records) (source : SourceExecution.Action) (input : List TargetExecution.Action)
     (h : check code decls addressing before source input = true) :
     ∃ after, Derivation (Atom code decls addressing) before source input after := by

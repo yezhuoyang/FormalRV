@@ -4,10 +4,10 @@ import FormalRV.Core.PadAction.PadActionGateEntry.FToVecBridge
 /-!
 # A band of Hadamards over an arbitrary wire family
 
-This module develops a band of Hadamards on `n` distinct wires `wire i`, without assuming the wires are
-contiguous, so that strided layouts are covered. It defines the basis assignment `bandAssignW` by
-recursion over the family, the band's unitary `bandMatW` and the lowered command `hBandComW`, and proves
-that the band takes `|0…0⟩` to the uniform superposition over its `2^n` basis states
+This module develops a band of Hadamards on `n` distinct wires `wire i`, without assuming the wires
+are contiguous, so that strided layouts are covered. It defines the basis assignment `bandAssignW`
+by recursion over the family, the band's unitary `bandMatW` and the lowered command `hBandComW`, and
+proves that the band takes `|0…0⟩` to the uniform superposition over its `2^n` basis states
 (`bandMatW_on_zeros`, `bandMatW_on_zeros_norm`, `c_eval_hBandComW`), whose summands are distinct
 (`bandAssignW_inj`). `Ex1_ParallelH` derives its contiguous band from this family.
 -/

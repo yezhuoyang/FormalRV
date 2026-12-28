@@ -357,7 +357,7 @@ theorem collect_ok_append (f : Step d) :
   | [], ys, T => by
       simp only [List.nil_append, collect]
       exact ⟨fun h ↦ ⟨[], T, rfl, h, rfl⟩, fun ⟨T₁, T₂, h₁, h₂, h⟩ ↦ by
-        cases Except.ok.inj h₁; simpa [h] using! h₂⟩
+        cases Except.ok.inj h₁; simpa [h] using h₂⟩
   | x :: xs, ys, T => by
       rw [List.cons_append, collect_ok_cons]
       constructor
@@ -492,7 +492,7 @@ theorem conv_sound {d : Type*} [Fintype d] [DecidableEq d] (M : Model d) (call :
     (hcall : CallRespects call)
     {q q' : Prog} (h : conv q q' = true) (env : Env) (s : State d) (T : List (State d))
     (hq : runBody M call env q s = .ok T) : runBody M call env q' s = .ok T := by
-  have hn : normal q = normal q' := by simpa [conv] using! h
+  have hn : normal q = normal q' := by simpa [conv] using h
   have h₁ : runBody M call env (normal q) s = .ok T := by
     rw [← runBody_c M call hcall q env] at hq
     exact (items_sameOk M call (cProg q) env s T).mp hq

@@ -40,8 +40,8 @@ def toExport (I : Interp) (e : RExport) : Export := ⟨e.site, e.x, bandOf I e.d
 /-- `Lays`' summary of a gadget, from resolution's and allocation's. -/
 def combine (rs : RSum) (as : ASum) : GSum :=
   { params := rs.params
-    finish := ⟨as.finish, rs.recs.map (toEntry as.interp), rs.ports.map (toPEntry as.interp), as.blk,
-      rs.mirror⟩
+    finish := ⟨as.finish, rs.recs.map (toEntry as.interp), rs.ports.map (toPEntry as.interp),
+    as.blk, rs.mirror⟩
     rank := rs.rank
     depth := rs.depth
     recur := as.recur }
@@ -84,8 +84,8 @@ theorem lookup_map (I : Interp) (F : List Fact) (s : CSite) :
       · simp [h, lookup_map I F s rest]
       · simp only [h, ite_false, Bool.false_eq_true]
         cases (famCandidates x s'.idx s.idx).find? (fun e ↦
-            decide (FormalRV.Symbolic.norm (s'.idx.subst [(x, e)]) = FormalRV.Symbolic.norm s.idx) &&
-              inRange F e lo hi) with
+            decide (FormalRV.Symbolic.norm (s'.idx.subst [(x, e)]) =
+              FormalRV.Symbolic.norm s.idx) && inRange F e lo hi) with
         | some e => simp [bandOf, bandSubst]
         | none =>
             by_cases ha : famApart x s'.idx s.idx = true
@@ -93,7 +93,8 @@ theorem lookup_map (I : Interp) (F : List Fact) (s : CSite) :
             · simp [ha]
 
 theorem plookup_map (I : Interp) (e : IdxExpr) :
-    ∀ (ports : List DPEntry), plookup e (ports.map (toPEntry I)) = (dplookup e ports).map (blockOf I)
+    ∀ (ports : List DPEntry), plookup e (ports.map (toPEntry I)) =
+    (dplookup e ports).map (blockOf I)
   | [] => rfl
   | .bound s p :: rest => by
       simp only [List.map_cons, toPEntry, plookup, dplookup]
@@ -248,7 +249,8 @@ theorem entries_map (I : Interp) (ex : List RExport) (lo hi : IdxExpr) :
 
 theorem trip_eq (h : SumsAgree sums rsums asums) (I : Interp) (Γ : AState) (Δ : RState)
     (b : VProg) (off : IdxExpr) (W : Cursors) :
-    (toLState I Γ Δ).trip sums b off W = toLState I ⟨Γ.cur.shift off W, Γ.blk⟩ (Δ.trip rsums b) := by
+    (toLState I Γ Δ).trip sums b off W = toLState I ⟨Γ.cur.shift off W, Γ.blk⟩
+    (Δ.trip rsums b) := by
   simp [LState.trip, RState.trip, toLState, written_eq h, pwritten_eq h, toEntry, toPEntry]
 
 theorem tripX_eq (h : SumsAgree sums rsums asums) (I : Interp) (Γ : AState) (Δ : RState)
@@ -308,12 +310,12 @@ theorem inst_map (I J : Interp) (k : Nat) (σ : List (String × IdxExpr)) (cr la
   | barrier s => rfl
   | family s x lo hi d =>
       have hx : (cr.freeVars []).contains x = false := by
-        simpa using! hcap s x lo hi d rfl
+        simpa using hcap s x lo hi d rfl
       simp only [DEntry.inst, Entry.inst, toEntry]
       by_cases hσ : σ.any (fun p ↦ p.1 == x || (p.2.freeVars []).contains x) = true
       · rw [ite_eq_left hσ, ite_eq_left (by rw [hσ]; rfl)]
       · have hσ' : σ.any (fun p ↦ p.1 == x || (p.2.freeVars []).contains x) = false := by
-          simpa using! hσ
+          simpa using hσ
         rw [ite_eq_right hσ, ite_eq_right (by rw [hσ', hx]; decide)]
         simp only [bandOf, hsite]
 
@@ -391,8 +393,8 @@ theorem exportOK_of (h : SumsAgree sums rsums asums) (I : Interp) (b : VProg) (v
     have hA' := hA
     simp only [exportBandOK, h5, Bool.and_eq_true, decide_eq_true_eq] at hA'
     obtain ⟨⟨⟨⟨⟨_, _⟩, hlo⟩, hhi⟩, hnlo⟩, hnhi⟩ := hA'
-    have hlook : lookup [] ⟨e.site.idx.subst [(e.x, .var v)], e.site.reg⟩ (Δt.recs.map (toEntry I)) =
-        some (bandOf I d) := by
+    have hlook : lookup [] ⟨e.site.idx.subst [(e.x, .var v)], e.site.reg⟩
+      (Δt.recs.map (toEntry I)) = some (bandOf I d) := by
       rw [lookup_map, hd]; rfl
     have htake : ((Δt.recs.map (toEntry I)).take
         ((Δt.recs.map (toEntry I)).length - (Δs.recs.map (toEntry I)).length)).all (fun en ↦

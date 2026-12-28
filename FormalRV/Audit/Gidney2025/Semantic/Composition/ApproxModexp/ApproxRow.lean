@@ -5,15 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxModexp.ApproxRun3
 
 This module proves the framed `gApproxModexp` row at its body's lowering `aCmd` (the mask, the prime
 loop and the tail, in the parsed order). The `assumes` family is the clean input family
-(`a_in_density`); the mask, the prime loop and the tail carry it through their own framed rows; and once
-every record is forgotten the state is the `ensures` family (`a_out_density`, `a_rest`). `a_blockAt`
-proves the row at one context from its callees' rows, and `a_block` and `a_row` give the block and the row
-at the body's lowering from the callees' parsed rows.
+(`a_in_density`); the mask, the prime loop and the tail carry it through their own framed rows; and
+once every record is forgotten the state is the `ensures` family (`a_out_density`, `a_rest`).
+`a_blockAt` proves the row at one context from its callees' rows, and `a_block` and `a_row` give the
+block and the row at the body's lowering from the callees' parsed rows.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.ApproxFramed
 
@@ -36,7 +34,8 @@ open FormalRV.QParam.Ex1W (hBandComW)
 open HoareDlogTables (Tables)
 
 /-- the body's lowering, in the parsed order: the mask, the prime loop, the tail -/
-noncomputable def aCmd (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) : BaseCom (u "dim") :=
+noncomputable def aCmd (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) :
+    BaseCom (u "dim") :=
   .useq (hBandComW (u "dim") (wire (u "accBase")) (u "maskBits"))
     (.useq (loopC TB u aenv tb (u "P")) (HoareTailRow.command (tv u) aenv tb : BaseCom (u "dim")))
 
@@ -145,16 +144,17 @@ theorem a_blockAt : BlockAt arow gDefs (aFuel F u) c (u "dim") (aCmd TB u aenv t
 end row
 
 /-- the framed `gApproxModexp` block at its body's lowering -/
-theorem a_block (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
-    (hu : ∀ s, c.lookupVar s = (u s : ℂ))
+theorem a_block (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv)
+    (tb : Nat → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (hT : TB.At c) :
     Block arow gDefs (aFuel F u) c (u "dim") (aCmd TB u aenv tb) := by
   unfold Block
   rw [arow_binders]
   intro α hr
-  exact a_blockAt F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using! hu s)
-    (fun n ↦ by simpa [Ctx.lookupArr] using! ht n) (fun n ↦ by simpa [Ctx.lookupArr] using! hb n) hT hr
+  exact a_blockAt F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hu s)
+    (fun n ↦ by simpa [Ctx.lookupArr] using ht n) (fun n ↦ by simpa [Ctx.lookupArr] using hb n) hT
+    hr
 
 /-- the framed `gApproxModexp` row at its body's lowering, from its callees' parsed rows -/
 theorem a_row (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)

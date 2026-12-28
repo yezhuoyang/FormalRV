@@ -3,8 +3,9 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBackConditional.
 /-!
 # Add-back cell lists as conditional-family labels
 
-This module shows that the existing add-back cell lists are the input and output labels of the conditional
-family: `input_facts`, `input_label`, `output_facts`, `output_fit` and `output_off_records`.
+This module shows that the existing add-back cell lists are the input and output labels of the
+conditional family: `input_facts`, `input_label`, `output_facts`, `output_fit` and
+`output_off_records`.
 -/
 
 set_option autoImplicit false
@@ -55,12 +56,12 @@ theorem input_label (dim off bits cb rOff b : Nat) (f : Nat → Bool)
     ∀ q, q < dim → f q = label off bits cb rOff (bitWord f dim) b 0 q := by
   have hh := input_facts off bits cb rOff b f hf
   have hs := HoareConstAddCoherent.labIn_of_facts true dim off (bits + 1) cb
-    (flagW bits) 0 b f (by intro _; simpa using! hh.flag) hh.rail0 hh.rail1 hh.rail2
+    (flagW bits) 0 b f (by intro _; simpa using hh.flag) hh.rail0 hh.rail1 hh.rail2
       (fun k hk ↦ hh.scratch k (by omega))
   intro q hq
   by_cases hr : q = cb + rOff
   · subst q
-    simpa [label] using! hh.persistent
+    simpa [label] using hh.persistent
   · rw [label, ite_eq_right hr]
     exact hs q hq
 
@@ -72,7 +73,7 @@ theorem output_facts (dim off bits cb rOff z b m : Nat)
   intro p hmem
   rcases List.mem_cons.mp hmem with rfl | hmem
   · simp only [label, labIn, flagW, Nat.zero_testBit, true_and]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true]
+    simp (disch := omega) only [ite_eq_right, ite_true]
   obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hmem
   simp only [dataCells, rail, List.mem_append, List.mem_map, List.mem_range] at hq
   rcases hq with (⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩

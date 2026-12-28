@@ -5,7 +5,8 @@ import FormalRV.Compile.Passes.Layout.LayoutCallS
 /-!
 # Translation validation of whole programs over a family table
 
-The multi-family form of `FormalRV/Compile/Passes/Validate/Validate.lean` (up to its ledger section): the same lemmas over a family table.
+The multi-family form of `FormalRV/Compile/Passes/Validate/Validate.lean` (up to its ledger
+section): the same lemmas over a family table.
 
 The front end is `L`, `sel`, `μ` (L3, L4 over a layout, then the optional passes), the layout rules
 `Lays fams π ck`, one protocol per target (`π : ProtocolM`).  The point check of the layout
@@ -25,8 +26,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL PLayout PFam FusedGate Trio phiF phiO phiL
-  toffPorts toffRecords toffV toffVLeaves toffGItems
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
+  PLayout PFam FusedGate Trio phiF phiO phiL toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
@@ -73,7 +75,8 @@ theorem goodFormals_of {fams : List String} {fs : List Formal} {params : List St
 /-! ### Recursive gadgets -/
 
 /-- One summarised gadget, checked. -/
-def checkGadget (fams : List String) (π : ProtocolM) (ck : String → Nat) (sums : String → Option GSum)
+def checkGadget (fams : List String) (π : ProtocolM) (ck : String → Nat)
+    (sums : String → Option GSum)
     (R : String → List String) (vgs : List VGadget) (qgs : List FormalRV.QParamQEC.Syntax.Gadget)
     (g : String) (sg : GSum) : Bool :=
   match vgs.find? (fun h ↦ h.name == g), qgs.find? (fun h ↦ h.gname == g) with
@@ -86,13 +89,14 @@ def checkGadget (fams : List String) (π : ProtocolM) (ck : String → Nat) (sum
       sg.params.all (fun x ↦ !baseNames.contains x && !(R g).contains x) &&
       (vbinders vg.body).all (fun x ↦ !(vbelow R vg.body).contains x) &&
       sg.params.all (fun x ↦ !(vbelow R vg.body).contains x) &&
-      sg.finish.freeVars.all (fun x ↦ sg.params.contains x || x == rvDatabase || (R g).contains x) &&
+      sg.finish.freeVars.all (fun x ↦ sg.params.contains x || x == rvDatabase ||
+        (R g).contains x) &&
       (sg.depth.freeVars []).all (fun x ↦ sg.params.contains x || x == rvDatabase ||
         (R g).contains x) &&
       (match sg.recur with
        | none => true
-       | some ri => recOK sg ri (selfSites g vg.body) && ri.solved.freeVars.all (scopedB sg (R g)) &&
-           pbarOK ri.pbar sg.finish.ports)
+       | some ri => recOK sg ri (selfSites g vg.body) && ri.solved.freeVars.all
+         (scopedB sg (R g)) && pbarOK ri.pbar sg.finish.ports)
   | _, _ => false
 
 def checkGadgets (fams : List String) (π : ProtocolM) (ck : String → Nat) (R : String → List String)
@@ -100,15 +104,15 @@ def checkGadgets (fams : List String) (π : ProtocolM) (ck : String → Nat) (R 
     (entries : List (String × GSum)) : Bool :=
   entries.all fun e ↦ checkGadget fams π ck (sumsOf entries) R vgs qgs e.1 e.2
 
-theorem checkGadgets_sound {fams : List String} {π : ProtocolM} {ck : String → Nat} {R : String → List String}
-    {vgs : List VGadget} {qgs : List FormalRV.QParamQEC.Syntax.Gadget}
+theorem checkGadgets_sound {fams : List String} {π : ProtocolM} {ck : String → Nat}
+    {R : String → List String} {vgs : List VGadget} {qgs : List FormalRV.QParamQEC.Syntax.Gadget}
     {entries : List (String × GSum)} (h : checkGadgets fams π ck R vgs qgs entries = true) :
     GadgetsLaid fams π ck (sumsOf entries) R vgs qgs := by
   intro g sg hg
   simp only [sumsOf, Option.map_eq_some_iff] at hg
   obtain ⟨e, he, rfl⟩ := hg
   have hmem := List.mem_of_find?_eq_some he
-  have hname : e.1 = g := by simpa using! List.find?_some he
+  have hname : e.1 = g := by simpa using List.find?_some he
   have hc := List.all_eq_true.mp h e hmem
   rw [hname] at hc
   unfold checkGadget at hc
@@ -131,9 +135,9 @@ theorem checkGadgets_sound {fams : List String} {π : ProtocolM} {ck : String �
       simp only [List.contains_eq_mem, decide_eq_false_iff_not] at this
       exact this
     · intro x hx
-      simpa using! hbind x hx
+      simpa using hbind x hx
     · intro x hx
-      simpa using! hnb x hx
+      simpa using hnb x hx
     · intro x hx
       have := hfv x hx
       simp only [Bool.or_eq_true, List.contains_iff_mem, beq_iff_eq] at this
@@ -159,7 +163,8 @@ theorem checkGadgets_sound {fams : List String} {π : ProtocolM} {ck : String �
 /-- A recursive gadget's summary (`recursive_stub`, `solve_report`): a probe layout whose
 self-calls reserve nothing gives one level's cost; the layout whose self-calls reserve the
 solved recurrence gives the finish. -/
-def recursiveSummary (fams : List String) (π : ProtocolM) (ck : String → Nat) (acc : List (String × GSum))
+def recursiveSummary (fams : List String) (π : ProtocolM) (ck : String → Nat)
+    (acc : List (String × GSum))
     (vg : VGadget) (sites : List (List IdxExpr × IdxExpr)) : Option GSum :=
   match rankFormal vg.params sites with
   | none => none
@@ -208,7 +213,8 @@ def summaries (fams : List String) (π : ProtocolM) (ck : String → Nat) (vgs :
 /-! ## §3. The front end on gadgets -/
 
 /-- L3 and L4 on every gadget, with the two admission checks of the source program. -/
-def frontGadgets (L : FamLayout) (sel : Chooser) (μ : String → Mode) (el : Layout.FrontOpts) : PPMGadgetEnv → Option (List VGadget)
+def frontGadgets (L : FamLayout) (sel : Chooser) (μ : String → Mode) (el : Layout.FrontOpts) :
+    PPMGadgetEnv → Option (List VGadget)
   | [] => some []
   | g :: gs =>
       match frontGadgetPL L sel μ el g with
@@ -218,7 +224,8 @@ def frontGadgets (L : FamLayout) (sel : Chooser) (μ : String → Mode) (el : La
           else none
       | none => none
 
-theorem frontGadgets_spec {L : FamLayout} {sel : Chooser} {μ : String → Mode} {el : Layout.FrontOpts} :
+theorem frontGadgets_spec {L : FamLayout} {sel : Chooser} {μ : String → Mode}
+    {el : Layout.FrontOpts} :
     ∀ {gs : PPMGadgetEnv} {vgs : List VGadget}, frontGadgets L sel μ el gs = some vgs →
       List.Forall₂ (fun g vg ↦ frontGadgetPL L sel μ el g = some vg ∧
         freshPlacements g.body = true ∧ reservedFree g.body = true) gs vgs
@@ -240,25 +247,27 @@ theorem frontGadgets_spec {L : FamLayout} {sel : Chooser} {μ : String → Mode}
 
 /-! ## §4. The whole program -/
 
-def certify (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout) (sel : Chooser) (μ : String → Mode) (gs : PPMGadgetEnv) :
-    Option Certificate :=
+def certify (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout) (sel : Chooser)
+    (μ : String → Mode) (gs : PPMGadgetEnv) : Option Certificate :=
   (frontGadgets L sel μ π.base.eligible gs).map fun vgs ↦
     ⟨vgs, summaries fams π ck vgs vgs.length [], readsOf vgs⟩
 
 /-- The rank ceiling of the program body: above every summarised gadget, and above the nesting
 of the recursive gadgets it calls. -/
-def programCeiling (L : FamLayout) (sel : Chooser) (μ : String → Mode) (el : Layout.FrontOpts) (entries : List (String × GSum)) (p : QParamPPMAST) :
-    IdxExpr :=
+def programCeiling (L : FamLayout) (sel : Chooser) (μ : String → Mode) (el : Layout.FrontOpts)
+    (entries : List (String × GSum)) (p : QParamPPMAST) : IdxExpr :=
   .add (.lit (rankBound entries + 1))
     (match frontBodyPL L sel μ el p with
      | some v => ce (depthOf (sumsOf entries) v)
      | none => .lit 0)
 
 /-- The call budget a validated program needs at a parameter point: its rank ceiling there. -/
-def programFuel (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout) (sel : Chooser) (μ : String → Mode) (gs : PPMGadgetEnv)
+def programFuel (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout)
+    (sel : Chooser) (μ : String → Mode) (gs : PPMGadgetEnv)
     (p : QParamPPMAST) (env : VarEnv) (aenv : ArrEnv) : Nat :=
   match certify fams π ck L sel μ gs with
-  | some c => (qenv { env := env, aenv := aenv, base := 0 }).eval (programCeiling L sel μ π.base.eligible c.entries p)
+  | some c => (qenv { env := env, aenv := aenv, base := 0 }).eval
+    (programCeiling L sel μ π.base.eligible c.entries p)
   | none => 0
 
 /-- The program body's loop binders shadow no global its calls read. -/
@@ -269,7 +278,8 @@ def bindersB (L : FamLayout) (sel : Chooser) (μ : String → Mode) (el : Layout
   | none => false
 
 /-- **Translation validation of a whole program**: gadgets and body. -/
-def validateProgram (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout) (sel : Chooser) (μ : String → Mode) (gs : PPMGadgetEnv)
+def validateProgram (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout)
+    (sel : Chooser) (μ : String → Mode) (gs : PPMGadgetEnv)
     (p : QParamPPMAST) (qgs : List FormalRV.QParamQEC.Syntax.Gadget)
     (body : FormalRV.QParamQEC.Syntax.Prog) : Bool :=
   match certify fams π ck L sel μ gs with
@@ -277,18 +287,21 @@ def validateProgram (fams : List String) (π : ProtocolM) (ck : String → Nat) 
   | some c =>
       checkGadgets fams π ck c.reads.get c.vgs qgs c.entries && vclosedB c.reads c.vgs &&
         readsB c.reads && bindersB L sel μ π.base.eligible c.reads.get p &&
-        validateBodyM fams π ck L sel μ (sumsOf c.entries) (programCeiling L sel μ π.base.eligible c.entries p) p body
+        validateBodyM fams π ck L sel μ (sumsOf c.entries)
+          (programCeiling L sel μ π.base.eligible c.entries p) p body
 
-theorem validateProgram_spec {fams : List String} {π : ProtocolM} {ck : String → Nat} {L : FamLayout} {sel : Chooser} {μ : String → Mode}
+theorem validateProgram_spec {fams : List String} {π : ProtocolM} {ck : String → Nat}
+    {L : FamLayout} {sel : Chooser} {μ : String → Mode}
     {gs : PPMGadgetEnv} {p : QParamPPMAST} {qgs : List FormalRV.QParamQEC.Syntax.Gadget}
     {body : FormalRV.QParamQEC.Syntax.Prog}
     (h : validateProgram fams π ck L sel μ gs p qgs body = true) :
-    ∃ c, certify fams π ck L sel μ gs = some c ∧ frontGadgets L sel μ π.base.eligible gs = some c.vgs ∧
-      GadgetsLaid fams π ck (sumsOf c.entries) c.reads.get c.vgs qgs ∧
+    ∃ c, certify fams π ck L sel μ gs = some c ∧ frontGadgets L sel μ π.base.eligible gs =
+    some c.vgs ∧ GadgetsLaid fams π ck (sumsOf c.entries) c.reads.get c.vgs qgs ∧
       VClosed c.reads.get c.vgs ∧
       (∀ g, ∀ x ∈ c.reads.get g, reserved x = false ∧ x ≠ rvDatabase) ∧
       bindersB L sel μ π.base.eligible c.reads.get p = true ∧
-      validateBodyM fams π ck L sel μ (sumsOf c.entries) (programCeiling L sel μ π.base.eligible c.entries p) p body = true := by
+      validateBodyM fams π ck L sel μ (sumsOf c.entries)
+      (programCeiling L sel μ π.base.eligible c.entries p) p body = true := by
   unfold validateProgram at h
   split at h
   · cases h
@@ -301,7 +314,8 @@ theorem validateProgram_spec {fams : List String} {π : ProtocolM} {ck : String 
       exact hf
     exact ⟨c, hc, hvgs, checkGadgets_sound hlaid, vclosed_of hcl, reads_of hglob, hbind, hbody⟩
 
-variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout} {dc lw k : Nat}
+variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout}
+    {dc lw k : Nat}
   {π : ProtocolM} {ck : String → Nat} {L : FamLayout} {sel : Chooser} {μ : String → Mode}
 
 /-- **A validated program implements its source.**  For a source file (gadgets `gs`, body `p`)
@@ -317,9 +331,12 @@ theorem compile_sound_program (hM : M.Laws) (E : Encoding M N dc lw k)
     (hvalid : validateProgram fams π ck L sel μ gs p qgs body = true)
     (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
     (hfuel : programFuel fams π ck L sel μ gs p env aenv ≤ fuel)
-    (hok : ∀ c v, certify fams π ck L sel μ gs = some c → frontBodyPL L sel μ π.base.eligible p = some v →
-      LeavesOK N dc lw (CallOKs (sumsOf c.entries) N dc lw env c.vgs fuel) { env := env, aenv := aenv, base := 0 } v)
-    (hinfam : InFamilies L sel N dc μ (desugared gs) fuel .global [] (.lit 0) { env := env, aenv := aenv, base := 0 } (desugar p))
+    (hok : ∀ c v, certify fams π ck L sel μ gs = some c → frontBodyPL L sel μ π.base.eligible p =
+    some v →
+      LeavesOK N dc lw (CallOKs (sumsOf c.entries) N dc lw env c.vgs fuel)
+      { env := env, aenv := aenv, base := 0 } v)
+    (hinfam : InFamilies L sel N dc μ (desugared gs) fuel .global [] (.lit 0)
+      { env := env, aenv := aenv, base := 0 } (desugar p))
     (hq : QOK M (QCallOK M qgs fuel) (qenv { env := env, aenv := aenv, base := 0 }) body)
     (hfan : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs fuel)
       (qenv { env := env, aenv := aenv, base := 0 }) body)
@@ -332,12 +349,12 @@ theorem compile_sound_program (hM : M.Laws) (E : Encoding M N dc lw k)
   obtain ⟨c, hc, hvgs, hlaid, hclosed, hG, hbind, hbody⟩ := validateProgram_spec hvalid
   have hC : (qenv { env := env, aenv := aenv, base := 0 }).eval
       (programCeiling L sel μ π.base.eligible c.entries p) ≤ fuel := by
-    simpa only [programFuel, hc] using! hfuel
+    simpa only [programFuel, hc] using hfuel
   refine compile_sound_validateM hM E hfams hchecks hR hk (frontGadgets_spec hvgs) hlaid hclosed hG
     fuel p body hbody env aenv (fun v hv ↦ ⟨?_, hok c v hc hv⟩) hinfam hq hfan hC R src r y
   intro x hx
   simp only [bindersB, hv, List.all_eq_true] at hbind
-  simpa using! hbind x hx
+  simpa using hbind x hx
 
 
 /-! ## §4b. Summaries given as data
@@ -353,7 +370,8 @@ def certWith (π : ProtocolM) (L : FamLayout) (sel : Chooser) (μ : String → M
   (frontGadgets L sel μ π.base.eligible gs).map fun vgs ↦ ⟨vgs, entries, readsOf vgs⟩
 
 /-- `validateProgram` against the summaries `entries`. -/
-def validateProgramWith (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout) (sel : Chooser) (μ : String → Mode) (gs : PPMGadgetEnv)
+def validateProgramWith (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout)
+    (sel : Chooser) (μ : String → Mode) (gs : PPMGadgetEnv)
     (entries : List (String × GSum)) (p : QParamPPMAST)
     (qgs : List FormalRV.QParamQEC.Syntax.Gadget) (body : FormalRV.QParamQEC.Syntax.Prog) : Bool :=
   match certWith π L sel μ gs entries with
@@ -361,9 +379,11 @@ def validateProgramWith (fams : List String) (π : ProtocolM) (ck : String → N
   | some c =>
       checkGadgets fams π ck c.reads.get c.vgs qgs c.entries && vclosedB c.reads c.vgs &&
         readsB c.reads && bindersB L sel μ π.base.eligible c.reads.get p &&
-        validateBodyM fams π ck L sel μ (sumsOf c.entries) (programCeiling L sel μ π.base.eligible c.entries p) p body
+        validateBodyM fams π ck L sel μ (sumsOf c.entries)
+          (programCeiling L sel μ π.base.eligible c.entries p) p body
 
-theorem validateProgramWith_spec {fams : List String} {π : ProtocolM} {ck : String → Nat} {L : FamLayout} {sel : Chooser} {μ : String → Mode}
+theorem validateProgramWith_spec {fams : List String} {π : ProtocolM} {ck : String → Nat}
+    {L : FamLayout} {sel : Chooser} {μ : String → Mode}
     {gs : PPMGadgetEnv} {entries : List (String × GSum)} {p : QParamPPMAST}
     {qgs : List FormalRV.QParamQEC.Syntax.Gadget} {body : FormalRV.QParamQEC.Syntax.Prog}
     (h : validateProgramWith fams π ck L sel μ gs entries p qgs body = true) :
@@ -372,7 +392,8 @@ theorem validateProgramWith_spec {fams : List String} {π : ProtocolM} {ck : Str
       VClosed c.reads.get c.vgs ∧
       (∀ g, ∀ x ∈ c.reads.get g, reserved x = false ∧ x ≠ rvDatabase) ∧
       bindersB L sel μ π.base.eligible c.reads.get p = true ∧
-      validateBodyM fams π ck L sel μ (sumsOf c.entries) (programCeiling L sel μ π.base.eligible c.entries p) p body = true := by
+      validateBodyM fams π ck L sel μ (sumsOf c.entries)
+      (programCeiling L sel μ π.base.eligible c.entries p) p body = true := by
   unfold validateProgramWith at h
   split at h
   · cases h
@@ -394,9 +415,12 @@ theorem compile_sound_programWith (hM : M.Laws) (E : Encoding M N dc lw k)
     (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
     (hfuel : (qenv { env := env, aenv := aenv, base := 0 }).eval
       (programCeiling L sel μ π.base.eligible entries p) ≤ fuel)
-    (hok : ∀ vgs v, frontGadgets L sel μ π.base.eligible gs = some vgs → frontBodyPL L sel μ π.base.eligible p = some v →
-      LeavesOK N dc lw (CallOKs (sumsOf entries) N dc lw env vgs fuel) { env := env, aenv := aenv, base := 0 } v)
-    (hinfam : InFamilies L sel N dc μ (desugared gs) fuel .global [] (.lit 0) { env := env, aenv := aenv, base := 0 } (desugar p))
+    (hok : ∀ vgs v, frontGadgets L sel μ π.base.eligible gs = some vgs →
+      frontBodyPL L sel μ π.base.eligible p = some v →
+      LeavesOK N dc lw (CallOKs (sumsOf entries) N dc lw env vgs fuel)
+      { env := env, aenv := aenv, base := 0 } v)
+    (hinfam : InFamilies L sel N dc μ (desugared gs) fuel .global [] (.lit 0)
+      { env := env, aenv := aenv, base := 0 } (desugar p))
     (hq : QOK M (QCallOK M qgs fuel) (qenv { env := env, aenv := aenv, base := 0 }) body)
     (hfan : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs fuel)
       (qenv { env := env, aenv := aenv, base := 0 }) body)
@@ -411,13 +435,14 @@ theorem compile_sound_programWith (hM : M.Laws) (E : Encoding M N dc lw k)
     fuel p body hbody env aenv (fun v hv ↦ ⟨?_, hok c.vgs v hvgs hv⟩) hinfam hq hfan hfuel R src r y
   intro x hx
   simp only [bindersB, hv, List.all_eq_true] at hbind
-  simpa using! hbind x hx
+  simpa using hbind x hx
 
 /-! ## §5. Gadget libraries -/
 
 /-- **Translation validation of a gadget library**, a source without a program body: every
 gadget is summarised, and every summary checks against the printed gadgets. -/
-def validateLibrary (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout) (sel : Chooser) (μ : String → Mode) (gs : PPMGadgetEnv)
+def validateLibrary (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout)
+    (sel : Chooser) (μ : String → Mode) (gs : PPMGadgetEnv)
     (qgs : List FormalRV.QParamQEC.Syntax.Gadget) : Bool :=
   match certify fams π ck L sel μ gs with
   | none => false
@@ -433,10 +458,11 @@ theorem compile_sound_library (hM : M.Laws) (E : Encoding M N dc lw k)
     (hchecks : ∀ b, (M.checks b).length = ck b.1) (hR : 0 < π.floor) (hk : 0 < k)
     {gs : PPMGadgetEnv} {qgs : List FormalRV.QParamQEC.Syntax.Gadget}
     (hvalid : validateLibrary fams π ck L sel μ gs qgs = true) :
-    ∃ c, certify fams π ck L sel μ gs = some c ∧ frontGadgets L sel μ π.base.eligible gs = some c.vgs ∧
-      (∀ vg ∈ c.vgs, ∃ sg, sumsOf c.entries vg.name = some sg) ∧
+    ∃ c, certify fams π ck L sel μ gs = some c ∧ frontGadgets L sel μ π.base.eligible gs =
+    some c.vgs ∧ (∀ vg ∈ c.vgs, ∃ sg, sumsOf c.entries vg.name = some sg) ∧
       ∀ (P : VarEnv) n, CallsOK E (vcallAlg (N := N) (dc := dc) (lw := lw) c.vgs n)
-        (qcallAlg M qgs n) c.reads.get P (CallOKs (sumsOf c.entries) N dc lw P c.vgs n) (QCallOK M qgs n)
+        (qcallAlg M qgs n) c.reads.get P (CallOKs (sumsOf c.entries) N dc lw P c.vgs n)
+        (QCallOK M qgs n)
         (FCallOK M (wireOf N dc lw k) qgs n) (sums := sumsOf c.entries) (fams := fams) n := by
   unfold validateLibrary at hvalid
   split at hvalid
@@ -461,7 +487,8 @@ theorem compile_sound_library (hM : M.Laws) (E : Encoding M N dc lw k)
 /-- **Translation validation through R1's hygiene**: rename the source as R1 does
 (`Hygiene.normalize`, unverified), check that the renaming is invisible to the source semantics
 (`Hygiene.hygieneOK`), and validate the renamed program. -/
-def validateHygienic (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout) (sel : Chooser) (μ : String → Mode) (h : Hygiene.Header)
+def validateHygienic (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout)
+    (sel : Chooser) (μ : String → Mode) (h : Hygiene.Header)
     (gs : PPMGadgetEnv) (p : QParamPPMAST) (qgs : List FormalRV.QParamQEC.Syntax.Gadget)
     (body : FormalRV.QParamQEC.Syntax.Prog) : Bool :=
   Hygiene.hygieneOK gs (hygienic h gs p).1 p (hygienic h gs p).2 &&
@@ -479,8 +506,10 @@ theorem compile_sound_hygienic (hM : M.Laws) (E : Encoding M N dc lw k)
     (hfuel : programFuel fams π ck L sel μ (hygienic h gs p).1 (hygienic h gs p).2 env aenv ≤ fuel)
     (hok : ∀ c v, certify fams π ck L sel μ (hygienic h gs p).1 = some c →
       frontBodyPL L sel μ π.base.eligible (hygienic h gs p).2 = some v →
-      LeavesOK N dc lw (CallOKs (sumsOf c.entries) N dc lw env c.vgs fuel) { env := env, aenv := aenv, base := 0 } v)
-    (hinfam : InFamilies L sel N dc μ (desugared (hygienic h gs p).1) fuel .global [] (.lit 0) { env := env, aenv := aenv, base := 0 } (desugar (hygienic h gs p).2))
+      LeavesOK N dc lw (CallOKs (sumsOf c.entries) N dc lw env c.vgs fuel)
+      { env := env, aenv := aenv, base := 0 } v)
+    (hinfam : InFamilies L sel N dc μ (desugared (hygienic h gs p).1) fuel .global [] (.lit 0)
+      { env := env, aenv := aenv, base := 0 } (desugar (hygienic h gs p).2))
     (hq : QOK M (QCallOK M qgs fuel) (qenv { env := env, aenv := aenv, base := 0 }) body)
     (hfan : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs fuel)
       (qenv { env := env, aenv := aenv, base := 0 }) body)
@@ -492,11 +521,13 @@ theorem compile_sound_hygienic (hM : M.Laws) (E : Encoding M N dc lw k)
       Sim E (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T := by
   simp only [validateHygienic, Bool.and_eq_true] at hvalid
   rw [← Hygiene.eval_hygiene _ (Hygiene.sourceLeaf_respects dc lw) hvalid.1]
-  exact compile_sound_program hM E hfams hchecks hR hk hvalid.2 fuel env aenv hfuel hok hinfam hq hfan R src r y
+  exact compile_sound_program hM E hfams hchecks hR hk hvalid.2 fuel env aenv hfuel hok hinfam hq
+    hfan R src r y
 
 /-- **A library through R1's hygiene**: the gadgets renamed as R1 renames them
 (`Hygiene.normalize`, unverified), checked α-variants of the originals, validated. -/
-def validateLibraryHygienic (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout) (sel : Chooser) (μ : String → Mode) (h : Hygiene.Header)
+def validateLibraryHygienic (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout)
+    (sel : Chooser) (μ : String → Mode) (h : Hygiene.Header)
     (gs : PPMGadgetEnv) (qgs : List FormalRV.QParamQEC.Syntax.Gadget) : Bool :=
   gadgetsHygienic gs (Hygiene.normalize h gs none).1 &&
     validateLibrary fams π ck L sel μ (Hygiene.normalize h gs none).1 qgs
@@ -515,11 +546,12 @@ theorem compile_sound_library_hygienic (hM : M.Laws) (E : Encoding M N dc lw k)
       frontGadgets L sel μ π.base.eligible (Hygiene.normalize h gs none).1 = some c.vgs ∧
       (∀ vg ∈ c.vgs, ∃ sg, sumsOf c.entries vg.name = some sg) ∧
       ∀ (P : VarEnv) n, CallsOK E (vcallAlg (N := N) (dc := dc) (lw := lw) c.vgs n)
-        (qcallAlg M qgs n) c.reads.get P (CallOKs (sumsOf c.entries) N dc lw P c.vgs n) (QCallOK M qgs n)
+        (qcallAlg M qgs n) c.reads.get P (CallOKs (sumsOf c.entries) N dc lw P c.vgs n)
+        (QCallOK M qgs n)
         (FCallOK M (wireOf N dc lw k) qgs n) (sums := sumsOf c.entries) (fams := fams) n := by
   simp only [validateLibraryHygienic, Bool.and_eq_true] at hvalid
-  refine ⟨fun p hp fuel ctx ↦ Hygiene.eval_hygiene _ (Hygiene.sourceLeaf_respects dc lw) ?_ fuel ctx,
-    compile_sound_library hM E hchecks hR hk hvalid.2⟩
+  refine ⟨fun p hp fuel ctx ↦ Hygiene.eval_hygiene _ (Hygiene.sourceLeaf_respects dc lw) ?_
+    fuel ctx, compile_sound_library hM E hchecks hR hk hvalid.2⟩
   have e : Hygiene.hygieneOK gs (Hygiene.normalize h gs none).1 p p =
       (gadgetsHygienic gs (Hygiene.normalize h gs none).1 &&
         Hygiene.alphaB (Hygiene.readsOf gs).get [] p p) := rfl
@@ -529,7 +561,8 @@ theorem compile_sound_library_hygienic (hM : M.Laws) (E : Encoding M N dc lw k)
 /-! ## §6a. Given summaries, through hygiene -/
 
 /-- `validateHygienic` against the summaries `entries` of the renamed gadgets. -/
-def validateHygienicWith (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout) (sel : Chooser) (μ : String → Mode) (h : Hygiene.Header)
+def validateHygienicWith (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout)
+    (sel : Chooser) (μ : String → Mode) (h : Hygiene.Header)
     (gs : PPMGadgetEnv) (p : QParamPPMAST) (entries : List (String × GSum))
     (qgs : List FormalRV.QParamQEC.Syntax.Gadget) (body : FormalRV.QParamQEC.Syntax.Prog) : Bool :=
   Hygiene.hygieneOK gs (hygienic h gs p).1 p (hygienic h gs p).2 &&
@@ -547,8 +580,10 @@ theorem compile_sound_hygienicWith (hM : M.Laws) (E : Encoding M N dc lw k)
       (programCeiling L sel μ π.base.eligible entries (hygienic h gs p).2) ≤ fuel)
     (hok : ∀ vgs v, frontGadgets L sel μ π.base.eligible (hygienic h gs p).1 = some vgs →
       frontBodyPL L sel μ π.base.eligible (hygienic h gs p).2 = some v →
-      LeavesOK N dc lw (CallOKs (sumsOf entries) N dc lw env vgs fuel) { env := env, aenv := aenv, base := 0 } v)
-    (hinfam : InFamilies L sel N dc μ (desugared (hygienic h gs p).1) fuel .global [] (.lit 0) { env := env, aenv := aenv, base := 0 } (desugar (hygienic h gs p).2))
+      LeavesOK N dc lw (CallOKs (sumsOf entries) N dc lw env vgs fuel)
+        { env := env, aenv := aenv, base := 0 } v)
+    (hinfam : InFamilies L sel N dc μ (desugared (hygienic h gs p).1) fuel .global [] (.lit 0)
+      { env := env, aenv := aenv, base := 0 } (desugar (hygienic h gs p).2))
     (hq : QOK M (QCallOK M qgs fuel) (qenv { env := env, aenv := aenv, base := 0 }) body)
     (hfan : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs fuel)
       (qenv { env := env, aenv := aenv, base := 0 }) body)
@@ -560,10 +595,12 @@ theorem compile_sound_hygienicWith (hM : M.Laws) (E : Encoding M N dc lw k)
       Sim E (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T := by
   simp only [validateHygienicWith, Bool.and_eq_true] at hvalid
   rw [← Hygiene.eval_hygiene _ (Hygiene.sourceLeaf_respects dc lw) hvalid.1]
-  exact compile_sound_programWith hM E hfams hchecks hR hk hvalid.2 fuel env aenv hfuel hok hinfam hq hfan R src r y
+  exact compile_sound_programWith hM E hfams hchecks hR hk hvalid.2 fuel env aenv hfuel hok hinfam
+    hq hfan R src r y
 
 /-- `validateLibrary` against the summaries `entries`. -/
-def validateLibraryWith (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout) (sel : Chooser) (μ : String → Mode) (gs : PPMGadgetEnv)
+def validateLibraryWith (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout)
+    (sel : Chooser) (μ : String → Mode) (gs : PPMGadgetEnv)
     (entries : List (String × GSum)) (qgs : List FormalRV.QParamQEC.Syntax.Gadget) : Bool :=
   match certWith π L sel μ gs entries with
   | none => false
@@ -582,7 +619,8 @@ theorem compile_sound_libraryWith (hM : M.Laws) (E : Encoding M N dc lw k)
     ∃ c : Certificate, c.entries = entries ∧ frontGadgets L sel μ π.base.eligible gs = some c.vgs ∧
       (∀ vg ∈ c.vgs, ∃ sg, sumsOf c.entries vg.name = some sg) ∧
       ∀ (P : VarEnv) n, CallsOK E (vcallAlg (N := N) (dc := dc) (lw := lw) c.vgs n)
-        (qcallAlg M qgs n) c.reads.get P (CallOKs (sumsOf c.entries) N dc lw P c.vgs n) (QCallOK M qgs n)
+        (qcallAlg M qgs n) c.reads.get P (CallOKs (sumsOf c.entries) N dc lw P c.vgs n)
+        (QCallOK M qgs n)
         (FCallOK M (wireOf N dc lw k) qgs n) (sums := sumsOf c.entries) (fams := fams) n := by
   unfold validateLibraryWith at hvalid
   split at hvalid
@@ -602,7 +640,8 @@ theorem compile_sound_libraryWith (hM : M.Laws) (E : Encoding M N dc lw k)
     | some e' => exact ⟨e'.2, rfl⟩
 
 /-- `validateLibraryHygienic` against the summaries `entries` of the renamed gadgets. -/
-def validateLibraryHygienicWith (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout) (sel : Chooser) (μ : String → Mode)
+def validateLibraryHygienicWith (fams : List String) (π : ProtocolM) (ck : String → Nat)
+    (L : FamLayout) (sel : Chooser) (μ : String → Mode)
     (h : Hygiene.Header) (gs : PPMGadgetEnv) (entries : List (String × GSum))
     (qgs : List FormalRV.QParamQEC.Syntax.Gadget) : Bool :=
   gadgetsHygienic gs (Hygiene.normalize h gs none).1 &&
@@ -622,11 +661,12 @@ theorem compile_sound_library_hygienicWith (hM : M.Laws) (E : Encoding M N dc lw
       frontGadgets L sel μ π.base.eligible (Hygiene.normalize h gs none).1 = some c.vgs ∧
       (∀ vg ∈ c.vgs, ∃ sg, sumsOf c.entries vg.name = some sg) ∧
       ∀ (P : VarEnv) n, CallsOK E (vcallAlg (N := N) (dc := dc) (lw := lw) c.vgs n)
-        (qcallAlg M qgs n) c.reads.get P (CallOKs (sumsOf c.entries) N dc lw P c.vgs n) (QCallOK M qgs n)
+        (qcallAlg M qgs n) c.reads.get P (CallOKs (sumsOf c.entries) N dc lw P c.vgs n)
+        (QCallOK M qgs n)
         (FCallOK M (wireOf N dc lw k) qgs n) (sums := sumsOf c.entries) (fams := fams) n := by
   simp only [validateLibraryHygienicWith, Bool.and_eq_true] at hvalid
-  refine ⟨fun p hp fuel ctx ↦ Hygiene.eval_hygiene _ (Hygiene.sourceLeaf_respects dc lw) ?_ fuel ctx,
-    compile_sound_libraryWith hM E hchecks hR hk hvalid.2⟩
+  refine ⟨fun p hp fuel ctx ↦ Hygiene.eval_hygiene _ (Hygiene.sourceLeaf_respects dc lw) ?_
+    fuel ctx, compile_sound_libraryWith hM E hchecks hR hk hvalid.2⟩
   have e : Hygiene.hygieneOK gs (Hygiene.normalize h gs none).1 p p =
       (gadgetsHygienic gs (Hygiene.normalize h gs none).1 &&
         Hygiene.alphaB (Hygiene.readsOf gs).get [] p p) := rfl

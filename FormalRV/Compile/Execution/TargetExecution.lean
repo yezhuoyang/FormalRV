@@ -6,10 +6,11 @@ import FormalRV.Compile.Code.RotationPrimitive
 # Independent execution view of the QEC tree
 
 This module gives an independent execution view of the actual QEC tree (`expand`, `run`, `denote`).
-Canonical measurements retain their complete protocol. Calls resolve the target gadget table, evaluate
-actuals before binding formals, and rebase the four resource namespaces (`Context`). Loops expand only in
-this finite semantic view; the input tree and emitted program remain parametric. Exhaustion and unsupported
-instructions are errors, including instructions outside a recognized protocol.
+Canonical measurements retain their complete protocol. Calls resolve the target gadget table,
+evaluate actuals before binding formals, and rebase the four resource namespaces (`Context`). Loops
+expand only in this finite semantic view; the input tree and emitted program remain parametric.
+Exhaustion and unsupported instructions are errors, including instructions outside a recognized
+protocol.
 -/
 
 namespace FormalRV.Compile.TargetExecution

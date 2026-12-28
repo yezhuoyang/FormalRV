@@ -53,7 +53,7 @@ theorem Agrees.eval {vctx : VContext} {env : Env} (h : Agrees fams vctx env) {e 
   simp only [Env.eval, VContext.eval, h.arrays]
   refine Select.eval_congr_on _ e _ _ (fun x hx ↦ h.scalars x ?_)
   have := List.all_eq_true.mp he x hx
-  simpa using! this
+  simpa using this
 
 /-- Binding a reserved name keeps the agreement. -/
 theorem agrees_bind_reserved {vctx : VContext} {env : Env} (h : Agrees fams vctx env) {x : String}
@@ -154,7 +154,7 @@ theorem portTarget_words {N : PLayout} {dc k : Nat} {vctx : VContext} {env : Env
         ω.WordsRel words2 words
   | [], target, words, ht, _, hw => by
       cases ht
-      obtain rfl : ([] : List Word) = words := by simpa [vWordsL] using! hw
+      obtain rfl : ([] : List Word) = words := by simpa [vWordsL] using hw
       exact ⟨[], rfl, .nil⟩
   | .data f :: ops, target, words, ht, hfree, hw => by
       simp only [portTargetM] at ht
@@ -170,7 +170,7 @@ theorem portTarget_words {N : PLayout} {dc k : Nat} {vctx : VContext} {env : Env
           cases hw2 : (ops.mapM (vWordL N dc lw vctx)) with
           | none => simp [hw1, hw2] at hw
           | some us =>
-            obtain rfl : u :: us = words := by simpa [hw1, hw2] using! hw
+            obtain rfl : u :: us = words := by simpa [hw1, hw2] using hw
             obtain ⟨ws2, hws2, hrel⟩ := portTarget_words hA hP ops rest us hrest hops hw2
             have hne : f.lfam ≠ "LogicalAncilla" := hP.lfam ▸ hA.family _ hff
             simp only [vWordL] at hw1
@@ -208,7 +208,7 @@ theorem portTarget_words {N : PLayout} {dc k : Nat} {vctx : VContext} {env : Env
           cases hw2 : (ops.mapM (vWordL N dc lw vctx)) with
           | none => simp [hw1, hw2] at hw
           | some us =>
-            obtain rfl : u :: us = words := by simpa [hw1, hw2] using! hw
+            obtain rfl : u :: us = words := by simpa [hw1, hw2] using hw
             obtain ⟨ws2, hws2, hrel⟩ := portTarget_words hA hP ops rest us hrest hops hw2
             obtain ⟨hanc, hsw, hsrc⟩ := plookup_holds env dc k ω e Γ.ports _ patch hpl
               (fun h ↦ h) hP.holds
@@ -235,7 +235,8 @@ theorem portTarget_words {N : PLayout} {dc k : Nat} {vctx : VContext} {env : Env
 
 /-! ## §4. Structural facts about derivations -/
 
-variable {π : Protocol} {ck : String → Nat} {πm : ProtocolM} {sums : String → Option GSum} {C : IdxExpr} {F : List Fact}
+variable {π : Protocol} {ck : String → Nat} {πm : ProtocolM} {sums : String → Option GSum}
+    {C : IdxExpr} {F : List Fact}
 
 theorem lays_recs {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fams πm ck sums C F Γ v q Γ') :
     ∃ pre, Γ'.recs = pre ++ Γ.recs ∧ CoveredBy pre (written sums v) := by
@@ -310,7 +311,7 @@ theorem lays_recs {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fams πm ck
       exact ⟨_, rfl, hw ▸ coveredBy_barriers _⟩
   | fan _ _ _ ih =>
       obtain ⟨pre, h1, s1⟩ := ih
-      exact ⟨pre, h1, s1.mono (fun w hw ↦ by simpa [written, writtenBy] using! hw)⟩
+      exact ⟨pre, h1, s1.mono (fun w hw ↦ by simpa [written, writtenBy] using hw)⟩
   | conv _ _ ih => exact ih
 
 /-! ### Appending inert bindings -/
@@ -346,7 +347,8 @@ theorem lays_addRecs {X : List Entry} (hX : X.flatMap Entry.freeVars = []) {F : 
   | @fusedH F Γ c t h₁ p h₂ w w₁ r₁ w₂ r₂ hc ht hfree hpfree hrec hdist hports hkind hw₁ hw₂ hr₁
       hr₂ hw hw0 hmir =>
       exact (Lays.fusedH (Γ := Γ.addRecs X) w₁ r₁ w₂ r₂ hc ht hfree hpfree hrec hdist hports hkind
-        hw₁ hw₂ hr₁ hr₂ hw hw0 (by exact hmir)).out_eq (by simp [LState.addRecs, LState.afterFusedM])
+        hw₁ hw₂ hr₁ hr₂ hw hw0 (by exact hmir)).out_eq
+        (by simp [LState.addRecs, LState.afterFusedM])
   | @hadamard F Γ q xFirst h w w₁ r₁ w₂ r₂ w₃ r₃ hq hfree hpfree hrec hdist hports hkind hw₁ hw₂ hw₃
       hr₁ hr₂ hr₃ hw hw0 hmir =>
       exact (Lays.hadamard (Γ := Γ.addRecs X) (xFirst := xFirst) w₁ r₁ w₂ r₂ w₃ r₃ hq hfree hpfree
@@ -355,7 +357,8 @@ theorem lays_addRecs {X : List Entry} (hX : X.flatMap Entry.freeVars = []) {F : 
   | @fusedPair F Γ c t u p a₃ r₆ r₇ w w₁ r₁ w₂ r₂ hc ht hu hfree hpfree hrec hdist hkind hw₁ hw₂
       hr₁ hr₂ hw hw0 hmir =>
       exact (Lays.fusedPair (Γ := Γ.addRecs X) w₁ r₁ w₂ r₂ hc ht hu hfree hpfree hrec hdist hkind
-        hw₁ hw₂ hr₁ hr₂ hw hw0 (by exact hmir)).out_eq (by simp [LState.addRecs, LState.afterFusedM])
+        hw₁ hw₂ hr₁ hr₂ hw hw0 (by exact hmir)).out_eq
+        (by simp [LState.addRecs, LState.afterFusedM])
   | @ccz F Γ a b c us ns wx wz wd ha hb hc hfree hpfree hrec hdist hkind hlen hwd hres hwx hwz hwx0
       hwz0 hmir =>
       exact (Lays.ccz (Γ := Γ.addRecs X) wd ha hb hc hfree hpfree hrec hdist hkind hlen hwd hres
@@ -370,7 +373,8 @@ theorem lays_addRecs {X : List Entry} (hX : X.flatMap Entry.freeVars = []) {F : 
       exact (Lays.guard hs (lookup_append _ _ X _ _ hread) ih).out_eq
         (by simp [LState.addRecs, List.append_assoc])
   | guardSrc hs hmir _ ih =>
-      exact (Lays.guardSrc hs (by exact hmir) ih).out_eq (by simp [LState.addRecs, List.append_assoc])
+      exact (Lays.guardSrc hs (by exact hmir) ih).out_eq
+        (by simp [LState.addRecs, List.append_assoc])
   | @ite F Γ Γ₁ Γ₂ p a b qa qb g gv ev hg hgfree hgv hev hgvΓ hevΓ hgvF hevF hgvC hevC _ _ hgv₁
       hev₂ iha ihb =>
       have hev' : ev ∉ (⟨(Γ₁.addRecs X).cur, (Γ.addRecs X).recs, (Γ.addRecs X).ports,
@@ -401,7 +405,8 @@ theorem lays_addRecs {X : List Entry} (hX : X.flatMap Entry.freeVars = []) {F : 
   | rotate ht hfree hexp => exact .rotate ht hfree hexp
   | prepare hslot => exact .prepare hslot
   | call hfind hlen hargs hδ hrank hmir =>
-      exact (Lays.call hfind hlen hargs hδ hrank (by exact hmir)).out_eq (afterCall_addRecs X _ _ _ _)
+      exact (Lays.call hfind hlen hargs hδ hrank (by exact hmir)).out_eq
+        (afterCall_addRecs X _ _ _ _)
   | selfCall hfind hrec hlen hargs hδ hrank hpos hmir =>
       exact (Lays.selfCall hfind hrec hlen hargs hδ hrank hpos (by exact hmir)).out_eq
         (afterSelfCall_addRecs X _ _ _ _ _)
@@ -465,7 +470,8 @@ theorem lays_addPorts {X : List PEntry} (hX : X.flatMap PEntry.freeVars = []) {F
   | @fusedH F Γ c t h₁ p h₂ w w₁ r₁ w₂ r₂ hc ht hfree hpfree hrec hdist hports hkind hw₁ hw₂ hr₁
       hr₂ hw hw0 hmir =>
       exact (Lays.fusedH (Γ := Γ.addPorts X) w₁ r₁ w₂ r₂ hc ht hfree hpfree hrec hdist hports hkind
-        hw₁ hw₂ hr₁ hr₂ hw hw0 (by exact hmir)).out_eq (by simp [LState.addPorts, LState.afterFusedM])
+        hw₁ hw₂ hr₁ hr₂ hw hw0 (by exact hmir)).out_eq
+        (by simp [LState.addPorts, LState.afterFusedM])
   | @hadamard F Γ q xFirst h w w₁ r₁ w₂ r₂ w₃ r₃ hq hfree hpfree hrec hdist hports hkind hw₁ hw₂ hw₃
       hr₁ hr₂ hr₃ hw hw0 hmir =>
       exact (Lays.hadamard (Γ := Γ.addPorts X) (xFirst := xFirst) w₁ r₁ w₂ r₂ w₃ r₃ hq hfree hpfree
@@ -474,7 +480,8 @@ theorem lays_addPorts {X : List PEntry} (hX : X.flatMap PEntry.freeVars = []) {F
   | @fusedPair F Γ c t u p a₃ r₆ r₇ w w₁ r₁ w₂ r₂ hc ht hu hfree hpfree hrec hdist hkind hw₁ hw₂
       hr₁ hr₂ hw hw0 hmir =>
       exact (Lays.fusedPair (Γ := Γ.addPorts X) w₁ r₁ w₂ r₂ hc ht hu hfree hpfree hrec hdist hkind
-        hw₁ hw₂ hr₁ hr₂ hw hw0 (by exact hmir)).out_eq (by simp [LState.addPorts, LState.afterFusedM])
+        hw₁ hw₂ hr₁ hr₂ hw hw0 (by exact hmir)).out_eq
+        (by simp [LState.addPorts, LState.afterFusedM])
   | @ccz F Γ a b c us ns wx wz wd ha hb hc hfree hpfree hrec hdist hkind hlen hwd hres hwx hwz hwx0
       hwz0 hmir =>
       exact (Lays.ccz (Γ := Γ.addPorts X) wd ha hb hc hfree hpfree hrec hdist hkind hlen hwd hres
@@ -524,7 +531,8 @@ theorem lays_addPorts {X : List PEntry} (hX : X.flatMap PEntry.freeVars = []) {F
       exact (Lays.prepare hslot).out_eq
         (by simp [LState.addPorts, LState.afterPrep, List.append_assoc])
   | call hfind hlen hargs hδ hrank hmir =>
-      exact (Lays.call hfind hlen hargs hδ hrank (by exact hmir)).out_eq (afterCall_addPorts X _ _ _ _)
+      exact (Lays.call hfind hlen hargs hδ hrank (by exact hmir)).out_eq
+        (afterCall_addPorts X _ _ _ _)
   | selfCall hfind hrec hlen hargs hδ hrank hpos hmir =>
       exact (Lays.selfCall hfind hrec hlen hargs hδ hrank hpos (by exact hmir)).out_eq
         (afterSelfCall_addPorts X _ _ _ _ _)
@@ -560,7 +568,7 @@ theorem lays_ports {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fams πm c
   | fusedH | hadamard | fusedPair | ccz | toffoli =>
       refine ⟨_, rfl, fun m hm i hc ↦ ?_⟩
       obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hm
-      exact ⟨a, by simpa only [pwritten, pwrittenBy, PEntry.slot] using! ha, hc⟩
+      exact ⟨a, by simpa only [pwritten, pwrittenBy, PEntry.slot] using ha, hc⟩
   | frame => exact ⟨[], rfl, by simp [PCoveredBy]⟩
   | condFrame | condFrameSrc => exact ⟨[], rfl, by simp [PCoveredBy]⟩
   | @guard _ Γ Γ₁ s b q band _ _ _ _ => exact ⟨_, rfl, pmasks_pcovered _ b⟩
@@ -619,7 +627,7 @@ theorem lays_ports {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fams πm c
       exact ⟨_, rfl, hw ▸ pcoveredBy_barriers _⟩
   | fan _ _ _ ih =>
       obtain ⟨pre, h1, s1⟩ := ih
-      exact ⟨pre, h1, s1.mono (fun w hw ↦ by simpa [pwritten, pwrittenBy] using! hw)⟩
+      exact ⟨pre, h1, s1.mono (fun w hw ↦ by simpa [pwritten, pwrittenBy] using hw)⟩
   | conv _ _ ih => exact ih
 
 /-- **A body's new port entries are masked by its `pmasks`**, at every parameter point. -/
@@ -708,7 +716,7 @@ theorem lays_pmasks {Γ Γ' : LState} {v : VProg} {q : Prog}
       exact ⟨_, rfl, fun env ↦ hw ▸ pmaskedBy_self env _⟩
   | fan _ _ _ ih =>
       obtain ⟨pre, h1, s1⟩ := ih
-      exact ⟨pre, h1, fun env ↦ (s1 env).mono fun m hm ↦ by simpa [pmasks, pmasksBy] using! hm⟩
+      exact ⟨pre, h1, fun env ↦ (s1 env).mono fun m hm ↦ by simpa [pmasks, pmasksBy] using hm⟩
   | conv _ _ ih => exact ih
 
 theorem lays_cursor (env : Env) {Γ Γ' : LState} {v : VProg} {q : Prog}

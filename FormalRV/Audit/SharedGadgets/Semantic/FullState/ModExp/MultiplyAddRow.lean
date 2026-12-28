@@ -5,15 +5,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MultiplyAddWords
 /-!
 # The parsed row words of `gMultiplyAddRwLoaded`: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplyAddRow` that read no
-program: `maTgE`, `maSrE`, `maNZE`, `maNRE`, `maClrEc`, `maPreEc`, `maGpsArgsc`, `maValEc` and 6 more.
-CainXu2026 and GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplyAddRow` that
+read no program: `maTgE`, `maSrE`, `maNZE`, `maNRE`, `maClrEc`, `maPreEc`, `maGpsArgsc`, `maValEc`
+and 6 more. CainXu2026 and GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplyAddRow` keeps the rows that read
 `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gMultiplyAddRwLoaded`: the parsed row -/
 

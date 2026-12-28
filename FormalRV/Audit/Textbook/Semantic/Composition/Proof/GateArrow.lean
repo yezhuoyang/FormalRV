@@ -111,7 +111,7 @@ theorem swapAccMult_toGate (bits F : Nat) (env1 env2 : VarEnv) :
               MapExpr.idM)) bits).toGate? env2 [] = _
   exact toGate?_unrollAsc env2 [] _ (fun s => qubit_swap (saA s) (saB bits s))
     (fun s => by
-      simpa using! qubitSwap_toGate (2 + 2*(0+s) + 1) (2 + (2*bits+1) + (0+s)) F _ env2) bits
+      simpa using qubitSwap_toGate (2 + 2*(0+s) + 1) (2 + (2*bits+1) + (0+s)) F _ env2) bits
 
 theorem swapAccMult_straightLine (bits F : Nat) (env : VarEnv) :
     straightLine (FormalRV.QParam.elabAt shGadgets [] (F+10) env
@@ -241,7 +241,7 @@ theorem majChain_toGate (N B F : Nat) (env1 env2 : VarEnv) :
             (Circ.call "MAJ" (litTriple (B + 2*(0+k))) MapExpr.idM)) N).toGate? env2 [] = _
   rw [toGate?_unrollHead env2 [] N _
         (fun k => cuccaro_MAJ (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
-        (fun k => by simpa using! majCell_toGate (B + 2*(0+k)) (F+2) _ env2),
+        (fun k => by simpa using majCell_toGate (B + 2*(0+k)) (F+2) _ env2),
       cuccaro_maj_chain_eq_headGate N B]
 
 theorem umaChainRev_toGate (N B F : Nat) (env1 env2 : VarEnv) :
@@ -452,7 +452,7 @@ theorem majChain_unroll_toGate (N B F : Nat) (env1 env2 : VarEnv) :
       = some (cuccaro_maj_chain N B) := by
   rw [toGate?_unrollHead env2 [] N _
         (fun k => cuccaro_MAJ (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
-        (fun k => by simpa using! majCell_toGate (B + 2*(0+k)) F _ env2),
+        (fun k => by simpa using majCell_toGate (B + 2*(0+k)) F _ env2),
       cuccaro_maj_chain_eq_headGate N B]
 
 theorem umaChainRev_unroll_toGate (N B F : Nat) (env1 env2 : VarEnv) :
@@ -470,13 +470,13 @@ theorem majChain_unroll_straightLine (N B F : Nat) (env : VarEnv) :
     straightLine (FormalRV.QParam.unrollHead
         (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) (("k", 0+k) :: env)
           (Circ.call "MAJ" (litTriple (B + 2*(0+k))) MapExpr.idM)) N) = true :=
-  straightLine_unrollHead _ (fun k => majCell_straightLine _ F _) N
+  straightLine_unrollHead _ (fun _k => majCell_straightLine _ F _) N
 
 theorem umaChainRev_unroll_straightLine (N B F : Nat) (env : VarEnv) :
     straightLine (FormalRV.QParam.unrollDown
         (fun k => FormalRV.QParam.elabAt shGadgets [] (F+4) (("k", k) :: env)
           (Circ.call "UMA" (litTriple (B + 2*k)) MapExpr.idM)) N) = true :=
-  straightLine_downFrom _ (fun k => umaCell_straightLine _ F _) N Circ.skip rfl
+  straightLine_downFrom _ (fun _k => umaCell_straightLine _ F _) N Circ.skip rfl
 
 theorem adder_toGate (N B F : Nat) (env1 env2 : VarEnv) :
     (FormalRV.QParam.elabAt shGadgets [] (F+8) env1
@@ -632,7 +632,6 @@ theorem condSub_straightLine (bits B N FL F : Nat) (env : VarEnv) :
         MapExpr.idM)) = true :=
   condAdd_straightLine bits B (2^bits - N) FL F env
 
-set_option maxHeartbeats 1000000 in
 theorem cAddModN_toGate (bits B N C CT FL F : Nat) (env1 env2 : VarEnv) :
     (FormalRV.QParam.elabAt shGadgets [] (F+19) env1
         (Circ.call "cAddModN"
@@ -656,7 +655,6 @@ theorem cAddModN_toGate (bits B N C CT FL F : Nat) (env1 env2 : VarEnv) :
           (toGate?_seq env2 [] _ _ _ _ (ctrlCompare_toGate bits B C CT FL F env1 env2)
             (cxLit_toGate CT FL (F+12) env1 env2))))
 
-set_option maxHeartbeats 1000000 in
 theorem cAddModN_straightLine (bits B N C CT FL F : Nat) (env : VarEnv) :
     straightLine (FormalRV.QParam.elabAt shGadgets [] (F+19) env
       (Circ.call "cAddModN"
@@ -782,9 +780,9 @@ what made the Com-level transport unnecessary.
 
 `gateShift` (`QParam/GateLang.lean:567`) and `Gate.shift` (`ModMult/ModMultDef.lean:84`) are
 character-identical but separate defs, so they are not defeq at a symbolic gate —
-`FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift` is the five-line induction that joins them.  See
-[[gate-wire-shift-exists-four-times]]: there is a third copy (`shiftGate`) with the offset on the
-right.
+`FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift` is the five-line induction that joins them.
+See [[gate-wire-shift-exists-four-times]]: there is a third copy (`shiftGate`) with the offset on
+the right.
 
 The embed passes fuel through: from an outer `F+27` the statements sit at `F+25`, `F+24`, `F+24`,
 and the `modMulInPlace` call inside the embed is also at `F+24`. -/
@@ -809,7 +807,7 @@ theorem revRegSwap_toGate (n oA oB F : Nat) (env1 env2 : VarEnv) :
               [GExpr.lit (oA + (0+r)), GExpr.lit (oB + (n-1-(0+r)))] MapExpr.idM))
           n).toGate? env2 [] = _
   rw [toGate?_unrollAsc env2 [] _ (fun r => qubit_swap (oA + r) (oB + (n-1-r)))
-        (fun r => by simpa using! qubitSwap_toGate (oA + (0+r)) (oB + (n-1-(0+r))) F _ env2) n,
+        (fun r => by simpa using qubitSwap_toGate (oA + (0+r)) (oB + (n-1-(0+r))) F _ env2) n,
       revSwapGateFold]
   rfl
 
@@ -971,15 +969,16 @@ theorem modMulMCP_channel (dim bits N a ainv F : Nat) (env venv : List (String �
             (modMulInPlace_toGate bits N a ainv F env venv) hwtI _ hE h)
           (fun h => c_eval_gateCom _ hwtA h) g) f]
   show _ = pureOf dim (Gate.applyNat (Gate.seq _ (Gate.seq _ _)) f)
-  simp only [Gate.applyNat_seq, FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift, Nat.zero_add]
+  simp only [Gate.applyNat_seq, FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift,
+    Nat.zero_add]
   rfl
 
 /-! ## The `modMulMCP` row, closed — the last basis row of the corpus
 
 `encodeDataZeroAnc n anc x = nat_to_funbool (n+anc) (x * 2^anc)` is big-endian, so at wire `q < n`
 it reads `Nat.testBit x (n-1-q)` — which is exactly `testBit_revN`, i.e. the corpus's
-`|rev(bits,u)⟩_q[0,bits)`.  The two encodings are the same function, and the `anc` never shows: above
-`bits` every wire is `false` in both.  That is why the corpus's `4*bits+3` and the layer's
+`|rev(bits,u)⟩_q[0,bits)`.  The two encodings are the same function, and the `anc` never shows:
+above `bits` every wire is `false` in both.  That is why the corpus's `4*bits+3` and the layer's
 `3*bits+11` never had to be reconciled.
 
 The row is an assembly: `modMulMCP_channel` for the semantics, `modMulMCP_basisOf` for the
@@ -1045,8 +1044,8 @@ theorem wires_mcpZero (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
     (hn : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) :
     Band.wires de F c mcpZero = strideWires bits 1 (3*bits+3) := by
   rw [wires_range_q de F c _ _ bits (4*bits+3) hn
-        (evalF_add_nat _ _ _ _ _ (4*bits) 3 (evalF_mul_nat _ _ _ _ _ 4 bits (evalF_lit_any _ _ _ _) hn)
-          (evalF_lit_any _ _ _ _))]
+        (evalF_add_nat _ _ _ _ _ (4*bits) 3
+        (evalF_mul_nat _ _ _ _ _ 4 bits (evalF_lit_any _ _ _ _) hn) (evalF_lit_any _ _ _ _))]
   congr 1; omega
 
 theorem modMulMCP_basisOf (F : Nat) (c : Ctx) (bits jx : Nat) (val : SExpr)
@@ -1104,7 +1103,6 @@ theorem mcpCells (F : Nat) (c : Ctx) (dim bits jx : Nat) (val : SExpr)
     exact ⟨by simp only [hqe]; omega,
       by simp only [hqe]; exact mcpEnc_off bits _ jx (bits + 1*q.2) (by omega) hanc⟩
 
-set_option maxHeartbeats 4000000 in
 theorem revRegSwap_wellTyped_tight (n oA oB dim : Nat)
     (hA : oA + n ≤ dim) (hB : oB + n ≤ dim) (hdisj : oA + n ≤ oB) (hn : 0 < n) :
     ∀ k, k ≤ n → Gate.WellTyped dim (reverse_register_swap_aux n oA oB k) := by
@@ -1174,15 +1172,15 @@ theorem modMulMCP_correct (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
   intro ju hju
   set cc := c.withVar "u" ((ju : Nat) : ℂ) with hccx
   have hn : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "bits") = (bits : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have hN : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "N") = (N : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hNc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
   have ha : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "a") = (a : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hac)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hac)
   have hu : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
   have hjuN : ju < N := by
-    rwa [valN_toN (valN_var _ _ _ _ N (by simpa [Ctx.lookupVar] using! hNc))] at hju
+    rwa [valN_toN (valN_var _ _ _ _ N (by simpa [Ctx.lookupVar] using hNc))] at hju
   have hens : SExpr.evalF shDefs (F+(bits+1)) cc
       (SExpr.mod (SExpr.mul (.var "a") (.var "u")) (.var "N")) = (((a*ju) % N : Nat) : ℂ) :=
     valN_mod _ _ _ _ _ (a*ju) N (evalF_mul_nat _ _ _ _ _ a ju (ha _) (hu _)) (hN _) hN0
@@ -1199,8 +1197,9 @@ theorem modMulMCP_correct (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
 end GateArrow
 
 /-- **Anti-vacuity.**  Every hypothesis of `modMulMCP_correct` is inhabited at a real setting:
-    `bits=3, N=3, a=1, ainv=1` (so `(a*ainv) % N = 1`) at the block's declared `dim = 4*bits+3 = 15`,
-    with `hC2` supplied by the corpus's own lowering via `modMulMCP_lowers`. -/
+    `bits=3, N=3, a=1, ainv=1` (so `(a*ainv) % N = 1`) at the block's declared
+    `dim = 4*bits+3 = 15`, with `hC2` supplied by the corpus's own lowering via
+    `modMulMCP_lowers`. -/
 theorem modMulMCP_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "bits" = ((3 : Nat) : ℂ)) (hNc : c.lookupVar "N" = ((3 : Nat) : ℂ))
     (hac : c.lookupVar "a" = ((1 : Nat) : ℂ)) :

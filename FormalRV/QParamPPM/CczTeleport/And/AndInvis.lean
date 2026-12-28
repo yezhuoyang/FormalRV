@@ -10,8 +10,8 @@ and the blocks' wires, `andJunk s` has weight `1/2` for each readout `s` of the 
 (`trace_andJunk`), and `andJunkA` is invisible (`invis_andJunkA`).
 
 `and_observable`: on every input clean on the cell's pool, for every such observable, the cell is
-the measured reset of the target (`Meaning.resetAt`: measure it, flip it when it reads `1`) followed by
-`CCX`.  The readout of the target is correlated with the data when the target is entangled, so
+the measured reset of the target (`Meaning.resetAt`: measure it, flip it when it reads `1`) followed
+by `CCX`.  The readout of the target is correlated with the data when the target is entangled, so
 this is a statement about observables.  `and_clean_observable`: on a clean target the cell is
 `CCX`.
 -/
@@ -157,7 +157,7 @@ theorem sum_outs_at (c : ℂ) (s : Bool) : ∀ (L : List MeasItem) (k : Nat), k 
       rw [Fintype.sum_prod_type, Fintype.sum_bool]
       cases s <;> simp [Finset.sum_const, Finset.card_univ, card_outs]
   | _ :: L, k + 1, h => by
-      have hk : k < L.length := by simpa using! h
+      have hk : k < L.length := by simpa using h
       have e : L.length - 1 + 1 = L.length := by omega
       show (∑ o : Bool × Outs L, if outAt L o.2 k = s then c else 0) = _
       rw [Fintype.sum_prod_type, Fintype.sum_bool, sum_outs_at c s L k hk, List.length_cons,

@@ -6,16 +6,14 @@ import FormalRV.Verifier.ProofGate
 /-!
 # The prime and generator tables as the source reads them
 
-This module reads the prime and generator tables `Pmod`, `Gpr` as the source reads them (`pAt`, `gpAt`;
-`gpAt_app_value`), interprets the source's modular power (`powMod_app_value`), and states the Fermat clause
-at an index (`source_prime_unit_power`). `gpAtN`, `prime_table_facts`, `prime_unit_power` and
-`generator_order` are facts of one instance, the six-prime table with `N = 765770679491`, kept as data for
-the witnesses built at that instance.
+This module reads the prime and generator tables `Pmod`, `Gpr` as the source reads them (`pAt`,
+`gpAt`; `gpAt_app_value`), interprets the source's modular power (`powMod_app_value`), and states
+the Fermat clause at an index (`source_prime_unit_power`). `gpAtN`, `prime_table_facts`,
+`prime_unit_power` and `generator_order` are facts of one instance, the six-prime table with
+`N = 765770679491`, kept as data for the witnesses built at that instance.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.HoarePrimeArithmetic
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -114,7 +112,7 @@ theorem generator_order (i : Nat) :
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 2),
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 11),
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 809),
-        or_assoc, or_self, or_self_left] using! hd
+        or_assoc, or_self, or_self_left] using hd
     rcases hf with rfl | rfl | rfl <;>
       reduce_mod_char <;> decide
   have h1 : orderOf (3 : ZMod 44071) = 44070 := by
@@ -129,7 +127,7 @@ theorem generator_order (i : Nat) :
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 5),
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 13),
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 113),
-        or_assoc, or_self, or_self_left] using! hd
+        or_assoc, or_self, or_self_left] using hd
     rcases hf with rfl | rfl | rfl | rfl | rfl <;>
       reduce_mod_char <;> decide
   have h2 : orderOf (10 : ZMod 46103) = 46102 := by
@@ -143,7 +141,7 @@ theorem generator_order (i : Nat) :
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 7),
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 37),
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 89),
-        or_assoc, or_self, or_self_left] using! hd
+        or_assoc, or_self, or_self_left] using hd
     rcases hf with rfl | rfl | rfl | rfl <;>
       reduce_mod_char <;> decide
   have h3 : orderOf (6 : ZMod 53719) = 53718 := by
@@ -157,7 +155,7 @@ theorem generator_order (i : Nat) :
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 3),
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 7),
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 1279),
-        or_assoc, or_self, or_self_left] using! hd
+        or_assoc, or_self, or_self_left] using hd
     rcases hf with rfl | rfl | rfl | rfl <;>
       reduce_mod_char <;> decide
   have h4 : orderOf (2 : ZMod 55819) = 55818 := by
@@ -171,7 +169,7 @@ theorem generator_order (i : Nat) :
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 3),
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 7),
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 443),
-        or_assoc, or_self, or_self_left] using! hd
+        or_assoc, or_self, or_self_left] using hd
     rcases hf with rfl | rfl | rfl | rfl <;>
       reduce_mod_char <;> decide
   have h5 : orderOf (2 : ZMod 65171) = 65170 := by
@@ -185,7 +183,7 @@ theorem generator_order (i : Nat) :
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 5),
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 7),
         Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 19),
-        or_assoc, or_self, or_self_left] using! hd
+        or_assoc, or_self, or_self_left] using hd
     rcases hf with rfl | rfl | rfl | rfl <;>
       reduce_mod_char <;> decide
   have hm := Nat.mod_lt i (by decide : 0 < 6)

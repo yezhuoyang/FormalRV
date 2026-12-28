@@ -8,7 +8,6 @@ scratch. This concerns its representative after marginalization, not measured br
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2OutputScratch
 

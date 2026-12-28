@@ -7,16 +7,14 @@ import FormalRV.QParamSpec.Hoare.Basis.BasisToCoherent
 /-!
 # Numeric family of the parsed graph assertions
 
-This module shows that the parsed graph assertions of the `mxDescending` readout row denote the numeric
-family of the readout channel: `full_vector` evaluates a full-band ket, and `input_vector` and
-`output_vector` write the parsed `assumes` and `ensures` kets as sums over the spectator word `z` of the
-numeric graph labels (`input`, `output`) with coefficient `coefficient` and, on output, the readout sign
-over `√2^W`.
+This module shows that the parsed graph assertions of the `mxDescending` readout row denote the
+numeric family of the readout channel: `full_vector` evaluates a full-band ket, and `input_vector`
+and `output_vector` write the parsed `assumes` and `ensures` kets as sums over the spectator word
+`z` of the numeric graph labels (`input`, `output`) with coefficient `coefficient` and, on output,
+the readout sign over `√2^W`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025
 
@@ -42,7 +40,7 @@ theorem Values.bind_z {c : Ctx} {v : String → Nat} (hc : Values c v) (z : Nat)
     Values (c.withVar "z" (z : ℂ)) v := by
   intro s hs
   have hn : s ≠ "z" := by intro he; subst s; simp [names] at hs
-  simpa [Ctx.withVar, Ctx.lookupVar, hn, Ne.symm hn] using! hc s hs
+  simpa [Ctx.withVar, Ctx.lookupVar, hn, Ne.symm hn] using hc s hs
 
 theorem var_value (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     (s : String) (hs : s ∈ names) : SExpr.evalF defs F c (.var s) = (v s : ℂ) :=
@@ -145,7 +143,7 @@ theorem output_vector (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
   have hs : SExpr.evalF defs (F + 2) (c.withVar "z" (z : ℂ))
       (.sqrt ReadoutGraphSourceCheck.bound) = (Real.sqrt (2 ^ v "W") : ℂ) := by
     rw [SExpr.evalF, hb]
-    simp only [Complex.natCast_re, Nat.cast_pow, Nat.cast_ofNat]
+    simp only [Nat.cast_pow, Nat.cast_ofNat]
     norm_cast
   rw [hs]
   change (coefficient c v z * sign _ _ _ / _) • Ket.toVec _ _ _ _ _ = _

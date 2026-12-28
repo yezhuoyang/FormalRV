@@ -5,11 +5,11 @@ import FormalRV.Compile.Register.Partial.PartialLogicalShadow
 /-!
 # Wire observation charts and partial trace
 
-Partial trace depends on the selected source wires, not the chosen spectator coordinates. A `Certificate` is a
-chart for selected `ports`; charts may use nested source and resource products, and only their exact bit laws
-are required. `hidden` and `hiddenEquiv` relate the spectator coordinates of two charts (`source_index`,
-`zero`, `index`, `hidden_inverse`), `reduce` shows that both give the same partial trace, and `extend` adds
-wires.
+Partial trace depends on the selected source wires, not the chosen spectator coordinates. A
+`Certificate` is a chart for selected `ports`; charts may use nested source and resource products,
+and only their exact bit laws are required. `hidden` and `hiddenEquiv` relate the spectator
+coordinates of two charts (`source_index`, `zero`, `index`, `hidden_inverse`), `reduce` shows that
+both give the same partial trace, and `extend` adds wires.
 -/
 
 namespace FormalRV.Compile.WireObservationChart
@@ -55,7 +55,7 @@ theorem index (a : Certificate ports H) (b : Certificate ports K)
   by_cases hs : ∃ i, ports i = wire
   · obtain ⟨i, rfl⟩ := hs
     rw [a.selected, b.selected]
-  · have hn : ∀ i, ports i ≠ wire := by simpa using! hs
+  · have hn : ∀ i, ports i ≠ wire := by simpa using hs
     rw [a.inactive wire hn h l 0, b.inactive wire hn (hidden a b h) l 0, zero a b h]
 
 theorem hidden_inverse (a : Certificate ports H) (b : Certificate ports K) (h : H) :

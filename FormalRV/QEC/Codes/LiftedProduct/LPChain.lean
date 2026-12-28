@@ -19,8 +19,6 @@ parallel measurements in 2 cycles (`lp_par_duration`). `lp_corpus_well_shaped` r
 well-shapedness of the paper-scale codes `lp16`, `lp20` and `lp24` from `LPInstancesValid`.
 -/
 
-set_option maxRecDepth 16384
-
 namespace FormalRV.QEC.Codes.LP
 
 open FormalRV.QEC FormalRV.QEC.Circuit FormalRV.QEC.LogicalFinder
@@ -76,7 +74,8 @@ def lpTinyXSurgery_merged_css : FormalRV.QEC.CSSCode :=
   ⟨lpTinyXSurgery.merged_n, lpTinyXSurgery.merged_hx, lpTinyXSurgery.merged_hz⟩
 
 theorem lpTinyXSurgery_merged_syndrome_valid :
-    StabilizerState.valid lpTinyXSurgery_merged_css.toStabilizers lpTinyXSurgery_merged_css.n = true :=
+    StabilizerState.valid lpTinyXSurgery_merged_css.toStabilizers lpTinyXSurgery_merged_css.n =
+    true :=
   (FormalRV.QEC.CSSCode.syndrome_circuit_implements_code
     lpTinyXSurgery_merged_css (by decide)).mpr (by decide)
 

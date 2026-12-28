@@ -104,7 +104,8 @@ theorem codeLogicalB_of_layoutM {T : CodeTable} {width : Nat} {place : Placement
       (width := width) (place := place)
     refine ⟨by rw [h1]; exact h2, ?_⟩
     rw [hwdef, h1, h2, Option.getD_some]
-  have hmapM : ∀ fs : List GroundFactor, (∀ f ∈ fs, ∃ p, addressedFactorM T width place f = some p) →
+  have hmapM : ∀ fs : List GroundFactor,
+    (∀ f ∈ fs, ∃ p, addressedFactorM T width place f = some p) →
       fs.mapM (addressedFactorM T width place) = some (fs.map wd) := by
     intro fs
     induction fs with
@@ -125,12 +126,14 @@ theorem codeLogicalB_of_layoutM {T : CodeTable} {width : Nat} {place : Placement
   rw [hI]
   simp only [quantumCheck, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
   -- the facts on two blocks that are apart
-  have apart : ∀ f ∈ t, ∀ a ∈ addresses t, a ≠ address f → ∀ (cf ca : CodeBlock) (p q : PauliString),
+  have apart : ∀ f ∈ t, ∀ a ∈ addresses t, a ≠ address f →
+    ∀ (cf ca : CodeBlock) (p q : PauliString),
       T f.1 = some cf → T a.1 = some ca → ((ambient width cf.n (place (address f)) p).commutes
         (ambient width ca.n (place a) q)) = true := by
     intro f hf a ha hne cf ca p q hTf hTa
     exact FormalRV.Compile.AmbientCommutation.different_blocks p q
-      (fun i hi j hj ↦ hv.separate (address f) (address_mem hf) a ha (Ne.symm hne) cf ca hTf hTa i hi j hj)
+      (fun i hi j hj ↦ hv.separate (address f) (address_mem hf) a ha (Ne.symm hne) cf ca hTf hTa i
+      hi j hj)
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · intro p hp
     obtain ⟨f, hf, rfl⟩ := List.mem_map.mp hp
@@ -151,7 +154,8 @@ theorem codeLogicalB_of_layoutM {T : CodeTable} {width : Nat} {place : Placement
       have hlay := validOne hv hf hTf
       exact FormalRV.Compile.AddressedActionComplete.word_commutes cg hcf hlay f g
         (address_mem (t := [f]) (List.mem_singleton_self f))
-        (by rw [← same]; exact address_mem (t := [f]) (List.mem_singleton_self f)) hlf hlg (allowed same)
+        (by rw [← same]; exact address_mem (t := [f]) (List.mem_singleton_self f)) hlf hlg
+          (allowed same)
     · obtain ⟨p, hp⟩ := LogicalCommutation.selected_exists cf hcf f.2.2.2 f.2.2.1 hlf
       obtain ⟨q, hq⟩ := LogicalCommutation.selected_exists cg hcg g.2.2.2 g.2.2.1 hlg
       rw [(hwd f hf cf hTf hcf hlf).2, (hwd g hg cg hTg hcg hlg).2,
@@ -174,7 +178,8 @@ theorem codeLogicalB_of_layoutM {T : CodeTable} {width : Nat} {place : Placement
         · subst same
           have hcc : ca = cf := Option.some.inj (hTa.symm.trans hTf)
           subst hcc
-          exact FormalRV.Compile.AddressedActionComplete.word_centralizes ca hcf (validOne hv hf hTf) f
+          exact FormalRV.Compile.AddressedActionComplete.word_centralizes ca hcf
+            (validOne hv hf hTf) f
             (address_mem (t := [f]) (List.mem_singleton_self f)) hlf (address f)
             (address_mem (t := [f]) (List.mem_singleton_self f)) row hrow
         · obtain ⟨p, hp⟩ := LogicalCommutation.selected_exists cf hcf f.2.2.2 f.2.2.1 hlf

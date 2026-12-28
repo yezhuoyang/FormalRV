@@ -36,20 +36,20 @@ every `0 < d < 2^m`: writing `d = 2^κ · d'` with `d'` odd, the unit `d'` trans
 intermediate unit-transport specialization, and no measurement distribution is assumed.
 -/
 
+set_option linter.unusedVariables false
+
 namespace FormalRV.Shor.EkeraHastad.EkeraCombinatorics
 
 open scoped BigOperators
 open Int Finset
 open FormalRV.Shor.EkeraHastad.EkeraHastad (cresid EHGoodPair)
 
-set_option linter.unusedVariables false
-
 /-! ## §0. `Int.bmod` plumbing. -/
 
 /-- `Int.bmod` depends only on the residue mod `n`: `{a}_n = {a mod n}_n` (cast form). -/
 private lemma bmod_natCast_mod (a m : ℕ) :
     Int.bmod ((a : ℤ)) (2 ^ m) = Int.bmod (((a % 2 ^ m : ℕ)) : ℤ) (2 ^ m) := by
-  rw [Int.natCast_mod, Int.emod_bmod]
+  rw [Int.natCast_emod, Int.emod_bmod]
 
 /-! ## §1. The eq:dj reduction — `{dj + 2^m k}_{2^{ℓ+m}} = {dj}_{2^m}`.
 
@@ -65,7 +65,7 @@ theorem cresid_reduction_exists (d j m ℓ : ℕ) :
   set v := Int.bmod ((d : ℤ) * j) (2 ^ m) with hv
   have hdvd : (2 ^ m : ℤ) ∣ ((d : ℤ) * j - v) := by
     have := @Int.dvd_self_sub_bmod ((d : ℤ) * j) (2 ^ m)
-    simpa [hv] using! this
+    simpa [hv] using this
   obtain ⟨t, ht⟩ := hdvd
   refine ⟨(-t) % 2 ^ ℓ, Int.emod_nonneg _ (by positivity), Int.emod_lt_of_pos _ (by positivity), ?_⟩
   set q := (-t) / 2 ^ ℓ with hq
@@ -121,18 +121,19 @@ theorem cresid_reduction_forward (d j m ℓ k : ℕ) (hm : 2 ≤ m)
       rw [hb]; omega
   rw [← hwfix, hstep1, hstep2]
 
-/-- **The good-pair characterisation** (1702.00249, eq:dj).  An outcome `j` admits a good pair `(j,k)`
-    (for some `k ∈ [0, 2^ℓ)`) iff `|{dj}_{2^m}| ≤ 2^{m-2}`.  This is the reduction the count lemma
-    quotients by: counting good `j` = counting `j` with small balanced residue mod `2^m`. -/
+/-- **The good-pair characterisation** (1702.00249, eq:dj).  An outcome `j` admits a good pair
+    `(j,k)` (for some `k ∈ [0, 2^ℓ)`) iff `|{dj}_{2^m}| ≤ 2^{m-2}`.  This is the reduction the count
+    lemma quotients by: counting good `j` = counting `j` with small balanced residue mod `2^m`. -/
 theorem eh_good_pair_iff (d j m ℓ : ℕ) (hm : 2 ≤ m) :
-    (∃ k : ℕ, k < 2 ^ ℓ ∧ EHGoodPair m ℓ d j k) ↔ |cresid ((d : Int) * j) (2 ^ m)| ≤ 2 ^ (m - 2) := by
+    (∃ k : ℕ, k < 2 ^ ℓ ∧ EHGoodPair m ℓ d j k) ↔ |cresid ((d : Int) * j) (2 ^ m)| ≤
+    2 ^ (m - 2) := by
   constructor
   · rintro ⟨k, _hk, hgood⟩
     -- EHGoodPair unfolds to the balanced-residue bound; the forward reduction rewrites it.
     have hg : |Int.bmod ((d : ℤ) * j + 2 ^ m * k) (2 ^ (ℓ + m))| ≤ 2 ^ (m - 2) := hgood
     have hred := cresid_reduction_forward d j m ℓ k hm hg
     have : |Int.bmod ((d : ℤ) * j) (2 ^ m)| ≤ 2 ^ (m - 2) := by rw [← hred]; exact hg
-    simpa [cresid] using! this
+    simpa [cresid] using this
   · intro hsmall
     obtain ⟨k, hk0, hklt, hkeq⟩ := cresid_reduction_exists d j m ℓ
     -- k is in [0, 2^ℓ); take its natAbs (it is nonneg).
@@ -145,7 +146,7 @@ theorem eh_good_pair_iff (d j m ℓ : ℕ) (hm : 2 ≤ m) :
       have hkc : ((k.toNat : ℕ) : ℤ) = k := Int.toNat_of_nonneg hk0
       show |Int.bmod ((d : ℤ) * j + 2 ^ m * (k.toNat : ℤ)) (2 ^ (ℓ + m))| ≤ 2 ^ (m - 2)
       rw [hkc, hkeq]
-      simpa [cresid] using! hsmall
+      simpa [cresid] using hsmall
 
 /-! ## §2. The modular inverse for odd `d` (the `κ = 0` bijection). -/
 
@@ -172,8 +173,8 @@ theorem exists_modinv (d m : ℕ) (hcop : Nat.Coprime d (2 ^ m)) :
 
 /-! ## §3. The residue count for odd `d`. -/
 
-/-- **Multiplicity bijection.**  For `d` odd, `r ↦ (dr) mod 2^m` is a bijection of `[0, 2^m)`, so the
-    count of good `r` (small `{dr}_{2^m}`) equals the `d`-free count of small `{s}_{2^m}`. -/
+/-- **Multiplicity bijection.**  For `d` odd, `r ↦ (dr) mod 2^m` is a bijection of `[0, 2^m)`, so
+    the count of good `r` (small `{dr}_{2^m}`) equals the `d`-free count of small `{s}_{2^m}`. -/
 theorem count_good_residues_eq_base (d m : ℕ) (hm : 1 ≤ m) (hd : Odd d) :
     (Finset.filter (fun r : ℕ => |Int.bmod ((d : ℤ) * (r : ℤ)) (2 ^ m)| ≤ 2 ^ (m - 2))
         (Finset.range (2 ^ m))).card
@@ -355,9 +356,9 @@ theorem count_good_j_odd_d (d m ℓ : ℕ) :
 
 /-- **Ekerå–Håstad count lemma** (1702.00249, Lemma `count-good-pairs`), the clean `κ = 0` case.
     For `d` odd, at least `2^{ℓ+m-1}` outcomes `j ∈ [0, 2^{ℓ+m})` satisfy `|{dj}_{2^m}| ≤ 2^{m-2}`
-    — equivalently (by `eh_good_pair_iff`) admit a good pair `(j,k)`.  This is the count factor that,
-    multiplied by the per-pair amplitude `≥ 2^{-(m+ℓ+2)}` (Lemma 7), yields the `≥ 1/8` per-run
-    success floor (`eh_count_times_prob`). -/
+    — equivalently (by `eh_good_pair_iff`) admit a good pair `(j,k)`.  This is the count factor
+    that, multiplied by the per-pair amplitude `≥ 2^{-(m+ℓ+2)}` (Lemma 7), yields the `≥ 1/8`
+    per-run success floor (`eh_count_times_prob`). -/
 theorem count_good_j_lower_bound (d m ℓ : ℕ) (hm : 2 ≤ m) (hd : Odd d) :
     2 ^ (ℓ + m - 1) ≤
       (Finset.filter (fun j : ℕ => |Int.bmod ((d : ℤ) * (j : ℤ)) (2 ^ m)| ≤ 2 ^ (m - 2))
@@ -386,12 +387,12 @@ theorem count_good_pairs_lower_bound (d m ℓ : ℕ) (hm : 2 ≤ m) (hd : Odd d)
       simp only [Finset.mem_filter, Finset.mem_range] at hj ⊢
       refine ⟨hj.1, ?_⟩
       have := (eh_good_pair_iff d j m ℓ hm).mp hj.2
-      simpa [cresid] using! this
+      simpa [cresid] using this
     · intro a _ b _ hab; exact hab
     · intro j hj
       simp only [Finset.mem_filter, Finset.mem_range] at hj ⊢
       refine ⟨j, ⟨hj.1, ?_⟩, rfl⟩
-      have : |cresid ((d : Int) * j) (2 ^ m)| ≤ 2 ^ (m - 2) := by simpa [cresid] using! hj.2
+      have : |cresid ((d : Int) * j) (2 ^ m)| ≤ 2 ^ (m - 2) := by simpa [cresid] using hj.2
       exact (eh_good_pair_iff d j m ℓ hm).mpr this
   rw [hcong]
   exact count_good_j_lower_bound d m ℓ hm hd
@@ -415,7 +416,8 @@ private lemma bmod_eq_of_nat_mod_eq {a b m : ℕ} (h : a % 2 ^ m = b % 2 ^ m) :
 
 /-- **Transport along a unit** (coprime to `2^m`).  Counting `r` with `|{a·u·r}_{2^m}| ≤ B` equals
     counting `s` with `|{a·s}_{2^m}| ≤ B`, via the bijection `r ↦ u·r mod 2^m` (inverse from
-    `exists_modinv`).  This is the multiplicity-preserving step that strips the odd part `d'` of `d`. -/
+    `exists_modinv`).  This is the multiplicity-preserving step that strips the odd part `d'` of
+    `d`. -/
 theorem count_unit_transport (a u m : ℕ) (B : ℤ) (hcop : Nat.Coprime u (2 ^ m)) :
     (Finset.filter (fun r : ℕ => |Int.bmod (((a * u : ℕ) : ℤ) * (r : ℤ)) (2 ^ m)| ≤ B)
         (Finset.range (2 ^ m))).card
@@ -483,8 +485,8 @@ theorem count_scaled_good_lower (κ n : ℕ) (hn : 2 ≤ n) :
         (Finset.range (2 ^ n))).card := by
   set m := κ + n with hm_def
   have hm : 2 ≤ m := by omega
-  set G := Finset.filter (fun t : ℕ => |Int.bmod (((2 ^ κ : ℕ) : ℤ) * (t : ℤ)) (2 ^ m)| ≤ 2 ^ (m - 2))
-            (Finset.range (2 ^ n)) with hG
+  set G := Finset.filter (fun t : ℕ => |Int.bmod (((2 ^ κ : ℕ) : ℤ) * (t : ℤ)) (2 ^ m)| ≤
+    2 ^ (m - 2)) (Finset.range (2 ^ n)) with hG
   set S := Finset.range (2 ^ (n - 2)) ∪ Finset.Ico (2 ^ n - 2 ^ (n - 2)) (2 ^ n) with hS
   have hsub : S ⊆ G := by
     intro t hsmem
@@ -673,12 +675,12 @@ theorem count_good_pairs_lower_bound_general (d m ℓ : ℕ) (hm : 2 ≤ m)
       simp only [Finset.mem_filter, Finset.mem_range] at hj ⊢
       refine ⟨hj.1, ?_⟩
       have := (eh_good_pair_iff d j m ℓ hm).mp hj.2
-      simpa [cresid] using! this
+      simpa [cresid] using this
     · intro a _ b _ hab; exact hab
     · intro j hj
       simp only [Finset.mem_filter, Finset.mem_range] at hj ⊢
       refine ⟨j, ⟨hj.1, ?_⟩, rfl⟩
-      have : |cresid ((d : Int) * j) (2 ^ m)| ≤ 2 ^ (m - 2) := by simpa [cresid] using! hj.2
+      have : |cresid ((d : Int) * j) (2 ^ m)| ≤ 2 ^ (m - 2) := by simpa [cresid] using hj.2
       exact (eh_good_pair_iff d j m ℓ hm).mpr this
   rw [hcong]
   exact count_general_j_lower_bound d m ℓ hm hd0 hdlt

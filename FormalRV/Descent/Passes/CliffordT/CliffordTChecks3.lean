@@ -9,7 +9,6 @@ the words for the positive and the negative angle pass `check` against `gammaCer
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Descent.Passes.CliffordTCerts
 

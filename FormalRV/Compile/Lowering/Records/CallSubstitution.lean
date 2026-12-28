@@ -3,11 +3,11 @@ import FormalRV.Compile.Artifact.ArtifactSurface
 /-!
 # Simultaneous call-argument substitution in exported indices
 
-This module defines simultaneous call-argument substitution in exported indices (`raw`, `index`) and the
-caller environment extended with the evaluated arguments (`bind`). Arguments, including table bounds, are
-evaluated in the caller before the callee formals are installed (`variable_eval`, `raw_eval`, `index_eval`).
-Normalization by `ArtifactSurface.foldIndex` is justified by its proved index theorem; this is not a parser or
-OCaml refinement claim.
+This module defines simultaneous call-argument substitution in exported indices (`raw`, `index`) and
+the caller environment extended with the evaluated arguments (`bind`). Arguments, including table
+bounds, are evaluated in the caller before the callee formals are installed (`variable_eval`,
+`raw_eval`, `index_eval`). Normalization by `ArtifactSurface.foldIndex` is justified by its proved
+index theorem; this is not a parser or OCaml refinement claim.
 -/
 
 namespace FormalRV.Compile.CallSubstitution
@@ -45,7 +45,7 @@ theorem variable_eval (env : Environment) (args : List (String × IdxExpr)) (nam
       · subst key
         simp [bind, Environment.eval, nexpr_eval, List.lookup]
       · have different : (name == key) = false := beq_eq_false_iff_ne.mpr (Ne.symm same)
-        simpa [bind, Environment.eval, nexpr_eval, List.lookup, different] using! ih
+        simpa [bind, Environment.eval, nexpr_eval, List.lookup, different] using ih
 
 theorem raw_eval (env : Environment) (args : List (String × IdxExpr)) (e : IdxExpr) :
     env.eval (raw args e) = (bind env args).eval e := by

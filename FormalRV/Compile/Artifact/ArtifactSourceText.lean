@@ -5,9 +5,9 @@ import Lean.Elab.Command
 /-!
 # Source-line manifests as data
 
-This module defines the command `artifact_source_lines_def` (`elabArtifactSourceLinesDef`), which reifies
-an intermediate source-line manifest as data. The command supplies no theorem: the certificate must
-separately prove both the text-to-lines and the lines-to-source equalities.
+This module defines the command `artifact_source_lines_def` (`elabArtifactSourceLinesDef`), which
+reifies an intermediate source-line manifest as data. The command supplies no theorem: the
+certificate must separately prove both the text-to-lines and the lines-to-source equalities.
 -/
 
 namespace FormalRV.Compile.ArtifactSourceText

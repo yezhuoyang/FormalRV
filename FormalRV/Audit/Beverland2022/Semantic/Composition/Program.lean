@@ -15,14 +15,12 @@ program lowers to reads an outcome recoverable by Ekerå's lattice step with pro
 `1 − (√ehTail + √(2K/2^cm))²` (`bv_source_success`).
 
 What is left is the point: its values (`v`), layout and arithmetic as the `requires` of
-`beverlandRecycled` state them, its tables (the residue tables `T`, the phase tables `Tbar`), and the
-factoring facts the requires do not carry (the factorisation `N = p·q`, the logarithm `d`, the
+`beverlandRecycled` state them, its tables (the residue tables `T`, the phase tables `Tbar`), and
+the factoring facts the requires do not carry (the factorisation `N = p·q`, the logarithm `d`, the
 period guard). These are hypotheses; `bound_at_assumed` is the number at the assumed point.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 20000
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 

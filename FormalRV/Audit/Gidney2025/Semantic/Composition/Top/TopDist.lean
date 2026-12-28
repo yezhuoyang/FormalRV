@@ -5,15 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Top.TopOutcome
 # Record distribution of `gidney2025`
 
 This module computes the record distribution of `gidney2025` from the composed invariant. The
-probability of the parsed `outcomes` event `goodM` on the program's actual output state `ρ6` is the sum,
-over the readout words the event accepts, of the explicit branch weights `topDist T u M`: the trace of
-branch `M`'s family, the uniform exponent and mask weighted by `c0 · qφ₁ · qφ₂`, with the measured
-accumulator word recorded (`event_branches`, `branch_trace`).
+probability of the parsed `outcomes` event `goodM` on the program's actual output state `ρ6` is the
+sum, over the readout words the event accepts, of the explicit branch weights `topDist T u M`: the
+trace of branch `M`'s family, the uniform exponent and mask weighted by `c0 · qφ₁ · qφ₂`, with the
+measured accumulator word recorded (`event_branches`, `branch_trace`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -155,7 +153,7 @@ theorem branch_trace_of (M : Nat) (hM : M < 2 ^ (u "mx" + u "my")) :
     intro q hq i hi
     unfold W6 at hq
     rcases List.mem_append.mp hq with h | h
-    · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ q).mp (by simpa using! h)
+    · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ q).mp (by simpa using h)
       simp only [Q1, HoareQftMeasureValues.inst, v1] at hj ⊢; simp at hj ⊢; omega
     · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ q).mp h
       simp only [Q2, HoareQftMeasureValues.inst, v2] at hj ⊢; simp at hj ⊢; omega

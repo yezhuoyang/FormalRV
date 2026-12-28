@@ -19,8 +19,6 @@ No `sorry`, no `axiom`, no `native_decide`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Jacinto2026.Semantic
 
@@ -46,7 +44,8 @@ def measuredAdderNames : List String :=
 
 /-- Every reused member and every new gadget resolves to a parsed implementation. -/
 theorem jacinto_gadgets_present :
-    (measuredAdderNames ++ ["hadamards", "jcRecycled", "jcMultiplication", "jcMultiplyAdd", "jcMultiplyAddFull",
+    (measuredAdderNames ++ ["hadamards", "jcRecycled", "jcMultiplication", "jcMultiplyAdd",
+    "jcMultiplyAddFull",
       "jcLookupAdd", "jcLookup", "jcQROM", "jcAdder", "jcCarryTail", "jcUnlookup", "jcMeasureX",
       "jcUnaryInit", "jcUnaryDeinit", "jcCosetInit", "jcScCtrlAddConst", "jcScUncompute",
       "jcScComparePhase"]).all

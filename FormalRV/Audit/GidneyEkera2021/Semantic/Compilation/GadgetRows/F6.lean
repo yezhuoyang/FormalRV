@@ -9,7 +9,6 @@ artifact's gadgets over the source `define` table and the count functions `geCnt
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.GadgetRows
 

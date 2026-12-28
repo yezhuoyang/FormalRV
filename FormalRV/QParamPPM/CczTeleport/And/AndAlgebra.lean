@@ -64,7 +64,8 @@ theorem zzR_diag (d w : Fin n) (m : Bool) :
 /-- The triple surgery `Z_u Z_v Z_w` as a diagonal. -/
 theorem zzzR_diag (u v w : Fin n) (m : Bool) :
     projHalf (zW w * zW v * zW u) m =
-      Matrix.diagonal (fun i ↦ if bitOf i w = xor (xor (bitOf i u) (bitOf i v)) m then 1 else 0) := by
+      Matrix.diagonal (fun i ↦ if bitOf i w =
+      xor (xor (bitOf i u) (bitOf i v)) m then 1 else 0) := by
   simp only [zW, wireOp_Z_diag, Matrix.diagonal_mul_diagonal, projHalf_diagonal]
   congr 1
   funext i
@@ -211,7 +212,7 @@ theorem t_read0 (t : Fin n) (f : Fin (2 ^ n) → ℂ) (hf : ∀ i c, f (setB i t
       (1 / 2 : ℂ) • (Matrix.diagonal (fun i ↦ sgn (s && bitOf i t) * f i) *
         (N * (C * (wireOp n t (col 1 1) * wireOp n t (rowm s))))) := by
   have h := t_read t f hf s N C 1 hN hC
-  simpa only [Matrix.mul_one] using! h
+  simpa only [Matrix.mul_one] using h
 
 /-- A guarded `CNOT` into a `|+>` wire under a diagonal. -/
 theorem cxIf_plus (c : Bool) (u t : Fin n) (f : Fin (2 ^ n) → ℂ) (N M : Mat)
@@ -393,7 +394,6 @@ def sgnZ (b : Bool) : ℤ := if b then -1 else 1
 
 theorem sgn_cast (b : Bool) : sgn b = ((sgnZ b : ℤ) : ℂ) := by cases b <;> simp [sgn, sgnZ]
 
-set_option maxRecDepth 100000 in
 /-- **The teleport stage on one basis state**, over the integers: the offsets of the two
 teleported controls, the target's readout and the leg's frames are removed by the two guarded
 `CNOT`s and the frames, leaving `T = A·B` and a sign that reads no data bit. -/

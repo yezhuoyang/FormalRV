@@ -25,7 +25,6 @@ at `0` (`CleanJ.mreset`).
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Clean
 
@@ -49,7 +48,8 @@ theorem first_clean (env : VarEnv) (o : Nat) (K : Know) (h2 : K.bits (o + 2) = s
   refine CleanJ.call_find ⟨_, rfl⟩ (by decide) ?_
   unfold_gadget
   refine CleanJ.seq (K₁ := K.forget (fun w ↦ decide (o + 2 ≤ w ∧ w < o + 3)))
-    (CleanJ.CCX ?_ ?_ ?_ ?_ ?_ ?_) (CleanJ.seq (K₁ := K.forget (fun w ↦ decide (o + 2 ≤ w ∧ w < o + 4)))
+    (CleanJ.CCX ?_ ?_ ?_ ?_ ?_ ?_)
+    (CleanJ.seq (K₁ := K.forget (fun w ↦ decide (o + 2 ≤ w ∧ w < o + 4)))
       (CleanJ.CX ?_ ?_) (CleanJ.CX ?_ ?_))
   all_goals ev_simp
   all_goals first | omega | exact h2 | know_tac
@@ -137,7 +137,8 @@ theorem fcc_clean (env : VarEnv) (o n : Nat) (e : GExpr) (he : e.eval env ae = n
       (K.forget (fun w ↦ decide (o ≤ w ∧ w < o + 3 * n ∧ (w - o) % 3 = 1))) := by
   refine CleanJ.call_find ⟨_, rfl⟩ (by decide) ?_
   unfold_gadget
-  refine CleanJ.forRange_le (fun k ↦ K.forget (fun w ↦ decide (o ≤ w ∧ w < o + 3 * k ∧ (w - o) % 3 = 1)))
+  refine CleanJ.forRange_le
+    (fun k ↦ K.forget (fun w ↦ decide (o ≤ w ∧ w < o + 3 * k ∧ (w - o) % 3 = 1)))
     (fun k hk ↦ ?_) ?_ ?_
   · ev_simp [he] at hk ⊢
     exact CleanJ.CX (by ev_simp; know_tac) (by ev_simp; know_tac)
@@ -164,7 +165,8 @@ theorem mir_clean (env : VarEnv) (o i cb : Nat) (e₁ e₂ : GExpr) (he₁ : e�
         (CleanJ.seq (K₁ := K.forget (fun w ↦ decide (o + 3 * i + 2 ≤ w ∧ w < o + 3 * i + 5)))
           (CleanJ.H ?_ ?_)
           (CleanJ.mreset (G := fun w ↦ decide ((o + 3 * i + 1 ≤ w ∧ w < o + 3 * i + 5) ∨ w = cb))
-            ?_ ?_ ?_ ?_ (K₁ := ((K.forget (fun w ↦ decide (o + 3 * i + 2 ≤ w ∧ w < o + 3 * i + 5))).forget
+            ?_ ?_ ?_ ?_ (K₁ := ((K.forget
+            (fun w ↦ decide (o + 3 * i + 2 ≤ w ∧ w < o + 3 * i + 5))).forget
               (fun w ↦ decide ((o + 3 * i + 1 ≤ w ∧ w < o + 3 * i + 5) ∨ w = cb))).setBit
                 (o + 3 * i + 2) false) ?_ ?_ ?_))))
   all_goals ev_simp [he₁, he₂]
@@ -213,7 +215,8 @@ theorem addNoCarry_clean (env : VarEnv) (o n cb : Nat) (e₁ e₂ : GExpr) (he�
     (hK : ZeroOn K (fun w ↦ decide ((o ≤ w ∧ w < o + 3 * (n - 1) ∧ (w - o) % 3 = 2) ∨
       (cb ≤ w ∧ w < cb + (n - 1))))) :
     CleanJ abSourceGadgets ae dim env o K (.call "gidneyAddNoCarry" [e₁, e₂] MapExpr.idM)
-      ((K.forget (fun w ↦ decide ((o ≤ w ∧ w < o + 3 * n - 1) ∨ (cb ≤ w ∧ w < cb + (n - 1))))).zeroOn
+      ((K.forget (fun w ↦ decide
+      ((o ≤ w ∧ w < o + 3 * n - 1) ∨ (cb ≤ w ∧ w < cb + (n - 1))))).zeroOn
         (fun w ↦ decide (o ≤ w ∧ w < o + 3 * (n - 1) ∧ (w - o) % 3 = 2))) := by
   refine CleanJ.call_find ⟨_, rfl⟩ (by decide) ?_
   unfold_gadget
@@ -255,7 +258,8 @@ theorem prepMaskedP_clean (env : VarEnv) (o W : Nat) (e₁ e₂ e₃ : GExpr) (h
       (K.forget (fun w ↦ decide (o ≤ w ∧ w < o + 3 * W ∧ (w - o) % 3 = 0))) := by
   refine CleanJ.call_find ⟨_, rfl⟩ (by decide) ?_
   unfold_gadget
-  refine CleanJ.forRange_le (fun k ↦ K.forget (fun w ↦ decide (o ≤ w ∧ w < o + 3 * k ∧ (w - o) % 3 = 0)))
+  refine CleanJ.forRange_le
+    (fun k ↦ K.forget (fun w ↦ decide (o ≤ w ∧ w < o + 3 * k ∧ (w - o) % 3 = 0)))
     (fun k hk ↦ ?_) ?_ ?_
   · refine CleanJ.ite ?_
     split
@@ -272,7 +276,8 @@ theorem prepConst_clean (env : VarEnv) (o W : Nat) (e₁ e₂ : GExpr) (he₁ : 
       (K.forget (fun w ↦ decide (o ≤ w ∧ w < o + 3 * W ∧ (w - o) % 3 = 0))) := by
   refine CleanJ.call_find ⟨_, rfl⟩ (by decide) ?_
   unfold_gadget
-  refine CleanJ.forRange_le (fun k ↦ K.forget (fun w ↦ decide (o ≤ w ∧ w < o + 3 * k ∧ (w - o) % 3 = 0)))
+  refine CleanJ.forRange_le
+    (fun k ↦ K.forget (fun w ↦ decide (o ≤ w ∧ w < o + 3 * k ∧ (w - o) % 3 = 0)))
     (fun k hk ↦ ?_) ?_ ?_
   · refine CleanJ.ite ?_
     split
@@ -289,7 +294,8 @@ theorem condAdd_clean (env : VarEnv) (o W cb : Nat) (e₁ e₂ e₃ e₄ : GExpr
     (hK : ZeroOn K (fun w ↦ decide ((o ≤ w ∧ w < o + 3 * (W - 1) ∧ (w - o) % 3 = 2) ∨
       (cb ≤ w ∧ w < cb + (W - 1))))) :
     CleanJ abSourceGadgets ae dim env o K (.call "conditionalAddPNC" [e₁, e₂, e₃, e₄] MapExpr.idM)
-      ((K.forget (fun w ↦ decide ((o ≤ w ∧ w < o + 3 * W - 1) ∨ (cb ≤ w ∧ w < cb + (W - 1))))).zeroOn
+      ((K.forget (fun w ↦ decide
+      ((o ≤ w ∧ w < o + 3 * W - 1) ∨ (cb ≤ w ∧ w < cb + (W - 1))))).zeroOn
         (fun w ↦ decide (o ≤ w ∧ w < o + 3 * (W - 1) ∧ (w - o) % 3 = 2))) := by
   refine CleanJ.call_find ⟨_, rfl⟩ (by decide) ?_
   unfold_gadget
@@ -307,7 +313,8 @@ theorem addConst_clean (env : VarEnv) (o W cb : Nat) (e₁ e₂ e₃ : GExpr)
     (hK : ZeroOn K (fun w ↦ decide ((o ≤ w ∧ w < o + 3 * (W - 1) ∧ (w - o) % 3 = 2) ∨
       (cb ≤ w ∧ w < cb + (W - 1))))) :
     CleanJ abSourceGadgets ae dim env o K (.call "addConstNoCarry" [e₁, e₂, e₃] MapExpr.idM)
-      ((K.forget (fun w ↦ decide ((o ≤ w ∧ w < o + 3 * W - 1) ∨ (cb ≤ w ∧ w < cb + (W - 1))))).zeroOn
+      ((K.forget (fun w ↦ decide
+      ((o ≤ w ∧ w < o + 3 * W - 1) ∨ (cb ≤ w ∧ w < cb + (W - 1))))).zeroOn
         (fun w ↦ decide (o ≤ w ∧ w < o + 3 * (W - 1) ∧ (w - o) % 3 = 2))) := by
   refine CleanJ.call_find ⟨_, rfl⟩ (by decide) ?_
   unfold_gadget
@@ -325,7 +332,8 @@ theorem modAddSub_clean (env : VarEnv) (o bits cb : Nat) (e₁ e₂ : GExpr)
     (K : Know) (hK : ZeroOn K (fun w ↦ decide ((o ≤ w ∧ w < o + 3 * bits ∧ (w - o) % 3 = 2) ∨
       (cb ≤ w ∧ w < cb + bits)))) :
     CleanJ abSourceGadgets ae dim env o K (.call "gidneyModAddSub" [e₁, e₂] MapExpr.idM)
-      ((K.forget (fun w ↦ decide ((o ≤ w ∧ w < o + 3 * (bits + 1) - 1) ∨ (cb ≤ w ∧ w < cb + bits)))).zeroOn
+      ((K.forget (fun w ↦ decide
+      ((o ≤ w ∧ w < o + 3 * (bits + 1) - 1) ∨ (cb ≤ w ∧ w < cb + bits)))).zeroOn
         (fun w ↦ decide (o ≤ w ∧ w < o + 3 * bits ∧ (w - o) % 3 = 2))) := by
   refine CleanJ.call_find ⟨_, rfl⟩ (by decide) ?_
   unfold_gadget
@@ -344,7 +352,8 @@ theorem modAddBackRec_clean (env : VarEnv) (o bits cb : Nat) (rk : Nat) (e₁ e�
     CleanJ abSourceGadgets ae dim env o K
       (.call "gidneyModAddBackRec" [e₁, e₂, e₃, e₄] MapExpr.idM)
       ((K.forget (fun w ↦ decide ((o ≤ w ∧ w < o + 3 * (bits + 2) ∧ w ≠ o + 3 * bits + 2) ∨
-        (cb ≤ w ∧ w < cb + bits) ∨ w = rk))).zeroOn (fun w ↦ decide (o ≤ w ∧ w < o + 3 * bits ∧ (w - o) % 3 = 2))) := by
+        (cb ≤ w ∧ w < cb + bits) ∨ w = rk))).zeroOn
+        (fun w ↦ decide (o ≤ w ∧ w < o + 3 * bits ∧ (w - o) % 3 = 2))) := by
   refine CleanJ.call_find ⟨_, rfl⟩ (by decide) ?_
   unfold_gadget
   refine CleanJ.seq (K₁ := K.forget (fun w ↦ decide (w = o + 3 * bits + 5))) (CleanJ.CX ?_ ?_)
@@ -365,27 +374,30 @@ theorem compare_step (o n cb k : Nat) (envk : VarEnv) (hk : k < n)
     (hK : ZeroOn K (fun w ↦ decide ((o ≤ w ∧ w < o + 3 * n ∧ (w - o) % 3 = 2) ∨
       (cb ≤ w ∧ w < cb + n)))) (b : Circ)
     (hb : b = Circ.seq (.ite (.nonzero (.var "k"))
-        (.seq (.CX (((GExpr.lit 3).mul (((GExpr.var "n").sub (.lit 1)).sub (.var "k"))).add (.lit 2))
-          (((GExpr.lit 3).mul ((GExpr.var "n").sub (.var "k"))).add (.lit 1)))
+        (.seq (.CX (((GExpr.lit 3).mul (((GExpr.var "n").sub (.lit 1)).sub (.var "k"))).add
+        (.lit 2)) (((GExpr.lit 3).mul ((GExpr.var "n").sub (.var "k"))).add (.lit 1)))
           (.CX (((GExpr.lit 3).mul (((GExpr.var "n").sub (.lit 1)).sub (.var "k"))).add (.lit 2))
           ((GExpr.lit 3).mul ((GExpr.var "n").sub (.var "k"))))) .skip)
       (.seq (.ite (.nonzero (((GExpr.var "n").sub (.lit 1)).sub (.var "k")))
         (.CX (((GExpr.lit 3).mul (((GExpr.var "n").sub (.lit 2)).sub (.var "k"))).add (.lit 2))
           (((GExpr.lit 3).mul (((GExpr.var "n").sub (.lit 1)).sub (.var "k"))).add (.lit 2))) .skip)
       (.seq (.H (((GExpr.lit 3).mul (((GExpr.var "n").sub (.lit 1)).sub (.var "k"))).add (.lit 2)))
-      (.seq (.measure (((GExpr.lit 3).mul (((GExpr.var "n").sub (.lit 1)).sub (.var "k"))).add (.lit 2))
-          ((GExpr.var "cb").add (.var "k")))
+      (.seq (.measure (((GExpr.lit 3).mul (((GExpr.var "n").sub (.lit 1)).sub (.var "k"))).add
+      (.lit 2)) ((GExpr.var "cb").add (.var "k")))
         (.cif ((GExpr.var "cb").add (.var "k"))
           (.seq (.ctrl ((GExpr.lit 3).mul (((GExpr.var "n").sub (.lit 1)).sub (.var "k")))
-              (.Rz (((GExpr.lit 3).mul (((GExpr.var "n").sub (.lit 1)).sub (.var "k"))).add (.lit 1))
-                (.lit 0)))
-            (.X (((GExpr.lit 3).mul (((GExpr.var "n").sub (.lit 1)).sub (.var "k"))).add (.lit 2)))))))))
+              (.Rz (((GExpr.lit 3).mul (((GExpr.var "n").sub (.lit 1)).sub (.var "k"))).add
+              (.lit 1)) (.lit 0)))
+            (.X (((GExpr.lit 3).mul (((GExpr.var "n").sub (.lit 1)).sub (.var "k"))).add
+            (.lit 2)))))))))
     :
     CleanJ abSourceGadgets ae dim envk o
       ((K.forget (fun w ↦ decide ((o ≤ w ∧ w < o + 3 * n + 3) ∨ (cb ≤ w ∧ w < cb + k)))).zeroOn
         (fun w ↦ decide (o ≤ w ∧ w < o + 3 * n ∧ (w - o) % 3 = 2 ∧ o + 3 * (n - k) ≤ w))) b
-      ((K.forget (fun w ↦ decide ((o ≤ w ∧ w < o + 3 * n + 3) ∨ (cb ≤ w ∧ w < cb + (k + 1))))).zeroOn
-        (fun w ↦ decide (o ≤ w ∧ w < o + 3 * n ∧ (w - o) % 3 = 2 ∧ o + 3 * (n - (k + 1)) ≤ w))) := by
+      ((K.forget (fun w ↦ decide
+      ((o ≤ w ∧ w < o + 3 * n + 3) ∨ (cb ≤ w ∧ w < cb + (k + 1))))).zeroOn
+        (fun w ↦ decide (o ≤ w ∧ w < o + 3 * n ∧ (w - o) % 3 = 2 ∧ o + 3 * (n - (k + 1)) ≤
+        w))) := by
   subst hb
   refine CleanJ.seqK (CleanJ.ite ?_) (CleanJ.seqK (CleanJ.ite ?_) (CleanJ.seqK (CleanJ.H ?_ ?_)
     (CleanJ.mreset (G := fun w ↦ decide (w = o + 3 * (n - 1 - k) + 2 ∨ w = cb + k)) ?_ ?_ ?_ ?_
@@ -401,12 +413,12 @@ theorem compare_step (o n cb k : Nat) (envk : VarEnv) (hk : k < n)
     | skip
   all_goals (split <;> first
     | exact CleanJ.skip (Know.Le.refl _)
-    | exact CleanJ.CX (by simp only [nexpr_eval, h₁, h₂, h₃]; know_tac)
-        (by simp only [nexpr_eval, h₁, h₂, h₃]; know_tac)
-    | exact CleanJ.seqK (CleanJ.CX (by simp only [nexpr_eval, h₁, h₂, h₃]; know_tac)
-          (by simp only [nexpr_eval, h₁, h₂, h₃]; know_tac))
-        (CleanJ.CX (by simp only [nexpr_eval, h₁, h₂, h₃]; know_tac)
-          (by simp only [nexpr_eval, h₁, h₂, h₃]; know_tac)))
+    | exact CleanJ.CX (by simp only [nexpr_eval, h₁, h₃]; know_tac)
+        (by simp only [nexpr_eval, h₁, h₃]; know_tac)
+    | exact CleanJ.seqK (CleanJ.CX (by simp only [nexpr_eval, h₁, h₃]; know_tac)
+          (by simp only [nexpr_eval, h₁, h₃]; know_tac))
+        (CleanJ.CX (by simp only [nexpr_eval, h₁, h₃]; know_tac)
+          (by simp only [nexpr_eval, h₁, h₃]; know_tac)))
 
 /-- **`gidneyCompare n`**: with its carries and its `n` records at `0`, every Toffoli is clean; it
 ends with the wires `[o, o + 3n + 3)` and the records forgotten and the carries back at `0`. -/

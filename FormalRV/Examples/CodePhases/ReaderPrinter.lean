@@ -5,15 +5,15 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Code phase declarations in the Lean readers and printer
 
-This module checks phases on a code declaration (`docs/design/YOKED_COLD_STORAGE_PROPOSAL.md`, P1) in the
-Lean readers and printer, on the test files `phased`, `unphased` and `phasedExtract`.
+This module checks phases on a code declaration (`docs/design/YOKED_COLD_STORAGE_PROPOSAL.md`, P1)
+in the Lean readers and printer, on the test files `phased`, `unphased` and `phasedExtract`.
 
 * A code declaration with `phase NAME every E checks [lo,hi)` rows is read by the target reader
-  (`targetPhases`) and by the source `codes:` reader (`sourcePhases`), and the printer writes the same
-  lines back (`roundTrips`).
+  (`targetPhases`) and by the source `codes:` reader (`sourcePhases`), and the printer writes the
+  same lines back (`roundTrips`).
 * A code without phase rows reads with `phases = []` and prints unchanged.
-* `phase=NAME` on an extraction has no Lean form (`ExtractSite` has no phase field, since no verified
-  pass emits a standalone extraction): the target reader rejects the file.
+* `phase=NAME` on an extraction has no Lean form (`ExtractSite` has no phase field, since no
+  verified pass emits a standalone extraction): the target reader rejects the file.
 -/
 
 namespace FormalRV.Examples.CodePhases
@@ -67,14 +67,16 @@ def sourcePhases (text : String) : Option (List (List CodePhase)) :=
 #guard targetPhases phased == some [expected]
 #guard roundTrips phased
 -- the printed code lines end with exactly the two phase rows
-#guard ((ArtifactRead.target phased).map fun f ↦ (f.codes.flatMap ArtifactSurface.codeLines).drop 5) ==
+#guard ((ArtifactRead.target phased).map fun f ↦ (f.codes.flatMap ArtifactSurface.codeLines).drop
+  5) ==
   some ["    phase inner every 1 checks [0,1)", "    phase outer every 312*rounds checks [1,2)"]
 -- the source `codes:` reader accepts the same rows
 #guard sourcePhases phased == some [expected]
 -- without phase rows: `phases = []`, and the printed text is the old one
 #guard targetPhases unphased == some [[]]
 #guard roundTrips unphased
-#guard ((ArtifactRead.target unphased).map fun f ↦ (f.codes.flatMap ArtifactSurface.codeLines).length) == some 5
+#guard ((ArtifactRead.target unphased).map fun f ↦
+  (f.codes.flatMap ArtifactSurface.codeLines).length) == some 5
 -- fail closed: `phase=` on an extraction is rejected, with or without phase rows on the code
 #guard (ArtifactRead.target phasedExtract).isNone
 #guard (ArtifactRead.target (header "" ++ body " phase=inner")).isNone

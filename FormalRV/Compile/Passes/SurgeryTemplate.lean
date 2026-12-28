@@ -337,7 +337,8 @@ theorem stmt_extract (target : LTarget) (name : String) (rounds : IdxExpr)
     ImplementsOn (fun c ↦ c.seam = .merged name (env.target target) h)
       (stmt M env (.extract rounds (some (extractionSite target name syndrome parent))))
       (Kernel.schedule (extractSchedule ((parentBlocks (env.target target)).flatMap M.checks)
-        (env.synAt syndrome.lo) (R * ((parentBlocks (env.target target)).flatMap M.checks).length))) := by
+        (env.synAt syndrome.lo) (R *
+        ((parentBlocks (env.target target)).flatMap M.checks).length))) := by
   intro s hs
   have hs' : s.seam = .merged name (env.target target) h := hs
   have hm := implements_measureSeq (extractSchedule ((parentBlocks (env.target target)).flatMap
@@ -434,9 +435,9 @@ theorem surgeryBlock_measures (hM : M.Laws) (call : CallAlgebra d)
     rw [collect_implementsOn hx L1 hL1seam]
     simp only [stmt_decode]
     rw [collect_implementsOn implements_pure _ (fun _ _ ↦ trivial), flatMap_relabel_id]
-    try dsimp only
+    dsimp only
     rw [collect_implementsOn implements_pure _ (fun _ _ ↦ trivial), flatMap_relabel_id]
-    try dsimp only
+    dsimp only
     rw [collect_implementsOn hsp _ hL2seam]
   · -- the mixture, phase by phase
     have hmix1 := merge_phase P ρ hPh hPi c1 (env.recAt m.mout.lo) R hRpos

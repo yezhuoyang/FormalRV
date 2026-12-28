@@ -9,7 +9,8 @@ This module admits source recursion against the actual native report. Argument n
 (`Argument`, `Arguments`) uses the existing source-index correctness theorem; full caller evaluation
 precedes formal binding, and the rank may occupy any formal position (`Edge`, `Edge.decreases`). A
 `Certificate` (`generate`) gives `Certificate.ready`, `Certificate.call_ready` and
-`Certificate.call_stable`, built on `body_ready`. This establishes expansion readiness, not leaf laws.
+`Certificate.call_stable`, built on `body_ready`. This establishes expansion readiness, not leaf
+laws.
 -/
 
 namespace FormalRV.Compile.ReportedSourceConstruction
@@ -91,7 +92,8 @@ def edge (report : Report) (sources : List GExpr) : Option (Edge report sources)
       (⟨target.val, target.property, matched⟩ : Edge report sources)
   return found
 
-theorem Edge.decreases (c : Edge report sources) (checked : RecursiveResourceCheck.Certificate report)
+theorem Edge.decreases (c : Edge report sources)
+    (checked : RecursiveResourceCheck.Certificate report)
     (ctx : Context) (gadget : PPMGadget) (formals : gadget.params = report.formals)
     (placement : MapExpr) :
     (ctx.called gadget sources placement).index (.var report.rank) =
@@ -169,8 +171,8 @@ def read (report : Report) (active : Bool) (program : QParamPPMAST) :
       else none
   | other => if leaf : IsLeaf other then some (.leaf leaf) else none
 
-theorem test_value {report : Report} (test : Argument expression (.var report.rank)) (ctx : Context) :
-    ctx.index expression = ctx.index (.var report.rank) :=
+theorem test_value {report : Report} (test : Argument expression (.var report.rank))
+    (ctx : Context) : ctx.index expression = ctx.index (.var report.rank) :=
   (test.value ctx).trans (Argument.value
     (⟨.var report.rank, rfl, rfl⟩ : Argument (.var report.rank) (.var report.rank)) ctx).symm
 
@@ -221,8 +223,8 @@ theorem body_ready (admitted : Admitted report active program) (calls : CallExpa
       intro action member
       obtain ⟨i, _, rfl⟩ := List.mem_map.mp member
       apply ih
-      · simpa [Context.index, nexpr_eval, fresh] using! positive
-      · simpa [Context.index, nexpr_eval, fresh] using! bounded
+      · simpa [Context.index, nexpr_eval, fresh] using positive
+      · simpa [Context.index, nexpr_eval, fresh] using bounded
   | call edge => exact handled ctx _ _ (positive rfl) bounded edge
 
 structure Certificate (gadgets : PPMGadgetEnv) (report : Report) where

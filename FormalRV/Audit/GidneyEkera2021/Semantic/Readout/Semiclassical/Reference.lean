@@ -4,16 +4,15 @@ import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Recycled.Reference
 /-!
 # The recycled readout's records read GE2021's inverse-QFT distribution
 
-GE2021's parsed `gIdealIQFT` row acts as the ideal inverse QFT on its exponent band (`virtual_iqft`), so the
-records of the recycled-window phase estimation read `v` with the probability that GE2021's exponent band reads
-`v` after its inverse QFT (`qpe_records_read_ge`); GE2021's runway theorem for a coset floor `J0`
-(`rw_pure_selected_ge_recoverableJ`) then bounds the recoverable-outcome probability (`qpe_bound`). Zhou2025
-and Jacinto2026 instantiate it; the layout and branch lemmas are
-`Audit/Semantic/Shared/Readout/Semiclassical/Recycled/Reference`.
+GE2021's parsed `gIdealIQFT` row acts as the ideal inverse QFT on its exponent band
+(`virtual_iqft`), so the records of the recycled-window phase estimation read `v` with the
+probability that GE2021's exponent band reads `v` after its inverse QFT (`qpe_records_read_ge`);
+GE2021's runway theorem for a coset floor `J0` (`rw_pure_selected_ge_recoverableJ`) then bounds the
+recoverable-outcome probability (`qpe_bound`). Zhou2025 and Jacinto2026 instantiate it; the layout
+and branch lemmas are `Audit/Semantic/Shared/Readout/Semiclassical/Recycled/Reference`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
@@ -56,7 +55,8 @@ theorem virtual_iqft (c : Ctx) (dimV xwV nA nE : Nat) (h1 : 0 < nA) (h2 : nA < n
 probability that the records read `v` on the final branch family is the probability that
 GE2021's exponent band reads `v` after the inverse QFT on the actual runway family, on a layout
 with the band at `xwV` (the family `rw_pure_selected_ge_recoverableJ` bounds). -/
-theorem qpe_records_read_ge {dim dimV : Nat} (T : Nat → Nat) {K p1 p2 xw wE R0 pbV wbV xwV ctrlV : Nat}
+theorem qpe_records_read_ge {dim dimV : Nat} (T : Nat → Nat)
+    {K p1 p2 xw wE R0 pbV wbV xwV ctrlV : Nat}
     {P G L cm N wM nW tSize nM nA nE : Nat} (c : Ctx) (hL : L = G + cm)
     (LY : QPELayout p1 p2 (P * L) xw wE R0 nE) (hK : K < 2 ^ dim) (h1 : p1 + P * L ≤ dim)
     (h2 : p2 + P * L ≤ dim) (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim)

@@ -6,5 +6,6 @@ import FormalRV.Shor.MainAlgorithm.SuccessProbability.ModMultSingleOrbit
 /-! # FormalRV.Shor.MainAlgorithm.SuccessProbability
 
     Split into functional sub-files (namespace `FormalRV.SQIRPort`); this umbrella re-exports them.
-    SpecializedShorVersion -> Tier3AxiomsAndLinearity -> QPEEigenstateAndDimCast -> ModMultSingleOrbit
+    SpecializedShorVersion -> Tier3AxiomsAndLinearity -> QPEEigenstateAndDimCast ->
+    ModMultSingleOrbit
 -/

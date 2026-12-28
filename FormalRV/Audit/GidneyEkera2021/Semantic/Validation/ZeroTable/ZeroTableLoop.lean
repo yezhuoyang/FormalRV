@@ -17,16 +17,15 @@ import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureSupport
 /-!
 # Zero-table regression: the record layout of the source loop
 
-This module defines the record layout for the zero-table source loop of GE2021 at the `ZeroTableWitness`
-dimension: `recordBase i = 72 + 4 * i`, the four-record block `recordBlock`, and the accumulated list
-`records`. The loop keeps its reusable arithmetic and QROM ancillas clean and consumes exactly four fresh
-records per loaded lookup/add; the invariant is to use the existing cell predicates and record mixture, and
-its program proof the canonical range rule. This module states only the layout, not that proof.
+This module defines the record layout for the zero-table source loop of GE2021 at the
+`ZeroTableWitness` dimension: `recordBase i = 72 + 4 * i`, the four-record block `recordBlock`, and
+the accumulated list `records`. The loop keeps its reusable arithmetic and QROM ancillas clean and
+consumes exactly four fresh records per loaded lookup/add; the invariant is to use the existing cell
+predicates and record mixture, and its program proof the canonical range rule. This module states
+only the layout, not that proof.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.GidneyEkera2021.ZeroTableLoop
 

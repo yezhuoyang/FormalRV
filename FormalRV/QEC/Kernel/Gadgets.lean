@@ -18,12 +18,13 @@ transcribed, so it is a resource shape and not a circuit transcription.
 
 ## Scope
 
-The merge arity is a parameter rather than inferred from the program: the syscall discipline forbids nested
-seams, so within one surgery block the arity is fixed and known to the caller. The `|T⟩` state is a system
-call (`QECStmt.magic .tState`) and its distillation is out of scope. The outcome-conditioned correction after
-a teleportation is a Clifford (`S`) tracked in the Pauli frame, and the CCZ gadget's Clifford fixup likewise,
-so both are free at this layer. The count of eight `|T⟩` per CCZ is the paper's; what is modelled is its
-shape of eight draws, eight merges and eight decodes.
+The merge arity is a parameter rather than inferred from the program: the syscall discipline forbids
+nested seams, so within one surgery block the arity is fixed and known to the caller. The `|T⟩`
+state is a system call (`QECStmt.magic .tState`) and its distillation is out of scope. The
+outcome-conditioned correction after a teleportation is a Clifford (`S`) tracked in the Pauli frame,
+and the CCZ gadget's Clifford fixup likewise, so both are free at this layer. The count of eight
+`|T⟩` per CCZ is the paper's; what is modelled is its shape of eight draws, eight merges and eight
+decodes.
 -/
 
 namespace FormalRV.QEC.Kernel.Gadgets

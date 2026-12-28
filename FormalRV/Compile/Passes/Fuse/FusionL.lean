@@ -66,7 +66,8 @@ theorem vWordsL_one {N : PLayout} {dc lw : Nat} {ctx : VContext} {o : Operand} {
     (h : vWordL N dc lw ctx o = some w) : vWordsL N dc lw ctx [o] = some [w] := by
   simp [vWordsL, h]
 
-theorem vWordsL_port {N : PLayout} {dc lw : Nat} (ctx : VContext) (a : FormalRV.Shor.Program.GateLang.GExpr) (kind : FormalRV.PPM.Prog.PKind)
+theorem vWordsL_port {N : PLayout} {dc lw : Nat} (ctx : VContext)
+    (a : FormalRV.Shor.Program.GateLang.GExpr) (kind : FormalRV.PPM.Prog.PKind)
     (hy : dc + ctx.eval a < lw) :
     vWordsL N dc lw ctx [.port a kind] = some [(kind, dc + ctx.eval a)] := by
   simp [vWordsL, vWordL, hy]

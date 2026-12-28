@@ -5,15 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutPhysical
 /-!
 # Numeric graph families of the masked readout assertion
 
-This module defines the numeric graph families for the authored masked readout assertion: the input label
-`input`, the output label `output` and the readout sign `sign`. It reads the data and record values off the
-labels (`data_value`, `record_value`), gives the selected branch (`selected`), shows when a branch retains a
-pair of inputs (`retained_iff`), and proves the uniform branch weight (`uniform`).
+This module defines the numeric graph families for the authored masked readout assertion: the input
+label `input`, the output label `output` and the readout sign `sign`. It reads the data and record
+values off the labels (`data_value`, `record_value`), gives the selected branch (`selected`), shows
+when a branch retains a pair of inputs (`retained_iff`), and proves the uniform branch weight
+(`uniform`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025
 

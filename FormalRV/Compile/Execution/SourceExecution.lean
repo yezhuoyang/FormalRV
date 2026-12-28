@@ -3,14 +3,14 @@ import FormalRV.QParamPPM.Instrument
 /-!
 # Finite verification actions for parametric PPM syntax
 
-This module expands the actual parametric PPM syntax into finite verification `Action`s (`expand`). The
-expansion is a proof device; the source and emitted programs retain their loops and gadget calls. Each
-executable leaf keeps its own parameter, array and placement context, and runtime guards remain guards (a
-`when` and its other arm `when !`), so an unresolved call in a branch that is not taken does not become an
-eager expansion error. The interpreter `run` delegates every executable leaf to an arbitrary `LeafAlgebra`,
-so unsupported operations are retained and can return the same explicit leaf error as `Instrument.eval`.
-`run_expand` is exact equality with that interpreter, including its branch order, record stores, call-depth
-fuel, placement and errors.
+This module expands the actual parametric PPM syntax into finite verification `Action`s (`expand`).
+The expansion is a proof device; the source and emitted programs retain their loops and gadget
+calls. Each executable leaf keeps its own parameter, array and placement context, and runtime guards
+remain guards (a `when` and its other arm `when !`), so an unresolved call in a branch that is not
+taken does not become an eager expansion error. The interpreter `run` delegates every executable
+leaf to an arbitrary `LeafAlgebra`, so unsupported operations are retained and can return the same
+explicit leaf error as `Instrument.eval`. `run_expand` is exact equality with that interpreter,
+including its branch order, record stores, call-depth fuel, placement and errors.
 -/
 
 namespace FormalRV.Compile.SourceExecution

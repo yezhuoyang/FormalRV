@@ -3,12 +3,14 @@ import FormalRV.Compile.Lowering.Loops.BoundedLoopSlot
 /-!
 # Checked resource slots for descending source indices
 
-This module checks resource slots for decreasing source indices: execution step `i` uses source index `hi - 1
-- i` and resource slot `i`. `generate` produces a `Certificate` relating the cursor before and after the body
-to the slot `index` and the separate `exit` expression; the exit is separate because natural subtraction
-clamps at zero, so substituting the terminal source index cannot represent the exit slot.
-`Certificate.position`, `Certificate.at_iteration`, `Certificate.demand`, `Certificate.step` and
-`Certificate.finish` give the slot of every iteration, and `Certificate.moved_step` and
+This module checks resource slots for decreasing source indices: execution step `i` uses source
+index `hi - 1
+- i` and resource slot `i`. `generate` produces a `Certificate` relating the cursor before and after
+  the body
+to the slot `index` and the separate `exit` expression; the exit is separate because natural
+subtraction clamps at zero, so substituting the terminal source index cannot represent the exit
+slot. `Certificate.position`, `Certificate.at_iteration`, `Certificate.demand`, `Certificate.step`
+and `Certificate.finish` give the slot of every iteration, and `Certificate.moved_step` and
 `Certificate.moved_finish` their translated forms.
 -/
 
@@ -69,7 +71,7 @@ theorem Certificate.position (certificate : Certificate binder hi initial before
     (env : Environment) :
     env.eval before = env.eval (index binder hi initial certificate.bound.upper) := by
   have same := congrArg (fun e ↦ env.eval e) certificate.layout
-  simpa only [Environment.eval, SymbolicLoopAffine.normal_eval] using! same
+  simpa only [Environment.eval, SymbolicLoopAffine.normal_eval] using same
 
 theorem Certificate.at_iteration (certificate : Certificate binder hi initial before after)
     (env : Environment) (i : Nat) (inside : i < env.eval hi) :

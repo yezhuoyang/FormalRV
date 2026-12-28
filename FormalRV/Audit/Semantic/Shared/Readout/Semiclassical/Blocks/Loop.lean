@@ -18,7 +18,6 @@ sum, over the Kraus branches `J` and the record words `r < 2^(blkPos wid m)`, of
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Shared.Semiclassical
 

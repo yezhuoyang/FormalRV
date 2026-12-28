@@ -25,8 +25,6 @@ its own `requires`; none of them is clause 6 or clause 9.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Success
 
@@ -94,27 +92,29 @@ theorem ab_top_num (FL : Nat) (c : Ctx) (u : String → Nat) (hu : ∀ s, c.look
     expDlog := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "expBase") (VC "m"))
       (VC "dlogBase") (ab_clause FL c hr 35)
     dlogAcc := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "dlogBase")
-      (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "D") (L 2)))) (VC "accBase")
-      (ab_clause FL c hr 36)
+      (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "D") (L 2))))
+      (VC "accBase") (ab_clause FL c hr 36)
     accRes := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "accBase")
-      (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "f") (L 2)))) (VC "resBase")
-      (ab_clause FL c hr 37)
+      (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "f") (L 2))))
+      (VC "resBase") (ab_clause FL c hr 37)
     resHelp := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "resBase")
-      (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "ell") (L 2)))) (VC "helpBase")
-      (ab_clause FL c hr 38)
+      (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "ell") (L 2))))
+      (VC "helpBase") (ab_clause FL c hr 38)
     helpAddr := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "helpBase")
-      (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "ell") (L 2)))) (VC "addrBase")
-      (ab_clause FL c hr 39)
+      (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "ell") (L 2))))
+      (VC "addrBase") (ab_clause FL c hr 39)
     addrPP := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "addrBase") (VC "w1"))
       (VC "ppBase") (ab_clause FL c hr 40)
     ppTop := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "ppBase")
       (valN_pow _ _ _ _ _ _ _ (L 2) (VC "w1"))) (VC "top") (ab_clause FL c hr 43)
     cbv := cbv
     recs := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "top")
+      (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "top")
         (VC "cb")) (VC "mx")) sx) (VC "my")) sy) (VC "recBase") (ab_clause FL c hr 47)
     recTop := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "recBase")
-      (evalF_mul_nat _ _ _ _ _ _ _ (VC "P") (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (VC "P")
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
         (valN_sub _ _ _ _ _ _ _ (VC "W3a") (L 2) t10) (VC "W3b")) (L 2)))) (VC "recTop")
       (ab_clause FL c hr 48)
     recDim := le_of_holds _ _ _ _ _ _ _ (VC "recTop") (VC "dim") (ab_clause FL c hr 49)
@@ -122,8 +122,8 @@ theorem ab_top_num (FL : Nat) (c : Ctx) (u : String → Nat) (hu : ∀ s, c.look
       (VC "dlogBase") (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (VC "D"))) (L 1)) (VC "dim")
       (ab_clause FL c hr 50)
     accDim := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-      (VC "accBase") (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "f") (L 1))))
-      (L 1)) (VC "dim") (ab_clause FL c hr 51) }
+      (VC "accBase") (evalF_mul_nat _ _ _ _ _ _ _ (L 3)
+      (evalF_add_nat _ _ _ _ _ _ _ (VC "f") (L 1)))) (L 1)) (VC "dim") (ab_clause FL c hr 51) }
 
 /-- The Ekerå–Håstad parameter facts of the row: `2 ≤ mx - my` and `0 < ehLogD < 2^(mx - my)`. -/
 theorem ab_analytic_top (FL : Nat) (c : Ctx) (u : String → Nat)
@@ -238,15 +238,15 @@ theorem ab_prime_values (F : Nat) (c : Ctx) (v : String → Nat)
   have hfields := ab_prime_clause (F + 2) c hr
   intro i hi
   have hi' : i < toN (SExpr.evalF gDefs (F + 2) c (.var "P")) := by
-    simpa only [evalF_var_any, hv, toN_natCast] using! hi
+    simpa only [evalF_var_any, hv, toN_natCast] using hi
   have hf := hfields i hi'
   let cc := c.withVar "i" (i : ℂ)
   have hpi := pAt_app_value F cc (.var "i") i
     (by simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]) T.pr hT.1
   have hcl : cc.lookupVar "cl" = (v "cl" : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hv "cl"
+    simpa [cc, Ctx.withVar, Ctx.lookupVar] using hv "cl"
   have hell : cc.lookupVar "ell" = (v "ell" : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hv "ell"
+    simpa [cc, Ctx.withVar, Ctx.lookupVar] using hv "ell"
   have hiVal : cc.lookupVar "i" = (i : ℂ) := by simp [cc, Ctx.withVar, Ctx.lookupVar]
   have hpowcl := valN_pow gDefs (F + 2) cc (.lit 2) (.var "cl") 2 (v "cl")
     (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hcl)

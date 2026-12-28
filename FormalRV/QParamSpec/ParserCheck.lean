@@ -8,39 +8,40 @@ import FormalRV.QParamSpec.Core.ProgramStr
 # Acceptance checks for the `.prog` sources
 
 This module runs build-time checks over the `.prog` sources of the five exercise programs (`djSrc`,
-`groverSrc`, `measAdderSrc`, `lookupSrc`, `shorSrc`), so that a drifting file is a build error. It checks
-the text round trip `parse (print (parse t)) = parse t`, the agreement of every `gadget` block with the
-canonical library entry (`sameDef`), the declaration checks with their decided and residual counts, and
-the absence of the constructs the grammar deleted (`census`). Negative controls cover `uncompute`, the
-classical register, slot bounds and ordering, the record base across calls and the descending loop.
+`groverSrc`, `measAdderSrc`, `lookupSrc`, `shorSrc`), so that a drifting file is a build error. It
+checks the text round trip `parse (print (parse t)) = parse t`, the agreement of every `gadget`
+block with the canonical library entry (`sameDef`), the declaration checks with their decided and
+residual counts, and the absence of the constructs the grammar deleted (`census`). Negative controls
+cover `uncompute`, the classical register, slot bounds and ordering, the record base across calls
+and the descending loop.
 
-Each program in `FormalRV/QParamSpec/Programs.lean` is defined by `prog_def` as the parse of its file, so
-file and term agree by construction; `ProgramsQ.lean` §2 states the gadget agreement as theorems, and
-this module re-runs it over the file text. Every `#eval` here throws on a mismatch, so a failure is an
-elaboration error rather than a printed line.
+Each program in `FormalRV/QParamSpec/Programs.lean` is defined by `prog_def` as the parse of its
+file, so file and term agree by construction; `ProgramsQ.lean` §2 states the gadget agreement as
+theorems, and this module re-runs it over the file text. Every `#eval` here throws on a mismatch, so
+a failure is an elaboration error rather than a printed line.
 
 ## Record discipline
 
-The record clauses are refusals in `checkFile`, so a program reaching the checks here already satisfies
-them: each slot written at most once (`slotWrittenTwice`), no `when c[k]:` on a slot no `measure` wrote
-(`slotReadBeforeWrite`), slots consecutive in time order from the unit's own base (`slotOutOfOrder`,
-`recBaseDoesNotStartAtBase`), a record origin under a loop indexed by that loop
+The record clauses are refusals in `checkFile`, so a program reaching the checks here already
+satisfies them: each slot written at most once (`slotWrittenTwice`), no `when c[k]:` on a slot no
+`measure` wrote (`slotReadBeforeWrite`), slots consecutive in time order from the unit's own base
+(`slotOutOfOrder`, `recBaseDoesNotStartAtBase`), a record origin under a loop indexed by that loop
 (`recOriginLoopInvariant`), no two origins that can both run at the same slot (`recOriginsCollide`),
-and a unit that owns records declares `c:` (`undeclaredRecords`). "Written at most once" is a property
-of the syntax tree, not of an execution: `recWrites` has no `.call` arm, so two writes separated by a
-call are invisible to `slotWrittenTwice`, and a compile-time `if` writing the same slot in both arms is
-refused although only one arm runs. Across calls, time order is checked only at the anchor (the first
-origin sits at the unit's base); gaps and overlaps between sibling callees are not detected, and
-`recOriginsCollide` catches exact collisions only.
+and a unit that owns records declares `c:` (`undeclaredRecords`). "Written at most once" is a
+property of the syntax tree, not of an execution: `recWrites` has no `.call` arm, so two writes
+separated by a call are invisible to `slotWrittenTwice`, and a compile-time `if` writing the same
+slot in both arms is refused although only one arm runs. Across calls, time order is checked only at
+the anchor (the first origin sits at the unit's base); gaps and overlaps between sibling callees are
+not detected, and `recOriginsCollide` catches exact collisions only.
 
 ## Staleness
 
-Lake's module trace is the source hash plus the imports' traces, with no input-file list, so editing a
-`.prog` file does not invalidate this module's olean and `lake build` can replay a stale verdict;
+Lake's module trace is the source hash plus the imports' traces, with no input-file list, so editing
+a `.prog` file does not invalidate this module's olean and `lake build` can replay a stale verdict;
 `program_str` makes the sources compile-time values but does not change this. The gate that cannot
-replay, and the one CI runs, is direct elaboration: `lake env lean FormalRV/QParamSpec/ParserCheck.lean`.
-A permanent fix would declare the `.prog` files as input files in a `lakefile.lean`; `lakefile.toml`
-cannot express an extra file dependency.
+replay, and the one CI runs, is direct elaboration:
+`lake env lean FormalRV/QParamSpec/ParserCheck.lean`. A permanent fix would declare the `.prog`
+files as input files in a `lakefile.lean`; `lakefile.toml` cannot express an extra file dependency.
 -/
 
 namespace Exercise.ParserCheck
@@ -373,8 +374,8 @@ serving starts. -/
 
 §9 checks the first slot a unit writes directly.  It is structurally blind to a program that
 measures nothing and delegates everything -- `slotsInOrder` has no `.call` arm -- and that is the
-exact shape in which `MeasAdderLegacy.prog` and `LookupLegacy.prog` shipped a free record base, leaving
-slots `[0, cb)` dead at the top level.  Clause (1d) treats a call as a record origin.
+exact shape in which `MeasAdderLegacy.prog` and `LookupLegacy.prog` shipped a free record base,
+leaving slots `[0, cb)` dead at the top level.  Clause (1d) treats a call as a record origin.
 
 Each pair below differs by one token, and the expected value names the clause, so a refusal
 that happened for some other reason cannot be mistaken for this one. -/
@@ -790,9 +791,9 @@ private def specSrcArr (block : String) : String :=
     "spec program:\n  requires  0 < T[0]\n" "specArrayRead"
   -- (ii-b) the accept that keeps (ii) attributable.  Identical text, identical read, one extra
   --        header line `arrays  T` — and it parses.  So (ii) refuses the missing declaration, not
-  --        "array reads" as a class.  `FormalRV/Examples/Lookup/LookupLegacy.prog` is the live instance:
-  --        it declares `arrays T` and `FormalRV/QParamSpec/Lookup.lean` supplies `lookupAenv tbl`,
-  --        whose one key is the string `"T"`.
+  --        "array reads" as a class.  `FormalRV/Examples/Lookup/LookupLegacy.prog` is the live
+  --        instance: it declares `arrays T` and `FormalRV/QParamSpec/Lookup.lean` supplies
+  --        `lookupAenv tbl`, whose one key is the string `"T"`.
   expectArr "a `requires` reading a DECLARED array"
     "spec program:\n  requires  0 < T[0]\n" "accepted"
   -- (ii-c) …and a different undeclared name is still refused in a file that declares `T`, so the
@@ -834,9 +835,10 @@ private def specSrcArr (block : String) : String :=
   expect "a WELL-FORMED `assumes` — read by `QParamParser.parseAssertion`, not skipped"
     "spec program:\n  requires  0 < n\n  assumes  {{ |0⟩_q[0, n) }}\n" "accepted"
   -- **`|…⟩_c[…]` — A ket over the classical register — is banned (§7), and was accepted by
-  --   Every reader in the tree until now.**  `setAt` in `FormalRV/QParamSpec/QParam/QParamAst.lean` states the rule and asserts that
-  --   "the checker refuses it"; there was no such checker, on either rail.  A record is not a
-  --   quantum state: what it holds is an equation (`Assertion.creg`), never a ket.
+  --   Every reader in the tree until now.**  `setAt` in `FormalRV/QParamSpec/QParam/QParamAst.lean`
+  --   states the rule and asserts that "the checker refuses it"; there was no such checker, on
+  --   either rail.  A record is not a quantum state: what it holds is an equation
+  --   (`Assertion.creg`), never a ket.
   expect "an `ensures` whose ket is over the CLASSICAL band"
     "spec program:\n  requires  0 < n\n  ensures  {{ |0⟩_c[0, 1) }}\n" "parse error"
   -- …and the same shape over `q` is accepted, which is what makes the ban attributable to the
@@ -903,11 +905,11 @@ its spec present** — a refusal that also killed the legal placement would be a
 /-! ## §15 `define` — the column this reader does not parse, and the safety net that makes
     that sound
 
-This reader does not parse `define` bodies; `FormalRV/QParamSpec/QParam/QParamParser.lean` reads them in
-full.  This reader's `GExpr` has ten constructors and none of them is `Σ`, `sqrt`, `min` or `⊕`;
-its only conditional is `ifLt`, whose test must be `<`; and §5's recursive `f(0,…)` / `f(k+1,…)`
-pair has no representation at all.  The corpus uses every one of those, so parsing a corpus
-`define` here could only refuse.
+This reader does not parse `define` bodies; `FormalRV/QParamSpec/QParam/QParamParser.lean` reads
+them in full.  This reader's `GExpr` has ten constructors and none of them is `Σ`, `sqrt`, `min` or
+`⊕`; its only conditional is `ifLt`, whose test must be `<`; and §5's recursive `f(0,…)` /
+`f(k+1,…)` pair has no representation at all.  The corpus uses every one of those, so parsing a
+corpus `define` here could only refuse.
 
 What is controlled below:
   (S1) this reader accepts the corpus's `define` shapes — recursive, `Σ`, `>>`, `=`-tested `if`,
@@ -932,8 +934,8 @@ private def defSrc (hdr block : String) : String :=
   "params  n, m\n" ++ hdr ++ "\nprogram[q: n + 4, c: 1]:\n  measure 0 -> c[0]\n\n" ++ block
 
 /-- The corpus's own shapes — every construction this reader cannot express, including a
-    `define` wrapped over two physical lines, which is what `FormalRV/Examples/MeasAdder/MeasAdder.prog:11-13`
-    does. -/
+    `define` wrapped over two physical lines, which is what
+    `FormalRV/Examples/MeasAdder/MeasAdder.prog:11-13` does. -/
 private def corpusDefines : String :=
   "define bit(e, k)              = (e >> k) % 2\n" ++
   "define zeroBits(0, s)         = 0\n" ++

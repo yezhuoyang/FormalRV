@@ -5,7 +5,8 @@ import FormalRV.QParamPPM.CczTeleport.Prep
 
 On one branch (the surgeries' outcomes `ma mb mc`, the readouts' `sx sy sz`), the template's
 operator on the clean ancilla sites is `CCZ` on the data times an operator on the ancillas alone,
-scaled (`branch_wire`).  Its padded form (`branch_pad`) is the same statement under the bit reversal.
+scaled (`branch_wire`).  Its padded form (`branch_pad`) is the same statement under the bit
+reversal.
 
 * `prep_eq_insert`: the emitted preparation on clean sites is `insertOp` of `|CCZ⟩`;
 * `branch_wire`: `ccz_teleport`, then `fixups_shift`;
@@ -43,7 +44,8 @@ noncomputable abbrev czW (u v : Fin n) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ 
   eigP (zW u) + eigM (zW u) * zW v
 
 private theorem mul6_assoc (F₁ F₂ F₃ F₄ F₅ F₆ S X : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
-    F₁ * (F₂ * (F₃ * (F₄ * (F₅ * (F₆ * (S * X)))))) = (F₁ * (F₂ * (F₃ * (F₄ * (F₅ * (F₆ * S)))))) * X := by
+    F₁ * (F₂ * (F₃ * (F₄ * (F₅ * (F₆ * (S * X)))))) = (F₁ * (F₂ * (F₃ * (F₄ * (F₅ * (F₆ * S)))))) *
+    X := by
   simp only [Matrix.mul_assoc]
 
 /-- **One branch of the template**: fix-ups, frames, readouts, surgeries and the preparation on

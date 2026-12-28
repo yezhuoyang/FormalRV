@@ -8,12 +8,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwReqExact
 /-!
 # Cain–Xu top `requires`, encoded from its numbers
 
-This module reads the production decoders of Cain–Xu's top `requires` backwards. `CxTopReq` gives the parsed
-`requires` as numbers, one field per conjunct in source order, and `cx_requires_of_req` proves every parsed
-conjunct at a context whose variables and arrays carry numbers satisfying it. The generic clauses
-(`clause_of_tboundD`, `clause_of_primeD`, `fields_of_factorizationD`) hold in any define table with the
-right defines, and the table and phase clauses (`clause_of_table`, `clause_of_phase`, with `table_value`)
-are proved for every index at once, so a point of any size needs no enumeration.
+This module reads the production decoders of Cain–Xu's top `requires` backwards. `CxTopReq` gives
+the parsed `requires` as numbers, one field per conjunct in source order, and `cx_requires_of_req`
+proves every parsed conjunct at a context whose variables and arrays carry numbers satisfying it.
+The generic clauses (`clause_of_tboundD`, `clause_of_primeD`, `fields_of_factorizationD`) hold in
+any define table with the right defines, and the table and phase clauses (`clause_of_table`,
+`clause_of_phase`, with `table_value`) are proved for every index at once, so a point of any size
+needs no enumeration.
 -/
 
 /-! ## CainXu's top `requires`, encoded
@@ -26,8 +27,6 @@ The table and phase clauses and the factor and period clauses are proved from th
 for every index at once, so a point of any size needs no enumeration. -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.CainXu2026.RequiresExact
 
@@ -79,7 +78,7 @@ theorem clause_of_tboundD (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
     rw [ha, toN_natCast]
     exact hT j
   have hW : cj.lookupVar "W" = (v "W" : ℂ) := by
-    simpa [cj, Ctx.withVar, Ctx.lookupVar] using! hv "W"
+    simpa [cj, Ctx.withVar, Ctx.lookupVar] using hv "W"
   exact holds_lt _ _ _ _ _ _ _ hread
     (valN_pow _ _ _ _ _ 2 (v "W") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hW)) (hb j hj)
 
@@ -97,11 +96,11 @@ theorem clause_of_primeD (de : DefEnv) {nn : String} (hd : OffsetFactorDefs de n
   intro a ha
   let ca := c.withVar "a" (a : ℂ)
   have hda : ca.lookupVar "ehD" = (d : ℂ) := by
-    simpa [ca, Ctx.withVar, Ctx.lookupVar] using! hD
+    simpa [ca, Ctx.withVar, Ctx.lookupVar] using hD
   have hma : ca.lookupVar "ehM" = (m : ℂ) := by
-    simpa [ca, Ctx.withVar, Ctx.lookupVar] using! hM
+    simpa [ca, Ctx.withVar, Ctx.lookupVar] using hM
   have hna : ca.lookupVar "N" = (N : ℂ) := by
-    simpa [ca, Ctx.withVar, Ctx.lookupVar] using! hN
+    simpa [ca, Ctx.withVar, Ctx.lookupVar] using hN
   have haV : SExpr.evalF de (F + 2) ca (.var "a") = (a : ℂ) := by
     simp [ca, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   by_cases h2 : a < 2
@@ -224,7 +223,7 @@ private theorem window_value (F : Nat) (c : Ctx) (args : List SExpr)
       rw [ite_eq_left h']
       exact evalF_mul_nat _ _ _ _ _ _ _ hb
         (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) hw)
-    · have h' : ¬ k * wMul + i < ((bits + gSep - 1) / gSep) * pieceLen := by simpa using! h
+    · have h' : ¬ k * wMul + i < ((bits + gSep - 1) / gSep) * pieceLen := by simpa using h
       rw [ite_eq_right h']
       exact evalF_lit_any _ _ _ _
 
@@ -323,14 +322,14 @@ theorem clause_of_table (F : Nat) (c : Ctx) (v : String → Nat)
   have hnwc : ((c.withVar "m" (m : ℂ)).withVar "pass" (pass : ℂ)).lookupVar "numWinMul" =
       (v "numWinMul" : ℂ) := by
     simpa only [lookupVar_withVar_ne _ "pass" "numWinMul" _ rfl,
-      lookupVar_withVar_ne _ "m" "numWinMul" _ rfl] using! hv "numWinMul"
+      lookupVar_withVar_ne _ "m" "numWinMul" _ rfl] using hv "numWinMul"
   rw [evalF_var_any, hnwc, toN_natCast]
   intro k hk
   have htsc : (((c.withVar "m" (m : ℂ)).withVar "pass" (pass : ℂ)).withVar "k"
       (k : ℂ)).lookupVar "tSize" = (v "tSize" : ℂ) := by
     simpa only [lookupVar_withVar_ne _ "k" "tSize" _ rfl,
       lookupVar_withVar_ne _ "pass" "tSize" _ rfl, lookupVar_withVar_ne _ "m" "tSize" _ rfl]
-      using! hv "tSize"
+      using hv "tSize"
   rw [evalF_var_any, htsc, toN_natCast]
   intro a ha
   set c' := (((c.withVar "m" (m : ℂ)).withVar "pass" (pass : ℂ)).withVar "k" (k : ℂ)).withVar "a"
@@ -385,23 +384,23 @@ theorem clause_of_phase (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat →
   let cb := c.withVar "b" (b : ℂ)
   intro i hi'
   rw [valN_toN (valN_var _ _ cb _ (v "W") (by
-    simpa [cb, Ctx.withVar, Ctx.lookupVar] using! hv "W"))] at hi'
+    simpa [cb, Ctx.withVar, Ctx.lookupVar] using hv "W"))] at hi'
   let ci := cb.withVar "i" (i : ℂ)
   have hwei : ci.lookupVar "wExp" = (v "wExp" : ℂ) := by
-    simpa [ci, cb, Ctx.withVar, Ctx.lookupVar] using! hv "wExp"
+    simpa [ci, cb, Ctx.withVar, Ctx.lookupVar] using hv "wExp"
   have hwmi : ci.lookupVar "wMul" = (v "wMul" : ℂ) := by
-    simpa [ci, cb, Ctx.withVar, Ctx.lookupVar] using! hv "wMul"
+    simpa [ci, cb, Ctx.withVar, Ctx.lookupVar] using hv "wMul"
   intro lo hlo'
   rw [valN_toN (halfValue ci hwei hwmi)] at hlo'
   let cil := ci.withVar "lo" (lo : ℂ)
   have hweil : cil.lookupVar "wExp" = (v "wExp" : ℂ) := by
-    simpa [cil, Ctx.withVar, Ctx.lookupVar] using! hwei
+    simpa [cil, Ctx.withVar, Ctx.lookupVar] using hwei
   have hwmil : cil.lookupVar "wMul" = (v "wMul" : ℂ) := by
-    simpa [cil, Ctx.withVar, Ctx.lookupVar] using! hwmi
+    simpa [cil, Ctx.withVar, Ctx.lookupVar] using hwmi
   have hWil : cil.lookupVar "W" = (v "W" : ℂ) := by
-    simpa [cil, ci, cb, Ctx.withVar, Ctx.lookupVar] using! hv "W"
+    simpa [cil, ci, cb, Ctx.withVar, Ctx.lookupVar] using hv "W"
   have htil : cil.lookupVar "tSize" = (v "tSize" : ℂ) := by
-    simpa [cil, ci, cb, Ctx.withVar, Ctx.lookupVar] using! hv "tSize"
+    simpa [cil, ci, cb, Ctx.withVar, Ctx.lookupVar] using hv "tSize"
   have hbil : cil.lookupVar "b" = (b : ℂ) := by
     simp [cil, ci, cb, Ctx.withVar, Ctx.lookupVar]
   have hiil : cil.lookupVar "i" = (i : ℂ) := by
@@ -583,17 +582,19 @@ theorem cx_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
     holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ 2 (x _ "N") (lit0 _) (by decide)) (lit0 _)
       R.odd,
     holds_lt _ _ _ _ _ _ _ (x _ "N") (p2 _ "bits") R.Nbits,
-    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (x _ "N") (x _ "Ninv"))
+    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (x _ "N") (x _ "Ninv"))
       (p2 _ "bits") (Nat.two_pow_pos _)) (lit0 _) R.inv,
     holds_lt _ _ _ _ _ _ _ (x _ "Ninv") (p2 _ "bits") R.Ninv,
     holds_lt _ _ _ _ _ _ _ (lit0 _) (x _ "g") R.g1,
     holds_lt _ _ _ _ _ _ _ (x _ "g") (x _ "N") R.gN,
     holds_lt _ _ _ _ _ _ _ (lit0 _) (x _ "gInv") R.gi0,
     holds_lt _ _ _ _ _ _ _ (x _ "gInv") (x _ "N") R.giN,
-    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (x _ "g") (x _ "gInv"))
-      (x _ "N") hN0) (lit0 _) R.ginv,
+    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (x _ "g") (x _ "gInv")) (x _ "N") hN0) (lit0 _) R.ginv,
     holds_eq _ _ _ _ _ _ _ (x _ "tSize")
-      (valN_pow _ _ _ _ _ 2 _ (lit0 _) (evalF_add_nat _ _ _ _ _ _ _ (x _ "wExp") (x _ "wMul"))) R.ts,
+      (valN_pow _ _ _ _ _ 2 _ (lit0 _) (evalF_add_nat _ _ _ _ _ _ _ (x _ "wExp") (x _ "wMul")))
+      R.ts,
     holds_lt _ _ _ _ _ _ _ (lit0 _) (x _ "W") R.W0,
     holds_lt _ _ _ _ _ _ _ (x _ "N") (p2 _ "W") R.NW,
     tbound, table, phase,
@@ -607,7 +608,8 @@ theorem cx_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
       (lit0 _) Nat.one_le_two_pow) rwv R.fit,
     holds_eq _ _ _ _ _ _ _ (x _ "numWinMul") nwc R.nWc,
     holds_eq _ _ _ _ _ _ _ (x _ "recSlots")
-      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ ms (x _ "nA"))
+      (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ ms (x _ "nA"))
         (x _ "ehL")) rwv) R.recS,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (evalF_add_nat _ _ _ _ _ _ _ (x _ "ctrlWire") (lit0 _)) (x _ "recSlots")) (x _ "dim") R.fitR,
@@ -623,7 +625,8 @@ theorem cx_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
     guard, h1, h2, h3, h4, h5, h6, h7,
     ⟨holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "pBase") rwv) (x _ "wBase") R.pw,
       holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "wBase") rwv) (x _ "ancZone") R.wa,
-      holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "ancZone") rwv) (x _ "addrZone") R.az,
+      holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "ancZone") rwv)
+        (x _ "addrZone") R.az,
       holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "addrZone")
         (evalF_mul_nat _ _ _ _ _ _ _ (x _ "numWinMul") zs)) (x _ "accBase") R.zs,
       holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "accBase") (x _ "bits"))

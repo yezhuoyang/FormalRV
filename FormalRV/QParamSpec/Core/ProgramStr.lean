@@ -4,10 +4,10 @@ import FormalRV.QParamSpec.Core.ProgramSource
 /-!
 # The `program_str` term elaborator for program stages
 
-This module defines the term elaborator `program_str "path"`, the program-stage form of `include_str`. It
-resolves the path against the directory of the file being elaborated, as `include_str` does, and reads it
-with `ProgramSource.readText`, so a stage folder yields its listed sources joined and a single file
-yields its text.
+This module defines the term elaborator `program_str "path"`, the program-stage form of
+`include_str`. It resolves the path against the directory of the file being elaborated, as
+`include_str` does, and reads it with `ProgramSource.readText`, so a stage folder yields its listed
+sources joined and a single file yields its text.
 -/
 
 open Lean Elab Term in

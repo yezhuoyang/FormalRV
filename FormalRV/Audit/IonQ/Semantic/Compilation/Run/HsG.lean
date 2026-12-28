@@ -17,7 +17,6 @@ both are emptied by the same digits in reverse with their signs flipped.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -43,7 +42,6 @@ theorem hsR_le (d hw : Nat) : hsR d hw ≤ hw - 1 := by
   unfold hsR
   split_ifs <;> omega
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqHsDigit(n, hw, sg, d, sB, hB, cB, zB, cb)` on words**, called on the caller's wires: the
 top `d` bits of `S` on `[sB, sB + n)`, padded to `hw` wires, are added into `H` on
 `[hB, hB + hw)` when `sg = 0` and subtracted otherwise; nothing is done when `d = 0`. -/
@@ -98,7 +96,6 @@ theorem hsDigit_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GEx
       rw [Nat.testBit_shiftRight, show sB + n - d + i = sB + (n - d + i) by omega]
       exact hS _ (by omega)
 
-set_option maxHeartbeats 1000000 in
 /-- **Digit `k` of a chain on `H`**, from the word the first `k` digits leave. -/
 theorem hsDigit_step (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
     (n hw sB hB cB zB cb cw zw tot lo p0 slot : Nat) (sg t : Nat → Nat) (k : Nat)
@@ -199,7 +196,6 @@ theorem hsDigits5_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (a0 a1 a2 a3 a
       hhw hcw hzw L (by omega) S H R0 inv s' hs' hw' hp')
     s hs hword rfl
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqHsCompute(n, hw, sB, hB, cB, zB, cb)` on words**: the five digits `tcE0 … tcE4`,
 `tcD0 … tcD4` of `H`, from a word whose register `H` holds `H` over `R0`. -/
 theorem hsCompute_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
@@ -245,7 +241,6 @@ theorem hsCompute_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List G
   · exact fun u ↦ idxVar_eval ae u _
   · exact fun u ↦ idxVar_eval ae u _
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqHsUncompute(n, hw, sB, hB, cB, zB, cb)` on words**: the five digits in reverse with
 their signs flipped. -/
 theorem hsUncompute_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr)
@@ -339,7 +334,6 @@ theorem hs_roundtrip (sg t : Nat → Nat) (n hw S H : Nat) (hdh : ∀ k < 5, t k
 def gVal (sg gw hw d H G : Nat) : Nat :=
   setRegN G d (gw - d) (accVal sg hw (gw - d - hw) H (G >>> d))
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqGDigit(gw, hw, sg, d, hB, gB, cB, zB, cb)` on words**, called on the caller's wires: `H`
 on `[hB, hB + hw)`, padded to `gw − d` wires, is added into the bits of `G` from `d` when
 `sg = 0` and subtracted otherwise. -/
@@ -396,7 +390,6 @@ theorem gDigit_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExp
       ((seg_sub (by omega)).trans
         (seg_congr fun i hi ↦ (testBit_setRegN G d (gw - d) _ i).symm))
 
-set_option maxHeartbeats 1000000 in
 /-- **Digit `k` of a chain on `G`**, from the word the first `k` digits leave. -/
 theorem gDigit_step (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
     (gw hw hB gB cB zB cb cw zw tot lo p0 slot : Nat) (sg t : Nat → Nat) (k : Nat)
@@ -496,7 +489,6 @@ theorem gDigits5_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (a0 a1 a2 a3 a4
       hcw hzw L (by omega) H G R0 inv s' hs' hw' hp')
     s hs hword rfl
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqGCompute(gw, hw, hB, gB, cB, zB, cb)` on words**: the five digits of `G`. -/
 theorem gCompute_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
     (gw hw hB gB cB zB cb cw zw tot : Nat) (sg t : Nat → Nat)
@@ -541,7 +533,6 @@ theorem gCompute_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GE
   · exact fun u ↦ idxVar_eval ae u _
   · exact fun u ↦ idxVar_eval ae u _
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqGUncompute(gw, hw, hB, gB, cB, zB, cb)` on words**: the five digits in reverse with
 their signs flipped. -/
 theorem gUncompute_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)

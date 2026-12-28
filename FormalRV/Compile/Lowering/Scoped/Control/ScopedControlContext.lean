@@ -4,10 +4,10 @@ import FormalRV.Compile.Lowering.Scoped.ScopedEmbeddingContext
 /-!
 # Branch contexts of accepted nested guards
 
-This module proves that accepted nested guards generate both branch contexts and reserve the same total band
-on taken and skipped outcomes (`reservations_attach`, `sequence_reserved`, `Lowered.reserved`,
-`Lowered.windows`, `Lowered.empty`). `Lowered.origin`, `Lowered.contexts` and `Lowered.resources` derive the
-resource and allocation histories as induction conclusions.
+This module proves that accepted nested guards generate both branch contexts and reserve the same
+total band on taken and skipped outcomes (`reservations_attach`, `sequence_reserved`,
+`Lowered.reserved`, `Lowered.windows`, `Lowered.empty`). `Lowered.origin`, `Lowered.contexts` and
+`Lowered.resources` derive the resource and allocation histories as induction conclusions.
 -/
 
 namespace FormalRV.Compile.ScopedControlLowering
@@ -61,7 +61,7 @@ theorem Lowered.windows (d : Lowered cfg depth before source output)
   | guard indexed selected body ih => simpa only [tree, atoms, List.append_nil] using! ih
   | seq a b ia ib =>
       simpa only [tree, TargetContinuation.atoms_attach, ReservationTraversal.collect_append]
-        using! ia.append ib
+        using ia.append ib
 
 theorem Lowered.empty (d : Lowered cfg depth before source output)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment) :

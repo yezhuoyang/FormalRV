@@ -4,14 +4,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryPlace
 /-!
 # Subtraction wrapper at a caller's data offset
 
-This module states the subtraction wrapper's source assertions at a caller's data offset (`source_contract`)
-and its lowering there (`call_lower`). The child source contract supplies the arithmetic; physical records
-do not move.
+This module states the subtraction wrapper's source assertions at a caller's data offset
+(`source_contract`) and its lowering there (`call_lower`). The child source contract supplies the
+arithmetic; physical records do not move.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddSubPlacement
 
@@ -39,15 +37,15 @@ theorem source_contract (F dim off bits cb a b : Nat) (c : Ctx)
   let cc := c.withVar "n" ((bits+1 : Nat) : ℂ)
   have hcn : cc.lookupVar "n" = ((bits+1 : Nat) : ℂ) := rfl
   have hcc : cc.lookupVar "cb" = (cb : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hc
+    simpa [cc, Ctx.withVar, Ctx.lookupVar] using hc
   have hcd : cc.lookupVar "dim" = (dim : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hd
+    simpa [cc, Ctx.withVar, Ctx.lookupVar] using hd
   have hca : cc.lookupVar "a" = (a : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar] using! ha
+    simpa [cc, Ctx.withVar, Ctx.lookupVar] using ha
   have hcb : cc.lookupVar "b" = (b : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hb
+    simpa [cc, Ctx.withVar, Ctx.lookupVar] using hb
   have h := (HoareAddNoCarryPlacement.source_contract F dim off (bits+1) cb a b cc
-    hcn hcc hcd hca hcb (by omega) hsep (by simpa using! hfit) ha' hb').2
+    hcn hcc hcd hca hcb (by omega) hsep (by simpa using hfit) ha' hb').2
   rw [HoareAddNoCarry.input_cells F (bits+1) cb a b cc hcn hcc hca hcb (by omega),
     HoareAddNoCarry.output_cells F (bits+1) a b cc hcn hca hcb] at h
   rwa [input_cells F bits cb a b c hw hc ha hb, output_cells F bits a b c hw ha hb]

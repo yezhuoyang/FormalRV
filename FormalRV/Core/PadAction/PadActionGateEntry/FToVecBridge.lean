@@ -3,11 +3,11 @@ import FormalRV.Core.PadAction.PadActionGateEntry.PhaseGateEntries
 /-!
 # Hadamard basis action, `uc_eval` bridges and phase-gate commutation
 
-This module proves `f_to_vec_H_proved`, the f-coordinate action of H, and the `uc_eval` forms of the per-gate
-lemmas (`f_to_vec_X_uc_eval`, `f_to_vec_T_uc_eval`, `f_to_vec_TDAG_uc_eval`, `f_to_vec_H_uc_eval`). It proves that
-the diagonal phase gates commute with σz and with each other (`tMatrix_commutes_σz`, `T_S_eq_S_T`, `Z_T_eq_T_Z`,
-...), the sequence helpers `uc_eval_seq_mul`, `mul_add_state` and `mul_smul_state`, and `f_to_vec_SWAP`, the
-three-CNOT swap of two qubits.
+This module proves `f_to_vec_H_proved`, the f-coordinate action of H, and the `uc_eval` forms of the
+per-gate lemmas (`f_to_vec_X_uc_eval`, `f_to_vec_T_uc_eval`, `f_to_vec_TDAG_uc_eval`,
+`f_to_vec_H_uc_eval`). It proves that the diagonal phase gates commute with σz and with each other
+(`tMatrix_commutes_σz`, `T_S_eq_S_T`, `Z_T_eq_T_Z`, ...), the sequence helpers `uc_eval_seq_mul`,
+`mul_add_state` and `mul_smul_state`, and `f_to_vec_SWAP`, the three-CNOT swap of two qubits.
 -/
 
 namespace FormalRV.Framework
@@ -73,8 +73,8 @@ theorem f_to_vec_H_proved (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
 theorem rotation_TDAG : rotation 0 0 (-(Real.pi / 4)) = tdagMatrix := by
   unfold rotation tdagMatrix
   ext i j
-  fin_cases i <;> fin_cases j <;> simp <;>
-    rw [show ((Real.pi : ℂ) / 4) * I = I * ((Real.pi : ℂ) / 4) from mul_comm _ _]
+  fin_cases i <;> fin_cases j <;> simp
+  rw [show ((Real.pi : ℂ) / 4) * I = I * ((Real.pi : ℂ) / 4) from mul_comm _ _]
 
 /-! ## Phase-gate σz commutation corollaries.
     All Z-rotations commute with σz; the four phase gates T, T†, S, S†

@@ -3,9 +3,10 @@ import FormalRV.Compile.Lowering.Walk.Choice.ChoiceContext
 /-!
 # Sparse invariant at a parameter-choice join
 
-This module derives the sparse invariant at a parameter-choice join from its constructed relative history:
-`second_entry` establishes it at the second arm's entry and `joined` at the join. Resource ceilings advance to
-the end of both arms; source bindings still describe only the selected execution.
+This module derives the sparse invariant at a parameter-choice join from its constructed relative
+history: `second_entry` establishes it at the second arm's entry and `joined` at the join. Resource
+ceilings advance to the end of both arms; source bindings still describe only the selected
+execution.
 -/
 
 namespace FormalRV.Compile.ChoiceContext

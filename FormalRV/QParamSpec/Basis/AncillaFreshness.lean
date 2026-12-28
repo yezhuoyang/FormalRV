@@ -6,12 +6,12 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Per-wire transport calculus for ancilla freshness
 
-This module proves when a circuit keeps a wire in `|0⟩`. `PZ` says a `BaseCom` preserves `ZeroAt q` and
-`KZ` says a `Circ` lowers to one that does, with leaf, sequencing and loop rules (`pz_useq`, `kz_seq`,
-`kz_unrollAsc`, `kz_X`, `kz_measure`). `BitAt`, `PB` and `KB` generalize the transport to any bit, with
-`ZeroAt` as the case `false`, `EZ` is the loop release rule in which one cell establishes the property
-and the others preserve it (`ez_unrollAsc_release`), and `FreshC` is the leaf freshness that `.ctrl`
-needs (`pz_of_freshC`).
+This module proves when a circuit keeps a wire in `|0⟩`. `PZ` says a `BaseCom` preserves `ZeroAt q`
+and `KZ` says a `Circ` lowers to one that does, with leaf, sequencing and loop rules (`pz_useq`,
+`kz_seq`, `kz_unrollAsc`, `kz_X`, `kz_measure`). `BitAt`, `PB` and `KB` generalize the transport to
+any bit, with `ZeroAt` as the case `false`, `EZ` is the loop release rule in which one cell
+establishes the property and the others preserve it (`ez_unrollAsc_release`), and `FreshC` is the
+leaf freshness that `.ctrl` needs (`pz_of_freshC`).
 -/
 
 open FormalRV.QParamSpec.BasisZeroAt
@@ -121,10 +121,11 @@ theorem kz_seq {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {a b : 
   obtain ⟨Ca, Cb, hA, hB, rfl⟩ := lower_seq_inv aenv hC
   exact pz_useq (ha Ca hA) (hb Cb hB)
 
-/-- **`KZ` is an instance of the one traversal** (`FormalRV/QParamSpec/Core/Ledger.lean`).  The carrier is
-    `Unit`: this column transports a property (ancilla cleanliness at wire `q`), not a value, so
-    the monoid is the trivial one.  The walk itself — `skip`, `⨾`, `unrollAsc` — is the same walk
-    the amplitude column (`KSk`) and MeasAdder's five columns use, and it is derived once. -/
+/-- **`KZ` is an instance of the one traversal** (`FormalRV/QParamSpec/Core/Ledger.lean`).  The
+    carrier is `Unit`: this column transports a property (ancilla cleanliness at wire `q`), not a
+    value, so the monoid is the trivial one.  The walk itself — `skip`, `⨾`, `unrollAsc` — is the
+    same walk the amplitude column (`KSk`) and MeasAdder's five columns use, and it is derived
+    once. -/
 def kzLedger (dim q : Nat) (aenv : ArrEnv) (envL : VarEnv) (off : Nat) :
     FormalRV.QParamSpec.Core.Ledger Unit :=
   FormalRV.QParamSpec.Core.Ledger.ofProp (KZ dim q aenv envL off) (kz_skip aenv envL off)

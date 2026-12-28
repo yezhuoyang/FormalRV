@@ -7,21 +7,20 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxModexp.ApproxRun3
 # Run of `abApproxModexp` on its input family
 
 This module proves `ab_approx_run`: the mask, the prime loop `abLoopC` and the tail carry the input
-family of `abApproxModexp` to its output family once the primes' and the tail's records are forgotten.
-The mask and the tail are Gidney2025's gadgets and go through that audit's framed rows (`scatter_step`,
-`TailFramed.t_stage`); the labels along the run are Gidney2025's master label `labA` and its lemmas.
+family of `abApproxModexp` to its output family once the primes' and the tail's records are
+forgotten. The mask and the tail are Gidney2025's gadgets and go through that audit's framed rows
+(`scatter_step`, `TailFramed.t_stage`); the labels along the run are Gidney2025's master label
+`labA` and its lemmas.
 
-The prime loop enters as a stage of the branch invariant on the loop's region, with Gidney2025's loop
-labels `glab` (`Primes.ab_p_stage`, under the `requires` of `abPrimes`). `ab_hrp` and `ab_hrt` supply the
-prime loop's and the tail's `requires` at the row's fuel, and `ab_a_lay` the layout the labels read, from
-the row's `requires`.
+The prime loop enters as a stage of the branch invariant on the loop's region, with Gidney2025's
+loop labels `glab` (`Primes.ab_p_stage`, under the `requires` of `abPrimes`). `ab_hrp` and `ab_hrt`
+supply the prime loop's and the tail's `requires` at the row's fuel, and `ab_a_lay` the layout the
+labels read, from the row's `requires`.
 
 It follows Gidney2025's `Composition/ApproxModexp/ApproxRun3` (`hrp`, `hrt`, `a_lay`, `approx_run`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Approx
 
@@ -84,7 +83,8 @@ theorem ab_approx_run :
   have hvt := ct_values c u hu
   have hlay := TailFramed.layout_of_row _ (ct c u) (tv u) hvt htr
   have htab : TailFramed.TableLaw TB (tv u) (arrAt aenv "Tanf") := fun j addr hj ha ↦
-    HoareTailRow.tail_table _ (ct c u) (tv u) hvt (TailFramed.req_old _ _ htr) _ ht TB hT j addr hj ha
+    HoareTailRow.tail_table _ (ct c u) (tv u) hvt (TailFramed.req_old _ _ htr) _ ht TB hT j
+      addr hj ha
   rw [scatter_step c u hu L]
   have I0 := HoareLoop3Coherent.brInv_input (dim := u "dim") (PT u) (aoutAmp c u)
     (fun t ↦ labA u t.1 t.2.1 0 t.2.2)
@@ -114,7 +114,7 @@ theorem ab_approx_run :
       rw [List.append_nil] at hq
       unfold pR at hq; exact List.mem_range.mp (List.mem_filter.mp hq).1)
     (fun _ _ _ h ↦ absurd h List.not_mem_nil)
-    (fun q hq ↦ pR_notT u L q (by simpa using! hq)) (fun _ h ↦ absurd h List.not_mem_nil)
+    (fun q hq ↦ pR_notT u L q (by simpa using hq)) (fun _ h ↦ absurd h List.not_mem_nil)
     (PT u) _ _ _ I1' (fun _ _ x hx ↦ by
       obtain ⟨-, hy, -⟩ := (mem_PT u x).mp hx
       refine ⟨?_, fun q hq ↦ ?_⟩

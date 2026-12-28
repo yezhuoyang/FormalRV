@@ -3,9 +3,9 @@ import FormalRV.Compile.Lowering.Scoped.ScopedResourceWindows
 /-!
 # Resource floors and record freshness of the scoped cursor
 
-This module defines the resource `Invariant` under which resource floors and record freshness advance with the
-actual scoped cursor (`leaf`, `sequence`, `fresh`). Imported allocation reservations remain imports when new
-local reservations are appended (`leaf_imports`, `imports`).
+This module defines the resource `Invariant` under which resource floors and record freshness
+advance with the actual scoped cursor (`leaf`, `sequence`, `fresh`). Imported allocation
+reservations remain imports when new local reservations are appended (`leaf_imports`, `imports`).
 -/
 
 namespace FormalRV.Compile.ScopedResourceContext

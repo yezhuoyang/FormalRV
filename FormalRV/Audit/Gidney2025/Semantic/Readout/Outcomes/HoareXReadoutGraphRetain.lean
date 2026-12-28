@@ -3,13 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutPhysical
 /-!
 # Lookup graph inputs keep their information after X readout
 
-This module shows that lookup graph inputs retain their distinguishing information after X readout when the
-measured word is a function of a disjoint retained address (`graph_index_iff`). This concrete criterion
-permits repeated family indices and preserves the exact uniform bound (`uniform_weight`).
+This module shows that lookup graph inputs retain their distinguishing information after X readout
+when the measured word is a function of a disjoint retained address (`graph_index_iff`). This
+concrete criterion permits repeated family indices and preserves the exact uniform bound
+(`uniform_weight`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareXReadoutGraphRetain
 
@@ -45,7 +45,7 @@ theorem graph_index_iff (dim W base stride cb ab aw m : Nat) (hst : 0 < stride)
       apply FormalRV.QParamSpec.Hoare.bitWord_congr
       intro i hi
       have hh := he' (ab + i) (by omega)
-      simpa only [branch_off _ _ _ _ _ _ _ (had i hi) (har i hi)] using! hh
+      simpa only [branch_off _ _ _ _ _ _ _ (had i hi) (har i hi)] using hh
     exact (branch_index_iff dim base stride cb W m f g hst hsep (by
       intro k hk
       rw [hf k hk, hg k hk, haddr]) hr).mp he

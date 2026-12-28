@@ -3,14 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Readout.HoareLoop3FinalRea
 /-!
 # Basis gLoop3 output writer
 
-This module interprets the basis `gLoop3` output writer `output` (the basis-state form of the `gLoop3` output,
-not the coherent row's `ensures`). The modular power `value` uses the existing source-expression evaluators
-(`value_eval`); all bands use the shared cell bridge (`output_cells`).
+This module interprets the basis `gLoop3` output writer `output` (the basis-state form of the
+`gLoop3` output, not the coherent row's `ensures`). The modular power `value` uses the existing
+source-expression evaluators (`value_eval`); all bands use the shared cell bridge (`output_cells`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Output
 

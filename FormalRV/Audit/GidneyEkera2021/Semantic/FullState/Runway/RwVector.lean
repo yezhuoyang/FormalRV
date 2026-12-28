@@ -7,19 +7,18 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwVector
 /-!
 # The vector error of the runway modular exponentiation
 
-This module bounds the distance between the actual runway family after the modular exponentiation and
-the ideal coset family. The pass tables give the coset multiplication its sums (`table_facts`, from
-`table_sum_rw`); the machine words of the register triples are distinct (`rtw_inj`, `physT_injOn`), so
-the normalised actual and ideal vectors differ by the support difference times one amplitude's weight.
-`rw_vector_errorJ` gives the bound for a coset floor `J0`, and `rw_vector_error` GE2021's instance,
-at most `2·(2·nM·(P·nW + 2)) / 2^cm`.
+This module bounds the distance between the actual runway family after the modular exponentiation
+and the ideal coset family. The pass tables give the coset multiplication its sums (`table_facts`,
+from `table_sum_rw`); the machine words of the register triples are distinct (`rtw_inj`,
+`physT_injOn`), so the normalised actual and ideal vectors differ by the support difference times
+one amplitude's weight. `rw_vector_errorJ` gives the bound for a coset floor `J0`, and
+`rw_vector_error` GE2021's instance, at most `2·(2·nM·(P·nW + 2)) / 2^cm`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwVector`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The runway modular exponentiation's vector error
 
@@ -187,7 +186,8 @@ theorem rw_vector_errorJ (T : Nat → Nat)
   -- the support bound
   have hfacts := fun (k : Nat) (hk : k < nM) (e : Nat) ↦
     table_facts (T := T) (nA := nA) hP hG hGL hL2 hcover hN0 hInv hT hk e
-  have hsupp := support_symmDiffJ (J0 := J0) T r (fun k e ↦ factorSN N g gInv wE nA nE k (eWin wE e k))
+  have hsupp := support_symmDiffJ (J0 := J0) T r
+    (fun k e ↦ factorSN N g gInv wE nA nE k (eWin wE e k))
     (fun k e ↦ factorSN N gInv g wE nA nE k (eWin wE e k)) (n := n) hL hP hG hcap hwrap hr
     (fun e ↦ by simp only [hrd, rresN, Finset.range_zero, Finset.prod_empty, Nat.mod_eq_of_lt hN])
     (fun k e _ ↦ rres_succ N g gInv wE nA nE k e)
@@ -290,8 +290,8 @@ theorem rw_vector_error (T : Nat → Nat)
     (∑ i, Complex.normSq (act i 0 - idl i 0)) ≤
         2 * (((2 * nM * (P * nW + 2) : Nat) : ℝ) / (2 : ℝ) ^ cm) ∧
       (∑ i, Complex.normSq (act i 0)) = 1 ∧ (∑ i, Complex.normSq (idl i 0)) = 1 :=
-  rw_vector_errorJ (J0 := 1) T hL hP hG hGL hL2 hN hcap (by rwa [Nat.one_mul]) hInv hcover hT hpw hwx
-    hxc hcd c hc
+  rw_vector_errorJ (J0 := 1) T hL hP hG hGL hL2 hN hcap (by rwa [Nat.one_mul]) hInv hcover
+    hT hpw hwx hxc hcd c hc
 
 end GERunway
 

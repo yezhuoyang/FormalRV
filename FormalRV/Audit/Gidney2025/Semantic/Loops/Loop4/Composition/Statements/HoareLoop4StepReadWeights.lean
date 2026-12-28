@@ -3,14 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Statements.Hoa
 /-!
 # Fourth-loop step: reading weights and reading-independent labels
 
-This module shows that the fourth-loop step's reading weights sum to one (`readW_sum`), and that off the
-step's record band neither the add-back output (`s14gL_offB`) nor a statement-15 side (`s15LabelL_offB`)
-depends on the readings.
+This module shows that the fourth-loop step's reading weights sum to one (`readW_sum`), and that off
+the step's record band neither the add-back output (`s14gL_offB`) nor a statement-15 side
+(`s15LabelL_offB`) depends on the readings.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 

@@ -17,7 +17,6 @@ The former field-equality transport and its now-inapplicable GE row wrapper were
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 20000
 
 namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
 
@@ -80,7 +79,8 @@ theorem geSegB_zero_elab (f : Nat)
     elabAt geGadgets aenv (f + 4) env
         (geSegB 0 W addrB ancB posB posS segL segS ctl base tOff cb)
       = elabAt geGadgets aenv (f + 3) env
-          (FormalRV.Examples.Lookup.SegCohLowering.segLeaf W posB posS segL segS ctl base tOff) := rfl
+          (FormalRV.Examples.Lookup.SegCohLowering.segLeaf W posB posS segL segS ctl base tOff) :=
+          rfl
 
 /-! ## §5 The depth induction — ge2021's elaboration is `Lookup.prog`'s
 

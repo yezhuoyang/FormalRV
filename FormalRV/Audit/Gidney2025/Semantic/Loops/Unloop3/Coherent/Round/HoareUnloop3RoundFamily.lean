@@ -3,17 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnlo
 /-!
 # Round on its members in forward terms
 
-This module follows the round on its members, in forward terms. A member holds window `x` and the new residue
-`fsum(old)` on the residue slots `0 .. l3ResW - 1`; the round leaves it with `old` there and every other wire
-as it was, multiplied by the vent's record sign on `old` and HalfB's wrap signs. `newN`, `cntN` and `sgnB` are
-the forward result, the vent's record count and HalfB's wrap signs; `accA_f`, `lab3_eq` and `accB_zero` follow
-one member through the four maps.
+This module follows the round on its members, in forward terms. A member holds window `x` and the
+new residue `fsum(old)` on the residue slots `0 .. l3ResW - 1`; the round leaves it with `old` there
+and every other wire as it was, multiplied by the vent's record sign on `old` and HalfB's wrap
+signs. `newN`, `cntN` and `sgnB` are the forward result, the vent's record count and HalfB's wrap
+signs; `accA_f`, `lab3_eq` and `accB_zero` follow one member through the four maps.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
@@ -78,8 +75,8 @@ theorem superOf_congr2 {ι : Type} (dim : Nat) (S : Finset ι) (α α' : ι → 
 /-! ### One member through the four maps -/
 
 section member
-variable {T : Tables} (v : String → Nat) (ms R : Nat) (tanf tb : Nat → Nat) (hN : RoundNum T v tanf tb)
-  (h : HLay v) (hB : HLayB (vbOf v ms)) (L : RLink v) (hT : SwapT v)
+variable {T : Tables} (v : String → Nat) (ms R : Nat) (tanf tb : Nat → Nat)
+    (hN : RoundNum T v tanf tb) (h : HLay v) (hB : HLayB (vbOf v ms)) (L : RLink v) (hT : SwapT v)
   (f : Nat → Bool) (x old : Nat)
   (hA0 : Meets (cellsA v) f) (hB0 : Meets (cellsB (vbOf v ms)) f)
   (hx : x < 2 ^ v "w3") (hold : old < T.pr (v "i"))
@@ -183,7 +180,8 @@ theorem lab3_rW : rW (vbOf v ms) (piS v (piA v tanf f)) = old := by
   unfold rW
   rw [vb_ne v ms "resBase" (by decide) (by decide), vb_ne v ms "W3b" (by decide) (by decide),
     vb_ne v ms "w3" (by decide) (by decide),
-    FormalRV.QParamSpec.Hoare.bitWord_congr _ (fun t ↦ old.testBit t), HoareUnloop3StepCells.bitWord_testBit_mod,
+    FormalRV.QParamSpec.Hoare.bitWord_congr _ (fun t ↦ old.testBit t),
+      HoareUnloop3StepCells.bitWord_testBit_mod,
     Nat.mod_eq_of_lt (by omega)]
   intro t ht
   rw [lab3_eq v ms tanf tb hN h hB L hT f x old hA0 hB0 hx hold hxw hres _ (by omega)]

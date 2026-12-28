@@ -179,7 +179,7 @@ theorem resolve_seqAll : ∀ (L L' : List QParamPPMAST), rsv pol L = some L' →
       obtain ⟨x', L'', hx, hL, rfl⟩ := (rsv_cons pol x [] L').mp h
       simp only [rsv, List.mapM_nil, Option.pure_def, Option.some.injEq] at hL
       subst hL
-      simpa [QParamPPMAST.seqAll] using! hx
+      simpa [QParamPPMAST.seqAll] using hx
   | x :: y :: L, L', h => by
       obtain ⟨x', L'', hx, hL, rfl⟩ := (rsv_cons pol x (y :: L) L').mp h
       obtain ⟨y', L3, hy, hL3, rfl⟩ := (rsv_cons pol y L L'').mp hL

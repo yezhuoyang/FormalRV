@@ -12,7 +12,6 @@ which is an eleven-summand chain (`toffU3Step_app_value`, `measU3Step_app_value`
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -26,10 +25,11 @@ open FormalRV.QParam (elabAt)
 /-! ## §29 `gUnloop3Step` — the vent ledger's third and last call site
 
 The source has twenty-three statements; the five-operation add-back block is written at top
-level, so it is five links of the spine. Compared with `gLoop4Step` there are six extra operations: two extra `cxCascade`s (this step
-uncomputes both the dlog and the residue address halves, where `gLoop4Step` has one address), three
-`when c[…]: X` fixups and one bare `measure`.  Those four are exactly the `+ 3` Cliffords and the
-`+ 1` measurement that separate `cliffU3Step`/`measU3Step` from `cliffL4Step`/`measL4Step`.
+level, so it is five links of the spine. Compared with `gLoop4Step` there are six extra operations:
+two extra `cxCascade`s (this step uncomputes both the dlog and the residue address halves, where
+`gLoop4Step` has one address), three `when c[…]: X` fixups and one bare `measure`.  Those four are
+exactly the `+ 3` Cliffords and the `+ 1` measurement that separate `cliffU3Step`/`measU3Step` from
+`cliffL4Step`/`measL4Step`.
 
 And the lookup is at address width `2*w3`, not `w3`.  The two power-product brackets are both
 `w3` wide (not `w3//2` and `w3 − w3//2`), so `toffVent(2*w3)` collapses to `2·(2^w3 − w3 − 1)` here
@@ -231,7 +231,6 @@ theorem strictCmpBlock_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (F : Nat) 
           (mxDescending_elab_cost eenv lenv (f + 14) mxW mxB mxS mxCb MapExpr.idM rfl (j + 2)
             hmx))))
 
-set_option maxHeartbeats 4000000 in
 /-- The current 23-statement source spine needs total fuel at least 42. Its conditional
 comparison is statement 14 (zero-based): it receives `F₀ - 16` and needs 26 levels.
 The historical `f + 37` interface is retained with the explicit bound `5 ≤ f`.
@@ -254,8 +253,8 @@ theorem gUnloop3Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         [wE, elE, mdE, dbE, rbE, adE, pbE, hbE, jE, kE, tE, roE, cbE] hm,
       hparams, hbody]
   simp only [u3StepBody]
-  rw [show f + 36 = f + 14 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1
-        from by omega]
+  rw [show f + 36 = f + 14 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 +
+    1 + 1 + 1 + 1 from by omega]
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (cxCascade_elab_cost eenv lenv (f + 32) _ _ _ _ _ MapExpr.idM rfl w3v ?_)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
@@ -480,7 +479,6 @@ theorem gCliffU3Step_lookup :
           (SExpr.mul (.lit 2) (SExpr.add (.var "ellW") (.lit 1))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-set_option maxHeartbeats 1000000 in
 /-- **`cliffU3Step(wW, ellW, md, tOff)` — twelve summands, eleven nested `evalF_add_nat`s, at
     an arbitrary `Ctx` and arbitrary argument `SExpr`s, with both tables on `Ctx.arrs`.**
 
@@ -540,15 +538,16 @@ theorem cliffU3Step_app_value (F : Nat) (c : Ctx) (wE elE mdE tE : SExpr)
       (SExpr.add (.var "tOff") (SExpr.pow (.lit 2) (SExpr.mul (.lit 2) (.var "wW"))))
       = ((tv + 2 ^ (2 * wv) : ℕ) : ℂ) :=
     evalF_add_nat gDefs (F + 3) c1 _ _ tv (2 ^ (2 * wv)) (by rw [evalF_var_any, ht1])
-      (FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 3) c1 _ _ 2 (2 * wv) (evalF_lit_any _ _ _ _) h2w3)
+      (FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 3) c1 _ _ 2 (2 * wv)
+      (evalF_lit_any _ _ _ _) h2w3)
   have hvent : SExpr.evalF gDefs (F + 4) c1
       (SExpr.app "cliffVent" [SExpr.mul (.lit 2) (.var "wW")])
       = ((cliffPPTotalN wv + cliffPPTotalN wv + 3 * (2 ^ wv * 2 ^ wv) : ℕ) : ℂ) := by
-    simpa only [hdiv, hsub] using! cliffVent_app_value F c1 _ (2 * wv) h2w3
+    simpa only [hdiv, hsub] using cliffVent_app_value F c1 _ (2 * wv) h2w3
   have hcz : SExpr.evalF gDefs (F + 4) c1
       (SExpr.app "czParity" [SExpr.mul (.lit 2) (.var "wW")])
       = ((2 ^ wv * 2 ^ wv : ℕ) : ℂ) := by
-    simpa only [hdiv, hsub] using! czParity_app_value (F + 3) c1 _ (2 * wv) h2w3
+    simpa only [hdiv, hsub] using czParity_app_value (F + 3) c1 _ (2 * wv) h2w3
   have hback : SExpr.evalF gDefs (F + 4) c1 (SExpr.app "cliffBack" [.var "ellW", .var "md"])
       = ((2 * popCount mdv (e + 1 + 1) + 14 * (e + 1) + 2 : ℕ) : ℂ) :=
     cliffBack_app_value (F + 1) c1 _ _ (e + 1) mdv (by rw [evalF_var_any, he1])
@@ -557,12 +556,12 @@ theorem cliffU3Step_app_value (F : Nat) (c : Ctx) (wE elE mdE tE : SExpr)
       (SExpr.app "cliffAdd" [SExpr.add (.var "ellW") (.lit 1)])
       = ((14 * e + 13 : ℕ) : ℂ) := by
     have h14 : 14 * (e + 2) - 15 = 14 * e + 13 := by omega
-    simpa only [h14] using! cliffAdd_app_value (F + 3) c1 _ (e + 2) he3 (by omega)
+    simpa only [h14] using cliffAdd_app_value (F + 3) c1 _ (e + 2) he3 (by omega)
   have hcmp : SExpr.evalF gDefs (F + 4) c1
       (SExpr.app "cliffCmp" [SExpr.add (.var "ellW") (.lit 1)])
       = ((11 * e + 19 : ℕ) : ℂ) := by
     have h13 : 11 * (e + 2) - 3 = 11 * e + 19 := by omega
-    simpa only [h13] using! cliffCmp_app_value (F + 3) c1 _ (e + 2) he3 (by omega)
+    simpa only [h13] using cliffCmp_app_value (F + 3) c1 _ (e + 2) he3 (by omega)
   have hpc : popCount mdv (e + 1 + 1) = popCount mdv (e + 2) := rfl
   rw [← hpc]
   refine evalF_add_nat gDefs (F + 4) c1 _ _ _ (2 * (e + 2)) ?_

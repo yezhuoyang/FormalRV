@@ -3,11 +3,12 @@ import FormalRV.Compile.Injection.Selected.SelectedQuarterInstrument
 /-!
 # Conditional T correction observed on selected data
 
-This module observes the complete conditional correction and negative repair only on selected data, with
-`total` summing the observed branch list. `post_quarter`, `conditional`, `tail` and `prefix_total` give the
-observed channel after each stage of the capsule, each with a version for compatible source axes
-(`post_quarter_compatible`, `conditional_compatible`, `tail_compatible`, `prefix_total_compatible`). The
-branch lists are those of the actual capsule instrument, and no interpreter reassociation is used.
+This module observes the complete conditional correction and negative repair only on selected data,
+with `total` summing the observed branch list. `post_quarter`, `conditional`, `tail` and
+`prefix_total` give the observed channel after each stage of the capsule, each with a version for
+compatible source axes (`post_quarter_compatible`, `conditional_compatible`, `tail_compatible`,
+`prefix_total_compatible`). The branch lists are those of the actual capsule instrument, and no
+interpreter reassociation is used.
 -/
 
 namespace FormalRV.Compile.SelectedTChannel
@@ -31,7 +32,7 @@ theorem total_flatMap (data : WireObservationChart.Certificate ports H)
     total data (states.flatMap next) = (states.map fun s ↦ total data (next s)).sum := by
   induction states with
   | nil => simp [total]
-  | cons s ss ih => simpa [total, List.sum_append] using! congrArg (total data (next s) + ·) ih
+  | cons s ss ih => simpa [total, List.sum_append] using congrArg (total data (next s) + ·) ih
 
 theorem conj_sum {n : Nat} (U : Density (Fin (2 ^ n))) (ρs : List (Density (Fin (2 ^ n)))) :
     (ρs.map (conjBy U)).sum = conjBy U ρs.sum := by
@@ -54,7 +55,7 @@ theorem post_quarter_compatible (data : WireObservationChart.Certificate ports H
   simp only [total, SelectedQuarterInstrument.sum_compatible data injective axis hd dataCapacity
     destination
     outside c hc negative first second]
-  simpa only [List.map_map, Function.comp_def] using!
+  simpa only [List.map_map, Function.comp_def] using
     conj_sum (rotOf (if negative then -(Real.pi / 4) else Real.pi / 4)
       (product source (SelectedDataAction.words id axis)))
       (states.map fun s ↦ quantum data s.quantum)
@@ -93,7 +94,7 @@ theorem conditional_compatible (data : WireObservationChart.Certificate ports H)
       SelectedQuarterInstrument.sum_compatible data injective axis hd dataCapacity destination
         outside c hc
         false 2 3 state]
-    simpa [ExternalInjectionBranches.guard, ExternalInjectionBranches.gate, hs, conjBy] using!
+    simpa [ExternalInjectionBranches.guard, ExternalInjectionBranches.gate, hs, conjBy] using
       (SelectedDataAction.rotation_quantum data injective axis (Real.pi / 4) state.quantum).symm
 
 theorem conditional (data : WireObservationChart.Certificate ports H)

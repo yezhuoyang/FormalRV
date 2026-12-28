@@ -3,17 +3,17 @@ import FormalRV.Audit.CainXu2026.Semantic.FullState.Qcla.Leaves
 /-!
 # Cain–Xu QCLA rounds rows from the level rows
 
-This module proves the six rounds rows of Cain–Xu's carry-lookahead adder from the level rows alone. For the
-P rounds it evaluates the strided reader `getRegS` and `pRoundsWord` under the table, consumes the P-level
-row (`pLevel_use`), folds the levels (`pRounds_fold`, `pRoundsInv_fold`) and proves `pRounds_parsedCall` and
-`pRoundsInv_parsedCall`. For the G and C rounds it works on the frame `Zn` (the P tree in `qx` and a word in
-`qz`), folds the levels (`gRounds_fold`, `gRoundsInv_fold`, `cRounds_fold`, `cRoundsInv_fold`), consumes the
-G- and C-level rows (`gLevel_use`, `cLevel_use`) and proves `gRounds_parsedCall`, `gRoundsInv_parsedCall`,
+This module proves the six rounds rows of Cain–Xu's carry-lookahead adder from the level rows alone.
+For the P rounds it evaluates the strided reader `getRegS` and `pRoundsWord` under the table,
+consumes the P-level row (`pLevel_use`), folds the levels (`pRounds_fold`, `pRoundsInv_fold`) and
+proves `pRounds_parsedCall` and `pRoundsInv_parsedCall`. For the G and C rounds it works on the
+frame `Zn` (the P tree in `qx` and a word in `qz`), folds the levels (`gRounds_fold`,
+`gRoundsInv_fold`, `cRounds_fold`, `cRoundsInv_fold`), consumes the G- and C-level rows
+(`gLevel_use`, `cLevel_use`) and proves `gRounds_parsedCall`, `gRoundsInv_parsedCall`,
 `cRounds_parsedCall` and `cRoundsInv_parsedCall`. `Carry` builds on it.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The P rounds and their inverse, from the P-level row alone
 
@@ -89,8 +89,8 @@ theorem pRoundsWord_val (F : Nat) (c : Ctx) (LGe Ne Pe : SExpr) (lg n pv : Nat)
     List.cons_append, List.nil_append]
   set c' : Ctx := { c with vars := ("lg", (lg : ℂ)) :: ("n", (n : ℂ)) :: ("p", (pv : ℂ)) ::
     c.vars }
-  refine valN_iteCmp_eq cxNewDefs _ c' _ _ _ _ lg 0 _ (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
-    (fun h ↦ ?_) (fun h ↦ ?_)
+  refine valN_iteCmp_eq cxNewDefs _ c' _ _ _ _ lg 0 _ (valN_var _ _ _ _ _ rfl)
+    (evalF_lit_any _ _ _ _) (fun h ↦ ?_) (fun h ↦ ?_)
   · subst h
     rw [evalF_lit_any, Nat.zero_sub, pTreeWordN_zero]
   · have h1 : 1 ≤ lg := Nat.pos_of_ne_zero h
@@ -131,7 +131,8 @@ theorem bx_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (n qb st qx : Nat)
   holds_disj _ _ c _ _ _ _ n n (fun i ↦ qb + st * i) (fun j ↦ qx + j) (valN_var _ _ _ _ _ hn)
     (fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
     (fun i j ↦ aff_value _ _ _ _ _ _ qb st i (lk_ne _ (by decide) (lk_ne _ (by decide) hqb))
-      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
+      (lk_ne _ (by decide) (lk_ne _ (by decide) hst))
+      (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
     (fun i j ↦ evalF_add_nat _ _ _ _ _ qx j
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lk_ne _ (by decide) hqx)))
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) h
@@ -146,7 +147,8 @@ theorem bx_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (n qb st qx : Nat)
   disj_of_holds _ _ c _ _ _ _ n n (fun i ↦ qb + st * i) (fun j ↦ qx + j) (valN_var _ _ _ _ _ hn)
     (fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
     (fun i j ↦ aff_value _ _ _ _ _ _ qb st i (lk_ne _ (by decide) (lk_ne _ (by decide) hqb))
-      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
+      (lk_ne _ (by decide) (lk_ne _ (by decide) hst))
+      (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
     (fun i j ↦ evalF_add_nat _ _ _ _ _ qx j
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lk_ne _ (by decide) hqx)))
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) h
@@ -164,7 +166,8 @@ theorem pLevel_use {F dim n qb st qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h1 :
     (hrow : Block sPLevel cxNewDefs (F + 3) cc dim C) :
     PairAction C id (fun z ↦ word dim (pLevelWN n qb st qx (s - 1) z)) := by
   refine pairAction_of_block sPLevel cxNewDefs (F + 3) dim cc C (.var "z") pLevelE id _
-    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_) hrow
+    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_)
+    (fun a ↦ ?_) hrow
   · have hn := lk_amp a hn
     have hqb := lk_amp a hqb
     have hst := lk_amp a hst
@@ -173,7 +176,8 @@ theorem pLevel_use {F dim n qb st qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h1 :
     exact pLevelWord_value F _ _ _ _ _ _ _ n qb st qx s z h1
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqx))
-      (valN_var _ _ _ _ _ (lk_ne _ (by decide) hs)) (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
+      (valN_var _ _ _ _ _ (lk_ne _ (by decide) hs))
+        (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · have hd := lk_amp a hd
     have hn := lk_amp a hn
     have hqb := lk_amp a hqb
@@ -534,7 +538,8 @@ theorem zframe_bits (n lg qb st qz qx z T : Nat)
       (by omega)), testBit_setRegN, ite_eq_right (fun h ↦ hbx i hi (qb + st * i - qx) (by omega)
       (by omega)), testBit_getRegSN, decide_eq_true hi, Bool.true_and]
   · rw [Zn, testBit_setRegN, ite_eq_left (by omega), Nat.add_sub_cancel_left]
-  · rw [Zn, Xn, testBit_setRegN, ite_eq_right (fun h ↦ hxz v hv (qx + v - qz) (by omega) (by omega)),
+  · rw [Zn, Xn, testBit_setRegN,
+      ite_eq_right (fun h ↦ hxz v hv (qx + v - qz) (by omega) (by omega)),
       testBit_setRegN, ite_eq_left (by omega), Nat.add_sub_cancel_left]
 
 /-- a word map that keeps `qb`/`qx`, writes `T'` into `qz`, and keeps every wire off its
@@ -771,7 +776,8 @@ theorem tree_holds (F : Nat) (c : Ctx) (n qb st qz qx : Nat)
   have pj : ∀ (s : String) (v : Nat), "i" ≠ s → "j" ≠ s → c.lookupVar s = (v : ℂ) →
       ∀ i j : Nat, SExpr.evalF cxNewDefs F ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
         ((V s).add (V "j")) = ((v + j : Nat) : ℂ) :=
-    fun s v hsi hsj h i j ↦ evalF_add_nat _ _ _ _ _ v j (valN_var _ _ _ _ _ (lkij s v i j hsi hsj h))
+    fun s v hsi hsj h i j ↦ evalF_add_nat _ _ _ _ _ v j
+      (valN_var _ _ _ _ _ (lkij s v i j hsi hsj h))
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   have bi : ∀ i j : Nat, SExpr.evalF cxNewDefs F ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
       ((V "qb").add ((V "st").mul (V "i"))) = ((qb + st * i : Nat) : ℂ) :=
@@ -895,8 +901,8 @@ theorem gLevel_use {F dim n qb st qz qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h
     (hrow : Block sGLevel cxNewDefs (F + 3) cc dim C) :
     PairAction C id (fun z ↦ word dim (gLevelWN n qb st qz qx (s - 1) z)) := by
   refine pairAction_of_block sGLevel cxNewDefs (F + 3) dim cc C (.var "z") gLevelE id _
-    rfl rfl rfl h.dim (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_)
-    hrow
+    rfl rfl rfl h.dim (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
+    (fun a z ↦ ?_) (fun a ↦ ?_) hrow
   · have hw := h.word a z
     exact gLevelWord_value F _ _ _ _ _ _ _ _ n qb st qz qx s z h1
       (valN_var _ _ _ _ _ hw.n) (valN_var _ _ _ _ _ hw.qb) (valN_var _ _ _ _ _ hw.st)
@@ -912,8 +918,8 @@ theorem cLevel_use {F dim n qb st qz qx s : Nat} {cc : Ctx} {C : BaseCom dim}
     (hrow : Block sCLevel cxNewDefs (F + 3) cc dim C) :
     PairAction C id (fun z ↦ word dim (cLevelWN n qb st qz qx s z)) := by
   refine pairAction_of_block sCLevel cxNewDefs (F + 3) dim cc C (.var "z") cLevelE id _
-    rfl rfl rfl h.dim (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_)
-    hrow
+    rfl rfl rfl h.dim (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
+    (fun a z ↦ ?_) (fun a ↦ ?_) hrow
   · have hw := h.word a z
     exact cLevelWord_value F _ _ _ _ _ _ _ _ n qb st qz qx s z
       (valN_var _ _ _ _ _ hw.n) (valN_var _ _ _ _ _ hw.qb) (valN_var _ _ _ _ _ hw.st)
@@ -985,13 +991,14 @@ theorem pg_value : SExpr.evalF cxNewDefs (F + 2 * n + lg + 4) c PgE
 theorem gg_value : SExpr.evalF cxNewDefs (F + 2 * n + lg + 4) c GgE
     = (getRegN z (qz + 1) n : ℂ) :=
   getReg_value cxNewDefs new_getReg_lookup (F + 2 * n + lg + 3) c _ _ _ z (qz + 1) n
-    (valN_var _ _ _ _ _ hz) (evalF_add_nat _ _ _ _ _ qz 1 (valN_var _ _ _ _ _ h.qz) (evalF_lit_any _ _ _ _))
-    (valN_var _ _ _ _ _ h.r.n)
+    (valN_var _ _ _ _ _ hz) (evalF_add_nat _ _ _ _ _ qz 1 (valN_var _ _ _ _ _ h.qz)
+    (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ h.r.n)
 
 theorem gInE_value : SExpr.evalF cxNewDefs (F + 2 * n + lg + 6) c gInE
     = (setRegN (Xn n lg qb st qx z) qz 1 0 : ℂ) :=
   setReg_value cxNewDefs new_setReg_lookup (F + 2 * n + lg + 5) c _ _ _ _ _ qz 1 0
-    (frameX_value F h z hz) (valN_var _ _ _ _ _ h.qz) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
+    (frameX_value F h z hz) (valN_var _ _ _ _ _ h.qz) (evalF_lit_any _ _ _ _)
+    (evalF_lit_any _ _ _ _)
 
 theorem gOutE_value : SExpr.evalF cxNewDefs (F + 2 * n + lg + 6) c gOutE
     = (Zn n lg qb st qz qx z (gTreeWordN lg n (getRegSN z qb st n) (getRegN z (qz + 1) n)) : ℂ) :=

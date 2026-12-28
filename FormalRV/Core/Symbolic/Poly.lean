@@ -3,40 +3,41 @@ import FormalRV.Core.Symbolic.NExpr
 /-!
 # Polynomial normal form of `NExpr` and its soundness
 
-This module defines the normal form of `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.2: a `Poly` is a sorted
-list of monomials with positive coefficients and a `Mono` a sorted list of canonical `NExpr` atoms with
-positive exponents, evaluated by `Poly.eval` and `Mono.eval`. Every operation (`Poly.add`, `Poly.mul`,
-`Poly.sub`, `Poly.div`, `Poly.mod`, `Poly.pow`, `Poly.ifLt`, the re-spelling `Poly.toExpr`, the cancellation
-`cancel` and the conservative order `Poly.le?`) is followed by its theorem that it changes no value in any
-environment; since ℕ is not a ring, monus, division, remainder, the conditional, table reads and bounded
-sums stay atoms touched only by rules that hold in ℕ without side conditions. Every function is structural
-and every equality test a structural Boolean one (`NExpr.eqB`, `Mono.eqB`, `Poly.eqB`) so that the tactics
-can evaluate `norm` in the kernel, and no theorem assumes the sortedness invariants. It ends with the
-normaliser `norm` and its soundness theorems `norm_eval`, `eq_of_norm_eq`, `canon_eval` and `le_of_norm_le`.
+This module defines the normal form of `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.2: a `Poly` is a
+sorted list of monomials with positive coefficients and a `Mono` a sorted list of canonical `NExpr`
+atoms with positive exponents, evaluated by `Poly.eval` and `Mono.eval`. Every operation
+(`Poly.add`, `Poly.mul`, `Poly.sub`, `Poly.div`, `Poly.mod`, `Poly.pow`, `Poly.ifLt`, the
+re-spelling `Poly.toExpr`, the cancellation `cancel` and the conservative order `Poly.le?`) is
+followed by its theorem that it changes no value in any environment; since ℕ is not a ring, monus,
+division, remainder, the conditional, table reads and bounded sums stay atoms touched only by rules
+that hold in ℕ without side conditions. Every function is structural and every equality test a
+structural Boolean one (`NExpr.eqB`, `Mono.eqB`, `Poly.eqB`) so that the tactics can evaluate `norm`
+in the kernel, and no theorem assumes the sortedness invariants. It ends with the normaliser `norm`
+and its soundness theorems `norm_eval`, `eq_of_norm_eq`, `canon_eval` and `le_of_norm_le`.
 
 ## Representation
 
-A `Mono` is a `List (NExpr × Nat)` of atoms with exponents at least 1, sorted by `NExpr.compare` with no
-repeats; a `Poly` is a `List (Mono × Nat)` of monomials with coefficients at least 1, sorted by
-`compareMono`. The empty list `[]` is 0 and `([], c)` is the constant `c`. No nested inductive is needed,
-because an atom is a canonical `NExpr` subtree.
+A `Mono` is a `List (NExpr × Nat)` of atoms with exponents at least 1, sorted by `NExpr.compare`
+with no repeats; a `Poly` is a `List (Mono × Nat)` of monomials with coefficients at least 1, sorted
+by `compareMono`. The empty list `[]` is 0 and `([], c)` is the constant `c`. No nested inductive is
+needed, because an atom is a canonical `NExpr` subtree.
 
 ## Rules for the atoms
 
 Only `+`, `*` and a literal `^` get a true polynomial form. Monus cancels the common part of its two
 sides (`cancel`), which turns the Grover guard indicator `1 - (1 - (rec + n + 1))` into `1`; a fully
-covered subtrahend is exact and a fully covered minuend gives 0. Division and remainder simplify for a
-literal divisor 0 or 1, a divisor of every coefficient, or two literals. A literal exponent up to 8 is
-expanded, and the constant part of a symbolic exponent is split off (`2^(w+1) = 2·2^w`, plan decision
-D1). A conditional reduces when its branches are equal, when the comparison is closed, or when
-`Poly.le?` decides it.
+covered subtrahend is exact and a fully covered minuend gives 0. Division and remainder simplify for
+a literal divisor 0 or 1, a divisor of every coefficient, or two literals. A literal exponent up to
+8 is expanded, and the constant part of a symbolic exponent is split off (`2^(w+1) = 2·2^w`, plan
+decision D1). A conditional reduces when its branches are equal, when the comparison is closed, or
+when `Poly.le?` decides it.
 
-Every function is a `List.foldl` or a match, never `termination_by`, and a sum merges its operands in
-one pass (§4). Sortedness, positivity and absence of repeats are maintained by construction: `cancel`
-removes what it finds, so `cancel_eval` holds for any two lists. The order buys canonicity of the
-printed form; soundness never depends on it. `norm_eval` is the Lean form of the compiler's rule
-(`compiler/lib/expr/gexpr.ml`) that a printer-side simplification must never claim two different
-expressions are one.
+Every function is a `List.foldl` or a match, never `termination_by`, and a sum merges its operands
+in one pass (§4). Sortedness, positivity and absence of repeats are maintained by construction:
+`cancel` removes what it finds, so `cancel_eval` holds for any two lists. The order buys canonicity
+of the printed form; soundness never depends on it. `norm_eval` is the Lean form of the compiler's
+rule (`compiler/lib/expr/gexpr.ml`) that a printer-side simplification must never claim two
+different expressions are one.
 -/
 
 namespace FormalRV.Symbolic
@@ -296,7 +297,8 @@ theorem insertTermPos_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (m
 def insertTerm (m : Mono) (c : Nat) (p : Poly) : Poly :=
   if c = 0 then p else insertTermPos m c p
 
-theorem insertTerm_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (m : Mono) (c : Nat) (p : Poly) :
+theorem insertTerm_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (m : Mono) (c : Nat)
+    (p : Poly) :
     Poly.eval env aenv (insertTerm m c p) = c * Mono.eval env aenv m + Poly.eval env aenv p := by
   unfold insertTerm
   split
@@ -359,8 +361,8 @@ theorem Poly.add_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
 def Poly.scaleMono (m : Mono) (c : Nat) (q : Poly) : Poly :=
   q.foldl (fun acc t => insertTerm (Mono.mul m t.1) (c * t.2) acc) []
 
-theorem scaleMono_foldl_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (m : Mono) (c : Nat) :
-    ∀ (q acc : Poly),
+theorem scaleMono_foldl_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (m : Mono)
+    (c : Nat) : ∀ (q acc : Poly),
       Poly.eval env aenv (q.foldl (fun acc t => insertTerm (Mono.mul m t.1) (c * t.2) acc) acc)
         = Poly.eval env aenv acc + c * Mono.eval env aenv m * Poly.eval env aenv q
   | [], acc => by simp [Poly.eval]
@@ -371,8 +373,8 @@ theorem scaleMono_foldl_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) 
       rw [Nat.mul_add]
       ac_rfl
 
-theorem Poly.scaleMono_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (m : Mono) (c : Nat) (q : Poly) :
-    Poly.eval env aenv (Poly.scaleMono m c q)
+theorem Poly.scaleMono_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (m : Mono) (c : Nat)
+    (q : Poly) : Poly.eval env aenv (Poly.scaleMono m c q)
       = c * Mono.eval env aenv m * Poly.eval env aenv q := by
   unfold Poly.scaleMono
   rw [scaleMono_foldl_eval]
@@ -654,8 +656,8 @@ theorem cancel_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
 /-- `p ≤ q` when the whole of `p` is covered by `q`.  Sound when `true`; `false` decides nothing. -/
 def Poly.le? (p q : Poly) : Bool := (cancel p q).1.isEmpty
 
-theorem Poly.le?_sound {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p q : Poly) (h : Poly.le? p q = true) :
-    Poly.eval env aenv p ≤ Poly.eval env aenv q := by
+theorem Poly.le?_sound {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p q : Poly)
+    (h : Poly.le? p q = true) : Poly.eval env aenv p ≤ Poly.eval env aenv q := by
   unfold Poly.le? at h
   have hc := cancel_eval env aenv p q
   have hz : (cancel p q).1 = [] := by
@@ -680,7 +682,8 @@ def subOf (p' q' : Poly) : Poly :=
       | _, _ => Poly.atom (.sub (Poly.toExpr p') (Poly.toExpr q'))
 
 theorem subOf_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p q p' q' : Poly)
-    (h : Poly.eval env aenv p + Poly.eval env aenv q' = Poly.eval env aenv p' + Poly.eval env aenv q) :
+    (h : Poly.eval env aenv p + Poly.eval env aenv q' = Poly.eval env aenv p' +
+    Poly.eval env aenv q) :
     Poly.eval env aenv (subOf p' q') = Poly.eval env aenv p - Poly.eval env aenv q := by
   unfold subOf
   split
@@ -689,7 +692,8 @@ theorem subOf_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p q p' q'
     · simp only [Poly.eval] at h; simp only [Poly.eval]; omega
     · split
       · next a b ha hb =>
-          rw [Poly.const_eval, Poly.isConst?_eval env aenv _ ha, Poly.isConst?_eval env aenv _ hb] at *
+          rw [Poly.const_eval, Poly.isConst?_eval env aenv _ ha,
+            Poly.isConst?_eval env aenv _ hb] at *
           omega
       · rw [Poly.atom_eval]
         simp only [NExpr.eval, Poly.toExpr_eval]
@@ -708,7 +712,8 @@ def subCore (renorm : NExpr → Poly) (p' q' : Poly) : Poly :=
 
 theorem subCore_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (renorm : NExpr → Poly)
     (hren : ∀ e, Poly.eval env aenv (renorm e) = e.eval env aenv) (p q p' q' : Poly)
-    (h : Poly.eval env aenv p + Poly.eval env aenv q' = Poly.eval env aenv p' + Poly.eval env aenv q) :
+    (h : Poly.eval env aenv p + Poly.eval env aenv q' = Poly.eval env aenv p' +
+    Poly.eval env aenv q) :
     Poly.eval env aenv (subCore renorm p' q') = Poly.eval env aenv p - Poly.eval env aenv q := by
   unfold subCore
   split
@@ -730,7 +735,8 @@ theorem Poly.subWith_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (re
     Poly.eval env aenv (Poly.subWith renorm p q) = Poly.eval env aenv p - Poly.eval env aenv q :=
   subCore_eval env aenv renorm hren p q _ _ (cancel_eval env aenv p q)
 
-/-- ℕ monus without re-normalisation (the reassociation rule then keeps the operands as they are). -/
+/-- ℕ monus without re-normalisation (the reassociation rule then keeps the operands as they
+are). -/
 def Poly.sub (p q : Poly) : Poly := Poly.subWith Poly.atom p q
 
 theorem Poly.sub_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p q : Poly) :
@@ -1052,8 +1058,8 @@ theorem canon_eval (e : NExpr) {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv
   rw [Poly.toExpr_eval, norm_eval]
 
 /-- A decided `≤` between normal forms holds everywhere. -/
-theorem le_of_norm_le {a b : NExpr} (h : Poly.le? (norm a) (norm b) = true) {E : Type} [ScalarEnv E] :
-    ∀ (env : E) (aenv : ArrEnv), a.eval env aenv ≤ b.eval env aenv := by
+theorem le_of_norm_le {a b : NExpr} (h : Poly.le? (norm a) (norm b) = true) {E : Type}
+    [ScalarEnv E] : ∀ (env : E) (aenv : ArrEnv), a.eval env aenv ≤ b.eval env aenv := by
   intro env aenv
   have := Poly.le?_sound env aenv (norm a) (norm b) h
   rwa [norm_eval, norm_eval] at this

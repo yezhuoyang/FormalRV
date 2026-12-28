@@ -6,8 +6,8 @@ import FormalRV.Compile.Register.Encoded.EncodedBlockReset
 
 This module separates signed physical decoding from the cursor's partial logical observation. It
 defines the reindexing `index` and the remaining operation `run`, and proves `decode_reindex`,
-`observation`, `encoded` and `entry`. The remaining operation depends only on selected logical wires and
-zero-inserted source holes.
+`observation`, `encoded` and `entry`. The remaining operation depends only on selected logical wires
+and zero-inserted source holes.
 -/
 
 namespace FormalRV.Compile.PartialLogicalReduction

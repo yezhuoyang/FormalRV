@@ -4,17 +4,16 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.HoldCtrl
 /-!
 # Full-state row of the `holdCtrl` leaf
 
-This module parses the `holdCtrl` gadget of `GE2021.prog` and proves its full-state row: the leaf's own
-`X` gate maps `Σ z α(z)|setReg(z, ctrl, 1, 0)⟩` to `Σ z α(z)|setReg(z, ctrl, 1, 1)⟩` on the clear
-control wire (`hold_pairAction`, `hold_parsedCall`). The gate's bit action `x_gate_bits` and `x_gate_set`
-also describes the top level's own `X(ctrl)`.
+This module parses the `holdCtrl` gadget of `GE2021.prog` and proves its full-state row: the leaf's
+own `X` gate maps `Σ z α(z)|setReg(z, ctrl, 1, 0)⟩` to `Σ z α(z)|setReg(z, ctrl, 1, 1)⟩` on the
+clear control wire (`hold_pairAction`, `hold_parsedCall`). The gate's bit action `x_gate_bits` and
+`x_gate_set` also describes the top level's own `X(ctrl)`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.HoldCtrl`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The `holdCtrl` leaf under its full-state row
 
@@ -77,7 +76,6 @@ theorem hold_pairAction {dim ctrl : Nat} (hcd : ctrl < dim) :
     (fun z ↦ z ^^^ 2 ^ ctrl) (fun z q _ ↦ x_gate_bits ctrl z q)
   refine (p.precomp (fun z ↦ setRegN z ctrl 1 0)
     (fun z hz ↦ setRegN_lt hz (by omega))).congr (fun z _ ↦ ?_)
-  beta_reduce
   rw [x_gate_set ctrl _ (by rw [testBit_setRegN, ite_eq_left ⟨le_rfl, by omega⟩, Nat.zero_testBit]),
     setRegN_setRegN_same]
 

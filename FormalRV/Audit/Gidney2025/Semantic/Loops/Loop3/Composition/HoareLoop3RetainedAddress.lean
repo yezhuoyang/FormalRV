@@ -4,14 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A
 /-!
 # Copied address preserved through the corrected middle
 
-The corrected middle preserves the copied address and its controls. The two final cascades therefore restore
-the original address (`restores`), while all other retained spectator wires are framed through the actual
-basis actions; `retained` names the retained wires, and `retained_off`, `final_off` and `uncopied_at` are the
-frame facts.
+The corrected middle preserves the copied address and its controls. The two final cascades therefore
+restore the original address (`restores`), while all other retained spectator wires are framed
+through the actual basis actions; `retained` names the retained wires, and `retained_off`,
+`final_off` and `uncopied_at` are the frame facts.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3RetainedAddress
 
@@ -41,7 +40,7 @@ theorem retained_off (k bits off ab pp tOff : Nat) (tanf : Nat → Nat) (f : Nat
   rw [bandOverW_off _ _ _ _ q (fun i hi ↦ by omega)]
   rw [final_rest off (bits - 1) _ (by
     intro i hi
-    simpa only [Nat.add_assoc] using!
+    simpa only [Nat.add_assoc] using
       loaded_carry k bits off ab pp tOff tanf f hk hd ha hc i (by omega))
     q (fun i hi ↦ by omega)]
   exact loaded_frame k bits off ab pp tOff tanf f hk hd ha q (fun i hi ↦ by omega) hp

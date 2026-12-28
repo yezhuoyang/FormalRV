@@ -4,12 +4,13 @@ import FormalRV.Compile.Lowering.Walk.FamilySparseContext
 /-!
 # Scoped exports and allocation envelope of recursive lowering
 
-Accepted recursive lowering constructs its scoped exports and allocation envelope. `lower` produces a `Result`
-from a caller state, with `entry` and `finish` moving between scoped and local states and `Result.state` the
-returned state. Incoming origin tags and record families survive; only newly generated ports receive the
-current lexical depth (`ports_erase`, `Result.ports`, `records_prepend`, `records_return`).
-`Result.allocated`, `Result.sparse`, `Result.decoding` and `Result.correct` give the allocation, sparse replay
-and decoding facts. The underlying walk refuses general loops and retained calls.
+Accepted recursive lowering constructs its scoped exports and allocation envelope. `lower` produces
+a `Result` from a caller state, with `entry` and `finish` moving between scoped and local states and
+`Result.state` the returned state. Incoming origin tags and record families survive; only newly
+generated ports receive the current lexical depth (`ports_erase`, `Result.ports`, `records_prepend`,
+`records_return`). `Result.allocated`, `Result.sparse`, `Result.decoding` and `Result.correct` give
+the allocation, sparse replay and decoding facts. The underlying walk refuses general loops and
+retained calls.
 -/
 
 namespace FormalRV.Compile.ScopedRecursiveContext
@@ -78,7 +79,7 @@ theorem allocated (valid : Allocated env above depth caller) (before after : Loc
       subst produced
       have bounds := bounded source patch present
       refine ⟨⟨depth, ⟨caller.next, after.bindings.next⟩⟩, List.mem_cons_self, sameDepth, ?_⟩
-      simpa only [position] using! bounds
+      simpa only [position] using bounds
     · obtain ⟨r, present, same, lower, upper⟩ := valid.covered source patch origin member
       exact ⟨r, List.mem_cons_of_mem _ present, same, lower, upper⟩
   · intro a ha b hb different region
@@ -116,14 +117,14 @@ theorem records_prepend (env : Environment) (older : List RecordFamilies.Export)
       have pushed := tail.push (entry := .scalar item.1) (taken := fun _ _ ↦ item.2)
         (known item List.mem_cons_self)
       simpa only [List.map_cons, List.cons_append, SymbolicRecordLookup.history,
-        List.flatMap_cons, RecordLedger.apply_append, RecordFamilies.writes] using! pushed
+        List.flatMap_cons, RecordLedger.apply_append, RecordFamilies.writes] using pushed
 
 theorem records_return (related : ContextHistory.Relates env before after input output history)
     (older : List RecordFamilies.Export) (tracked : RecordFamilies.Tracks env older input.records) :
     RecordFamilies.Tracks env ((ChoiceContext.records before after).map .scalar ++ older)
       output.records := by
   rw [ChoiceContext.records_prefix related.records, related.ledger]
-  simpa only [List.map_map, Function.comp_def] using!
+  simpa only [List.map_map, Function.comp_def] using
     records_prepend env older input.records tracked history.records related.valid.records
 
 def Result.sparse (result : Result cfg caller position serial program) (depth : Nat) :

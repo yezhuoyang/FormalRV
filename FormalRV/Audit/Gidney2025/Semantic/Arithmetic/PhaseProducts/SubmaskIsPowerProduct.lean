@@ -7,19 +7,21 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PowerProdu
 # Gidney 2025's `isSubmask` is Gidney–Ekerå 2021's `ppSpec`
 
 This module bridges the first stage of `lookupPP`, whose body is
-`powerProduct(a, addrBase, ppBase) ; <ANF table CX loop> ; powerProductRelease(…)`. The two programs declare
-`powerProduct` identically, so the circuit half transports from Gidney–Ekerå 2021's `PowerProduct` module;
-what does not transport is the `define`, which the two papers spell differently:
+`powerProduct(a, addrBase, ppBase) ; <ANF table CX loop> ; powerProductRelease(…)`. The two programs
+declare `powerProduct` identically, so the circuit half transports from Gidney–Ekerå 2021's
+`PowerProduct` module; what does not transport is the `define`, which the two papers spell
+differently:
 
   ge:   define ppSpec(k, a, S)      = Π j < k . (1 - bit(S,j) + bit(S,j)*bit(a,j))
   g25:  define isSubmask(0, s, a)   = 1
         define isSubmask(n+1, s, a) = isSubmask(n, s, a) * (1 - bit(s,n) * (1 - bit(a,n)))
 
-§1 pins the parsed recursive `define` (`g_isSubmask_lookup`). §2 proves that the two factors agree pointwise
-(`subFactor_eq_ppFactor`, `subProd_eq_ppProd`, `subProd_eq_indicator`), because a `bit` is `≤ 1`: ℕ
-subtraction is monus, so `1 - b*(1-c)` and `1 - b + b*c` coincide on bits and differ off them
-(`the_two_factors_differ_off_bits`). §4 evaluates `isSubmask` (`isSubmask_value_at`) and concludes
-`isSubmask_is_the_power_product`. The argument order flips: `isSubmask(k, S, a)` is `ppSpec(k, a, S)`.
+§1 pins the parsed recursive `define` (`g_isSubmask_lookup`). §2 proves that the two factors agree
+pointwise (`subFactor_eq_ppFactor`, `subProd_eq_ppProd`, `subProd_eq_indicator`), because a `bit` is
+`≤ 1`: ℕ subtraction is monus, so `1 - b*(1-c)` and `1 - b + b*c` coincide on bits and differ off
+them (`the_two_factors_differ_off_bits`). §4 evaluates `isSubmask` (`isSubmask_value_at`) and
+concludes `isSubmask_is_the_power_product`. The argument order flips: `isSubmask(k, S, a)` is
+`ppSpec(k, a, S)`.
 -/
 
 set_option autoImplicit false
@@ -177,7 +179,7 @@ theorem isSubmask_value_at (mask addr : Nat) :
         intro f
         have h := valN_sub gDefs f c' (SExpr.var "n") (SExpr.lit 1) (K+1) 1 (hvn f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using! h
+        simpa using h
       have hrec : SExpr.evalF gDefs (F + (K+1)) c'
           (SExpr.app "isSubmask" [(SExpr.var "n").sub (SExpr.lit 1), SExpr.var "s", SExpr.var "a"])
           = ((subProd addr mask K : Nat) : ℂ) := ih F c' _ _ _ (hpred _) (hvs _) (hva _)
@@ -216,7 +218,7 @@ theorem isSubmask_value_at (mask addr : Nat) :
                 ((SExpr.lit 1).sub (SExpr.app "bit" [SExpr.var "a",
                   (SExpr.var "n").sub (SExpr.lit 1)]))))
             = ((subFactor addr mask K : Nat) : ℂ) := by
-          simpa [subFactor] using!
+          simpa [subFactor] using
             valN_sub _ _ _ _ _ 1 (bitN mask K * (1 - bitN addr K))
               (evalF_lit_any _ _ _ _) hprod hle
         exact evalF_mul_nat _ _ _ _ _ (subProd addr mask K) (subFactor addr mask K) hrec hfac

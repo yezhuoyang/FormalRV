@@ -12,26 +12,27 @@ import FormalRV.QParam.ExH_QFT
 /-!
 # Gadget spec of the measured Gidney adder
 
-This module states the `GadgetSpec` record for `measAdder`, the call `gidneyAddMeasured [n, 3·n]` that
-resolves in `gidneyGadgets` to the forward sweep, the final CX cascade and the X-basis measured reverse sweep
-of Gidney's temporary-AND adder (arXiv:1709.06648), on the interleaved layout `read_idx`, `target_idx`,
-`carry_idx`. It fixes the data `genv`, `elabFuel`, `nOf`, `cbOf` (the record base `3n`, `cbOf_eq`),
-`elabProg` and `lowerProg`, and states each spec line as its own definition: `measAdder_W` (proved inhabited
-and not everywhere true), `measAdder_S` on computational-basis inputs with the output as the record mixture
-`bandMix`, `measAdder_A` in a per-branch and an outcome-averaged form, the resource lines `measAdder_R_count`,
+This module states the `GadgetSpec` record for `measAdder`, the call `gidneyAddMeasured [n, 3·n]`
+that resolves in `gidneyGadgets` to the forward sweep, the final CX cascade and the X-basis measured
+reverse sweep of Gidney's temporary-AND adder (arXiv:1709.06648), on the interleaved layout
+`read_idx`, `target_idx`, `carry_idx`. It fixes the data `genv`, `elabFuel`, `nOf`, `cbOf` (the
+record base `3n`, `cbOf_eq`), `elabProg` and `lowerProg`, and states each spec line as its own
+definition: `measAdder_W` (proved inhabited and not everywhere true), `measAdder_S` on
+computational-basis inputs with the output as the record mixture `bandMix`, `measAdder_A` in a
+per-branch and an outcome-averaged form, the resource lines `measAdder_R_count`,
 `measAdder_R_depth`, `measAdder_R_space` and `measAdder_R_same_object`, and the non-vacuity lines
-`measAdder_N_moves` and `measAdder_N_false_at`. It proves `measAdder_N_refuted_holds` by closed computations
-at `n = 1`, builds `measAdderSpec` with every remaining obligation as a named hypothesis, and ends with
-small-scale `#guard` instantiation checks.
+`measAdder_N_moves` and `measAdder_N_false_at`. It proves `measAdder_N_refuted_holds` by closed
+computations at `n = 1`, builds `measAdderSpec` with every remaining obligation as a named
+hypothesis, and ends with small-scale `#guard` instantiation checks.
 
 ## Conventions
 
 The layout is interleaved at base 0: `read_idx i = 3i`, `target_idx i = 3i+1`, `carry_idx i = 3i+2`.
 A program's record slot `c[j]` is wire `qubits + j`, so the record base is `cbOf env = 3n`. Each
 release cell is Gidney's X-basis measured AND-uncompute with its phase fixup,
-`H c ⨾ measure c s ⨾ cif s ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)` (also the measurement-based uncomputation of
-GE2021, main.tex line 595). `gidneyMeasReverse` allocates slots in time order: `Circ.measSlots` is
-ascending `[3n, 4n)` and slot `3n + k` holds the outcome of cell `n − 1 − k`. Every record-facing
+`H c ⨾ measure c s ⨾ cif s ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)` (also the measurement-based uncomputation
+of GE2021, main.tex line 595). `gidneyMeasReverse` allocates slots in time order: `Circ.measSlots`
+is ascending `[3n, 4n)` and slot `3n + k` holds the outcome of cell `n − 1 − k`. Every record-facing
 clause here is a `∀` over the band, so no `Prop` in this spec pins which carry's outcome lands in
 which slot; only the §7 `#guard`s pin the allocation.
 
@@ -39,9 +40,9 @@ which slot; only the §7 `#guard`s pin the allocation.
 
 `S`, `A` and `N` speak of `BaseCom` and `c_eval`, never of `Cost`; `R` speaks of `CostExpr`, `Cost`
 and `circDepth`, never of `BaseCom`. `R` itself has two objects: `measAdder_R_count` is proved on
-`Circ.pevalAt` (loops symbolic), while `measAdder_R_depth` is measured on `elabProg` (loops unrolled),
-because `Layering.opSupports` unrolls `forRange`; `measAdder_R_same_object` is the obligation that
-relates them.
+`Circ.pevalAt` (loops symbolic), while `measAdder_R_depth` is measured on `elabProg` (loops
+unrolled), because `Layering.opSupports` unrolls `forRange`; `measAdder_R_same_object` is the
+obligation that relates them.
 
 ## Scope
 
@@ -58,7 +59,6 @@ open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Examples.MeasAdder.Spec
 
@@ -73,7 +73,8 @@ open FormalRV.Shor.Program.GidneyPrograms (gidneyGadgets)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircBornRail (outcomeProb)
-open FormalRV.Arithmetic (read_idx target_idx carry_idx adder_input_F gidney_read_val gidney_target_val)
+open FormalRV.Arithmetic
+  (read_idx target_idx carry_idx adder_input_F gidney_read_val gidney_target_val)
 open FormalRV.QParamSpec.Programs (measAdder)
 open Matrix
 
@@ -83,19 +84,21 @@ Everything below is a function of these four constants, so the spec cannot silen
 different elaboration than the one the guards measure. -/
 
 /-- **Where `measAdder`'s one `call` resolves.**  The minimal environment that resolves it — the
-`FormalRV/Examples/DJ/GadgetSpec.lean` house convention (`exerciseGadgets` there, the Gidney library here).
+`FormalRV/Examples/DJ/GadgetSpec.lean` house convention (`exerciseGadgets` there, the Gidney library
+here).
 
-`FormalRV.QParamSpec.GadgetLibrary.fullEnv` is `exerciseGadgets ++ gidneyGadgets ++ shorGadgets`.  `GadgetEnv.find`
-takes the first match, so the `shorGadgets` suffix can never shadow, and the `exerciseGadgets`
-prefix defines none of the eleven names in `measAdder`'s closure.  `#guard` §7 checks the two
-elaborations agree, so this is a measured claim rather than an assumed one.  `FormalRV.QParamSpec.GadgetLibrary` is not
-imported: it writes files at elaboration time and a spec file must have no side effects. -/
+`FormalRV.QParamSpec.GadgetLibrary.fullEnv` is `exerciseGadgets ++ gidneyGadgets ++ shorGadgets`.
+`GadgetEnv.find` takes the first match, so the `shorGadgets` suffix can never shadow, and the
+`exerciseGadgets` prefix defines none of the eleven names in `measAdder`'s closure.  `#guard` §7
+checks the two elaborations agree, so this is a measured claim rather than an assumed one.
+`FormalRV.QParamSpec.GadgetLibrary` is not imported: it writes files at elaboration time and a spec
+file must have no side effects. -/
 def genv : GadgetEnv := gidneyGadgets
 
 /-- **Elaboration fuel.**  `Circ.instantiate` spends one unit per constructor level, and a loop's
-trips are unrolled by a `foldl` that passes the same `fuel` to every cell (`FormalRV/QParam/GateLang.lean`),
-so the floor is the nesting depth of the inlined tree and is independent of `n` once the interior
-loop is non-empty.
+trips are unrolled by a `foldl` that passes the same `fuel` to every cell
+(`FormalRV/QParam/GateLang.lean`), so the floor is the nesting depth of the inlined tree and is
+independent of `n` once the interior loop is non-empty.
 
 A fuel below the floor fails silently: `elabProg` returns a half-elaborated term, and
 `measAdder_S`, `measAdder_A`, `measAdder_R_depth`, `measAdder_R_space` and `measAdder_R_same_object`
@@ -160,7 +163,8 @@ noncomputable def lowerProg (dim : Nat) (env : VarEnv) : Option (BaseCom dim) :=
 theorem lowerProg_def (dim : Nat) (env : VarEnv) :
     lowerProg dim env = (elabAt genv [] elabFuel env measAdder).toBaseCom [] dim env 0 := rfl
 
-/-! ## §1. `W` — well-formedness.  Highest priority: without it the claim is about another operator. -/
+/-! ## §1. `W` — well-formedness.  Highest priority: without it the claim is about another
+operator. -/
 
 /-! ### `W`: `2 ≤ n`, `3n ≤ dim` and `3n + n ≤ dim`.  ∀-parametric in `dim` and `env`.
 
@@ -333,9 +337,10 @@ is `bandMix dim cb n g`: the qubits hold `a+b` in every branch, and the record h
 
 /- `bandMix` lives on the rail — `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §1, namespace
 `FormalRV.QParamSpec.BasisMeasChain` — because `MxLC`, the mixture ledger a measuring callee
-satisfies, is stated with it and `FormalRV/QParamSpec/Basis/Arithmetic/MxLCFold.lean` and `Basis/ForgetMix.lean` use it.  The
-`export` below keeps `FormalRV.Examples.MeasAdder.Spec.bandMix` resolving to that one constant.
-The note is here because it is about `measAdder_S`, which is stated in this file.
+satisfies, is stated with it and `FormalRV/QParamSpec/Basis/Arithmetic/MxLCFold.lean` and
+`Basis/ForgetMix.lean` use it.  The `export` below keeps `FormalRV.Examples.MeasAdder.Spec.bandMix`
+resolving to that one constant. The note is here because it is about `measAdder_S`, which is stated
+in this file.
 
 **The uniform mixture over the record band `[cb, cb+m)`, with one qubit content `g`.**  The output
 shape of a program whose only measurements are `m` X-basis releases writing `m` distinct,
@@ -368,8 +373,8 @@ export FormalRV.QParamSpec.BasisMeasChain (bandMix bandMix_succ_low bandMix_zero
 /- `bandMix_succ_low` lives with `bandMix` in `Basis/MeasChainBasis.lean` §1; exported above.
 
 **The band peels from the bottom too, at every width.**  `bandMix` is defined peeling the top slot
-`cb + m`.  `bandMix_succ_low` says the bottom slot `cb` may be peeled instead, re-basing the residual
-band to `[cb+1, cb+1+m)`, and the two land on the same matrix — ∀ `m`, `g`, `cb`, `dim`.
+`cb + m`.  `bandMix_succ_low` says the bottom slot `cb` may be peeled instead, re-basing the
+residual band to `[cb+1, cb+1+m)`, and the two land on the same matrix — ∀ `m`, `g`, `cb`, `dim`.
 
 This is the order-blindness statement.  The program's release order is not the definition's peel
 order: `gidneyMeasReverse` writes the bottom slot `cb` first in time (`gidneyMeasLastRev`) and the
@@ -401,7 +406,8 @@ exported above. -/
 Identical in content to the Cuccaro line (`SPECS.md` §I1 / `FormalRV.QParam.ExI.adder_S`) — that
 identity is §3's point: same `S`, different `A` and `R`.  Shaped after `ExI.adder_S_density`
 (`ExI_Adder.lean:492`), the repo's own `c_eval` form of an adder's action, and using its decoders
-`gidney_read_val` / `gidney_target_val` (`FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderSpec.lean`) rather than new ones.
+`gidney_read_val` / `gidney_target_val`
+(`FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderSpec.lean`) rather than new ones.
 
 Four clauses, and the last two are why this is not `adder_S`:
 * the output density is `bandMix dim cb n g` — the uniform mixture over the record band with one
@@ -634,9 +640,9 @@ def measAdder_R_space : Prop :=
 /-- **The count and the depth are about the same circuit.**
 
 `measAdder_R_count` is a statement about `Circ.pevalAt genv [] [] rFuel measAdder` — loops symbolic,
-nothing elaborated, which is the whole reason the `R` path exists separately.  `measAdder_R_depth` is
-a statement about `elabProg` — loops unrolled — because `Layering.opSupports` unrolls `forRange` at
-`hi.eval env aenv` and the repo ships no loop-preserving depth analyser.
+nothing elaborated, which is the whole reason the `R` path exists separately.  `measAdder_R_depth`
+is a statement about `elabProg` — loops unrolled — because `Layering.opSupports` unrolls `forRange`
+at `hi.eval env aenv` and the repo ships no loop-preserving depth analyser.
 
 ⇒ **Without this obligation, "`14n−6` Cliffords" and "depth `12n−5`" are claims about two different
 objects and nothing in the file relates them.**  That is the shape of a content-free `R` line: each
@@ -650,7 +656,8 @@ def measAdder_R_same_object : Prop :=
     Circ.costN? 0 env [] (elabProg env)
       = Circ.costN? 0 env [] (Circ.pevalAt genv [] [] rFuel measAdder)
 
-/-! ## §5. `N` — non-vacuity.  a state the gadget moves, and a named configuration where it is false. -/
+/-! ## §5. `N` — non-vacuity.  a state the gadget moves, and a named configuration where it is
+false. -/
 
 /-- **`N` moves.**  At every `W`-admitted point, `1 + 1 = 2` moves target wire 1 from `0` to `1`.
 Attributable: the input bit is exhibited alongside the output bit, so this cannot be satisfied by a
@@ -1092,8 +1099,8 @@ variable
   (h6 : measAdder_R_depth) (h6b : measAdder_R_space) (h6c : measAdder_R_same_object)
   (h7 : measAdder_N_moves)
 
-/-- **The spec is about `FormalRV.QParamSpec.Programs.measAdder`** — the circuit is a field, and it is this
-circuit.  `rfl`, so it breaks loudly if the program is repointed. -/
+/-- **The spec is about `FormalRV.QParamSpec.Programs.measAdder`** — the circuit is a field, and it
+is this circuit.  `rfl`, so it breaks loudly if the program is repointed. -/
 theorem measAdderSpec_prog :
     (measAdderSpec h1 h2 h3 h4 h5 h6 h6b h6c h7).prog = measAdder := rfl
 
@@ -1195,9 +1202,9 @@ private def cbs : List Nat := [0, 1, 5, 37]
   (!((Circ.qubitWires (E 1) [] (elabProg (E 1))).all (fun w => w < 3 * 1)))
 
 -- ── `R`: the count and the depth, at seven sizes ──
--- `Circ.costN?`, not `Circ.cost`: the latter is `(cost? …).getD {}` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`), so a
--- Refused tally reads as the all-zero vector.  `some` is the honest form and the draft used the
--- `.getD` one here.
+-- `Circ.costN?`, not `Circ.cost`: the latter is `(cost? …).getD {}`
+-- (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`), so a Refused tally reads as the all-zero
+-- vector.  `some` is the honest form and the draft used the `.getD` one here.
 #guard rep "measAdder R_count: n Toffoli, 14n-6 Clifford, n measurements"
   (sizes.all (fun n => Circ.costN? 0 (E n) [] (elabProg (E n))
     == some ({ t := 7 * n, toff := n, cliff := 14 * n - 6, meas := n } : Cost)))

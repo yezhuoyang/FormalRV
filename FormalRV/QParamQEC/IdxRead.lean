@@ -3,15 +3,16 @@ import FormalRV.QParamQEC.IdxExpr
 /-!
 # Reader for `IdxExpr`
 
-This module parses `IdxExpr` index expressions for the `.qec` surface, by lexing (`lex`) and precedence
-climbing (`pClimb`), with `parseIdx` as the entry point. Its precedence table `opInfo` is that of the
-printer `IdxExpr.fmt` (`+` and `-` at 10, `*` at 20, `^` at 30 and right associative), and every token
-must be consumed. It sits in `QParamQEC` so that the `.qec` reader need not import the System surface.
+This module parses `IdxExpr` index expressions for the `.qec` surface, by lexing (`lex`) and
+precedence climbing (`pClimb`), with `parseIdx` as the entry point. Its precedence table `opInfo` is
+that of the printer `IdxExpr.fmt` (`+` and `-` at 10, `*` at 20, `^` at 30 and right associative),
+and every token must be consumed. It sits in `QParamQEC` so that the `.qec` reader need not import
+the System surface.
 
 `QParamSys/Parser.lean` imports this reader (the System surface reaching down to the QEC surface),
 so there is one reader, beside the printer it inverts. `/` and `%` bind at `*`'s level and are left
-associative, as in `IdxExpr.fmt`; `QParamSys/RoundTrip.lean` is what holds the reader to the printer.
-A trailing `)` is a refusal, not a silent truncation.
+associative, as in `IdxExpr.fmt`; `QParamSys/RoundTrip.lean` is what holds the reader to the
+printer. A trailing `)` is a refusal, not a silent truncation.
 
 ## Fuel and stack depth
 

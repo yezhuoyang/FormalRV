@@ -71,7 +71,8 @@ theorem rotPhase_partial (j : Nat) (y : Nat) :
         else 1) = ph (y % 2 ^ n) (j + 1)
   | 0, _ => by simp [Nat.mod_one, ph_zero]
   | n + 1, h => by
-      rw [Finset.prod_range_succ, rotPhase_partial j y n (by omega), FormalRV.Arithmetic.nat_mod_two_pow_succ_eq, ph_add]
+      rw [Finset.prod_range_succ, rotPhase_partial j y n (by omega),
+        FormalRV.Arithmetic.nat_mod_two_pow_succ_eq, ph_add]
       congr 1
       cases hb : y.testBit n
       · simp [bnat, ph_zero]

@@ -3,8 +3,8 @@ import FormalRV.Examples.Primer.Proof.SumRows
 /-!
 # Primer rows: the rotation, controlled-phase and release rows
 
-This part proves `rzLadder_correct`, a relative phase on a superposition input, `rungCell_correct`, a
-controlled phase together with a global one, and `mz_correct`, the corpus's first release and
+This part proves `rzLadder_correct`, a relative phase on a superposition input, `rungCell_correct`,
+a controlled phase together with a global one, and `mz_correct`, the corpus's first release and
 measuring row, which uses `zeroAt_mzInto_cell` from the release calculus of `MeasAdder.Ancilla`. It
 ends by binding the block `gadgetPaper`, which is stated but not proved: its superposition `ensures`
 has no writer form (`gadgetPaper_is_on_the_none_arm`).
@@ -30,9 +30,10 @@ global, the density does not see it, and a verification stated that way is conte
 the case where the phase survives, and `ExB.rzChainU_relative_phase` is the theorem for it.
 
 The angle convention, checked rather than assumed.  `Circ.Rz q k` lowers to
-`BaseUCom.Rz (-(π / 2^k)) q` (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so `n` copies accumulate `-nπ/2^j`;
-and the spec's `ω(-n, 2^(j+1))` is `exp(2πi·(-n)/2^(j+1)) = exp(-iπn/2^j)`.  They agree — but the
-sign is the part that had to be looked up, not guessed. -/
+`BaseUCom.Rz (-(π / 2^k)) q` (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so
+`n` copies accumulate `-nπ/2^j`; and the spec's `ω(-n, 2^(j+1))` is
+`exp(2πi·(-n)/2^(j+1)) = exp(-iπn/2^j)`.  They agree — but the sign is the part that had to be
+looked up, not guessed. -/
 
 qparmspec_def rzLadderReq from "FormalRV/Examples/Primer/primer.prog" for "rzLadder"
 
@@ -83,8 +84,8 @@ open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix Fo
 
 The angle convention is the whole arithmetic content.  `Circ.Rz q j` lowers to angle
 `-(π/2^j)`, so `n` copies give `-nπ/2^j`; the spec's `ω(-n, 2^(j+1))` is
-`exp(2πi·(-n)/2^(j+1)) = exp(-iπn/2^j)`.  Equal — checked against `Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`, not
-assumed.
+`exp(2πi·(-n)/2^(j+1)) = exp(-iπn/2^j)`.  Equal — checked against `Circ.toBaseCom` in
+`FormalRV/Shor/Program/GateLangLower.lean`, not assumed.
 
 The `assumes` is a superposition, which is what gives the row content: on a basis input this
 ladder's phase would be global and the density would not see it (`ExB`'s defect D6, and
@@ -177,9 +178,10 @@ theorem rzLadder_row_is_satisfiable (F : Nat) :
 Both `assumes` and `ensures` name the same basis state, differing by a scalar, so this is §14's
 `specTriple_of_phase_eigen` shape exactly — the `embedU` arm, which needs no `0 < dim`.
 
-`Circ.ctrl q (.Rz t k)` has its own lowering arm (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), ahead of the
-general `.ctrl` arm, and the emitted term is definitionally `BaseUCom.controlled_Rz` — so
-`QPE.controlled_Rz_acts_on_basis_correct` is the eigenvector fact, already proved. -/
+`Circ.ctrl q (.Rz t k)` has its own lowering arm (`Circ.toBaseCom` in
+`FormalRV/Shor/Program/GateLangLower.lean`), ahead of the general `.ctrl` arm, and the emitted term
+is definitionally `BaseUCom.controlled_Rz` — so `QPE.controlled_Rz_acts_on_basis_correct` is the
+eigenvector fact, already proved. -/
 
 qparmspec_def rungCellReq from "FormalRV/Examples/Primer/primer.prog" for "rungCell"
 
@@ -324,15 +326,14 @@ theorem rungCell_correct (F : Nat) (c : Ctx) (dim B K : Nat) (hlt : B + 1 + K < 
   rw [homega]
   have hp : ((2 : ℂ)) ^ ((K : Nat) + 1) ≠ 0 := pow_ne_zero _ (by norm_num)
   interval_cases ju <;> interval_cases jv <;>
-    simp only [Nat.testBit_zero, Nat.zero_mul, Nat.mul_zero, Nat.mul_one, Nat.one_mul] <;>
-    norm_num <;>
-    · congr 1
-      rw [show ((2 : ℂ)) ^ ((K : Nat) + 2) = (2 : ℂ) ^ (K : Nat) * 4 from by ring,
-          show ((2 : ℂ)) ^ ((K : Nat) + 1) = (2 : ℂ) ^ (K : Nat) * 2 from by ring]
-      have hk0 : ((2 : ℂ)) ^ ((K : Nat)) ≠ 0 := pow_ne_zero _ (by norm_num)
-      push_cast
-      field_simp
-      ring
+    simp only [Nat.testBit_zero, Nat.mul_zero, Nat.mul_one] <;>
+    norm_num
+  · congr 1
+    rw [show ((2 : ℂ)) ^ ((K : Nat) + 2) = (2 : ℂ) ^ (K : Nat) * 4 from by ring,
+        show ((2 : ℂ)) ^ ((K : Nat) + 1) = (2 : ℂ) ^ (K : Nat) * 2 from by ring]
+    have hk0 : ((2 : ℂ)) ^ ((K : Nat)) ≠ 0 := pow_ne_zero _ (by norm_num)
+    field_simp
+    ring
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
 /-- **The anti-vacuity witness**, at `base = 0`, `k = 0`, `dim = 2`.
@@ -399,9 +400,10 @@ theorem mz_assumes : mzReq.assumes
 
 /-- **`mz` lowers to the two `Com.meas`es `zeroAt_mzInto_cell` is about.**
     Note the asymmetry, which is `toBaseCom`'s and not a typo: the qubit index carries `off`, the
-    record index does not (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).  It is the arm-for-arm image of `Circ.runAt`
-    and is pinned by `EmbedIsAMap`'s `RecordFree`; it holds for programs and gadgets alike.
-    The record index is the caller-supplied `CB`, so the asymmetry is visible in the statement. -/
+    record index does not (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).  It is
+    the arm-for-arm image of `Circ.runAt` and is pinned by `EmbedIsAMap`'s `RecordFree`; it holds
+    for programs and gadgets alike. The record index is the caller-supplied `CB`, so the asymmetry
+    is visible in the statement. -/
 theorem mz_lower (dim Q CB off : Nat) :
     (FormalRV.QParam.elabAt primerGadgets [] 8 [("q0",Q),("cb",CB)]
         (Circ.call "mz" [GExpr.var "q0", GExpr.var "cb"] MapExpr.idM)).toBaseCom
@@ -475,7 +477,7 @@ theorem mz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim Q CB : Nat)
     (outer_conjTranspose _) ?_
   rw [hw]
   intro q hq
-  have hqQ : q = Q := by simpa using! hq
+  have hqQ : q = Q := by simpa using hq
   subst hqQ
   exact zeroAt_mzInto_cell dim q CB hQne _ hz
 

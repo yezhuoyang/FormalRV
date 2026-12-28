@@ -16,8 +16,6 @@ open ScopedEffectReentry (cfg empty)
 open ScopedEffectIterations (offset)
 
 set_option Elab.async false
-set_option maxRecDepth 30000
-set_option maxHeartbeats 600000
 
 def start := RecordContextLowering.initial offset 0 empty
 

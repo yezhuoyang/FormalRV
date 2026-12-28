@@ -4,11 +4,12 @@ import FormalRV.Compile.Lowering.Scoped.ScopedSurgeryLowering
 /-!
 # Exact surgery parent count from placed reservations
 
-This module counts surgery parents exactly from separated placed reservations. Imported parents need not
-precede the outer offset: disjointness of their actual bands supplies alias reflection. `Coherent` states that
-logical-ancilla factors of a target at the same patch carry the same allocation depth, `coherent` derives it
-from a separated ledger, `exact` gives the exact parent count, and `placed` and `parents` apply it to a
-lowered surgery result (`ScopedSurgeryLowering.Result`).
+This module counts surgery parents exactly from separated placed reservations. Imported parents need
+not precede the outer offset: disjointness of their actual bands supplies alias reflection.
+`Coherent` states that logical-ancilla factors of a target at the same patch carry the same
+allocation depth, `coherent` derives it from a separated ledger, `exact` gives the exact parent
+count, and `placed` and `parents` apply it to a lowered surgery result
+(`ScopedSurgeryLowering.Result`).
 -/
 
 namespace FormalRV.Compile.PlacedParentCount
@@ -58,7 +59,7 @@ theorem exact (env : Environment) (target : LTarget) (consistent : Coherent env 
       (TranslationValidation.parents env target).length := by
   have counted := LogicalRelocation.count_transport env id target
     (keys consistent) [] target (by simp) (by simp)
-  simpa only [List.map_id, ParentCount.exact_count] using! counted
+  simpa only [List.map_id, ParentCount.exact_count] using counted
 
 variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
 

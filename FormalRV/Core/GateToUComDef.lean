@@ -4,13 +4,14 @@ import FormalRV.Core.QuantumGate
 /-!
 # Structural translation of the `Gate` IR into `BaseUCom`
 
-This module defines `Gate.toUCom`, the purely structural translation of the reversible `Gate` IR into
-`BaseUCom dim` (`I`, `X`, `CX`, `CCX` map to their direct analogues and `Gate.seq` to `UCom.seq`), with the
-`rfl` unfolding lemmas `Gate.toUCom_I`, `Gate.toUCom_X`, `Gate.toUCom_CX`, `Gate.toUCom_CCX` and
-`Gate.toUCom_seq`. It imports only the Core IRs, so the `Resource/` counting layer can bridge `Gate`-level
-counts to `BaseUCom`/`BaseCom` counts without importing the arithmetic, gadget or optimizer layers. The
-semantic preservation theorems (well-typedness, `uc_eval` of optimized circuits, the optimizer bridges) live
-in `FormalRV.Arithmetic.GateToUCom`, which imports this module.
+This module defines `Gate.toUCom`, the purely structural translation of the reversible `Gate` IR
+into `BaseUCom dim` (`I`, `X`, `CX`, `CCX` map to their direct analogues and `Gate.seq` to
+`UCom.seq`), with the `rfl` unfolding lemmas `Gate.toUCom_I`, `Gate.toUCom_X`, `Gate.toUCom_CX`,
+`Gate.toUCom_CCX` and `Gate.toUCom_seq`. It imports only the Core IRs, so the `Resource/` counting
+layer can bridge `Gate`-level counts to `BaseUCom`/`BaseCom` counts without importing the
+arithmetic, gadget or optimizer layers. The semantic preservation theorems (well-typedness,
+`uc_eval` of optimized circuits, the optimizer bridges) live in `FormalRV.Arithmetic.GateToUCom`,
+which imports this module.
 -/
 
 namespace FormalRV.Arithmetic

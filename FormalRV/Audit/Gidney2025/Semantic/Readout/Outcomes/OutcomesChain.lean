@@ -8,25 +8,24 @@ import FormalRV.Shor.EkeraHastad.NonzeroSuccess
 /-!
 # Source-contract and event-window regression checks for Gidney2025
 
-This module holds source-contract and event-window regression checks for Gidney2025; it does not prove the
-final outcome chain. It keeps the actual source bindings (`callees_name_their_units`, `gQftMeasure_binders`,
-`gQftMeasure_given_record`) and the regression that matters: the probability reader reaches the full extent
-of the declared record bands (`first_record_base_below_window`, `probe_eventWidth`; the width itself is
-`TopFramed.t_source_event_width`). It also bounds the reference success mass (`ideal_success_mass_ge_sixth`,
-`ideal_success_mass_ge_eighth`) and derives the analytic parameter bounds from the top precondition
-(`analytic_domain_of_requires`).
+This module holds source-contract and event-window regression checks for Gidney2025; it does not
+prove the final outcome chain. It keeps the actual source bindings (`callees_name_their_units`,
+`gQftMeasure_binders`, `gQftMeasure_given_record`) and the regression that matters: the probability
+reader reaches the full extent of the declared record bands (`first_record_base_below_window`,
+`probe_eventWidth`; the width itself is `TopFramed.t_source_event_width`). It also bounds the
+reference success mass (`ideal_success_mass_ge_sixth`, `ideal_success_mass_ge_eighth`) and derives
+the analytic parameter bounds from the top precondition (`analytic_domain_of_requires`).
 
 ## The event and bit reversal
 
 The event reads the two record words as recorded: no bit reversal is applied to them in
 `TopFramed.t_source_event_iff` and `source_outcome_iff` (finding S14 of
 `docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md`).
-`readout_reverse_eq` is a fact about `gQftMeasure`'s own `ensures`, which puts `wordRev(w, r)` on the data
-wires: that decoder is the finite-width bit reversal. It is not part of the event.
+`readout_reverse_eq` is a fact about `gQftMeasure`'s own `ensures`, which puts `wordRev(w, r)` on
+the data wires: that decoder is the finite-width bit reversal. It is not part of the event.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.OutcomesChain
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -87,12 +86,12 @@ noncomputable def probeCtx : Ctx :=
 /-- The two parsed band extents are 11 and 14; the old reader incorrectly returned 3. -/
 theorem probe_eventWidth (F : Nat) : eventWidth gDefs F probeCtx tPred = 14 := by
   have hb1 : toN (SExpr.evalF gDefs F probeCtx (.add (.var "cb") (.var "mx"))) = 11 := by
-    simp [SExpr.evalF, Ctx.lookupVar, probeCtx, toN, toI] <;> decide
+    simp [SExpr.evalF, Ctx.lookupVar, probeCtx, toN, toI]
   have hb2 : toN (SExpr.evalF gDefs F probeCtx (tBase2.add (.var "my"))) = 14 := by
-    simp [SExpr.evalF, Ctx.lookupVar, probeCtx, tBase2, toN, toI] <;> norm_num <;> decide
+    simp [SExpr.evalF, Ctx.lookupVar, probeCtx, tBase2, toN, toI]; norm_num
   show (tPred.cBands.map (fun b => toN (SExpr.evalF gDefs F probeCtx b.2))).foldl Nat.max 0 = 14
   rw [t_cBands]
-  simp only [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil, hb1, hb2] <;> decide
+  simp only [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil, hb1, hb2]; decide
 
 #verify_clean callees_name_their_units
 #verify_clean callee_ensures_exist
@@ -161,7 +160,7 @@ theorem ideal_success_mass_ge_sixth (F : Nat) (c : Ctx) (v : String → Nat)
         (v "my") (v "mx" - v "my") (v "ehLogD") j k else 0 := by
   obtain ⟨hy, hm, hd, hdb, _⟩ := analytic_domain_of_requires F c v hv hr
   have hw : v "my" + (v "mx" - v "my") = v "mx" := by omega
-  simpa only [hw] using!
+  simpa only [hw] using
     FormalRV.Shor.EkeraHastad.NonzeroSuccess.eh_nonzero_good_event_ge_sixth
       (v "my") (v "mx" - v "my") (v "ehLogD") hy hm hd hdb
 

@@ -4,16 +4,16 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.Hadamards
 /-!
 # Cain–Xu `cosetPrepFromZero` row from the generic coset lemmas
 
-This module states the row of `cosetPrepFromZero` for any name of the offset parameter and any define table
-carrying the shared texts (`CosetLk`), with the define values `prepZeroBody_value`, `cosetP_value` and
-`amp_value`, the spec words (`cosetE`, `cosetQk`, `cosetReq`) and the output column (`coset_Q`, `coset_Qw`);
-GE2021's statements are the instances with the offset named `k`. It then proves Cain–Xu's row from its three
-calls' rows on Cain–Xu's tables: `cx_coset_lk`, the parsed spec's fields (`sCoset_binders`,
-`sCoset_assumes`, `sCoset_ensures`, `sCoset_requires`) and `coset_parsedCall`.
+This module states the row of `cosetPrepFromZero` for any name of the offset parameter and any
+define table carrying the shared texts (`CosetLk`), with the define values `prepZeroBody_value`,
+`cosetP_value` and `amp_value`, the spec words (`cosetE`, `cosetQk`, `cosetReq`) and the output
+column (`coset_Q`, `coset_Qw`); GE2021's statements are the instances with the offset named `k`. It
+then proves Cain–Xu's row from its three calls' rows on Cain–Xu's tables: `cx_coset_lk`, the parsed
+spec's fields (`sCoset_binders`, `sCoset_assumes`, `sCoset_ensures`, `sCoset_requires`) and
+`coset_parsedCall`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `cosetPrepFromZero`'s row, for any name of the offset parameter and any define table
 
@@ -59,7 +59,8 @@ theorem prepZeroBody_value {de : DefEnv} (L : CosetLk de) (F : Nat) (c' : Ctx)
   have s2 := setReg_value de L.set (F + 1) c' _ _ _ _ _ acc bits 0 s1
     (v _ _ ha _) (v _ _ hb _) (evalF_lit_any _ _ _ _)
   exact setReg_value de L.set (F + 2) c' _ _ _ _ _ add (bits + 1) 0 s2
-    (v _ _ hd _) (evalF_add_nat _ _ _ _ _ _ _ (v _ _ hb _) (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _)
+    (v _ _ hd _) (evalF_add_nat _ _ _ _ _ _ _ (v _ _ hb _) (evalF_lit_any _ _ _ _))
+    (evalF_lit_any _ _ _ _)
 
 theorem cosetP_value {de : DefEnv} (L : CosetLk de) (F : Nat) (cc : Ctx)
     {bits reg acc add z : Nat}
@@ -285,7 +286,8 @@ theorem coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
                 GExpr.lit add] MapExpr.idM))) := rfl
     rw [hseq]
     exact toBaseCom_seq aenv venv 0 _ _ _ _ hl₁ (toBaseCom_seq aenv venv 0 _ _ _ _ hl₂ hl₃)
-  · apply block_of_pairActionK sCoset FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 5) dim c _ cosetP _
+  · apply block_of_pairActionK sCoset FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 5) dim c
+      _ cosetP _
       (fun z ↦ prepZeroN bits reg acc add z) _ sCoset_binders sCoset_assumes sCoset_ensures
       (hc.get "dim" dim)
       (fun g z ↦ by

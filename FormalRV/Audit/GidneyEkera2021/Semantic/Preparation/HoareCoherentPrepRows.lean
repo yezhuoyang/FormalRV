@@ -8,8 +8,8 @@ import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoareCoherentPrepRows
 /-!
 # Coherent preparation contracts of the GE2021 source
 
-This module is organised around the coherent preparation contracts of the canonical GE2021 source for
-`cosetPrepFromZero` and `hadamards`, whose rows keep arbitrary spectator amplitudes. It pins the
+This module is organised around the coherent preparation contracts of the canonical GE2021 source
+for `cosetPrepFromZero` and `hadamards`, whose rows keep arbitrary spectator amplitudes. It pins the
 coefficient shape both rows share, `amplitudeOver` (`α(z) * (1/sqrt(2^v))`), and evaluates it as
 `α(z) * (√2/2)^v` (`amplitudeOver_eval`). The sections for the families, the `requires` columns and
 the rows themselves hold no declarations in this module.
@@ -20,8 +20,6 @@ Its declarations that read no program are in
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows
 
@@ -34,7 +32,8 @@ open FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCosetPrep (cosetCom)
 open FormalRV.QParamSpec.BasisCosetReadout (write_bands_commute)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets giqftBg iqr_writeBits_eq_bandOverW)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof
+  (geDefs geGadgets giqftBg iqr_writeBits_eq_bandOverW)
 
 open Matrix
 

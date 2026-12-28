@@ -7,15 +7,15 @@ import Mathlib.GroupTheory.OrderOfElement
 /-!
 # QuantumLib state-vector helpers used by the SQIR translation
 
-This module implements in Lean the QuantumLib helpers that SQIR depends on. It defines the big-endian
-encoding `funbool_to_nat`, the basis states `basis_vector`, `f_to_vec` and `kron_zeros`, the state-vector
-tensor product `kron_vec` with its index maps `kron_vec_high`, `kron_vec_low`, `kron_vec_combine` and
-`kronEquiv`, the unit-norm predicate `Pure_State_Vector`, the overlap probability `probability_of_outcome`,
-and the function update `update`, together with their evaluation, linearity, normalization and
-orthogonality lemmas (for example `f_to_vec_kron_split`, `kron_vec_normSq_sum`,
-`probability_of_outcome_basis` and `Pure_State_Vector_kron`). It also defines the Shor-specific helpers
-`ord` (multiplicative order via `orderOf` in `ZMod N`), `modinv`, `modmult_rev_anc` and the success-probability
-constant `kappa`.
+This module implements in Lean the QuantumLib helpers that SQIR depends on. It defines the
+big-endian encoding `funbool_to_nat`, the basis states `basis_vector`, `f_to_vec` and `kron_zeros`,
+the state-vector tensor product `kron_vec` with its index maps `kron_vec_high`, `kron_vec_low`,
+`kron_vec_combine` and `kronEquiv`, the unit-norm predicate `Pure_State_Vector`, the overlap
+probability `probability_of_outcome`, and the function update `update`, together with their
+evaluation, linearity, normalization and orthogonality lemmas (for example `f_to_vec_kron_split`,
+`kron_vec_normSq_sum`, `probability_of_outcome_basis` and `Pure_State_Vector_kron`). It also defines
+the Shor-specific helpers `ord` (multiplicative order via `orderOf` in `ZMod N`), `modinv`,
+`modmult_rev_anc` and the success-probability constant `kappa`.
 -/
 
 namespace FormalRV.Framework
@@ -305,8 +305,8 @@ theorem kron_vec_of_basis_combine (a b : Nat) (x : Fin (2^a)) (y : Fin (2^b)) :
       · rw [ite_eq_right hL]; ring
     · rw [ite_eq_right hH]; ring
 
-/-- **Bit-vector block split for `funbool_to_nat`** (MSB-first): the first `a` bits are the high part
-    (weight `2^b`), the next `b` bits the low part. -/
+/-- **Bit-vector block split for `funbool_to_nat`** (MSB-first): the first `a` bits are the high
+    part (weight `2^b`), the next `b` bits the low part. -/
 theorem funbool_to_nat_block_split (a b : Nat) (f : Nat → Bool) :
     funbool_to_nat (a + b) f
       = funbool_to_nat a f * 2 ^ b + funbool_to_nat b (fun j => f (a + j)) := by
@@ -317,15 +317,18 @@ theorem funbool_to_nat_block_split (a b : Nat) (f : Nat → Bool) :
       rw [hab]; simp only [funbool_to_nat]; rw [ih, pow_succ]; ring
 
 /-- **Bit-vector tensor split for basis states** (foundational; no QPE dependency).
-    `f_to_vec (a+b) f = kron_vec (f_to_vec a f) (f_to_vec b (f ∘ (a+·)))` — the high `a` bits ⊗ the low `b`
-    bits, matching `kron_vec_combine j k = j·2^b + k`.  The reusable lemma the two-register QFT bridge needs. -/
+    `f_to_vec (a+b) f = kron_vec (f_to_vec a f) (f_to_vec b (f ∘ (a+·)))` — the high `a` bits ⊗ the
+    low `b` bits, matching `kron_vec_combine j k = j·2^b + k`.  The reusable lemma the two-register
+    QFT bridge needs. -/
 theorem f_to_vec_kron_split (a b : Nat) (f : Nat → Bool) :
     f_to_vec (a + b) f = kron_vec (f_to_vec a f) (f_to_vec b (fun j => f (a + j))) := by
   rw [show f_to_vec a f
-        = basis_vector (2 ^ a) (⟨funbool_to_nat a f, funbool_to_nat_lt a f⟩ : Fin (2 ^ a)).val from rfl,
+        = basis_vector (2 ^ a) (⟨funbool_to_nat a f, funbool_to_nat_lt a f⟩ : Fin (2 ^ a)).val
+        from rfl,
       show f_to_vec b (fun j => f (a + j))
         = basis_vector (2 ^ b)
-            (⟨funbool_to_nat b (fun j => f (a + j)), funbool_to_nat_lt b _⟩ : Fin (2 ^ b)).val from rfl,
+            (⟨funbool_to_nat b (fun j => f (a + j)), funbool_to_nat_lt b _⟩ : Fin (2 ^ b)).val
+            from rfl,
       kron_vec_of_basis_combine]
   unfold f_to_vec
   congr 1

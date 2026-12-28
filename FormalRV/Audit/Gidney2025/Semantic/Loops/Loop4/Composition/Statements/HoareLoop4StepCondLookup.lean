@@ -4,15 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 /-!
 # Fourth-loop step: conditional second lookup on the flag record
 
-This module carries the fourth-loop step's conditional second lookup on the flag record, after the add-back
-and the flag readout, through the parsed lookup row on the retained pair-sum marginal. `cond_lookup_branch`
-and `lookup2_after_addback` are the main results; `addback_readout_off` shows that the add-back and readout
-keep the incoming label away from the accumulator and the step's add-back records.
+This module carries the fourth-loop step's conditional second lookup on the flag record, after the
+add-back and the flag readout, through the parsed lookup row on the retained pair-sum marginal.
+`cond_lookup_branch` and `lookup2_after_addback` are the main results; `addback_readout_off` shows
+that the add-back and readout keep the incoming label away from the accumulator and the step's
+add-back records.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -121,7 +120,7 @@ theorem cond_lookup_branch (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
   let sigma1 := recordProj (v "dim") q true sigma
   have he1 : forgetRest (v "dim") rs sigma1 =
       forgetRest (v "dim") rs (∑ x ∈ T, w1 x • outerOf (v "dim") (Fl x) (Gl x)) := by
-    simpa only [List.nil_append, id] using! stage1
+    simpa only [List.nil_append, id] using stage1
   have hpos1 : sigma1.PosSemidef := hpos.mul_mul_conjTranspose_same _
   -- The second lookup's admission cells, disjoint from the retained records.
   let L2 := ppZ v ++ recL2 v
@@ -316,7 +315,7 @@ theorem lookup2_after_addback (F : Nat) (c : Ctx) (v : String → Nat) (h : Layo
     simpa only [I, cf, lf, lg, g, kappa, phase, outLabel, rho, b, f, beta, rv, outputTable,
       C, headCmd, Fintype.sum_prod_type, Matrix.conjTranspose_smul, Matrix.smul_mul,
       Matrix.mul_smul, FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf,
-      forgetRest_smul, smul_smul, mul_assoc] using! hrow
+      forgetRest_smul, smul_smul, mul_assoc] using hrow
   have he : forgetRest (v "dim") rs sigma =
       forgetRest (v "dim") rs (∑ x ∈ (Finset.univ : Finset I),
         cf x • outerOf (v "dim") (lf x) (lg x)) := by

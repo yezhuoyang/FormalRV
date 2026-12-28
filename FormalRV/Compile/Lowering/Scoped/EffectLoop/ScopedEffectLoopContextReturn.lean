@@ -6,9 +6,9 @@ import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopPortReturn
 # Escaping contexts of an effect loop
 
 This module derives both escaping contexts from the same accepted body and canonical loop iterations
-(`context_exports`, `context_exports_placed`, `context_exports_placed_context`). The record family and the
-fixed-size port summary come from exact histories, with caller record and port tracking required only at the
-initial cursor list.
+(`context_exports`, `context_exports_placed`, `context_exports_placed_context`). The record family
+and the fixed-size port summary come from exact histories, with caller record and port tracking
+required only at the initial cursor list.
 -/
 
 namespace FormalRV.Compile.ScopedEffectLoopIterations
@@ -85,10 +85,10 @@ theorem context_exports_placed_context (d : ScopedRecursiveLowering.Lowered cfg 
     positive rounds conditions names ordered inputs nonempty valid floors (fuel := fuel)
   refine ⟨cursors, origin, invariants, steps, ?_, ?_⟩
   · exact ScopedLoopRecordReturn.returned d env binder lo hi offset above cursors
-      (fun i hi ↦ (steps i hi).2.1) exports (by simpa only [origin] using! tracked)
+      (fun i hi ↦ (steps i hi).2.1) exports (by simpa only [origin] using tracked)
   · exact ScopedLoopPortReturn.returned (environment env binder (env.eval lo)) env
       (start gadgets source imports initial) output.after offset.logical above returnDepth lo hi
-      cursors (fun i hi ↦ (steps i hi).2.2) callerPorts (by simpa only [origin] using! portsTracked)
+      cursors (fun i hi ↦ (steps i hi).2.2) callerPorts (by simpa only [origin] using portsTracked)
 
 theorem context_exports_placed (d : ScopedRecursiveLowering.Lowered cfg depth serial
       (start gadgets source imports initial) source output)

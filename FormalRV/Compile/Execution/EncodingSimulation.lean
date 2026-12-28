@@ -4,10 +4,11 @@ import FormalRV.Compile.Code.EncodingIsometry
 /-!
 # Transporting a source execution between logical and encoded spaces
 
-This module transports an entire source execution between logical and encoded Hilbert spaces (`stateMap`).
-The proof preserves branch order, all C/M records, lazy guards, loop expansion and resolved calls
-(`run_natural`, `measured_map`, `sourceLeaf_natural`, `eval_natural`). Its local obligations are Pauli
-intertwiners (`Compatible`, `ProductCompatible`), not assumed source/target channel equalities.
+This module transports an entire source execution between logical and encoded Hilbert spaces
+(`stateMap`). The proof preserves branch order, all C/M records, lazy guards, loop expansion and
+resolved calls (`run_natural`, `measured_map`, `sourceLeaf_natural`, `eval_natural`). Its local
+obligations are Pauli intertwiners (`Compatible`, `ProductCompatible`), not assumed source/target
+channel equalities.
 -/
 
 namespace FormalRV.Compile.EncodingSimulation
@@ -110,8 +111,9 @@ theorem sourceLeaf_natural (logical : OperatorModel L) (physical : OperatorModel
     | none => simp [ExecutionLaws.sourceLeaf, hg, Except.map]
     | some fs =>
         have hi : (physical.product code fs * E = E * logical.product code fs) ∧
-            (E.conjTranspose * physical.product code fs = logical.product code fs * E.conjTranspose) := by
-          simpa [ProductCompatible, hg] using! h
+            (E.conjTranspose * physical.product code fs = logical.product code fs *
+            E.conjTranspose) := by
+          simpa [ProductCompatible, hg] using h
         simp only [ExecutionLaws.sourceLeaf, hg, Instrument.sourceMeasurement,
           Instrument.sourcePlan, Except.map, List.map_map]
         congr 1
@@ -125,8 +127,9 @@ theorem sourceLeaf_natural (logical : OperatorModel L) (physical : OperatorModel
     | none => simp [ExecutionLaws.sourceLeaf, hg, Except.map]
     | some fs =>
         have hi : (physical.product code fs * E = E * logical.product code fs) ∧
-            (E.conjTranspose * physical.product code fs = logical.product code fs * E.conjTranspose) := by
-          simpa [ProductCompatible, hg] using! h
+            (E.conjTranspose * physical.product code fs = logical.product code fs *
+            E.conjTranspose) := by
+          simpa [ProductCompatible, hg] using h
         simp only [ExecutionLaws.sourceLeaf, hg, Instrument.sourceMeasurement,
           Instrument.sourcePlan, Except.map, List.map_map]
         congr 1
@@ -140,8 +143,9 @@ theorem sourceLeaf_natural (logical : OperatorModel L) (physical : OperatorModel
     | none => simp [ExecutionLaws.sourceLeaf, hg, Except.map]
     | some fs =>
         have hi : (physical.product code fs * E = E * logical.product code fs) ∧
-            (E.conjTranspose * physical.product code fs = logical.product code fs * E.conjTranspose) := by
-          simpa [ProductCompatible, hg] using! h
+            (E.conjTranspose * physical.product code fs = logical.product code fs *
+            E.conjTranspose) := by
+          simpa [ProductCompatible, hg] using h
         simp only [ExecutionLaws.sourceLeaf, hg, Except.map, List.map_cons, List.map_nil,
           stateMap]
         congr 3
@@ -170,8 +174,8 @@ theorem eval_natural (logical : OperatorModel L) (physical : OperatorModel P)
     (state : Instrument.State (Matrix L L ℂ)) :
     Instrument.eval (ExecutionLaws.sourceLeaf physical code addressing) gadgets fuel ctx program
         (stateMap E state) =
-      (Instrument.eval (ExecutionLaws.sourceLeaf logical code addressing) gadgets fuel ctx program state).map
-        (List.map (stateMap E)) := by
+      (Instrument.eval (ExecutionLaws.sourceLeaf logical code addressing) gadgets fuel ctx program
+      state).map (List.map (stateMap E)) := by
   rw [← SourceExecution.run_expand, ← SourceExecution.run_expand]
   exact run_natural _ _ E _ (sourceLeaf_natural logical physical code addressing E) _ h state
 

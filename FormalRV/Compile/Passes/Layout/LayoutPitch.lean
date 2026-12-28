@@ -141,7 +141,8 @@ theorem eval_ltE (x y : IdxExpr) :
   split_ifs <;> omega
 
 theorem eval_modHigh (b ha : IdxExpr) :
-    (modHigh b ha).eval σ aenv = if b.eval σ aenv = 0 then ha.eval σ aenv else b.eval σ aenv - 1 := by
+    (modHigh b ha).eval σ aenv = if b.eval σ aenv =
+    0 then ha.eval σ aenv else b.eval σ aenv - 1 := by
   simp only [modHigh, eqBracket, notE, NExpr.eval, eval_ltE]
   by_cases hb : b.eval σ aenv = 0
   · simp [hb]

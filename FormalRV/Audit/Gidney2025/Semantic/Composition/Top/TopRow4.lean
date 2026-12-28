@@ -4,29 +4,28 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Success.TopReadoutGap
 /-!
 # Top row of `gidney2025`: lowering, framed row and outcomes
 
-This module proves the top row `gidney2025` at its lowered program: the lowering (`top_lowering`), the
-framed row whose `ensures` has both rails zero (`top_row`), the `outcomes` column as a bound on the
-explicit record distribution (`top_outcomes_iff`), and that column under the paper's Assumption 2
-(`top_outcomes_of_assumption2`). The `_of` forms (`top_state_of`, `top_ensures_of`) state the same for
-any approximate modexp with the start invariant.
+This module proves the top row `gidney2025` at its lowered program: the lowering (`top_lowering`),
+the framed row whose `ensures` has both rails zero (`top_row`), the `outcomes` column as a bound on
+the explicit record distribution (`top_outcomes_iff`), and that column under the paper's Assumption
+2 (`top_outcomes_of_assumption2`). The `_of` forms (`top_state_of`, `top_ensures_of`) state the same
+for any approximate modexp with the start invariant.
 
 ## Hypotheses
 
 The hypotheses of `top_outcomes_of_assumption2` besides the parsed `requires`, each by name:
 
-* `Assumption2 u`: the paper's Assumption 2 (main.tex l.785-792) on the instance's ideal masked state
-  read by the exact Fourier transform; the paper does not prove it, and neither does this audit;
+* `Assumption2 u`: the paper's Assumption 2 (main.tex l.785-792) on the instance's ideal masked
+  state read by the exact Fourier transform; the paper does not prove it, and neither does this
+  audit;
 * `SuccessMargin u`: a numeric inequality on the instance's parameters (the three losses fit under
   `√((1 − S)/6) − √(1/8)`), proved at the RSA-2048 point (`PaperPointEndToEnd`).
 
-The readout gap of theorem T7 of finding S2 (`ReadoutGap u`, the program's banded readout against the
-exact transform) is no hypothesis: `TopReadoutGap.readoutGap_of_top` proves it from the parsed
+The readout gap of theorem T7 of finding S2 (`ReadoutGap u`, the program's banded readout against
+the exact transform) is no hypothesis: `TopReadoutGap.readoutGap_of_top` proves it from the parsed
 `requires`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -165,8 +164,8 @@ theorem top_outcomes_iff (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
     (analytic_top _ c u hu hr).1
 
 /-- **T9.** Under the paper's Assumption 2 on the instance's ideal masked state
-(`Assumption2 u`) and the instance's margin (`SuccessMargin u`), the parsed `outcomes` column of `gidney2025` holds at the
-lowered program: the program's good-pair mass is at least `1/8`
+(`Assumption2 u`) and the instance's margin (`SuccessMargin u`), the parsed `outcomes` column of
+`gidney2025` holds at the lowered program: the program's good-pair mass is at least `1/8`
 (`TopAssumption2.progMass_ge_eighth_of_assumption2`, with T1-T6 of the S2 repair and the readout
 gap of T7, `TopReadoutGap.readoutGap_of_top`). -/
 theorem top_outcomes_of_assumption2 (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)

@@ -5,10 +5,11 @@ import FormalRV.Compile.Execution.Dynamic.DynamicReplayProducer
 /-!
 # Sequence replay with placed allocation readiness
 
-Sequence replay propagates readiness of the actual placed allocation bands. This module is the common proof
-for nested-region callers and unrelocated root continuations: `leaf_ready` and `ready` carry readiness through
-a leaf and a lowered sequence, `leaf_matched` matches a leaf, and `replay` builds the sequence replay. Neither
-intermediate readiness nor the resulting replay is supplied by the caller.
+Sequence replay propagates readiness of the actual placed allocation bands. This module is the
+common proof for nested-region callers and unrelocated root continuations: `leaf_ready` and `ready`
+carry readiness through a leaf and a lowered sequence, `leaf_matched` matches a leaf, and `replay`
+builds the sequence replay. Neither intermediate readiness nor the resulting replay is supplied by
+the caller.
 -/
 
 namespace FormalRV.Compile.PlacedSequenceReplay
@@ -32,11 +33,11 @@ theorem leaf_ready (result : ScopedLeafEmission.Result cfg caller position sourc
     · apply Or.inr
       simpa only [OriginAllocationLedger.move, fresh, ↓reduceIte,
         FormalRV.QParamQEC.Syntax.Band.at, Environment.eval,
-        nexpr_eval] using! valid.room b hb
+        nexpr_eval] using valid.room b hb
     · apply Or.inl
       simpa only [OriginAllocationLedger.move, fresh, ↓reduceIte,
         FormalRV.QParamQEC.Syntax.Band.at, Environment.eval,
-        nexpr_eval] using! valid.room a ha
+        nexpr_eval] using valid.room a ha
     · exact valid.separated a ha b hb different
   · intro r member
     rcases List.mem_cons.mp member with rfl | member
@@ -73,18 +74,18 @@ theorem leaf_matched (result : ScopedLeafEmission.Result cfg before.position.bin
       refine ⟨trivial, PlacedMeasurementReplay.matched result valid resources ready
         data positive rounds ?_⟩
       obtain ⟨index, operation⟩ := result.surgery_op
-      simpa only [operation, ScopedLeafReplay.Conditions] using! conditions
+      simpa only [operation, ScopedLeafReplay.Conditions] using conditions
   | meas qubit destination =>
       refine ⟨trivial, PlacedMeasurementReplay.ordinary result valid resources ready
         data positive rounds ?_⟩
       obtain ⟨index, operation⟩ := (ScopedMeasurementReplay.asPauli result).surgery_op
       change result.op = .measure _ _ _ at operation
-      simpa only [operation, ScopedLeafReplay.Conditions] using! conditions
+      simpa only [operation, ScopedLeafReplay.Conditions] using conditions
   | frameP factors => exact ⟨trivial, ScopedFrameReplay.frame result valid positive⟩
   | ppmRot negative factors exponent magic ancLo ancHi bitLo bitHi =>
       refine ⟨trivial, ScopedRotationReplay.matched result valid positive rounds ?_⟩
       cases operation : result.op <;> try trivial
-      simpa only [ScopedLeafReplay.Conditions, operation] using! conditions
+      simpa only [ScopedLeafReplay.Conditions, operation] using conditions
   | cond site body => exact False.elim (ScopedLeafReplay.source_leaf result plain)
   | _ => simp [ScopedLeafLowering.leaf] at accepted
 
@@ -138,7 +139,7 @@ noncomputable def replay (d : Lowered cfg depth before source output) (cursors :
           exact ScopedResourceContext.sequence a (resources initial original) above)
         (ready a allocation fresh) conditions.2
       simpa only [ScopedSequenceRecords.Lowered.tree, ScopedSequenceRecords.Lowered.execute,
-        List.map_map, Function.comp_def] using!
+        List.map_map, Function.comp_def] using
         TargetContinuation.source_sequence middle finalContext
 
 #verify_clean leaf_ready

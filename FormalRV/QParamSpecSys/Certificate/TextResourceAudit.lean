@@ -4,8 +4,8 @@ import FormalRV.QParamSpecSys.Certificate.ScheduledResources
 /-!
 # Exact resource observations of an admitted text program
 
-This module gives exact observations of an admitted text program. An external simulator supplies no proof
-premise: the peak comes from the canonical lifetime ledger and completion (`completionNs`,
+This module gives exact observations of an admitted text program. An external simulator supplies no
+proof premise: the peak comes from the canonical lifetime ledger and completion (`completionNs`,
 `completion_le_iff`) from every materialized operation. `Matches`, `ScheduledMatches` and
 `ScheduledCertificate` relate observed values to a certificate (`matches_bounds`,
 `matches_least_horizon`, `scheduled_matches_bounds`), and `durationFloor` and `openingFloor` give
@@ -19,7 +19,8 @@ open FormalRV.System.SysProg FormalRV.QParamSys.Parser
 
 /-- The same authored contracts over the existing indexed scheduling certificate. This changes
 only the admitted event order; no new lifetime, protocol, cost, or service checker is introduced. -/
-structure ScheduledCertificate (machineFields specFields : List (String × Nat)) (file : SysFile) where
+structure ScheduledCertificate (machineFields specFields : List (String × Nat))
+    (file : SysFile) where
   timing : SysParams
   supply : MachineContract.Supply
   factories : List VerifiedResources.FactoryFootprint
@@ -31,7 +32,8 @@ structure ScheduledCertificate (machineFields specFields : List (String × Nat))
   execution : ScheduledResources.FileCertificate timing supply factories file
   accepted : budget.check execution.region = true
 
-/-- Latest physical completion, including a timestamped zero-duration release; empty traces end at 0. -/
+/-- Latest physical completion, including a timestamped zero-duration release; empty traces end
+at 0. -/
 def completionNs (timing : SysParams) (env : String → Nat) : List SysOp → Nat
   | [] => 0
   | op :: ops => max (op.startAt.toNs env + opHoldNsAt timing env op.kind)
@@ -44,7 +46,7 @@ theorem completion_le_iff (timing : SysParams) (env : String → Nat)
   induction ops with
   | nil => simp [completionNs, MachineContract.traceWindows]
   | cons op ops ih =>
-    simpa [completionNs, MachineContract.traceWindows, max_le_iff] using!
+    simpa [completionNs, MachineContract.traceWindows, max_le_iff] using
       and_congr Iff.rfl ih
 
 /-- Concrete numbers independently checked against the same canonical certificate. -/
@@ -175,11 +177,12 @@ theorem openingFloor_retiming {env : String → Nat} {original candidate : List 
     (Lifetimes.allocationKeys env op ++ Lifetimes.workspaceKeys env op).length)
   have fold : ∀ ops : List SysOp, openingFloor env ops =
       ((ops.map fun op ↦
-        (Lifetimes.allocationKeys env op ++ Lifetimes.workspaceKeys env op).length).foldr max 0) := by
+        (Lifetimes.allocationKeys env op ++ Lifetimes.workspaceKeys env op).length).foldr max
+          0) := by
     intro ops
     induction ops with
     | nil => rfl
-    | cons op ops ih => simpa [openingFloor] using! congrArg (max _) ih
+    | cons op ops ih => simpa [openingFloor] using congrArg (max _) ih
   simp only [List.map_map, Lifetimes.allocationKeys, Lifetimes.workspaceKeys] at hm
   rw [fold original, fold candidate]
   exact (List.Perm.foldr_op_eq (op := max) hm).symm

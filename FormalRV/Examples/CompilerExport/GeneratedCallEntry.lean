@@ -16,8 +16,6 @@ open CallReturnFixture (source target)
 open CallReturnCorrect (env context before after)
 
 set_option Elab.async false
-set_option maxRecDepth 30000
-set_option maxHeartbeats 2000000
 
 def cfg : LocalLowering.Config := { code := CallReturnCorrect.code }
 def offset : ProgramRelocation.Offsets := ⟨.lit 0, .lit 0, .lit 0, .lit 0⟩
@@ -72,7 +70,7 @@ theorem prefix_valid (n : Nat) : ScopedSparseReplay.Invariant cfg offset 0 (env 
 
 theorem prefix_floors (n : Nat) : ScopedResourceContext.Invariant cfg (env n) offset
     compiledPrefix.1.after (before n) := by
-  simpa only [prefix_cursor] using!
+  simpa only [prefix_cursor] using
     ScopedResourceContext.sequence compiledPrefix.2 (initial_floors n) 0
 
 #verify_clean prefix_floors

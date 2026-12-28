@@ -24,7 +24,6 @@ The error is zero because DJ is Clifford.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Examples.DJ.GroundEndpoint
 

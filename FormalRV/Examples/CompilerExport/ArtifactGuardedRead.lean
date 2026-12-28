@@ -18,9 +18,9 @@ open FormalRV.QParamQEC.Syntax
 
 set_option Elab.async false
 set_option maxRecDepth 20000
-set_option maxHeartbeats 8000000
 
-artifact_text_def sourceBytes from "compiler/test/fixtures/translation/ArtifactGuardedOverwrite.qppm"
+artifact_text_def sourceBytes
+  from "compiler/test/fixtures/translation/ArtifactGuardedOverwrite.qppm"
 artifact_text_def targetBytes from "compiler/test/fixtures/translation/ArtifactGuardedOverwrite.qec"
 
 theorem source_read : ArtifactRead.source sourceBytes = some Parsed.GuardedOverwrite.source := by
@@ -40,8 +40,8 @@ theorem trailing_selector_refused :
     ArtifactRead.readSelectors 8 0 "c[0,2),".toList = none := rfl
 
 theorem missing_selector_refused :
-    ArtifactRead.readTargetBlock 10 0 0 [] [(0, "when :".toList), (2, "alloc ancilla[0,1)".toList)] =
-      none := rfl
+    ArtifactRead.readTargetBlock 10 0 0 []
+    [(0, "when :".toList), (2, "alloc ancilla[0,1)".toList)] = none := rfl
 
 theorem empty_guard_refused :
     ArtifactRead.readTargetBlock 10 0 0 [] [(0, "when c[0,2):".toList)] = none := rfl

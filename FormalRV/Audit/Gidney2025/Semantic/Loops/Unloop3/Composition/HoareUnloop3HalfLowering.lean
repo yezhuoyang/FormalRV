@@ -13,8 +13,6 @@ The fixup slot.  The step reads `c[cb + rOff]` with its own `cb`; the halves pas
 `recBase + (W3a-2)*W3b` for HalfA and the forward trip's `recBase + (j-2)*W3b + k` for HalfB. -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3HalfLowering
 
@@ -135,7 +133,7 @@ theorem trip_rOff_true (v : String → Nat) (k2 : Nat) :
 theorem trip_ne (v : String → Nat) (high : Bool) (k2 : Nat) (s : String) (h1 : s ≠ "j")
     (h2 : s ≠ "k") (h3 : s ≠ "tOff") (h4 : s ≠ "rOff") (h5 : s ≠ "cb") :
     trip v high k2 s = v s := by
-  simp [trip, h1, h2, h3, h4, h5]
+  simp [trip]
 
 /-- the trip's step command -/
 noncomputable def stepCmd (v : String → Nat) (high : Bool) (aenv : ArrEnv) (tb : Nat → Nat)
@@ -155,8 +153,8 @@ theorem trip_args (v : String → Nat) (high : Bool) (k2 : Nat) (env : VarEnv) (
       HoareUnloop3StepLowering.params.map (trip v high k2) := by
   cases high <;>
     simp [stepArgs, jG, kG, tOffA, tOffB, rOffA, rOffB, cbG, widthG, lkG, relG, pow2wG,
-      substitution, params, paramsA, paramsB, HoareUnloop3StepLowering.params, FormalRV.Symbolic.NExpr.subst,
-      nexpr_eval, trip, bandWidth]
+      substitution, params, paramsA, paramsB, HoareUnloop3StepLowering.params,
+      FormalRV.Symbolic.NExpr.subst, nexpr_eval, trip, bandWidth]
 
 /-- the step call is ground once elaborated: the certificate the environment move needs -/
 theorem step_ground (high : Bool) : groundAfter gGadgets 37 (stepCall high) = true := by

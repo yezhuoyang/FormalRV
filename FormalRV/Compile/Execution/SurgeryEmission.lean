@@ -4,10 +4,11 @@ import FormalRV.Compile.Execution.Dynamic.DynamicFileScope
 /-!
 # The R1 measurement template
 
-This module states the eight-instruction R1 measurement template (`emit`) before arithmetic printing, and
-proves `checked`: it passes the measurement check for arbitrary code parameters, target operands and
-allocation bases, with `final_pair` and `fresh_pair` for its final record pair. Parent extraction uses its
-exact distinct-parent demand; the allocator may reserve a larger operand-count envelope.
+This module states the eight-instruction R1 measurement template (`emit`) before arithmetic
+printing, and proves `checked`: it passes the measurement check for arbitrary code parameters,
+target operands and allocation bases, with `final_pair` and `fresh_pair` for its final record pair.
+Parent extraction uses its exact distinct-parent demand; the allocator may reserve a larger
+operand-count envelope.
 -/
 
 namespace FormalRV.Compile.SurgeryEmission

@@ -5,10 +5,11 @@ import FormalRV.Compile.Lowering.Walk.Loop.LoopBinderContext
 /-!
 # Iteration-room inequalities for loop-body slots
 
-This module derives all four iteration-room inequalities from the envelopes produced by accepted body
-lowering: `index`, `start` and `finish` position the resource counters of an iteration, and `index_eval`,
-`step` and `room` prove the slot arithmetic. These operations position resource counters only; relocating the
-body instructions and its port and record exports remains a separate obligation.
+This module derives all four iteration-room inequalities from the envelopes produced by accepted
+body lowering: `index`, `start` and `finish` position the resource counters of an iteration, and
+`index_eval`, `step` and `room` prove the slot arithmetic. These operations position resource
+counters only; relocating the body instructions and its port and record exports remains a separate
+obligation.
 -/
 
 namespace FormalRV.Compile.LoopBodySlots

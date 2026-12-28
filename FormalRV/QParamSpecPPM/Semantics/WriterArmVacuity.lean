@@ -4,11 +4,12 @@ import FormalRV.QParamSpec.Basis.ForgetBasis
 /-!
 # A program that annihilates the state satisfies the writer arm
 
-This module shows that `specTriple`'s writer arm is satisfied by a program that maps every state to zero,
-and that an out-of-range record wire produces such a program. A measurement at a wire outside the
-register is the zero channel (`meas_out_of_range_is_zero`, `useq_meas_out_of_range_is_zero`), the zero
-state satisfies every writer (`satisfiesWriter_zero`), and so `specTriple_holds_of_zero_channel`. The
-other arm does not have this hole: `satisfiesKetStab_zero_is_false`.
+This module shows that `specTriple`'s writer arm is satisfied by a program that maps every state to
+zero, and that an out-of-range record wire produces such a program. A measurement at a wire outside
+the register is the zero channel (`meas_out_of_range_is_zero`, `useq_meas_out_of_range_is_zero`),
+the zero state satisfies every writer (`satisfiesWriter_zero`), and so
+`specTriple_holds_of_zero_channel`. The other arm does not have this hole:
+`satisfiesKetStab_zero_is_false`.
 
 ## The chain
 
@@ -23,8 +24,8 @@ writer-arm row is weaker evidence than it looks.
 ## Which arm is affected
 
 `specTriple` dispatches on `Assertion.asWriter`. A bare band writer, such as DJ's
-`|0⟩_q[0,n) ⊗ |−⟩_q[n]`, goes to `satisfiesWriter` and passes on the zero channel. Any other ket goes
-to `satisfiesKetStab`, an equality of forgotten states, which `0` refutes against any non-zero
+`|0⟩_q[0,n) ⊗ |−⟩_q[n]`, goes to `satisfiesWriter` and passes on the zero channel. Any other ket
+goes to `satisfiesKetStab`, an equality of forgotten states, which `0` refutes against any non-zero
 target: §2b when the ket names every wire, §2c by trace when it does not.
 
 ## Where the zero channel comes from
@@ -56,8 +57,8 @@ Both branches die, not one.  `Com.meas` weights its two continuations by `proj k
 and `c_eval_zero` finishes it.  A reader expecting "the outcome-1 branch is dropped" would get the
 wrong picture: nothing survives. -/
 
-theorem meas_out_of_range_is_zero {dim k : Nat} (h : dim ≤ k) (a b : BaseCom dim) (ρ : DensityMat dim) :
-    c_eval (Com.meas k a b) ρ = 0 := by
+theorem meas_out_of_range_is_zero {dim k : Nat} (h : dim ≤ k) (a b : BaseCom dim)
+    (ρ : DensityMat dim) : c_eval (Com.meas k a b) ρ = 0 := by
   have h0 : BaseUCom.proj k dim false = 0 := pad_u_ill_typed _ h
   have h1 : BaseUCom.proj k dim true = 0 := pad_u_ill_typed _ h
   show c_eval a _ + c_eval b _ = 0
@@ -66,8 +67,8 @@ theorem meas_out_of_range_is_zero {dim k : Nat} (h : dim ≤ k) (a b : BaseCom d
 
 /-- …and it poisons everything sequenced after it: `useq a b` runs `b` on `a`'s output, so a `b`
 that is identically zero makes the composite identically zero whatever `a` did. -/
-theorem useq_zero_right {dim : Nat} (a b : BaseCom dim) (hb : ∀ ρ, c_eval b ρ = 0) (ρ : DensityMat dim) :
-    c_eval (Com.useq a b) ρ = 0 := hb _
+theorem useq_zero_right {dim : Nat} (a b : BaseCom dim) (hb : ∀ ρ, c_eval b ρ = 0)
+    (ρ : DensityMat dim) : c_eval (Com.useq a b) ρ = 0 := hb _
 
 /-- The packaged form: a program whose last component measures out of range is the zero channel,
 whatever precedes it.  This is the shape a readout loop has — the `when c[k]:` is the final

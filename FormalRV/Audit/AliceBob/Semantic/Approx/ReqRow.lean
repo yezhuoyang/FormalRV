@@ -6,28 +6,26 @@ import FormalRV.Verifier.ProofGate
 # The `abApproxModexp` row as parsed
 
 This module parses the row of `abApproxModexp` as `abarow` and compares it with Gidney2025's parsed
-`gApproxModexp` row `arow` (`Composition/ApproxModexp/ApproxReq`). The binders, the `given`, `assumes`
-and `ensures` columns and the `outcomes` of the two rows are the same (`abarow_binders`, `abarow_given`,
-`abarow_assumes`, `abarow_ensures`, `abarow_outcomes`), so the columns are Gidney2025's families `famIn`
-and `famOut` (`abarow_assumes_fam`, `abarow_ensures_fam`).
+`gApproxModexp` row `arow` (`Composition/ApproxModexp/ApproxReq`). The binders, the `given`,
+`assumes` and `ensures` columns and the `outcomes` of the two rows are the same (`abarow_binders`,
+`abarow_given`, `abarow_assumes`, `abarow_ensures`, `abarow_outcomes`), so the columns are
+Gidney2025's families `famIn` and `famOut` (`abarow_assumes_fam`, `abarow_ensures_fam`).
 
-The `requires` has 49 clauses, as `gApproxModexp`'s has (`abarow_nconj`, Gidney2025's `nconj_a`), and 47
-of them are `gApproxModexp`'s clauses at the same positions (`abarow_conj`). Clause 15 is
-`W3a*w3 ≤ cl + 1` where `gApproxModexp` has `W3a*w3 ≤ cl` (`abarow_conj15`, `arow_conj15`), and clause 20
-is `ell ≤ W4*w4` where `gApproxModexp` has `ell + 1 ≤ W4*w4` (`abarow_conj20`, `arow_conj20`). Both are
-weaker, so `gApproxModexp`'s `requires` gives this row's at every context that binds the names to numbers
-(`abarow_of_arow`).
+The `requires` has 49 clauses, as `gApproxModexp`'s has (`abarow_nconj`, Gidney2025's `nconj_a`),
+and 47 of them are `gApproxModexp`'s clauses at the same positions (`abarow_conj`). Clause 15 is
+`W3a*w3 ≤ cl + 1` where `gApproxModexp` has `W3a*w3 ≤ cl` (`abarow_conj15`, `arow_conj15`), and
+clause 20 is `ell ≤ W4*w4` where `gApproxModexp` has `ell + 1 ≤ W4*w4` (`abarow_conj20`,
+`arow_conj20`). Both are weaker, so `gApproxModexp`'s `requires` gives this row's at every context
+that binds the names to numbers (`abarow_of_arow`).
 
-The module also reads each clause of the callee `abPrimes` off this row's `requires`: clause `j` of the
-`abPrimes` row's `requires` (`Primes.abprow`, parsed in `Primes/Row`), other than the record-width
-clause 38, is clause `primesSrc j` of `abarow.requires` (`abprow_conj_abarow`), and clause 38 bounds the
-loop's records by `recBase` (`abprow_conj38`). `ReqNum` reads the row's `requires` as numbers and
-`ReqCall` derives the callees' `requires` from it.
+The module also reads each clause of the callee `abPrimes` off this row's `requires`: clause `j` of
+the `abPrimes` row's `requires` (`Primes.abprow`, parsed in `Primes/Row`), other than the
+record-width clause 38, is clause `primesSrc j` of `abarow.requires` (`abprow_conj_abarow`), and
+clause 38 bounds the loop's records by `recBase` (`abprow_conj38`). `ReqNum` reads the row's
+`requires` as numbers and `ReqCall` derives the callees' `requires` from it.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Approx
 
@@ -103,7 +101,8 @@ theorem abarow_nconj : nconj abarow.requires = 49 := rfl
 
 /-- a clause of `gApproxModexp`'s `requires` other than the two holds under this row's `requires` -/
 theorem arow_clause (F : Nat) (c : Ctx) (h : SProp'.holds gDefs F c abarow.requires) (n : Nat)
-    (hn : n < 49) (h15 : n ≠ 15) (h20 : n ≠ 20) : SProp'.holds gDefs F c (conj n arow.requires) := by
+    (hn : n < 49) (h15 : n ≠ 15) (h20 : n ≠ 20) :
+    SProp'.holds gDefs F c (conj n arow.requires) := by
   rw [← abarow_conj n hn h15 h20]
   exact holds_conj _ _ _ n _ h
 

@@ -3,13 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Requires.OnePrimeCallR
 /-!
 # Call `requires` of the third loop at every reading
 
-This module derives the third loop's `requires` at its call context `ctx3` and at every reading from the
-unit's `requires` (`req3`).
+This module derives the third loop's `requires` at its call context `ctx3` and at every reading from
+the unit's `requires` (`req3`).
 -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -43,8 +42,8 @@ theorem at_of_arrs {TB : Tables} {c d : Ctx} (h : TB.At c) (e : d.arrs = c.arrs)
 theorem lookupVar_rbase (c : Ctx) (r : Nat) (s : String) :
     ({ c with rbase := r } : Ctx).lookupVar s = c.lookupVar s := rfl
 
-theorem w3v_ne (TB : Tables) (v : String → Nat) (s : String) (h : s ∉ ["modulus", "tOff", "recBase", "cb"]) :
-    w3v TB v s = v s := by
+theorem w3v_ne (TB : Tables) (v : String → Nat) (s : String)
+    (h : s ∉ ["modulus", "tOff", "recBase", "cb"]) : w3v TB v s = v s := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
   unfold w3v
   split <;> simp_all
@@ -57,8 +56,8 @@ def ctx3b (TB : Tables) (c : Ctx) (v : String → Nat) : Ctx :=
 /-- the third loop's call context: its records read from `top` -/
 def ctx3 (TB : Tables) (c : Ctx) (v : String → Nat) : Ctx := { ctx3b TB c v with rbase := v "top" }
 
-theorem ctx3_values (TB : Tables) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ)) :
-    ∀ s, (ctx3 TB c v).lookupVar s = (w3v TB v s : ℂ) := by
+theorem ctx3_values (TB : Tables) (c : Ctx) (v : String → Nat)
+    (hv : ∀ s, c.lookupVar s = (v s : ℂ)) : ∀ s, (ctx3 TB c v).lookupVar s = (w3v TB v s : ℂ) := by
   intro s
   unfold ctx3
   rw [lookupVar_rbase]
@@ -75,7 +74,8 @@ theorem ctx3_values (TB : Tables) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.
         · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4,
             w3v_ne TB v s (by simp; exact ⟨Ne.symm h4, Ne.symm h3, Ne.symm h2, Ne.symm h1⟩)]
 
-theorem ctx3_recBase (TB : Tables) (c : Ctx) (v : String → Nat) : (ctx3 TB c v).recBase = w3v TB v "top" := rfl
+theorem ctx3_recBase (TB : Tables) (c : Ctx) (v : String → Nat) :
+    (ctx3 TB c v).recBase = w3v TB v "top" := rfl
 
 section loop3
 variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String → Nat)
@@ -144,7 +144,8 @@ theorem req3 : SProp'.holds HoareLoop3Coherent.l3Defs FL
   have e1 : Symbolic.Env.update (w3v TB v) "rec" k "cb" = cb3 v := rfl
   have e2 : Symbolic.Env.update (w3v TB v) "rec" k "recBase" = rb v := rfl
   have e3 : Symbolic.Env.update (w3v TB v) "rec" k "modulus" = TB.pr (v "i") := rfl
-  have e4 : Symbolic.Env.update (w3v TB v) "rec" k "tOff" = v "i" * v "primeStride" + v "offL3c" := rfl
+  have e4 : Symbolic.Env.update (w3v TB v) "rec" k "tOff" = v "i" * v "primeStride" + v "offL3c" :=
+    rfl
   unfold HoareLoop3Coherent.draft
   simp only [SProp'.holds]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
@@ -153,9 +154,9 @@ theorem req3 : SProp'.holds HoareLoop3Coherent.l3Defs FL
     | (apply holds_le <;> valnx hvv, hw, hpA
        all_goals first | omega | (simp only [e1, e2, e3, HoareLoop3Coherent.spanN] at *; omega))
     | (apply holds_lt <;> valnx hvv, hw, hpA
-       all_goals first | omega | (simp only [e1, e2, e3, HoareLoop3Coherent.spanN] at *; omega))
+       omega)
     | (apply holds_eq <;> valnx hvv, hw, hpA
-       all_goals first | rfl | omega)
+       rfl)
 
 end loop3
 

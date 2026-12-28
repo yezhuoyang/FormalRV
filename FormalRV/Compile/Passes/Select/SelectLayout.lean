@@ -240,14 +240,14 @@ theorem selectL_sound_rules :
       · cases h
       · rename_i hv
         obtain ⟨b', hb, rfl⟩ := Option.map_eq_some_iff.mp h
-        exact .forRange (by simpa using! hv) (selectL_sound_rules _ δ b b' hb)
+        exact .forRange (by simpa using hv) (selectL_sound_rules _ δ b b' hb)
   | bs, δ, .forRangeDown w hi b, v, h => by
       simp only [selectL] at h
       split at h
       · cases h
       · rename_i hv
         obtain ⟨b', hb, rfl⟩ := Option.map_eq_some_iff.mp h
-        exact .forRangeDown (by simpa using! hv) (selectL_sound_rules _ δ b b' hb)
+        exact .forRangeDown (by simpa using hv) (selectL_sound_rules _ δ b b' hb)
   | bs, δ, .ite p a b, v, h => by
       simp only [selectL, Option.bind_eq_bind, Option.pure_def, Option.bind_eq_some_iff,
         Option.some.injEq] at h
@@ -307,7 +307,7 @@ theorem rules_selectL {bs : Binders} {δ : GExpr} {p : QParamPPMAST} {v : VProg}
         | frameP ps => exact absurd rfl (hnf ps)
         | _ => rfl
       rw [hc, ih]; rfl
-  | embed _ ih => simpa [selectL] using! ih
+  | embed _ ih => simpa [selectL] using ih
   | call ha => simp [selectL, ha]
   | measP hops => simp [selectL, hops]
   | frameP hops => simp [selectL, hops]
@@ -446,7 +446,8 @@ noncomputable def vLeafL : VLeafAlgebra (Density logicalWidth) := fun ctx l s �
       | none => .error .unsupportedLeaf
       | some target =>
           let U := FormalRV.PauliRotation.rotOf
-            (FormalRV.Compile.RotationPrimitive.angle ng (ctx.eval exp)) (product logicalWidth target)
+            (FormalRV.Compile.RotationPrimitive.angle ng (ctx.eval exp))
+            (product logicalWidth target)
           .ok [{ s with quantum := U * s.quantum * U.conjTranspose }]
   | .prepare sp slot =>
       match CanonicalPreparation.carrier dataCapacity logicalWidth sp (ctx.eval slot) with
@@ -641,7 +642,7 @@ theorem famsCall_sound (μ : String → Mode) (gs : PPMGadgetEnv) :
       intro pg hpg hlen
       have h' : famsBody L sel N dc (famsCall L sel N dc μ gs n) (μ g) [] (μ g).base
           (vctx.calledP pg.params args δ) pg.body = true := by
-        simpa [famsCall, hpg, hlen] using! h
+        simpa [famsCall, hpg, hlen] using h
       exact famsBody_sound L sel N dc (famsCall_sound μ gs n) _ _ _ _ _ h'
 
 /-- **The decider is sound.** -/
@@ -658,7 +659,8 @@ end Obligation
 /-- The source and VQEC contexts agree: same scalars and tables, and, outside a free unit, the
 source placement is the shift by the data base. -/
 def AgreeL (π : Mode) (ctx : Context) (vctx : VContext) (δ : GExpr) : Prop :=
-  vctx.env = ctx.env ∧ vctx.aenv = ctx.aenv ∧ (π ≠ .free → ∀ i, ctx.place i = some (vctx.eval δ + i))
+  vctx.env = ctx.env ∧ vctx.aenv = ctx.aenv ∧
+    (π ≠ .free → ∀ i, ctx.place i = some (vctx.eval δ + i))
 
 theorem eval_free_w {ctx : Context} {vctx : VContext} (he : vctx.env = ctx.env)
     (ha : vctx.aenv = ctx.aenv) {e : GExpr} (hf : free e = true) : vctx.eval e = ctx.index e := by
@@ -963,8 +965,8 @@ theorem find_selectedL {gs : PPMGadgetEnv} {vgs : List VGadget}
       by_cases hm : g.name = nm
       · right
         exact ⟨g, vg, by simp [List.find?, hm], by simp [List.find?, hn, hm], hm, hn, hp, hf, hb⟩
-      · have h1 : (g.name == nm) = false := by simpa using! hm
-        have h2 : (vg.name == nm) = false := by simpa [hn] using! hm
+      · have h1 : (g.name == nm) = false := by simpa using hm
+        have h2 : (vg.name == nm) = false := by simpa [hn] using hm
         simp only [List.find?, h1, h2]
         exact ih
 
@@ -1051,7 +1053,7 @@ theorem PLayout.wfB_sound {N : PLayout} (h : N.wfB = true) : N.WF := by
   simp only [PLayout.wfB, Bool.and_eq_true, Bool.not_eq_true', List.isEmpty_eq_false_iff,
     decide_eq_true_eq, List.all_eq_true] at h
   obtain ⟨⟨⟨hne, hc⟩, hnd⟩, hk⟩ := h
-  exact ⟨hne, PLayout.contigB_sound 0 N hc, hnd, fun nf hm ↦ by simpa using! hk nf hm⟩
+  exact ⟨hne, PLayout.contigB_sound 0 N hc, hnd, fun nf hm ↦ by simpa using hk nf hm⟩
 
 /-- A symbolic layout is well-formed at a parameter point when its value there is. -/
 def FamLayout.WFAt (L : FamLayout) (env : VarEnv) (aenv : ArrEnv) : Prop := (L.at env aenv).WF
@@ -1099,7 +1101,7 @@ theorem PLayout.lookup_mem {N : PLayout} {F : String} {nf : PFam} (h : N.lookup 
     nf ∈ N ∧ nf.fam = F := by
   refine ⟨List.mem_of_find?_eq_some h, ?_⟩
   have := List.find?_some h
-  simpa using! this
+  simpa using this
 
 theorem PLayout.selectN_eq {s : Nat} {N : PLayout} (hc : PLayout.Contig s N) {nf : PFam}
     (hm : nf ∈ N) {w : Nat} (h1 : nf.lo ≤ w) (h2 : w < nf.hi) : N.selectN w = some nf := by
@@ -1119,7 +1121,8 @@ on every wire `F` holds. -/
 theorem placed_eq_global {s : Nat} {N : PLayout} (hc : PLayout.Contig s N) {F : String}
     {nf : PFam} (hF : N.lookup F = some nf) {w : Nat} (h1 : nf.lo ≤ w) (h2 : w < nf.hi) :
     N.placedAddr F w = N.globalAddr w := by
-  simp [PLayout.placedAddr, PLayout.globalAddr, hF, PLayout.selectN_eq hc (PLayout.lookup_mem hF).1 h1 h2]
+  simp [PLayout.placedAddr, PLayout.globalAddr, hF,
+    PLayout.selectN_eq hc (PLayout.lookup_mem hF).1 h1 h2]
 
 /-- The footprint form: if every site satisfies `δ + fp ⊆ [LO_F, HI_F)`, the placed map equals
 the global map on every wire the gadget touches. -/
@@ -1182,7 +1185,8 @@ def PLayout.placeFrom : Nat → PLayout → Nat → Option Nat
 def PLayout.placeL (N : PLayout) (w : Nat) : Option Nat := PLayout.placeFrom 0 N w
 
 theorem PLayout.placeFrom_eq {s : Nat} {N : PLayout} (h : PLayout.Contig s N) {nf : PFam}
-    {w : Nat} (hm : nf ∈ N) (h1 : nf.lo ≤ w) (h2 : w < nf.hi) : PLayout.placeFrom s N w = some w := by
+    {w : Nat} (hm : nf ∈ N) (h1 : nf.lo ≤ w) (h2 : w < nf.hi) :
+    PLayout.placeFrom s N w = some w := by
   induction N generalizing s with
   | nil => simp at hm
   | cons x rest ih =>
@@ -1213,7 +1217,7 @@ theorem PLayout.physBase_succ (n : String → Nat) : ∀ (N : PLayout) (i : Nat)
   | [], i, hi => by simp at hi
   | x :: rest, 0, _ => by simp [PLayout.physBase]
   | x :: rest, i + 1, hi => by
-      have ih := PLayout.physBase_succ n rest i (by simpa using! hi)
+      have ih := PLayout.physBase_succ n rest i (by simpa using hi)
       simp only [PLayout.physBase, List.take_succ_cons, List.map_cons, List.sum_cons] at ih ⊢
       rw [ih]
       simp [Nat.add_assoc]
@@ -1245,8 +1249,8 @@ theorem famOperand_single (fam : String) (k dc : Nat) (δ : GExpr) (f : PFactorS
   cases reg <;> rfl
 
 theorem operandsL_single {fam : String} {k dc : Nat} {sel : Chooser} {π : Mode} {bs : Binders}
-    {δ : GExpr} (hπ : ∀ w, famOf (singleLayout fam k dc) sel π bs w = some ⟨fam, k, .lit 0, .lit dc⟩) :
-    ∀ ps : List PFactorS,
+    {δ : GExpr} (hπ : ∀ w, famOf (singleLayout fam k dc) sel π bs w =
+    some ⟨fam, k, .lit 0, .lit dc⟩) : ∀ ps : List PFactorS,
       operandsL (singleLayout fam k dc) sel π bs δ ps = some (ps.map (operand fam k δ))
   | [] => rfl
   | f :: ps => by
@@ -1449,7 +1453,8 @@ theorem vevalBody_single (cb : VCallAlgebra (Density lw)) :
 
 theorem veval_single {vgs : List VGadget} (hvgs : ∀ vg ∈ vgs, vg.body.inFam fam) :
     ∀ (fuel : Nat) (ctx : VContext) (v : VProg), v.inFam fam →
-      veval (vLeafL (singlePoint fam k dc) dc lw) vgs fuel ctx v = veval (vLeaf dc lw k) vgs fuel ctx v
+      veval (vLeafL (singlePoint fam k dc) dc lw) vgs fuel ctx v =
+      veval (vLeaf dc lw k) vgs fuel ctx v
   | 0, ctx, v, hv => vevalBody_single _ v ctx hv
   | fuel + 1, ctx, v, hv => by
       simp only [veval]
@@ -1513,8 +1518,8 @@ theorem inFam_single (fam : String) (k dc : Nat) (sel : Chooser) (gs : PPMGadget
   | succ n ihn =>
       intro p bs δ vctx
       exact inFamBody_single fam k dc sel
-        (InFamCall (singleLayout fam k dc) sel (singlePoint fam k dc) dc (singleModes fam) gs (n + 1))
-        (fun _ _ _ _ pg _ _ ↦ ihn pg.body [] _ _) p bs δ vctx
+        (InFamCall (singleLayout fam k dc) sel (singlePoint fam k dc) dc (singleModes fam) gs
+        (n + 1)) (fun _ _ _ _ pg _ _ ↦ ihn pg.body [] _ _) p bs δ vctx
 
 /-! ## §9. A two-family instance, checked at a point
 

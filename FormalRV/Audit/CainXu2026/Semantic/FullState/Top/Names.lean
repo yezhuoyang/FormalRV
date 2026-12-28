@@ -3,14 +3,13 @@ import FormalRV.Audit.CainXu2026.Semantic.FullState.Top.Rows
 /-!
 # Cain–Xu top-level row: the production spec and table
 
-This module reads the Cain–Xu top-level spec through the production decoders. It binds the top spec as
-`sTop` and pins it (`sTop_eq`), and reads the top `requires`, `ensures` and outcome event with the row's
-table (`top_req_iff`, `top_ens_iff`, `top_event_eq`), together with `cxModExp`'s `requires`
-(`modexp_req_of`).
+This module reads the Cain–Xu top-level spec through the production decoders. It binds the top spec
+as `sTop` and pins it (`sTop_eq`), and reads the top `requires`, `ensures` and outcome event with
+the row's table (`top_req_iff`, `top_ens_iff`, `top_event_eq`), together with `cxModExp`'s
+`requires` (`modexp_req_of`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The top-level row: the production spec and table
 

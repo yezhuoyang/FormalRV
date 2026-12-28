@@ -4,15 +4,15 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MarginalLoop
 /-!
 # Decoded lookup: `decQROMUnlevel`, a level undone by measurement
 
-This module treats `decQROMUnlevel`, which undoes a level of Cain–Xu's decoded lookup by measurement. It
-defines the lowered un-level `ulCom` (its CNOTs, then one measured cell per upper flag) and proves the
-lowering `ul_lower`. On the lookup's states it proves the cell facts `cell_fix` and `cell_out`, then
-`ul_step` (one un-level, after the records before it were forgotten) and `ulAll_step` (all the un-levels,
-leaving the flag of the low address bits with their records forgotten), with the record count `ulOff`.
+This module treats `decQROMUnlevel`, which undoes a level of Cain–Xu's decoded lookup by
+measurement. It defines the lowered un-level `ulCom` (its CNOTs, then one measured cell per upper
+flag) and proves the lowering `ul_lower`. On the lookup's states it proves the cell facts `cell_fix`
+and `cell_out`, then `ul_step` (one un-level, after the records before it were forgotten) and
+`ulAll_step` (all the un-levels, leaving the flag of the low address bits with their records
+forgotten), with the record count `ulOff`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 /-! ## `decQROMUnlevel`: a level undone by measurement
 
@@ -245,7 +245,8 @@ theorem ul_step (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (pv : Nat → Nat)
     (fun z ↦ dqSt W pb ps sl ss fB cb d (fvU d ab ctl j 0 z) (cvR (d - 1) z ab d) (pv z) z)
     (fun z hz ↦ dqSt_lt G _ _ _ hz) (fun z hz ↦ dqSt_lt G _ _ _ hz)
     (fun z _ ↦ ul_state G _ _ z hj) hret
-  have hρ1 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving (gateCom dim (ulGate j fB)) _ hρ
+  have hρ1 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
+    (gateCom dim (ulGate j fB)) _ hρ
   -- the measured cells
   have s2 := margLoopFrom (c0 := cb) (fun k ↦ r0 + k)
     (fun k ↦ blockComg dim (fB + 2 ^ j + k) (fB + k) (fB + 2 ^ d + 2 ^ j - 1 + k) (r0 + k))
@@ -334,7 +335,8 @@ theorem ulAll_step (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (pv : Nat → N
         cb + (2 ^ d - 2 ^ (d - (n + 1))) := by
       rw [show d - (n + 1) = d - 1 - n by omega]
       omega
-    have hρn := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving ((List.range n).foldl (fun acc t ↦ Com.useq acc
+    have hρn := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
+      ((List.range n).foldl (fun acc t ↦ Com.useq acc
       (ulCom dim (d - 1 - t) fB (fB + 2 ^ d) (cb + (2 ^ t - 1) * 2 ^ (d - t)))) Com.cskip) _ hρ
     have IH' : forgetRest dim (restWires dim (gapWires dim cb (cb + (2 ^ n - 1) * 2 ^ (d - n))))
         (c_eval ((List.range n).foldl (fun acc t ↦ Com.useq acc

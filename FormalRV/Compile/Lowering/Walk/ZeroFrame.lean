@@ -3,11 +3,11 @@ import FormalRV.Compile.Target.TargetComposition
 /-!
 # Zero resource offsets
 
-Zero resource offsets preserve evaluated operands and canonical protocol validity. This module proves this for
-bands, factors, targets, surgery parents and logical-index bounds (`band`, `factor`, `target`, `parent`,
-`logical`) and for protocol validity (`valid`). Syntax may still contain explicit additions by zero. Merged
-blocks must have names distinct from the logical resource family so that extraction addresses are not treated
-as its ports.
+Zero resource offsets preserve evaluated operands and canonical protocol validity. This module
+proves this for bands, factors, targets, surgery parents and logical-index bounds (`band`, `factor`,
+`target`, `parent`, `logical`) and for protocol validity (`valid`). Syntax may still contain
+explicit additions by zero. Merged blocks must have names distinct from the logical resource family
+so that extraction addresses are not treated as its ports.
 -/
 
 namespace FormalRV.Compile.ZeroFrame

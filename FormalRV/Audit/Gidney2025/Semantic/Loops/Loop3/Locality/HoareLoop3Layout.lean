@@ -3,16 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3StateCore
 /-!
 # Outer-loop guard layout of the third loop
 
-This module decodes the outer-loop guard once and partitions its actual local and persistent records.
-`stepSize`, `firstSize`, `roundSize`, `stepBase` and `slot` give the allocation, `Layout` collects the fields
-and `layout_of_requires` reads every one from a clause of the outer source `requires`. `step_records` and
-`step_requires` show that each executed step `(j, k)` receives its own scratch interval and persistent slot,
-with its copied windows in the declared outer storage.
+This module decodes the outer-loop guard once and partitions its actual local and persistent
+records. `stepSize`, `firstSize`, `roundSize`, `stepBase` and `slot` give the allocation, `Layout`
+collects the fields and `layout_of_requires` reads every one from a clause of the outer source
+`requires`. `step_records` and `step_requires` show that each executed step `(j, k)` receives its
+own scratch interval and persistent slot, with its copied windows in the declared outer storage.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Layout
 
@@ -107,7 +105,7 @@ theorem step_records (v : String → Nat) (h : Layout v) (j k : Nat)
   have hjs := Nat.mul_le_mul_right (v "W3b") hj'
   have hs := h.local_before_persistent
   have hf := h.persistent_fit
-  simp only [Nat.add_mul, Nat.succ_mul, Nat.one_mul] at hjr hkr hjs
+  simp only [Nat.succ_mul] at hjr hkr hjs
   unfold stepBase localEnd roundSize slot at *
   omega
 

@@ -17,8 +17,6 @@ distribution (`rec_top_outcomes_iffL`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 

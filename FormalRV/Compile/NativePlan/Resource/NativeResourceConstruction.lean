@@ -4,12 +4,13 @@ import FormalRV.Compile.Target.TargetContinuation
 /-!
 # Resource certificates from the native sequence tree
 
-This module builds resource certificates by walking the actual native sequence tree. A `Segment` is a checked
-native segment that can precede any already certified continuation; `join`, `transparent`, `guarded`, `frame`
-and `conditional` build segments, and `generate` follows the exported source tree, including skipped no-ops.
-No intermediate cursor equalities or instruction schedule are supplied by the caller. Primitive receipts use
-the existing admission checks, and sequence seams use native coverage. Unsupported controls return `none`;
-this constructor does not claim whole-plan completeness.
+This module builds resource certificates by walking the actual native sequence tree. A `Segment` is
+a checked native segment that can precede any already certified continuation; `join`, `transparent`,
+`guarded`, `frame` and `conditional` build segments, and `generate` follows the exported source
+tree, including skipped no-ops. No intermediate cursor equalities or instruction schedule are
+supplied by the caller. Primitive receipts use the existing admission checks, and sequence seams use
+native coverage. Unsupported controls return `none`; this constructor does not claim whole-plan
+completeness.
 -/
 
 namespace FormalRV.Compile.NativeResourceConstruction
@@ -41,15 +42,15 @@ def join (s : Step) (a b : Plan)
       s.before = a.step.before ∧ a.step.after = b.step.before ∧ s.after = b.step.after ∧
       s.serialBefore = a.step.serialBefore ∧ a.step.serialAfter = b.step.serialBefore ∧
       s.serialAfter = b.step.serialAfter := by
-    simpa only [NativePlanCoverage.emitted, source, decide_eq_true_eq] using! accepted
+    simpa only [NativePlanCoverage.emitted, source, decide_eq_true_eq] using accepted
   refine ⟨second.cost + first.cost, ?_⟩
   intro gadgets fuel ctx offset above budget rest finish tail
   have last := second.append gadgets fuel ctx offset above
-    (by simpa only [Plan.step, seams.2.2.2.1] using! tail)
+    (by simpa only [Plan.step, seams.2.2.2.1] using tail)
   have result := first.append gadgets fuel ctx offset above
-    (by simpa only [seams.2.2.1] using! last)
+    (by simpa only [seams.2.2.1] using last)
   simpa only [Plan.step, seams.1, seams.2.1, ProgramRelocation.spine, sequence_spine,
-    List.map_append, List.append_assoc, Nat.add_assoc] using! result
+    List.map_append, List.append_assoc, Nat.add_assoc] using result
 
 noncomputable def grow (c : Certificate gadgets budget fuel ctx input start finish) (extra : Nat) :
     Certificate gadgets (budget + extra) fuel ctx input start finish :=
@@ -68,8 +69,8 @@ def transparent (s : Step) (child : Plan) (actual : s.target = child.step.target
   have last := same_bases returned ctx.environment
     (NativeResourceRelocation.frame ctx.environment ctx.frame offset)
   have result := inside.append gadgets fuel ctx offset above
-    (by simpa only [Plan.step, last] using! tail)
-  simpa only [Plan.step, actual, first] using! result
+    (by simpa only [Plan.step, last] using tail)
+  simpa only [Plan.step, actual, first] using result
 
 /-- Reserve the complete body on both outcomes, while retaining the actual runtime selector. -/
 noncomputable def guarded (s : Step) (children : List Plan) (child : Plan)
@@ -97,11 +98,11 @@ noncomputable def guarded (s : Step) (children : List Plan) (child : Plan)
     rfl
   have result := NativeResourceComposition.guard decoded
     (body := ProgramRelocation.program offset above child.step.target)
-    (by simpa only [List.append_nil, Nat.add_assoc] using! body)
-    (by simpa only [Plan.step, last, outer] using! next)
+    (by simpa only [List.append_nil, Nat.add_assoc] using body)
+    (by simpa only [Plan.step, last, outer] using next)
   simpa only [Plan.step, actual, ProgramRelocation.program, List.map_cons, List.map_nil,
     Prog.spine, List.cons_append, List.nil_append, selected, first, outer,
-    Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using! result
+    Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using result
 
 def frame (s : Step) (factors : LTarget) (actual : s.target = .stmt (.frame factors))
     (unchanged : NativePlanReservations.sameResources
@@ -158,18 +159,18 @@ noncomputable def generate (code : CodeBlock) (decls : List (String × String ×
         exact do
           let first ← generate code decls a
           let second ← generate code decls b
-          return join s a b source (by simpa only [kids] using! emitted) first second
+          return join s a b source (by simpa only [kids] using emitted) first second
       | .nop, [] =>
         have facts : s.target = .skip ∧ s.before = s.after := by
-          simpa [NativePlanCoverage.emitted, source, kids] using! emitted
+          simpa [NativePlanCoverage.emitted, source, kids] using emitted
         exact some ⟨0, fun _ _ _ _ _ {_ _ _} tail ↦ by
           simpa only [Plan.step, facts.1, facts.2, ProgramRelocation.program, Prog.spine,
-            List.nil_append, Nat.add_zero] using! tail⟩
+            List.nil_append, Nat.add_zero] using tail⟩
       | .prepMagic species _, [] =>
         if reserved : NativePlanReservations.preparationCheck s
             (match species with | .cczState => 3 | _ => 1) = true then
           have shape : NativePlanCoverage.preparationShape species s.target = true := by
-            simpa only [NativePlanCoverage.emitted, source, kids] using! emitted
+            simpa only [NativePlanCoverage.emitted, source, kids] using emitted
           exact some ⟨1, fun _ _ _ offset above {_ _ _} tail ↦
             NativeResourceRelocation.preparation species shape
               (by cases species <;> exact reserved) offset above tail⟩
@@ -192,15 +193,15 @@ noncomputable def generate (code : CodeBlock) (decls : List (String × String ×
         | .guard [.bits .cRec band depth] body =>
           if reserved : NativePlanReservations.localCheck (.node s [child]) = true then
             have equal : body = child.step.target := by
-              simpa [NativePlanCoverage.emitted, source, kids, actual] using! emitted
+              simpa [NativePlanCoverage.emitted, source, kids, actual] using emitted
             have seams : NativePlanReservations.sameResources
                 s.before.resources child.step.before.resources = true ∧
                 NativePlanReservations.sameResources
                 s.after.resources child.step.after.resources = true := by
               simpa [NativePlanReservations.localCheck, Plan.step, Plan.children, source]
-                using! reserved
+                using reserved
             exact (generate code decls child).map fun inside ↦
-              guarded s [child] child band depth (by simpa only [equal] using! actual)
+              guarded s [child] child band depth (by simpa only [equal] using actual)
                 seams.1 seams.2 inside
           else exact none
         | _ => exact none
@@ -212,7 +213,7 @@ noncomputable def generate (code : CodeBlock) (decls : List (String × String ×
                 NativePlanReservations.sameResources
                 s.after.resources child.step.after.resources = true := by
               simpa [NativePlanReservations.localCheck, Plan.step, Plan.children, source]
-                using! reserved
+                using reserved
             exact (generate code decls child).map fun inside ↦
               transparent s child actual seams.1 seams.2 inside
           else exact none
@@ -260,7 +261,7 @@ def Segment.certificate (segment : Segment p) (gadgets : List Gadget) (fuel : Na
         p.step.before.resources)
       (bases ctx.environment (NativeResourceRelocation.frame ctx.environment ctx.frame offset)
         p.step.after.resources) := by
-  simpa only [List.append_nil] using! segment.append gadgets fuel ctx offset above
+  simpa only [List.append_nil] using segment.append gadgets fuel ctx offset above
     (empty gadgets 0 fuel ctx (bases ctx.environment
       (NativeResourceRelocation.frame ctx.environment ctx.frame offset) p.step.after.resources))
 

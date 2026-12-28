@@ -4,16 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4Arithme
 /-!
 # Copy, lookup and arithmetic prefix of the fourth step
 
-The parsed fourth-step `assumes` supplies copy, lookup and the complete arithmetic prefix. All state handoffs
-are derived from the owned source bands, including fresh records. `source_handoff` shows that the copied
-source writer entails both the lookup input and its retained frame, `kept_handoff` that the lookup's
-postcondition retains the address and product cells, and `comparison_argument_values` that the retained record
-suffix begins where the conditional lookup allocates.
+The parsed fourth-step `assumes` supplies copy, lookup and the complete arithmetic prefix. All state
+handoffs are derived from the owned source bands, including fresh records. `source_handoff` shows
+that the copied source writer entails both the lookup input and its retained frame, `kept_handoff`
+that the lookup's postcondition retains the address and product cells, and
+`comparison_argument_values` that the retained record suffix begins where the conditional lookup
+allocates.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4LookupPrefix
 

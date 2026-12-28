@@ -3,14 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Statements.Hoa
 /-!
 # Fourth-loop step on the input family as a sum over readings
 
-This module shows that the fourth-loop step's vented marginal on the input family is a sum over the readings
-of the input pairs, carried through the lookup and subtraction output labels (`step_family`). The congruences
-`s15LabelL_congr` and `c15L_congr` show that a statement-15 side and its coefficient read their labels only
-off the lookup and subtraction records.
+This module shows that the fourth-loop step's vented marginal on the input family is a sum over the
+readings of the input pairs, carried through the lookup and subtraction output labels
+(`step_family`). The congruences `s15LabelL_congr` and `c15L_congr` show that a statement-15 side
+and its coefficient read their labels only off the lookup and subtraction records.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
@@ -52,7 +51,8 @@ theorem extCells_rs (v : String → Nat) (h : Layout v) :
   have hw' := mem_lsRecs v w hw
   simp only [extCells, List.mem_append] at hp'
   rcases hp' with ((((hcz | hfl) | hab) | hfx) | (hlt | hpz))
-  · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hcz
+  · obtain ⟨k, hk, rfl⟩ :=
+      (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hcz
     dsimp only
     omega
   · simp only [flagC, List.mem_singleton] at hfl

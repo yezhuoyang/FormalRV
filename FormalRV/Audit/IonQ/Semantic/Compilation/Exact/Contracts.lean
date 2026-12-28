@@ -12,11 +12,12 @@ words.  No lowered command and no matrix is in them.
   addition of window `m + 1` by the reference interpreter of the source
   (`Descent/Passes/Ground/GroundExec.exec`), in the authored library `iqGadgets`, the parse of
   `IonQ.prog`, a placed call run through its map, on a word with the exponent value `a` on the
-  window wires, from position `0` of a tape of measurement outcomes and record tags.  For every tape the run is zero on every admitted word (the tape's tags contradict its
-  outcomes), or on every admitted word it ends in a clean word with the data the model's step
-  gives, the exponent value kept, a rest that is a function of the tape and the rest before, and
-  a coefficient that is a function of the tape alone: no phase is left that depends on the data.
-  Some tape is of the second kind.
+  window wires, from position `0` of a tape of measurement outcomes and record tags.  For every tape
+  the run is zero on every admitted word (the tape's tags contradict its outcomes), or on every
+  admitted word it ends in a clean word with the data the model's step gives, the exponent value
+  kept, a rest that is a function of the tape and the rest before, and a coefficient that is a
+  function of the tape alone: no phase is left that depends on the data. Some tape is of the second
+  kind.
 * `IqContracts`: the two, the clean word after the flag's flip, and that a word is determined by
   its data and its rest.
 

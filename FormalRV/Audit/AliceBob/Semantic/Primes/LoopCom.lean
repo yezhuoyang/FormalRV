@@ -34,8 +34,7 @@ theorem abLoopC_succ (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Na
     c_eval (abLoopC TB u aenv tb (n + 1)) ρ =
       c_eval (abBodyR TB (vk u n) aenv tb : BaseCom (u "dim"))
         (c_eval (abLoopC TB u aenv tb n) ρ) := by
-  simp only [abLoopC, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
-    c_eval_useq]
+  simp only [abLoopC, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
   rfl
 
 #verify_clean abLoopC_succ

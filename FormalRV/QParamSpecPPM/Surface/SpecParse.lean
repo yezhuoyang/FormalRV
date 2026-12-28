@@ -9,27 +9,27 @@ import FormalRV.QParamSpec.Core.ProgramSource
 # Parsing the `assumes` and `ensures` of a `.qppm` file
 
 This module turns the semantic clauses of a `.qppm` spec block from text into the `SpecBlock` that
-`specTriple` consumes. It reads the artifact's own environment (`envOf`, `pctxOf`), checks that every
-name a clause uses resolves (`namesOfBlock`, `unresolved`), and parses the block (`blockOf`,
-`checkedBlockOf`, `checkedBlockOfFile`). The command `qppm_spec_def` (`elabQppmSpecDef`) declares the
-parsed obligation as a Lean constant.
+`specTriple` consumes. It reads the artifact's own environment (`envOf`, `pctxOf`), checks that
+every name a clause uses resolves (`namesOfBlock`, `unresolved`), and parses the block (`blockOf`,
+`checkedBlockOf`, `checkedBlockOfFile`). The command `qppm_spec_def` (`elabQppmSpecDef`) declares
+the parsed obligation as a Lean constant.
 
 `QppmFile.specs` holds each block as raw text, and the emitter transfers the clauses unchanged
-(`specBlocksOf`), since re-parsing them only to print them back would need a printer that agrees with
-the reader exactly. The parse is added alongside the text: the artifact still carries the verbatim
-lines, `CheckQppmRoundTrip.lean` still holds them byte-identical, and the reader additionally folds
-them into a `SpecBlock`.
+(`specBlocksOf`), since re-parsing them only to print them back would need a printer that agrees
+with the reader exactly. The parse is added alongside the text: the artifact still carries the
+verbatim lines, `CheckQppmRoundTrip.lean` still holds them byte-identical, and the reader
+additionally folds them into a `SpecBlock`.
 
-The obligation is the parse of this artifact and of nothing else. It does not reuse the `.prog`'s parsed
-block: `CheckQppmClauseTransfer.lean`, which shows the text identical, is a script and not a theorem,
-and reading a spec against another file's `define` table is the pairing risk `QParamFromProg` §2
-names. Clauses, `amps` and the `define` table all come from one `QppmFile`.
+The obligation is the parse of this artifact and of nothing else. It does not reuse the `.prog`'s
+parsed block: `CheckQppmClauseTransfer.lean`, which shows the text identical, is a script and not a
+theorem, and reading a spec against another file's `define` table is the pairing risk
+`QParamFromProg` §2 names. Clauses, `amps` and the `define` table all come from one `QppmFile`.
 
 A parse is not yet a meaning. `SExpr.evalF`'s `.app` arm is `| none => 0` and `parseAtom` emits
-`.app f ps` for any name, declared or not, so a block parsed against a `DefEnv` that lacks a `define`
-reads every call to it as zero, and an `ensures` over it can denote the zero vector. This passes every
-textual check. §3 therefore refuses a block with an unresolved name, and `qppm_spec_def` propagates
-the refusal, so a vacuous spec cannot become a Lean constant.
+`.app f ps` for any name, declared or not, so a block parsed against a `DefEnv` that lacks a
+`define` reads every call to it as zero, and an `ensures` over it can denote the zero vector. This
+passes every textual check. §3 therefore refuses a block with an unresolved name, and
+`qppm_spec_def` propagates the refusal, so a vacuous spec cannot become a Lean constant.
 -/
 
 set_option autoImplicit false
@@ -45,7 +45,8 @@ namespace FormalRV.QParamSpecPPM.SpecParse
 /-! ## §1 The three things the PPM spec surface does that `QParamParser` refuses
 
 Measured, not assumed: fed its own lines verbatim, the reader refuses **all 227** blocks in the
-corpus. `scripts/lean_checks/CheckQppmSpecParse.lean` §1 reports the split and re-measures it on every run.
+corpus. `scripts/lean_checks/CheckQppmSpecParse.lean` §1 reports the split and re-measures it on
+every run.
 
 | cause | blocks | what it is |
 |---|---|---|
@@ -83,9 +84,9 @@ def cutWithin (l : String) : String × Option String :=
 def normOps (l : String) : String := l.replace "·" "*"
 
 /-- **The semantic lines of a `.qppm` spec block**, in the surface `QParamParser` reads, plus the
-`within` bounds that were cut.  One copy — `scripts/lean_checks/CheckQppmSpecParse.lean` imports this rather
-than restating it; two copies of a slicer is how a checker comes to agree with a bug instead of
-catching it, which is the reasoning `SourceSpecs.lean` already gives for itself. -/
+`within` bounds that were cut.  One copy — `scripts/lean_checks/CheckQppmSpecParse.lean` imports
+this rather than restating it; two copies of a slicer is how a checker comes to agree with a bug
+instead of catching it, which is the reasoning `SourceSpecs.lean` already gives for itself. -/
 def semanticLines (lines : List String) : List String × List String :=
   -- Join before removing a resource column: its continuation lines belong to that column.
   let joined := logicalLines (specKeywords ++ ["∀", "∃", "verify"]) lines
@@ -276,7 +277,8 @@ it to — the bound would be silently discarded."
             throw s!"spec `{unit}` carries {bounds.length} `within ||.|| <= …` bounds; the grammar \
 allows one, on the `ensures` line."
       let u := unresolved f de b
-      -- The refusal that makes the parse worth having.  See the module docstring: an unresolved call is
+      -- The refusal that makes the parse worth having.  See the module docstring: an unresolved
+      -- call is
       --   not a missing feature, it is a silently false reading, and it passes every textual gate.
       if !u.isEmpty then
         throw s!"spec `{unit}` mentions names this artifact cannot resolve — each would denote 0 \

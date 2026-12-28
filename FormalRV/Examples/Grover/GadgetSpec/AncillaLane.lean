@@ -3,12 +3,12 @@ import FormalRV.Examples.Grover.GadgetSpec.DepthColumn
 /-!
 # Grover spec: the ancilla lane and the core read-off
 
-This part reduces `grover_A` to one commutation, a route that stops short: `zeroAt_mcz_kick` shows the
-`mcz` phase kick preserves `ZeroAt`, `proj_comm_uncompute` reduces the AND-chain block to one residual
-commutation, and `proj_comm_uncompute_converse` records that this is a restatement. The band bridge
-`recProj_zero_of_zeroAt_band` and `zeroAt_band_of_recProj_zero` relates the record projector to
-`ZeroAt`, and `grover_readsProb_eq` states that `readsProb` is the core's `bandReadsProb`. `grover_A`
-itself is proved in `FormalRV.Examples.Grover.Ancilla`.
+This part reduces `grover_A` to one commutation, a route that stops short: `zeroAt_mcz_kick` shows
+the `mcz` phase kick preserves `ZeroAt`, `proj_comm_uncompute` reduces the AND-chain block to one
+residual commutation, and `proj_comm_uncompute_converse` records that this is a restatement. The
+band bridge `recProj_zero_of_zeroAt_band` and `zeroAt_band_of_recProj_zero` relates the record
+projector to `ZeroAt`, and `grover_readsProb_eq` states that `readsProb` is the core's
+`bandReadsProb`. `grover_A` itself is proved in `FormalRV.Examples.Grover.Ancilla`.
 -/
 
 open FormalRV.QParamSpec
@@ -34,7 +34,8 @@ open FormalRV.Shor.Program.Layering
 open FormalRV.Shor.Program.Layering.Serial
 open FormalRV.Shor.Program.GateLang
 
-/-! ## §22. `grover_A` reduced to one commutation — a route that stops short; `grover_A` is proved in `Grover/Ancilla.lean`.
+/-! ## §22. `grover_A` reduced to one commutation — a route that stops short; `grover_A` is proved
+in `Grover/Ancilla.lean`.
 
 The `mcz` phase kick is not the obstacle.  `zeroAt_conj` needs full commutation and the kick is
 controlled on a wire inside the band, but `zeroAt_mcz_kick` below shows the kick is diagonal in the
@@ -92,7 +93,8 @@ Consequence: §16's blocker is refuted twice over, by two independent proofs.
 
 **§16'S blocker sentence is genuinely false -- confirmed against the source.**
 `FormalRV/QParamSpec/Oracles.lean` `mcz` body is
-    `Circ.ite (nonzero (n-2)) (andChain ⨾ Circ.ctrl (anc+n-3) (Circ.Z (n-1)) ⨾ inv andChain) (CZ 0 1)`
+    `Circ.ite (nonzero (n-2)) (andChain ⨾ Circ.ctrl (anc+n-3) (Circ.Z (n-1)) ⨾ inv andChain) (CZ 0
+    1)`
 so the kick's control is `anc+n-3` (= band wire `j = n-3`, since the band is `j < n-2`) and its
 target is `n-1`.  §16's factual premise (control is inside the band) is correct; its conclusion
 ("the kick does not commute past that wire's own projector") is false -- a controlled gate
@@ -106,10 +108,11 @@ counter-theorem and it re-runs green.
     load-bearing only to exclude `n = 0` (where `ct = 0+(0-1) = 0` truncates and could equal
     `anc+j`); at `n ≥ 1` the `hanc`/`hct` pair alone gives `anc+j ≠ ct`.
   * `∀ n anc j ct, n ≤ anc → j < n-2 → ct = 0+(n-1) → anc+j ≠ ct` is provable by `omega`.
-  * `recProj dim anc m 0` is §3's own band product: `recProj` (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`) is
-    `(List.range n).foldl (fun M i => M * proj (rec+i) dim (s.testBit i)) 1`, and at `s = 0`
-    every `testBit` is `false` (`Nat.zero_testBit`).  §21.4 introduces no new projector and
-    reuses `recProj_succ` / `recProj_comm` verbatim.  No second rail.
+  * `recProj dim anc m 0` is §3's own band product: `recProj`
+    (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`) is
+    `(List.range n).foldl (fun M i => M * proj (rec+i) dim (s.testBit i)) 1`, and at `s = 0` every
+    `testBit` is `false` (`Nat.zero_testBit`).  §21.4 introduces no new projector and reuses
+    `recProj_succ` / `recProj_comm` verbatim.  No second rail.
   * `groverA_band_is_empty_at_n_two` is a vacuous statement (`j < 2-2` is `j < 0`) -- but the
     submission labels it as such and states it deliberately.  Honest, not a green-looking
     vacuity.  Note it does not even consume its `groverLower ... = some C` premise, so it is
@@ -129,8 +132,9 @@ from these abstract lemmas to `mcz` itself still needs `lower_ctrl_Rz_eq` instan
 `groverLower`, so its name is ahead of its statement.
 -/
 
--- Placement: append inside `namespace FormalRV.Examples.Grover.Spec`, immediately before the file's final
--- `end FormalRV.Examples.Grover.Spec`.  No new imports.  Requires `open Matrix` (in force from §1429).
+-- Placement: append inside `namespace FormalRV.Examples.Grover.Spec`, immediately before the file's
+-- final `end FormalRV.Examples.Grover.Spec`.  No new imports.  Requires `open Matrix` (in force
+-- from §1429).
 
 section GroverAncillaDiagonalLane
 open FormalRV.Framework.BaseUCom

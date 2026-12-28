@@ -4,8 +4,9 @@ import FormalRV.QParamSpec.GateLocality
 /-!
 # Gate footprints in the command frame rule
 
-This module reuses a reversible gate's footprint in the shared command frame rule: `ComAvoids.gateCom`
-shows that a gate command avoids every wire the gate does not touch. Both paper lanes use it.
+This module reuses a reversible gate's footprint in the shared command frame rule:
+`ComAvoids.gateCom` shows that a gate command avoids every wire the gate does not touch. Both paper
+lanes use it.
 -/
 
 set_option autoImplicit false

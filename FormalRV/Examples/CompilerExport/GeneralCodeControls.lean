@@ -26,7 +26,6 @@ open CodeRankCertificate
 
 set_option Elab.async false
 set_option maxRecDepth 20000
-set_option maxHeartbeats 8000000
 
 artifact_text_def sourceBytes from "compiler/test/fixtures/translation/ArtifactGeneralCode.qppm"
 artifact_text_def targetBytes from "compiler/test/fixtures/translation/ArtifactGeneralCode.qec"

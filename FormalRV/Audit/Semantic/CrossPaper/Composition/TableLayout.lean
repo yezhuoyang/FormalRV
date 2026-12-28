@@ -4,13 +4,13 @@ import FormalRV.Audit.Semantic.Shared.Composition.TableLayout
 # The address-window stride and table word bound of both lookup programs
 
 GidneyEkera2021's and CainXu2026's parsed top `requires` fix the subtable stride `2^(wExp + wMul)`
-(`ge_requires_address_stride`, `cx_requires_address_stride`), GidneyEkera2021's rejects the earlier witness
-that used the output width as the stride (`ge_historical_witness_rejected`), and both bound the accessed
-table words by `W` output bits (`ge_requires_table_word_bound`, `cx_requires_table_word_bound`).
+(`ge_requires_address_stride`, `cx_requires_address_stride`), GidneyEkera2021's rejects the earlier
+witness that used the output width as the stride (`ge_historical_witness_rejected`), and both bound
+the accessed table words by `W` output bits (`ge_requires_table_word_bound`,
+`cx_requires_table_word_bound`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 4096
 
 namespace FormalRV.Audit.TableLayout
 

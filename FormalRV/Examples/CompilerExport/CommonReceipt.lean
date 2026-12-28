@@ -10,8 +10,6 @@ namespace FormalRV.CompilerExportTests.CommonReceipt
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation AddressedPauliMatrix
 open ParameterGapFixture (source target)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def actual (n : Fin 2) := FileQuantum.certify source target (ParameterGap.environment n) rfl
   3 0 2 ParameterGap.place ParameterGap.inventory 32 8 32

@@ -43,9 +43,10 @@ its channel, for a body that is universally quantified —
     c_eval C (pureOf dim f) = pureOf dim (if f (off + c) then f' else f)
 
 The obstruction was entirely on the target side.  `EGate` is `base : Gate | mz : Nat | seq`
-(`EGate` in `FormalRV/Shor/MeasUncompute.lean`): no conditional constructor, so no fixed `E : EGate` satisfies
-`EGate.applyNat E f = if f j then … else f` for every `f`.  Any `Circ → EGate` translation must
-erase the `cif`, which is sound only when both branches fix the state — i.e. only for a phase body.
+(`EGate` in `FormalRV/Shor/MeasUncompute.lean`): no conditional constructor, so no fixed `E : EGate`
+satisfies `EGate.applyNat E f = if f j then … else f` for every `f`.  Any `Circ → EGate` translation
+must erase the `cif`, which is sound only when both branches fix the state — i.e. only for a phase
+body.
 
 ⇒ So the fix was never a bigger fragment; it was a bigger carrier.  §7c replaces the `EGate`-valued
 translation with `dSem`, a function, whose conditional arm is exactly `cif_channel_pureOf`'s
@@ -473,13 +474,13 @@ theorem dSafe_ite_of {p : GPred} {a b : Circ}
   show (if p.eval env aenv then _ else _)
   by_cases h : p.eval env aenv = true
   · rw [ite_eq_left h]; exact ha
-  · simp only [Bool.not_eq_true] at h; rw [h]; simpa using! hb
+  · simp only [Bool.not_eq_true] at h; rw [h]; simpa using hb
 
 /-- The classical-feedback arm: bound the guard wire, then the body.
 
 Claim restated: the guard bound is `c.eval env aenv < dim`, unshifted — `Circ.cif` lowers to a
-`Com.meas` on the record slot, which `Circ.toBaseCom` does not offset (see `dSafe`'s docstring).  The
-body's obligation still carries `off`, because a body acts on qubits. -/
+`Com.meas` on the record slot, which `Circ.toBaseCom` does not offset (see `dSafe`'s docstring).
+The body's obligation still carries `off`, because a body acts on qubits. -/
 theorem dSafe_cif_iff {c : GExpr} {b : Circ} :
     dSafe dim off (Circ.cif c b) env aenv
       ↔ (c.eval env aenv < dim ∧ dSafe dim off b env aenv) := Iff.rfl
@@ -671,7 +672,7 @@ theorem eval_cons_of_avoids {x : String} :
           ihb h.2 env aenv v]
   | idx n i ih =>
       intro h env aenv v
-      have hi : AvoidsVar i x := by simpa only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars] using! h
+      have hi : AvoidsVar i x := by simpa only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars] using h
       show (match aenv.find? (fun p => p.1 == n) with
             | some p => p.2 (i.eval ((x, v) :: env) aenv)
             | none => 0)
@@ -682,8 +683,9 @@ theorem eval_cons_of_avoids {x : String} :
   -- the table maximum reads `aenv` as `.idx` does and its bound is its only `env` reader
   | tableMax n i ih =>
       intro h env aenv v
-      have hi : AvoidsVar i x := by simpa only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars] using! h
-      show FormalRV.Symbolic.tableMaximum (FormalRV.Symbolic.tableOf aenv n) (i.eval ((x, v) :: env) aenv)
+      have hi : AvoidsVar i x := by simpa only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars] using h
+      show FormalRV.Symbolic.tableMaximum (FormalRV.Symbolic.tableOf aenv n)
+        (i.eval ((x, v) :: env) aenv)
           = FormalRV.Symbolic.tableMaximum (FormalRV.Symbolic.tableOf aenv n) (i.eval env aenv)
       rw [ih hi env aenv v]
   -- A record band (`GExpr.recBand`, `GRAMMAR.md` §7) transfers like every other node: its
@@ -709,18 +711,20 @@ theorem avoids_is_a_real_condition :
     AvoidsVar (GExpr.mul (GExpr.lit 2) (GExpr.var "w3")) "i"
     ∧ ¬ AvoidsVar (GExpr.var "i") "i"
     ∧ (GExpr.var "i").eval [("i", 7)] [] ≠ (GExpr.var "i").eval [] [] := by
-  refine ⟨by simp [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars], by simp [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars], ?_⟩
+  refine ⟨by simp [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars], by simp [AvoidsVar,
+    FormalRV.Symbolic.NExpr.freeVars], ?_⟩
   show (7 : Nat) ≠ 0
   omega
 
 /-! ### §7c. The carrier — a function, because `EGate` cannot express the conditional
 
 `CircEGateBridge.toEGate` lands in `EGate = base : Gate | mz : Nat | seq`
-(`EGate` in `FormalRV/Shor/MeasUncompute.lean`).  That type has **no conditional constructor**, and the frozen program has
-one: `gLoop4Step` (`Gidney2025Direct.lean:984`) and `gUnloop3Step` (`:1035`) each carry a top-level
-`Circ.cif <slot> (lookupPP ⨾ embed _ gidneyCompare ⨾ mxDescending)` whose body moves amplitude.  No
-fixed `E : EGate` satisfies `EGate.applyNat E f = if f j then … else f` for every `f`, so no
-`Circ → EGate` translation can be sound there — this module's own earlier `dEGate` included.
+(`EGate` in `FormalRV/Shor/MeasUncompute.lean`).  That type has **no conditional constructor**, and
+the frozen program has one: `gLoop4Step` (`Gidney2025Direct.lean:984`) and `gUnloop3Step` (`:1035`)
+each carry a top-level `Circ.cif <slot> (lookupPP ⨾ embed _ gidneyCompare ⨾ mxDescending)` whose
+body moves amplitude.  No fixed `E : EGate` satisfies `EGate.applyNat E f = if f j then … else f`
+for every `f`, so no `Circ → EGate` translation can be sound there — this module's own earlier
+`dEGate` included.
 
 The obstruction was never on the density rail: `CircMeasuredRailBridge.cif_channel_pureOf` (:330)
 already gives that conditional's channel for a universally quantified body.  It was the target.
@@ -728,8 +732,8 @@ already gives that conditional's channel for a universally quantified body.  It 
 ⇒ `dSem` is the target, as a function `(Nat → Bool) → (Nat → Bool)` — which is all
 `EGate.applyNat` ever was.  It is the previous `dEGate`'s action arm for arm, plus one honest
 conditional arm.  The proof got shorter: the `embed` and loop arms no longer need
-`shiftEGate_comp` / `shiftEGate_foldl` / `CircEGateBridge.applyNat_foldl_eseq`, because `dSem` threads the offset
-directly instead of shifting a term.
+`shiftEGate_comp` / `shiftEGate_foldl` / `CircEGateBridge.applyNat_foldl_eseq`, because `dSem`
+threads the offset directly instead of shifting a term.
 
 What is lost, stated rather than hidden: a function is not a syntax.  A consumer needing a
 `Gate`/`EGate` term — to count cost, or to weld against `Gate.applyNat` — must restrict to the

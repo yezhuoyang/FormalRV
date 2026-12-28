@@ -5,10 +5,10 @@ import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveItemsCertificate
 # Compact run resource contracts from interval bounds
 
 This module proves that a compact run's complete finite resource contract follows from four scalar
-interval bounds, collected in `Layout` with the starts `ancStart` and `recordStart`. Ancillas occupy one
-interval, records a later interval, and the shared measurement workspace follows both. `of_intervals`
-derives local readiness and clean-resource separation from the actual item positions, including
-zero-cost frames.
+interval bounds, collected in `Layout` with the starts `ancStart` and `recordStart`. Ancillas occupy
+one interval, records a later interval, and the shared measurement workspace follows both.
+`of_intervals` derives local readiness and clean-resource separation from the actual item positions,
+including zero-cost frames.
 -/
 
 set_option autoImplicit false

@@ -14,7 +14,6 @@ it as a hypothesis, and `Compilation/CatEndToEnd` gives it from the row's parame
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Clean
 

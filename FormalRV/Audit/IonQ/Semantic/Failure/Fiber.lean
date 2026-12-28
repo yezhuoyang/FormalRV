@@ -62,7 +62,7 @@ theorem card_pts_y (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0
   have hdeg : P.natDegree ≤ 3 := hdeg'.le
   have hinj : Set.InjOn Prod.fst ((curvePts W).filter (fun q ↦ q.2 = c) : Set (F × F)) := by
     intro a ha b hb h
-    simp only [coe_filter, Set.mem_setOf_eq] at ha hb
+    simp only [coe_filter, Set.mem_ofPred_eq] at ha hb
     exact Prod.ext h (ha.2.trans hb.2.symm)
   rw [← card_image_of_injOn hinj]
   refine (card_le_of_roots hP0 fun x hx ↦ ?_).trans hdeg

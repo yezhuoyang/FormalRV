@@ -4,19 +4,17 @@ import FormalRV.Compile.NativePlan.Resource.NativeResourceAudit
 /-!
 # Whole-file resource admission of the emitted ReservationLoop program
 
-This module proves that the independently decoded, emitted ReservationLoop program has disjoint, bounded
-allocations for every natural parameter value. This includes its `initialProtocol`, rebased loop body
-(`loopBody`, `body_spine`, `decoded`), variable rotation workspace and zero-trip case; `capacity`,
-`checked`, `allocation_admitted`, `header_checked` and `accepted` give the admission, and `certificate`
-the resulting certificate. No sampled environment is an assumption.
+This module proves that the independently decoded, emitted ReservationLoop program has disjoint,
+bounded allocations for every natural parameter value. This includes its `initialProtocol`, rebased
+loop body (`loopBody`, `body_spine`, `decoded`), variable rotation workspace and zero-trip case;
+`capacity`, `checked`, `allocation_admitted`, `header_checked` and `accepted` give the admission,
+and `certificate` the resulting certificate. No sampled environment is an assumption.
 -/
 
 namespace FormalRV.Examples.ResourceComposition.Emitted
 open FormalRV.Compile TranslationValidation FormalRV.QParamQEC.Syntax
 open ReservationTraversal (Bases Ordered Window Windows Derivation)
 open GuardedTargetExecution (Action atoms)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 noncomputable def loopBody : Prog := (match Uniform.loop.step.target with
   | .forRange _ _ _ body => some body | _ => none).get (by decide +kernel)
@@ -81,7 +79,7 @@ theorem decoded (env : Environment) (fuel : Nat) :
   · rfl
   · intro i _
     simpa [iteration, EnvironmentTransport.bind, Environment.eval,
-      nexpr_eval] using! body_decoding (iteration env i) Loop.target.gadgets fuel
+      nexpr_eval] using body_decoding (iteration env i) Loop.target.gadgets fuel
 
 theorem body_resources (env : Environment) (i : Nat) (inside : i < n env) :
     Derivation (cursor env i) (bodyTree (iteration env i)) (cursor env (i + 1)) := by
@@ -158,7 +156,8 @@ theorem header_checked (count exponent : Nat) (tables : FormalRV.Symbolic.ArrEnv
         1, 1 + count * 3⟩ := by
   have namespaceChecked : ValidationTraversal.sourceNamespaceValid Loop.source = true := by
     decide +kernel
-  have selectionChecked : ValidationTraversal.codeSelectionMatches "surface" 3 Uniform.code = true := by
+  have selectionChecked : ValidationTraversal.codeSelectionMatches "surface" 3 Uniform.code =
+    true := by
     decide +kernel
   simp only [ValidationTraversal.validateHeader, namespaceChecked]
   simp [parameters, Loop.source, Loop.target, Uniform.code, Environment.eval, selectionChecked,

@@ -4,11 +4,12 @@ import FormalRV.Compile.Lowering.Loops.LoopRecordFamilyHistory
 /-!
 # Scalar rows of one iteration of a recursive record summary
 
-This module recovers one iteration's scalar rows from recursive summary syntax: the inductive `Rows` relates a
-summary to its rows and `produce` computes them. Optional execution weakens certainty but retains row order
-and actual outcomes (`Rows.history`). A range over such rows has the existing exact family semantics
-(`family`, `Rows.range`), which makes checked indexed-family selection reusable. No loop is expanded by the
-row producer, and nested ranges are never silently flattened into rows.
+This module recovers one iteration's scalar rows from recursive summary syntax: the inductive `Rows`
+relates a summary to its rows and `produce` computes them. Optional execution weakens certainty but
+retains row order and actual outcomes (`Rows.history`). A range over such rows has the existing
+exact family semantics (`family`, `Rows.range`), which makes checked indexed-family selection
+reusable. No loop is expanded by the row producer, and nested ranges are never silently flattened
+into rows.
 -/
 
 namespace FormalRV.Compile.RecursiveRecordRows
@@ -55,7 +56,7 @@ theorem Rows.history (rows : Rows summary entries) (env : Environment)
           obtain ⟨taken, known, shape⟩ := valid
           exact ⟨[(entry, taken 0 0)], rfl,
             (by intro item member; obtain rfl := List.mem_singleton.mp member; exact known),
-            by simpa [SymbolicRecordLookup.history, RecordFamilies.writes] using! shape⟩
+            by simpa [SymbolicRecordLookup.history, RecordFamilies.writes] using shape⟩
   | seq first second ia ib =>
       cases represented with
       | seq left right =>

@@ -49,13 +49,13 @@ private theorem ground_facts (cfg : Placement) (aenv : ArrEnv) (dim : Nat) (env 
       w ∉ (groundAxis cfg.ancBase cfg.dataOff aenv env r.axis).map PFactor.qubit) := by
   have hP := ground_data aenv env cfg.ancBase cfg.dataOff r.axis hq
   refine ⟨?_, ?_, ?_⟩
-  · simpa only [hP, List.map_map, Function.comp_def] using! hd
+  · simpa only [hP, List.map_map, Function.comp_def] using hd
   · intro f hf
     rw [hP] at hf
     obtain ⟨g, hg, rfl⟩ := List.mem_map.mp hf
     exact hv g hg
   · intro w hw
-    simpa only [hP, List.map_map, Function.comp_def] using! hw
+    simpa only [hP, List.map_map, Function.comp_def] using hw
 
 section
 
@@ -93,7 +93,7 @@ theorem positive (r : RotSym) (hn : r.neg = false) (he : r.exp.eval env aenv = 3
   have hF : ∀ ρ, c_eval (frameCom aenv dim env cfg.ancBase cfg.dataOff r.axis) ρ =
       conjBy (paulis dim (groundAxis cfg.ancBase cfg.dataOff aenv env r.axis)) ρ := by
     intro ρ
-    simpa only [paulis_ground, conjBy] using!
+    simpa only [paulis_ground, conjBy] using
       frameCom_channel aenv dim env cfg.ancBase cfg.dataOff r.axis ρ
   apply BuiltinRotationCapsules.exact_single
   intro ρ hρ
@@ -124,7 +124,7 @@ theorem negative (r : RotSym) (hn : r.neg = true) (he : r.exp.eval env aenv = 3)
   have hF : ∀ ρ, c_eval (frameCom aenv dim env cfg.ancBase cfg.dataOff r.axis) ρ =
       conjBy (paulis dim (groundAxis cfg.ancBase cfg.dataOff aenv env r.axis)) ρ := by
     intro ρ
-    simpa only [paulis_ground, conjBy] using!
+    simpa only [paulis_ground, conjBy] using
       frameCom_channel aenv dim env cfg.ancBase cfg.dataOff r.axis ρ
   apply BuiltinRotationCapsules.exact_single
   intro ρ hρ

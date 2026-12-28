@@ -3,16 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarry
 /-!
 # Placement of the parsed adder's cell assertions
 
-This module places the parsed carry-free adder's cell assertions at a data offset: data move, physical
-records stay fixed. `placeCell` keeps the quantum footprint below `3*n` and the absolute record band above
-it (`data_placement`, `records_fixed`, `input_placement`); `requires_of_layout` keeps the source guard
-admission explicit; `source_contract` interprets the adder's basis writers and places their cells; and
-`call_lower` reuses the parsed lowering at the caller's data offset. The channel and arithmetic are the
-shifted versions of the standalone proof.
+This module places the parsed carry-free adder's cell assertions at a data offset: data move,
+physical records stay fixed. `placeCell` keeps the quantum footprint below `3*n` and the absolute
+record band above it (`data_placement`, `records_fixed`, `input_placement`); `requires_of_layout`
+keeps the source guard admission explicit; `source_contract` interprets the adder's basis writers
+and places their cells; and `call_lower` reuses the parsed lowering at the caller's data offset. The
+channel and arithmetic are the shifted versions of the standalone proof.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareAddNoCarryPlacement
 
@@ -77,15 +76,15 @@ theorem source_contract (F dim off n cb a b : Nat) (c : Ctx)
     Triple (satCells dim ((writerCells gDefs F c input).map (placeCell off n)))
       (addNoCarryComAt dim off n cb)
       (satCells dim ((writerCells gDefs F c output).map (placeCell off n))) := by
-  refine ⟨requires_of_layout F dim n cb off _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hn)
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hcb)
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hd) (by simp [Ctx.withVar, Ctx.lookupVar]) hn2
+  refine ⟨requires_of_layout F dim n cb off _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hn)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using hcb)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using hd) (by simp [Ctx.withVar, Ctx.lookupVar]) hn2
     hsep hfit, ?_⟩
   rw [input_cells F n cb a b c hn hcb ha hb (by omega),
     output_cells F n a b c hn ha hb, input_placement off n cb a b (by omega),
     data_placement]
   obtain ⟨J, rfl⟩ : ∃ J, n = J + 2 := ⟨n - 2, by omega⟩
-  exact cells_contract_at dim off J cb a b hsep (by simpa using! hfit) ha' hb'
+  exact cells_contract_at dim off J cb a b hsep (by simpa using hfit) ha' hb'
 
 /-- Argument evaluation reuses the existing parsed lowering at the caller's data offset. -/
 theorem call_lower (dim off n cb G : Nat) (env : VarEnv) (aenv : ArrEnv)

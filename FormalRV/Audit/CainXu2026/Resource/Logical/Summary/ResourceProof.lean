@@ -9,9 +9,9 @@ import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Status
 /-!
 # Cain–Xu `resource` column, gadget by gadget
 
-This module is the entry point of the Cain–Xu resource lane. It declares nothing itself: it imports the
-seven modules under `Resource/Logical/Gadgets/`, so importing it brings every column of the lane into scope,
-and every declaration lives in `FormalRV.Audit.CainXu2026.ResourceProof`.
+This module is the entry point of the Cain–Xu resource lane. It declares nothing itself: it imports
+the seven modules under `Resource/Logical/Gadgets/`, so importing it brings every column of the lane
+into scope, and every declaration lives in `FormalRV.Audit.CainXu2026.ResourceProof`.
 
 ## The two judgments
 
@@ -21,22 +21,22 @@ Every theorem of the lane has one of two shapes:
   `SpecCost env aenv <circ> <parsedReq> cxDefs 64 <ctx>`   and the circuit prices to it
 
 The second is the welded judgment of `QParamCompose`,
-`∃ cost, Circ.cost? env aenv circ = some cost ∧ specCostOK …`. The existential matters: `Circ.cost?` is
-`none` on any un-inlined `.call`, so a `∀`-shaped wrapper would be satisfied by a program that refuses to
-price.
+`∃ cost, Circ.cost? env aenv circ = some cost ∧ specCostOK …`. The existential matters: `Circ.cost?`
+is `none` on any un-inlined `.call`, so a `∀`-shaped wrapper would be satisfied by a program that
+refuses to price.
 
 ## What is reused
 
-`SpecCost.intro`, `.seq`, `.unrollAsc` and `.conseq` (`QParamCompose`) are the whole composition story and
-mention no lane. A lane's only input is `ResourceSum` / `ResourceScale`, arithmetic facts about what parsed
-lines read to, discharged by `push_cast`/`omega`; the lane re-derives no cost walk, loop rule or sequence
-rule.
+`SpecCost.intro`, `.seq`, `.unrollAsc` and `.conseq` (`QParamCompose`) are the whole composition
+story and mention no lane. A lane's only input is `ResourceSum` / `ResourceScale`, arithmetic facts
+about what parsed lines read to, discharged by `push_cast`/`omega`; the lane re-derives no cost
+walk, loop rule or sequence rule.
 
 ## Nine keys, five constrained
 
 Cain–Xu writes nine `resource` keys (`toffoli t clifford rot meas depth width ops qubits`), so every
-`rcases` chain is nine long. `specCostOK` constrains only the first five (`depth`, `width`, `ops` and
-`qubits` are `True`), so the lane does not prove the depth, width, ops or qubit columns.
+`rcases` chain is nine long. `specCostOK` constrains only the first five (`depth`, `width`, `ops`
+and `qubits` are `True`), so the lane does not prove the depth, width, ops or qubit columns.
 
 ## Leaf costs
 
@@ -47,18 +47,19 @@ Cain–Xu writes nine `resource` keys (`toffoli t clifford rot meas depth width 
 ## Section map
 
 - `Bindings` (§1-§3): the context, the parse pins and the cost witnesses.
-- `Leaves` (§4-§9): the leaf columns, welded, with their `*_defines` pins, pricing lemmas, anti-vacuity
-  witnesses and negative controls, and §8, a refuted resource line and its resolution.
-- `Composites` (§11-§13): `cxExpMeasure` (the first measuring column), `relocAdder` (the first composite and
-  the first `define`-valued line), `cPrepConst` / `cPrepMasked` (the first data-dependent columns).
+- `Leaves` (§4-§9): the leaf columns, welded, with their `*_defines` pins, pricing lemmas,
+  anti-vacuity witnesses and negative controls, and §8, a refuted resource line and its resolution.
+- `Composites` (§11-§13): `cxExpMeasure` (the first measuring column), `relocAdder` (the first
+  composite and the first `define`-valued line), `cPrepConst` / `cPrepMasked` (the first
+  data-dependent columns).
 - `Loops` (§15-§18): the carry tree, Draper out-of-place, Draper mod-2ⁿ in-place, the runway adders.
-- `MulSigma` (§19): `mulInPlaceConst` / `cosetPrepFromZero`, the Σ over a moving constant, including the
-  `low`-wide family.
-- `Program` (§20-§21): the whole-program column `cainxu2026` and its controls; `Program/AdmissiblePoint`,
-  the column at a point the program's parsed `requires` admits.
+- `MulSigma` (§19): `mulInPlaceConst` / `cosetPrepFromZero`, the Σ over a moving constant, including
+  the `low`-wide family.
+- `Program` (§20-§21): the whole-program column `cainxu2026` and its controls;
+  `Program/AdmissiblePoint`, the column at a point the program's parsed `requires` admits.
 - `Status` (§10): what remains and why, and the `#print axioms` block.
 
-The anti-vacuity witnesses and negative controls stay beside the column each one guards: `specCostOK` is not
-conditioned on `requires`, so a column can be true and vacuous, and the only place to check that it is not
-is next to the statement.
+The anti-vacuity witnesses and negative controls stay beside the column each one guards:
+`specCostOK` is not conditioned on `requires`, so a column can be true and vacuous, and the only
+place to check that it is not is next to the statement.
 -/

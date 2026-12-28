@@ -3,14 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4Release
 /-!
 # Fourth-step releases retaining only the used records
 
-Both fourth-step releases consume their source rows and retain only the used records. `Loop1ProductRows.records_marginal`
-transports equal marginals through the release records, and `release_low` and `release_high` give the two
-releases' marginals on a coherent family.
+Both fourth-step releases consume their source rows and retain only the used records.
+`Loop1ProductRows.records_marginal` transports equal marginals through the release records, and
+`release_low` and `release_high` give the two releases' marginals on a coherent family.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4ReleaseConsume
 

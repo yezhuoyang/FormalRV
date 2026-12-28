@@ -4,20 +4,21 @@ import FormalRV.Shor.Program.Gidney2025ResidueCRT
 /-!
 # CRT reconstruction law of the instance's prime table
 
-This module states the reconstruction law of the instance's prime table. `CrtUnits T P` says that every
-coefficient `contribOf(resProd(P), pAt(i))` is `1` modulo its own prime. It is what rebuilds a number below
-`resProd(P)` from its residues (`crt_sum_of_crtUnits`), and it holds for a table of distinct primes
-(`crtUnits_of_distinct_primes`).
+This module states the reconstruction law of the instance's prime table. `CrtUnits T P` says that
+every coefficient `contribOf(resProd(P), pAt(i))` is `1` modulo its own prime. It is what rebuilds a
+number below `resProd(P)` from its residues (`crt_sum_of_crtUnits`), and it holds for a table of
+distinct primes (`crtUnits_of_distinct_primes`).
 
 ## The clause of the parsed `requires`
 
 The parsed `requires` of `gidney2025` states the law: its 65th and last conjunct is
-`∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (`crtClause`), and at a context that carries the
-tables that clause is `CrtUnits` (`holds_crtClause_iff`). No other conjunct gives it: the per-prime clauses
-(`2 ≤ pAt(i) ≤ 2^ell`, the Fermat clause of `gpAt(i)`, the window-logarithm table) hold index by index, and
-the two clauses on `resProd(P)` (`modN^W1 ≤ resProd(P)`, `2^f * bmodAbs(resProd(P), modN) < modN`) see only
-the product. A table that lists one prime twice satisfies all of those, and `CrtUnits` fails for it
-(`not_crtUnits_of_repeated`): the coefficient of the repeated prime is `0`.
+`∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (`crtClause`), and at a context that carries
+the tables that clause is `CrtUnits` (`holds_crtClause_iff`). No other conjunct gives it: the
+per-prime clauses (`2 ≤ pAt(i) ≤ 2^ell`, the Fermat clause of `gpAt(i)`, the window-logarithm table)
+hold index by index, and the two clauses on `resProd(P)` (`modN^W1 ≤ resProd(P)`,
+`2^f * bmodAbs(resProd(P), modN) < modN`) see only the product. A table that lists one prime twice
+satisfies all of those, and `CrtUnits` fails for it (`not_crtUnits_of_repeated`): the coefficient of
+the repeated prime is `0`.
 
 ## References
 

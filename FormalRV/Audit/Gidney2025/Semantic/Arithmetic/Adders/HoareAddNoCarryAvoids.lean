@@ -56,7 +56,7 @@ theorem ncCell_avoids (dim off N CB q k : Nat) (hk : k < N - 1)
             (.meas _ hcb.symm (.useq (.embedU _ (hoff 1 (by omega))) (.useq (.embedU _ ?_)
               (.useq (.embedU _ (hoff 1 (by omega))) (.embedU _ (hoff 2 (by omega))))))
               .cskip))))
-    simp only [FormalRV.SQIRPort.controlled_Rz, BaseUCom.controlled_Rz, BaseUCom.Rz,
+    simp only [FormalRV.SQIRPort.controlled_Rz, BaseUCom.Rz,
       BaseUCom.CNOT, BaseUCom.is_fresh]
     exact ⟨hoff 0 (by omega), ⟨hoff 0 (by omega), hoff 1 (by omega)⟩, hoff 1 (by omega),
       ⟨hoff 0 (by omega), hoff 1 (by omega)⟩, hoff 1 (by omega)⟩

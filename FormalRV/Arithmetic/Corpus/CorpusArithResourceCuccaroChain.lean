@@ -8,8 +8,8 @@ This module discharges `specCostOK` for the fifteen `FormalRV/Arithmetic/Cuccaro
 gadgets not covered by `CorpusArithResource` and `CorpusArithResourceCuccaro`, the cascade from
 `ccMajChain` and `ccAdder` up to `ccCtrlModAddConst`, which completes the file's resource column
 (23 gadgets). `ccMajChain_cost` and `ccAdder_cost` are transported by `rfl` from
-`CorpusArithResourceSmall`, whose `runway.prog` environment splices `cuccaro.prog` through `use`; the
-other thirteen are `cost_seq` compositions of existing cost lemmas, with no new loop induction
+`CorpusArithResourceSmall`, whose `runway.prog` environment splices `cuccaro.prog` through `use`;
+the other thirteen are `cost_seq` compositions of existing cost lemmas, with no new loop induction
 (`ccAddConst_cost`, ..., `ccCtrlModAddConst_cost`). The six `clifford` shapes are evaluated once in
 §2 and the negative controls all go through one driver, `refutes_clifford_of_value`; the guarded
 row `ccModAddCleanGate` is stated on its firing arm `cst = CC + 1`, since at `cst = 0` it prices at
@@ -19,8 +19,8 @@ zero Cliffords. The keys `depth`, `toffdepth`, `ops` and `qubits` are not constr
 `specCostOK` constrains five keys: `toffoli`, `t`, `clifford`, `rot` and `meas`. Each row carries
 `_resource_is_the_parse` (`rfl` against the parsed block), `_resource_is_not_empty`, `_cost`,
 `_specCostOK`, `_refutes_a_wrong_clifford` (at an arbitrary `Cost`, with an inhabited instance) and
-`#print axioms`. Every row's `clifford` entry is one of six `SExpr` trees over `m*bits`, a literal and
-`popc(bits, ·)` at a bare parameter or at `2^bits − p`.
+`#print axioms`. Every row's `clifford` entry is one of six `SExpr` trees over `m*bits`, a literal
+and `popc(bits, ·)` at a bare parameter or at `2^bits − p`.
 
 ## Structure
 
@@ -201,7 +201,8 @@ theorem v_E (F : Nat) (c : Ctx) (B C NN m j k₁ k₂ : Nat)
   evalF_add_nat cucGD (F+2) c _ _ (m*B + j + k₁ * popcN C B) (k₂ * popcN (2^B - NN) B)
     (evalF_add_nat cucGD (F+2) c _ _ (m*B + j) (k₁ * popcN C B)
       (evalF_add_nat cucGD (F+2) c _ _ (m*B) j (v_lin (F+2) c B m hb) (evalF_lit_any _ _ _ _))
-      (evalF_mul_nat cucGD (F+2) c _ _ k₁ (popcN C B) (evalF_lit_any _ _ _ _) (v_popc F c B C "cst" hb hc)))
+      (evalF_mul_nat cucGD (F+2) c _ _ k₁ (popcN C B) (evalF_lit_any _ _ _ _)
+        (v_popc F c B C "cst" hb hc)))
     (evalF_mul_nat cucGD (F+2) c _ _ k₂ (popcN (2^B - NN) B) (evalF_lit_any _ _ _ _)
       (v_popc_sub F c B NN "N" hb hn hle))
 
@@ -210,7 +211,8 @@ theorem v_E (F : Nat) (c : Ctx) (B C NN m j k₁ k₂ : Nat)
 
     That the same tree serves all three is the point: `ccModAddCleanGate` is `ccModAddClean` at a
     fixed wire layout and `ccCtrlModAddConst` is its controlled cousin, and all three carry
-    identical `resource` lines — which the measured columns of §12/§13 confirm rather than assume. -/
+    identical `resource` lines — which the measured columns of §12/§13 confirm rather than
+    assume. -/
 theorem v_F (F : Nat) (c : Ctx) (B C NN m j k₁ k₂ k₃ : Nat)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ))
     (hc : c.lookupVar "cst" = ((C : ℕ) : ℂ))
@@ -382,7 +384,7 @@ theorem ccAdder_two_bit_cost :
     Circ.cost? [] [] (elabAt cucG [] 9 []
         (Circ.call "ccAdder" [GExpr.lit 2, GExpr.lit 0] MapExpr.idM))
       = some { t := 28, toff := 4, cliff := 8, rot := 0, meas := 0 } := by
-  simpa using! ccAdder_cost 2 0 0 [] []
+  simpa using ccAdder_cost 2 0 0 [] []
 
 #print axioms ccAdder_specCostOK
 #print axioms ccAdder_refutes_a_wrong_clifford

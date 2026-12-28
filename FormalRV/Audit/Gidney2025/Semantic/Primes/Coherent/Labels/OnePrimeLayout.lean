@@ -4,16 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Stages.OnePrimeLoop2St
 /-!
 # Layout and master label of the framed `gOnePrime`
 
-This module fixes the framed `gOnePrime`'s layout: the record bands of its six calls back to back from `cb`
-(`cb2` to `cb6`), the third loop's saved records at `recBase + i·rs`, and the ordering facts its `requires`
-states (`OPGeo`). It also defines the master label `oneLab`: the unit's bands holding the dlog, accumulator
-and residue words, the third loop's given records holding a reading, clean workspace, and a spectator word
-elsewhere.
+This module fixes the framed `gOnePrime`'s layout: the record bands of its six calls back to back
+from `cb` (`cb2` to `cb6`), the third loop's saved records at `recBase + i·rs`, and the ordering
+facts its `requires` states (`OPGeo`). It also defines the master label `oneLab`: the unit's bands
+holding the dlog, accumulator and residue words, the third loop's given records holding a reading,
+clean workspace, and a spectator word elsewhere.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -37,7 +35,8 @@ def cb4 : Nat := cb3 v + HoareLoop3Coherent.spanN v
 def cb5 : Nat := cb4 v + HoareUnloop3RecordSource.fourthWidth v
 def cb6 : Nat := cb5 v + u3W v
 /-- one prime's record width -/
-def pW : Nat := v "W1" * recordStride v + l2W v + HoareLoop3Coherent.spanN v + HoareUnloop3RecordSource.fourthWidth v + u3W v + l2W v
+def pW : Nat := v "W1" * recordStride v + l2W v + HoareLoop3Coherent.spanN v +
+    HoareUnloop3RecordSource.fourthWidth v + u3W v + l2W v
 
 /-- the third loop's saved records per prime, and this prime's base -/
 def rs : Nat := (v "W3a" - 2) * v "W3b" + 2

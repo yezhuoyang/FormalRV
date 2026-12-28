@@ -16,8 +16,6 @@ read here.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 12000
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
@@ -90,7 +88,8 @@ theorem stepRec_valN (F : Nat) (c : Ctx) (v : String → Nat)
       (((2 ^ (v "wExp" + v "wMul") - 2) + (v "jL" - 1) + v "bits" + (2 ^ v "wExp" - 1) +
         (2 ^ v "wMul" - 2) : Nat) : ℂ) := by
   have x (fu : Nat) (s : String) := valN_var geDefs fu c s (v s) (hv s)
-  exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+  exact evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
         (evalF_add_nat _ _ _ _ _ _ _ (x _ "wExp") (x _ "wMul"))) (evalF_lit_any _ _ _ _)
         (by rw [hwE, hwM]; norm_num))
@@ -119,15 +118,15 @@ theorem jc_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat →
   have wM := eq_of_holds _ _ _ _ _ _ _ (x _ "wMul") (evalF_lit_any _ _ _ _) h3
   have cm0 := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x _ "cm") h4
   have cmb := lt_of_holds _ _ _ _ _ _ _ (x _ "cm") (x _ "bits") h5
-  have jL := eq_of_holds _ _ _ _ _ _ _ (x _ "jL") (evalF_add_nat _ _ _ _ _ _ _ (x _ "bits") (x _ "cm"))
-    h6
+  have jL := eq_of_holds _ _ _ _ _ _ _ (x _ "jL")
+    (evalF_add_nat _ _ _ _ _ _ _ (x _ "bits") (x _ "cm")) h6
   have ts := eq_of_holds _ _ _ _ _ _ _ (x _ "tSize")
-    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _ (x _ "wExp") (x _ "wMul")))
-    h8
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (x _ "wExp") (x _ "wMul"))) h8
   have ehM := eq_of_holds _ _ _ _ _ _ _ (x _ "ehM") (evalF_lit_any _ _ _ _) h9
   have ehL := eq_of_holds _ _ _ _ _ _ _ (x _ "ehL") (evalF_lit_any _ _ _ _) h10
-  have nA := eq_of_holds _ _ _ _ _ _ _ (x _ "nA") (evalF_add_nat _ _ _ _ _ _ _ (x _ "ehL") (x _ "ehM"))
-    h11
+  have nA := eq_of_holds _ _ _ _ _ _ _ (x _ "nA")
+    (evalF_add_nat _ _ _ _ _ _ _ (x _ "ehL") (x _ "ehM")) h11
   have hwE : 0 < v "wExp" := by omega
   have hwM : 0 < v "wMul" := by omega
   have nM := eq_of_holds _ _ _ _ _ _ _ (x _ "numMults")
@@ -144,20 +143,25 @@ theorem jc_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat →
     (stepRec_valN F c v hv wE wM (by omega)) h18
   have budget := le_of_holds _ _ _ _ _ _ _
     (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 4 _ (evalF_lit_any _ _ _ _)
-      (evalF_add_nat _ _ _ _ _ _ _ (x _ "ehB") (evalF_lit_any _ _ _ _))) (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (x _ "ehB") (evalF_lit_any _ _ _ _)))
+      (evalF_mul_nat _ _ _ _ _ _ _
       (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x _ "numMults"))
       (evalF_add_nat _ _ _ _ _ _ _ (x _ "numWinMul") (evalF_lit_any _ _ _ _))))
     (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (x _ "cm")) h17
   have initRec := eq_of_holds _ _ _ _ _ _ _ (x _ "initRec")
-    (evalF_mul_nat _ _ _ _ _ _ _ (x _ "cm") (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (x _ "jL"))) h19
+    (evalF_mul_nat _ _ _ _ _ _ _ (x _ "cm")
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (x _ "jL"))) h19
   have wr := eq_of_holds _ _ _ _ _ _ _ (x _ "windowRecords")
-    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (x _ "numWinMul"))
+    (evalF_mul_nat _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (x _ "numWinMul"))
       (x _ "stepRec")) h20
   have rb := eq_of_holds _ _ _ _ _ _ _ (x _ "readBase")
-    (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (x _ "initRec"))
+    (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (x _ "initRec"))
       (evalF_mul_nat _ _ _ _ _ _ _ (x _ "numMults") (x _ "windowRecords"))) h21
   have recS := eq_of_holds _ _ _ _ _ _ _ (x _ "recSlots")
-    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "readBase") (x _ "nA")) (x _ "ehL")) h22
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "readBase") (x _ "nA"))
+    (x _ "ehL")) h22
   have xa := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "expWire") (x _ "wExp"))
     (x _ "aBase") l1
   have ab := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "aBase") (x _ "jL"))
@@ -165,12 +169,13 @@ theorem jc_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat →
   have bc := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "bBase") (x _ "jL"))
     (x _ "cBase") l3
   have tc := eq_of_holds _ _ _ _ _ _ _ (x _ "tBase")
-    (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "cBase") (x _ "jL")) (evalF_lit_any _ _ _ _)
-      (by omega)) l4
+    (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "cBase") (x _ "jL"))
+    (evalF_lit_any _ _ _ _) (by omega)) l4
   have fit := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
     (evalF_add_nat _ _ _ _ _ _ _ (x _ "tBase") (x _ "bits")) (x _ "recSlots")) (x _ "dim") l5
   have odd := eq_of_holds _ _ _ _ _ _ _
-    (valN_mod _ _ _ _ _ _ _ (x _ "N") (evalF_lit_any _ _ _ 2) (by decide)) (evalF_lit_any _ _ _ _) r1
+    (valN_mod _ _ _ _ _ _ _ (x _ "N") (evalF_lit_any _ _ _ 2) (by decide))
+    (evalF_lit_any _ _ _ _) r1
   have Nbits := lt_of_holds _ _ _ _ _ _ _ (x _ "N")
     (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (x _ "bits")) r2
   have g1 := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x _ "g") r3
@@ -297,8 +302,8 @@ theorem jc_tables_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (KC KCbar
   rw [jacinto_resource_definitions] at h
   unfold jcTop at h
   simp only [SProp'.holds] at h
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
-    -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, k1, k2, -⟩ := h
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
+    -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, k1, k2, -⟩ := h
   rw [evalF_var_any, hv, toN_natCast] at k1 k2
   have hrr : ∀ r : Nat,
       SExpr.evalF geDefs (F + 6) (c.withVar "r" (r : ℂ)) (.var "r") = (r : ℂ) := fun r ↦ by
@@ -383,30 +388,36 @@ theorem jc_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T KC KCbar 
       (x _ "numWinMul") R.nFM,
     holds_le _ _ _ _ _ _ _
       (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 4 _ (evalF_lit_any _ _ _ _)
-        (evalF_add_nat _ _ _ _ _ _ _ (x _ "ehB") (evalF_lit_any _ _ _ _))) (evalF_mul_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (x _ "ehB") (evalF_lit_any _ _ _ _)))
+        (evalF_mul_nat _ _ _ _ _ _ _
         (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x _ "numMults"))
         (evalF_add_nat _ _ _ _ _ _ _ (x _ "numWinMul") (evalF_lit_any _ _ _ _))))
       (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (x _ "cm")) R.budget,
     holds_eq _ _ _ _ _ _ _ (x _ "stepRec") hstep R.stepRec,
     holds_eq _ _ _ _ _ _ _ (x _ "initRec")
-      (evalF_mul_nat _ _ _ _ _ _ _ (x _ "cm") (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (x _ "jL")))
+      (evalF_mul_nat _ _ _ _ _ _ _ (x _ "cm")
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (x _ "jL")))
       R.initRec,
     holds_eq _ _ _ _ _ _ _ (x _ "windowRecords")
-      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (x _ "numWinMul"))
+      (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (x _ "numWinMul"))
         (x _ "stepRec")) R.wr,
     holds_eq _ _ _ _ _ _ _ (x _ "readBase")
-      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (x _ "initRec"))
+      (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (x _ "initRec"))
         (evalF_mul_nat _ _ _ _ _ _ _ (x _ "numMults") (x _ "windowRecords"))) R.rb,
     holds_eq _ _ _ _ _ _ _ (x _ "recSlots")
-      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "readBase") (x _ "nA")) (x _ "ehL"))
-      R.recS,
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "readBase") (x _ "nA"))
+      (x _ "ehL")) R.recS,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "expWire") (x _ "wExp")) (x _ "aBase")
       R.xa,
-    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "aBase") (x _ "jL")) (x _ "bBase") R.ab,
-    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "bBase") (x _ "jL")) (x _ "cBase") R.bc,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "aBase") (x _ "jL"))
+      (x _ "bBase") R.ab,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "bBase") (x _ "jL"))
+      (x _ "cBase") R.bc,
     holds_eq _ _ _ _ _ _ _ (x _ "tBase")
-      (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "cBase") (x _ "jL")) (evalF_lit_any _ _ _ _)
-        (by rw [R.jL, R.bits]; omega)) R.tc,
+      (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "cBase") (x _ "jL"))
+      (evalF_lit_any _ _ _ _) (by rw [R.jL, R.bits]; omega)) R.tc,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (evalF_add_nat _ _ _ _ _ _ _ (x _ "tBase") (x _ "bits")) (x _ "recSlots")) (x _ "dim") R.fit,
     holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (x _ "N") (evalF_lit_any _ _ _ 2) (by decide))

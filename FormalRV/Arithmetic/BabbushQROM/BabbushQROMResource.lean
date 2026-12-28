@@ -6,11 +6,12 @@ import FormalRV.Verifier.ProofGate
 # Toffoli count and well-typedness of the Babbush QROM read
 
 This module proves the resource count and well-typedness of the Babbush QROM read `babbushQROMRead`.
-The headline `babbushQROMRead_toffoliCount` gives `toffoliCount (babbushQROMRead ...) = 2^nAddr - 1`,
-independent of the table `T` and of `nWord`, because the leaf word copies are Toffoli-free CX gates
-(`tcount_leafCopy`) and the tree has one `CCX` per internal node (`tcount_qromTree`, `nodeCount_eq`); the
-count goes through the shared `toffoliCount = tcount / 7` API. It also defines the wire-layout validity
-structure `Layout` and proves `babbushQROMRead_wellTyped` from it via `wellTyped_qromTree`.
+The headline `babbushQROMRead_toffoliCount` gives
+`toffoliCount (babbushQROMRead ...) = 2^nAddr - 1`, independent of the table `T` and of `nWord`,
+because the leaf word copies are Toffoli-free CX gates (`tcount_leafCopy`) and the tree has one
+`CCX` per internal node (`tcount_qromTree`, `nodeCount_eq`); the count goes through the shared
+`toffoliCount = tcount / 7` API. It also defines the wire-layout validity structure `Layout` and
+proves `babbushQROMRead_wellTyped` from it via `wellTyped_qromTree`.
 -/
 
 namespace FormalRV.Arithmetic.BabbushQROM
@@ -202,7 +203,8 @@ theorem wellTyped_qromTree (nAddr nWord dim : Nat) (addr word anc : Nat → Nat)
     have hsel_ne_c0 : sel ≠ anc (base + 1) := hsel_anc (base + 1) (by omega) (by rw [hsz]; omega)
     have hsel_ne_addri : sel ≠ addr i := hsel_addr i (le_refl _)
     have haddri_ne_c1 : addr i ≠ anc base := fun h => (L.hanc_addr base i hc1_used hi) h.symm
-    have haddri_ne_c0 : addr i ≠ anc (base + 1) := fun h => (L.hanc_addr (base+1) i hc0_used hi) h.symm
+    have haddri_ne_c0 : addr i ≠ anc (base + 1) :=
+      fun h => (L.hanc_addr (base+1) i hc0_used hi) h.symm
     have hi1 : i - 1 < nAddr := by omega
     refine ⟨⟨hsel, haddr_i, hAnc_c1, hsel_ne_addri, hsel_ne_c1, haddri_ne_c1⟩,
             ⟨hsel, hAnc_c0, hsel_ne_c0⟩,

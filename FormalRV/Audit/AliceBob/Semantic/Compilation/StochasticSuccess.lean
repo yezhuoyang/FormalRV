@@ -36,10 +36,10 @@ at the paper's point with `ab_value` and `ab_runs` (`success_at_point`,
 ## The rates: the paper's (Sec. `sec:C7-budget`)
 
 * one error-correction cycle of one repetition-cat block of distance 15: the paper's fit
-  `p_logical(p_Z, d) = A · d · (B · p_Z)^(C · ⌊(d+1)/2⌋)` for one logical cycle (`d` error-correction
-  cycles), `A = 0.12`, `B = 23`, `C = 0.99` (its Eq. `eq:plogical`), divided by `d`:
-  `0.12 · (23 · 5·10⁻⁴)^(0.99 · 8) ≤ 5.2476·10⁻¹⁷` (`rate_cycle_law`). The paper extrapolates the
-  fit from logical error probabilities above `10⁻⁸`;
+  `p_logical(p_Z, d) = A · d · (B · p_Z)^(C · ⌊(d+1)/2⌋)` for one logical cycle (`d`
+  error-correction cycles), `A = 0.12`, `B = 23`, `C = 0.99` (its Eq. `eq:plogical`), divided by
+  `d`: `0.12 · (23 · 5·10⁻⁴)^(0.99 · 8) ≤ 5.2476·10⁻¹⁷` (`rate_cycle_law`). The paper extrapolates
+  the fit from logical error probabilities above `10⁻⁸`;
 * a logical measurement or a `|Y+⟩` preparation of the `.qppm`: one logical cycle, 15 cycles at
   that rate (`rate_L_law`), `7.8714·10⁻¹⁶` (the paper prints `7.87·10⁻¹⁶`);
 * a `|Y+⟩` state the listing takes from a factory (the paper's `|i⟩`): `9.43·10⁻¹³`;
@@ -119,7 +119,6 @@ block. `ldpc_budget_paper_time` takes the paper's `28,227,082,456` cycles a shot
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.AliceBob.Compilation
 
@@ -140,7 +139,7 @@ theorem rate_cycle_law :
     have e1 : ((99 / 100 : ℝ) * 8) = ((198 : ℕ) : ℝ) * (1 / 25 : ℝ) := by norm_num
     have e2 : ((4373 / 10 ^ 19 : ℝ) ^ (25 : ℕ)) ^ (1 / 25 : ℝ) = 4373 / 10 ^ 19 := by
       have h := Real.pow_rpow_inv_natCast hy (n := 25) (by norm_num)
-      simpa using! h
+      simpa using h
     rw [e1, Real.rpow_mul hx, Real.rpow_natCast]
     calc (((23 : ℝ) * (5 / 10 ^ 4)) ^ (198 : ℕ)) ^ (1 / 25 : ℝ)
         ≤ ((4373 / 10 ^ 19 : ℝ) ^ (25 : ℕ)) ^ (1 / 25 : ℝ) :=
@@ -228,7 +227,7 @@ theorem ldpc_rate_rep_law :
     have e1 : ((99 / 100 : ℝ) * 7) = ((693 : ℕ) : ℝ) * (1 / 100 : ℝ) := by norm_num
     have e2 : ((3637 / 10 ^ 17 : ℝ) ^ (100 : ℕ)) ^ (1 / 100 : ℝ) = 3637 / 10 ^ 17 := by
       have h := Real.pow_rpow_inv_natCast hy (n := 100) (by norm_num)
-      simpa using! h
+      simpa using h
     rw [e1, Real.rpow_mul hx, Real.rpow_natCast]
     calc (((23 : ℝ) * (5 / 10 ^ 4)) ^ (693 : ℕ)) ^ (1 / 100 : ℝ)
         ≤ ((3637 / 10 ^ 17 : ℝ) ^ (100 : ℕ)) ^ (1 / 100 : ℝ) :=

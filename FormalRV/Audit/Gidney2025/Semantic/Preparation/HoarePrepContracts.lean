@@ -7,17 +7,16 @@ import FormalRV.QParamSpec.CallFrameTwoWindow
 /-!
 # Source contracts of the two constant-read preparations
 
-This module proves the source contracts of the constant-read preparations `prepConst` and `prepMaskedP`,
-parsed as `constRow` and `maskedRow`. The maintained arithmetic actions `prepareConstRead` and
-`prepareMaskedConstRead` supply the implementation (`const_cells`, `masked_cells`), and the local support
-rule retains all unnamed wires. `const_block` and `masked_block` give the two rows, `const_parsed` and
-`masked_parsed` the parsed rows, and `source_coverage` shows that both rows bind the actual source gadgets
-and that neither gadget body has child calls.
+This module proves the source contracts of the constant-read preparations `prepConst` and
+`prepMaskedP`, parsed as `constRow` and `maskedRow`. The maintained arithmetic actions
+`prepareConstRead` and `prepareMaskedConstRead` supply the implementation (`const_cells`,
+`masked_cells`), and the local support rule retains all unnamed wires. `const_block` and
+`masked_block` give the two rows, `const_parsed` and `masked_parsed` the parsed rows, and
+`source_coverage` shows that both rows bind the actual source gadgets and that neither gadget body
+has child calls.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoarePrepContracts
 
@@ -113,7 +112,7 @@ theorem read_wires (F : Nat) (c : Ctx) (W : Nat)
 theorem read_cells (F : Nat) (c : Ctx) (W x : Nat) (e : SExpr)
     (hw : c.lookupVar "W" = (W : ℂ)) (he : SExpr.evalF gDefs F c e = (x : ℂ)) :
     writerCells gDefs F c (.ketE e readBand) = readCells W x := by
-  simpa only [Nat.zero_add, readCells] using! cellsEq_ketE_stride gDefs F c e readBand
+  simpa only [Nat.zero_add, readCells] using cellsEq_ketE_stride gDefs F c e readBand
     0 3 W x (read_wires F c W hw) (valN_toN he)
 
 theorem const_block (F : Nat) (c : Ctx) (v : String → Nat) :
@@ -130,7 +129,7 @@ theorem const_block (F : Nat) (c : Ctx) (v : String → Nat) :
     simp only [SProp'.holds, CmpOp.rel, evalF_mul_any, evalF_lit_any, evalF_var_any,
       context, Ctx.withVar, Ctx.lookupVar, List.cons_append, List.nil_append,
       List.find?_cons, String.reduceBEq, Option.map_some, Option.getD_some,
-      Int.cast_ofNat, Nat.cast_ofNat, three_mul_value, toI_natCast] at hr
+      Nat.cast_ofNat, three_mul_value, toI_natCast] at hr
     exact_mod_cast hr
   apply blockAt_of_cellStep (pre := { ket := .w (.ketE (.var "x") readBand) })
     (post := { ket := .w (.ketE (xorValue (.var "d")) readBand) }) rfl rfl rfl rfl rfl rfl
@@ -160,7 +159,7 @@ theorem masked_block (F : Nat) (c : Ctx) (v : String → Nat) :
     simp only [SProp'.holds, CmpOp.rel, evalF_mul_any, evalF_lit_any, evalF_var_any,
       context, Ctx.withVar, Ctx.lookupVar, List.cons_append, List.nil_append,
       List.find?_cons, String.reduceBEq, Option.map_some, Option.getD_some,
-      Int.cast_ofNat, Nat.cast_ofNat, three_mul_value, toI_natCast, toN_natCast] at hr
+      Nat.cast_ofNat, three_mul_value, toI_natCast, toN_natCast] at hr
     exact_mod_cast hr
   have fb : writerCells gDefs (F + (v "W" + 1)) cc (.ketE (.var "b") flagBand) =
       [(v "flag", b.testBit 0)] := by

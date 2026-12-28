@@ -217,8 +217,10 @@ theorem writer_proj_support (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) :
       simp only [isBasisWriter, Bool.and_eq_true] at hb
       simp only [Writer.proj]
       rw [Matrix.mul_assoc]
-      rw [ihr hb.2 f (fun p hp => h p (by simp only [writerCells, List.mem_append]; exact Or.inr hp))]
-      exact ihl hb.1 f (fun p hp => h p (by simp only [writerCells, List.mem_append]; exact Or.inl hp))
+      rw [ihr hb.2 f (fun p hp => h p
+        (by simp only [writerCells, List.mem_append]; exact Or.inr hp))]
+      exact ihl hb.1 f (fun p hp => h p
+        (by simp only [writerCells, List.mem_append]; exact Or.inl hp))
   | ketPlus b => intro hb _ _; simp [isBasisWriter] at hb
   | ketMinus b => intro hb _ _; simp [isBasisWriter] at hb
 
@@ -250,8 +252,9 @@ theorem specTriple_of_basis_relabel
 
 /-- **The anti-vacuity witness.**  `hrun`'s first conjunct is an agreement condition, and an
     `ensures` whose bands overlap with contradictory bits would make it unsatisfiable — at which
-    point the driver proves nothing and still goes green (`unsatisfiable-hypothesis-passes-every-gate`).
-    This witness shows the condition is inhabited. -/
+    point the driver proves nothing and still goes green
+    (`unsatisfiable-hypothesis-passes-every-gate`). This witness shows the condition is
+    inhabited. -/
 theorem writerCells_agreement_is_satisfiable :
     ∀ p ∈ writerCells [] 0 default (Writer.ketConst false (Band.one Space.q (SExpr.lit 0))),
       p.1 < 1 ∧ (fun _ => false : BasisFn) p.1 = p.2 := by
@@ -298,7 +301,7 @@ theorem satisfiesWriter_wire_collision_forces_zero (de : DefEnv) (fuel : Nat) (c
   have h' : Writer.proj de fuel c dim (.tensor (.ketConst b bl) (.ketConst (!b) br)) * ρ
       * (Writer.proj de fuel c dim (.tensor (.ketConst b bl) (.ketConst (!b) br)))ᴴ = ρ := h
   rw [hz] at h'
-  simpa using! h'.symm
+  simpa using h'.symm
 
 /-! ## §5 The loop rule — a `for` is a fold, and it relabels
 
@@ -521,7 +524,8 @@ theorem add_two_pow_eq_xor (x k : Nat) (h : Nat.testBit x k = false) :
 /-- **`flip` is XOR — both branches.**  The corpus writes a bit-flip as arithmetic
     (`if bit(x,k)=1 then x - 2^k else x + 2^k`); every MeasAdder row needs it as `x ^^^ 2^k`.
     The `true` branch needs no separate `2^k ≤ x` argument: set `y := x ^^^ 2^k`, note its bit `k`
-    is clear, and the `false` branch gives `y + 2^k = x` — from which `x - 2^k = y` is arithmetic. -/
+    is clear, and the `false` branch gives `y + 2^k = x` — from which `x - 2^k = y` is
+    arithmetic. -/
 theorem flip_eq_xor (x k : Nat) :
     (if Nat.testBit x k then x - 2^k else x + 2^k) = x ^^^ 2^k := by
   cases h : Nat.testBit x k

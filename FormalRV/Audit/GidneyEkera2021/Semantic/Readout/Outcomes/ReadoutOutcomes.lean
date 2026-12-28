@@ -10,18 +10,20 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMeasuredRailBridge
 
 This module treats the Born column of `GE2021.prog`'s `readout`,
 `Pr[ c[cb, cb + regWidth(bits, gSep, pieceLen)) = u ] = 1`, an obligation that `specTriple` does not
-read and that `specSat`'s sixth conjunct (`specOutcomesOf`) consumes. It proves `ro_lower`: the parsed
-body, anchored on `ro_is_the_parse`, lowers to the record chain `roChain`, and it records `#verify_clean`
-checks for the `BasisReadout` lemmas the argument uses. The section headers §5–§6 outline the Born-column
-and `ensures` argument; this module itself declares no theorem for them beyond `ro_lower`.
+read and that `specSat`'s sixth conjunct (`specOutcomesOf`) consumes. It proves `ro_lower`: the
+parsed body, anchored on `ro_is_the_parse`, lowers to the record chain `roChain`, and it records
+`#verify_clean` checks for the `BasisReadout` lemmas the argument uses. The section headers §5–§6
+outline the Born-column and `ensures` argument; this module itself declares no theorem for them
+beyond `ro_lower`.
 
 ## Why this is not the destructive measurement sweep
 
-`Gidney2025.prog`'s `mzDescending` is a destructive sweep: its cell is `writeCell j r ⨾ writeCell r j`,
-which also returns the qubit to `|0⟩`, with channel `writeCell_pair_pureOf`. `readout` measures and leaves
-the register alone (`ensures = assumes`), so its cell is a single `writeCell` and the fold is an
-assignment, not a swap. Only the Born-column endgame is shared, and it is generic
-(`bandProj_recWires_support`, `bandReadsProb_of_support`, `trace_pureOf`).
+`Gidney2025.prog`'s `mzDescending` is a destructive sweep: its cell is
+`writeCell j r ⨾ writeCell r j`, which also returns the qubit to `|0⟩`, with channel
+`writeCell_pair_pureOf`. `readout` measures and leaves the register alone (`ensures = assumes`), so
+its cell is a single `writeCell` and the fold is an assignment, not a swap. Only the Born-column
+endgame is shared, and it is generic (`bandProj_recWires_support`, `bandReadsProb_of_support`,
+`trace_pureOf`).
 
 ## The language contract
 
@@ -36,7 +38,6 @@ open FormalRV.QParamSpec.BasisAncillaFreshness
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.GidneyEkera2021.ReadoutOutcomes
 
@@ -51,7 +52,9 @@ open FormalRV.Framework.BaseCom
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell writeCell_pureOf)
 open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture)
-open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc valN_toN writer_proj_support writeBits_stride_at writeBits_stride_off strideWires)
+open FormalRV.QParamSpec.BasisRail
+  (toBaseCom_unrollAsc valN_toN writer_proj_support writeBits_stride_at writeBits_stride_off
+  strideWires)
 open Matrix
 
 /-- **`readout`'s parsed body lowers to `roChain`.**  Anchored on `ro_is_the_parse`, so the
@@ -73,7 +76,8 @@ theorem ro_lower (dim B cb N gf : Nat) (env : VarEnv)
     (fun k => writeCell dim (B + k) (cb + k)) (fun k => ?_) N
   have hBg' : (roBEg.add (GExpr.var "i")).eval (("i", 0 + k) :: env) aenv = B + (0 + k) :=
     hBg (0 + k)
-  have hcbg' : ((GExpr.var "cb").add (GExpr.var "i")).eval (("i", 0 + k) :: env) aenv = cb + (0 + k) :=
+  have hcbg' : ((GExpr.var "cb").add (GExpr.var "i")).eval (("i", 0 + k) :: env) aenv =
+    cb + (0 + k) :=
     hcbg (0 + k)
   rw [FormalRV.QParam.elab_measure, hBg', hcbg']
   show (Circ.measure (GExpr.lit (B + (0 + k))) (GExpr.lit (cb + (0 + k)))).toBaseCom aenv dim venv 0

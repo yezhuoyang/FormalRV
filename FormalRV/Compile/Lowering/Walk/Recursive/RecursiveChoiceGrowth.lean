@@ -3,8 +3,9 @@ import FormalRV.Compile.Lowering.Walk.Recursive.RecursiveChoice
 /-!
 # Export growth of recursive choice lowering
 
-Static export prefixes and reservation growth include both parameter arms, as `Lowered.growth` proves. The
-resulting summary supports skipped runtime guards without asserting that their ports were prepared.
+Static export prefixes and reservation growth include both parameter arms, as `Lowered.growth`
+proves. The resulting summary supports skipped runtime guards without asserting that their ports
+were prepared.
 -/
 
 namespace FormalRV.Compile.RecursiveChoice

@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.LoopRow.HoareL
 /-!
 # Coherent family labels of the fourth loop
 
-This module gives the coherent family invariant for the fourth loop, before binding its source writer.
-`accumulator` and `label` are a member's accumulator and label and `canon` its canonical reading
-(`canon_mem`); `inputLabel_canon` and `outputLabel_canon` read the step's labels canonically, and
-`lab0_meets_output` and `lab0_off_output` relate the label to the output cells.
+This module gives the coherent family invariant for the fourth loop, before binding its source
+writer. `accumulator` and `label` are a member's accumulator and label and `canon` its canonical
+reading (`canon_mem`); `inputLabel_canon` and `outputLabel_canon` read the step's labels
+canonically, and `lab0_meets_output` and `lab0_off_output` relate the label to the output cells.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4LoopLabels
 
@@ -72,13 +70,13 @@ theorem lab0_stepValues (v : String → Nat) (z a r j b : Nat) (hz : z < 2 ^ v "
       (hz.trans_le (Nat.pow_le_pow_right (by decide) (by omega)))
     simp only [hzq, ite_self]
 
-theorem inputLabel_canon (T : Tables) (v : String → Nat) (p : Index) (hp : p ∈ indices v) (j : Nat) :
-    HoareLoop4StepCells.inLab (stepValues v j 0) (canon T v p j) =
+theorem inputLabel_canon (T : Tables) (v : String → Nat) (p : Index) (hp : p ∈ indices v)
+    (j : Nat) : HoareLoop4StepCells.inLab (stepValues v j 0) (canon T v p j) =
       label v p (accumulator T v p j) :=
   lab0_stepValues v p.1 _ p.2.1 j 0 ((mem_indices v p).mp hp).1
 
-theorem outputLabel_canon (T : Tables) (v : String → Nat) (p : Index) (hp : p ∈ indices v) (j : Nat) :
-    HoareLoop4StepCells.outLab T (stepValues v j 0) (canon T v p j) =
+theorem outputLabel_canon (T : Tables) (v : String → Nat) (p : Index) (hp : p ∈ indices v)
+    (j : Nat) : HoareLoop4StepCells.outLab T (stepValues v j 0) (canon T v p j) =
       label v p (accumulator T v p (j + 1)) :=
   lab0_stepValues v p.1 _ p.2.1 j 0 ((mem_indices v p).mp hp).1
 
@@ -88,10 +86,10 @@ theorem lab0_zero_records (v : String → Nat)
     lab0 v (fun k ↦ z.testBit k) a r q = false := by
   rw [← lab0_stepValues v z a r 0 0 hz]
   have hz' : z < 2 ^ stepValues v 0 0 "cb" := by
-    simpa only [stepValues, Nat.zero_mul, Nat.add_zero] using! hz
+    simpa only [stepValues, Nat.zero_mul, Nat.add_zero] using hz
   by_cases hb : q < stepValues v 0 0 "cb" + stepSize (stepValues v 0 0)
   · exact HoareLoop4StepCoherent.lab0_rec _ _ _ _ h q
-      ⟨by simpa only [stepValues, Nat.zero_mul, Nat.add_zero] using! hq, hb⟩
+      ⟨by simpa only [stepValues, Nat.zero_mul, Nat.add_zero] using hq, hb⟩
   · exact HoareLoop4StepRecordConsume.lab0_zero_above _ h z a r q hz' (by omega)
 
 theorem lab0_meets_output (v : String → Nat)

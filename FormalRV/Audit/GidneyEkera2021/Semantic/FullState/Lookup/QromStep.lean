@@ -3,13 +3,12 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.QromChain
 /-!
 # One level of `unaryQROMSegCoh` from its two halves' rows
 
-This module proves `uq_step`: one level of the unary QROM `unaryQROMSegCoh` meets the lookup's row at
-depth `d + 1` when its two halves are opaque commands with the lookup's own row at depth `d`. The level's
-gates and cell are its own; the halves enter only through their rows.
+This module proves `uq_step`: one level of the unary QROM `unaryQROMSegCoh` meets the lookup's row
+at depth `d + 1` when its two halves are opaque commands with the lookup's own row at depth `d`. The
+level's gates and cell are its own; the halves enter only through their rows.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `unaryQROMSegCoh`: one level, composed -/
 
@@ -108,7 +107,8 @@ theorem uq_step (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) (C1 C2 : Ba
         (T := T) G hz).1, rfl⟩) (fun _ _ w hw ↦ by simp at hw)
     rw [forgetRest_nil] at h
     exact h
-  have hρ1 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving (Com.embedU (BaseUCom.CCX ctl (ab + d) (anc + d)) : BaseCom dim) _
+  have hρ1 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
+    (Com.embedU (BaseUCom.CCX ctl (ab + d) (anc + d)) : BaseCom dim) _
     (wordKet_posSemidef dim (uqPreN anc cb (d + 1)) α)
   have s2 := h1.on_wordKet (gapRest_lt (by omega)) (uqU1 ab anc ctl cb d) α
     (fun z hz ↦ ⟨(uq_lt (base := base) (tOff := tOff) (T := T) G hz).2.1, uq_A2 G z⟩)
@@ -125,7 +125,8 @@ theorem uq_step (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) (C1 C2 : Ba
     (uqU2 W pb ps sl ss ab anc ctl base tOff cb d T)
     (fun z hz ↦ ⟨(uq_lt G hz).2.2.1, trivial⟩) s2
   rw [List.nil_append] at s3
-  have hρ3 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving (Com.embedU (BaseUCom.CNOT ctl (anc + d)) : BaseCom dim) _ hρ2
+  have hρ3 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
+    (Com.embedU (BaseUCom.CNOT ctl (anc + d)) : BaseCom dim) _ hρ2
   have s4 := h2.afterS (fun x ↦ uqPreN anc (cb + 2 ^ d - 1) d x = x) (gapRest_lt (by omega))
     (gapRest_lt (by omega))
     (fun w hw ↦ fPre2.setFrame (hR1 w hw).1 (hR1 w hw).2) (fun _ _ hx ↦ hx)
@@ -146,7 +147,8 @@ theorem uq_step (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) (C1 C2 : Ba
     (uqU4 W pb ps sl ss ab anc ctl base tOff cb d T)
     (fun z hz ↦ ⟨(uq_lt G hz).2.2.2.2.1, trivial⟩) s4
   rw [List.nil_append] at s5
-  have hρ5 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving (Com.embedU (BaseUCom.CNOT ctl (anc + d)) : BaseCom dim) _ hρ4
+  have hρ5 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
+    (Com.embedU (BaseUCom.CNOT ctl (anc + d)) : BaseCom dim) _ hρ4
   have s6 := hcell.afterS (fun x ↦ cellPreN (anc + d) ctl (ab + d) (cb + 2 ^ (d + 1) - 2) x = x)
     (gapRest_lt (by omega)) (fun w hw ↦ by have := hR21 w hw; omega)
     (fun w hw ↦ fCell.setFrame (hR21 w hw).1 (hR21 w hw).2) (fun _ _ hx ↦ hx)

@@ -3,10 +3,10 @@ import FormalRV.QParamSpecSys.Certificate.AuthoredResourceSpec
 /-!
 # Canonical field representation of a factory footprint
 
-This module gives one canonical field representation, `fields`, for the factory footprint. This is the
-semantic field protocol used by the resource reader (`read_fields`, `fields_determine_contract`); text
-parsing is a separate boundary. All resource fields are kept, including explicit zeros and internal
-service reservations.
+This module gives one canonical field representation, `fields`, for the factory footprint. This is
+the semantic field protocol used by the resource reader (`read_fields`,
+`fields_determine_contract`); text parsing is a separate boundary. All resource fields are kept,
+including explicit zeros and internal service reservations.
 -/
 namespace FormalRV.QParamSpecSys.CanonicalFactoryContract
 

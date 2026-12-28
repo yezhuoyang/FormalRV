@@ -3,16 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnlo
 /-!
 # Round row's parsed kets as vectors
 
-This module reads the round row's parsed kets as vectors (`rd_in_vector`, `rd_out_vector`; the `ensures`
-coefficient `sgnR` is the member's amplitude times `(-1)^(l3PhaseRound + Σ_k saved bits)`, `rd_sign_value`),
-and their rest wires: none for the `assumes` (`rd_in_rest`), the round's record band for the `ensures`
-(`rd_out_rest`).
+This module reads the round row's parsed kets as vectors (`rd_in_vector`, `rd_out_vector`; the
+`ensures` coefficient `sgnR` is the member's amplitude times `(-1)^(l3PhaseRound + Σ_k saved bits)`,
+`rd_sign_value`), and their rest wires: none for the `assumes` (`rd_in_rest`), the round's record
+band for the `ensures` (`rd_out_rest`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
@@ -71,7 +68,7 @@ theorem rd_sign_value (p : Nat × Nat) :
       apply valN_var
       have := ctxR_values c w hv p s
       rw [valsR_ne w p s h1 h2] at this
-      simpa [Ctx.withVar, Ctx.lookupVar, h3, Ne.symm h3] using! this
+      simpa [Ctx.withVar, Ctx.lookupVar, h3, Ne.symm h3] using this
     have vk (fl : Nat) : SExpr.evalF l3Defs fl ((ctxR c p).withVar "k" (k : ℂ)) (.var "k") =
         (k : ℂ) := by
       apply valN_var; simp [Ctx.withVar, Ctx.lookupVar]
@@ -156,7 +153,7 @@ theorem rd_out_rest :
     e "w3" (by decide) (by decide), e "resBase" (by decide) (by decide),
     e "addrBase" (by decide) (by decide), e "ppBase" (by decide) (by decide),
     e "helpBase" (by decide) (by decide), e "ell" (by decide) (by decide),
-    mem_stride1, mem_strideWires, List.mem_singleton]
+    mem_strideWires, List.mem_singleton]
   constructor
   · rintro (((((((((((h | h) | ⟨i, hi, h⟩) | ⟨i, hi, h⟩) | h) | h) | ⟨i, hi, h⟩) |
       ⟨i, hi, h⟩) | ⟨i, hi, h⟩) | h) | h) | h)

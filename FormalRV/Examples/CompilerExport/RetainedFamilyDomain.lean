@@ -10,8 +10,6 @@ open FormalRV.Compile
 open CallReturnFixture (target)
 open GeneratedCallFrames (request)
 
-set_option maxRecDepth 30000
-
 def wrongFamily : TranslationValidation.Environment := { dataFamily := "DifferentData" }
 
 def call : List FormalRV.QParamQEC.Syntax.Prog := [.call request.1 request.2]

@@ -3,14 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesLoop2
 /-!
 # The prime loop on the master family
 
-This module runs the prime loop on the master family: `loop_inv` states that after the first `n` primes
-(`loopC`, their lowered bodies in sequence), with their records forgotten, the state is the family of the
-loop labels after `n` primes. Each prime is consumed through its framed pair rows only.
+This module runs the prime loop on the master family: `loop_inv` states that after the first `n`
+primes (`loopC`, their lowered bodies in sequence), with their records forgotten, the state is the
+family of the loop labels after `n` primes. Each prime is consumed through its framed pair rows
+only.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.PrimesFramed
 
@@ -35,8 +34,8 @@ theorem mem_PT (u : String → Nat) (x : Nat × Nat × Nat) :
   simp [PT]
 
 /-- the first `n` primes' lowered bodies in sequence -/
-noncomputable def loopC (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) (n : Nat) :
-    BaseCom (u "dim") :=
+noncomputable def loopC (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
+    (n : Nat) : BaseCom (u "dim") :=
   (List.range n).foldl (fun C k ↦ Com.useq C (bodyR TB (vk u k) aenv tb : BaseCom (u "dim")))
     Com.cskip
 
@@ -44,8 +43,7 @@ theorem loopC_succ (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat 
     (ρ : DensityMat (u "dim")) :
     c_eval (loopC TB u aenv tb (n + 1)) ρ =
       c_eval (bodyR TB (vk u n) aenv tb : BaseCom (u "dim")) (c_eval (loopC TB u aenv tb n) ρ) := by
-  simp only [loopC, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
-    c_eval_useq]
+  simp only [loopC, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
   rfl
 
 theorem pFuel_pos (F : Nat) (u : String → Nat) : 1 ≤ pFuel F u := by unfold pFuel; omega
@@ -92,8 +90,8 @@ theorem loop_inv (a : Nat × Nat × Nat → ℂ) : ∀ n, n ≤ u "P" →
           exact ⟨(words_mem TB u G n x hy).2,
             fun q hq ↦ stage_in TB u G n hk N hp x hy q hq⟩)
       rw [loopC_succ]
-      exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr S (fun _ h ↦ absurd h List.not_mem_nil)
-        (fun _ _ _ _ ↦ rfl) (fun _ _ x hx q hq ↦ by
+      exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr S
+        (fun _ h ↦ absurd h List.not_mem_nil) (fun _ _ _ _ ↦ rfl) (fun _ _ x hx q hq ↦ by
           obtain ⟨-, hy, -⟩ := (mem_PT u x).mp hx
           exact stage_out TB u G n hk hp1 x hy q hq)
 

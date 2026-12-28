@@ -6,14 +6,13 @@ import FormalRV.Shor.EkeraHastad.RecoverEvent
 # The recoverable event over the records at `readBase`
 
 The outcome text of Zhou2025's and Jacinto2026's top rows reads two record words,
-`c[readBase, readBase + nA)` (`firstWord`) and `c[readBase + nA, readBase + nA + ehL)` (`secondWord`), and
-tests them with Ekerå's recoverable test (`eventRec`); `word_values` evaluates the words. Read with
-GidneyEkera2021's definitions, the event's meaning and probability are
+`c[readBase, readBase + nA)` (`firstWord`) and `c[readBase + nA, readBase + nA + ehL)`
+(`secondWord`), and tests them with Ekerå's recoverable test (`eventRec`); `word_values` evaluates
+the words. Read with GidneyEkera2021's definitions, the event's meaning and probability are
 `GidneyEkera2021/Semantic/Readout/Outcomes/ReadBaseEvent`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.ReadBaseEvent
 
@@ -23,7 +22,8 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.EkeraHastad.RecoverEvent (recoverableTest)
 
 /-- The first exponent register's records, `c[readBase, readBase + nA)`. -/
-def firstWord : SExpr := .bandRead .c (.var "readBase") (.add (.var "readBase") (.var "nA")) (.lit 1)
+def firstWord : SExpr :=
+  .bandRead .c (.var "readBase") (.add (.var "readBase") (.var "nA")) (.lit 1)
 
 /-- The second register's records, `c[readBase + nA, readBase + nA + ehL)`. -/
 def secondWord : SExpr :=

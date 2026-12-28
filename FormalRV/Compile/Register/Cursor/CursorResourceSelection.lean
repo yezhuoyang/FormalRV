@@ -8,11 +8,11 @@ import FormalRV.Compile.Register.Partial.PartialLogicalShadow
 /-!
 # Disjoint source selection and fresh resource slots
 
-The old source selection and every logical slot of the newly prepared resource are disjoint. This module names
-the resource slots (`base`, `ordered`, `resource`) and the common chart wires (`master`, `resourceWire`,
-`sourceWire`), and proves injectivity and disjointness (`base_injective`, `ordered_injective`, `fresh_base`,
-`fresh_resource`, `master_resource_wire`, `master_source_wire`). Freshness supplies this from actual cursor
-bindings and emitted allocation bands.
+The old source selection and every logical slot of the newly prepared resource are disjoint. This
+module names the resource slots (`base`, `ordered`, `resource`) and the common chart wires
+(`master`, `resourceWire`, `sourceWire`), and proves injectivity and disjointness (`base_injective`,
+`ordered_injective`, `fresh_base`, `fresh_resource`, `master_resource_wire`, `master_source_wire`).
+Freshness supplies this from actual cursor bindings and emitted allocation bands.
 -/
 
 namespace FormalRV.Compile.CursorResourceSelection
@@ -92,7 +92,7 @@ theorem fresh_resource
   cases hm : cursor.mapping i with
   | none => simp [mapping, hm] at hi
   | some value =>
-    have he : value = ordered delivery j := by simpa [mapping, hm, resource] using! hi
+    have he : value = ordered delivery j := by simpa [mapping, hm, resource] using hi
     rw [he] at hm
     dsimp only [ordered, Function.comp_apply] at hm
     exact fresh_base delivery cursor fresh i _ _ hm

@@ -3,14 +3,14 @@ import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
 /-!
 # Full-state row of the `holdCtrl` leaf: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.HoldCtrl` that read no
-program: `x_gate_bits`, `x_gate_set`. Beverland2022, CainXu2026, GidneyEkera2021, Jacinto2026 and Zhou2025 use
-them. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.HoldCtrl` keeps the rows that read
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.HoldCtrl` that
+read no program: `x_gate_bits`, `x_gate_set`. Beverland2022, CainXu2026, GidneyEkera2021,
+Jacinto2026 and Zhou2025 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.HoldCtrl` keeps the rows that read
 `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The `holdCtrl` leaf under its full-state row
 

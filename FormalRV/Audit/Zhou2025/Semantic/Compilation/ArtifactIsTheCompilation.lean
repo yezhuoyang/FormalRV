@@ -38,8 +38,8 @@ prog_def zhSourceProgram from "FormalRV/Audit/Zhou2025/Zhou2025.prog"
 qppm_file_def zhArtifact from "FormalRV/Audit/Zhou2025/Zhou2025.qppm"
 
 /-- **Every gadget of the artifact is the compilation of the source gadget of the same name**
-by the rule-based pass chain with the auto-corrected Toffoli form (`compileGadgetsW false .autoOpen`),
-in the same order, with the same formals. -/
+by the rule-based pass chain with the auto-corrected Toffoli form
+(`compileGadgetsW false .autoOpen`), in the same order, with the same formals. -/
 theorem gadgets_are_the_compilation :
     compileGadgetsW false .autoOpen zhSourceGadgets = some zhArtifact.gadgets := by
   qppm_kernel_rfl

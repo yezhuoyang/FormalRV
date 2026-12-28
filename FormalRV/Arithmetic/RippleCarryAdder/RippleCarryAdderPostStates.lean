@@ -10,15 +10,16 @@ import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderSpec
 # Basis-state post-states and invariants of the Gidney adder
 
 This module defines the classical action of each gate and cascade of `RippleCarryAdderDef` as a
-`Nat → Bool` post-state function, together with the `Prop`-valued invariants the proofs track; it contains
-no proofs. The post-states include `gidney_first_bit_post_state`, `gidney_bit_step_faithful_post_state`,
-their reverse forms such as `gidney_interior_bit_reverse_post_state`, and the cascades
+`Nat → Bool` post-state function, together with the `Prop`-valued invariants the proofs track; it
+contains no proofs. The post-states include `gidney_first_bit_post_state`,
+`gidney_bit_step_faithful_post_state`, their reverse forms such as
+`gidney_interior_bit_reverse_post_state`, and the cascades
 `gidney_forward_faithful_full_post_state`, `gidney_final_cx_cascade_post_state` and
-`gidney_full_reverse_post_state`. It also defines the index hypothesis `BitDisjointness` and the invariants
-`Gidney.propagation_step_invariant`, `Gidney.post_forward_final_cx_invariant`,
-`Gidney.post_full_reverse_invariant` and `Gidney.reverse_step_invariant`, stated against `Adder.carry` and
-`adder_sum_bit_classical`. The supporting modules state their lemmas against these definitions, and the
-headline theorems are in `RippleCarryAdderCorrectness`.
+`gidney_full_reverse_post_state`. It also defines the index hypothesis `BitDisjointness` and the
+invariants `Gidney.propagation_step_invariant`, `Gidney.post_forward_final_cx_invariant`,
+`Gidney.post_full_reverse_invariant` and `Gidney.reverse_step_invariant`, stated against
+`Adder.carry` and `adder_sum_bit_classical`. The supporting modules state their lemmas against these
+definitions, and the headline theorems are in `RippleCarryAdderCorrectness`.
 -/
 
 namespace FormalRV.Arithmetic

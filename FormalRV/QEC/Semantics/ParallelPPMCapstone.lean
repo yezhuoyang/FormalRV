@@ -105,7 +105,7 @@ theorem toMatrix_xMul (a b : Bool) :
       = (pauliOfBits (a != b) false).toMatrix := by
   cases a <;> cases b <;>
     (ext i j; fin_cases i <;> fin_cases j <;>
-      simp [pauliOfBits, Pauli.toMatrix, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply])
+      simp [pauliOfBits, Pauli.toMatrix, Matrix.mul_apply, Fin.sum_univ_two])
 
 /-- **The homomorphism.**  ∀ width, ∀ two X-type vectors of that width: the operator of the
 `GF(2)` sum is the product of the operators.  Exactly — no phase. -/
@@ -152,7 +152,7 @@ theorem opsMat_xType_mul : ∀ (n : Nat) (a b : BoolVec), a.length = n → b.len
       show Matrix.submatrix (Matrix.kroneckerMap (· * · : ℂ → ℂ → ℂ)
               (opsMat n (pauliFn (vec_xor as bs) []))
               (pauliOfBits (a₀ != b₀) false).toMatrix) _ _ = _
-      rw [ih as bs (by simpa using! ha) (by simpa using! hb), ← toMatrix_xMul]
+      rw [ih as bs (by simpa using ha) (by simpa using hb), ← toMatrix_xMul]
 
 /-- **The symplectic form of the homomorphism**, for X-type merged generators. -/
 theorem rowMat_xType_mul (m : Nat) (p q : SPauli)

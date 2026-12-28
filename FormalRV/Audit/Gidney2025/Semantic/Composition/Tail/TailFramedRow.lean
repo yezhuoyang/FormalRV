@@ -3,17 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Tail.TailFramedRun
 /-!
 # Parsed framed `tailAfterPrimes` row
 
-This module proves the parsed framed `tailAfterPrimes` row `trow`. Its `assumes` is the tail's family
-`tfam tIn` before the first loop, the rail holding `dlogAfter(P, y)`, and its `ensures` the family
-`tfam tOut` after the windows, with the record band unnamed; the `assumes` names every wire
-(`tIn_covers`) and the `ensures` every wire but the record band (`tOut_mem`). With the run, the row holds
-at the lowered call: `tail_blockAt`, `tail_block` and `tail_row`.
+This module proves the parsed framed `tailAfterPrimes` row `trow`. Its `assumes` is the tail's
+family `tfam tIn` before the first loop, the rail holding `dlogAfter(P, y)`, and its `ensures` the
+family `tfam tOut` after the windows, with the record band unnamed; the `assumes` names every wire
+(`tIn_covers`) and the `ensures` every wire but the record band (`tOut_mem`). With the run, the row
+holds at the lowered call: `tail_blockAt`, `tail_block` and `tail_row`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 4000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.TailFramed
 
@@ -30,7 +28,9 @@ open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open ResourceProof (gDefs)
 open HoareTailRow (Layout relBase mzBase relStride kL kH tailWidth calleeValues widthE)
 open HoareLoop1LookupContract (recordStride)
-open HoareLoop1Contract (spect0 spect1 spect2 spect3 spect4 spectW exponentW operandW carryW addressW productW dataBand middle head expEnd dlogEnd addrEnd ppEnd Values band_wires spect_wires ends_value data_wires)
+open HoareLoop1Contract (spect0 spect1 spect2 spect3 spect4 spectW exponentW operandW carryW
+  addressW productW dataBand middle head expEnd dlogEnd addrEnd ppEnd Values band_wires spect_wires
+  ends_value data_wires)
 open HoareDlogTables (Tables)
 
 qparmspec_def trow from
@@ -79,7 +79,7 @@ noncomputable def mctx (c : Ctx) (x : Nat × Nat) : Ctx :=
 theorem valuesZY (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (a b : ℂ) : Values ((c.withVar "z" a).withVar "y" b) v := by
   intro s h0 h1 _
-  simpa [Ctx.withVar, Ctx.lookupVar, h0, h1, Ne.symm h0, Ne.symm h1] using! hv s
+  simpa [Ctx.withVar, Ctx.lookupVar, h0, h1, Ne.symm h0, Ne.symm h1] using hv s
 
 theorem mctx_z (c : Ctx) (x : Nat × Nat) : (mctx c x).lookupVar "z" = (x.1 : ℂ) := by
   simp [mctx, Ctx.withVar, Ctx.lookupVar]
@@ -130,7 +130,7 @@ theorem tail_bands :
       strideWires (v "cb" + tailWidth v) 1 (v "dim" - (v "cb" + tailWidth v)) := by
   have hw := width_valueV F c v hv h.adder_width
   constructor
-  · simpa only [Nat.add_sub_cancel_left] using! wires_range_q gDefs F c _ _ (v "cb")
+  · simpa only [Nat.add_sub_cancel_left] using wires_range_q gDefs F c _ _ (v "cb")
       (v "cb" + tailWidth v) (valN_var _ _ _ _ _ (hv "cb" (by decide) (by decide) (by decide)))
       hw
   · exact wires_range_q gDefs F c _ _ _ _ hw
@@ -188,7 +188,7 @@ theorem tfam_wires_of (F : Nat) (c : Ctx) (v : String → Nat)
       List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
   · have hm : (c.withVar "z" (0 : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hv "m"
+      simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
     have hb := valN_pow gDefs F (c.withVar "z" 0) (.lit 2) (.var "m") 2 (v "m")
       (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm)
     simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
@@ -305,7 +305,10 @@ theorem tout_basis
     exponentW, operandW, carryW, addressW, productW, basisOf]
   simp only [hA, hP, hE, s0, s1, s2, s3, s4, hS, hD0, hD1, hD2, vz, vy, vs _ _ e1,
     vs _ _ e2, vs _ _ e3, vs _ _ e4, vs _ _ hw]
-  simp (config := { maxSteps := 4000000 }) only [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3,
+  simp (config := { maxSteps := 4000000 })
+    only [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1,
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1,
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3,
     FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow]
   simp (config := { maxSteps := 4000000 }) only [tl, HoareLoop1Coherent.lab, hdl,
     Nat.zero_testBit, spT, rs_cv]
@@ -347,7 +350,7 @@ theorem tfam_vector (F : Nat) (c : Ctx) (v : String → Nat)
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "m"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
@@ -360,7 +363,7 @@ theorem tfam_vector (F : Nat) (c : Ctx) (v : String → Nat)
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
     · apply evalF_mul_nat
       · exact valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
-          (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hv "dim"))
+          (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "dim"))
       · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   rw [SExpr.evalF, hindex, toN_natCast]
   rfl
@@ -413,8 +416,8 @@ end columns
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 
 /-- the framed `tailAfterPrimes` row at one context, from the run -/
-theorem tail_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : ArrEnv) (tb : Nat → Nat)
-    (hv : ∀ s, c.lookupVar s = (v s : ℂ))
+theorem tail_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : ArrEnv)
+    (tb : Nat → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hT : TT.At c)
     (hr : SProp'.holds gDefs (rowFuel F v) c trow.requires) :
     BlockAt trow gDefs (rowFuel F v) c (v "dim") (HoareTailRow.command v aenv tb) := by
@@ -451,15 +454,15 @@ theorem tail_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aen
   exact congrArg _ (tail_run F c v TT aenv tb h hv ht hT htab (tamp c v))
 
 /-- the framed `tailAfterPrimes` row at the lowered call, from its callees' parsed rows -/
-theorem tail_block (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : ArrEnv) (tb : Nat → Nat)
-    (hv : ∀ s, c.lookupVar s = (v s : ℂ))
+theorem tail_block (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : ArrEnv)
+    (tb : Nat → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hT : TT.At c) :
     Block trow gDefs (rowFuel F v) c (v "dim") (HoareTailRow.command v aenv tb) := by
   unfold Block
   rw [trow_binders]
   intro α hr
-  exact tail_blockAt F _ v TT aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using! hv s)
-    (fun n ↦ by simpa [Ctx.lookupArr] using! ht n) hT hr
+  exact tail_blockAt F _ v TT aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hv s)
+    (fun n ↦ by simpa [Ctx.lookupArr] using ht n) hT hr
 
 theorem tail_row (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))

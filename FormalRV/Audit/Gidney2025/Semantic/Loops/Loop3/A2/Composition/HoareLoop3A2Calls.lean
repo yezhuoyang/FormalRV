@@ -6,13 +6,11 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 This module checks the parsed candidate's call closure. The A2 edit changes the parent, and all six
 called gadgets elaborate in the candidate's gadget table `candidate` exactly as in `gGadgets`: the
 cascade, the power product, the subtraction, the X-readout, the release and the add-back (`cascade`,
-`product`, `subtract`, `readout`, `release`, `addback`). The equalities concern actual elaboration, not
-a replacement interpreter or a source-name census.
+`product`, `subtract`, `readout`, `release`, `addback`). The equalities concern actual elaboration,
+not a replacement interpreter or a source-name census.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Calls
 

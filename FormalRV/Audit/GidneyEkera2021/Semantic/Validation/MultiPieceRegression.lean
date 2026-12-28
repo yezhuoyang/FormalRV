@@ -5,23 +5,22 @@ import Mathlib.Tactic.NormNum.Prime
 /-!
 # GE2021 runway source: a two-piece point where the top `requires` holds
 
-This module exhibits a two-piece point of the runway source at which the parsed top `requires` holds, so
-the runway top row `GERunway.rw_top_semantic` is not vacuous where the carry runways are inserted:
-`bits = 52`, `gSep = 26`, `cm = 24`, hence `pieceCount = 2` (`rwP_eq`) and `2^(gSep + cm + 1) ≤ N`. Its main
-results are `req : RwTopReq v T tb` and `requires_holds`, the parsed requirement at the point's `context`.
+This module exhibits a two-piece point of the runway source at which the parsed top `requires`
+holds, so the runway top row `GERunway.rw_top_semantic` is not vacuous where the carry runways are
+inserted: `bits = 52`, `gSep = 26`, `cm = 24`, hence `pieceCount = 2` (`rwP_eq`) and
+`2^(gSep + cm + 1) ≤ N`. Its main results are `req : RwTopReq v T tb` and `requires_holds`, the
+parsed requirement at the point's `context`.
 
 ## The point
 
-`N = 53654387 · 61972717`, and `g = 2` has order `17139732091404` modulo `N` (`order_two`), certified from
-that number's prime factors (`prime_dvd_order`); `period_guard` follows. Ekerå's offset reduction reads
-`p + q = 2(ehD + 2^ehM + 1)`: at `ehM = 25` the short logarithm is `ehD = 24259119 < 2^25`. The two arrays
-`T` and `tb` are the closed forms the proved decoders read back; `GERunway.rw_requires_of_req` checks them,
-and every other number, against the parsed clauses.
+`N = 53654387 · 61972717`, and `g = 2` has order `17139732091404` modulo `N` (`order_two`),
+certified from that number's prime factors (`prime_dvd_order`); `period_guard` follows. Ekerå's
+offset reduction reads `p + q = 2(ehD + 2^ehM + 1)`: at `ehM = 25` the short logarithm is
+`ehD = 24259119 < 2^25`. The two arrays `T` and `tb` are the closed forms the proved decoders read
+back; `GERunway.rw_requires_of_req` checks them, and every other number, against the parsed clauses.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 40000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.GidneyEkera2021.MultiPieceRegression
 
@@ -135,7 +134,7 @@ theorem req : RwTopReq v T tb := by
       guard := ?guard, factors := ?factors, recS := ?_, fitR := ?_, pw := ?_, wo := ?_,
       oz := ?_, zx := ?_, xc := ?_, oa := ?_, ac := ?_, cd := ?_, bits := ?_, W0 := ?_,
       WP := ?_ }
-  all_goals try simp only [vdim, vbits, vcm, vN, vNinv, vg, vgInv, vpB, vwB, vob, vadd, vwE,
+  all_goals simp only [vdim, vbits, vcm, vN, vNinv, vg, vgInv, vpB, vwB, vob, vadd, vwE,
     vwM, vW, vG, vL, vaz, vxw, vnM, vnW, vts, vctrl, vnA, vehM, vehL, vehD, vrs, vehA, vehR0,
     vehB, hP]
   case tbound =>

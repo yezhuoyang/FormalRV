@@ -52,7 +52,7 @@ this is the case that was missing.  Sixteen single-qubit pairs — the honest ba
 induction in §2, not an enumeration of anything that grows. -/
 theorem toMatrix_anticomm (p q : Pauli) (h : Pauli.commutes p q = false) :
     Pauli.toMatrix p * Pauli.toMatrix q = -(Pauli.toMatrix q * Pauli.toMatrix p) := by
-  cases p <;> cases q <;> (try simp [Pauli.commutes, Pauli.mul] at h) <;>
+  cases p <;> cases q <;> (simp [Pauli.commutes, Pauli.mul] at h) <;>
     (ext i j; fin_cases i <;> fin_cases j <;>
       simp [Pauli.toMatrix, Matrix.mul_apply, Fin.sum_univ_two, Matrix.neg_apply])
 
@@ -214,8 +214,8 @@ theorem anticParity_pauliFn : ∀ (n : Nat) (x₁ z₁ x₂ z₂ : BoolVec),
              (anticParity n (fun i => pauliFn (a :: as) (c :: cs) (i + 1))
                             (fun i => pauliFn (e :: es) (g :: gs) (i + 1))) = _
       rw [pauliFn_shift, pauliFn_shift, antic_pauliOfBits,
-          ih as cs es gs (by simpa using! h₁) (by simpa using! h₂)
-                         (by simpa using! h₃) (by simpa using! h₄),
+          ih as cs es gs (by simpa using h₁) (by simpa using h₂)
+                         (by simpa using h₃) (by simpa using h₄),
           dotBit_cons, dotBit_cons]
       exact xor_rearrange _ _ _ _
 
@@ -259,7 +259,7 @@ theorem decode_from_parity (n : Nat) (fs : List (Nat → Pauli)) (m : List Bool)
     (hpar : ∀ f ∈ fs, ∀ g ∈ fs, anticParity n f g = false) :
     (fs.map (opsMat n)).prod * bigProj (fs.map (opsMat n)) m
       = sgn (m.foldr xor false) • bigProj (fs.map (opsMat n)) m := by
-  refine decode_reads_product _ m (by simpa using! hlen) ?_ ?_
+  refine decode_reads_product _ m (by simpa using hlen) ?_ ?_
   · intro M hM
     obtain ⟨f, _, rfl⟩ := List.mem_map.mp hM
     exact opsMat_mul_self n f
@@ -345,7 +345,7 @@ theorem isotropic_gives_commuting (m : Nat) (S : BoolMat)
   refine opsMat_comm_of_sympBit m p q (hlen p hp) (hlen q hq) ?_
   have h1 := (List.all_eq_true.mp h) p hp
   have h2 := (List.all_eq_true.mp h1) q hq
-  simpa using! h2
+  simpa using h2
 
 /-- **The decode theorem, from a clause the checker already runs.**
 
@@ -359,7 +359,7 @@ theorem decode_from_isotropic (m : Nat) (S : BoolMat) (sel : List Symp.SPauli) (
     (hsub : ∀ r ∈ sel, r ∈ S) (hout : sel.length = out.length) :
     (sel.map (rowMat m)).prod * bigProj (sel.map (rowMat m)) out
       = sgn (out.foldr xor false) • bigProj (sel.map (rowMat m)) out := by
-  refine decode_reads_product _ out (by simpa using! hout) ?_ ?_
+  refine decode_reads_product _ out (by simpa using hout) ?_ ?_
   · intro M hM
     obtain ⟨r, _, rfl⟩ := List.mem_map.mp hM
     exact opsMat_mul_self m _

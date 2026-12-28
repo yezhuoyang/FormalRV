@@ -4,12 +4,12 @@ import FormalRV.QParamSpecPPM.GateDictionary.RzDictionary
 /-!
 # Gate dictionary for production run leaves
 
-This module proves the ideal-rotation dictionary entries for a controlled `Rz` (`ideal_ctrl_rz`) and for
-`CCX` (`ideal_ccx`), and defines `ValidRunLeaf`, exactly the address conditions of the source gate
-dictionary for `skip`, `X`, `H`, `Rz`, `CX`, `CCX` and controlled `Rz`. `local_rule` gives every valid
-leaf a full-register dictionary with a successful interpretation in the source adapter, and
-`certified_run` feeds it into the pending compiler's certificate, so that address validation is the only
-client premise.
+This module proves the ideal-rotation dictionary entries for a controlled `Rz` (`ideal_ctrl_rz`) and
+for `CCX` (`ideal_ccx`), and defines `ValidRunLeaf`, exactly the address conditions of the source
+gate dictionary for `skip`, `X`, `H`, `Rz`, `CX`, `CCX` and controlled `Rz`. `local_rule` gives
+every valid leaf a full-register dictionary with a successful interpretation in the source adapter,
+and `certified_run` feeds it into the pending compiler's certificate, so that address validation is
+the only client premise.
 -/
 
 set_option autoImplicit false
@@ -52,7 +52,7 @@ theorem ideal_ccx (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     Matrix.mul_smul, Matrix.smul_mul,
     ← ccx_matrix_dictionary dim _ _ _ ha hb ht (by omega) (by omega) (by omega),
     unit_scalar_conjugation dim (-(phaseC (-(Real.pi / 8)))) (by
-      simpa [phaseC] using! FormalRV.QParamSpec.BasisForget.exp_unit (-(Real.pi / 8)))]
+      simpa [phaseC] using FormalRV.QParamSpec.BasisForget.exp_unit (-(Real.pi / 8)))]
   rfl
 
 /-- Exactly the address conditions of the source gate dictionary. No semantic equality or
@@ -91,7 +91,7 @@ theorem local_rule {dim : Nat} {env : VarEnv} {aenv : ArrEnv} {off : Nat} {c : C
     refine ⟨[rzRotSym q k], Com.embedU (BaseUCom.Rz (-(Real.pi / 2 ^ (k.eval env aenv)))
       (off + q.eval env aenv)), rfl, rfl, ?_⟩
     intro ρ
-    simpa only [neg_div] using! RzDictionary.ideal_rz dim env aenv off q k hq ρ
+    simpa only [neg_div] using RzDictionary.ideal_rz dim env aenv off q k hq ρ
   | cx a b ha hb hab => exact ⟨_, _, rfl, rfl, ideal_cx dim env aenv off a b ha hb hab⟩
   | ccx a b t ha hb ht hab hat hbt =>
     exact ⟨_, _, rfl, rfl, ideal_ccx dim env aenv off a b t ha hb ht hab hat hbt⟩

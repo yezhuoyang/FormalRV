@@ -17,7 +17,8 @@ theorem sequence (timing : SysParams) (gadgets : List SysGadget) (globals : Bind
     (offset : Nat) (a b : SysProg) (deadline : Nat)
     (left : check timing gadgets globals fields fuel locals active offset a deadline = true)
     (right : check timing gadgets globals fields fuel locals active offset b deadline = true) :
-    check timing gadgets globals fields (fuel + 1) locals active offset (.seq a b) deadline = true :=
+    check timing gadgets globals fields (fuel + 1) locals active offset (.seq a b) deadline =
+    true :=
   Bool.and_eq_true_iff.mpr ⟨left, right⟩
 
 theorem call (timing : SysParams) (gadgets : List SysGadget) (globals : Bindings)

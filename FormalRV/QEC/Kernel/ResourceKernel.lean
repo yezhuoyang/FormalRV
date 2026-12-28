@@ -16,15 +16,16 @@ so a loop body is covered at any number of iterations, together with the admissi
 `admits_of_run`. The module proves space safety and protocol conformance, not fault tolerance, and
 it checks a route offered by the runtime rather than computing one.
 
-The four attacks on the Boolean scanner are: (1) `RoutingRealizable` is met by an OS granting one qubit
-for any merge; (2) cost is distance-blind, pricing merges on near and far patches alike; (3) a merge over
-no patches is accepted; (4) a request for any number of routing channels is accepted, since no device bounds
-demand. The design is the resource-kernel pattern (capability, admission control, reference monitor);
-checking a witness route is what lets the routing heuristic stay unverified. Because `runLoop_preserves`
-does not grow with the trip count, a compact parametric program can be a complete compilation result
-rather than an estimate. Not covered: that the emitted syndrome circuit is fault-tolerant, or that the
-logical distance survives concurrent operations. A `Region` is a list of floorplan tiles, not physical
-qubits; the per-tile cost is `CycleModel.patchQubits`.
+The four attacks on the Boolean scanner are: (1) `RoutingRealizable` is met by an OS granting one
+qubit for any merge; (2) cost is distance-blind, pricing merges on near and far patches alike; (3) a
+merge over no patches is accepted; (4) a request for any number of routing channels is accepted,
+since no device bounds demand. The design is the resource-kernel pattern (capability, admission
+control, reference monitor); checking a witness route is what lets the routing heuristic stay
+unverified. Because `runLoop_preserves` does not grow with the trip count, a compact parametric
+program can be a complete compilation result rather than an estimate. Not covered: that the emitted
+syndrome circuit is fault-tolerant, or that the logical distance survives concurrent operations. A
+`Region` is a list of floorplan tiles, not physical qubits; the per-tile cost is
+`CycleModel.patchQubits`.
 -/
 
 namespace FormalRV.QEC.Kernel
@@ -356,7 +357,8 @@ theorem step_preserves (M : Device) (s s' : Kern) (op : QECOp)
       by_cases hm : s.merging = true
       · rw [ite_eq_left hm] at hstep
         cases hstep
-        exact ⟨hinv.disj, hinv.grantOK, hinv.patches, hinv.area, by intro h; exact absurd h (by simp)⟩
+        exact ⟨hinv.disj, hinv.grantOK, hinv.patches,
+          hinv.area, by intro h; exact absurd h (by simp)⟩
       · rw [ite_eq_right hm] at hstep; simp at hstep
   | decode r =>
       simp only [step] at hstep

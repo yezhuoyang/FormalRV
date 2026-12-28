@@ -5,9 +5,9 @@ import FormalRV.Compile.Lowering.Records.SymbolicRecordLookup
 # Containment of reader ranges in producer ranges
 
 This module checks containment of a reader's lexical range in a producer's range (`Bound`, `Holds`,
-`contains`, `contains_sound`). Bounds are natural indices, and equality of normalized expressions is checked
-rather than inferred from samples (`leq`, `leq_sound`, `restored`, `restored_sound`). An empty reader range
-has no admissible environment and cannot manufacture a writer.
+`contains`, `contains_sound`). Bounds are natural indices, and equality of normalized expressions is
+checked rather than inferred from samples (`leq`, `leq_sound`, `restored`, `restored_sound`). An
+empty reader range has no admissible environment and cannot manufacture a writer.
 -/
 
 namespace FormalRV.Compile.SymbolicSelectorRange

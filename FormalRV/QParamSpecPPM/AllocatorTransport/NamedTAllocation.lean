@@ -5,10 +5,10 @@ import FormalRV.QParamSpecPPM.Capsules.GenericTLayout
 /-!
 # T injection with arbitrary printed SSA names
 
-This module covers the actual T injection with arbitrary printed SSA names. It defines `instructions` and
-the final cursor `after` (`after_base`), and proves `model`, `allocation_pin` and `allocated`. The
-deterministic allocation pin reuses the injection circuit and its channel proof, including the
-conditional quarter correction and the final negative quarter correction.
+This module covers the actual T injection with arbitrary printed SSA names. It defines
+`instructions` and the final cursor `after` (`after_base`), and proves `model`, `allocation_pin` and
+`allocated`. The deterministic allocation pin reuses the injection circuit and its channel proof,
+including the conditional quarter correction and the final negative quarter correction.
 -/
 
 set_option autoImplicit false

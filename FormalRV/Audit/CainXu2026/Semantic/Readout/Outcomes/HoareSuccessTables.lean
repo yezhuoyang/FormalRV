@@ -5,17 +5,16 @@ import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareStraddledRecoverB
 /-!
 # Cain–Xu reference table from the modular table clause
 
-This module constrains the table used by the arithmetic reference by the modular table clause of Cain–Xu's
-top row, read in Cain–Xu's own define table. `table_clause_of_top` extracts the authored equation;
-`geTableValue` and the one-piece `geSourceWindow` are evaluated here (`window_value`, `table_value`), and
-the straddled factor (`geFactor` over `geE1Word`/`geE2Word` and Ekerå's offset exponent `ehOffsetExp`) by
-`HoareStraddledExponent.factorS_value`, in any define table carrying those bodies (`cx_straddle_defs`).
-`table_entries_of_top` then gives every numeric table entry from the top row, with no table-law premise.
+This module constrains the table used by the arithmetic reference by the modular table clause of
+Cain–Xu's top row, read in Cain–Xu's own define table. `table_clause_of_top` extracts the authored
+equation; `geTableValue` and the one-piece `geSourceWindow` are evaluated here (`window_value`,
+`table_value`), and the straddled factor (`geFactor` over `geE1Word`/`geE2Word` and Ekerå's offset
+exponent `ehOffsetExp`) by `HoareStraddledExponent.factorS_value`, in any define table carrying
+those bodies (`cx_straddle_defs`). `table_entries_of_top` then gives every numeric table entry from
+the top row, with no table-law premise.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.CainXu2026.HoareSuccessTables
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -109,7 +108,7 @@ private theorem window_value (F : Nat) (c : Ctx) (args : List SExpr)
       rw [ite_eq_left h']
       exact evalF_mul_nat _ _ _ _ _ _ _ hb
         (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) hw)
-    · have h' : ¬ k * wMul + i < ((bits + gSep - 1) / gSep) * pieceLen := by simpa using! h
+    · have h' : ¬ k * wMul + i < ((bits + gSep - 1) / gSep) * pieceLen := by simpa using h
       rw [ite_eq_right h']
       exact evalF_lit_any _ _ _ _
 
@@ -218,14 +217,14 @@ private theorem table_entry_of_clause (F : Nat) (c : Ctx)
   have hnwc : ((c.withVar "m" (m : ℂ)).withVar "pass" (pass : ℂ)).lookupVar "numWinMul" =
       (windows : ℂ) := by
     simpa only [lookupVar_withVar_ne _ "pass" "numWinMul" _ rfl,
-      lookupVar_withVar_ne _ "m" "numWinMul" _ rfl] using! hnw
+      lookupVar_withVar_ne _ "m" "numWinMul" _ rfl] using hnw
   rw [evalF_var_any, hnwc, toN_natCast] at hc
   specialize hc k hk
   have htsc : (((c.withVar "m" (m : ℂ)).withVar "pass" (pass : ℂ)).withVar "k"
       (k : ℂ)).lookupVar "tSize" = (tSize : ℂ) := by
     simpa only [lookupVar_withVar_ne _ "k" "tSize" _ rfl,
       lookupVar_withVar_ne _ "pass" "tSize" _ rfl, lookupVar_withVar_ne _ "m" "tSize" _ rfl]
-      using! hts
+      using hts
   rw [evalF_var_any, htsc, toN_natCast] at hc
   specialize hc a ha
   let c' := (((c.withVar "m" (m : ℂ)).withVar "pass" (pass : ℂ)).withVar "k"

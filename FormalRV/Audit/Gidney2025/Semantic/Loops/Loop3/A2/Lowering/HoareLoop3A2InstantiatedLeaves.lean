@@ -6,13 +6,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Lo
 This module lowers the candidate's actual leaf calls after QParam's literal argument substitution
 `HoareLoop3A2CallCost.substitution` of the formals `HoareLoop3StepCall.params`: the copies, the
 product, the subtraction, the readout, the release, the add-back and the inline table (`copy_lower`,
-`product_lower`, `subtract_lower`, `readout_lower`, `release_lower`, `back_lower`, `table_lower`). The
-caller environment is arbitrary, including bindings shadowed by the callee parameters.
+`product_lower`, `subtract_lower`, `readout_lower`, `release_lower`, `back_lower`, `table_lower`).
+The caller environment is arbitrary, including bindings shadowed by the callee parameters.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2InstantiatedLeaves
 
@@ -39,7 +37,8 @@ theorem product_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarE
   simp only [productS, Circ.substE, subst_idM]
   rw [HoareLoop3A2Calls.product]
   apply HoareLoop1Lowering.pp_call_lower (G + 25) (v "dim") aenv env
-  all_goals simp [kE, substitution, HoareLoop3StepCall.params, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+  all_goals simp [kE, substitution, HoareLoop3StepCall.params, FormalRV.Symbolic.NExpr.subst,
+    nexpr_eval]
 
 theorem subtract_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) :
     (elabAt candidate aenv (G + 33) env (subtractS.substE (substitution v))).toBaseCom
@@ -47,7 +46,8 @@ theorem subtract_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : Var
   simp only [subtractS, Circ.substE, subst_idM, List.map_cons, List.map_nil]
   rw [elab_embed, Circ.toBaseCom]
   have he : ((GExpr.var "helpBase").subst (substitution v)).eval env aenv =
-      v "helpBase" := by simp [substitution, HoareLoop3StepCall.params, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+      v "helpBase" := by simp [substitution, HoareLoop3StepCall.params,
+      FormalRV.Symbolic.NExpr.subst, nexpr_eval]
   rw [he, Nat.zero_add, HoareLoop3A2Calls.subtract]
   apply HoareModAddSubPlacement.call_lower (v "dim") (v "helpBase") (v "ell") (v "cb")
     (G + 11) env aenv
@@ -68,7 +68,8 @@ theorem release_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarE
   simp only [releaseS, Circ.substE, subst_idM]
   rw [HoareLoop3A2Calls.release]
   apply HoareLoop1Lowering.release_call_lower (G + 22) (v "dim") aenv env
-  all_goals simp [kE, releaseE, substitution, HoareLoop3StepCall.params, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+  all_goals simp [kE, releaseE, substitution, HoareLoop3StepCall.params,
+    FormalRV.Symbolic.NExpr.subst, nexpr_eval]
 
 theorem back_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) :
     (elabAt candidate aenv (G + 33) env (backS.substE (substitution v))).toBaseCom
@@ -76,18 +77,21 @@ theorem back_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
   simp only [backS, backArgs, Circ.substE, subst_idM, List.map_cons, List.map_nil]
   rw [elab_embed, Circ.toBaseCom]
   have he : ((GExpr.var "helpBase").subst (substitution v)).eval env aenv =
-      v "helpBase" := by simp [substitution, HoareLoop3StepCall.params, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+      v "helpBase" := by simp [substitution, HoareLoop3StepCall.params,
+      FormalRV.Symbolic.NExpr.subst, nexpr_eval]
   rw [he, Nat.zero_add, HoareLoop3A2Calls.addback]
   apply HoareModAddBackPlacement.call_lower (G + 6) (v "dim") (v "helpBase") (v "ell")
     (v "modulus") (backBase v) (v "rslot" - backBase v) env aenv
-  simp [backE, backBase, kE, substitution, HoareLoop3StepCall.params, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+  simp [backE, backBase, kE, substitution, HoareLoop3StepCall.params, FormalRV.Symbolic.NExpr.subst,
+    nexpr_eval]
 
 theorem table_shape (v : String → Nat) : tableS.substE (substitution v) =
     TableLoop.tblLoopCirc ((GExpr.lit 2).mul (.lit (v "w3")))
       ((GExpr.lit (v "ell")).add (.lit 1)) (.lit (v "ppBase")) (.lit (v "helpBase"))
       (.lit 3) (.lit (v "tOff")) := by
   simp [tableS, TableLoop.tblLoopCirc, TableLoop.tblInnerCirc, TableLoop.tblCellCirc,
-    Circ.substE, GPred.subst, FormalRV.Symbolic.NExpr.subst, substitution, HoareLoop3StepCall.params, kE, widthE]
+    Circ.substE, GPred.subst, FormalRV.Symbolic.NExpr.subst, substitution,
+    HoareLoop3StepCall.params, kE, widthE]
 
 theorem table_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) :
     (elabAt candidate aenv (G + 4) env (tableS.substE (substitution v))).toBaseCom

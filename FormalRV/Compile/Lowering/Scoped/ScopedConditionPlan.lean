@@ -3,11 +3,11 @@ import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveLowering
 /-!
 # Semantic obligations extracted from scoped lowering
 
-This module extracts first-order semantic obligations from the same scoped lowering receipt: a plan is a list
-of `Requirement`s, with `Requirement.Holds` and `Holds`, built by `leaf`, `sequence`, `control` and
-`recursive`. The plan retains measurement declarations, rotation bands, moved operands and lexical ranges, and
-its soundness theorems (`leaf_sound`, `sequence_sound`, `control_sound`, `recursive_sound`) avoid unfolding a
-concrete proof-carrying receipt at each use site.
+This module extracts first-order semantic obligations from the same scoped lowering receipt: a plan
+is a list of `Requirement`s, with `Requirement.Holds` and `Holds`, built by `leaf`, `sequence`,
+`control` and `recursive`. The plan retains measurement declarations, rotation bands, moved operands
+and lexical ranges, and its soundness theorems (`leaf_sound`, `sequence_sound`, `control_sound`,
+`recursive_sound`) avoid unfolding a concrete proof-carrying receipt at each use site.
 -/
 
 namespace FormalRV.Compile.ScopedConditionPlan
@@ -54,7 +54,7 @@ theorem leaf_sound (valid : Holds env decls (leaf cfg offset above op)) :
   cases op with
   | measure target reg index =>
       have actual := valid _ (List.mem_singleton_self _)
-      exact ⟨by simpa [LogicalRelocation.target] using! actual.1, actual.2.1, actual.2.2⟩
+      exact ⟨by simpa [LogicalRelocation.target] using actual.1, actual.2.1, actual.2.2⟩
   | rotation spec => exact valid _ (List.mem_singleton_self _)
   | frame | conditional | prepare => trivial
 

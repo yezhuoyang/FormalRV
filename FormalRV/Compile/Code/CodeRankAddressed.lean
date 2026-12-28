@@ -53,7 +53,7 @@ theorem block_rank (w : Witness code) (hw : w.Valid) :
     Module.finrank (ZMod 2) (Submodule.span (ZMod 2) (Set.range (blockRows B code))) =
       Fintype.card B * w.rank := by
   rw [block_span_eq B w hw]
-  simpa using! finrank_span_eq_card (blockBasis_independent B w hw)
+  simpa using finrank_span_eq_card (blockBasis_independent B w hw)
 
 private theorem merged_span_mono {V I J : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (s : I → V) (t : J → V)
@@ -94,7 +94,7 @@ theorem block_not_mem_of_separates (w : Witness code) (hw : w.Valid)
     (target dual : B → BinaryVector code.n) (h : separates B w target dual = true) :
     target ∉ Submodule.span (ZMod 2) (Set.range (blockRows B code)) := by
   have hd : (∀ i, blockDot B dual (blockBasis B w i) = 0) ∧ blockDot B dual target ≠ 0 := by
-    simpa [separates] using! h
+    simpa [separates] using h
   rw [block_span_eq B w hw]
   have hle : Submodule.span (ZMod 2) (Set.range (blockBasis B w)) ≤ (blockDot B dual).ker := by
     apply Submodule.span_le.mpr
@@ -110,7 +110,7 @@ theorem merged_block_rank (w : Witness code) (hw : w.Valid)
   rw [merged_span_congr _ _ (block_span_eq B w hw)]
   have hp := block_not_mem_of_separates B w hw target dual h
   rw [block_span_eq B w hw] at hp
-  simpa using! MergedRank.merged_rank _ _ (blockBasis_independent B w hw) hp
+  simpa using MergedRank.merged_rank _ _ (blockBasis_independent B w hw) hp
 
 /-- Injective ambient placement preserves the rank of all distinct parent blocks. -/
 theorem placed_block_rank {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
@@ -122,7 +122,7 @@ theorem placed_block_rank {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
   have hspan := congrArg (Submodule.map placement) (block_span_eq B w hw)
   simp only [Submodule.map_span, ← Set.range_comp] at hspan
   rw [hspan]
-  simpa using! finrank_span_eq_card ((blockBasis_independent B w hw).map' placement
+  simpa using finrank_span_eq_card ((blockBasis_independent B w hw).map' placement
     (LinearMap.ker_eq_bot.mpr hinj))
 
 /-- A virtual coordinate injection, implemented by summing actual destination unit vectors. -/
@@ -145,7 +145,7 @@ theorem coordinatePush_injective {I P : Type*} [Fintype I] [DecidableEq I] [Deci
   intro v w hvw
   funext i
   have hpoint := congrFun hvw (place i)
-  simpa only [coordinatePush_at place hinj] using! hpoint
+  simpa only [coordinatePush_at place hinj] using hpoint
 
 /-- Count the compiler's existing deduplicated virtual address table. -/
 abbrev Blocks (fs : List TranslationValidation.GroundFactor) :=
@@ -156,7 +156,7 @@ theorem addressed_parent_rank (w : Witness code) (hw : w.Valid)
     Module.finrank (ZMod 2) (Submodule.span (ZMod 2)
       (Set.range (blockRows (Blocks fs) code))) =
         (AddressedPauliMatrix.addresses fs).length * w.rank := by
-  simpa using! block_rank (Blocks fs) w hw
+  simpa using block_rank (Blocks fs) w hw
 
 theorem addressed_merged_logical_count (c : CodeRankCertificate.Certificate code)
     (fs : List TranslationValidation.GroundFactor)

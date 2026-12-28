@@ -7,17 +7,16 @@ import FormalRV.QParamSpec.Basis.BandProjBasis
 /-!
 # Band avoidance through a record-forgetting marginal
 
-Band avoidance transports back through a record-forgetting marginal: a positive state whose marginal is a pair
-sum of labels avoiding some band values has no support on those values
-(`HoareUnloop3Coherent.supported_avoids_of_marginal`, for the predicate `HoareUnloop3Coherent.AvoidsBand`).
-The accumulator bound of the fourth loop's step family is such a band condition: `accBand` is the
-accumulator's value rail, `accBad` the words at or above the modulus, and `acc_avoids_iff` shows that a
-label avoids them exactly when its accumulator is below the modulus.
+Band avoidance transports back through a record-forgetting marginal: a positive state whose marginal
+is a pair sum of labels avoiding some band values has no support on those values
+(`HoareUnloop3Coherent.supported_avoids_of_marginal`, for the predicate
+`HoareUnloop3Coherent.AvoidsBand`). The accumulator bound of the fourth loop's step family is such a
+band condition: `accBand` is the accumulator's value rail, `accBad` the words at or above the
+modulus, and `acc_avoids_iff` shows that a label avoids them exactly when its accumulator is below
+the modulus.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 

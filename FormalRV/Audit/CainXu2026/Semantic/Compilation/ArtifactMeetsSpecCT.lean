@@ -16,7 +16,6 @@ a 60-digit recomputation of every word's error) are recorded in
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.CainXu2026.Compilation
 
@@ -40,13 +39,14 @@ theorem artifact_meets_spec_ct
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
     (hrecord : ∃ width, FormalRV.Audit.CainXu2026.CxTop.sTop.qWidth = some width ∧
-      c.recBase = toN (SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c width))
+      c.recBase = toN (SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6)
+      c width))
     (hTT : ∀ row, arrAt aenv "T" row = T row)
     (hTB : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
     (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ))
-    (hreq : SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c FormalRV.Audit.CainXu2026.CxTop.sTop.requires)
-    (D Bmax Rmax ab mb ma n : Nat)
+    (hreq : SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c
+    FormalRV.Audit.CainXu2026.CxTop.sTop.requires) (D Bmax Rmax ab mb ma n : Nat)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < v "dim")
     (hadm : (dict cxSourceProgram).map (fun R ↦ admitLB D aenv
       (admitCallB cxSourceGadgets D aenv (synthOKB D aenv) n) (synthOKB D aenv) env 0 R) =
@@ -60,7 +60,8 @@ theorem artifact_meets_spec_ct
         cxArtifact.prog = some actual ∧
       inst cxArtifact.gadgets aenv f env cxArtifact.prog = some Gp ∧
       ε ≤ 2 / 10 ^ 9 * countAll Gp ∧
-      ApproxSemanticAt FormalRV.Audit.CainXu2026.CxTop.sTop FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c (v "dim") D
+      ApproxSemanticAt FormalRV.Audit.CainXu2026.CxTop.sTop
+      FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c (v "dim") D
         (pool ma mb (mb + r)) ε actual := by
   obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ :=
     artifact_meets_spec (ctPolicy aenv) (ctEps aenv) (ctPolicy_callFree aenv) F env venv aenv c v

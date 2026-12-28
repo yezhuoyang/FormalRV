@@ -4,11 +4,12 @@ import FormalRV.Compile.Execution.Dynamic.DynamicReplay
 /-!
 # Freshness of source ancilla bindings
 
-Source ancilla bindings remain in previously reserved blocks, at logical slot zero, as `Valid` states. The
-invariant holds initially (`initial`) and survives binding, reservation and skipped guards that reserve their
-emitted bands (`bind`, `reserve`, `skipped`), and every matched preparation and replay plan keeps it
-(`matching`, `matched`, `matched_all`, `plan`). Separate data and resource families and this syntactic
-invariant discharge whole-block isolation for each next preparation (`resolved_older`, `isolated`).
+Source ancilla bindings remain in previously reserved blocks, at logical slot zero, as `Valid`
+states. The invariant holds initially (`initial`) and survives binding, reservation and skipped
+guards that reserve their emitted bands (`bind`, `reserve`, `skipped`), and every matched
+preparation and replay plan keeps it (`matching`, `matched`, `matched_all`, `plan`). Separate data
+and resource families and this syntactic invariant discharge whole-block isolation for each next
+preparation (`resolved_older`, `isolated`).
 -/
 
 namespace FormalRV.Compile.CursorFreshness

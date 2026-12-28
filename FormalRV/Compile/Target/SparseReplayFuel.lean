@@ -4,9 +4,9 @@ import FormalRV.Compile.Source.SourceFuel
 /-!
 # Accepted sparse replay excludes exhausted source calls
 
-This module proves that accepted replay excludes exhausted source calls even underneath runtime guards,
-for one matched atom (`atom`) and for a whole sparse replay derivation (`replay`). Nonempty input
-cursors are essential: an empty pointwise leaf relation proves nothing.
+This module proves that accepted replay excludes exhausted source calls even underneath runtime
+guards, for one matched atom (`atom`) and for a whole sparse replay derivation (`replay`). Nonempty
+input cursors are essential: an empty pointwise leaf relation proves nothing.
 -/
 
 namespace FormalRV.Compile.SparseReplayFuel

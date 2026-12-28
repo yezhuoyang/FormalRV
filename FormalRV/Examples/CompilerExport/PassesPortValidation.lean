@@ -27,7 +27,6 @@ open FormalRV.Compile FormalRV.Compile.Passes FormalRV.Compile.Passes.Layout
 open FormalRV.CompilerArtifactTests.PassesCallValidation (sourceProgram validateFile)
 
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 /-! ### `CallReturn` -/
 

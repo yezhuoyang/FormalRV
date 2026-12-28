@@ -5,17 +5,17 @@ import FormalRV.QParamPPM.CallArgs
 # `Lookup.qppm` is the compilation of `Lookup.prog`
 
 This module proves `lookup_artifact_is_the_compilation`: compiling the parse of
-`FormalRV/Examples/Lookup/Lookup.prog` (`lookupProgC`) and normalising with `railNorm` gives exactly the program
-of the shipped artifact `Lookup.qppm` (`lookupQppm`). `lookup_call_carries_the_physical_record_base` checks that
-the artifact's call to `unaryQROMCoh` passes the record base `ctlW + 1`. It says the artifact is the compiler's
-output, not that the compiler preserves meaning.
+`FormalRV/Examples/Lookup/Lookup.prog` (`lookupProgC`) and normalising with `railNorm` gives exactly
+the program of the shipped artifact `Lookup.qppm` (`lookupQppm`).
+`lookup_call_carries_the_physical_record_base` checks that the artifact's call to `unaryQROMCoh`
+passes the record base `ctlW + 1`. It says the artifact is the compiler's output, not that the
+compiler preserves meaning.
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Examples.Lookup.ArtifactIsTheCompilation
 

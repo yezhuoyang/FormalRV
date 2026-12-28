@@ -20,11 +20,11 @@ membership transfers, and confinement runs them backwards (`Circ.not_mem_wires_i
 
 ## Why peel instead of reduce
 
-A single `rfl` over the 16,800-entry list exceeds the project's `-M 8000` kernel budget, and a larger
-budget does not help: the cost is the size of the normal form, not the heartbeat count. A coverage
-claim (`q` is touched) needs only one branch of the fold, and a confinement claim (only these wires
-are touched) needs the fold's characterisation but not its value, so the only thing ever evaluated
-is the leaf that touches the wire in question.
+A single `rfl` over the 16,800-entry list exceeds the project's `-M 8000` kernel budget, and a
+larger budget does not help: the cost is the size of the normal form, not the heartbeat count. A
+coverage claim (`q` is touched) needs only one branch of the fold, and a confinement claim (only
+these wires are touched) needs the fold's characterisation but not its value, so the only thing ever
+evaluated is the leaf that touches the wire in question.
 
 ## Scope
 
@@ -146,8 +146,8 @@ theorem Circ.mem_wires_forRangeH_iff (env : VarEnv) (aenv : ArrEnv) (v : String)
   rw [mem_foldl_append_iff]
   simp only [List.not_mem_nil, false_or, List.mem_range]
 
-theorem Circ.wires_forRangeDown (env : VarEnv) (aenv : ArrEnv) (v : String) (hi : GExpr) (b : Circ) :
-    Circ.wires env aenv (Circ.forRangeDown v hi b)
+theorem Circ.wires_forRangeDown (env : VarEnv) (aenv : ArrEnv) (v : String) (hi : GExpr)
+    (b : Circ) : Circ.wires env aenv (Circ.forRangeDown v hi b)
       = ((List.range (hi.eval env aenv)).reverse).foldl
           (fun acc k => acc ++ Circ.wires ((v, k) :: env) aenv b) [] := rfl
 
@@ -281,8 +281,10 @@ theorem Circ.mem_wires_instantiate_call {x : Nat} (genv : GadgetEnv) (aenv : Arr
     (env wenv : VarEnv) (n : String) (args : List GExpr) (d : GadgetDef)
     (hfind : genv.find n = some d) (hr : isRev n = false := by rfl)
     (h : x ∈ Circ.wires wenv aenv (Circ.instantiate genv aenv fuel env
-          (d.body.substE (d.params.zip (args.map (fun e : GExpr => GExpr.lit (e.eval env aenv))))))) :
-    x ∈ Circ.wires wenv aenv (Circ.instantiate genv aenv (fuel + 1) env (Circ.call n args MapExpr.idM)) := by
+          (d.body.substE (d.params.zip
+          (args.map (fun e : GExpr => GExpr.lit (e.eval env aenv))))))) :
+    x ∈ Circ.wires wenv aenv
+      (Circ.instantiate genv aenv (fuel + 1) env (Circ.call n args MapExpr.idM)) := by
   rw [Circ.instantiate_call_eq genv aenv fuel env n args d hfind hr]; exact h
 
 /-- `.embed` shifts: the body's wire `w` appears as `o + w`.  Stated so a footprint claim under an
@@ -309,9 +311,10 @@ theorem Circ.mem_wires_of_elem (env : VarEnv) (aenv : ArrEnv) (c : Circ) (x : Na
     coverage picks one branch, confinement must discharge every branch.  That asymmetry is the whole
     reason a repo can accumulate coverage theorems and never notice it has no confinement one.
 
-    What they buy in practice is not a cheaper total — it is a split one.  A 16800-entry `Circ.wires`
-    `rfl` exceeds an 8 GB kernel budget as a single normal form; the same traversal cut into the 48
-    leaves of the loop nest by these lemmas is 48 independent ~350-entry `rfl`s, and fits. -/
+    What they buy in practice is not a cheaper total — it is a split one.  A 16800-entry
+    `Circ.wires` `rfl` exceeds an 8 GB kernel budget as a single normal form; the same traversal cut
+    into the 48 leaves of the loop nest by these lemmas is 48 independent ~350-entry `rfl`s, and
+    fits. -/
 
 theorem Circ.not_mem_wires_of_elem_eq_false (env : VarEnv) (aenv : ArrEnv) (c : Circ) (x : Nat)
     (h : (Circ.wires env aenv c).elem x = false) : x ∉ Circ.wires env aenv c := by
@@ -334,8 +337,10 @@ theorem Circ.not_mem_wires_instantiate_call {x : Nat} (genv : GadgetEnv) (aenv :
     (fuel : Nat) (env wenv : VarEnv) (n : String) (args : List GExpr) (d : GadgetDef)
     (hfind : genv.find n = some d) (hr : isRev n = false := by rfl)
     (h : x ∉ Circ.wires wenv aenv (Circ.instantiate genv aenv fuel env
-          (d.body.substE (d.params.zip (args.map (fun e : GExpr => GExpr.lit (e.eval env aenv))))))) :
-    x ∉ Circ.wires wenv aenv (Circ.instantiate genv aenv (fuel + 1) env (Circ.call n args MapExpr.idM)) := by
+          (d.body.substE (d.params.zip
+          (args.map (fun e : GExpr => GExpr.lit (e.eval env aenv))))))) :
+    x ∉ Circ.wires wenv aenv
+      (Circ.instantiate genv aenv (fuel + 1) env (Circ.call n args MapExpr.idM)) := by
   rw [Circ.instantiate_call_eq genv aenv fuel env n args d hfind hr]; exact h
 
 /-- **Confinement across a loop** — every trip must miss the wire.  The converse direction of

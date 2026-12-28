@@ -45,7 +45,8 @@ theorem corrected_processor_size : nPhysProc 10 37 = 91501 := by decide
 (`d_X2 = 35`): `85436 + 0 + 35 + 17.5`. -/
 theorem two_factory_processors_d35 : 2 * (85436 + 35) + 35 = 170977 := by decide
 
-/-- `tab:resource`, `p_Bell ≤ 2 %`: `377` compute processors of 89,781 and two factory processors. -/
+/-- `tab:resource`, `p_Bell ≤ 2 %`: `377` compute processors of 89,781 and two factory
+processors. -/
 theorem published_total_pbell_low : 377 * nPhysProc 11 35 + 170977 = 34018414 := by decide
 
 /-- Logical qubits `4n + 3 c_pad + w_e - 1` (caption of `fig:full_algo`) at `c_pad = 29`, and the

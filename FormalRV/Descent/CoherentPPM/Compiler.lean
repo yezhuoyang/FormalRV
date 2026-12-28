@@ -35,12 +35,13 @@ set_option autoImplicit false
 /-- **Instantiate one symbolic rotation at an offset — and canonicalise its axis.**
 
 **The sort is load-bearing and it cannot live in the parametric layer.**  `PauliProduct`'s
-canonical form is strictly increasing qubit indices (`sortedStrict`, `FormalRV/PPM/Syntax/Program.lean`), and
-`PPMStmt.wfAt` refuses anything else.  A symbolic axis cannot be sorted: `GExpr` indices are not
-comparable until an environment exists.  This is `METHOD.md` §1.2 verbatim — *any operation in your
-target that inspects a value must happen at elaboration* — and it is not hypothetical here: GE2021's
-measured-uncompute emits `CZ(49, 42)`, control above target, so the unsorted form produced a program
-whose 25 184th statement `PPMProg.wf` rejected.
+canonical form is strictly increasing qubit indices (`sortedStrict`,
+`FormalRV/PPM/Syntax/Program.lean`), and `PPMStmt.wfAt` refuses anything else.  A symbolic axis
+cannot be sorted: `GExpr` indices are not comparable until an environment exists.  This is
+`METHOD.md` §1.2 verbatim — *any operation in your target that inspects a value must happen at
+elaboration* — and it is not hypothetical here: GE2021's measured-uncompute emits `CZ(49, 42)`,
+control above target, so the unsorted form produced a program whose 25 184th statement `PPMProg.wf`
+rejected.
 
 Sorting is pure canonicalisation, not a rewrite: the factors of a sparse Pauli product act on
 distinct qubits, so they are tensor factors and commute. -/
@@ -58,8 +59,8 @@ def rzRotSym (q k : GExpr) : RotSym :=
   ⟨true, .add k (.lit 1), [⟨q, PKind.z, .q⟩]⟩
 
 /-- `ctrl a (Rz b k)` — the coherent controlled phase, as three `Z`-type rotations at depth `k+2`
-with signs `−, −, +`.  This is `cpRungRots` (`FormalRV/Descent/ExactQFTInPPM.lean`) written symbolically; §2
-pins that the two agree constructor for constructor at every ground `(d, x, y)`. -/
+with signs `−, −, +`.  This is `cpRungRots` (`FormalRV/Descent/ExactQFTInPPM.lean`) written
+symbolically; §2 pins that the two agree constructor for constructor at every ground `(d, x, y)`. -/
 def cpRungSym (k a b : GExpr) : List RotSym :=
   [ ⟨true,  .add k (.lit 2), [⟨a, PKind.z, .q⟩]⟩
   , ⟨true,  .add k (.lit 2), [⟨b, PKind.z, .q⟩]⟩
@@ -80,8 +81,8 @@ unchanged is the exact under-count `costN?`'s docstring warns about. -/
 A `gate CX q[a], q[b]` line is not a PPM program -- it is an uncompiled gate sitting in one.  In
 Pauli-based computation every operation is a Pauli-product rotation or a Pauli measurement, and a
 CNOT is three π/4 rotations.  These are the symbolic mirror of
-`PauliRotation/Compiler/GateDictionary.lean`, whose ground versions are verified -- `gateRots_countPi8`
-proves their T-count equals `Gate.tcount` on the nose.
+`PauliRotation/Compiler/GateDictionary.lean`, whose ground versions are verified --
+`gateRots_countPi8` proves their T-count equals `Gate.tcount` on the nose.
 
 The angle convention is the one `rzRotSym` fixes: `RotSym.exp` is the `e` in `pi/2^e`.  So
 `piHalf = 1`, `piQuarter = 2`, `piEighth = 3`, and `exp ≤ 2` is Clifford while `exp = 3` is the
@@ -577,7 +578,7 @@ theorem loopFootprint_eval_le {v : String} {hi raw pitch : GExpr}
     raw.eval ((v, k) :: env) aenv ≤ pitch.eval env aenv := by
   simp only [loopFootprint, Option.map_eq_some_iff] at h
   obtain ⟨bound, hb, rfl⟩ := h
-  simpa only [loopPitch_eval] using!
+  simpa only [loopPitch_eval] using
     FormalRV.QParam.ExprBounds.upperBound_eval_le hb env aenv k hk
 
 /-- Uniform layouts preserve the existing emitted AST exactly. -/
@@ -590,9 +591,10 @@ theorem loopFootprint_of_not_free (v : String) (hi raw : GExpr)
 open at the end.
 
 The pending run is why runs are maximal across arbitrary `seq` nesting.  `.prog` bodies are
-right-nested (`parseBlock` in `FormalRV/QParamSpec/Parser/StatementsAndSpecs.lean` builds `stmt ; rest`), so a compiler that only merged
-within one `seq` node would see every statement alone and merge nothing across statements — which is
-the entire win.  Handing the tail back to the caller instead makes the nesting irrelevant.
+right-nested (`parseBlock` in `FormalRV/QParamSpec/Parser/StatementsAndSpecs.lean` builds
+`stmt ; rest`), so a compiler that only merged within one `seq` node would see every statement alone
+and merge nothing across statements — which is the entire win.  Handing the tail back to the caller
+instead makes the nesting irrelevant.
 
 Every recursive call is on a strict subterm, so this is structurally recursive and not `partial`.
 That is deliberate: a `partial` emitter has no equations, and the compiler-correctness theorem this
@@ -648,7 +650,8 @@ def Circ.toPPMPending (pend : PendingRun) : Circ → Option (QParamPPMAST × Pen
           | none => none
           | some bodySlots =>
             if loopLayoutOK v lo n bodySlots then
-              (Circ.toPPMPending (.emptyAt (.add n (.mul (loopOrdinal v lo) bodySlots))) b).map fun r =>
+              (Circ.toPPMPending (.emptyAt (.add n (.mul (loopOrdinal v lo) bodySlots))) b).map
+                fun r =>
                 let (inner, _) := r.2.flushAt
                 (blk.appS (.forRange v lo hi (r.1.appS inner)),
                  .emptyAt (.add n (.mul (.sub hi lo) bodySlots)))
@@ -666,7 +669,8 @@ def Circ.toPPMPending (pend : PendingRun) : Circ → Option (QParamPPMAST × Pen
           | none => none
           | some bodySlots =>
             if loopLayoutOK v lo n bodySlots then
-              (Circ.toPPMPending (.emptyAt (.add n (.mul (loopOrdinal v lo) bodySlots))) b).map fun r =>
+              (Circ.toPPMPending (.emptyAt (.add n (.mul (loopOrdinal v lo) bodySlots))) b).map
+                fun r =>
                 let (inner, _) := r.2.flushAt
                 (blk.appS (.forRangeH v lo hi (r.1.appS inner)),
                  .emptyAt (.add n (.mul (.sub hi lo) bodySlots)))
@@ -699,8 +703,8 @@ def Circ.toPPMPending (pend : PendingRun) : Circ → Option (QParamPPMAST × Pen
           let (ix, nx) := rx.2.flushAt
           let (iy, ny) := ry.2.flushAt
           -- The sum, not the max.  Only one branch runs, so the max would suffice — but these are
-          -- Expressions (a branch inside a loop has a trip-dependent base) and `GExpr` has no `max`.
-          -- `n + cx + cy` is conservative: it wastes sites, it never overlaps.
+          -- Expressions (a branch inside a loop has a trip-dependent base) and `GExpr` has no
+          -- `max`. `n + cx + cy` is conservative: it wastes sites, it never overlaps.
           some (blk.appS (.ite p (rx.1.appS ix) (ry.1.appS iy)),
                 .emptyAt (.add nx (.sub ny n)))
       | _, _ => none
@@ -820,7 +824,8 @@ nothing to catch it. Written now.
 `magicCount_agrees_on_species` is the load-bearing one: it is by `cases sp`, so a species added
 later cannot pass unless it is classified consistently in both counters. That is exactly the
 property `MagicSpecies.isMagic`'s own docstring says it wants ("an explicit match rather than
-`!= .yState` so that a species added later has to be classified rather than defaulting into free"). -/
+`!= .yState` so that a species added later has to be classified rather than defaulting into
+free"). -/
 
 /-- `|Y+⟩` is a stabiliser state: it costs no magic, in both counters. -/
 theorem prepY_costs_no_magic (memo : CountMemo) (a : GExpr) :

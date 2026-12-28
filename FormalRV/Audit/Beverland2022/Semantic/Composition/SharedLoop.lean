@@ -5,16 +5,16 @@ import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Recycled.Loop
 # Beverland 2022's recycled window is the shared window loop's
 
 Zhou2025 and Jacinto2026 reach the final branch family through the shared recycled-window loop
-(`Shared.Semiclassical.qpeLoop`, `qpe_loop`). Beverland's parsed cycle (`beverland_cycle_channel`) is
-the same loop body: `bvWindowCom` is `qpeRead` at the cycle's record base, and the window width
+(`Shared.Semiclassical.qpeLoop`, `qpe_loop`). Beverland's parsed cycle (`beverland_cycle_channel`)
+is the same loop body: `bvWindowCom` is `qpeRead` at the cycle's record base, and the window width
 `min 5 (nA + ehL − 5m)` is `qpeW 5 (nA + ehL) m`. So the cycle Beverland's source runs at window `m`
 is window `m` of `qpeLoop` with `wE = 5`, `nE = nA + ehL`, the exponent wires at `expWire` and the
 records at `cb + readBase` (`bv_cycle_is_qpe_window`).
 
-This is the loop body of the outer induction `SourceSuccess` assumes as `hfam`. The induction itself,
-from the parsed `forRange` over windows to `qpeLoop`, the prefix (`cosetPrepFromZero` twice and the
-control flip) to the branch family `qpe_loop` starts from, and the multiplication's `MargAction` in the
-form `qpe_loop` reads, are not proved here.
+This is the loop body of the outer induction `SourceSuccess` assumes as `hfam`. The induction
+itself, from the parsed `forRange` over windows to `qpeLoop`, the prefix (`cosetPrepFromZero` twice
+and the control flip) to the branch family `qpe_loop` starts from, and the multiplication's
+`MargAction` in the form `qpe_loop` reads, are not proved here.
 -/
 
 set_option autoImplicit false

@@ -4,13 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBack.HoareModAdd
 /-!
 # Physical validity of the ANF product, table and release commands
 
-This module proves the physical validity of the ANF product, table and release commands: `product_comOK`,
-`table_comOK`, `release_cell_comOK`, `release_inner_comOK` and `release_comOK`, with `double_power`. Every
-bound is a wire-layout premise, discharged separately from the caller's source guard.
+This module proves the physical validity of the ANF product, table and release commands:
+`product_comOK`, `table_comOK`, `release_cell_comOK`, `release_inner_comOK` and `release_comOK`,
+with `double_power`. Every bound is a wire-layout premise, discharged separately from the caller's
+source guard.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareAnfPhysical
 
@@ -30,7 +30,7 @@ theorem product_comOK (dim ab pp k : Nat) (hk : 0 < k)
     (ha : ab + k ≤ pp) (hp : pp + 2 ^ k ≤ dim) :
     ComOK (GidneyEkera2021.HoarePowerProductCoh.command dim ab pp k) := by
   have htwo : 2 ≤ 2 ^ k := by
-    simpa using! (Nat.pow_le_pow_right (n := 2) (by omega) hk)
+    simpa using (Nat.pow_le_pow_right (n := 2) (by omega) hk)
   unfold GidneyEkera2021.HoarePowerProductCoh.command
   refine .useq (.embedU (.app1 (by omega)))
     (.useq (.embedU (.app2 (by omega) (by omega) (by omega)))

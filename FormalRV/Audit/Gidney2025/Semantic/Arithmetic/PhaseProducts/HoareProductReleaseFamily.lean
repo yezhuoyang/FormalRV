@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupWriters
 /-!
 # Release family: fresh records and spectators
 
-This module states the coherent release family: it prepares fresh records explicitly (`recordBand`, `input`,
-`input_prepared`, `release_prepared`) and keeps spectators below their base (`spectator`, `spectatorInput`,
-`spectatorOutput`, `member`, with `spectator_basis` and `spectator_member_basis`). The source binding and
-its `Block`/locality wrapper are separate obligations.
+This module states the coherent release family: it prepares fresh records explicitly (`recordBand`,
+`input`, `input_prepared`, `release_prepared`) and keeps spectators below their base (`spectator`,
+`spectatorInput`, `spectatorOutput`, `member`, with `spectator_basis` and `spectator_member_basis`).
+The source binding and its `Block`/locality wrapper are separate obligations.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareProductReleaseFamily
 
@@ -50,7 +48,7 @@ theorem input_basis (F : Nat) (c : Ctx) (v : String → Nat)
   intro q hq
   rw [record_wires (F + 2) (context c p) (values v p) (context_values c v p hv)] at hq
   have hq' : ∃ j < 2 ^ v "k" - v "k" - 1, q = v "cb" + j := by
-    simpa [strideWires, values, List.mem_map, List.mem_range, eq_comm] using! hq
+    simpa [strideWires, values, List.mem_map, List.mem_range, eq_comm] using hq
   obtain ⟨j, _, rfl⟩ := hq'
   exact label_above v true p hsep hcb ((mem_indices v "cb" p).mp hp).1 _ (by omega)
 
@@ -61,7 +59,8 @@ theorem input_prepared (F : Nat) (c : Ctx) (v : String → Nat)
     PreparedState gDefsHere (F + 2) c (v "dim") { ket := family "cb" input } =
       superOf (v "dim") (indices v "cb") (amplitude c v "cb") (label v true) := by
   rw [family_density (F + 2) c v hv "cb" (by decide) (by decide) input rfl]
-  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (input_basis F c v hv hsep hcb)
+  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _
+    (input_basis F c v hv hsep hcb)
 
 theorem release_prepared (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))
@@ -196,7 +195,7 @@ theorem spectator_member_basis (F : Nat) (c : Ctx) (v : String → Nat)
     basisOf gDefsHere (F + 2) (context c p) (spectatorOutput computed) (fun _ ↦ false) =
       label v computed (member v p) := by
   have hb := spectator_output_basis F (context c p) (values v p) (context_values c v p hv)
-    computed (by simpa [keepBase, values] using! hkeep)
+    computed (by simpa [keepBase, values] using hkeep)
     (by simpa only [endRecord, values] using! hfit)
   simpa only [label, member, spect, keepBase, endRecord, values] using! hb
 
@@ -227,7 +226,7 @@ theorem spectator_input_basis (F : Nat) (c : Ctx) (v : String → Nat)
   intro q hq
   rw [record_wires (F + 2) (context c p) (values v p) (context_values c v p hv)] at hq
   have hm : ∃ j < 2 ^ v "k" - v "k" - 1, q = v "cb" + j := by
-    simpa [strideWires, values, List.mem_map, List.mem_range, eq_comm] using! hq
+    simpa [strideWires, values, List.mem_map, List.mem_range, eq_comm] using hq
   obtain ⟨j, hj, rfl⟩ := hm
   exact member_record v true p hsep hcb hkeep hfit _ ⟨by omega, by unfold endRecord; omega⟩
 
@@ -240,7 +239,8 @@ theorem spectator_output_prepared (F : Nat) (c : Ctx) (v : String → Nat)
         (fun p ↦ label v computed (member v p)) := by
   rw [family_density (F + 2) c v hv "dim" (by decide) (by decide) _
     (by cases computed <;> rfl)]
-  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun p _ ↦ spectator_member_basis F c v hv computed p hkeep hfit)
+  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _
+    (fun p _ ↦ spectator_member_basis F c v hv computed p hkeep hfit)
 
 theorem spectator_input_prepared (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))
@@ -251,7 +251,8 @@ theorem spectator_input_prepared (F : Nat) (c : Ctx) (v : String → Nat)
       superOf (v "dim") (indices v "dim") (amplitude c v "dim")
         (fun p ↦ label v true (member v p)) := by
   rw [family_density (F + 2) c v hv "dim" (by decide) (by decide) _ rfl]
-  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun p _ ↦ spectator_input_basis F c v hv hsep hcb hkeep hfit p)
+  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _
+    (fun p _ ↦ spectator_input_basis F c v hv hsep hcb hkeep hfit p)
 
 /-- The existing release-body proof establishes the enlarged source assertion's prepared row. -/
 theorem spectator_release_prepared (F : Nat) (c : Ctx) (v : String → Nat)

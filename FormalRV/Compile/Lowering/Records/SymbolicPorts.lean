@@ -4,11 +4,11 @@ import FormalRV.Compile.Lowering.Records.SymbolicRecordLookup
 /-!
 # Symbolic prepared-port lookup with uncertainty barriers
 
-This module defines symbolic prepared-port lookup with R1's uncertain-write barriers: an `Export` is a
-prepared port or a barrier, and `Represents` makes each barrier stand for all writes it can hide, including
-an empty skipped branch. `resolve` with `sound`, and `Tracks` with `Tracks.empty`, `Tracks.prepend` and
-`Tracks.lookup`, show that a successful lookup is valid for every such history, not only the history where
-a guard executes.
+This module defines symbolic prepared-port lookup with R1's uncertain-write barriers: an `Export` is
+a prepared port or a barrier, and `Represents` makes each barrier stand for all writes it can hide,
+including an empty skipped branch. `resolve` with `sound`, and `Tracks` with `Tracks.empty`,
+`Tracks.prepend` and `Tracks.lookup`, show that a successful lookup is valid for every such history,
+not only the history where a guard executes.
 -/
 
 namespace FormalRV.Compile.SymbolicPorts
@@ -62,14 +62,14 @@ theorem sound (env : Environment) (family : String) (index patch : IdxExpr)
           subst writes
           cases hc : SymbolicRecordLookup.compare source index with
           | same law =>
-              have equal : allocated = patch := by simpa [resolve, hc] using! accepted
+              have equal : allocated = patch := by simpa [resolve, hc] using accepted
               subst patch
               have indexEq : env.eval source = env.eval index := law _ _
               simp [PortHistory.apply, PortHistory.bind, indexEq]
           | apart law =>
               have different : env.eval index ≠ env.eval source := Ne.symm (law _ _)
-              simpa [PortHistory.apply, PortHistory.bind, different] using!
-                tail (by simpa [resolve, hc] using! accepted)
+              simpa [PortHistory.apply, PortHistory.bind, different] using
+                tail (by simpa [resolve, hc] using accepted)
           | unknown => simp [resolve, hc] at accepted
       | barrier source =>
           cases source with
@@ -83,7 +83,7 @@ theorem sound (env : Environment) (family : String) (index patch : IdxExpr)
                     intro w hw
                     rw [here w hw]
                     exact Ne.symm (law _ _))]
-                  exact tail (by simpa [resolve, hc] using! accepted)
+                  exact tail (by simpa [resolve, hc] using accepted)
 
 def Tracks (env : Environment) (family : String) (exports : List Export) (ports : Map) : Prop :=
   ∃ actual initial, actual.map Prod.fst = exports ∧

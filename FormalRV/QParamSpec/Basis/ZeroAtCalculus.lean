@@ -5,11 +5,11 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 /-!
 # `ZeroAt` and its transport calculus
 
-This module defines `ZeroAt dim q rho`, which says that wire `q` is `|0⟩` in `rho`, the form of every
-ancilla-cleanliness obligation. It proves the transport rules along the canonical path: conjugation by a
-commuting unitary (`zeroAt_conj`, `zeroAt_conj_range`), the `BaseCom` leaves (`zeroAt_cskip`,
-`zeroAt_embedU_fresh`), `useq`, sums, measurement (`zeroAt_meas`) and the initial state `pureOf`
-(`zeroAt_pureOf`).
+This module defines `ZeroAt dim q rho`, which says that wire `q` is `|0⟩` in `rho`, the form of
+every ancilla-cleanliness obligation. It proves the transport rules along the canonical path:
+conjugation by a commuting unitary (`zeroAt_conj`, `zeroAt_conj_range`), the `BaseCom` leaves
+(`zeroAt_cskip`, `zeroAt_embedU_fresh`), `useq`, sums, measurement (`zeroAt_meas`) and the initial
+state `pureOf` (`zeroAt_pureOf`).
 -/
 
 set_option autoImplicit false
@@ -52,9 +52,9 @@ theorem zeroAt_conj_range :
     rw [hc, Matrix.mul_assoc U (proj q d false) ρ, h]
   exact k1.symm.trans k2
 
-/-- Skip — the fold seed of every lowered `forRange` (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`) and the false
-    branch of every lowered `.cif` (`:86`).  Omitted from the submission; without it the
-    calculus cannot traverse one loop. -/
+/-- Skip — the fold seed of every lowered `forRange` (`Circ.toBaseCom` in
+    `FormalRV/Shor/Program/GateLangLower.lean`) and the false branch of every lowered `.cif`
+    (`:86`).  Omitted from the submission; without it the calculus cannot traverse one loop. -/
 theorem zeroAt_cskip :
     ∀ (d q : Nat) (ρ : DensityMat d), ZeroAt d q ρ → ZeroAt d q (c_eval Com.cskip ρ) :=
   fun _ _ _ h => h

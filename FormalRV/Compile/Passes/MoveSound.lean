@@ -4,10 +4,12 @@ import FormalRV.Verifier.ProofGate
 /-!
 # The general-basis move of the streaming pass: soundness
 
-OCaml: `compiler/lib/qppm_passes/stream_z.ml` (`move_sequence`, `rewrite_span`), `Ppm_transfer.split_z_at`,
-`erase_z_branch_at`.  Design: `docs/design/YOKED_COLD_STORAGE_PROPOSAL.md` §5.
+OCaml: `compiler/lib/qppm_passes/stream_z.ml` (`move_sequence`, `rewrite_span`),
+`Ppm_transfer.split_z_at`, `erase_z_branch_at`.  Design:
+`docs/design/YOKED_COLD_STORAGE_PROPOSAL.md` §5.
 
-A cold logical `c` used in arbitrary bases by a span of statements is moved to a hot scratch wire `h`:
+A cold logical `c` used in arbitrary bases by a span of statements is moved to a hot scratch wire
+`h`:
 
     move_out c → h  =  splitZ c h ; eraseZ h c
 
@@ -17,26 +19,25 @@ A cold logical `c` used in arbitrary bases by a span of statements is moved to a
 The span then runs on `h` (a rename of `c`), and `c` is moved back, unless it is consumed.
 
 The statement is the Heisenberg picture of the three measurement-and-correction stages.  Four
-Hermitian involutions `X_c, Z_c, X_h, Z_h` (the two qubits' Paulis) generate the algebra; the rest of
-the machine is any `R_i` commuting with all four.  The adjoint of the move acts on every operator of
-`c` with rest-coefficients by renaming `c` to `h` backwards:
+Hermitian involutions `X_c, Z_c, X_h, Z_h` (the two qubits' Paulis) generate the algebra; the rest
+of the machine is any `R_i` commuting with all four.  The adjoint of the move acts on every operator
+of `c` with rest-coefficients by renaming `c` to `h` backwards:
 
     T†(R₀ + X_h R₁ + Z_h R₂ + X_h Z_h R₃) = R₀ + X_c R₁ + Z_c R₂ + X_c Z_c R₃            (`move_out_sound`)
 
-so the state of `c` is on `h` afterwards, with its correlations to the rest, and with the corrections
-applied (no tracked frame is left over).  `move_back_sound` is the same theorem for the swapped
-roles.  `move_span_consumed`: when the relocated span `S'` is the original `S` with `c` renamed
-to `h` on the rest's observables, `(T ; S')† = S†` on them: the cold wire is dead after the span and
-the scratch wire is traced out.  `move_span_back`: with the move back, the three-part program has the
-adjoint of `S` on every operator of `c` with rest-coefficients.
+so the state of `c` is on `h` afterwards, with its correlations to the rest, and with the
+corrections applied (no tracked frame is left over).  `move_back_sound` is the same theorem for the
+swapped roles.  `move_span_consumed`: when the relocated span `S'` is the original `S` with `c`
+renamed to `h` on the rest's observables, `(T ; S')† = S†` on them: the cold wire is dead after the
+span and the scratch wire is traced out.  `move_span_back`: with the move back, the three-part
+program has the adjoint of `S` on every operator of `c` with rest-coefficients.
 
 What is not proved: that the OCaml span is the rename of the original (`hspan`, taken as hypothesis,
-like `hspec` of `StreamZ.stream_sound_call`), and the Kraus form of the lattice-surgery implementation
-of the measurements.
+like `hspec` of `StreamZ.stream_sound_call`), and the Kraus form of the lattice-surgery
+implementation of the measurements.
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 open scoped Matrix
@@ -98,8 +99,8 @@ noncomputable def stage (M C O : Matrix d d ℂ) : Matrix d d ℂ :=
 theorem proj_false (M : Matrix d d ℂ) : proj M false = (2⁻¹ : ℂ) • (1 + M) := by simp [proj]
 theorem proj_true (M : Matrix d d ℂ) : proj M true = (2⁻¹ : ℂ) • (1 - M) := by simp [proj]
 
-/-- A stage whose measured operator commutes with the observable and whose correction commutes with it
-leaves it alone. -/
+/-- A stage whose measured operator commutes with the observable and whose correction commutes with
+it leaves it alone. -/
 theorem stage_comm (M C O : Matrix d d ℂ) (hM : M * M = 1)
     (hMO : M * O = O * M) (hCO : C * O * C = O) : stage M C O = O := by
   have hOM : O * M = M * O := hMO.symm
@@ -110,7 +111,8 @@ theorem stage_comm (M C O : Matrix d d ℂ) (hM : M * M = 1)
   rw [h1, hMO]
   module
 
-/-- A stage whose correction flips the sign of the observable multiplies it by the measured operator. -/
+/-- A stage whose correction flips the sign of the observable multiplies it by the measured
+operator. -/
 theorem stage_anti (M C O : Matrix d d ℂ) (hM : M * M = 1)
     (hMO : M * O = O * M) (hCO : C * O * C = -O) : stage M C O = O * M := by
   unfold stage
@@ -173,9 +175,12 @@ end Algebra
 
 set_option hygiene false in
 /-- Normal ordering `X_c < Z_c < X_h < Z_h`, the rest to the right (`T` and `hR` in scope). -/
-local macro "tele" : tactic => `(tactic| simp only [mul_assoc, Zc_Xc_x T, Zh_Xh_x T, Xh_Xc_x T, Zh_Xc_x T,
-    Xh_Zc_x T, Zh_Zc_x T, Xc_sq_x T, Zc_sq_x T, Xh_sq_x T, Zh_sq_x T, Rest.Xc_x T hR, Rest.Zc_x T hR,
-    Rest.Xh_x T hR, Rest.Zh_x T hR, hR.Xc, hR.Zc, hR.Xh, hR.Zh, T.anti_c, T.anti_h, T.comm_XcXh.symm,
+local macro "tele" : tactic =>
+  `(tactic| simp only [mul_assoc, Zc_Xc_x T, Zh_Xh_x T, Xh_Xc_x T, Zh_Xc_x T,
+    Xh_Zc_x T, Zh_Zc_x T, Xc_sq_x T, Zc_sq_x T, Xh_sq_x T, Zh_sq_x T, Rest.Xc_x T hR,
+    Rest.Zc_x T hR,
+    Rest.Xh_x T hR, Rest.Zh_x T hR, hR.Xc, hR.Zc, hR.Xh, hR.Zh, T.anti_c, T.anti_h,
+      T.comm_XcXh.symm,
     T.comm_XcZh.symm, T.comm_ZcXh.symm, T.comm_ZcZh.symm, T.sq_Xc, T.sq_Zc, T.sq_Xh, T.sq_Zh,
     mul_neg, neg_mul, neg_neg, mul_one, one_mul] <;> try module)
 
@@ -237,14 +242,15 @@ noncomputable def pauliC (T : Tele d) (R0 R1 R2 R3 : Matrix d d ℂ) : Matrix d 
 theorem Rest.swap {T : Tele d} {R : Matrix d d ℂ} (h : Rest T R) : Rest T.swap R :=
   ⟨h.Xh, h.Zh, h.Xc, h.Zc⟩
 
-/-- **Move soundness.**  The adjoint of the move `c → h` renames the scratch wire's operators to the cold
-wire's, backwards: the state of `c` is on `h` afterwards, with its correlations to the rest, up to
-nothing (the corrections are applied). -/
+/-- **Move soundness.**  The adjoint of the move `c → h` renames the scratch wire's operators to the
+cold wire's, backwards: the state of `c` is on `h` afterwards, with its correlations to the rest, up
+to nothing (the corrections are applied). -/
 theorem move_out_sound (T : Tele d) {R0 R1 R2 R3 : Matrix d d ℂ}
     (h0 : Rest T R0) (h1 : Rest T R1) (h2 : Rest T R2) (h3 : Rest T R3) :
     T.adj (pauliH T R0 R1 R2 R3) = pauliC T R0 R1 R2 R3 := by
   unfold pauliH pauliC
-  rw [Tele.adj_add, Tele.adj_add, Tele.adj_add, adj_one T h0, adj_Xh T h1, adj_Zh T h2, adj_XhZh T h3]
+  rw [Tele.adj_add, Tele.adj_add, Tele.adj_add, adj_one T h0, adj_Xh T h1, adj_Zh T h2,
+    adj_XhZh T h3]
 
 /-- The move back `h → c` is the same theorem with the roles swapped. -/
 theorem move_back_sound (T : Tele d) {R0 R1 R2 R3 : Matrix d d ℂ}
@@ -252,11 +258,11 @@ theorem move_back_sound (T : Tele d) {R0 R1 R2 R3 : Matrix d d ℂ}
     T.swap.adj (pauliC T R0 R1 R2 R3) = pauliH T R0 R1 R2 R3 :=
   move_out_sound T.swap h0.swap h1.swap h2.swap h3.swap
 
-/-- **The call-level move of a consumed wire.**  The span `S` acts on `c` and the rest; the relocated span
-`S'` is `S` with `c` renamed to `h` (hypothesis `hspan`: on every rest observable `R` the adjoint of `S`
-is an operator of `c` with rest-coefficients and the adjoint of `S'` is the same operator of `h`).  Then
-the move out followed by `S'` has the adjoint of `S` on the rest: the cold wire is dead after the span
-and the scratch wire is traced out, no move back. -/
+/-- **The call-level move of a consumed wire.**  The span `S` acts on `c` and the rest; the
+relocated span `S'` is `S` with `c` renamed to `h` (hypothesis `hspan`: on every rest observable `R`
+the adjoint of `S` is an operator of `c` with rest-coefficients and the adjoint of `S'` is the same
+operator of `h`).  Then the move out followed by `S'` has the adjoint of `S` on the rest: the cold
+wire is dead after the span and the scratch wire is traced out, no move back. -/
 theorem move_span_consumed (T : Tele d) (Sadj Sadj' : Matrix d d ℂ → Matrix d d ℂ)
     (hspan : ∀ R, Rest T R → ∃ R0 R1 R2 R3, Rest T R0 ∧ Rest T R1 ∧ Rest T R2 ∧ Rest T R3 ∧
       Sadj R = pauliC T R0 R1 R2 R3 ∧ Sadj' R = pauliH T R0 R1 R2 R3)
@@ -266,15 +272,16 @@ theorem move_span_consumed (T : Tele d) (Sadj Sadj' : Matrix d d ℂ → Matrix 
   rw [hh, hc]
   exact move_out_sound T h0 h1 h2 h3
 
-/-- **The move and move back of a wire that is not consumed.**  With `hspan` for the operators of `c` with
-rest-coefficients, the three-part program (move out, `S'`, move back) has the adjoint of `S` on them: the
-cold wire is exactly as the original leaves it. -/
+/-- **The move and move back of a wire that is not consumed.**  With `hspan` for the operators of
+`c` with rest-coefficients, the three-part program (move out, `S'`, move back) has the adjoint of
+`S` on them: the cold wire is exactly as the original leaves it. -/
 theorem move_span_back (T : Tele d) (Sadj Sadj' : Matrix d d ℂ → Matrix d d ℂ)
     (hspan : ∀ R0 R1 R2 R3, Rest T R0 → Rest T R1 → Rest T R2 → Rest T R3 →
       ∃ R0' R1' R2' R3', Rest T R0' ∧ Rest T R1' ∧ Rest T R2' ∧ Rest T R3' ∧
         Sadj (pauliC T R0 R1 R2 R3) = pauliC T R0' R1' R2' R3' ∧
         Sadj' (pauliH T R0 R1 R2 R3) = pauliH T R0' R1' R2' R3')
-    {R0 R1 R2 R3 : Matrix d d ℂ} (h0 : Rest T R0) (h1 : Rest T R1) (h2 : Rest T R2) (h3 : Rest T R3) :
+    {R0 R1 R2 R3 : Matrix d d ℂ} (h0 : Rest T R0) (h1 : Rest T R1) (h2 : Rest T R2)
+    (h3 : Rest T R3) :
     T.adj (Sadj' (T.swap.adj (pauliC T R0 R1 R2 R3))) = Sadj (pauliC T R0 R1 R2 R3) := by
   obtain ⟨R0', R1', R2', R3', h0', h1', h2', h3', hc, hh⟩ := hspan R0 R1 R2 R3 h0 h1 h2 h3
   rw [move_back_sound T h0 h1 h2 h3, hh, hc]

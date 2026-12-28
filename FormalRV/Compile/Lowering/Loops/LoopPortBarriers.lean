@@ -4,11 +4,12 @@ import FormalRV.Compile.Artifact.ArtifactSurface
 /-!
 # Production loop port barriers
 
-This module defines the production loop port barriers: `escape` replaces an export by a barrier that keeps a
-constant source slot (`source`) when folding proves it constant (`literal`). Their meaning is independent of
-the body compiler and of the number of loop iterations: `represented` keeps the representation, and
-`repeated`, `passes`, `resolve_prefix` and `accepted_repeat` show that lookups crossing repeated barriers
-behave as one copy. The declarations share the namespace `LoopPortReturn`.
+This module defines the production loop port barriers: `escape` replaces an export by a barrier that
+keeps a constant source slot (`source`) when folding proves it constant (`literal`). Their meaning
+is independent of the body compiler and of the number of loop iterations: `represented` keeps the
+representation, and `repeated`, `passes`, `resolve_prefix` and `accepted_repeat` show that lookups
+crossing repeated barriers behave as one copy. The declarations share the namespace
+`LoopPortReturn`.
 -/
 
 namespace FormalRV.Compile.LoopPortReturn
@@ -96,7 +97,7 @@ theorem accepted_repeat (index patch : IdxExpr) (markers : List (Option IdxExpr)
       simp only [h, ite_true] at accepted
       induction count with
       | zero => exact accepted
-      | succ count ih => simpa only [repeated, resolve_prefix, h, ite_true] using! ih
+      | succ count ih => simpa only [repeated, resolve_prefix, h, ite_true] using ih
 
 
 #verify_clean literal

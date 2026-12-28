@@ -3,10 +3,10 @@ import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalLowering
 /-!
 # Exact syntax decoding of the generated hierarchy
 
-This module proves exact syntax decoding and resource erasure for the generated hierarchy: `Output.decoding`
-with `Output.expands` and `Output.tree_embedded`, and the reservation and band facts `reservations_attach`,
-`Output.reservations` and `Output.bands`. None of the results require a source/target replay certificate or
-expand a loop in emitted code.
+This module proves exact syntax decoding and resource erasure for the generated hierarchy:
+`Output.decoding` with `Output.expands` and `Output.tree_embedded`, and the reservation and band
+facts `reservations_attach`, `Output.reservations` and `Output.bands`. None of the results require a
+source/target replay certificate or expand a loop in emitted code.
 -/
 
 namespace FormalRV.Compile.HierarchicalLowering
@@ -47,7 +47,7 @@ theorem Output.bands (cfg : Config) (env : Environment) (output : Output) :
       simp only [tree, items, TargetContinuation.atoms_attach, List.map_append,
         ReservationTraversal.collect_append, firstIH, secondIH]
   | guard band body bodyIH =>
-      simpa only [tree, items, GuardedTargetExecution.atoms, List.append_nil] using! bodyIH
+      simpa only [tree, items, GuardedTargetExecution.atoms, List.append_nil] using bodyIH
 
 noncomputable def Output.decoding (cfg : Config) (env : Environment) (gadgets : List Gadget)
     (fuel : Nat) (output : Output) :

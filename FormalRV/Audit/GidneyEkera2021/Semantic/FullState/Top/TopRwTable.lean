@@ -5,18 +5,18 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwTable
 /-!
 # The source table define `geTableValue`, evaluated
 
-This module evaluates the table define the runway top row reads. The full-state and resource readings of
-the source are one table (`newDefs_eq_geDefs`); `geSourceWindow` weighs a window's bits by `vwWeight`,
-the virtual word's weights (`new_vwWeight_lookup`, `new_srcWin_lookup`), and `geTableValue` is pinned by
-`new_table_lookup`. The factor defines are read through the agreement of the two tables on them, and
-`new_straddle_defs` shows that the source's table answers the straddled factor's lookups.
+This module evaluates the table define the runway top row reads. The full-state and resource
+readings of the source are one table (`newDefs_eq_geDefs`); `geSourceWindow` weighs a window's bits
+by `vwWeight`, the virtual word's weights (`new_vwWeight_lookup`, `new_srcWin_lookup`), and
+`geTableValue` is pinned by `new_table_lookup`. The factor defines are read through the agreement of
+the two tables on them, and `new_straddle_defs` shows that the source's table answers the straddled
+factor's lookups.
 
-Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwTable`.
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwTable`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 12000
 
 /-! ## The source table define, evaluated
 
@@ -111,7 +111,6 @@ theorem srcWin_value (F : Nat) (c : Ctx) (args : List SExpr) (bits G L W k y : N
     (valN_var _ _ _ _ _ rfl) ?_, foldl_range_add_eq_sum]
   · rfl
   intro i _
-  beta_reduce
   set ci : Ctx := c'.withVar "i" (i : ℂ)
   have x := fun (s : String) (v : Nat) (h : ci.lookupVar s = (v : ℂ)) (fu : Nat) ↦
     valN_var newDefs fu ci s v h

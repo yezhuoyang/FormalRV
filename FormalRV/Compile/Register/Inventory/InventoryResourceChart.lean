@@ -6,11 +6,11 @@ import FormalRV.Compile.Register.Encoded.EncodedBlockReset
 # Emitted resource band isolated inside the full inventory encoder
 
 This module isolates the emitted resource band inside the generated full inventory encoder. The
-physical and logical charts (`physical`, `logical`, `physicalPartition`, `logicalPartition`, built from
-`regroup` and `rotate`) use the same generated block permutation, including its complete spectator
-complement; no factorization equation is requested from the caller. `matrix` and `matrix_partition`
-factor the encoder along this partition, with `rest` the encoder of the remaining blocks, and `reset`
-states the resource reset law.
+physical and logical charts (`physical`, `logical`, `physicalPartition`, `logicalPartition`, built
+from `regroup` and `rotate`) use the same generated block permutation, including its complete
+spectator complement; no factorization equation is requested from the caller. `matrix` and
+`matrix_partition` factor the encoder along this partition, with `rest` the encoder of the remaining
+blocks, and `reset` states the resource reset law.
 -/
 
 namespace FormalRV.Compile.InventoryResourceChart

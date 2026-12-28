@@ -5,12 +5,12 @@ import FormalRV.Compile.System.Protocol.SystemPhasePrimitive
 # Identity spectators for little-endian Pauli and primitive matrices
 
 This module adds identity spectators to the existing little-endian Pauli and primitive matrices.
-Padding (`embed`, over `paddingIndex`) is the ordinary tensor product with an identity, reindexed with
-the original wires first; it preserves products, adjoints and complex scalars exactly (`embed_one`,
-`embed_add`, `embed_smul`, `embed_sub`, `embed_mul`, `embed_adjoint`, `embed_list_prod`). A supplied
-wire permutation can then move a private check wire to its distinct arena address (`opsMat_embed`,
-`scalar_opsMat_embed_reindex`, `axisMat_embed`, `controlledMatrix_embed`, `phaseMatrix_embed`, and
-their `_reindex` forms).
+Padding (`embed`, over `paddingIndex`) is the ordinary tensor product with an identity, reindexed
+with the original wires first; it preserves products, adjoints and complex scalars exactly
+(`embed_one`, `embed_add`, `embed_smul`, `embed_sub`, `embed_mul`, `embed_adjoint`,
+`embed_list_prod`). A supplied wire permutation can then move a private check wire to its distinct
+arena address (`opsMat_embed`, `scalar_opsMat_embed_reindex`, `axisMat_embed`,
+`controlledMatrix_embed`, `phaseMatrix_embed`, and their `_reindex` forms).
 
 ## Scope
 

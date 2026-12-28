@@ -7,21 +7,19 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRow.OnePrimeRu
 # The `abOnePrime` unit's `requires` at its own fuel
 
 This module collects what the unit's `requires` gives at the unit's fuel `unitFuel` and at the call
-contexts built from the unit's own (`unit_req`, with the facts gathered in `UnitReq`): the scalar facts
-`ABNum`, the value facts `OPVal`, the bounds on the unit's prime, and the `requires` of every call that
-has a row, each at its own fuel. It follows the part of Gidney2025's `OnePrimeRun` that discharges the
-hypotheses of the call-by-call run from the unit's `requires`; the fuels `unitFuel`, `o1` to `o5` and
-their alignments `fuel1` to `fuel6` are Gidney2025's.
+contexts built from the unit's own (`unit_req`, with the facts gathered in `UnitReq`): the scalar
+facts `ABNum`, the value facts `OPVal`, the bounds on the unit's prime, and the `requires` of every
+call that has a row, each at its own fuel. It follows the part of Gidney2025's `OnePrimeRun` that
+discharges the hypotheses of the call-by-call run from the unit's `requires`; the fuels `unitFuel`,
+`o1` to `o5` and their alignments `fuel1` to `fuel6` are Gidney2025's.
 
-Five calls are read as in `gOnePrime`: the first loop at `ctx1`, the reduction and its inverse at `ctx2`
-on the record bases `cb2` and `cb6`, the third loop at `ctx3` and the reverse third loop at `ctx5`, at
-every reading. The fourth loop is read at `ctx4Low`, where `ell` is bound to `ell - 1`; its fuel does not
-read `ell` (`fuel4_low`). The two calls of `accYSwapG` have no clause here.
+Five calls are read as in `gOnePrime`: the first loop at `ctx1`, the reduction and its inverse at
+`ctx2` on the record bases `cb2` and `cb6`, the third loop at `ctx3` and the reverse third loop at
+`ctx5`, at every reading. The fourth loop is read at `ctx4Low`, where `ell` is bound to `ell - 1`;
+its fuel does not read `ell` (`fuel4_low`). The two calls of `accYSwapG` have no clause here.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 

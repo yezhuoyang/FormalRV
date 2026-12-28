@@ -41,7 +41,7 @@ theorem hband (dim : Nat) (wire : Nat → Nat) (n : Nat) (ρ : DensityMat dim) :
       rw [Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]))
   rw [← hBandComW_eq_foldl] at h
-  simpa only [bandMatW, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one] using! h
+  simpa only [bandMatW, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one] using h
 
 /-- The rotation loop preserves every intermediate phase through the existing matrix product. -/
 theorem rotations (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) (n : Nat)
@@ -55,7 +55,7 @@ theorem rotations (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) (n : Nat)
       rw [c_eval_embedU, rzMat_succ, Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]))
   rw [← rzCom_eq_foldl] at h
-  simpa only [rzMat_zero, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one] using! h
+  simpa only [rzMat_zero, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one] using h
 
 /-- The two preparation loops meet at the same intermediate state. -/
 theorem hband_rotations (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) (n : Nat)
@@ -65,7 +65,7 @@ theorem hband_rotations (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) (n :
         (rzMat dim wire θ n * bandMatW dim wire n)ᴴ) := by
   have h := Triple.seq (hband dim wire n ρ)
     (rotations dim wire θ n (bandMatW dim wire n * ρ * (bandMatW dim wire n)ᴴ))
-  simpa only [Matrix.conjTranspose_mul, Matrix.mul_assoc] using! h
+  simpa only [Matrix.conjTranspose_mul, Matrix.mul_assoc] using h
 
 open scoped BigOperators Classical
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -100,7 +100,7 @@ theorem normalized_zero_marginal (dim : Nat) (L : List (Nat × Bool))
       simp only [clearOn, hqf, ite_self]
     · have hqr : q ∈ rs :=
         List.mem_filter.mpr ⟨List.mem_range.mpr hq', by
-          simpa only [decide_eq_true_eq] using! hqL⟩
+          simpa only [decide_eq_true_eq] using hqL⟩
       simp only [clearOn, hqr, ↓reduceIte]
   have ht : Matrix.trace (forgetRest dim rs ρ) = 1 :=
     (trace_forgetRest dim rs (restWires_lt _ _) ρ).trans htrace

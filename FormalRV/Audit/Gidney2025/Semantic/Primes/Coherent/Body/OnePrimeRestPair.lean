@@ -4,17 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRow.OnePrimeSt
 /-!
 # The five later `gOnePrime` calls on a pair of members
 
-This module states the five later calls of `gOnePrime` on a pair of members: polarized over two-member
-families, the rest chain (`rest_chain`) moves the pair of the first loop's output labels to the pair of the
-unit's output labels once the five calls' records are forgotten (`rest_pair`). `rest_stage` gives the same
-calls as a stage of the branch invariant. A caller that holds other wires (other primes' registers and
-records) lifts these rows with `stage_local`.
+This module states the five later calls of `gOnePrime` on a pair of members: polarized over
+two-member families, the rest chain (`rest_chain`) moves the pair of the first loop's output labels
+to the pair of the unit's output labels once the five calls' records are forgotten (`rest_pair`).
+`rest_stage` gives the same calls as a stage of the branch invariant. A caller that holds other
+wires (other primes' registers and records) lifts these rows with `stage_local`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -109,7 +106,8 @@ theorem rest_pair (p q : Nat × Nat × Nat) (hpm : p.2.1 < 2 ^ v "m" ∧ p.2.2 <
   -- the chain on any family of members in range
   have chain : ∀ (S : Finset (Nat × Nat × Nat)) (a : Nat × Nat × Nat → ℂ),
       (∀ x ∈ S, x.2.1 < 2 ^ v "m" ∧ x.2.2 < v "trunc") →
-      forgetRest (v "dim") R (c_eval (restBody TB v aenv tb) (superOf (v "dim") S a (rIn TB v aenv))) =
+      forgetRest (v "dim") R (c_eval (restBody TB v aenv tb)
+        (superOf (v "dim") S a (rIn TB v aenv))) =
         forgetRest (v "dim") R (superOf (v "dim") S a (outLabel TB v)) := fun S a hS ↦
     rest_chain TB v N Vv hp hpl hpc F1 F2 F3 F4 F5 F6 aenv tb cc1 hv1 ht1 hT1 hr1 c2 hv2 hr2 cc3
       hv3 ht3 hT3 hr3 hrb3 cc4 hv4 ht4 hb4 hT4 hr4 cc5 hv5 ht5 hb5 hT5 hr5 c6 hv6 hr6 S a hS _
@@ -126,10 +124,12 @@ theorem rest_pair (p q : Nat × Nat × Nat) (hpm : p.2.1 < 2 ^ v "m" ∧ p.2.2 <
           (fun z ↦ rIn TB v aenv (if (if z then tg true else tg false) 0 then q else p)))) =
         forgetRest (v "dim") R (superOf (v "dim") Finset.univ (fun z ↦ b z * 1)
           (fun z ↦ outLabel TB v (if (if z then tg true else tg false) 0 then q else p)))
-      have e1 : (fun z : Bool ↦ rIn TB v aenv (if (if z then tg true else tg false) 0 then q else p)) =
+      have e1 : (fun z : Bool ↦ rIn TB v aenv
+        (if (if z then tg true else tg false) 0 then q else p)) =
           fun z ↦ rIn TB v aenv (if z then q else p) := by
         funext z; cases z <;> rfl
-      have e2 : (fun z : Bool ↦ outLabel TB v (if (if z then tg true else tg false) 0 then q else p)) =
+      have e2 : (fun z : Bool ↦ outLabel TB v
+        (if (if z then tg true else tg false) 0 then q else p)) =
           fun z ↦ outLabel TB v (if z then q else p) := by
         funext z; cases z <;> rfl
       simp only [mul_one]
@@ -146,7 +146,8 @@ theorem rest_pair (p q : Nat × Nat × Nat) (hpm : p.2.1 < 2 ^ v "m" ∧ p.2.2 <
           · rw [Finset.mem_singleton.mp h]; exact hqm))
   change forgetRest (v "dim") R (c_eval (restBody TB v aenv tb)
       (outerOf (v "dim") (rIn TB v aenv p) (rIn TB v aenv q))) =
-    forgetRest (v "dim") R ((1 * star 1) • outerOf (v "dim") (outLabel TB v p) (outLabel TB v q)) at hp
+    forgetRest (v "dim") R ((1 * star 1) • outerOf (v "dim") (outLabel TB v p)
+      (outLabel TB v q)) at hp
   rw [hp, star_one, mul_one, one_smul]
 
 include N hp in
@@ -174,8 +175,8 @@ theorem rIn_eq (x : Nat × Nat × Nat) (q : Nat) :
     rw [ite_eq_right List.not_mem_nil]
     have := g.exp_dlog; have := g.dlog_acc; have := g.acc_res; have := g.res_help
     have := g.help_addr; have := g.addr_top; have := g.top_cb
-    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-      ite_eq_right (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_right (by omega), ite_eq_right (by omega)]
     split_ifs with h1 h2
     · rfl
     · rfl
@@ -210,7 +211,8 @@ theorem restRecs_band (x : Nat) (hx : x ∈ restRecs TB v F2 F5 F6 c2 cc5 c6) :
   rcases List.mem_append.mp hx with h4 | hx
   · rw [HoareAddNoCarryCoherent.mem_recs] at h4
     obtain ⟨k, hk, rfl⟩ := h4
-    have hband4 : v "W4" * stepSize (w4v v) = HoareUnloop3RecordSource.fourthWidth v := (w4_rel TB v N hp).band
+    have hband4 : v "W4" * stepSize (w4v v) = HoareUnloop3RecordSource.fourthWidth v :=
+      (w4_rel TB v N hp).band
     have h45 : cb5 v = cb4 v + HoareUnloop3RecordSource.fourthWidth v := rfl
     exact Or.inl ⟨by omega, by omega⟩
   rcases List.mem_append.mp hx with h3 | hx
@@ -264,9 +266,9 @@ theorem rest_stage (W B : List Nat) (hW : ∀ x ∈ W, x < v "dim") (hB : ∀ x 
     (wordsP_reg v N)
     (fun z x ↦ rIn TB v aenv (z, x)) (fun z x ↦ outLabel TB v (z, x))
     (fun z x q hq ↦ by
-      beta_reduce; rw [rIn_eq TB v N hp aenv]; exact oneLab_spect v _ _ _ _ q hq)
+      rw [rIn_eq TB v N hp aenv]; exact oneLab_spect v _ _ _ _ q hq)
     (fun z z' x q hq ↦ by
-      beta_reduce; rw [rIn_eq TB v N hp aenv, rIn_eq TB v N hp aenv]
+      rw [rIn_eq TB v N hp aenv, rIn_eq TB v N hp aenv]
       exact oneLab_reg v _ _ _ _ _ q hq)
     (fun z x q hq ↦ oneLab_spect v _ _ _ _ q hq)
     (fun z z' x q hq ↦ oneLab_reg v _ _ _ _ _ q hq)

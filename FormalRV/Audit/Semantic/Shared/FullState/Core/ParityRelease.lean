@@ -4,18 +4,18 @@ import Mathlib.Analysis.CStarAlgebra.Classes
 /-!
 # A phase-free release loop followed by one record-parity phase command
 
-This module proves the action, on basis pairs, of a release loop followed by one diagonal parity command.
-Trip `i` of the loop `relLoop0` (cells `relCell0`) measures wire `pos i` in the `X` basis into the fresh
-record `cb + i` and, on outcome `1`, flips the wire back; no trip applies a phase. A branch whose record
-`cb + i` reads `1` keeps the sign of the measured bit (the signed mixture `pmix`), and `relLoop0_pair`
-gives the loop's action. One diagonal command `Q` after the loop is read only from its action on word pairs
-whose records agree (`pmix_phaseL`, `pmix_phase`). When `Q` multiplies the branch of record `cb + i` by the
-sign of `β i`, and each position bit is `β i` of its word (`ParPair`), the signs cancel and the result is
-the plain fair record mixture (`relLoopParL_pair`, `relLoopPar_pair`).
+This module proves the action, on basis pairs, of a release loop followed by one diagonal parity
+command. Trip `i` of the loop `relLoop0` (cells `relCell0`) measures wire `pos i` in the `X` basis
+into the fresh record `cb + i` and, on outcome `1`, flips the wire back; no trip applies a phase. A
+branch whose record `cb + i` reads `1` keeps the sign of the measured bit (the signed mixture
+`pmix`), and `relLoop0_pair` gives the loop's action. One diagonal command `Q` after the loop is
+read only from its action on word pairs whose records agree (`pmix_phaseL`, `pmix_phase`). When `Q`
+multiplies the branch of record `cb + i` by the sign of `β i`, and each position bit is `β i` of its
+word (`ParPair`), the signs cancel and the result is the plain fair record mixture
+(`relLoopParL_pair`, `relLoopPar_pair`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace GEWordContract
 
@@ -24,7 +24,9 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
-open FormalRV.QParamSpec.Basis (mix mix_nil mix_cons mix_append mix_xConj XCov XCov_useq XCov_meas XCov_skip XCov_H XCov_X xConj_comm)
+open FormalRV.QParamSpec.Basis
+  (mix mix_nil mix_cons mix_append mix_xConj XCov XCov_useq XCov_meas XCov_skip XCov_H XCov_X
+  xConj_comm)
 open FormalRV.QParamSpec.Basis (xConj xConj_add xConj_smul)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (phAct phAct_off)
 open Matrix
@@ -114,9 +116,9 @@ theorem relCell0_pair {dim q r : Nat} (hq : q < dim) (hr : r < dim) (hqr : q ≠
   rw [e, h, pmix_cons, pmix_nil, FormalRV.QParamSpec.Hoare.xConj_outerOf dim r hr, hf0, hg0,
     Bool.not_false, hs]
   have ef : update (update f q false) r false = update f q false := by
-    simpa only [hf0] using! update_self (update f q false) r
+    simpa only [hf0] using update_self (update f q false) r
   have eg : update (update g q false) r false = update g q false := by
-    simpa only [hg0] using! update_self (update g q false) r
+    simpa only [hg0] using update_self (update g q false) r
   rw [ef, eg, smul_add, smul_smul]
   congr 1
   congr 1
@@ -214,7 +216,8 @@ theorem pmix_phase {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → ℂ) (
     (∀ w ∈ ws, ∀ a b, R a b →
       s w * (ω (update a w (!a w)) * star (ω (update b w (!b w)))) = ω a * star (ω b)) →
     ∀ a b, R a b →
-      c_eval Q (pmix dim s ws (outerOf dim a b)) = (ω a * star (ω b)) • mix dim ws (outerOf dim a b) :=
+      c_eval Q (pmix dim s ws (outerOf dim a b)) = (ω a * star (ω b)) •
+      mix dim ws (outerOf dim a b) :=
   fun ws hlt hR hsg a b hab ↦
     pmix_phaseL Q ω s R LinearMap.id (fun a b h ↦ hQ a b h) ws hlt (fun _ _ _ ↦ rfl) hR hsg a b hab
 

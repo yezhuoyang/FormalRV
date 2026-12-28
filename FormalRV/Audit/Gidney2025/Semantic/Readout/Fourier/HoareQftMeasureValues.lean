@@ -11,8 +11,6 @@ row's instance: the guard gives the geometry (§1), the bands give the wires (§
 state family's vectors at stage `0` and stage `w` (§5).  Nothing here is a channel fact. -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareQftMeasureValues
 
@@ -68,8 +66,8 @@ theorem binders_shape :
 theorem requires_shape : gQftReq.requires =
     .and (.cmp .lt (.lit 0) (.var "w"))
       (.and (.cmp .le (.lit 2) (.var "g"))
-        (.and (.or (.cmp .le ((SExpr.var "gradBase").add ((SExpr.lit 3).mul (.var "g"))) (.var "base"))
-            (.and (.cmp .le ((SExpr.var "base").add (.var "w")) (.var "gradBase"))
+        (.and (.or (.cmp .le ((SExpr.var "gradBase").add ((SExpr.lit 3).mul (.var "g")))
+        (.var "base")) (.and (.cmp .le ((SExpr.var "base").add (.var "w")) (.var "gradBase"))
               (.cmp .le ((SExpr.var "gradBase").add ((SExpr.lit 3).mul (.var "g"))) (.var "top"))))
           (.and (.cmp .le ((SExpr.var "base").add (.var "w")) (.var "top"))
             (.and (.cmp .le (.var "top") (.var "dim"))
@@ -123,7 +121,7 @@ theorem row_context (F : Nat) (v : String → Nat)
   have ht := valN_toN (valN_var gDefs F
     (blockCtx gQftReq gDefs F (v "dim") env) "top" _ (hv _ (by simp [names])))
   have hq : gQftReq.qWidth = some (.var "top") := rfl
-  simpa only [blockCtx, Ctx.recBase, hq, SExpr.evalF, Ctx.lookupVar] using! ht
+  simpa only [blockCtx, Ctx.recBase, hq, SExpr.evalF, Ctx.lookupVar] using ht
 
 /-- the instance a row context names, at outcome `r` -/
 def inst (v : String → Nat) (r : Nat) : Inst :=
@@ -155,7 +153,8 @@ theorem geo_of_requires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v 
           (hv F v c hc "gradBase" (by simp [names])) h4a,
         le_of_holds _ _ _ _ _ _ _
           (evalF_add_nat _ _ _ _ _ _ _ (hv F v c hc "gradBase" (by simp [names]))
-            (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hv F v c hc "g" (by simp [names]))))
+            (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+            (hv F v c hc "g" (by simp [names]))))
           (hv F v c hc "top" (by simp [names])) h4b⟩
   have hbt : v "base" + v "w" ≤ v "top" := le_of_holds _ _ _ _ _ _ _
     (evalF_add_nat _ _ _ _ _ _ _ (hv F v c hc "base" (by simp [names]))
@@ -165,7 +164,8 @@ theorem geo_of_requires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v 
       (evalF_add_nat _ _ _ _ _ _ _ (hv F v c hc "cb" (by simp [names]))
         (hv F v c hc "w" (by simp [names])))
       (evalF_mul_nat _ _ _ _ _ _ _
-        (valN_sub _ _ _ _ _ _ _ (hv F v c hc "w" (by simp [names])) (evalF_lit_any _ _ _ _) (by omega))
+        (valN_sub _ _ _ _ _ _ _ (hv F v c hc "w" (by simp [names])) (evalF_lit_any _ _ _ _)
+        (by omega))
         (valN_sub _ _ _ _ _ _ _ (hv F v c hc "g" (by simp [names])) (evalF_lit_any _ _ _ _)
           (by omega))))
     (hv F v c hc "dim" (by simp [names])) h7
@@ -198,7 +198,8 @@ theorem rail1_wires : Band.wires gDefs F c rail1B = strideWires (Q.gradBase + 1)
   rw [rail1B, wires_strided_q gDefs F c _ _ _ (Q.gradBase + 1) (Q.gradBase + 3 * Q.g + 1) 3
     (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hgb) (evalF_lit_any _ _ _ _))
     (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hgb)
-      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hg))) (evalF_lit_any _ _ _ _))
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hg)))
+      (evalF_lit_any _ _ _ _))
     (evalF_lit_any _ _ _ _) (by norm_num)]
   congr 1; omega
 
@@ -207,7 +208,8 @@ theorem rail2_wires : Band.wires gDefs F c rail2B = strideWires (Q.gradBase + 2)
   rw [rail2B, wires_strided_q gDefs F c _ _ _ (Q.gradBase + 2) (Q.gradBase + 3 * Q.g + 2) 3
     (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hgb) (evalF_lit_any _ _ _ _))
     (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hgb)
-      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hg))) (evalF_lit_any _ _ _ _))
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hg)))
+      (evalF_lit_any _ _ _ _))
     (evalF_lit_any _ _ _ _) (by norm_num)]
   congr 1; omega
 
@@ -240,7 +242,7 @@ theorem slot_wires (htop : c.lookupVar "top" = (c.recBase : ℂ))
   have hhi' := valN_sub gDefs F c _ _ _ _ hhi ht (by omega)
   have he := FormalRV.QParamSpec.Hoare.RecordPlacement.relative_range_wires
     gDefs F c _ _ Q.cb Q.w hrec (valN_toN hlo) (valN_toN hhi')
-  simpa [slotB, strideWires] using! he
+  simpa [slotB, strideWires] using he
 
 end wires
 
@@ -495,7 +497,8 @@ theorem revN_testBit (Q : Inst) (j : Nat) (hj : j < Q.w) :
 
 theorem rev_body_value (Q : Inst) (F : Nat) (c : Ctx) (hn : c.lookupVar "n" = (Q.w : ℂ))
     (hx : c.lookupVar "x" = (Q.r : ℂ)) (hw1 : 1 ≤ Q.w) :
-    SExpr.evalF gDefs (F + 1) c FormalRV.Audit.GidneyEkera2021.SemanticProof.geRevBody = ((revN Q : ℕ) : ℂ) := by
+    SExpr.evalF gDefs (F + 1) c FormalRV.Audit.GidneyEkera2021.SemanticProof.geRevBody =
+    ((revN Q : ℕ) : ℂ) := by
   unfold FormalRV.Audit.GidneyEkera2021.SemanticProof.geRevBody revN
   rw [← foldl_range_add_eq_sum]
   refine valN_sum gDefs (F + 1) c "i" _ _ Q.w
@@ -536,7 +539,8 @@ theorem inAmp_value (Q : Inst) (F : Nat) (c : Ctx) (x k : Nat)
     SExpr.evalF gDefs (F + 2) c inAmp = amp Q 0 x k := by
   unfold amp nrm ω
   rw [inAmp, evalF_div_any, evalF_omega, evalF_sub_any, evalF_neg_any,
-    phase_value Q F c x hw hg hr hx hg1, evalF_var_any, hk, evalF_mul_any, evalF_sqrt_any, evalF_sqrt_any,
+    phase_value Q F c x hw hg hr hx hg1, evalF_var_any, hk, evalF_mul_any, evalF_sqrt_any,
+    evalF_sqrt_any,
     valN_pow gDefs (F + 2) c _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hg),
     valN_pow gDefs (F + 2) c _ _ 2 Q.w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw),
     ite_eq_right (two_pow_cast_ne Q.g), div_eq_mul_one_div]
@@ -550,8 +554,8 @@ theorem outAmp_value (Q : Inst) (F : Nat) (c : Ctx) (k : Nat)
     SExpr.evalF gDefs (F + 2) c outAmp = amp Q Q.w 0 k := by
   unfold amp nrm ω
   rw [P_top Q Q.w le_rfl, outAmp, evalF_div_any, evalF_omega, evalF_neg_any, evalF_var_any, hk,
-    evalF_sqrt_any, valN_pow gDefs (F + 2) c _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hg),
-    ite_eq_right (two_pow_cast_ne Q.g), div_eq_mul_one_div]
+    evalF_sqrt_any, valN_pow gDefs (F + 2) c _ _ 2 Q.g (evalF_lit_any _ _ _ _)
+    (valN_var _ _ _ _ _ hg), ite_eq_right (two_pow_cast_ne Q.g), div_eq_mul_one_div]
   simp only [Nat.sub_self, pow_zero, Real.sqrt_one, Complex.ofReal_one, one_mul, Nat.cast_zero,
     neg_zero, zero_sub, Complex.natCast_re]
   push_cast

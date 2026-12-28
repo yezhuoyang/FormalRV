@@ -3,17 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnlo
 /-!
 # Round's output on its members
 
-This module gives the round's output on its members (`Member`). The output label is the input label with the
-residue slots holding `old` (`lab4_eq`); the phase is the vent's record sign on `old` times HalfB's wrap signs
-(`phV_lab1`, `phB_lab3`). `round_family` is the round's four callee pair actions composed on a family of
-members.
+This module gives the round's output on its members (`Member`). The output label is the input label
+with the residue slots holding `old` (`lab4_eq`); the phase is the vent's record sign on `old` times
+HalfB's wrap signs (`phV_lab1`, `phB_lab3`). `round_family` is the round's four callee pair actions
+composed on a family of members.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -130,7 +127,8 @@ theorem lab4_eq (q : Nat) (hq : q < v "dim") :
   by_cases c10 : hEnd (vbOf v ms) ≤ q ∧ q < hEnd (vbOf v ms) + (vbOf v ms "dim" - hEnd (vbOf v ms))
   · rw [ite_eq_left c10, Nat.testBit_shiftRight,
       show hEnd (vbOf v ms) + (q - hEnd (vbOf v ms)) = q by omega, testBit_bitWord _ _ _ hq,
-      l3 q hq, ite_eq_right (by push Not; intro k hk; omega), ite_eq_right (by push Not; intro k hk; omega),
+      l3 q hq, ite_eq_right (by push Not; intro k hk; omega),
+        ite_eq_right (by push Not; intro k hk; omega),
       ite_eq_right (by omega)]
   rw [ite_eq_right c10]
   by_cases c11 : 0 ≤ q ∧ q < 0 + vbOf v ms "cb"

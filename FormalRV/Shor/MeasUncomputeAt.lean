@@ -19,9 +19,9 @@ The Cuccaro addend sits at `addendIdx q_start j = q_start + 2·j + 2`. A contigu
 stride-2 register in at most one position, so the original is value-correct only at `W = 1` with
 `outBase = q_start + 2` (`babbushLookupAddValueSpecOn_holds`). `unaryQROMAt` changes only the leaf
 word-CNOT targets; the merged-AND tree (CCX/CX/measure recursion) is that of `unaryQROM`, and the
-selection proof replaces the original's stride-1 facts by injectivity of `pos` below `W`. The defect is
-purely in the value layout, so the count theorems of `MeasUncompute` (`toffoli_babbushLookupAdd`) stay
-valid; use this module for the measured lookup-add with correct semantics at any word width.
+selection proof replaces the original's stride-1 facts by injectivity of `pos` below `W`. The defect
+is purely in the value layout, so the count theorems of `MeasUncompute` (`toffoli_babbushLookupAdd`)
+stay valid; use this module for the measured lookup-add with correct semantics at any word width.
 -/
 
 namespace FormalRV.Shor.MeasUncomputeAt
@@ -47,12 +47,17 @@ def unaryQROMAt (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) (addrBase ancBas
       EGate.base (cx_gates_from_indices ctrl (wordCnotsAt pos W (T base)))
   | d + 1, ctrl, base =>
       EGate.seq (EGate.seq (EGate.seq (EGate.seq (EGate.seq
-        (EGate.base (Gate.CCX ctrl (addrBase + d) (ancBase + d)))                    -- anc ← ctrl∧bit_d
-        (unaryQROMAt pos W T addrBase ancBase d (ancBase + d) (base + 2 ^ d)))       -- bit_d = 1 half
-        (EGate.base (Gate.CX ctrl (ancBase + d))))                                   -- anc ← ctrl∧¬bit_d
-        (unaryQROMAt pos W T addrBase ancBase d (ancBase + d) base))                 -- bit_d = 0 half
+        -- anc ← ctrl∧bit_d
+        (EGate.base (Gate.CCX ctrl (addrBase + d) (ancBase + d)))
+        -- bit_d = 1 half
+        (unaryQROMAt pos W T addrBase ancBase d (ancBase + d) (base + 2 ^ d)))
+        -- anc ← ctrl∧¬bit_d
+        (EGate.base (Gate.CX ctrl (ancBase + d))))
+        -- bit_d = 0 half
+        (unaryQROMAt pos W T addrBase ancBase d (ancBase + d) base))
         (EGate.base (Gate.CX ctrl (ancBase + d))))                                   -- restore anc
-        (EGate.mz (ancBase + d))                                                     -- measure-uncompute anc
+        -- measure-uncompute anc
+        (EGate.mz (ancBase + d))
 
 /-- **The layout-correct measured lookup-add**: babbush unary read with the word
     written directly onto the Cuccaro addend (`pos := addendIdx q_start`, i.e.
@@ -184,7 +189,8 @@ theorem unaryQROMAt_frame (pos : Nat → Nat) (W : Nat) (T : Nat → Nat)
     rw [Function.update_of_ne hp_d, Gate.applyNat_CX, update_neq _ _ _ _ hp_d,
         unaryQROMAt_frame pos W T addrBase ancBase d (ancBase + d) base _ p hp_out hp_anc',
         Gate.applyNat_CX, update_neq _ _ _ _ hp_d,
-        unaryQROMAt_frame pos W T addrBase ancBase d (ancBase + d) (base + 2 ^ d) _ p hp_out hp_anc',
+        unaryQROMAt_frame pos W T addrBase ancBase d (ancBase + d) (base + 2 ^ d) _ p hp_out
+          hp_anc',
         Gate.applyNat_CCX, update_neq _ _ _ _ hp_d]
 
 /-! ## §4. `unaryQROMAt` returns its AND-ancillas cleared (ported from
@@ -432,7 +438,7 @@ clean addend (so the addend decodes to `T addr` under the table-width guard
 `T addr < 2^W`), the Cuccaro decode-level `sumCorrect` accumulates it (mod-free
 under the boundedness guard `acc + T addr < 2^bits`), and the `mzList`
 measure-clear of the addend leaves the (odd-offset) accumulator untouched. -/
-def babbushLookupAddAtValueSpecOn_holds
+theorem babbushLookupAddAtValueSpecOn_holds
     (w W bits : Nat) (T : Nat → Nat) (addrBase ancBase q_start : Nat)
     (hW : W ≤ bits) (h_anc_pos : 0 < ancBase)
     (h_anc_addr : ∀ i i', i < w → i' < w → ancBase + i ≠ addrBase + i')
@@ -474,10 +480,10 @@ def babbushLookupAddAtValueSpecOn_holds
       = (T (decodeReg (fun i => addrBase + i) w f)).testBit j := by
     intro j hj
     have hA0 : f (addendIdx q_start j) = false := by
-      simpa [addendIdx] using! haddend j (by omega)
+      simpa [addendIdx] using haddend j (by omega)
     have h := unaryQROMAt_selects_word (addendIdx q_start) W T addrBase ancBase
       hpos_inj w 0 0 f S1 h_anc_addr S3 S4 S5 hanc j hj
-    simpa [hctrl, hA0] using! h
+    simpa [hctrl, hA0] using h
   -- … leaves the carry-in clean …
   have hclean1 : EGate.applyNat
       (unaryQROMAt (addendIdx q_start) W T addrBase ancBase w 0 0) f q_start = false := by

@@ -3,7 +3,8 @@ import FormalRV.Descent.Passes.Rules
 /-!
 # P6 — resource allocation, and the allocation theorem
 
-Design: `docs/design/PROG_TO_QPPM_PASSES.md` §3.6.  OCaml twin: `compiler/lib/prog_to_qppm/pass_alloc.ml`.
+Design: `docs/design/PROG_TO_QPPM_PASSES.md` §3.6.  OCaml twin:
+`compiler/lib/prog_to_qppm/pass_alloc.ml`.
 
 P6 is the register allocator of the `.prog` → `.qppm` compiler.  It is the only pass that creates
 a resource index: every template instance receives its ancilla sites `anc[…]` and its outcome
@@ -48,8 +49,8 @@ def quarterAt (a mb : GExpr) (r : RotSym) : QParamPPMAST :=
     , .cond (mAt mb 1) (.frameP r.axis) ] ++ (if r.neg then [.frameP r.axis] else [])
 
 /-- The π/4 template with the `|Y+⟩` ancilla coupled in `X` and read in `Z`
-(`Ppmc.quarter_rot_x`, rule `S-HX`): the measurements of `quarterAt` on `H|Y+⟩`, which is `|Y−⟩` up to
-a phase, so the unconditional frame is on the positive rotation. -/
+(`Ppmc.quarter_rot_x`, rule `S-HX`): the measurements of `quarterAt` on `H|Y+⟩`, which is `|Y−⟩` up
+to a phase, so the unconditional frame is on the positive rotation. -/
 def quarterXAt (a mb : GExpr) (r : RotSym) : QParamPPMAST :=
   QParamPPMAST.seqAll <|
     [ .prepMagic .yState a
@@ -303,7 +304,7 @@ theorem Fits.append {L₁ L₂ : List Nat} {a b c : Nat} (h₁ : Fits L₁ a b) 
 theorem Fits.flatMap_range {f : Nat → List Nat} {base W : Nat} :
     ∀ n : Nat, (∀ k < n, Fits (f k) (base + k * W) (base + (k + 1) * W)) →
       Fits ((List.range n).flatMap f) base (base + n * W)
-  | 0, _ => by simpa using! Fits.nil base base
+  | 0, _ => by simpa using Fits.nil base base
   | n + 1, h => by
       rw [List.range_succ, List.flatMap_append, List.flatMap_singleton]
       have ih := Fits.flatMap_range n (fun k hk => h k (by omega))
@@ -385,7 +386,7 @@ theorem inst_fits (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (a mb : GExpr) (t : 
       rw [Tmpl.inst]
       cases ρ <;> refine ⟨?_, ?_⟩ <;>
         simp [accxTelAt, accxPairAt, claims_seqAll, claims, mAt, Tmpl.demand, Tmpl.anc,
-          Tmpl.recs, base, FormalRV.Symbolic.NExpr.eval] <;> omega
+          Tmpl.recs, base, FormalRV.Symbolic.NExpr.eval]
   | quarterX r =>
       rw [Tmpl.inst]
       cases ρ <;> cases hn : r.neg <;> refine ⟨?_, ?_⟩ <;>
@@ -417,7 +418,8 @@ def off : Res → Nat → Nat → Nat
 def blockList (σ : Cursor) : Nat → Nat → Block → List QParamPPMAST
   | _, _, [] => []
   | n, mn, t :: ts =>
-      t.inst (.add σ.anc (.lit n)) (.add σ.recd (.lit mn)) :: blockList σ (n + t.anc) (mn + t.recs) ts
+      t.inst (.add σ.anc (.lit n)) (.add σ.recd (.lit mn)) :: blockList σ (n + t.anc)
+        (mn + t.recs) ts
 
 /-- Total demand of a block. -/
 def Block.demand (ts : Block) (ρ : Res) : Nat := (ts.map (·.demand ρ)).sum
@@ -432,7 +434,7 @@ theorem blockList_fits (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (σ : Cursor) :
       Fits ((blockList σ n mn ts).flatMap fun x => claims ρ aenv x env)
         ((σ.get ρ).eval env aenv + off ρ n mn)
         ((σ.get ρ).eval env aenv + off ρ n mn + Block.demand ts ρ)
-  | [], n, mn => by simpa [blockList, Block.demand] using! Fits.nil _ _
+  | [], n, mn => by simpa [blockList, Block.demand] using Fits.nil _ _
   | t :: ts, n, mn => by
       simp only [blockList, List.flatMap_cons]
       have h₁ := inst_fits ρ aenv env (.add σ.anc (.lit n)) (.add σ.recd (.lit mn)) t
@@ -523,8 +525,8 @@ inductive Alloc : Cursor → Block → TmplIR → QParamPPMAST → Cursor → Pr
       {b rest : TmplIR}
       (hb : blockAt σ pend = (blk, σ₁)) (hbody : Alloc σ₁ [] b Tb σb) (h : Alloc σb [] rest T σ') :
       Alloc σ pend (.cond s b :: rest) (.app blk (.app (.cond s Tb) T)) σ'
-  /-- **[A-Par]**: the parity writes the record at the cursor, and its guarded body is laid past it —
-  `parity m[r] <- …; when m[r]: T` with `r` the cursor's record (the OCaml allocator's arm). -/
+  /-- **[A-Par]**: the parity writes the record at the cursor, and its guarded body is laid past it
+  — `parity m[r] <- …; when m[r]: T` with `r` the cursor's record (the OCaml allocator's arm). -/
   | condPar {σ σ₁ σb σ' : Cursor} {pend : Block} {blk Tb T : QParamPPMAST} {v : String}
       {n : GExpr} {s : CSite} {p : GPred} {b rest : TmplIR}
       (hb : blockAt σ pend = (blk, σ₁))
@@ -582,27 +584,27 @@ theorem Alloc.fits {σ : Cursor} {pend : Block} {V : TmplIR} {T : QParamPPMAST} 
       have hB := blockAt_fits' (ρ := ρ) (aenv := aenv) (env := env) hb
       obtain ⟨hT, hT'⟩ := ih env
       refine ⟨?_, le_trans hB.2 hT'⟩
-      simpa [claims] using! Fits.append hB.1 hT hB.2 hT'
+      simpa [claims] using Fits.append hB.1 hT hB.2 hT'
   | call hb _ ih =>
       intro env
       have hB := blockAt_fits' (ρ := ρ) (aenv := aenv) (env := env) hb
       obtain ⟨hT, hT'⟩ := ih env
       refine ⟨?_, le_trans hB.2 hT'⟩
-      simpa [claims] using! Fits.append hB.1 hT hB.2 hT'
+      simpa [claims] using Fits.append hB.1 hT hB.2 hT'
   | cond hb _ _ ihb ih =>
       intro env
       have hB := blockAt_fits' (ρ := ρ) (aenv := aenv) (env := env) hb
       obtain ⟨hTb, hTb'⟩ := ihb env
       obtain ⟨hT, hT'⟩ := ih env
       refine ⟨?_, le_trans hB.2 (le_trans hTb' hT')⟩
-      simpa [claims] using! Fits.append₃ hB.1 hTb hT hB.2 hTb' hT'
+      simpa [claims] using Fits.append₃ hB.1 hTb hT hB.2 hTb' hT'
   | embed hb _ _ ihb ih =>
       intro env
       have hB := blockAt_fits' (ρ := ρ) (aenv := aenv) (env := env) hb
       obtain ⟨hTb, hTb'⟩ := ihb env
       obtain ⟨hT, hT'⟩ := ih env
       refine ⟨?_, le_trans hB.2 (le_trans hTb' hT')⟩
-      simpa [claims] using! Fits.append₃ hB.1 hTb hT hB.2 hTb' hT'
+      simpa [claims] using Fits.append₃ hB.1 hTb hT hB.2 hTb' hT'
   | @condPar σ σ₁ σb σ' pend blk Tb T v n s p b rest hb _ _ ihb ih =>
       intro env
       have hB := blockAt_fits' (ρ := ρ) (aenv := aenv) (env := env) hb
@@ -617,7 +619,8 @@ theorem Alloc.fits {σ : Cursor} {pend : Block} {V : TmplIR} {T : QParamPPMAST} 
         cases ρ with
         | anc =>
             refine ⟨?_, le_rfl⟩
-            simpa [claims, Cursor.get] using! Fits.nil ((σ₁.anc).eval env aenv) ((σ₁.anc).eval env aenv)
+            simpa [claims, Cursor.get] using Fits.nil ((σ₁.anc).eval env aenv)
+              ((σ₁.anc).eval env aenv)
         | recd =>
             refine ⟨⟨List.nodup_singleton _, ?_⟩, ?_⟩
             · intro x hx
@@ -626,7 +629,7 @@ theorem Alloc.fits {σ : Cursor} {pend : Block} {V : TmplIR} {T : QParamPPMAST} 
             · simp [Cursor.get, FormalRV.Symbolic.NExpr.eval]
       have hPB := Fits.append hP.1 hTb hP.2 hTb'
       refine ⟨?_, le_trans hB.2 (le_trans hP.2 (le_trans hTb' hT'))⟩
-      simpa [claims, List.append_assoc] using!
+      simpa [claims, List.append_assoc] using
         Fits.append₃ hB.1 hPB hT hB.2 (le_trans hP.2 hTb') hT'
   | @ite σ σ₁ σx σy σ' pend blk Tx Ty T p x y rest hb _ _ _ ihx ihy ih =>
       intro env
@@ -645,7 +648,7 @@ theorem Alloc.fits {σ : Cursor} {pend : Block} {V : TmplIR} {T : QParamPPMAST} 
         · exact hX.mono le_rfl (Nat.le_add_right _ _)
         · exact hY.mono le_rfl (by omega)
       refine ⟨?_, by omega⟩
-      simpa [claims] using! Fits.append₃ hB.1 hbr hT hB.2 (by omega) hT'
+      simpa [claims] using Fits.append₃ hB.1 hbr hT hB.2 (by omega) hT'
   | @loop σ σ₁ σb σ' pend blk Tb T κ v lo hi Wa Wm b rest hb hdesc hlo hσa hσm hWa hWm _ fit _
       ihb ih =>
       intro env
@@ -695,11 +698,11 @@ theorem Alloc.fits {σ : Cursor} {pend : Block} {V : TmplIR} {T : QParamPPMAST} 
                   ((σ₁.get ρ).eval env aenv + k * (pitch ρ Wa Wm).eval env aenv)
                   ((σ₁.get ρ).eval env aenv + (k + 1) * (pitch ρ Wa Wm).eval env aenv) := by
               intro k hk
-              have := trip k (by simpa [FormalRV.Symbolic.NExpr.eval] using! hk)
-              simpa [FormalRV.Symbolic.NExpr.eval] using! this
-            simpa [loopNode, claims, FormalRV.Symbolic.NExpr.eval] using!
+              have := trip k (by simpa [FormalRV.Symbolic.NExpr.eval] using hk)
+              simpa [FormalRV.Symbolic.NExpr.eval] using this
+            simpa [loopNode, claims, FormalRV.Symbolic.NExpr.eval] using
               Fits.flatMap_range_reverse trip'
       refine ⟨?_, le_trans hB.2 (le_trans (Nat.le_add_right _ _) hT')⟩
-      simpa [claims] using! Fits.append₃ hB.1 hL hT hB.2 (Nat.le_add_right _ _) hT'
+      simpa [claims] using Fits.append₃ hB.1 hL hT hB.2 (Nat.le_add_right _ _) hT'
 
 end FormalRV.Descent.Passes

@@ -208,8 +208,8 @@ theorem lab3_segPad {A B C : Nat → Nat} {w rr m sa sz sb sc : Nat} {f a b c : 
     lab3 A B C (w + rr) m f a b c =
       seg sc m c (seg sb (w + rr) b (seg sz rr (fun j ↦ a (w + j)) (seg sa w a f))) := by
   unfold lab3
-  rw [wr_add (A := A) (a := a) w rr, wr_map_congr w hA, wr_map_congr rr hZ, wr_map_congr (w + rr) hB,
-    wr_map_congr m hC, wr_seg, wr_seg, wr_seg, wr_seg]
+  rw [wr_add (A := A) (a := a) w rr, wr_map_congr w hA, wr_map_congr rr hZ,
+    wr_map_congr (w + rr) hB, wr_map_congr m hC, wr_seg, wr_seg, wr_seg, wr_seg]
 
 /-- **The adder's three registers on consecutive wires are three segments.** -/
 theorem lab3_seg {A B C : Nat → Nat} {n m sa sb sc : Nat} {f a b c : Nat → Bool}

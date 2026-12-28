@@ -6,15 +6,13 @@ import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 /-!
 # Cain–Xu modexp postcondition into the IQFT row
 
-This module feeds the modexp postcondition of the Cain–Xu program into the coherent IQFT row. `modCtx` is
-the context of the renamed formals at program statement 5, including the physical record base, `modValues`
-its numeric values, and `modCtx_values` relates the two. Old measurement records are retained in the real
-run and forgotten only in the assertion's comparison.
+This module feeds the modexp postcondition of the Cain–Xu program into the coherent IQFT row.
+`modCtx` is the context of the renamed formals at program statement 5, including the physical record
+base, `modValues` its numeric values, and `modCtx_values` relates the two. Old measurement records
+are retained in the real run and forgotten only in the assertion's comparison.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 250000
 
 namespace FormalRV.Audit.CainXu2026.HoareModExpIQFT
 
@@ -47,7 +45,7 @@ theorem modCtx_values (c : Ctx) (v : String → Nat)
     ∀ name, (modCtx c v).lookupVar name = (modValues v name : ℂ) := by
   intro name
   simp only [modCtx, modValues, CtxCongr.lookupVar_withVar]
-  split_ifs <;> simp_all only [hv]
+  split_ifs <;> simp_all only
 
 #verify_clean modCtx_values
 

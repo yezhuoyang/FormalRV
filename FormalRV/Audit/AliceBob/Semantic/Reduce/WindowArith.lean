@@ -54,7 +54,8 @@ def winFix (cl md : Nat) (h : Nat) : Nat :=
   (h - h % 2 ^ cl) + (h % 2 ^ cl + (if h.testBit cl then md else 0)) % 2 ^ cl
 
 /-- a register value is its low part and its window -/
-theorem value_split (s x : Nat) : x = x % 2 ^ s + 2 ^ s * (x / 2 ^ s) := (Nat.mod_add_div x (2 ^ s)).symm
+theorem value_split (s x : Nat) : x = x % 2 ^ s + 2 ^ s * (x / 2 ^ s) :=
+  (Nat.mod_add_div x (2 ^ s)).symm
 
 /-- the part of a value above `s + w` bits, read on the window -/
 theorem high_split (s w x : Nat) :
@@ -133,7 +134,8 @@ theorem window_fix (cl md y n : Nat) (hcl : cl ≤ n) :
       rw [Nat.mul_add, Nat.mul_comm md]; omega
     rw [hsum, split_mod _ _ _ _ hS hlo, Nat.mul_add]
     omega
-  · rw [ite_eq_right hb, ite_eq_right hb, Nat.add_zero, Nat.mod_eq_of_lt (Nat.mod_lt _ (Nat.two_pow_pos cl))]
+  · rw [ite_eq_right hb, ite_eq_right hb, Nat.add_zero,
+      Nat.mod_eq_of_lt (Nat.mod_lt _ (Nat.two_pow_pos cl))]
     have hle : h % 2 ^ cl ≤ h := Nat.mod_le _ _
     have : h - h % 2 ^ cl + h % 2 ^ cl = h := by omega
     rw [this]
@@ -141,7 +143,8 @@ theorem window_fix (cl md y n : Nat) (hcl : cl ≤ n) :
 
 /-- the two statements on the window, composed, are `loop2Step` on the register -/
 theorem window_step (cl md x n : Nat) (hcl : cl ≤ n) (hmd : md < 2 ^ cl) :
-    onWindow (n - cl) (winFix cl md) (onWindow (n - cl) (winSub cl md) x) = loop2StepNat cl md x n := by
+    onWindow (n - cl) (winFix cl md) (onWindow (n - cl) (winSub cl md) x) =
+    loop2StepNat cl md x n := by
   rw [window_sub cl md x n hcl hmd, window_fix cl md _ n hcl]
   rfl
 
@@ -183,7 +186,8 @@ theorem window_borrow (cl md x n : Nat) (hcl : cl ≤ n) (hmd : md < 2 ^ cl) :
       rw [hM, Nat.mul_comm md]
       exact Nat.mul_lt_mul_of_pos_left hmd hS
     rw [hthr, hM]
-    have hsum : lo + 2 ^ s * (h % C) + 2 ^ s * C - md * 2 ^ s = lo + 2 ^ s * (h % C + (C - md)) := by
+    have hsum : lo + 2 ^ s * (h % C) + 2 ^ s * C - md * 2 ^ s = lo + 2 ^ s *
+      (h % C + (C - md)) := by
       have e1 : 2 ^ s * (h % C + (C - md)) = 2 ^ s * (h % C) + (2 ^ s * C - 2 ^ s * md) := by
         rw [Nat.mul_add, Nat.mul_sub]
       have e2 : 2 ^ s * md ≤ 2 ^ s * C := Nat.mul_le_mul_left _ (by omega)
@@ -221,7 +225,8 @@ theorem window_add (cl md y n : Nat) (hcl : cl ≤ n) :
 
 /-- the two statements of the inverse on the window, composed, are `unloop2Step` on the register -/
 theorem window_unstep (cl md x n : Nat) (hcl : cl ≤ n) (hmd : md < 2 ^ cl) :
-    onWindow (n - cl) (winAdd cl md) (onWindow (n - cl) (winBorrow cl md) x) = unloop2StepNat cl md x n := by
+    onWindow (n - cl) (winAdd cl md) (onWindow (n - cl) (winBorrow cl md) x) =
+    unloop2StepNat cl md x n := by
   rw [window_borrow cl md x n hcl hmd, window_add cl md _ n hcl]
   rfl
 

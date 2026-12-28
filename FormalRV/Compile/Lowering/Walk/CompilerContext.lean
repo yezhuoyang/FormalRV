@@ -5,12 +5,13 @@ import FormalRV.Compile.Lowering.Walk.SurgeryComposition
 /-!
 # Joint compiler-context invariant
 
-This module defines the joint compiler-context invariant for the current source scope. A `State` holds the
-active prepared ports, the newest source records and the next logical reservation, and `Invariant` maintains
-factor scope, record tracking and reservation together; a runtime guard does not turn reserved but inactive
-ports into valid factor bindings. `Invariant.prepare`, `Invariant.write`, `Invariant.factors` and
-`Invariant.selector` keep and use the invariant, and `measurement` constructs the published measurement
-derivation from it and local source, code and resource conditions.
+This module defines the joint compiler-context invariant for the current source scope. A `State`
+holds the active prepared ports, the newest source records and the next logical reservation, and
+`Invariant` maintains factor scope, record tracking and reservation together; a runtime guard does
+not turn reserved but inactive ports into valid factor bindings. `Invariant.prepare`,
+`Invariant.write`, `Invariant.factors` and `Invariant.selector` keep and use the invariant, and
+`measurement` constructs the published measurement derivation from it and local source, code and
+resource conditions.
 -/
 
 namespace FormalRV.Compile.CompilerContext

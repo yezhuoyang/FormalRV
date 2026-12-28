@@ -8,18 +8,19 @@ import FormalRV.Core.UnitarySem.WirePermutation
 /-!
 # The `Lookup.prog` lane binder
 
-This module binds the three blocks of `FormalRV/Examples/Lookup/Lookup.prog`, the program `lookup` and the
-gadgets `unaryQROMCoh` and `unaryQROMSegCoh`, as parsed program and spec halves, so that their `specTriple` rows
-can be stated. It pins the parse (`lkGadgets_names`, `lkDefs_names`, `lkProgC_pin`), the record slots each block
-measures into (`lkSeg_recSlots`, `lkCoh_recSlots`) and the spec halves, and measures what stands between the
-parse and a proof: a record wire that collides with the address band (`lkSeg_record_wire_collides_with_addr`), a
-caller `requires` weaker than the callee's (`lkLookup_last_requires`, `lkCoh_last_requires`), a separated point
-that satisfies both (`lkCoh_requires_holds_at_the_separated_point`), and the lower bounds on `d`. Lake does not
-track `Lookup.prog`, so after editing it this file must change for the constants to be re-parsed.
+This module binds the three blocks of `FormalRV/Examples/Lookup/Lookup.prog`, the program `lookup`
+and the gadgets `unaryQROMCoh` and `unaryQROMSegCoh`, as parsed program and spec halves, so that
+their `specTriple` rows can be stated. It pins the parse (`lkGadgets_names`, `lkDefs_names`,
+`lkProgC_pin`), the record slots each block measures into (`lkSeg_recSlots`, `lkCoh_recSlots`) and
+the spec halves, and measures what stands between the parse and a proof: a record wire that collides
+with the address band (`lkSeg_record_wire_collides_with_addr`), a caller `requires` weaker than the
+callee's (`lkLookup_last_requires`, `lkCoh_last_requires`), a separated point that satisfies both
+(`lkCoh_requires_holds_at_the_separated_point`), and the lower bounds on `d`. Lake does not track
+`Lookup.prog`, so after editing it this file must change for the constants to be re-parsed.
 
-It also states, once for both lookup lanes (`LookupD1Run`, and `SegCohD2Run` with `SegCohGeneric`), the
-lowered `when` body `H ad ; CX ct ad ; H ad ; X an` of the record step and its matrix `X an ∘ CZ ct ad`:
-`SegCohGeneric.bodyComg`, `SegCohGeneric.blockComg`, `SegCohGeneric.bodyMg`, with
+It also states, once for both lookup lanes (`LookupD1Run`, and `SegCohD2Run` with `SegCohGeneric`),
+the lowered `when` body `H ad ; CX ct ad ; H ad ; X an` of the record step and its matrix
+`X an ∘ CZ ct ad`: `SegCohGeneric.bodyComg`, `SegCohGeneric.blockComg`, `SegCohGeneric.bodyMg`, with
 `SegCohGeneric.bodyMg_basis`, `SegCohGeneric.bodyComg_pure` and the phase cancellation
 `SegCohGeneric.recC5g`, with the amplitude `SegCohD2Run.hh = √2/2` (`hh_sq`, `hh_star`) and
 `SegCohD2Run.pushComm`.
@@ -137,9 +138,10 @@ abbrev lkRecSlot : GExpr := ((GExpr.var "cb").add ((GExpr.lit 2).pow (GExpr.var 
 
 **This is the structural fact the whole lane turns on.**  `specTriple` dispatches on
 `Assertion.asWriter ensures`: `some w` is band stabilisation (`satisfiesWriter`, five drivers in
-`FormalRV/QParamSpec/Basis/Rail.lean`); `none` is a full `dim`-wide density equality.  Every `ensures` here is a
-`Ket.sum` (`Σ k < 2^d . α(k) * …`), never a bare `Writer`, so `asWriter` is `none` and all three
-rows are equalities.  `specTriple_of_basis_relabel` does not apply and cannot be made to. -/
+`FormalRV/QParamSpec/Basis/Rail.lean`); `none` is a full `dim`-wide density equality.  Every
+`ensures` here is a `Ket.sum` (`Σ k < 2^d . α(k) * …`), never a bare `Writer`, so `asWriter` is
+`none` and all three rows are equalities.  `specTriple_of_basis_relabel` does not apply and cannot
+be made to. -/
 
 theorem lkLookup_binders : lkLookupReq.binders
     = [("y", some ((SExpr.lit 2).pow (SExpr.var "W"))), ("α", none)] := rfl
@@ -178,7 +180,8 @@ lives on a wire, and no clause of these `requires` compares the record band agai
 `checkFile` cannot catch it — clause (2b) checks slots against `c:`, clause (3) checks wires
 against `q:`, and the two index spaces are never compared. -/
 
-/-- an array read, as a value — the arm `FormalRV/QParamSpec/Basis/Rail.lean`'s `valN_*` family does not carry. -/
+/-- an array read, as a value — the arm `FormalRV/QParamSpec/Basis/Rail.lean`'s `valN_*` family does
+not carry. -/
 theorem valN_idx (de : DefEnv) (f : Nat) (c : Ctx) (nm : String) (i : SExpr) (j : Nat)
     (hi : SExpr.evalF de f c i = ((j : Nat) : ℂ)) :
     SExpr.evalF de f c (SExpr.idx nm i) = c.lookupArr nm j := by
@@ -350,10 +353,11 @@ theorem lkCoh_requires_holds_at_the_separated_point :
 
 **The circuit is right.**  Density-matrix simulation of all three blocks exactly as
 `Circ.toBaseCom` lowers them (record wire = `cb + 2^d - 2`, not shifted by `off`; `c_eval` per
-`c_eval` in `FormalRV/Core/DensitySem.lean`) at `d = 1` and `d = 2`, `u ∈ {0,1}`, every `y < 2^W`, and real/complex `α`:
-the marginal on the wires the `ensures` names matches the target to `≤ 3.4e-16` in every case.
-Controls: dropping the `when` block, dropping only its `CZ`, dropping only its `X`, dropping the
-`CCX`, and swapping the table each break that marginal (errors `2.5e-01`–`5.0e-01`).
+`c_eval` in `FormalRV/Core/DensitySem.lean`) at `d = 1` and `d = 2`, `u ∈ {0,1}`, every `y < 2^W`,
+and real/complex `α`: the marginal on the wires the `ensures` names matches the target to
+`≤ 3.4e-16` in every case. Controls: dropping the `when` block, dropping only its `CZ`, dropping
+only its `X`, dropping the `CCX`, and swapping the table each break that marginal (errors
+`2.5e-01`–`5.0e-01`).
 
 **And the obligation is the `none` arm (§3), which is a full `dim`-wide equality.**  The same
 simulation gives, at every point tested: full `|diff|_max = 2.5e-01` (d=1) / `2.19e-01` (d=2), with

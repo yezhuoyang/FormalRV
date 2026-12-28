@@ -5,16 +5,15 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwFactors
 /-!
 # Cain–Xu success-bound premises from the top row
 
-This module derives the arithmetic and number-theoretic premises of the success bound from Cain–Xu's parsed
-top row. The factor clauses are Ekerå's offset reduction (ePrint 2017/1122, App. A.2),
-`p + q = ehSum(ehD, ehM) = 2(ehD + 2^ehM + 1)`, decoded by the shared decoder in Cain–Xu's own define table
-(`cx_offset_defs`, `factor_fields_of_top`, `factorization_of_top`); the scalar conditions come from
-`scalars_of_top`, and the period clause reuses the shared proof (`period_of_top`).
+This module derives the arithmetic and number-theoretic premises of the success bound from Cain–Xu's
+parsed top row. The factor clauses are Ekerå's offset reduction (ePrint 2017/1122, App. A.2),
+`p + q = ehSum(ehD, ehM) = 2(ehD + 2^ehM + 1)`, decoded by the shared decoder in Cain–Xu's own
+define table (`cx_offset_defs`, `factor_fields_of_top`, `factorization_of_top`); the scalar
+conditions come from `scalars_of_top`, and the period clause reuses the shared proof
+(`period_of_top`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.CainXu2026.HoareSuccessConditions
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -82,7 +81,8 @@ theorem scalars_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   simp only [scalarFields, List.foldr, SProp'.holds] at hs
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, -⟩ := hs
   have x (s : String) := valN_var cxDefs F c s (v s) (hv s)
-  have p2 (s : String) := valN_pow cxDefs F c (.lit 2) (.var s) 2 (v s) (evalF_lit_any _ _ _ _) (x s)
+  have p2 (s : String) := valN_pow cxDefs F c (.lit 2) (.var s) 2 (v s)
+    (evalF_lit_any _ _ _ _) (x s)
   have hg := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x "g") h1
   have hn := lt_of_holds _ _ _ _ _ _ _ (x "g") (x "N") h2
   have hN : 1 < v "N" := by omega
@@ -93,11 +93,14 @@ theorem scalars_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   have hl := le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x "ehL") h4
   have hm := le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x "ehM") h5
   have hd := lt_of_holds _ _ _ _ _ _ _ (x "ehD") (p2 "ehM") h6
-  have hna := eq_of_holds _ _ _ _ _ _ _ (x "nA") (evalF_add_nat _ _ _ _ _ _ _ (x "ehL") (x "ehM")) h7
+  have hna := eq_of_holds _ _ _ _ _ _ _ (x "nA") (evalF_add_nat _ _ _ _ _ _ _ (x "ehL") (x "ehM"))
+    h7
   have hb := le_of_holds _ _ _ _ _ _ _
     (evalF_mul_nat _ _ _ _ _ _ _
-      (valN_pow _ _ _ _ _ 4 _ (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _ (x "ehB") (evalF_lit_any _ _ _ _)))
-      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x "numMults"))
+      (valN_pow _ _ _ _ _ 4 _ (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (x "ehB") (evalF_lit_any _ _ _ _)))
+      (evalF_mul_nat _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x "numMults"))
         (x "numWinMul")))
     (p2 "cm") h8
   have h5' := le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x "nA") h9

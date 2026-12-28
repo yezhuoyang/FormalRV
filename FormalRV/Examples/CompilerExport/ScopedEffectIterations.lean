@@ -103,7 +103,7 @@ theorem names_current (env : Environment) (fresh : ChoiceSpine.Fresh env) (itera
     change 4 + serial.repr.length = 1 at size
     omega
   simpa [current, LoopBinderContext.environment, EnvironmentTransport.bind, List.lookup,
-    beq_eq_false_iff_ne.mpr yes, beq_eq_false_iff_ne.mpr no] using! fresh serial
+    beq_eq_false_iff_ne.mpr yes, beq_eq_false_iff_ne.mpr no] using fresh serial
 
 theorem loop_certified (env : Environment) (inputs : List Cursor) (nonempty : inputs ≠ [])
     (valid : ∀ c ∈ inputs, ScopedSparseReplay.Invariant cfg offset 0 (current env 0)

@@ -5,15 +5,16 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 
 This module proves that a spec obligation transports between two artifacts that spell a parameter
 differently, as `Lookup.prog` names the control wire `ctlW` where `GE2021.prog` names it `ctrl`.
-`SExpr.rename` renames a variable, `evalF_rename` shows that evaluation commutes with renaming under a
-freshness condition, and the rename lifts through bands, writers, kets and assertions to
-`specTriple_rename`. The controls show that the rename moves a value and that the freshness condition is
-needed (`evalF_rename_needs_freshness`).
+`SExpr.rename` renames a variable, `evalF_rename` shows that evaluation commutes with renaming under
+a freshness condition, and the rename lifts through bands, writers, kets and assertions to
+`specTriple_rename`. The controls show that the rename moves a value and that the freshness
+condition is needed (`evalF_rename_needs_freshness`).
 
-`DefEnvCongr` relates two artifacts with different `DefEnv`s; it does not relate two spellings of one
-parameter, because the two `assumes`/`ensures` are then different `SExpr` trees even when the text is
-otherwise identical. Renaming in the artifact is not an option either: `unaryQROMSegCoh_defines` pins
-that gadget's parameters and body verbatim, so the rename is done in the proof.
+`DefEnvCongr` relates two artifacts with different `DefEnv`s; it does not relate two spellings of
+one parameter, because the two `assumes`/`ensures` are then different `SExpr` trees even when the
+text is otherwise identical. Renaming in the artifact is not an option either:
+`unaryQROMSegCoh_defines` pins that gadget's parameters and body verbatim, so the rename is done in
+the proof.
 
 `evalF_rename` has two side conditions. `b ∉ SExpr.varsOf e` keeps the rename from merging two
 distinct names. `DefEnvFresh de [a, b]` is needed because `evalF`'s call arm evaluates a body in the
@@ -610,7 +611,8 @@ theorem ket_toVec_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, 
 theorem satisfiesWriter_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b])
     (dim : Nat) (w : Writer) (hw : b ∉ Writer.varsOf w) (fuel : Nat) (c1 c2 : Ctx)
     (h : Renamed a b c1 c2) (ρ : DensityMat dim) :
-    satisfiesWriter de fuel c1 dim (Writer.rename a b w) ρ ↔ satisfiesWriter de fuel c2 dim w ρ := by
+    satisfiesWriter de fuel c1 dim (Writer.rename a b w) ρ ↔
+    satisfiesWriter de fuel c2 dim w ρ := by
   simp only [satisfiesWriter, writer_proj_rename de a b hde dim w hw fuel c1 c2 h]
 
 theorem satisfiesKetStab_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b])
@@ -680,9 +682,9 @@ theorem specTriple_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a,
       | none => simp only [SpecBlock.rename, hpre, hpost, Option.map_none, Option.map_some]
       | some post =>
           have hpreV : b ∉ Assertion.varsOf pre := by
-            intro hc; exact hbl.2.1 (by simpa [hpre] using! hc)
+            intro hc; exact hbl.2.1 (by simpa [hpre] using hc)
           have hpostV : b ∉ Assertion.varsOf post := by
-            intro hc; exact hbl.2.2 (by simpa [hpost] using! hc)
+            intro hc; exact hbl.2.2 (by simpa [hpost] using hc)
           have hketV : b ∉ Ket.varsOf post.ket := hpostV
           simp only [SpecBlock.rename, hpre, hpost, Option.map_some,
             assertion_toVec_rename de a b hde pre hpreV fuel d1 d2 hd dim,
@@ -691,7 +693,7 @@ theorem specTriple_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a,
           | some w =>
               have hkw : post.ket = Ket.w w := asWriter_spec hw
               have hwv : b ∉ Writer.varsOf w := by
-                rw [hkw] at hketV; simpa [Ket.varsOf] using! hketV
+                rw [hkw] at hketV; simpa [Ket.varsOf] using hketV
               simp only [Option.map_some]
               exact satisfiesWriter_rename de a b hde dim w hwv fuel d1 d2 hd _
           | none =>

@@ -4,20 +4,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Readout.HoareLoop4SecondRe
 /-!
 # Conditional graph-readout hypotheses of the fourth step
 
-This module keeps the conditional graph-readout module boundary: its section `Conditional` fixes the layout
-and the tail, lookup, comparison and readout rows as variables, and it declares no theorem over them. It
-contains no proof that uses callee-body locality, and none of the claims that depended on such proofs; it does
-not prove the whole-parent composition.
+This module keeps the conditional graph-readout module boundary: its section `Conditional` fixes the
+layout and the tail, lookup, comparison and readout rows as variables, and it declares no theorem
+over them. It contains no proof that uses callee-body locality, and none of the claims that depended
+on such proofs; it does not prove the whole-parent composition.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025
 

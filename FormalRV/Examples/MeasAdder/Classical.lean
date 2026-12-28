@@ -8,33 +8,34 @@ import FormalRV.Verifier.ProofGate
 # Classical value column of the measured Gidney adder
 
 This module proves `measAdder_classical_S_holds`, the bit-function statement about `vAll j` to which
-`MeasAdder.State` reduces the spec clause `S`. It identifies the measured reverse cells with the shipped
-`gidneyMeasFullReverse` (`measured_reverse_eq_applyNat`) and uses a frame argument to show that `vAll` agrees
-with the unitary chain on every non-carry wire (`vAll_eq_unitary_off_carry`); the locality predicates `Frm`
-and `Cng` (`Frm_vAll`, `Cng_vAll`) show `vAll j` fixes every wire at or above `3(j+2)` and respects agreement
-below it, which gives the frame clause for an arbitrary enclosing register. From this it derives
-`measAdder_hS_holds`, `measAdder_N_moves_holds`, the per-branch ancilla half `measAdder_A1_holds`, and the
-record `measAdderSpec_nineSlotsFilled`, which leaves only the ancilla clause `hA` as a hypothesis.
+`MeasAdder.State` reduces the spec clause `S`. It identifies the measured reverse cells with the
+shipped `gidneyMeasFullReverse` (`measured_reverse_eq_applyNat`) and uses a frame argument to show
+that `vAll` agrees with the unitary chain on every non-carry wire (`vAll_eq_unitary_off_carry`); the
+locality predicates `Frm` and `Cng` (`Frm_vAll`, `Cng_vAll`) show `vAll j` fixes every wire at or
+above `3(j+2)` and respects agreement below it, which gives the frame clause for an arbitrary
+enclosing register. From this it derives `measAdder_hS_holds`, `measAdder_N_moves_holds`, the
+per-branch ancilla half `measAdder_A1_holds`, and the record `measAdderSpec_nineSlotsFilled`, which
+leaves only the ancilla clause `hA` as a hypothesis.
 
-On the value column the agreement needs no carry-clearance invariant (that invariant matters for the phase
-column): reverse step `i` writes only `carry i` and `read`/`target (i+1)`, and no later step reads `carry i`,
-so replacing `CCX(read i, target i, carry i)` by `carry i := 0` cannot be observed on a read or target wire.
-This is the shipped `FormalRV.Arithmetic.MeasuredAdder.gidneyMeasFullReverse_rt`. The shipped chain is proved
-only at `adder_input_F`, whereas the spec quantifies over any `f` agreeing with it below `3(j+2)`; `Cng`
+On the value column the agreement needs no carry-clearance invariant (that invariant matters for the
+phase column): reverse step `i` writes only `carry i` and `read`/`target (i+1)`, and no later step
+reads `carry i`, so replacing `CCX(read i, target i, carry i)` by `carry i := 0` cannot be observed
+on a read or target wire. This is the shipped
+`FormalRV.Arithmetic.MeasuredAdder.gidneyMeasFullReverse_rt`. The shipped chain is proved only at
+`adder_input_F`, whereas the spec quantifies over any `f` agreeing with it below `3(j+2)`; `Cng`
 transports the chain to such `f`.
 
-The statements of §W1-§D speak only about the qubit band `[0, 3(j+2))`. The record base is the program's qubit
-width, `cbOf env = 3 * nOf env` (`cbOf_eq`), with the separation `3n ≤ cb` supplied by `measAdder_recSep`. The
-only record-facing object here is `bandMix dim (cbOf env) (nOf env)`, the uniform mixture over the slot set
-`[cb, cb + n)`, which is order-blind (`bandMix_succ_low`); nothing in this file pins which carry's outcome
-lands in which slot.
+The statements of §W1-§D speak only about the qubit band `[0, 3(j+2))`. The record base is the
+program's qubit width, `cbOf env = 3 * nOf env` (`cbOf_eq`), with the separation `3n ≤ cb` supplied
+by `measAdder_recSep`. The only record-facing object here is `bandMix dim (cbOf env) (nOf env)`, the
+uniform mixture over the slot set `[cb, cb + n)`, which is order-blind (`bandMix_succ_low`); nothing
+in this file pins which carry's outcome lands in which slot.
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 20000
 
 -- A `theorem SENTINEL : (1:Nat) = 2 := rfl` sat here for every verification run of this file
 -- and errored every time; it is removed only so the shipped file is exit=0.
@@ -331,8 +332,9 @@ theorem Cng_vAll (j : Nat) : Cng (3*(j+2)) (vAll j) := by
 /-! ## §D. The read decoder
 
 The target decoder `gidney_target_val_eq_sum_when_bits_match` is shipped
-(`gidney_target_val_eq_sum_when_bits_match` in `FormalRV/Arithmetic/RippleCarryAdder/UncomputeCascade/Correctness.lean`).  Its read-side mirror is not, so it is proved here at
-the same generality (`R % 2^bits`, no bound on `R`). -/
+(`gidney_target_val_eq_sum_when_bits_match` in
+`FormalRV/Arithmetic/RippleCarryAdder/UncomputeCascade/Correctness.lean`).  Its read-side mirror is
+not, so it is proved here at the same generality (`R % 2^bits`, no bound on `R`). -/
 
 theorem gidney_read_val_eq_when_bits_match (bits R : Nat) (f : Nat → Bool)
     (h : ∀ i, i < bits → f (read_idx i) = R.testBit i) :
@@ -500,8 +502,8 @@ theorem measAdder_A1_at_the_inhabited_point (a b : Nat) (ha : a < 4) (hb : b < 4
         ∧ ∀ i, i < 2 → g (carry_idx i) = false := by
   obtain ⟨C, hC, -⟩ := measAdder_lowers_holds 8 [("n", 2)] measAdder_W_inhabited
   obtain ⟨g, hmix, hclean⟩ := measAdder_A1_holds 8 [("n", 2)] measAdder_W_inhabited C hC a b
-    (adder_input_F 2 a b) (measAdder_Encodes_at_the_encoder 2 a b (by simpa using! ha)
-      (by simpa using! hb))
+    (adder_input_F 2 a b) (measAdder_Encodes_at_the_encoder 2 a b (by simpa using ha)
+      (by simpa using hb))
   exact ⟨C, g, hC, hmix, hclean⟩
 
 /-- **MeasAdder, nine slots filled.**  `hA` is the only hypothesis left — and only its `A2`

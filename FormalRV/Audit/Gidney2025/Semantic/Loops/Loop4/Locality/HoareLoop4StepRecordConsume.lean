@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeFamily
 /-!
 # Future record wires retained through the coherent fourth-step row
 
-This module retains future record wires when consuming the coherent fourth-step row. `records` is the current
-record band, and `row_on_records` shows that the row's discard set shrinks to it because the actual command
-avoids future wires, which start and end at zero in the prepared family (`lab0_zero_above`,
-`reset_superOf_zero`).
+This module retains future record wires when consuming the coherent fourth-step row. `records` is
+the current record band, and `row_on_records` shows that the row's discard set shrinks to it because
+the actual command avoids future wires, which start and end at zero in the prepared family
+(`lab0_zero_above`, `reset_superOf_zero`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepRecordConsume
 
@@ -63,7 +61,7 @@ theorem reset_superOf_zero {ι : Type} (dim q : Nat) (hq : q < dim) (S : Finset 
     funext w
     by_cases he : w = q
     · subst w; simp [update, hz k hk]
-    · simp [update, he, Ne.symm he]
+    · simp [update, he]
   rw [hu i hi, hu j hj]
 
 /-- The row's discard set shrinks to the current record band because the actual command
@@ -85,18 +83,18 @@ theorem row_on_records (F : Nat) (c : Ctx) (v : String → Nat)
     (fun q ↦ decide (q < v "cb" + stepSize v))
   · intro q hq hk
     apply hlocal q
-    simpa only [decide_eq_false_iff_not, not_lt] using! hk
+    simpa only [decide_eq_false_iff_not, not_lt] using hk
   · intro q hq hk
     have hd := List.mem_range.mp (List.mem_filter.mp hq).1
     have hge : v "cb" + stepSize v ≤ q := by
-      simpa only [decide_eq_false_iff_not, not_lt] using! hk
+      simpa only [decide_eq_false_iff_not, not_lt] using hk
     apply reset_superOf_zero _ q hd
     intro i hi
     exact lab0_zero_above v h _ _ _ q ((mem_indices v _).mp (hcan i hi)).1 hge
   · intro q hq hk
     have hd := List.mem_range.mp (List.mem_filter.mp hq).1
     have hge : v "cb" + stepSize v ≤ q := by
-      simpa only [decide_eq_false_iff_not, not_lt] using! hk
+      simpa only [decide_eq_false_iff_not, not_lt] using hk
     apply reset_superOf_zero _ q hd
     intro i hi
     exact lab0_zero_above v h _ _ _ q ((mem_indices v _).mp (hcan i hi)).1 hge

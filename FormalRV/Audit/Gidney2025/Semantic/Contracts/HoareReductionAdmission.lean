@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftAdmission
 # Reduction-to-exponentiation width handoff
 
 This module reads the reduction-to-exponentiation width handoff off the source top guard. The guard
-states it per prime, propagated verbatim from `spec gApproxModexp` with `W3a*w3 ≤ cl`, as the bounded
-clause `reductionWidthClause`; `reduction_width_of_top` gives the complete bounded-index width clause
-required by both arithmetic rows, whose conclusion concerns the actual parsed `pyLoop2` expression, not a
-surrogate.
+states it per prime, propagated verbatim from `spec gApproxModexp` with `W3a*w3 ≤ cl`, as the
+bounded clause `reductionWidthClause`; `reduction_width_of_top` gives the complete bounded-index
+width clause required by both arithmetic rows, whose conclusion concerns the actual parsed `pyLoop2`
+expression, not a surrogate.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 500000
 
 namespace FormalRV.Audit.Gidney2025.HoareReductionAdmission
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning

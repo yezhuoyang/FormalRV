@@ -4,18 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareMzFramedRow
 /-!
 # Reverse third loop's closing tail on a pair of data labels
 
-This module carries the reverse third loop's closing tail (Z readout of the helper rail, X readout of the
-residue, copy, products, vent, releases, uncopy) on a pair of data labels, from the callees' parsed rows and
-the inline readout gates: the readout's sign and the vent's sign cancel on every branch, and with the tail's
-records forgotten the pair's residue is cleared (`tail_pair`). `mz_pair` shows that the Z readout leaves a
-pair with a zero rail and zero records unchanged.
+This module carries the reverse third loop's closing tail (Z readout of the helper rail, X readout
+of the residue, copy, products, vent, releases, uncopy) on a pair of data labels, from the callees'
+parsed rows and the inline readout gates: the readout's sign and the vent's sign cancel on every
+branch, and with the tail's records forgotten the pair's residue is cleared (`tail_pair`). `mz_pair`
+shows that the Z readout leaves a pair with a zero rail and zero records unchanged.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -126,7 +122,7 @@ theorem mz_pair (F : Nat) (v : String → Nat) (h : TopLayout v) (f g : Nat → 
         LinearMap.proj_apply]
       rw [Finset.sum_eq_single x]
       · simp
-      · intro y _ hne; simp [Pi.single_apply, hne]
+      · intro y _ hne; simp [hne]
       · intro hn; exact absurd (Finset.mem_range.mpr hx) hn
     unfold outerOf
     rw [← single z hz, ← single z' hz']

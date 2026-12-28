@@ -4,23 +4,23 @@ import Mathlib.LinearAlgebra.Matrix.Kronecker
 /-!
 # Ideal semantics of the canonical single-ancilla merge and split
 
-This module gives the ideal state semantics of the compiler's canonical single-ancilla merge and split.
-The fresh surgery ancilla is explicitly prepared in `|+⟩` (`plusState`). The merge measures `P ⊗ X` and
-`I ⊗ X` (`mergeBranch`), and the split measures the ancilla in Z and discards it (`splitBranch`,
-`discardAncilla`). Summing the internal outcomes with their declared XOR readout implements exactly the
-source branch `Π_b ρ Π_b` (`run`, `run_eq_source`). The data index is arbitrary, so it may include
-arbitrary entangled spectator registers.
+This module gives the ideal state semantics of the compiler's canonical single-ancilla merge and
+split. The fresh surgery ancilla is explicitly prepared in `|+⟩` (`plusState`). The merge measures
+`P ⊗ X` and `I ⊗ X` (`mergeBranch`), and the split measures the ancilla in Z and discards it
+(`splitBranch`, `discardAncilla`). Summing the internal outcomes with their declared XOR readout
+implements exactly the source branch `Π_b ρ Π_b` (`run`, `run_eq_source`). The data index is
+arbitrary, so it may include arbitrary entangled spectator registers.
 
 ## Syndrome extraction and repeated rounds
 
 The checks may also be extracted by explicit check ancillas: `controlledCheck` and `extractCheck`
-(`extractCheck_eq`) realize a check from a `|+⟩` ancilla and X readout, `zeroPreparedCheck_does_nothing`
-shows why the preparation basis must be named, and `runExtracted_eq_source` gives the merge and split
-with extracted checks. Parent-code checks between merge and split act trivially on codespace inputs
-(`extractParents_merge`, `runExtractedWithParents_eq_source`, `runExtractedWithParentRounds_eq_source`),
-and repeated merged rounds (`runRepeatedExtractedWithParents_eq_source`,
-`runRepeatedThenParents_eq_source`, `runRepeatedThenParentRounds_eq_source`) implement the same source
-branch.
+(`extractCheck_eq`) realize a check from a `|+⟩` ancilla and X readout,
+`zeroPreparedCheck_does_nothing` shows why the preparation basis must be named, and
+`runExtracted_eq_source` gives the merge and split with extracted checks. Parent-code checks between
+merge and split act trivially on codespace inputs (`extractParents_merge`,
+`runExtractedWithParents_eq_source`, `runExtractedWithParentRounds_eq_source`), and repeated merged
+rounds (`runRepeatedExtractedWithParents_eq_source`, `runRepeatedThenParents_eq_source`,
+`runRepeatedThenParentRounds_eq_source`) implement the same source branch.
 
 This is an ideal instrument theorem, independent of code distance and noise. It does not identify a
 general stabilizer row-span witness with a nondestructive instrument.

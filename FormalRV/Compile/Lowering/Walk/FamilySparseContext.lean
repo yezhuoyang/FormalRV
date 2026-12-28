@@ -4,11 +4,11 @@ import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalSparse
 /-!
 # Sparse compiler context with record families
 
-This module defines a joint sparse compiler context with parametric record families (`State`, `Invariant`).
-The allocation boundary is separate from the ports active on each branch, as `staticCursor` shows. Factor and
-record lookup use the actual cursor (`Invariant.factors`, `Invariant.selector`), while all four resource
-floors are retained for subsequent compilation; `join` builds the invariant from the hierarchical sparse
-invariant and port and record tracking.
+This module defines a joint sparse compiler context with parametric record families (`State`,
+`Invariant`). The allocation boundary is separate from the ports active on each branch, as
+`staticCursor` shows. Factor and record lookup use the actual cursor (`Invariant.factors`,
+`Invariant.selector`), while all four resource floors are retained for subsequent compilation;
+`join` builds the invariant from the hierarchical sparse invariant and port and record tracking.
 -/
 
 namespace FormalRV.Compile.FamilySparseContext
@@ -78,7 +78,7 @@ theorem Invariant.factors (valid : Invariant cfg env ctx state cursor)
       some (TranslationValidation.groundTarget env target) := by
   apply FactorCompilation.list_sound cfg.code positive env ctx cursor cfg.base
     state.bindings.ports valid.scope source target
-  simpa only [valid.family, valid.dataFamily] using! accepted
+  simpa only [valid.family, valid.dataFamily] using accepted
 
 theorem Invariant.selector (valid : Invariant cfg env ctx state cursor)
     (reg : CReg) (index : IdxExpr) (band : Band)

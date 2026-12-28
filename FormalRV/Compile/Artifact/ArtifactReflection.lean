@@ -4,9 +4,9 @@ import FormalRV.QParamQEC.FromQec
 /-!
 # Caching parsed QEC data as definitions
 
-This module defines the command `artifact_qec_def`, which caches parsed QEC data as ordinary definitions.
-The command proves nothing: every use must separately prove the source-text association in the kernel.
-The pattern is shared with system trace reflection and the readout semantic boundary.
+This module defines the command `artifact_qec_def`, which caches parsed QEC data as ordinary
+definitions. The command proves nothing: every use must separately prove the source-text association
+in the kernel. The pattern is shared with system trace reflection and the readout semantic boundary.
 -/
 
 namespace FormalRV.Compile.ArtifactReflection

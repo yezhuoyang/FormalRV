@@ -3,15 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesLower
 /-!
 # The `gPrimes` call lowers at any agreeing environment
 
-This module shows that the parsed call `gPrimes(cb)` lowers to the prime loop at any environment that agrees
-with the caller's values off the record base `cb` (`primes_call_lower'`), the call's own parameter, which
-the program may also bind globally to another value. `step_eq` evaluates the loop cell's arguments to the
-prime index and its record base, and `cell_lower'` lowers each cell.
+This module shows that the parsed call `gPrimes(cb)` lowers to the prime loop at any environment
+that agrees with the caller's values off the record base `cb` (`primes_call_lower'`), the call's own
+parameter, which the program may also bind globally to another value. `step_eq` evaluates the loop
+cell's arguments to the prime index and its record base, and `cell_lower'` lowers each cell.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.PrimesFramed
 
@@ -36,10 +34,10 @@ theorem step_eq (fuel : Nat) (env : VarEnv) (aenv : ArrEnv) (u : String → Nat)
   obtain ⟨d, hfind, _, _⟩ := ResourceProof.gOnePrime_defines
   let v' : String → Nat := fun s ↦ (GExpr.var s).eval (("i", i) :: env) aenv
   have hv' (s : String) (h1 : s ≠ "i") (h2 : s ≠ "cb") : v' s = u s := by
-    have hb : ("i" == s) = false := by simpa using! Ne.symm h1
+    have hb : ("i" == s) = false := by simpa using Ne.symm h1
     have := hv s h2
     simp only [v', Symbolic.NExpr.eval, Symbolic.ScalarEnv.get_varEnv] at this ⊢
-    simpa [List.find?, hb] using! this
+    simpa [List.find?, hb] using this
   have hw := HoarePrimeLoopLowering.record_width_eval (("i", i) :: env) aenv v' (fun _ ↦ rfl)
     (by rw [hv' "D" (by decide) (by decide)]; exact hD)
     (by rw [hv' "D" (by decide) (by decide), hv' "cl" (by decide) (by decide)]; exact hcl)
@@ -87,10 +85,10 @@ theorem cell_lower' (k : Nat) (N : OnePrimeFramed.OPNum (vk u k))
   have hv' (s : String) (h1 : s ≠ "i") (h2 : s ≠ "cb") :
       (GExpr.var s).eval (("i", k) :: env) aenv = vk u k s := by
     rw [vk_ne u k s (by simp [h1, h2])]
-    have hb : ("i" == s) = false := by simpa using! Ne.symm h1
+    have hb : ("i" == s) = false := by simpa using Ne.symm h1
     have := hv s h2
     simp only [Symbolic.NExpr.eval, Symbolic.ScalarEnv.get_varEnv] at this ⊢
-    simpa [List.find?, hb] using! this
+    simpa [List.find?, hb] using this
   exact OnePrimeFramed.op_call_lower G TB (vk u k) aenv (("i", k) :: env) tb hT hv'
     (by rw [vk_i]; exact hPm1) (by rw [vk_i]; exact hPmod) N (.lit k)
     (.lit (u "cb" + k * pW u)) (by rw [vk_i]; rfl) (by rw [vk_cb]; rfl)

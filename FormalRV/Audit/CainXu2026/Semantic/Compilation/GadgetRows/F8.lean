@@ -3,13 +3,13 @@ import FormalRV.Audit.CainXu2026.Semantic.Compilation.GadgetRows.Defs
 /-!
 # Cain–Xu gadget rows: count functions and row checks
 
-This module proves three kernel facts of the Cain–Xu library: `f_cnt` (every entry of `cxCnt` is a count
-function), `f_body` (no source `define` body applies a count function) and `f_checks` (every row of `cxRows`
-passes `rowChecks`). `Facts` assembles them with the other kernel facts of the library.
+This module proves three kernel facts of the Cain–Xu library: `f_cnt` (every entry of `cxCnt` is a
+count function), `f_body` (no source `define` body applies a count function) and `f_checks` (every
+row of `cxRows` passes `rowChecks`). `Facts` assembles them with the other kernel facts of the
+library.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.CainXu2026.Compilation.GadgetRows
 

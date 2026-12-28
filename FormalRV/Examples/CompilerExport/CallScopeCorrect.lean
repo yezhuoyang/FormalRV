@@ -10,8 +10,6 @@ open FormalRV.Compile FormalRV.QParamPPM FormalRV.QParamQEC.Syntax
 open TranslationValidation
 open FormalRV.QEC.Parametric (IdxExpr)
 open ParametricLoopCall
-set_option maxRecDepth 30000
-set_option maxHeartbeats 2000000
 
 def code : CodeBlock := target.codes[0]
 def gadget : PPMGadget := source.gadgets[0]
@@ -51,7 +49,7 @@ theorem agreement (count trip : Nat) :
       simp [hidden, ValidationTraversal.hiddenScalarFormals])
   simpa [sourceInside, CheckedExecution.sourceContext, Instrument.Context.called,
     Instrument.Context.index, nexpr_eval, gadget, source,
-    caller, inside] using! h
+    caller, inside] using h
 
 theorem generated_name_differs (count trip : Nat) (positive : 0 < trip) :
     SourceScope.scalar (sourceInside count trip).env "rv_ancillabase" ≠
@@ -72,7 +70,7 @@ theorem factors (count trip : Nat) :
     intro name hn
     apply agreement count trip name
     have same : name = "wire" := by
-      simpa [FormalRV.Symbolic.NExpr.freeVars] using! hn
+      simpa [FormalRV.Symbolic.NExpr.freeVars] using hn
     simp [same]
   have placed : AffinePlacement.AtBase (sourceInside count trip)
       ((inside count trip).eval (.var "rv_database")) := by
@@ -83,10 +81,10 @@ theorem factors (count trip : Nat) :
       Environment.eval, nexpr_eval, List.lookup]
   have h := ScopedFactors.sound code (by decide) (inside count trip) (sourceInside count trip)
     ({} : GuardedPreparationCursor.Cursor) (.var "rv_database") []
-    [⟨.var "wire", .z, .q⟩] reference (by simpa using! indexed) rfl placed
+    [⟨.var "wire", .z, .q⟩] reference (by simpa using indexed) rfl placed
     (SymbolicPorts.Tracks.empty _ _ _) (by rfl)
   simpa [reference, protocol, targetGadget, target, Prog.spine, readPrefix,
-    groundTarget, groundFactor, Environment.eval, nexpr_eval, Nat.mod_one] using! h
+    groundTarget, groundFactor, Environment.eval, nexpr_eval, Nat.mod_one] using h
 
 #verify_clean actual_call
 #verify_clean agreement

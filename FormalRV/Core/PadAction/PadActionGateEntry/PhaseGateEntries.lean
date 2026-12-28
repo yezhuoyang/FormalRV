@@ -3,12 +3,13 @@ import FormalRV.Core.PadAction.PadActionGateEntry.EntryFormulaAndBasisAction
 /-!
 # Basis-state action of T, Rz, Z, S, S†, T†, skip and H
 
-This module computes the entries of the single-qubit gate matrices (`tMatrix_apply`, `rotation_Rz_apply`,
-`σz_apply`, `sMatrix_apply`, `sdagMatrix_apply`, `tdagMatrix_apply`, `hMatrix_apply`) and their action on
-`f_to_vec` basis states: the diagonal gates multiply by a phase when the qubit is set (`f_to_vec_T_proved`,
-`f_to_vec_Rz_proved`, `f_to_vec_Z_proved`, `f_to_vec_S_proved`, `f_to_vec_SDAG_proved`, `f_to_vec_TDAG_proved`),
-skip and ID act as the identity (`f_to_vec_SKIP_uc_eval`, `f_to_vec_ID`), and H gives a superposition of two basis
-states (`pad_u_H_on_basis_vector_padEquiv`).
+This module computes the entries of the single-qubit gate matrices (`tMatrix_apply`,
+`rotation_Rz_apply`, `σz_apply`, `sMatrix_apply`, `sdagMatrix_apply`, `tdagMatrix_apply`,
+`hMatrix_apply`) and their action on `f_to_vec` basis states: the diagonal gates multiply by a phase
+when the qubit is set (`f_to_vec_T_proved`, `f_to_vec_Rz_proved`, `f_to_vec_Z_proved`,
+`f_to_vec_S_proved`, `f_to_vec_SDAG_proved`, `f_to_vec_TDAG_proved`), skip and ID act as the
+identity (`f_to_vec_SKIP_uc_eval`, `f_to_vec_ID`), and H gives a superposition of two basis states
+(`pad_u_H_on_basis_vector_padEquiv`).
 -/
 
 namespace FormalRV.Framework
@@ -314,7 +315,8 @@ theorem f_to_vec_SDAG_uc_eval (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
 
 theorem tdagMatrix_apply (i j : Fin 2) :
     tdagMatrix i j
-      = (if i = j then (if i = 1 then Complex.exp (-(Complex.I * (Real.pi / 4))) else 1) else 0) := by
+      = (if i = j then (if i =
+      1 then Complex.exp (-(Complex.I * (Real.pi / 4))) else 1) else 0) := by
   fin_cases i <;> fin_cases j <;> simp [tdagMatrix]
 
 theorem pad_u_TDAG_on_basis_vector_padEquiv {dim n : Nat} (h : n < dim)
@@ -407,7 +409,7 @@ theorem pad_u_H_on_basis_vector_padEquiv {dim n : Nat} (h : n < dim)
   · by_cases h3 : rL = kL
     · -- rH=kH, rL=kL: only the middle bit case-analysis remains
       subst h1; subst h3
-      fin_cases rM <;> fin_cases kM <;> simp <;> ring
+      fin_cases rM <;> fin_cases kM <;> simp
     · simp [h1, h3]
   · simp [h1]
 

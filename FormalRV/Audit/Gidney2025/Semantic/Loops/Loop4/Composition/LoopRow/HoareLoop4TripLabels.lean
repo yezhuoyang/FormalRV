@@ -7,13 +7,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.LoopRow.HoareL
 # Fourth-loop trip labels
 
 This module gives the fourth loop's trip labels: the loop-4 label read by the framed step row
-(`lab0_meets_cells`), the step's exit on it (`outLab_canon`), and the lowered loop as a fold of its trips
-(`tripsCmd`, `command_trips`).
+(`lab0_meets_cells`), the step's exit on it (`outLab_canon`), and the lowered loop as a fold of its
+trips (`tripsCmd`, `command_trips`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -50,13 +48,14 @@ theorem lab0_meets_cells (w : String → Nat) (h : Layout w) (sp : Nat → Bool)
     (hr : r < 2 ^ (w "ell" + 1)) : Meets (stepCellsL w) (lab0 w sp a r) := by
   obtain ⟨har, hra, hrp, hap, hpt, htc, hbd, hpw⟩ := HoareLoop4StepCoherent.seps w h
   intro p hp
-  simp only [stepCellsL, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
+  simp only [stepCellsL, List.mem_append,
+    FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
     List.mem_map, List.mem_range] at hp
   rcases hp with (((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) | ⟨t, ht, rfl⟩)
-  · simpa using! HoareLoop4StepCoherent.lab0_rail0 w sp a r k hk
+  · simpa using HoareLoop4StepCoherent.lab0_rail0 w sp a r k hk
   · rw [show w "accBase" + 2 + 3 * k = w "accBase" + (3 * k + 2) by omega]
-    simpa using! HoareLoop4StepCoherent.lab0_rail2 w sp a r k hk
+    simpa using HoareLoop4StepCoherent.lab0_rail2 w sp a r k hk
   · exact HoareLoop4StepCoherent.lab0_addr w sp a r h k hk
   · exact HoareLoop4StepCoherent.lab0_pp w sp a r h k hk
   · exact HoareLoop4StepCoherent.lab0_rec w sp a r h _ ⟨by omega, by omega⟩

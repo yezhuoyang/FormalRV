@@ -3,18 +3,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareVent
 /-!
 # Deferred-phase cancellation through the vent contract
 
-This module shows that applying the parsed coherent vent contract cancels an incoming deferred phase.
-`family_vector_flip` instantiates the source amplitude with its deferred sign, which toggles the phase
-column; `cancel` shows that the source postcondition is a valid precondition for removing the same phase,
-consuming the source block explicitly with a footprint that preserves arbitrary spectators; and
-`parsed_cancel` applies the interface to the parsed gadget with the caller's arrays. The interface is
-obtained by amplitude instantiation and Hoare consequence; it does not assume another circuit-correctness
-theorem.
+This module shows that applying the parsed coherent vent contract cancels an incoming deferred
+phase. `family_vector_flip` instantiates the source amplitude with its deferred sign, which toggles
+the phase column; `cancel` shows that the source postcondition is a valid precondition for removing
+the same phase, consuming the source block explicitly with a footprint that preserves arbitrary
+spectators; and `parsed_cancel` applies the interface to the parsed gadget with the caller's arrays.
+The interface is obtained by amplitude instantiation and Hoare consequence; it does not assume
+another circuit-correctness theorem.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 800000
-set_option maxRecDepth 12000
 
 namespace FormalRV.Audit.Gidney2025.HoareVentCancellation
 
@@ -66,7 +64,7 @@ theorem cancel (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     exact (assertion_flip F c v hv h false ρ).mpr (by simpa only [vc_ensures] using! hρ)
   · intro ρ hρ
     rw [vc_assumes]
-    exact (assertion_flip F c v hv h true ρ).mp (by simpa only [vc_ensures] using! hρ)
+    exact (assertion_flip F c v hv h true ρ).mp (by simpa only [vc_ensures] using hρ)
 
 /-- The cancellation interface applies to the parsed gadget with the caller's arrays. -/
 theorem parsed_cancel (F G : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)

@@ -5,32 +5,34 @@ import FormalRV.Examples.Grover.ClosedForm
 /-!
 # Grover level 2: from `superOf` states to the two-real amplitude recurrence
 
-This module bridges L1 (one iterate maps `superOf S α F` to `superOf S α' F`) and the closed form of L3. On
-two-valued amplitude vectors `twoVal s a b` (`a` at the single marked label `s`, `b` elsewhere),
-`l1Update_twoVal` shows that L1's update `l1Update` preserves the shape, using `sum_twoVal` for the
-`2^n - 1` unmarked labels, and `l1Update_twoValR` shows that the real pair evolves by exactly `L3.rawStep` up
-to a global sign. For any matrix `G` meeting the interface `L1Step`, `iterate_of_l1Step` and
-`from_uniform_of_l1Step` give the state after `k` conjugations from the uniform amplitude `uniformAmp`, with
-marked amplitude `(L3.groverAmp n k).1`, and `prob_of_l1Step` relates its square to `groverProb n k`.
-`L1Step` is inhabited by L1's abstract oracle and diffusion pair (`l1Step_groverG`, at band width 2 via
-`nonvacuous_at_n2`) and, at every `n ≥ 2`, by the `mcz` gadget's own lowering (`mcz_l1Step`).
+This module bridges L1 (one iterate maps `superOf S α F` to `superOf S α' F`) and the closed form of
+L3. On two-valued amplitude vectors `twoVal s a b` (`a` at the single marked label `s`, `b`
+elsewhere), `l1Update_twoVal` shows that L1's update `l1Update` preserves the shape, using
+`sum_twoVal` for the `2^n - 1` unmarked labels, and `l1Update_twoValR` shows that the real pair
+evolves by exactly `L3.rawStep` up to a global sign. For any matrix `G` meeting the interface
+`L1Step`, `iterate_of_l1Step` and `from_uniform_of_l1Step` give the state after `k` conjugations
+from the uniform amplitude `uniformAmp`, with marked amplitude `(L3.groverAmp n k).1`, and
+`prob_of_l1Step` relates its square to `groverProb n k`. `L1Step` is inhabited by L1's abstract
+oracle and diffusion pair (`l1Step_groverG`, at band width 2 via `nonvacuous_at_n2`) and, at every
+`n ≥ 2`, by the `mcz` gadget's own lowering (`mcz_l1Step`).
 
 ## Notation and arithmetic
 
-`l1Update n s α` is L1's update verbatim: `α₁ x = if x = s then -(α x) else α x` (the oracle) and then
-`α' x = α₁ x - 2·(∑ y < 2^n, α₁ y)/2^n` (the diffusion). The marked set is the singleton `{s}`, so the
-unmarked set has `2^n - 1` elements and `∑ α₁ = -a + (2^n - 1)·b`; that count is the whole arithmetic content,
-and `control_sum_count_is_not_two_pow` shows that `2^n` in its place is false. The global sign left by
-`l1Update_twoValR` is cancelled by `superOf_neg`.
+`l1Update n s α` is L1's update verbatim: `α₁ x = if x = s then -(α x) else α x` (the oracle) and
+then `α' x = α₁ x - 2·(∑ y < 2^n, α₁ y)/2^n` (the diffusion). The marked set is the singleton `{s}`,
+so the unmarked set has `2^n - 1` elements and `∑ α₁ = -a + (2^n - 1)·b`; that count is the whole
+arithmetic content, and `control_sum_count_is_not_two_pow` shows that `2^n` in its place is false.
+The global sign left by `l1Update_twoValR` is cancelled by `superOf_neg`.
 
 ## Scope
 
 This module stops at `superOf`; the arrow from the program's own lowering to the state, and the Born
-read-off that `grover_S` takes from `c_eval`, are elsewhere (`SClose.lean`). `l1Step_groverG` assumes L1's
-full `MidSpec`, which no ancilla-using gadget meets (`mcz_masked_body_is_not_a_MidSpec`), so it is inhabited
-by language gates only at band width 2. `mcz_l1Step` is the inhabitant that matters: the `∃ M U` of
-`grover_iterate_mcz_forall_n_unconditional` sits outside the amplitude vector, and `Option.some.inj` shows
-`M` and `U` are unique, so `k` iterates use the same unitary.
+read-off that `grover_S` takes from `c_eval`, are elsewhere (`SClose.lean`). `l1Step_groverG`
+assumes L1's full `MidSpec`, which no ancilla-using gadget meets
+(`mcz_masked_body_is_not_a_MidSpec`), so it is inhabited by language gates only at band width 2.
+`mcz_l1Step` is the inhabitant that matters: the `∃ M U` of
+`grover_iterate_mcz_forall_n_unconditional` sits outside the amplitude vector, and `Option.some.inj`
+shows `M` and `U` are unique, so `k` iterates use the same unitary.
 -/
 
 open FormalRV.QParamSpec
@@ -150,8 +152,10 @@ theorem l1_amp_eq_l1Update {base n s : Nat} {mark : (Nat → Bool) → Bool}
         = (if y = s then -(α y) else α y) := by
     intro y hy
     by_cases hys : y = s
-    · rw [ite_eq_left ((masked_mark_singleton hmark hs (Finset.mem_range.mp hy)).mpr hys), ite_eq_left hys]
-    · rw [ite_eq_right (fun hc => hys ((masked_mark_singleton hmark hs (Finset.mem_range.mp hy)).mp hc)),
+    · rw [ite_eq_left ((masked_mark_singleton hmark hs (Finset.mem_range.mp hy)).mpr hys),
+        ite_eq_left hys]
+    · rw [ite_eq_right (fun hc => hys
+        ((masked_mark_singleton hmark hs (Finset.mem_range.mp hy)).mp hc)),
         ite_eq_right hys]
   simp only [l1Update]
   rw [Finset.sum_congr rfl hpt, hpt x (Finset.mem_range.mpr hx)]

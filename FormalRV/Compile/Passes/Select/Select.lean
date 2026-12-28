@@ -3,9 +3,9 @@ import FormalRV.Compile.Passes.Desugar
 /-!
 # L4 — instruction selection, QPPM core → VQEC, as inference rules
 
-Design: `docs/design/QPPM_TO_QEC_PASSES.md` §2.1, §3.2.  OCaml twin: `compiler/lib/qppm_to_qec/lower_ir.ml`
-(VQEC) and `compiler/lib/qppm_to_qec/lower_select.ml` (single-code files; the multi-code layout path is
-not covered here).
+Design: `docs/design/QPPM_TO_QEC_PASSES.md` §2.1, §3.2.  OCaml twin:
+`compiler/lib/qppm_to_qec/lower_ir.ml` (VQEC) and `compiler/lib/qppm_to_qec/lower_select.ml`
+(single-code files; the multi-code layout path is not covered here).
 
 VQEC keeps the control skeleton and turns every leaf into a protocol request whose data
 operands are already `family[block][logical]`.  An `embed` disappears: its offset is folded
@@ -397,14 +397,14 @@ theorem select_sound_rules {fam : String} {k : Nat} :
       · cases h
       · rename_i hv
         obtain ⟨b', hb, rfl⟩ := Option.map_eq_some_iff.mp h
-        exact .forRange (by simpa using! hv) (select_sound_rules δ b b' hb)
+        exact .forRange (by simpa using hv) (select_sound_rules δ b b' hb)
   | δ, .forRangeDown w hi b, v, h => by
       simp only [select] at h
       split at h
       · cases h
       · rename_i hv
         obtain ⟨b', hb, rfl⟩ := Option.map_eq_some_iff.mp h
-        exact .forRangeDown (by simpa using! hv) (select_sound_rules δ b b' hb)
+        exact .forRangeDown (by simpa using hv) (select_sound_rules δ b b' hb)
   | δ, .ite p a b, v, h => by
       simp only [select, Option.bind_eq_bind, Option.pure_def, Option.bind_eq_some_iff,
         Option.some.injEq] at h
@@ -452,7 +452,7 @@ theorem rules_select {fam : String} {k : Nat} {δ : GExpr} {p : QParamPPMAST} {v
         | frameP ps => exact absurd rfl (hnf ps)
         | _ => rfl
       rw [hc, ih]; rfl
-  | embed _ ih => simpa [select] using! ih
+  | embed _ ih => simpa [select] using ih
   | call => simp [select]
   | measP => rfl
   | frameP => rfl

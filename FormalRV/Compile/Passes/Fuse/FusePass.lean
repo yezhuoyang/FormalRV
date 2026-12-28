@@ -4,8 +4,8 @@ import FormalRV.Compile.Passes.Layout.LayoutRules
 /-!
 # The optional passes `fuse-cx`, `fuse-cz` and `fuse-hcxh` on VQEC
 
-Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.11.  OCaml: `compiler/lib/qppm_to_qec/lower_fuse.ml`, which
-reproduces R1's `fusable_cx` (`Rules1.spine_take`, `Rules1.match_fused`).
+Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.11.  OCaml: `compiler/lib/qppm_to_qec/lower_fuse.ml`,
+which reproduces R1's `fusable_cx` (`Rules1.spine_take`, `Rules1.match_fused`).
 
 At every node, the first seventeen items of the node's statement spine are ppmc's `CX` pattern
 (three `|Y+⟩` quarter rotations on `Z_c X_t`, `Z_c`, `X_t`) or its `CZ` pattern (on `Z_c`,
@@ -262,7 +262,8 @@ def parseUnit : List VProg → Option (TUnit × List VProg)
   | .leaf (.prepare _ a) :: .leaf (.measure _ r₀) :: .leaf (.measure _ r₁) :: _ ::
       .guard _ body :: rest =>
       match bodyLeaves body with
-      | some [.prepare _ q, .measure _ q₀, .measure _ q₁, _, _] => some (⟨a, r₀, r₁, q, q₀, q₁⟩, rest)
+      | some [.prepare _ q, .measure _ q₀, .measure _ q₁, _, _] =>
+        some (⟨a, r₀, r₁, q, q₀, q₁⟩, rest)
       | _ => none
   | _ => none
 

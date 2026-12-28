@@ -20,7 +20,8 @@ is the encoded logical state, and `c[0]` equals the parity of `c[4,6)`.
 The proof composes, for this one input:
 
 * L3 and L4, the Lean selection (`selected`), proved sound once (`Select.soundL`);
-* one derivation of the L5 rules (`lays`), proved sound once (`LayoutM.lays_simK`, at the one-family table);
+* one derivation of the L5 rules (`lays`), proved sound once (`LayoutM.lays_simK`, at the one-family
+  table);
 * the conversion check from the rules' output to the printed file (`converts`, sound by
   `Conv.conv_sound`);
 * the code's signed stabilizer receipt (`GeneralCodeBlockControls.receipt`) as a one-block
@@ -39,7 +40,6 @@ open FormalRV.QParamQEC.Syntax (LFactor Band LTarget Prog Stmt CSel CReg)
 open FormalRV.Compile.AddressedPauliMatrix (Density interpret quantumCheck)
 
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 artifact_text_def qppmText from "compiler/test/fixtures/translation/ArtifactGeneralCode.qppm"
 artifact_text_def qecText from "compiler/test/fixtures/translation/ArtifactGeneralCode.qec"
@@ -111,7 +111,8 @@ noncomputable abbrev M : Model (Fin (2 ^ (code.n * (1 + 0)))) :=
 noncomputable def E : Encoding M "LogicData" (code.k * 1) (code.k * (1 + 0)) code.k :=
   multiBlock GeneralCodeBlockControls.receipt 1 0 "LogicData"
 
-theorem leaves (callOK : VContext → String → List FormalRV.Symbolic.NExpr → FormalRV.Symbolic.NExpr → Prop) :
+theorem leaves (callOK : VContext → String → List FormalRV.Symbolic.NExpr →
+    FormalRV.Symbolic.NExpr → Prop) :
     LeavesOK (code.k * 1) (code.k * (1 + 0)) code.k callOK { env := [], aenv := [], base := 0 }
       vbody :=
   ⟨⟨_, rfl⟩, ⟨_, rfl⟩⟩
@@ -135,7 +136,8 @@ theorem certified (fuel : Nat) (R : Density (code.k * (1 + 0)))
   have h := compile_sound_conv (codeModel_laws _ _ _ _) E (by decide)
     (fun _ ↦ by simp [codeModel, code, CodeInterpretation.fiveQubit]) (by decide) (by decide) .nil
     (qgs := target.gadgets) (fun _ _ h ↦ by cases h) (fun _ h ↦ by cases h) (rd := fun _ ↦ [])
-    (fun _ _ h ↦ by cases h) fuel body vbody qRule target.body selected (by decide +kernel) (by decide +kernel) cur0 lays
+    (fun _ _ h ↦ by cases h) fuel body vbody qRule target.body selected (by decide +kernel)
+      (by decide +kernel) cur0 lays
     converts (fun _ h ↦ by cases h) [] [] (leaves _) (obligations _) (Nat.zero_le _) R src r y
   rwa [show (dataWiring (code.k * 1) (code.k * (1 + 0))).view R = R from dataWiring_full R] at h
 

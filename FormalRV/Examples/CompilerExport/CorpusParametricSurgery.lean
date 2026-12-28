@@ -10,9 +10,6 @@ open TranslationValidation
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Shor.Program.GateLang (GExpr)
 
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
-
 def sourceBody : FormalRV.QParamPPM.QParamPPMAST :=
   match CorpusLoopMerge.source.progBody with
   | some (.forRange _ _ _ body) => body
@@ -46,9 +43,9 @@ theorem local_checked (count base trip : Nat) (positive : 0 < count) :
     Protocol.checkSelector, ValidatedAdaptive.sameRecord, ValidatedAdaptive.recordIndex,
     Environment.eval, environment, nexpr_eval, sourceTarget, sourceFactor,
     groundTarget, groundFactor, factorsCommute, parents, Band.at, disjoint,
-    differentParents, difference, nonzero, List.lookup, List.eraseDups, List.eraseDupsBy,
+    differentParents, nonzero, List.lookup, List.eraseDups, List.eraseDupsBy,
     List.eraseDupsBy.loop]
-  <;> omega
+; omega
 
 def unit : ValidatedAdaptive.TargetUnit :=
   (ValidatedAdaptive.readTarget targetBody).get (by decide)
@@ -66,8 +63,8 @@ theorem physical_bands (count base trip : Nat) (positive : 0 < count) :
   have nonzero : 1 - count = 0 := by omega
   simp [physicalBands, DynamicFileScope.collect, unit, ValidatedAdaptive.readTarget,
     targetBody, CorpusLoopMerge.target, Prog.spine, readPrefix,
-    Band.at, Environment.eval, environment, nexpr_eval, List.lookup, difference, nonzero]
-  <;> omega
+    Band.at, Environment.eval, environment, nexpr_eval, List.lookup, nonzero]
+
 
 /-- Every emitted helper, check, and extraction band is bounded and disjoint across all trips. -/
 theorem loop_physical_checked (count base : Nat) (positive : 0 < count) :
@@ -80,7 +77,7 @@ theorem loop_physical_checked (count base : Nat) (positive : 0 < count) :
       change DynamicFileScope.checkBands 55 [(0, 1), (1, 7), (7, 55)] = true
       decide)
   simpa [ResourceComposition.schedule, ResourcePitch.band,
-    fun i ↦ physical_bands count base i positive] using! h
+    fun i ↦ physical_bands count base i positive] using h
 
 /-- Deleting the explicit helper preparation is rejected at every parameter valuation. -/
 theorem missing_plus_refused (count base trip : Nat) :

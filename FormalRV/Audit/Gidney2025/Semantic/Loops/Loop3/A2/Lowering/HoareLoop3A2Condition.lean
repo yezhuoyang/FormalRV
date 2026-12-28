@@ -6,14 +6,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBackConditional.
 # Conditional band of the A2 candidate
 
 This module shows that the candidate's conditional band `condition`, the classical range from
-`rslot - top` to `rslot + 1 - top` read as `m`, denotes its actual persistent record (`source_fields`,
-`endpoints`, `conditionalPost_iff`). The additional source guard prevents relative record endpoints from
-underflowing (`top_le`); `layout_of_requires` reads the step layout from the row's `requires`.
+`rslot - top` to `rslot + 1 - top` read as `m`, denotes its actual persistent record
+(`source_fields`, `endpoints`, `conditionalPost_iff`). The additional source guard prevents relative
+record endpoints from underflowing (`top_le`); `layout_of_requires` reads the step layout from the
+row's `requires`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Condition
 

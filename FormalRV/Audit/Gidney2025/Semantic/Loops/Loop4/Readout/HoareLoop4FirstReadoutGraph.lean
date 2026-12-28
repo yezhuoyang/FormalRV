@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLab
 /-!
 # First readout of the fourth step on its caller family
 
-The fourth step's first readout consumes the candidate row on its actual caller family. `values` are the
-readout's call values (placed by `geometry`), `address` and `beta` the retained address and rail word,
-`retained_address` and `measured_word` read them off the caller's labels, and `first_readout` is the readout's
-result.
+The fourth step's first readout consumes the candidate row on its actual caller family. `values` are
+the readout's call values (placed by `geometry`), `address` and `beta` the retained address and rail
+word, `retained_address` and `measured_word` read them off the caller's labels, and `first_readout`
+is the readout's result.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025
 
@@ -104,7 +102,7 @@ theorem first_readout (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
         familyState (v "dim") (v "accBase") 3 (mx1Base v) (v "f" + 1) S a
           (fun i ↦ g3 v tanf (sp i) (acc i) (res i)) m at he
   rw [he]
-  simp only [values, familyState, g4, Finset.smul_sum]
+  simp only [familyState, g4, Finset.smul_sum]
   exact Fin.sum_univ_eq_sum_range (fun m : Nat ↦ (1 / 2 : ℂ) ^ (v "f" + 1) •
     superOf (v "dim") S (fun i ↦ a i * phase (v "accBase") 3 (v "f" + 1) m
       (g3 v tanf (sp i) (acc i) (res i)))

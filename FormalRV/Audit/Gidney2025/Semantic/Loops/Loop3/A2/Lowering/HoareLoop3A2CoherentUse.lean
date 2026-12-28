@@ -6,15 +6,13 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 # Conditional A2 step row on one coherent input
 
 This module consumes the actual conditional step row on one coherent input for both readings of the
-saved record. The input ket `inputKet` calls no definition (`input_calls`) and does not read the reading
-`m` (`input_fresh`), so its vector and density are the same at every reading (`reading_agree`,
-`input_vector_reading`, `input_density_reading`); `selected_from_source` lets all conditional readings
-consume the same coherent density, with no phase erased.
+saved record. The input ket `inputKet` calls no definition (`input_calls`) and does not read the
+reading `m` (`input_fresh`), so its vector and density are the same at every reading
+(`reading_agree`, `input_vector_reading`, `input_density_reading`); `selected_from_source` lets all
+conditional readings consume the same coherent density, with no phase erased.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2CoherentUse
 
@@ -54,7 +52,7 @@ theorem reading_agree (c : Ctx) (a : Nat → ℂ) (m n : Nat) :
     CtxAgreeOff ["m"] (reading c a m) (reading c a n) where
   vars := by
     intro s hs
-    have hne : "m" ≠ s := by simpa only [List.mem_singleton, ne_eq, eq_comm] using! hs
+    have hne : "m" ≠ s := by simpa only [List.mem_singleton, ne_eq, eq_comm] using hs
     simp [reading, Ctx.withVar, Ctx.lookupVar, hne]
   arrs := rfl
   amps := rfl

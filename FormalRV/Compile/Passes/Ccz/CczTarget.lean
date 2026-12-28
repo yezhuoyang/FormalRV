@@ -7,12 +7,12 @@ import FormalRV.Compile.Passes.Ccz.CczKind
 # `fuse-ccz` on the target side (docs §8.12): kernels, branches and views
 
 The teleported `CCZ` (`cczPlan`) runs as a chain of kernels: the delivery of `|CCZ⟩`, three
-surgeries, three readouts and three frames, three guarded fused `CZ` blocks and three guarded frames.
-Its branches are indexed by the outcomes of the surgeries, the readouts and the fired fix-ups
-(`mix_bind_dep`, `nodup_dep`, `fb3`). This module holds the kernel facts (`guard_implements`,
-`branch_apply`), the operator algebra of the chain (`act`, `act_chain`, `cczWt`) and its views
-through a wiring (`view_act`, `view_dead3`, `view_tele`, `view_tele_kW`); the simulation over a family
-table is `CczTargetM` and `CczChainM`.
+surgeries, three readouts and three frames, three guarded fused `CZ` blocks and three guarded
+frames. Its branches are indexed by the outcomes of the surgeries, the readouts and the fired
+fix-ups (`mix_bind_dep`, `nodup_dep`, `fb3`). This module holds the kernel facts
+(`guard_implements`, `branch_apply`), the operator algebra of the chain (`act`, `act_chain`,
+`cczWt`) and its views through a wiring (`view_act`, `view_dead3`, `view_tele`, `view_tele_kW`); the
+simulation over a family table is `CczTargetM` and `CczChainM`.
 -/
 
 set_option autoImplicit false
@@ -88,7 +88,8 @@ theorem branch_apply (env : Env) (band : Band) (K J : Kernel (Fin (2 ^ width))) 
   by_cases h : parity u.records (env.recAt band.lo) (env.recAt band.hi) = true
   · simp only [h, ite_true]; simp [Kernel.apply, Kernel.branch, State.config, h]
   · simp only [Bool.not_eq_true] at h
-    simp only [h, Bool.false_eq_true, ite_false]; simp [Kernel.apply, Kernel.branch, State.config, h]
+    simp only [h, Bool.false_eq_true, ite_false]
+    simp [Kernel.apply, Kernel.branch, State.config, h]
 
 variable (M) in
 /-- A guard runs as the branch on its selector. -/
@@ -439,7 +440,8 @@ theorem view_tele_kW {κ : FormalRV.PPM.Prog.PKind} (hκ : κ = .z ∨ κ = .x) 
       rw [Fusion.hc_zW, Fusion.kW_x]
     have e10 : ∀ Y, Fusion.hc yc (prepW lw W ψ Y) = prepW lw W ψ (Fusion.hc yc Y) :=
       fun Y ↦ Fusion.hc_prepW yc hWc ψ Y
-    have e11 : ∀ m, Fusion.hc yc (Fusion.zzR yc xc m) = projHalf (Fusion.kW .x yc * Fusion.zW xc) m := by
+    have e11 : ∀ m, Fusion.hc yc (Fusion.zzR yc xc m) =
+      projHalf (Fusion.kW .x yc * Fusion.zW xc) m := by
       intro m
       show Fusion.hc yc (projHalf (Fusion.zW yc * Fusion.zW xc) m) = _
       rw [Fusion.hc_projHalf, Fusion.hc_mul, e9, e8]

@@ -5,14 +5,13 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddSupport
 # Cain–Xu `cxUnlookup`: the phase fixup's row, then the two releases
 
 This module finishes `cxPhaseFixup` and proves the row of `cxUnlookup`. `pf_req` derives the fixup's
-`requires` from the unlookup geometry and the packed table law, and `pf_rowAction` is the fixup row's
-marginal action. For `cxUnlookup` it shows that the fixup admits the unlookup's input (`unlx_pfAdm`,
-`unlx_pfOut`), that the three rows compose (`unlx_chain`), and proves the row from its three calls' rows
-only (`unlx_parsedCall`), with its marginal action `unlx_rowAction`.
+`requires` from the unlookup geometry and the packed table law, and `pf_rowAction` is the fixup
+row's marginal action. For `cxUnlookup` it shows that the fixup admits the unlookup's input
+(`unlx_pfAdm`, `unlx_pfOut`), that the three rows compose (`unlx_chain`), and proves the row from
+its three calls' rows only (`unlx_parsedCall`), with its marginal action `unlx_rowAction`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `cxPhaseFixup`: the requires from the geometry, and the row's action for its callers -/
 
@@ -60,11 +59,13 @@ theorem pf_req (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
   have pL : ∀ (c' : Ctx), Binds c' (unlBinds dim W pb ps sl ss w ab pl ph tv cb) →
       SExpr.evalF GEFullStatePilot.newDefs (F + 4) c'
         ((SExpr.lit 2).pow (.app "halfLo" [.var "w"])) = ((2 ^ (w / 2) : Nat) : ℂ) :=
-    fun c' hc' ↦ valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (halfLo_new (F + 3) c' (hc'.get "w" w))
+    fun c' hc' ↦ valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (halfLo_new (F + 3) c' (hc'.get "w" w))
   have pH : ∀ (c' : Ctx), Binds c' (unlBinds dim W pb ps sl ss w ab pl ph tv cb) →
       SExpr.evalF GEFullStatePilot.newDefs (F + 4) c'
         ((SExpr.lit 2).pow (.app "halfHi" [.var "w"])) = ((2 ^ (w - w / 2) : Nat) : ℂ) :=
-    fun c' hc' ↦ valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (halfHi_new (F + 3) c' (hc'.get "w" w))
+    fun c' hc' ↦ valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (halfHi_new (F + 3) c' (hc'.get "w" w))
   refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "W" W) _) hW,
     holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "w" w) _) (by omega),
     holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "segLen" sl) _) hsl,
@@ -89,7 +90,8 @@ theorem pf_req (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     have hcn := hb _ "v" hcm (by decide) (j : ℂ)
     have hm : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "u" = (i : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
-    have hn : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "v" = (j : ℂ) := lookupVar_withVar_shadows _ _ _
+    have hn : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "v" = (j : ℂ) :=
+      lookupVar_withVar_shadows _ _ _
     exact holds_ne _ _ _ _ _ _ _ (pw _ "u" i hcn hm) (pw _ "v" j hcn hn)
       (hinj i j hi hj (ne_of_holds _ _ _ _ _ _ _ (v _ _ _ hm _) (v _ _ _ hn _) hij))
   · intro m hm S hS
@@ -100,8 +102,8 @@ theorem pf_req (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     have hmv : ((c.withVar "u" (m : ℂ)).withVar "S" (S : ℂ)).lookupVar "u" = (m : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (pw _ "u" m hcS hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
-      (hlo m hm S hS)
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) (hlo m hm S hS)
   · intro m hm S hS
     rw [hW'] at hm
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
@@ -110,8 +112,8 @@ theorem pf_req (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     have hmv : ((c.withVar "u" (m : ℂ)).withVar "S" (S : ℂ)).lookupVar "u" = (m : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (pw _ "u" m hcS hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
-      (hhi m hm S hS)
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) (hhi m hm S hS)
   · intro m hm j hj
     rw [hW'] at hm
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
@@ -120,8 +122,8 @@ theorem pf_req (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     have hmv : ((c.withVar "u" (m : ℂ)).withVar "j" (j : ℂ)).lookupVar "u" = (m : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (pw _ "u" m hcj hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
-      (hadr m hm j hj)
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) (hadr m hm j hj)
   · intro m hm
     rw [hW'] at hm
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
@@ -139,12 +141,14 @@ theorem pf_rowAction (F dim W pb ps sl ss w ab pl ph tv cb : Nat) (T : Nat → N
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ)) (hsl : 0 < sl) (hcbd : cb + W ≤ dim)
     (hreq : ∀ g, SProp'.holds GEFullStatePilot.newDefs (F + 2 * W + 6) (ampCtx c g)
       sPF.requires)
-    (C : BaseCom dim) (hrow : Block sPF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2 * W + 6) c dim C) :
+    (C : BaseCom dim) (hrow : Block sPF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs
+    (F + 2 * W + 6) c dim C) :
     MargAction C (pfPreN W pb ps sl ss w (w / 2) (w - w / 2) ab pl ph tv cb T)
       (restWires dim (gapWires dim cb (cb + W)))
       (fun z ↦ setRegN (pfQN W pb ps sl ss (w / 2) (w - w / 2) ab pl ph z) cb (cb + W - cb) 0) := by
   have hx := fun g z ↦ hc.word (by simp) g z
-  have hB := (block_defEnv_congr GEFullStatePilot.newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree
+  have hB := (block_defEnv_congr GEFullStatePilot.newDefs
+    FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree
     pf_closed (F + 2 * W + 6) sPF
     (by delta sPF; simp [SpecBlock.appsOf, bindersAppsOf, Assertion.appsOf, Ket.appsOf,
       Writer.appsOf, Band.appsOf, SExpr.appsOf, pfDefs])
@@ -220,7 +224,7 @@ theorem unlx_pfAdm (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (z : Nat)
   · obtain ⟨j, hj, rfl⟩ := hq
     rw [pfPreN, testBit_posSetN_at _ _ _ _ _ _ _ _ hinj hj, unlP_pos G z hj,
       unlP_getRegN G z (Nat.le_refl ab) (Nat.le_refl (ab + w))]
-  · push_neg at hq
+  · push Not at hq
     rcases unl_regions G q with h | h | h | h | h | h <;>
       simp (disch := omega) only [pfPreN, testBit_setRegN_out, testBit_setRegN_in,
         Nat.zero_testBit, testBit_posSetN_off _ _ _ _ _ _ _ q hq, unlP_band G z,
@@ -273,8 +277,8 @@ theorem unlx_chain (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (C3 C4 C5
       (unlPreN W pb ps sl ss w kL kH ab pl ph tOff cb T z)) cb (cb + W - cb) 0) =
       unlU3 W pb ps sl ss w kL kH ab pl ph tOff cb T := funext (unlx_pfOut G)
   rw [e] at s3
-  have hρ := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C3 _ (wordKet_posSemidef dim
-    (unlPreN W pb ps sl ss w kL kH ab pl ph tOff cb T) α)
+  have hρ := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C3 _
+    (wordKet_posSemidef dim (unlPreN W pb ps sl ss w kL kH ab pl ph tOff cb T) α)
   rw [c_eval_useq, c_eval_useq]
   exact unl_release_tail G C4 C5 h4 h5 _ hρ α s3
 
@@ -337,8 +341,8 @@ theorem unlx_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : N
   have b5 : Binds (bindCtx c (pprBinds dim (w - w / 2) (ab + w / 2) ph (cb + W + pprM (w / 2))))
       (pprBinds dim (w - w / 2) (ab + w / 2) ph (cb + W + pprM (w / 2))) := by
     simp [Binds, bindCtx, Ctx.lookupVar]
-  obtain ⟨C3, l3, r3⟩ := FormalRV.Audit.CainXu2026.CxFixup.pf_parsedCall F G dim W pb ps sl ss w ab pl ph tv cb T tb c hc
-    aenv htb harrT harr eenv venv
+  obtain ⟨C3, l3, r3⟩ := FormalRV.Audit.CainXu2026.CxFixup.pf_parsedCall F G dim W pb ps sl ss w ab
+    pl ph tv cb T tb c hc aenv htb harrT harr eenv venv
   obtain ⟨C4, l4, r4⟩ := CxShared.ppr_parsedCall F (G + 5) dim (w / 2) ab pl (cb + W) _ b4 aenv
     eenv venv
   obtain ⟨C5, l5, r5⟩ := CxShared.ppr_parsedCall F (G + 5) dim (w - w / 2) (ab + w / 2) ph
@@ -366,8 +370,10 @@ theorem unlx_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : N
         (fun g _ z ↦ valN_var _ _ _ _ _ ((hx g z).get "cb" cb))
         (fun g _ z ↦ unlHI_value (F + 2 * W + 5) _ (hx g z))
         (fun g _ ↦ unlx_chain G0 C3 C4 C5
-          (FormalRV.Audit.CainXu2026.CxFixup.pf_rowAction F dim W pb ps sl ss w ab pl ph tv cb T c hc harrT hsl (by omega)
-            (fun g' ↦ FormalRV.Audit.CainXu2026.CxFixup.pf_req (F + 2 * W + 2) _ (hc.amp g') harrT harr G0 hT) C3 r3)
+          (FormalRV.Audit.CainXu2026.CxFixup.pf_rowAction F dim W pb ps sl ss w ab pl ph tv cb T c
+          hc harrT hsl (by omega)
+            (fun g' ↦ FormalRV.Audit.CainXu2026.CxFixup.pf_req (F + 2 * W + 2) _ (hc.amp g') harrT
+            harr G0 hT) C3 r3)
           (ppr_rowAction F dim (w / 2) ab pl (cb + W) _ b4
             ⟨by omega, by omega, by omega, by omega⟩ C4
             (CxShared.shared_back (b1 := GEFullStatePilot.newPPR) (b2 := CxShared.sPPR)
@@ -380,7 +386,8 @@ theorem unlx_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : N
     · exact block_of_not_req GEFullStatePilot.unlA GEFullStatePilot.newDefs (F + 2 * W + 6)
         dim c _ unlA_binders
         (fun g hr ↦ hG (unl_geom (F + 2 * W + 2) _ (hc.amp g) harrT harr hr))
-  exact (block_defEnv_congr GEFullStatePilot.newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree
+  exact (block_defEnv_congr GEFullStatePilot.newDefs
+    FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree
     pf_closed (F + 2 * W + 6) sUNLx
     (by delta sUNLx; simp [SpecBlock.appsOf, bindersAppsOf, Assertion.appsOf, Ket.appsOf,
       Writer.appsOf, Band.appsOf, SExpr.appsOf, pfDefs])
@@ -394,12 +401,14 @@ theorem unlx_rowAction (F dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat 
     (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ))
     (G : UNLGeom dim W pb ps sl ss w (w / 2) (w - w / 2) ab pl ph cb)
     (hT : UNLTable W (w / 2) (w - w / 2) tv T tb)
-    (C : BaseCom dim) (hrow : Block sUNLx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2 * W + 6) c dim C) :
+    (C : BaseCom dim) (hrow : Block sUNLx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs
+    (F + 2 * W + 6) c dim C) :
     MargAction C (unlPreN W pb ps sl ss w (w / 2) (w - w / 2) ab pl ph tv cb T)
       (restWires dim (gapWires dim cb (cb + W + pprM (w / 2) + pprM (w - w / 2))))
       (fun z ↦ setRegN (unlQN W pb ps sl ss (w / 2) (w - w / 2) pl ph z) cb
         (cb + W + pprM (w / 2) + pprM (w - w / 2) - cb) 0) := by
-  have hB := (block_defEnv_congr GEFullStatePilot.newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree
+  have hB := (block_defEnv_congr GEFullStatePilot.newDefs
+    FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree
     pf_closed (F + 2 * W + 6) sUNLx
     (by delta sUNLx; simp [SpecBlock.appsOf, bindersAppsOf, Assertion.appsOf, Ket.appsOf,
       Writer.appsOf, Band.appsOf, SExpr.appsOf, pfDefs])

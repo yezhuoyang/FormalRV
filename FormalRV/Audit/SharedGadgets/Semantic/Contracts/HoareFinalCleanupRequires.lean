@@ -8,15 +8,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareSourceLayoutValue
 /-!
 # Geometry of the GE2021 top-level cleanup
 
-This module decodes the region geometry the top-level cleanup of `ge2021Ideal` reads from the source:
-the address-zone and exponent lengths (`zoneLength`, `exponentLength`), the record bases
+This module decodes the region geometry the top-level cleanup of `ge2021Ideal` reads from the
+source: the address-zone and exponent lengths (`zoneLength`, `exponentLength`), the record bases
 (`measurementBase`, `residueRecordBase`), and `Geometry`, the ordered regions of the machine and the
 terminal record capacity extracted from the top row.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareFinalCleanupRequires
 

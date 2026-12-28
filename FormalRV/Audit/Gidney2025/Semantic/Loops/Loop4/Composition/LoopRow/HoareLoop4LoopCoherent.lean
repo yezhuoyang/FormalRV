@@ -5,15 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.LoopRow.HoareL
 /-!
 # Discarded-record bounds and per-iteration layout of the fourth loop
 
-This module gives the discarded-record bounds and the per-iteration layout: `discard` is the discarded record
-set with `discard_bounds`, and `step_layout` the step's layout. `trunc_pos` takes `0 < trunc` from the caller,
-since the arithmetic guard allows `trunc = 0`. It contains no proof that uses callee-body locality, and none
-of the claims that depended on such proofs; it does not prove the whole-parent composition.
+This module gives the discarded-record bounds and the per-iteration layout: `discard` is the
+discarded record set with `discard_bounds`, and `step_layout` the step's layout. `trunc_pos` takes
+`0 < trunc` from the caller, since the arithmetic guard allows `trunc = 0`. It contains no proof
+that uses callee-body locality, and none of the claims that depended on such proofs; it does not
+prove the whole-parent composition.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4LoopCoherent
 

@@ -4,8 +4,8 @@ import FormalRV.Descent.Passes.Ground.GroundCall
 /-!
 # Calls under the window rule
 
-The library compiled gadget by gadget with or without `S-CCZ` and `S-CCX` (`LibCompiledW`); the call rule,
-discharged by induction on the call depth (`callSound_with`).
+The library compiled gadget by gadget with or without `S-CCZ` and `S-CCX` (`LibCompiledW`); the call
+rule, discharged by induction on the call depth (`callSound_with`).
 -/
 
 set_option autoImplicit false
@@ -54,20 +54,22 @@ theorem callSound_with (ccz : Bool) (tof : TofForm) (admS : Circ → VarEnv → 
       · have hsrc : callSrc g as MapExpr.idM = .call g as .idM := by
           simp [callSrc, shiftOf, MapExpr.idM]
         rw [hsrc]
-        refine call_idM_sound gs genvC ae dim D Bmax Rmax pol eps hgs hd hr hpg hpar har cfg hL env st
-          bb am ?_
-        exact compile_sound_at_with gs genvC ae dim D Bmax Rmax pol eps (AdmitCall gs admS D ae n) ccz tof admS ih hrun
-          d.body pg.body
+        refine call_idM_sound gs genvC ae dim D Bmax Rmax pol eps hgs hd hr hpg hpar har cfg
+          hL env st bb am ?_
+        exact compile_sound_at_with gs genvC ae dim D Bmax Rmax pol eps (AdmitCall gs admS D ae n)
+          ccz tof admS ih hrun d.body pg.body
           hcomp hshift cfg _ st bb am hst hL (fun R hR' ↦ by rw [hdata cfg hL]; exact hR R hR')
       · have hsrc : callSrc g as m = .embed o (.call g as .idM) := by simp [callSrc, ho]
         rw [hsrc]
         let cfg' : Placement := { cfg with dataOff := .add cfg.dataOff (.lit (o.eval env ae)) }
         have hL' : GLayout cfg' ae dim D Bmax Rmax := hL.embed _
-        have hin := call_idM_sound gs genvC ae dim D Bmax Rmax pol eps hgs hd hr hpg hpar har cfg' hL' env
-          st bb am (compile_sound_at_with gs genvC ae dim D Bmax Rmax pol eps (AdmitCall gs admS D ae n) ccz tof admS ih
+        have hin := call_idM_sound gs genvC ae dim D Bmax Rmax pol eps hgs hd hr hpg hpar har
+          cfg' hL' env
+          st bb am (compile_sound_at_with gs genvC ae dim D Bmax Rmax pol eps
+          (AdmitCall gs admS D ae n) ccz tof admS ih
             hrun d.body pg.body hcomp hshift cfg' _ st bb am hst hL' (fun R hR' ↦ by
               rw [hdata cfg' hL']
-              simpa [cfg', nexpr_eval] using! hR R hR'))
+              simpa [cfg', nexpr_eval] using hR R hR'))
         refine Sound.target_congr gs genvC ae dim D Bmax Rmax pol eps (fun G hG ↦ ?_)
           (embed_sound gs genvC ae dim D Bmax Rmax pol eps cfg env st bb am o _ _ hin)
         obtain ⟨f, hf⟩ := hG

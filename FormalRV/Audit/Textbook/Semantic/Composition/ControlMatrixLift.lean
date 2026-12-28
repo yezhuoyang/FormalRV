@@ -7,20 +7,22 @@ import FormalRV.Core.PadAction.PadActionGateEntry.FToVecBridge
 
 The channel of the control compiler, `channelDecomp_control?` and `c_eval_control?_eq` with the
 composite matrix `comMat`, is proved in `QPE/ControlCompileChannel` (namespace
-`FormalRV.SQIRPort.ControlChannel`): if `Com.control? q C = some C'` then `c_eval C' ρ = M ρ Mᴴ` with
-`M = pad_u dim q proj0 + pad_u dim q proj1 * comMat C`, for `q < dim` and `Com.LeafWT C`. This module
-relates it to `ControlLift`'s `Relabels` and evaluates it on the bodies `Relabels` cannot reach.
+`FormalRV.SQIRPort.ControlChannel`): if `Com.control? q C = some C'` then `c_eval C' ρ = M ρ Mᴴ`
+with `M = pad_u dim q proj0 + pad_u dim q proj1 * comMat C`, for `q < dim` and `Com.LeafWT C`. This
+module relates it to `ControlLift`'s `Relabels` and evaluates it on the bodies `Relabels` cannot
+reach.
 
 ## Relation to `Relabels` (§6, §7)
 
 `ControlLift` §Z shows `Relabels` is strictly narrower than `Com.control?`'s domain
 (`negI_not_relabels_any`; `h_in_domain`, a Hadamard leaf is not a basis permutation). §6 re-derives
-`OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem q g)` from the matrix theorem (`outerRelabel_control?_via_matrix` and
-its variants), and §7 gives the channels of bodies `Relabels` cannot reach: `witness_negI_channel`
-(`c_eval (ctrl₁ negI) ρ = Z₁ ρ Z₁`, the controlled global `-I` is a `Z` on the control wire),
-`witness_H_channel` (the compiled term is the textbook controlled-Hadamard `pad_ctrl 2 1 0 hMatrix`),
-`witness_mixBody_channel` and `witness_gateCom_cCNOT_channel`, with anti-vacuity checks
-(`witness_negI_nonvacuous`, `h_not_relabels_any`, `witness_H_nonvacuous`, `mixBody_not_relabels_any`).
+`OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem q g)` from the matrix theorem
+(`outerRelabel_control?_via_matrix` and its variants), and §7 gives the channels of bodies
+`Relabels` cannot reach: `witness_negI_channel` (`c_eval (ctrl₁ negI) ρ = Z₁ ρ Z₁`, the controlled
+global `-I` is a `Z` on the control wire), `witness_H_channel` (the compiled term is the textbook
+controlled-Hadamard `pad_ctrl 2 1 0 hMatrix`), `witness_mixBody_channel` and
+`witness_gateCom_cCNOT_channel`, with anti-vacuity checks (`witness_negI_nonvacuous`,
+`h_not_relabels_any`, `witness_H_nonvacuous`, `mixBody_not_relabels_any`).
 -/
 
 namespace FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
@@ -37,8 +39,9 @@ open Matrix
 /-! # §6  It subsumes `Relabels` — §4 of `ControlLift.lean`, re-derived from the matrix
 
 Nothing downstream is lost by moving to the matrix statement: on a body that is a basis
-permutation, `channelDecomp_control?` re-proves `OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem q g)`, which is
-exactly the `hrel` slot of `WorkBandLinearity.shorWorkClean_wire_of_R2`. -/
+permutation, `channelDecomp_control?` re-proves
+`OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem q g)`, which is exactly the `hrel`
+slot of `WorkBandLinearity.shorWorkClean_wire_of_R2`. -/
 
 /-- `Relabels` is a statement about `comMat` (the two definitions agree arm by arm). -/
 theorem relabels_comMat {dim : Nat} :
@@ -54,8 +57,8 @@ theorem relabels_comMat {dim : Nat} :
       rw [comMat_useq, Matrix.mul_assoc, iha g1 h1 f, ihb g2 h2 (g1 f), hcomp f]
   | meas n a b _ _ => intro g hg; exact ((relabels_meas_iff n a b g).mp hg).elim
 
-/-- **The matrix acts by `Shor.ProgramAdapters.CircPairRail.cifSem`.**  the `q`-off branch is killed by
-    `ControlLift.relabels_fixesWire`: `g f q = f q = false`, so `proj1` annihilates the body's
+/-- **The matrix acts by `Shor.ProgramAdapters.CircPairRail.cifSem`.**  the `q`-off branch is killed
+    by `ControlLift.relabels_fixesWire`: `g f q = f q = false`, so `proj1` annihilates the body's
     output.  (That fact is itself a conclusion of the compile, not a hypothesis.) -/
 theorem matrix_acts_ctrlRelabel {dim q : Nat} (hq : q < dim)
     (C C' : BaseCom dim) (g : (Nat → Bool) → (Nat → Bool))
@@ -81,8 +84,8 @@ theorem outerRelabel_control?_via_matrix {dim q : Nat} (hq : q < dim)
     OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem q g) := by
   intro f f'
   rw [channelDecomp_control? hq C C' h hwt (f_to_vec dim f * (f_to_vec dim f')ᴴ),
-      FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (pad_u dim q proj0 + pad_u dim q proj1 * comMat C)
-        (f_to_vec dim f) (f_to_vec dim f'),
+      FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂
+      (pad_u dim q proj0 + pad_u dim q proj1 * comMat C) (f_to_vec dim f) (f_to_vec dim f'),
       matrix_acts_ctrlRelabel hq C C' g h hrel f,
       matrix_acts_ctrlRelabel hq C C' g h hrel f']
 
@@ -92,7 +95,8 @@ theorem outerRelabel_control?_via_matrix {dim q : Nat} (hq : q < dim)
 theorem outerRelabel_control?_full_via_matrix {dim q : Nat} (hq : q < dim)
     (C C' : BaseCom dim) (g : (Nat → Bool) → (Nat → Bool))
     (h : Com.control? q C = some C') (hwt : Com.LeafWT C) (hrel : Relabels C g) :
-    OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem q g) ∧ (∀ f, Shor.ProgramAdapters.CircPairRail.cifSem q g f q = f q) := by
+    OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem q g) ∧
+    (∀ f, Shor.ProgramAdapters.CircPairRail.cifSem q g f q = f q) := by
   refine ⟨outerRelabel_control?_via_matrix hq C C' g h hwt hrel, fun f => ?_⟩
   simp only [Shor.ProgramAdapters.CircPairRail.cifSem]
   cases hf : f q with
@@ -195,8 +199,8 @@ theorem witness_negI_nonvacuous :
   have hact : c_eval (Com.embedU (control 1 negI)) (f_to_vec 2 wOn * (f_to_vec 2 wOff)ᴴ)
       = -(f_to_vec 2 wOn * (f_to_vec 2 wOff)ᴴ) := by
     rw [witness_negI_channel,
-        FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (pad_u 2 1 σz) (f_to_vec 2 wOn) (f_to_vec 2 wOff),
-        padZ_on_f_to_vec (by norm_num : (1:Nat) < 2) wOn,
+        FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (pad_u 2 1 σz) (f_to_vec 2 wOn)
+        (f_to_vec 2 wOff), padZ_on_f_to_vec (by norm_num : (1:Nat) < 2) wOn,
         padZ_on_f_to_vec (by norm_num : (1:Nat) < 2) wOff, wOn1, wOff1]
     simp
   refine ⟨hact, ?_⟩
@@ -341,7 +345,8 @@ theorem mixBody_control? :
 
 theorem comMat_mixBody : comMat mixBody = pad_u 2 0 hMatrix * -(1 : Square 2) := by
   rw [show mixBody = Com.useq (Com.embedU negI) (Com.embedU (BaseUCom.H 0)) from rfl,
-      comMat_useq, comMat_embedU, comMat_embedU, uc_eval_negI_eq_neg_one, SQIRPort.uc_eval_H_zero_two_eq_pad_u]
+      comMat_useq, comMat_embedU, comMat_embedU, uc_eval_negI_eq_neg_one,
+      SQIRPort.uc_eval_H_zero_two_eq_pad_u]
 
 /-- **The `useq` arm fires.**  A two-leaf body, neither leaf reachable by `Relabels`,
     compiled through the `useq` arm, gets its channel from the matrix lift. -/

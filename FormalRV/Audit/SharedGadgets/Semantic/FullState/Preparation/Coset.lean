@@ -7,14 +7,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Preparation.Hadamards
 /-!
 # Full-state row of `cosetPrepFromZero` from its callees' rows: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.Coset` that read no
-program: `prepZeroN`, `prepZeroBody`, `prepZeroParams`, `cosetP`, `cosetBinds`, `CosetGeom`, `coset_action`.
-Beverland2022, CainXu2026 and GidneyEkera2021 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.Coset` keeps the rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.Coset` that read
+no program: `prepZeroN`, `prepZeroBody`, `prepZeroParams`, `cosetP`, `cosetBinds`, `CosetGeom`,
+`coset_action`. Beverland2022, CainXu2026 and GidneyEkera2021 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.Coset` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `cosetPrepFromZero` from its three callees' rows only
 
@@ -139,13 +139,11 @@ theorem coset_action {dim bits cm N Ninv k reg acc add : Nat}
     exact setRegN_lt (setRegN_lt (setRegN_lt hz (by omega)) (by omega)) (by omega)
   have q1 := ((p1.precomp (fun z ↦ prepZeroN bits reg acc add z) hP).congr_inp
     (inp' := fun z ↦ prepZeroN bits reg acc add z) (fun z _ ↦ by
-      beta_reduce
       exact setRegN_eq_self (by
         rw [(prepZero_facts hra hsep z cm hcm).1, Nat.zero_mod]))).congr
     (out' := fun z ↦ hadS cm • ∑ x ∈ Finset.range (2 ^ cm),
       word dim (mulPrepN bits cm reg acc add (setRegN (prepZeroN bits reg acc add z) reg cm x)))
     (fun z _ ↦ by
-      beta_reduce
       congr 1
       exact Finset.sum_congr rfl (fun x hx ↦ by
         rw [coset_branch hra hsep hcm z x (Finset.mem_range.mp hx)]))
@@ -157,7 +155,7 @@ theorem coset_action {dim bits cm N Ninv k reg acc add : Nat}
     rw [getRegN_setRegN_same, Nat.zero_mod]
   have p2' := p2.congr (out' := fun w ↦ word dim (setRegN (setRegN (mulPrepN bits cm reg acc add w)
       reg bits (N * getRegN w reg cm)) add (bits + 1) 0))
-      (fun w _ ↦ by beta_reduce; rw [hclear])
+      (fun w _ ↦ by rw [hclear])
   have p23 := PairAction.seq (inp₂ := fun w ↦ setRegN w add (bits + 1) 0)
     (fun w ↦ setRegN (mulPrepN bits cm reg acc add w) reg bits (N * getRegN w reg cm)) p2' p3
     (fun w hw ↦ by
@@ -168,7 +166,6 @@ theorem coset_action {dim bits cm N Ninv k reg acc add : Nat}
     (fun z x ↦ setRegN (prepZeroN bits reg acc add z) reg cm x) q1 p23
     (fun z x hz _ ↦ setRegN_lt (hP z hz) (by omega))
   refine q.congr (fun z _ ↦ ?_)
-  beta_reduce
   congr 1
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
   rw [hclear, coset_out hra hsep hcm z x (Finset.mem_range.mp hx)]

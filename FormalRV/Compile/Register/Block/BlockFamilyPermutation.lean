@@ -3,11 +3,11 @@ import FormalRV.Compile.CodeBlock.BlockEncodingFamily
 /-!
 # Whole-block reordering of a block encoder
 
-Reordering whole virtual blocks transports the physical and logical sides of the same complete encoder. This
-module defines the block `coordinates`, the permutation `relabel`, the split `split` and the isolation
-`isolate`, and proves `matrix_entries`, `matrix_relabel`, `matrix_split`, `matrix_split_reindex` and
-`matrix_isolate`. This supplies the coordinate change needed to isolate a freshly prepared resource from the
-other blocks without imposing a geometric or surface-code layout.
+Reordering whole virtual blocks transports the physical and logical sides of the same complete
+encoder. This module defines the block `coordinates`, the permutation `relabel`, the split `split`
+and the isolation `isolate`, and proves `matrix_entries`, `matrix_relabel`, `matrix_split`,
+`matrix_split_reindex` and `matrix_isolate`. This supplies the coordinate change needed to isolate a
+freshly prepared resource from the other blocks without imposing a geometric or surface-code layout.
 -/
 
 namespace FormalRV.Compile.BlockFamilyPermutation
@@ -109,7 +109,7 @@ theorem isolate_selected (σ : Equiv.Perm (Fin (left + right)))
       coordinates P left a i := by
   simp only [isolate, Equiv.trans_apply, relabel_coordinates, Equiv.symm_apply_apply]
   have he := split_left ((split P left right).symm (a, b)) i
-  simpa only [Equiv.apply_symm_apply] using! he.symm
+  simpa only [Equiv.apply_symm_apply] using he.symm
 
 theorem matrix_isolate (c : Certificate P L) (left right : Nat)
     (σ : Equiv.Perm (Fin (left + right))) :

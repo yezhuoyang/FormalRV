@@ -15,8 +15,6 @@ are explicit state conditions; this module does not yet compose the surrounding 
 and reload operations or establish the whole factoring distribution and error bound.
 -/
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
@@ -94,14 +92,14 @@ theorem beverland_window_label_bit (eb R j n p : Nat) (f : Nat → Bool) (q : Na
   · rw [ite_eq_left hq]
     have h := writeBits_stride_at eb 1 0 (by omega) n
       (writeBits (strideWires (R + j) 1 n) p f) (q - eb) (by omega)
-    simpa only [Nat.one_mul, Nat.add_sub_of_le hq.1, Nat.zero_testBit] using! h
+    simpa only [Nat.one_mul, Nat.add_sub_of_le hq.1, Nat.zero_testBit] using h
   · rw [ite_eq_right hq, writeBits_stride_off eb 1 0 n _ q (by
       intro i hi; simp only [Nat.one_mul]; omega)]
     by_cases hr : R + j ≤ q ∧ q < R + j + n
     · rw [ite_eq_left hr]
       have h := writeBits_stride_at (R + j) 1 p (by omega) n f
         (q - (R + j)) (by omega)
-      simpa only [Nat.one_mul, Nat.add_sub_of_le hr.1] using! h
+      simpa only [Nat.one_mul, Nat.add_sub_of_le hr.1] using h
     · rw [ite_eq_right hr, writeBits_stride_off (R + j) 1 p n f q (by
         intro i hi; simp only [Nat.one_mul]; omega)]
 
@@ -209,12 +207,12 @@ theorem beverland_window_cell_channel (dim eb R m nA k h : Nat)
     (eb + k) R (m * 5 + k) ((m * 5 + k) % nA) h
     (by simp [env, nexpr_eval]) (by simp [env, nexpr_eval])
     (by simp [env, nexpr_eval]) (by simp [env, nexpr_eval])
-    hq (by omega) (by omega) f g (by simpa [Nat.add_assoc] using! hfr)
-    (by simpa [Nat.add_assoc] using! hgr) hf hg
+    hq (by omega) (by omega) f g (by simpa [Nat.add_assoc] using hfr)
+    (by simpa [Nat.add_assoc] using hgr) hf hg
   have hl := beverland_readout_cell_lower dim aenv env 0
   have he := Option.some.inj (hC.symm.trans hl)
   subst C
-  simpa [env, nexpr_eval, Nat.add_assoc] using! hc
+  simpa [env, nexpr_eval, Nat.add_assoc] using hc
 
 /-- The actual complete readout loop has one branch for each recorded outcome word.
 The formula retains arbitrary coherent spectator pairs and every previous record,
@@ -260,7 +258,7 @@ theorem beverland_window_channel (dim eb R m nA h : Nat)
         rw [Nat.testBit_shiftRight]
         have hb := beverland_window_label_history eb R (m * 5) n p h hh
           (by omega) v hv (m * 5 + n - (m * 5 + n) % nA + t) (by omega)
-        simpa only [Nat.add_assoc] using! hb
+        simpa only [Nat.add_assoc] using hb
       have hnext (v : Nat → Bool) :
           bvWindowLabel eb R (m * 5) n p v (eb + n) = v (eb + n) := by
         rw [beverland_window_label_bit, ite_eq_right (by omega), ite_eq_right (by omega)]
@@ -331,7 +329,7 @@ theorem beverland_readout_window_channel (dim : Nat) (aenv : ArrEnv)
             (bvWindowLabel eb R (m * 5) n p g) := by
   refine ⟨_, ?_, beverland_window_channel dim eb R m nA h hsep hq hh f g hf hg
     _ (Nat.min_le_left _ _) hfit hfr hgr⟩
-  simpa only [heb, hR, hm, hnA, hell, nexpr_eval] using!
+  simpa only [heb, hR, hm, hnA, hell, nexpr_eval] using
     beverland_readout_window_lower dim aenv env off
 
 /-- Every active wire is reset. An inactive wire is zero only under its input-state
@@ -364,7 +362,7 @@ theorem beverland_window_preserves_next_admission
   induction n with
   | zero =>
       intro _ p _
-      simpa only [beverland_window_label_zero] using! hadm
+      simpa only [beverland_window_label_zero] using hadm
   | succ n ih =>
       intro hn p hp
       have hs : ∃ r < 2 ^ n, ∃ b : Bool, p = 2 ^ n * (if b then 1 else 0) + r := by

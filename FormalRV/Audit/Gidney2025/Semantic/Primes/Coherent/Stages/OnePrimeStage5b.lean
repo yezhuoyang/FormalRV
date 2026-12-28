@@ -3,17 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Stages.OnePrimeStage5
 /-!
 # Reading-independent forgotten wires of the reverse third loop
 
-This module prepares the reverse third loop as a keyed stage of the branch invariant, in which its parsed
-row, bound at every reading `m` of the forward records, moves each member pair with the reading's sign. It
-proves that the row's forgotten wires do not depend on the reading: the `ensures` writer names the same
-wires at every reading (`tpOutW_wires_rec`), so the row bound at any reading forgets the same wires
-(`u3Rest_rec`).
+This module prepares the reverse third loop as a keyed stage of the branch invariant, in which its
+parsed row, bound at every reading `m` of the forward records, moves each member pair with the
+reading's sign. It proves that the row's forgotten wires do not depend on the reading: the `ensures`
+writer names the same wires at every reading (`tpOutW_wires_rec`), so the row bound at any reading
+forgets the same wires (`u3Rest_rec`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -25,7 +22,10 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget (restWires_lt mem_restWires)
-open HoareUnloop3Coherent (draftTop tpInKet tpOutKet tpOutW tpIn tpOut tpInIn tpOutIn S0R ctxR valsR valsR_ne sgnS tpFuel rs_vals_facts rs_bands tp_bands RWn topW allW slotA recWires recWires0_vals rd_fam_mem CWFN l3Defs)
+open HoareUnloop3Coherent
+  (draftTop tpInKet tpOutKet tpOutW tpIn tpOut tpInIn tpOutIn S0R ctxR valsR valsR_ne sgnS tpFuel
+  rs_vals_facts rs_bands tp_bands RWn topW allW slotA recWires recWires0_vals rd_fam_mem
+  CWFN l3Defs)
 open HoareUnloop3StepCells (bandWidth relW)
 open HoareUnloop3StepLowering (flag)
 open HoareUnloop3RoundsCells (withU2)
@@ -34,7 +34,8 @@ open HoareLoop4LawNumeric (bind_values)
 open HoareDlogTables (Tables)
 
 section wires
-variable (F : Nat) (v : String → Nat) (ha : 2 ≤ v "W3a") (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb")
+variable (F : Nat) (v : String → Nat) (ha : 2 ≤ v "W3a")
+    (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb")
   (T : Tables) (hp1 : 1 < T.pr (v "i"))
   (hcap : T.pr (v "i") ≤ 2 ^ (v "W3b" * v "w3")) (hF : 2 * v "W3a" + 2 * v "W3b" + 30 ≤ F)
 include ha htop0 hp1 hcap hF
@@ -46,12 +47,13 @@ theorem tpOutW_wires_rec (c : Ctx) (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (hT
       Writer.wires l3Defs (F + 1) (ctxR c p') tpOutW := by
   have hv' := bind_values c v hv "rec" m
   have ha' : 2 ≤ Symbolic.Env.update v "rec" m "W3a" := ha
-  have htop0' : CWFN (Symbolic.Env.update v "rec" m) + HoareUnloop3RecordSource.fourthWidth (Symbolic.Env.update v "rec" m) ≤
-      Symbolic.Env.update v "rec" m "cb" := htop0
+  have htop0' : CWFN (Symbolic.Env.update v "rec" m) + HoareUnloop3RecordSource.fourthWidth
+    (Symbolic.Env.update v "rec" m) ≤ Symbolic.Env.update v "rec" m "cb" := htop0
   have hp1' : 1 < T.pr (Symbolic.Env.update v "rec" m "i") := hp1
   have hcap' : T.pr (Symbolic.Env.update v "rec" m "i") ≤
       2 ^ (Symbolic.Env.update v "rec" m "W3b" * Symbolic.Env.update v "rec" m "w3") := hcap
-  have hF' : 2 * Symbolic.Env.update v "rec" m "W3a" + 2 * Symbolic.Env.update v "rec" m "W3b" + 30 ≤ F := hF
+  have hF' : 2 * Symbolic.Env.update v "rec" m "W3a" + 2 * Symbolic.Env.update v "rec" m "W3b" +
+    30 ≤ F := hF
   obtain ⟨hw, ha1, ht1⟩ := rs_vals_facts F _ _ hv' ha' htop0' T hT hp1' hcap' hF' p
   obtain ⟨hw', ha2, ht2⟩ := rs_vals_facts F c v hv ha htop0 T hT hp1 hcap hF p'
   obtain ⟨-, bl, -, bd, br, ba, bp, b0r, b1r, b2r, bf, -, bs, brec⟩ :=
@@ -76,7 +78,8 @@ theorem tpOutW_wires_rec (c : Ctx) (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (hT
   have eTWb : topW (Symbolic.Env.update v "rec" m) = topW v := by
     simp [topW, allW, relW, bandWidth, Symbolic.Env.update]
   have eFlb : flag (Symbolic.Env.update v "rec" m) = flag v := by simp [flag, Symbolic.Env.update]
-  have eSlb : slotA (Symbolic.Env.update v "rec" m) = slotA v := by simp [slotA, Symbolic.Env.update]
+  have eSlb : slotA (Symbolic.Env.update v "rec" m) = slotA v := by
+    simp [slotA, Symbolic.Env.update]
   have eRec : recWires (withU2 (Symbolic.Env.update v "rec" m) 0) = recWires (withU2 v 0) := rfl
   simp only [tpOutW, Writer.wires, bl, bhi, bd, br, brec, ba, bp, b0r, b1r, b2r, bf, bs,
     bl', bhi', bd', br', brec', ba', bp', b0r', b1r', b2r', bf', bs', eRW, eTW, eFl, eSl,
@@ -99,7 +102,8 @@ omit hF in
 /-- the row bound at any reading forgets the same wires -/
 theorem u3Rest_rec (cc : Ctx) (hv : ∀ s, cc.lookupVar s = (v s : ℂ)) (hT : T.At cc) (m : Nat)
     (G : Nat) (hG : tpFuel F v = G + 1) (hGF : 2 * v "W3a" + 2 * v "W3b" + 30 ≤ G) :
-    restWires (Symbolic.Env.update v "rec" m "dim") (Ket.wires l3Defs (tpFuel F (Symbolic.Env.update v "rec" m))
+    restWires (Symbolic.Env.update v "rec" m "dim")
+    (Ket.wires l3Defs (tpFuel F (Symbolic.Env.update v "rec" m))
         (cc.withVar "rec" (m : ℂ)) tpOutKet) =
       restWires (v "dim") (Ket.wires l3Defs (tpFuel F v) cc tpOutKet) := by
   rw [show Symbolic.Env.update v "rec" m "dim" = v "dim" from rfl]

@@ -4,32 +4,30 @@ import FormalRV.QParamSpec.QParam.QParamMeaning
 # The spec obligation is a congruence in its context
 
 This module proves that the whole `specTriple` obligation depends on its context `Ctx` only through
-`lookupVar`, `arrs`, `amps`, `regs` and `rbase`, so that two agreeing contexts give the same obligation.
-It builds the eliminator `SExpr.recAll` for the nested inductive `SExpr`, defines context agreement off a
-set of names (`CtxAgreeOff`, `FreshOff`) and in full (`CtxAgree`), and proves the congruence for
-expressions (`evalF_ctx_congr`), bands, writers, kets, assertions, `underBinders` and `specTriple`. A
-final section proves the other polarity, agreement on a covering name list.
+`lookupVar`, `arrs`, `amps`, `regs` and `rbase`, so that two agreeing contexts give the same
+obligation. It builds the eliminator `SExpr.recAll` for the nested inductive `SExpr`, defines
+context agreement off a set of names (`CtxAgreeOff`, `FreshOff`) and in full (`CtxAgree`), and
+proves the congruence for expressions (`evalF_ctx_congr`), bands, writers, kets, assertions,
+`underBinders` and `specTriple`. A final section proves the other polarity, agreement on a covering
+name list.
 
 `SExpr` is a nested inductive (`app (f : String) (args : List SExpr)`), which the `induction` tactic
 does not support, so §0 builds `SExpr.recAll` once (`motive_2 := ∀ x ∈ l, motive x`) and everything
-after uses it. `SExpr.evalF` is defined by well-founded recursion on `(fuel, e)` and does not reduce by
-`rfl`; every arm goes through `simp only [SExpr.evalF]`. §3 is therefore an outer induction on `fuel`,
-with `evalF_congr_step` supplying one structural pass in which the fuel-consuming `.app` and `.appFun`
-arms are hypotheses discharged from the fuel induction hypothesis.
+after uses it. `SExpr.evalF` is defined by well-founded recursion on `(fuel, e)` and does not reduce
+by `rfl`; every arm goes through `simp only [SExpr.evalF]`. §3 is therefore an outer induction on
+`fuel`, with `evalF_congr_step` supplying one structural pass in which the fuel-consuming `.app` and
+`.appFun` arms are hypotheses discharged from the fuel induction hypothesis.
 
-The statements are relative to a name set `S`: `CtxAgreeOff S` lets the contexts disagree at the names
-in `S`, at the price of two decidable freshness conditions, one on the expression (`FreshOff`) and one
-on the `DefEnv` (`DefEnvFresh`). The `DefEnv` condition is needed: `defEnvFresh_is_refutable` exhibits
-a `define` that reads the name. `S = []` is the hypothesis-free form (`CtxAgree`, `evalF_ctx_congr`).
-`rbase` is part of the agreement although `SExpr.evalF` never reads it, because `Band.wires` reads the
-record base.
+The statements are relative to a name set `S`: `CtxAgreeOff S` lets the contexts disagree at the
+names in `S`, at the price of two decidable freshness conditions, one on the expression (`FreshOff`)
+and one on the `DefEnv` (`DefEnvFresh`). The `DefEnv` condition is needed:
+`defEnvFresh_is_refutable` exhibits a `define` that reads the name. `S = []` is the hypothesis-free
+form (`CtxAgree`, `evalF_ctx_congr`). `rbase` is part of the agreement although `SExpr.evalF` never
+reads it, because `Band.wires` reads the record base.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.dupNamespace false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedVariables false
 
 namespace FormalRV.QParamSpec.QParamSpec
 
@@ -149,7 +147,7 @@ theorem lookupVar_withVar (c : Ctx) (nm : String) (v : ℂ) (s : String) :
     (c.withVar nm v).lookupVar s = if nm = s then v else c.lookupVar s := by
   by_cases h : nm = s
   · subst h; simp [Ctx.withVar, Ctx.lookupVar]
-  · have hb : (nm == s) = false := by simpa using! h
+  · have hb : (nm == s) = false := by simpa using h
     simp [Ctx.withVar, Ctx.lookupVar, hb, h]
 
 theorem CtxAgreeOff.withVar {S : List String} {c1 c2 : Ctx} (h : CtxAgreeOff S c1 c2)
@@ -179,11 +177,11 @@ theorem lookupVar_prepend_congr (c1 c2 : Ctx) (pre : List (String × ℂ)) (s : 
     ({ c1 with vars := pre ++ c1.vars } : Ctx).lookupVar s
       = ({ c2 with vars := pre ++ c2.vars } : Ctx).lookupVar s := by
   induction pre with
-  | nil => simpa [Ctx.lookupVar] using! h
+  | nil => simpa [Ctx.lookupVar] using h
   | cons p t ih =>
       cases hp : (p.1 == s) with
       | true => simp [Ctx.lookupVar, hp]
-      | false => simpa [Ctx.lookupVar, hp] using! ih
+      | false => simpa [Ctx.lookupVar, hp] using ih
 
 theorem CtxAgreeOff.prependVars {S : List String} {c1 c2 : Ctx} (h : CtxAgreeOff S c1 c2)
     (pre : List (String × ℂ)) :
@@ -238,7 +236,7 @@ theorem evalF_congr_step (de : DefEnv) (S : List String) (fuel : Nat)
       intro hf c1 c2 h
       simp only [SExpr.varsOf] at hf
       simp only [SExpr.evalF, ihlo hf.appL.appL c1 c2 h, ihhi hf.appL.appR c1 c2 h,
-        ihst hf.appR c1 c2 h, h.regs, h.rbase]
+        ihst hf.appR c1 c2 h, h.regs]
   | iteCmp op l r a b ihl ihr iha ihb =>
       intro hf c1 c2 h
       simp only [SExpr.varsOf] at hf
@@ -324,7 +322,7 @@ theorem evalF_ctx_congr (de : DefEnv) (fuel : Nat) (c1 c2 : Ctx)
     (hv : c1.lookupVar = c2.lookupVar) (ha : c1.arrs = c2.arrs) (hm : c1.amps = c2.amps)
     (hr : c1.regs = c2.regs) (hb : c1.rbase = c2.rbase) (e : SExpr) :
     SExpr.evalF de fuel c1 e = SExpr.evalF de fuel c2 e :=
-  evalF_congr_off de [] (fun p _ => FreshOff.nil _) fuel e (FreshOff.nil _) c1 c2
+  evalF_congr_off de [] (fun _p _ => FreshOff.nil _) fuel e (FreshOff.nil _) c1 c2
     (CtxAgree.mk' hv ha hm hr hb)
 
 end CtxCongr
@@ -389,7 +387,8 @@ theorem asWriter_spec {a : Assertion} {w : Writer}
 
 /-! ### §4a Bands and writers -/
 
-theorem band_wires_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) (b : Band) (hb : FreshOff S b.varsOf) (c1 c2 : Ctx)
+theorem band_wires_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat)
+    (b : Band) (hb : FreshOff S b.varsOf) (c1 c2 : Ctx)
     (h : CtxAgreeOff S c1 c2) : b.wires de fuel c1 = b.wires de fuel c2 := by
   cases b with
   | range sp lo hi =>
@@ -415,7 +414,8 @@ theorem band_wires_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S
       simp only [Band.wires, Ctx.recBase, h.rbase,
         evalF_congr_off de S hde fuel n hb.consR.appL c1 c2 h, hp]
 
-theorem writer_wires_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) : ∀ (w : Writer), FreshOff S w.varsOf → ∀ c1 c2 : Ctx,
+theorem writer_wires_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) :
+    ∀ (w : Writer), FreshOff S w.varsOf → ∀ c1 c2 : Ctx,
     CtxAgreeOff S c1 c2 → Writer.wires de fuel c1 w = Writer.wires de fuel c2 w := by
   intro w
   induction w with
@@ -440,8 +440,8 @@ theorem writer_wires_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de
       simp only [Writer.varsOf] at hw
       simp only [Writer.wires, ihl hw.appL c1 c2 h, ihr hw.appR c1 c2 h]
 
-theorem writer_denote_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) : ∀ (w : Writer), FreshOff S w.varsOf → ∀ c1 c2 : Ctx,
-    CtxAgreeOff S c1 c2 → ∀ f : BasisFn,
+theorem writer_denote_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) :
+    ∀ (w : Writer), FreshOff S w.varsOf → ∀ c1 c2 : Ctx, CtxAgreeOff S c1 c2 → ∀ f : BasisFn,
       Writer.denote de fuel c1 w f = Writer.denote de fuel c2 w f := by
   intro w
   induction w with
@@ -467,7 +467,8 @@ theorem writer_denote_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh d
       simp only [Writer.varsOf] at hw
       simp only [Writer.denote, ihl hw.appL c1 c2 h, ihr hw.appR c1 c2 h]
 
-theorem basisOf_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) : ∀ (w : Writer), FreshOff S w.varsOf → ∀ c1 c2 : Ctx,
+theorem basisOf_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) :
+    ∀ (w : Writer), FreshOff S w.varsOf → ∀ c1 c2 : Ctx,
     CtxAgreeOff S c1 c2 → ∀ f : BasisFn, basisOf de fuel c1 w f = basisOf de fuel c2 w f := by
   intro w
   induction w with
@@ -487,7 +488,8 @@ theorem basisOf_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (
       simp only [Writer.varsOf] at hw
       simp only [basisOf, ihl hw.appL c1 c2 h, ihr hw.appR c1 c2 h]
 
-theorem writer_proj_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) (dim : Nat) : ∀ (w : Writer), FreshOff S w.varsOf → ∀ c1 c2 : Ctx,
+theorem writer_proj_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat)
+    (dim : Nat) : ∀ (w : Writer), FreshOff S w.varsOf → ∀ c1 c2 : Ctx,
     CtxAgreeOff S c1 c2 → Writer.proj de fuel c1 dim w = Writer.proj de fuel c2 dim w := by
   intro w
   induction w with
@@ -515,7 +517,8 @@ theorem writer_proj_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de 
 
 /-! ### §4b Kets -/
 
-theorem ket_wires_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) : ∀ (k : Ket), FreshOff S k.varsOf → ∀ c1 c2 : Ctx,
+theorem ket_wires_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) :
+    ∀ (k : Ket), FreshOff S k.varsOf → ∀ c1 c2 : Ctx,
     CtxAgreeOff S c1 c2 → Ket.wires de fuel c1 k = Ket.wires de fuel c2 k := by
   intro k
   induction k with
@@ -547,8 +550,8 @@ theorem ket_wires_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S)
           = Ket.wires de fuel (c2.withVar v z) kk := fun z => ih hk'.appR _ _ (h.withVar v z)
       simp only [Ket.wires, evalF_congr_off de S hde fuel bd hk'.appL c1 c2 h, hbo]
 
-theorem ket_denote_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) : ∀ (k : Ket), FreshOff S k.varsOf → ∀ c1 c2 : Ctx,
-    CtxAgreeOff S c1 c2 → ∀ f : BasisFn,
+theorem ket_denote_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) :
+    ∀ (k : Ket), FreshOff S k.varsOf → ∀ c1 c2 : Ctx, CtxAgreeOff S c1 c2 → ∀ f : BasisFn,
       Ket.denote de fuel c1 k f = Ket.denote de fuel c2 k f := by
   intro k
   induction k with
@@ -585,36 +588,41 @@ theorem ket_denote_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S
         fun z g => ih hk'.appR _ _ (h.withVar v z) g
       simp only [Ket.denote, evalF_congr_off de S hde fuel bd hk'.appL c1 c2 h, hbo]
 
-theorem ket_toVec_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) (dim : Nat) (k : Ket) (hk : FreshOff S k.varsOf) (c1 c2 : Ctx)
+theorem ket_toVec_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat)
+    (dim : Nat) (k : Ket) (hk : FreshOff S k.varsOf) (c1 c2 : Ctx)
     (h : CtxAgreeOff S c1 c2) : Ket.toVec de fuel c1 dim k = Ket.toVec de fuel c2 dim k := by
   simp only [Ket.toVec, ket_denote_congr de S hde fuel k hk c1 c2 h]
 
-theorem assertion_toVec_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) (dim : Nat) (a : Assertion) (ha : FreshOff S (Assertion.varsOf a))
+theorem assertion_toVec_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat)
+    (dim : Nat) (a : Assertion) (ha : FreshOff S (Assertion.varsOf a))
     (c1 c2 : Ctx) (h : CtxAgreeOff S c1 c2) :
     Assertion.toVec de fuel c1 dim a = Assertion.toVec de fuel c2 dim a :=
   ket_toVec_congr de S hde fuel dim a.ket ha c1 c2 h
 
-theorem assertion_wires_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) (a : Assertion) (ha : FreshOff S (Assertion.varsOf a))
-    (c1 c2 : Ctx) (h : CtxAgreeOff S c1 c2) :
+theorem assertion_wires_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat)
+    (a : Assertion) (ha : FreshOff S (Assertion.varsOf a)) (c1 c2 : Ctx) (h : CtxAgreeOff S c1 c2) :
     Assertion.wires de fuel c1 a = Assertion.wires de fuel c2 a :=
   ket_wires_congr de S hde fuel a.ket ha c1 c2 h
 
 /-! ### §4c The two `specTriple` arms -/
 
-theorem satisfiesKetStab_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) (dim : Nat) (k : Ket) (hk : FreshOff S k.varsOf) (c1 c2 : Ctx)
+theorem satisfiesKetStab_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat)
+    (dim : Nat) (k : Ket) (hk : FreshOff S k.varsOf) (c1 c2 : Ctx)
     (h : CtxAgreeOff S c1 c2) (ρ : DensityMat dim) :
     satisfiesKetStab de fuel c1 dim k ρ ↔ satisfiesKetStab de fuel c2 dim k ρ := by
   simp only [satisfiesKetStab, ket_wires_congr de S hde fuel k hk c1 c2 h,
     ket_toVec_congr de S hde fuel dim k hk c1 c2 h]
 
-theorem satisfiesWriter_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) (dim : Nat) (w : Writer) (hw : FreshOff S w.varsOf) (c1 c2 : Ctx)
+theorem satisfiesWriter_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat)
+    (dim : Nat) (w : Writer) (hw : FreshOff S w.varsOf) (c1 c2 : Ctx)
     (h : CtxAgreeOff S c1 c2) (ρ : DensityMat dim) :
     satisfiesWriter de fuel c1 dim w ρ ↔ satisfiesWriter de fuel c2 dim w ρ := by
   simp only [satisfiesWriter, writer_proj_congr de S hde fuel dim w hw c1 c2 h]
 
 /-! ### §4d `SProp'.holds` and `underBinders` -/
 
-theorem holds_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) : ∀ (p : SProp'), FreshOff S (SProp'.varsOf p) → ∀ c1 c2 : Ctx,
+theorem holds_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) :
+    ∀ (p : SProp'), FreshOff S (SProp'.varsOf p) → ∀ c1 c2 : Ctx,
     CtxAgreeOff S c1 c2 → (SProp'.holds de fuel c1 p ↔ SProp'.holds de fuel c2 p) := by
   intro p
   induction p with
@@ -655,7 +663,8 @@ theorem holds_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fu
         fun g => ih hp.consR _ _ (h.withAmp a g)
       simp only [SProp'.holds, hbo]
 
-theorem underBinders_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) : ∀ (bs : List (String × Option SExpr)), FreshOff S (bindersVarsOf bs) →
+theorem underBinders_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) :
+    ∀ (bs : List (String × Option SExpr)), FreshOff S (bindersVarsOf bs) →
     ∀ (k1 k2 : Ctx → Prop), (∀ d1 d2 : Ctx, CtxAgreeOff S d1 d2 → (k1 d1 ↔ k2 d2)) →
       ∀ c1 c2 : Ctx, CtxAgreeOff S c1 c2 →
         (underBinders de fuel bs c1 k1 ↔ underBinders de fuel bs c2 k2) := by
@@ -680,7 +689,8 @@ theorem underBinders_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de
 
 /-! ### §4e The whole obligation transports -/
 
-theorem specTriple_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat) (b : SpecBlock) (hb : FreshOff S (SpecBlock.varsOf b)) (dim : Nat)
+theorem specTriple_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat)
+    (b : SpecBlock) (hb : FreshOff S (SpecBlock.varsOf b)) (dim : Nat)
     (C : BaseCom dim) (c1 c2 : Ctx) (h : CtxAgreeOff S c1 c2) :
     (specTriple b de fuel c1 dim C ↔ specTriple b de fuel c2 dim C) := by
   simp only [SpecBlock.varsOf] at hb
@@ -690,25 +700,24 @@ theorem specTriple_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S
   refine underBinders_congr de S hde fuel b.binders hb.appL _ _ ?_ c1 c2 h
   intro d1 d2 hd
   cases hpre : b.assumes with
-  | none => simp only [hpre]
+  | none => simp only
   | some pre =>
       cases hpost : b.ensures with
-      | none => simp only [hpre, hpost]
+      | none => simp only
       | some post =>
-          have hpreV : FreshOff S (Assertion.varsOf pre) := by simpa [hpre] using! hass
-          have hpostV : FreshOff S (Assertion.varsOf post) := by simpa [hpost] using! hens
+          have hpreV : FreshOff S (Assertion.varsOf pre) := by simpa [hpre] using hass
+          have hpostV : FreshOff S (Assertion.varsOf post) := by simpa [hpost] using hens
           have hketV : FreshOff S (Ket.varsOf post.ket) := hpostV
-          simp only [hpre, hpost,
-            assertion_toVec_congr de S hde fuel dim pre hpreV d1 d2 hd]
+          simp only [assertion_toVec_congr de S hde fuel dim pre hpreV d1 d2 hd]
           cases hw : Assertion.asWriter post with
           | some w =>
               have hkw : post.ket = Ket.w w := asWriter_spec hw
               have hwv : FreshOff S (Writer.varsOf w) := by
-                rw [hkw] at hketV; simpa [Ket.varsOf] using! hketV
-              simp only [hw]
+                rw [hkw] at hketV; simpa [Ket.varsOf] using hketV
+              simp only
               exact satisfiesWriter_congr de S hde fuel dim w hwv d1 d2 hd _
           | none =>
-              simp only [hw]
+              simp only
               exact satisfiesKetStab_congr de S hde fuel dim post.ket hketV d1 d2 hd _
 
 /-! ### §4f The no-op re-binding corollary, and the `requires` column -/
@@ -762,8 +771,8 @@ with no relation whatever assumed off it.
 The bridge is `lookupVar_off_keys` — a name that is a key of neither context reads as `0` in
 both — which lets `S := (keys c1 ++ keys c2).filter (· ∉ V)` discharge `CtxAgreeOff`.
 
-Promoted here from `FormalRV/Examples/Lookup/SegCohArbCtx.lean` §1, where it was first proved; it mentions no
-corpus block. -/
+Promoted here from `FormalRV/Examples/Lookup/SegCohArbCtx.lean` §1, where it was first proved; it
+mentions no corpus block. -/
 
 /-- a name that is not a key of `c.vars` reads as `0`.  This is what makes §5's `S` finite. -/
 theorem lookupVar_off_keys (c : Ctx) (s : String) (h : s ∉ c.vars.map Prod.fst) :
@@ -776,7 +785,7 @@ theorem lookupVar_off_keys (c : Ctx) (s : String) (h : s ∉ c.vars.map Prod.fst
       have hmem : p ∈ c.vars := List.mem_of_find?_eq_some hf
       have hp1 : p.1 = s := by
         have := List.find?_some hf
-        simpa using! this
+        simpa using this
       exact h (by rw [← hp1]; exact List.mem_map_of_mem hmem)
 
 /-- `V` covers everything the congruence can syntactically look at: the block's own names
@@ -800,7 +809,7 @@ theorem specTriple_of_agreeOn (de : DefEnv) (fuel : Nat) (b : SpecBlock) (V : Li
   have hSnotV : ∀ s ∈ S, s ∉ V := by
     intro s hs
     rw [hS, List.mem_filter] at hs
-    simpa using! hs.2
+    simpa using hs.2
   have hde : DefEnvFresh de S := by
     intro p hp s hs hmem
     exact hSnotV s hs (hdV p hp s hmem)
@@ -812,7 +821,7 @@ theorem specTriple_of_agreeOn (de : DefEnv) (fuel : Nat) (b : SpecBlock) (V : Li
   · exact hv s hV
   · have hk : s ∉ c1.vars.map Prod.fst ++ c2.vars.map Prod.fst := by
       intro hk
-      exact hs (by rw [hS, List.mem_filter]; exact ⟨hk, by simpa using! hV⟩)
+      exact hs (by rw [hS, List.mem_filter]; exact ⟨hk, by simpa using hV⟩)
     rw [lookupVar_off_keys c1 s (fun h => hk (List.mem_append_left _ h)),
         lookupVar_off_keys c2 s (fun h => hk (List.mem_append_right _ h))]
 

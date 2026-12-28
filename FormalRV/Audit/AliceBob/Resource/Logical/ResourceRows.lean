@@ -32,7 +32,6 @@ count of the magic states a compiled schedule consumes, nor a physical estimate.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.AliceBob.ResourceCount
 
@@ -177,7 +176,6 @@ theorem abToffReduce_app_value (F : Nat) (c : Ctx) (DE clE : SExpr) (Dv clv : Na
       (evalF_mul_nat abDefs F c1 _ _ 2 clv (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hcl']))
       (evalF_lit_any _ _ _ _))
 
-set_option maxHeartbeats 1000000 in
 /-- `abToffOnePrime()`: Gidney2025's `toffL1`, `toffL3`, `toffL4` and `toffU3` at the program's
 parameters, and twice `abToffReduce(D, cl)`. -/
 theorem abToffOnePrime_app_value (F : Nat) (c : Ctx) (v : String → Nat) (hu : CtxReads c v)
@@ -239,7 +237,6 @@ theorem abToffOnePrime_app_value (F : Nat) (c : Ctx) (v : String → Nat) (hu : 
       (evalF_add_nat abDefs (F + 4) c1 _ _ _ _
         (evalF_add_nat abDefs (F + 4) c1 _ _ _ _ e1 e2) e3) e4) e5
 
-set_option maxHeartbeats 1000000 in
 /-- `abToffApprox(nP)` at an argument with the value of `P`: `P` primes and Gidney2025's
 `toffTail`. -/
 theorem abToffApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr) (v : String → Nat)
@@ -309,7 +306,6 @@ theorem abUnreduce_resource_is_the_parse :
           .mul (.sub (.var "D") (.var "cl"))
             (.app "cliffU2Step" [.var "cl", .var "cl", .var "modulus"])) ] := rfl
 
-set_option maxHeartbeats 1000000 in
 /-- **The row of `abReduce` holds of its ledger**: all five entries, under the row's own
 `2 ≤ cl`, `cl ≤ D` and `modulus < 2^cl`. -/
 theorem abReduce_R_count_parsed (c : Ctx) (Dv clv mdv : Nat) (hc : ReduceCtx c Dv clv mdv)
@@ -350,7 +346,6 @@ theorem abReduce_R_count_parsed (c : Ctx) (Dv clv mdv : Nat) (hc : ReduceCtx c D
     exact evalF_mul_nat abDefs 64 c _ _ _ _
       (evalF_sub_nat abDefs 64 c _ _ Dv clv hclD (evA 64).1 (evA 64).2) hstep
 
-set_option maxHeartbeats 1000000 in
 /-- **The row of `abUnreduce` holds of its ledger**: all five entries, under the row's own
 `2 ≤ cl`, `cl ≤ D` and `modulus < 2^cl`. -/
 theorem abUnreduce_R_count_parsed (c : Ctx) (Dv clv mdv : Nat) (hc : ReduceCtx c Dv clv mdv)
@@ -578,7 +573,6 @@ theorem alicebob_resource_is_the_parse :
                (.iteCmp CmpOp.le (.lit 3) (.var "gradBits") (.lit 1) (.lit 0)))
       , (ResKey.rot, .max (.lit 0) (.sub (.var "gradBits") (.lit 3))) ] := rfl
 
-set_option maxHeartbeats 1000000 in
 /-- **The row of the program holds of its ledger**: the three entries `toffoli`, `t` and `rot`
 of the parsed `resource` clause, evaluated in the program's `define` table, are the fields of
 `abTopCost`. -/

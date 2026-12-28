@@ -17,8 +17,6 @@ windows (`jcLoopCom`), window `k` of width `qpeW wExp (nA + ehL) k` (`Semiclassi
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
@@ -125,7 +123,7 @@ theorem c_eval_jcProgCom (dim aB xw R0 nA wE nE nF : Nat) (CA CB : BaseCom dim)
 theorem envAt_win (env0 : VarEnv) (aenv : ArrEnv) (v : String → Nat) (he : EnvAt env0 aenv v)
     (k : Nat) : EnvAt (("m", k) :: env0) aenv v := by
   intro s hs hm
-  have hb : ("m" == s) = false := by simpa using! Ne.symm hm
+  have hb : ("m" == s) = false := by simpa using Ne.symm hm
   have h1 : (GExpr.var s).eval (("m", k) :: env0) aenv = (GExpr.var s).eval env0 aenv := by
     simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?,
       hb]
@@ -135,7 +133,7 @@ theorem envAt_win (env0 : VarEnv) (aenv : ArrEnv) (v : String → Nat) (he : Env
 theorem stage_var (env : VarEnv) (aenv : ArrEnv) (v : String → Nat) (he : EnvAt env aenv v)
     (i : Nat) (s : String) (hs : s ≠ "dim") (hm : s ≠ "m") (hi : s ≠ "i") :
     (GExpr.var s).eval (("i", i) :: env) aenv = v s := by
-  have hb : ("i" == s) = false := by simpa using! Ne.symm hi
+  have hb : ("i" == s) = false := by simpa using Ne.symm hi
   have h1 : (GExpr.var s).eval (("i", i) :: env) aenv = (GExpr.var s).eval env aenv := by
     simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?,
       hb]
@@ -180,7 +178,7 @@ theorem prog_lower (dim fuel f0 : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v :
   have e : EnvAt env0 aenv v := fun name hn _ ↦ hargs name hn
   have ev : ∀ s, s ≠ "dim" →
       (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env0)).getD 0 = v s :=
-    fun s hs ↦ by simpa [FormalRV.Symbolic.NExpr.eval] using! hargs s hs
+    fun s hs ↦ by simpa [FormalRV.Symbolic.NExpr.eval] using hargs s hs
   -- the callees
   obtain ⟨CA, hlA, hA⟩ := hcon.cosetA (fuel + 10) env0 venv e
   obtain ⟨CB, hlB, hB, hav⟩ := hcon.cosetB (fuel + 9) env0 venv e
@@ -283,7 +281,7 @@ theorem prog_lower (dim fuel f0 : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v :
             have h1 := stage_var _ aenv v ek i "wExp" (by decide) (by decide) (by decide)
             simp only [FormalRV.Symbolic.NExpr.eval] at h1
             simp [jStart, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv, h1])
-          (by have h1 := ek "wExp" (by decide) (by decide); simpa using! h1),
+          (by have h1 := ek "wExp" (by decide) (by decide); simpa using h1),
         hqF k hk]
   · -- the last window
     rw [show fuel + f0 + 8 = (fuel + f0 + 7) + 1 by rfl, jLast, FormalRV.QParam.elab_seq]

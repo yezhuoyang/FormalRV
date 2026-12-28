@@ -4,12 +4,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Ou
 # Address restored by the A2 step's final cascades
 
 This module shows that the corrected middle of the A2 step keeps the copied address and both control
-windows (`control_before_helper`), so the two final source cascades restore the original address word
-(`address`).
+windows (`control_before_helper`), so the two final source cascades restore the original address
+word (`address`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2AddressRestore
 

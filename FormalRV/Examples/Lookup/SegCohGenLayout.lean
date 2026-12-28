@@ -4,25 +4,23 @@ import FormalRV.Examples.Lookup.SegCohAssemble
 # The segment-coherent lookup row at a general separated layout
 
 This module proves `SegCohAssemble.lkSeg_row_at_a_general_separated_layout`
-(`lkSeg_row_at_a_general_separated_layout_holds`): the `unaryQROMSegCoh` row of `Lookup.prog` holds at any
-separated layout with `posStride = 1`, generic in the depth, the word width, the four band bases, the
-control wire, the table offsets, the record base, the dimension and a Nat-valued table, against the real
-lowering. It works in the general context `gCtx`, proves the record-band inclusion `RecBandSubRest` from
-the separation hypotheses (`recBandSubRest_of_separated`), runs the depth-`d` channel (`g_segChanG_run`) and
-discharges the residual (`gResidual_holds`). The packed-layout rows and the `d = 2` row follow from it
-(`packed_row_via_general_layout`, `FormalRV.Examples.Lookup.SegCohD2Run.unaryQROMSegCoh_row_at_d2`), it is instantiated at a
-gapped layout with a non-constant table (`row_at_a_gapped_layout_and_a_nonconstant_table`), and
-`all_three_rows_at_a_general_separated_layout` gives all three `Lookup.prog` rows, the `lookup` row at
-`base = tOff = 0`.
+(`lkSeg_row_at_a_general_separated_layout_holds`): the `unaryQROMSegCoh` row of `Lookup.prog` holds
+at any separated layout with `posStride = 1`, generic in the depth, the word width, the four band
+bases, the control wire, the table offsets, the record base, the dimension and a Nat-valued table,
+against the real lowering. It works in the general context `gCtx`, proves the record-band inclusion
+`RecBandSubRest` from the separation hypotheses (`recBandSubRest_of_separated`), runs the depth-`d`
+channel (`g_segChanG_run`) and discharges the residual (`gResidual_holds`). The packed-layout rows
+and the `d = 2` row follow from it (`packed_row_via_general_layout`,
+`FormalRV.Examples.Lookup.SegCohD2Run.unaryQROMSegCoh_row_at_d2`), it is instantiated at a gapped
+layout with a non-constant table (`row_at_a_gapped_layout_and_a_nonconstant_table`), and
+`all_three_rows_at_a_general_separated_layout` gives all three `Lookup.prog` rows, the `lookup` row
+at `base = tOff = 0`.
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.unusedSimpArgs false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 800000
 
 namespace FormalRV.Examples.Lookup.SegCohGenLayout
 
@@ -201,10 +199,10 @@ end Wires
 
 /-! ### §2a Target a's lemma, in its inclusion form, as a self-contained `Prop` -/
 
-/-- **The assumed piece.**  `FormalRV.QParamSpec.Basis.satisfiesKetStab_of_branches`'s `hsub` is a membership
-    condition, not the equality `restWires … = recBand cb d`, so this — not the equality — is what
-    the row needs.  §2b proves it outright from the separation hypotheses; it is kept as a named
-    `def` so that a Target A lemma can be substituted for §2b by name. -/
+/-- **The assumed piece.**  `FormalRV.QParamSpec.Basis.satisfiesKetStab_of_branches`'s `hsub` is a
+    membership condition, not the equality `restWires … = recBand cb d`, so this — not the equality
+    — is what the row needs.  §2b proves it outright from the separation hypotheses; it is kept as a
+    named `def` so that a Target A lemma can be substituted for §2b by name. -/
 def RecBandSubRest (d W addrB ancB posB sl ss ct base tOff cb dim : Nat) (tf : ℕ → ℂ) : Prop :=
   ∀ (jy ju : Nat) (g : ℕ → ℂ) (w : Nat), w ∈ recBand cb d →
     w ∈ restWires dim (Ket.wires lkDefs 64
@@ -279,9 +277,11 @@ theorem g_wrapW_basis (e : SExpr) (i : Nat) :
       · rw [writeBits_bandOf_miss posB W _ i _ hpos]
         by_cases hadr : addrB ≤ i ∧ i < addrB + d
         · rw [writeBits_bandOf_hit' addrB d j i hadr]
-          simp only [gBasisAt, ite_eq_right hct, ite_eq_right hanc, ite_eq_right hpos, ite_eq_left hadr]
+          simp only [gBasisAt, ite_eq_right hct, ite_eq_right hanc, ite_eq_right hpos,
+          ite_eq_left hadr]
         · rw [writeBits_bandOf_miss addrB d j i _ hadr]
-          simp only [gBasisAt, ite_eq_right hct, ite_eq_right hanc, ite_eq_right hpos, ite_eq_right hadr]
+          simp only [gBasisAt, ite_eq_right hct, ite_eq_right hanc, ite_eq_right hpos,
+          ite_eq_right hadr]
 
 end Basis
 
@@ -303,7 +303,8 @@ theorem gBasisAt_addr (d W addrB ancB posB ct av pv cv i : Nat)
     (haa : addrB + d ≤ ancB) (hap : ancB + d ≤ posB) (hpc : posB + W ≤ ct) (hi : i < d) :
     gBasisAt d W addrB ancB posB ct av pv cv (addrB + i) = Nat.testBit av i := by
   unfold gBasisAt
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_left (by omega)]
   congr 1
   omega
 

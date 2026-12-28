@@ -3,12 +3,13 @@ import FormalRV.Compile.Lowering.Scoped.Choice.ScopedChoiceSyntax
 /-!
 # Scope-aware recursive lowering walk
 
-This module defines a scope-aware recursive walk through parameter choices, runtime guards and embeddings: the
-derivation `Lowered`, its executable `lower` and `lowerWithScope`, and the outputs `basic`, `guarded` and
-`choice`. Both choice arms retain the entry bindings, and generated names advance through the full tree. The
-retained target program carries the same origin-tagged contexts as its lowering receipt; `Lowered.tree`,
-`Lowered.budget` and `Lowered.Conditions` describe it, and `Lowered.ports`, `Lowered.records`,
-`Lowered.allocated`, `Lowered.imports` and `Lowered.ordered` give its structural facts.
+This module defines a scope-aware recursive walk through parameter choices, runtime guards and
+embeddings: the derivation `Lowered`, its executable `lower` and `lowerWithScope`, and the outputs
+`basic`, `guarded` and `choice`. Both choice arms retain the entry bindings, and generated names
+advance through the full tree. The retained target program carries the same origin-tagged contexts
+as its lowering receipt; `Lowered.tree`, `Lowered.budget` and `Lowered.Conditions` describe it, and
+`Lowered.ports`, `Lowered.records`, `Lowered.allocated`, `Lowered.imports` and `Lowered.ordered`
+give its structural facts.
 -/
 
 namespace FormalRV.Compile.ScopedRecursiveLowering

@@ -34,7 +34,7 @@ private def quoteOperations (root : Name) (operations : List SysOp) : TermElabM 
     remaining := remaining.drop 64
   let mut result := toExpr ([] : List SysOp)
   for chunk in chunks.reverse do
-    result := mkApp3 (mkConst ``List.append [levelZero]) (mkConst ``SysOp) chunk result
+    result := mkApp3 (mkConst ``List.append [Level.zero]) (mkConst ``SysOp) chunk result
   return result
 
 syntax "sys_trace " ident " := " term : command

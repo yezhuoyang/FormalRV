@@ -10,5 +10,6 @@ import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.GenContFractInte
 /-! # FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions
 
     Split into functional sub-files (namespace `FormalRV.SQIRPort`); this umbrella re-exports them.
-    QuantumPrimitives -> NumberTheoryAndContinuedFractions -> ShorStatesAndHeadlineStatements -> QPEPeakAndKhinchinBridge
+    QuantumPrimitives -> NumberTheoryAndContinuedFractions -> ShorStatesAndHeadlineStatements ->
+    QPEPeakAndKhinchinBridge
 -/

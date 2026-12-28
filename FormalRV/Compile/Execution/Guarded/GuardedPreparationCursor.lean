@@ -3,12 +3,12 @@ import FormalRV.Compile.Execution.Preparation.PreparationMatch
 /-!
 # Bookkeeping cursor for a retained runtime guard
 
-This module defines the standalone bookkeeping `Cursor` for a retained runtime guard. The compiler reserves
-an emitted logical band regardless of the branch (`reservation_exact`, `reservation_monotone`,
-`next_band_independent`), while active source ports and records change only on the taken branch
-(`false_preserves_active`, `true_port`, `other_port`, `conditional_record_observation`). This does not add
-guarded quantum execution to the existing simulator; a final observation must use active bindings, not infer
-them from reservation.
+This module defines the standalone bookkeeping `Cursor` for a retained runtime guard. The compiler
+reserves an emitted logical band regardless of the branch (`reservation_exact`,
+`reservation_monotone`, `next_band_independent`), while active source ports and records change only
+on the taken branch (`false_preserves_active`, `true_port`, `other_port`,
+`conditional_record_observation`). This does not add guarded quantum execution to the existing
+simulator; a final observation must use active bindings, not infer them from reservation.
 -/
 
 namespace FormalRV.Compile.GuardedPreparationCursor
@@ -83,7 +83,8 @@ theorem true_matches (c : Cursor) (code : FormalRV.QParamQEC.Syntax.CodeBlock)
 /-- False-branch measurement preserves both the target state and the visible old records. -/
 theorem false_record_observation (c : Cursor) (initial : CReg → Nat → Bool)
     (state : TargetExecution.State α) (reg : CReg) (source : Nat) (pair : TargetExecution.Pair) :
-    observe (c.write false reg source pair).records initial state = observe c.records initial state := rfl
+    observe (c.write false reg source pair).records initial state =
+    observe c.records initial state := rfl
 
 /-- The taken branch uses the same latest-writer law as the published ordinary simulator. -/
 theorem true_record_observation (c : Cursor) (initial : CReg → Nat → Bool)

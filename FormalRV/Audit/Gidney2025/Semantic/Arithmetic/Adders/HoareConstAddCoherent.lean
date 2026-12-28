@@ -13,14 +13,15 @@ import FormalRV.QParamSpec.Hoare.GateAvoids
 /-!
 # The two constant-adder wrappers as coherent rows at their placement
 
-This module proves the rows of `addConstNoCarry` and `conditionalAddPNC`, the arithmetic primitives the
-second loop's step calls at `@ shift(dlogBase)`. Their rows are `∀ base < dim . ∀α .` over a
-spectator-scoped family in absolute coordinates: `base` is the placement, every wire is named (those outside
-the bands as slices of the spectator word `z`), and the `ensures` forgets only the record band. The rows are
-proved from the lowered bodies (`prep ; gidneyAddNoCarry ; prep` at the offset): the preparations are
-basis-permutation gates, the measured adder is the superposition channel `addNoCarry_superposition`, and the
-record mixture commutes with the second preparation (`cEval_mix`). Their callee rows
-(`prepConst`/`prepMaskedP`, `gidneyAddNoCarry`) are not consumed here.
+This module proves the rows of `addConstNoCarry` and `conditionalAddPNC`, the arithmetic primitives
+the second loop's step calls at `@ shift(dlogBase)`. Their rows are `∀ base < dim . ∀α .` over a
+spectator-scoped family in absolute coordinates: `base` is the placement, every wire is named (those
+outside the bands as slices of the spectator word `z`), and the `ensures` forgets only the record
+band. The rows are proved from the lowered bodies (`prep ; gidneyAddNoCarry ; prep` at the offset):
+the preparations are basis-permutation gates, the measured adder is the superposition channel
+`addNoCarry_superposition`, and the record mixture commutes with the second preparation
+(`cEval_mix`). Their callee rows (`prepConst`/`prepMaskedP`, `gidneyAddNoCarry`) are not consumed
+here.
 
 ## Section map
 
@@ -29,12 +30,11 @@ record mixture commutes with the second preparation (`cEval_mix`). Their callee 
 - §3 the channel (`channel`).
 - §4 the family as a density.
 - §5 the row at its placement (`placed`, `placed_row`, `parsed_const_at`, `parsed_masked_at`).
-- §6 the placed row consumed at one label, the cells triple read from the row alone (`cells_of_placed`).
+- §6 the placed row consumed at one label, the cells triple read from the row alone
+  (`cells_of_placed`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareConstAddCoherent
 
@@ -294,7 +294,8 @@ theorem channel_label (masked : Bool) (dim off W cb flag d z s x : Nat)
     intro j hj
     rw [hg1q, ite_eq_right (by omega)]
     unfold labIn
-    rw [ite_eq_left (by omega), ite_eq_left (by omega), show (off + 3 * j + 1 - off) / 3 = j by omega]
+    rw [ite_eq_left (by omega), ite_eq_left (by omega), show (off + 3 * j + 1 - off) / 3 =
+      j by omega]
   set g2 := addAct off (W - 2) g1 with hg2
   have hflagIn : masked = true → labIn masked off W cb flag z s x (off + flag) = s.testBit 0 := by
     intro hm; subst hm
@@ -303,8 +304,8 @@ theorem channel_label (masked : Bool) (dim off W cb flag d z s x : Nat)
   have hflag2 : masked = true → g2 (off + flag) = s.testBit 0 := by
     intro hm
     obtain ⟨hf, hfc⟩ := hfg hm
-    rw [hg2, final_rest off (W - 2) g1 hclean _ (fun j hj ↦ by omega), hg1q, ite_eq_right (by omega),
-      hflagIn hm]
+    rw [hg2, final_rest off (W - 2) g1 hclean _ (fun j hj ↦ by omega), hg1q,
+      ite_eq_right (by omega), hflagIn hm]
   funext q
   rw [prep_apply masked off W d flag (fun hm ↦ (hfg hm).1)]
   unfold labOut
@@ -335,8 +336,8 @@ theorem channel_label (masked : Bool) (dim off W cb flag d z s x : Nat)
         ⟨(q - off) / 3, by omega, by omega⟩
       rw [hg2, final_target_sum off (W - 2) g1 hclean (amount masked s d) x hread htarget j hj]
       unfold labIn
-      rw [ite_eq_left (by omega), ite_eq_left (by omega), show (off + 3 * j + 1 - off) / 3 = j by omega,
-        Nat.testBit_mod_two_pow, Nat.add_comm x]
+      rw [ite_eq_left (by omega), ite_eq_left (by omega), show (off + 3 * j + 1 - off) / 3 =
+        j by omega, Nat.testBit_mod_two_pow, Nat.add_comm x]
       simp [show j < W by omega]
     · -- the carry rail: released
       obtain ⟨j, hj, rfl⟩ : ∃ j, j ≤ W - 2 + 1 ∧ q = off + 3 * j + 2 :=
@@ -416,7 +417,8 @@ theorem channel {ι : Type} (masked : Bool) (dim off W cb d flag : Nat)
   obtain ⟨J, hJ⟩ : ∃ J, W = J + 2 := ⟨W - 2, by omega⟩
   show c_eval (gateCom dim _) (c_eval (addNoCarryComAt dim off W cb)
     (c_eval (gateCom dim _) _)) = _
-  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map dim S α _ _ (prep masked off W d flag) (fun i _ j _ ↦ hpair _ _)]
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map dim S α _ _ (prep masked off W d flag)
+    (fun i _ j _ ↦ hpair _ _)]
   have hadd := addNoCarry_superposition dim off J cb (by omega) (by omega) S α
     (fun i ↦ prep masked off W d flag (labIn masked off W cb flag (z i) (s i) (x i)))
     (fun i hi j hj ↦ by
@@ -425,12 +427,14 @@ theorem channel {ι : Type} (masked : Bool) (dim off W cb d flag : Nat)
     (fun i hi k hk ↦ by
       rw [prep_labIn masked dim off W cb flag d _ _ _ h (hs i hi), ite_eq_right (by omega)]
       unfold labIn
-      rw [ite_eq_right (by omega), ite_eq_right (fun hm ↦ by have := (h.flag_geometry hm.1).2; omega),
+      rw [ite_eq_right (by omega),
+        ite_eq_right (fun hm ↦ by have := (h.flag_geometry hm.1).2; omega),
         ite_eq_left (by omega)])
   rw [show J + 2 = W by omega, show J + 1 = W - 1 by omega, show J = W - 2 by omega] at hadd
   rw [hadd, c_eval_smul, cEval_mix dim _ _ _ _
     (fun w hw ↦ XCov_of_avoids (prep_avoids_records masked dim off W cb flag d h w hw))
-    (FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map dim S α _ _ (prep masked off W d flag) (fun i _ j _ ↦ hpair _ _))]
+    (FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map dim S α _ _ (prep masked off W d flag)
+      (fun i _ j _ ↦ hpair _ _))]
   rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim S α _ _
     (fun i hi ↦ channel_label masked dim off W cb flag d (z i) (s i) (x i) h (hs i hi))]
 
@@ -464,13 +468,13 @@ theorem values_withVar (c : Ctx) (dim off W cb d flag : Nat) (hv : Values c dim 
     (s : String) (h : s ≠ "dim" ∧ s ≠ "W" ∧ s ≠ "cb" ∧ s ≠ "d" ∧ s ≠ "p" ∧ s ≠ "flag" ∧
       s ≠ "base") (a : ℂ) : Values (c.withVar s a) dim off W cb d flag := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
-  exact ⟨by simpa [Ctx.withVar, Ctx.lookupVar, h1, Ne.symm h1] using! hv.hdim,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h2, Ne.symm h2] using! hv.hW,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h3, Ne.symm h3] using! hv.hcb,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h4, Ne.symm h4] using! hv.hd,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h5, Ne.symm h5] using! hv.hp,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h6, Ne.symm h6] using! hv.hflag,
-    by simpa [Ctx.withVar, Ctx.lookupVar, h7, Ne.symm h7] using! hv.hbase⟩
+  exact ⟨by simpa [Ctx.withVar, Ctx.lookupVar, h1, Ne.symm h1] using hv.hdim,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h2, Ne.symm h2] using hv.hW,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h3, Ne.symm h3] using hv.hcb,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h4, Ne.symm h4] using hv.hd,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h5, Ne.symm h5] using hv.hp,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h6, Ne.symm h6] using hv.hflag,
+    by simpa [Ctx.withVar, Ctx.lookupVar, h7, Ne.symm h7] using hv.hbase⟩
 
 theorem contextI_values (masked : Bool) (c : Ctx) (dim off W cb d flag : Nat)
     (hv : Values c dim off W cb d flag) (p : Index) :
@@ -508,7 +512,7 @@ theorem family_vector (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag :
     apply Finset.sum_congr rfl
     intro z _
     have hW : (c.withVar "z" (z : ℂ)).lookupVar "W" = (W : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hW
+      simpa [Ctx.withVar, Ctx.lookupVar] using hv.hW
     rw [sum_toVec _ _ _ _ _ _ _ _
       (valN_pow _ _ _ _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hW))]
     apply Finset.sum_congr rfl
@@ -520,7 +524,7 @@ theorem family_vector (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag :
       · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
       · apply evalF_mul_nat
         · exact valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _)
-            (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hdim))
+            (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hdim))
         · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
     change SExpr.evalF gDefs F _ (.amp "α" (ampIdx false)) • _ = _
     rw [SExpr.evalF, hindex, toN_natCast]
@@ -536,7 +540,7 @@ theorem family_vector (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag :
     apply Finset.sum_congr rfl
     intro s _
     have hW : ((c.withVar "z" (z : ℂ)).withVar "s" (s : ℂ)).lookupVar "W" = (W : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hW
+      simpa [Ctx.withVar, Ctx.lookupVar] using hv.hW
     rw [sum_toVec _ _ _ _ _ _ _ _
       (valN_pow _ _ _ _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hW))]
     apply Finset.sum_congr rfl
@@ -549,7 +553,7 @@ theorem family_vector (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag :
       · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
       · apply evalF_mul_nat
         · exact valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _)
-            (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hdim))
+            (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hdim))
         · apply evalF_add_nat
           · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
           · exact evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
@@ -576,14 +580,15 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)
       ((off + r : Nat) : ℂ) := by
     by_cases hr : r = 0
     · subst hr; simpa using! valN_var gDefs F c "base" off hv.hbase
-    · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase) (evalF_lit_any _ _ _ _)
+    · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase)
+        (evalF_lit_any _ _ _ _)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((off + 3 * W + r : Nat) : ℂ) := by
     have he : SExpr.evalF gDefs F c railEnd = ((off + 3 * W : Nat) : ℂ) :=
       evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase)
         (evalF_mul_nat _ _ _ _ _ 3 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hW))
     by_cases hr : r = 0
-    · subst hr; simpa using! he
+    · subst hr; simpa using he
     · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
   rw [rail, wires_strided_q _ _ _ _ _ _ (off + r) (off + 3 * W + r) 3 hlo hhi
     (evalF_lit_any _ _ _ _) (by decide), show off + 3 * W + r - (off + r) + 3 - 1 = 3 * W + 3 - 1 by
@@ -999,7 +1004,8 @@ theorem source_channel (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag 
       (contextI_values masked c dim off W cb d flag hv p) h p.1 p.2.1 p.2.2
       (contextI_z masked c p) (contextI_x masked c p) (fun hm ↦ by subst hm; exact contextI_s c p)
       hp.1
-  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hin, FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hout]
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hin,
+    FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hout]
   exact channel masked dim off W cb d flag h (indices masked dim W) (amplitude masked c dim)
     (fun p ↦ p.1) (fun p ↦ p.2.1) (fun p ↦ p.2.2) (fun p hp ↦ by
       rw [mem_indices] at hp
@@ -1034,12 +1040,12 @@ theorem values_withBase (c : Ctx) (dim off0 W cb d flag : Nat)
     (hv : Values c dim off0 W cb d flag) (off : Nat) :
     Values (c.withVar "base" (off : ℂ)) dim off W cb d flag := by
   have h := values_withVar c dim off0 W cb d flag hv "base"
-  exact ⟨by simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hdim,
-    by simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hW,
-    by simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hcb,
-    by simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hd,
-    by simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hp,
-    by simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hflag,
+  exact ⟨by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hdim,
+    by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hW,
+    by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hcb,
+    by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hd,
+    by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hp,
+    by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hflag,
     by simp [Ctx.withVar, Ctx.lookupVar]⟩
 
 /-- The row's clause at one amplitude: the parsed `requires`, `assumes` and `ensures` of
@@ -1132,7 +1138,8 @@ theorem requires_of_layout (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d f
   have v3 := evalF_mul_nat gDefs F c (.lit 3) (.var "W") 3 W (evalF_lit_any _ _ _ _) vw
   have vend := evalF_add_nat gDefs F c baseE _ off (3 * W) vbase v3
   have vrec := evalF_add_nat gDefs F c (.var "cb") _ cb (W - 1) vb
-    (valN_sub gDefs F c (.var "W") (.lit 1) W 1 vw (evalF_lit_any _ _ _ _) (by have := h.width; omega))
+    (valN_sub gDefs F c (.var "W") (.lit 1) W 1 vw (evalF_lit_any _ _ _ _)
+    (by have := h.width; omega))
   have vfl := evalF_add_nat gDefs F c baseE (.var "flag") off flag vbase vf
   cases masked
   · exact ⟨holds_le _ _ _ _ _ 2 W (evalF_lit_any _ _ _ _) vw h.width,
@@ -1172,19 +1179,19 @@ theorem encode_injective (masked : Bool) (dim W : Nat) (p q : Index)
   · simp only [encode, Bool.false_eq_true, ite_false] at h hp2 hq2
     have h1 : p.1 = q.1 := by
       have := congrArg (· % 2 ^ dim) h
-      simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using! this
+      simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using this
     rw [h1] at h
     have h2 := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel h)
     exact Prod.ext h1 (Prod.ext (hp2.trans hq2.symm) h2)
   · simp only [encode, ite_true] at h hp2 hq2
     have h1 : p.1 = q.1 := by
       have := congrArg (· % 2 ^ dim) h
-      simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using! this
+      simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using this
     rw [h1] at h
     have h2 := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel h)
     have h3 : p.2.1 = q.2.1 := by
       have := congrArg (· % 2) h2
-      simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp2, Nat.mod_eq_of_lt hq2] using! this
+      simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp2, Nat.mod_eq_of_lt hq2] using this
     rw [h3] at h2
     exact Prod.ext h1 (Prod.ext h3
       (Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 2) (Nat.add_left_cancel h2)))
@@ -1361,7 +1368,8 @@ theorem labOut_rail1 (masked : Bool) (off W cb flag d z s x i : Nat) (hi : i < W
     labOut masked off W cb flag d z s x (off + (3 * i + 1)) =
       ((x + amount masked s d) % 2 ^ W).testBit i := by
   unfold labOut labIn
-  rw [ite_eq_left (by omega), ite_eq_left (by omega), show (off + (3 * i + 1) - off) / 3 = i by omega]
+  rw [ite_eq_left (by omega), ite_eq_left (by omega), show (off + (3 * i + 1) - off) / 3 =
+    i by omega]
 
 theorem labOut_rail2 (masked : Bool) (off W cb flag d z s x i : Nat) (hi : i < W) :
     labOut masked off W cb flag d z s x (off + (3 * i + 2)) = false := by

@@ -5,16 +5,16 @@ import FormalRV.QParamSpecSys.Materialize.Materialize
 
 This module defines an indexed ordering of one exact, already materialized operation list: `select`,
 the `Witness` (with `Witness.ops_perm`, `Witness.position`, `Witness.idEquiv`), the stream predicate
-`RespectsStream` and the reader `read` (`read_order`); the `Controls` namespace checks acceptances and
-refusals. Original IDs survive even when two operations are syntactically identical. A witness selects
-every ID exactly once and requires chronological starts.
+`RespectsStream` and the reader `read` (`read_order`); the `Controls` namespace checks acceptances
+and refusals. Original IDs survive even when two operations are syntactically identical. A witness
+selects every ID exactly once and requires chronological starts.
 
 ## Scope
 
-Neither condition establishes quantum, record, route or lifetime legality; those are separate evidence
-over the selected operations. Callers must justify the predicates supplied to `RespectsStream`, since
-arbitrary stream labels cannot establish independence. No operation, timestamp, duration or resource is
-rewritten.
+Neither condition establishes quantum, record, route or lifetime legality; those are separate
+evidence over the selected operations. Callers must justify the predicates supplied to
+`RespectsStream`, since arbitrary stream labels cannot establish independence. No operation,
+timestamp, duration or resource is rewritten.
 -/
 
 namespace FormalRV.QParamSpecSys.IndexedSchedule
@@ -39,7 +39,7 @@ namespace Witness
 variable {env : String → Nat} {raw : List SysOp}
 
 theorem order_length (w : Witness env raw) : w.order.length = raw.length := by
-  simpa using! w.complete.length_eq
+  simpa using w.complete.length_eq
 
 theorem ids_nodup (w : Witness env raw) : w.order.Nodup :=
   w.complete.nodup_iff.mpr (List.nodup_finRange raw.length)
@@ -50,7 +50,7 @@ theorem id_mem (w : Witness env raw) (originalID : Fin raw.length) :
 
 /-- Exact operations, including their multiplicities, are preserved by selection. -/
 theorem ops_perm (w : Witness env raw) : (select raw w.order).Perm raw := by
-  simpa only [select, List.map_get_finRange] using! w.complete.map raw.get
+  simpa only [select, List.map_get_finRange] using w.complete.map raw.get
 
 theorem operation_count (w : Witness env raw) (test : SysOp → Bool) :
     (select raw w.order).countP test = raw.countP test :=
@@ -149,7 +149,7 @@ theorem indexIds_values {size : Nat} {order : List Nat} {ids : List (Fin size)}
         | none => simp [tail] at converted
         | some tailIds =>
             have equal : ⟨first, bounded⟩ :: tailIds = ids := by
-              simpa [tail] using! converted
+              simpa [tail] using converted
             subst ids
             simp only [List.map_cons]
             rw [ih tail]

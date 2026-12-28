@@ -13,8 +13,6 @@ The outer-loop induction and the complete factoring distribution and error bound
 remain separate obligations; this theorem establishes one actual source cycle.
 -/
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
@@ -100,7 +98,7 @@ theorem beverland_readout_window_elab_lower (dim G : Nat) (aenv : ArrEnv)
     have h := hl k
     rw [beverland_readout_cell_present] at h
     simpa only [beverland_readout_cell_present, Option.getD_some, Option.bind_some,
-      nexpr_eval, Nat.zero_add, Nat.add_assoc] using! h)]
+      nexpr_eval, Nat.zero_add, Nat.add_assoc] using h)]
   congr 2
   · funext k
     simp [nexpr_eval, Nat.add_assoc]
@@ -136,19 +134,19 @@ theorem beverland_cycle_lower (dim G wM : Nat) (aenv : ArrEnv)
   · have h := beverland_reload_lower dim (G + 6 * (5 + wM) + 38) aenv env venv
       eb nA ell m he ha hl hm
     rw [beverland_reload_present] at h ⊢
-    simpa only [Option.getD_some, Option.bind_some, Nat.add_assoc] using! h
+    simpa only [Option.getD_some, Option.bind_some, Nat.add_assoc] using h
   · apply FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_seq
     · have h := beverland_cycle_multiplication_literals
         (G + 6 * (5 + wM) + 39) aenv env vals hv
       rw [beverland_cycle_multiplication_present] at h ⊢
       simp only [Option.map_some, Option.some.injEq, Nat.add_assoc] at h
       dsimp only [Option.getD_some]
-      simpa only [Nat.add_assoc, h] using! hM
+      simpa only [Nat.add_assoc, h] using hM
     · have h := beverland_readout_window_elab_lower dim
         (G + 6 * (5 + wM) + 32) aenv env venv 0
       rw [beverland_readout_window_present] at h ⊢
       simpa only [Option.getD_some, Option.bind_some, Nat.zero_add, he, ha, hl, hm, hR,
-        nexpr_eval, Nat.add_assoc] using! h
+        nexpr_eval, Nat.add_assoc] using h
 
 /-- One complete actual recycled-source iteration, on arbitrary coherent input word
 pairs. The only discarded wires are this multiplication's arithmetic records. Both live
@@ -295,10 +293,10 @@ theorem beverland_cycle_channel
     exact beverland_window_channel dim eb R m nA h hsep hq hh _ _
       (fun t ht ↦ (hrec z x t).trans (hf t ht))
       (fun t ht ↦ (hrec z' y t).trans (hg t ht)) n hn hfit
-      (fun k hk ↦ by simpa only [Nat.add_assoc] using!
-        (hrec z x (m * 5 + k)).trans (by simpa only [Nat.add_assoc] using! hfr k hk))
-      (fun k hk ↦ by simpa only [Nat.add_assoc] using!
-        (hrec z' y (m * 5 + k)).trans (by simpa only [Nat.add_assoc] using! hgr k hk))
+      (fun k hk ↦ by simpa only [Nat.add_assoc] using
+        (hrec z x (m * 5 + k)).trans (by simpa only [Nat.add_assoc] using hfr k hk))
+      (fun k hk ↦ by simpa only [Nat.add_assoc] using
+        (hrec z' y (m * 5 + k)).trans (by simpa only [Nat.add_assoc] using hgr k hk))
 
 #verify_clean beverland_cycle_present
 #verify_clean beverland_cycle_multiplication_present

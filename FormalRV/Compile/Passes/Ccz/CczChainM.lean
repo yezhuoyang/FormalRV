@@ -50,7 +50,8 @@ set_option maxHeartbeats 16000000 in
 index of `cczJ`, each keeping the records below the cursor and viewed as `w · CCZ (view R) CCZ†`,
 `CCZ` diagonal in `Z_a`, `Z_b` and the third factor's word, `Z_c` or (`fuse-toffoli`) `X_c`. -/
 theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
-    (hR : ∀ t, 0 < (πof t).rounds) (hk : 0 < k) {vctx : VContext} {env : Env} (hA : Agrees fams vctx env)
+    (hR : ∀ t, 0 < (πof t).rounds) (hk : 0 < k) {vctx : VContext} {env : Env}
+    (hA : Agrees fams vctx env)
     (cur : Cursors) (blk : Nat) (wd : LTarget → IdxExpr × IdxExpr) {a b c : LFactor}
     {wx wz : Nat} (ha : a.lfam ∈ fams) (hb : b.lfam ∈ fams) (hc : c.lfam ∈ fams)
     (hfree : opsFree [.data a, .data b, .data c] = true) {ya yb yc : Fin lw}
@@ -64,7 +65,8 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
       env.eval (wd t).1 = (πof t).rounds * cksum ck (parentBlocks (env.target t)))
     (hwx0 : 0 < wx) (hwz0 : 0 < wz)
     (hq : QOK M qcallOK env (cczPlanM πof wd a b c cur blk wx wz).1) :
-    ∃ K : Kernel (Fin (2 ^ width)), Layout.KOK M qcall env (cczPlanM πof wd a b c cur blk wx wz).1 K ∧
+    ∃ K : Kernel (Fin (2 ^ width)),
+    Layout.KOK M qcall env (cczPlanM πof wd a b c cur blk wx wz).1 K ∧
       ∀ (Rx : Density lw) (tr ty : Nat → Bool) (tsrc : FormalRV.QParamPPM.CReg → Nat → Bool),
         ∃ F : I9 → TState width,
           mix (K.apply ⟨encoded E Rx, tr, ty, .idle, tsrc⟩) = mix (cczJ.map F) ∧
@@ -95,27 +97,33 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
   set c₅ : Cursors := { c₄ with records := .add c₄.records (.lit wx) } with hc₅
   set c₆ : Cursors := { c₅ with records := .add c₅.records (.lit wx) } with hc₆
   set c₇ : Cursors := { c₆ with records := .add c₆.records (.lit wx) } with hc₇
-  set c₈ := c₇.fused₄M (πof [a, ancillaFactor c₇.logical .z]) (πof [ancillaFactor c₇.logical .x, b]) (wd [a, ancillaFactor c₇.logical .z]).2
-    (wd [ancillaFactor c₇.logical .x, b]).2 wz with hc₈
-  set c₉ := c₈.fused₄M (πof [a, ancillaFactor c₈.logical .z]) (πof [ancillaFactor c₈.logical .x, c]) (wd [a, ancillaFactor c₈.logical .z]).2
-    (wd [ancillaFactor c₈.logical .x, c]).2 wz with hc₉
-  set fbbc := fusedBlockM (πof [b, ancillaFactor c₉.logical .z]) (πof [ancillaFactor c₉.logical .x, c]) b [c] c₉ (blk + 7) (wd [b, ancillaFactor c₉.logical .z]).1
+  set c₈ := c₇.fused₄M (πof [a, ancillaFactor c₇.logical .z]) (πof [ancillaFactor c₇.logical .x, b])
+    (wd [a, ancillaFactor c₇.logical .z]).2 (wd [ancillaFactor c₇.logical .x, b]).2 wz with hc₈
+  set c₉ := c₈.fused₄M (πof [a, ancillaFactor c₈.logical .z]) (πof [ancillaFactor c₈.logical .x, c])
+    (wd [a, ancillaFactor c₈.logical .z]).2 (wd [ancillaFactor c₈.logical .x, c]).2 wz with hc₉
+  set fbbc := fusedBlockM (πof [b, ancillaFactor c₉.logical .z])
+    (πof [ancillaFactor c₉.logical .x, c]) b [c] c₉ (blk + 7)
+    (wd [b, ancillaFactor c₉.logical .z]).1
     (wd [b, ancillaFactor c₉.logical .z]).2 (wd [ancillaFactor c₉.logical .x, c]).1
     (wd [ancillaFactor c₉.logical .x, c]).2 wz with hfbbc
-  set fbac := fusedBlockM (πof [a, ancillaFactor c₈.logical .z]) (πof [ancillaFactor c₈.logical .x, c]) a [c] c₈ (blk + 5) (wd [a, ancillaFactor c₈.logical .z]).1
+  set fbac := fusedBlockM (πof [a, ancillaFactor c₈.logical .z])
+    (πof [ancillaFactor c₈.logical .x, c]) a [c] c₈ (blk + 5)
+    (wd [a, ancillaFactor c₈.logical .z]).1
     (wd [a, ancillaFactor c₈.logical .z]).2 (wd [ancillaFactor c₈.logical .x, c]).1
     (wd [ancillaFactor c₈.logical .x, c]).2 wz with hfbac
-  set fbab := fusedBlockM (πof [a, ancillaFactor c₇.logical .z]) (πof [ancillaFactor c₇.logical .x, b]) a [b] c₇ (blk + 3) (wd [a, ancillaFactor c₇.logical .z]).1
+  set fbab := fusedBlockM (πof [a, ancillaFactor c₇.logical .z])
+    (πof [ancillaFactor c₇.logical .x, b]) a [b] c₇ (blk + 3)
+    (wd [a, ancillaFactor c₇.logical .z]).1
     (wd [a, ancillaFactor c₇.logical .z]).2 (wd [ancillaFactor c₇.logical .x, b]).1
     (wd [ancillaFactor c₇.logical .x, b]).2 wz with hfbab
   have hplan : (cczPlanM πof wd a b c cur blk wx wz).1 = seqList [.stmt (.alloc .logical band),
       .stmt (.magic .cczState (.lit 1) (some band)),
       surgeryBlock ta (c₁.merged (πof ta) ta blk) (.lit (πof ta).rounds) (c₁.syndrome (wd ta).1)
         (c₁.parent (πof ta) (wd ta).1),
-      surgeryBlock tb (c₂.merged (πof tb) tb (blk + 1)) (.lit (πof tb).rounds) (c₂.syndrome (wd tb).1)
-        (c₂.parent (πof tb) (wd tb).1),
-      surgeryBlock tc (c₃.merged (πof tc) tc (blk + 2)) (.lit (πof tc).rounds) (c₃.syndrome (wd tc).1)
-        (c₃.parent (πof tc) (wd tc).1),
+      surgeryBlock tb (c₂.merged (πof tb) tb (blk + 1)) (.lit (πof tb).rounds)
+        (c₂.syndrome (wd tb).1) (c₂.parent (πof tb) (wd tb).1),
+      surgeryBlock tc (c₃.merged (πof tc) tc (blk + 2)) (.lit (πof tc).rounds)
+        (c₃.syndrome (wd tc).1) (c₃.parent (πof tc) (wd tc).1),
       readoutBlock (ancillaFactor (.add cur.logical (.lit 0)) .x) (c₄.readoutBand wx),
       readoutBlock (ancillaFactor (.add cur.logical (.lit 1)) .x) (c₅.readoutBand wx),
       readoutBlock (ancillaFactor (.add cur.logical (.lit 2)) .x) (c₆.readoutBand wx),
@@ -211,12 +219,12 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
   rw [Fusion.product_pair, hZ ya _ hka, hZ xa .z rfl] at hPVa
   rw [Fusion.product_pair, hZ yb _ hkb, hZ xb .z rfl] at hPVb
   rw [Fusion.product_pair, hKw, hZ xc .z rfl] at hPVc
-  obtain ⟨hSa, hmixa⟩ := block_mix E qcall hM hchecks (hR ta) env ta c₁ blk (wd ta).1 (hwidth ta) hPa
-    hPVa hfixa
-  obtain ⟨hSb, hmixb⟩ := block_mix E qcall hM hchecks (hR tb) env tb c₂ (blk + 1) (wd tb).1 (hwidth tb)
-    hPb hPVb hfixb
-  obtain ⟨hSc, hmixc⟩ := block_mix E qcall hM hchecks (hR tc) env tc c₃ (blk + 2) (wd tc).1 (hwidth tc)
-    hPc hPVc hfixc
+  obtain ⟨hSa, hmixa⟩ := block_mix E qcall hM hchecks (hR ta) env ta c₁ blk (wd ta).1
+    (hwidth ta) hPa hPVa hfixa
+  obtain ⟨hSb, hmixb⟩ := block_mix E qcall hM hchecks (hR tb) env tb c₂ (blk + 1) (wd tb).1
+    (hwidth tb) hPb hPVb hfixb
+  obtain ⟨hSc, hmixc⟩ := block_mix E qcall hM hchecks (hR tc) env tc c₃ (blk + 2) (wd tc).1
+    (hwidth tc) hPc hPVc hfixc
   -- the readouts
   obtain ⟨Qa, hQa⟩ := qok_readout hqRx
   obtain ⟨Qb, hQb⟩ := qok_readout hqRy
@@ -228,7 +236,8 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
   obtain ⟨hQVc, -⟩ := E.logical _ [(.x, xc.val)] Qc
     (by simp [groundWords, Env.target, hganc 2 (by norm_num), hxc']) hQc
   rw [hX] at hQVa hQVb hQVc
-  have hwid : ∀ cc : Cursors, env.eval (cc.readoutBand wx).hi - env.eval (cc.readoutBand wx).lo = wx :=
+  have hwid : ∀ cc : Cursors, env.eval (cc.readoutBand wx).hi - env.eval (cc.readoutBand wx).lo =
+    wx :=
     fun cc ↦ by simp only [Cursors.readoutBand, Env.eval_add, Env.eval_lit]; omega
   have hROa := readout_implements qcall env (ancillaFactor (.add cur.logical (.lit 0)) .x)
     (c₄.readoutBand wx) hQa (by rw [hwid]; exact hwx0)
@@ -270,19 +279,22 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
       opsFree (.data p :: [q].map .data) = true := by
     intro p q h1 h2 h3 h4
     simp [opsFree, h1, h2, h3, h4]
-  obtain ⟨Kbc, hxbc, hKbcA, hKbcI, hKbcC, hFBbc⟩ := fusedBlock_mix E qcall qcallOK hM hchecks (hR _) (hR _) hA
+  obtain ⟨Kbc, hxbc, hKbcA, hKbcI, hKbcC, hFBbc⟩ :=
+    fusedBlock_mix E qcall qcallOK hM hchecks (hR _) (hR _) hA
     c₉ (blk + 7) (c := b) (ts := [c]) _ _ _ _ hb (by simp [hc]) (hfree2 hpb hlb hpc hlc) hvb hbd
     (vWordsL_one hvc) (hdw yc _ hcd) (by simp [Ne.symm hbc, Fin.val_ne_iff])
     hkb (by rw [hKw, ← hCw]; exact Fusion.kW_sq hkc yc)
     (by rw [hKw, ← hCw]; exact Fusion.kW_herm hkc yc)
     (hwidth _) (hwidth _) hwz0 hqGbc
-  obtain ⟨Kac, hxac, hKacA, hKacI, hKacC, hFBac⟩ := fusedBlock_mix E qcall qcallOK hM hchecks (hR _) (hR _) hA
+  obtain ⟨Kac, hxac, hKacA, hKacI, hKacC, hFBac⟩ :=
+    fusedBlock_mix E qcall qcallOK hM hchecks (hR _) (hR _) hA
     c₈ (blk + 5) (c := a) (ts := [c]) _ _ _ _ ha (by simp [hc]) (hfree2 hpa hla hpc hlc) hva had
     (vWordsL_one hvc) (hdw yc _ hcd) (by simp [Ne.symm hac, Fin.val_ne_iff])
     hka (by rw [hKw, ← hCw]; exact Fusion.kW_sq hkc yc)
     (by rw [hKw, ← hCw]; exact Fusion.kW_herm hkc yc)
     (hwidth _) (hwidth _) hwz0 hqGac
-  obtain ⟨Kab, hxab, hKabA, hKabI, hKabC, hFBab⟩ := fusedBlock_mix E qcall qcallOK hM hchecks (hR _) (hR _) hA
+  obtain ⟨Kab, hxab, hKabA, hKabI, hKabC, hFBab⟩ :=
+    fusedBlock_mix E qcall qcallOK hM hchecks (hR _) (hR _) hA
     c₇ (blk + 3) (c := a) (ts := [b]) _ _ _ _ ha (by simp [hb]) (hfree2 hpa hla hpb hlb) hva had
     (vWordsL_one hvb) (hdw yb _ hbd) (by simp [Ne.symm hab, Fin.val_ne_iff])
     hka (by rw [hZ yb _ hkb]; exact hsq yb) (by rw [hZ yb _ hkb]; exact hhm yb)
@@ -306,14 +318,15 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
   have k1 : Layout.KOK M qcall env (.stmt (.alloc .logical band)) (Kernel.relabel id) :=
     ⟨implementsOn_stmt_pure M env qcall _ (stmt_alloc M env _ _) _, carries_relabel_id _,
       Kernel.relabel_additive _⟩
-  have k2 : Layout.KOK M qcall env (.stmt (.magic .cczState (.lit 1) (some band))) (Kernel.deliver ch) := by
+  have k2 : Layout.KOK M qcall env (.stmt (.magic .cczState (.lit 1) (some band)))
+    (Kernel.deliver ch) := by
     refine ⟨fun u hu ↦ ?_, fun cf hcf p hp ↦ ?_, Kernel.deliver_additive hadd⟩
     · rw [runBody_stmt, show Stmt.magic .cczState (.lit 1) (some band) = prepStmt .cczState band
         from rfl, stmt_prep env .cczState band hch u hu]
       rfl
     · simp only [Kernel.deliver, List.mem_singleton] at hp; subst hp; exact hcf
-  have kS : ∀ {π' : Protocol} {t : LTarget} {cc : Cursors} {bk : Nat} {P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
-      {wdt : IdxExpr},
+  have kS : ∀ {π' : Protocol} {t : LTarget} {cc : Cursors} {bk : Nat}
+    {P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ} {wdt : IdxExpr},
       (ImplementsOn (fun c ↦ c.seam = .idle)
         (runBody M qcall env (surgeryBlock t (cc.merged π' t bk) (.lit π'.rounds) (cc.syndrome wdt)
           (cc.parent π' wdt)))
@@ -332,7 +345,8 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
     exact ⟨condFrame_implements M qcall env bd t hP, branch_conj_carries env bd _,
       Kernel.branch_additive env bd (Kernel.conjBy_additive _) (Kernel.relabel_additive _)⟩
   have kG : ∀ (bd : Band) (q : Prog) {Kb : Kernel (Fin (2 ^ width))}, Layout.KOK M qcall env q Kb →
-      Layout.KOK M qcall env (.guard [.bits .cRec bd 0] q) (Kernel.branch env bd Kb (Kernel.relabel id)) := by
+      Layout.KOK M qcall env (.guard [.bits .cRec bd 0] q)
+      (Kernel.branch env bd Kb (Kernel.relabel id)) := by
     intro bd q Kb hK
     exact ⟨guard_implements M qcall env bd q hK.1,
       Kernel.branch_carries env bd hK.2.1 (carries_relabel_id _),
@@ -386,8 +400,10 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
     simp only [Env.recAt, Cursors.fused₄M, Cursors.fused₃M, Cursors.fused₂, Cursors.fused₁,
       Cursors.advance, Env.eval_add, Env.eval_lit]
     omega
-  have ho₈ : o₁ + 2 * Ra + 2 * Rb + 2 * Rc + 3 * wx ≤ env.recAt c₈.records := ho₇ ▸ hfused _ _ _ _ _ _
-  have ho₉ : o₁ + 2 * Ra + 2 * Rb + 2 * Rc + 3 * wx ≤ env.recAt c₉.records := le_trans ho₈ (hfused _ _ _ _ _ _)
+  have ho₈ : o₁ + 2 * Ra + 2 * Rb + 2 * Rc + 3 * wx ≤ env.recAt c₈.records :=
+    ho₇ ▸ hfused _ _ _ _ _ _
+  have ho₉ : o₁ + 2 * Ra + 2 * Rb + 2 * Rc + 3 * wx ≤ env.recAt c₉.records :=
+    le_trans ho₈ (hfused _ _ _ _ _ _)
   have hsel : ∀ (π' : Protocol), 0 < π'.rounds → ∀ cc : Cursors,
       env.recAt (cc.selector π').lo = env.recAt cc.records + 2 * π'.rounds - 2 ∧
       env.recAt (cc.selector π').hi = env.recAt cc.records + 2 * π'.rounds := by
@@ -403,10 +419,10 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
       (∀ j, j < n → X j = Y j) → ∀ j, j < n → (if β then G else X) j = Y j := by
     intro n β G X Y h₁ h₂ j hj
     cases β
-    · simpa using! h₂ j hj
+    · simpa using h₂ j hj
     · simp only [ite_true]; rw [h₁ j hj, h₂ j hj]
-  have hfb : ∀ (π₁ π₂ : Protocol) (n : Nat) (cc : Cursors) (r₁ r₂ : IdxExpr) (X Y : Nat → Bool) (a' b' e' : Bool),
-      n ≤ env.recAt cc.records → (∀ j, j < n → X j = Y j) →
+  have hfb : ∀ (π₁ π₂ : Protocol) (n : Nat) (cc : Cursors) (r₁ r₂ : IdxExpr) (X Y : Nat → Bool)
+    (a' b' e' : Bool), n ≤ env.recAt cc.records → (∀ j, j < n → X j = Y j) →
       ∀ j, j < n → fbRecs env π₁ π₂ cc r₁ r₂ wz X a' b' e' j = Y j := by
     intro π₁ π₂ n cc r₁ r₂ X Y a' b' e' hn h j hj
     rw [fbRecs_below env π₁ π₂ cc r₁ r₂ wz X a' b' e' j (by omega), h j hj]
@@ -420,9 +436,12 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
     rw [mergedRecords_below X o m R' j (by omega), h j hj]
   have hR5sel : ∀ (q : ((Unit × Bool) × Bool) × Bool) (r' : Nat → Bool),
       (∀ j, j < o₁ + 2 * Ra + 2 * Rb + 2 * Rc → r' j = R5 q j) →
-      parity r' (env.recAt (c₁.selector (πof ta)).lo) (env.recAt (c₁.selector (πof ta)).hi) = q.1.1.2 ∧
-      parity r' (env.recAt (c₂.selector (πof tb)).lo) (env.recAt (c₂.selector (πof tb)).hi) = q.1.2 ∧
-      parity r' (env.recAt (c₃.selector (πof tc)).lo) (env.recAt (c₃.selector (πof tc)).hi) = q.2 := by
+      parity r' (env.recAt (c₁.selector (πof ta)).lo) (env.recAt (c₁.selector (πof ta)).hi) =
+        q.1.1.2 ∧
+      parity r' (env.recAt (c₂.selector (πof tb)).lo) (env.recAt (c₂.selector (πof tb)).hi) =
+        q.1.2 ∧
+      parity r' (env.recAt (c₃.selector (πof tc)).lo) (env.recAt (c₃.selector (πof tc)).hi) =
+        q.2 := by
     intro q r' h
     obtain ⟨hl₁, hh₁⟩ := hsel (πof ta) (hR ta) c₁
     obtain ⟨hl₂, hh₂⟩ := hsel (πof tb) (hR tb) c₂
@@ -438,7 +457,7 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
         (env.recAt c₂.records) q.1.2 Rb) (fun j hj ↦ ?_)]
       · exact final_pair_parity _ _ q.1.2 Rb (hR tb)
       · rw [h j (by rw [ho₂] at hj; omega), hR5]
-        exact hmr _ (env.recAt c₂.records + 2 * Rb) _ _ _ _ (by rw [ho₃, ho₂]; try omega) (fun _ _ ↦ rfl) j hj
+        exact hmr _ (env.recAt c₂.records + 2 * Rb) _ _ _ _ (by rw [ho₃, ho₂]) (fun _ _ ↦ rfl) j hj
     · rw [hl₃, hh₃, par_keep (r := R5 q) (fun j hj ↦ h j (by rw [ho₃] at hj; omega))]
       exact final_pair_parity _ _ q.2 Rc (hR tc)
   have hro3 : ∀ (X : Nat → Bool) (s₁ s₂ s₃ : Bool),
@@ -460,15 +479,18 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
     · rw [par_keep (r := readoutRecords (readoutRecords X (env.recAt (c₄.readoutBand wx).lo) wx s₁)
         (env.recAt (c₅.readoutBand wx).lo) wx s₂)
         (hro _ _ _ _ _ (by rw [hhi₇, hlo₈]) (fun _ _ ↦ rfl)), hhi₇,
-        show o₁ + 2 * Ra + 2 * Rb + 2 * Rc + 2 * wx = env.recAt (c₅.readoutBand wx).lo + wx by rw [hlo₇]; omega]
+        show o₁ + 2 * Ra + 2 * Rb + 2 * Rc + 2 * wx = env.recAt (c₅.readoutBand wx).lo + wx by
+          rw [hlo₇]; omega]
       exact readoutRecords_parity _ _ wx s₂ hwx0
-    · rw [hhi₈, show o₁ + 2 * Ra + 2 * Rb + 2 * Rc + 3 * wx = env.recAt (c₆.readoutBand wx).lo + wx by
+    · rw [hhi₈, show o₁ + 2 * Ra + 2 * Rb + 2 * Rc + 3 * wx =
+        env.recAt (c₆.readoutBand wx).lo + wx by
         rw [hlo₈]; omega]
       exact readoutRecords_parity _ _ wx s₃ hwx0
   have hro3k : ∀ (n : Nat) (X Y : Nat → Bool) (s₁ s₂ s₃ : Bool), n ≤ o₁ + 2 * Ra + 2 * Rb + 2 * Rc →
       (∀ j, j < n → X j = Y j) → ∀ j, j < n →
       readoutRecords (readoutRecords (readoutRecords X (env.recAt (c₄.readoutBand wx).lo)
-          wx s₁) (env.recAt (c₅.readoutBand wx).lo) wx s₂) (env.recAt (c₆.readoutBand wx).lo) wx s₃ j =
+          wx s₁) (env.recAt (c₅.readoutBand wx).lo) wx s₂) (env.recAt (c₆.readoutBand wx).lo)
+          wx s₃ j =
         Y j := by
     intro n X Y s₁ s₂ s₃ hn h
     exact hro _ _ _ _ _ (by rw [hlo₈]; omega) (hro _ _ _ _ _ (by rw [hlo₇]; omega)
@@ -477,7 +499,8 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
   simp only [← andThen_assoc', Kernel.apply_andThen]
   set ρ₁ : Density lw := prepW lw W3
     (fun p ↦ FormalRV.Compile.PreparationExecution.ket .cczState (bits.symm p)) Rx with hρ₁
-  have h₂ : mix (((Kernel.relabel id).apply (⟨encoded E Rx, tr, ty, .idle, tsrc⟩ : TState width)).flatMap
+  have h₂ : mix (((Kernel.relabel id).apply
+    (⟨encoded E Rx, tr, ty, .idle, tsrc⟩ : TState width)).flatMap
       (Kernel.deliver ch).apply) =
       mix ([()].map fun _ ↦ (⟨encodeDensity E.V ρ₁ ⊗ₖ zeroState, tr, ty, .idle, tsrc⟩ :
         TState width)) := by
@@ -487,8 +510,8 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
       discardAncilla_tensor, zeroState_trace, one_smul, hact]
     rfl
   obtain ⟨f₃, h₃, e₃⟩ := stage_block E (blockKernel_additive M env _ _ _ _ _)
-    (Fusion.zW ya * Fusion.zW xa) (env.recAt c₁.records) (πof ta).rounds hmixa [()] _ h₂ (fun _ ↦ ρ₁)
-    (fun _ ↦ tr) tsrc (fun _ _ ↦ ⟨rfl, rfl, rfl, rfl⟩)
+    (Fusion.zW ya * Fusion.zW xa) (env.recAt c₁.records) (πof ta).rounds hmixa [()] _ h₂
+    (fun _ ↦ ρ₁) (fun _ ↦ tr) tsrc (fun _ _ ↦ ⟨rfl, rfl, rfl, rfl⟩)
   obtain ⟨f₄, h₄, e₄⟩ := stage_block E (blockKernel_additive M env _ _ _ _ _)
     (Fusion.zW yb * Fusion.zW xb) (env.recAt c₂.records) (πof tb).rounds hmixb _ _ h₃ _ _ tsrc e₃
   obtain ⟨f₅, h₅, e₅⟩ := stage_block E (blockKernel_additive M env _ _ _ _ _)
@@ -506,45 +529,60 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
   obtain ⟨f₁₁, h₁₁, e₁₁⟩ := stage_frame E env (c₆.readoutBand wx) Fc Cw hFVc _ _
     h₁₀ _ _
     tsrc e₁₀ csz (fun i _ ↦ (hro3 _ _ _ _).2.2)
-  obtain ⟨f₁₂, h₁₂, e₁₂⟩ := stage_guard E hKbcA env (c₁.selector (πof ta)) _ _ hFBbc _ _ h₁₁ _ _ tsrc e₁₁ cma
+  obtain ⟨f₁₂, h₁₂, e₁₂⟩ :=
+    stage_guard E hKbcA env (c₁.selector (πof ta)) _ _ hFBbc _ _ h₁₁ _ _ tsrc e₁₁ cma
     (fun i _ ↦ (hR5sel i.1.1.1 _ (hro3k _ _ _ _ _ _ le_rfl (fun _ _ ↦ rfl))).1)
   /- The records the guards read lie below every fused block's cursor. -/
   have h6₇ : o₁ + 2 * Ra + 2 * Rb + 2 * Rc ≤ env.recAt c₇.records := by rw [ho₇]; omega
   have h6₈ : o₁ + 2 * Ra + 2 * Rb + 2 * Rc ≤ env.recAt c₈.records := by omega
   have h6₉ : o₁ + 2 * Ra + 2 * Rb + 2 * Rc ≤ env.recAt c₉.records := by omega
-  obtain ⟨f₁₃, h₁₃, e₁₃⟩ := stage_guard E hKacA env (c₂.selector (πof tb)) _ _ hFBac _ _ h₁₂ _ _ tsrc e₁₂
+  obtain ⟨f₁₃, h₁₃, e₁₃⟩ :=
+    stage_guard E hKacA env (c₂.selector (πof tb)) _ _ hFBac _ _ h₁₂ _ _ tsrc e₁₂
     (fun i ↦ cmb i.1)
     (fun i _ ↦ (hR5sel i.1.1.1.1 _ (hite _ _ _ _ _ (hfb _ _ _ c₉ _ _ _ _ _ _ _ h6₉ (fun _ _ ↦ rfl))
       (hro3k _ _ _ _ _ _ le_rfl (fun _ _ ↦ rfl)))).2.1)
-  obtain ⟨f₁₄, h₁₄, e₁₄⟩ := stage_guard E hKabA env (c₃.selector (πof tc)) _ _ hFBab _ _ h₁₃ _ _ tsrc e₁₃
+  obtain ⟨f₁₄, h₁₄, e₁₄⟩ :=
+    stage_guard E hKabA env (c₃.selector (πof tc)) _ _ hFBab _ _ h₁₃ _ _ tsrc e₁₃
     (fun i ↦ cmc i.1.1)
-    (fun i _ ↦ (hR5sel i.1.1.1.1.1 _ (hite _ _ _ _ _ (hfb _ _ _ c₈ _ _ _ _ _ _ _ h6₈ (fun _ _ ↦ rfl))
+    (fun i _ ↦ (hR5sel i.1.1.1.1.1 _
+      (hite _ _ _ _ _ (hfb _ _ _ c₈ _ _ _ _ _ _ _ h6₈ (fun _ _ ↦ rfl))
       (hite _ _ _ _ _ (hfb _ _ _ c₉ _ _ _ _ _ _ _ h6₉ (fun _ _ ↦ rfl))
         (hro3k _ _ _ _ _ _ le_rfl (fun _ _ ↦ rfl))))).2.2)
   obtain ⟨f₁₅, h₁₅, e₁₅⟩ := stage_gframe E env (c₁.selector (πof ta)) (c₂.selector (πof tb)) Hc Cw
     hHVc _ _ h₁₄ _ _ tsrc e₁₄ (fun i ↦ cma i.1.1.1) (fun i ↦ cmb i.1.1.1)
-    (fun i _ ↦ (hR5sel i.1.1.1.1.1.1 _ (hite _ _ _ _ _ (hfb _ _ _ c₇ _ _ _ _ _ _ _ h6₇ (fun _ _ ↦ rfl))
+    (fun i _ ↦ (hR5sel i.1.1.1.1.1.1 _
+      (hite _ _ _ _ _ (hfb _ _ _ c₇ _ _ _ _ _ _ _ h6₇ (fun _ _ ↦ rfl))
       (hite _ _ _ _ _ (hfb _ _ _ c₈ _ _ _ _ _ _ _ h6₈ (fun _ _ ↦ rfl))
         (hite _ _ _ _ _ (hfb _ _ _ c₉ _ _ _ _ _ _ _ h6₉ (fun _ _ ↦ rfl))
-          (hro3k _ _ _ _ _ _ le_rfl (fun _ _ ↦ rfl)))))).1) (fun i _ ↦ (hR5sel i.1.1.1.1.1.1 _ (hite _ _ _ _ _ (hfb _ _ _ c₇ _ _ _ _ _ _ _ h6₇ (fun _ _ ↦ rfl))
+          (hro3k _ _ _ _ _ _ le_rfl (fun _ _ ↦ rfl)))))).1)
+          (fun i _ ↦ (hR5sel i.1.1.1.1.1.1 _
+          (hite _ _ _ _ _ (hfb _ _ _ c₇ _ _ _ _ _ _ _ h6₇ (fun _ _ ↦ rfl))
       (hite _ _ _ _ _ (hfb _ _ _ c₈ _ _ _ _ _ _ _ h6₈ (fun _ _ ↦ rfl))
         (hite _ _ _ _ _ (hfb _ _ _ c₉ _ _ _ _ _ _ _ h6₉ (fun _ _ ↦ rfl))
           (hro3k _ _ _ _ _ _ le_rfl (fun _ _ ↦ rfl)))))).2.1)
-  obtain ⟨f₁₆, h₁₆, e₁₆⟩ := stage_gframe E env (c₁.selector (πof ta)) (c₃.selector (πof tc)) Hb (Fusion.zW yb)
+  obtain ⟨f₁₆, h₁₆, e₁₆⟩ :=
+    stage_gframe E env (c₁.selector (πof ta)) (c₃.selector (πof tc)) Hb (Fusion.zW yb)
     hHVb _ _ h₁₅ _ _ tsrc e₁₅ (fun i ↦ cma i.1.1.1) (fun i ↦ cmc i.1.1.1)
-    (fun i _ ↦ (hR5sel i.1.1.1.1.1.1 _ (hite _ _ _ _ _ (hfb _ _ _ c₇ _ _ _ _ _ _ _ h6₇ (fun _ _ ↦ rfl))
+    (fun i _ ↦ (hR5sel i.1.1.1.1.1.1 _
+      (hite _ _ _ _ _ (hfb _ _ _ c₇ _ _ _ _ _ _ _ h6₇ (fun _ _ ↦ rfl))
       (hite _ _ _ _ _ (hfb _ _ _ c₈ _ _ _ _ _ _ _ h6₈ (fun _ _ ↦ rfl))
         (hite _ _ _ _ _ (hfb _ _ _ c₉ _ _ _ _ _ _ _ h6₉ (fun _ _ ↦ rfl))
-          (hro3k _ _ _ _ _ _ le_rfl (fun _ _ ↦ rfl)))))).1) (fun i _ ↦ (hR5sel i.1.1.1.1.1.1 _ (hite _ _ _ _ _ (hfb _ _ _ c₇ _ _ _ _ _ _ _ h6₇ (fun _ _ ↦ rfl))
+          (hro3k _ _ _ _ _ _ le_rfl (fun _ _ ↦ rfl)))))).1)
+          (fun i _ ↦ (hR5sel i.1.1.1.1.1.1 _
+          (hite _ _ _ _ _ (hfb _ _ _ c₇ _ _ _ _ _ _ _ h6₇ (fun _ _ ↦ rfl))
       (hite _ _ _ _ _ (hfb _ _ _ c₈ _ _ _ _ _ _ _ h6₈ (fun _ _ ↦ rfl))
         (hite _ _ _ _ _ (hfb _ _ _ c₉ _ _ _ _ _ _ _ h6₉ (fun _ _ ↦ rfl))
           (hro3k _ _ _ _ _ _ le_rfl (fun _ _ ↦ rfl)))))).2.2)
-  obtain ⟨f₁₇, h₁₇, e₁₇⟩ := stage_gframe E env (c₂.selector (πof tb)) (c₃.selector (πof tc)) Ha (Fusion.zW ya)
+  obtain ⟨f₁₇, h₁₇, e₁₇⟩ :=
+    stage_gframe E env (c₂.selector (πof tb)) (c₃.selector (πof tc)) Ha (Fusion.zW ya)
     hHVa _ _ h₁₆ _ _ tsrc e₁₆ (fun i ↦ cmb i.1.1.1) (fun i ↦ cmc i.1.1.1)
-    (fun i _ ↦ (hR5sel i.1.1.1.1.1.1 _ (hite _ _ _ _ _ (hfb _ _ _ c₇ _ _ _ _ _ _ _ h6₇ (fun _ _ ↦ rfl))
+    (fun i _ ↦ (hR5sel i.1.1.1.1.1.1 _
+      (hite _ _ _ _ _ (hfb _ _ _ c₇ _ _ _ _ _ _ _ h6₇ (fun _ _ ↦ rfl))
       (hite _ _ _ _ _ (hfb _ _ _ c₈ _ _ _ _ _ _ _ h6₈ (fun _ _ ↦ rfl))
         (hite _ _ _ _ _ (hfb _ _ _ c₉ _ _ _ _ _ _ _ h6₉ (fun _ _ ↦ rfl))
-          (hro3k _ _ _ _ _ _ le_rfl (fun _ _ ↦ rfl)))))).2.1) (fun i _ ↦ (hR5sel i.1.1.1.1.1.1 _ (hite _ _ _ _ _ (hfb _ _ _ c₇ _ _ _ _ _ _ _ h6₇ (fun _ _ ↦ rfl))
+          (hro3k _ _ _ _ _ _ le_rfl (fun _ _ ↦ rfl)))))).2.1)
+          (fun i _ ↦ (hR5sel i.1.1.1.1.1.1 _
+          (hite _ _ _ _ _ (hfb _ _ _ c₇ _ _ _ _ _ _ _ h6₇ (fun _ _ ↦ rfl))
       (hite _ _ _ _ _ (hfb _ _ _ c₈ _ _ _ _ _ _ _ h6₈ (fun _ _ ↦ rfl))
         (hite _ _ _ _ _ (hfb _ _ _ c₉ _ _ _ _ _ _ _ h6₉ (fun _ _ ↦ rfl))
           (hro3k _ _ _ _ _ _ le_rfl (fun _ _ ↦ rfl)))))).2.2)
@@ -577,7 +615,8 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
       simp only [Cursors.fused₄M, Cursors.fused₃M, Cursors.fused₂, Cursors.fused₁, Cursors.advance,
         Env.eval_add, Env.eval_lit]
     have hl7 : env.frame.logical + env.eval c₇.logical = b₀ + 3 := by
-      simp only [hc₇, hc₆, hc₅, hc₄, hc₃, hc₂, hc₁, Cursors.advance, Env.eval_add, Env.eval_lit, hb₀]
+      simp only [hc₇, hc₆, hc₅, hc₄, hc₃, hc₂, hc₁, Cursors.advance, Env.eval_add,
+        Env.eval_lit, hb₀]
       omega
     have hl8 : env.frame.logical + env.eval c₈.logical = b₀ + 4 := by
       rw [hc₈, hlog]; omega

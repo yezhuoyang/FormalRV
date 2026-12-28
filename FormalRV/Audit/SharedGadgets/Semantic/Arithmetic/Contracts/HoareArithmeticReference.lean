@@ -12,11 +12,11 @@ import FormalRV.QParamSpec.Basis.Readout.IQFTLadder
 # The arithmetic reference is the ideal IQFT input
 
 This module identifies the arithmetic reference exactly with the already proved ideal IQFT input:
-`arithmetic_reference_eq_cosetKet` shows that the final arithmetic reference is the two-coset input of the
-parsed IQFT/readout theorem, with the actual register parity and physical exponent-bit order, and
-`logicalResidue_packed` that its natural residue is the value of the signed modular label the Fourier input
-uses. The proof reindexes the actual packed exponent word and both coset seeds (`packedInputEquiv`); it
-assumes no equality or distribution of output states.
+`arithmetic_reference_eq_cosetKet` shows that the final arithmetic reference is the two-coset input
+of the parsed IQFT/readout theorem, with the actual register parity and physical exponent-bit order,
+and `logicalResidue_packed` that its natural residue is the value of the signed modular label the
+Fourier input uses. The proof reindexes the actual packed exponent word and both coset seeds
+(`packedInputEquiv`); it assumes no equality or distribution of output states.
 -/
 
 set_option autoImplicit false
@@ -70,10 +70,10 @@ theorem logicalResidue_packed (g gInv p q we na nb mults a b : Nat)
         (ZMod (p * q))ˣ) : ZMod (p * q)).val := by
   obtain ⟨hl, hr, hc⟩ := source_window_counts we na nb mults hwe hmod hsize
   have h := packed_register_product_signed g gInv p q we (na / we) (mults - na / we)
-    a b hp hq hpq hg hInv hwe (by simpa only [hl] using! ha) (by simpa only [hr] using! hb)
+    a b hp hq hpq hg hInv hwe (by simpa only [hl] using ha) (by simpa only [hr] using hb)
   rw [hl, hr, hc] at h
   have hv := congrArg (fun z : ZMod (p * q) ↦ z.val) h
-  simpa only [ZMod.val_natCast, Nat.mod_mod, logicalResidue] using! hv
+  simpa only [ZMod.val_natCast, Nat.mod_mod, logicalResidue] using hv
 
 /-- Move the already defined whole exponent-band write past both data writes,
 then split it into the two reversed exponent registers used by IQFT. -/
@@ -110,7 +110,7 @@ theorem ideal_family_ordered_ket (dim bits cm N g gInv we nA mults pb wb EW expB
   · have hm' : mults % 2 = 1 := by omega
     have hnext : (mults + 1) % 2 = 0 := by omega
     simpa only [idealFamily, activeBase, hm', hnext, Nat.zero_mul, Nat.one_mul,
-      Nat.add_zero, Nat.add_sub_of_le horder, decide_true, ↓reduceIte] using!
+      Nat.add_zero, Nat.add_sub_of_le horder, decide_true, ↓reduceIte] using
       two_coset_roles_ket dim bits cm N wb pb EW expBits bg
         (fun e ↦ logicalResidue N g gInv we nA mults mults e.val) (fun _ ↦ 0) (Or.inr hsep) c
 
@@ -123,7 +123,7 @@ private theorem uniform_coset_sum_order (dim cm na nb : Nat) (C H : ℂ)
   calc
     _ = ∑ ij : Fin (2 ^ cm) × Fin (2 ^ cm),
         ∑ a : Fin (2 ^ na), ∑ b : Fin (2 ^ nb), (C * H) • F a.val b.val ij.1 ij.2 := by
-      simpa only [Fintype.sum_prod_type] using!
+      simpa only [Fintype.sum_prod_type] using
         Fintype.sum_equiv (Equiv.prodComm (Fin (2 ^ na) × Fin (2 ^ nb))
           (Fin (2 ^ cm) × Fin (2 ^ cm)))
           (fun abij ↦ (C * H) • F abij.1.1.val abij.1.2.val abij.2.1 abij.2.2)
@@ -206,7 +206,7 @@ theorem arithmetic_reference_eq_cosetKet
         (revN (ℓ + m) a.val) (revN ℓ b.val) bg (by omega) hbefore (revN_lt _ _)
     _ = _ := by
       have hdegree : (ℓ + m) + ℓ = 2 * ℓ + m := by omega
-      simpa only [c, hdegree, basis, residue, idealCosetKet] using!
+      simpa only [c, hdegree, basis, residue, idealCosetKet] using
         uniform_coset_sum_order dim cm (ℓ + m) ℓ (1 / (2 ^ cm : Nat) : ℂ)
           ((Real.sqrt 2 / 2 : ℂ) ^ (2 * ℓ + m))
           (fun a b i j ↦ f_to_vec dim (basis a b i j))

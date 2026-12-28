@@ -3,10 +3,10 @@ import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringSequence
 /-!
 # Source data bounds of local lowering
 
-This module derives source data bounds for accepted local lowering from the source operands: `operands` lists
-them and `DataWithin` bounds them by the data width, with `leaf_data`, `single_data` and `source_data` for
-accepted leaves and programs. The target output cannot erase an out-of-bounds data operand to make this check
-pass.
+This module derives source data bounds for accepted local lowering from the source operands:
+`operands` lists them and `DataWithin` bounds them by the data width, with `leaf_data`,
+`single_data` and `source_data` for accepted leaves and programs. The target output cannot erase an
+out-of-bounds data operand to make this check pass.
 -/
 
 namespace FormalRV.Compile.LocalLowering

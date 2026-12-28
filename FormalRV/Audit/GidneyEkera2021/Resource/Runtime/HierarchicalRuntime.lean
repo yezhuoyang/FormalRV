@@ -19,11 +19,14 @@ namespace FormalRV.Audit.GidneyEkera2021.HierarchicalRuntime
 
 open FormalRV.Resource.Runtime
 
-runtime_services progServices from "FormalRV/Audit/GidneyEkera2021/Resource/Runtime/GE2021.prog.services"
+runtime_services progServices
+  from "FormalRV/Audit/GidneyEkera2021/Resource/Runtime/GE2021.prog.services"
 runtime_bound progBound from "FormalRV/Audit/GidneyEkera2021/Resource/Runtime/GE2021.prog.runtime"
-runtime_services qppmServices from "FormalRV/Audit/GidneyEkera2021/Resource/Runtime/GE2021.qppm.services"
+runtime_services qppmServices
+  from "FormalRV/Audit/GidneyEkera2021/Resource/Runtime/GE2021.qppm.services"
 runtime_bound qppmBound from "FormalRV/Audit/GidneyEkera2021/Resource/Runtime/GE2021.qppm.runtime"
-runtime_services qecServices from "FormalRV/Audit/GidneyEkera2021/Resource/Runtime/GE2021.qec.services"
+runtime_services qecServices
+  from "FormalRV/Audit/GidneyEkera2021/Resource/Runtime/GE2021.qec.services"
 runtime_bound qecBound from "FormalRV/Audit/GidneyEkera2021/Resource/Runtime/GE2021.qec.runtime"
 
 /-- Full QParam program: 500-ns ticks; a carry Toffoli takes 10 us, a lookup Toffoli 13.5 us;

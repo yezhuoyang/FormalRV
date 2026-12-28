@@ -5,10 +5,10 @@ import FormalRV.PPM.Magic.MagicStateTeleport
 
 This module computes all four measurement branches of the `quarterRot` gadget run against a `|Y+⟩`
 ancilla, at the single-qubit `Z` axis (`quarterRot_00` through `quarterRot_11`) and at the `X` axis
-(`quarterRotX_00` through `quarterRotX_11`). `quarterRot_realises_S` and `quarterRotX_realises_SX` show
-that the data qubit ends in the rotated state on every branch once the correction is applied, and the
-Born weights of the branches are given by `quarterRot_born_weights`. A final section derives the general
-axis by hand; `QuarterRotGeneral` proves it.
+(`quarterRotX_00` through `quarterRotX_11`). `quarterRot_realises_S` and `quarterRotX_realises_SX`
+show that the data qubit ends in the rotated state on every branch once the correction is applied,
+and the Born weights of the branches are given by `quarterRot_born_weights`. A final section derives
+the general axis by hand; `QuarterRotGeneral` proves it.
 
 `QuarterRotAlgebra` shows that the two independent `when`s compose to the parity correction
 `.correct [c, c+1] P`, which is pure algebra; this module shows why that parity is the right
@@ -165,7 +165,7 @@ theorem quarterRot_born_weights :
   ∧ ‖(I/2 : ℂ)‖ = 1/2
   ∧ ‖(-(I/2) : ℂ)‖ = 1/2
   ∧ (1/2 : ℝ)^2 + (1/2 : ℝ)^2 + (1/2 : ℝ)^2 + (1/2 : ℝ)^2 = 1 := by
-  refine ⟨?_, ?_, ?_, by norm_num⟩ <;> simp <;> norm_num
+  refine ⟨?_, ?_, ?_, by norm_num⟩ <;> simp
 
 /-- **And the correction is load-bearing.**  Without it the `m₀ = 0, m₁ = 1` branch does not
 land on `S|ψ⟩ ⊗ |−⟩` — `Zhigh` is what moves it there.  Compare with `quarterRot_01`: the two

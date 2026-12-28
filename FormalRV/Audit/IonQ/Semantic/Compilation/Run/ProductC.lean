@@ -17,7 +17,6 @@ fall off the top are collected and added back (`iqHsCompute`, `iqGCompute`, `iqL
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -90,7 +89,6 @@ theorem cdigRec_absorb {sg n kap del d cb p tB : Nat} {a a' : Nat → Bool} {R :
         tB + n ≤ cb + 2 * kap + (n - d) + del - 2 := by omega
     rw [seg_comm h1, seg_comm h2, seg_comm h3, seg_idem]
 
-set_option maxHeartbeats 2000000 in
 /-- **`iqAddCDigit(n, kap, del, K, sg, d, sB, tB, cB, zB, cb)` on words**, called on the caller's
 wires: the low `n − d` bits of `X` on `[sB, sB + n − d)` are added into the target's top
 `n − d` bits by the wrap addition when `sg = 0`, and subtracted by the wrap subtraction
@@ -132,7 +130,8 @@ theorem addCDigit_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List G
     exact lay
   unfold SRel
   by_cases h0 : sg = 0
-  · rw [ite_eq_left (by simp [h0]), cdigLive, cdigCnt, cdigBad, cdigVal, cdigRec, cdigLen, ite_eq_left h0,
+  · rw [ite_eq_left (by simp [h0]), cdigLive, cdigCnt, cdigBad, cdigVal, cdigRec, cdigLen,
+      ite_eq_left h0,
       ite_eq_left h0, ite_eq_left h0, ite_eq_left h0, ite_eq_left h0, ite_eq_left h0]
     refine (wrapAdd_run ae dim tape (dp + 1) _ (fun u ↦ u) _ _ (n - d) kap del K sB d tB cB zB
       cb ?_ ?_ hkap hkw hdel hdw (layS.wrap hcw hzw (Nat.le_refl _) (by omega)) X T s hs hX
@@ -142,7 +141,8 @@ theorem addCDigit_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List G
     · exact fun u ↦ idxVar_eval ae u _
     · rw [show d + (n - d) = n by omega]
       exact seg_comm (by omega)
-  · rw [ite_eq_right (by simp [h0]), cdigLive, cdigCnt, cdigBad, cdigVal, cdigRec, cdigLen, ite_eq_right h0,
+  · rw [ite_eq_right (by simp [h0]), cdigLive, cdigCnt, cdigBad, cdigVal, cdigRec, cdigLen,
+      ite_eq_right h0,
       ite_eq_right h0, ite_eq_right h0, ite_eq_right h0, ite_eq_right h0, ite_eq_right h0]
     refine (wrapSub_run ae dim tape dp _ (fun u ↦ u) _ _ kap del K (n - d) d sB tB cB zB cb cw
       zw ?_ ?_ hkap hkw hdel hdw hcw hzw layS X T s hs hX (fun i hi ↦ hT i (by omega)) hC hZ
@@ -255,7 +255,6 @@ theorem cdigsRec_recT (sg t : Nat → Nat) (n kap del cb lo stride p : Nat) (hka
           (cdigsPos sg t n kap del p k) (cdigsRec tape sg t n kap del cb lo stride p k R))
       exact RecT.comp h1 h2
 
-set_option maxHeartbeats 1000000 in
 /-- **Digit `k` of a chain**, from the word the first `k` digits leave. -/
 theorem addCDigit_step (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
     (n kap del K sB tB cB zB cb cw zw ns tot lo stride p0 slot : Nat) (sg t : Nat → Nat) (k : Nat)
@@ -349,7 +348,6 @@ def cdigs5Bad (sg t : Nat → Nat) (n kap del K X T p : Nat) : Bool :=
           (cdigBad tape (sg 4) n kap del K (t 4) X (cdigsVal sg t n kap K X 4 T)
             (cdigsPos sg t n kap del p 4)))))
 
-set_option maxHeartbeats 2000000 in
 /-- **Five wrap digits one after the other**, from a word whose target holds `T` over `R0`: a
 signed run to the word with the target `cdigsVal … 5 T` over the five digits' records. -/
 theorem addCDigits5_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (a0 a1 a2 a3 a4 : List GExpr)

@@ -7,11 +7,11 @@ import FormalRV.QParamSpecSys.CallMemory.LocalCallContract
 # Source-bound service and private-memory admission
 
 This module admits service profiles and opaque private-memory frames against the source. The same
-traversal (`compile`, `compileUsing`) keeps every call and loop trip, binds local proofs to canonical
-operations through the `Registry` (`Registry.localProof`, `Registry.localProof_eq`), and checks parent
-reservations without using child idle gaps. `certify` and `certifyBlock` produce the `Certificate`, with
-`Certificate.services_fit`, `Certificate.machine_check` and `Certificate.memory_prefix`. Physical
-lifetime and protocol certificates stay shared.
+traversal (`compile`, `compileUsing`) keeps every call and loop trip, binds local proofs to
+canonical operations through the `Registry` (`Registry.localProof`, `Registry.localProof_eq`), and
+checks parent reservations without using child idle gaps. `certify` and `certifyBlock` produce the
+`Certificate`, with `Certificate.services_fit`, `Certificate.machine_check` and
+`Certificate.memory_prefix`. Physical lifetime and protocol certificates stay shared.
 -/
 namespace FormalRV.QParamSpecSys.SourceServices
 open FormalRV.System.SysProg FormalRV.QEC.Parametric FormalRV.QParamSys.Parser
@@ -86,7 +86,7 @@ theorem Registry.primitive_actions {timing : SysParams} {globals : Bindings}
       cases entry with
       | primitive op actual =>
           have rest := ih primitive
-          simp [List.flatMap_cons, actual, List.map_append, ← rest]
+          simp [List.flatMap_cons, actual, ← rest]
       | call =>
           change false = true at primitive
           contradiction
@@ -211,16 +211,16 @@ theorem Layout.expands {timing : SysParams} {gadgets : List SysGadget}
         Materialize.Trips gadgets globals locals active offset binder first step body indices
           (groups.flatMap CertifiedGroup.ops)) with
   | skip => exact .skip
-  | op closed actual => simpa [actual] using! Expands.op closed
-  | seq _ _ first second => simpa only [List.flatMap_append] using! Expands.seq first second
+  | op closed actual => simpa [actual] using Expands.op closed
+  | seq _ _ first second => simpa only [List.flatMap_append] using Expands.seq first second
   | loop closed trips ih => exact .loop closed ih
   | call fresh found closed body named start finish exactOps childReservations
       storage memory memoryBound physicalBound memoryReturns ih =>
-    simpa only [List.flatMap_cons, List.flatMap_nil, List.append_nil, exactOps] using!
+    simpa only [List.flatMap_cons, List.flatMap_nil, List.append_nil, exactOps] using
       Expands.call fresh found closed ih
   | nil => exact .nil
   | cons _ _ first second =>
-    simpa only [List.flatMap_append] using! Materialize.Trips.cons first second
+    simpa only [List.flatMap_append] using Materialize.Trips.cons first second
 
 structure Block (timing : SysParams) (gadgets : List SysGadget) (globals : Bindings)
     (fields : List (String × Nat)) (extra : Axis → SysOp → Nat)

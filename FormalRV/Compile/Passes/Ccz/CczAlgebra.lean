@@ -371,9 +371,6 @@ theorem tAmp_norm (a b : Bool) : tAmp a b * star (tAmp a b) = 1 / 4 := by
   cases a <;> cases b <;> simp [tAmp] <;> ring_nf
   all_goals first
     | (rw [show ω * (starRingEnd ℂ) ω = 1 from hω]; norm_num)
-    | (rw [mul_comm, show ω * (starRingEnd ℂ) ω = 1 from hω]; norm_num)
-    | (simp [show ω * (starRingEnd ℂ) ω = 1 from hω]; norm_num)
-    | norm_num
 
 /-- **The `|T⟩` injection on densities**: preparing `|T⟩` on the port `y`, the two measurements
 and the frame, then resetting the dead port, is `¼ · Q (reset ρ) Q†` with
@@ -631,7 +628,8 @@ theorem insertOp_ones {k : Nat} {W : Fin k → Fin n} (hW : Function.Injective W
 /-- The `|CCZ⟩` ket: `(-1)^(p₀ p₁ p₂) / √8`. -/
 theorem ket_ccz (p : Bits 3) :
     ket .cczState (bits.symm p) =
-      cczPhase (decide (p 0 = 1)) (decide (p 1 = 1)) (decide (p 2 = 1)) * ((Real.sqrt 8 : ℂ))⁻¹ := by
+      cczPhase (decide (p 0 = 1)) (decide (p 1 = 1)) (decide (p 2 = 1)) *
+      ((Real.sqrt 8 : ℂ))⁻¹ := by
   show (if ((bits.symm p : Fin (2 ^ 3)) : Nat) = 7 then -1 else 1) / (Real.sqrt 8 : ℂ) = _
   rw [bits_symm_val, Fin.sum_univ_three]
   generalize p 0 = a
@@ -682,7 +680,7 @@ theorem zcopy_ccz (ma mb mc : Bool) :
   funext i
   rcases ha : bitOf i a <;> rcases hb : bitOf i b <;> rcases hc : bitOf i c <;>
     rcases hx : bitOf i x <;> rcases hy : bitOf i y <;> rcases hz : bitOf i z <;>
-    cases ma <;> cases mb <;> cases mc <;> simp [sgn, cczPhase] <;> norm_num
+    cases ma <;> cases mb <;> cases mc <;> simp [sgn, cczPhase]
 
 /-- The `X` readout of an ancilla wire. -/
 noncomputable abbrev xR (w : Fin n) (s : Bool) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
@@ -741,7 +739,7 @@ theorem three_readouts (hax : a ≠ x) (hay : a ≠ y) (haz : a ≠ z) (hbx : b 
     intro d w m s hdw
     have := copy_readout (n := n) w (P := zW d) (Fusion.wireOp_pauliZ_sq d)
       (offWire_wireOp hdw _) m s
-    simpa only [kap, zIf, xD] using! this
+    simpa only [kap, zIf, xD] using this
   -- step 1: the surgeries past each other and past the other copies' columns
   rw [← Matrix.mul_assoc (zzR b y mb) (zzR a x ma), zzR_comm b y a x,
     Matrix.mul_assoc (zzR a x ma) (zzR b y mb),

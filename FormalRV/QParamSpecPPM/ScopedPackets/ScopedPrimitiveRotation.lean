@@ -5,10 +5,10 @@ import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRelocation
 /-!
 # Local production certificates after resource scoping
 
-This module gives local production certificates after actual resource scoping. Syntax scoping (`output`,
-`nextBase`, `nextMap`, `preparationCount`, `inline`) and physical allocation (`allocated`) are proved
-separately and joined in `certified`. The chosen model site is related to the fresh scoping base only by
-its evaluated address.
+This module gives local production certificates after actual resource scoping. Syntax scoping
+(`output`, `nextBase`, `nextMap`, `preparationCount`, `inline`) and physical allocation
+(`allocated`) are proved separately and joined in `certified`. The chosen model site is related to
+the fresh scoping base only by its evaluated address.
 -/
 
 set_option autoImplicit false
@@ -66,11 +66,11 @@ theorem inline (gs : PPMGadgetEnv) (fuel : Nat) (base rawSite : GExpr) (am : AMa
   · simp only [rotToPPM, hc, ite_true, show r.exp.eval [] [] = 0 from hd,
       output, nextBase, nextMap, hd, inlineAt, Option.pure_def]
   · simpa only [rotToPPM, hc, ite_true, show r.exp.eval [] [] = 1 from hd,
-      output, nextBase, nextMap, hd] using! frame_inline gs (fuel + 15) base am r.axis hq
+      output, nextBase, nextMap, hd] using frame_inline gs (fuel + 15) base am r.axis hq
   · simpa only [rotToPPM, hc, ite_true, show r.exp.eval [] [] = 2 from hd,
-      output, nextBase, nextMap, hd] using! quarter_inline gs fuel base rawSite am 0 1 r hq
+      output, nextBase, nextMap, hd] using quarter_inline gs fuel base rawSite am 0 1 r hq
   · simpa only [rotToPPM, hc, ite_true, show r.exp.eval [] [] = 3 from hd,
-      output, nextBase, nextMap, hd] using! injection_inline gs fuel base rawSite
+      output, nextBase, nextMap, hd] using injection_inline gs fuel base rawSite
         (.add rawSite (.lit 1)) (.add rawSite (.lit 2)) am r hq
 
 /-- The allocation model uses only the actual fresh physical site. The third
@@ -84,18 +84,18 @@ theorem allocated (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv)
   have hd : PrimitiveRotation.depth r = 0 ∨ PrimitiveRotation.depth r = 1 ∨
       PrimitiveRotation.depth r = 2 ∨ PrimitiveRotation.depth r = 3 := by omega
   rcases hd with hd | hd | hd | hd
-  · simpa only [output, PrimitiveRotation.command, PrimitiveRotation.after, hd] using!
+  · simpa only [output, PrimitiveRotation.command, PrimitiveRotation.after, hd] using
       AllocatedAs.nop cfg st ae dim env
   · have ha := GenericFrameCapsule.depth_one_allocated cfg st ae dim env site r hc hd
     simpa only [output, PrimitiveRotation.command, PrimitiveRotation.after, hd,
-      rotToPPM, hc, ite_true, show r.exp.eval [] [] = 1 from hd] using! ha
+      rotToPPM, hc, ite_true, show r.exp.eval [] [] = 1 from hd] using ha
   · have ha := GenericRotationAllocation.quarter_signed_allocated cfg st ae dim env base 0 1 r
       (by decide)
     have hq := PrimitiveRelocation.quarter cfg cfg st st ae ae dim env env base site r r
       rfl rfl (by rw [hbase]) rfl rfl
     have hh := ha.congr (fun ρ ↦ congrArg (fun C : BaseCom dim ↦ c_eval C ρ) hq.symm)
     simpa only [output, PrimitiveRotation.command, PrimitiveRotation.after, hd,
-      GenericQuarterCapsule.signedQuarter] using! hh
+      GenericQuarterCapsule.signedQuarter] using hh
   · have ha := GenericTAllocation.injection_allocated cfg st ae dim env base (next base)
       (next (next base)) r
     have hh := ha.congr (fun ρ ↦ (PrimitiveRelocation.injection cfg cfg st st ae ae dim env env
@@ -103,7 +103,7 @@ theorem allocated (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv)
       r r rfl rfl (by rw [hbase])
       (by simp only [next_eval, nexpr_eval, hbase])
       (fun _ ↦ by simp only [next_eval, nexpr_eval, hbase]) rfl rfl ρ).symm)
-    simpa only [output, PrimitiveRotation.command, PrimitiveRotation.after, hd] using! hh
+    simpa only [output, PrimitiveRotation.command, PrimitiveRotation.after, hd] using hh
 
 /-- The actual scoped leaf and its complete applied-frame certificate. Every
 quantum identity is supplied by the existing generic primitive rule library. -/

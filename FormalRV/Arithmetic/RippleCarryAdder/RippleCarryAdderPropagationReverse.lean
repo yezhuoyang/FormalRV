@@ -9,6 +9,6 @@ import FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.CarryClearanceBac
 This module re-exports the `PropagationReverse/` submodules: `SemanticCorrectness` (the headline
 `gidney_classical_action_with_reverse`), `ApplyNatBridge` (the `Gate.applyNat` form of the adder),
 `PatchedCarryLemmas` (per-step carry clearance of the patched reverse) and `CarryClearanceBackbone`
-(`gidney_adder_full_faithful_no_measurement_patched_clears_carries`). It keeps this import path for the
-PPM, correctness and package modules that import it.
+(`gidney_adder_full_faithful_no_measurement_patched_clears_carries`). It keeps this import path for
+the PPM, correctness and package modules that import it.
 -/

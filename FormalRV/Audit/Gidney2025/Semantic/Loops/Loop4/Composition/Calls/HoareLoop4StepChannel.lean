@@ -6,19 +6,18 @@ import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareUnlookPhaseupCoh
 /-!
 # Statement channels of the fourth step on coherent families
 
-This module gives the fourth step's statement channels on finite coherent families. These are semantic helpers
-for the parsed lowering, independent of the step's spec row: `copy_step`, `flag_copy_step` and
-`flag_readout_step` are the channels, `VentLaw` and `ventSign` the vent's table law and sign, and
-`first_vent_cancel`, `second_vent_cancel` and `flag_compare_cancel` the sign cancellations.
+This module gives the fourth step's statement channels on finite coherent families. These are
+semantic helpers for the parsed lowering, independent of the step's spec row: `copy_step`,
+`flag_copy_step` and `flag_readout_step` are the channels, `VentLaw` and `ventSign` the vent's table
+law and sign, and `first_vent_cancel`, `second_vent_cancel` and `flag_compare_cancel` the sign
+cancellations.
 
-The conditional comparison has a branch-dependent record mixture: on flag outcome zero its records remain
-clean. The final composition must retain that distinction until records are forgotten. A whole-step row and
-consumption of its callee rows are separate obligations.
+The conditional comparison has a branch-dependent record mixture: on flag outcome zero its records
+remain clean. The final composition must retain that distinction until records are forgotten. A
+whole-step row and consumption of its callee rows are separate obligations.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepChannel
 
@@ -72,8 +71,8 @@ theorem flag_copy_step (tanf : Nat → Nat) (m1 : Nat) :
     (superOf (v "dim") S α (fun x ↦ g4 v tanf (sp x) (a x) (r x) m1)) =
     superOf (v "dim") S α
       (fun x ↦ FormalRV.Arithmetic.Gate.applyNat G (g4 v tanf (sp x) (a x) (r x) m1))
-  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map _ S α _ _ (FormalRV.Arithmetic.Gate.applyNat G)
-    (fun _ _ _ _ ↦ IsPairChannel.gateCom _ G hwt _ _)
+  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map _ S α _ _
+    (FormalRV.Arithmetic.Gate.applyNat G) (fun _ _ _ _ ↦ IsPairChannel.gateCom _ G hwt _ _)
 
 omit h in
 /-- Equality of labels on real wires is enough; out-of-range spectator bits are irrelevant. -/
@@ -99,7 +98,7 @@ theorem flag_readout_step (tanf : Nat → Nat) (m1 : Nat) :
     (by intro j k hj hk; have := flag_fix_sep v h; omega) S α
     (fun x ↦ g6 v tanf (sp x) (a x) (r x) m1)
     (by intro x hx k hk; have hk0 : k = 0 := by omega
-        subst k; simpa using! g6_fix v tanf (sp x) (a x) (r x) h m1)
+        subst k; simpa using g6_fix v tanf (sp x) (a x) (r x) h m1)
   simpa [HoareReadoutContracts.mxChain, HoareReadoutContracts.mxCell,
     hCmd, measCmd, fixCmd, g7] using! hc
 
@@ -151,7 +150,7 @@ theorem prod_packed (L H : Nat) (hL : 0 < L) (f : Nat → ℂ) :
   · intro s hs
     refine ⟨(s % L, s / L), Finset.mem_product.mpr
       ⟨Finset.mem_range.mpr (Nat.mod_lt s hL), Finset.mem_range.mpr ?_⟩, Nat.mod_add_div s L⟩
-    exact (Nat.div_lt_iff_lt_mul hL).mpr (by simpa [Nat.mul_comm] using! Finset.mem_range.mp hs)
+    exact (Nat.div_lt_iff_lt_mul hL).mpr (by simpa [Nat.mul_comm] using Finset.mem_range.mp hs)
 
 /-- The grid sign is the lookup bit's sign, with the table law as an explicit hypothesis. -/
 theorem ventSign_eq (v : String → Nat) (h : Layout v) (tanf tb : Nat → Nat) (cube b ad : Nat)

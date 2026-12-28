@@ -8,10 +8,10 @@ import FormalRV.Verifier.ProofGate
 # The all-zero output fails a positive outcomes bound
 
 On the all-`|0⟩` state a band reads `0` with probability one (`bandReadsProb_zeros_eq_zero`), so an
-event that excludes the all-zero record has probability `0` (`eventProb_zeros_eq_zero`), and a program
-that leaves its register clear fails any `outcomes` row with a positive bound on such an event
-(`trivial_program_fails_a_positive_outcomes_bound`). The bound is the hinge: the same state meets a zero
-bound (`a_zero_bound_is_satisfied_by_the_trivial_output`) and misses `1/8`
+event that excludes the all-zero record has probability `0` (`eventProb_zeros_eq_zero`), and a
+program that leaves its register clear fails any `outcomes` row with a positive bound on such an
+event (`trivial_program_fails_a_positive_outcomes_bound`). The bound is the hinge: the same state
+meets a zero bound (`a_zero_bound_is_satisfied_by_the_trivial_output`) and misses `1/8`
 (`the_one_eighth_bound_is_not_satisfied_by_the_trivial_output`). Gidney2025's instance is
 `Gidney2025/Semantic/Readout/Outcomes/TrivialCircuitFailsTheOutcomesColumn`.
 -/
@@ -135,14 +135,14 @@ theorem blockCtx_var_value_is_a_nat (b : SpecBlock) (de : DefEnv) (fuel dim : Na
   rcases hf : (blockCtx b de fuel dim env).vars.find? (fun p => p.1 == s) with _ | p
   · exact ⟨0, by rw [hf]; simp⟩
   · obtain ⟨n, hn⟩ := hall p (List.mem_of_find?_eq_some hf)
-    exact ⟨n, by rw [hf]; simpa using! hn⟩
+    exact ⟨n, by rw [hf]; simpa using hn⟩
 
 /-- …hence a bare parameter (the record base `top` of §3f) needs no hypothesis to be a natural. -/
 theorem evalF_var_is_a_nat (b : SpecBlock) (de : DefEnv) (fuel dim : Nat)
     (env : VarEnv) (s : String) :
     ∃ n : Nat, SExpr.evalF de fuel (blockCtx b de fuel dim env) (SExpr.var s)
       = ((n : Nat) : ℂ) := by
-  simpa [SExpr.evalF] using! blockCtx_var_value_is_a_nat b de fuel dim env s
+  simpa [SExpr.evalF] using blockCtx_var_value_is_a_nat b de fuel dim env s
 
 /-- And the same at a ctx whose `regs` have been overwritten: `lookupVar` reads `vars` only, so
     the record contents cannot change a parameter's value. -/
@@ -151,7 +151,7 @@ theorem evalF_var_is_a_nat_at_zero_regs (b : SpecBlock) (de : DefEnv) (fuel efue
     ∃ n : Nat, SExpr.evalF de efuel
       { blockCtx b de fuel dim env with regs := fun _ => false } (SExpr.var s)
       = ((n : Nat) : ℂ) := by
-  simpa [SExpr.evalF, Ctx.lookupVar] using! blockCtx_var_value_is_a_nat b de fuel dim env s
+  simpa [SExpr.evalF, Ctx.lookupVar] using blockCtx_var_value_is_a_nat b de fuel dim env s
 
 /-- The record base a `blockCtx` builds is its block's own `q:` width, read at that context. -/
 theorem blockCtx_recBase_of_qWidth_var (b : SpecBlock) (de : DefEnv) (fuel dim : Nat)
@@ -253,8 +253,6 @@ theorem bandWidth_le (de : DefEnv) (fuel : Nat) (c : Ctx) (X W : SExpr) (n : Nat
     rw [Complex.add_re, Complex.natCast_re]
     first
     | exact Int.floor_add_natCast _ _
-    | exact Int.floor_add_nat _ _
-    | simp
   show (toI (SExpr.evalF de fuel c (X.add W))).toNat
       - (toI (SExpr.evalF de fuel c X)).toNat ≤ n
   rw [h1, h2]
@@ -272,7 +270,7 @@ theorem strided_q_wire_lt_hi (de : DefEnv) (fuel : Nat) (c : Ctx) (lo hi st : SE
   · rw [show Band.wires de fuel c (Band.strided Space.q lo hi st)
           = (if s == 0 then [] else
               (List.range ((b - a + s - 1) / s)).map (fun j => 0 + a + s * j)) from rfl] at hw
-    rw [ite_eq_right (by simpa using! h0)] at hw
+    rw [ite_eq_right (by simpa using h0)] at hw
     rw [List.mem_map] at hw
     obtain ⟨j, hj, rfl⟩ := hw
     have hjlt : j + 1 ≤ (b - a + s - 1) / s := List.mem_range.mp hj
@@ -289,7 +287,7 @@ theorem mem_writerCells_ketConst (de : DefEnv) (fuel : Nat) (c : Ctx) (bit : Boo
     p.1 ∈ bd.wires de fuel c := by
   simp only [writerCells, List.mem_map] at hp
   obtain ⟨q, hq, rfl⟩ := hp
-  obtain ⟨-, -, hget⟩ := List.mem_zipIdx (x := q.1) (i := q.2) (by simpa using! hq)
+  obtain ⟨-, -, hget⟩ := List.mem_zipIdx (x := q.1) (i := q.2) (by simpa using hq)
   exact hget ▸ List.getElem_mem _
 
 /-- `dim` is the head of `blockCtx`'s `vars`, so it reads back as itself. -/

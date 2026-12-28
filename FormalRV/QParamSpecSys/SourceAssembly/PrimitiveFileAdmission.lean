@@ -10,8 +10,8 @@ import FormalRV.QParamSpecSys.Certificate.ScheduledResources
 
 This module assembles primitive file admission from one saved memory execution: `fromMemory`, with
 `lifetime`, `ssa_ascending` and `identity_order`. Calls and guards are excluded by the syntactic
-predicate, and the exact parsed source expansion is required. All service weights, memory transitions,
-machine fields and budgets stay canonical.
+predicate, and the exact parsed source expansion is required. All service weights, memory
+transitions, machine fields and budgets stay canonical.
 -/
 namespace FormalRV.QParamSpecSys.PrimitiveFileAdmission
 open FormalRV.System.SysProg FormalRV.QParamSys.Parser Materialize MachineContract

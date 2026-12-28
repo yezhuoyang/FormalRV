@@ -6,10 +6,10 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Ekerå–Håstad integer-label probability and its analytic bound
 
-This module defines the integer-label Ekerå–Håstad probability formula `ehProb` and proves its analytic
-bound: `ehProb_ge_of_good` bounds each good outcome, `goodOutcomes` and `kPair` (`kPair_good`) pick the
-good pairs, and `ehShor_per_run_ge_eighth` shows that the good pairs carry total probability at least
-`1/8`. The
+This module defines the integer-label Ekerå–Håstad probability formula `ehProb` and proves its
+analytic bound: `ehProb_ge_of_good` bounds each good outcome, `goodOutcomes` and `kPair`
+(`kPair_good`) pick the good pairs, and `ehShor_per_run_ge_eighth` shows that the good pairs carry
+total probability at least `1/8`. The
 nonzero-event proof builds on it. This module claims no connection to a parsed modular-arithmetic
 program.
 -/
@@ -54,9 +54,11 @@ theorem kPair_good (ℓ m d j : ℕ) (hj : j ∈ goodOutcomes ℓ m d) :
 
 /-- **The EH single-run success floor `≥ 1/8`, on the paper's probability formula. **  The
     probability of observing some good pair in one run is `∑_{good j} ehProb(j, k_j) ≥ 1/8`:
-    each good-`j` term is `≥ 2^{-(m+ℓ+2)}` (`ehProb_ge_of_good`), and there are `≥ 2^{ℓ+m-1}` good `j`
-    (`count_good_pairs_lower_bound_general`), so the sum is `≥ 2^{ℓ+m-1}·2^{-(m+ℓ+2)} = 2^{-3} = 1/8`. -/
-theorem ehShor_per_run_ge_eighth (ℓ m d : ℕ) (hℓ : 1 ≤ ℓ) (hm : 2 ≤ m) (hd0 : 0 < d) (hdlt : d < 2 ^ m) :
+    each good-`j` term is `≥ 2^{-(m+ℓ+2)}` (`ehProb_ge_of_good`), and there are `≥ 2^{ℓ+m-1}` good
+    `j` (`count_good_pairs_lower_bound_general`), so the sum is
+    `≥ 2^{ℓ+m-1}·2^{-(m+ℓ+2)} = 2^{-3} = 1/8`. -/
+theorem ehShor_per_run_ge_eighth (ℓ m d : ℕ) (hℓ : 1 ≤ ℓ) (hm : 2 ≤ m) (hd0 : 0 < d)
+    (hdlt : d < 2 ^ m) :
     (1 / 8 : ℝ) ≤ ∑ j ∈ goodOutcomes ℓ m d, ehProb ℓ m d j (kPair ℓ m d j) := by
   have hcount : 2 ^ (ℓ + m - 1) ≤ (goodOutcomes ℓ m d).card :=
     count_good_pairs_lower_bound_general d m ℓ hm hd0 hdlt

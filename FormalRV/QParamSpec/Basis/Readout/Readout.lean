@@ -3,11 +3,11 @@ import FormalRV.QParamSpec.Basis.MeasBasis
 /-!
 # Generic record-writing readout sweep
 
-This module defines the generic record-writing sweep shared by the GE2021 and Cain–Xu readout proofs as
-their semantic backbone. A single `writeCell` assigns a clean slot (`writeCell_assign`); the classical
-fold `roFold` (step `roAct`) copies each wire's bit into its slot and leaves the data band untouched
-(`roFold_wire`, `roFold_slot`, `roFold_slot_above`); the channel `roChain` is that fold (`roChan`), and
-`roChain_eq_foldl` identifies the lowered body with `roChain`.
+This module defines the generic record-writing sweep shared by the GE2021 and Cain–Xu readout proofs
+as their semantic backbone. A single `writeCell` assigns a clean slot (`writeCell_assign`); the
+classical fold `roFold` (step `roAct`) copies each wire's bit into its slot and leaves the data band
+untouched (`roFold_wire`, `roFold_slot`, `roFold_slot_above`); the channel `roChain` is that fold
+(`roChan`), and `roChain_eq_foldl` identifies the lowered body with `roChain`.
 -/
 
 set_option autoImplicit false

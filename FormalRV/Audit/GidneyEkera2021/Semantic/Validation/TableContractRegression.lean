@@ -3,17 +3,16 @@ import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 /-!
 # GE2021 input contract: a one-piece table fixture
 
-This module is a constructive fixture for the parsed GE2021 input contract at a one-piece point of the
-runway source (`pieceCount = 1`, runway width `cm = 20`). It defines the multiplication coefficients
-`factors`, the truth table `truthAt`, the phase words `phaseAt`, the arrays `arrays` and the context
-`context`, and proves `requires_holds`: `geTopReq.requires` holds at `context` under `geDefs`. The arrays are
-untrusted data under Ekerå's offset reduction (second base `g^{f(N)}`, `f(N) = (N − 1)/2 − 2^ehM = 202`
-here); the proof checks them against `geTopReq` and `geDefs`. No arithmetic contract is mirrored.
+This module is a constructive fixture for the parsed GE2021 input contract at a one-piece point of
+the runway source (`pieceCount = 1`, runway width `cm = 20`). It defines the multiplication
+coefficients `factors`, the truth table `truthAt`, the phase words `phaseAt`, the arrays `arrays`
+and the context `context`, and proves `requires_holds`: `geTopReq.requires` holds at `context` under
+`geDefs`. The arrays are untrusted data under Ekerå's offset reduction (second base `g^{f(N)}`,
+`f(N) = (N − 1)/2 − 2^ehM = 202` here); the proof checks them against `geTopReq` and `geDefs`. No
+arithmetic contract is mirrored.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 40000
-set_option maxHeartbeats 16000000
 set_option exponentiation.threshold 512
 
 namespace FormalRV.Audit.GidneyEkera2021.TableContractRegression
@@ -73,7 +72,7 @@ private theorem integer_column_bit (n i : Nat) :
     ((n : Int).fdiv (2 ^ i)).emod 2 = ((n / 2 ^ i % 2 : Nat) : Int) := by
   have hpow : (2 : Int) ^ i = ((2 ^ i : Nat) : Int) := by norm_cast
   rw [hpow, ← Int.ofNat_fdiv]
-  exact (Int.natCast_mod (n / 2 ^ i) 2).symm
+  exact (Int.natCast_emod (n / 2 ^ i) 2).symm
 
 /-- Project a conjunction from the actual parsed syntax; an absent clause is false. -/
 private def clause : Nat → SProp' → SProp'
@@ -132,7 +131,7 @@ private theorem modular_holds :
     have hz : (2 : ℂ) ^ k = ((2 ^ k : Nat) : ℂ) := by norm_num [Nat.cast_pow]
     rw [hz, Complex.natCast_re, ← Nat.cast_mul, Int.floor_natCast]
   have h437 (n : Nat) : (n : Int).emod 437 = (n % 437 : Nat) := by
-    have h := (Int.natCast_mod n 437).symm
+    have h := (Int.natCast_emod n 437).symm
     norm_num only [Nat.cast_ofNat] at h
     exact h
   have hcast (f : Nat) : ((f * 2 ^ k % 437 : Nat) : Int) =
@@ -158,42 +157,42 @@ private theorem modular_holds :
       show Int.fdiv 55 28 = 1 from rfl, show Int.fdiv 1 2 = 0 from rfl,
       show Int.fdiv 3 2 = 1 from rfl, show Int.fdiv 436 2 = 218 from rfl]
   all_goals first
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 1
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 436
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 196
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 136
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 423
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 281
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 256
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 268
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 16
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 355
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 4
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 109
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 2
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 218
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 169
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 181
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 82
-    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_mod,
-        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using! hcast 421
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 1
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 436
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 196
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 136
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 423
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 281
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 256
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 268
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 16
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 355
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 4
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 109
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 2
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 218
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 169
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 181
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 82
+    | simpa only [Nat.cast_ofNat, Nat.cast_one, Int.natCast_emod,
+        Nat.cast_mul, Nat.cast_pow, one_mul, zpow_natCast] using hcast 421
 
 
 private theorem phase_holds :
@@ -256,7 +255,7 @@ private theorem order_guard :
     rw [he, Complex.natCast_re, Int.floor_natCast]
   rw [hp]
   have he : ((2 ^ t : Nat) : Int).emod 437 = ((2 ^ t % 437 : Nat) : Int) :=
-    (Int.natCast_mod (2 ^ t) 437).symm
+    (Int.natCast_emod (2 ^ t) 437).symm
   rw [he]
   have hb : t = 0 ∨ 2 ^ t % 437 ≠ 1 := hfin ⟨t, ht⟩
   exact_mod_cast hb
@@ -273,7 +272,7 @@ private theorem requires_of_modular
   all_goals norm_num [Int.fdiv, Int.toNat]
   · intro k hk
     exact truth_words_fit k
-  · simpa only [Int.natCast_eq_zero, zpow_natCast] using! order_guard
+  · simpa only [Int.natCast_eq_zero, zpow_natCast] using order_guard
   · intro k hk
     interval_cases k <;> norm_num [Int.emod]
   · intro k hk

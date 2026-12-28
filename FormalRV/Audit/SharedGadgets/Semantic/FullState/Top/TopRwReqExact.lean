@@ -5,14 +5,13 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 /-!
 # The runway top `requires`, encoded: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReqExact` that read no
-program: `clause_of_period_guard`, `factorN_of_primes`. CainXu2026, Jacinto2026 and Zhou2025 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReqExact` keeps the rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReqExact` that read
+no program: `clause_of_period_guard`, `factorN_of_primes`. CainXu2026, Jacinto2026 and Zhou2025 use
+them. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReqExact` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 12000
 
 /-! ## The top `requires`, encoded
 
@@ -56,9 +55,9 @@ theorem clause_of_period_guard (de : DefEnv) (fuel : Nat) (c : Ctx)
   have tv : SExpr.evalF de fuel ct (.var "t") = (t : ℂ) := by
     simp [evalF_var_any, ct, Ctx.withVar, Ctx.lookupVar]
   have gv : SExpr.evalF de fuel ct (.var "g") = (g : ℂ) :=
-    valN_var _ _ _ _ _ (by simpa [ct, Ctx.withVar, Ctx.lookupVar] using! hg)
+    valN_var _ _ _ _ _ (by simpa [ct, Ctx.withVar, Ctx.lookupVar] using hg)
   have nv : SExpr.evalF de fuel ct (.var "N") = (N : ℂ) :=
-    valN_var _ _ _ _ _ (by simpa [ct, Ctx.withVar, Ctx.lookupVar] using! hn)
+    valN_var _ _ _ _ _ (by simpa [ct, Ctx.withVar, Ctx.lookupVar] using hn)
   rcases h t ht with h | h
   · exact Or.inl (holds_eq _ _ _ _ _ _ _ tv (evalF_lit_any _ _ _ _) h)
   · exact Or.inr (holds_ne _ _ _ _ _ _ _

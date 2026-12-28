@@ -4,15 +4,16 @@ import FormalRV.Core.Symbolic.Poly
 /-!
 # The ℕ tactics of the `NExpr` normal form
 
-This module defines the three tactics of `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.5, which reify a goal
-about natural-number terms built from `+ - * / % ^`, `min`, `max`, `if x < y then … else …` and literals into
-an `NExpr` (`reify`, with other subterms as atoms compared up to definitional equality) and close it with the
-theorems of `Poly.lean`: `nexpr_eq` closes `t₁ = t₂` when the normal forms agree (`eq_of_norm_eq`),
-`nexpr_le` closes `t₁ ≤ t₂` or `t₁ < t₂` when `Poly.le?` decides it (`le_of_norm_le`), and `nexpr_prep`
-rewrites both sides of an `=`, `≤` or `<` goal into canonical spelling and adds atom facts such as
-`x - y ≤ x` and `n < 2 ^ n`, leaving a goal for `omega`. The normal-form check is discharged by the kernel
-through `kernelDecide` (a proof by `of_decide_eq_true (Eq.refl true)`), after the compiled `norm` has run at
-the meta level so a false goal fails fast with both normal forms printed.
+This module defines the three tactics of `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.5, which reify
+a goal about natural-number terms built from `+ - * / % ^`, `min`, `max`, `if x < y then … else …`
+and literals into an `NExpr` (`reify`, with other subterms as atoms compared up to definitional
+equality) and close it with the theorems of `Poly.lean`: `nexpr_eq` closes `t₁ = t₂` when the normal
+forms agree (`eq_of_norm_eq`), `nexpr_le` closes `t₁ ≤ t₂` or `t₁ < t₂` when `Poly.le?` decides it
+(`le_of_norm_le`), and `nexpr_prep` rewrites both sides of an `=`, `≤` or `<` goal into canonical
+spelling and adds atom facts such as `x - y ≤ x` and `n < 2 ^ n`, leaving a goal for `omega`. The
+normal-form check is discharged by the kernel through `kernelDecide` (a proof by
+`of_decide_eq_true (Eq.refl true)`), after the compiled `norm` has run at the meta level so a false
+goal fails fast with both normal forms printed.
 -/
 
 namespace FormalRV.Symbolic.Tactic
@@ -172,7 +173,8 @@ inductive Rel where
   | eq | le | lt
   deriving Repr, DecidableEq
 
-/-- `(rel, lhs, rhs)` of a ℕ goal `lhs = rhs`, `lhs ≤ rhs`, `lhs < rhs`, `lhs ≥ rhs`, `lhs > rhs`. -/
+/-- `(rel, lhs, rhs)` of a ℕ goal `lhs = rhs`, `lhs ≤ rhs`, `lhs < rhs`, `lhs ≥ rhs`, `lhs >
+rhs`. -/
 def natGoal? (tgt : Expr) : Option (Rel × Expr × Expr) :=
   match fnArgs tgt.consumeMData with
   | (``Eq, #[α, a, b]) => if isNatTy α then some (.eq, a, b) else none
@@ -193,7 +195,8 @@ partial def show' : NExpr → String
   | .pow a b => show' a ++ "^(" ++ show' b ++ ")"
   | .mod a b => "(" ++ show' a ++ " % " ++ show' b ++ ")"
   | .idx n i => n ++ "[" ++ show' i ++ "]"
-  | .ifLt x y a b => "(if " ++ show' x ++ " < " ++ show' y ++ " then " ++ show' a ++ " else " ++ show' b ++ ")"
+  | .ifLt x y a b => "(if " ++ show' x ++ " < " ++ show' y ++ " then " ++ show' a ++ " else " ++
+    show' b ++ ")"
   | .tableMax n b => "tablemax(" ++ n ++ ", " ++ show' b ++ ")"
   | .recBand lo hi st => "c[" ++ show' lo ++ ", " ++ show' hi ++ " : " ++ show' st ++ ")"
 
@@ -220,7 +223,8 @@ elab "nexpr_eq" : tactic => withMainContext do
   let e₁ := quote n₁
   let e₂ := quote n₂
   let hnorm ← kernelDecide (← mkEq (mkApp (mkConst ``norm) e₁) (mkApp (mkConst ``norm) e₂))
-  let proof := mkAppN (mkConst ``eq_of_norm_eq) #[e₁, e₂, hnorm, envTyExpr, envInstExpr, envExpr st.atoms, aenvExpr]
+  let proof := mkAppN (mkConst ``eq_of_norm_eq)
+    #[e₁, e₂, hnorm, envTyExpr, envInstExpr, envExpr st.atoms, aenvExpr]
   unless ← isDefEq (← inferType proof) tgt do
     throwError "nexpr_eq: the reified goal does not match the goal (internal)"
   goal.assign proof
@@ -244,10 +248,11 @@ elab "nexpr_le" : tactic => withMainContext do
     throwError "nexpr_le: the conservative order cannot decide\n  {show' (Poly.toExpr p₁)} ≤ {show' (Poly.toExpr p₂)}\nwith atoms{← atomTable st.atoms}\n(try `nexpr_prep` then `omega`)"
   let e₁ := quote n₁
   let e₂ := quote n₂
-  let prop ← mkEq (mkApp2 (mkConst ``Poly.le?) (mkApp (mkConst ``norm) e₁) (mkApp (mkConst ``norm) e₂))
-    (mkConst ``Bool.true)
+  let prop ← mkEq (mkApp2 (mkConst ``Poly.le?) (mkApp (mkConst ``norm) e₁)
+    (mkApp (mkConst ``norm) e₂)) (mkConst ``Bool.true)
   let hle ← kernelDecide prop
-  let proof := mkAppN (mkConst ``le_of_norm_le) #[e₁, e₂, hle, envTyExpr, envInstExpr, envExpr st.atoms, aenvExpr]
+  let proof := mkAppN (mkConst ``le_of_norm_le)
+    #[e₁, e₂, hle, envTyExpr, envInstExpr, envExpr st.atoms, aenvExpr]
   unless ← isDefEq (← inferType proof) tgt do
     throwError "nexpr_le: the reified goal does not match the goal (internal)"
   goal.assign proof
@@ -276,7 +281,8 @@ partial def atomFacts (atoms : Array Expr) : NExpr → MetaM (Array (Name × Exp
   | .add a b => do return (← atomFacts atoms a) ++ (← atomFacts atoms b)
   | .mul a b => do return (← atomFacts atoms a) ++ (← atomFacts atoms b)
   | .ifLt x y a b => do
-      return (← atomFacts atoms x) ++ (← atomFacts atoms y) ++ (← atomFacts atoms a) ++ (← atomFacts atoms b)
+      return (← atomFacts atoms x) ++ (← atomFacts atoms y) ++ (← atomFacts atoms a) ++
+        (← atomFacts atoms b)
   | _ => return #[]
 
 /-- Rewrite one side into its canonical spelling: returns the new side and `side = side'`. -/

@@ -3,8 +3,8 @@ import FormalRV.QParamSpec.QParam.QParamCompose
 /-!
 # GidneyEkera2021 resource proof: `unaryQROMSegCoh`: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops.QromSegCoh` that read no
-program: `popW`, `qromLeafSum`. GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops.QromSegCoh` that
+read no program: `popW`, `qromLeafSum`. GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops.QromSegCoh` keeps the rows that read
 `GE2021.prog`.
 -/
@@ -34,10 +34,10 @@ recursion depth — and then proved by induction on `d` with `f` generalised.  N
 because the induction is the recursion; `elabAt`'s own `call` rule is the peel.
 
 The six is measured, not chosen.  One level of the body spends `call`(1) + `ite`(1) + seven `seq`s,
-and the two recursive calls sit at `+10` and `+8` above the residual fuel `h`.  So the deeper call is
-reached at `f + 6·(d−1) + 14` — the induction hypothesis at the same `f` — while the shallower one is
-reached at `f + 6·d + 10 = (f+2) + 6·(d−1) + 14`, the hypothesis at `f + 2`.  Generalising `f` inside
-the induction is what makes both instantiations legal, and it is the whole trick.
+and the two recursive calls sit at `+10` and `+8` above the residual fuel `h`.  So the deeper call
+is reached at `f + 6·(d−1) + 14` — the induction hypothesis at the same `f` — while the shallower
+one is reached at `f + 6·d + 10 = (f+2) + 6·(d−1) + 14`, the hypothesis at `f + 2`.  Generalising
+`f` inside the induction is what makes both instantiations legal, and it is the whole trick.
 
 ## What the tree actually costs, and why the array-Σ is not a second problem
 

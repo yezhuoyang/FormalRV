@@ -5,15 +5,14 @@ import FormalRV.QParamSpecSys.Core.BoundsProofs
 /-!
 # Service axes under physical-resource relocation
 
-This module proves that physical-resource relocation preserves the six service axes, including factory
-traffic: `OpImage.weight`, `factory_contract`, `service_load`, `service_peak` and `service_check`, with
-`group` transporting a certified group. The reservation belongs to the same machine and interval, so it
-is reused without replaying checks.
+This module proves that physical-resource relocation preserves the six service axes, including
+factory traffic: `OpImage.weight`, `factory_contract`, `service_load`, `service_peak` and
+`service_check`, with `group` transporting a certified group. The reservation belongs to the same
+machine and interval, so it is reused without replaying checks.
 -/
 namespace FormalRV.QParamSpecSys.ResourceTransport
 open FormalRV.System.SysProg MachineContract GadgetServices
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 theorem record_count (env : String → Nat) (bands : List RecordBand) :
     (Protocol.recordKeys env bands).length = bandBits env bands := by
@@ -62,8 +61,8 @@ theorem factory_contract (h : OpImage ρ fromEnv toEnv source target) :
   | some contract =>
     have hold := h.hold timing
     rw [h.kind] at hold
-    simp only [found, h.qubits, h.work, List.length_map]
-    simpa only [kind] using! congrArg (fun duration ↦
+    simp only [h.qubits, h.work, List.length_map]
+    simpa only [kind] using congrArg (fun duration ↦
       (0 < contract.outputQubits && 0 < contract.workspaceQubits &&
         0 < contract.minimumLatencyNs && contract.minimumLatencyNs ≤ duration &&
         (Lifetimes.keysOf fromEnv 1 source.qubits).length == contract.outputQubits &&
@@ -122,7 +121,7 @@ theorem service_check {sources targets : List SysOp}
     induction images with
     | nil => rfl
     | cons h tail ih =>
-      simpa only [traceWindows, List.map_cons, List.all_cons, h.start, h.hold timing] using!
+      simpa only [traceWindows, List.map_cons, List.all_cons, h.start, h.hold timing] using
         congrArg (fun rest ↦ _ && rest) ih
   simp only [GadgetServices.check, windows, service_peak ρ timing factories images]
 

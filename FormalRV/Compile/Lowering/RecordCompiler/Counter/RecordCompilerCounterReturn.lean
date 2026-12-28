@@ -4,11 +4,11 @@ import FormalRV.Compile.Lowering.RecordCompiler.Descending.RecordCompilerDescend
 /-!
 # Caller return and receipt of an accepted counter loop
 
-This module gives the complete caller return and a common compiler receipt for accepted counter-loop lowering:
-`summary`, `core` and `after` describe the returned state, `positions`, `ready`, `histories` and `correct`
-prove it, and `output` and `certificate` package the receipt. All source histories, resource frontiers,
-active-port branches and target decoding are derived from the checked body passes and the generated budget and
-record certificates.
+This module gives the complete caller return and a common compiler receipt for accepted counter-loop
+lowering: `summary`, `core` and `after` describe the returned state, `positions`, `ready`,
+`histories` and `correct` prove it, and `output` and `certificate` package the receipt. All source
+histories, resource frontiers, active-port branches and target decoding are derived from the checked
+body passes and the generated budget and record certificates.
 -/
 
 namespace FormalRV.Compile.RecordCompilerCounterReturn
@@ -83,7 +83,7 @@ theorem histories
       (result.iteration_ready env ready i inside) result.fresh data positive rounds
       (result.lexical env held names i inside).1 (result.lexical env held names i inside).2 fuel
       (steps i inside).1
-  · simpa only [Nat.sub_self] using! finalValid
+  · simpa only [Nat.sub_self] using finalValid
 
 def summary (result :
     Result cfg scope offset above depth serial caller decls counter binder hi source) :=
@@ -155,7 +155,7 @@ theorem correct
   have ports := ScopedLoopPortHistory.returned
     (fun i ↦ environment env counter binder i (env.eval hi - 1 - i)) env
     result.entry.core result.body.after.core offset.logical above returnDepth (.lit 0) hi
-    cursors (by simpa only [Environment.eval, nexpr_eval, Nat.sub_zero] using! portSteps)
+    cursors (by simpa only [Environment.eval, nexpr_eval, Nat.sub_zero] using portSteps)
     caller.core.position.bindings.ports
   simp only [Environment.eval, nexpr_eval, Nat.sub_zero] at ports
   rw [origin] at records ports

@@ -3,9 +3,9 @@ import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerIteration
 /-!
 # Receipt iteration along a binder schedule
 
-This module iterates a compositional receipt along an arbitrary binder schedule (`through`, `complete`).
-Reentry is needed only between actual trips, and the final body is replayed directly, without requiring an
-artificial terminal binder to denote a fresh allocation slot.
+This module iterates a compositional receipt along an arbitrary binder schedule (`through`,
+`complete`). Reentry is needed only between actual trips, and the final body is replayed directly,
+without requiring an artificial terminal binder to denote a fresh allocation slot.
 -/
 
 namespace FormalRV.Compile.RecordCompilerSchedule
@@ -90,21 +90,21 @@ theorem through (d : Receipt cfg scope offset above depth gadgets decls serial
         (fun c member ↦ ((invariants count le_rfl).2 c member).2.2)
         (ready count (by omega)) fresh data positive rounds (held count (by omega))
         (names count (by omega)) fuel (ordered count (by omega))
-      refine ⟨Function.update cursors (count + 1) after, by simpa using! origin, ?_, ?_⟩
+      refine ⟨Function.update cursors (count + 1) after, by simpa using origin, ?_, ?_⟩
       · intro i inside
         by_cases last : i = count + 1
         · subst i
-          simpa using! And.intro (replay.nonempty (invariants count le_rfl).1) reentered
+          simpa using And.intro (replay.nonempty (invariants count le_rfl).1) reentered
         · have earlier : i ≤ count := by omega
-          simpa [Function.update_of_ne last] using! invariants i earlier
+          simpa [Function.update_of_ne last] using invariants i earlier
       · intro i inside
         by_cases last : i = count
         · subst i
-          simpa using! And.intro replay exactHistory
+          simpa using And.intro replay exactHistory
         · have earlier : i < count := by omega
           have unequal : i ≠ count + 1 := by omega
           have successor : i + 1 ≠ count + 1 := by omega
-          simpa [Function.update_of_ne unequal, Function.update_of_ne successor] using!
+          simpa [Function.update_of_ne unequal, Function.update_of_ne successor] using
             steps i earlier
 
 theorem complete (d : Receipt cfg scope offset above depth gadgets decls serial
@@ -183,12 +183,12 @@ theorem complete (d : Receipt cfg scope offset above depth gadgets decls serial
         (fun c member ↦ ((invariants count le_rfl).2 c member).2.2)
         (ready count (by omega)) fresh data positive rounds (held count (by omega))
         (names count (by omega)) fuel
-      refine ⟨Function.update cursors (count + 1) after, by simpa using! origin, ?_, ?_, ?_, ?_⟩
+      refine ⟨Function.update cursors (count + 1) after, by simpa using origin, ?_, ?_, ?_, ?_⟩
       · intro i inside
         by_cases last : i = count + 1
         · subst i
-          simpa using! replay.nonempty (invariants count le_rfl).1
-        · simpa [Function.update_of_ne last] using! (invariants i (by omega)).1
+          simpa using replay.nonempty (invariants count le_rfl).1
+        · simpa [Function.update_of_ne last] using (invariants i (by omega)).1
       · intro i inside c member
         have unequal : i ≠ count + 1 := by omega
         simp only [Function.update_of_ne unequal] at member
@@ -204,7 +204,7 @@ theorem complete (d : Receipt cfg scope offset above depth gadgets decls serial
         · have earlier : i < count := by omega
           have unequal : i ≠ count + 1 := by omega
           have successor : i + 1 ≠ count + 1 := by omega
-          simpa [Function.update_of_ne unequal, Function.update_of_ne successor] using!
+          simpa [Function.update_of_ne unequal, Function.update_of_ne successor] using
             steps i earlier
       · intro _ c member
         simp only [Function.update_self] at member

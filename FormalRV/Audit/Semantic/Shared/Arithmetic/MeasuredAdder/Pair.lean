@@ -21,7 +21,6 @@ and the `L - 1` records `[r0, r0 + L - 1)` are a uniform mixture.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Shared.MeasAdder
 
@@ -30,7 +29,9 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf embedU_X_pair)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair embedU_CCX_pair XCov_czCom XCov_writeCell
   XCov_comAsc)
-open FormalRV.QParamSpec.Basis (mix mix_nil mix_append mix_smul XCov XCov_useq XCov_meas XCov_skip XCov_H XCov_X XCov_CNOT XCov_CCX cEval_mix)
+open FormalRV.QParamSpec.Basis
+  (mix mix_nil mix_append mix_smul XCov XCov_useq XCov_meas XCov_skip XCov_H XCov_X XCov_CNOT
+  XCov_CCX cEval_mix)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA)
 open FormalRV.QParam.ExE (comAsc)
 open FormalRV.QParamSpec.BasisCZ (czCom czUCom)
@@ -381,15 +382,16 @@ include lay
 theorem cas_pair (a b c a' b' c' : Nat → Bool) : ∀ m, m ≤ n →
     c_eval (comAsc (fun i ↦ Com.embedU (BaseUCom.CNOT (aB + i) (bB + i)) : Nat → BaseCom dim) m)
         (outerOf dim (regLab aB bB cB n L f a b c) (regLab aB bB cB n L g a' b' c')) =
-      outerOf dim (regLab aB bB cB n L f a (casB a b m) c) (regLab aB bB cB n L g a' (casB a' b' m) c')
+      outerOf dim (regLab aB bB cB n L f a (casB a b m) c)
+      (regLab aB bB cB n L g a' (casB a' b' m) c')
   | 0, _ => by
       rw [casB_zero, casB_zero]
       exact c_eval_skip _
   | m + 1, hm => by
       lay_facts lay
       show c_eval (Com.embedU (BaseUCom.CNOT (aB + m) (bB + m)))
-        (c_eval (comAsc (fun i ↦ Com.embedU (BaseUCom.CNOT (aB + i) (bB + i)) : Nat → BaseCom dim) m)
-          _) = _
+        (c_eval (comAsc (fun i ↦ Com.embedU (BaseUCom.CNOT (aB + i) (bB + i)) : Nat → BaseCom dim)
+        m) _) = _
       rw [cas_pair a b c a' b' c' m (by omega),
         embedU_CNOT_pair dim _ _ (by omega) (by omega) (by omega), one_smul]
       exact congrArg₂ (outerOf dim) (cas_lab f lay.sep (by omega) lay.hnL a b c)
@@ -456,7 +458,7 @@ theorem revLast_xcov {r w : Nat} (hw : w < dim) (hwo : OffRegs aB bB cB n L w)
 theorem revCom_xcov {r w : Nat} (hw : w < dim) (hwo : OffRegs aB bB cB n L w)
     (hwr : ∀ k, k < n → w ≠ r + k) : XCov dim w (revCom dim aB bB cB n r) := by
   have hn := lay.hn
-  exact XCov_useq dim w _ _ (revLast_xcov lay hw hwo (by simpa using! hwr 0 (by omega)))
+  exact XCov_useq dim w _ _ (revLast_xcov lay hw hwo (by simpa using hwr 0 (by omega)))
     (XCov_useq dim w _ _ (XCov_comAsc _ _ (fun k hk ↦ revInt_xcov lay (by omega) (by omega) hw hwo
       (by have := hwr (1 + k) (by omega); omega)))
       (revFirst_xcov lay hw hwo (by have := hwr (n - 1) (by omega); omega)))
@@ -496,11 +498,12 @@ theorem revLast_pair {r : Nat} (hr : r < dim) (hro : OffRegs aB bB cB n L r) (hf
   simp only [Nat.add_sub_cancel]
   lay_facts lay
   unfold revLast
-  rw [ite_eq_left (by omega), c_eval_useq, embedU_CNOT_pair dim _ _ (by omega) (by omega) (by omega),
-    one_smul]
+  rw [ite_eq_left (by omega), c_eval_useq, embedU_CNOT_pair dim _ _ (by omega) (by omega)
+    (by omega), one_smul]
   change c_eval _ (outerOf dim (cxA (cB + (i - 1)) (cB + i) (revLab aB bB cB (i + 1) L X Y f (i + 1)
     (i + 1))) (cxA (cB + (i - 1)) (cB + i) (revLab aB bB cB (i + 1) L X' Y' g (i + 1) (i + 1)))) = _
-  rw [revLastPre_lab f lay.sep (by omega) (by omega), revLastPre_lab g lay.sep (by omega) (by omega)]
+  rw [revLastPre_lab f lay.sep (by omega) (by omega),
+    revLastPre_lab g lay.sep (by omega) (by omega)]
   exact revRel_pair lay f g le_rfl hr hro hfr hgr
 
 theorem revInt_pair {i r : Nat} (hi : 1 ≤ i) (hin : i + 2 ≤ n) (hr : r < dim)
@@ -558,8 +561,10 @@ section Words
 variable (aB bB cB n L : Nat)
 
 /-- the addend and the target a label holds, as words -/
-abbrev addendOf (F : Nat → Bool) : Nat := FormalRV.QParamSpec.BasisRail.bitWord (fun i ↦ F (aB + i)) n
-abbrev targetOf (F : Nat → Bool) : Nat := FormalRV.QParamSpec.BasisRail.bitWord (fun j ↦ F (bB + j)) L
+abbrev addendOf (F : Nat → Bool) : Nat :=
+  FormalRV.QParamSpec.BasisRail.bitWord (fun i ↦ F (aB + i)) n
+abbrev targetOf (F : Nat → Bool) : Nat :=
+  FormalRV.QParamSpec.BasisRail.bitWord (fun j ↦ F (bB + j)) L
 
 /-- the adder's output on a label: the target the sum's low `L` bits, the carries clear -/
 def addOut (F : Nat → Bool) : Nat → Bool :=
@@ -597,7 +602,8 @@ include lay
 theorem revInts_pair {r : Nat} (hR : ∀ k, k < n → r + k < dim ∧ OffRegs aB bB cB n L (r + k) ∧
       f (r + k) = false ∧ g (r + k) = false) : ∀ t, t + 2 ≤ n →
     c_eval (comAsc (fun k ↦ revInt dim aB bB cB (n - 2 - k) (r + 1 + k)) t)
-        (outerOf dim (revLab aB bB cB n L X Y f n (n - 1)) (revLab aB bB cB n L X' Y' g n (n - 1))) =
+        (outerOf dim (revLab aB bB cB n L X Y f n (n - 1))
+        (revLab aB bB cB n L X' Y' g n (n - 1))) =
       (1 / 2 : ℂ) ^ t • mix dim (recWires (r + 1) t) (outerOf dim
         (revLab aB bB cB n L X Y f (n - t) (n - 1 - t))
         (revLab aB bB cB n L X' Y' g (n - t) (n - 1 - t)))
@@ -757,7 +763,8 @@ theorem adder_xcov {w : Nat} (hw : w < dim) (hwo : OffRegs aB bB cB n L w)
 
 omit lay in
 theorem regLab_words (F : Nat → Bool) (hc : ∀ j, j < L - 1 → F (cB + j) = false) :
-    regLab aB bB cB n L F (addendOf aB n F).testBit (targetOf bB L F).testBit (fun _ ↦ false) = F := by
+    regLab aB bB cB n L F (addendOf aB n F).testBit (targetOf bB L F).testBit (fun _ ↦ false) =
+    F := by
   conv_rhs => rw [← regLab_self (aB := aB) (bB := bB) (cB := cB) (n := n) (L := L) F]
   exact regLab_congr (fun i hi ↦ FormalRV.QParamSpec.BasisRail.testBit_bitWord _ n i hi)
     (fun j hj ↦ FormalRV.QParamSpec.BasisRail.testBit_bitWord _ L j hj) (fun j hj ↦ (hc j hj).symm)

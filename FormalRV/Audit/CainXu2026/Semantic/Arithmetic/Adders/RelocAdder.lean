@@ -7,13 +7,14 @@ import FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis
 /-!
 # Cain–Xu `relocAdder` lowerings at `cxGadgets`
 
-This module holds the Cain–Xu part of the relocated Cuccaro adder. The blocks `relocAdder`, `relocMajChain`,
-`relocUmaChainRev`, `cuccaroMAJ` and `cuccaroUMA` are textually identical in `CainXu2026.prog` and
-`GE2021.prog`, so the interleaved-to-separated transport, the `Gate` families, the action bridge and the
-encoding facts live in the shared module `RelocAdderBasis`; a paper lane never imports another paper lane.
-What stays here is the binding `cxRelocAdderReq` and the three lowerings at `cxGadgets`,
-`relocMajChain_lower`, `relocUmaChainRev_lower` and `relocAdder_lower`, each the shared theorem plus the
-`rfl`s that hold only for this gadget table. The row itself is not proved in this module.
+This module holds the Cain–Xu part of the relocated Cuccaro adder. The blocks `relocAdder`,
+`relocMajChain`, `relocUmaChainRev`, `cuccaroMAJ` and `cuccaroUMA` are textually identical in
+`CainXu2026.prog` and `GE2021.prog`, so the interleaved-to-separated transport, the `Gate` families,
+the action bridge and the encoding facts live in the shared module `RelocAdderBasis`; a paper lane
+never imports another paper lane. What stays here is the binding `cxRelocAdderReq` and the three
+lowerings at `cxGadgets`, `relocMajChain_lower`, `relocUmaChainRev_lower` and `relocAdder_lower`,
+each the shared theorem plus the `rfl`s that hold only for this gadget table. The row itself is not
+proved in this module.
 -/
 
 set_option autoImplicit false

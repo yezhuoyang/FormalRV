@@ -4,10 +4,11 @@ import FormalRV.Contract.Instances.CircSyntax
 /-!
 # Scalar substitution at a source call boundary
 
-This module reuses the scalar substitution theorem at a source call boundary. The executable shape check
-`binderFree` admits straight-line bodies, including classical guards and parameter branches, and rejects
-loops and nested calls, which require a binder-aware bridge. `literalize` with `elab_literalize` and
-`call_id` are the substitution results. No equation about quantum channels is an input to this proof.
+This module reuses the scalar substitution theorem at a source call boundary. The executable shape
+check `binderFree` admits straight-line bodies, including classical guards and parameter branches,
+and rejects loops and nested calls, which require a binder-aware bridge. `literalize` with
+`elab_literalize` and `call_id` are the substitution results. No equation about quantum channels is
+an input to this proof.
 -/
 
 set_option autoImplicit false
@@ -47,7 +48,7 @@ theorem literalize_zip (env : VarEnv) (ae : ArrEnv) (params : List String)
     cases args with
     | nil => rfl
     | cons a rest =>
-      simpa [literalize] using!
+      simpa [literalize] using
         congrArg (List.cons (p, GExpr.lit (a.eval env ae))) (ih rest)
 
 /-- Literalization agrees at every sufficient fuel; free caller parameters remain in the
@@ -76,7 +77,7 @@ theorem elab_literalize (gs : GadgetEnv) (ae : ArrEnv) (env : VarEnv)
     | zero => simp [depth] at hf
     | succ fuel =>
       have hh : binderFree a = true ∧ binderFree b = true := by
-        simpa only [binderFree, Bool.and_eq_true] using! hc
+        simpa only [binderFree, Bool.and_eq_true] using hc
       have ha : depth a ≤ fuel := by simp only [depth] at hf; omega
       have hb : depth b ≤ fuel := by simp only [depth] at hf; omega
       simp only [Circ.substE, elab_seq, elab_ite, pred_literalize env ae σ,

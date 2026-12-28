@@ -8,17 +8,17 @@ import FormalRV.Verifier.ProofGate
 `abUnreduce` of `AliceBob.prog` is a loop of `D - cl` trips. Trip `u` calls Gidney2025's inverse
 long-division step `gUnloop2Step` at `n = cl`, placed `3*u` wires up the discrete-logarithm register
 (`u` register positions), with its record base at `cb + u*(2*cl-1)`: every trip writes `2*cl - 1`
-records. The gadget declares `gUnloop2`'s record band, `(D-cl)*(D+cl-2)` records from `cb`; the trips
-write its first `(D-cl)*(2*cl-1)` (`cbAt_in_band`: a trip exists only when `cl + 1 ≤ D`, and then
-`2*cl - 1 ≤ D + cl - 2`). This module fixes that layout (`cbAt`), names the command of one trip
+records. The gadget declares `gUnloop2`'s record band, `(D-cl)*(D+cl-2)` records from `cb`; the
+trips write its first `(D-cl)*(2*cl-1)` (`cbAt_in_band`: a trip exists only when `cl + 1 ≤ D`, and
+then `2*cl - 1 ≤ D + cl - 2`). This module fixes that layout (`cbAt`), names the command of one trip
 (`cell`, Gidney2025's `HoareUnloop2StepCoherent.command` at the window's placement) and of the loop
 (`command`), and lowers the parsed call to the ascending chain of the trips (`abUnreduce_lower`).
 
 It follows Gidney2025's `Unloop2Row`, which lowers `gUnloop2`. There trip `u` runs the step at
-`n = cl+u` on the fixed base `dlogBase` and writes `2*(cl+u)-1` records, which fill the band; here the
-step's width is fixed and its placement moves. The step is called in the gadget table `abGadgets`; it
-is one of the gadgets taken from `Gidney2025.prog`, so its elaboration is Gidney2025's (`ab_g25_elab`)
-and the lowering of one trip is `Unloop2Row.u2Trip_lower`.
+`n = cl+u` on the fixed base `dlogBase` and writes `2*(cl+u)-1` records, which fill the band; here
+the step's width is fixed and its placement moves. The step is called in the gadget table
+`abGadgets`; it is one of the gadgets taken from `Gidney2025.prog`, so its elaboration is
+Gidney2025's (`ab_g25_elab`) and the lowering of one trip is `Unloop2Row.u2Trip_lower`.
 -/
 
 set_option autoImplicit false

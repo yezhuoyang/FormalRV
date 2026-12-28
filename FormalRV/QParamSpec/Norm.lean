@@ -4,11 +4,11 @@ import FormalRV.QParamSpec.LoweringDomain
 # The `GadgetSpec` record of Lean-stated gadget obligations
 
 This module defines `GadgetSpec`, a record holding a gadget's circuit, its call environment and six
-obligations stated as Lean propositions (`W`, `S`, `A`, `R_count`, `R_depth`, `N_moves`). It proves what
-any instance yields (`GadgetSpec.S_on_the_circuit`, `GadgetSpec.R_holds_at_every_env`), exhibits an
-instance on a probe program (`probeSpec`), and records that a gadget call blocks the symbolic cost
-(`call_blocks_the_symbolic_cost`). Spec obligations parsed from a `.prog` spec block are the `QParamSpec`
-alternative to this record.
+obligations stated as Lean propositions (`W`, `S`, `A`, `R_count`, `R_depth`, `N_moves`). It proves
+what any instance yields (`GadgetSpec.S_on_the_circuit`, `GadgetSpec.R_holds_at_every_env`),
+exhibits an instance on a probe program (`probeSpec`), and records that a gadget call blocks the
+symbolic cost (`call_blocks_the_symbolic_cost`). Spec obligations parsed from a `.prog` spec block
+are the `QParamSpec` alternative to this record.
 
 An obligation written in Lean says whatever its author chose, so discharging it proves nothing about
 the `.prog` file the program is parsed from. The parsed spec lines and their meaning functions cover
@@ -77,8 +77,9 @@ structure GadgetSpec where
     ∃ C : BaseCom dim,
       (elabAt genv aenv (fuel env) env prog).toBaseCom aenv dim env 0 = some C ∧ 0 < comOps C
   /-- **And no loop is empty at a `W`-admitted point** (`LoweringCert` D5).  Without this a lane
-      can take `W := True` and "prove" `S` at `n = 0`, where four of the repo's six G25 loops already
-      succeed vacuously.  This is what forces `W` to exclude the degenerate parameter points. -/
+      can take `W := True` and "prove" `S` at `n = 0`, where four of the repo's six G25 loops
+      already succeed vacuously.  This is what forces `W` to exclude the degenerate parameter
+      points. -/
   loopsLive : ∀ (dim : Nat) (env : VarEnv), W dim env →
     loopsRun aenv env (elabAt genv aenv (fuel env) env prog) = true
   /-- **The `S` obligation.**  ∀-parametric in `dim` and `env` by construction. -/
@@ -97,7 +98,8 @@ structure GadgetSpec where
       **The loop bounds must not be here** — `peval1` folds only `known`-decidable `ite`s and
       leaves every loop symbolic, which is what keeps `R` a spec rather than a per-size test. -/
   rknown : VarEnv
-  /-- Call-inlining fuel for `pevalAt`.  Unrelated to `fuel`: that one elaborates, this one does not. -/
+  /-- Call-inlining fuel for `pevalAt`.  Unrelated to `fuel`: that one elaborates, this one does
+  not. -/
   rfuel : Nat
   /-- **The count**, as a predicate on the symbolic cost.  Nothing in this field's type mentions
       `BaseCom`, `c_eval` or a matrix — that is the independence of the two paths, structurally. -/
@@ -105,8 +107,9 @@ structure GadgetSpec where
   R_holds : ∃ ce : CostExpr,
     Circ.costSym (Circ.pevalAt genv aenv rknown rfuel prog) = some ce ∧ R_count ce
   /-- **Depth is a parallelism claim** and gets its own field, because where depth is below the
-      gate count the wire-disjointness argument is the obligation.  `nested_R_depth` in `FormalRV/QParam/ExG_NestedShape.lean` and
-      `ExI_Adder`'s two-sided layering model are the shapes to reuse; "none claimed" is `True`. -/
+      gate count the wire-disjointness argument is the obligation.  `nested_R_depth` in
+      `FormalRV/QParam/ExG_NestedShape.lean` and `ExI_Adder`'s two-sided layering model are the
+      shapes to reuse; "none claimed" is `True`. -/
   R_depth : Prop
   R_depth_holds : R_depth
 
@@ -211,7 +214,8 @@ theorem probeSpec_prog : probeSpec.prog = probeProg := rfl
 
 /-- **The guard fields are not free.**  The degenerate witnesses that fooled earlier rounds —
 `cskip`, and a `useq` chain of `cskip`s — both have `comOps = 0`, so neither can supply `lowers`;
-and a zero-trip loop fails `loopsLive`.  This is the bar `SignedLoweringCert` set, re-erected here. -/
+and a zero-trip loop fails `loopsLive`.  This is the bar `SignedLoweringCert` set, re-erected
+here. -/
 theorem probeSpec_guards_are_real {dim : Nat} :
     comOps (Com.cskip : BaseCom dim) = 0
       ∧ comOps (Com.useq (Com.useq Com.cskip Com.cskip) Com.cskip : BaseCom dim) = 0

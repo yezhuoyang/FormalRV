@@ -32,7 +32,6 @@ point.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation
 
@@ -55,7 +54,8 @@ theorem source_shift_free :
       geSourceGadgets.all (fun d ↦ rawShiftFree d.body) = true := by
   decide +kernel
 
-theorem gadgets_are_the_rows : FormalRV.Audit.GidneyEkera2021.SemanticProof.geGadgets = geSourceGadgets := rfl
+theorem gadgets_are_the_rows : FormalRV.Audit.GidneyEkera2021.SemanticProof.geGadgets =
+    geSourceGadgets := rfl
 
 theorem program_is_the_row : GEFullStatePilot.newProg = geSourceProgram := rfl
 
@@ -106,10 +106,12 @@ theorem artifact_meets_spec
     have h := hadm
     rw [hR, Option.map_some, Option.some.injEq] at h
     exact admit_of_b geSourceGadgets n env 0 R h
-  have hE := ground_endpoint_synth_with false .autoOpen geSourceGadgets policy eps L aenv (v "dim") D
+  have hE := ground_endpoint_synth_with false .autoOpen geSourceGadgets policy eps L aenv
+    (v "dim") D
     Bmax Rmax ab mb ma env geSourceProgram T0 (hcert L) (gadgetsOK_of_b source_gadgets_ok) hlib hT0
     source_shift_free.1 hpol hD hA hR hM n hadm'
-  have hsrc : ∀ Cs : BaseCom (v "dim"), GAt geSourceGadgets aenv (v "dim") env 0 geSourceProgram Cs →
+  have hsrc : ∀ Cs : BaseCom (v "dim"), GAt geSourceGadgets aenv (v "dim") env 0
+    geSourceProgram Cs →
       SemanticAt GEFullStatePilot.newTop GEFullStatePilot.newDefs (F + 6) c (v "dim") Cs := by
     intro Cs hCs
     refine semanticAt_of_gAt (k := 6 * (v "wExp" + v "wMul") + 50) (reader := venv)

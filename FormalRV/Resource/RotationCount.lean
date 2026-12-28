@@ -3,10 +3,10 @@ import FormalRV.PauliRotation.Syntax
 /-!
 # Resource counters for the Pauli-rotation IR
 
-This module defines independent counters for the Pauli-rotation IR, importing only that IR: the T-count
-`countPi8`, the per-angle count `countAngle`, the total `countRot` and the parallel depth `rotDepth`. It
-proves that they are additive over program concatenation (`countPi8_append` and the others) and that the
-four angle counters partition the total (`countRot_eq_angle_partition`).
+This module defines independent counters for the Pauli-rotation IR, importing only that IR: the
+T-count `countPi8`, the per-angle count `countAngle`, the total `countRot` and the parallel depth
+`rotDepth`. It proves that they are additive over program concatenation (`countPi8_append` and the
+others) and that the four angle counters partition the total (`countRot_eq_angle_partition`).
 -/
 
 namespace FormalRV.Resource

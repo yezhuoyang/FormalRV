@@ -5,16 +5,16 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Placement on the spec side: shift qubit bands, fix record bands
 
-This module is the spec-side twin of `PlacementFixesRecords`: it gives the columns a block declares the
-same placement rule `Circ.place` follows, so a caller can relabel a callee's `assumes`/`ensures` instead
-of re-deriving them, which is how a placed call can cite its callee rather than inline it. It defines
-`Band.shiftQ off`, which adds `off` to a `Space.q` band's endpoints and is the identity on a `Space.c`
-band, and `Writer.shiftQ`, which shifts a writer band by band and leaves the written value untouched.
-`wires_shiftQ_range` shows that a shifted qubit band is the old one translated, `shiftQ_fixes_c_range`
-and its companions that record bands are fixed, `shiftQ_fixes_every_classical_band` and
-`writer_shiftQ_fixes_a_classical_ketE` are the enforcement pair matching the circuit side, and
-`shiftQ_moves_a_qubit_band` and `the_two_spaces_are_treated_differently` show the shift is not the
-identity.
+This module is the spec-side twin of `PlacementFixesRecords`: it gives the columns a block declares
+the same placement rule `Circ.place` follows, so a caller can relabel a callee's `assumes`/`ensures`
+instead of re-deriving them, which is how a placed call can cite its callee rather than inline it.
+It defines `Band.shiftQ off`, which adds `off` to a `Space.q` band's endpoints and is the identity
+on a `Space.c` band, and `Writer.shiftQ`, which shifts a writer band by band and leaves the written
+value untouched. `wires_shiftQ_range` shows that a shifted qubit band is the old one translated,
+`shiftQ_fixes_c_range` and its companions that record bands are fixed,
+`shiftQ_fixes_every_classical_band` and `writer_shiftQ_fixes_a_classical_ketE` are the enforcement
+pair matching the circuit side, and `shiftQ_moves_a_qubit_band` and
+`the_two_spaces_are_treated_differently` show the shift is not the identity.
 
 ## What is reused
 

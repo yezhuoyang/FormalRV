@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 /-!
 # Fourth-loop step: lookup and subtraction on the input family
 
-This module carries the fourth-loop step's lookup and subtraction on the input family (`lookup_sub_marginal`),
-gives congruences of the step labels off the lookup and subtraction records, and defines the label-level
-coefficients `c14L` and `c15L`. `vented_regroup` regroups the vented sum by readings over the statement-4
-matrix entries.
+This module carries the fourth-loop step's lookup and subtraction on the input family
+(`lookup_sub_marginal`), gives congruences of the step labels off the lookup and subtraction
+records, and defines the label-level coefficients `c14L` and `c15L`. `vented_regroup` regroups the
+vented sum by readings over the statement-4 matrix entries.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -129,7 +127,7 @@ theorem lookup_sub_marginal (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout
     exact ⟨by omega, by omega, hfitS⟩
   have carry (f : Nat → Bool) (hf : mxSubInput v (outTable v aenv table) f) :
       ∀ j, j ≤ v "f" - 1 + 1 → f (v "accBase" + 3 * j + 2) = false := fun j hj ↦ by
-    simpa only [Nat.add_assoc] using! hf.1 j (by omega)
+    simpa only [Nat.add_assoc] using hf.1 j (by omega)
   have stage := marginal_stage (lkRecs v) (subRecs v) hlkdim hsbdim
     (mxSubInput v (outTable v aenv table))
     (fun f f' hoff hf ↦ by
@@ -172,7 +170,7 @@ theorem lookup_sub_marginal (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout
       show forgetRest (v "dim") (lkRecs v) (superOf (v "dim") S a (fun x ↦ Lk (lab x))) = _
       congr 1
       unfold superOf
-      rw [← Finset.sum_product'] <;> rfl)
+      rw [← Finset.sum_product'])
   change forgetRest (v "dim") (subRecs v ++ lkRecs v) (evalLin (subCmd v) sigma) = _
   rw [stage]
   congr 1
@@ -187,8 +185,6 @@ theorem lookup_sub_marginal (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout
 end FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -283,7 +279,8 @@ theorem s14LabelL_recAB (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "f"
   have hrel : v "cb" ≤ recordBase v := by omega
   unfold s14LabelL
   simp only [s14gL, label, HoareConstAddCoherent.labIn, ModAddBackRow.flagW]
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_left ⟨by omega, by omega⟩]
 
 /-- The second lookup's output reads only its input off the lookup and subtraction records. -/
 theorem out2_congr (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (u u' : Nat → Bool)
@@ -338,8 +335,6 @@ theorem out2_congr (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (u u' : N
 end FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -419,7 +414,7 @@ theorem s14Vented_eq :
       c_eval (.useq (lookup1Cmd v aenv) (subCmd v))
         (superOf (v "dim") S a lab) i j *
         c14L v table r m (labelOf (v "dim") i) (labelOf (v "dim") j) := by
-  simp only [s14Vented, c14L, kL, initSign, s14g_eq]
+  simp only [s14Vented, c14L, kL, initSign]
   ring
 
 theorem s15Vented_inl :
@@ -499,7 +494,7 @@ theorem lsLabel_meets (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (table
   have hl := HoareLoop4LookupContract.lookup_layout v h.guard
   have hpost := mx_lookup_post_input v h (arrAt aenv "Tanf") table f hpp hrec hin
   have hc : ∀ j, j ≤ v "f" - 1 + 1 → Lk (v "accBase" + 3 * j + 2) = false := fun j hj ↦ by
-    simpa only [Nat.add_assoc] using! hpost.1 j (by omega)
+    simpa only [Nat.add_assoc] using hpost.1 j (by omega)
   have keep (q : Nat) (hq : q < v "dim") (hlo : v "ppBase" + 2 ^ (v "w4") ≤ q)
       (hhi : v "accBase" + 3 * (v "f" + 2) ≤ q) : lsLabel v aenv f q = f q := by
     unfold lsLabel
@@ -516,7 +511,8 @@ theorem lsLabel_meets (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (table
   intro p hp'
   simp only [extCells, List.mem_append] at hp'
   rcases hp' with ((((hcz | hfl) | hab) | hfx) | (hlt | hpz))
-  · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hcz
+  · obtain ⟨k, hk, rfl⟩ :=
+      (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hcz
     simp only [Nat.zero_testBit]
     unfold lsLabel
     rw [show v "accBase" + 2 + 3 * k = v "accBase" + 3 * k + 2 by omega]

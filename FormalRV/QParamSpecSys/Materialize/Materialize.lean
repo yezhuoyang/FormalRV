@@ -3,29 +3,29 @@ import FormalRV.QParamSpecSys.Execution.Lifetimes
 /-!
 # Finite expansion of system syntax at a scalar witness
 
-This module expands the system syntax exactly at one explicit scalar witness. The source keeps its loops
-and calls; `expand` and `materialize` construct only a verification trace, in source traversal order,
-and `expand_sound` and `materialize_sound` prove that it follows the declarative `Expands` relation. It
-does not sort operations or assign new durations: the resource certificate checks the resulting trace,
-and overlapping loop iterations may be rejected by that certificate's chronological order requirement.
-Declared gadget spans and makespan are not certified here.
+This module expands the system syntax exactly at one explicit scalar witness. The source keeps its
+loops and calls; `expand` and `materialize` construct only a verification trace, in source traversal
+order, and `expand_sound` and `materialize_sound` prove that it follows the declarative `Expands`
+relation. It does not sort operations or assign new durations: the resource certificate checks the
+resulting trace, and overlapping loop iterations may be rejected by that certificate's chronological
+order requirement. Declared gadget spans and makespan are not certified here.
 
 ## Scalars and admission
 
-Every scalar expression uses `IdxExpr.eval`, and operation substitution uses `substOp` (`instantiateOp`,
-`substOp_closed_values`). Unbound names and all array reads are refused, including in operand upper
-endpoints, workspace, consumption, record bands and opcode payloads (`exprClosed`, `opClosed`). Guards
-need a separate runtime branch rule and are refused (`guard_not_expanded`). Only executed nodes are
-checked: a zero-trip body and an uncalled gadget need not belong to this finite fragment. Gadget names,
-formal lists and global names must be unique, even for unused declarations (`declarationsOK`). Active
-recursive calls and fuel exhaustion are refused.
+Every scalar expression uses `IdxExpr.eval`, and operation substitution uses `substOp`
+(`instantiateOp`, `substOp_closed_values`). Unbound names and all array reads are refused, including
+in operand upper endpoints, workspace, consumption, record bands and opcode payloads (`exprClosed`,
+`opClosed`). Guards need a separate runtime branch rule and are refused (`guard_not_expanded`). Only
+executed nodes are checked: a zero-trip body and an uncalled gadget need not belong to this finite
+fragment. Gadget names, formal lists and global names must be unique, even for unused declarations
+(`declarationsOK`). Active recursive calls and fuel exhaustion are refused.
 
 ## Binding and time
 
-Loops bind `lo + j`, while their relative time offset is `j * period`; bounds and period are evaluated
-before the binder shadows an outer name. Calls snapshot actuals in the caller scope, then enter a scope
-containing only those formals and the global witness, so caller loop bindings do not leak into callees.
-All time offsets are added after exact conversion to nanoseconds.
+Loops bind `lo + j`, while their relative time offset is `j * period`; bounds and period are
+evaluated before the binder shadows an outer name. Calls snapshot actuals in the caller scope, then
+enter a scope containing only those formals and the global witness, so caller loop bindings do not
+leak into callees. All time offsets are added after exact conversion to nanoseconds.
 
 ## Addresses
 
@@ -328,7 +328,8 @@ theorem flatten_asProgram (ops : List SysOp) : Lifetimes.flatten (asProgram ops)
 
 theorem guard_not_expanded {gadgets : List SysGadget} {globals locals : Bindings}
     {active : List String} {offset : Nat} {records : List RecordBand} {body : SysProg}
-    {ops : List SysOp} : ¬ Expands gadgets globals locals active offset (.guard records body) ops := by
+    {ops : List SysOp} : ¬ Expands gadgets globals locals active offset (.guard records body)
+    ops := by
   intro h
   cases h
 

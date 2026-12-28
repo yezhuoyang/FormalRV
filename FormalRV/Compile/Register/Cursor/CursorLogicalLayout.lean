@@ -4,10 +4,11 @@ import FormalRV.Compile.Register.Partial.PartialLogicalLayout
 /-!
 # Partial logical layouts of source bindings
 
-This module defines partial logical layouts for actual source bindings: `resolve` locates a source wire and
-`generate` builds a layout `Certificate`. An absent source ancilla stays unbound (`resolve_unbound`,
-`Certificate.unbound`). A bound port referring to a missing block or invalid logical slot is an error, not an
-unbound slot and not a default physical coordinate (`resolve_bound`, `Certificate.bound`).
+This module defines partial logical layouts for actual source bindings: `resolve` locates a source
+wire and `generate` builds a layout `Certificate`. An absent source ancilla stays unbound
+(`resolve_unbound`, `Certificate.unbound`). A bound port referring to a missing block or invalid
+logical slot is an error, not an unbound slot and not a default physical coordinate
+(`resolve_bound`, `Certificate.bound`).
 -/
 
 namespace FormalRV.Compile.CursorLogicalLayout

@@ -4,12 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Stages.OnePrimeLoop2St
 /-!
 # `abReduce` and `abUnreduce` as branch-invariant stages
 
-This module turns a command that satisfies Gidney2025's parsed `gLoop2` row, or its `gUnloop2` row, into a
-stage of the branch invariant `BrInv` (`loop2_stage_of_block`, `unloop2_stage_of_block`): a label is
-admitted when it is the loop's label at its canonical member (`canon2`, `canonU`), and the stage moves it
-to the loop's output label at that member, forgetting the loop's records. The stage is built from the row
-on pairs of members (`loop2_pair_of_block`, `unloop2_pair_of_block`). The region `Reg2`, the canonical
-members and the label lemmas `l2_spect`, `l2_reg`, `u2_spect`, `u2_reg` are Gidney2025's.
+This module turns a command that satisfies Gidney2025's parsed `gLoop2` row, or its `gUnloop2` row,
+into a stage of the branch invariant `BrInv` (`loop2_stage_of_block`, `unloop2_stage_of_block`): a
+label is admitted when it is the loop's label at its canonical member (`canon2`, `canonU`), and the
+stage moves it to the loop's output label at that member, forgetting the loop's records. The stage
+is built from the row on pairs of members (`loop2_pair_of_block`, `unloop2_pair_of_block`). The
+region `Reg2`, the canonical members and the label lemmas `l2_spect`, `l2_reg`, `u2_spect`, `u2_reg`
+are Gidney2025's.
 
 `reduce_stage` and `unreduce_stage` are the two stages at the lowered bodies of `abReduce` and
 `abUnreduce` (`Reduce.command`, `Unreduce.command`).
@@ -19,8 +20,6 @@ bodies of `gLoop2` and `gUnloop2`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
@@ -33,8 +32,8 @@ open FormalRV.QParamSpec.BasisForget (restWires_lt)
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.Audit.Gidney2025.HoareLoop3Coherent (BrInv)
-open FormalRV.Audit.Gidney2025.OnePrimeFramed (ampC Reg2 canon2 canon2_x canon2_spect l2_spect l2_reg
-  u2_spect u2_reg canonU CAdm stage_canon)
+open FormalRV.Audit.Gidney2025.OnePrimeFramed
+  (ampC Reg2 canon2 canon2_x canon2_spect l2_spect l2_reg u2_spect u2_reg canonU CAdm stage_canon)
 
 section stage
 open HoareLoop2Coherent
@@ -50,7 +49,8 @@ theorem loop2_stage_of_block (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb :
     {κ : Type} (T : Finset κ) (amp : Nat → κ → ℂ) (lab : Nat → κ → Nat → Bool)
     (rho : DensityMat dim) (I : BrInv W B T amp lab rho)
     (hlab : ∀ m < 2 ^ W.length, ∀ x ∈ T, CAdm (dim := dim) (indices dim D cl modulus)
-      (fun p ↦ HoareLoop2Coherent.labL D cl dlogBase cb p.1 p.2) (canon2 dim dlogBase D) (lab m x)) :
+      (fun p ↦ HoareLoop2Coherent.labL D cl dlogBase cb p.1 p.2) (canon2 dim dlogBase D)
+      (lab m x)) :
     BrInv W (restWires dim (Ket.wires gDefs (fuel F D cl) c (family output)) ++ B) T amp
       (fun m x ↦ HoareLoop2Coherent.labL D cl dlogBase cb (canon2 dim dlogBase D (lab m x)).1
         (valT D cl modulus (canon2 dim dlogBase D (lab m x)).2 (D - cl)))
@@ -78,7 +78,8 @@ theorem loop2_stage_of_block (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb :
       show HoareLoop2Coherent.labL D cl dlogBase cb _ _ w = f w
       rw [l2_spect D cl dlogBase cb _ _ w (hBreg w hw), canon2_spect _ _ _ f w hwd])
     (fun f f' hag q hq hqB ↦ by
-      show HoareLoop2Coherent.labL D cl dlogBase cb _ _ q = HoareLoop2Coherent.labL D cl dlogBase cb _ _ q
+      show HoareLoop2Coherent.labL D cl dlogBase cb _ _ q = HoareLoop2Coherent.labL D cl dlogBase
+        cb _ _ q
       by_cases hreg : Reg2 D cl dlogBase cb q
       · rw [l2_reg D cl dlogBase cb _ (canon2 dim dlogBase D f').1 _ q hreg,
           canon2_x dim D cl dlogBase cb B hBreg hfit f f' hag]
@@ -92,7 +93,8 @@ theorem loop2_stage_of_block (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb :
       show HoareLoop2Coherent.labL D cl dlogBase cb _ _ w = f w
       rw [l2_spect D cl dlogBase cb _ _ w (hWreg w hw), canon2_spect _ _ _ f w (hW w hw)])
     (fun f f' hag q hq hqB ↦ by
-      show HoareLoop2Coherent.labL D cl dlogBase cb _ _ q = HoareLoop2Coherent.labL D cl dlogBase cb _ _ q
+      show HoareLoop2Coherent.labL D cl dlogBase cb _ _ q = HoareLoop2Coherent.labL D cl dlogBase
+        cb _ _ q
       by_cases hreg : Reg2 D cl dlogBase cb q
       · rw [l2_reg D cl dlogBase cb _ (canon2 dim dlogBase D f').1 _ q hreg,
           canon2_x dim D cl dlogBase cb B hBreg hfit f f' hag]
@@ -111,7 +113,8 @@ theorem reduce_stage (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     {κ : Type} (T : Finset κ) (amp : Nat → κ → ℂ) (lab : Nat → κ → Nat → Bool)
     (rho : DensityMat dim) (I : BrInv W B T amp lab rho)
     (hlab : ∀ m < 2 ^ W.length, ∀ x ∈ T, CAdm (dim := dim) (indices dim D cl modulus)
-      (fun p ↦ HoareLoop2Coherent.labL D cl dlogBase cb p.1 p.2) (canon2 dim dlogBase D) (lab m x)) :
+      (fun p ↦ HoareLoop2Coherent.labL D cl dlogBase cb p.1 p.2) (canon2 dim dlogBase D)
+      (lab m x)) :
     BrInv W (restWires dim (Ket.wires gDefs (fuel F D cl) c (family output)) ++ B) T amp
       (fun m x ↦ HoareLoop2Coherent.labL D cl dlogBase cb (canon2 dim dlogBase D (lab m x)).1
         (valT D cl modulus (canon2 dim dlogBase D (lab m x)).2 (D - cl)))
@@ -142,8 +145,8 @@ theorem unloop2_stage_of_block (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb
       (fun p ↦ HoareLoop2Coherent.labL D cl dlogBase cb p.1 (valF D cl modulus p.2))
       (canonU dim dlogBase D cl modulus) (lab m x)) :
     BrInv W (restWires dim (Ket.wires gDefs (fuel F D cl) c (family output)) ++ B) T amp
-      (fun m x ↦ HoareLoop2Coherent.labL D cl dlogBase cb (canonU dim dlogBase D cl modulus (lab m x)).1
-        (canonU dim dlogBase D cl modulus (lab m x)).2)
+      (fun m x ↦ HoareLoop2Coherent.labL D cl dlogBase cb
+      (canonU dim dlogBase D cl modulus (lab m x)).1 (canonU dim dlogBase D cl modulus (lab m x)).2)
       (c_eval C rho) := by
   have hva (α : ℕ → ℂ) : Values (ampC c α) dim D cl modulus dlogBase cb :=
     values_amps c dim D cl modulus dlogBase cb hv α
@@ -173,7 +176,8 @@ theorem unloop2_stage_of_block (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb
       show HoareLoop2Coherent.labL D cl dlogBase cb _ _ w = f w
       rw [u2_spect D cl dlogBase cb _ _ w (hBreg w hw), hsp f w hwd])
     (fun f f' hag q hq hqB ↦ by
-      show HoareLoop2Coherent.labL D cl dlogBase cb _ _ q = HoareLoop2Coherent.labL D cl dlogBase cb _ _ q
+      show HoareLoop2Coherent.labL D cl dlogBase cb _ _ q = HoareLoop2Coherent.labL D cl dlogBase
+        cb _ _ q
       by_cases hreg : Reg2 D cl dlogBase cb q
       · rw [u2_reg D cl dlogBase cb _ (canonU dim dlogBase D cl modulus f').1 _ q hreg, hx f f' hag]
       · rw [u2_spect D cl dlogBase cb _ _ q hreg, u2_spect D cl dlogBase cb _ _ q hreg,
@@ -186,7 +190,8 @@ theorem unloop2_stage_of_block (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb
       show HoareLoop2Coherent.labL D cl dlogBase cb _ _ w = f w
       rw [u2_spect D cl dlogBase cb _ _ w (hWreg w hw), hsp f w (hW w hw)])
     (fun f f' hag q hq hqB ↦ by
-      show HoareLoop2Coherent.labL D cl dlogBase cb _ _ q = HoareLoop2Coherent.labL D cl dlogBase cb _ _ q
+      show HoareLoop2Coherent.labL D cl dlogBase cb _ _ q = HoareLoop2Coherent.labL D cl dlogBase
+        cb _ _ q
       by_cases hreg : Reg2 D cl dlogBase cb q
       · rw [u2_reg D cl dlogBase cb _ (canonU dim dlogBase D cl modulus f').1 _ q hreg, hx f f' hag]
       · rw [u2_spect D cl dlogBase cb _ _ q hreg, u2_spect D cl dlogBase cb _ _ q hreg,
@@ -207,8 +212,8 @@ theorem unreduce_stage (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
       (fun p ↦ HoareLoop2Coherent.labL D cl dlogBase cb p.1 (valF D cl modulus p.2))
       (canonU dim dlogBase D cl modulus) (lab m x)) :
     BrInv W (restWires dim (Ket.wires gDefs (fuel F D cl) c (family output)) ++ B) T amp
-      (fun m x ↦ HoareLoop2Coherent.labL D cl dlogBase cb (canonU dim dlogBase D cl modulus (lab m x)).1
-        (canonU dim dlogBase D cl modulus (lab m x)).2)
+      (fun m x ↦ HoareLoop2Coherent.labL D cl dlogBase cb
+      (canonU dim dlogBase D cl modulus (lab m x)).1 (canonU dim dlogBase D cl modulus (lab m x)).2)
       (c_eval (Unreduce.command dim D cl modulus dlogBase cb) rho) :=
   unloop2_stage_of_block F c dim D cl modulus dlogBase cb _
     (Unreduce.loopRow_block F c dim D cl modulus dlogBase cb hv) hv hr W B hW hB hWB hBreg hWreg

@@ -5,17 +5,16 @@ import FormalRV.QParamSpec.Hoare.Cells
 /-!
 # One propagate level of the QCLA tree: the `qclaPLevel` row's facts
 
-This module serves the parsed `qclaPLevel` row, one propagate level `s ≥ 1` of the carry-lookahead tree: the
-`qx` band goes from `pTreeWord(s-1, n, p)` to `pTreeWord(s, n, p)` when `b = 0` and back when `b = 1` (the
-level is an involution). It defines the define table `de`, the bands `pBand` and `xBand`, the `Layout` and
-context `RowCtx`, the cells `pxCells` and window `pxWin`; it proves the level gate's locality
-(`pLevelGate_local`), the writers' values (`xWord_value`) and one level on a basis state whose `qx` band
-holds the tree word below it (`level_value`, `level_action`). The `Block` row on the lowered gate and its
-converse (§5, §6) are not proved in this module.
+This module serves the parsed `qclaPLevel` row, one propagate level `s ≥ 1` of the carry-lookahead
+tree: the `qx` band goes from `pTreeWord(s-1, n, p)` to `pTreeWord(s, n, p)` when `b = 0` and back
+when `b = 1` (the level is an involution). It defines the define table `de`, the bands `pBand` and
+`xBand`, the `Layout` and context `RowCtx`, the cells `pxCells` and window `pxWin`; it proves the
+level gate's locality (`pLevelGate_local`), the writers' values (`xWord_value`) and one level on a
+basis state whose `qx` band holds the tree word below it (`level_value`, `level_action`). The
+`Block` row on the lowered gate and its converse (§5, §6) are not proved in this module.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1200000
 
 namespace FormalRV.Audit.CainXu2026.QclaPLevelRow
 

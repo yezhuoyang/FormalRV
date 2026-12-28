@@ -5,16 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogAfter
 /-!
 # Run of the framed `tailAfterPrimes` on its family
 
-This module proves `tail_run`, the framed `tailAfterPrimes` run on its family. The first loop moves the
-family by the parsed `gLoop1` row, its binder `i` at `P` (`loop_pairs`, `loop_stage`); the readout chain
-reads clean rails into clean records (`mz_stage`); and every window returns the family's labels while its
-releases' records are forgotten (`window_step`, `windows_run`). The tail's label after `n` first-loop
-windows is `tl`, over the index set `TS` of spectator and exponent words.
+This module proves `tail_run`, the framed `tailAfterPrimes` run on its family. The first loop moves
+the family by the parsed `gLoop1` row, its binder `i` at `P` (`loop_pairs`, `loop_stage`); the
+readout chain reads clean rails into clean records (`mz_stage`); and every window returns the
+family's labels while its releases' records are forgotten (`window_step`, `windows_run`). The tail's
+label after `n` first-loop windows is `tl`, over the index set `TS` of spectator and exponent words.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.TailFramed
@@ -65,7 +63,8 @@ theorem geoC (v : String → Nat) (h : Layout v) : HoareLoop1Coherent.Geo (calle
   exact ⟨G.1, G.2, G.3, G.4, G.5, G.6, G.7, G.8, G.9, G.10, G.11⟩
 
 section labels
-variable (TT : Tables) (v : String → Nat) (h : Layout v) (tanf : Nat → Nat) (n : Nat) (x : Nat × Nat)
+variable (TT : Tables) (v : String → Nat) (h : Layout v) (tanf : Nat → Nat) (n : Nat)
+    (x : Nat × Nat)
 include h
 
 theorem tl_addr (i : Nat) (hi : i < v "w1") : tl TT v tanf n x (v "addrBase" + i) = false :=
@@ -466,7 +465,8 @@ theorem mz_stage (hdl : ∀ x ∈ TS v, ∀ k < v "D", T x (v "dlogBase" + 1 + 3
       rw [mzChain_zero (v "dim") (v "dlogBase" + 1) 3 (mzBase v) (v "D")
         (fun k hk ↦ by omega) (by omega) f g hf hg (v "D") le_rfl]
       simp only [star_one, mul_one, one_smul])
-  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 (nil_lt _) (fun _ _ _ _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 (nil_lt _)
+    (fun _ _ _ _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
 
 include hv hTa hTp
 
@@ -600,8 +600,8 @@ theorem window_step (F : Nat) (j : Nat) (hj : j < v "W1") (ρ : DensityMat (v "d
     (fun _ ↦ True) (fun _ _ _ _ ↦ trivial) (fun _ _ _ _ ↦ trivial)
     (HoareLoop1Lowering.copyCommand v j) (fun _ ↦ 1) (fun _ _ _ _ _ ↦ rfl) (copyAct v j)
     (HoareLoop1Coherent.copy_frames v G j hj) (HoareLoop1Coherent.copy_rows v G j hj F c _)
-  have I8 := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr (amp' := fun _ ↦ a) (lab' := fun _ ↦ T) I7 (nil_lt _)
-    (fun _ _ _ _ ↦ by simp only [mul_one])
+  have I8 := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr (amp' := fun _ ↦ a)
+    (lab' := fun _ ↦ T) I7 (nil_lt _) (fun _ _ _ _ ↦ by simp only [mul_one])
     (fun _ _ x hx q hq ↦ wU_eq v j h hj (T x) (hTa x hx) (hTp x hx) q hq)
   exact I8
 
@@ -627,8 +627,8 @@ end run
 /-! ### The whole tail on its family -/
 
 section whole
-variable (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : ArrEnv) (tb : Nat → Nat) (h : Layout v)
-  (hv : ∀ s, c.lookupVar s = (v s : ℂ))
+variable (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : ArrEnv) (tb : Nat → Nat)
+    (h : Layout v) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
   (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hT : TT.At c)
   (htab : TableLaw TT v (arrAt aenv "Tanf"))
 include h hv ht hT htab
@@ -641,8 +641,8 @@ theorem dl_zero (F : Nat) (y : Nat) (hy : y < 2 ^ v "m") :
     (HoareTailRow.loop1_requires_of_table F c v hv h (arrAt aenv "Tanf") TT hT htab ht) aenv
     (fun n ↦ ht n) TT hT y (dA TT v y) hy (Nat.mod_lt _ (Nat.two_pow_pos _)) (v "W1") le_rfl
   rw [e]
-  show (dA TT v y + HoareLoop1Value.windowSum TT (v "W1") (v "P") (v "W1") (v "D") (v "w1") (v "P") y)
-    % 2 ^ v "D" = 0
+  show (dA TT v y + HoareLoop1Value.windowSum TT (v "W1") (v "P") (v "W1") (v "D") (v "w1")
+    (v "P") y) % 2 ^ v "D" = 0
   unfold dA
   rw [HoareDlogTelescoping.iteration_telescopes, HoareDlogTelescoping.current_tail, Nat.zero_mod]
 
@@ -671,8 +671,8 @@ theorem tail_run (a : Nat × Nat → ℂ) :
   have hdl : ∀ x ∈ TS v, ∀ k < v "D",
       tl TT v (arrAt aenv "Tanf") (v "W1") x (v "dlogBase" + 1 + 3 * k) = false := by
     intro x hx k hk
-    rw [tl_rail1 TT v h _ _ x k hk, dl_zero c v TT aenv h hv ht hT htab F x.2 ((mem_TS v x).mp hx).2,
-      Nat.zero_testBit]
+    rw [tl_rail1 TT v h _ _ x k hk, dl_zero c v TT aenv h hv ht hT htab F x.2
+      ((mem_TS v x).mp hx).2, Nat.zero_testBit]
   have I1 := mz_stage v h a _ hTo _ hR hdl _ I0
   have I2 := windows_run c v h hv tb a _ hTa hTp hTo _ hR F _ I1 (v "W1") le_rfl
   have e := I2.br 0 (by simp)

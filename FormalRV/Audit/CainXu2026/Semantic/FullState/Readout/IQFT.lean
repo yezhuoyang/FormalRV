@@ -5,14 +5,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTRead
 /-!
 # Cain–Xu `cxIQFTRead` and `cxIQFT` rows
 
-This module proves Cain–Xu's readout rows. `cxIQR_parsedCall` gives `cxIQFTRead` under its full-state row as
-an instance of the generic read row (`cx_iqr_lk`, `cxIQRDef`). `cxIQFT_parsedCall` proves `cxIQFT` from its
-`cxIQFTRead` rows, one per exponent bit, with the parsed spec's fields (`sIQFT_binders`, `sIQFT_assumes`,
-`sIQFT_ensures`, `sIQFT_facts`) and the lowering `cxIQFT_lower` to the per-bit inverse-QFT command.
+This module proves Cain–Xu's readout rows. `cxIQR_parsedCall` gives `cxIQFTRead` under its
+full-state row as an instance of the generic read row (`cx_iqr_lk`, `cxIQRDef`). `cxIQFT_parsedCall`
+proves `cxIQFT` from its `cxIQFTRead` rows, one per exponent bit, with the parsed spec's fields
+(`sIQFT_binders`, `sIQFT_assumes`, `sIQFT_ensures`, `sIQFT_facts`) and the lowering `cxIQFT_lower`
+to the per-bit inverse-QFT command.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## CainXu2026's `cxIQFTRead` row, an instance of the generic read row -/
 
@@ -30,7 +30,8 @@ qparmspec_def sIQR from
   "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "cxIQFTRead"
 
-theorem cx_iqr_lk : IQRLk FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs := ⟨rfl, rfl, rfl, rfl, rfl⟩
+theorem cx_iqr_lk : IQRLk FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs :=
+  ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 def cxIQRDef : GadgetDef :=
   (GadgetEnv.find FormalRV.Audit.CainXu2026.SemanticProof.cxGadgets "cxIQFTRead").getD

@@ -3,9 +3,10 @@ import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopReturn
 /-!
 # Correctness of positioned scoped loop lowering
 
-This module proves `correct`: accepted positioned body lowering constructs both the semantic return and the
-scoped allocation context. Returned histories, origin separation and successful replay are conclusions, while
-the body acceptance and its local semantic and iteration-room conditions remain explicit.
+This module proves `correct`: accepted positioned body lowering constructs both the semantic return
+and the scoped allocation context. Returned histories, origin separation and successful replay are
+conclusions, while the body acceptance and its local semantic and iteration-room conditions remain
+explicit.
 -/
 
 namespace FormalRV.Compile.ScopedLoopCorrect
@@ -81,8 +82,8 @@ theorem correct (cfg : Config) (env : Environment) (binder : String)
   refine ⟨semantic c member, ?_⟩
   have joined := ScopedLoopReturn.context cfg env (CheckedExecution.sourceContext env)
     caller above depth binder targetLo targetHi (entry gadgets source imports position)
-    result.after c allocation (by simpa only [callerPorts] using! semantic c member)
-  simpa only [callerPorts] using! joined
+    result.after c allocation (by simpa only [callerPorts] using semantic c member)
+  simpa only [callerPorts] using joined
 
 #verify_clean correct
 

@@ -3,10 +3,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBackConditional.
 /-!
 # Add-back selected flag branch: sign and record
 
-This module shows that the selected flag branch of the add-back has the sign and record value its source ket
-must state: the `output` word with `output_flag`, `output_record`, `output_off` and `output_rail1`, and the
-branch phase `phase_value`. These pointwise facts keep the retained record, since forgetting it would lose
-the deferred phase.
+This module shows that the selected flag branch of the add-back has the sign and record value its
+source ket must state: the `output` word with `output_flag`, `output_record`, `output_off` and
+`output_rail1`, and the branch phase `phase_value`. These pointwise facts keep the retained record,
+since forgetting it would lose the deferred phase.
 -/
 
 set_option autoImplicit false
@@ -42,7 +42,7 @@ theorem output_flag (dim off bits cb rOff p b m : Nat) (f : BasisFn)
     output dim off bits cb rOff p b m f (off + flagW bits) = false := by
   have hd := h.records_after
   unfold output
-  simpa only [Nat.mul_zero, Nat.add_zero] using!
+  simpa only [Nat.mul_zero, Nat.add_zero] using
     HoareXReadoutInstrument.branch_data (off + flagW bits) 1 (cb + rOff) 1 m
       (afterAdd dim off bits cb p b f) (by decide)
       (by intro i j hi hj; unfold flagW; omega) 0 (by decide)

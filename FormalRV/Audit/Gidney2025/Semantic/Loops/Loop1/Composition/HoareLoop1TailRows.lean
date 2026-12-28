@@ -5,15 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Marg
 /-!
 # Release and uncopy of the first loop from their rows
 
-This module proves `tail_of_rows`: the first loop's release and uncopy consume their source rows. From a
-supplied copy row and release row, the window's last two statements carry a family of window-`j` labels
-to the family of window-`(j+1)` labels with the readout record word written, once the window's records
-`winRecs` are forgotten.
+This module proves `tail_of_rows`: the first loop's release and uncopy consume their source rows.
+From a supplied copy row and release row, the window's last two statements carry a family of
+window-`j` labels to the family of window-`(j+1)` labels with the readout record word written, once
+the window's records `winRecs` are forgotten.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.Loop1TailRows
 

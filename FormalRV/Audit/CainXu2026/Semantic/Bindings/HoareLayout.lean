@@ -12,7 +12,6 @@ actual caller layout; its precondition must use that same order.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 4096
 
 namespace FormalRV.Audit.CainXu2026.HoareLayout
 

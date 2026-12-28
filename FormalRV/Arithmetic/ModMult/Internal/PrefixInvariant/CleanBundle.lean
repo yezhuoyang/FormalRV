@@ -13,13 +13,14 @@ import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant.StateEq
 
 This module proves `modmult_const_gate_clean`: the full multiplier `modmult_const_gate bits N a` is
 well typed at `sqir_modmult_rev_anc bits` (from `modmult_step_gate_wellTyped` and
-`modmult_prefix_gate_wellTyped`), decodes its target to `(a * m) % N`, clears the read register, flags
-and top carry, and keeps every multiplier control bit; `modmult_const_gate_clean_from_BasicSetting`
-specializes it to `BasicSetting` parameters at `bits = n + 1`, and `modmult_const_gate_workspace_qstart`
-gives the workspace conjuncts for `modmult_const_gate_qstart`. For an arbitrary starting accumulator,
-the closed form `modmult_acc_spec_from_eq_add_mul_mod` yields `modmult_const_gate_state_eq_from` and its port
-`modmult_const_gate_state_eq_from_qstart`. The module ends with `q_start` swap-register helpers such as
-`modmult_swap_acc_mult_aux_qstart_succ_eq` and `modmult_swap_acc_mult_at_mult_out_range_qstart`.
+`modmult_prefix_gate_wellTyped`), decodes its target to `(a * m) % N`, clears the read register,
+flags and top carry, and keeps every multiplier control bit;
+`modmult_const_gate_clean_from_BasicSetting` specializes it to `BasicSetting` parameters at
+`bits = n + 1`, and `modmult_const_gate_workspace_qstart` gives the workspace conjuncts for
+`modmult_const_gate_qstart`. For an arbitrary starting accumulator, the closed form
+`modmult_acc_spec_from_eq_add_mul_mod` yields `modmult_const_gate_state_eq_from` and its port
+`modmult_const_gate_state_eq_from_qstart`. The module ends with `q_start` swap-register helpers such
+as `modmult_swap_acc_mult_aux_qstart_succ_eq` and `modmult_swap_acc_mult_at_mult_out_range_qstart`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -53,7 +54,8 @@ theorem mult_input_at_below_qstart_eq_false_qstart
   rw [ite_eq_left hq]
 
 /-- q_start-parametric: the read register of `mult_input_F_qstart`
-is 0.  Port of `mult_input_read_decode` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
+is 0.  Port of `mult_input_read_decode`
+(`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem mult_input_read_decode_qstart
     (bits q_start m acc : Nat) :
     cuccaro_read_val bits q_start (mult_input_F_qstart bits q_start m acc) = 0 := by
@@ -69,7 +71,8 @@ theorem mult_input_read_decode_qstart
 
 /-- q_start-parametric: the top-carry position `q_start + 2 * bits`
 of `mult_input_F_qstart` is `false`.  Port of
-`mult_input_top_carry_false` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
+`mult_input_top_carry_false`
+(`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem mult_input_top_carry_false_qstart
     (bits q_start m acc : Nat) (hbits : 1 ≤ bits) :
     mult_input_F_qstart bits q_start m acc (q_start + 2 * bits) = false := by
@@ -447,8 +450,9 @@ theorem modmult_target_idx_qstart_value (q_start i : Nat) :
 
 /-! ### Per-position behavior of `modmult_swap_acc_mult_aux_qstart`. -/
 
-/-- q_start port of `modmult_swap_acc_mult_aux_at_mult_out_range` (`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/SwapConcrete.lean`).
-At a multiplier bit `i ≥ k`, swap output = input. -/
+/-- q_start port of `modmult_swap_acc_mult_aux_at_mult_out_range`
+(`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/SwapConcrete.lean`). At a multiplier bit
+`i ≥ k`, swap output = input. -/
 theorem modmult_swap_acc_mult_at_mult_out_range_qstart
     (bits q_start k i : Nat) (hk : k ≤ bits) (hi_ge : k ≤ i) (hi_bits : i < bits)
     (f : Nat → Bool) :

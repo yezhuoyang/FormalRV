@@ -3,11 +3,12 @@ import FormalRV.Compile.Lowering.Scoped.Choice.ScopedChoiceContext
 /-!
 # Scoped lowering of parameter choices
 
-This module compiles both parameter-choice arms from the original active bindings into successive reservation
-bands: `lower` produces a `Result`, and `lowerThen` a `ThenResult` for a choice followed by a tail.
-`Result.correct` and `ThenResult.correct` show that accepted scoped arm lowering constructs the selected
-replay and the common return invariant (`Result.after`, `Result.Conditions`, `Result.allocated`,
-`Result.imports`); the retained one-trip-loop syntax is a separate decoding obligation.
+This module compiles both parameter-choice arms from the original active bindings into successive
+reservation bands: `lower` produces a `Result`, and `lowerThen` a `ThenResult` for a choice followed
+by a tail. `Result.correct` and `ThenResult.correct` show that accepted scoped arm lowering
+constructs the selected replay and the common return invariant (`Result.after`, `Result.Conditions`,
+`Result.allocated`, `Result.imports`); the retained one-trip-loop syntax is a separate decoding
+obligation.
 -/
 
 namespace FormalRV.Compile.ScopedChoiceLowering
@@ -94,7 +95,7 @@ theorem Result.correct (result : Result cfg depth before first second)
         (gadgets := gadgets) (fuel := fuel)
       refine ⟨after, ?_, ?_, ?_⟩
       · simpa only [tree, selected, ite_true, SourceComposition.expansion,
-          SourceExecution.expandBody] using! replay
+          SourceExecution.expandBody] using replay
       · intro c member
         exact ScopedChoiceContext.left_return (validAfter c member) leftPorts leftRecords
           rightOrder.2.2.2
@@ -115,7 +116,7 @@ theorem Result.correct (result : Result cfg depth before first second)
         (gadgets := gadgets) (fuel := fuel)
       refine ⟨after, ?_, ?_, ?_⟩
       · simpa only [tree, selected, Bool.false_eq_true, ite_false, SourceComposition.expansion,
-          SourceExecution.expandBody] using! replay
+          SourceExecution.expandBody] using replay
       · intro c member
         exact ScopedChoiceContext.right_return (validAfter c member) rightPorts rightRecords
       · intro c member
@@ -169,7 +170,7 @@ theorem ThenResult.correct (result : ThenResult cfg depth before first second ta
     positive rounds tailConditions (gadgets := gadgets) (fuel := fuel)
   refine ⟨after, ?_, tailValid, tailFloors⟩
   simpa only [tree, TargetContinuation.spine_attach, SourceComposition.expansion,
-    SourceExecution.expandBody] using! SparseReplay.Derivation.seq choiceReplay tailReplay
+    SourceExecution.expandBody] using SparseReplay.Derivation.seq choiceReplay tailReplay
 
 #verify_clean Result.allocated
 #verify_clean Result.imports

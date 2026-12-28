@@ -3,9 +3,9 @@ import FormalRV.Compile.Lowering.Walk.CompilerContext
 /-!
 # Export weakening when a runtime guard closes
 
-Closing a runtime guard weakens only its new export prefix (`port`, `record`). Existing bindings survive; new
-bindings describe both taken writes (`ports_taken`, `records_taken`) and the empty history of a skipped branch
-(`ports_skipped`, `records_skipped`).
+Closing a runtime guard weakens only its new export prefix (`port`, `record`). Existing bindings
+survive; new bindings describe both taken writes (`ports_taken`, `records_taken`) and the empty
+history of a skipped branch (`ports_skipped`, `records_skipped`).
 -/
 
 namespace FormalRV.Compile.GuardExports
@@ -70,7 +70,7 @@ theorem ports_skipped (newer : List SymbolicPorts.Export)
   have empty : SymbolicPorts.history (newer.map (fun entry ↦ (port entry, []))) = [] := by
     induction newer <;> simp_all [SymbolicPorts.history]
   simpa only [List.map_map, Function.comp_def, empty, PortHistory.apply, List.foldr_nil]
-    using! appended
+    using appended
 
 theorem records_taken (tracked : RecordComposition.Tracks env (newer ++ older) cursor) :
     RecordComposition.Tracks env (newer.map record ++ older) cursor := by
@@ -110,7 +110,7 @@ theorem records_skipped (newer : List SymbolicRecordLookup.Entry)
   induction newer with
   | nil => exact tracked
   | cons entry rest ih =>
-      simpa [Cursor.write] using!
+      simpa [Cursor.write] using
         ih.write env (rest.map record ++ older) cursor (record entry) false (by simp [record])
 
 #verify_clean port_represents

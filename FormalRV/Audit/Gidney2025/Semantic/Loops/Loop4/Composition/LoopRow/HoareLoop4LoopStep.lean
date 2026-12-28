@@ -5,13 +5,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.StepRow.HoareL
 /-!
 # Fourth-loop caller consuming its coherent step row
 
-The fourth-loop caller consumes its coherent step row at a basis family member. `step_cells_of_row` shows that
-the parent supplies every clause of the step's `requires` at every callee amplitude.
+The fourth-loop caller consumes its coherent step row at a basis family member. `step_cells_of_row`
+shows that the parent supplies every clause of the step's `requires` at every callee amplitude.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4LoopStep
 

@@ -57,10 +57,12 @@ theorem measurement_channel (dim M r : Nat) (P : PauliProduct) (hM : M < dim)
   change pad_u dim r σx * basisPost dim P = basisPost dim P * pad_u dim r σx at hc
   have hpar : ∀ τ : DensityMat dim, c_eval (recordedParityCom dim M r (P.map PFactor.qubit)) τ =
       conjBy (pad_u dim r σx)
-        (conjBy (halfProj dim (signOf true) (parity dim (P.map PFactor.qubit) * pad_u dim M σz)) τ) +
-      conjBy (halfProj dim (signOf false) (parity dim (P.map PFactor.qubit) * pad_u dim M σz)) τ := by
+        (conjBy (halfProj dim (signOf true) (parity dim (P.map PFactor.qubit) * pad_u dim M σz))
+        τ) +
+      conjBy (halfProj dim (signOf false) (parity dim (P.map PFactor.qubit) * pad_u dim M σz))
+        τ := by
     intro τ
-    simpa only [conjBy, halfProj, one_div] using!
+    simpa only [conjBy, halfProj, one_div] using
       recorded_parity_channel dim M r _ hM hd hvalid hrP hrM τ
   simp only [measurementCom, c_eval_useq, basisPre_channel dim P hw,
     basisPost_channel dim P hw]

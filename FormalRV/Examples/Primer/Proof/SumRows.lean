@@ -4,8 +4,8 @@ import FormalRV.Examples.Primer.Proof.PhaseRows
 # Primer rows: the nparH and hLayerCollapsed sum rows
 
 This part proves the first two Σ rows. `nparH_correct` is the first row with a sum `ensures`.
-`hLayer_correct` proves `hLayerCollapsed`, a Σ with a relative phase, after the value step that reads
-the parsed `hIter` as the parity case split (`delta_value`, `hIter_value`). Both rows have a
+`hLayer_correct` proves `hLayerCollapsed`, a Σ with a relative phase, after the value step that
+reads the parsed `hIter` as the parity case split (`delta_value`, `hIter_value`). Both rows have a
 `*_row_is_satisfiable` witness.
 -/
 
@@ -328,7 +328,8 @@ theorem hIter_value (F : Nat) (c : Ctx) (N v b : Nat) :
       = (1 - ((N % 2 : Nat) : ℂ)) * (if b = v then (1 : ℂ) else 0)
         + ((N % 2 : Nat) : ℂ)
           * (((-1 : ℂ) ^ ((v * b : Nat) : ℤ)) / (Real.sqrt 2 : ℂ)) :=
-  hIter_value_gen F c _ _ _ N v b (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
+  hIter_value_gen F c _ _ _ N v b (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
+    (evalF_lit_any _ _ _ _)
 
 /-! ### §12c `hLayerCollapsed` meets its spec -/
 
@@ -360,7 +361,8 @@ theorem hLayer_correct (F : Nat) (c : Ctx) (dim B N : Nat) (hB : B < dim)
         (fun acc _ => Com.useq acc (Com.embedU (BaseUCom.H B))) Com.cskip) := by
   refine BasisRail.specTriple_of_conjugation hLayerReq primerDefs (F + 2) c dim _
     (if N % 2 = 0 then 1 else uc_eval (BaseUCom.H B : BaseUCom dim))
-    (FormalRV.QParamSpec.BasisAsc.c_eval_hRepeat dim B hB N) _ _ hLayer_assumes hLayer_ensures rfl ?_
+    (FormalRV.QParamSpec.BasisAsc.c_eval_hRepeat dim B hB N) _ _ hLayer_assumes
+      hLayer_ensures rfl ?_
   rw [hLayer_binders]
   intro jv hjv
   rw [show toN (SExpr.evalF primerDefs (F + 2) c (SExpr.lit 2)) = 2 from by
@@ -420,7 +422,7 @@ theorem hLayer_correct (F : Nat) (c : Ctx) (dim B N : Nat) (hB : B < dim)
     have h0 := hbr 0
     have h1 := hbr 1
     norm_num at h0 h1
-    simp [BasisRail.map_flatMap_singleton, h0, h1]
+    simp [h0, h1]
   -- the `|0⟩`/`|1⟩` cells the two branches name
   have hset : ∀ w : Bool, setAt (fun _ => false) B w
       = FormalRV.Framework.update (setAt (fun _ => false) B (Nat.testBit jv 0)) B w := by
@@ -447,7 +449,7 @@ theorem hLayer_correct (F : Nat) (c : Ctx) (dim B N : Nat) (hB : B < dim)
         show setAt (fun _ => false) B (Nat.testBit jv 0) B = Nat.testBit jv 0 from by
           simp [setAt]]
     interval_cases jv <;>
-      simp [FormalRV.QParam.Ex1.sqrt2_half_eq_inv, neg_smul] <;> module
+      simp [FormalRV.QParam.Ex1.sqrt2_half_eq_inv, neg_smul]; module
 
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in

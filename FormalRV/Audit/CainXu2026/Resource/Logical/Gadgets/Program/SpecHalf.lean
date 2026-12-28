@@ -23,7 +23,8 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
+open FormalRV.QParamSpec.BasisRail
+  (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
 /-! ### §21e The Clifford and measurement chains — the `Σ`s, and the two lookup tables
 
@@ -679,7 +680,6 @@ subtraction guards the chain needs — `ninv ≤ 2^bits` (`cliffMulInPlace` comp
 2^lgPiece ≤ pieceLen < 2·2^lgPiece`), so nothing has been assumed that the artifact does not
 already demand. -/
 
-set_option maxHeartbeats 1000000 in
 theorem cainxu2026_R_count_at (C : Ctx) (tf : ℕ → ℕ)
     (bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul tSize nA ehL : Nat)
     (LT : C.lookupArr "T" = fun i => ((tf i : ℕ) : ℂ))

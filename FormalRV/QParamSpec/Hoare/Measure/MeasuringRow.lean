@@ -190,7 +190,8 @@ theorem bandProj_stride_mul_f_to_vec {dim EW n : Nat} (hEW : EW + n ≤ dim) (w 
     omega
   rw [strideWires_one_eq, bandProj_mul_f_to_vec dim _ _ a hws]
   by_cases h : ewWord EW n a = w
-  · rw [ite_eq_left h, ite_eq_left ((window_pattern_iff EW n a w).mpr ((bitWord_eq_iff _ n w hw).mp h)),
+  · rw [ite_eq_left h, ite_eq_left
+      ((window_pattern_iff EW n a w).mpr ((bitWord_eq_iff _ n w hw).mp h)),
       one_smul]
   · rw [ite_eq_right h, ite_eq_right (fun hp => h ((bitWord_eq_iff _ n w hw).mpr
       ((window_pattern_iff EW n a w).mp hp))), zero_smul]
@@ -396,8 +397,8 @@ theorem cleanCells_lt {dim RB CB n : Nat} (hRB : RB + n ≤ dim) (hCB : CB + n �
     show CB + k < dim
     omega
 
-theorem cleanRC_of_cellsInd {RB CB n : Nat} (a : BasisFn) (h : cellsInd (cleanCells RB CB n) a = 1) :
-    CleanRC n RB CB a := by
+theorem cleanRC_of_cellsInd {RB CB n : Nat} (a : BasisFn)
+    (h : cellsInd (cleanCells RB CB n) a = 1) : CleanRC n RB CB a := by
   have h' := (cellsInd_eq_one_iff _ a).mp h
   intro k hk
   exact ⟨h' (RB + k, false) (List.mem_append_left _ ((mem_zeroBandCells RB n _).mpr ⟨k, hk, rfl⟩)),
@@ -407,8 +408,10 @@ theorem cleanRC_of_cellsInd {RB CB n : Nat} (a : BasisFn) (h : cellsInd (cleanCe
 projector `Z`.** -/
 theorem mul_cellsProj_eq_of_clean_action {dim n EW RB CB : Nat} (hRB : RB + n ≤ dim)
     (hCB : CB + n ≤ dim) (E Q : Square dim) (c : Nat → ℂ)
-    (hE : ∀ a : BasisFn, CleanRC n RB CB a → E * f_to_vec dim a = c (ewWord EW n a) • f_to_vec dim a)
-    (hQ : ∀ a : BasisFn, CleanRC n RB CB a → Q * f_to_vec dim a = c (ewWord EW n a) • f_to_vec dim a) :
+    (hE : ∀ a : BasisFn, CleanRC n RB CB a → E * f_to_vec dim a = c (ewWord EW n a) •
+    f_to_vec dim a)
+    (hQ : ∀ a : BasisFn, CleanRC n RB CB a → Q * f_to_vec dim a = c (ewWord EW n a) •
+    f_to_vec dim a) :
     E * cellsProj dim (cleanCells RB CB n) = Q * cellsProj dim (cleanCells RB CB n) := by
   apply ext_of_mul_basis
   intro j
@@ -460,7 +463,8 @@ theorem record_marginal_of_basis_rows {dim n EW RB CB : Nat}
       = (if e = w then (1 : ℂ) else 0) • f_to_vec dim (preparedInput EW n e) := by
     intro e he
     have htrE : Matrix.trace (E * pureOf dim (preparedInput EW n e))
-        = bandReadsProb dim (strideWires CB 1 n) w (c_eval C (pureOf dim (preparedInput EW n e))) := by
+        = bandReadsProb dim (strideWires CB 1 n) w
+        (c_eval C (pureOf dim (preparedInput EW n e))) := by
       rw [hEdef, ← trace_mul_c_eval]
       rfl
     by_cases hew : e = w

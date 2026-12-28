@@ -18,8 +18,8 @@ artifact now prints the exact row transported by `SpecText.transportRow`.
 
 * `x : SpecBlock`, `x_defs`, `x_outcomeError` — the source's `spec u:` block (for
   `program`, the source block `SpecText.programKey` names), read by the strict `SpecParse` reader
-  in the ARTIFACT's `amps` and `define` table, as `qppm_compilation_def` reads an artifact row.  On a
-  pre-regeneration artifact (whose rows were the source's rows) this is the same constant
+  in the ARTIFACT's `amps` and `define` table, as `qppm_compilation_def` reads an artifact row.  On
+  a pre-regeneration artifact (whose rows were the source's rows) this is the same constant
   `qppm_spec_def`/`qppm_compilation_def` declared;
 * `x_artifact : SpecText.Row` — the artifact's own `spec u:` row as `SpecText.artRow` reads it:
   the `within ||Tr_anc(.)||_1` suffix cut into `bound`, the relaxed outcomes as printed.

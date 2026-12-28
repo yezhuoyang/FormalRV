@@ -3,8 +3,9 @@ import FormalRV.QParamQEC.Syntax
 /-!
 # Negative-sign five-qubit code of the signed transfer example
 
-This module holds, as data, the `code` of the `five_transfer` signed-extraction example: the five-qubit
-`[[5,1,3]]` code with its first stabilizer negated, exported by `compiler/test/signed_extraction.ml`.
+This module holds, as data, the `code` of the `five_transfer` signed-extraction example: the
+five-qubit `[[5,1,3]]` code with its first stabilizer negated, exported by
+`compiler/test/signed_extraction.ml`.
 -/
 
 namespace FormalRV.Examples.SignedExtraction.five_transfer

@@ -9,8 +9,9 @@ import FormalRV.Verifier.ProofGate
 
 This module defines `BasisAct dim M phi pi`, which says `M |g⟩ = phi g * |pi g⟩`, the shape of every
 exact basis-permuting gate. It proves that the property composes (`BasisAct.comp`), transports outer
-products and superpositions (`outerOf_transport`, `superOf_transport`), and holds of the lowered `X`,
-`Rz` and controlled `Rz` (`BasisAct.X`, `BasisAct.Rz`, `BasisAct.cRz`), with the phase kept explicit.
+products and superpositions (`outerOf_transport`, `superOf_transport`), and holds of the lowered
+`X`, `Rz` and controlled `Rz` (`BasisAct.X`, `BasisAct.Rz`, `BasisAct.cRz`), with the phase kept
+explicit.
 -/
 
 set_option autoImplicit false
@@ -62,8 +63,8 @@ theorem outerOf_transport {dim : Nat} {M : Square dim} {φ : (Nat → Bool) → 
     {π : (Nat → Bool) → (Nat → Bool)} (h : BasisAct dim M φ π) (f g : Nat → Bool) :
     M * outerOf dim f g * Mᴴ = (φ f * star (φ g)) • outerOf dim (π f) (π g) := by
   show M * (f_to_vec dim f * (f_to_vec dim g)ᴴ) * Mᴴ = _
-  rw [FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂, h f, h g, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
-    smul_smul]
+  rw [FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂, h f, h g, Matrix.conjTranspose_smul,
+    Matrix.smul_mul, Matrix.mul_smul, smul_smul]
   rfl
 
 /-- **`superOf` is transported, amplitudes and labels.**  Arbitrary `Finset`, arbitrary

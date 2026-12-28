@@ -6,15 +6,14 @@ import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 /-!
 # Record forgetting and locality for chaining first-loop rows
 
-This module proves the record-forgetting and locality rules for chaining the first loop's source rows.
-`transport_subset` transports an equality of marginals through a command that avoids the smaller
-forgotten set, `record_subset` and `past_frame` let a window's command ignore the records of earlier
-windows, and `pass_of_windows` composes per-window marginal rows into the whole loop's command
-`HoareLoop1Lowering.command`.
+This module proves the record-forgetting and locality rules for chaining the first loop's source
+rows. `transport_subset` transports an equality of marginals through a command that avoids the
+smaller forgotten set, `record_subset` and `past_frame` let a window's command ignore the records of
+earlier windows, and `pass_of_windows` composes per-window marginal rows into the whole loop's
+command `HoareLoop1Lowering.command`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.Loop1MarginalRules
 
@@ -45,7 +44,7 @@ theorem forget_mix (dim base width : Nat) (rs : List Nat)
     (hs : ∀ q ∈ recs base width, q ∈ rs) (rho : DensityMat dim) :
     forgetRest dim rs ((1 / 2 : ℂ) ^ width • mix dim (recs base width) rho) =
       forgetRest dim rs rho := by
-  simpa only [recs, List.length_map, List.length_range] using!
+  simpa only [recs, List.length_map, List.length_range] using
     FormalRV.QParamSpec.BasisMixedEventDistance.forgetRest_normalized_mix
       dim (recs base width) rs hs rho
 
@@ -97,7 +96,7 @@ theorem pass_of_windows (v : String → Nat) (G : Geo v)
       Nat.mul_le_mul_right (recordStride v) hj
     omega
   have he := congrArg (forgetRest (v "dim") (allRecs v (j + 1))) (rows j hj)
-  simpa only [forgetRest_absorb_subset (v "dim") _ _ hs hd] using! he
+  simpa only [forgetRest_absorb_subset (v "dim") _ _ hs hd] using he
 
 #verify_clean transport_subset
 #verify_clean forget_mix

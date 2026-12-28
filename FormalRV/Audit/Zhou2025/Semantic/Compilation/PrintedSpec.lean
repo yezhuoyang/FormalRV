@@ -28,10 +28,10 @@ synthEps[rv_d+2]` the synthesis error of the recycled-window readout (`recycledB
 
 `artifact_meets_printed_spec` proves the row, as parsed, for every located realisation of the
 artifact with at most `V` idle locations, under the certified Clifford+T synthesis policy, from
-the source contract (`SourceContract`, proved by the driver's semantic proof `Driver.source_contract`;
-`StochasticSuccess.artifact_meets_row` is this theorem without it).  `success_probability_value`
-reads the outcome clause: the run recovers the period's lattice pair with probability at least
-`1 − ehTail − 2^{−ehB} − E − L`.
+the source contract (`SourceContract`, proved by the driver's semantic proof
+`Driver.source_contract`; `StochasticSuccess.artifact_meets_row` is this theorem without it).
+`success_probability_value` reads the outcome clause: the run recovers the period's lattice pair
+with probability at least `1 − ehTail − 2^{−ehB} − E − L`.
 
 There is no trace-preservation hypothesis: the machine's run preserves trace because the artifact
 passes the located checker at every admitted, fitted point (`artifact_checked`).  The proof is
@@ -42,7 +42,6 @@ register, at depth `d + 1`.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Zhou2025.Compilation
 
@@ -109,15 +108,15 @@ theorem program_budgetR :
 which it instantiates. -/
 theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → Nat)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
-    {Gp : List QParamPPMAST} (hinst : inst zhArtifact.gadgets aenv f env zhArtifact.prog = some Gp) :
-    budget (ctEps aenv) Gp ≤
+    {Gp : List QParamPPMAST} (hinst : inst zhArtifact.gadgets aenv f env zhArtifact.prog =
+    some Gp) : budget (ctEps aenv) Gp ≤
       recycledWeight ctDepthEps (v "numMults") (v "wExp") (v "ehL" + v "nA") (v "nA") := by
   refine (budget_of_reqOf (ctEps aenv) quiet_lib ctDepthEps
     (fun q e he ↦ ctEps_le_depth aenv q e he) hinst program_budgetR).trans (le_of_eq ?_)
   rw [ReqE.eval]
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x ↦ x.2) (List.find? (fun p ↦ p.1 == s) env)).getD 0 = v s :=
-    fun s hs ↦ by simpa [nexpr_eval] using! hargs s hs
+    fun s hs ↦ by simpa [nexpr_eval] using hargs s hs
   apply recycledLoopR_eval
   all_goals simp [nexpr_eval, e "numMults" (by decide), e "wExp" (by decide),
     e "ehL" (by decide), e "nA" (by decide)]
@@ -310,7 +309,7 @@ theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
       (eventProb zhRow_defs (F + 6) c dim (N ρ) eventRec).re := by
   have h2 := (h.2.2 ρ hv ha hcl).2
   rw [row_clauses.2.2.2.2, source_outcomes] at h2
-  simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using! h2
+  simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using h2
 
 /-- **The printed success bound, evaluated**: the outcome is recoverable by Ekerå's lattice step
 with probability at least `1 − ehTail(ℓ, m, A, r₀) − 2^{−B} − E − L`, the names `ehM, ehL, ehA,

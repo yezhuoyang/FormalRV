@@ -11,12 +11,13 @@ import FormalRV.QParam.DepthOne
 /-!
 # Exercise G: a nested loop over a borrowing call
 
-This module proves the compositionality exercise of `FormalRV/QParam/SPECS.md` §G1: an outer and an inner
-`forRange` around a call that borrows and returns an ancilla, all under an `embed` (`nested`). It states
-the well-formedness bundle `NestedWF`, shown satisfiable by `nested_W_inhabited`, elaborates the nest
-(`elab_nested`), and proves the correctness spec `nested_S` through the general loop rule
-`Realises_unrollAsc`, together with ancilla cleanliness. On the independent resource path it proves the
-count, shows that the ancilla is reused, and shows that the disjointness argument for depth fails here.
+This module proves the compositionality exercise of `FormalRV/QParam/SPECS.md` §G1: an outer and an
+inner `forRange` around a call that borrows and returns an ancilla, all under an `embed` (`nested`).
+It states the well-formedness bundle `NestedWF`, shown satisfiable by `nested_W_inhabited`,
+elaborates the nest (`elab_nested`), and proves the correctness spec `nested_S` through the general
+loop rule `Realises_unrollAsc`, together with ancilla cleanliness. On the independent resource path
+it proves the count, shows that the ancilla is reused, and shows that the disjointness argument for
+depth fails here.
 
 ## Routes
 
@@ -652,7 +653,7 @@ theorem nodup_eraseDupsBy_loop :
              | false => List.eraseDupsBy.loop (fun x y => x == y) t (a :: acc)) := rfl
       rw [hstep]
       cases hq : acc.any (fun b => a == b) with
-      | true => simpa using! ih acc h
+      | true => simpa using ih acc h
       | false =>
           simp only
           refine ih (a :: acc) (List.nodup_cons.mpr ⟨?_, h⟩)
@@ -828,7 +829,8 @@ Sibling exercises in this directory state what the schedule ignores (Clifford-bl
 
 /-! #### `foldl max` — the "latest wire" the scheduler waits on -/
 
--- foldl_max_le: the one copy is FormalRV.Core.foldl_max_le (Core/FoldMax.lean); the globally-bounded shape is foldl_max_le_of_forall.
+-- foldl_max_le: the one copy is FormalRV.Core.foldl_max_le (Core/FoldMax.lean); the
+-- globally-bounded shape is foldl_max_le_of_forall.
 
 /-- The ready-time the scheduler reads is exactly the shared wire's, when it dominates. -/
 theorem foldl_max_eq (r : Nat → Nat) (w : Nat) (hle : ∀ q, r q ≤ r w) (s : List Nat)

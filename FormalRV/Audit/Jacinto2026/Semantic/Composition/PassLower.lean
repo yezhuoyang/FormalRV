@@ -14,9 +14,6 @@ additions (`maf_lower`, `madd_lower`, `mul_lower`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
@@ -29,7 +26,8 @@ open FormalRV.QParamSpec.BasisRail (toBaseCom_seq)
 open FormalRV.QParam.Ex1 (hBandCom)
 
 /-- The globals a multiplication reads. -/
-structure JcEnv (env : VarEnv) (aenv : ArrEnv) (W tB E eB cB jL wM aB bB nF nW tS S : Nat) : Prop where
+structure JcEnv (env : VarEnv) (aenv : ArrEnv) (W tB E eB cB jL wM aB bB nF nW tS S : Nat) :
+    Prop where
   bits : (GExpr.var "bits").eval env aenv = W
   tBase : (GExpr.var "tBase").eval env aenv = tB
   wExp : (GExpr.var "wExp").eval env aenv = E
@@ -54,12 +52,14 @@ theorem JcEnv.k {env : VarEnv} {aenv : ArrEnv} {W tB E eB cB jL wM aB bB nF nW t
     (h : JcEnv env aenv W tB E eB cB jL wM aB bB nF nW tS S) (n : Nat) :
     JcEnv (("k", n) :: env) aenv W tB E eB cB jL wM aB bB nF nW tS S :=
   ⟨(var_cons (by decide) n env aenv).trans h.bits, (var_cons (by decide) n env aenv).trans h.tBase,
-    (var_cons (by decide) n env aenv).trans h.wExp, (var_cons (by decide) n env aenv).trans h.expWire,
+    (var_cons (by decide) n env aenv).trans h.wExp, (var_cons (by decide) n env aenv).trans
+    h.expWire,
     (var_cons (by decide) n env aenv).trans h.cBase, (var_cons (by decide) n env aenv).trans h.jL,
     (var_cons (by decide) n env aenv).trans h.wMul, (var_cons (by decide) n env aenv).trans h.aBase,
     (var_cons (by decide) n env aenv).trans h.bBase,
     (var_cons (by decide) n env aenv).trans h.numFullMul,
-    (var_cons (by decide) n env aenv).trans h.numWinMul, (var_cons (by decide) n env aenv).trans h.tSize,
+    (var_cons (by decide) n env aenv).trans h.numWinMul, (var_cons (by decide) n env aenv).trans
+      h.tSize,
     (var_cons (by decide) n env aenv).trans h.stepRec⟩
 
 /-- the register pass `p` of window `m` reads -/
@@ -110,7 +110,8 @@ theorem maf_lower (He : JcEnv env aenv W tB E eB cB jL wM aB bB nF nW tS S) (m p
     (elabAt jcGadgets aenv (F + 12 * (E + wM) + 58) env
         (.call "jcMultiplyAddFull" ([m, p, cbP].map GExpr.lit) MapExpr.idM)).toBaseCom aenv dim
       venv 0 = some (comAsc (jcFull aenv dim (W := W) (tB := tB) (E := E) (eB := eB) (cB := cB)
-        (jL := jL) (wM := wM) (aB := aB) (bB := bB) (nW := nW) (tS := tS) (S := S) m p cbP) nF) := by
+        (jL := jL) (wM := wM) (aB := aB) (bB := bB) (nW := nW) (tS := tS) (S := S) m p cbP)
+        nF) := by
   have hnF := He.numFullMul
   simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv] at hnF
   rw [show F + 12 * (E + wM) + 58 = (F + 12 * (E + wM) + 57) + 1 by ring,
@@ -126,10 +127,10 @@ theorem maf_lower (He : JcEnv env aenv W tB E eB cB jL wM aB bB nF nW tS S) (m p
   simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv] at h1 h2' h3 h4
   simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv] at h5 h6 h7
   rw [show F + 12 * (E + wM) + 56 = (F + 12 * (E + wM) + 55) + 1 by ring, call_lits aenv _ rfl _
-    [E + wM, wM, jcSrc aB bB m p + k * wM, jcTgt aB bB m p, ((2 * m + p) * nW + k) * tS, cbP + k * S]
-    (M' := MapExpr.idM) (by rfl) rfl
-    (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, jcSrc, jcTgt, h1, h2', h3,
-      h4, h5, h6, h7]) _ rfl,
+    [E + wM, wM, jcSrc aB bB m p + k * wM, jcTgt aB bB m p, ((2 * m + p) * nW + k) * tS,
+    cbP + k * S] (M' := MapExpr.idM) (by rfl) rfl
+    (by simp [FormalRV.Symbolic.NExpr.eval, jcSrc, jcTgt, h1,
+      h2', h3, h4, h5, h6, h7]) _ rfl,
     show F + 12 * (E + wM) + 55 + 1 = (F + 18) + 12 * (E + (wM - 1)) + 50 by omega]
   exact la_lower' aenv _ venv dim W tB E eB cB jL (E + (wM - 1)) (wM - 1) _ _ _ _ _ _ (F + 18)
     (by omega) (by omega) h2 hWj Hk.bits Hk.tBase Hk.wExp Hk.expWire Hk.cBase Hk.jL
@@ -159,11 +160,12 @@ theorem madd_lower (He : JcEnv env aenv W tB E eB cB jL wM aB bB nF nW tS S) (m 
   · rw [show F + 12 * (E + wM) + 58 = (F + 12 * (E + wM) + 57) + 1 by ring, call_lits aenv env rfl _
       [E + jL - nF * wM, jL - nF * wM, jcSrc aB bB m p + nF * wM, jcTgt aB bB m p,
         ((2 * m + p) * nW + nF) * tS, cbP + nF * S] (M' := MapExpr.idM) (by rfl) rfl
-      (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, jcSrc, jcTgt, h1, h2', h3,
-        h4, h5, h6, h7, h8, h9]) _ rfl,
+      (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, jcSrc, jcTgt, h1,
+        h2', h3, h4, h5, h6, h7, h8, h9]) _ rfl,
       show F + 12 * (E + wM) + 57 + 1 = (F + 12 * (E + wM) + 8 - 12 * (E + (jL - nF * wM - 1))) +
         12 * (E + (jL - nF * wM - 1)) + 50 by omega]
-    exact la_lower' aenv env venv dim W tB E eB cB jL (E + (jL - nF * wM - 1)) (jL - nF * wM - 1) _ _
+    exact la_lower' aenv env venv dim W tB E eB cB jL (E + (jL - nF * wM - 1))
+      (jL - nF * wM - 1) _ _
       _ _ _ _ _ (by omega) (by omega) h2 hWj He.bits He.tBase He.wExp He.expWire He.cBase He.jL
 
 end Lower
@@ -187,7 +189,8 @@ theorem jc_hadamards_environment :
 
 theorem jc_hadamards_lower (aenv : ArrEnv) (dim eB cnt F : Nat) (env venv : VarEnv) :
     (elabAt jcGadgets aenv (F + 3) env
-        (Circ.call "hadamards" [GExpr.lit eB, GExpr.lit cnt] MapExpr.idM)).toBaseCom aenv dim venv 0 =
+        (Circ.call "hadamards" [GExpr.lit eB, GExpr.lit cnt] MapExpr.idM)).toBaseCom aenv dim
+        venv 0 =
       some (hBandCom dim eB cnt) := by
   have h : elabAt jcGadgets aenv (F + 3) env
       (Circ.call "hadamards" [GExpr.lit eB, GExpr.lit cnt] MapExpr.idM) =

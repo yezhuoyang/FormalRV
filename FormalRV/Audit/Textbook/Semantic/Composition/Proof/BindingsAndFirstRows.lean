@@ -2,8 +2,9 @@ import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 -- The release calculus.  `measurePhase` (§17) is a measure-and-fix-up band, which is exactly
---    what `FormalRV.Examples.Grover.Readout.ez_recordBandAt` is about.  Do not re-derive it here — the same import
---    is what `Corpus/MeasAdder/Proof.lean` and `Corpus/Primer/Proof.lean` already do.
+--    what `FormalRV.Examples.Grover.Readout.ez_recordBandAt` is about.  Do not re-derive it here —
+--    the same import is what `Corpus/MeasAdder/Proof.lean` and `Corpus/Primer/Proof.lean` already
+--    do.
 import FormalRV.Examples.Grover.Readout
 -- The previous design's verified arithmetic.  `Shor.prog`'s `MAJ`/`majChain`/
 --    `umaChainRev`/`adder` are the Cuccaro tree; reuse it, never re-derive it.
@@ -89,30 +90,50 @@ theorem shGadgets_count : shGadgets.length = 25 := rfl
 
 theorem shShorReq_present : (shShorReq.assumes.isSome && shShorReq.ensures.isSome) = true := rfl
 theorem shNparHReq_present : (shNparHReq.assumes.isSome && shNparHReq.ensures.isSome) = true := rfl
-theorem shModMulMCPReq_present : (shModMulMCPReq.assumes.isSome && shModMulMCPReq.ensures.isSome) = true := rfl
-theorem shModMulInPlaceReq_present : (shModMulInPlaceReq.assumes.isSome && shModMulInPlaceReq.ensures.isSome) = true := rfl
-theorem shModMulConstReq_present : (shModMulConstReq.assumes.isSome && shModMulConstReq.ensures.isSome) = true := rfl
-theorem shCAddModNReq_present : (shCAddModNReq.assumes.isSome && shCAddModNReq.ensures.isSome) = true := rfl
-theorem shCondAddReq_present : (shCondAddReq.assumes.isSome && shCondAddReq.ensures.isSome) = true := rfl
+theorem shModMulMCPReq_present : (shModMulMCPReq.assumes.isSome && shModMulMCPReq.ensures.isSome) =
+    true := rfl
+theorem shModMulInPlaceReq_present :
+    (shModMulInPlaceReq.assumes.isSome && shModMulInPlaceReq.ensures.isSome) = true := rfl
+theorem shModMulConstReq_present :
+    (shModMulConstReq.assumes.isSome && shModMulConstReq.ensures.isSome) = true := rfl
+theorem shCAddModNReq_present : (shCAddModNReq.assumes.isSome && shCAddModNReq.ensures.isSome) =
+    true := rfl
+theorem shCondAddReq_present : (shCondAddReq.assumes.isSome && shCondAddReq.ensures.isSome) =
+    true := rfl
 theorem shAdderReq_present : (shAdderReq.assumes.isSome && shAdderReq.ensures.isSome) = true := rfl
-theorem shMajChainReq_present : (shMajChainReq.assumes.isSome && shMajChainReq.ensures.isSome) = true := rfl
+theorem shMajChainReq_present : (shMajChainReq.assumes.isSome && shMajChainReq.ensures.isSome) =
+    true := rfl
 theorem shMAJReq_present : (shMAJReq.assumes.isSome && shMAJReq.ensures.isSome) = true := rfl
-theorem shUmaChainRevReq_present : (shUmaChainRevReq.assumes.isSome && shUmaChainRevReq.ensures.isSome) = true := rfl
+theorem shUmaChainRevReq_present :
+    (shUmaChainRevReq.assumes.isSome && shUmaChainRevReq.ensures.isSome) = true := rfl
 theorem shUMAReq_present : (shUMAReq.assumes.isSome && shUMAReq.ensures.isSome) = true := rfl
-theorem shCompareConstReq_present : (shCompareConstReq.assumes.isSome && shCompareConstReq.ensures.isSome) = true := rfl
-theorem shCondSubReq_present : (shCondSubReq.assumes.isSome && shCondSubReq.ensures.isSome) = true := rfl
-theorem shCtrlCompareReq_present : (shCtrlCompareReq.assumes.isSome && shCtrlCompareReq.ensures.isSome) = true := rfl
-theorem shQftInvReq_present : (shQftInvReq.assumes.isSome && shQftInvReq.ensures.isSome) = true := rfl
+theorem shCompareConstReq_present :
+    (shCompareConstReq.assumes.isSome && shCompareConstReq.ensures.isSome) = true := rfl
+theorem shCondSubReq_present : (shCondSubReq.assumes.isSome && shCondSubReq.ensures.isSome) =
+    true := rfl
+theorem shCtrlCompareReq_present :
+    (shCtrlCompareReq.assumes.isSome && shCtrlCompareReq.ensures.isSome) = true := rfl
+theorem shQftInvReq_present : (shQftInvReq.assumes.isSome && shQftInvReq.ensures.isSome) = true :=
+  rfl
 theorem shSwapWReq_present : (shSwapWReq.assumes.isSome && shSwapWReq.ensures.isSome) = true := rfl
-theorem shMeasurePhaseReq_present : (shMeasurePhaseReq.assumes.isSome && shMeasurePhaseReq.ensures.isSome) = true := rfl
-theorem shQubitSwapReq_present : (shQubitSwapReq.assumes.isSome && shQubitSwapReq.ensures.isSome) = true := rfl
-theorem shRevRegSwapReq_present : (shRevRegSwapReq.assumes.isSome && shRevRegSwapReq.ensures.isSome) = true := rfl
-theorem shEncodeAdapterReq_present : (shEncodeAdapterReq.assumes.isSome && shEncodeAdapterReq.ensures.isSome) = true := rfl
-theorem shPrepMaskedReq_present : (shPrepMaskedReq.assumes.isSome && shPrepMaskedReq.ensures.isSome) = true := rfl
-theorem shPrepConstReq_present : (shPrepConstReq.assumes.isSome && shPrepConstReq.ensures.isSome) = true := rfl
-theorem shSwapAccMultReq_present : (shSwapAccMultReq.assumes.isSome && shSwapAccMultReq.ensures.isSome) = true := rfl
-theorem shMajChainInvReq_present : (shMajChainInvReq.assumes.isSome && shMajChainInvReq.ensures.isSome) = true := rfl
-theorem shMAJinvReq_present : (shMAJinvReq.assumes.isSome && shMAJinvReq.ensures.isSome) = true := rfl
+theorem shMeasurePhaseReq_present :
+    (shMeasurePhaseReq.assumes.isSome && shMeasurePhaseReq.ensures.isSome) = true := rfl
+theorem shQubitSwapReq_present : (shQubitSwapReq.assumes.isSome && shQubitSwapReq.ensures.isSome) =
+    true := rfl
+theorem shRevRegSwapReq_present :
+    (shRevRegSwapReq.assumes.isSome && shRevRegSwapReq.ensures.isSome) = true := rfl
+theorem shEncodeAdapterReq_present :
+    (shEncodeAdapterReq.assumes.isSome && shEncodeAdapterReq.ensures.isSome) = true := rfl
+theorem shPrepMaskedReq_present :
+    (shPrepMaskedReq.assumes.isSome && shPrepMaskedReq.ensures.isSome) = true := rfl
+theorem shPrepConstReq_present : (shPrepConstReq.assumes.isSome && shPrepConstReq.ensures.isSome) =
+    true := rfl
+theorem shSwapAccMultReq_present :
+    (shSwapAccMultReq.assumes.isSome && shSwapAccMultReq.ensures.isSome) = true := rfl
+theorem shMajChainInvReq_present :
+    (shMajChainInvReq.assumes.isSome && shMajChainInvReq.ensures.isSome) = true := rfl
+theorem shMAJinvReq_present : (shMAJinvReq.assumes.isSome && shMAJinvReq.ensures.isSome) = true :=
+  rfl
 
 /-! ## §4 The first Shor rows, discharged
 
@@ -146,7 +167,6 @@ theorem swapW_lower (dim A B off : Nat) :
                 (Com.useq (Com.embedU (BaseUCom.CNOT (off+B) (off+A)))
                           (Com.embedU (BaseUCom.CNOT (off+A) (off+B))))) := rfl
 
-set_option maxHeartbeats 1000000 in
 theorem swapW_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B : Nat)
     (hA : ∀ z1 z2 : ℂ, toN (SExpr.evalF de fuel
             ((c.withVar "u" z1).withVar "v" z2) (SExpr.var "a")) = A)
@@ -179,8 +199,8 @@ theorem swapW_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B : Nat)
     simp only [writerCells, hwa, hwb, hu, hv, List.zipIdx, List.map, List.cons_append,
                List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hp
     rcases hp with rfl | rfl
-    · exact ⟨hAd, by simp [setAt, hne, hu, hv]⟩
-    · exact ⟨hBd, by simp [setAt, hu, hv]⟩
+    · exact ⟨hAd, by simp [setAt, hne, hv]⟩
+    · exact ⟨hBd, by simp [setAt, hu]⟩
   · have hin : basisOf de fuel cc (.tensor (.ketE (.var "u") (.one .q (.var "a")))
                     (.ketE (.var "v") (.one .q (.var "b")))) (fun _ => false)
         = setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0) := by
@@ -225,7 +245,6 @@ theorem qubitSwapW_lower (dim A B off : Nat) :
                 (Com.useq (Com.embedU (BaseUCom.CNOT (off+B) (off+A)))
                           (Com.embedU (BaseUCom.CNOT (off+A) (off+B))))) := rfl
 
-set_option maxHeartbeats 1000000 in
 theorem qubitSwapW_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B : Nat)
     (hA : ∀ z1 z2 : ℂ, toN (SExpr.evalF de fuel
             ((c.withVar "u" z1).withVar "v" z2) (SExpr.var "a")) = A)
@@ -258,8 +277,8 @@ theorem qubitSwapW_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B : Nat)
     simp only [writerCells, hwa, hwb, hu, hv, List.zipIdx, List.map, List.cons_append,
                List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hp
     rcases hp with rfl | rfl
-    · exact ⟨hAd, by simp [setAt, hne, hu, hv]⟩
-    · exact ⟨hBd, by simp [setAt, hu, hv]⟩
+    · exact ⟨hAd, by simp [setAt, hne, hv]⟩
+    · exact ⟨hBd, by simp [setAt, hu]⟩
   · have hin : basisOf de fuel cc (.tensor (.ketE (.var "u") (.one .q (.var "a")))
                     (.ketE (.var "v") (.one .q (.var "b")))) (fun _ => false)
         = setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0) := by
@@ -315,7 +334,6 @@ theorem shMaj3_lookup : shDefs.find? (fun p => p.1 == "maj3")
                                 (SExpr.mul ((SExpr.var "u").xor (SExpr.var "w"))
                                            ((SExpr.var "v").xor (SExpr.var "w"))) }) := rfl
 
-set_option maxHeartbeats 1000000 in
 theorem shMaj3_unfold (fuel : Nat) (c : Ctx) (a b d : SExpr) :
     SExpr.evalF shDefs (fuel+1) c (SExpr.app "maj3" [a, b, d])
       = SExpr.evalF shDefs fuel
@@ -329,18 +347,16 @@ theorem shMaj3_unfold (fuel : Nat) (c : Ctx) (a b d : SExpr) :
   rw [shMaj3_lookup]
   rfl
 
-set_option maxHeartbeats 1000000 in
 theorem shMaj3_value (F : Nat) (c : Ctx) (ju jv jw : Nat)
-    (hu : c.lookupVar "u" = (ju:ℂ)) (hv : c.lookupVar "v" = (jv:ℂ)) (hw : c.lookupVar "w" = (jw:ℂ)) :
+    (hu : c.lookupVar "u" = (ju:ℂ)) (hv : c.lookupVar "v" = (jv:ℂ))
+    (hw : c.lookupVar "w" = (jw:ℂ)) :
     toN (SExpr.evalF shDefs (F+1) c (SExpr.app "maj3" [.var "u", .var "v", .var "w"]))
       = Nat.xor jw ((Nat.xor ju jw) * (Nat.xor jv jw)) := by
   rw [shMaj3_unfold]
   simp only [SExpr.evalF, majctx_u, majctx_v, majctx_w, hu, hv, hw]
   norm_num [toN, toI]
-  congr 1
   rw [← Nat.cast_mul, Int.floor_natCast, Int.toNat_natCast]
 
-set_option maxHeartbeats 2000000 in
 theorem shMaj_correct (F : Nat) (c : Ctx) (dim A B CIN : Nat)
     (hA : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF shDefs (F+1)
             (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "a")) = A)
@@ -411,14 +427,15 @@ theorem shMaj_correct (F : Nat) (c : Ctx) (dim A B CIN : Nat)
   set f3 := update f2 CIN (xor (f2 CIN) (f2 A && f2 B)) with hf3
   have hf3A : f3 A = xor (Nat.testBit ju 0) (Nat.testBit jw 0) := by
     simp only [hf3, hf2, hf1, update]
-    simp [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC, hgA, hgB, hgC]
+    simp [hAB, hAC, Ne.symm hBC, hgA, hgC]
   have hf3B : f3 B = xor (Nat.testBit jv 0) (Nat.testBit jw 0) := by
     simp only [hf3, hf2, hf1, update]
-    simp [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC, hgA, hgB, hgC]
+    simp [hBC, Ne.symm hAB, hgB, hgC]
   have hf3C : f3 CIN = xor (Nat.testBit jw 0)
-      ((xor (Nat.testBit ju 0) (Nat.testBit jw 0)) && (xor (Nat.testBit jv 0) (Nat.testBit jw 0))) := by
+      ((xor (Nat.testBit ju 0) (Nat.testBit jw 0)) &&
+      (xor (Nat.testBit jv 0) (Nat.testBit jw 0))) := by
     simp only [hf3, hf2, hf1, update]
-    simp [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC, hgA, hgB, hgC]
+    simp [hAB, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC, hgA, hgB, hgC]
   refine satisfiesWriter_of_support _ _ _ _ _ _ (outer_conjTranspose _) ?_
   show Writer.proj shDefs (F+1) cc dim _ * _ = _
   rw [writer_tensor_is_mul, writer_tensor_is_mul,
@@ -527,7 +544,6 @@ theorem val_var (de : DefEnv) (fuel : Nat) (c : Ctx) (s : String) (j : Nat)
     (h : c.lookupVar s = (j:ℂ)) : toN (SExpr.evalF de fuel c (SExpr.var s)) = j := by
   simp only [SExpr.evalF, h]; exact toN_natCast _
 
-set_option maxHeartbeats 2000000 in
 theorem uma_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B CW : Nat)
     (hA : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF de fuel
             (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "a")) = A)
@@ -614,11 +630,10 @@ theorem uma_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B CW : Nat)
       simp only [hf2, hf1, hgd, update, setAt]
       rcases cu with rfl|rfl <;> rcases cv with rfl|rfl <;> rcases cw2 with rfl|rfl <;>
         by_cases h0 : k = A <;> by_cases h1 : k = B <;> by_cases h2 : k = CW <;>
-        simp_all [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC] <;> try decide
+        simp_all [Ne.symm hAB, Ne.symm hAC, Ne.symm hBC]
     rw [hfin]
     rfl
 
-set_option maxHeartbeats 2000000 in
 theorem majinv_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B CW : Nat)
     (hA : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF de fuel
             (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "a")) = A)
@@ -705,7 +720,7 @@ theorem majinv_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B CW : Nat)
       simp only [hf2, hf1, hgd, update, setAt]
       rcases cu with rfl|rfl <;> rcases cv with rfl|rfl <;> rcases cw2 with rfl|rfl <;>
         by_cases h0 : k = A <;> by_cases h1 : k = B <;> by_cases h2 : k = CW <;>
-        simp_all [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC] <;> try decide
+        simp_all [Ne.symm hAB, Ne.symm hAC, Ne.symm hBC]
     rw [hfin]
     rfl
 

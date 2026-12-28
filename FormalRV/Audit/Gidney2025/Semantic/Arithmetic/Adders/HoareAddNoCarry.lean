@@ -5,19 +5,18 @@ import FormalRV.QParamSpec.Triple.SpecTripleMeasFrame
 /-!
 # Carry-free measured adder: cell contracts and parsed row bindings
 
-This module gives the carry-free measured adder's arithmetic on basis cells, from its mixture ledger and the
-measured-adder arithmetic theorem, and binds its parsed row. `arithmetic_cells` shows that the carry-free
-action adds modulo its width and cleans every in-band carry; `basis_support` and `basis_support_at` lift
-this to the measured channel for every admitted basis input, with arbitrary spectators and fresh physical
-records; `cells_contract`, `cells_contract_at` and `frame_contract_at` are the cell contracts that the
-placed callers (`@ shift(…)`) use. It also states the row's writers and cells (`input`, `output`,
-`rail_cells`, `carry_cells`, `input_cells`, `output_cells`). The row is the coherent spectator-framed `∀α`
-row, proved from its callees' rows in `HoareAddNoCarryRow`; the unplaced row does not speak about a shifted
-command.
+This module gives the carry-free measured adder's arithmetic on basis cells, from its mixture ledger
+and the measured-adder arithmetic theorem, and binds its parsed row. `arithmetic_cells` shows that
+the carry-free action adds modulo its width and cleans every in-band carry; `basis_support` and
+`basis_support_at` lift this to the measured channel for every admitted basis input, with arbitrary
+spectators and fresh physical records; `cells_contract`, `cells_contract_at` and `frame_contract_at`
+are the cell contracts that the placed callers (`@ shift(…)`) use. It also states the row's writers
+and cells (`input`, `output`, `rail_cells`, `carry_cells`, `input_cells`, `output_cells`). The row
+is the coherent spectator-framed `∀α` row, proved from its callees' rows in `HoareAddNoCarryRow`;
+the unplaced row does not speak about a shifted command.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareAddNoCarry
 
@@ -56,14 +55,14 @@ theorem arithmetic_cells (J a b : Nat) (f : Nat → Bool)
     ∀ p ∈ dataCells (J + 2) a ((a + b) % 2 ^ (J + 2)),
       vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J f))) p.1 = p.2 := by
   have hread (i : Nat) (hi : i < J + 2) : f (3 * i) = a.testBit i := by
-    simpa using! hf (3 * i + 0, a.testBit i)
+    simpa using hf (3 * i + 0, a.testBit i)
       (by simp only [dataCells, rail, List.mem_append, List.mem_map, List.mem_range]
           exact Or.inl (Or.inl ⟨i, hi, rfl⟩))
   have htgt (i : Nat) (hi : i < J + 2) : f (3 * i + 1) = b.testBit i :=
     hf _ (by simp only [dataCells, rail, List.mem_append, List.mem_map, List.mem_range]
              exact Or.inl (Or.inr ⟨i, hi, rfl⟩))
   have hcar (i : Nat) (hi : i < J + 2) : f (3 * i + 2) = false := by
-    simpa using! hf (3 * i + 2, Nat.testBit 0 i)
+    simpa using hf (3 * i + 2, Nat.testBit 0 i)
       (by simp only [dataCells, rail, List.mem_append, List.mem_map, List.mem_range]
           exact Or.inr ⟨i, hi, rfl⟩)
   obtain ⟨ht, hr, _⟩ := measAdder_classical_S_holds J a b f ha hb hread htgt hcar
@@ -127,7 +126,7 @@ theorem basis_support_at (dim off J cb a b : Nat)
   change shiftMap off _ f (off + q.1) = q.2
   rw [Nat.add_comm off q.1, shiftMap_at]
   exact arithmetic_cells J a b (fun q ↦ f (q + off)) ha hb
-    (by simpa only [Nat.add_comm] using! hdata) q hq
+    (by simpa only [Nat.add_comm] using hdata) q hq
 
 /-- The actual measured channel establishes arithmetic support for every admitted basis
 input, with arbitrary spectator values and explicit fresh physical records. -/
@@ -137,9 +136,9 @@ theorem basis_support (dim J cb a b : Nat)
     (f : Nat → Bool) (hf : ∀ p ∈ inputCells (J + 2) cb a b, f p.1 = p.2) :
     satCells dim (dataCells (J + 2) a ((a + b) % 2 ^ (J + 2)))
       (c_eval (addNoCarryCom dim (J + 2) cb) (outerOf dim f f)) := by
-  simpa [dataCellsAt, inputCellsAt, inputCells, addNoCarryComAt_zero] using!
-    basis_support_at dim 0 J cb a b (by simpa using! hcb) hfit ha hb f
-      (by simpa [inputCellsAt, dataCellsAt, inputCells] using! hf)
+  simpa [dataCellsAt, inputCellsAt, inputCells, addNoCarryComAt_zero] using
+    basis_support_at dim 0 J cb a b (by simpa using hcb) hfit ha hb f
+      (by simpa [inputCellsAt, dataCellsAt, inputCells] using hf)
 
 /-- Universal arithmetic support at a placed data band, including arbitrary spectators. -/
 theorem cells_contract_at (dim off J cb a b : Nat)
@@ -165,8 +164,8 @@ theorem cells_contract (dim J cb a b : Nat)
     Triple (satCells dim (inputCells (J + 2) cb a b))
       (addNoCarryCom dim (J + 2) cb)
       (satCells dim (dataCells (J + 2) a ((a + b) % 2 ^ (J + 2)))) := by
-  simpa [inputCellsAt, dataCellsAt, inputCells, addNoCarryComAt_zero] using!
-    cells_contract_at dim 0 J cb a b (by simpa using! hcb) hfit ha hb
+  simpa [inputCellsAt, dataCellsAt, inputCells, addNoCarryComAt_zero] using
+    cells_contract_at dim 0 J cb a b (by simpa using hcb) hfit ha hb
 
 /-- Fixed cells outside the data and owned records survive the same measured channel.
 This preserves future readout records without assuming that unnamed wires start clean. -/
@@ -240,7 +239,7 @@ theorem input_cells (F n cb a b : Nat) (c : Ctx) (hn : c.lookupVar "n" = (n : �
   have hw : Band.wires ResourceProof.gDefs F c
       (.range .q (.var "cb") (.add (.var "cb") (.sub (.var "n") (.lit 1)))) =
       strideWires cb 1 (n - 1) := by
-    simpa only [Nat.add_sub_cancel_left] using! wires_range_q _ _ _ _ _ cb (cb + (n - 1))
+    simpa only [Nat.add_sub_cancel_left] using wires_range_q _ _ _ _ _ cb (cb + (n - 1))
       (valN_var _ _ _ _ _ hcb)
       (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb)
         (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hn) (evalF_lit_any _ _ _ _) hn1))

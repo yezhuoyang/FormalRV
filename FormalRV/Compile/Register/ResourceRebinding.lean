@@ -4,11 +4,11 @@ import FormalRV.Compile.Register.Encoded.EncodedBlockReset
 /-!
 # Rebinding fresh resource blocks
 
-Fresh resource blocks may contain additional logical slots. Rebinding keeps the requested joint resource,
-traces the old source ports and the fresh unused slots, and implements exactly the source reset (`before`,
-`after`, `reset`, `trace`); `decode`, `encoded_reset`, `supported_reset`, `discard_reset` and `observed_reset`
-give the encoded and observed forms. Old ports need not be grouped into code blocks or be initially
-unentangled.
+Fresh resource blocks may contain additional logical slots. Rebinding keeps the requested joint
+resource, traces the old source ports and the fresh unused slots, and implements exactly the source
+reset (`before`, `after`, `reset`, `trace`); `decode`, `encoded_reset`, `supported_reset`,
+`discard_reset` and `observed_reset` give the encoded and observed forms. Old ports need not be
+grouped into code blocks or be initially unentangled.
 -/
 
 namespace FormalRV.Compile.ResourceRebinding

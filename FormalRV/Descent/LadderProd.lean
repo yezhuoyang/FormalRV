@@ -84,7 +84,7 @@ theorem norm_diagonal_sub_one_le {n : ℕ} (d : Fin n → ℂ) (B : ℝ) (hB : 0
   rw [hsub]
   refine norm_diagonal_le_of_entries _ B hB ?_
   intro j
-  simpa using! h j
+  simpa using h j
 
 /-- A diagonal matrix acting on a basis vector is that basis vector scaled by the corresponding
 diagonal entry.  (The `basis_vector` counterpart of `Matrix.diagonal_mulVec_single`, in the
@@ -98,7 +98,7 @@ theorem diagonal_mul_basis_vector {n : ℕ} (d : Fin n → ℂ) (k : Fin n) :
   by_cases h : i = k
   · subst h
     simp [Matrix.diagonal_apply_eq, basis_vector]
-  · have hne : i ≠ (⟨k.val, k.isLt⟩ : Fin n) := by simpa using! h
+  · have hne : i ≠ (⟨k.val, k.isLt⟩ : Fin n) := by simpa using h
     have hne' : i.val ≠ k.val := fun hc => h (Fin.ext hc)
     rw [Matrix.diagonal_apply_ne d hne]
     simp [basis_vector, hne']
@@ -188,7 +188,8 @@ Requires `0 < dim` only because the ladder's `SKIP` terminator is `ID 0`, whose 
 zero matrix when `dim = 0`. -/
 theorem uc_eval_compileLadder_prod {dim : ℕ} (hd : 0 < dim) (c : ℕ) (rs : List PhaseRot) :
     (uc_eval (compileLadder c rs : BaseUCom dim) : Square dim)
-      = (rs.reverse.map (fun r => (uc_eval (compileRot c r : BaseUCom dim) : Square dim))).prod := by
+      = (rs.reverse.map (fun r =>
+      (uc_eval (compileRot c r : BaseUCom dim) : Square dim))).prod := by
   induction rs with
   | nil =>
       show (uc_eval (BaseUCom.SKIP : BaseUCom dim) : Square dim) = _
@@ -203,7 +204,8 @@ theorem uc_eval_compileLadder_prod {dim : ℕ} (hd : 0 < dim) (c : ℕ) (rs : Li
 description.  `List.map_reverse` relates the two. -/
 theorem uc_eval_compileLadder_prod' {dim : ℕ} (hd : 0 < dim) (c : ℕ) (rs : List PhaseRot) :
     (uc_eval (compileLadder c rs : BaseUCom dim) : Square dim)
-      = ((rs.map (fun r => (uc_eval (compileRot c r : BaseUCom dim) : Square dim))).reverse).prod := by
+      = ((rs.map (fun r => (uc_eval (compileRot c r : BaseUCom dim) : Square
+      dim))).reverse).prod := by
   rw [uc_eval_compileLadder_prod hd c rs, List.map_reverse]
 
 /-! ### Symbolic spot-checks pinning the (C2) orientation.
@@ -279,7 +281,7 @@ theorem compileLadder_drop_error_le {dim : ℕ} (hd : 0 < dim) (c c' : ℕ) (rs 
   set g' : PhaseRot → Square dim := fun r => uc_eval (compileRot c' r : BaseUCom dim) with hg'
   set g : PhaseRot → Square dim := fun r => uc_eval (compileRot c r : BaseUCom dim) with hg
   have hmemrev : ∀ r ∈ rs.reverse, r ∈ rs := by
-    intro r hr; simpa using! hr
+    intro r hr; simpa using hr
   refine le_trans (FormalRV.Descent.Approx.prod_dist_le norm_one_le_one _ _ ?_ ?_ ?_) ?_
   · simp
   · intro U hU

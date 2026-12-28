@@ -3,11 +3,11 @@ import FormalRV.QParamSpec.Basis.Rail
 /-!
 # A CX cascade at two arbitrary strides
 
-This module proves the action of the loop `CX(cBase + cStride*i, tBase + tStride*i)` for `i < n`, as used
-by `Gidney2025.prog`'s `cxCascade` and, at stride one, by `accYSwapG`. Under the cross-index separation
-hypothesis, which keeps the control and target bands from interleaving, the cascade is a per-wire XOR
-(`cascActS_at`, `cascActS_off`). It also proves well-typedness (`cascGateS_wellTyped`) and the lowering
-(`toBaseCom_cascS`).
+This module proves the action of the loop `CX(cBase + cStride*i, tBase + tStride*i)` for `i < n`, as
+used by `Gidney2025.prog`'s `cxCascade` and, at stride one, by `accYSwapG`. Under the cross-index
+separation hypothesis, which keeps the control and target bands from interleaving, the cascade is a
+per-wire XOR (`cascActS_at`, `cascActS_off`). It also proves well-typedness (`cascGateS_wellTyped`)
+and the lowering (`toBaseCom_cascS`).
 -/
 
 set_option autoImplicit false

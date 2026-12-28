@@ -5,19 +5,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesPair
 # The `abPrimes` row on a pair of members
 
 This module proves the `abPrimes` row on a pair of its members (`ab_p_pair`): polarized over its
-amplitude table, the prime loop `abLoopC` moves the pair of input loop labels to the pair of output loop
-labels once every prime's records are forgotten. It follows Gidney2025's `PrimesRow/PrimesPair`
+amplitude table, the prime loop `abLoopC` moves the pair of input loop labels to the pair of output
+loop labels once every prime's records are forgotten. It follows Gidney2025's `PrimesRow/PrimesPair`
 (`p_pair`).
 
-The row's requirement reads no amplitude table (`abprow_amp_free`), so it holds alike under every table
-(`ab_hr_ampP`). The records the loop forgets `pR`, the member encoding `pEnc` and its injectivity are
-Gidney2025's; the columns and the unnamed wires are read from the `abPrimes` row's `requires`
-(`ab_p_in_col`, `ab_p_out_col`, `ab_p_rest`).
+The row's requirement reads no amplitude table (`abprow_amp_free`), so it holds alike under every
+table (`ab_hr_ampP`). The records the loop forgets `pR`, the member encoding `pEnc` and its
+injectivity are Gidney2025's; the columns and the unnamed wires are read from the `abPrimes` row's
+`requires` (`ab_p_in_col`, `ab_p_out_col`, `ab_p_rest`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Primes
 

@@ -12,7 +12,6 @@ import FormalRV.Audit.AliceBob.Semantic.Clean.Loop1
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Clean
 
@@ -114,7 +113,6 @@ theorem gQftMeasure_clean (L : Lay) (hL : L.Ok) (env : VarEnv) (base w g cb : Na
   · ev_simp [he₂]
     exact Know.coarse_mono (by lay_tac)
 
-set_option maxHeartbeats 300000 in
 /-- One window of the exponent in `tailAfterPrimes`: the window into the address register, the
 split lookup of the correction on the dlog register's records, the clearing. -/
 theorem tailAfterPrimes_step (L : Lay) (hL : L.Ok) (K : Know) (cb j : Nat) (envj : VarEnv)
@@ -124,11 +122,16 @@ theorem tailAfterPrimes_step (L : Lay) (hL : L.Ok) (K : Know) (cb j : Nat) (envj
     (hD : (GExpr.var "D").eval envj ae = L.D) (hW1 : (GExpr.var "W1").eval envj ae = L.W1)
     (had : (GExpr.var "addrBase").eval envj ae = L.addrBase)
     (hpp : (GExpr.var "ppBase").eval envj ae = L.ppBase) (hc : (GExpr.var "cb").eval envj ae = cb)
-    (hjW : j < L.W1) (hcb : L.top ≤ cb) (hcbe : cb + (L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + L.W1 * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2)) ≤ L.recBase)
-    (hK : ZeroOn K (L.W cb (cb + (L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + L.W1 * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2))))) :
-    CleanJ abSourceGadgets ae dim envj 0
-      (K.coarse L.top L.Z (L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + j * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2)))) b
-      (K.coarse L.top L.Z (L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + (j + 1) * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2)))) := by
+    (hjW : j < L.W1) (hcb : L.top ≤ cb)
+    (hcbe : cb + (L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + L.W1 *
+    (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2)) ≤ L.recBase)
+    (hK : ZeroOn K (L.W cb (cb +
+    (L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + L.W1 *
+    (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2))))) : CleanJ abSourceGadgets ae dim envj 0
+      (K.coarse L.top L.Z (L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + j *
+      (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2)))) b
+      (K.coarse L.top L.Z (L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + (j + 1) *
+      (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2)))) := by
   obtain ⟨x, y, h⟩ := hb _ rfl
   simp only [Circ.seq.injEq, Circ.forRange.injEq, true_and] at h
   obtain ⟨-, -, rfl⟩ := h
@@ -138,8 +141,11 @@ theorem tailAfterPrimes_step (L : Lay) (hL : L.Ok) (K : Know) (cb j : Nat) (envj
   have hPh : L.w1 / 2 < 2 ^ (L.w1 / 2) := Nat.lt_two_pow_self
   have hPm : L.w1 - L.w1 / 2 < 2 ^ (L.w1 - L.w1 / 2) := Nat.lt_two_pow_self
   have hPP := half_pow_le L.w1 hw1'
-  have hs : (j + 1) * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2) = j * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2) + (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2) := Nat.succ_mul _ _
-  have hj1 : (j + 1) * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2) ≤ L.W1 * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2) := Nat.mul_le_mul_right _ (by omega)
+  have hs : (j + 1) * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2) =
+    j * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2) +
+    (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2) := Nat.succ_mul _ _
+  have hj1 : (j + 1) * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2) ≤
+    L.W1 * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2) := Nat.mul_le_mul_right _ (by omega)
   -- the exponent window into the address register
   have hn : (FormalRV.Symbolic.NExpr.ifLt (.var "w1") ((FormalRV.Symbolic.NExpr.var "m").sub
       ((FormalRV.Symbolic.NExpr.var "j").mul (.var "w1"))) (.var "w1")
@@ -154,7 +160,9 @@ theorem tailAfterPrimes_step (L : Lay) (hL : L.Ok) (K : Know) (cb j : Nat) (envj
   rw [hcnt] at hn
   refine CleanJ.seq (CleanJ.weaken (cxCascade_clean _ 0 cnt 1 L.addrBase _ _ _ _ _ hcnt
       (by ev_simp) (by ev_simp [had]) (Or.inl rfl) _) (Know.Le.refl _)
-      (K₁ := K.coarse L.top L.Z (L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + j * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2))))
+      (K₁ := K.coarse L.top L.Z
+        (L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + j *
+        (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2))))
       (Know.coarse_step_forget (R₂ := fun _ ↦ false) (by lay_tac) (by ev_simp; lay_tac)
         (by ev_simp; lay_tac))) ?_
   -- the split lookup
@@ -165,30 +173,46 @@ theorem tailAfterPrimes_step (L : Lay) (hL : L.Ok) (K : Know) (cb j : Nat) (envj
     (zeroOn_mono zeroOn_coarse_lanes (by lay_tac)) ?_
   refine CleanJ.seq (by pair_loop) ?_
   refine halfPair_close _ 0 (L.w1 / 2) (L.w1 - L.w1 / 2) L.addrBase L.ppBase
-    (L.addrBase + L.w1 / 2) (L.ppBase + 2 ^ (L.w1 / 2)) (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + j * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2))
-    (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + j * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2) + 2 ^ (L.w1 / 2) - L.w1 / 2 - 1) _ _ _ _ _ _ _ _
+    (L.addrBase + L.w1 / 2) (L.ppBase + 2 ^ (L.w1 / 2))
+    (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + j *
+    (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2))
+    (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + j *
+      (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2) + 2 ^ (L.w1 / 2) - L.w1 / 2 - 1) _ _ _
+      _ _ _ _ _
     (by ev_simp [hw1]) (by ev_simp [had]) (by ev_simp [hpp]) (by ev_simp [hw1, hD, hW1, hc, hj])
     (by ev_simp [hw1]) (by ev_simp [had, hw1]) (by ev_simp [hpp, hw1])
     (by ev_simp [hw1, hD, hW1, hc, hj]) (by omega) (by omega) rfl (by omega) (by omega) (by omega)
-    (by omega) L.top L.Z (L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + (j + 1) * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2))) _ _ _ (by omega) (by lay_tac)
+    (by omega) L.top L.Z (L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + (j + 1) *
+      (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2))) _ _ _ (by omega) (by lay_tac)
     zeroOn_coarse_lanes (by lay_tac) ?hrec (fun S hS hA ↦ ?_)
   case hrec =>
-    exact zeroOn_mono (zeroOn_coarse (R' := fun w ↦ decide (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + j * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2) ≤ w ∧
-      w < cb + (L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + L.W1 * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2)))) (zeroOn_mono hK (by lay_tac)) (by lay_tac)) (by lay_tac)
+    exact zeroOn_mono (zeroOn_coarse
+      (R' := fun w ↦ decide (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + j *
+      (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2) ≤ w ∧
+      w < cb + (L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + L.W1 *
+      (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2)))) (zeroOn_mono hK (by lay_tac))
+      (by lay_tac)) (by lay_tac)
   exact CleanJ.weaken (cxCascade_clean _ 0 cnt 1 L.addrBase _ _ _ _ _ hcnt (by ev_simp)
     (by ev_simp [had]) (Or.inl rfl) _) (Know.Le.refl _)
     (Know.coarse_le_of (zeroOn_forget hS (by ev_simp; lay_tac))
       (Agree.forget (Agree.trans ((Agree.coarse (T := L.top) (Z := L.Z)
-        (R := L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + j * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2))) K (by lay_tac)).mono (by lay_tac)) hA)
+        (R := L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + j *
+        (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2))) K (by lay_tac)).mono (by lay_tac)) hA)
         (by ev_simp; lay_tac)))
 
 /-- **`tailAfterPrimes`**: the first loop again, the dlog register's data lanes measured into
 records, and a split lookup of the correction per exponent window. -/
 theorem tailAfterPrimes_clean (L : Lay) (hL : L.Ok) (env : VarEnv) (hE : L.Env env ae) (cb : Nat)
-    (e₁ : GExpr) (he₁ : e₁.eval env ae = cb) (hcb : L.top ≤ cb) (hcbe : cb + (L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + L.W1 * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2)) ≤ L.recBase)
-    (K : Know) (hK : ZeroOn K (L.W cb (cb + (L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + L.W1 * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2))))) :
+    (e₁ : GExpr) (he₁ : e₁.eval env ae = cb) (hcb : L.top ≤ cb)
+    (hcbe : cb + (L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + L.W1 *
+    (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2)) ≤ L.recBase)
+    (K : Know) (hK : ZeroOn K
+    (L.W cb (cb + (L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + L.W1 *
+    (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2))))) :
     CleanJ abSourceGadgets ae dim env 0 K (.call "tailAfterPrimes" [e₁] MapExpr.idM)
-      (K.coarse L.top L.Z (L.R cb (cb + (L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + L.W1 * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2))))) := by
+      (K.coarse L.top L.Z (L.R cb
+      (cb + (L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + L.W1 *
+      (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2))))) := by
   have hL' := hL
   obtain ⟨eD, ecl, ef, eell, eW1, ew1, ew3, eW3b, ew4, eW4, eW3a, edl, eacc, eres, ehelp, eaddr,
     epp, etop, erec⟩ := hE
@@ -206,20 +230,25 @@ theorem tailAfterPrimes_clean (L : Lay) (hL : L.Ok) (env : VarEnv) (hE : L.Env e
     (by ev_simp [ew1]) (by ev_simp [eD]) (by ev_simp [edl]) (by ev_simp [eaddr]) (by ev_simp [epp])
     (by ev_simp [he₁]) hcb (by omega) K (zeroOn_mono hK (by lay_tac))) ?_
   -- the dlog register's data lanes measured and reset
-  refine CleanJ.seq (K₁ := K.coarse L.top L.Z (L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D)))
-    (CleanJ.forRange_le (fun b ↦ K.coarse L.top L.Z (L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + b)))
+  refine CleanJ.seq (K₁ := K.coarse L.top L.Z
+    (L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D)))
+    (CleanJ.forRange_le (fun b ↦ K.coarse L.top L.Z
+    (L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + b)))
       (fun b hb ↦ ?_) (Know.Le.refl _) ?_) ?_
   · ev_simp [eD] at hb
     exact CleanJ.weaken CleanJ.mx (Know.Le.refl _)
       (Know.coarse_le_of (zeroOn_forget (zeroOn_forget zeroOn_coarse_lanes
         (by ev_simp [edl]; lay_tac)) (by ev_simp [eW1, ew1, eD, he₁]; lay_tac))
         (Agree.forget (Agree.forget ((Agree.coarse (T := L.top) (Z := L.Z)
-          (R := L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + b)) K (by lay_tac)).mono (by lay_tac))
-          (by ev_simp [edl]; lay_tac)) (by ev_simp [eW1, ew1, eD, he₁]; lay_tac)))
+          (R := L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + b)) K (by lay_tac)).mono
+          (by lay_tac)) (by ev_simp [edl]; lay_tac)) (by ev_simp [eW1, ew1, eD, he₁]; lay_tac)))
   · ev_simp [eD]
     exact Know.Le.refl _
   -- the exponent windows
-  refine CleanJ.forRange_le (fun j ↦ K.coarse L.top L.Z (L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + j * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2))))
+  refine CleanJ.forRange_le
+    (fun j ↦ K.coarse L.top L.Z
+    (L.R cb (cb + L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + j *
+    (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2))))
     (fun j hj ↦ ?_) (Know.coarse_mono (by lay_tac)) ?_
   · ev_simp [eW1] at hj
     exact tailAfterPrimes_step L hL' K cb j _ _

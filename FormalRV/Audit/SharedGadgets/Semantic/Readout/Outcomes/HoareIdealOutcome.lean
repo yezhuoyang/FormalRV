@@ -9,14 +9,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareReadoutEvent
 /-!
 # GE2021 ideal IQFT outcome: the nonzero good-pair event has probability ≥ 1/8
 
-This module proves that the actual ideal IQFT and exponent measurement of GE2021 satisfy the source's
-selected nonzero good-pair event. `QParamSpec.Hoare.bitWord_testBit_mod` and `bitWord_testBit_high` identify the source
-word decoder with the low residue and the high quotient of a packed reading;
-`packed_nonzero_good_event_ge_eighth` keeps the analytic one-eighth bound when the two readout words are
-packed into one physical band; and `ideal_iqft_selected_ge_eighth` bounds the selected exponent-band
-probability of the parsed IQFT command (`giqftCom`) below by `1/8` on the maintained `idealCosetKet`
-input. The arithmetic comparison must establish closeness to `idealCosetKet`; no probability or
-output-distribution premise is introduced here.
+This module proves that the actual ideal IQFT and exponent measurement of GE2021 satisfy the
+source's selected nonzero good-pair event. `QParamSpec.Hoare.bitWord_testBit_mod` and
+`bitWord_testBit_high` identify the source word decoder with the low residue and the high quotient
+of a packed reading; `packed_nonzero_good_event_ge_eighth` keeps the analytic one-eighth bound when
+the two readout words are packed into one physical band; and `ideal_iqft_selected_ge_eighth` bounds
+the selected exponent-band probability of the parsed IQFT command (`giqftCom`) below by `1/8` on the
+maintained `idealCosetKet` input. The arithmetic comparison must establish closeness to
+`idealCosetKet`; no probability or output-distribution premise is introduced here.
 -/
 
 set_option autoImplicit false
@@ -48,7 +48,7 @@ theorem bitWord_testBit_high (v na nb : Nat) (hv : v < 2 ^ (na + nb)) :
   rw [hbits, QParamSpec.Hoare.bitWord_testBit_mod]
   apply Nat.mod_eq_of_lt
   rw [Nat.div_lt_iff_lt_mul (by positivity)]
-  simpa only [pow_add, Nat.mul_comm] using! hv
+  simpa only [pow_add, Nat.mul_comm] using hv
 
 /-- The exact source decoder and event selection retain the established analytic
 one-eighth bound when the two readout words are packed into one physical band. -/

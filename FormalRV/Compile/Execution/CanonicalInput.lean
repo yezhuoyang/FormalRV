@@ -3,12 +3,12 @@ import FormalRV.Compile.Execution.ExecutionEncoding
 /-!
 # Canonical input receipt for the declared source register
 
-The declared source register is part of the input contract, including wires absent from the executed body.
-This finite receipt (`check`, `certify`, `Certificate`) checks the complete declared data interval, its
-physical block inventory, and the canonical logical X/Z action of every data wire
+The declared source register is part of the input contract, including wires absent from the executed
+body. This finite receipt (`check`, `certify`, `Certificate`) checks the complete declared data
+interval, its physical block inventory, and the canonical logical X/Z action of every data wire
 (`Certificate.header_bounds`, `Certificate.physical_layout`, `Certificate.data_block_present`,
-`Certificate.canonical_wire`, `Certificate.data_action`). Padding and the data offset remain explicit; no
-completeness claim about arbitrary physical codespace states is required.
+`Certificate.canonical_wire`, `Certificate.data_action`). Padding and the data offset remain
+explicit; no completeness claim about arbitrary physical codespace states is required.
 -/
 
 namespace FormalRV.Compile.CanonicalInput
@@ -47,7 +47,8 @@ def check (source : SourceFile) (code : CodeBlock) (environment : Environment)
         (checkWire code environment place inventory w)
 
 structure Certificate (source : SourceFile) (code : CodeBlock) (environment : Environment)
-    (physicalWidth logicalWidth dataCapacity : Nat) (place : Placement) (inventory : List GroundFactor)
+    (physicalWidth logicalWidth dataCapacity : Nat) (place : Placement)
+    (inventory : List GroundFactor)
     (witness : ExecutionEncoding.Witness physicalWidth logicalWidth) : Type where
   accepted : check source code environment dataCapacity place inventory witness = true
 
@@ -64,7 +65,7 @@ variable {code : CodeBlock}
 theorem Certificate.header (c : Certificate source code environment physicalWidth logicalWidth
     dataCapacity place inventory w) : ∃ width, source.progQubits = some width := by
   cases hw : source.progQubits with
-  | none => simpa [check, hw] using! c.accepted
+  | none => simpa [check, hw] using c.accepted
   | some width => exact ⟨width, rfl⟩
 
 theorem Certificate.parts (c : Certificate source code environment physicalWidth logicalWidth
@@ -75,15 +76,17 @@ theorem Certificate.parts (c : Certificate source code environment physicalWidth
     (List.range (width.eval environment.vars environment.arrays)).all
       (checkWire code environment place inventory w) = true := by
   have h := c.accepted
-  simpa only [check, hwidth, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using! h
+  simpa only [check, hwidth, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using h
 
-theorem Certificate.header_bounds (c : Certificate source code environment physicalWidth logicalWidth
+theorem Certificate.header_bounds
+    (c : Certificate source code environment physicalWidth logicalWidth
     dataCapacity place inventory w) (hwidth : source.progQubits = some width) :
     0 < code.k ∧ environment.dataOffset + width.eval environment.vars environment.arrays ≤
       dataCapacity ∧ dataCapacity ≤ logicalWidth :=
   (c.parts hwidth).1
 
-theorem Certificate.physical_layout (c : Certificate source code environment physicalWidth logicalWidth
+theorem Certificate.physical_layout
+    (c : Certificate source code environment physicalWidth logicalWidth
     dataCapacity place inventory w) : layoutValid physicalWidth code.n place inventory = true := by
   obtain ⟨width, hw⟩ := c.header
   exact (c.parts hw).2.1
@@ -101,24 +104,31 @@ theorem Certificate.wire_parts (c : Certificate source code environment physical
       w.logicalWire (dataFactor code environment i .x) = environment.dataOffset + i) ∧
     ExecutionEncoding.checkProduct code place w [dataFactor code environment i .x] = true ∧
     ExecutionEncoding.checkProduct code place w [dataFactor code environment i .z] = true := by
-  simpa only [checkWire, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using!
+  simpa only [checkWire, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using
     c.wire_checked hwidth hi
 
 theorem Certificate.data_block_present
-    (c : Certificate source code environment physicalWidth logicalWidth dataCapacity place inventory w)
-    (hwidth : source.progQubits = some width) (hi : i < width.eval environment.vars environment.arrays) :
+    (c : Certificate source code environment physicalWidth logicalWidth dataCapacity place
+    inventory w)
+    (hwidth : source.progQubits = some width)
+    (hi : i < width.eval environment.vars environment.arrays) :
     (environment.dataFamily, (environment.dataOffset + i) / code.k) ∈ addresses inventory :=
   (c.wire_parts hwidth hi).1.1
 
 theorem Certificate.canonical_wire
-    (c : Certificate source code environment physicalWidth logicalWidth dataCapacity place inventory w)
-    (hwidth : source.progQubits = some width) (hi : i < width.eval environment.vars environment.arrays)
-    (kind : PKind) : w.logicalWire (dataFactor code environment i kind) = environment.dataOffset + i :=
+    (c : Certificate source code environment physicalWidth logicalWidth dataCapacity place
+    inventory w)
+    (hwidth : source.progQubits = some width)
+    (hi : i < width.eval environment.vars environment.arrays)
+    (kind : PKind) : w.logicalWire (dataFactor code environment i kind) =
+    environment.dataOffset + i :=
   (c.wire_parts hwidth hi).1.2
 
 theorem Certificate.data_wire_bounds
-    (c : Certificate source code environment physicalWidth logicalWidth dataCapacity place inventory w)
-    (hwidth : source.progQubits = some width) (hi : i < width.eval environment.vars environment.arrays) :
+    (c : Certificate source code environment physicalWidth logicalWidth dataCapacity place
+    inventory w)
+    (hwidth : source.progQubits = some width)
+    (hi : i < width.eval environment.vars environment.arrays) :
     (∀ j, j < code.n → place (environment.dataFamily,
       (environment.dataOffset + i) / code.k) j < physicalWidth) :=
   (AddressedPauliMatrix.layoutValid_local physicalWidth code.n place inventory c.physical_layout _

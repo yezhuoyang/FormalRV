@@ -4,10 +4,11 @@ import FormalRV.Compile.Lowering.Scoped.ScopedEnvironment
 /-!
 # Syntax and decoding of scoped parameter choices
 
-This module gives the exact scoped parameter-choice syntax, which retains two complementary one-trip loops
-(`loop`, `loopTree`, `program`, `tree`, `budget`, `decoding`). `selected_spine` and `correct` show that replay
-uses their actual binder-extended environments and restores the caller context, and `thenProgram`, `thenTree`,
-`then_decoding`, `then_expands` and `correct_then` do the same for a choice followed by a tail.
+This module gives the exact scoped parameter-choice syntax, which retains two complementary one-trip
+loops (`loop`, `loopTree`, `program`, `tree`, `budget`, `decoding`). `selected_spine` and `correct`
+show that replay uses their actual binder-extended environments and restores the caller context, and
+`thenProgram`, `thenTree`, `then_decoding`, `then_expands` and `correct_then` do the same for a
+choice followed by a tail.
 -/
 
 namespace FormalRV.Compile.ScopedChoiceSyntax
@@ -43,7 +44,7 @@ noncomputable def loop_decoding
     rw [ScopedControlLowering.pack_spine, ScopedControlLowering.normalized receipt]
     simpa only [CheckedExecution.targetContext, EnvironmentTransport.bind,
       Environment.eval, nexpr_eval, Nat.zero_add]
-      using! TargetContinuation.budget receipt 1
+      using TargetContinuation.budget receipt 1
   · exact .nil
 
 def program (result : Result cfg depth before first second) (yesName noName : String)
@@ -118,7 +119,7 @@ theorem correct (result : Result cfg depth before first second)
   have count := ProductionPredicate.scope_sound (valid input member).exact.scope indexed
   refine ⟨after, ?_, fun c member ↦ equivalent.scoped_sparse (validAfter c member),
     fun c member ↦ equivalent.scoped_resources (floorsAfter c member)⟩
-  simpa only [selected_spine result offset above env yesName noName guard _ count] using! replay
+  simpa only [selected_spine result offset above env yesName noName guard _ count] using replay
 
 def thenProgram (result : ThenResult cfg depth before first second tail)
     (yesName noName : String) (guard : IdxExpr) : Prog :=

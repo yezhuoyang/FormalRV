@@ -14,7 +14,6 @@ is spent on the `clifford` key (`u3Total_cliff_eq`).
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -230,9 +229,10 @@ def u3Round (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat) (u2 : Nat) : Co
       `cxCascade(2·w3)`          `2·w3` cliff -/
 def u3Total (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat) : Cost :=
   -- The `t` key reads the tail too.  Writing `t := Rounds.t` alone was my first version and it
-  -- is false: the two tail `powerProduct`s carry `2·7·(2^w3 − w3 − 1)` T, which is `7·toffVent(2·w3)`
-  -- — precisely the `7 *` of the spec's `t: 7*toffU3(…)` applied to `toffU3`'s tail summand.  The
-  -- `toffoli` key would have been right and the `t` key wrong by exactly a factor on one summand.
+  -- is false: the two tail `powerProduct`s carry `2·7·(2^w3 − w3 − 1)` T, which is
+  -- `7·toffVent(2·w3)` — precisely the `7 *` of the spec's `t: 7*toffU3(…)` applied to `toffU3`'s
+  -- tail summand.  The `toffoli` key would have been right and the `t` key wrong by exactly a
+  -- factor on one summand.
   { t     := (sumCost (W3a - 2) (u3Round w3 W3a W3b e md tv tanf tbar)).t
              + 2 * (ppCost w3).t
   , toff  := (sumCost (W3a - 2) (u3Round w3 W3a W3b e md tv tanf tbar)).toff
@@ -358,9 +358,8 @@ theorem cost_mx_band {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     rfl
   · simp only [Option.some_inj, mxDescCost, Cost.mk.injEq, Finset.sum_const, Finset.card_range,
       smul_eq_mul]
-    and_intros <;> first | omega | trivial
+    and_intros <;> omega
 
-set_option maxHeartbeats 1000000 in
 /-- `gUnloop3HalfA` — `W3b` trips of `gUnloop3Step`, the cube descending in `k2`.
     Stated at arbitrary argument `GExpr`s, because this lemma is spent under the `u2` binder of
     `gUnloop3Rounds` (through `gUnloop3Round`), where `u2` is `.var "u2"` and not a literal. -/
@@ -413,7 +412,6 @@ theorem gUnloop3HalfA_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [nexpr_eval, List.find?_cons, beq_self_eq_true, Option.map_some, Option.getD_some,
     hwE, hWaE, hWbE, htE, hu2E, u3CubeA, Nat.zero_add]
 
-set_option maxHeartbeats 1000000 in
 /-- `gUnloop3HalfB` — identical to `HalfA` but for the extra `+ W3b` in the cube, which is what
     puts the second half of each round on the second `W3b` block of cubes. -/
 theorem gUnloop3HalfB_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -467,7 +465,6 @@ theorem gUnloop3HalfB_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [nexpr_eval, List.find?_cons, beq_self_eq_true, Option.map_some, Option.getD_some,
     hwE, hWaE, hWbE, htE, hu2E, u3CubeB, Nat.zero_add]
 
-set_option maxHeartbeats 1000000 in
 /-- One round.  The `ventCorrectAt` and the `accYSwapG` between the two halves are the only
     thing in this column that is not a step, and together they are `(e+2) + 3·(e+2) = 4·(ell+1)`
     Cliffords — which is `cliffU3`'s `(WA-2)*4*(ellW+1)` divided by the trip count.  Neither
@@ -522,9 +519,8 @@ theorem gUnloop3Round_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     simp only [nexpr_eval, helE]
   · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, u3Round,
       ventCorrectCost, Cost.mk.injEq]
-    and_intros <;> first | omega | trivial
+    and_intros <;> omega
 
-set_option maxHeartbeats 1000000 in
 /-- `gUnloop3Rounds` — `W3a − 2` rounds.  At `W3a = 2` this is the empty sum, which is exactly
     why the anti-vacuity witness below is at `W3a = 3` and the header forbids measuring here. -/
 theorem gUnloop3Rounds_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -616,7 +612,6 @@ theorem gUnloop3_defines :
                .lit 1, .var "addrBase"] MapExpr.idM))))))))) :=
   ⟨_, rfl, rfl, _, _, _, _, _, _, _, _, rfl⟩
 
-set_option maxHeartbeats 2000000 in
 /-- **`gUnloop3`'s circuit half.**  Ten statements; fuel `f + 47`, computed in §30d's
     header and independently confirmed by the pre-flight's `fuel 48, GROUND, fuel-stable`.
 
@@ -665,9 +660,9 @@ theorem gUnloop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (gPowerProductRelease_elab_cost eenv lenv (f + 24) _ _ _ _ MapExpr.idM rfl w3v rfl)
     (cxCascade_elab_cost eenv lenv (f + 34) _ _ _ _ _ MapExpr.idM rfl (2 * w3v) rfl)
     ))))))))) ?_
-  · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, u3Total, mzDescCost,
-      mxDescCost, cxCascadeCost, ppCost, ppRelCost, Cost.mk.injEq]
-    and_intros <;> first | omega | trivial
+  · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, u3Total,
+      mzDescCost, mxDescCost, cxCascadeCost, ppCost, ppRelCost, Cost.mk.injEq]
+    and_intros <;> omega
 
 
 /-! ### §30f The ledger reductions — and where the reflection is actually spent
@@ -708,9 +703,8 @@ theorem u3Total_t_eq (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat) :
 theorem u3Total_rot_eq (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat) :
     (u3Total w3 W3a W3b e md tv vC tanf tbar).rot = 0 := by
   simp only [u3Total, sumCost, u3Round, u3TripA, u3TripB, u3StepCost, Finset.sum_const,
-    Finset.card_range, smul_eq_mul, Nat.mul_zero, Nat.add_zero, Nat.zero_add]
+    Finset.card_range, smul_eq_mul, Nat.mul_zero, Nat.add_zero]
 
-set_option maxHeartbeats 1000000 in
 /-- **The Clifford key, with both reflections spent.**  The hypotheses `2 ≤ W3a` and
     `0 < W3b` are conjuncts 3 and 4 of `spec gUnloop3`'s own `requires`, not conveniences: without
     them the ℕ-monus indices `W3a-1-u2` and `W3b-1-k2` clamp and the two `Finset.sum_congr`s inside
@@ -746,8 +740,8 @@ theorem u3Total_cliff_eq (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat)
     Finset.card_range, smul_eq_mul]
   rw [hA, hB]
   -- `e + 1 + 1` and `e + 2` are the same number and two different atoms to `omega`.  Measured:
-  -- without this line the failure report lists `↑(W3a-2) * ↑(3*(e+1+1))` and `↑(W3a-2) * ↑(3*(e+2))`
-  -- as separate atoms `d` and `l` —
+  -- without this line the failure report lists `↑(W3a-2) * ↑(3*(e+1+1))` and
+  -- `↑(W3a-2) * ↑(3*(e+2))` as separate atoms `d` and `l` —
   -- a counterexample that reads as an arithmetic failure and is nothing of the kind.  `u3Total`
   -- says `e+2` (it is built from `ell = e+1` plus one) and `cliffU3`'s `ellW + 1` says `e+1+1`.
   simp only [show e + 1 + 1 = e + 2 from rfl]

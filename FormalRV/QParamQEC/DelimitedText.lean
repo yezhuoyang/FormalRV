@@ -1,10 +1,10 @@
 /-!
 # Delimiter handling for the QEC and system surface readers
 
-This module gives the delimiter handling shared by the QEC and system surface readers. Index expressions
-contain nested table brackets and the comma in `tablemax(table, bound)`, so `splitTop` splits only at
-bracket depth zero (keeping the half-open range spelling `[lo, hi)`), and `bracketPrefix` reads the first
-complete square-bracket group together with the unconsumed suffix.
+This module gives the delimiter handling shared by the QEC and system surface readers. Index
+expressions contain nested table brackets and the comma in `tablemax(table, bound)`, so `splitTop`
+splits only at bracket depth zero (keeping the half-open range spelling `[lo, hi)`), and
+`bracketPrefix` reads the first complete square-bracket group together with the unconsumed suffix.
 -/
 
 namespace FormalRV.QParamQEC.DelimitedText

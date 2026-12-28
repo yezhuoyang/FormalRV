@@ -3,14 +3,14 @@ import FormalRV.Core.UnitaryOps
 /-!
 # Unitarity of `uc_eval` for every well-typed circuit
 
-This module proves `uc_eval_unitary_of_wellTyped`, `(uc_eval c)ᴴ * uc_eval c = 1` for every well-typed
-`BaseUCom`, by structural induction over the circuit AST; this is genuine unitarity, not only permutation
-invariance, and it discharges the `hisom` hypothesis of the coset-Shor H4/H5 deviation bounds. The pieces are
-`rotation_conjTranspose_mul` (the universal single-qubit gate `R(θ,ϕ,λ)` is unitary), `pad_u_conjTranspose`
-and `pad_u_unitary` (padding a unitary 2×2 to `dim` qubits stays unitary), and `ueval_cnot_unitary` (the CNOT
-semantics is unitary). It also holds the shared copy of `BaseUCom.proj_conjTranspose` (the measurement
-projector is self-adjoint, argument order `(q dim b)`) with the projector lemmas `proj_eq_pad`, `proj_X_swap`,
-`suppPush` and `PR_X`.
+This module proves `uc_eval_unitary_of_wellTyped`, `(uc_eval c)ᴴ * uc_eval c = 1` for every
+well-typed `BaseUCom`, by structural induction over the circuit AST; this is genuine unitarity, not
+only permutation invariance, and it discharges the `hisom` hypothesis of the coset-Shor H4/H5
+deviation bounds. The pieces are `rotation_conjTranspose_mul` (the universal single-qubit gate
+`R(θ,ϕ,λ)` is unitary), `pad_u_conjTranspose` and `pad_u_unitary` (padding a unitary 2×2 to `dim`
+qubits stays unitary), and `ueval_cnot_unitary` (the CNOT semantics is unitary). It also holds the
+shared copy of `BaseUCom.proj_conjTranspose` (the measurement projector is self-adjoint, argument
+order `(q dim b)`) with the projector lemmas `proj_eq_pad`, `proj_X_swap`, `suppPush` and `PR_X`.
 -/
 
 namespace FormalRV.Framework
@@ -21,13 +21,15 @@ open Matrix
 /-! ## §1. The base single-qubit gate `rotation θ ϕ λ` is unitary. -/
 
 /-- **`R(θ,ϕ,λ)` is unitary:** `(rotation θ ϕ λ)ᴴ * rotation θ ϕ λ = 1`.  Direct 2×2 computation:
-    the off-diagonals cancel (the `exp` phases telescope) and the diagonals are `cos² + sin² = 1`. -/
+    the off-diagonals cancel (the `exp` phases telescope) and the diagonals are `cos² + sin² =
+    1`. -/
 theorem rotation_conjTranspose_mul (θ ϕ lam : ℝ) :
     (rotation θ ϕ lam).conjTranspose * rotation θ ϕ lam = 1 := by
   have hcomb : ∀ a b : ℂ, Complex.exp a * Complex.exp b = Complex.exp (a + b) :=
     fun a b => (Complex.exp_add a b).symm
   have hexp : ∀ z : ℂ, Complex.exp (-(z * Complex.I)) * Complex.exp (z * Complex.I) = 1 := by
-    intro z; rw [hcomb]; rw [show -(z * Complex.I) + z * Complex.I = 0 from by ring, Complex.exp_zero]
+    intro z; rw [hcomb]; rw [show -(z * Complex.I) + z * Complex.I =
+      0 from by ring, Complex.exp_zero]
   have htrig : (Real.cos (θ / 2) : ℂ) * (Real.cos (θ / 2) : ℂ)
       + (Real.sin (θ / 2) : ℂ) * (Real.sin (θ / 2) : ℂ) = 1 := by
     rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_add,

@@ -6,12 +6,12 @@ import FormalRV.QParamSpec.Basis.BasisAct
 /-!
 # Born readout through the exponent-measurement loop
 
-This module transports Born readout through the existing exponent-measurement loop, reusing its canonical
-coherent pair action. `emFold_read_bits` and `emFold_index_iff` describe the classical fold, which copies
-the source bits into both destination bands, and `emLoop_bandReadsProb_pair`,
+This module transports Born readout through the existing exponent-measurement loop, reusing its
+canonical coherent pair action. `emFold_read_bits` and `emFold_index_iff` describe the classical
+fold, which copies the source bits into both destination bands, and `emLoop_bandReadsProb_pair`,
 `emLoop_bandReadsProb_superposition` and `emLoop_bandReadsProb_pure_sum` transfer each band's Born
-probability to its records, including all off-diagonal terms. Clean record and copy bands are explicit;
-surrounding registers and the measured input may be entangled.
+probability to its records, including all off-diagonal terms. Clean record and copy bands are
+explicit; surrounding registers and the measured input may be entangled.
 -/
 
 set_option autoImplicit false
@@ -42,7 +42,7 @@ theorem emFold_read_bits (EW CB RB n : Nat)
       emFold EW CB RB n f (CB + i) = f (EW + i) := by
   have hb := emFold_bands EW CB RB n (bitWord (fun j ↦ f (EW + j)) n) f hEC hRC hER
     (fun j hj ↦ (testBit_bitWord (fun k ↦ f (EW + k)) n j hj).symm) hR hC n le_rfl i hi
-  simpa only [ite_eq_left hi, testBit_bitWord _ n i hi] using! hb
+  simpa only [ite_eq_left hi, testBit_bitWord _ n i hi] using hb
 
 /-- With fresh destinations, the classical basis action retains the entire original
 physical label. This does not assert that measurement retains quantum coherence. -/
@@ -77,7 +77,7 @@ theorem emFold_index_iff (dim EW CB RB n : Nat)
       exact ⟨fun h ↦ hEW ⟨i, hi, h⟩, fun h ↦ hCW ⟨i, hi, h⟩,
         fun h ↦ hRW ⟨i, hi, h⟩⟩
     simpa only [emFold_off EW CB RB n f w hoff n le_rfl,
-      emFold_off EW CB RB n g w hoff n le_rfl] using! he w hw
+      emFold_off EW CB RB n g w hoff n le_rfl] using he w hw
   · intro h
     have he := funbool_to_nat_agree dim _ _ h
     apply funbool_to_nat_congr
@@ -207,7 +207,7 @@ theorem emLoop_bandReadsProb_pure_sum (dim EW CB RB n v : Nat)
         (fun acc i ↦ Com.useq acc (emCellCom dim (EW + i) (CB + i) (RB + i))) Com.cskip)
         (ψ * ψᴴ)) =
       bandReadsProb dim ((List.range n).map (fun i ↦ EW + i)) v (ψ * ψᴴ) := by
-  simpa only [FormalRV.QParamSpec.BasisTransport.superOf_eq_ket] using!
+  simpa only [FormalRV.QParamSpec.BasisTransport.superOf_eq_ket] using
     emLoop_bandReadsProb_superposition dim EW CB RB n v hE hC hR hEC hRC hER S α F
       hcleanR hcleanC
 

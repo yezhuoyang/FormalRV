@@ -56,7 +56,7 @@ theorem coordinate_injective (k : Nat) (inventory : List GroundFactor) (p q : Po
   have hi : (addresses inventory).idxOf (p.1, p.2.1) =
       (addresses inventory).idxOf (q.1, q.2.1) := by
     have hd := congrArg (· / k) (hpv.symm.trans hqv)
-    simpa [Nat.mul_add_div hk, Nat.div_eq_of_lt hpl, Nat.div_eq_of_lt hql] using! hd
+    simpa [Nat.mul_add_div hk, Nat.div_eq_of_lt hpl, Nat.div_eq_of_lt hql] using hd
   have ha := (List.idxOf_inj hpm).mp hi
   have hl : p.2.2 = q.2.2 := by rw [hi] at hpv; omega
   exact Prod.ext (congrArg (fun a : String × Nat ↦ a.1) ha)

@@ -5,22 +5,21 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Callees.OnePrimeLoop2P
 /-!
 # The `abReduce` and `abUnreduce` rows on pairs of members
 
-This module reads Gidney2025's parsed `gLoop2` and `gUnloop2` rows on pairs of their members, for any
-command that satisfies the row: with the loop's records forgotten, the command moves every pair of input
-labels to the pair of output labels (`loop2_pair_of_block`, `unloop2_pair_of_block`). The row, its family,
-its labels and its amplitude table `ampC` are Gidney2025's; the command enters only through its `Block`.
+This module reads Gidney2025's parsed `gLoop2` and `gUnloop2` rows on pairs of their members, for
+any command that satisfies the row: with the loop's records forgotten, the command moves every pair
+of input labels to the pair of output labels (`loop2_pair_of_block`, `unloop2_pair_of_block`). The
+row, its family, its labels and its amplitude table `ampC` are Gidney2025's; the command enters only
+through its `Block`.
 
 `reduce_pair` and `unreduce_pair` are the two statements at the lowered bodies of `abReduce` and
 `abUnreduce` (`Reduce.command`, `Unreduce.command`), whose blocks are `Reduce.loopRow_block` and
 `Unreduce.loopRow_block`.
 
-It follows Gidney2025's `OnePrimeLoop2Pairs`, which proves `l2_pair` and `u2_pair` for the lowered bodies
-of `gLoop2` and `gUnloop2`.
+It follows Gidney2025's `OnePrimeLoop2Pairs`, which proves `l2_pair` and `u2_pair` for the lowered
+bodies of `gLoop2` and `gUnloop2`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 

@@ -4,24 +4,25 @@ import FormalRV.Qualtran.Bridge
 /-!
 # General parametric resource estimate
 
-This module defines one resource-estimate function `estimate` for every paper, from three input classes:
-measured `Hardware` (the code-cycle time), the algorithm's `Workload` (Toffoli count and logical qubits)
-and the compilation `Architecture` (cycles per Toffoli, physical qubits per logical, ancilla and factory
-footprint), which the paper or user supplies. `estimate_time` and `estimate_qubits` give the derived time
-and qubit count, and the monotonicity lemmas (`time_mono_cycle`, `time_mono_toff`, `qubits_mono_logical`)
-show how each output moves with its inputs. `Hardware.ofQualtran` adapts the Qualtran physical
-parameters, and `toyHW`, `toyWork` and `toyArch` form a small end-to-end instance.
+This module defines one resource-estimate function `estimate` for every paper, from three input
+classes: measured `Hardware` (the code-cycle time), the algorithm's `Workload` (Toffoli count and
+logical qubits) and the compilation `Architecture` (cycles per Toffoli, physical qubits per logical,
+ancilla and factory footprint), which the paper or user supplies. `estimate_time` and
+`estimate_qubits` give the derived time and qubit count, and the monotonicity lemmas
+(`time_mono_cycle`, `time_mono_toff`, `qubits_mono_logical`) show how each output moves with its
+inputs. `Hardware.ofQualtran` adapts the Qualtran physical parameters, and `toyHW`, `toyWork` and
+`toyArch` form a small end-to-end instance.
 
 The composition is
 
     time   = n_toff · tau_toff_cycles · cycle_time      (1/10 µs units, one Toffoli at a time)
     qubits = n_logical · phys_per_logical + ancilla_qubits + factory_qubits
 
-so time is a sequential critical-path figure. Only this composition and its monotonicity are proved: the
-hardware and architecture inputs (cycles per Toffoli, physical qubits per logical, ancilla and factory
-footprints) are assumptions the paper or user must justify, and the module neither re-derives any paper's
-headline estimate nor claims it is optimal. `physPerLogical` reads the per-logical footprint off a code as
-`⌈n/k⌉` (the whole patch when `k ≤ 1`).
+so time is a sequential critical-path figure. Only this composition and its monotonicity are proved:
+the hardware and architecture inputs (cycles per Toffoli, physical qubits per logical, ancilla and
+factory footprints) are assumptions the paper or user must justify, and the module neither
+re-derives any paper's headline estimate nor claims it is optimal. `physPerLogical` reads the
+per-logical footprint off a code as `⌈n/k⌉` (the whole patch when `k ≤ 1`).
 -/
 
 namespace FormalRV.Framework.Resource

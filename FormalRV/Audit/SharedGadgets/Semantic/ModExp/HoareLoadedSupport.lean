@@ -5,11 +5,12 @@ import FormalRV.QParamSpec.Basis.Coset.CosetSupport
 /-!
 # Physical-basis support of the loaded lookup/add action
 
-This module proves finite physical-basis support facts for the loaded lookup/add action. The permutation
-`loadedPermutation` is derived from that action on physical basis indices (`loaded_index_injective`,
-`loadedPermutation_basis`) and introduces no other gate, state or program semantics. It bounds the
-labelled support of a coset family under the action (`loaded_coset_support_card_le_two`,
-`loaded_labelled_support_card_le`) and describes it as an image (`bandCosetSupport_eq_image`).
+This module proves finite physical-basis support facts for the loaded lookup/add action. The
+permutation `loadedPermutation` is derived from that action on physical basis indices
+(`loaded_index_injective`, `loadedPermutation_basis`) and introduces no other gate, state or program
+semantics. It bounds the labelled support of a coset family under the action
+(`loaded_coset_support_card_le_two`, `loaded_labelled_support_card_le`) and describes it as an image
+(`bandCosetSupport_eq_image`).
 -/
 
 set_option autoImplicit false
@@ -84,9 +85,9 @@ theorem loaded_index_injective (dim we wm n es ss rb tOff : Nat) (T : Nat → Na
   · have hf := FormalRV.Arithmetic.decodeReg_testBit (fun i ↦ rb + i) n f (q - rb) (by omega)
     have hg := FormalRV.Arithmetic.decodeReg_testBit (fun i ↦ rb + i) n g (q - rb) (by omega)
     rw [hr] at hf
-    simpa only [Nat.add_sub_of_le ht.1] using! hf.symm.trans hg
+    simpa only [Nat.add_sub_of_le ht.1] using hf.symm.trans hg
   · have h := hb q hq
-    simpa only [loadedAddAction, ht, ite_false] using! h
+    simpa only [loadedAddAction, ht, ite_false] using h
 
 /-- The existing loaded action, represented on the framework's finite basis indices. -/
 def loadedIndex (dim we wm n es ss rb tOff : Nat) (T : Nat → Nat) :
@@ -146,13 +147,13 @@ theorem loaded_write_target (we wm n es ss rb tOff : Nat) (T : Nat → Nat)
       x % 2 ^ n := by
     apply FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit
     intro i hi
-    simpa only [Nat.one_mul] using! writeBits_stride_at rb 1 x (by omega) n bg i hi
+    simpa only [Nat.one_mul] using writeBits_stride_at rb 1 x (by omega) n bg i hi
   funext q
   unfold loadedAddAction
   rw [hd es we he, hd ss wm hs, hr, Nat.mod_add_mod]
   by_cases ht : rb ≤ q ∧ q < rb + n
   · rw [ite_eq_left ht]
-    simpa only [Nat.one_mul, Nat.add_sub_of_le ht.1] using!
+    simpa only [Nat.one_mul, Nat.add_sub_of_le ht.1] using
       (writeBits_stride_at rb 1 _ (by omega) n bg (q - rb) (by omega)).symm
   · rw [ite_eq_right ht, writeBits_stride_off rb 1 x n bg q (by
       intro k hk hh

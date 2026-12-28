@@ -10,11 +10,11 @@ import FormalRV.Examples.Lookup.RealiserGeneric
 This module gives mixed-state transport for parsed rows: pair sums over admitted labels (`pairSum`,
 `Supported`, `supported_pairs`), the retained marginal of a linear map from its pair rows
 (`pairMap_conditions`), and one chained stage that forgets one more band (`marginal_stage`).
-`satCells_of_marginal` derives the next stage's cell precondition from a positive state's pair-sum marginal.
+`satCells_of_marginal` derives the next stage's cell precondition from a positive state's pair-sum
+marginal.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.ReadoutGraphSupport
 
@@ -101,7 +101,8 @@ theorem forgetRest_outerOf_cases (dim : Nat) : ∀ (rs : List Nat) (f g : Nat �
     · rw [ite_eq_right hfg, zero_smul]
       left
       refine ⟨⟨w, List.mem_cons_self, hfg⟩, ?_⟩
-      simpa using! FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul dim t 0 (0 : DensityMat dim)
+      simpa using FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul dim t 0
+        (0 : DensityMat dim)
 
 /-- Summing a pair map against a matrix's entries is linear in the matrix. -/
 noncomputable def pairSum (dim : Nat) (K : Fin (2 ^ dim) → Fin (2 ^ dim) → DensityMat dim) :
@@ -185,7 +186,7 @@ theorem pairSum_outerOf (f g : Nat → Bool) (hf : Adm f) (hg : Adm g) :
       rw [labelOf_indexOf dim f w (hrs w hw), labelOf_indexOf dim g w (hrs w hw)]
       exact hagree w hw
     · exact hagree
-  · push_neg at hagree
+  · push Not at hagree
     obtain ⟨w, hw, hne⟩ := hagree
     rw [hG0 f g hf hg ⟨w, hw, hne⟩]
     apply hG0 _ _ hf' hg'
@@ -403,7 +404,7 @@ theorem satCells_of_marginal {dim : Nat} {ι : Type} (K : List Nat) (hK : ∀ w 
 theorem meets_invariant {dim : Nat} (rs : List Nat) (L : List (Nat × Bool))
     (hL : ∀ p ∈ L, p.1 < dim) (hLrs : ∀ p ∈ L, ∀ w ∈ rs, p.1 ≠ w) :
     ∀ f f', (∀ w, w < dim → w ∉ rs → f w = f' w) → Meets L f → Meets L f' :=
-  fun f f' h hf p hp ↦ (h p.1 (hL p hp) (fun hw ↦ hLrs p hp p.1 hw rfl)).symm.trans (hf p hp)
+  fun _f _f' h hf p hp ↦ (h p.1 (hL p hp) (fun hw ↦ hLrs p hp p.1 hw rfl)).symm.trans (hf p hp)
 
 #verify_clean labelOf_indexOf
 #verify_clean outerOf_indexOf

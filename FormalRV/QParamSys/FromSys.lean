@@ -6,9 +6,9 @@ import Lean.Elab.Command
 # The `sys_def` command: a constant defined as the parse of a `.sysprog` listing
 
 This module defines the command `sys_def name from "…/f.sysprog"` (`elabSysDef`), which declares a
-constant equal to the parse of a system listing, so that a statement about the listing is about the file
-itself. It installs the declaration with `addAndCompile`, gives reflection instances and structural
-equality, and runs a text-level fidelity check at build time (`certifyText`, `checkText`,
+constant equal to the parse of a system listing, so that a statement about the listing is about the
+file itself. It installs the declaration with `addAndCompile`, gives reflection instances and
+structural equality, and runs a text-level fidelity check at build time (`certifyText`, `checkText`,
 `TextCertificate`) through the command `#sys_roundtrip` (`elabSysRoundTrip`).
 -/
 

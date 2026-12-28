@@ -286,7 +286,8 @@ theorem vevalBody_toffV (vcall : VCallAlgebra (Density lw)) (ctx : VContext) {a 
     rw [e, runGItems, collect_pureStep, follow_ok_eq]
     exact collect_map_ok _ _ hN2 _
   rw [toffV, toffVLeaves, List.append_assoc, List.singleton_append,
-    vevalBody_leavesV_base vcall ctx _ _ (negLeaves_base (dc := dc) (lw := lw) (k := k) ctx t x₁ pre),
+    vevalBody_leavesV_base vcall ctx _ _
+    (negLeaves_base (dc := dc) (lw := lw) (k := k) ctx t x₁ pre),
     runK_neg ctx t wz x₁ h₁ h₁01 _ hwz pre s]
   exact collect_map_ok _ _ hC _
 
@@ -295,7 +296,8 @@ theorem vevalBody_toffV (vcall : VCallAlgebra (Density lw)) (ctx : VContext) {a 
 /-- A weighted conjugation. -/
 noncomputable def wcj (c : ℂ) (O X : Density lw) : Density lw := c • (O * X * Oᴴ)
 
-theorem wcj_wcj (c c₂ : ℂ) (O O₂ X : Density lw) : wcj c O (wcj c₂ O₂ X) = wcj (c * c₂) (O * O₂) X := by
+theorem wcj_wcj (c c₂ : ℂ) (O O₂ X : Density lw) :
+    wcj c O (wcj c₂ O₂ X) = wcj (c * c₂) (O * O₂) X := by
   simp only [wcj, Matrix.mul_smul, Matrix.smul_mul, smul_smul, Matrix.conjTranspose_mul,
     Matrix.mul_assoc]
 
@@ -531,7 +533,8 @@ theorem resets_absorb {l l₂ : List (Fin lw)} (h : ∀ w ∈ l₂, w ∈ l) (ρ
 multiples of `U ρ U†`, the ratio of their weights. -/
 theorem resets_compare {PS PV : List (Fin lw)} {X Y : Density lw} {US UV : Density lw}
     {wS wV c r : ℂ} {ρ : Density lw}
-    (hS : resets lw PS X = resets lw PS (wcj wS US ρ)) (hV : resets lw PV Y = resets lw PV (wcj wV UV ρ))
+    (hS : resets lw PS X = resets lw PS (wcj wS US ρ))
+    (hV : resets lw PV Y = resets lw PV (wcj wV UV ρ))
     (hU : US = c • UV) (hc : c * star c = 1) (hw : wS = r * wV) :
     resets lw (PS ++ PV) X = r • resets lw (PS ++ PV) Y := by
   have hSS : resets lw (PS ++ PV) X = resets lw (PS ++ PV) (wcj wS US ρ) := by

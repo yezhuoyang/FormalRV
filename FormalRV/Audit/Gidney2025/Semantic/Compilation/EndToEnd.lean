@@ -32,7 +32,6 @@ the declared record register (`recTop ≤ D`), then the ancilla, record and meas
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Gidney2025.Compilation
 
@@ -91,8 +90,8 @@ theorem artifact_meets_spec_e2e
     g25SourceProgram T0 (gadgetsOK_of_b source_gadgets_ok) hlib hT0 source_shift_free.1 hD hA
     hR hM _ hadm
   -- the source row
-  have hsrc := source_semantic F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr hA2 hmargin D 12
-    (by omega) hadm
+  have hsrc := source_semantic F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr hA2
+    hmargin D 12 (by omega) hadm
   refine ⟨?_, fun f F' sites r hfit hsites hrec ↦ ?_⟩
   · obtain ⟨f, F', sites, r, h⟩ := hE.1
     rw [hLp, hTp] at h

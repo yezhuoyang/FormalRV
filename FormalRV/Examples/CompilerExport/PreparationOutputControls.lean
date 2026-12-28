@@ -39,20 +39,23 @@ theorem highSelector_correct (old : Fin 2) :
 
 theorem newest_port : resolve code 0 afterY.ports 0 = some latest := by decide +kernel
 
-theorem addresses_checked : check code 2 1 0 place inventory afterY.ports = true := by decide +kernel
+theorem addresses_checked : check code 2 1 0 place inventory afterY.ports = true := by
+  decide +kernel
 
 theorem missing_newest_block_refused :
     check code 2 1 0 place [("LogicalAncilla", 0, 0, .z)] afterY.ports = false := by decide +kernel
 
-theorem unbound_output_refused : check code 2 1 0 place inventory before.ports = false := by decide +kernel
+theorem unbound_output_refused : check code 2 1 0 place inventory before.ports = false := by
+  decide +kernel
 
-theorem too_many_outputs_refused : check code 2 2 0 place inventory afterY.ports = false := by decide +kernel
+theorem too_many_outputs_refused : check code 2 2 0 place inventory afterY.ports = false := by
+  decide +kernel
 
 theorem exact_latest_action (kind : PKind) (hk : kind = .x ∨ kind = .z) (old : Fin 2) :
     lowSelector old * ExecutionEncoding.exactFactor code 2 place (factor latest kind) =
         ExactCodeEncoder.exactSigned 1 (ExactCodeEncoder.logicalWord 1 kind 0) * lowSelector old ∧
-      ExecutionEncoding.exactFactor code 2 place (factor latest kind) * (lowSelector old).conjTranspose =
-        (lowSelector old).conjTranspose *
+      ExecutionEncoding.exactFactor code 2 place (factor latest kind) *
+      (lowSelector old).conjTranspose = (lowSelector old).conjTranspose *
           ExactCodeEncoder.exactSigned 1 (ExactCodeEncoder.logicalWord 1 kind 0) := by
   rcases hk with rfl | rfl <;> fin_cases old <;> decide +kernel
 
@@ -80,7 +83,8 @@ theorem latest_action (kind : PKind) (hk : kind = .x ∨ kind = .z) (old : Fin 2
     rw [lowSelector_correct old, hp, hc] at h
     exact h
 
-noncomputable def outputReceipt : Certificate code 2 1 0 place inventory afterY.ports obsSecond where
+noncomputable def outputReceipt :
+    Certificate code 2 1 0 place inventory afterY.ports obsSecond where
   accepted := addresses_checked
   action wire port hp kind hk old := by
     fin_cases wire
@@ -92,9 +96,11 @@ noncomputable def outputReceipt : Certificate code 2 1 0 place inventory afterY.
 theorem stale_z_disagrees :
     obsFirst.operator 0 * physical code 2 place latest .z ≠
       canonical 1 0 .z * obsFirst.operator 0 := by
-  have hl : (highSelector 0 * ExecutionEncoding.exactFactor code 2 place (factor latest .z)) 1 2 = 1 :=
+  have hl : (highSelector 0 * ExecutionEncoding.exactFactor code 2 place (factor latest .z)) 1 2 =
+    1 :=
     by decide +kernel
-  have hr : (ExactCodeEncoder.exactSigned 1 (ExactCodeEncoder.logicalWord 1 .z 0) * highSelector 0) 1 2 = -1 :=
+  have hr : (ExactCodeEncoder.exactSigned 1 (ExactCodeEncoder.logicalWord 1 .z 0) * highSelector 0)
+    1 2 = -1 :=
     by decide +kernel
   intro h
   have he := congrFun (congrFun h (1 : Fin 2)) (2 : Fin 4)

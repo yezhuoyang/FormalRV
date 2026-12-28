@@ -85,13 +85,13 @@ theorem windowLoopE_eval (ae : ArrEnv) (env : VarEnv) (nm we na : Nat)
     (hna : (GExpr.var "nA").eval env ae = na) :
     windowLoopE.eval ae env = windowCount nm we na := by
   have e : ∀ s x, (Option.map (fun p ↦ p.2) (List.find? (fun p ↦ p.1 == s) env)).getD 0 = x →
-      (GExpr.var s).eval env ae = x := fun s x h ↦ by simpa [nexpr_eval] using! h
+      (GExpr.var s).eval env ae = x := fun s x h ↦ by simpa [nexpr_eval] using h
   have hnm' : (Option.map (fun p ↦ p.2) (List.find? (fun p ↦ p.1 == "numMults") env)).getD 0
-      = nm := by simpa [nexpr_eval] using! hnm
+      = nm := by simpa [nexpr_eval] using hnm
   have hwe' : (Option.map (fun p ↦ p.2) (List.find? (fun p ↦ p.1 == "wExp") env)).getD 0
-      = we := by simpa [nexpr_eval] using! hwe
+      = we := by simpa [nexpr_eval] using hwe
   have hna' : (Option.map (fun p ↦ p.2) (List.find? (fun p ↦ p.1 == "nA") env)).getD 0
-      = na := by simpa [nexpr_eval] using! hna
+      = na := by simpa [nexpr_eval] using hna
   clear e
   simp only [windowLoopE, windowCount, CountE.eval]
   simp [nexpr_eval, hnm', hwe', hna']
@@ -127,9 +127,9 @@ theorem windowBound_ge (de : DefEnv) (fuel : Nat) (c : Ctx) (nm we na : Nat) (δ
   intro m _
   set cm := c.withVar "rv_m" ((m : ℕ) : ℂ)
   have hwe_m : cm.lookupVar "wExp" = (we : ℂ) := by
-    rw [lookupVar_withVar]; simpa using! hwe
+    rw [lookupVar_withVar]; simpa using hwe
   have hna_m : cm.lookupVar "nA" = (na : ℂ) := by
-    rw [lookupVar_withVar]; simpa using! hna
+    rw [lookupVar_withVar]; simpa using hna
   simp only [Function.comp_apply, Nat.cast_list_sum, List.map_map, ← List.sum_map_mul_left]
   refine evalF_sum_re_ge _ _ _ _ _ _ we _ (by rw [evalF_var_any, hwe_m, toN_natCast]) ?_
   intro i _
@@ -193,11 +193,11 @@ theorem windowLoopR_eval (w : Nat → ℝ) (ae : ArrEnv) (env : VarEnv) (nm we n
     (hna : (GExpr.var "nA").eval env ae = na) :
     windowLoopR.eval w ae env = windowWeight w nm we na := by
   have hnm' : (Option.map (fun p ↦ p.2) (List.find? (fun p ↦ p.1 == "numMults") env)).getD 0
-      = nm := by simpa [nexpr_eval] using! hnm
+      = nm := by simpa [nexpr_eval] using hnm
   have hwe' : (Option.map (fun p ↦ p.2) (List.find? (fun p ↦ p.1 == "wExp") env)).getD 0
-      = we := by simpa [nexpr_eval] using! hwe
+      = we := by simpa [nexpr_eval] using hwe
   have hna' : (Option.map (fun p ↦ p.2) (List.find? (fun p ↦ p.1 == "nA") env)).getD 0
-      = na := by simpa [nexpr_eval] using! hna
+      = na := by simpa [nexpr_eval] using hna
   simp only [windowLoopR, windowWeight, windowDepth, ReqE.eval]
   simp [nexpr_eval, hnm', hwe', hna']
   simp only [List.sum_map_mul_left]
@@ -216,7 +216,7 @@ theorem windowBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (nm we na : N
   intro m _
   set cm := c.withVar "rv_m" ((m : ℕ) : ℂ)
   have hwe_m : cm.lookupVar "wExp" = (we : ℂ) := by
-    rw [lookupVar_withVar]; simpa using! hwe
+    rw [lookupVar_withVar]; simpa using hwe
   refine evalF_sum_re_ge _ _ _ _ _ _ we _
     (by rw [evalF_var_any, hwe_m, toN_natCast]) ?_
   intro i _

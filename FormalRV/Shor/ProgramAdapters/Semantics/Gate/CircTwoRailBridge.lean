@@ -30,10 +30,11 @@ On a **computational basis state**, the density channel is the bit-value semanti
 for any `c` in the straight-line fragment translating to `g`.  Two facts make it work and both were
 already proved — this module is composition, not new mathematics:
 
-* `uc_eval_toUCom_acts_on_basis` (`FormalRV/Arithmetic/Correctness.lean`) — a well-typed `Gate`'s unitary
-  sends `f_to_vec dim f` to `f_to_vec dim (Gate.applyNat g f)`;
-* `straightLine_collapses` (`FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComGateFragment.lean`) — a straight-line `Circ`'s density
-  image is conjugation by exactly that gate.
+* `uc_eval_toUCom_acts_on_basis` (`FormalRV/Arithmetic/Correctness.lean`) — a well-typed `Gate`'s
+  unitary sends `f_to_vec dim f` to `f_to_vec dim (Gate.applyNat g f)`;
+* `straightLine_collapses`
+  (`FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComGateFragment.lean`) — a straight-line
+  `Circ`'s density image is conjugation by exactly that gate.
 
 The one genuinely new step is §1: conjugating a pure state by a unitary keeps it pure, and tracks
 the basis label.  Three lines, and nothing in the tree had it.
@@ -180,10 +181,10 @@ theorem straightLine_refuses_mz : straightLine (Circ.mz (GExpr.lit 0)) = false :
 /-! ## §5. What is not bridged
 
 * **The measured fragment.**  `Circ.toGate?` is `none` on `H`, `Rz`, `measure`, `cif`
-  (`GateLang.lean`), so §2 cannot reach any gadget containing them.  For G25 that is every measured adder and every
-  release.  An extension needs the classical register shown to mirror the qubit register, since
-  `Circ.denote`'s `cif` branches on a classical slot while `Circ.toBaseCom`'s branches on a wire;
-  that coherence condition is not proved here.
+  (`GateLang.lean`), so §2 cannot reach any gadget containing them.  For G25 that is every measured
+  adder and every release.  An extension needs the classical register shown to mirror the qubit
+  register, since `Circ.denote`'s `cif` branches on a classical slot while `Circ.toBaseCom`'s
+  branches on a wire; that coherence condition is not proved here.
 * **Superpositions.**  §2 is about basis states.  The channel is linear, so it extends to mixtures,
   but a statement over an arbitrary superposition needs a sum form, not this one.
 * **The levels above the stage loops.**  Nothing here says what `gShor` computes. -/
@@ -198,13 +199,14 @@ forward straight-line fragment, and proving it once removes the obligation from 
 future consumer.
 
 * `Gate.applyNat` writes with `update`, `Circ.applyNat` with `setBit`; the two are the same function
-  definitionally (`update` in `FormalRV/Core/QuantumLib.lean` vs `Circ.applyNat` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), which is why the leaf arms are `rfl`.
+  definitionally (`update` in `FormalRV/Core/QuantumLib.lean` vs `Circ.applyNat` in
+  `FormalRV/QParam/GateLang/CircAndGadgets.lean`), which is why the leaf arms are `rfl`.
 * The loop arm is the content: `toGate?` folds `Option`-valued and may fail midway, so the induction
   carries "once failed, always failed" alongside the accumulator.
 
 Scope: `forRangeH` and `forRangeDown` are excluded.  `toGate?` builds those with `foldr` /
-`reverse` (`GateLang.lean:1017`, `:1023`) while `Circ.applyNat` uses a plain `foldl` — the cell order
-agrees so the actions should too, but the terms associate differently and that is a separate
+`reverse` (`GateLang.lean:1017`, `:1023`) while `Circ.applyNat` uses a plain `foldl` — the cell
+order agrees so the actions should too, but the terms associate differently and that is a separate
 induction which is not done here.  `slFwd` names exactly the fragment that is proved. -/
 
 /-- The forward straight-line fragment: leaves, `seq`, `ite`, ascending `forRange`.  Every G25
@@ -347,13 +349,14 @@ theorem slFwd_channel_is_applyNat (dim : Nat) (hd : 0 < dim) (c : Circ)
 /-! ## §7. The `WellTyped` kit — discharging the bridge's one layout hypothesis
 
 Every consumer of §6 carries `hwt : ∀ g, c.toGate? env [] = some g → Gate.WellTyped dim g`, and
-until it is discharged the consumer cannot be instantiated.  The repo proves `WellTyped` for specific
-gates in several places, but two of those proofs are `private` and none of them is generic, so each
-new gadget was paying for it again.
+until it is discharged the consumer cannot be instantiated.  The repo proves `WellTyped` for
+specific gates in several places, but two of those proofs are `private` and none of them is generic,
+so each new gadget was paying for it again.
 
-Three structural rules remove that.  `WellTyped` (`FormalRV/Arithmetic/GateToUCom.lean`) is a conjunction of wire
-bounds and CCX distinctness, so it is monotone in `dim`, it survives `gateShift`, and it distributes
-over the accumulate-fold every cascade in this repo is built from. -/
+Three structural rules remove that.  `WellTyped` (`FormalRV/Arithmetic/GateToUCom.lean`) is a
+conjunction of wire bounds and CCX distinctness, so it is monotone in `dim`, it survives
+`gateShift`, and it distributes over the accumulate-fold every cascade in this repo is built
+from. -/
 
 /-- **Monotone in the register.**  A gate that fits a small register fits a bigger one — so a
 `WellTyped` proof at one width serves every larger width. -/
@@ -603,16 +606,17 @@ theorem gateSafe_refuses_aliased :
 
 /-! ## §9. `Circ.embed` — the bridge reaches embedded gadgets
 
-`straightLine` and `slFwd` both send `.embed` to `false` (`FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComGateFragment.lean`,
-`:235`), so every embedded gadget was outside the bridge.  That matters: `gLoop2Step` and
-`gUnloop2Step` — the two L5 step gadgets that are H-free after inlining, i.e. the only two the
-basis-state route could ever reach — are both built from `Circ.embed dlogBase (…)`.
+`straightLine` and `slFwd` both send `.embed` to `false`
+(`FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComGateFragment.lean`, `:235`), so every
+embedded gadget was outside the bridge.  That matters: `gLoop2Step` and `gUnloop2Step` — the two L5
+step gadgets that are H-free after inlining, i.e. the only two the basis-state route could ever
+reach — are both built from `Circ.embed dlogBase (…)`.
 
 Extending the fragment predicates would mean re-doing `straightLine_collapses`' induction in
 another module.  It is unnecessary: `Circ.toBaseCom`'s embed arm is *literally an offset shift*
-(`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`, `| .embed o b, env, off => b.toBaseCom aenv dim env (off + o.eval …)`),
-so an embedded gadget's channel is the inner gadget's channel at a shifted offset — and §2 is
-already stated at ∀ offset.
+(`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`,
+`| .embed o b, env, off => b.toBaseCom aenv dim env (off + o.eval …)`), so an embedded gadget's
+channel is the inner gadget's channel at a shifted offset — and §2 is already stated at ∀ offset.
 
 ⇒ One `rfl` and a re-application. No new induction, no foreign edit. -/
 

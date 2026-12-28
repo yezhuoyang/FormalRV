@@ -5,12 +5,12 @@ import FormalRV.Examples.Grover.Depth.SupportsLedgers
 
 This part assembles the ledgers into `grover_R_depth_holds`. `opSupports_env_irrel` shows that the
 supports walk does not read the environment on a ground elaborate, `opSupports_mem_wires` that every
-wire of a support entry is a wire of the circuit, `groverM_ripple` and `grover_kLoop_ripple` cover the
-`mcz` block and the `k`-loop at Grover's parameters, and `grover_supports_value` gives the whole
+wire of a support entry is a wire of the circuit, `groverM_ripple` and `grover_kLoop_ripple` cover
+the `mcz` block and the `k`-loop at Grover's parameters, and `grover_supports_value` gives the whole
 program's supports. `grover_hrip` discharges the hypothesis of `groverRdepthFixed_of_ripple`, giving
-`groverRdepthFixed_holds` and `grover_R_depth_holds`, and `grover_R_depth_on_the_accepted_walk` routes
-the depth column onto the canonical walk. The part ends with the `#verify_clean` gate over all three
-parts.
+`groverRdepthFixed_holds` and `grover_R_depth_holds`, and `grover_R_depth_on_the_accepted_walk`
+routes the depth column onto the canonical walk. The part ends with the `#verify_clean` gate over
+all three parts.
 -/
 
 open FormalRV.QParamSpec
@@ -25,8 +25,6 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.Program.Layering
 open FormalRV.Shor.Program.Layering.Serial
-
-set_option maxRecDepth 40000
 
 /-! ### §24.1  The supports walk does not read the environment on a ground elaborate. -/
 
@@ -676,8 +674,8 @@ theorem grover_R_depth_unfolded (n k s anc rec : Nat) (hn : 2 ≤ n) :
 What this section does, and what it cannot do.
 
 `FormalRV/QParam/DepthOne.lean` establishes one depth path and names `Layering.circDepth?` canonical
-*because it refuses*: `toffoliDepth`, `maxLayerWidth` and `supportsOf` all end in `.getD []`, so on a
-program the walk cannot analyse they read `0`, `0` and `[]` — the `supportsof-getd` class.
+*because it refuses*: `toffoliDepth`, `maxLayerWidth` and `supportsOf` all end in `.getD []`, so on
+a program the walk cannot analyse they read `0`, `0` and `[]` — the `supportsof-getd` class.
 
 For MeasAdder, `measAdder_R_depth_canonical` (`MeasAdder/Depth.lean` §D5) states the depth as
 `circDepth? … = some (12n − 5)` and the `ExH.circDepth` equation is derived from it.

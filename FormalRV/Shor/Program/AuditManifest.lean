@@ -36,7 +36,8 @@ open GExpr Circ
      "qubitSwap","swapAccMult","revRegSwap","encodeAdapter",
      "modMulConst","modMulInPlace","modMulMCP"]
 
--- Every gadget the program calls must be defined in the library (no dangling calls after expansion).
+-- Every gadget the program calls must be defined in the library (no dangling calls after
+-- expansion).
 #guard (Circ.expand shorGadgets 16 shorProgram).noCall
 
 end FormalRV.Shor.Program.Manifest

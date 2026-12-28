@@ -4,11 +4,12 @@ import FormalRV.Compile.Lowering.Resources.ResourcePitch
 /-!
 # Interval constructors for the symbolic bound walk
 
-This module defines the locally proved interval constructors used by the complete symbolic bound walk. A
-`Certificate` gives lower and upper bounds, free of the loop binder, that hold for an index expression at
-every binder value in the loop range. The constructors cover each expression form: `unchanged`,
-`boundVariable`, `add`, `mul`, `sub`, `upperOnly`, `divLoose`, `divPositive`, `powBase`, `powExponent`,
-`modDividend`, `modPositive`, `modSymbolic`, `ltIndex`, `eqIndex`, `array` and `maximum`.
+This module defines the locally proved interval constructors used by the complete symbolic bound
+walk. A `Certificate` gives lower and upper bounds, free of the loop binder, that hold for an index
+expression at every binder value in the loop range. The constructors cover each expression form:
+`unchanged`, `boundVariable`, `add`, `mul`, `sub`, `upperOnly`, `divLoose`, `divPositive`,
+`powBase`, `powExponent`, `modDividend`, `modPositive`, `modSymbolic`, `ltIndex`, `eqIndex`, `array`
+and `maximum`.
 -/
 
 namespace FormalRV.Compile.BoundInterval
@@ -39,7 +40,7 @@ def boundVariable (hl : absent v lo = true) (hh : absent v hi = true) :
   lower := lo
   upper := ArtifactSurface.foldIndex (.sub hi (.lit 1))
   lower_free := hl
-  upper_free := BoundNormalization.fold_free v _ (by simpa [absent] using! hh)
+  upper_free := BoundNormalization.fold_free v _ (by simpa [absent] using hh)
   bounds := by
     intro env arrays i lower upper
     simp only [ArtifactSurface.foldIndex_correct, nexpr_eval, Symbolic.Env.update, ↓reduceIte]
@@ -84,7 +85,8 @@ def sub (c : Certificate v lo hi a) (d : Certificate v lo hi b) :
 
 def upperOnly (x bound : IdxExpr) (free : absent v bound = true)
     (bound_valid : ∀ env arrays i, lo.eval env arrays ≤ i → i < hi.eval env arrays →
-      x.eval (Symbolic.Env.update env v i) arrays ≤ bound.eval env arrays) : Certificate v lo hi x where
+      x.eval (Symbolic.Env.update env v i) arrays ≤ bound.eval env arrays) : Certificate v lo
+      hi x where
   lower := .lit 0
   upper := bound
   lower_free := rfl
@@ -103,7 +105,7 @@ def divPositive (c : Certificate v lo hi a) (d : Certificate v lo hi b) (k : Nat
     intro env arrays i hl hh
     have he : d.lower.eval env arrays = k := by
       have h := congrArg (fun e ↦ e.eval env arrays) literal
-      simpa [ArtifactSurface.foldIndex_correct, nexpr_eval] using! h
+      simpa [ArtifactSurface.foldIndex_correct, nexpr_eval] using h
     exact ResourcePitch.positive_division_bound (c.bounds env arrays i hl hh).2
       (by simpa [he] using! (d.bounds env arrays i hl hh).1) positive)
 
@@ -142,7 +144,7 @@ def modPositive (a b : IdxExpr) (free : absent v b = true) (k : Nat)
     intro env arrays i _ _
     have he : b.eval (Symbolic.Env.update env v i) arrays = k := by
       have h := congrArg (fun e ↦ e.eval env arrays) literal
-      simpa [ArtifactSurface.foldIndex_correct, nexpr_eval, independent v b free] using! h
+      simpa [ArtifactSurface.foldIndex_correct, nexpr_eval, independent v b free] using h
     simp only [nexpr_eval, he]
     have h := Nat.mod_lt (a.eval (Symbolic.Env.update env v i) arrays) positive
     omega)
@@ -169,7 +171,7 @@ def modSymbolic (c : Certificate v lo hi a) (b : IdxExpr) (free : absent v b = t
       intro env arrays i hl hh
       simp only [nexpr_eval, eq_value, lt_value, independent v b free]
       by_cases zero : b.eval env arrays = 0
-      · simpa [zero] using! (c.bounds env arrays i hl hh).2
+      · simpa [zero] using (c.bounds env arrays i hl hh).2
       · have positive : 0 < b.eval env arrays := by omega
         simp only [zero, positive, ite_false, ite_true, Nat.zero_mul, Nat.one_mul, Nat.zero_add]
         have h := Nat.mod_lt (a.eval (Symbolic.Env.update env v i) arrays) positive

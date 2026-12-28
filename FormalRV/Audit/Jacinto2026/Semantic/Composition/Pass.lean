@@ -13,7 +13,6 @@ each window blind to the earlier windows' records).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
@@ -30,8 +29,8 @@ def ScrClean (cB tB W rb nR : Nat) (F : Nat → Bool) : Prop :=
 
 /-- a window's records -/
 abbrev jcWinRecs (W E jL Du cb : Nat) : List Nat :=
-  laRecs W jL (cb + 2 ^ (E + Du + 1) - 2) (E + Du) cbRec cb (cb + 2 ^ (E + Du + 1) - 2 + jL - 1) E Du
-    (levelRec (cb + 2 ^ (E + Du + 1) - 2 + jL - 1 + W) Du)
+  laRecs W jL (cb + 2 ^ (E + Du + 1) - 2) (E + Du) cbRec cb
+    (cb + 2 ^ (E + Du + 1) - 2 + jL - 1) E Du (levelRec (cb + 2 ^ (E + Du + 1) - 2 + jL - 1 + W) Du)
     (cb + 2 ^ (E + Du + 1) - 2 + jL - 1 + W + 2 ^ (Du + 1) - 2)
 
 /-- a window's width in the band -/
@@ -68,7 +67,8 @@ theorem jcWin_clean (Wn : JcWin dim eB E sB Du yB cB tB W jL cb rb nR) {F : Nat 
       (cb + 2 ^ (E + Du + 1) - 2 + jL - 1 + W + 2 ^ (Du + 1) - 2) F := by
   win_facts Wn
   obtain ⟨hs, hb⟩ := hF
-  refine ⟨fun j hj ↦ hs _ (by omega) (by omega), fun w hw ↦ ?_, fun i hi ↦ hs _ (by omega) (by omega),
+  refine ⟨fun j hj ↦ hs _ (by omega) (by omega), fun w hw ↦ ?_,
+    fun i hi ↦ hs _ (by omega) (by omega),
     fun j hj ↦ hs _ (by omega) (by omega), fun k hk ↦ hb _ (by omega) (by omega),
     ⟨fun q hq ↦ hs _ (by omega) (by omega), fun j hj ↦ hs _ (by omega) (by omega),
       fun w hw ↦ ?_, fun w hw ↦ ?_⟩, fun i hi ↦ hb _ (by omega) (by omega)⟩
@@ -114,8 +114,8 @@ structure JcPassLay (dim eB E src yB cB tB W jL wM nF cbP S rb nR : Nat) : Prop 
 variable {src wM nF cbP S : Nat}
 
 /-- the pass's products at window `k`, for `omega` -/
-theorem pass_facts {k : Nat} (hk : k ≤ nF) : k * wM ≤ nF * wM ∧ (k + 1) * wM = k * wM + wM ∧ (k + 1) * S = k * S + S ∧
-      k * S ≤ nF * S ∧ (nF + 1) * S = nF * S + S := by
+theorem pass_facts {k : Nat} (hk : k ≤ nF) : k * wM ≤ nF * wM ∧ (k + 1) * wM = k * wM + wM ∧
+    (k + 1) * S = k * S + S ∧ k * S ≤ nF * S ∧ (nF + 1) * S = nF * S + S := by
   refine ⟨Nat.mul_le_mul_right _ hk, by ring, by ring, Nat.mul_le_mul_right _ hk, by ring⟩
 
 /-- the layout of full window `k` -/
@@ -180,7 +180,8 @@ theorem jcPass_recs_below (Pl : JcPassLay dim eB E src yB cB tB W jL wM nF cbP S
     cbP ≤ w ∧ w < cbP + k * S := by
   obtain ⟨j, hj, hwj⟩ := mem_loopRecs hw
   have h := jcWin_recs (Pl.win (k := j) (by omega)) hwj
-  obtain ⟨f1, f2, f3, f4, f5⟩ := pass_facts (wM := wM) (S := S) (nF := nF) (k := j) (show j ≤ nF by omega)
+  obtain ⟨f1, f2, f3, f4, f5⟩ :=
+    pass_facts (wM := wM) (S := S) (nF := nF) (k := j) (show j ≤ nF by omega)
   have : (j + 1) * S ≤ k * S := Nat.mul_le_mul_right _ (by omega)
   have := Pl.stride
   constructor <;> omega
@@ -195,7 +196,8 @@ theorem jc_pass_mix (m p : Nat)
     MixAct (jcPass aenv dim (W := W) (tB := tB) (E := E) (eB := eB) (cB := cB) (jL := jL) (wM := wM)
         (aB := aB) (bB := bB) (nF := nF) (nW := nW) (tS := tS) (S := S) m p cbP)
       (ScrClean cB tB W rb nR) (jcPassRecs W E jL wM nF cbP S)
-      (jcPassOut aenv W eB E jL wM nF (jcSrc aB bB m p) (jcTgt aB bB m p) ((2 * m + p) * nW) tS) := by
+      (jcPassOut aenv W eB E jL wM nF (jcSrc aB bB m p) (jcTgt aB bB m p) ((2 * m + p) * nW)
+        tS) := by
   have hasc := FormalRV.QParamSpec.Hoare.MixAct.asc
     (jcFull aenv dim (W := W) (tB := tB) (E := E) (eB := eB) (cB := cB) (jL := jL) (wM := wM)
       (aB := aB) (bB := bB) (nW := nW) (tS := tS) (S := S) m p cbP) (fun _ ↦ ScrClean cB tB W rb nR)

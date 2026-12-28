@@ -35,8 +35,6 @@ theorem projected_phasePrep (θ : ℝ) (b : Bool) :
     | ring
     | linear_combination (Real.sqrt 2 : ℂ) / 4 * hcs
     | linear_combination -(Real.sqrt 2 : ℂ) / 4 * hcs
-    | linear_combination (Real.sqrt 2 : ℂ) / 4 * I * hcs
-    | linear_combination -(Real.sqrt 2 : ℂ) / 4 * I * hcs
 
 theorem projected_prepT (b : Bool) :
     projHalf σx b * prepT =
@@ -68,7 +66,7 @@ theorem amplitude_cancel (o₀ o₁ : Bool) :
   have hs := eighth_sin_ne_zero
   cases o₀ <;> cases o₁ <;>
     simp only [branchAmplitude, correctedAmplitude, Bool.false_eq_true,
-      ite_true, ite_false, one_mul] <;> field_simp <;> ring
+      ite_true, ite_false, one_mul] <;> field_simp
 
 theorem correctedAmplitude_norm (o₀ o₁ : Bool) :
     correctedAmplitude o₀ o₁ * star (correctedAmplitude o₀ o₁) = 1 / 2 := by

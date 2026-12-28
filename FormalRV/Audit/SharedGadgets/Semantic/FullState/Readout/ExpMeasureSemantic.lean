@@ -4,14 +4,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.ReadoutRow
 /-!
 # The whole row of `gExpAllMeasure` with its outcomes: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ExpMeasureSemantic` that read
-no program: `valid_allCells`, `bandReadsProb_word`. CainXu2026 and GidneyEkera2021 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ExpMeasureSemantic` keeps the rows that read
-`GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ExpMeasureSemantic`
+that read no program: `valid_allCells`, `bandReadsProb_word`. CainXu2026 and GidneyEkera2021 use
+them. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ExpMeasureSemantic` keeps the rows
+that read `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gExpAllMeasure`'s whole row: `ensures` and `outcomes` on valid inputs
 

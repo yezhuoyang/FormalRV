@@ -3,11 +3,11 @@ import FormalRV.Compile.Lowering.Records.LoopRecordSummary
 /-!
 # Affine-summary admission for loop record order
 
-This module defines a decidable affine-summary admission condition (`Entry`, `Compatible`, `check`) and
-derives the loop record-order invariant from it (`index_bounds`, `compatible_sound`, `cell_key`, `separated`,
-`lookup`). Source coefficients and bounds are evaluated naturals, while target bands and runtime outcomes may
-vary independently at every site and iteration. Connecting evaluated coefficients to the production symbolic
-normalizer is a distinct lowering obligation.
+This module defines a decidable affine-summary admission condition (`Entry`, `Compatible`, `check`)
+and derives the loop record-order invariant from it (`index_bounds`, `compatible_sound`, `cell_key`,
+`separated`, `lookup`). Source coefficients and bounds are evaluated naturals, while target bands
+and runtime outcomes may vary independently at every site and iteration. Connecting evaluated
+coefficients to the production symbolic normalizer is a distinct lowering obligation.
 -/
 
 namespace FormalRV.Compile.AffineLoopSummary

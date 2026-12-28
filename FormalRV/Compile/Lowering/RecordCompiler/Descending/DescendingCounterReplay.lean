@@ -4,10 +4,10 @@ import FormalRV.Compile.Lowering.RecordCompiler.SourceCounterReplay
 /-!
 # Descending source order versus decoded counter-loop syntax
 
-This module connects the source descending order to the decoded counter-loop syntax without deleting target
-bindings (`context`, `source_context`, `source_descending`). The body replay runs in the actual two-binder
-environment, and the source transport removes only the unused administrative counter. Cursor histories remain
-explicit.
+This module connects the source descending order to the decoded counter-loop syntax without deleting
+target bindings (`context`, `source_context`, `source_descending`). The body replay runs in the
+actual two-binder environment, and the source transport removes only the unused administrative
+counter. Cursor histories remain explicit.
 -/
 
 namespace FormalRV.Compile.DescendingCounterReplay

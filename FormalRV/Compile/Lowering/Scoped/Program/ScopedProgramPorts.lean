@@ -4,9 +4,9 @@ import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopPortHistory
 /-!
 # Exact active-port extensions of scoped program lowering
 
-Accepted program lowering supplies exact active-port extensions, including retained loops. This module proves
-the loop case `loop`, the whole program case `correct`, and `of_replay`, in which canonical replay identifies
-the same output cursors as the existing record proof.
+Accepted program lowering supplies exact active-port extensions, including retained loops. This
+module proves the loop case `loop`, the whole program case `correct`, and `of_replay`, in which
+canonical replay identifies the same output cursors as the existing record proof.
 -/
 
 namespace FormalRV.Compile.ScopedProgramPorts
@@ -113,7 +113,7 @@ theorem correct (d : Lowered cfg scope offset above depth gadgets decls serial b
         ib middle (leftReplay.nonempty nonempty) leftValid leftFloors (left.ready env ready fresh)
       refine ⟨after, ?_, rightValid, rightFloors, leftPorts.trans rightPorts⟩
       simpa only [Lowered.tree, TargetContinuation.spine_attach, SourceComposition.expansion,
-        SourceExecution.expandBody] using! SparseReplay.Derivation.seq leftReplay rightReplay
+        SourceExecution.expandBody] using SparseReplay.Derivation.seq leftReplay rightReplay
 
 theorem of_replay
     (d : Lowered cfg scope offset above depth gadgets decls serial before source output)

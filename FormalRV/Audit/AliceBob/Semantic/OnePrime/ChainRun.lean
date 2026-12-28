@@ -6,21 +6,19 @@ import FormalRV.Audit.AliceBob.Semantic.OnePrime.ReqUnit
 
 This module runs the unit's body at its own context: each call's context built from the unit's, each
 call's fuel aligned with the unit's fuel `unitFuel`, and every hypothesis of the call-by-call run
-`ab_one_prime_chain` discharged from the unit's `requires` by `unit_req`. `ab_one_prime_run` states that
-once every call's records are forgotten, each member of the master family holds the next prime's dlog
-word and its accumulator plus the prime's contributions, modulo `trunc`.
+`ab_one_prime_chain` discharged from the unit's `requires` by `unit_req`. `ab_one_prime_run` states
+that once every call's records are forgotten, each member of the master family holds the next
+prime's dlog word and its accumulator plus the prime's contributions, modulo `trunc`.
 
-The fuels `unitFuel`, `o1` to `o5`, the forgotten wires `unitRecs` and the call contexts `ctx1`, `ctx2`,
-`ctx3`, `ctx5` are Gidney2025's. The fourth loop is read at `ctx4Low`, Gidney2025's `ctx4` with `ell`
-bound to `ell - 1`; that context carries the valuation `w4v' v` of the call-by-call run
+The fuels `unitFuel`, `o1` to `o5`, the forgotten wires `unitRecs` and the call contexts `ctx1`,
+`ctx2`, `ctx3`, `ctx5` are Gidney2025's. The fourth loop is read at `ctx4Low`, Gidney2025's `ctx4`
+with `ell` bound to `ell - 1`; that context carries the valuation `w4v' v` of the call-by-call run
 (`ctx4Low_values`). The two swaps have no context: they have no row.
 
 It follows Gidney2025's `OnePrimeRow/OnePrimeRun` (`one_prime_run`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 

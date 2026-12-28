@@ -595,8 +595,8 @@ theorem measure (w wk : Nat) :
           · rw [ite_eq_right hw]
             rw [h0] at hw
             show BaseUCom.proj w dim false * WState.vec dim ⟨c, f, none, n⟩ = 0
-            rw [WState.vec_none rfl, Matrix.mul_smul, f_to_vec_proj dim w hc.1 false, ite_eq_right hw,
-              zero_smul, smul_zero]
+            rw [WState.vec_none rfl, Matrix.mul_smul, f_to_vec_proj dim w hc.1 false,
+              ite_eq_right hw, zero_smul, smul_zero]
         · rw [ite_eq_right hc]
           trivial
     | some p =>
@@ -718,7 +718,7 @@ theorem execC_sound (hgs : GadgetsOK gs)
       | table es => exact Sound.err
       | gen x =>
           by_cases hc : isRev g = false ∧ (false = true ∨ (MapExpr.gen x).isId = true)
-          · have hid : (MapExpr.gen x).isId = true := by simpa using! hc.2
+          · have hid : (MapExpr.gen x).isId = true := by simpa using hc.2
             have hm := isId_eq hid
             rw [hm] at h
             have hx : x = GExpr.var idxVar := by
@@ -785,7 +785,7 @@ theorem execC_sound (hgs : GadgetsOK gs)
       obtain ⟨X, hX, rfl⟩ := GAt.forRangeDown_iff.mp h
       exact Sound.loop (e := fun tape k ↦ execC gs ae dim false tape (rec tape) b
           ((v, k) :: env) (fun w ↦ off + w)) _
-        fun k hk ↦ ih _ off (X k) (hX k (by simpa using! hk))
+        fun k hk ↦ ih _ off (X k) (hX k (by simpa using hk))
   | cifPar v n k q b ih =>
       intro env off C h
       obtain ⟨X, hX, rfl⟩ := GAt.forRange_iff.mp (GAt.cifPar_unfold.mp h)
@@ -802,10 +802,10 @@ theorem execC_sound (hgs : GadgetsOK gs)
       · rw [ite_eq_left hq] at h2
         obtain ⟨B, hB, hXj⟩ := GAt.cif_iff.mp h2
         rw [hXj]
-        exact (Sound.guard (ih _ off B hB)).congr fun tape s ↦ by beta_reduce; rw [ite_eq_left hq]
+        exact (Sound.guard (ih _ off B hB)).congr fun tape s ↦ by rw [ite_eq_left hq]
       · rw [ite_eq_right hq] at h2
         rw [GAt.skip_inv h2]
-        exact Sound.skip.congr fun tape s ↦ by beta_reduce; rw [ite_eq_right hq]
+        exact Sound.skip.congr fun tape s ↦ by rw [ite_eq_right hq]
 
 /-- **The interpreter is sound.**  A source that eventually lowers to `C` runs soundly for `C`,
 its placed calls refused: for every Kraus operator of `C` there is a list of bits on whose tapes

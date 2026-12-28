@@ -3,11 +3,12 @@ import FormalRV.Examples.Primer.Resource
 /-!
 # Resource column of the Deutsch–Jozsa program in `DJ.prog`
 
-This module reads the `dj` program of `FormalRV/Examples/DJ/DJ.prog` as a parse (`prog_env`, `prog_def`,
-`qparmspec_def`) and proves its resource row: `dj_cost` computes the Clifford count `3*n + 2 + popCountBelow(n, a)`
-(two `H` layers and the corrective `X` loop, the lone `X(n)` and `H(n)`, and the oracle, which costs the popcount of
-`a`), and `dj_specCostOK` checks it against the declared `resource` line. The oracle's cost is imported from
-`FormalRV.Examples.Primer.Resource`, since `DJ.prog` uses the primer.
+This module reads the `dj` program of `FormalRV/Examples/DJ/DJ.prog` as a parse (`prog_env`,
+`prog_def`, `qparmspec_def`) and proves its resource row: `dj_cost` computes the Clifford count
+`3*n + 2 + popCountBelow(n, a)` (two `H` layers and the corrective `X` loop, the lone `X(n)` and
+`H(n)`, and the oracle, which costs the popcount of `a`), and `dj_specCostOK` checks it against the
+declared `resource` line. The oracle's cost is imported from `FormalRV.Examples.Primer.Resource`,
+since `DJ.prog` uses the primer.
 -/
 
 open FormalRV.QParamSpec
@@ -128,7 +129,7 @@ theorem dj_cost (F N A : Nat) (env : List (String × Nat)) :
   refine Eq.trans
     (cost_seq hH1 (cost_seq hX (cost_seq hHn (cost_seq hOr (cost_seq hH2 hMC))))) ?_
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq]
-  try and_intros
+  and_intros
   all_goals (first | trivial | omega)
 
 /-! ## §3 The column -/

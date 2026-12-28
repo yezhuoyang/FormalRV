@@ -119,7 +119,8 @@ theorem prob_eq_sum_norm (g : E → EuclideanSpace ℂ Z) :
 /-- **A contraction of the work space does not raise the probability.**  Reading the work states
 through a linear map that does not increase norms can only lose probability on every outcome
 set. -/
-theorem prob_contraction {Z' : Type*} [Fintype Z'] (T : EuclideanSpace ℂ Z →ₗ[ℂ] EuclideanSpace ℂ Z')
+theorem prob_contraction {Z' : Type*} [Fintype Z']
+    (T : EuclideanSpace ℂ Z →ₗ[ℂ] EuclideanSpace ℂ Z')
     (hT : ∀ x, ‖T x‖ ≤ ‖x‖) (g : E → EuclideanSpace ℂ Z) :
     prob κ S (fun e ↦ T (g e)) ≤ prob κ S g := by
   rw [prob_eq_sum_norm, prob_eq_sum_norm]

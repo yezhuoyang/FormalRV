@@ -5,8 +5,8 @@ import FormalRV.QParamSpec.QParam.QParamCompose
 /-!
 # GidneyEkera2021 resource proof: `mulFromLowConst` and `cosetPrepFromZero`: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops.MulFromLow` that read no
-program: `mulFromLowCliffN`, `cosetPrepLowCost`. GidneyEkera2021 and Zhou2025 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops.MulFromLow` that
+read no program: `mulFromLowCliffN`, `cosetPrepLowCost`. GidneyEkera2021 and Zhou2025 use them.
 `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops.MulFromLow` keeps the rows that read
 `GE2021.prog`.
 -/

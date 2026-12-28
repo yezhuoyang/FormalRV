@@ -5,15 +5,14 @@ import FormalRV.Audit.CainXu2026.Semantic.Compilation.ArtifactIsTheCompilation
 /-!
 # CainXu2026 library rows and parameters
 
-This module fixes the parameters of the library row theorem for the CainXu2026 library: the artifact's
-gadget rows `cxRows`, the count functions `cxCnt`, the count names `countS` and `countA`, the gadgets that
-request no synthesis (`quietGadgets`), the record-conditioned rows (`cxGivenNames`) and the gadgets with no
-source spec (`cxBare`).
+This module fixes the parameters of the library row theorem for the CainXu2026 library: the
+artifact's gadget rows `cxRows`, the count functions `cxCnt`, the count names `countS` and `countA`,
+the gadgets that request no synthesis (`quietGadgets`), the record-conditioned rows (`cxGivenNames`)
+and the gadgets with no source spec (`cxBare`).
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.CainXu2026.Compilation.GadgetRows
 

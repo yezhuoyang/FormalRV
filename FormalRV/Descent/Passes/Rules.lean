@@ -3,7 +3,8 @@ import FormalRV.Descent.CoherentPPM
 /-!
 # The `.prog` → `.qppm` front end as inference rules: P3 dictionary, P4 merge, P5 selection
 
-Design: `docs/design/PROG_TO_QPPM_PASSES.md`.  OCaml twin: `compiler/lib/pass_{ir,dict,merge,select}.ml`.
+Design: `docs/design/PROG_TO_QPPM_PASSES.md`.  OCaml twin:
+`compiler/lib/pass_{ir,dict,merge,select}.ml`.
 
 Between the source circuit and the indexed PPM program the compiler runs three passes that
 never change the control structure; they rewrite only the straight-line leaves.  So all
@@ -19,8 +20,9 @@ agree, so the rules are neither weaker nor stronger than the implementation.
 
 The leaf tables are the existing ones — `gateRotsSym`, `hRotsSym`, `rzRotSym`, `cpRungSym`,
 `RotMerge.mergeCliffords` — whose semantic laws are already proved
-(`FormalRV/QParamSpecPPM/GateDictionary/GateDictionary.lean` `local_rule`, `QParamPPM/RotMergeSoundness.lean`).  This
-module adds the rule system around them, not a second dictionary.
+(`FormalRV/QParamSpecPPM/GateDictionary/GateDictionary.lean` `local_rule`,
+`QParamPPM/RotMergeSoundness.lean`).  This module adds the rule system around them, not a second
+dictionary.
 
 The record-parity guard is the skeleton's `condPar` item — the OCaml skeleton's `CondPar`
 (`docs/design/RECORD_PARITY_GUARD.md`): [D-Par] carries a `Circ.cifPar`'s binder, count, source
@@ -103,7 +105,8 @@ maximal across arbitrary `seq`/`skip` nesting. -/
 def fuse (A B : RotIR) : RotIR :=
   match A.reverse, B with
   | .leaf r₁ :: ra, .leaf r₂ :: rb =>
-      ra.reverse ++ (.leaf ⟨r₁.rots ++ r₂.rots, r₁.dist ++ r₂.dist, .seq r₁.src r₂.src, r₂.read⟩ :: rb)
+      ra.reverse ++ (.leaf ⟨r₁.rots ++ r₂.rots, r₁.dist ++ r₂.dist, .seq r₁.src r₂.src, r₂.read⟩ ::
+        rb)
   | _, _ => A ++ B
 
 /-- **The rules of P3.**  Six leaf rules — the fixed dictionary — and one congruence per
@@ -113,10 +116,12 @@ inductive Dict : Circ → RotIR → Prop where
   | x (q : GExpr) : Dict (.X q) [.leaf ⟨gateRotsSym (.X q), [], .X q, none⟩]
   | cx (a b : GExpr) : Dict (.CX a b) [.leaf ⟨gateRotsSym (.CX a b), [(a, b)], .CX a b, none⟩]
   | ccx (a b c : GExpr) :
-      Dict (.CCX a b c) [.leaf ⟨gateRotsSym (.CCX a b c), [(a, b), (a, c), (b, c)], .CCX a b c, none⟩]
+      Dict (.CCX a b c) [.leaf ⟨gateRotsSym (.CCX a b c), [(a, b), (a, c), (b, c)],
+      .CCX a b c, none⟩]
   | h (q : GExpr) : Dict (.H q) [.leaf ⟨hRotsSym q, [], .H q, none⟩]
   | rz (q k : GExpr) : Dict (.Rz q k) [.leaf ⟨[rzRotSym q k], [], .Rz q k, none⟩]
-  | ctrlRz (a b k : GExpr) : Dict (.ctrl a (.Rz b k)) [.leaf ⟨cpRungSym k a b, [], .ctrl a (.Rz b k), none⟩]
+  | ctrlRz (a b k : GExpr) :
+    Dict (.ctrl a (.Rz b k)) [.leaf ⟨cpRungSym k a b, [], .ctrl a (.Rz b k), none⟩]
   | skip : Dict .skip []
   | seq {a b : Circ} {A B : RotIR} : Dict a A → Dict b B → Dict (.seq a b) (fuse A B)
   | measure (q k : GExpr) : Dict (.measure q k) [.meas q k]
@@ -146,7 +151,8 @@ inductive Dict : Circ → RotIR → Prop where
 def dict : Circ → Option RotIR
   | .X q => some [.leaf ⟨gateRotsSym (.X q), [], .X q, none⟩]
   | .CX a b => some [.leaf ⟨gateRotsSym (.CX a b), [(a, b)], .CX a b, none⟩]
-  | .CCX a b c => some [.leaf ⟨gateRotsSym (.CCX a b c), [(a, b), (a, c), (b, c)], .CCX a b c, none⟩]
+  | .CCX a b c => some [.leaf ⟨gateRotsSym (.CCX a b c), [(a, b), (a, c), (b, c)],
+    .CCX a b c, none⟩]
   | .H q => some [.leaf ⟨hRotsSym q, [], .H q, none⟩]
   | .Rz q k => some [.leaf ⟨[rzRotSym q k], [], .Rz q k, none⟩]
   | .ctrl a (.Rz b k) => some [.leaf ⟨cpRungSym k a b, [], .ctrl a (.Rz b k), none⟩]
@@ -433,7 +439,7 @@ theorem Select_select (r : RotSym) : Select r (select r) := by
     | 3, hn => exact .inject hc hn
     | n + 4, hn => exact .synthDeep hc (by omega)
   · rw [ite_eq_right hc]
-    exact .synthOpen (by simpa using! hc)
+    exact .synthOpen (by simpa using hc)
 
 theorem Select.deterministic {r : RotSym} {t : Tmpl} (h : Select r t) : t = select r := by
   cases h with
@@ -816,7 +822,8 @@ theorem readOf_mapLeavesList (g : Run → Run) :
 mutual
 /-- **`markReadsL` commutes with a leaf map that keeps the read** (P4 is one). -/
 theorem markReadsI_mapLeaves (g : Run → Run)
-    (hg : ∀ (r : Run) (o : Option GExpr), setRead o (.leaf (g r)) = (setRead o (.leaf r)).mapLeaves g) :
+    (hg : ∀ (r : Run) (o : Option GExpr), setRead o (.leaf (g r)) =
+    (setRead o (.leaf r)).mapLeaves g) :
     ∀ i : Item Run, markReadsI (i.mapLeaves g) = (markReadsI i).mapLeaves g
   | .leaf _ => rfl
   | .meas _ _ => rfl
@@ -834,8 +841,8 @@ theorem markReadsI_mapLeaves (g : Run → Run)
       simp only [Item.mapLeaves, markReadsI, markReadsL_mapLeaves g hg b]
 
 theorem markReadsL_mapLeaves (g : Run → Run)
-    (hg : ∀ (r : Run) (o : Option GExpr), setRead o (.leaf (g r)) = (setRead o (.leaf r)).mapLeaves g) :
-    ∀ is : List (Item Run),
+    (hg : ∀ (r : Run) (o : Option GExpr), setRead o (.leaf (g r)) =
+    (setRead o (.leaf r)).mapLeaves g) : ∀ is : List (Item Run),
       markReadsL (Item.mapLeavesList g is) = Item.mapLeavesList g (markReadsL is)
   | [] => rfl
   | i :: rest => by

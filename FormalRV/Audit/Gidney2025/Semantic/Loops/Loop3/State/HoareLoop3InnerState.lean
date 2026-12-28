@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Input
 /-!
 # Third-loop inner-loop state
 
-The inner-loop state retains complete controls and residue padding, the arithmetic helper, and precisely the
-still-fresh local and persistent records. `window`, `stable`, `future` and `inner` define the state's pieces;
-`residue_window` shows that each fixed-width residue copy sees zero padding above the logical word, and
-`stable_consistent` that the stable cells are consistent.
+The inner-loop state retains complete controls and residue padding, the arithmetic helper, and
+precisely the still-fresh local and persistent records. `window`, `stable`, `future` and `inner`
+define the state's pieces; `residue_window` shows that each fixed-width residue copy sees zero
+padding above the logical word, and `stable_consistent` that the stable cells are consistent.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3InnerState
 
@@ -132,7 +130,7 @@ theorem rider_subset (v : String → Nat) (h : Layout v) (j k x r : Nat)
     · rw [stable_shape]
       exact List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ hp))
   · have hz : p ∈ products v := by
-      simpa only [products, wordCells, zeroBandCells, Nat.one_mul, Nat.zero_testBit] using! hp
+      simpa only [products, wordCells, zeroBandCells, Nat.one_mul, Nat.zero_testBit] using hp
     rw [stable_shape]
     exact List.mem_append_left _ (List.mem_append_right _ (List.mem_append_right _ hz))
 

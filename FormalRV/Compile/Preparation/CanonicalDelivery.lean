@@ -5,14 +5,15 @@ import FormalRV.Compile.Preparation.PreparationTrace
 /-!
 # Addressed ideal delivery for contiguous code blocks
 
-This module defines an addressed ideal delivery constructor for contiguous virtual code blocks: `place` and
-`start` locate the blocks, `onePort` and `encoder` build the resource encoder from an exact code encoder
-certificate, and `check` and `certify` produce a `Certificate` whose `Certificate.carrier` is an isometric,
-normalized carrier (`Certificate.isometry`, `Certificate.normalized`, `Certificate.trace`). The actual emitted
-band fixes the physical subsystem (`Certificate.partition_port`, `Certificate.band_address`); an encoder
-certificate cannot redirect it to another block. One-port resources select logical columns zero and one,
-fixing the other logical qubits to zero (`slot`), and CCZ uses three separate blocks and the complete
-entangled three-qubit named state (`physicalCard`). The constructor covers only this contiguous placement;
+This module defines an addressed ideal delivery constructor for contiguous virtual code blocks:
+`place` and `start` locate the blocks, `onePort` and `encoder` build the resource encoder from an
+exact code encoder certificate, and `check` and `certify` produce a `Certificate` whose
+`Certificate.carrier` is an isometric, normalized carrier (`Certificate.isometry`,
+`Certificate.normalized`, `Certificate.trace`). The actual emitted band fixes the physical subsystem
+(`Certificate.partition_port`, `Certificate.band_address`); an encoder certificate cannot redirect
+it to another block. One-port resources select logical columns zero and one, fixing the other
+logical qubits to zero (`slot`), and CCZ uses three separate blocks and the complete entangled
+three-qubit named state (`physicalCard`). The constructor covers only this contiguous placement;
 general virtual placements and final output observations need their own addressed evidence.
 -/
 
@@ -41,7 +42,7 @@ theorem physicalCard_eq (n : Nat) (species : MagicSpecies) :
 def slot {k : Nat} (hk : 0 < k) : Fin 2 ↪ Fin (2 ^ k) where
   toFun i := ⟨i.val, lt_of_lt_of_le i.isLt (by
     have h : 2 ^ 1 ≤ 2 ^ k := Nat.pow_le_pow_right (by decide) hk
-    simpa using! h)⟩
+    simpa using h)⟩
   inj' _ _ h := Fin.ext (congrArg (fun i : Fin (2 ^ k) ↦ i.val) h)
 
 noncomputable def onePort {code : CodeBlock} (e : ExactCodeEncoder.Certificate code)

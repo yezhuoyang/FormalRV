@@ -6,14 +6,13 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 /-!
 # Runway resource columns: inserting the runways and preparing a runway register: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.PrepareColumns` that read no
-program: `rsInsW`, `prepRwCost`. GidneyEkera2021 and Zhou2025 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.PrepareColumns` that
+read no program: `rsInsW`, `prepRwCost`. GidneyEkera2021 and Zhou2025 use them.
 `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.PrepareColumns` keeps the rows that read
 `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Resource columns: inserting the runways and preparing a runway register
 

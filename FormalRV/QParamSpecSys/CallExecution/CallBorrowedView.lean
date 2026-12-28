@@ -3,11 +3,11 @@ import FormalRV.QParamSpecSys.CallLeases.CallMemorySeparation
 /-!
 # Callee partitions from the shared borrowed view
 
-This module recovers an actual callee partition from the shared borrowed view and the private frames.
-`Agrees`, `CoversPrivate` and `foreign` describe a callee's view; `physical_partition` and
+This module recovers an actual callee partition from the shared borrowed view and the private
+frames. `Agrees`, `CoversPrivate` and `foreign` describe a callee's view; `physical_partition` and
 `foreign_separate` split the physical ledger, `internal_step`, `run_live_origin`,
-`private_prefix_covered`, `rebase_covered` and `local_prefix_covered` follow it through the callee, and
-`entry_view_exact` and `entry_view` give the view at entry.
+`private_prefix_covered`, `rebase_covered` and `local_prefix_covered` follow it through the callee,
+and `entry_view_exact` and `entry_view` give the view at entry.
 -/
 namespace FormalRV.QParamSpecSys.CallBorrowedView
 open FormalRV.System.SysProg Lifetimes CallLifetimeContract CallMemoryRefinement
@@ -67,7 +67,7 @@ theorem foreign_separate {reserved : CallMemory.State} {physical : Ledger}
     exact List.mem_map.mpr ⟨callee, calleeMember, rfl⟩
   have localUnique : ((front ++ callee :: rest).map LocalSnapshot.id).Nodup := by
     simpa only [snapshot.frames, decomposition, List.map_map, LocalSnapshot.frame,
-      Function.comp_def] using! separated.ids
+      Function.comp_def] using separated.ids
   intro key inCallee inForeign
   obtain ⟨lease, leaseMember, equal⟩ := List.mem_map.mp inForeign
   rcases List.mem_append.mp leaseMember with outside | inside
@@ -141,12 +141,12 @@ theorem private_prefix_covered {timing : SysParams} {env : String → Nat}
   have origin := run_live_origin ran (List.mem_map.mpr ⟨lease, live, equal⟩)
   rcases List.mem_append.mp origin with input | opened
   · have member : key ∈ SourceServices.localInputs env ops := by
-      simpa [initial, List.map_map, Function.comp_def] using! input
+      simpa [initial, List.map_map, Function.comp_def] using input
     simp [equal, member] at notInput
   · obtain ⟨op, inFront, opened⟩ := List.mem_flatMap.mp opened
     have inOrdered : op ∈ ordered env ops := partition ▸ List.mem_append_left rest inFront
     have inOps := (ordered_perm env ops).mem_iff.mp inOrdered
-    simpa using! List.mem_flatMap.mpr ⟨op, inOps, opened⟩
+    simpa using List.mem_flatMap.mpr ⟨op, inOps, opened⟩
 
 theorem rebase_covered (reference : LocalSnapshot) (actual : Ledger)
     (keys : (actual.live.map Lease.key).Perm (reference.localState.live.map Lease.key))
@@ -233,7 +233,7 @@ theorem entry_view_exact {timing : SysParams} {env : String → Nat}
     obtain ⟨outsideMember, borrowed⟩ := List.mem_filter.mp member
     obtain ⟨expected, expectedMember, key, ready⟩ := snapshot.outsideReady lease outsideMember
     have borrowedMember : expected.key ∈ summary.borrowed := by
-      simpa [key] using! borrowed
+      simpa [key] using borrowed
     have expectedReady := CallEntryReadiness.available_member_ready separated.outsideUnique
       expectedMember (CallEntryReadiness.entry_borrowed_ready accepted expected.key borrowedMember)
     exact ready.trans expectedReady

@@ -29,7 +29,6 @@ address bit under each record whose table bit is set.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -101,7 +100,7 @@ theorem parStep_run (gs : GadgetEnv) (d : Nat) (E : VarEnv) (v : String) (k : GE
     rw [hb]
     cases s.word (cbX + j) <;> simp
   · rw [ite_eq_right hb]
-    have hb' : T.testBit j = false := by simpa using! hb
+    have hb' : T.testBit j = false := by simpa using hb
     refine (WRun.Is.st hs).congr ⟨fun _ h ↦ absurd h hb, fun _ ↦ trivial⟩
       (fun _ ↦ by rw [hb']; simp) (fun _ ↦ rfl) (by rw [hb']; rfl)
 
@@ -208,7 +207,6 @@ theorem coef5_eq (c : Bool) (R : Word) (cbC nb tx ty t3 : Nat) (k : ℂ) :
   simp only [← mul_assoc, sgn_mul]
   cases c <;> simp
 
-set_option maxHeartbeats 4000000 in
 /-- **A step of the repair** at the counter `s`: the chain moved to `s` (`iqPfStep`); then,
 under the last level `ancB + L − 1`, the five parities with the low address bit `a0` flipped,
 and again with the bit as it is.  The coefficient is `(√2/2)^(pfT s L)` with the sign of the
@@ -469,7 +467,8 @@ def pfLive (L cbC nb : Nat) (f : Word) (TX TY T3 UX UY U3 : Nat → Nat) (k p : 
 /-- A step's tags are read against the clearings' records alone. -/
 theorem pfLive_congr {L cbC nb : Nat} {f f' : Word} (h : ∀ i < 5 * nb, f (cbC + i) = f' (cbC + i))
     (TX TY T3 UX UY U3 : Nat → Nat) (k p : Nat) :
-    pfLive tape L cbC nb f TX TY T3 UX UY U3 k p ↔ pfLive tape L cbC nb f' TX TY T3 UX UY U3 k p := by
+    pfLive tape L cbC nb f TX TY T3 UX UY U3 k p ↔
+    pfLive tape L cbC nb f' TX TY T3 UX UY U3 k p := by
   unfold pfLive
   rw [live5_congr tape h, live5_congr tape h]
 
@@ -483,7 +482,6 @@ def pfSign (L aTop ctl a0 cbC nb : Nat) (f : Word) (TX TY T3 UX UY U3 : Nat → 
   xor (pfLv f aTop ctl L k (L - 1) && !f a0 && par5 f cbC nb (TX k) (TY k) (T3 k))
     (pfLv f aTop ctl L k (L - 1) && f a0 && par5 f cbC nb (UX k) (UY k) (U3 k))
 
-set_option maxHeartbeats 4000000 in
 /-- **The phase repair** (`iqAffineAdd`'s loop over the counter and `iqPfFinish`): from clear
 ancillas and clear records, the steps at `0, …, 2^L − 1` and the release of the chain.  The
 sign is the XOR of the steps' signs; the ancillas end clear and the records hold outcomes of
@@ -727,7 +725,7 @@ theorem phaseFix_sign {L aTop ctl a0 cbC nb : Nat} {f : Word} (gx gy g3 : Nat �
         · exact absurd ((hlast k hk).mp h).2 hne
       rw [pfSign, h0]
       rfl
-  · have hc' : f ctl = false := by simpa using! hc
+  · have hc' : f ctl = false := by simpa using hc
     rw [hc', Bool.false_and]
     refine xorUpTo_false (2 ^ L) (fun k hk ↦ ?_)
     have h0 : pfLv f aTop ctl L k (L - 1) = false := by

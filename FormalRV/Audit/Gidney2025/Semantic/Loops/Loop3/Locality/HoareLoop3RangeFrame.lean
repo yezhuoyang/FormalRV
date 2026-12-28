@@ -4,15 +4,14 @@ import FormalRV.QParamSpec.Hoare.Record.RecordPackedMarginal
 /-!
 # Step layout at every executed third-loop iteration
 
-This module keeps source interfaces and geometry for the third loop's inner range. Its theorem `step_layout`
-gives the step's `StepLayout` at every executed iteration `(u + 2, k)` from the parsed loop row's `requires`.
-It contains no caller proof that uses a callee body or callee-body locality, and none of the semantic claims
-that depended on such proofs; the composition is to be rebuilt through parsed pre/postconditions.
+This module keeps source interfaces and geometry for the third loop's inner range. Its theorem
+`step_layout` gives the step's `StepLayout` at every executed iteration `(u + 2, k)` from the parsed
+loop row's `requires`. It contains no caller proof that uses a callee body or callee-body locality,
+and none of the semantic claims that depended on such proofs; the composition is to be rebuilt
+through parsed pre/postconditions.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3RangeFrame
 

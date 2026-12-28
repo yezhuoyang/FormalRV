@@ -3,14 +3,12 @@ import FormalRV.QParamSpec.Basis.Rail
 /-!
 # Algebra of the readout mask
 
-This module gives the algebra of the mask authored in the coherent readout row: `mask` is `1` on labels
-clean on the data and record bands (`Clean`) and `0` elsewhere (`mask_eq`, `mask_nonzero_iff`), so a masked
-sum is the sum over the clean members (`masked_sum`).
+This module gives the algebra of the mask authored in the coherent readout row: `mask` is `1` on
+labels clean on the data and record bands (`Clean`) and `0` elsewhere (`mask_eq`,
+`mask_nonzero_iff`), so a masked sum is the sum over the clean members (`masked_sum`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 set_option autoImplicit false
 
@@ -38,7 +36,7 @@ theorem mask_eq (W base stride cb : Nat) (f : Nat → Bool) :
     simp only [hh.1, hh.2, Bool.false_eq_true, ↓reduceIte, sub_zero, mul_one]
   · rw [ite_eq_right h]
     unfold Clean at h
-    push_neg at h
+    push Not at h
     obtain ⟨k, hk, hh⟩ := h
     apply Finset.prod_eq_zero_iff.mpr
     refine ⟨k, Finset.mem_range.mpr hk, ?_⟩

@@ -23,8 +23,8 @@ denote a different number.
   `QPE_var_lsb m anc F`, including the order of the stages, the controlled-powers loop being `npar`
   over exactly `m` iterations with `control i` at iteration `i`, and the oracle at offset `m` (the
   `embed` node), all checked against the program text.
-- `Denote`'s A2, the LSB re-indexing: the oracle at iteration `i` comes from evaluating the program's
-  own argument expressions with the loop binder bound to `i`, and the resulting
+- `Denote`'s A2, the LSB re-indexing: the oracle at iteration `i` comes from evaluating the
+  program's own argument expressions with the loop binder bound to `i`, and the resulting
   `a ^ (2 ^ (m-1-i)) % N` is definitionally `astModMulFamily … (revIndex m i)`.
 
 ## Still interpretation
@@ -349,7 +349,8 @@ theorem denoteU_loop_lo_nonzero (cfg : ShorCfg) :
               (call "modMulMCP"
                 [ var "bits", var "N"
                 , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-                , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))) = none := rfl
+                , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))) =
+                none := rfl
 
 /-- A loop whose body is controlled by a qubit other than the loop index denotes nothing. -/
 theorem denoteU_wrong_control (cfg : ShorCfg) :
@@ -360,7 +361,8 @@ theorem denoteU_wrong_control (cfg : ShorCfg) :
               (call "modMulMCP"
                 [ var "bits", var "N"
                 , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-                , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))) = none := rfl
+                , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))) =
+                none := rfl
 
 /-- A loop whose oracle is embedded at the wrong offset denotes nothing (the data register must
     start immediately above the precision register). -/
@@ -372,7 +374,8 @@ theorem denoteU_wrong_offset (cfg : ShorCfg) :
               (call "modMulMCP"
                 [ var "bits", var "N"
                 , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
-                , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))) = none := rfl
+                , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))) =
+                none := rfl
 
 /-- **The exponent is read from the text, not hard-coded.** Feed the loop the MSB-first exponent
     `2^j` instead of the frozen `2^(m-1-j)` and the denotation hands stage `i` the oracle
@@ -396,7 +399,8 @@ theorem denoteU_msb_exponent_reads_the_text (cfg : ShorCfg) :
 
 /-- **Stage order is read from the text.** The same three stages written in a different order
     denote a different composition — `QFTinv` first and the Hadamard layer last. (Compare
-    `shorProgram_skeleton_eq_QPE_var_lsb`: that composition, and only that one, is `QPE_var_lsb`.) -/
+    `shorProgram_skeleton_eq_QPE_var_lsb`: that composition, and only that one, is
+    `QPE_var_lsb`.) -/
 theorem denoteU_swapped_stages (cfg : ShorCfg) :
     denoteU cfg.env "m" "j" (var "bits")
         (prim "QFTinv" [var "m"]

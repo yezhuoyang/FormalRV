@@ -135,9 +135,9 @@ theorem lookup_N_refuted : ¬ lookupNfalse := by
 * the only `CCX` writing wire `1` has controls `(3, 0)` — which are `ctrl` and `addrBase`;
 * and `X(ctrl)` holds wire `3` at `|1⟩`.
 
-⇒ the measured wire carries `ctrl ∧ addr₀ = addr₀`.  This is the address-collapse defect of a Z-basis release, as a
-fact about the exercise's own circuit rather than about a gadget in another file.  The channel-level
-half is `GE2021QROMReleaseDefect.release_hypothesis_fails` and
+⇒ the measured wire carries `ctrl ∧ addr₀ = addr₀`.  This is the address-collapse defect of a
+Z-basis release, as a fact about the exercise's own circuit rather than about a gadget in another
+file.  The channel-level half is `GE2021QROMReleaseDefect.release_hypothesis_fails` and
 `…any_two_selected_branches_with_different_addr_decohere`. -/
 theorem lookup_release_measures_the_address :
     measuredWires (lookupElab demoTbl 1 1 0 1 2 1 3) = [1]
@@ -211,9 +211,10 @@ theorem stride_zero_collides :
 /-- **Proved — the fuel is not arbitrary, and it is linear in `d`.**
 
 The threshold `Circ.toBaseCom` actually needs is `comReady` (no `.call`, no `.inv`, no `.prim` —
-`Circ.comReady` in `FormalRV/Shor/Program/GateLangLower.lean`); the elaborate at `6d + 10` is additionally `isGround`, and that stronger
-margin is what `lookupFuel` takes.  Below: at `6d + 3` the program is not `comReady` — an
-under-fuelled elaboration would make `lookup_W` FAIL, not weaken it.
+`Circ.comReady` in `FormalRV/Shor/Program/GateLangLower.lean`); the elaborate at `6d + 10` is
+additionally `isGround`, and that stronger margin is what `lookupFuel` takes.  Below: at `6d + 3`
+the program is not `comReady` — an under-fuelled elaboration would make `lookup_W` FAIL, not weaken
+it.
 
 What this theorem does not say.  It brackets the `comReady` threshold between `6d + 3`
 (insufficient) and `6d + 10` (sufficient) at two widths, and nothing more; the exact threshold is
@@ -239,8 +240,8 @@ theorem lookup_fuel_threshold :
   different `d` it gives a different number.  That is why `lookupRcount` fixes the environment's
   `"d"` instead of quantifying over it. -/
 theorem rknown_must_carry_d :
-    (Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv demoTbl) [] (lookupRfuel 1) lookupProg)).isNone
-        = true
+    (Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv demoTbl) [] (lookupRfuel 1)
+    lookupProg)).isNone = true
       ∧ (Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv demoTbl) (lookupRknown 1)
           (lookupRfuel 1) lookupProg)).isSome = true := by
   refine ⟨by rfl, by rfl⟩
@@ -259,7 +260,8 @@ is proved.  `lookupS` itself is unsatisfiable by any recording release, and `loo
 of `GadgetSpec`, and nothing else.  There is deliberately no `loopsLiveSource` field: DJ and Shor
 add one because their source-level guard bites, and §8 proves that here it does not. -/
 structure LookupObligations (d : Nat) (tbl : List Nat) : Prop where
-  /-- `GadgetSpec.lowers` — the program lowers at every `W`-admitted point, and does ≥ 1 operation. -/
+  /-- `GadgetSpec.lowers` — the program lowers at every `W`-admitted point, and does ≥ 1
+  operation. -/
   lowers : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env →
     ∃ C : BaseCom dim,
       (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg).toBaseCom
@@ -436,13 +438,13 @@ def lookup_N : Prop := lookupNmoves ∧ ¬ lookupNfalse
 
 `lookup_N` is a conjunction and exactly one conjunct is still owed.  Stating that as an `Iff` rather
 than leaving it to be re-derived is what stops the `N` line from reading as one undifferentiated
-obligation: `lookup_N_refuted` (§8) discharges the whole `N_false_at` half outright, so `lookup_N` is
-`lookupNmoves` and nothing else.
+obligation: `lookup_N_refuted` (§8) discharges the whole `N_false_at` half outright, so `lookup_N`
+is `lookupNmoves` and nothing else.
 
 This does not make `N` cheap.  `lookupNmoves` is the semantic half — it asserts an `outcomeProb` of
 `0` on one input and `1` on another, on the real lowering — and it is the half that needs `c_eval`.
-The point of the `Iff` is that the two halves have completely different costs and the conjunction hid
-that. -/
+The point of the `Iff` is that the two halves have completely different costs and the conjunction
+hid that. -/
 theorem lookup_N_iff_moves : lookup_N ↔ lookupNmoves :=
   ⟨fun h => h.1, fun h => ⟨h, lookup_N_refuted⟩⟩
 

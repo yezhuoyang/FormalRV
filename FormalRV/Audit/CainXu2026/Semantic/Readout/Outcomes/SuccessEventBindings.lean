@@ -6,8 +6,8 @@ import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
 # CainXu2026's parsed success event
 
 The parsed `bmodAbs` definition of `CainXu2026.prog` is the balanced-residue expression of
-`FormalRV.Shor.EkeraHastad.SourceEvent` (`cain_bmodAbs_definition`), and its top `outcomes` row is Ekerå's
-recoverable-outcome test (`cain_outcomes_is_the_recoverable_test`).
+`FormalRV.Shor.EkeraHastad.SourceEvent` (`cain_bmodAbs_definition`), and its top `outcomes` row is
+Ekerå's recoverable-outcome test (`cain_outcomes_is_the_recoverable_test`).
 -/
 
 set_option autoImplicit false

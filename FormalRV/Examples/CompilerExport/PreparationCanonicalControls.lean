@@ -12,8 +12,6 @@ open FormalRV.Compile
 open PreparationExecution ObservedPreparationExecution
 open PreparationRebindControls
 
-set_option maxRecDepth 10000
-set_option maxHeartbeats 1000000
 set_option Elab.async false
 
 noncomputable abbrev canonicalT : LogicalCarrier (Fin 2) .tState :=
@@ -21,14 +19,17 @@ noncomputable abbrev canonicalT : LogicalCarrier (Fin 2) .tState :=
 noncomputable abbrev canonicalY : LogicalCarrier (Fin 2) .yState :=
   ⟨1, CanonicalPreparation.partition 1 0 1 (by decide)⟩
 
-theorem canonical_t_lookup : (CanonicalPreparation.model 0 1).preparation .tState 0 = some canonicalT := rfl
-theorem canonical_y_lookup : (CanonicalPreparation.model 0 1).preparation .yState 0 = some canonicalY := rfl
+theorem canonical_t_lookup : (CanonicalPreparation.model 0 1).preparation .tState 0 =
+    some canonicalT := rfl
+theorem canonical_y_lookup : (CanonicalPreparation.model 0 1).preparation .yState 0 =
+    some canonicalY := rfl
 
 theorem canonical_t_kraus : carrierKraus canonicalT.carrier = logicalReset (ket .tState) := by
   unfold carrierKraus logicalReset
   congr 1
   funext old
-  change (resetKraus canonicalT.carrier.prepared old).submatrix canonicalT.partition canonicalT.partition = _
+  change (resetKraus canonicalT.carrier.prepared old).submatrix canonicalT.partition
+    canonicalT.partition = _
   rw [LogicalCarrier.prepared]
   ext i j
   fin_cases old <;> fin_cases i <;> fin_cases j <;> rfl
@@ -37,7 +38,8 @@ theorem canonical_y_kraus : carrierKraus canonicalY.carrier = logicalReset (ket 
   unfold carrierKraus logicalReset
   congr 1
   funext old
-  change (resetKraus canonicalY.carrier.prepared old).submatrix canonicalY.partition canonicalY.partition = _
+  change (resetKraus canonicalY.carrier.prepared old).submatrix canonicalY.partition
+    canonicalY.partition = _
   rw [LogicalCarrier.prepared]
   ext i j
   fin_cases old <;> fin_cases i <;> fin_cases j <;> rfl
@@ -53,27 +55,33 @@ theorem canonical_z : (CanonicalPreparation.model 0 1).product (CheckedExecution
   rw [ExactCodeEncoder.exactSigned_correct] at hm
   rw [hm]
   ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [Matrix.map_apply, kindMatrix, FormalRV.BQCode.Pauli.toMatrix]
+  fin_cases i <;> fin_cases j <;>
+    norm_num [Matrix.map_apply, kindMatrix, FormalRV.BQCode.Pauli.toMatrix]
 
-theorem canonical_first : AtomCompatible (CanonicalPreparation.model 0 1) (AddressedExecution.model 2 place)
+theorem canonical_first :
+    AtomCompatible (CanonicalPreparation.model 0 1) (AddressedExecution.model 2 place)
     code services observations before.ports
       (.leaf (CheckedExecution.sourceContext {}) (.prepMagic .tState (.lit 0))) := by
   refine ⟨canonicalT, canonical_t_lookup, ?_⟩
-  change Nonempty ((obsFirst.compose (carrierKraus (services .tState "LogicalAncilla" (0, 1)))).Equivalent
+  change Nonempty ((obsFirst.compose
+    (carrierKraus (services .tState "LogicalAncilla" (0, 1)))).Equivalent
     ((carrierKraus canonicalT.carrier).compose obsFirst))
   rw [servicesT_kraus, canonical_t_kraus]
   exact ⟨first_diagram _⟩
 
-theorem canonical_second : AtomCompatible (CanonicalPreparation.model 0 1) (AddressedExecution.model 2 place)
+theorem canonical_second :
+    AtomCompatible (CanonicalPreparation.model 0 1) (AddressedExecution.model 2 place)
     code services observations afterT.ports
       (.leaf (CheckedExecution.sourceContext {}) (.prepMagic .yState (.lit 0))) := by
   refine ⟨canonicalY, canonical_y_lookup, ?_⟩
-  change Nonempty ((obsSecond.compose (carrierKraus (services .yState "LogicalAncilla" (1, 2)))).Equivalent
+  change Nonempty ((obsSecond.compose
+    (carrierKraus (services .yState "LogicalAncilla" (1, 2)))).Equivalent
     ((carrierKraus canonicalY.carrier).compose obsFirst))
   rw [servicesY_kraus, canonical_y_kraus]
   exact ⟨second_diagram _⟩
 
-theorem canonical_measurement : AtomCompatible (CanonicalPreparation.model 0 1) (AddressedExecution.model 2 place)
+theorem canonical_measurement :
+    AtomCompatible (CanonicalPreparation.model 0 1) (AddressedExecution.model 2 place)
     code services observations afterY.ports (.leaf (CheckedExecution.sourceContext {})
       (.measP [⟨.lit 0, .z, .anc⟩] ⟨.lit 0, .c⟩)) := by
   refine ⟨[⟨.lit 0, .z, .anc⟩], [("LogicalAncilla", 1, 0, .z)], rfl, ?_, ?_, ?_⟩
@@ -86,7 +94,8 @@ theorem canonical_measurement : AtomCompatible (CanonicalPreparation.model 0 1) 
     exact measurement_left
   · change ∀ i, (AddressedExecution.model 2 place).product code [("LogicalAncilla", 1, 0, .z)] *
       (obsSecond.operator i).conjTranspose = (obsSecond.operator i).conjTranspose *
-        (CanonicalPreparation.model 0 1).product (CheckedExecution.sourceContext {}) [⟨.lit 0, .z, .anc⟩]
+        (CanonicalPreparation.model 0 1).product (CheckedExecution.sourceContext {})
+        [⟨.lit 0, .z, .anc⟩]
     rw [canonical_z, physical_z]
     exact measurement_right
 
@@ -113,9 +122,11 @@ noncomputable def physical : PhysicalPreparation.Evidence (logicalWidth := 1) re
   servicesNormalized := PreparationPhysicalControls.services_normalized
   encoding := initialEncoding
   initialObservation := initialObservation
-  finalObservation := (PreparationPhysicalControls.observations_trace finalCursor.ports).certificate _
+  finalObservation := (PreparationPhysicalControls.observations_trace finalCursor.ports).certificate
+    _
 
-noncomputable def evidence : CanonicalPreparationExecution.Evidence receipt 0 1 services observations where
+noncomputable def evidence :
+    CanonicalPreparationExecution.Evidence receipt 0 1 services observations where
   physical := physical
   sourceChecked := by decide
   input := ⟨by decide⟩
@@ -148,14 +159,17 @@ theorem actual_canonical_repeated_preparation_correct (initial : CReg → Nat �
         { quantum := EncodingIsometry.encodeDensity initialEncoding.matrix ρ, outcomes := outcomes } = .ok outputs ∧
       Instrument.eval (CanonicalPreparation.sourceLeaf 0 1) RepeatPreparation.source.gadgets 8
         (CheckedExecution.sourceContext {}) body { quantum := ρ, records := initial } =
-          .ok (outputs.map (observeState (observations finalCursor.ports) finalCursor.records initial)) ∧
+          .ok (outputs.map (observeState (observations finalCursor.ports) finalCursor.records
+          initial)) ∧
       ExecutionSimulation.Valid (AddressedExecution.GlobalSpace code 2 place inventory) outputs ∧
       (∀ state ∈ outputs, Matrix.trace ((observations finalCursor.ports).run state.quantum) =
         Matrix.trace state.quantum) ∧
       (∀ event : (CReg → Nat → Bool) → Bool,
         ExecutionObservation.eventWeight event
-          (outputs.map (observeState (observations finalCursor.ports) finalCursor.records initial)) =
-        ExecutionObservation.eventWeight event (outputs.map (ExecutionSimulation.observe finalCursor.records initial))) :=
+          (outputs.map (observeState (observations finalCursor.ports) finalCursor.records
+          initial)) =
+        ExecutionObservation.eventWeight event
+          (outputs.map (ExecutionSimulation.observe finalCursor.records initial))) :=
   CanonicalPreparationExecution.Evidence.correct (logicalWidth := 1) (dataCapacity := 0)
     receipt services observations evidence initial outcomes ρ
 

@@ -6,16 +6,15 @@ import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureSupport
 /-!
 # Measured-adder mixture support for local reverse-cell contracts
 
-This module reuses the measured-adder mixture action for local contracts with an explicit clean record.
-`mixture_support` shows that a mixture of fresh records preserves every fixed data cell below the record
-band, `mixture_band_cells` lifts the mixture action to a universal support triple with an explicit record
-band, and `mixture_cells` supplies support for arbitrary caller matrices. `first_local`, `interior_local`
-and `last_local` give the window locality of the reverse cells. Only support is lifted: this interface
-makes no claim about relative phases between input words.
+This module reuses the measured-adder mixture action for local contracts with an explicit clean
+record. `mixture_support` shows that a mixture of fresh records preserves every fixed data cell
+below the record band, `mixture_band_cells` lifts the mixture action to a universal support triple
+with an explicit record band, and `mixture_cells` supplies support for arbitrary caller matrices.
+`first_local`, `interior_local` and `last_local` give the window locality of the reverse cells. Only
+support is lifted: this interface makes no claim about relative phases between input words.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 400000
 
 namespace FormalRV.Audit.Gidney2025.HoareReverseCells
 
@@ -57,7 +56,8 @@ theorem mixture_support (dim cb : Nat) (L : List (Nat × Bool))
     unfold satCells at h0 h1 ⊢
     rw [Matrix.mul_add, Matrix.add_mul, h0, h1]
 
-/-- The maintained mixture action lifts to a universal support triple with an explicit record band. -/
+/-- The maintained mixture action lifts to a universal support triple with an explicit record
+band. -/
 theorem mixture_band_cells (dim W cb R : Nat) (C : BaseCom dim)
     (π : (Nat → Bool) → Nat → Bool) (ν : Nat → Nat)
     (hW : W ≤ cb) (hcb : cb+R ≤ dim)
@@ -101,8 +101,8 @@ theorem mixture_cells (dim W cb : Nat) (C : BaseCom dim)
       writeBits (List.range W) (ν x) (fun _ ↦ false))
     (hC : ∀ f, f cb = false → c_eval C (pureOf dim f) = bandMix dim cb 1 (π f))
     (x : Nat) : CellStep dim C (cells W x ++ [(cb, false)]) (cells W (ν x)) := by
-  simpa [zeroBandCells] using! mixture_band_cells dim W cb 1 C π ν hW (by omega)
-    hloc hword (fun f hf ↦ hC f (by simpa using! hf 0 (by omega))) x
+  simpa [zeroBandCells] using mixture_band_cells dim W cb 1 C π ν hW (by omega)
+    hloc hword (fun f hf ↦ hC f (by simpa using hf 0 (by omega))) x
 
 theorem cx_local (W a b : Nat) (ha : a < W) (hb : b < W) :
     WindowLocal (fun q ↦ q < W) (cxA a b) :=

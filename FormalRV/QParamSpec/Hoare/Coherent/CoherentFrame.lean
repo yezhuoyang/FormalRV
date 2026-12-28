@@ -63,7 +63,7 @@ theorem forgetRest_filter_fixed (dim : Nat) (rs : List Nat) (keep : Nat → Bool
       rw [resetAt_comm, hfix w (List.mem_cons_of_mem _ hw) hk]
     · have hq' : keep q = false := Bool.eq_false_iff.mpr hq
       rw [forgetRest_cons, hfix q List.mem_cons_self hq']
-      simpa only [List.filter_cons, hq', Bool.false_eq_true, ite_false] using!
+      simpa only [List.filter_cons, hq', Bool.false_eq_true, ite_false] using
         ih ρ (fun w hw ↦ hfix w (List.mem_cons_of_mem _ hw))
 
 /-- A local source equation can forget only its released wires. Untouched, initially fixed

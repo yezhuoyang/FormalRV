@@ -4,12 +4,13 @@ import FormalRV.Compile.Code.CodeRankQuantum
 /-!
 # Executable local code certification
 
-This module certifies a local code block executably. Data-only Gaussian `Amplitudes` and a binary rank
-witness are checked against the actual code declaration and the canonical logical X/Y/Z operators
-(`logicalCheck`, `certify`, `fromSeeds`). Every accepted `Certificate` supplies complete block evidence
-(`Certificate.block`, `Certificate.rank`): `Certificate.sound` gives the encoder isometry, the rank equation
-`rank + k = n` and signed consistency, and `Certificate.logical_action` the logical actions. No quantum
-equality is trusted from OCaml. The producer is separate from the seed and rank witness search.
+This module certifies a local code block executably. Data-only Gaussian `Amplitudes` and a binary
+rank witness are checked against the actual code declaration and the canonical logical X/Y/Z
+operators (`logicalCheck`, `certify`, `fromSeeds`). Every accepted `Certificate` supplies complete
+block evidence (`Certificate.block`, `Certificate.rank`): `Certificate.sound` gives the encoder
+isometry, the rank equation `rank + k = n` and signed consistency, and `Certificate.logical_action`
+the logical actions. No quantum equality is trusted from OCaml. The producer is separate from the
+seed and rank witness search.
 -/
 
 namespace FormalRV.Compile.CertifiedCodeBlock
@@ -66,7 +67,7 @@ noncomputable def Certificate.block (c : Certificate code) := BlockEncoding.ofEx
 /-- A nonzero checked encoder discharges dependency signs without enumerating all subsets. -/
 def Certificate.rank (c : Certificate code) : CodeRankCertificate.Certificate code :=
   CodeRankCertificate.Certificate.ofProof c.rankWitness c.checked c.rankValid c.rankCount (by
-    haveI : Nonempty (Fin (2 ^ code.k)) := ⟨⟨0, by positivity⟩⟩
+    have : Nonempty (Fin (2 ^ code.k)) := ⟨⟨0, by positivity⟩⟩
     apply CodeRankQuantum.signed_consistent_of_isometry code c.encoding.encoder.matrix
       c.encoding.encoder.isometry
     intro i
@@ -81,7 +82,7 @@ theorem Certificate.logical_action (c : Certificate code) (kind : PKind) (i : Fi
   cases hp : selectedLogical code kind i.val with
   | none => simp [hp] at hi
   | some p =>
-      have he := of_decide_eq_true (show decide _ = true from by simpa [hp] using! hi)
+      have he := of_decide_eq_true (show decide _ = true from by simpa [hp] using hi)
       refine ⟨p, rfl, ?_⟩
       exact (by simpa only [exactSigned_correct] using!
         ExactMatrixEncoder.intertwines c.encoding.encoder.witness _ _ he)

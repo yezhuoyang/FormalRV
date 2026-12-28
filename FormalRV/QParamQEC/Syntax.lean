@@ -5,14 +5,15 @@ import FormalRV.QParamQEC.IdxExpr
 # Executable QEC syntax
 
 This module defines the executable QEC syntax, the information-bearing image of
-`compiler/lib/syntax/qec_ast.ml`: bands and logical factors (`Band`, `LFactor`, `LTarget`), classical registers
-and selectors (`CReg`, `CSel`), merged blocks, splits and extractions (`MergedBlock`, `SplitSite`,
-`ExtractSite`), statements and programs (`Stmt`, `Prog`, with `Prog.spine`), gadgets (`Gadget`,
-`Formal`, `Totals`), signed code rows and code declarations (`CodeOper`, `CodePhase`, `CodeGate`,
-`CodeBlock`), noise declarations (`NoiseDecl`), and the target and source files `File` and `SourceFile`.
-The `QEC.Kernel` syntax is a resource projection and cannot describe the preparations, record selectors,
-or dependent merged-code declarations needed for quantum correctness. Indices, loops and calls remain
-symbolic. Depth fields are compiler binding metadata.
+`compiler/lib/syntax/qec_ast.ml`: bands and logical factors (`Band`, `LFactor`, `LTarget`),
+classical registers and selectors (`CReg`, `CSel`), merged blocks, splits and extractions
+(`MergedBlock`, `SplitSite`, `ExtractSite`), statements and programs (`Stmt`, `Prog`, with
+`Prog.spine`), gadgets (`Gadget`, `Formal`, `Totals`), signed code rows and code declarations
+(`CodeOper`, `CodePhase`, `CodeGate`, `CodeBlock`), noise declarations (`NoiseDecl`), and the target
+and source files `File` and `SourceFile`. The `QEC.Kernel` syntax is a resource projection and
+cannot describe the preparations, record selectors, or dependent merged-code declarations needed for
+quantum correctness. Indices, loops and calls remain symbolic. Depth fields are compiler binding
+metadata.
 -/
 
 namespace FormalRV.QParamQEC.Syntax
@@ -48,8 +49,8 @@ inductive CSel where
   source coordinates, so no loop or call relocates it. -/
   | src (reg : FormalRV.QParamPPM.CReg) (idx : IdxExpr)
   /-- The negation of a selector, printed `¬s` (`when ¬c[..]:`, `frame on ¬c[..]`): the compiler's
-  `Qec_ast.SelNot`, written for a `when !m` arm and the other arm of a readout pair.  Never nested: the
-  readers refuse `¬¬`.  Appended at the end, never in the middle (see `MagicKind`). -/
+  `Qec_ast.SelNot`, written for a `when !m` arm and the other arm of a readout pair.  Never nested:
+  the readers refuse `¬¬`.  Appended at the end, never in the middle (see `MagicKind`). -/
   | not (s : CSel)
   deriving DecidableEq, Repr
 
@@ -294,9 +295,10 @@ structure File where
 /-! ### The `noise` block of a source
 
 A paper artifact states, once for all its gadgets, the logical error of each kind of PPM
-instruction and the step counts its program is charged for (`FormalRV/QParamSpecPPM/Surface/NoiseSurface.lean`
-is its semantic reader). The printer is `compiler/lib/prog_to_qppm/noise_count.ml`; these types are its `sx`
-tree, one constructor per printed form. -/
+instruction and the step counts its program is charged for
+(`FormalRV/QParamSpecPPM/Surface/NoiseSurface.lean` is its semantic reader). The printer is
+`compiler/lib/prog_to_qppm/noise_count.ml`; these types are its `sx` tree, one constructor per
+printed form. -/
 
 /-- The comparison of a count conditional. -/
 inductive NoiseCmp where

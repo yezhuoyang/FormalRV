@@ -4,7 +4,8 @@ import FormalRV.Compile.Passes.Allocation.ResolvedM
 /-!
 # S7 over a family table: allocation as inference rules
 
-The multi-family form of `FormalRV/Compile/Passes/Allocation/Allocated.lean`: the same lemmas over a family table.
+The multi-family form of `FormalRV/Compile/Passes/Allocation/Allocated.lean`: the same lemmas over a
+family table.
 
 `Allocates fams π ck asums I`: the rules of S7 with one protocol per surgery (`π : ProtocolM`, as in
 `Lays`): a surgery's rounds, width and reservation are those of its target's families.  The labels,
@@ -20,7 +21,8 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Compile.Passes.QecSemantics (surgeryBlock parentBlocks Env)
 open FormalRV.Compile.PreparationExecution (arity)
-open FormalRV.Compile.Passes.Layout (Entry PEntry Cursors Protocol RecInfo callSubst callActuals readoutBlock
+open FormalRV.Compile.Passes.Layout
+  (Entry PEntry Cursors Protocol RecInfo callSubst callActuals readoutBlock
   prepStmt reserved)
 open FormalRV.Compile.Passes.Resolve (Def PDef DEntry DPEntry RExport ROperand RRead RLeaf RProg
   Live)
@@ -45,11 +47,16 @@ inductive Allocates : AState → RProg → Prog → AState → Prop where
       (hleaf : I.leaf l = Γ.cur.selector (π.at (toTarget I ops))) :
       Allocates Γ (.leaf (.measure ops dst l store))
         (if store then
-          .seq (surgeryBlock (toTarget I ops) (Γ.cur.merged (π.at (toTarget I ops)) (toTarget I ops) Γ.blk)
-              (.lit (π.at (toTarget I ops)).rounds) (Γ.cur.syndrome width) (Γ.cur.parent (π.at (toTarget I ops)) width))
-            (.stmt (.storeSrc dst.reg dst.idx (.bits .cRec (Γ.cur.selector (π.at (toTarget I ops))) 0)))
-         else surgeryBlock (toTarget I ops) (Γ.cur.merged (π.at (toTarget I ops)) (toTarget I ops) Γ.blk)
-              (.lit (π.at (toTarget I ops)).rounds) (Γ.cur.syndrome width) (Γ.cur.parent (π.at (toTarget I ops)) width))
+          .seq (surgeryBlock (toTarget I ops)
+            (Γ.cur.merged (π.at (toTarget I ops)) (toTarget I ops) Γ.blk)
+              (.lit (π.at (toTarget I ops)).rounds) (Γ.cur.syndrome width)
+              (Γ.cur.parent (π.at (toTarget I ops)) width))
+            (.stmt (.storeSrc dst.reg dst.idx
+              (.bits .cRec (Γ.cur.selector (π.at (toTarget I ops))) 0)))
+         else surgeryBlock (toTarget I ops)
+           (Γ.cur.merged (π.at (toTarget I ops)) (toTarget I ops) Γ.blk)
+              (.lit (π.at (toTarget I ops)).rounds) (Γ.cur.syndrome width)
+              (Γ.cur.parent (π.at (toTarget I ops)) width))
         ⟨Γ.cur.advance (π.at (toTarget I ops)) reserve, Γ.blk + 1⟩
   /-- A-Readout: the readout template at the record cursor; the leaf's band is the whole
   readout band. -/
@@ -66,32 +73,43 @@ inductive Allocates : AState → RProg → Prog → AState → Prop where
   | fused {Γ : AState} {g : FormalRV.Compile.Passes.Select.FusedGate} {c : LFactor} {ts : LTarget}
       {w : Nat}
       (width₁ reserve₁ width₂ reserve₂ : IdxExpr)
-      (hwidth₁ : ∀ env : Env, env.eval width₁ = (π.at [c, Layout.ancillaFactor Γ.cur.logical .z]).rounds *
+      (hwidth₁ : ∀ env : Env, env.eval width₁ =
+        (π.at [c, Layout.ancillaFactor Γ.cur.logical .z]).rounds *
         cksum ck (parentBlocks (env.target [c, Layout.ancillaFactor Γ.cur.logical .z])))
-      (hwidth₂ : ∀ env : Env, env.eval width₂ = (π.at (Layout.ancillaFactor Γ.cur.logical .x :: ts)).rounds *
+      (hwidth₂ : ∀ env : Env, env.eval width₂ =
+        (π.at (Layout.ancillaFactor Γ.cur.logical .x :: ts)).rounds *
         cksum ck (parentBlocks (env.target (Layout.ancillaFactor Γ.cur.logical .x :: ts))))
       (hreserve₁ : ∀ env : Env, env.eval width₁ ≤ env.eval reserve₁)
       (hreserve₂ : ∀ env : Env, env.eval width₂ ≤ env.eval reserve₂)
       (hw : π.base.readout .z = some w) (hw0 : 0 < w) :
       Allocates Γ (.leaf (.fused g c ts))
-        (Layout.fusedBlockM (π.at [c, Layout.ancillaFactor Γ.cur.logical .z]) (π.at (Layout.ancillaFactor Γ.cur.logical .x :: ts)) c ts Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ w)
-        ⟨Γ.cur.fused₄M (π.at [c, Layout.ancillaFactor Γ.cur.logical .z]) (π.at (Layout.ancillaFactor Γ.cur.logical .x :: ts)) reserve₁ reserve₂ w, Γ.blk + 2⟩
+        (Layout.fusedBlockM (π.at [c, Layout.ancillaFactor Γ.cur.logical .z])
+        (π.at (Layout.ancillaFactor Γ.cur.logical .x :: ts)) c ts Γ.cur Γ.blk width₁ reserve₁ width₂
+        reserve₂ w)
+        ⟨Γ.cur.fused₄M (π.at [c, Layout.ancillaFactor Γ.cur.logical .z])
+          (π.at (Layout.ancillaFactor Γ.cur.logical .x :: ts)) reserve₁ reserve₂ w, Γ.blk + 2⟩
   /-- A-Had: the `H` gadget at the cursors (docs §8.11). -/
   | had {Γ : AState} {q : LFactor} {w : Nat}
       (width₁ reserve₁ width₂ reserve₂ width₃ reserve₃ : IdxExpr)
-      (hwidth₁ : ∀ env : Env, env.eval width₁ = (π.at [q.asX, Layout.ancillaFactor Γ.cur.logical .z]).rounds *
+      (hwidth₁ : ∀ env : Env, env.eval width₁ =
+        (π.at [q.asX, Layout.ancillaFactor Γ.cur.logical .z]).rounds *
         cksum ck (parentBlocks (env.target [q.asX, Layout.ancillaFactor Γ.cur.logical .z])))
       (hwidth₂ : ∀ env : Env, env.eval width₂ = (π.at [q]).rounds *
         cksum ck (parentBlocks (env.target [q])))
-      (hwidth₃ : ∀ env : Env, env.eval width₃ = (π.at [Layout.ancillaFactor Γ.cur.logical .x, q.asX]).rounds *
+      (hwidth₃ : ∀ env : Env, env.eval width₃ =
+        (π.at [Layout.ancillaFactor Γ.cur.logical .x, q.asX]).rounds *
         cksum ck (parentBlocks (env.target [Layout.ancillaFactor Γ.cur.logical .x, q.asX])))
       (hreserve₁ : ∀ env : Env, env.eval width₁ ≤ env.eval reserve₁)
       (hreserve₂ : ∀ env : Env, env.eval width₂ ≤ env.eval reserve₂)
       (hreserve₃ : ∀ env : Env, env.eval width₃ ≤ env.eval reserve₃)
       (hw : π.base.readout .z = some w) (hw0 : 0 < w) :
       Allocates Γ (.leaf (.had q))
-        (Layout.hadBlockM (π.at [q.asX, Layout.ancillaFactor Γ.cur.logical .z]) (π.at [q]) (π.at [Layout.ancillaFactor Γ.cur.logical .x, q.asX]) q Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ width₃ reserve₃ w)
-        ⟨Γ.cur.had₅M (π.at [q.asX, Layout.ancillaFactor Γ.cur.logical .z]) (π.at [q]) (π.at [Layout.ancillaFactor Γ.cur.logical .x, q.asX]) reserve₁ reserve₂ reserve₃ w, Γ.blk + 3⟩
+        (Layout.hadBlockM (π.at [q.asX, Layout.ancillaFactor Γ.cur.logical .z]) (π.at [q])
+        (π.at [Layout.ancillaFactor Γ.cur.logical .x, q.asX]) q Γ.cur Γ.blk width₁ reserve₁ width₂
+        reserve₂ width₃ reserve₃ w)
+        ⟨Γ.cur.had₅M (π.at [q.asX, Layout.ancillaFactor Γ.cur.logical .z]) (π.at [q])
+          (π.at [Layout.ancillaFactor Γ.cur.logical .x, q.asX]) reserve₁ reserve₂ reserve₃ w,
+          Γ.blk + 3⟩
   /-- A-Ccz: the teleported `CCZ` at the cursors (docs §8.12). -/
   | ccz {Γ : AState} {a b c : LFactor} {wx wz : Nat} (wd : LTarget → IdxExpr × IdxExpr)
       (hwidth : ∀ (t : LTarget) (env : Env),
@@ -151,7 +169,8 @@ inductive Allocates : AState → RProg → Prog → AState → Prop where
   | prepare {Γ : AState} {sp : FormalRV.QParamPPM.MagicSpecies} {slot : IdxExpr} {l : Nat}
       (hprep : I.prep l = Γ.cur.logical) :
       Allocates Γ (.leaf (.prepare sp slot l))
-        (.seq (.stmt (.alloc .logical (Γ.cur.prepBand sp))) (.stmt (prepStmt sp (Γ.cur.prepBand sp))))
+        (.seq (.stmt (.alloc .logical (Γ.cur.prepBand sp)))
+        (.stmt (prepStmt sp (Γ.cur.prepBand sp))))
         ⟨{ Γ.cur with logical := .add Γ.cur.logical (.lit (arity sp)) }, Γ.blk⟩
   /-- A-Call: the callee's widths at the actuals; the site records the caller's cursors. -/
   | call {Γ : AState} {g : String} {args : List IdxExpr} {δ : IdxExpr} {k : Nat} {sg : ASum}

@@ -12,8 +12,6 @@ stabilizers. A second member, `lp25` with lift size 5, is checked valid and its 
 (`lp25_valid`, `lp25_extraction_measures`).
 -/
 
-set_option maxRecDepth 16384
-
 namespace FormalRV.QEC.Codes.LP
 
 open FormalRV.QEC FormalRV.QEC.Circuit FormalRV.QEC.Algebraic

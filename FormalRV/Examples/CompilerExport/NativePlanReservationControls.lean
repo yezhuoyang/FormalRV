@@ -7,8 +7,6 @@ open FormalRV.QParamQEC.Syntax
 open NativePlanReservations
 open ReservationLoopPlanFixture (normalizedSource target plans)
 set_option Elab.async false
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def root : Plan := plans[0].2
 

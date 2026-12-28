@@ -16,7 +16,6 @@ Its declarations that read no program are in
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 4096
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent
 

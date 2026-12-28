@@ -4,12 +4,12 @@ import FormalRV.Compile.Register.WireObservationChart
 /-!
 # Declared input interval in a partial logical layout
 
-This module initializes any declared input interval while setting all other source bits to zero. Only
-the declared input ports must already be bound; arbitrary source holes remain zero (`hidden_zero`).
-It defines the active embedding `active` (with `index`, `active_injective`, `activeMatrix` and
-`active_isometry`), the input `encoder` (an isometry by `encoder_isometry`, related to the inclusion by
-`inclusion`), and proves `recovers`: observing the encoded input gives the input on the declared
-interval, with zeros elsewhere.
+This module initializes any declared input interval while setting all other source bits to zero.
+Only the declared input ports must already be bound; arbitrary source holes remain zero
+(`hidden_zero`). It defines the active embedding `active` (with `index`, `active_injective`,
+`activeMatrix` and `active_isometry`), the input `encoder` (an isometry by `encoder_isometry`,
+related to the inclusion by `inclusion`), and proves `recovers`: observing the encoded input gives
+the input on the declared interval, with zeros elsewhere.
 -/
 
 namespace FormalRV.Compile.PartialLogicalInput

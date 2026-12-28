@@ -5,11 +5,11 @@ import FormalRV.Core.Symbolic.Canon
 # Canonical spelling of symbolic expressions in a `.qppm` file
 
 This module is the Lean emitter's simplification pass: it re-spells every symbolic expression of a
-`QppmFile` in the verified normal form `NExpr.canon`, the traversal the OCaml compiler performs through
-its `nexpr_canon` service. `GExpr.canonOrSelf` canonicalizes one expression and keeps its value
-(`GExpr.canonOrSelf_eval`), the `mapExprs` functions walk the AST, and `QppmFile.canonExprs` applies the
-pass to a file before rendering. Spec blocks and `define` lines stay as written, and a placement keeps
-its shape, so that only the offset of a shift map is canonicalized.
+`QppmFile` in the verified normal form `NExpr.canon`, the traversal the OCaml compiler performs
+through its `nexpr_canon` service. `GExpr.canonOrSelf` canonicalizes one expression and keeps its
+value (`GExpr.canonOrSelf_eval`), the `mapExprs` functions walk the AST, and `QppmFile.canonExprs`
+applies the pass to a file before rendering. Spec blocks and `define` lines stay as written, and a
+placement keeps its shape, so that only the offset of a shift map is canonicalized.
 -/
 
 namespace FormalRV.QParamPPM

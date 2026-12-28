@@ -14,8 +14,6 @@ grouped by level (`flatRecOf`): `flat_atoms`; so the two have the same channel (
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Shared.UnaryQROM
 
@@ -109,7 +107,8 @@ noncomputable def stepA (d t i : Nat) : List (BaseCom dim) :=
       if i + 1 < 2 ^ d then togA (dim := dim) anc msb D d t ++ recA aw anc msb D d t else [])
 
 theorem ladA_succ (d : Nat) :
-    ladA aw anc msb D (d + 1) = atoms (ladCell aw anc msb D d) ++ ladA (dim := dim) aw anc msb D d := by
+    ladA aw anc msb D (d + 1) = atoms (ladCell aw anc msb D d) ++ ladA (dim := dim) aw anc msb
+    D d := by
   simp only [ladA, List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map]
   rw [show d + 1 - 1 - 0 = d by omega]
   congr 1
@@ -119,13 +118,15 @@ theorem ladA_succ (d : Nat) :
 
 theorem relA_succ (d t : Nat) :
     relA aw anc msb D rec (d + 1) t = relA aw anc msb D rec d t ++
-      (if (t + 1) % 2 ^ (d + 1) = 0 then atoms (relStep (dim := dim) aw anc msb D rec d t) else []) := by
+      (if (t + 1) % 2 ^ (d + 1) =
+      0 then atoms (relStep (dim := dim) aw anc msb D rec d t) else []) := by
   simp only [relA, List.range_succ, List.flatMap_append, List.flatMap_singleton]
 
 theorem togA_succ (d t : Nat) :
     togA (dim := dim) anc msb D (d + 1) t = togA anc msb D d t ++
       (if (t + 1) % 2 ^ d = 0 then
-        (if (t + 1) % 2 ^ (d + 1) ≠ 0 then atoms (togCell (dim := dim) anc msb D d) else []) else []) := by
+        (if (t + 1) % 2 ^ (d + 1) ≠
+          0 then atoms (togCell (dim := dim) anc msb D d) else []) else []) := by
   simp only [togA, List.range_succ, List.flatMap_append, List.flatMap_singleton]
 
 theorem recA_succ (d t : Nat) :
@@ -195,9 +196,10 @@ theorem step_upper (d s i : Nat) (hs : 2 ^ (d + 1) ∣ s) (hi : i < 2 ^ d) :
     have hall : ∀ k, k < d → (s + i + 1) % 2 ^ (k + 1) = 0 := fun k hk ↦ by
       rw [hm (k + 1) (by omega), hlast]; exact dvd_mod_zero (dvd_refl _) (by omega)
     rw [togA_nil anc msb D d (s + i) hall, recA_all aw anc msb D d (s + i) hall]
-    split_ifs <;> first | contradiction | omega | simp only [List.append_nil, List.nil_append, List.append_assoc]
+    split_ifs <;> first | contradiction | omega | simp only [List.append_nil, List.nil_append,
+      List.append_assoc]
   · have h1 : (i + 1) % 2 ^ d = i + 1 := Nat.mod_eq_of_lt (by omega)
-    split_ifs <;> first | contradiction | omega | simp only [List.append_nil, List.nil_append, List.append_assoc]
+    split_ifs <;> first | contradiction | omega | simp only [List.append_nil, List.nil_append]
 
 /-- a step in the lower half of a level-`(d+1)` block -/
 theorem step_lower (d s i : Nat) (hs : 2 ^ (d + 1) ∣ s) (hi : i < 2 ^ d) :
@@ -218,10 +220,11 @@ theorem step_lower (d s i : Nat) (hs : 2 ^ (d + 1) ∣ s) (hi : i < 2 ^ d) :
   · have h0 : (2 ^ d + i + 1) % 2 ^ (d + 1) = 0 := by
       rw [Nat.add_assoc, hlast, ← hp, Nat.mod_self]
     have h1 : (i + 1) % 2 ^ d = 0 := by rw [hlast, Nat.mod_self]
-    split_ifs <;> first | contradiction | omega | simp only [List.append_nil, List.nil_append, List.append_assoc]
+    split_ifs <;> first | contradiction | omega | simp only [List.append_nil,
+      List.append_assoc]
   · have h0 : (2 ^ d + i + 1) % 2 ^ (d + 1) = 2 ^ d + i + 1 := Nat.mod_eq_of_lt (by omega)
     have h1 : (i + 1) % 2 ^ d = i + 1 := Nat.mod_eq_of_lt (by omega)
-    split_ifs <;> first | contradiction | omega | simp only [List.append_nil, List.nil_append, List.append_assoc]
+    split_ifs <;> first | contradiction | omega | simp only [List.append_nil, List.nil_append]
 
 /-- **a level-`d` lookup is a block of `2^d` flat steps**, its ladder below `d` first -/
 theorem block_atoms : ∀ (d : Nat), d ≤ D → ∀ (base cb : Nat), 2 ^ d ∣ base →
@@ -250,7 +253,8 @@ theorem block_atoms : ∀ (d : Nat), d ≤ D → ∀ (base cb : Nat), 2 ^ d ∣ 
       have IH0 := block_atoms d (by omega) base (cb + 2 ^ d - 1) hdv0 (by omega)
       rw [show 2 ^ (D + 1) - (base + 2 ^ d) - 2 ^ d = s by omega, ← hc] at IH1
       rw [show 2 ^ (D + 1) - base - 2 ^ d = s + 2 ^ d by omega, ← hc] at IH0
-      have hU : (List.range (2 ^ d)).flatMap (fun i ↦ stepA aw anc msb D leaf rec (d + 1) (s + i) i) =
+      have hU : (List.range (2 ^ d)).flatMap
+        (fun i ↦ stepA aw anc msb D leaf rec (d + 1) (s + i) i) =
           (List.range (2 ^ d)).flatMap (fun i ↦ stepA aw anc msb D leaf rec d (s + i) i) ++
             (atoms (togCell (dim := dim) anc msb D d) ++ ladA aw anc msb D d) :=
         flatMap_last (Nat.two_pow_pos d) _ _ _
@@ -279,7 +283,7 @@ theorem block_atoms : ∀ (d : Nat), d ≤ D → ∀ (base cb : Nat), 2 ^ d ∣ 
       simp only [qromCom, atoms]
       rw [IH1, IH0, ladA_succ, hR, hU, hL, hrec]
       simp only [relStep, ladCell, togCell, atoms, List.append_assoc, List.cons_append,
-        List.nil_append, List.singleton_append]
+        List.nil_append]
 
 theorem atoms_flatStep (t : Nat) :
     atoms (flatStep aw anc msb D leaf rec t) =
@@ -319,7 +323,7 @@ theorem flat_atoms (cb : Nat) :
     · have h0 : (i + 1) % 2 ^ D = i + 1 := Nat.mod_eq_of_lt (by omega)
       rw [h0]
       split_ifs <;> first | contradiction | omega |
-        simp only [List.append_nil, List.nil_append, List.append_assoc]
+        simp only [List.append_nil, List.nil_append]
   have h2 : ∀ i, i < 2 ^ D → atoms (flatStep aw anc msb D leaf rec (2 ^ D + i)) =
       stepA aw anc msb D leaf rec D (2 ^ D + i) i ++
         (if i + 1 = 2 ^ D then [Com.embedU (BaseUCom.X msb)] else []) := by
@@ -336,12 +340,12 @@ theorem flat_atoms (cb : Nat) :
         show (i + 1) % 2 ^ D = 0 by rw [hl, Nat.mod_self],
         show (2 ^ D + i + 1) % 2 ^ (D + 1) = 0 by rw [Nat.add_assoc, hl, ← hp, Nat.mod_self]]
       split_ifs <;> first | contradiction | omega |
-        simp only [List.append_nil, List.nil_append, List.append_assoc]
+        simp only [List.append_nil, List.append_assoc]
     · have h0 : (i + 1) % 2 ^ D = i + 1 := Nat.mod_eq_of_lt (by omega)
       have h3 : (2 ^ D + i + 1) % 2 ^ (D + 1) = 2 ^ D + i + 1 := Nat.mod_eq_of_lt (by omega)
       rw [h0, h3]
       split_ifs <;> first | contradiction | omega |
-        simp only [List.append_nil, List.nil_append, List.append_assoc]
+        simp only [List.append_nil, List.nil_append]
   have hF : (List.range (2 ^ (D + 1))).flatMap (fun t ↦ atoms (flatStep aw anc msb D leaf rec t)) =
       ((List.range (2 ^ D)).flatMap (fun i ↦ stepA aw anc msb D leaf rec D (0 + i) i) ++
         ([Com.embedU (BaseUCom.X msb)] ++ ladA aw anc msb D D)) ++

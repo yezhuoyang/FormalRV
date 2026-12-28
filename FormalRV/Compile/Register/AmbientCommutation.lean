@@ -4,10 +4,10 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 /-!
 # Signed commutation test under virtual placement
 
-Virtual placement preserves the full signed Pauli commutation test. The proof counts anticommuting tensor
-positions (`anti`, `commutes_sum`); unused ambient wires contribute zero (`outside`). Operators on the same
-block keep their commutation (`same_block`), and distinct inventory blocks have disjoint physical images,
-without any geometric assumption (`different_blocks`).
+Virtual placement preserves the full signed Pauli commutation test. The proof counts anticommuting
+tensor positions (`anti`, `commutes_sum`); unused ambient wires contribute zero (`outside`).
+Operators on the same block keep their commutation (`same_block`), and distinct inventory blocks
+have disjoint physical images, without any geometric assumption (`different_blocks`).
 -/
 
 namespace FormalRV.Compile.AmbientCommutation
@@ -49,7 +49,7 @@ theorem outside (p : PauliString) (j : Nat) (hj : j < width)
   have hf : (List.range n).find? (fun i ↦ placement i == j) = none := by
     apply List.find?_eq_none.mpr
     intro i hi
-    simpa using! absent i (List.mem_range.mp hi)
+    simpa using absent i (List.mem_range.mp hi)
   simp [pauliAt, ambient, hj, hf]
 
 theorem same_block (p q : PauliString) (hp : p.ops.length = n) (hq : q.ops.length = n)
@@ -104,7 +104,7 @@ theorem different_blocks (p q : PauliString)
       unfold anti
       rw [out]
       cases pauliAt (ambient width n left p) (left j) <;> rfl
-    · have out := outside p i ib (by simpa using! present)
+    · have out := outside p i ib (by simpa using present)
       simp [anti, out, Pauli.commutes]
   rw [zero]
   rfl

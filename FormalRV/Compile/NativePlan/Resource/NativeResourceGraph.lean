@@ -3,13 +3,14 @@ import FormalRV.Compile.NativePlan.Resource.NativeResourceRegions
 /-!
 # Finite native call graphs
 
-This module builds finite native call graphs. A `Contract` for a region uses declared body references (`lift`,
-`join`, `seams`, `guarded`, `optional`, `ranged`, `descending`), and `graph`, `call` and `generate` produce
-the call obligations from native summaries and the actual enclosing loops. The file constructor must close
-every reference (`ClosedGraph`, `close`) before the generic decoder induction supplies resource bounds
-(`Certificate`, `certify`, `Certificate.resources`). Positive recursive ranks are propagated from checked loop
-bounds (`Enabled`, `loop_enabled`), never supplied by callers. `FileCertificate` with `certifyFile`,
-`FileCertificate.resources` and `FileCertificate.physical_storage` is the file endpoint.
+This module builds finite native call graphs. A `Contract` for a region uses declared body
+references (`lift`, `join`, `seams`, `guarded`, `optional`, `ranged`, `descending`), and `graph`,
+`call` and `generate` produce the call obligations from native summaries and the actual enclosing
+loops. The file constructor must close every reference (`ClosedGraph`, `close`) before the generic
+decoder induction supplies resource bounds (`Certificate`, `certify`, `Certificate.resources`).
+Positive recursive ranks are propagated from checked loop bounds (`Enabled`, `loop_enabled`), never
+supplied by callers. `FileCertificate` with `certifyFile`, `FileCertificate.resources` and
+`FileCertificate.physical_storage` is the file endpoint.
 -/
 
 namespace FormalRV.Compile.NativeResourceGraph
@@ -35,19 +36,19 @@ theorem loop_enabled (enabled : Enabled known ctx)
   intro name member
   rcases List.mem_append.mp member with old | fresh
   · obtain ⟨member, different⟩ := List.mem_filter.mp old
-    have different : name ≠ v := by simpa using! different
+    have different : name ≠ v := by simpa using different
     simpa [EnvironmentTransport.bind, Environment.eval, nexpr_eval, List.lookup,
-      beq_eq_false_iff_ne.mpr different] using! enabled name member
+      beq_eq_false_iff_ne.mpr different] using enabled name member
   · obtain ⟨_, checked⟩ := List.mem_filter.mp fresh
     obtain ⟨different, vanishes⟩ := Bool.and_eq_true_iff.mp checked
-    have different : name ≠ v := by simpa using! different
+    have different : name ≠ v := by simpa using different
     have positive : 0 < ctx.environment.eval (.var name) := by
       by_contra h
       have vanished := QecRecursiveScope.zeroAtZero_sound vanishes ctx.environment
         (by omega)
       omega
     simpa [EnvironmentTransport.bind, Environment.eval, nexpr_eval, List.lookup,
-      beq_eq_false_iff_ne.mpr different] using! positive
+      beq_eq_false_iff_ne.mpr different] using positive
 
 structure Contract (calls : Calls) (gadgets : List Gadget) (df lf : String)
     (positive : List String) (input : List Prog) (start stop : Resources) : Type where
@@ -61,7 +62,7 @@ theorem Contract.body (c : Contract calls gadgets df lf positive input start sto
     (logicalFamily : ctx.logicalFamily = lf) (enabled : Enabled positive ctx) :
     Body calls gadgets ctx input (bases ctx.environment ctx.frame start)
       (bases ctx.environment ctx.frame stop) := by
-  simpa only [List.append_nil] using! c.append ctx dataFamily logicalFamily enabled Body.nil
+  simpa only [List.append_nil] using c.append ctx dataFamily logicalFamily enabled Body.nil
 
 def lift (r : NativeResourceRegions.Region input start stop) :
     Contract calls gadgets df lf positive input start stop :=
@@ -71,7 +72,7 @@ def join (a : Contract calls gadgets df lf positive left start middle)
     (b : Contract calls gadgets df lf positive right middle stop) :
     Contract calls gadgets df lf positive (left ++ right) start stop :=
   ⟨fun ctx hd hl enabled {_ _} tail ↦ by
-    simpa only [List.append_assoc] using! a.append ctx hd hl enabled
+    simpa only [List.append_assoc] using a.append ctx hd hl enabled
       (b.append ctx hd hl enabled tail)⟩
 
 def seams (first : sameResources start initial = true)
@@ -80,8 +81,8 @@ def seams (first : sameResources start initial = true)
     Contract calls gadgets df lf positive input start stop := by
   refine ⟨fun ctx hd hl enabled {_ _} tail ↦ ?_⟩
   have result := inside.append ctx hd hl enabled
-    (by simpa only [same_bases last ctx.environment ctx.frame] using! tail)
-  simpa only [same_bases first ctx.environment ctx.frame] using! result
+    (by simpa only [same_bases last ctx.environment ctx.frame] using tail)
+  simpa only [same_bases first ctx.environment ctx.frame] using result
 
 def guarded (band : Band) (depth : Nat)
     (inside : Contract calls gadgets df lf positive body.spine start stop) :
@@ -131,7 +132,7 @@ def ranged (v : String) (lo hi : IdxExpr) (body : Prog)
     simp [NativeResourceLoops.cursor, NativePlanLoopWindows.advance]
   rw [List.singleton_append, ← first]
   apply Body.range (NativeResourceLoops.cursor ctx.environment ctx.frame start pitch)
-    (tail := by simpa only [last] using! tail)
+    (tail := by simpa only [last] using tail)
   intro i active
   let env := EnvironmentTransport.bind ctx.environment v (ctx.environment.eval lo + i)
   have child := inside.body { ctx with environment := env } hd hl
@@ -189,9 +190,9 @@ def descending (counter v : String) (hi low high : IdxExpr) (body : Prog)
     simp [cursor, NativeResourceLoops.cursor, NativePlanLoopWindows.advance]
   rw [List.singleton_append, ← first]
   apply Body.range cursor (tail := by simpa only [Environment.eval, nexpr_eval,
-    Nat.sub_zero, last] using! tail)
+    Nat.sub_zero, last] using tail)
   intro i active
-  have active : i < ctx.environment.eval hi := by simpa [Environment.eval, nexpr_eval] using! active
+  have active : i < ctx.environment.eval hi := by simpa [Environment.eval, nexpr_eval] using active
   let outer := EnvironmentTransport.bind ctx.environment counter i
   let value := outer.eval low
   let inner := EnvironmentTransport.bind outer v value
@@ -201,7 +202,7 @@ def descending (counter v : String) (hi low high : IdxExpr) (body : Prog)
       (fun name ↦ (outer.vars.lookup name).getD 0) outer.arrays
     change value = outer.eval hi - 1 - outer.eval (.var counter) at same
     rw [hiKept] at same
-    simpa [outer, EnvironmentTransport.bind, Environment.eval, nexpr_eval] using! same
+    simpa [outer, EnvironmentTransport.bind, Environment.eval, nexpr_eval] using same
   have highEq : outer.eval high = value + 1 := equalIndex_eval upper _ _
   have trips : outer.eval high - outer.eval low = 1 := by dsimp only [value] at highEq; omega
   have ordinal := ordinal_eval baseFree pitchFree ctx.environment ctx.frame i
@@ -234,17 +235,17 @@ def descending (counter v : String) (hi low high : IdxExpr) (body : Prog)
   subst j
   have outerEnabled : Enabled (loopNames candidates positive counter hi)
       { ctx with environment := outer } := by
-    simpa only [Environment.eval, nexpr_eval, Nat.zero_add] using!
+    simpa only [Environment.eval, nexpr_eval, Nat.zero_add] using
       (loop_enabled (lo := .lit 0) enabled (by
-        simpa [Environment.eval, nexpr_eval] using! active))
+        simpa [Environment.eval, nexpr_eval] using active))
   have child := inside.body { ctx with environment := inner } hd hl
-    (by simpa only [Nat.add_zero] using! loop_enabled outerEnabled hj)
+    (by simpa only [Nat.add_zero] using loop_enabled outerEnabled hj)
   apply Body.reserve (by simpa only [Nat.add_zero] using! child)
   · rw [plus_bases, same_bases initial]
     have same : bases inner (NativeResourceRelocation.frame inner ctx.frame
         (offsets (advance start pitch (.var counter)))) zero = cursor i := by
       simpa [bases, NativeResourceRelocation.frame, offsets, zero, Environment.eval,
-        nexpr_eval] using! slot
+        nexpr_eval] using slot
     rw [same]
     exact Ordered.refl _
   · simp only [cursor, NativeResourceLoops.cursor, NativePlanLoopWindows.advance,
@@ -282,19 +283,19 @@ noncomputable def call (source : SourceFile) (target : File)
             if ranks : c.selfRank.toList.all (positive.contains ·) = true then
               let summary := NativePlanCalls.summaryRoot
                 (NativePlanCalls.checked_summary accepted hs rfl hc sf tf families)
-              have targetName : tg.gname = name := by simpa using! List.find?_some tf
+              have targetName : tg.gname = name := by simpa using List.find?_some tf
               refine some ⟨fun ctx hd hl enabled {_ _} tail ↦ ?_⟩
               apply NativeResourceContract.call (p := p) accepted hs rfl hc sf tf families hd hl
                 summary (tail := tail)
               · cases rank : c.selfRank with
                 | none => rfl
                 | some name =>
-                    have member : name ∈ positive := by simpa [rank] using! ranks
+                    have member : name ∈ positive := by simpa [rank] using ranks
                     have h := enabled name member
-                    simpa using! (show ctx.environment.eval (.var name) ≠ 0 by omega)
+                    simpa using (show ctx.environment.eval (.var name) ≠ 0 by omega)
               · refine ⟨hd, hl, List.mem_of_find?_eq_some tf,
                   summary.owner, summary.root, ?_, rfl, rfl⟩
-                simpa only [targetName, named] using! summary.found
+                simpa only [targetName, named] using summary.found
             else exact none
           else exact none
         else exact none
@@ -485,7 +486,7 @@ theorem ClosedGraph.closed (c : ClosedGraph cfg) :
   let body := c.bodies g member
   have rootEq : body.root = root :=
     congrArg Prod.snd (Option.some.inj (body.found.symm.trans found))
-  simpa only [plus_zero, rootEq] using! body.body.body ctx hd hl (by simp [Enabled])
+  simpa only [plus_zero, rootEq] using body.body.body ctx hd hl (by simp [Enabled])
 
 noncomputable def close (cfg : Config) : Option (ClosedGraph cfg) :=
   (bodies cfg cfg.target.gadgets).map ClosedGraph.mk
@@ -513,7 +514,7 @@ theorem Certificate.resources (c : Certificate cfg) (ctx : TargetExecution.Conte
     ReservationTraversal.Derivation (bases ctx.environment ctx.frame c.root.step.before.resources)
       result.tree (bases ctx.environment ctx.frame c.root.step.after.resources) := by
   have contract := c.program.body ctx dataFamily logicalFamily (by simp [Enabled])
-  simpa only [plus_zero] using!
+  simpa only [plus_zero] using
     ResourceContract.sound c.closedGraph.closed contract result.derivation
 
 structure FileCertificate (cfg : Config) : Type where
@@ -552,14 +553,14 @@ noncomputable def certifyFile (cfg : Config) : Option (FileCertificate cfg) := b
                 certificate := c, selected := selected, physical := physical,
                 classical := classical, logical := logical, blocks := blocks, width := width,
                 physicalDeclared := ta, classicalDeclared := tc, blocksDeclared := tq,
-                families := ⟨dc, dw, lc, by simpa only [names.1, names.2] using! tf⟩,
+                families := ⟨dc, dw, lc, by simpa only [names.1, names.2] using tf⟩,
                 sourceWidth := sq, initial := initial,
                 dataCapacity := fun env ↦
                   (NativePlanHeaders.root_bound checked sq sc tq tc ta tf env).1,
                 capacity := fun env ↦ by
                   obtain ⟨_, logicalEq, physicalEq, _, syndromeLe, recordsLe⟩ :=
                     NativePlanHeaders.root_bound checked sq sc tq tc ta tf env
-                  simpa only [bases, Nat.zero_add, ← logicalEq, ← physicalEq] using!
+                  simpa only [bases, Nat.zero_add, ← logicalEq, ← physicalEq] using
                     (show Ordered
                       ⟨env.eval physical, env.eval c.root.step.after.resources.records,
                         env.eval c.root.step.after.resources.syndrome, env.eval logical⟩

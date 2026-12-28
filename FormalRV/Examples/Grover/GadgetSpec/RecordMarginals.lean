@@ -5,8 +5,9 @@ import FormalRV.Examples.Grover.GadgetSpec.NonVacuity
 
 This part computes the two record-band marginals that `grover_N_of_k0_and_k1` takes as hypotheses,
 by `c_eval` on the lowered `BaseCom`. `gN_k0_reads` shows that at `k = 0` the marginal is `1/4`;
-`gN_k1_lower` pins the `k = 1` lowering, the `gk1_*` four-coefficient calculus steps through its twelve
-gates, and `gN_k1_reads` shows that the marginal is `1`. `grover_N_holds` discharges `grover_N`.
+`gN_k1_lower` pins the `k = 1` lowering, the `gk1_*` four-coefficient calculus steps through its
+twelve gates, and `gN_k1_reads` shows that the marginal is `1`. `grover_N_holds` discharges
+`grover_N`.
 -/
 
 open FormalRV.QParamSpec
@@ -263,7 +264,8 @@ private theorem gN_k0_state :
               * ((1/2 : ℂ) • f_to_vec 6 (gF false false false false))ᴴ) := by
   repeat rw [FormalRV.Framework.BaseCom.c_eval_useq]
   repeat rw [gCskip]
-  rw [gPure0, FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure, FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure, gHband, gCellA,
+  rw [gPure0, FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure,
+    FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure, gHband, gCellA,
     FormalRV.Framework.BaseCom.c_eval_add, gCell2, gCell2]
 
 -- ### §17.5 The read-off.  `recProj 6 4 2 3 = P₄(1)·P₅(1)` (both bits of `s = 3` are set), so a
@@ -336,8 +338,9 @@ wires `0,1` — a global sign, which `v * vᴴ` cancels — so the record band w
 
 What is proved, and on which rail.  Nothing here evaluates a circuit by a second route:
 `gN_k1_lower` pins the `k = 1` lowering by `rfl` (exactly as §15's `gN_lower` does for `k = 0`),
-and every step below is `c_eval` on that `BaseCom`, through §15's `FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure` /
-`gN_recCell_pure` and the shipped `f_to_vec_*` basis-action lemmas of `Core/PadAction`.
+and every step below is `c_eval` on that `BaseCom`, through §15's
+`FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure` / `gN_recCell_pure` and the shipped
+`f_to_vec_*` basis-action lemmas of `Core/PadAction`.
 
 The circuit is read off the lowering, not assumed.  `gN_k1_lower`'s `rfl` is what says the
 `s = 3` X-mask is empty (both bits of `3` are set), that `mcz` at `n = 2` is the bare
@@ -345,8 +348,8 @@ The circuit is read off the lowering, not assumed.  `gN_k1_lower`'s `rfl` is wha
 AND chain and no ancilla — and that the `k`-loop makes exactly one trip.
 
 `−π/2⁰ = −π` gives `exp(iλ) = −1`, so the emitted five-gate ABC term is exactly `diag(1,1,1,−1)`
-with no leftover global phase (`gk1_CZ_gen`).  That is a fact about the repo's `Rz θ = diag(1,e^{iθ})`
-convention, and it is compiled here rather than asserted.
+with no leftover global phase (`gk1_CZ_gen`).  That is a fact about the repo's
+`Rz θ = diag(1,e^{iθ})` convention, and it is compiled here rather than asserted.
 -/
 
 /-! #### §17.1 The two-qubit basis labels, as functions `Nat → Bool` -/
@@ -758,16 +761,18 @@ theorem gN_k1_grover_N_now_needs_only_k0
   assembly note for the lead
 
   Placement: paste this block into `FormalRV/Examples/Grover/GadgetSpec.lean` immediately before
-  `end FormalRV.Examples.Grover.Spec` (currently line 2519).  It must sit after `open Matrix` (line 1429,
-  `ᴴ` is scoped notation) and after §15 (`FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure`, `gN_recCell_pure`,
+  `end FormalRV.Examples.Grover.Spec` (currently line 2519).  It must sit after `open Matrix` (line
+  1429, `ᴴ` is scoped notation) and after §15
+  (`FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure`, `gN_recCell_pure`,
   `grover_N_of_k0_and_k1`).  No new imports: everything used is already in the closure —
   `f_to_vec_H_uc_eval` / `f_to_vec_X_uc_eval` / `f_to_vec_CNOT_proved` / `f_to_vec_proj_eq` /
   `f_to_vec_proj_neq` (Core/PadAction + Core/GateDecompositions),
   `FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct` (QPE/ControlledGates), and
   `CircBornRail.trace_pureOf`.
 
-  Verified by `lean_multi_attempt` at `gN_recCell_pure` in `FormalRV/Examples/Grover/GadgetSpec/NonVacuity.lean` — the whole block in one
-  snippet, zero `diagnostics` of severity error, and all 38 `#verify_clean` reporting
+  Verified by `lean_multi_attempt` at `gN_recCell_pure` in
+  `FormalRV/Examples/Grover/GadgetSpec/NonVacuity.lean` — the whole block in one snippet, zero
+  `diagnostics` of severity error, and all 38 `#verify_clean` reporting
   `✓ verifier ACCEPTS … (axioms: [propext, Quot.sound, Classical.choice])`.  No `sorry`, no
   `decide`, no `native_decide`.  `gN_k1_lower` is `rfl` on `groverLower`, so no second evaluator is
   introduced.

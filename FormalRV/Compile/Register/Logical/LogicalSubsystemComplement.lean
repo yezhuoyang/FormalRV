@@ -48,7 +48,7 @@ theorem remaining_injective : Function.Injective (remaining σ fixed) := by
   intro i j he
   have hv := congrArg (Fin.natAdd active) he
   rw [remaining_placed, remaining_placed] at hv
-  simpa using! σ.injective hv
+  simpa using σ.injective hv
 
 noncomputable def permutation : Equiv.Perm (Fin hidden) :=
   Equiv.ofBijective (remaining σ fixed)

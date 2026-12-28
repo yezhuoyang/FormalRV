@@ -6,13 +6,14 @@ import Mathlib.Data.Fin.SuccPred
 # Surgery carrier coordinates in the Pauli tensor convention
 
 An appended Pauli occupies the highest numbered wire in the existing `opsMat` convention, while the
-canonical surgery instrument names its carrier as the final tensor factor. This module identifies these
-coordinates explicitly with `surgeryIndex`: `(data, carrier)` is encoded as `data + 2 ^ n * carrier`
-(`surgeryIndex_val`, `surgeryIndex_succ`). It is a simultaneous row/column reindexing, not a physical
-SWAP gate. `opsMat_highBit` and `signedMatrix_append` factor out the carrier, and
-`signedMatrix_connection`, `signedMatrix_bare` and `signedMatrix_parent` give the retained connection,
-bare and parent observables. All four signed phases and all appended Paulis are preserved. State and
-instrument transport must use the same equivalence; this file introduces no new system-gate semantics.
+canonical surgery instrument names its carrier as the final tensor factor. This module identifies
+these coordinates explicitly with `surgeryIndex`: `(data, carrier)` is encoded as
+`data + 2 ^ n * carrier` (`surgeryIndex_val`, `surgeryIndex_succ`). It is a simultaneous row/column
+reindexing, not a physical SWAP gate. `opsMat_highBit` and `signedMatrix_append` factor out the
+carrier, and `signedMatrix_connection`, `signedMatrix_bare` and `signedMatrix_parent` give the
+retained connection, bare and parent observables. All four signed phases and all appended Paulis are
+preserved. State and instrument transport must use the same equivalence; this file introduces no new
+system-gate semantics.
 -/
 
 namespace FormalRV.Compile.SystemSurgeryTensor
@@ -101,7 +102,7 @@ theorem signedMatrix_append (n : Nat) (p : PauliString) (q : Pauli)
 theorem signedMatrix_connection (n : Nat) (p : PauliString) (hp : p.ops.length = n) :
     Matrix.reindex (surgeryIndex n).symm (surgeryIndex n).symm
         (signedMatrix (n + 1) (SystemSurgery.connection p)) = signedMatrix n p ⊗ₖ X1 := by
-  simpa [SystemSurgery.connection, pauliBQ, FormalRV.BQCode.Pauli.toMatrix, X1] using!
+  simpa [SystemSurgery.connection, pauliBQ, FormalRV.BQCode.Pauli.toMatrix, X1] using
     signedMatrix_append n p .X hp
 
 /-- The retained bare observable acts only on the canonical carrier factor. -/
@@ -119,7 +120,7 @@ theorem signedMatrix_parent (n : Nat) (p : PauliString) (hp : p.ops.length = n) 
     Matrix.reindex (surgeryIndex n).symm (surgeryIndex n).symm
         (signedMatrix (n + 1) ⟨p.phase, p.ops ++ [.I]⟩) =
       signedMatrix n p ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-  simpa only [pauliBQ, FormalRV.BQCode.Pauli.toMatrix_I_eq_one] using!
+  simpa only [pauliBQ, FormalRV.BQCode.Pauli.toMatrix_I_eq_one] using
     signedMatrix_append n p .I hp
 
 #verify_clean surgeryIndex_val

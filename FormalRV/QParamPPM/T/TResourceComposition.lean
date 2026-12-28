@@ -81,7 +81,7 @@ theorem negative_preserves_clean {dim A ar a0 a1 B br b0 b1 C cr c0 c1 : Nat}
   have hs : w ≠ C ∧ w ≠ cr ∧ w ≠ c0 ∧ w ≠ c1 := by
     simpa only [List.mem_cons, List.mem_singleton, not_or, List.not_mem_nil,
       not_false_eq_true, and_true]
-      using! hC w hw
+      using hC w hw
   exact ⟨hW w hw, hs⟩
 
 #verify_clean FormalRV.QParamPPM.TResourceComposition.positive_resourceLocal

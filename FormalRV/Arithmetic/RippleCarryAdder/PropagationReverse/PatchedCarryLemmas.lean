@@ -3,14 +3,15 @@ import FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.ApplyNatBridge
 /-!
 # Per-step carry-clearance lemmas for the patched Gidney reverse cascade
 
-This module proves, for arbitrary bit index, that each patched reverse step clears its carry bit under the
-post-forward-final-CX invariant. The Boolean identity `patched_carry_bool_identity` gives
+This module proves, for arbitrary bit index, that each patched reverse step clears its carry bit
+under the post-forward-final-CX invariant. The Boolean identity `patched_carry_bool_identity` gives
 `patched_last_reverse_clears_carry_under_invariant` and
 `patched_interior_reverse_clears_carry_under_invariant`; the first step is handled by
-`patched_first_reverse_clears_carry_under_invariant` and by `patched_first_reverse_clears_carry_minimal`, a
-form with fewer hypotheses for the cascade induction. It also gives the frame lemmas of the patched steps,
-such as `patched_interior_reverse_preserves_outside` and `propagation_reverse_patched_preserves_carry_above`.
-It builds on `ApplyNatBridge`.
+`patched_first_reverse_clears_carry_under_invariant` and by
+`patched_first_reverse_clears_carry_minimal`, a form with fewer hypotheses for the cascade
+induction. It also gives the frame lemmas of the patched steps, such as
+`patched_interior_reverse_preserves_outside` and
+`propagation_reverse_patched_preserves_carry_above`. It builds on `ApplyNatBridge`.
 -/
 
 namespace FormalRV.Arithmetic

@@ -24,7 +24,8 @@ open Matrix
 variable {dim : Nat}
 
 theorem uc_eval_CNOT (c t : Nat) :
-    uc_eval (BaseUCom.CNOT c t : BaseUCom dim) = pad_u dim c proj0 + pad_u dim c proj1 * pad_u dim t σx :=
+    uc_eval (BaseUCom.CNOT c t : BaseUCom dim) = pad_u dim c proj0 + pad_u dim c proj1 *
+    pad_u dim t σx :=
   rfl
 
 theorem uc_eval_Rz (lam : ℝ) (t : Nat) :
@@ -32,13 +33,15 @@ theorem uc_eval_Rz (lam : ℝ) (t : Nat) :
 
 /-- `X t` under control `c` is `CX c t`, exactly. -/
 theorem cnot_frame (c t : Nat) :
-    uc_eval (BaseUCom.CNOT c t : BaseUCom dim) = frameM dim c (uc_eval (BaseUCom.X t : BaseUCom dim)) := by
+    uc_eval (BaseUCom.CNOT c t : BaseUCom dim) =
+    frameM dim c (uc_eval (BaseUCom.X t : BaseUCom dim)) := by
   rw [uc_eval_CNOT, uc_eval_X_eq]; rfl
 
 /-- `CX a t` under control `c` is `CCX c a t`, exactly. -/
 theorem ccx_frame {c a t : Nat} (hc : c < dim) (ha : a < dim) (ht : t < dim) (hca : c ≠ a)
     (hct : c ≠ t) (hat : a ≠ t) :
-    uc_eval (BaseUCom.CCX c a t : BaseUCom dim) = frameM dim c (uc_eval (BaseUCom.CNOT a t : BaseUCom dim)) :=
+    uc_eval (BaseUCom.CCX c a t : BaseUCom dim) =
+    frameM dim c (uc_eval (BaseUCom.CNOT a t : BaseUCom dim)) :=
   FormalRV.SQIRPort.uc_eval_CCX_eq_controlled_CNOT c a t hc ha ht hca hct hat
 
 /-- The five-gate controlled phase the lowering emits for `ctrl c (Rz t k)`, as the lowering
@@ -52,7 +55,8 @@ noncomputable def crzU (c t : Nat) (lam : ℝ) : BaseUCom dim :=
 
 /-- `Rz t λ` under control `c` is the lowering's controlled phase, exactly. -/
 theorem crz_frame {c t : Nat} (hc : c < dim) (ht : t < dim) (hct : c ≠ t) (lam : ℝ) :
-    uc_eval (crzU c t lam : BaseUCom dim) = frameM dim c (uc_eval (BaseUCom.Rz lam t : BaseUCom dim)) := by
+    uc_eval (crzU c t lam : BaseUCom dim) =
+    frameM dim c (uc_eval (BaseUCom.Rz lam t : BaseUCom dim)) := by
   have h := FormalRV.SQIRPort.uc_eval_controlled_Rz_eq_pad_ctrl (dim := dim) c t hc ht hct lam
   exact h
 

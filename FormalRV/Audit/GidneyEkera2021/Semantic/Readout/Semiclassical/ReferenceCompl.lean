@@ -10,7 +10,6 @@ theorem: the final branch family reads a recoverable outcome with probability at
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
@@ -33,8 +32,8 @@ open FormalRV.QParamSpec.Hoare (bandReadsProb_forgetRest_eq)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (giqftCom giqftMat c_eval_giqftCom giqft_lower)
 
 /-- **The final branch family reads a recoverable outcome with probability at least
-`1 − (√ehTail + √(2δ))²`**: any state whose retained part, the records `Bf` off the readout forgotten,
-is the branch family after all `nE = (ℓ + m) + ℓ` bits. -/
+`1 − (√ehTail + √(2δ))²`**: any state whose retained part, the records `Bf` off the readout
+forgotten, is the branch family after all `nE = (ℓ + m) + ℓ` bits. -/
 theorem qpe_bound_compl {dim : Nat} (T : Nat → Nat) {K p1 p2 xw wE R0 : Nat}
     {P G L cm N g gInv p q d wM nM nW tSize ℓ m A r₀ J0 : Nat} (c : Ctx)
     (LY : QPELayout p1 p2 (P * L) xw wE R0 (ℓ + m + ℓ)) (hK : K < 2 ^ dim)
@@ -69,7 +68,8 @@ theorem qpe_bound_compl {dim : Nat} (T : Nat → Nat) {K p1 p2 xw wE R0 : Nat}
   obtain ⟨xwV, hxwV⟩ : ∃ x, x = 2 * (P * L) := ⟨_, rfl⟩
   obtain ⟨ctrlV, hctrlV⟩ : ∃ x, x = xwV + (ℓ + m + ℓ) := ⟨_, rfl⟩
   obtain ⟨dimV, hdimV⟩ : ∃ x, x = ctrlV + 1 := ⟨_, rfl⟩
-  have hJ := GERunway.rw_pure_selected_ge_recoverableJ_compl dimV P G L cm N g gInv p q d wE wM nM nW
+  have hJ := GERunway.rw_pure_selected_ge_recoverableJ_compl dimV P G L cm N g gInv p q d wE
+    wM nM nW
     tSize 0 (P * L) xwV ctrlV ℓ m A r₀ J0 T hL hP hG hGL hL2 hN1 hpp hqq hpq hNpq hodd hD hg
     hInv hcap hwrap hcover hT (by omega) (by omega) (by omega) (by omega) hℓ hexp hsum hguard
     hℓm hA hr0 hr

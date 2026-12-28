@@ -4,13 +4,13 @@ import FormalRV.QParamSpecSys.Execution.Lifetimes
 /-!
 # Exact physical addresses for counted spans
 
-This module gives exact physical addresses for the compiler's counted spans. `encode` is the raw ranged
-branch of the OCaml `site_block`, and `encode_keys`, `encode_length`, `encode_unique`, `singleton_keys`,
-`mem_keys` and `valid_span` describe its keys; `counted` builds the allocation or release of a span
-(`counted_shape`, `allocated_keys`, `released_keys`), and `disjoint_spans` composes reserved intervals
-locally. These local transport facts are independent of scheduling. Shape acceptance is separate from
-readiness, resource admission and quantum initialization. A zero count denotes no keys and cannot be a
-reached allocation.
+This module gives exact physical addresses for the compiler's counted spans. `encode` is the raw
+ranged branch of the OCaml `site_block`, and `encode_keys`, `encode_length`, `encode_unique`,
+`singleton_keys`, `mem_keys` and `valid_span` describe its keys; `counted` builds the allocation or
+release of a span (`counted_shape`, `allocated_keys`, `released_keys`), and `disjoint_spans`
+composes reserved intervals locally. These local transport facts are independent of scheduling.
+Shape acceptance is separate from readiness, resource admission and quantum initialization. A zero
+count denotes no keys and cannot be a reached allocation.
 -/
 
 namespace FormalRV.Compile.SystemSites
@@ -58,13 +58,13 @@ theorem mem_keys (env : String → Nat) (fallback : Nat) (reg : Reg)
   constructor
   · rintro ⟨i, hi, rfl⟩
     have bound := List.mem_range.mp hi
-    simp only [Prod.fst, Prod.snd]
+    simp only
     exact ⟨trivial, by omega, by omega⟩
   · rintro ⟨regEq, lo, hi⟩
     refine ⟨key.2 - base.eval env, List.mem_range.mpr (by omega), ?_⟩
     apply Prod.ext
     · exact regEq.symm
-    · simp only [Prod.snd]
+    · simp only
       omega
 
 /-- Nonempty source spans are exactly the physical spans accepted by shape validation. -/

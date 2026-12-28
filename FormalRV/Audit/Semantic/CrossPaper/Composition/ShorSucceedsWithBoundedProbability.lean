@@ -6,13 +6,14 @@ import FormalRV.Audit.Semantic.Shared.Composition.ShorSucceedsWithBoundedProbabi
 # Each Shor version's success bound
 
 The parsed top `outcomes` rows give each paper's Born bound: Gidney2025's `1/8`
-(`gidney2025_succeeds_with_probability_at_least_one_eighth`), GidneyEkera2021's and CainXu2026's Ekerå
-recoverable bound (`ge2021_outcomes_row_implies_recoverable_bound`,
-`cainxu2026_outcomes_row_implies_recoverable_bound`) and Textbook Shor's inverse-factorial expression
-(`vanillaShor_bound_is_the_inverse_factorial_expression`). Each event excludes the all-zero record
-(`g25_event_excludes_zero_first_word`, `ge2021_event_is_the_recoverable_test`), and with classical recovery the
-rows give a factorization (`ge2021_factors_N_of_outcomes_row_and_recovery`). Every statement assumes
-`specOutcomesOf`; none proves a circuit's outcome row. The paper-independent lemmas are in
+(`gidney2025_succeeds_with_probability_at_least_one_eighth`), GidneyEkera2021's and CainXu2026's
+Ekerå recoverable bound (`ge2021_outcomes_row_implies_recoverable_bound`,
+`cainxu2026_outcomes_row_implies_recoverable_bound`) and Textbook Shor's inverse-factorial
+expression (`vanillaShor_bound_is_the_inverse_factorial_expression`). Each event excludes the
+all-zero record (`g25_event_excludes_zero_first_word`, `ge2021_event_is_the_recoverable_test`), and
+with classical recovery the rows give a factorization
+(`ge2021_factors_N_of_outcomes_row_and_recovery`). Every statement assumes `specOutcomesOf`; none
+proves a circuit's outcome row. The paper-independent lemmas are in
 `Audit/Semantic/Shared/Composition/ShorSucceedsWithBoundedProbability`.
 -/
 
@@ -43,8 +44,8 @@ theorem g25_bound_is_one_eighth :
 
 /-! ## Each paper's bound
 
-The parsed numerical bound is now in the statement.  `hMeasuredOutcomesRow` is the artifact's own `outcomes` row; everything
-else is `rfl` off the parse. -/
+The parsed numerical bound is now in the statement.  `hMeasuredOutcomesRow` is the artifact's own
+`outcomes` row; everything else is `rfl` off the parse. -/
 
 /-- **Gidney 2025 succeeds with probability at least `1/8`.**
 
@@ -131,8 +132,8 @@ theorem cx_event_is_the_recoverable_test :
 
 `Shor.prog`'s block declares `4 / (π²·K(N))`, `K(N)` the largest `k` with `k! ≤ N`, printed as the
 count `Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1 else 0)`: an order-finding bound
-that decays with `N`, not a constant.  Pinned here so the contrast with the three papers' bounds is visible,
-and so a later reader does not assume every version carries the same number. -/
+that decays with `N`, not a constant.  Pinned here so the contrast with the three papers' bounds is
+visible, and so a later reader does not assume every version carries the same number. -/
 
 theorem vanillaShor_bound_is_the_inverse_factorial_expression :
     ∃ (pr : SProp'),

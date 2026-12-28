@@ -4,11 +4,12 @@ import FormalRV.Compile.Admission.QecCallProjection
 # Structural family admission before R2 erases family actuals
 
 This ABI has no family relocation operand, so family arguments must be identity bindings: `identity`
-decides `IdentityBinding` (`identity_iff`), and on such calls the family-aware `project` agrees with the
-scalar projection (`project_sound`, `project_complete`, `project_substitution`). `checkCalls` walks all
-source call occurrences (`Occurs`), including unexecuted guards and loops and unused gadgets
-(`checkCalls_sound`, `checkCalls_complete`), and `check` admits a file (`checked_program`, `checked_gadget`,
-`checked_declarations`). It does not prove family extent bounds, body addressing, or quantum semantics.
+decides `IdentityBinding` (`identity_iff`), and on such calls the family-aware `project` agrees with
+the scalar projection (`project_sound`, `project_complete`, `project_substitution`). `checkCalls`
+walks all source call occurrences (`Occurs`), including unexecuted guards and loops and unused
+gadgets (`checkCalls_sound`, `checkCalls_complete`), and `check` admits a file (`checked_program`,
+`checked_gadget`, `checked_declarations`). It does not prove family extent bounds, body addressing,
+or quantum semantics.
 -/
 
 namespace FormalRV.Compile.QecFamilyScope
@@ -35,14 +36,15 @@ theorem identity_iff (fs : List Formal) (args : List IdxExpr) :
       | nil => simp [identity, IdentityBinding]
       | cons arg args =>
           cases f with
-          | idx name => simpa [identity, IdentityBinding] using! ih args
+          | idx name => simpa [identity, IdentityBinding] using ih args
           | fam code count name =>
               have tail := ih args
               unfold IdentityBinding at tail
               cases arg <;>
                 simp only [identity, IdentityBinding, List.forall₂_cons, Bool.and_eq_true,
-                  beq_iff_eq, FormalRV.Symbolic.NExpr.var.injEq, reduceCtorEq, false_and, Bool.false_eq_true]
-              simpa only [eq_comm] using! and_congr Iff.rfl tail
+                  beq_iff_eq, FormalRV.Symbolic.NExpr.var.injEq, reduceCtorEq, false_and,
+                  Bool.false_eq_true]
+              simpa only [eq_comm] using and_congr Iff.rfl tail
 
 theorem identity_valid {fs : List Formal} {args : List IdxExpr}
     (accepted : identity fs args = true) : QecCallProjection.Valid fs args := by
@@ -157,7 +159,7 @@ theorem call_sound {scope : List Formal} {gadgets : List Gadget} {name : String}
   · rename_i g found
     obtain ⟨identical, visible⟩ := Bool.and_eq_true_iff.mp accepted
     have same := (identity_iff _ _).mp identical
-    exact ⟨g, found, same, project_complete same, by simpa using! visible⟩
+    exact ⟨g, found, same, project_complete same, by simpa using visible⟩
 
 theorem checked_program {code : String} {file : File} (accepted : check code file = true)
     {name : String} {args : List IdxExpr} (occurrence : Occurs name args file.body) :

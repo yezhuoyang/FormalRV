@@ -3,10 +3,10 @@ import FormalRV.Compile.Lowering.Resources.BoundInterval
 /-!
 # Certified symbolic bound walk
 
-This module gives executable certified interval analysis for all cases of the R1 symbolic bound walk (`walk`,
-`generate`, `boundOver`). Each recursive result carries lexical freedom and the interval law for every
-valuation (`sound`, `independent_bound`, `reservation`), and unsupported exponent combinations and captured
-endpoints are explicit refusals.
+This module gives executable certified interval analysis for all cases of the R1 symbolic bound walk
+(`walk`, `generate`, `boundOver`). Each recursive result carries lexical freedom and the interval
+law for every valuation (`sound`, `independent_bound`, `reservation`), and unsupported exponent
+combinations and captured endpoints are explicit refusals.
 -/
 
 namespace FormalRV.Compile.SymbolicBoundWalk
@@ -78,7 +78,7 @@ def foldUpper (c : Certificate v lo hi x) : Certificate v lo hi x where
   upper_free := BoundNormalization.fold_free v c.upper c.upper_free
   bounds := by
     intro env arrays i hl hh
-    simpa only [ArtifactSurface.foldIndex_correct] using! c.bounds env arrays i hl hh
+    simpa only [ArtifactSurface.foldIndex_correct] using c.bounds env arrays i hl hh
 
 def generate (v : String) (lo hi x : IdxExpr) : Option (Certificate v lo hi x) :=
   if free : absent v x = true then some (unchanged x free)
@@ -102,7 +102,8 @@ theorem sound (v : String) (lo hi x upper : IdxExpr)
 
 theorem independent_bound (accepted : boundOver v lo hi x = some upper)
     (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (i j : Nat) :
-    upper.eval (Symbolic.Env.update env v i) arrays = upper.eval (Symbolic.Env.update env v j) arrays :=
+    upper.eval (Symbolic.Env.update env v i) arrays = upper.eval (Symbolic.Env.update env v j)
+    arrays :=
   IndexScope.invariant v upper (sound v lo hi x upper accepted).1 env arrays i j
 
 /-- All emitted per-trip reservations fit the slot computed by a successful symbolic walk. -/

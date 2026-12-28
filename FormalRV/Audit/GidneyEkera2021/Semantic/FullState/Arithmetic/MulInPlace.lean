@@ -5,12 +5,11 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.HoldCtrl
 
 This module parses the `mulInPlaceConst` gadget of `GE2021.prog` and proves its row from its three
 callees' rows: a multiply-accumulate by `cst` into the cleared accumulator, the swap, and a
-multiply-accumulate by `-cstInv`, composed through `mul_inplace_tail` at `low = bits`. The program never
-calls this gadget; its row (`mip_parsedCall`, `mip_rowAction`) is proved all the same.
+multiply-accumulate by `-cstInv`, composed through `mul_inplace_tail` at `low = bits`. The program
+never calls this gadget; its row (`mip_parsedCall`, `mip_rowAction`) is proved all the same.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `mulInPlaceConst` from its three callees' rows only
 
@@ -67,7 +66,8 @@ theorem mipP_value (F : Nat) (c : Ctx) {dim bits cst cstInv reg acc add : Nat}
     (setReg_value newDefs new_setReg_lookup F _ _ _ _ _ z acc bits 0 (v _ _ (wordVar c g z) _)
       (v _ _ (h.get "accBase" acc) _) (v _ _ (h.get "bits" bits) _) (evalF_lit_any _ _ _ _))
     (v _ _ (h.get "addBase" add) _)
-    (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (h.get "bits" bits) _) (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (h.get "bits" bits) _) (evalF_lit_any _ _ _ _))
+      (evalF_lit_any _ _ _ _)
 
 theorem mipQ_value (F : Nat) (c : Ctx) {dim bits cst cstInv reg acc add : Nat}
     (hc : Binds c (mipBinds dim bits cst cstInv reg acc add)) (g : Nat → ℂ) (z : Nat) :
@@ -198,13 +198,11 @@ theorem mip_parsedCall (F dim bits cst cstInv reg acc add : Nat) (c : Ctx)
       (fun z hz ↦ setRegN_lt hz (by omega))).congr
       (out' := fun z ↦ word dim (addConstN bits (cst * getRegN z reg bits) acc
         (mulPrepN bits bits reg acc add z))) (fun z _ ↦ by
-          beta_reduce
           rw [getRegN_setRegN_off (show reg + bits ≤ acc ∨ acc + bits ≤ reg by omega),
             mulPrep_full])
     have q := mul_inplace_tail G.L hra le_rfl G.hinv G.hci C₁ C₂ C₃
       (q1.congr_inp (fun z _ ↦ (mulPrep_full bits reg acc add z).symm)) p2 p3
     refine (q.congr_inp (fun z _ ↦ mulPrep_full bits reg acc add z)).congr (fun z _ ↦ ?_)
-    beta_reduce
     rw [mulPrep_full]
 
 /-- the `mulInPlaceConst` row's action, read from the row alone -/

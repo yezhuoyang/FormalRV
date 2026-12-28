@@ -23,7 +23,7 @@ namespace, so importers get every declaration from this one module.
 `Residual` also defines `WindowedCompletion`, an alternative completion-style route to the same
 interface; the windowed route proved here uses its `windowedInplaceModMul_roundTrip` but not the
 structure. The bound is about `windowedInplaceModMulGate`, a modular adder per window. The
-count-optimal measured exponentiation of `WindowedComposed.lean`, built from `babbushLookupAdd`, is a
-different circuit; `WindowedEndToEnd.lean` states the two results side by side, and
+count-optimal measured exponentiation of `WindowedComposed.lean`, built from `babbushLookupAdd`, is
+a different circuit; `WindowedEndToEnd.lean` states the two results side by side, and
 `BabbushLookupAddValueSpec` names the value fact that would join them.
 -/

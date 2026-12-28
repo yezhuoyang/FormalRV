@@ -5,21 +5,20 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Requires.OnePrimeCallR
 # Call `requires` of the reduction and of its inverse
 
 This module derives the `requires` of `abReduce` and of `abUnreduce` at their call contexts from the
-`abOnePrime` unit's `requires`: `req2` for the reduction and `req6` for its inverse, with the facts on the
-unit's prime and truncated modulus that the calls use (`op_p`, `op_mpos`, `op_trunc`, `op_trunc_pos`). It
-follows Gidney2025's `OnePrimeCallReq2`.
+`abOnePrime` unit's `requires`: `req2` for the reduction and `req6` for its inverse, with the facts
+on the unit's prime and truncated modulus that the calls use (`op_p`, `op_mpos`, `op_trunc`,
+`op_trunc_pos`). It follows Gidney2025's `OnePrimeCallReq2`.
 
 The parsed rows of `abReduce` and `abUnreduce` have the `requires` of `gLoop2` and `gUnloop2`
 (`Reduce.row_is_gLoop2`, `Unreduce.row_fields`), and `abOnePrime` calls them with the arguments and
-on the record bands of `gOnePrime`'s second and sixth calls. The statements are therefore Gidney2025's
-`req2` and `req6`, on its rows `HoareLoop2Coherent.loopRow` and `HoareUnloop2Coherent.loopRow`, its call
-context `ctx2` and its record bases `cb2` and `cb6`, with this unit's row and `ABNum` in the hypotheses.
-Neither of the two bounds that `ABNum` weakens enters.
+on the record bands of `gOnePrime`'s second and sixth calls. The statements are therefore
+Gidney2025's `req2` and `req6`, on its rows `HoareLoop2Coherent.loopRow` and
+`HoareUnloop2Coherent.loopRow`, its call context `ctx2` and its record bases `cb2` and `cb6`, with
+this unit's row and `ABNum` in the hypotheses. Neither of the two bounds that `ABNum` weakens
+enters.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
@@ -52,8 +51,8 @@ theorem op_p (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String →
 theorem op_mpos (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (hr : SProp'.holds gDefs FL c abrow.requires) :
     1 ≤ v "modN" / 2 ^ v "shT" :=
-  le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 1) (mtrunc_at FL hFL c v hv c (hv "modN") (hv "shT"))
-    (holds_conj _ _ _ 56 _ hr)
+  le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 1)
+    (mtrunc_at FL hFL c v hv c (hv "modN") (hv "shT")) (holds_conj _ _ _ 56 _ hr)
 
 /-- the unit's accumulator modulus is at least the truncated modulus: the row's clause
 `Mtrunc(modN, shT) ≤ trunc` -/
@@ -99,7 +98,7 @@ theorem req2 (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String →
     | (apply holds_le <;> valn hvv, hw
        all_goals first | omega | (simp only [w2v_cb, l2W] at *; omega))
     | (apply holds_lt <;> valn hvv, hw
-       all_goals first | omega | (simp only [w2v_md, l2W] at *; omega))
+       first | omega | (simp only [w2v_md, l2W] at *; omega))
 
 /-- the inverse reduction's `requires` at its call context -/
 theorem req6 (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String → Nat)
@@ -127,7 +126,7 @@ theorem req6 (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String →
     | (apply holds_le <;> valn hvv, hw
        all_goals first | omega | (simp only [w2v_cb, l2W] at *; omega))
     | (apply holds_lt <;> valn hvv, hw
-       all_goals first | omega | (simp only [w2v_md, l2W] at *; omega))
+       first | omega | (simp only [w2v_md, l2W] at *; omega))
 
 #verify_clean op_p
 #verify_clean op_trunc_pos

@@ -5,9 +5,10 @@ import FormalRV.QParamSpec.Basis.ForgetBasis
 /-!
 # Fixed-cell triples from coherent source rows
 
-This module consumes a coherent source row at a single basis amplitude and then uses the Kraus support
-rule to obtain a fixed-cell triple. `satisfiesKetStab_basis_of_agrees` reads the row at a basis state,
-and `cellStep_of_coherent_blockAt` gives the cell step. This derives support, not relative phases.
+This module consumes a coherent source row at a single basis amplitude and then uses the Kraus
+support rule to obtain a fixed-cell triple. `satisfiesKetStab_basis_of_agrees` reads the row at a
+basis state, and `cellStep_of_coherent_blockAt` gives the cell step. This derives support, not
+relative phases.
 -/
 
 set_option autoImplicit false
@@ -64,9 +65,9 @@ theorem cellStep_of_coherent_blockAt {b : SpecBlock} {de : DefEnv} {fuel : Nat} 
   have hin := satisfiesKetStab_basis_of_agrees de fuel dim c pre.ket a f hpre
     (fun q hq hw ↦ ha (q, f q) (hcover q hq hw))
   have hout := hrow (outerOf dim a a) (by
-    simpa only [AssertionHolds, postHolds, hA, hpk] using! hin)
+    simpa only [AssertionHolds, postHolds, hA, hpk] using hin)
   have hout' : satisfiesKetStab de fuel c dim post.ket (c_eval C (outerOf dim a a)) := by
-    simpa only [AssertionHolds, postHolds, hE, hqk] using! hout
+    simpa only [AssertionHolds, postHolds, hE, hqk] using hout
   unfold satisfiesKetStab at hout'
   rw [hpost] at hout'
   have hdis : ∀ p ∈ M, ∀ q ∈ restWires dim (Ket.wires de fuel c post.ket), p.1 ≠ q := by

@@ -7,19 +7,19 @@ import FormalRV.Audit.SharedGadgets.Semantic.Lookup.LookupPPValue
 
 This module proves the lookup's value arithmetic: the address band, the XOR output and the cleaned
 product band of `lookupPPAct` (`ppAct_bands`, `relAct_clears_pp`, `lookupPPAct_bands`), from the
-read-back of constant writes, the measured phase (`relPhase_clears`, `relPhase_keeps`), the undo loop and
-the bands each stage leaves alone (`FixesOn`). It reads the `lookupPP` spec block from the file
-(`gLookupPPReq`, `lp_assumes`, `lp_ensures`, `lp_requires`) and decodes its numeric guard
+read-back of constant writes, the measured phase (`relPhase_clears`, `relPhase_keeps`), the undo
+loop and the bands each stage leaves alone (`FixesOn`). It reads the `lookupPP` spec block from the
+file (`gLookupPPReq`, `lp_assumes`, `lp_ensures`, `lp_requires`) and decodes its numeric guard
 (`lookupPP_bounds_of_requires`). The arithmetic is shared by the coherent channel in
-`HoareLookupCoherent` and the parsed contract in `HoareLookupContract`; the source row quantifies over
-arbitrary address and output amplitudes and requires fresh physical release records.
+`HoareLookupCoherent` and the parsed contract in `HoareLookupContract`; the source row quantifies
+over arbitrary address and output amplitudes and requires fresh physical release records.
 
-Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Semantic.Lookup.LookupPPValue`.
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.Lookup.LookupPPValue`.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.LookupPP
 
@@ -30,7 +30,8 @@ open FormalRV.Audit.Gidney2025.PPRelease (actFold relInnerAct relUndoAct relUndo
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto ppUpto_zero)
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.BasisRail (writerCells strideWires valN_var valN_pow valN_toN writer_proj_support)
+open FormalRV.QParamSpec.BasisRail
+  (writerCells strideWires valN_var valN_pow valN_toN writer_proj_support)
 open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture bandMix_support
   bandMix_conjT)
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
@@ -250,7 +251,8 @@ def lpSpectHi : Writer := .ketE ((SExpr.var "z").shr lpRecEnd) (.range .q lpRecE
 def lpSpect : Writer := lpSpectLo.tensor lpSpectHi
 
 def lpPre : Writer :=
-  ((lpSpect.tensor lpAddrW).tensor (Writer.ketE (SExpr.var "y") FormalRV.Examples.Lookup.posBand)).tensor lpPPW
+  ((lpSpect.tensor lpAddrW).tensor
+    (Writer.ketE (SExpr.var "y") FormalRV.Examples.Lookup.posBand)).tensor lpPPW
 
 /-- the `ensures`' value expression: `bitXor(W, y, lookupVal(a, W, tOff, addr))`. -/
 def lpOutE : SExpr :=
@@ -260,7 +262,8 @@ def lpOutE : SExpr :=
         [SExpr.var "a", SExpr.var "W", SExpr.var "tOff", SExpr.var "addr"]]
 
 def lpPost : Writer :=
-  ((lpSpect.tensor lpAddrW).tensor (Writer.ketE lpOutE FormalRV.Examples.Lookup.posBand)).tensor lpPPW
+  ((lpSpect.tensor lpAddrW).tensor (Writer.ketE lpOutE FormalRV.Examples.Lookup.posBand)).tensor
+    lpPPW
 
 def lpRecordBand : Band := .range .q (.var "cb") lpRecEnd
 
@@ -328,10 +331,10 @@ theorem valN_toI {de : DefEnv} {fuel : Nat} {c : Ctx} {e : SExpr} {n : Nat}
     (h : SExpr.evalF de fuel c e = (n : ℂ)) : toI (SExpr.evalF de fuel c e) = (n : ℤ) := by
   rw [h]; exact toI_natCast n
 
-/-- the corpus has `evalF_add_nat`/`evalF_mul_nat`/`valN_pow` but no `sub` — because a `.sub` need not be
-a ℕ.  This is its ℂ-valued analogue, proved exactly as `evalF_add_nat` is (`SExpr.evalF` is compiled by
-well-founded recursion on the fuel, so it does not reduce by `show`; the equation lemma plus the
-two sub-values in one `simp only` pass is what works). -/
+/-- the corpus has `evalF_add_nat`/`evalF_mul_nat`/`valN_pow` but no `sub` — because a `.sub` need
+not be a ℕ.  This is its ℂ-valued analogue, proved exactly as `evalF_add_nat` is (`SExpr.evalF` is
+compiled by well-founded recursion on the fuel, so it does not reduce by `show`; the equation lemma
+plus the two sub-values in one `simp only` pass is what works). -/
 theorem evalF_sub (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : ℂ)
     (ha : SExpr.evalF de fuel c a = x) (hb : SExpr.evalF de fuel c b = y) :
     SExpr.evalF de fuel c (SExpr.sub a b) = x - y := by

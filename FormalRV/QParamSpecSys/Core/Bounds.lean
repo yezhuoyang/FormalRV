@@ -3,10 +3,10 @@ import FormalRV.QParamSpecSys.Core.Schedule
 /-!
 # Lower bounds on the makespan of a system program
 
-This module computes, from a `.sysprog` with its start times erased, lower bounds on the makespan any
-legal schedule can achieve: the critical path `criticalPath` of the dependence graph (specified by
-`chainStart`, computed by `criticalPathFast`) and the area bound `areaBound` of total work over capacity,
-combined in `lowerBound`. Comparing the bound with `achievedMakespan` gives `boundGap` and
+This module computes, from a `.sysprog` with its start times erased, lower bounds on the makespan
+any legal schedule can achieve: the critical path `criticalPath` of the dependence graph (specified
+by `chainStart`, computed by `criticalPathFast`) and the area bound `areaBound` of total work over
+capacity, combined in `lowerBound`. Comparing the bound with `achievedMakespan` gives `boundGap` and
 `isProvablyOptimal`, and `optimalRegions` and `suboptimalRegions` give the file-level readings.
 `BoundsProofs` proves that these numbers are bounds.
 
@@ -24,11 +24,11 @@ Both are properties of the dependence DAG that `depBetween` already defines, rea
 `.sysprog` instruction lines (shared sites, overlapping record bands, adaptivity) rather than
 assumed; a second dependence relation would bound a different program.
 
-- (A) The critical path, a longest-path property: nodes weighted by duration, edges by latency. Every
-  schedule lays the longest chain out end to end, and no amount of hardware shortens it.
-- (B) The area bound, a capacity property: on axis `r` the total work is `Σ demand_r(i) · dur(i)` and a
-  schedule of makespan `M` offers at most `cap_r · M`, so `M ≥ ⌈work_r / cap_r⌉`. It binds even a
-  program with no dependences.
+- (A) The critical path, a longest-path property: nodes weighted by duration, edges by latency.
+  Every schedule lays the longest chain out end to end, and no amount of hardware shortens it.
+- (B) The area bound, a capacity property: on axis `r` the total work is `Σ demand_r(i) · dur(i)`
+  and a schedule of makespan `M` offers at most `cap_r · M`, so `M ≥ ⌈work_r / cap_r⌉`. It binds
+  even a program with no dependences.
 
 `lowerBound` is their maximum, still a lower bound but not the optimum: these are the classic
 relaxations and neither sees their interaction (a resource-constrained scheduling optimum can exceed
@@ -55,9 +55,9 @@ Fuel-indexed, and the fuel is the task count — a DAG on `n` nodes has no path 
 so `chainStart n` is the fixed point.
 
 Fuel, not well-founded recursion, and that is deliberate.  A well-founded definition does not
-reduce, and this layer has already lost a day to exactly that: `resolve` was compiled by WF recursion
-by accident and every `decide` on it failed with `Classical.choice` in the axiom list.  Fuel keeps
-the whole file kernel-reducible.
+reduce, and this layer has already lost a day to exactly that: `resolve` was compiled by WF
+recursion by accident and every `decide` on it failed with `Classical.choice` in the axiom list.
+Fuel keeps the whole file kernel-reducible.
 
 The recurrence is the graph property.  `chainStart` at `b` is the max over predecessors `a` of
 `chainStart a + (a's occupancy under that edge kind) + (the edge's latency)` — which is precisely
@@ -143,7 +143,8 @@ def areaBoundAll (cap : Res → Option Nat) (ts : List Task) : Nat :=
 
 /-! ## §5. The bounds, and the certificate. -/
 
-/-- **The lower bound.**  The max of two relaxations, each of which every legal schedule satisfies. -/
+/-- **The lower bound.**  The max of two relaxations, each of which every legal schedule
+satisfies. -/
 def lowerBound (P : SysParams) (cap : Res → Option Nat) (ts : List Task) : Nat :=
   max (criticalPath P ts) (areaBoundAll cap ts)
 

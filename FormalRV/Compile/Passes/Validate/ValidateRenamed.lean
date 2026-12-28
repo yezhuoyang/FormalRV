@@ -81,7 +81,8 @@ theorem compile_sound_renamedWith (hM : M.Laws) (E : Encoding M fam dc lw k)
       Sim E (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T := by
   simp only [validateRenamedWith, Bool.and_eq_true] at hvalid
   rw [← eval_hygieneWith _ (Hygiene.sourceLeaf_respects dc lw) hvalid.1]
-  exact compile_sound_programWith hM E hfam hchecks hR hk hvalid.2 fuel env aenv hfuel hok hq R src r y
+  exact compile_sound_programWith hM E hfam hchecks hR hk hvalid.2 fuel env aenv hfuel hok hq
+    R src r y
 
 /-- The gadget half of `hygieneOKWith`: the renamed gadgets are α-variants of the originals. -/
 def gadgetsHygienicWith (Rd : Hygiene.SReads) (gs gs' : PPMGadgetEnv) : Bool :=

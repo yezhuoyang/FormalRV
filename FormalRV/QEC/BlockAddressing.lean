@@ -17,16 +17,14 @@ naive sequential map, with structural well-formedness proven parametrically
 (`uniformLayout_wfStructural`), and `demoPPM_targets_logical` checks a worked two-block example by
 `decide`.
 
-The joint operator is built with `PauliString.mul`, the composite code with `CSSCode.directSum`, and the
-commutation obligation against `toStabilizers`; the resulting composite-code logical is what
-`canonicalXSurgery` and `extraction_measures_readout` measure downstream. Scope: "genuine logical" means
-commuting with every composite stabilizer, with the `valid` legs of each block's basis covering the
-in-rowspace and out-of-rowspace conditions per block. Mixing `X` and `Z` of the same block in one PPM term
-list is multiplied out by `PauliString.mul` with phases tracked, but the worked example keeps the bases on
-distinct blocks, the standard surgery case.
+The joint operator is built with `PauliString.mul`, the composite code with `CSSCode.directSum`, and
+the commutation obligation against `toStabilizers`; the resulting composite-code logical is what
+`canonicalXSurgery` and `extraction_measures_readout` measure downstream. Scope: "genuine logical"
+means commuting with every composite stabilizer, with the `valid` legs of each block's basis
+covering the in-rowspace and out-of-rowspace conditions per block. Mixing `X` and `Z` of the same
+block in one PPM term list is multiplied out by `PauliString.mul` with phases tracked, but the
+worked example keeps the bases on distinct blocks, the standard surgery case.
 -/
-
-set_option maxRecDepth 16384
 
 namespace FormalRV.QEC
 

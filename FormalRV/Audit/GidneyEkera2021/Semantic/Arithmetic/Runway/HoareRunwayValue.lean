@@ -5,13 +5,12 @@ import FormalRV.QParamSpec.Basis.Arithmetic.RunwayAddBasis
 /-!
 # The value of `pieceCount` in the GE2021 define table
 
-This module proves `piece_count_value`: in the GE2021 define table `definitions`, the source-authored
-`pieceCount(bits, gSep)` evaluates to the ceiling division `(b + g - 1) / g`. It is an arithmetic bridge
-for the packed runway addition, not a lookup channel.
+This module proves `piece_count_value`: in the GE2021 define table `definitions`, the
+source-authored `pieceCount(bits, gSep)` evaluates to the ceiling division `(b + g - 1) / g`. It is
+an arithmetic bridge for the packed runway addition, not a lookup channel.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 4096
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareRunwayValue
 

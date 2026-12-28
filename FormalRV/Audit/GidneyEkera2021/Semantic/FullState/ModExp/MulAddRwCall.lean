@@ -12,7 +12,6 @@ convert between the parsed `requires` and the geometry, entry bounds and packed 
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gMultiplyAddRwLoaded` with runways: requires, parsed call, row action -/
 
@@ -150,7 +149,8 @@ theorem mr_reqGeom (F : Nat) (c : Ctx)
       (v _ _ _ (hc.get "eBase" eb) _) h8,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "eBase" eb) _)
       (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "eWin" ew) _)
-        (evalF_lit_any _ _ _ _)) (v _ _ _ (hc.get "wExp" wE) _))) (v _ _ _ (hc.get "ctrl" ctrl) _) h9,
+        (evalF_lit_any _ _ _ _)) (v _ _ _ (hc.get "wExp" wE) _))) (v _ _ _ (hc.get "ctrl" ctrl) _)
+        h9,
     lt_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrl" ctrl) _) (v _ _ _ (hc.get "dim" dim) _) h10,
     lt_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrl" ctrl) _) (v _ _ _ (hc.get "cb" cb) _) h11,
     le_of_holds _ _ _ _ _ _ _ (mrHI_value (F + 4) c hc) (v _ _ _ (hc.get "dim" dim) _) h12, hb,
@@ -268,7 +268,8 @@ theorem mr_req (F : Nat) (c : Ctx)
       exact harrT _
     exact ⟨holds_le _ _ _ _ _ 0 _ (evalF_lit_any _ _ _ _) hidx (Nat.zero_le _),
       holds_lt _ _ _ _ _ _ _ hidx
-        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (v _ _ _ (hca.get "W" W) _)) (hTW k hk a ha)⟩
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (v _ _ _ (hca.get "W" W) _))
+        (hTW k hk a ha)⟩
   · intro k hk
     rw [valN_toN (hnv _)] at hk
     have hck := hc.bind "k" (by simp) (k : ℂ)

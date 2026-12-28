@@ -64,8 +64,8 @@ open FormalRV.Compile.AddressedPauliMatrix (Density)
 variable {width : Nat} {M : Model (Fin (2 ^ width))} {fam : String} {dc lw k : Nat}
   {π : Protocol} {nchecks : Nat} {sums : String → Option GSum} {rd : String → List String}
 
-/-- **The compiled `.qec` program implements the source `.qppm` program** (fragment): the family-table
-theorem at the one-family table. -/
+/-- **The compiled `.qec` program implements the source `.qppm` program** (fragment): the
+family-table theorem at the one-family table. -/
 theorem compile_sound (hM : M.Laws) (E : Encoding M fam dc lw k) (hfam : fam ≠ "LogicalAncilla")
     (hchecks : ∀ b, (M.checks b).length = nchecks) (hR : 0 < π.rounds) (hk : 0 < k)
     {gs : PPMGadgetEnv} {vgs : List VGadget}
@@ -115,7 +115,8 @@ theorem compile_sound (hM : M.Laws) (E : Encoding M fam dc lw k) (hfam : fam ≠
 theorem run_conv {d : Type*} [Fintype d] [DecidableEq d] (M : Model d)
     (qgs : List FormalRV.QParamQEC.Syntax.Gadget) (fuel : Nat) (env : Env)
     {q q' : FormalRV.QParamQEC.Syntax.Prog} (hc : Conv.conv q q' = true) (s : State d)
-    {T : List (State d)} (h : run M qgs fuel env q s = .ok T) : run M qgs fuel env q' s = .ok T := by
+    {T : List (State d)} (h : run M qgs fuel env q s = .ok T) :
+    run M qgs fuel env q' s = .ok T := by
   rw [run_eq] at h ⊢
   exact Conv.conv_sound M _ (qcallAlg_respects M qgs fuel) hc env s T h
 

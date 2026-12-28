@@ -9,27 +9,25 @@ import FormalRV.Audit.AliceBob.Semantic.OnePrime.ReqNum
 This module shows that the parsed call `abOnePrime(i, cb)`, elaborated in the program's gadget table
 `abGadgets`, lowers to the unit's body `abBodyR`, call by call: the first loop (`gLoop1_lower`),
 `abReduce` (`reduce_call_lower`), the swap (`swap_call_lower`), the third loop (`gLoop3_lower`), the
-fourth loop (`gLoop4_lower`), the reverse third loop (`gUnloop3_lower`), the swap again and `abUnreduce`
-(`unreduce_call_lower`). Each call's arguments evaluate to its callee's values at the unit's values `v`:
-the callee valuations `w1v`, `w3v`, `w4v`, `w5v` and the record bases `cb2`, ..., `cb6` of Gidney2025's
-unit, which this unit shares.
+fourth loop (`gLoop4_lower`), the reverse third loop (`gUnloop3_lower`), the swap again and
+`abUnreduce` (`unreduce_call_lower`). Each call's arguments evaluate to its callee's values at the
+unit's values `v`: the callee valuations `w1v`, `w3v`, `w4v`, `w5v` and the record bases `cb2`, ...,
+`cb6` of Gidney2025's unit, which this unit shares.
 
-- `ab_op_call_lower_of_bounds` states the lowering under the four scalar bounds the callees' lowerings
-  use: `2 ≤ D`, `2 ≤ cl`, `1 ≤ f` and `1 ≤ ell`.
+- `ab_op_call_lower_of_bounds` states the lowering under the four scalar bounds the callees'
+  lowerings use: `2 ≤ D`, `2 ≤ cl`, `1 ≤ f` and `1 ≤ ell`.
 - `ab_op_call_lower` states it under the unit's scalar facts `ABNum v`, which give the four bounds.
 
 The call is elaborated at fuel `G + 58`. The body is elaborated at `G + 57` and its eight calls at
 `G + 56`, `G + 55`, `G + 54`, `G + 53`, `G + 52`, `G + 51`, `G + 50` and `G + 50`; the third loop's
 lowering, at `G + 53`, is the one that fixes the constant.
 
-It follows Gidney2025's `OnePrimeRow/OnePrimeLower2` (`op_call_lower`). That lowering takes Gidney2025's
-scalar facts `OPNum v`, two of which, `W3a*w3 ≤ cl` and `ell + 1 ≤ W4*w4`, do not hold at this program's
-point; neither is used by the lowering of a call.
+It follows Gidney2025's `OnePrimeRow/OnePrimeLower2` (`op_call_lower`). That lowering takes
+Gidney2025's scalar facts `OPNum v`, two of which, `W3a*w3 ≤ cl` and `ell + 1 ≤ W4*w4`, do not hold
+at this program's point; neither is used by the lowering of a call.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 

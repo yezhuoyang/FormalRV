@@ -3,9 +3,9 @@ import FormalRV.Compile.Lowering.Scoped.ScopedFrameReplay
 /-!
 # Rotation metadata and placed axis of scoped lowering
 
-This module proves `matched`: symbolic rotation metadata and the full placed axis follow from accepted source
-lowering under the local `Conditions`. Both workspace endpoints retain exact translated width under explicit
-source-band ordering (`shape`).
+This module proves `matched`: symbolic rotation metadata and the full placed axis follow from
+accepted source lowering under the local `Conditions`. Both workspace endpoints retain exact
+translated width under explicit source-band ordering (`shape`).
 -/
 
 namespace FormalRV.Compile.ScopedRotationReplay
@@ -52,7 +52,7 @@ theorem shape (accepted : ScopedLeafLowering.rotation cfg ports negative source
               | some bh =>
                 exact ⟨target, e, m, al, ah, bl, bh, rfl, rfl, rfl, rfl, rfl, rfl, rfl, by
                   simpa [ScopedLeafLowering.rotation, ht, he, hm, hal, hah, hbl, hbh,
-                    Except.bind, Bind.bind, Except.pure, Pure.pure] using! accepted.symm⟩
+                    Except.bind, Bind.bind, Except.pure, Pure.pure] using accepted.symm⟩
 
 def Conditions (cfg : Config) (env : Environment) (offset : ProgramRelocation.Offsets)
     (above : Nat) : Op → Prop

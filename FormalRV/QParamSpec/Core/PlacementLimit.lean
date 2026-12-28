@@ -4,12 +4,12 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Why placement maps cannot remove the band side conditions
 
-This module shows by compiled facts that giving a gadget its ancillas inside its own width and placing
-them with an `@map` does not remove the `hsep` and `hdim` side conditions. The normaliser folds the band
-test at `0` and nowhere else (`band_folds_at_zero`, `band_does_not_fold_at_one`), a per-band shift does
-normalise (`per_band_shift_folds_general`), and band-relative and frozen arithmetic differ over the
-natural numbers (`bandRel_ne_frozenRel_at_zero`) while agreeing away from zero
-(`bandRel_agrees_off_zero`).
+This module shows by compiled facts that giving a gadget its ancillas inside its own width and
+placing them with an `@map` does not remove the `hsep` and `hdim` side conditions. The normaliser
+folds the band test at `0` and nowhere else (`band_folds_at_zero`, `band_does_not_fold_at_one`), a
+per-band shift does normalise (`per_band_shift_folds_general`), and band-relative and frozen
+arithmetic differ over the natural numbers (`bandRel_ne_frozenRel_at_zero`) while agreeing away from
+zero (`bandRel_agrees_off_zero`).
 
 ## The proposal under test (the brief)
 
@@ -17,9 +17,9 @@ Give a gadget its ancillas inside its own declared width (`andChain` over `2n-2`
 local wires `n … 2n-3`) and let the caller place them with `@map`. `MapExpr.gen` takes an arbitrary
 `GExpr` and subtraction on ℕ truncates, so the flat two-band map `band`, `i ↦ i + [i ≥ n]·(anc − n)`
 with `[i ≥ n] = (i − (n−1)) − (i − n)`, is a closed form; the hope is that the normaliser `normE`
-(which changes no value, `normE_eval`) folds every placed wire back to the frozen circuit's wire. The
-brief rejected named bands, on the ground that substituting `#i ↦ b+i` at a literal gives `b+0`, not
-`b`.
+(which changes no value, `normE_eval`) folds every placed wire back to the frozen circuit's wire.
+The brief rejected named bands, on the ground that substituting `#i ↦ b+i` at a literal gives `b+0`,
+not `b`.
 
 ## Findings
 

@@ -11,8 +11,6 @@ window core, the fan-out and the copy again. Its parsed call lowers to the lanes
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
@@ -144,14 +142,15 @@ theorem fan_lower (G : Nat) (venv : VarEnv) (j : Nat)
     rw [var_cons _ _ _ _ _ (by intro h; subst h; simp [winNames] at hs)]
     exact hvj L aenv env hv j s hs
   have hKn : (GExpr.var "K").eval (("i", (GExpr.lit 0).eval (("j", j) :: env) aenv + i) ::
-      ("j", j) :: env) aenv - (GExpr.lit 0).eval (("i", (GExpr.lit 0).eval (("j", j) :: env) aenv + i) ::
-      ("j", j) :: env) aenv = L.K := by
+      ("j", j) :: env) aenv - (GExpr.lit 0).eval
+      (("i", (GExpr.lit 0).eval (("j", j) :: env) aenv + i) :: ("j", j) :: env) aenv = L.K := by
     rw [hE "K" (by simp [winNames]) 0, hK]; rfl
   rw [hKn]
   refine toBaseCom_unrollAsc_gate aenv venv 0 _ _ (fun k ↦ ?_) L.K
   rw [elab_CX]
   have hF (s : String) (hs : s ∈ winNames) :
-      (GExpr.var s).eval (("k", (GExpr.lit 0).eval (("i", (GExpr.lit 0).eval (("j", j) :: env) aenv + i) ::
+      (GExpr.var s).eval (("k",
+      (GExpr.lit 0).eval (("i", (GExpr.lit 0).eval (("j", j) :: env) aenv + i) ::
         ("j", j) :: env) aenv + k) :: ("i", (GExpr.lit 0).eval (("j", j) :: env) aenv + i) ::
         ("j", j) :: env) aenv = L.v s := by
     rw [var_cons _ _ _ _ _ (by intro h; subst h; simp [winNames] at hs)]
@@ -172,7 +171,8 @@ theorem fan_lower (G : Nat) (venv : VarEnv) (j : Nat)
       (GExpr.var "k").eval _ aenv) * (GExpr.var "restStride").eval _ aenv +
         (GExpr.var "i").eval _ aenv = _
     rw [hF "addrBase" (by simp [winNames]), hF "K" (by simp [winNames]),
-      hF "restStride" (by simp [winNames]), eval_var_here, var_cons _ _ _ _ _ (by decide), eval_var_here, hK]
+      hF "restStride" (by simp [winNames]), eval_var_here, var_cons _ _ _ _ _ (by decide),
+      eval_var_here, hK]
     show _ + (_ - 1 - (0 + k)) * _ + (0 + i) = _
     rw [Nat.zero_add, Nat.zero_add]
   rw [ha, hb]
@@ -295,7 +295,8 @@ theorem win_call_lower (G : Nat) (args : List GExpr) (tB tS cS cb : Nat)
       some (L.tripCmd (L.v "bufBase") aenv (L.v "W1")) := by
   have hlit : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) =
       [.lit tB, .lit tS, .lit cS, .lit cb] := by
-    simpa only [List.map_map, List.map_cons, List.map_nil] using! congrArg (List.map GExpr.lit) hargs
+    simpa only [List.map_map, List.map_cons, List.map_nil] using!
+      congrArg (List.map GExpr.lit) hargs
   rw [elab_call_idM lGadgets aenv (G + 37) env win_find args rfl, hlit, win_subst, winSub,
     elab_forRange]
   have hW : (GExpr.var "W1").eval env aenv - (GExpr.lit 0).eval env aenv = L.v "W1" := by

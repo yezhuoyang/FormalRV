@@ -4,10 +4,11 @@ import FormalRV.Compile.Code.FastEncodingCompleteness
 /-!
 # Completeness of signed-amplitude encoders
 
-This module checks the completeness of signed-amplitude encoders against the actual stabilizer projector
-(`projected`, `check`). An accepted `Certificate` fixes every stabilizer (`Certificate.stabilizer`,
-`Certificate.projector_fixed`), relates the scaled projector to the encoder (`Certificate.scaled_projector`,
-`Certificate.reconstruct`), and has exactly the codespace as its range (`Certificate.range_iff`).
+This module checks the completeness of signed-amplitude encoders against the actual stabilizer
+projector (`projected`, `check`). An accepted `Certificate` fixes every stabilizer
+(`Certificate.stabilizer`, `Certificate.projector_fixed`), relates the scaled projector to the
+encoder (`Certificate.scaled_projector`, `Certificate.reconstruct`), and has exactly the codespace
+as its range (`Certificate.range_iff`).
 -/
 
 namespace FormalRV.Compile.ExactMatrixCompleteness
@@ -45,13 +46,13 @@ variable {code : CodeBlock}
 theorem Certificate.stabilizer (c : Certificate code) (op : CodeOper) (hop : op ∈ code.stabs) :
     signedMatrix code.n (denseOper code.n op) * c.encoder.matrix = c.encoder.matrix := by
   have h := of_decide_eq_true (List.all_eq_true.mp c.stabilizers op hop)
-  simpa only [exactSigned_correct] using! ExactMatrixEncoder.fixed c.encoder.witness _ h
+  simpa only [exactSigned_correct] using ExactMatrixEncoder.fixed c.encoder.witness _ h
 
 theorem Certificate.scaled_projector (c : Certificate code) :
     (2 : ℂ) ^ code.stabs.length • (c.encoder.matrix * c.encoder.matrix.conjTranspose) =
       projectorSum code.n code.stabs := by
   have hv : 0 < c.encoder.witness.normSquared ∧ _ := of_decide_eq_true c.encoder.accepted
-  haveI : Nonempty (Fin c.encoder.witness.normSquared) := ⟨⟨0, hv.1⟩⟩
+  have : Nonempty (Fin c.encoder.witness.normSquared) := ⟨⟨0, hv.1⟩⟩
   have he : (2 ^ code.stabs.length : Nat) •
       (c.encoder.witness.amplitudes * c.encoder.witness.amplitudes.conjTranspose) =
       c.encoder.witness.normSquared • exactProjectorSum code.n code.stabs := by
@@ -68,7 +69,7 @@ theorem Certificate.scaled_projector (c : Certificate code) :
       (c.encoder.witness.amplitudes.map GaussianInt.toComplex *
         (c.encoder.witness.amplitudes.map GaussianInt.toComplex).conjTranspose) =
       (c.encoder.witness.normSquared : ℂ) • projectorSum code.n code.stabs := by
-    simpa only [Nat.cast_smul_eq_nsmul] using! hc
+    simpa only [Nat.cast_smul_eq_nsmul] using hc
   simp only [Nat.cast_pow, Nat.cast_ofNat] at hc'
   let a := normalization (Fin c.encoder.witness.normSquared)
   calc

@@ -6,8 +6,8 @@ import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 /-!
 # The `gIdealIQFT` loop as two inverse-QFT ladders: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT` that read no
-program: `giqftCom`, `giqftMat`, `c_eval_giqftCom`. CainXu2026 and GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT` that
+read no program: `giqftCom`, `giqftMat`, `c_eval_giqftCom`. CainXu2026 and GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT` keeps the rows that read
 `GE2021.prog`.
 -/
@@ -167,7 +167,7 @@ theorem giqft_ladder_acts (dim base n' w z : Nat) (bg : Nat → Bool)
       = ∑ y ∈ Finset.range (2 ^ w),
           ((Real.sqrt 2 / 2 : ℂ) ^ w * ph (y * revN w z) w) • bketOver bg dim base n' y := by
   have h := iqr_acts dim base n' 0 w 0 z bg hbn (by norm_num) hz (by omega)
-  simpa only [giqft_iqrMat_zero, pow_zero, one_mul, Nat.zero_add] using! h
+  simpa only [giqft_iqrMat_zero, pow_zero, one_mul, Nat.zero_add] using h
 
 /-! ## §6 The four parameter lookups, the bands, and the coefficient -/
 
@@ -191,8 +191,8 @@ theorem GIQFTParamsAt.withVar (cc : Ctx) (wExp expWire numMults nA : Nat)
 
 `a-requires-conjunct-restated-in-nat-is-not-the-parsed-one`: `gIdealIQFT_correct` takes its six
 side conditions in ℕ, and a ℕ restatement is not the parsed text.  These two theorems close that
-gap — the ℕ hypotheses are **derived from** `geIQFTReq.requires`, so `gIdealIQFT_correct_of_requires`
-holds at every point the block's own `requires` admits. -/
+gap — the ℕ hypotheses are **derived from** `geIQFTReq.requires`, so
+`gIdealIQFT_correct_of_requires` holds at every point the block's own `requires` admits. -/
 
 /-- the `sub` arm is honest ℂ subtraction, so its `toI` is an ℤ difference — not ℕ monus. -/
 theorem giqft_toI_sub (x y : Nat) :

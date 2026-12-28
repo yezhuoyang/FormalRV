@@ -5,15 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Copy
 /-!
 # Retained third-step cells and their bounds
 
-This module defines the retained third-step cells and their physical bounds, independent of source positions:
-`controls`, `address`, `products`, `registers`, `rider`, `data`, `records` and `state`. `rider_geometry` shows
-that every retained caller cell is outside the helper and before the arithmetic records; `state_fit`,
-`records_fit` and `operand_mem` give the remaining bounds.
+This module defines the retained third-step cells and their physical bounds, independent of source
+positions: `controls`, `address`, `products`, `registers`, `rider`, `data`, `records` and `state`.
+`rider_geometry` shows that every retained caller cell is outside the helper and before the
+arithmetic records; `state_fit`, `records_fit` and `operand_mem` give the remaining bounds.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3State
 
@@ -103,7 +101,7 @@ theorem records_fit (v : String → Nat) (h : StepLayout v) :
   intro p hp
   rcases List.mem_append.mp hp with hp | hp
   · obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells _ _ _).mp hp; dsimp; omega
-  · have he : p = (v "rslot", false) := by simpa using! hp
+  · have he : p = (v "rslot", false) := by simpa using hp
     subst p; exact hf
 
 theorem state_fit (v : String → Nat) (h : StepLayout v) (fresh : Bool) (x y a b : Nat) :

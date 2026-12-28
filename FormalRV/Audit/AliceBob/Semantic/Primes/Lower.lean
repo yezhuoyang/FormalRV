@@ -6,25 +6,23 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesLower2
 # The parsed `abPrimes` call lowers to the prime loop
 
 This module shows that the parsed call `abPrimes(cb)`, elaborated in the program's gadget table
-`abGadgets`, lowers to the prime loop `abLoopC` (`ab_primes_call_lower`), at any environment that agrees
-with the caller's values off the record base `cb`. It follows Gidney2025's `HoarePrimeLoopLowering`
-(`body_lower`, `parsed_call_lower`) and `PrimesRow/PrimesLower2` (`step_eq`, `cell_lower'`,
-`primes_call_lower'`).
+`abGadgets`, lowers to the prime loop `abLoopC` (`ab_primes_call_lower`), at any environment that
+agrees with the caller's values off the record base `cb`. It follows Gidney2025's
+`HoarePrimeLoopLowering` (`body_lower`, `parsed_call_lower`) and `PrimesRow/PrimesLower2`
+(`step_eq`, `cell_lower'`, `primes_call_lower'`).
 
-- `abPrimesBody cb` is the body of `abPrimes` with its parameter abstracted: the loop over `i < P` of the
-  cell `abStepCall cb`, the call `abOnePrime(i, cb + i·width)`. The width is the expression Gidney2025's
-  `gPrimes` reads (`HoarePrimeLoopLowering.recordWidthExpr`). `abPrimes_defines` checks the body and the
-  parameter against the gadget table.
+- `abPrimesBody cb` is the body of `abPrimes` with its parameter abstracted: the loop over `i < P`
+  of the cell `abStepCall cb`, the call `abOnePrime(i, cb + i·width)`. The width is the expression
+  Gidney2025's `gPrimes` reads (`HoarePrimeLoopLowering.recordWidthExpr`). `abPrimes_defines` checks
+  the body and the parameter against the gadget table.
 - `ab_step_eq` evaluates the cell's arguments to the prime index and its record base, and
   `ab_cell_lower` lowers each cell to that prime's body `abBodyR` by the unit's lowering
   `ab_op_call_lower`, under the unit's scalar facts `ABNum (vk u k)`.
-- `ab_primes_call_lower` lowers the call. It is elaborated at fuel `G + 60`: the body at `G + 59` and each
-  cell at `G + 58`, the fuel of the unit's lowering.
+- `ab_primes_call_lower` lowers the call. It is elaborated at fuel `G + 60`: the body at `G + 59`
+  and each cell at `G + 58`, the fuel of the unit's lowering.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Primes
 
@@ -110,10 +108,10 @@ theorem ab_step_eq (fuel : Nat) (env : VarEnv) (aenv : ArrEnv) (u : String → N
   obtain ⟨d, hfind, _, _⟩ := OnePrime.abOnePrime_defines
   let v' : String → Nat := fun s ↦ (GExpr.var s).eval (("i", i) :: env) aenv
   have hv' (s : String) (h1 : s ≠ "i") (h2 : s ≠ "cb") : v' s = u s := by
-    have hb : ("i" == s) = false := by simpa using! Ne.symm h1
+    have hb : ("i" == s) = false := by simpa using Ne.symm h1
     have := hv s h2
     simp only [v', Symbolic.NExpr.eval, Symbolic.ScalarEnv.get_varEnv] at this ⊢
-    simpa [List.find?, hb] using! this
+    simpa [List.find?, hb] using this
   have hw := HoarePrimeLoopLowering.record_width_eval (("i", i) :: env) aenv v' (fun _ ↦ rfl)
     (by rw [hv' "D" (by decide) (by decide)]; exact hD)
     (by rw [hv' "D" (by decide) (by decide), hv' "cl" (by decide) (by decide)]; exact hcl)
@@ -162,10 +160,10 @@ theorem ab_cell_lower (k : Nat) (N : ABNum (vk u k))
   have hv' (s : String) (h1 : s ≠ "i") (h2 : s ≠ "cb") :
       (GExpr.var s).eval (("i", k) :: env) aenv = vk u k s := by
     rw [vk_ne u k s (by simp [h1, h2])]
-    have hb : ("i" == s) = false := by simpa using! Ne.symm h1
+    have hb : ("i" == s) = false := by simpa using Ne.symm h1
     have := hv s h2
     simp only [Symbolic.NExpr.eval, Symbolic.ScalarEnv.get_varEnv] at this ⊢
-    simpa [List.find?, hb] using! this
+    simpa [List.find?, hb] using this
   exact OnePrime.ab_op_call_lower G TB (vk u k) aenv (("i", k) :: env) tb hT hv'
     (by rw [vk_i]; exact hPm1) (by rw [vk_i]; exact hPmod) N (.lit k)
     (.lit (u "cb" + k * pW u)) (by rw [vk_i]; rfl) (by rw [vk_cb]; rfl)

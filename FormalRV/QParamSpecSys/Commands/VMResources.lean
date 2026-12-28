@@ -6,13 +6,14 @@ import FormalRV.QParamSpecSys.Materialize.MaterializeDeterminism
 /-!
 # VM resource certificates with source obligations
 
-This module defines the final VM resource certificates, `Certificate` and `ScheduledCertificate`, which
-keep the `SourceObligations` that disappear when calls are expanded (`SourceObligations.certify`). All
-execution, ownership, service and lifetime proofs reuse the canonical checkers; the results include
-`Certificate.same_source`, `Certificate.qubits`, `Certificate.machine_qubits`,
-`SourceObligations.reserved_budget`, `SourceObligations.reserved_services`,
-`SourceObligations.call_returns` and `SourceObligations.quantum_exclusion`. A physical trace certificate
-alone does not establish opaque-call admission.
+This module defines the final VM resource certificates, `Certificate` and `ScheduledCertificate`,
+which keep the `SourceObligations` that disappear when calls are expanded
+(`SourceObligations.certify`). All execution, ownership, service and lifetime proofs reuse the
+canonical checkers; the results include `Certificate.same_source`, `Certificate.qubits`,
+`Certificate.machine_qubits`, `SourceObligations.reserved_budget`,
+`SourceObligations.reserved_services`, `SourceObligations.call_returns` and
+`SourceObligations.quantum_exclusion`. A physical trace certificate alone does not establish
+opaque-call admission.
 -/
 namespace FormalRV.QParamSpecSys.VMResources
 open FormalRV.System.SysProg FormalRV.QParamSys.Parser

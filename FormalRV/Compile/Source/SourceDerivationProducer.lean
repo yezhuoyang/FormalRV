@@ -5,10 +5,10 @@ import FormalRV.Compile.Execution.Dynamic.DynamicReplayProducer
 # Source composition derivations produced by AST traversal
 
 This module constructs source composition receipts by traversing the actual source AST. Intermediate
-cursors (`Prefix`) and loop summaries (`Iterations`, `iterations`) are computed, not arguments to this
-traversal; `body`, `certify` and `certifyAll` build the `Certificate`, and `Certificate.replay` gives
-its replay. The independent atom checker validates each emitted leaf. This is a checked construction;
-the module does not prove that every successful OCaml lowering is accepted by it.
+cursors (`Prefix`) and loop summaries (`Iterations`, `iterations`) are computed, not arguments to
+this traversal; `body`, `certify` and `certifyAll` build the `Certificate`, and `Certificate.replay`
+gives its replay. The independent atom checker validates each emitted leaf. This is a checked
+construction; the module does not prove that every successful OCaml lowering is accepted by it.
 -/
 
 namespace FormalRV.Compile.SourceDerivationProducer
@@ -67,9 +67,9 @@ def iterations (step : ∀ ctx before input,
               Function.comp_def])), by
         intro i hi
         cases i with
-        | zero => simpa [cursors, actions, tail.initial] using! head.derivation
+        | zero => simpa [cursors, actions, tail.initial] using head.derivation
         | succ i =>
-            simpa [cursors, actions, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using!
+            simpa [cursors, actions, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
               tail.steps i (by omega)⟩
 
 private def leaf (code : CodeBlock) (decls : List (String × String × Nat))
@@ -121,9 +121,9 @@ def body (code : CodeBlock) (decls : List (String × String × Nat))
       return ⟨result.cursors (ctx.index hi - ctx.index lo),
         ((List.range (ctx.index hi - ctx.index lo)).map result.actions).flatten,
         result.rest, result.coverage, by
-          simpa only [result.initial] using!
+          simpa only [result.initial] using
             (Derivation.range result.cursors result.actions (fun i hi ↦ by
-              simpa only [Nat.zero_add] using! result.steps i hi))⟩
+              simpa only [Nat.zero_add] using result.steps i hi))⟩
   | .forRangeH name lo hi inside => do
       let result ← iterations (body code decls gadgets fuel calls · inside)
         (fun i ↦ { ctx with env := (name, ctx.index lo + i) :: ctx.env })
@@ -131,9 +131,9 @@ def body (code : CodeBlock) (decls : List (String × String × Nat))
       return ⟨result.cursors (ctx.index hi - ctx.index lo),
         ((List.range (ctx.index hi - ctx.index lo)).map result.actions).flatten,
         result.rest, result.coverage, by
-          simpa only [result.initial] using!
+          simpa only [result.initial] using
             (Derivation.rangeH (Derivation.range result.cursors result.actions (fun i hi ↦ by
-              simpa only [Nat.zero_add] using! result.steps i hi)))⟩
+              simpa only [Nat.zero_add] using result.steps i hi)))⟩
   | .forRangeDown name hi inside => do
       let result ← iterations (body code decls gadgets fuel calls · inside)
         (fun i ↦ { ctx with env := (name, ctx.index hi - 1 - i) :: ctx.env })
@@ -141,9 +141,9 @@ def body (code : CodeBlock) (decls : List (String × String × Nat))
       return ⟨result.cursors (ctx.index hi),
         ((List.range (ctx.index hi)).map result.actions).flatten,
         result.rest, result.coverage, by
-          simpa only [result.initial] using!
+          simpa only [result.initial] using
             (Derivation.descending result.cursors result.actions (fun i hi ↦ by
-              simpa only [Nat.zero_add] using! result.steps i hi))⟩
+              simpa only [Nat.zero_add] using result.steps i hi))⟩
   | .call name args placement => calls ctx name args placement before input
   | .cond site inside =>
       match input with
@@ -154,10 +154,10 @@ def body (code : CodeBlock) (decls : List (String × String × Nat))
               (DynamicPreparationMatch.spine target)
             if complete : result.rest = [] then
               have shape : DynamicPreparationMatch.spine target = result.consumed := by
-                simpa only [complete, List.append_nil] using! result.coverage
+                simpa only [complete, List.append_nil] using result.coverage
               return ⟨result.after ++ before.map (fun c ↦ DynamicPreparationMatch.reserve c
                 (GuardedExecutionSimulation.reservations target)), [.guard [pair] target], rest,
-                rfl, .guard (by simpa only [shape] using! result.derivation) selected⟩
+                rfl, .guard (by simpa only [shape] using result.derivation) selected⟩
             else none
           else none
       | .atom target :: rest =>
@@ -220,8 +220,8 @@ def certifyAll (code : CodeBlock) (decls : List (String × String × Nat))
     (DynamicPreparationMatch.spine target)
   if complete : result.rest = [] then
     have shape : DynamicPreparationMatch.spine target = result.consumed := by
-      simpa only [complete, List.append_nil] using! result.coverage
-    return ⟨result.after, by simpa only [shape] using! result.derivation⟩
+      simpa only [complete, List.append_nil] using result.coverage
+    return ⟨result.after, by simpa only [shape] using result.derivation⟩
   else none
 
 theorem Certificate.replay (result : Certificate code decls gadgets fuel ctx program before target)

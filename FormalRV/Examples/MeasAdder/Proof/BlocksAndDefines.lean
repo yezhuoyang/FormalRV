@@ -8,9 +8,10 @@ import FormalRV.QParamSpec.FromProg
 -- before: `mxInto_chan_mixture` / `maFix*` / `mxInto_output_not_pureOf` live in `MeasAdderState`,
 -- and `OneAt` / `zeroAt_release_cell` / `projAt_conj_*` in `MeasAdderAncilla`.
 -- `release-calculus-exists-do-not-rebuild-it` — these are imported, never re-derived.
--- `FormalRV/Examples/Primer/Proof.lean` already sets the precedent by importing `MeasAdderAncilla` for its
--- release row; this is the same move one file lower.  No cycle: neither module reaches `Corpus/`.
--- `FormalRV.Examples.MeasAdder.Spec` is deliberately not imported — see the note in §16d.
+-- `FormalRV/Examples/Primer/Proof.lean` already sets the precedent by importing `MeasAdderAncilla`
+-- for its release row; this is the same move one file lower.  No cycle: neither module reaches
+-- `Corpus/`. `FormalRV.Examples.MeasAdder.Spec` is deliberately not imported — see the note in
+-- §16d.
 import FormalRV.Examples.MeasAdder.State
 import FormalRV.QParamSpec.Basis.MeasChainBasis
 import FormalRV.Examples.MeasAdder.Ancilla
@@ -20,11 +21,11 @@ import FormalRV.QParamSpec.ExprLemmas
 /-!
 # MeasAdder rows: the blocks and the define table
 
-This part parses `MeasAdder.prog` into the gadget environment `maGadgets` and the spec table `maDefs`,
-binds its thirteen blocks (`maMeasAdderReq` through `maMeasANDNReleaseReq`) and pins that each is
-present. It pins the `define` table (`bit_lookup` through `vFirst_lookup`), gives the cell model as
-`Nat` functions with their bits (`cxNat`, `ccxNat`, `testBit_cxNat`, `testBit_ccxNat`) and their
-actions (`cxAct`, `ccxAct`), and reads the six defines as values (`ma_bit_value` through
+This part parses `MeasAdder.prog` into the gadget environment `maGadgets` and the spec table
+`maDefs`, binds its thirteen blocks (`maMeasAdderReq` through `maMeasANDNReleaseReq`) and pins that
+each is present. It pins the `define` table (`bit_lookup` through `vFirst_lookup`), gives the cell
+model as `Nat` functions with their bits (`cxNat`, `ccxNat`, `testBit_cxNat`, `testBit_ccxNat`) and
+their actions (`cxAct`, `ccxAct`), and reads the six defines as values (`ma_bit_value` through
 `ma_vFirst_value`).
 -/
 
@@ -106,31 +107,45 @@ theorem maDefs_nonempty : maDefs ≠ [] := by decide
 
 
 
-theorem maMeasAdderReq_present : (maMeasAdderReq.assumes.isSome && maMeasAdderReq.ensures.isSome) = true := rfl
+theorem maMeasAdderReq_present : (maMeasAdderReq.assumes.isSome && maMeasAdderReq.ensures.isSome) =
+    true := rfl
 
-theorem maGidneyAddMeasuredReq_present : (maGidneyAddMeasuredReq.assumes.isSome && maGidneyAddMeasuredReq.ensures.isSome) = true := rfl
+theorem maGidneyAddMeasuredReq_present :
+    (maGidneyAddMeasuredReq.assumes.isSome && maGidneyAddMeasuredReq.ensures.isSome) = true := rfl
 
-theorem maGidneyForwardReq_present : (maGidneyForwardReq.assumes.isSome && maGidneyForwardReq.ensures.isSome) = true := rfl
+theorem maGidneyForwardReq_present :
+    (maGidneyForwardReq.assumes.isSome && maGidneyForwardReq.ensures.isSome) = true := rfl
 
-theorem maGidneyForwardPropReq_present : (maGidneyForwardPropReq.assumes.isSome && maGidneyForwardPropReq.ensures.isSome) = true := rfl
+theorem maGidneyForwardPropReq_present :
+    (maGidneyForwardPropReq.assumes.isSome && maGidneyForwardPropReq.ensures.isSome) = true := rfl
 
-theorem maGidneyInteriorReq_present : (maGidneyInteriorReq.assumes.isSome && maGidneyInteriorReq.ensures.isSome) = true := rfl
+theorem maGidneyInteriorReq_present :
+    (maGidneyInteriorReq.assumes.isSome && maGidneyInteriorReq.ensures.isSome) = true := rfl
 
-theorem maGidneyFirstReq_present : (maGidneyFirstReq.assumes.isSome && maGidneyFirstReq.ensures.isSome) = true := rfl
+theorem maGidneyFirstReq_present :
+    (maGidneyFirstReq.assumes.isSome && maGidneyFirstReq.ensures.isSome) = true := rfl
 
-theorem maGidneyLastReq_present : (maGidneyLastReq.assumes.isSome && maGidneyLastReq.ensures.isSome) = true := rfl
+theorem maGidneyLastReq_present :
+    (maGidneyLastReq.assumes.isSome && maGidneyLastReq.ensures.isSome) = true := rfl
 
-theorem maFinalCxCascadeReq_present : (maFinalCxCascadeReq.assumes.isSome && maFinalCxCascadeReq.ensures.isSome) = true := rfl
+theorem maFinalCxCascadeReq_present :
+    (maFinalCxCascadeReq.assumes.isSome && maFinalCxCascadeReq.ensures.isSome) = true := rfl
 
-theorem maGidneyMeasReverseReq_present : (maGidneyMeasReverseReq.assumes.isSome && maGidneyMeasReverseReq.ensures.isSome) = true := rfl
+theorem maGidneyMeasReverseReq_present :
+    (maGidneyMeasReverseReq.assumes.isSome && maGidneyMeasReverseReq.ensures.isSome) = true := rfl
 
-theorem maGidneyMeasLastRevReq_present : (maGidneyMeasLastRevReq.assumes.isSome && maGidneyMeasLastRevReq.ensures.isSome) = true := rfl
+theorem maGidneyMeasLastRevReq_present :
+    (maGidneyMeasLastRevReq.assumes.isSome && maGidneyMeasLastRevReq.ensures.isSome) = true := rfl
 
-theorem maGidneyMeasInteriorRevReq_present : (maGidneyMeasInteriorRevReq.assumes.isSome && maGidneyMeasInteriorRevReq.ensures.isSome) = true := rfl
+theorem maGidneyMeasInteriorRevReq_present :
+    (maGidneyMeasInteriorRevReq.assumes.isSome && maGidneyMeasInteriorRevReq.ensures.isSome) =
+    true := rfl
 
-theorem maGidneyMeasFirstRevReq_present : (maGidneyMeasFirstRevReq.assumes.isSome && maGidneyMeasFirstRevReq.ensures.isSome) = true := rfl
+theorem maGidneyMeasFirstRevReq_present :
+    (maGidneyMeasFirstRevReq.assumes.isSome && maGidneyMeasFirstRevReq.ensures.isSome) = true := rfl
 
-theorem maMeasANDNReleaseReq_present : (maMeasANDNReleaseReq.assumes.isSome && maMeasANDNReleaseReq.ensures.isSome) = true := rfl
+theorem maMeasANDNReleaseReq_present :
+    (maMeasANDNReleaseReq.assumes.isSome && maMeasANDNReleaseReq.ensures.isSome) = true := rfl
 
 
 
@@ -199,16 +214,16 @@ theorem testBit_cxNat (u w x j : Nat) :
     Nat.testBit (cxNat u w x) j = (Nat.testBit x j ^^ (Nat.testBit x u && decide (w = j))) := by
   unfold cxNat
   cases h : Nat.testBit x u
-  · simp [h]
-  · simp [h, Nat.testBit_xor, Nat.testBit_two_pow]
+  · simp
+  · simp [Nat.testBit_xor, Nat.testBit_two_pow]
 
 theorem testBit_ccxNat (u v w x j : Nat) :
     Nat.testBit (ccxNat u v w x) j
       = (Nat.testBit x j ^^ ((Nat.testBit x u && Nat.testBit x v) && decide (w = j))) := by
   unfold ccxNat
   cases h : (Nat.testBit x u && Nat.testBit x v)
-  · simp [h]
-  · simp [h, Nat.testBit_xor, Nat.testBit_two_pow]
+  · simp
+  · simp [Nat.testBit_xor, Nat.testBit_two_pow]
 
 /-! ## §4c The cell actions, and why they are the same object as `cxNat`/`ccxNat`
 
@@ -251,8 +266,8 @@ theorem ccxAct_band (W a b tw v : Nat) (ha : a < W) (hb : b < W) (ht : tw < W) :
                   ((writeBits (List.range W) v (fun _ => false) a)
                     && (writeBits (List.range W) v (fun _ => false) b))
       = Nat.testBit (ccxNat a b tw v) tw := by
-    rw [writeBits_range, ite_eq_left ht, writeBits_range, ite_eq_left ha, writeBits_range, ite_eq_left hb,
-        testBit_ccxNat]
+    rw [writeBits_range, ite_eq_left ht, writeBits_range, ite_eq_left ha, writeBits_range,
+      ite_eq_left hb, testBit_ccxNat]
     simp
   show update _ tw _ = _
   rw [hval]
@@ -377,7 +392,7 @@ theorem ma_flip_value (F : Nat) (c : Ctx) (X K : SExpr) (x k : Nat)
     have hb : Nat.testBit x k = false := by
       by_cases h : Nat.testBit x k
       · simp [h] at hcond
-      · simpa using! h
+      · simpa using h
     rw [evalF_add_nat maDefs (F+1) c' _ _ x (2 ^ k) (hvx (F+1)) hpow]
     have hfx := flip_eq_xor x k
     rw [hb] at hfx
@@ -448,7 +463,7 @@ theorem ma_cxV_value (F : Nat) (c : Ctx) (U W X : SExpr) (u w x : Nat)
         x w (if Nat.testBit x u then 1 else 0) (hvx (F+2)) (hvw (F+2))
         (ma_bit_value (F+1) c' (.var "x") (.var "u") x u (hvx (F+1)) (hvu (F+1)))]
   unfold cxNat
-  cases h : Nat.testBit x u <;> simp [h]
+  cases h : Nat.testBit x u <;> simp
 
 theorem ma_ccxV_unfold (F : Nat) (c : Ctx) (U V W X : SExpr) :
     SExpr.evalF maDefs (F+1) c (SExpr.app "ccxV" [U, V, W, X])
@@ -494,7 +509,7 @@ theorem ma_ccxV_value (F : Nat) (c : Ctx) (U V W X : SExpr) (u v w x : Nat)
         x w ((if Nat.testBit x u then 1 else 0) * (if Nat.testBit x v then 1 else 0))
         (hvx (F+2)) (hvw (F+2)) hmul]
   unfold ccxNat
-  cases hbu : Nat.testBit x u <;> cases hbv : Nat.testBit x v <;> simp [hbu, hbv]
+  cases hbu : Nat.testBit x u <;> cases hbv : Nat.testBit x v <;> simp
 
 theorem ma_vFirst_unfold (F : Nat) (c : Ctx) (X : SExpr) :
     SExpr.evalF maDefs (F+1) c (SExpr.app "vFirst" [X])

@@ -12,8 +12,6 @@ flag and carry clean, the rounds not yet run with their bands clean (`state`, `r
 `HoareUnloop3TopCells`. -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3RoundsCells
 
@@ -29,7 +27,9 @@ open HoareUnloop3RoundsLowering
 open HoareUnloop3RoundCells (Geometry geometry_of_pieces core core_fit bandE cbB railsS resHelpS
   two_mul_band rec_dim cellsProj_comm_proj)
 open HoareUnloop3HalfCells (StepReq blockBody withK2 k2_values withK2_ne width_at)
-open HoareUnloop3StepCells (bandWidth Layout addrC ppZ carryZ flagC widthE geo mem_zeroBand_add fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit addrBand carryBand flagBand rowOutput withAddr addr_values)
+open HoareUnloop3StepCells
+  (bandWidth Layout addrC ppZ carryZ flagC widthE geo mem_zeroBand_add fit_of_zeroBand addrC_fit
+  ppZ_fit carryZ_fit flagC_fit addrBand carryBand flagBand rowOutput withAddr addr_values)
 open HoareTailRow (triple_lists satCells_append_iff triple_of_blockAt)
 open FormalRV.QParamSpec.Hoare (fit_app)
 open HoareLoop1CopyCells (wordCells)
@@ -49,10 +49,10 @@ theorem u2_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v
   intro s
   by_cases hs : s = "u2"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withU2]
-  · simpa [Ctx.withVar, Ctx.lookupVar, withU2, hs, Ne.symm hs] using! hv s
+  · simpa [Ctx.withVar, Ctx.lookupVar, withU2, hs, Ne.symm hs] using hv s
 theorem withU2_ne (v : String → Nat) (u2 : Nat) (s : String) (hs : s ≠ "u2") :
     withU2 v u2 s = v s := by
-  simp [withU2, hs]
+  simp [withU2]
 
 /-- the round's record consumption -/
 def roundWidth (v : String → Nat) : Nat := 2 * v "W3b" * bandWidth v
@@ -132,7 +132,7 @@ theorem trip_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
   by_cases h1 : s = "u2"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, trip]
   rw [trip_ne v u2 s h1 h2]
-  simpa [Ctx.withVar, Ctx.lookupVar, h1, h2, Ne.symm h1, Ne.symm h2] using! hv s
+  simpa [Ctx.withVar, Ctx.lookupVar, h1, h2, Ne.symm h1, Ne.symm h2] using hv s
 
 
 /-! ## §3 The parsed row -/
@@ -140,7 +140,8 @@ theorem trip_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
 def recBand : Band :=
   .range .q (.var "cb") ((SExpr.var "cb").add (((SExpr.var "W3a").sub (.lit 2)).mul bandE))
 def rowInput : Writer :=
-  ((((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
+  ((((Writer.ketE (.var "addr") addrBand).tensor
+    (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor (.ketConst false recBand)
 
 section writers

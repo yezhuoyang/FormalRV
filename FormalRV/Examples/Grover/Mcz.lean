@@ -5,25 +5,26 @@ import FormalRV.Examples.Grover.Iterate
 /-!
 # Basis-state semantics of the Grover `andChain` and `mcz` gadgets
 
-This module gives the `mcz` gadget a semantics on the canonical path `elabAt`, `Circ.toBaseCom`, `c_eval`:
-every theorem has the program's own lowering on the left, and the label functions `ccxBit`, `andHead`,
-`andStep`, `andChainRun` and `conjUpto` are right-hand sides, not evaluators.
-`andChain_basis_action` shows that the AND chain's lowering acts on a basis label as `andChainRun`, which is
-the identity off the ancilla band and the running conjunction `conjUpto` on it (`andChainRun_off_band`,
-`andChainRun_band`), and `andChain_compute_uncompute` shows that the chain followed by its `Circ.reverse` is
-the identity on every basis label. `kick_scalar_neg_pi` and `mcz_kick_scalar_is_conjunction` show that the
-controlled-`Z` kick multiplies a basis vector by `-1` exactly when the full conjunction of the band holds,
-while `mcz_body_identity_on_basis` records that on a single basis state the whole body is the identity
-channel; controls such as `control_hC_satisfiable` and `control_loop_nonempty` show the hypotheses are met.
+This module gives the `mcz` gadget a semantics on the canonical path `elabAt`, `Circ.toBaseCom`,
+`c_eval`: every theorem has the program's own lowering on the left, and the label functions
+`ccxBit`, `andHead`, `andStep`, `andChainRun` and `conjUpto` are right-hand sides, not evaluators.
+`andChain_basis_action` shows that the AND chain's lowering acts on a basis label as `andChainRun`,
+which is the identity off the ancilla band and the running conjunction `conjUpto` on it
+(`andChainRun_off_band`, `andChainRun_band`), and `andChain_compute_uncompute` shows that the chain
+followed by its `Circ.reverse` is the identity on every basis label. `kick_scalar_neg_pi` and
+`mcz_kick_scalar_is_conjunction` show that the controlled-`Z` kick multiplies a basis vector by `-1`
+exactly when the full conjunction of the band holds, while `mcz_body_identity_on_basis` records that
+on a single basis state the whole body is the identity channel; controls such as
+`control_hC_satisfiable` and `control_loop_nonempty` show the hypotheses are met.
 
 ## Details and scope
 
 `revChain` and `revRun` are the reversed-composition helpers the uncompute needs;
 `andChain_reverse_lowered_eq` ties them to the lowering of the real `Circ.reverse`.
 `andChainRun_band` assumes the ancillas arrive `false`, and `hsep : m + 2 < anc` is load-bearing.
-The kick is the five-gate term that `mcz`'s controlled `Circ.Z` lowers to, at `λ = -π`; on the chain's
-output its scalar is the conjunction `x₀ ∧ … ∧ x_{m+2}`, which at `mcz`'s trip count `m = n - 3` is
-`x₀ ∧ … ∧ x_{n-1}`, the oracle phase.
+The kick is the five-gate term that `mcz`'s controlled `Circ.Z` lowers to, at `λ = -π`; on the
+chain's output its scalar is the conjunction `x₀ ∧ … ∧ x_{m+2}`, which at `mcz`'s trip count
+`m = n - 3` is `x₀ ∧ … ∧ x_{n-1}`, the oracle phase.
 
 The density-rail results are weaker than they look: on a single basis state the `-1` is a global
 phase that `c_eval` cancels, so `mcz_body_identity_on_basis` adds little beyond compute/uncompute.
@@ -414,7 +415,7 @@ theorem phase_unit_if (θ : ℝ) (b : Bool) :
       * (starRingEnd ℂ) (if b = true then Complex.exp ((θ : ℂ) * Complex.I) else 1) = 1 := by
   cases b
   · simp
-  · simpa using! phase_unit θ
+  · simpa using phase_unit θ
 
 theorem unit_mul {a b : ℂ} (ha : a * (starRingEnd ℂ) a = 1) (hb : b * (starRingEnd ℂ) b = 1) :
     (a * b) * (starRingEnd ℂ) (a * b) = 1 := by
@@ -437,8 +438,9 @@ theorem c_eval_embedU_pureOf_phase {dim : Nat} (u : BaseUCom dim) (f : Nat → B
 
 /-- The kick's basis action: an explicit diagonal scalar, at abstract `cq`, `ct`, `λ`, `dim`.
     This five-gate term is exactly what `Circ.toBaseCom`'s controlled-phase arm emits
-    (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`); `Circ.Z q = .Rz q (.lit 0)` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so `mcz`'s
-    `Circ.ctrl _ (Circ.Z _)` hits that arm with `lam = -(π / 2^0) = -π`. -/
+    (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`); `Circ.Z q = .Rz q (.lit 0)`
+    (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so `mcz`'s `Circ.ctrl _ (Circ.Z _)` hits that
+    arm with `lam = -(π / 2^0) = -π`. -/
 theorem kick_scalar (dim cq ct : Nat) (hcq : cq < dim) (hct : ct < dim) (hne : cq ≠ ct)
     (lam : ℝ) (f : Nat → Bool) :
     uc_eval (UCom.seq (BaseUCom.Rz (lam / 2) cq)
@@ -538,7 +540,7 @@ theorem kick_scalar_neg_pi (dim cq ct : Nat) (hcq : cq < dim) (hct : ct < dim) (
     norm_num
   rw [kick_scalar dim cq ct hcq hct hne (-Real.pi) f]
   congr 1
-  cases hq : f cq <;> cases htv : f ct <;> simp_all <;> linear_combination hcross
+  cases hq : f cq <;> cases htv : f ct <;> simp_all; linear_combination hcross
 
 /-- **The oracle phase.**  On the AND-chain's output the kick's scalar is exactly the full
     conjunction of the input wires: `conjUpto off f (m+1) = x₀ ∧ … ∧ x_{m+2}`, which at `m = n−3`

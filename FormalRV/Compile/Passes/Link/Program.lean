@@ -140,7 +140,8 @@ theorem groundDenote_branches (hL : L.OK) {policy : Synthesis.Policy} {genv : PP
   have hplace : placedAt 0 = (some : Nat → Option Nat) :=
     funext fun i ↦ congrArg some (Nat.zero_add i)
   refine ⟨S, ?_, fun O hO ↦ by rw [h3]; exact trace_placed hL hO h2⟩
-  refine (inst_run (sourceLeaf_ground L.dc L.lw genv) hgenv ca ae f env p G hp hG fuel hf some _ _).mpr ?_
+  refine (inst_run (sourceLeaf_ground L.dc L.lw genv) hgenv ca ae f env p G hp hG fuel hf some _
+    _).mpr ?_
   rw [← hplace]
   exact h1
 
@@ -159,7 +160,8 @@ theorem contract_branches (hL : L.OK) {policy : Synthesis.Policy} {genv : PPMGad
     (hr : L.mb + r ≤ L.dim)
     (hspec : ApproxSemanticAt b de fl ctx L.dim L.D
       (FormalRV.QParamSpecPPM.RegionComposition.pool L.ma L.mb (L.mb + r)) ε C)
-    {ρ : DensityMat L.dim} (hv : ValidState ρ) (ha : StateAssertionHolds de fl ctx L.dim b.assumes ρ)
+    {ρ : DensityMat L.dim} (hv : ValidState ρ)
+    (ha : StateAssertionHolds de fl ctx L.dim b.assumes ρ)
     (hρ : CleanStart L ρ) {fuel : Nat} (hf : f ≤ fuel) :
     ∃ S σ, eval (CanonicalPreparation.sourceLeaf L.dc L.lw) genv fuel { env := env, aenv := ae } p
         (input L ρ) = .ok S ∧

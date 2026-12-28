@@ -160,7 +160,8 @@ theorem update_bandAssign (base n i : Nat) (hin : i < n) (b : Bool) (u v : Nat)
     rw [hj, FormalRV.QParam.Ex1.bandAssign_band_bit base n v _ hjn, h _ hjn]
     by_cases he : w - base = i
     · rw [ite_eq_left he, he, update_eq]
-    · rw [ite_eq_right he, update_neq _ _ _ _ (by omega), FormalRV.QParam.Ex1.bandAssign_band_bit base n u _ hjn]
+    · rw [ite_eq_right he, update_neq _ _ _ _ (by omega), FormalRV.QParam.Ex1.bandAssign_band_bit
+        base n u _ hjn]
   · rw [update_neq _ _ _ _ (by omega), FormalRV.QParam.Ex1.bandAssign_off_band_zero base n u w hw,
         FormalRV.QParam.Ex1.bandAssign_off_band_zero base n v w hw]
 
@@ -218,7 +219,7 @@ theorem bketOver_false (dim base n v : Nat) :
 theorem bandOverW_band_at (bg : Nat → Bool) (base n v j : Nat) (hj : j < n) :
     FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n v (base + j) = Nat.testBit v j :=
   FormalRV.QParam.Ex1W.bandOverW_at bg (fun i => base + i) v n j hj
-    (fun a b _ _ h => Nat.add_left_cancel h)
+    (fun _a _b _ _ h => Nat.add_left_cancel h)
 
 /-- **The rung chain, over any background.**  The leaf
     (`controlled_Rz_acts_on_basis_correct`) was already stated for an arbitrary basis function; only
@@ -270,7 +271,8 @@ theorem tb_div_two (W u : Nat) : Nat.testBit (W / 2) u = Nat.testBit W (u + 1) :
   rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq,
       Nat.div_div_eq_div_mul, show (2 : Nat) * 2 ^ u = 2 ^ (u + 1) from by ring]
 
-theorem sign_ph (b : Bool) (i : Nat) : (if b then (-1 : ℂ) else 1) = ph (bnat b * 2 ^ i) (i + 1) := by
+theorem sign_ph (b : Bool) (i : Nat) :
+    (if b then (-1 : ℂ) else 1) = ph (bnat b * 2 ^ i) (i + 1) := by
   cases b
   · simp [bnat, ph_zero]
   · simp [bnat, ph_half]
@@ -317,7 +319,8 @@ theorem stage_step_over (dim base n i : Nat) (bg : Nat → Bool)
   have hmod : (y + 2 ^ i * W) % 2 ^ i = y := by
     rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hy]
   -- the false branch of the Hadamard
-  have hfalse : update (FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n (y + 2 ^ i * W)) (base + i) false
+  have hfalse : update (FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n (y + 2 ^ i * W))
+    (base + i) false
       = FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n (y + 2 ^ (i + 1) * (W / 2)) := by
     refine update_bandOverW bg base n i hin false _ _ (fun t _ => ?_)
     rw [tb_band y (W / 2) (i + 1) t hylt, tb_band y W i t hy]
@@ -327,11 +330,13 @@ theorem stage_step_over (dim base n i : Nat) (bg : Nat → Bool)
     · by_cases h2 : t = i
       · rw [ite_eq_left (show t < i + 1 from by omega), ite_eq_left h2, h2]
         exact Nat.testBit_lt_two_pow hy
-      · rw [ite_eq_right (show ¬ (t < i + 1) from by omega), ite_eq_right h2, ite_eq_right h1, tb_div_two,
-            show t - (i + 1) + 1 = t - i from by omega]
+      · rw [ite_eq_right (show ¬ (t < i + 1) from by omega), ite_eq_right h2, ite_eq_right h1,
+          tb_div_two, show t - (i + 1) + 1 = t - i from by omega]
   -- the true branch
-  have htrue : update (FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n (y + 2 ^ i * W)) (base + i) true
-      = FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n ((2 ^ i + y) + 2 ^ (i + 1) * (W / 2)) := by
+  have htrue : update (FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n (y + 2 ^ i * W))
+    (base + i) true
+      = FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n
+      ((2 ^ i + y) + 2 ^ (i + 1) * (W / 2)) := by
     refine update_bandOverW bg base n i hin true _ _ (fun t _ => ?_)
     rw [tb_band (2 ^ i + y) (W / 2) (i + 1) t hylt2, tb_band y W i t hy,
         show (2 : Nat) ^ i + y = y + 2 ^ i * 1 from by ring]
@@ -342,8 +347,8 @@ theorem stage_step_over (dim base n i : Nat) (bg : Nat → Bool)
       · rw [ite_eq_left (show t < i + 1 from by omega), tb_band y 1 i t hy,
             ite_eq_right (show ¬ (t < i) from by omega), ite_eq_left h2, h2, Nat.sub_self]
         rfl
-      · rw [ite_eq_right (show ¬ (t < i + 1) from by omega), ite_eq_right h2, ite_eq_right h1, tb_div_two,
-            show t - (i + 1) + 1 = t - i from by omega]
+      · rw [ite_eq_right (show ¬ (t < i + 1) from by omega), ite_eq_right h2, ite_eq_right h1,
+          tb_div_two, show t - (i + 1) + 1 = t - i from by omega]
   have hH : uc_eval (BaseUCom.H (base + i) : BaseUCom dim) * bketOver bg dim base n (y + 2 ^ i * W)
       = (Real.sqrt 2 / 2 : ℂ) • bketOver bg dim base n (y + 2 ^ (i + 1) * (W / 2))
         + (ph (bnat (Nat.testBit W 0) * 2 ^ i) (i + 1) * (Real.sqrt 2 / 2 : ℂ))
@@ -397,7 +402,8 @@ theorem psiOver_false (dim base n i v0 : Nat) :
 
 theorem ladder_acts_over (dim base n : Nat) (bg : Nat → Bool)
     (hbn : base + n ≤ dim) (v0 : Nat) :
-    ∀ i, i ≤ n → ascMat (stageMat dim base) i * bketOver bg dim base n v0 = psiOver bg dim base n i v0 := by
+    ∀ i, i ≤ n → ascMat (stageMat dim base) i * bketOver bg dim base n v0 =
+    psiOver bg dim base n i v0 := by
   intro i
   induction i with
   | zero =>
@@ -515,7 +521,8 @@ theorem swapFold_band_over (bg : Nat → Bool) (base n w : Nat) :
         rw [show base + n - 1 - (n - 1 - (j - base)) = base + (j - base) from by omega] at hh
         rw [hh, bandOverW_band_at bg base n w _ (by omega)]
       · rw [swapFold_off (fun k => base + k) (fun k => base + n - 1 - k)
-              (FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n w) (base + (j - base)) (n / 2)
+              (FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n w)
+              (base + (j - base)) (n / 2)
               (fun i hi => ⟨show base + (j - base) ≠ base + i from by omega,
                             show base + (j - base) ≠ base + n - 1 - i from by omega⟩),
             bandOverW_band_at bg base n w _ htn]
@@ -527,8 +534,8 @@ theorem swapFold_band_over (bg : Nat → Bool) (base n w : Nat) :
           (fun i hi => ⟨show j ≠ base + i from by omega,
                         show j ≠ base + n - 1 - i from by omega⟩),
         FormalRV.QParam.Ex1W.bandOverW_off bg (fun i => base + i) w n j
-          (fun t ht => show j ≠ base + t from by omega), FormalRV.QParam.Ex1W.bandOverW_off bg (fun i => base + i) (revN n w) n j
-          (fun t ht => show j ≠ base + t from by omega)]
+          (fun t ht => show j ≠ base + t from by omega), FormalRV.QParam.Ex1W.bandOverW_off bg
+          (fun i => base + i) (revN n w) n j (fun t ht => show j ≠ base + t from by omega)]
 
 theorem swapLayer_acts_over (dim base n : Nat) (bg : Nat → Bool)
     (hbn : base + n ≤ dim) (w : Nat) :
@@ -547,7 +554,7 @@ theorem swapFold_band (base n w : Nat) :
       = FormalRV.QParam.Ex1.bandAssign base n (revN n w) := by
   have h := swapFold_band_over (fun _ => false) base n w
   simpa only [FormalRV.QParam.Ex1W.bandOverW_false,
-    ← FormalRV.QParam.Ex1.bandAssign_eq_bandAssignW] using! h
+    ← FormalRV.QParam.Ex1.bandAssign_eq_bandAssignW] using h
 
 theorem swapLayer_acts (dim base n : Nat) (hbn : base + n ≤ dim) (w : Nat) :
     ascMat (fun k => swpMat dim (base + k) (base + n - 1 - k)) (n / 2) * bket dim base n w

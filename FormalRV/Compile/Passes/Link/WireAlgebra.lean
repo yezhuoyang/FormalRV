@@ -40,7 +40,8 @@ theorem rv_conjBy (M : Square dim) (τ : DensityMat dim) :
   simp only [conjBy, rv_mul, rv_conjTranspose]
 
 theorem pauliBQ_matrix (k : PKind) :
-    (FormalRV.Compile.SignedPauliMatrix.pauliBQ (FormalRV.Compile.CodeInterpretation.kindPauli k)).toMatrix =
+    (FormalRV.Compile.SignedPauliMatrix.pauliBQ
+    (FormalRV.Compile.CodeInterpretation.kindPauli k)).toMatrix =
       pauliMatrix k := by
   cases k <;> ext i j <;> fin_cases i <;> fin_cases j <;> rfl
 
@@ -69,7 +70,8 @@ theorem paulis_eq_prod (P : PauliProduct) (hd : (P.map PFactor.qubit).Nodup) :
   | nil => simp [paulis]
   | cons f P ih =>
       rw [List.map_cons, List.nodup_cons] at hd
-      have hc := pad_comm_product dim f.qubit (pauliMatrix f.kind) P (fun f ↦ pauliMatrix f.kind) hd.1
+      have hc := pad_comm_product dim f.qubit (pauliMatrix f.kind) P
+        (fun f ↦ pauliMatrix f.kind) hd.1
       have ih := ih hd.2
       simp only [paulis, List.map_cons, List.reverse_cons, List.prod_append, List.prod_cons,
         List.prod_nil, Matrix.mul_one] at ih hc ⊢

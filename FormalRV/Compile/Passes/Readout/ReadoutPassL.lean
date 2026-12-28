@@ -72,7 +72,8 @@ theorem vevalBodyL_readoutPass (call : VCallAlgebra (Density logicalWidth)) (ctx
 /-- The pass on leaves is exact. -/
 theorem vevalBodyL_readoutLeaves (call : VCallAlgebra (Density logicalWidth)) :
     ∀ (L : List IdxExpr) (ctx : VContext) (ls : List VLeaf),
-      vevalBody (vLeafL N dataCapacity logicalWidth) call ctx (leavesV (readoutLeaves eligible L ls)) =
+      vevalBody (vLeafL N dataCapacity logicalWidth) call ctx
+      (leavesV (readoutLeaves eligible L ls)) =
         vevalBody (vLeafL N dataCapacity logicalWidth) call ctx (leavesV ls)
   | _, _, [] => rfl
   | L, ctx, l :: ls => by
@@ -84,7 +85,8 @@ theorem vevalBodyL_readoutLeaves (call : VCallAlgebra (Density logicalWidth)) :
 theorem vevalBodyL_toffVR (call : VCallAlgebra (Density logicalWidth)) (ctx : VContext)
     (a b t : FormalRV.QParamQEC.Syntax.LFactor) (pre : Option Quart) (x₁ : Quart)
     (us : List TUnit) (ns : List Quart) (x₂ : Quart) (post : Option Quart) :
-    vevalBody (vLeafL N dataCapacity logicalWidth) call ctx (toffVR eligible a b t pre x₁ us ns x₂ post) =
+    vevalBody (vLeafL N dataCapacity logicalWidth) call ctx
+    (toffVR eligible a b t pre x₁ us ns x₂ post) =
       vevalBody (vLeafL N dataCapacity logicalWidth) call ctx (toffV a b t pre x₁ us ns x₂ post) :=
   vevalBodyL_readoutLeaves eligible N dataCapacity logicalWidth call [] ctx _
 

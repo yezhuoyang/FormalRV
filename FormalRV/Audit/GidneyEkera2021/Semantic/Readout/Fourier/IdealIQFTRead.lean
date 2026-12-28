@@ -17,28 +17,29 @@ The unit is the gadget of `GE2021.prog`
             Rz(expWire + m*wExp + i, m*wExp + i - u)
         H(expWire + m*wExp + i)
 
-with its block `spec gIdealIQFTRead` in the same source. The circuit is a suffix of the inverse-QFT ladder
-of the textbook lane, so nothing new is proved about rotations: `iqrCom` and `iqrMat` are `ascCom` and
-`ascMat` over the `QftInv` stages based at `expWire + L`, with `L = iqrFloor wExp m nA`, running
-stages `D … D + wExp - 1` with `D = iqrDepth wExp m nA = m*wExp - L`. This module proves the lowering of
-the parsed call rung by rung, stage by stage and loop by loop (`iqr_rung_lower`, `iqr_stage_lower`,
-`iqr_lower`), that the three-band input and two-band output writers are one `bandOverW` over the
-background (`iqr_writeBits_splice`, `iqr_writeBits_eq_bandOverW`), that the ladder acts on the window
+with its block `spec gIdealIQFTRead` in the same source. The circuit is a suffix of the inverse-QFT
+ladder of the textbook lane, so nothing new is proved about rotations: `iqrCom` and `iqrMat` are
+`ascCom` and `ascMat` over the `QftInv` stages based at `expWire + L`, with
+`L = iqrFloor wExp m nA`, running stages `D … D + wExp - 1` with
+`D = iqrDepth wExp m nA = m*wExp - L`. This module proves the lowering of the parsed call rung by
+rung, stage by stage and loop by loop (`iqr_rung_lower`, `iqr_stage_lower`, `iqr_lower`), that the
+three-band input and two-band output writers are one `bandOverW` over the background
+(`iqr_writeBits_splice`, `iqr_writeBits_eq_bandOverW`), that the ladder acts on the window
 (`iqr_ladder_acts`, `iqr_acts`), and the value chain of the `rev` define (`ge_rev_lookup`,
 `ge_rev_value`).
 
 ## The block
 
-Its three binders split the exponent register into a settled prefix `p`, the already-transformed middle
-`x` of width `ladderLen(wExp, nA, m, 0)`, and this trip's fresh window `z` of width `wExp`; the
-`ensures` is the `Σ y < 2^wExp` with coefficient
+Its three binders split the exponent register into a settled prefix `p`, the already-transformed
+middle `x` of width `ladderLen(wExp, nA, m, 0)`, and this trip's fresh window `z` of width `wExp`;
+the `ensures` is the `Σ y < 2^wExp` with coefficient
 `(1/sqrt(2^wExp)) * ω(-rev(z, wExp)*(x + 2^ladderLen*y), 2^(ladderLen + wExp))`.
 
 ## Scope
 
 The module states the parse's expressions (`iqrLE`, `iqrLAD`) and parameter lookups (`IQRParamsAt`),
-but the sections for the bands' wires, the coefficient, the row, the meeting of parse and call, and the
-`resource` column (§8–§12) hold no theorem about the row; this module does not prove the row.
+but the sections for the bands' wires, the coefficient, the row, the meeting of parse and call, and
+the `resource` column (§8–§12) hold no theorem about the row; this module does not prove the row.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.IdealIQFTRead`.
@@ -120,7 +121,8 @@ theorem iqr_rung_lower (dim wExp expWire mv nA k f : Nat) (venv eenv : VarEnv) :
     (rungCell dim (expWire + iqrFloor wExp mv nA) (iqrDepth wExp mv nA + k)) (fun j => ?_) _
   have hfl : iqrFloor wExp mv nA ≤ mv * wExp := iqrFloor_le wExp mv nA
   have hc : (GExpr.add (GExpr.lit expWire) (GExpr.var "u")).eval
-        (("u", iqrFloor wExp mv nA + j) :: ("i", k) :: eenv) aenv = expWire + (iqrFloor wExp mv nA + j) := rfl
+        (("u", iqrFloor wExp mv nA + j) :: ("i", k) :: eenv) aenv =
+        expWire + (iqrFloor wExp mv nA + j) := rfl
   have ht : (GExpr.add (GExpr.add (GExpr.lit expWire) (GExpr.mul (.lit mv) (.lit wExp)))
         (GExpr.var "i")).eval (("u", iqrFloor wExp mv nA + j) :: ("i", k) :: eenv) aenv
       = expWire + mv * wExp + k := rfl
@@ -131,11 +133,13 @@ theorem iqr_rung_lower (dim wExp expWire mv nA k f : Nat) (venv eenv : VarEnv) :
       hc, ht, hd]
   show (some (Com.embedU (BaseUCom.controlled_Rz (0 + (expWire + (iqrFloor wExp mv nA + j)))
         (0 + (expWire + mv * wExp + k))
-        (-(Real.pi / (2 : ℝ) ^ (mv * wExp + k - (iqrFloor wExp mv nA + j)))))) : Option (BaseCom dim))
+        (-(Real.pi / (2 : ℝ) ^ (mv * wExp + k - (iqrFloor wExp mv nA + j)))))) : Option
+          (BaseCom dim))
       = _
   rw [Nat.zero_add, Nat.zero_add, rungCell]
   have e1 : expWire + (iqrFloor wExp mv nA + j) = expWire + iqrFloor wExp mv nA + j := by omega
-  have e2 : expWire + mv * wExp + k = expWire + iqrFloor wExp mv nA + (iqrDepth wExp mv nA + k) := by
+  have e2 : expWire + mv * wExp + k = expWire + iqrFloor wExp mv nA +
+    (iqrDepth wExp mv nA + k) := by
     simp only [iqrDepth, iqrFloor] at hfl ⊢; omega
   have e3 : mv * wExp + k - (iqrFloor wExp mv nA + j) = iqrDepth wExp mv nA + k - j := by
     simp only [iqrDepth, iqrFloor] at hfl ⊢; omega
@@ -168,7 +172,8 @@ theorem iqr_stage_lower (dim wExp expWire mv nA k f : Nat) (venv eenv : VarEnv) 
         | some x, some y => some (Com.useq x y) | _, _ => none) = _
   rw [iqr_rung_lower dim wExp expWire mv nA k f venv eenv]
   show (match (some (Com.embedU (BaseUCom.H
-          (0 + ((expWire + iqrFloor wExp mv nA) + (iqrDepth wExp mv nA + k))))) : Option (BaseCom dim)) with
+          (0 + ((expWire + iqrFloor wExp mv nA) + (iqrDepth wExp mv nA + k))))) : Option
+          (BaseCom dim)) with
         | some y => some (Com.useq (ascCom (rungCell dim (expWire + iqrFloor wExp mv nA)
             (iqrDepth wExp mv nA + k)) (iqrDepth wExp mv nA + k)) y) | _ => none) = _
   rw [Nat.zero_add]
@@ -194,7 +199,8 @@ theorem iqr_lower (dim wExp expWire mv nA f : Nat) (venv eenv : VarEnv)
         (iqrCell wExp expWire mv nA)) (wExp - 0)) venv 0 = _
   simp only [Nat.sub_zero, Nat.zero_add]
   refine FormalRV.QParamSpec.BasisRail.toBaseCom_unrollAsc aenv dim venv 0 _
-    (fun j => stageCom dim (expWire + iqrFloor wExp mv nA) (iqrDepth wExp mv nA + j)) (fun k => ?_) _
+    (fun j => stageCom dim (expWire + iqrFloor wExp mv nA) (iqrDepth wExp mv nA + j))
+    (fun k => ?_) _
   exact iqr_stage_lower dim wExp expWire mv nA k f venv eenv
 
 /-! ## §5 The two `define` value chains the block spends -/

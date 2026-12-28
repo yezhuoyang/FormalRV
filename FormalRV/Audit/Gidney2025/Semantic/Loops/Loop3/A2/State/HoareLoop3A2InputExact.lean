@@ -4,15 +4,13 @@ import FormalRV.QParamSpec.Hoare.SourceRows
 /-!
 # Exact physical state of the A2 candidate input
 
-The source's full spectator input determines the complete physical state. `input_mem` and `family_mem` show
-that the input writer and its amplitude family name every wire below `dim`, `input_rest` that no wire is left
-unnamed, and `input_exact` that every density satisfying the row's `assumes` is the prepared state of that
-family.
+The source's full spectator input determines the complete physical state. `input_mem` and
+`family_mem` show that the input writer and its amplitude family name every wire below `dim`,
+`input_rest` that no wire is left unnamed, and `input_exact` that every density satisfying the row's
+`assumes` is the prepared state of that family.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2InputExact
 

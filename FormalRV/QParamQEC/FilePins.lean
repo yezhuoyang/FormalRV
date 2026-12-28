@@ -4,10 +4,10 @@ import FormalRV.QEC.Kernel.Resource
 /-!
 # Checks for the derived control flow of `.qec` files
 
-This module checks the desugaring in `File.lean` on which `.qec` costs rest. The Iverson brackets `ltI`,
-`leI`, `eqI` and `notI` return only `0` or `1` over an exhaustive window, the cost laws give
-`cost (if g: A) = g * cost A`, and a call costs its body with the formals bound. Every positive check is
-paired with a negative one that fires if the definition drifts.
+This module checks the desugaring in `File.lean` on which `.qec` costs rest. The Iverson brackets
+`ltI`, `leI`, `eqI` and `notI` return only `0` or `1` over an exhaustive window, the cost laws give
+`cost (if g: A) = g * cost A`, and a call costs its body with the formals bound. Every positive
+check is paired with a negative one that fires if the definition drifts.
 -/
 
 namespace FormalRV.QParamQEC.File

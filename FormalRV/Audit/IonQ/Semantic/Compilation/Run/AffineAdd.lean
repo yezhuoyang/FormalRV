@@ -32,7 +32,6 @@ the lookups' ancillas from `w0` wires on, the control; the records from `cb`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -473,7 +472,6 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
           idxVar_eval ae u _)
         (by omega) (by clear * - hX0; omega) (by clear * - hX5; omega) (by omega) t' ht T hT hfar
       simp [nexpr_eval, enb, egM, ewWin, ekap, edel, etau, ebRec, ebRpl, ebSq, CX, affCx]
-      try omega
     case r4 =>
       rw [show dd + 1 = (dd - 6) + 7 by omega]
       refine (subAt_runs ae dim tape (dd - 6) _ _ _ _ nb kap del K (cb + (2 ^ wWin - 1) + (nb + 3 *
@@ -491,7 +489,6 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
           _)
         (by omega) (by clear * - hX0; omega) (by clear * - hX5; omega) (by omega) t' ht T hT hfar
       simp [nexpr_eval, enb, egM, ewWin, ekap, edel, etau, ebRec, ebRpl, ebSq, CX, affCx]
-      try omega
     case r6 =>
       rw [show dd + 1 = (dd - 7) + 8 by omega]
       refine ((gcdRecord_runs ae dim tape (dd - 7) _ _ _ _ nb gPad gTr gM gG K (nb + 1 + gM) (nb +
@@ -575,7 +572,7 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
           idxVar_eval ae u _)
         (by omega) (by clear * - hX0; omega) (by clear * - hX5; omega) (by omega) t' ht T hT hfar
       simp [nexpr_eval, enb, egM, ewWin, ekap, edel, etau, ebRec, ebRpl, ebSq, CX, affCx]
-      try omega
+      omega
     case r13 =>
       rw [show dd + 1 = (dd - 10) + 11 by omega]
       refine ((squareSub_runs ae dim tape (dd - 10) _ _ _ _ nb kap del rho K gwid hwid 0
@@ -720,7 +717,7 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
           idxVar_eval ae u _)
         (by omega) (by clear * - hX0; omega) (by clear * - hX5; omega) (by omega) t' ht T hT hfar
       simp [nexpr_eval, enb, egM, ewWin, ekap, edel, etau, ebRec, ebRpl, ebSq, CX, affCx]
-      try omega
+      omega
     case k23 =>
       intro lo t' T ht hT hfar
       rw [show dd + 1 = (dd - 1) + 2 by omega]
@@ -728,7 +725,7 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
           _)
         (by omega) (by clear * - hX0; omega) (by clear * - hX5; omega) (by omega) t' ht T hT hfar
       simp [nexpr_eval, enb, egM, ewWin, ekap, edel, etau, ebRec, ebRpl, ebSq, CX, affCx]
-      try omega
+      omega
     all_goals first
       | (simp only [lookPart, subAtPart, recPart, unrecPart, maskPart, addAtPart, sqSubPart,
           negPart, Part.inSlot]; clear * - hCX hA1' hB3' hC1' hD2'; omega)

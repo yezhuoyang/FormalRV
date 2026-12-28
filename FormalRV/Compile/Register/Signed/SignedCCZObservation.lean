@@ -3,10 +3,11 @@ import FormalRV.Compile.Register.Signed.SignedResourceObservation
 /-!
 # Joint CCZ resource observation
 
-This module decodes an active CCZ resource. The decoder `decode` keeps all three resource ports jointly
-and traces only the unused logical slots of their distinct blocks (`tripleIndex`, `regroup`, `block`).
-`prepared_eq_encoder` shows that the delivered ket is the actual entangled CCZ encoder, and
-`fresh_correct` states the joint reset of the three ports, never three independent CCZ marginals.
+This module decodes an active CCZ resource. The decoder `decode` keeps all three resource ports
+jointly and traces only the unused logical slots of their distinct blocks (`tripleIndex`, `regroup`,
+`block`). `prepared_eq_encoder` shows that the delivered ket is the actual entangled CCZ encoder,
+and `fresh_correct` states the joint reset of the three ports, never three independent CCZ
+marginals.
 -/
 
 namespace FormalRV.Compile.SignedCCZObservation

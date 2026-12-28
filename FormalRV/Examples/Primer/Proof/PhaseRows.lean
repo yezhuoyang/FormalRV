@@ -58,7 +58,8 @@ theorem kickbackCX_assumes : kickbackCXReq.assumes
 /-- **`ensures` is the same writer, times `(-1)^v`** — a `Ket.smul`, so `Assertion.asWriter`
     is `none` and `specTriple` takes the state-equality branch.  `(-1)^v` parses to
     `.pow (.neg (.lit 1)) (.var "v")`, and `SExpr.evalF`'s `.pow` arm is an integer `zpow`
-    (`SExpr.evalF` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`), not a complex `cpow` — so there is no branch cut anywhere here. -/
+    (`SExpr.evalF` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`), not a complex `cpow` — so there
+    is no branch cut anywhere here. -/
 theorem kickbackCX_ensures : kickbackCXReq.ensures
     = some { ket := .smul (.pow (.neg (.lit 1)) (.var "v"))
                (.w (.tensor (.ketE (.var "v") (.one .q (.var "ctl")))
@@ -173,8 +174,8 @@ What this buys.  `djOracle`'s row is one of only two blocks in the corpus blocke
 whole non-mathematical half of the row.  It is discharged here; what remains is the eigenvalue, and
 that is stated precisely at the end of this section.
 
-The proof is `FormalRV.Examples.DJ.Spec.djOracle_lower_eq`'s, transplanted — not re-derived.  The only difference is the
-gadget environment (`primerGadgets` vs `djGenv`); every step is the same. -/
+The proof is `FormalRV.Examples.DJ.Spec.djOracle_lower_eq`'s, transplanted — not re-derived.  The
+only difference is the gadget environment (`primerGadgets` vs `djGenv`); every step is the same. -/
 
 qparmspec_def djOracleReq from "FormalRV/Examples/Primer/primer.prog" for "djOracle"
 
@@ -219,7 +220,7 @@ theorem djOracle_lower (dim : Nat) (env : VarEnv) (f : Nat) (nE aE : GExpr) (off
     · rw [show (GPred.testBit (GExpr.lit (aE.eval env [])) (GExpr.var "i")).eval
             (("i", (GExpr.lit 0).eval env [] + k) :: env) [] = false from by
         show Nat.testBit (aE.eval env []) (0 + k) = false
-        simpa using! hb]
+        simpa using hb]
       rw [ite_eq_right (by simp), ite_eq_right hb, FormalRV.QParam.elab_skip]
       rfl) _
 
@@ -329,7 +330,7 @@ theorem djF_eq_maskParity (A X : Nat) :
       have hkm : ∀ F', SExpr.evalF primerDefs F' c' ((SExpr.var "k").sub (SExpr.lit 1))
           = ((N : Nat) : ℂ) := by
         intro F'
-        simpa using!
+        simpa using
           valN_sub primerDefs F' c' _ _ (N+1) 1 (hk F') (evalF_lit_any _ _ _ _) (by omega)
       refine valN_iteCmp_eq primerDefs (g+1) c' _ _ _ _ (N+1) 0 _ (hk _) (evalF_lit_any _ _ _ _)
         (fun h => absurd h (by omega)) (fun _ => ?_)
@@ -358,7 +359,7 @@ theorem djF_eq_maskParity (A X : Nat) :
       simp only [BasisRail.maskParity, BasisRail.bitN]
       by_cases h1 : Nat.testBit A N <;> by_cases h2 : Nat.testBit X N <;>
         by_cases h3 : BasisRail.maskParity A (fun k => Nat.testBit X k) N <;>
-        simp [h1, h2, h3] <;> decide
+        simp [h1, h2, h3]
 
 /-- **The fuel side condition is not decoration — here is the refutation at `N = F`.**
 

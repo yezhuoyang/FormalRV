@@ -4,11 +4,12 @@ import FormalRV.Compile.FileCertificate.EncodedArtifact
 /-!
 # Surface decoding followed by checked logical-to-physical execution
 
-This module decodes both surfaces independently and then checks logical-to-physical execution (`check`,
-`certify`, `Certificate`). Neither AST is supplied by the caller or the OCaml exporter: both are produced by
-the total restricted reader, and unsupported surface forms refuse. The receipt identifies the decoder's
-actual results (`Certificate.ast_unique`) and proves their code dimension, sign consistency, isometric
-encoding and branch/record agreement (`check_sound`, `Certificate.correct`).
+This module decodes both surfaces independently and then checks logical-to-physical execution
+(`check`, `certify`, `Certificate`). Neither AST is supplied by the caller or the OCaml exporter:
+both are produced by the total restricted reader, and unsupported surface forms refuse. The receipt
+identifies the decoder's actual results (`Certificate.ast_unique`) and proves their code dimension,
+sign consistency, isometric encoding and branch/record agreement (`check_sound`,
+`Certificate.correct`).
 -/
 
 namespace FormalRV.Compile.DecodedArtifact
@@ -27,7 +28,8 @@ structure Certificate (sourceText targetText : String) (environment : Environmen
   target : File
   sourceRead : ArtifactRead.source sourceText = some source
   targetRead : ArtifactRead.target targetText = some target
-  sourceSurface : ArtifactSurface.sourceLines source = some (ArtifactSurface.significantLines sourceText)
+  sourceSurface : ArtifactSurface.sourceLines source =
+    some (ArtifactSurface.significantLines sourceText)
   targetSurface : ArtifactSurface.significantLines targetText = ArtifactSurface.targetLines target
   sourceNames : ArtifactMetadata.sourceFile source = true
   targetMetadata : ArtifactMetadata.file target = true
@@ -48,7 +50,8 @@ def certify (sourceText targetText : String) (environment : Environment)
     | none => .error "decoded artifact: unsupported or invalid QEC surface"
     | some target => do
       let associated ← EncodedArtifact.certify sourceText targetText source target environment
-        physicalWidth logicalWidth place inventory rankProducer encoding loopBudget callFuel syntaxBudget
+        physicalWidth logicalWidth place inventory rankProducer encoding loopBudget callFuel
+        syntaxBudget
       return ⟨source, target, hs, ht, associated.sourceSurface, associated.targetSurface,
         associated.sourceNames, associated.targetMetadata, associated.encoded⟩
 
@@ -57,8 +60,8 @@ def check (sourceText targetText : String) (environment : Environment)
     (rankProducer : RankedExecution.WitnessProducer)
     (encoding : ExecutionEncoding.Witness physicalWidth logicalWidth)
     (loopBudget : Nat := 1000) (callFuel : Nat := 100) (syntaxBudget : Nat := 1000) : Bool :=
-  match certify sourceText targetText environment physicalWidth logicalWidth place inventory rankProducer
-      encoding loopBudget callFuel syntaxBudget with
+  match certify sourceText targetText environment physicalWidth logicalWidth place inventory
+    rankProducer encoding loopBudget callFuel syntaxBudget with
   | .ok _ => true
   | .error _ => false
 
@@ -67,10 +70,10 @@ theorem check_sound (sourceText targetText : String) (environment : Environment)
     (rankProducer : RankedExecution.WitnessProducer)
     (encoding : ExecutionEncoding.Witness physicalWidth logicalWidth)
     (loopBudget callFuel syntaxBudget : Nat)
-    (h : check sourceText targetText environment physicalWidth logicalWidth place inventory rankProducer
-      encoding loopBudget callFuel syntaxBudget = true) :
-    Nonempty (Certificate sourceText targetText environment physicalWidth logicalWidth place inventory
-      loopBudget callFuel syntaxBudget) := by
+    (h : check sourceText targetText environment physicalWidth logicalWidth place inventory
+    rankProducer encoding loopBudget callFuel syntaxBudget = true) :
+    Nonempty (Certificate sourceText targetText environment physicalWidth logicalWidth place
+    inventory loopBudget callFuel syntaxBudget) := by
   unfold check at h
   cases hc : certify sourceText targetText environment physicalWidth logicalWidth place inventory
       rankProducer encoding loopBudget callFuel syntaxBudget with
@@ -98,7 +101,8 @@ theorem Certificate.correct
     (c : Certificate sourceText targetText environment physicalWidth logicalWidth place inventory
       loopBudget callFuel syntaxBudget)
     (initial : FormalRV.QParamPPM.CReg → Nat → Bool)
-    (delivery : MagicSpecies → String → TargetExecution.Pair → TargetExecution.Step (Density physicalWidth))
+    (delivery : MagicSpecies → String → TargetExecution.Pair →
+    TargetExecution.Step (Density physicalWidth))
     (ρ : Density logicalWidth) (outcomes : TargetExecution.Pair → Bool) :
     ArtifactRead.source sourceText = some c.source ∧
     ArtifactRead.target targetText = some c.target ∧
@@ -116,12 +120,13 @@ theorem Certificate.correct
       Instrument.eval
           (ExecutionLaws.sourceLeaf (ExecutionEncoding.logicalModel c.encoded.encoding.witness)
             c.encoded.ranked.execution.code (CheckedExecution.addressing environment))
-          c.source.gadgets callFuel (CheckedExecution.sourceContext environment) c.encoded.ranked.execution.body
+          c.source.gadgets callFuel (CheckedExecution.sourceContext environment)
+            c.encoded.ranked.execution.body
           (observe {} initial { quantum := ρ, outcomes := outcomes }) = .ok logicalOutputs ∧
       physicalOutputs.map (observe after initial) =
         logicalOutputs.map (EncodingSimulation.stateMap c.encoded.encoding.matrix) ∧
-      Valid (AddressedExecution.GlobalSpace c.encoded.ranked.execution.code physicalWidth place inventory)
-        physicalOutputs :=
+      Valid (AddressedExecution.GlobalSpace c.encoded.ranked.execution.code physicalWidth place
+        inventory) physicalOutputs :=
   ⟨c.sourceRead, c.targetRead, c.encoded.correct initial delivery ρ outcomes⟩
 
 #verify_clean check_sound

@@ -19,7 +19,6 @@ into a record and the reset.  `blkReadT gE qE recE depE wE` is that text for the
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
 
 namespace FormalRV.Audit.Shared.Semiclassical
 

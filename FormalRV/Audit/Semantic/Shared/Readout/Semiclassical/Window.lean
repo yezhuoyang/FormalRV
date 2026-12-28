@@ -56,7 +56,8 @@ noncomputable def windowFactor (n : Nat) (D : Nat → Nat) (angle : Nat → Nat 
     (guard : Nat → Nat → Nat → Bool) (b : Nat) (a : Nat → Bool) : ℂ :=
   ∏ i ∈ Finset.range n, stageFactor (D i) (angle i) (guard i b) (b.testBit i) (a i)
 
-theorem testBit_add_two_pow_lt (b n i : Nat) (hi : i < n) (β : Nat) : (b + 2 ^ n * β).testBit i = b.testBit i := by
+theorem testBit_add_two_pow_lt (b n i : Nat) (hi : i < n) (β : Nat) :
+    (b + 2 ^ n * β).testBit i = b.testBit i := by
   rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq]
   congr 2
   have h : 2 ^ n = 2 ^ i * 2 ^ (n - i) := by rw [← pow_add]; congr 1; omega
@@ -190,7 +191,8 @@ theorem windowCells_avoids (dim n : Nat) (q k D : Nat → Nat) (wire : Nat → N
           List.foldl_nil]
       rw [e]
       obtain ⟨h1, h2, h3⟩ := h n (by omega)
-      exact ComAvoids.useq (ih (fun i hi ↦ h i (by omega))) (stageCell_avoids _ _ _ _ _ _ w h1 h2 h3)
+      exact ComAvoids.useq (ih (fun i hi ↦ h i (by omega)))
+        (stageCell_avoids _ _ _ _ _ _ w h1 h2 h3)
 
 /-- **On contiguous bands the window's label is closed-form**: the data band cleared, the
 outcome word written on the record band. -/

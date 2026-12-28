@@ -3,8 +3,9 @@ import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordExtension
 /-!
 # Recursive record summary of a parameter choice
 
-This module defines the exact choice return `join`: both syntactic arm summaries are retained, but only the
-selected arm contributes writes (`left`, `right`). Imported history is outside both optional arm summaries.
+This module defines the exact choice return `join`: both syntactic arm summaries are retained, but
+only the selected arm contributes writes (`left`, `right`). Imported history is outside both
+optional arm summaries.
 -/
 
 namespace FormalRV.Compile.RecursiveRecordChoice

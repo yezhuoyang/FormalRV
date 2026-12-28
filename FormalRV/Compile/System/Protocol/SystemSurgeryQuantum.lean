@@ -6,10 +6,10 @@ import FormalRV.Compile.System.Protocol.SystemSurgery
 This module shows that the exact ordered signed word read from a system check determines its ideal
 check-ancilla instrument. `wordUnitary` interprets each primitive word matrix with the existing
 `controlledCheck` or `targetParity` matrix, in execution order (`wordUnitary_eq`), and `wordBranch`
-retains reset, the actual H `preparation`, the measurement basis (`readout`) and discarding the fresh
-check ancilla. `wordBranch_eq_extractCheck`, `checkBranch_eq_extractCheck` and `checkBranch_eq`
-identify the branch of a recognized check with the canonical measurement instrument, and
-`checksBranch` with `checksBranch_eq` composes a sequence of checks.
+retains reset, the actual H `preparation`, the measurement basis (`readout`) and discarding the
+fresh check ancilla. `wordBranch_eq_extractCheck`, `checkBranch_eq_extractCheck` and
+`checkBranch_eq` identify the branch of a recognized check with the canonical measurement
+instrument, and `checksBranch` with `checksBranch_eq` composes a sequence of checks.
 
 ## Scope
 
@@ -173,7 +173,7 @@ theorem checkBranch_eq_extractCheck (check : Check) (n : Nat) (layout : Layout)
   cases hw : check.word n layout withSurgery with
   | none => simp [hw] at accepted
   | some word =>
-      have hword := Option.some.inj (by simpa only [hw, Option.map_some] using! accepted)
+      have hword := Option.some.inj (by simpa only [hw, Option.map_some] using accepted)
       simp only [checkBranch, hw, Option.map_some]
       refine congrArg some ?_
       exact wordBranch_eq_extractCheck _ _ word p
@@ -223,7 +223,7 @@ theorem checksBranch_eq (n : Nat) (layout : Layout) (withSurgery : Bool)
       | cons b outcomes =>
           simp only [checksBranch, checkBranch_eq_extractCheck check n layout withSurgery p
             head.1 head.2, List.zip_cons_cons, List.foldl_cons]
-          exact ih outcomes (by simpa using! hlength) _
+          exact ih outcomes (by simpa using hlength) _
 
 #verify_clean wordUnitary_eq
 #verify_clean wordBranch_eq_extractCheck

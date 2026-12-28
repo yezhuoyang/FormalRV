@@ -20,8 +20,8 @@ elaboration env. `ulGrayWalk_specCostOK` discharges the declared column
 ## Differences from the `skip`-leaf case
 
 `phPhaseWalkSkeleton` (`CorpusArithResourcePhaseup`) bottoms out in `skip` and passes the same site
-to both children. Here the children sit at `vPrefix` and `vPrefix + 2^i`, so the leaf cost depends on
-the site. The leaf `gw_h0` is the `ulWordCnots` column again (`cost_unrollAsc_sum`,
+to both children. Here the children sit at `vPrefix` and `vPrefix + 2^i`, so the leaf cost depends
+on the site. The leaf `gw_h0` is the `ulWordCnots` column again (`cost_unrollAsc_sum`,
 `Finset.sum_range_reflect`, `sum_bitmask`) and needs fuel `f = g + 5`; one unfolding `gw_hs` needs
 `f = g + 9` so that both children can be peeled by `elab_call_idM`. `CostSelfRec` keeps `Finset`
 reasoning out of the rule, so `gw_hS` carries the whole sum split: `k = 2m` under `gwKidL` and
@@ -52,7 +52,8 @@ open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter
 open FormalRV.QParamSpec.CostSelfRec
   (cost_selfrec_binary_leafsum_fueled sum_range_two_mul_split)
 open FormalRV.Shor.Program.GateLang.Cost (scale)
-open FormalRV.QParamSpec.BasisCostAlgebra (popcN sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum)
+open FormalRV.QParamSpec.BasisCostAlgebra
+  (popcN sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum)
 
 /-! ## §1 The family — depth, fuel, and a three-part site
 
@@ -362,13 +363,13 @@ theorem v_gwSum (F : Nat) (c : Ctx) (D WDv TOv Vv Iv : Nat) (TVa : Nat → Nat)
         = (((popcN (TVa (TOv + Vv + j * 2^Iv)) WDv : Nat)) : ℂ) := by
     intro j _
     have hw' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "W" = ((WDv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hw
+      simpa [Ctx.withVar, Ctx.lookupVar] using hw
     have hto' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "tOff" = ((TOv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hto
+      simpa [Ctx.withVar, Ctx.lookupVar] using hto
     have hv' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "vPrefix" = ((Vv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hv
+      simpa [Ctx.withVar, Ctx.lookupVar] using hv
     have hi' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "i" = ((Iv : ℕ) : ℂ) := by
-      simpa [Ctx.withVar, Ctx.lookupVar] using! hi
+      simpa [Ctx.withVar, Ctx.lookupVar] using hi
     have hk' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "k" = ((j : ℕ) : ℂ) := by
       simp [Ctx.withVar, Ctx.lookupVar]
     have hidx : SExpr.evalF ulD (F+1) (c.withVar "k" ((j : ℕ) : ℂ))
@@ -540,8 +541,8 @@ theorem v_grSum_gen (de : DefEnv)
     intro j _
     exact v_wc_gen de hlkP hlkB F (c.withVar "v" ((j : ℕ) : ℂ))
       WDv TOv j (TVa (TOv + j))
-      (by simpa [Ctx.withVar, Ctx.lookupVar] using! hwd)
-      (by simpa [Ctx.withVar, Ctx.lookupVar] using! hto)
+      (by simpa [Ctx.withVar, Ctx.lookupVar] using hwd)
+      (by simpa [Ctx.withVar, Ctx.lookupVar] using hto)
       (by simp [Ctx.withVar, Ctx.lookupVar])
       (by simpa [Ctx.withVar] using! hTc (TOv + j))
   rw [evalF_sum_nat de (F+2) c "v" _ _ (2^Wv)

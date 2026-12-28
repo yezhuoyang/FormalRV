@@ -14,7 +14,6 @@ at its full address, and nothing else moves.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Shared.UnaryQROM
 
@@ -53,7 +52,8 @@ def phaseCount (b : Nat) (F : Nat → Bool) : Nat :=
   ∑ j ∈ Finset.range nU, ∑ i ∈ Finset.range W, ind (msk b j i && F (cb + i) && F (uB + j))
 
 /-- the phase of entry `b` on a label -/
-noncomputable def phasePhi (b : Nat) (F : Nat → Bool) : ℂ := (-1 : ℂ) ^ phaseCount msk W cb uB nU b F
+noncomputable def phasePhi (b : Nat) (F : Nat → Bool) : ℂ :=
+  (-1 : ℂ) ^ phaseCount msk W cb uB nU b F
 
 variable {msk W cb uB nU}
 
@@ -135,7 +135,8 @@ theorem phaseSplit_pair (aw : Nat → Nat) (anc : Nat) (recOf : Nat → Nat → 
     (hdisj : ∀ w ∈ recsOf recOf D (2 ^ D) cbq, w ∉ recsOf recOf D 0 (cbq + 2 ^ D - 1))
     (F G : Nat → Bool) (hFG : RecAgree W cb F G)
     (hFa : ∀ j, j < D → F (anc + j) = false) (hGa : ∀ j, j < D → G (anc + j) = false)
-    (hFr : ∀ w ∈ splitRecs recOf D cbq, F w = false) (hGr : ∀ w ∈ splitRecs recOf D cbq, G w = false) :
+    (hFr : ∀ w ∈ splitRecs recOf D cbq, F w = false)
+      (hGr : ∀ w ∈ splitRecs recOf D cbq, G w = false) :
     c_eval (splitCom aw anc (phaseLeaf (dim := dim) msk W cb uB nU) recOf D msb cbq)
         (outerOf dim F G) =
       (1 / 2 : ℂ) ^ (2 ^ D - 1 + (2 ^ D - 1)) •
@@ -158,7 +159,6 @@ end PhaseLeaf
 
 open FormalRV.Shor.Program.GateLang in
 open FormalRV.QParam (elabAt) in
-set_option maxHeartbeats 4000000 in
 /-- the phase leaf's loop, elaborated at any argument expressions whose values are as stated,
 lowers to `phaseLeaf` -/
 theorem phaseLeaf_lower (genv : GadgetEnv) (dim g : Nat) (aenv : ArrEnv) (eenv venv : VarEnv)

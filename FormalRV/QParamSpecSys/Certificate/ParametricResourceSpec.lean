@@ -4,11 +4,12 @@ import FormalRV.QParamSpecSys.Materialize.ParameterScope
 /-!
 # Symbolic resource quantities
 
-This module reads symbolic resource quantities with the index reader, the lexical scope checker and the
-natural evaluator: `quantity`, `clause`, `readParsed`, `read` (`read_of_parsed`) and `evaluate`
-(`evaluate_append`, `literal_compatibility`). Named-field, unit, duplicate and gadget-name validation is
-delegated to the canonical resource reader after replacing only quantities with typed zero placeholders.
-Evaluation feeds the upper and lower budget readers; this adds no resource semantics.
+This module reads symbolic resource quantities with the index reader, the lexical scope checker and
+the natural evaluator: `quantity`, `clause`, `readParsed`, `read` (`read_of_parsed`) and `evaluate`
+(`evaluate_append`, `literal_compatibility`). Named-field, unit, duplicate and gadget-name
+validation is delegated to the canonical resource reader after replacing only quantities with typed
+zero placeholders. Evaluation feeds the upper and lower budget readers; this adds no resource
+semantics.
 -/
 namespace FormalRV.QParamSpecSys.ParametricResourceSpec
 open FormalRV.QEC.Parametric FormalRV.QParamSys.Parser

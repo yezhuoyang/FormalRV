@@ -3,12 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Ou
 /-!
 # Cleared ANF product wires in the A2 third-step output
 
-Every ANF product wire is cleared before the selected third-step output. `retained_products` proves this for a
-generic placement of the product block, and `output_products` instantiates it at the step layout `StepLayout`.
+Every ANF product wire is cleared before the selected third-step output. `retained_products` proves
+this for a generic placement of the product block, and `output_products` instantiates it at the step
+layout `StepLayout`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2OutputProducts
 
@@ -61,7 +61,8 @@ theorem output_products (v : String → Nat) (aenv : ArrEnv) (h : StepLayout v)
   simp only [HoareModAddBackFamily.label, HoareLoop3A2Parameters.persistent v h,
     HoareConstAddCoherent.labIn, true_and, Nat.add_sub_cancel]
   simp only [show v "ppBase" + i ≠ v "rslot" by omega, ite_false]
-  rw [ite_eq_right (by omega), ite_eq_right (by unfold ModAddBackRow.flagW; omega), ite_eq_right (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by unfold ModAddBackRow.flagW; omega),
+    ite_eq_right (by omega)]
   rw [testBit_bitWord _ _ _ (by omega), core_eq]
   apply retained_products (2 * v "w3") (v "ell") (v "helpBase") (v "addrBase")
     (v "ppBase") (v "tOff") ad (arrAt aenv "Tanf") (copied v f)

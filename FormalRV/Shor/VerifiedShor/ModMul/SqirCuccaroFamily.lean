@@ -79,9 +79,10 @@ theorem correct_general_via_interface
 
 /-! ## Controlled modular addition layer
 
-`ControlledModAddImpl` (`FormalRV/Shor/VerifiedShor/ModMul/ControlledModAddLayout.lean`) is the reusable contract below
-`VerifiedModMulFamily` for the controlled-modular-add primitive; its SQIR/Cuccaro instance is
-`sqirCuccaroImpl`, built from `sqir_style_controlledModAddConst_gate_clean`.
+`ControlledModAddImpl` (`FormalRV/Shor/VerifiedShor/ModMul/ControlledModAddLayout.lean`) is the
+reusable contract below `VerifiedModMulFamily` for the controlled-modular-add primitive; its
+SQIR/Cuccaro instance is `sqirCuccaroImpl`, built from
+`sqir_style_controlledModAddConst_gate_clean`.
 
 The interface is Cuccaro-layout-specific: it exposes the `cuccaro_target_val` /
 `cuccaro_read_val` decoders and the hard-coded positions `1` (flag) / `2 + 2*bits` (top carry).

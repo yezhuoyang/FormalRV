@@ -4,10 +4,10 @@ import FormalRV.QParamSpecSys.CallExecution.CallMixedExecution
 # Assembly of mixed ordering proofs from admission certificates
 
 This module assembles mixed ordering proofs from the certificates kept by source admission. `Item`,
-`Event`, `schedule` and `select` order the events, `build` produces a `Built` plan, and `assembleSource`
-with `source_execution` applies it to an admitted source. The builder checks reservation transitions
-and local instruction order. It never executes the global physical ledger: `Plan.from_initial`
-constructs that run from the resulting proof (`Built.from_initial`).
+`Event`, `schedule` and `select` order the events, `build` produces a `Built` plan, and
+`assembleSource` with `source_execution` applies it to an admitted source. The builder checks
+reservation transitions and local instruction order. It never executes the global physical ledger:
+`Plan.from_initial` constructs that run from the resulting proof (`Built.from_initial`).
 -/
 namespace FormalRV.QParamSpecSys.CallPlanAssembly
 open FormalRV.System.SysProg CallMixedExecution SourceServices Materialize
@@ -31,7 +31,8 @@ def entryItem {timing : SysParams} {globals : Bindings} {fields : List (String �
     {extra : MachineContract.Axis → SysOp → Nat}
     {group : GadgetServices.CertifiedGroup timing (envOf globals) extra}
     {action : CallMemory.Action}
-    (entry : EntryEvidence timing globals fields extra group action) : Item timing (envOf globals) := by
+    (entry : EntryEvidence timing globals fields extra group action) :
+    Item timing (envOf globals) := by
   cases entry with
   | primitive op actual => exact .primitive op
   | call name actions storage memory bound =>
@@ -106,7 +107,7 @@ theorem itemEvents_exact {timing : SysParams} {env : String → Nat}
   cases item with
   | primitive op => exact List.Perm.refl _
   | call contract =>
-    simpa [itemEvents, Event.ops, Item.ops, List.flatMap_map] using!
+    simpa [itemEvents, Event.ops, Item.ops, List.flatMap_map] using
       CallLifetimeContract.ordered_perm env contract.ops
 
 theorem unsorted_exact {timing : SysParams} {env : String → Nat}
@@ -115,7 +116,7 @@ theorem unsorted_exact {timing : SysParams} {env : String → Nat}
   induction items generalizing id with
   | nil => exact .refl _
   | cons item rest ih =>
-    simpa only [unsorted, List.flatMap_append, List.flatMap_cons] using!
+    simpa only [unsorted, List.flatMap_append, List.flatMap_cons] using
       (itemEvents_exact id item).append (ih (id + 1))
 
 theorem schedule_exact {timing : SysParams} {env : String → Nat}
@@ -208,7 +209,8 @@ def build (timing : SysParams) (env : String → Nat) (limit : Nat) :
       let found ← select id active
       let cursor := found.cursor
       if finished : cursor.todo = [] then
-        match accepted : CallMemory.step timing env before (.leave cursor.id cursor.contract.summary) with
+        match accepted : CallMemory.step timing env before
+          (.leave cursor.id cursor.contract.summary) with
         | none => none
         | some middle => do
           let result ← build timing env limit events (found.front ++ found.rest) middle clock

@@ -38,7 +38,6 @@ first lookup's words, and the point additions' runs on words by the reference in
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
 
 namespace FormalRV.Audit.IonQ.Driver
 

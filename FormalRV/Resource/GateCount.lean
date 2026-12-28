@@ -3,8 +3,8 @@ import FormalRV.Core.Gate
 /-!
 # Resource counters for the reversible `Gate` IR
 
-This module defines independent resource counters for the reversible `Gate` IR as recursive walks over
-the syntax, importing only the IR: `countT`, `countCNOT`, `countToffoli`, `countX`, `countI`,
+This module defines independent resource counters for the reversible `Gate` IR as recursive walks
+over the syntax, importing only the IR: `countT`, `countCNOT`, `countToffoli`, `countX`, `countI`,
 `gateCount`, `depth` and `width`. It proves that they distribute over `seq` (`countT_seq` and the
 others), agree with the older `Core.Gate` counters (`countT_eq_tcount`, `gateCount_eq_gcount`,
 `depth_eq_gateDepth`), and that the T-count is 7 per Toffoli (`countT_eq_seven_countToffoli`).
@@ -89,7 +89,8 @@ def width : Gate → Nat
 
 @[simp] theorem countT_seq (a b : Gate) : countT (.seq a b) = countT a + countT b := rfl
 @[simp] theorem countCNOT_seq (a b : Gate) : countCNOT (.seq a b) = countCNOT a + countCNOT b := rfl
-@[simp] theorem countToffoli_seq (a b : Gate) : countToffoli (.seq a b) = countToffoli a + countToffoli b := rfl
+@[simp] theorem countToffoli_seq (a b : Gate) :
+    countToffoli (.seq a b) = countToffoli a + countToffoli b := rfl
 @[simp] theorem countX_seq (a b : Gate) : countX (.seq a b) = countX a + countX b := rfl
 @[simp] theorem countI_seq (a b : Gate) : countI (.seq a b) = countI a + countI b := rfl
 @[simp] theorem gateCount_seq (a b : Gate) : gateCount (.seq a b) = gateCount a + gateCount b := rfl
@@ -139,7 +140,8 @@ example : countT (.CCX 0 1 2) = 7 := by decide
 example : countCNOT (.seq (.CX 0 1) (.CX 1 2)) = 2 := by decide
 example : countToffoli (.seq (.CCX 0 1 2) (.CCX 1 2 3)) = 2 := by decide
 example : gateCount (.seq (.X 0) (.CCX 0 1 2)) = 2 := by decide
-example : countT (.seq (.CCX 0 1 2) (.CCX 0 1 2)) = 7 * countToffoli (.seq (.CCX 0 1 2) (.CCX 0 1 2)) :=
+example : countT (.seq (.CCX 0 1 2) (.CCX 0 1 2)) =
+    7 * countToffoli (.seq (.CCX 0 1 2) (.CCX 0 1 2)) :=
   countT_eq_seven_countToffoli _
 example : width (.CCX 0 1 2) = 3 := by decide          -- Space: 3 qubits
 example : width (.seq (.X 0) (.CX 1 2)) = 3 := by decide

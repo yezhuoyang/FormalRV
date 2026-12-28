@@ -8,15 +8,14 @@ This module proves the parsed swap rows by consuming all three parsed cascade co
 intermediate coherent states and unchanged amplitudes explicit. It parses `gidneySwapRow` from the
 Gidney2025 program and proves `geometry_of_requires` (the parent `requires` gives every child's
 cross-index separation, at arbitrary strides); `block_of_chain` interprets the source only after the
-coherent child chain has been supplied. `gidney_lower` identifies the real parent body with the sequence
-whose intermediate states `chain` proves, and `gidney_source_coverage` covers this two-gadget source
-subgraph and no other reachable gadget. The Gidney2025 `accYSwapG` row is the full-register spectator
-row; its proof from the three cascade rows and its caller readings are in `HoareSwapFullRow`.
+coherent child chain has been supplied. `gidney_lower` identifies the real parent body with the
+sequence whose intermediate states `chain` proves, and `gidney_source_coverage` covers this
+two-gadget source subgraph and no other reachable gadget. The Gidney2025 `accYSwapG` row is the
+full-register spectator row; its proof from the three cascade rows and its caller readings are in
+`HoareSwapFullRow`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.HoareSwapContracts
 
@@ -118,14 +117,14 @@ theorem family_rest (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
     constructor
     · rintro ⟨z, _, hz⟩
       simpa only [Writer.wires, (band_values de F c v h z).1,
-        (band_values de F c v h z).2, Gidney2025.HoareCascadeFamily.wires, forward] using! hz
+        (band_values de F c v h z).2, Gidney2025.HoareCascadeFamily.wires, forward] using hz
     · intro hq
       refine ⟨0, ?_, ?_⟩
       · simp only [bound_value, toN_natCast, List.bind_eq_flatMap, List.pure_def,
           List.mem_flatMap, List.mem_range, List.mem_singleton]
         exact ⟨0, Nat.two_pow_pos _, by simp⟩
       · simpa only [Writer.wires, (band_values de F c v h 0).1,
-          (band_values de F c v h 0).2, Gidney2025.HoareCascadeFamily.wires, forward] using! hq
+          (band_values de F c v h 0).2, Gidney2025.HoareCascadeFamily.wires, forward] using hq
   unfold restWires
   apply List.filter_congr
   intro q hq

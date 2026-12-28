@@ -7,9 +7,10 @@ import FormalRV.Descent.Passes.Ground.GroundAdmit
 # `Gidney2025.qppm` means `Gidney2025.prog`
 
 The pass chain's endpoint under the Clifford+T policy, with `S-ACCX` and `S-ACCX-OPEN`
-(`ground_endpoint_ct_with false .autoOpen`), composed with the pins (`ArtifactIsTheCompilation`).  At every parameter point where the source is admitted, the
-artifact on disk, read by `groundDenote`, is an observable capsule of the source program's
-channel within `2·10⁻⁹` per synthesis request, up to junk on fresh resources.
+(`ground_endpoint_ct_with false .autoOpen`), composed with the pins (`ArtifactIsTheCompilation`).
+At every parameter point where the source is admitted, the artifact on disk, read by `groundDenote`,
+is an observable capsule of the source program's channel within `2·10⁻⁹` per synthesis request, up
+to junk on fresh resources.
 
 Six of the library's gadgets read program parameters as globals.  The chain's library condition
 `GadgetsOK` asks that no caller binds, as a formal, a name its callees read as a global
@@ -22,7 +23,6 @@ turn it into a statement about the specification is open in this audit (see the 
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Gidney2025.Compilation
 

@@ -9,8 +9,6 @@ namespace FormalRV.CompilerExportTests.ScopedLoopParents
 open FormalRV.Compile FormalRV.QParamQEC.Syntax
 open TranslationValidation
 open ScopedLoopParentsFixture (source target)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
 
 def body : Prog := match (target.body.spine[2]? : Option Prog) with
   | some (.forRange _ _ _ inside) => inside

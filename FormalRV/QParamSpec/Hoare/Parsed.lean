@@ -62,13 +62,13 @@ theorem preparedAt_iff_runPost (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : C
       · intro h
         have hp := h (PreparedState de fuel c dim pre) ⟨pre, ha, rfl⟩
         cases he : b.ensures <;>
-          simpa [postHolds, runPost, ha, he, PreparedState] using! hp
+          simpa [postHolds, runPost, ha, he, PreparedState] using hp
       · intro h ρ hp
         obtain ⟨pre', hpre', rfl⟩ := hp
         have heq : pre' = pre := Option.some.inj (hpre'.symm.trans ha)
         subst pre'
         cases he : b.ensures <;>
-          simpa [postHolds, runPost, ha, he, PreparedState] using! h
+          simpa [postHolds, runPost, ha, he, PreparedState] using h
 
 /-- Existing prepared rows enter the new calculus without being strengthened silently. -/
 theorem preparedAt_of_specTriple (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
@@ -97,6 +97,6 @@ theorem preparedAt_of_blockAt (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ct
     (h : BlockAt b de fuel c dim C) : PreparedAt b de fuel c dim C := by
   rintro ρ ⟨pre, ha, rfl⟩
   have hp := h _ (hinit pre ha)
-  cases he : b.ensures <;> simpa [AssertionHolds, postHolds, ha, he] using! hp
+  cases he : b.ensures <;> simpa [AssertionHolds, postHolds, ha, he] using hp
 
 end FormalRV.QParamSpec.Hoare

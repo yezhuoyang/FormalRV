@@ -7,7 +7,8 @@ This module checks the extraction `site` of the actual native nested T/Y+/CCZ ou
 `EmittedExtraction.siteCheck`: the site is `accepted` and its parent count is `nested_parent_count`,
 while mutations are refused (`missing_parents`, `missing_workspace`, `short_workspace`,
 `reversed_workspace`, `short_records`, `wrong_rounds`, `wrong_operand_count`, `colliding_scopes`).
-These mutations are negative controls, not claims that the current compiler emits the mutated programs.
+These mutations are negative controls, not claims that the current compiler emits the mutated
+programs.
 -/
 
 namespace FormalRV.Examples.EmittedExtraction.Audit

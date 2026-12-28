@@ -5,15 +5,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Core.WordContract
 /-!
 # Full-state row of the `hadamards` leaf: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.Hadamards` that read no
-program: `fullKet2Body`, `fullKet2_toVec`, `fullKet2_wires`, `had_pairAction`, `hadBinds`. Beverland2022,
-CainXu2026, GidneyEkera2021, Jacinto2026 and Zhou2025 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.Hadamards` that
+read no program: `fullKet2Body`, `fullKet2_toVec`, `fullKet2_wires`, `had_pairAction`, `hadBinds`.
+Beverland2022, CainXu2026, GidneyEkera2021, Jacinto2026 and Zhou2025 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.Hadamards` keeps the rows that read
 `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The `hadamards` leaf under its full-state row: a uniform superposition output
 

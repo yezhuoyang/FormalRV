@@ -3,10 +3,10 @@ import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringResources
 /-!
 # Standalone QEC file from the local walk
 
-This module builds a standalone QEC file from the local reference walk (`Result.file`), including explicit
-code, merged declarations (`Result.declarations`), family declarations and generated allocation capacities
-(`classicalCapacity`). `InputHeader` states the source header conditions, and `generated_header` proves that
-the generated header agrees with them.
+This module builds a standalone QEC file from the local reference walk (`Result.file`), including
+explicit code, merged declarations (`Result.declarations`), family declarations and generated
+allocation capacities (`classicalCapacity`). `InputHeader` states the source header conditions, and
+`generated_header` proves that the generated header agrees with them.
 -/
 
 namespace FormalRV.Compile.LocalLowering
@@ -97,7 +97,7 @@ theorem generated_header (cfg : Config) (source : SourceFile) (env : Environment
   have selected := input.selected
   cases hc : source.codeDecl with
   | none =>
-      have empty : source.codes = [] := by simpa [CodeSelected, hc] using! selected
+      have empty : source.codes = [] := by simpa [CodeSelected, hc] using selected
       simp [validateHeader, Result.file, input.names, input.noGadgets, parameters,
         bne, hnB, hkB, hdB, hc, empty, body, size, indexed, blocks, Environment.eval, nexpr_eval,
         input.dataFamily, input.ancillaFamily, Except.bind, Bind.bind, Except.pure, Pure.pure]
@@ -106,7 +106,7 @@ theorem generated_header (cfg : Config) (source : SourceFile) (env : Environment
       rcases choice with ⟨name, distance⟩
       by_cases empty : source.codes.isEmpty = true
       · have selection : codeSelectionMatches name distance cfg.code = true := by
-          simpa [CodeSelected, hc, empty] using! selected
+          simpa [CodeSelected, hc, empty] using selected
         simp [validateHeader, Result.file, input.names, input.noGadgets, parameters,
           bne, hnB, hkB, hdB, hc, empty, selection, body, size, indexed,
           blocks, Environment.eval, nexpr_eval,
@@ -114,7 +114,7 @@ theorem generated_header (cfg : Config) (source : SourceFile) (env : Environment
         rfl
       · have selection : source.codes = [cfg.code] ∧
             normalizeCodeName cfg.code.name = normalizeCodeName name ∧ cfg.code.d = distance := by
-          simpa [CodeSelected, hc, empty] using! selected
+          simpa [CodeSelected, hc, empty] using selected
         rcases selection with ⟨declared, names, rfl⟩
         simp [validateHeader, Result.file, input.names, input.noGadgets, parameters,
           bne, hnB, hkB, hdB, hc, declared, names, body, size, indexed, blocks,

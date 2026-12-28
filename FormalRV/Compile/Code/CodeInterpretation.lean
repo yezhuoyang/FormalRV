@@ -6,19 +6,20 @@ import FormalRV.PauliRotation.Semantics.Core
 # Signed Pauli interpretation of a QEC code declaration
 
 This module interprets the actual QEC code declaration's signed rows as signed Pauli operators
-(`signedCodeOper`, `interpretCode`): the row's sign becomes the operator's phase and each written letter its
-site. Duplicate and out-of-range supports are rejected. Selected logical indices are not replaced by
-logical zero (`selectedLogical`). Logical Y is `i X̄ Z̄` (`logicalY`), with multiplication phases retained at
-overlaps. A declared `logX`/`logZ` row is read as written, since a general code's representative need not be
-a uniform X or Z word, and only the symplectic table decides whether it is a basis.
+(`signedCodeOper`, `interpretCode`): the row's sign becomes the operator's phase and each written
+letter its site. Duplicate and out-of-range supports are rejected. Selected logical indices are not
+replaced by logical zero (`selectedLogical`). Logical Y is `i X̄ Z̄` (`logicalY`), with
+multiplication phases retained at overlaps. A declared `logX`/`logZ` row is read as written, since a
+general code's representative need not be a uniform X or Z word, and only the symplectic table
+decides whether it is a basis.
 
-The checker `checkCode` certifies widths, commuting stabilizers, centralizing logical representatives and
-their complete logical X/Z symplectic commutation table (`checkCode_sound`, `checkCode_basis`,
-`checked_symplectic`, `checked_logical`, `checked_merged_valid`). It does not certify stabilizer rank,
-distance, completeness of the logical basis, or a nonzero codespace. Examples check the Steane, LP2,
-five-qubit and `yyCode` declarations and refuse malformed ones. The matrix adapter at the end
-(`matrixCodeOper`, `logicalMatrix`, `resolvedParents`) reads the same integer supports and accepts an
-explicit virtual-wire placement, without geometric assumptions.
+The checker `checkCode` certifies widths, commuting stabilizers, centralizing logical
+representatives and their complete logical X/Z symplectic commutation table (`checkCode_sound`,
+`checkCode_basis`, `checked_symplectic`, `checked_logical`, `checked_merged_valid`). It does not
+certify stabilizer rank, distance, completeness of the logical basis, or a nonzero codespace.
+Examples check the Steane, LP2, five-qubit and `yyCode` declarations and refuse malformed ones. The
+matrix adapter at the end (`matrixCodeOper`, `logicalMatrix`, `resolvedParents`) reads the same
+integer supports and accepts an explicit virtual-wire placement, without geometric assumptions.
 -/
 
 namespace FormalRV.Compile.CodeInterpretation
@@ -64,7 +65,7 @@ theorem signedCodeOper_support (n : Nat) (op : CodeOper) (p : PauliString)
     (h : signedCodeOper n op = some p) : op.support.Nodup ∧ ∀ i ∈ op.support, i < n := by
   unfold signedCodeOper at h
   split at h
-  next hv => simpa [supportValid, Bool.and_eq_true, List.all_eq_true] using! hv
+  next hv => simpa [supportValid, Bool.and_eq_true, List.all_eq_true] using hv
   · cases h
 
 def interpretCode (code : CodeBlock) : Option StabilizerCode :=
@@ -129,8 +130,8 @@ def checkCode (code : CodeBlock) : Bool :=
   match interpretCode code with
   | none => false
   | some c => c.valid && decide (code.logX.length = code.k ∧ code.logZ.length = code.k) &&
-      (List.range code.k).all (fun i ↦ [.x, .y, .z].all (fun kind ↦ logicalValid code c.checks kind i)) &&
-      logicalBasisValid code
+      (List.range code.k).all (fun i ↦ [.x, .y, .z].all
+      (fun kind ↦ logicalValid code c.checks kind i)) && logicalBasisValid code
 
 theorem checkCode_sound (code : CodeBlock) (h : checkCode code = true) :
     ∃ c, interpretCode code = some c ∧ c.valid = true ∧
@@ -167,7 +168,7 @@ theorem checked_symplectic (code : CodeBlock) (h : checkCode code = true)
     xi.commutes xj = true ∧ zi.commutes zj = true ∧
       xi.commutes zj = decide (i ≠ j) ∧ zi.commutes xj = decide (i ≠ j) := by
   have hp := (checkCode_basis code h).2.2 i hi j hj
-  simpa [logicalPairValid, hxi, hzi, hxj, hzj, Bool.and_eq_true, and_assoc] using! hp
+  simpa [logicalPairValid, hxi, hzi, hxj, hzj, Bool.and_eq_true, and_assoc] using hp
 
 theorem checked_logical (code : CodeBlock) (h : checkCode code = true)
     (c : StabilizerCode) (hc : interpretCode code = some c) (kind : PKind) (i : Nat)
@@ -179,7 +180,7 @@ theorem checked_logical (code : CodeBlock) (h : checkCode code = true)
   have hlogical := hl i hi kind
   have hl' : (p.ops.length = code.n ∧ (p.phase = .plus ∨ p.phase = .minus)) ∧
       ∀ s ∈ c.checks, p.commutes s = true := by
-    simpa [logicalValid, hp, Bool.and_eq_true, List.all_eq_true] using! hlogical
+    simpa [logicalValid, hp, Bool.and_eq_true, List.all_eq_true] using hlogical
   exact ⟨hv, hl'.1.1, hl'.2⟩
 
 theorem checked_logical_real (code : CodeBlock) (h : checkCode code = true)

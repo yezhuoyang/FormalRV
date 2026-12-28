@@ -7,20 +7,20 @@ import FormalRV.QParamSpecSys.Execution.Lifetimes
 This module validates actual physical system extraction blocks against the existing CSS circuit.
 `tokenOf` retains the physical preparation, ordered CNOT operands, measurement basis, and syndrome
 destination of every input instruction, and refuses unsupported opcodes and side effects
-(`noSideEffects`, `resultAt`). Candidate parsing is followed by an independent exact token-spine check
-in `decodeRound`, so no instruction can disappear through successful recognition (`tokenize_forall₂`,
-`decodeRound_tokens`, `decodeRound_exact_ops`). `checkRound` then compares the independently decoded
-round to the code's existing `CSSCode.extractionRound` (`checked_round_eq`, `checked_round_exact_ops`)
-and reuses its established per-check Heisenberg theorem.
+(`noSideEffects`, `resultAt`). Candidate parsing is followed by an independent exact token-spine
+check in `decodeRound`, so no instruction can disappear through successful recognition
+(`tokenize_forall₂`, `decodeRound_tokens`, `decodeRound_exact_ops`). `checkRound` then compares the
+independently decoded round to the code's existing `CSSCode.extractionRound` (`checked_round_eq`,
+`checked_round_exact_ops`) and reuses its established per-check Heisenberg theorem.
 
 ## Normalization contract and scope
 
-A fresh `requestAncilla` resets its carrier to |0>, and an immediately following H prepares |+>. Route
-and release services preserve the data's quantum state. This file checks that the actual instruction
-list has precisely those shapes; it does not introduce or prove a system-level density-matrix semantics
-for these service contracts. Timing, ownership and readiness must be supplied by the resource
-certificate for the same trace. The result is a list of per-check observables, not a full-round channel
-theorem, decoder correctness, or fault tolerance.
+A fresh `requestAncilla` resets its carrier to |0>, and an immediately following H prepares |+>.
+Route and release services preserve the data's quantum state. This file checks that the actual
+instruction list has precisely those shapes; it does not introduce or prove a system-level
+density-matrix semantics for these service contracts. Timing, ownership and readiness must be
+supplied by the resource certificate for the same trace. The result is a list of per-check
+observables, not a full-round channel theorem, decoder correctness, or fault tolerance.
 
 The supported `Placement` is one physical data-register block plus syndrome ancillas in the distinct
 ancilla register. Register-role reconstruction through retained calls is outside this boundary.
@@ -205,7 +205,7 @@ theorem decodeRound_tokens {env : String → Nat} {width : Nat} {placement : Pla
   split at h
   next exactSpine =>
     cases Option.some.inj h
-    simpa only [exactSpine] using! htokens
+    simpa only [exactSpine] using htokens
   · contradiction
 
 /-- Exact source-operation coverage includes every allocation, route, measurement and release. -/
@@ -221,7 +221,7 @@ theorem checked_round_eq {code : FormalRV.QEC.CSSCode} {env : String → Nat}
   cases hd : decodeRound env code.n placement ops with
   | none => simp [checkRound, hd] at h
   | some round =>
-      have hr : round = code.extractionRound := by simpa [checkRound, hd] using! h
+      have hr : round = code.extractionRound := by simpa [checkRound, hd] using h
       simp only [hr]
 
 theorem checked_round_exact_ops {code : FormalRV.QEC.CSSCode} {env : String → Nat}

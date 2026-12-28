@@ -5,10 +5,10 @@ import FormalRV.Compile.Lowering.Scoped.ScopedEnvironment
 /-!
 # Exact active-port histories through parameter choices
 
-This module extends `ScopedPortHistory` to parameter choices. The unselected arm retains barriers but
-contributes no preparations (`weaken`, `empty`, `choice_left`, `choice_right`), environment transport
-preserves the histories (`transport`), and sparse refinement preserves active maps and producer families
-(`Branches.trans`, `Branches.below`).
+This module extends `ScopedPortHistory` to parameter choices. The unselected arm retains barriers
+but contributes no preparations (`weaken`, `empty`, `choice_left`, `choice_right`), environment
+transport preserves the histories (`transport`), and sparse refinement preserves active maps and
+producer families (`Branches.trans`, `Branches.below`).
 -/
 
 namespace FormalRV.Compile.ScopedPortHistory

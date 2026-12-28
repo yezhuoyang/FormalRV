@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4StepOutput
 /-!
 # Both phaseup grids on the fourth step's thirteenth-stage labels
 
-This module applies both phaseup grids on the step's thirteenth-stage labels, whose records are fixed:
-`phaseA_step` and `phaseB_step` multiply each member's amplitude by the grid's masked-phase signs over the
-records that read `1`. It contains no proof that uses callee-body locality, and none of the claims that
-depended on such proofs; it does not prove the whole-parent composition.
+This module applies both phaseup grids on the step's thirteenth-stage labels, whose records are
+fixed: `phaseA_step` and `phaseB_step` multiply each member's amplitude by the grid's masked-phase
+signs over the records that read `1`. It contains no proof that uses callee-body locality, and none
+of the claims that depended on such proofs; it does not prove the whole-parent composition.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4TailRows
 

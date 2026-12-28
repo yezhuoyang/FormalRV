@@ -17,26 +17,25 @@ import FormalRV.QParamSpec.Hoare.PairSupport
 # Pieces of the `tailAfterPrimes` row: lowering, requirements and window cells
 
 This module supplies the pieces of Gidney2025's `tailAfterPrimes` row. It pins the parsed body
-(`tail_defines`), lowers the first loop, the dlog readout loop and one window (`call_lower`), decodes the
-row's `requires` and table law (`loop1_requires`, `tail_table`), and composes each window's seven
-statements as cells triples (`mz_step`, `copy_core`). The writers `tailInput` and `tailOutput` describe
-one basis member for the cell lemmas `input_cells` and `output_cells`; the spectator-framed coherent row
-itself is proved in `TailFramedRow`.
+(`tail_defines`), lowers the first loop, the dlog readout loop and one window (`call_lower`),
+decodes the row's `requires` and table law (`loop1_requires`, `tail_table`), and composes each
+window's seven statements as cells triples (`mz_step`, `copy_core`). The writers `tailInput` and
+`tailOutput` describe one basis member for the cell lemmas `input_cells` and `output_cells`; the
+spectator-framed coherent row itself is proved in `TailFramedRow`.
 
 ## The unit
 
-The unit runs the first loop once more at `tOff = P·primeStride` (its `gLoop1` callee row, consumed as a
-cells triple with the tail's record bands riding), measures and resets the dlog rail (the inlined
-`mzDescending` body), and then, window by window, copies the exponent window into the address band,
-builds both power products, applies the record-conditioned phase flips (diagonal, so invisible to the
-basis cells), releases both products into fresh records, and uncopies. Everything after the first loop
-is a basis-cell composition (`Triple.seq`, `Triple.range`) of the callee rows' cell readings; the record
-bands are pinned `|0⟩` in the row's `assumes` and consumed in address order.
+The unit runs the first loop once more at `tOff = P·primeStride` (its `gLoop1` callee row, consumed
+as a cells triple with the tail's record bands riding), measures and resets the dlog rail (the
+inlined `mzDescending` body), and then, window by window, copies the exponent window into the
+address band, builds both power products, applies the record-conditioned phase flips (diagonal, so
+invisible to the basis cells), releases both products into fresh records, and uncopies. Everything
+after the first loop is a basis-cell composition (`Triple.seq`, `Triple.range`) of the callee rows'
+cell readings; the record bands are pinned `|0⟩` in the row's `assumes` and consumed in address
+order.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareTailRow
 
@@ -65,7 +64,7 @@ theorem loopValues_tOff (v : String → Nat) : loopValues v "tOff" = v "P" * v "
 
 theorem loopValues_ne (v : String → Nat) (s : String) (h : s ≠ "tOff") :
     loopValues v s = v s := by
-  simp [loopValues, h]
+  simp [loopValues]
 
 /-- one release trip's record width: both halves of the power-product release -/
 def relStride (v : String → Nat) : Nat :=
@@ -186,13 +185,13 @@ theorem copy_substE_values (v : String → Nat) (j : Nat) (env : VarEnv) (aenv :
 /-- the loop's substitution has no entry for a loop variable, so the body filters are inert -/
 theorem loopSubst_filter_b (v : String → Nat) :
     (loopSubst v).filter (fun p ↦ p.1 != "b") = loopSubst v := by
-  first | rfl | simp [loopSubst, loopParams]
+  rfl
 theorem loopSubst_filter_S (v : String → Nat) :
     (loopSubst v).filter (fun p ↦ p.1 != "S") = loopSubst v := by
-  first | rfl | simp [loopSubst, loopParams]
+  rfl
 theorem loopSubst_filter_jOut (v : String → Nat) :
     (loopSubst v).filter (fun p ↦ p.1 != "jOut") = loopSubst v := by
-  first | rfl | simp [loopSubst, loopParams]
+  rfl
 
 /-- one substituted `Z` cell of the vent -/
 theorem zcell_substE_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv)
@@ -262,7 +261,7 @@ theorem vent_substE_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEn
     simp [HoareLoop1Lowering.mxRecE, HoareLoop1Lowering.recE, HoareLoop1Lowering.strideE,
       FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams, HoareLoop1Lowering.mxBase,
       HoareLoop1AdderContract.recordBase, recordStride]
-    all_goals omega
+    omega
   rw [elab_cif, hrec, show (GExpr.lit 0).eval (("j", j) :: env) aenv + b = b by simp [nexpr_eval]]
   refine toBaseCom_cif aenv (v "dim") _ _ _ _ ?_
   rw [elab_forRange]
@@ -272,9 +271,11 @@ theorem vent_substE_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEn
     simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams]
   rw [hcnt2, HoareLoop1Lowering.zRow, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv (("j", j) :: env) 0 _ _ (2 ^ v "w1") (fun S _ ↦ ?_)
-  exact zcell_substE_lower G v j aenv _ _ b S (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst,
+  exact zcell_substE_lower G v j aenv _ _ b S
+    (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst,
     loopParams]) (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
-    (by simp [HoareLoop1Lowering.cubeE, FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
+    (by simp [HoareLoop1Lowering.cubeE, FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst,
+      loopParams])
     (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
 
 theorem iteration_instantiated_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv)
@@ -301,7 +302,8 @@ theorem iteration_instantiated_lower (G : Nat) (v : String → Nat) (j : Nat) (a
       [(GExpr.var "w1").subst (loopSubst v), (GExpr.var "addrBase").subst (loopSubst v),
         (GExpr.var "ppBase").subst (loopSubst v)] .idM)).toBaseCom _ _ _ _ = _
     exact HoareLoop1Lowering.pp_call_lower (G + 17) (v "dim") aenv _ _ _ _ (v "w1")
-      (v "addrBase") (v "ppBase") (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
+      (v "addrBase") (v "ppBase")
+      (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
       (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
       (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
   rw [elab_seq]
@@ -317,11 +319,11 @@ theorem iteration_instantiated_lower (G : Nat) (v : String → Nat) (j : Nat) (a
       (v "dlogBase") 3 (v "D") (G + 19) _ _ _ _ _ _ aenv (("j", j) :: env) (("j", j) :: env)
       (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
       (fun x ↦ by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
-      (fun x y ↦ by simp [HoareLoop1Lowering.cubeE, FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst,
-        loopParams])
+      (fun x y ↦ by simp [HoareLoop1Lowering.cubeE, FormalRV.Symbolic.NExpr.subst, nexpr_eval,
+        loopSubst, loopParams])
       (fun x y ↦ by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
       (fun x y ↦ by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
-      (fun x y ↦ by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
+      (fun x y ↦ by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval])
   rw [elab_seq]
   refine toBaseCom_seq_some aenv (v "dim") _ 0 _ _ _ _ ?_ ?_
   · -- the placed adder
@@ -333,9 +335,8 @@ theorem iteration_instantiated_lower (G : Nat) (v : String → Nat) (j : Nat) (a
     rw [hoff, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, Nat.zero_add]
     show (elabAt gGadgets aenv ((G + 1) + 20) _ _).toBaseCom _ _ _ _ = _
     apply HoareAddNoCarryPlacement.call_lower _ _ _ _ (G + 1) _ aenv _
-    simp [HoareLoop1AdderContract.adderArgs, FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams,
-      HoareLoop1AdderContract.recordBase, recordStride]
-    all_goals omega
+    simp [HoareLoop1AdderContract.adderArgs, FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst,
+      loopParams, HoareLoop1AdderContract.recordBase, recordStride]
   rw [elab_seq]
   refine toBaseCom_seq_some aenv (v "dim") _ 0 _ _ _ _ ?_ ?_
   · -- the X-readout
@@ -344,12 +345,12 @@ theorem iteration_instantiated_lower (G : Nat) (v : String → Nat) (j : Nat) (a
       some (HoareReadoutContracts.mxChain (v "dim") (v "dlogBase") 3
         (HoareLoop1Lowering.mxBase v j) (v "D"))
     apply HoareLoop1ReadoutContract.call_lower _ _ _ _ _ (G + 15) _ aenv _
-    simp [HoareLoop1ReadoutContract.readoutArgs, HoareLoop1AdderContract.adderArgs, FormalRV.Symbolic.NExpr.subst,
-      nexpr_eval, loopSubst, loopParams, HoareLoop1Lowering.mxBase,
+    simp [HoareLoop1ReadoutContract.readoutArgs, HoareLoop1AdderContract.adderArgs,
+      FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams, HoareLoop1Lowering.mxBase,
       HoareLoop1AdderContract.recordBase, recordStride]
-    all_goals generalize (2 : Nat) ^ v "w1" = P2 at hp ⊢
-    all_goals generalize j * (P2 - v "w1" + 2 * v "D" - 2) = B
-    all_goals omega
+    generalize (2 : Nat) ^ v "w1" = P2 at hp ⊢
+    generalize j * (P2 - v "w1" + 2 * v "D" - 2) = B
+    omega
   rw [elab_seq]
   refine toBaseCom_seq_some aenv (v "dim") _ 0 _ _ _ _ (vent_substE_lower (G + 15) v j aenv env hD)
     ?_
@@ -371,7 +372,7 @@ theorem iteration_instantiated_lower (G : Nat) (v : String → Nat) (j : Nat) (a
     simp [HoareLoop1Lowering.relRecE, HoareLoop1Lowering.recE, HoareLoop1Lowering.strideE,
       FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams, HoareLoop1Lowering.relBase,
       HoareLoop1AdderContract.recordBase, recordStride]
-    all_goals omega
+    omega
   · rw [HoareLoop1CopyContract.parsed_uncopy]
     exact hcopy (G + 16)
 
@@ -426,7 +427,7 @@ theorem loop1_call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : V
 theorem eval_var_cons_ne (env : VarEnv) (aenv : ArrEnv) (name s : String) (x : Nat)
     (h : name ≠ s) :
     (GExpr.var name).eval ((s, x) :: env) aenv = (GExpr.var name).eval env aenv := by
-  simp [nexpr_eval, h, Ne.symm h]
+  simp [nexpr_eval, Ne.symm h]
 
 theorem eval_var_cons_self (env : VarEnv) (aenv : ArrEnv) (s : String) (x : Nat) :
     (GExpr.var s).eval ((s, x) :: env) aenv = x := by
@@ -464,7 +465,8 @@ def phaseMask (v : String → Nat) (tb : Nat → Nat) (j : Nat) : Nat → Nat �
 
 /-- window `j`'s phaseup grid over the `D` readout records -/
 noncomputable def phaseCom (v : String → Nat) (tb : Nat → Nat) (j : Nat) : BaseCom (v "dim") :=
-  FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom (v "dim") (phaseMask v tb j) (v "ppBase") (v "ppBase" + 2 ^ (v "w1" / 2))
+  FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom (v "dim") (phaseMask v tb j) (v "ppBase")
+    (v "ppBase" + 2 ^ (v "w1" / 2))
     (mzBase v) (v "D") (2 ^ (v "w1" / 2)) (2 ^ (v "w1" - v "w1" / 2))
 
 noncomputable def ppLow (v : String → Nat) : BaseCom (v "dim") :=
@@ -573,7 +575,8 @@ theorem window_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEn
   · -- the phaseup grid
     unfold phaseLoopAt
     rw [show G + 13 = (G + 8) + 5 from rfl]
-    refine FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom_lower gGadgets (v "dim") (G + 8) aenv env env _ _ _ _ _ _ _
+    refine FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom_lower gGadgets (v "dim") (G + 8) aenv
+      env env _ _ _ _ _ _ _
       (phaseMask v tb j) (v "ppBase") (v "ppBase" + 2 ^ (v "w1" / 2)) (mzBase v) (v "D")
       (2 ^ (v "w1" / 2)) (2 ^ (v "w1" - v "w1" / 2)) ?_ ?_ ?_ ?_ ?_ ?_ ?_ rfl <;>
       intros <;>
@@ -687,7 +690,8 @@ theorem width_value (f : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.look
     valN_sub _ _ _ _ _ _ 2 (evalF_add_nat _ _ _ _ _ _ _
       (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "w1") (evalF_lit_any _ _ _ _) (vv "w1"))
         (vv "w1") (by omega))
-      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv "D"))) (evalF_lit_any _ _ _ _) (by omega)
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv "D"))) (evalF_lit_any _ _ _ _)
+        (by omega)
   have hrel : SExpr.evalF gDefs f c (((((SExpr.lit 2).pow ((SExpr.var "w1").fdiv (SExpr.lit 2))).add
       ((SExpr.lit 2).pow ((SExpr.var "w1").sub ((SExpr.var "w1").fdiv (SExpr.lit 2))))).sub
         (SExpr.var "w1")).sub (SExpr.lit 2)) = (relStride v : ℂ) := by
@@ -700,8 +704,8 @@ theorem width_value (f : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.look
           (valN_sub _ _ _ _ _ _ _ (vv "w1") hd (Nat.div_le_self _ _)))) (vv "w1") (by omega))
       (evalF_lit_any _ _ _ _) (by omega)
   have := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-    (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1") hstride)) (vv "D"))
-    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1") hrel)
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1") hstride))
+    (vv "D")) (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1") hrel)
   unfold widthE tailWidth
   rw [this]
   congr 1
@@ -722,10 +726,12 @@ theorem layout_of_requires (f : Nat) (c : Ctx) (v : String → Nat)
     le_of_holds _ _ _ _ _ _ _ (vv "m") (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1") (vv "w1")) h5,
     lt_of_holds _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1") (vv "w1"))
       (evalF_add_nat _ _ _ _ _ _ _ (vv "m") (vv "w1")) h6,
-    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "expBase") (vv "m")) (vv "dlogBase") h7,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "expBase") (vv "m"))
+      (vv "dlogBase") h7,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase")
       (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (vv "D"))) (vv "addrBase") h8,
-    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (vv "w1")) (vv "ppBase") h9,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (vv "w1"))
+      (vv "ppBase") h9,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase")
       (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "w1"))) (vv "dim") h10,
     le_of_holds _ _ _ _ _ _ _ (width_value f c v hv hD) (vv "recTop") h11,
@@ -757,7 +763,7 @@ theorem tail_table (F : Nat) (c : Ctx) (v : String → Nat)
   let cc := (c.withVar "j" (j : ℂ)).withVar "addr" (addr : ℂ)
   have hvars (s : String) (hsj : s ≠ "j") (hsa : s ≠ "addr") :
       cc.lookupVar s = (v s : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hsj, Ne.symm hsa] using! hv s
+    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hsj, Ne.symm hsa] using hv s
   have vv (f : Nat) (s : String) (hsj : s ≠ "j") (hsa : s ≠ "addr") :=
     valN_var gDefs f cc s (v s) (hvars s hsj hsa)
   have vj (f : Nat) : SExpr.evalF gDefs f cc (.var "j") = (j : ℂ) := by
@@ -767,8 +773,8 @@ theorem tail_table (F : Nat) (c : Ctx) (v : String → Nat)
   have vo (f : Nat) : SExpr.evalF gDefs f cc tailOffset =
       ((v "P" * v "primeStride" + j * 2 ^ v "w1" : Nat) : ℂ) :=
     evalF_add_nat _ _ _ _ _ _ _
-      (evalF_mul_nat _ _ _ _ _ _ _ (vv f _ (by decide) (by decide)) (vv f _ (by decide) (by decide)))
-      (evalF_mul_nat _ _ _ _ _ _ _ (vj f)
+      (evalF_mul_nat _ _ _ _ _ _ _ (vv f _ (by decide) (by decide))
+      (vv f _ (by decide) (by decide))) (evalF_mul_nat _ _ _ _ _ _ _ (vj f)
         (valN_pow _ _ _ _ _ 2 (v "w1") (evalF_lit_any _ _ _ _) (vv f _ (by decide) (by decide))))
   have hs' := hs j (by
     rw [valN_toN (valN_var _ _ _ _ _ (hv "W1"))]
@@ -776,7 +782,7 @@ theorem tail_table (F : Nat) (c : Ctx) (v : String → Nat)
   have he := hs' addr (by
     rw [valN_toN (valN_pow gDefs (tailFuel F v) (c.withVar "j" (j : ℂ)) _ _ 2 (v "w1")
       (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (by
-        simpa [Ctx.withVar, Ctx.lookupVar] using! hv "w1")))]
+        simpa [Ctx.withVar, Ctx.lookupVar] using hv "w1")))]
     exact ha)
   simp only [SProp'.holds, CmpOp.rel] at he
   have hl := AnfFold.lookupVal_value_at tanf (v "w1") (v "D")
@@ -824,7 +830,7 @@ theorem calleeValues_lookup (c : Ctx) (v : String → Nat)
   by_cases ht : s = "tOff"
   · subst ht; simp [Ctx.withVar, Ctx.lookupVar, calleeValues]
   simpa [Ctx.withVar, Ctx.lookupVar, calleeValues, hx, hy, hi, ht, Ne.symm hx, Ne.symm hy,
-    Ne.symm hi, Ne.symm ht] using! hv s
+    Ne.symm hi, Ne.symm ht] using hv s
 
 theorem calleeValues_ne (v : String → Nat) (s : String) (h1 : s ≠ "tOff") (h2 : s ≠ "i") :
     calleeValues v s = v s := by
@@ -876,30 +882,37 @@ theorem loop1_requires_of_table (F : Nat) (c : Ctx) (v : String → Nat)
   · exact holds_lt _ _ _ _ _ _ _ (lit 0) (vv "w1" (by decide) (by decide))
       (by have := h.half_pos; omega)
   · exact holds_le _ _ _ _ _ _ _ (lit 2) (vv "D" (by decide) (by decide)) hD
-  · exact holds_le _ _ _ _ _ _ _ (vv "m" (by decide) (by decide)) (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1"
+  · exact holds_le _ _ _ _ _ _ _ (vv "m" (by decide) (by decide))
+      (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1"
       (by decide) (by decide)) (vv "w1" (by decide) (by decide))) h.covers
-  · exact holds_lt _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1" (by decide) (by decide)) (vv "w1"
+  · exact holds_lt _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1" (by decide) (by decide)) (vv "w1"
       (by decide) (by decide)))
-      (evalF_add_nat _ _ _ _ _ _ _ (vv "m" (by decide) (by decide)) (vv "w1" (by decide) (by decide)))
-          h.last_window
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "m" (by decide) (by decide))
+        (vv "w1" (by decide) (by decide))) h.last_window
   · exact holds_eq _ _ _ _ _ _ _ (vvs "tOff") (evalF_add_nat _ _ _ _ _ _ _
-      (evalF_mul_nat _ _ _ _ _ _ _ (vvs "i") (vv "primeStride" (by decide) (by decide))) (vv "offL1" (by
+      (evalF_mul_nat _ _ _ _ _ _ _ (vvs "i") (vv "primeStride" (by decide) (by decide)))
+      (vv "offL1" (by
           decide) (by decide)))
       (by rw [calleeValues_tOff, calleeValues_i]; have := h.off_zero; omega)
-  · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "expBase" (by decide) (by decide)) (vv
+  · exact holds_le _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "expBase" (by decide) (by decide)) (vv
       "m" (by decide) (by decide))) (vv "dlogBase" (by decide) (by decide))
       h.exp_dlog
-  · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase" (by decide) (by decide))
-      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (vv "D" (by decide) (by decide)))) (vv "addrBase" (by decide)
-          (by decide)) h.dlog_addr
-  · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase" (by decide) (by decide)) (vv
+  · exact holds_le _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase" (by decide) (by decide))
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (vv "D" (by decide) (by decide))))
+      (vv "addrBase" (by decide) (by decide)) h.dlog_addr
+  · exact holds_le _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase" (by decide) (by decide)) (vv
       "w1" (by decide) (by decide))) (vv "ppBase" (by decide) (by decide))
       h.addr_pp
   · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase" (by decide) (by decide))
       (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "w1" (by decide) (by decide)))) (vv "dim" (by decide) (by
           decide)) h.pp_dim
   · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "cb" (by decide) (by decide))
-      (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1" (by decide) (by decide)) hstride)) (vv "dim" (by decide) (by
+      (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1" (by decide) (by decide)) hstride))
+      (vv "dim" (by decide) (by
           decide))
       (by have := h.records_fit; have := h.rec_dim; omega)
   · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase" (by decide) (by decide))
@@ -915,7 +928,7 @@ theorem loop1_requires_of_table (F : Nat) (c : Ctx) (v : String → Nat)
     let cc := (c3.withVar "j" (j : ℂ)).withVar "addr" (addr : ℂ)
     have hvars (s : String) (hsj : s ≠ "j") (hsa : s ≠ "addr") :
         cc.lookupVar s = (calleeValues v s : ℂ) := by
-      simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hsj, Ne.symm hsa] using! hv3 s
+      simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hsj, Ne.symm hsa] using hv3 s
     have vvc (f : Nat) (s : String) (hsj : s ≠ "j") (hsa : s ≠ "addr") (h1 : s ≠ "tOff")
         (h2 : s ≠ "i") : SExpr.evalF gDefs f cc (.var s) = (v s : ℂ) :=
       valN_var gDefs f cc s (v s) (by rw [hvars s hsj hsa, calleeValues_ne v s h1 h2])
@@ -983,11 +996,11 @@ theorem triple_of_blockAt {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {
         wq)) := by
   intro ρ hρ
   have hin : AssertionHolds de fuel c dim b.assumes ρ := by
-    simpa only [AssertionHolds, postHolds, hA, Assertion.asWriter] using!
+    simpa only [AssertionHolds, postHolds, hA, Assertion.asWriter] using
       (satisfiesWriter_iff_satCells de fuel c dim wp hwp ρ).mpr hρ
   have hout := h ρ hin
   exact (satisfiesWriter_iff_satCells de fuel c dim wq hwq _).mp
-    (by simpa only [AssertionHolds, postHolds, hE, Assertion.asWriter] using! hout)
+    (by simpa only [AssertionHolds, postHolds, hE, Assertion.asWriter] using hout)
 
 /-- the first-loop row's `assumes`, as a cell list (the writer's own tensor order) -/
 def loopInList (v : String → Nat) : List (Nat × Bool) :=
@@ -1009,7 +1022,8 @@ theorem loopIn_fit (v : String → Nat) (h : Layout v) : ∀ p ∈ loopInList v,
   have := h.records_fit; have := h.rec_dim; have := h.pp_top; have := h.top_cb
   have hwidth : v "W1" * recordStride v ≤ tailWidth v := by unfold tailWidth; omega
   intro p hp
-  simp only [loopInList, List.mem_append, mem_zeroBandCells, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
+  simp only [loopInList, List.mem_append, mem_zeroBandCells,
+    FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
     HoareLoop1Frame.products, HoareLoop1Frame.futureRecords, HoareLoop1Frame.recordStart,
     Nat.sub_zero, Nat.zero_mul, Nat.add_zero] at hp
   rcases hp with ((((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩)
@@ -1020,7 +1034,8 @@ theorem loopOut_fit (v : String → Nat) (h : Layout v) (sum : Nat) :
   have hw1 : v "w1" < 2 ^ v "w1" := Nat.lt_two_pow_self
   have := h.exp_dlog; have := h.dlog_addr; have := h.addr_pp; have := h.pp_dim
   intro p hp
-  simp only [loopOutList, List.mem_append, mem_zeroBandCells, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
+  simp only [loopOutList, List.mem_append, mem_zeroBandCells,
+    FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
     HoareLoop1Frame.products] at hp
   rcases hp with ((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk,
       rfl⟩) <;>
@@ -1131,7 +1146,8 @@ theorem mem_map_range {n : Nat} {g : Nat → Nat × Bool} {p : Nat × Bool} :
 theorem addrC_split (v : String → Nat) (h : Layout v) (a : Nat) (p : Nat × Bool) :
     p ∈ addrC v a ↔ p ∈ addrLoC v a ∨ p ∈ addrHiC v a := by
   have hsum : kL v + kH v = v "w1" := by unfold kL kH; omega
-  simp only [addrC, addrLoC, addrHiC, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_map_range, Nat.one_mul]
+  simp only [addrC, addrLoC, addrHiC, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
+    mem_map_range, Nat.one_mul]
   constructor
   · rintro ⟨i, hi, rfl⟩
     by_cases hlt : i < kL v
@@ -1241,21 +1257,24 @@ theorem expC_fit (v : String → Nat) (h : Layout v) (y : Nat) : ∀ p ∈ expC 
   have hw1 : v "w1" < 2 ^ v "w1" := Nat.lt_two_pow_self
   have := h.exp_dlog; have := h.dlog_addr; have := h.addr_pp; have := h.pp_dim
   intro p hp
-  obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp
+  obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp
+    hp
   dsimp only; omega
 
 theorem rail1C_fit (v : String → Nat) (h : Layout v) : ∀ p ∈ rail1C v, p.1 < v "dim" := by
   have hw1 : v "w1" < 2 ^ v "w1" := Nat.lt_two_pow_self
   have := h.dlog_addr; have := h.addr_pp; have := h.pp_dim
   intro p hp
-  obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp
+  obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp
+    hp
   dsimp only; omega
 
 theorem addrC_fit (v : String → Nat) (h : Layout v) (a : Nat) : ∀ p ∈ addrC v a, p.1 < v "dim" := by
   have hw1 : v "w1" < 2 ^ v "w1" := Nat.lt_two_pow_self
   have := h.addr_pp; have := h.pp_dim
   intro p hp
-  obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp
+  obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp
+    hp
   dsimp only; omega
 
 theorem addrLo_fit (v : String → Nat) (h : Layout v) (a : Nat) :
@@ -1636,7 +1655,8 @@ theorem output_cells (f : Nat) (c : Ctx) (v : String → Nat)
 
 theorem addrC_zero (v : String → Nat) (p : Nat × Bool) :
     p ∈ addrC v 0 ↔ p ∈ zeroBandCells (v "addrBase") (v "w1") := by
-  simp only [addrC, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
+  simp only [addrC, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
+    Nat.one_mul, Nat.zero_testBit]
 
 /-- the unit's record band, split into the first loop's records, the readout band and the
 release records -/

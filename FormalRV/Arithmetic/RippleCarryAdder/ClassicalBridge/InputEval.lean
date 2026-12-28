@@ -3,12 +3,13 @@ import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.SumfbTestBit
 /-!
 # Input-state evaluation lemmas for the ripple-carry adder cascade
 
-This module evaluates the adder input state `adder_input_F n a b` at the read, target and carry positions:
-`adder_input_F_at_read_idx`, `adder_input_F_at_target_idx` and `adder_input_F_at_carry_idx` give the values
-under a `j < n` bound, and `adder_input_F_at_read`, `adder_input_F_at_target` and `adder_input_F_at_carry_idx`
-carry the bound in the result instead. It proves `adder_input_F_at_first_bit_positions` for the five
-first-bit positions, the base case `Gidney.propagation_step_invariant_base_k0` of the cascade induction, and
-the last-bit bit-extraction helper `gidney_last_bit_post_state_in_bits`. It builds on `SumfbTestBit`.
+This module evaluates the adder input state `adder_input_F n a b` at the read, target and carry
+positions: `adder_input_F_at_read_idx`, `adder_input_F_at_target_idx` and
+`adder_input_F_at_carry_idx` give the values under a `j < n` bound, and `adder_input_F_at_read`,
+`adder_input_F_at_target` and `adder_input_F_at_carry_idx` carry the bound in the result instead. It
+proves `adder_input_F_at_first_bit_positions` for the five first-bit positions, the base case
+`Gidney.propagation_step_invariant_base_k0` of the cascade induction, and the last-bit
+bit-extraction helper `gidney_last_bit_post_state_in_bits`. It builds on `SumfbTestBit`.
 -/
 
 namespace FormalRV.Arithmetic

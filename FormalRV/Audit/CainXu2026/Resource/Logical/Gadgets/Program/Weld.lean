@@ -24,14 +24,15 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
+open FormalRV.QParamSpec.BasisRail
+  (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
 /-! ### §21h The weld — `cainxu2026`'s column, at §20's point
 
 `SpecCost.intro` of §20a's `rfl` (the circuit prices) and §21g (the line reads the same five
-numbers).  The `∃` is load-bearing and is doing work here: `cainxu2026_program_at_thirty_peels_refuses`
-shows the same subject at 30 peels is `none`, so a `∀`-shaped wrapper would have been satisfied by a
-program that refuses to price. -/
+numbers).  The `∃` is load-bearing and is doing work here:
+`cainxu2026_program_at_thirty_peels_refuses` shows the same subject at 30 peels is `none`, so a
+`∀`-shaped wrapper would have been satisfied by a program that refuses to price. -/
 
 /-- The bridge from §21f's closed forms to the five numerals §20a measured.  `decide`, not
     `rfl`: `binWeight` is `(Nat.digits 2 ·).sum` and the three `Σ`s are `Finset.range` folds. -/
@@ -39,7 +40,6 @@ theorem cxTopCost_at_the_point :
     cxTopCost (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1 0
       = { t := 826, toff := 118, cliff := 361, rot := 0, meas := 20 } := by decide
 
-set_option maxHeartbeats 4000000 in
 /-- **The `cainxu2026` column, welded.**  The subject is `prog_def cxProgC` — the whole
     program's own circuit, elaborated against `cxGadgets` — and the obligation is the artifact's own
     `resource` block, read off disk by `qparmspec_def`.

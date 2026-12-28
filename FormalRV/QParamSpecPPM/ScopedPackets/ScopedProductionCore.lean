@@ -5,11 +5,12 @@ import FormalRV.QParamSpecPPM.ScopedPackets.RzTruncationPacket
 /-!
 # Shared building blocks for structural production
 
-This module gives the shared building blocks for syntax-indexed structural production. Source commands
-are read from the elaborator (`sourceCommand`), and successful local certificates prove that this read
-succeeds (`source_eq`). The four scalar summaries in `Bounds` (`Bounds.exact`, `Bounds.seq`,
-`Bounds.loop`) stay explicit, so enclosing structure can compute its budget; `Produced`, `run` and `skip`
-are the basic packets. No client supplies a target channel equation, child packet or resource-map proof.
+This module gives the shared building blocks for syntax-indexed structural production. Source
+commands are read from the elaborator (`sourceCommand`), and successful local certificates prove
+that this read succeeds (`source_eq`). The four scalar summaries in `Bounds` (`Bounds.exact`,
+`Bounds.seq`, `Bounds.loop`) stay explicit, so enclosing structure can compute its budget;
+`Produced`, `run` and `skip` are the basic packets. No client supplies a target channel equation,
+child packet or resource-map proof.
 -/
 
 set_option autoImplicit false
@@ -90,7 +91,7 @@ theorem run (gs : GadgetEnv) (sf : Nat) (cfg : Placement) (st : Cursor) (ae : Ar
     (recordStart cfg st env ae + 3 * preparationCount (merged c)) base (.lit 0) [] c
     (List.range D) hf le_rfl hc hl.ready (by omega) (by omega) hrm hm hl.clean hl.touched
   refine ⟨command cfg st env ae dim base c, S, junk cfg st env ae dim base c, ?_⟩
-  simpa only [runBounds, source_eq pk.source] using! pk
+  simpa only [runBounds, source_eq pk.source] using pk
 
 theorem skip (gs : GadgetEnv) (sf : Nat) (cfg : Placement) (st : Cursor) (ae : ArrEnv)
     (dim : Nat) (env : VarEnv) (off D M r : Nat)

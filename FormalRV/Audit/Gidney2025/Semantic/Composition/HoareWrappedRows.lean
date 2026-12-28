@@ -5,14 +5,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareReverseSource
 # Five Gidney2025 rows stated on their own row constants
 
 This module restates five Gidney2025 rows on their own row constants. `HoareConstAddCoherent` proves
-`addConstNoCarry` and `conditionalAddPNC` through the wrapper `row masked`: coherent, spectator-scoped
-rows at their placement (`∀ base < dim . ∀α .`), so each row is stated one placement at a time
-(`PlacedRow`) and bound to the literal parsed call at accumulator `off` (`const_placed`, `masked_placed`,
-`const_parsed`, `masked_parsed`). `HoareReverseSource` proves `gidneyMeasFirstRev`,
-`gidneyMeasInteriorRev` and `gidneyMeasLastRev` through `row k` (`first_parsed`, `interior_parsed`,
-`last_parsed`). Both wrappers reduce definitionally to the bound row constants, but a statement-level
-census, and any consumer that names the row constant, cannot see through them; each theorem here is the
-existing proof restated on the constant, and nothing is re-proved.
+`addConstNoCarry` and `conditionalAddPNC` through the wrapper `row masked`: coherent,
+spectator-scoped rows at their placement (`∀ base < dim . ∀α .`), so each row is stated one
+placement at a time (`PlacedRow`) and bound to the literal parsed call at accumulator `off`
+(`const_placed`, `masked_placed`, `const_parsed`, `masked_parsed`). `HoareReverseSource` proves
+`gidneyMeasFirstRev`, `gidneyMeasInteriorRev` and `gidneyMeasLastRev` through `row k`
+(`first_parsed`, `interior_parsed`, `last_parsed`). Both wrappers reduce definitionally to the bound
+row constants, but a statement-level census, and any consumer that names the row constant, cannot
+see through them; each theorem here is the existing proof restated on the constant, and nothing is
+re-proved.
 -/
 
 set_option autoImplicit false

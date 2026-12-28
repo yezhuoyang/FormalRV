@@ -4,23 +4,26 @@ import FormalRV.QParamSpecPPM.Surface.SourceRowSurface
 /-!
 # PPM spec targets of the `primer` units, parsed from the artifacts
 
-This module binds the `ppmSpecSat` obligations of six `primer` units as constants parsed from disk by
-`qppm_source_row_def`: each constant is the source `.prog` block's exact row, read with the `primer.qppm`
-artifact's own `amps` and `define` table, beside the artifact's printed row `*_artifact`. The units `nparH`,
-`hLayerCollapsed` and `mz` have a single-qubit rotation axis; `probe`, `kickbackCX` and `qubitSwap` are
-multi-factor targets, stated here only. The first three are paired with non-vacuity
-witnesses (`nparH_is_satisfiable`, `hLayerCollapsed_is_satisfiable`, `mz_is_satisfiable`), and
-`nparH_transport`, ..., `qubitSwap_transport` check in the kernel that each printed row is
-`SpecText.transportRow` of the exact row with the unit's own logical-error term.
+This module binds the `ppmSpecSat` obligations of six `primer` units as constants parsed from disk
+by `qppm_source_row_def`: each constant is the source `.prog` block's exact row, read with the
+`primer.qppm` artifact's own `amps` and `define` table, beside the artifact's printed row
+`*_artifact`. The units `nparH`, `hLayerCollapsed` and `mz` have a single-qubit rotation axis;
+`probe`, `kickbackCX` and `qubitSwap` are multi-factor targets, stated here only. The first three
+are paired with non-vacuity witnesses (`nparH_is_satisfiable`, `hLayerCollapsed_is_satisfiable`,
+`mz_is_satisfiable`), and `nparH_transport`, ..., `qubitSwap_transport` check in the kernel that
+each printed row is `SpecText.transportRow` of the exact row with the unit's own logical-error term.
 
-`qppm_source_row_def` refuses a block with an unresolved name, so a constant existing here is evidence that
-its clauses resolve. The constants are statements; `ppmSpecSat` is not discharged here. The transport from the
-`.prog` obligation factors into the gate dictionary, the correction algebra, the gadget's channel identity
-(b2) and composition (`FormalRV.QParamSpecPPM.Obligation` §3), and (b2) is proved only at the single-factor `Z`
-and `X` axes, so units containing a `CX` are blocked on it. The axis count excludes the gadget's parity
-ancilla: a quarter-rotation gadget for axis `P` measures `P ⊗ Z anc[0]`, so a single-qubit `H` shows two
-Pauli factors. A `ppmSpecSat` whose precondition is unsatisfiable holds and says nothing; a unit without a
-satisfiability witness is not to be reported as proved even once `ppmSpecSat` is discharged.
+`qppm_source_row_def` refuses a block with an unresolved name, so a constant existing here is
+evidence that its clauses resolve. The constants are statements; `ppmSpecSat` is not discharged
+here. The transport from the `.prog` obligation factors into the gate dictionary, the correction
+algebra, the gadget's channel identity
+(b2) and composition (`FormalRV.QParamSpecPPM.Obligation` §3), and (b2) is proved only at the
+     single-factor `Z`
+and `X` axes, so units containing a `CX` are blocked on it. The axis count excludes the gadget's
+parity ancilla: a quarter-rotation gadget for axis `P` measures `P ⊗ Z anc[0]`, so a single-qubit
+`H` shows two Pauli factors. A `ppmSpecSat` whose precondition is unsatisfiable holds and says
+nothing; a unit without a satisfiability witness is not to be reported as proved even once
+`ppmSpecSat` is discharged.
 -/
 
 set_option autoImplicit false
@@ -95,7 +98,8 @@ theorem nparH_is_satisfiable : ppmSpecSat_nonvacuous nparH nparH_defs 64 := by
   · have hn : Ctx.lookupVar
         { vars := [("dim", ((14:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] } "n"
         = ((1:ℕ):ℂ) := rfl
-    simp only [FormalRV.QParamSpecPPM.Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel, SExpr.evalF, hn, toI_natCast]
+    simp only [FormalRV.QParamSpecPPM.Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel,
+      SExpr.evalF, hn, toI_natCast]
     norm_num
   · have hb : Ctx.lookupVar
         { vars := [("dim", ((14:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] } "base"
@@ -106,7 +110,8 @@ theorem nparH_is_satisfiable : ppmSpecSat_nonvacuous nparH nparH_defs 64 := by
     have hd : Ctx.lookupVar
         { vars := [("dim", ((14:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] } "dim"
         = ((14:ℕ):ℂ) := rfl
-    simp only [FormalRV.QParamSpecPPM.Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel, SExpr.evalF, hb, hn, hd]
+    simp only [FormalRV.QParamSpecPPM.Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel,
+      SExpr.evalF, hb, hn, hd]
     norm_num [toI]
 
 /-- `hLayerCollapsed`'s `requires 0 < n ∧ base < dim`, satisfiable at the same point.
@@ -125,7 +130,8 @@ theorem hLayerCollapsed_is_satisfiable :
   · have hn : Ctx.lookupVar
         (Ctx.withVar { vars := [("dim", ((4:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] }
           "v" (j : ℂ)) "n" = ((1:ℕ):ℂ) := rfl
-    simp only [FormalRV.QParamSpecPPM.Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel, SExpr.evalF, hn, toI_natCast]
+    simp only [FormalRV.QParamSpecPPM.Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel,
+      SExpr.evalF, hn, toI_natCast]
     norm_num
   · have hb : Ctx.lookupVar
         (Ctx.withVar { vars := [("dim", ((4:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] }
@@ -133,7 +139,8 @@ theorem hLayerCollapsed_is_satisfiable :
     have hd : Ctx.lookupVar
         (Ctx.withVar { vars := [("dim", ((4:ℕ):ℂ)), ("n", ((1:ℕ):ℂ)), ("base", ((0:ℕ):ℂ))] }
           "v" (j : ℂ)) "dim" = ((4:ℕ):ℂ) := rfl
-    simp only [FormalRV.QParamSpecPPM.Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel, SExpr.evalF, hb, hd, toI_natCast]
+    simp only [FormalRV.QParamSpecPPM.Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel,
+      SExpr.evalF, hb, hd, toI_natCast]
     norm_num
 
 /-- `mz`'s `requires q0 < dim ∧ 0 < phaseDen ∧ cb + 1 ≤ dim ∧ q0 + 1 ≤ cb`, at
@@ -159,7 +166,8 @@ theorem mz_is_satisfiable : ppmSpecSat_nonvacuous mz mz_defs 64 := by
     have hd : Ctx.lookupVar
         { vars := [("dim", ((4:ℕ):ℂ)), ("q0", ((0:ℕ):ℂ)), ("cb", ((1:ℕ):ℂ)),
                    ("phaseDen", ((2:ℕ):ℂ))] } "dim" = ((4:ℕ):ℂ) := rfl
-    simp only [FormalRV.QParamSpecPPM.Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel, SExpr.evalF, hq, hc, hp, hd, toI_natCast]
+    simp only [FormalRV.QParamSpecPPM.Obligation.ctxOfEnv, List.map, SProp'.holds, CmpOp.rel,
+      SExpr.evalF, hq, hc, hp, hd, toI_natCast]
     norm_num [toI]
 
 /-! ## §T The printed rows are the transport of these exact rows
@@ -182,7 +190,8 @@ theorem nparH_transport :
 open FormalRV.Descent.Passes in
 theorem hLayerCollapsed_transport :
     SpecText.transportRow (SpecText.Row.ofBlock hLayerCollapsed none) "hLayerCollapsed" none
-      (some (SpecText.gadgetLterm "hLayerCollapsed" ["n", "base"])) = some hLayerCollapsed_artifact := by
+      (some (SpecText.gadgetLterm "hLayerCollapsed" ["n", "base"])) =
+      some hLayerCollapsed_artifact := by
   qppm_kernel_rfl
 
 open FormalRV.Descent.Passes in

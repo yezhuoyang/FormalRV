@@ -5,19 +5,19 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.ReadoutRow
 /-!
 # Full-state basis row of `readout`
 
-This module parses the `readout` gadget of `GE2021.prog` and proves its basis row: per machine word `z`
-the gadget copies the active register into its records, mapping `|setReg(z, cb, w, 0)⟩` to
-`|setReg(z, cb, w, getReg(z, act, w))⟩` with `w = regWidth(bits, gSep, pieceLen)`. The leaf's action is
-its own record sweep (`ro_actionN`, at any register width, covering GE2021's geometry `ROGeomS` and
-CainXu2026's `ROGeom`), and its call exports the row and the command's well-formedness (`ro_block`,
-`ro_parsedCall`, `ro_rowAction`). `regWidth_value_any` reads `regWidth` at every separation.
+This module parses the `readout` gadget of `GE2021.prog` and proves its basis row: per machine word
+`z` the gadget copies the active register into its records, mapping `|setReg(z, cb, w, 0)⟩` to
+`|setReg(z, cb, w, getReg(z, act, w))⟩` with `w = regWidth(bits, gSep, pieceLen)`. The leaf's action
+is its own record sweep (`ro_actionN`, at any register width, covering GE2021's geometry `ROGeomS`
+and CainXu2026's `ROGeom`), and its call exports the row and the command's well-formedness
+(`ro_block`, `ro_parsedCall`, `ro_rowAction`). `regWidth_value_any` reads `regWidth` at every
+separation.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.ReadoutRow`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `readout` under its full-state basis row
 
@@ -76,7 +76,8 @@ theorem regWidth_value_any (F : Nat) (c : Ctx) (Be Ge Le : SExpr) (bits g L : Na
       apply fdiv_zero_value
       simp [SExpr.evalF, Ctx.lookupVar]
     exact (evalF_mul_nat _ _ _ _ _ 0 (L + 1) hpc
-      (evalF_add_nat _ _ _ _ _ L 1 (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _))).trans (by simp)
+      (evalF_add_nat _ _ _ _ _ L 1 (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _))).trans
+      (by simp)
   · exact slotWidth_value newDefs "regWidth" new_regWidth_lookup new_pieceCount_lookup
       new_ceilDiv_lookup F c Be Ge Le bits g L hB hG hL hg
 
@@ -135,8 +136,8 @@ theorem ro_P (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
     SExpr.evalF newDefs (F + 5) (c.withVar "z" (z : ℂ)) roP = (roPN cb (roWS bits g L) z : ℂ) := by
   have h := hc.bind "z" (by simp) (z : ℂ)
   exact setReg_value newDefs new_setReg_lookup (F + 4) _ _ _ _ _ z cb _ 0
-    (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "cb" cb))
-    (roRW_value (F + 1) _ h) (evalF_lit_any _ _ _ _)
+    (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ)))
+    (valN_var _ _ _ _ _ (h.get "cb" cb)) (roRW_value (F + 1) _ h) (evalF_lit_any _ _ _ _)
 
 theorem ro_Q (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
     (hc : Binds c (roBinds dim bits g L pb wb nM cb)) (hpw : pb ≤ wb) (z : Nat) :
@@ -144,10 +145,11 @@ theorem ro_Q (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
       (roQN (roA pb wb nM) cb (roWS bits g L) z : ℂ) := by
   have h := hc.bind "z" (by simp) (z : ℂ)
   exact setReg_value newDefs new_setReg_lookup (F + 4) _ _ _ _ _ z cb _ _
-    (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "cb" cb))
-    (roRW_value (F + 1) _ h)
+    (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ)))
+    (valN_var _ _ _ _ _ (h.get "cb" cb)) (roRW_value (F + 1) _ h)
     (getReg_value newDefs new_getReg_lookup (F + 3) _ _ _ _ z _ _
-      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (roAB_value _ _ h hpw) (roRW_value F _ h))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (roAB_value _ _ h hpw)
+      (roRW_value F _ h))
 
 theorem ro_geom (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
     (hc : Binds c (roBinds dim bits g L pb wb nM cb))

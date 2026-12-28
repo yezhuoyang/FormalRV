@@ -3,16 +3,17 @@ import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 /-!
 # The four leaf resource columns of GE2021, welded
 
-This module proves the four leaf columns `hadamards`, `holdCtrl`, `copyWindowTo` and `gExpAllMeasure`
-(§5-§7): the spec half, in which the parsed `resource` block holds of the cost (`hadamards_R_count_parsed`
-and its siblings, §5); the weld onto the elaborated call, with its `*_defines` pins, pricing lemmas
-(`hadamards_elab_cost`), columns (`hadamards_R_count_parsed_holds`) and anti-vacuity witnesses
-(`hadamards_column_is_satisfiable`, §6); and the negative controls showing that `Circ.cost?` refuses an
-un-inlined call (`hadamards_unelaborated_call_refuses_to_price`, §7).
+This module proves the four leaf columns `hadamards`, `holdCtrl`, `copyWindowTo` and
+`gExpAllMeasure` (§5-§7): the spec half, in which the parsed `resource` block holds of the cost
+(`hadamards_R_count_parsed` and its siblings, §5); the weld onto the elaborated call, with its
+`*_defines` pins, pricing lemmas (`hadamards_elab_cost`), columns (`hadamards_R_count_parsed_holds`)
+and anti-vacuity witnesses (`hadamards_column_is_satisfiable`, §6); and the negative controls
+showing that `Circ.cost?` refuses an un-inlined call
+(`hadamards_unelaborated_call_refuses_to_price`, §7).
 
-The anti-vacuity witnesses and the negative controls stay with their columns on purpose: `specCostOK` is not
-conditioned on `requires`, so a column can be true and say nothing, and the witness that excludes that is
-only readable beside the statement it guards.
+The anti-vacuity witnesses and the negative controls stay with their columns on purpose:
+`specCostOK` is not conditioned on `requires`, so a column can be true and say nothing, and the
+witness that excludes that is only readable beside the statement it guards.
 -/
 
 set_option autoImplicit false
@@ -36,12 +37,13 @@ theorem hadamards_R_count_parsed (dim n : Nat) :
   intro key val hmem
   rw [hadamards_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
-  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', hadamardsCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', hadamardsCost])
-  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, hadamardsCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', hadamardsCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', hadamardsCost])
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl,
+    rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial   -- depth  : not constrained by `specCostOK`
   · trivial   -- width  : ditto
   · trivial   -- ops    : ditto
@@ -55,12 +57,13 @@ theorem holdCtrl_R_count_parsed (dim n : Nat) :
   intro key val hmem
   rw [holdCtrl_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
-  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', holdCtrlCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', holdCtrlCost])
-  · exact toI_of_natCast_eq (m := 1) (by simp [evalF_lit', holdCtrlCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', holdCtrlCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', holdCtrlCost])
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl,
+    rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 1) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial
   · trivial
   · trivial
@@ -73,12 +76,13 @@ theorem copyWindowTo_R_count_parsed (dim w : Nat) :
   intro key val hmem
   rw [copyWindowTo_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
-  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', copyWindowCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', copyWindowCost])
-  · exact toI_of_natCast_eq (m := w) (by simp only [evalF_var', look_w, copyWindowCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', copyWindowCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', copyWindowCost])
+  rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl,
+    rfl⟩|⟨rfl, rfl⟩
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := w) (by simp only [evalF_var', look_w])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial
   · trivial
   · trivial
@@ -92,14 +96,14 @@ theorem gExpAllMeasure_R_count_parsed (dim nm we : Nat) :
   rw [gExpAllMeasure_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', expMeasCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', expMeasCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · refine toI_of_natCast_eq (m := nm * we) ?_
-    simp only [evalF_mul', evalF_var', look_numMults, look_wExp, expMeasCost]
+    simp only [evalF_mul', evalF_var', look_numMults, look_wExp]
     push_cast; ring
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', expMeasCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · refine toI_of_natCast_eq (m := nm * we) ?_
-    simp only [evalF_mul', evalF_var', look_numMults, look_wExp, expMeasCost]
+    simp only [evalF_mul', evalF_var', look_numMults, look_wExp]
     push_cast; ring
   · trivial   -- ops : not constrained by `specCostOK`
 

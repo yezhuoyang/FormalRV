@@ -6,15 +6,15 @@ import FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.ChainIdealIQFT
 /-!
 # The ideal IQFT's full-state row, for any define table
 
-This module states, in namespace `CxIQFT`, the full-state row of the ideal inverse QFT whose spec text is
-shared by GE2021's `gIdealIQFT` and CainXu2026's `cxIQFT`. Only the `requires` differ, CainXu2026's
-carrying extra layout conjuncts; `iqft_decode` and `iqft_encode` read and produce the six conjuncts both
-share, and `iqft_fold_of_facts` derives the fold's side conditions from them. The row for any table and
-spec carrying the shared text is `iqft_block`, with its pair action `iqft_rowAct`.
+This module states, in namespace `CxIQFT`, the full-state row of the ideal inverse QFT whose spec
+text is shared by GE2021's `gIdealIQFT` and CainXu2026's `cxIQFT`. Only the `requires` differ,
+CainXu2026's carrying extra layout conjuncts; `iqft_decode` and `iqft_encode` read and produce the
+six conjuncts both share, and `iqft_fold_of_facts` derives the fold's side conditions from them. The
+row for any table and spec carrying the shared text is `iqft_block`, with its pair action
+`iqft_rowAct`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The ideal IQFT's full-state row, for any define table
 
@@ -252,11 +252,11 @@ theorem iqft_encode {de : DefEnv} {fu : Nat} {cc : Ctx} {w E M nA dim : Nat}
   · show toI _ < toI _
     rw [e0, ewE]; omega
   · show toI _ < toI _
-    rw [e0, eNB]; push_cast; omega
+    rw [e0, eNB]; omega
   · show toI _ = toI _
     rw [hm, e0]; simp [hmod]
   · show toI _ ≤ toI _
-    rw [eNB, enA]; push_cast; omega
+    rw [eNB, enA]; omega
   · show toI _ ≤ toI _
     rw [eHI, edim]; push_cast; omega
 
@@ -292,9 +292,10 @@ theorem iqft_colQ (F dim w E M nA : Nat) (c : Ctx) (h : IQFTPar c w E M nA)
   rw [fullKet2_toVecF de (F + 3) dim (ampCtx c a) "v" MwE fampE foutE (M * w) _ _ (by decide)
     hd (fun z ↦ mw_val (iqfp_amp (c := c.withVar "z" (z : ℂ)) ⟨lk_ne _ (by decide) h.lw,
         lk_ne _ (by decide) h.le, lk_ne _ (by decide) h.lM, lk_ne _ (by decide) h.ln⟩ a) _)
-    (fun z v ↦ famp_val L (hp z v) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) (lookupVar_withVar_shadows _ _ _) F
-      (by omega))
-    (fun z v ↦ fout_val L (hp z v) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) (lookupVar_withVar_shadows _ _ _) F)]
+    (fun z v ↦ famp_val L (hp z v) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))
+      (lookupVar_withVar_shadows _ _ _) F (by omega))
+    (fun z v ↦ fout_val L (hp z v) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))
+      (lookupVar_withVar_shadows _ _ _) F)]
   exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp]; rfl)
 
 /-- the column's wires cover the machine -/

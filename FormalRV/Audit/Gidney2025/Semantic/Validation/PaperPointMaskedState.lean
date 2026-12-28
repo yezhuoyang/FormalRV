@@ -5,8 +5,9 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Success.TopWordMass
 # The masked state at the RSA-2048 paper point (finding S2, stage 6, theorems T5 and T6)
 
 `Composition.Success.MaskedStateDistance.wordDist_eA_eI_le_of_top` (T5) and
-`Composition.Success.TopWordMass.sqrt_progMass_ge_of_top` (T5 with T6) read the parsed `requires` and
-nothing else: the reconstruction law `CrtUnits` is its 65th conjunct (finding S12). At the paper point the `requires` is proved (`PaperPointRequires`), so no hypothesis is left:
+`Composition.Success.TopWordMass.sqrt_progMass_ge_of_top` (T5 with T6) read the parsed `requires`
+and nothing else: the reconstruction law `CrtUnits` is its 65th conjunct (finding S12). At the paper
+point the `requires` is proved (`PaperPointRequires`), so no hypothesis is left:
 
 * `paper_point_masked_distance`: the program's masked state and the ideal masked state are at
   squared distance at most `2 · 162955 / 2^28` (about `1.26e-3`);
@@ -22,8 +23,6 @@ itself (theorem T7 and the paper's Assumption 2).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 40000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.PaperPointMaskedState
 

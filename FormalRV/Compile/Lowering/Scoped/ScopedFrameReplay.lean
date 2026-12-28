@@ -3,9 +3,9 @@ import FormalRV.Compile.Lowering.Scoped.ScopedMeasurementReplay
 /-!
 # Source matcher of accepted frame operands and selectors
 
-This module shows that accepted frame operands and producer-tagged conditional selectors determine the source
-matcher after placement (`factors`, `frame`, `conditional`). No semantic operand or selector equality is a
-theorem input.
+This module shows that accepted frame operands and producer-tagged conditional selectors determine
+the source matcher after placement (`factors`, `frame`, `conditional`). No semantic operand or
+selector equality is a theorem input.
 -/
 
 namespace FormalRV.Compile.ScopedFrameReplay
@@ -41,7 +41,7 @@ theorem frame (result : ScopedLeafEmission.Result cfg before.position.bindings
   | ok target =>
       have operation : result.op = .frame target := by
         simpa [ScopedLeafLowering.leaf, lowered, Except.bind, Bind.bind, Except.pure, Pure.pure]
-          using! accepted.symm
+          using accepted.symm
       simp only [operation, update, ScopedLeafSyntax.action]
       exact .ordinary (.frame (factors valid positive source target lowered))
 

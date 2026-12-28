@@ -4,10 +4,11 @@ import FormalRV.Compile.Lowering.RecordCompiler.Context.RecordContextPorts
 /-!
 # Return of a retained recursive loop to its caller
 
-This module returns a retained recursive loop to its caller with exact active-port and recursive record
-histories: `core` and `after` give the returned state, and `positions`, `ready`, `tracked_ports`, `leave` and
-`correct` prove it. The flat record cache is cleared; nested records live in the recursive summary used by
-subsequent record-context lowering, without a false scalar projection.
+This module returns a retained recursive loop to its caller with exact active-port and recursive
+record histories: `core` and `after` give the returned state, and `positions`, `ready`,
+`tracked_ports`, `leave` and `correct` prove it. The flat record cache is cleared; nested records
+live in the recursive summary used by subsequent record-context lowering, without a false scalar
+projection.
 -/
 
 namespace FormalRV.Compile.RecordContextLoopReturn
@@ -74,7 +75,7 @@ theorem tracked_ports {after : List ScopedPortRelocation.Export}
   rw [family, same, shape]
   simpa only [placed, ScopedPortRelocation.erase, List.map_append, List.map_map,
     SymbolicPorts.history, ScopedPortHistory.writes, List.flatMap_map, Function.comp_def]
-    using! appended
+    using appended
 
 theorem leave (result : Result cfg scope offset above depth serial caller gadgets decls binder lo hi
     source) (returnDepth : Nat) (env : Environment) (ctx : Instrument.Context) (cursor : Cursor)

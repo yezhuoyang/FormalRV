@@ -8,10 +8,10 @@ import FormalRV.QParam.Elab
 /-!
 # Transport of a parsed row between sources with the same gadgets
 
-This module transports a parsed spec row between two sources that declare the same gadget bodies, spec
-text and `define`s. `instantiate_genv_congr` is the gadget-table half, for gadget tables that agree
-(`GenvAgree`) on the names a circuit calls (`callNames`), `block_defEnv_congr` is the `define`-table
-half, and `parsedCall_transport` combines them.
+This module transports a parsed spec row between two sources that declare the same gadget bodies,
+spec text and `define`s. `instantiate_genv_congr` is the gadget-table half, for gadget tables that
+agree (`GenvAgree`) on the names a circuit calls (`callNames`), `block_defEnv_congr` is the
+`define`-table half, and `parsedCall_transport` combines them.
 -/
 
 set_option autoImplicit false
@@ -239,7 +239,7 @@ theorem assertionHolds_defEnv_congr (de1 de2 : DefEnv) (S : List String)
     cases hw : Assertion.asWriter post with
     | some w =>
       have hkw : post.ket = Ket.w w := asWriter_spec hw
-      have hwv : ∀ x ∈ Writer.appsOf w, x ∈ S := by rw [hkw] at hk; simpa [Ket.appsOf] using! hk
+      have hwv : ∀ x ∈ Writer.appsOf w, x ∈ S := by rw [hkw] at hk; simpa [Ket.appsOf] using hk
       exact satisfiesWriter_defEnv_congr de1 de2 S hag hcl fuel dim w hwv c ρ
     | none => exact satisfiesKetStab_defEnv_congr de1 de2 S hag hcl fuel dim post.ket hk c ρ
 

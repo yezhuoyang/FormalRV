@@ -7,16 +7,14 @@ import FormalRV.QParamSpec.Hoare.SourceRows
 /-!
 # `gLoop2` source row from its step's parsed row
 
-This module proves the `gLoop2` source row from the parsed row of its step (`block`, `source_row`) and
-binds it to the literal parsed call (`parsed_contract`). The step row is polarized on clean step labels
-(`step_on_members`, `step_on_clean`); each trip then acts on the mixed state of the loop through those
-pair rows, carried by the retained marginal after forgetting the records of the earlier trips (`trips`).
-No callee body is read.
+This module proves the `gLoop2` source row from the parsed row of its step (`block`, `source_row`)
+and binds it to the literal parsed call (`parsed_contract`). The step row is polarized on clean step
+labels (`step_on_members`, `step_on_clean`); each trip then acts on the mixed state of the loop
+through those pair rows, carried by the retained marginal after forgetting the records of the
+earlier trips (`trips`). No callee body is read.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop2Coherent
 
@@ -105,7 +103,8 @@ theorem stepCanon_labS (dim dlogBase n cb z x : Nat) (hx : x < 2 ^ (n + 2)) :
   apply (bitWord_eq_iff _ _ _ hx).mpr
   intro j hj
   unfold labS
-  rw [ite_eq_left (by omega), ite_eq_left (by omega), show (dlogBase + 3 * j + 1 - dlogBase) / 3 = j by
+  rw [ite_eq_left (by omega), ite_eq_left (by omega), show (dlogBase + 3 * j + 1 - dlogBase) /
+    3 = j by
     omega]
 
 /-- The step row on the pair of any two step family members. -/
@@ -133,8 +132,8 @@ theorem step_on_members (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (fun i ↦ labS dlogBase n cb (canon i).1 (canon i).2) (fun _ _ ↦ rfl) rs hrs C hB
   have hc := marginal_pair_of_pure_family C rs ik ok (fun b ↦ by
     simpa only [ik, ok, LinearMap.sum_apply, LinearMap.smulRight_apply, LinearMap.proj_apply,
-      superOf_eq_ket] using! pure b) (Pi.single true 1) (Pi.single false 1)
-  simpa [ik, ok, canon, outerOf, Fintype.sum_bool, Pi.single_apply] using! hc
+      superOf_eq_ket] using pure b) (Pi.single true 1) (Pi.single false 1)
+  simpa [ik, ok, canon, outerOf, Fintype.sum_bool, Pi.single_apply] using hc
 
 /-- The step row on the pair of any two clean labels. -/
 theorem step_on_clean (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
@@ -161,7 +160,7 @@ theorem step_on_clean (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     f_to_vec_congr _ _ _ (fun w hw ↦
       (labS_stepCanon dim dlogBase n cb g hg w hw).symm)
   have hm := step_on_members F c dim n cl modulus dlogBase cb hv h _ _ (mem f) (mem g) rs hrs C hB
-  simpa only [outerOf, ef, eg] using! hm
+  simpa only [outerOf, ef, eg] using hm
 
 /-! ### The trips, one at a time, through the step row on the mixed state -/
 
@@ -314,7 +313,8 @@ theorem trips (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
       (c_eval (l2Cell dim D cl modulus dlogBase cb k) sigma)]
     change forgetRest dim Bk1 (forgetRest dim (Rk ++ Bk)
       (evalLin (l2Cell dim D cl modulus dlogBase cb k) sigma)) = _
-    rw [hstage, forgetRest_absorb_subset dim _ Bk1 hsub hfit, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
+    rw [hstage, forgetRest_absorb_subset dim _ Bk1 hsub hfit,
+      Shor.ProgramAdapters.CircPairRail.superOf_pairs]
     refine congrArg _ (Finset.sum_congr rfl (fun p hp ↦ ?_))
     obtain ⟨h1p, h2p⟩ := Finset.mem_product.mp hp
     rw [mul_one, hfin p.1 h1p, hfin p.2 h2p]
@@ -353,7 +353,8 @@ theorem prepared (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     exact output_basis F (contextI c p) dim D cl modulus dlogBase cb
       (contextI_values c dim D cl modulus dlogBase cb hv p) h p.1 p.2 (contextI_z c p)
       (contextI_x0 c p) hp.1
-  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hin, FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hout]
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hin,
+    FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hout]
   set B := recs cb (bandOffset (l2W D) (D - cl)) with hB
   have ht : forgetRest dim B (c_eval (command dim D cl modulus dlogBase cb)
       (superOf dim (indices dim D cl modulus) (amplitude c dim)

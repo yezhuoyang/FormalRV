@@ -8,8 +8,6 @@ namespace FormalRV.CompilerExportTests.ParametricSyntaxControls
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation ParametricRotationCertificate
 open FormalRV.Examples.CompilerExport
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
 
 noncomputable def sourceDerivation (count exponent : Nat) :
     SourceComposition.Derivation code target.mergedDecls source.gadgets 8
@@ -63,7 +61,7 @@ def targetDerivation (count exponent : Nat) :
     Environment.eval, nexpr_eval,
     ValidationTraversal.offsetBand, FormalRV.QParamQEC.Syntax.Band.at,
     TargetExecution.Context.target, ValidationTraversal.CallFrame.target,
-    ValidationTraversal.CallFrame.factor, groundTarget, groundFactor, bodyTree, request]
+    ValidationTraversal.CallFrame.factor, groundTarget, groundFactor, request]
   rfl
 
 theorem generated (count exponent : Nat) :

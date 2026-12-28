@@ -3,24 +3,25 @@ import FormalRV.Framework.ResourceEstimate
 /-!
 # Pluggable cost models with purpose-tagged ancilla
 
-This module defines `CostModel`, a named bundle of rules that produces the architecture numbers of the
-general resource estimate from a code, with the purpose-tagged ancilla budget `AncillaBudget` whose
-`AncillaBudget.total` is what the system provisions. `estimateWith` composes a model with the estimate,
-and `estimateWith_time`, `estimateWith_qubits` and `estimateWith_eq_estimate` hold for every model by
-`rfl`. Two instances follow, `surfaceModel` and `qldpcModel`, with their contrast machine-checked: the
-surface code bundles its operation ancilla into a standing patch of twice the size, so its surgery
-ancilla is zero (`surface_surgery_zero`), while qLDPC surgery ancilla does not depend on the code
-(`qldpc_surgery_area_independent`).
+This module defines `CostModel`, a named bundle of rules that produces the architecture numbers of
+the general resource estimate from a code, with the purpose-tagged ancilla budget `AncillaBudget`
+whose `AncillaBudget.total` is what the system provisions. `estimateWith` composes a model with the
+estimate, and `estimateWith_time`, `estimateWith_qubits` and `estimateWith_eq_estimate` hold for
+every model by `rfl`. Two instances follow, `surfaceModel` and `qldpcModel`, with their contrast
+machine-checked: the surface code bundles its operation ancilla into a standing patch of twice the
+size, so its surgery ancilla is zero (`surface_surgery_zero`), while qLDPC surgery ancilla does not
+depend on the code (`qldpc_surgery_area_independent`).
 
 Code- or hardware-specific cost rules are instances of `CostModel`, not special cases outside it, so
-switching between surface code and qLDPC is a parameter change. The purpose tags are a verification aid,
-not a system-level distinction: they let an audit check the allocation for each purpose and make the
-physical QEC and surgery compilation allocate ancilla for each. There are two purposes: `syndrome`
-(check ancilla, about one per parity check) and `surgery` (the operation zone; measuring a logical Pauli
-product is lattice surgery, so it shares this budget). Routing is not a tag: on a reconfigurable
-neutral-atom array it is atom transport, a time cost of the schedule, and the surface code's standing
-routing area is a per-logical layout cost carried in `physPer`. qLDPC surgery ancilla scales with the
-physical weight of the measured operator (Cross et al. 2024, arXiv:2407.18393).
+switching between surface code and qLDPC is a parameter change. The purpose tags are a verification
+aid, not a system-level distinction: they let an audit check the allocation for each purpose and
+make the physical QEC and surgery compilation allocate ancilla for each. There are two purposes:
+`syndrome` (check ancilla, about one per parity check) and `surgery` (the operation zone; measuring
+a logical Pauli product is lattice surgery, so it shares this budget). Routing is not a tag: on a
+reconfigurable neutral-atom array it is atom transport, a time cost of the schedule, and the surface
+code's standing routing area is a per-logical layout cost carried in `physPer`. qLDPC surgery
+ancilla scales with the physical weight of the measured operator (Cross et al. 2024,
+arXiv:2407.18393).
 -/
 
 namespace FormalRV.Framework.Resource
@@ -241,17 +242,17 @@ private def w0 : Workload := { n_toff := 0, n_logical := 0 }
 
 /-- Processor bb18, physical weight 104 ⇒ 104 surgery ancilla qubits
     (Table 189 total = 104 surgery + 85 checks). -/
-example : ((qldpcModel 0).ancilla { n := 248, k := 10, d := 18, hx := [], hz := [] } w0 104 1).surgery
-    = 104 := by decide
+example : ((qldpcModel 0).ancilla { n := 248, k := 10, d := 18, hx := [], hz := [] } w0 104
+    1).surgery = 104 := by decide
 
 /-- Processor lp_20^{3,5}, physical weight 460 ⇒ 460 surgery ancilla (Table 813 = 460+353). -/
-example : ((qldpcModel 0).ancilla { n := 1122, k := 148, d := 20, hx := [], hz := [] } w0 460 1).surgery
-    = 460 := by decide
+example : ((qldpcModel 0).ancilla { n := 1122, k := 148, d := 20, hx := [], hz := [] } w0 460
+    1).surgery = 460 := by decide
 
 /-- High-rate / parallel: 8 simultaneous weight-104 PPMs ⇒ 8·104 = 832 surgery
     ancilla (the Õ(k·ω) parallel family). -/
-example : ((qldpcModel 0).ancilla { n := 248, k := 10, d := 18, hx := [], hz := [] } w0 104 8).surgery
-    = 832 := by decide
+example : ((qldpcModel 0).ancilla { n := 248, k := 10, d := 18, hx := [], hz := [] } w0 104
+    8).surgery = 832 := by decide
 
 /-! ### End-to-end smokes: the instances are corollaries of the general theorem. -/
 

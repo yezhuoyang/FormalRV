@@ -4,12 +4,12 @@ import FormalRV.Compile.FileCertificate.ExecutionCertification
 /-!
 # Producer equalities for explicit artifact receipts
 
-An explicit artifact receipt is returned by its producer when the producer receives the same rank and encoder
-witnesses. This module states these equalities (`checked_certify`, `encoded_certify`, `decoded_certify`,
-`canonical_certify`, `checked_check`, `encoded_check`, `decoded_check`, `canonical_isOk`, with
-`source_complete` and `target_complete`), so concrete raw-file proofs can reuse checked components without
-reducing a complete dependent certifier again. They do not construct missing receipts or establish
-acceptance for arbitrary compiler output.
+An explicit artifact receipt is returned by its producer when the producer receives the same rank
+and encoder witnesses. This module states these equalities (`checked_certify`, `encoded_certify`,
+`decoded_certify`, `canonical_certify`, `checked_check`, `encoded_check`, `decoded_check`,
+`canonical_isOk`, with `source_complete` and `target_complete`), so concrete raw-file proofs can
+reuse checked components without reducing a complete dependent certifier again. They do not
+construct missing receipts or establish acceptance for arbitrary compiler output.
 -/
 
 namespace FormalRV.Compile.ArtifactCertification
@@ -111,7 +111,8 @@ theorem encoded_check
     (producer : RankedExecution.WitnessProducer)
     (hp : producer c.encoded.ranked.execution.code = some c.encoded.ranked.rank.witness) :
     EncodedArtifact.check sourceText targetText source target environment width logicalWidth
-      place inventory producer c.encoded.encoding.witness loopBudget callFuel syntaxBudget = true := by
+      place inventory producer c.encoded.encoding.witness loopBudget callFuel syntaxBudget =
+      true := by
   rw [EncodedArtifact.check, encoded_certify c producer hp]
 
 theorem decoded_check

@@ -9,8 +9,6 @@ namespace FormalRV.CompilerExportTests.HierarchicalFile
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation HierarchicalLowering
 open FormalRV.CompilerExportTests.GuardComposition.Nested (source target)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def cfg : LocalLowering.Config := { code := target.codes[0] }
 def body := source.progBody.getD .nop

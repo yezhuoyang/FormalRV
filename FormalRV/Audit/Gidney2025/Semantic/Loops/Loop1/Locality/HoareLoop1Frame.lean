@@ -3,16 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Copy
 /-!
 # Caller frame of the first loop
 
-This module defines the first loop's caller frame `rider`: the full exponent, the padded address, the
-product workspace `products` and all as-yet unused physical records `futureRecords` from `recordStart`.
-`rider_fit` places the frame inside the register and `rider_outside_data` keeps it off the data bands.
-The measured adder and readout consume only their current record allocation and preserve this complete
-caller frame.
+This module defines the first loop's caller frame `rider`: the full exponent, the padded address,
+the product workspace `products` and all as-yet unused physical records `futureRecords` from
+`recordStart`. `rider_fit` places the frame inside the register and `rider_outside_data` keeps it
+off the data bands. The measured adder and readout consume only their current record allocation and
+preserve this complete caller frame.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 12000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Frame
 

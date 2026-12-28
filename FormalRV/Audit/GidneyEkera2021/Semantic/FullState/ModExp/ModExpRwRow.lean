@@ -5,13 +5,12 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.ModExpCall
 # The parsed row of `gModExpIdealLoaded` with runways
 
 This module parses the runway `gModExpIdealLoaded` (`rwME`) and states its row. It pins the runway
-defines `rwModStep`, `rwModState` and `measLaChain` (`new_rwModStep_lookup`, `new_rwModState_lookup`,
-`new_measLaChain_lookup`), defines the row's words (`reStE`, `rePreE`, `reQE`) and proves its binders,
-assumes and ensures (`re_binders`, `re_assumes`, `re_ensures`).
+defines `rwModStep`, `rwModState` and `measLaChain` (`new_rwModStep_lookup`,
+`new_rwModState_lookup`, `new_measLaChain_lookup`), defines the row's words (`reStE`, `rePreE`,
+`reQE`) and proves its binders, assumes and ensures (`re_binders`, `re_assumes`, `re_ensures`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gModExpIdealLoaded` with runways: the parsed row and its words' values -/
 
@@ -165,7 +164,7 @@ theorem rsState_value (F bits G L wE wM x y e nW tSize : Nat) (T : Nat → Nat) 
       valN_var newDefs fu c' s' n h
     have hp : ∀ fu, SExpr.evalF newDefs fu c' ((SExpr.var "r").sub (.lit 1)) = (r : ℂ) := by
       intro fu
-      simpa only [Nat.add_sub_cancel] using!
+      simpa only [Nat.add_sub_cancel] using
         valN_sub newDefs fu c' (.var "r") (.lit 1) (r + 1) 1 (v "r" (r + 1) rfl _)
           (evalF_lit_any _ _ _ _) (by omega)
     unfold rsStateBody
@@ -236,7 +235,8 @@ theorem reNR_value (F : Nat) (cc : Ctx)
     exact measLookupAdd_newA (F + 1) c' _ _ (appsOf_add2 "wExp" "wMul") (appsOf_var "W")
       (fun f ↦ maW_value c' rfl rfl _ f) (fun f ↦ valN_var _ _ _ _ _ rfl)
   unfold mlcBody
-  rw [evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
+  rw [evalF_mul_nat _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
     (valN_var _ _ c' "numMults" nM rfl)) (valN_var _ _ c' "numWinMul" nW rfl)) hla]
   congr 1
   ring

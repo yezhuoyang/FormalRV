@@ -121,13 +121,13 @@ theorem two_levels (env : Environment) (inner outer : FormalRV.QEC.Parametric.Id
     simp [LogicalRelocation.Regions, LogicalRelocation.stages, LogicalRelocation.target,
       LogicalRelocation.factor, unresolved, logical, Environment.eval,
       nexpr_eval]
-    all_goals change 0 < inner.eval (fun name ↦ (env.vars.lookup name).getD 0) env.arrays
+    change 0 < inner.eval (fun name ↦ (env.vars.lookup name).getD 0) env.arrays
       at innerPositive; omega
   have imports : LogicalRelocation.ImportsBelow env 0 outer
       (LogicalRelocation.stages [(inner, 1)] unresolved) := by
     simpa [LogicalRelocation.ImportsBelow, LogicalRelocation.stages, LogicalRelocation.target,
       LogicalRelocation.factor, unresolved, logical, Environment.eval,
-      nexpr_eval] using! outerPositive
+      nexpr_eval] using outerPositive
   have proof := LogicalRelocation.staged_parents env [(inner, 1)] 0 outer unresolved
     regions imports
   exact proof.trans (by

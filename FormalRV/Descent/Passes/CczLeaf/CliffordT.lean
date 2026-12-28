@@ -24,7 +24,8 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 
 /-- **The pass chain's endpoint under the Clifford+T policy, with or without `S-CCZ` and
 the Toffoli window rule** (every form but `.andOpen`: `CliffordT.ground_endpoint_ct_and`). -/
-theorem CliffordT.ground_endpoint_ct_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv) (genvC : PPMGadgetEnv)
+theorem CliffordT.ground_endpoint_ct_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv)
+    (genvC : PPMGadgetEnv)
     (ae : ArrEnv) (dim D Bmax Rmax ab mb ma : Nat) (env : VarEnv) (c : Circ) (T : QParamPPMAST)
     (hgs : GadgetsOK gs) (hlibC : LibCompiledW ccz tof gs genvC)
     (hT : compileKW ccz tof c = some T) (hshift : rawShiftFree c = true)
@@ -56,12 +57,13 @@ theorem callW_with (ccz : Bool) (tof : TofForm) {gs : GadgetEnv} {genvC : PPMGad
       · obtain ⟨G, hG, hd'⟩ := compile_W_at_with ih ccz tof d.body pg.body hcomp _ off hR
         have hi := Inst.call (s := none) hpg (by rw [hpar]; exact har) hpl
           (by rw [hpar]; exact hG)
-        exact ⟨G, by simpa using! hi, hd'⟩
-      · obtain ⟨G, hG, hd'⟩ := compile_W_at_with ih ccz tof d.body pg.body hcomp _ (off + o.eval env ae) hR
+        exact ⟨G, by simpa using hi, hd'⟩
+      · obtain ⟨G, hG, hd'⟩ :=
+          compile_W_at_with ih ccz tof d.body pg.body hcomp _ (off + o.eval env ae) hR
         have hi := Inst.call (s := none) hpg (by rw [hpar]; exact har) hpl
           (by rw [hpar]; exact hG)
         have hin : W genvC ae D env (off + o.eval env ae) (.call g as .idM) :=
-          ⟨G, by simpa using! hi, hd'⟩
+          ⟨G, by simpa using hi, hd'⟩
         obtain ⟨G2, hG2, hd2⟩ := W.embed (o := o) hin
         refine ⟨G2, ?_, hd2⟩
         obtain ⟨f, hf⟩ := hG2
@@ -76,7 +78,8 @@ theorem callW_with (ccz : Bool) (tof : TofForm) {gs : GadgetEnv} {genvC : PPMGad
 
 /-- **The checker holds for every admitted, fitted artifact**, with or without `S-CCZ` and the
 Toffoli window rule (`S-CCX` or `S-ACCX`). -/
-theorem groundOKB_of_admitted_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv) (genvC : PPMGadgetEnv)
+theorem groundOKB_of_admitted_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv)
+    (genvC : PPMGadgetEnv)
     (ae : ArrEnv) (dim D Bmax Rmax ab mb ma : Nat) (env : VarEnv) (c : Circ) (T : QParamPPMAST)
     (hlibC : LibCompiledW ccz tof gs genvC) (hT : compileKW ccz tof c = some T)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < dim) (n : Nat)
@@ -99,7 +102,8 @@ theorem groundOKB_of_admitted_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv)
 preserving**, with no per-point hypothesis: the artifact has a meaning, its ideal run is a located
 realisation with no idle location and preserves trace, and it passes the checker — so every
 located realisation of it preserves trace (`locatedGround_trace_eq`). -/
-theorem located_ideal_of_admitted_with (ccz : Bool) (tof : TofForm) {rs : LocRates} (hrs : rs.Nonneg) (gs : GadgetEnv)
+theorem located_ideal_of_admitted_with (ccz : Bool) (tof : TofForm) {rs : LocRates}
+    (hrs : rs.Nonneg) (gs : GadgetEnv)
     (genvC : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax ab mb ma : Nat) (env : VarEnv)
     (c : Circ) (T : QParamPPMAST) (hlibC : LibCompiledW ccz tof gs genvC)
     (hT : compileKW ccz tof c = some T)
@@ -117,8 +121,8 @@ theorem located_ideal_of_admitted_with (ccz : Bool) (tof : TofForm) {rs : LocRat
         LocatedGround rs (CliffordT.ctPolicy ae) (printedLib genvC) f F ae dim ab mb ma env
           (printed T) (c_eval actual) 0 ∧
         ∀ ρ : Square dim, (c_eval actual ρ).trace = ρ.trace := by
-  have hok := groundOKB_of_admitted_with ccz tof gs genvC ae dim D Bmax Rmax ab mb ma env c T hlibC hT hD hA
-    hR hM n hadm f F b r hfit hb hr
+  have hok := groundOKB_of_admitted_with ccz tof gs genvC ae dim D Bmax Rmax ab mb ma env c T hlibC
+    hT hD hA hR hM n hadm f F b r hfit hb hr
   obtain ⟨actual, hden⟩ := groundDenote_of_groundOKB hok
   obtain ⟨hLG, htr⟩ := locatedGround_ideal hrs hden hok
   exact ⟨hok, actual, hden, hLG, htr⟩

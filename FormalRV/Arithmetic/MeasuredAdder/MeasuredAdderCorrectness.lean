@@ -5,9 +5,9 @@ import FormalRV.Arithmetic.MeasuredAdder.MeasuredAdderDef
 
 This module proves that the measured Gidney adder writes the faithful sum to its target register:
 `gidneyAdderMeasured_correct` gives `target[i] = (a + b).testBit i` with every carry released to
-`false`, and `gidneyAdderMeasured_target_val` the decoded value `(a + b) % 2^(n+2)`. The proof reuses
-the reversible adder's target correctness, because the measured reverse agrees with the unitary
-reverse on every read/target wire (`gidneyMeasFullReverse_rt`). For the controlled adder,
+`false`, and `gidneyAdderMeasured_target_val` the decoded value `(a + b) % 2^(n+2)`. The proof
+reuses the reversible adder's target correctness, because the measured reverse agrees with the
+unitary reverse on every read/target wire (`gidneyMeasFullReverse_rt`). For the controlled adder,
 `gidneyAdderMeasuredControlled_correct` and `gidneyAdderMeasuredControlled_target_val` give
 `(if cval = 1 then a + b else b) % 2^(n+2)`: after the mask the adder block is literally
 `adder_input_F n (if ctrl then a else 0) b`, and the index congruence `EGate.applyNat_congr_lt`
@@ -16,8 +16,8 @@ lets the uncontrolled theorem apply unchanged. The definitions come from `Measur
 ## Proof structure
 
 * Uncontrolled: each measured reverse step equals the unitary reverse step followed by clearing its
-  own carry (`gidneyMeasFirstReverse_eq` and its interior and last forms). The carry an interior step
-  writes is read by no later (lower-index) step, so clearing it is invisible to every read and
+  own carry (`gidneyMeasFirstReverse_eq` and its interior and last forms). The carry an interior
+  step writes is read by no later (lower-index) step, so clearing it is invisible to every read and
   target output of the remaining cascade (`propagation_reverse_clear_carry_insensitive`). The target
   is therefore the reversible adder's, `(a + b) % 2^bits` by
   `gidney_adder_full_faithful_no_measurement_target_correct`, and the carry register ends `false`.
@@ -66,11 +66,13 @@ theorem gidneyAdderMeasured_correct
   refine ⟨?_, ?_⟩
   · -- target = sum: route through the reversible adder's proven target correctness.
     rw [gidneyAdderMeasured_applyNat,
-        gidneyMeasFullReverse_rt n _ (target_idx i) (by intro m; unfold target_idx carry_idx; omega)]
+        gidneyMeasFullReverse_rt n _ (target_idx i)
+        (by intro m; unfold target_idx carry_idx; omega)]
     -- now the goal is the reversible reverse post-state target = sum
     have hrev : gidney_full_reverse_post_state (n + 2)
         (gidney_final_cx_cascade_post_state (n + 2)
-          (gidney_forward_faithful_full_post_state (n + 2) (adder_input_F (n + 2) a b))) (target_idx i)
+          (gidney_forward_faithful_full_post_state (n + 2) (adder_input_F (n + 2) a b)))
+          (target_idx i)
         = adder_sum_bit_classical a b i := by
       rw [← gidney_adder_full_faithful_no_measurement_applyNat n (adder_input_F (n + 2) a b)]
       exact gidney_adder_full_faithful_no_measurement_target_correct (n + 2) a b

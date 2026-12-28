@@ -4,11 +4,11 @@ import FormalRV.Compile.NativePlan.NativePlanHeaders
 /-!
 # Authored-record window of a call
 
-A call's declared authored-record window must be reserved before earlier scratch writes. This module proves
-substitution, loop closure and allocation separation for that window (`endpoint_eval`,
-`declared_record_bound`, `scratch_separated`, `joined_cursor`, `loop_window`, `certified_gadget_window`)
-without expanding calls or choosing parameter witnesses. The callee-width premise is the separate declaration
-and body obligation; a declaration alone does not establish it.
+A call's declared authored-record window must be reserved before earlier scratch writes. This module
+proves substitution, loop closure and allocation separation for that window (`endpoint_eval`,
+`declared_record_bound`, `scratch_separated`, `joined_cursor`, `loop_window`,
+`certified_gadget_window`) without expanding calls or choosing parameter witnesses. The callee-width
+premise is the separate declaration and body obligation; a declaration alone does not establish it.
 -/
 
 namespace FormalRV.Compile.QecCallRecords

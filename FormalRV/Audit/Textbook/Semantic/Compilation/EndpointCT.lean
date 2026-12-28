@@ -22,7 +22,6 @@ Admission at every parameter point of the row's layout is `Admission/Top.lean`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Vanilla.Compilation
 

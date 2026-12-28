@@ -6,16 +6,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Labels.OnePrimeLab4
 /-!
 # First call of the framed `gOnePrime` body on its master family
 
-This module sets up the framed `gOnePrime` body's first three calls on its master family `L0`: the first
-loop moves the dlog word to `D1 y`, the second to `E2 y`, and the third branches on its records, writing the
-residue `py3 y` and the reading. It defines the call values `w1v` and `w3v` and proves the first loop's step
-on the master family (`run1`); `OnePrimeRunA2` and `OnePrimeRunA3` give the second and third calls.
+This module sets up the framed `gOnePrime` body's first three calls on its master family `L0`: the
+first loop moves the dlog word to `D1 y`, the second to `E2 y`, and the third branches on its
+records, writing the residue `py3 y` and the reading. It defines the call values `w1v` and `w3v` and
+proves the first loop's step on the master family (`run1`); `OnePrimeRunA2` and `OnePrimeRunA3` give
+the second and third calls.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -60,7 +58,8 @@ variable (TB : Tables) (v : String → Nat) (h : OPGeo v) (F : Nat) (aenv : ArrE
   (ht3 : ∀ n, cc3.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
   (hr3 : ∀ (k : Nat) α, SProp'.holds l3Defs (rowFuel F (Symbolic.Env.update (w3v TB v) "rec" k))
     (ampC (cc3.withVar "rec" (k : ℂ)) α) draft.requires)
-  (hrb3 : cc3.recBase = w3v TB v "top") (G3 : L3Geo (w3v TB v)) (hend3 : endN (w3v TB v) ≤ w3v TB v "recBase")
+  (hrb3 : cc3.recBase = w3v TB v "top") (G3 : L3Geo (w3v TB v))
+    (hend3 : endN (w3v TB v) ≤ w3v TB v "recBase")
   (R3 : L3Rel v (w3v TB v))
   (S : Finset (Nat × Nat × Nat)) (a : Nat × Nat × Nat → ℂ) (dA : Nat → Nat)
   (hS : ∀ x ∈ S, x.2.1 < 2 ^ v "m" ∧ dA x.2.1 < 2 ^ v "D" ∧

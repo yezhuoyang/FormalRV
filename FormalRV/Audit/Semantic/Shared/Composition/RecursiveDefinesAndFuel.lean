@@ -6,36 +6,38 @@ import FormalRV.QParamSpec.ExprLemmas
 /-!
 # Recursive `define`s and the fuel of `SExpr.evalF`
 
-This module explains why `SExpr.evalF` takes fuel and proves how much of it a respelling avoids. It proves
-`xorNN_eq_foldl` (`xorNN` is the fold a `Σ` denotes) and `xorNSigma_value`: the `Σ` spelling `xorNSigma`
-of the recursive `xorN` has the same value at fuel `F + 1` for every `k`, where the recursive spelling
-needs `F + (k + 1)`. `app_at_zero_fuel_is_zero` and `the_under_fuelled_value_is_wrong` show that an
-under-fuelled `define` call reads `0`, and `sigma_spelling_has_no_k_in_its_fuel_bound` states the
-contrast in one theorem.
+This module explains why `SExpr.evalF` takes fuel and proves how much of it a respelling avoids. It
+proves `xorNN_eq_foldl` (`xorNN` is the fold a `Σ` denotes) and `xorNSigma_value`: the `Σ` spelling
+`xorNSigma` of the recursive `xorN` has the same value at fuel `F + 1` for every `k`, where the
+recursive spelling needs `F + (k + 1)`. `app_at_zero_fuel_is_zero` and
+`the_under_fuelled_value_is_wrong` show that an under-fuelled `define` call reads `0`, and
+`sigma_spelling_has_no_k_in_its_fuel_bound` states the contrast in one theorem.
 
 ## Where the fuel comes from
 
-`Circ`'s loops are bounded (`forRange lo hi`), so the circuit layer needs no fuel for them; the `elabAt`
-fuel counts AST and call depth. The fuel that appears in row statements as `2*k + F + 5` is
-`SExpr.evalF`'s, and its only fuel-consuming arm is `define` application: a `define` may be recursive, and
-at zero fuel the call yields `0` rather than getting stuck. `.sum` and `.prod`, the expression-level loops,
-pass fuel through unchanged. A row whose `ensures` cites a recursive `define` and whose consumers pass
-`fuel := 64` is true only for `k < 64`.
+`Circ`'s loops are bounded (`forRange lo hi`), so the circuit layer needs no fuel for them; the
+`elabAt` fuel counts AST and call depth. The fuel that appears in row statements as `2*k + F + 5` is
+`SExpr.evalF`'s, and its only fuel-consuming arm is `define` application: a `define` may be
+recursive, and at zero fuel the call yields `0` rather than getting stuck. `.sum` and `.prod`, the
+expression-level loops, pass fuel through unchanged. A row whose `ensures` cites a recursive
+`define` and whose consumers pass `fuel := 64` is true only for `k < 64`.
 
 ## Why recursion stays
 
 Recursion cannot be banned: many live `define`s are iterated function application, such as the
-ripple-carry recurrence `carryAt(k+1) = maj3(carryAt(k), bit(v,k), bit(u,k))`, the algorithm's loops, the
-measured-adder basis maps and order finding, and `Σ`/`Π` accumulate only with `+`/`*`. Fuel cannot simply
-be replaced by `Nat.rec` either: the recursion measure is the value of the first argument, which `evalF`
-itself computes, and the parser fuses the two clauses into one `iteCmp .eq n 0` fixpoint.
+ripple-carry recurrence `carryAt(k+1) = maj3(carryAt(k), bit(v,k), bit(u,k))`, the algorithm's
+loops, the measured-adder basis maps and order finding, and `Σ`/`Π` accumulate only with `+`/`*`.
+Fuel cannot simply be replaced by `Nat.rec` either: the recursion measure is the value of the first
+argument, which `evalF` itself computes, and the parser fuses the two clauses into one
+`iteCmp .eq n 0` fixpoint.
 
 ## The migration list (§3)
 
-The `Σ` class: `xorN`, `xorLow`, `andN`, `bitAnd`, `bitXor`, `winSum`, `zeroBits`, `revBits`; the `Π` class:
-`isSubmask` (whose `Π` spelling in `GE2021.prog` is proved equal by `subProd_eq_ppProd`) and `andPrefix`.
-Not in the class: `djF` folds with `⊕`, `anyRowBit` with `max`, and `subMul` squares. A `.prog` edit
-obliges re-emitting its `.qppm`; the equivalence theorems here touch no artifact.
+The `Σ` class: `xorN`, `xorLow`, `andN`, `bitAnd`, `bitXor`, `winSum`, `zeroBits`, `revBits`; the
+`Π` class: `isSubmask` (whose `Π` spelling in `GE2021.prog` is proved equal by `subProd_eq_ppProd`)
+and `andPrefix`. Not in the class: `djF` folds with `⊕`, `anyRowBit` with `max`, and `subMul`
+squares. A `.prog` edit obliges re-emitting its `.qppm`; the equivalence theorems here touch no
+artifact.
 -/
 
 set_option autoImplicit false

@@ -5,15 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopStages.TopPrep
 # First two statements of the top from the clean register
 
 This module proves `start_inv`, the top's first two statements from the clean register: the exponent
-band of Hadamards (the top's own body, evaluated; `hloop`) and the call `gApproxModexp(top)`, consumed
-through its framed row at the uniform table `α1`. After them the state, with the approximate modexp's
-records `RAw` forgotten, is the uniform family `PrimesFramed.SxQ` over the exponent `y` and the mask `s` of the labels
-`L2 y (s + residue(y))`, with amplitude `c0` and accumulator word `eA`.
+band of Hadamards (the top's own body, evaluated; `hloop`) and the call `gApproxModexp(top)`,
+consumed through its framed row at the uniform table `α1`. After them the state, with the
+approximate modexp's records `RAw` forgotten, is the uniform family `PrimesFramed.SxQ` over the
+exponent `y` and the mask `s` of the labels `L2 y (s + residue(y))`, with amplitude `c0` and
+accumulator word `eA`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -48,7 +47,7 @@ theorem labA_L2 (u : String → Nat) (hed : u "expBase" + u "m" ≤ u "dlogBase"
   simp only [uA_ne u "expBase" (by decide), uA_ne u "m" (by decide),
     uA_ne u "dlogBase" (by decide), uA_ne u "D" (by decide), uA_ne u "accBase" (by decide),
     uA_ne u "f" (by decide), Nat.zero_testBit]
-  split_ifs <;> first | rfl | omega | simp_all
+  split_ifs <;> first | rfl | omega
 
 theorem labA_L2' (u : String → Nat) (hed : u "expBase" + u "m" ≤ u "dlogBase")
     (hda : u "dlogBase" + 3 * (u "D" + 2) ≤ u "accBase") (y e : Nat) :
@@ -128,7 +127,7 @@ theorem start_inv :
   have hw := cA_values c u hu
   let cα : Ctx := OnePrimeFramed.ampC (cA c u) (α1 u)
   have hwα : ∀ s, cα.lookupVar s = (uA u s : ℂ) := fun s ↦ by
-    simpa [cα, OnePrimeFramed.ampC, Ctx.lookupVar] using! hw s
+    simpa [cα, OnePrimeFramed.ampC, Ctx.lookupVar] using hw s
   have hamp : ∀ n, cα.lookupAmp "α" n = α1 u n := OnePrimeFramed.ampC_lookup _ _
   have hokA : OnePrimeFramed.Subst.okP gDefs [] [] [] arow.requires = true := by decide
   have hrα : SProp'.holds gDefs (aFuel F (uA u)) cα arow.requires :=
@@ -149,8 +148,8 @@ theorem start_inv :
     have e := ApproxFramed.a_in_density F cα (uA u) hwα hrα
     rw [hdim] at e
     rw [e, superOf_eq_ket]
-    have hv : ∑ x ∈ A0 (uA u), TailFramed.tamp cα (uA u) x • f_to_vec (u "dim") (labA (uA u) x.1 x.2 0 0) =
-        ψ1 u := by
+    have hv : ∑ x ∈ A0 (uA u), TailFramed.tamp cα (uA u) x • f_to_vec (u "dim")
+      (labA (uA u) x.1 x.2 0 0) = ψ1 u := by
       unfold A0 TailFramed.tamp ψ1
       rw [hdim, uA_ne u "m" (by decide), Finset.sum_product,
         Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr (Nat.two_pow_pos _))

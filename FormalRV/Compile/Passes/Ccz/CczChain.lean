@@ -106,7 +106,7 @@ theorem mem_cczJ_inv {j : I9} (hj : j ∈ cczJ) :
       o = (false, false, false) := by
     intro β o ho hβ
     subst hβ
-    simpa [fxL] using! ho
+    simpa [fxL] using ho
   exact ⟨hfx _ _ ho₁, hfx _ _ ho₂, hfx _ _ ho₃⟩
 
 /-! ## §2. The chain -/

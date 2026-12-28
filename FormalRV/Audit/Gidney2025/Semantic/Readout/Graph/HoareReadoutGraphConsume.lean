@@ -3,15 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSource
 /-!
 # Selected channel facts from the parsed conditional readout row
 
-This module extracts a selected channel fact by consuming the parsed conditional Hoare row: `output_exact`
-identifies any state meeting the row's `ensures` with the prepared output state, and `at_row` shows that the
-row's command leaves the record band classical on the prepared input, with the branch at reading `m` equal
-to the prepared output state.
+This module extracts a selected channel fact by consuming the parsed conditional Hoare row:
+`output_exact` identifies any state meeting the row's `ensures` with the prepared output state, and
+`at_row` shows that the row's command leaves the record band classical on the prepared input, with
+the branch at reading `m` equal to the prepared output state.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025
 

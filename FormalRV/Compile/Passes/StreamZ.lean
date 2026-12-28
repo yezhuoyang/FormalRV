@@ -26,15 +26,15 @@ matrices; the three records are `x`, `x+1`, `x+2` of the source register.
 
 The semantics of the leaves enters as a Kraus map `K` (`Context → QParamPPMAST → Recs → …`): every
 atomic statement is a list of Kraus operators, each with the records it leaves.  The Pauli-product
-measurements and frames are given from the Pauli-product interpretation `axis`; every other leaf, and
-every gadget call, is taken as given with its contract: the Kraus operators of the rewritten
+measurements and frames are given from the Pauli-product interpretation `axis`; every other leaf,
+and every gadget call, is taken as given with its contract: the Kraus operators of the rewritten
 statement agree with the original's on the `Z_c Z_h = +1` subspace (`KRel`).  For a call that
 contract is the callee's spec being Z-only on the cold wires (`stream_sound_call`).
 
 Contents.
 
-* §1 the algebra of one pair (`Wires`, `core`): `splitZ`, the middle and `eraseZ` against `U` and the
-  reset, with no use of states;
+* §1 the algebra of one pair (`Wires`, `core`): `splitZ`, the middle and `eraseZ` against `U` and
+  the reset, with no use of states;
 * §2 the Kraus form of `Instrument.evalBody` for windows, with loops (`evalBody_kraus`,
   `evalBody_krausL`);
 * §3–§4 the contract `KRel`, forgetting the fresh records (`Oblivious`, `obs`), and

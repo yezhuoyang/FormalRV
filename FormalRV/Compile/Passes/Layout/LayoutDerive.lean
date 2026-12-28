@@ -64,7 +64,7 @@ theorem firstCount_eq {α : Type*} [BEq α] [LawfulBEq α] :
       simp only [firstCount]
       rw [firstCount_eq (r :: S) R]
       by_cases hr : S.contains r = true
-      · have hrm : r ∈ S := by simpa using! hr
+      · have hrm : r ∈ S := by simpa using hr
         rw [ite_eq_left hr, Nat.zero_add, List.filter_cons, ite_eq_right (by simp [hrm])]
         congr 2
         apply List.filter_congr
@@ -72,7 +72,7 @@ theorem firstCount_eq {α : Type*} [BEq α] [LawfulBEq α] :
         by_cases hx : x = r
         · subst hx; simp [hrm]
         · simp [hx]
-      · rw [ite_eq_right hr, List.filter_cons, ite_eq_left (by simpa using! hr), List.eraseDups_cons,
+      · rw [ite_eq_right hr, List.filter_cons, ite_eq_left (by simpa using hr), List.eraseDups_cons,
           List.length_cons, List.filter_filter, Nat.add_comm]
         congr 3
         apply List.filter_congr
@@ -144,7 +144,7 @@ theorem eval_foldl_firstStep (env : Env) (f : LFactor) : ∀ (seen : List LFacto
       rw [hstep]
       by_cases hg : blockKey env f = blockKey env g
       · simp [hg]
-      · have : (blockKey env f == blockKey env g) = false := by simpa using! hg
+      · have : (blockKey env f == blockKey env g) = false := by simpa using hg
         simp [this, hg]
 
 theorem eval_countE (env : Env) : ∀ (seen rest : List LFactor) (acc : IdxExpr),
@@ -172,7 +172,8 @@ def reserveE (π : Protocol) (nchecks : Nat) (t : LTarget) : IdxExpr :=
   | _ => .lit (t.length * (π.rounds * nchecks))
 
 theorem widthE_eval (π : Protocol) (nchecks : Nat) (t : LTarget) (env : Env) :
-    env.eval (widthE π nchecks t) = π.rounds * ((parentBlocks (env.target t)).length * nchecks) := by
+    env.eval (widthE π nchecks t) =
+    π.rounds * ((parentBlocks (env.target t)).length * nchecks) := by
   rw [widthE, Env.eval_mul, eval_parentsE, Env.eval_lit]
   ring
 
@@ -184,11 +185,12 @@ theorem widthE_le_reserveE (π : Protocol) (nchecks : Nat) (t : LTarget) (env : 
   · rw [widthE, Env.eval_mul, eval_parentsE, Env.eval_lit, Env.eval_lit, parentBlocks_length]
     apply Nat.mul_le_mul_right
     have := firstCount_le [] (t.map (blockKey env))
-    simpa using! this
+    simpa using this
 
 /-! ## §2. R1's bracket of a predicate -/
 
-/-- `Gexpr.of_gpred`, spelled as R1 spells it (`ltE`, `notE` and `eqBracket` are `LayoutPitch`'s). -/
+/-- `Gexpr.of_gpred`, spelled as R1 spells it (`ltE`, `notE` and `eqBracket` are
+`LayoutPitch`'s). -/
 def bracket : GPred → IdxExpr
   | .isZero e => eqBracket e (.lit 0)
   | .nonzero e => ltE (.lit 0) e
@@ -419,7 +421,8 @@ def deriveToff (a b t : LFactor) (pre : Option Quart) (x₁ : Quart) (us : List 
       decide (us.length = 7 ∧ ns.length = 3) &&
       (toffRecords pre x₁ us ns x₂ post).all (fun r ↦ !Γ.mirror.contains r.reg) then
     match deriveLeaves fam π nchecks
-        (Readout.readoutLeaves π.eligible.readout [] (toffVLeaves a b t pre x₁ us ns x₂ post)) F Γ n with
+        (Readout.readoutLeaves π.eligible.readout [] (toffVLeaves a b t pre x₁ us ns x₂ post)) F
+        Γ n with
     | none => none
     | some (q, Γ₁, n₁) =>
         some (q, { Γ₁ with recs := (toffRecords pre x₁ us ns x₂ post).map .barrier ++ Γ.recs,
@@ -465,7 +468,8 @@ def deriveBranch (p : GPred) (a b : VProg) (ra rb : Rec) (F : List Fact) (Γ : L
     | some (qa, Γ₁, n₁) =>
         if !(⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ : LState).freeVars.contains ev &&
             !Γ₁.cur.freeVars.contains gv then
-          match rb (.nz (.sub (.lit 1) (bracket p)) :: F) ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ n₁ with
+          match rb (.nz (.sub (.lit 1) (bracket p)) :: F)
+            ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ n₁ with
           | none => none
           | some (qb, Γ₂, n₂) =>
               if !Γ₂.cur.freeVars.contains ev then
@@ -519,8 +523,8 @@ def finishFor (v : String) (lo hi : IdxExpr) (b : VProg) (Γ : LState) (w W : Cu
   | none => none
   | some (qb, Γb, n₁) =>
       if pitchOK (Γ.trip sums b (.sub (.var v) lo) W).cur Γb.cur w &&
-          ex.all (fun e ↦ exportOK sums b v (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb e) &&
-          decide ((ex.map (·.site.reg)).Nodup) then
+          ex.all (fun e ↦ exportOK sums b v (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v))
+          Γb e) && decide ((ex.map (·.site.reg)).Nodup) then
         some (.forRange v lo hi qb,
           Γ.afterLoopX sums b (.sub hi lo) W Γb.blk (ex.map (·.entry lo hi) ++
             lastIf (atLeastOnce lo hi) v (.sub hi (.lit 1))
@@ -560,8 +564,8 @@ def deriveFor (v : String) (lo hi : IdxExpr) (b : VProg) (rb : Rec) (F : List Fa
         | none => none
         | some W =>
             if !W.freeVars.contains v then
-              match rb (.range v lo hi :: F) (Γ.tripX sums b (.sub (.var v) lo) W (famTrip [] lo v)) n
-                with
+              match rb (.range v lo hi :: F) (Γ.tripX sums b (.sub (.var v) lo) W (famTrip [] lo v))
+                n with
               | none => none
               | some (qb, Γb, n₁) => deriveForBoth sums v lo hi b rb F Γ n w W qb Γb n₁
             else none
@@ -581,8 +585,8 @@ def deriveDown (v : String) (hi : IdxExpr) (b : VProg) (rb : Rec) (F : List Fact
         | none => none
         | some W =>
             if !W.freeVars.contains v && !W.freeVars.contains kv then
-              match rb (.range kv (.lit 0) hi :: .range v (.lit 0) hi :: F) (Γ.trip sums b (.var kv) W)
-                  (n + 1) with
+              match rb (.range kv (.lit 0) hi :: .range v (.lit 0) hi :: F)
+                (Γ.trip sums b (.var kv) W) (n + 1) with
               | none => none
               | some (qb, Γb, n₁) =>
                   if pitchOK (Γ.trip sums b (.var kv) W).cur Γb.cur w then
@@ -657,7 +661,7 @@ def derive : List Fact → LState → Nat → VProg → Out
 
 theorem not_mem_of_contains {l : List String} {x : String} (h : (!l.contains x) = true) :
     x ∉ l := by
-  simpa using! h
+  simpa using h
 
 theorem sameValue_eval {a b : IdxExpr} (h : sameValue a b = true) (env : Env) :
     env.eval a = env.eval b := by
@@ -820,8 +824,8 @@ theorem deriveBase_sound (l : VLeaf) :
         · simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
           obtain ⟨⟨⟨⟨⟨⟨⟨⟨hcf, htf⟩, hfree⟩, hrec⟩, hdist⟩, hports⟩, hkind⟩, hw0⟩, hmir⟩ := hc
           cases h
-          exact .fused _ _ _ _ hcf htf hfree hrec (by simpa only [Bool.and_eq_true] using! hdist)
-            (by simpa only [Bool.and_eq_true] using! hports) hkind
+          exact .fused _ _ _ _ hcf htf hfree hrec (by simpa only [Bool.and_eq_true] using hdist)
+            (by simpa only [Bool.and_eq_true] using hports) hkind
             (widthE_eval π nchecks _) (widthE_eval π nchecks _)
             (widthE_le_reserveE π nchecks _) (widthE_le_reserveE π nchecks _) hw hw0 hmir
   | fusedH c t h₁ p h₂ =>
@@ -847,7 +851,7 @@ theorem deriveBase_sound (l : VLeaf) :
         obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hcf, htf⟩, huf⟩, hfree⟩, hpfree⟩, hrec⟩, hdist⟩, hkind⟩, hw0⟩, hmir⟩ := hc
         cases h
         exact .fusedPair _ _ _ _ hcf htf huf hfree hpfree hrec
-          (by simpa only [Bool.and_eq_true] using! hdist) hkind
+          (by simpa only [Bool.and_eq_true] using hdist) hkind
           (widthE_eval π nchecks _) (widthE_eval π nchecks _)
           (widthE_le_reserveE π nchecks _) (widthE_le_reserveE π nchecks _) hw hw0 hmir
   | ccz a b c us ns =>
@@ -876,8 +880,8 @@ theorem deriveBase_sound (l : VLeaf) :
         obtain ⟨⟨⟨⟨⟨⟨⟨⟨hqf, hfree⟩, hpfree⟩, hrec⟩, hdist⟩, hports⟩, hkind⟩, hw0⟩, hmir⟩ := hc
         cases h
         exact .hadamard _ _ _ _ _ _ hqf hfree hpfree hrec
-          (by simpa only [Bool.and_eq_true] using! hdist)
-          (by simpa only [Bool.and_eq_true] using! hports) hkind
+          (by simpa only [Bool.and_eq_true] using hdist)
+          (by simpa only [Bool.and_eq_true] using hports) hkind
           (widthE_eval π nchecks _) (widthE_eval π nchecks _) (widthE_eval π nchecks _)
           (widthE_le_reserveE π nchecks _) (widthE_le_reserveE π nchecks _)
           (widthE_le_reserveE π nchecks _) hw hw0 hmir
@@ -938,7 +942,8 @@ theorem deriveToff_sound (a b t : LFactor) (pre : Option Quart) (x₁ : Quart) (
 theorem deriveLeaf_sound (l : VLeaf) :
     Sound fam π nchecks sums C (.leaf l) (fun F Γ n ↦ deriveLeaf fam π nchecks F Γ n l) := by
   cases l with
-  | toffoli a b t pre x₁ us ns x₂ post => exact deriveToff_sound fam π nchecks sums C _ _ _ _ _ _ _ _ _
+  | toffoli a b t pre x₁ us ns x₂ post =>
+    exact deriveToff_sound fam π nchecks sums C _ _ _ _ _ _ _ _ _
   | _ => exact deriveBase_sound fam π nchecks sums C _
 
 theorem deriveGuard_sound {s : CSite} {b : VProg} {rb : Rec}
@@ -1118,7 +1123,7 @@ theorem deriveDown_sound {v : String} {hi : IdxExpr} {b : VProg} {rb : Rec}
                 (not_mem_of_contains hvC) (not_mem_of_contains hkC) (hb _ _ _ _ _ _ h₁)
                 (fun env h1 h2 ↦ within_of_bound hp hbW (Nat.zero_le _) (by omega))
                 (atLeastOnce (.lit 0) hi)
-                (fun h env ↦ by have := atLeastOnce_sound h env; simpa using! this)
+                (fun h env ↦ by have := atLeastOnce_sound h env; simpa using this)
             · cases h
         · cases h
   · cases h

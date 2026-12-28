@@ -583,7 +583,8 @@ theorem pad_ctrl_circuit_collapse {dim : Nat}
             (pad_ctrl dim q t σx * pad_u dim t N * pad_ctrl dim q t σx) *
             pad_u dim t M := by
     rw [Matrix.mul_assoc (pad_u dim t K) (pad_ctrl dim q t σx) (pad_u dim t N)]
-    rw [Matrix.mul_assoc (pad_u dim t K) (pad_ctrl dim q t σx * pad_u dim t N) (pad_ctrl dim q t σx)]
+    rw [Matrix.mul_assoc (pad_u dim t K) (pad_ctrl dim q t σx * pad_u dim t N)
+      (pad_ctrl dim q t σx)]
   rw [reassoc]
   rw [cnot_sandwich_collapse dim q t ht hqt N]
   rw [absorb_left_branch dim q t hqt N (σx * N * σx) K]

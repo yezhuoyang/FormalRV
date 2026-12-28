@@ -3,18 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Top.HoareUnloop
 /-!
 # Top row's member labels and their meeting with the callees
 
-This module gives the top row's member labels `tpIn` and `tpOut`, as its parsed `assumes` and `ensures`
-writers write them at a member `(z, dlog)`, and how they meet its callees: the `assumes` label is the rounds'
-`assumes` label at `z` with the tail's record region cleared (`tpIn_eq`), the rounds' `ensures` label there is
-admitted by the tail (`tail_in`), and the tail's closing branch of it is the top's `ensures` label
-(`tpOut_eq`).
+This module gives the top row's member labels `tpIn` and `tpOut`, as its parsed `assumes` and
+`ensures` writers write them at a member `(z, dlog)`, and how they meet its callees: the `assumes`
+label is the rounds' `assumes` label at `z` with the tail's record region cleared (`tpIn_eq`), the
+rounds' `ensures` label there is admitted by the tail (`tail_in`), and the tail's closing branch of
+it is the top's `ensures` label (`tpOut_eq`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -202,11 +199,12 @@ theorem tpIn_eq (z d q : Nat) (hq : q < v "dim") : tpIn T v z d q = rsIn T v (zT
     by_cases hr' : v "cb" ≤ q ∧ q < v "cb" + allW v
     · simp only [ite_eq_left hr']
     simp only [ite_eq_right hr']
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · rw [ite_eq_right hr]
     by_cases hs : q = slotA v
     · rw [ite_eq_left hs, ite_eq_left hs]
-    rw [ite_eq_right hs, ite_eq_right hs, ite_eq_right (by omega : ¬ (v "cb" ≤ q ∧ q < v "cb" + allW v)),
+    rw [ite_eq_right hs, ite_eq_right hs,
+      ite_eq_right (by omega : ¬ (v "cb" ≤ q ∧ q < v "cb" + allW v)),
       ite_eq_right (by omega : ¬ (v "cb" + allW v ≤ q ∧ q < v "cb" + topW v))]
 
 /-- The rounds' `ensures` label at a cleared word, read on its bands. -/
@@ -225,22 +223,22 @@ theorem tail_in (z d : Nat) : TailIn T v (rsOut T v (zT v z) d) d := by
   refine ⟨fun k hk ↦ ?_, fun q hq1 hq2 ↦ ?_, fun t ht ↦ ?_, fun j hj ↦ ?_, fun t ht ↦ ?_,
     fun k hk ↦ ?_⟩
   · rw [rsOut_zT v tanf tb N z d _ (by omega) (Or.inl (by omega)), rsOutIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · rw [a17] at hq1 hq2
     have hq3 : q < v "cb" + topW v := by unfold topW; omega
     rw [rsOut_zT v tanf tb N z d _ (by omega) (Or.inr ⟨by omega, by omega⟩), rsOutIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
     rw [Nat.testBit_shiftRight, show v "cb" + allW v + (q - (v "cb" + allW v)) = q by omega,
       zT_testBit v z q (by omega), ite_eq_left ⟨by omega, hq3⟩]
   · rw [rsOut_zT v tanf tb N z d _ (by omega) (Or.inl (by omega)), rsOutIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · rw [rsOut_zT v tanf tb N z d _ (by omega) (Or.inl (by omega)), rsOutIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · rw [rsOut_zT v tanf tb N z d _ (by omega) (Or.inl (by omega)), rsOutIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
     congr 1; omega
   · rw [rsOut_zT v tanf tb N z d _ (by omega) (Or.inl (by omega)), rsOutIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
     rw [show (v "resBase" + 1 + 3 * k - (v "resBase" + 1)) / 3 = k by omega]
     unfold oldN
     rw [zero_add]
@@ -271,12 +269,12 @@ theorem tpOut_eq (z d q : Nat) (hq : q < v "dim") :
   · obtain ⟨k, hk, rfl⟩ := hd
     rw [brX, HoareXReadoutInstrument.branch_data _ _ _ _ _ _ (by decide) hsep k hk, tpOut,
       top_rec_off v tanf tb N _ _ (Or.inl (by omega)), tpOutIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   by_cases hr : ∃ k < v "ell" + 1, q = HoareUnloop3TopLowering.base v + v "ell" + 1 + k
   · obtain ⟨k, hk, rfl⟩ := hr
     rw [brX, HoareXReadoutInstrument.branch_record _ _ _ _ _ _ k hk, Nat.zero_testBit, tpOut,
       top_rec_off v tanf tb N _ _ (Or.inr ⟨by omega, by omega⟩), tpOutIn_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_right]
   push Not at hd hr
   rw [brX, HoareXReadoutInstrument.branch_off _ _ _ _ _ _ _ hd hr]
   unfold rsOut tpOut
@@ -287,21 +285,21 @@ theorem tpOut_eq (z d q : Nat) (hq : q < v "dim") :
   rw [ite_eq_right hs, ite_eq_right hs]
   by_cases hres : v "resBase" + 1 ≤ q ∧ q < v "resBase" + 1 + 3 * RWn v ∧
       (q - (v "resBase" + 1)) % 3 = 0
-  · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right]
     apply old0_high v tanf tb N
     by_contra hlt
     exact hd ((q - (v "resBase" + 1)) / 3) (by omega) (by omega)
   by_cases hlo : q < v "cb"
   · rw [zT_testBit v z q hq,
       ite_eq_right (show ¬ (v "cb" + allW v ≤ q ∧ q < v "cb" + topW v) by omega)]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   by_cases ha : q < v "cb" + allW v
-  · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+  · simp (disch := omega) only [ite_eq_right]
   by_cases ht : q < v "cb" + topW v
-  · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right]
     rw [Nat.testBit_shiftRight, show v "cb" + allW v + (q - (v "cb" + allW v)) = q by omega,
       zT_testBit v z q hq, ite_eq_left ⟨by omega, by omega⟩]
-  · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right]
     rw [Nat.testBit_shiftRight, Nat.testBit_shiftRight,
       show v "cb" + allW v + (q - (v "cb" + allW v)) = q by omega,
       show v "cb" + topW v + (q - (v "cb" + topW v)) = q by omega, zT_testBit v z q hq,

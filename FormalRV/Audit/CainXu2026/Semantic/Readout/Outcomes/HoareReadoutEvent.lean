@@ -9,14 +9,12 @@ This module interprets Cain–Xu's named outcome through the shared recoverable 
 `outcomes` text is GE2021's (`outcomes_shape`): the probability of
 `ehRecoverable(ehM, ehL, ehD, ehA, ehR0, c[…, … + nA), c[… + nA, … + nA + ehL))` is at least
 `1 - ehTail(ehM, ehL, ehA, ehR0) - 1/2^ehB`. The module checks both the predicate and its physical
-observation window (`event_holds_same`, `event_width_same`, `event_probability_same`), evaluates the parsed
-bound (`recBound_value`), and proves `probability_eq_records_of_top`: the parsed probability is exactly the
-selected exponent-record marginal.
+observation window (`event_holds_same`, `event_width_same`, `event_probability_same`), evaluates the
+parsed bound (`recBound_value`), and proves `probability_eq_records_of_top`: the parsed probability
+is exactly the selected exponent-record marginal.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.CainXu2026.HoareReadoutEvent
 open scoped BigOperators Classical

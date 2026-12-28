@@ -7,37 +7,38 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.ResourceWitnessAdmis
 This module shows that the top row is not vacuous (`top_premises_satisfiable`). At the admissible
 witness of `ResourceWitnessAdmissible` (`cl = 18`, disjoint table regions, constructed tables, the
 instance tables `admTables`) every section hypothesis of `TopRow4` holds and the parsed `gidney2025`
-`requires` holds at the row's own fuel, so `top_row`, `top_lowering` and `top_outcomes_iff` apply to an
-actual context. The `requires` has 65 conjuncts: the last one, that the primes are a residue system
-(finding S12 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md), holds at the witness because its six
-primes are distinct (`ResourceWitnessConjuncts.adm_crtUnits`).
+`requires` holds at the row's own fuel, so `top_row`, `top_lowering` and `top_outcomes_iff` apply to
+an actual context. The `requires` has 65 conjuncts: the last one, that the primes are a residue
+system (finding S12 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md), holds at the witness because
+its six primes are distinct (`ResourceWitnessConjuncts.adm_crtUnits`).
 
 ## What the outcomes column states here
 
 At this context `top_outcomes_iff` states that the parsed `outcomes` column is the bound
 `1/8 ≤ progMass`, the mass of the readout words `M` with
-`EHGoodPair (mx - my) my ehLogD (M % 2^mx) (M / 2^mx) ∧ M % 2^mx ≠ 0` (`TopDist.goodM`): the good-pair
-test at the two record words as recorded, which are the measured frequencies (finding S14).
+`EHGoodPair (mx - my) my ehLogD (M % 2^mx) (M / 2^mx) ∧ M % 2^mx ≠ 0` (`TopDist.goodM`): the
+good-pair test at the two record words as recorded, which are the measured frequencies (finding
+S14).
 
 ## Not covered
 
-`top_outcomes_of_assumption2` takes two more hypotheses, each named in its signature, and nothing here
-shows either of them at this witness. (The readout gap of theorem T7, `ReadoutGap u`, is not one of them:
-`TopReadoutGap.readoutGap_of_top` proves it from the parsed `requires`, at this witness as at any other.)
+`top_outcomes_of_assumption2` takes two more hypotheses, each named in its signature, and nothing
+here shows either of them at this witness. (The readout gap of theorem T7, `ReadoutGap u`, is not
+one of them: `TopReadoutGap.readoutGap_of_top` proves it from the parsed `requires`, at this witness
+as at any other.)
 
 * `Assumption2 u` is the paper's Assumption 2 (main.tex l.785-792), stated on the instance's ideal
   masked state read by the exact Fourier transform (`TopAssumption2`). The paper supports it
   numerically and does not prove it; this audit does not prove it either.
-* `SuccessMargin u` is a numeric inequality on the instance's parameters; it is proved at the RSA-2048
-  point (`PaperPointEndToEnd.paper_point_margin`) and is not evaluated at this six-prime witness
-  (`maskBits = 1`, `gradBits = 4`), where it need not hold.
+* `SuccessMargin u` is a numeric inequality on the instance's parameters; it is proved at the
+  RSA-2048 point (`PaperPointEndToEnd.paper_point_margin`) and is not evaluated at this six-prime
+  witness (`maskBits = 1`, `gradBits = 4`), where it need not hold.
 
 No hypothesis is a bound on the program's own mass: T1-T6 derive the program's mass from the ideal
 masked state's.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -72,7 +73,7 @@ theorem find_natEnv (e : List (String × Nat)) (s : String) :
   | nil => simp [natEnv]
   | cons p e ih =>
     by_cases h : (p.1 == s) = true
-    · simp [natEnv, List.find?_cons, h]
+    · simp [natEnv, h]
     · simp only [natEnv, List.map_cons, List.find?_cons, h] at ih ⊢
       exact ih
 

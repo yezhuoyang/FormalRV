@@ -4,12 +4,12 @@ import FormalRV.PPM.Rules.PPMUpdateInvariants
 /-!
 # Signed Pauli string multiplication agrees with tensor matrices
 
-This module shows that multiplication of the authoritative signed Pauli strings agrees with their tensor
-matrix interpretation (`signedMatrix_mul`, `tensor_mul`, `pauliMatrix_mul`). Local overlaps retain all four
-phases, including imaginary intermediate products (`phaseScalar_mul`). The word rules distinguish ordinary
-product order (`signedMatrix_product`) from chronological application order, where each new operation
-multiplies on the left (`signedMatrix_chronological`, `signedMatrix_chronological_word`). All factors must
-have the same declared width.
+This module shows that multiplication of the authoritative signed Pauli strings agrees with their
+tensor matrix interpretation (`signedMatrix_mul`, `tensor_mul`, `pauliMatrix_mul`). Local overlaps
+retain all four phases, including imaginary intermediate products (`phaseScalar_mul`). The word
+rules distinguish ordinary product order (`signedMatrix_product`) from chronological application
+order, where each new operation multiplies on the left (`signedMatrix_chronological`,
+`signedMatrix_chronological_word`). All factors must have the same declared width.
 -/
 
 namespace FormalRV.Compile.PauliWordMatrix
@@ -79,8 +79,8 @@ private theorem tensor_mul (n : Nat) (ps qs : List Pauli)
           cases qs with
           | nil => simp at hq
           | cons q qs =>
-              have hps : ps.length = n := by simpa using! hp
-              have hqs : qs.length = n := by simpa using! hq
+              have hps : ps.length = n := by simpa using hp
+              have hqs : qs.length = n := by simpa using hq
               simp only [List.zip_cons_cons, List.map_cons, List.prod_cons]
               rw [tensor_cons, tensor_cons]
               refine (reindexKron_mul (n := n) (tensor n ps) (tensor n qs)
@@ -121,7 +121,7 @@ private theorem tensor_identity (n : Nat) : tensor n (List.replicate n .I) = 1 :
 
 /-- The authoritative width-indexed identity denotes the matrix identity. -/
 theorem signedMatrix_identity (n : Nat) : signedMatrix n (PauliString.identity n) = 1 := by
-  simpa [signedMatrix, PauliString.identity, pauliAt, phaseScalar, tensor] using! tensor_identity n
+  simpa [signedMatrix, PauliString.identity, pauliAt, phaseScalar, tensor] using tensor_identity n
 
 /-- Left-to-right multiplication of signed strings preserves the same matrix product order. -/
 theorem signedMatrix_foldl (n : Nat) (words : List PauliString) (initial : PauliString)

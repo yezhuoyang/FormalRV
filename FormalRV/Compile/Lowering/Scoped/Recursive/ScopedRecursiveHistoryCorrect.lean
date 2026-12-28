@@ -3,10 +3,11 @@ import FormalRV.Compile.Lowering.Scoped.Placed.PlacedRecursiveHistory
 /-!
 # Replay with exact histories for recursive scoped lowering
 
-One recursive induction, `Lowered.correct_histories`, derives canonical replay, returned invariants, and exact
-record and active-port histories. Both histories fix their incoming maps and retain producer origins; unused
-reservations never become fictitious writes. `Lowered.histories_of_replay` gives the histories for any replay
-of the emitted spine, and `Lowered.certifies_histories` packages the result.
+One recursive induction, `Lowered.correct_histories`, derives canonical replay, returned invariants,
+and exact record and active-port histories. Both histories fix their incoming maps and retain
+producer origins; unused reservations never become fictitious writes. `Lowered.histories_of_replay`
+gives the histories for any replay of the emitted spine, and `Lowered.certifies_histories` packages
+the result.
 -/
 
 namespace FormalRV.Compile.ScopedRecursiveLowering

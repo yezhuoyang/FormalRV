@@ -3,16 +3,16 @@ import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 /-!
 # GE2021 top padding guard
 
-This module extracts the padding clause from the parsed GE2021 top `requires`: `paddingClause` is the
-source's integer budget `4^(ehB+1) · 2·numMults · (pieceCount(bits, gSep)·numWinMul + 2) ≤ 2^cm`, which
-reserves `2^{-ehB}` for the finite-coset approximation loss, and `requires_padding` derives it from
-`geTopReq.requires` for every completion of the context, tables included. The guard excludes the
-small-padding diagnostic geometries; it does not assert circuit correctness or rely on the floating-point
+This module extracts the padding clause from the parsed GE2021 top `requires`: `paddingClause` is
+the source's integer budget
+`4^(ehB+1) · 2·numMults · (pieceCount(bits, gSep)·numWinMul + 2) ≤ 2^cm`, which reserves `2^{-ehB}`
+for the finite-coset approximation loss, and `requires_padding` derives it from `geTopReq.requires`
+for every completion of the context, tables included. The guard excludes the small-padding
+diagnostic geometries; it does not assert circuit correctness or rely on the floating-point
 diagnostics.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 4096
 
 namespace FormalRV.Audit.GidneyEkera2021.PaddingRegression
 

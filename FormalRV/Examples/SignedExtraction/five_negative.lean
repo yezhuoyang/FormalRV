@@ -9,19 +9,18 @@ import FormalRV.Examples.SignedExtraction.five_negativeSource
 /-!
 # Signed syndrome extraction for the five-qubit code with negative stabilizers
 
-This module certifies the scheduled resources of `FormalRV/Examples/SignedExtraction/five_negative.sysprog`,
-reads its compiler input from `five_negative.qec`, and checks the compiled extraction: `storage_checked` and
-`source_checked` run the storage and signed-extraction checkers on the emitted operations and decoder, and
-`hand_observation` matches the certificate against the hand-observed peak and duration. It derives SSA
-allocation and records (`allocation_ssa`, `record_ssa`), the parameter scope (`parameter_scope`), and
-`every_service`, which keeps the load on every machine axis within capacity at all times. The code block comes
-from `five_negativeSource`.
+This module certifies the scheduled resources of
+`FormalRV/Examples/SignedExtraction/five_negative.sysprog`, reads its compiler input from
+`five_negative.qec`, and checks the compiled extraction: `storage_checked` and `source_checked` run
+the storage and signed-extraction checkers on the emitted operations and decoder, and
+`hand_observation` matches the certificate against the hand-observed peak and duration. It derives
+SSA allocation and records (`allocation_ssa`, `record_ssa`), the parameter scope
+(`parameter_scope`), and `every_service`, which keeps the load on every machine axis within capacity
+at all times. The code block comes from `five_negativeSource`.
 -/
 
 namespace FormalRV.Examples.SignedExtraction.five_negative
 open FormalRV.System.SysProg FormalRV.QParamSpecSys FormalRV.Compile
-set_option maxRecDepth 100000
-set_option maxHeartbeats 16000000
 
 sys_certify_scheduled_resources from "FormalRV/Examples/SignedExtraction/five_negative.sysprog"
 artifact_text_def sourceText from "FormalRV/Examples/SignedExtraction/five_negative.qec"

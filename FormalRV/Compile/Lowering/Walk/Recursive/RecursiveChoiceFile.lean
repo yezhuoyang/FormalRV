@@ -5,10 +5,10 @@ import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringScope
 # Declarations and header for recursive choices
 
 This module generates the declarations and header of the file for recursive choices (`Result.file`,
-`generated_header`). Summaries include every compiled arm, while execution histories include only the selected
-writes; `Output.conditions_iff`, `generated_conditions` and `correct_generated` relate the generated
-conditions to the output. This is the file construction layer; it does not prove the whole-file resource and
-scope checker in general.
+`generated_header`). Summaries include every compiled arm, while execution histories include only
+the selected writes; `Output.conditions_iff`, `generated_conditions` and `correct_generated` relate
+the generated conditions to the output. This is the file construction layer; it does not prove the
+whole-file resource and scope checker in general.
 -/
 
 namespace FormalRV.Compile.RecursiveChoice

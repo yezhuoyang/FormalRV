@@ -19,8 +19,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords vLeaf vFrame FusedGate Trio
-  toffPorts toffRecords toffV toffVLeaves toffGItems
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords vLeaf vFrame
+  FusedGate Trio toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
@@ -89,7 +90,7 @@ theorem forall₂_of_all {α β : Type*} {R : α → β → Prop} :
       List.Forall₂ R l₁ l₂
   | [], [], _, _ => .nil
   | a :: l₁, b :: l₂, hl, h => .cons (h a (List.mem_cons_self ..) b (List.mem_cons_self ..))
-      (forall₂_of_all (by simpa using! hl) fun x hx y hy ↦
+      (forall₂_of_all (by simpa using hl) fun x hx y hy ↦
         h x (List.mem_cons_of_mem _ hx) y (List.mem_cons_of_mem _ hy))
 
 
@@ -109,18 +110,19 @@ theorem mix_split (m : Nat) (hm : 0 < m) (L : List (TState width)) :
       congr 1
       simp only [mix, List.map_replicate, List.sum_replicate]
       by_cases h : u.config = c
-      · rw [ite_eq_left (show (u.config.with ((1 / m : ℂ) • u.quantum)).config = c from h), ite_eq_left h,
-          Config.with_quantum, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul,
+      · rw [ite_eq_left (show (u.config.with ((1 / m : ℂ) • u.quantum)).config = c from h),
+          ite_eq_left h, Config.with_quantum, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul,
           mul_one_div_cancel (Nat.cast_ne_zero.mpr hm.ne'), one_smul]
-      · rw [ite_eq_right (show ¬ (u.config.with ((1 / m : ℂ) • u.quantum)).config = c from h), ite_eq_right h,
-          smul_zero]
+      · rw [ite_eq_right (show ¬ (u.config.with ((1 / m : ℂ) • u.quantum)).config = c from h),
+          ite_eq_right h, smul_zero]
 
 
 /-! ### Operands -/
 
 variable (M) in
 theorem stmt_prepState (env : Env) (st : PrepState) (band : Band)
-    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ → Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
+    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ →
+    Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
     (hch : M.deliver (.state st) (env.logicalFamily, env.frame.logical + env.eval band.lo,
       env.frame.logical + env.eval band.hi) = some ch)
     (t : TState width) (ht : t.seam = .idle) :
@@ -129,8 +131,8 @@ theorem stmt_prepState (env : Env) (st : PrepState) (band : Band)
   simp only [stmt]
   rw [ht, hch]
 
-theorem branch_conj_apply (env : Env) (band : Band) (P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ)
-    (u : TState width) :
+theorem branch_conj_apply (env : Env) (band : Band)
+    (P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ) (u : TState width) :
     (Kernel.branch env band (Kernel.conjBy P) (Kernel.relabel id)).apply u =
       [u.config.with (if parity u.records (env.recAt band.lo) (env.recAt band.hi) then
         (P ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) * u.quantum *

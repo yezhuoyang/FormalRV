@@ -6,14 +6,14 @@ import FormalRV.Verifier.ProofGate
 
 The sweep-level measurement deferral needs the blocks of different output bits to sit on different
 wires. This module defines the shared layout function
-`segPos posBase segStride posStride segLen i = posBase + segStride*(i/segLen) + posStride*(i%segLen)`
-and proves it injective on all of `Nat` when segments do not overlap (`segPos_inj`: `0 < segLen`,
-`0 < posStride`, `posStride * segLen ≤ segStride`), and injective on indices below `segLen` for the
-flat layout with only `0 < posStride` (`segPos_inj_flat`). `unlkPos_eval_eq_segPos` checks that the
-shipped unlookup's `unlkPos` evaluates to `segPos`, so `unlkPos_inj` gives a distinct wire per
-output bit; `shipped_layout_satisfies_segPos_inj` shows the hypotheses hold and
-`segPos_not_inj_without_nonoverlap` that the non-overlap condition is needed. It is a fact about
-emitted wire indices, not about their action.
+`segPos posBase segStride posStride segLen i = posBase + segStride*(i/segLen) +
+posStride*(i%segLen)` and proves it injective on all of `Nat` when segments do not overlap
+(`segPos_inj`: `0 < segLen`, `0 < posStride`, `posStride * segLen ≤ segStride`), and injective on
+indices below `segLen` for the flat layout with only `0 < posStride` (`segPos_inj_flat`).
+`unlkPos_eval_eq_segPos` checks that the shipped unlookup's `unlkPos` evaluates to `segPos`, so
+`unlkPos_inj` gives a distinct wire per output bit; `shipped_layout_satisfies_segPos_inj` shows the
+hypotheses hold and `segPos_not_inj_without_nonoverlap` that the non-overlap condition is needed. It
+is a fact about emitted wire indices, not about their action.
 -/
 
 namespace FormalRV.Shor.ProgramAdapters.GE2021UnlookupPosDistinct
@@ -110,10 +110,10 @@ pins it by `rfl` against `MeasuredRelease.unlkPos`, which is itself `rfl`-anchor
 
 /-- **`unlkPos` evaluates to `segPos`.**
 
-Stated with the four parameter expressions' values supplied as hypotheses, because `unlkPos` evaluates
-its parameters in the same extended environment as the loop index — so a parameter expression that
-itself mentioned `"i"` would not be constant across bits.  For the shipped gadget they are plain
-variables and each hypothesis is `rfl`. -/
+Stated with the four parameter expressions' values supplied as hypotheses, because `unlkPos`
+evaluates its parameters in the same extended environment as the loop index — so a parameter
+expression that itself mentioned `"i"` would not be constant across bits.  For the shipped gadget
+they are plain variables and each hypothesis is `rfl`. -/
 theorem unlkPos_eval_eq_segPos (aenv : ArrEnv) (env : VarEnv)
     (posBaseE posStrideE segLenE segStrideE : GExpr) (pb ps sl ss k : Nat)
     (hpb : posBaseE.eval (("i", k) :: env) aenv = pb)
@@ -156,8 +156,8 @@ Drop `posStride * segLen ≤ segStride` and the layout genuinely collapses.  At 
 land on wire `2` — and the third conjunct records that this configuration violates exactly the
 hypothesis §2a assumes, `posStride * segLen = 4 > 2 = segStride`.
 
-⇒ The non-overlap hypothesis is not decoration, and a sweep-level deferral proved without it would be
-false, not merely unproved. -/
+⇒ The non-overlap hypothesis is not decoration, and a sweep-level deferral proved without it would
+be false, not merely unproved. -/
 theorem segPos_not_inj_without_nonoverlap :
     segPos 0 2 2 2 1 = segPos 0 2 2 2 2 ∧ (1 : Nat) ≠ 2 ∧ ¬ ((2 : Nat) * 2 ≤ 2) :=
   ⟨by decide, by decide, by decide⟩

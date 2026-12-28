@@ -486,7 +486,7 @@ theorem exec_releaseBy (hs : s.pend = none) (q k : GExpr) (body : Circ)
         · subst hw2
           simp [update_neq _ _ _ _ hkq]
         · simp [update_neq _ _ _ _ hw, update_neq _ _ _ _ hw2]
-    · have ht0 : tape n = false := by simpa using! ht
+    · have ht0 : tape n = false := by simpa using ht
       have ht1 : ¬ tape (n + 1) = true := by rw [← hL']; exact ht
       rw [ite_eq_right ht1]
       simp only [ht0, Bool.false_eq_true, ite_false, mul_one]

@@ -3,14 +3,15 @@ import FormalRV.Arithmetic.Windowed.WindowedCircuit
 /-!
 # Semantics of the window copy and the window-bit bridge
 
-This module gives the Boolean (`Gate.applyNat`) semantics of `copyWindow`, the CX cascade that copies
-window `j` of the y-register into the unary-lookup address register, and bridges the `FormalRV.QParam.Ex1.bandAssign` encoding
-of `y` to the windowed digits `WindowedArith.window`. The generic lemmas `applyNat_cx_cascade_frame` and
-`applyNat_cx_cascade_at` describe a parallel CX cascade with pairwise-distinct targets and controls
-disjoint from the targets. From them it proves `copyWindow_frame`, `copyWindow_at_addr`,
-`copyWindow_copies` (on a clean address register the copy writes the y-bits) and `copyWindow_involutive`
-(re-applying the copy uncopies), and `window_testBit` and `encodeReg_window_bit` show that the encoded
-qubit `yBase + j·w + i` carries bit `i` of the window digit, which `copyWindow_loads_window` combines.
+This module gives the Boolean (`Gate.applyNat`) semantics of `copyWindow`, the CX cascade that
+copies window `j` of the y-register into the unary-lookup address register, and bridges the
+`FormalRV.QParam.Ex1.bandAssign` encoding of `y` to the windowed digits `WindowedArith.window`. The
+generic lemmas `applyNat_cx_cascade_frame` and `applyNat_cx_cascade_at` describe a parallel CX
+cascade with pairwise-distinct targets and controls disjoint from the targets. From them it proves
+`copyWindow_frame`, `copyWindow_at_addr`, `copyWindow_copies` (on a clean address register the copy
+writes the y-bits) and `copyWindow_involutive` (re-applying the copy uncopies), and `window_testBit`
+and `encodeReg_window_bit` show that the encoded qubit `yBase + j·w + i` carries bit `i` of the
+window digit, which `copyWindow_loads_window` combines.
 -/
 
 namespace FormalRV.Shor.WindowedCircuit
@@ -154,7 +155,8 @@ theorem copyWindow_involutive (w yBase j : Nat) (f : Nat → Bool)
     Gate.applyNat (copyWindow w yBase j) (Gate.applyNat (copyWindow w yBase j) f) = f :=
   funext (copyWindow_involutive_apply w yBase j f hctrl)
 
-/-! ## §3. Window-bit bridge: `FormalRV.QParam.Ex1.bandAssign` qubits ↔ `WindowedArith.window` digits. -/
+/-! ## §3. Window-bit bridge: `FormalRV.QParam.Ex1.bandAssign` qubits ↔ `WindowedArith.window`
+digits. -/
 
 /-- **Window bit = global bit.** Bit `i` of the `j`-th width-`w` window of `y` is
     bit `j·w + i` of `y` (for `i < w`).  The Nat fact underlying the y-register ↔
@@ -188,15 +190,15 @@ theorem encodeReg_window_bit (yBase w numWin y j i : Nat) (hi : i < w) (hj : j <
   omega
 
 /-- **The copy loads the window digit.** End-to-end corollary: on a state whose
-    y-register region holds `FormalRV.QParam.Ex1.bandAssign`-encoded `y` and whose address register is
-    clean, `copyWindow w yBase j` leaves bit `i` of `window w y j` on address wire
+    y-register region holds `FormalRV.QParam.Ex1.bandAssign`-encoded `y` and whose address register
+    is clean, `copyWindow w yBase j` leaves bit `i` of `window w y j` on address wire
     `i`.  (Stated against an abstract `f` that agrees with the encoding on the
     y-register region, so it applies to full-circuit states like `mulInput`.) -/
 theorem copyWindow_loads_window (w yBase numWin y j : Nat) (f : Nat → Bool)
     (hctrl : ∀ i k, i < w → k < w → yBase + j * w + i ≠ ulookup_address_idx k)
     (hclean : ∀ i, i < w → f (ulookup_address_idx i) = false)
-    (henc : ∀ i, i < w → f (yBase + j * w + i) = FormalRV.QParam.Ex1.bandAssign yBase (numWin * w) y (yBase + j * w + i))
-    (hj : j < numWin) (i : Nat) (hi : i < w) :
+    (henc : ∀ i, i < w → f (yBase + j * w + i) = FormalRV.QParam.Ex1.bandAssign yBase (numWin * w) y
+    (yBase + j * w + i)) (hj : j < numWin) (i : Nat) (hi : i < w) :
     Gate.applyNat (copyWindow w yBase j) f (ulookup_address_idx i)
       = (WindowedArith.window w y j).testBit i := by
   rw [copyWindow_copies w yBase j f hctrl hclean i hi, henc i hi,

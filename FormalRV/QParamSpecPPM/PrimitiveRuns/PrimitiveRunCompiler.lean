@@ -4,9 +4,9 @@ import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRunFrame
 # Primitive run compiler: closure, allocation and frame
 
 This module assembles the facts about flushing a pending rotation run after Clifford merging
-(`RotMerge.mergeCliffords`). Over the stage list `stageList`, `closed` gives the closed run certificate,
-`allocated` shows that `PendingRun.flush` is allocated as the stage command, and `frame_closed` shows
-that the run is frame-closed on its data wires.
+(`RotMerge.mergeCliffords`). Over the stage list `stageList`, `closed` gives the closed run
+certificate, `allocated` shows that `PendingRun.flush` is allocated as the stage command, and
+`frame_closed` shows that the run is frame-closed on its data wires.
 -/
 
 set_option autoImplicit false
@@ -20,7 +20,8 @@ open FormalRV.QParamSpecPPM.CheckedCompilation FormalRV.QParamSpecPPM.ExactRunCo
 open FormalRV.QParamSpecPPM.PrimitiveRunAllocation FormalRV.QParamSpecPPM.PrimitiveRunCertificate
 
 noncomputable def stageList (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEnv)
-    (dim : Nat) (base : GExpr) (rs : List RotSym) (ds : PauliAlgebra.DistinctWires) : List (Step dim) :=
+    (dim : Nat) (base : GExpr) (rs : List RotSym) (ds : PauliAlgebra.DistinctWires) :
+    List (Step dim) :=
   stages cfg env aenv dim (items cfg base 0 st (RotMerge.mergeCliffords ds rs))
 
 theorem closed (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEnv)

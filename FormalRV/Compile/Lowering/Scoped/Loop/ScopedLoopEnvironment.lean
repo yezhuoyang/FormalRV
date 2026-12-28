@@ -4,9 +4,9 @@ import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopIterations
 # Loop-binder hygiene for every iteration
 
 This module checks loop-binder hygiene once (`check`, with `namesFree` and `boundFree`) and derives
-administrative-name freshness and lexical range validity at every executing iteration (`names`, `outer`,
-`iteration`). Outer bounds must be independent of the binder; the new bound is established by the iteration
-index itself.
+administrative-name freshness and lexical range validity at every executing iteration (`names`,
+`outer`, `iteration`). Outer bounds must be independent of the binder; the new bound is established
+by the iteration index itself.
 -/
 
 namespace FormalRV.Compile.ScopedLoopEnvironment
@@ -41,7 +41,7 @@ theorem names (env : Environment) (binder : String) (value : Nat)
     rw [← equal] at noFree
     simp [ChoiceSpine.noName, String.toList_append] at noFree
   simpa [EnvironmentTransport.bind, List.lookup, beq_eq_false_iff_ne.mpr yes,
-    beq_eq_false_iff_ne.mpr no] using! fresh serial
+    beq_eq_false_iff_ne.mpr no] using fresh serial
 
 theorem outer (env : Environment) (binder : String) (value : Nat) (scope : List Bound)
     (checked : scope.all (boundFree binder) = true) (held : Holds env scope) :
@@ -51,7 +51,7 @@ theorem outer (env : Environment) (binder : String) (value : Nat) (scope : List 
     (List.all_eq_true.mp checked bound member) |>.imp_left Bool.and_eq_true_iff.mp
   simpa only [LoopBinderContext.eval_free env binder value _ nameFree,
     LoopBinderContext.eval_free env binder value _ lowerFree,
-    LoopBinderContext.eval_free env binder value _ upperFree] using! held bound member
+    LoopBinderContext.eval_free env binder value _ upperFree] using held bound member
 
 theorem iteration (env : Environment) (binder : String) (lo hi : IdxExpr) (scope : List Bound)
     (checked : check binder hi scope = true) (lowerFree : IndexScope.absent binder lo = true)

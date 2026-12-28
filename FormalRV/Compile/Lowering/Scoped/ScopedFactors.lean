@@ -4,9 +4,9 @@ import FormalRV.Compile.Lowering.Walk.FactorCompilation
 /-!
 # Factor grounding with source-name agreement
 
-This module grounds factors with source-name agreement (`rebound`, `rebound_scope`, `factor_rebound`,
-`list_rebound`, `sound`). It reuses the factor lowering theorem without requiring source and target
-environments to agree on generated resource formals.
+This module grounds factors with source-name agreement (`rebound`, `rebound_scope`,
+`factor_rebound`, `list_rebound`, `sound`). It reuses the factor lowering theorem without requiring
+source and target environments to agree on generated resource formals.
 -/
 
 namespace FormalRV.Compile.ScopedFactors

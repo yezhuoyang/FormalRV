@@ -9,7 +9,8 @@ import FormalRV.QParamSpec.Basis.AscProductBasis
 -- `zeroAt_mzInto_cell` is its surface-syntax arm, and `mz` is the corpus's first consumer of it.
 import FormalRV.Examples.MeasAdder.Ancilla
 -- for `controlled_Rz_acts_on_basis_correct` — `rungCell` (§14) is a controlled phase, and the
--- lowering emits `BaseUCom.controlled_Rz` definitionally (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).
+-- lowering emits `BaseUCom.controlled_Rz` definitionally (`Circ.toBaseCom` in
+-- `FormalRV/Shor/Program/GateLangLower.lean`).
 import FormalRV.QPE.ControlledGates
 
 /-!
@@ -18,8 +19,8 @@ import FormalRV.QPE.ControlledGates
 This part parses `primer.prog` into the gadget environment `primerGadgets`, its spec blocks and its
 `define` table `primerDefs`, pins the parsed shapes by `rfl`, and joins the corpus `Circ` to the
 lowering through `elabAt` (`probe_elab`, `probe_lower`). It proves the first corpus row
-`probe_meets_its_spec` and the basis rows `deferMz_correct`, `qubitSwap_correct` and `maj_correct`, the
-last of which reads a `define` (`maj3_value`).
+`probe_meets_its_spec` and the basis rows `deferMz_correct`, `qubitSwap_correct` and `maj_correct`,
+the last of which reads a `define` (`maj3_value`).
 -/
 
 open FormalRV.QParamSpec.BasisZeroAt
@@ -95,14 +96,16 @@ theorem probe_ensures :
 
 /-- …and therefore the `ensures` really is a writer, so the branch above is the one that fires. -/
 theorem probe_ensures_is_a_writer :
-    (probeReq.ensures.bind FormalRV.QParamSpec.QParamSpec.Meaning.Assertion.asWriter).isSome = true :=
+    (probeReq.ensures.bind FormalRV.QParamSpec.QParamSpec.Meaning.Assertion.asWriter).isSome =
+    true :=
   rfl
 
 /-! ## §4 The join to the old design — corpus `Circ` ⟶ `elabAt` ⟶ `BaseCom`
 
 **`specTriple` takes a `BaseCom dim`, and the corpus gives a `Circ`.**  Every corpus proof has to
-cross that join, and it is the same join the shipped lanes cross (`FormalRV.Examples.DJ.Spec.djOracle_lower_eq` is the
-model): elaborate the parametric term against its `GadgetEnv`, then lower the ground result.
+cross that join, and it is the same join the shipped lanes cross
+(`FormalRV.Examples.DJ.Spec.djOracle_lower_eq` is the model): elaborate the parametric term against
+its `GadgetEnv`, then lower the ground result.
 
 Pinned here rather than assumed, because both halves can fail silently: `elabAt` returns a `Circ`
 whatever happens (a stuck `.call` is still a `Circ`), and `toBaseCom` returns an `Option` whose
@@ -185,13 +188,15 @@ theorem probe_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 <
   -- the evolved assignment's two wire values
   have hgv : g 0 = Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "u"))) 0
            ∧ g 1 = Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "v"))) 0 := by
-    constructor <;> simp [hg, basisOf, writeBits, Band.wires, toN, toI, SExpr.evalF, List.zipIdx, setAt]
+    constructor <;> simp [hg, basisOf, writeBits, Band.wires, toN, toI, SExpr.evalF,
+      List.zipIdx, setAt]
   obtain ⟨hgu, hgvv⟩ := hgv
   set G := update g 1 (xor (g 1) (g 0)) with hG
   have e0 : G 0 = Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "u"))) 0 := by
     rw [hg0, hgu]
   have rt : ∀ n : Nat, toN ((n : ℂ)) = n := by intro n; simp [toN, toI]
-  have e1 : G 1 = Nat.testBit (toN (SExpr.evalF de fuel cc ((SExpr.var "u").xor (SExpr.var "v")))) 0 := by
+  have e1 : G 1 = Nat.testBit (toN (SExpr.evalF de fuel cc ((SExpr.var "u").xor (SExpr.var "v"))))
+    0 := by
     rw [hg1, hgu, hgvv]
     simp only [SExpr.evalF]
     rw [rt]
@@ -202,8 +207,10 @@ theorem probe_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 <
   have p1 : BaseUCom.proj 1 dim (G 1) * f_to_vec dim G = f_to_vec dim G :=
     f_to_vec_proj_eq dim 1 h1 _ G rfl
   rw [← e0, ← e1]
-  calc (BaseUCom.proj 0 dim (G 0) * BaseUCom.proj 1 dim (G 1)) * (f_to_vec dim G * (f_to_vec dim G)ᴴ)
-      = BaseUCom.proj 0 dim (G 0) * (BaseUCom.proj 1 dim (G 1) * f_to_vec dim G) * (f_to_vec dim G)ᴴ := by
+  calc (BaseUCom.proj 0 dim (G 0) * BaseUCom.proj 1 dim (G 1)) *
+    (f_to_vec dim G * (f_to_vec dim G)ᴴ)
+      = BaseUCom.proj 0 dim (G 0) * (BaseUCom.proj 1 dim (G 1) * f_to_vec dim G) *
+      (f_to_vec dim G)ᴴ := by
         simp [Matrix.mul_assoc]
     _ = f_to_vec dim G * (f_to_vec dim G)ᴴ := by rw [p1, p0]
 
@@ -287,7 +294,7 @@ theorem deferMz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A W : Nat)
     simp only [writerCells, hwa, hww, hv, List.zipIdx, List.map, List.cons_append,
                List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hp
     rcases hp with rfl | rfl
-    · exact ⟨hAd, by simp [setAt, hne, hv]⟩
+    · exact ⟨hAd, by simp [setAt, hne]⟩
     · exact ⟨hWd, by simp [setAt, hv]⟩
   · have hin : basisOf de fuel cc (.tensor (.ketE (.var "v") (.one .q (.var "a")))
                     (.ketConst false (.one .q (.var "w")))) (fun _ => false)
@@ -395,7 +402,7 @@ theorem qubitSwap_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B : Nat)
   set f3 := update f2 B (xor (f2 B) (f2 A)) with hf3
   have hf3A : f3 A = Nat.testBit jv 0 := by
     simp only [hf3, hf2, hf1, update]
-    simp [hne, Ne.symm hne, hgA, hgB]
+    simp [hne, hgA, hgB]
     -- `a ⊕ (b ⊕ a) = b`: the swap's middle wire cancels.  Bool, so case-split and `rfl`.
     generalize decide (ju % 2 = 1) = x
     generalize decide (jv % 2 = 1) = y
@@ -407,14 +414,18 @@ theorem qubitSwap_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B : Nat)
   show Writer.proj de fuel cc dim _ * _ = _
   rw [writer_tensor_is_mul, writer_ketE_is_padBand, writer_ketE_is_padBand, hwa, hwb]
   simp only [padBand, List.zipIdx, List.foldl, one_mul]
-  rw [show Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "v"))) 0 = f3 A from by rw [hv, hf3A],
-      show Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "u"))) 0 = f3 B from by rw [hu, hf3B]]
+  rw [show Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "v"))) 0 =
+    f3 A from by rw [hv, hf3A],
+      show Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "u"))) 0 = f3 B from by
+      rw [hu, hf3B]]
   have p0 : BaseUCom.proj A dim (f3 A) * f_to_vec dim f3 = f_to_vec dim f3 :=
     f_to_vec_proj_eq dim A hAd _ f3 rfl
   have p1 : BaseUCom.proj B dim (f3 B) * f_to_vec dim f3 = f_to_vec dim f3 :=
     f_to_vec_proj_eq dim B hBd _ f3 rfl
-  calc (BaseUCom.proj A dim (f3 A) * BaseUCom.proj B dim (f3 B)) * (f_to_vec dim f3 * (f_to_vec dim f3)ᴴ)
-      = BaseUCom.proj A dim (f3 A) * (BaseUCom.proj B dim (f3 B) * f_to_vec dim f3) * (f_to_vec dim f3)ᴴ := by
+  calc (BaseUCom.proj A dim (f3 A) * BaseUCom.proj B dim (f3 B)) *
+    (f_to_vec dim f3 * (f_to_vec dim f3)ᴴ)
+      = BaseUCom.proj A dim (f3 A) * (BaseUCom.proj B dim (f3 B) * f_to_vec dim f3) *
+      (f_to_vec dim f3)ᴴ := by
         simp [Matrix.mul_assoc]
     _ = f_to_vec dim f3 * (f_to_vec dim f3)ᴴ := by rw [p1, p0]
 
@@ -470,7 +481,6 @@ theorem maj3_lookup : primerDefs.find? (fun p => p.1 == "maj3")
                                 (SExpr.mul ((SExpr.var "u").xor (SExpr.var "w"))
                                            ((SExpr.var "v").xor (SExpr.var "w"))) }) := rfl
 
-set_option maxHeartbeats 1000000 in
 theorem maj3_unfold (fuel : Nat) (c : Ctx) (a b d : SExpr) :
     SExpr.evalF primerDefs (fuel+1) c (SExpr.app "maj3" [a, b, d])
       = SExpr.evalF primerDefs fuel
@@ -485,19 +495,17 @@ theorem maj3_unfold (fuel : Nat) (c : Ctx) (a b d : SExpr) :
   rfl
 
 -- what does the maj3 value reduce to?
-set_option maxHeartbeats 1000000 in
 theorem maj3_value (F : Nat) (c : Ctx) (ju jv jw : Nat)
-    (hu : c.lookupVar "u" = (ju:ℂ)) (hv : c.lookupVar "v" = (jv:ℂ)) (hw : c.lookupVar "w" = (jw:ℂ)) :
+    (hu : c.lookupVar "u" = (ju:ℂ)) (hv : c.lookupVar "v" = (jv:ℂ))
+    (hw : c.lookupVar "w" = (jw:ℂ)) :
     toN (SExpr.evalF primerDefs (F+1) c (SExpr.app "maj3" [.var "u", .var "v", .var "w"]))
       = Nat.xor jw ((Nat.xor ju jw) * (Nat.xor jv jw)) := by
   rw [maj3_unfold]
   simp only [SExpr.evalF, majctx_u, majctx_v, majctx_w, hu, hv, hw]
   norm_num [toN, toI]
-  congr 1
   rw [← Nat.cast_mul, Int.floor_natCast, Int.toNat_natCast]
 
 
-set_option maxHeartbeats 2000000 in
 theorem maj_correct (F : Nat) (c : Ctx) (dim A B CIN : Nat)
     (hA : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF primerDefs (F+1)
             (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "a")) = A)
@@ -568,14 +576,15 @@ theorem maj_correct (F : Nat) (c : Ctx) (dim A B CIN : Nat)
   set f3 := update f2 CIN (xor (f2 CIN) (f2 A && f2 B)) with hf3
   have hf3A : f3 A = xor (Nat.testBit ju 0) (Nat.testBit jw 0) := by
     simp only [hf3, hf2, hf1, update]
-    simp [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC, hgA, hgB, hgC]
+    simp [hAB, hAC, Ne.symm hBC, hgA, hgC]
   have hf3B : f3 B = xor (Nat.testBit jv 0) (Nat.testBit jw 0) := by
     simp only [hf3, hf2, hf1, update]
-    simp [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC, hgA, hgB, hgC]
+    simp [hBC, Ne.symm hAB, hgB, hgC]
   have hf3C : f3 CIN = xor (Nat.testBit jw 0)
-      ((xor (Nat.testBit ju 0) (Nat.testBit jw 0)) && (xor (Nat.testBit jv 0) (Nat.testBit jw 0))) := by
+      ((xor (Nat.testBit ju 0) (Nat.testBit jw 0)) &&
+      (xor (Nat.testBit jv 0) (Nat.testBit jw 0))) := by
     simp only [hf3, hf2, hf1, update]
-    simp [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC, hgA, hgB, hgC]
+    simp [hAB, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC, hgA, hgB, hgC]
   refine satisfiesWriter_of_support _ _ _ _ _ _ (outer_conjTranspose _) ?_
   show Writer.proj primerDefs (F+1) cc dim _ * _ = _
   rw [writer_tensor_is_mul, writer_tensor_is_mul,

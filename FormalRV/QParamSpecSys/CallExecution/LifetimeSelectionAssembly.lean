@@ -6,10 +6,10 @@ import FormalRV.QParamSpecSys.Certificate.OperationListChecks
 # Assembly of bounded local lifetime derivations
 
 This module defines the tactic `lifetime_by_selection`, which assembles bounded local lifetime
-derivations with shared identity partitions; `singleton_run` is its base lemma. Native evaluation chooses
-candidate data only. Every selection, local canonical run, original instruction-list equality, retained
-count and exact peak is checked by the kernel. Subtree bounds are cached proof facts, so a block need not
-inspect leases outside its complete touched footprint.
+derivations with shared identity partitions; `singleton_run` is its base lemma. Native evaluation
+chooses candidate data only. Every selection, local canonical run, original instruction-list
+equality, retained count and exact peak is checked by the kernel. Subtree bounds are cached proof
+facts, so a block need not inspect leases outside its complete touched footprint.
 -/
 namespace FormalRV.QParamSpecSys.LifetimeSelectionAssembly
 open FormalRV.System.SysProg Lifetimes LifetimeSelection

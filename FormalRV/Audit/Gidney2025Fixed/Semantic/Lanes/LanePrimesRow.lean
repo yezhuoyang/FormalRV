@@ -10,8 +10,6 @@ which evaluates as the lane prime loop (`primesCmdR_eval`), at which the row hol
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
@@ -72,11 +70,11 @@ theorem p_blockLR (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv :
   rw [prowL_binders]
   intro α hr
   let cc : Ctx := { c with amps := ("α", α) :: c.amps }
-  have hcu : ∀ s, cc.lookupVar s = (u s : ℂ) := fun s ↦ by simpa [cc, Ctx.lookupVar] using! hu s
+  have hcu : ∀ s, cc.lookupVar s = (u s : ℂ) := fun s ↦ by simpa [cc, Ctx.lookupVar] using hu s
   have LF := lane_facts (pFuel F u) (pFuel_pos F u) cc u hcu hr
   have h := p_blockAtL F cc TB u aenv tb hcu
-    (fun n ↦ by simpa [cc, Ctx.lookupArr] using! ht n) (fun n ↦ by simpa [cc, Ctx.lookupArr] using! hb n)
-    hT hr
+    (fun n ↦ by simpa [cc, Ctx.lookupArr] using ht n)
+    (fun n ↦ by simpa [cc, Ctx.lookupArr] using hb n) hT hr
   intro ρ hρ
   rw [primesCmdR_eval u LF TB aenv tb ρ]
   exact h ρ hρ

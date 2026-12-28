@@ -4,26 +4,25 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Body.OnePrimeValues
 /-!
 # Source values of the words the `abOnePrime` body computes
 
-This module identifies the residue the third loop writes with the source's `resAt` (`py3_value`), under
-the source's value facts `OPVal` and the unit's scalar facts `ABNum`. It follows Gidney2025's
-`OnePrimeValues`, whose words `dAf`, `dAf1`, value facts `OPVal` and first-loop value `D1_value` it uses
-as they are: the first loop is `gOnePrime`'s, and `D1_value` takes no fact of the unit's `requires`.
+This module identifies the residue the third loop writes with the source's `resAt` (`py3_value`),
+under the source's value facts `OPVal` and the unit's scalar facts `ABNum`. It follows Gidney2025's
+`OnePrimeValues`, whose words `dAf`, `dAf1`, value facts `OPVal` and first-loop value `D1_value` it
+uses as they are: the first loop is `gOnePrime`'s, and `D1_value` takes no fact of the unit's
+`requires`.
 
 The third loop reads the low `W3a*w3` bits of the dlog rail and writes the generator raised to that
-word, modulo the prime (`oldN`). The power law of the `requires` is stated at the reduced word modulo
-`2^cl`. `py3_value` therefore holds for every word `d` on the rail whose low `W3a*w3` bits are the
-reduced word `E2 y` modulo `2^cl`; the window bound `E2_window` makes the law's outer reduction the
-identity.
+word, modulo the prime (`oldN`). The power law of the `requires` is stated at the reduced word
+modulo `2^cl`. `py3_value` therefore holds for every word `d` on the rail whose low `W3a*w3` bits
+are the reduced word `E2 y` modulo `2^cl`; the window bound `E2_window` makes the law's outer
+reduction the identity.
 
-Gidney2025's `py3_value` is the case `d = E2 y`. That case needs `W3a*w3 ≤ cl`, the bound `ABNum` does
-not have: under it the low `W3a*w3` bits of `E2 y` are `E2 y` modulo `2^cl` (`E2_low`). At
-`W3a*w3 = cl + 1` bit `cl` of `E2 y` is the first quotient bit of the reduction, and the hypothesis is
-met by the word in which that bit is exchanged with a zero bit.
+Gidney2025's `py3_value` is the case `d = E2 y`. That case needs `W3a*w3 ≤ cl`, the bound `ABNum`
+does not have: under it the low `W3a*w3` bits of `E2 y` are `E2 y` modulo `2^cl` (`E2_low`). At
+`W3a*w3 = cl + 1` bit `cl` of `E2 y` is the first quotient bit of the reduction, and the hypothesis
+is met by the word in which that bit is exchanged with a zero bit.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 

@@ -4,9 +4,10 @@ import FormalRV.QParamQEC.OfGExpr
 /-!
 # Semantics of the parameter-predicate translator
 
-This module gives the exact semantics of the existing parameter-predicate translator, including table reads
-and bit tests (`expression_shape`, `expression`, `sound`). Its Iverson bracket is the trip count of a retained
-choice loop (`equal_bracket`, `positive_bracket`), and `scope_sound` restates soundness under a factor scope.
+This module gives the exact semantics of the existing parameter-predicate translator, including
+table reads and bit tests (`expression_shape`, `expression`, `sound`). Its Iverson bracket is the
+trip count of a retained choice loop (`equal_bracket`, `positive_bracket`), and `scope_sound`
+restates soundness under a factor scope.
 -/
 
 namespace FormalRV.Compile.PredicateLowering
@@ -85,7 +86,7 @@ theorem scope_sound (scope : FactorCompilation.Scope env ctx cursor base exports
     (accepted : ofGPred predicate = .ok target) :
     env.eval target = if predicate.eval ctx.env ctx.aenv then 1 else 0 := by
   have law := sound predicate target ctx.env ctx.aenv accepted
-  simpa only [TranslationValidation.Environment.eval, scope.scalars, scope.arrays] using! law
+  simpa only [TranslationValidation.Environment.eval, scope.scalars, scope.arrays] using law
 
 #verify_clean expression_shape
 #verify_clean expression

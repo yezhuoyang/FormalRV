@@ -6,9 +6,10 @@ import FormalRV.Compile.Lowering.Resources.ResourceFrame
 # Atomic target decoding under enclosing call frames
 
 This module proves that atomic target decoding survives arbitrary enclosing call frames: `selector`,
-`selectors`, `primitive` and `preparation` relate decoding under `reframe outer ctx` to decoding under `ctx`.
-The witnesses come from the actual decoder, and delivery checks and malformed selector refusals remain part of
-that decoder. Measurements are handled separately using their retained raw protocol.
+`selectors`, `primitive` and `preparation` relate decoding under `reframe outer ctx` to decoding
+under `ctx`. The witnesses come from the actual decoder, and delivery checks and malformed selector
+refusals remain part of that decoder. Measurements are handled separately using their retained raw
+protocol.
 -/
 
 namespace FormalRV.Compile.FramedTargetAtoms
@@ -49,26 +50,23 @@ theorem primitive (ctx : TargetExecution.Context) (outer : CallFrame) (instructi
   | conditional ss factors =>
       cases ss with
       | nil => simp [GuardedTargetExecution.atomic, TargetExecution.expand, readPrefix,
-                Except.bind, Bind.bind, Except.pure, Pure.pure, MonadExceptOf.throw,
-                Functor.map, Except.map] at accepted
+                Except.bind, Bind.bind, Except.pure, Pure.pure] at accepted
       | cons s ss =>
           cases ss with
           | cons next rest =>
               simp [GuardedTargetExecution.atomic, TargetExecution.expand, readPrefix,
-                Except.bind, Bind.bind, Except.pure, Pure.pure, MonadExceptOf.throw,
-                Functor.map, Except.map] at accepted
+                Except.bind, Bind.bind, Except.pure, Pure.pure] at accepted
           | nil =>
               cases selected : ctx.selector s with
               | error message =>
                   simp [GuardedTargetExecution.atomic, TargetExecution.expand, readPrefix,
-                    selected, Except.bind, Bind.bind, Except.pure, Pure.pure, MonadExceptOf.throw,
-                    Functor.map, Except.map] at accepted
+                    selected, Except.bind, Bind.bind] at accepted
               | ok pair =>
                   refine ⟨.atom (.conditional (ResourceFrame.band outer.record pair)
                     ((reframe outer ctx).target factors)), ?_⟩
                   simp [GuardedTargetExecution.atomic, TargetExecution.expand, readPrefix,
                     selector, selected, Except.bind, Bind.bind, Except.pure, Pure.pure,
-                    Functor.map, Except.map]
+                    Except.map]
 
 theorem preparation (ctx : TargetExecution.Context) (outer : CallFrame) (band : Band)
     (delivery : Stmt) (accepted : GuardedTargetExecution.atomic ctx
@@ -77,17 +75,16 @@ theorem preparation (ctx : TargetExecution.Context) (outer : CallFrame) (band : 
       [.stmt (.alloc .logical band), .stmt delivery] = .ok result := by
   cases delivery <;>
     simp [GuardedTargetExecution.atomic, TargetExecution.expand, readPrefix,
-      Except.bind, Bind.bind, Except.pure, Pure.pure, MonadExceptOf.throw] at accepted ⊢
+      Except.bind, Bind.bind, Except.pure, Pure.pure] at accepted ⊢
   case prepState state destination =>
     cases state <;>
-      simp [Except.bind, Bind.bind, Except.pure, Pure.pure, MonadExceptOf.throw] at accepted ⊢
+      simp at accepted ⊢
     split at accepted <;> simp_all [reframe]
     rename_i values equation
     split at equation <;> simp_all
   case magic species count destination =>
     cases species <;> cases destination <;>
-      simp [Except.bind, Bind.bind, Except.pure, Pure.pure, MonadExceptOf.throw,
-        Functor.map, Except.map] at accepted ⊢
+      simp at accepted ⊢
     all_goals
       split at accepted <;> simp_all [reframe]
       rename_i values equation

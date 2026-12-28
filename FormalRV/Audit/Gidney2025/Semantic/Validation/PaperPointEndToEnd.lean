@@ -13,8 +13,8 @@ instantiates both at the paper point of the generalized `Gidney2025.prog`
 above the record register for the artifact's pool, and `paper_point_layout_satisfiable` shows the
 layout premises can all hold. Two premises are not discharged at the point: that the
 artifact's computed footprint fits that pool; and the paper's Assumption 2, `Assumption2 uP`,
-stated on the instance's ideal masked state (`Composition/Success/TopAssumption2`; the paper does not
-prove it; see `Semantic/README.md` and docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S1 and
+stated on the instance's ideal masked state (`Composition/Success/TopAssumption2`; the paper does
+not prove it; see `Semantic/README.md` and docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S1 and
 S2). The readout gap of theorem T7 is proved from the `requires`
 (`Composition/Success/TopReadoutGap.readoutGap_of_top`) and the instance's numeric margin is proved
 (`paper_point_margin`); under `Assumption2 uP` alone the program's success mass at the
@@ -43,7 +43,6 @@ The hypotheses left open are the paper's Assumption 2 (`Assumption2 uP`) and the
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.PaperPointEndToEnd
 
@@ -478,8 +477,8 @@ theorem paper_point_meets_spec_e2e
       ApproxSemanticAt trow gDefs (topFuel F uP) pctx (uP "dim") D (pool ma mb (mb + r)) ε
         actual :=
   artifact_meets_spec_e2e F pctx TR uP aenvP params tbarR hu_P hrb_P ht_P pa_Tbar tables_at
-    hPmA_P hPm1A_P hT_P hv_P (paper_point_requires_at_top_fuel F) hA2 paper_point_margin D Bmax Rmax ab mb ma
-    hdata hD hA hR hM
+    hPmA_P hPm1A_P hT_P hv_P (paper_point_requires_at_top_fuel F) hA2 paper_point_margin D Bmax Rmax
+    ab mb ma hdata hD hA hR hM
 
 /-! ## §5  `PrintedSpec` at the paper point -/
 
@@ -501,9 +500,9 @@ theorem pctxS_agree : ArrAg synthNames pctx pctxS := by
   obtain ⟨h1, h2, h3⟩ := hnm
   have hnone : synthArrs.find? (fun p => p.1 == nm) = none := by
     simp only [synthArrs, List.find?_cons, List.find?_nil]
-    have e1 : ("synthEps" == nm) = false := by simpa [beq_iff_eq] using! Ne.symm h1
-    have e2 : ("synthBits" == nm) = false := by simpa [beq_iff_eq] using! Ne.symm h2
-    have e3 : ("tSynth" == nm) = false := by simpa [beq_iff_eq] using! Ne.symm h3
+    have e1 : ("synthEps" == nm) = false := by simpa [beq_iff_eq] using Ne.symm h1
+    have e2 : ("synthBits" == nm) = false := by simpa [beq_iff_eq] using Ne.symm h2
+    have e3 : ("tSynth" == nm) = false := by simpa [beq_iff_eq] using Ne.symm h3
     simp only [e1, e2, e3]
   show ((pctx.arrs.find? (fun p => p.1 == nm)).map (·.2)).getD (fun _ => 0) =
     (((pctx.arrs ++ synthArrs).find? (fun p => p.1 == nm)).map (·.2)).getD (fun _ => 0)

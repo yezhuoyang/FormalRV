@@ -4,10 +4,11 @@ import FormalRV.Compile.Lowering.Records.RecordFamilies
 /-!
 # Loop-effect masks on retained record families
 
-Loop effects invalidate only the record namespaces a body can write. `mask` keeps the shape of scalar and
-retained-family entries but makes affected rows uncertain (`outcomes`, `entry`, `known`, `cell`). Filtered
-actual histories (`masked`, `masked_writes`, `history`) prove safe re-entry on every branch, including
-mixed-register and overlapping writer families (`reenter`); `mask_twice` shows that masking is idempotent.
+Loop effects invalidate only the record namespaces a body can write. `mask` keeps the shape of
+scalar and retained-family entries but makes affected rows uncertain (`outcomes`, `entry`, `known`,
+`cell`). Filtered actual histories (`masked`, `masked_writes`, `history`) prove safe re-entry on
+every branch, including mixed-register and overlapping writer families (`reenter`); `mask_twice`
+shows that masking is idempotent.
 -/
 
 namespace FormalRV.Compile.EffectRecordFamilies
@@ -44,16 +45,16 @@ theorem known (env : Environment) (effects : Flags) (item : Export) (taken : Out
   | loop family =>
       intro site member certain i inside
       have certain : (EffectLoopEntry.record effects (family.entry site)).certain = true := by
-        simpa only [mask, entry] using! certain
+        simpa only [mask, entry] using certain
       have member : site ∈ family.sites := by
-        simpa only [mask, Family.sites, List.length_map] using! member
+        simpa only [mask, Family.sites, List.length_map] using member
       cases effect : effects.record (family.entry site).reg with
       | true => simp [EffectLoopEntry.record, effect, LoopEntry.record] at certain
       | false =>
           have original : (family.entry site).certain = true := by
-            simpa [EffectLoopEntry.record, effect] using! certain
+            simpa [EffectLoopEntry.record, effect] using certain
           have ran := valid site member original i inside
-          simpa [outcomes, effect] using! ran
+          simpa [outcomes, effect] using ran
 
 theorem cell (effects : Flags) (ctx : SymbolicLoopRecords.Context) (family : Family)
     (taken : Outcomes) (i site : Nat) :

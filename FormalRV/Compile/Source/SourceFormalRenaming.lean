@@ -41,7 +41,7 @@ theorem binding_value (aliases : List (String × String)) (values : String → N
           intro same
           apply distinct.1
           exact same ▸ List.mem_map.mpr ⟨(old, fresh), tail, rfl⟩
-        simpa [bindings, SourceScope.scalar, different] using! ih distinct.2 tail
+        simpa [bindings, SourceScope.scalar, different] using ih distinct.2 tail
 
 /-- Renamed formal bindings leave every global capacity expression untouched. -/
 theorem global_capacity (e : GExpr) (aliases : List (String × String))
@@ -51,7 +51,7 @@ theorem global_capacity (e : GExpr) (aliases : List (String × String))
   apply SourceScope.eval_congr
   exact fun name member ↦ (SourceScope.hidden (e.freeVars []) env env
     (bindings aliases values) (by intro _ _; rfl)
-    (by simpa [bindings, List.map_map] using! fresh) name member).symm
+    (by simpa [bindings, List.map_map] using fresh) name member).symm
 
 /-- All local numeric fields keep the values of their positional source arguments. -/
 theorem simultaneous (e : GExpr) (aliases : List (String × String))
@@ -72,7 +72,7 @@ theorem simultaneous (e : GExpr) (aliases : List (String × String))
   rw [evaluated]
   apply SourceScope.eval_congr
   have hidden := SourceScope.hidden (e.freeVars []) env env (bindings aliases values)
-    (by intro _ _; rfl) (by simpa [bindings, List.map_map] using! fresh)
+    (by intro _ _; rfl) (by simpa [bindings, List.map_map] using fresh)
   have agreed := SourceScope.prepend (e.freeVars []) env (bindings aliases values ++ env)
     (aliases.map (fun p ↦ (p.1, values p.1))) hidden
   exact fun name member ↦ (agreed name (List.mem_append_right _ member)).symm
@@ -108,7 +108,7 @@ theorem gadget_fresh (accepted : gadgetCheck globals source target = true) :
   obtain ⟨p, present, same⟩ := List.mem_map.mp captured
   have fresh := List.all_eq_true.mp accepted.1.2 p present
   have absent : p.2 ∉ globals ++ source.params ++ source.body.scalarNames := by
-    simpa using! fresh
+    simpa using fresh
   exact absent (List.mem_append_right _ (same ▸ member))
 
 /-- The syntactic pass checks supply the numerical renaming premises, for any body index. -/

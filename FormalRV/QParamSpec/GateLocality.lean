@@ -4,17 +4,17 @@ import FormalRV.QParamSpec.Basis.Arithmetic.CcxLevelBasis
 /-!
 # Locality rail for the spec chain rule
 
-This module discharges the locality inputs of the call rule `CellStep.ofCallCells` in one general place.
-`gIn P g` says every wire a `Gate` touches satisfies `P`, and `WindowLocal.ofGIn` turns it into window
-locality; the combinators carry `gIn` through the loop families (`gIn_ascGate`, `gIn_downGate`,
-`gIn_ccxLevel`). It identifies the two shapes of a lowered loop (`gateCom_ascGate_eq_foldl`), and gives
-the call rule with the window fixed to the callee's own cell, `CellStep.ofRow`, and the rule that a call
-missing the cells is the identity, `CellStep.ofFrame`. The controls show that each rule fails without its
-hypothesis.
+This module discharges the locality inputs of the call rule `CellStep.ofCallCells` in one general
+place. `gIn P g` says every wire a `Gate` touches satisfies `P`, and `WindowLocal.ofGIn` turns it
+into window locality; the combinators carry `gIn` through the loop families (`gIn_ascGate`,
+`gIn_downGate`, `gIn_ccxLevel`). It identifies the two shapes of a lowered loop
+(`gateCom_ascGate_eq_foldl`), and gives the call rule with the window fixed to the callee's own
+cell, `CellStep.ofRow`, and the rule that a call missing the cells is the identity,
+`CellStep.ofFrame`. The controls show that each rule fails without its hypothesis.
 
 `CellStep.ofCallCells` has two locality inputs: `hloc : WindowLocal W π`, that the callee reads and
-writes only the wires in `W`, and `hW : ∀ q, W q → ∃ p ∈ Lpre, p.1 = q`, that `W` lies inside the wires
-named by the callee's `assumes`.
+writes only the wires in `W`, and `hW : ∀ q, W q → ∃ p ∈ Lpre, p.1 = q`, that `W` lies inside the
+wires named by the callee's `assumes`.
 -/
 
 set_option autoImplicit false

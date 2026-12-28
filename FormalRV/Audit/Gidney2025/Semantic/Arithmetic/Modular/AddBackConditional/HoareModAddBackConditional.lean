@@ -3,10 +3,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBackConditional.
 /-!
 # Add-back conditional triple for the actual command
 
-This module proves that the proposed add-back assertions form a local conditional triple for the actual
-command (`conditional`). The callee hypothesis `CalleeRows` is consumed (`from_child`), and its closed
-instance uses the existing parsed adder row (`child_rows`); `input_exact` fixes the input. Canonical source
-installation and migration of the old basis consumers remain separate.
+This module proves that the proposed add-back assertions form a local conditional triple for the
+actual command (`conditional`). The callee hypothesis `CalleeRows` is consumed (`from_child`), and
+its closed instance uses the existing parsed adder row (`child_rows`); `input_exact` fixes the
+input. Canonical source installation and migration of the old basis consumers remain separate.
 -/
 
 set_option autoImplicit false

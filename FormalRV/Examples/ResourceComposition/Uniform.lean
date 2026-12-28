@@ -4,20 +4,18 @@ import FormalRV.Examples.ResourceComposition.Loop
 /-!
 # Symbolic resource composition for the variable-workspace native loop
 
-This module gives symbolic resource composition for the actual variable-workspace native loop. The body
-contains CCZ preparation, lattice surgery and symbolic rotation (`preparation`, `measurement`,
-`rotation`), and `body_derivation`, `body_decoded`, `body_windows`, `native_pitch`, `loop_windows` and
-`body_producer` compose them. All parameter/array values and gadget frames are quantified. The final
-theorem bounds the schedule checked by the native loop-placement pass. The companion module `Emitted`
-proves whole-file interpreter admission for this example.
+This module gives symbolic resource composition for the actual variable-workspace native loop. The
+body contains CCZ preparation, lattice surgery and symbolic rotation (`preparation`, `measurement`,
+`rotation`), and `body_derivation`, `body_decoded`, `body_windows`, `native_pitch`, `loop_windows`
+and `body_producer` compose them. All parameter/array values and gadget frames are quantified. The
+final theorem bounds the schedule checked by the native loop-placement pass. The companion module
+`Emitted` proves whole-file interpreter admission for this example.
 -/
 
 namespace FormalRV.Examples.ResourceComposition.Uniform
 open FormalRV.Compile NativeLoweringPlan NativePlanReservations NativePlanWindows
 open TranslationValidation FormalRV.QParamQEC.Syntax
 open ReservationTraversal (Windows Derivation Ordered)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def root : Plan := Loop.plans[0].2
 noncomputable def loop : Plan := ((NativePlanCoverage.nodes root).find? fun p ↦
@@ -105,7 +103,7 @@ theorem body_windows (env : Environment) :
       (DynamicFileScope.collect (GuardedTargetExecution.atoms (tree env {}))) := by
   have start : body.step.before.resources = zero := by decide +kernel
   simpa only [start, bases, zero, Environment.eval, nexpr_eval,
-    Nat.add_zero, Nat.zero_add] using! (body_derivation env {}).windows
+    Nat.add_zero, Nat.zero_add] using (body_derivation env {}).windows
 
 theorem native_pitch : pitches "i" (.lit 0) (.var "n") body.step.after.resources pitch = true := by
   decide +kernel
@@ -117,11 +115,11 @@ theorem loop_windows (env : Environment) (base : ReservationTraversal.Bases) :
         (fun i ↦ DynamicFileScope.collect (GuardedTargetExecution.atoms
           (tree (EnvironmentTransport.bind env "i" i) {})))) := by
   simpa only [Environment.eval, nexpr_eval, Nat.sub_zero, Nat.zero_add]
-    using! NativePlanLoopWindows.windows native_pitch env base
+    using NativePlanLoopWindows.windows native_pitch env base
       (fun i ↦ DynamicFileScope.collect (GuardedTargetExecution.atoms
         (tree (EnvironmentTransport.bind env "i" i) {}))) (fun i _ ↦ by
           simpa only [Environment.eval, nexpr_eval, Nat.zero_add]
-            using! body_windows (EnvironmentTransport.bind env "i" i))
+            using body_windows (EnvironmentTransport.bind env "i" i))
 
 theorem body_producer (env : Environment) (frame : ValidationTraversal.CallFrame) :
     ∃ result : ReservationProducer.Certificate (bases env frame body.step.before.resources)

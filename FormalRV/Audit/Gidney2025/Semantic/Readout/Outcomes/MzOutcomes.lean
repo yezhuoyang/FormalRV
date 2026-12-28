@@ -11,20 +11,20 @@ The parsed row of `mzDescending` in `Gidney2025.prog` carries the outcome clause
 
     outcomes  Pr[ c[cb, cb + W) = x ] = 1
 
-and `specTriple` does not read it: `SemanticProof.mzDescending_correct` proves the state half only. This
-module proves the other half, `mzDescending_outcomes`: the record band reads `x` with probability one, at
-every width, stride, base and slot. It models one trip as `mzAct` and the descending sweep as the fold
-`mzFold`, proves the channel through `mzCell` and `mzChain`, and binds the result to the parsed row
-(`gMzDescOutRow_is_gMzDescendingReq`).
+and `specTriple` does not read it: `SemanticProof.mzDescending_correct` proves the state half only.
+This module proves the other half, `mzDescending_outcomes`: the record band reads `x` with
+probability one, at every width, stride, base and slot. It models one trip as `mzAct` and the
+descending sweep as the fold `mzFold`, proves the channel through `mzCell` and `mzChain`, and binds
+the result to the parsed row (`gMzDescOutRow_is_gMzDescendingReq`).
 
 ## Why it is tractable
 
-An `outcomes` line needs the one-sided support `P * ρ = ρ`, where an `ensures` needs `P * ρ * Pᴴ = ρ`; the
-docstring of `djC_outcomes` makes the same point. The measurement here is deterministic, so unlike a
-released ancilla the channel is pure: `mzInto_channel_pureOf` says one trip sends a basis state `f` to
-`update (update f (cb+k) (f (base+stride*k))) (base+stride*k) false` (the slot takes the bit, the wire goes
-to `|0⟩`), provided the slot was clean. So the whole loop is a fold of basis functions, and three lemmas
-suffice:
+An `outcomes` line needs the one-sided support `P * ρ = ρ`, where an `ensures` needs
+`P * ρ * Pᴴ = ρ`; the docstring of `djC_outcomes` makes the same point. The measurement here is
+deterministic, so unlike a released ancilla the channel is pure: `mzInto_channel_pureOf` says one
+trip sends a basis state `f` to `update (update f (cb+k) (f (base+stride*k))) (base+stride*k) false`
+(the slot takes the bit, the wire goes to `|0⟩`), provided the slot was clean. So the whole loop is
+a fold of basis functions, and three lemmas suffice:
 
     mzFold_slot_above   slots at or above the trip count are untouched (so each trip's
                         precondition holds when it runs)
@@ -32,8 +32,8 @@ suffice:
     mzFold_slot         slot `cb+i` ends holding `f (base + stride*i)`
 
 `c_eval_loop_basis` does not apply: its `hcell` demands the cell channel at every input, and
-`mzInto_channel_pureOf` needs the record slot clean. The invariant has to be carried, so the channel section
-carries it through the common Hoare range rule.
+`mzInto_channel_pureOf` needs the record slot clean. The invariant has to be carried, so the channel
+section carries it through the common Hoare range rule.
 
 ## Section map
 
@@ -46,7 +46,6 @@ carries it through the common Hoare range rule.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.MzOutcomes
 

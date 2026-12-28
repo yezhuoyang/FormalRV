@@ -118,8 +118,8 @@ def segK (data : List Seg) (anc : CodeBlock) (F : String) : Nat :=
 def segCount (data : List Seg) (ca : Nat) (F : String) : Nat :=
   if F = "LogicalAncilla" then ca else ((segFind data F).map (·.2.2.count)).getD 0
 
-/-- **The syntactic test for `multiFamily`**: every factor's logical index is below its family's `k` and
-its block below the family's count; two factors on one block commute by the symplectic table. -/
+/-- **The syntactic test for `multiFamily`**: every factor's logical index is below its family's `k`
+and its block below the family's count; two factors on one block commute by the symplectic table. -/
 def distinctBM (data : List Seg) (anc : CodeBlock) (ca : Nat) (t : List GroundFactor) : Bool :=
   t.all (fun f ↦ decide (f.2.2.1 < segK data anc f.1 ∧ f.2.1 < segCount data ca f.1)) &&
     decide (t.Pairwise fun f g ↦ address f = address g → factorsCommute f g)
@@ -154,19 +154,19 @@ theorem distinctBM_sound (data : List Seg) {anc : CodeBlock}
 /-! ## End to end, with the syntactic test: multiFamily -/
 
 /-- **A validated program on a register of several certified codes implements its source**, with the
-model obligation decided syntactically: as `compile_sound_certifiedM`, where the printed body's targets need only
-pass `distinctBM`. -/
+model obligation decided syntactically: as `compile_sound_certifiedM`, where the printed body's
+targets need only pass `distinctBM`. -/
 theorem compile_sound_certified_distinctM (data : List Seg) {anc : CodeBlock}
     (ancCert : CertifiedCodeBlock.Certificate anc) (ca : Nat)
     (hnames : ∀ s ∈ data, s.name ≠ "LogicalAncilla") (hk : 0 < anc.k)
     {πm : ProtocolM} (hR : 0 < πm.floor) {L : FamLayout} {sel : Chooser} {μ : String → Mode}
     {gs : PPMGadgetEnv} {p : QParamPPMAST} {qgs : List FormalRV.QParamQEC.Syntax.Gadget}
     {body : FormalRV.QParamQEC.Syntax.Prog}
-    (hvalid : validateProgram (data.map (·.name)) πm (multiCk data anc) L sel μ gs p qgs body = true)
-    (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
+    (hvalid : validateProgram (data.map (·.name)) πm (multiCk data anc) L sel μ gs p qgs body =
+    true) (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
     (hfuel : programFuel (data.map (·.name)) πm (multiCk data anc) L sel μ gs p env aenv ≤ fuel)
-    (hops : operandsBP (segLayout data) (segsK data) (segsK data + anc.k * ca) (data.map (·.name)) πm
-      (multiCk data anc) L sel μ gs p env aenv fuel = true)
+    (hops : operandsBP (segLayout data) (segsK data) (segsK data + anc.k * ca)
+    (data.map (·.name)) πm (multiCk data anc) L sel μ gs p env aenv fuel = true)
     (hinfam : famsB L sel (segLayout data) (segsK data) μ (desugared gs) fuel .global [] (.lit 0)
       { env := env, aenv := aenv, base := 0 } (desugar p) = true)
     (hq : qokB (distinctBM data anc ca)
@@ -190,8 +190,8 @@ theorem compile_sound_certified_distinctM (data : List Seg) {anc : CodeBlock}
           ⟨encoded (multiFamily data ancCert ca) R, r, y, .idle, src⟩ = .ok T ∧
       Sim (multiFamily data ancCert ca) (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T :=
   compile_sound_certifiedM data ancCert ca hnames hk hR hvalid fuel env aenv hfuel hops hinfam
-    (qokB_mono (fun t h ↦ distinctBM_sound data hnames (fun s _ ↦ s.cert.checked) ancCert.checked ca t h)
-      (fun _ _ h ↦ h) hq) hfan R src r y
+    (qokB_mono (fun t h ↦ distinctBM_sound data hnames (fun s _ ↦ s.cert.checked)
+    ancCert.checked ca t h) (fun _ _ h ↦ h) hq) hfan R src r y
 
 /-- **Certified end to end through R1's hygiene, by a syntactic model test.** -/
 theorem compile_sound_certified_distinct_hygienicM (data : List Seg) {anc : CodeBlock}
@@ -200,13 +200,15 @@ theorem compile_sound_certified_distinct_hygienicM (data : List Seg) {anc : Code
     {πm : ProtocolM} (hR : 0 < πm.floor) {L : FamLayout} {sel : Chooser} {μ : String → Mode}
     {h : Hygiene.Header} {gs : PPMGadgetEnv} {p : QParamPPMAST}
     {qgs : List FormalRV.QParamQEC.Syntax.Gadget} {body : FormalRV.QParamQEC.Syntax.Prog}
-    (hvalid : validateHygienic (data.map (·.name)) πm (multiCk data anc) L sel μ h gs p qgs body = true)
-    (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
+    (hvalid : validateHygienic (data.map (·.name)) πm (multiCk data anc) L sel μ h gs p qgs body =
+    true) (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
     (hfuel : programFuel (data.map (·.name)) πm (multiCk data anc) L sel μ (hygienic h gs p).1
       (hygienic h gs p).2 env aenv ≤ fuel)
-    (hops : operandsBP (segLayout data) (segsK data) (segsK data + anc.k * ca) (data.map (·.name)) πm
+    (hops : operandsBP (segLayout data) (segsK data) (segsK data + anc.k * ca)
+    (data.map (·.name)) πm
       (multiCk data anc) L sel μ (hygienic h gs p).1 (hygienic h gs p).2 env aenv fuel = true)
-    (hinfam : famsB L sel (segLayout data) (segsK data) μ (desugared (hygienic h gs p).1) fuel .global []
+    (hinfam : famsB L sel (segLayout data) (segsK data) μ (desugared (hygienic h gs p).1) fuel
+    .global []
       (.lit 0) { env := env, aenv := aenv, base := 0 } (desugar (hygienic h gs p).2) = true)
     (hq : qokB (distinctBM data anc ca)
       (encDeliverB (segsK data + anc.k * ca) (segsK data) anc.k) qgs fuel
@@ -228,9 +230,10 @@ theorem compile_sound_certified_distinct_hygienicM (data : List Seg) {anc : Code
           (qenv { env := env, aenv := aenv, base := 0 }) body
           ⟨encoded (multiFamily data ancCert ca) R, r, y, .idle, src⟩ = .ok T ∧
       Sim (multiFamily data ancCert ca) (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T :=
-  compile_sound_certified_hygienicM data ancCert ca hnames hk hR hvalid fuel env aenv hfuel hops hinfam
-    (qokB_mono (fun t h ↦ distinctBM_sound data hnames (fun s _ ↦ s.cert.checked) ancCert.checked ca t h)
-      (fun _ _ h ↦ h) hq) hfan R src r y
+  compile_sound_certified_hygienicM data ancCert ca hnames hk hR hvalid fuel env aenv hfuel
+    hops hinfam
+    (qokB_mono (fun t h ↦ distinctBM_sound data hnames (fun s _ ↦ s.cert.checked)
+    ancCert.checked ca t h) (fun _ _ h ↦ h) hq) hfan R src r y
 
 
 /-! ## §2. The segments `SegP` as a `SegLay` -/
@@ -323,8 +326,9 @@ def segKPad (data : List SegP) (anc : CodeBlock) (F : String) : Nat :=
 def segCountPad (data : List SegP) (ca : Nat) (F : String) : Nat :=
   if F = "LogicalAncilla" then ca else ((segFindP data F).map (·.2.2.count)).getD 0
 
-/-- **The syntactic test for `multiFamilyPad`**: every factor's logical index is below its family's `k` and
-its block below the family's count; two factors on one block commute by the symplectic table. -/
+/-- **The syntactic test for `multiFamilyPad`**: every factor's logical index is below its family's
+`k` and its block below the family's count; two factors on one block commute by the symplectic
+table. -/
 def distinctBMPad (data : List SegP) (anc : CodeBlock) (ca : Nat) (t : List GroundFactor) : Bool :=
   t.all (fun f ↦ decide (f.2.2.1 < segKPad data anc f.1 ∧ f.2.1 < segCountPad data ca f.1)) &&
     decide (t.Pairwise fun f g ↦ address f = address g → factorsCommute f g)
@@ -334,7 +338,8 @@ theorem distinctBMPad_sound (data : List SegP) {anc : CodeBlock}
     (hn : ∀ s ∈ data, s.name ≠ "LogicalAncilla") (hc : ∀ s ∈ data, checkCode s.code = true)
     (hanc : checkCode anc = true) (ca : Nat) (t : List GroundFactor)
     (h : distinctBMPad data anc ca t = true) :
-    codeLogicalB (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc) t = true := by
+    codeLogicalB (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc) t =
+    true := by
   have e1 : multiCodeP data anc = (segLayPad data hn hc).code anc := by
     funext F
     simp only [multiCodeP, SegLay.code, segLayPad, Option.map_map]
@@ -359,26 +364,26 @@ theorem distinctBMPad_sound (data : List SegP) {anc : CodeBlock}
 /-! ## End to end, with the syntactic test: multiFamilyPad -/
 
 /-- **A validated program on a register of several certified codes implements its source**, with the
-model obligation decided syntactically: as `compile_sound_certifiedMPad`, where the printed body's targets need only
-pass `distinctBMPad`. -/
+model obligation decided syntactically: as `compile_sound_certifiedMPad`, where the printed body's
+targets need only pass `distinctBMPad`. -/
 theorem compile_sound_certified_distinctMPad (data : List SegP) {anc : CodeBlock}
     (ancCert : CertifiedCodeBlock.Certificate anc) (ca : Nat)
     (hnames : ∀ s ∈ data, s.name ≠ "LogicalAncilla") (hk : 0 < anc.k)
     {πm : ProtocolM} (hR : 0 < πm.floor) {L : FamLayout} {sel : Chooser} {μ : String → Mode}
     {gs : PPMGadgetEnv} {p : QParamPPMAST} {qgs : List FormalRV.QParamQEC.Syntax.Gadget}
     {body : FormalRV.QParamQEC.Syntax.Prog}
-    (hvalid : validateProgram (data.map (·.name)) πm (multiCkP data anc) L sel μ gs p qgs body = true)
-    (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
+    (hvalid : validateProgram (data.map (·.name)) πm (multiCkP data anc) L sel μ gs p qgs body =
+    true) (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
     (hfuel : programFuel (data.map (·.name)) πm (multiCkP data anc) L sel μ gs p env aenv ≤ fuel)
-    (hops : operandsBP (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) (data.map (·.name)) πm
-      (multiCkP data anc) L sel μ gs p env aenv fuel = true)
+    (hops : operandsBP (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca)
+    (data.map (·.name)) πm (multiCkP data anc) L sel μ gs p env aenv fuel = true)
     (hinfam : famsB L sel (segLayoutP data) (segsKP data) μ (desugared gs) fuel .global [] (.lit 0)
       { env := env, aenv := aenv, base := 0 } (desugar p) = true)
     (hq : qokB (distinctBMPad data anc ca)
       (encDeliverB (segsKP data + anc.k * ca) (segsKP data) anc.k) qgs fuel
       (qenv { env := env, aenv := aenv, base := 0 }) body = true)
-    (hfan : FanOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
-        (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
+    (hfan : FanOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca)
+      (multiPlaceP data anc) (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
       (wireOf (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) anc.k)
       (FCallOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
         (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
@@ -386,8 +391,8 @@ theorem compile_sound_certified_distinctMPad (data : List SegP) {anc : CodeBlock
       (qenv { env := env, aenv := aenv, base := 0 }) body)
     (R : Density (segsKP data + anc.k * ca)) (src : FormalRV.QParamPPM.CReg → Nat → Bool)
     (r y : Nat → Bool) :
-    ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf (segsKP data) (segsKP data + anc.k * ca)) gs fuel
-          { env := env, aenv := aenv } p
+    ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf (segsKP data) (segsKP data + anc.k * ca)) gs
+      fuel { env := env, aenv := aenv } p
           ⟨(dataWiring (segsKP data) (segsKP data + anc.k * ca)).view R, src⟩ = .ok S ∧
       run (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
           (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k)) qgs fuel
@@ -395,8 +400,8 @@ theorem compile_sound_certified_distinctMPad (data : List SegP) {anc : CodeBlock
           ⟨encoded (multiFamilyPad data ancCert ca) R, r, y, .idle, src⟩ = .ok T ∧
       Sim (multiFamilyPad data ancCert ca) (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T :=
   compile_sound_certifiedMPad data ancCert ca hnames hk hR hvalid fuel env aenv hfuel hops hinfam
-    (qokB_mono (fun t h ↦ distinctBMPad_sound data hnames (fun s _ ↦ s.cert.checked) ancCert.checked ca t h)
-      (fun _ _ h ↦ h) hq) hfan R src r y
+    (qokB_mono (fun t h ↦ distinctBMPad_sound data hnames (fun s _ ↦ s.cert.checked)
+    ancCert.checked ca t h) (fun _ _ h ↦ h) hq) hfan R src r y
 
 /-- **Certified end to end through R1's hygiene, by a syntactic model test.** -/
 theorem compile_sound_certified_distinct_hygienicMPad (data : List SegP) {anc : CodeBlock}
@@ -405,19 +410,21 @@ theorem compile_sound_certified_distinct_hygienicMPad (data : List SegP) {anc : 
     {πm : ProtocolM} (hR : 0 < πm.floor) {L : FamLayout} {sel : Chooser} {μ : String → Mode}
     {h : Hygiene.Header} {gs : PPMGadgetEnv} {p : QParamPPMAST}
     {qgs : List FormalRV.QParamQEC.Syntax.Gadget} {body : FormalRV.QParamQEC.Syntax.Prog}
-    (hvalid : validateHygienic (data.map (·.name)) πm (multiCkP data anc) L sel μ h gs p qgs body = true)
-    (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
+    (hvalid : validateHygienic (data.map (·.name)) πm (multiCkP data anc) L sel μ h gs p qgs body =
+    true) (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
     (hfuel : programFuel (data.map (·.name)) πm (multiCkP data anc) L sel μ (hygienic h gs p).1
       (hygienic h gs p).2 env aenv ≤ fuel)
-    (hops : operandsBP (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) (data.map (·.name)) πm
+    (hops : operandsBP (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca)
+    (data.map (·.name)) πm
       (multiCkP data anc) L sel μ (hygienic h gs p).1 (hygienic h gs p).2 env aenv fuel = true)
-    (hinfam : famsB L sel (segLayoutP data) (segsKP data) μ (desugared (hygienic h gs p).1) fuel .global []
+    (hinfam : famsB L sel (segLayoutP data) (segsKP data) μ (desugared (hygienic h gs p).1) fuel
+    .global []
       (.lit 0) { env := env, aenv := aenv, base := 0 } (desugar (hygienic h gs p).2) = true)
     (hq : qokB (distinctBMPad data anc ca)
       (encDeliverB (segsKP data + anc.k * ca) (segsKP data) anc.k) qgs fuel
       (qenv { env := env, aenv := aenv, base := 0 }) body = true)
-    (hfan : FanOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
-        (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
+    (hfan : FanOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca)
+      (multiPlaceP data anc) (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
       (wireOf (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) anc.k)
       (FCallOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
         (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
@@ -425,17 +432,18 @@ theorem compile_sound_certified_distinct_hygienicMPad (data : List SegP) {anc : 
       (qenv { env := env, aenv := aenv, base := 0 }) body)
     (R : Density (segsKP data + anc.k * ca)) (src : FormalRV.QParamPPM.CReg → Nat → Bool)
     (r y : Nat → Bool) :
-    ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf (segsKP data) (segsKP data + anc.k * ca)) gs fuel
-          { env := env, aenv := aenv } p
+    ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf (segsKP data) (segsKP data + anc.k * ca)) gs
+      fuel { env := env, aenv := aenv } p
           ⟨(dataWiring (segsKP data) (segsKP data + anc.k * ca)).view R, src⟩ = .ok S ∧
       run (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
           (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k)) qgs fuel
           (qenv { env := env, aenv := aenv, base := 0 }) body
           ⟨encoded (multiFamilyPad data ancCert ca) R, r, y, .idle, src⟩ = .ok T ∧
       Sim (multiFamilyPad data ancCert ca) (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T :=
-  compile_sound_certified_hygienicMPad data ancCert ca hnames hk hR hvalid fuel env aenv hfuel hops hinfam
-    (qokB_mono (fun t h ↦ distinctBMPad_sound data hnames (fun s _ ↦ s.cert.checked) ancCert.checked ca t h)
-      (fun _ _ h ↦ h) hq) hfan R src r y
+  compile_sound_certified_hygienicMPad data ancCert ca hnames hk hR hvalid fuel env aenv hfuel
+    hops hinfam
+    (qokB_mono (fun t h ↦ distinctBMPad_sound data hnames (fun s _ ↦ s.cert.checked)
+    ancCert.checked ca t h) (fun _ _ h ↦ h) hq) hfan R src r y
 
 end FormalRV.Compile.Passes.LayoutM
 

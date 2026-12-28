@@ -5,21 +5,24 @@ import FormalRV.QParamSpecPPM.Surface.SourceRowSurface
 /-!
 # Grover PPM spec targets parsed from `Grover.qppm`
 
-This module declares Grover's PPM-rail obligations as parsed constants: `qppm_source_row_def` reads the exact
-source rows of the `groverIterate` and `program` blocks of `FormalRV/Examples/Grover/Grover.prog`, in the
-`amps` and `define` table of `FormalRV/Examples/Grover/Grover.qppm`, into `groverIterate` and `groverProgram`,
-beside the rows the artifact prints (`groverIterate_artifact`, `groverProgram_artifact`). Pins check that the
-parsed `groverIterate` block has an `assumes` and an `ensures`, an empty `resource` column, and a `define`
-table containing `l1Update` and `grvNegDiffuse`. `groverIterate_transport` and `groverProgram_transport`
-prove in the kernel that each printed row is `SpecText.transportRow` of the exact row with the unit's own
-logical-error term. The module does not discharge `ppmSpecSat` for these targets.
+This module declares Grover's PPM-rail obligations as parsed constants: `qppm_source_row_def` reads
+the exact source rows of the `groverIterate` and `program` blocks of
+`FormalRV/Examples/Grover/Grover.prog`, in the `amps` and `define` table of
+`FormalRV/Examples/Grover/Grover.qppm`, into `groverIterate` and `groverProgram`, beside the rows
+the artifact prints (`groverIterate_artifact`, `groverProgram_artifact`). Pins check that the parsed
+`groverIterate` block has an `assumes` and an `ensures`, an empty `resource` column, and a `define`
+table containing `l1Update` and `grvNegDiffuse`. `groverIterate_transport` and
+`groverProgram_transport` prove in the kernel that each printed row is `SpecText.transportRow` of
+the exact row with the unit's own logical-error term. The module does not discharge `ppmSpecSat` for
+these targets.
 
-The constants are parsed, never hand-written: the reader refuses a block with an unresolved name, so each
-constant's existence shows that its clauses resolve, `l1Update` included, through the artifact's own `define`
-table. Discharging `ppmSpecSat` needs the `hAgree` hypothesis of `ppmSpecSat_of_denote_eq`, whose factorisation
-(`QParamSpecPPM/Semantics/Obligation.lean` §3) proves the channel identity of the quarter-rotation gadget only at
-single-factor `Z` and `X` axes; a unit containing a `CX` is blocked there. No target here has a satisfiability
-witness, and `ppmSpecSat` with an unsatisfiable precondition is vacuously true.
+The constants are parsed, never hand-written: the reader refuses a block with an unresolved name, so
+each constant's existence shows that its clauses resolve, `l1Update` included, through the
+artifact's own `define` table. Discharging `ppmSpecSat` needs the `hAgree` hypothesis of
+`ppmSpecSat_of_denote_eq`, whose factorisation (`QParamSpecPPM/Semantics/Obligation.lean` §3) proves
+the channel identity of the quarter-rotation gadget only at single-factor `Z` and `X` axes; a unit
+containing a `CX` is blocked there. No target here has a satisfiability witness, and `ppmSpecSat`
+with an unsatisfiable precondition is vacuously true.
 -/
 
 open FormalRV.QParamSpec
@@ -86,7 +89,8 @@ rows. -/
 open FormalRV.Descent.Passes in
 theorem groverIterate_transport :
     SpecText.transportRow (SpecText.Row.ofBlock groverIterate none) "groverIterate" none
-      (some (SpecText.gadgetLterm "groverIterate" ["n", "s", "anc"])) = some groverIterate_artifact := by
+      (some (SpecText.gadgetLterm "groverIterate" ["n", "s", "anc"])) =
+      some groverIterate_artifact := by
   qppm_kernel_rfl
 
 open FormalRV.Descent.Passes in

@@ -4,15 +4,16 @@ import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderCorrectness
 /-!
 # Resource theorems for the Gidney ripple-carry adder
 
-This module states the resource theorems of the Gidney adder as thin wrappers over the supporting proofs.
-`gidney_adder_tcount` gives the T-count `14 * (n + 2)` of the gate-explicit no-measurement adder (one
-forward and one reverse Toffoli per bit at 7 T each), and `gidney_adder_tcount_vs_measurement` shows it is
-twice the measurement-uncomputation figure of qianxu Eq. E3. `gidney_adder_RSA2048_tcount` gives 462 T at
-the RSA-2048 adder size `q_A = 33`, matching `gidney_adder_RSA2048_T_count_verified`. The patched
-adder's qubit budget, well-typedness on `adder_n_qubits bits = 3 * bits + 2` qubits, is
-`gidney_adder_full_faithful_no_measurement_patched_wellTyped`.
-`gidney_adder_verified` states sum correctness, read preservation and the T-count for the same circuit
-`gidney_adder (n + 2)`; semantic correctness is in `RippleCarryAdderCorrectness`.
+This module states the resource theorems of the Gidney adder as thin wrappers over the supporting
+proofs. `gidney_adder_tcount` gives the T-count `14 * (n + 2)` of the gate-explicit no-measurement
+adder (one forward and one reverse Toffoli per bit at 7 T each), and
+`gidney_adder_tcount_vs_measurement` shows it is twice the measurement-uncomputation figure of
+qianxu Eq. E3. `gidney_adder_RSA2048_tcount` gives 462 T at the RSA-2048 adder size `q_A = 33`,
+matching `gidney_adder_RSA2048_T_count_verified`. The patched adder's qubit budget, well-typedness
+on `adder_n_qubits bits = 3 * bits + 2` qubits, is
+`gidney_adder_full_faithful_no_measurement_patched_wellTyped`. `gidney_adder_verified` states sum
+correctness, read preservation and the T-count for the same circuit `gidney_adder (n + 2)`; semantic
+correctness is in `RippleCarryAdderCorrectness`.
 -/
 
 namespace FormalRV.Arithmetic

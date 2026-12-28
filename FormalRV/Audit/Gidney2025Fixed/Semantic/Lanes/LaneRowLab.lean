@@ -12,8 +12,6 @@ the tail's master label with the last lane's word (`labL_out`).
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
@@ -75,7 +73,9 @@ theorem labL_spE (z y e q : Nat) (he : ¬ (u "expBase" ≤ q ∧ q < u "expBase"
     split_ifs <;> simp
   rw [ite_eq_right h1]
   by_cases h2 : u "dlogBase" + 3 * (u "D" + 2) ≤ q ∧ q < u "accBase"
-  · rw [ite_eq_left h2, ite_eq_right (show ¬ (u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)) by omega), ite_eq_left (Or.inl ⟨by omega, h2.2⟩)]
+  · rw [ite_eq_left h2, ite_eq_right
+      (show ¬ (u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)) by omega),
+      ite_eq_left (Or.inl ⟨by omega, h2.2⟩)]
   rw [ite_eq_right h2]
   by_cases h3 : u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)
   · rw [ite_eq_left h3, ite_eq_left h3]
@@ -129,7 +129,8 @@ theorem mlab_fresh_owned (L : LaneSys) (LG : LaneGeo L) (tanf : Nat → Nat) (sp
 register fresh -/
 theorem labL_in (tanf : Nat → Nat) (z y e : Nat) (q : Nat) :
     labL u z y 0 e q =
-      ((trips u).trip (rest u) 0).mlab tanf ((lanes u).spE z e) (fun _ ↦ 0) y (fun _ ↦ 0) none q := by
+      ((trips u).trip (rest u) 0).mlab tanf ((lanes u).spE z e) (fun _ ↦ 0) y
+      (fun _ ↦ 0) none q := by
   have hLp := Lp_pos hu
   have LG := trip_geo hu 0 hLp
   have := hu.dlog_acc; have := hu.dstride

@@ -9,14 +9,12 @@ import FormalRV.Examples.Lookup.RealiserGeneric
 This module shows that a positive, Hermitian-preserving linear map that sends two pure inputs to two
 basis projectors sends their cross term onto the two off-diagonal basis entries between them
 (`cross_diag`, `cross_line`), so the cross term vanishes once any wire on which the two basis labels
-differ is forgotten (`cross_forget`). This is how a caller reads the measured stage `mzDescending` on two
-members measuring different words: from its parsed row at each member alone, by positivity, without the
-gadget's body.
+differ is forgotten (`cross_forget`). This is how a caller reads the measured stage `mzDescending`
+on two members measuring different words: from its parsed row at each member alone, by positivity,
+without the gadget's body.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -59,7 +57,7 @@ theorem quad_re (a b x : ℂ) (s : ℝ) (ha : a.im = 0) (hb : b.im = 0) :
       a.re - 2 * s * Complex.normSq x + s ^ 2 * Complex.normSq x * b.re := by
   simp only [Complex.star_def, map_mul, map_neg, Complex.conj_ofReal, Complex.add_re,
     Complex.mul_re, Complex.mul_im, Complex.neg_re, Complex.neg_im, Complex.ofReal_re,
-    Complex.ofReal_im, Complex.conj_re, Complex.conj_im, Complex.normSq_apply, ha, hb]
+    Complex.ofReal_im, Complex.conj_re, Complex.conj_im, Complex.normSq_apply, hb]
   ring
 
 section entries
@@ -134,7 +132,7 @@ theorem cross_line (i : Fin (2 ^ dim)) (ha : Phi (u * uᴴ) i i = 0)
     rw [cross_entry Phi u v,
       ReadoutGraphSupport.column_zero_of_diag_zero _ hA i ha j,
       ReadoutGraphSupport.column_zero_of_diag_zero _ hB i hb j] at h
-    simpa using! h
+    simpa using h
   have h1 := hcol 1
   have h2 := hcol Complex.I
   simp only [star_one, one_mul] at h1
@@ -146,7 +144,7 @@ theorem cross_line (i : Fin (2 ^ dim)) (ha : Phi (u * uᴴ) i i = 0)
     exact sub_eq_zero.mp this
   have hji : Phi (u * vᴴ) j i = 0 := by
     have : 2 * Phi (u * vᴴ) j i = 0 := by rw [two_mul]; nth_rewrite 2 [← h3]; exact h1
-    simpa using! this
+    simpa using this
   refine ⟨hji, ?_⟩
   rw [hji] at h3
   exact star_eq_zero.mp h3
@@ -163,7 +161,8 @@ theorem outerOf_diag (a : Nat → Bool) (i : Fin (2 ^ dim)) :
   split_ifs <;> simp
 
 theorem outerOf_idx (a b : Nat → Bool) :
-    outerOf dim (labelOf dim (ReadoutGraphSupport.indexOf dim a)) (labelOf dim (ReadoutGraphSupport.indexOf dim b)) = outerOf dim a b := by
+    outerOf dim (labelOf dim (ReadoutGraphSupport.indexOf dim a))
+    (labelOf dim (ReadoutGraphSupport.indexOf dim b)) = outerOf dim a b := by
   unfold outerOf
   rw [FormalRV.QParamSpec.SeqBasisWriter.f_to_vec_labelOf,
     FormalRV.QParamSpec.SeqBasisWriter.f_to_vec_labelOf]
@@ -179,7 +178,8 @@ theorem cross_forget (Phi : DensityMat dim →ₗ[ℂ] DensityMat dim)
     (K : List Nat) (hK : ∀ w ∈ K, w < dim) (w : Nat) (hw : w ∈ K) (hne : a w ≠ b w) :
     forgetRest dim K (Phi (u * vᴴ)) = 0 := by
   have hwd : w < dim := hK w hw
-  have hab : (ReadoutGraphSupport.indexOf dim a : Fin (2 ^ dim)) ≠ ReadoutGraphSupport.indexOf dim b := by
+  have hab : (ReadoutGraphSupport.indexOf dim a : Fin (2 ^ dim)) ≠
+    ReadoutGraphSupport.indexOf dim b := by
     intro h
     have h' : funbool_to_nat dim a = funbool_to_nat dim b := congrArg Fin.val h
     exact hne (FormalRV.Examples.Lookup.RealiserGeneric.funbool_to_nat_inj_below dim a b h' w hwd)

@@ -8,8 +8,6 @@ namespace FormalRV.CompilerExportTests.LocalSequenceQuantum
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation LocalSequence LocalSequenceFixture AddressedPauliMatrix
 open FormalRV.QParamQEC.Syntax (Prog)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def mutate (missingPlus : Bool) : Prog → Prog
   | .seq first second => .seq (mutate missingPlus first) (mutate missingPlus second)

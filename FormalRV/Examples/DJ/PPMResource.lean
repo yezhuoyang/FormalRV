@@ -4,39 +4,40 @@ import FormalRV.QParamSpecPPM.Surface.FromQppm
 /-!
 # Resource column of `DJLegacy.qppm`
 
-This module binds the compiled artifact `FormalRV/Examples/DJ/DJLegacy.qppm` (`exDJ`), whose source carries no
-`spec` block, so its spec blocks state only `ensures unspecified` and a `resource` line. Build-time `#guard`
-checks show at eleven parameter points, varying both `n` and `a`, that the declared measurement count is an
-upper bound (`specPPMCostLE`) that is attained at `a = 2^n − 1`, that the equality reading `specPPMCostOK`
-fails, that the lowering refuses nothing and that the `magicT` count is zero. The kernel-checked theorems
-`exDJ_program_spec_is_unspecified_and_resource` and `exDJ_gadget_spec_is_unspecified_and_resource` pin those
-blocks; the resource bound itself is not kernel-checked because the kernel does not reduce `lowerAt`.
+This module binds the compiled artifact `FormalRV/Examples/DJ/DJLegacy.qppm` (`exDJ`), whose source
+carries no `spec` block, so its spec blocks state only `ensures unspecified` and a `resource` line.
+Build-time `#guard` checks show at eleven parameter points, varying both `n` and `a`, that the
+declared measurement count is an upper bound (`specPPMCostLE`) that is attained at `a = 2^n − 1`,
+that the equality reading `specPPMCostOK` fails, that the lowering refuses nothing and that the
+`magicT` count is zero. The kernel-checked theorems `exDJ_program_spec_is_unspecified_and_resource`
+and `exDJ_gadget_spec_is_unspecified_and_resource` pin those blocks; the resource bound itself is
+not kernel-checked because the kernel does not reduce `lowerAt`.
 
 ## Scope
 
-The artifact has no `requires`, `assumes`, `ensures` or `outcomes` content, so `qppm_spec_def` refuses
-it and `ppmSpecSat` cannot be stated: the only obligation is the resource count. The sibling
+The artifact has no `requires`, `assumes`, `ensures` or `outcomes` content, so `qppm_spec_def`
+refuses it and `ppmSpecSat` cannot be stated: the only obligation is the resource count. The sibling
 `DJ.qppm`, compiled from `DJ.prog`, is a different source and does carry those lines.
-`specPPMCostOK` and `specPPMCostLE` go through `lowerAt` and `QParamPPMAST.eventsIn`, whose recursion
-the kernel does not reduce (`decide` and `rfl` fail where `#eval` answers), and `native_decide` is not
-used; so §2 is `#guard`, a build-time check rather than a kernel theorem. A kernel-reducible `lowerAt`,
-or an arithmetic proof of the count over the loop, would close it.
+`specPPMCostOK` and `specPPMCostLE` go through `lowerAt` and `QParamPPMAST.eventsIn`, whose
+recursion the kernel does not reduce (`decide` and `rfl` fail where `#eval` answers), and
+`native_decide` is not used; so §2 is `#guard`, a build-time check rather than a kernel theorem. A
+kernel-reducible `lowerAt`, or an arithmetic proof of the count over the loop, would close it.
 
 ## The measurement law
 
 The oracle is `for i < n: if (a >> i) % 2 = 1: CX(i, n)`, so the ground count depends on `a`:
 `ground meas = declared meas − 6 · (n − popcount(a below n))`, six measurements per clear bit (one
-skipped `CX`, three `π/4` rotations at two joint measurements each). The declared figure is therefore a
-ceiling, attained at `a = 2^n − 1`: the emitter derives it with `QParamPPMAST.countsWith`, whose `.ite`
-arm is `x + y`, a deliberate ceiling over a compile-time branch. Such a ceiling cannot be fitted by
-varying the loop bound alone; the points in §2 vary both `n` and `a`.
+skipped `CX`, three `π/4` rotations at two joint measurements each). The declared figure is
+therefore a ceiling, attained at `a = 2^n − 1`: the emitter derives it with
+`QParamPPMAST.countsWith`, whose `.ite` arm is `x + y`, a deliberate ceiling over a compile-time
+branch. Such a ceiling cannot be fitted by varying the loop bound alone; the points in §2 vary both
+`n` and `a`.
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Examples.DJ.PPMResource
 
@@ -54,9 +55,10 @@ def pt (n a rec : Nat) : VarEnv := [("n", n), ("a", a), ("rec", rec)]
 
 /-! ## §2 The resource bound — compiler-checked, at eleven points, both parameters varied
 
-`#guard`, not `theorem`.  See the module docstring: `lowerAt` goes through `eventsIn`, whose recursion the
-kernel will not reduce, so `decide`/`rfl` fail here while `#eval` answers instantly.  These do run
-at build time — a `#guard` that fails is a build error — so they are a gate, just not a kernel one.
+`#guard`, not `theorem`.  See the module docstring: `lowerAt` goes through `eventsIn`, whose
+recursion the kernel will not reduce, so `decide`/`rfl` fail here while `#eval` answers instantly.
+These do run at build time — a `#guard` that fails is a build error — so they are a gate, just not a
+kernel one.
 
 The points are chosen against the predecessor's mistake: three values of `n`, and for each an
 `a` from all-clear to all-set, plus two values of `rec`.  A table along fixed `a` is exactly what
@@ -165,11 +167,13 @@ theorem exDJ_every_spec_block_is_two_lines :
     exDJ.specs.map (fun s => s.2.length) = [2, 2] := by decide
 
 /-! the same fact in the phrasing a reader wants, at the compiler (see above for why not the
-kernel): no `requires`/`assumes`/`outcomes` line, and every `ensures` line is `ensures unspecified`. -/
+kernel): no `requires`/`assumes`/`outcomes` line, and every `ensures` line is `ensures
+unspecified`. -/
 #guard exDJ.specs.all (fun s => s.2.all (fun l =>
   !(l.trimAscii.copy.startsWith "requires" || l.trimAscii.copy.startsWith "assumes"
     || l.trimAscii.copy.startsWith "outcomes")
-  && (!l.trimAscii.copy.startsWith "ensures" || (l.replace " " "").startsWith "ensuresunspecifiedwithin")))
+  && (!l.trimAscii.copy.startsWith "ensures" || (l.replace " " "").startsWith
+    "ensuresunspecifiedwithin")))
 
 /-- The anti-vacuity for §2: the file does claim two of the five cost keys, so the bound above is
 not a statement about the empty set.

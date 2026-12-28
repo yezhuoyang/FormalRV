@@ -5,11 +5,12 @@ import FormalRV.Compile.Execution.AddressedExecution
 /-!
 # Observable action completeness from the code check
 
-This module derives observable action completeness from the actual code check and logical operands. The placed
-Pauli `word` of a ground factor is the code's exact operand (`word_exact`, `word_selected`, `word_real`), and
-physical commutation and centralization follow from the code's symplectic table and an injective virtual
-inventory layout (`word_commutes`, `word_centralizes`); `interpreted` and `checked` give the resulting action
-facts. No dense-support quantum check is a premise.
+This module derives observable action completeness from the actual code check and logical operands.
+The placed Pauli `word` of a ground factor is the code's exact operand (`word_exact`,
+`word_selected`, `word_real`), and physical commutation and centralization follow from the code's
+symplectic table and an injective virtual inventory layout (`word_commutes`, `word_centralizes`);
+`interpreted` and `checked` give the resulting action facts. No dense-support quantum check is a
+premise.
 -/
 
 namespace FormalRV.Compile.AddressedActionComplete

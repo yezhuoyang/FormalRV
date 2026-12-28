@@ -4,11 +4,12 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Record reuse under the XOR measurement lowering
 
-This module is a regression check for persistent-record allocation: the lowering of a measurement into a
-record slot XORs into the record and does not overwrite a record left by an earlier iteration.
-`write_is_existing_lowering` identifies the local record write with that lowering, `repeated_one_cancels`
-shows that two measurements with outcome one cancel in a reused record, and `two_writes_lose_the_record`
-gives the smallest concrete witness, which starts with data one and record zero and ends unchanged.
+This module is a regression check for persistent-record allocation: the lowering of a measurement
+into a record slot XORs into the record and does not overwrite a record left by an earlier
+iteration. `write_is_existing_lowering` identifies the local record write with that lowering,
+`repeated_one_cancels` shows that two measurements with outcome one cancel in a reused record, and
+`two_writes_lose_the_record` gives the smallest concrete witness, which starts with data one and
+record zero and ends unchanged.
 -/
 
 set_option autoImplicit false
@@ -35,7 +36,7 @@ theorem repeated_one_cancels (dim q r : Nat) (hq : q < dim) (hr : r < dim)
   unfold write
   rw [c_eval_meas_pure dim q hq, ite_eq_left hf, c_eval_x_pure dim r hr,
     c_eval_meas_pure dim q hq]
-  have hq' : update f r (!f r) q = true := by simpa [update, hqr, Ne.symm hqr] using! hf
+  have hq' : update f r (!f r) q = true := by simpa [update, hqr, Ne.symm hqr] using hf
   rw [ite_eq_left hq', c_eval_x_pure dim r hr]
   congr 1
   funext n

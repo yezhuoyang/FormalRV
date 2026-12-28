@@ -4,9 +4,10 @@ import FormalRV.Compile.FileCertificate.PhysicalActionRequirements
 /-!
 # Whole-file coverage with derived physical action checks
 
-This module proves `complete`: whole-file coverage with physical action checks derived from local logical
-operands. Source/target compilation derivations and their local scope and reservation hypotheses remain
-explicit; successful physical, canonical or whole-file Boolean checks are not inputs.
+This module proves `complete`: whole-file coverage with physical action checks derived from local
+logical operands. Source/target compilation derivations and their local scope and reservation
+hypotheses remain explicit; successful physical, canonical or whole-file Boolean checks are not
+inputs.
 -/
 
 namespace FormalRV.Compile.PhysicalFileCoverage

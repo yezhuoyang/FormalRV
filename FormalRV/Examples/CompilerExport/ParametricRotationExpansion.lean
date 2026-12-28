@@ -10,9 +10,6 @@ namespace FormalRV.CompilerExportTests.ParametricRotationCertificate
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation
 
-set_option maxRecDepth 20000
-set_option maxHeartbeats 2000000
-
 def code := ParametricRotationLoop.target.codes[0]
 def source := ParametricRotationLoop.source
 def target := ParametricRotationLoop.target

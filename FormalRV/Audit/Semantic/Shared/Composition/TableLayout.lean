@@ -7,13 +7,13 @@ import FormalRV.Verifier.ProofGate
 
 A lookup that concatenates the exponent and multiplication windows to address `T` has subtables of
 length `2^(wExp + wMul)` (`strideClause`); `W` counts output bits, independent of the address width
-(`output_width_stride_can_overlap`), and the accessed entries must fit in `W` bits (`tableWordBound`).
-`separate_subtable_addresses`: subtables at that stride do not overlap. The two lookup programs' parsed
-`requires` are checked against these clauses in `Audit/Semantic/CrossPaper/Composition/TableLayout`.
+(`output_width_stride_can_overlap`), and the accessed entries must fit in `W` bits
+(`tableWordBound`). `separate_subtable_addresses`: subtables at that stride do not overlap. The two
+lookup programs' parsed `requires` are checked against these clauses in
+`Audit/Semantic/CrossPaper/Composition/TableLayout`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 4096
 
 namespace FormalRV.Audit.TableLayout
 

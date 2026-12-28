@@ -4,19 +4,18 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Semiclassical.ReferenceCo
 /-!
 # The coset deviation of `jacinto2026`, through the complement
 
-`Top.jc_top_semantic` spends the padding as `2^{-ehB}`, the most its guard `4^(ehB+1)·K ≤ 2^cm` admits:
-`2^{-3}` per run at `c_pad = 28`. The final state is the same one (`Top.jc_final_family`), and a normalised
-state's failure mass moves by less: it reads a recoverable outcome with probability at least
-`1 − (√ehTail + √(2K/2^cm))²`, `K = 2·numMults·(numWinMul + 2)` (`jc_recoverable_compl`), with no guard. This
-keeps the deviation in the number of additions `K` and the padding, not in a rounded power of two: at zero
-tail it is `2·K·2^{-cm}`, `2^{-cm+1}` per step. `jc_recoverable_compl_full` discharges the gadget contracts.
+`Top.jc_top_semantic` spends the padding as `2^{-ehB}`, the most its guard `4^(ehB+1)·K ≤ 2^cm`
+admits: `2^{-3}` per run at `c_pad = 28`. The final state is the same one (`Top.jc_final_family`),
+and a normalised state's failure mass moves by less: it reads a recoverable outcome with probability
+at least `1 − (√ehTail + √(2K/2^cm))²`, `K = 2·numMults·(numWinMul + 2)` (`jc_recoverable_compl`),
+with no guard. This keeps the deviation in the number of additions `K` and the padding, not in a
+rounded power of two: at zero tail it is `2·K·2^{-cm}`, `2^{-cm+1}` per step.
+`jc_recoverable_compl_full` discharges the gadget contracts.
 
 The parsed row's `outcomes` clause is unchanged, and so is its proof.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 16000000
-set_option maxRecDepth 40000
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
@@ -27,7 +26,8 @@ open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.Jacinto2026.Semantic (jcGadgets jcProgram jcDefs jcTop)
 open GEWordContract (word)
-open FormalRV.Audit.Shared.Semiclassical (qpeW qpeRecs qpeRecs_mem qpePhi qpePos qpeRegs QPELayout qpe_bound_compl)
+open FormalRV.Audit.Shared.Semiclassical
+  (qpeW qpeRecs qpeRecs_mem qpePhi qpePos qpeRegs QPELayout qpe_bound_compl)
 open Matrix
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
 open FormalRV.QParam (elabAt)
@@ -94,7 +94,7 @@ theorem jc_recoverable_compl (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEn
     have hq : jcTop.qWidth = some (.add (.var "tBase") (.var "bits")) := rfl
     rw [hq] at hw
     cases Option.some.inj hw
-    simpa only [evalF_add_any, evalF_var_any, hv, ← Nat.cast_add, toN_natCast] using! hr
+    simpa only [evalF_add_any, evalF_var_any, hv, ← Nat.cast_add, toN_natCast] using hr
   -- the program's final state
   obtain ⟨CA, CB, Mf, hlow, hfam0, hBall⟩ := jc_final_family F fuel f0 env venv aenv c v T hv hargs
     hrecord hT hreq hcon
@@ -110,7 +110,8 @@ theorem jc_recoverable_compl (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEn
   rw [← hρf] at hfam
   have hpsd : ρf.PosSemidef := by
     rw [hρf]
-    exact FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ (Matrix.posSemidef_self_mul_conjTranspose _)
+    exact FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _
+      (Matrix.posSemidef_self_mul_conjTranspose _)
   -- the bound
   obtain ⟨p, q, hpp, hqq, hpq, hNpq, hD⟩ := R.factors
   have hcop : (v "g").Coprime (v "N") := Nat.coprime_of_mul_modEq_one (v "gInv") R.ginv
@@ -150,7 +151,8 @@ theorem jc_recoverable_compl (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEn
   rw [← hρf, jacinto_resource_definitions, hev]
   simp only [Complex.re_sum, apply_ite, Complex.zero_re]
   rw [hrec]
-  have hK : 2 * v "numMults" * (1 * v "numWinMul" + 1 + 1) = 2 * v "numMults" * (v "numWinMul" + 2) := by
+  have hK : 2 * v "numMults" * (1 * v "numWinMul" + 1 + 1) = 2 * v "numMults" *
+    (v "numWinMul" + 2) := by
     ring
   rw [hK] at hbound0
   exact hbound0
@@ -170,8 +172,8 @@ theorem jc_recoverable_compl_full (F fuel : Nat) (env venv : VarEnv) (aenv : Arr
     (hKCbT : ∀ r, FormalRV.Symbolic.tableOf aenv "KCbar" r = KCbar r)
     (hreq : SProp'.holds jcDefs (F + 6) c jcTop.requires) :
     ∃ B : BaseCom (v "dim"),
-      (elabAt jcGadgets aenv (fuel + (40 + 184) + 13) env jcProgram).toBaseCom aenv (v "dim") venv 0 =
-        some B ∧
+      (elabAt jcGadgets aenv (fuel + (40 + 184) + 13) env jcProgram).toBaseCom aenv
+      (v "dim") venv 0 = some B ∧
       GERunway.rwComplBound (ehTail (v "ehL") (v "ehM") (v "ehA") (v "ehR0"))
           (2 * v "numMults" * (v "numWinMul" + 2)) (v "cm") ≤
         jcRunEvent F c (v "dim") B := by

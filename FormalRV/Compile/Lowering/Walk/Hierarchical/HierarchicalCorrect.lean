@@ -3,9 +3,10 @@ import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalSafety
 /-!
 # Correctness of hierarchical lowering
 
-Successful recursive lowering constructs source correspondence and every branch invariant. `Lowered.correct`
-and `correct` build a `Receipt` for every successful recursive sequence or guard lowering, and `compilation`
-packages it. No intermediate history, branch join or target decoding is a theorem input.
+Successful recursive lowering constructs source correspondence and every branch invariant.
+`Lowered.correct` and `correct` build a `Receipt` for every successful recursive sequence or guard
+lowering, and `compilation` packages it. No intermediate history, branch join or target decoding is
+a theorem input.
 -/
 
 namespace FormalRV.Compile.HierarchicalLowering
@@ -36,7 +37,7 @@ noncomputable def Lowered.correct (d : Lowered cfg state program result)
       let receipt := LocalLowering.lower_correct cfg env ctx decls gadgets fuel _ _ before _
         positive rounds accepted conditions valid
       refine ⟨receipt.after, ?_, receipt.invariant⟩
-      simpa only [Output.tree, LocalLowering.action_spine] using! receipt.derivation
+      simpa only [Output.tree, LocalLowering.action_spine] using receipt.derivation
   | seq left right firstIH secondIH =>
       have leftConditions : _ := fun item member ↦
         conditions item (List.mem_append_left _ member)

@@ -12,8 +12,6 @@ open NestedChoiceFixture
 open ChoiceRecords (environment context start)
 open TranslationValidation (Environment)
 open AddressedPauliMatrix
-set_option maxRecDepth 100000
-set_option maxHeartbeats 12000000
 
 def cfg : LocalLowering.Config := { code := target.codes[0] }
 def body := source.progBody.getD .nop

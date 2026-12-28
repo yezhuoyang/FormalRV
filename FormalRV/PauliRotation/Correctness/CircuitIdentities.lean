@@ -12,8 +12,9 @@ angle-doubling rows `rot_eighth_sq`, `rot_quarter_sq` and `rot_half_sq`; the pus
 `rot_quarter_push`, under which a π/4 rotation moves past a rotation about an anticommuting axis by
 conjugating the axis `N ↦ (−i)·MN`; and the braid `rot_braid`,
 `M_{π/4} · N_{π/4} · M_{π/4} = (−i) · (M + N)/√2`, derived from push and merge. The instantiations
-are `axisMat_anticomm` for anticommuting axes and `hGate_denote`, the n-qubit H row: the dictionary's three rotations at any wire `q < n` denote the
-generalized Hadamard about `(X_q + Z_q)/√2`.
+are `axisMat_anticomm` for anticommuting axes and `hGate_denote`, the n-qubit H row: the
+dictionary's three rotations at any wire `q < n` denote the generalized Hadamard about
+`(X_q + Z_q)/√2`.
 -/
 
 namespace FormalRV.PauliRotation

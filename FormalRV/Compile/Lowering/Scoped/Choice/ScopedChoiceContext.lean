@@ -3,11 +3,12 @@ import FormalRV.Compile.Lowering.Scoped.Sparse.ScopedSparseReplay
 /-!
 # Contexts of parameter-choice arms
 
-This module gives the contexts of parameter-choice arms: both retain the incoming active bindings and reserve
-consecutive static bands (`secondEntry`, `second_entry`, `second_allocated`, `allocated`,
-`resources_advance`). Their common return `join` keeps both origin-tagged export prefixes but weakens
-uncertain writes (`ports_insert`, `records_insert`, `placed_ports`, `placed_records`, `left_return`,
-`right_return`); the selected arm supplies actual histories and the other arm empty histories.
+This module gives the contexts of parameter-choice arms: both retain the incoming active bindings
+and reserve consecutive static bands (`secondEntry`, `second_entry`, `second_allocated`,
+`allocated`, `resources_advance`). Their common return `join` keeps both origin-tagged export
+prefixes but weakens uncertain writes (`ports_insert`, `records_insert`, `placed_ports`,
+`placed_records`, `left_return`, `right_return`); the selected arm supplies actual histories and the
+other arm empty histories.
 -/
 
 namespace FormalRV.Compile.ScopedChoiceContext

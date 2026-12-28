@@ -3,16 +3,16 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Qft
 /-!
 # Gidney 2025 modular-adder leaf prices
 
-This module prices the arithmetic leaves that the third loop's step calls, independently of the third loop's
-body and its resource row: it pins and prices `gidneyModAddSub` (`gidneyModAddSub_defines`,
-`gidneyModAddSub_elab_cost`) and `gidneyModAddBackRec` (`gidneyModAddBackRec_defines`,
-`gidneyModAddBackRec_elab_cost`), and defines the step core's cost `l3StepCoreCost`. The declaration names
-and proof terms are those of the third-loop resource module. `HoareLoop3A2Cost` builds on it.
+This module prices the arithmetic leaves that the third loop's step calls, independently of the
+third loop's body and its resource row: it pins and prices `gidneyModAddSub`
+(`gidneyModAddSub_defines`, `gidneyModAddSub_elab_cost`) and `gidneyModAddBackRec`
+(`gidneyModAddBackRec_defines`, `gidneyModAddBackRec_elab_cost`), and defines the step core's cost
+`l3StepCoreCost`. The declaration names and proof terms are those of the third-loop resource module.
+`HoareLoop3A2Cost` builds on it.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -72,7 +72,6 @@ differs from `gidneyModAddBack` in one place — the measurement lands at `c[cb 
 `c[cb + bits]` — and `Circ.costN?` prices by constructor, never by slot, so the vector is
 `backCost` unchanged.  Said as a theorem, not as a remark: the two are different `.prog` units
 and a shared price is a claim about the cost walk, not about the text. -/
-set_option maxHeartbeats 1000000 in
 theorem gidneyModAddBackRec_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bitsE pE rOffE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (j pv : Nat)
     (hbE : bitsE.eval eenv aenv = j + 1) (hpE : pE.eval eenv aenv = pv) :

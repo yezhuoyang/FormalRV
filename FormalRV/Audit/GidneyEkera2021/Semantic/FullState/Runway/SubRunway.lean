@@ -3,15 +3,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.Basics
 /-!
 # Full-state row of `geSubRunway` from its callees' rows
 
-This module parses the `geSubRunway` gadget of `GE2021.prog` (`rwSub`) and proves its row from its five
-callees' rows only: complement the upper part, copy the runway into the work band, add, uncopy and
-complement again, so the upper part loses the runway value modulo `2^n` (`ones_add_ones`, `sub_word`,
-`sub_action`). `valN_modSub` reads the parser's `(a - b) % m` with a signed difference; the results are
-`sub_parsedCall` and `sub_rowAction`.
+This module parses the `geSubRunway` gadget of `GE2021.prog` (`rwSub`) and proves its row from its
+five callees' rows only: complement the upper part, copy the runway into the work band, add, uncopy
+and complement again, so the upper part loses the runway value modulo `2^n` (`ones_add_ones`,
+`sub_word`, `sub_action`). `valN_modSub` reads the parser's `(a - b) % m` with a signed difference;
+the results are `sub_parsedCall` and `sub_rowAction`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `geSubRunway` from its five callees' rows only
 
@@ -39,7 +38,7 @@ theorem testBit_ones_sub (n u i : ℕ) (hu : u < 2 ^ n) :
     (2 ^ n - 1 - u).testBit i = (decide (i < n) && !u.testBit i) := by
   induction n generalizing u i with
   | zero =>
-    have : u = 0 := by simpa using! hu
+    have : u = 0 := by simpa using hu
     subst this; simp
   | succ n ih =>
     have hd : 2 ^ (n + 1) - 1 - u = 2 * (2 ^ n - 1 - u / 2) + (1 - u % 2) := by
@@ -89,7 +88,7 @@ theorem valN_modSub (de : DefEnv) (fuel : Nat) (c : Ctx) (a b m : SExpr) (x y M 
     SExpr.evalF de fuel c (SExpr.mod (SExpr.sub a b) m) = (((x + M - y) % M : Nat) : ℂ) := by
   have hMz : (M : ℤ) ≠ 0 := by exact_mod_cast hM.ne'
   have hk : ((x : ℤ) - (y : ℤ)).emod (M : ℤ) = (((x + M - y) % M : Nat) : ℤ) := by
-    rw [Int.natCast_mod, Nat.cast_sub (by omega), Nat.cast_add]
+    rw [Int.natCast_emod, Nat.cast_sub (by omega), Nat.cast_add]
     rw [show (x : ℤ) + (M : ℤ) - (y : ℤ) = ((x : ℤ) - (y : ℤ)) + (M : ℤ) * 1 by ring,
       Int.add_mul_emod_self_left]
     rfl
@@ -224,8 +223,8 @@ theorem subP_value (F : Nat) (cc : Ctx) {z n add : Nat} (hz : cc.lookupVar "z" =
     (hn : cc.lookupVar "n" = (n : ℂ)) (ha : cc.lookupVar "addBase" = (add : ℂ)) :
     SExpr.evalF newDefs (F + 1) cc subP = (setRegN z add (n + 1) 0 : ℂ) :=
   setReg_value newDefs new_setReg_lookup F cc _ _ _ _ z add (n + 1) 0 (valN_var _ _ _ _ _ hz)
-    (valN_var _ _ _ _ _ ha) (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hn) (evalF_lit_any _ _ _ _))
-    (evalF_lit_any _ _ _ _)
+    (valN_var _ _ _ _ _ ha) (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hn)
+    (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _)
 
 theorem subQ_value (F : Nat) (cc : Ctx) {z n cm rB uB add : Nat}
     (hz : cc.lookupVar "z" = (z : ℂ)) (hn : cc.lookupVar "n" = (n : ℂ))
@@ -257,7 +256,8 @@ theorem sub_geom (F : Nat) (c : Ctx) {dim n cm rB uB add : Nat}
   have vu := v _ _ (hc.get "uBase" uB)
   have va := v _ _ (hc.get "addBase" add)
   have vd := v _ _ (hc.get "dim" dim)
-  exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc h1, le_of_holds _ _ _ _ _ _ _ vc vn h2,
+  exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc h1,
+    le_of_holds _ _ _ _ _ _ _ vc vn h2,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vr vc) vu h3,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vu vn) va h4,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vn)
@@ -273,7 +273,8 @@ theorem sub_req (F : Nat) (c : Ctx) {dim n cm rB uB add : Nat}
   have vu := v _ _ (hc.get "uBase" uB)
   have va := v _ _ (hc.get "addBase" add)
   have vd := v _ _ (hc.get "dim" dim)
-  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc G.hcm, holds_le _ _ _ _ _ _ _ vc vn G.hcn,
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc G.hcm,
+    holds_le _ _ _ _ _ _ _ vc vn G.hcn,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vr vc) vu G.hru,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vu vn) va G.hua,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vn)

@@ -10,8 +10,8 @@ This module gives the pointwise handoff from the measured subtraction and the lo
 conditional add-back's input: the label after the readout `afterRead` leaves every other wire alone
 (`outside`), meets the add-back's input facts (`input_facts`, `input_cells`), holds the read word
 (`read_word`), and keeps them through the product release (`release_facts`). The A2 vent changes
-amplitudes, not these labels; the intervening product release must separately preserve this helper and
-its future records. This module does not claim a parsed third-loop row.
+amplitudes, not these labels; the intervening product release must separately preserve this helper
+and its future records. This module does not claim a parsed third-loop row.
 -/
 
 set_option autoImplicit false
@@ -35,7 +35,7 @@ theorem outside (off bits readBase m : Nat) (f : Nat → Bool)
   unfold afterRead
   rw [branch_off _ _ _ _ _ _ _ (fun k hk ↦ by omega) (fun k hk ↦ by omega)]
   exact final_rest off (bits - 1) f
-    (fun k hk ↦ by simpa [Nat.add_assoc] using! hc k (by omega)) q
+    (fun k hk ↦ by simpa [Nat.add_assoc] using hc k (by omega)) q
     (fun k hk ↦ by omega)
 
 theorem input_facts (off bits readBase backBase rOff m a b : Nat) (f : Nat → Bool)
@@ -50,7 +50,7 @@ theorem input_facts (off bits readBase backBase rOff m a b : Nat) (f : Nat → B
     InputFacts off bits backBase rOff ((a + b) % 2 ^ (bits + 1))
       (afterRead off bits readBase m f) := by
   have clean : ∀ k, k ≤ (bits - 1) + 1 → f (off + 3 * k + 2) = false :=
-    fun k hk ↦ by simpa [Nat.add_assoc] using! hc k (by omega)
+    fun k hk ↦ by simpa [Nat.add_assoc] using hc k (by omega)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [outside off bits readBase m f hw hc _
       (by right; unfold flagW; omega) (by left; unfold flagW; omega)]
@@ -63,12 +63,12 @@ theorem input_facts (off bits readBase backBase rOff m a b : Nat) (f : Nat → B
     rw [branch_off _ _ _ _ _ _ _ (fun i hi ↦ by omega) (fun i hi ↦ by omega)]
     have he := final_target_sum off (bits - 1) f clean a b
       (fun i hi ↦ ha i (by omega))
-      (fun i hi ↦ by simpa [Nat.add_assoc] using! hb i (by omega)) k (by omega)
-    simpa [Nat.add_assoc, Nat.testBit_mod_two_pow, hk] using! he
+      (fun i hi ↦ by simpa [Nat.add_assoc] using hb i (by omega)) k (by omega)
+    simpa [Nat.add_assoc, Nat.testBit_mod_two_pow, hk] using he
   · intro k hk
     unfold afterRead
     rw [branch_off _ _ _ _ _ _ _ (fun i hi ↦ by omega) (fun i hi ↦ by omega)]
-    simpa [Nat.add_assoc] using! final_carry off (bits - 1) f clean k (by omega)
+    simpa [Nat.add_assoc] using final_carry off (bits - 1) f clean k (by omega)
   · intro k hk
     rw [outside off bits readBase m f hw hc _ (by right; omega) (by right; omega)]
     exact hs k hk
@@ -81,7 +81,7 @@ theorem read_word (off bits : Nat) (f : Nat → Bool) (hw : 1 ≤ bits)
     ∀ k < bits + 1, addAct off (bits - 1) f (off + 3 * k) = a.testBit k := by
   intro k hk
   rw [final_read off (bits - 1) f
-    (fun i hi ↦ by simpa [Nat.add_assoc] using! hc i (by omega)) k (by omega)]
+    (fun i hi ↦ by simpa [Nat.add_assoc] using hc i (by omega)) k (by omega)]
   exact ha k hk
 
 theorem release_facts (off bits backBase rOff b width addr pp : Nat) (f : Nat → Bool)
@@ -122,14 +122,14 @@ theorem input_cells (off bits cb rOff b : Nat) (f : Nat → Bool)
     simp only [HoareAddNoCarry.dataCells, HoareAddNoCarry.rail,
       List.mem_append, List.mem_map, List.mem_range] at hq
     rcases hq with (⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩
-    · simpa using! hf.rail0 k hk
+    · simpa using hf.rail0 k hk
     · exact hf.rail1 k hk
-    · simpa using! hf.rail2 k hk
+    · simpa using hf.rail2 k hk
   · rcases List.mem_append.mp hp with hp | hp
     · obtain ⟨k, hk, rfl⟩ :=
         (FormalRV.QParamSpec.Hoare.mem_zeroBandCells cb bits p).mp hp
       exact hf.scratch k hk
-    · have he : p = (cb + rOff, false) := by simpa using! hp
+    · have he : p = (cb + rOff, false) := by simpa using hp
       subst p
       exact hf.persistent
 

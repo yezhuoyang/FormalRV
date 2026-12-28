@@ -136,7 +136,8 @@ theorem eval_combo_nonneg (ρ : Val) : (facts : List Poly) → (lams : List ℕ)
       have h2 := eval_combo_nonneg ρ fs ls (fun g hg => h g (List.mem_cons_of_mem _ hg))
       simp only [combo, List.zipWith_cons_cons, List.flatten_cons] at h2 ⊢
       have : eval ρ (scale (↑l) f ++ (List.zipWith (fun f (l : ℕ) => scale (↑l) f) fs ls).flatten)
-          = eval ρ (scale (↑l) f) + eval ρ ((List.zipWith (fun f (l : ℕ) => scale (↑l) f) fs ls).flatten) := by
+          = eval ρ (scale (↑l) f) +
+          eval ρ ((List.zipWith (fun f (l : ℕ) => scale (↑l) f) fs ls).flatten) := by
         simp [eval]
       rw [this]; exact add_nonneg h1 h2
 

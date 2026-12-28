@@ -5,10 +5,11 @@ import FormalRV.Compile.Preparation.PreparationPositivity
 /-!
 # Reading and discarding a reset helper
 
-Reading and discarding a reset helper leaves a scalar-weighted spectator state; the spectator input may be
-entangled with the old helper before reset. This module proves the general laws `tensor_trace`,
-`readout_reset`, `projector_tensor` and `projector_reindex`, and for the Y state `yDensity` the readout
-weights and resets `y_readout_weight`, `y_readout_reset` and `y_tensor_readout`.
+Reading and discarding a reset helper leaves a scalar-weighted spectator state; the spectator input
+may be entangled with the old helper before reset. This module proves the general laws
+`tensor_trace`, `readout_reset`, `projector_tensor` and `projector_reindex`, and for the Y state
+`yDensity` the readout weights and resets `y_readout_weight`, `y_readout_reset` and
+`y_tensor_readout`.
 -/
 
 namespace FormalRV.Compile.PreparedHelperTrace
@@ -67,7 +68,7 @@ theorem y_x_trace : Matrix.trace (σx * yDensity) = 0 := by
 theorem y_readout_weight (outcome : Bool) :
     Matrix.trace (projHalf σx outcome * yDensity *
       (projHalf σx outcome).conjTranspose) = (1 / 2 : ℂ) := by
-  have hx : σx * σx = 1 := by simpa only [σi_eq_one] using! σx_mul_σx
+  have hx : σx * σx = 1 := by simpa only [σi_eq_one] using σx_mul_σx
   have hh : σx.conjTranspose = σx := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]

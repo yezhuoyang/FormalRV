@@ -3,14 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Top.TopDist
 /-!
 # Parsed `outcomes` column as a bound on the record distribution
 
-This module proves `top_outcome_iff`: the parsed `outcomes` column of `gidney2025` at the top's output
-state is the bound `1/8 ≤ Σ_M [goodM M] · topDist M` on the explicit record distribution. `event_key`
-reads the parsed event on a basis index as `goodM` of the index's key.
+This module proves `top_outcome_iff`: the parsed `outcomes` column of `gidney2025` at the top's
+output state is the bound `1/8 ≤ Σ_M [goodM M] · topDist M` on the explicit record distribution.
+`event_key` reads the parsed event on a basis index as `goodM` of the index's key.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -90,7 +88,7 @@ theorem top_outcome_iff (F3 : Nat) (hrb : c.recBase = u "top")
     unfold W6 at hw
     have hcb := cb_eq u N; have hmx := N.mx1
     rcases List.mem_append.mp hw with h | h
-    · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp (by simpa using! h)
+    · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp (by simpa using h)
       simp only [Q1, HoareQftMeasureValues.inst, v1, q1B] at hj ⊢; simp at hj ⊢; omega
     · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp h
       simp only [Q2, HoareQftMeasureValues.inst, v2, q2B, q1B] at hj ⊢; simp at hj ⊢; omega
@@ -109,8 +107,8 @@ theorem top_outcome_iff (F3 : Nat) (hrb : c.recBase = u "top")
       event_branches (W6 u) hW6lt (goodM u) _, W6_length]
     refine Finset.sum_congr rfl (fun M hM ↦ ?_)
     split_ifs
-    · rw [branch_trace F c T u hu hTab N CA CM CP C1 C2 hra hrowA FM cM hvM hblockM FP cP hvP hblockP
-        F1 c1 hc1 hrow1 F2 c2 hc2 hrow2 M (Finset.mem_range.mp hM)]
+    · rw [branch_trace F c T u hu hTab N CA CM CP C1 C2 hra hrowA FM cM hvM hblockM FP cP
+        hvP hblockP F1 c1 hc1 hrow1 F2 c2 hc2 hrow2 M (Finset.mem_range.mp hM)]
       rfl
     · rfl
   rw [hsum]

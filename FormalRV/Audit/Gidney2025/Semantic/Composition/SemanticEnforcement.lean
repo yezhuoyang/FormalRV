@@ -4,9 +4,9 @@ import FormalRV.Audit.Semantic.Shared.Composition.SemanticEnforcement
 /-!
 # The idle circuit satisfies Gidney2025's quantum row
 
-Gidney2025's parsed top row (`gTopReq`) has the binders, `assumes` and `ensures` that `gTopPre`/`gTopPost`
-spell (`gTop_binders`, `gTop_assumes`, `gTop_ensures`), and the idle command satisfies its quantum part
-(`cskip_satisfies_the_gidney2025_row`): only the outcomes column
+Gidney2025's parsed top row (`gTopReq`) has the binders, `assumes` and `ensures` that
+`gTopPre`/`gTopPost` spell (`gTop_binders`, `gTop_assumes`, `gTop_ensures`), and the idle command
+satisfies its quantum part (`cskip_satisfies_the_gidney2025_row`): only the outcomes column
 (`TrivialCircuitFailsTheOutcomesColumn`) rules it out.
 -/
 

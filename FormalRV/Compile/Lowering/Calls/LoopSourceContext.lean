@@ -4,11 +4,11 @@ import FormalRV.Compile.Execution.CheckedExecution
 /-!
 # Source contexts of retained loops
 
-This module lets retained loops bind source scalars without replacing the caller's placement map: `bind` and
-`iteration` bind a loop variable in a source context, and `Scalars` states that the source scalars agree with
-the target environment. The target environment is separate, so embeddings may change source placement while
-keeping the target's resource and parameter interpretation. `checked`, `scalars_bind`, `scalars_rebind` and
-`index` prove the binding and index agreement.
+This module lets retained loops bind source scalars without replacing the caller's placement map:
+`bind` and `iteration` bind a loop variable in a source context, and `Scalars` states that the
+source scalars agree with the target environment. The target environment is separate, so embeddings
+may change source placement while keeping the target's resource and parameter interpretation.
+`checked`, `scalars_bind`, `scalars_rebind` and `index` prove the binding and index agreement.
 -/
 
 namespace FormalRV.Compile.LoopSourceContext
@@ -48,7 +48,7 @@ theorem scalars_rebind (env : Environment) (ctx : Context) (binder : String)
     simp [bind, EnvironmentTransport.bind, SourceScope.scalar]
   · simpa only [bind, EnvironmentTransport.bind, SourceScope.scalar, List.find?_cons,
       beq_eq_false_iff_ne.mpr eq, Bool.false_eq_true, ↓reduceIte, List.lookup_cons,
-      beq_eq_false_iff_ne.mpr (Ne.symm eq)] using! old
+      beq_eq_false_iff_ne.mpr (Ne.symm eq)] using old
 
 theorem index (same : Scalars env ctx) (arrays : ctx.aenv = env.arrays)
     (lowered : SourceIndex.lower source = some target) : ctx.index source = env.eval target :=

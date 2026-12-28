@@ -3,10 +3,10 @@ import FormalRV.Core.PadAction.PadActionComposite.PadCompositionBasics
 /-!
 # Chained gate action and the CCX prefix up to ten gates
 
-This module checks that gate actions chain through `f_to_vec` (`f_to_vec_T_T`, `f_to_vec_TDAG_T`) and then
-computes the action of growing prefixes of the Toffoli decomposition on a basis state: `f_to_vec_H_CNOT`,
-`f_to_vec_H_CNOT_TDAG`, `f_to_vec_H_CNOT_TDAG_CNOT` and `f_to_vec_CCX_prefix_5` through
-`f_to_vec_CCX_prefix_10`. `CCXPrefixContinued` extends the chain to fourteen gates.
+This module checks that gate actions chain through `f_to_vec` (`f_to_vec_T_T`, `f_to_vec_TDAG_T`)
+and then computes the action of growing prefixes of the Toffoli decomposition on a basis state:
+`f_to_vec_H_CNOT`, `f_to_vec_H_CNOT_TDAG`, `f_to_vec_H_CNOT_TDAG_CNOT` and `f_to_vec_CCX_prefix_5`
+through `f_to_vec_CCX_prefix_10`. `CCXPrefixContinued` extends the chain to fourteen gates.
 -/
 
 namespace FormalRV.Framework
@@ -359,7 +359,8 @@ theorem f_to_vec_CCX_prefix_9 (dim a b c : Nat)
 theorem f_to_vec_CCX_prefix_10 (dim a b c : Nat)
     (ha : a < dim) (hb : b < dim) (hc : c < dim)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (f : Nat → Bool) :
-    uc_eval (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq
+    uc_eval (UCom.seq (UCom.seq
+    (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq
         (BaseUCom.H c : BaseUCom dim) (BaseUCom.CNOT b c)) (BaseUCom.TDAG c))
         (BaseUCom.CNOT a c))
         (BaseUCom.T c))

@@ -4,13 +4,13 @@ import FormalRV.QParamSpecSys.SSA.CompositionalSSA
 /-!
 # Uniform public register frames
 
-This module shows that uniform public register frames reuse the canonical identity-transport contract.
-A `Frame` relocates sites, bands and operations (`site`, `band`, `operation`, `names`); offsets may
-depend on arbitrary scalar parameters, and empty inclusive ranges stay empty. `image`,
+This module shows that uniform public register frames reuse the canonical identity-transport
+contract. A `Frame` relocates sites, bands and operations (`site`, `band`, `operation`, `names`);
+offsets may depend on arbitrary scalar parameters, and empty inclusive ranges stay empty. `image`,
 `memory_execution`, `protocol_execution` and `services` transport the existing memory, protocol and
 service theorems to relocated instructions, with timing and all machine parameters arbitrary. This
-theorem does not justify merging two internal record namespaces with different offsets into one public
-register; that case requires an injective identity witness.
+theorem does not justify merging two internal record namespaces with different offsets into one
+public register; that case requires an injective identity witness.
 -/
 
 namespace FormalRV.Compile.PublicFrame

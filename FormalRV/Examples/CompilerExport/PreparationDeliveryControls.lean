@@ -10,8 +10,6 @@ open FormalRV.Compile
 open FormalRV.QParamPPM
 open PreparationExecution PreparationRebindControls
 
-set_option maxRecDepth 10000
-set_option maxHeartbeats 1000000
 set_option Elab.async false
 
 abbrev surfaceOrbit : ExactCodeEncoder.Witness code where
@@ -37,7 +35,7 @@ theorem surface_port (hk : 0 < code.k) :
   ext i j
   fin_cases i <;> fin_cases j <;> rfl
 
-noncomputable def first : PreparationDeliveryLayout.Certificate code 2 place inventory
+theorem first : PreparationDeliveryLayout.Certificate code 2 place inventory
     .tState "LogicalAncilla" (0, 1) (services .tState "LogicalAncilla" (0, 1)) surfaceEncoder where
   accepted := by decide
   logical := by decide
@@ -50,7 +48,7 @@ noncomputable def first : PreparationDeliveryLayout.Certificate code 2 place inv
   port_bits := by intro i; fin_cases i <;> rfl
   spectator_bits := by intro i; fin_cases i <;> rfl
 
-noncomputable def second : PreparationDeliveryLayout.Certificate code 2 place inventory
+theorem second : PreparationDeliveryLayout.Certificate code 2 place inventory
     .yState "LogicalAncilla" (1, 2) (services .yState "LogicalAncilla" (1, 2)) surfaceEncoder where
   accepted := by decide
   logical := by decide

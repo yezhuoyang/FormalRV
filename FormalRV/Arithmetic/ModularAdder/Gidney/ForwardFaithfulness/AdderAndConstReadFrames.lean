@@ -6,12 +6,13 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.PowerOfTwoCase
 /-!
 # Gidney adder frames and the dirty-flag modular adder's target
 
-This module proves frame lemmas for the patched Gidney adder and the constant-add gates and uses them for
-the target of the dirty-flag modular adder. The forward, reverse-patched and full patched adders preserve
-every position at or above `3 * w` (`gidney_adder_full_faithful_no_measurement_patched_preserves_above`),
-and `addConstGate` and `subConstGate` preserve positions above the block and the gap positions. The strong
-normal forms `addConstGate_modAdd_step1_state_eq` and `subConstGate_modAdd_step2_state_eq` give the full
-state after the first two pipeline steps as an `adder_input_F` form, and
+This module proves frame lemmas for the patched Gidney adder and the constant-add gates and uses
+them for the target of the dirty-flag modular adder. The forward, reverse-patched and full patched
+adders preserve every position at or above `3 * w`
+(`gidney_adder_full_faithful_no_measurement_patched_preserves_above`), and `addConstGate` and
+`subConstGate` preserve positions above the block and the gap positions. The strong normal forms
+`addConstGate_modAdd_step1_state_eq` and `subConstGate_modAdd_step2_state_eq` give the full state
+after the first two pipeline steps as an `adder_input_F` form, and
 `modAddConstGate_dirtyFlag_target_decode` shows that `modAddConstGate_dirtyFlag`, which leaves its
 out-of-band flag dirty, decodes its target to `(x + c) % N`. It is the first part of
 `Gidney.ForwardFaithfulness`.

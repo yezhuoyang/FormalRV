@@ -153,7 +153,7 @@ theorem quarterX_allocated (m0 m1 : GExpr) (hm : m0 ≠ m1) (r : RotSym) :
     simpa only [qxList, hn, ite_true, List.append_nil,
       QParamPPMAST.seqAll, signedQuarterX, quarterXCom,
       afterPrep, NamedQuarterAllocation.afterJoint, NamedQuarterAllocation.after,
-      nexpr_eval] using! hp.app (hj.app (hx.app (h0.app h1)))
+      nexpr_eval] using hp.app (hj.app (hx.app (h0.app h1)))
   | false =>
     have hf := frame_allocated cfg (NamedQuarterAllocation.after cfg st m0 m1) ae dim env r.axis
     have h := hp.app (hj.app (hx.app (h0.app (h1.app hf))))
@@ -163,7 +163,7 @@ theorem quarterX_allocated (m0 m1 : GExpr) (hm : m0 ≠ m1) (r : RotSym) :
     intro ρ
     simpa only [signedQuarterX, hn, Bool.false_eq_true, ite_false,
       quarterXCom, afterPrep, NamedQuarterAllocation.afterJoint, NamedQuarterAllocation.after,
-      nexpr_eval] using! NamedQuarterAllocation.append_frame_channel _ _ _ _ _ _ ρ
+      nexpr_eval] using NamedQuarterAllocation.append_frame_channel _ _ _ _ _ _ ρ
 
 /-- The allocated command is the gadget `quarterXCommand` at its wires. -/
 theorem quarterXCom_eq (P : List PFactorS) :
@@ -226,7 +226,8 @@ theorem ideal_groundRot (dim : Nat) (env : VarEnv) (ae : ArrEnv) (off : Nat) (r 
 
 theorem groundRot_wires (env : VarEnv) (ae : ArrEnv) (o : Nat) (r : RotSym)
     (hq : ∀ f ∈ r.axis, f.reg = .q) :
-    (groundRot env ae r).axis.map (fun f ↦ o + f.qubit.eval [] ae) = r.axis.map (wire env ae o) := by
+    (groundRot env ae r).axis.map (fun f ↦ o + f.qubit.eval [] ae) =
+    r.axis.map (wire env ae o) := by
   simp only [groundRot, List.map_map]
   refine List.map_congr_left (fun f hf ↦ ?_)
   simp [litF, litE, wire, hq f hf, PReg.offset, nexpr_eval]
@@ -290,7 +291,8 @@ theorem rotsSound_quarterX (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rma
     have hP := FormalRV.QParamSpecPPM.GenericQuarterCapsule.ground_data ae [] cfg.ancBase
       cfg.dataOff (groundRot env ae r).axis hgq
     set P := groundAxis cfg.ancBase cfg.dataOff ae [] (groundRot env ae r).axis with hPd
-    have hPq : P.map FormalRV.PPM.Prog.PFactor.qubit = (groundRot env ae r).axis.map (fun f ↦ o + f.qubit.eval [] ae) := by
+    have hPq : P.map FormalRV.PPM.Prog.PFactor.qubit = (groundRot env ae r).axis.map
+      (fun f ↦ o + f.qubit.eval [] ae) := by
       rw [hP, List.map_map]; rfl
     have hPd' : (P.map FormalRV.PPM.Prog.PFactor.qubit).Nodup := by rw [hPq]; exact hd'
     have hPb : ∀ w ∈ P.map FormalRV.PPM.Prog.PFactor.qubit, w < D := by
@@ -327,7 +329,8 @@ theorem rotsSound_quarterX (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rma
         rfl
     refine ⟨_, 0, by rw [budget_free eps _ (free_quarterX _ _ _ _)], hall, ?_⟩
     rw [hbase, ← Nat.add_assoc]
-    refine (OCapsule.of_unitary (J := qxJunk dim A rr (cfg.mBase.eval [] ae + (st.base.eval [] ae + 1))
+    refine (OCapsule.of_unitary
+      (J := qxJunk dim A rr (cfg.mBase.eval [] ae + (st.base.eval [] ae + 1))
         (cfg.mBase.eval [] ae + ((st.base.eval [] ae + 1) + 1)))
       (reqU dim ae o (groundReq env ae r)) (ideal_unitary hD hok.axis)
       (ideal_commutes hD hok.axis) (Nat.le_add_right _ _) (by omega) (by omega) hmeas

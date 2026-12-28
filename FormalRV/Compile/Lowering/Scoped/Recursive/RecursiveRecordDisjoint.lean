@@ -6,10 +6,11 @@ import FormalRV.Compile.Lowering.Walk.Loop.LoopBinderContext
 /-!
 # Disjointness check for recursive writer histories
 
-This module defines a sufficient, valuation-independent disjointness check for recursive writer histories:
-`apart` compares a query index with one entry and `check` walks a summary, with soundness `apart_sound` and
-`sound`. Queries stay outside loop binders. Strict natural inequalities allow, for example, a guarded family
-writing `2*i+1` to preserve the caller's `c[0]`, for every trip count and guard outcome.
+This module defines a sufficient, valuation-independent disjointness check for recursive writer
+histories: `apart` compares a query index with one entry and `check` walks a summary, with soundness
+`apart_sound` and `sound`. Queries stay outside loop binders. Strict natural inequalities allow, for
+example, a guarded family writing `2*i+1` to preserve the caller's `c[0]`, for every trip count and
+guard outcome.
 -/
 
 namespace FormalRV.Compile.RecursiveRecordDisjoint

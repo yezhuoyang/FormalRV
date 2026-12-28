@@ -11,10 +11,7 @@ segment.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 16000000
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 

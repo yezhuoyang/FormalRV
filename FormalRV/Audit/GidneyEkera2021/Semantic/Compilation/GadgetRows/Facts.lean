@@ -11,12 +11,12 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.GadgetRows.F10
 /-!
 # GE2021 library kernel facts
 
-This module assembles the kernel facts proved in `F2` to `F10` into `ge_facts`, the `LibFactsBy` bundle that
-the library row theorem takes for the GE2021 library, and checks each assembled fact with `#verify_clean`.
+This module assembles the kernel facts proved in `F2` to `F10` into `ge_facts`, the `LibFactsBy`
+bundle that the library row theorem takes for the GE2021 library, and checks each assembled fact
+with `#verify_clean`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.GadgetRows
 

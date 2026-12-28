@@ -3,17 +3,17 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCarry
 /-!
 # The QCLA propagate tree word, as the source defines it
 
-This module evaluates the carry-lookahead propagate tree of the source `define`s. `spec qclaPLevel` and
-`qclaPRounds` name the `qx` ancilla band by `pTreeWord(L, n, p)`: block `t+1` (wires `pBase n t + r`,
-`1 ≤ r < n/2^(t+1)`) holds the propagate span `pSpan p (2^(t+1)·r) (2^(t+1))` for every level `t < L`, and
-the word is `0` elsewhere. The module defines the Lean mirrors `pTreeBitB` and `pTreeWordN`, pins the parsed
-bodies (`pAndBody`, `pTreeBitBody`, `pTreeWordBody`, `PTreeDefs`), evaluates them at sufficient fuel
-(`pAnd_value`, `pTreeBit_value`, `pTreeWord_value`), and reads the word wire by wire (`pTreeBitB_block`,
-`pTreeBitB_outside`, `pTreeWordN_zero`). Nothing here is about a channel.
+This module evaluates the carry-lookahead propagate tree of the source `define`s. `spec qclaPLevel`
+and `qclaPRounds` name the `qx` ancilla band by `pTreeWord(L, n, p)`: block `t+1` (wires
+`pBase n t + r`, `1 ≤ r < n/2^(t+1)`) holds the propagate span `pSpan p (2^(t+1)·r) (2^(t+1))` for
+every level `t < L`, and the word is `0` elsewhere. The module defines the Lean mirrors `pTreeBitB`
+and `pTreeWordN`, pins the parsed bodies (`pAndBody`, `pTreeBitBody`, `pTreeWordBody`, `PTreeDefs`),
+evaluates them at sufficient fuel (`pAnd_value`, `pTreeBit_value`, `pTreeWord_value`), and reads the
+word wire by wire (`pTreeBitB_block`, `pTreeBitB_outside`, `pTreeWordN_zero`). Nothing here is about
+a channel.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.CainXu2026.QclaTreeWords
 
@@ -126,7 +126,7 @@ theorem pAnd_value (de : DefEnv) (hd : PTreeDefs de) (pv a : Nat) :
         intro f
         have h := valN_sub de f c' (.var "m") (.lit 1) (K + 1) 1 (hvm f) (evalF_lit_any _ _ _ _)
           (by omega)
-        simpa using! h
+        simpa using h
       have hrec : SExpr.evalF de (F + (K + 1)) c'
           (SExpr.app "pAnd" [SExpr.sub (.var "m") (.lit 1), .var "p", .var "a"])
           = ((boolN (pSpan pv a K) : Nat) : ℂ) := ih F c' _ _ _ (hpred _) (hvp _) (hva _)
@@ -199,7 +199,7 @@ theorem pTreeBit_value (de : DefEnv) (hd : PTreeDefs de) (n pv w : Nat) :
         intro f
         have h := valN_sub de f c' (.var "t") (.lit 1) (K + 1) 1 (hvt f) (evalF_lit_any _ _ _ _)
           (by omega)
-        simpa using! h
+        simpa using h
       have hbase : ∀ f, SExpr.evalF de f c' levelBase = ((pBase n K : Nat) : ℂ) := by
         intro f
         exact valN_sub de f c' _ _ n (n / 2 ^ K) (hvn f)

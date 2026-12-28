@@ -4,14 +4,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Look
 # Accumulated value of the parsed first loop
 
 This module shows that the parsed first loop accumulates the lookup values across exponent windows.
-`pyLoop1At_app_value` evaluates the source's window loop `pyLoop1At`, including arbitrary cleanly bounded
-input, to the input plus the window sum `windowSum` modulo `2^d`, and `pyLoop1_app_value` gives the same
-checked accumulator value for the canonical `pyLoop1` wrapper.
+`pyLoop1At_app_value` evaluates the source's window loop `pyLoop1At`, including arbitrary cleanly
+bounded input, to the input plus the window sum `windowSum` modulo `2^d`, and `pyLoop1_app_value`
+gives the same checked accumulator value for the canonical `pyLoop1` wrapper.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Value
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -92,7 +90,7 @@ theorem pyLoop1At_app_value (j F : Nat) (c : Ctx) (J P M D W I X Y : SExpr)
       valN_mod _ _ _ _ _ _ _
         (valN_shr _ _ _ _ _ _ _ (vY f) (evalF_mul_nat _ _ _ _ _ _ _ (vprev f) (vW f)))
         (valN_pow _ _ _ _ _ 2 w (evalF_lit_any _ _ _ _) (vW f)) (Nat.two_pow_pos _)
-    have cW1 : cc.lookupVar "W1" = (W1 : ℂ) := by simpa [cc, Ctx.lookupVar] using! hW1
+    have cW1 : cc.lookupVar "W1" = (W1 : ℂ) := by simpa [cc, Ctx.lookupVar] using hW1
     have hrec := ih F cc prev (.var "nP") (.var "mxW") (.var "DW") (.var "wW")
       (.var "i") (.var "x0") (.var "y") hT cW1 (vprev _) (vP _) (vM _) (vD _)
       (vW _) (vI _) (vX _) (vY _)

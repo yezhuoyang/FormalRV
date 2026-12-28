@@ -3,13 +3,14 @@ import FormalRV.QParamSpec.QParam.QParamFromProg
 /-!
 # Parsed spec obligations of DJ, Grover and vanilla Shor, inhabited
 
-This module shows that a lane can prove something against a parsed obligation: it binds the spec blocks
-and `define` tables parsed from the `.prog` files of Deutsch-Jozsa, Grover and vanilla Shor and proves
-each `requires` inhabited at a witness (`dj_W_inhabited'`, `grover_W_inhabited'`, `shor_W_inhabited'`).
-Further checks show that the constants are the parse (`dj_is_the_parse`), that the `define` tables are
-read (`grover_defs_are_the_parse`), that every lane's `qWidth` parses (`every_lane_qWidth_parses`), that
-the record band is offset from the quantum band (`dj_c_band_is_offset`), and that the strided-span clause
-is live (`lookup_strided_span_clause_is_live`).
+This module shows that a lane can prove something against a parsed obligation: it binds the spec
+blocks and `define` tables parsed from the `.prog` files of Deutsch-Jozsa, Grover and vanilla Shor
+and proves each `requires` inhabited at a witness (`dj_W_inhabited'`, `grover_W_inhabited'`,
+`shor_W_inhabited'`). Further checks show that the constants are the parse (`dj_is_the_parse`), that
+the `define` tables are read (`grover_defs_are_the_parse`), that every lane's `qWidth` parses
+(`every_lane_qWidth_parses`), that the record band is offset from the quantum band
+(`dj_c_band_is_offset`), and that the strided-span clause is live
+(`lookup_strided_span_clause_is_live`).
 -/
 
 set_option autoImplicit false
@@ -88,12 +89,12 @@ reader cannot parse does not fail: it yields `qWidth = none`, `rbase = 0`, and `
 wire `j` — the data band.  That is the DJ record-base bug (`§VI` below) arriving by a completely
 different route: not a guess this time, but a silent parse failure with a `0` default.
 
-**And it was live.**  `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog` declared `program[q: 3·n, c: n]` with
-U+00B7.  `FormalRV/QParamSpec/Parser.lean` accepts both `·` and `*`; `GRAMMAR.md` §1 spells multiplication
-`*` and `QParamParser` reads only that — so `measReq.qWidth` was `none` and MeasAdder's record base
-was `0` instead of `3n`.  Nothing was wrong yet, because no MeasAdder spec line mentions `c[…]`;
-the first `outcomes` line written would have been silently wrong by `3n` wires.  Fixed at source
-(the declaration now reads `3*n`, which both readers accept).
+**And it was live.**  `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog` declared
+`program[q: 3·n, c: n]` with U+00B7.  `FormalRV/QParamSpec/Parser.lean` accepts both `·` and `*`;
+`GRAMMAR.md` §1 spells multiplication `*` and `QParamParser` reads only that — so `measReq.qWidth`
+was `none` and MeasAdder's record base was `0` instead of `3n`.  Nothing was wrong yet, because no
+MeasAdder spec line mentions `c[…]`; the first `outcomes` line written would have been silently
+wrong by `3n` wires.  Fixed at source (the declaration now reads `3*n`, which both readers accept).
 
 This theorem is the gate.  A lane whose declaration line drifts back out of the spec grammar
 takes it red instead of quietly defaulting to `0`. -/
@@ -222,8 +223,9 @@ theorem dj_rbase_is_the_declared_width : djCtx.rbase = 7 := by
 
 `Ctx.recBase` is parsed from the declaration line, not guessed from whatever variable is called
 `rec`.  `FormalRV/Examples/DJ/DJLegacy.prog` declares `program[q: rec + n, c: n]`, so DJ's records
-start at `rec + n = 7`; `[4,5,6]` is the padding band (`djRecBase` in `FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean`: "use
-`djRecBase`, never `djRec`, wherever a wire is meant"). -/
+start at `rec + n = 7`; `[4,5,6]` is the padding band (`djRecBase` in
+`FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean`: "use `djRecBase`, never `djRec`, wherever a wire
+is meant"). -/
 theorem dj_c_band_is_offset :
     (Band.range .c (.lit 0) (.var "n")).wires [] 64 djCtx = [7, 8, 9] := by
   have hb : djCtx.recBase = 7 := dj_rbase_is_the_declared_width

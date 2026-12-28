@@ -6,11 +6,11 @@ import FormalRV.QParamPPM.CczTeleport.Auto.AutoSteps
 # Allocator transport for statement association normalization
 
 This module transports the allocator through the renderer's statement association normalization. The
-proof recovers every intermediate cursor and classical binding map from the actual allocator. It covers
-straight-line leaves and retained-record conditionals (`cond`, `cond_inv`, `condNot`, `condNot_inv`,
-with `controlWire` and `FormalRV.QParamPPM.CczTeleport.condNotCom`); `runFragment` names the covered fragment and `normApp` is the
-normalization result. Loop and placement normalization are outside this fragment because their symbolic
-layout needs separate accounting.
+proof recovers every intermediate cursor and classical binding map from the actual allocator. It
+covers straight-line leaves and retained-record conditionals (`cond`, `cond_inv`, `condNot`,
+`condNot_inv`, with `controlWire` and `FormalRV.QParamPPM.CczTeleport.condNotCom`); `runFragment`
+names the covered fragment and `normApp` is the normalization result. Loop and placement
+normalization are outside this fragment because their symbolic layout needs separate accounting.
 -/
 
 set_option autoImplicit false
@@ -99,7 +99,8 @@ theorem condNot {cfg : Placement} {before after : Cursor} {ae : ArrEnv} {dim : N
     {env : VarEnv} {c : CSite} {wire : GExpr} {p : QParamPPMAST} {C : BaseCom dim}
     (hw : controlWire before c = some wire)
     (h : AllocatedAs cfg before after ae dim env p C) :
-    AllocatedAs cfg before after ae dim env (.condNot c p) (FormalRV.QParamPPM.CczTeleport.condNotCom (wire.eval env ae) C) := by
+    AllocatedAs cfg before after ae dim env (.condNot c p)
+    (FormalRV.QParamPPM.CczTeleport.condNotCom (wire.eval env ae) C) := by
   obtain ⟨body, actual, ha, hd, he⟩ := h
   refine ⟨.seq (.X wire) (.seq (.cif wire body) (.X wire)),
     FormalRV.QParamPPM.CczTeleport.condNotCom (wire.eval env ae) actual, ?_, ?_, ?_⟩
@@ -115,7 +116,8 @@ theorem condNot_inv {cfg : Placement} {before after : Cursor} {ae : ArrEnv} {dim
     (h : AllocatedAs cfg before after ae dim env (.condNot c p) C) :
     ∃ (wire : GExpr) (A : BaseCom dim), controlWire before c = some wire ∧
       AllocatedAs cfg before after ae dim env p A ∧
-      ∀ ρ, c_eval C ρ = c_eval (FormalRV.QParamPPM.CczTeleport.condNotCom (wire.eval env ae) A) ρ := by
+      ∀ ρ, c_eval C ρ = c_eval (FormalRV.QParamPPM.CczTeleport.condNotCom (wire.eval env ae) A)
+      ρ := by
   obtain ⟨body, actual, ha, hd, he⟩ := h
   rw [alloc_condNot_eq] at ha
   cases hw : controlWire before c with

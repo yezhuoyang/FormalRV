@@ -3,14 +3,14 @@ import FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.FinalCXLayer
 /-!
 # Step-indexed invariant of the Gidney adder reverse cascade
 
-This module provides the scaffolding for the reverse-cascade induction over the step-indexed predicate
-`Gidney.reverse_step_invariant k n a b post`, which says that the top `k` target and read positions hold
-their final values. It proves the vacuous base `Gidney.reverse_step_invariant_zero`, the bridge
-`Gidney.reverse_step_invariant_n_iff_post_full_reverse_invariant` at `k = n`, the helpers
-`Gidney.reverse_step_invariant_apply` and `Gidney.reverse_step_invariant_weaken`, and the abstract successor
-step `Gidney.reverse_step_invariant_succ_via_step_property`. It also proves
-`gidney_interior_bit_reverse_computes_sum`: one interior reverse step writes the sum bit `j + 1` into its
-target. It builds on `FinalCXLayer`.
+This module provides the scaffolding for the reverse-cascade induction over the step-indexed
+predicate `Gidney.reverse_step_invariant k n a b post`, which says that the top `k` target and read
+positions hold their final values. It proves the vacuous base `Gidney.reverse_step_invariant_zero`,
+the bridge `Gidney.reverse_step_invariant_n_iff_post_full_reverse_invariant` at `k = n`, the helpers
+`Gidney.reverse_step_invariant_apply` and `Gidney.reverse_step_invariant_weaken`, and the abstract
+successor step `Gidney.reverse_step_invariant_succ_via_step_property`. It also proves
+`gidney_interior_bit_reverse_computes_sum`: one interior reverse step writes the sum bit `j + 1`
+into its target. It builds on `FinalCXLayer`.
 -/
 
 namespace FormalRV.Arithmetic

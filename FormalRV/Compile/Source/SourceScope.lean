@@ -4,11 +4,11 @@ import FormalRV.Compile.Source.SourceIndex
 # Scalar agreement on the names a source expression uses
 
 This module defines scalar agreement `Agrees` on the names a source expression uses, with the scalar
-reader `scalar` (`scalar_lookup`). `eval_congr` shows that agreeing environments give equal values, so
-generated target resource formals may have different values without changing source expressions.
-`hidden`, `prepend`, `binder` and `called` preserve agreement: call prefixes shadow ambient bindings on
-both sides, and hidden bindings must avoid the remaining visible source names. `index` applies this to
-translation-validation environments.
+reader `scalar` (`scalar_lookup`). `eval_congr` shows that agreeing environments give equal values,
+so generated target resource formals may have different values without changing source expressions.
+`hidden`, `prepend`, `binder` and `called` preserve agreement: call prefixes shadow ambient bindings
+on both sides, and hidden bindings must avoid the remaining visible source names. `index` applies
+this to translation-validation environments.
 -/
 
 namespace FormalRV.Compile.SourceScope
@@ -30,7 +30,7 @@ theorem scalar_lookup (env : VarEnv) (name : String) :
       by_cases same : key = name
       · subst key; simp [scalar, List.lookup]
       · have different : (name == key) = false := beq_eq_false_iff_ne.mpr (Ne.symm same)
-        simpa [scalar, List.lookup, same, different] using! ih
+        simpa [scalar, List.lookup, same, different] using ih
 
 theorem eval_congr (e : GExpr) (source target : VarEnv) (arrays : ArrEnv)
     (agree : Agrees (e.freeVars []) source target) :
@@ -54,7 +54,7 @@ theorem hidden (names : List String) (source target extra : VarEnv)
         apply absent
         simp [h]
       have tail : name ∉ rest.map Prod.fst := by simp_all
-      simpa [scalar, different] using! ih tail
+      simpa [scalar, different] using ih tail
 
 theorem prepend (names : List String) (source target rows : VarEnv)
     (agree : Agrees names source target) :
@@ -66,8 +66,8 @@ theorem prepend (names : List String) (source target rows : VarEnv)
       intro name hn
       by_cases same : key = name
       · subst key; simp [scalar]
-      · have tail : name ∈ rest.map Prod.fst ++ names := by simpa [Ne.symm same] using! hn
-        simpa [scalar, same] using! ih name tail
+      · have tail : name ∈ rest.map Prod.fst ++ names := by simpa [Ne.symm same] using hn
+        simpa [scalar, same] using ih name tail
 
 theorem binder (names : List String) (source target : VarEnv)
     (agree : Agrees names source target) (name : String) (value : Nat) :
@@ -79,7 +79,7 @@ theorem called (names : List String) (source target actuals extra : VarEnv)
     (fresh : ∀ name ∈ names, name ∉ extra.map Prod.fst) :
     Agrees (actuals.map Prod.fst ++ names) (actuals ++ source)
       (actuals ++ extra ++ target) := by
-  simpa [List.append_assoc] using! prepend names source (extra ++ target) actuals
+  simpa [List.append_assoc] using prepend names source (extra ++ target) actuals
     (hidden names source target extra agree fresh)
 
 theorem index (env : TranslationValidation.Environment)
@@ -93,7 +93,7 @@ theorem index (env : TranslationValidation.Environment)
   change source.eval ctx.env ctx.aenv = _
   rw [arrays, eval_congr source ctx.env env.vars env.arrays agree]
   change source.eval env.vars env.arrays = target.eval _ _ at converted
-  simpa only [← names, scalar, TranslationValidation.Environment.eval] using! converted
+  simpa only [← names, scalar, TranslationValidation.Environment.eval] using converted
 
 #verify_clean scalar_lookup
 #verify_clean eval_congr

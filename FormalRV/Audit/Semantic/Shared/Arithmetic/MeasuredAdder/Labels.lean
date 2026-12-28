@@ -62,7 +62,8 @@ theorem regLab_c (hs : Sep aB bB cB n L) {j : Nat} (hj : j < L - 1) :
   have := hs.ac
   have := hs.bc
   unfold regLab
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega), Nat.add_sub_cancel_left]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
+    Nat.add_sub_cancel_left]
 
 theorem regLab_a0 (h : 0 < n) : regLab aB bB cB n L f a b c aB = a 0 := regLab_a (i := 0) h
 
@@ -159,13 +160,16 @@ def casB (a b : Nat → Bool) (m i : Nat) : Bool := if i < m then xor (b i) (a i
 
 variable {X Y}
 
-theorem sA_lt {p i : Nat} (h : i < p) : sA X Y p i = xor (X.testBit i) (carryAtB X Y i) := ite_eq_left h
+theorem sA_lt {p i : Nat} (h : i < p) : sA X Y p i = xor (X.testBit i) (carryAtB X Y i) :=
+  ite_eq_left h
 theorem sA_ge {p i : Nat} (h : p ≤ i) : sA X Y p i = X.testBit i := ite_eq_right (by omega)
-theorem sB_lt {p i : Nat} (h : i < p) : sB X Y p i = xor (Y.testBit i) (carryAtB X Y i) := ite_eq_left h
+theorem sB_lt {p i : Nat} (h : i < p) : sB X Y p i = xor (Y.testBit i) (carryAtB X Y i) :=
+  ite_eq_left h
 theorem sB_ge {p i : Nat} (h : p ≤ i) : sB X Y p i = Y.testBit i := ite_eq_right (by omega)
 theorem sC_lt {p i : Nat} (h : i < p) : sC X Y p i = carryAtB X Y (i + 1) := ite_eq_left h
 theorem sC_ge {p i : Nat} (h : p ≤ i) : sC X Y p i = false := ite_eq_right (by omega)
-theorem uB_lt {p i : Nat} (h : i < p) : uB X Y p i = xor (X.testBit i) (Y.testBit i) := ite_eq_left h
+theorem uB_lt {p i : Nat} (h : i < p) : uB X Y p i = xor (X.testBit i) (Y.testBit i) :=
+  ite_eq_left h
 theorem uB_ge {p i : Nat} (h : p ≤ i) : uB X Y p i = (X + Y).testBit i := ite_eq_right (by omega)
 
 theorem sA_zero : sA X Y 0 = X.testBit := by funext i; simp [sA]

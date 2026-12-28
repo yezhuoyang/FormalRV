@@ -7,13 +7,12 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupSemantic
 # Parsed call and row action of `gLaRunwayAt`
 
 This module proves the parsed call of the lookup-add gadget `gLaRunwayAt` from its three calls' rows
-(`la_parsedCall`, with `la_lower` showing the call is the three parsed calls in sequence) and reads the
-row's marginal action from the row alone (`la_rowAction`). `la_geom` and `la_req` convert between the
-parsed `requires` and the decoded layout, entry bound and packed table law.
+(`la_parsedCall`, with `la_lower` showing the call is the three parsed calls in sequence) and reads
+the row's marginal action from the row alone (`la_rowAction`). `la_geom` and `la_req` convert
+between the parsed `requires` and the decoded layout, entry bound and packed table law.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gLaRunwayAt`: requires, lowering, parsed call, row action -/
 
@@ -42,8 +41,8 @@ theorem la_geom (F : Nat) (c : Ctx) {dim w W bits g L ab anc pl ph rb ob ctrl tv
     valN_var newDefs fu c' s x hs
   have hcN := laBinds_sub hc
   have hg := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "gSep" g) _) h1
-  refine ⟨⟨hg, lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "pieceLen" L) _) h2,
-    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "w" w) _) h3,
+  refine ⟨⟨hg, lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "pieceLen" L) _)
+    h2, lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "w" w) _) h3,
     lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "W" W) _) h4,
     le_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "pieceLen" L) _) h5,
     le_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "W" W) _)

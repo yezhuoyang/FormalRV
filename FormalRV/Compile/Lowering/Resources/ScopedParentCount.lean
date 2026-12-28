@@ -3,12 +3,12 @@ import FormalRV.Compile.Validation.ParentCount
 /-!
 # Scoped parent counting before logical relocation
 
-This module counts R1 parents before logical allocation scopes are relocated: `count` keys a parent by its
-`Origin` and index (`origin`, `key`), with `count_eval`, `exact_count` and `count_bound`. Equal temporary
-indices in distinct logical scopes are different parents (`scopes_distinct`), where the unscoped counter sees
-one (`temporary_alias`). The unscoped counter remains the semantics of final addressed QEC factors, so scope
-separation must be justified when relocating a body; `relocated_pair` shows that a fresh allocation band makes
-the scoped distinction true there.
+This module counts R1 parents before logical allocation scopes are relocated: `count` keys a parent
+by its `Origin` and index (`origin`, `key`), with `count_eval`, `exact_count` and `count_bound`.
+Equal temporary indices in distinct logical scopes are different parents (`scopes_distinct`), where
+the unscoped counter sees one (`temporary_alias`). The unscoped counter remains the semantics of
+final addressed QEC factors, so scope separation must be justified when relocating a body;
+`relocated_pair` shows that a fresh allocation band makes the scoped distinction true there.
 -/
 
 namespace FormalRV.Compile.ScopedParentCount
@@ -49,7 +49,7 @@ theorem first_eval (env : Environment) (f : LFactor) (seen : List LFactor) :
           rw [equalIndex_eval, ite_eq_left block]
           have same : key env f = key env g := Prod.ext family block
           simp [same]
-        · have distinct : key env f ≠ key env g := by simpa [key, family] using! block
+        · have distinct : key env f ≠ key env g := by simpa [key, family] using block
           change env.eval (if origin f = origin g then _ else _) = _
           rw [ite_eq_left family]
           change env.eval (first f seen) * (1 - env.eval (equalIndex f.patch g.patch)) = _
@@ -81,16 +81,16 @@ theorem count_eval (env : Environment) (seen target : List LFactor) :
         tauto
       rw [reorder] at h
       by_cases member : key env f ∈ seen.map (key env)
-      · simpa [member] using! h
+      · simpa [member] using h
       · have absentSet : key env f ∉ (seen.map (key env)).toFinset := by
-          simpa only [List.mem_toFinset] using! member
+          simpa only [List.mem_toFinset] using member
         simp only [List.map_cons, List.toFinset_cons,
           Finset.card_insert_of_notMem absentSet] at h
-        simpa [member, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using! h
+        simpa [member, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using h
 
 theorem exact_count (env : Environment) (target : LTarget) :
     env.eval (count [] target) = (target.map (key env)).toFinset.card := by
-  simpa using! count_eval env [] target
+  simpa using count_eval env [] target
 
 theorem count_bound (env : Environment) (target : LTarget) :
     env.eval (count [] target) ≤ target.length := by

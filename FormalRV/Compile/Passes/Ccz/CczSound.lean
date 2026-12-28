@@ -4,8 +4,8 @@ import FormalRV.Compile.Passes.Ccz.CczPair
 # `fuse-ccz` (docs §8.12): list facts of the seven-injection pattern
 
 The list and distinctness facts the simulation of ppmc's seven-injection pattern uses
-(`exists_seven`, `exists_three`, `sdistinctAll_pairwise`, `units_apart`); `CczSoundM.simK_ccz` is the
-simulation.
+(`exists_seven`, `exists_three`, `sdistinctAll_pairwise`, `units_apart`); `CczSoundM.simK_ccz` is
+the simulation.
 -/
 
 set_option autoImplicit false
@@ -18,8 +18,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords vLeaf vFrame FusedGate Trio
-  vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords vLeaf vFrame
+  FusedGate Trio vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
 open FormalRV.Compile.CanonicalSourceExecution (Word product)
@@ -35,7 +36,8 @@ theorem exists_seven {α : Type*} {l : List α} (h : l.length = 7) :
   match l, h with
   | [a₁, a₂, a₃, a₄, a₅, a₆, a₇], _ => exact ⟨_, _, _, _, _, _, _, rfl⟩
 
-theorem exists_three {α : Type*} {l : List α} (h : l.length = 3) : ∃ a₁ a₂ a₃, l = [a₁, a₂, a₃] := by
+theorem exists_three {α : Type*} {l : List α} (h : l.length = 3) :
+    ∃ a₁ a₂ a₃, l = [a₁, a₂, a₃] := by
   match l, h with
   | [a₁, a₂, a₃], _ => exact ⟨_, _, _, rfl⟩
 

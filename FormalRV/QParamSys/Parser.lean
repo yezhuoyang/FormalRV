@@ -5,11 +5,12 @@ import FormalRV.QParamQEC.DelimitedText
 /-!
 # Reader for `.sysprog` listings
 
-This module reads a system listing back into a `SysProg`, so that the system layer's printed form can be
-parsed in Lean. It reads times, sites and bands (`parseTime`, `parseSite`, `parseBand`), opcodes
-(`parseKind`, `parseOp`), loops, gadget headers and calls, the top-level `params` and `witness` lines and
-the program (`parseProg`, `parseFile`). It shares the stack-safe printer (`prettySafe`, `prettyFile`) and
-defines the associativity normal form `seqNorm`, which the text cannot carry.
+This module reads a system listing back into a `SysProg`, so that the system layer's printed form
+can be parsed in Lean. It reads times, sites and bands (`parseTime`, `parseSite`, `parseBand`),
+opcodes (`parseKind`, `parseOp`), loops, gadget headers and calls, the top-level `params` and
+`witness` lines and the program (`parseProg`, `parseFile`). It shares the stack-safe printer
+(`prettySafe`, `prettyFile`) and defines the associativity normal form `seqNorm`, which the text
+cannot carry.
 
 ## Written against the grammar, not the printer
 
@@ -33,8 +34,8 @@ right-nested spine. The round trip is therefore `parseProg (pretty p) = seqNorm 
 
 The recursions that are not structural on their argument (`IdxExpr` lexing and precedence climbing
 in `IdxRead.lean`, `readSections` and `parseBlock` here) carry fuel derived from the input length at
-the call site, so it is never the binding constraint. A fuel-bounded function is only as total as its
-budget, so `RoundTrip.lean` pins the budget with deep-nesting controls.
+the call site, so it is never the binding constraint. A fuel-bounded function is only as total as
+its budget, so `RoundTrip.lean` pins the budget with deep-nesting controls.
 -/
 
 namespace FormalRV.QParamSys.Parser
@@ -576,8 +577,8 @@ private def parseBlockAcc (G : List SysGadget) : Nat → Nat → List (Nat × St
           let stmt : Except String SysProg :=
             if tr l == "skip" then .ok .skip else
             -- The call is tried before `parseOp`, and it is safe to do so because `call` is a
-            --   keyword: a line is a call iff its second field starts `call `, which no opcode does.
-            --   That is precisely the property the bare-application form at `.qec` lacks.
+            --   keyword: a line is a call iff its second field starts `call `, which no opcode
+            --   does. That is precisely the property the bare-application form at `.qec` lacks.
             match parseCall l with
             | some (nm, args, t) =>
               -- **A call to an undeclared gadget is refused here, not costed as zero.**  Every
@@ -775,7 +776,8 @@ private def readSections : Nat → List (Nat × String) → TopState →
     if t.startsWith "params" then
       if !st.params.isEmpty then .error "a listing declares `params` twice" else
       let ps := parseParamsLine l
-      if ps.isEmpty then .error "`params` declares no names — an empty parameter list is not a claim"
+      if ps.isEmpty then .error
+        "`params` declares no names — an empty parameter list is not a claim"
       else readSections f rest { st with params := ps }
     else if t.startsWith "witness" then
       if !st.witness.isEmpty then
@@ -876,7 +878,8 @@ accept both forms).  Each hold is the declaration's nanosecond field of
 the same primitive: `gate1q_ns`, `gate2q_ns`, `measure_ns`, `reset_ns` (`request_ancilla`),
 `route_latency_ns` (`transit`), `decoder_latency_ns` (`decode_syndrome`), `magic_state_latency_ns`
 (`request_magic`) and `pauli_frame_update_ns`; a field written in any other unit is not read.  A
-listing that has the `# holds` line keeps it: `parseFile` uses this only when that line is absent. -/
+listing that has the `# holds` line keeps it: `parseFile` uses this only when that line is
+absent. -/
 def machineHolds (src : String) : List (String × Nat) :=
   let names : List (String × String) :=
     [("gate1q", "gate1q_ns"), ("gate2q", "gate2q_ns"), ("measure", "measure_ns"),
@@ -1086,10 +1089,10 @@ mutual
 /-- Flatten a `seq` spine, normalising loop bodies too.
 
 The arms are written out, not left to a catch-all.  This function had `| p => [p]`, which is the
-right answer for a call — a call is a leaf statement, one line, nothing to re-associate — but for the
-wrong reason: a catch-all absorbs whatever constructor is added next in silence, and at this layer
-that silence is exactly how a listing comes to normalise to something it is not.  Spelled out, the
-next constructor is a compile error. -/
+right answer for a call — a call is a leaf statement, one line, nothing to re-associate — but for
+the wrong reason: a catch-all absorbs whatever constructor is added next in silence, and at this
+layer that silence is exactly how a listing comes to normalise to something it is not.  Spelled out,
+the next constructor is a compile error. -/
 def flatten : SysProg → List SysProg
   | .seq a b => flatten a ++ flatten b
   | .forRange v lo hi p b => [.forRange v lo hi p (seqNorm b)]

@@ -3,9 +3,10 @@ import FormalRV.Compile.Lowering.Walk.Source.SourceContextTransport
 /-!
 # Source expansion under extensional context agreement
 
-Independent source expansion respects extensional context agreement at every finite call fuel (`expansion`,
-built from `Relates`, `sequence` and `body`). Loop trips, parameter branches, errors, and partial call
-placements stay aligned; only the stored administrative scalar association lists may differ.
+Independent source expansion respects extensional context agreement at every finite call fuel
+(`expansion`, built from `Relates`, `sequence` and `body`). Loop trips, parameter branches, errors,
+and partial call placements stay aligned; only the stored administrative scalar association lists
+may differ.
 -/
 
 namespace FormalRV.Compile.SourceExpansionTransport

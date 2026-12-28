@@ -7,21 +7,20 @@ The paper prices one run and adopts a noiseless source success of `1`. What the 
 recycled-window readout that Zhou2025 and Jacinto2026 share, at one piece (`P = 1`, `gSep = bits`,
 `pieceLen = bits + cm`). `bv_source_success_of_family` states the success this gives: a state whose
 retained part is the final branch family reads an outcome recoverable by Ekerå's lattice step with
-probability at least `1 − (√ehTail + √(2K/2^cm))²`, `K = 2·numMults·(numWinMul + 2)`. `bound_at_assumed` is
-that number at our assumed point (`Resource/Inputs/Assumed`): `0.9958`.
+probability at least `1 − (√ehTail + √(2K/2^cm))²`, `K = 2·numMults·(numWinMul + 2)`.
+`bound_at_assumed` is that number at our assumed point (`Resource/Inputs/Assumed`): `0.9958`.
 
-The family equation `hfam` is a hypothesis here. `Composition/Chain` discharges it from the actions of
-the prefix's and the windows' statements (`bv_source_success_of_actions`, through Zhou2025's
+The family equation `hfam` is a hypothesis here. `Composition/Chain` discharges it from the actions
+of the prefix's and the windows' statements (`bv_source_success_of_actions`, through Zhou2025's
 `Driver.zh_chain` at one piece), and `Composition/Program` for the parsed program itself
-(`bv_source_success`): it lowers to those statements (`Composition/Lower.bv_prog_lower`) and their rows
-give the actions. `Composition/Point` reads the point off the parsed `requires`
-(`bv_source_success_of_requires`) and evaluates it at the assumed point (`bv_source_success_at_assumed`,
-at least `0.9958`). Left: the `requires` of `beverlandRecycled` carry no factorisation, logarithm or
-period guard, so those, the paper instance's, are hypotheses.
+(`bv_source_success`): it lowers to those statements (`Composition/Lower.bv_prog_lower`) and their
+rows give the actions. `Composition/Point` reads the point off the parsed `requires`
+(`bv_source_success_of_requires`) and evaluates it at the assumed point
+(`bv_source_success_at_assumed`, at least `0.9958`). Left: the `requires` of `beverlandRecycled`
+carry no factorisation, logarithm or period guard, so those, the paper instance's, are hypotheses.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.Beverland2022.Semantic

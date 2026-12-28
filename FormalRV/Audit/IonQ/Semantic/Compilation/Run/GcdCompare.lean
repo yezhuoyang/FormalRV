@@ -29,7 +29,6 @@ open FormalRV.QParamSpec.BasisCarryTree (carryAtB carryAtB_zero)
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqCmpAnd(d, cb)` on words**, under any placement.  From the registers `X` and `Y` on the
 rails, the carries and the `d` records clear, it leaves the registers and the carries as they
 were, the flag wire `3·d + 1` XORed by the flag wire `3·d` and the carry out of `X + Yc`, and

@@ -3,13 +3,12 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.GadgetRows.Defs
 /-!
 # GE2021 gadget rows: the row table's define table
 
-This module proves the kernel fact `ge_defs`: the row table's define table `xGE_defs` is the source's
-`define` table `xGE_srcDefs` followed by the count functions `geCnt`. The check runs by
+This module proves the kernel fact `ge_defs`: the row table's define table `xGE_defs` is the
+source's `define` table `xGE_srcDefs` followed by the count functions `geCnt`. The check runs by
 `qppm_kernel_rfl`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.GadgetRows
 

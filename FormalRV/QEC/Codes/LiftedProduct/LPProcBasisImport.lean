@@ -1,7 +1,7 @@
 /-
-  FormalRV/QEC/Codes/LiftedProduct/LPProcBasisImport.lean — GENERATED (UNTRUSTED external GF(2) solver,
-  the same algorithm as `scripts/validation/find_logicals.py`).  Vectors are stored as Nat bitset hex
-  literals and decoded by `FormalRV.QEC.bitsToVec` (lossless).
+  FormalRV/QEC/Codes/LiftedProduct/LPProcBasisImport.lean — GENERATED (UNTRUSTED external GF(2)
+  solver, the same algorithm as `scripts/validation/find_logicals.py`).  Vectors are stored as Nat
+  bitset hex literals and decoded by `FormalRV.QEC.bitsToVec` (lossless).
 
   ★★ OWNER'S RULING, 2026-08-25: *"We can find a basis for these 3 codes, no need to find the
   optimal one, numerically find, and just accept that they are basis, no need to use Lean to
@@ -23,9 +23,6 @@
 import FormalRV.QEC.Logical
 import FormalRV.QEC.Instances
 import FormalRV.QEC.BasisCodec
-
--- kernel recursion headroom for any downstream `decide` over width-1122 vectors
-set_option maxRecDepth 2000000
 
 namespace FormalRV.QEC.Codes.LP
 

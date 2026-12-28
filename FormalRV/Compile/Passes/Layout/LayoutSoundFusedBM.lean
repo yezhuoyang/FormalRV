@@ -23,8 +23,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL PLayout PFam FusedGate Trio phiF phiO phiL
-  toffPorts toffRecords toffV toffVLeaves toffGItems
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
+  PLayout PFam FusedGate Trio phiF phiO phiL toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
@@ -37,7 +38,8 @@ open FormalRV.Compile.PreparationExecution (arity ket)
 open FormalRV.Compile.Passes.Layout
 open scoped Kronecker
 
-variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout} {dc lw k : Nat}
+variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout}
+    {dc lw k : Nat}
   {π π₁ π₂ π₃ : Protocol} {ck : String → Nat} {πm : ProtocolM} {sums : String → Option GSum}
   {C : IdxExpr} {bound : Nat} {F : List Fact}
 
@@ -48,8 +50,8 @@ variable (E : Encoding M N dc lw k) (vcall : VCallAlgebra (Density lw))
 
 /-- **A-Fused is sound**: the lattice-surgery gate simulates ppmc's seventeen-leaf pattern. -/
 theorem simK_fused (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
-    (hR₁ : 0 < π₁.rounds) (hR₂ : 0 < π₂.rounds) {vctx : VContext} {env : Env} (hA : Agrees fams vctx env)
-    (Γ : LState) {g : FusedGate} {c t : LFactor} {a₀ a₁ a₂ : IdxExpr}
+    (hR₁ : 0 < π₁.rounds) (hR₂ : 0 < π₂.rounds) {vctx : VContext} {env : Env}
+    (hA : Agrees fams vctx env) (Γ : LState) {g : FusedGate} {c t : LFactor} {a₀ a₁ a₂ : IdxExpr}
     {r₀ r₁ r₂ r₃ r₄ r₅ : CSite} {w : Nat} (width₁ reserve₁ width₂ reserve₂ : IdxExpr)
     (hc : c.lfam ∈ fams) (ht : t.lfam ∈ fams)
     (hfree : opsFree [.data c, .data t, .port a₀ .z, .port a₁ .z, .port a₂ .z] = true)
@@ -57,15 +59,20 @@ theorem simK_fused (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     (hdist : (sdistinct r₀ r₁ && sdistinct r₂ r₃ && sdistinct r₄ r₅) = true)
     (hports : (pdistinct a₀ a₁ && pdistinct a₀ a₂ && pdistinct a₁ a₂) = true)
     (hkind : c.lkind = .z ∧ t.lkind = (match g with | .cx => .x | .cz => .z))
-    (hwidth₁ : ∀ env : Env, env.eval width₁ = π₁.rounds * cksum ck (parentBlocks (env.target [c, ancillaFactor Γ.cur.logical .z])))
-    (hwidth₂ : ∀ env : Env, env.eval width₂ = π₂.rounds * cksum ck (parentBlocks (env.target [ancillaFactor Γ.cur.logical .x, t])))
+    (hwidth₁ : ∀ env : Env, env.eval width₁ =
+    π₁.rounds * cksum ck (parentBlocks (env.target [c, ancillaFactor Γ.cur.logical .z])))
+    (hwidth₂ : ∀ env : Env, env.eval width₂ =
+    π₂.rounds * cksum ck (parentBlocks (env.target [ancillaFactor Γ.cur.logical .x, t])))
     (hw0 : 0 < w)
     (hmir : [r₀, r₁, r₂, r₃, r₄, r₅].all (fun r ↦ !Γ.mirror.contains r.reg) = true)
     (hok : LeavesOK N dc lw callOK vctx (.leaf (.fused g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅)))
-    (hq : QOK M qcallOK env (fusedBlockM π₁ π₂ c [t] Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ w)) :
-    ∃ K, SimK E env Γ (Γ.afterFusedM π₁ π₂ reserve₁ reserve₂ w [a₀, a₁, a₂] [r₀, r₁, r₂, r₃, r₄, r₅])
+    (hq : QOK M qcallOK env (fusedBlockM π₁ π₂ c [t] Γ.cur Γ.blk width₁ reserve₁ width₂
+    reserve₂ w)) :
+    ∃ K, SimK E env Γ (Γ.afterFusedM π₁ π₂ reserve₁ reserve₂ w [a₀, a₁, a₂]
+    [r₀, r₁, r₂, r₃, r₄, r₅])
       (vevalBody (vLeafL N dc lw) vcall vctx (.leaf (.fused g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅)))
-      (runBody M qcall env (fusedBlockM π₁ π₂ c [t] Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ w)) K := by
+      (runBody M qcall env (fusedBlockM π₁ π₂ c [t] Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ w))
+      K := by
   obtain ⟨⟨wc, wt, hwords, hne⟩, ha₀, ha₁, ha₂⟩ := hok
   obtain ⟨hvc, hvt⟩ := vWords_pair hwords
   obtain ⟨hwc, hcl, hcd⟩ := vWord_data hvc
@@ -120,9 +127,11 @@ theorem simK_fused (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
   have hy12 : y₁ ≠ y₂ := fun h ↦ pdistinct_sound env hp12 (by
     rw [he₁, he₂]; have := congrArg Fin.val h; simp only [hy₁, hy₂] at this; omega)
   have hoffA : ∀ y : Fin lw, dc ≤ y.val → OffWire lw y A := fun y hy ↦
-    WireView.offWire_wireOp (fun h ↦ by have := congrArg Fin.val h; simp only [hyc] at this; omega) _
+    WireView.offWire_wireOp (fun h ↦ by have := congrArg Fin.val h; simp only [hyc] at this; omega)
+      _
   have hoffB : ∀ y : Fin lw, dc ≤ y.val → OffWire lw y B := fun y hy ↦
-    WireView.offWire_wireOp (fun h ↦ by have := congrArg Fin.val h; simp only [hyt] at this; omega) _
+    WireView.offWire_wireOp (fun h ↦ by have := congrArg Fin.val h; simp only [hyt] at this; omega)
+      _
   have hdc₀ : dc ≤ y₀.val := by simp only [hy₀]; omega
   have hdc₁ : dc ≤ y₁.val := by simp only [hy₁]; omega
   have hdc₂ : dc ≤ y₂.val := by simp only [hy₂]; omega
@@ -183,23 +192,28 @@ theorem simK_fused (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     WireView.offWire_wireOp (fun h ↦ hv (by rw [← h]; exact ⟨yt, hωt⟩)) _
   refine ⟨[y₀, y₁, y₂], ?_⟩
   cases g
-  · have hrun := Fusion.runBase_three (k := 1) vctx [.data (phiF N lw c), .data (phiF N lw t)] [.data (phiF N lw c)] [.data (phiF N lw t)] false true true
-      a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅ _ _ _ (vWords_phi_of (ops := [.data c, .data t]) hwords) (vWords_phi_of (ops := [.data c]) (vWordsL_one hvc)) (vWords_phi_of (ops := [.data t]) (vWordsL_one hvt)) ha₀ ha₁
+  · have hrun := Fusion.runBase_three (k := 1) vctx [.data (phiF N lw c), .data (phiF N lw t)]
+      [.data (phiF N lw c)] [.data (phiF N lw t)] false true true
+      a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅ _ _ _ (vWords_phi_of (ops := [.data c, .data t]) hwords)
+      (vWords_phi_of (ops := [.data c]) (vWordsL_one hvc))
+      (vWords_phi_of (ops := [.data t]) (vWordsL_one hvt)) ha₀ ha₁
       ha₂ h01r h23r h45r s
     rw [Fusion.product_pair, hA_prod, hBU] at hrun
-    refine ⟨_, hys, (leafL_run N dc lw vcall vctx _ s).trans hrun, (Fusion.injBranches_length ..).trans (by norm_num),
-      fun s' hs' ↦ ?_, fun s' hs' reg i hi ↦
+    refine ⟨_, hys, (leafL_run N dc lw vcall vctx _ s).trans hrun,
+      (Fusion.injBranches_length ..).trans (by norm_num), fun s' hs' ↦ ?_, fun s' hs' reg i hi ↦
         Fusion.injBranches_records _ _ _ _ _ _ _ _ _ _ _ _ _ _ reg i (hkeep reg i hi) s' hs'⟩
     rw [h64]
     exact Fusion.cxBranches_view hAsq hBsq hAB hAh hBh hy01 hy02 hy12 (hoffA _ hdc₀)
       (hoffA _ hdc₁) (hoffA _ hdc₂) (hoffB _ hdc₀) (hoffB _ hdc₁) (hoffB _ hdc₂) (Fin.ext rfl)
       (Fin.ext rfl) (Fin.ext rfl) _ hAd hBd hsq s' hs'
-  · have hrun := Fusion.runBase_three (k := 1) vctx [.data (phiF N lw c)] [.data (phiF N lw t)] [.data (phiF N lw c), .data (phiF N lw t)] true true false
-      a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅ _ _ _ (vWords_phi_of (ops := [.data c]) (vWordsL_one hvc)) (vWords_phi_of (ops := [.data t]) (vWordsL_one hvt)) (vWords_phi_of (ops := [.data c, .data t]) hwords) ha₀ ha₁
-      ha₂ h01r h23r h45r s
+  · have hrun := Fusion.runBase_three (k := 1) vctx [.data (phiF N lw c)] [.data (phiF N lw t)]
+      [.data (phiF N lw c), .data (phiF N lw t)] true true false
+      a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅ _ _ _ (vWords_phi_of (ops := [.data c]) (vWordsL_one hvc))
+      (vWords_phi_of (ops := [.data t]) (vWordsL_one hvt))
+      (vWords_phi_of (ops := [.data c, .data t]) hwords) ha₀ ha₁ ha₂ h01r h23r h45r s
     rw [Fusion.product_pair, hA_prod, hBU] at hrun
-    refine ⟨_, hys, (leafL_run N dc lw vcall vctx _ s).trans hrun, (Fusion.injBranches_length ..).trans (by norm_num),
-      fun s' hs' ↦ ?_, fun s' hs' reg i hi ↦
+    refine ⟨_, hys, (leafL_run N dc lw vcall vctx _ s).trans hrun,
+      (Fusion.injBranches_length ..).trans (by norm_num), fun s' hs' ↦ ?_, fun s' hs' reg i hi ↦
         Fusion.injBranches_records _ _ _ _ _ _ _ _ _ _ _ _ _ _ reg i (hkeep reg i hi) s' hs'⟩
     rw [h64]
     exact Fusion.czBranches_view hAsq hBsq hAB hAh hBh hy01 hy02 hy12 (hoffA _ hdc₀)

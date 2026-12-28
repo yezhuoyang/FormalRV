@@ -3,9 +3,9 @@ import FormalRV.QParamPPM.Ast
 /-!
 # Gadget calls of a PPM program with their arguments
 
-This module defines `callArgs`, one fold over `QParamPPMAST` that collects every `.call` together with
-its argument list. Its consumers pin the last argument of a call, which by the convention of `GRAMMAR.md`
-§9.6 is the callee's record base and must carry the physical base.
+This module defines `callArgs`, one fold over `QParamPPMAST` that collects every `.call` together
+with its argument list. Its consumers pin the last argument of a call, which by the convention of
+`GRAMMAR.md` §9.6 is the callee's record base and must carry the physical base.
 -/
 
 set_option autoImplicit false

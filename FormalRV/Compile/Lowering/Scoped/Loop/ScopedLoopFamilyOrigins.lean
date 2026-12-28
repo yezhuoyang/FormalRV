@@ -5,9 +5,9 @@ import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopRecordReturn
 # Retagging an escaping record family at the caller depth
 
 This module retags an escaping record family at the caller depth without applying relocation twice
-(`unplaced`, `origin`, `context`, `relocation`, `returned`). When the caller will move, it stores unplaced
-body rows and moves the family base; when the caller will not move, it retains the already placed body rows.
-The free-offset check prevents capture by the retained loop binder.
+(`unplaced`, `origin`, `context`, `relocation`, `returned`). When the caller will move, it stores
+unplaced body rows and moves the family base; when the caller will not move, it retains the already
+placed body rows. The free-offset check prevents capture by the retained loop binder.
 -/
 
 namespace FormalRV.Compile.ScopedLoopFamilyOrigins
@@ -51,7 +51,7 @@ theorem relocation (env : Environment) (binder : String) (lo hi : IdxExpr)
     simpa [origin, ScopedRecordOrigins.move, ScopedRecordOrigins.shift, moved,
       ScopedLoopRecordReturn.family, ScopedScalarHistory.placed, rows,
       RecordFamilyRebase.body, RecordFamilyRebase.base, unplaced]
-      using! RecordFamilyRebase.represents env offset.record
+      using RecordFamilyRebase.represents env offset.record
         (unplaced binder lo hi before after) unused actual
   · simp [origin, ScopedRecordOrigins.move, moved]
 

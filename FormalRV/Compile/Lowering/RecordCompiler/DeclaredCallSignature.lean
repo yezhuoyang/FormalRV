@@ -3,10 +3,11 @@ import FormalRV.Compile.Lowering.RecordCompiler.SymbolicCallBody
 /-!
 # Target declaration check for a constructed call entry
 
-This module checks the actual target declaration against a constructed source entry: `generate` produces a
-`Certificate`, and `generate_complete` shows it succeeds whenever a certificate exists. `Certificate.resolves`
-proves that successful admission resolves the published calling convention uniformly in the caller environment
-and all five bases. Body and code semantics are separate obligations; no body replay is assumed.
+This module checks the actual target declaration against a constructed source entry: `generate`
+produces a `Certificate`, and `generate_complete` shows it succeeds whenever a certificate exists.
+`Certificate.resolves` proves that successful admission resolves the published calling convention
+uniformly in the caller environment and all five bases. Body and code semantics are separate
+obligations; no body replay is assumed.
 -/
 
 namespace FormalRV.Compile.DeclaredCallSignature
@@ -48,8 +49,8 @@ theorem Certificate.resolves (c : Certificate targets name params code family)
           c.gadget) := by
   have resolved := CallConvention.resolved targets (CheckedExecution.targetContext env) name
     c.gadget params args bases code c.dataWidth c.logicalWidth c.found
-    (by simpa only [CheckedExecution.targetContext, declared] using! c.shape) arity
-  simpa only [CheckedExecution.targetContext, declared] using! resolved
+    (by simpa only [CheckedExecution.targetContext, declared] using c.shape) arity
+  simpa only [CheckedExecution.targetContext, declared] using resolved
 
 theorem generate_complete (c : Certificate targets name params code family) :
     (generate targets name params code family).isSome = true := by

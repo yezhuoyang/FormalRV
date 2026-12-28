@@ -4,17 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 /-!
 # The framed `gQftStage` row on basis pairs
 
-This module reads the framed `gQftStage` row on basis pairs, as its caller does. From the parsed given row
-alone (any command `C` meeting `SourceRow`), every pair of labels with a clean record moves, on the reading
-`k` of the record, to the pair with the stage wire and the record set to `k`, with the Hadamard amplitude
-`ω(k·b, 2)/√2` of the stage bit `b` (`stage_pair`); the output is classical on the record
-(`stage_classical`). A label is the family member at the inverse-Hadamard amplitude table `αf`; pairs follow
-by polarization over the two-point family (`pair_of_two_family`).
+This module reads the framed `gQftStage` row on basis pairs, as its caller does. From the parsed
+given row alone (any command `C` meeting `SourceRow`), every pair of labels with a clean record
+moves, on the reading `k` of the record, to the pair with the stage wire and the record set to `k`,
+with the Hadamard amplitude `ω(k·b, 2)/√2` of the stage bit `b` (`stage_pair`); the output is
+classical on the record (`stage_classical`). A label is the family member at the inverse-Hadamard
+amplitude table `αf`; pairs follow by polarization over the two-point family (`pair_of_two_family`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.QftMeasureFramed
 
@@ -25,7 +23,8 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open ResourceProof (gDefs)
 open ScatterBandFramed (spect)
-open HoareQftStageContract (RowCtx names Geometry recordSlot slot_wires requires_of_geometry sqrt_two_ne_zero)
+open HoareQftStageContract
+  (RowCtx names Geometry recordSlot slot_wires requires_of_geometry sqrt_two_ne_zero)
 open HoareLoop3Coherent (keyBranch branchLin)
 open QftStageFramed (row inLab outLab om vin uvec vec_in vec_out wires_in wires_out row_binders
   row_assumes row_ensures row_given om_zero om_one_zero om_one_one)
@@ -73,7 +72,8 @@ theorem inLab_self (dim q mb : Nat) (f : Nat → Bool) (hmb : f mb = false) :
   · rw [update_neq _ _ _ _ h1]
     by_cases h2 : i = q
     · subst h2; rw [update_eq]
-    · rw [update_neq _ _ _ _ h2, FormalRV.Audit.Gidney2025.ScatterBandFramed.spect_at _ _ _ hi, testBit_bitWord _ _ _ hi]
+    · rw [update_neq _ _ _ _ h2, FormalRV.Audit.Gidney2025.ScatterBandFramed.spect_at _ _ _ hi,
+        testBit_bitWord _ _ _ hi]
 
 theorem outLab_self (dim q mb : Nat) (f : Nat → Bool) (k : Nat) :
     f_to_vec dim (outLab dim q mb (bitWord f dim) (k.testBit 0)) = f_to_vec dim (sπ q mb k f) := by
@@ -85,7 +85,8 @@ theorem outLab_self (dim q mb : Nat) (f : Nat → Bool) (k : Nat) :
   · rw [update_neq _ _ _ _ h1, update_neq _ _ _ _ h1]
     by_cases h2 : i = q
     · subst h2; rw [update_eq, update_eq]
-    · rw [update_neq _ _ _ _ h2, update_neq _ _ _ _ h2, FormalRV.Audit.Gidney2025.ScatterBandFramed.spect_at _ _ _ hi,
+    · rw [update_neq _ _ _ _ h2, update_neq _ _ _ _ h2,
+        FormalRV.Audit.Gidney2025.ScatterBandFramed.spect_at _ _ _ hi,
         testBit_bitWord _ _ _ hi]
 
 theorem sum_single (dim : Nat) {M : Type} [AddCommMonoid M] (zf : Nat) (hzf : zf < 2 ^ dim)
@@ -131,7 +132,8 @@ theorem uvec_αf (dim q mb : Nat) (f : Nat → Bool) (k : Nat) :
     uvec dim q mb (αf dim q f) k = sφ q k f • f_to_vec dim (sπ q mb k f) := by
   have hzf : bitWord f dim < 2 ^ dim := bitWord_lt _ _
   unfold uvec
-  rw [sum_single dim _ hzf _ (fun z hzl hz ↦ by rw [αf_at _ _ _ _ _ hzl, ite_eq_right hz, zero_smul])]
+  rw [sum_single dim _ hzf _
+    (fun z hzl hz ↦ by rw [αf_at _ _ _ _ _ hzl, ite_eq_right hz, zero_smul])]
   rw [αf_at _ _ _ _ _ hzf, ite_eq_left rfl, outLab_self]
   rfl
 

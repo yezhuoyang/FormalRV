@@ -297,7 +297,8 @@ candidate commutes with `update` at controlIdx outside workspace ∪
 q_start-parametric port of
 `sqir_style_modAddConst_clean_candidate_commute_update_control_outside`.
 All sub-deps are q_start-parametric:
-- `cuccaro_addConstGate_commute_update_outside_workspace` (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean`);
+- `cuccaro_addConstGate_commute_update_outside_workspace`
+  (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean`);
 - `sqir_style_compareConst_candidate_commute_update_outside_fun` (CuccaroSQIRDirtyFlag.lean:3132);
 - `sqir_conditionalSubConstGate_commute_update_outside_fun` (:3174);
 - `Gate.applyNat_X_commute_update_outside_fun` (:3039, generic). -/
@@ -338,7 +339,8 @@ applied to `cuccaro_input_F q_start false 0 x`, with the
 Dependencies (all q_start-parametric):
 - `sqir_style_modAddConst_clean_candidate_commute_update_control_outside_qstart`
   (above);
-- `sqir_conditionalAddConstGate_apply_true_fun` (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean`);
+- `sqir_conditionalAddConstGate_apply_true_fun`
+  (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean`);
 - `sqir_conditionalSubConstGate_preserves_outside` (:2951);
 - `sqir_style_compareConst_candidate_frame_outside` (:175);
 - `cuccaro_addConstGate_preserves_outside_workspace_at` (:2918);
@@ -404,7 +406,8 @@ theorem sqir_style_controlledModAddConst_candidate_control_true_state_eq_qstart
         (Gate.applyNat (sqir_conditionalSubConstGate bits q_start N flagPos)
           (Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
             (Gate.applyNat (cuccaro_addConstGate bits q_start c)
-              (update (cuccaro_input_F q_start false 0 x) controlIdx true)))) controlIdx = true := by
+              (update (cuccaro_input_F q_start false 0 x) controlIdx true)))) controlIdx =
+              true := by
     rw [sqir_style_compareConst_candidate_frame_outside bits q_start c flagPos _ controlIdx
           hcontrol_ne_flag hcontrol_out]
     exact h_state3_ctrl

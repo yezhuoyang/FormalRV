@@ -3,16 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Top.TopDist2
 /-!
 # `ensures` column of `gidney2025` at the top's output
 
-This module proves the `ensures` column of `gidney2025` at the top's output: the discrete-log rail above
-the gradient, which sits on the rail's first `gradBits` cells, and the accumulator rail read zero
-(`top_rails_of`, `top_rails`). Every branch of the composed invariant is a family whose labels hold zero
-there (`lab6_adm`), and these wires are neither forgotten nor in the gradient frame, so the output is
-supported on them reading zero (the projector `Pe`).
+This module proves the `ensures` column of `gidney2025` at the top's output: the discrete-log rail
+above the gradient, which sits on the rail's first `gradBits` cells, and the accumulator rail read
+zero (`top_rails_of`, `top_rails`). Every branch of the composed invariant is a family whose labels
+hold zero there (`lab6_adm`), and these wires are neither forgotten nor in the gradient frame, so
+the output is supported on them reading zero (the projector `Pe`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -57,7 +55,8 @@ theorem eb_wires (FL : Nat) (c : Ctx) (u : String → Nat)
   · rw [eb1, wires_strided_q _ _ _ _ _ _ (u "dlogBase" + 3 * u "gradBits" + 1)
       (u "dlogBase" + 3 * u "D" + 1) 3
       (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "dlogBase")
-        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (V "gradBits"))) (evalF_lit_any _ _ _ _))
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (V "gradBits")))
+        (evalF_lit_any _ _ _ _))
       (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "dlogBase")
         (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (V "D"))) (evalF_lit_any _ _ _ _))
       (evalF_lit_any _ _ _ _) (by norm_num), rail1W]
@@ -130,7 +129,7 @@ theorem lab6_adm (M : Nat) (x : Nat × Nat) : AdmR u (lab6 T u M x) := by
     rw [hoff _ (by omega) (by omega)]
     unfold L3 mzOut
     have e := HoareMzFramedRow.lout_rail (vM u) (railW (vM u) (L2 u x.1 (eA T u x)))
-      (bitWord (L2 u x.1 (eA T u x)) (vM u "dim")) k (by simpa [vM] using! hk)
+      (bitWord (L2 u x.1 (eA T u x)) (vM u "dim")) k (by simpa [vM] using hk)
     simp only [vM] at e; simp at e
     rw [show u "accBase" + 1 + 3 * k = u "accBase" + 1 + 3 * k from rfl] at *
     exact e
@@ -244,8 +243,8 @@ theorem top_rails_of : Pe u * ρ6 u CA CM CP C1 C2 = ρ6 u CA CM CP C1 C2 := by
   have hbr (M : Fin (2 ^ (W6 u).length)) :
       Pe u * keyBranch (u "dim") (W6 u) M.val ρ' = keyBranch (u "dim") (W6 u) M.val ρ' :=
     Pe_support u hr1 hr2 _ (HoareUnloop3Coherent.supported_of_family_off (B6 u) (B6_lt u N)
-      (AdmR u) hAdm _ (I.pos.mul_mul_conjTranspose_same _) (PrimesFramed.SxQ u) (amp6 T u M.val) (lab6 T u M.val)
-      (I.br M.val M.isLt) (fun x _ ↦ lab6_adm T u N M.val x))
+      (AdmR u) hAdm _ (I.pos.mul_mul_conjTranspose_same _) (PrimesFramed.SxQ u) (amp6 T u M.val)
+      (lab6 T u M.val) (I.br M.val M.isLt) (fun x _ ↦ lab6_adm T u N M.val x))
   have hP' : Pe u * ρ' = ρ' := by
     conv_lhs => rw [HoareLoop3Coherent.sum_branches (W6 u) ρ' I.cl]
     rw [Matrix.mul_sum]
@@ -256,7 +255,8 @@ theorem top_rails_of : Pe u * ρ6 u CA CM CP C1 C2 = ρ6 u CA CM CP C1 C2 := by
     rw [hρ']
     simp only [← Matrix.mul_assoc]
     rw [hUU', Matrix.one_mul, Matrix.mul_assoc, hUU', Matrix.mul_one]
-  have hcomm : Pe u * gU (u "dim") (u "gradBase") (u "gradBits") = gU (u "dim") (u "gradBase") (u "gradBits") * Pe u := by
+  have hcomm : Pe u * gU (u "dim") (u "gradBase") (u "gradBits") = gU (u "dim") (u "gradBase")
+    (u "gradBits") * Pe u := by
     have hb (ws : List Nat) (hws : ∀ w ∈ ws, u "gradBase" + 3 * u "gradBits" ≤ w) :
         ∀ q ∈ ws, ∀ i, i < u "gradBits" → u "gradBase" + 1 + 3 * i ≠ q := by
       intro q hq i hi; have := hws q hq; omega

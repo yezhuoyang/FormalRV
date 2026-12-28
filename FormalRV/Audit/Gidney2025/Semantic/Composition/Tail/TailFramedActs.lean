@@ -3,17 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Tail.TailFramedStages
 /-!
 # Label actions of a tail window
 
-This module computes the label actions of a tail window, pointwise below the register. The power product
-writes the products of its address half into a clean workspace (`ppAct_below`, `ppL_below`,
-`ppH_below`), the release clears a workspace holding the products of its address half (`relAct_below`,
-`relL_below`, `relH_below`), and the address copy is its own inverse on a clean address (`copy_at`).
-Along the window's intermediate labels `wA` through `wU`, `wU_eq` shows that a tail window returns a
-label with a clean address and workspace to itself.
+This module computes the label actions of a tail window, pointwise below the register. The power
+product writes the products of its address half into a clean workspace (`ppAct_below`, `ppL_below`,
+`ppH_below`), the release clears a workspace holding the products of its address half
+(`relAct_below`, `relL_below`, `relH_below`), and the address copy is its own inverse on a clean
+address (`copy_at`). Along the window's intermediate labels `wA` through `wU`, `wU_eq` shows that a
+tail window returns a label with a clean address and workspace to itself.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.TailFramed

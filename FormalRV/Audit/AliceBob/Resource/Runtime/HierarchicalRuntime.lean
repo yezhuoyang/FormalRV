@@ -92,11 +92,16 @@ theorem gaps :
 
 /-! ## The LDPC-cat chip -/
 
-runtime_services ldpcProgServices from "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.prog.services"
-runtime_bound ldpcProgBound from "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.prog.runtime"
-runtime_services ldpcQppmServices from "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qppm.services"
-runtime_bound ldpcQppmBound from "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qppm.runtime"
-runtime_services ldpcQecServices from "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qec.services"
+runtime_services ldpcProgServices
+  from "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.prog.services"
+runtime_bound ldpcProgBound
+  from "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.prog.runtime"
+runtime_services ldpcQppmServices
+  from "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qppm.services"
+runtime_bound ldpcQppmBound
+  from "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qppm.runtime"
+runtime_services ldpcQecServices
+  from "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qec.services"
 runtime_bound ldpcQecBound from "FormalRV/Audit/AliceBob/Resource/Runtime/AliceBobLdpc.qec.runtime"
 
 /-- Full QParam program on the LDPC-cat chip: the services of the repetition-cat chip's row, the

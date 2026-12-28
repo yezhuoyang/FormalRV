@@ -5,11 +5,12 @@ import FormalRV.QEC.Logical
 /-!
 # Checks for `.qec` layout addressing and idle resources
 
-This module checks `Layout` on a small declaration `demoDecl`: its totals and idle CNOTs per round, and
-the addressing controls, which refuse an out-of-range block, an out-of-range logical index and an unknown
-family. `xWtAt_out_of_range_is_none` shows that an out-of-range address cannot be priced at zero
-ancillas, unlike the raw weight (`raw_xLogicalWt_is_zero_out_of_range`). The scale laws are proved
-parametrically (`idleCxOver_linear`, `familyCxPerRound_scales`), so no large code is instantiated.
+This module checks `Layout` on a small declaration `demoDecl`: its totals and idle CNOTs per round,
+and the addressing controls, which refuse an out-of-range block, an out-of-range logical index and
+an unknown family. `xWtAt_out_of_range_is_none` shows that an out-of-range address cannot be priced
+at zero ancillas, unlike the raw weight (`raw_xLogicalWt_is_zero_out_of_range`). The scale laws are
+proved parametrically (`idleCxOver_linear`, `familyCxPerRound_scales`), so no large code is
+instantiated.
 -/
 
 namespace FormalRV.QParamQEC

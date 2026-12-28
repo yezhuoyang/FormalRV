@@ -3,11 +3,11 @@ import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordSubstitution
 /-!
 # Record summary of a two-binder descending loop
 
-This module returns an execution-counter range from a two-binder descending history, with capture-checked
-substitution in its body: `summary` substitutes `reverseIndex` for the source binder, and `generate` produces
-a `Certificate`. `environment`, `Certificate.execution`, `Certificate.returned` and `Certificate.tracks` prove
-that the representation preserves newest-first write order rather than merely the set of iteration indices. No
-new summary constructor is needed.
+This module returns an execution-counter range from a two-binder descending history, with
+capture-checked substitution in its body: `summary` substitutes `reverseIndex` for the source
+binder, and `generate` produces a `Certificate`. `environment`, `Certificate.execution`,
+`Certificate.returned` and `Certificate.tracks` prove that the representation preserves newest-first
+write order rather than merely the set of iteration indices. No new summary constructor is needed.
 -/
 
 namespace FormalRV.Compile.CounterRecordSummary
@@ -62,11 +62,11 @@ theorem Certificate.execution (certificate : Certificate counter binder hi body)
     RecursiveRecordSubstitution.execution (bind env counter i) (args counter binder hi) body
       certificate.captureSafe (RecursiveContextTransport.execution
         (environment env counter binder hi i certificate.upperFree).symm (steps i inside))
-  simpa only [summary, Environment.eval, nexpr_eval, Nat.sub_zero, Nat.zero_add] using!
+  simpa only [summary, Environment.eval, nexpr_eval, Nat.sub_zero, Nat.zero_add] using
     Execution.range env counter (.lit 0) hi
       (RecursiveRecordSubstitution.substitute (args counter binder hi) body) states
       (fun i inside ↦ by
-        simpa only [Environment.eval, nexpr_eval, Nat.zero_add] using! each i inside)
+        simpa only [Environment.eval, nexpr_eval, Nat.zero_add] using each i inside)
 
 theorem Certificate.returned (certificate : Certificate counter binder hi body) (env : Environment)
     (cursors : Nat → List Cursor)

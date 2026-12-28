@@ -6,13 +6,13 @@ import FormalRV.Compile.Lowering.Calls.DeclarationCall
 # Caller frames lifted through loops and gadget definitions
 
 This module shows that an outer frame resolved in the caller (`resolve`, `fixed`, `morphism`) lifts
-through all loops and gadget definitions without per-occurrence identity witnesses. Fixed coordinates
-cannot capture a nested binder (`site_closed`, `band_closed`, `operation_closed`, `substitution`,
-`instantiation`), and static address bounds move with the frame (`declaration_extent`,
-`declared_index`). `materialized`, `images`, `memory` and `ssa` transport materialization, operation
-images, memory execution and SSA uniqueness. This rule transforms a complete gadget table; it does not
-justify independently rebasing shared data or merging internal namespaces. Resource admission and
-quantum semantics remain separate contracts.
+through all loops and gadget definitions without per-occurrence identity witnesses. Fixed
+coordinates cannot capture a nested binder (`site_closed`, `band_closed`, `operation_closed`,
+`substitution`, `instantiation`), and static address bounds move with the frame
+(`declaration_extent`, `declared_index`). `materialized`, `images`, `memory` and `ssa` transport
+materialization, operation images, memory execution and SSA uniqueness. This rule transforms a
+complete gadget table; it does not justify independently rebasing shared data or merging internal
+namespaces. Resource admission and quantum semantics remain separate contracts.
 -/
 
 namespace FormalRV.Compile.FrameTraversal
@@ -61,7 +61,7 @@ theorem band_closed (q : Reg → Nat) (c : CReg → Nat) (bindings : Bindings) (
 theorem operation_closed (q : Reg → Nat) (c : CReg → Nat) (bindings : Bindings) (o : SysOp) :
     opClosed bindings (operation (fixed q c) o) = opClosed bindings o := by
   simp [opClosed, opExprs, operation, List.flatMap_append, List.flatMap_map,
-    List.all_flatMap, List.all_map, Function.comp_def, site_closed, band_closed]
+    List.all_flatMap, site_closed, band_closed]
 
 theorem substitution (q : Reg → Nat) (c : CReg → Nat) (args : List (String × IdxExpr))
     (o : SysOp) :

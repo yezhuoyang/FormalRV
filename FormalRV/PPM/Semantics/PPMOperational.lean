@@ -12,12 +12,12 @@ one-qubit and Bell-state examples, `decide` proves the post-measurement stabiliz
 validity is preserved (`PPM_preserves_validity_plus_Z`, `PPM_preserves_validity_bell_Z1`); no
 parametric theorem is proved here.
 
-A state on `n` qubits is read, up to global phase, as the joint `+1` eigenvector of `n` commuting generators
-whose group excludes `-I`, for example `|0⟩ ↔ {+Z}`, `|+⟩ ↔ {+X}` and the Bell state `↔ {+XX, +ZZ}`. `valid`
-checks only generator length and pairwise commutation, not independence or the `-I` condition. When `P`
-commutes with every generator, `±P` is already in the stabilizer group and the outcome is determined; both
-`apply_PPM_pos` and `apply_PPM_neg` then return the state unchanged without checking that the requested
-outcome is the possible one.
+A state on `n` qubits is read, up to global phase, as the joint `+1` eigenvector of `n` commuting
+generators whose group excludes `-I`, for example `|0⟩ ↔ {+Z}`, `|+⟩ ↔ {+X}` and the Bell state
+`↔ {+XX, +ZZ}`. `valid` checks only generator length and pairwise commutation, not independence or
+the `-I` condition. When `P` commutes with every generator, `±P` is already in the stabilizer group
+and the outcome is determined; both `apply_PPM_pos` and `apply_PPM_neg` then return the state
+unchanged without checking that the requested outcome is the possible one.
 -/
 
 namespace FormalRV.Framework.PPMOp

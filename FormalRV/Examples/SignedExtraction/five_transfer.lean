@@ -10,19 +10,19 @@ import FormalRV.Examples.SignedExtraction.five_transferSource
 /-!
 # Signed extraction with a transfer-limited decoder for the five-qubit code
 
-This module certifies the scheduled resources of `FormalRV/Examples/SignedExtraction/five_transfer.sysprog`, reads
-its compiler input from `five_transfer.qec`, and runs the storage and signed-extraction checkers on the emitted
-operations (`storage_checked`, `source_checked`, `hand_observation`, `allocation_ssa`, `record_ssa`). It then checks
-the decoder: its kind and eight-bit read (`decoder_kind`, `eight_bits`), that every measurement is charged
-(`source_charges_every_measurement`), the duration floor and exact decoder cost (`source_linked_duration_floor`,
-`exact_decoder_cost`), and that the checker refuses an insufficient or zero transfer, a missing record and wrong
-rounds (`insufficient_transfer_refused`, `zero_transfer_refused`, `missing_record_refused`, `wrong_rounds_refused`).
+This module certifies the scheduled resources of
+`FormalRV/Examples/SignedExtraction/five_transfer.sysprog`, reads its compiler input from
+`five_transfer.qec`, and runs the storage and signed-extraction checkers on the emitted operations
+(`storage_checked`, `source_checked`, `hand_observation`, `allocation_ssa`, `record_ssa`). It then
+checks the decoder: its kind and eight-bit read (`decoder_kind`, `eight_bits`), that every
+measurement is charged (`source_charges_every_measurement`), the duration floor and exact decoder
+cost (`source_linked_duration_floor`, `exact_decoder_cost`), and that the checker refuses an
+insufficient or zero transfer, a missing record and wrong rounds (`insufficient_transfer_refused`,
+`zero_transfer_refused`, `missing_record_refused`, `wrong_rounds_refused`).
 -/
 
 namespace FormalRV.Examples.SignedExtraction.five_transfer
 open FormalRV.System.SysProg FormalRV.QParamSpecSys FormalRV.Compile
-set_option maxRecDepth 100000
-set_option maxHeartbeats 16000000
 
 sys_certify_scheduled_resources from "FormalRV/Examples/SignedExtraction/five_transfer.sysprog"
 artifact_text_def sourceText from "FormalRV/Examples/SignedExtraction/five_transfer.qec"

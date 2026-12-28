@@ -4,12 +4,12 @@ import FormalRV.Compile.Preparation.KrausDiagram
 /-!
 # Preparation simulation on the parent codespaces
 
-This module proves preparation simulation on the actual parent codespaces. Finite projected matrix-unit
-certificates allow physical and logical resets to have different numbers of Kraus operators
-(`PreparationCompatible`, `AtomCompatible`, `preparation_natural`, `atom_natural`). The whole execution still
-carries the existing two-sided parent-code invariant (`Compatible`, `compatible_of_original`), and
-`atom_correct`, `derivation_correct` and `execution_correct` give the simulation over the actual parametric
-AST semantics.
+This module proves preparation simulation on the actual parent codespaces. Finite projected
+matrix-unit certificates allow physical and logical resets to have different numbers of Kraus
+operators (`PreparationCompatible`, `AtomCompatible`, `preparation_natural`, `atom_natural`). The
+whole execution still carries the existing two-sided parent-code invariant (`Compatible`,
+`compatible_of_original`), and `atom_correct`, `derivation_correct` and `execution_correct` give the
+simulation over the actual parametric AST semantics.
 -/
 
 namespace FormalRV.Compile.PreparationProjectedExecution
@@ -25,7 +25,8 @@ variable {L P : Type*} [Fintype L] [Fintype P] [DecidableEq L] [DecidableEq P]
 
 theorem checks_hermitian (code : CodeBlock) (width : Nat)
     (place : AddressedPauliMatrix.Placement) (inventory : List GroundFactor)
-    (S : AddressedPauliMatrix.Density width) (hS : S ∈ AddressedExecution.checks code width place inventory) :
+    (S : AddressedPauliMatrix.Density width)
+    (hS : S ∈ AddressedExecution.checks code width place inventory) :
     S.conjTranspose = S := by
   obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hS
   obtain ⟨address, _, hp⟩ := List.mem_flatMap.mp hp
@@ -36,12 +37,13 @@ theorem checks_hermitian (code : CodeBlock) (width : Nat)
 theorem projector_support (checks : List (Matrix P P ℂ))
     (hermitian : ∀ S ∈ checks, S.conjTranspose = S) (ρ : Matrix P P ℂ)
     (hρ : ∀ S ∈ checks, S * ρ = ρ ∧ ρ * S = ρ) :
-    PreparationTrace.projector checks * ρ * (PreparationTrace.projector checks).conjTranspose = ρ := by
+    PreparationTrace.projector checks * ρ * (PreparationTrace.projector checks).conjTranspose =
+    ρ := by
   have hleft := PreparationTrace.projector_fixed checks ρ (fun S hS ↦ (hρ S hS).1)
   have hadjoint : ∀ S ∈ checks, S * ρ.conjTranspose = ρ.conjTranspose := by
     intro S hS
     have h := congrArg Matrix.conjTranspose (hρ S hS).2
-    simpa only [Matrix.conjTranspose_mul, hermitian S hS] using! h
+    simpa only [Matrix.conjTranspose_mul, hermitian S hS] using h
   have hright := congrArg Matrix.conjTranspose
     (PreparationTrace.projector_fixed checks ρ.conjTranspose hadjoint)
   simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] at hright
@@ -65,7 +67,8 @@ def AtomCompatible (checks : List (Matrix P P ℂ))
     SourceExecution.Action → Prop
   | .leaf ctx (.prepMagic species destination) =>
       PreparationCompatible checks logical services observations ports ctx species destination
-  | .leaf ctx program => ProductCompatible logical physical code ports (observations ports) ctx program
+  | .leaf ctx program => ProductCompatible logical physical code ports (observations ports)
+    ctx program
   | .guard _ _ (.leaf ctx (.frameP factors)) =>
       ProductCompatible logical physical code ports (observations ports) ctx (.frameP factors)
   | _ => False
@@ -101,13 +104,15 @@ theorem atom_natural (checks : List (Matrix P P ℂ))
     (hs : ∀ S ∈ checks, S * state.quantum = state.quantum ∧ state.quantum * S = state.quantum) :
     SourceExecution.run (sourceLeaf logical) source (liftState (observations before.ports) state) =
       (SourceExecution.run (PreparationMatch.sourceLeaf physical code services) source
-        (PreparationMatch.lift before.ports state)).map (List.map (observeMemory observations)) := by
+        (PreparationMatch.lift before.ports state)).map
+        (List.map (observeMemory observations)) := by
   cases matched with
   | ordinary atom =>
       apply ordinaryAtom_natural logical physical code decls services observations before.ports atom
       cases atom <;> exact h
   | preparation hk =>
-      exact preparation_natural checks hermitian logical services observations before.ports _ _ _ h state hs
+      exact preparation_natural checks hermitian logical services observations before.ports _ _ _ h
+        state hs
 
 inductive Compatible (checks : List (Matrix P P ℂ))
     (logical : LogicalModel L) (physical : OperatorModel P)
@@ -116,10 +121,12 @@ inductive Compatible (checks : List (Matrix P P ℂ))
     {before after : Cursor} → {source : SourceExecution.Action} →
     {target : List TargetExecution.Action} →
     PreparationMatch.Derivation code decls before source target after → Prop where
-  | skip (cursor) : Compatible checks logical physical code decls services observations (.skip cursor)
-  | leaf {before after source target} (atom : PreparationMatch.Atom code decls before source target after)
-      (compatible : AtomCompatible checks logical physical code services observations before.ports source) :
-      Compatible checks logical physical code decls services observations (.leaf atom)
+  | skip (cursor) : Compatible checks logical physical code decls services observations
+    (.skip cursor)
+  | leaf {before after source target}
+    (atom : PreparationMatch.Atom code decls before source target after)
+      (compatible : AtomCompatible checks logical physical code services observations before.ports
+      source) : Compatible checks logical physical code decls services observations (.leaf atom)
   | seq {before middle after first second left right}
       {a : PreparationMatch.Derivation code decls before first left middle}
       {b : PreparationMatch.Derivation code decls middle second right after}
@@ -132,9 +139,10 @@ theorem compatible_of_original (checks : List (Matrix P P ℂ))
     (logical : LogicalModel L) (physical : OperatorModel P) (code : CodeBlock)
     (decls : List (String × String × Nat)) (services : DeliveryModel P)
     (observations : Ports → Kraus P L)
-    {before after source target} {matched : PreparationMatch.Derivation code decls before source target after}
-    (h : PreparationObservedSimulation.Compatible logical physical code decls services observations matched) :
-    Compatible checks logical physical code decls services observations matched := by
+    {before after source target}
+    {matched : PreparationMatch.Derivation code decls before source target after}
+    (h : PreparationObservedSimulation.Compatible logical physical code decls services observations
+    matched) : Compatible checks logical physical code decls services observations matched := by
   induction h with
   | skip cursor => exact .skip cursor
   | leaf atom h =>
@@ -152,22 +160,25 @@ theorem atom_correct (logical : LogicalModel L) (code : CodeBlock)
     (observations : Ports → Kraus (Fin (2 ^ width)) L) (initial : CReg → Nat → Bool)
     {before after : Cursor} {source : SourceExecution.Action} {target : TargetExecution.Action}
     (matched : PreparationMatch.Atom code decls before source target after)
-    (hc : AtomCompatible (AddressedExecution.checks code width place inventory) logical (AddressedExecution.model width place) code services observations
+    (hc : AtomCompatible (AddressedExecution.checks code width place inventory) logical
+    (AddressedExecution.model width place) code services observations
       before.ports source)
     (hq : PreparationMatch.quantumCheck code width place inventory target = true)
     (hlaws : PreparationMatch.DeliveryLaws code width place inventory services target) :
-    PreparationObservedSimulation.Simulates logical code width place inventory services observations initial before after
-      source [target] := by
+    PreparationObservedSimulation.Simulates logical code width place inventory services observations
+    initial before after source [target] := by
   intro state hs
-  have physical := matched.correct code decls width place inventory services initial hq hlaws state hs
+  have physical := matched.correct code decls width place inventory services initial hq hlaws
+    state hs
   have natural := atom_natural (AddressedExecution.checks code width place inventory)
-    (checks_hermitian code width place inventory) logical (AddressedExecution.model width place) code decls services
+    (checks_hermitian code width place inventory) logical (AddressedExecution.model width place)
+    code decls services
     observations matched hc (ExecutionSimulation.observe before.records initial state) hs
   change _ = (SourceExecution.run _ source (before.observe initial state)).map _ at natural
   rw [physical.1] at natural
   refine ⟨?_, physical.2⟩
-  simpa only [Except.map, List.map_map, Function.comp_def, observeMemory, PreparationMatch.Cursor.observe,
-    PreparationMatch.lift, observeState, liftState] using! natural
+  simpa only [Except.map, List.map_map, Function.comp_def, observeMemory,
+    PreparationMatch.Cursor.observe, PreparationMatch.lift, observeState, liftState] using! natural
 
 omit [Fintype L] [Fintype P] [DecidableEq L] [DecidableEq P] in
 private theorem collect_map (f : Instrument.Step (Matrix L L ℂ))
@@ -190,14 +201,17 @@ theorem derivation_correct (logical : LogicalModel L) (code : CodeBlock)
     (observations : Ports → Kraus (Fin (2 ^ width)) L) (initial : CReg → Nat → Bool)
     {before after : Cursor} {source : SourceExecution.Action} {target : List TargetExecution.Action}
     (matched : PreparationMatch.Derivation code decls before source target after)
-    (hc : Compatible (AddressedExecution.checks code width place inventory) logical (AddressedExecution.model width place) code decls services observations matched)
+    (hc : Compatible (AddressedExecution.checks code width place inventory) logical
+    (AddressedExecution.model width place) code decls services observations matched)
     (hq : ∀ action ∈ target, PreparationMatch.quantumCheck code width place inventory action = true)
-    (hlaws : ∀ action ∈ target, PreparationMatch.DeliveryLaws code width place inventory services action) :
-    PreparationObservedSimulation.Simulates logical code width place inventory services observations initial before after source target := by
+    (hlaws : ∀ action ∈ target, PreparationMatch.DeliveryLaws code width place inventory services
+    action) :
+    PreparationObservedSimulation.Simulates logical code width place inventory services observations
+    initial before after source target := by
   induction hc with
   | skip cursor =>
       intro state hs
-      exact ⟨rfl, by simpa [ExecutionSimulation.Valid, TargetExecution.run] using! hs⟩
+      exact ⟨rfl, by simpa [ExecutionSimulation.Valid, TargetExecution.run] using hs⟩
   | leaf atom compatible =>
       exact atom_correct logical code decls width place inventory services observations initial
         atom compatible (hq _ List.mem_cons_self) (hlaws _ List.mem_cons_self)

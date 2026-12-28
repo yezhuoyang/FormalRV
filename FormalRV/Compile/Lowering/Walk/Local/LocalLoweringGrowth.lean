@@ -3,9 +3,9 @@ import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringResources
 /-!
 # Export growth and reservation increment of local lowering
 
-Accepted local lowering constructs export prefixes and an exact reservation increment, as `Growth` states
-(`step_growth`, `Growth.append`, `singleton_growth`, `growth`, `emitted_reservations`). These facts allow a
-retained guard to weaken only new exports and reserve its skipped body.
+Accepted local lowering constructs export prefixes and an exact reservation increment, as `Growth`
+states (`step_growth`, `Growth.append`, `singleton_growth`, `growth`, `emitted_reservations`). These
+facts allow a retained guard to weaken only new exports and reserve its skipped body.
 -/
 
 namespace FormalRV.Compile.LocalLowering
@@ -58,7 +58,7 @@ theorem singleton_growth (cfg : Config) (env : Environment) (state : State)
   | error error => simp [ho, Except.bind, Bind.bind] at accepted
   | ok op =>
       have eq : result = ⟨next cfg state op, [⟨state, op⟩]⟩ := by
-        simpa [ho, Except.bind, Bind.bind, Except.pure, Pure.pure] using! accepted.symm
+        simpa [ho, Except.bind, Bind.bind, Except.pure, Pure.pure] using accepted.symm
       subst result
       exact step_growth cfg env state op
 
@@ -79,11 +79,11 @@ theorem growth (cfg : Config) (env : Environment) (state : State) (program : QPa
         | ok right =>
             have eq : result = ⟨right.after, left.items ++ right.items⟩ := by
               simpa [lower, hl, hr, Except.bind, Bind.bind, Except.pure, Pure.pure]
-                using! accepted.symm
+                using accepted.symm
             subst result
             exact (firstIH state left hl).append (secondIH left.after right hr)
   all_goals
-    exact singleton_growth cfg env state _ result (by simpa only [lower] using! accepted)
+    exact singleton_growth cfg env state _ result (by simpa only [lower] using accepted)
 
 theorem emitted_reservations (cfg : Config) (env : Environment) (result : Result) :
     GuardedExecutionSimulation.reservations

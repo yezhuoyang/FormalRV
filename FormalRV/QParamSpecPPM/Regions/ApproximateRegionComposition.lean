@@ -6,16 +6,16 @@ import FormalRV.QParamSpecPPM.Certificates.ExactChannelBounds
 
 This module composes approximate local certificates over explicit intervals of fresh VM records. A
 `Capsule` records the actual command's preservation of future clean records independently of its
-approximation bound. Error and all amplification factors are carried explicitly and generated at each
-sequence step (`Capsule.seqConditions`, `Capsule.seq`, `ampFoldL`, `Chain`, `fold`); no parent channel
-estimate is an input to a composition rule. `of_exact`, `of_exact_channel` and `Capsule.to_exact` relate
-exact and approximate capsules.
+approximation bound. Error and all amplification factors are carried explicitly and generated at
+each sequence step (`Capsule.seqConditions`, `Capsule.seq`, `ampFoldL`, `Chain`, `fold`); no parent
+channel estimate is an input to a composition rule. `of_exact`, `of_exact_channel` and
+`Capsule.to_exact` relate exact and approximate capsules.
 
 ## Scope
 
 The strong frame and locality fields cover coherent operations and private classical controls. A
-condition on a retained source record needs a separate classical-state invariant: this module does not
-assert that dephasing such a record preserves an arbitrary retained state.
+condition on a retained source record needs a separate classical-state invariant: this module does
+not assert that dephasing such a record preserves an arbitrary retained state.
 -/
 
 set_option autoImplicit false
@@ -146,11 +146,11 @@ theorem Capsule.seq {dim D M a b c : Nat}
       rw [h1.commutes S2 h2.source_fresh]
     rw [he σ, he τ]
     exact (h2.ideal_lipschitz _ _).trans (by
-      simpa only [mul_assoc] using!
+      simpa only [mul_assoc] using
         mul_le_mul_of_nonneg_left (h1.ideal_lipschitz σ τ) h2.ideal_amp_nonneg)
   · intro σ τ
     exact (h2.junk_lipschitz (J1 σ) (J1 τ)).trans (by
-      simpa only [Function.comp_apply, mul_assoc] using!
+      simpa only [Function.comp_apply, mul_assoc] using
         mul_le_mul_of_nonneg_left (h1.junk_lipschitz σ τ) h2.junk_amp_nonneg)
 
 /-- An exact clean-input capsule alone does not imply global regularity of an
@@ -176,7 +176,7 @@ theorem of_exact {dim D M lo hi : Nat} {Cp Cs : BaseCom dim}
     target_bound := fun ρ _ => ExactChannelBounds.channel_bound Cp ρ,
     ideal_lipschitz := ?_, junk_lipschitz := hJ }
   intro σ τ
-  exact (hJ _ _).trans (by simpa only [mul_assoc] using!
+  exact (hJ _ _).trans (by simpa only [mul_assoc] using
     mul_le_mul_of_nonneg_left (ExactChannelBounds.channel_lipschitz Cs σ τ) hB)
 
 /-- A represented local resource channel gets its Lipschitz proof automatically. -/
@@ -189,7 +189,7 @@ theorem of_exact_channel {dim D M lo hi : Nat} {Cp Cs Cj : BaseCom dim}
 
 theorem skip (dim D M r : Nat) (hr : D ≤ r) (hb : r ≤ M) (hM : M < dim) :
     Capsule dim D M r r Com.cskip Com.cskip id 0 1 1 1 := by
-  simpa only [ExactChannelBounds.factor, one_mul] using!
+  simpa only [ExactChannelBounds.factor, one_mul] using
     of_exact (RegionComposition.exact_operation dim D M r hr hb hM Com.cskip
       (fun _ _ => trivial)) 1 zero_le_one
       (fun σ τ => by simp only [id_eq, one_mul, le_refl])
@@ -268,7 +268,7 @@ theorem fold (dim D M r p n : Nat) (F S : Nat → BaseCom dim)
       (ampFoldL B (List.range n) 1) := by
   have hs : Chain dim D M F S J ε K L B r (r + p * n) (List.range n) := by
     induction n with
-    | zero => simpa only [Nat.mul_zero, Nat.add_zero, List.range_zero] using!
+    | zero => simpa only [Nat.mul_zero, Nat.add_zero, List.range_zero] using
         (Chain.nil (dim := dim) (D := D) (M := M) (F := F) (S := S) (J := J)
           (ε := ε) (K := K) (L := L) (B := B) r)
     | succ n ih =>
@@ -276,7 +276,7 @@ theorem fold (dim D M r p n : Nat) (F S : Nat → BaseCom dim)
       have hp := ih hn (fun k hk => hc k (by omega))
       have hl : Chain dim D M F S J ε K L B (r + p * n) (r + p * (n + 1)) [n] :=
         .cons (hc n (by omega)) (.nil _)
-      simpa only [List.range_succ] using! hp.append hl
+      simpa only [List.range_succ] using hp.append hl
   exact hs.closed hr (by omega) hM
 
 #verify_clean Capsule.seqConditions

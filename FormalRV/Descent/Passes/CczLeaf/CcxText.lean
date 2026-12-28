@@ -5,8 +5,8 @@ import FormalRV.Descent.Passes.CczLeaf.Text
 
 `Allocation.ccxTelAt` is the P6 text of rule S-CCX (OCaml `Ppmc.ccx_tel`): the `|CCZ>` template
 with the target coupled through `X_t`, its frames `X_t`, and the fix-ups `CNOT(b,t)`, `CNOT(a,t)`
-written joint quarter first, `CZ(a,b)` as before.  It instantiates to `ccxList` (`inst_ccx`), and the
-scoper renames its twelve sites to the next twelve fresh ones (`scopeL_ccx`).
+written joint quarter first, `CZ(a,b)` as before.  It instantiates to `ccxList` (`inst_ccx`), and
+the scoper renames its twelve sites to the next twelve fresh ones (`scopeL_ccx`).
 -/
 
 set_option autoImplicit false
@@ -20,7 +20,8 @@ open FormalRV.QParamSpecPPM.ScopedPrimitiveSyntax (next next_eval axis_data axis
 
 /-- `CNOT(u, t)` as an instruction list. -/
 def cnotList (s m : Nat → GExpr) (u t : GExpr) : List QParamPPMAST :=
-  NamedQuarterAllocation.instructions (s 0) (m 0) (m 1) ⟨false, .lit 2, [⟨u, .z, .q⟩, ⟨t, .x, .q⟩]⟩ ++
+  NamedQuarterAllocation.instructions (s 0) (m 0) (m 1)
+    ⟨false, .lit 2, [⟨u, .z, .q⟩, ⟨t, .x, .q⟩]⟩ ++
     (NamedQuarterAllocation.instructions (s 1) (m 2) (m 3) ⟨true, .lit 2, [⟨u, .z, .q⟩]⟩ ++
       NamedQuarterAllocation.instructions (s 2) (m 4) (m 5) ⟨true, .lit 2, [⟨t, .x, .q⟩]⟩)
 

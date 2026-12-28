@@ -5,9 +5,10 @@ import FormalRV.QParamSpec.Basis.Coset.CosetPrepBasis
 /-!
 # Lowerings of the GE2021 coset-preparation gadgets at `geGadgets`
 
-This module pins the source lowerings of GE2021's coset preparation at `geGadgets`: `addConstInto_lower`
-(prepare, add, unprepare) and `cosetPrepFromZero_lower`. The arithmetic and gate semantics are shared
-with the coset backbone, and `HoareCoherentPrepRows` holds the coherent row.
+This module pins the source lowerings of GE2021's coset preparation at `geGadgets`:
+`addConstInto_lower` (prepare, add, unprepare) and `cosetPrepFromZero_lower`. The arithmetic and
+gate semantics are shared with the coset backbone, and `HoareCoherentPrepRows` holds the coherent
+row.
 -/
 
 set_option autoImplicit false
@@ -29,7 +30,6 @@ open FormalRV.Framework.BaseCom
 
 /-! ## §1 The three lowerings, at `geGadgets` -/
 
-set_option maxHeartbeats 1000000 in
 /-- `addConstInto` — prep, add, unprep, unconditional. -/
 theorem addConstInto_lower {aenv : ArrEnv} (dim bits cst accBase addBase F : Nat)
     (env venv : List (String × Nat)) :
@@ -57,10 +57,9 @@ theorem addConstInto_lower {aenv : ArrEnv} (dim bits cst accBase addBase F : Nat
     (toBaseCom_seq aenv venv 0 _ _ _ _ (relocAdder_lower dim bits accBase addBase F env venv)
       (cPrepConst_lower dim addBase cst bits (F + 5) env venv))
 
-set_option maxHeartbeats 4000000 in
 /-- **`cosetPrepFromZero`'s parse is `cosetCom`.** -/
-theorem cosetPrepFromZero_lower {aenv : ArrEnv} (dim bits cm N Ninv kOff regBase accBase addBase F : Nat)
-    (env venv : List (String × Nat)) :
+theorem cosetPrepFromZero_lower {aenv : ArrEnv}
+    (dim bits cm N Ninv kOff regBase accBase addBase F : Nat) (env venv : List (String × Nat)) :
     (elabAt geGadgets aenv (F + 20) env
         (Circ.call "cosetPrepFromZero" [GExpr.lit bits, GExpr.lit cm, GExpr.lit N,
           GExpr.lit Ninv, GExpr.lit kOff, GExpr.lit regBase, GExpr.lit accBase,

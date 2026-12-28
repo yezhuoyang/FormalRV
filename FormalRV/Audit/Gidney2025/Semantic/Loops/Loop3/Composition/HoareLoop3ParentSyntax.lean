@@ -4,16 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Step
 /-!
 # Third-loop call syntax and evaluated arguments
 
-This module gives the actual third-loop call syntax and evaluated arguments, independent of which semantic row
-its caller consumes. `statement` and `args` are the parsed call and its arguments (`source_shape`),
-`parentEnv` and `callEnv` the environments, and `argument_values` and `context_values` evaluate the arguments
-and the call context. `copyArgs` and `copyValues` are the arguments of the copy of the dlog word into the
-address, which `gLoop3` and `gUnloop3` both call, and the cascade's values at them.
+This module gives the actual third-loop call syntax and evaluated arguments, independent of which
+semantic row its caller consumes. `statement` and `args` are the parsed call and its arguments
+(`source_shape`), `parentEnv` and `callEnv` the environments, and `argument_values` and
+`context_values` evaluate the arguments and the call context. `copyArgs` and `copyValues` are the
+arguments of the copy of the dlog word into the address, which `gLoop3` and `gUnloop3` both call,
+and the cascade's values at them.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3StepUse
 
@@ -103,7 +102,7 @@ theorem context_values (c : Ctx) (v : String → Nat) (j k : Nat)
   · subst s; simp [context, Ctx.withVar, Ctx.lookupVar, values]
   simpa [context, Ctx.withVar, Ctx.lookupVar, values, hj, hk, hb, hr, ht, htop,
     Ne.symm htop,
-    Ne.symm hj, Ne.symm hk, Ne.symm hb, Ne.symm hr, Ne.symm ht] using! hv s
+    Ne.symm hj, Ne.symm hk, Ne.symm hb, Ne.symm hr, Ne.symm ht] using hv s
 
 #verify_clean source_shape
 #verify_clean argument_values

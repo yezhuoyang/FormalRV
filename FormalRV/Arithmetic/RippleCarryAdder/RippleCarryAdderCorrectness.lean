@@ -4,14 +4,15 @@ import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderUncomputeCascade
 /-!
 # Semantic correctness of the Gidney ripple-carry adder
 
-This module states the semantic-correctness theorems of the Gidney ripple-carry adder, with proofs in
-the supporting modules. For the base adder `gidney_adder n` on `adder_input_F n a b`,
+This module states the semantic-correctness theorems of the Gidney ripple-carry adder, with proofs
+in the supporting modules. For the base adder `gidney_adder n` on `adder_input_F n a b`,
 `gidney_adder_correct` shows that the target register holds the sum bits `(a + b).testBit i` and
-`gidney_adder_read_preserved` that the read register still holds `a`; its carries are left dirty. For the
-carry-clearing patched adder, `gidney_adder_correct_full` (in `UncomputeCascade.WellTypedBackbone`, the
-primitive the modular-adder layer calls) bundles well-typedness on `adder_n_qubits bits` qubits, the
-target decoding to `(a + b) % 2 ^ bits`, the preserved read register and the cleared carry register.
-Resource counts are in `RippleCarryAdderResource`.
+`gidney_adder_read_preserved` that the read register still holds `a`; its carries are left dirty.
+For the carry-clearing patched adder, `gidney_adder_correct_full` (in
+`UncomputeCascade.WellTypedBackbone`, the primitive the modular-adder layer calls) bundles
+well-typedness on `adder_n_qubits bits` qubits, the target decoding to `(a + b) % 2 ^ bits`, the
+preserved read register and the cleared carry register. Resource counts are in
+`RippleCarryAdderResource`.
 -/
 
 namespace FormalRV.Arithmetic

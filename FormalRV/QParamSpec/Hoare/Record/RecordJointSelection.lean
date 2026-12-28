@@ -5,10 +5,10 @@ import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 # Joint selection of several record bands
 
 This module gives the algebra for retaining several source-authored record bands, using the band
-projectors and the `selectedRecord` meaning throughout. It proves that band projectors and selections
-commute (`projectors_commute`, `sandwich_commute`, `selected_commute`), that selection preserves
-classicality (`selected_preserves_classical`), and `joint_reconstruction`. No parser extension or
-third-loop source contract is installed by these lemmas.
+projectors and the `selectedRecord` meaning throughout. It proves that band projectors and
+selections commute (`projectors_commute`, `sandwich_commute`, `selected_commute`), that selection
+preserves classicality (`selected_preserves_classical`), and `joint_reconstruction`. No parser
+extension or third-loop source contract is installed by these lemmas.
 -/
 
 set_option autoImplicit false

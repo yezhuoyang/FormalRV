@@ -3,10 +3,11 @@ import FormalRV.Compile.Register.Cursor.CursorRegister
 /-!
 # Branch observation generated from active addressing
 
-The branch observation is generated solely from its active addressing (`generate`). Reservation counters,
-service family and record bookkeeping cannot affect the decoded quantum state (`mapping_eq`,
-`observation_eq`). A failed layout has a zero fallback; the exactness theorem `exact` requires, and uses, an
-actual accepted cursor receipt, and `trace` and `initial_recovers` give the trace and initial recovery laws.
+The branch observation is generated solely from its active addressing (`generate`). Reservation
+counters, service family and record bookkeeping cannot affect the decoded quantum state
+(`mapping_eq`, `observation_eq`). A failed layout has a zero fallback; the exactness theorem `exact`
+requires, and uses, an actual accepted cursor receipt, and `trace` and `initial_recovers` give the
+trace and initial recovery laws.
 -/
 
 namespace FormalRV.Compile.CursorObservationFamily

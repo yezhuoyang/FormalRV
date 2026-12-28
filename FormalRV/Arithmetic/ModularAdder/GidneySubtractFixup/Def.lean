@@ -3,22 +3,23 @@ import FormalRV.Arithmetic.MeasuredAdder
 /-!
 # Gidney 2025 subtract-with-underflow and fixup modular adder
 
-This module defines `gidneyModAddFixup bits p c`, the `2.5n`-Toffoli modular adder `X += c (mod p)` of
-Gidney 2025 (arXiv:2505.15917, main.tex L972–975), as an `EGate` built on the measured Gidney adder
-`gidneyAdderMeasured`. At width `W = bits + 1` it subtracts `p - c` by adding `2^W - (p - c)` with
-`addConstMeasured`, so the top target bit catches the underflow `x + c < p`; copies that bit to an
-out-of-band flag at `adder_n_qubits W`; adds `p` back under the flag with `conditionalAddP`, which also
-clears the top bit; and releases the flag by measurement. Constants are loaded into the read register by
-the X cascade `loadConst`, and the conditional add uses the masked read `prepareMaskedP` instead of a CCCX.
-The specification is `gidneyModAddFixupSpec p c x = (x + c) % p`.
+This module defines `gidneyModAddFixup bits p c`, the `2.5n`-Toffoli modular adder `X += c (mod p)`
+of Gidney 2025 (arXiv:2505.15917, main.tex L972–975), as an `EGate` built on the measured Gidney
+adder `gidneyAdderMeasured`. At width `W = bits + 1` it subtracts `p - c` by adding `2^W - (p - c)`
+with `addConstMeasured`, so the top target bit catches the underflow `x + c < p`; copies that bit to
+an out-of-band flag at `adder_n_qubits W`; adds `p` back under the flag with `conditionalAddP`,
+which also clears the top bit; and releases the flag by measurement. Constants are loaded into the
+read register by the X cascade `loadConst`, and the conditional add uses the masked read
+`prepareMaskedP` instead of a CCCX. The specification is
+`gidneyModAddFixupSpec p c x = (x + c) % p`.
 
 The construction assumes `x < p` and `c < p`. Subtracting `p - c` leaves `x + c - p` in two's
 complement. If `x + c ≥ p` there is no underflow, the flag is 0 and the result is already
-`(x + c) % p`; if `x + c < p` the flag is 1 and adding `p` gives `x + c`. In both cases the low `bits`
-bits hold `(x + c) % p`, and since both `x + c - p` and `x + c` are below `2^bits` the add-back also
-returns the top bit to 0. Main.tex L977 compares this `2.5n` Toffoli cost with Berry's `3.5n`. This
-module gives only the definition and the specification; it proves neither correctness nor a Toffoli
-count.
+`(x + c) % p`; if `x + c < p` the flag is 1 and adding `p` gives `x + c`. In both cases the low
+`bits` bits hold `(x + c) % p`, and since both `x + c - p` and `x + c` are below `2^bits` the
+add-back also returns the top bit to 0. Main.tex L977 compares this `2.5n` Toffoli cost with Berry's
+`3.5n`. This module gives only the definition and the specification; it proves neither correctness
+nor a Toffoli count.
 -/
 
 namespace FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup

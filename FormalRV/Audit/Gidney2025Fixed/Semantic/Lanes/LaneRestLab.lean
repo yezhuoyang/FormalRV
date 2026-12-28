@@ -20,8 +20,6 @@ accumulator word it names (`oneLab_mlab`): the rest's input label is the master 
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 
@@ -51,8 +49,11 @@ variable (L : LaneSys) (R : RestLay)
 
 /-- the rest of prime `k*Lp + t` on lane `k` -/
 def vr (k t : Nat) : String → Nat :=
-  Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update
-    (Symbolic.Env.update (Symbolic.Env.update L.v "dlogBase" (L.dl k)) "resBase" (R.re k)) "helpBase" (R.hb k))
+  Symbolic.Env.update (Symbolic.Env.update
+    (Symbolic.Env.update (Symbolic.Env.update
+    (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update
+    (Symbolic.Env.update (Symbolic.Env.update L.v "dlogBase" (L.dl k)) "resBase" (R.re k))
+    "helpBase" (R.hb k))
     "addrBase" (L.ad k)) "ppBase" (L.pp k)) "i" (k * R.Lp + t)) "cb" (R.sl k t))
     "recBase" R.rb3) "recTop" (R.rb3 + (k * R.Lp + t + 1) * rs L.v)
 
@@ -61,17 +62,25 @@ theorem vr_ne (k t : Nat) (s : String)
       "recTop"]) : L.vr R k t s = L.v s := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h
-  simp only [vr, Symbolic.Env.update, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
+  simp only [vr, Symbolic.Env.update, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3,
+    ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
     ite_eq_right h7, ite_eq_right h8, ite_eq_right h9]
 
-@[simp] theorem vr_dlog (k t : Nat) : L.vr R k t "dlogBase" = L.dl k := by simp [vr, Symbolic.Env.update]
-@[simp] theorem vr_res (k t : Nat) : L.vr R k t "resBase" = R.re k := by simp [vr, Symbolic.Env.update]
-@[simp] theorem vr_help (k t : Nat) : L.vr R k t "helpBase" = R.hb k := by simp [vr, Symbolic.Env.update]
-@[simp] theorem vr_addr (k t : Nat) : L.vr R k t "addrBase" = L.ad k := by simp [vr, Symbolic.Env.update]
-@[simp] theorem vr_pp (k t : Nat) : L.vr R k t "ppBase" = L.pp k := by simp [vr, Symbolic.Env.update]
-@[simp] theorem vr_i (k t : Nat) : L.vr R k t "i" = k * R.Lp + t := by simp [vr, Symbolic.Env.update]
+@[simp] theorem vr_dlog (k t : Nat) : L.vr R k t "dlogBase" = L.dl k := by
+  simp [vr, Symbolic.Env.update]
+@[simp] theorem vr_res (k t : Nat) : L.vr R k t "resBase" = R.re k := by
+  simp [vr, Symbolic.Env.update]
+@[simp] theorem vr_help (k t : Nat) : L.vr R k t "helpBase" = R.hb k := by
+  simp [vr, Symbolic.Env.update]
+@[simp] theorem vr_addr (k t : Nat) : L.vr R k t "addrBase" = L.ad k := by
+  simp [vr, Symbolic.Env.update]
+@[simp] theorem vr_pp (k t : Nat) : L.vr R k t "ppBase" = L.pp k := by
+  simp [vr, Symbolic.Env.update]
+@[simp] theorem vr_i (k t : Nat) : L.vr R k t "i" = k * R.Lp + t := by
+  simp [vr, Symbolic.Env.update]
 @[simp] theorem vr_cb (k t : Nat) : L.vr R k t "cb" = R.sl k t := by simp [vr, Symbolic.Env.update]
-@[simp] theorem vr_recBase (k t : Nat) : L.vr R k t "recBase" = R.rb3 := by simp [vr, Symbolic.Env.update]
+@[simp] theorem vr_recBase (k t : Nat) : L.vr R k t "recBase" = R.rb3 := by
+  simp [vr, Symbolic.Env.update]
 @[simp] theorem vr_recTop (k t : Nat) :
     L.vr R k t "recTop" = R.rb3 + (k * R.Lp + t + 1) * rs L.v := by simp [vr, Symbolic.Env.update]
 
@@ -79,7 +88,8 @@ theorem rs_vr (k t : Nat) : rs (L.vr R k t) = rs L.v := by
   unfold rs; simp (disch := decide) only [vr_ne]
 
 theorem pW_vr (k t : Nat) : pW (L.vr R k t) = pW L.v := by
-  unfold pW l2W Gidney2025.HoareLoop3Coherent.spanN Gidney2025.HoareUnloop3RecordSource.fourthWidth u3W recordStride
+  unfold pW l2W Gidney2025.HoareLoop3Coherent.spanN Gidney2025.HoareUnloop3RecordSource.fourthWidth
+    u3W recordStride
   simp (disch := decide) only [vr_ne]
 
 theorem rb_vr (k t : Nat) : rb (L.vr R k t) = R.rb3 + (k * R.Lp + t) * rs L.v := by
@@ -254,8 +264,8 @@ theorem oneLab_mlab (k : Nat) (hk : k < L.K) (z y e e' d : Nat) (x0 : Nat → Na
     | none =>
       rw [mlab_none L tanf _ x0 y jv q he ho]
       unfold LaneSys.spE
-      rw [ite_eq_right (show ¬ (L.v "accBase" ≤ q ∧ q < L.v "accBase" + 3 * (L.v "f" + 2)) by omega),
-        ite_eq_left (Or.inr (Or.inl h))]
+      rw [ite_eq_right (show ¬ (L.v "accBase" ≤ q ∧ q < L.v "accBase" + 3 *
+        (L.v "f" + 2)) by omega), ite_eq_left (Or.inr (Or.inl h))]
     | some k' =>
       obtain ⟨hk', -⟩ := (LG.own_some q k').mp ho
       have := RG.dl_in k' hk'
@@ -277,8 +287,8 @@ theorem oneLab_mlab (k : Nat) (hk : k < L.K) (z y e e' d : Nat) (x0 : Nat → Na
       have he : ¬ L.Exp q := by unfold LaneSys.Exp; omega
       rw [mlab_none L tanf _ x0 y jv q he ho]
       unfold LaneSys.spE
-      rw [ite_eq_right (show ¬ (L.v "accBase" ≤ q ∧ q < L.v "accBase" + 3 * (L.v "f" + 2)) by omega),
-        ite_eq_left (Or.inl ⟨by omega, by omega⟩)]
+      rw [ite_eq_right (show ¬ (L.v "accBase" ≤ q ∧ q < L.v "accBase" + 3 *
+        (L.v "f" + 2)) by omega), ite_eq_left (Or.inl ⟨by omega, by omega⟩)]
       split_ifs
       · exact Nat.testBit_lt_two_pow
           (lt_of_lt_of_le hdD (Nat.pow_le_pow_right (by norm_num) (by omega)))
@@ -337,7 +347,8 @@ theorem words_mlab (k : Nat) (hk : k < L.K) (z y e : Nat) (x0 : Nat → Nat) (jv
     congr 1; omega
   rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ (fun c ↦ y.testBit c) _ hY,
     FormalRV.QParamSpec.Hoare.bitWord_congr _ (fun c ↦ e.testBit c) _ hE,
-    Gidney2025.HoareUnloop3StepCells.bitWord_testBit_mod, Gidney2025.HoareUnloop3StepCells.bitWord_testBit_mod,
+    Gidney2025.HoareUnloop3StepCells.bitWord_testBit_mod,
+      Gidney2025.HoareUnloop3StepCells.bitWord_testBit_mod,
     Nat.mod_eq_of_lt hy, Nat.mod_eq_of_lt he]
 
 include LG RG in
@@ -363,8 +374,8 @@ moved by the prime's contributions, when lane `k` holds the next prime's dlog wo
 theorem rOut_mlab (TB : Tables) (k : Nat) (hk : k < L.K) (z y e : Nat) (x0 : Nat → Nat)
     (jv : Nat → Nat) (hd : dl (L.vk k) tanf (jv k) (x0 k) y = dAf1 TB (L.vr R k t) y) (q : Nat)
     (hq : q < L.v "dim") :
-    outLabel TB (L.vr R k t) (bitWord (L.mlab tanf (L.spE z e) x0 y jv none) (L.v "dim"), (y, e)) q =
-      L.mlab tanf (L.spE z ((e + accSum TB (L.vr R k t)
+    outLabel TB (L.vr R k t) (bitWord (L.mlab tanf (L.spE z e) x0 y jv none) (L.v "dim"), (y, e))
+    q = L.mlab tanf (L.spE z ((e + accSum TB (L.vr R k t)
         (TB.gr (k * R.Lp + t) ^ dAf1 TB (L.vr R k t) y % TB.pr (k * R.Lp + t)) (L.v "W4")) %
           L.v "trunc")) x0 y jv none q := by
   unfold outLabel

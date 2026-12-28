@@ -4,10 +4,11 @@ import FormalRV.Compile.Lowering.Scoped.Port.ScopedPortHistoryChoices
 /-!
 # Loop-port summary from exact scoped body histories
 
-This module justifies the production loop-port summary from the common scoped body's exact histories: one
-finite barrier list (`markers`, `ports`) accounts for arbitrarily many iterations and all guarded outcomes
-(`supported`, `step`, `repeated`, `returned`). Caller ports retain their origins (`source_move`, `placed`,
-`prepared_member`), and possibly overwritten ports cannot be read through barriers.
+This module justifies the production loop-port summary from the common scoped body's exact
+histories: one finite barrier list (`markers`, `ports`) accounts for arbitrarily many iterations and
+all guarded outcomes (`supported`, `step`, `repeated`, `returned`). Caller ports retain their
+origins (`source_move`, `placed`, `prepared_member`), and possibly overwritten ports cannot be read
+through barriers.
 -/
 
 namespace FormalRV.Compile.ScopedLoopPortReturn
@@ -113,7 +114,7 @@ theorem returned (envs : Nat → Environment) (outside : Environment)
   · rename_i empty
     have zero : outside.eval hi - outside.eval lo = 0 :=
       LoopPortReturn.literal outside (.sub hi lo) 0 empty
-    exact initial c (by simpa only [zero] using! member)
+    exact initial c (by simpa only [zero] using member)
   · exact repeated envs outside before after offset above cursors _ steps _ initial c member
 
 theorem prepared_member (depth : Nat) (lo hi : IdxExpr) (before after : State)

@@ -4,11 +4,12 @@ import FormalRV.Compile.Lowering.Walk.Loop.LoopBinderContext
 /-!
 # Simultaneous call substitution beneath a loop binder
 
-This module defines simultaneous call-argument substitution beneath a loop binder: `under` drops the shadowed
-formal bindings from the body substitution, while bounds use the full outer substitution, and `free` checks
-that retained replacement expressions are free of the inner binder, so a reader variable cannot become the
-producer's iteration value. `scalar`, `commute` and `index_bound` prove that binding the loop variable
-commutes with the substitution, and `bound_eval` relates the two binding forms.
+This module defines simultaneous call-argument substitution beneath a loop binder: `under` drops the
+shadowed formal bindings from the body substitution, while bounds use the full outer substitution,
+and `free` checks that retained replacement expressions are free of the inner binder, so a reader
+variable cannot become the producer's iteration value. `scalar`, `commute` and `index_bound` prove
+that binding the loop variable commutes with the substitution, and `bound_eval` relates the two
+binding forms.
 -/
 
 namespace FormalRV.Compile.CallBinderSubstitution
@@ -34,32 +35,32 @@ theorem scalar (env : Environment) (binder : String) (value : Nat)
       obtain ⟨key, e⟩ := item
       by_cases shadowed : key = binder
       · subst key
-        have tail : free binder rest = true := by simpa [free, under] using! checked
+        have tail : free binder rest = true := by simpa [free, under] using checked
         have previous := ih tail
         by_cases here : name = binder
         · subst name
           simpa [under, CallSubstitution.bind, EnvironmentTransport.bind, Environment.eval,
-            nexpr_eval, List.lookup] using! previous
+            nexpr_eval, List.lookup] using previous
         · simpa [under, CallSubstitution.bind, EnvironmentTransport.bind, Environment.eval,
-            nexpr_eval, List.lookup, beq_eq_false_iff_ne.mpr here] using! previous
+            nexpr_eval, List.lookup, beq_eq_false_iff_ne.mpr here] using previous
       · have parts : IndexScope.absent binder e = true ∧ free binder rest = true := by
-          simpa [free, under, shadowed] using! checked
+          simpa [free, under, shadowed] using checked
         have same := LoopBinderContext.eval_free env binder value e parts.1
         have previous := ih parts.2
         by_cases here : name = binder
         · subst name
           simpa [under, shadowed, CallSubstitution.bind, EnvironmentTransport.bind,
             Environment.eval,
-            nexpr_eval, List.lookup, beq_eq_false_iff_ne.mpr (Ne.symm shadowed)] using! previous
+            nexpr_eval, List.lookup, beq_eq_false_iff_ne.mpr (Ne.symm shadowed)] using previous
         · by_cases first : name = key
           · subst name
             simpa [under, shadowed, CallSubstitution.bind, EnvironmentTransport.bind,
               Environment.eval,
-              nexpr_eval, List.lookup, beq_eq_false_iff_ne.mpr shadowed] using! same
+              nexpr_eval, List.lookup, beq_eq_false_iff_ne.mpr shadowed] using same
           · simpa [under, shadowed, CallSubstitution.bind, EnvironmentTransport.bind,
               Environment.eval,
               nexpr_eval, List.lookup, beq_eq_false_iff_ne.mpr shadowed,
-              beq_eq_false_iff_ne.mpr here, beq_eq_false_iff_ne.mpr first] using! previous
+              beq_eq_false_iff_ne.mpr here, beq_eq_false_iff_ne.mpr first] using previous
 
 theorem commute (env : Environment) (binder : String) (value : Nat)
     (args : List (String × IdxExpr)) (checked : free binder args = true) :

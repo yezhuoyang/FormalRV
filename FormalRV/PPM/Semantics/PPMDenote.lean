@@ -15,11 +15,12 @@ both outcomes give `T|ψ⟩` up to their Born scalars (`tGadget_denote_outcome_0
 `Shigh`. `clifford_gadget_intertwine` proves the one-qubit deferred-frame law
 `X·Π_{Z=-1} = Π_{Z=+1}·X`; states are unnormalised and outcome probabilities are not derived.
 
-`gadgetDenote_eq` gives the flattened form `(corr * proj * U) * (ψ ⊗ res)`. The T-gadget results reuse
-`MagicStateTeleport.t_teleport_outcome_0` and `t_teleport_outcome_1`, whose Born scalars (`1/√2`,
-`ω/√2`) are carried as frame factors. §3 works on the explicit two-qubit `Fin 4` space with the concrete
-`projLow0`, `projLow1` and `Shigh`, while §4 uses the general 2×2 `pauliProj` and `corrOp`; this module
-does not connect the general projectors to the concrete ones (via `pad_u` and Kronecker products).
+`gadgetDenote_eq` gives the flattened form `(corr * proj * U) * (ψ ⊗ res)`. The T-gadget results
+reuse `MagicStateTeleport.t_teleport_outcome_0` and `t_teleport_outcome_1`, whose Born scalars
+(`1/√2`, `ω/√2`) are carried as frame factors. §3 works on the explicit two-qubit `Fin 4` space with
+the concrete `projLow0`, `projLow1` and `Shigh`, while §4 uses the general 2×2 `pauliProj` and
+`corrOp`; this module does not connect the general projectors to the concrete ones (via `pad_u` and
+Kronecker products).
 -/
 
 open scoped Matrix

@@ -4,11 +4,11 @@ import FormalRV.Compile.Lowering.Records.LoopLatestWriter
 /-!
 # Multi-writer symbolic loop selection in iteration order
 
-This module selects among multiple symbolic loop writers in iteration-before-body order: the executable
-producer `produce` (with `search`) checks that one candidate `dominates` every possible competing writer
-(`apart`, `apart_sound`, `dominates_sound`) and returns a `Receipt`. Equal iterations use newest-first body
-order, and a later iteration beats every earlier body position (`Receipt.entry`, `Receipt.latest`,
-`Receipt.lookup`).
+This module selects among multiple symbolic loop writers in iteration-before-body order: the
+executable producer `produce` (with `search`) checks that one candidate `dominates` every possible
+competing writer (`apart`, `apart_sound`, `dominates_sound`) and returns a `Receipt`. Equal
+iterations use newest-first body order, and a later iteration beats every earlier body position
+(`Receipt.entry`, `Receipt.latest`, `Receipt.lookup`).
 -/
 
 namespace FormalRV.Compile.SymbolicFamilyOrder
@@ -46,14 +46,16 @@ theorem apart_sound (checked : apart family source index = true) (env : Environm
   have sampleHi := SymbolicLoopAffine.sample_eval family.binder (.sub family.upper (.lit 1))
     source vars env.arrays
   change env.eval (SymbolicLoopAffine.sample family.binder family.lower source) =
-    source.eval (Symbolic.Env.update vars family.binder (env.eval family.lower)) env.arrays at sampleLo
+    source.eval (Symbolic.Env.update vars family.binder (env.eval family.lower))
+    env.arrays at sampleLo
   change env.eval (SymbolicLoopAffine.sample family.binder (.sub family.upper (.lit 1)) source) =
     source.eval (Symbolic.Env.update vars family.binder (env.eval family.upper - 1)) env.arrays
     at sampleHi
   rw [lowerValue] at sampleLo
   rw [upperValue] at sampleHi
   intro equal
-  change source.eval (Symbolic.Env.update vars family.binder value) env.arrays = env.eval index at equal
+  change source.eval (Symbolic.Env.update vars family.binder value) env.arrays =
+    env.eval index at equal
   rw [current] at equal
   rcases Bool.or_eq_true_iff.mp bounds with before | after
   · have ordered := leq_sound before env
@@ -78,8 +80,8 @@ theorem dominates_sound (checked : dominates scope family reg index chosen winne
     (env : Environment) (value : Nat) (lower : env.eval family.lower ≤ value)
     (upper : value < env.eval family.upper) (register : (family.entry site).reg = reg)
     (written : (family.entry site).index.eval
-      (Symbolic.Env.update (fun name ↦ (env.vars.lookup name).getD 0) family.binder value) env.arrays =
-        env.eval index) :
+      (Symbolic.Env.update (fun name ↦ (env.vars.lookup name).getD 0) family.binder value)
+      env.arrays = env.eval index) :
     value ≤ env.eval chosen ∧ (site < winner → value < env.eval chosen) := by
   unfold dominates at checked
   simp only [register, ne_eq, not_true_eq_false, ↓reduceIte] at checked

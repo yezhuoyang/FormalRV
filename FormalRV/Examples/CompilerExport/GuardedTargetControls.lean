@@ -12,8 +12,6 @@ namespace FormalRV.CompilerExportTests.GuardedTargetControls
 open FormalRV.Compile FormalRV.QParamPPM
 open GuardedTargetExecution
 
-set_option maxRecDepth 20000
-set_option maxHeartbeats 1500000
 set_option Elab.async false
 
 def tExpansion := expand TInjection.target.gadgets 256 8 {} TInjection.target.body.spine
@@ -25,14 +23,16 @@ theorem tdg_accepted : tdgExpansion.toOption.isSome = true := by decide
 def tTree : Action := tExpansion.toOption.get t_accepted
 def tdgTree : Action := tdgExpansion.toOption.get tdg_accepted
 
-theorem t_expanded : expand TInjection.target.gadgets 256 8 {} TInjection.target.body.spine = .ok tTree := by
+theorem t_expanded : expand TInjection.target.gadgets 256 8 {} TInjection.target.body.spine =
+    .ok tTree := by
   change tExpansion = .ok tTree
   have h := t_accepted
   cases he : tExpansion with
   | error e => rw [he] at h; change false = true at h; cases h
   | ok action => simp only [tTree, he]; rfl
 
-theorem tdg_expanded : expand TdgInjection.target.gadgets 256 8 {} TdgInjection.target.body.spine = .ok tdgTree := by
+theorem tdg_expanded : expand TdgInjection.target.gadgets 256 8 {} TdgInjection.target.body.spine =
+    .ok tdgTree := by
   change tdgExpansion = .ok tdgTree
   have h := tdg_accepted
   cases he : tdgExpansion with

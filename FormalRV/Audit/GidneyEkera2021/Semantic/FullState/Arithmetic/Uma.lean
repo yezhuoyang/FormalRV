@@ -3,13 +3,12 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MajChain
 /-!
 # Full-state row of the `cuccaroUMA` leaf
 
-This module parses the `cuccaroUMA` gadget of `GE2021.prog` and proves its full-state row from its own
-gates: the word map `umaN`, the bit action `uma_bits`, the pair action `uma_pairAction` and the parsed
-call `uma_parsedCall`.
+This module parses the `cuccaroUMA` gadget of `GE2021.prog` and proves its full-state row from its
+own gates: the word map `umaN`, the bit action `uma_bits`, the pair action `uma_pairAction` and the
+parsed call `uma_parsedCall`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The `cuccaroUMA` leaf under its full-state row (proposed source) -/
 
@@ -90,7 +89,8 @@ theorem umaE_value (F : Nat) (c : Ctx) (z a b cin : Nat)
   have bit (fu : Nat) (x : String) (k : Nat)
       (hk : ∀ fu, SExpr.evalF newDefs fu c' (.var x) = k) :=
     bit_value_gen newDefs new_bit_lookup fu c' (.var "z") (.var x) z k (vz fu) (hk fu)
-  have prod := fun fu ↦ evalF_mul_nat newDefs (fu + 1) c' _ _ _ _ (bit fu "a" a va) (bit fu "b" b vb)
+  have prod := fun fu ↦ evalF_mul_nat newDefs (fu + 1) c' _ _ _ _ (bit fu "a" a va)
+    (bit fu "b" b vb)
   have vA := fun fu ↦ valN_xor newDefs (fu + 1) c' _ _ _ _ (bit fu "cin" cin vc) (prod fu)
   have h1 := xorBitAt_value (F + 1) c' _ _ _ z a _ (vz _) (va _) (vA (F + 1))
   have h2 := xorBitAt_value (F + 2) c' _ _ _ _ b _ h1 (vb _)
@@ -113,7 +113,7 @@ theorem uma_bits (z a b cin : Nat) (hab : a ≠ b) (hac : a ≠ cin) (hbc : b �
       testBit_xorBitAtN_off _ _ _ _ hB (Ne.symm hbc),
       testBit_xorBitAtN_off _ _ _ _ hA (Ne.symm hac)]
     cases hA' : z.testBit a <;> cases hB' : z.testBit b <;> cases hC : z.testBit q <;>
-      simp only [bitN, hA', hB', hC] <;> decide
+      simp only [bitN, hA', hB'] <;> decide
   · rw [FormalRV.Framework.update_neq _ _ _ _ hqc, testBit_xorBitAtN_off _ _ _ _ hp hqc]
     by_cases hqb : q = b
     · subst hqb

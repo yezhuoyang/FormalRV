@@ -4,9 +4,9 @@ import Mathlib.Data.List.Perm.Basic
 /-!
 # Executed and packed saved-record orders of the third loop
 
-This module relates the executed interleaved record order to the source's packed record order. `chronological`
-is the executed order, and `chronological_perm` shows that it is a permutation of the packed order, with
-`chronological_length`, `chronological_nodup` and `chronological_fit`.
+This module relates the executed interleaved record order to the source's packed record order.
+`chronological` is the executed order, and `chronological_perm` shows that it is a permutation of
+the packed order, with `chronological_length`, `chronological_nodup` and `chronological_fit`.
 -/
 
 set_option autoImplicit false

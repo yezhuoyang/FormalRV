@@ -5,13 +5,13 @@ import Mathlib.Data.Finset.Card
 /-!
 # Decoding a runway register
 
-A register of `P` pieces of `L = G + cm` wires holds the integer `Σ piece_p · 2^(p·G)` (`decN`, with pieces
-`pcN` and digits `digN`): each piece's top `cm` wires (its runway) overlap the next piece's low wires.
-`rwEncN g t` writes `g` with runway digits `t`. Every pattern is exactly one encoding (`rwEnc_inj`,
-`rwEnc_surj`), read back as its decoded integer modulo `M = 2^(P·G + cm)` and its digits; the decoded
-integer is `g` itself once `g` is at least the runway digits' weighted sum (`decN_rwEnc`). Adding into each
-piece modulo its width (`addPN`) adds to the decoded integer modulo `M` while no non-top piece overflows
-(`decN_addPN`, `no_overflow`).
+A register of `P` pieces of `L = G + cm` wires holds the integer `Σ piece_p · 2^(p·G)` (`decN`, with
+pieces `pcN` and digits `digN`): each piece's top `cm` wires (its runway) overlap the next piece's
+low wires. `rwEncN g t` writes `g` with runway digits `t`. Every pattern is exactly one encoding
+(`rwEnc_inj`, `rwEnc_surj`), read back as its decoded integer modulo `M = 2^(P·G + cm)` and its
+digits; the decoded integer is `g` itself once `g` is at least the runway digits' weighted sum
+(`decN_rwEnc`). Adding into each piece modulo its width (`addPN`) adds to the decoded integer modulo
+`M` while no non-top piece overflows (`decN_addPN`, `no_overflow`).
 -/
 
 set_option autoImplicit false

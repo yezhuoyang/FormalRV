@@ -15,10 +15,6 @@ facts at the prime, and each call's context, valuation and `requires`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
@@ -44,8 +40,8 @@ theorem brInv_widen {dim : Nat} {ι : Type} {W R X B : List Nat} {S : Finset ι}
     BrInv W (X ++ B) S amp lab rho := by
   have e (σ : DensityMat dim) :
       forgetRest dim (X ++ B) σ = forgetRest dim X (forgetRest dim (R ++ B) σ) := by
-    rw [forgetRest_append dim X B, forgetRest_append dim R B, FormalRV.QParamSpec.Hoare.forget_comm dim X B,
-      forgetRest_absorb_subset dim R X hRX hR]
+    rw [forgetRest_append dim X B, forgetRest_append dim R B, FormalRV.QParamSpec.Hoare.forget_comm
+      dim X B, forgetRest_absorb_subset dim R X hRX hR]
   exact ⟨I.pos, I.cl, fun m hm ↦ by rw [e, e, I.br m hm], I.key⟩
 
 /-- the five later calls' value facts, contexts, valuations and `requires`, at a one-prime
@@ -213,7 +209,8 @@ theorem lane_rest (TB : Tables) (aenv : ArrEnv) (tb : Nat → Nat) (k : Nat) (hk
       C.hb5 C.hT5 C.hr5 C.c6 C.hv6 C.hr6)
     (fun x hx ↦ (restRecs_reg TB (L.vr R k t) N C.hp C.F2 C.F5 C.F6 aenv tb C.c2 C.hv2 C.hr2 C.cc5
         C.hv5 C.ht5 C.hb5 C.hT5 C.hr5 C.c6 C.hv6 C.hr6 x hx).2)
-  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 hW (fun _ _ _ _ ↦ rfl) (fun m _ x hx q hq ↦ ?_)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 hW (fun _ _ _ _ ↦ rfl)
+    (fun m _ x hx q hq ↦ ?_)
   obtain ⟨hy, he, hd⟩ := hT x hx
   rw [words_mlab L LG R t RG _ k hk _ _ _ _ jv hy (he1 _ he)]
   exact rOut_mlab L LG R t RG _ TB k hk _ _ _ _ jv hd q hq
@@ -230,7 +227,7 @@ theorem LaneSys.restCmds_succ (TB : Tables) (aenv : ArrEnv) (tb : Nat → Nat) (
       c_eval (restBody TB (L.vr R n t) aenv tb : BaseCom (L.v "dim"))
         (c_eval (L.restCmds R t TB aenv tb n) ρ) := by
   simp only [LaneSys.restCmds, List.range_succ, List.foldl_append, List.foldl_cons,
-    List.foldl_nil, c_eval_useq]
+    List.foldl_nil]
   rfl
 
 /-- the accumulator word after the first `n` lanes' primes at trip `t` -/
@@ -241,7 +238,7 @@ noncomputable def LaneSys.accN (TB : Tables) (y : Nat) : Nat → Nat → Nat
 theorem LaneSys.accN_lt (TB : Tables) (y e : Nat) (he : e < L.v "trunc") :
     ∀ n, L.accN R t TB y n e < L.v "trunc"
   | 0 => he
-  | n + 1 => Nat.mod_lt _ (lt_of_le_of_lt (Nat.zero_le _) he)
+  | _n + 1 => Nat.mod_lt _ (lt_of_le_of_lt (Nat.zero_le _) he)
 
 /-- the records forgotten after the first `n` lanes' rests -/
 def LaneSys.restB (B : List Nat) : Nat → List Nat
@@ -314,7 +311,7 @@ theorem lane_rests (TB : Tables) (aenv : ArrEnv) (tb : Nat → Nat)
       (fun _ x ↦ L.mlab (arrAt aenv "Tanf") (L.spE (zf x) (L.accN R t TB (yf x) n (ef x)))
         (x0f x) (yf x) jv none)
       (c_eval (L.restCmds R t TB aenv tb n) rho)
-  | 0, _ => by simpa [LaneSys.restB, LaneSys.accN, LaneSys.restCmds, c_eval] using! I
+  | 0, _ => by simpa [LaneSys.restB, LaneSys.accN, LaneSys.restCmds, c_eval] using I
   | n + 1, hn => by
     have IH := lane_rests TB aenv tb Cs W B hW hB hWB hWoR hBreg hWreg T amp zf ef yf x0f jv rho
       I hT n (by omega)

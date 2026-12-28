@@ -4,11 +4,11 @@ import FormalRV.Compile.Target.TargetDerivationProducer
 /-!
 # Emitted-body derivations under an enclosing resource frame
 
-This module constructs the complete emitted-body derivation under any enclosing resource frame: `construct`
-and `certificate` reframe a derivation and its certificate, and `expands` shows the reframed expansion
-succeeds with the same syntax and call budgets, including inside retained loops and nested calls. Protocols
-are decoded from their original syntax under the composed frame; the construction does not equate nested
-additions with a different raw protocol.
+This module constructs the complete emitted-body derivation under any enclosing resource frame:
+`construct` and `certificate` reframe a derivation and its certificate, and `expands` shows the
+reframed expansion succeeds with the same syntax and call budgets, including inside retained loops
+and nested calls. Protocols are decoded from their original syntax under the composed frame; the
+construction does not equate nested additions with a different raw protocol.
 -/
 
 namespace FormalRV.Compile.FramedTargetDerivation

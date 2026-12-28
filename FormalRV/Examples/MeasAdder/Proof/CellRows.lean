@@ -6,8 +6,8 @@ import FormalRV.Examples.MeasAdder.Proof.BlocksAndDefines
 This part proves the three single-cell basis rows through `BasisRail.specTriple_of_basis_relabel`.
 `gidneyFirst_correct` reads the five-wire band write back (`wb5_0` to `wb5_hi`);
 `gidneyInterior_correct` is the first parametric row, with the cell value `vIntNat` read bit by bit;
-and `gidneyLast_correct` handles a body with a compile-time branch, through `vLastNat`. Each row has a
-`*_meets_its_spec` form on the parsed lowering.
+and `gidneyLast_correct` handles a body with a compile-time branch, through `vLastNat`. Each row has
+a `*_meets_its_spec` form on the parsed lowering.
 -/
 
 open FormalRV.QParamSpec
@@ -83,7 +83,6 @@ theorem wb5_hi (v k : Nat) (hk : 5 ≤ k) :
 
 /-! ### The row -/
 
-set_option maxHeartbeats 4000000 in
 theorem gidneyFirst_correct (F : Nat) (c : Ctx) (dim : Nat) (hdim : 5 ≤ dim) :
     specTriple maGidneyFirstReq maDefs (F+7) c dim
       (Com.useq (Com.embedU (BaseUCom.CCX 0 1 2))
@@ -116,11 +115,11 @@ theorem gidneyFirst_correct (F : Nat) (c : Ctx) (dim : Nat) (hdim : 5 ≤ dim) :
     simp only [writerCells, hwir, hV, List.zipIdx, List.map, List.mem_cons,
                List.not_mem_nil, or_false] at hp
     rcases hp with rfl | rfl | rfl | rfl | rfl
-    · exact ⟨d0, by simp only [hV]; simpa using! wb5_0 V⟩
-    · exact ⟨d1, by simp only [hV]; simpa using! wb5_1 V⟩
-    · exact ⟨d2, by simp only [hV]; simpa using! wb5_2 V⟩
-    · exact ⟨d3, by simp only [hV]; simpa using! wb5_3 V⟩
-    · exact ⟨d4, by simp only [hV]; simpa using! wb5_4 V⟩
+    · exact ⟨d0, by simp only [hV]; simpa using wb5_0 V⟩
+    · exact ⟨d1, by simp only [hV]; simpa using wb5_1 V⟩
+    · exact ⟨d2, by simp only [hV]; simpa using wb5_2 V⟩
+    · exact ⟨d3, by simp only [hV]; simpa using wb5_3 V⟩
+    · exact ⟨d4, by simp only [hV]; simpa using wb5_4 V⟩
   · -- the channel relabels
     have hin : basisOf maDefs (F+7) cc
         (Writer.ketE (SExpr.var "x") (Band.range Space.q (SExpr.lit 0) (SExpr.lit 5)))
@@ -323,7 +322,7 @@ theorem vIntNat_bit_B' (I x : Nat) (hI : 1 ≤ I) :
   have e4 : ¬ (3*(I+1) = 3*I+2) := by omega
   have eC : ¬ (3*I+2 = 3*(I-1)+2) := by omega
   simp only [vIntNat, testBit_cxNat, testBit_ccxNat, decide_eq_false e1, decide_eq_false e2,
-             decide_eq_false e3, decide_eq_false e4, decide_eq_false eC, decide_true,
+             decide_eq_false e4, decide_eq_false eC, decide_true,
              Bool.and_false, Bool.xor_false, Bool.and_true]
 
 theorem vIntNat_bit_B (I x : Nat) (hI : 1 ≤ I) :
@@ -337,7 +336,7 @@ theorem vIntNat_bit_B (I x : Nat) (hI : 1 ≤ I) :
   have e5 : ¬ (3*(I+1) = 3*I+2) := by omega
   have eC : ¬ (3*I+2 = 3*(I-1)+2) := by omega
   simp only [vIntNat, testBit_cxNat, testBit_ccxNat, decide_eq_false e2, decide_eq_false e3,
-             decide_eq_false e4, decide_eq_false e5, decide_eq_false eC, decide_true,
+             decide_eq_false e5, decide_eq_false eC, decide_true,
              Bool.and_false, Bool.xor_false, Bool.and_true]
 
 theorem vIntNat_bit_other (I x k : Nat) (hI : 1 ≤ I)
@@ -352,7 +351,6 @@ theorem vIntNat_bit_other (I x k : Nat) (hI : 1 ≤ I)
 
 /-! ### The row -/
 
-set_option maxHeartbeats 4000000 in
 theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
     (hIc : c.lookupVar "i" = (I : ℂ)) (hI1 : 1 ≤ I) (hdim : 3*I+5 ≤ dim) :
     specTriple maGidneyInteriorReq maDefs (F+8) c dim
@@ -369,7 +367,7 @@ theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
   intro jx _hjx
   set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
   -- `i` is a gadget parameter, not a spec binder: it survives the `withVar "x"` untouched.
-  have hli : cc.lookupVar "i" = (I : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hIc
+  have hli : cc.lookupVar "i" = (I : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hIc
   have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
   have hvi : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "i") = (I : ℂ) :=
     fun f => valN_var _ _ _ _ _ hli
@@ -432,11 +430,11 @@ theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
     -- the ancilla wire after the two writes into it; every later cell reads this
     have hf1A : f1 (3*I+2) = xor (Nat.testBit jx (3*I+2))
         (Nat.testBit jx (3*I) && Nat.testBit jx (3*I+1)) := by
-      simp only [hf1, update, eq_self_iff_true, ite_true, gA, gP, gQ]
+      simp only [hf1, update, ite_true, gA, gP, gQ]
     have hf2A : f2 (3*I+2)
         = xor (xor (Nat.testBit jx (3*I+2)) (Nat.testBit jx (3*I) && Nat.testBit jx (3*I+1)))
               (Nat.testBit jx (3*(I-1)+2)) := by
-      simp only [hf2, update, eq_self_iff_true, ite_true]
+      simp only [hf2, update, ite_true]
       rw [hf1A]
       congr 1
       simp only [hf1, update]
@@ -457,13 +455,13 @@ theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
       by_cases kB : k = 3*(I+1)+1
       · subst kB
         rw [ite_eq_left (by omega), vIntNat_bit_B I jx hI1, ← hf2A, ← hf3A]
-        simp only [update, eq_self_iff_true, ite_true]
+        simp only [update, ite_true]
         rw [hother _ (by omega) (by omega), gB]
       · simp only [update, ite_eq_right kB]
         by_cases kB' : k = 3*(I+1)
         · subst kB'
           rw [ite_eq_left (by omega), vIntNat_bit_B' I jx hI1, ← hf2A]
-          simp only [hf3, update, eq_self_iff_true, ite_true]
+          simp only [hf3, update, ite_true]
           simp only [hf2, update]
           rw [ite_eq_right (by omega : ¬ ((3*(I+1) : Nat) = 3*I+2))]
           simp only [hf1, update]
@@ -490,7 +488,7 @@ theorem gidneyInterior_meets_its_spec (F : Nat) (c : Ctx) (dim I : Nat)
     specTriple maGidneyInteriorReq maDefs (F+8) c dim C := by
   rw [gidneyInterior_lower] at hC
   cases hC
-  simpa using! gidneyInterior_correct F c dim I hIc hI1 hdim
+  simpa using gidneyInterior_correct F c dim I hIc hI1 hdim
 
 
 /-! ## §8 `gidneyLast` — the row whose body has a compile-time branch
@@ -602,7 +600,6 @@ theorem gidneyLast_lower (dim off J : Nat) :
 
 /-! ### The row -/
 
-set_option maxHeartbeats 4000000 in
 theorem gidneyLast_correct (F : Nat) (c : Ctx) (dim I : Nat)
     (hIc : c.lookupVar "i" = (I : ℂ)) (hI1 : 1 ≤ I) (hdim : 3*I+3 ≤ dim) :
     specTriple maGidneyLastReq maDefs (F+6) c dim
@@ -616,7 +613,7 @@ theorem gidneyLast_correct (F : Nat) (c : Ctx) (dim I : Nat)
   rw [gidneyLast_binders]
   intro jx _hjx
   set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
-  have hli : cc.lookupVar "i" = (I : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hIc
+  have hli : cc.lookupVar "i" = (I : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hIc
   have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
   have hvi : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "i") = (I : ℂ) :=
     fun f => valN_var _ _ _ _ _ hli
@@ -669,8 +666,8 @@ theorem gidneyLast_correct (F : Nat) (c : Ctx) (dim I : Nat)
       by_cases kA : k = 3*I+2
       · subst kA
         rw [ite_eq_left (by omega), vLastNat_bit_A I jx hI1]
-        simp only [update, eq_self_iff_true, ite_true]
-        simp only [hf1, update, eq_self_iff_true, ite_true]
+        simp only [update, ite_true]
+        simp only [hf1, update, ite_true]
         rw [ite_eq_right nCA, gA, gP, gQ, gC]
       · simp only [update, ite_eq_right kA]
         simp only [hf1, update, ite_eq_right kA]
@@ -691,6 +688,6 @@ theorem gidneyLast_meets_its_spec (F : Nat) (c : Ctx) (dim J : Nat)
     specTriple maGidneyLastReq maDefs (F+6) c dim C := by
   rw [gidneyLast_lower] at hC
   cases hC
-  simpa using! gidneyLast_correct F c dim (J+1) hIc (by omega) hdim
+  simpa using gidneyLast_correct F c dim (J+1) hIc (by omega) hdim
 
 end FormalRV.Examples.MeasAdder

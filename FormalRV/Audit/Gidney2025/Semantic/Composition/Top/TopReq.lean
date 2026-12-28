@@ -3,17 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxModexp.ApproxLower2
 /-!
 # Parsed `gidney2025` row and its requirements
 
-This module reads the parsed `gidney2025` row `trow` and its `requires`, whose 65 conjuncts `nconj_t`
-counts: the numeric layout it states (`TopNum`, `top_num`), the value of its record base `cb`, the
-approximate modexp's records and the measured accumulator's (`c46`, `cbRhs_value`), and the
-`gApproxModexp` requirement at the call context `cA` binding that callee's record base to `top`
-(`top_req_approx`). Every callee clause but six is a clause of the caller verbatim (`aSrc`, `via_top`);
-those six follow from it.
+This module reads the parsed `gidney2025` row `trow` and its `requires`, whose 65 conjuncts
+`nconj_t` counts: the numeric layout it states (`TopNum`, `top_num`), the value of its record base
+`cb`, the approximate modexp's records and the measured accumulator's (`c46`, `cbRhs_value`), and
+the `gApproxModexp` requirement at the call context `cA` binding that callee's record base to `top`
+(`top_req_approx`). Every callee clause but six is a clause of the caller verbatim (`aSrc`,
+`via_top`); those six follow from it.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -68,7 +66,8 @@ theorem wbody_value (FL : Nat) (c : Ctx) (v : String → Nat)
       SExpr.evalF gDefs FL c (.pow (.lit 2) (.var name)) = ((2 ^ v name : Nat) : ℂ) :=
     valN_pow _ _ _ _ _ 2 (v name) (evalF_lit_any _ _ _ _) (vv name)
   have vp3 := valN_pow gDefs FL c (.lit 2) (.mul (.lit 2) (.var "w3"))
-    2 (2 * v "w3") (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv "w3"))
+    2 (2 * v "w3") (evalF_lit_any _ _ _ _)
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv "w3"))
   have vh := valN_fdiv gDefs FL c (.var "w4") (.lit 2) (v "w4") 2
     (vv "w4") (evalF_lit_any _ _ _ _) (by omega)
   have vl := valN_sub gDefs FL c (.var "w4") (.fdiv (.var "w4") (.lit 2))
@@ -104,16 +103,19 @@ theorem cbRhs_value (FL : Nat) (c : Ctx) (v : String → Nat)
   have T1 : SExpr.evalF gDefs FL c t1E =
       ((v "W1" * HoareLoop1LookupContract.recordStride v : Nat) : ℂ) :=
     evalF_mul_nat _ _ _ _ _ _ _ (vv "W1") (valN_sub _ _ _ _ _ _ _
-      (evalF_add_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
         vw1) vw1 h1.le) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv "D")))
       (evalF_lit_any _ _ _ _) (by omega))
   have T2 : SExpr.evalF gDefs FL c t2E = ((v "W1" * HoareTailRow.relStride v : Nat) : ℂ) :=
     evalF_mul_nat _ _ _ _ _ _ _ (vv "W1") (valN_sub _ _ _ _ _ _ _
-      (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vh)
+      (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vh)
         (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_sub _ _ _ _ _ _ _ vw1 vh hsplit)))
         vw1 (by omega)) (evalF_lit_any _ _ _ _) (by omega))
   have e := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (vv "P") hw) T1)
+    (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (vv "P") hw) T1)
       (vv "D")) T2) (vv "f")) (evalF_lit_any _ _ _ 1)
   rw [show v "P" * pW v + tailWidth v + v "f" + 1 =
     v "P" * pW v + v "W1" * HoareLoop1LookupContract.recordStride v + v "D" +
@@ -189,7 +191,8 @@ theorem top_num : TopNum u := by
     mb0 := lt_of_holds _ _ _ _ _ _ _ (L 0) (VC "maskBits") (H 13)
     mbf := le_of_holds _ _ _ _ _ _ _ (VC "maskBits") (evalF_add_nat _ _ _ _ _ _ _ (VC "f") (L 1))
       (H 14)
-    mxy := eq_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "mx") (VC "my")) (VC "m") (H 15)
+    mxy := eq_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "mx") (VC "my"))
+      (VC "m") (H 15)
     mx1 := t16, my1 := t17, g2 := t18
     w1 := le_of_holds _ _ _ _ _ _ _ (L 2) (VC "w1") (H 19)
     w3 := le_of_holds _ _ _ _ _ _ _ (L 2) (VC "w3") (H 20)
@@ -201,34 +204,36 @@ theorem top_num : TopNum u := by
     expDlog := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "expBase") (VC "m"))
       (VC "dlogBase") (H 35)
     dlogAcc := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "dlogBase")
-      (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "D") (L 2)))) (VC "accBase")
-      (H 36)
+      (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "D") (L 2))))
+      (VC "accBase") (H 36)
     accRes := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "accBase")
-      (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "f") (L 2)))) (VC "resBase")
-      (H 37)
+      (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "f") (L 2))))
+      (VC "resBase") (H 37)
     resHelp := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "resBase")
-      (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "ell") (L 2)))) (VC "helpBase")
-      (H 38)
+      (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "ell") (L 2))))
+      (VC "helpBase") (H 38)
     helpAddr := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "helpBase")
-      (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "ell") (L 2)))) (VC "addrBase")
-      (H 39)
+      (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "ell") (L 2))))
+      (VC "addrBase") (H 39)
     addrPP := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "addrBase") (VC "w1"))
       (VC "ppBase") (H 40)
     ppTop := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "ppBase")
       (valN_pow _ _ _ _ _ _ _ (L 2) (VC "w1"))) (VC "top") (H 43)
     cbv := cbv
     recs := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "top")
+      (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "top")
         (VC "cb")) (VC "mx")) sx) (VC "my")) sy) (VC "recBase") (H 47)
     recTop := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "recBase")
-      (evalF_mul_nat _ _ _ _ _ _ _ (VC "P") (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (VC "P")
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
         (valN_sub _ _ _ _ _ _ _ (VC "W3a") (L 2) t10) (VC "W3b")) (L 2)))) (VC "recTop") (H 48)
     recDim := le_of_holds _ _ _ _ _ _ _ (VC "recTop") (VC "dim") (H 49)
     dlogDim := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (VC "dlogBase") (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (VC "D"))) (L 1)) (VC "dim") (H 50)
     accDim := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-      (VC "accBase") (evalF_mul_nat _ _ _ _ _ _ _ (L 3) (evalF_add_nat _ _ _ _ _ _ _ (VC "f") (L 1))))
-      (L 1)) (VC "dim") (H 51) }
+      (VC "accBase") (evalF_mul_nat _ _ _ _ _ _ _ (L 3)
+      (evalF_add_nat _ _ _ _ _ _ _ (VC "f") (L 1)))) (L 1)) (VC "dim") (H 51) }
 
 end num
 

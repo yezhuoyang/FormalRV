@@ -9,8 +9,6 @@ every trip's slot above it. The halves' rows themselves are the coherent rows of
 `Loops/Unloop3/Coherent`, which read their `requires` through these cells. -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3HalfCells
 
@@ -23,7 +21,10 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Arithmetic FormalRV.Arithmetic
 open ResourceProof (gDefs gGadgets gU3SReq)
 open HoareUnloop3HalfLowering
-open HoareUnloop3StepCells (bandWidth lkRecords Layout addrC ppZ carryZ flagC band lkE ellE relE widthE cbWidthE geo mem_zeroBand_add fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit relW addrBand carryBand flagBand rowOutput withAddr addr_values)
+open HoareUnloop3StepCells
+  (bandWidth lkRecords Layout addrC ppZ carryZ flagC band lkE ellE relE widthE cbWidthE geo
+  mem_zeroBand_add fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit relW addrBand carryBand
+  flagBand rowOutput withAddr addr_values)
 open HoareLoop3CopyContract (copyC)
 open HoareUnloop3StepLowering (lookupCmd subCmd mx1Cmd cxCmd condAddCmd hCmd meas1Cmd
   fix1Cmd fixPCmd meas2Cmd fix2Cmd cmpCmd mx2Cmd condCmd ppLCmd ppHCmd phaseCom
@@ -186,11 +187,11 @@ theorem k2_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v
   intro s
   by_cases hs : s = "k2"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withK2]
-  · simpa [Ctx.withVar, Ctx.lookupVar, withK2, hs, Ne.symm hs] using! hv s
+  · simpa [Ctx.withVar, Ctx.lookupVar, withK2, hs, Ne.symm hs] using hv s
 
 theorem withK2_ne (v : String → Nat) (k2 : Nat) (s : String) (hs : s ≠ "k2") :
     withK2 v k2 s = v s := by
-  simp [withK2, hs]
+  simp [withK2]
 
 theorem requires_head (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (high : Bool)
@@ -250,21 +251,26 @@ theorem block_req (F : Nat) (ck : Ctx) (w : String → Nat)
     valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3b") (lit 1) (by omega)) vk (by omega)
   have e7 := le_of_holds _ _ _ _ _ _ _ (vv "dlogBase") (vv "helpBase") h7
   have e8 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase")
-    (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "addrBase") h8
+    (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 2))))
+    (vv "addrBase") h8
   have e9 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase")
     (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))) (vv "ppBase") h9
-  have e10 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "dim") h10
+  have e10 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2)
+    (vv "dim") h10
   have e11 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
     (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hcb (lk_at F _ (w "w3") (vv "w3")))
       (evalF_mul_nat _ _ _ _ _ _ _ (lit 5) (vv "ell"))) (lit 5)) (rel_at F _ (w "w3") (vv "w3")))
     (vv "recTop") h11
   have e13 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase")
-    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ hj (lit 1)))
+    (evalF_mul_nat _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ hj (lit 1)))
       (vv "w3"))) (vv "resBase") h13
   have e14 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase")
-    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ hk' (lit 1)))
+    (evalF_mul_nat _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ hk' (lit 1)))
       (vv "w3"))) (vv "helpBase") h14
-  have e15 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "top") h15
+  have e15 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2)
+    (vv "top") h15
   have e16 := le_of_holds _ _ _ _ _ _ _ (vv "top") hcb h16
   have e17 := le_of_holds _ _ _ _ _ _ _ (vv "recTop") (vv "dim") h17
   cases high
@@ -301,7 +307,8 @@ theorem block_req (F : Nat) (ck : Ctx) (w : String → Nat)
     · show w' "recTop" ≤ w' "dim"; omega
   · have hslot : SExpr.evalF gDefs F ck (slotS true) =
         ((w "recBase" + (w "W3a" - 3 - w "u2") * w "W3b" + w "W3b" - 1 - k2 : Nat) : ℂ) :=
-      valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
         (vv "recBase") (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
           (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 3) (by omega)) (vv "u2") (by omega))
           (vv "W3b"))) (vv "W3b")) (lit 1) (by omega)) vk (by omega)
@@ -389,7 +396,7 @@ theorem trip_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
   · subst s; simp [Ctx.withVar, Ctx.lookupVar]
   rw [trip_ne v high k2 s h1 h2 h3 h4 h5]
   simpa [Ctx.withVar, Ctx.lookupVar, h1, h2, h3, h4, h5, Ne.symm h1, Ne.symm h2, Ne.symm h3,
-    Ne.symm h4, Ne.symm h5] using! hv s
+    Ne.symm h4, Ne.symm h5] using hv s
 
 /-! ## §5 The fold -/
 
@@ -429,7 +436,8 @@ def recBand : Band :=
 
 /-- the parsed `assumes` of either half -/
 def rowInput : Writer :=
-  ((((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
+  ((((Writer.ketE (.var "addr") addrBand).tensor
+    (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor (.ketConst false recBand)
 
 theorem unit_shape (high : Bool) : (row high).unit = name high := by

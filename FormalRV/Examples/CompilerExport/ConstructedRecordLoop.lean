@@ -12,8 +12,6 @@ open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.QParamQEC.Syntax (Prog)
 open GuardedPreparationCursor (Cursor)
 open MixedLoopRecords (cfg environment oldM oldC producerBody)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 12000000
 
 def imports : LocalLowering.State := { bindings := { records := [oldC, oldM] } }
 

@@ -25,8 +25,6 @@ not a particular RSA challenge modulus.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 40000
-set_option maxHeartbeats 16000000
 set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.Zhou2025.PaperPointRequires
@@ -165,8 +163,8 @@ theorem source_row_at_point (F fuel : Nat) :
       FormalRV.QParamSpec.Hoare.SemanticAt zhTop zhDefs (F + 6) contextR (v "dim") B := by
   obtain ⟨-, -, -, vN, -, -, vgInv, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, vctrl, -⟩ := v_eq
   have hreq : SProp'.holds zhDefs (F + 6) contextR zhTop.requires :=
-    zh_requires_of_req F contextR v T tb (witnessCtx_var params arrs) (fun _ ↦ rfl) (fun _ ↦ rfl) req
-      (by rw [vgInv]; decide +kernel) (by rw [vgInv, vN]; decide +kernel)
+    zh_requires_of_req F contextR v T tb (witnessCtx_var params arrs) (fun _ ↦ rfl)
+      (fun _ ↦ rfl) req (by rw [vgInv]; decide +kernel) (by rw [vgInv, vN]; decide +kernel)
   refine FormalRV.Audit.Zhou2025.Driver.zh_top_semantic F fuel env [] aenv contextR v T tb
     (witnessCtx_var params arrs) (fun name _ ↦ rfl) ⟨.add (.var "ctrl") (.lit 1), rfl, ?_⟩
     (fun _ ↦ rfl) rfl (fun _ ↦ rfl) (fun _ ↦ rfl) hreq

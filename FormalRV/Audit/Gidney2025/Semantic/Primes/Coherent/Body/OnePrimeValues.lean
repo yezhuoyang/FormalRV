@@ -5,14 +5,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Requires.OnePrimeReq2
 /-!
 # Source values of the words the `gOnePrime` body computes
 
-This module identifies the words the body computes with the source's values: the dlog word after the first
-loop is the next prime's `dlogAfter` (`D1_value`), and the residue the third loop writes is `resAt`
-(`py3_value`), under the source's value facts `OPVal`.
+This module identifies the words the body computes with the source's values: the dlog word after the
+first loop is the next prime's `dlogAfter` (`D1_value`), and the residue the third loop writes is
+`resAt` (`py3_value`), under the source's value facts `OPVal`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -44,7 +42,7 @@ theorem D1_value (F : Nat) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (c
   have hva := HoareLoop1Contract.ampCtx_values cc1 (w1v v) hv1 0
   have hta : ∀ k, (HoareLoop1Contract.ampCtx cc1 (w1v v) 0).lookupArr "Tanf" k =
       (arrAt aenv "Tanf" k : ℂ) := fun k ↦ by
-    simpa [HoareLoop1Contract.ampCtx, Ctx.withVar, Ctx.lookupArr] using! ht1 k
+    simpa [HoareLoop1Contract.ampCtx, Ctx.withVar, Ctx.lookupArr] using ht1 k
   unfold D1
   rw [HoareLoop1Contract.dl_eq_accumulator F _ (w1v v) hva (hr1 0) aenv hta TB hT1 y (dAf TB v y) hy
     (Nat.mod_lt _ (Nat.two_pow_pos _)) (v "W1") le_rfl]
@@ -62,9 +60,10 @@ structure OPVal (TB : Tables) (v : String → Nat) : Prop where
   dla : ∀ y < 2 ^ v "m", dAf1 TB v y < (TB.pr (v "i") - 1) * 2 ^ (v "D" - v "cl")
 
 /-- the third loop's residue is `resAt(i, y)` -/
-theorem py3_value (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (Vv : OPVal TB v) (N : OPNum v) (y : Nat)
-    (hy : y < 2 ^ v "m") (hD1 : D1 v aenv (dAf TB v) y = dAf1 TB v y) :
-    py3 TB v aenv (TB.pr (v "i") - 1) (dAf TB v) y = TB.gr (v "i") ^ dAf1 TB v y % TB.pr (v "i") := by
+theorem py3_value (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (Vv : OPVal TB v) (N : OPNum v)
+    (y : Nat) (hy : y < 2 ^ v "m") (hD1 : D1 v aenv (dAf TB v) y = dAf1 TB v y) :
+    py3 TB v aenv (TB.pr (v "i") - 1) (dAf TB v) y = TB.gr (v "i") ^ dAf1 TB v y %
+    TB.pr (v "i") := by
   have hx := Vv.dla y hy
   have e := Vv.pyl3 _ hx
   unfold py3 oldN E2

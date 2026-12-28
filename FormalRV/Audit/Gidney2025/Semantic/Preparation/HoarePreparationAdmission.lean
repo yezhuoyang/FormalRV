@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Preparation.GradientPrep
 /-!
 # Caller admission for the two state-preparation rows
 
-This module discharges caller admission for the two state-preparation rows in the canonical program. All
-bounds come from the parsed top guard: `scatter_pre_of_top` derives the mask preparation's guard and
-`gradient_pre_of_top` derives the gradient preparation's guard, with `g` bound to `gradBits`. State handoffs
-and outcomes are separate obligations.
+This module discharges caller admission for the two state-preparation rows in the canonical program.
+All bounds come from the parsed top guard: `scatter_pre_of_top` derives the mask preparation's guard
+and `gradient_pre_of_top` derives the gradient preparation's guard, with `g` bound to `gradBits`.
+State handoffs and outcomes are separate obligations.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoarePreparationAdmission
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -49,7 +47,7 @@ theorem scatter_pre_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   rw [valN_toN (valN_var _ _ _ _ _ (hva "maskBits"))] at hk
   have vk (name : String) (hne : name ≠ "k") :
       (ca.withVar "k" (k : ℂ)).lookupVar name = (v name : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using! hva name
+    simpa [Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using hva name
   exact holds_lt _ _ _ _ _ (v "accBase" + 3 * k + 1) (v "dim")
     (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (vk "accBase" (by decide)))
@@ -69,7 +67,7 @@ theorem gradient_pre_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     amps := ("α", α) :: (c.withVar "g" (v "gradBits" : ℂ)).amps }
   have vg : cg.lookupVar "g" = (v "gradBits" : ℂ) := by simp [cg, Ctx.withVar, Ctx.lookupVar]
   have vb : cg.lookupVar "gradBase" = (v "gradBase" : ℂ) := by
-    simpa [cg, Ctx.withVar, Ctx.lookupVar] using! hv "gradBase"
+    simpa [cg, Ctx.withVar, Ctx.lookupVar] using hv "gradBase"
   change SProp'.holds gDefs F cg
     (.and (.cmp .lt (.lit 0) (.var "g"))
       (.allLt "k" (.var "g") (.cmp .lt
@@ -79,7 +77,7 @@ theorem gradient_pre_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   rw [valN_toN (valN_var _ _ _ _ _ vg)] at hk
   have vk (name : String) (hne : name ≠ "k") (hng : name ≠ "g") :
       (cg.withVar "k" (k : ℂ)).lookupVar name = (v name : ℂ) := by
-    simpa [cg, Ctx.withVar, Ctx.lookupVar, Ne.symm hne, Ne.symm hng] using! hv name
+    simpa [cg, Ctx.withVar, Ctx.lookupVar, Ne.symm hne, Ne.symm hng] using hv name
   exact holds_lt _ _ _ _ _ (v "gradBase" + 3 * k + 1) (v "dim")
     (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (vk "gradBase" (by decide) (by decide)))

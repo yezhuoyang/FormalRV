@@ -4,41 +4,42 @@ import FormalRV.Verifier.ProofGate
 /-!
 # ASAP depth `12n − 5` of the measured Gidney adder
 
-This module proves the depth slot of the measured adder's resource spec: at every `measAdder_W`-admitted
-point the canonical ASAP depth of the elaborated program is `12n − 5` (`measAdder_R_depth_canonical`,
-`measAdder_R_depth_depth`), and `measAdder_R_depth_holds` packages it with the `isSome` guard and the
-operation count `14n − 6`. It characterises one scheduler step exactly (`stepAll_exact`, with the
-frame-carrying `chainStep`, `quietStep` and `quietStepLe`), writes the operation supports in closed form
-(`dwAll`), and shows through the support ledger `SupW` that the shipped walk emits exactly them
-(`measAdderProg_elab_sw`); the schedule is a chain plus `2n − 1` quiet steps that land in an existing layer.
-Since record slots and qubits share one index space, the schedule needs a record base separated from the
-qubit register (`RecSep`, `measAdder_RecSep_holds`), and the `envAlias`/`envSep` pair pins that the
-program ignores an environment's `"cb"` binding (`measAdder_cb_binding_is_inert`).
+This module proves the depth slot of the measured adder's resource spec: at every
+`measAdder_W`-admitted point the canonical ASAP depth of the elaborated program is `12n − 5`
+(`measAdder_R_depth_canonical`, `measAdder_R_depth_depth`), and `measAdder_R_depth_holds` packages
+it with the `isSome` guard and the operation count `14n − 6`. It characterises one scheduler step
+exactly (`stepAll_exact`, with the frame-carrying `chainStep`, `quietStep` and `quietStepLe`),
+writes the operation supports in closed form (`dwAll`), and shows through the support ledger `SupW`
+that the shipped walk emits exactly them (`measAdderProg_elab_sw`); the schedule is a chain plus
+`2n − 1` quiet steps that land in an existing layer. Since record slots and qubits share one index
+space, the schedule needs a record base separated from the qubit register (`RecSep`,
+`measAdder_RecSep_holds`), and the `envAlias`/`envSep` pair pins that the program ignores an
+environment's `"cb"` binding (`measAdder_cb_binding_is_inert`).
 
 ## Proof structure
 
-§D1 exists because `ExH.stepAll_chain` has no frame clause, and the schedule needs one in four places: the
-final CX cascade must not disturb the carry `3(n−1)+2`, a release must not disturb `3(i−1)+2`, the last
-forward cell must leave every operand strictly below the depth, and `b_{i+1}` must survive the release at
-depth − 1. The program is also not a pure chain: of its `14n − 6` operations, `2n − 1` (the `n` final-cascade
-CNOTs and the `n − 1` leading CNOTs of the interior measured-reverse cells) run in an existing layer, which
-`quietStep` covers; this is exactly the gap between operation count and depth (`measAdder_depth_lt_ops`).
-§D2 gives the supports (cell `i` owns the addend `3i`, the target `3i+1` and the carry `3i+2`), §D3 the
-schedule block by block, §D4 the support ledger, and §D5 the depth on the canonical scheduler
-`Layering.circDepth?`, transported from §D3 rather than re-proved.
+§D1 exists because `ExH.stepAll_chain` has no frame clause, and the schedule needs one in four
+places: the final CX cascade must not disturb the carry `3(n−1)+2`, a release must not disturb
+`3(i−1)+2`, the last forward cell must leave every operand strictly below the depth, and `b_{i+1}`
+must survive the release at depth − 1. The program is also not a pure chain: of its `14n − 6`
+operations, `2n − 1` (the `n` final-cascade CNOTs and the `n − 1` leading CNOTs of the interior
+measured-reverse cells) run in an existing layer, which `quietStep` covers; this is exactly the gap
+between operation count and depth (`measAdder_depth_lt_ops`). §D2 gives the supports (cell `i` owns
+the addend `3i`, the target `3i+1` and the carry `3i+2`), §D3 the schedule block by block, §D4 the
+support ledger, and §D5 the depth on the canonical scheduler `Layering.circDepth?`, transported from
+§D3 rather than re-proved.
 
 ## Record base
 
-A release writes its outcome to a record slot, so an aliasing record base changes the ASAP depth (never the
-operation count, which is `cb`-blind). The program passes `cb = 3n`, so the record band starts where the
-qubits end and `RecSep` holds unconditionally.
+A release writes its outcome to a record slot, so an aliasing record base changes the ASAP depth
+(never the operation count, which is `cb`-blind). The program passes `cb = 3n`, so the record band
+starts where the qubits end and `RecSep` holds unconditionally.
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Examples.MeasAdder.Spec
 
@@ -100,11 +101,11 @@ theorem stepAll_exact (st : Sched) (s : List Nat) (M : Nat)
   · intro q hq
     show (if s.contains q then 1 + s.foldl (fun a r => max a (st.ready r)) 0 else st.ready q)
         = M + 1
-    rw [hm, ite_eq_left (by simpa using! hq)]; omega
+    rw [hm, ite_eq_left (by simpa using hq)]; omega
   · intro q hq
     show (if s.contains q then 1 + s.foldl (fun a r => max a (st.ready r)) 0 else st.ready q)
         = st.ready q
-    rw [ite_eq_right (by simpa using! hq)]
+    rw [ite_eq_right (by simpa using hq)]
 
 /-- **A chain step** — the support holds a wire busy right up to the current depth, so the
     operation cannot share a layer with anything scheduled so far and the depth grows by one. -/
@@ -158,7 +159,7 @@ theorem quietStepLe (st : Sched) (s : List Nat) (M : Nat)
   · intro q hq
     show (if s.contains q then 1 + s.foldl (fun a r => max a (st.ready r)) 0 else st.ready q)
         = st.ready q
-    rw [ite_eq_right (by simpa using! hq)]
+    rw [ite_eq_right (by simpa using hq)]
 
 /-! ### Small membership plumbing -/
 
@@ -559,8 +560,9 @@ theorem sched_dwAll (cb j : Nat) (hsep : RecSep cb (j+1)) :
 
 /-! ## §D4. The support ledger — the shipped walk emits exactly `dwAll`
 
-The §R7/§R9 skeleton of `FormalRV/Examples/MeasAdder/Resource.lean`, refined from a length to the wire supports
-themselves: one lemma per gadget, at the same fuel budgets, composed by the same three loop rules.
+The §R7/§R9 skeleton of `FormalRV/Examples/MeasAdder/Resource.lean`, refined from a length to the
+wire supports themselves: one lemma per gadget, at the same fuel budgets, composed by the same three
+loop rules.
 
 Stated as `some M` with `M.map Prod.snd = L`, never through
 `supportsOf = (opSupports …).getD []`: a refused walk reads as `[]` there and every claim below
@@ -594,13 +596,15 @@ private theorem sw_elab_ite_pos {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (
     (a b : Circ) (hp : p.eval eenv aenv = true) {L : List (List Nat)}
     (ha : SupW lenv aenv (elabAt genv aenv f eenv a) L) :
     SupW lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) L :=
-  FormalRV.QParamSpec.Core.Ledger.elab_ite_pos (Q := fun c => SupW lenv aenv c L) genv aenv f eenv a b hp ha
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_pos (Q := fun c => SupW lenv aenv c L) genv aenv f eenv
+    a b hp ha
 
 private theorem sw_elab_ite_neg {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (p : GPred)
     (a b : Circ) (hp : p.eval eenv aenv = false) {L : List (List Nat)}
     (hbb : SupW lenv aenv (elabAt genv aenv f eenv b) L) :
     SupW lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) L :=
-  FormalRV.QParamSpec.Core.Ledger.elab_ite_neg (Q := fun c => SupW lenv aenv c L) genv aenv f eenv a b hp hbb
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_neg (Q := fun c => SupW lenv aenv c L) genv aenv f eenv a
+    b hp hbb
 
 /-- An unrolled loop emits the concatenation of its cells' supports, at abstract trip count. -/
 theorem SupW_unrollAsc (env : VarEnv) (aenv : ArrEnv) {g : Nat → Circ}
@@ -935,7 +939,8 @@ theorem measAdder_R_depth_canonical (dim : Nat) (env : VarEnv) (hw : measAdder_W
     (hsep : measAdder_RecSep env) :
     FormalRV.Shor.Program.Layering.circDepth? env [] (elabProg env)
       = some (12 * nOf env - 5) := by
-  obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by have := ((measAdder_W_eq dim env).mp hw).1; omega⟩
+  obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 :=
+    ⟨nOf env - 2, by have := ((measAdder_W_eq dim env).mp hw).1; omega⟩
   obtain ⟨M, hM, hMl⟩ := measAdderProg_elab_sw env env 5 j (cbOf env) hj rfl
   have hsep' : RecSep (cbOf env) (j+1) := by
     have h : 3 * (nOf env - 1 + 1) ≤ cbOf env := hsep
@@ -1029,7 +1034,8 @@ theorem hd_discharged :
     ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env →
       circDepth env [] (elabProg env) = 12 * nOf env - 5 :=
   fun dim env hw =>
-    measAdder_R_depth_depth dim env hw (measAdder_RecSep_holds env (by have := ((measAdder_W_eq dim env).mp hw).1; omega))
+    measAdder_R_depth_depth dim env hw
+      (measAdder_RecSep_holds env (by have := ((measAdder_W_eq dim env).mp hw).1; omega))
 
 /-- …and the stronger, hypothesis-carrying form is kept: it is what a caller with an
     unseparated record base would need, and it is the statement the schedule actually proves. -/

@@ -7,25 +7,27 @@ import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # Synthesis error bound `synthEps` for small-angle rotations
 
-This module defines the per-rotation synthesis error `synthEps k` for a `π/2^k` rotation with `k ≥ 4`,
-the only source of approximation error at this layer, and proves it sound: `synthEps_bounds_drop` and
-`truncation_circuit_bound` show it bounds the error of dropping the rotation, and `synthEps_pos` and
-`synthEps_lt_one` that it is nontrivial. Under the assumed Ross-Selinger policy `RSPolicy`, `synthEpsRS`
-gives a tighter value (`synthEpsRS_le`, `rs_bound_antitone`). `nat_bound_unsound_or_trivial` and
-`zero_is_not_a_bound` show why the artifact cannot carry the number as a natural.
+This module defines the per-rotation synthesis error `synthEps k` for a `π/2^k` rotation with
+`k ≥ 4`, the only source of approximation error at this layer, and proves it sound:
+`synthEps_bounds_drop` and `truncation_circuit_bound` show it bounds the error of dropping the
+rotation, and `synthEps_pos` and `synthEps_lt_one` that it is nontrivial. Under the assumed
+Ross-Selinger policy `RSPolicy`, `synthEpsRS` gives a tighter value (`synthEpsRS_le`,
+`rs_bound_antitone`). `nat_bound_unsound_or_trivial` and `zero_is_not_a_bound` show why the artifact
+cannot carry the number as a natural.
 
 Rotations by `π/2`, `π/4` and `π/8` are exact in Clifford+T (Pauli, `S`, `T`), and with a perfect
-distilled `|T⟩` a T-injection adds no error, so a Toffoli-only gadget is exact. A rotation by `π/2^k`
-with `k ≥ 4` has no exact Clifford+T form and must be replaced by a finite sequence, which is why only
-the rotation instruction contributes `synthEps`.
+distilled `|T⟩` a T-injection adds no error, so a Toffoli-only gadget is exact. A rotation by
+`π/2^k` with `k ≥ 4` has no exact Clifford+T form and must be replaced by a finite sequence, which
+is why only the rotation instruction contributes `synthEps`.
 
 §1 fixes the truncation policy, which emits nothing for the rotation. Its cost is already proved:
 `dropRotationError_le` (`‖e^{iθ} − 1‖ ≤ |θ|`), `prod_dist_le` (errors inside a product add) and
-`aqft_circuit_error_le` (the assembled bound). So `synthEps k = π/2^k`, and a circuit's total is the sum
-over the dropped rotations, the shape of the `.qppm` `within ‖·‖ ≤ …` clause. The bound is sound but not
-tight; a real synthesiser such as Ross-Selinger does better, but its bound is not proved in this
-repository, so §2 assumes it (`RSPolicy`). `synthEps` stays an array parameter of the artifact so that
-another synthesiser can bind it differently; this module shows that one sound binding exists.
+`aqft_circuit_error_le` (the assembled bound). So `synthEps k = π/2^k`, and a circuit's total is the
+sum over the dropped rotations, the shape of the `.qppm` `within ‖·‖ ≤ …` clause. The bound is sound
+but not tight; a real synthesiser such as Ross-Selinger does better, but its bound is not proved in
+this repository, so §2 assumes it (`RSPolicy`). `synthEps` stays an array parameter of the artifact
+so that another synthesiser can bind it differently; this module shows that one sound binding
+exists.
 -/
 
 namespace FormalRV.QParamSpecPPM.SynthError
@@ -164,8 +166,9 @@ because the true value lies strictly inside `(0, 1)`.
 
 ⇒ **the `within` column cannot be closed inside `GExpr`.**  It needs a real-valued clause, bound to
 `synthEps` (§1) or `synthEpsRS` (§2).  Until then the four `ppmrot`-bearing files state a budget
-that denotes `0`, and `scripts/lean_checks/CheckQppmSpecs.lean` checks that figure for internal consistency
-with the `synthEps` resource key — which it has, and which is a different property from soundness.
+that denotes `0`, and `scripts/lean_checks/CheckQppmSpecs.lean` checks that figure for internal
+consistency with the `synthEps` resource key — which it has, and which is a different property from
+soundness.
 -/
 
 /-- Every depth the corpus uses is `≥ 2`, and there the truncation error is below one. -/

@@ -3,14 +3,15 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.PowerOfTwoCase.PowerOfTwoAdderAnd
 /-!
 # Clean constant-add primitives and the bounded-sum underflow flag
 
-This module makes the constant-add gates reusable building blocks and generalises the underflow flag to the
-sums that occur inside the modular adder. It proves `Gate.WellTyped.mono` (well-typedness under a larger
-dimension), the read-restoration, carry-clearing, flag-preservation and well-typedness lemmas for
-`conditionalAddConstGate`, bundled as `conditionalAddConstGate_clean`, and the analogous bundles
-`addConstGate_clean` and `subConstGate_clean` with the `prepareConstRead` action lemmas.
-`subConstPow2WideSpec_high_bit_bounded_sum` and `patched_adder_sub_const_underflow_flag_bounded_sum` show
-that the widened subtraction's high bit is `decide (s < N)` under the weaker bound `s < 2 * N` rather than
-`s < 2^bits`. It is the second part of `Gidney.PowerOfTwoCase`.
+This module makes the constant-add gates reusable building blocks and generalises the underflow flag
+to the sums that occur inside the modular adder. It proves `Gate.WellTyped.mono` (well-typedness
+under a larger dimension), the read-restoration, carry-clearing, flag-preservation and
+well-typedness lemmas for `conditionalAddConstGate`, bundled as `conditionalAddConstGate_clean`, and
+the analogous bundles `addConstGate_clean` and `subConstGate_clean` with the `prepareConstRead`
+action lemmas. `subConstPow2WideSpec_high_bit_bounded_sum` and
+`patched_adder_sub_const_underflow_flag_bounded_sum` show that the widened subtraction's high bit is
+`decide (s < N)` under the weaker bound `s < 2 * N` rather than `s < 2^bits`. It is the second part
+of `Gidney.PowerOfTwoCase`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -316,7 +317,8 @@ theorem addConstGate_clean
     gidney_adder_full_faithful_no_measurement_patched_wellTyped bits hbits
   have h_wt : Gate.WellTyped (adder_n_qubits bits) (addConstGate bits c) :=
     ⟨h_prep_wt, ⟨h_adder_wt, h_prep_wt⟩⟩
-  obtain ⟨h_read, h_target, h_carry⟩ := gidney_adder_full_faithful_no_measurement_patched_correct_bits
+  obtain ⟨h_read, h_target, h_carry⟩ :=
+    gidney_adder_full_faithful_no_measurement_patched_correct_bits
                                           bits c x hbits hc hx
   refine ⟨h_wt, ?_, ?_, ?_⟩
   · apply gidney_target_val_eq_sum_when_bits_match bits (x + c)

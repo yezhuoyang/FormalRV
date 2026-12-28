@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Body.OnePrimeRunA
 /-!
 # The third loop's call on the `gOnePrime` unit
 
-This module describes the third loop's call on the unit from the unit's own `requires`: the call's values at
-the unit's names (`w3v_dim`, `w3v_cb`, `w3v_recBase` and the other `w3v_*` lemmas), its layout
-(`w3_layout`), the positions of its given records (`w3_given`), and its geometry on the unit (`w3_geo`),
-which relates it to the unit's master label.
+This module describes the third loop's call on the unit from the unit's own `requires`: the call's
+values at the unit's names (`w3v_dim`, `w3v_cb`, `w3v_recBase` and the other `w3v_*` lemmas), its
+layout (`w3_layout`), the positions of its given records (`w3_given`), and its geometry on the unit
+(`w3_geo`), which relates it to the unit's master label.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 

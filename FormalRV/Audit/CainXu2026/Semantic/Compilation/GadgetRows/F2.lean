@@ -3,13 +3,12 @@ import FormalRV.Audit.CainXu2026.Semantic.Compilation.GadgetRows.Defs
 /-!
 # Cain–Xu gadget rows: the artifact's rows are the transported source rows
 
-This module proves `cx_transport`: the transport of the Cain–Xu source rows (`xCX_source` under `xCX_plan`)
-is the artifact's row table `xCX_artifact`, checked by `qppm_kernel_rfl`. `Facts` assembles it with the
-other kernel facts of the library.
+This module proves `cx_transport`: the transport of the Cain–Xu source rows (`xCX_source` under
+`xCX_plan`) is the artifact's row table `xCX_artifact`, checked by `qppm_kernel_rfl`. `Facts`
+assembles it with the other kernel facts of the library.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.CainXu2026.Compilation.GadgetRows
 

@@ -4,9 +4,9 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Stable sorting for certificate ordering
 
-This module replaces quadratic certificate ordering without changing tie order. Timestamp comparison is
-only a total preorder, so different operations can have equal keys and antisymmetric-sort uniqueness
-does not apply; the proof uses the stable insertion position of Lean's merge sort
+This module replaces quadratic certificate ordering without changing tie order. Timestamp comparison
+is only a total preorder, so different operations can have equal keys and antisymmetric-sort
+uniqueness does not apply; the proof uses the stable insertion position of Lean's merge sort
 (`merge_eq_insertion`). `sort`, `fastSort`, `byTime` and `byTimeRank` are the sorts, with `sort_eq`,
 `byTime_eq` and `byTimeRank_eq`, and `tied_events` checks a tie.
 -/
@@ -30,8 +30,8 @@ theorem merge_eq_insertion {α : Type} (r : α → α → Prop) [DecidableRel r]
     (total : ∀ a b, r a b ∨ r b a) (items : List α) :
     items.mergeSort (fun a b ↦ decide (r a b)) = items.insertionSort r := by
   have transB : ∀ a b c, decide (r a b) = true → decide (r b c) = true →
-      decide (r a c) = true := by simpa using! transitive
-  have totalB : ∀ a b, (decide (r a b) || decide (r b a)) = true := by simpa using! total
+      decide (r a c) = true := by simpa using transitive
+  have totalB : ∀ a b, (decide (r a b) || decide (r b a)) = true := by simpa using total
   induction items with
   | nil => simp
   | cons a rest ih =>
@@ -39,9 +39,9 @@ theorem merge_eq_insertion {α : Type} (r : α → α → Prop) [DecidableRel r]
     have sorted := List.pairwise_mergeSort transB totalB (a :: rest)
     rw [output] at sorted
     have after : ∀ b ∈ right, r a b := by
-      simpa using! (List.pairwise_cons.mp (List.pairwise_append.mp sorted).2.1).1
+      simpa using (List.pairwise_cons.mp (List.pairwise_append.mp sorted).2.1).1
     rw [List.insertionSort_cons, ← ih, prior, output]
-    exact (insert_at r a left right (by simpa using! before) after).symm
+    exact (insert_at r a left right (by simpa using before) after).symm
 
 /-- Fuel is an executable structural argument; insufficient fuel is excluded by the theorem.
 The core library sort is not definitionally reducible through its public module interface. -/
@@ -57,7 +57,7 @@ theorem mergeFuel_eq {α : Type} (le : α → α → Bool) (fuel : Nat) (left ri
     (enough : left.length + right.length ≤ fuel) :
     mergeFuel le fuel left right = List.merge left right le := by
   induction fuel generalizing left right with
-  | zero => have : left = [] ∧ right = [] := by simpa using! enough
+  | zero => have : left = [] ∧ right = [] := by simpa using enough
             rcases this with ⟨rfl, rfl⟩; simp [mergeFuel]
   | succ fuel ih =>
     cases left with
@@ -83,7 +83,7 @@ def sortFuel {α : Type} (le : α → α → Bool) : Nat → List α → List α
 theorem sortFuel_eq {α : Type} (le : α → α → Bool) (fuel : Nat) (items : List α)
     (enough : items.length ≤ fuel) : sortFuel le fuel items = items.mergeSort le := by
   induction fuel generalizing items with
-  | zero => have : items = [] := by simpa using! enough
+  | zero => have : items = [] := by simpa using enough
             subst items; simp [sortFuel]
   | succ fuel ih =>
     cases items with

@@ -4,15 +4,15 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.PaperPointRequires
 /-!
 # The GidneyEkera2021Fixed point, at which GE2021's parsed `requires` holds
 
-GidneyEkera2021Fixed runs GE2021's program (`Compilation.ArtifactIsGE`) at another point of its parameters:
-`bits = 2048`, `wExp = wMul = 3`, `gSep = 256` (eight carry-runway pieces of `pieceLen = 300`),
-`cm = 44`, and Ekerå–Håstad's `ehM = 1023`, `ehL = 1003`, `ehA = 2^1030`, `ehR0 = 2^1006`,
-`ehB = 8`, GE2021's. The kernel checks the arithmetic clauses of the decoded `requires` at the list
-(`point_checks`), and GE2021's `PointWitness.requires_holds_of` gives the parsed top `requires` in
-the list's witness context (`requires_at_point`). With it GE2021's source row holds at the point
-(`source_row_at_point`): changing the windows, the runway spacing and the padding keeps the program
-correct, with the recoverable outcome at least `0.99`. `layout_at_point` is the layout premises'
-satisfiability.
+GidneyEkera2021Fixed runs GE2021's program (`Compilation.ArtifactIsGE`) at another point of its
+parameters: `bits = 2048`, `wExp = wMul = 3`, `gSep = 256` (eight carry-runway pieces of
+`pieceLen = 300`), `cm = 44`, and Ekerå–Håstad's `ehM = 1023`, `ehL = 1003`, `ehA = 2^1030`,
+`ehR0 = 2^1006`, `ehB = 8`, GE2021's. The kernel checks the arithmetic clauses of the decoded
+`requires` at the list (`point_checks`), and GE2021's `PointWitness.requires_holds_of` gives the
+parsed top `requires` in the list's witness context (`requires_at_point`). With it GE2021's source
+row holds at the point (`source_row_at_point`): changing the windows, the runway spacing and the
+padding keeps the program correct, with the recoverable outcome at least `0.99`. `layout_at_point`
+is the layout premises' satisfiability.
 
 These are the numbers of the VM's point, `Resource/Inputs/GE2021Fixed.inputs`, one for one: the same
 register bases (`ge2021Layout` with the adder band beside the address zone, as GE2021's execution
@@ -24,8 +24,6 @@ witness's. The exact part of the printed success bound at these Ekerå–Håstad
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 40000
-set_option maxHeartbeats 16000000
 set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.GidneyEkera2021Fixed.PointRequires
@@ -33,8 +31,8 @@ namespace FormalRV.Audit.GidneyEkera2021Fixed.PointRequires
 open FormalRV.QParamSpec.QParamSpec
 open GEFullStatePilot (newDefs newTop)
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (measLaChainN)
-open FormalRV.Audit.GidneyEkera2021.PointWitness (numericOK ctxOf ctxROf envOf aenvOf requires_holds_of
-  source_row_of layout_of)
+open FormalRV.Audit.GidneyEkera2021.PointWitness
+  (numericOK ctxOf ctxROf envOf aenvOf requires_holds_of source_row_of layout_of)
 open FormalRV.Shor.Witness (paramOf)
 
 /-- `N⁻¹ mod 2^(bits + cm)`, `cm = 44` -/
@@ -78,7 +76,8 @@ def params : List (String × Nat) :=
     ("ehR0", 2 ^ 1006),
     ("ehB", 8)]
 
-/-- **The arithmetic clauses of GE2021's decoded `requires` hold at the GidneyEkera2021Fixed point.** -/
+/-- **The arithmetic clauses of GE2021's decoded `requires` hold at the GidneyEkera2021Fixed
+point.** -/
 theorem point_checks : numericOK params = true := by decide +kernel
 
 /-- **GE2021's parsed top `requires` holds at the GidneyEkera2021Fixed point.** -/
@@ -87,9 +86,9 @@ theorem requires_at_point (F : Nat) : SProp'.holds newDefs (F + 6) (ctxOf params
     (by simp [paramOf, params]) (by simp [paramOf, params]) (by simp [paramOf, params])
     (by simp [paramOf, params]) point_checks F
 
-/-- **The source program is correct at the GidneyEkera2021Fixed point**: GE2021's parsed program, at these
-windows, runways and padding, lowers to a command that meets its parsed `assumes`/`ensures` and
-reads a recoverable outcome with probability at least `1 − ehTail(1003, 1023, 2^1030, 2^1006) −
+/-- **The source program is correct at the GidneyEkera2021Fixed point**: GE2021's parsed program, at
+these windows, runways and padding, lowers to a command that meets its parsed `assumes`/`ensures`
+and reads a recoverable outcome with probability at least `1 − ehTail(1003, 1023, 2^1030, 2^1006) −
 2^{−8} ≥ 0.99` (GE2021's `rw_top_semantic`, through `PointWitness.source_row_of`). -/
 theorem source_row_at_point (F fuel : Nat) :
     ∃ B : FormalRV.Framework.BaseCom (paramOf params "dim"),

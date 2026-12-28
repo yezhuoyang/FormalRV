@@ -3,17 +3,15 @@ import FormalRV.QParamSpec.QParam.QParamCtxCongr
 /-!
 # Transporting a callee's clause to the caller's context
 
-A callee's clause read at the callee's context is the caller's clause read at the caller's context, once
-each rebound parameter is replaced by its argument. This module defines the substitution `sbP` and its side
-conditions `okP` and `envOK`, the context agreement `Ag`, and proves the transport as `transport` and, for
-leaf values that also read the caller's arrays, `transportA`. The side conditions are decidable: the clause
-reads a rebound name only through the replacement, and every `define` reads a rebound name only through a
-parameter the call binds.
+A callee's clause read at the callee's context is the caller's clause read at the caller's context,
+once each rebound parameter is replaced by its argument. This module defines the substitution `sbP`
+and its side conditions `okP` and `envOK`, the context agreement `Ag`, and proves the transport as
+`transport` and, for leaf values that also read the caller's arrays, `transportA`. The side
+conditions are decidable: the clause reads a rebound name only through the replacement, and every
+`define` reads a rebound name only through a parameter the call binds.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed.Subst
 
@@ -156,13 +154,13 @@ theorem lookupVar_prefix_mem (c1 c2 : Ctx) (pre : List (String × ℂ)) (s : Str
       cases hp : (p.1 == s) with
       | true => simp [Ctx.lookupVar, hp]
       | false =>
-          have hne : p.1 ≠ s := by simpa using! hp
+          have hne : p.1 ≠ s := by simpa using hp
           have ht : s ∈ t.map Prod.fst := by
             rw [List.map_cons, List.mem_cons] at hs
             rcases hs with h | h
             · exact absurd h.symm hne
             · exact h
-          simpa [Ctx.lookupVar, hp] using! ih ht
+          simpa [Ctx.lookupVar, hp] using ih ht
 
 /-- binding a call's parameters keeps the contexts agreeing off the names left unbound -/
 theorem Ag.prefix {S : List String} {c1 c2 : Ctx} (h : Ag S c1 c2) (ps : List String)
@@ -273,7 +271,7 @@ theorem evalF_av (de : DefEnv) : ∀ (fuel : Nat) (S : List String), envOK de S 
             (fun s hs => (List.mem_filter.mp hs).1) hS
           exact ihf _ hS' d.body hbody _ _ (by
             rw [hvals]
-            exact h.prefix d.params _ (by simpa using! har))
+            exact h.prefix d.params _ (by simpa using har))
 
 /-! ### Replacing rebound parameters by their arguments -/
 
@@ -574,7 +572,7 @@ theorem evalF_sb : ∀ (e : SExpr) (under : Bool), ok de S B σ under e = true �
               have hv' : List.map (SExpr.evalF de g c2 ∘ sb σ) as =
                   as.map (fun a => SExpr.evalF de g c1 a) := hvals
               rw [hv']
-              exact ((hag c1 c2 hi).prefix d.params _ (by simpa using! har)).symm
+              exact ((hag c1 c2 hi).prefix d.params _ (by simpa using har)).symm
 
 /-- `ok` for a proposition: every expression outside calls, no amplitude binder -/
 def okP : SProp' → Bool

@@ -5,14 +5,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.MaskedPhase
 /-!
 # Full-state row of the `powerProduct` leaf: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.PowerProduct` that read no
-program: `ppWordN`, `testBit_ppWordN`, `ppPreN`, `ppPostN`, `ppBinds`, `PPGeom`. CainXu2026 and
-GidneyEkera2021 use them. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.PowerProduct` keeps the
-rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.PowerProduct` that
+read no program: `ppWordN`, `testBit_ppWordN`, `ppPreN`, `ppPostN`, `ppBinds`, `PPGeom`. CainXu2026
+and GidneyEkera2021 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.PowerProduct` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The `powerProduct` leaf under its full-state row
 

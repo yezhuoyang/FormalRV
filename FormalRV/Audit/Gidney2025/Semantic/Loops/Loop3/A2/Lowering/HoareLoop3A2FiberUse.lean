@@ -3,16 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Co
 /-!
 # Coherent caller family reindexed into the A2 step row
 
-This module reindexes a coherent caller family into the actual conditional third-step source row. The
-fiber amplitude `fiberAmp` collects the caller's members by index (`fiberAmp_encode`,
+This module reindexes a coherent caller family into the actual conditional third-step source row.
+The fiber amplitude `fiberAmp` collects the caller's members by index (`fiberAmp_encode`,
 `amplitude_fiber`), `prepared_input` and `prepared_output` read the row's columns at it, and
 `row_on_family` gives the command's action on the family, with the supplied row as the only premise
 about that action.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2FiberUse
 
@@ -73,7 +71,8 @@ theorem prepared_input (F : Nat) (c : Ctx) (v : String → Nat)
   rw [superOf_reindex (v "dim") S (indices v) a _
     (fun p ↦ basisOf gDefs F (context (reading c (fiberAmp v S a canon) m) p)
       input (fun _ ↦ false)) canon hcan (fun _ _ ↦ rfl)]
-  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp _ _ _ _ _ (amplitude_fiber F c v hv S a canon hcan m)
+  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp _ _ _ _ _
+    (amplitude_fiber F c v hv S a canon hcan m)
 
 theorem prepared_output (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) {I : Type} (S : Finset I) (a : I → ℂ)

@@ -5,14 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Tail.HoareTailRow
 
 This module proves `call_lower`: the parsed call `.call "gLoop1" args .idM`, at any caller arguments
 evaluating to the unit's formals, lowers to `HoareLoop1Lowering.command`, the command the coherent
-`gLoop1` row is proved for. The call inlines the body at the parameter substitution (`elab_call_idM`),
-and the substituted body lowers window by window through the tail row's lowering of the first loop's
-call at its substituted body (`HoareTailRow.iteration_instantiated_lower_parent`).
+`gLoop1` row is proved for. The call inlines the body at the parameter substitution
+(`elab_call_idM`), and the substituted body lowers window by window through the tail row's lowering
+of the first loop's call at its substituted body
+(`HoareTailRow.iteration_instantiated_lower_parent`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1CallContract
 

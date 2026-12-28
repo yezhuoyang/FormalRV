@@ -18,15 +18,15 @@ through the `BasisRail` transplant driver `specTriple_of_gate_transplant`, quoti
 `cuccaro_adder_correct_full` and `cuccaro_prepareConstRead_at_read` instead of re-deriving the
 arithmetic, and `ccAdder_meets_its_spec` and `ccPrep_meets_its_spec` apply them to the parsed
 circuit. The `DefEnv`-general `CorpusShor` lemmas of `CorpusArithCuccaroRail` (`adder_basisOf`,
-`wires_carry` and the chain-shape lemmas) are reused at this file's environments. The other gadgets, up to the guarded
-`ccCtrlModAddConst`, get lowering lemmas such as `ccCtrlModAddConst_lower` that identify each parse
-with a `Gate` term.
+`wires_carry` and the chain-shape lemmas) are reused at this file's environments. The other gadgets,
+up to the guarded `ccCtrlModAddConst`, get lowering lemmas such as `ccCtrlModAddConst_lower` that
+identify each parse with a `Gate` term.
 
 A row counts as bound only when its Lean obligation is the parse of the `.prog` block (a
-`qparmspec_def` constant), never a theorem restating the same mathematics beside it; this file proves
-no arithmetic itself. The `CorpusShor` lemmas are stated over an arbitrary `DefEnv` and environment so
-they can be quoted here; if a lemma ever seems to need a `ccDefs`-specific copy, generalise the
-original instead of forking it.
+`qparmspec_def` constant), never a theorem restating the same mathematics beside it; this file
+proves no arithmetic itself. The `CorpusShor` lemmas are stated over an arbitrary `DefEnv` and
+environment so they can be quoted here; if a lemma ever seems to need a `ccDefs`-specific copy,
+generalise the original instead of forking it.
 
 ## Rebuilding
 
@@ -114,7 +114,7 @@ theorem ccMajChain_unroll_lower (dim N B F : Nat) (env venv : List (String × Na
       = some (gateCom dim (cuccaro_maj_chain N B)) := by
   rw [toBaseCom_unrollHead_gate [] venv 0 N _
         (fun k => cuccaro_MAJ (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
-        (fun k => by simpa using! ccMajCell_lower dim (B + 2*(0+k)) F _ venv),
+        (fun k => by simpa using ccMajCell_lower dim (B + 2*(0+k)) F _ venv),
       cuccaro_maj_chain_eq_headGate N B]
 
 /-- the descending loop, lowered — §12b `toBaseCom_downFrom_gate`.  A third induction: it
@@ -228,9 +228,9 @@ theorem ccAdder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
   intro ju hju jv hjv
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hcc
   have hb : SExpr.evalF ccDefs F cc (SExpr.var "base") = (B : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
   have hn : SExpr.evalF ccDefs F cc (SExpr.var "n") = (N : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have hu : SExpr.evalF ccDefs F cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar])
   have hv : SExpr.evalF ccDefs F cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
@@ -243,7 +243,7 @@ theorem ccAdder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     rw [hpow c (valN_var _ _ _ _ _ hnc)] at hju; exact hju
   have hjvN : jv < 2^N := by
     rw [hpow (c.withVar "u" ((ju : Nat) : ℂ))
-        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc))] at hjv
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc))] at hjv
     exact hjv
   -- `enc` normalised once, then rewritten inside each branch: `underBinders … []` is only defeq
   --   to its body, so a `rw` before the `refine ⟨_,_⟩` finds nothing (TRANSPLANT.md §12c).
@@ -420,11 +420,11 @@ theorem ccPrep_correct (F : Nat) (c : Ctx) (dim bits B C : Nat)
   intro ju hju
   set cc := c.withVar "u" ((ju : Nat) : ℂ) with hccx
   have hb : ∀ f, SExpr.evalF ccDefs f cc (SExpr.var "base") = (B : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
   have hn : ∀ f, SExpr.evalF ccDefs f cc (SExpr.var "bits") = (bits : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have hCv : ∀ f, SExpr.evalF ccDefs f cc (SExpr.var "cst") = (C : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hcc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hcc)
   have hu : ∀ f, SExpr.evalF ccDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
   -- the `define` chain, through the generalised lemma — no `ccDefs` copy was written.
@@ -508,7 +508,8 @@ theorem ccPmCell_lower (dim B C ctl k F : Nat) (env venv : List (String × Nat))
   rw [Nat.zero_add]
   unfold ccPmCellG
   -- `(if p then a else b).toBaseCom` is not `rfl`-equal to `if p then a.toBaseCom else …` at a
-  --   symbolic `p`; the `by_cases` must come first, then `elab_ite`.  Same note as `ccPcCell_lower`.
+  --   symbolic `p`; the `by_cases` must come first, then `elab_ite`.  Same note as
+  --   `ccPcCell_lower`.
   by_cases hbit : Nat.testBit C k
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = true := hbit
     rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
@@ -640,7 +641,8 @@ theorem cuccaro_maj_chain_inv_eq_downGate : ∀ (n B : Nat),
 
 /-- the `ccMAJinv` cell, lowered.  Note the two `CX`s share the control `cw = a+2` and differ in
     target (`a`, then `a+1`) — `cuccaro_MAJ_inv a b c = seq (CCX a b c) (seq (CX c a) (CX c b))`
-    (`cuccaro_MAJ_inv` in `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean`).  Getting that pair the wrong way round would still typecheck. -/
+    (`cuccaro_MAJ_inv` in `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean`).  Getting that pair
+    the wrong way round would still typecheck. -/
 theorem ccMajInvCell_lower (dim a F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt ccGadgets [] (F+4) env
         (Circ.call "ccMAJinv" (litTriple a) MapExpr.idM)).toBaseCom [] dim venv 0
@@ -762,11 +764,12 @@ def ccCtrlModAddConstG (bits B N C ctl flag : Nat) : Gate :=
 
 **The source reads `if not cst = 0:` and the parse is `GPred.isZero` with the branches
 swapped** — `Circ.ite (GPred.isZero (var "cst")) Circ.skip <body>`.  `GPred` has only three
-constructors (`testBit`, `isZero`, `nonzero`, `GPred` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`): there is no `not` and no `eq`
-in the predicate language, so the parser normalises the negation into the branch order.  I guessed
-`GPred.nonzero` from the source text and was wrong; reading the parse is what settled it.  The
-gate below is unaffected — `if C = 0 then Gate.I else …` is what both spellings mean — but a proof
-written against the guessed predicate does not even elaborate.
+constructors (`testBit`, `isZero`, `nonzero`, `GPred` in
+`FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`): there is no `not` and no `eq` in the predicate
+language, so the parser normalises the negation into the branch order.  I guessed `GPred.nonzero`
+from the source text and was wrong; reading the parse is what settled it.  The gate below is
+unaffected — `if C = 0 then Gate.I else …` is what both spellings mean — but a proof written against
+the guessed predicate does not even elaborate.
 
 **The fuel must be `F + 19`, not the numeral 19.**  `elab_ite` is stated at `?f + 1`, and a
 numeral literal does not match that pattern syntactically (`19` is `OfNat.ofNat 19`, not `18 + 1`),

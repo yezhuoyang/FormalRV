@@ -5,10 +5,10 @@ import FormalRV.Compile.CodeBlock.BlockEncodingFamily
 # Signed resource chart in inventory-block coordinates
 
 This module places a named signed resource in recursive inventory-block coordinates. It defines the
-physical and logical coordinates `physical` and `logical`, the hidden logical slots `Hidden` with their
-explicit zero state `zero`, and the resource encoder `block`, and proves `zero_column` and `prepared`.
-Unused logical slots are explicit zero states, and the CCZ chart (`triple`) preserves the joint
-three-port state.
+physical and logical coordinates `physical` and `logical`, the hidden logical slots `Hidden` with
+their explicit zero state `zero`, and the resource encoder `block`, and proves `zero_column` and
+`prepared`. Unused logical slots are explicit zero states, and the CCZ chart (`triple`) preserves
+the joint three-port state.
 -/
 
 namespace FormalRV.Compile.SignedResourceChart
@@ -58,7 +58,6 @@ noncomputable def block (c : CertifiedCodeBlock.Certificate code) (hk : 0 < code
   BlockEncoding.reindex (repeated c.block (arity species)) (physical code.n species).symm
     (logical hk species)
 
-set_option maxRecDepth 4000 in
 theorem zero_column (c : CertifiedCodeBlock.Certificate code) (hk : 0 < code.k)
     (species : MagicSpecies) (i : Fin (CanonicalDelivery.physicalCard code.n species))
     (j : Fin (2 ^ arity species)) :

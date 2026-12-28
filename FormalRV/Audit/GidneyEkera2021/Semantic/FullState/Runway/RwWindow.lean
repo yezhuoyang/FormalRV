@@ -5,17 +5,16 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwWindow
 /-!
 # A window of the folded register is the source define's window
 
-`geCopyFoldedWindow` reads window `k` of the folded register at `R` in the full state, while the source
-define `rwPassSum` indexes its table by window `k` of `vwWord` of the register's pieces. This module
-proves that the two agree (`vwWindow_fold`), through the shift of the fold to offset `0` (`fold_shift`)
-and the fold's dependence on the pieces alone (`fold_agree`, `vwPos_cases`).
+`geCopyFoldedWindow` reads window `k` of the folded register at `R` in the full state, while the
+source define `rwPassSum` indexes its table by window `k` of `vwWord` of the register's pieces. This
+module proves that the two agree (`vwWindow_fold`), through the shift of the fold to offset `0`
+(`fold_shift`) and the fold's dependence on the pieces alone (`fold_agree`, `vwPos_cases`).
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwWindow`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## A window read from the folded register is the source define's window
 
@@ -47,7 +46,7 @@ theorem fold_shift (G L R P z j : Nat) : ∀ n,
     rw [rwFoldN, rwFoldN, testBit_setRegN, testBit_setRegN, testBit_setRegN, testBit_setRegN,
       fold_shift G L R P z j n, fSum_shift G L R z n]
     simp only [Nat.zero_add]
-    split_ifs <;> first | rfl | (congr 1 <;> omega) | omega
+    split_ifs <;> first | rfl | (congr 1 <;> omega)
 
 /-- two states agreeing on the pieces fold alike, on the pieces and on the written carries -/
 theorem fold_agree {G L P x x' : Nat} (hx : ∀ i < P * L, x.testBit i = x'.testBit i) :
@@ -103,7 +102,7 @@ theorem vwPos_cases {P G L v : Nat} (hP : 0 < P) (hGL : G ≤ L) (hv : v < vwWid
 theorem vwWord_lt (P G L y : Nat) : vwWordN P G L y < 2 ^ vwWidthN P G L := by
   have h := digits_lt (L := 1) (n := vwWidthN P G L)
     (a := fun v ↦ bitN (rwFoldN G L 0 P (P - 1) y) (vwPosN P G L 0 v))
-    (fun _ _ ↦ by simpa using! bitN_lt_two _ _)
+    (fun _ _ ↦ by simpa using bitN_lt_two _ _)
   simp only [Nat.mul_one] at h
   exact h
 

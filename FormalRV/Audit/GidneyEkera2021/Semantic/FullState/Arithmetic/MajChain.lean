@@ -4,18 +4,17 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.MajChain
 /-!
 # Full-state row of `relocMajChain` from the `cuccaroMAJ` contract
 
-This module parses the `relocMajChain` gadget of `GE2021.prog` and proves its row using nothing about MAJ
-but its parsed row: each trip's command comes from `maj_parsedCall` as an opaque command. The ripple
-arithmetic is about the spec word functions (`majN`, `chainN`, the invariant `majInv`, `chain_bits`), so
-it holds for any MAJ implementation that meets the same row. The parent's loop is lowered to opaque calls
-in `chain_parsedCall`.
+This module parses the `relocMajChain` gadget of `GE2021.prog` and proves its row using nothing
+about MAJ but its parsed row: each trip's command comes from `maj_parsedCall` as an opaque command.
+The ripple arithmetic is about the spec word functions (`majN`, `chainN`, the invariant `majInv`,
+`chain_bits`), so it holds for any MAJ implementation that meets the same row. The parent's loop is
+lowered to opaque calls in `chain_parsedCall`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.MajChain`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `relocMajChain` from the `cuccaroMAJ` contract only
 
@@ -126,7 +125,8 @@ theorem middle_value (F : Nat) (c : Ctx) (Ne Xe Ye : SExpr) (n x y : Nat)
       (by intro nm hnm
           simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf] at hnm
           simp [adderNames, hnm]) c]
-  exact ge_middle_value F c _ _ _ n x y (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
+  exact ge_middle_value F c _ _ _ n x y (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
+    (evalF_lit_any _ _ _ _)
 
 theorem ChainCtx.amp {c : Ctx} {dim n accBase addBase : Nat}
     (h : ChainCtx c dim n accBase addBase) (g : Nat → ℂ) :
@@ -219,7 +219,8 @@ theorem majority_carry (x y k : Nat) :
   show _ = xor (xor (Nat.testBit x k && Nat.testBit y k)
       (Nat.testBit y k && FormalRV.Arithmetic.Adder.carry false k _ _))
     (Nat.testBit x k && FormalRV.Arithmetic.Adder.carry false k _ _)
-  cases FormalRV.Arithmetic.Adder.carry false k (fun i => Nat.testBit x i) (fun i => Nat.testBit y i)
+  cases FormalRV.Arithmetic.Adder.carry false k (fun i => Nat.testBit x i)
+    (fun i => Nat.testBit y i)
     <;> cases x.testBit k <;> cases y.testBit k <;> rfl
 
 theorem majA_zero (n addBase : Nat) : majA n addBase 0 = addBase + n := by simp [majA]
@@ -256,7 +257,8 @@ theorem majInv_step {n accBase addBase x y k : Nat} (f : BasisFn) (hsep : accBas
     · rw [majA_pos n addBase k h0]
       unfold majInv
       rw [ite_eq_right (show ¬(addBase + (k - 1) = addBase + n) by omega),
-        ite_eq_right (show ¬(accBase ≤ addBase + (k - 1) ∧ addBase + (k - 1) < accBase + n) by omega),
+        ite_eq_right (show ¬(accBase ≤ addBase + (k - 1) ∧ addBase + (k - 1) <
+        accBase + n) by omega),
         ite_eq_left (show addBase ≤ addBase + (k - 1) ∧ addBase + (k - 1) < addBase + n by omega),
         ite_eq_right (show ¬(addBase + (k - 1) - addBase + 1 < k) by omega),
         ite_eq_left (show addBase + (k - 1) - addBase + 1 = k by omega)]
@@ -300,11 +302,12 @@ theorem majInv_step {n accBase addBase x y k : Nat} (f : BasisFn) (hsep : accBas
       rw [majA_zero, carryB_zero]
       unfold majInv
       rw [ite_eq_left rfl, ite_eq_right (show ¬(0 + 1 = 0) by omega)]
-      all_goals cases y.testBit 0 <;> rfl
+      cases y.testBit 0 <;> rfl
     · rw [majA_pos n addBase k h0]
       unfold majInv
       rw [ite_eq_right (show ¬(addBase + (k - 1) = addBase + n) by omega),
-        ite_eq_right (show ¬(accBase ≤ addBase + (k - 1) ∧ addBase + (k - 1) < accBase + n) by omega),
+        ite_eq_right (show ¬(accBase ≤ addBase + (k - 1) ∧ addBase + (k - 1) <
+        accBase + n) by omega),
         ite_eq_left (show addBase ≤ addBase + (k - 1) ∧ addBase + (k - 1) < addBase + n by omega),
         ite_eq_left (show addBase + (k - 1) - addBase + 1 < k + 1 by omega),
         show addBase + (k - 1) - addBase + 1 = k by omega]
@@ -347,7 +350,8 @@ theorem chainN_bit {n accBase addBase : Nat} (hsep : accBase + n ≤ addBase) (w
     cases (getRegN w addBase n).testBit 0 <;> decide
   rw [ite_eq_right (show ¬(addBase + n ≤ q ∧ q < addBase + n + 1) by omega), ite_eq_right h1]
   by_cases h2 : accBase ≤ q ∧ q < accBase + n
-  · rw [ite_eq_right (show ¬(addBase ≤ q ∧ q < addBase + n) by omega), ite_eq_left h2, ite_eq_left h2]
+  · rw [ite_eq_right (show ¬(addBase ≤ q ∧ q < addBase + n) by omega), ite_eq_left h2,
+      ite_eq_left h2]
   rw [ite_eq_right h2, ite_eq_right h2]
 
 /-- the bits after all `n` trips -/
@@ -416,7 +420,7 @@ theorem call3_args (g : String) (hg : ∃ d, GadgetEnv.find geGadgets g = some d
   have e1 : args.map (fun e ↦ GExpr.lit (GExpr.eval env aenv e)) =
       [GExpr.lit a, GExpr.lit b, GExpr.lit cin] := by
     have := congrArg (List.map GExpr.lit) h
-    simpa [List.map_map, Function.comp_def] using! this
+    simpa [List.map_map, Function.comp_def] using this
   rw [e1]
   rfl
 

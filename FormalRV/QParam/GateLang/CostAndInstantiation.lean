@@ -131,8 +131,8 @@ def xCtrlCost : Nat → Option Cost
   | n + 2 => some (blocksCost (ctrlBlocks n (0, 1)))   -- CCX tree under `n` further controls
 
 /-- **An `H` under `n` quantum controls.**  `.H q` lowers to one `app1` leaf
-    (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so `n ≥ 1` controls emit `ctrlBlocks (n−1) (1, 0)` blocks.
-    `n = 0` is the frozen `{ cliff := 1 }`.
+    (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so `n ≥ 1` controls emit
+    `ctrlBlocks (n−1) (1, 0)` blocks. `n = 0` is the frozen `{ cliff := 1 }`.
 
     So `ctrl 0 (H 1)`, which `toBaseCom` accepts, has a cost. -/
 def hCtrlCost : Nat → Option Cost
@@ -163,9 +163,10 @@ theorem crzCost_one : crzCost 1 = { t := 2, cliff := 2 } := rfl
 /-- **An `Rz` under `n ≥ 2` quantum controls**; the argument is `n − 2`.
 
     The innermost control does not go through `Com.control?` at all: `.ctrl q (.Rz t k)` has its
-    own lowering arm (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), a single `embedU` holding the 5-leaf term
-    `Rz(λ/2) cq ⨾ CNOT ⨾ Rz(−λ/2) ct ⨾ CNOT ⨾ Rz(λ/2) ct` — **3 `app1` + 2 `app2`**.  The remaining
-    `n − 1` controls are per-leaf, so the block census is `ctrlBlocks (n−2) (3, 2)`.
+    own lowering arm (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), a single
+    `embedU` holding the 5-leaf term `Rz(λ/2) cq ⨾ CNOT ⨾ Rz(−λ/2) ct ⨾ CNOT ⨾ Rz(λ/2) ct` — **3
+    `app1` + 2 `app2`**.  The remaining `n − 1` controls are per-leaf, so the block census is
+    `ctrlBlocks (n−2) (3, 2)`.
 
     **It does not read `k`,** and it cannot: past the first control the rotation indices are the
     halved angles of the ABC blocks, which `rzCost` cannot classify (see `blocksCost`).  That the
@@ -176,7 +177,8 @@ theorem crzCost_one : crzCost 1 = { t := 2, cliff := 2 } := rfl
     charges `rzCost (k+1) + rzCost (k+1) + {cliff := 2}` — two rotations — for a term that emits
     three (`Rz(λ/2)` twice on the target and once on the control).  At `k = 0` the emission is
     3 index-1 (S-class) + 2 CNOT = `{cliff := 5}` while `crzCost 0 = { cliff := 3 }`.  Correcting it
-    changes the published counts of every `Circ.CZ`, `cphase` and QFT ladder in GE2021/Gidney/Shor. -/
+    changes the published counts of every `Circ.CZ`, `cphase` and QFT ladder in
+    GE2021/Gidney/Shor. -/
 def rzCtrlCost (k : Nat) : Cost := blocksCost (ctrlBlocks k (3, 2))
 
 /-! ### §8b. Loop binders and reversal-safety
@@ -472,10 +474,10 @@ def Circ.costN? (n : Nat) (env : VarEnv) (aenv : ArrEnv) : Circ → Option Cost
   | .call _ _ _    => none
   -- Reversal preserves the tally, so an `.inv` over a reversal-safe body costs its body.  This
   -- arm used to be `none` outright, which made `Circ.costSym` refuse every uncompute — the reason
-  -- `FormalRV/QParamSpec/Grover.lean`'s `grover_R_count_symbolic` is open, since `mcz` uncomputes its
-  -- AND-chain with `.inv`.  The guard is not decoration: `revCostOk` is false on a nested `.inv`
-  -- and on a loop whose bounds read a rebound name, and on those `Circ.reverse` really does change
-  -- the tally.
+  -- `FormalRV/QParamSpec/Grover.lean`'s `grover_R_count_symbolic` is open, since `mcz` uncomputes
+  -- its AND-chain with `.inv`.  The guard is not decoration: `revCostOk` is false on a nested
+  -- `.inv` and on a loop whose bounds read a rebound name, and on those `Circ.reverse` really does
+  -- change the tally.
   | .cif _ b     => if n == 0 then b.costN? 0 env aenv else none
   -- A record parity charges its body once — the compiler emits one classical `parity` step and
   --   One `when`, and a `when` charges its body unconditionally.  This arm is why `cifPar` is a
@@ -592,7 +594,8 @@ theorem costN?_Rz_one (q k : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     a different circuit and `toBaseCom` does not emit it.) -/
 theorem xCtrlCost_three : xCtrlCost 3 = some { t := 42, toff := 6, cliff := 18, rot := 36 } := rfl
 
-theorem xCtrlCost_four : xCtrlCost 4 = some { t := 378, toff := 54, cliff := 180, rot := 360 } := rfl
+theorem xCtrlCost_four : xCtrlCost 4 = some { t := 378, toff := 54, cliff := 180, rot := 360 } :=
+  rfl
 
 theorem xCtrlCost_five :
     xCtrlCost 5 = some { t := 3528, toff := 504, cliff := 1692, rot := 3384 } := rfl
@@ -601,7 +604,8 @@ theorem hCtrlCost_one : hCtrlCost 1 = some { cliff := 2, rot := 4 } := rfl
 
 theorem hCtrlCost_two : hCtrlCost 2 = some { t := 14, toff := 2, cliff := 8, rot := 16 } := rfl
 
-theorem hCtrlCost_three : hCtrlCost 3 = some { t := 140, toff := 20, cliff := 68, rot := 136 } := rfl
+theorem hCtrlCost_three : hCtrlCost 3 = some { t := 140, toff := 20, cliff := 68, rot := 136 } :=
+  rfl
 
 theorem rzCtrlCost_zero : rzCtrlCost 0 = { t := 14, toff := 2, cliff := 6, rot := 12 } := rfl
 
@@ -720,8 +724,8 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
     match c with
     | .call n args m =>
         -- A reversed call resolves by inlining the forward gadget and reversing the result —
-        -- the ordering, by construction.  The body is present before `Circ.reverse` touches it, so the
-        -- case `Circ.reverse` cannot handle (reversing an un-expanded call) never arises, and
+        -- the ordering, by construction.  The body is present before `Circ.reverse` touches it, so
+        -- the case `Circ.reverse` cannot handle (reversing an un-expanded call) never arises, and
         -- `Circ.reverse` flips any nested calls so the direction carries on down.
         match genv.find (if isRev n then dropRev n else n) with
         | some d =>
@@ -734,8 +738,8 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
               -- flip it a third time — so the result would depend on the parity of remaining fuel
               -- (measured: true,false,true,false,… at fuel 0,1,2,3).  Handing back the forward
               -- call means the inner recursion adds no reversal of its own and the single outer
-              -- flip applies exactly once.  This is surface-reachable: `FormalRV/QParamSpec/Parser.lean`
-              -- makes a placement mandatory on every `uncompute`.
+              -- flip applies exactly once.  This is surface-reachable:
+              -- `FormalRV/QParamSpec/Parser.lean` makes a placement mandatory on every `uncompute`.
               (if m.isId then body else
                 (Circ.place (m.freeze env aenv) body).getD
                   (.call (if isRev n then dropRev n else n) args m))
@@ -763,7 +767,8 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
     | .cifPar v n c q b =>
         if Circ.parBody b && !((Circ.freeVars [] b).contains v) then
           .cifPar v (.lit (n.eval env aenv))
-            (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k => c.eval ((v, k) :: env) aenv))
+            (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k => c.eval
+            ((v, k) :: env) aenv))
             (.nonzero (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k =>
               if q.eval ((v, k) :: env) aenv then 1 else 0)))
             (Circ.instantiate genv aenv fuel env b)
@@ -771,8 +776,8 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
         (List.range (n.eval env aenv)).foldl
           (fun acc k => .seq acc
             (if q.eval ((v, k) :: env) aenv
-             then .cif (.lit (c.eval ((v, k) :: env) aenv)) (Circ.instantiate genv aenv fuel ((v, k) :: env) b)
-             else .skip)) .skip
+             then .cif (.lit (c.eval ((v, k) :: env) aenv))
+             (Circ.instantiate genv aenv fuel ((v, k) :: env) b) else .skip)) .skip
     | .ctrl q b  => .ctrl (.lit (q.eval env aenv)) (Circ.instantiate genv aenv fuel env b)
     | .embed o b => .embed (.lit (o.eval env aenv)) (Circ.instantiate genv aenv fuel env b)
     | .forRange v lo hi b =>

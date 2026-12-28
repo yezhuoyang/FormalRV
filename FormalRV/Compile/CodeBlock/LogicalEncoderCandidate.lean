@@ -6,9 +6,9 @@ import Mathlib.Data.List.Enum
 
 This module proves declaration-derived obligations for the actual sparse signed encoder candidates:
 `positive_candidate_exists` (a seed with positive norm exists), `candidate_entry`, and
-`candidate_stabilizers` (every candidate column is fixed by the stabilizers, from `zero_parent_fixed`,
-`fold_fixed` and `column_parent_fixed`). These proofs target the existing certifier equations and do not
-assume an accepted candidate.
+`candidate_stabilizers` (every candidate column is fixed by the stabilizers, from
+`zero_parent_fixed`, `fold_fixed` and `column_parent_fixed`). These proofs target the existing
+certifier equations and do not assume an accepted candidate.
 -/
 
 namespace FormalRV.Compile.LogicalEncoderCandidate

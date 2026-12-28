@@ -5,12 +5,12 @@ import FormalRV.Compile.Lowering.Calls.CallReturnContext
 # History inputs of the call-return theorem from accepted callee lowering
 
 This module constructs the history inputs of the call-return theorem from accepted callee lowering:
-`HistoryReceipt.returned` and `returning_history` build callee execution, emitted local syntax and caller
-export tracking together, packaged as `ReturnReceipt` with `returnState` and `returnCursor`. It covers the
-accepted local, sequence, guard and embedding fragment, uniformly in arguments and caller allocation bases,
-with the callee syntax decoded at its local frame. General retained-call syntax and arbitrary loop or
-parameter-choice callee lowering remain separate obligations. The declarations live in the namespace
-`HierarchicalLowering`.
+`HistoryReceipt.returned` and `returning_history` build callee execution, emitted local syntax and
+caller export tracking together, packaged as `ReturnReceipt` with `returnState` and `returnCursor`.
+It covers the accepted local, sequence, guard and embedding fragment, uniformly in arguments and
+caller allocation bases, with the callee syntax decoded at its local frame. General retained-call
+syntax and arbitrary loop or parameter-choice callee lowering remain separate obligations. The
+declarations live in the namespace `HierarchicalLowering`.
 -/
 
 namespace FormalRV.Compile.HierarchicalLowering
@@ -47,12 +47,12 @@ theorem HistoryReceipt.returned
   obtain ⟨input, inputMember, history, related⟩ := receipt.histories output member
   refine ⟨input, inputMember, history, related, ?_⟩
   have portShape : history.ports.map Prod.fst = result.after.bindings.ports := by
-    simpa only [empty, List.append_nil] using! related.ports.symm
+    simpa only [empty, List.append_nil] using related.ports.symm
   have recordShape : history.records.map Prod.fst = result.after.bindings.records := by
-    simpa only [empty, List.append_nil] using! related.records.symm
+    simpa only [empty, List.append_nil] using related.records.symm
   have preserved := CallReturnContext.preservation env callerCtx callerBase callerState caller
     callerValid args recordBase result.after.bindings.next history.ports history.records
-    (by simpa only [families input inputMember] using! related.valid.ports)
+    (by simpa only [families input inputMember] using related.valid.ports)
     related.valid.records
   simpa only [portShape, recordShape] using! preserved
 

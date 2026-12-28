@@ -5,10 +5,11 @@ import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRunAllocation
 # Scoping and allocation of an emitted rotation run
 
 This module gives the actual scoping and allocation of an emitted rotation run. It defines `items`,
-`blocks`, `finalBase`, `finalMap` and `preparationCount`, and proves `inline_blocks`, `inline_emitted`,
-`allocated_right` and `allocated`. The raw compiler reservation counter is threaded independently of the
-scoper's preparation base; a positive T advances the first by three and the second by two. Neither the
-run nor its merged rotation list is split at source-gate boundaries.
+`blocks`, `finalBase`, `finalMap` and `preparationCount`, and proves `inline_blocks`,
+`inline_emitted`, `allocated_right` and `allocated`. The raw compiler reservation counter is
+threaded independently of the scoper's preparation base; a positive T advances the first by three
+and the second by two. Neither the run nor its merged rotation list is split at source-gate
+boundaries.
 -/
 
 set_option autoImplicit false
@@ -94,7 +95,7 @@ theorem inline_blocks (gs : PPMGadgetEnv) (rawBase : GExpr) (rs : List RotSym)
     cases rs with
     | nil =>
       exact inline_leaf gs fuel base (.add rawBase (.lit used)) am r hr.1 hr.2 hqr
-        (by simpa using! le_trans (by decide : 16 ≤ 1 + 16) hf)
+        (by simpa using le_trans (by decide : 16 ≤ 1 + 16) hf)
     | cons s ss =>
       cases fuel with
       | zero => simp at hf

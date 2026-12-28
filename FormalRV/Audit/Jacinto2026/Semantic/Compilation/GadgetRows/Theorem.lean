@@ -6,12 +6,12 @@ import FormalRV.Audit.Jacinto2026.Semantic.Compilation.EndToEnd
 
 `lib_row_located_with` instantiated for the Jacinto2026 library (`Facts`: the rows read from the
 artifact and the source, P8, the library facts), the inlined source the artifact compiles, its
-admission contracts (`Admission.libKP`), and the plain-CCZ Toffoli form (`compileKW false .plainOpen`).
+admission contracts (`Admission.libKP`), and the plain-CCZ Toffoli form
+(`compileKW false .plainOpen`).
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Jacinto2026.Compilation.GadgetRows
 

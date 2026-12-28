@@ -8,8 +8,8 @@ A register `[zB, zB + nL)` plus an addend `A F` that the label fixes off the cha
 a constant masked by a control bit), with Gidney's temporary-AND carries on `[cB, cB + nC)`.  The
 addend is never written: its bit `i` is XORed into the carry below by a toggle (`CX(ctl, c)` or
 `X(c)` when the constant's bit is set), so forward cell `i ≥ 1` is
-`CX(c_{i-1}, z_i); toggle; CCX(c_{i-1}, z_i, c_i); toggle; CX(c_{i-1}, c_i)` (`fwdCell`).  On a label
-whose carries are clear, the sweep's first `i` carries hold the ripple carries of `zWord + A`
+`CX(c_{i-1}, z_i); toggle; CCX(c_{i-1}, z_i, c_i); toggle; CX(c_{i-1}, c_i)` (`fwdCell`).  On a
+label whose carries are clear, the sweep's first `i` carries hold the ripple carries of `zWord + A`
 (`carryAtB`, `cin`) and register bits `1 … i-1` their carry-ins XORed in (`fwdLab`); cell `i` takes
 `fwdLab F i` to `fwdLab F (i + 1)` (`fwd_step`, Boolean algebra; `fwdCell_pair` on pairs).
 Jacinto2026's semiclassical coset initialiser runs it twice: in its controlled constant adder and
@@ -17,7 +17,6 @@ in its comparator.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Shared.ConstCarry
 
@@ -156,8 +155,8 @@ def CarriesClear (F : Nat → Bool) : Prop := ∀ j, j < nC → F (cB + j) = fal
 
 variable {zB cB nL nC A T}
 
-theorem fwdCell_pair (hT : TogPair cB nC A T) {i : Nat} (h1 : 1 ≤ i) (hiC : i < nC) (hz : zB + i < dim)
-    (hc : cB + i < dim) (hne1 : cB + i - 1 ≠ zB + i) (hne2 : zB + i ≠ cB + i)
+theorem fwdCell_pair (hT : TogPair cB nC A T) {i : Nat} (h1 : 1 ≤ i) (hiC : i < nC)
+    (hz : zB + i < dim) (hc : cB + i < dim) (hne1 : cB + i - 1 ≠ zB + i) (hne2 : zB + i ≠ cB + i)
     (G G' : Nat → Bool) :
     c_eval (fwdCell zB cB T i) (outerOf dim G G') =
       outerOf dim (fwdCellA zB cB A i G) (fwdCellA zB cB A i G') := by
@@ -169,7 +168,8 @@ theorem fwdCell_pair (hT : TogPair cB nC A T) {i : Nat} (h1 : 1 ≤ i) (hiC : i 
 
 /-- a forward cell does not see an `X` on a wire it does not touch -/
 theorem XCov_fwdCell {i w : Nat} (h1 : 1 ≤ i) (hw : w < dim) (hz : zB + i < dim) (hc : cB + i < dim)
-    (hne1 : cB + i - 1 ≠ zB + i) (hne2 : zB + i ≠ cB + i) (hTw : FormalRV.QParamSpec.Basis.XCov dim w (T i))
+    (hne1 : cB + i - 1 ≠ zB + i) (hne2 : zB + i ≠ cB + i)
+    (hTw : FormalRV.QParamSpec.Basis.XCov dim w (T i))
     (hwz : w ≠ zB + i) (hwc : w ≠ cB + i) (hwc' : w ≠ cB + i - 1) :
     FormalRV.QParamSpec.Basis.XCov dim w (fwdCell zB cB T i) :=
   FormalRV.QParamSpec.Basis.XCov_useq dim w _ _

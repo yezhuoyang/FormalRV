@@ -4,17 +4,17 @@ import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwMath
 /-!
 # `geFoldOne` and `geUnfoldOne` from their callees' rows
 
-This module parses `geFoldOne` and `geUnfoldOne` from `GE2021.prog` (`rwFold1`, `rwUnfold1`) and proves
-their rows from their callees' rows only. The fold swaps a fresh carry cell into the bit above the
-target's low band, adds a copy of the runway into the low band with one carry (`relocAdder` on `cm + 1`
-bits), uncopies and swaps the carry back out: the low band holds `(low + runway) mod 2^cm` and the carry
-cell the carry (`fold_word`, `fold_action`). The unfold complements the same `cm + 1` bits around the
-add, which subtracts (`unfold_word`, `unfold_action`); the rows are `fold_parsedCall` and
-`unfold_parsedCall`, with their actions `fold_rowAction` and `unfold_rowAction`.
+This module parses `geFoldOne` and `geUnfoldOne` from `GE2021.prog` (`rwFold1`, `rwUnfold1`) and
+proves their rows from their callees' rows only. The fold swaps a fresh carry cell into the bit
+above the target's low band, adds a copy of the runway into the low band with one carry
+(`relocAdder` on `cm + 1` bits), uncopies and swaps the carry back out: the low band holds
+`(low + runway) mod 2^cm` and the carry cell the carry (`fold_word`, `fold_action`). The unfold
+complements the same `cm + 1` bits around the add, which subtracts (`unfold_word`, `unfold_action`);
+the rows are `fold_parsedCall` and `unfold_parsedCall`, with their actions `fold_rowAction` and
+`unfold_rowAction`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `geFoldOne` and `geUnfoldOne` from their callees' rows only
 
@@ -50,7 +50,8 @@ theorem swap1_eq {a b : Nat} (hab : a ≠ b) (w : Nat) :
   rw [testBit_swap1 hab, testBit_setRegN, testBit_setRegN]
   by_cases hqa : q = a
   · subst hqa
-    rw [ite_eq_left rfl, ite_eq_right (by omega), ite_eq_left (by omega), Nat.sub_self, testBit_bitN_zero]
+    rw [ite_eq_left rfl, ite_eq_right (by omega), ite_eq_left (by omega), Nat.sub_self,
+    testBit_bitN_zero]
   · rw [ite_eq_right hqa]
     by_cases hqb : q = b
     · subst hqb; rw [ite_eq_left rfl, ite_eq_left (by omega), Nat.sub_self, testBit_bitN_zero]
@@ -212,7 +213,7 @@ theorem fold_word {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc zP ad
   · simp only [and_self, show ¬(zP ≤ q ∧ q < zP + 1) by omega, ite_false,
       show ¬(acc + cm ≤ q ∧ q < acc + cm + 1) by omega, hq4, ite_true, Nat.zero_testBit, hq3]
     rw [hZ0, foldZ0N, testBit_setRegN, ite_eq_left (by omega)]; simp
-  · simp only [and_self, show ¬(zP ≤ q ∧ q < zP + 1) by omega, ite_false,
+  · simp only [show ¬(zP ≤ q ∧ q < zP + 1) by omega, ite_false,
       show ¬(acc + cm ≤ q ∧ q < acc + cm + 1) by omega, hq4, hq3,
       show ¬(acc ≤ q ∧ q < acc + (cm + 1)) by omega]
 
@@ -481,7 +482,7 @@ theorem getRegN_setRegN_top (w a m v : Nat) :
       have h2 : v % 2 < 2 ^ (j - m) := lt_of_lt_of_le (Nat.mod_lt _ (by omega))
         (by
           have : 2 ^ 1 ≤ 2 ^ (j - m) := Nat.pow_le_pow_right (by omega) (by omega)
-          simpa using! this)
+          simpa using this)
       rw [Nat.testBit_eq_false_of_lt h2]
       simp [show ¬ j < m + 1 by omega]
 
@@ -606,12 +607,12 @@ theorem unfold_word {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc zP 
   simp only [testBit_setRegN]
   simp only [u0]
   by_cases hq1 : q = zP
-  · subst hq1; simp only [show q ≤ q ∧ q < q + 1 by omega, and_self, ite_true, hl, hr]
+  · subst hq1; simp only [show q ≤ q ∧ q < q + 1 by omega, and_self, ite_true, hr]
   by_cases hq2 : q = acc + cm
   · subst hq2
-    simp only [show ¬(acc ≤ acc + cm ∧ acc + cm < acc + cm) by omega, ite_false,
-      show acc + cm ≤ acc + cm ∧ acc + cm < acc + cm + 1 by omega, ite_true, Nat.sub_self,
-      testBit_bitN_zero, show ¬(zP ≤ acc + cm ∧ acc + cm < zP + 1) by omega,
+    simp only [ite_false,
+      show acc + cm ≤ acc + cm ∧ acc + cm < acc + cm + 1 by omega, Nat.sub_self,
+      show ¬(zP ≤ acc + cm ∧ acc + cm < zP + 1) by omega,
       show ¬(add ≤ acc + cm ∧ acc + cm < add + (cm + 2)) by omega,
       show ¬(add ≤ acc + cm ∧ acc + cm < add + cm) by omega,
       show acc ≤ acc + cm ∧ acc + cm < acc + (cm + 1) by omega]
@@ -622,16 +623,16 @@ theorem unfold_word {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc zP 
       show ¬(acc + cm ≤ q ∧ q < acc + cm + 1) by omega,
       show ¬(add ≤ q ∧ q < add + cm) by omega,
       show acc ≤ q ∧ q < acc + (cm + 1) by omega, Nat.testBit_mod_two_pow,
-      decide_eq_true (show q - acc < cm by omega), Bool.true_and, and_self, hl, hr]
+      decide_eq_true (show q - acc < cm by omega), Bool.true_and, and_self, hr]
   by_cases hq4 : add ≤ q ∧ q < add + (cm + 2)
   · have hu0 : (setRegN z add (cm + 2) 0).testBit q = false := by
       rw [testBit_setRegN, ite_eq_left hq4, Nat.zero_testBit]
     simp only [show ¬(zP ≤ q ∧ q < zP + 1) by omega, ite_false,
-      show ¬(acc + cm ≤ q ∧ q < acc + cm + 1) by omega, hq4, ite_true, hq3,
+      show ¬(acc + cm ≤ q ∧ q < acc + cm + 1) by omega, hq4, hq3,
       show ¬(acc ≤ q ∧ q < acc + (cm + 1)) by omega, Nat.zero_testBit, hu0]
     by_cases hq5 : add ≤ q ∧ q < add + cm
-    · simp [hq5, hu0]
-    · simp [hq5, hu0]
+    · simp [hq5]
+    · simp
       intro h1 h2
       omega
   · simp only [show ¬(zP ≤ q ∧ q < zP + 1) by omega, ite_false,

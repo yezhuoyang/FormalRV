@@ -4,12 +4,13 @@ import FormalRV.Compile.Target.SparseReplayFuel
 /-!
 # Record-compiler receipts linked to a target gadget table
 
-This module defines compiler receipts linked to an exact target gadget table, with separate sufficient source
-and target call depths: `Receipt`, built by `ofReceipt`, with `Receipt.decoding`, `Receipt.histories_at`,
-`Receipt.correct_context` and `Receipt.certifies_context`. Bounds depend on the parameter environment, so
-structurally recursive gadgets are not excluded by a fixed-depth interface, and larger-fuel histories follow
-from replay. The public receipts are left unchanged; retained-call lowering must construct this stronger link,
-because an arbitrary target table cannot justify a retained call.
+This module defines compiler receipts linked to an exact target gadget table, with separate
+sufficient source and target call depths: `Receipt`, built by `ofReceipt`, with `Receipt.decoding`,
+`Receipt.histories_at`, `Receipt.correct_context` and `Receipt.certifies_context`. Bounds depend on
+the parameter environment, so structurally recursive gadgets are not excluded by a fixed-depth
+interface, and larger-fuel histories follow from replay. The public receipts are left unchanged;
+retained-call lowering must construct this stronger link, because an arbitrary target table cannot
+justify a retained call.
 -/
 
 namespace FormalRV.Compile.LinkedRecordCompilerCertificate

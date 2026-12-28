@@ -3,10 +3,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Statements.Hoa
 /-!
 # Fourth-loop step: add-back and flag readout after the first readout
 
-This module carries the fourth-loop step's add-back sequence and the flag readout after the first readout,
-through their parsed rows, on the mixed readout output. `addback_on_readout_matrix` admits every nonzero
-matrix entry of the first readout to the parsed add-back row, and `addback_after_lookup_readout` composes
-lookup, subtraction, readout and add-back through their parsed assertions.
+This module carries the fourth-loop step's add-back sequence and the flag readout after the first
+readout, through their parsed rows, on the mixed readout output. `addback_on_readout_matrix` admits
+every nonzero matrix entry of the first readout to the parsed add-back row, and
+`addback_after_lookup_readout` composes lookup, subtraction, readout and add-back through their
+parsed assertions.
 -/
 
 set_option autoImplicit false
@@ -237,8 +238,9 @@ theorem mx_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx)
       (k : Nat) (hk : k < v "f" + 1) : f (v "accBase" + (3 * k + 2)) = false := by
     have hh := hf _ (List.mem_append_left _ (List.mem_append_left _
       (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
-        ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))))
-    simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using! hh
+        ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr
+        ⟨k, hk, rfl⟩))))))
+    simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hh
   have records (f : Nat → Bool) (hf : ∀ p ∈ L ++ recSub v, f p.1 = p.2)
       (k : Nat) (hk : k < v "f") : f (recordBase v + k) = false :=
     hf _ (List.mem_append_right _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩))
@@ -274,14 +276,14 @@ theorem mx_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx)
       ∀ p ∈ L, addAct (v "accBase") (v "f" - 1) f p.1 = p.2 := by
     have hc (k : Nat) (hk : k ≤ (v "f" - 1) + 1) :
         f (v "accBase" + 3 * k + 2) = false := by
-      simpa only [Nat.add_assoc] using! carry f hf k (by omega)
+      simpa only [Nat.add_assoc] using carry f hf k (by omega)
     intro p hp
     have hf' := hf p (List.mem_append_left _ hp)
     simp only [L, carryZ, flagC, recAB, recFix, flag, ModAddBackRow.flagW, fixSlot,
       List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       mem_zeroBandCells, List.mem_singleton] at hp
     rcases hp with (((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) | hpe
-    · simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using!
+    · simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
         final_carry (v "accBase") (v "f" - 1) f hc k (by omega)
     all_goals try have he := hExtra _ hpe; dsimp only [fixSlot] at he
     all_goals
@@ -378,7 +380,8 @@ theorem mx_lookup_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx) (v : 
         · exfalso
           simp only [carryZ, flagC, recAB, recFix, flag, ModAddBackRow.flagW, fixSlot,
             List.mem_append,
-            FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hcore
+            FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
+              List.mem_singleton] at hcore
           rcases hcore with (((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) <;>
             dsimp only at hpp' <;> omega
         · exact hExtraPP p hpe hpp'.1 hpp'.2
@@ -389,7 +392,8 @@ theorem mx_lookup_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx) (v : 
     left
     simp only [L, carryZ, flagC, recAB, recFix, recSub, flag, ModAddBackRow.flagW, fixSlot,
       List.mem_append,
-      FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hp'
+      FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
+        List.mem_singleton] at hp'
     rcases hp' with ((((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) | hpe) | ⟨k, hk, rfl⟩
     all_goals try have he := hExtra _ hpe; dsimp only [fixSlot] at he
     all_goals
@@ -403,7 +407,8 @@ theorem mx_lookup_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx) (v : 
     have := bounds q hq
     simp only [L, carryZ, flagC, recAB, recFix, recSub, flag, ModAddBackRow.flagW, fixSlot,
       List.mem_append,
-      FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hp'
+      FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
+        List.mem_singleton] at hp'
     rcases hp' with ((((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) | hpe) | ⟨k, hk, rfl⟩
     all_goals try have he := hExtra _ hpe; dsimp only [fixSlot] at he
     all_goals try dsimp only
@@ -460,10 +465,10 @@ theorem mx_lookup_subtraction_addback_clean (F : Nat) (c : Ctx) (v : String → 
     satCells (v "dim") (carryZ v ++ flagC v ++ recAB v ++ recFix v)
       (c_eval (.useq (lookup1Cmd v aenv) (subCmd v))
         (superOf (v "dim") S a lab)) := by
-  simpa only [List.append_nil] using!
+  simpa only [List.append_nil] using
     mx_lookup_subtraction_addback_clean_with_cells F c v h hv [] (by simp) (by simp) aenv ht
       S a lab
-      hpp hrec (by simpa only [List.append_nil] using! hin) lookupRow subRow
+      hpp hrec (by simpa only [List.append_nil] using hin) lookupRow subRow
 
 #verify_clean mx_lookup_subtraction_addback_clean
 
@@ -550,7 +555,8 @@ theorem addback_on_readout_matrix (F : Nat) (c : Ctx) (v : String → Nat) (h : 
     have carr (z : Bool) (k : Nat) (hk : k < v "f" + 1) :
         f' z (v "accBase" + (3 * k + 2)) = false := by
       have hs := hf z _ (List.mem_append_left _ (List.mem_append_left _
-        (List.mem_append_left _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
+        (List.mem_append_left _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _
+        _ _).mpr ⟨k, hk, rfl⟩))))
       simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using! hs
     have flag0 (z : Bool) : f' z (flag v) = false :=
       hf z _ (List.mem_append_left _ (List.mem_append_left _

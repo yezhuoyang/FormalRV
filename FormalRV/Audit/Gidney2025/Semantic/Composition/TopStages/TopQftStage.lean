@@ -5,17 +5,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Callees.OnePrimeLoop3P
 /-!
 # Readout given row as a stage of the branch invariant
 
-This module reads the framed `gQftMeasure` given row as a record-writing stage of the branch invariant,
-in the gradient frame: the state conjugated by the fixed gradient unitary `gU`, in which the gradient
-register's state is the clear label. The row is consumed only through its parsed `assumes` and `ensures`
-columns (`inL`, `outL`), polarized over its amplitude table; a label dressed with the gradient state is
-its `assumes` column at the label's own table (`in_f`). `q_post` gives the row at one reading and one
-table, and `q_classical` and `q_branch` its classical records and its branch on every pair of tables.
+This module reads the framed `gQftMeasure` given row as a record-writing stage of the branch
+invariant, in the gradient frame: the state conjugated by the fixed gradient unitary `gU`, in which
+the gradient register's state is the clear label. The row is consumed only through its parsed
+`assumes` and `ensures` columns (`inL`, `outL`), polarized over its amplitude table; a label dressed
+with the gradient state is its `assumes` column at the label's own table (`in_f`). `q_post` gives
+the row at one reading and one table, and `q_classical` and `q_branch` its classical records and its
+branch on every pair of tables.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -78,19 +77,21 @@ theorem qreq_of (F : Nat) (v : String → Nat) (cc : Ctx)
     by
       rcases hgs with h | ⟨h1, h2⟩
       · exact Or.inl (holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "gradBase" (by decide))
-          (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (V "g" (by decide)))) (V "base" (by decide))
-          h)
+          (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (V "g" (by decide))))
+          (V "base" (by decide)) h)
       · exact Or.inr ⟨holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "base" (by decide))
             (V "w" (by decide))) (V "gradBase" (by decide)) h1,
           holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "gradBase" (by decide))
-            (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (V "g" (by decide)))) (V "top" (by decide))
-            h2⟩,
+            (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (V "g" (by decide))))
+            (V "top" (by decide)) h2⟩,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "base" (by decide)) (V "w" (by decide)))
       (V "top" (by decide)) hbt,
     holds_le _ _ _ _ _ _ _ (V "top" (by decide)) (V "dim" (by decide)) htd,
-    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "cb" (by decide))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (V "cb" (by decide))
       (V "w" (by decide))) (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (V "w" (by decide))
-        (evalF_lit_any _ _ _ _) hw) (valN_sub _ _ _ _ _ _ _ (V "g" (by decide)) (evalF_lit_any _ _ _ _)
+        (evalF_lit_any _ _ _ _) hw)
+        (valN_sub _ _ _ _ _ _ _ (V "g" (by decide)) (evalF_lit_any _ _ _ _)
           (by omega)))) (V "dim" (by decide)) hcd,
     holds_le _ _ _ _ _ _ _ (V "top" (by decide)) (V "cb" (by decide)) htc⟩
 

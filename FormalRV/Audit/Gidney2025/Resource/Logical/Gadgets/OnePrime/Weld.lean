@@ -13,7 +13,6 @@ welded (`gOnePrime_R_count_parsed_holds`), and the controls (`gOnePrime_column_i
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -173,7 +172,6 @@ theorem measOnePrime_evalF (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v e
     (by simp [Ctx.lookupVar, gCtxOP_vars]) (by simp [Ctx.lookupVar, gCtxOP_vars])
     (by simp [Ctx.lookupVar, gCtxOP_vars]) hD1 hcl2 hclD hWa
 
-set_option maxHeartbeats 1000000 in
 /-- **The only line that reads the prime, and it reads it as `pAt(i)` — never as `Pmod[i]`.**
     The two array reads live on the circuit side; `hpm1`/`hpmod` below are supplied as `rfl`
     against `pAtN iv`, which is `gOnePrime`'s own `requires` conjuncts 4 and 5 discharged at the
@@ -255,7 +253,6 @@ theorem gOnePrime_R_count_parsed (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v
 
 /-! #### §31e-iv `gOnePrime` — the column, welded -/
 
-set_option maxHeartbeats 1000000 in
 /-- **`gOnePrime`'s column holds** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
     elaborated call, at abstract widths, against a real `Tanf` and a real `Tbar`, over six welded
     callees.

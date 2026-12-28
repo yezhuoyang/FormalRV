@@ -4,9 +4,9 @@ import FormalRV.Audit.CainXu2026.Semantic.Compilation.StochasticSuccess
 /-!
 # `CainXuFixedSmallerCode.qppm` under independent stochastic faults, at an extrapolated rate
 
-The logical stage of the study is CainXu2026's (`artifact_eq`), so the baseline's bound holds for it:
-every realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at most `Λ` recovers with
-probability at least `exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)`
+The logical stage of the study is CainXu2026's (`artifact_eq`), so the baseline's bound holds for
+it: every realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at most `Λ` recovers
+with probability at least `exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)`
 (`FormalRV.Audit.CainXu2026.Compilation.success_probability_fault`). What differs is the budget: the
 code is the `[[468, 36, 20]]` canonical lifted-product code, and a run is the windowed listing of
 `Resource/Surgery/README.md`, `50,528,818,244,291,000 ns` = 584.8 days.
@@ -14,21 +14,20 @@ code is the `[[468, 36, 20]]` canonical lifted-product code, and a run is the wi
 No block error rate of that code is published or simulated. Its rate here is **extrapolated**: Cain
 et al. fit the block error per cycle of their own lifted-product code of distance 20
 (`lp^{3,5}_20`, `[[1122, 148, ≤ 20]]`) by `10^{18.5}·p^{10}`, the exponent `d/2`. At `p = 10⁻³` that
-is `10^{−11.5}`, charged here as `3.17·10⁻¹²` per block and cycle (`rate_block_law`), not scaled down
-for the smaller block. A logical measurement or `|Y+>` preparation is one code surgery, `14` cycles at
-that rate (`rate_L_law`). The states' rates are the paper's. The rates are stated inputs, as the
-baseline's are.
+is `10^{−11.5}`, charged here as `3.17·10⁻¹²` per block and cycle (`rate_block_law`), not scaled
+down for the smaller block. A logical measurement or `|Y+>` preparation is one code surgery, `14`
+cycles at that rate (`rate_L_law`). The states' rates are the paper's. The rates are stated inputs,
+as the baseline's are.
 
 At these rates the budget of the windowed run's locations is `754.70` (`sc_budget`,
 `sc_budget_ge`), so the bound is `exp(−754.71) · 0.9897`, about `10⁻³²⁸`: no useful statement. The
 logical measurements carry `444.7` of it, the `1,608` idle blocks `257.6`, the `|T>` states `51.2`,
-the CCZ states `1.2`. The states' `52.4` does not depend on the code (`states_budget_ge`): whatever the
-block's rate, the bound stays below `exp(−52.4)`.
+the CCZ states `1.2`. The states' `52.4` does not depend on the code (`states_budget_ge`): whatever
+the block's rate, the bound stays below `exp(−52.4)`.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.CainXuFixedSmallerCode.Compilation
 
@@ -92,7 +91,8 @@ theorem sc_budget : (scCaps.map (fun q ↦ q / (1 - q))).sum ≤ 75471 / 100 := 
 theorem sc_budget_ge : 75470 / 100 ≤ (scCaps.map (fun q ↦ q / (1 - q))).sum := by
   rw [scCaps, capsOf_budget]; norm_num [scRateBlock, cxRateCCZ, cxRateT, scRateL]
 
-/-- The states alone, at the paper's rates, carry at least `52.4` of the budget, whatever the code. -/
+/-- The states alone, at the paper's rates, carry at least `52.4` of the budget, whatever the
+code. -/
 theorem states_budget_ge :
     524 / 10 ≤ ((capsOf [(11078678128, cxRateCCZ), (25606545, cxRateT)]).map
       (fun q ↦ q / (1 - q))).sum := by

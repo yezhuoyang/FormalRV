@@ -4,11 +4,11 @@ import FormalRV.Verifier.ProofGate
 /-!
 # GidneyEkera2021Fixed: the written runtime specifications of the hierarchy
 
-Each stage's assumptions (`Resource/Runtime/GE2021Fixed.<stage>.services`: a tick and the duration of
-every primitive of the layer) and written bound (`GidneyEkera2021Fixed.<stage>.runtime`) are read as Lean terms.
-The services are GE2021's at `d = 31`, with the reaction scaled from GE2021's 10 µs at `d = 27`
-with the syndrome volume of a window: `10 µs·(31/27)³ = 15.136` µs. The bound's meaning is
-`FormalRV.Resource.Runtime.longestPath`: the longest path of the stage's dependency graph at the
+Each stage's assumptions (`Resource/Runtime/GE2021Fixed.<stage>.services`: a tick and the duration
+of every primitive of the layer) and written bound (`GidneyEkera2021Fixed.<stage>.runtime`) are read
+as Lean terms. The services are GE2021's at `d = 31`, with the reaction scaled from GE2021's 10 µs
+at `d = 27` with the syndrome volume of a window: `10 µs·(31/27)³ = 15.136` µs. The bound's meaning
+is `FormalRV.Resource.Runtime.longestPath`: the longest path of the stage's dependency graph at the
 input, every primitive priced by the services, is at most the bound. Whether the complete stage
 satisfies it is checked by the checker of record on a certificate of the exact stage
 (`export_hierarchy --hrs check`, report in `Resource/Reports/HierarchicalRuntime/`), not by the
@@ -21,11 +21,14 @@ namespace FormalRV.Audit.GidneyEkera2021Fixed.HierarchicalRuntime
 
 open FormalRV.Resource.Runtime
 
-runtime_services progServices from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.prog.services"
+runtime_services progServices
+  from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.prog.services"
 runtime_bound progBound from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.prog.runtime"
-runtime_services qppmServices from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.qppm.services"
+runtime_services qppmServices
+  from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.qppm.services"
 runtime_bound qppmBound from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.qppm.runtime"
-runtime_services qecServices from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.qec.services"
+runtime_services qecServices
+  from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.qec.services"
 runtime_bound qecBound from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.qec.runtime"
 
 /-- Full program: 1-ns ticks; a carry Toffoli 15.136 µs (the reaction), a lookup Toffoli
@@ -54,7 +57,8 @@ theorem qec_assumptions :
   ⟨by norm_num [qecServices], rfl, rfl, rfl⟩
 
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the point,
-checked by the checker of record (`Resource/Reports/HierarchicalRuntime/GE2021Fixed.<stage>.json`). -/
+checked by the checker of record
+(`Resource/Reports/HierarchicalRuntime/GE2021Fixed.<stage>.json`). -/
 theorem bounds :
     progBound = 14531601027040 ∧ qppmBound = 11504525410698712 ∧ qecBound = 21174789606920 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]

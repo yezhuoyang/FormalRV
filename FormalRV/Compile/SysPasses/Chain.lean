@@ -114,10 +114,12 @@ def trace : Unit α → List (α × ℕ × ℕ)
   | .op a t d => [(a, t, d)]
   | .alloc _ _ => []
   | .seq a b => trace a ++ trace b
-  | .loop n per _ b => (List.range n).flatMap (fun k => (trace b).map (fun x => (x.1, x.2.1 + k * per, x.2.2)))
+  | .loop n per _ b => (List.range n).flatMap
+    (fun k => (trace b).map (fun x => (x.1, x.2.1 + k * per, x.2.2)))
   | .guard t b => if t then trace b else []
   | .clocked n step b =>
-      (List.range n).flatMap (fun k => (trace b).map (fun x => (x.1, x.2.1 + ∑ j ∈ Finset.range k, step j, x.2.2)))
+      (List.range n).flatMap (fun k => (trace b).map
+        (fun x => (x.1, x.2.1 + ∑ j ∈ Finset.range k, step j, x.2.2)))
   | .call a t s _ => [(a, t, s)]
 
 /-- When every operation of the full execution ends (the callees' operations included). -/
@@ -127,7 +129,8 @@ def ends : Unit α → List ℕ
   | .seq a b => ends a ++ ends b
   | .loop n per _ b => (List.range n).flatMap (fun k => (ends b).map (· + k * per))
   | .guard t b => if t then ends b else []
-  | .clocked n step b => (List.range n).flatMap (fun k => (ends b).map (· + ∑ j ∈ Finset.range k, step j))
+  | .clocked n step b => (List.range n).flatMap
+    (fun k => (ends b).map (· + ∑ j ∈ Finset.range k, step j))
   | .call _ t _ q => (ends q).map (t + ·)
 
 /-- What K6 and L2 read: the operations, sequences, loops and guards. -/
@@ -154,11 +157,12 @@ theorem kinds_eq : (u : Unit α) → (trace u).map (·.1) = Keep.run (toKeep u)
   | .op a t d => by simp [trace, toKeep, Keep.run]
   | .alloc _ _ => by simp [trace, toKeep, Keep.run, Keep.runs]
   | .seq a b => by
-      simp only [trace, toKeep, List.map_append, kinds_eq a, kinds_eq b, Keep.run, Keep.runs, List.append_nil]
+      simp only [trace, toKeep, List.map_append, kinds_eq a, kinds_eq b, Keep.run, Keep.runs,
+        List.append_nil]
   | .loop n per _ b => by
       simp only [trace, toKeep, Keep.run, List.map_flatMap, List.map_map]
-      have h : (fun k => List.map ((·.1) ∘ fun (x : α × ℕ × ℕ) => (x.1, x.2.1 + k * per, x.2.2)) (trace b))
-          = fun _ => Keep.run (toKeep b) := by
+      have h : (fun k => List.map ((·.1) ∘ fun (x : α × ℕ × ℕ) => (x.1, x.2.1 + k * per, x.2.2))
+        (trace b)) = fun _ => Keep.run (toKeep b) := by
         funext k; rw [← kinds_eq b]; rfl
       rw [h]
       induction n with
@@ -167,8 +171,9 @@ theorem kinds_eq : (u : Unit α) → (trace u).map (·.1) = Keep.run (toKeep u)
   | .guard t b => by cases t <;> simp [trace, toKeep, Keep.run, kinds_eq b]
   | .clocked n step b => by
       simp only [trace, toKeep, Keep.run, List.map_flatMap, List.map_map]
-      have h : (fun k => List.map ((·.1) ∘ fun (x : α × ℕ × ℕ) => (x.1, x.2.1 + ∑ j ∈ Finset.range k, step j, x.2.2)) (trace b))
-          = fun _ => Keep.run (toKeep b) := by
+      have h : (fun k => List.map
+        ((·.1) ∘ fun (x : α × ℕ × ℕ) => (x.1, x.2.1 + ∑ j ∈ Finset.range k, step j, x.2.2))
+        (trace b)) = fun _ => Keep.run (toKeep b) := by
         funext k; rw [← kinds_eq b]; rfl
       rw [h]
       induction n with
@@ -192,7 +197,8 @@ def noCalls : Unit α → Bool
   | .loop _ _ _ b | .guard _ b | .clocked _ _ b => noCalls b
   | .call _ _ _ _ => false
 
-theorem trace_ends : (u : Unit α) → noCalls u = true → (trace u).map (fun x => x.2.1 + x.2.2) = ends u
+theorem trace_ends : (u : Unit α) → noCalls u = true → (trace u).map (fun x => x.2.1 + x.2.2) =
+    ends u
   | .op a t d, _ => by simp [trace, ends]
   | .alloc _ _, _ => by simp [trace, ends]
   | .seq a b, h => by
@@ -219,7 +225,8 @@ def bandsU : Unit α → List (ℕ × ℕ)
   | .op _ _ _ => []
   | .alloc b l => [(b, l)]
   | .seq a b => bandsU a ++ bandsU b
-  | .loop n _ st b => (List.range n).flatMap (fun k => (bandsU b).map (fun x => (x.1 + k * st, x.2)))
+  | .loop n _ st b => (List.range n).flatMap
+    (fun k => (bandsU b).map (fun x => (x.1 + k * st, x.2)))
   | .guard t b => if t then bandsU b else []
   | .clocked n _ b => (List.range n).flatMap (fun _ => bandsU b)
   | .call _ _ _ _ => []
@@ -272,7 +279,8 @@ theorem unit_resource_sound (A : Keep.Prog α) (u : Unit α) (demand : (α → B
     (hspans : Spans.Ok (toSpans u)) (hbound : Spans.bound (toSpans u) ≤ span)
     (horder : Order.Check (fun _ => (0, 0)) ((trace u).map evOf))
     {lo hi : ℕ} (hc5 : Allocation.Checked (toAlloc u) lo hi) :
-    (∀ key ∈ keys, demand key ≤ (Keep.run A).countP key ∧ demand key ≤ ((trace u).map (·.1)).countP key)
+    (∀ key ∈ keys, demand key ≤ (Keep.run A).countP key ∧ demand key ≤
+    ((trace u).map (·.1)).countP key)
     ∧ ((trace u).map evOf).Pairwise (fun a b => Order.Dep a b → a.fin ≤ b.start)
     ∧ (∀ e ∈ ends u, e ≤ span)
     ∧ (bandsU u).Pairwise Allocation.Disjoint := by
@@ -311,8 +319,8 @@ theorem loop_ordered (trips : ℕ → List (Order.Ev C)) (n : ℕ)
 
 /-- Operation `x` of trip `k`: from `start x k + k * P` to `fin x k + k * P` (times that may read
 the trip index, F34), on the cells `acc x k`. -/
-def tripEv {β : Type} (P : ℕ) (start fin : β → ℕ → ℕ) (acc : β → ℕ → List (C × Bool)) (k : ℕ) (x : β) :
-    Order.Ev C :=
+def tripEv {β : Type} (P : ℕ) (start fin : β → ℕ → ℕ) (acc : β → ℕ → List (C × Bool)) (k : ℕ)
+    (x : β) : Order.Ev C :=
   ⟨start x k + k * P, fin x k - start x k, acc x k⟩
 
 omit [DecidableEq C] in

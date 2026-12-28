@@ -9,12 +9,11 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Prefix
 The success bound of GE2021 is stated on the production reference state, the production inverse QFT
 `giqftMat` applied to the arithmetic family. This module proves that the mod-exp row's output on the
 prepared state is that family term for term: each output word is the production label
-`HoareModExpError.actualFamily` of the same seed, with the same amplitude (`top_word_actual`, from the
-production `modexp_fold_words` and `modexp_fold_off`).
+`HoareModExpError.actualFamily` of the same seed, with the same amplitude (`top_word_actual`, from
+the production `modexp_fold_words` and `modexp_fold_off`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The rows' state is the production reference state
 
@@ -83,7 +82,8 @@ theorem top_word_actual {dim bits cm N g gInv wE wM nA nM nW tSize pb wb az nZ x
   have hy : j' * N < 2 ^ bits := by rw [Nat.add_mul, Nat.one_mul] at hj'N; omega
   have hUb := fun q ↦ topU4_bit bits N pb wb xw n ctrl e j j' q
   have gP : getRegN U pb bits = 1 + j * N := getRegN_eq_of_bits hx (fun i hi ↦ by
-    rw [hUb, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
+    rw [hUb, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_left (by omega)]
     congr 1; omega)
   have gW : getRegN U wb bits = j' * N := getRegN_eq_of_bits hy (fun i hi ↦ by
     rw [hUb, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
@@ -99,7 +99,7 @@ theorem top_word_actual {dim bits cm N g gInv wE wM nA nM nW tSize pb wb az nZ x
   have hbg1 : ∀ q, bg q = decide (q = ctrl) := fun q ↦ by
     by_cases h : q = ctrl
     · subst h; simp [hbg, FormalRV.Framework.update_eq]
-    · simp [hbg, FormalRV.Framework.update_neq _ _ _ _ h, h]
+    · simp [hbg, h]
   set f0 := HoareLoadedNormalization.twoCosetBasis bits cm N pb wb xw n bg (fun _ ↦ 1) (fun _ ↦ 0)
     ((⟨e, he⟩, ⟨j, hj⟩), ⟨j', hj'⟩) with hf0
   have hf0b : ∀ q, f0 q = if wb ≤ q ∧ q < wb + bits then (j' * N).testBit (q - wb)
@@ -146,7 +146,7 @@ theorem top_word_actual {dim bits cm N g gInv wE wM nA nM nW tSize pb wb az nZ x
       else if pb + bits ≤ q ∧ q < pb + bits + (bits + 1) then false
       else U.testBit q := by
     simp only [meQN, maClrN, testBit_setRegN, Nat.zero_testBit]
-    split_ifs <;> first | rfl | simp_all | omega
+    split_ifs <;> first | rfl | simp_all
   rw [hQ]
   by_cases h1 : cb ≤ q ∧ q < cb + MR
   · rw [ite_eq_left h1, HoareLoadedModExp.modexp_fold_off wE wM bits pb wb xw nW tSize q nM T

@@ -6,21 +6,22 @@ import FormalRV.Examples.Grover.Parsed
 /-!
 # Grover gadget resource specs and the program's resource line composed from them
 
-This module reads the `resource` blocks of the three Grover gadgets `groverOracle`, `mcz` and `andChain` from
-`FormalRV/Examples/Grover/GroverLegacy.spec` with `qparmspec_def` (`oracleReq`, `mczReq`, `andChainReq`) and
-proves each gadget's cost column against the parse (`oracle_R_count_parsed`, `mcz_R_count_parsed`,
-`andChain_R_count_parsed`), with the `*_holds` forms tying that cost to the gadget's own elaboration. The main
-theorem `grover_resource_composes` takes the oracle and `mcz` obligations as hypotheses and derives the
-program's `specCostOK` from the program structure `2n · clifford + k · (oracle + diffusion) + n · meas`, where
-the inlined diffusion is `4n · clifford + mcz`; `grover_composed_cost_is_groverCost` instantiates it at the
-proved gadget costs. Only the `resource` column is composed: the gadgets' `assumes`/`ensures` lines and the
+This module reads the `resource` blocks of the three Grover gadgets `groverOracle`, `mcz` and
+`andChain` from `FormalRV/Examples/Grover/GroverLegacy.spec` with `qparmspec_def` (`oracleReq`,
+`mczReq`, `andChainReq`) and proves each gadget's cost column against the parse
+(`oracle_R_count_parsed`, `mcz_R_count_parsed`, `andChain_R_count_parsed`), with the `*_holds` forms
+tying that cost to the gadget's own elaboration. The main theorem `grover_resource_composes` takes
+the oracle and `mcz` obligations as hypotheses and derives the program's `specCostOK` from the
+program structure `2n · clifford + k · (oracle + diffusion) + n · meas`, where the inlined diffusion
+is `4n · clifford + mcz`; `grover_composed_cost_is_groverCost` instantiates it at the proved gadget
+costs. Only the `resource` column is composed: the gadgets' `assumes`/`ensures` lines and the
 Toffoli depth are not.
 
-Each gadget's parsed `resource` block writes all five `Cost` keys, so `specCostOK` on it determines that
-gadget's `Cost`: the program's cost is then a function of the oracle and `mcz` costs alone, and changing a
-gadget's number breaks the program's column. The diffusion is inlined in the shipped program;
-`Programs.groverDiffusion` is a Lean term pinned to that sub-term by `grover_contains_the_diffusion`, not a
-second source.
+Each gadget's parsed `resource` block writes all five `Cost` keys, so `specCostOK` on it determines
+that gadget's `Cost`: the program's cost is then a function of the oracle and `mcz` costs alone, and
+changing a gadget's number breaks the program's column. The diffusion is inlined in the shipped
+program; `Programs.groverDiffusion` is a Lean term pinned to that sub-term by
+`grover_contains_the_diffusion`, not a second source.
 -/
 
 open FormalRV.QParamSpec
@@ -29,7 +30,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.Gadgets
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+  FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.QParamSpec.FromProg
 open FormalRV.Framework
 open FormalRV.Shor.Program.GateLang
@@ -179,9 +181,9 @@ theorem andChain_R_count_parsed (dim n k s anc rec : Nat) (hn : 3 ≤ n) :
     simp only [evalF_mul', evalF_sub', evalF_var', evalF_lit', gLookup_n, hsub n (by omega),
       andChainCost]
     push_cast; ring
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', andChainCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', andChainCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', andChainCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
 
 /-- **`mcz`'s `R_count` column, as the parse.** -/
 theorem mcz_R_count_parsed (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
@@ -196,9 +198,9 @@ theorem mcz_R_count_parsed (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
   · refine toI_of_natCast_eq (m := (mczCost n).t) ?_
     simp only [evalF_mul', evalF_sub', evalF_var', evalF_lit', gLookup_n, hsub n hn, mczCost]
     push_cast; ring
-  · exact toI_of_natCast_eq (m := 3) (by simp [evalF_lit', mczCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', mczCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', mczCost])
+  · exact toI_of_natCast_eq (m := 3) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
 
 /-- **`groverOracle`'s `R_count` column, as the parse.** -/
 theorem oracle_R_count_parsed (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
@@ -218,17 +220,17 @@ theorem oracle_R_count_parsed (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
     simp only [evalF_add', evalF_mul', evalF_sub', evalF_var', evalF_lit', gLookup_n,
       hzb dim n k s anc rec oracleReq, oracleCost]
     push_cast; ring
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', oracleCost])
-  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', oracleCost])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
+  · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
 
 /-! ## §3b The weld — the gadget really costs what its block says
 
 This section was missing, and without it §3 was an overclaim.  Each theorem below carries the
 existential witness that the gadget's own elaboration prices, and pins that price to the parsed
 block — so the two halves are about one object.  It is the same discipline
-`FormalRV.Examples.Grover.Parsed.grover_R_count_parsed_holds` applies to the program, and the reason it is needed is
-the same: `Circ.cost?` returns `none` on any un-inlined `call`, so a claim with no witness is
-satisfied by a gadget that refuses to price.
+`FormalRV.Examples.Grover.Parsed.grover_R_count_parsed_holds` applies to the program, and the reason
+it is needed is the same: `Circ.cost?` returns `none` on any un-inlined `call`, so a claim with no
+witness is satisfied by a gadget that refuses to price.
 
 Each is three lines, because the lane's cost lemmas already say exactly this. -/
 
@@ -237,7 +239,8 @@ Each is three lines, because the lane's cost lemmas already say exactly this. -/
 theorem env_s (n k s anc rec : Nat) :
     (GExpr.var "s").eval (groverEnv n k s anc rec) [] = s := rfl
 
-/-- **`andChain` costs what its block says** — `FormalRV.Examples.Grover.Spec.andChain_cost`, `#verify_clean`. -/
+/-- **`andChain` costs what its block says** — `FormalRV.Examples.Grover.Spec.andChain_cost`,
+`#verify_clean`. -/
 theorem andChain_R_count_parsed_holds (dim n k s anc rec : Nat) (hn : 3 ≤ n) :
     ∃ c : Cost,
       (elabAt groverGenv [] (0 + 4) (groverEnv n k s anc rec)
@@ -261,7 +264,8 @@ theorem mcz_R_count_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
     (by rw [groverEnv_top_n]; exact hn), groverEnv_top_n]
   rfl
 
-/-- **`groverOracle` costs what its block says** — `FormalRV.Examples.Grover.Spec.groverOracle_cost`. -/
+/-- **`groverOracle` costs what its block says** —
+`FormalRV.Examples.Grover.Spec.groverOracle_cost`. -/
 theorem oracle_R_count_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
     ∃ c : Cost,
       (elabAt groverGenv [] (0 + 12) (groverEnv n k s anc rec)

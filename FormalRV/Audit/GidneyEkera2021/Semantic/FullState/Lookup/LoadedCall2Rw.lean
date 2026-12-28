@@ -6,12 +6,12 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.CopyWindow
 /-!
 # Parsed call and row action of `gLaRwAtLoaded` with a folded source
 
-This module proves the parsed call of `gLaRwAtLoaded` with a folded source register from its five calls'
-rows (`lr_parsedCall`) and reads the row's marginal action from the row alone (`lr_rowAction`).
+This module proves the parsed call of `gLaRwAtLoaded` with a folded source register from its five
+calls' rows (`lr_parsedCall`) and reads the row's marginal action from the row alone
+(`lr_rowAction`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gLaRwAtLoaded` with a folded source: the parsed call and its row action -/
 

@@ -4,17 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Cohe
 /-!
 # One step of a coherent gLoop3 trip as a branch stage
 
-This module proves one step of the coherent `gLoop3` row's outer trip as a record-writing branch stage. The
-step's parsed row, read at the parent's call context, moves every reading's branch from the trip family after
-`k` steps to the family after `k + 1` steps: its saved reading is appended to the key, its borrow sign to the
-amplitude, and its local record band joins the forgotten bands. `tripAmp` and `tripLab` are the trip family's
-amplitudes and labels, and `step_stage` is the step from its parsed row alone.
+This module proves one step of the coherent `gLoop3` row's outer trip as a record-writing branch
+stage. The step's parsed row, read at the parent's call context, moves every reading's branch from
+the trip family after `k` steps to the family after `k + 1` steps: its saved reading is appended to
+the key, its borrow sign to the amplitude, and its local record band joins the forgotten bands.
+`tripAmp` and `tripLab` are the trip family's amplitudes and labels, and `step_stage` is the step
+from its parsed row alone.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent
@@ -188,7 +186,7 @@ theorem labAt_meets (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") 
         rcases recW_where v h u k hu hk.le _ hm with h3 | h3 <;> omega),
       rail1W, HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), labR,
       HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), lab0_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · have hm := Nat.mul_le_mul_right (v "W3b") (show u + 1 ≤ v "W3a" - 2 by omega)
     rw [Nat.add_mul, Nat.one_mul] at hm
     have hsl : HoareLoop3Layout.slot v (u + 2) k = v "recBase" + u * v "W3b" + k := by
@@ -387,7 +385,7 @@ theorem step_stage (u k : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") (B : Li
       rw [forgetRest_append, forgetRest_append]
       exact congrArg (forgetRest (v "dim") B)
         (step_pair 0 aenv (HoareLoop3A2ParentCall.context c v (u + 2) k) (stepV v u k) hvs hts
-          hrs hreq s (by simpa [strideWires] using! hs) f g hf hg))
+          hrs hreq s (by simpa [strideWires] using hs) f g hf hg))
   have hWN : recW v u k ++ strideWires (stepV v u k "rslot") 1 1 = recW v u (k + 1) := by
     rw [recW_succ]
     simp only [strideWires, List.range_one, List.map_cons, List.map_nil, Nat.mul_zero,

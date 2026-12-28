@@ -70,16 +70,16 @@ first, and only the shortfall propagates.
 Every subtraction here is `Nat` monus and every one is the intended value, not a truncation.
 `y.need - x.give` is a genuine shortfall (zero when `x` already supplies enough); `x.give - y.need`
 is a genuine leftover; and in `rise` the monus sits under a `max` with `x.rise ≥ 0`, so the clamp is
-the value the integer expression takes anyway.  `comp_rise_no_truncation` (§2) restates that arm with
-no subtraction at all, so the claim is checked rather than asserted. -/
+the value the integer expression takes anyway.  `comp_rise_no_truncation` (§2) restates that arm
+with no subtraction at all, so the claim is checked rather than asserted. -/
 def Ledger.comp (x y : Ledger) : Ledger :=
   ⟨x.need + (y.need - x.give),
    y.give + (x.give - y.need),
    max x.rise (x.give + y.rise - x.need)⟩
 
 /-- **The minimum board.**  Peak simultaneous occupancy over the whole block, counted from an entry
-level just large enough to satisfy the block's demand.  This — not `rise` — is what an admission test
-must compare against `Device.maxPatches`. -/
+level just large enough to satisfy the block's demand.  This — not `rise` — is what an admission
+test must compare against `Device.maxPatches`. -/
 def Ledger.boardPatches (x : Ledger) : Nat := x.need + x.rise
 
 /-! ## §2. The laws of the ledger. -/
@@ -147,8 +147,8 @@ theorem rise_ge_give_of_no_need (x y : Ledger) :
 
 This is deliberate and it is the module's insurance.  `Resource.progAllocs` (:156) and `progFrees`
 (:165) each hide a nested `| .stmt _ => 0`, which is the shape that silently scored `condMerge` as
-zero once already.  With every constructor listed, an eleventh `QECStmt` becomes a compile error here
-rather than a silent zero in a board figure. -/
+zero once already.  With every constructor listed, an eleventh `QECStmt` becomes a compile error
+here rather than a silent zero in a board figure. -/
 def stmtLedger : QECStmt → Ledger
   | .alloc _         => ⟨0, 1, 1⟩
   | .free            => ⟨1, 0, 0⟩
@@ -220,7 +220,8 @@ theorem progLedger_wf (env : String → Nat) : ∀ p : QECProg, Ledger.Wf (progL
   | .skip => id_wf
   | .stmt s => stmtLedger_wf s
   | .seq _a b => comp_wf (progLedger_wf env b)
-  | .forRange v _lo _hi b => ledgerOver_wf _ _ _ (fun i => progLedger_wf (Symbolic.Env.update env v i) b)
+  | .forRange v _lo _hi b =>
+    ledgerOver_wf _ _ _ (fun i => progLedger_wf (Symbolic.Env.update env v i) b)
   | .call _ _ => id_wf
 
 /-! ## §4. The loop arm — where the trip count either does or does not reach the board. -/
@@ -279,8 +280,8 @@ def touchesBoard : QECProg → Bool
 
 /-- **A program that never allocates has no board.**  Not a caveat in a header — a theorem.
 Every program this repository compiles today satisfies the hypothesis, because no arm of
-`Compile.compileStmt` emits `alloc`; so every `physQubits` figure ever printed out of this layer is a
-corridor-and-factory figure, and this is the proof of it. -/
+`Compile.compileStmt` emits `alloc`; so every `physQubits` figure ever printed out of this layer is
+a corridor-and-factory figure, and this is the proof of it. -/
 theorem noAlloc_ledger_id (env : String → Nat) :
     ∀ p : QECProg, touchesBoard p = false → progLedger env p = Ledger.id
   | .skip, _ => rfl

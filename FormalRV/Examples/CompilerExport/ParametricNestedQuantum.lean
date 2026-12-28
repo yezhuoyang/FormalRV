@@ -8,8 +8,6 @@ open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation AddressedPauliMatrix
 open FormalRV.Examples.CompilerExport
 open ParametricRotationCertificate (code inventory place mapping bodyTree)
-set_option maxRecDepth 30000
-set_option maxHeartbeats 8000000
 
 abbrev rotation := ParametricCallComposition.rotation
 
@@ -43,7 +41,7 @@ theorem same_atoms (count columns exponent : Nat) :
       GuardedTargetExecution.atoms
         (ParametricRotationCertificate.tree (count * columns) exponent) := by
   simpa [tree, innerTree, ParametricRotationCertificate.tree, GuardedTargetExecution.atoms,
-    atoms_sequence, List.flatMap_map, List.flatMap_assoc] using!
+    atoms_sequence, List.flatMap_map, List.flatMap_assoc] using
     congrArg (fun indices ↦ indices.flatMap (fun i ↦
       GuardedTargetExecution.atoms (bodyTree exponent i))) (trips count columns)
 
@@ -78,7 +76,7 @@ theorem source_checks (count columns exponent : Nat) :
     | cons i rest ih =>
         simpa only [List.map_cons, SourceExecution.sequence, DynamicFileScope.sourceBounds,
           CanonicalPreparation.check, (inner i (List.range columns)).1,
-          (inner i (List.range columns)).2, Bool.true_and] using! ih
+          (inner i (List.range columns)).2, Bool.true_and] using ih
   rw [source_expanded]
   exact outer (List.range count)
 
@@ -108,7 +106,7 @@ theorem scope (count columns exponent : Nat) :
   have hp := ResourcePitch.uniform_check 0 2 (count * columns)
   have hc := ResourcePitch.uniform_check 0 4 (count * columns)
   simpa [ResourcePitch.band, Nat.zero_add, Nat.add_zero, Nat.mul_assoc,
-    DynamicFileScope.checkBands, Bool.and_eq_true] using! And.intro hp hc
+    DynamicFileScope.checkBands, Bool.and_eq_true] using And.intro hp hc
 
 theorem generated (count columns exponent : Nat) :
     (DynamicFileQuantum.certify source target (environment count columns exponent)

@@ -15,7 +15,6 @@ step's wrap addition compares as it carries, on the replay's registers.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -81,7 +80,6 @@ theorem mulStep_P {n kap del tau nFix K aB bB zA zM y nS d : Nat} {fa fm : Nat â
     abW_off g hza hzb, abW_off g hma hmb, ha, hm, cswapB_lt _ hb0 hb1]
   exact hs
 
-set_option maxHeartbeats 8000000 in
 /-- **A group of the division after the first leaves no sign** when its three steps do. -/
 theorem divGroup_P {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y j : Nat}
     (tape : Nat â†’ Bool) (L : RecLay n pad M nG uB wB zB) (R : RplLay n M uB wB zB aB bB)
@@ -138,7 +136,6 @@ theorem divGroup_P {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y j : 
       (by rw [show zB + 4 = zB + 2 * 2 by omega]; exact z2.1) (by omega) (by omega)
       (hs _ (by omega) (by omega))
 
-set_option maxHeartbeats 8000000 in
 /-- **The division leaves no sign** when each of its steps' wrap additions compares as it
 carries. -/
 theorem gcdDiv_P {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y : Nat}
@@ -225,7 +222,6 @@ theorem gcdDiv_P {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y : Nat}
         exact e
     exact key (nG - 1) (by omega)
 
-set_option maxHeartbeats 8000000 in
 /-- **A group of the multiplication between the last and the first leaves no sign** when its
 three steps do. -/
 theorem mulGroup_P {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y j : Nat}
@@ -306,7 +302,6 @@ theorem mulGroup_P {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y j : 
         (mulStepW n kap tau (nFix + 1 - (3 * j + 2)) K aB bB (zB + 4) (zB + 5) _))
     rw [e0, e1]; exact p2
 
-set_option maxHeartbeats 16000000 in
 /-- **The multiplication leaves no sign** when each of its steps' wrap additions compares as it
 carries. -/
 theorem gcdMul_P {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y : Nat}

@@ -402,14 +402,14 @@ theorem chain_bounds : ∀ (L : List (ℚ × ℚ)) (j : ℕ), chainOK L = true �
       Real.sqrtTwoAddSeries 0 (j + i) ≤ (L[i]!).2
   | [], _, _, _, _, i, hi => by simp at hi
   | [p], j, _, hl, hh, i, hi => by
-      have : i = 0 := by simpa using! hi
-      subst this; simpa using! ⟨hl, hh⟩
+      have : i = 0 := by simpa using hi
+      subst this; simpa using ⟨hl, hh⟩
   | p :: q :: rest, j, hc, hl, hh, i, hi => by
       simp only [chainOK, Bool.and_eq_true, decide_eq_true_eq] at hc
       obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := hc
       simp only [List.head?_cons, Option.map_some, Option.getD_some] at hl hh
       cases i with
-      | zero => simpa using! ⟨hl, hh⟩
+      | zero => simpa using ⟨hl, hh⟩
       | succ i =>
         have hnn := Real.sqrtTwoAddSeries_zero_nonneg j
         have hq := sqrt_bracket (x := 2 + Real.sqrtTwoAddSeries 0 j) (by positivity) h1
@@ -417,9 +417,9 @@ theorem chain_bounds : ∀ (L : List (ℚ × ℚ)) (j : ℕ), chainOK L = true �
               push_cast at this; linarith)
           h4 (by have : ((2 + p.2 : ℚ) : ℝ) ≤ ((q.2 * q.2 : ℚ) : ℝ) := by exact_mod_cast h3
                  push_cast at this; linarith)
-        have := chain_bounds (q :: rest) (j + 1) h5 (by simpa [Real.sqrtTwoAddSeries] using! hq.1)
-          (by simpa [Real.sqrtTwoAddSeries] using! hq.2) i (by simpa using! hi)
-        simpa [Nat.add_assoc, Nat.add_comm 1 i] using! this
+        have := chain_bounds (q :: rest) (j + 1) h5 (by simpa [Real.sqrtTwoAddSeries] using hq.1)
+          (by simpa [Real.sqrtTwoAddSeries] using hq.2) i (by simpa using hi)
+        simpa [Nat.add_assoc, Nat.add_comm 1 i] using this
 
 /-! ## The certificate of a word -/
 
@@ -565,7 +565,8 @@ theorem bound (g : GammaCert) (w : WordCert) (hc : w.check g = true) (X : Pair d
   have hcos : Real.cos (Real.pi / 2 ^ w.e) = Real.sqrtTwoAddSeries 0 (w.e - 1) / 2 := by
     have := Real.cos_pi_over_two_pow (w.e - 1)
     rwa [show w.e - 1 + 1 = w.e by omega] at this
-  have hsin : Real.sin (Real.pi / 2 ^ w.e) = Real.sqrt (2 - Real.sqrtTwoAddSeries 0 (w.e - 2)) / 2 := by
+  have hsin : Real.sin (Real.pi / 2 ^ w.e) = Real.sqrt (2 - Real.sqrtTwoAddSeries 0 (w.e - 2)) /
+    2 := by
     have := Real.sin_pi_over_two_pow_succ (w.e - 2)
     rwa [show w.e - 2 + 2 = w.e by omega] at this
   have hlt2 := Real.sqrtTwoAddSeries_lt_two (w.e - 2)
@@ -615,7 +616,7 @@ theorem bound (g : GammaCert) (w : WordCert) (hc : w.check g = true) (X : Pair d
   have ht' : (0 : ℝ) < w.t := by exact_mod_cast ht
   rw [hU, hV]
   have := conj_bound X hun hvn hO hρ hη ht'
-  simpa [eps] using! this
+  simpa [eps] using this
 
 end WordCert
 

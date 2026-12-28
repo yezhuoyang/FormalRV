@@ -8,17 +8,15 @@ import FormalRV.QParamSpec.Hoare.PairSupport
 /-!
 # Lookup source row at fixed operand values
 
-This module reads the coherent lookup source row at fixed operand values. The row names every wire on
-entry (spectator scope), so a per-basis consumer reads its cells `cells` off the row one basis input at a
-time: each basis input is the family member at the Dirac amplitude `dirac` whose spectator word is the
-input's own bits (`bitWord`, `labelIn_of_state`), and the measured record band is what the row's
-`ensures` forgets. `source_cells` consumes the source contract at the input's own Dirac amplitude,
-retaining the operand registers; no circuit action is reproved.
+This module reads the coherent lookup source row at fixed operand values. The row names every wire
+on entry (spectator scope), so a per-basis consumer reads its cells `cells` off the row one basis
+input at a time: each basis input is the family member at the Dirac amplitude `dirac` whose
+spectator word is the input's own bits (`bitWord`, `labelIn_of_state`), and the measured record band
+is what the row's `ensures` forgets. `source_cells` consumes the source contract at the input's own
+Dirac amplitude, retaining the operand registers; no circuit action is reproved.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 12000
 
 namespace FormalRV.Audit.Gidney2025.HoareLookupCells
 
@@ -66,7 +64,7 @@ theorem labelIn_owned (v : String → Nat) (h : Layout v) (z addr y q : Nat)
 theorem labelIn_spect (v : String → Nat) (h : Layout v) (z addr y q : Nat)
     (hq : q < v "dim") (hn : q ∉ owned v true) : labelIn v z addr y q = z.testBit q := by
   rw [mem_owned] at hn
-  push_neg at hn
+  push Not at hn
   have hpow := Nat.two_pow_pos (v "a")
   have hre : recEnd v = v "cb" + records v := rfl
   have hpc := h.product_records

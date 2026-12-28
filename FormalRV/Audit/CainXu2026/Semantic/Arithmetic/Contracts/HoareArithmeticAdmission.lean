@@ -4,15 +4,13 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Contracts.HoareArithmeticRe
 /-!
 # Cain–Xu arithmetic-reference admission from the top row
 
-This module derives the admission conditions of the arithmetic reference from the parsed Cain–Xu top row.
-`windows_of_top` shows that the rounded source windows cover every logical bit and stay inside the padded
-register, and `fit_of_top` that the decoded lookup's `2^(wExp + wMul + 1) - 1` flag and copy wires fit in
-the band of the adder's ancillas (`fitField`).
+This module derives the admission conditions of the arithmetic reference from the parsed Cain–Xu top
+row. `windows_of_top` shows that the rounded source windows cover every logical bit and stay inside
+the padded register, and `fit_of_top` that the decoded lookup's `2^(wExp + wMul + 1) - 1` flag and
+copy wires fit in the band of the adder's ancillas (`fitField`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.CainXu2026.HoareArithmeticAdmission
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning

@@ -4,11 +4,12 @@ import FormalRV.QParamSpecSys.Parametric.ParametricCallAssembly
 # Uniform per-invocation resource fields
 
 A witnessed file can reuse the constant-field admission machinery when every reachable invocation
-evaluates its named resource expressions to the same fields as the file witness. This module checks that
-condition: `Uniform` is the relation, `check` decides it and `sound` proves it, with `hasCalls` and
-`no_calls` for call-free bodies. Shadowed parameters are checked in the actual callee environment, and
-call-free loop bodies are discharged structurally without enumerating their iterations. Nonuniform
-families use `ParametricCallAssembly`; this is a checked specialization, not a new resource model.
+evaluates its named resource expressions to the same fields as the file witness. This module checks
+that condition: `Uniform` is the relation, `check` decides it and `sound` proves it, with `hasCalls`
+and `no_calls` for call-free bodies. Shadowed parameters are checked in the actual callee
+environment, and call-free loop bodies are discharged structurally without enumerating their
+iterations. Nonuniform families use `ParametricCallAssembly`; this is a checked specialization, not
+a new resource model.
 -/
 namespace FormalRV.QParamSpecSys.UniformCallSpecifications
 open FormalRV.System.SysProg FormalRV.QEC.Parametric Materialize ParametricCallAssembly

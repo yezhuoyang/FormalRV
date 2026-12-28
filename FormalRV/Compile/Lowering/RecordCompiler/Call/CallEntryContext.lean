@@ -4,10 +4,10 @@ import FormalRV.Compile.Lowering.RecordCompiler.Call.CallHiddenContext
 /-!
 # Callee scalar and placement scope from the caller
 
-This module derives the callee's scalar and placement scope from the caller (`hidden`, `caller`, `inside`): a
-proof context contains administrative variables, while replay returns to the actual source call with its
-original context. `actuals`, `scalars`, `placement` and `replay` prove that every actual is evaluated before
-any formal is bound, including shadowed formals.
+This module derives the callee's scalar and placement scope from the caller (`hidden`, `caller`,
+`inside`): a proof context contains administrative variables, while replay returns to the actual
+source call with its original context. `actuals`, `scalars`, `placement` and `replay` prove that
+every actual is evaluated before any formal is bound, including shadowed formals.
 -/
 
 namespace FormalRV.Compile.CallEntryContext
@@ -58,7 +58,7 @@ theorem scalars (env : Environment) (ctx : Context) (bases : CallConvention.Base
     (fun key _ ↦ (congrFun same key).trans (SourceScope.scalar_lookup _ _).symm)
   simp only [inside, Context.called, values]
   simpa only [caller, CallConvention.environment,
-    ← List.append_assoc, hidden] using!
+    ← List.append_assoc, hidden] using
       (agree name (by simp)).trans (SourceScope.scalar_lookup _ _)
 
 theorem placement (env : Environment) (ctx : Context) (bases : CallConvention.Bases)

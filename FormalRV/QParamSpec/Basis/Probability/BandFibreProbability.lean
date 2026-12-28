@@ -4,12 +4,12 @@ import FormalRV.QParamSpec.Basis.BasisAct
 /-!
 # Coherent Born formula grouped by a physical label
 
-This module groups the maintained coherent Born formula by a physical label: `bandReadsProb_eq_fibre_sum`
-writes the band Born read of a coherent family as a squared-amplitude fibre sum, and
-`bandReadsProb_eq_finite_fibre_sum` does so for a finite structured label. The hypotheses specify the bits
-read by a band and collisions of actual computational basis indices; they do not assume a probability
-distribution. Coset instantiations must retain both representative indices in the label until their
-normalization is summed.
+This module groups the maintained coherent Born formula by a physical label:
+`bandReadsProb_eq_fibre_sum` writes the band Born read of a coherent family as a squared-amplitude
+fibre sum, and `bandReadsProb_eq_finite_fibre_sum` does so for a finite structured label. The
+hypotheses specify the bits read by a band and collisions of actual computational basis indices;
+they do not assume a probability distribution. Coset instantiations must retain both representative
+indices in the label until their normalization is summed.
 -/
 
 set_option autoImplicit false
@@ -95,7 +95,7 @@ theorem bandReadsProb_eq_finite_fibre_sum {ι β : Type} [Fintype β] [Decidable
     rw [Fin.val_inj, e.apply_eq_iff_eq]
   have h := bandReadsProb_eq_fibre_sum dim ws v S α basis read
     (fun a ↦ (e (label a)).val) (Fintype.card β) hw hread
-    (fun a ha b hb ↦ by simpa only [he a b] using! hcollision a ha b hb)
+    (fun a ha b hb ↦ by simpa only [he a b] using hcollision a ha b hb)
     (fun a _ ↦ (e (label a)).isLt)
   rw [h]
   symm

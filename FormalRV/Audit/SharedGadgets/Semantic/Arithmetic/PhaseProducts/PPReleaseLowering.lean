@@ -5,15 +5,14 @@ import FormalRV.QParamSpec.Basis.CZBasis
 /-!
 # `powerProductRelease`'s body, lowered from the parse: the part that reads no program
 
-The declarations of `FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseLowering` that read
-no program: `lamCZ`. Gidney2025, Gidney2025Fixed, GidneyEkera2021 and Pinnacle use them.
-`FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseLowering` keeps the rows that read
-`Gidney2025.prog`.
+The declarations of `FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseLowering`
+that read no program: `lamCZ`. Gidney2025, Gidney2025Fixed, GidneyEkera2021 and Pinnacle use them.
+`FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseLowering` keeps the rows that
+read `Gidney2025.prog`.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.PPRelease
 

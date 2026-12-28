@@ -92,9 +92,9 @@ finite. -/
 
 Two theorems stood here: `audit_space_is_loop_invariant` (a loop's space equals its body's) and
 `audit_space_is_parameter_free` (two environments, same space figure).  Both were `rfl`, and both
-were artefacts of `RegionE` being a concrete cell list: a footprint could not mention a parameter, so
-of course the space figure did not read one.  That is exactly how a data register came to occupy no
-tiles.  With `RegionE.rect` they are false, and they are gone rather than weakened.
+were artefacts of `RegionE` being a concrete cell list: a footprint could not mention a parameter,
+so of course the space figure did not read one.  That is exactly how a data register came to occupy
+no tiles.  With `RegionE.rect` they are false, and they are gone rather than weakened.
 
 What survives is the honest version: the loop arm is a `maxOver`, so a loop's space is its body's
 only when the body is uniform — `Resource.peak_is_loop_invariant_of_uniform`, which carries that
@@ -131,17 +131,20 @@ def auditFitsSpaceAndTime (M : Device) (S : SyscallSpec) (env : String → Nat) 
 rejected. -/
 theorem auditFitsSpaceAndTime_rejects_oversized :
     auditFitsSpaceAndTime tinyBoard demoSyscalls (fun _ => 0) 3 1000
-      (.stmt (.request (.cells (List.map (fun i => ((IdxExpr.lit 5), IdxExpr.lit i)) (List.range 40)))))
+      (.stmt (.request (.cells
+      (List.map (fun i => ((IdxExpr.lit 5), IdxExpr.lit i)) (List.range 40)))))
       = false := by decide
 
 /-- **And on time.**  A program overrunning its cycle budget is rejected. -/
 theorem auditFitsSpaceAndTime_rejects_overrun :
-    auditFitsSpaceAndTime tinyBoard demoSyscalls (fun _ => 0) 3 2 (.stmt (.extract (.lit 99))) = false := by decide
+    auditFitsSpaceAndTime tinyBoard demoSyscalls (fun _ => 0) 3 2 (.stmt (.extract (.lit 99))) =
+    false := by decide
 
 /-- **And it accepts a real program.**  Without this the two rejections would be uninformative. -/
 theorem auditFitsSpaceAndTime_accepts_feasible :
     auditFitsSpaceAndTime tinyBoard demoSyscalls (fun _ => 0) 3 100
-      (.seq (.stmt (.request (.cells [(.lit 0, .lit 1)]))) (.stmt (.extract (.lit 3)))) = true := by decide
+      (.seq (.stmt (.request (.cells [(.lit 0, .lit 1)]))) (.stmt (.extract (.lit 3)))) = true := by
+      decide
 
 /-! ## §4. The audit reads the program.
 
@@ -212,8 +215,8 @@ theorem auditDemo_no_factory (k d : Nat) :
 `d = 25` that is `25k + 2k` cycles, not `25k`: charging zero for the OS understated it by 8%. -/
 theorem auditDemo_total (k : Nat) :
     (audit demoSyscalls (demoEnv k 25) 25 auditDemo).totalCycles = k * 25 + k * 2 := by
-  show progCycles (demoEnv k 25) auditDemo + progSyscallLatency demoSyscalls (demoEnv k 25) auditDemo
-      = _
+  show progCycles (demoEnv k 25) auditDemo + progSyscallLatency demoSyscalls (demoEnv k 25)
+    auditDemo = _
   rw [show progCycles (demoEnv k 25) auditDemo = k * 25 from auditDemo_cycles k 25,
       show progSyscallLatency demoSyscalls (demoEnv k 25) auditDemo = k * 2 from
         auditDemo_latency k 25]

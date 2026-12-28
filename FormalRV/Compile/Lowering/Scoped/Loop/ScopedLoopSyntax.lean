@@ -4,10 +4,10 @@ import FormalRV.Compile.Lowering.Loops.CompiledLoopSyntax
 /-!
 # Retained loop syntax from a scoped body receipt
 
-This module shows that the same scoped body receipt determines retained loop syntax and its decoded action
-tree (`program`, `tree`, `decoding`). Bounds are evaluated before the iteration variable is bound, and
-`source_range` and `source_range_context` compose the generated iteration histories into source replay without
-unrolling the emitted program.
+This module shows that the same scoped body receipt determines retained loop syntax and its decoded
+action tree (`program`, `tree`, `decoding`). Bounds are evaluated before the iteration variable is
+bound, and `source_range` and `source_range_context` compose the generated iteration histories into
+source replay without unrolling the emitted program.
 -/
 
 namespace FormalRV.Compile.ScopedLoopSyntax
@@ -82,7 +82,7 @@ theorem source_range_context (d : ScopedRecursiveLowering.Lowered cfg depth seri
   rw [lower, upper]
   simpa only [SourceComposition.expansion, tree, DynamicPreparationMatch.spine,
     ParametricExpansion.spine_sequence, List.append_nil, List.range'_eq_map_range, List.map_map,
-    Function.comp_def, Nat.zero_add, LoopSourceContext.iteration, LoopSourceContext.bind] using!
+    Function.comp_def, Nat.zero_add, LoopSourceContext.iteration, LoopSourceContext.bind] using
       result
 
 theorem source_range (d : ScopedRecursiveLowering.Lowered cfg depth serial before source output)

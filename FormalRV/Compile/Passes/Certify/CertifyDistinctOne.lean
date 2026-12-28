@@ -73,7 +73,8 @@ theorem distinctB_sound {fam : String} (hfam : fam ≠ "LogicalAncilla") {code :
     exact (hall f hf).2
   -- the block of an address, counted over the whole register
   have hblk : ∀ a ∈ addresses t, ∀ i,
-      famPlacement code.n cd a i = code.n * (if a.1 = "LogicalAncilla" then cd + a.2 else a.2) + i :=
+      famPlacement code.n cd a i = code.n * (if a.1 = "LogicalAncilla" then cd + a.2 else a.2) +
+      i :=
     fun _ _ _ ↦ rfl
   refine codeLogicalB_of_layout hc ⟨?_, ?_⟩ (fun f hf ↦ (hall f hf).1) hpair
   · intro a ha i hi
@@ -89,7 +90,7 @@ theorem distinctB_sound {fam : String} (hfam : fam ≠ "LogicalAncilla") {code :
     rw [hblk a ha, hblk b hb] at heq
     have hij : i = j := by
       have := congrArg (· % code.n) heq
-      simpa only [Nat.mul_add_mod, Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] using! this
+      simpa only [Nat.mul_add_mod, Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] using this
     subst hij
     have hab := Nat.eq_of_mul_eq_mul_left (by omega : 0 < code.n) (Nat.add_right_cancel heq)
     refine ⟨?_, rfl⟩

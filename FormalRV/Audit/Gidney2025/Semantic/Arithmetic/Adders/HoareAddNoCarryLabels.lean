@@ -12,8 +12,6 @@ and the data rails end at `a`, `(a + b) % 2^n`, clean carries (`final_read`, `fi
 `final_carry`).  Pure Boolean algebra; no density matrices here. -/
 
 set_option autoImplicit false
-set_option maxRecDepth 8000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareAddNoCarryLabels
 
@@ -103,13 +101,13 @@ theorem fwd_step (off n : Nat) (f g : Nat → Bool) (h : FwdProps off n f g)
   | zero =>
     -- the wires of the first cell
     have hr0 : g (off + 0) = f (off + 0) := by
-      have := h.read 0 le_rfl; rw [carryOf_zero] at this; simpa using! this
+      have := h.read 0 le_rfl; rw [carryOf_zero] at this; simpa using this
     have ht0 : g (off + 1) = f (off + 1) := by
-      have := h.target 0 le_rfl; rw [carryOf_zero] at this; simpa using! this
+      have := h.target 0 le_rfl; rw [carryOf_zero] at this; simpa using this
     have hc0 : g (off + 2) = false := by
       rw [h.rest (off + 2) (fun j hj ↦ absurd hj (Nat.not_lt_zero _)) (fun j hj ↦ by
         have : j = 0 := Nat.le_zero.mp hj; subst this; omega)]
-      simpa using! hclean
+      simpa using hclean
     have hr1 : g (off + 3) = f (off + 3) := h.rest _ (fun j hj ↦ absurd hj (Nat.not_lt_zero _))
       (fun j hj ↦ by have : j = 0 := Nat.le_zero.mp hj; subst this; omega)
     have ht1 : g (off + 4) = f (off + 4) := h.rest _ (fun j hj ↦ absurd hj (Nat.not_lt_zero _))
@@ -133,7 +131,7 @@ theorem fwd_step (off n : Nat) (f g : Nat → Bool) (h : FwdProps off n f g)
           (cxA (off + 2) (off + 3) (ccxA (off + 0) (off + 1) (off + 2) g)) (off + 3 * 0) = _
         rw [cxA_ne _ _ _ _ (by omega), cxA_ne _ _ _ _ (by omega), ccxA_ne _ _ _ _ _ (by omega),
           carryOf_zero, Bool.xor_false]
-        simpa using! hr0
+        simpa using hr0
       · show cxA (off + 2) (off + 4)
           (cxA (off + 2) (off + 3) (ccxA (off + 0) (off + 1) (off + 2) g)) (off + 3 * 1) = _
         rw [cxA_ne _ _ _ _ (by omega), show off + 3 * 1 = off + 3 by ring, cxA_eq,
@@ -145,7 +143,7 @@ theorem fwd_step (off n : Nat) (f g : Nat → Bool) (h : FwdProps off n f g)
           (cxA (off + 2) (off + 3) (ccxA (off + 0) (off + 1) (off + 2) g)) (off + 3 * 0 + 1) = _
         rw [cxA_ne _ _ _ _ (by omega), cxA_ne _ _ _ _ (by omega), ccxA_ne _ _ _ _ _ (by omega),
           carryOf_zero, Bool.xor_false]
-        simpa using! ht0
+        simpa using ht0
       · show cxA (off + 2) (off + 4)
           (cxA (off + 2) (off + 3) (ccxA (off + 0) (off + 1) (off + 2) g)) (off + 3 * 1 + 1) = _
         rw [show off + 3 * 1 + 1 = off + 4 by ring, cxA_eq, cxA_ne _ _ _ _ (by omega),
@@ -439,12 +437,12 @@ theorem rev_release_int (off J k : Nat) (f g : Nat → Bool) (h : RevProps off J
 theorem rev_release_first (off J : Nat) (f g : Nat → Bool) (h : RevProps off J J f g) :
     revPre0 off g (off + 2) = (revPre0 off g (off + 0) && !revPre0 off g (off + 1)) := by
   have hc0 : g (off + 2) = carryOf off f 1 := by
-    have := h.pending 0 (by omega); simpa using! this
+    have := h.pending 0 (by omega); simpa using this
   have hr0 : g (off + 0) = f (off + 0) := by
-    have := h.readPend 0 (by omega); rw [carryOf_zero, Bool.xor_false] at this; simpa using! this
+    have := h.readPend 0 (by omega); rw [carryOf_zero, Bool.xor_false] at this; simpa using this
   have ht0 : g (off + 1) = xor (f (off + 0)) (f (off + 1)) := by
-    have := h.targetPend 0 (by omega); simpa using! this
-  simp (disch := omega) only [revPre0, cxA, update_at, update_neq]
+    have := h.targetPend 0 (by omega); simpa using this
+  simp (disch := omega) only [revPre0, cxA, update_neq]
   rw [hc0, hr0, ht0, carryOf_succ, carryOf_zero]
   cases f (off + 0) <;> cases f (off + 1) <;> rfl
 
@@ -467,7 +465,7 @@ theorem rev_step_int (off J k : Nat) (f g : Nat → Bool) (h : RevProps off J k 
   have hother : ∀ w, w ≠ off + 3 * (m + 1) + 2 → w ≠ off + 3 * (m + 1 + 1) →
       w ≠ off + 3 * (m + 1 + 1) + 1 → revActI off (m + 1) g w = g w := by
     intro w h1 h2 h3
-    simp (disch := omega) only [revActI, revPreI, cxA, relA, update_at, update_neq]
+    simp (disch := omega) only [revActI, revPreI, cxA, relA, update_neq]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro I h1 h2
     by_cases hII : I = m + 1
@@ -510,14 +508,14 @@ theorem rev_step_int (off J k : Nat) (f g : Nat → Bool) (h : RevProps off J k 
 theorem rev_step_first (off J : Nat) (f g : Nat → Bool) (h : RevProps off J J f g) :
     RevProps off J (J + 1) f (revAct0 off g) := by
   have hc0 : g (off + 2) = carryOf off f 1 := by
-    have := h.pending 0 (by omega); simpa using! this
+    have := h.pending 0 (by omega); simpa using this
   have hr1 : g (off + 3 * 1) = xor (f (off + 3 * 1)) (carryOf off f 1) := h.readPend 1 (by omega)
   have ht1 : g (off + 3 * 1 + 1) = xor (f (off + 3 * 1)) (f (off + 3 * 1 + 1)) :=
     h.targetPend 1 (by omega)
   have hother : ∀ w, w ≠ off + 2 → w ≠ off + 3 → w ≠ off + 4 →
       revAct0 off g w = g w := by
     intro w h1 h2 h3
-    simp (disch := omega) only [revAct0, revPre0, cxA, relA, update_at, update_neq]
+    simp (disch := omega) only [revAct0, revPre0, cxA, relA, update_neq]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro I h1 h2
     by_cases hI : I = 0

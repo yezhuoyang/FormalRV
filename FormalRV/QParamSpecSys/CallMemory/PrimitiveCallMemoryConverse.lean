@@ -4,9 +4,9 @@ import FormalRV.QParamSpecSys.CallMemory.PrimitiveCallMemory
 # Lifetime execution from a primitive memory certificate
 
 This module recovers physical lifetime execution from an accepted primitive memory certificate:
-`step_eq`, `run_eq`, `run_iff`, `to_lifetime`, `final_eq` and `peak_eq`. The equations include rejection
-and preserve every lease, readiness time, clock and peak. They do not apply to a stream containing opaque
-call entry or return events.
+`step_eq`, `run_eq`, `run_iff`, `to_lifetime`, `final_eq` and `peak_eq`. The equations include
+rejection and preserve every lease, readiness time, clock and peak. They do not apply to a stream
+containing opaque call entry or return events.
 -/
 namespace FormalRV.QParamSpecSys.PrimitiveCallMemory
 open FormalRV.System.SysProg
@@ -19,7 +19,7 @@ theorem step_eq (timing : SysParams) (env : String → Nat)
   cases accepted : Lifetimes.step timing env before op with
   | none =>
       simp [CallMemory.step, CallMemory.transition, CallMemory.unprotected, state, accepted]
-  | some after => simpa only [Option.map_some] using! step accepted
+  | some after => simpa only [Option.map_some] using step accepted
 
 theorem run_eq (timing : SysParams) (env : String → Nat)
     (ops : List SysOp) (before : Lifetimes.Ledger) :
@@ -31,7 +31,7 @@ theorem run_eq (timing : SysParams) (env : String → Nat)
       simp only [List.map_cons, CallMemory.run, step_eq, Lifetimes.run]
       cases accepted : Lifetimes.step timing env before op with
       | none => rfl
-      | some middle => simpa only [Option.map_some, Option.bind_some] using! ih middle
+      | some middle => simpa only [Option.map_some, Option.bind_some] using ih middle
 
 /-- The exact state equation prevents treating a memory peak or open frame as a physical ledger. -/
 theorem run_iff (timing : SysParams) (env : String → Nat)

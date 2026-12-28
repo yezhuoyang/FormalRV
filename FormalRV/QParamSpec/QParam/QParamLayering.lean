@@ -6,9 +6,10 @@ import FormalRV.Shor.Program.Layering
 # Meaning of the depth keys of the `resource` column
 
 This module gives the depth keys of a parsed `resource` block a meaning, `specLayeringOK`, so that a
-`toffdepth` or `depth` line is checked rather than read as `True`. `resKeyHasMeaning` says which keys
-have a meaning, and `resourceIsFullyMeant` forbids writing a key that nothing checks;
-`resourceIsFullyMeant_rejects_qubits` and `resourceIsFullyMeant_accepts_the_seven` show both directions.
+`toffdepth` or `depth` line is checked rather than read as `True`. `resKeyHasMeaning` says which
+keys have a meaning, and `resourceIsFullyMeant` forbids writing a key that nothing checks;
+`resourceIsFullyMeant_rejects_qubits` and `resourceIsFullyMeant_accepts_the_seven` show both
+directions.
 
 `specCostOK` checks the five `Cost` keys against `Circ.cost?` and reads the other five of the ten
 `resource` keys as `True`, so without this module a line such as `toffdepth: 0` would hold of any
@@ -32,8 +33,8 @@ Three keys stay unchecked, so the coverage is 7 of 10:
   `Circ.wireBound` nor a band width, and no function computes it.
 
 `circDepth` and `toffoliDepth` live in `FormalRV/QParam/ExH_QFT.lean` and
-`FormalRV/Shor/Program/Layering.lean`, outside the import closure of `QParamMeaning.lean`, so this module
-sits above the core meaning and below its consumers.
+`FormalRV/Shor/Program/Layering.lean`, outside the import closure of `QParamMeaning.lean`, so this
+module sits above the core meaning and below its consumers.
 -/
 
 set_option autoImplicit false
@@ -49,8 +50,8 @@ open FormalRV.Shor.Program.GateLang
 /-- **The seven keys a parsed `resource` line can actually claim something with.**
 
 This is data, not prose, precisely so a lane can pin it.  The header of
-`FormalRV/QParamSpec/QParam/QParamAst.lean` describes all ten keys as if all ten were meanings; three of them
-are not, and a sentence saying so goes stale the moment someone writes one. -/
+`FormalRV/QParamSpec/QParam/QParamAst.lean` describes all ten keys as if all ten were meanings;
+three of them are not, and a sentence saying so goes stale the moment someone writes one. -/
 def resKeyHasMeaning : ResKey → Bool
   -- `specCostOK`, against `Circ.cost?`'s five `Cost` fields
   | .toffoli | .t | .clifford | .rot | .meas => true

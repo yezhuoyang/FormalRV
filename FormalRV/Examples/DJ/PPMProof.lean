@@ -10,13 +10,15 @@ import FormalRV.Examples.DJ.Proof
 /-!
 # Deutsch–Jozsa at the PPM layer: `DJ.qppm` spec and its reduction
 
-This module relates the spec of the compiled artifact `FormalRV/Examples/DJ/DJ.qppm` to the source `DJ.prog`: the
-`.qppm` spec is the `.prog` spec column by column (`dj_columns_transfer`), and the side conditions of `djC_correct`
-follow from the file's own `requires`, which reserves the record band and the compiler's ancilla, outcome and parity
-wires (`dj_fit_from_requires`, `dj_compiler_band_from_requires`). It reduces `ppmSpecSat` for the program to
-leaf-local hypotheses (`dj_ppmSpecSat_of_junk`) and then to a single one (`dj_ppmSpecSat_of_junk_fragment`), shows the
-unguarded form of that hypothesis unsatisfiable (`dj_hAvoid_unguarded_is_unsat`) and the guarded form dischargeable
-(`dj_hAvoid_of_fresh_on_band`). The channel identity of the compiled rotation gadgets remains open.
+This module relates the spec of the compiled artifact `FormalRV/Examples/DJ/DJ.qppm` to the source
+`DJ.prog`: the `.qppm` spec is the `.prog` spec column by column (`dj_columns_transfer`), and the
+side conditions of `djC_correct` follow from the file's own `requires`, which reserves the record
+band and the compiler's ancilla, outcome and parity wires (`dj_fit_from_requires`,
+`dj_compiler_band_from_requires`). It reduces `ppmSpecSat` for the program to leaf-local hypotheses
+(`dj_ppmSpecSat_of_junk`) and then to a single one (`dj_ppmSpecSat_of_junk_fragment`), shows the
+unguarded form of that hypothesis unsatisfiable (`dj_hAvoid_unguarded_is_unsat`) and the guarded
+form dischargeable (`dj_hAvoid_of_fresh_on_band`). The channel identity of the compiled rotation
+gadgets remains open.
 
 ## Gap 2: the precondition (closed)
 
@@ -72,10 +74,10 @@ qppm_file_def djQppm from "FormalRV/Examples/DJ/DJ.qppm"
 
 /-! ## §2 The `.qppm` spec is the `.prog` spec, column by column
 
-`scripts/lean_checks/CheckQppmClauseTransfer.lean` checks this as text.  Text agreement is necessary and not
-sufficient — two texts can parse to different terms.  These are `rfl` against the two parses, so
-they hold at the level the obligation is actually read, and they are what lets `djC_correct` be
-cited for the `.qppm` row at all. -/
+`scripts/lean_checks/CheckQppmClauseTransfer.lean` checks this as text.  Text agreement is necessary
+and not sufficient — two texts can parse to different terms.  These are `rfl` against the two
+parses, so they hold at the level the obligation is actually read, and they are what lets
+`djC_correct` be cited for the `.qppm` row at all. -/
 
 theorem dj_columns_transfer :
     djProgram.binders = djCReq.binders

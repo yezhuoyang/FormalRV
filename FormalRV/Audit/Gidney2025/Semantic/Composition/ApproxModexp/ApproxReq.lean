@@ -5,16 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesStage
 # Parsed approximate modexp row, record width and fuel
 
 This module reads the framed `gApproxModexp` row `arow` as parsed: its family columns `famIn` and
-`famOut` with the writers `aIn` and `aOut` (`arow_assumes`, `arow_ensures`), the approximate record width
-`cWidthApprox(P)`, which is `n` primes' records and the tail's (`cwa_value`), and the row's fuel, the
-prime loop's and the tail's alike (`rowFuel_lin`, `aFuel`). It defines the tail's values `tv` and call
-context `ct`, both with the record base after the primes, from which the callees' `requires` at their
-call contexts are read off the row's own.
+`famOut` with the writers `aIn` and `aOut` (`arow_assumes`, `arow_ensures`), the approximate record
+width `cWidthApprox(P)`, which is `n` primes' records and the tail's (`cwa_value`), and the row's
+fuel, the prime loop's and the tail's alike (`rowFuel_lin`, `aFuel`). It defines the tail's values
+`tv` and call context `ct`, both with the record base after the primes, from which the callees'
+`requires` at their call contexts are read off the row's own.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.ApproxFramed
 
@@ -123,7 +121,8 @@ theorem pW_bind (v : String → Nat) (s : String) (n : Nat)
     (h : s ∉ ["W1", "w1", "D", "cl", "w3", "W3a", "W3b", "ell", "W4", "w4", "f"]) :
     pW (Symbolic.Env.update v s n) = pW v := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
-  simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,
+  simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth,
+    OnePrimeFramed.u3W,
     HoareLoop1LookupContract.recordStride, Symbolic.Env.update, Ne.symm h.1, Ne.symm h.2.1,
     Ne.symm h.2.2.1, Ne.symm h.2.2.2.1, Ne.symm h.2.2.2.2.1, Ne.symm h.2.2.2.2.2.1,
     Ne.symm h.2.2.2.2.2.2.1, Ne.symm h.2.2.2.2.2.2.2.1, Ne.symm h.2.2.2.2.2.2.2.2.1,
@@ -143,7 +142,7 @@ theorem cwa_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookup
   have hw' : ∀ s, cc.lookupVar s = (w s : ℂ) := fun s ↦ by
     by_cases hs : s = "nP"
     · subst hs; simp [cc, w, Symbolic.Env.update, Ctx.lookupVar]
-    · simpa [cc, w, Symbolic.Env.update, Ctx.lookupVar, hs, Ne.symm hs] using! hv s
+    · simpa [cc, w, Symbolic.Env.update, Ctx.lookupVar, hs, Ne.symm hs] using hv s
   have hwv (s : String) (hs : s ≠ "nP") : w s = v s := by simp [w, Symbolic.Env.update, hs]
   have vv (s : String) (hs : s ≠ "nP") : SExpr.evalF gDefs (F + 1) cc (.var s) = (v s : ℂ) := by
     rw [← hwv s hs]; exact valN_var _ _ _ _ _ (hw' s)
@@ -165,7 +164,8 @@ theorem cwa_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookup
       (.var "w1")) (.var "w1")) (.mul (.lit 2) (.var "D"))) (.lit 2))) =
       ((v "W1" * HoareLoop1LookupContract.recordStride v : Nat) : ℂ) :=
     evalF_mul_nat _ _ _ _ _ _ _ (vv "W1" (by decide)) (valN_sub _ _ _ _ _ _ _
-      (evalF_add_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
         vw1) vw1 h1.le) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv "D" (by decide))))
       (evalF_lit_any _ _ _ _) (by omega))
   have T2 : SExpr.evalF gDefs (F + 1) cc (.mul (.var "W1") (.sub (.sub (.add (.pow (.lit 2)
@@ -173,10 +173,12 @@ theorem cwa_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookup
         (.lit 2))))) (.var "w1")) (.lit 2))) =
       ((v "W1" * HoareTailRow.relStride v : Nat) : ℂ) :=
     evalF_mul_nat _ _ _ _ _ _ _ (vv "W1" (by decide)) (valN_sub _ _ _ _ _ _ _
-      (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vh)
+      (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vh)
         (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_sub _ _ _ _ _ _ _ vw1 vh hsplit)))
         vw1 (by omega)) (evalF_lit_any _ _ _ _) (by omega))
-  have e := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hcw' T1)
+  have e := evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hcw' T1)
     (vv "D" (by decide))) T2
   rw [show n * pW v + tailWidth v =
     n * pW v + v "W1" * HoareLoop1LookupContract.recordStride v + v "D" +

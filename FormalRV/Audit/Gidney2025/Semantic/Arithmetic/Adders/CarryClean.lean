@@ -3,21 +3,20 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.ConstAdders
 /-!
 # The carry-free adder chain leaves the carry band clean
 
-This module proves that the carry-free measured adder chain of Gidney 2025 returns a clean carry band
-(`ncChain_carry_clean`): a clean carry band in, a clean carry band out. `gLoop2Step` runs two measured
-adders in sequence, and the second one's arithmetic (`condAddGate_state_eq_tight`) needs an input whose
-carries are zero, so the first one's output carries must be pinned. The proof reads the definitions:
-`vFwd J` writes carries `0 … J` (`vFwd_carry_above`), `vCas W` writes target wires only (`vCas_carry`),
-`vRevSeg J J` clears its own carries (`vRevSeg_carry_cleared`, via `vMInt_carry_self`), and `vMFirst` clears
-carry `0` (`vMFirst_carry_zero`); carry `J+1`, never computed, keeps its input value (`ncChain_carry_top`).
-The zero-carry input hypothesis is required: with arbitrary input carries, 32 of the 64 width-2 states come
-out with a dirty carry band (§V). It is what `basisOf` prepares, since a row's `assumes` names only the
-target band.
+This module proves that the carry-free measured adder chain of Gidney 2025 returns a clean carry
+band (`ncChain_carry_clean`): a clean carry band in, a clean carry band out. `gLoop2Step` runs two
+measured adders in sequence, and the second one's arithmetic (`condAddGate_state_eq_tight`) needs an
+input whose carries are zero, so the first one's output carries must be pinned. The proof reads the
+definitions: `vFwd J` writes carries `0 … J` (`vFwd_carry_above`), `vCas W` writes target wires only
+(`vCas_carry`), `vRevSeg J J` clears its own carries (`vRevSeg_carry_cleared`, via
+`vMInt_carry_self`), and `vMFirst` clears carry `0` (`vMFirst_carry_zero`); carry `J+1`, never
+computed, keeps its input value (`ncChain_carry_top`). The zero-carry input hypothesis is required:
+with arbitrary input carries, 32 of the 64 width-2 states come out with a dirty carry band (§V). It
+is what `basisOf` prepares, since a row's `assumes` names only the target band.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.CarryClean
 

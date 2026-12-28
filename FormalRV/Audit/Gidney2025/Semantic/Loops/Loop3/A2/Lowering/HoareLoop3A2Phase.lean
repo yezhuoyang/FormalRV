@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Co
 /-!
 # Conditional phase written in the A2 candidate
 
-This module interprets the conditional phase actually written in the candidate QParamSpec: `sum_value`
-evaluates its sum to `sumValue`, and `phase_value` shows that the phase is
-`(-1)^(m * wrap(ell, sumValue))`. The same maintained ANF evaluator used by the arithmetic expression
-supplies its bit.
+This module interprets the conditional phase actually written in the candidate QParamSpec:
+`sum_value` evaluates its sum to `sumValue`, and `phase_value` shows that the phase is
+`(-1)^(m * wrap(ell, sumValue))`. The same maintained ANF evaluator used by the arithmetic
+expression supplies its bit.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Phase
 

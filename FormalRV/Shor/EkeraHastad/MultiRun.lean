@@ -4,23 +4,23 @@ import FormalRV.Shor.EkeraHastad.OffsetReduction
 /-!
 # Factoring from several Ekerå–Håstad samples
 
-Ekerå's post-processing (DCC 2020) takes `s + 1` or more samples `(j, k)`, each with a small argument
-`{dj + 2^m k}_{2^{ℓ+m}}`, and finds `d` as a short lattice point. This module separates the two things
-that claim contains.
+Ekerå's post-processing (DCC 2020) takes `s + 1` or more samples `(j, k)`, each with a small
+argument `{dj + 2^m k}_{2^{ℓ+m}}`, and finds `d` as a short lattice point. This module separates the
+two things that claim contains.
 
 **Correctness needs no lattice.** A sample is compatible with a candidate `d'` when its argument for
 `d'` is below `A` (`Compatible`). The candidates of a list of samples are the values below `2^m`
-compatible with all of them (`candidates`); the true logarithm is among them as soon as its samples are
-good (`mem_candidates`). A candidate is tested by trying to factor: `p + q = 2(d' + 2^m + 1)` and
-`pq = N` determine the two factors (`factorTest`), and the test can only accept real factors
+compatible with all of them (`candidates`); the true logarithm is among them as soon as its samples
+are good (`mem_candidates`). A candidate is tested by trying to factor: `p + q = 2(d' + 2^m + 1)`
+and `pq = N` determine the two factors (`factorTest`), and the test can only accept real factors
 (`factorTest_sound`) and does accept the true logarithm (`factorTest_true`). So `recover`, the first
 accepted candidate, returns the factors from *any* list of good samples (`recover_factors`), and
 `recoverAny`, which tries every sublist of `k` samples, returns them from any list holding `k` good
 samples among bad ones (`recoverAny_factors`). This is what "a few runs for the bad ones" buys.
 
-**The classical cost is the premise.** Exhaustive candidates take `2^m` tests. That the candidates of
-`s + 1` good samples are few and can be listed quickly is the published lattice claim: reduction in
-dimension `s + 2` and enumeration of a short vector's neighbourhood (`EkeraEnumeration`, a named
+**The classical cost is the premise.** Exhaustive candidates take `2^m` tests. That the candidates
+of `s + 1` good samples are few and can be listed quickly is the published lattice claim: reduction
+in dimension `s + 2` and enumeration of a short vector's neighbourhood (`EkeraEnumeration`, a named
 structure, not an axiom). `recover_within` shows what it adds: the same factors within `B` tests. It
 does not change the quantum runtime or the number of runs.
 -/
@@ -136,7 +136,7 @@ theorem recoverAny_factors {ℓ m A N k d p q : ℕ} {runs : List (ℕ × ℕ)} 
   have hall : ∀ s ∈ good.take k, Compatible ℓ m A d s := by
     intro s hs
     have := (List.mem_filter.mp (List.mem_of_mem_take hs)).2
-    simpa using! this
+    simpa using this
   obtain ⟨a, b, hab, -⟩ := recover_factors (ℓ := ℓ) (A := A) hp hpq hN hS hd hall
   have hsome : ((runs.sublistsLen k).findSome? (recover ℓ m A N)).isSome := by
     rw [List.findSome?_isSome_iff]

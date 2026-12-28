@@ -4,15 +4,14 @@ import FormalRV.Verifier.ProofGate
 /-!
 # The parsed prime-loop record width
 
-This module shows that the parsed prime-loop record width is a nonnegative linear function of the iteration
-count, which connects a loop's allocation to each callee interval. `widthInt` is the integer form, which
-keeps honest subtraction while checking the source expression; `width_app_value` evaluates the source count
-and `widthInt_nonneg` proves it nonnegative.
+This module shows that the parsed prime-loop record width is a nonnegative linear function of the
+iteration count, which connects a loop's allocation to each callee interval. `widthInt` is the
+integer form, which keeps honest subtraction while checking the source expression; `width_app_value`
+evaluates the source count and `widthInt_nonneg` proves it nonnegative.
 -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.HoarePrimeRecordWidth
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -56,7 +55,7 @@ theorem width_app_value (F : Nat) (c : Ctx) (v : String → Nat) (N : SExpr) (n 
   change SExpr.evalF gDefs F cc _ = _
   have vv (name : String) (hne : name ≠ "nP") :
       SExpr.evalF gDefs F cc (.var name) = (v name : ℂ) := by
-    simpa [cc, evalF_var_any, Ctx.lookupVar, Ne.symm hne] using! hv name
+    simpa [cc, evalF_var_any, Ctx.lookupVar, Ne.symm hne] using hv name
   have vn : SExpr.evalF gDefs F cc (.var "nP") = (n : ℂ) := by
     simp [cc, evalF_var_any, Ctx.lookupVar]
   have vp (name : String) (hne : name ≠ "nP") :
@@ -99,7 +98,7 @@ theorem widthInt_nonneg (v : String → Nat) (hD : 2 ≤ v "D")
   have hwa : (0 : Int) ≤ v "W3a" - (2 : Int) := by omega
   have h1 : (0 : Int) ≤ 2 ^ v "w1" - v "w1" + 2 * v "D" - 2 := by omega
   have h3 : (0 : Int) ≤ 2 ^ (2 * v "w3") - 2 * v "w3" - 1 := by
-    simpa only [Nat.cast_mul, Nat.cast_ofNat] using! hp3
+    simpa only [Nat.cast_mul, Nat.cast_ofNat] using hp3
   have h3b : (0 : Int) ≤ 2 ^ (2 * v "w3") - 2 * v "w3" + 3 * v "ell" := by omega
   have hsplit : ((v "w4" / 2 : Nat) : Int) + (v "w4" - v "w4" / 2 : Nat) = v "w4" := by
     exact_mod_cast Nat.add_sub_of_le (Nat.div_le_self (v "w4") 2)

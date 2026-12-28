@@ -6,11 +6,11 @@ import FormalRV.Compile.NativePlan.Resource.NativeResourceAudit
 # Decoding and allocation evidence from native primitive checks
 
 This module constructs decoding and allocation evidence together from the native primitive checks. A
-`Certificate` combines both; `empty`, `measurement`, `preparation`, `rotation`, `guard`, `call` and `range`
-build it for each construct, with the continuation as the structural induction hypothesis. Protocol bands and
-intermediate allocation windows are derived from admission, rather than supplied by the caller.
-`Certificate.expanded`, `Certificate.produced` and `Certificate.file_checked` give the resulting decoding and
-resource facts.
+`Certificate` combines both; `empty`, `measurement`, `preparation`, `rotation`, `guard`, `call` and
+`range` build it for each construct, with the continuation as the structural induction hypothesis.
+Protocol bands and intermediate allocation windows are derived from admission, rather than supplied
+by the caller. `Certificate.expanded`, `Certificate.produced` and `Certificate.file_checked` give
+the resulting decoding and resource facts.
 -/
 
 namespace FormalRV.Compile.NativeResourceComposition
@@ -135,9 +135,9 @@ def range (cursor : Nat → Bases)
     .range trees ?_ tail.decoded, .seq (ReservationTraversal.sequence cursor trees _ ?_)
       tail.resources⟩
   · intro i inside
-    simpa only [trees, dite_eq_left inside] using! (steps i inside).decoded
+    simpa only [trees, dite_eq_left inside] using (steps i inside).decoded
   · intro i inside
-    simpa only [trees, dite_eq_left inside] using! (steps i inside).resources
+    simpa only [trees, dite_eq_left inside] using (steps i inside).resources
 
 theorem Certificate.expanded (c : Certificate gadgets budget fuel ctx input start finish) :
     GuardedTargetExecution.expand gadgets budget fuel ctx input = .ok c.tree :=

@@ -3,15 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductF
 /-!
 # Local quantum rows for the coherent product families
 
-This module proves local quantum rows for the coherent product families, parameterized by source-field
-equality: `compute_preparedAt`, `compute_blockAt`, `release_preparedAt`, `release_blockAt` and
-`spectator_release_blockAt`. No `SpecBlock` is built here; binding the parsed fields is left to the source
-modules.
+This module proves local quantum rows for the coherent product families, parameterized by
+source-field equality: `compute_preparedAt`, `compute_blockAt`, `release_preparedAt`,
+`release_blockAt` and `spectator_release_blockAt`. No `SpecBlock` is built here; binding the parsed
+fields is left to the source modules.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareProductFamilyRows
 

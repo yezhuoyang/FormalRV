@@ -6,11 +6,11 @@ import FormalRV.Compile.Execution.Preparation.PreparationObservation
 
 This module proves encoded reset and rebinding on the reachable codespace. For an isometric encoder
 `E`, `decodePort` decodes one port of a joint state; `decode_encode`, `trace_encodePort` and
-`decode_trace` relate decoding to encoding and partial trace, and `fresh_correct` shows that decoding
-after delivering a fresh encoded resource equals delivering its logical state to the decoded old state.
-General encoders need a codespace condition on the old active block (`reconstruct`,
-`active_reconstruction`); equality on every physical input is not assumed. `checked_fresh_correct`
-states the result for a checked `BlockEncoding.Certificate`.
+`decode_trace` relate decoding to encoding and partial trace, and `fresh_correct` shows that
+decoding after delivering a fresh encoded resource equals delivering its logical state to the
+decoded old state. General encoders need a codespace condition on the old active block
+(`reconstruct`, `active_reconstruction`); equality on every physical input is not assumed.
+`checked_fresh_correct` states the result for a checked `BlockEncoding.Certificate`.
 -/
 
 namespace FormalRV.Compile.EncodedActiveReset
@@ -34,9 +34,9 @@ theorem reconstruct (c : BlockEncoding.Certificate P L) (ρ : Matrix P P ℂ)
   have hl := left ρ (fun A hA ↦ (h A hA).1)
   have hr : ρ * (c.matrix * c.matrix.conjTranspose) = ρ := by
     have hs := left ρ.conjTranspose (fun A hA ↦ by
-      simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using!
+      simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using
         congrArg Matrix.conjTranspose (h A hA).2)
-    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using!
+    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using
       congrArg Matrix.conjTranspose hs
   calc
     _ = (c.matrix * c.matrix.conjTranspose) * ρ * (c.matrix * c.matrix.conjTranspose) := by
@@ -66,7 +66,7 @@ theorem trace_encodePort (E : Matrix P L ℂ) (hE : E.conjTranspose * E = 1)
     rw [Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
       ← Matrix.mul_kronecker_mul, hE, Matrix.one_mul, Matrix.one_kronecker_one]
   simpa only [encodeDensity, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
-    encodePort] using! trace_encode ((1 : Matrix S S ℂ) ⊗ₖ E) hi ρ
+    encodePort] using trace_encode ((1 : Matrix S S ℂ) ⊗ₖ E) hi ρ
 
 omit [DecidableEq P] in
 theorem decode_trace (E : Matrix P L ℂ) (hE : E.conjTranspose * E = 1)
@@ -93,7 +93,7 @@ theorem active_reconstruction (c : BlockEncoding.Certificate P L)
   have hr := reconstruct (BlockEncoding.pair (BlockEncoding.identity S) c) ρ h
   simpa only [BlockEncoding.pair, BlockEncoding.identity, encodeDensity, encodePort, decodePort,
     Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
-    Matrix.conjTranspose_conjTranspose] using! hr
+    Matrix.conjTranspose_conjTranspose] using hr
 
 theorem checked_fresh_correct (c : BlockEncoding.Certificate P L) (ψ : L → ℂ)
     (ρ : Matrix ((S × P) × P) ((S × P) × P) ℂ)

@@ -3,23 +3,23 @@ import FormalRV.QParamSys.FromSys
 /-!
 # Round-trip checks for `.sysprog` listings
 
-This module checks inside Lean that printing a system program and reading it back gives the program up to
-`seq` association (`rt`, `rtText`). It covers every opcode (`pAllOps`), the clauses no shipped listing
-uses (`pClauses`), `IdxExpr` precedence (`pExprs`), nested loops (`pLoops`), gadgets and calls
-(`oneGadget`), and deep nesting that exercises the fuel (`deepPow`, `deepLoops`). The negative controls
-show that the reader refuses malformed text (`refuses`, `refusesFile`), and the last section pins what
-the listing cannot carry (`leftNest`, `rightNest`).
+This module checks inside Lean that printing a system program and reading it back gives the program
+up to `seq` association (`rt`, `rtText`). It covers every opcode (`pAllOps`), the clauses no shipped
+listing uses (`pClauses`), `IdxExpr` precedence (`pExprs`), nested loops (`pLoops`), gadgets and
+calls (`oneGadget`), and deep nesting that exercises the fuel (`deepPow`, `deepLoops`). The negative
+controls show that the reader refuses malformed text (`refuses`, `refusesFile`), and the last
+section pins what the listing cannot carry (`leftNest`, `rightNest`).
 
 The check is `p ──pretty──▶ listing ──parseProg──▶ seqNorm p`. `Parser.lean` is written against the
-grammar rather than case by case against `SysOp.pretty`, so two independent programs agree on the text.
-The right-hand side is `seqNorm p`, not `p`, because `pretty` writes `seq` as a line break: both
-associations of a `seq` are the same text, and §7 pins that.
+grammar rather than case by case against `SysOp.pretty`, so two independent programs agree on the
+text. The right-hand side is `seqNorm p`, not `p`, because `pretty` writes `seq` as a line break:
+both associations of a `seq` are the same text, and §7 pins that.
 
-What each section would catch: the shipped corpus does not use every opcode, so a reader tested on it
-alone could refuse the rest (§1); no shipped listing exercises some clauses, such as the record
+What each section would catch: the shipped corpus does not use every opcode, so a reader tested on
+it alone could refuse the rest (§1); no shipped listing exercises some clauses, such as the record
 `writes`/`reads` (§2); a wrong associativity in the precedence climber shows at `a - (b + 1)` and
-`a^b^c` (§3); indentation is the block delimiter (§4); and a reader never seen to refuse is not known
-to parse anything (§5).
+`a^b^c` (§3); indentation is the block delimiter (§4); and a reader never seen to refuse is not
+known to parse anything (§5).
 -/
 
 namespace FormalRV.QParamSys.RoundTrip
@@ -117,7 +117,8 @@ def pFramePauli : SysProg :=
 
 #guard rt pFramePauli
 #guard rtText pFramePauli
-#guard pFramePauli.pretty == "@7 µs  c[1] -> pauli_frame_update  Z data[0:8], X data[9:17], Z ancilla[0:8]"
+#guard pFramePauli.pretty ==
+  "@7 µs  c[1] -> pauli_frame_update  Z data[0:8], X data[9:17], Z ancilla[0:8]"
 -- An unknown axis is refused, not read as an unlabelled site.
 #guard refuses "@0 µs  pauli_frame_update  Q data[0]"
 
@@ -223,7 +224,8 @@ those too. -/
 #guard refuses "@0 µs  measure  basis=X  data[0]  -> [s[0]]"      -- `s` is not a band register
 #guard refuses "@0 µs  measure  basis=X  data[0]  ~> syndrome[0:1]"    -- unknown clause
 #guard refuses "@0 µs  measure  basis=X  data[(0]"     -- unbalanced parenthesis
-#guard refuses "@0 µs  measure  basis=X  data[0]  -> syndrome[0:1]  -> syndrome[2:1]"  -- clause repeated
+-- clause repeated
+#guard refuses "@0 µs  measure  basis=X  data[0]  -> syndrome[0:1]  -> syndrome[2:1]"
 #guard refuses "skip\n  skip"                        -- indentation is structure, not decoration
 #guard refuses "for 0 ≤ i < 4 every 27 µs:"           -- empty loop body
 #guard refuses "for 0 ≤ i < 4 27cy:\n  skip"         -- no `every` period
@@ -276,8 +278,8 @@ line above. -/
 #guard (Parser.parseFile oneGadget).toOption.map (fun f => Parser.countCallsOf f.body) == some 1
 
 /-! **A call to an undeclared gadget is refused**, not costed as zero.  This is the control for
-the sharpest silent-zero on this rail: a typo'd callee would otherwise produce a listing that parses,
-prices at nothing, and states a `resource` line agreeing with its own mistake. -/
+the sharpest silent-zero on this rail: a typo'd callee would otherwise produce a listing that
+parses, prices at nothing, and states a `resource` line agreeing with its own mistake. -/
 #guard refusesFile "@0 µs  call nosuch(1)"
 /-! And a call may not name a gadget declared **later** — which is what makes expansion terminate
 structurally rather than by fuel.  Same text, blocks in the other order. -/

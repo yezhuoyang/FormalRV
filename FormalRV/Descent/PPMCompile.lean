@@ -8,11 +8,11 @@ import FormalRV.Verifier.ProofGate
 # Compiling `Circ` programs to PPM by inductive rules
 
 This module compiles the `Circ` program AST to Pauli rotations (`Circ.rots?`) and to a PPM program
-(`Circ.toPPM?`) by one rule per constructor, keeping `seq`, `embed`, `ite` and the loops structural. It
-proves soundness rule by rule (`S_X` through `S_ForRangeDown`) and assembles it in `soundAt`, then
-derives compilation correctness `toPPM?_denote` from the existing `lowerGate_denote` and the T-count
-anchor `toPPM?_magicT`. A final section makes quantum control total by ancilla mediation, with
-`applyNat_ctrlAnc`.
+(`Circ.toPPM?`) by one rule per constructor, keeping `seq`, `embed`, `ite` and the loops structural.
+It proves soundness rule by rule (`S_X` through `S_ForRangeDown`) and assembles it in `soundAt`,
+then derives compilation correctness `toPPM?_denote` from the existing `lowerGate_denote` and the
+T-count anchor `toPPM?_magicT`. A final section makes quantum control total by ancilla mediation,
+with `applyNat_ctrlAnc`.
 
 ## What is reused
 
@@ -31,9 +31,9 @@ parameter-level branching and register embedding live, without re-proving any se
   subprograms are already correctly compiled; `S_CX` mentions only `CX`), so `soundAt` is one
   rule application per constructor. The leaf rules reuse `xGate_rots_applyNat`,
   `cnot_rots_applyNat` and `ccx_rots_applyNat`, composed by `seqDenote_append` and `applyMat_seq`.
-* §3 `toPPM?_denote`, by transport of `lowerGate_denote` along §2; §3b `toPPM?_magicT`, the magic-`T`
-  budget of the compiled program equals the source's `Gate.tcount`, which an erasing compiler
-  cannot satisfy.
+* §3 `toPPM?_denote`, by transport of `lowerGate_denote` along §2; §3b `toPPM?_magicT`, the
+  magic-`T` budget of the compiled program equals the source's `Gate.tcount`, which an erasing
+  compiler cannot satisfy.
 * §4 the vanilla-Shor modular multiplier `shorArith`, compiled, with its size shown.
 * §5 `ctrlAnc` makes quantum control total (one fresh ancilla per Toffoli), proved by
   `applyNat_ctrlAnc`.
@@ -464,8 +464,9 @@ def shorArithPPM (bits N a ainv W : Nat) : Option PPMProg :=
 /-! ## §5. Totality: quantum control, made total by ancilla mediation. -/
 
 
-/-- **Total quantum control.**  `Gate.ctrlBy` (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) returns `none` on `CCX`
-because `Gate` has no three-control gate.  This uses one fresh ancilla per Toffoli:
+/-- **Total quantum control.**  `Gate.ctrlBy` (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`)
+returns `none` on `CCX` because `Gate` has no three-control gate.  This uses one fresh ancilla per
+Toffoli:
 
     ctrl c (CCX a b t)  =  CCX c a anc ; CCX anc b t ; CCX c a anc
 
@@ -579,7 +580,7 @@ theorem applyNat_ctrlAnc (c : Nat) : ∀ (g : Gate) (anc : Nat) (f : Nat → Boo
       have h2 : x ≠ anc := by omega
       have h3 : y ≠ anc := by omega
       have h4 : c ≠ anc := by omega
-      have hct : t ≠ c := by simpa [avoids] using! hav
+      have hct : t ≠ c := by simpa [avoids] using hav
       have hct' : c ≠ t := fun h => hct h.symm
       have hxt : x ≠ t := by simp [opsOK] at hops; tauto
       funext i

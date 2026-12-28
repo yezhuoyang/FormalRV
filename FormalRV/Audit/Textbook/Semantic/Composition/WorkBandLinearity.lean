@@ -11,36 +11,38 @@ import FormalRV.QParamPPM.Quarter.QuarterRotPin
 /-!
 # Textbook Shor: `ShorWorkClean` as a per-basis-state obligation
 
-This module reduces `shor`'s goal 2, `ShorWorkClean`, to a per-basis-state obligation. `ShorWorkClean` is a
-`ZeroAt` claim, and `ZeroAt dim q ρ` is `proj q dim false * ρ = ρ`, one-sided and linear, so the `nparH`
-superposition never has to be reassembled. The load-bearing asymmetry is `zeroAt_outer`: it needs
-`u q = false` about the left label of `|u⟩⟨v|` and nothing about `v`, so the off-diagonal cross terms cost
-no hypotheses, and carrying `u < N` across the superposition becomes "for every `x` in the support,
-`g (F x) q = false`", the shape `modmult_MCP_gate_apply_encode` speaks in. It defines `OuterRelabel` (closed
-under `useq`, `outerRelabel_useq`, so the lift is done once, at the leaf) and proves
-`zeroAt_of_perm_on_support`, the superposition transport `outerRelabel_carries_a_superposition`, and the
-band-2 rule `shorWorkClean_wire_of_R2`. `ModexpInduction` and `ControlLift` build on it.
+This module reduces `shor`'s goal 2, `ShorWorkClean`, to a per-basis-state obligation.
+`ShorWorkClean` is a `ZeroAt` claim, and `ZeroAt dim q ρ` is `proj q dim false * ρ = ρ`, one-sided
+and linear, so the `nparH` superposition never has to be reassembled. The load-bearing asymmetry is
+`zeroAt_outer`: it needs `u q = false` about the left label of `|u⟩⟨v|` and nothing about `v`, so
+the off-diagonal cross terms cost no hypotheses, and carrying `u < N` across the superposition
+becomes "for every `x` in the support, `g (F x) q = false`", the shape
+`modmult_MCP_gate_apply_encode` speaks in. It defines `OuterRelabel` (closed under `useq`,
+`outerRelabel_useq`, so the lift is done once, at the leaf) and proves `zeroAt_of_perm_on_support`,
+the superposition transport `outerRelabel_carries_a_superposition`, and the band-2 rule
+`shorWorkClean_wire_of_R2`. `ModexpInduction` and `ControlLift` build on it.
 
 ## The `nparH` half
 
-`Ex1.bandMat_on_zeros` proves `H^{⊗n}|0…0⟩ = 2^{-n/2}Σ_x|x⟩` only on `zeroKet`, which is not `shor`'s input
-(`assumes` puts `|rev(bits,1)⟩` on `q[m, m+bits)`). `bandMat_on_bg` generalises that induction to an
-arbitrary background (`hBandCom_super`), and the `NparHPin` namespace pins the corpus's `nparH` call (not
-the body) to `hBandCom dim 0 m` over `shGadgets` (`nparH_call_lowers`); `Ex1.hLayer_lowers` does not apply
-to a call, because `elab_call_idM` substitutes arguments as `GExpr.lit`s.
+`Ex1.bandMat_on_zeros` proves `H^{⊗n}|0…0⟩ = 2^{-n/2}Σ_x|x⟩` only on `zeroKet`, which is not
+`shor`'s input (`assumes` puts `|rev(bits,1)⟩` on `q[m, m+bits)`). `bandMat_on_bg` generalises that
+induction to an arbitrary background (`hBandCom_super`), and the `NparHPin` namespace pins the
+corpus's `nparH` call (not the body) to `hBandCom dim 0 m` over `shGadgets` (`nparH_call_lowers`);
+`Ex1.hLayer_lowers` does not apply to a call, because `elab_call_idM` substitutes arguments as
+`GExpr.lit`s.
 
 ## Scope
 
 This module does not close the `shor` row: every theorem that reaches band 2 carries
-`OuterRelabel dim C g` as a hypothesis, and nothing here proves it for the actual controlled-modmult loop
-((G2-1) and (G2-2) in `ProgramRow` §13c), nor the per-`x` modexp induction. No name here ends in
-`_correct`.
+`OuterRelabel dim C g` as a hypothesis, and nothing here proves it for the actual controlled-modmult
+loop ((G2-1) and (G2-2) in `ProgramRow` §13c), nor the per-`x` modexp induction. No name here ends
+in `_correct`.
 
 ## Controls
 
-`hg_is_load_bearing` is a conjunction in which `hpre` and `hrel` hold, `hg` fails and the conclusion is
-false, so the per-basis-state obligation carries the rule; `antivacuity` fires the rule at a genuine
-2-element support with amplitudes universally quantified and real off-diagonals present.
+`hg_is_load_bearing` is a conjunction in which `hpre` and `hrel` hold, `hg` fails and the conclusion
+is false, so the per-basis-state obligation carries the rule; `antivacuity` fires the rule at a
+genuine 2-element support with amplitudes universally quantified and real off-diagonals present.
 -/
 
 open FormalRV.QParamSpec.BasisZeroAt
@@ -410,7 +412,8 @@ implicit before: `bg` is `false` on the band.
 def bandOver (bg : Nat → Bool) (base n x : Nat) : Nat → Bool :=
   fun j => if base ≤ j ∧ j < base + n then Nat.testBit x (j - base) else bg j
 
-theorem bandOver_false (base n x : Nat) : bandOver (fun _ => false) base n x = bandAssign base n x :=
+theorem bandOver_false (base n x : Nat) :
+    bandOver (fun _ => false) base n x = bandAssign base n x :=
   rfl
 
 theorem bandOver_zero (bg : Nat → Bool) (base x : Nat) : bandOver bg base 0 x = bg := by
@@ -524,8 +527,8 @@ theorem hBandCom_super (dim base n : Nat) (bg : Nat → Bool)
             ((Real.sqrt 2 / 2 : ℂ)) ^ n • f_to_vec dim (bandOver bg base n x))
         * (∑ y ∈ Finset.range (2 ^ n),
             ((Real.sqrt 2 / 2 : ℂ)) ^ n • f_to_vec dim (bandOver bg base n y))ᴴ := by
-  rw [c_eval_hBandCom dim base n, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, bandMat_on_bg dim base bg n hfit hbg,
-      Finset.smul_sum]
+  rw [c_eval_hBandCom dim base n, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product,
+    bandMat_on_bg dim base bg n hfit hbg, Finset.smul_sum]
 
 /-! ## §9b  The `shor` band-2 goal, with (R1) discharged -/
 
@@ -705,8 +708,9 @@ theorem elab_hLayer_lit (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarE
   simp [nexpr_eval]
 
 /-- **The corpus's `nparH` call lowers to `hBandCom`.**  ∀ `dim`, ∀ fuel `≥ 3`,
-    ∀ argument expressions, ∀ environments.  ⇒ `hBandCom dim 0 m` (`FormalRV/QParam/Ex1_ParallelH.lean`)
-    is the `shor` program's first statement, not a stand-in for it. -/
+    ∀ argument expressions, ∀ environments.  ⇒ `hBandCom dim 0 m`
+    (`FormalRV/QParam/Ex1_ParallelH.lean`) is the `shor` program's first statement, not a stand-in
+    for it. -/
 theorem nparH_call_lowers (dim fu : Nat) (env venv : VarEnv) (nE bE : GExpr) :
     Circ.toBaseCom [] dim
         (elabAt shGadgets [] (fu + 3) env

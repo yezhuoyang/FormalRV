@@ -6,15 +6,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Top.TopReq
 
 `trowL` is the lane program's `gidney2025lanes` spec, read off the file. Its binders, `assumes`,
 `ensures` and `outcomes` are Gidney2025's top row's (`trowL_assumes`, ...). Its `requires` gives
-Gidney2025's top `requires` (`top_req_ofL`: every clause verbatim but the record top, which the lanes'
-larger record top bounds) and the lane approximate modexp's `requires` at its call context
+Gidney2025's top `requires` (`top_req_ofL`: every clause verbatim but the record top, which the
+lanes' larger record top bounds) and the lane approximate modexp's `requires` at its call context
 (`top_req_approxL`: a clause of Gidney2025's `gApproxModexp` requirement there, or a lane clause
 verbatim).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
@@ -107,7 +105,8 @@ theorem top_req_ofL : SProp'.holds gDefs FL c TopFramed.trow.requires := by
     have := rb3_le FL (by omega) c u hu hp1 hp2 hp8 hp11 hp48 h58
     unfold Concrete.rb3 at this
     exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "recBase")
-      (evalF_mul_nat _ _ _ _ _ _ _ (VC "P") (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (VC "P")
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
         (valN_sub _ _ _ _ _ _ _ (VC "W3a") (L 2) hp11) (VC "W3b")) (L 2)))) (VC "recTop")
       (by unfold OnePrimeFramed.rs at this; omega)
   · rw [show conj 49 TopFramed.trow.requires = conj 59 trowL.requires from rfl]; exact H 59
@@ -130,8 +129,8 @@ theorem top_req_ofL : SProp'.holds gDefs FL c TopFramed.trow.requires := by
 /-- the lane approximate modexp's `requires` at its call context, from the lane top's -/
 theorem top_req_approxL : SProp'.holds gDefs FL (cA c u) arowL.requires := by
   have ha := TopFramed.top_req_approx FL hFL c u hu (top_req_ofL FL hFL c u hu hr)
-  have T (i : Nat) (h : OnePrimeFramed.Subst.okP gDefs ["cb"] [] [] (conj i trowL.requires) = true) :
-      SProp'.holds gDefs FL (cA c u) (conj i trowL.requires) :=
+  have T (i : Nat) (h : OnePrimeFramed.Subst.okP gDefs ["cb"] [] [] (conj i trowL.requires) =
+    true) : SProp'.holds gDefs FL (cA c u) (conj i trowL.requires) :=
     (holds_agree ["cb"] envOK_loop FL _ h (cA c u) c (ag_cA c u)).mpr (holds_conj _ _ _ i _ hr)
   refine holds_of_conjs _ _ _ _ (fun j hj ↦ ?_)
   rw [show nconj arowL.requires = 62 from rfl] at hj

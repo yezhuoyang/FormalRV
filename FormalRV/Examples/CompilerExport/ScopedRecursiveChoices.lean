@@ -14,8 +14,6 @@ open TranslationValidation (Environment)
 open ScopedCursorSequence (before context input)
 open ScopedSequenceCorrect (environment)
 
-set_option maxRecDepth 10000
-
 inductive Variant where
   | plain | guarded | embedded
   deriving DecidableEq

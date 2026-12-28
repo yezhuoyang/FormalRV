@@ -6,12 +6,12 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
 /-!
 # Resource column of `PauliLoop.prog`
 
-This module reads the program and spec of `FormalRV/Examples/PauliLoop/PauliLoop.prog` as parses (`p92`, `r92`),
-pins the parsed resource row (`r92_parse`), computes the cost of the `n`-trip loop (`p92_cost`), and proves that
-the declared resource line holds at every `n` (`r92_specCostOK`). The negative controls
-`r92_refutes_a_wrong_clifford` and `r92_refutes_three_at_four` show that a wrong Clifford count is rejected.
-Only the five `Cost` keys are checked by `specCostOK`; the declared `depth`, `width`, `ops` and `qubits` are
-not proved here.
+This module reads the program and spec of `FormalRV/Examples/PauliLoop/PauliLoop.prog` as parses
+(`p92`, `r92`), pins the parsed resource row (`r92_parse`), computes the cost of the `n`-trip loop
+(`p92_cost`), and proves that the declared resource line holds at every `n` (`r92_specCostOK`). The
+negative controls `r92_refutes_a_wrong_clifford` and `r92_refutes_three_at_four` show that a wrong
+Clifford count is rejected. Only the five `Cost` keys are checked by `specCostOK`; the declared
+`depth`, `width`, `ops` and `qubits` are not proved here.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -22,7 +22,8 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ sum_bitmask cost_unrollAsc_const cost_unrollAsc_sum)
+open FormalRV.QParamSpec.BasisCostAlgebra
+  (popcN popcN_succ sum_bitmask cost_unrollAsc_const cost_unrollAsc_sum)
 
 prog_def p92 from "FormalRV/Examples/PauliLoop/PauliLoop.prog"
 

@@ -13,7 +13,6 @@ the two equations, not the evaluation.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Vanilla.Compilation.Admission
 

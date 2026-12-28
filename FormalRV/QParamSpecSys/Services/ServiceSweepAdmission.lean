@@ -4,11 +4,11 @@ import FormalRV.QParamSpecSys.Services.ReservationAdmission
 /-!
 # Service sweep admission for machine, gadget and caller checks
 
-This module shows that the service sweep discharges the machine, gadget and caller checks: `machine_eq`,
-`gadget_eq`, `caller_eq` and `parent_eq`, with `reservations` and `reservations_load` for call
-reservations. All six axes keep their original weights, including factory traffic and rounded quantity
-and duration rates. Opaque calls reserve their complete declared windows, even when their
-implementations are idle.
+This module shows that the service sweep discharges the machine, gadget and caller checks:
+`machine_eq`, `gadget_eq`, `caller_eq` and `parent_eq`, with `reservations` and `reservations_load`
+for call reservations. All six axes keep their original weights, including factory traffic and
+rounded quantity and duration rates. Opaque calls reserve their complete declared windows, even when
+their implementations are idle.
 -/
 namespace FormalRV.QParamSpecSys.ServiceSweepAdmission
 open FormalRV.System.SysProg MachineContract GadgetServices

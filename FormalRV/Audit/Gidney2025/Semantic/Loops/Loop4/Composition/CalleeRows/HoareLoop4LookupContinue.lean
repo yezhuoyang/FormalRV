@@ -5,14 +5,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4StepOutput
 # Lookup continuation and its record bounds
 
 This module defines the actual lookup continuation `continuation` and its records `lookupRecords`;
-`lookup_records_bounds` shows that they lie in the step's records and below `dim`. It contains no proof that
-uses callee-body locality, and none of the claims that depended on such proofs; it does not prove the
-whole-parent composition.
+`lookup_records_bounds` shows that they lie in the step's records and below `dim`. It contains no
+proof that uses callee-body locality, and none of the claims that depended on such proofs; it does
+not prove the whole-parent composition.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4LookupContinue
 

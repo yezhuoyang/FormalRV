@@ -5,10 +5,10 @@ import FormalRV.Compile.Register.Logical.LogicalSubsystemActions
 # Operator actions at bound ports of a partial logical layout
 
 This module proves that an operator acting at a bound storage port is observed at its exact source
-slot, including sparse source registers. `inclusion_action`, `physical_action` and `observation_action`
-transport an axis through the zero insertion, the physical decoding and the observation, and
-`bound_action` combines them; `axis_cast` handles width casts. Zero insertion and partial trace use the
-same generated support.
+slot, including sparse source registers. `inclusion_action`, `physical_action` and
+`observation_action` transport an axis through the zero insertion, the physical decoding and the
+observation, and `bound_action` combines them; `axis_cast` handles width casts. Zero insertion and
+partial trace use the same generated support.
 -/
 
 namespace FormalRV.Compile.PartialLogicalActions
@@ -85,7 +85,7 @@ theorem bound_action (c : Certificate ports)
   have hs : source ports i = wire := hi
   have hp : physical ports i = slot :=
     Option.some.inj ((physical_exact ports i).symm.trans (hs ▸ bound))
-  simpa only [hs] using! observation_action c full A i kind (by simpa only [hp] using! h) hA branch
+  simpa only [hs] using observation_action c full A i kind (by simpa only [hp] using h) hA branch
 
 #verify_clean axis_cast
 #verify_clean inclusion_action

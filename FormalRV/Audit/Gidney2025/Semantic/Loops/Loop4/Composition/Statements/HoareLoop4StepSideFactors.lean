@@ -3,15 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Statements.Hoa
 /-!
 # Fourth-loop step: side label facts and the statement-15 coefficient
 
-This module gives the label facts of the fourth-loop step's lookup, subtraction and add-back on the input
-family, and the statement-15 coefficient, which under the two table laws is the reading weight alone
-(`c15L_family`, with `readW` the reading weight). `carry_wrap_sign` shows that the comparator's carry sign is
-the add-back readout's wrap sign, and `side_factors` gives one side's reading factors.
+This module gives the label facts of the fourth-loop step's lookup, subtraction and add-back on the
+input family, and the statement-15 coefficient, which under the two table laws is the reading weight
+alone (`c15L_family`, with `readW` the reading weight). `carry_wrap_sign` shows that the
+comparator's carry sign is the add-back readout's wrap sign, and `side_factors` gives one side's
+reading factors.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -87,7 +86,7 @@ theorem lsLabel_keep (q : Nat) (hq : q < v "dim")
   have hc : ∀ j, j ≤ v "f" - 1 + 1 → HoareLookupConsume.familyLabel false lv (arrAt aenv "Tanf")
       (HoareLookupConsume.canonical lv f) (v "accBase" + 3 * j + 2) = false := fun j hj ↦ by
     rw [keepLk _ (by omega) (Or.inl (by omega)) (fun i hi ↦ by omega)]
-    simpa only [Nat.add_assoc] using! hcar j (by omega)
+    simpa only [Nat.add_assoc] using hcar j (by omega)
   unfold lsLabel
   rw [final_rest _ _ _ hc q (fun j hj ↦ by omega)]
   exact keepLk q hq hlo (fun j hj ↦ by omega)
@@ -122,7 +121,7 @@ theorem lsLabel_rail1 (j : Nat) (hj : j < v "f" + 1) :
       (fun j hj ↦ by change j < v "f" + 1 at hj; change w ≠ v "accBase" + 3 * j; exact hwr j hj)
   have hc : ∀ i, i ≤ v "f" - 1 + 1 → Lk (v "accBase" + 3 * i + 2) = false := fun i hi ↦ by
     rw [keepLk _ (by omega) (by omega) (fun k hk ↦ by omega)]
-    simpa only [Nat.add_assoc] using! hcar i (by omega)
+    simpa only [Nat.add_assoc] using hcar i (by omega)
   have ha0 : ∀ i, i ≤ v "f" - 1 + 1 →
       Lk (v "accBase" + 3 * i) = (anf1 v aenv (addrW v f)).testBit i := by
     intro i hi
@@ -315,7 +314,7 @@ theorem side_factors (r : Fin (2 ^ (v "f" + 1))) (m : Fin (2 ^ 1)) :
   have hd := h.pp_dim
   have hpow := Nat.lt_two_pow_self (n := v "w4")
   have h0 : ∀ k < v "f" + 1, f (v "accBase" + 3 * k) = false := fun k hk ↦ by
-    simpa using! hin.2.2.2 k hk
+    simpa using hin.2.2.2 k hk
   have hcar : ∀ k < v "f" + 1, f (v "accBase" + (3 * k + 2)) = false := hin.1
   have hmeet : Meets (extCells v) L := lsLabel_meets v h aenv (fun _ ↦ 0) f hpp hrec hin hcl
   have haddr : addrW v L = addrW v f := lsLabel_addrW v h aenv f hpp hrec hcar
@@ -386,7 +385,7 @@ theorem c15L_family (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (sTab : 
       rotate_left 2
       · exfalso
         simp at hmv
-      all_goals simp <;> ring
+      all_goals simp
 
 #verify_clean carry_wrap_sign
 #verify_clean side_factors

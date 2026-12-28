@@ -3,11 +3,11 @@ import FormalRV.Compile.CodeBlock.BlockEncodingFamily
 /-!
 # Dimension of the codespace of a block certificate
 
-This module shows that the full common eigenspace of a compositional block certificate has exactly its
-declared logical Hilbert-space dimension: `Certificate.logical_dimension` gives
-`finrank (codespace c.checks) = card L`, through the linear equivalence `Certificate.linearEquiv`, and
-`repeated_logical_dimension` gives the same for uniform block families. No product-state restriction or
-extra range assumption is used.
+This module shows that the full common eigenspace of a compositional block certificate has exactly
+its declared logical Hilbert-space dimension: `Certificate.logical_dimension` gives
+`finrank (codespace c.checks) = card L`, through the linear equivalence `Certificate.linearEquiv`,
+and `repeated_logical_dimension` gives the same for uniform block families. No product-state
+restriction or extra range assumption is used.
 -/
 
 namespace FormalRV.Compile.BlockEncoding
@@ -40,7 +40,7 @@ noncomputable def Certificate.linearEquiv (c : Certificate P L) :
     intro v w h
     have hh := congrArg (fun u : codespace c.checks ↦ c.matrix.conjTranspose *ᵥ u.val) h
     simpa only [Certificate.linearMap, LinearMap.coe_mk, AddHom.coe_mk,
-      Matrix.mulVec_mulVec, c.isometry, Matrix.one_mulVec] using! hh,
+      Matrix.mulVec_mulVec, c.isometry, Matrix.one_mulVec] using hh,
     by
       intro v
       obtain ⟨logical, h⟩ := (c.range_iff v.val).mpr v.property

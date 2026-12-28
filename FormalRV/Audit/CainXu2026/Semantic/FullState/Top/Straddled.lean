@@ -4,24 +4,24 @@ import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareStraddledModExp
 /-!
 # Cain–Xu straddled exponent: `nE` Hadamarded wires in a band of `nM·wE`
 
-This module composes the eight top-level statements with the `nA + ehL` Hadamarded exponent wires on the
-first wires of the modexp's `numMults·wExp` band. `top_word_actualS` shows that each modexp output word is
-the generic loop's family at exponent width `nE`, `topV6S` is the state after the per-bit inverse QFT with
-the modexp records forgotten, and `top_chainS` chains the eight statements, each through its row.
+This module composes the eight top-level statements with the `nA + ehL` Hadamarded exponent wires on
+the first wires of the modexp's `numMults·wExp` band. `top_word_actualS` shows that each modexp
+output word is the generic loop's family at exponent width `nE`, `topV6S` is the state after the
+per-bit inverse QFT with the modexp records forgotten, and `top_chainS` chains the eight statements,
+each through its row.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## CainXu2026's straddled exponent: `nE` Hadamarded wires in a band of `nM·wE`
 
 The source Hadamards `nE = nA + ehL` exponent wires; the mod-exp reads `nM = ceilDiv(nE, wE)`
 windows of `wE` wires, the last one partly over wires of the band `[xw, xw + nM·wE)` that stay
 clear. Only the `nE` exponent wires are copied and recorded, so the layout is GE2021's `TopGeom`
-at width `nE`, with the band bounded apart. The mod-exp row's output words are the generic loop's family `actualFamilyF` at exponent
-width `nE` (`top_word_actualS`), and the eight statements compose with the per-bit inverse QFT
-over the `nE` wires and the exponent measurement of those `nE` wires (`top_chainS`), the rest of
-the band staying clear. -/
+at width `nE`, with the band bounded apart. The mod-exp row's output words are the generic loop's
+family `actualFamilyF` at exponent width `nE` (`top_word_actualS`), and the eight statements compose
+with the per-bit inverse QFT over the `nE` wires and the exponent measurement of those `nE` wires
+(`top_chainS`), the rest of the band staying clear. -/
 
 namespace FormalRV.Audit.CainXu2026.CxTop
 
@@ -48,8 +48,8 @@ theorem top_word_actualS {dim bits cm N wE wM nM nW tSize pb wb az nZ xw ctrl cb
     (hj : j < 2 ^ cm) (hj' : j' < 2 ^ cm) :
     word dim (setRegN (meQN T bits pb wb az nZ ctrl xw nM wE wM nW tSize
         (topU4 bits N pb wb xw nE ctrl e j j')) cb MR 0) =
-      f_to_vec dim (FormalRV.Audit.CainXu2026.HoareStraddledModExp.actualFamilyF bits cm N wE wM nW tSize pb wb xw nE nM T
-        (FormalRV.Framework.update (fun _ ↦ false) ctrl true)
+      f_to_vec dim (FormalRV.Audit.CainXu2026.HoareStraddledModExp.actualFamilyF bits cm N wE wM nW
+      tSize pb wb xw nE nM T (FormalRV.Framework.update (fun _ ↦ false) ctrl true)
         ((⟨e, he⟩, ⟨j, hj⟩), ⟨j', hj'⟩)) := by
   set B := nM * wE with hBd
   set U := topU4 bits N pb wb xw nE ctrl e j j' with hU
@@ -62,7 +62,8 @@ theorem top_word_actualS {dim bits cm N wE wM nM nW tSize pb wb az nZ xw ctrl cb
     Nat.testBit_eq_false_of_lt (lt_of_lt_of_le he (Nat.pow_le_pow_right (by omega) hi))
   have hUb := fun q ↦ topU4_bit bits N pb wb xw nE ctrl e j j' q
   have gP : getRegN U pb bits = 1 + j * N := getRegN_eq_of_bits hx (fun i hi ↦ by
-    rw [hUb, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
+    rw [hUb, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_left (by omega)]
     congr 1; omega)
   have gW : getRegN U wb bits = j' * N := getRegN_eq_of_bits hy (fun i hi ↦ by
     rw [hUb, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
@@ -71,8 +72,8 @@ theorem top_word_actualS {dim bits cm N wE wM nM nW tSize pb wb az nZ xw ctrl cb
     by_cases hin : i < nE
     · rw [hUb, ite_eq_right (by omega), ite_eq_left (by omega)]
       congr 1; omega
-    · rw [hUb, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-        hehi i (by omega)])
+    · rw [hUb, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+        ite_eq_right (by omega), hehi i (by omega)])
   set S := meSN T bits pb wb xw nM wE wM nW tSize nM U with hS
   have hSv : S = HoareLoadedStateValue.stateN bits wE wM (1 + j * N) (j' * N) e nW tSize T nM := by
     rw [hS, meSN, gP, gW, gE]
@@ -243,7 +244,8 @@ theorem top_chainS
   have hU := fun (x : (Nat × Nat) × Nat) q ↦ topU4_bit bits N pb wb xw nE ctrl x.2 x.1.1 x.1.2 q
   have lt4 : ∀ x, u4 x < 2 ^ dim := fun x ↦ lt_of_bits (fun q hq ↦ by
     simp only [hu4d]
-    rw [hU, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)])
+    rw [hU, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_right (by omega)])
   -- statement 5
   have hmp : ∀ x ∈ GERunway.ixSet cm nE, u4 x < 2 ^ dim ∧ inp5 (u4 x) = u4 x :=
     fun x _ ↦ ⟨lt4 x, hfix5 x.2 x.1.1 x.1.2⟩
@@ -328,7 +330,8 @@ theorem top_chainS
       · exact Nat.zero_testBit _
       · rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_right (by omega)]
         simp only [hu4d]
-        rw [hU, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+        rw [hU, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+          ite_eq_right (by omega)]
   have hfix6 : cellsProj dim L6 * v6 = v6 := by
     simp only [v6, topV6S, BandSup, Matrix.mul_sum, Matrix.mul_smul]
     refine Finset.sum_congr rfl (fun x _ ↦ ?_)

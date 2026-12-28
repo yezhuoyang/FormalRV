@@ -16,7 +16,6 @@ oracle, the readout is the transform of the exponent.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Shared.Semiclassical
 

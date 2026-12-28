@@ -5,18 +5,19 @@ import FormalRV.QParamSpec.GateLocality
 # Window of the QCLA carry tree: per-level locality
 
 This module proves that each level gate of the Cain–Xu carry-lookahead tree touches only its bands:
-`pLevelGate_gIn`, `gLevelGate_gIn` and `cLevelGate_gIn` are the `gIn` twins of the `*_wellTyped` lemmas of
-`QclaCarry`, the same walk with an arbitrary predicate in place of `· < dim` and the same band-fit
-hypotheses `hbf`/`hzf`/`hxf`. `WindowLocal.ofGIn` (`GateLocality`) turns any `gIn` into both halves of
-`WindowLocal`. The whole-tree, composite and `qclaInPlace` windows are not proved in this module.
+`pLevelGate_gIn`, `gLevelGate_gIn` and `cLevelGate_gIn` are the `gIn` twins of the `*_wellTyped`
+lemmas of `QclaCarry`, the same walk with an arbitrary predicate in place of `· < dim` and the same
+band-fit hypotheses `hbf`/`hzf`/`hxf`. `WindowLocal.ofGIn` (`GateLocality`) turns any `gIn` into
+both halves of `WindowLocal`. The whole-tree, composite and `qclaInPlace` windows are not proved in
+this module.
 
 ## Why the window matters
 
-`qclaComputeInv` is `qclaCarryInv ⨾ qclaInitP ⨾ qclaInitG`, and its `assumes` names a fourth band, `qa`,
-that `qclaCarryInv`'s own row never mentions. Reading the caller's state through the callee's row
-(`CellStep.ofRow`) needs that band to ride, and the chain rule's locality hypothesis says exactly that the
-carry tree neither reads nor writes it. `carryGate_off` is only the frame half of this, at a hand-rolled
-index condition, and cannot serve as that hypothesis.
+`qclaComputeInv` is `qclaCarryInv ⨾ qclaInitP ⨾ qclaInitG`, and its `assumes` names a fourth band,
+`qa`, that `qclaCarryInv`'s own row never mentions. Reading the caller's state through the callee's
+row (`CellStep.ofRow`) needs that band to ride, and the chain rule's locality hypothesis says
+exactly that the carry tree neither reads nor writes it. `carryGate_off` is only the frame half of
+this, at a hand-rolled index condition, and cannot serve as that hypothesis.
 -/
 
 set_option autoImplicit false

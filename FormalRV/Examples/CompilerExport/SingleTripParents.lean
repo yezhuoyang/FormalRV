@@ -10,8 +10,6 @@ open FormalRV.Compile FormalRV.QParamPPM
 open FormalRV.QEC.Parametric (IdxExpr)
 open GuardedPreparationCursor (Cursor)
 open ScopedLoopParentsFixture (source target)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def cfg : LocalLowering.Config := { code := target.codes[0] }
 def environment (n : Nat) : TranslationValidation.Environment := { vars := [("n", n)] }
@@ -121,7 +119,7 @@ theorem whole_source (n fuel : Nat) : ∃ outputs,
   have composed := SparseReplay.Derivation.seq replay retained
   rw [exact_source]
   simpa only [Option.getD_some, SourceComposition.expansion, SourceExecution.expandBody,
-    tree, TargetContinuation.spine_attach] using! composed
+    tree, TargetContinuation.spine_attach] using composed
 
 theorem imported_port : SymbolicPorts.resolve (.lit 0) returned.bindings.ports = .ok (.lit 0) :=
   rfl

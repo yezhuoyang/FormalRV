@@ -3,17 +3,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 /-!
 # Strict reverse step of the third loop as one channel
 
-This module assembles the third loop's strict reverse step `strictStep` as one channel. It proves the strict
-wrap sign on family labels (`strict_wrap_sign`), the saved-reading phase (`step_saved_phase`), statements
-3-23 with the record band forgotten (`step_pure`), and `step_whole`: on an input family, each input pair
-with agreeing saved bits keeps its amplitude times the saved bit's wrap phase of both inputs.
+This module assembles the third loop's strict reverse step `strictStep` as one channel. It proves
+the strict wrap sign on family labels (`strict_wrap_sign`), the saved-reading phase
+(`step_saved_phase`), statements 3-23 with the record band forgotten (`step_pure`), and
+`step_whole`: on an input family, each input pair with agreeing saved bits keeps its amplitude times
+the saved bit's wrap phase of both inputs.
 -/
 
 open FormalRV.Audit.Gidney2025.HoareLoop3CopyContract (copyC)
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackChain
 
@@ -134,7 +133,7 @@ theorem side_factors (r : Fin (2 ^ (v "ell" + 1))) (m : Fin (2 ^ 1)) :
   have hsd : v "cb" + v "rOff" < v "dim" := by
     have := h.slot_top; have := h.rec_dim; omega
   have h0 : ∀ k < v "ell" + 1, f (v "helpBase" + 3 * k) = false := fun k hk ↦ by
-    simpa using! hin.2.2.2 k hk
+    simpa using hin.2.2.2 k hk
   have hcar : ∀ k < v "ell" + 1, f (v "helpBase" + (3 * k + 2)) = false := hin.1
   have hmeet : Meets (extCells v) L := lsLabel_meets v h aenv (fun _ ↦ 0) f hpp hrec hin hcl
   have hsaved : L (v "cb" + v "rOff") = f (v "cb" + v "rOff") :=
@@ -212,7 +211,7 @@ theorem c15L_family (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (sTab : 
       · exfalso
         simp at hmv
       all_goals
-        cases f (v "cb" + v "rOff") <;> cases g (v "cb" + v "rOff") <;> simp <;> ring
+        cases f (v "cb" + v "rOff") <;> cases g (v "cb" + v "rOff") <;> simp
 
 #verify_clean strict_wrap_sign
 #verify_clean side_factors
@@ -223,8 +222,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -331,8 +328,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -438,8 +433,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -779,8 +772,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 

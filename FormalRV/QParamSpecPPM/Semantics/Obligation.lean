@@ -6,33 +6,36 @@ import FormalRV.QParamSpec.Congr.BlockFieldCongr
 /-!
 # The PPM program obligation against its spec block
 
-This module states what a `.qppm` spec block claims: `ppmDenote` is the PPM program's denotation, reached
-through `toCircFresh` and the one lowering `Circ.toBaseCom`, and `ppmSpecSat` is `specTriple` on it. It
-proves the transport from the `.prog` obligation when the two denotations are equal
-(`ppmSpecSat_of_denote_eq`) or equal as channels (`ppmSpecSat_of_denote_cEquiv`), with the field and
-channel congruences of `specTriple`, and controls such as `ppmSpecSat_false_of_denote_none`.
+This module states what a `.qppm` spec block claims: `ppmDenote` is the PPM program's denotation,
+reached through `toCircFresh` and the one lowering `Circ.toBaseCom`, and `ppmSpecSat` is
+`specTriple` on it. It proves the transport from the `.prog` obligation when the two denotations are
+equal (`ppmSpecSat_of_denote_eq`) or equal as channels (`ppmSpecSat_of_denote_cEquiv`), with the
+field and channel congruences of `specTriple`, and controls such as
+`ppmSpecSat_false_of_denote_none`.
 
-There is one lowering into `BaseCom`, `Circ.toBaseCom`. A `.prog` reaches it from its parsed `Circ`; the
-PPM program compiled from that `Circ` (`Circ.toQParamPPMAST`) reaches it through `toCircFresh`. Each arm of
-`toCircFresh` is either a leaf interpretation of a PPM instruction or a structure-preserving passthrough,
-so this is not a second semantics. The composite is not the identity, which is what gives the transport
-content: compilation turns an `H` into a measurement gadget against a `|Y+⟩` ancilla, and `toCircFresh`
-sends that to measurements and conditional Paulis, not back to `H`.
+There is one lowering into `BaseCom`, `Circ.toBaseCom`. A `.prog` reaches it from its parsed `Circ`;
+the PPM program compiled from that `Circ` (`Circ.toQParamPPMAST`) reaches it through `toCircFresh`.
+Each arm of `toCircFresh` is either a leaf interpretation of a PPM instruction or a
+structure-preserving passthrough, so this is not a second semantics. The composite is not the
+identity, which is what gives the transport content: compilation turns an `H` into a measurement
+gadget against a `|Y+⟩` ancilla, and `toCircFresh` sends that to measurements and conditional
+Paulis, not back to `H`.
 
-`toCircFresh` is used, never plain `toCirc`: it allocates a distinct `m` slot per measurement site and a
-distinct block per loop trip. `Circ.toBaseCom` writes a record as an XOR into a slot presumed `|0⟩`, so
-under `toCirc` a program writing `m[0]` twice would have its second `when m[0]` read the XOR of both
-outcomes.
+`toCircFresh` is used, never plain `toCirc`: it allocates a distinct `m` slot per measurement site
+and a distinct block per loop trip. `Circ.toBaseCom` writes a record as an XOR into a slot presumed
+`|0⟩`, so under `toCirc` a program writing `m[0]` twice would have its second `when m[0]` read the
+XOR of both outcomes.
 
 ## Scope
 
 * Resource: `SpecBlock.resource` is empty on this rail (`SpecParse` §1), so `specCostOK` over these
   blocks is vacuously true and is not conjoined here; the resource column is `specPPMCostOK`'s job.
-* `outcomes`: `specTriple` reads `assumes` and `ensures` only, and the Born read-off `specOutcomes` is a
-  separate column, so an `outcomes` line is parsed and carried here but not claimed.
+* `outcomes`: `specTriple` reads `assumes` and `ensures` only, and the Born read-off `specOutcomes`
+  is a separate column, so an `outcomes` line is parsed and carried here but not claimed.
 * Global phase: `specTriple` compares density matrices and cannot see one, which is why the phase
   driver `specTriple_of_phase_eigen` demands an eigenvector equation instead.
-* The `within` error bound is parsed and carried (`SpecParse` §1), but `specTriple` does not read it.
+* The `within` error bound is parsed and carried (`SpecParse` §1), but `specTriple` does not read
+  it.
 -/
 
 set_option autoImplicit false
@@ -100,7 +103,7 @@ theorem ctxOfEnv_lookupVar (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (s : Strin
     (hs : ¬ ("dim" = s)) :
     (ctxOfEnv dim env).lookupVar s = (((GExpr.var s).eval env aenv : ℕ) : ℂ) := by
   -- the head test is a `BEq` match, not an `if`, so it needs the `== = false` form to reduce.
-  have hd : (("dim" : String) == s) = false := by simpa using! hs
+  have hd : (("dim" : String) == s) = false := by simpa using hs
   simp only [ctxOfEnv, Ctx.lookupVar, nexpr_eval, List.find?_cons, hd]
   induction env with
   | nil => simp
@@ -108,7 +111,7 @@ theorem ctxOfEnv_lookupVar (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (s : Strin
       by_cases h : (p.1 == s) = true
       · simp [h]
       · simp only [List.find?_cons, h]
-        simpa [h] using! ih
+        simpa [h] using ih
 
 /-- **PPM program ⊨ spec.**
 
@@ -219,7 +222,7 @@ theorem specTriple_congr_cEquiv {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : 
   unfold specTriple
   unfold BaseCom.c_equiv at h
   intro hs
-  simpa [h] using! hs
+  simpa [h] using hs
 
 /-- …and the same for the precondition, which reads `binders` and `requires`. -/
 theorem pre_congr_fields {b b' : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}

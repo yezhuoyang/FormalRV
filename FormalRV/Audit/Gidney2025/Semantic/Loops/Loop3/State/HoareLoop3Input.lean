@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Cont
 /-!
 # Basis gLoop3 input writer
 
-This module decodes the basis `gLoop3` input writer `input` (the basis-state form of the `gLoop3` input, not
-the coherent row's `assumes`) and feeds its initialized resources into the proved first three calls. No
-initial-state handoff is assumed. `firstEndExpr`, `stepExpr`, `roundExpr`, `localEndExpr` and `exponentBand`
-spell its bands, and `input_cells` gives its cells.
+This module decodes the basis `gLoop3` input writer `input` (the basis-state form of the `gLoop3`
+input, not the coherent row's `assumes`) and feeds its initialized resources into the proved first
+three calls. No initial-state handoff is assumed. `firstEndExpr`, `stepExpr`, `roundExpr`,
+`localEndExpr` and `exponentBand` spell its bands, and `input_cells` gives its cells.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Input
 

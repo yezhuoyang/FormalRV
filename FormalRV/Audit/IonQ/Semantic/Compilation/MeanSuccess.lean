@@ -69,8 +69,6 @@ the paper's fraction `0.000149304` of their input pairs (`Failure/WindowCount.QD
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.IonQ.Compilation
 

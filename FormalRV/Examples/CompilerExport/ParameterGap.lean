@@ -8,8 +8,6 @@ namespace FormalRV.CompilerExportTests.ParameterGap
 
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation AddressedPauliMatrix ParameterGapFixture
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def code := target.codes[0]
 def environment (n : Fin 2) : Environment := { vars := [("n", n.val)] }
@@ -130,7 +128,7 @@ theorem actual_quantum (n : Fin 2) (initial : CReg → Nat → Bool)
         (CheckedExecution.sourceContext (environment n)) body (observation state) =
       .ok (outputs.map observation) := by
   have result := (certificate n).quantum_correct layout block initial (source_bounds n)
-    (actions n) (fun c hc ↦ by simpa only [List.mem_singleton.mp hc] using! ready n)
+    (actions n) (fun c hc ↦ by simpa only [List.mem_singleton.mp hc] using ready n)
     state ⟨by simp only [List.mem_singleton]; exact hs.1, hs.2⟩
   constructor
   · change (decoded n).map (fun t ↦ GuardedTargetExecution.run _ t state.physical) = _

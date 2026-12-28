@@ -9,12 +9,12 @@ import FormalRV.QParamSpec.QParam.QParamCtxCongr
 /-!
 # Caller admission for the coherent `gOnePrime` row
 
-This module discharges caller admission for the coherent `gOnePrime` row. Every iteration's guard is derived
-from the parsed `gPrimes` guard, with its actual index and record offset: the scalar guard, the table laws,
-the record interval (`record_guard_of_primes`) and the persistent scratch interval
+This module discharges caller admission for the coherent `gOnePrime` row. Every iteration's guard is
+derived from the parsed `gPrimes` guard, with its actual index and record offset: the scalar guard,
+the table laws, the record interval (`record_guard_of_primes`) and the persistent scratch interval
 (`scratch_guard_of_primes`). `one_prime_requires_of_primes` collects every `requires` clause of the
-`gOnePrime` source row at its call site, and `one_prime_pre_of_primes` derives the row's precondition from
-the parent's.
+`gOnePrime` source row at its call site, and `one_prime_pre_of_primes` derives the row's
+precondition from the parent's.
 -/
 
 set_option autoImplicit false

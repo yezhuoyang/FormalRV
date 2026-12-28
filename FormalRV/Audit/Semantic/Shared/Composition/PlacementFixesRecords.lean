@@ -5,31 +5,33 @@ import FormalRV.Verifier.ProofGate
 /-!
 # A placement moves qubit wires and never record slots
 
-This module enforces, at an arbitrary map, that `Circ.place` leaves record indices untouched: a placed
-measurement keeps its record slot (`place_measure_fixes_record`, `placed_measure_slot_is_unchanged`), a
-placed `when c[…]` keeps its slot (`place_cif_fixes_slot`, `placed_cif_slot_is_unchanged`), while a `ctrl`
-index is a qubit wire and still moves (`place_ctrl_still_maps_its_wire`). `shift7_fixes_the_slot` and
-`shift7_fixes_the_cif_slot` are a concrete regression control at numerals. `place_preserves_recWrites`
-and `place_preserves_recReads` state the invariant over every map and every circuit, and
-`the_invariant_is_not_vacuous` shows on one term that the wires move while the slots do not. The rule
-itself is implemented in `GateLang`; this module is its build-gated enforcement.
+This module enforces, at an arbitrary map, that `Circ.place` leaves record indices untouched: a
+placed measurement keeps its record slot (`place_measure_fixes_record`,
+`placed_measure_slot_is_unchanged`), a placed `when c[…]` keeps its slot (`place_cif_fixes_slot`,
+`placed_cif_slot_is_unchanged`), while a `ctrl` index is a qubit wire and still moves
+(`place_ctrl_still_maps_its_wire`). `shift7_fixes_the_slot` and `shift7_fixes_the_cif_slot` are a
+concrete regression control at numerals. `place_preserves_recWrites` and `place_preserves_recReads`
+state the invariant over every map and every circuit, and `the_invariant_is_not_vacuous` shows on
+one term that the wires move while the slots do not. The rule itself is implemented in `GateLang`;
+this module is its build-gated enforcement.
 
 ## Why record slots must not move
 
-- A record slot is not a wire, just as the rotation index of the `Rz` arm is a parameter slot and not a
-  wire; mapping it is the same corruption a slot-blind traversal produces.
-- The record namespace is global. `Circ.toBaseCom`, `Circ.runAt` and `Circ.denote` all leave the record
-  unshifted under an `embed` (see `EmbedIsAMap`); a placement that moved records would need a
+- A record slot is not a wire, just as the rotation index of the `Rz` arm is a parameter slot and
+  not a wire; mapping it is the same corruption a slot-blind traversal produces.
+- The record namespace is global. `Circ.toBaseCom`, `Circ.runAt` and `Circ.denote` all leave the
+  record unshifted under an `embed` (see `EmbedIsAMap`); a placement that moved records would need a
   `RecordFree` side condition for `embed o b ≡ place (shift o) b`.
-- A gadget's record base is a parameter supplied by the caller, so it arrives already in the caller's
-  absolute frame; shifting it again double-counts. A measuring gadget placed under `@ shift(helpBase)`
-  declares its record band as `cb + …`; moving its records would land them at `helpBase + cb + …`.
+- A gadget's record base is a parameter supplied by the caller, so it arrives already in the
+  caller's absolute frame; shifting it again double-counts. A measuring gadget placed under
+  `@ shift(helpBase)` declares its record band as `cb + …`; moving its records would land them at
+  `helpBase + cb + …`.
 
 ## The invariant
 
-`recWrites` and `recReads` are the parser's own traversals (`QParamSpec/Parser.lean`), the ones `checkFile`
-uses to enforce single-assignment slot numbering. The invariant is stated over them rather than over a
-private copy, so it constrains the function the checker trusts.
+`recWrites` and `recReads` are the parser's own traversals (`QParamSpec/Parser.lean`), the ones
+`checkFile` uses to enforce single-assignment slot numbering. The invariant is stated over them
+rather than over a private copy, so it constrains the function the checker trusts.
 -/
 
 set_option autoImplicit false
@@ -69,7 +71,7 @@ theorem placed_measure_slot_is_unchanged (m : MapExpr) (q c : GExpr) (r : Circ)
   | none => rw [hq] at h; exact absurd h (by simp)
   | some q' =>
       rw [hq] at h
-      exact ⟨q', by simpa using! h.symm⟩
+      exact ⟨q', by simpa using h.symm⟩
 
 theorem placed_cif_slot_is_unchanged (m : MapExpr) (c : GExpr) (b r : Circ)
     (h : Circ.place m (.cif c b) = some r) :
@@ -79,7 +81,7 @@ theorem placed_cif_slot_is_unchanged (m : MapExpr) (c : GExpr) (b r : Circ)
   | none => rw [hb] at h; exact absurd h (by simp)
   | some b' =>
       rw [hb] at h
-      exact ⟨b', by simpa using! h.symm⟩
+      exact ⟨b', by simpa using h.symm⟩
 
 /-! ## §3  The regression control, at numerals.
 

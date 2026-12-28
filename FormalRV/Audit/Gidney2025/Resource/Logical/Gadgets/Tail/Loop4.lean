@@ -12,7 +12,6 @@ one `Σ` (`toffL4_app_value`, `measL4_app_value`, `cliffL4_app_value`), the weld
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -94,7 +93,6 @@ theorem l4Total_rot_eq (w4 W4 e trv tOff : Nat) (tanf tbar : Nat → Nat) :
     (l4Total w4 W4 e trv tOff tanf tbar).rot = 0 := by
   simp [l4Total, l4Trip, l4StepCost]
 
-set_option maxHeartbeats 1000000 in
 /-- **`gLoop4`'s circuit half.**  Fuel floor from the parse:
 `cost_call_forRange_sum_bdd` concludes at `F + 2` with the cell at `F`, and the cell is a single
 `gLoop4Step` call demanding `+32` — so `F = f + 32` and the column sits at `f + 34`.  There is no
@@ -207,7 +205,6 @@ theorem measL4_app_value (F : Nat) (c : Ctx) (wE WE fE : SExpr) (wv Wv fv : Nat)
     (measL4Step_app_value F c1 _ _ wv fv (by rw [evalF_var_any, hw1])
       (by rw [evalF_var_any, hf1]))
 
-set_option maxHeartbeats 1000000 in
 /-- `cliffL4` — the `Σ` whose cell moves both tables, through the cube `tOff + j·2·2^w4`.
     Written at `fW = e + 1` for the reason §26d gives: it is the block's own `1 ≤ f`, and it is
     what makes `cliffL4Step`'s two ℕ subtractions honest. -/

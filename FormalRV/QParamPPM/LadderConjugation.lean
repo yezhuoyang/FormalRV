@@ -5,8 +5,8 @@ import FormalRV.Core.UComUnitary
 # CX ladders conjugate the parity projector into a Pauli-product projector
 
 This module proves that the CX ladder of a compiled Pauli-product measurement turns the measured
-ancilla's `Z` projector into the projector of the Pauli product. The conjugation is first proved in an
-arbitrary ring (`ctrl_conj_target`), then at the real `CNOT` as `CNOT · Z_t · CNOT = Z_c · Z_t`
+ancilla's `Z` projector into the projector of the Pauli product. The conjugation is first proved in
+an arbitrary ring (`ctrl_conj_target`), then at the real `CNOT` as `CNOT · Z_t · CNOT = Z_c · Z_t`
 (`cnot_conj_padZ`), then for the two-factor ladder (`ladder2_conj_padZ`). At the projector level,
 `ladder2_conj_proj` shows that the gadget measures `Z_Q · Z_A`, and `pauliProjZZZ_idem` and
 `pauliProjZZZ_complete` show that the result is a projector of a Pauli product.
@@ -239,7 +239,8 @@ theorem ladder2_conj_padZ (dim Q A M : Nat)
 /-! ## §4 And at the projector — the gadget really is a measurement of `Z_Q · Z_A`
 
 §3 is about the observable `Z_M`.  What the circuit actually sandwiches is the outcome projector,
-and lifting §3 to it is linearity plus one fact: the unladder undoes the ladder, `U_unl · U_lad = 1`.
+and lifting §3 to it is linearity plus one fact: the unladder undoes the ladder,
+`U_unl · U_lad = 1`.
 
 That second fact is why `measAnc` is reusable across the whole program — `ToCirc` claims exactly
 this in prose ("undoing the ladder XORs the parity back in, so it returns to `|0⟩` exactly"), and

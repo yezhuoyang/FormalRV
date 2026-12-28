@@ -4,17 +4,17 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.ExpMeasureSemanti
 /-!
 # The whole row of `gExpAllMeasure` with its outcomes
 
-This module proves the authored row of `gExpAllMeasure`, `outcomes` included, for the leaf's own command
-(`er_semantic`). At each word the row's input is that word alone (`valid_allCells`), so the leaf's output
-is the post word and the records read the exponent word with probability `1` (`bandReadsProb_word`,
-`er_outcomes`). The record band is read from the row's record base and the gadget's declared width.
+This module proves the authored row of `gExpAllMeasure`, `outcomes` included, for the leaf's own
+command (`er_semantic`). At each word the row's input is that word alone (`valid_allCells`), so the
+leaf's output is the post word and the records read the exponent word with probability `1`
+(`bandReadsProb_word`, `er_outcomes`). The record band is read from the row's record base and the
+gadget's declared width.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.ExpMeasureSemantic`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gExpAllMeasure`'s whole row: `ensures` and `outcomes` on valid inputs
 
@@ -63,7 +63,7 @@ theorem er_semantic (F dim wE xw nM cb : Nat) (c : Ctx)
   refine ⟨⟨Matrix.posSemidef_self_mul_conjTranspose _, trace_word_outer dim _ hql⟩,
     ⟨⟨?_, ?_⟩, ?_⟩⟩
   · rw [er_ensures, basis_holds_iff newDefs (F + 3) dim _ erQ _ hd' (er_Q (F + 1) c hc z) _ rfl]
-    simpa only [one_smul] using! satCells_allCells_smul hql 1
+    simpa only [one_smul] using satCells_allCells_smul hql 1
   · rw [er_ensures]
     simp only [cregHolds, List.not_mem_nil, false_implies, implies_true]
   · unfold specOutcomes

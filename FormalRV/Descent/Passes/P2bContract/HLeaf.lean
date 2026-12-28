@@ -17,7 +17,6 @@ and the two facts that make `ctrlH` the controlled Hadamard, phase-exactly, are
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Descent.Passes.P2bContract
 
@@ -31,7 +30,8 @@ theorem D_mul_D (x y : ℂ) : D x * D y = D (x * y) := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [D, Matrix.mul_apply, Fin.sum_univ_two]
 
-theorem D_mul_D_assoc (x y : ℂ) (M : Matrix (Fin 2) (Fin 2) ℂ) : D x * (D y * M) = D (x * y) * M := by
+theorem D_mul_D_assoc (x y : ℂ) (M : Matrix (Fin 2) (Fin 2) ℂ) :
+    D x * (D y * M) = D (x * y) * M := by
   rw [← Matrix.mul_assoc, D_mul_D]
 
 theorem D_one : D 1 = 1 := by
@@ -78,12 +78,14 @@ theorem hM_hM_assoc (M : Matrix (Fin 2) (Fin 2) ℂ) : hMatrix * (hMatrix * M) =
 
 theorem D_one_mul (M : Matrix (Fin 2) (Fin 2) ℂ) : D 1 * M = M := by rw [D_one, Matrix.one_mul]
 
-theorem hM_Dneg_hM (M : Matrix (Fin 2) (Fin 2) ℂ) : hMatrix * (D (-1) * (hMatrix * M)) = σx * M := by
+theorem hM_Dneg_hM (M : Matrix (Fin 2) (Fin 2) ℂ) :
+    hMatrix * (D (-1) * (hMatrix * M)) = σx * M := by
   have h : hMatrix * (D (-1) * hMatrix) = σx := by
     have hs := sqrt2_mul_sqrt2
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [hMatrix, D, σx, Matrix.mul_apply, Fin.sum_univ_two] <;> linear_combination (1/2 : ℂ) * hs
+      simp [hMatrix, D, σx, Matrix.mul_apply, Fin.sum_univ_two] <;>
+      linear_combination (1/2 : ℂ) * hs
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.mul_assoc hMatrix, h]
 
 theorem D_σx_D (x y : ℂ) (M : Matrix (Fin 2) (Fin 2) ℂ) :
@@ -119,7 +121,7 @@ theorem Upos_Uneg : Upos * Uneg = 1 := by
 theorem Upos_R0_Uneg : Upos * (Rk 0 * Uneg) = hMatrix := by
   unfold Upos Uneg
   simp only [Matrix.mul_assoc, Rk0, Rk1, Rk2, D_mul_D_assoc]
-  simp only [mul_neg, neg_mul, neg_neg, mul_one, Complex.I_mul_I, D_one_mul, hM_hM_assoc]
+  simp only [mul_neg, neg_mul, neg_neg, mul_one]
   have h1 : I * (1 * I) = -1 := by rw [one_mul]; exact Complex.I_mul_I
   rw [h1, hM_Dneg_hM, D_σx_D]
   have hs := sqrt2_mul_sqrt2
@@ -143,7 +145,8 @@ conjugation of the controlled `Z` by `U⁺`/`U⁻` on the target. -/
 theorem ctrlH_frame {c t : Nat} (ht : t < dim) (hct : c ≠ t) :
     pad_u dim t Upos * (frameM dim c (pad_u dim t (Rk 0)) * pad_u dim t Uneg) =
       frameM dim c (pad_u dim t hMatrix) := by
-  have hcomm : ∀ (A B : Matrix (Fin 2) (Fin 2) ℂ), pad_u dim t A * pad_u dim c B = pad_u dim c B * pad_u dim t A :=
+  have hcomm : ∀ (A B : Matrix (Fin 2) (Fin 2) ℂ), pad_u dim t A * pad_u dim c B = pad_u dim c B *
+    pad_u dim t A :=
     fun A B ↦ pad_u_disjoint_comm' dim t c A B (Ne.symm hct)
   have e1 : pad_u dim t Upos * (pad_u dim c proj0 * pad_u dim t Uneg) = pad_u dim c proj0 := by
     rw [← Matrix.mul_assoc, hcomm, Matrix.mul_assoc, pad_u_mul_pad_u, Upos_Uneg, ← σi_eq_one,

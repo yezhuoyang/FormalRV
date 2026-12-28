@@ -64,8 +64,8 @@ theorem quarterXCommand_reduced (dim A M rr r0 r1 : Nat) (P : PauliProduct)
     suppAt_c_eval_of_fresh hr.m_lt _ (prepY_fresh (Ne.symm hr.am))
       (suppAt_c_eval_of_fresh hr.m_lt _ (mzInto_fresh (Ne.symm hr.am) hr.mrr) hρM)
   have hJd : ((P ++ [(⟨A, .x⟩ : PFactor)]).map PFactor.qubit).Nodup := by
-    simpa only [List.map_append, List.map_cons, List.map_nil] using! hd.append
-      (List.nodup_singleton A) (by simpa using! hA)
+    simpa only [List.map_append, List.map_cons, List.map_nil] using hd.append
+      (List.nodup_singleton A) (by simpa using hA)
   have hJv : ∀ f ∈ P ++ [⟨A, PKind.x⟩], f.qubit < dim := by
     intro f hf
     rcases List.mem_append.mp hf with hf | hf
@@ -92,9 +92,9 @@ theorem quarterXCommand_reduced (dim A M rr r0 r1 : Nat) (P : PauliProduct)
     obtain rfl := List.mem_singleton.mp hf
     exact hr.a_lt
   have hZM : M ∉ ([⟨A, .z⟩] : PauliProduct).map PFactor.qubit := by
-    simpa only [List.map_cons, List.map_nil, List.mem_singleton] using! Ne.symm hr.am
+    simpa only [List.map_cons, List.map_nil, List.mem_singleton] using Ne.symm hr.am
   have hZr : r1 ∉ ([⟨A, .z⟩] : PauliProduct).map PFactor.qubit := by
-    simpa only [List.map_cons, List.map_nil, List.mem_singleton] using! Ne.symm hr.ar1
+    simpa only [List.map_cons, List.map_nil, List.mem_singleton] using Ne.symm hr.ar1
   have hz : ∀ σ : DensityMat dim, SuppAt dim M false σ →
       c_eval (measurementCom dim M r1 [⟨A, .z⟩]) σ =
         conjBy (pad_u dim r1 σx) (conjBy (halfProj dim (signOf true)
@@ -176,8 +176,8 @@ theorem hMatrix_mul_prepY :
   fin_cases i <;> fin_cases j
   all_goals simp [hMatrix, prepY, sMatrix, proj0, σx, Matrix.mul_apply, Fin.sum_univ_two]
   all_goals ring_nf
-  all_goals simp only [Complex.I_sq]
-  all_goals ring_nf
+  simp only [Complex.I_sq]
+  ring_nf
 
 theorem phase_unit_sqrt :
     ((1 - Complex.I) * ((Real.sqrt 2 : ℂ) / 2)) * star ((1 - Complex.I) * ((Real.sqrt 2 : ℂ) / 2))
@@ -214,7 +214,8 @@ theorem quarterXReduced_eq_junk {dim A rr r0 r1 : Nat}
   set Z := pad_u dim A σz with hZd
   have hHH : H * H = 1 := by rw [hH, pad_u_mul_pad_u, hMatrix_mul_hMatrix, pad_u_id hA]
   have hXX : X * X = 1 := by rw [hXd, pad_u_mul_pad_u, σx_mul_σx, pad_u_id hA]
-  have hRR : pad_u dim r0 σx * pad_u dim r0 σx = 1 := by rw [pad_u_mul_pad_u, σx_mul_σx, pad_u_id hr0]
+  have hRR : pad_u dim r0 σx * pad_u dim r0 σx = 1 := by
+    rw [pad_u_mul_pad_u, σx_mul_σx, pad_u_id hr0]
   have hHC : H * C = C * H := (hCA hMatrix).symm
   have hXC : X * C = C * X := (hCA σx).symm
   have hR0C : pad_u dim r0 σx * C = C * pad_u dim r0 σx := (hC0 σx).symm

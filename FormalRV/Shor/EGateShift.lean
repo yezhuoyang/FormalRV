@@ -30,8 +30,8 @@ def shiftEGate (m : Nat) : EGate → EGate
   | .mz q    => .mz (q + m)
   | .seq a b => .seq (shiftEGate m a) (shiftEGate m b)
 
-/-- **The measured transport law.**  The `+m`-shifted `EGate` acts on index `i`: for `i ≥ m` it is the
-    gate applied to the down-shifted register `(·+m)` read at `i-m`; for `i < m` it fixes `f i`.
+/-- **The measured transport law.**  The `+m`-shifted `EGate` acts on index `i`: for `i ≥ m` it is
+    the gate applied to the down-shifted register `(·+m)` read at `i-m`; for `i < m` it fixes `f i`.
     (The `mz` case: measurement resets `q+m`, matching the down-shifted reset of `q`.) -/
 theorem applyNat_shiftEGate (m : Nat) (eg : EGate) :
     ∀ (f : Nat → Bool) (i : Nat),
@@ -78,7 +78,8 @@ theorem shiftEGate_frame (m : Nat) (eg : EGate) (f : Nat → Bool) (i : Nat) (hi
   rw [applyNat_shiftEGate m eg f i, ite_eq_right (by omega)]
 
 /-- Relabeling preserves the T-count. -/
-theorem tcount_shiftEGate (m : Nat) (eg : EGate) : EGate.tcount (shiftEGate m eg) = EGate.tcount eg := by
+theorem tcount_shiftEGate (m : Nat) (eg : EGate) :
+    EGate.tcount (shiftEGate m eg) = EGate.tcount eg := by
   induction eg with
   | base g => exact tcount_shiftGate m g
   | mz q => rfl
@@ -88,11 +89,12 @@ theorem tcount_shiftEGate (m : Nat) (eg : EGate) : EGate.tcount (shiftEGate m eg
       rw [iha, ihb]
 
 /-- Relabeling preserves the Toffoli count. -/
-theorem toffoli_shiftEGate (m : Nat) (eg : EGate) : EGate.toffoli (shiftEGate m eg) = EGate.toffoli eg := by
+theorem toffoli_shiftEGate (m : Nat) (eg : EGate) :
+    EGate.toffoli (shiftEGate m eg) = EGate.toffoli eg := by
   unfold EGate.toffoli; rw [tcount_shiftEGate]
 
-/-- **The shifted `EGate` is well-typed in the widened register.**  Every measured qubit and base gate
-    of `eg` is `< dim`, so `shiftEGate m eg` is well-typed at `m + dim`. -/
+/-- **The shifted `EGate` is well-typed in the widened register.**  Every measured qubit and base
+    gate of `eg` is `< dim`, so `shiftEGate m eg` is well-typed at `m + dim`. -/
 theorem shiftEGate_wellTypedAt (m dim : Nat) :
     ∀ (eg : EGate), EGate.WellTypedAt dim eg → EGate.WellTypedAt (m + dim) (shiftEGate m eg) := by
   intro eg

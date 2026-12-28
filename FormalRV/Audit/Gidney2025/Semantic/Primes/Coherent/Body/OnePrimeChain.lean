@@ -8,16 +8,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Requires.OnePrimeReq3
 /-!
 # The framed `gOnePrime` body on its master family
 
-This module runs the framed `gOnePrime` body (`body`) on its master family, call by call: the six calls'
-stages composed on the branch invariant, the third loop's records merged, and the state left once every
-call's records (`allRecs`) are forgotten. `one_prime_chain` states that each member then holds the next
-prime's dlog word and its accumulator plus the prime's contributions, modulo `trunc`.
+This module runs the framed `gOnePrime` body (`body`) on its master family, call by call: the six
+calls' stages composed on the branch invariant, the third loop's records merged, and the state left
+once every call's records (`allRecs`) are forgotten. `one_prime_chain` states that each member then
+holds the next prime's dlog word and its accumulator plus the prime's contributions, modulo `trunc`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -170,7 +167,8 @@ theorem one_prime_chain :
   have I1 := run1 (TB := TB) (v := v) (h := g) (F := F1) (aenv := aenv) (cc1 := cc1) (hv1 := hv1)
     (ht1 := ht1) (hT1 := hT1) (hr1 := hr1) (R1 := R1r) (md := md) (S := S) (a := a) (dA := dAf TB v)
     (hS := hS1) (hmd := hmd)
-  have I2 := run2 (TB := TB) (v := v) (h := g) (F := F2) (aenv := aenv) (c2 := c2) (md := md) (hv2 := hv2)
+  have I2 := run2 (TB := TB) (v := v) (h := g) (F := F2) (aenv := aenv) (c2 := c2) (md := md)
+    (hv2 := hv2)
     (hr2 := hr2) (R3 := R3r) (S := S) (a := a) (dA := dAf TB v) (hS := hS1) (hmd := hmd) _
     (fun x hx ↦ by
       rw [List.append_nil] at hx; exact rest1 F1 cc1 v hv1 hr1 x hx) _ I1
@@ -206,9 +204,10 @@ theorem one_prime_chain :
     rcases h2 with h2 | h2
     · rcases hWpos q hq with h3 | h3 <;> omega
     · exact h2 hq
-  have I4 := run4 (TB := TB) (v := v) (h := g) (F := F4) (aenv := aenv) (tb := tb) (md := md) (cc4 := cc4)
-    (hv4 := hv4) (ht4 := ht4) (hb4 := hb4) (hT4 := hT4) (hr4 := hr4) (R4 := R4r) (hres := N.ellW4) (S := S)
-    (dA := dAf TB v)
+  have I4 := run4 (TB := TB) (v := v) (h := g) (F := F4) (aenv := aenv) (tb := tb) (md := md)
+    (cc4 := cc4)
+    (hv4 := hv4) (ht4 := ht4) (hb4 := hb4) (hT4 := hT4) (hr4 := hr4) (R4 := R4r) (hres := N.ellW4)
+    (S := S) (dA := dAf TB v)
     (κ3 := fun M x ↦ a x * l3κ TB (Symbolic.Env.update (w3v TB v) "rec" M)
       (E2 v aenv md (dAf TB v) x.2.1 % 2 ^ (v "W3a" * v "w3")))
     (hS4 := fun x hx ↦ ⟨(hS x hx).2, N.trunc_f⟩) (hpy := hpy) g.i_lt
@@ -232,12 +231,14 @@ theorem one_prime_chain :
     (hv5 := hv5) (ht5 := ht5) (hb5 := hb5) (hT5 := hT5) (hr5 := hr5) (U3 := U3)
     (hcb := by show cb5 v ≤ v "dim"; omega)
     (hdd := by show v "dlogBase" + 1 + 3 * (v "W3a" * v "w3") ≤ v "dim"; have := N.w3D; omega)
-    (hWR := fun x hx q hq he ↦ (rest5 F5 cc5 TB v N hp aenv tb hv5 ht5 hb5 hT5 hr5 x hx).2 (he ▸ hq))
+    (hWR := fun x hx q hq he ↦ (rest5 F5 cc5 TB v N hp aenv tb hv5 ht5 hb5 hT5 hr5 x hx).2
+      (he ▸ hq))
     (S := S) (a := a) (dA := dAf TB v) (md := md)
     (A4 := fun x ↦ A4 TB v (py3 TB v aenv md (dAf TB v) x.2.1) x.2.2) (hp := ⟨by omega, hpl⟩) _
     (fun x hx ↦ by have := (hB4 x hx).1; omega) (fun x hx ↦ (hB4 x hx).2)
     (fun x hx ↦ B4_spectU3 TB v N hp x (hB4 x hx).1) _ I4
-  have I6 := run6 (TB := TB) (v := v) (h := g) (F := F6) (aenv := aenv) (c6 := c6) (md := md) (hv6 := hv6)
+  have I6 := run6 (TB := TB) (v := v) (h := g) (F := F6) (aenv := aenv) (c6 := c6) (md := md)
+    (hv6 := hv6)
     (hr6 := hr6) (R3 := R3r) (S := S) (a := a) (dA := dAf TB v) (hS := hS1) (hmd := hmd)
     (A4 := fun x ↦ A4 TB v (py3 TB v aenv md (dAf TB v) x.2.1) x.2.2) _
     (fun x hx ↦ by

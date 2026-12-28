@@ -4,14 +4,13 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwRecover
 /-!
 # The runway top row's bound from its decoded `requires`
 
-The retained state after the rows of `ge2021Ideal` with runways is the parsed inverse QFT applied to the
-actual runway family `rwV5`. This module proves that this family is the vector-level family
-(`rwV5_eq`) and that the decoded top `requires` bounds the probability of reading an outcome recoverable
-by Ekerå's lattice step by at least `1 − ehTail − 2^{−ehB}` (`rw_top_bound`).
+The retained state after the rows of `ge2021Ideal` with runways is the parsed inverse QFT applied to
+the actual runway family `rwV5`. This module proves that this family is the vector-level family
+(`rwV5_eq`) and that the decoded top `requires` bounds the probability of reading an outcome
+recoverable by Ekerå's lattice step by at least `1 − ehTail − 2^{−ehB}` (`rw_top_bound`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The runway top row's bound, from its decoded `requires`
 
@@ -59,7 +58,8 @@ theorem rw_top_bound (v : String → Nat) (T tb : Nat → Nat) (R : RwTopReq v T
     1 - ehTail (v "ehL") (v "ehM") (v "ehA") (v "ehR0") - 1 / 2 ^ v "ehB" ≤
       ∑ w ∈ Finset.range (2 ^ (v "nA" + v "ehL")),
       if Recoverable (v "ehL") (v "ehM") (v "ehD") (v "ehA") (v "ehR0")
-          (bitWord (Nat.testBit w) (v "nA")) (bitWord (fun i ↦ Nat.testBit w (v "nA" + i)) (v "ehL"))
+          (bitWord (Nat.testBit w) (v "nA"))
+          (bitWord (fun i ↦ Nat.testBit w (v "nA" + i)) (v "ehL"))
       then (bandReadsProb (v "dim") ((List.range (v "nA" + v "ehL")).map
         (fun i ↦ v "expWire" + i)) w ((U * act) * (U * act)ᴴ)).re else 0 := by
   intro P act U

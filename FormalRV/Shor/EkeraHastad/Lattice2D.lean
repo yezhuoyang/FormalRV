@@ -119,7 +119,8 @@ theorem sum_chords_le (R s : ℝ) (hR : 0 ≤ R) (hs : 0 < s) (H : Finset ℝ)
     have hcard : (Hc.card : ℝ) ≤ 3 := by
       have := card_le_of_separated (Hc) s s hs hs.le
         (fun h hh ↦ (not_le.mp (Finset.mem_filter.mp hh).2).le)
-        (fun h hh h' hh' hne ↦ hsep h (Finset.mem_filter.mp hh).1 h' (Finset.mem_filter.mp hh').1 hne)
+        (fun h hh h' hh' hne ↦ hsep h (Finset.mem_filter.mp hh).1 h'
+          (Finset.mem_filter.mp hh').1 hne)
       have e : 2 * s / s + 1 = 3 := by field_simp; ring
       linarith
     calc ∑ h ∈ Hc, f h ≤ ∑ _h ∈ Hc, R := Finset.sum_le_sum (fun h _ ↦ hfR h)
@@ -378,11 +379,12 @@ theorem card_diskPts_le (M : ℕ) (hM : 0 < M) (j c : ℤ) (R : ℕ) (b : ℤ ×
     have h1 := (hmemP w hw).1
     have h2 := (hmemP w' hw').1
     simp only [InL, Prod.fst_sub, Prod.snd_sub]
-    have e : w.2 - w'.2 - (w.1 - w'.1) * j = (w.2 - (w.1 * j + c)) - (w'.2 - (w'.1 * j + c)) := by ring
+    have e : w.2 - w'.2 - (w.1 - w'.1) * j = (w.2 - (w.1 * j + c)) - (w'.2 - (w'.1 * j + c)) := by
+      ring
     rw [e]; exact h1.sub h2
   have hcrM : ∀ w ∈ P, ∀ w' ∈ P, (M : ℤ) ∣ cr w - cr w' := by
     intro w hw w' hw'
-    have := cross_dvd M j c p q w.1 w.2 w'.1 w'.2 (by simpa [InL, p, q] using! hbL)
+    have := cross_dvd M j c p q w.1 w.2 w'.1 w'.2 (by simpa [InL, p, q] using hbL)
       (hmemP w hw).1 (hmemP w' hw').1
     simp only [cr]
     have e : p * w.2 - q * w.1 - (p * w'.2 - q * w'.1) = p * (w.2 - w'.2) - q * (w.1 - w'.1) := by
@@ -444,7 +446,7 @@ theorem card_diskPts_le (M : ℕ) (hM : 0 < M) (j c : ℤ) (R : ℕ) (b : ℤ ×
   have hinjH : Set.InjOn hgt Γ := by
     intro γ _ γ' _ h
     simp only [hgt] at h
-    have := (div_left_inj' hlam.ne').mp h
+    have := (div_left_inj₀ hlam.ne').mp h
     exact_mod_cast this
   set Hs := Γ.image hgt
   have hHsR : ∀ h ∈ Hs, |h| ≤ R := by
@@ -489,7 +491,8 @@ theorem card_diskPts_le (M : ℕ) (hM : 0 < M) (j c : ℤ) (R : ℕ) (b : ℤ ×
     rw [hcard]; push_cast; exact Finset.sum_le_sum hgroup
   rw [Finset.sum_add_distrib, ← Finset.sum_div, ← Finset.mul_sum, hsum, Finset.sum_const,
     nsmul_eq_mul, mul_one, hΓc] at htotal
-  have e1 : Real.pi * (R : ℝ) ^ 2 / (2 * ((M : ℝ) / lam)) = Real.pi * (R : ℝ) ^ 2 * lam / (2 * M) := by
+  have e1 : Real.pi * (R : ℝ) ^ 2 / (2 * ((M : ℝ) / lam)) = Real.pi * (R : ℝ) ^ 2 * lam /
+    (2 * M) := by
     field_simp
   have e2 : 2 * (R : ℝ) / ((M : ℝ) / lam) = 2 * R * lam / M := by field_simp
   rw [e1] at hchord

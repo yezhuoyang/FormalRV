@@ -4,10 +4,10 @@ import FormalRV.Compile.Lowering.Walk.SurgeryComposition
 /-!
 # Scoped surgery lowering of measurements
 
-This module compiles a measurement's operands with allocation origins, relocates them and emits its complete
-surgery protocol: `lower` produces a `Result` with `Result.protocol`, `Result.operands` and `Result.width`.
-The parent demand is computed before relocation, and `Result.checked` and `Result.measurement` derive its
-correctness from accepted operand lookup and the allocation ledger.
+This module compiles a measurement's operands with allocation origins, relocates them and emits its
+complete surgery protocol: `lower` produces a `Result` with `Result.protocol`, `Result.operands` and
+`Result.width`. The parent demand is computed before relocation, and `Result.checked` and
+`Result.measurement` derive its correctness from accepted operand lookup and the allocation ledger.
 -/
 
 namespace FormalRV.Compile.ScopedSurgeryLowering
@@ -78,12 +78,12 @@ theorem Result.checked (result : Result code dataFamily base exports source)
   apply SurgeryEmission.checked code (LogicalRelocation.target offset above result.factors)
     typeName blockName physical syndrome record (LogicalRelocation.width code result.factors)
     env decls positive rounds
-  · simpa [LogicalRelocation.target] using! nonempty
-  · simpa [LogicalRelocation.target] using! declared
+  · simpa [LogicalRelocation.target] using nonempty
+  · simpa [LogicalRelocation.target] using declared
   · exact commuting
   · intro f member
     obtain ⟨g, hg, rfl⟩ := List.mem_map.mp member
-    simpa only [(LogicalRelocation.metadata offset above g).1] using! logical g hg
+    simpa only [(LogicalRelocation.metadata offset above g).1] using logical g hg
   · exact result.width offset above env bands data bounded separated imports
   · exact priorPhysical
   · exact priorRecord

@@ -3,19 +3,20 @@ import FormalRV.Compile.Validation.ValidatedSurgery
 /-!
 # Translation validation of a complete adaptive unit
 
-This module gives translation validation and branch semantics for a complete adaptive unit: one source
-measurement followed by a frame conditioned on its outcome (`SourceUnit`, `readSource`), compiled into
-the eight canonical surgery instructions followed by an actual conditional frame instruction
-(`TargetUnit`, `readTarget`). Only sequencing parentheses and explicit no-ops are flattened, and extra
-instructions are refused. `checkAdaptive` (sound by `checkAdaptive_sound`) accepts a unit, and
-`checked_adaptive_correct` and `checked_adaptive_record` show that an accepted unit preserves every
-public outcome branch (`denoteSource`, `denoteTarget`), its source record, and entangled spectators.
+This module gives translation validation and branch semantics for a complete adaptive unit: one
+source measurement followed by a frame conditioned on its outcome (`SourceUnit`, `readSource`),
+compiled into the eight canonical surgery instructions followed by an actual conditional frame
+instruction (`TargetUnit`, `readTarget`). Only sequencing parentheses and explicit no-ops are
+flattened, and extra instructions are refused. `checkAdaptive` (sound by `checkAdaptive_sound`)
+accepts a unit, and `checked_adaptive_correct` and `checked_adaptive_record` show that an accepted
+unit preserves every public outcome branch (`denoteSource`, `denoteTarget`), its source record, and
+entangled spectators.
 
 ## Record observation and frames
 
 The target's final syndrome pair is observed as the named source `c` or `m` record (`sameRecord`,
-`selectedOutcome`). This is an explicit record-renaming observation, not an assertion that the raw QEC
-record address equals the source address. Source and target frame operators are independently
+`selectedOutcome`). This is an explicit record-renaming observation, not an assertion that the raw
+QEC record address equals the source address. Source and target frame operators are independently
 interpreted from their actual factor lists. Frames act by `F ρ Fᴴ` (`frameIf`); no whole-program
 equality is assumed.
 -/
@@ -95,7 +96,7 @@ theorem checkAdaptive_sound (code : CodeBlock) (decls : List (String × String �
             Protocol.matchesSource] at h
           refine ⟨src, tgt, rfl, rfl, (tgt.protocol.check_iff code decls e).mp h.1.1.1.1,
             ?_, h.1.1.2, h.1.2, h.2⟩
-          simpa using! h.1.1.1.2
+          simpa using h.1.1.1.2
 
 /-- Recognition consumes exactly the eight measurement instructions and one conditional frame. -/
 theorem readTarget_sound (program : Prog) (tgt : TargetUnit)
@@ -123,7 +124,8 @@ noncomputable def sourceBranch (e : Environment) (src : SourceUnit) (P F : Matri
 theorem sourceBranch_sameRecord (e : Environment) (src : SourceUnit) (P F : Matrix d d ℂ)
     (s : State (Matrix d d ℂ)) (b : Bool) (h : sameRecord e src) :
     sourceBranch e src P F s b = measuredState s src.destination.reg
-      (recordIndex e src.destination) b (frameIf F b (projHalf P b * s.quantum * projHalf P b)) := by
+      (recordIndex e src.destination) b
+      (frameIf F b (projHalf P b * s.quantum * projHalf P b)) := by
   simp only [sourceBranch, measuredState, State.write, h.1, h.2, and_self,
     ite_true]
 
@@ -165,7 +167,8 @@ theorem checked_adaptive_correct (model : OperatorModel d) (code : CodeBlock)
     (decls : List (String × String × Nat)) (e : Environment)
     (source : QParamPPMAST) (target : Prog) (s : State (Matrix d d ℂ)) (b : Bool)
     (hcheck : checkAdaptive code decls e source target = true)
-    (hvalid : ∀ tgt, readTarget target = some tgt → (tgt.protocol.plan model code e).ValidFor s.quantum) :
+    (hvalid : ∀ tgt, readTarget target = some tgt → (tgt.protocol.plan model code e).ValidFor
+    s.quantum) :
     denoteTarget model code e source target s b = denoteSource model code e source s b := by
   obtain ⟨src, tgt, hs, ht, _, hmeasure, hrecord, hselector, hframe⟩ :=
     checkAdaptive_sound code decls e source target hcheck

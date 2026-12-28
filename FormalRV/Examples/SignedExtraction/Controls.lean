@@ -6,18 +6,17 @@ import FormalRV.Compile.Extraction.ExtractionMeasurementCount
 /-!
 # Negative controls for the signed-extraction checker
 
-This module checks that the committed `five.sysprog` and `five_negative.sysprog` artifacts are the programs certified
-in `five` and `five_negative` (`five_artifact_current`, `five_negative_artifact_current`), and that the
-signed-extraction checker refuses mutated operation lists: a dropped sign gate (`missing_sign_refused`), a wrong
-controlled axis, a missing or early decoder, missing zero or plus preparations, missing measurements and truncated
-rounds (`wrong_controlled_axis_refused`, ..., `truncated_rounds_refused`). It also proves the measurement counts
-`complete_measurement_count` and `eight_measurements`.
+This module checks that the committed `five.sysprog` and `five_negative.sysprog` artifacts are the
+programs certified in `five` and `five_negative` (`five_artifact_current`,
+`five_negative_artifact_current`), and that the signed-extraction checker refuses mutated operation
+lists: a dropped sign gate (`missing_sign_refused`), a wrong controlled axis, a missing or early
+decoder, missing zero or plus preparations, missing measurements and truncated rounds
+(`wrong_controlled_axis_refused`, ..., `truncated_rounds_refused`). It also proves the measurement
+counts `complete_measurement_count` and `eight_measurements`.
 -/
 
 namespace FormalRV.Examples.SignedExtraction.Controls
 open FormalRV.System.SysProg FormalRV.Compile
-set_option maxRecDepth 100000
-set_option maxHeartbeats 16000000
 
 sys_def currentFive from "FormalRV/Examples/SignedExtraction/five.sysprog"
 sys_def currentFiveNegative from "FormalRV/Examples/SignedExtraction/five_negative.sysprog"
@@ -85,7 +84,7 @@ theorem complete_measurement_count :
   have expected : DirectExtraction.read five_negative.source = some five_negative.request := by
     decide +kernel
   have same := Option.some.inj (read.symm.trans expected)
-  simpa only [same] using! count
+  simpa only [same] using count
 
 theorem eight_measurements :
     (five_negative.dataOps.filter ExtractionMeasurementCount.measured).length = 8 :=

@@ -6,25 +6,23 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesLoop3
 # Each prime's `abOnePrime` requirement from the `abPrimes` requirement
 
 This module reads the `abPrimes` row's `requires` as numbers and derives each prime's `abOnePrime`
-requirement from it. It follows Gidney2025's `PrimesRow/PrimesReq2` (`p_layout`, `prime_req`) and the
-layout part of `PrimesRow/PrimesLoop1` (`p_geo`).
+requirement from it. It follows Gidney2025's `PrimesRow/PrimesReq2` (`p_layout`, `prime_req`) and
+the layout part of `PrimesRow/PrimesLoop1` (`p_geo`).
 
 - `ab_p_layout` and `ab_p_geo` give the loop's layout facts. Neither `W3a*w3 ≤ cl + 1` nor
   `ell ≤ W4*w4` is among them, so the ordering facts are Gidney2025's structure `PGeo u`.
 - `ab_prime_req` gives the `k`-th prime's `abOnePrime` requirement at Gidney2025's call context
-  `ck c u k`: the callee's per-prime clauses are the caller's at that prime (Gidney2025's `via_loop`),
-  its global clauses the caller's (`ab_via_glob`), and its record-layout clauses the caller's layout
-  read at that prime's record base. The two clauses that differ from Gidney2025's are global clauses:
-  clause 9 of the callee is clause 13 of the caller, and clause 21 of the callee is clause 18 of the
-  caller.
-- `ab_prime_req_unit` states the same at the unit's fuel, `ab_prime_num` gives the unit's scalar facts
-  `ABNum (vk u k)` at Gidney2025's per-prime values `vk u k`, and `ab_prime_p` the bounds on the `k`-th
-  prime.
+  `ck c u k`: the callee's per-prime clauses are the caller's at that prime (Gidney2025's
+  `via_loop`), its global clauses the caller's (`ab_via_glob`), and its record-layout clauses the
+  caller's layout read at that prime's record base. The two clauses that differ from Gidney2025's
+  are global clauses: clause 9 of the callee is clause 13 of the caller, and clause 21 of the callee
+  is clause 18 of the caller.
+- `ab_prime_req_unit` states the same at the unit's fuel, `ab_prime_num` gives the unit's scalar
+  facts `ABNum (vk u k)` at Gidney2025's per-prime values `vk u k`, and `ab_prime_p` the bounds on
+  the `k`-th prime.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Primes
 
@@ -73,7 +71,8 @@ theorem ab_p_layout :
   · exact le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "cb" _)
       (cw_at FL hFL c u hu p2 p8 p11 _ _ (VC "P" _))) (VC "recBase" _) (holds_conj _ _ _ 38 _ hr)
   · exact le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "recBase" _)
-      (evalF_mul_nat _ _ _ _ _ _ _ (VC "P" _) (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (VC "P" _)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
         (valN_sub _ _ _ _ _ _ _ (VC "W3a" _) (evalF_lit_any _ _ _ _) p11) (VC "W3b" _))
         (evalF_lit_any _ _ _ _)))) (VC "recTop" _) (holds_conj _ _ _ 39 _ hr)
   · exact lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (VC "maskBits" _)
@@ -96,9 +95,11 @@ theorem ab_p_geo : PGeo u := by
   have p25 : u "expBase" + u "m" ≤ u "dlogBase" := le_of_holds _ _ _ _ _ _ _
     (evalF_add_nat _ _ _ _ _ _ _ (VC "expBase") (VC "m")) (VC "dlogBase") (holds_conj _ _ _ 25 _ hr)
   have p26 : u "dlogBase" + 3 * (u "D" + 2) ≤ u "accBase" := le_of_holds _ _ _ _ _ _ _
-    (evalF_add_nat _ _ _ _ _ _ _ (VC "dlogBase") (M3 "D" 2)) (VC "accBase") (holds_conj _ _ _ 26 _ hr)
+    (evalF_add_nat _ _ _ _ _ _ _ (VC "dlogBase") (M3 "D" 2)) (VC "accBase")
+    (holds_conj _ _ _ 26 _ hr)
   have p27 : u "accBase" + 3 * (u "f" + 2) ≤ u "resBase" := le_of_holds _ _ _ _ _ _ _
-    (evalF_add_nat _ _ _ _ _ _ _ (VC "accBase") (M3 "f" 2)) (VC "resBase") (holds_conj _ _ _ 27 _ hr)
+    (evalF_add_nat _ _ _ _ _ _ _ (VC "accBase") (M3 "f" 2)) (VC "resBase")
+    (holds_conj _ _ _ 27 _ hr)
   have p28 : u "resBase" + 3 * (u "ell" + 2) ≤ u "helpBase" := le_of_holds _ _ _ _ _ _ _
     (evalF_add_nat _ _ _ _ _ _ _ (VC "resBase") (M3 "ell" 2)) (VC "helpBase")
     (holds_conj _ _ _ 28 _ hr)
@@ -158,7 +159,8 @@ theorem ab_prime_req (k : Nat) (hk : k < u "P") :
   have n45 : SProp'.holds gDefs FL (ck c u k) (conj 45 abrow.requires) :=
     holds_le _ _ _ _ _ _ _ (V "top" (by decide) _) (valN_sub _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ hcb) (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hi)
-        (cwk _ 1 (evalF_lit_any _ _ _ _))) (by rw [Nat.one_mul]; omega)) (by rw [Nat.one_mul]; omega)
+        (cwk _ 1 (evalF_lit_any _ _ _ _))) (by rw [Nat.one_mul]; omega))
+        (by rw [Nat.one_mul]; omega)
   have n46 : SProp'.holds gDefs FL (ck c u k) (conj 46 abrow.requires) :=
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb)
       (cwk _ (u "P" - k) (valN_sub _ _ _ _ _ _ _ (V "P" (by decide) _)

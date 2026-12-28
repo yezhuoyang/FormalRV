@@ -14,8 +14,8 @@ import FormalRV.QParamSpec.Hoare.SourceRows
 
 means `SourceSemanticAt` (`Hoare/SourceRows.lean`): from every valid input meeting `A`, the output
 is classical on the selected records and its branch selected by `c[…] = m` meets `B`
-(`ConditionalPost`), and the full output meets the `outcomes` bounds.  This module states the located
-row with the same reading:
+(`ConditionalPost`), and the full output meets the `outcomes` bounds.  This module states the
+located row with the same reading:
 
 * `RowPost b`: `ensures` (no `given`), or the `ConditionalPost` of `given` and `ensures`;
 * `LocatedRowGiven`: `NoisyRow` with `RowPost` for the state the realisation is close to;
@@ -184,7 +184,8 @@ theorem conditionalPost_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh
   rw [hw, hsel, stateAssertionHolds_congr de S hde fuel post hp c1 c2 h]
 
 theorem rowPost_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (fuel : Nat)
-    (b : SpecBlock) (he : FreshOff S (stateVarsOf b.ensures)) (hg : FreshOff S (givenVarsOf b.given))
+    (b : SpecBlock) (he : FreshOff S (stateVarsOf b.ensures))
+    (hg : FreshOff S (givenVarsOf b.given))
     (c1 c2 : Ctx) (h : CtxAgreeOff S c1 c2) (σ : DensityMat dim) :
     RowPost b de fuel c1 dim σ ↔ RowPost b de fuel c2 dim σ := by
   unfold RowPost
@@ -246,7 +247,7 @@ theorem sourceSemanticAt_defEnv_congr (fuel : Nat) (c : Ctx) (b : SpecBlock) (C 
     have hr : ∀ x ∈ rowAppsOf b, x ∈ S := memL hb
     simp only [rowAppsOf] at hr
     have hgA : ∀ x ∈ Band.appsOf g.1 ++ SExpr.appsOf g.2, x ∈ S := by
-      have := memR hb; rw [hgv] at this; simpa [givenAppsOf] using! this
+      have := memR hb; rw [hgv] at this; simpa [givenAppsOf] using this
     obtain ⟨h1, h2, h3⟩ := h
     refine ⟨h1, h2, fun ρ hρ ↦ ?_⟩
     have ha := stateAssertionHolds_defEnv_congr (dim := dim) de1 de2 S hag hcl fuel c b.assumes
@@ -349,8 +350,8 @@ name of the noise specification (`hfg`), and the printed row's `given` is the tr
 theorem gadget_row_located_given_with
     (ccz : Bool) (tof : TofForm)
     {gs : GadgetEnv} {L : PPMGadgetEnv} (hgs : GadgetsOK gs) (hlib : LibCompiledW ccz tof gs L)
-    {cg : Circ} {Tg : QParamPPMAST} (hTg : compileKW ccz tof cg = some Tg) (hshift : rawShiftFree cg = true)
-    {ae : ArrEnv} {D Bmax Rmax ab mb ma : Nat} {env : VarEnv}
+    {cg : Circ} {Tg : QParamPPMAST} (hTg : compileKW ccz tof cg = some Tg)
+    (hshift : rawShiftFree cg = true) {ae : ArrEnv} {D Bmax Rmax ab mb ma : Nat} {env : VarEnv}
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < dim) (n : Nat)
     (hadm : ∀ R, dict cg = some R →
       AdmitL (AdmitCall gs (SynthOK D ae) D ae n) (SynthOK D ae) D ae env 0 R)
@@ -363,7 +364,8 @@ theorem gadget_row_located_given_with
     (hfg : FreshOff locNames (givenVarsOf src.given))
     {S A : List String} (hTL : TableOK .L (printedLib L) de S A)
     (hTT : TableOK .T (printedLib L) de S A)
-    {lL lT : Lin} (hrL : renderLin .L (printed Tg) = .ok lL) (hrT : renderLin .T (printed Tg) = .ok lT)
+    {lL lT : Lin} (hrL : renderLin .L (printed Tg) = .ok lL)
+    (hrT : renderLin .T (printed Tg) = .ok lT)
     (hp : pOK S A (printed Tg) = true) (hc : AgreeOff S A env ae c)
     (hwL : ∀ d, (ctDepthL d : ℝ) ≤ (c.lookupArr "synthBits" d).re)
     (hwT : ∀ d, (ctDepthT d : ℝ) ≤ (c.lookupArr "tSynth" d).re)
@@ -387,21 +389,24 @@ theorem gadget_row_located_given_with
       LocatedGround rs (ctPolicy ae) (printedLib L) f F' ae dim ab mb ma env (printed Tg) N V →
       LocatedRowGiven row de F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D
         (pool ma mb (mb + r)) r'.bound N := by
-  have hE := CliffordT.ground_endpoint_ct_with ccz tof gs L ae dim D Bmax Rmax ab mb ma env cg Tg hgs hlib hTg hshift
-    hD hA hR hM n hadm hand
+  have hE := CliffordT.ground_endpoint_ct_with ccz tof gs L ae dim D Bmax Rmax ab mb ma env cg Tg
+    hgs hlib hTg hshift hD hA hR hM n hadm hand
   refine ⟨hE.1, fun f F' sites r hfit hsites hrec rs hrs V xL xT N hN ↦ ?_⟩
-  obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ := endpoint_specG hE hsrc f F' sites r hfit hsites hrec
-  have hok := groundOKB_of_admitted_with ccz tof gs L ae dim D Bmax Rmax ab mb ma env cg Tg hlib hTg hD hA hR
-    hM n hadm f F' sites r hfit hsites hrec
+  obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ :=
+    endpoint_specG hE hsrc f F' sites r hfit hsites hrec
+  have hok := groundOKB_of_admitted_with ccz tof gs L ae dim D Bmax Rmax ab mb ma env cg Tg hlib hTg
+    hD hA hR hM n hadm f F' sites r hfit hsites hrec
   obtain ⟨f₀, G₀, hf₀, hfe₀⟩ := hfuel
   obtain ⟨cNch, -, nL, nT, sL, sT, hb⟩ := located_counts_printed hrs hden hN hTL hTT hrL hrT hp hc
     hwL hwT F f₀ G₀ hf₀ hfe₀
   set cN := withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ) with hcN
   have hagree := withLoc_agree c rs.pL rs.pT rs.pI xL xT (V : ℂ)
   obtain ⟨lpL, lpT, lpI, -, -, lxI⟩ := withLoc_lookups c rs.pL rs.pT rs.pI xL xT (V : ℂ)
-  have hvx : FreshOff locNames (SExpr.varsOf (.app ("NL_" ++ countIdent g) (xs.map SExpr.var))) := by
+  have hvx : FreshOff locNames
+    (SExpr.varsOf (.app ("NL_" ++ countIdent g) (xs.map SExpr.var))) := by
     rw [varsOf_app_vars]; exact hfx
-  have hvxT : FreshOff locNames (SExpr.varsOf (.app ("NT_" ++ countIdent g) (xs.map SExpr.var))) := by
+  have hvxT : FreshOff locNames
+    (SExpr.varsOf (.app ("NT_" ++ countIdent g) (xs.map SExpr.var))) := by
     rw [varsOf_app_vars]; exact hfx
   have eL : SExpr.evalF de F cN (.app ("NL_" ++ countIdent g) (xs.map SExpr.var)) =
       SExpr.evalF de F c lL.toExpr := by
@@ -419,7 +424,7 @@ theorem gadget_row_located_given_with
     | none => rfl
     | some e =>
       simp only [boundValue]
-      rw [evalF_congr_off de locNames hde F e (by simpa using! hfE) cN c hagree]
+      rw [evalF_congr_off de locNames hde F e (by simpa using hfE) cN c hagree]
   obtain ⟨ha, he, hbd, hne, ho⟩ := transportRow_spec hrow
   have hgv := transportRow_given hrow
   have hdim : D ≤ dim := by omega
@@ -427,18 +432,18 @@ theorem gadget_row_located_given_with
   let E0 : SExpr := Eopt.getD (.lit 0)
   have hE0 : ε ≤ (SExpr.evalF de F cN E0).re := by
     cases Eopt with
-    | none => simpa [E0, boundValue, SExpr.evalF] using! hbudN
-    | some e => simpa [E0, boundValue] using! hbudN
+    | none => simpa [E0, boundValue, SExpr.evalF] using hbudN
+    | some e => simpa [E0, boundValue] using hbudN
   have hEt : ε + 2 * lam ≤ boundValue de F cN r'.bound := by
     rw [hbd]
     cases Eopt with
     | none =>
-      have : ε ≤ 0 := by simpa [boundValue] using! hbudN
+      have : ε ≤ 0 := by simpa [boundValue] using hbudN
       simp only [locBound, boundValue, evalF_mul_any, evalF_lit_any, Complex.mul_re]
       simp
       linarith
     | some e =>
-      have h1 : ε ≤ (SExpr.evalF de F cN e).re := by simpa [boundValue] using! hbudN
+      have h1 : ε ≤ (SExpr.evalF de F cN e).re := by simpa [boundValue] using hbudN
       simp only [locBound, boundValue, evalF_add_any, evalF_mul_any, evalF_lit_any, Complex.add_re,
         Complex.mul_re]
       simp
@@ -480,7 +485,8 @@ theorem gadget_row_located_given
     (hfg : FreshOff locNames (givenVarsOf src.given))
     {S A : List String} (hTL : TableOK .L (printedLib L) de S A)
     (hTT : TableOK .T (printedLib L) de S A)
-    {lL lT : Lin} (hrL : renderLin .L (printed Tg) = .ok lL) (hrT : renderLin .T (printed Tg) = .ok lT)
+    {lL lT : Lin} (hrL : renderLin .L (printed Tg) = .ok lL)
+    (hrT : renderLin .T (printed Tg) = .ok lT)
     (hp : pOK S A (printed Tg) = true) (hc : AgreeOff S A env ae c)
     (hwL : ∀ d, (ctDepthL d : ℝ) ≤ (c.lookupArr "synthBits" d).re)
     (hwT : ∀ d, (ctDepthT d : ℝ) ≤ (c.lookupArr "tSynth" d).re)

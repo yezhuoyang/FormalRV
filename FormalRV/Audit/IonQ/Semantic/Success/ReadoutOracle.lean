@@ -24,7 +24,6 @@ work state is the ideal one where the arithmetic is exact.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.IonQ.Success
 

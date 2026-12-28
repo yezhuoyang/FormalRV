@@ -10,16 +10,17 @@ import FormalRV.Arithmetic.Correctness
 /-!
 # Source spec of `PauliSeq.prog` proved
 
-This module reads the `program` spec row of `FormalRV/Examples/PauliSeq/PauliSeq.prog` (`seqReq`), pins its
-binders, `requires`, `assumes` and `ensures` against the parse by `rfl`, and proves the source triple
-`seq_correct` for the program `X(0); X(1)`. `seq_pre_gives_dim_gt_one` derives the `1 < dim` that the triple
-needs from the precondition, and `seq_pre_is_satisfiable` exhibits a witness.
-`FormalRV.Examples.PauliSeq.PPMSpecSat` uses the triple to discharge the `.qppm` obligation.
+This module reads the `program` spec row of `FormalRV/Examples/PauliSeq/PauliSeq.prog` (`seqReq`),
+pins its binders, `requires`, `assumes` and `ensures` against the parse by `rfl`, and proves the
+source triple `seq_correct` for the program `X(0); X(1)`. `seq_pre_gives_dim_gt_one` derives the
+`1 < dim` that the triple needs from the precondition, and `seq_pre_is_satisfiable` exhibits a
+witness. `FormalRV.Examples.PauliSeq.PPMSpecSat` uses the triple to discharge the `.qppm`
+obligation.
 
 The `.qppm` obligation takes the source triple as a hypothesis at each admitted point
-(`ppmSpecSat_of_denote_cEquiv`, `ppmSpecSat_of_resourceLocal`); proving it here means the obligation rests on
-no assumed `.prog` spec. The `none` in each pinned `Assertion` is its `err` field: every block is an exact
-claim, with no `within` bound.
+(`ppmSpecSat_of_denote_cEquiv`, `ppmSpecSat_of_resourceLocal`); proving it here means the obligation
+rests on no assumed `.prog` spec. The `none` in each pinned `Assertion` is its `err` field: every
+block is an exact claim, with no `within` bound.
 -/
 
 namespace FormalRV.Examples.PauliSeq
@@ -60,7 +61,6 @@ theorem seq_ensures :
 
 -- The default heartbeat budget is not enough: this proof carries two gate actions and a
 --   two-factor writer, so the `basisOf` simp calls are roughly double `pauli_correct`'s.
-set_option maxHeartbeats 1000000 in
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 
 /-- **`PauliSeq`'s program satisfies its file's spec** — two `X`s, two wires, one `useq`. -/
@@ -110,7 +110,7 @@ theorem seq_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < d
     rw [this, hgu]; simp only [SExpr.evalF, rt]; exact (hx _).symm
   have e1 : G 1
       = Nat.testBit (toN (SExpr.evalF de fuel cc ((SExpr.lit 1).xor (SExpr.var "w")))) 0 := by
-    have : G 1 = !(g 1) := by simp [hG, hg1, update]
+    have : G 1 = !(g 1) := by simp [hG, hg1]
     rw [this, hgw]; simp only [SExpr.evalF, rt]; exact (hx _).symm
   refine satisfiesWriter_of_support _ _ _ _ _ _ (outer_conjTranspose _) ?_
   show Writer.proj de fuel cc dim _ * _ = _
@@ -140,7 +140,7 @@ theorem seq_pre_gives_dim_gt_one (de : DefEnv) (fuel : Nat) (dim : Nat) (e : Lis
   unfold SpecBlock.pre at h
   rw [seq_binders] at h
   have h0 := h 0 (by simp [toN, toI, SExpr.evalF]) 0 (by simp [toN, toI, SExpr.evalF])
-  simp only [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar] at h0
+  simp only [Ctx.withVar] at h0
   obtain ⟨hn, hnd⟩ := h0
   simp [SProp'.holds, SExpr.evalF, Ctx.lookupVar, toI] at hn hnd
   omega
@@ -169,6 +169,6 @@ theorem seq_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
   intro jv hjv jw hjw
   show SProp'.holds de fuel _ seqReq.requires
   rw [seq_requires]
-  simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toI, toN]
+  simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toI]
 
 end FormalRV.Examples.PauliSeq

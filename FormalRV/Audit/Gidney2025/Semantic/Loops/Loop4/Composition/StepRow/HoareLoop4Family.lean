@@ -3,15 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLab
 /-!
 # Coherent fourth-step family and its vector meaning
 
-This module gives the coherent fourth-step family's parsed syntax and its maintained vector meaning. `input`
-and `output` are the writers, `indices`, `encode` and `amplitude` index the family, and `context` and `values`
-bind each member; `family_vector` and `family_density` give its vector and density, `input_basis` and
-`output_basis` its member labels, and `source_input_mem` and `source_output_mem` its named wires.
+This module gives the coherent fourth-step family's parsed syntax and its maintained vector meaning.
+`input` and `output` are the writers, `indices`, `encode` and `amplitude` index the family, and
+`context` and `values` bind each member; `family_vector` and `family_density` give its vector and
+density, `input_basis` and `output_basis` its member labels, and `source_input_mem` and
+`source_output_mem` its named wires.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4Family
 
@@ -78,7 +77,7 @@ theorem context_values (c : Ctx) (v : String → Nat) (p : Index)
   by_cases h2 : s = "acc"
   · subst s; simp [context, values, Ctx.lookupVar, Ctx.withVar]
   simpa [context, values, Ctx.lookupVar, Ctx.withVar, h0, h1, h2,
-    Ne.symm h0, Ne.symm h1, Ne.symm h2] using! hv s
+    Ne.symm h0, Ne.symm h1, Ne.symm h2] using hv s
 
 theorem values_layout (v : String → Nat) (p : Index) (h : Layout v) : Layout (values v p) :=
   HoareLoop4StepCells.layout _ h.guard
@@ -94,7 +93,7 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat)
   apply Finset.sum_congr rfl
   intro z _
   have hel : (c.withVar "z" (z : ℂ)).lookupVar "ell" = (v "ell" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "ell"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "ell"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (evalF_lit_any _ _ _ _)
       (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hel) (evalF_lit_any _ _ _ _)))]
@@ -102,7 +101,7 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat)
   intro r _
   have ht : ((c.withVar "z" (z : ℂ)).withVar "res" (r : ℂ)).lookupVar "trunc" =
       (v "trunc" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "trunc"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "trunc"
   rw [sum_toVec _ _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ht)]
   apply Finset.sum_congr rfl
   intro a _
@@ -164,11 +163,11 @@ theorem lab0_meets_state (v : String → Nat) (h : Layout v) (sp : Nat → Bool)
     ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩
   · exact HoareLoop4StepCoherent.lab0_addr v sp a r h k hk
   · exact HoareLoop4StepCoherent.lab0_pp v sp a r h k hk
-  · simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using!
+  · simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
       HoareLoop4StepCoherent.lab0_rail1 v sp a r k hk
   · exact HoareLoop4StepCoherent.lab0_res v sp a r h k hk
   · exact HoareLoop4StepCoherent.lab0_rail0 v sp a r k hk
-  · simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using!
+  · simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
       HoareLoop4StepCoherent.lab0_rail2 v sp a r k hk
   · exact HoareLoop4StepCoherent.lab0_rec v sp a r h _ ⟨by omega, by omega⟩
 
@@ -319,10 +318,10 @@ theorem family_mem (F : Nat) (c : Ctx) (v : String → Nat)
       (.pow (.lit 2) (.add (.var "ell") (.lit 1))) = ((2 ^ (v "ell" + 1) : Nat) : ℂ) := by
     apply valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
     apply evalF_add_nat _ _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
-    exact valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using! hv "ell")
+    exact valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using hv "ell")
   have h2 (z r : Nat) : SExpr.evalF gDefs F
       ((c.withVar "z" (z : ℂ)).withVar "res" (r : ℂ)) (.var "trunc") = (v "trunc" : ℂ) :=
-    valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using! hv "trunc")
+    valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using hv "trunc")
   have hcast (n : Nat) : (do let j ← List.range n; pure (j : ℂ) : List ℂ) =
       (List.range n).map (fun j : Nat ↦ (j : ℂ)) := List.flatMap_pure_eq_map _ _
   simp only [family, Ket.wires, hcast, List.flatMap_map,

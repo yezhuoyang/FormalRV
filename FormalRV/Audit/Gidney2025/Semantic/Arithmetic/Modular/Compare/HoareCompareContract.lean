@@ -9,13 +9,11 @@ import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 # Comparator body avoids the wires it does not own
 
 This module proves `command_avoids`: the comparator's lowered body avoids every wire it does not own
-(`HoareCompareWriters.owned`). The comparator's row, `spec gidneyCompare` as `∀ base < dim . ∀α .` at
-spectator scope, is proved in `HoareCompareCoherent`.
+(`HoareCompareWriters.owned`). The comparator's row, `spec gidneyCompare` as `∀ base < dim . ∀α .`
+at spectator scope, is proved in `HoareCompareCoherent`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.HoareCompareContract
 
@@ -37,7 +35,7 @@ theorem command_avoids (dim off n cb q : Nat) (hn : 2 ≤ n)
     simpa only [owned, Bool.false_eq_true, ite_false, List.mem_append, strideWires,
       List.mem_map, List.mem_range, List.mem_singleton, Nat.zero_add, Nat.one_mul,
       not_or, not_exists, not_and, ne_eq, eq_comm, Nat.add_comm 1, Nat.add_comm 2,
-      Nat.add_assoc, and_assoc] using! hq
+      Nat.add_assoc, and_assoc] using hq
   have hdata : q < off ∨ off + 3 * n ≤ q := by
     by_cases hlo : q < off
     · exact Or.inl hlo

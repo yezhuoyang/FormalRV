@@ -3,28 +3,28 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.ResourceWitnessConju
 /-!
 # Admissible context for the parsed Gidney 2025 top specification
 
-This module gives a concrete admissible context for the parsed `spec gidney2025`. It re-reads the spec from
-the file and welds it to the one the column is priced against (§1), counts the conjuncts of the parsed
-`requires` and shows they name the prime arrays (`gidney2025_requires_conjunct_count`,
-`gidney2025_requires_names_the_prime_arrays`, §2), and builds the witness context `gAdmCtx` with constructed
-tables (`WitnessTablesAt`) at which the parsed `requires` holds
-(`gidney2025_admissible_point_satisfies_its_parsed_requires`, §3). It proves the resource column at the same
-point (`gidney2025_column_is_satisfiable_at_the_admissible_point`, §4) and the control that the cost-only
-context does not meet the semantic precondition (`gidney2025_parsed_requires_is_false_at_the_cost_context`,
-§5). The parsed check is authoritative; there is no hand-transcribed arithmetic mirror.
+This module gives a concrete admissible context for the parsed `spec gidney2025`. It re-reads the
+spec from the file and welds it to the one the column is priced against (§1), counts the conjuncts
+of the parsed `requires` and shows they name the prime arrays (`gidney2025_requires_conjunct_count`,
+`gidney2025_requires_names_the_prime_arrays`, §2), and builds the witness context `gAdmCtx` with
+constructed tables (`WitnessTablesAt`) at which the parsed `requires` holds
+(`gidney2025_admissible_point_satisfies_its_parsed_requires`, §3). It proves the resource column at
+the same point (`gidney2025_column_is_satisfiable_at_the_admissible_point`, §4) and the control that
+the cost-only context does not meet the semantic precondition
+(`gidney2025_parsed_requires_is_false_at_the_cost_context`, §5). The parsed check is authoritative;
+there is no hand-transcribed arithmetic mirror.
 
 ## The witness
 
-The point and the fuel (`F + 400`) are in `WitnessPoint`: `cl = 18` (the `requires` asks `W3a*w3 ≤ cl`),
-disjoint table regions (`offL3c = 1024`, `offL4 = 7168`), and the 40-bit fixture with all six of its primes
-as instance data of the context. The conjuncts other than the two table laws are proved in
-`ResourceWitnessConjuncts` (`adm_of_tables`); the last conjunct, that the primes are a residue system, holds
-because the six fixture primes are distinct (`adm_crtUnits`).
+The point and the fuel (`F + 400`) are in `WitnessPoint`: `cl = 18` (the `requires` asks
+`W3a*w3 ≤ cl`), disjoint table regions (`offL3c = 1024`, `offL4 = 7168`), and the 40-bit fixture
+with all six of its primes as instance data of the context. The conjuncts other than the two table
+laws are proved in `ResourceWitnessConjuncts` (`adm_of_tables`); the last conjunct, that the primes
+are a residue system, holds because the six fixture primes are distinct (`adm_crtUnits`).
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 40000
 
 namespace FormalRV.Audit.Gidney2025.ResourceWitnessAdmissible
 

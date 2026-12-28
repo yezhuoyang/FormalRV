@@ -4,8 +4,8 @@ import FormalRV.Compile.Passes.Toffoli.ToffoliSound
 # L5: the call obligation and the data wiring
 
 `CallsOK`: the call algebras implement every summarised gadget at every call whose rank lies below a
-bound. `dataWiring`: the wiring before any preparation, which is the identity when there are no source
-ports (`dataWiring_full`). The main theorem over a family table is `LayoutMainM.lays_simK`.
+bound. `dataWiring`: the wiring before any preparation, which is the identity when there are no
+source ports (`dataWiring_full`). The main theorem over a family table is `LayoutMainM.lays_simK`.
 -/
 
 set_option autoImplicit false
@@ -18,8 +18,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords vLeaf vFrame FusedGate Trio
-  vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords vLeaf vFrame
+  FusedGate Trio vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
 open FormalRV.Compile.CanonicalSourceExecution (Word product)

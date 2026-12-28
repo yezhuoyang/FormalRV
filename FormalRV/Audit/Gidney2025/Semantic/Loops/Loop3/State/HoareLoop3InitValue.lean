@@ -3,15 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Init
 /-!
 # Initial modular power from the first gLoop3 lookup
 
-The first executed lookup initializes the intended modular power, by its parsed source table clause and the
-existing coherent lookup implementation. The prime and generator are the context's tables (`T.At c`). `actual`
-and `intended` are the looked-up and intended values, `tableLaw` is the table clause, and `source_table_law`
-and `table_agreement` read it from the source and show the two values agree.
+The first executed lookup initializes the intended modular power, by its parsed source table clause
+and the existing coherent lookup implementation. The prime and generator are the context's tables
+(`T.At c`). `actual` and `intended` are the looked-up and intended values, `tableLaw` is the table
+clause, and `source_table_law` and `table_agreement` read it from the source and show the two values
+agree.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3InitValue
 
@@ -56,7 +55,7 @@ theorem table_agreement (F : Nat) (c : Ctx) (v : String → Nat)
   let cc := c.withVar "addr" (addr : ℂ)
   have vv (f : Nat) (s : String) (hne : s ≠ "addr") :
       SExpr.evalF gDefs f cc (.var s) = (v s : ℂ) := by
-    simpa [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using! hv s
+    simpa [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using hv s
   have va (f : Nat) : SExpr.evalF gDefs f cc (.var "addr") = (addr : ℂ) := by
     simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   have vn (f : Nat) := evalF_mul_nat gDefs f cc _ _ 2 (v "w3")

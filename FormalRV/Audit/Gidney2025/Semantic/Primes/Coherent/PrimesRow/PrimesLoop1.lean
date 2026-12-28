@@ -3,16 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesReq2
 /-!
 # Bookkeeping of the prime loop
 
-This module sets up the prime loop's bookkeeping: the row's fuel `pFuel` (every prime's unit fuel), the
-residue `pre` accumulated by the first `k` primes, the loop label `glab` after `k` primes (every record
-clean, the accumulator word reduced modulo `trunc`), each prime's master label `labU` in the caller's names,
-the records `Bk` forgotten by the first `k` primes, and the ordering facts of the row's `requires` (`PGeo`,
-derived by `p_geo`).
+This module sets up the prime loop's bookkeeping: the row's fuel `pFuel` (every prime's unit fuel),
+the residue `pre` accumulated by the first `k` primes, the loop label `glab` after `k` primes (every
+record clean, the accumulator word reduced modulo `trunc`), each prime's master label `labU` in the
+caller's names, the records `Bk` forgotten by the first `k` primes, and the ordering facts of the
+row's `requires` (`PGeo`, derived by `p_geo`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.PrimesFramed
 
@@ -110,7 +108,8 @@ theorem oneLab_vk (u : String → Nat) (k : Nat) (hk : k ≤ u "P") (z y d e : N
 
 /-- the loop label after `k` primes: every record clean, the accumulator word reduced modulo
 `trunc` -/
-noncomputable def glab (TB : Tables) (u : String → Nat) (k : Nat) (x : Nat × Nat × Nat) : Nat → Bool :=
+noncomputable def glab (TB : Tables) (u : String → Nat) (k : Nat) (x : Nat × Nat × Nat) :
+    Nat → Bool :=
   labU u (u "cb") (u "recBase") x.1 x.2.1 (dAf TB (vk u k) x.2.1)
     ((x.2.2 + pre TB u k x.2.1) % u "trunc")
 
@@ -183,9 +182,11 @@ theorem p_geo (FL : Nat) (hFL : 1 ≤ FL) (c : Ctx) (u : String → Nat)
   have p25 : u "expBase" + u "m" ≤ u "dlogBase" := le_of_holds _ _ _ _ _ _ _
     (evalF_add_nat _ _ _ _ _ _ _ (VC "expBase") (VC "m")) (VC "dlogBase") (holds_conj _ _ _ 25 _ hr)
   have p26 : u "dlogBase" + 3 * (u "D" + 2) ≤ u "accBase" := le_of_holds _ _ _ _ _ _ _
-    (evalF_add_nat _ _ _ _ _ _ _ (VC "dlogBase") (M3 "D" 2)) (VC "accBase") (holds_conj _ _ _ 26 _ hr)
+    (evalF_add_nat _ _ _ _ _ _ _ (VC "dlogBase") (M3 "D" 2)) (VC "accBase")
+    (holds_conj _ _ _ 26 _ hr)
   have p27 : u "accBase" + 3 * (u "f" + 2) ≤ u "resBase" := le_of_holds _ _ _ _ _ _ _
-    (evalF_add_nat _ _ _ _ _ _ _ (VC "accBase") (M3 "f" 2)) (VC "resBase") (holds_conj _ _ _ 27 _ hr)
+    (evalF_add_nat _ _ _ _ _ _ _ (VC "accBase") (M3 "f" 2)) (VC "resBase")
+    (holds_conj _ _ _ 27 _ hr)
   have p28 : u "resBase" + 3 * (u "ell" + 2) ≤ u "helpBase" := le_of_holds _ _ _ _ _ _ _
     (evalF_add_nat _ _ _ _ _ _ _ (VC "resBase") (M3 "ell" 2)) (VC "helpBase")
     (holds_conj _ _ _ 28 _ hr)

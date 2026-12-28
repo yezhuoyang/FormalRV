@@ -23,7 +23,8 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv NExpr)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext VGadget vLeafL veval vevalBody
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext VGadget vLeafL veval vevalBody
   PLayout PFam
   VCallAlgebra rvDatabase Visible vbinders vcalls vfv VClosed vbelow find_name staticCtx
   static_visible get_append_key get_append_notKey)
@@ -108,7 +109,8 @@ theorem enter_eq (env : Env) (qg : Gadget) (fams : List String) (params : List S
         · exact hrest f hf)
     rw [hfs, hmap, List.zip_append (by simp [baseNames, hlen]), List.filterMap_append,
       List.zip_append (by simp [hlen]), List.filterMap_append,
-      filterMap_idx_zip params _ (by simp [hlen]), filterMap_idx_zip baseNames _ (by simp [baseNames]),
+      filterMap_idx_zip params _ (by simp [hlen]), filterMap_idx_zip baseNames _
+        (by simp [baseNames]),
       hz]
     simp [baseNames]
   rw [hsc]
@@ -181,7 +183,7 @@ theorem callee_get (params : List String) (args : List IdxExpr) (δ : IdxExpr) (
       get_bases_other x (hG x hp).1 hxd, hglob]
     simp only [callSubst, List.find?_append, find_zip_none _ params args hxp, Option.none_or,
       List.find?_cons, List.find?_nil]
-    have hb : (rvDatabase == x) = false := by simpa using! fun hq ↦ hxd hq.symm
+    have hb : (rvDatabase == x) = false := by simpa using fun hq ↦ hxd hq.symm
     simp only [hb]
     have hq := qenv_global hA hvis hG hp
     rw [hglob] at hq
@@ -213,7 +215,7 @@ theorem callee_eval_bind (params : List String) (args : List IdxExpr) (δ : IdxE
   by_cases hxy : x = y
   · subst hxy
     have hnone : (callSubst params args δ).find? (fun p ↦ p.1 == x) = none :=
-      List.find?_eq_none.mpr (fun p hp h ↦ (hσ p hp).1 (by simpa using! h))
+      List.find?_eq_none.mpr (fun p hp h ↦ (hσ p hp).1 (by simpa using h))
     rw [hnone, ite_eq_left rfl, Symbolic.ScalarEnv.get_cons, ite_eq_left rfl]
   · rw [ite_eq_right hxy, callee_get hA hvis hglob hG params args δ c hlen hbase hGp
       (he y hy (Ne.symm hxy))]
@@ -276,7 +278,8 @@ theorem agrees_callee (vg : VGadget) (args : List IdxExpr) (δ : IdxExpr) (c : C
       simp only [List.cons_append, Symbolic.ScalarEnv.get_cons, ite_true, hA.eval hδ]
     · have hnk' : x ∉ (vg.params.zip (args.map vctx.eval)).map Prod.fst := by
         rw [← hmap, hkeys]; exact hp
-      rw [get_bases_other x hx hd, Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hd), get_append_notKey _ _ _ hnk']
+      rw [get_bases_other x hx hd, Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hd),
+        get_append_notKey _ _ _ hnk']
 
 end callee
 
@@ -402,7 +405,7 @@ theorem rel_afterCall (E : Encoding M N dc lw k) {vctx : VContext} {env : Env}
     | mask sl =>
         have hmem : ∀ x ∈ (PEntry.mask sl).freeVars, x ∈ sg.finish.freeVars := fun x hx ↦
           hports x (List.mem_flatMap.mpr ⟨_, he, hx⟩)
-        exact (hevalE _ (fun x hx ↦ hmem x (by simpa [PEntry.freeVars] using! hx))).symm
+        exact (hevalE _ (fun x hx ↦ hmem x (by simpa [PEntry.freeVars] using hx))).symm
   have hlogc : ce.frame.logical + ce.eval sg.finish.cur.logical =
       env.frame.logical + env.eval (Γ.afterCall sg args δ).cur.logical := by
     rw [hevalE _ (fun x hx ↦ by simp [LState.freeVars, Cursors.freeVars, hx])]
@@ -457,7 +460,8 @@ from zero cursors to its summary's state, under its own rank ceiling, into a pro
 gadget's body converts from, with the calling convention's formals and names that respect the
 globals each gadget's cone reads (`R`): no formal or loop binder of a gadget is a name its
 calls read.  The call rule orders the ranks. -/
-def GadgetsLaid (fams : List String) (πm : ProtocolM) (ck : String → Nat) (sums : String → Option GSum)
+def GadgetsLaid (fams : List String) (πm : ProtocolM) (ck : String → Nat)
+    (sums : String → Option GSum)
     (R : String → List String) (vgs : List VGadget) (qgs : List Gadget) : Prop :=
   ∀ g sg, sums g = some sg → ∃ vg qg, vgs.find? (fun h ↦ h.name == g) = some vg ∧
     qgs.find? (fun h ↦ h.gname == g) = some qg ∧ vg.params = sg.params ∧
@@ -648,7 +652,8 @@ theorem run_sound (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
   rw [veval_eq, run_eq]
   exact layout_sound E _ _ R P _ _ _ hM hchecks hR hk
     (callsOK_fuel hM hchecks hR hk E hlaid hclosed hRg n)
-    (selfCallsOK_of_callsOK E hlaid hRg (callsOK_fuel hM hchecks hR hk E hlaid hclosed hRg n)) h vctx env hA hvis hglob hbind hok
+    (selfCallsOK_of_callsOK E hlaid hRg (callsOK_fuel hM hchecks hR hk E hlaid hclosed hRg n)) h
+      vctx env hA hvis hglob hbind hok
     hq hfan (fun _ h ↦ absurd h List.not_mem_nil) hC s t hr
 
 end FormalRV.Compile.Passes.LayoutM

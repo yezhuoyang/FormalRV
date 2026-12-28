@@ -9,8 +9,6 @@ open CallLoopFixture (source target)
 open FormalRV.QEC.Parametric (IdxExpr)
 
 set_option Elab.async false
-set_option maxRecDepth 30000
-set_option maxHeartbeats 4000000
 
 -- Read the native artifact directly; no alternate compiler receipt is needed for these checks.
 private def emittedBody : FormalRV.QParamQEC.Syntax.Prog :=

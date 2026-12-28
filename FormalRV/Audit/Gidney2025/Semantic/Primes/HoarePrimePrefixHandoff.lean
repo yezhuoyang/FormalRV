@@ -5,16 +5,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Bindings.HoareSourceFields
 /-!
 # Data handoffs between consecutive prime-step rows
 
-This module connects the data labels of consecutive parsed prime-step rows. The finite coherent family and
-its amplitude collection remain those of `HoarePrimeCoherentInput`. `output_accumulator_eq_next_input` shows
-that the output accumulator is exactly the next row's input accumulator, both modulo `trunc`;
-`output_dlog_eq_next_input` does the same for the dlog register; and `all_step_data_handoffs` handles both
-handoffs of every executed prime at one common evaluator depth.
+This module connects the data labels of consecutive parsed prime-step rows. The finite coherent
+family and its amplitude collection remain those of `HoarePrimeCoherentInput`.
+`output_accumulator_eq_next_input` shows that the output accumulator is exactly the next row's input
+accumulator, both modulo `trunc`; `output_dlog_eq_next_input` does the same for the dlog register;
+and `all_step_data_handoffs` handles both handoffs of every executed prime at one common evaluator
+depth.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 800000
 
 namespace FormalRV.Audit.Gidney2025.HoarePrimePrefixHandoff
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning

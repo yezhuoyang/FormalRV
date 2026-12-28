@@ -17,7 +17,8 @@ import FormalRV.Descent.Passes.CczLeaf.CliffordT
 
 The remaining hypotheses are the row's own (`requires`, the context and the tables) and the
 machine's layout: a data region covering the program's declared registers
-(`ctrl + 1 + recSlots ≤ D`), then the ancilla, record and measurement regions below `dim`.  The conclusion has two parts:
+(`ctrl + 1 + recSlots ≤ D`), then the ancilla, record and measurement regions below `dim`.  The
+conclusion has two parts:
 
 * the artifact's footprint (the ancilla sites and records it uses at the point) is computed, at
   some fuel;
@@ -29,7 +30,6 @@ machine's layout: a data region covering the program's declared registers
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation
 

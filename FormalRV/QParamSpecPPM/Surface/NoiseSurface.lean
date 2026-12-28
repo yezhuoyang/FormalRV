@@ -37,13 +37,14 @@ before it, runs its ideal step with probability at least `1 - q`, `q` its rate, 
 channel; with `Λ` at least `Σ q/(1 - q)` over the run's locations, the row's outcome `Pr[ P ] ≥ b`
 (`b` the source bound less the synthesis error) holds as `Pr[ P ] ≥ exp(-Λ) * (b)`, and the expected
 number of runs up to the first one that meets `P` is at most `1 / (exp(-Λ) * (b))`.  Their
-semantics is `FormalRV/Descent/Passes/Noise/LocatedStochastic.lean` (`FaultAs`, `fault_event_ge`) and
-`Shor/OrderFinding/RepeatedRuns.lean` (`expected_shots_le`); each paper's `StochasticSuccess`
+semantics is `FormalRV/Descent/Passes/Noise/LocatedStochastic.lean` (`FaultAs`, `fault_event_ge`)
+and `Shor/OrderFinding/RepeatedRuns.lean` (`expected_shots_le`); each paper's `StochasticSuccess`
 module proves them of its artifact.
 
-The semantics is `FormalRV/Descent/Passes/Noise/LocatedNoise.lean` (`LocRates`, `LocNoise`, `LocatedAs`); the counts' soundness
-is `FormalRV/Descent/Passes/Noise/NoiseRender.lean`.  This module is the reader: `noiseOf` parses the block, and
-`qppm_noise_def` makes the parse of an artifact's block a Lean constant.
+The semantics is `FormalRV/Descent/Passes/Noise/LocatedNoise.lean` (`LocRates`, `LocNoise`,
+`LocatedAs`); the counts' soundness is `FormalRV/Descent/Passes/Noise/NoiseRender.lean`.  This
+module is the reader: `noiseOf` parses the block, and `qppm_noise_def` makes the parse of an
+artifact's block a Lean constant.
 -/
 
 set_option autoImplicit false

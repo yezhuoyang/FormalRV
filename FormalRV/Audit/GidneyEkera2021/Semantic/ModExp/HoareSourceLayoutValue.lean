@@ -6,17 +6,15 @@ import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareSourceLayoutValue
 # Source workspace expressions and their values
 
 This module states the source-owned workspace expressions and their numeric values, as ordinary
-expression-evaluator lemmas independent of any quantum cell channel: the define table `definitions`, the
-widths `registerWidth` and `windowWidth`, and the zone stride (`zoneStrideBody`, `zone_definitions`,
-`zone_stride_value`).
+expression-evaluator lemmas independent of any quantum cell channel: the define table `definitions`,
+the widths `registerWidth` and `windowWidth`, and the zone stride (`zoneStrideBody`,
+`zone_definitions`, `zone_stride_value`).
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareSourceLayoutValue`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareSourceLayoutValue
 

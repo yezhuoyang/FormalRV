@@ -57,7 +57,8 @@ def callBody (env : VarEnv) (d : GadgetDef) (args : List GExpr) (m : MapExpr) : 
   let body := d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env ae))))
   if m.isId then some body else Circ.place (m.freeze env ae) body
 
-theorem shapeB_substE : ∀ (c : Circ) (σ : List (String × GExpr)), shapeB (c.substE σ) = shapeB c := by
+theorem shapeB_substE : ∀ (c : Circ) (σ : List (String × GExpr)), shapeB (c.substE σ) =
+    shapeB c := by
   intro c
   induction c with
   | call n args m => intro σ; cases m <;> rfl
@@ -90,7 +91,7 @@ theorem shapeB_place : ∀ (c : Circ) (e : GExpr) (c' : Circ), shapeB c = true �
       | gen x =>
           simp [Circ.place, MapExpr.comp, MapExpr.apply] at h
           subst h
-          simpa [shapeB] using! hs
+          simpa [shapeB] using hs
       | table es => exact absurd hs (by simp [shapeB])
   | ctrl q b ih =>
       intro e c' hs h
@@ -158,8 +159,8 @@ theorem shapeB_callBody {env : VarEnv} {d : GadgetDef} {args : List GExpr} {m : 
 /-! ## Expressions read only what they mention -/
 
 theorem eval_congr_mentions (ae : ArrEnv) (env₁ env₂ : VarEnv) :
-    ∀ (e : GExpr), (∀ x, mentions x e = true → FormalRV.Symbolic.ScalarEnv.get env₁ x = FormalRV.Symbolic.ScalarEnv.get env₂ x) →
-      e.eval env₁ ae = e.eval env₂ ae := by
+    ∀ (e : GExpr), (∀ x, mentions x e = true → FormalRV.Symbolic.ScalarEnv.get env₁ x =
+    FormalRV.Symbolic.ScalarEnv.get env₂ x) → e.eval env₁ ae = e.eval env₂ ae := by
   intro e
   induction e with
   | var s => intro h; exact h s (by simp [mentions])
@@ -177,8 +178,10 @@ theorem eval_congr_mentions (ae : ArrEnv) (env₁ env₂ : VarEnv) :
   | ifLt x y a b ihx ihy iha ihb =>
       intro h
       simp only [FormalRV.Symbolic.NExpr.eval]
-      rw [ihx (fun z hz ↦ h z (by simp [mentions, hz])), ihy (fun z hz ↦ h z (by simp [mentions, hz])),
-        iha (fun z hz ↦ h z (by simp [mentions, hz])), ihb (fun z hz ↦ h z (by simp [mentions, hz]))]
+      rw [ihx (fun z hz ↦ h z (by simp [mentions, hz])),
+        ihy (fun z hz ↦ h z (by simp [mentions, hz])),
+        iha (fun z hz ↦ h z (by simp [mentions, hz])),
+        ihb (fun z hz ↦ h z (by simp [mentions, hz]))]
   | tableMax n b ih =>
       intro h
       simp only [FormalRV.Symbolic.NExpr.eval]
@@ -186,7 +189,8 @@ theorem eval_congr_mentions (ae : ArrEnv) (env₁ env₂ : VarEnv) :
   | recBand lo hi st ihl ihh ihs =>
       intro h
       simp only [FormalRV.Symbolic.NExpr.eval]
-      rw [ihl (fun x hx ↦ h x (by simp [mentions, hx])), ihh (fun x hx ↦ h x (by simp [mentions, hx])),
+      rw [ihl (fun x hx ↦ h x (by simp [mentions, hx])),
+        ihh (fun x hx ↦ h x (by simp [mentions, hx])),
         ihs (fun x hx ↦ h x (by simp [mentions, hx]))]
 
 theorem pred_congr_mentions (ae : ArrEnv) (env₁ env₂ : VarEnv) (p : GPred)
@@ -292,11 +296,11 @@ theorem mem_freeVars_iff (x : String) : ∀ (e : GExpr) (bound : List String),
       · rw [ite_eq_left hb]
         simp only [List.not_mem_nil, false_iff, not_and, not_not]
         rintro rfl
-        simpa using! hb
+        simpa using hb
       · rw [ite_eq_right hb]
         simp only [List.mem_singleton]
         constructor
-        · rintro rfl; exact ⟨rfl, by simpa using! hb⟩
+        · rintro rfl; exact ⟨rfl, by simpa using hb⟩
         · rintro ⟨rfl, _⟩; rfl
   | lit n => intro bound; simp [FormalRV.Symbolic.NExpr.freeVars, mentions]
   | add a b iha ihb | sub a b iha ihb | mul a b iha ihb | div a b iha ihb | pow a b iha ihb
@@ -341,7 +345,8 @@ theorem freeze_eval (y : GExpr) (env env₂ : VarEnv) (w : Nat) :
   rw [eval_subst]
   have hL : List.map (fun p => (p.1, FormalRV.Symbolic.NExpr.eval ((idxVar, w) :: env₂) ae p.2))
       (List.filter (fun p => p.1 != idxVar) (List.map (fun v =>
-        (v, GExpr.lit (FormalRV.Symbolic.NExpr.eval env ae (GExpr.var v)))) (y.freeVars [idxVar]))) =
+        (v, GExpr.lit (FormalRV.Symbolic.NExpr.eval env ae (GExpr.var v))))
+          (y.freeVars [idxVar]))) =
       ((y.freeVars [idxVar]).filter (fun v => v != idxVar)).map
         (fun v => (v, (GExpr.var v).eval env ae)) := by
     simp only [List.filter_map, List.map_map]
@@ -356,7 +361,7 @@ theorem freeze_eval (y : GExpr) (env env₂ : VarEnv) (w : Nat) :
     simp
   · have hmem : x ∈ (y.freeVars [idxVar]).filter (fun v => v != idxVar) := by
       rw [List.mem_filter, mem_freeVars_iff]
-      exact ⟨⟨hx, by simpa using! hxi⟩, by simpa using! hxi⟩
+      exact ⟨⟨hx, by simpa using hxi⟩, by simpa using hxi⟩
     rw [ite_eq_left hmem]
     have hne : (idxVar == x) = false := beq_eq_false_iff_ne.mpr (Ne.symm hxi)
     simp [hne, FormalRV.Symbolic.NExpr.eval]
@@ -386,7 +391,8 @@ theorem place_id : ∀ (c : Circ), shapeB c = true → noEmbed c = true →
   | call n args m =>
       intro hs _
       cases m with
-      | gen x => simp [Circ.place, MapExpr.comp, MapExpr.apply, FormalRV.Symbolic.NExpr.subst, List.find?]
+      | gen x => simp [Circ.place, MapExpr.comp, MapExpr.apply, FormalRV.Symbolic.NExpr.subst,
+        List.find?]
       | table _ => simp [shapeB] at hs
   | ctrl q b ih =>
       intro hs _
@@ -408,7 +414,8 @@ theorem place_id : ∀ (c : Circ), shapeB c = true → noEmbed c = true →
   | forRangeH v lo hi b ih => intro hs he; simp only [Circ.place, ih hs he, Option.map_some]
   | forRangeDown v hi b ih => intro hs he; simp only [Circ.place, ih hs he, Option.map_some]
 
-theorem noEmbed_substE : ∀ (c : Circ) (σ : List (String × GExpr)), noEmbed (c.substE σ) = noEmbed c := by
+theorem noEmbed_substE : ∀ (c : Circ) (σ : List (String × GExpr)), noEmbed (c.substE σ) =
+    noEmbed c := by
   intro c
   induction c with
   | ctrl q b ih => intro σ; simp only [Circ.substE, noEmbed, ih]
@@ -438,7 +445,7 @@ theorem eval_idx_reorder {T : VarEnv} (hT : keysOK T) (D : VarEnv) (w : Nat) (x 
   by_cases hz : z = idxVar
   · subst hz
     have hn : T.find? (fun p => p.1 == idxVar) = none :=
-      List.find?_eq_none.mpr (fun p hp ↦ by simpa using! hT p hp)
+      List.find?_eq_none.mpr (fun p hp ↦ by simpa using hT p hp)
     simp [hn]
   · have hne : (idxVar == z) = false := beq_eq_false_iff_ne.mpr (Ne.symm hz)
     simp [hne]
@@ -485,9 +492,11 @@ theorem place_some (e : GExpr) : ∀ (c : Circ), shapeB c = true → noEmbed c =
       | _ => simp [shapeB] at hs
   | embed o b ih => intro _ he; simp [noEmbed] at he
   | cif r b ih =>
-      intro hs he; obtain ⟨b', hb'⟩ := ih hs he; exact ⟨_, by simp only [Circ.place, hb', Option.map_some]; rfl⟩
+      intro hs he; obtain ⟨b', hb'⟩ := ih hs he
+      exact ⟨_, by simp only [Circ.place, hb', Option.map_some]; rfl⟩
   | cifPar v k r q b ih =>
-      intro hs he; obtain ⟨b', hb'⟩ := ih hs he; exact ⟨_, by simp only [Circ.place, hb', Option.map_some]; rfl⟩
+      intro hs he; obtain ⟨b', hb'⟩ := ih hs he
+      exact ⟨_, by simp only [Circ.place, hb', Option.map_some]; rfl⟩
   | ite p a b iha ihb =>
       intro hs he
       simp only [shapeB, noEmbed, Bool.and_eq_true] at hs he
@@ -501,11 +510,14 @@ theorem place_some (e : GExpr) : ∀ (c : Circ), shapeB c = true → noEmbed c =
       obtain ⟨b', hb'⟩ := ihb hs.2 he.2
       exact ⟨_, by simp only [Circ.place, ha', hb']; rfl⟩
   | forRange v lo hi b ih =>
-      intro hs he; obtain ⟨b', hb'⟩ := ih hs he; exact ⟨_, by simp only [Circ.place, hb', Option.map_some]; rfl⟩
+      intro hs he; obtain ⟨b', hb'⟩ := ih hs he
+      exact ⟨_, by simp only [Circ.place, hb', Option.map_some]; rfl⟩
   | forRangeH v lo hi b ih =>
-      intro hs he; obtain ⟨b', hb'⟩ := ih hs he; exact ⟨_, by simp only [Circ.place, hb', Option.map_some]; rfl⟩
+      intro hs he; obtain ⟨b', hb'⟩ := ih hs he
+      exact ⟨_, by simp only [Circ.place, hb', Option.map_some]; rfl⟩
   | forRangeDown v hi b ih =>
-      intro hs he; obtain ⟨b', hb'⟩ := ih hs he; exact ⟨_, by simp only [Circ.place, hb', Option.map_some]; rfl⟩
+      intro hs he; obtain ⟨b', hb'⟩ := ih hs he
+      exact ⟨_, by simp only [Circ.place, hb', Option.map_some]; rfl⟩
 
 /-- The library conditions adequacy reads. -/
 structure LibOK (G : GadgetEnv) : Prop where
@@ -646,7 +658,8 @@ theorem at_forRangeDown {g : Nat} {v : String} {hi : GExpr} {b : Circ} :
     At G (g + 1) ae dim env off (.forRangeDown v hi b) C ↔
       ∃ X : Nat → BaseCom dim,
         (∀ k ∈ (List.range (hi.eval env ae)).reverse, At G g ae dim ((v, k) :: env) off b (X k)) ∧
-        C = (List.range (hi.eval env ae)).reverse.foldl (fun acc k ↦ Com.useq acc (X k)) Com.cskip := by
+        C = (List.range (hi.eval env ae)).reverse.foldl (fun acc k ↦ Com.useq acc (X k))
+        Com.cskip := by
   unfold At
   rw [elab_forRangeDown]
   exact At.foldl_iff (env := env) _ _
@@ -683,11 +696,12 @@ theorem atFrom_forRangeDown {f : Nat} {v : String} {hi : GExpr} {b : Circ}
     (h : AtFrom G ae dim (f + 1) env off (.forRangeDown v hi b) C) :
     ∃ X : Nat → BaseCom dim,
       (∀ k < hi.eval env ae, AtFrom G ae dim f ((v, k) :: env) off b (X k)) ∧
-      C = (List.range (hi.eval env ae)).reverse.foldl (fun acc k ↦ Com.useq acc (X k)) Com.cskip := by
+      C = (List.range (hi.eval env ae)).reverse.foldl (fun acc k ↦ Com.useq acc (X k))
+      Com.cskip := by
   obtain ⟨X, -, rfl⟩ := at_forRangeDown.mp (h (f + 1) le_rfl)
   refine ⟨X, fun k hk g hg ↦ ?_, rfl⟩
   obtain ⟨X', hX', he⟩ := at_forRangeDown.mp (h (g + 1) (by omega))
-  have hk' : k ∈ (List.range (hi.eval env ae)).reverse := by simpa using! hk
+  have hk' : k ∈ (List.range (hi.eval env ae)).reverse := by simpa using hk
   rw [(foldl_useq_inj _ X X' _ _ he).2 k hk']
   exact hX' k hk'
 
@@ -765,7 +779,8 @@ theorem leaf_elab : ∀ (L : Circ), isLeaf L = true → ∀ (g : Nat) (r : VarEn
   | .ctrl _ (.Rz _ _), _, g, r => by simp [elabAt, Circ.instantiate, Circ.toBaseCom, nexpr_eval]
 
 theorem atFrom_leaf {f : Nat} {L : Circ} (hL : isLeaf L = true)
-    (h : AtFrom G ae dim f env off L C) : (elabAt G ae 2 env L).toBaseCom ae dim [] off = some C := by
+    (h : AtFrom G ae dim f env off L C) : (elabAt G ae 2 env L).toBaseCom ae dim [] off =
+    some C := by
   rw [← leaf_elab L hL f []]
   exact h (f + 2) (by omega) []
 

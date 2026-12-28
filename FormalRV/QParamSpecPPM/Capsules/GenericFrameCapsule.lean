@@ -4,10 +4,11 @@ import FormalRV.QParamSpecPPM.Capsules.BuiltinRotationCapsules
 /-!
 # Generic data-Pauli frame capsules
 
-This module gives generic data-Pauli frame capsules and the shared arbitrary-angle rotation dictionary.
-Every frame is interpreted by the production frame circuit, and no residual data correction is included
-in its resource map, which is the identity. The main results are `idealRotation_data`,
-`frameMatrix_offset`, `depth_one_channel`, `depth_one` and `depth_one_allocated`.
+This module gives generic data-Pauli frame capsules and the shared arbitrary-angle rotation
+dictionary. Every frame is interpreted by the production frame circuit, and no residual data
+correction is included in its resource map, which is the identity. The main results are
+`idealRotation_data`, `frameMatrix_offset`, `depth_one_channel`, `depth_one` and
+`depth_one_allocated`.
 -/
 
 set_option autoImplicit false

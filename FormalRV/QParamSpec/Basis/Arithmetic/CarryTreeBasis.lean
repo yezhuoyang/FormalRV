@@ -3,12 +3,12 @@ import FormalRV.QParamSpec.Basis.Rail
 /-!
 # The propagate-generate monoid of carry-lookahead addition
 
-This module defines the block summaries `pSpan` (the block propagates) and `gSpan` (the block generates a
-carry out) and proves that blocks compose (`pSpan_split`, `gSpan_split`), the one law behind every level
-of a Brent-Kung carry tree. `pSpan_P_step`, `gSpan_G_step` and `gSpan_C_step` are the three steps the
-circuit takes, `cPG` is the carry word, and `cPG_eq_carryAtB` shows that it is the ripple carry
-`carryAtB`. The last section shows that the carry is unchanged by complementing the sum
-(`carryAtB_congr_of_compl_sum`), the arithmetic of Draper's in-place trick.
+This module defines the block summaries `pSpan` (the block propagates) and `gSpan` (the block
+generates a carry out) and proves that blocks compose (`pSpan_split`, `gSpan_split`), the one law
+behind every level of a Brent-Kung carry tree. `pSpan_P_step`, `gSpan_G_step` and `gSpan_C_step` are
+the three steps the circuit takes, `cPG` is the carry word, and `cPG_eq_carryAtB` shows that it is
+the ripple carry `carryAtB`. The last section shows that the carry is unchanged by complementing the
+sum (`carryAtB_congr_of_compl_sum`), the arithmetic of Draper's in-place trick.
 
 ## Notation
 

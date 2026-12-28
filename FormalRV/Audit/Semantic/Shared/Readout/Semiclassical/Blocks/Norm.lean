@@ -17,7 +17,6 @@ has the norm of the initial state: it is a state, whatever the windows compute.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
@@ -71,7 +70,8 @@ theorem blkVec_fold (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (a r : Nat) 
   refine Finset.sum_congr rfl fun z hz ↦ ?_
   rw [Finset.sum_ite_eq (Finset.range (2 ^ dim)) (blkWord xw wE R0 nE 0 0 z)
       (fun c ↦ u z • word dim (blkWord xw wE R0 nE a r c)),
-    ite_eq_left (Finset.mem_range.mpr (blkWord_lt hx hfit 0 0 (Finset.mem_range.mp hz))), blkWord_idem]
+    ite_eq_left (Finset.mem_range.mpr (blkWord_lt hx hfit 0 0 (Finset.mem_range.mp hz))),
+      blkWord_idem]
 
 /-- The mass of an amplitude function: the squared norm of its folded amplitudes. -/
 noncomputable def blkMass (dim xw wE R0 nE : Nat) (u : Nat → ℂ) : ℝ :=

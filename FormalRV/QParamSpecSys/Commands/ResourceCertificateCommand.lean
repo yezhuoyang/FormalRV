@@ -20,11 +20,11 @@ import FormalRV.QParamSpecSys.Certificate.VerifiedResourceReindex
 /-!
 # Resource certificate commands for witnessed system files
 
-This module defines the commands `sys_certify_resources` and `sys_certify_scheduled_resources`, which
-produce resource proofs for a finite, explicitly witnessed system file. The command reads the actual file
-and fills the certificate records. Every admission condition and both reflected-data equations are
-kernel checked. It neither supplies missing parameters nor changes the machine, schedule, program budget
-or unsupported-operation boundary.
+This module defines the commands `sys_certify_resources` and `sys_certify_scheduled_resources`,
+which produce resource proofs for a finite, explicitly witnessed system file. The command reads the
+actual file and fills the certificate records. Every admission condition and both reflected-data
+equations are kernel checked. It neither supplies missing parameters nor changes the machine,
+schedule, program budget or unsupported-operation boundary.
 
 ## Use
 
@@ -156,7 +156,8 @@ private def elaborateCertificate (path : TSyntax `str)
         elabCommand (← `(#verify_clean $localFields))
         elabCommand (← `(def $specFields :=
           ParametricResourceSpec.evaluate ($program).env $expressions))
-      elabCommand (← `(def $timing := (HeaderTiming.read ($program).header).get (by decide +kernel)))
+      elabCommand (← `(def $timing := (HeaderTiming.read ($program).header).get
+        (by decide +kernel)))
       elabCommand (← `(def $supply :=
         (MachineContract.supplyOf $machineFields).toOption.get (by decide +kernel)))
       elabCommand (← `(def $budget := (readBudget $specFields).get (by decide +kernel)))
@@ -200,7 +201,8 @@ private def elaborateCertificate (path : TSyntax `str)
         elabCommand (← `(#verify_clean $sourceServices))
     if phase == 0 || phase == 4 then
       elabCommand (← `(sys_trace $raw :=
-        Materialize.materialize $traversalFuel ($program).witness ($program).gadgets ($program).body))
+        Materialize.materialize $traversalFuel ($program).witness ($program).gadgets
+          ($program).body))
       if reorderEvents then
         elabCommand (← `(sys_order $ordering := ((List.finRange ($raw).length).mergeSort
           (fun i j ↦ decide
@@ -217,8 +219,8 @@ private def elaborateCertificate (path : TSyntax `str)
         elabCommand (← `(sys_ledger $ledger := Lifetimes.run $timing ($program).env $ops
           (Lifetimes.initial (dataInputs (($totals).data.eval ($program).env)))))
       elabCommand (← `(theorem $materialized :
-        Materialize.materialize $traversalFuel ($program).witness ($program).gadgets ($program).body =
-          some $raw :=
+        Materialize.materialize $traversalFuel ($program).witness ($program).gadgets
+        ($program).body = some $raw :=
           by decide +kernel))
     if phase == 0 || phase == 5 then
       if primitiveParts then
@@ -284,7 +286,7 @@ private def elaborateCertificate (path : TSyntax `str)
       if reorderEvents then
         elabCommand (← `(theorem $executedSSA :
             WholeTraceSSA.check ($program).env $ops = true := by
-          simpa only [← $selected] using!
+          simpa only [← $selected] using
             (WholeTraceSSA.reordered_checked ($schedule).ops_perm.symm $ssaChecked)))
       else
         elabCommand (← `(theorem $executedSSA :

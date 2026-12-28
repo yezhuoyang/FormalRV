@@ -4,16 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareVent
 /-!
 # Loop-3 pair reading of the full-register vent row
 
-This module reads the full-register `ventCorrectAt` row, `∀ mr ∀α`, through the coherent loop-3 pair's
-parse: `Σ z α(z) (|z⟩_q[0,dim) ⊗ |mr⟩ on the records)` becomes the same family with the amplitudes
-multiplied by `ventSignM(width, mr, tgtBase, tgtStride, z)`. `HoareUnloop3Coherent` parses the same
-source as `SemanticProof.gVentReq` and `ResourceProof.gDefs` (`defs_eq`, `vent_eq`), so each statement
-here, `blockAt` and `block` among them, is the production row `HoareVent.blockAt` read through that parse.
+This module reads the full-register `ventCorrectAt` row, `∀ mr ∀α`, through the coherent loop-3
+pair's parse: `Σ z α(z) (|z⟩_q[0,dim) ⊗ |mr⟩ on the records)` becomes the same family with the
+amplitudes multiplied by `ventSignM(width, mr, tgtBase, tgtStride, z)`. `HoareUnloop3Coherent`
+parses the same source as `SemanticProof.gVentReq` and `ResourceProof.gDefs` (`defs_eq`, `vent_eq`),
+so each statement here, `blockAt` and `block` among them, is the production row `HoareVent.blockAt`
+read through that parse.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.HoareVentFull
 

@@ -3,40 +3,41 @@ import FormalRV.Examples.Lookup.SegCohStride
 /-!
 # `unaryQROMSegCoh` and `unaryQROMCoh` rows at free table offsets
 
-This module proves the `unaryQROMSegCoh` and `unaryQROMCoh` rows of `Lookup.prog` at arbitrary table offsets
-`base` and `tOff` together with an arbitrary positive `posStride` (`segcoh_rows_at_arbitrary_offsets`, and
-`segcoh_rows_at_arbitrary_offsets_exists` with the channel's existence discharged); the `lookup` row is left
-to `SegCohStride` because it reads `base = tOff = 0` off the caller's `Ctx`. It evaluates the `posAt` and
-`posSeg` `define` calls of the `requires` column and proves that both blocks' whole `requires` hold at a
-witness point `cFO` with `W = 3` (`seg_requires_holds_at_the_free_offset_point`,
-`coh_requires_holds_at_the_free_offset_point`), whereas the non-zero-offset witnesses of `SegCohGenLayout`
-and `SegCohStride` violate the table clause (`the_shipped_nonzero_offset_witnesses_break_the_table_clause`).
-The rows are instantiated at `cFO`, with `base = 2`, `tOff = 3`, `posStride = 3` and the non-constant table
-`tvNC` (`segcoh_rows_at_the_free_offset_point`), and its elaboration differs from the zero-offset and
+This module proves the `unaryQROMSegCoh` and `unaryQROMCoh` rows of `Lookup.prog` at arbitrary table
+offsets `base` and `tOff` together with an arbitrary positive `posStride`
+(`segcoh_rows_at_arbitrary_offsets`, and `segcoh_rows_at_arbitrary_offsets_exists` with the
+channel's existence discharged); the `lookup` row is left to `SegCohStride` because it reads
+`base = tOff = 0` off the caller's `Ctx`. It evaluates the `posAt` and `posSeg` `define` calls of
+the `requires` column and proves that both blocks' whole `requires` hold at a witness point `cFO`
+with `W = 3` (`seg_requires_holds_at_the_free_offset_point`,
+`coh_requires_holds_at_the_free_offset_point`), whereas the non-zero-offset witnesses of
+`SegCohGenLayout` and `SegCohStride` violate the table clause
+(`the_shipped_nonzero_offset_witnesses_break_the_table_clause`). The rows are instantiated at `cFO`,
+with `base = 2`, `tOff = 3`, `posStride = 3` and the non-constant table `tvNC`
+(`segcoh_rows_at_the_free_offset_point`), and its elaboration differs from the zero-offset and
 unit-stride ones (`the_free_offset_elaboration_is_neither_shipped_one`).
 
 ## Proof structure
 
-§1 needs no new mathematics: `StrideAssembly.lkSeg_row_at_an_arbitrary_stride` already keeps `base` and
-`tOff` free (the table index is `T[tOff + base + k]` throughout), and
-`SegToCoh.lkCoh_row_of_lkSeg_row_generic`, generic in the caller's `Ctx`, lifts the segment row to the
-coherent one. §2 discharges the `= some C` premise with `segChanG_is_the_lowering_at_generic`, which has no
-hypothesis. §3 evaluates the `posAt` and `posSeg` calls, §4 proves all thirteen `requires` conjuncts of the
-segment block and all ten of the coherent block at `cFO` under the blocks' own binder prefixes, §5
-instantiates the rows there, and §6 shows the point and its elaboration are new.
+§1 needs no new mathematics: `StrideAssembly.lkSeg_row_at_an_arbitrary_stride` already keeps `base`
+and `tOff` free (the table index is `T[tOff + base + k]` throughout), and
+`SegToCoh.lkCoh_row_of_lkSeg_row_generic`, generic in the caller's `Ctx`, lifts the segment row to
+the coherent one. §2 discharges the `= some C` premise with `segChanG_is_the_lowering_at_generic`,
+which has no hypothesis. §3 evaluates the `posAt` and `posSeg` calls, §4 proves all thirteen
+`requires` conjuncts of the segment block and all ten of the coherent block at `cFO` under the
+blocks' own binder prefixes, §5 instantiates the rows there, and §6 shows the point and its
+elaboration are new.
 
-§4 matters because `specTriple` never consumes `requires` (`SpecBlock.pre` is a separate column): a row
-proved at a point its block's `requires` excludes is true but says nothing about any run of the block. The
-earlier witnesses at `base = tOff = 3`, `W = 2` are such points, since `T[6] = 7` and `T[7] = 8` exceed
-`2^W = 4`; this file's witness therefore uses `W = 3`.
+§4 matters because `specTriple` never consumes `requires` (`SpecBlock.pre` is a separate column): a
+row proved at a point its block's `requires` excludes is true but says nothing about any run of the
+block. The earlier witnesses at `base = tOff = 3`, `W = 2` are such points, since `T[6] = 7` and
+`T[7] = 8` exceed `2^W = 4`; this file's witness therefore uses `W = 3`.
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 800000
 
 namespace FormalRV.Examples.Lookup.FreeOffsets
 
@@ -48,7 +49,8 @@ open FormalRV.Examples.Lookup.SegCohSpecSide (bandOf)
 open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohAssemble
 open FormalRV.Examples.Lookup.StrideAssembly
-open FormalRV.QParamSpec.BasisRail (strideWires valN_var valN_pow valN_toN valN_sub valN_mod holds_le holds_lt holds_eq holds_ne)
+open FormalRV.QParamSpec.BasisRail
+  (strideWires valN_var valN_pow valN_toN valN_sub valN_mod holds_le holds_lt holds_eq holds_ne)
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParam
@@ -213,7 +215,8 @@ theorem seg_requires_holds_at_the_free_offset_point : SpecBlock.pre lkSegReq lkD
   · exact holds_le lkDefs 64 _ _ _ 1 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
   · -- The table clause, at the shifted window: `T[tOff + base + k] = T[5 + k] = k + 6 < 8`.
     intro k hk
-    rw [valN_toN (valN_pow lkDefs 64 _ _ _ 2 1 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))] at hk
+    rw [valN_toN (valN_pow lkDefs 64 _ _ _ 2 1 (evalF_lit_any _ _ _ _)
+      (valN_var _ _ _ _ _ rfl))] at hk
     refine holds_lt lkDefs 64 _ _ _ ((5 + k) + 1) 8 ?_ ?_ (by omega)
     · rw [valN_idx lkDefs 64 _ "T" _ (5 + k)
         (evalF_add_nat lkDefs 64 _ _ _ 5 k
@@ -273,7 +276,8 @@ theorem coh_requires_holds_at_the_free_offset_point : SpecBlock.pre lkCohReq lkD
   · exact holds_le lkDefs 64 _ _ _ 1 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
   · exact holds_le lkDefs 64 _ _ _ 1 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
   · intro k hk
-    rw [valN_toN (valN_pow lkDefs 64 _ _ _ 2 1 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))] at hk
+    rw [valN_toN (valN_pow lkDefs 64 _ _ _ 2 1 (evalF_lit_any _ _ _ _)
+    (valN_var _ _ _ _ _ rfl))] at hk
     refine holds_lt lkDefs 64 _ _ _ ((5 + k) + 1) 8 ?_ ?_ (by omega)
     · rw [valN_idx lkDefs 64 _ "T" _ (5 + k)
         (evalF_add_nat lkDefs 64 _ _ _ 5 k

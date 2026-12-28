@@ -7,9 +7,9 @@ import FormalRV.Compile.Target.TargetFuel
 # Fuel independence of the `FileQuantum` certificate
 
 This module proves fuel independence at the common whole-file quantum certificate boundary for
-`FileQuantum.Certificate`: sufficient budgets are supplied by the accepted receipt itself, including all
-retained runtime branches (`source_stable`, `target_stable`, `correct`). `CertifiedFuel` proves the same for
-`DynamicFileQuantum.Certificate`.
+`FileQuantum.Certificate`: sufficient budgets are supplied by the accepted receipt itself, including
+all retained runtime branches (`source_stable`, `target_stable`, `correct`). `CertifiedFuel` proves
+the same for `DynamicFileQuantum.Certificate`.
 -/
 
 namespace FormalRV.Compile.FileFuel

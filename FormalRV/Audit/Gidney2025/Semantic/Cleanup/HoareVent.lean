@@ -7,17 +7,16 @@ import FormalRV.QParamSpec.QParam.QParamCtxCongr
 # Coherent vent source contract
 
 This module proves the actual vent source contract, `∀ mr ∀α`: the full-register family
-`Σ z α(z) (|z⟩_q[0,dim) ⊗ |mr⟩ on the records)` becomes the same family with every amplitude multiplied
-by `ventSignM(width, mr, tgtBase, tgtStride, z)`. The records are a definite word, so the measured
-`when c[..]: Z(..)` chain keeps every cross term (`kappa_product`); the channel proof consumes the
-maintained off-diagonal vent theorem `pair`. `geometry_of_requires` takes all layout facts from the parsed
-requires column, `sign_parsed` evaluates the parsed sign, `blockAt` and `block` prove the row, and
-`parsed_bound_call_correct` applies it to the parsed gadget. Only the gadget's own gates are read.
+`Σ z α(z) (|z⟩_q[0,dim) ⊗ |mr⟩ on the records)` becomes the same family with every amplitude
+multiplied by `ventSignM(width, mr, tgtBase, tgtStride, z)`. The records are a definite word, so the
+measured `when c[..]: Z(..)` chain keeps every cross term (`kappa_product`); the channel proof
+consumes the maintained off-diagonal vent theorem `pair`. `geometry_of_requires` takes all layout
+facts from the parsed requires column, `sign_parsed` evaluates the parsed sign, `blockAt` and
+`block` prove the row, and `parsed_bound_call_correct` applies it to the parsed gadget. Only the
+gadget's own gates are read.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 12000
 
 namespace FormalRV.Audit.Gidney2025.HoareVent
 
@@ -92,10 +91,10 @@ theorem geometry_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (hv : Valu
   have vt := hv "tgtStride" (by simp [names])
   have vw := hv "width" (by simp [names])
   refine ⟨?_, ?_, ?_, ?_⟩
-  · simpa [CmpOp.rel, SExpr.evalF, vs, toI] using! hr.1
-  · simpa [CmpOp.rel, SExpr.evalF, vt, toI] using! hr.2.1
+  · simpa [CmpOp.rel, SExpr.evalF, vs, toI] using hr.1
+  · simpa [CmpOp.rel, SExpr.evalF, vt, toI] using hr.2.1
   · intro k hk
-    have hh := hr.2.2.1 k (by simpa [SExpr.evalF, vw, toN_natCast] using! hk)
+    have hh := hr.2.2.1 k (by simpa [SExpr.evalF, vw, toN_natCast] using hk)
     simp only [CmpOp.rel, SExpr.evalF, CtxCongr.lookupVar_withVar, String.reduceEq,
       ↓reduceIte] at hh
     have hm := hv "mBase" (by simp [names])
@@ -108,9 +107,9 @@ theorem geometry_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (hv : Valu
     exact_mod_cast hh
   · intro i j hi hj
     have hi' : i < toN (SExpr.evalF gDefs F c (.var "width")) := by
-      simpa [SExpr.evalF, vw, toN_natCast] using! hi
+      simpa [SExpr.evalF, vw, toN_natCast] using hi
     have hj' : j < toN (SExpr.evalF gDefs F (c.withVar "i" (i : ℂ)) (.var "width")) := by
-      simpa [SExpr.evalF, CtxCongr.lookupVar_withVar, vw, toN_natCast] using! hj
+      simpa [SExpr.evalF, CtxCongr.lookupVar_withVar, vw, toN_natCast] using hj
     have hh := hr.2.2.2 i hi' j hj'
     simp only [CmpOp.rel, SExpr.evalF, CtxCongr.lookupVar_withVar, String.reduceEq,
       ↓reduceIte] at hh
@@ -126,7 +125,7 @@ theorem Values.with_z {c : Ctx} {v : String → Nat} (h : Values c v) (z : Nat) 
     Values (c.withVar "z" (z : ℂ)) v := by
   intro name hn
   have he : name ≠ "z" := by intro he; subst name; simp [names] at hn
-  simpa [Ctx.withVar, Ctx.lookupVar, he, Ne.symm he] using! h name hn
+  simpa [Ctx.withVar, Ctx.lookupVar, he, Ne.symm he] using h name hn
 
 /-! ### Labels and their vent sign -/
 
@@ -146,7 +145,7 @@ theorem lab_target (v : String → Nat) (h : Geometry v) (z k : Nat) (hk : k < v
   have ht := (h.fits k hk).2
   have := writeBits_stride_at 0 1 z (by decide) (v "dim") (fun _ ↦ false)
     (v "tgtBase" + v "tgtStride" * k) ht
-  simpa using! this
+  simpa using this
 
 /-- The number of cells whose record bit and target bit are both set. -/
 def cnt (v : String → Nat) (z W : Nat) : Nat :=
@@ -169,7 +168,7 @@ theorem sign_value (v : String → Nat) (h : Geometry v) (z : Nat) :
       rw [vcSign, sign_value v h z W (by omega), cnt_succ, lab_record v h z W (by omega),
         lab_target v h z W (by omega), pow_add]
       by_cases hb : (v "mr").testBit W && z.testBit (v "tgtBase" + v "tgtStride" * W) <;>
-        simp [hb, mul_comm]
+        simp [mul_comm]
 
 /-! ### The parsed sign -/
 
@@ -224,7 +223,7 @@ theorem sign_parsed (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) (
     · intro k hk
       have ck (s : String) (n : Nat) (hne : s ≠ "b") (hs : cc.lookupVar s = (n : ℂ)) :
           SExpr.evalF gDefs F (cc.withVar "b" (k : ℂ)) (.var s) = (n : ℂ) :=
-        valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar, hne, Ne.symm hne] using! hs)
+        valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar, hne, Ne.symm hne] using hs)
       have kb : SExpr.evalF gDefs F (cc.withVar "b" (k : ℂ)) (.var "b") = (k : ℂ) :=
         valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
       exact evalF_mul_nat _ _ _ _ _ _ _
@@ -424,7 +423,8 @@ theorem parsed_bound_call_correct (F G : Nat) (c : Ctx) (v : String → Nat) (hv
     ∃ C : BaseCom (v "dim"),
       (elabAt gGadgets aenv (G + 5) env (.call "ventCorrectAt"
         [.lit (v "mBase"), .lit (v "stride"), .lit (v "width"),
-          .lit (v "tgtBase"), .lit (v "tgtStride")] .idM)).toBaseCom aenv (v "dim") venv 0 = some C ∧
+          .lit (v "tgtBase"), .lit (v "tgtStride")] .idM)).toBaseCom aenv (v "dim") venv 0 =
+          some C ∧
       gVentReq.unit = "ventCorrectAt" ∧
       Block gVentReq gDefs (F + 2) c (v "dim") C ∧
       underBinders gDefs (F + 2) gVentReq.binders c (fun cc ↦

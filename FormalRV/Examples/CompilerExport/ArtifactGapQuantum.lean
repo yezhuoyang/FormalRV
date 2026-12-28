@@ -16,7 +16,6 @@ open ParameterGapUniform (env)
 
 set_option Elab.async false
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 artifact_text_def sourceBytes from "compiler/test/fixtures/translation/ParameterGap.qppm"
 artifact_text_def targetBytes from "FormalRV/Examples/CompilerExport/ParameterGapFixture.qec"
@@ -112,12 +111,12 @@ private theorem quantum_accepted (n : Nat) : (quantumCandidate n).isOk = true :=
     have code_eq : receipt.code = ParameterGap.code := by
       have declared := receipt.codeDeclared
       change [ParameterGap.code] = [receipt.code] at declared
-      simpa only [List.cons.injEq, and_true] using! declared.symm
+      simpa only [List.cons.injEq, and_true] using declared.symm
     apply FileQuantum.certifySparse_complete source target (env n) rfl 3 0 2
       place inventory 32 8 32 receipt hs rfl (by change 0 ≤ 0; omega) (by omega)
       (by change "LogicData" ≠ "LogicalAncilla"; decide)
     · simpa only [ParameterGapUniform.expanded, receipt.sourceBody, Option.getD_some]
-        using! ParameterGapUniform.source_bounds n
+        using ParameterGapUniform.source_bounds n
     · rw [code_eq]
       change (CursorLogicalLayout.generate ParameterGap.code 0 2 inventory
         (DynamicFileStructure.initialCursor {}).ports).isOk = true

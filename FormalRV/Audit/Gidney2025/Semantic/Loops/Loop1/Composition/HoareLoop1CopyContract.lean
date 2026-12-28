@@ -5,17 +5,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Tail.HoareTailWindow
 /-!
 # Copy calls of the first loop and the cascade contract
 
-This module shows that both actual copy calls in the first loop (`parsed_copy`, `parsed_uncopy`: calls of
-`cxCascade` at the clipped `width`) consume the original coherent cascade row. All admission facts,
-including the clipped final window, follow from the parent source guard: `geometry_at_iteration` shows
-that the last clipped copy never reads padding past the exponent register, and
-`copy_contract_at_iteration` applies the universal source row with its guard discharged. This is call
-admission and contract use; the surrounding state handoffs remain explicit.
+This module shows that both actual copy calls in the first loop (`parsed_copy`, `parsed_uncopy`:
+calls of `cxCascade` at the clipped `width`) consume the original coherent cascade row. All
+admission facts, including the clipped final window, follow from the parent source guard:
+`geometry_at_iteration` shows that the last clipped copy never reads padding past the exponent
+register, and `copy_contract_at_iteration` applies the universal source row with its guard
+discharged. This is call admission and contract use; the surrounding state handoffs remain explicit.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 12000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1CopyContract
 
@@ -86,7 +84,7 @@ theorem geometry_at_iteration (v : String → Nat) (h : LoopLayout v)
     change v "expBase" + j * v "w1" + 1 * k < v "dim"
     omega
   · simpa only [values, width, Nat.one_mul] using! ht
-  · simpa only [values, width, Nat.one_mul] using! hd
+  · simpa only [values, width, Nat.one_mul] using hd
 
 /-- Both real caller statements use the universal source row, with its guard discharged.
 This is call admission and contract use; surrounding state handoffs remain explicit. -/

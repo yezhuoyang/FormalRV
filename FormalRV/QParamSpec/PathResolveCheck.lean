@@ -5,7 +5,8 @@ import FormalRV.QParamSpec.FromProg
 
 This module checks `resolveProgPath`: a repository-root-relative path resolves, the legacy
 `Exercise/`-relative path still resolves, and the two name the same program
-(`repo_root_and_legacy_paths_agree`), which is not the empty circuit (`resolved_program_is_not_trivial`).
+(`repo_root_and_legacy_paths_agree`), which is not the empty circuit
+(`resolved_program_is_not_trivial`).
 -/
 
 namespace FormalRV.QParamSpec.PathResolveCheck
@@ -22,8 +23,9 @@ prog_def djByLegacyPath from "FormalRV/Examples/DJ/DJLegacy.prog"
 
 /-! ## §3 And they are the same program.
 
-    `rfl`, so §1 genuinely read `FormalRV/Examples/DJ/DJLegacy.prog` and not merely *a* file that happened to
-    parse.  A resolver that fell through to the wrong candidate would fail here, not silently. -/
+    `rfl`, so §1 genuinely read `FormalRV/Examples/DJ/DJLegacy.prog` and not merely *a* file that
+    happened to parse.  A resolver that fell through to the wrong candidate would fail here, not
+    silently. -/
 theorem repo_root_and_legacy_paths_agree :
     djByRepoRootPath = djByLegacyPath := rfl
 

@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 # The window-table rows the first loop reads
 
 This module evaluates the window-table rows the first loop reads, at the instance's tables `T`
-(`HoareDlogTables.Tables`): `dwAtP(nP, wW, i, j, a)` is `DLW[(i*W1 + j)*2^wW + a]`, and `0` from the prime
-index `nP` on (`dwAtP_app_value`); `dwPrev` is the row of the previous prime, `0` before the first
-(`dwPrev_app_value`). The accumulator's telescoping invariant uses these values, without an assumed table
-law.
+(`HoareDlogTables.Tables`): `dwAtP(nP, wW, i, j, a)` is `DLW[(i*W1 + j)*2^wW + a]`, and `0` from the
+prime index `nP` on (`dwAtP_app_value`); `dwPrev` is the row of the previous prime, `0` before the
+first (`dwPrev_app_value`). The accumulator's telescoping invariant uses these values, without an
+assumed table law.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.HoareDlogValues
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -81,7 +79,7 @@ theorem dwAtP_app_value (F : Nat) (c : Ctx) (P W I J A : SExpr) (p w i j a W1 : 
     (fun h ↦ by
       rw [dAtN, ite_eq_right h]
       exact dwAt_app_value F cc _ _ _ _ w i j a W1 (vw _) (vi _) (vj _) (va _)
-        (by simpa [cc, Ctx.lookupVar] using! hW1) T.dw hT.2.2)
+        (by simpa [cc, Ctx.lookupVar] using hW1) T.dw hT.2.2)
 
 /-- The previous row uses zero before the first prime and the exact preceding
 row afterwards, including the final clearing iteration. -/
@@ -118,7 +116,7 @@ theorem dwPrev_app_value (F : Nat) (c : Ctx) (P W I J A : SExpr) (p w i j a W1 :
     (fun h ↦ by
       rw [dPrevN, ite_eq_right h]
       exact dwAtP_app_value F cc _ _ _ _ _ p w (i - 1) j a W1 T hT
-        (by simpa [cc, Ctx.lookupVar] using! hW1) (vp _) (vw _)
+        (by simpa [cc, Ctx.lookupVar] using hW1) (vp _) (vw _)
         (valN_sub _ _ _ _ _ i 1 (vi _) (evalF_lit_any _ _ _ _) (by omega)) (vj _) (va _))
 
 #verify_clean dAtN_lt

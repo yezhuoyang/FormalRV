@@ -8,25 +8,26 @@ import FormalRV.Examples.MeasAdder.Resource
 /-!
 # Gidney 2025 resource lane: program bindings, context, parse pins and cost witnesses
 
-This module opens the Gidney 2025 `resource` lane in `FormalRV.Audit.Gidney2025.ResourceProof`. It binds the
-program and spec halves of `Gidney2025.prog` (`gGadgets`, `gProgC`, `gDefs` and the spec blocks, with the
-pins `gGadgets_count` and `gTopReq_names_its_unit`), defines the context `gCtx` with its lookups, pins the
-parsed `resource` lines of the five leaf gadgets (`cxCascade_resource_is_the_parse`,
-`scatterBand_resource_is_the_parse`, `mxDescending_resource_is_the_parse`,
-`mzDescending_resource_is_the_parse`, `ventCorrectAt_resource_is_the_parse`) and gives their cost witnesses
-(`cxCascadeCost`, `scatterBandCost`, `mxDescCost`, `mzDescCost`, `ventCorrectCost`), read off the fixed leaf
-costs. Every later module of the lane builds on it; the lane constrains five of `specCostOK`'s nine keys
+This module opens the Gidney 2025 `resource` lane in `FormalRV.Audit.Gidney2025.ResourceProof`. It
+binds the program and spec halves of `Gidney2025.prog` (`gGadgets`, `gProgC`, `gDefs` and the spec
+blocks, with the pins `gGadgets_count` and `gTopReq_names_its_unit`), defines the context `gCtx`
+with its lookups, pins the parsed `resource` lines of the five leaf gadgets
+(`cxCascade_resource_is_the_parse`, `scatterBand_resource_is_the_parse`,
+`mxDescending_resource_is_the_parse`, `mzDescending_resource_is_the_parse`,
+`ventCorrectAt_resource_is_the_parse`) and gives their cost witnesses (`cxCascadeCost`,
+`scatterBandCost`, `mxDescCost`, `mzDescCost`, `ventCorrectCost`), read off the fixed leaf costs.
+Every later module of the lane builds on it; the lane constrains five of `specCostOK`'s nine keys
 (`toffoli t clifford rot meas`).
 
 ## Refreshing the parse
 
 Lake does not track the elaborators' reads of the `.prog` source. After editing it, run
-`python3 scripts/build/build_hoare.py` from the repository root, which reparses the reachable bindings.
+`python3 scripts/build/build_hoare.py` from the repository root, which reparses the reachable
+bindings.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -98,7 +99,8 @@ theorem look_width (dim n maskBits W width : Nat) :
 /-! ## §3 The parse pins
 
 `rfl` against the parse.  Every list here was `#eval`'d off the artifact before it was written
-down — an obligation's shape is the parse, and a hand-written list that merely looks right will not close by `rfl`.
+down — an obligation's shape is the parse, and a hand-written list that merely looks right will not
+close by `rfl`.
 
 Note the ragged key counts.  `cxCascade` ships six keys, `scatterBand` nine, the other three
 seven.  A single nine-long `rcases` chain copied from the Cain–Xu lane would not have matched any

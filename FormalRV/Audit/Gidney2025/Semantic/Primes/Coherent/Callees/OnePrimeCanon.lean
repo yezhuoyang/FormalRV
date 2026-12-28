@@ -3,16 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Callees.HoareOnePrimeT
 /-!
 # Callee pair rows on admitted labels
 
-This module reads a callee's pair rows on its members on every label its family admits: a label is admitted
-(`CAdm`) when the callee's input label at the label's canonical index is the label itself (below `dim`), and
-moves to the output label at that index (`rows_of_members`). With the canonical index spectator-local, the
-admission and the move ignore every forgotten record, as the branch stages require; `stage_canon` gives one
-callee stage on the branch invariant from its member pair rows alone.
+This module reads a callee's pair rows on its members on every label its family admits: a label is
+admitted (`CAdm`) when the callee's input label at the label's canonical index is the label itself
+(below `dim`), and moves to the output label at that index (`rows_of_members`). With the canonical
+index spectator-local, the admission and the move ignore every forgotten record, as the branch
+stages require; `stage_canon` gives one callee stage on the branch invariant from its member pair
+rows alone.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -88,7 +87,8 @@ theorem stage_canon {dim : Nat} {ι κ : Type} (W B R : List Nat) (hW : ∀ w �
     (fun _ ↦ 1) (fun f ↦ Lout (canon f)) (fun f _ w hw ↦ houtB f w hw (hB w hw))
     (fun f hf w hw ↦ houtW f hf w hw) (fun f f' _ _ hag w hw hwB ↦ houtoff f f' hag w hw hwB)
     (fun _ _ _ _ _ ↦ rfl) (rows_of_members S Lin Lout canon C R B hpair)
-  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _)
+    (fun _ _ _ _ _ _ ↦ rfl)
 
 #verify_clean stage_canon
 #verify_clean rows_of_members

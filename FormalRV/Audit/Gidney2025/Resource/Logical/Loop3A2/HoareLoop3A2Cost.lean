@@ -5,16 +5,14 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.ModAddLeaves
 /-!
 # Third-loop A2 repair: the candidate body's resource vector
 
-This module computes the exact symbolic resource vector of the parsed eleven-statement A2 candidate for the
-third loop's step: one price per statement (`copy_cost`, `product_cost`, `table_cost`, `subtract_cost`,
-`readout_cost`, `release_cost`, `back_cost`), the vector `cost` and the body's price `body_cost`. The added
-ANF vent contributes only its counted Clifford gates. This is candidate evidence; binding it to the
-canonical source's resource column is separate.
+This module computes the exact symbolic resource vector of the parsed eleven-statement A2 candidate
+for the third loop's step: one price per statement (`copy_cost`, `product_cost`, `table_cost`,
+`subtract_cost`, `readout_cost`, `release_cost`, `back_cost`), the vector `cost` and the body's
+price `body_cost`. The added ANF vent contributes only its counted Clifford gates. This is candidate
+evidence; binding it to the canonical source's resource column is separate.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Cost
 
@@ -67,7 +65,7 @@ theorem subtract_cost (G : Nat) (v : String → Nat) (e : Nat) (he : v "ell" = e
     (.call "gidneyModAddSub" [.var "ell", .var "cb"] .idM)).costN? 0 lenv aenv = _
   rw [HoareLoop3A2Calls.subtract]
   exact gidneyModAddSub_elab_cost (callEnv v) lenv (G + 14) _ _ .idM rfl e
-    (by simpa [callEnv, nexpr_eval] using! he)
+    (by simpa [callEnv, nexpr_eval] using he)
 
 theorem readout_cost (G : Nat) (v : String → Nat) (aenv : ArrEnv) (lenv : VarEnv) :
     (elabAt candidate aenv (G + 32) (callEnv v) readoutS).costN? 0 lenv aenv =
@@ -92,7 +90,7 @@ theorem back_cost (G : Nat) (v : String → Nat) (e : Nat) (he : v "ell" = e + 1
     (.call "gidneyModAddBackRec" backArgs .idM)).costN? 0 lenv aenv = _
   rw [backArgs, HoareLoop3A2Calls.addback]
   exact gidneyModAddBackRec_elab_cost (callEnv v) lenv (G + 8) _ _ _ _ .idM rfl e _
-    (by simpa [callEnv, nexpr_eval] using! he) (by simp [callEnv, nexpr_eval])
+    (by simpa [callEnv, nexpr_eval] using he) (by simp [callEnv, nexpr_eval])
 
 def cost (v : String → Nat) (e : Nat) (tb : Nat → Nat) : Cost :=
   l3StepCoreCost (v "w3") e (v "tOff") (v "modulus") tb +

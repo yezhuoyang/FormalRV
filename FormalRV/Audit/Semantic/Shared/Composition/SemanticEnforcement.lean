@@ -7,12 +7,12 @@ import Mathlib.Algebra.Order.Ring.Star
 
 A row whose `ensures` asks for the all-`|0⟩` register is satisfied by the empty circuit
 (`cskip_satisfies_allZero_row`), so a quantum-only cleanup assertion cannot establish success; the
-outcomes column on normalized states must. The multiplication contract stated as a circuit property is
-met by no identity (`no_identity_satisfies_MultiplyCircuitProperty`) and fixes the action
+outcomes column on normalized states must. The multiplication contract stated as a circuit property
+is met by no identity (`no_identity_satisfies_MultiplyCircuitProperty`) and fixes the action
 (`MultiplyCircuitProperty_pins_the_action`); the all-zero Toffoli fails a Toffoli block
 (`zeroToff_fails_a_toffoli_block`). Gidney2025's top row as an instance is
-`Gidney2025/Semantic/Composition/SemanticEnforcement`; the three papers' outcomes shapes are checked in
-`Audit/Semantic/CrossPaper/Composition/SemanticEnforcement`.
+`Gidney2025/Semantic/Composition/SemanticEnforcement`; the three papers' outcomes shapes are checked
+in `Audit/Semantic/CrossPaper/Composition/SemanticEnforcement`.
 -/
 
 set_option autoImplicit false

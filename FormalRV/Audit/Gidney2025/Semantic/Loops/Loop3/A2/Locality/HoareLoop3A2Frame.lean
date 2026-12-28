@@ -3,15 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Pa
 /-!
 # Wires outside the A2 step's work bands
 
-This module supplies the frame facts of the A2 step: a wire `Outside` the step's work bands is avoided
-by both copies (`copy_avoids`) and differs from every record and helper wire (`record_ne`, `helper_ne`).
-Caller proofs that use a callee body or callee-body locality are not part of this module; the
-composition is to be rebuilt through parsed pre/postconditions (see the semantic gap map).
+This module supplies the frame facts of the A2 step: a wire `Outside` the step's work bands is
+avoided by both copies (`copy_avoids`) and differs from every record and helper wire (`record_ne`,
+`helper_ne`). Caller proofs that use a callee body or callee-body locality are not part of this
+module; the composition is to be rebuilt through parsed pre/postconditions (see the semantic gap
+map).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Frame
 
@@ -41,10 +40,10 @@ theorem copy_avoids (v : String → Nat) (q : Nat) (h : Outside v q) (high : Boo
   · intro i hi
     cases high with
     | false => simpa only [HoareLoop3CopyContract.values, Bool.false_eq_true,
-        ite_false, Nat.one_mul] using! h.address i (by change i < v "w3" at hi; omega)
+        ite_false, Nat.one_mul] using h.address i (by change i < v "w3" at hi; omega)
     | true =>
       have hn : i < v "w3" := hi
-      simpa only [HoareLoop3CopyContract.values, ite_true, Nat.one_mul, Nat.add_assoc] using!
+      simpa only [HoareLoop3CopyContract.values, ite_true, Nat.one_mul, Nat.add_assoc] using
         h.address (v "w3" + i) (by omega)
 
 theorem record_ne (v : String → Nat) (q : Nat) (h : Outside v q)

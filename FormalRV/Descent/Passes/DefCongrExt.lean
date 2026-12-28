@@ -75,7 +75,7 @@ theorem stateAssertionHolds_defEnv_congr (fuel : Nat) (c : Ctx) (a : Option Asse
     simp only [StateAssertionHolds]
     refine and_congr ?_ (cregHolds_defEnv_congr de1 de2 S hag hcl fuel c ρ post.creg (memR ha))
     exact CxGenvCongr.assertionHolds_defEnv_congr de1 de2 S hag hcl fuel dim c (some post)
-      (by simpa using! memL ha) ρ
+      (by simpa using memL ha) ρ
 
 include hag hcl in
 theorem eventWidth_defEnv_congr (fuel : Nat) (c : Ctx) (pr : SProp')
@@ -109,8 +109,8 @@ theorem outcomesHolds_defEnv_congr (fuel : Nat) (c : Ctx) (ρ : DensityMat dim) 
   | .none, _ => Iff.rfl
   | .prCmp band val op bound, ho => by
       simp only [outcomesAppsOf] at ho
-      simp only [outcomesHolds, band_wires_defEnv_congr de1 de2 S hag hcl fuel c band (memL (memL ho)),
-        evalF_defEnv_congr de1 de2 S hag hcl fuel val (memR (memL ho)) c,
+      simp only [outcomesHolds, band_wires_defEnv_congr de1 de2 S hag hcl fuel c band
+        (memL (memL ho)), evalF_defEnv_congr de1 de2 S hag hcl fuel val (memR (memL ho)) c,
         evalF_defEnv_congr de1 de2 S hag hcl fuel bound (memR ho) c]
   | .prPred pr op bound, ho => by
       simp only [outcomesAppsOf] at ho
@@ -128,10 +128,12 @@ theorem outcomesOnData_defEnv_congr (fuel : Nat) (c : Ctx) (D : Nat) :
   | .none, _ => Iff.rfl
   | .prCmp band val op bound, ho => by
       simp only [outcomesAppsOf] at ho
-      simp only [OutcomesOnData, band_wires_defEnv_congr de1 de2 S hag hcl fuel c band (memL (memL ho))]
+      simp only [OutcomesOnData, band_wires_defEnv_congr de1 de2 S hag hcl fuel c band
+        (memL (memL ho))]
   | .prPred pr op bound, ho => by
       simp only [outcomesAppsOf] at ho
-      simp only [OutcomesOnData, eventWidth_defEnv_congr de1 de2 S hag hcl fuel c pr (memR (memL ho))]
+      simp only [OutcomesOnData, eventWidth_defEnv_congr de1 de2 S hag hcl fuel c pr
+        (memR (memL ho))]
   | .and l r, ho => by
       simp only [outcomesAppsOf] at ho
       simp only [OutcomesOnData, outcomesOnData_defEnv_congr fuel c D l (memL ho),
@@ -180,7 +182,7 @@ theorem defAgreeOn_append_of (de ex : DefEnv) (S : List String) (h : agreeAppend
     DefAgreeOn de (de ++ ex) S := by
   refine defAgreeOn_append de ex S (fun nm hnm ↦ ?_)
   have := List.all_eq_true.mp h nm hnm
-  simpa using! this
+  simpa using this
 
 /-- `DefClosedOn`, computed. -/
 def closedB (de : DefEnv) (S : List String) : Bool :=
@@ -194,7 +196,7 @@ theorem defClosedOn_of (de : DefEnv) (S : List String) (h : closedB de S = true)
   have h1 := List.all_eq_true.mp h nm hnm
   simp only [hd] at h1
   have h2 := List.all_eq_true.mp h1 x hx
-  simpa using! h2
+  simpa using h2
 
 /-- "every name of a list is in `S`", computed. -/
 def withinB (S xs : List String) : Bool := xs.all (fun x ↦ S.contains x)
@@ -202,7 +204,7 @@ def withinB (S xs : List String) : Bool := xs.all (fun x ↦ S.contains x)
 theorem within_of {S xs : List String} (h : withinB S xs = true) : ∀ x ∈ xs, x ∈ S := by
   intro x hx
   have := List.all_eq_true.mp h x hx
-  simpa using! this
+  simpa using this
 
 /-! ## The called names, by a recursion the kernel evaluates
 
@@ -376,7 +378,7 @@ theorem defClosedOn_ofK (de : DefEnv) (S : List String) (h : closedK de S = true
   simp only [hd] at h1
   rw [← apK_eq] at hx
   have h2 := List.all_eq_true.mp h1 x hx
-  simpa using! h2
+  simpa using h2
 
 #verify_clean apK_eq
 #verify_clean rowApK_eq

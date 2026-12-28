@@ -6,10 +6,10 @@ import FormalRV.Verifier.ProofGate
 # Composition primitives for measuring callees
 
 This module provides the rail for composing callees that measure, which the pair-channel rules of
-`SpecTripleCallFrame` cannot handle because a measurement maps a coherence to a mixture. It defines the
-record-band mixture `bandMix`, the bit actions `Frames` that are blind at and above a wire, and the
-`BaseCom`-level mixture ledger `MxLC` with its composition `MxLC_seq'`. `MxL_push` pushes a channel
-through a band, and `specTriple_of_writer_support` drives a non-relabelling row.
+`SpecTripleCallFrame` cannot handle because a measurement maps a coherence to a mixture. It defines
+the record-band mixture `bandMix`, the bit actions `Frames` that are blind at and above a wire, and
+the `BaseCom`-level mixture ledger `MxLC` with its composition `MxLC_seq'`. `MxL_push` pushes a
+channel through a band, and `specTriple_of_writer_support` drives a non-relabelling row.
 
 Every composition rule of `SpecTripleCallFrame` takes an `IsPairChannel dim C π` hypothesis,
 `c_eval C (outerOf dim f g) = outerOf dim (π f) (π g)` for all `f`, `g`. A pair channel maps a

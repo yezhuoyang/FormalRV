@@ -4,14 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Readout.HoareLoop4AdderRea
 /-!
 # Opening lookup of the fourth step and its parsed contract
 
-The fourth step's opening lookup consumes its parsed coherent contract. The actual parent guard supplies every
-child geometry and record requirement. `statement` and `args` are the parsed call (`source_shape`),
-`argument_values` evaluates the arguments, `lookup_layout` gives the lookup's layout and `lower` its lowering.
+The fourth step's opening lookup consumes its parsed coherent contract. The actual parent guard
+supplies every child geometry and record requirement. `statement` and `args` are the parsed call
+(`source_shape`), `argument_values` evaluates the arguments, `lookup_layout` gives the lookup's
+layout and `lower` its lowering.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4LookupContract
 

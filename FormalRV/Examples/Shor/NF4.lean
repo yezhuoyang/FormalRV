@@ -4,23 +4,23 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Shor's `NF4` limb and the degenerate base `a ≡ 1 (mod N)`
 
-This module discharges the `N` obligation of the vanilla Shor spec through its last limb `NF4`. It computes
-the order-finding post-processor at outcome `0` (`ofPost_at_zero`: `OF_post a N 0 m` is `1` exactly when
-`a % N = 1`), so at a base `a ≡ 1 (mod N)` the do-nothing program `Com.cskip` meets `shor_S`; at every
-`shor_W`-admitted point this happens iff `a % N = 1` (`shor_S_cskip_iff`), and the witness `witnessEnv`,
-which clears the other `W` clauses and scores probability `1` (`witness_prob_is_one`), is excluded by `W`'s
-non-degenerate-base clause (`witnessEnv_is_excluded`). From this it proves `shor_NF4_refuted` and
-`shor_N_refuted_holds` (via `shor_N_refuted_of_NF4`), and builds `shorSpec_nRefutedFilled` with that slot
-filled.
+This module discharges the `N` obligation of the vanilla Shor spec through its last limb `NF4`. It
+computes the order-finding post-processor at outcome `0` (`ofPost_at_zero`: `OF_post a N 0 m` is `1`
+exactly when `a % N = 1`), so at a base `a ≡ 1 (mod N)` the do-nothing program `Com.cskip` meets
+`shor_S`; at every `shor_W`-admitted point this happens iff `a % N = 1` (`shor_S_cskip_iff`), and
+the witness `witnessEnv`, which clears the other `W` clauses and scores probability `1`
+(`witness_prob_is_one`), is excluded by `W`'s non-degenerate-base clause (`witnessEnv_is_excluded`).
+From this it proves `shor_NF4_refuted` and `shor_N_refuted_holds` (via `shor_N_refuted_of_NF4`), and
+builds `shorSpec_nRefutedFilled` with that slot filled.
 
-At outcome `0` the 0-th continued-fraction convergent of `0/2^m` has denominator `1` and the Euclid step stops
-at once, so the candidate order is `1`, accepted when `modexp a 1 N = a % N` is `1`. At such a base
-`Order a r N` forces `r = 1` and the whole Born mass sits on `y = 0`: the program is correct there, and the
-repair is to the precondition, since Shor's algorithm is specified for a non-trivial base and
-`a ≡ 1 (mod N)` is settled classically. The witness `witnessEnv` (`dim = 20`, `m = 3`, `bits = 2`, `N = 2`,
-`a = 1`, `ainv = 1`, `rec = 14`) satisfies every other clause (`witnessEnv_satisfies_W1_through_W5`), and
-there `Com.cskip` scores `1` against the bound `κ/(log₂ 2)^4 = κ < 1`. `shor_W_inhabited` shows the
-narrowed precondition is still inhabited.
+At outcome `0` the 0-th continued-fraction convergent of `0/2^m` has denominator `1` and the Euclid
+step stops at once, so the candidate order is `1`, accepted when `modexp a 1 N = a % N` is `1`. At
+such a base `Order a r N` forces `r = 1` and the whole Born mass sits on `y = 0`: the program is
+correct there, and the repair is to the precondition, since Shor's algorithm is specified for a
+non-trivial base and `a ≡ 1 (mod N)` is settled classically. The witness `witnessEnv` (`dim = 20`,
+`m = 3`, `bits = 2`, `N = 2`, `a = 1`, `ainv = 1`, `rec = 14`) satisfies every other clause
+(`witnessEnv_satisfies_W1_through_W5`), and there `Com.cskip` scores `1` against the bound
+`κ/(log₂ 2)^4 = κ < 1`. `shor_W_inhabited` shows the narrowed precondition is still inhabited.
 -/
 
 open FormalRV.Examples.Shor.Spec
@@ -240,7 +240,7 @@ theorem shor_S_cskip_iff (dim : Nat) (env : VarEnv) (hw : shor_W dim env) :
     obtain ⟨hr0, _, hmin⟩ := hOrd
     have hr1 : r = 1 := by
       by_contra hne
-      exact hmin 1 Nat.one_pos (by omega) (by simpa using! ha)
+      exact hmin 1 Nat.one_pos (by omega) (by simpa using ha)
     subst hr1
     rw [successProb_cskip dim env hlay 1]
     have hone : FormalRV.SQIRPort.r_found 0 (look env "m") 1 (look env "a") (look env "N")

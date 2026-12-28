@@ -7,12 +7,13 @@ import FormalRV.QEC.Codes.LiftedProduct.LPProcBasisImport
 /-!
 # Source-to-code association
 
-This module associates a source with its QEC code, including every signed check and logical representative.
-Registry names (`registry`: surface, hex and lifted-product codes) denote the existing code constructions
-and data, not merely their `[[n,k,d]]`. Source declarations override registry entries, and headerless CLI
-input selects Surface `d = 3` (`resolve`). `check` is sound (`check_sound`: the target declares exactly the
-resolved code), with `merged_unique`, `declared_exact`, `declared_preserved` and `checked_declared_unique`.
-This is identity certification; code validity, distance and basis validity are separate claims.
+This module associates a source with its QEC code, including every signed check and logical
+representative. Registry names (`registry`: surface, hex and lifted-product codes) denote the
+existing code constructions and data, not merely their `[[n,k,d]]`. Source declarations override
+registry entries, and headerless CLI input selects Surface `d = 3` (`resolve`). `check` is sound
+(`check_sound`: the target declares exactly the resolved code), with `merged_unique`,
+`declared_exact`, `declared_preserved` and `checked_declared_unique`. This is identity
+certification; code validity, distance and basis validity are separate claims.
 -/
 
 namespace FormalRV.Compile.CodeSelection
@@ -92,7 +93,7 @@ theorem merged_unique (accepted : check source target = true)
         declaration.2.1 = code.name ∧ 0 < declaration.2.2 := by
   simp only [check, resolved, Option.any_some, Bool.and_eq_true] at accepted
   simpa only [mergedCheck, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
-    beq_iff_eq] using! accepted.2.2
+    beq_iff_eq] using accepted.2.2
 
 theorem declared_exact (selection : source.codeDecl = some (name, distance))
     (found : declared source name = some code) (distance_eq : code.d = distance) :

@@ -93,12 +93,14 @@ theorem gateOK_of_three {x y z : Nat} (hx : x < bd) (hy : y < bd) (hz : z < bd) 
 
 theorem SrcEv.X {q : GExpr} (h : off + q.eval env ae < bd) (hR : R (off + q.eval env ae)) :
     SrcEv gs ae bd wt R (n + 1) env off (.X q) :=
-  srcEv_succ fun _ _ ↦ ⟨([off + q.eval env ae], true), by simp only [srcChk, gateOK_of_one h, ite_true],
+  srcEv_succ fun _ _ ↦ ⟨([off + q.eval env ae],
+    true), by simp only [srcChk, gateOK_of_one h, ite_true],
     fun _ ↦ rfl, fun w hw ↦ by rw [List.mem_singleton.mp hw]; exact hR⟩
 
 theorem SrcEv.H {q : GExpr} (h : off + q.eval env ae < bd) (hR : R (off + q.eval env ae)) :
     SrcEv gs ae bd wt R (n + 1) env off (.H q) :=
-  srcEv_succ fun _ _ ↦ ⟨([off + q.eval env ae], true), by simp only [srcChk, gateOK_of_one h, ite_true],
+  srcEv_succ fun _ _ ↦ ⟨([off + q.eval env ae],
+    true), by simp only [srcChk, gateOK_of_one h, ite_true],
     fun _ ↦ rfl, fun w hw ↦ by rw [List.mem_singleton.mp hw]; exact hR⟩
 
 theorem SrcEv.CX {a b : GExpr} (ha : off + a.eval env ae < bd) (hb : off + b.eval env ae < bd)
@@ -163,7 +165,8 @@ theorem SrcEv.ctrl {wt' : Bool} {cw : GExpr} {b : Circ} (hrz : RzHeadFree b = tr
     SrcEv gs ae bd false R (n + 1) env off (.ctrl cw b) :=
   srcEv_succ fun F hF ↦ by
     obtain ⟨r, hr, -, hw⟩ := hb F hF
-    refine ⟨((off + cw.eval env ae) :: r.1, false), ?_, (fun h ↦ absurd h Bool.false_ne_true), fun w hm ↦ ?_⟩
+    refine ⟨((off + cw.eval env ae) :: r.1, false), ?_, (fun h ↦ absurd h Bool.false_ne_true),
+      fun w hm ↦ ?_⟩
     · cases b <;> first | (simp [RzHeadFree] at hrz; done) | simp [srcChk, RzHeadFree, hr]
     · rcases List.mem_cons.mp hm with rfl | hm
       · exact Rc
@@ -172,7 +175,7 @@ theorem SrcEv.ctrl {wt' : Bool} {cw : GExpr} {b : Circ} (hrz : RzHeadFree b = tr
 theorem SrcEv.embed {o : GExpr} {b : Circ}
     (hb : SrcEv gs ae bd wt R n env (off + o.eval env ae) b) :
     SrcEv gs ae bd wt R (n + 1) env off (.embed o b) :=
-  srcEv_succ fun F hF ↦ by simpa only [srcChk] using! hb F hF
+  srcEv_succ fun F hF ↦ by simpa only [srcChk] using hb F hF
 
 theorem SrcEv.seq {x y : Circ} (hx : SrcEv gs ae bd wt R n env off x)
     (hy : SrcEv gs ae bd wt R n env off y) : SrcEv gs ae bd wt R (n + 1) env off (.seq x y) :=
@@ -192,8 +195,8 @@ theorem SrcEv.ite {p : GPred} {x y : Circ}
     SrcEv gs ae bd wt R (n + 1) env off (.ite p x y) :=
   srcEv_succ fun F hF ↦ by
     cases hp : p.eval env ae with
-    | true => simpa only [srcChk, hp, ite_true] using! hx hp F hF
-    | false => simpa only [srcChk, hp, Bool.false_eq_true, ite_false] using! hy hp F hF
+    | true => simpa only [srcChk, hp, ite_true] using hx hp F hF
+    | false => simpa only [srcChk, hp, Bool.false_eq_true, ite_false] using hy hp F hF
 
 theorem SrcEv.forRange {v : String} {lo hi : GExpr} {b : Circ}
     (h : ∀ k < hi.eval env ae - lo.eval env ae,
@@ -223,7 +226,7 @@ theorem SrcEv.call {g : String} {d : GadgetDef} {args : List GExpr} {m : MapExpr
     (hd : gs.find g = some d)
     (h : SrcEv gs ae bd wt R k (d.params.zip (args.map (fun e ↦ e.eval env ae)) ++ env) off d.body)
     (hle : k ≤ n) : SrcEv gs ae bd wt R (n + 1) env off (.call g args m) :=
-  srcEv_succ fun F hF ↦ by simpa only [srcChk, hd] using! h F (by omega)
+  srcEv_succ fun F hF ↦ by simpa only [srcChk, hd] using h F (by omega)
 
 /-- **What the frame needs of a controlled body's execution**, from the check at every fuel:
 well typed, and off the control and the clean wires when these lie outside the region. -/

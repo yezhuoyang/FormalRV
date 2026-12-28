@@ -12,8 +12,6 @@ open FormalRV.Compile FormalRV.QParamPPM FormalRV.QParamQEC.Syntax
 open TranslationValidation
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Shor.Program.GateLang (GExpr)
-set_option maxRecDepth 30000
-set_option maxHeartbeats 8000000
 
 def code : CodeBlock := target.codes[0]
 def targetBody : Prog := match target.body with | .forRange _ _ _ body => body | _ => .skip
@@ -33,7 +31,7 @@ theorem local_checked (count trip : Nat) :
     Protocol.check, Protocol.Valid, Environment.eval, inside, nexpr_eval,
     groundTarget, groundFactor, factorsCommute, parents, Band.at, disjoint,
     List.lookup, List.eraseDups, List.eraseDupsBy, List.eraseDupsBy.loop]
-  <;> omega
+
 
 theorem factors (count trip : Nat) : groundTarget (inside count trip) protocol.target =
     [("LogicalAncilla", trip * 2, 0, .z)] := by
@@ -65,7 +63,7 @@ theorem ready (count trip : Nat) : ∀ c ∈ cursors count trip,
       have h := GuardedCycle.outputs_ready "LogicalAncilla" (trip * 2) (trip * 2)
         (context count trip) site (ExecutionMatch.finalPair (inside count trip) protocol)
         (by rw [final_pair]; simp) (cursors count trip) ih
-      simpa only [cursors, final_pair, Nat.add_mul, Nat.one_mul] using! h
+      simpa only [cursors, final_pair, Nat.add_mul, Nat.one_mul] using h
 
 def step (count trip : Nat) : DynamicReplay.Plan code target.mergedDecls (cursors count trip)
     (GuardedCycle.body (context count trip) site)

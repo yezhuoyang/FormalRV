@@ -12,12 +12,13 @@ the good-outcome mass. This module proves it from the parsed `requires` (`readou
 For the top's two readout instances `Q1 u` (`mx` data bits) and `Q2 u` (`my` data bits), both on
 `gradBits` gradient bits:
 
-* `ampK_eq_kern`: the weight the program gives a member in the branch of the readout words `M` is its
-  amplitude times the two adaptive kernels `kern mx (stageC (Q1 u))` and `kern my (stageC (Q2 u))`, at
-  the readings `M % 2^mx` and `M / 2^mx` and at the two data words of the member's label.
-* `top_readout_dist`: on any joint input `ψ` of the two data words, those two kernels differ from the
-  two exact Fourier kernels `fourierK mx`, `fourierK my` by at most `readoutEta u` times the norm of
-  `ψ`.
+* `ampK_eq_kern`: the weight the program gives a member in the branch of the readout words `M` is
+  its amplitude times the two adaptive kernels `kern mx (stageC (Q1 u))` and
+  `kern my (stageC (Q2 u))`, at the readings `M % 2^mx` and `M / 2^mx` and at the two data words of
+  the member's label.
+* `top_readout_dist`: on any joint input `ψ` of the two data words, those two kernels differ from
+  the two exact Fourier kernels `fourierK mx`, `fourierK my` by at most `readoutEta u` times the
+  norm of `ψ`.
 * Labels: the two data words of the label `L2 u y e` are `y % 2^mx` and `y / 2^mx` (`xw_Q1_mz`,
   `xw_Q2_mz`); the label after the two readouts does not read the exponent (`labK_congr`) and holds
   the accumulator word on the measured stage's records (`labK_rec`).

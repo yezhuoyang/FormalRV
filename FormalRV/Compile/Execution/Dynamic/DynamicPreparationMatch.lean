@@ -3,9 +3,9 @@ import FormalRV.Compile.Execution.Guarded.GuardedExecutionSimulation
 /-!
 # Preparation and record matching for every branch cursor of a retained guard
 
-This module generates preparation/record matching evidence for every branch cursor of a retained guard
-(`checkAtoms`, `certify`, `certifyAll`, `Derivation`). The join retains both taken and skipped active
-bindings but reserves the same physical band (`reserve`, `atom_reserved`, `atoms_reserved`,
+This module generates preparation/record matching evidence for every branch cursor of a retained
+guard (`checkAtoms`, `certify`, `certifyAll`, `Derivation`). The join retains both taken and skipped
+active bindings but reserves the same physical band (`reserve`, `atom_reserved`, `atoms_reserved`,
 `Derivation.reserved`), and `certifyAll_sound` states soundness. This is executable structural
 certification; quantum observation laws remain separate.
 -/
@@ -99,11 +99,11 @@ def certify (code : CodeBlock) (decls : List (String × String × Nat))
             let inside ← certify code decls before body (spine target)
             if he : inside.rest = [] then
               have hc : spine target = inside.consumed := by
-                simpa only [he, List.append_nil] using! inside.coverage
+                simpa only [he, List.append_nil] using inside.coverage
               return ⟨inside.after ++ before.map
                 (fun c ↦ reserve c (GuardedExecutionSimulation.reservations target)),
                 [.guard [pair] target], rest, rfl,
-                .guard (by simpa only [hc] using! inside.derivation) hs⟩
+                .guard (by simpa only [hc] using inside.derivation) hs⟩
             else none
           else none
       | input => atomPrefix code decls before (.guard ctx site body) input
@@ -115,8 +115,8 @@ def certifyAll (code : CodeBlock) (decls : List (String × String × Nat))
   let checked ← certify code decls before source (spine target)
   if he : checked.rest = [] then
     have hc : spine target = checked.consumed := by
-      simpa only [he, List.append_nil] using! checked.coverage
-    return ⟨checked.after, by simpa only [hc] using! checked.derivation⟩
+      simpa only [he, List.append_nil] using checked.coverage
+    return ⟨checked.after, by simpa only [hc] using checked.derivation⟩
   else none
 
 theorem cost_spine (target : Action) :
@@ -126,7 +126,7 @@ theorem cost_spine (target : Action) :
   | atom action => simp [spine, cost]
   | seq first second ih₁ ih₂ =>
       simpa [spine, cost, List.map_append, List.sum_append,
-        GuardedExecutionSimulation.reservations] using! congrArg₂ Nat.add ih₁ ih₂
+        GuardedExecutionSimulation.reservations] using congrArg₂ Nat.add ih₁ ih₂
   | guard pairs body ih => simp [spine, cost]
 
 variable {code : CodeBlock}
@@ -157,17 +157,17 @@ theorem Derivation.reserved
     (start : Nat) (hb : ∀ c ∈ before, c.reserved = start) :
     ∀ c ∈ after, c.reserved = start + cost input := by
   induction checked generalizing start with
-  | skip before => simpa [cost] using! hb
-  | leaf matched => simpa [cost] using! atoms_reserved matched start hb
+  | skip before => simpa [cost] using hb
+  | leaf matched => simpa [cost] using atoms_reserved matched start hb
   | seq left right ih₁ ih₂ =>
-      simpa [cost, List.map_append, List.sum_append, Nat.add_assoc] using!
+      simpa [cost, List.map_append, List.sum_append, Nat.add_assoc] using
         ih₂ _ (ih₁ start hb)
   | @guard before taken ctx site body target pair inside selector ih =>
       intro c hc
       rcases List.mem_append.mp hc with ht | hf
       · have hi := ih start hb c ht
         rw [cost_spine] at hi
-        simpa [cost, GuardedExecutionSimulation.reservations] using! hi
+        simpa [cost, GuardedExecutionSimulation.reservations] using hi
       · obtain ⟨old, ho, rfl⟩ := List.mem_map.mp hf
         simp [reserve, hb old ho, cost, GuardedExecutionSimulation.reservations]
 
@@ -179,7 +179,7 @@ theorem certifyAll_sound (code : CodeBlock) (decls : List (String × String × N
         c.reserved = before.reserved + GuardedExecutionSimulation.reservations target := by
   let checked := (certifyAll code decls [before] source target).get h
   refine ⟨checked.val, checked.property, ?_⟩
-  simpa [cost_spine] using! checked.property.reserved before.reserved (by simp)
+  simpa [cost_spine] using checked.property.reserved before.reserved (by simp)
 
 #verify_clean checkAtoms
 #verify_clean certify

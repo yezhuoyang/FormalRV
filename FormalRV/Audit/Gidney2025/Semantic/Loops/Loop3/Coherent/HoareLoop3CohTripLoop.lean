@@ -3,17 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohTrip
 /-!
 # Outer loop of the coherent gLoop3 row in closed form
 
-This module gives the coherent `gLoop3` row's outer loop in closed form. The init chain's family is trip 0's
-family with no record (`start_inv`); each trip (its steps, swap and readout, from their parsed rows) moves
-trip `u`'s family to trip `u + 1`'s (`trip_stage`). After the loop the branch invariant holds on every record
-the trips wrote, with the closed-form amplitudes `tripAmp` and labels `tripLab` (`trips_stage`).
+This module gives the coherent `gLoop3` row's outer loop in closed form. The init chain's family is
+trip 0's family with no record (`start_inv`); each trip (its steps, swap and readout, from their
+parsed rows) moves trip `u`'s family to trip `u + 1`'s (`trip_stage`). After the loop the branch
+invariant holds on every record the trips wrote, with the closed-form amplitudes `tripAmp` and
+labels `tripLab` (`trips_stage`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent
 

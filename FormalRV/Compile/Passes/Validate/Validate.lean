@@ -95,7 +95,8 @@ def recFieldOK (sg : GSum) (ri : RecInfo) (sites : List (List IdxExpr × IdxExpr
   sites.all (fun s ↦
     decide (ce ((f ri.perLevel).subst (callSubst sg.params s.1 s.2)) = ce (f ri.perLevel))) &&
   decide (ce (f sg.finish.cur) = ce (.add (f ri.perLevel)
-    (sumE (sites.map fun s ↦ selfReserve ri.rank ((f ri.solved).subst (callSubst sg.params s.1 s.2))))))
+    (sumE (sites.map fun s ↦ selfReserve ri.rank
+    ((f ri.solved).subst (callSubst sg.params s.1 s.2))))))
 
 /-- **The recurrence certificate** (`solve_report`): one or two self-calls, each passing one less
 of the rank formal; one level's cost the same at every call; the finish one level plus the
@@ -230,13 +231,14 @@ def checkGadget (fam : String) (π : Protocol) (nchecks : Nat) (sums : String �
       sg.params.all (fun x ↦ !baseNames.contains x && !(R g).contains x) &&
       (vbinders vg.body).all (fun x ↦ !(vbelow R vg.body).contains x) &&
       sg.params.all (fun x ↦ !(vbelow R vg.body).contains x) &&
-      sg.finish.freeVars.all (fun x ↦ sg.params.contains x || x == rvDatabase || (R g).contains x) &&
+      sg.finish.freeVars.all (fun x ↦ sg.params.contains x || x == rvDatabase ||
+        (R g).contains x) &&
       (sg.depth.freeVars []).all (fun x ↦ sg.params.contains x || x == rvDatabase ||
         (R g).contains x) &&
       (match sg.recur with
        | none => true
-       | some ri => recOK sg ri (selfSites g vg.body) && ri.solved.freeVars.all (scopedB sg (R g)) &&
-           pbarOK ri.pbar sg.finish.ports)
+       | some ri => recOK sg ri (selfSites g vg.body) && ri.solved.freeVars.all
+         (scopedB sg (R g)) && pbarOK ri.pbar sg.finish.ports)
   | _, _ => false
 
 def checkGadgets (fam : String) (π : Protocol) (nchecks : Nat) (R : String → List String)
@@ -252,7 +254,7 @@ theorem checkGadgets_sound {fam : String} {π : Protocol} {nchecks : Nat} {R : S
   simp only [sumsOf, Option.map_eq_some_iff] at hg
   obtain ⟨e, he, rfl⟩ := hg
   have hmem := List.mem_of_find?_eq_some he
-  have hname : e.1 = g := by simpa using! List.find?_some he
+  have hname : e.1 = g := by simpa using List.find?_some he
   have hc := List.all_eq_true.mp h e hmem
   rw [hname] at hc
   unfold checkGadget at hc
@@ -275,9 +277,9 @@ theorem checkGadgets_sound {fam : String} {π : Protocol} {nchecks : Nat} {R : S
       simp only [List.contains_eq_mem, decide_eq_false_iff_not] at this
       exact this
     · intro x hx
-      simpa using! hbind x hx
+      simpa using hbind x hx
     · intro x hx
-      simpa using! hnb x hx
+      simpa using hnb x hx
     · intro x hx
       have := hfv x hx
       simp only [Bool.or_eq_true, List.contains_iff_mem, beq_iff_eq] at this
@@ -315,7 +317,7 @@ theorem vclosed_of {m : Reads} {vgs : List VGadget} (h : vclosedB m vgs = true) 
   intro vg hvg
   have hv := List.all_eq_true.mp h vg hvg
   simp only [Bool.and_eq_true, List.all_eq_true] at hv
-  refine ⟨fun x hx ↦ ?_, fun x hx ↦ by simpa using! hv.2 x hx⟩
+  refine ⟨fun x hx ↦ ?_, fun x hx ↦ by simpa using hv.2 x hx⟩
   have := hv.1 x hx
   simp only [Bool.or_eq_true, List.contains_iff_mem, beq_iff_eq] at this
   rcases this with (h1 | h1) | h1
@@ -427,7 +429,8 @@ def rankBound (entries : List (String × GSum)) : Nat :=
 /-! ## §3. The front end on gadgets -/
 
 /-- L3 and L4 on every gadget, with the two admission checks of the source program. -/
-def frontGadgets (fam : String) (k : Nat) (el : Layout.FrontOpts) : PPMGadgetEnv → Option (List VGadget)
+def frontGadgets (fam : String) (k : Nat) (el : Layout.FrontOpts) :
+    PPMGadgetEnv → Option (List VGadget)
   | [] => some []
   | g :: gs =>
       match frontGadget fam k el g with
@@ -473,8 +476,8 @@ def certify (fam : String) (π : Protocol) (nchecks k : Nat) (gs : PPMGadgetEnv)
 
 /-- The rank ceiling of the program body: above every summarised gadget, and above the nesting
 of the recursive gadgets it calls. -/
-def programCeiling (fam : String) (k : Nat) (el : Layout.FrontOpts) (entries : List (String × GSum)) (p : QParamPPMAST) :
-    IdxExpr :=
+def programCeiling (fam : String) (k : Nat) (el : Layout.FrontOpts) (entries : List (String × GSum))
+    (p : QParamPPMAST) : IdxExpr :=
   .add (.lit (rankBound entries + 1))
     (match frontBody fam k el p with
      | some v => ce (depthOf (sumsOf entries) v)
@@ -484,7 +487,8 @@ def programCeiling (fam : String) (k : Nat) (el : Layout.FrontOpts) (entries : L
 def programFuel (fam : String) (π : Protocol) (nchecks k : Nat) (gs : PPMGadgetEnv)
     (p : QParamPPMAST) (env : VarEnv) (aenv : ArrEnv) : Nat :=
   match certify fam π nchecks k gs with
-  | some c => (qenv { env := env, aenv := aenv, base := 0 }).eval (programCeiling fam k π.eligible c.entries p)
+  | some c => (qenv { env := env, aenv := aenv, base := 0 }).eval
+    (programCeiling fam k π.eligible c.entries p)
   | none => 0
 
 /-- The program body's loop binders shadow no global its calls read. -/
@@ -503,7 +507,8 @@ def validateProgram (fam : String) (π : Protocol) (nchecks k : Nat) (gs : PPMGa
   | some c =>
       checkGadgets fam π nchecks c.reads.get c.vgs qgs c.entries && vclosedB c.reads c.vgs &&
         readsB c.reads && bindersB fam k π.eligible c.reads.get p &&
-        validateBody fam π nchecks k (sumsOf c.entries) (programCeiling fam k π.eligible c.entries p) p body
+        validateBody fam π nchecks k (sumsOf c.entries)
+          (programCeiling fam k π.eligible c.entries p) p body
 
 theorem validateProgram_spec {fam : String} {π : Protocol} {nchecks k : Nat}
     {gs : PPMGadgetEnv} {p : QParamPPMAST} {qgs : List FormalRV.QParamQEC.Syntax.Gadget}
@@ -514,7 +519,8 @@ theorem validateProgram_spec {fam : String} {π : Protocol} {nchecks k : Nat}
       VClosed c.reads.get c.vgs ∧
       (∀ g, ∀ x ∈ c.reads.get g, reserved x = false ∧ x ≠ rvDatabase) ∧
       bindersB fam k π.eligible c.reads.get p = true ∧
-      validateBody fam π nchecks k (sumsOf c.entries) (programCeiling fam k π.eligible c.entries p) p body = true := by
+      validateBody fam π nchecks k (sumsOf c.entries) (programCeiling fam k π.eligible c.entries p)
+      p body = true := by
   unfold validateProgram at h
   split at h
   · cases h
@@ -543,7 +549,8 @@ theorem compile_sound_program (hM : M.Laws) (E : Encoding M fam dc lw k)
     (hvalid : validateProgram fam π nchecks k gs p qgs body = true)
     (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
     (hfuel : programFuel fam π nchecks k gs p env aenv ≤ fuel)
-    (hok : ∀ vgs v, frontGadgets fam k π.eligible gs = some vgs → frontBody fam k π.eligible p = some v →
+    (hok : ∀ vgs v, frontGadgets fam k π.eligible gs = some vgs → frontBody fam k π.eligible p =
+    some v →
       LeavesOK dc lw k (CallOK dc lw k env vgs fuel) { env := env, aenv := aenv, base := 0 } v)
     (hq : QOK M (QCallOK M qgs fuel) (qenv { env := env, aenv := aenv, base := 0 }) body)
     (R : Density lw) (src : CReg → Nat → Bool) (r y : Nat → Bool) :
@@ -555,12 +562,12 @@ theorem compile_sound_program (hM : M.Laws) (E : Encoding M fam dc lw k)
   obtain ⟨c, hc, hvgs, hlaid, hclosed, hG, hbind, hbody⟩ := validateProgram_spec hvalid
   have hC : (qenv { env := env, aenv := aenv, base := 0 }).eval
       (programCeiling fam k π.eligible c.entries p) ≤ fuel := by
-    simpa only [programFuel, hc] using! hfuel
+    simpa only [programFuel, hc] using hfuel
   refine compile_sound_validate hM E hfam hchecks hR hk (frontGadgets_spec hvgs) hlaid hclosed hG
     fuel p body hbody env aenv (fun v hv ↦ ⟨?_, hok c.vgs v hvgs hv⟩) hq hC R src r y
   intro x hx
   simp only [bindersB, hv, List.all_eq_true] at hbind
-  simpa using! hbind x hx
+  simpa using hbind x hx
 
 
 /-! ## §4b. Summaries given as data
@@ -584,7 +591,8 @@ def validateProgramWith (fam : String) (π : Protocol) (nchecks k : Nat) (gs : P
   | some c =>
       checkGadgets fam π nchecks c.reads.get c.vgs qgs c.entries && vclosedB c.reads c.vgs &&
         readsB c.reads && bindersB fam k π.eligible c.reads.get p &&
-        validateBody fam π nchecks k (sumsOf c.entries) (programCeiling fam k π.eligible c.entries p) p body
+        validateBody fam π nchecks k (sumsOf c.entries)
+          (programCeiling fam k π.eligible c.entries p) p body
 
 theorem validateProgramWith_spec {fam : String} {π : Protocol} {nchecks k : Nat}
     {gs : PPMGadgetEnv} {entries : List (String × GSum)} {p : QParamPPMAST}
@@ -595,7 +603,8 @@ theorem validateProgramWith_spec {fam : String} {π : Protocol} {nchecks k : Nat
       VClosed c.reads.get c.vgs ∧
       (∀ g, ∀ x ∈ c.reads.get g, reserved x = false ∧ x ≠ rvDatabase) ∧
       bindersB fam k π.eligible c.reads.get p = true ∧
-      validateBody fam π nchecks k (sumsOf c.entries) (programCeiling fam k π.eligible c.entries p) p body = true := by
+      validateBody fam π nchecks k (sumsOf c.entries) (programCeiling fam k π.eligible c.entries p)
+      p body = true := by
   unfold validateProgramWith at h
   split at h
   · cases h
@@ -617,7 +626,8 @@ theorem compile_sound_programWith (hM : M.Laws) (E : Encoding M fam dc lw k)
     (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
     (hfuel : (qenv { env := env, aenv := aenv, base := 0 }).eval
       (programCeiling fam k π.eligible entries p) ≤ fuel)
-    (hok : ∀ vgs v, frontGadgets fam k π.eligible gs = some vgs → frontBody fam k π.eligible p = some v →
+    (hok : ∀ vgs v, frontGadgets fam k π.eligible gs = some vgs → frontBody fam k π.eligible p =
+      some v →
       LeavesOK dc lw k (CallOK dc lw k env vgs fuel) { env := env, aenv := aenv, base := 0 } v)
     (hq : QOK M (QCallOK M qgs fuel) (qenv { env := env, aenv := aenv, base := 0 }) body)
     (R : Density lw) (src : CReg → Nat → Bool) (r y : Nat → Bool) :
@@ -631,7 +641,7 @@ theorem compile_sound_programWith (hM : M.Laws) (E : Encoding M fam dc lw k)
     fuel p body hbody env aenv (fun v hv ↦ ⟨?_, hok c.vgs v hvgs hv⟩) hq hfuel R src r y
   intro x hx
   simp only [bindersB, hv, List.all_eq_true] at hbind
-  simpa using! hbind x hx
+  simpa using hbind x hx
 
 /-! ## §5. Gadget libraries -/
 
@@ -750,8 +760,8 @@ theorem compile_sound_library_hygienic (hM : M.Laws) (E : Encoding M fam dc lw k
         (qcallAlg M qgs n) c.reads.get P (CallOK dc lw k P c.vgs n) (QCallOK M qgs n)
         (sums := sumsOf c.entries) (fam := fam) n := by
   simp only [validateLibraryHygienic, Bool.and_eq_true] at hvalid
-  refine ⟨fun p hp fuel ctx ↦ Hygiene.eval_hygiene _ (Hygiene.sourceLeaf_respects dc lw) ?_ fuel ctx,
-    compile_sound_library hM E hchecks hR hk hvalid.2⟩
+  refine ⟨fun p hp fuel ctx ↦ Hygiene.eval_hygiene _ (Hygiene.sourceLeaf_respects dc lw) ?_
+    fuel ctx, compile_sound_library hM E hchecks hR hk hvalid.2⟩
   have e : Hygiene.hygieneOK gs (Hygiene.normalize h gs none).1 p p =
       (gadgetsHygienic gs (Hygiene.normalize h gs none).1 &&
         Hygiene.alphaB (Hygiene.readsOf gs).get [] p p) := rfl
@@ -789,7 +799,8 @@ theorem compile_sound_hygienicWith (hM : M.Laws) (E : Encoding M fam dc lw k)
       Sim E (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T := by
   simp only [validateHygienicWith, Bool.and_eq_true] at hvalid
   rw [← Hygiene.eval_hygiene _ (Hygiene.sourceLeaf_respects dc lw) hvalid.1]
-  exact compile_sound_programWith hM E hfam hchecks hR hk hvalid.2 fuel env aenv hfuel hok hq R src r y
+  exact compile_sound_programWith hM E hfam hchecks hR hk hvalid.2 fuel env aenv hfuel hok hq
+    R src r y
 
 /-- `validateLibrary` against the summaries `entries`. -/
 def validateLibraryWith (fam : String) (π : Protocol) (nchecks k : Nat) (gs : PPMGadgetEnv)
@@ -856,8 +867,8 @@ theorem compile_sound_library_hygienicWith (hM : M.Laws) (E : Encoding M fam dc 
         (qcallAlg M qgs n) c.reads.get P (CallOK dc lw k P c.vgs n) (QCallOK M qgs n)
         (sums := sumsOf c.entries) (fam := fam) n := by
   simp only [validateLibraryHygienicWith, Bool.and_eq_true] at hvalid
-  refine ⟨fun p hp fuel ctx ↦ Hygiene.eval_hygiene _ (Hygiene.sourceLeaf_respects dc lw) ?_ fuel ctx,
-    compile_sound_libraryWith hM E hchecks hR hk hvalid.2⟩
+  refine ⟨fun p hp fuel ctx ↦ Hygiene.eval_hygiene _ (Hygiene.sourceLeaf_respects dc lw) ?_
+    fuel ctx, compile_sound_libraryWith hM E hchecks hR hk hvalid.2⟩
   have e : Hygiene.hygieneOK gs (Hygiene.normalize h gs none).1 p p =
       (gadgetsHygienic gs (Hygiene.normalize h gs none).1 &&
         Hygiene.alphaB (Hygiene.readsOf gs).get [] p p) := rfl
@@ -908,7 +919,8 @@ def totalsB (fam : String) (π : Protocol) (nchecks k : Nat) (gs : PPMGadgetEnv)
       match frontBody fam k π.eligible p with
       | none => false
       | some v =>
-          match derive fam π nchecks (sumsOf c.entries) (programCeiling fam k π.eligible c.entries p) []
+          match derive fam π nchecks (sumsOf c.entries)
+            (programCeiling fam k π.eligible c.entries p) []
               ⟨zeroCursors, [], [], 0, π.mirror⟩ 0 v with
           | none => false
           | some (_, Γ2, _) =>
@@ -919,7 +931,8 @@ def totalsB (fam : String) (π : Protocol) (nchecks k : Nat) (gs : PPMGadgetEnv)
 
 theorem withinTotals_of_good {env : Env} {Γ : LState} {L : Ledger} (h : Good env Γ L)
     {anc blocks : Nat} (hp : env.physAt Γ.cur.phys ≤ anc)
-    (hl : env.frame.logical + env.eval Γ.cur.logical ≤ blocks) : withinTotals anc blocks L = true := by
+    (hl : env.frame.logical + env.eval Γ.cur.logical ≤ blocks) :
+    withinTotals anc blocks L = true := by
   simp only [withinTotals, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq]
   exact ⟨fun i hi ↦ (h.phys i hi).imp id (fun h1 ↦ le_trans h1 hp),
     fun i hi ↦ (h.log i hi).imp id (fun h1 ↦ le_trans h1 hl)⟩
@@ -944,11 +957,11 @@ theorem ledger_sound_program {fam : String} {π : Protocol} {nchecks k : Nat}
   obtain ⟨v, q, Γ2, n2, hv, hd, _, _, hconv⟩ := validateBody_spec hbody
   have hC : (qenv { env := env, aenv := aenv, base := 0 }).eval
       (programCeiling fam k π.eligible c.entries p) ≤ fuel := by
-    simpa only [programFuel, hc] using! hfuel
+    simpa only [programFuel, hc] using hfuel
   have hbind2 : ∀ x ∈ vbinders v, x ∉ vbelow c.reads.get v := by
     intro x hx
     simp only [bindersB, hv, List.all_eq_true] at hbind
-    simpa using! hbind x hx
+    simpa using hbind x hx
   obtain ⟨L, hrun, hgood⟩ := ledger_sound hfam hlaid hG fuel
     (derive_sound fam π nchecks _ _ v [] _ 0 q Γ2 n2 hd) hconv hbind2 env aenv hC
   simp only [totalsB, hc, hv, hd, Bool.and_eq_true] at htot

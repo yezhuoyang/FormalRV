@@ -4,15 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Callees.OnePrimeLoop2P
 /-!
 # The coherent third loop's given row on pairs of members
 
-This module reads the coherent third loop's parsed given row on pairs of its members, polarized over the
-row's amplitude table: `l3_post` reads the row at one amplitude table as a column pair, its output is
-classical on the given records, and `l3_branch` moves each pair at the bound reading to the pair of output
-labels with the reading's sign weights, once the loop's other records are forgotten.
+This module reads the coherent third loop's parsed given row on pairs of its members, polarized over
+the row's amplitude table: `l3_post` reads the row at one amplitude table as a column pair, its
+output is classical on the given records, and `l3_branch` moves each pair at the bound reading to
+the pair of output labels with the reading's sign weights, once the loop's other records are
+forgotten.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -42,7 +41,8 @@ theorem famColK_single (dim : Nat) {ι : Type} (S : Finset ι) (enc : ι → Nat
     famColK dim S enc κ L (fun n ↦ if n = enc p then 1 else 0) = κ p • f_to_vec dim (L p) := by
   show ∑ q ∈ S, ((if enc q = enc p then (1 : ℂ) else 0) * κ q) • f_to_vec dim (L q) = _
   rw [Finset.sum_eq_single_of_mem p hp (fun q hq hne ↦ by
-    rw [ite_eq_right (fun h ↦ hne (henc q hq p hp h)), zero_mul, zero_smul]), ite_eq_left rfl, one_mul]
+    rw [ite_eq_right (fun h ↦ hne (henc q hq p hp h)), zero_mul, zero_smul]), ite_eq_left rfl,
+      one_mul]
 
 /-- the sign weight of a member's `dlog` word at the bound reading -/
 noncomputable def l3κ (T : Tables) (w : String → Nat) (d : Nat) : ℂ :=
@@ -128,7 +128,8 @@ theorem l3_post (α : ℕ → ℂ) :
   refine ⟨hcl, ?_⟩
   have hsel := hst.1
   rw [HoareLoop3Coherent.ensures_shape] at hsel
-  change satisfiesKetStab l3Defs (rowFuel F w) (ampC cc α) (w "dim") (HoareUnloop3Coherent.rdFam coefE outW) _ at hsel
+  change satisfiesKetStab l3Defs (rowFuel F w) (ampC cc α) (w "dim")
+    (HoareUnloop3Coherent.rdFam coefE outW) _ at hsel
   unfold satisfiesKetStab at hsel
   simp only at hsel
   rw [hG] at hsel
@@ -141,7 +142,8 @@ theorem l3_post (α : ℕ → ℂ) :
     simp only
     rw [HoareLoop3Coherent.given_wires G (ampC cc α) w hwa h htop hrb, evalF_var_any, hwa,
       toN_natCast]
-  have hout : Ket.toVec l3Defs (G + 1) (ampC cc α) (w "dim") (HoareUnloop3Coherent.rdFam coefE outW) =
+  have hout : Ket.toVec l3Defs (G + 1) (ampC cc α) (w "dim")
+    (HoareUnloop3Coherent.rdFam coefE outW) =
       famColK (w "dim") (S0 w) (enc3 (w "dim")) (fun p ↦ l3κ T w p.2) (l3Out T w) α := by
     rw [HoareLoop3Coherent.fam2_vector _ _ (ampC cc α) w hwa coefE outW
       HoareLoop3Coherent.outW_basis]
@@ -150,7 +152,8 @@ theorem l3_post (α : ℕ → ℂ) :
       HoareLoop3Coherent.basis_at G (ampC cc α) w hwa hpg ha T hT hp1 hcap hGb p, ampC_lookup]
     unfold l3κ l3Out enc3
     rw [mul_div_assoc]
-  have hrs : restWires (w "dim") (Ket.wires l3Defs (G + 1) (ampC cc α) (HoareUnloop3Coherent.rdFam coefE outW)) =
+  have hrs : restWires (w "dim")
+    (Ket.wires l3Defs (G + 1) (ampC cc α) (HoareUnloop3Coherent.rdFam coefE outW)) =
       l3Rest F cc w := by
     unfold l3Rest restWires
     rw [hG]

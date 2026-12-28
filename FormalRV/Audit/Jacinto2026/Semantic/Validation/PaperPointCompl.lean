@@ -7,22 +7,20 @@ import FormalRV.QParamSpec.Basis.Probability.PureEventComplement
 
 `PaperPointRequires.source_row_at_point_full` reads a recoverable outcome with probability at least
 `1 − ehTail − 2^{−3} ≥ 0.87`. The same parsed program and the same event have probability at least
-`1 − (√ehTail + √(2K/2^28))² ≥ 0.9841`, `K = 2·606·418 = 506,616` (`source_recoverable_at_point`). The
-paper's linear count `K·2^{−28} = 0.0019` on top of the tail gives `0.9940`.
+`1 − (√ehTail + √(2K/2^28))² ≥ 0.9841`, `K = 2·606·418 = 506,616` (`source_recoverable_at_point`).
+The paper's linear count `K·2^{−28} = 0.0019` on top of the tail gives `0.9940`.
 
-**The paper's linear count is not implied** (`linear_count_not_implied_at_point`, an authors' gap). The
-deviation theorems give two facts: the reference's failure and the squared distance `2K/2^28` of the
-program's state from it. A reference failing with probability `0.0039` (below the tail's `0.004144`) and
-a state at squared distance `0.0030 ≤ 2K/2^28` from it can fail with probability `0.0137`, more than the
-paper's `0.0039 + K·2^{−28} = 0.0058`. So `1 − ehTail − K·2^{−28}` needs a fact the paper does not
-state: that the coset deviation adds failure probability and does not interfere with the readout's
-failure amplitude (for instance, that it is flagged or orthogonal to the success event). The cross term
-`2D√f` of `0.9841` is what the distance alone gives.
+**The paper's linear count is not implied** (`linear_count_not_implied_at_point`, an authors' gap).
+The deviation theorems give two facts: the reference's failure and the squared distance `2K/2^28` of
+the program's state from it. A reference failing with probability `0.0039` (below the tail's
+`0.004144`) and a state at squared distance `0.0030 ≤ 2K/2^28` from it can fail with probability
+`0.0137`, more than the paper's `0.0039 + K·2^{−28} = 0.0058`. So `1 − ehTail − K·2^{−28}` needs a
+fact the paper does not state: that the coset deviation adds failure probability and does not
+interfere with the readout's failure amplitude (for instance, that it is flagged or orthogonal to
+the success event). The cross term `2D√f` of `0.9841` is what the distance alone gives.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 40000
-set_option maxHeartbeats 16000000
 set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.Jacinto2026.PaperPointRequires

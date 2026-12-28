@@ -15,8 +15,6 @@ open ScopedEffectIterations (offset)
 open LoopChoiceContinuationFixture (target)
 
 set_option Elab.async false
-set_option maxRecDepth 30000
-set_option maxHeartbeats 2000000
 
 theorem local_checked : ScopedProgramFraming.check compiled.2 = true := by decide +kernel
 

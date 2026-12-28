@@ -3,46 +3,47 @@ import FormalRV.Examples.Lookup.SegCohArbCtx
 /-!
 # The three `Lookup.prog` rows
 
-This module proves `lkSeg_row_at_an_arbitrary_ctx`, `unaryQROMCoh_correct` and `lookup_row_at_an_arbitrary_ctx`, each concluding
-`specTriple <Req> lkDefs 64 c dim C` at an arbitrary `c : Ctx`, generic in the depth `d`, the word width `W`,
-the band bases, `posStride`, the segment slack, the record base, `dim` and an arbitrary Nat-valued table; the
-requests are first checked to be the corpus ones (`lkSegReqRow_is_the_corpus_req`, ...). Because the rows go
-through the congruence `QParamSpec.CtxCongr.specTriple_of_agreeOn`, the context hypothesis `LkCtxAt`
-additionally requires seventeen binder names to be unbound in `c` and the fields `arrs`, `amps`, `regs` and
-`rbase` to be pinned (`FieldsPinned`); `SegCohArbCtx` discharges both at several contexts and shows them
-refutable. `lookup_row_at_an_arbitrary_ctx` fixes `base = tOff = 0`, as `Lookup.prog`'s `program lookup` line does.
+This module proves `lkSeg_row_at_an_arbitrary_ctx`, `unaryQROMCoh_correct` and
+`lookup_row_at_an_arbitrary_ctx`, each concluding `specTriple <Req> lkDefs 64 c dim C` at an
+arbitrary `c : Ctx`, generic in the depth `d`, the word width `W`, the band bases, `posStride`, the
+segment slack, the record base, `dim` and an arbitrary Nat-valued table; the requests are first
+checked to be the corpus ones (`lkSegReqRow_is_the_corpus_req`, ...). Because the rows go through
+the congruence `QParamSpec.CtxCongr.specTriple_of_agreeOn`, the context hypothesis `LkCtxAt`
+additionally requires seventeen binder names to be unbound in `c` and the fields `arrs`, `amps`,
+`regs` and `rbase` to be pinned (`FieldsPinned`); `SegCohArbCtx` discharges both at several contexts
+and shows them refutable. `lookup_row_at_an_arbitrary_ctx` fixes `base = tOff = 0`, as
+`Lookup.prog`'s `program lookup` line does.
 
 ## Side conditions the other `_correct` rows do not carry
 
 `mcz_correct`, `djOracle_correct`, `gadgetPaper_correct` and `RowClose.shor_correct` thread their
-`lookupVar` hypotheses through `valN_var` directly; these three rows go through the congruence, so before
-citing them note what `LkCtxAt` adds. The shadow condition (`y`, `u`, `α`, `k` and the seven `define`s'
-parameters and Σ binders unbound in `c`) is needed because `SExpr.varsOf` is binder-blind, so the
-congruence asks for agreement at names that are always shadowed before they are read. The field pins
-(`c.arrs = [("T", tf)]`, `c.amps = []`, `c.regs = fun _ => false`, `c.rbase = 0`) are needed because
-`SExpr.varsOf` drops the array name in `.idx` and the family name in `.amp`, and `Band.varsOf` records no
-register. Both constrain the shape of the context, not the block's mathematics; `SegCohArbCtx` discharges
-them at four structurally different contexts and shows them load-bearing
-(`the_named_equations_are_load_bearing`, `the_shadow_condition_is_refutable`). Removing them would mean
-mirroring the congruence chain behind `specTriple_of_agreeOn` with a name predicate in place of the name
-list; no new mathematics.
+`lookupVar` hypotheses through `valN_var` directly; these three rows go through the congruence, so
+before citing them note what `LkCtxAt` adds. The shadow condition (`y`, `u`, `α`, `k` and the seven
+`define`s' parameters and Σ binders unbound in `c`) is needed because `SExpr.varsOf` is
+binder-blind, so the congruence asks for agreement at names that are always shadowed before they are
+read. The field pins (`c.arrs = [("T", tf)]`, `c.amps = []`, `c.regs = fun _ => false`,
+`c.rbase = 0`) are needed because `SExpr.varsOf` drops the array name in `.idx` and the family name
+in `.amp`, and `Band.varsOf` records no register. Both constrain the shape of the context, not the
+block's mathematics; `SegCohArbCtx` discharges them at four structurally different contexts and
+shows them load-bearing (`the_named_equations_are_load_bearing`,
+`the_shadow_condition_is_refutable`). Removing them would mean mirroring the congruence chain behind
+`specTriple_of_agreeOn` with a name predicate in place of the name list; no new mathematics.
 
 ## Other hypotheses
 
-`base = tOff = 0` in `lookup_row_at_an_arbitrary_ctx` is not a gap: the channel is `lkProgC`'s own `toBaseCom`.
-`0 < posStride` is the block's own `requires` conjunct and is load-bearing
-(`SegCohStridedLeaf.strideBasisClaim_fails_at_posStride_zero`: at stride 0 every trip targets the same
-wire, so a two-bit table row emits `CX;CX`, the identity, while the law claims one flip).
+`base = tOff = 0` in `lookup_row_at_an_arbitrary_ctx` is not a gap: the channel is `lkProgC`'s own
+`toBaseCom`. `0 < posStride` is the block's own `requires` conjunct and is load-bearing
+(`SegCohStridedLeaf.strideBasisClaim_fails_at_posStride_zero`: at stride 0 every trip targets the
+same wire, so a two-bit table row emits `CX;CX`, the identity, while the law claims one flip).
 `posB + posS * W ≤ ct` is supplied by the callers, not by `unaryQROMSegCoh`'s `requires`
-(`SegCohInclusion.inclusion_is_false_without_the_ordered_pos_ctl_bound` is a counterexample at which all
-of that block's conjuncts hold).
+(`SegCohInclusion.inclusion_is_false_without_the_ordered_pos_ctl_bound` is a counterexample at which
+all of that block's conjuncts hold).
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Examples.Lookup.Rows
 
@@ -62,7 +63,8 @@ open FormalRV.Framework
 
 /-! ## §0 The ledger binding
 
-These three lines bind this file to the `.prog` itself.  The `rfl` pins are the point: they prove the locally bound `Req`s are the ones `FormalRV/Examples/Lookup/Proof.lean` binds. -/
+These three lines bind this file to the `.prog` itself.  The `rfl` pins are the point: they prove
+the locally bound `Req`s are the ones `FormalRV/Examples/Lookup/Proof.lean` binds. -/
 
 qparmspec_def lkSegReqRow from "FormalRV/Examples/Lookup/Lookup.prog" for "unaryQROMSegCoh"
 qparmspec_def lkCohReqRow from "FormalRV/Examples/Lookup/Lookup.prog" for "unaryQROMCoh"

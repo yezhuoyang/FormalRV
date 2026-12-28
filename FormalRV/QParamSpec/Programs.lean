@@ -8,16 +8,16 @@ import FormalRV.QParamSpec.FromProg
 
 This module declares the five exercise programs `dj`, `grover`, `measAdder`, `lookup` and `shor` by
 `prog_def`, each as the parse of its `.prog` file under `FormalRV/Examples/`, so that no program is
-written as a Lean term. The one exception is `groverDiffusion`, which is inline in `GroverLegacy.prog`'s
-program section rather than a gadget; it is kept as a named sub-term and pinned inside the parsed
-`grover` by `grover_contains_the_diffusion`. Builds must run from the repository root, because `prog_def`
-reads paths relative to it.
+written as a Lean term. The one exception is `groverDiffusion`, which is inline in
+`GroverLegacy.prog`'s program section rather than a gadget; it is kept as a named sub-term and
+pinned inside the parsed `grover` by `grover_contains_the_diffusion`. Builds must run from the
+repository root, because `prog_def` reads paths relative to it.
 
-The `.prog` file is the one definition of its program. `prog_def` (`FromProg.lean`) reads the file at
-elaboration time, runs `Exercise.Parser.parseChecked` (the parse together with the `q:`/`c:` width
-and call-resolution checks), reflects the resulting `Circ` into a term and declares the constant to
-be exactly that parse. There is therefore no second, hand-written copy to reconcile, and none should
-be added here; the CI step `scripts/checks/check_prog_sole_source.py` refuses one.
+The `.prog` file is the one definition of its program. `prog_def` (`FromProg.lean`) reads the file
+at elaboration time, runs `Exercise.Parser.parseChecked` (the parse together with the `q:`/`c:`
+width and call-resolution checks), reflects the resulting `Circ` into a term and declares the
+constant to be exactly that parse. There is therefore no second, hand-written copy to reconcile, and
+none should be added here; the CI step `scripts/checks/check_prog_sole_source.py` refuses one.
 -/
 
 namespace FormalRV.QParamSpec.Programs
@@ -30,8 +30,9 @@ set_option relaxedAutoImplicit false
 
 -- Not `private`.  These four are the surface the spec files reason about, so a proof that has to
 -- name a program's shape must be able to put them in a `simp` set — and a `private def` in another
--- module cannot be named at all.  `FormalRV/Examples/DJ/GadgetSpec.lean`'s `dj_loopsLiveSource_holds` is the first
--- proof that needs it and it is not the last.  These are syntax helpers, not programs.
+-- module cannot be named at all.  `FormalRV/Examples/DJ/GadgetSpec.lean`'s
+-- `dj_loopsLiveSource_holds` is the first proof that needs it and it is not the last.  These are
+-- syntax helpers, not programs.
 def v (s : String) : GExpr := var s
 /-- A gadget call at the identity placement (construction-only; never a pattern). -/
 def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args MapExpr.idM
@@ -81,6 +82,7 @@ theorem grover_contains_the_diffusion :
       (forRange "i" n0 (v "n") (Circ.H (v "i"))
         ⨾ forRange "t" n0 (v "k")
             (gc "groverOracle" [v "n", v "s", v "anc"] ⨾ groverDiffusion)
-        ⨾ forRange "i" n0 (v "n") (Circ.mzInto (v "i") (add (add (v "rec") (v "n")) (v "i")))) := rfl
+        ⨾ forRange "i" n0 (v "n") (Circ.mzInto (v "i") (add (add (v "rec") (v "n")) (v "i")))) :=
+        rfl
 
 end FormalRV.QParamSpec.Programs

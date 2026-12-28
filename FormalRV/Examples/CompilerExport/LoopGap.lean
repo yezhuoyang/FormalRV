@@ -9,8 +9,6 @@ namespace FormalRV.CompilerExportTests.LoopGap
 
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation AddressedPauliMatrix LoopGapFixture
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def code := target.codes[0]
 def environment (n : Nat) : Environment := { vars := [("n", n)] }

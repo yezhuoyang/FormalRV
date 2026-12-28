@@ -6,14 +6,15 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.Def
 # Power-of-two constant add, underflow flag and conditional add-back target
 
 This module proves the power-of-two case of the Gidney modular adder and the first facts about the
-conditional add-back. `patched_adder_add_const_pow2` and its bundled form show that the patched Gidney adder
-with `c` in the read register writes `(x + c) mod 2^bits` to the target, and
-`patched_adder_sub_const_pow2` gives the wraparound subtraction with read `2^bits - N`. The split-case
-lemmas (`subConstPow2Spec_of_le`, `subConstPow2Spec_of_lt`, `subConstPow2WideSpec_high_bit`) and
-`patched_adder_sub_const_underflow_flag` show that at width `bits + 1` the target's high bit is the
-comparison flag `decide (x < N)`. It also proves the frame lemma `applyNat_commute_update_above_dim` for
-well-typed gates, the action of `prepareMaskedConstRead`, and `conditionalAddConstGate_target_decode`: the
-target becomes `(x + (if flag then N else 0)) mod 2^bits`. It is the first part of `Gidney.PowerOfTwoCase`.
+conditional add-back. `patched_adder_add_const_pow2` and its bundled form show that the patched
+Gidney adder with `c` in the read register writes `(x + c) mod 2^bits` to the target, and
+`patched_adder_sub_const_pow2` gives the wraparound subtraction with read `2^bits - N`. The
+split-case lemmas (`subConstPow2Spec_of_le`, `subConstPow2Spec_of_lt`,
+`subConstPow2WideSpec_high_bit`) and `patched_adder_sub_const_underflow_flag` show that at width
+`bits + 1` the target's high bit is the comparison flag `decide (x < N)`. It also proves the frame
+lemma `applyNat_commute_update_above_dim` for well-typed gates, the action of
+`prepareMaskedConstRead`, and `conditionalAddConstGate_target_decode`: the target becomes
+`(x + (if flag then N else 0)) mod 2^bits`. It is the first part of `Gidney.PowerOfTwoCase`.
 -/
 
 namespace FormalRV.Arithmetic

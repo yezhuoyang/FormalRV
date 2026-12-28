@@ -6,14 +6,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Cohe
 # Third-step channel inputs from the A2 source family
 
 This module shows that the source family supplies the actual third-step channel's pointwise inputs;
-every cell fact comes from the parsed writer, including the copied address. The member label `label` is
-the parsed input writer's basis assignment, and `meets`, `address`, `control` and `copied_address` read
-the channel's input cells, address, control and copied address off it.
+every cell fact comes from the parsed writer, including the copied address. The member label `label`
+is the parsed input writer's basis assignment, and `meets`, `address`, `control` and
+`copied_address` read the channel's input cells, address, control and copied address off it.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Admission
 

@@ -12,12 +12,13 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.ControlledMod
 /-!
 # Forward faithfulness of the Gidney modular adder
 
-This module re-exports the proofs that the Gidney modular-adder pipeline computes `(x + c) mod N`, split
-into submodules in the same namespace. `ForwardFaithfulness.AdderAndConstReadFrames` gives the adder frame
-lemmas and the dirty-flag target decode, `ForwardFaithfulness.DirtyFlagWorkspaceAndUncompute` the
-dirty-flag workspace and `flagUncomputeGate_correct`, `ForwardFaithfulness.ConditionalAddStateEq` the clean
-gate's `modAddConstGate_state_eq` and `conditionalAddConstGate_state_eq`, and
-`ForwardFaithfulness.ControlledModAddCommute` the commute lemmas and first steps of the controlled adder.
-It also re-exports `Gidney.CondAddTightFlag`, the conditional add's state equation at the tight bound
-`3 * bits ≤ flagIdx` (`condAddGate_state_eq_tight`).
+This module re-exports the proofs that the Gidney modular-adder pipeline computes `(x + c) mod N`,
+split into submodules in the same namespace. `ForwardFaithfulness.AdderAndConstReadFrames` gives the
+adder frame lemmas and the dirty-flag target decode,
+`ForwardFaithfulness.DirtyFlagWorkspaceAndUncompute` the dirty-flag workspace and
+`flagUncomputeGate_correct`, `ForwardFaithfulness.ConditionalAddStateEq` the clean gate's
+`modAddConstGate_state_eq` and `conditionalAddConstGate_state_eq`, and
+`ForwardFaithfulness.ControlledModAddCommute` the commute lemmas and first steps of the controlled
+adder. It also re-exports `Gidney.CondAddTightFlag`, the conditional add's state equation at the
+tight bound `3 * bits ≤ flagIdx` (`condAddGate_state_eq_tight`).
 -/

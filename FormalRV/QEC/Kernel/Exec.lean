@@ -80,7 +80,8 @@ theorem exec_preserves (M : Device) : ∀ (p : QECProg) (env : String → Nat) (
   | .forRange v lo hi body, env, s, s', hinv, h => by
       rw [exec] at h
       exact iterate_preserves M _
-        (fun i x y hx hxy => exec_preserves M body (Symbolic.Env.update env v i) x y hx hxy) _ _ s s' hinv h
+        (fun i x y hx hxy => exec_preserves M body (Symbolic.Env.update env v i) x y hx hxy) _ _ s
+        s' hinv h
 
 /-- **The device is never over-committed**, for any program. -/
 theorem exec_respects_device (M : Device) (p : QECProg) (env : String → Nat) (s s' : Kern)
@@ -123,8 +124,10 @@ def qpeEnv (k d : Nat) : String → Nat := fun t => if t = "k" then k else if t 
 
 /-- One round returns the machine to its starting configuration, `d` cycles later. -/
 theorem qpeBody_exec (k d c : Nat) (hd : 0 < d) (j : Nat) :
-    exec tinyBoard (Symbolic.Env.update (qpeEnv k d) "j" j) qpeBody (bootState c) = some (bootState (c + d)) := by
-  have henv : Symbolic.Env.update (qpeEnv k d) "j" j "d" = d := by simp [Symbolic.Env.update, qpeEnv]
+    exec tinyBoard (Symbolic.Env.update (qpeEnv k d) "j" j) qpeBody (bootState c) =
+    some (bootState (c + d)) := by
+  have henv : Symbolic.Env.update (qpeEnv k d) "j" j "d" = d := by
+    simp [Symbolic.Env.update, qpeEnv]
   have hdec : decide (0 < d) = true := decide_eq_true hd
   simp [exec, qpeBody, evalStmt, QECStmt.merge, LTarget.patches, evalRegion, evalCell,
         corridorE, nexpr_eval, henv, hd,

@@ -5,17 +5,15 @@ import FormalRV.QParamSpec.Hoare.LoweringEnv
 # Forward-propagation calls and recursive source coverage
 
 This module proves recursive source coverage and the actual forward-propagation branch applications.
-`recursive_source_coverage` shows that every child in the core rows `coreRows` has both state columns and
-resolves with the right arity. `prop_step_contract` shows that both branches of the actual loop body
-`propStep` consume a proved placed source contract, the parent width at a placement supplying the child's
-admission for every executed iteration, and `forward_calls_contract` reads the propagation's placed row at
-every placement the forward caller `forwardCalls` can take. These assertions retain the current input
-state as a premise; coverage is not an outcome proof.
+`recursive_source_coverage` shows that every child in the core rows `coreRows` has both state
+columns and resolves with the right arity. `prop_step_contract` shows that both branches of the
+actual loop body `propStep` consume a proved placed source contract, the parent width at a placement
+supplying the child's admission for every executed iteration, and `forward_calls_contract` reads the
+propagation's placed row at every placement the forward caller `forwardCalls` can take. These
+assertions retain the current input state as a premise; coverage is not an outcome proof.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareForwardCallUse
 
@@ -78,8 +76,8 @@ theorem prop_step_contract (F dim m off : Nat) (c : Ctx) (hd : off + 3*m+2 ≤ d
       simp [firstGate, gateCom, shiftGate, nexpr_eval, FormalRV.Symbolic.NExpr.subst,
         Nat.add_comm]
     · exact holds_le _ _ _ _ _ _ dim
-        (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (base_value _ off)) (evalF_lit_any _ _ _ _))
-        (valN_var _ _ _ _ _ (dim_value _ off dim (hdim 0))) (by omega)
+        (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (base_value _ off))
+        (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ (dim_value _ off dim (hdim 0))) (by omega)
   | succ k =>
     have hi : (callContext c dim m (k+1)).lookupVar "i" = ((k+1 : Nat) : ℂ) := by
       simp [callContext, Ctx.lookupVar]

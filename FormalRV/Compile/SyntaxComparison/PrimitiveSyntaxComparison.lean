@@ -4,10 +4,11 @@ import FormalRV.Compile.SyntaxComparison.TargetReplayEquivalence
 /-!
 # Syntax comparison of frame updates and symbolic rotations
 
-This module compares frame updates, decoded conditional frames and symbolic rotations at syntax level.
-Each primitive is read into `Data` (`read`, `Read`), normalized by `Data.normal` with
+This module compares frame updates, decoded conditional frames and symbolic rotations at syntax
+level. Each primitive is read into `Data` (`read`, `Read`), normalized by `Data.normal` with
 `Data.normal_action`, and `generate` returns a `Certificate` whose `Certificate.actions` gives equal
-target actions. Every interpreted field is retained; only arithmetic and lexical depth are normalized.
+target actions. Every interpreted field is retained; only arithmetic and lexical depth are
+normalized.
 -/
 
 namespace FormalRV.Compile.PrimitiveSyntaxComparison
@@ -52,7 +53,7 @@ theorem Data.normal_action (d : Data) (ctx : TargetExecution.Context) :
     FramedOperandNormalization.ground_target, FramedOperandNormalization.band_at,
     FramedOperandNormalization.index_eval]
 
-def Data.kind (d : Data) : TargetComposition.Primitive d.statement := by
+theorem Data.kind (d : Data) : TargetComposition.Primitive d.statement := by
   cases d
   · exact .frame _
   · exact .conditional _ _

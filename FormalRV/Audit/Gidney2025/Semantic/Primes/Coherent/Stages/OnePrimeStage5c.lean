@@ -3,14 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Stages.OnePrimeStage5b
 /-!
 # The reverse third loop as a keyed stage
 
-This module makes the reverse third loop a keyed stage of the branch invariant (`u3_stage`), from its parsed
-row bound at every reading of the forward records.
+This module makes the reverse third loop a keyed stage of the branch invariant (`u3_stage`), from
+its parsed row bound at every reading of the forward records.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -60,15 +58,16 @@ theorem u3_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb :
   have hva (α : ℕ → ℂ) : ∀ s, (ampC (cc.withVar "rec" ((0 : Nat) : ℂ)) α).lookupVar s =
       (Symbolic.Env.update w "rec" 0 s : ℂ) := fun s ↦ hv0 s
   have ht0 : ∀ n, (cc.withVar "rec" ((0 : Nat) : ℂ)).lookupArr "Tanf" n =
-      (arrAt aenv "Tanf" n : ℂ) := fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n
+      (arrAt aenv "Tanf" n : ℂ) := fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n
   have hb0 : ∀ n, (cc.withVar "rec" ((0 : Nat) : ℂ)).lookupArr "Tbar" n = (tb n : ℂ) :=
-    fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! hb n
+    fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using hb n
   have N := HoareUnloop3Coherent.top_num (F + 2 * w "W3a" + 2 * w "W3b" + 31) _
     (Symbolic.Env.update w "rec" 0) (arrAt aenv "Tanf") tb (hva 0) (fun n ↦ ht0 n) (fun n ↦ hb0 n)
     TB hT (hr 0 0)
   obtain ⟨a1, a2, a3, -⟩ := HoareUnloop3Coherent.top_all _ _ tb N
   have ha : 2 ≤ w "W3a" := a3
-  have htop0' : CWFN (Symbolic.Env.update w "rec" 0) + HoareUnloop3RecordSource.fourthWidth (Symbolic.Env.update w "rec" 0) ≤
+  have htop0' : CWFN (Symbolic.Env.update w "rec" 0) + HoareUnloop3RecordSource.fourthWidth
+    (Symbolic.Env.update w "rec" 0) ≤
       Symbolic.Env.update w "rec" 0 "cb" := by have := N.rs.top; omega
   have htop0 : CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb" := htop0'
   have hp1' : 1 < TB.pr (Symbolic.Env.update w "rec" 0 "i") := by have := N.rs.p_two; omega
@@ -97,7 +96,8 @@ theorem u3_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb :
       (tpInIn TB (Symbolic.Env.update w "rec" m) z x) q = _
     rw [writeBits_list _ (hWn' m), hWm]
   have hOut (m z x q : Nat) : tpOut TB (Symbolic.Env.update w "rec" m) z x q =
-      if q ∈ W then m.testBit (W.idxOf q) else tpOutIn TB (Symbolic.Env.update w "rec" m) z x q := by
+      if q ∈ W then m.testBit (W.idxOf q) else tpOutIn TB (Symbolic.Env.update w "rec" m) z
+      x q := by
     show writeBits (recWires (withU2 (Symbolic.Env.update w "rec" m) 0)) m
       (tpOutIn TB (Symbolic.Env.update w "rec" m) z x) q = _
     rw [writeBits_list _ (hWn' m), hWm]
@@ -135,11 +135,12 @@ theorem u3_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb :
     (fun m hm z x ↦ keyL_of_bits W hWn _ m hm (fun q hq ↦ by
       show tpOut _ _ z x q = _
       rw [hOut, ite_eq_left hq]))
-    (fun m d ↦ sgnS TB (Symbolic.Env.update w "rec" m) d) (HoareUnloop3TopLowering.command w aenv tb)
+    (fun m d ↦ sgnS TB (Symbolic.Env.update w "rec" m) d)
+      (HoareUnloop3TopLowering.command w aenv tb)
     (fun m _ z hz x hx z' hz' x' hx' ↦ by
       have hp := u3_pair F (cc.withVar "rec" (m : ℂ)) (Symbolic.Env.update w "rec" m) aenv tb
-        (bind_values cc w hv "rec" m) (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n)
-        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! hb n) TB hT (hr m) (z, x) (z', x')
+        (bind_values cc w hv "rec" m) (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n)
+        (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using hb n) TB hT (hr m) (z, x) (z', x')
         (Finset.mem_product.mpr ⟨Finset.mem_range.mpr hz, hx⟩)
         (Finset.mem_product.mpr ⟨Finset.mem_range.mpr hz', hx'⟩)
       rw [u3Rest_rec F w ha htop0 TB hp1 hcap cc hv hT m G hG hGF] at hp

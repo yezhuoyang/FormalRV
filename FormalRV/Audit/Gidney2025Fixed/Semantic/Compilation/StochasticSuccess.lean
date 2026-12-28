@@ -29,18 +29,18 @@ This file bounds `Λ` for the System row of the point and evaluates the bound:
 
 ## The locations (stated inputs, not proved here)
 
-* `1,198,345,224,467,088` hot block-rounds: the program's 424 hot blocks (`top − m`) for the System row's
-  runtime, `2,826,285,906,761,919 ns` (the VM-validated listing, strict mode), in rounds of the
-  paper's `1 µs` cycle, rounded up (the listing's own round is `1,075 ns`, so this over-counts);
+* `1,198,345,224,467,088` hot block-rounds: the program's 424 hot blocks (`top − m`) for the System
+  row's runtime, `2,826,285,906,761,919 ns` (the VM-validated listing, strict mode), in rounds of
+  the paper's `1 µs` cycle, rounded up (the listing's own round is `1,075 ns`, so this over-counts);
 * `45,220,574,508,192` cold block-rounds: its 16 yoked blocks for the same time;
-* `3,186,566,451` CCZ-type states and `2,849` `|T>` states, the `.qppm`'s printed `N_T` at the point;
+* `3,186,566,451` CCZ-type states and `2,849` `|T>` states, the `.qppm`'s printed `N_T` at the
+  point;
 * `800,418,067,999` logical measurements and `|Y+>` preparations, the printed `N_L`
   (`export_hierarchy --state-counts`, md5 `d9deeb12f7ac6352f085c112b5dfaa26` of the joined `.qppm`).
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Compilation
 

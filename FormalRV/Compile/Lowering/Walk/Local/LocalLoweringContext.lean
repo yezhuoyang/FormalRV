@@ -3,11 +3,12 @@ import FormalRV.Compile.Lowering.Walk.Local.LocalLowering
 /-!
 # Joint invariant of the local lowering induction
 
-This module defines `Invariant`, the joint invariant used by the executable local lowering induction: the
-compiler-context invariant together with the cursor families and the record and resource floors. Record
-freshness is kept separately from latest-writer tracking. Every operation advances the actual branch cursor
-and the symbolic compiler context together (`update`, `Invariant.next`), with no supplied intermediate
-history; `Invariant.index`, `Invariant.factors` and `Invariant.selector` read the invariant.
+This module defines `Invariant`, the joint invariant used by the executable local lowering
+induction: the compiler-context invariant together with the cursor families and the record and
+resource floors. Record freshness is kept separately from latest-writer tracking. Every operation
+advances the actual branch cursor and the symbolic compiler context together (`update`,
+`Invariant.next`), with no supplied intermediate history; `Invariant.index`, `Invariant.factors` and
+`Invariant.selector` read the invariant.
 -/
 
 namespace FormalRV.Compile.LocalLowering

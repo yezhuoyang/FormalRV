@@ -22,12 +22,13 @@ domain.
 
 ## What is derived and what is assumed
 
-`Com.control? q C = some C'` forces `q ∉ u.support` at every `embedU` leaf and forbids `meas` everywhere, so
-`q ∉ C.leafWires`, `MeasFree C` and `MeasFree C'` are conclusions (§2). The theorem's hypotheses are
-`q < dim`, the compile itself, and `Com.LeafWT C`, which `control_compile_adequate` needs at the leaves
-(`leafWT_useq_iff`, `leafWT_embedU_iff` unfold it). `Com.LeafWT C` is not implied by the compile: at
-`dim = 2`, `q = 0`, `C = Com.embedU (BaseUCom.X 5)` the compile succeeds while `UCom.WellTyped 2 (X 5)` is
-false. It is a syntactic wire-bound check and must be quoted with the theorem.
+`Com.control? q C = some C'` forces `q ∉ u.support` at every `embedU` leaf and forbids `meas`
+everywhere, so `q ∉ C.leafWires`, `MeasFree C` and `MeasFree C'` are conclusions (§2). The theorem's
+hypotheses are `q < dim`, the compile itself, and `Com.LeafWT C`, which `control_compile_adequate`
+needs at the leaves (`leafWT_useq_iff`, `leafWT_embedU_iff` unfold it). `Com.LeafWT C` is not
+implied by the compile: at `dim = 2`, `q = 0`, `C = Com.embedU (BaseUCom.X 5)` the compile succeeds
+while `UCom.WellTyped 2 (X 5)` is false. It is a syntactic wire-bound check and must be quoted with
+the theorem.
 -/
 
 namespace FormalRV.SQIRPort.ControlChannel
@@ -112,7 +113,7 @@ theorem not_mem_leafWires_of_control? {dim q : Nat} :
       intro C' h
       by_cases hm : q ∈ u.support
       · rw [Com.control?_embedU_of_mem q u hm] at h; exact absurd h (by simp)
-      · simpa using! hm
+      · simpa using hm
   | useq a b iha ihb =>
       intro C' h
       obtain ⟨a', b', ha, hb, _⟩ := Com.control?_useq_inv q h
@@ -164,7 +165,7 @@ theorem pad_u_comm_comMat {dim q : Nat} (U : Matrix (Fin 2) (Fin 2) ℂ) :
   | embedU u =>
       intro _ hfr
       exact FormalRV.SQIRPort.pad_u_comm_uc_eval_of_fresh q u
-        ((not_mem_support_iff_is_fresh q u).mp (by simpa using! hfr)) U
+        ((not_mem_support_iff_is_fresh q u).mp (by simpa using hfr)) U
   | useq a b iha ihb =>
       intro hmf hfr
       obtain ⟨ha, hb⟩ := (measFree_useq_iff a b).mp hmf

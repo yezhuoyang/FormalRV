@@ -3,13 +3,13 @@ import FormalRV.Audit.CainXu2026.Semantic.Compilation.GadgetRows.Defs
 /-!
 # Cain–Xu gadget rows: the `L` count table
 
-This module proves `f_tableL`: `tableOKB .L` holds of the Cain–Xu artifact's gadgets against the source
-`define` table followed by the count functions (`xCX_srcDefs ++ cxCnt`), with the count parameters `countS`
-and `countA`, checked by `qppm_kernel_rfl`. `Facts` assembles it with the other kernel facts of the library.
+This module proves `f_tableL`: `tableOKB .L` holds of the Cain–Xu artifact's gadgets against the
+source `define` table followed by the count functions (`xCX_srcDefs ++ cxCnt`), with the count
+parameters `countS` and `countA`, checked by `qppm_kernel_rfl`. `Facts` assembles it with the other
+kernel facts of the library.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.CainXu2026.Compilation.GadgetRows
 

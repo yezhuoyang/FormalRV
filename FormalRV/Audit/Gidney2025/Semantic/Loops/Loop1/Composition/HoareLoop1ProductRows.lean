@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductS
 /-!
 # Product rows consumed by the first loop
 
-This module shows that the first loop consumes the power-product rows with all spectator correlations
-retained. At the window's values and context (`values`, `context`), `geometry` gives the product rows'
-geometry, `compute_of_row` reads the power product's action on a family from its row, and
-`release_of_row` reads the release's, with `records_marginal` for the release records.
+This module shows that the first loop consumes the power-product rows with all spectator
+correlations retained. At the window's values and context (`values`, `context`), `geometry` gives
+the product rows' geometry, `compute_of_row` reads the power product's action on a family from its
+row, and `release_of_row` reads the release's, with `records_marginal` for the release records.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.Loop1ProductRows
 
@@ -47,7 +45,7 @@ theorem context_values (c : Ctx) (v : String → Nat) (j : Nat)
   · subst n; simp [context, values, Ctx.lookupVar]
   by_cases hc : n = "cb"
   · subst n; simp [context, values, Ctx.lookupVar]
-  simpa [context, values, Ctx.lookupVar, hk, hc, Ne.symm hk, Ne.symm hc] using! hv n
+  simpa [context, values, Ctx.lookupVar, hk, hc, Ne.symm hk, Ne.symm hc] using hv n
 
 theorem geometry (v : String → Nat) (G : Geo v) (j : Nat) (hj : j < v "W1") :
     values v j "addrBase" + values v j "k" ≤ values v j "ppBase" ∧
@@ -109,7 +107,7 @@ theorem records_marginal (v : String → Nat) (hfit : endRecord v ≤ v "dim")
       exact (mem_recs _ _ q).mpr ⟨q - v "cb", by unfold endRecord at hb; omega, by omega⟩)
     (fun q hq ↦ ((HoareProductReleaseConsume.records_mem v hfit q).mp hq).2.trans_le hfit)
   have he := congrArg (forgetRest (v "dim") (recs (v "cb") (2 ^ v "k" - v "k" - 1))) hh
-  simpa only [absorb] using! he
+  simpa only [absorb] using he
 
 theorem release_of_row (F : Nat) (c : Ctx) (v : String → Nat) (G : Geo v)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (j : Nat) (hj : j < v "W1")

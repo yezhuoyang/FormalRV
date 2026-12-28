@@ -6,13 +6,13 @@ import FormalRV.Verifier.ProofGate
 # IonQ 2026: transport steps of a syndrome-extraction cycle
 
 The paper gives the depth of a syndrome-extraction cycle of its two generalized-bicycle codes, 27.0
-operation cycles for Q102 and 17.0 for Q66 (`tab:architecture-qec-codes`), and the order in which the
-ancillas visit the monomials of the code's polynomials (`tab:memory-code-schedule-instances`), but not
-how the depth follows from the order. This module prices the ancilla transport of a schedule
+operation cycles for Q102 and 17.0 for Q66 (`tab:architecture-qec-codes`), and the order in which
+the ancillas visit the monomials of the code's polynomials (`tab:memory-code-schedule-instances`),
+but not how the depth follows from the order. This module prices the ancilla transport of a schedule
 (`shiftSteps`) by the rule that reproduces the "Cyclic shift" entries of the Walking Cat
 architecture's two generalized-bicycle codes (arXiv:2604.19481, `tab:loss_leakage_summary`;
-`walking_cat_q102`, `walking_cat_q54`): between two rounds the `X` and the `Z` ancillas each move the
-shorter way round their ring of `ℓ` sites, in parallel, and a change between the `a` and the `b`
+`walking_cat_q102`, `walking_cat_q54`): between two rounds the `X` and the `Z` ancillas each move
+the shorter way round their ring of `ℓ` sites, in parallel, and a change between the `a` and the `b`
 polynomial moves every ancilla `ℓ` sites further. The rule is inferred from those two entries, not
 stated in either paper. On the IonQ paper's schedules it gives `ionq_q102` and `ionq_q66`, and
 `sec_depth_q102`, `sec_depth_q66` compare the resulting depth of a cycle with the printed one;
@@ -127,7 +127,8 @@ prepares the ancillas and `27.75` if it does not; the paper prints `27.0`, betwe
 theorem sec_depth_q102 :
     secDepth 8 (shiftSteps q102 ionqQ102) 0 = 2675 / 100 ∧
     secDepth 8 (shiftSteps q102 ionqQ102) 1 = 2775 / 100 ∧
-    secDepth 8 (shiftSteps q102 ionqQ102) 0 < 27 ∧ 27 < secDepth 8 (shiftSteps q102 ionqQ102) 1 := by
+    secDepth 8 (shiftSteps q102 ionqQ102) 0 < 27 ∧ 27 <
+    secDepth 8 (shiftSteps q102 ionqQ102) 1 := by
   rw [ionq_q102.1]; unfold secDepth stepsPoc; norm_num
 
 /-- Q66 by this accounting takes `19.1` or `20.1` operation cycles; the paper prints `17.0`. The

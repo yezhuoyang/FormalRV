@@ -7,9 +7,10 @@ import FormalRV.Descent.Passes.Noise.StochasticValue
 # `Jacinto2026.qppm` under independent stochastic faults, and the bound at the monolithic point
 
 `PrintedSpec.success_probability_value` subtracts the located logical error from the noiseless
-bound.  Under independent stochastic faults (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`: each location
-of the run, whatever happened before it, runs as intended with probability at least `1 − q`),
-every realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at most `Λ` satisfies
+bound.  Under independent stochastic faults (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`:
+each location of the run, whatever happened before it, runs as intended with probability at least
+`1 − q`), every realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at most `Λ`
+satisfies
 
     Pr[ ehRecoverable(…) ]  ≥  exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)
 
@@ -35,8 +36,8 @@ row is proved from its premises (`PrintedSpec.artifact_meets_printed_spec`).
 The location counts and the rates are stated inputs, not proved here:
 * `30,019,364,643,596,093` rounds of the maintained `d = 35` blocks (`1,075 ns` rounds, the
   listing's) and the other allocated qubit-time, `52,673,710,369,541,885,133` qubit-ns, in
-  `39,999,020,688,784` chunks of one block-round (`1,225` qubits for `1,075 ns`), at the paper's Eq. (1),
-  `x = 2α(p/p_th)^((d+1)/2) = (1/10)·(100/743)^18 ≈ 2.1·10⁻¹⁷` (`α = 0.05`, `p = 10⁻³`,
+  `39,999,020,688,784` chunks of one block-round (`1,225` qubits for `1,075 ns`), at the paper's Eq.
+  (1), `x = 2α(p/p_th)^((d+1)/2) = (1/10)·(100/743)^18 ≈ 2.1·10⁻¹⁷` (`α = 0.05`, `p = 10⁻³`,
   `p_th = 7.43·10⁻³`; `PaperModel.idle 35`, `jcRateBlock_eq`);
 * `1,604,348,336` CCZ states and `30,297,360` `|T>` states at the output error of the paper's
   factory 4, `2.1·10⁻¹³` (`tab: factories`); the `|T>` states of the readout's rotations, which the
@@ -46,7 +47,6 @@ The location counts and the rates are stated inputs, not proved here:
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Jacinto2026.Compilation
 

@@ -7,31 +7,34 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Quantum half of the measured adder's semantic clause `S`
 
-This module reduces the measured adder's clause `hS` to the bit-function statement `measAdder_classical_S`
-(`measAdder_hS_of_classical`). It computes the shipped X-basis release cell `measStep` at a real record slot
-as an explicit two-term mixture (`mxInto_chan_mixture`, `release_channel`) and proves no pure basis state
-equals it (`mxInto_output_not_pureOf`, `StL_release_refuted`), so the pure-state ledger `StL` covers only the
-measurement-free prefix (`StL_measAdder_prefix`), with the fixup `maFix` inert on scaled basis states
-(`maFix_fixes_smul_pureOf`). The mixture ledger `MxL`, with the frame predicate `Frames` for the closed-form
-bit functions `vFirst`, ..., `vAll`, composes the reverse-sweep cells into the whole program's density channel
-(`MxL_measAdderProg`), giving `measAdder_lowering_channel_mixture` with output `bandMix`. It also identifies
-the forward cells with the post-state functions of `FormalRV.Arithmetic` (`vFirst_eq`, `vFwd_eq`,
-`vAll_is_measured_reverse_of_the_invariant_state`); `MeasAdder.Classical` builds on this reduction.
+This module reduces the measured adder's clause `hS` to the bit-function statement
+`measAdder_classical_S` (`measAdder_hS_of_classical`). It computes the shipped X-basis release cell
+`measStep` at a real record slot as an explicit two-term mixture (`mxInto_chan_mixture`,
+`release_channel`) and proves no pure basis state equals it (`mxInto_output_not_pureOf`,
+`StL_release_refuted`), so the pure-state ledger `StL` covers only the measurement-free prefix
+(`StL_measAdder_prefix`), with the fixup `maFix` inert on scaled basis states
+(`maFix_fixes_smul_pureOf`). The mixture ledger `MxL`, with the frame predicate `Frames` for the
+closed-form bit functions `vFirst`, ..., `vAll`, composes the reverse-sweep cells into the whole
+program's density channel (`MxL_measAdderProg`), giving `measAdder_lowering_channel_mixture` with
+output `bandMix`. It also identifies the forward cells with the post-state functions of
+`FormalRV.Arithmetic` (`vFirst_eq`, `vFwd_eq`, `vAll_is_measured_reverse_of_the_invariant_state`);
+`MeasAdder.Classical` builds on this reduction.
 
-Sections: §X1-§X4 the X-basis release cell (§X3 its channel at a real record slot, §X4 non-purity); §S1-§S5
-the pure ledger `StL` for the measurement-free gadgets; §S6 the lowering's channel and the hypotheses it
-needs; §M the mixture ledger over the `n` releases; §S7 the handoff to the proved post-state chain.
+Sections: §X1-§X4 the X-basis release cell (§X3 its channel at a real record slot, §X4 non-purity);
+§S1-§S5 the pure ledger `StL` for the measurement-free gadgets; §S6 the lowering's channel and the
+hypotheses it needs; §M the mixture ledger over the `n` releases; §S7 the handoff to the proved
+post-state chain.
 
-The fixup `maFix` (`X t ; CZ r t ; X t`) is a negated-input `CZ` with phase `(-1)^(read ∧ ¬target)`, not the
-textbook `(-1)^(read ∧ target)`: in this program the release fires after the final `CX` cascade, when the
-carry holds `read_i ∧ ¬target_i`. Nothing on the `pureOf` diagonal depends on which phase it is.
+The fixup `maFix` (`X t ; CZ r t ; X t`) is a negated-input `CZ` with phase `(-1)^(read ∧ ¬target)`,
+not the textbook `(-1)^(read ∧ target)`: in this program the release fires after the final `CX`
+cascade, when the carry holds `read_i ∧ ¬target_i`. Nothing on the `pureOf` diagonal depends on
+which phase it is.
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 20000
 
 -- A `theorem SENTINEL : (1:Nat) = 2 := rfl` sat here for every verification run of this
 -- file and errored every time; it is removed only so the shipped file is exit=0.
@@ -448,9 +451,10 @@ theorem StL_CCX {dim : Nat} {lenv : VarEnv} {aenv : ArrEnv} (a b c : GExpr) (x y
 /-! ### §S2b. The release cell
 
 `GidneyPrograms.measANDNRelease` has four arguments and the cell is `measure c s ⨾ cif s …` with
-`s = cb + i` (`measANDNRelease` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean` `/241-268`).  A cell measuring the carry into itself
-(`measure c c ⨾ cif c …`) would clear the record with the reset, the two outcome branches would
-coincide, and the channel would be `pureOf → pureOf`; the record slot `s` is what changes that:
+`s = cb + i` (`measANDNRelease` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`
+`/241-268`).  A cell measuring the carry into itself (`measure c c ⨾ cif c …`) would clear the
+record with the reset, the two outcome branches would coincide, and the channel would be
+`pureOf → pureOf`; the record slot `s` is what changes that:
 
 * the **term**: `release_elab_eq` below is stated on `measure c s` / `cif s`, and it takes a fifth
   argument;
@@ -802,7 +806,8 @@ export FormalRV.QParamSpec.BasisMeasChain
 -- The wire arguments are explicit on purpose.  With them implicit, Lean unifies `Frames B ?F`
 -- against the composite it is being fed into and picks `?x := ?y`, so the "proof" typechecks
 -- against a different circuit than the one intended (`Frames B (cxA 4 4)` for `vFirst`'s last
--- `CX 2 4`).  That is the wrong-shape-at-the-use-site defect class; making them explicit forbids it.
+-- `CX 2 4`).  That is the wrong-shape-at-the-use-site defect class; making them explicit forbids
+-- it.
 theorem Frames_relA (B w : Nat) (hw : w < B) : Frames B (relA w) := by
   intro g s b hs
   show update (update g s b) w false = update (update g w false) s b
@@ -1324,17 +1329,18 @@ theorem measAdder_hS_of_classical (hcl : ∀ j, measAdder_classical_S j) :
 /-! ## §S7. The handoff — `vAll` meets `FormalRV.BQAlgo`'s proved chain
 
 The forward pass, the last-bit step and the final-CX cascade of the measured program are, on the
-nose, the three `FormalRV.BQAlgo` post-state functions that `Gidney.post_full_reverse_invariant_holds`
-and `Gidney.post_forward_final_cx_invariant_holds` are stated about — `rfl`, not a transcription.
-⇒ `measAdder_classical_S` is now exactly one weld away from a proved theorem: that the measured
-reverse sweep (`vMFirst ∘ vRevSeg j j ∘ vMLast (j+1)`) agrees with the unitary one
-(`gidney_full_reverse_post_state (j+2)`) on the entry state.  They differ in exactly `n` places —
-each `CCX(read i, target i, carry i)` uncompute versus `carry i := false` — and agree iff the
-carry-clearance invariant holds at each fire point. -/
+nose, the three `FormalRV.BQAlgo` post-state functions that
+`Gidney.post_full_reverse_invariant_holds` and `Gidney.post_forward_final_cx_invariant_holds` are
+stated about — `rfl`, not a transcription. ⇒ `measAdder_classical_S` is now exactly one weld away
+from a proved theorem: that the measured reverse sweep (`vMFirst ∘ vRevSeg j j ∘ vMLast (j+1)`)
+agrees with the unitary one (`gidney_full_reverse_post_state (j+2)`) on the entry state.  They
+differ in exactly `n` places — each `CCX(read i, target i, carry i)` uncompute versus
+`carry i := false` — and agree iff the carry-clearance invariant holds at each fire point. -/
 
 theorem vFirst_eq : vFirst = FormalRV.Arithmetic.gidney_first_bit_post_state := rfl
 
-theorem vInt_eq (i : Nat) : vInt i = FormalRV.Arithmetic.gidney_bit_step_faithful_post_state i := rfl
+theorem vInt_eq (i : Nat) : vInt i = FormalRV.Arithmetic.gidney_bit_step_faithful_post_state i :=
+  rfl
 
 theorem vLast_eq (i : Nat) : vLast i = FormalRV.Arithmetic.gidney_last_bit_post_state i := rfl
 

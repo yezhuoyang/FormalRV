@@ -6,17 +6,17 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookPhaseupRow
 /-!
 # Cain–Xu `cxPhaseFixup`: the read sweep, corrections and parsed row
 
-This module proves the full-state row of `cxPhaseFixup`, the phase fixup of Cain–Xu's unlookup. It defines
-one read (`rdCell`: Hadamard on the position, then measure it into the record) and the read sweep (`reads`,
-`reads_pair`), the corrections (`crX`, `corrsX`, `corrsX_pair`) and the phase product `wprod`, and proves
-`pf_pair`, the body on a basis pair. It then reads the body as a measuring row from its calls' rows
-(`pf_margAction`), states the parsed spec with its values at GE2021's table, decodes the `requires`
-(`pf_geom`), gives the output word (`pfQ_eq`) and the lowering (`pf_lower`), and proves `pf_parsedCall`, the
-parsed call and its row. `Unlookup` builds on it.
+This module proves the full-state row of `cxPhaseFixup`, the phase fixup of Cain–Xu's unlookup. It
+defines one read (`rdCell`: Hadamard on the position, then measure it into the record) and the read
+sweep (`reads`, `reads_pair`), the corrections (`crX`, `corrsX`, `corrsX_pair`) and the phase
+product `wprod`, and proves `pf_pair`, the body on a basis pair. It then reads the body as a
+measuring row from its calls' rows (`pf_margAction`), states the parsed spec with its values at
+GE2021's table, decodes the `requires` (`pf_geom`), gives the output word (`pfQ_eq`) and the
+lowering (`pf_lower`), and proves `pf_parsedCall`, the parsed call and its row. `Unlookup` builds on
+it.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `cxPhaseFixup`'s channel: the read sweep
 
@@ -59,7 +59,7 @@ theorem rdCell_pair (q r : Nat) (hq : q < dim) (hr : r < dim) (hqr : q ≠ r) (a
     writeCell_pair_clean dim q r hq hr _ _ (by simp [update, Ne.symm hqr, ha])
       (by simp [update, Ne.symm hqr, hb])]
   simp only [update_eq, Bool.false_eq_true, Bool.true_eq_false, ite_false, ite_true,
-    zero_smul, smul_zero, add_zero, zero_add, one_smul, smul_smul, mul_one]
+    zero_smul, smul_zero, add_zero, zero_add, one_smul]
   rw [Finset.sum_range_succ, Finset.sum_range_one]
   simp only [show (0 : Nat).testBit 0 = false from rfl, show (1 : Nat).testBit 0 = true from rfl,
     sgnB, Bool.false_and, Bool.true_and, Bool.false_eq_true, ite_false]
@@ -423,9 +423,9 @@ theorem mix_sum (hcbd : cb + N ≤ dim) :
       fun y' hy' i hi ↦ by rw [testBit_top hs hy', ite_eq_left hi]
     have htop : ∀ y', y' < 2 → (s + 2 ^ n * y').testBit n = y'.testBit 0 := fun y' hy' ↦ by
       rw [testBit_top hs hy', ite_eq_right (by omega), ite_eq_left rfl]
-    simp only [recS, recS_congr cb _ _ s n (hlow 0 (by omega)),
-      recS_congr cb _ _ s n (hlow 1 (by omega)), htop 0 (by omega), htop 1 (by omega),
-      show (0 : Nat).testBit 0 = false from rfl, show (1 : Nat).testBit 0 = true from rfl,
+    simp only [recS,
+      recS_congr cb _ _ s n (hlow 1 (by omega)), htop 1 (by omega),
+      show (1 : Nat).testBit 0 = true from rfl,
       Nat.mul_zero, Nat.add_zero, Nat.testBit_lt_two_pow hs]
     have ex : update (recS cb x s n) (cb + n) false = recS cb x s n := by
       rw [← (recS_off cb x s n _ hoff).trans hxn]; exact update_self _ _
@@ -514,7 +514,8 @@ open FormalRV.QParamSpec.BasisRail (bitWord bitWord_lt testBit_bitWord testBit_b
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (tripOff)
 open GEWordContract
-open GEFullStatePilot (ppPreN ppPostN ppWordN testBit_ppWordN mpfCount mpfCount_congr neg_one_pow_parity uppQN UNLTable unl_parity parN uppOmega uppQ_pair)
+open GEFullStatePilot (ppPreN ppPostN ppWordN testBit_ppWordN mpfCount mpfCount_congr
+  neg_one_pow_parity uppQN UNLTable unl_parity parN uppOmega uppQ_pair)
 open Matrix
 
 /-- the input: both bands and this gadget's records clear, the entry on the position wires -/
@@ -769,7 +770,7 @@ theorem pf_margAction (G : PFGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : N
         Nat.add_sub_cancel_left, testBit_ppWordN, hgetA z ab kL]
     have hhi' : ∀ S, S < 2 ^ kH → (pfU2 W pb ps sl ss w kL kH ab pl ph tOff cb T z).testBit
         (ph + S) = ppUpto (getRegN z (ab + kL) kH) S kH := fun S hS ↦ by
-      simp (disch := omega) only [pfU2, ppPostN, testBit_setRegN_out, testBit_setRegN_in,
+      simp (disch := omega) only [pfU2, ppPostN, testBit_setRegN_in,
         Nat.add_sub_cancel_left, testBit_ppWordN, getRegN_setRegN_off, hgetA z (ab + kL) kH]
     show (-1 : ℂ) ^ mpfCount kL kH pl ph (tripOff W kL tOff i) tb (bitWord _ dim) = _
     rw [hlab z hz, bitWord_testBit_lt (hlt z hz).2, neg_one_pow_parity,
@@ -901,16 +902,19 @@ theorem pfPreE_value {T : Nat → Nat} (harrT : ∀ j, cc.lookupArr "T" j = ((T 
       (getReg_value _ GEFullStatePilot.new_getReg_lookup (F + 2 * W + 4) cc _ _ _ z ab w
         (v _ _ hz _) (v _ _ (h.get "addrBase" ab) _) (v _ _ (h.get "w" w) _)))]
     exact harrT _
-  refine fuel_cast (posSet_value (F + 1) cc _ _ _ _ _ _ _ W _ pb ps sl ss _ hsl (v _ _ (h.get "W" W) _)
-    (fuel_cast (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 4) cc _ _ _ _ _ cb W 0
-      (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 3) cc _ _ _ _ _ ph
+  refine fuel_cast (posSet_value (F + 1) cc _ _ _ _ _ _ _ W _ pb ps sl ss _ hsl
+    (v _ _ (h.get "W" W) _)
+    (fuel_cast (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 4) cc _ _ _ _
+    _ cb W 0 (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 3) cc _ _ _ _ _ ph
         (2 ^ (w - w / 2)) 0
         (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 2) cc _ _ _ _ z pl
           (2 ^ (w / 2)) 0 (v _ _ hz _) (v _ _ (h.get "ppLow" pl) _)
-          (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (halfLo_new (F + 2 * W + 1) cc (h.get "w" w)))
+          (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+            (halfLo_new (F + 2 * W + 1) cc (h.get "w" w)))
           (evalF_lit_any _ _ _ _))
         (v _ _ (h.get "ppHigh" ph) _)
-        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (halfHi_new (F + 2 * W + 2) cc (h.get "w" w)))
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+          (halfHi_new (F + 2 * W + 2) cc (h.get "w" w)))
         (evalF_lit_any _ _ _ _))
       (v _ _ (h.get "cb" cb) _) (v _ _ (h.get "W" W) _) (evalF_lit_any _ _ _ _)) (by omega))
     (v _ _ (h.get "posBase" pb) _) (v _ _ (h.get "posStride" ps) _)
@@ -925,7 +929,8 @@ theorem pfQE_value :
     valN_var GEFullStatePilot.newDefs fu cc s x hs
   have hLo := fun fu ↦ halfLo_new fu cc (h.get "w" w)
   have hHi := fun fu ↦ halfHi_new fu cc (h.get "w" w)
-  refine fuel_cast (posSet_value (F + 1) cc _ _ _ _ _ _ _ W _ pb ps sl ss 0 hsl (v _ _ (h.get "W" W) _)
+  refine fuel_cast (posSet_value (F + 1) cc _ _ _ _ _ _ _ W _ pb ps sl ss 0 hsl
+    (v _ _ (h.get "W" W) _)
     (fuel_cast (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 4) cc _ _ _ _ _ ph
       (2 ^ (w - w / 2)) _
       (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 3) cc _ _ _ _ z pl
@@ -1001,17 +1006,21 @@ theorem pf_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
   have pL : ∀ (c' : Ctx), Binds c' (unlBinds dim W pb ps sl ss w ab pl ph tv cb) →
       SExpr.evalF GEFullStatePilot.newDefs (F + 4) c'
         ((SExpr.lit 2).pow (.app "halfLo" [.var "w"])) = ((2 ^ (w / 2) : Nat) : ℂ) :=
-    fun c' hc' ↦ valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (halfLo_new (F + 3) c' (hc'.get "w" w))
+    fun c' hc' ↦ valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (halfLo_new (F + 3) c' (hc'.get "w" w))
   have pH : ∀ (c' : Ctx), Binds c' (unlBinds dim W pb ps sl ss w ab pl ph tv cb) →
       SExpr.evalF GEFullStatePilot.newDefs (F + 4) c'
         ((SExpr.lit 2).pow (.app "halfHi" [.var "w"])) = ((2 ^ (w - w / 2) : Nat) : ℂ) :=
-    fun c' hc' ↦ valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (halfHi_new (F + 3) c' (hc'.get "w" w))
+    fun c' hc' ↦ valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (halfHi_new (F + 3) c' (hc'.get "w" w))
   refine ⟨⟨by omega, ?_, ?_, ?_, ?_, ?_,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
       (v _ _ _ (hc.get "w" w) _)) (v _ _ _ (hc.get "ppLow" pl) _) h10,
-    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppLow" pl) _) (pL c hc))
+    le_of_holds _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppLow" pl) _) (pL c hc))
       (v _ _ _ (hc.get "ppHigh" ph) _) h11,
-    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppHigh" ph) _) (pH c hc))
+    le_of_holds _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppHigh" ph) _) (pH c hc))
       (v _ _ _ (hc.get "cb" cb) _) h13, ?_,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "cb" cb) _)
       (v _ _ _ (hc.get "W" W) _)) (v _ _ _ (hc.get "dim" dim) _) h15⟩,
@@ -1022,7 +1031,8 @@ theorem pf_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     have hcn := hb _ "v" hcm (by decide) (j : ℂ)
     have hm : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "u" = (i : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
-    have hn : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "v" = (j : ℂ) := lookupVar_withVar_shadows _ _ _
+    have hn : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "v" = (j : ℂ) :=
+      lookupVar_withVar_shadows _ _ _
     have h := h5 i (by rw [hW]; exact hi) j
       (by rw [valN_toN (v _ _ _ (hcm.get "W" W) _)]; exact hj)
       (holds_ne _ _ _ _ _ _ _ (v _ _ _ hm _) (v _ _ _ hn _) hij)
@@ -1034,7 +1044,8 @@ theorem pf_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h6 m (by rw [hW]; exact hm) S (by rw [valN_toN (pL _ hcm)]; exact hS)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcS hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm S hS
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
     have hcS := hb _ "S" hcm (by decide) (S : ℂ)
@@ -1042,7 +1053,8 @@ theorem pf_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h7 m (by rw [hW]; exact hm) S (by rw [valN_toN (pH _ hcm)]; exact hS)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcS hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm j hj
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
     have hcj := hb _ "j" hcm (by decide) (j : ℂ)
@@ -1051,7 +1063,8 @@ theorem pf_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     have h := h8 m (by rw [hW]; exact hm) j
       (by rw [valN_toN (v _ _ _ (hcm.get "w" w) _)]; exact hj)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcj hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
     exact lt_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcm (lookupVar_withVar_shadows _ _ _))
@@ -1085,7 +1098,7 @@ theorem pfQ_eq {dim W pb ps sl ss w kL kH ab pl ph tOff cb : Nat} {T : Nat → N
     by_cases hq : ∃ j, j < W ∧ q = posWireN pb ps sl ss j
     · obtain ⟨j, hj, rfl⟩ := hq
       rw [testBit_posSetN_at _ _ _ _ _ _ _ _ hinj hj, testBit_posSetN_at _ _ _ _ _ _ _ _ hinj hj]
-    · push_neg at hq
+    · push Not at hq
       rw [testBit_posSetN_off _ _ _ _ _ _ _ q hq, testBit_posSetN_off _ _ _ _ _ _ _ q hq]
       simp only [pfU2, ppPostN]
       rw [getRegN_setRegN_off (z := pfPreN W pb ps sl ss w kL kH ab pl ph tOff cb T z)
@@ -1107,7 +1120,8 @@ theorem corr_lower (dim fuel pb ps sl ss cb i : Nat) (aenv : ArrEnv) (env venv :
   have he : elabAt cxGadgets aenv (fuel + 2) (("i", 0 + i) :: env)
       (correctionCirc pb ps sl ss cb) =
       .cif (.lit (cb + i)) (.X (.lit (posOf pb ps sl ss i))) := by
-    simp only [correctionCirc, elab_cif, elab_X, GidneyEkera2021.ResourceProof.phPos, Nat.zero_add, posOf]
+    simp only [correctionCirc, elab_cif, elab_X, GidneyEkera2021.ResourceProof.phPos,
+      Nat.zero_add, posOf]
     rfl
   rw [he]
   exact toBaseCom_cif aenv dim venv _ _ _ (toBaseCom_X aenv dim venv _)
@@ -1169,7 +1183,8 @@ def pfDefs : List String :=
   ["posSet", "posXor", "posGet", "posWire", "xorBitAt", "bit", "setReg", "getReg", "halfLo",
     "halfHi", "ppWord", "ppSpec", "gePhaseWord", "gePhaseCoeff"]
 
-theorem pf_agree : DefAgreeOn GEFullStatePilot.newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs := by
+theorem pf_agree : DefAgreeOn GEFullStatePilot.newDefs
+    FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs := by
   intro nm hnm
   simp only [pfDefs, List.mem_cons, List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -1241,7 +1256,8 @@ theorem pf_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat
         (fun _ _ ↦ hact)
     · exact block_of_not_req sPF GEFullStatePilot.newDefs (F + 2 * W + 6) dim c _ sPF_binders
         (fun g hr ↦ hG (pf_geom (F + 2 * W + 2) _ (hc.amp g) harrT harr hr))
-  exact (block_defEnv_congr GEFullStatePilot.newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree
+  exact (block_defEnv_congr GEFullStatePilot.newDefs
+    FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree
     pf_closed (F + 2 * W + 6) sPF
     (by delta sPF; simp [SpecBlock.appsOf, bindersAppsOf, Assertion.appsOf, Ket.appsOf,
       Writer.appsOf, Band.appsOf, SExpr.appsOf, pfDefs])

@@ -5,12 +5,13 @@ import FormalRV.Core.PadAction.PadActionDefinitions
 /-!
 # Entry formula of `pad_u` and the action of σx and projectors on basis states
 
-This module proves the entry formula `pad_u_apply_reindex`, which factors an entry of `pad_u dim n M` through
-`padEquiv` into a middle-bit entry of `M` and equalities on the high and low parts, and uses it to compute the
-action of `pad_u` on basis vectors: `pad_u_σx_on_basis_vector_padEquiv` and the `proj0`/`proj1` cases. With
-`funbool_to_nat_split`, `padEquiv_val_formula` and `f_to_vec_eq_basis_padEquiv` it lifts these to f-coordinates
-(`pad_u_σx_on_f_to_vec`, `pad_u_proj0_on_f_to_vec`, `pad_u_proj1_on_f_to_vec`) and proves `f_to_vec_CNOT_proved`
-through the projector decomposition.
+This module proves the entry formula `pad_u_apply_reindex`, which factors an entry of
+`pad_u dim n M` through `padEquiv` into a middle-bit entry of `M` and equalities on the high and low
+parts, and uses it to compute the action of `pad_u` on basis vectors:
+`pad_u_σx_on_basis_vector_padEquiv` and the `proj0`/`proj1` cases. With `funbool_to_nat_split`,
+`padEquiv_val_formula` and `f_to_vec_eq_basis_padEquiv` it lifts these to f-coordinates
+(`pad_u_σx_on_f_to_vec`, `pad_u_proj0_on_f_to_vec`, `pad_u_proj1_on_f_to_vec`) and proves
+`f_to_vec_CNOT_proved` through the projector decomposition.
 -/
 
 namespace FormalRV.Framework
@@ -436,7 +437,8 @@ theorem f_to_vec_CNOT_proved (n i j : Nat) (f : Nat → Bool)
   rw [pad_u_proj1_on_f_to_vec n i hi (update f j (!f j))]
   -- (update f j (!f j)) i = f i since i ≠ j
   rw [show update f j (!f j) i = f i from update_neq f j i (!f j) hij]
-  -- LHS now: (if f i then 0 else f_to_vec n f) + (if f i then f_to_vec n (update f j (!f j)) else 0)
+  -- LHS now: (if f i then 0 else f_to_vec n f) + (if f i then f_to_vec n (update f j (!f j))
+  -- else 0)
   by_cases hfi : f i
   · -- f i = true: LHS = 0 + f_to_vec n (update f j (!f j)) = f_to_vec n (update f j (!f j))
     rw [ite_eq_left hfi, ite_eq_left hfi]

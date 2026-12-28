@@ -4,29 +4,29 @@ import FormalRV.QParamSpec.ProgramSatisfiesItsSpec
 # Every written resource line is read by `specSat`
 
 The rule: nothing may be proved that is not read from the `.prog`, and nothing may be written in the
-`.prog` that is not proved. This module records which resource keys `specCostOK` alone ignores and proves
-that the whole obligation `specSat` reads them. `specCostOK_alone_is_blind_to` and its instances
-`specCostOK_alone_is_blind_to_depth`, `specCostOK_alone_is_blind_to_toffdepth` and
-`specCostOK_alone_is_blind_to_qubits` show that `specCostOK` by itself ignores a key whose arm is the
-catch-all. The guard is `depth_line_constrains_the_program` (from `specSat` alone, the elaborated
-circuit's scheduled depth equals the written `depth:` value) and `unbacked_key_cannot_be_written` (a
-`qubits`/`ops`/`width` line makes the block unsatisfiable). If either stops compiling, a resource
-checker has been dropped from `specSat`.
+`.prog` that is not proved. This module records which resource keys `specCostOK` alone ignores and
+proves that the whole obligation `specSat` reads them. `specCostOK_alone_is_blind_to` and its
+instances `specCostOK_alone_is_blind_to_depth`, `specCostOK_alone_is_blind_to_toffdepth` and
+`specCostOK_alone_is_blind_to_qubits` show that `specCostOK` by itself ignores a key whose arm is
+the catch-all. The guard is `depth_line_constrains_the_program` (from `specSat` alone, the
+elaborated circuit's scheduled depth equals the written `depth:` value) and
+`unbacked_key_cannot_be_written` (a `qubits`/`ops`/`width` line makes the block unsatisfiable). If
+either stops compiling, a resource checker has been dropped from `specSat`.
 
 ## How the column is closed
 
 `specSat` (`QParamSpec/ProgramSatisfiesItsSpec.lean`) lies downstream of every column checker and
-conjoins all three resource checkers: a backed key must match (`specCostOK`, `specLayeringOK`), and an
-unbacked key may not be written at all (`resourceIsFullyMeant`).
+conjoins all three resource checkers: a backed key must match (`specCostOK`, `specLayeringOK`), and
+an unbacked key may not be written at all (`resourceIsFullyMeant`).
 
 ## Open keys (§3)
 
-`ops` has a determinate meaning measured over the literal `resource` blocks: a Toffoli counts once and its
-`t`s are not added again, so `ops` is redundant given the other four keys and backing it is a consistency
-check that needs only `Cost`. It is not yet backed: about 64 proof sites carry the bullet that `ops` is not
-a `specCostOK` key, and `SpecCost.unrollAscSum` needs one extra branch. `width` and `qubits` disagree on
-most blocks that write both, so they are distinct quantities; backing them needs a semantics decision
-first, then a wire-footprint function.
+`ops` has a determinate meaning measured over the literal `resource` blocks: a Toffoli counts once
+and its `t`s are not added again, so `ops` is redundant given the other four keys and backing it is
+a consistency check that needs only `Cost`. It is not yet backed: about 64 proof sites carry the
+bullet that `ops` is not a `specCostOK` key, and `SpecCost.unrollAscSum` needs one extra branch.
+`width` and `qubits` disagree on most blocks that write both, so they are distinct quantities;
+backing them needs a semantics decision first, then a wire-footprint function.
 -/
 
 set_option autoImplicit false
@@ -140,14 +140,14 @@ consistency check on the artifact's own numbers that needs only `Cost`. The arm 
                   = toI (SExpr.evalF de fuel c v)
 
 with `.ops` set to `true` in `resKeyHasMeaning`. It is not installed: 64 proof sites across about 15
-files carry the bullet `· trivial` for `ops` as a non-`specCostOK` key. In the literal lanes each becomes
-a one-line `exact`; in the `Arithmetic/Corpus/*` lanes the cost values are symbolic and each needs its
-own arithmetic identity. `SpecCost.unrollAscSum` also needs one extra branch, since the composed cost is
-`∑toff + ∑cliff + ∑rot + ∑meas` where the cell gives `∑(toff+cliff+rot+meas)`; three
-`← Finset.sum_add_distrib` close it.
+files carry the bullet `· trivial` for `ops` as a non-`specCostOK` key. In the literal lanes each
+becomes a one-line `exact`; in the `Arithmetic/Corpus/*` lanes the cost values are symbolic and each
+needs its own arithmetic identity. `SpecCost.unrollAscSum` also needs one extra branch, since the
+composed cost is `∑toff + ∑cliff + ∑rot + ∑meas` where the cell gives `∑(toff+cliff+rot+meas)`;
+three `← Finset.sum_add_distrib` close it.
 
-`width` and `qubits` agree in only 7 of the 17 blocks that write both as literals, so they are distinct
-quantities and no measurement here determines either. Backing them needs a semantics decision first,
-then a wire-footprint function. -/
+`width` and `qubits` agree in only 7 of the 17 blocks that write both as literals, so they are
+distinct quantities and no measurement here determines either. Backing them needs a semantics
+decision first, then a wire-footprint function. -/
 
 end FormalRV.Audit.SpecLinesThatBindNothing

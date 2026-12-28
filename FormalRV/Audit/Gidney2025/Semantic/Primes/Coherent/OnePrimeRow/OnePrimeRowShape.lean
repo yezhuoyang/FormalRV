@@ -4,14 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeCoherentInput
 /-!
 # Parsed columns of the framed `gOnePrime` row
 
-This module names the framed `gOnePrime` row's columns as parsed: one family `ofam` over the spectator word
-`z`, the exponent `y` and the accumulator `a`, whose `assumes` writer `oIn` names every wire and whose
-`ensures` writer `oOut` leaves this prime's records unnamed. `core` gives the seventeen slices below the
-records, and `oprow_assumes` and `oprow_ensures` check the parsed clauses against these definitions.
+This module names the framed `gOnePrime` row's columns as parsed: one family `ofam` over the
+spectator word `z`, the exponent `y` and the accumulator `a`, whose `assumes` writer `oIn` names
+every wire and whose `ensures` writer `oOut` leaves this prime's records unnamed. `core` gives the
+seventeen slices below the records, and `oprow_assumes` and `oprow_ensures` check the parsed clauses
+against these definitions.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 

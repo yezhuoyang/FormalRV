@@ -5,9 +5,9 @@ import FormalRV.Compile.Lowering.Scoped.ScopedSurgeryLowering
 /-!
 # Validation of relocated surgery instructions
 
-This module validates the actual relocated surgery instructions, including all four resource namespaces
-(`checked`, `emitted`, `checked_scoped`, `final_pair`, `measurement`). The temporary unplaced protocol need
-not itself pass an addressed-code check.
+This module validates the actual relocated surgery instructions, including all four resource
+namespaces (`checked`, `emitted`, `checked_scoped`, `final_pair`, `measurement`). The temporary
+unplaced protocol need not itself pass an addressed-code check.
 -/
 
 namespace FormalRV.Compile.RelocatedSurgery
@@ -40,13 +40,13 @@ theorem checked (code : CodeBlock) (target : LTarget) (typeName blockName : Stri
   apply (Protocol.check_iff _ _ _ _).mpr
   refine ⟨positive, rounds, ?_, ?_, rfl, rfl, rfl, rfl, rfl, rfl, ?_, rfl, rfl, rfl,
     rfl, rfl, rfl, rfl, rfl, commuting, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa [protocol, SurgeryEmission.emit, LogicalRelocation.target] using! nonempty
+  · simpa [protocol, SurgeryEmission.emit, LogicalRelocation.target] using nonempty
   · simpa [protocol, SurgeryEmission.emit, ProgramRelocation.merged,
-      LogicalRelocation.target] using! declared
+      LogicalRelocation.target] using declared
   · simp [protocol, SurgeryEmission.emit, ProgramRelocation.extraction, LogicalRelocation.target]
   · intro f member
     obtain ⟨g, present, rfl⟩ := List.mem_map.mp member
-    simpa only [(LogicalRelocation.metadata offset.logical above g).1] using! logical g present
+    simpa only [(LogicalRelocation.metadata offset.logical above g).1] using logical g present
   · change env.eval offset.physical + (env.eval physical + 1) =
       env.eval offset.physical + env.eval physical + 1
     omega

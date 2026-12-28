@@ -4,13 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareAnfPhysi
 /-!
 # Physical layout of the A2 candidate command
 
-This module shows that every wire of the candidate command lies in its source-declared physical layout:
-`bounds` collects the layout inequalities, and `copy_comOK`, `readout_comOK`, `vent_comOK` and
-`command_comOK` show the copies, the readout, the vent and the whole command well-formed (`ComOK`).
+This module shows that every wire of the candidate command lies in its source-declared physical
+layout: `bounds` collects the layout inequalities, and `copy_comOK`, `readout_comOK`, `vent_comOK`
+and `command_comOK` show the copies, the readout, the vent and the whole command well-formed
+(`ComOK`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Physical
 
@@ -30,8 +30,7 @@ theorem copy_comOK (high : Bool) : ComOK (copyC v high) := by
   have hh := HoareLoop3CopyContract.geometry v h high
   apply gate_comOK
   apply FormalRV.QParamSpec.BasisCascade.cascGateS_ascGate_wellTyped
-  · change 0 < v "dim"
-    have := h.arithmetic.slot_fit
+  · have := h.arithmetic.slot_fit
     omega
   · exact hh.control_fit
   · exact hh.target_fit

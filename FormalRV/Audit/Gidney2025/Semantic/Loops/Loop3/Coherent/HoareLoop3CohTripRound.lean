@@ -4,17 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Oute
 /-!
 # Swap and X readout at the end of a coherent gLoop3 trip
 
-This module proves the end of a coherent `gLoop3` trip. The swap's parsed row exchanges the residue lane and
-the helper's rail 1 (the old residue moves to the rail, the new one to the lane; `swap_label`); the X
-readout's parsed row then writes the rail's readings to the trip's records with the old residue's signs and
-clears the rail (`mx_label`). `round_stage` takes the trip family after its last step to the next trip's
-family, from the swap's and the readout's parsed rows alone.
+This module proves the end of a coherent `gLoop3` trip. The swap's parsed row exchanges the residue
+lane and the helper's rail 1 (the old residue moves to the rail, the new one to the lane;
+`swap_label`); the X readout's parsed row then writes the rail's readings to the trip's records with
+the old residue's signs and clears the rail (`mx_label`). `round_stage` takes the trip family after
+its last step to the next trip's family, from the swap's and the readout's parsed rows alone.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent
@@ -239,7 +236,7 @@ theorem mx_adm (u M z d : Nat) (hu : u < v "W3a" - 2) (hd : d < 2 ^ (v "W3a" * v
         rcases recW_where v h u (v "W3b") hu le_rfl _ hm with h1 | h1 <;> omega),
       rail1W, HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), labR,
       HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), lab0_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · change k < v "ell" + 1 at hk
     change labSw T v u M z d (v "helpBase" + 1 + 3 * k) = _
     rw [labSw_rail F c v hv h aenv ht T hT hold u M z d hu k hk]
@@ -479,7 +476,7 @@ theorem round_stage (u : Nat) (hu : u < v "W3a" - 2) (B : List Nat)
   have hlen2 : (recW v (u + 1) 0).length = (recW v u (v "W3b")).length + (v "ell" + 1) := by
     rw [hlenT, tripsW_succ_length]
   refine ⟨brInv_congr I2 (fun w hw ↦ tripsW_lt_dim v h (u + 1) (by omega) w
-      (by simpa [recW, slotsW] using! hw))
+      (by simpa [recW, slotsW] using hw))
     (fun m hm x _ ↦ ?_) (fun m hm x _ q _ ↦ ?_), ?_⟩
   · unfold tripAmp
     rw [mul_assoc, hlenT, amp_mx T v u m x.2 _ (by rw [← hlen2]; exact hm)

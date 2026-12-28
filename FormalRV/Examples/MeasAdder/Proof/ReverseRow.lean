@@ -48,9 +48,9 @@ These rows take the writer arm of `specTriple` (`(Req.ensures.bind Assertion.asW
 `true`; `asWriter` returns `none` only when the ket is a Σ-sum), and no frame rule is needed: the
 writer's projector distributes over the mixture (`bandMix_support`) because every branch differs
 only on record slots, which sit above the data band by the block's own `3*n ≤ cb`.  The
-composition goes through `MxL` / `MxL_push'` / `MxL_seq'` (`State.lean`, `Basis/MeasChainBasis.lean`),
-`bandMix` / `bandMix_succ_low`, and `specTriple_of_basis_mixture` (§16f), with
-`measANDNRelease_correct` (§16h) as its worked example. -/
+composition goes through `MxL` / `MxL_push'` / `MxL_seq'` (`State.lean`,
+`Basis/MeasChainBasis.lean`), `bandMix` / `bandMix_succ_low`, and `specTriple_of_basis_mixture`
+(§16f), with `measANDNRelease_correct` (§16h) as its worked example. -/
 
 /-- the Nat reading of the file's `vRevSeg`.  `vRevSeg(m+1,j,x) = vMInt(j - m, vRevSeg(m,j,x))`,
     so the recursion applies `vMInt` at a descending index and the innermost application is at
@@ -95,10 +95,11 @@ theorem ma_vRevSeg_value (j x : Nat) :
       (∀ f, SExpr.evalF maDefs f c Me = (m : ℂ)) →
       (∀ f, SExpr.evalF maDefs f c Je = (j : ℂ)) →
       -- One fuel, not `∀ f`, and the difference is the whole lemma's reachability.
-      --   `SExpr.evalF`'s zero-fuel arm is `| 0, _, .app _ _ => 0` (`FormalRV/QParamSpec/QParam/QParamExpr.lean`), so a
-      --   `∀ f` hypothesis on `Xe` forces `x = 0` the moment `Xe` is an application — and the row
-      --   this lemma exists for puts `vMLast[n-1, x]` in exactly that slot.  Stated with `∀ f`
-      --   the lemma is unsatisfiable at its own use site: green, clean, and unusable.
+      --   `SExpr.evalF`'s zero-fuel arm is `| 0, _, .app _ _ => 0`
+      --   (`FormalRV/QParamSpec/QParam/QParamExpr.lean`), so a `∀ f` hypothesis on `Xe` forces
+      --   `x = 0` the moment `Xe` is an application — and the row this lemma exists for puts
+      --   `vMLast[n-1, x]` in exactly that slot.  Stated with `∀ f` the lemma is unsatisfiable at
+      --   its own use site: green, clean, and unusable.
       SExpr.evalF maDefs (F + 2*m + 8) c Xe = (x : ℂ) →
       SExpr.evalF maDefs (F + 2*m + 9) c (SExpr.app "vRevSeg" [Me, Je, Xe])
         = ((vRevSegNat m j x : Nat) : ℂ) := by
@@ -108,7 +109,7 @@ theorem ma_vRevSeg_value (j x : Nat) :
       intro F c Me Je Xe _ hM hJ hX
       have hf : F + 2*0 + 9 = (F+8) + 1 := by omega
       rw [hf, ma_vRevSeg_unfold (F+8) c Me Je Xe, hM (F+8), hJ (F+8),
-          show SExpr.evalF maDefs (F+8) c Xe = ((x : Nat) : ℂ) by simpa using! hX]
+          show SExpr.evalF maDefs (F+8) c Xe = ((x : Nat) : ℂ) by simpa using hX]
       set c' : Ctx := { c with vars := [("m", ((0:Nat):ℂ)), ("j", ((j:Nat):ℂ)),
                                         ("x", ((x:Nat):ℂ))] ++ c.vars } with hc'
       refine valN_iteCmp_eq maDefs (F+8) c' _ _ _ _ 0 0 (vRevSegNat 0 j x)
@@ -124,7 +125,8 @@ theorem ma_vRevSeg_value (j x : Nat) :
       set c' : Ctx := { c with vars := [("m", (((M+1):Nat):ℂ)), ("j", ((j:Nat):ℂ)),
                                         ("x", ((x:Nat):ℂ))] ++ c.vars } with hc'
       refine valN_iteCmp_eq maDefs (F + 2*M + 10) c' _ _ _ _ (M+1) 0 (vRevSegNat (M+1) j x)
-        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) (fun h => absurd h (by omega)) (fun _ => ?_)
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) (fun h => absurd h (by omega))
+        (fun _ => ?_)
       -- the index `j - (m-1)` and the recursive call, both at `F + 2*M + 9`
       have hidx : ∀ f, SExpr.evalF maDefs f c'
           (SExpr.sub (.var "j") (SExpr.sub (.var "m") (.lit 1))) = (((j - M : Nat)) : ℂ) := by
@@ -133,7 +135,7 @@ theorem ma_vRevSeg_value (j x : Nat) :
             = ((M : Nat) : ℂ) := by
           have := valN_sub maDefs f c' (.var "m") (.lit 1) (M+1) 1
             (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
-          simpa using! this
+          simpa using this
         exact valN_sub maDefs f c' (.var "j") (SExpr.sub (.var "m") (.lit 1)) j M
           (valN_var maDefs f c' "j" j rfl) h1 (by omega)
       have hrec : SExpr.evalF maDefs (F + 2*M + 9) c'
@@ -145,7 +147,7 @@ theorem ma_vRevSeg_value (j x : Nat) :
           (valN_var maDefs _ c' "x" x rfl)
         have := valN_sub maDefs f c' (.var "m") (.lit 1) (M+1) 1
           (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
-        simpa using! this
+        simpa using this
       have hfm : F + 2*M + 10 = (F + 2*M + 2) + 8 := by omega
       rw [hfm]
       show SExpr.evalF maDefs ((F + 2*M + 2) + 8) c' (SExpr.app "vMInt" [_, _]) = _
@@ -315,13 +317,13 @@ theorem ma_release_chan (dim I CB : Nat) (hd : 3*I+2 < dim) (hsd : CB < dim)
 `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §5 and are exported back here.
 
 **This is the rule the `IsPairChannel` table cannot state.**  Every canonical composition
-rule in `FormalRV/QParamSpec/Triple/SpecTripleCallFrame.lean` takes `hpair : IsPairChannel`, and a pair channel
-maps a coherence to a coherence while a measurement maps it to a mixture.  `MxLC` is what a
-measuring callee does satisfy, `MxLC_seq'` composes two of them, and `MxLC_pure_seq` composes a
-unitary prefix with a measuring tail.  Keeping them in this example-named file is what kept them
-out of reach of `FormalRV/QParamSpec/Basis/Arithmetic/MxLCFold.lean` and `Basis/ForgetMix.lean`, which had to import this file —
-an upward edge from the rail into `Examples/`.  `MxLC_revLoop` below stays: it names this lane's
-`vMInt` / `vRevSeg`. -/
+rule in `FormalRV/QParamSpec/Triple/SpecTripleCallFrame.lean` takes `hpair : IsPairChannel`, and a
+pair channel maps a coherence to a coherence while a measurement maps it to a mixture.  `MxLC` is
+what a measuring callee does satisfy, `MxLC_seq'` composes two of them, and `MxLC_pure_seq` composes
+a unitary prefix with a measuring tail.  Keeping them in this example-named file is what kept them
+out of reach of `FormalRV/QParamSpec/Basis/Arithmetic/MxLCFold.lean` and `Basis/ForgetMix.lean`,
+which had to import this file — an upward edge from the rail into `Examples/`.  `MxLC_revLoop` below
+stays: it names this lane's `vMInt` / `vRevSeg`. -/
 
 export FormalRV.QParamSpec.BasisMeasChain (MxLC MxLC_seq' MxLC_pure_seq)
 
@@ -384,10 +386,9 @@ theorem MxLC_maLastRev (dim I CB : Nat) (hI : 1 ≤ I) (hd : 3*I+2 < dim) (hsd :
     (cxA (3*(I-1)+2) (3*I+2)) (relA (3*I+2)) (le_refl CB)
     (fun f => ma_cx_chan dim (3*(I-1)+2) (3*I+2) (by omega) (by omega) (by omega) f)
     (fun h hh => ma_release_chan dim I CB hd hsd (by omega) h
-      (by have := hh 0 (by omega); simpa using! this))
+      (by have := hh 0 (by omega); simpa using this))
     (Frames_cxA CB (3*(I-1)+2) (3*I+2) (by omega) (by omega))
 
-set_option maxHeartbeats 1000000 in
 theorem MxLC_maIntRev (dim I CB : Nat) (hI : 1 ≤ I) (hd : 3*I+4 < dim) (hsd : CB < dim)
     (hcb : 3*I+4 < CB) :
     MxLC dim CB 1 (maIntRevCom dim I CB) (vMInt I) := by
@@ -401,7 +402,7 @@ theorem MxLC_maIntRev (dim I CB : Nat) (hI : 1 ≤ I) (hd : 3*I+4 < dim) (hsd : 
       (cxA (3*(I-1)+2) (3*I+2)) (relA (3*I+2)) (le_refl CB)
       (fun f => ma_cx_chan dim (3*(I-1)+2) (3*I+2) (by omega) (by omega) (by omega) f)
       (fun h hh => ma_release_chan dim I CB (by omega) hsd (by omega) h
-        (by have := hh 0 (by omega); simpa using! this))
+        (by have := hh 0 (by omega); simpa using this))
       (Frames_cxA CB (3*(I-1)+2) (3*I+2) (by omega) (by omega))
   have h2 : MxLC dim CB 1
       (Com.useq (Com.embedU (BaseUCom.CNOT (3*I+2) (3*(I+1))))
@@ -426,7 +427,6 @@ theorem MxLC_maIntRev (dim I CB : Nat) (hI : 1 ≤ I) (hd : 3*I+4 < dim) (hsd : 
     (fun f => ma_cx_chan dim (3*I+2) (3*(I+1)+1) (by omega) (by omega) (by omega) f)
     h2 (Frames_cxA CB (3*I+2) (3*(I+1)+1) (by omega) (by omega))
 
-set_option maxHeartbeats 1000000 in
 theorem MxLC_maFirstRev (dim CB : Nat) (hd : 4 < dim) (hsd : CB < dim) (hcb : 4 < CB) :
     MxLC dim CB 1 (maFirstRevCom dim CB) vMFirst := by
   have h2 : MxLC dim CB 1
@@ -439,7 +439,7 @@ theorem MxLC_maFirstRev (dim CB : Nat) (hd : 4 < dim) (hsd : CB < dim) (hcb : 4 
       (cxA 2 3) (relA 2) (le_refl CB)
       (fun f => ma_cx_chan dim 2 3 (by omega) (by omega) (by omega) f)
       (fun h hh => ma_release_chan dim 0 CB (by omega) hsd (by omega) h
-        (by have := hh 0 (by omega); simpa using! this))
+        (by have := hh 0 (by omega); simpa using this))
       (Frames_cxA CB 2 3 (by omega) (by omega))
   exact MxLC_pure_seq (dim := dim) CB CB 1
     (Com.embedU (BaseUCom.CNOT 2 4))
@@ -580,7 +580,6 @@ theorem maRevCom_eq (dim J CB : Nat) :
             (maFirstRevCom dim (CB+J+1))) := by
   simp only [maRevCom, maLastRevComAt_zero, maIntRevComAt_zero, maFirstRevComAt_zero]
 
-set_option maxHeartbeats 1000000 in
 theorem MxLC_maRev (dim J CB : Nat) (hdim : 3*J+6 ≤ dim) (hcbn : 3*J+6 ≤ CB)
     (hcbd : CB + (J+2) ≤ dim) :
     MxLC dim CB (J+2) (maRevCom dim J CB) (vRev J) := by
@@ -641,7 +640,6 @@ theorem gidneyMeasReverse_ensures : maGidneyMeasReverseReq.ensures
              .app "vMLast" [SExpr.sub (.var "n") (.lit 1), .var "x"]]])
         (.range .q (.lit 0) (SExpr.mul (.lit 3) (.var "n")))) } := rfl
 
-set_option maxHeartbeats 2000000 in
 theorem gidneyMeasReverse_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
     (hNc : c.lookupVar "n" = ((J+2 : Nat) : ℂ))
     (hdim : 3*J+6 ≤ dim) (hcbn : 3*J+6 ≤ CB) (hcbd : CB + (J+2) ≤ dim) :
@@ -652,7 +650,7 @@ theorem gidneyMeasReverse_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
   intro jx _hjx
   set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
   have hln : cc.lookupVar "n" = ((J+2 : Nat) : ℂ) := by
-    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hNc
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc
   have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
   have hvn : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "n") = ((J+2 : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ hln
@@ -665,12 +663,12 @@ theorem gidneyMeasReverse_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
       = ((J+1 : Nat) : ℂ) := by
     intro f
     have h := valN_sub maDefs f cc _ _ (J+2) 1 (hvn f) (evalF_lit_any _ _ _ _) (by omega)
-    simpa using! h
+    simpa using h
   have hn2 : ∀ f, SExpr.evalF maDefs f cc (SExpr.sub (.var "n") (.lit 2))
       = ((J : Nat) : ℂ) := by
     intro f
     have h := valN_sub maDefs f cc _ _ (J+2) 2 (hvn f) (evalF_lit_any _ _ _ _) (by omega)
-    simpa using! h
+    simpa using h
   -- the `ensures` value, three `define` levels deep
   have hlast : SExpr.evalF maDefs (F+2*J+8) cc
       (SExpr.app "vMLast" [SExpr.sub (.var "n") (.lit 1), .var "x"])

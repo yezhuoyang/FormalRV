@@ -4,10 +4,10 @@ import FormalRV.Compile.System.Protocol.SystemSurgery
 /-!
 # Linear source-band validation of extraction output
 
-This module validates extraction output against the source's exact bands with a linear check (`check`) that
-replaces pairwise duplicate searches. The entire operation list, including its decoder, is checked:
-`range_unique`, `allocation_ssa`, `record_ssa` and `exact_counts` follow. These theorems quantify over all
-code sizes, round counts, bases and instruction lists.
+This module validates extraction output against the source's exact bands with a linear check
+(`check`) that replaces pairwise duplicate searches. The entire operation list, including its
+decoder, is checked: `range_unique`, `allocation_ssa`, `record_ssa` and `exact_counts` follow. These
+theorems quantify over all code sizes, round counts, bases and instruction lists.
 -/
 
 namespace FormalRV.Compile.ExtractionStorage

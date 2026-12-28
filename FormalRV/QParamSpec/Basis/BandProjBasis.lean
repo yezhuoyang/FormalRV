@@ -35,7 +35,8 @@ theorem projFold_mul_f_to_vec (dim : Nat) (f : BasisFn) (bitAt : Nat → Bool) :
       have hmem' : ∀ q ∈ L, q.1 < dim := fun q hq => hmem q (List.mem_cons_of_mem _ hq)
       rw [List.foldl_cons, ih (A * BaseUCom.proj p.1 dim (bitAt p.2)) hmem']
       by_cases hpf : f p.1 = bitAt p.2
-      · have hkeep : A * BaseUCom.proj p.1 dim (bitAt p.2) * f_to_vec dim f = A * f_to_vec dim f := by
+      · have hkeep : A * BaseUCom.proj p.1 dim (bitAt p.2) * f_to_vec dim f =
+          A * f_to_vec dim f := by
           rw [Matrix.mul_assoc, f_to_vec_proj_eq dim p.1 hp (bitAt p.2) f hpf]
         rw [hkeep]
         by_cases hL : ∀ q ∈ L, f q.1 = bitAt q.2
@@ -63,7 +64,7 @@ theorem bandProj_mul_f_to_vec (dim : Nat) (ws : List Nat) (bitAt : Nat → Bool)
       = if (∀ p ∈ ws.zipIdx, f p.1 = bitAt p.2) then f_to_vec dim f else 0 := by
   have hmem : ∀ p ∈ ws.zipIdx, p.1 < dim := by
     intro p hp
-    obtain ⟨_, _, hget⟩ := List.mem_zipIdx (x := p.1) (i := p.2) (by simpa using! hp)
+    obtain ⟨_, _, hget⟩ := List.mem_zipIdx (x := p.1) (i := p.2) (by simpa using hp)
     exact hget ▸ hw _ (List.getElem_mem _)
   rw [show bandProj dim ws bitAt
         = ws.zipIdx.foldl (fun P p => P * BaseUCom.proj p.1 dim (bitAt p.2)) 1 from rfl,

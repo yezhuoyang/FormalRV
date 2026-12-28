@@ -3,14 +3,13 @@ import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
 /-!
 # Full-state row of `relocMajChain` from the `cuccaroMAJ` contract: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MajChain` that read no
-program: `ChainCtx`. GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MajChain` that
+read no program: `ChainCtx`. GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MajChain` keeps the rows that read
 `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `relocMajChain` from the `cuccaroMAJ` contract only
 

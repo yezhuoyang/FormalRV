@@ -4,10 +4,10 @@ import FormalRV.Compile.Target.SparseReplayProducer
 /-!
 # Whole-file structural evidence for sparse allocation replay
 
-This module produces whole-file structural evidence for sparse allocation replay (`certify`, `Certificate`,
-`ofDense`, `certify_complete`). Code declarations, source and resource bounds, preparation layouts and target
-syntax use the existing independent checks (`Certificate.rank`, `Certificate.delivery_checked`,
-`Certificate.executed`).
+This module produces whole-file structural evidence for sparse allocation replay (`certify`,
+`Certificate`, `ofDense`, `certify_complete`). Code declarations, source and resource bounds,
+preparation layouts and target syntax use the existing independent checks (`Certificate.rank`,
+`Certificate.delivery_checked`, `Certificate.executed`).
 -/
 
 namespace FormalRV.Compile.FileStructure
@@ -144,7 +144,7 @@ theorem certify_complete (source : SourceFile) (target : File) (environment : En
       simp only [certify, hh, ite_true]
       split
       · rename_i actual hac
-        have heq : actual = code := by simpa using! hac.symm.trans hc
+        have heq : actual = code := by simpa using hac.symm.trans hc
         subst actual
         simp only [hb, Bind.bind, Except.bind]
         split

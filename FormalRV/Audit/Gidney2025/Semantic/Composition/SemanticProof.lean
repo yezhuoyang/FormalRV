@@ -11,36 +11,36 @@ import FormalRV.Examples.Grover.Readout
 /-!
 # Gidney2025 semantic column: bindings and the `mzDescending` parse
 
-This module binds the semantic lane of Gidney 2025 to `FormalRV/Audit/Gidney2025/Gidney2025.prog`: every
-theorem here is bound to the file by a `qparmspec_def` constant read off it by the elaborator, so nothing
-is restated as a Lean `def` and the obligation is the parse. It fixes the gadget and define tables
-`gGadgets` and `gDefs` (52 gadgets, `gGadgets_count`) and the parsed rows `gMzDescendingReq` and
-`gMxDescendingReq`, pins `mzDescending`'s body, binders, `requires` and clean-record input
-(`mz_is_the_parse`, `mz_params`, `mz_requires_is_the_parse`, `measureInput_toVec`), and shows that the
-separation hypothesis is the block's own `requires` (`mz_requires_gives_hsep`,
-`mz_repaired_requires_is_satisfiable`).
+This module binds the semantic lane of Gidney 2025 to `FormalRV/Audit/Gidney2025/Gidney2025.prog`:
+every theorem here is bound to the file by a `qparmspec_def` constant read off it by the elaborator,
+so nothing is restated as a Lean `def` and the obligation is the parse. It fixes the gadget and
+define tables `gGadgets` and `gDefs` (52 gadgets, `gGadgets_count`) and the parsed rows
+`gMzDescendingReq` and `gMxDescendingReq`, pins `mzDescending`'s body, binders, `requires` and
+clean-record input (`mz_is_the_parse`, `mz_params`, `mz_requires_is_the_parse`,
+`measureInput_toVec`), and shows that the separation hypothesis is the block's own `requires`
+(`mz_requires_gives_hsep`, `mz_repaired_requires_is_satisfiable`).
 
 ## Where the rows are
 
 `mzDescending`'s row is spectator-framed: it is `HoareMzFramedRow.block`, with its Born column
 `HoareReadoutContracts.mz_semantic`. For `mxDescending` this module holds source bindings only
-(`mx_is_the_parse`, `mxLoop`); its complete semantic row is proved in `HoareXReadoutOutcomes`, and the
-universal reset interface is in `HoareReadoutContracts`.
+(`mx_is_the_parse`, `mxLoop`); its complete semantic row is proved in `HoareXReadoutOutcomes`, and
+the universal reset interface is in `HoareReadoutContracts`.
 
 ## Reachability
 
 A basis-row survey counts as `basis` only the gadgets reachable by
 `BasisRail.specTriple_of_basis_relabel`, the `Gate.applyNat` rail, which excludes any gadget that
-transitively measures or applies `H` or `Rz`. `mzDescending` measures, so it is off that rail, but that
-does not make its row unreachable: what decides reachability through `specTriple`'s band-stabilisation
-arm is the shape of the `ensures`, not the presence of a measurement, and `mzDescending`'s `ensures` is
-the bare writer `|0⟩_band`.
+transitively measures or applies `H` or `Rz`. `mzDescending` measures, so it is off that rail, but
+that does not make its row unreachable: what decides reachability through `specTriple`'s
+band-stabilisation arm is the shape of the `ensures`, not the presence of a measurement, and
+`mzDescending`'s `ensures` is the bare writer `|0⟩_band`.
 
 ## What this module does not claim
 
-`mzDescending` carries an `outcomes` line, `Pr[ c[cb, cb + W) = x ] = 1`, which `specTriple` cannot see:
-a `specTriple` row proves the state half only. That the record band reads back `x` with probability 1
-is a separate obligation (`Meaning.specOutcomes`, not folded into `specTriple`);
+`mzDescending` carries an `outcomes` line, `Pr[ c[cb, cb + W) = x ] = 1`, which `specTriple` cannot
+see: a `specTriple` row proves the state half only. That the record band reads back `x` with
+probability 1 is a separate obligation (`Meaning.specOutcomes`, not folded into `specTriple`);
 `HoareReadoutContracts.mz_semantic` proves both columns on one run.
 -/
 
@@ -49,7 +49,6 @@ open FormalRV.QParamSpec.BasisAncillaFreshness
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.SemanticProof
 
@@ -127,8 +126,10 @@ theorem measureInput_toVec (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) :
 
 /-! ## §2 The row — the measure-and-release band, at a stride
 
-The route, all borrowed from `FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` §17 except the stride:
-  * `FormalRV.Examples.Grover.Readout.ez_recordBandAtWires` releases wire `base + stride*k` from slot `cb + k`;
+The route, all borrowed from `FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` §17 except
+the stride:
+  * `FormalRV.Examples.Grover.Readout.ez_recordBandAtWires` releases wire `base + stride*k` from
+    slot `cb + k`;
   * the input is clean at every `cb + k` because that slot lies off the `assumes` band
     (`writeBits_stride_off`, fed by the `requires`' own separation conjunct);
   * `Meaning.satisfiesWriter_ketConst_of_support` turns the per-wire facts into the writer;

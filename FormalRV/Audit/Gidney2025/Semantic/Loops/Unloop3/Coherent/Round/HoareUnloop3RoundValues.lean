@@ -5,16 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnlo
 /-!
 # Halves' accumulators and HalfB's wrap phase at the round's table values
 
-This module evaluates the halves' accumulators and HalfB's wrap phase at the round's table values. On the new
-residue `fsum(old)` HalfA's accumulator is `old` (`accN_eq`, the reverse partial sum `asumA`); from it HalfB's
-accumulator returns to `0` (`accNB_eq`, the partial sum `bsum`), and each HalfB trip's wrap bit is the
-complement of the matching forward step's (`phK_eq`).
+This module evaluates the halves' accumulators and HalfB's wrap phase at the round's table values.
+On the new residue `fsum(old)` HalfA's accumulator is `old` (`accN_eq`, the reverse partial sum
+`asumA`); from it HalfB's accumulator returns to `0` (`accNB_eq`, the partial sum `bsum`), and each
+HalfB trip's wrap bit is the complement of the matching forward step's (`phK_eq`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -43,7 +40,8 @@ theorem l3iN_term (T : Tables) (w i j k y x : Nat) (hy : y < 2 ^ w) :
   rw [h1, h2]
 
 theorem l3aN_term (T : Tables) (w i j k y x : Nat) (hy : y < 2 ^ w) :
-    HoareLoop3TableAgreement.contribution T w i j k (y + 2 ^ w * x) = term (T.pr i) (cN T w i j x) w k y := by
+    HoareLoop3TableAgreement.contribution T w i j k (y + 2 ^ w * x) =
+    term (T.pr i) (cN T w i j x) w k y := by
   obtain ⟨h1, h2⟩ := addr_split w y x hy
   unfold HoareLoop3TableAgreement.contribution term cN
   rw [h1, h2]

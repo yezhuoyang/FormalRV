@@ -4,11 +4,11 @@ import FormalRV.Compile.Register.Logical.LogicalSubsystem
 /-!
 # Signed resource delivery at arbitrary virtual wire selections
 
-This module defines signed resource delivery at arbitrary virtual wire selections. The complete finite
-layout producer `generate` (complete by `generate_complete`) fixes each selected physical bit and fills
-the spectator permutation automatically. The resulting `Certificate.carrier` satisfies
-`Certificate.isometry`, `Certificate.normalized`, `Certificate.selected_bit` and `Certificate.trace`.
-No surface-code, contiguous-address, or unsigned-encoder assumption is used.
+This module defines signed resource delivery at arbitrary virtual wire selections. The complete
+finite layout producer `generate` (complete by `generate_complete`) fixes each selected physical bit
+and fills the spectator permutation automatically. The resulting `Certificate.carrier` satisfies
+`Certificate.isometry`, `Certificate.normalized`, `Certificate.selected_bit` and
+`Certificate.trace`. No surface-code, contiguous-address, or unsigned-encoder assumption is used.
 -/
 
 namespace FormalRV.Compile.SignedPlacedDelivery
@@ -57,7 +57,7 @@ theorem Certificate.selected_bit (c : Certificate code species extra selected)
     finFunctionFinEquiv.symm ((c.layout.split.symm i).2) j =
       finFunctionFinEquiv.symm i (selected j) := by
   have h := c.layout.bit (c.layout.split.symm i).1 (c.layout.split.symm i).2 j
-  simpa only [Prod.mk.eta, Equiv.apply_symm_apply] using! h.symm
+  simpa only [Prod.mk.eta, Equiv.apply_symm_apply] using h.symm
 
 theorem Certificate.trace (c : Certificate code species extra selected)
     (ρ : Matrix (Fin (2 ^ (code.n * arity species + extra)))

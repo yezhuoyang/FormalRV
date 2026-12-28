@@ -5,20 +5,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareReverseSource
 /-!
 # The measured no-carry adder as a chain of its callees' rows
 
-This module composes the measured no-carry adder from its callees' rows. The forward sweep and the cascade
-act on machine words as their full-register rows say; each measured release acts on the words of its
-relation class as its relation-class row says, forgetting its fresh record. The words reaching release `k`
-are of class `0` (the carry wire holds `read ∧ ¬target`,
-`HoareAddNoCarryLabels.rev_release_int`/`rev_release_first`; here `wk_props`), so the chain of marginals
-(`GEWordContract.MargAction.afterS`) carries any superposition of clean input words to the superposition of
-their added words, every record forgotten: `chain`. `chainP` is the chain at a placement, where the label
-maps are the base-0 maps shifted (`fwdFold_shift`, `casFold_shift`, `revAct_shift`). No callee body is read:
-the callees enter only through their word actions.
+This module composes the measured no-carry adder from its callees' rows. The forward sweep and the
+cascade act on machine words as their full-register rows say; each measured release acts on the
+words of its relation class as its relation-class row says, forgetting its fresh record. The words
+reaching release `k` are of class `0` (the carry wire holds `read ∧ ¬target`,
+`HoareAddNoCarryLabels.rev_release_int`/`rev_release_first`; here `wk_props`), so the chain of
+marginals (`GEWordContract.MargAction.afterS`) carries any superposition of clean input words to the
+superposition of their added words, every record forgotten: `chain`. `chainP` is the chain at a
+placement, where the label maps are the base-0 maps shifted (`fwdFold_shift`, `casFold_shift`,
+`revAct_shift`). No callee body is read: the callees enter only through their word actions.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareAddNoCarryChain
 
@@ -114,12 +112,12 @@ theorem clsVal_congr (k : ReverseCell) (i x y : Nat) (hk : k = .first ∨ 1 ≤ 
     simp only [clsL, h 0 (by omega), h 1 (by omega), h 2 (by omega)]
     rfl
   | interior =>
-    have hi : 1 ≤ i := by simpa using! hk
+    have hi : 1 ≤ i := by simpa using hk
     simp only [HoareReverseSource.width] at h
     simp (disch := omega) only [clsL, cxA, update_neq, update_at, h (3*i+2) (by omega),
       h (3*(i-1)+2) (by omega), h (3*i) (by omega), h (3*i+1) (by omega)]
   | last =>
-    have hi : 1 ≤ i := by simpa using! hk
+    have hi : 1 ≤ i := by simpa using hk
     simp only [HoareReverseSource.width] at h
     simp (disch := omega) only [clsL, cxA, update_neq, update_at, h (3*i+2) (by omega),
       h (3*(i-1)+2) (by omega), h (3*i) (by omega), h (3*i+1) (by omega)]

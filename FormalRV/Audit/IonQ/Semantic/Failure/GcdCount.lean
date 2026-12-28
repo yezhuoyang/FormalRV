@@ -34,15 +34,15 @@ theorem card_mul_val_le {p : Nat} [Fact p.Prime] (γ : ZMod p) (T : Nat → Prop
     [DecidablePred T] (h0 : γ = 0 → ¬ T 0) :
     ((univ : Finset (ZMod p)).filter (fun c ↦ c ≠ 0 ∧ T (c * γ).val)).card ≤
       ((range p).filter T).card := by
-  haveI : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
+  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
   by_cases hγ : γ = 0
   · rw [Finset.card_eq_zero.mpr (Finset.filter_eq_empty_iff.mpr fun c _ hc ↦ by
       rw [hγ, mul_zero, ZMod.val_zero] at hc
       exact h0 hγ hc.2)]
     exact Nat.zero_le _
   · refine card_le_card_of_injOn (fun c ↦ (c * γ).val) (fun c hc ↦ ?_) (fun a _ b _ hab ↦ ?_)
-    · simp only [coe_filter, mem_univ, true_and, Set.mem_setOf_eq] at hc
-      simp only [coe_filter, mem_range, Set.mem_setOf_eq]
+    · simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hc
+      simp only [coe_filter, mem_range, Set.mem_ofPred_eq]
       exact ⟨ZMod.val_lt _, hc.2⟩
     · exact mul_right_cancel₀ hγ (ZMod.val_injective _ hab)
 
@@ -597,7 +597,7 @@ theorem card_div_fail (F : GcdFacts P) {u : ZMod (2 ^ P.nb - P.K)} (hu : u ≠ 0
   refine (card_le_card_of_injOn (fun v ↦ v * u⁻¹) (fun v hv ↦ ?_)
     (fun a _ b _ h ↦ mul_right_cancel₀ (inv_ne_zero hu) h)).trans
     (card_divBad F (fix := P.gFix + 1 - k) g0 g1 (fun hf hz ↦ g2 hf hz))
-  simp only [coe_filter, mem_univ, true_and, Set.mem_setOf_eq] at hv ⊢
+  simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hv ⊢
   exact ⟨mul_ne_zero hv.1 (inv_ne_zero hu), hv.2⟩
 
 /-- **A multiplication whose record is exact and generic fails on at most `1 + (nS − 1)·betaM`

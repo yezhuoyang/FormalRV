@@ -3,11 +3,12 @@ import FormalRV.QParamSpec.Basis.AscProductBasis
 /-!
 # `CZ` on a basis state as the sign `(-1)^(a ∧ b)`
 
-This module composes the five-gate lowering of `Circ.CZ a b` and shows that it acts on a basis state as
-the sign `(-1)^(a ∧ b)` (`f_to_vec_cz`, `toBaseCom_cz`), the middle `CNOT` pair restoring the target. It
-then treats a masked cell present only when a classical table bit is set (`czCell`, `czCellMat_on_basis`)
-and the grid `for mL: for mH: if mask: CZ(lo mL, hi mH)` (`czGridMat_on_basis`), with
-`czGridMat_on_basis_is_satisfiable` showing that the grid really flips a sign.
+This module composes the five-gate lowering of `Circ.CZ a b` and shows that it acts on a basis state
+as the sign `(-1)^(a ∧ b)` (`f_to_vec_cz`, `toBaseCom_cz`), the middle `CNOT` pair restoring the
+target. It then treats a masked cell present only when a classical table bit is set (`czCell`,
+`czCellMat_on_basis`) and the grid `for mL: for mH: if mask: CZ(lo mL, hi mH)`
+(`czGridMat_on_basis`), with `czGridMat_on_basis_is_satisfiable` showing that the grid really flips
+a sign.
 -/
 
 set_option autoImplicit false
@@ -46,7 +47,6 @@ theorem exp_half_pi : Complex.exp (((-(-(Real.pi) / 2) : ℝ) : ℂ) * Complex.I
   push_cast
   rw [zero_add, one_mul]
 
-set_option maxHeartbeats 1000000 in
 /-- **The sign.**  Read the five factors in order: the first `Rz` sees `a`, the middle
 `Rz` sees `a ⊕ b` (the first `CNOT` put it there), the last sees `b` again (the second `CNOT` put
 it back).  `(-i)^a · i^(a⊕b) · (-i)^b` is `-1` exactly when both bits are set. -/
@@ -85,7 +85,7 @@ theorem f_to_vec_cz (dim a b : Nat) (ha : a < dim) (hb : b < dim) (hne : a ≠ b
   simp only [smul_smul]
   rw [exp_neg_half_pi, exp_half_pi, update_eq]
   cases hfa' : f a <;> cases hfb' : f b <;>
-    simp [Complex.I_mul_I, Complex.ext_iff]
+    simp [Complex.I_mul_I]
 
 /-! ## §2 The masked cell — a `CZ` that is present only if a classical table bit is set
 

@@ -5,14 +5,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareAnfMiddl
 /-!
 # Parsed A2 output arithmetic against the composed channel
 
-This module shows that the parsed output arithmetic and phase equal the composed channel's values: the
-phase's sum is the middle word (`sum_eq_word`), and the parsed result and phase evaluate to the channel's
-(`result_value`, `phase_value`), also inside the family (`family_result`, `family_phase`).
+This module shows that the parsed output arithmetic and phase equal the composed channel's values:
+the phase's sum is the middle word (`sum_eq_word`), and the parsed result and phase evaluate to the
+channel's (`result_value`, `phase_value`), also inside the family (`family_result`, `family_phase`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2ValueBridge
 

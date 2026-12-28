@@ -4,10 +4,10 @@ import FormalRV.Examples.Grover.GadgetSpec
 /-!
 # Grover elaboration fuel: `comReady` versus `isGround`
 
-This module shows that `comReady = true` does not witness that elaboration of the Grover program has finished:
-at the point `groverEnv 4 1 9 4 8`, `grover_comReady_is_not_ground` proves that `comReady` already holds at
-fuel 12 while `isGround` first holds at fuel 15. `grover_shipped_fuel_is_ground` proves that the program's own
-elaboration `groverElab 4 1 9 4 8`, at `groverFuel = 32`, is ground.
+This module shows that `comReady = true` does not witness that elaboration of the Grover program has
+finished: at the point `groverEnv 4 1 9 4 8`, `grover_comReady_is_not_ground` proves that `comReady`
+already holds at fuel 12 while `isGround` first holds at fuel 15. `grover_shipped_fuel_is_ground`
+proves that the program's own elaboration `groverElab 4 1 9 4 8`, at `groverFuel = 32`, is ground.
 -/
 
 open FormalRV.QParamSpec

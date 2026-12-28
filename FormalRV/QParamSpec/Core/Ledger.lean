@@ -5,10 +5,10 @@ import FormalRV.Verifier.ProofGate
 # One structural traversal of an elaborated `Circ`
 
 This module defines `Ledger`, a carrier-generic structural traversal of an elaborated circuit, which
-replaces the per-lane walks that transported different contents over the same structure. It derives the
-loop rules once (`Ledger.unrollAsc`, `Ledger.unrollAsc_head_rest`) and the compile-time branch rules
-(`Ledger.elab_ite_pos`, `Ledger.elab_ite_neg`), and provides named constructors for the carriers in use
-(`Ledger.ofList`, `Ledger.ofNat`, `Ledger.ofProp`, `Ledger.ofEndo`).
+replaces the per-lane walks that transported different contents over the same structure. It derives
+the loop rules once (`Ledger.unrollAsc`, `Ledger.unrollAsc_head_rest`) and the compile-time branch
+rules (`Ledger.elab_ite_pos`, `Ledger.elab_ite_neg`), and provides named constructors for the
+carriers in use (`Ledger.ofList`, `Ledger.ofNat`, `Ledger.ofProp`, `Ledger.ofEndo`).
 
 Each per-lane walk differs in content, not in traversal: it is a fold with a unit at `Circ.skip` and
 a binary composition at `⨾`, and the loop rules follow from those two facts alone. A `Ledger M` is

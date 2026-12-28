@@ -12,8 +12,6 @@ open TranslationValidation (Environment)
 open CallLoopFixture (source target)
 
 set_option Elab.async false
-set_option maxRecDepth 30000
-set_option maxHeartbeats 2000000
 
 def cfg : LocalLowering.Config := { code := target.codes[0] }
 

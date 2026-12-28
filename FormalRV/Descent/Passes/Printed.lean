@@ -6,9 +6,9 @@ import FormalRV.QParamPPM.CanonExprs
 # From the compiled term to the printed artifact
 
 A `.qppm` file is not the compiler's term: the printer spells every index through the verified
-normaliser (`GExpr.canonOrSelf`) and the reader returns one flat `App` chain (`railNorm`).  `printed`
-is that view of a term, and this module proves it claims exactly the resources the term claims — so
-the allocation theorem transfers from `compile`'s output to the parsed artifact itself
+normaliser (`GExpr.canonOrSelf`) and the reader returns one flat `App` chain (`railNorm`).
+`printed` is that view of a term, and this module proves it claims exactly the resources the term
+claims — so the allocation theorem transfers from `compile`'s output to the parsed artifact itself
 (`printed_no_reuse`).
 -/
 
@@ -34,7 +34,8 @@ theorem gpred_mapExprs_eval {f : GExpr → GExpr}
 theorem claims_mapExprs {f : GExpr → GExpr}
     (hf : ∀ (e : GExpr) (env : VarEnv) (aenv : ArrEnv), (f e).eval env aenv = e.eval env aenv)
     (ρ : Res) (aenv : ArrEnv) :
-    ∀ (p : QParamPPMAST) (env : VarEnv), claims ρ aenv (p.mapExprs f) env = claims ρ aenv p env := by
+    ∀ (p : QParamPPMAST) (env : VarEnv), claims ρ aenv (p.mapExprs f) env =
+    claims ρ aenv p env := by
   intro p
   induction p with
   | app a b iha ihb => intro env; simp [QParamPPMAST.mapExprs, claims, iha, ihb]

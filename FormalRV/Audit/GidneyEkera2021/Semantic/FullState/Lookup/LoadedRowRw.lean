@@ -5,14 +5,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedRow
 /-!
 # The parsed row of `gLaRwAtLoaded` with a folded source
 
-This module parses the folded-source variant of `gLaRwAtLoaded` (`rwLA`) and states its row: the assumes
-and the cleared words are the unchanged ones, read through the kept defines, while the index reads the
-virtual window of the folded source (`lrIdxEc`, `lrQE`). It proves the row's binders, assumes and ensures
-(`lr_binders`, `lr_assumes`, `lr_ensures`) and the values of its words (`GEFullStatePilot.lwPreE_value`, `lrQE_value`).
+This module parses the folded-source variant of `gLaRwAtLoaded` (`rwLA`) and states its row: the
+assumes and the cleared words are the unchanged ones, read through the kept defines, while the index
+reads the virtual window of the folded source (`lrIdxEc`, `lrQE`). It proves the row's binders,
+assumes and ensures (`lr_binders`, `lr_assumes`, `lr_ensures`) and the values of its words
+(`GEFullStatePilot.lwPreE_value`, `lrQE_value`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gLaRwAtLoaded` with a folded source: the parsed row
 

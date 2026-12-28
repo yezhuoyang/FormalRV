@@ -6,8 +6,8 @@ import FormalRV.QParamSpecSys.Certificate.VerifiedResources
 
 This module closes a selected lifetime derivation when the caller's data register is returned. Lease
 order is recovered from the canonical interpreter's protected-input theorem (`ordered_eq`,
-`returned_run`), which avoids rechecking every physical instruction against the entire caller register.
-`privateData`, `private_data` and `data_run` handle private data operations.
+`returned_run`), which avoids rechecking every physical instruction against the entire caller
+register. `privateData`, `private_data` and `data_run` handle private data operations.
 -/
 namespace FormalRV.QParamSpecSys.LifetimeSelectionReturn
 open FormalRV.System.SysProg Lifetimes LifetimeSelection
@@ -67,7 +67,7 @@ theorem private_data {env : String → Nat} {ops : List SysOp} (width : Nat)
     have bad := outside key (by simp [freed])
     simp [register] at bad
   · intro opened
-    have bad := outside key (by simpa only [List.mem_append, or_assoc] using! Or.inr opened)
+    have bad := outside key (by simpa only [List.mem_append, or_assoc] using Or.inr opened)
     simp [register] at bad
 
 theorem data_run {timing : SysParams} {env : String → Nat} {ops : List SysOp}

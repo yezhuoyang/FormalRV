@@ -21,7 +21,6 @@ of the release cells) before the verified pass chain.  Its Lean mirror
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation
 
@@ -36,7 +35,8 @@ def iqInlinedGadgets : GadgetEnv := ((mapInline iqGadgets iqProgram).map Prod.fs
 def iqInlinedProgram : Circ := ((mapInline iqGadgets iqProgram).map Prod.snd).getD .skip
 
 /-- **The Lean mirror of `Map_inline` inlines the source.** -/
-theorem mapInline_iq : mapInline iqGadgets iqProgram = some (iqInlinedGadgets, iqInlinedProgram) := by
+theorem mapInline_iq : mapInline iqGadgets iqProgram =
+    some (iqInlinedGadgets, iqInlinedProgram) := by
   qppm_kernel_rfl
 
 /-- The program body is unchanged by the inlining: it places nothing by a non-affine map. -/
@@ -54,7 +54,8 @@ theorem side_conditions :
 to is one the source eventually lowers to. -/
 theorem inlined_gAt (ae : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
     (C : FormalRV.Framework.BaseCom dim) :
-    GAt iqInlinedGadgets ae dim env off iqInlinedProgram C → GAt iqGadgets ae dim env off iqProgram C :=
+    GAt iqInlinedGadgets ae dim env off iqInlinedProgram C →
+    GAt iqGadgets ae dim env off iqProgram C :=
   mapInline_gAt iqGadgets ae dim mapInline_iq (libOK_of_b side_conditions.1)
     (ambientOK_of_b side_conditions.2.1) (idxOK_of_b side_conditions.2.2.1)
     side_conditions.2.2.2.1 side_conditions.2.2.2.2.1 side_conditions.2.2.2.2.2 env off C

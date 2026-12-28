@@ -9,9 +9,9 @@ number of anticommuting positions). Sanity checks such as `X·Y = iZ` and `XX·Z
 `decide`. `PPMOperational` builds the stabilizer-update semantics on it.
 
 The algebra is operational and decidable, in pure `Bool`/`Nat`/`List` with no Mathlib, and it is
-proved rather than assumed: a purely syntactic PPM check (the claimed physical Pauli string equals the
-declared logical operator modulo a stabilizer witness) relies on these identities without proving
-them.
+proved rather than assumed: a purely syntactic PPM check (the claimed physical Pauli string equals
+the declared logical operator modulo a stabilizer witness) relies on these identities without
+proving them.
 -/
 
 namespace FormalRV.Framework.PauliSem

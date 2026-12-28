@@ -4,12 +4,13 @@ import FormalRV.Compile.Lowering.Walk.FamilyCompilerContext
 /-!
 # Scoped compiler context with allocation origins
 
-This module defines the scoped compiler `State`, which keeps allocation origins and individual reservations
-alongside retained record families, with the allocation invariant `Allocated` and the combined `Invariant`.
-Preparation updates all of them together, even on a skipped guard (`State.prepare`, `lowerPrepare`,
-`State.write`, `State.writeFamily`, `State.enter`, `State.place`, with matching `Allocated` and `Invariant`
-lemmas). Erasure (`State.toFamily`, `State.prepare_toFamily`, `State.write_toFamily`,
-`State.writeFamily_toFamily`) connects its operations to the checked family-context semantics.
+This module defines the scoped compiler `State`, which keeps allocation origins and individual
+reservations alongside retained record families, with the allocation invariant `Allocated` and the
+combined `Invariant`. Preparation updates all of them together, even on a skipped guard
+(`State.prepare`, `lowerPrepare`, `State.write`, `State.writeFamily`, `State.enter`, `State.place`,
+with matching `Allocated` and `Invariant` lemmas). Erasure (`State.toFamily`,
+`State.prepare_toFamily`, `State.write_toFamily`, `State.writeFamily_toFamily`) connects its
+operations to the checked family-context semantics.
 -/
 
 namespace FormalRV.Compile.ScopedAllocationContext
@@ -83,7 +84,7 @@ theorem Allocated.lowerPrepare (valid : Allocated env above depth state) (certai
   | none => simp [ScopedAllocationContext.lowerPrepare, indexed] at accepted
   | some index =>
       have equal : state.prepare depth certain species index = after := by
-        simpa [ScopedAllocationContext.lowerPrepare, indexed] using! accepted
+        simpa [ScopedAllocationContext.lowerPrepare, indexed] using accepted
       rw [← equal]
       exact valid.prepare certain species index
 

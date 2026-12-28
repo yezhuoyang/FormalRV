@@ -7,8 +7,8 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.LookupAddSupport
 # What the three rows of `gLaRunwayAt` need
 
 This module supplies the pieces the lookup-add composition consumes: the `gRunwayAdd` row as a pair
-action (`rwa_rowAction`), the unlookup's `requires` from its geometry and packed table law (`unl_req`),
-and frames for the maps that run while the lookup's records wait to be forgotten
+action (`rwa_rowAction`), the unlookup's `requires` from its geometry and packed table law
+(`unl_req`), and frames for the maps that run while the lookup's records wait to be forgotten
 (`bandFrame_setRegN_on`, `bandFrame_setRegN_dep`, `bandFrame_setRegSN0`).
 
 Its declarations that read no program are in
@@ -16,7 +16,6 @@ Its declarations that read no program are in
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gLaRunwayAt`: what its three rows need
 
@@ -109,7 +108,8 @@ theorem unl_req (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     have hcn := hb _ "v" hcm (by decide) (j : ℂ)
     have hm : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "u" = (i : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
-    have hn : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "v" = (j : ℂ) := lookupVar_withVar_shadows _ _ _
+    have hn : ((c.withVar "u" (i : ℂ)).withVar "v" (j : ℂ)).lookupVar "v" = (j : ℂ) :=
+      lookupVar_withVar_shadows _ _ _
     exact holds_ne _ _ _ _ _ _ _ (pw _ "u" i hcn hm) (pw _ "v" j hcn hn)
       (hinj i j hi hj (ne_of_holds _ _ _ _ _ _ _ (v _ _ _ hm _) (v _ _ _ hn _) hij))
   · intro m hm S hS
@@ -120,8 +120,8 @@ theorem unl_req (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     have hmv : ((c.withVar "u" (m : ℂ)).withVar "S" (S : ℂ)).lookupVar "u" = (m : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (pw _ "u" m hcS hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
-      (hlo m hm S hS)
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) (hlo m hm S hS)
   · intro m hm S hS
     rw [hW'] at hm
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
@@ -130,8 +130,8 @@ theorem unl_req (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     have hmv : ((c.withVar "u" (m : ℂ)).withVar "S" (S : ℂ)).lookupVar "u" = (m : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (pw _ "u" m hcS hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
-      (hhi m hm S hS)
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) (hhi m hm S hS)
   · intro m hm j hj
     rw [hW'] at hm
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
@@ -140,8 +140,8 @@ theorem unl_req (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     have hmv : ((c.withVar "u" (m : ℂ)).withVar "j" (j : ℂ)).lookupVar "u" = (m : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (pw _ "u" m hcj hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
-      (hadr m hm j hj)
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) (hadr m hm j hj)
   · intro m hm
     rw [hW'] at hm
     have hcm := hb _ "u" hc (by decide) (m : ℂ)

@@ -4,11 +4,11 @@ import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordExtension
 /-!
 # Record history of a native recursive stub
 
-Native recursive stubs expose namespace barriers, not exact exported writer expressions: `summary` is the
-barrier over the record registers in an effect mask (`registers`). Every sparse replay branch supplies a
-finite, ordered write history for this same summary (`atom`, `atoms`, `replay`). The effect bound is inferred
-from source syntax, including recursive calls, and `inferred` derives the stub's record extension from replay
-and the inferred source effects.
+Native recursive stubs expose namespace barriers, not exact exported writer expressions: `summary`
+is the barrier over the record registers in an effect mask (`registers`). Every sparse replay branch
+supplies a finite, ordered write history for this same summary (`atom`, `atoms`, `replay`). The
+effect bound is inferred from source syntax, including recursive calls, and `inferred` derives the
+stub's record extension from replay and the inferred source effects.
 -/
 
 namespace FormalRV.Compile.RecursiveReturnHistory

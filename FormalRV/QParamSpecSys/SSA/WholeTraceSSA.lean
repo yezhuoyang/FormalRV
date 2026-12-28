@@ -7,11 +7,11 @@ import Mathlib.Data.List.Nodup
 
 This module validates SSA for every emitted allocation and record write, independently of branches.
 `Identity` codes quantum and classical keys (`quantum`, `classical`, `Identity.code_injective`), and
-`check` sorts the `identities` and runs an adjacent strict-order test (`ascending`) to avoid pairwise
-duplicate searches. Factory workspace and retired identities are kept. `checked`,
-`all_allocations_unique`, `complete` and `all_records_unique` prove soundness of this output validation
-for arbitrary traces and parameter valuations, not universal acceptance of the OCaml lowering
-implementation.
+`check` sorts the `identities` and runs an adjacent strict-order test (`ascending`) to avoid
+pairwise duplicate searches. Factory workspace and retired identities are kept. `checked`,
+`all_allocations_unique`, `complete` and `all_records_unique` prove soundness of this output
+validation for arbitrary traces and parameter valuations, not universal acceptance of the OCaml
+lowering implementation.
 -/
 namespace FormalRV.QParamSpecSys.WholeTraceSSA
 open FormalRV.System.SysProg FormalRV.QEC.Parametric

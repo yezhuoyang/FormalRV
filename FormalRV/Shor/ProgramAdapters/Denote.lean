@@ -23,13 +23,13 @@ build.
 
 Proven elsewhere and only transported here: `Equiv.modMulMCP_toGate` shows that
 `Circ.toGate [] (cModMulMCP …)` is the same `Gate` term as the verified `modmult_MCP_gate`, and
-`astShorProgram_correct` and `astShorProgram_correct_wt` state the success bound over the family that
-term generates (`astModMulFamily`). The rest rests on four assumptions, cited by number below.
+`astShorProgram_correct` and `astShorProgram_correct_wt` state the success bound over the family
+that term generates (`astModMulFamily`). The rest rests on four assumptions, cited by number below.
 
 * A1. `prim "npar_H" [m]`, `prim "QFTinv" [m]` and `prim "measure_phase" [m]` are uninterpreted
   names in `Circ`. The skeleton `npar_H ; controlled powers ; QFTinv ; measure_phase` is assumed to
-  be realised by `SQIRPort.QPE_var_lsb` followed by the Born-rule sum, i.e. by `Shor_final_state` and
-  `probability_of_success`. This is a syntactic match plus an interpretation, not a verified
+  be realised by `SQIRPort.QPE_var_lsb` followed by the Born-rule sum, i.e. by `Shor_final_state`
+  and `probability_of_success`. This is a syntactic match plus an interpretation, not a verified
   compilation.
 * A2. The loop `for j in 0..<m` with exponent `m-1-j` is matched syntactically and read through
   `QPE_var_lsb`'s pre-reversal `revIndex m j = m - 1 - j`, so family index `i` carries exponent
@@ -41,9 +41,9 @@ term generates (`astModMulFamily`). The rest rests on four assumptions, cited by
 * A4. The order `r` is not a program parameter. It comes from the configuration, because it is a
   property of `(a, N)`, not a piece of syntax.
 
-The matcher is a total computable function returning `Option`, not a `Prop` relation: a relation would
-need a separate inversion proof and could not be guarded at build time, whereas the guards in §5 are
-checked by the kernel.
+The matcher is a total computable function returning `Option`, not a `Prop` relation: a relation
+would need a separate inversion proof and could not be guarded at build time, whereas the guards in
+§5 are checked by the kernel.
 -/
 
 namespace FormalRV.Shor.ProgramAdapters.Denote

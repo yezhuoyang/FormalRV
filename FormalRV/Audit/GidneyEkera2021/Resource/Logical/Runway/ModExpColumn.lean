@@ -5,12 +5,12 @@ import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.MultiplicationColu
 
 This module proves the runway resource column of `gModExpIdealLoaded`
 (`gModExpIdealLoaded_rw_R_count_parsed_holds`), which repeats the two-pass multiplication over the
-multiplications (`modExpRwCost`). Its `resource` line is `toffLaChain`, `cliffLaChain` and `measLaChain`,
-the first two carrying the fold pairs; `toffLaChain_rw_value` and `cliffLaChain_rw_value` evaluate them.
+multiplications (`modExpRwCost`). Its `resource` line is `toffLaChain`, `cliffLaChain` and
+`measLaChain`, the first two carrying the fold pairs; `toffLaChain_rw_value` and
+`cliffLaChain_rw_value` evaluate them.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Resource column: the runway modular exponentiation
 
@@ -38,7 +38,6 @@ def modExpRwCost (we wm Wv b g p nm nwm tsz : Nat) (tT : Nat → Nat) : Cost :=
     rot := ∑ m ∈ Finset.range nm, (mulRwCost we wm Wv b g p m nwm tsz tT).rot,
     meas := ∑ m ∈ Finset.range nm, (mulRwCost we wm Wv b g p m nwm tsz tT).meas }
 
-set_option maxHeartbeats 2000000 in
 theorem gModExpIdealLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (weE wmE WE bE gE pE pbE wbE obE azE xwE nmE nwE nwmE tszE ctE cbE naE : GExpr)
     (m : MapExpr) (hm : m.isId = true) (tT : Nat → Nat)
@@ -52,7 +51,8 @@ theorem gModExpIdealLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f 
       = some (modExpRwCost (weE.eval eenv aenv) (wmE.eval eenv aenv) (WE.eval eenv aenv)
           (bE.eval eenv aenv) (gE.eval eenv aenv) (pE.eval eenv aenv) (nmE.eval eenv aenv)
           (nwmE.eval eenv aenv) (tszE.eval eenv aenv) tT) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.Audit.GidneyEkera2021.ResourceProof.gModExpIdealLoaded_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ :=
+    FormalRV.Audit.GidneyEkera2021.ResourceProof.gModExpIdealLoaded_defines
   set we := weE.eval eenv aenv
   set wm := wmE.eval eenv aenv
   have hsub : d.body.substE (d.params.zip
@@ -87,8 +87,8 @@ theorem gModExpIdealLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f 
         (.lit (ctE.eval eenv aenv))
         (.add (.lit (cbE.eval eenv aenv)) (.mul (.var "m") (.mul (.mul (.lit 2)
           (.lit (nwmE.eval eenv aenv))) (maStride (.lit we) (.lit wm) (.lit (WE.eval eenv aenv))))))
-        (MapExpr.gen (.var "#i")) rfl tT hTT (by simpa [nexpr_eval] using! hw2)
-      simpa [nexpr_eval, hW6] using! h)) ?_
+        (MapExpr.gen (.var "#i")) rfl tT hTT (by simpa [nexpr_eval] using hw2)
+      simpa [nexpr_eval, hW6] using h)) ?_
   simp only [nexpr_eval, Nat.sub_zero, modExpRwCost]
 
 /-! ### The `laChain` defines, evaluated -/
@@ -151,7 +151,8 @@ theorem toffLaChain_rw_value (c : Ctx) (we wm b g p nm nwm : Nat) (hb : 0 < b) (
       (fun f ↦ evalF_add_nat _ _ _ _ _ _ _ (xg _ _ e1 f) (xg _ _ e2 f)) (xg _ _ e3) (xg _ _ e4)
       (xg _ _ e5)
   unfold tlcBody
-  exact evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (lk _ _ e6 _))
+  exact evalF_mul_nat _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (lk _ _ e6 _))
     (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lk _ _ e7 _) ht)
       (foldPair_values 59 c1 b g p hb hg hgp e3 e4 e5).1)
 

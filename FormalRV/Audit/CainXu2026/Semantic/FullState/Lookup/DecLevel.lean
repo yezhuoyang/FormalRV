@@ -4,17 +4,16 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MajChain
 /-!
 # Decoded lookup: `decQROMLevel` and its parsed row
 
-This module proves the parsed row of `decQROMLevel`, one level of Cain–Xu's decoded lookup, which moves the
-flags up by `2^j` places when the copied address bit is set. It defines the level's input and output words
-(`lvPreN`, `lvQN`), its two gate loops `lvGate` and their word `lvWN`, and the geometry `LVGeom` read from
-the parsed `requires`. It proves the loops' word and pair action (`lv_word`, `lv_bits`, `lv_pairAction`),
-the lowering `lv_lower`, the parsed row's binders, assertions and values, the `requires` in both directions
-(`lv_geom`, `lv_req`), and the row: `lv_blockG` at GE2021's table and `lv_parsedCall`, the parsed call and
-its row.
+This module proves the parsed row of `decQROMLevel`, one level of Cain–Xu's decoded lookup, which
+moves the flags up by `2^j` places when the copied address bit is set. It defines the level's input
+and output words (`lvPreN`, `lvQN`), its two gate loops `lvGate` and their word `lvWN`, and the
+geometry `LVGeom` read from the parsed `requires`. It proves the loops' word and pair action
+(`lv_word`, `lv_bits`, `lv_pairAction`), the lowering `lv_lower`, the parsed row's binders,
+assertions and values, the `requires` in both directions (`lv_geom`, `lv_req`), and the row:
+`lv_blockG` at GE2021's table and `lv_parsedCall`, the parsed call and its row.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `decQROMLevel`: one level of the decoded lookup
 
@@ -332,7 +331,8 @@ theorem lv_parsedCall (F G dim j fB cB : Nat) (c : Ctx) (hc : Binds c (lvBinds d
           MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
       ∧ Block sLVx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) c dim C :=
   ⟨_, lv_lower dim j fB cB G aenv env venv,
-    (block_defEnv_congr newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree pf_closed (F + 3) sLVx
+    (block_defEnv_congr newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree
+    pf_closed (F + 3) sLVx
       (by delta sLVx; simp [SpecBlock.appsOf, bindersAppsOf, Assertion.appsOf, Ket.appsOf,
         Writer.appsOf, Band.appsOf, SExpr.appsOf, pfDefs])
       (by delta sLVx; simp [SProp'.appsOf, SExpr.appsOf, pfDefs]) dim _ c).mp

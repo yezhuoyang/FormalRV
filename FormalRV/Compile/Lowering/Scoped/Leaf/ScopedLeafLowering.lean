@@ -5,10 +5,11 @@ import FormalRV.Compile.Lowering.Scoped.RelocatedSurgerySyntax
 # Origin-preserving local leaf lowering
 
 This module defines origin-preserving local leaf lowering (`leaf`, with `factors`, `measurement` and
-`rotation`). Erasure (`eraseTarget`, `eraseOp`) recovers the accepted unscoped leaf, including its refusals
-(`factors_erase`, `measurement_erase`, `rotation_erase`, `leaf_erase`, `acceptance`), and `upgrade` lifts an
-accepted unscoped leaf to its origin-tagged form. Resource emission uses scoped parent demand; record-family
-selector synthesis is a separate integration step and is not supplied by this operand refinement.
+`rotation`). Erasure (`eraseTarget`, `eraseOp`) recovers the accepted unscoped leaf, including its
+refusals (`factors_erase`, `measurement_erase`, `rotation_erase`, `leaf_erase`, `acceptance`), and
+`upgrade` lifts an accepted unscoped leaf to its origin-tagged form. Resource emission uses scoped
+parent demand; record-family selector synthesis is a separate integration step and is not supplied
+by this operand refinement.
 -/
 
 namespace FormalRV.Compile.ScopedLeafLowering
@@ -100,10 +101,10 @@ theorem rotation_erase (cfg : Config) (state : State) (exports : List Export)
   rw [LocalLowering.rotation, ← factors_erase cfg state exports family ports source]
   cases h : factors cfg exports source <;>
     simp only [rotation, h, Except.map, Except.bind, Bind.bind, Except.pure, Pure.pure]
-  all_goals repeat' split
+  repeat' split
   all_goals simp_all only [Except.ok.injEq, reduceCtorEq]
-  all_goals subst_vars
-  all_goals rfl
+  subst_vars
+  rfl
 
 theorem leaf_erase (cfg : Config) (state : State) (exports : List Export)
     (family : cfg.ancillaFamily = "LogicalAncilla")
@@ -128,11 +129,11 @@ theorem leaf_erase (cfg : Config) (state : State) (exports : List Export)
     rw [LocalLowering.leaf, ← factors_erase cfg state exports family ports source]
     cases hi : SourceIndex.lower destination.idx <;>
       simp only [leaf, hi, Except.map, Except.bind, Bind.bind, Except.pure, Pure.pure]
-    all_goals repeat' split
+    repeat' split
     all_goals cases h : factors cfg exports source <;>
       simp_all only [Except.ok.injEq, reduceCtorEq]
-    all_goals subst_vars
-    all_goals rfl
+    subst_vars
+    rfl
   | _ => rfl
 
 theorem acceptance (cfg : Config) (state : State) (exports : List Export)

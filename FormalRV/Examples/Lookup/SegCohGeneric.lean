@@ -4,26 +4,23 @@ import FormalRV.QParamSpec.Basis.FlipCovariance
 /-!
 # The segment-coherent lookup circuit at a generic recursion depth
 
-This module lifts the circuit half of `SegCohD2Run.unaryQROMSegCoh_row_at_d2` off the `d = 2` point. It
-restates the per-level lemmas at a generic `dim` and generic wires (`vUg_basis`, `branch0g`,
+This module lifts the circuit half of `SegCohD2Run.unaryQROMSegCoh_row_at_d2` off the `d = 2` point.
+It restates the per-level lemmas at a generic `dim` and generic wires (`vUg_basis`, `branch0g`,
 `branch1g`, `recC1g` to `recC4g`, `block_run_g`; the record step `bodyMg_basis`, `bodyComg`,
 `blockComg` and `recC5g` is stated in `Proof.lean`), defines the depth-`d` channel `segChan`
-with its record band `recBand`, and proves `segChan_run` by induction on the recursion depth, generic in
-`d`, `dim`, the control wire, the record base and the layout. At `d = 2` it shows that `segChan` is the
-real lowering `lkSegC` as a channel (`segChan_c_eval_eq_lkSegC`) and reproves the row
-(`FormalRV.Examples.Lookup.SegCohD2Run.unaryQROMSegCoh_row_at_d2`). It states the remaining generic obligations as the `Prop`s
-`segChan_is_the_lowering` and `lkSeg_spec_side_generic`, both shown satisfiable at `d = 2`, and records
-that the single-`CX` leaf is specific to the constant table `T ≡ 1`
-(`lkSeg_leaves_differ_at_a_nonconstant_table`).
+with its record band `recBand`, and proves `segChan_run` by induction on the recursion depth,
+generic in `d`, `dim`, the control wire, the record base and the layout. At `d = 2` it shows that
+`segChan` is the real lowering `lkSegC` as a channel (`segChan_c_eval_eq_lkSegC`) and reproves the
+row (`FormalRV.Examples.Lookup.SegCohD2Run.unaryQROMSegCoh_row_at_d2`). It states the remaining
+generic obligations as the `Prop`s `segChan_is_the_lowering` and `lkSeg_spec_side_generic`, both
+shown satisfiable at `d = 2`, and records that the single-`CX` leaf is specific to the constant
+table `T ≡ 1` (`lkSeg_leaves_differ_at_a_nonconstant_table`).
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.unusedSimpArgs false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 800000
 
 namespace FormalRV.Examples.Lookup.SegCohGeneric
 
@@ -70,11 +67,11 @@ theorem vUg_basis (dim an ct ad tg : Nat)
   by_cases hia : i = an
   · subst hia
     rcases hc : f ct <;> rcases hd : f ad <;>
-      simp [update, hf, hc, hd, k1, k2, k3, k4, k5, k6, j1, j2, j3, j4, j5, j6]
+      simp [update, hf, hc, k2, k4, k5]
   · by_cases hit : i = tg
     · subst hit
       rcases hc : f ct <;> rcases hd : f ad <;> rcases ht : f i <;>
-        simp [update, hf, hc, hd, ht, hia, k1, k2, k3, k4, k5, k6, j1, j2, j3, j4, j5, j6]
+        simp [update, hf, hc, ht, hia, k2, k4, k5]
     · simp [update, hia, hit]
 
 theorem branch0g (dim an ct ad tg : Nat)
@@ -82,8 +79,10 @@ theorem branch0g (dim an ct ad tg : Nat)
     (h1 : ct ≠ ad) (h2 : ct ≠ an) (h3 : ad ≠ an)
     (h4 : an ≠ tg) (h5 : ct ≠ tg) (h6 : ad ≠ tg) :
     BaseUCom.proj an dim false
-        * (uc_eval (BaseUCom.H an : BaseUCom dim) * (vUg dim an ct ad tg * BaseUCom.proj an dim false))
-      = SegCohD2Run.hh • (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * BaseUCom.proj an dim false) := by
+        * (uc_eval (BaseUCom.H an : BaseUCom dim) *
+        (vUg dim an ct ad tg * BaseUCom.proj an dim false))
+      = SegCohD2Run.hh • (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) *
+      BaseUCom.proj an dim false) := by
   refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.smul_mul]
   simp only [Matrix.mul_assoc]
@@ -99,7 +98,8 @@ theorem branch0g (dim an ct ad tg : Nat)
       rw [proj_false_on_f_to_vec dim an han (update (update f tg (xor (f tg) (f ct))) an false),
         proj_false_on_f_to_vec dim an han (update (update f tg (xor (f tg) (f ct))) an true),
         update_eq, update_eq]
-      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, add_zero]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero,
+        add_zero]
       rw [show update (update f tg (xor (f tg) (f ct))) an false
             = update f tg (xor (f tg) (f ct)) from by
           rw [show (false : Bool) = (update f tg (xor (f tg) (f ct))) an from by
@@ -111,7 +111,8 @@ theorem branch1g (dim an ct ad tg : Nat)
     (h1 : ct ≠ ad) (h2 : ct ≠ an) (h3 : ad ≠ an)
     (h4 : an ≠ tg) (h5 : ct ≠ tg) (h6 : ad ≠ tg) :
     BaseUCom.proj an dim true
-        * (uc_eval (BaseUCom.H an : BaseUCom dim) * (vUg dim an ct ad tg * BaseUCom.proj an dim false))
+        * (uc_eval (BaseUCom.H an : BaseUCom dim) *
+        (vUg dim an ct ad tg * BaseUCom.proj an dim false))
       = SegCohD2Run.hh • (bodyMg dim an ct ad
           * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * BaseUCom.proj an dim false)) := by
   refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
@@ -129,7 +130,8 @@ theorem branch1g (dim an ct ad tg : Nat)
       rw [proj_true_on_f_to_vec dim an han (update (update f tg (xor (f tg) (f ct))) an false),
         proj_true_on_f_to_vec dim an han (update (update f tg (xor (f tg) (f ct))) an true),
         update_eq, update_eq]
-      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, zero_add]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero,
+        zero_add]
       rw [bodyMg_basis dim an ct ad han hct had h1 (update f tg (xor (f tg) (f ct)))]
       rw [update_neq _ _ _ _ h5, update_neq _ _ _ _ h6,
         update_neq _ _ _ _ h4, hfa]
@@ -288,9 +290,10 @@ theorem block_run_g (dim an ct ad tg r : Nat)
           * (bodyMg dim an ct ad * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * v)))
         = uc_eval (BaseUCom.X r : BaseUCom dim)
             * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * v) := by
-    have h := congrArg (fun M : Square dim => M * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * v))
+    have h := congrArg (fun M : Square dim => M *
+      (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * v))
       (recC5g dim an ct ad r han hct had hr h1 h2 h3 hra hrc hrd)
-    simpa only [Matrix.mul_assoc] using! h
+    simpa only [Matrix.mul_assoc] using h
   show c_eval (Com.useq (Com.meas an (Com.embedU (BaseUCom.X r)) Com.cskip)
         (Com.meas r (bodyComg dim an ct ad) Com.cskip))
       (c_eval (Com.embedU (BaseUCom.H an))
@@ -316,7 +319,8 @@ theorem block_run_g (dim an ct ad tg r : Nat)
 #print axioms bodyComg_pure
 #print axioms block_run_g
 
-/-! ## §1b a record wire's `|0⟩` projector commutes with the data gates, and the block is covariant -/
+/-! ## §1b a record wire's `|0⟩` projector commutes with the data gates, and the block is
+covariant -/
 
 theorem PR_CNOTg (dim w a b : Nat) (hw : w < dim) (ha : a < dim) (hb : b < dim)
     (hab : a ≠ b) (hwb : w ≠ b) :
@@ -718,7 +722,7 @@ theorem seg_run_of_generic (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
         · exact hv3)
     (by intro r hr
         have hr' : r = 7 ∨ r = 8 ∨ r = 9 := by
-          rw [recBand_7_2] at hr; simpa using! hr
+          rw [recBand_7_2] at hr; simpa using hr
         rcases hr' with rfl | rfl | rfl
         · exact hv7
         · exact hv8
@@ -731,8 +735,8 @@ theorem seg_run_of_generic (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
 
 /-- **The whole hypothesis bundle of `segChan_run` has a model** — a concrete `(dim, layout, d,
     v)` satisfying EVERY conjunct, with `v * vᴴ ≠ 0` so the conclusion is not about the zero
-    channel.  (`FormalRV.Examples.Lookup.SegCohD2Run.unaryQROMSegCoh_row_at_d2` is the stronger witness: it satisfies
-    the same bundle at the real `inVec`.) -/
+    channel.  (`FormalRV.Examples.Lookup.SegCohD2Run.unaryQROMSegCoh_row_at_d2` is the stronger
+    witness: it satisfies the same bundle at the real `inVec`.) -/
 theorem segChan_run_hypotheses_are_satisfiable :
     ∃ (dim addrB ancB tg d ct cb : Nat) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ),
       (addrB + d ≤ ancB ∧ ancB + d ≤ tg ∧ tg < dim ∧ ancB + d ≤ ct ∧ ct ≠ tg ∧ ct < dim ∧
@@ -749,7 +753,7 @@ theorem segChan_run_hypotheses_are_satisfiable :
         simp
   · intro r hr
     rw [recBand_7_2] at hr
-    have hr' : r = 7 ∨ r = 8 ∨ r = 9 := by simpa using! hr
+    have hr' : r = 7 ∨ r = 8 ∨ r = 9 := by simpa using hr
     rcases hr' with rfl | rfl | rfl <;>
       · rw [proj_false_on_f_to_vec 10 _ (by norm_num)]
         simp
@@ -798,7 +802,8 @@ def lkSeg_spec_side_generic (c : Ctx) (dim cb d ct tg : Nat) : Prop :=
             * Assertion.toVec lkDefs 64 c dim lkSegPre
 
 /-- ✅ …and residual 2 is satisfiable at the `d = 2` point, at every instance of the block's own
-    `∀ y < 2^W . ∀ u < 2 . ∀α` prefix.  So neither residual hides an unsatisfiable side condition. -/
+    `∀ y < 2^W . ∀ u < 2 . ∀α` prefix.  So neither residual hides an unsatisfiable side
+    condition. -/
 theorem lkSeg_spec_side_generic_at_d2 (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → ℂ) :
     lkSeg_spec_side_generic (ctxAt jy ju g) 10 7 2 6 4 := by
   refine ⟨?_, ?_⟩

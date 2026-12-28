@@ -4,20 +4,19 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Leaves
 # Gidney 2025 resource columns: `gGradientPrep` and `gidneyCompare`
 
 This module proves two welded resource columns of Gidney 2025 and the ledger between them. §8 welds
-`gGradientPrep`, the first column with a piecewise cell, through the closed form of `Σ_{j<g} rzCost j`
-(`rzSum_cliff`, `rzSum_t`, ...): `gGradientPrep_R_count_parsed_holds`. §9 states, as theorems, the measured
-cost table of `gidneyCompare` against its parsed line (`gidneyCompare_measured_costs`,
-`gidneyCompare_gap_is_two_per_release`) and the agreement of the Clifford line
-(`gidneyCompare_clifford_key_agrees`, `gidneyCompare_four_of_five_keys_hold`). §10 is the adder-chain ledger
-against `gGadgets` (the leaves, the release, the three reversal cells and the three loops with their
-`max(0, n−2)` guard) and welds `gidneyCompare_R_count_parsed_holds`.
+`gGradientPrep`, the first column with a piecewise cell, through the closed form of
+`Σ_{j<g} rzCost j` (`rzSum_cliff`, `rzSum_t`, ...): `gGradientPrep_R_count_parsed_holds`. §9 states,
+as theorems, the measured cost table of `gidneyCompare` against its parsed line
+(`gidneyCompare_measured_costs`, `gidneyCompare_gap_is_two_per_release`) and the agreement of the
+Clifford line (`gidneyCompare_clifford_key_agrees`, `gidneyCompare_four_of_five_keys_hold`). §10 is
+the adder-chain ledger against `gGadgets` (the leaves, the release, the three reversal cells and the
+three loops with their `max(0, n−2)` guard) and welds `gidneyCompare_R_count_parsed_holds`.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -43,8 +42,8 @@ answer is symmetric in the four cases even though the circuit is not.
 And this is the column whose `rot:` line was wrong and was fixed (`cbb0902d`, `max(0, g−3)`).
 The proof below is the third independent witness the artifact's own note asks for: the previous two
 were a `#eval` of the elaborate and the top-level program block's agreeing line, and neither was a
-theorem at abstract `g`.  ⇒ if `rot:` ever goes back to `max(0, g−2)`, `gGradientPrep_R_count_parsed`
-stops closing. -/
+theorem at abstract `g`.  ⇒ if `rot:` ever goes back to `max(0, g−2)`,
+`gGradientPrep_R_count_parsed` stops closing. -/
 
 qparmspec_def gGradPrepReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gGradientPrep"
 
@@ -138,7 +137,7 @@ theorem rzSum_meas : ∀ g : Nat, ∑ j ∈ Finset.range g, (rzCost j).meas = 0
 theorem rz_reflect (F : Cost → Nat) (g : Nat) :
     ∑ k ∈ Finset.range g, F (rzCost (g - k - 1)) = ∑ j ∈ Finset.range g, F (rzCost j) := by
   have h := Finset.sum_range_reflect (fun j => F (rzCost j)) g
-  simpa [Nat.sub_sub, Nat.add_comm] using! h
+  simpa [Nat.sub_sub, Nat.add_comm] using h
 
 /-! ### §8b The spec half -/
 
@@ -208,7 +207,6 @@ theorem gGradientPrep_defines :
                          (GExpr.sub (GExpr.sub (.var "g") (.var "i")) (.lit 1)))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-set_option maxHeartbeats 1000000 in
 /-- **The gradient state costs `{ cliff := g + min(g,2), t := [3 ≤ g], rot := g − 3 }`.**
     Only the `g` argument is constrained; `gradBase` cannot move the vector because `Circ.costN?`
     prices by constructor and never by wire — the same measured fact §6b records. -/
@@ -284,7 +282,8 @@ theorem gradPrep_split_is_visible :
 Each measured-AND release contains a `CZ`, `Circ.ctrl q (Circ.Rz t 0)`, whose frozen leaf price is
 `crzCost 0 = { cliff := 3 }` (`CZ = H·CX·H`).  The `cliff*` `define`s of `Gidney2025.prog` charge
 it at that price (`cliffAddConst(W,d) = 2·popCountBelow(W,d) + 14W − 6`,
-`cliffCondAdd(W,p) = 2·popCountBelow(W,p) + 14W − 15`, `cliffBack(bits,p) = 2·popCountBelow(bits+1,p)
+`cliffCondAdd(W,p) = 2·popCountBelow(W,p) + 14W − 15`,
+`cliffBack(bits,p) = 2·popCountBelow(bits+1,p)
 + 14·bits + 2`, `cliffPPTotal(k) = 5·(2^k − k − 1) + 2k + 2`), as `MeasAdder` does
 (`MeasAdderResource.release_elab_cost` = `{ cliff := 7, meas := 1 }`).  `crzCost` is the tree's
 frozen leaf price and other columns are welded to it.
@@ -344,7 +343,6 @@ These are `rfl` against `Circ.cost?` of `elabAt gGadgets`, not against a hand-bu
 widths 2, 4 and 6 the comparator costs `toffoli = n`, `t = 7n`, `meas = n`, `rot = 0` and
 `clifford = 11n − 3`.  Agreement of the costs does not establish the state semantics. -/
 
-set_option maxHeartbeats 1000000 in
 theorem gidneyCompare_measured_costs :
     Circ.cost? [] []
         (elabAt gGadgets [] 40 [] (Circ.call "gidneyCompare" [.lit 2, .lit 0] MapExpr.idM))
@@ -396,7 +394,8 @@ theorem gidneyCompare_four_of_five_keys_hold (dim maskBits W width : Nat) :
         , (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.var "n") ] →
       (match key with
        | .toffoli  => ((4 : Nat) : ℤ) = toI (SExpr.evalF gDefs 64 (gCtx dim 4 maskBits W width) val)
-       | .t        => ((28 : Nat) : ℤ) = toI (SExpr.evalF gDefs 64 (gCtx dim 4 maskBits W width) val)
+       | .t        => ((28 : Nat) : ℤ) =
+         toI (SExpr.evalF gDefs 64 (gCtx dim 4 maskBits W width) val)
        | .rot      => ((0 : Nat) : ℤ) = toI (SExpr.evalF gDefs 64 (gCtx dim 4 maskBits W width) val)
        | .meas     => ((4 : Nat) : ℤ) = toI (SExpr.evalF gDefs 64 (gCtx dim 4 maskBits W width) val)
        | _         => True) := by
@@ -412,8 +411,9 @@ theorem gidneyCompare_four_of_five_keys_hold (dim maskBits W width : Nat) :
 /-! ## §10 The adder-chain ledger, against `gGadgets`
 
 `gLoop2Step`, `gUnloop2Step`, `gidneyCompare` and `gidneyModAddBack` need no new rule, only
-`FormalRV/Examples/MeasAdder/Resource.lean`'s chain re-stated against `gGadgets` instead of `genv` — and that is a
-re-derivation, not a copy.  Three differences, each of which would have failed a copied `rfl`:
+`FormalRV/Examples/MeasAdder/Resource.lean`'s chain re-stated against `gGadgets` instead of `genv` —
+and that is a re-derivation, not a copy.  Three differences, each of which would have failed a
+copied `rfl`:
 
  1. **`gidneyForwardProp`'s parameter is `nSeg` here and `m` there.**
  2. **`gidneyMeasReverse`'s interior loop is guarded by `max(0, n−2)`**, which parses to
@@ -688,7 +688,8 @@ theorem gidney_release_cells_differ :
 
 `gidneyForwardProp` is the one loop in the chain whose first cell differs from the rest
 (`gidneyFirst` at `i = 0`, `gidneyInterior` after), which is what
-`FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest` exists for — imported, not re-derived.
+`FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest` exists for — imported, not
+re-derived.
 
 **The guard `max(0, n−2)` is the identity on `n−2` and the proof says so.**  It parses to
 `GExpr.ifLt 0 (n−2) (n−2) 0`, so its value is `if 0 < n−2 then n−2 else 0` — and on the `else`
@@ -872,7 +873,6 @@ theorem gidneyCompare_defines :
 def compareCost (n : Nat) : Cost :=
   { t := 7 * n, toff := n, cliff := 11 * n - 3, meas := n }
 
-set_option maxHeartbeats 1000000 in
 theorem compareRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (n cb k : GExpr) :
     (elabAt gGadgets aenv (f + 10) eenv (compareReleaseCirc n cb k)).costN? 0 lenv aenv =
@@ -938,7 +938,8 @@ theorem gidneyCompare_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
               (cbE.eval eenv aenv) using 1
             simp [Circ.substE, compareReleaseCirc, FormalRV.Symbolic.NExpr.subst, GPred.subst, hnE,
                 ← FormalRV.QParam.elabAt_eq_instantiate, Nat.add_assoc]))))) ?_
-  simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, compareCost, Cost.mk.injEq]
+  simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, compareCost,
+    Cost.mk.injEq]
   and_intros <;> first | omega | trivial
 
 /-! ### §10e The seventh column — `gidneyCompare`, welded

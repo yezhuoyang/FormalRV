@@ -52,7 +52,7 @@ theorem actual_lowered (env : Environment) :
         env.eval (ScopedParentCount.count [] RelocatedParents.temporary) := by
   have checked := relocation code "LogicData" (.lit 0) offset 0 env exports factors
     RelocatedParents.temporary bands (by decide) lowered (bounded env) separated (imports env)
-  simpa only [RelocatedParents.actual_target, offset] using! checked
+  simpa only [RelocatedParents.actual_target, offset] using checked
 
 theorem helper_width (env : Environment) :
     env.eval (LogicalRelocation.width code RelocatedParents.temporary) =

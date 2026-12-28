@@ -5,28 +5,29 @@ import FormalRV.Examples.MeasAdder.GadgetSpec
 /-!
 # A measured record band reads every value with probability `2^-m`
 
-This module proves the uniform law for a measured record band: `bandMix dim cb m g`, the uniform mixture
-over the `2^m` readings of the band `[cb, cb+m)`, reads any value `v` with probability `2^-m`
-(`bandMix_reads_uniformly`), with no hypothesis on `v`. `DeterministicOutcomes` cannot give such a law,
-since its endgame (the projector stabilises the state) forces probability `1`; the measured lanes produce
-exactly this object, because `MxLC`'s output is `bandMix`. Supporting lemmas peel the band projector one
-wire at a time (`bandProj_singleton`, `bandProj_append_one`, `Bridge.recWires_succ`,
-`Bridge.recWires_length`), and
+This module proves the uniform law for a measured record band: `bandMix dim cb m g`, the uniform
+mixture over the `2^m` readings of the band `[cb, cb+m)`, reads any value `v` with probability
+`2^-m` (`bandMix_reads_uniformly`), with no hypothesis on `v`. `DeterministicOutcomes` cannot give
+such a law, since its endgame (the projector stabilises the state) forces probability `1`; the
+measured lanes produce exactly this object, because `MxLC`'s output is `bandMix`. Supporting lemmas
+peel the band projector one wire at a time (`bandProj_singleton`, `bandProj_append_one`,
+`Bridge.recWires_succ`, `Bridge.recWires_length`), and
 `proj_bandMix` shows a projector above the band either fixes the mixture or kills it.
 `uniform_is_not_the_deterministic_law` is the anti-vacuity check.
 
 ## The `Pr = 0` side
 
-`bandReadsProb_of_support` covers the side where the projector fixes the state, so the probability is the
-trace. A mixture needs the other side too: the branch whose top slot disagrees with `v` must annihilate.
-That is `bandProj_mul_f_to_vec`, the lemma `TrivialCircuitFailsTheOutcomesColumn` also uses.
+`bandReadsProb_of_support` covers the side where the projector fixes the state, so the probability
+is the trace. A mixture needs the other side too: the branch whose top slot disagrees with `v` must
+annihilate. That is `bandProj_mul_f_to_vec`, the lemma `TrivialCircuitFailsTheOutcomesColumn` also
+uses.
 
 ## Lines this serves
 
-Of the probabilistic `outcomes` lines in the papers, the uniform law is the tool for the measured-bit and
-measured-word shapes, `ge2021Unlookup` (`Pr[ c[posWire(...)] = 1 ] = 1/2`) and `gQftMeasure`
-(`Pr[ c[cb, cb+w) = r ] = 1/2^w`); the good-pair bounds of `gidney2025`, `ge2021Ideal` and `cainxu2026` need
-other machinery.
+Of the probabilistic `outcomes` lines in the papers, the uniform law is the tool for the
+measured-bit and measured-word shapes, `ge2021Unlookup` (`Pr[ c[posWire(...)] = 1 ] = 1/2`) and
+`gQftMeasure` (`Pr[ c[cb, cb+w) = r ] = 1/2^w`); the good-pair bounds of `gidney2025`, `ge2021Ideal`
+and `cainxu2026` need other machinery.
 -/
 
 set_option autoImplicit false
@@ -79,9 +80,9 @@ theorem proj_bandMix (dim : Nat) (cb w : Nat) (hw : w < dim) (b : Bool) :
         FormalRV.QParamSpec.BasisBandProj.bandProj_mul_f_to_vec dim [w] (fun _ => b) g
           (fun x hx => by simp only [List.mem_singleton] at hx; exact hx ▸ hw)]
       by_cases h : g w = b
-      · rw [ite_eq_left (by simpa using! h), ite_eq_left h]
+      · rw [ite_eq_left (by simpa using h), ite_eq_left h]
         rfl
-      · rw [ite_eq_right (by simpa using! h), ite_eq_right h, Matrix.zero_mul]
+      · rw [ite_eq_right (by simpa using h), ite_eq_right h, Matrix.zero_mul]
   | succ m ih =>
       intro g hle
       have hne : w ≠ cb + m := by omega
@@ -155,7 +156,8 @@ theorem bandMix_reads_uniformly (dim cb : Nat) :
           have := ih v g (fun i hi => hd i (by omega)) (fun i hi => hc i (by omega))
           show ((1 : ℂ) / 2) • Matrix.trace (bandProj dim _ _ * bandMix dim cb m g) = _
           rw [show Matrix.trace (bandProj dim (FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb m)
-              (fun j => Nat.testBit v j) * bandMix dim cb m g) = ((1 : ℂ) / 2) ^ m from this, smul_eq_mul]
+              (fun j => Nat.testBit v j) * bandMix dim cb m g) = ((1 : ℂ) / 2) ^ m from this,
+              smul_eq_mul]
           ring
       | true =>
           rw [ite_eq_right (by simp), ite_eq_left rfl, Matrix.mul_zero, zero_add, Matrix.trace_smul]

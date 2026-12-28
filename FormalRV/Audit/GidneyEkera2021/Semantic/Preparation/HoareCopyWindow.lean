@@ -8,13 +8,13 @@ import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
 /-!
 # Address copies preserve input coherences
 
-This module proves that address copies preserve arbitrary input coherences at every window width, reusing
-the cascade action, the canonical loop rule and record covariance. The cascade carries every off-diagonal
-pair and finite superposition (`cascade_pair`, `cascade_superposition`), copying twice restores the
-original address (`cascade_twice`), updates of other registers commute with copying
+This module proves that address copies preserve arbitrary input coherences at every window width,
+reusing the cascade action, the canonical loop rule and record covariance. The cascade carries every
+off-diagonal pair and finite superposition (`cascade_pair`, `cascade_superposition`), copying twice
+restores the original address (`cascade_twice`), updates of other registers commute with copying
 (`cascade_update_disjoint`, `cascade_update_sandwich`), earlier measured records pass through
-(`cascade_record_cov`, `cascade_superposition_mix`), and the parsed copy-window call lowers to the same
-stride-one cascade (`parsed_window_lower`).
+(`cascade_record_cov`, `cascade_superposition_mix`), and the parsed copy-window call lowers to the
+same stride-one cascade (`parsed_window_lower`).
 -/
 
 set_option autoImplicit false
@@ -36,7 +36,8 @@ open FormalRV.QParamSpec.BasisMulConst
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 
-/-- The maintained cascade action carries every off-diagonal pair through the canonical loop rule. -/
+/-- The maintained cascade action carries every off-diagonal pair through the canonical loop
+rule. -/
 theorem cascade_pair (dim src tgt w : Nat)
     (hs : src + w ≤ dim) (ht : tgt + w ≤ dim)
     (hne : ∀ i, i < w → src + i ≠ tgt + i) (f g : Nat → Bool) :
@@ -47,7 +48,7 @@ theorem cascade_pair (dim src tgt w : Nat)
   intro i hi
   apply Triple.exactState
   rw [cascFold_succ, cascFold_succ]
-  simpa only [one_smul] using!
+  simpa only [one_smul] using
     embedU_CNOT_pair dim (src + i) (tgt + i) (by omega) (by omega) (hne i hi) _ _
 
 theorem cascade_superposition {ι : Type} (dim src tgt w : Nat)

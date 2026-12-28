@@ -39,8 +39,6 @@ whenever the row's bound is at most the command's `iqGoodProb`.  `iq_top_success
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.IonQ.Driver
 
@@ -94,7 +92,7 @@ theorem assumes_eq_zero (hdim : c.lookupVar "dim" = (v "dim" : ℂ)) (ρ : Densi
   change satisfiesWriter iqDefs F c (v "dim")
     (.ketConst false (.range .q (.lit 0) (.var "dim"))) ρ at hquantum
   have hwires := wires_range_zero iqDefs F c (.var "dim") (v "dim")
-    (by simpa only [evalF_var_any] using! hdim)
+    (by simpa only [evalF_var_any] using hdim)
   change bandProj (v "dim") ((Band.range .q (.lit 0) (.var "dim")).wires iqDefs F c)
       (fun _ ↦ false) * ρ *
     (bandProj (v "dim") ((Band.range .q (.lit 0) (.var "dim")).wires iqDefs F c)
@@ -129,7 +127,7 @@ theorem ensures_iff_cells (hv : ∀ name, c.lookupVar name = (v name : ℂ))
   unfold iqOutputWriter
   rw [show writerCells iqDefs F c (.ketConst false (.range .q sXw (.add sXw (.var "w0")))) =
       zeroBandCells (iqXw v) (v "w0") by
-    simpa only [zeroBandCells, Nat.one_mul] using!
+    simpa only [zeroBandCells, Nat.one_mul] using
       cellsEq_ketConst_stride iqDefs F c false (.range .q sXw (.add sXw (.var "w0"))) (iqXw v) 1
         (v "w0") hw]
 

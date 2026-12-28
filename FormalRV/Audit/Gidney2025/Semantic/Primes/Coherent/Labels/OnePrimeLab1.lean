@@ -3,17 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Labels.OnePrimeLab4
 /-!
 # The first loop on the unit's master label
 
-This module covers the first loop on labels: at a label's canonical member `canon1` (its word, its exponent
-word, its rail-1 dlog word) the loop's window label is the unit's master label holding the window's dlog
-word (`l1_lab`), so the loop admits the master label and moves it to the master label holding the loop's new
-dlog word. `L1Rel` collects the relations the step needs.
+This module covers the first loop on labels: at a label's canonical member `canon1` (its word, its
+exponent word, its rail-1 dlog word) the loop's window label is the unit's master label holding the
+window's dlog word (`l1_lab`), so the loop admits the master label and moves it to the master label
+holding the loop's new dlog word. `L1Rel` collects the relations the step needs.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 set_option linter.unusedSectionVars false
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -71,7 +68,7 @@ theorem canon1_y (d e r k : Nat) (hy : y < 2 ^ v "m") :
       have := (l1_wtop v w W h R _ hm).1; omega
     unfold oneLab
     rw [ite_eq_right hn]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    simp (disch := omega) only [ite_eq_left]
     congr 1
     omega
   · have hlt : (canon1 w (oneLab v W z y d e r k)).2.1 < 2 ^ c :=
@@ -135,7 +132,7 @@ theorem l1_lab (tanf : Nat → Nat) (e r k j : Nat) (hd : d < 2 ^ v "D") (hy : y
     unfold oneLab
     rw [ite_eq_left hW, ite_eq_left hW]
   · split_ifs
-    · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left]
     · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
     · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
     · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]

@@ -1,42 +1,45 @@
 import FormalRV.Audit.Textbook.Semantic.Composition.WorkBandLinearity
--- for `Shor.ProgramAdapters.CircPairRail.cifSem`, the one spelling of the controlled relabel (was duplicated here)
+-- for `Shor.ProgramAdapters.CircPairRail.cifSem`, the one spelling of the controlled relabel (was
+-- duplicated here)
 import FormalRV.Audit.Textbook.Semantic.Composition.ControlLift
 import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.CleanBundleAndAdapter
 
 /-!
 # Textbook Shor: the per-`x` modular-exponentiation induction (R2)
 
-`WorkBandLinearity.shorWorkClean_wire_of_R2` reduces `shor`'s band-2 goal to the per-basis-state claim
-`hR2 : ∀ x ∈ Finset.range (2^m), g (bandOver (bandAssign m bits R) 0 m x) q = false` about the
+`WorkBandLinearity.shorWorkClean_wire_of_R2` reduces `shor`'s band-2 goal to the per-basis-state
+claim `hR2 : ∀ x ∈ Finset.range (2^m), g (bandOver (bandAssign m bits R) 0 m x) q = false` about the
 controlled-modmult loop's basis action `g`. This module supplies `hR2` (`shor_hR2`) at generic
-`m, bits, N, a, ainv`, by induction on the trip index carrying the invariant `u_k < N` as an explicit
-predicate: `trip_mcpState` is one trip, `modexpLoop_mcpState` the loop, `modexpLoop_clears_work_band` the
-clean work band, and `shorWorkClean_wire_of_modexp` the result plugged into the band-2 rule.
-`outerRelabel_modexpLoop` shows the composite `g` is what `outerRelabel_useq` builds from the per-trip
-relabels over a left-associated `useq` chain, the shape `unrollAsc` lowers a `for 0 ≤ j < m` to. What
-remains for the row is the per-trip `OuterRelabel`. No name here ends in `_correct`: this module proves
-(R2), not the row.
+`m, bits, N, a, ainv`, by induction on the trip index carrying the invariant `u_k < N` as an
+explicit predicate: `trip_mcpState` is one trip, `modexpLoop_mcpState` the loop,
+`modexpLoop_clears_work_band` the clean work band, and `shorWorkClean_wire_of_modexp` the result
+plugged into the band-2 rule. `outerRelabel_modexpLoop` shows the composite `g` is what
+`outerRelabel_useq` builds from the per-trip relabels over a left-associated `useq` chain, the shape
+`unrollAsc` lowers a `for 0 ≤ j < m` to. What remains for the row is the per-trip `OuterRelabel`. No
+name here ends in `_correct`: this module proves (R2), not the row.
 
 ## The `< N` invariant
 
-`cAddModN`'s flag ends holding `cmpGE(u,N) ⊕ d·cmpGE(u,cst) ⊕ d`, which cancels only when the accumulator
-is `< N`; at `u ≥ N` the work band comes back dirty. The hook is `modmult_MCP_gate_apply_encode`, whose
-`hx : x < N` guard is in its statement; `modexpAcc_lt` discharges it along the whole trajectory (`1 < N` at
-the start and `(c·u) % N < N` at every trip).
+`cAddModN`'s flag ends holding `cmpGE(u,N) ⊕ d·cmpGE(u,cst) ⊕ d`, which cancels only when the
+accumulator is `< N`; at `u ≥ N` the work band comes back dirty. The hook is
+`modmult_MCP_gate_apply_encode`, whose `hx : x < N` guard is in its statement; `modexpAcc_lt`
+discharges it along the whole trajectory (`1 < N` at the start and `(c·u) % N < N` at every trip).
 
 ## What `g` is
 
-- The trip's gate is `Gate.shift m (modmult_MCP_gate bits N (a^(2^(m-1-j)) % N) …)` (`mcpTripG`), the same
-  `modmult_MCP_gate` that `CorpusShor.modMulMCP_toGate` proves the corpus's `modMulMCP` call parses to and
-  `CorpusShor.modMulMCP_channel` proves its lowering acts by, shifted by the program's `@ shift(m)`
-  (`FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift` joins the two spellings).
-- The trip's control is `Shor.ProgramAdapters.CircPairRail.cifSem j`. The feed is `ControlLift.outerRelabel_control?` (via
-  `relabels_gateCom`), not `outerRelabel_control?_gate`: the latter routes through `Gate.ctrlBy`, which
-  sends `.CCX` to `none`, and `modmult_MCP_gate` contains Toffolis; the `.ctrl` arm of `Circ.toBaseCom` uses
-  `Com.control?` at the `BaseCom` level for that reason.
+- The trip's gate is `Gate.shift m (modmult_MCP_gate bits N (a^(2^(m-1-j)) % N) …)` (`mcpTripG`),
+  the same `modmult_MCP_gate` that `CorpusShor.modMulMCP_toGate` proves the corpus's `modMulMCP`
+  call parses to and `CorpusShor.modMulMCP_channel` proves its lowering acts by, shifted by the
+  program's `@ shift(m)` (`FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift` joins the two
+  spellings).
+- The trip's control is `Shor.ProgramAdapters.CircPairRail.cifSem j`. The feed is
+  `ControlLift.outerRelabel_control?` (via `relabels_gateCom`), not `outerRelabel_control?_gate`:
+  the latter routes through `Gate.ctrlBy`, which sends `.CCX` to `none`, and `modmult_MCP_gate`
+  contains Toffolis; the `.ctrl` arm of `Circ.toBaseCom` uses `Com.control?` at the `BaseCom` level
+  for that reason.
 
-The non-vacuity checks are `shor_hR2_hypotheses_are_satisfiable`, `shor_hR2_at_the_smallest_legal_setting`
-and `modexpLoop_moves_the_state`.
+The non-vacuity checks are `shor_hR2_hypotheses_are_satisfiable`,
+`shor_hR2_at_the_smallest_legal_setting` and `modexpLoop_moves_the_state`.
 -/
 
 open FormalRV.QParamSpec.BasisZeroAt
@@ -190,7 +193,8 @@ def mcpTripG (m bits N a ainv j : Nat) : Gate :=
   Gate.shift m (modmult_MCP_gate bits N (mcpCst m N a j) (mcpCst m N ainv j))
 
 /-- the same gate through the program-layer spelling of the shift.  (`gateShift` and
-    `Gate.shift` are separate defs; `FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift` is the induction that joins them.) -/
+    `Gate.shift` are separate defs; `FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift` is the
+    induction that joins them.) -/
 theorem mcpTripG_gateShift (m bits N a ainv j : Nat) :
     FormalRV.Shor.Program.GateLang.gateShift m
         (modmult_MCP_gate bits N (mcpCst m N a j) (mcpCst m N ainv j))
@@ -201,8 +205,8 @@ theorem mcpTripG_gateShift (m bits N a ainv j : Nat) :
     `for 0 ≤ j < m`. -/
 noncomputable def modexpLoop (m bits N a ainv : Nat) : Nat → (Nat → Bool) → (Nat → Bool)
   | 0,     f => f
-  | k + 1, f => Shor.ProgramAdapters.CircPairRail.cifSem k (Gate.applyNat (mcpTripG m bits N a ainv k))
-                  (modexpLoop m bits N a ainv k f)
+  | k + 1, f => Shor.ProgramAdapters.CircPairRail.cifSem k
+    (Gate.applyNat (mcpTripG m bits N a ainv k)) (modexpLoop m bits N a ainv k f)
 
 theorem modexpLoop_succ (m bits N a ainv k : Nat) (f : Nat → Bool) :
     modexpLoop m bits N a ainv (k + 1) f
@@ -325,8 +329,9 @@ theorem shorWorkClean_wire_of_modexp (dim m bits N a ainv R q : Nat)
 
 `unrollAsc` lowers `for 0 ≤ j < m` to a left-associated chain `((cskip ⨾ cell₀) ⨾ cell₁) ⨾ …`, and
 `outerRelabel_useq` composes relabels in exactly that order.  So `hrel` above is not a monolith:
-it follows from one `OuterRelabel dim (cell j) (Shor.ProgramAdapters.CircPairRail.cifSem j (Gate.applyNat (mcpTripG … j)))` per
-trip — which is what `ControlLift.outerRelabel_control?` (the control, fed through
+it follows from one `OuterRelabel dim (cell j) (Shor.ProgramAdapters.CircPairRail.cifSem j
+(Gate.applyNat (mcpTripG …
+j)))` per trip — which is what `ControlLift.outerRelabel_control?` (the control, fed through
 `relabels_gateCom`; not `outerRelabel_control?_gate`, which routes through `Gate.ctrlBy` and
 `Gate.ctrlBy` answers `none` on every `.CCX`) and `EmbedOuterRelabel` (the `@ shift(m)`) supply. -/
 
@@ -341,7 +346,8 @@ def loopCom {dim : Nat} (cell : Nat → BaseCom dim) : Nat → BaseCom dim
     `m` cells the `for 0 ≤ j < m` actually emits. -/
 theorem outerRelabel_modexpLoop {dim : Nat} (m bits N a ainv : Nat) (cell : Nat → BaseCom dim) :
     ∀ k, (∀ j, j < k → OuterRelabel dim (cell j)
-            (Shor.ProgramAdapters.CircPairRail.cifSem j (Gate.applyNat (mcpTripG m bits N a ainv j)))) →
+            (Shor.ProgramAdapters.CircPairRail.cifSem j
+            (Gate.applyNat (mcpTripG m bits N a ainv j)))) →
       OuterRelabel dim (loopCom cell k) (modexpLoop m bits N a ainv k) := by
   intro k
   induction k with
@@ -394,17 +400,20 @@ theorem shorLoop_carries_the_nparH_superposition {dim : Nat}
   simp only [hstep]
 
 /-- **The bounded cell hypothesis is satisfiable** — and by a concrete object, not a `∀ C`.
-    At `k = 1` and `m = 0` the single cell's relabel is `Shor.ProgramAdapters.CircPairRail.cifSem 0 (Gate.applyNat G)` for
+    At `k = 1` and `m = 0` the single cell's relabel is
+    `Shor.ProgramAdapters.CircPairRail.cifSem 0 (Gate.applyNat G)` for
     `G = mcpTripG 0 bits N a ainv 0`; taking the trip gate to be `Gate.I` (`bits`-independent
-    degenerate arm of `Gate.shift`) makes `Com.cskip` a witness.  ⇒ the rule is not vacuous by
-    an unsatisfiable premise; the real cells come from `ControlLift.outerRelabel_control?`. -/
-theorem ctrlRelabel_I_is_id (c : Nat) : Shor.ProgramAdapters.CircPairRail.cifSem c (Gate.applyNat Gate.I) = id := by
+    degenerate arm of `Gate.shift`) makes `Com.cskip` a witness.  ⇒ the rule is not vacuous by an
+    unsatisfiable premise; the real cells come from `ControlLift.outerRelabel_control?`. -/
+theorem ctrlRelabel_I_is_id (c : Nat) :
+    Shor.ProgramAdapters.CircPairRail.cifSem c (Gate.applyNat Gate.I) = id := by
   funext f
   simp only [Shor.ProgramAdapters.CircPairRail.cifSem, Gate.applyNat_I, id]
   cases f c <;> simp
 
 theorem outerRelabel_cell_shape_is_inhabited {dim : Nat} (c : Nat) :
-    OuterRelabel dim Com.cskip (Shor.ProgramAdapters.CircPairRail.cifSem c (Gate.applyNat Gate.I)) := by
+    OuterRelabel dim Com.cskip
+    (Shor.ProgramAdapters.CircPairRail.cifSem c (Gate.applyNat Gate.I)) := by
   rw [ctrlRelabel_I_is_id]
   exact outerRelabel_cskip
 
@@ -442,11 +451,11 @@ theorem modexpLoop_moves_the_state :
   decide
 
 /-- **The `< N` invariant is load-bearing, not decoration.**  Drop `hu : u < N` from
-    `trip_mcpState` and the conclusion is not provable from the rest: `modmult_MCP_gate_apply_encode`
-    is the only route to it and its `hx : x < N` is in its statement.  What is provable without the
-    invariant is only the trivial half — that `encodeDataZeroAnc` is `0` above the data band, at
-    every value.  This records the split: `mcpState_work` needs no invariant, `trip_mcpState`
-    does. -/
+    `trip_mcpState` and the conclusion is not provable from the rest:
+    `modmult_MCP_gate_apply_encode` is the only route to it and its `hx : x < N` is in its
+    statement.  What is provable without the invariant is only the trivial half — that
+    `encodeDataZeroAnc` is `0` above the data band, at every value.  This records the split:
+    `mcpState_work` needs no invariant, `trip_mcpState` does. -/
 theorem work_band_clean_needs_no_invariant (m bits x u q : Nat) (hq : m + bits ≤ q) :
     mcpState m bits x u q = false := mcpState_work m bits x u q hq
 

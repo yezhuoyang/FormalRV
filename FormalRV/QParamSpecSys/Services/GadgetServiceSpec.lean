@@ -4,9 +4,9 @@ import FormalRV.QParamSpecSys.Certificate.AuthoredResourceSpec
 /-!
 # Gadget service certificates bound to named specification fields
 
-This module binds modular service certificates to the complete, unit-checked named specification fields:
-`readProfile` reads a gadget's profile, `AuthoredGroup` packages a certified group, `certify` produces
-one, and `AuthoredGroup.load_bound` is its load bound.
+This module binds modular service certificates to the complete, unit-checked named specification
+fields: `readProfile` reads a gadget's profile, `AuthoredGroup` packages a certified group,
+`certify` produces one, and `AuthoredGroup.load_bound` is its load bound.
 -/
 namespace FormalRV.QParamSpecSys.GadgetServiceSpec
 open FormalRV.System.SysProg GadgetServices
@@ -46,7 +46,7 @@ theorem AuthoredGroup.load_bound {timing : SysParams} {env : String → Nat}
     Laws.loadAt (MachineContract.weight timing env axis (extra := extra))
       (MachineContract.traceWindows timing env ops) time ≤
         contract.group.reservation.load axis time := by
-  simpa only [contract.exactOps] using!
+  simpa only [contract.exactOps] using
     GadgetServices.check_load_bound contract.group.accepted axis time
 
 #verify_clean AuthoredGroup.load_bound

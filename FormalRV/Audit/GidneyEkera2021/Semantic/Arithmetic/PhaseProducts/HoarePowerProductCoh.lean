@@ -7,12 +7,11 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePower
 
 This module shows that the coherent power-product command `command` of
 `SharedGadgets/Semantic/Arithmetic/PhaseProducts/HoarePowerProductCoh` is the lowering of the parsed
-`powerProduct` call of `GE2021.prog`, with the caller's array environment and an independent lowering
-environment (`parsed_call_elab`, `parsed_call_lower`).
+`powerProduct` call of `GE2021.prog`, with the caller's array environment and an independent
+lowering environment (`parsed_call_elab`, `parsed_call_lower`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoarePowerProductCoh
 

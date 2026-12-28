@@ -3,14 +3,14 @@ import FormalRV.Audit.Textbook.Semantic.Composition.EmbedOuterRelabel
 /-!
 # The straight-line fragment closed under `.embed` (G2-2)
 
-`EmbedOuterRelabel` §Z proves its own reach limit: `straightLine` rejects `.embed`, so the `hfrag` slot of
-every transport there is unsatisfiable at `modMulMCP`'s actual body. `ProgramRow` names the repair, a
-fragment closed under `.embed`; this module builds it as `slEmbed` (`straightLine` plus the arm
-`| .embed _ b => slEmbed b`) and applies it to that body. Its main results are
+`EmbedOuterRelabel` §Z proves its own reach limit: `straightLine` rejects `.embed`, so the `hfrag`
+slot of every transport there is unsatisfiable at `modMulMCP`'s actual body. `ProgramRow` names the
+repair, a fragment closed under `.embed`; this module builds it as `slEmbed` (`straightLine` plus
+the arm `| .embed _ b => slEmbed b`) and applies it to that body. Its main results are
 `slEmbed_c_eval_outerRelabel`, the transport for every offset at pair strength, and
-`modMulMCP_outerRelabel`, which upgrades `modMulMCP_channel`'s conclusion from the diagonal `pureOf` form
-to the off-diagonal `OuterRelabel` at the same hypotheses, without splitting the body into pieces by
-hand.
+`modMulMCP_outerRelabel`, which upgrades `modMulMCP_channel`'s conclusion from the diagonal `pureOf`
+form to the off-diagonal `OuterRelabel` at the same hypotheses, without splitting the body into
+pieces by hand.
 
 ## Section map
 
@@ -19,11 +19,12 @@ hand.
 - §3 The three inductions over the wider fragment: `slEmbed_translates`, `slEmbed_lowers`,
   `slEmbed_toBaseCom_c_equiv` / `slEmbed_collapses`.
 - §4 `slEmbed_c_eval_outerRelabel` and its `pureOf` corollary.
-- §5 `slEmbed_accepts_modMulMCP`, `modMulMCP_outerRelabel`, and the forms at `modMulMCP_channel`'s own
-  hypothesis list (`modMulMCP_outerRelabel_at_channel_hypotheses`, `modMulMCP_channel_reproved`,
+- §5 `slEmbed_accepts_modMulMCP`, `modMulMCP_outerRelabel`, and the forms at `modMulMCP_channel`'s
+  own hypothesis list (`modMulMCP_outerRelabel_at_channel_hypotheses`, `modMulMCP_channel_reproved`,
   `modMulMCP_channel_recovered`).
 - §6 Non-vacuity and reach controls (`modMulMCP_transport_fires_concretely`,
-  `slEmbed_strictly_extends_straightLine`, `slEmbed_still_refuses`, `embedded_relabel_is_off_diagonal`).
+  `slEmbed_strictly_extends_straightLine`, `slEmbed_still_refuses`,
+  `embedded_relabel_is_off_diagonal`).
 
 ## The `.embed` case
 
@@ -231,8 +232,8 @@ theorem slEmbed_lowers (dim : Nat) (aenv : ArrEnv) :
       have hf : slEmbed a = true ∧ slEmbed b = true := by
         have := hfrag; simp only [slEmbed, Bool.and_eq_true] at this; exact this
       obtain ⟨ga, gb, hga, hgb, _⟩ := toGate_seq_split env aenv a b g hg
-      exact FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_seq_isSome dim aenv env off a b
-        (iha hf.1 env off ga hga) (ihb hf.2 env off gb hgb)
+      exact FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_seq_isSome dim aenv
+        env off a b (iha hf.1 env off ga hga) (ihb hf.2 env off gb hgb)
   | ite p a b iha ihb =>
       intro hfrag env off g hg
       have hf : slEmbed a = true ∧ slEmbed b = true := by
@@ -250,8 +251,8 @@ theorem slEmbed_lowers (dim : Nat) (aenv : ArrEnv) :
       intro hfrag env off _ _
       have hfb : slEmbed b = true := by
         have := hfrag; simp only [slEmbed] at this; exact this
-      refine FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRange_isSome_of_body dim aenv env off v lo hi b
-        (fun k => ?_)
+      refine FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRange_isSome_of_body dim
+        aenv env off v lo hi b (fun k => ?_)
       obtain ⟨gk, hgk⟩ := slEmbed_translates aenv b hfb ((v, lo.eval env aenv + k) :: env)
       exact ih hfb _ off gk hgk
   | forRangeH v lo hi b ih =>
@@ -263,7 +264,8 @@ theorem slEmbed_lowers (dim : Nat) (aenv : ArrEnv) :
         intro k
         obtain ⟨gk, hgk⟩ := slEmbed_translates aenv b hfb ((v, lo.eval env aenv + k) :: env)
         exact ih hfb ((v, lo.eval env aenv + k) :: env) off gk hgk
-      rw [FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRangeH_foldr dim aenv env off v lo hi b
+      rw [FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRangeH_foldr dim aenv env off
+        v lo hi b
         (fun k => (b.toBaseCom aenv dim ((v, lo.eval env aenv + k) :: env) off).get (hs k))
         (fun k => (Option.some_get (hs k)).symm)]
       rfl
@@ -275,8 +277,8 @@ theorem slEmbed_lowers (dim : Nat) (aenv : ArrEnv) :
         intro k
         obtain ⟨gk, hgk⟩ := slEmbed_translates aenv b hfb ((v, k) :: env)
         exact ih hfb ((v, k) :: env) off gk hgk
-      rw [FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRangeDown_foldl dim aenv env off v hi b
-        (fun k => (b.toBaseCom aenv dim ((v, k) :: env) off).get (hs k))
+      rw [FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRangeDown_foldl dim aenv env
+        off v hi b (fun k => (b.toBaseCom aenv dim ((v, k) :: env) off).get (hs k))
         (fun k => (Option.some_get (hs k)).symm)]
       rfl
   | embed o b ih =>
@@ -341,7 +343,8 @@ theorem slEmbed_toBaseCom_c_equiv (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) :
         (slEmbed_lowers dim aenv a hfa env off ga hga)
       obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp
         (slEmbed_lowers dim aenv b hfb env off gb hgb)
-      rw [FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_seq dim aenv env off a b x y hx hy]
+      rw [FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_seq dim aenv env off a b x
+        y hx hy]
       have hax : BaseCom.c_equiv x (Com.embedU (Gate.toUCom dim (gateShift off ga))) := by
         have := iha hfa env off ga hga; rwa [hx] at this
       have hby : BaseCom.c_equiv y (Com.embedU (Gate.toUCom dim (gateShift off gb))) := by
@@ -395,8 +398,10 @@ theorem slEmbed_toBaseCom_c_equiv (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) :
         intro k
         have := ih hfb ((v, lo.eval env aenv + k) :: env) off _ (hbodyG k)
         rwa [hbodyC k] at this
-      rw [FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRange_foldl dim aenv env off v lo hi b _ hbodyC]
-      have hgg := Option.some.inj (hg.symm.trans (toGate_forRange_foldl env aenv v lo hi b _ hbodyG))
+      rw [FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRange_foldl dim aenv env off
+        v lo hi b _ hbodyC]
+      have hgg := Option.some.inj
+        (hg.symm.trans (toGate_forRange_foldl env aenv v lo hi b _ hbodyG))
       subst hgg
       exact foldl_collapse_free dim off _ _ hcell _ Com.cskip Gate.I
         (cskip_c_equiv_embedU_ID 0 hd)
@@ -422,7 +427,8 @@ theorem slEmbed_toBaseCom_c_equiv (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) :
         intro k
         have := ih hfb ((v, lo.eval env aenv + k) :: env) off _ (hbodyG k)
         rwa [hbodyC k] at this
-      rw [FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRangeH_foldr dim aenv env off v lo hi b _ hbodyC]
+      rw [FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRangeH_foldr dim aenv env off
+        v lo hi b _ hbodyC]
       have hgg := Option.some.inj (hg.symm.trans
         (toGate_forRangeH_foldr env aenv v lo hi b _ hbodyG))
       subst hgg
@@ -449,7 +455,8 @@ theorem slEmbed_toBaseCom_c_equiv (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) :
         intro k
         have := ih hfb ((v, k) :: env) off _ (hbodyG k)
         rwa [hbodyC k] at this
-      rw [FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRangeDown_foldl dim aenv env off v hi b _ hbodyC]
+      rw [FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRangeDown_foldl dim aenv env
+        off v hi b _ hbodyC]
       have hgg := Option.some.inj (hg.symm.trans
         (toGate_forRangeDown_foldl env aenv v hi b _ hbodyG))
       subst hgg
@@ -457,7 +464,8 @@ theorem slEmbed_toBaseCom_c_equiv (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) :
         (cskip_c_equiv_embedU_ID 0 hd)
   | embed o b ih =>
       -- The new case — the whole of (G2-2) in five lines.  The density side shifts the
-      -- Offset (`embed_toBaseCom`); the gate side applies `gateShift`; `gateShift_gateShift` joins them.
+      -- Offset (`embed_toBaseCom`); the gate side applies `gateShift`; `gateShift_gateShift` joins
+      -- them.
       intro hfrag env off g hg
       have hfb : slEmbed b = true := by
         have := hfrag; simp only [slEmbed] at this; exact this

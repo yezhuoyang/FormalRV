@@ -6,28 +6,27 @@ import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
 # Call `requires` of the fourth loop, with the residue one qubit shorter
 
 The row of `gLoop4` requires `ell + 1 ≤ W4*w4`, and the `abOnePrime` unit states `ell ≤ W4*w4`. This
-module derives the fourth loop's `requires` from the unit's at the call context in which `ell` is bound
-to `ell - 1` (`req4`): the call values are `w4v' v` (`Loop4Call`), Gidney2025's `w4v v` with `ell` one
-smaller, and the call context is `ctx4Low c v`, Gidney2025's `ctx4 c v` with that binding. It follows the
-fourth loop's part of Gidney2025's `OnePrimeCallReq2` (`req4` there, at `w4v v` and `ctx4 c v`).
+module derives the fourth loop's `requires` from the unit's at the call context in which `ell` is
+bound to `ell - 1` (`req4`): the call values are `w4v' v` (`Loop4Call`), Gidney2025's `w4v v` with
+`ell` one smaller, and the call context is `ctx4Low c v`, Gidney2025's `ctx4 c v` with that binding.
+It follows the fourth loop's part of Gidney2025's `OnePrimeCallReq2` (`req4` there, at `w4v v` and
+`ctx4 c v`).
 
 At that context the row's clause `ell + 1 ≤ W4*w4` reads `(ell - 1) + 1 ≤ W4*w4`, which holds since
-`2 ≤ ell ≤ W4*w4`, and its clause `resBase + 3*(ell+2) ≤ addrBase` is weaker than the unit's. No other
-layout clause of the row reads `ell`.
+`2 ≤ ell ≤ W4*w4`, and its clause `resBase + 3*(ell+2) ≤ addrBase` is weaker than the unit's. No
+other layout clause of the row reads `ell`.
 
-The row's table law does not read `ell` either, but Gidney2025's transport `Subst.transport` asks that
-no `define` of the program reads a rebound name outside its parameters, and four defines of
+The row's table law does not read `ell` either, but Gidney2025's transport `Subst.transport` asks
+that no `define` of the program reads a rebound name outside its parameters, and four defines of
 `Gidney2025.prog` read `ell` (`cWidthPrimes`, `toffOnePrime`, `measOnePrime` and `cliffOnePrime`;
-`gDefs_reads_ell`). The law reaches twelve defines (`lawNames`, `law4_calls`, `lawDefs_closed`), none of
-which reads `ell`, `tOff` or `cb` outside its parameters (`lawDefs_envOK`). The law is therefore moved
-to those defines alone (`lawDefs`, by `DefCongr.holds_defEnv_congr`), transported there, and moved back
-(`law4`). The unit's clause it comes from is clause 53 of the unit's `requires` (`abrow_law4`), as in
-`gOnePrime`'s.
+`gDefs_reads_ell`). The law reaches twelve defines (`lawNames`, `law4_calls`, `lawDefs_closed`),
+none of which reads `ell`, `tOff` or `cb` outside its parameters (`lawDefs_envOK`). The law is
+therefore moved to those defines alone (`lawDefs`, by `DefCongr.holds_defEnv_congr`), transported
+there, and moved back (`law4`). The unit's clause it comes from is clause 53 of the unit's
+`requires` (`abrow_law4`), as in `gOnePrime`'s.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
@@ -126,7 +125,7 @@ theorem law4 (FL : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar 
     [("tOff", offE "offL4")] FL v (w4v' v) lawDefs_envOK (by decide)
     (lookup_keys _ _ (by decide)) ?_ _ (by decide) c4 c ?_ (fun s _ _ => hv s) ?_ hsrc
   · intro c2 h2 x t hx
-    obtain ⟨rfl, rfl⟩ : x = "tOff" ∧ t = offE "offL4" := by simpa using! lookup_some _ _ _ hx
+    obtain ⟨rfl, rfl⟩ : x = "tOff" ∧ t = offE "offL4" := by simpa using lookup_some _ _ _ hx
     exact offE_value _ _ _ _ _ (h2 _ (by decide) (by decide)) (h2 _ (by decide) (by decide))
       (h2 _ (by decide) (by decide))
   · exact Ag.of_values _ _ _ _ _ hw hv (fun s hs => w4v'_ne v s hs) rfl rfl
@@ -173,7 +172,7 @@ theorem req4 (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (v : String → Nat)
          | omega
          | (simp only [hc4c, hc4e, HoareUnloop3RecordSource.fourthWidth] at *; omega))
     | (apply holds_eq <;> valn hvv, hw
-       all_goals rfl)
+       rfl)
 
 #verify_clean law4
 #verify_clean req4

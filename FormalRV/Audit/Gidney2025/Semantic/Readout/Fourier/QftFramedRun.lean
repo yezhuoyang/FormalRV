@@ -3,18 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftFramedTrip
 /-!
 # The whole framed `gQftMeasure` readout on the branch invariant
 
-This module runs the whole framed `gQftMeasure` readout on the branch invariant. The unit is its first stage
-followed by `w - 1` trips (`commandG`), with the stage and adder calls abstract commands that meet their
-rows (`StageRows`, `AdderRows`). `trip_step` moves the canonical family of `u` stages to the pre-stage
-family, and `run` shows that from the canonical family of no stage the unit ends in the canonical family of
-`w` stages: classical on the `w` readout slots, each reading `r` holding the spectator family at readout
-word `r`, with every adder's records forgotten.
+This module runs the whole framed `gQftMeasure` readout on the branch invariant. The unit is its
+first stage followed by `w - 1` trips (`commandG`), with the stage and adder calls abstract commands
+that meet their rows (`StageRows`, `AdderRows`). `trip_step` moves the canonical family of `u`
+stages to the pre-stage family, and `run` shows that from the canonical family of no stage the unit
+ends in the canonical family of `w` stages: classical on the `w` readout slots, each reading `r`
+holding the spectator family at readout word `r`, with every adder's records forgotten.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.QftMeasureFramed
 
@@ -192,12 +189,12 @@ theorem run (Ca Cs : Nat → BaseCom Q.dim)
   have hst := brInv_start (dim := Q.dim) [] (SS Q 0) (pamp Q α 0 0) (clab Q 0 0) rho hpos
     (by rw [h0])
   have I00 : BrInv (Wr Q 0) [] (SS Q 0) (pamp Q α 0) (clab Q 0) rho :=
-    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr (W := Wr Q 0) hst (fun w hw ↦ absurd hw List.not_mem_nil)
-      (fun m hm x _ ↦ by
-        have : m = 0 := by simpa [Wr] using! hm
+    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr (W := Wr Q 0) hst
+      (fun w hw ↦ absurd hw List.not_mem_nil) (fun m hm x _ ↦ by
+        have : m = 0 := by simpa [Wr] using hm
         subst this; rfl)
       (fun m hm x _ q _ ↦ by
-        have : m = 0 := by simpa [Wr] using! hm
+        have : m = 0 := by simpa [Wr] using hm
         subst this; rfl)
   have I0 := stage_step Q G α 0 hw [] (fun w hw ↦ absurd hw List.not_mem_nil) (Cs 0)
     (hS 0 hw) rho I00

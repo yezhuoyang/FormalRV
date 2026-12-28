@@ -148,7 +148,7 @@ theorem blockList_allocated (cfg : Placement) (env : VarEnv) (aenv : ArrEnv) (di
         (QParamPPMAST.seqAll (blockList σ used mn (rs.map select)))
         (rightCommand (stages cfg env aenv dim (items cfg σ.anc used stL rs)))
   | [], used, mn, stN, stL, _, _ => ⟨stN, by
-      simpa [blockList, items, stages, rightCommand, QParamPPMAST.seqAll] using!
+      simpa [blockList, items, stages, rightCommand, QParamPPMAST.seqAll] using
         AllocatedAs.nop cfg stN aenv dim env⟩
   | r :: rs, used, mn, stN, stL, hprim, hb => by
       have hr := hprim r (by simp)
@@ -164,13 +164,13 @@ theorem blockList_allocated (cfg : Placement) (env : VarEnv) (aenv : ArrEnv) (di
       | nil =>
           refine ⟨namedAfter cfg stN (.add σ.recd (.lit mn)) r, ?_⟩
           simpa [blockList, items, stages, rightCommand, QParamPPMAST.seqAll,
-            PrimitiveRotation.step] using! hleaf'
+            PrimitiveRotation.step] using hleaf'
       | cons s ss =>
           refine ⟨st₂, ?_⟩
           have happ := hleaf'.app hrest
           simp only [List.map_cons, blockList, hanc] at happ ⊢
           simpa [items, stages, rightCommand, QParamPPMAST.seqAll, PrimitiveRotation.step]
-            using! happ
+            using happ
 
 /-- **A P6 block denotes the existing run command.** -/
 theorem block_allocated (cfg : Placement) (st : ACursor) (env : VarEnv) (aenv : ArrEnv)

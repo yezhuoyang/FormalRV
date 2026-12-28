@@ -4,17 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Writ
 /-!
 # Pointwise admission of the A2 candidate's spectator family
 
-This module proves the pointwise admission of the A2 candidate's spectator family. `withSpectator` prepends
-the spectator word `z` over the whole register to a writer, and `input_shape` identifies
-`HoareLoop3A2Family.input` as the step writer with that spectator. The original basis writer supplies the
-declared cells and the leading spectator word supplies its otherwise untouched wires (`spectator_basis`);
-`input_meets` shows that the input meets every cell of the step state. No relation between different
-amplitudes is assumed.
+This module proves the pointwise admission of the A2 candidate's spectator family. `withSpectator`
+prepends the spectator word `z` over the whole register to a writer, and `input_shape` identifies
+`HoareLoop3A2Family.input` as the step writer with that spectator. The original basis writer
+supplies the declared cells and the leading spectator word supplies its otherwise untouched wires
+(`spectator_basis`); `input_meets` shows that the input meets every cell of the step state. No
+relation between different amplitudes is assumed.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 set_option maxErrors 8
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Input
@@ -66,8 +64,8 @@ theorem state_consistent (v : String → Nat) (h : StepLayout v) (x y ad b : Nat
     rcases hn with (rfl | ((⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩)) |
       (((⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) |
       (⟨j, hj, rfl⟩ | rfl)
-  all_goals try simp only [Prod.fst, Prod.snd, ModAddBackRow.flagW] at he ⊢
-  all_goals first | rfl | omega | (congr 1 <;> omega)
+  all_goals simp only [ModAddBackRow.flagW] at he ⊢
+  all_goals first | rfl | omega | (congr 1; omega)
 
 theorem input_meets (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (h : StepLayout v) (g : BasisFn) :

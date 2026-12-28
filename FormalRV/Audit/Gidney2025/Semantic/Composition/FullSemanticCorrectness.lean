@@ -8,15 +8,16 @@ This module states the full semantic correctness of Gidney 2025 with the `.prog`
 hypothesis and a conjunct. `gidney2025_factors_N` consumes the artifact's parsed `outcomes` row
 (`hMeasuredOutcomesRow`, read off `Gidney2025.prog` as `gTopReq`) through
 `outcomes_row_is_a_born_bound`, which unfolds it into a bound on the Born probability of the parsed
-`outcomes` predicate over the lowered program's output, and concludes that every record satisfying that
-predicate determines a proper nontrivial divisor of `N` (`factor_from_short_dlog`). The module does not
-prove the `outcomes` row; it shows that the row is sufficient: given it, the paper's own assumptions and
-arithmetic, the algorithm factors `N`, and whoever closes the row closes the theorem.
+`outcomes` predicate over the lowered program's output, and concludes that every record satisfying
+that predicate determines a proper nontrivial divisor of `N` (`factor_from_short_dlog`). The module
+does not prove the `outcomes` row; it shows that the row is sufficient: given it, the paper's own
+assumptions and arithmetic, the algorithm factors `N`, and whoever closes the row closes the
+theorem.
 
 ## The shape
 
-Read against arXiv:2505.15917 (`Library/2505.15917/source/main.tex`), the algorithm is four stages, and
-the top-level `program gidney2025` of `Gidney2025.prog` is exactly those stages:
+Read against arXiv:2505.15917 (`Library/2505.15917/source/main.tex`), the algorithm is four stages,
+and the top-level `program gidney2025` of `Gidney2025.prog` is exactly those stages:
 
 * uniform superposition over exponents: `for b < m: H(expBase+b)`;
 * mask `s` uniform on `[0, ⌈SN⌉)` (§2.2): `scatterBand`, `for b < maskBits: H(acc+3b+1)`;
@@ -25,22 +26,24 @@ the top-level `program gidney2025` of `Gidney2025.prog` is exactly those stages:
 * Ekerå–Håstad two-register readout (§2.3): `gGradientPrep` and two `gQftMeasure`.
 
 The artifact's own `spec gidney2025` states the correctness, and its `outcomes` line is the
-Ekerå–Håstad good-pair claim, so "the `.prog` is correct" and "the algorithm factors `N`" are not two
-tracks: what remains after the row is number theory.
+Ekerå–Håstad good-pair claim, so "the `.prog` is correct" and "the algorithm factors `N`" are not
+two tracks: what remains after the row is number theory.
 
 ## What is assumed
 
 The paper does not prove these; it assumes them, and says so. They are carried as named `Prop`s with
-their citations, never as `axiom`s (`Assumption1_ModularDeviation`, `Assumption2_MaskedPeriodFinding`,
-`CoppersmithModMPApproximation`, `EHRecoversShortDlog`, collected in `PaperAssumptionLedger`):
+their citations, never as `axiom`s (`Assumption1_ModularDeviation`,
+`Assumption2_MaskedPeriodFinding`, `CoppersmithModMPApproximation`, `EHRecoversShortDlog`, collected
+in `PaperAssumptionLedger`):
 
-* Assumption 2 (boxed, main.tex l.788): "When using a superposition mask that covers a proportion `S`
-  of the output space, the cost … can be roughly estimated by multiplying the expected number of shots
-  by `1/(1-S)`." Gidney proves the randomized case (`E|β_k|² = w/P` at `k=0`, else `(1-w/P)/(P-1)`)
-  and conjectures that the randomized analysis applies to the actual values of `R` that appear when
-  factoring, validating it by Monte Carlo (fig. masked-success-rate).
+* Assumption 2 (boxed, main.tex l.788): "When using a superposition mask that covers a proportion
+  `S` of the output space, the cost … can be roughly estimated by multiplying the expected number of
+  shots by `1/(1-S)`." Gidney proves the randomized case (`E|β_k|² = w/P` at `k=0`, else
+  `(1-w/P)/(P-1)`) and conjectures that the randomized analysis applies to the actual values of `R`
+  that appear when factoring, validating it by Monte Carlo (fig. masked-success-rate).
 * The Coppersmith step (main.tex l.~543): the analysis pretends that the signal and quantum Fourier
-  transform are worked on modulo a multiple of the period (`MP`) rather than modulo a power of 2 (`2^m`).
+  transform are worked on modulo a multiple of the period (`MP`) rather than modulo a power of 2
+  (`2^m`).
 * Assumption 1: the modular deviation of the truncated CFS reconstruction is at most `ε`.
 
 The masking infidelity `1 - |⟨ψ₁|ψ̃₁⟩|² ≤ ε/S` (eq:max-infidelity) is not in this list: the paper proves
@@ -52,9 +55,9 @@ it.
 factorisation, `p ∣ N`, `1 < p < N` and `p·(d - p + 2) = N`. This is the conjunct the paper's RSA
 setting turns a recovered `d` into, and it is arithmetic, not an assumption. The controls
 `rsa_setting_inhabited`, `factor_witness_is_nontrivial` and `paper_ledger_satisfiable` show the
-hypotheses satisfiable, and `conjunct2_needs_no_prog_control` shows that the factorisation half alone
-holds for any artifact, so the Born bound that only `hMeasuredOutcomesRow` supplies is what ties the
-theorem to the program.
+hypotheses satisfiable, and `conjunct2_needs_no_prog_control` shows that the factorisation half
+alone holds for any artifact, so the Born bound that only `hMeasuredOutcomesRow` supplies is what
+ties the theorem to the program.
 -/
 
 set_option autoImplicit false
@@ -152,8 +155,8 @@ exhibits that defect as a compiled theorem rather than a note.
 **The artifact's row is *consumed*, not restated.**  §6 unfolds
 `specOutcomesOf gTopReq …` — at the top-level block, whose `binders` are empty — into an explicit
 inequality on the born probability of the parsed `outcomes` predicate over the lowered program's
-output state `c_eval C ρ₀`.  Delete `hMeasuredOutcomesRow` and that inequality is unavailable: nothing else in
-this file bounds a Born probability. -/
+output state `c_eval C ρ₀`.  Delete `hMeasuredOutcomesRow` and that inequality is unavailable:
+nothing else in this file bounds a Born probability. -/
 
 /- The three parse facts §6 needs are `rfl` off the artifact: the top block has no `∀` prefix, it
 has an `assumes`, and its `outcomes` is a `Pr[…] ≥ …` (pinned once, for every version, as
@@ -199,8 +202,9 @@ Conclusion, both halves about the same event — the one the artifact's `outcome
    bound, over the lowered program `C`; and
 2. every record satisfying it determines a proper nontrivial divisor of `N`.
 
-`hMeasuredOutcomesRow` is consumed by (1) and nothing else supplies a Born bound, so deleting it breaks the
-theorem — which is exactly what `conjunct2_needs_no_prog_control` shows the first draft failed. -/
+`hMeasuredOutcomesRow` is consumed by (1) and nothing else supplies a Born bound, so deleting it
+breaks the theorem — which is exactly what `conjunct2_needs_no_prog_control` shows the first draft
+failed. -/
 theorem gidney2025_factors_N
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (pre : Assertion) (pr : SProp') (bound : SExpr)
@@ -218,7 +222,8 @@ theorem gidney2025_factors_N
     ∧ (∀ v : Nat,
         SProp'.holds de fuel { c with regs := fun k => Nat.testBit v k } pr →
         p ∣ N ∧ 1 < p ∧ p < N ∧ p * (recover v - p + 2) = N) := by
-  refine ⟨outcomes_row_is_a_born_bound de fuel c dim C pre pr bound hbind hass hout hMeasuredOutcomesRow, ?_⟩
+  refine ⟨outcomes_row_is_a_born_bound de fuel c dim C pre pr bound hbind hass hout
+    hMeasuredOutcomesRow, ?_⟩
   intro v hv
   rw [hEH v hv]
   exact factor_from_short_dlog N d p q hN hd hp hq

@@ -4,14 +4,14 @@ import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.ReadBaseEvent
 /-!
 # GE2021's recoverable event over the records at `readBase`
 
-Read with GE2021's definitions (`geDefs`), the parsed event `ehRecoverable(…)` over the two record words at
-`readBase` (Zhou2025's and Jacinto2026's top rows) is Ekerå's `Recoverable` on the decoded words
-(`event_holds_iff`), and its probability is the records' reading probability summed over the recoverable words
-(`eventProb_eq_band`). The event's words are `Audit/Semantic/Shared/Readout/Outcomes/ReadBaseEvent`.
+Read with GE2021's definitions (`geDefs`), the parsed event `ehRecoverable(…)` over the two record
+words at `readBase` (Zhou2025's and Jacinto2026's top rows) is Ekerå's `Recoverable` on the decoded
+words (`event_holds_iff`), and its probability is the records' reading probability summed over the
+recoverable words (`eventProb_eq_band`). The event's words are
+`Audit/Semantic/Shared/Readout/Outcomes/ReadBaseEvent`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.ReadBaseEvent
 

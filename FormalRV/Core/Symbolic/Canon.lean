@@ -3,12 +3,13 @@ import FormalRV.Core.Symbolic.Poly
 /-!
 # Canonical re-spelling of an `NExpr`
 
-This module defines `NExpr.canon`, the canonical re-spelling of an index expression: its normal form `norm`
-printed back as a tree by `Poly.toExpr` (total, wrapped in `Option` for its consumers). It proves
-`NExpr.canon_eval` (the re-spelling has the same value in every environment, list-shaped or function-shaped),
-`NExpr.eval_eq_of_norm_eq` (equal normal forms give equal values) and `le_of_norm_le` (in `Poly`; a decided
-`Poly.le?` between normal forms gives `≤` everywhere). Its consumers include `QParamPPM/CanonExprs.lean`,
-`scripts/lean_checks/CheckNatPolyAgreement.lean` and the symbolic tactics' pins.
+This module defines `NExpr.canon`, the canonical re-spelling of an index expression: its normal form
+`norm` printed back as a tree by `Poly.toExpr` (total, wrapped in `Option` for its consumers). It
+proves `NExpr.canon_eval` (the re-spelling has the same value in every environment, list-shaped or
+function-shaped), `NExpr.eval_eq_of_norm_eq` (equal normal forms give equal values) and
+`le_of_norm_le` (in `Poly`; a decided `Poly.le?` between normal forms gives `≤` everywhere). Its
+consumers include `QParamPPM/CanonExprs.lean`, `scripts/lean_checks/CheckNatPolyAgreement.lean` and
+the symbolic tactics' pins.
 -/
 
 namespace FormalRV.Symbolic

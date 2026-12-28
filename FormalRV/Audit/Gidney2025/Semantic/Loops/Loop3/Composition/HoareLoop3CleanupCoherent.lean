@@ -8,17 +8,17 @@ import FormalRV.QParamSpec.Hoare.Record.RecordPackedSelection
 /-!
 # Coherent swap and readout cleanup of the third loop
 
-This module proves the coherent swap and readout cleanup through the existing Hoare assertions, in several
-namespaces. `HoareLoop3CleanupLabels` defines the swapped and cleaned labels; `HoareLoop3CleanupChannel`
-composes the existing swap implementation with the actual readout assertion (`from_rows`, `parsed`);
-`HoareLoop3CleanupSelection` shows that the exact cleanup Hoare row supplies all conditional branches with
-arbitrary incoming weights (`conditional_of_row`, `weighted_conditional`); `HoareLoop3CleanupFrame` keeps
-previous scratch in the full state (`weighted_marginal`); and `HoareLoop3CleanupScope` transports the ghost
-admission boundary (`from_row`).
+This module proves the coherent swap and readout cleanup through the existing Hoare assertions, in
+several namespaces. `HoareLoop3CleanupLabels` defines the swapped and cleaned labels;
+`HoareLoop3CleanupChannel` composes the existing swap implementation with the actual readout
+assertion (`from_rows`, `parsed`); `HoareLoop3CleanupSelection` shows that the exact cleanup Hoare
+row supplies all conditional branches with arbitrary incoming weights (`conditional_of_row`,
+`weighted_conditional`); `HoareLoop3CleanupFrame` keeps previous scratch in the full state
+(`weighted_marginal`); and `HoareLoop3CleanupScope` transports the ghost admission boundary
+(`from_row`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3CleanupLabels

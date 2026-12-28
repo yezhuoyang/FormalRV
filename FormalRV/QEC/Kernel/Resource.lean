@@ -284,17 +284,19 @@ theorem peak_is_loop_invariant_of_uniform (env : String → Nat) (v : String) (l
     (h : ∀ i, progPeakTiles (Symbolic.Env.update env v i) b = c) :
     progPeakTiles env (.forRange v lo hi b) = c := by
   rw [progPeakTiles]
-  obtain ⟨n, hn⟩ : ∃ n, hi.eval env - lo.eval env = n + 1 := ⟨hi.eval env - lo.eval env - 1, by omega⟩
+  obtain ⟨n, hn⟩ : ∃ n, hi.eval env - lo.eval env = n + 1 :=
+    ⟨hi.eval env - lo.eval env - 1, by omega⟩
   rw [hn]
   exact maxOver_uniform _ n c _ h
 
 /-- **And the peak now reads its parameters.**  The negative control against the property this
 refactor destroyed: a loop allocating a patch of width `i` on trip `i` has a peak that grows.  Under
-the old environment-free `progPeakTiles` this program's demand was a constant, which is exactly how a
-data register could occupy no tiles. -/
+the old environment-free `progPeakTiles` this program's demand was a constant, which is exactly how
+a data register could occupy no tiles. -/
 theorem peak_grows_with_a_parametric_body (env : String → Nat) :
     progPeakTiles env
-      (.forRange "i" (.lit 0) (.lit 3) (.stmt (.alloc (.rect (.lit 1) (.lit 0) (.var "i"))))) = 2 := by
+      (.forRange "i" (.lit 0) (.lit 3) (.stmt (.alloc (.rect (.lit 1) (.lit 0) (.var "i"))))) =
+      2 := by
   simp [progPeakTiles, maxOver, stmtTiles, RegionE.sizeE, nexpr_eval, Symbolic.Env.update]
 
 /-- The empty loop costs nothing. -/
@@ -426,8 +428,8 @@ finite board sufficient for an unbounded computation.
 Now requires `0 < n`, and the uniformity is discharged rather than assumed — `progPeakTiles`'s
 loop arm is a `maxOver`, and the empty loop's peak is `0`, not the body's. -/
 theorem peak_does_not_grow_with_trips (n : Nat) (hn : 0 < n) :
-    progPeakTiles (Symbolic.Env.update (fun _ => 0) "k" n) (.forRange "j" (.lit 0) (.var "k") oneRequest)
-      = progPeakTiles (fun _ => 0) oneRequest := by
+    progPeakTiles (Symbolic.Env.update (fun _ => 0) "k" n)
+    (.forRange "j" (.lit 0) (.var "k") oneRequest) = progPeakTiles (fun _ => 0) oneRequest := by
   refine peak_is_loop_invariant_of_uniform _ _ _ _ _ 1 ?_ (fun _ => rfl)
   simpa [nexpr_eval, Symbolic.Env.update] using hn
 
@@ -442,7 +444,8 @@ theorem peak_does_not_grow_with_trips (n : Nat) (hn : 0 < n) :
 
 /-! ## §7. The syscall column is not zero.
 
-A contract charging nothing would make §6's totals meaningless; these pin that the costs are read. -/
+A contract charging nothing would make §6's totals meaningless; these pin that the costs are
+read. -/
 
 /-- A concrete contract: routing takes a cycle each way, decoding is reaction-limited at `r+10`
 cycles, a `|T⟩` costs 10 cycles and a `|CCZ⟩` 30, factories occupy 4 and 12 tiles. -/

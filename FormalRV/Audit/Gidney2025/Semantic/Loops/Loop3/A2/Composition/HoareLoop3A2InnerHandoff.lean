@@ -7,17 +7,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Fr
 /-!
 # Inner third-loop handoff: kept cells and future records
 
-This module supplies the geometry and label algebra of the inner third-loop handoff: the stable cells
-`kept` outside an inner call's rider and their partition (`stable_partition`, `kept_outside`), the
-future records and their fit (`HoareLoop3InnerHandoff.future_fit`, `future_next`, `future_outside`, `records_in_future`), and
-the child's input cells (`child_input`, `inner_fit`). Caller proofs that use a callee body or callee-body
-locality are not part of this module; the composition is to be rebuilt through parsed
-pre/postconditions (see the semantic gap map).
+This module supplies the geometry and label algebra of the inner third-loop handoff: the stable
+cells `kept` outside an inner call's rider and their partition (`stable_partition`, `kept_outside`),
+the future records and their fit (`HoareLoop3InnerHandoff.future_fit`, `future_next`,
+`future_outside`, `records_in_future`), and the child's input cells (`child_input`, `inner_fit`).
+Caller proofs that use a callee body or callee-body locality are not part of this module; the
+composition is to be rebuilt through parsed pre/postconditions (see the semantic gap map).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2InnerHandoff
 
@@ -50,7 +48,7 @@ theorem stable_partition (v : String → Nat) (h : Layout v) (j k x r : Nat)
   · obtain ⟨q, hq, he⟩ := List.mem_map.mp hm
     have hb := stable_consistent v h x r q (rider_subset v h j k x r hj hk hr q hq) p hp he
     exact Or.inl (by rwa [← Prod.ext he hb])
-  · exact Or.inr (List.mem_filter.mpr ⟨hp, by simpa using! hm⟩)
+  · exact Or.inr (List.mem_filter.mpr ⟨hp, by simpa using hm⟩)
 
 theorem kept_outside (v : String → Nat) (h : Layout v) (j k x r : Nat)
     (hj0 : 2 ≤ j) (hj : j < v "W3a") (hk : k < v "W3b") :

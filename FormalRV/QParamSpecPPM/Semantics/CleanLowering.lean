@@ -4,10 +4,10 @@ import FormalRV.QParamPPM.MeasureResetCore
 /-!
 # Lowering up to junk on clean wires
 
-This module conditions the lowering relation on clean wires, because the unconditional relation fails for
-every real rotation gadget, whose result depends on its ancilla and record wires starting in `|0⟩`.
-`CleanOn` says a list of wires is clean, and `LowersUpToJunkOn` and `EncapsulatesGateOn` are the
-conditional forms of `LowersUpToJunk` and `EncapsulatesGate` (`lowersUpToJunk_toOn`,
+This module conditions the lowering relation on clean wires, because the unconditional relation
+fails for every real rotation gadget, whose result depends on its ancilla and record wires starting
+in `|0⟩`. `CleanOn` says a list of wires is clean, and `LowersUpToJunkOn` and `EncapsulatesGateOn`
+are the conditional forms of `LowersUpToJunk` and `EncapsulatesGate` (`lowersUpToJunk_toOn`,
 `encapsulatesGate_toOn`). It proves that fresh commands and resource-local junk preserve cleanliness
 (`cleanOn_c_eval_of_fresh`, `cleanOn_of_resourceLocal_proj`) and gives the sequence and fold rules
 (`encapsulatesGateOn_seq`, `encapsulatesGateOn_foldl`).

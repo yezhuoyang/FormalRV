@@ -11,7 +11,6 @@ and `stream_sound_call` for a call through its contract.
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 open scoped Matrix
@@ -67,7 +66,8 @@ inductive Rewrites (W : Wires d) (K : AtomK d) (ctx ctx' : Context) :
       (∀ r, List.Forall₂ (KRel W) (K ctx p r) (K ctx' p' r)) → Rewrites W K ctx ctx' p p'
 
 theorem Rewrites.window {W : Wires d} {K : AtomK d} {ctx ctx' : Context} {U U' : QParamPPMAST}
-    (h : Rewrites W K ctx ctx' U U') : AllAtoms (fun _ => True) U ∧ AllAtoms (fun _ => True) U' := by
+    (h : Rewrites W K ctx ctx' U U') :
+    AllAtoms (fun _ => True) U ∧ AllAtoms (fun _ => True) U' := by
   induction h with
   | nop => exact ⟨trivial, trivial⟩
   | app _ _ iha ihb => exact ⟨⟨iha.1, ihb.1⟩, ⟨iha.2, ihb.2⟩⟩
@@ -180,10 +180,10 @@ theorem same_ovr_iff {slot FS : CReg → Nat → Prop} (hs : ∀ reg i, slot reg
   · intro h reg i hf
     have := h reg i hf
     have hn : ¬ slot reg i := fun h' => hf (hs _ _ h')
-    simpa [ovr, hn] using! this
+    simpa [ovr, hn] using this
   · intro h reg i hf
     have hn : ¬ slot reg i := fun h' => hf (hs _ _ h')
-    simpa [ovr, hn] using! h reg i hf
+    simpa [ovr, hn] using h reg i hf
 
 /-- The atoms of a window that is oblivious to the slots: every atom is, and no `when` or `when !`
 reads one. -/
@@ -243,7 +243,8 @@ variable {d : Type*} [Fintype d] [DecidableEq d]
 
 /-- The branches of a state, with the records outside `FS` equal to `rec` kept and the others
 traced out (summed over). -/
-noncomputable def obs (FS : CReg → Nat → Prop) (res : Result (Density d)) (rec : Recs) : Density d :=
+noncomputable def obs (FS : CReg → Nat → Prop) (res : Result (Density d)) (rec : Recs) :
+    Density d :=
   match res with
   | .error _ => 0
   | .ok ss => (ss.map fun t => if Same FS t.records rec then t.quantum else 0).sum
@@ -333,13 +334,13 @@ theorem same_write_iff {FS : CReg → Nat → Prop} {reg : CReg} {i : Nat} (hFS 
   constructor
   · intro h reg' i' hn
     have : ¬ (reg' = reg ∧ i' = i) := fun ⟨h1, h2⟩ => hn (h1 ▸ h2 ▸ hFS)
-    simpa [writeRec, this] using! h reg' i' hn
+    simpa [writeRec, this] using h reg' i' hn
   · intro h reg' i' hn
     have : ¬ (reg' = reg ∧ i' = i) := fun ⟨h1, h2⟩ => hn (h1 ▸ h2 ▸ hFS)
-    simpa [writeRec, this] using! h reg' i' hn
+    simpa [writeRec, this] using h reg' i' hn
 
-@[simp] theorem kraus_measP (K : AtomK d) (ctx : Context) (ps : List PFactorS) (dst : CSite) (r : Recs) :
-    kraus K ctx (.measP ps dst) r = K ctx (.measP ps dst) r := rfl
+@[simp] theorem kraus_measP (K : AtomK d) (ctx : Context) (ps : List PFactorS) (dst : CSite)
+    (r : Recs) : kraus K ctx (.measP ps dst) r = K ctx (.measP ps dst) r := rfl
 
 @[simp] theorem kraus_frameP (K : AtomK d) (ctx : Context) (ps : List PFactorS) (r : Recs) :
     kraus K ctx (.frameP ps) r = K ctx (.frameP ps) r := rfl
@@ -354,10 +355,14 @@ theorem kraus_erase {W : Wires d} {K : AtomK d} {ctx : Context} {c h x0 x1 x2 : 
 theorem kraus_split {W : Wires d} {K : AtomK d} {ctx : Context} {c h x0 x1 x2 : GExpr}
     (hP : PairAtoms W K ctx c h x0 x1 x2) (r : Recs) :
     kraus K ctx (splitAst c h x0 x1) r
-      = [(writeRec (writeRec r .c (ctx.index x0) false) .c (ctx.index x1) false, W.splitK false false),
-         (writeRec (writeRec r .c (ctx.index x0) false) .c (ctx.index x1) true, W.splitK false true),
-         (writeRec (writeRec r .c (ctx.index x0) true) .c (ctx.index x1) false, W.splitK true false),
-         (writeRec (writeRec r .c (ctx.index x0) true) .c (ctx.index x1) true, W.splitK true true)] := by
+      = [(writeRec (writeRec r .c (ctx.index x0) false) .c (ctx.index x1) false,
+      W.splitK false false),
+         (writeRec (writeRec r .c (ctx.index x0) false) .c (ctx.index x1) true,
+         W.splitK false true),
+         (writeRec (writeRec r .c (ctx.index x0) true) .c (ctx.index x1) false,
+         W.splitK true false),
+         (writeRec (writeRec r .c (ctx.index x0) true) .c (ctx.index x1) true,
+         W.splitK true true)] := by
   simp [splitAst, kraus, hP.mx0, hP.zh, hP.mzz, hP.xh, measK, Wires.splitK, Wires.corr, mul_assoc]
 
 end Assembly
@@ -448,7 +453,7 @@ theorem stream_sound_core {W : Wires d} {K : AtomK d} {ctx : Context} {c h x0 x1
   have hsum : sand (W.splitK false false) ρ + (sand (W.splitK false true) ρ
       + (sand (W.splitK true false) ρ + sand (W.splitK true true) ρ))
       = ∑ b0 : Bool, ∑ b1 : Bool, sand (W.splitK b0 b1) ρ := by
-    simp [Fintype.sum_bool]
+    simp
     abel
   rw [hsum]
   have hrel := kraus_rel W K ctx ctx hrew r
@@ -498,12 +503,14 @@ def ZOnly (c : GExpr) (ps : List PFactorS) : Prop :=
 def Avoids (h : GExpr) (ps : List PFactorS) : Prop :=
   ∀ f ∈ ps, f.reg = .q → f.qubit ≠ h
 
-theorem isAtom_rewrite (c h : GExpr) (p : QParamPPMAST) (hp : IsAtom p) : IsAtom (rewrite c h p) := by
+theorem isAtom_rewrite (c h : GExpr) (p : QParamPPMAST) (hp : IsAtom p) :
+    IsAtom (rewrite c h p) := by
   cases p <;> first | exact hp.elim | simp [rewrite, IsAtom]
 
 /-- The Kraus map of the Pauli-product leaves: a measurement of `axis ps` records its outcome, a
 frame applies `axis ps`; every other atom is `other`.  A `meas q` measures `Z_q`. -/
-noncomputable def pauliK (axis : Context → List PFactorS → Matrix d d ℂ) (other : AtomK d) : AtomK d :=
+noncomputable def pauliK (axis : Context → List PFactorS → Matrix d d ℂ) (other : AtomK d) :
+    AtomK d :=
   fun ctx p r => match p with
     | .measP ps dst => measK (axis ctx ps) dst.reg (ctx.index dst.idx) r
     | .frameP ps => [(r, axis ctx ps)]
@@ -662,21 +669,21 @@ theorem leafWin_rewrites {W : Wires d} {axis : Context → List PFactorS → Mat
   | forRangeH v lo hi b _ => exact hU.elim
   | forRangeDown v hi b _ => exact hU.elim
   | gate g =>
-      refine Rewrites.atom ?_ ?_ hU.1 <;> first | trivial | exact isAtom_rewrite c h _ trivial
+      refine Rewrites.atom ?_ ?_ hU.1 <;> trivial
   | rot r =>
-      refine Rewrites.atom ?_ ?_ hU.1 <;> first | trivial | exact isAtom_rewrite c h _ trivial
+      refine Rewrites.atom ?_ ?_ hU.1 <;> trivial
   | call nm args m =>
-      refine Rewrites.atom ?_ ?_ hU.1 <;> first | trivial | exact isAtom_rewrite c h _ trivial
+      refine Rewrites.atom ?_ ?_ hU.1 <;> trivial
   | prepMagic sp dst =>
-      refine Rewrites.atom ?_ ?_ hU.1 <;> first | trivial | exact isAtom_rewrite c h _ trivial
+      refine Rewrites.atom ?_ ?_ hU.1 <;> trivial
   | ppmRot neg ps e m al ah cl cH =>
-      refine Rewrites.atom ?_ ?_ hU.1 <;> first | trivial | exact isAtom_rewrite c h _ trivial
+      refine Rewrites.atom ?_ ?_ hU.1 <;> trivial
   | frameC r =>
-      refine Rewrites.atom ?_ ?_ hU.1 <;> first | trivial | exact isAtom_rewrite c h _ trivial
+      refine Rewrites.atom ?_ ?_ hU.1 <;> trivial
   | parityC v n src q dst =>
-      refine Rewrites.atom ?_ ?_ hU.1 <;> first | trivial | exact isAtom_rewrite c h _ trivial
+      refine Rewrites.atom ?_ ?_ hU.1 <;> trivial
   | prepAutoCcz dst =>
-      refine Rewrites.atom ?_ ?_ hU.1 <;> first | trivial | exact isAtom_rewrite c h _ trivial
+      refine Rewrites.atom ?_ ?_ hU.1 <;> trivial
 
 theorem leafWin_obl {W : Wires d} {axis : Context → List PFactorS → Matrix d d ℂ}
     {other : AtomK d} {ctx : Context} {c h : GExpr}
@@ -729,7 +736,8 @@ theorem stream_sound {W : Wires d} {axis : Context → List PFactorS → Matrix 
         (.app (splitAst c h x0 x1) (.app (rewrite c h U) (eraseAst c h x2))) s) rec
       = W.reset (obs FS (evalBody (krausAlg (pauliK axis other)) (krausCall (pauliK axis other))
           ctx U s) rec) :=
-  stream_sound_core (hM.pairAtoms other x0 x1 x2) (leafWin_rewrites hM hU) hFS (leafWin_obl hU) s rec
+  stream_sound_core (hM.pairAtoms other x0 x1 x2) (leafWin_rewrites hM hU) hFS
+    (leafWin_obl hU) s rec
 
 /-- **`stream_sound_call`.**  The same for a gadget call, taken through its contract: the call
 `g(args) @ m` has Kraus branches that commute with the scratch pair (it reads `c` only as `Z`:
@@ -741,7 +749,8 @@ is `g(args) @ m` followed by the reset. -/
 theorem stream_sound_call {W : Wires d} {K : AtomK d} {ctx : Context} {c h x0 x1 x2 : GExpr}
     (hP : PairAtoms W K ctx c h x0 x1 x2) (name : String) (args args' : List GExpr)
     (m m' : MapExpr)
-    (hspec : ∀ r, List.Forall₂ (KRel W) (K ctx (.call name args m) r) (K ctx (.call name args' m') r))
+    (hspec : ∀ r, List.Forall₂ (KRel W) (K ctx (.call name args m) r)
+    (K ctx (.call name args' m') r))
     (hobl : Oblivious (slotOf ctx x0 x1 x2) (K ctx (.call name args' m')))
     {FS : CReg → Nat → Prop} (hFS : ∀ reg i, slotOf ctx x0 x1 x2 reg i → FS reg i)
     (s : State (Density d)) (rec : Recs) :

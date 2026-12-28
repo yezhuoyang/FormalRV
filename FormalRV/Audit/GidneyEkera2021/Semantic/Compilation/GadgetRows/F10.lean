@@ -3,13 +3,12 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.GadgetRows.Defs
 /-!
 # GE2021 gadget rows: zero synthesis requests outside the readout
 
-This module proves the kernel fact `f_zero`: under the pass option `compileKW false .autoOpen`, every row
-of `quietRows geRows` requests a zero synthesis budget from the gadgets in `quietGadgets`. The check
-runs by `qppm_kernel_rfl`.
+This module proves the kernel fact `f_zero`: under the pass option `compileKW false .autoOpen`,
+every row of `quietRows geRows` requests a zero synthesis budget from the gadgets in `quietGadgets`.
+The check runs by `qppm_kernel_rfl`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.GadgetRows
 

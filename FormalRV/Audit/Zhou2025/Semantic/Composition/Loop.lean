@@ -12,7 +12,6 @@ with the rows' actions.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Zhou2025.Driver
 
@@ -34,7 +33,7 @@ theorem stage_var (env0 : VarEnv) (aenv : ArrEnv) (v : String → Nat)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env0 aenv = v name) (k i : Nat)
     (s : String) (hs : s ≠ "dim") (hm : s ≠ "m") (hi : s ≠ "i") :
     (GExpr.var s).eval (("i", i) :: winEnv env0 k) aenv = v s := by
-  have hb : ("i" == s) = false := by simpa using! Ne.symm hi
+  have hb : ("i" == s) = false := by simpa using Ne.symm hi
   have h1 : (GExpr.var s).eval (("i", i) :: winEnv env0 k) aenv =
       (GExpr.var s).eval (winEnv env0 k) aenv := by
     simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?, hb]
@@ -73,7 +72,8 @@ theorem loopCom_eq (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (v : String → N
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env0 aenv = v name) (nM c0 : Nat)
     (Mf : Nat → BaseCom dim) :
     zLoopCom dim nM (v "expWire") aenv env0 c0 Mf =
-      qpeLoop dim (v "expWire") (c0 + v "readBase") (v "nA") (v "wExp") (v "nA" + v "ehL") Mf nM := by
+      qpeLoop dim (v "expWire") (c0 + v "readBase") (v "nA") (v "wExp") (v "nA" + v "ehL") Mf
+      nM := by
   unfold zLoopCom qpeLoop
   congr 1
   funext acc k
@@ -101,7 +101,7 @@ theorem prefix_word {G cm P N pb wb xw wE ctrl R0 nE : Nat} (T : Nat → Nat) (w
   intro q
   rw [rwU4, rtw_bit, zhWord_bit, hx]
   simp only [Nat.zero_testBit]
-  split_ifs <;> first | rfl | omega | (simp; omega) | simp
+  split_ifs <;> first | rfl | omega | (simp; omega)
 
 /-- **The prefix**: the two runway preparations and the control flip leave the branch family
 before any window, one branch with no read bit. -/
@@ -239,8 +239,10 @@ theorem zh_chain {dim : Nat} (T : Nat → Nat) {bits G cm N pb wb ob add az xw w
       simp only [mulOut]
       rw [zhWord_mult T rfl hpw hwo hoz hzx hxc (by omega) (by omega) _ b1 b2 a r ha', hp,
         qpeRegs_succ T P G (G + cm) cm N wE wM nW tSize k x a hx2 ha'])
-    _ (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _
-      (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ (Matrix.posSemidef_self_mul_conjTranspose _))))
+    _ (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _
+      (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _
+      (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _
+      (Matrix.posSemidef_self_mul_conjTranspose _))))
     (by rw [forgetRest_nil]; exact h0) nM le_rfl
   rw [show qpePos wE nE nM = nE by unfold qpePos; omega, List.append_nil] at hloop
   rw [c_eval_qpeLoop]

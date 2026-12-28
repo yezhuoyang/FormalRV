@@ -10,14 +10,13 @@ import FormalRV.QParamSpec.Hoare.SourceRows
 
 This module proves the coherent `lookupPP` source row from its callees' parsed rows (`source_row`,
 `block`). The product preparation is the parsed `powerProduct` row at the lookup's values
-(`prodContext`), the table is the gadget's own CX loop (`table_channel`), and the release is the parsed
-`powerProductRelease` row, whose records the lookup's `ensures` forgets (`row_channel`). No callee body
-is read. `parsed_call_contract` applies the row to actual parsed calls at arbitrary evaluated arguments.
+(`prodContext`), the table is the gadget's own CX loop (`table_channel`), and the release is the
+parsed `powerProductRelease` row, whose records the lookup's `ensures` forgets (`row_channel`). No
+callee body is read. `parsed_call_contract` applies the row to actual parsed calls at arbitrary
+evaluated arguments.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLookupContract
 

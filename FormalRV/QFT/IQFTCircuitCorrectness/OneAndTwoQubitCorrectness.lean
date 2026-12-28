@@ -266,7 +266,7 @@ theorem IQFT_matrix_two_on_basis_one :
     simp [Matrix.mul_apply, IQFT_matrix, FormalRV.Framework.basis_vector,
           Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_four]
   all_goals ring_nf
-  all_goals (rw [Complex.exp_neg, Complex.exp_pi_mul_I]; norm_num)
+  (rw [Complex.exp_neg, Complex.exp_pi_mul_I]; norm_num)
 
 /-- **`IQFT_matrix 2` on `|2⟩`**: phases are `1, e^(-iπ), e^(-i2π),
 e^(-i3π)` which collapse to `1, -1, 1, -1`. -/
@@ -284,7 +284,7 @@ theorem IQFT_matrix_two_on_basis_two :
     simp [Matrix.mul_apply, IQFT_matrix, FormalRV.Framework.basis_vector,
           Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_four]
   all_goals ring_nf
-  all_goals (rw [Complex.exp_neg, Complex.exp_pi_mul_I]; norm_num)
+  (rw [Complex.exp_neg, Complex.exp_pi_mul_I]; norm_num)
 
 /-- **`IQFT_matrix 2` on `|3⟩`**: phases form the conjugate
 `{1, -i, -1, i}` of the `|1⟩` column. -/

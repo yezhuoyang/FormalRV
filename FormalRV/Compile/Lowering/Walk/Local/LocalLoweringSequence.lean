@@ -3,10 +3,10 @@ import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringSound
 /-!
 # Source derivation of local sequence lowering
 
-Successful local lowering constructs a source derivation and its final invariant, returned as a `Receipt` by
-`single_correct` and `lower_correct`. The induction threads the actual generated state through arbitrary
-sequence nesting. It requires the entry invariant and local code and operand conditions, but no supplied
-histories or intermediate cursors.
+Successful local lowering constructs a source derivation and its final invariant, returned as a
+`Receipt` by `single_correct` and `lower_correct`. The induction threads the actual generated state
+through arbitrary sequence nesting. It requires the entry invariant and local code and operand
+conditions, but no supplied histories or intermediate cursors.
 -/
 
 namespace FormalRV.Compile.LocalLowering
@@ -37,7 +37,7 @@ def single_correct (cfg : Config) (env : Environment) (ctx : Instrument.Context)
   | error error => simp [ho, Except.bind, Bind.bind] at accepted
   | ok op =>
       have eq : result = ⟨next cfg state op, [⟨state, op⟩]⟩ := by
-        simpa [ho, Except.bind, Bind.bind, Except.pure, Pure.pure] using! accepted.symm
+        simpa [ho, Except.bind, Bind.bind, Except.pure, Pure.pure] using accepted.symm
       subst result
       refine ⟨before.map (update cfg env state op),
         leaf_derivation cfg env ctx gadgets fuel state program op positive rounds ho
@@ -69,7 +69,7 @@ noncomputable def lower_correct (cfg : Config) (env : Environment) (ctx : Instru
         | ok right =>
             have eq : result = ⟨right.after, left.items ++ right.items⟩ := by
               simpa [lower, hl, hr, Except.bind, Bind.bind, Except.pure, Pure.pure]
-                using! accepted.symm
+                using accepted.symm
             subst result
             have leftConditions : left.Conditions cfg env decls := by
               intro item member
@@ -81,11 +81,11 @@ noncomputable def lower_correct (cfg : Config) (env : Environment) (ctx : Instru
             let rightReceipt := secondIH left.after leftReceipt.after right hr rightConditions
               leftReceipt.invariant
             refine ⟨rightReceipt.after, ?_, rightReceipt.invariant⟩
-            simpa only [Result.actions, List.map_append] using!
+            simpa only [Result.actions, List.map_append] using
               SourceComposition.Derivation.seq leftReceipt.derivation rightReceipt.derivation
   all_goals
     exact single_correct cfg env ctx decls gadgets fuel state _ before result positive rounds
-      (by simpa only [lower] using! accepted) conditions valid
+      (by simpa only [lower] using accepted) conditions valid
 
 #verify_clean single_correct
 #verify_clean lower_correct

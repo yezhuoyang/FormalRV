@@ -4,14 +4,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Body.OnePrimeRel2
 /-!
 # Fourth call of the framed `gOnePrime` body on its master family
 
-This module runs the framed `gOnePrime` body's fourth call on its master family (`run4`): on every branch of
-the third loop's records the accumulator word moves to the loop's accumulator of the residue, `A4`.
+This module runs the framed `gOnePrime` body's fourth call on its master family (`run4`): on every
+branch of the third loop's records the accumulator word moves to the loop's accumulator of the
+residue, `A4`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -35,8 +33,8 @@ noncomputable def A4 (TB : Tables) (v : String → Nat) (r a : Nat) : Nat :=
   accumulator TB (w4v v) (0, r, a) (v "W4")
 
 section runB
-variable (TB : Tables) (v : String → Nat) (h : OPGeo v) (F : Nat) (aenv : ArrEnv) (tb : Nat → Nat) (md : Nat)
-  (cc4 : Ctx) (hv4 : ∀ s, cc4.lookupVar s = (w4v v s : ℂ))
+variable (TB : Tables) (v : String → Nat) (h : OPGeo v) (F : Nat) (aenv : ArrEnv) (tb : Nat → Nat)
+    (md : Nat) (cc4 : Ctx) (hv4 : ∀ s, cc4.lookupVar s = (w4v v s : ℂ))
   (ht4 : ∀ n, cc4.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
   (hb4 : ∀ n, cc4.lookupArr "Tbar" n = (tb n : ℂ)) (hT4 : TB.At cc4)
   (hr4 : ∀ α, SProp'.holds gDefs (HoareLoop4StepCells.fuel F (w4v v)) (ampC cc4 α)
@@ -64,7 +62,8 @@ theorem B3_spect4 (x : Nat) (hx : (v "cb" ≤ x ∧ x < cb4 v) ∨ x ∈ givenW 
     · have := l4_wtop v (w4v v) _ h R4 x hx; omega
   unfold Spect4 onRail
   rw [R4.acc, R4.f, R4.res, R4.addr, R4.pp, R4.cb, R4.band]
-  have hstep : stepSize (w4v v) ≤ HoareUnloop3RecordSource.fourthWidth v := R4.band ▸ Nat.le_mul_of_pos_left _ R4.W4pos
+  have hstep : stepSize (w4v v) ≤ HoareUnloop3RecordSource.fourthWidth v :=
+    R4.band ▸ Nat.le_mul_of_pos_left _ R4.W4pos
   omega
 
 include h R4 hv4 ht4 hb4 hT4 hr4 hres hS4 hpy in
@@ -105,10 +104,10 @@ theorem run4 (hi : v "i" < v "P") (hrd : v "resBase" + 1 + 3 * (v "ell" + 1) ≤
         Finset.mem_range.mpr (hS4 x hx).1⟩, fun q hq ↦ ?_⟩
       have e := l4_lab v (w4v v) _ h R4 x.1 x.2.1 (E2 v aenv md dA x.2.1) x.2.2
         (py3 TB v aenv md dA x.2.1) M x.2.2 (hpy _) q (by rw [← R4.dim]; exact hq)
-      unfold words4 at e
       rw [canon4_res v (w4v v) _ h R4 x.1 x.2.1 _ x.2.2 _ M (hpy _)] at e
       exact e)
-  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I4 hWd (fun _ _ _ _ ↦ rfl) (fun M _ x hx q hq ↦ ?_)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I4 hWd (fun _ _ _ _ ↦ rfl)
+    (fun M _ x hx q hq ↦ ?_)
   show lab0 (w4v v) (zr (w4v v) _) (accumulator TB (w4v v) (_, words4 (w4v v) _) (w4v v "W4"))
     (words4 (w4v v) _).1 q = _
   rw [hacc x hx M, accumulator_z TB (w4v v) _ 0]

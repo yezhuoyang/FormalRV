@@ -4,13 +4,14 @@ import FormalRV.Compile.Admission.QecRecursiveScope
 /-!
 # Resource checks for the native call arm
 
-This module checks resources for the actual native call arm. Numeric hidden arguments must be the caller's
-entry cursors (`hiddenCheck`, `hidden_values`), and cursor advances use simultaneous substitution of the
-selected callee's widths (`finish`, `demand`, `cursor_values`, `widthsCheck`). Ordinary summaries are linked
-to their checked root body, and self-call widths to the checked recursive layout report carried by that finite
-self-call summary (`summaryCheck`, `summary_recursive_scope`); `reached_demand` gives the full instantiated
-reservation at every reached recursive call. `localCheck`, `check` and `checkFile` are the gate. It does not
-prove recursive source admission, port and record export resolution, or global allocation freshness.
+This module checks resources for the actual native call arm. Numeric hidden arguments must be the
+caller's entry cursors (`hiddenCheck`, `hidden_values`), and cursor advances use simultaneous
+substitution of the selected callee's widths (`finish`, `demand`, `cursor_values`, `widthsCheck`).
+Ordinary summaries are linked to their checked root body, and self-call widths to the checked
+recursive layout report carried by that finite self-call summary (`summaryCheck`,
+`summary_recursive_scope`); `reached_demand` gives the full instantiated reservation at every
+reached recursive call. `localCheck`, `check` and `checkFile` are the gate. It does not prove
+recursive source admission, port and record export resolution, or global allocation freshness.
 -/
 
 namespace FormalRV.Compile.NativePlanCalls
@@ -120,7 +121,7 @@ theorem summary_recursive_scope
         (RecursiveResourceCheck.checkLayout
           ⟨report, coordinates root.step.after.resources⟩).isSome &&
         QecRecursiveScope.check c.name rank false root.step.target) = true from
-      by simpa only [Option.any_eq_true, and_assoc] using! accepted.2)
+      by simpa only [Option.any_eq_true, and_assoc] using accepted.2)
   exact (Bool.and_eq_true_iff.mp checked).2
 
 /-- At every reached recursive call, the conditional reservation is the full instantiated

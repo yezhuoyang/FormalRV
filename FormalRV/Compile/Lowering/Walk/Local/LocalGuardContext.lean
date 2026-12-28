@@ -4,9 +4,9 @@ import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringGrowth
 /-!
 # Compiler context at a retained guard's exit
 
-This module constructs the compiler context at a retained guard's exit (`closeGuard`). Only the new export
-prefix is uncertain (`close_ports`, `close_records`); allocation cursors advance equally on both outcomes
-(`Invariant.close_taken`, `Invariant.close_skipped`).
+This module constructs the compiler context at a retained guard's exit (`closeGuard`). Only the new
+export prefix is uncertain (`close_ports`, `close_records`); allocation cursors advance equally on
+both outcomes (`Invariant.close_taken`, `Invariant.close_skipped`).
 -/
 
 namespace FormalRV.Compile.LocalLowering
@@ -39,9 +39,9 @@ theorem Invariant.close_taken (valid : Invariant cfg env ctx result.after cursor
   refine { valid with bindings := ⟨⟨valid.bindings.scope.scalars, valid.bindings.scope.arrays,
     valid.bindings.scope.placement, ?_⟩, ?_, valid.bindings.reserved⟩ }
   · rw [close_ports portShape]
-    exact GuardExports.ports_taken (by simpa only [portShape] using! valid.bindings.scope.ports)
+    exact GuardExports.ports_taken (by simpa only [portShape] using valid.bindings.scope.ports)
   · rw [close_records recordShape]
-    exact GuardExports.records_taken (by simpa only [recordShape] using! valid.bindings.records)
+    exact GuardExports.records_taken (by simpa only [recordShape] using valid.bindings.records)
 
 theorem Invariant.close_skipped (valid : Invariant cfg env ctx before cursor)
     (extension : Growth env before result)

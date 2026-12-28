@@ -91,7 +91,8 @@ def modAddAt (j a : IdxExpr) : QecProgS :=
 def modMulAt (j : IdxExpr) : QecProgS :=
   .forRange "a" (.lit 0) (.var "A") (modAddAt j (.var "a"))
 
-/-- **The modular exponentiation** — `R` controlled multiplications, each on its own exponent bit. -/
+/-- **The modular exponentiation** — `R` controlled multiplications, each on its own exponent
+bit. -/
 def modExpI : QecProgS :=
   .forRange "j" (.lit 0) Rreg (modMulAt (.var "j"))
 
@@ -146,13 +147,13 @@ The negative controls the old object fails.  Each is stated at arbitrary paramet
 about the program text and not a numeral check. -/
 
 /-- **The exponent index reaches a wire.**  Two different modexp trips touch two different
-exponent qubits — so the `R` controlled multiplications are on distinct controls, which is what makes
-them a modular exponentiation rather than the same operation repeated.
+exponent qubits — so the `R` controlled multiplications are on distinct controls, which is what
+makes them a modular exponentiation rather than the same operation repeated.
 
 `ShorD25`'s program fails this: §4 proves its Toffoli does not mention `j` at all. -/
 theorem exponent_index_reaches_the_wire (j₁ j₂ : Nat) (h : j₁ ≠ j₂) (env : String → Nat) :
     (xw (.lit j₁)).eval env ≠ (xw (.lit j₂)).eval env := by
-  simpa [xw, nexpr_eval] using! h
+  simpa [xw, nexpr_eval] using h
 
 /-- **The adder index reaches a wire.** -/
 theorem adder_index_reaches_the_wire (t₁ t₂ : Nat) (h : t₁ ≠ t₂) (env : String → Nat) :
@@ -221,8 +222,8 @@ theorem rotWeight_eval (env : String → Nat) (e : IdxExpr) :
     (rotWeight e).eval env = rotWeightN (e.eval env) := rfl
 
 /-- **The weight never under-reports.**  At every depth, our per-rotation seam charge is at least
-the repository's proved one — so the ladder's total is an over-approximation, never an underestimate.
-The one direction a resource model may not err in. -/
+the repository's proved one — so the ladder's total is an over-approximation, never an
+underestimate. The one direction a resource model may not err in. -/
 theorem rotWeight_dominates : ∀ e : Nat, rotMergesRef e ≤ rotWeightN e
   | 0 => by decide
   | 1 => by decide
@@ -254,9 +255,11 @@ appear in it. -/
 substituting two different values for `j` leaves every evaluated wire identical.  All `R` controlled
 multiplications really are the same operation on the same qubits. -/
 theorem old_toffoli_wires_ignore_j (env : String → Nat) (j₁ j₂ : Nat) :
-    ((IdxExpr.var "t").eval (Symbolic.Env.update env "j" j₁), (IdxExpr.var "a").eval (Symbolic.Env.update env "j" j₁),
+    ((IdxExpr.var "t").eval (Symbolic.Env.update env "j" j₁),
+    (IdxExpr.var "a").eval (Symbolic.Env.update env "j" j₁),
       (IdxExpr.var "M").eval (Symbolic.Env.update env "j" j₁))
-      = ((IdxExpr.var "t").eval (Symbolic.Env.update env "j" j₂), (IdxExpr.var "a").eval (Symbolic.Env.update env "j" j₂),
+      = ((IdxExpr.var "t").eval (Symbolic.Env.update env "j" j₂),
+      (IdxExpr.var "a").eval (Symbolic.Env.update env "j" j₂),
          (IdxExpr.var "M").eval (Symbolic.Env.update env "j" j₂)) := by
   simp [nexpr_eval, Symbolic.Env.update]
 
@@ -264,8 +267,9 @@ theorem old_toffoli_wires_ignore_j (env : String → Nat) (j₁ j₂ : Nat) :
 different modexp trips genuinely act on different qubits.  Stated beside the previous theorem so the
 difference is attributable to the indexing and not to how the wires are read. -/
 theorem indexed_toffoli_wires_read_j (env : String → Nat) (j₁ j₂ : Nat) (h : j₁ ≠ j₂) :
-    (xw (.var "j")).eval (Symbolic.Env.update env "j" j₁) ≠ (xw (.var "j")).eval (Symbolic.Env.update env "j" j₂) := by
-  simpa [xw, nexpr_eval, Symbolic.Env.update] using! h
+    (xw (.var "j")).eval (Symbolic.Env.update env "j" j₁) ≠
+    (xw (.var "j")).eval (Symbolic.Env.update env "j" j₂) := by
+  simpa [xw, nexpr_eval, Symbolic.Env.update] using h
 
 /-- **And its magic patches alias data patches.**  Under `ShorD25.shorEnv`, which binds only
 `R`, `A`, `T`, the free name `M` evaluates to `0`, so the three magic patches are `0, 1, 2` — the
@@ -286,8 +290,8 @@ theorem indexed_magic_is_not_zero (R N A T : Nat) (hR : 0 < R) :
 /-! ## §5. The cost shape is unchanged.
 
 **And the IQFT column is still wrong, in this program too.**  `rotationAt` emits one `magicT` per
-`(i,k)` pair regardless of the rotation's depth, because `QecStmtS` carries no angle.  The repo's own
-proved column disagrees: `Parametric.IQFTSeamsClosed.two_seams_exactIQFT` gives
+`(i,k)` pair regardless of the rotation's depth, because `QecStmtS` carries no angle.  The repo's
+own proved column disagrees: `Parametric.IQFTSeamsClosed.two_seams_exactIQFT` gives
 `m·(2m² + 3m + 7)` seams for the exact ladder — cubic — against the quadratic `R² − R` this shape
 yields, a factor of ~2000 at `R = 2048`.  Indexing the wires does not fix that; a depth-indexed
 rotation cost does.  Recorded here so the seam figure is not quoted as if it were settled.

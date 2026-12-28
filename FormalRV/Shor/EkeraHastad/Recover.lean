@@ -115,7 +115,8 @@ theorem eh_shortvec_le (ℓ m d r₀ : ℕ) (hℓm : 1 ≤ ℓ + m) (hr : r₀ �
         simp only [Int.natAbs_natCast] at this
         exact_mod_cast this
     calc (bad.card : ℝ) ≤ (∑ a ∈ Finset.range r₀, ((Finset.range M).filter
-          (fun j : ℕ ↦ 0 < a ∧ |cresid ((a : ℤ) * (j : ℤ)) (2 ^ (ℓ + m))| < (r₀ : ℤ))).card : ℕ) := by
+          (fun j : ℕ ↦ 0 < a ∧ |cresid ((a : ℤ) * (j : ℤ)) (2 ^ (ℓ + m))| < (r₀ : ℤ))).card :
+          ℕ) := by
           exact_mod_cast h1.trans h2
       _ ≤ _ := by push_cast; exact Finset.sum_le_sum h3
   have hsumA : ∑ a ∈ Finset.range r₀, (2 * (r₀ : ℝ) + a) ≤ 5 / 2 * (r₀ : ℝ) ^ 2 := by

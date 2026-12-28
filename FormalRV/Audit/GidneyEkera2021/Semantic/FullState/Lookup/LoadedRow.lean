@@ -8,19 +8,18 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.LoadedRow
 /-!
 # The parsed row words of `gLaRwAtLoaded`
 
-This module states the words of the parsed `gLaRwAtLoaded` row and their values: the `zoneStride` and
-`zoneBase` defines (`new_zoneStride_lookup`, `ZoneBaseDefs`), the defines the loaded words read
-(`lwBuild`, with `lw_ev` showing that a closed word reads the same in any table that agrees on them), and
-the cleared, input and output words (`lwClrE`, `lwPreE`, `lwHI`) with their `_value` lemmas. The generic
-words cover CainXu2026's source, which reaches the zone through `zoneBase`, as well as GE2021's single
-zone at `addrZone` (`lwBinds`).
+This module states the words of the parsed `gLaRwAtLoaded` row and their values: the `zoneStride`
+and `zoneBase` defines (`new_zoneStride_lookup`, `ZoneBaseDefs`), the defines the loaded words read
+(`lwBuild`, with `lw_ev` showing that a closed word reads the same in any table that agrees on
+them), and the cleared, input and output words (`lwClrE`, `lwPreE`, `lwHI`) with their `_value`
+lemmas. The generic words cover CainXu2026's source, which reaches the zone through `zoneBase`, as
+well as GE2021's single zone at `addrZone` (`lwBinds`).
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.LoadedRow`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gLaRwAtLoaded`: the parsed row, the parsed call and its action -/
 

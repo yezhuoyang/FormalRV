@@ -5,17 +5,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Output
 # Parsed `gLoop3` parent: shape, lowering and inputs
 
 This module pins the candidate's parsed `gLoop3` parent (`parent_row`, `source_shape`: the copy, the
-lookup, the uncopy, the outer range and the final readout) and lowers it piece by piece (`copy_lower`,
-`lookup_lower`, `final_lower`) and as a whole (`lower`, to the command `command`); `withInputs` and
-`input_values` bind the prime index and the input. The complete parsed `gLoop3` pre/post contract,
-composing initialization, both nested ranges, swaps and readouts through the canonical Hoare rules, is
-not proved here; as a basis-support contract it would not claim coherence across different exponent
-binders.
+lookup, the uncopy, the outer range and the final readout) and lowers it piece by piece
+(`copy_lower`, `lookup_lower`, `final_lower`) and as a whole (`lower`, to the command `command`);
+`withInputs` and `input_values` bind the prime index and the input. The complete parsed `gLoop3`
+pre/post contract, composing initialization, both nested ranges, swaps and readouts through the
+canonical Hoare rules, is not proved here; as a basis-support contract it would not claim coherence
+across different exponent binders.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2ParentContract
 
@@ -116,7 +114,7 @@ theorem input_values (c : Ctx) (v : String → Nat)
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withInputs]
   by_cases hx : s = "dlog"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withInputs]
-  simpa [Ctx.withVar, Ctx.lookupVar, withInputs, hi, hx, Ne.symm hi, Ne.symm hx] using! hv s
+  simpa [Ctx.withVar, Ctx.lookupVar, withInputs, hi, hx, Ne.symm hi, Ne.symm hx] using hv s
 
 
 #verify_clean parent_row

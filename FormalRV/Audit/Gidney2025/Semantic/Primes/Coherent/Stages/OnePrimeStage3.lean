@@ -4,17 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Labels.OnePrimeLab3
 /-!
 # Spectator locality of the third loop's labels
 
-This module prepares the third loop as a branching stage of the branch invariant. Its member labels are
-spectator-local off its record span, saved band, workspace and dlog rail (`Spect3`; `lab0_spect3`,
-`outLab_spect3`); its given records are written on that region (`L3Geo`, `given_not_spect`); and the row's
-`ensures` names the spectator wires and the given records (`outWires_of_spect`, `given_outWires`). The
-branching stage itself is `l3_stage` in `OnePrimeStage3b`.
+This module prepares the third loop as a branching stage of the branch invariant. Its member labels
+are spectator-local off its record span, saved band, workspace and dlog rail (`Spect3`;
+`lab0_spect3`, `outLab_spect3`); its given records are written on that region (`L3Geo`,
+`given_not_spect`); and the row's `ensures` names the spectator wires and the given records
+(`outWires_of_spect`, `given_outWires`). The branching stage itself is `l3_stage` in
+`OnePrimeStage3b`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -61,7 +59,8 @@ variable (w : String → Nat)
 theorem lab0_spect3 (z d q : Nat) (hq : Spect3 w q) : lab0 w z d q = z.testBit q := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hq
   unfold endN at h2
-  rw [lab0_ite, ite_eq_right h3, ite_eq_right (by omega), ite_eq_right h4, ite_eq_right h5, ite_eq_right h6, ite_eq_right h7,
+  rw [lab0_ite, ite_eq_right h3, ite_eq_right (by omega), ite_eq_right h4, ite_eq_right h5,
+    ite_eq_right h6, ite_eq_right h7,
     ite_eq_right h8, ite_eq_left ⟨Nat.zero_le _, by omega⟩, Nat.sub_zero]
 
 theorem lab0_reg3 (z z' d q : Nat) (hq : ¬ Spect3 w q) : lab0 w z d q = lab0 w z' d q := by
@@ -119,7 +118,8 @@ theorem outWires_of_spect (q : Nat) (hq : Spect3 w q) : q ∈ outWires w := by
   simp only [List.mem_append]
   rcases h2 with h2 | h2
   · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl
-      (Or.inl ((FormalRV.QParamSpec.BasisRail.mem_stride1 _ _ _).mpr ⟨Nat.zero_le _, by omega⟩)))))))))))
+      (Or.inl ((FormalRV.QParamSpec.BasisRail.mem_stride1 _ _ _).mpr
+      ⟨Nat.zero_le _, by omega⟩)))))))))))
   · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl
       (Or.inr ((FormalRV.QParamSpec.BasisRail.mem_stride1 _ _ _).mpr ⟨h2, by omega⟩)))))))))))
 

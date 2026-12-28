@@ -8,8 +8,8 @@ import FormalRV.QParamPPM.T.TRecordAllocation
 This module assembles the production CX certificate from its three exact quarter leaves, keeping the
 symbolic allocation cursor and its classical name map. It defines the layout (`stage`, `ancilla`,
 `record`, `pool`, `privateWires`), the side condition `Valid` (`valid_of_regions`) and the composite
-`command` and `junk`, and proves `allocated`, the leaf lemmas `leaf_certificate`, `leaf_commutes` and
-`leaf_preserves`, `capsule` and `closed`. `nonvacuous` exhibits a concrete valid placement.
+`command` and `junk`, and proves `allocated`, the leaf lemmas `leaf_certificate`, `leaf_commutes`
+and `leaf_preserves`, `capsule` and `closed`. `nonvacuous` exhibits a concrete valid placement.
 -/
 
 set_option autoImplicit false
@@ -72,10 +72,12 @@ theorem record_value (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrE
 expressions remain symbolic; this lemma evaluates them only at the arbitrary input environment. -/
 theorem valid_of_regions (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEnv)
     (dim : Nat) (site c t : GExpr)
-    (hC : cfg.dataOff.eval env aenv + c.eval env aenv < cfg.ancBase.eval env aenv + site.eval env aenv)
-    (hT : cfg.dataOff.eval env aenv + t.eval env aenv < cfg.ancBase.eval env aenv + site.eval env aenv)
-    (hct : c.eval env aenv ≠ t.eval env aenv)
-    (hAR : cfg.ancBase.eval env aenv + site.eval env aenv + 3 ≤ cfg.mBase.eval env aenv + st.base.eval env aenv)
+    (hC : cfg.dataOff.eval env aenv + c.eval env aenv < cfg.ancBase.eval env aenv +
+    site.eval env aenv)
+    (hT : cfg.dataOff.eval env aenv + t.eval env aenv < cfg.ancBase.eval env aenv +
+    site.eval env aenv) (hct : c.eval env aenv ≠ t.eval env aenv)
+    (hAR : cfg.ancBase.eval env aenv + site.eval env aenv + 3 ≤ cfg.mBase.eval env aenv +
+    st.base.eval env aenv)
     (hRM : cfg.mBase.eval env aenv + st.base.eval env aenv + 9 ≤ cfg.measAnc.eval env aenv)
     (hM : cfg.measAnc.eval env aenv < dim) : Valid cfg st env aenv dim site c t := by
   refine ⟨by omega, by omega, hct, ?_, ?_, ?_, ?_⟩
@@ -168,7 +170,7 @@ theorem leaf_certificate (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : 
       w ∉ r.axis.map (fun f ↦ cfg.dataOff.eval env aenv + f.qubit.eval env aenv) := by
     intro w hw
     apply h.axis_separate k hk r.axis hP w
-    simpa only [privateWires, List.mem_cons, List.not_mem_nil, or_false, or_left_comm] using! hw
+    simpa only [privateWires, List.mem_cons, List.not_mem_nil, or_false, or_left_comm] using hw
   have hh := GenericQuarterCapsule.quarter cfg (stage cfg st k) aenv dim env
     (.add site (.lit k)) r he (axis_data c t _ hP)
     (axis_valid dim env aenv _ c t h.control_lt h.target_lt h.distinct _ hP).1
@@ -178,8 +180,10 @@ theorem leaf_certificate (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : 
 theorem leaf_commutes (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEnv)
     (dim : Nat) (site c t : GExpr) (h : Valid cfg st env aenv dim site c t)
     (k : Nat) (hk : k < 3) (r : RotSym) (hP : Axis c t r.axis) (ρ : DensityMat dim) :
-    idealRotations dim env aenv (cfg.dataOff.eval env aenv) [r] (leafJunk cfg st env aenv dim site k ρ) =
-      leafJunk cfg st env aenv dim site k (idealRotations dim env aenv (cfg.dataOff.eval env aenv) [r] ρ) := by
+    idealRotations dim env aenv (cfg.dataOff.eval env aenv) [r]
+    (leafJunk cfg st env aenv dim site k ρ) =
+      leafJunk cfg st env aenv dim site k
+      (idealRotations dim env aenv (cfg.dataOff.eval env aenv) [r] ρ) := by
   apply ideal_commutes_junk aenv dim env cfg.ancBase cfg.dataOff r (axis_data c t _ hP)
     (axis_valid dim env aenv _ c t h.control_lt h.target_lt h.distinct _ hP).1
     (axis_valid dim env aenv _ c t h.control_lt h.target_lt h.distinct _ hP).2
@@ -200,7 +204,7 @@ theorem leaf_preserves (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : Ar
     (h.resources i hi).r0_lt ?_ ?_ ρ hρ hV
   · intro w hw
     refine ⟨h.pool_bounds j hj w hw, ?_⟩
-    simpa only [privateWires, List.mem_cons, List.not_mem_nil, or_false, not_or] using!
+    simpa only [privateWires, List.mem_cons, List.not_mem_nil, or_false, not_or] using
       h.future i hi j hj hij w hw
   · intro w hw
     apply h.axis_separate j hj r.axis hP w
@@ -261,8 +265,10 @@ theorem closed (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEnv)
         (cfg.dataOff.eval env aenv + t.eval env aenv))) (junk cfg st env aenv dim site) 0 := by
   have hs : RunDictionary.Certificate dim env aenv (cfg.dataOff.eval env aenv) (.CX c t)
       (cxRotsSym c t) [(c,t)] (Com.embedU (BaseUCom.CNOT
-        (cfg.dataOff.eval env aenv + c.eval env aenv) (cfg.dataOff.eval env aenv + t.eval env aenv))) :=
-    .leaf _ _ _ rfl rfl (GateDictionary.ideal_cx dim env aenv _ c t h.control_lt h.target_lt h.distinct)
+        (cfg.dataOff.eval env aenv + c.eval env aenv)
+        (cfg.dataOff.eval env aenv + t.eval env aenv))) :=
+    .leaf _ _ _ rfl rfl (GateDictionary.ideal_cx dim env aenv _ c t h.control_lt h.target_lt
+      h.distinct)
   have hf : PendingCertificate.Flush dim env aenv (cfg.dataOff.eval env aenv)
       ⟨cxRotsSym c t, [(c,t)], site⟩ (clean cfg st env aenv)
       (command cfg st env aenv dim site c t) (junk cfg st env aenv dim site) 0 := by
@@ -276,7 +282,7 @@ theorem closed (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEnv)
       · exact Or.inl rfl
       · exact Or.inr (Or.inl rfl)
       · exact Or.inr (Or.inr rfl)
-  simpa only [PendingRun.flush, PendingRun.flushAt, merge_cx, axisBlock] using!
+  simpa only [PendingRun.flush, PendingRun.flushAt, merge_cx, axisBlock] using
     PendingCertificate.Certificate.run_close hs hf
 
 #verify_clean FormalRV.QParamSpecPPM.CXCompilerCertificate.allocated

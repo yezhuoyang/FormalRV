@@ -21,7 +21,8 @@ open FormalRV.Framework.BaseUCom (WellTyped_seq_iff WellTyped_app1_iff WellTyped
 variable {gs : GadgetEnv} {ae : ArrEnv} {dim : Nat}
 
 /-- One gate's wires: distinct, below `dim`. -/
-def gateOK (dim : Nat) (ws : List Nat) : Bool := ws.all (fun w ↦ decide (w < dim)) && decide ws.Nodup
+def gateOK (dim : Nat) (ws : List Nat) : Bool :=
+  ws.all (fun w ↦ decide (w < dim)) && decide ws.Nodup
 
 /-- Concatenate the wire lists and conjoin the flags; `none` if any is. -/
 def collect2 {α : Type} (f : α → Option (List Nat × Bool)) : List α → Option (List Nat × Bool)
@@ -39,7 +40,8 @@ def srcChk (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat) :
     | .skip => some ([], true)
     | .X q => if gateOK dim [off + q.eval env ae] then some ([off + q.eval env ae], true) else none
     | .H q => if gateOK dim [off + q.eval env ae] then some ([off + q.eval env ae], true) else none
-    | .Rz q _ => if gateOK dim [off + q.eval env ae] then some ([off + q.eval env ae], true) else none
+    | .Rz q _ => if gateOK dim [off + q.eval env ae] then some
+      ([off + q.eval env ae], true) else none
     | .CX a b =>
         if gateOK dim [off + a.eval env ae, off + b.eval env ae] then
           some ([off + a.eval env ae, off + b.eval env ae], true) else none
@@ -52,14 +54,16 @@ def srcChk (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat) :
     | .cif k b => (srcChk gs ae dim F env off b).map (fun r ↦ (k.eval env ae :: r.1, r.2))
     | .ctrl cw (.Rz q _) => some ([off + cw.eval env ae, off + q.eval env ae], false)
     | .ctrl cw b =>
-        if RzHeadFree b then (srcChk gs ae dim F env off b).map (fun r ↦ ((off + cw.eval env ae) :: r.1, false))
+        if RzHeadFree b then (srcChk gs ae dim F env off b).map
+          (fun r ↦ ((off + cw.eval env ae) :: r.1, false))
         else none
     | .embed o b => srcChk gs ae dim F env (off + o.eval env ae) b
     | .seq a b =>
         match srcChk gs ae dim F env off a, srcChk gs ae dim F env off b with
         | some (x, p), some (y, q) => some (x ++ y, p && q)
         | _, _ => none
-    | .ite p a b => if p.eval env ae then srcChk gs ae dim F env off a else srcChk gs ae dim F env off b
+    | .ite p a b => if p.eval env ae then srcChk gs ae dim F env off a else srcChk gs ae dim F
+      env off b
     | .forRange v lo hi b =>
         collect2 (fun k ↦ srcChk gs ae dim F ((v, lo.eval env ae + k) :: env) off b)
           (List.range (hi.eval env ae - lo.eval env ae))
@@ -70,7 +74,8 @@ def srcChk (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat) :
         collect2 (fun k ↦ srcChk gs ae dim F ((v, k) :: env) off b) (List.range (hi.eval env ae))
     | .call n args _ =>
         match gs.find n with
-        | some d => srcChk gs ae dim F (d.params.zip (args.map (fun e ↦ e.eval env ae)) ++ env) off d.body
+        | some d => srcChk gs ae dim F (d.params.zip (args.map (fun e ↦ e.eval env ae)) ++ env)
+          off d.body
         | none => none
     | _ => none
 
@@ -157,8 +162,8 @@ theorem gat_measure (env : VarEnv) (off : Nat) (q k : GExpr) :
 theorem srcChk_ctrl {bd F : Nat} {env : VarEnv} {off : Nat} {cw : GExpr} {b : Circ}
     (hb : ∀ q k, b ≠ .Rz q k) :
     srcChk gs ae bd (F + 1) env off (.ctrl cw b) =
-      if RzHeadFree b then (srcChk gs ae bd F env off b).map (fun r ↦ ((off + cw.eval env ae) :: r.1, false))
-      else none := by
+      if RzHeadFree b then (srcChk gs ae bd F env off b).map
+      (fun r ↦ ((off + cw.eval env ae) :: r.1, false)) else none := by
   cases b <;> first | exact absurd rfl (hb _ _) | rfl
 
 end FormalRV.Descent.Passes.P2bContract

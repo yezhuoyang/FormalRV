@@ -75,7 +75,7 @@ theorem axis_z1 {q : Fin n} : axisMat n [⟨(q : Nat), .z⟩] = zW q := by
 theorem axis_zz {q r : Fin n} (h : q ≠ r) :
     axisMat n [⟨(q : Nat), .z⟩, ⟨(r : Nat), .z⟩] = zW q * zW r := by
   rw [FormalRV.QParamSpecPPM.GateDictionary.axisMat_cons_distinct n _ _
-    (by simpa using! fun e ↦ h (Fin.ext e)), axis_z1, axis_z1]
+    (by simpa using fun e ↦ h (Fin.ext e)), axis_z1, axis_z1]
 
 theorem axis_zzz {q r s : Fin n} (hqr : q ≠ r) (hqs : q ≠ s) (hrs : r ≠ s) :
     axisMat n [⟨(q : Nat), .z⟩, ⟨(r : Nat), .z⟩, ⟨(s : Nat), .z⟩] = zW q * zW r * zW s := by
@@ -109,7 +109,8 @@ theorem denote_cczRots {q r s : Fin n} (hqr : q ≠ r) (hqs : q ≠ s) (hrs : r 
        ⟨true, ⟨3⟩, [⟨r, .z⟩, ⟨s, .z⟩]⟩, ⟨false, ⟨3⟩, [⟨q, .z⟩, ⟨r, .z⟩, ⟨s, .z⟩]⟩] =
       tPhase7 • ccz3 (zW q) (zW r) (zW s) := by
   have h8 : Real.pi / 2 ^ 3 = Real.pi / 8 := by norm_num
-  simp only [RotN.denoteSeq, RotN.denote, FormalRV.Descent.AngleDepth.RotN.theta, FormalRV.Descent.AngleDepth.RAngleN.val, h8, Bool.false_eq_true,
+  simp only [RotN.denoteSeq, RotN.denote, FormalRV.Descent.AngleDepth.RotN.theta,
+    FormalRV.Descent.AngleDepth.RAngleN.val, h8, Bool.false_eq_true,
     ite_false, ite_true, axis_z1, axis_zz hqr, axis_zz hqs, axis_zz hrs, axis_zzz hqr hqs hrs,
     rotOf_eighth, rotOf_neg_eighth, Matrix.one_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
   rw [← tRots_ccz (zW_tri hqr hqs hrs)]

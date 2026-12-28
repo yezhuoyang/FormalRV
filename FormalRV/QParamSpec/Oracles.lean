@@ -3,10 +3,11 @@ import FormalRV.QParam.GateLang
 /-!
 # The exercise gadget library
 
-This module defines `exerciseGadgets`, the gadget environment holding every oracle and helper the five
-exercise programs call, each written as a parametric `Circ` rather than an uninterpreted `prim`, because
-`Circ.toBaseCom` refuses `prim`. The `shor` exercise program is therefore Shor's algorithm with its three
-primitives replaced by their definitions, not the `shorProgram` term with `prim` stages.
+This module defines `exerciseGadgets`, the gadget environment holding every oracle and helper the
+five exercise programs call, each written as a parametric `Circ` rather than an uninterpreted
+`prim`, because `Circ.toBaseCom` refuses `prim`. The `shor` exercise program is therefore Shor's
+algorithm with its three primitives replaced by their definitions, not the `shorProgram` term with
+`prim` stages.
 -/
 
 namespace FormalRV.QParamSpec.Oracles

@@ -5,12 +5,14 @@ import FormalRV.Verifier.ProofGate
 /-!
 # `gIdealIQFT`'s `assumes` family: `f_to_vec` reads only below `dim`
 
-The coherent row of `gIdealIQFT` (`ChainIdealIQFT`) states its `assumes` as a sum over a packed index,
+The coherent row of `gIdealIQFT` (`ChainIdealIQFT`) states its `assumes` as a sum over a packed
+index,
 `Σ z < 2^dim . Σ e < 2^(numMults*wExp) . α(z + 2^dim*e) |z⟩|e⟩|z >> …⟩`, while a caller holds its state as
 `∑ i ∈ S, α i • f_to_vec dim (fam i)` over its own index type; the bridge instantiates `α` at
 `collectAmplitude` of the family's key. This module proves the first step, `f_to_vec_congr`:
-`f_to_vec dim` reads only bits below `dim` (the existing `funbool_to_nat_congr`, lifted). The reindexing
-theorem (§2) and the fact that both kets name every wire below `dim` (§3) are not stated in this module.
+`f_to_vec dim` reads only bits below `dim` (the existing `funbool_to_nat_congr`, lifted). The
+reindexing theorem (§2) and the fact that both kets name every wire below `dim` (§3) are not stated
+in this module.
 -/
 
 set_option autoImplicit false

@@ -5,15 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3Geometr
 /-!
 # Lowering of the A2 candidate's vent
 
-This module lowers the vent extracted from the parsed A2 candidate, binding the proposed statement to the
-maintained command: `record_base` places its records, and `cell_lower`, `row_lower` and `vent_lower`
-lower one cell, one row and the whole vent. The canonical source is unchanged, and this module does not
-prove the third-loop source row.
+This module lowers the vent extracted from the parsed A2 candidate, binding the proposed statement
+to the maintained command: `record_base` places its records, and `cell_lower`, `row_lower` and
+`vent_lower` lower one cell, one row and the whole vent. The canonical source is unchanged, and this
+module does not prove the third-loop source row.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2VentLowering
 
@@ -69,7 +67,7 @@ theorem row_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (b : Nat) :
   rw [hn, zRow, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv (callEnv v) 0 _ _ (2 ^ (2 * v "w3"))
     (fun s _ ↦ ?_)
-  simpa [values] using! cell_lower G v aenv _ b s
+  simpa [values] using cell_lower G v aenv _ b s
     (by simp [nexpr_eval]) (by simp [nexpr_eval])
     (by simp [callEnv, nexpr_eval]) (by simp [callEnv, nexpr_eval])
 

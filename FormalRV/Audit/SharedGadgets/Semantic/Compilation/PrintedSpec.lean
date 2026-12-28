@@ -8,14 +8,14 @@ import FormalRV.Shor.EkeraHastad.SourceEvent
 /-!
 # `GE2021.qppm` meets its own printed specification, on a machine with located logical errors: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.PrintedSpec` that read no program:
-`countS`, `countA`, `count_agree`. Zhou2025 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.PrintedSpec` keeps the rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.PrintedSpec` that read no
+program: `countS`, `countA`, `count_agree`. Zhou2025 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.PrintedSpec` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation
 
@@ -47,7 +47,7 @@ theorem count_agree (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat
     (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ)) :
     AgreeOff countS countA env aenv c := by
   refine ⟨fun s hs ↦ ?_, fun nm hn j ↦ ?_⟩
-  · have : s ≠ "dim" := by simpa [countS] using! hs
+  · have : s ≠ "dim" := by simpa [countS] using hs
     rw [hv s, hargs s this]
   · simp only [countA, List.contains_cons, List.contains_nil, Bool.or_false, Bool.or_eq_true,
       beq_iff_eq] at hn

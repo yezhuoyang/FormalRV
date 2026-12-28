@@ -10,13 +10,14 @@ import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderPropagationReverse
 /-!
 # Frame lemmas for the patched Gidney adder's uncompute cascade
 
-This module proves that the patched reverse cascades agree with the unpatched ones on the target and read
-registers: `patched_unpatched_propagation_reverse_eq_at_target` and `_eq_at_read` for the propagation
-cascade, and `patched_full_reverse_eq_unpatched_at_target` and `patched_full_reverse_eq_unpatched_at_read`
-for the full reverse cascade. The helpers `unpatched_full_reverse_commute_update_at_c_above`,
-`unpatched_propagation_reverse_indep_input_at_c_above` and `unpatched_full_reverse_indep_input_at_c_above`
-show that the unpatched cascades commute with an update at a carry above their range, so such an update
-leaves every other output position unchanged.
+This module proves that the patched reverse cascades agree with the unpatched ones on the target and
+read registers: `patched_unpatched_propagation_reverse_eq_at_target` and `_eq_at_read` for the
+propagation cascade, and `patched_full_reverse_eq_unpatched_at_target` and
+`patched_full_reverse_eq_unpatched_at_read` for the full reverse cascade. The helpers
+`unpatched_full_reverse_commute_update_at_c_above`,
+`unpatched_propagation_reverse_indep_input_at_c_above` and
+`unpatched_full_reverse_indep_input_at_c_above` show that the unpatched cascades commute with an
+update at a carry above their range, so such an update leaves every other output position unchanged.
 The packaged primitive `gidney_adder_correct_full` is in `WellTypedBackbone`.
 -/
 

@@ -3,17 +3,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3S
 /-!
 # Whole forward third-loop step on a coherent family
 
-This module proves `step_channel`: the whole forward third-loop step on a coherent input family, from its
-callees' parsed rows. The output's saved record is classical, and each reading of it, with the local
-record band forgotten, is half of the pure family carrying the saved-sign phase and the step's output
-labels `outL`. The readout readings sum out, each carrying the uniform weight `(1/2)^(ell+1)`.
-`StepIn` names the clean input cells the channel reads, and `mid_supported` shows that a positive state
-whose subtraction marginal is an admitted family is supported on admitted labels.
+This module proves `step_channel`: the whole forward third-loop step on a coherent input family,
+from its callees' parsed rows. The output's saved record is classical, and each reading of it, with
+the local record band forgotten, is half of the pure family carrying the saved-sign phase and the
+step's output labels `outL`. The readout readings sum out, each carrying the uniform weight
+`(1/2)^(ell+1)`. `StepIn` names the clean input cells the channel reads, and `mid_supported` shows
+that a positive state whose subtraction marginal is an admitted family is supported on admitted
+labels.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3StepCells
 
@@ -134,7 +133,8 @@ theorem subL_mid : MidAdm v aenv (subL v aenv f) := by
 theorem core_facts (b : Nat)
     (hb : ∀ k < v "ell" + 1, f (v "helpBase" + (3 * k + 1)) = b.testBit k) :
     HoareModAddBackLabels.InputFacts (v "helpBase") (v "ell") (backBase v)
-      (v "rslot" - backBase v) ((HoareUnloop3StepCells.anf1 v aenv (cAddr v f) + b) % 2 ^ (v "ell" + 1))
+      (v "rslot" - backBase v)
+      ((HoareUnloop3StepCells.anf1 v aenv (cAddr v f) + b) % 2 ^ (v "ell" + 1))
       (coreL v (subL v aenv f)) := by
   have := g.help_addr; have := g.addr_pp; have := g.pp_cb; have := g.back_eq
   have := g.pow_gt; have := g.ell2; have := g.slot
@@ -144,8 +144,10 @@ theorem core_facts (b : Nat)
     (cp_pp v g) (by omega) (g.help_addr) (g.addr_pp) (cp_carry v g f hf) (mxRec v) (backBase v)
     (v "rslot" - backBase v) (cAddr v f) b (by unfold mxRec; omega) (by unfold mxRec; omega)
     (cp_zero_pp v g f hf) (cp_addr v f) (cp_zero_rail0 v g f hf)
-    (by rw [HoareLoop3CoherentCopies.copied_off v f _ (Or.inl (by unfold ModAddBackRow.flagW; omega))]; exact hf.flag)
-    (fun k hk ↦ by rw [HoareLoop3CoherentCopies.copied_off v f _ (Or.inl (by omega))]; exact hb k hk)
+    (by rw [HoareLoop3CoherentCopies.copied_off v f _
+      (Or.inl (by unfold ModAddBackRow.flagW; omega))]; exact hf.flag)
+    (fun k hk ↦ by rw [HoareLoop3CoherentCopies.copied_off v f _
+      (Or.inl (by omega))]; exact hb k hk)
     (fun k hk ↦ cp_band v g f hf _ (by unfold mxRec; omega) (by unfold mxRec; omega))
     (fun k hk ↦ cp_band v g f hf _ (by omega) (by omega))
     (by rw [show backBase v + (v "rslot" - backBase v) = v "rslot" by omega,
@@ -185,14 +187,16 @@ end Labels
 /-- The admission cells of the readout, vent and release at one address. -/
 noncomputable def midCells (v : String → Nat) (aenv : ArrEnv) (m : Nat) : List (Nat × Bool) :=
   (zeroBandCells (mxRec v) (v "ell" + 1) ++
-    (List.range (v "ell" + 1)).map (fun k ↦ (v "helpBase" + 3 * k, (HoareUnloop3StepCells.anf1 v aenv m).testBit k))) ++
+    (List.range (v "ell" + 1)).map
+    (fun k ↦ (v "helpBase" + 3 * k, (HoareUnloop3StepCells.anf1 v aenv m).testBit k))) ++
   ((List.range (2 ^ (2 * v "w3"))).map (fun j ↦ (v "ppBase" + j, ppUpto m j (2 * v "w3"))) ++
     zeroBandCells (relBase v) (backBase v - relBase v))
 
 theorem midCells_mem (v : String → Nat) (aenv : ArrEnv) (m : Nat) (p : Nat × Bool)
     (hp : p ∈ midCells v aenv m) :
     (∃ k < v "ell" + 1, p = (mxRec v + k, false)) ∨
-    (∃ k < v "ell" + 1, p = (v "helpBase" + 3 * k, (HoareUnloop3StepCells.anf1 v aenv m).testBit k)) ∨
+    (∃ k < v "ell" + 1, p = (v "helpBase" + 3 * k,
+    (HoareUnloop3StepCells.anf1 v aenv m).testBit k)) ∨
     (∃ j < 2 ^ (2 * v "w3"), p = (v "ppBase" + j, ppUpto m j (2 * v "w3"))) ∨
     (∃ k < backBase v - relBase v, p = (relBase v + k, false)) := by
   simp only [midCells, List.mem_append, mem_zeroBandCells, List.mem_map, List.mem_range] at hp

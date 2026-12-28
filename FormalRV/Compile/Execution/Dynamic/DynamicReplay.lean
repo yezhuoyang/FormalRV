@@ -78,7 +78,7 @@ inductive Plan (code : CodeBlock) (decls : List (String × String × Nat)) :
       Plan code decls before (.guard ctx site body) [.guard [pair] target]
         (taken ++ before.map (fun c ↦ reserve c (GuardedExecutionSimulation.reservations target)))
 
-def Plan.derivation (plan : Plan code decls before source target after) :
+theorem Plan.derivation (plan : Plan code decls before source target after) :
     DynamicPreparationMatch.Derivation code decls before source target after := by
   induction plan with
   | skip before => exact .skip before
@@ -129,7 +129,7 @@ theorem Plan.erases (plan : Plan code decls before source target after)
   | skip before => rfl
   | leaf matched =>
       simpa [Plan.run, GuardedTargetExecution.sequence, GuardedTargetExecution.run]
-        using! tracked_erases leaf _ _ state
+        using tracked_erases leaf _ _ state
   | seq first second ih₁ ih₂ =>
       simp only [Plan.run, List.map_flatMap, target_run_append]
       simp_rw [ih₂]
@@ -138,7 +138,7 @@ theorem Plan.erases (plan : Plan code decls before source target after)
       simp only [Plan.run, GuardedTargetExecution.sequence, GuardedTargetExecution.run,
         List.flatMap_singleton', List.all_cons, List.all_nil, Bool.and_true]
       split
-      · simpa only [target_run_spine] using! ih state
+      · simpa only [target_run_spine] using ih state
       · rfl
 
 private theorem related_output (h : List.Forall₂ R before after) (hx : x ∈ before) :
@@ -157,7 +157,7 @@ theorem Plan.cursors (plan : Plan code decls before source target after)
     (hs : state.cursor ∈ before) :
     ∀ next ∈ plan.run leaf state, next.cursor ∈ after := by
   induction plan generalizing state with
-  | skip before => simpa [Plan.run] using! hs
+  | skip before => simpa [Plan.run] using hs
   | @leaf before after source target matched =>
       obtain ⟨out, ho, hm⟩ := related_output matched hs
       intro next hn

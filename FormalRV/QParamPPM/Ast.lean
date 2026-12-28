@@ -6,11 +6,12 @@ import FormalRV.Descent.Parametric
 # Abstract syntax of the parametric PPM language
 
 This module is the home of the abstract syntax of QParamPPM, the parametric PPM program language one
-layer below QParam. `QParamPPMAST` keeps the structure of `Circ` (sequence, branches, loops, embedding,
-calls) and replaces its gate leaves by Pauli-product measurements, rotations (`RotSym` over factors
-`PFactorS`), frames and magic-state preparations (`MagicSpecies`). It also defines the registers and
-classical sites (`PReg`, `CReg`, `CSite`), capture-avoiding substitution (`QParamPPMAST.substE`), gadgets
-and their environment (`PPMGadget`, `PPMGadgetEnv`), and the parsed file `QppmFile`.
+layer below QParam. `QParamPPMAST` keeps the structure of `Circ` (sequence, branches, loops,
+embedding, calls) and replaces its gate leaves by Pauli-product measurements, rotations (`RotSym`
+over factors `PFactorS`), frames and magic-state preparations (`MagicSpecies`). It also defines the
+registers and classical sites (`PReg`, `CReg`, `CSite`), capture-avoiding substitution
+(`QParamPPMAST.substE`), gadgets and their environment (`PPMGadget`, `PPMGadgetEnv`), and the parsed
+file `QppmFile`.
 
 Only the leaf alphabet differs from `Circ`: QParam's leaves are gates over wires, QParamPPM's are
 chiefly Pauli-product measurements, rotations and frames, under the same structure (sequence, `ite`,
@@ -38,8 +39,8 @@ ground `RotN` -- a bridge to another model, not syntax of this one -- and lives 
 `FormalRV/Descent/CoherentPPM/Compiler.lean` with the compiler that needs it. -/
 /-! ## §1. The parametric IR.
 
-`QParamPPMAST` is `PPMSym` (`FormalRV/Descent/Parametric.lean`) with four leaves added.  Its qubit indices are `GExpr`,
-so it is the program's own indexing — nothing is evaluated at compile time. -/
+`QParamPPMAST` is `PPMSym` (`FormalRV/Descent/Parametric.lean`) with four leaves added.  Its qubit
+indices are `GExpr`, so it is the program's own indexing — nothing is evaluated at compile time. -/
 
 /-- **Which register a site names.**
 
@@ -358,7 +359,8 @@ def QParamPPMAST.substEWithAvoid (avoid : List String) (σ : List (String × GEx
                               | .X q => .X (q.subst σ)
                               | .CX a b => .CX (a.subst σ) (b.subst σ)
                               | .CCX a b c => .CCX (a.subst σ) (b.subst σ) (c.subst σ))
-  | .rot r          => .rot ⟨r.neg, r.exp.subst σ, r.axis.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩)⟩
+  | .rot r          => .rot
+    ⟨r.neg, r.exp.subst σ, r.axis.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩)⟩
   | .meas q c       => .meas (q.subst σ) (c.subst σ)
   | .measP P d      => .measP (P.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩)) (d.subst σ)
   | .frameP P       => .frameP (P.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩))
@@ -459,8 +461,8 @@ structure QppmFile where
   /-- `program[q: …, c: …]` — declared qubit and classical widths. -/
   qubits  : GExpr := .lit 0
   cwidth  : GExpr := .lit 0
-  /-- Phase L0: the file's `gadget` blocks.  Before `QParamPPMAST` gained `call` this field could not
-  have existed -- a gadget had nowhere to be called from. -/
+  /-- Phase L0: the file's `gadget` blocks.  Before `QParamPPMAST` gained `call` this field could
+  not have existed -- a gadget had nowhere to be called from. -/
   gadgets : List PPMGadget := []
   /-- The program itself. -/
   prog    : Body := .nop

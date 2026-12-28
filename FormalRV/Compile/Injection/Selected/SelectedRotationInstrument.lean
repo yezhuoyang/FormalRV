@@ -4,9 +4,10 @@ import FormalRV.Compile.Injection.Selected.SelectedDataAction
 /-!
 # Exact symbolic rotations on selected data
 
-This module proves `correct`: a symbolic rotation acts exactly on any selected data subsystem, with entangled
-spectators. A successful common receipt supplies the physical QEC execution, and the selected-data equation
-retains the full classical store and is uniform in all source parameter evaluations.
+This module proves `correct`: a symbolic rotation acts exactly on any selected data subsystem, with
+entangled spectators. A successful common receipt supplies the physical QEC execution, and the
+selected-data equation retains the full classical store and is uniform in all source parameter
+evaluations.
 -/
 
 namespace FormalRV.Compile.SelectedRotationInstrument

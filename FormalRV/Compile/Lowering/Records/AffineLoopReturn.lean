@@ -3,10 +3,10 @@ import FormalRV.Compile.Lowering.Records.AffineLoopLookup
 /-!
 # Returning an admitted loop summary to the caller record store
 
-This module returns an admitted loop summary into an arbitrary caller record store: the history is computed
-from the loop sites and taken branches, and the caller's record base shifts only new measurement bands.
-`lookup` gives the lookup after the return, and `miss_preserves_caller` shows that a proven miss preserves the
-earlier caller binding.
+This module returns an admitted loop summary into an arbitrary caller record store: the history is
+computed from the loop sites and taken branches, and the caller's record base shifts only new
+measurement bands. `lookup` gives the lookup after the return, and `miss_preserves_caller` shows
+that a proven miss preserves the earlier caller binding.
 -/
 
 namespace FormalRV.Compile.AffineLoopReturn

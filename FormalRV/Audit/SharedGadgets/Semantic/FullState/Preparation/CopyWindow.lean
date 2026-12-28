@@ -6,14 +6,13 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 /-!
 # Full-state row of the `copyWindowTo` leaf: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.CopyWindow` that read no
-program: `CWGeom`, `cwBinds`. CainXu2026 and GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.CopyWindow` that
+read no program: `CWGeom`, `cwBinds`. CainXu2026 and GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.CopyWindow` keeps the rows that read
 `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The `copyWindowTo` leaf under its full-state row
 

@@ -13,12 +13,11 @@ is for its row (`Composition/Success/TopRecoverRow`). The two rows have the same
 modexp `CA` with the start invariant `StartInv T u CA`, from `|0⟩`, the recoverable outcome column
 holds exactly when `bv ≤ progMassOn (wordEv (recEv A r₀ u) u) T u`. It follows
 `TopRecoverRow.rec_top_outcomes_iff_of`; of the `requires` of `alicebob` it reads the layout
-`TopNum u` and `2 ≤ mx - my` (clause 32). The bound on that mass is `Recover.ab_progMassOn_recEv_ge`.
+`TopNum u` and `2 ≤ mx - my` (clause 32). The bound on that mass is
+`Recover.ab_progMassOn_recEv_ge`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Success
 

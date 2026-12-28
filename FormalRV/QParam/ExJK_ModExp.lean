@@ -10,12 +10,12 @@ import FormalRV.Verifier.ProofGate
 # Exercises J and K: controlled modular multiplication and exponentiation
 
 This module works the specifications of `FormalRV/QParam/SPECS.md` §J1 and §K1. It states both specs
-without circuits: `ctrlMulVal` for one controlled modular multiplication, with `ctrlMul_left_inverse`,
-and the exponent ladder `ladder` with `ladder_eq_pow`. On the program side it defines the controlled cell
-`ctrlMulCell` and the stage `modExpStage`, elaborates them, shows the stage is in the unitary fragment
-(`unitaryFrag_modExpStage`, `modExpStage_measurement_free`) and proves the cost rules for controlled
-Toffolis (`costN?_ctrl_CCX`). For depth and space it shows that the trips share a wire
-(`modExpStage_trips_share_a_wire`) and characterizes the recycled wires
+without circuits: `ctrlMulVal` for one controlled modular multiplication, with
+`ctrlMul_left_inverse`, and the exponent ladder `ladder` with `ladder_eq_pow`. On the program side
+it defines the controlled cell `ctrlMulCell` and the stage `modExpStage`, elaborates them, shows the
+stage is in the unitary fragment (`unitaryFrag_modExpStage`, `modExpStage_measurement_free`) and
+proves the cost rules for controlled Toffolis (`costN?_ctrl_CCX`). For depth and space it shows that
+the trips share a wire (`modExpStage_trips_share_a_wire`) and characterizes the recycled wires
 (`modExpStage_recycled_wires_iff`).
 
 ## Conventions
@@ -311,7 +311,7 @@ theorem ladder_invariant (g N m e : Nat) (hN : 1 < N) (he : e < 2 ^ m) :
   induction t with
   | zero =>
       intro _
-      have h0 : e / 2 ^ (m - 0) = 0 := Nat.div_eq_of_lt (by simpa using! he)
+      have h0 : e / 2 ^ (m - 0) = 0 := Nat.div_eq_of_lt (by simpa using he)
       show (1 : Nat) = _
       rw [h0, Nat.zero_mul, Nat.pow_zero, Nat.mod_eq_of_lt hN]
   | succ t ih =>
@@ -358,8 +358,8 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseUCom (control)
 
 /-- Does a `BaseUCom` contain a three-qubit primitive application?  `control`'s only lossy arm
-    (`app3 ↦ SKIP`, `control` in `FormalRV/Core/UnitaryOps.lean`) is exactly there, so this is the predicate a user of
-    `control` owes a proof about. -/
+    (`app3 ↦ SKIP`, `control` in `FormalRV/Core/UnitaryOps.lean`) is exactly there, so this is the
+    predicate a user of `control` owes a proof about. -/
 def ucomHasApp3 {dim : Nat} : BaseUCom dim → Bool
   | UCom.app3 _ _ _ _ => true
   | UCom.seq a b      => ucomHasApp3 a || ucomHasApp3 b
@@ -602,9 +602,10 @@ K1's `A` has two clauses and they have different fates.
 **Clause 2, coherence** — *"`S` must hold simultaneously for every `e` in superposition, which
 follows from linearity only if the stage is measurement-free, or else through the measured
 channel"*.  That side condition is decidable on the syntax and it is discharged here: the stage
-and every gadget the shipped library can inline into it are in `FormalRV/QParam/Unitary.lean`'s `unitaryFrag`
-(no `.measure`, no `.cif`), and `unitaryFrag_elabAt` carries that through elaboration at ∀ fuel and
-∀ environment.  ⇒ **the coherence obligation reduces to linearity; no measured channel is needed.**
+and every gadget the shipped library can inline into it are in `FormalRV/QParam/Unitary.lean`'s
+`unitaryFrag` (no `.measure`, no `.cif`), and `unitaryFrag_elabAt` carries that through elaboration
+at ∀ fuel and ∀ environment.  ⇒ **the coherence obligation reduces to linearity; no measured channel
+is needed.**
 
 This is exactly where the vanilla program and GE2021's diverge: the repo's notes record GE2021's
 windowed stage `gModExpIdealLoaded` as **not** measurement-free (it measures, at the shipped

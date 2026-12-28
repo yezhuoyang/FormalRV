@@ -3,10 +3,11 @@ import FormalRV.Core.PadAction.PadActionComposite.CCXPrefixContinued
 /-!
 # Phase algebra for the 7-T cancellation in CCX
 
-This module proves the identities about `Complex.exp (I·π/4)` that the CCX phase cancellation needs, such as
-`exp_pi4_mul_exp_neg_pi4`, `exp_pi4_pow_four`, `exp_pi4_sq_eq_I` and `exp_pi4_mul_four_eq_neg_one`, together
-with Clifford conjugations of the Paulis (`hMatrix_σx_hMatrix`, `sMatrix_σx_sdagMatrix`, `tMatrix_σz_tdagMatrix`,
-...) and the circuit equivalences `H_X_H_eq_Z` and `H_Z_H_eq_X`.
+This module proves the identities about `Complex.exp (I·π/4)` that the CCX phase cancellation needs,
+such as `exp_pi4_mul_exp_neg_pi4`, `exp_pi4_pow_four`, `exp_pi4_sq_eq_I` and
+`exp_pi4_mul_four_eq_neg_one`, together with Clifford conjugations of the Paulis
+(`hMatrix_σx_hMatrix`, `sMatrix_σx_sdagMatrix`, `tMatrix_σz_tdagMatrix`, ...) and the circuit
+equivalences `H_X_H_eq_Z` and `H_Z_H_eq_X`.
 -/
 
 namespace FormalRV.Framework
@@ -141,8 +142,8 @@ theorem hMatrix_σx_hMatrix : hMatrix * σx * hMatrix = σz := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two] <;>
-    (try linear_combination 2 * sqrt2_div2_sq) <;>
-    (try linear_combination -2 * sqrt2_div2_sq)
+    (try linear_combination 2 * sqrt2_div2_sq)
+  (linear_combination -2 * sqrt2_div2_sq)
 
 /-- Hadamard sandwich: `H Z H = X`. Dual of `hMatrix_σx_hMatrix`. -/
 theorem hMatrix_σz_hMatrix : hMatrix * σz * hMatrix = σx := by
@@ -150,8 +151,7 @@ theorem hMatrix_σz_hMatrix : hMatrix * σz * hMatrix = σx := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two] <;>
-    (try linear_combination 2 * sqrt2_div2_sq) <;>
-    (try linear_combination -2 * sqrt2_div2_sq)
+    (linear_combination 2 * sqrt2_div2_sq)
 
 /-- Hadamard sandwich: `H Y H = -Y`. The Y axis flips under Hadamard
     conjugation (Y is anti-symmetric under the X↔Z basis swap). -/
@@ -160,8 +160,8 @@ theorem hMatrix_σy_hMatrix : hMatrix * σy * hMatrix = -σy := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.neg_apply] <;>
-    (try linear_combination 2 * Complex.I * sqrt2_div2_sq) <;>
-    (try linear_combination -(2 * Complex.I) * sqrt2_div2_sq)
+    (try linear_combination 2 * Complex.I * sqrt2_div2_sq)
+  (linear_combination -(2 * Complex.I) * sqrt2_div2_sq)
 
 /-- S sandwich: `S X S† = Y`. The S gate maps X to Y under conjugation
     (a 90° rotation in the X-Y plane). -/

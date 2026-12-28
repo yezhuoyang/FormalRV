@@ -23,11 +23,11 @@ identification reaches `BaseCom` (`toBaseCom_c_equiv_of_toGate`,
 (`toBaseCom_seq_c_equiv`, `toBaseCom_seq3_c_equiv`) and measurement deferral past a gate that misses
 the measured wire (`uc_eval_proj_comm`, `c_equiv_measure_comm`).
 
-The QROM leaf reaches the density rail as `Com.embedU (Gate.toUCom dim (gateShift off G))` with `G` a
-`Gate.I`-padded fold, while its target is the `Com.embedU` of `cx_gates_from_indices ctrl (wordCnotsAt …)`
-over the filtered word positions: equal channels, different terms. §1 and §2 reconcile the two.
-`Gate.WellTyped` in §2 is a real side condition: `uc_eval_toUCom_acts_on_basis` needs it, and it is
-the only place the ambient `dim` enters.
+The QROM leaf reaches the density rail as `Com.embedU (Gate.toUCom dim (gateShift off G))` with `G`
+a `Gate.I`-padded fold, while its target is the `Com.embedU` of
+`cx_gates_from_indices ctrl (wordCnotsAt …)` over the filtered word positions: equal channels,
+different terms. §1 and §2 reconcile the two. `Gate.WellTyped` in §2 is a real side condition:
+`uc_eval_toUCom_acts_on_basis` needs it, and it is the only place the ambient `dim` enters.
 -/
 
 namespace FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge
@@ -44,9 +44,9 @@ set_option autoImplicit false
 
 /-- **The flattened form of a `Gate` fold is the concatenation of its cells' flattenings.**
 
-`EGateFlatten.eflat_foldl_seq` (`:165`) is this statement for `EGate`; the `Gate` version was absent,
-and it is what makes an `I`-padded loop comparable with a filtered list — `gflat Gate.I = []`, so the
-padding disappears on its own. -/
+`EGateFlatten.eflat_foldl_seq` (`:165`) is this statement for `EGate`; the `Gate` version was
+absent, and it is what makes an `I`-padded loop comparable with a filtered list —
+`gflat Gate.I = []`, so the padding disappears on its own. -/
 theorem gflat_foldl_seq (g : Nat → Gate) :
     ∀ (ks : List Nat) (g0 : Gate),
       gflat (ks.foldl (fun acc k => Gate.seq acc (g k)) g0)
@@ -104,9 +104,10 @@ theorem uc_eval_eq_of_gflat_eq (dim : Nat) (g h : Gate)
 
 The repo has three gate lowerings — `Circ.toGate` (total, `GateLang:284`), `Circ.toGate?`
 (`Option`, `:989`) and `Circ.toEGate` — and reconciliations between them are systematically absent.
-That cost a detour at the QROM leaf (routed around via `gflat`) and it blocks the adder leg outright:
-`CircBaseComGateFragment.straightLine_collapses` yields `∃ g, toGate? = some g`, while every
-`Gate`-level identification in the repo (`Equiv.adder_toGate`, …) is about the total `Circ.toGate`.
+That cost a detour at the QROM leaf (routed around via `gflat`) and it blocks the adder leg
+outright: `CircBaseComGateFragment.straightLine_collapses` yields `∃ g, toGate? = some g`, while
+every `Gate`-level identification in the repo (`Equiv.adder_toGate`, …) is about the total
+`Circ.toGate`.
 
 §4 fixes it once, generically, instead of a third time per gadget.
 
@@ -197,8 +198,9 @@ theorem toBaseCom_c_equiv_of_toGate (dim : Nat) (hd : 0 < dim) (c : Circ)
 /-! ## §4b. The `ArrEnv`-general reconciliation — what composition actually needs
 
 §4 is stated at `aenv = []`, which made it cheap.  That is not enough to compose with the QROM
-reader: the reader's channel carries a general `aenv` (it reads the table `T`), and `toBaseCom` has no
-`ArrEnv`-irrelevance lemma — I checked `ArrEnvIrrelevance`, which covers `denote` and not `toBaseCom`.
+reader: the reader's channel carries a general `aenv` (it reads the table `T`), and `toBaseCom` has
+no `ArrEnv`-irrelevance lemma — I checked `ArrEnvIrrelevance`, which covers `denote` and not
+`toBaseCom`.
 
 So the array-free side condition has to be a hypothesis after all.  §4b is §4 with `c.arrSyms = []`
 in place of the pinned `aenv`, discharged by `ArrEnvIrrelevance.gexpr_eval_congr` /
@@ -313,15 +315,16 @@ theorem toBaseCom_c_equiv_of_toGate_arrFree (dim : Nat) (hd : 0 < dim) (aenv : A
 
 Every remaining weld in the lookup-add is `a ⨾ b` where each factor already has a `c_equiv` to a
 library object.  §5 is that step, once: `toBaseCom`'s `.seq` arm maps `.seq` to `Com.useq` verbatim
-(`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so the composition is `c_useq_congr` and nothing else. -/
+(`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so the composition is
+`c_useq_congr` and nothing else. -/
 
 /-- **Two legs compose.**
 
 If `a` and `b` lower and each is `c_equiv` to a target, then `a ⨾ b` lowers to the `useq` of their
 images and is `c_equiv` to the `useq` of the targets.
 
-⇒ This is the rule that assembles the measured lookup-add out of read / add / unlookup, each of which
-is proved separately.  Stated generically so it is written once rather than per composite. -/
+⇒ This is the rule that assembles the measured lookup-add out of read / add / unlookup, each of
+which is proved separately.  Stated generically so it is written once rather than per composite. -/
 theorem toBaseCom_seq_c_equiv {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (a b : Circ) (A B A' B' : BaseCom dim)
     (ha : a.toBaseCom aenv dim env off = some A)
@@ -379,9 +382,9 @@ already proves for every gadget: `∀ f, Gate.applyNat g f p = f p`. -/
 
 /-- **A gate framing the measured wire commutes with its projector.**
 
-`uc_eval U * proj p b = proj p b * uc_eval U` whenever `U` is a well-typed reversible gate that leaves
-wire `p` alone.  Proved by acting on basis states: both sides send `|f⟩` to `|applyNat g f⟩` gated on
-`f p = b`, and the frame makes the two gates agree. -/
+`uc_eval U * proj p b = proj p b * uc_eval U` whenever `U` is a well-typed reversible gate that
+leaves wire `p` alone.  Proved by acting on basis states: both sides send `|f⟩` to `|applyNat g f⟩`
+gated on `f p = b`, and the frame makes the two gates agree. -/
 theorem uc_eval_proj_comm (dim p : Nat) (hp : p < dim) (b : Bool) (g : Gate)
     (hwt : Gate.WellTyped dim g) (hframe : ∀ f : Nat → Bool, Gate.applyNat g f p = f p) :
     uc_eval (Gate.toUCom dim g) * BaseUCom.proj p dim b
@@ -413,8 +416,8 @@ theorem uc_eval_proj_comm (dim p : Nat) (hp : p < dim) (b : Bool) (g : Gate)
 `measure p ⨾ U ≡ U ⨾ measure p` as density channels, whenever `U` frames `p`.
 
 ⇒ This is the rule that turns the shipped unlookup's deferred form (all measurements, then all
-corrections, then all resets) into the interleaved `measBitUncompute` form the coherence theorems are
-stated about.  Generic: it is about any framing gate, not about `maskedPhaseFlips`. -/
+corrections, then all resets) into the interleaved `measBitUncompute` form the coherence theorems
+are stated about.  Generic: it is about any framing gate, not about `maskedPhaseFlips`. -/
 theorem c_equiv_measure_comm (dim p : Nat) (hp : p < dim) (g : Gate)
     (hwt : Gate.WellTyped dim g) (hframe : ∀ f : Nat → Bool, Gate.applyNat g f p = f p) :
     BaseCom.c_equiv

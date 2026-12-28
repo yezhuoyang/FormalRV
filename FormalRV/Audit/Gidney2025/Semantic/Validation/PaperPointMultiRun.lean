@@ -8,20 +8,22 @@ import FormalRV.QParamSpec.Basis.Probability.PureEventComplement
 /-!
 # Gidney 2025 at the paper point: the multi-run event
 
-The parsed row judges a run by one useful pair, proved at `≥ 13/100`, and that is what sets the row's
-`9 × 1/(1/8) = 72` expected runs against the paper's 9.2. The paper's recovery (Ekerå, DCC 2020) does not
-ask of a sample that it be a good pair, only that its argument be small enough for the lattice step.
-This module proves the figures for that event, at the point `Resource/Inputs/Instance/rsa2048.inputs`
-(`s = 8`: `m = mx − my = 1024`, `ℓ = my = 128`), with a sample useful when its argument is below
-`A = 2^1034`, `2^10` times the `2^m` of the good-pair bound.
+The parsed row judges a run by one useful pair, proved at `≥ 13/100`, and that is what sets the
+row's `9 × 1/(1/8) = 72` expected runs against the paper's 9.2. The paper's recovery (Ekerå,
+DCC 2020) does not ask of a sample that it be a good pair, only that its argument be small enough
+for the lattice step. This module proves the figures for that event, at the point
+`Resource/Inputs/Instance/rsa2048.inputs` (`s = 8`: `m = mx − my = 1024`, `ℓ = my = 128`), with a
+sample useful when its argument is below `A = 2^1034`, `2^10` times the `2^m` of the good-pair
+bound.
 
 * `paper_point_useful_mass`: under the paper's Assumption 2 for this event, a run is useful with
   probability at least `0.9252`. Against the paper's `1 − S − ε/S` at the program's mask, `0.9429`.
 * `paper_point_expected_runs`: `s + 1 = 9` useful runs take at most `9.73` expected runs.
-* `recoverAny_at_point`: from a list of runs holding `s + 1` useful ones, the classical recovery returns a
-  factorisation (`MultiRun.recoverAny_factors`, no lattice premise).
-* `ideal_unique_at_point`: on the ideal distribution, `9` useful samples leave a second candidate with
-  probability at most `2^{-10}` (`MultiRun.wrong_candidate_mass_le`), so `9` samples are enough.
+* `recoverAny_at_point`: from a list of runs holding `s + 1` useful ones, the classical recovery
+  returns a factorisation (`MultiRun.recoverAny_factors`, no lattice premise).
+* `ideal_unique_at_point`: on the ideal distribution, `9` useful samples leave a second candidate
+  with probability at most `2^{-10}` (`MultiRun.wrong_candidate_mass_le`), so `9` samples are
+  enough.
 * `paper_point_success_fault`: every realisation of the compiled artifact under independent
   stochastic faults of budget `Λ` gives a useful sample with probability at least
   `exp(−Λ)·(0.9252 − 2·10⁻⁹·32)` (`Compilation.rec_success_fault_of_mass`); a useful sample is
@@ -33,25 +35,23 @@ This module proves the figures for that event, at the point `Resource/Inputs/Ins
   `gidney2025` rows (`compiler/analysis/system_sensitivity/shot_count.ml`); it replaced one useful
   pair at `1/8` on 2 November 2026.
 
-The named premises are the paper's Assumption 2 for this event, independence of the runs, and, for the
-classical cost alone, `MultiRun.EkeraEnumeration`, which this module does not use.
+The named premises are the paper's Assumption 2 for this event, independence of the runs, and, for
+the classical cost alone, `MultiRun.EkeraEnumeration`, which this module does not use.
 
 **Authors' gaps.**
-* The classical cost: Ekerå (DCC 2020) bounds the lattice enumeration's cost by heuristic estimates and
-  simulations, not by a theorem; `MultiRun.EkeraEnumeration` states it as the paper's premise. The
-  quantum figures here do not use it.
-* The linear count `1 − S − ε/S`: `linear_count_not_implied_at_point`. The deviation theorems give the
-  reference's failure and the squared distance `2δ/W` of the masked state from it. A reference failing
-  with probability `0.0482` (below the mask's share `0.0565`) and a state at squared distance
-  `0.00075 ≤ 2δ/W` can fail with probability `0.0606`, more than the reference's failure plus `δ/W`, the
-  linear count's form. So the paper's formula needs a fact it does not state: that the approximation
-  error adds failure probability without interfering with the failure amplitude. `0.9252` is what the
-  distance gives, cross term included, at the program's mask.
+* The classical cost: Ekerå (DCC 2020) bounds the lattice enumeration's cost by heuristic estimates
+  and simulations, not by a theorem; `MultiRun.EkeraEnumeration` states it as the paper's premise.
+  The quantum figures here do not use it.
+* The linear count `1 − S − ε/S`: `linear_count_not_implied_at_point`. The deviation theorems give
+  the reference's failure and the squared distance `2δ/W` of the masked state from it. A reference
+  failing with probability `0.0482` (below the mask's share `0.0565`) and a state at squared
+  distance `0.00075 ≤ 2δ/W` can fail with probability `0.0606`, more than the reference's failure
+  plus `δ/W`, the linear count's form. So the paper's formula needs a fact it does not state: that
+  the approximation error adds failure probability without interfering with the failure amplitude.
+  `0.9252` is what the distance gives, cross term included, at the program's mask.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
 set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.Gidney2025.PaperPointMultiRun
@@ -77,8 +77,8 @@ open FormalRV.Shor.RepeatedRuns (negBin negBin_mean_le)
 /-- The cutoff of a useful sample: `2^10` times the good-pair bound's `2^m`. -/
 abbrev usefulA : Nat := 2 ^ 1034
 
-/-- The recovery's failure bound at `ℓ = 128`, `m = 1024`, `A = 2^1034`, `r₀ = 1`. The separation `r₀`
-is unused by the multi-run event, so it is the smallest. -/
+/-- The recovery's failure bound at `ℓ = 128`, `m = 1024`, `A = 2^1034`, `r₀ = 1`. The separation
+`r₀` is unused by the multi-run event, so it is the smallest. -/
 theorem ehTail_point : ehTail 128 1024 usefulA 1 ≤ 401 / 1000000 := by
   simp only [ehTail]
   norm_num
@@ -103,7 +103,8 @@ theorem paper_point_sharp_margin : SharpMargin usefulA 1 uP (9252 / 10000) := by
   have ht := ehTail_point
   unfold SharpMargin
   rw [h2, h1]
-  have hL : (97116 / 100000 : ℝ) ≤ Real.sqrt ((1 - maskShare uP) * (1 - ehTail 128 1024 usefulA 1)) := by
+  have hL : (97116 / 100000 : ℝ) ≤
+    Real.sqrt ((1 - maskShare uP) * (1 - ehTail 128 1024 usefulA 1)) := by
     rw [Real.le_sqrt' (by norm_num)]
     unfold maskShare
     rw [tModN_uP, show uP "maskBits" = 28 from rfl]
@@ -126,7 +127,8 @@ theorem paper_point_sharp_margin : SharpMargin usefulA 1 uP (9252 / 10000) := by
     have hs0 := Real.sqrt_nonneg (1 - (r - readoutEta uP) ^ 2)
     have hd0 := Real.sqrt_nonneg (2 * (accDelta uP : ℝ) / (2 : ℝ) ^ uP "maskBits")
     have hsum : Real.sqrt (1 - (r - readoutEta uP) ^ 2) +
-        Real.sqrt (2 * (accDelta uP : ℝ) / (2 : ℝ) ^ uP "maskBits") ≤ 23847 / 100000 + 349 / 10000 := add_le_add hf hd
+        Real.sqrt (2 * (accDelta uP : ℝ) / (2 : ℝ) ^ uP "maskBits") ≤ 23847 / 100000 + 349 /
+        10000 := add_le_add hf hd
     have := pow_le_pow_left₀ (add_nonneg hs0 hd0) hsum 2
     exact this.trans (by norm_num)
 
@@ -172,10 +174,10 @@ theorem ideal_unique_at_point : (2 : ℝ) ^ 1024 * keepBound 128 1024 usefulA ^ 
     _ ≤ 1 / 2 ^ 10 := by norm_num
 
 /-- **A run of `Gidney2025.qppm` at the paper point, under independent stochastic faults, gives a
-useful sample.** Every realisation `N` of the artifact with stochastic faults at rates `qs` below one
-and budget `Σ q/(1 − q) ≤ Λ` meets the useful event (argument below `2^1034`) with probability at
-least `exp(−Λ)·(0.9252 − 2·10⁻⁹·32)`, from every admitted input, under the paper's Assumption 2 for
-the event. -/
+useful sample.** Every realisation `N` of the artifact with stochastic faults at rates `qs` below
+one and budget `Σ q/(1 − q) ≤ Λ` meets the useful event (argument below `2^1034`) with probability
+at least `exp(−Λ)·(0.9252 − 2·10⁻⁹·32)`, from every admitted input, under the paper's Assumption 2
+for the event. -/
 theorem paper_point_success_fault (hA2 : Assumption2On (recEv usefulA 1 uP) uP)
     (D Bmax Rmax ab mb ma n : Nat) (hdata : uP "recTop" ≤ D)
     (hD : D ≤ ab) (hA' : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < uP "dim")
@@ -218,10 +220,11 @@ theorem paper_point_expected_runs_fault {p : ℝ} (hb : (3270 / 10000 : ℝ) ≤
   have he : (((8 : ℕ) : ℝ) + 1) / (3270 / 10000) ≤ 2753 / 100 := by norm_num
   linarith
 
-/-- **The paper's linear count does not follow from the deviation bound** at the point (`δ = 162955`,
-`W = 2^28`). Two unit vectors: the reference fails with probability `81/1681 ≈ 0.0482`, below the mask's
-share `2^28/4753864465 ≈ 0.0565`; the state is at squared distance `2/2665 ≈ 0.00075 ≤ 2δ/W`, and it
-fails with probability `256/4225 ≈ 0.0606`, more than the reference's failure plus `δ/W`. -/
+/-- **The paper's linear count does not follow from the deviation bound** at the point
+(`δ = 162955`, `W = 2^28`). Two unit vectors: the reference fails with probability
+`81/1681 ≈ 0.0482`, below the mask's share `2^28/4753864465 ≈ 0.0565`; the state is at squared
+distance `2/2665 ≈ 0.00075 ≤ 2δ/W`, and it fails with probability `256/4225 ≈ 0.0606`, more than the
+reference's failure plus `δ/W`. -/
 theorem linear_count_not_implied_at_point :
     ∃ ψ φ : Matrix (Fin 2) (Fin 1) ℂ,
       (∑ i, Complex.normSq (ψ i 0)) = 1 ∧ (∑ i, Complex.normSq (φ i 0)) = 1 ∧

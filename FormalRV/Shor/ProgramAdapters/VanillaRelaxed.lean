@@ -20,8 +20,8 @@ was transplanted from `Shor_correct_var`. The canonical headline
 `Shor_correct_verified_no_modmult_axioms` uses `BasicSettingRelaxed`, which drops the unused bound
 `2^bits ≤ 2*N`. `Shor_correct_with_sqir_verified_modmult_usable` is already parametric in `bits` and
 about the oracle family `f_modmult_circuit_verified_bits` at ancilla `sqir_modmult_rev_anc bits`,
-which is where `SpecTransplant.astModMulFamily_eq` lands, so the transport is a single rewrite. Clean
-`#print axioms` output on the strict capstones says nothing about their applicability.
+which is where `SpecTransplant.astModMulFamily_eq` lands, so the transport is a single rewrite.
+Clean `#print axioms` output on the strict capstones says nothing about their applicability.
 -/
 
 namespace FormalRV.Shor.ProgramAdapters

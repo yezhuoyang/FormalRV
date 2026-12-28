@@ -80,7 +80,7 @@ theorem rotsSound_accx (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (
       (ccxWindow a b c e₁ e₂ e₃ e₄ e₅ fneg) := by
   intro st bb am hst
   have hoff : cfg.dataOff.eval env ae = cfg.dataOff.eval [] ae := hL.closed.data env
-  have hm : Function.Injective (litFrom K) := fun i j h ↦ by simpa [litFrom] using! h
+  have hm : Function.Injective (litFrom K) := fun i j h ↦ by simpa [litFrom] using h
   have hbase : (accxAfter cfg st (litFrom K)).base.eval [] ae = st.base.eval [] ae + 27 :=
     accxAfter_base cfg ae [] st _ _ rfl
   have hclosed : ClosedE ae (accxAfter cfg st (litFrom K)).base := fun e ↦ by
@@ -114,9 +114,12 @@ theorem rotsSound_accx (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (
     let q2 : Fin dim := ⟨cfg.ancBase.eval [] ae + (bb + 6), by omega⟩
     let p3 : Fin dim := ⟨cfg.ancBase.eval [] ae + (bb + 7), by omega⟩
     let q3 : Fin dim := ⟨cfg.ancBase.eval [] ae + (bb + 8), by omega⟩
-    have nab : qa ≠ qb := fun e ↦ hab (by have := congrArg Fin.val e; simp only [qa, qb] at this; omega)
-    have nac : qa ≠ qc := fun e ↦ hac (by have := congrArg Fin.val e; simp only [qa, qc] at this; omega)
-    have nbc : qb ≠ qc := fun e ↦ hbc (by have := congrArg Fin.val e; simp only [qb, qc] at this; omega)
+    have nab : qa ≠ qb := fun e ↦
+      hab (by have := congrArg Fin.val e; simp only [qa, qb] at this; omega)
+    have nac : qa ≠ qc := fun e ↦
+      hac (by have := congrArg Fin.val e; simp only [qa, qc] at this; omega)
+    have nbc : qb ≠ qc := fun e ↦
+      hbc (by have := congrArg Fin.val e; simp only [qb, qc] at this; omega)
     have hlow := accx_lowering cfg ae dim [] st (litFrom K) (litFrom bb) (litE env ae a)
       (litE env ae b) (litE env ae c) (st.base.eval [] ae) bb rfl hs qa qb qc x y z p1 q1 p2 q2
       p3 q3 (by rw [ea]) (by rw [eb]) (by rw [ec]) rfl rfl rfl rfl rfl rfl rfl rfl rfl

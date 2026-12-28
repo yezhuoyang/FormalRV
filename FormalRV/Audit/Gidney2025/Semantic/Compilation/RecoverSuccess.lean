@@ -23,7 +23,6 @@ Nothing here is specific to a parameter point; `Gidney2025Fixed` instantiates it
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Gidney2025.Compilation
 
@@ -215,8 +214,8 @@ theorem rec_success_fault (A r₀ : Nat) (h5 : 5 ≤ u "mx") (hA : 0 < A) (hr0 :
     progMassOn_recEv_ge (topFuel F u) c T u hu hrb hTab hr A r₀ h5 hA hr0 hr' htail
       (residue_fuel_le (F + 1) u) hA2 bv hmargin
   exact rec_success_fault_of_mass F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr A r₀ b
-    bv hbv hmass D Bmax Rmax ab mb ma n hdata hD hA' hR hM hadm f F' sites r hfit hsites hrec N qs hN
-    hlt Λ hΛ ρ hvρ ha hcl
+    bv hbv hmass D Bmax Rmax ab mb ma n hdata hD hA' hR hM hadm f F' sites r hfit hsites
+    hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl
 
 end point
 

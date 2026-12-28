@@ -13,20 +13,18 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Contracts.HoareArithmeti
 /-!
 # Numeric conditions at the preparation/arithmetic boundary
 
-This module states the numeric obligations that remain at the preparation/arithmetic boundary of GE2021, as
-the structure `Conditions` (the preparation conditions, widths, the table size and the disjoint layout of
-the work, zone, exponent and record bands). `draft_requires_eq` shows that the canonical source and the
-requested draft share the authored top requirement, and `block_index_lt` bounds the block indices every
-multiplication pass uses. The derivation of `Conditions` from the parsed source requirement is not in this
-module.
+This module states the numeric obligations that remain at the preparation/arithmetic boundary of
+GE2021, as the structure `Conditions` (the preparation conditions, widths, the table size and the
+disjoint layout of the work, zone, exponent and record bands). `draft_requires_eq` shows that the
+canonical source and the requested draft share the authored top requirement, and `block_index_lt`
+bounds the block indices every multiplication pass uses. The derivation of `Conditions` from the
+parsed source requirement is not in this module.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Contracts.HoareArithmeticRequires`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareArithmeticRequires
 

@@ -5,9 +5,10 @@ import FormalRV.Compile.Execution.Dynamic.DynamicReplay
 # Entering and leaving a source embedding
 
 This module enters and leaves a source embedding without changing ancilla or record namespaces:
-`Config.embedded` shifts the configuration, and `Invariant.embedded` and `Invariant.unembedded` carry the
-local lowering invariant in and out. Every replay exit has an entry: `DynamicReplay.Plan.empty` and
-`DynamicReplay.Plan.origin` show that an empty input cannot manufacture branch cursors.
+`Config.embedded` shifts the configuration, and `Invariant.embedded` and `Invariant.unembedded`
+carry the local lowering invariant in and out. Every replay exit has an entry:
+`DynamicReplay.Plan.empty` and `DynamicReplay.Plan.origin` show that an empty input cannot
+manufacture branch cursors.
 -/
 
 namespace FormalRV.Compile
@@ -46,7 +47,7 @@ theorem Invariant.embedded {index : IdxExpr} (valid : Invariant cfg env ctx stat
     valid.bindings.scope.ports⟩, valid.bindings.records, valid.bindings.reserved⟩,
     valid.family, valid.dataFamily, valid.recordCeiling, valid.physicalFloor,
     valid.syndromeFloor, valid.recordFloor, valid.names⟩
-  simpa only [Config.embedded, Environment.eval, nexpr_eval, valid.index _ _ indexed] using!
+  simpa only [Config.embedded, Environment.eval, nexpr_eval, valid.index _ _ indexed] using
     AffinePlacement.embedded ctx (env.eval cfg.base) offset valid.bindings.scope.placement
 
 theorem Invariant.unembedded {index : IdxExpr}

@@ -4,14 +4,13 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwEncValue
 /-!
 # The parsed row of `geCopyFoldedWindow`
 
-This module states the row of `geCopyFoldedWindow`: it pins the virtual-word defines `vwWidth`, `vwPos`
-and `vwWindow` (`new_vwWidth_lookup`, `new_vwPos_lookup`, `new_vwWindow_lookup`), defines the row's word
-`cfE` and geometry `CFGeom`, and proves the parsed call from the gadget's own gates (`cf_parsedCall`)
-with the row's action read from the row alone (`cf_rowAction`).
+This module states the row of `geCopyFoldedWindow`: it pins the virtual-word defines `vwWidth`,
+`vwPos` and `vwWindow` (`new_vwWidth_lookup`, `new_vwPos_lookup`, `new_vwWindow_lookup`), defines
+the row's word `cfE` and geometry `CFGeom`, and proves the parsed call from the gadget's own gates
+(`cf_parsedCall`) with the row's action read from the row alone (`cf_rowAction`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `geCopyFoldedWindow`: the parsed row -/
 
@@ -79,7 +78,8 @@ theorem vwWidth_value (F : Nat) (c : Ctx) (Be Ge Le : SExpr) (bits G L : Nat) (h
   simp only [List.map_cons, List.map_nil, hB, hG, hL, List.zip_cons_cons, List.zip_nil_right,
     List.cons_append, List.nil_append]
   unfold vwWidthBody vwWidthN
-  exact evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (pcM1_value (F + 1) _ hb hg rfl rfl)
+  exact evalF_add_nat _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (pcM1_value (F + 1) _ hb hg rfl rfl)
     (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ "gSep" G rfl) (evalF_lit_any _ _ _ _)))
     (valN_var _ _ _ "pieceLen" L rfl)
 
@@ -149,7 +149,8 @@ theorem vwWindow_value (F : Nat) (c : Ctx) (Be Ge Le Re We Ke Ze : SExpr) (bits 
   have hix : ∀ fu, SExpr.evalF newDefs fu ci vwIx = ((k * W + i : Nat) : ℂ) := fun fu ↦
     evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (x "k" k rfl fu) (x "wMul" W rfl fu))
       (x "i" i rfl fu)
-  refine evalF_mul_nat _ _ _ _ _ _ _ ?_ (valN_pow _ _ _ _ _ 2 i (evalF_lit_any _ _ _ _) (x "i" i rfl _))
+  refine evalF_mul_nat _ _ _ _ _ _ _ ?_
+    (valN_pow _ _ _ _ _ 2 i (evalF_lit_any _ _ _ _) (x "i" i rfl _))
   refine valN_if_lt _ _ _ _ _ _ _ (k * W + i) _ _ (hix _)
     (vwWidth_value (F + 1) ci _ _ _ bits G L hb hg (x "bits" bits rfl _) (x "gSep" G rfl _)
       (x "pieceLen" L rfl _)) (fun h ↦ ?_) (fun h ↦ ?_)

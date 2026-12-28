@@ -35,7 +35,6 @@ bound `p` on the probability that a pair fails.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.IonQ.Success
 

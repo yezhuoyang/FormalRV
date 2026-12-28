@@ -3,16 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRow.OnePrimeSt
 /-!
 # The framed `gPrimes` row as parsed
 
-This module parses the framed `gPrimes` row as `prow` and names its family columns: the family `pfam`, the
-`assumes` writer `pIn` and the `ensures` writer `pOut`. It then splits the clauses into their parts and
-sorts the callee's clauses at each prime's call context into the caller's per-prime clauses (`loopSrc`) and
-its global clauses (`globSrc`). A clause that reads none of the names a call rebinds holds alike at the
-caller's and the callee's context (`loopSrc_ok`, `globSrc_ok`).
+This module parses the framed `gPrimes` row as `prow` and names its family columns: the family
+`pfam`, the `assumes` writer `pIn` and the `ensures` writer `pOut`. It then splits the clauses into
+their parts and sorts the callee's clauses at each prime's call context into the caller's per-prime
+clauses (`loopSrc`) and its global clauses (`globSrc`). A clause that reads none of the names a call
+rebinds holds alike at the caller's and the callee's context (`loopSrc_ok`, `globSrc_ok`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.PrimesFramed
 
@@ -263,8 +261,8 @@ theorem vk_cb (u : String → Nat) (k : Nat) : vk u k "cb" = u "cb" + k * pW u :
   simp only [vk, Symbolic.Env.update]; rfl
 
 theorem pW_vk (u : String → Nat) (k : Nat) : pW (vk u k) = pW u := by
-  simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,
-    HoareLoop1LookupContract.recordStride, vk, Symbolic.Env.update]
+  simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth,
+    OnePrimeFramed.u3W, HoareLoop1LookupContract.recordStride, vk, Symbolic.Env.update]
 
 theorem ag_glob (c : Ctx) (u : String → Nat) (k : Nat) :
     OnePrimeFramed.Subst.Ag ["i", "cb"] (ck c u k) c := by

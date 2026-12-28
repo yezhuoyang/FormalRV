@@ -5,14 +5,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.LookupAddRow
 /-!
 # The parsed row words of `gLaRwAtLoaded`: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedRow` that read no program:
-`ZoneBaseDefs`, `lwBuild`, `lwZbE`, `lwZsE`, `lwWE`, `lwPreEc`, `lwQEc`, `lwHI` and 3 more. CainXu2026 and
-GidneyEkera2021 use them. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedRow` keeps the rows
-that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedRow` that read
+no program: `ZoneBaseDefs`, `lwBuild`, `lwZbE`, `lwZsE`, `lwWE`, `lwPreEc`, `lwQEc`, `lwHI` and 3
+more. CainXu2026 and GidneyEkera2021 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedRow` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gLaRwAtLoaded`: the parsed row, the parsed call and its action -/
 

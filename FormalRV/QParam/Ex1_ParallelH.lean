@@ -11,11 +11,11 @@ import FormalRV.Shor.MeasuredANDUncompute
 # Worked exercise: the parallel Hadamard layer
 
 This module carries one parametric gadget, the Hadamard band `hLayer` written as a `forRange`, from
-syntax to a state claim along the canonical path. Elaboration gives the `n`-fold sequence of `H` gates
-(`elab_hLayer`), the shipped lowering `Circ.toBaseCom` sends it to `hBandCom` (`hLayer_lowers`), and the
-state layer proves that the band takes `|0…0⟩` to the uniform superposition (`hBandCom_makes_uniform`),
-using the contiguous case of `Ex1_HBandWires`. The gadget theorem `hLayer_uniform_superposition` composes
-the three at abstract `base`, `n` and `dim`.
+syntax to a state claim along the canonical path. Elaboration gives the `n`-fold sequence of `H`
+gates (`elab_hLayer`), the shipped lowering `Circ.toBaseCom` sends it to `hBandCom`
+(`hLayer_lowers`), and the state layer proves that the band takes `|0…0⟩` to the uniform
+superposition (`hBandCom_makes_uniform`), using the contiguous case of `Ex1_HBandWires`. The gadget
+theorem `hLayer_uniform_superposition` composes the three at abstract `base`, `n` and `dim`.
 
 ## Structure
 
@@ -32,8 +32,8 @@ both sides rather than omitted. A misspelled width parameter also gives zero tri
 `elab_hLayer_unbound_width`), so a vacuous success is one typo away.
 -/
 
--- Same hygiene as `FormalRV/QParam/Elab.lean`: an auto-bound implicit in a theorem statement is a vacuity
--- hazard (a mistyped identifier silently becomes a fresh universal variable).
+-- Same hygiene as `FormalRV/QParam/Elab.lean`: an auto-bound implicit in a theorem statement is a
+-- vacuity hazard (a mistyped identifier silently becomes a fresh universal variable).
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -67,7 +67,9 @@ theorem hLayer_owner :
 
 /-! ### Environment lookup — the two facts the binder discipline needs -/
 
--- the three variable-lookup facts every loop-body proof needs are stated once on the carrier (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`); this module used to prove its own copies
+-- the three variable-lookup facts every loop-body proof needs are stated once on the carrier
+-- (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`); this module used to prove its own
+-- copies
 export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self eval_var_unbound)
 
 /-! ## §2. Layer 1 — elaboration
@@ -119,7 +121,8 @@ theorem elab_hLayer_peel (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env env' 
 /-! ## §3. The shipped lowering — `Circ` to the repo's `BaseCom`
 
 Still structure: these are `Option (BaseCom dim)` equations. `Circ.toBaseCom` is the repo's own
-lowering (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`); this file does not define a second one. -/
+lowering (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`); this file does not define
+a second one. -/
 
 /-- The `BaseCom` a band of Hadamards lowers to. A `Nat → BaseCom dim`: it never sees a `Circ`. -/
 noncomputable def hBandCom (dim base : Nat) : Nat → BaseCom dim
@@ -173,7 +176,8 @@ def bandAssign (base n x : Nat) : Nat → Bool :=
   fun j => if base ≤ j ∧ j < base + n then Nat.testBit x (j - base) else false
 
 /-- `bandUpd base n g y` overwrites the band `[base, base+n)` of `g` with the bits of `y`, leaving
-    every wire outside the band at `g`; `bandAssign base n x` is `bandUpd base n (fun _ => false) x`. -/
+    every wire outside the band at `g`; `bandAssign base n x` is
+    `bandUpd base n (fun _ => false) x`. -/
 def bandUpd (base n : Nat) (g : Nat → Bool) (y : Nat) : Nat → Bool :=
   fun j => if base ≤ j ∧ j < base + n then Nat.testBit y (j - base) else g j
 
@@ -456,7 +460,8 @@ theorem c_eval_hBandCom (dim base : Nat) :
 theorem hBandCom_makes_uniform (dim base n : Nat) (hfit : base + n ≤ dim) :
     c_eval (hBandCom dim base n) (zeroKet dim * (zeroKet dim).conjTranspose)
       = uniformBand dim base n * (uniformBand dim base n).conjTranspose := by
-  rw [c_eval_hBandCom dim base n, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, bandMat_on_zeros_norm dim base n hfit]
+  rw [c_eval_hBandCom dim base n, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product,
+    bandMat_on_zeros_norm dim base n hfit]
 
 /-- **The lowered layer, on an arbitrary background.**  This is the `nparH` prefix of a
     program whose other bands are already loaded — the shape `Shor.prog` actually presents. -/
@@ -469,7 +474,8 @@ theorem hBandCom_makes_uniform_over (dim base : Nat) (bg : Nat → Bool) (n : Na
         * (((Real.sqrt 2 / 2 : ℂ)) ^ n •
             ∑ y ∈ Finset.range (2 ^ n),
               f_to_vec dim (Ex1W.bandOverW bg (fun i => base + i) n y)).conjTranspose := by
-  rw [c_eval_hBandCom dim base n, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, bandMat_on_band_zero dim base bg n hfit hbg]
+  rw [c_eval_hBandCom dim base n, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product,
+    bandMat_on_band_zero dim base bg n hfit hbg]
 
 /-! ## §5. The gadget theorem — the composition
 
@@ -521,7 +527,8 @@ theorem hLayer_zero_trip
       ∧ c_eval (hBandCom dim base 0) (zeroKet dim * (zeroKet dim).conjTranspose)
         = zeroKet dim * (zeroKet dim).conjTranspose := by
   refine ⟨hLayer_lowers genv aenv f dim env bv nv iv hne base 0 hb h0, ?_⟩
-  rw [c_eval_hBandCom dim base 0, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, bandMat_zero, Matrix.one_mul]
+  rw [c_eval_hBandCom dim base 0, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product,
+    bandMat_zero, Matrix.one_mul]
 
 /-! ## §6. The defect register — what this exercise exposed
 
@@ -538,11 +545,11 @@ reading of the source rather than a proof.
 
 * **D2 — the loop binder captures a parameter of the same name, silently.**
   `instantiate` conses `(v, lo + k)` onto the environment before elaborating the body
-  (`Circ.runAt` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`), so if the binder name equals a parameter name, the parameter is
-  shadowed and the gadget quietly means something else. Witnessed by `elab_hLayer_capture`:
-  `hLayer bv nv bv` elaborates to `H (k + k)` — the base parameter has been replaced by the loop
-  index, and nothing anywhere reports it. `elab_hLayer`'s `iv ≠ bv` hypothesis is exactly this
-  hazard made explicit; the language provides no such check.
+  (`Circ.runAt` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`), so if the binder name equals
+  a parameter name, the parameter is shadowed and the gadget quietly means something else. Witnessed
+  by `elab_hLayer_capture`: `hLayer bv nv bv` elaborates to `H (k + k)` — the base parameter has
+  been replaced by the loop index, and nothing anywhere reports it. `elab_hLayer`'s `iv ≠ bv`
+  hypothesis is exactly this hazard made explicit; the language provides no such check.
 
 * **D3 — the wire-range side condition cannot be stated in `Circ` at all.**
   Nothing in `Circ` carries a register width, so `base + n ≤ dim` is unstatable at Layer 1 and has
@@ -552,14 +559,14 @@ reading of the source rather than a proof.
   out-of-range convention (return `0`) means the failure is silent at the matrix level too.
 
 * **D4 — two loop constructors that are "identical in action" force two different proofs.**
-  `Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean` documents `forRange` and `forRangeH` as identical in action, and at
-  Layer 2 they are. At Layer 1 they are not (`Elab.unrollAsc_ne_unrollHead`), so no theorem in
-  this file transfers to the `forRangeH` spelling of the same gadget. Worse, the shapes dictate
-  the Layer-2 combinatorics: `unrollAsc` peels the last cell, which forced the induction in
-  `bandMat_on_zeros` to peel the top wire of the band and therefore to use the `2^n + x` bit
-  split (`Nat.testBit_two_pow_add_eq`). The `forRangeH` version would peel the bottom wire and
-  need a different bit split. A purely presentational choice at Layer 1 propagates into the
-  arithmetic of the Layer-2 proof.
+  `Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean` documents `forRange` and `forRangeH` as
+  identical in action, and at Layer 2 they are. At Layer 1 they are not
+  (`Elab.unrollAsc_ne_unrollHead`), so no theorem in this file transfers to the `forRangeH` spelling
+  of the same gadget. Worse, the shapes dictate the Layer-2 combinatorics: `unrollAsc` peels the
+  last cell, which forced the induction in `bandMat_on_zeros` to peel the top wire of the band and
+  therefore to use the `2^n + x` bit split (`Nat.testBit_two_pow_add_eq`). The `forRangeH` version
+  would peel the bottom wire and need a different bit split. A purely presentational choice at Layer
+  1 propagates into the arithmetic of the Layer-2 proof.
 
 * **D5 — the language's empty loop and the core library's empty column disagree.**
   `Circ.skip` lowers to `Com.cskip`, whose `c_eval` is the identity superoperator for every `dim`.
@@ -573,15 +580,16 @@ reading of the source rather than a proof.
   This gadget is purely unitary, but `Circ.toBaseCom` emits `Com.useq` of `Com.embedU`, i.e. a
   `BaseCom`, so the only semantics reachable from the shipped path is the density semantics
   `c_eval`. A `uc_eval` statement about the band is not directly reachable: `c_eval_hBandCom` had
-  to re-derive the conjugation `M ρ M†` by hand, and the pure-state form needed `FormalRV.Shor.MeasuredANDUncompute.conj_outer_product`.
-  Core does have a two-at-a-time fusion (`c_equiv_useq_embedU_embedU` in `FormalRV/Core/DensitySem.lean`), but no `n`-ary one, so a
+  to re-derive the conjugation `M ρ M†` by hand, and the pure-state form needed
+  `FormalRV.Shor.MeasuredANDUncompute.conj_outer_product`. Core does have a two-at-a-time fusion
+  (`c_equiv_useq_embedU_embedU` in `FormalRV/Core/DensitySem.lean`), but no `n`-ary one, so a
   unitary gadget of `n` gates cannot be handed to the unitary layer without a bespoke induction.
   Consequence for the layer discipline: Layer 2 for any unitary gadget is forced through density
   matrices, or through a hand-written second lowering — which is how seventeen semantics happen.
 
 * **D7 — elaboration does not flatten `embed`, so the lowering's `off` is load-bearing.**
-  Already recorded in `FormalRV/QParam/Elab.lean` (`elab_embed_is_not_flattened`); this file shows the
-  downstream cost. `toBaseCom_unrollAsc_H` has to be stated at an arbitrary `off` and lands on
+  Already recorded in `FormalRV/QParam/Elab.lean` (`elab_embed_is_not_flattened`); this file shows
+  the downstream cost. `toBaseCom_unrollAsc_H` has to be stated at an arbitrary `off` and lands on
   `hBandCom dim (off + b) n`, so the "ground" circuit's wire numbers are not the wires it acts on.
   The `Nat.zero_add` at the end of `hLayer_lowers` is that seam.
 

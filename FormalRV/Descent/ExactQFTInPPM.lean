@@ -4,53 +4,55 @@ import FormalRV.Descent.RealDictionary
 /-!
 # Exact inverse QFT as a depth-parametric rotation list
 
-This module writes the exact inverse-QFT rotation list `exactIQFTRots m`, every ladder rung kept, in the
-depth-parametric rotation IR of `Descent/RotN.lean`. A controlled phase at distance `d` becomes three `Z`
-rotations at angle `π / 2 ^ (d + 2)`, with the factor of 4 isolated in `quarter_angle` and the case
-`d = 1` matched to `csDagRots` by `cpRungRots_one_eq_csDagRots`. `exactIQFT_denote` and
+This module writes the exact inverse-QFT rotation list `exactIQFTRots m`, every ladder rung kept, in
+the depth-parametric rotation IR of `Descent/RotN.lean`. A controlled phase at distance `d` becomes
+three `Z` rotations at angle `π / 2 ^ (d + 2)`, with the factor of 4 isolated in `quarter_angle` and
+the case `d = 1` matched to `csDagRots` by `cpRungRots_one_eq_csDagRots`. `exactIQFT_denote` and
 `uc_eval_QFTinv_eq_exactIQFT` identify `denoteSeq m (exactIQFTRots m)` with
-`revPerm m * uc_eval (BaseUCom.QFTinv m)` up to one explicit nonzero scalar, with no error term. The list
-has no SWAPs and no lowering to `PPMProg`, and its rotations leave the Clifford+T alphabet.
+`revPerm m * uc_eval (BaseUCom.QFTinv m)` up to one explicit nonzero scalar, with no error term. The
+list has no SWAPs and no lowering to `PPMProg`, and its rotations leave the Clifford+T alphabet.
 
 The banded `aqft2Rots` keeps only the `d = 1` rungs because the angle alphabet `RAngle` (`π`, `π/2`,
 `π/4`, `π/8`) cannot name `π/2^e` for `e ≥ 4`. That is a limit of the syntax type, not of the
-denotation: `rotOf` takes any real angle, and `Descent/AngleDepth.lean` has `RAngleN.val = π / 2 ^ exp`.
+denotation: `rotOf` takes any real angle, and `Descent/AngleDepth.lean` has
+`RAngleN.val = π / 2 ^ exp`.
 
 ## §A. Angle conventions
 
-1. Circuit rung angle `λ`: `inverse_qft_phase_ladder n t` emits `controlled_Rz j t (-(π / 2 ^ (j - t)))`
-   for `t < j < n`, so the rung at distance `d = j - t` has `λ = −π/2^d` (`ladderTriples` reads the
-   triples `(control, target, d)` off the definition).
-2. `BaseUCom.controlled_Rz q t lam` puts its single-qubit rotations at `lam/2`; that halving is inside
-   `controlled_Rz_dictionary`, stated for any real `lam`.
+1. Circuit rung angle `λ`: `inverse_qft_phase_ladder n t` emits
+   `controlled_Rz j t (-(π / 2 ^ (j - t)))` for `t < j < n`, so the rung at distance `d = j - t` has
+   `λ = −π/2^d` (`ladderTriples` reads the triples `(control, target, d)` off the definition).
+2. `BaseUCom.controlled_Rz q t lam` puts its single-qubit rotations at `lam/2`; that halving is
+   inside `controlled_Rz_dictionary`, stated for any real `lam`.
 3. The matched diagonal form is `cphaseLSB n j t (−π/2^d)`, in the rotation IR's LSB index order.
 4. Full-angle rotation `θ`: `rotOf θ P = cos θ·1 − i·sin θ·P = e^{−iθP}`. With `x = (1 − z)/2`,
-   `e^{iλ x_a x_b} = e^{iλ/4} · e^{−i(λ/4)z_a} · e^{−i(λ/4)z_b} · e^{+i(λ/4)z_a z_b}`, so the rung at
-   `λ = −π/2^d` is three `Z`-type rotations at `θ = π / 2 ^ (d + 2)` (signs `−, −, +`) times the global
-   phase `e^{+iθ}`. The factor 4 is `quarter_angle : 4 · (π/2^(d+2)) = π/2^d`, used once, in
+   `e^{iλ x_a x_b} = e^{iλ/4} · e^{−i(λ/4)z_a} · e^{−i(λ/4)z_b} · e^{+i(λ/4)z_a z_b}`, so the rung
+   at `λ = −π/2^d` is three `Z`-type rotations at `θ = π / 2 ^ (d + 2)` (signs `−, −, +`) times the
+   global phase `e^{+iθ}`. The factor 4 is `quarter_angle : 4 · (π/2^(d+2)) = π/2^d`, used once, in
    `denoteSeq_cpRungRots`; at `d = 1` this is `csDagRots` (three `π/8` rotations), proved correct
    independently by `csDag_rots_denote`.
 
 ## §B. What is proved
 
 For every `0 < m`, `exactIQFT_denote` gives
-`denoteSeq m (exactIQFTRots m) = (exactIQFTPhase m / (√2/2)^m) • (revPerm m * uc_eval (BaseUCom.QFTinv m))`,
-and `uc_eval_QFTinv_eq_exactIQFT` is its inverse form (`exactIQFTPhase_ne_zero`, `sqrt2_half_pow_ne_zero`).
-`BaseUCom.QFTinv` is reached through `real_QFTinv_layer_bridge`. `uc_eval` is MSB-first and the rotation IR
-LSB-first, so dictionary entries carry `revPerm n * _ * revPerm n`; here one `revPerm` is consumed by the
-circuit's bit-reversal SWAP cascade (`bit_reversal_swaps_eq_revPerm`), as in
-`real_QFTinv_layer_dictionary`.
+`denoteSeq m (exactIQFTRots m) = (exactIQFTPhase m / (√2/2)^m) • (revPerm m * uc_eval
+(BaseUCom.QFTinv m))`, and `uc_eval_QFTinv_eq_exactIQFT` is its inverse form
+(`exactIQFTPhase_ne_zero`, `sqrt2_half_pow_ne_zero`). `BaseUCom.QFTinv` is reached through
+`real_QFTinv_layer_bridge`. `uc_eval` is MSB-first and the rotation IR LSB-first, so dictionary
+entries carry `revPerm n * _ * revPerm n`; here one `revPerm` is consumed by the circuit's
+bit-reversal SWAP cascade (`bit_reversal_swaps_eq_revPerm`), as in `real_QFTinv_layer_dictionary`.
 
 ## §C. Scope
 
 * `exactIQFTRots m` holds every rotation and Hadamard of the countdown half of
-  `bit_reversal_swaps m ; countdown m m` (`real_QFTinv_layer_decomp`) and no SWAPs; the SWAP half is the
-  remaining `revPerm m`. Identifying the rotation rendering `bitRevRots` with `revPerm m` is not done here.
-* Rotations at depth `e ≥ 4` are expressible and exactly denoted but are not Clifford+T; realizing them
-  needs magic-state synthesis (`O(log(1/ε))` T gates each). §5 proves they leave the alphabet
+  `bit_reversal_swaps m ; countdown m m` (`real_QFTinv_layer_decomp`) and no SWAPs; the SWAP half is
+  the remaining `revPerm m`. Identifying the rotation rendering `bitRevRots` with `revPerm m` is not
+  done here.
+* Rotations at depth `e ≥ 4` are expressible and exactly denoted but are not Clifford+T; realizing
+  them needs magic-state synthesis (`O(log(1/ε))` T gates each). §5 proves they leave the alphabet
   (`exactIQFT_escapes_RAngle`); it does not discharge their cost.
-* There is no lowering to `PPMProg`, no T-count (`magicDepth` is a syntactic maximum, not a cost model)
-  and no success-probability claim.
+* There is no lowering to `PPMProg`, no T-count (`magicDepth` is a syntactic maximum, not a cost
+  model) and no success-probability claim.
 * `QFTinv` is not proved equal to `IQFT_matrix` here; that is `uc_eval_QFTinv_eq_IQFT_matrix`.
 -/
 
@@ -82,11 +84,12 @@ def cpRungRots (d x y : Nat) : List RotN :=
 
 /-- **The exact (unbanded) phase ladder for one target.**  Controls `t+1 … n−1`, in that order,
 each at its own distance `k − t`.  Nothing is dropped — contrast `aqftLadderLow`
-(`aqftLadderLow` in `FormalRV/PauliRotation/Compiler/QFTLadder.lean`), which keeps only the single `d = 1` rung per target.
+(`aqftLadderLow` in `FormalRV/PauliRotation/Compiler/QFTLadder.lean`), which keeps only the single
+`d = 1` rung per target.
 
 The index list `List.range' (t + 1) (n - (t + 1))` is copied from
-`RealDictionary.ladderFoldLSB` (`FormalRV/Descent/RealDictionary.lean`), which in turn comes from the
-repo's own `ControlledRzCommute.inverse_qft_phase_ladder_uc_eval_fold`, so the control order is
+`RealDictionary.ladderFoldLSB` (`FormalRV/Descent/RealDictionary.lean`), which in turn comes from
+the repo's own `ControlledRzCommute.inverse_qft_phase_ladder_uc_eval_fold`, so the control order is
 the real circuit's, not a choice made here. -/
 def cpLadderRots (n t : Nat) : List RotN :=
   (List.range' (t + 1) (n - (t + 1))).flatMap (fun k => cpRungRots (k - t) t k)
@@ -295,9 +298,9 @@ theorem denoteSeq_cpRungRots (n d x y : Nat) (hxy : x < y) (hy : y < n) :
       (congr 1; linarith [quarter_angle d])
 
 /-- **The anchor.**  At `d = 1` the general recipe is the repo's hand-built `csDagRots`
-(`csDagRots` in `FormalRV/PauliRotation/Compiler/QFTLadder.lean`) — same signs, same axes, same `π/8` — embedded by `ofRot`.  So the
-generalization is pinned to an object whose semantics were proved independently
-(`QFTRows.csDag_rots_denote`), rather than only to its own derivation. -/
+(`csDagRots` in `FormalRV/PauliRotation/Compiler/QFTLadder.lean`) — same signs, same axes, same
+`π/8` — embedded by `ofRot`.  So the generalization is pinned to an object whose semantics were
+proved independently (`QFTRows.csDag_rots_denote`), rather than only to its own derivation. -/
 theorem cpRungRots_one_eq_csDagRots (t : Nat) :
     cpRungRots 1 t (t + 1) = (csDagRots t).map ofRot := rfl
 

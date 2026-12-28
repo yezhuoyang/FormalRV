@@ -4,17 +4,17 @@ import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Summary.ResourceProof
 /-!
 # Runway resource columns: subtraction, shift, fold and unfold of one runway
 
-This module proves the GE2021 runway resource columns for one runway's subtraction (`geSubRunway`), the
-shift (`geShiftUp`), and one fold and unfold (`geFoldOne`, `geUnfoldOne`). Each column is the pair the
-resource lane proves for its gadgets: the elaborated call prices to an explicit cost (`*_elab_cost`, for
-example `geSubRunway_elab_cost`), and the parsed `resource` line evaluates to that cost
-(`geSubRunway_R_count_parsed_holds`, `geShiftUp_R_count_parsed_holds`, `geFoldOne_R_count_parsed_holds`,
-`geUnfoldOne_R_count_parsed_holds`). The kept leaves (`cPrepConst`, `cxCascade`, `relocAdder`, `accYSwapG`)
-enter through their existing pricing lemmas, read against the source gadget table.
+This module proves the GE2021 runway resource columns for one runway's subtraction (`geSubRunway`),
+the shift (`geShiftUp`), and one fold and unfold (`geFoldOne`, `geUnfoldOne`). Each column is the
+pair the resource lane proves for its gadgets: the elaborated call prices to an explicit cost
+(`*_elab_cost`, for example `geSubRunway_elab_cost`), and the parsed `resource` line evaluates to
+that cost (`geSubRunway_R_count_parsed_holds`, `geShiftUp_R_count_parsed_holds`,
+`geFoldOne_R_count_parsed_holds`, `geUnfoldOne_R_count_parsed_holds`). The kept leaves
+(`cPrepConst`, `cxCascade`, `relocAdder`, `accYSwapG`) enter through their existing pricing lemmas,
+read against the source gadget table.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Resource columns: one runway's subtraction, the shift, and one fold and unfold
 
@@ -144,15 +144,18 @@ theorem geSubRunway_R_count_parsed (dim n cm : Nat) :
     rw [evalF_var_any]; simp [c, Ctx.lookupVar, ctxOf, natEnv]
   have lc : ∀ f, SExpr.evalF ResourceProof.geDefs f c (.var "cm") = ((cm : ℕ) : ℂ) := fun f ↦ by
     rw [evalF_var_any]; simp [c, Ctx.lookupVar, ctxOf, natEnv]
-  have ht := app_lin_value "toffRelocAdder" 2 FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup 63 c _ n (ln 63)
-  have hc := app_lin_value "cliffRelocAdder" 4 FormalRV.Audit.GidneyEkera2021.ResourceProof.cliffRelocAdder_lookup 63 c _ n (ln 63)
+  have ht := app_lin_value "toffRelocAdder" 2
+    FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup 63 c _ n (ln 63)
+  have hc := app_lin_value "cliffRelocAdder" 4
+    FormalRV.Audit.GidneyEkera2021.ResourceProof.cliffRelocAdder_lookup 63 c _ n (ln 63)
   intro key val hmem
   rw [rsSub_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
   · exact toI_of_natCast_eq ht
   · exact toI_of_natCast_eq (by
-      rw [evalF_mul_nat _ _ _ _ _ 7 (2 * n) (evalF_lit_any _ _ _ _) ht]; simp only [subRwCost]; congr 1
+      rw [evalF_mul_nat _ _ _ _ _ 7 (2 * n) (evalF_lit_any _ _ _ _) ht]
+      simp only [subRwCost]; congr 1
       ring)
   · exact toI_of_natCast_eq (by
       rw [evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
@@ -207,7 +210,7 @@ theorem geShiftUp_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_const
     (genv := ResourceProof.geGadgets) (aenv := aenv) eenv lenv (f + 6) hfind [nE, sE,
         bE] hm rfl hsub
-    (accYSwapCost 1) nv (by simpa [nexpr_eval] using! hn)
+    (accYSwapCost 1) nv (by simpa [nexpr_eval] using hn)
     (fun k ↦ ResourceProof.accYSwapG_elab_cost _ lenv f _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl 1
       (by simp [nexpr_eval]))) ?_
   simp only [Option.some_inj, shiftCost, accYSwapCost, Cost.mk.injEq]
@@ -404,15 +407,18 @@ theorem geFoldOne_R_count_parsed (dim cm : Nat) :
   have l1 : ∀ f, SExpr.evalF ResourceProof.geDefs f c (.add (.var "cm") (.lit 1)) = ((cm + 1 : ℕ) :
       ℂ) :=
     fun f ↦ evalF_add_nat _ _ _ _ _ _ _ (lc f) (evalF_lit_any _ _ _ _)
-  have ht := app_lin_value "toffRelocAdder" 2 FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup 63 c _ _ (l1 63)
-  have hc := app_lin_value "cliffRelocAdder" 4 FormalRV.Audit.GidneyEkera2021.ResourceProof.cliffRelocAdder_lookup 63 c _ _ (l1 63)
+  have ht := app_lin_value "toffRelocAdder" 2
+    FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup 63 c _ _ (l1 63)
+  have hc := app_lin_value "cliffRelocAdder" 4
+    FormalRV.Audit.GidneyEkera2021.ResourceProof.cliffRelocAdder_lookup 63 c _ _ (l1 63)
   intro key val hmem
   rw [rsFold1_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
   · exact toI_of_natCast_eq ht
   · exact toI_of_natCast_eq (by
-      rw [evalF_mul_nat _ _ _ _ _ 7 _ (evalF_lit_any _ _ _ _) ht]; simp only [fold1Cost]; congr 1; ring)
+      rw [evalF_mul_nat _ _ _ _ _ 7 _ (evalF_lit_any _ _ _ _) ht]; simp only [fold1Cost]
+      congr 1; ring)
   · exact toI_of_natCast_eq (by
       rw [evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 6)
         (evalF_mul_nat _ _ _ _ _ 2 cm (evalF_lit_any _ _ _ _) (lc 64))) hc]; simp only [fold1Cost])
@@ -428,18 +434,22 @@ theorem geUnfoldOne_R_count_parsed (dim cm : Nat) :
   have l1 : ∀ f, SExpr.evalF ResourceProof.geDefs f c (.add (.var "cm") (.lit 1)) = ((cm + 1 : ℕ) :
       ℂ) :=
     fun f ↦ evalF_add_nat _ _ _ _ _ _ _ (lc f) (evalF_lit_any _ _ _ _)
-  have ht := app_lin_value "toffRelocAdder" 2 FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup 63 c _ _ (l1 63)
-  have hc := app_lin_value "cliffRelocAdder" 4 FormalRV.Audit.GidneyEkera2021.ResourceProof.cliffRelocAdder_lookup 63 c _ _ (l1 63)
+  have ht := app_lin_value "toffRelocAdder" 2
+    FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup 63 c _ _ (l1 63)
+  have hc := app_lin_value "cliffRelocAdder" 4
+    FormalRV.Audit.GidneyEkera2021.ResourceProof.cliffRelocAdder_lookup 63 c _ _ (l1 63)
   intro key val hmem
   rw [rsUnfold1_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
   · exact toI_of_natCast_eq ht
   · exact toI_of_natCast_eq (by
-      rw [evalF_mul_nat _ _ _ _ _ 7 _ (evalF_lit_any _ _ _ _) ht]; simp only [unfold1Cost]; congr 1; ring)
+      rw [evalF_mul_nat _ _ _ _ _ 7 _ (evalF_lit_any _ _ _ _) ht]; simp only [unfold1Cost]
+      congr 1; ring)
   · exact toI_of_natCast_eq (by
       rw [evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 8)
-        (evalF_mul_nat _ _ _ _ _ 4 cm (evalF_lit_any _ _ _ _) (lc 64))) hc]; simp only [unfold1Cost])
+        (evalF_mul_nat _ _ _ _ _ 4 cm (evalF_lit_any _ _ _ _) (lc 64))) hc];
+        simp only [unfold1Cost])
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
 

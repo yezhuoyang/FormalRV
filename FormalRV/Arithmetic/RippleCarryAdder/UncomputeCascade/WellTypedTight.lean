@@ -5,18 +5,19 @@ import FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.WellTypedBackbone
 
 This module proves that the patched adder `gidney_adder_full_faithful_no_measurement_patched w` is
 `Gate.WellTyped D` whenever `2 ≤ w` and `3 * w ≤ D` (`patched_wt_at`), two wires tighter than the
-`adder_n_qubits w = 3 * w + 2` of `WellTypedBackbone`. The proofs repeat that module's, with the bound taken
-as a hypothesis: per-step bounds (`first_wt_at`, `interior_wt_at`, `last_wt_at` and their reverse forms),
-cascade bounds (`propagation_wt_at`, `propagation_rev_wt_at`, `cascade_wt_at`), and `forward_full_wt_at`
-and `full_rev_patched_wt_at`. The bound is sharp, since the width-3 adder touches wire 8, and control
-examples show `WellTyped 9` at `w = 3`, which the `adder_n_qubits 3 = 11` bound does not give. The tight
-bound is what `gLoop2Step` in `Gidney2025.prog` needs: its width-`n` adder has a flag at `3*n+1`, and
+`adder_n_qubits w = 3 * w + 2` of `WellTypedBackbone`. The proofs repeat that module's, with the
+bound taken as a hypothesis: per-step bounds (`first_wt_at`, `interior_wt_at`, `last_wt_at` and
+their reverse forms), cascade bounds (`propagation_wt_at`, `propagation_rev_wt_at`,
+`cascade_wt_at`), and `forward_full_wt_at` and `full_rev_patched_wt_at`. The bound is sharp, since
+the width-3 adder touches wire 8, and control examples show `WellTyped 9` at `w = 3`, which the
+`adder_n_qubits 3 = 11` bound does not give. The tight bound is what `gLoop2Step` in
+`Gidney2025.prog` needs: its width-`n` adder has a flag at `3*n+1`, and
 `applyNat_commute_update_above_dim` moves that flag past the adder only when `dim ≤ 3*n+1`.
 
-The spans (largest wire touched plus one) of the pieces, as measured by `#eval` over the `Gate` tree:
-the full patched adder `3*w`; the first step and its patched reverse 5; interior step `i` and its
-reverse `3*i + 5`; last step `i` and its reverse `3*i + 3`; `gidney_final_cx_cascade k` `3*k - 1`;
-`gidney_adder_forward_with_propagation k` `3*k + 2` (both 0 at `k = 0`).
+The spans (largest wire touched plus one) of the pieces, as measured by `#eval` over the `Gate`
+tree: the full patched adder `3*w`; the first step and its patched reverse 5; interior step `i` and
+its reverse `3*i + 5`; last step `i` and its reverse `3*i + 3`; `gidney_final_cx_cascade k`
+`3*k - 1`; `gidney_adder_forward_with_propagation k` `3*k + 2` (both 0 at `k = 0`).
 -/
 
 set_option autoImplicit false

@@ -79,9 +79,9 @@ theorem Certificate.sound {dim : Nat} {env : VarEnv} {aenv : ArrEnv} {off : Nat}
       intro ρ hρ
       have exact_of_zero {a b : DensityMat dim} (h : ‖a - b‖ ≤ 0) : a = b :=
         sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm h (norm_nonneg _)))
-      have hp' := exact_of_zero (by simpa only [zero_mul] using! ihp ρ (hi ρ hρ))
+      have hp' := exact_of_zero (by simpa only [zero_mul] using ihp ρ (hi ρ hρ))
       have hl' := exact_of_zero
-        (by simpa only [zero_mul] using! ihl (c_eval Cp₁ ρ) (hpres ρ hρ))
+        (by simpa only [zero_mul] using ihl (c_eval Cp₁ ρ) (hpres ρ hρ))
       rw [c_eval_useq, hl', hp', hc]
       simp only [idealRotations_append, Function.comp_apply, sub_self, norm_zero,
         zero_mul, le_refl]

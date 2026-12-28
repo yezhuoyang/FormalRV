@@ -3,11 +3,11 @@ import FormalRV.PPM.Syntax.Program
 /-!
 # Resource counters for the PPM program IR
 
-This module defines independent counters for the PPM program IR, importing only that IR: measurements
-(`countMeas`), corrections (`countCorrect`) and magic-state consumption (`countMagicT`, `countMagicCCZ`,
-`countMagic`), built from per-statement counters. It proves that each counter is additive over program
-concatenation (`countMeas_append` and the others) and that the classical width equals the measurement
-count (`cwidth_eq_countMeas`).
+This module defines independent counters for the PPM program IR, importing only that IR:
+measurements (`countMeas`), corrections (`countCorrect`) and magic-state consumption (`countMagicT`,
+`countMagicCCZ`, `countMagic`), built from per-statement counters. It proves that each counter is
+additive over program concatenation (`countMeas_append` and the others) and that the classical width
+equals the measurement count (`cwidth_eq_countMeas`).
 -/
 
 namespace FormalRV.Resource

@@ -10,7 +10,6 @@ uses (`Protocol`, `stream_sound_abs`); the loops the call-level pass emits (`KRe
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 open scoped Matrix
@@ -225,10 +224,11 @@ end Abstract
 
 /-! ## §9. The loops of the call-level pass
 
-A call window of the pass is `for z < n: splitZ (c_z → h_z) ;; call' ;; for z < n: eraseZ (c_z ← h_z)`:
-the pairs `(c_z, h_z)` are on distinct wires, so they are independent (`Family`); the contract of the
-call is relative to all of them at once (`KRelN`): it commutes with every pair, and the emitted
-call agrees with the original on the intersection of the supports. -/
+A call window of the pass is
+`for z < n: splitZ (c_z → h_z) ;; call' ;; for z < n: eraseZ (c_z ← h_z)`: the pairs `(c_z, h_z)`
+are on distinct wires, so they are independent (`Family`); the contract of the call is relative to
+all of them at once (`KRelN`): it commutes with every pair, and the emitted call agrees with the
+original on the intersection of the supports. -/
 
 section Loops
 
@@ -334,8 +334,8 @@ theorem osum_krausRun {FS : CReg → Nat → Prop} {f : Nat → Recs → KList d
           = if Same FS r rec then epsRun W is (sand q.2 Y) else 0 := by
         intro q hq
         rw [osum_krausRun is (fun j hj => ho j (List.mem_cons_of_mem _ hj))
-          (fun j hj => hs j (List.mem_cons_of_mem _ hj)) (fun j hj => hk j (List.mem_cons_of_mem _ hj))
-          q.1 _ rec]
+          (fun j hj => hs j (List.mem_cons_of_mem _ hj))
+          (fun j hj => hk j (List.mem_cons_of_mem _ hj)) q.1 _ rec]
         simp only [hs i List.mem_cons_self r q hq rec]
       rw [List.map_congr_left ih, epsRun_cons]
       by_cases hr : Same FS r rec
@@ -393,7 +393,8 @@ def slotLoop (ctx : Context) (v : String) (lo hi x0 x1 x2 : GExpr) : CReg → Na
 theorem kraus_forRange (K : AtomK d) (ctx : Context) (v : String) (lo hi : GExpr)
     (b : QParamPPMAST) (r : Recs) :
     kraus K ctx (.forRange v lo hi b) r
-      = krausRun (fun i => kraus K (tripCtx ctx v lo i) b) (List.range (ctx.index hi - ctx.index lo)) r :=
+      = krausRun (fun i => kraus K (tripCtx ctx v lo i) b)
+      (List.range (ctx.index hi - ctx.index lo)) r :=
   rfl
 
 end Loops
@@ -472,7 +473,7 @@ theorem loop_protocol {W : Nat → Wires d} {K : AtomK d} {ctx : Context} {v : S
       have hi'' := List.mem_range.mp hi'
       have hq' : q ∈ kraus K (tripCtx ctx v lo i) (splitAst c h x0 x1) r' := hq
       rw [kraus_split (hP i hi'') r'] at hq'
-      simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hq'
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hq'
       rcases hq' with rfl | rfl | rfl | rfl <;>
         exact same_trans (same_write _ r' .c _ _ (s0 i hi''))
           (same_write _ _ .c _ _ (s1 i hi''))
@@ -485,7 +486,7 @@ theorem loop_protocol {W : Nat → Wires d} {K : AtomK d} {ctx : Context} {v : S
         have hi'' := List.mem_range.mp hi'
         have hq' : q ∈ kraus K (tripCtx ctx v lo i) (eraseAst c h x2) r := hq
         rw [kraus_erase (hP i hi'') r] at hq'
-        simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hq'
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hq'
         rcases hq' with rfl | rfl <;>
           exact same_write_iff (hFS _ _ (s2 i hi'')) r _ rec'
     ε_add := epsRun_add _
@@ -573,7 +574,7 @@ theorem example_relations :
   · ext ⟨a, b⟩ ⟨a', b'⟩
     cases a <;> cases b <;> cases a' <;> cases b' <;>
       simp [exZ, exA, exB, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.diagonal_apply,
-        Fintype.sum_prod_type, Fintype.sum_bool, Matrix.one_apply]
+        Fintype.sum_prod_type]
 
 /-- A concrete pair of scratch operators. -/
 noncomputable def exampleWires : Wires (Bool × Bool) where

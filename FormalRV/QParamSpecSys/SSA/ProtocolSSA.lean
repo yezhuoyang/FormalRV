@@ -4,11 +4,11 @@ import FormalRV.QParamSpecSys.Materialize.Materialize
 /-!
 # SSA soundness of protocol execution
 
-This module proves SSA soundness of the canonical protocol execution for arbitrary instruction lists.
-Decoding updates readiness but preserves record identity, and every write is kept in the history, so an
-accepted suffix cannot hide an earlier write. The results are `fresh_writes`, `run_keys`, `run_unique`,
-`all_writes_unique`, `certificate_ssa` and `materialized_ssa`, over the record list `writes`. No new
-protocol checker is used.
+This module proves SSA soundness of the canonical protocol execution for arbitrary instruction
+lists. Decoding updates readiness but preserves record identity, and every write is kept in the
+history, so an accepted suffix cannot hide an earlier write. The results are `fresh_writes`,
+`run_keys`, `run_unique`, `all_writes_unique`, `certificate_ssa` and `materialized_ssa`, over the
+record list `writes`. No new protocol checker is used.
 -/
 namespace FormalRV.QParamSpecSys.ProtocolSSA
 open FormalRV.System.SysProg FormalRV.QEC.Parametric Protocol
@@ -41,7 +41,7 @@ theorem advance_keys (P : SysParams) (env : String → Nat) (s : State) (op : Sy
   all_goals
     have noWrites : recordKeys env op.writes = [] := by
       simp only [recordsOK, kind, Bool.and_eq_true] at valid
-      simpa using! valid.2.1.2
+      simpa using valid.2.1.2
     rw [noWrites, List.append_nil]
     apply List.map_congr_left
     intro record _

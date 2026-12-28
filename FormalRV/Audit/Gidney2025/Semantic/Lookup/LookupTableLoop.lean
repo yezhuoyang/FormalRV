@@ -3,10 +3,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.AnfFoldValue
 /-!
 # ANF table loop of `lookupPP` as a basis-function map
 
-This module describes the middle stage of `lookupPP`, the ANF table loop, as a `BasisFn` map. It defines
-the action (`tblBit`, `tblInner`, `tblOuter`, `tblAll`), proves the inner fold (`tbl_inner_fold`) and the
-outer fold (`tbl_outer_fold`, with the accumulator `tblAcc`), and identifies the accumulator with bit `j`
-of the ANF fold (`tblBit_eq_testBit`, `tblAcc_eq_anfFold_bit`).
+This module describes the middle stage of `lookupPP`, the ANF table loop, as a `BasisFn` map. It
+defines the action (`tblBit`, `tblInner`, `tblOuter`, `tblAll`), proves the inner fold
+(`tbl_inner_fold`) and the outer fold (`tbl_outer_fold`, with the accumulator `tblAcc`), and
+identifies the accumulator with bit `j` of the ANF fold (`tblBit_eq_testBit`,
+`tblAcc_eq_anfFold_bit`).
 
 ## The loop
 
@@ -15,16 +16,17 @@ of the ANF fold (`tblBit_eq_testBit`, `tblAcc_eq_anfFold_bit`).
         if (Tanf[tOff + S] >> jOut) % 2 = 1:
           CX(ppBase+S, posBase + posStride*jOut)
 
-is a doubly nested `forRange` whose body is a compile-time conditional: `Tanf` is an array parameter, so
-the guard is decided during elaboration and each trip is either one `CX` or `skip`.
+is a doubly nested `forRange` whose body is a compile-time conditional: `Tanf` is an array
+parameter, so the guard is decided during elaboration and each trip is either one `CX` or `skip`.
 
 ## Why it is tractable
 
-Within one outer trip `S`, the inner loop writes `posBase + posStride*j` (distinct across `j` because
-`0 < posStride`) and reads `ppBase + S`, which the block's own `requires` puts strictly above every output
-wire (`posBase + posStride*W ≤ addrBase ∧ addrBase + a ≤ ppBase`). So the inner loop never reads what it
-has written, and each output cell is computed from the state the trip started in. Across `S` every trip
-writes the same output band: the loop accumulates the XOR of the selected table rows.
+Within one outer trip `S`, the inner loop writes `posBase + posStride*j` (distinct across `j`
+because `0 < posStride`) and reads `ppBase + S`, which the block's own `requires` puts strictly
+above every output wire (`posBase + posStride*W ≤ addrBase ∧ addrBase + a ≤ ppBase`). So the inner
+loop never reads what it has written, and each output cell is computed from the state the trip
+started in. Across `S` every trip writes the same output band: the loop accumulates the XOR of the
+selected table rows.
 
 ## Section map
 
@@ -136,7 +138,7 @@ theorem tbl_inner_fold (tanf : Nat → Nat) (tOff ppBase posBase posStride W S :
             show update _ _ _ (posBase + posStride * j) = _
             rw [update, ite_eq_left rfl, hT, hR, hb]
             simp
-          · have hb' : tblBit tanf tOff S j = false := by simpa using! hb
+          · have hb' : tblBit tanf tOff S j = false := by simpa using hb
             rw [ite_eq_right hb, hT, hb']
             simp
         · rw [hIf n]

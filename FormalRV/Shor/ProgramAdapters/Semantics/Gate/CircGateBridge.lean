@@ -18,9 +18,9 @@ fixed-body loop rules with arbitrary bounds (`toGate_forRange_fixed`, `toGate_fo
 
 ## The three hypotheses
 
-- `Circ.basisDefined` rules out `H`, `prim` and an un-inlined `call`, which have no bit-value meaning;
-  `Circ.applyNat` returns the input unchanged on them, so without it the theorem would describe a
-  silent identity.
+- `Circ.basisDefined` rules out `H`, `prim` and an un-inlined `call`, which have no bit-value
+  meaning; `Circ.applyNat` returns the input unchanged on them, so without it the theorem would
+  describe a silent identity.
 - `Circ.classicalFree` rules out `measure` and `cif`: `Circ.applyNat` has no classical register, and
   the semantics for a measured gadget is `Circ.denote`.
 - `Circ.ctrlFree` is the one mathematical hypothesis. `Gate.ctrlBy` distributes a control over a
@@ -32,10 +32,10 @@ fixed-body loop rules with arbitrary bounds (`toGate_forRange_fixed`, `toGate_fo
 
 `Circ.applyNat` evaluates index expressions at an empty `ArrEnv`, so a gadget reading a lookup table
 is inside the statement but outside its usefulness: both sides read the table as `0`. With
-`Circ.classicalFree` this excludes every GE2021 gadget from the QROM upward (`unaryQROMSeg` has a table
-read and a measured reset). What it covers is the pure-arithmetic core: the Cuccaro MAJ/UMA chains,
-`cuccaroAdder`, `copyWindowTo`, `cxCascade`, `powerProduct`, and hence `gRunwayAdd`, the leaf of
-GE2021's carry-runway adder.
+`Circ.classicalFree` this excludes every GE2021 gadget from the QROM upward (`unaryQROMSeg` has a
+table read and a measured reset). What it covers is the pure-arithmetic core: the Cuccaro MAJ/UMA
+chains, `cuccaroAdder`, `copyWindowTo`, `cxCascade`, `powerProduct`, and hence `gRunwayAdd`, the
+leaf of GE2021's carry-runway adder.
 -/
 
 namespace FormalRV.Shor.ProgramAdapters.CircGateBridge
@@ -66,7 +66,7 @@ theorem applyNat_foldl_seq (h : Nat → Gate) :
   intro ks
   induction ks with
   | nil => intro g0 f; rfl
-  | cons k ks ih => intro g0 f; simpa using! ih (Gate.seq g0 (h k)) f
+  | cons k ks ih => intro g0 f; simpa using ih (Gate.seq g0 (h k)) f
 
 /-- `Gate.applyNat` distributes over a right fold of `Gate.seq` — the head-first loop shape
 (`forRangeH`).  Note the right-hand side is the same left fold as above: the two association shapes
@@ -78,7 +78,7 @@ theorem applyNat_foldr_seq (h : Nat → Gate) :
   intro ks
   induction ks with
   | nil => intro f; rfl
-  | cons k ks ih => intro f; simpa using! ih (Gate.applyNat (h k) f)
+  | cons k ks ih => intro f; simpa using ih (Gate.applyNat (h k) f)
 
 /-! ## §2. The bridge -/
 
@@ -108,8 +108,8 @@ theorem applyNat_eq_toGate :
   | embed o b ih =>
       intro hb hc hf env
       funext f i
-      show (if o.eval env ≤ i then Circ.applyNat env b (fun j => f (j + o.eval env)) (i - o.eval env)
-              else f i)
+      show (if o.eval env ≤ i then Circ.applyNat env b (fun j => f (j + o.eval env))
+        (i - o.eval env) else f i)
              = Gate.applyNat (gateShift (o.eval env) (Circ.toGate env b)) f i
       rw [gateShift_eq_shiftGate, applyNat_shiftGate, congrFun (ih hb hc hf env)]
   | ite p a b iha ihb =>

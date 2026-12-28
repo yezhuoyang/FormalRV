@@ -4,13 +4,13 @@ import FormalRV.QParam.EmbedIsAMap
 /-!
 # Source call substitution through loops and nested calls
 
-This module extends source call substitution through all loop forms and resolved forward identity calls
-(`forwardCalls`, `elab_literalize`, `call_id`). The source elaborator freezes actual arguments in the
-caller, and symbolic substitution has the same elaboration when those expressions cannot be captured by
-a callee loop binder (`Avoids`, `avoidsCheck`, `avoids_checked`). The map-substitution and free-variable
-evaluation lemmas supply the binder facts. Nested calls need only resolve at this boundary: after their
-arguments are frozen, both elaborations invoke exactly the same callee with exactly the same remaining
-fuel.
+This module extends source call substitution through all loop forms and resolved forward identity
+calls (`forwardCalls`, `elab_literalize`, `call_id`). The source elaborator freezes actual arguments
+in the caller, and symbolic substitution has the same elaboration when those expressions cannot be
+captured by a callee loop binder (`Avoids`, `avoidsCheck`, `avoids_checked`). The map-substitution
+and free-variable evaluation lemmas supply the binder facts. Nested calls need only resolve at this
+boundary: after their arguments are frozen, both elaborations invoke exactly the same callee with
+exactly the same remaining fuel.
 -/
 
 set_option autoImplicit false
@@ -36,7 +36,7 @@ def avoidsCheck (σ : List (String × GExpr)) (c : Circ) : Bool :=
 
 theorem avoids_checked (σ : List (String × GExpr)) (c : Circ)
     (h : avoidsCheck σ c = true) : Avoids σ c.loopBinders := by
-  simpa [avoidsCheck, Avoids] using! h
+  simpa [avoidsCheck, Avoids] using h
 
 theorem Avoids.mono {σ : List (String × GExpr)} {vs ws : List String}
     (h : Avoids σ vs) (hsub : ∀ v ∈ ws, v ∈ vs) : Avoids σ ws :=
@@ -78,7 +78,7 @@ theorem elab_literalize (gs : GadgetEnv) (ae : ArrEnv) :
     | zero => simp [depth] at hf
     | succ fuel =>
       have hh : forwardCalls gs a = true ∧ forwardCalls gs b = true := by
-        simpa only [forwardCalls, Bool.and_eq_true] using! hc
+        simpa only [forwardCalls, Bool.and_eq_true] using hc
       have ha : depth a ≤ fuel := by simp only [depth] at hf; omega
       have hb : depth b ≤ fuel := by simp only [depth] at hf; omega
       have hsa := iha σ (hav.mono (fun v hv ↦ List.mem_append_left _ hv)) hh.1 fuel ha env
@@ -98,7 +98,7 @@ theorem elab_literalize (gs : GadgetEnv) (ae : ArrEnv) :
     | zero => simp [depth] at hf
     | succ fuel =>
       have hh : place.isId = true ∧ isRev name = false ∧ (gs.find name).isSome = true := by
-        simpa [forwardCalls] using! hc
+        simpa [forwardCalls] using hc
       obtain ⟨g, hg⟩ := Option.isSome_iff_exists.mp hh.2.2
       simp only [Circ.substE]
       rw [elab_call_idM gs ae fuel env hg _ (MapExpr_isId_subst place σ hh.1) hh.2.1,
@@ -134,7 +134,7 @@ theorem elab_literalize (gs : GadgetEnv) (ae : ArrEnv) :
         (hav.mono (fun w hw ↦ List.mem_cons_of_mem v hw)).filter _
       have hk1 : ∀ p ∈ σ.filter (fun p ↦ p.1 != v), p.1 ≠ v := by
         intro p hp
-        simpa using! (List.mem_filter.mp hp).2
+        simpa using (List.mem_filter.mp hp).2
       have hk2 : ∀ p ∈ literalize env ae (σ.filter (fun p ↦ p.1 != v)), p.1 ≠ v := by
         intro p hp
         simp only [literalize, List.mem_map] at hp

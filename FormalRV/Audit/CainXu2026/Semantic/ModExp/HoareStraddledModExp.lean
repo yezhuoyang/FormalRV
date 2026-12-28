@@ -3,15 +3,15 @@ import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareModExpError
 /-!
 # One-piece loaded modular exponentiation with straddled windows
 
-This module proves the one-piece loaded modular exponentiation for any factor table. Multiplication `m` adds
-`fac m e · y` in its first pass and `(N − facInv m e) · (fac m e · y mod N)` in its second, with
-`fac m e · facInv m e ≡ 1 (mod N)` (`tableF`, `tableF_window_sum`, `second_pass_clearsF`). The exponent
-register may be narrower than the windows read (`expBits ≤ mults·we`): the windows past its end read
-declared zero wires (`exponent_background_bitsP`). The main result `modexp_vector_errorF` states that the
-loop's vector and the two-coset reference (`idealFamilyF`) are normalized and their squared distance is at
-most `2·K/2^cm`, with `K = 2·m·windows` additions. This is `HoareModExpError` with the factor and the
-register width as parameters; Cain–Xu's straddled windows (`HoareStraddledExponent.factorSN`) are its
-instance.
+This module proves the one-piece loaded modular exponentiation for any factor table. Multiplication
+`m` adds `fac m e · y` in its first pass and `(N − facInv m e) · (fac m e · y mod N)` in its second,
+with `fac m e · facInv m e ≡ 1 (mod N)` (`tableF`, `tableF_window_sum`, `second_pass_clearsF`). The
+exponent register may be narrower than the windows read (`expBits ≤ mults·we`): the windows past its
+end read declared zero wires (`exponent_background_bitsP`). The main result `modexp_vector_errorF`
+states that the loop's vector and the two-coset reference (`idealFamilyF`) are normalized and their
+squared distance is at most `2·K/2^cm`, with `K = 2·m·windows` additions. This is `HoareModExpError`
+with the factor and the register width as parameters; Cain–Xu's straddled windows
+(`HoareStraddledExponent.factorSN`) are its instance.
 -/
 
 set_option autoImplicit false
@@ -62,7 +62,7 @@ theorem second_pass_clearsF (N fe fie x : Nat) (hlt : fie < N)
     (hinv : (fe * fie) % N = 1 % N) :
     (x + (N - fie) * (fe * x % N)) % N = 0 := by
   have hinv' : (fe : ZMod N) * (fie : ZMod N) = 1 := by
-    simpa only [Nat.cast_mul, Nat.cast_one] using! (ZMod.natCast_eq_natCast_iff' _ _ N).mpr hinv
+    simpa only [Nat.cast_mul, Nat.cast_one] using (ZMod.natCast_eq_natCast_iff' _ _ N).mpr hinv
   have hz : ((x + (N - fie) * (fe * x % N) : Nat) : ZMod N) = 0 := by
     rw [Nat.cast_add, Nat.cast_mul, Nat.cast_sub hlt.le, ZMod.natCast_self, ZMod.natCast_mod,
       Nat.cast_mul, zero_sub]
@@ -171,7 +171,7 @@ theorem two_pass_residue_endF {α : Type*}
     (passResidue we wm N es targetBase (fun k ↦ ((2 * m + 1) * windows + k) * tSize)
       T bgSecond residue windows = fun _ ↦ 0) := by
   constructor
-  · simpa only [ite_true, zero_add] using!
+  · simpa only [ite_true, zero_add] using
       passResidue_endF bits cm N we wm m 0 windows tSize es sourceBase f fi T
         bgFirst (fun _ ↦ 0) exponent residue firstSeed hbits he hr hjFirst hcap hcover hts
         hEFirst hSFirst (htable 0 (by omega))
@@ -256,7 +256,7 @@ theorem two_pass_support_discrepancyF
       (fun k hk a ↦ source_loaded_addend_ltF bits N we wm m 0 windows
         tSize es sourceBase k f fi T (bgFirst a) hN hk hts (htable 0 (by decide)))
     rw [hf] at h
-    simpa only [S0, S1, p0, Fintype.card_prod, Fintype.card_fin] using! h
+    simpa only [S0, S1, p0, Fintype.card_prod, Fintype.card_fin] using h
   have h1 : (I1.image p1 ∆ S2).card ≤ 2 * windows * (2 ^ expBits * 2 ^ cm) := by
     have h := pass_image_discrepancy dim we wm bits cm N es targetBase sourceBase windows
       (off 1) T bgSecond (fun a ↦ residue a.1) hE hT hsource heS htS hN hcap
@@ -264,9 +264,9 @@ theorem two_pass_support_discrepancyF
       (fun k hk a ↦ source_loaded_addend_ltF bits N we wm m 1 windows
         tSize es targetBase k f fi T (bgSecond a) hN hk hts (htable 1 (by decide)))
     rw [hs] at h
-    simpa only [I1, S2, p1, Fintype.card_prod, Fintype.card_fin] using! h
+    simpa only [I1, S2, p1, Fintype.card_prod, Fintype.card_fin] using h
   have hrole : S1 = I1 := by
-    simpa only [S1, I1, bandCosetSupport_eq_image, twoCosetBasis, bgFirst, bgSecond] using!
+    simpa only [S1, I1, bandCosetSupport_eq_image, twoCosetBasis, bgFirst, bgSecond] using
       two_coset_roles_support dim bits cm N sourceBase targetBase EW expBits bg
         residue product hsep
   have hactual : (Finset.univ.image fun a ↦
@@ -313,7 +313,7 @@ theorem exponent_background_bitsP (bits base EW expBits word exp we m : Nat)
   rw [writeBits_stride_off base 1 word bits _ (EW + m * we + i) (by intros; omega),
     Shor.WindowedCircuit.window_testBit we exp m i hi]
   by_cases hm : m * we + i < expBits
-  · simpa only [Nat.one_mul, Nat.add_assoc] using!
+  · simpa only [Nat.one_mul, Nat.add_assoc] using
       writeBits_stride_at EW 1 exp (by omega) expBits bg (m * we + i) hm
   · rw [writeBits_stride_off EW 1 exp expBits bg (EW + m * we + i) (by intros; omega),
       Nat.add_assoc, hpad (m * we + i) (by omega) (by rw [Nat.add_mul, Nat.one_mul]; omega),
@@ -393,12 +393,12 @@ theorem multiplication_ideal_discrepancyF
     rcases hbases with ⟨hs, ht⟩ | ⟨hs, ht⟩ <;> simp only [tgt, ht] <;> omega
   have hpadSrc : ∀ i, bits ≤ i → i < windows * wm → bg (src + i) = false := by
     rcases hbases with ⟨hs, ht⟩ | ⟨hs, ht⟩
-    · simpa only [src, hs] using! hpadP
-    · simpa only [src, hs] using! hpadW
+    · simpa only [src, hs] using hpadP
+    · simpa only [src, hs] using hpadW
   have hpadTgt : ∀ i, bits ≤ i → i < windows * wm → bg (tgt + i) = false := by
     rcases hbases with ⟨hs, ht⟩ | ⟨hs, ht⟩
-    · simpa only [tgt, ht] using! hpadW
-    · simpa only [tgt, ht] using! hpadP
+    · simpa only [tgt, ht] using hpadW
+    · simpa only [tgt, ht] using hpadP
   have hE : EW + m * we + we ≤ dim := by
     have h := hfitM
     rw [Nat.add_mul, Nat.one_mul] at h
@@ -427,7 +427,7 @@ theorem multiplication_ideal_discrepancyF
       (coset_term_lt bits cm N (product a.1) a.2.val hcap (hpr a.1) a.2.isLt)
       (by omega) hpadTgt)
   simpa only [idealSupportF, idealFamilyF, multiplicationAction, src, tgt, r, eword,
-    activeBase_period, logicalResidueF_succ] using! h
+    activeBase_period, logicalResidueF_succ] using h
 
 /-- the loop accumulates at most four discrepancies per window, label and multiplication -/
 theorem modexp_support_discrepancyF
@@ -478,7 +478,7 @@ theorem modexp_support_discrepancyF
       have h := multiplication_ideal_discrepancyF dim bits cm N we wm windows tSize pb wb EW
         expBits m fac facInv T bg hbits (by omega) (hlt m) (hinv m) hcap hcover hts hp hw
         (by omega) (fun i h1 h2 ↦ hpadE i h1 (by omega)) hpadP hpadW (htable m hm')
-      simpa only [ideal, idealSupportF, Finset.image_image, Function.comp_def, hpact] using! h
+      simpa only [ideal, idealSupportF, Finset.image_image, Function.comp_def, hpact] using h
     calc
       (physical (m + 1) ∆ ideal (m + 1)).card ≤
           (physical (m + 1) ∆ (ideal m).image p).card +
@@ -556,7 +556,7 @@ theorem modexp_vector_errorF
     positivity
   have hc : Complex.normSq c = 1 / ((Finset.univ : Finset
       ((Fin (2 ^ expBits) × Fin (2 ^ cm)) × Fin (2 ^ cm))).card : ℝ) := by
-    simpa only [c, Finset.card_univ, Fintype.card_prod, Fintype.card_fin] using!
+    simpa only [c, Finset.card_univ, Fintype.card_prod, Fintype.card_fin] using
       two_coset_amplitude_weight cm expBits
   refine ⟨family_normalized dim Finset.univ _ c hcard hactual.injOn hc,
     family_normalized dim Finset.univ _ c hcard hideal.injOn hc, ?_⟩

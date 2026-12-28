@@ -16,12 +16,13 @@ outcome slots. It proves that the lowered program uses one T state per π/8 rota
 (`lowerFlat_magicT`), binds two slots per π/4 and π/8 rotation (`lowerFlat_cwidth`) and uses no CCZ
 state (`lowerFlat_magicCCZ`).
 
-Block shapes for an axis `P`, ancilla `a` and slots `c`, `c+1`: a π/4 block measures `P·Z[a]` into `c` and
-`X[a]` into `c+1` and applies `P` when `c XOR (c+1)` is set; a negative one appends `frame P`, since
-`e^{+iπ/4 P} = iP·e^{−iπ/4 P}`. A π/8 block marks `useT a`, measures `P·Z[a]` into `c`, then `Y[a]` if `c` is
-set and `X[a]` otherwise into `c+1`, and applies `P` on `c+1` (on `c XOR (c+1)` when negative). A π rotation
-is the global phase `−1`, and a π/2 rotation is `frame P` up to the tracked phase `−i`. In the denotation the
-magic-state markers are inert; they serve only the resource audit.
+Block shapes for an axis `P`, ancilla `a` and slots `c`, `c+1`: a π/4 block measures `P·Z[a]` into
+`c` and `X[a]` into `c+1` and applies `P` when `c XOR (c+1)` is set; a negative one appends
+`frame P`, since `e^{+iπ/4 P} = iP·e^{−iπ/4 P}`. A π/8 block marks `useT a`, measures `P·Z[a]` into
+`c`, then `Y[a]` if `c` is set and `X[a]` otherwise into `c+1`, and applies `P` on `c+1` (on
+`c XOR (c+1)` when negative). A π rotation is the global phase `−1`, and a π/2 rotation is `frame P`
+up to the tracked phase `−i`. In the denotation the magic-state markers are inert; they serve only
+the resource audit.
 -/
 
 namespace FormalRV.PauliRotation

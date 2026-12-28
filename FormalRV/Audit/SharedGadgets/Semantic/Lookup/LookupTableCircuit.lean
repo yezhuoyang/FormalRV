@@ -4,14 +4,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PPReleaseL
 /-!
 # ANF table loop of `lookupPP` as a lowered circuit: the part that reads no program
 
-The declarations of `FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupTableCircuit` that read no program:
-`actFold_eq_foldl`. `FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupTableCircuit` keeps the rows that read
-`Gidney2025.prog`.
+The declarations of `FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupTableCircuit` that read no
+program: `actFold_eq_foldl`. `FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupTableCircuit` keeps
+the rows that read `Gidney2025.prog`.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.TableLoop
 

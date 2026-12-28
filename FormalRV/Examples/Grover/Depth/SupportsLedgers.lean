@@ -24,8 +24,6 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Shor.Program.Layering
 open FormalRV.Shor.Program.Layering.Serial
 
-set_option maxRecDepth 40000
-
 /-! ## §13.2′  `Circ.reverse` reverses the supports list.  (foundation lane, bonus rung) -/
 
 /-- **`ctrls` is pinned to `[]`; the ∀-`ctrls` form is false.**
@@ -257,7 +255,7 @@ theorem andChain_supports_countP_eq_cost_toff (aenv : ArrEnv) (env : VarEnv) (f 
     env aenv 0 [] []
   simp only [List.length_nil] at h
   rw [andChain_supports aenv env f nE ancE 0 [], andChain_cost aenv env f nE ancE hn] at h
-  simpa using! h
+  simpa using h
 
 /-! Under a quantum control the AND chain has a supports list and a real Toffoli depth: 6 Toffoli
 blocks per `CCX` (`Layering.blockSupports`, matching what `Circ.toBaseCom` emits).  The general
@@ -379,7 +377,8 @@ theorem mcz_supports_two (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GEx
             [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
       (Circ.CZ (.lit 0) (.lit 1)))) = _
   rw [FormalRV.QParam.elab_ite]
-  have hb : ¬ (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true := by
+  have hb : ¬ (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv =
+    true := by
     simp only [GPred.eval, nexpr_eval, bne_iff_ne, ne_eq, not_not]
     omega
   rw [ite_eq_right hb]
@@ -636,11 +635,11 @@ theorem xMask_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps : List
   by_cases hk : sv.testBit k = true
   · rw [ite_eq_left (show (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
         (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
-        simpa [GPred.eval, nexpr_eval] using! hk)]
+        simpa [GPred.eval, nexpr_eval] using hk)]
     exact ⟨[], rfl, CliffOnly_nil⟩
   · rw [ite_eq_right (show ¬ (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
         (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
-        simpa [GPred.eval, nexpr_eval] using! hk)]
+        simpa [GPred.eval, nexpr_eval] using hk)]
     exact ⟨[(false, (off + ((GExpr.lit 0).eval env aenv + k)) :: deps)], rfl,
       CliffOnly_singleton _⟩
 
@@ -791,11 +790,11 @@ theorem groverIterBody_eq :
           ⨾ FormalRV.QParamSpec.Programs.groverDiffusion) := rfl
 
 /-- **The record slot is `(rec + n) + i`, not `rec + i`** (the classical register is
-    private and 0-based at the surface, and `FormalRV/QParamSpec/Parser.lean` resolves a PROGRAM's `c[k]` to
-    the physical wire `<program qubits> + k`; Grover's program width is `rec + n`, so the record
-    band sits immediately above the data band).  This `rfl` is the drift detector against the
-    shipped `FormalRV.QParamSpec.Programs.grover`: if the parse of `GroverLegacy.prog` ever stops having this
-    shape, this line fails, not something downstream. -/
+    private and 0-based at the surface, and `FormalRV/QParamSpec/Parser.lean` resolves a PROGRAM's
+    `c[k]` to the physical wire `<program qubits> + k`; Grover's program width is `rec + n`, so the
+    record band sits immediately above the data band).  This `rfl` is the drift detector against the
+    shipped `FormalRV.QParamSpec.Programs.grover`: if the parse of `GroverLegacy.prog` ever stops
+    having this shape, this line fails, not something downstream. -/
 theorem groverProg_kLoop_eq :
     groverProg = (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
       ⨾ Circ.forRange "t" (.lit 0) (.var "k") groverIterBody

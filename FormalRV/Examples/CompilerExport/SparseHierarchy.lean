@@ -9,8 +9,6 @@ open FormalRV.Compile FormalRV.QParamPPM
 open HierarchicalLowering
 open TranslationValidation (Environment)
 open RotationContext (cfg body)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 2000000
 
 def environment (exponent gap : Nat) : Environment :=
   { vars := [("e", exponent), ("gap", gap)] }
@@ -29,7 +27,7 @@ theorem entry (e gap : Nat) : SparseInvariant cfg (environment e gap)
   · funext name
     by_cases he : name = "e"
     · subst name
-      simp [CheckedExecution.sourceContext, environment, List.lookup]
+      simp [CheckedExecution.sourceContext, environment]
     · by_cases hg : name = "gap"
       · subst name
         simp [CheckedExecution.sourceContext, environment, List.lookup]

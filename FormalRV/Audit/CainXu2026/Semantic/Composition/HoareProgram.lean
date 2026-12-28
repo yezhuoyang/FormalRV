@@ -7,14 +7,14 @@ import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureSupport
 /-!
 # Cain–Xu program stages
 
-This module splits the checked Cain–Xu program `cxProgC` into its eight sequential statements: `Stages`
-names them (the two coset preparations, the Hadamards, the control initialization, the modular
-exponentiation, the IQFT, the exponent measurement and the work readout) and `stages` extracts them from the
-parsed program. The density-semantic composition of the stages builds on this split.
+This module splits the checked Cain–Xu program `cxProgC` into its eight sequential statements:
+`Stages` names them (the two coset preparations, the Hadamards, the control initialization, the
+modular exponentiation, the IQFT, the exponent measurement and the work readout) and `stages`
+extracts them from the parsed program. The density-semantic composition of the stages builds on this
+split.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 4096
 
 namespace FormalRV.Audit.CainXu2026.HoareProgram
 

@@ -6,10 +6,11 @@ import FormalRV.Core.PadAction.PadActionGateEntry
 /-!
 # Power and inverse identities for padded phase and Clifford gates
 
-This module proves padded and circuit-level identities for S, S†, T, T†, H and the Paulis: `S_Z_eq_SDAG` and
-`SDAG_Z_eq_S`, triple and quadruple powers such as `S_S_S_eq_SDAG`, `T_T_T_T_eq_Z`, `H_H_H_H_eq_ID` and
-`S_S_S_S_eq_ID`, fifth powers such as `pad_u_tMatrix_pow_five`, and inverse pairs `S_SDAG_eq_id` and
-`SDAG_S_eq_id`, together with their `f_to_vec` forms (`f_to_vec_T_T_T_T`, `f_to_vec_TDAG_then_T`, ...).
+This module proves padded and circuit-level identities for S, S†, T, T†, H and the Paulis:
+`S_Z_eq_SDAG` and `SDAG_Z_eq_S`, triple and quadruple powers such as `S_S_S_eq_SDAG`,
+`T_T_T_T_eq_Z`, `H_H_H_H_eq_ID` and `S_S_S_S_eq_ID`, fifth powers such as `pad_u_tMatrix_pow_five`,
+and inverse pairs `S_SDAG_eq_id` and `SDAG_S_eq_id`, together with their `f_to_vec` forms
+(`f_to_vec_T_T_T_T`, `f_to_vec_TDAG_then_T`, ...).
 -/
 
 namespace FormalRV.Framework
@@ -361,8 +362,8 @@ theorem sdagMatrix_pow_four :
 
 /-- S† has order 4 at the padded level: S† · S† · S† · S† = 1 (chain form). -/
 theorem pad_u_sdagMatrix_pow_four {dim n : Nat} (h : n < dim) :
-    pad_u dim n sdagMatrix * pad_u dim n sdagMatrix * pad_u dim n sdagMatrix * pad_u dim n sdagMatrix
-      = (1 : Square dim) :=
+    pad_u dim n sdagMatrix * pad_u dim n sdagMatrix * pad_u dim n sdagMatrix *
+    pad_u dim n sdagMatrix = (1 : Square dim) :=
   pad_u_pow_four_eq_one h sdagMatrix sdagMatrix_pow_four
 
 /-- T's 4-chain at the padded level equals pad_u σz (the padded Z gate).
@@ -374,8 +375,8 @@ theorem pad_u_tMatrix_pow_four (dim n : Nat) :
 
 /-- T†'s 4-chain at the padded level equals pad_u σz. Reflects T†⁴ = Z. -/
 theorem pad_u_tdagMatrix_pow_four (dim n : Nat) :
-    pad_u dim n tdagMatrix * pad_u dim n tdagMatrix * pad_u dim n tdagMatrix * pad_u dim n tdagMatrix
-      = pad_u dim n σz :=
+    pad_u dim n tdagMatrix * pad_u dim n tdagMatrix * pad_u dim n tdagMatrix *
+    pad_u dim n tdagMatrix = pad_u dim n σz :=
   pad_u_pow_four_eq dim n tdagMatrix σz tdagMatrix_pow_four
 
 /-- T's 2-chain at the padded level equals pad_u sMatrix. Reflects T² = S. -/
@@ -422,26 +423,26 @@ theorem sdagMatrix_pow_five :
 
 /-- S's 5-chain at the padded level equals pad_u sMatrix. Reflects S⁵ = S. -/
 theorem pad_u_sMatrix_pow_five (dim n : Nat) :
-    pad_u dim n sMatrix * pad_u dim n sMatrix * pad_u dim n sMatrix * pad_u dim n sMatrix * pad_u dim n sMatrix
-      = pad_u dim n sMatrix :=
+    pad_u dim n sMatrix * pad_u dim n sMatrix * pad_u dim n sMatrix * pad_u dim n sMatrix *
+    pad_u dim n sMatrix = pad_u dim n sMatrix :=
   pad_u_pow_five_eq dim n sMatrix sMatrix sMatrix_pow_five
 
 /-- S†'s 5-chain at the padded level equals pad_u sdagMatrix. Reflects S†⁵ = S†. -/
 theorem pad_u_sdagMatrix_pow_five (dim n : Nat) :
-    pad_u dim n sdagMatrix * pad_u dim n sdagMatrix * pad_u dim n sdagMatrix * pad_u dim n sdagMatrix * pad_u dim n sdagMatrix
-      = pad_u dim n sdagMatrix :=
+    pad_u dim n sdagMatrix * pad_u dim n sdagMatrix * pad_u dim n sdagMatrix *
+    pad_u dim n sdagMatrix * pad_u dim n sdagMatrix = pad_u dim n sdagMatrix :=
   pad_u_pow_five_eq dim n sdagMatrix sdagMatrix sdagMatrix_pow_five
 
 /-- T's 5-chain at the padded level equals pad_u (σz·T). Reflects T⁵ = Z·T. -/
 theorem pad_u_tMatrix_pow_five (dim n : Nat) :
-    pad_u dim n tMatrix * pad_u dim n tMatrix * pad_u dim n tMatrix * pad_u dim n tMatrix * pad_u dim n tMatrix
-      = pad_u dim n (σz * tMatrix) :=
+    pad_u dim n tMatrix * pad_u dim n tMatrix * pad_u dim n tMatrix * pad_u dim n tMatrix *
+    pad_u dim n tMatrix = pad_u dim n (σz * tMatrix) :=
   pad_u_pow_five_eq dim n tMatrix (σz * tMatrix) tMatrix_pow_five
 
 /-- T†'s 5-chain at the padded level equals pad_u (σz·T†). Reflects T†⁵ = Z·T†. -/
 theorem pad_u_tdagMatrix_pow_five (dim n : Nat) :
-    pad_u dim n tdagMatrix * pad_u dim n tdagMatrix * pad_u dim n tdagMatrix * pad_u dim n tdagMatrix * pad_u dim n tdagMatrix
-      = pad_u dim n (σz * tdagMatrix) :=
+    pad_u dim n tdagMatrix * pad_u dim n tdagMatrix * pad_u dim n tdagMatrix *
+    pad_u dim n tdagMatrix * pad_u dim n tdagMatrix = pad_u dim n (σz * tdagMatrix) :=
   pad_u_pow_five_eq dim n tdagMatrix (σz * tdagMatrix) tdagMatrix_pow_five
 
 /-- Circuit equivalence: `T† q ; T† q ; T† q ; T† q ≡ Z q`.
@@ -522,7 +523,8 @@ theorem f_to_vec_TDAG_then_T (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
       = f_to_vec dim f := by
   show (pad_u dim n (rotation 0 0 (Real.pi / 4))
         * pad_u dim n (rotation 0 0 (-(Real.pi / 4)))) * f_to_vec dim f = _
-  rw [rotation_T, rotation_TDAG, pad_u_mul_pad_u, tMatrix_mul_tdagMatrix, pad_u_id h, Matrix.one_mul]
+  rw [rotation_T, rotation_TDAG, pad_u_mul_pad_u, tMatrix_mul_tdagMatrix, pad_u_id h,
+    Matrix.one_mul]
 
 /-- `Y q ; Y q` is identity (matrix-level proof).
     σy is its own inverse (σy²=I), so the matrix-level shortcut applies. -/

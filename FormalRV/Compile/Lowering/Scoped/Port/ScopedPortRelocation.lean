@@ -4,12 +4,12 @@ import FormalRV.Compile.Lowering.Resources.LogicalRelocation
 /-!
 # Allocation-depth preserving prepared-port lookup
 
-This module defines prepared-port exports tagged with their allocation depth (`Export`), the lookup `resolve`
-and factor lowering `lower`. Erasure recovers the existing checked lookup (`erase_prepare`, `resolve_erase`,
-`lower_erase`), while relocation commutes with successful lookup and factor lowering (`resolve_move`,
-`lower_move`, `relocation`). Barriers retain their original meaning; adding an origin cannot make an uncertain
-lookup succeed. `sound`, `list_sound`, `Bounded` and `prepared_bounds` give soundness and band bounds of the
-lowered factors.
+This module defines prepared-port exports tagged with their allocation depth (`Export`), the lookup
+`resolve` and factor lowering `lower`. Erasure recovers the existing checked lookup
+(`erase_prepare`, `resolve_erase`, `lower_erase`), while relocation commutes with successful lookup
+and factor lowering (`resolve_move`, `lower_move`, `relocation`). Barriers retain their original
+meaning; adding an origin cannot make an uncertain lookup succeed. `sound`, `list_sound`, `Bounded`
+and `prepared_bounds` give soundness and band bounds of the lowered factors.
 -/
 
 namespace FormalRV.Compile.ScopedPortRelocation
@@ -79,11 +79,11 @@ theorem resolve_member (index patch : IdxExpr) (depth : Nat) (exports : List Exp
           cases h : SymbolicRecordLookup.compare source index with
           | same law =>
               have equal : allocated = patch ∧ origin = depth := by
-                simpa [resolve, h] using! accepted
+                simpa [resolve, h] using accepted
               obtain ⟨rfl, rfl⟩ := equal
               exact ⟨source, by simp⟩
           | apart law =>
-              obtain ⟨s, hs⟩ := ih (by simpa [resolve, h] using! accepted)
+              obtain ⟨s, hs⟩ := ih (by simpa [resolve, h] using accepted)
               exact ⟨s, by simp [hs]⟩
           | unknown => simp [resolve, h] at accepted
       | barrier source =>
@@ -92,7 +92,7 @@ theorem resolve_member (index patch : IdxExpr) (depth : Nat) (exports : List Exp
           | some source =>
               cases h : SymbolicRecordLookup.compare source index with
               | apart law =>
-                  obtain ⟨s, hs⟩ := ih (by simpa [resolve, h] using! accepted)
+                  obtain ⟨s, hs⟩ := ih (by simpa [resolve, h] using accepted)
                   exact ⟨s, by simp [hs]⟩
               | same law => simp [resolve, h] at accepted
               | unknown => simp [resolve, h] at accepted
@@ -237,7 +237,7 @@ theorem list_sound (code : CodeBlock) (positive : 0 < code.k) (env : Environment
           | error e => simp [List.mapM_cons, hh, ht, Bind.bind, Except.bind] at accepted
           | ok tail =>
               have equal : head :: tail = target := by
-                simpa [List.mapM_cons, hh, ht, Bind.bind, Except.bind] using! accepted
+                simpa [List.mapM_cons, hh, ht, Bind.bind, Except.bind] using accepted
               subst target
               have first := sound code positive env ctx cursor base exports scope family f head hh
               have rest := ih tail ht
@@ -289,7 +289,7 @@ theorem lower_origin (code : CodeBlock) (dataFamily : String) (base : IdxExpr)
           have equal :
               (⟨dataFamily, .div (.add base index) (.lit code.k),
                 .mod (.add base index) (.lit code.k), source.kind, 0⟩ : LFactor) = target := by
-            simpa [lower, hi, reg] using! accepted
+            simpa [lower, hi, reg] using accepted
           subst target
           exact False.elim (data logical)
       | anc =>
@@ -298,7 +298,7 @@ theorem lower_origin (code : CodeBlock) (dataFamily : String) (base : IdxExpr)
           | ok port =>
               have equal :
                   (⟨"LogicalAncilla", port.1, .lit 0, source.kind, port.2⟩ : LFactor) = target := by
-                simpa [lower, hi, reg, hp] using! accepted
+                simpa [lower, hi, reg, hp] using accepted
               subst target
               exact resolve_member index port.1 port.2 exports hp
 
@@ -318,7 +318,7 @@ theorem list_origins (code : CodeBlock) (dataFamily : String) (base : IdxExpr)
           | error e => simp [List.mapM_cons, hh, ht] at accepted
           | ok rest =>
               have equal : first :: rest = target := by
-                simpa [List.mapM_cons, hh, ht] using! accepted
+                simpa [List.mapM_cons, hh, ht] using accepted
               subst target
               intro f member logical
               rcases List.mem_cons.mp member with rfl | member

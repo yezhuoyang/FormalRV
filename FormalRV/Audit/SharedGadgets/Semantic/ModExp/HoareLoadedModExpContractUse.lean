@@ -5,10 +5,11 @@ import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedModExpWriters
 /-!
 # Encoding a finite input family into the modular-exponentiation amplitude binder
 
-This module prepares the use of the outer arithmetic specification as a contract hypothesis, without a
-correctness theorem for the command body. An arbitrary finite input family is encoded into the source
-amplitude binder (`amplitudeContext`) through the source amplitude index `sourceIndex`, which is
-injective on its bounded binders (`sourceIndex_injective`), so collisions and complex phases are kept.
+This module prepares the use of the outer arithmetic specification as a contract hypothesis, without
+a correctness theorem for the command body. An arbitrary finite input family is encoded into the
+source amplitude binder (`amplitudeContext`) through the source amplitude index `sourceIndex`, which
+is injective on its bounded binders (`sourceIndex_injective`), so collisions and complex phases are
+kept.
 -/
 
 set_option autoImplicit false

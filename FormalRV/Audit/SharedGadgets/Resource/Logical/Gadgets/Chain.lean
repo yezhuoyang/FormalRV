@@ -4,10 +4,11 @@ import FormalRV.QParamSpec.QParam.QParamCompose
 /-!
 # The GE2021 composition chain, root to modular exponentiation: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain` that read no program:
-`regWidthN`, `measUnlookN`, `phPos`, `toffLookupAddN`, `measLookupAddN`, `measLaChainN`. CainXu2026,
-GidneyEkera2021, GidneyEkera2021Fixed and Zhou2025 use them.
-`FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain` keeps the rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain` that read no
+program: `regWidthN`, `measUnlookN`, `phPos`, `toffLookupAddN`, `measLookupAddN`, `measLaChainN`.
+CainXu2026, GidneyEkera2021, GidneyEkera2021Fixed and Zhou2025 use them.
+`FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain` keeps the rows that read
+`GE2021.prog`.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -48,9 +49,9 @@ def toffPhaseupN (wv : Nat) : Nat :=
 /-! ### §19c The two new circuits — `powerProductRelease` and `ge2021UnlookPhaseup`
 
 Neither has a `spec` block.  They are internal to `ge2021Unlookup`; there is no column here and
-none is claimed.  `CZ a b` is `.ctrl a (.Rz b (.lit 0))` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) and a
-`.ctrl` costs its body at one more control, so the frozen price is `crzCost 0 = { cliff := 3 }` —
-the same leaf §13 spends. -/
+none is claimed.  `CZ a b` is `.ctrl a (.Rz b (.lit 0))`
+(`FormalRV/QParam/GateLang/CircAndGadgets.lean`) and a `.ctrl` costs its body at one more control,
+so the frozen price is `crzCost 0 = { cliff := 3 }` — the same leaf §13 spends. -/
 
 /-- the measured position wire — `posBase + segStride·(i//segLen) + posStride·(i%segLen)`. -/
 abbrev phPos (PB SS SL PS : GExpr) : GExpr :=

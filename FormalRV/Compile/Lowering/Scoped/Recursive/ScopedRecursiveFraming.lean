@@ -4,9 +4,10 @@ import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveSyntax
 /-!
 # Framed decoding of recursive scoped lowering
 
-Framing follows the actual recursive compiler receipt, including parameter choices and record-family guards.
-The finite `check` requires that choice-loop binders leave the captured resource bases unchanged;
-`Certificate` is the framing evidence and `construct` builds it from an accepted lowering.
+Framing follows the actual recursive compiler receipt, including parameter choices and record-family
+guards. The finite `check` requires that choice-loop binders leave the captured resource bases
+unchanged; `Certificate` is the framing evidence and `construct` builds it from an accepted
+lowering.
 -/
 
 namespace FormalRV.Compile.ScopedRecursiveFraming
@@ -55,7 +56,7 @@ noncomputable def construct (d : Lowered cfg depth serial before source output)
       let cb := ib right names env
       refine ⟨TargetContinuation.attach ca.tree cb.tree,
         TargetContinuation.append ca.decoding cb.decoding, ?_⟩
-      simpa only [Lowered.tree, TargetContinuation.spine_attach] using!
+      simpa only [Lowered.tree, TargetContinuation.spine_attach] using
         List.rel_append ca.compatible cb.compatible
   | @guard cfg depth serial before site index pair source output indexed selected body ih
     | @familyGuard scope cfg depth serial before site index pair source output
@@ -76,7 +77,7 @@ noncomputable def construct (d : Lowered cfg depth serial before source output)
           ((ScopedLoopExitState.offsetFree (ChoiceSpine.yesName serial) offset = true ∧
             ScopedLoopExitState.offsetFree (ChoiceSpine.noName serial) offset = true) ∧
             check offset above left = true) ∧ check offset above right = true := by
-        simpa only [check, Bool.and_eq_true] using! accepted
+        simpa only [check, Bool.and_eq_true] using accepted
       let ca := CallRangeFraming.construct cfg.code decls gadgets left.budget fuel env offset
         a.instructions (left.tree offset above) (ChoiceSpine.yesName serial) (.lit 0) index
         checked.1.1.1 (fun e ↦ ia checked.1.2 names e)
@@ -87,7 +88,7 @@ noncomputable def construct (d : Lowered cfg depth serial before source output)
         TargetContinuation.append ca.decoding cb.decoding, ?_⟩
       simpa only [Lowered.tree, TargetContinuation.spine_attach, CallRangeFraming.tree,
         RecursiveChoice.loopTree, Environment.eval, nexpr_eval,
-        Nat.sub_zero, Nat.zero_add] using! List.rel_append ca.compatible cb.compatible
+        Nat.sub_zero, Nat.zero_add] using List.rel_append ca.compatible cb.compatible
 
 #verify_clean construct
 

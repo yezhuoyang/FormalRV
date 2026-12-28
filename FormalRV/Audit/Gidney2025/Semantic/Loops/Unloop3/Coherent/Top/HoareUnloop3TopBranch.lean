@@ -3,16 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Top.HoareUnloop
 /-!
 # Pieces of the reverse third loop's closing tail
 
-This module gives the pieces of the reverse third loop's closing tail: the copy through the cascade's row
-(`cx_pair`, an involution on the tail's labels by `cp_cp`), the product registers of a copied label
-(`pl_bands`), the tail's commands and admitted labels (`tailCmd`, `tailRecs`, `TailIn`, `tail_geo`), and the
-cancellation of the X readout's sign against the vent's sign on every branch (`branch_cancel`).
+This module gives the pieces of the reverse third loop's closing tail: the copy through the
+cascade's row (`cx_pair`, an involution on the tail's labels by `cp_cp`), the product registers of a
+copied label (`pl_bands`), the tail's commands and admitted labels (`tailCmd`, `tailRecs`, `TailIn`,
+`tail_geo`), and the cancellation of the X readout's sign against the vent's sign on every branch
+(`branch_cancel`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
@@ -89,7 +87,7 @@ theorem pl_bands (v : String → Nat) (h : PLay v) (u : Nat → Bool)
     intro j hj
     rw [ppAct_off (v "w3") (v "addrBase") (v "ppBase") h.w_pos hsL _ _
       (by rintro ⟨t, ht, he⟩; omega)]
-    simpa only [Nat.add_assoc] using! hz (2 ^ v "w3" + j) (by omega)
+    simpa only [Nat.add_assoc] using hz (2 ^ v "w3" + j) (by omega)
   have addrH (t : Nat) (ht : t < v "w3") :
       ppAct (v "w3") (v "addrBase") (v "ppBase") u (v "addrBase" + v "w3" + t) =
         (A / 2 ^ v "w3").testBit t := by

@@ -76,7 +76,7 @@ theorem schedule_carries_seam (σ : Seam) :
       intro c hc p hp
       simp only [Kernel.measure, List.mem_cons, List.not_mem_nil, or_false] at hp
       rcases hp with rfl | rfl <;>
-        simpa [hc] using! h (O, τ) (List.mem_cons_self ..) _ c
+        simpa [hc] using h (O, τ) (List.mem_cons_self ..) _ c
 
 /-! ## §2. The pieces of the surgery block -/
 
@@ -129,7 +129,8 @@ noncomputable def blockKernel (target : LTarget) (m : MergedBlock) (P : Matrix d
   ((((Kernel.relabel id).andThen (Kernel.prep h)).andThen (Kernel.relabel id)).andThen
     (((((Kernel.merge m.mname (env.target target) h
         (mergeSchedule P (env.recAt m.mout.lo) R)).andThen
-      (Kernel.schedule (extractSchedule checks (env.synAt syndrome.lo) (R * checks.length)))).andThen
+      (Kernel.schedule (extractSchedule checks (env.synAt syndrome.lo)
+        (R * checks.length)))).andThen
       (Kernel.relabel id)).andThen (Kernel.relabel id)).andThen Kernel.split))
 
 theorem blockKernel_additive (target : LTarget) (m : MergedBlock) (P : Matrix d d ℂ) (R : Nat)
@@ -231,7 +232,7 @@ theorem block_implements (target : LTarget) (m : MergedBlock) (rounds : IdxExpr)
         (carries_relabel_id _)) (carries_relabel_id _)
   constructor
   · have hall := implementsOn_seq M env call hpre hinner hpreC
-    simpa only [surgeryBlock, blockKernel] using! hall
+    simpa only [surgeryBlock, blockKernel] using hall
   · simp only [blockKernel]
     exact carries_andThen hpreC (carries_andThen (carries_andThen (carries_andThen
       (carries_andThen hmergeC hextC) (carries_relabel_id _)) (carries_relabel_id _)) hsplitC)

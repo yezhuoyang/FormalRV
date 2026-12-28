@@ -7,18 +7,18 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Row
 /-!
 # Runway resource column of `ge2021Ideal` at every parameter point
 
-This module proves the resource column of the runway program `ge2021Ideal` at every parameter point meeting
-the arithmetic side conditions (`rw_top_R_count_parsed_holds`). The circuit half: the parsed program lowers
-to its eight statements and each statement's call prices by its gadget's pricing lemma, so the program
-prices to `rwTopCost` (`rw_top_elab_cost`). The spec half: the parsed top `resource` line, with the runway
-preparations, the `laChain` defines, the existing ideal-read ladders and the two measurement bands,
-evaluates to `rwTopCost` (`rw_top_R_count_parsed`).
+This module proves the resource column of the runway program `ge2021Ideal` at every parameter point
+meeting the arithmetic side conditions (`rw_top_R_count_parsed_holds`). The circuit half: the parsed
+program lowers to its eight statements and each statement's call prices by its gadget's pricing
+lemma, so the program prices to `rwTopCost` (`rw_top_elab_cost`). The spec half: the parsed top
+`resource` line, with the runway preparations, the `laChain` defines, the existing ideal-read
+ladders and the two measurement bands, evaluates to `rwTopCost` (`rw_top_R_count_parsed`).
 
-Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.TopColumn`.
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.TopColumn`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Resource column: `ge2021Ideal` with runways, for every parameter
 
@@ -53,7 +53,6 @@ def rwTopCost (bits cm N Ninv G L we wm Wv nm nwm tsz nA nL : Nat) (tT : Nat →
 /-- the resource and the semantic readings of the one source are one gadget table -/
 private theorem gadgets_eq : ResourceProof.geGadgets = SemanticProof.geGadgets := rfl
 
-set_option maxHeartbeats 4000000 in
 /-- the circuit half: the parsed program prices to `rwTopCost` at every parameter -/
 theorem rw_top_elab_cost (fuel : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : String → Nat)
     (tT : Nat → Nat)
@@ -127,7 +126,7 @@ theorem rw_top_elab_cost (fuel : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : S
       (.lit (v "pieceLen")) (.lit (v "pBase")) (.lit (v "wBase")) (.lit (v "outBase"))
       (.lit (v "addrZone")) (.lit (v "expWire")) (.lit (v "numMults")) (.lit (v "numWin"))
       (.lit (v "numWinMul")) (.lit (v "tSize")) (.lit (v "ctrl")) (.lit (v "ctrl" + 1))
-      (.lit (v "nA")) MapExpr.idM rfl tT hTT (by simpa [nexpr_eval] using! hw2)
+      (.lit (v "nA")) MapExpr.idM rfl tT hTT (by simpa [nexpr_eval] using hw2)
     simp only [nexpr_eval] at h
     rw [show fuel + W6 + 44 + 1 = fuel + 13 + 6 * (v "wExp" + v "wMul") + 32 by omega]
     exact h
@@ -305,7 +304,6 @@ noncomputable def rsCtxTop (dim bits cm N Ninv we wm Wv G L nm nwm tsz nA nL : N
                      ("numWinMul", nwm), ("tSize", tsz), ("nA", nA), ("ehL", nL)] with
     arrs := [("T", fun j => ((tT j : ℕ) : ℂ)), ("Tbar", fun j => ((tB j : ℕ) : ℂ))] }
 
-set_option maxHeartbeats 4000000 in
 /-- the spec half: the parsed top `resource` line evaluates to `rwTopCost` -/
 theorem rw_top_R_count_parsed (dim bits cm N Ninv we wm Wv G L nm nwm tsz nA nL : Nat)
     (tT tB : Nat → Nat) (hb : 0 < bits) (hG : 0 < G) (hGL : G ≤ L)
@@ -383,8 +381,8 @@ theorem rw_top_R_count_parsed (dim bits cm N Ninv we wm Wv G L nm nwm tsz nA nL 
   have hSC := hsum "cliffIdealRead" (fun mv ↦ ResourceProof.cliffIdealReadN 1 nA mv) (fun mv ↦
     ResourceProof.cliffIdealRead_value 61 _ _ _ _ 1 nA mv (l1 _)
       (ResourceProof.geUnder c "p" "nA" _ nA (by decide) lna) (ResourceProof.geSelfV c "p" mv))
-  have hcore := evalF_add_nat ResourceProof.geDefs 64 c _ _ _ _ (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _
-      _) htp) htl
+  have hcore := evalF_add_nat ResourceProof.geDefs 64 c _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) htp) htl
   obtain ⟨f1, f2, f3, f4, f5⟩ := rwTopCost_fields bits cm N Ninv G L we wm Wv nm nwm tsz nA nL
     tT tB hnw
   intro key val hmem
@@ -395,13 +393,14 @@ theorem rw_top_R_count_parsed (dim bits cm N Ninv we wm Wv G L nm nwm tsz nA nL 
     rw [f1]; exact toI_of_natCast_eq hcore
   · show ((rwTopCost bits cm N Ninv G L we wm Wv nm nwm tsz nA nL tT).t : ℤ) = _
     rw [f2]
-    exact toI_of_natCast_eq (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ 7 _ (evalF_lit_any _ _ _ _)
-      hcore) hST)
+    exact toI_of_natCast_eq (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ 7 _ (evalF_lit_any _ _ _ _) hcore) hST)
   · show ((rwTopCost bits cm N Ninv G L we wm Wv nm nwm tsz nA nL tT).cliff : ℤ) = _
     rw [f3]
     exact toI_of_natCast_eq (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-        (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hcp1 hcp0)
+        (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hcp1 hcp0)
           (lna 64)) (lnl 64)) (evalF_lit_any _ _ _ _)) hcl) hSC) (lna 64)) (lnl 64))
   · show ((rwTopCost bits cm N Ninv G L we wm Wv nm nwm tsz nA nL tT).rot : ℤ) = _
     rw [f4]; exact toI_of_natCast_eq hSR

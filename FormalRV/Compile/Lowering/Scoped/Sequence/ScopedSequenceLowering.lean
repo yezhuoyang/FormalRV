@@ -3,11 +3,12 @@ import FormalRV.Compile.Lowering.Scoped.Leaf.ScopedLeafEmission
 /-!
 # Scoped local sequence walk
 
-The scoped local sequence walk carries generated bindings and resource positions into each following leaf.
-This module defines its `State`, `Output`, the derivation `Lowered` and the executable `lower`, with the
-structural facts `Lowered.allocated`, `Lowered.ordered`, `Lowered.ports`, `Lowered.ledger` and
-`Lowered.records`. Its receipt is built by the executable compiler, never supplied by a caller. The
-surrounding retained loop and call rules remain separate dispatch obligations.
+The scoped local sequence walk carries generated bindings and resource positions into each following
+leaf. This module defines its `State`, `Output`, the derivation `Lowered` and the executable
+`lower`, with the structural facts `Lowered.allocated`, `Lowered.ordered`, `Lowered.ports`,
+`Lowered.ledger` and `Lowered.records`. Its receipt is built by the executable compiler, never
+supplied by a caller. The surrounding retained loop and call rules remain separate dispatch
+obligations.
 -/
 
 namespace FormalRV.Compile.ScopedSequenceLowering

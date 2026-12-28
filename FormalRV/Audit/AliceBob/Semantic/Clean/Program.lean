@@ -10,7 +10,6 @@ execution of the body finds its target at `0` (`Compilation/CatEndToEnd.source_c
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Clean
 
@@ -23,7 +22,14 @@ set_option maxHeartbeats 600000 in
 /-- **The body of `alicebob`**: from a start with every lane some Toffoli writes and every record
 the program writes at `0`, the exponent prepared, the approximate modular exponentiation, the
 measurement of the accumulator's data lanes, the phase gradient and the two semiclassical Fourier
-transforms end in the coarse state over the program's records `[top, L.top + (P * (L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + (L.D - L.cl) * (L.D + L.cl - 2) + (2 ^ (2 * L.w3) - 2 * L.w3 - 1 + (L.W3a - 2) * (L.W3b * (2 ^ (2 * L.w3) - 2 * L.w3 + 3 * L.ell) + L.ell + 1) + L.ell + 1) + L.W4 * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4) + ((L.W3a - 2) * (2 * L.W3b * (2 * (2 ^ (2 * L.w3) - 2 * L.w3 - 1) + 5 * L.ell + 5 + 2 * (2 ^ L.w3 - L.w3 - 1))) + 2 * L.ell + 2 + 2 * (2 ^ L.w3 - L.w3 - 1)) + (L.D - L.cl) * (L.D + L.cl - 2)) + (L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + L.W1 * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 - L.w1 / 2) - L.w1 - 2))) + L.f + 1 + (mx + (mx - 1) * (g - 1)) + (my + (my - 1) * (g - 1)))`. -/
+transforms end in the coarse state over the program's records
+`[top, L.top + (P * (L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + (L.D - L.cl) * (L.D + L.cl - 2) + (2 ^
+(2 * L.w3) - 2 * L.w3 - 1 + (L.W3a - 2) * (L.W3b * (2 ^ (2 * L.w3) - 2 * L.w3 + 3 * L.ell) +
+L.ell + 1) + L.ell + 1) + L.W4 * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 -
+L.w4 / 2) - L.w4) + ((L.W3a - 2) * (2 * L.W3b * (2 * (2 ^ (2 * L.w3) - 2 * L.w3 - 1) + 5 * L.ell +
+5 + 2 * (2 ^ L.w3 - L.w3 - 1))) + 2 * L.ell + 2 + 2 * (2 ^ L.w3 - L.w3 - 1)) + (L.D - L.cl) * (L.D +
+L.cl - 2)) + (L.W1 * (2 ^ L.w1 - L.w1 + 2 * L.D - 2) + L.D + L.W1 * (2 ^ (L.w1 / 2) + 2 ^ (L.w1 -
+L.w1 / 2) - L.w1 - 2))) + L.f + 1 + (mx + (mx - 1) * (g - 1)) + (my + (my - 1) * (g - 1)))`. -/
 theorem abProgram_clean (L : Lay) (hL : L.Ok) (env : VarEnv) (hE : L.Env env ae)
     (P M m expBase mx my g : Nat) (hP : (GExpr.var "P").eval env ae = P)
     (hM : (GExpr.var "maskBits").eval env ae = M) (hMf : M ≤ L.f + 1)

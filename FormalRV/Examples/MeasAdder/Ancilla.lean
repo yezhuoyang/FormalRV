@@ -5,15 +5,16 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Ancilla clause `A2` of the measured Gidney adder
 
-This module proves the outcome-averaged ancilla clause of the measured adder's spec: for every density
-matrix whose record slot `cb + (n − 1 − i)` starts at `|0⟩`, the lowered program leaves zero weight on
-outcome `1` of carry `i` (`measAdder_A2_holds`). The proof has two halves: the recorded X-basis release
-cell creates the zero (`zeroAt_release_into`, `cz_release_cell`, using the `|1⟩`-side predicate `OneAt`),
-and the rest of the reverse sweep only touches lower wires and so preserves it, through the clearing
-predicate `CZc` and its rules `cz_seq_left`, `cz_seq_right` and `cz_unrollAsc` over the `PZ`/`KZ`
-calculus of `BasisAncillaFreshness` (`cz_gidneyMeasReverse`, `cz_measAdderProg`). Together with `A1`
-from `MeasAdder.Classical` this gives `measAdder_A_holds` and the inhabited record `measAdderSpecProved`;
-the anti-vacuity theorems show the lowering exists and the record-clean precondition holds at the encoder.
+This module proves the outcome-averaged ancilla clause of the measured adder's spec: for every
+density matrix whose record slot `cb + (n − 1 − i)` starts at `|0⟩`, the lowered program leaves zero
+weight on outcome `1` of carry `i` (`measAdder_A2_holds`). The proof has two halves: the recorded
+X-basis release cell creates the zero (`zeroAt_release_into`, `cz_release_cell`, using the
+`|1⟩`-side predicate `OneAt`), and the rest of the reverse sweep only touches lower wires and so
+preserves it, through the clearing predicate `CZc` and its rules `cz_seq_left`, `cz_seq_right` and
+`cz_unrollAsc` over the `PZ`/`KZ` calculus of `BasisAncillaFreshness` (`cz_gidneyMeasReverse`,
+`cz_measAdderProg`). Together with `A1` from `MeasAdder.Classical` this gives `measAdder_A_holds`
+and the inhabited record `measAdderSpecProved`; the anti-vacuity theorems show the lowering exists
+and the record-clean precondition holds at the encoder.
 
 ## The clause and the slot map
 
@@ -47,14 +48,14 @@ the rest of the program touches only wires below `3i + 2`. `gidneyMeasInteriorRe
   lowering exists at every `W`-admitted point, so the guard is not met by refusal.
 - No `dim` bound is used; `W`'s `3n ≤ dim` only makes `carry_idx i < dim`, so the projector is real.
 - `A2` holds at channel strength, a strength at which `S` is false (§8).
-- The Lean `Prop` and the prose "the ancillas are clean" say the same thing here, unlike Grover's `A`.
+- The Lean `Prop` and the prose "the ancillas are clean" say the same thing here, unlike Grover's
+  `A`.
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 20000
 
 -- A `theorem SENTINEL : (1:Nat) = 2 := rfl` sat here for every verification run of this file and
 -- Errored every time; it is removed only so the shipped file is exit=0.
@@ -68,7 +69,9 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.CircMzFragment (mxRzCell)
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt zeroAt_add zeroAt_embedU_fresh)
-open FormalRV.QParamSpec.BasisAncillaFreshness (PZ KZ EZ pz_cskip pz_useq pz_embedU pz_meas lower_seq_inv lower_cif_inv kz_skip kz_seq kz_unrollAsc kz_X kz_H kz_CX kz_measure kz_cif ez_unrollAsc_release)
+open FormalRV.QParamSpec.BasisAncillaFreshness
+  (PZ KZ EZ pz_cskip pz_useq pz_embedU pz_meas lower_seq_inv lower_cif_inv kz_skip kz_seq
+  kz_unrollAsc kz_X kz_H kz_CX kz_measure kz_cif ez_unrollAsc_release)
 open FormalRV.Examples.MeasAdder.Spec (genv maFix maFix_toBaseCom release_elab_eq)
 open Matrix
 
@@ -273,9 +276,10 @@ theorem zeroAt_release_into (dim qc sl : Nat) (hqs : qc ≠ sl) (Pc : BaseCom di
 
 /-- **The readout cell of `Circ.mzInto` — the same rule, with no `H` and no fixup prefix.**
 
-`Circ.mzInto q rec = measure q rec ⨾ cif rec (X q)` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) lowers to exactly the
-shape `zeroAt_release_cell` takes, at `F := X q`.  So Grover's readout loop and MeasAdder's
-recorded release are **one theorem**, not two — which is the point of stating the rule.
+`Circ.mzInto q rec = measure q rec ⨾ cif rec (X q)` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`)
+lowers to exactly the shape `zeroAt_release_cell` takes, at `F := X q`.  So Grover's readout loop
+and MeasAdder's recorded release are **one theorem**, not two — which is the point of stating the
+rule.
 
 The `ZeroAt dim R ρ` hypothesis is load-bearing, not bookkeeping — the refutation is spelled out
 on `zeroAt_release_cell`.  It is discharged for a *program* by the record band starting at `|0⟩`
@@ -291,10 +295,11 @@ theorem zeroAt_mzInto_cell (dim Q R : Nat) (hQR : Q ≠ R) (ρ : DensityMat dim)
 
 /-- **`Circ.mzInto` is an `EZ` cell — the rule meets the surface syntax.**
 
-This is the arrow from `FormalRV.Examples.Grover.Ancilla.EZ` (the loop rule's premise) to the `.prog` language's own
-readout statement.  `Circ.mzInto e c'` is what `measure i -> c[i]` + `when c[i]: X(i)` parses to
-(`Circ.mzInto` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), so a lane that writes those two lines gets `EZ` with no further argument —
-only the wire-distinctness side condition, which the parser's own `checkFile` already enforces.
+This is the arrow from `FormalRV.Examples.Grover.Ancilla.EZ` (the loop rule's premise) to the
+`.prog` language's own readout statement.  `Circ.mzInto e c'` is what `measure i -> c[i]` +
+`when c[i]: X(i)` parses to (`Circ.mzInto` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), so a
+lane that writes those two lines gets `EZ` with no further argument — only the wire-distinctness
+side condition, which the parser's own `checkFile` already enforces.
 
 **And it is the non-vacuity witness for `EZ`.**  A predicate on lowered circuits that nothing
 inhabits would make `ez_unrollAsc_release` a rule about the empty set; this exhibits an inhabitant
@@ -621,12 +626,12 @@ theorem kz_finalCxCascade {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f 
 The three cells take a slot, not a base.  The caller `gidneyMeasReverse` hands each cell the slot
 it is to write — `cb` to `gidneyMeasLastRev`, `cb+1+k` to interior trip `k`, `(cb+n)−1` to
 `gidneyMeasFirstRev` — and every cell writes the bare `.var "cb"` it was handed.  So slot `cb + k`
-is written by cell `n − 1 − k` (`Spec.gidneyMeasReverse_defines` (`MeasAdder/Structure.lean`)' note, and the
-`measSlots` guards of `FormalRV/Examples/MeasAdder/GadgetSpec.lean` §7).  Hence `cz_gidneyMeasInteriorRev` /
-`cz_gidneyMeasLastRev` claim `CZc dim (3i+2) cb` — the cell clears its carry given its handed slot
-clean — and `kz_gidneyMeasInteriorRev` / `kz_gidneyMeasLastRev` have the side condition `q ≠ cb`.
-These lemmas are ∀-parametric in `cb`, which is a parameter of the gadgets though not of
-`MeasAdderLegacy.prog`'s `params`. -/
+is written by cell `n − 1 − k` (`Spec.gidneyMeasReverse_defines` (`MeasAdder/Structure.lean`)' note,
+and the `measSlots` guards of `FormalRV/Examples/MeasAdder/GadgetSpec.lean` §7).  Hence
+`cz_gidneyMeasInteriorRev` / `cz_gidneyMeasLastRev` claim `CZc dim (3i+2) cb` — the cell clears its
+carry given its handed slot clean — and `kz_gidneyMeasInteriorRev` / `kz_gidneyMeasLastRev` have the
+side condition `q ≠ cb`. These lemmas are ∀-parametric in `cb`, which is a parameter of the gadgets
+though not of `MeasAdderLegacy.prog`'s `params`. -/
 
 /-- The cell that releases carry `0`.  It never offsets its slot by an index; its caller hands it
 the top slot `(cb+n)−1`, since it measures last. -/
@@ -668,7 +673,8 @@ theorem cz_gidneyMeasInteriorRev {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv
     (hi : iE.eval eenv aenv = i) (hcb : cbE.eval eenv aenv = cb) (hbnd : 3*i+4 < cb) :
     CZc dim (3*i+2) cb aenv lenv
       (elabAt genv aenv (f + 12) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp)) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.Examples.MeasAdder.Spec.gidneyMeasInteriorRev_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ :=
+    FormalRV.Examples.MeasAdder.Spec.gidneyMeasInteriorRev_defines
   show CZc dim (3*i+2) cb aenv lenv
     (elabAt genv aenv (f + 11 + 1) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp))
   rw [FormalRV.QParam.elab_call_idM genv aenv (f + 11) eenv hfind [iE, cbE] hm, hparams, hbody]
@@ -686,7 +692,8 @@ theorem kz_gidneyMeasInteriorRev {dim q : Nat} {aenv : ArrEnv} (eenv lenv : VarE
     (hqs : q ≠ cb) :
     KZ dim q aenv lenv 0
       (elabAt genv aenv (f + 12) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp)) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.Examples.MeasAdder.Spec.gidneyMeasInteriorRev_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ :=
+    FormalRV.Examples.MeasAdder.Spec.gidneyMeasInteriorRev_defines
   show KZ dim q aenv lenv 0
     (elabAt genv aenv (f + 11 + 1) eenv (Circ.call "gidneyMeasInteriorRev" [iE, cbE] mp))
   rw [FormalRV.QParam.elab_call_idM genv aenv (f + 11) eenv hfind [iE, cbE] hm, hparams, hbody]
@@ -911,10 +918,11 @@ XORs back to `0`, the guard selects the other branch, and the carry ends at `|1�
 weight.
 
 So `A2` carries the record contract, as `ZeroAt dim (cb+i) ρ` — the density-level form of "records
-default to 0", written out as `proj (cb+i) dim false * ρ = ρ` so that `FormalRV/Examples/MeasAdder/GadgetSpec.lean` need not
-import Grover for it.  It is still a channel claim: `ρ` is an arbitrary density matrix, not a basis
-state and not a pure state, so `A2` remains strictly stronger than `A1` and remains true at a
-strength where `S` is false.  What it is not is a claim about states the language itself forbids. -/
+default to 0", written out as `proj (cb+i) dim false * ρ = ρ` so that
+`FormalRV/Examples/MeasAdder/GadgetSpec.lean` need not import Grover for it.  It is still a channel
+claim: `ρ` is an arbitrary density matrix, not a basis state and not a pure state, so `A2` remains
+strictly stronger than `A1` and remains true at a strength where `S` is false.  What it is not is a
+claim about states the language itself forbids. -/
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
@@ -958,8 +966,9 @@ theorem measAdder_A2_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
 /-- **The position-blind corollary** — and the form a caller should want.  If `ρ` is clean on the
 whole record band `[cb, cb+n)` then every carry comes back to `|0⟩`, and the statement does not
 mention which release writes which slot.  It is what `Encodes`' sixth clause supplies verbatim
-(`FormalRV.Examples.MeasAdder.Spec.Encodes`, clause 6 is exactly `∀ i < n, f (cbOf env + i) = false`), so it is the clause
-that survives any future re-allocation of the record. -/
+(`FormalRV.Examples.MeasAdder.Spec.Encodes`, clause 6 is exactly
+`∀ i < n, f (cbOf env + i) = false`), so it is the clause that survives any future re-allocation of
+the record. -/
 theorem measAdder_A2_holds_band (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
     (C : BaseCom dim) (hC : lowerProg dim env = some C) (ρ : DensityMat dim)
     (hρ : ∀ k, k < nOf env → proj (cbOf env + k) dim false * ρ = ρ)
@@ -977,13 +986,13 @@ of carry `i` writes slot `cb + (n − 1 − i)` (§6), so a clause indexed by th
 `proj (cbOf env + i)`, would condition the conclusion on a slot that release never touches, and it
 is false.  Take `n = 2`, `dim = 8` (`measAdder_W_inhabited`), `cb = cbOf = 6`, `i = 0`.  Carry `0`
 is released last, by `gidneyMeasFirstRev`, into slot `cb + n − 1 = 7`.  Let `ρ` be the basis state
-whose slot `6` reads `0` and whose slot `7` reads `1`.  The hypothesis `proj (6 + 0) dim false * ρ = ρ`
-holds.  But on a dirty slot the release inverts: the outcome-`1` branch XORs the slot back to `0`
-so the `cif` guard reads `false` and the reset never fires, and the outcome-`0` branch leaves the
-slot at `1` so the guard fires and `X` drives the carry to `|1⟩` — in all of the weight
-(`zeroAt_release_into`'s docstring; `mxInto_chan_mixture`'s `hf` is the same hypothesis).  The
-same argument refutes every `i` with `2i ≠ n − 1`.  `measAdder_A2_slot_map_is_not_the_identity`
-(§9, control 4) is the compiled residue.
+whose slot `6` reads `0` and whose slot `7` reads `1`.  The hypothesis
+`proj (6 + 0) dim false * ρ = ρ` holds.  But on a dirty slot the release inverts: the outcome-`1`
+branch XORs the slot back to `0` so the `cif` guard reads `false` and the reset never fires, and the
+outcome-`0` branch leaves the slot at `1` so the guard fires and `X` drives the carry to `|1⟩` — in
+all of the weight (`zeroAt_release_into`'s docstring; `mxInto_chan_mixture`'s `hf` is the same
+hypothesis).  The same argument refutes every `i` with `2i ≠ n − 1`.
+`measAdder_A2_slot_map_is_not_the_identity` (§9, control 4) is the compiled residue.
 
 The position-blind form `(∀ k, k < nOf env → proj (cbOf env + k) dim false * ρ = ρ)` is
 `measAdder_A2_holds_band`.  `measAdder_A1_holds` does not depend on the index (`bandMix` is
@@ -1037,7 +1046,8 @@ theorem measAdder_A2_precondition_holds_at_the_encoder (dim : Nat) (env : VarEnv
       FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim
         (FormalRV.Arithmetic.adder_input_F (nOf env) a b) := by
   obtain ⟨hn2, -, hcont⟩ := (measAdder_W_eq dim env).mp hw
-  refine FormalRV.QParamSpec.BasisZeroAt.zeroAt_pureOf dim (cbOf env + (nOf env - 1 - i)) _ (by omega) ?_
+  refine FormalRV.QParamSpec.BasisZeroAt.zeroAt_pureOf dim (cbOf env + (nOf env - 1 - i)) _
+    (by omega) ?_
   exact FormalRV.Arithmetic.adder_input_F_at_high (nOf env) a b _
     (by have := FormalRV.Examples.MeasAdder.Spec.measAdder_recSep env; omega)
 

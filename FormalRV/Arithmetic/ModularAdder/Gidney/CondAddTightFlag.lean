@@ -5,15 +5,16 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.DirtyFlagWork
 /-!
 # State equation of the conditional constant add at the tight flag bound
 
-This module proves the state equation of `conditionalAddConstGate` under `3 * bits ≤ flagIdx` instead of
-the `adder_n_qubits bits = 3 * bits + 2 ≤ flagIdx` that `conditionalAddConstGate_state_eq` requires. The
-tighter bound admits `Gidney2025.prog`'s `gLoop2Step`, which calls `conditionalAddPNC(n, 3*n+1, …)` with the
-flag at `target_idx n`, inside the adder's declared width but untouched by it. Rather than re-deriving the
-lemmas under the weaker hypothesis, it shows that the preparations are `WellTyped` on `3 * bits` qubits
+This module proves the state equation of `conditionalAddConstGate` under `3 * bits ≤ flagIdx`
+instead of the `adder_n_qubits bits = 3 * bits + 2 ≤ flagIdx` that
+`conditionalAddConstGate_state_eq` requires. The tighter bound admits `Gidney2025.prog`'s
+`gLoop2Step`, which calls `conditionalAddPNC(n, 3*n+1, …)` with the flag at `target_idx n`, inside
+the adder's declared width but untouched by it. Rather than re-deriving the lemmas under the weaker
+hypothesis, it shows that the preparations are `WellTyped` on `3 * bits` qubits
 (`prepareConstRead_wt_at`, `prepareMaskedConstRead_wt_at`) and that at a known flag value the masked
 preparation is the unmasked one, so the conditional gate collapses onto `addConstGate`
-(`condAdd_is_addConst_at_known_flag`). The headline `condAddGate_state_eq_tight` then carries the flag
-through as an `update` above the tight band.
+(`condAdd_is_addConst_at_known_flag`). The headline `condAddGate_state_eq_tight` then carries the
+flag through as an `update` above the tight band.
 -/
 
 set_option autoImplicit false
@@ -190,7 +191,7 @@ theorem condAddGate_state_eq_tight (bits N flagIdx x : Nat) (flag : Bool)
         hflag,
       addConstGate_state_eq_general bits (if flag then N else 0) x hbits
         (by cases flag with
-            | true => simpa using! hN
-            | false => simpa using! Nat.pos_of_ne_zero (by positivity)) hx]
+            | true => simpa using hN
+            | false => simp) hx]
 
 end FormalRV.Arithmetic

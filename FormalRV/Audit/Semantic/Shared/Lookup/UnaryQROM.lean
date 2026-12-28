@@ -19,13 +19,13 @@ the recursion as SegCoh's `recBand` (`recsOf_cbRec`); a flat unary iteration gro
 `qrom_pair`: on any pair of labels related by `R` with a clear ancilla band and clear records, the
 lookup applies to each label its leaf write at `base + addr` when the control is set (`qAct`), and
 leaves its `2^d - 1` records a uniform mixture.  `R` is kept by every write off the leaf's wires; a
-leaf that reads records (a parity phase) acts cleanly only on pairs whose records agree.  The leaf enters only through its own pair action (`hleaf`)
-and covariance (`hleafX`).  `wordLeaf` is the leaf that writes an entry's low `W` bits into a
-contiguous register, ascending (Jacinto2026's); `wordQrom_pair` is the lookup with it.
+leaf that reads records (a parity phase) acts cleanly only on pairs whose records agree.  The leaf
+enters only through its own pair action (`hleaf`) and covariance (`hleafX`).  `wordLeaf` is the leaf
+that writes an entry's low `W` bits into a contiguous register, ascending (Jacinto2026's);
+`wordQrom_pair` is the lookup with it.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Shared.UnaryQROM
 
@@ -33,8 +33,10 @@ open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf embedU_X_pair)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair embedU_CCX_pair XCov_comAsc)
 open FormalRV.QParam.ExE (comAsc)
-open FormalRV.Examples.Lookup.SegCohGeneric (recBand recBand_zero recBand_succ recBand_bounds blockComg XCov_blockComg)
-open FormalRV.QParamSpec.Basis (mix mix_nil mix_append mix_smul XCov XCov_useq XCov_CNOT XCov_CCX XCov_skip XCov_X cEval_mix)
+open FormalRV.Examples.Lookup.SegCohGeneric
+  (recBand recBand_zero recBand_succ recBand_bounds blockComg XCov_blockComg)
+open FormalRV.QParamSpec.Basis
+  (mix mix_nil mix_append mix_smul XCov XCov_useq XCov_CNOT XCov_CCX XCov_skip XCov_X cEval_mix)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA)
 open GEWordContract (relCell_pair)
 open GEFullStatePilot (hcxhCom hcxh_outer blockComg_eval)
@@ -524,10 +526,10 @@ theorem qrom_pair : ∀ (d ctl base cb : Nat) (F G : Nat → Bool),
               rw [(hGw w (hR w (hRt hw)).2.1 (hR w (hRt hw)).2.2.2.1).2.1]; exact hGr w (hRt hw)))]
       simp only [mix_smul, c_eval_smul]
       rw [← mix_append,
-        cEval_mix dim _ (recsOf recOf d (base + 2 ^ d) cb ++ recsOf recOf d base (cb + 2 ^ d - 1)) _ _
-          (fun w hw ↦ ?x3) (cx _ _),
-        cEval_mix dim _ (recsOf recOf d (base + 2 ^ d) cb ++ recsOf recOf d base (cb + 2 ^ d - 1)) _ _
-          (fun w hw ↦ ?x4)
+        cEval_mix dim _ (recsOf recOf d (base + 2 ^ d) cb ++ recsOf recOf d base (cb + 2 ^ d - 1)) _
+        _ (fun w hw ↦ ?x3) (cx _ _),
+        cEval_mix dim _ (recsOf recOf d (base + 2 ^ d) cb ++ recsOf recOf d base (cb + 2 ^ d - 1)) _
+          _ (fun w hw ↦ ?x4)
           ((blockComg_eval dim (anc + d) ctl (aw d) _ _).trans
             (relCell_pair (ω := fun a ↦ if a ctl && a (aw d) then (-1 : ℂ) else 1) han
               hr.1 (Ne.symm hr.2.2.2.1) (hcxh_outer hct haw h1)
@@ -583,7 +585,8 @@ noncomputable def splitCom (D msb cb : Nat) : BaseCom dim :=
       (Com.useq (qromCom aw anc leaf recOf D msb 0 (cb + 2 ^ D - 1)) (Com.embedU (BaseUCom.X msb))))
 
 /-- its records: the upper half's, then the lower half's -/
-def splitRecs (D cb : Nat) : List Nat := recsOf recOf D (2 ^ D) cb ++ recsOf recOf D 0 (cb + 2 ^ D - 1)
+def splitRecs (D cb : Nat) : List Nat :=
+  recsOf recOf D (2 ^ D) cb ++ recsOf recOf D 0 (cb + 2 ^ D - 1)
 
 /-- the full address: the low `D` bits on `aw`, the top bit on `msb` -/
 def splitAddr (D msb : Nat) (F : Nat → Bool) : Nat :=
@@ -664,7 +667,8 @@ theorem split_pair {D msb cb : Nat} (Q1 : QGeom (dim := dim) aw anc recOf Tgt D 
     (hdisj : ∀ w ∈ recsOf recOf D (2 ^ D) cb, w ∉ recsOf recOf D 0 (cb + 2 ^ D - 1))
     (F G : Nat → Bool) (hRFG : R F G)
     (hFa : ∀ j, j < D → F (anc + j) = false) (hGa : ∀ j, j < D → G (anc + j) = false)
-    (hFr : ∀ w ∈ splitRecs recOf D cb, F w = false) (hGr : ∀ w ∈ splitRecs recOf D cb, G w = false) :
+    (hFr : ∀ w ∈ splitRecs recOf D cb, F w = false)
+      (hGr : ∀ w ∈ splitRecs recOf D cb, G w = false) :
     c_eval (splitCom aw anc leaf recOf D msb cb) (outerOf dim F G) =
       (1 / 2 : ℂ) ^ (2 ^ D - 1 + (2 ^ D - 1)) •
         ((φ (splitAddr aw D msb F) F * star (φ (splitAddr aw D msb G) G)) •
@@ -682,8 +686,8 @@ theorem split_pair {D msb cb : Nat} (Q1 : QGeom (dim := dim) aw anc recOf Tgt D 
       (outerOf dim H K) = outerOf dim (update H msb (!H msb)) (update K msb (!K msb)) :=
     fun H K ↦ by rw [embedU_X_pair dim msb hm, one_smul]
   simp only [splitCom, splitRecs, c_eval_useq]
-  rw [qrom_pair aw anc leaf recOf Tgt hleafX wr φ R hleaf hwr_off hwr_upd hφ hRupd hRwr D msb (2 ^ D)
-      cb F G Q1 hRFG hFa hGa (fun w hw ↦ hFr w (List.mem_append_left _ hw))
+  rw [qrom_pair aw anc leaf recOf Tgt hleafX wr φ R hleaf hwr_off hwr_upd hφ hRupd hRwr D
+    msb (2 ^ D) cb F G Q1 hRFG hFa hGa (fun w hw ↦ hFr w (List.mem_append_left _ hw))
       (fun w hw ↦ hGr w (List.mem_append_left _ hw))]
   simp only [c_eval_smul]
   rw [cEval_mix dim _ (recsOf recOf D (2 ^ D) cb) _ _ (fun w hw ↦ ?x1) (xX _ _),
@@ -695,7 +699,8 @@ theorem split_pair {D msb cb : Nat} (Q1 : QGeom (dim := dim) aw anc recOf Tgt D 
         (fun w hw ↦ by
           rw [hFw _ (Q2.rec_tgt w hw) (Q2.rec_ctl w hw)]; exact hFr w (List.mem_append_right _ hw))
         (fun w hw ↦ by
-          rw [hGw _ (Q2.rec_tgt w hw) (Q2.rec_ctl w hw)]; exact hGr w (List.mem_append_right _ hw)))]
+          rw [hGw _ (Q2.rec_tgt w hw) (Q2.rec_ctl w hw)]
+          exact hGr w (List.mem_append_right _ hw)))]
   simp only [mix_smul, c_eval_smul]
   rw [← mix_append,
     cEval_mix dim _ (recsOf recOf D (2 ^ D) cb ++ recsOf recOf D 0 (cb + 2 ^ D - 1)) _ _
@@ -739,7 +744,8 @@ def wordWr (b : Nat) (F : Nat → Bool) : Nat → Bool := fun w ↦
 
 variable {v W tB}
 
-theorem wordWr_off {b w : Nat} (F : Nat → Bool) (h : ¬ wordTgt W tB w) : wordWr v W tB b F w = F w :=
+theorem wordWr_off {b w : Nat} (F : Nat → Bool) (h : ¬ wordTgt W tB w) :
+    wordWr v W tB b F w = F w :=
   ite_eq_right h
 
 theorem wordWr_in {b i : Nat} (F : Nat → Bool) (hi : i < W) :
@@ -759,11 +765,13 @@ theorem wordWr_upd {b w : Nat} (F : Nat → Bool) (u : Bool) (h : ¬ wordTgt W t
 theorem wordLeaf_pair {c b : Nat} (hc : c < dim) (hct : ¬ wordTgt W tB c) (hd : tB + W ≤ dim)
     (F G : Nat → Bool) :
     c_eval (wordLeaf (dim := dim) v W tB c b) (outerOf dim F G) =
-      outerOf dim (if F c then wordWr v W tB b F else F) (if G c then wordWr v W tB b G else G) := by
+      outerOf dim (if F c then wordWr v W tB b F else F)
+      (if G c then wordWr v W tB b G else G) := by
   have key : ∀ m, m ≤ W →
       c_eval (comAsc (fun j ↦ if (v b).testBit j then Com.embedU (BaseUCom.CNOT c (tB + j))
         else (Com.cskip : BaseCom dim)) m) (outerOf dim F G) =
-      outerOf dim (if F c then wordWr v m tB b F else F) (if G c then wordWr v m tB b G else G) := by
+      outerOf dim (if F c then wordWr v m tB b F else F)
+        (if G c then wordWr v m tB b G else G) := by
     intro m
     induction m with
     | zero =>
@@ -843,7 +851,8 @@ theorem wordLeaf_pair1 {c b : Nat} (hc : c < dim) (hct : ¬ wordTgt W tB c) (hd 
     (F G : Nat → Bool) :
     c_eval (wordLeaf (dim := dim) v W tB c b) (outerOf dim F G) =
       ((if F c then (1 : ℂ) else 1) * star (if G c then (1 : ℂ) else 1)) •
-        outerOf dim (if F c then wordWr v W tB b F else F) (if G c then wordWr v W tB b G else G) := by
+        outerOf dim (if F c then wordWr v W tB b F else F)
+        (if G c then wordWr v W tB b G else G) := by
   rw [wordLeaf_pair hc hct hd F G]
   simp
 
@@ -876,7 +885,8 @@ theorem wordSplit_pair (aw : Nat → Nat) (anc : Nat) (recOf : Nat → Nat → N
     (hdisj : ∀ w ∈ recsOf recOf D (2 ^ D) cb, w ∉ recsOf recOf D 0 (cb + 2 ^ D - 1))
     (F G : Nat → Bool)
     (hFa : ∀ j, j < D → F (anc + j) = false) (hGa : ∀ j, j < D → G (anc + j) = false)
-    (hFr : ∀ w ∈ splitRecs recOf D cb, F w = false) (hGr : ∀ w ∈ splitRecs recOf D cb, G w = false) :
+    (hFr : ∀ w ∈ splitRecs recOf D cb, F w = false)
+      (hGr : ∀ w ∈ splitRecs recOf D cb, G w = false) :
     c_eval (splitCom aw anc (wordLeaf (dim := dim) v W tB) recOf D msb cb) (outerOf dim F G) =
       (1 / 2 : ℂ) ^ (2 ^ D - 1 + (2 ^ D - 1)) • mix dim (splitRecs recOf D cb)
         (outerOf dim (wordWr v W tB (splitAddr aw D msb F) F)
@@ -908,7 +918,8 @@ end WordLeaf
 theorem splitRecs_cbRec (D cb : Nat) :
     splitRecs cbRec D cb = FormalRV.Examples.Lookup.SegCohSpecSide.bandOf cb (2 ^ (D + 1) - 2) := by
   have h1 : 1 ≤ 2 ^ D := Nat.one_le_two_pow
-  rw [splitRecs, recsOf_cbRec, recsOf_cbRec, FormalRV.Examples.Lookup.SegCohSpecSide.recBand_eq_bandOf,
+  rw [splitRecs, recsOf_cbRec, recsOf_cbRec,
+    FormalRV.Examples.Lookup.SegCohSpecSide.recBand_eq_bandOf,
     FormalRV.Examples.Lookup.SegCohSpecSide.recBand_eq_bandOf,
     show cb + 2 ^ D - 1 = cb + (2 ^ D - 1) by omega,
     FormalRV.Examples.Lookup.SegCohSpecSide.bandOf_append, pow_succ]
@@ -916,7 +927,8 @@ theorem splitRecs_cbRec (D cb : Nat) :
   omega
 
 /-- a subtree's threaded records are `[c, c + 2^d - 1)` -/
-theorem mem_recsOf_cbRec {d base c w : Nat} : w ∈ recsOf cbRec d base c ↔ c ≤ w ∧ w < c + (2 ^ d - 1) := by
+theorem mem_recsOf_cbRec {d base c w : Nat} : w ∈ recsOf cbRec d base c ↔ c ≤ w ∧ w <
+    c + (2 ^ d - 1) := by
   rw [recsOf_cbRec, FormalRV.Examples.Lookup.SegCohSpecSide.recBand_eq_bandOf,
     FormalRV.Examples.Lookup.SegCohSpecSide.mem_bandOf]
 

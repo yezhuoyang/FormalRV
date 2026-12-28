@@ -4,9 +4,9 @@ import FormalRV.Compile.Execution.ExecutionMatch
 # Affine source placement on the flat logical wire index
 
 This module states the supported source placement convention, affine on the flat logical wire index
-(`AtBase`). Embedding changes its base before quotient and remainder resolution into a high-rate code block
-(`embedded`, `factor`, `logical_in_range`, `reconstruct`), and identity gadget calls retain the caller's
-placement while rebinding scalar arguments (`called`, `bound`).
+(`AtBase`). Embedding changes its base before quotient and remainder resolution into a high-rate
+code block (`embedded`, `factor`, `logical_in_range`, `reconstruct`), and identity gadget calls
+retain the caller's placement while rebinding scalar arguments (`called`, `bound`).
 -/
 
 namespace FormalRV.Compile.AffinePlacement
@@ -26,7 +26,7 @@ theorem called (ctx : Instrument.Context) (base : Nat) (g : PPMGadget) (args : L
     (placed : AtBase ctx base) :
     AtBase (ctx.called g args (.gen (.var idxVar))) base := by
   intro i
-  simpa [Instrument.Context.called, Instrument.mapAt, nexpr_eval] using! placed i
+  simpa [Instrument.Context.called, Instrument.mapAt, nexpr_eval] using placed i
 
 theorem bound (ctx : Instrument.Context) (base : Nat) (name : String) (value : Nat)
     (placed : AtBase ctx base) : AtBase { ctx with env := (name, value) :: ctx.env } base := placed

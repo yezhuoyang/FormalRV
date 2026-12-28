@@ -3,15 +3,16 @@ import FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.SemanticCorrectne
 /-!
 # `Gate.applyNat` form of the Gidney adder and its carry-clearance defect
 
-This module restates the Gidney adder's basis-state semantics as Boolean `Gate.applyNat` identities: `rfl`
-wrappers for each bit step and its reverse (for example `gidney_adder_bit_step_faithful_first_applyNat`),
-the cascade forms such as `gidney_adder_forward_faithful_full_applyNat`, and
+This module restates the Gidney adder's basis-state semantics as Boolean `Gate.applyNat` identities:
+`rfl` wrappers for each bit step and its reverse (for example
+`gidney_adder_bit_step_faithful_first_applyNat`), the cascade forms such as
+`gidney_adder_forward_faithful_full_applyNat`, and
 `gidney_adder_full_faithful_no_measurement_applyNat` for the full adder, with decoder bounds such as
 `gidney_read_val_lt`. It lifts the arithmetic correctness to this form
 (`gidney_adder_full_faithful_no_measurement_target_correct`,
 `gidney_adder_full_faithful_no_measurement_read_correct`). The theorem
-`gidney_adder_full_does_not_clear_carries_in_general` proves that the unpatched adder does not clear the
-carry register in general, and exhaustive `decide` tests such as `patched_n2_clears_carries` and
+`gidney_adder_full_does_not_clear_carries_in_general` proves that the unpatched adder does not clear
+the carry register in general, and exhaustive `decide` tests such as `patched_n2_clears_carries` and
 `patched_n3_target_correct` check the patched adder at `n = 2` and `n = 3`. It builds on
 `SemanticCorrectness`.
 -/

@@ -7,22 +7,21 @@ import FormalRV.QPE.ControlledGates
 /-!
 # The `lookup` program row of `Lookup.prog` at `d = 1`
 
-This module discharges `lookupResidual` and proves `lookup_row_at_d1 : specTriple lkLookupReq lkDefs 64 ctxL 6
-lkupC`, a closed statement about the real lowering `lkupC` with no hypotheses. It builds the block machinery
-generically in the width and the six wire indices, computes the net data unitary `wD` (an address-dependent
-write `t1 ^= ct∧ad`, `t2 ^= ct∧¬ad`), pins `lkupC = lkupCom` by `rfl`, and expresses the program's channel as a
-two-branch sum over the one measured wire (`lkup_run`). Controls show that the write is address-dependent
-(`lkup_write_is_address_dependent`) and that the channel flips the control (`lkup_flips_the_control`), and
-`lkup_fuel_and_band_grow_with_d` measures what generalising in `d` costs.
+This module discharges `lookupResidual` and proves
+`lookup_row_at_d1 : specTriple lkLookupReq lkDefs 64 ctxL 6 lkupC`, a closed statement about the
+real lowering `lkupC` with no hypotheses. It builds the block machinery generically in the width and
+the six wire indices, computes the net data unitary `wD` (an address-dependent write `t1 ^= ct∧ad`,
+`t2 ^= ct∧¬ad`), pins `lkupC = lkupCom` by `rfl`, and expresses the program's channel as a
+two-branch sum over the one measured wire (`lkup_run`). Controls show that the write is
+address-dependent (`lkup_write_is_address_dependent`) and that the channel flips the control
+(`lkup_flips_the_control`), and `lkup_fuel_and_band_grow_with_d` measures what generalising in `d`
+costs.
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.unusedSimpArgs false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 100000
 
 namespace FormalRV.Examples.Lookup.LookupD1Run
 
@@ -72,11 +71,10 @@ theorem wD_basis (n ct ad t1 t2 : Nat)
   refine f_to_vec_congr n _ _ (fun i _ => ?_)
   by_cases hi1 : i = t1
   · subst hi1
-    simp [dataF, update, h12, Ne.symm h12, hc1, ha1, Ne.symm hc1, Ne.symm ha1]
+    simp [dataF, update, h12]
   · by_cases hi2 : i = t2
     · subst hi2
-      simp [dataF, update, h12, Ne.symm h12, hc1, hc2, ha1, ha2,
-        Ne.symm hc1, Ne.symm hc2, Ne.symm ha1, Ne.symm ha2, Bool.xor_assoc]
+      simp [dataF, update, Ne.symm h12, hc1, hc2, ha1]
     · simp [dataF, update, hi1, hi2]
 
 /-! ## §B The unitary prefix of the block -/
@@ -110,16 +108,15 @@ theorem vU2_basis (n an ct ad t1 t2 : Nat)
   refine f_to_vec_congr n _ _ (fun i _ => ?_)
   by_cases hin : i = an
   · subst hin
-    simp [dataF, update, hf, hca, hcn, hdn, hn1, hn2, hc1, hc2, ha1, ha2, h12,
-      s1, s2, s3, s4, s5, s6, s7, s8, s9, s10]
+    simp [update, hf, hcn, hn1, hn2, hc1, hc2]
   · by_cases hi1 : i = t1
     · subst hi1
-      simp [dataF, update, hf, hca, hcn, hdn, hn1, hn2, hc1, hc2, ha1, ha2, h12,
-        s1, s2, s3, s4, s5, s6, s7, s8, s9, s10]
+      simp [dataF, update, hf, h12,
+        s4]
     · by_cases hi2 : i = t2
       · subst hi2
-        simp [dataF, update, hf, hca, hcn, hdn, hn1, hn2, hc1, hc2, ha1, ha2, h12,
-          s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, Bool.xor_assoc]
+        simp [dataF, update, hf, hcn, hn1, hc1,
+          s5, s10]
       · simp [dataF, update, hin, hi1, hi2]
 
 /-! ## §D The two branch identities -/
@@ -149,7 +146,8 @@ theorem branch0 (n an ct ad t1 t2 : Nat)
       rw [proj_false_on_f_to_vec n an han (update (dataF ct ad t1 t2 f) an false),
         proj_false_on_f_to_vec n an han (update (dataF ct ad t1 t2 f) an true),
         update_eq, update_eq]
-      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, add_zero]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero,
+        add_zero]
       rw [show update (dataF ct ad t1 t2 f) an false = dataF ct ad t1 t2 f from by
           rw [show (false : Bool) = dataF ct ad t1 t2 f an from by
             rw [dataF_neq ct ad t1 t2 an f hn1 hn2, hfa], update_self]]
@@ -163,7 +161,8 @@ theorem branch1 (n an ct ad t1 t2 : Nat)
     BaseUCom.proj an n true
         * (uc_eval (BaseUCom.H an : BaseUCom n)
             * (vU2 n an ct ad t1 t2 * BaseUCom.proj an n false))
-      = SegCohD2Run.hh • (SegCohGeneric.bodyMg n an ct ad * (wD n ct ad t1 t2 * BaseUCom.proj an n false)) := by
+      = SegCohD2Run.hh • (SegCohGeneric.bodyMg n an ct ad *
+      (wD n ct ad t1 t2 * BaseUCom.proj an n false)) := by
   refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.smul_mul]
   simp only [Matrix.mul_assoc]
@@ -180,7 +179,8 @@ theorem branch1 (n an ct ad t1 t2 : Nat)
       rw [proj_true_on_f_to_vec n an han (update (dataF ct ad t1 t2 f) an false),
         proj_true_on_f_to_vec n an han (update (dataF ct ad t1 t2 f) an true),
         update_eq, update_eq]
-      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, zero_add]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero,
+        zero_add]
       rw [SegCohGeneric.bodyMg_basis n an ct ad han hct had hca (dataF ct ad t1 t2 f)]
       rw [dataF_neq ct ad t1 t2 ct f hc1 hc2, dataF_neq ct ad t1 t2 ad f ha1 ha2,
         dataF_neq ct ad t1 t2 an f hn1 hn2, hfa]
@@ -253,7 +253,8 @@ theorem recC2 (han : an < n) (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 :
     (h12 : t1 ≠ t2) (hr1 : r ≠ t1) (hr2 : r ≠ t2) (hra : r ≠ an) :
     BaseUCom.proj r n false
         * (uc_eval (BaseUCom.X r : BaseUCom n)
-            * (SegCohGeneric.bodyMg n an ct ad * (wD n ct ad t1 t2 * BaseUCom.proj r n false))) = 0 := by
+            * (SegCohGeneric.bodyMg n an ct ad * (wD n ct ad t1 t2 * BaseUCom.proj r n false))) =
+            0 := by
   refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec n r hr f]
@@ -332,7 +333,7 @@ theorem block_run (n an ct ad t1 t2 r : Nat)
         = uc_eval (BaseUCom.X r : BaseUCom n) * (wD n ct ad t1 t2 * v) := by
     have h := congrArg (fun M : Square n => M * (wD n ct ad t1 t2 * v))
       (SegCohGeneric.recC5g n an ct ad r han hct had hr hca hcn hdn hra hrc hrd)
-    simpa only [Matrix.mul_assoc] using! h
+    simpa only [Matrix.mul_assoc] using h
   rw [SegCohGeneric.blockComg, FormalRV.Framework.BaseCom.c_eval_useq]
   rw [c_eval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_useq]
   rw [BaseCom.c_eval_meas_pure1 n an, hP0, hP1, c_eval_embedU_pure,
@@ -430,7 +431,7 @@ theorem postWL_isBasis : isBasisWriter postWL = true := rfl
 
 theorem nKL (jy : Nat) (g : ℕ → ℂ) :
     toN (SExpr.evalF lkDefs 64 (ctxAtL jy g) ((SExpr.lit 2).pow (SExpr.var "d"))) = 2 := by
-  simp [ctxAtL, ctxL, Ctx.withVar, SExpr.evalF, Ctx.lookupVar, toN, toI, two_pow_one]
+  simp [ctxAtL, ctxL, Ctx.withVar, SExpr.evalF, Ctx.lookupVar, toN, toI]
 
 noncomputable def cKL (jy : Nat) (g : ℕ → ℂ) (j : Nat) : Ctx :=
   (ctxAtL jy g).withVar "k" ((j : Nat) : ℂ)
@@ -465,7 +466,7 @@ theorem wrapWL_at (e : SExpr) (b : Bool) (jy : Nat) (g : ℕ → ℂ) (j : Nat) 
   simp [wrapWL, posBand, basisOf, cKL, ctxAtL, ctxL, Ctx.withVar, Band.wires,
     SExpr.evalF, Ctx.lookupVar, toN, toI, writeBits, setAt,
     List.range_succ, List.range_zero, List.zipIdx_nil, List.zipIdx_cons,
-    List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil, List.append_nil]
+    List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil]
   rcases Nat.lt_or_ge i 5 with h | h
   · interval_cases i <;> norm_num
   · have e0 : ¬ (i = 0) := by omega
@@ -486,10 +487,9 @@ theorem xorValL (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) (j : Nat) (hj : j < 
   interval_cases jy <;> interval_cases j <;>
     simp [xorEL, cKL, ctxAtL, ctxL, Ctx.withVar, SExpr.evalF, Ctx.lookupVar, Ctx.lookupArr,
       toN, toI, find_bit, find_xorLow, cmpHolds,
-      show ((2:ℂ) - 1) = 1 from by norm_num,
-      show ((1:ℂ) - 1) = 0 from by norm_num] <;>
+      show ((2:ℂ) - 1) = 1 from by norm_num] <;>
     norm_num [Int.emod_def, show Nat.xor 0 0 = 0 from rfl, show Nat.xor 0 1 = 1 from rfl,
-      show Nat.xor 1 0 = 1 from rfl, show Nat.xor 1 1 = 0 from rfl] <;> rfl
+      show Nat.xor 1 0 = 1 from rfl, show Nat.xor 1 1 = 0 from rfl]
 
 /-- **And on the two pos wires it is the address-dependent write** — wire `posBase`
     flips on `¬k`, wire `posBase+1` on `k`.  That asymmetry is the lookup. -/
@@ -521,7 +521,7 @@ theorem basis_relL (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) (j : Nat) (hj : j
     have e2 : ¬ (i = 2) := by omega
     have e3 : ¬ (i = 3) := by omega
     have e4 : ¬ (i = 4) := by omega
-    simp [e0, e1, e2, e3, e4]
+    simp [e0, e2, e3, e4]
 
 /-- **The `ensures` state is the program's data unitary applied to the `assumes` state.** -/
 theorem outVecL_is_wD (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) :
@@ -630,7 +630,7 @@ theorem lkup_flips_the_control (g : ℕ → ℂ) (hg : g 0 ≠ 0) : outVecL 0 g 
     rw [hsplit, ← Matrix.mul_assoc, projFT, Matrix.zero_mul]
   have e := inVecL_jy0_entry g
   rw [hz] at e
-  exact hg (by simpa using! e.symm)
+  exact hg (by simpa using e.symm)
 
 theorem lkup_flips_the_control_witness : outVecL 0 (fun _ => 1) ≠ inVecL 0 (fun _ => 1) :=
   lkup_flips_the_control _ one_ne_zero

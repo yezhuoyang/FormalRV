@@ -3,14 +3,15 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.PowerOfTwoCase.WidenedModAddPipel
 /-!
 # Frame lemmas for the faithful Gidney adder's bit steps and cascades
 
-This module proves that the steps and cascades of the faithful Gidney adder leave every position above their
-support unchanged. The per-step lemmas cover the first, interior and last bit steps and their reverse and
-reverse-patched variants (`gidney_adder_bit_step_faithful_first_preserves_above`,
-`gidney_adder_bit_step_faithful_interior_reverse_patched_preserves_above` and their siblings), each with a
-bound derived from the bit index. The cascade lemmas `gidney_adder_forward_with_propagation_preserves_above`
-and `gidney_adder_forward_with_propagation_reverse_patched_preserves_above` preserve positions at or above
-`3 * k + 2`. These frames are what lift the weak normal forms of the widened pipeline to full state
-equations. It is the fourth part of `Gidney.PowerOfTwoCase`.
+This module proves that the steps and cascades of the faithful Gidney adder leave every position
+above their support unchanged. The per-step lemmas cover the first, interior and last bit steps and
+their reverse and reverse-patched variants (`gidney_adder_bit_step_faithful_first_preserves_above`,
+`gidney_adder_bit_step_faithful_interior_reverse_patched_preserves_above` and their siblings), each
+with a bound derived from the bit index. The cascade lemmas
+`gidney_adder_forward_with_propagation_preserves_above` and
+`gidney_adder_forward_with_propagation_reverse_patched_preserves_above` preserve positions at or
+above `3 * k + 2`. These frames are what lift the weak normal forms of the widened pipeline to full
+state equations. It is the fourth part of `Gidney.PowerOfTwoCase`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -136,8 +137,10 @@ theorem gidney_adder_forward_with_propagation_reverse_patched_preserves_above
           show Gate.applyNat gidney_adder_bit_step_faithful_first_reverse_patched f p = f p
           exact gidney_adder_bit_step_faithful_first_reverse_patched_preserves_above f p (by omega)
       | k + 1 =>
-          show Gate.applyNat (Gate.seq (gidney_adder_bit_step_faithful_interior_reverse_patched (k+1))
-                                       (gidney_adder_forward_with_propagation_reverse_patched (k+1)))
+          show Gate.applyNat (Gate.seq
+            (gidney_adder_bit_step_faithful_interior_reverse_patched (k+1))
+                                       (gidney_adder_forward_with_propagation_reverse_patched
+                                       (k+1)))
                   f p = f p
           rw [Gate.applyNat_seq]
           rw [ih _ (by omega)]

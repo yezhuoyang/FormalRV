@@ -3,15 +3,15 @@ import FormalRV.Core.Gate
 /-!
 # Gidney ripple-carry adder circuit
 
-This module defines the Gidney ripple-carry adder (Gidney, arXiv:1709.06648; Qrisp `qq_gidney_adder.py`)
-as `Gate` data, with no specs or proofs. The registers interleave LSB-first on
+This module defines the Gidney ripple-carry adder (Gidney, arXiv:1709.06648; Qrisp
+`qq_gidney_adder.py`) as `Gate` data, with no specs or proofs. The registers interleave LSB-first on
 `adder_n_qubits n = 3 * n + 2` qubits: `read_idx i = 3*i` holds `a` and is preserved,
-`target_idx i = 3*i + 1` holds `b` and becomes bit `i` of `a + b`, and `carry_idx i = 3*i + 2` is the
-carry chain. The adder `gidney_adder` (an alias for `gidney_adder_full_faithful_no_measurement`) runs the
-faithful forward cascade `gidney_adder_forward_faithful_full`, the final-CX cascade
+`target_idx i = 3*i + 1` holds `b` and becomes bit `i` of `a + b`, and `carry_idx i = 3*i + 2` is
+the carry chain. The adder `gidney_adder` (an alias for `gidney_adder_full_faithful_no_measurement`)
+runs the faithful forward cascade `gidney_adder_forward_faithful_full`, the final-CX cascade
 `gidney_final_cx_cascade` and the reverse cascade, and leaves the carries dirty. The patched variant
-`gidney_adder_full_faithful_no_measurement_patched` adds a `CX(read[i], carry[i])` to each reverse step,
-which also clears the carry register; the modular-adder layer builds on it.
+`gidney_adder_full_faithful_no_measurement_patched` adds a `CX(read[i], carry[i])` to each reverse
+step, which also clears the carry register; the modular-adder layer builds on it.
 -/
 
 namespace FormalRV.Arithmetic

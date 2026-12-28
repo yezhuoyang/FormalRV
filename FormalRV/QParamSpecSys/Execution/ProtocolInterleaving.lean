@@ -5,12 +5,12 @@ import FormalRV.QParamSpecSys.Execution.ProtocolFraming
 
 This module composes protocol proofs in chronological interleavings with separate quantum and record
 footprints. `Within` and `Covers` state the partition, `valid_of_partition`, `advance_partition`,
-`step_in_partition` and `advance_within` are the step lemmas, and `run_weave` is the composition result.
+`step_in_partition` and `advance_within` are the step lemmas, and `run_weave` is the composition
+result.
 -/
 namespace FormalRV.QParamSpecSys.ProtocolInterleaving
 open FormalRV.System.SysProg Protocol ProtocolFraming LifetimeInterleaving
 set_option autoImplicit false
-set_option maxHeartbeats 1600000
 
 def Within (quantum : List Lifetimes.Key) (classical : List RecordKey) (state : State) : Prop :=
   (∀ record ∈ state.records, record.key ∈ classical) ∧
@@ -27,7 +27,7 @@ theorem valid_of_partition {env : String → Nat} {localState global : State} {o
     (valid : validStep env localState op = true)
     (clock : global.lastStart ≤ op.startAt.toNs env) : validStep env global op = true := by
   simp only [validStep, Bool.and_eq_true] at valid ⊢
-  refine ⟨?_, by simpa using! clock⟩
+  refine ⟨?_, by simpa using clock⟩
   have raw (t : Nat) : rawReady global t = rawReady localState t :=
     funext (fun _ ↦ records.any_eq)
   have control (t : Nat) : controlReady global t = controlReady localState t :=
@@ -36,7 +36,7 @@ theorem valid_of_partition {env : String → Nat} {localState global : State} {o
     funext (fun _ ↦ records.any_eq)
   have route (t : Nat) : routeReady global t = routeReady localState t :=
     funext (fun _ ↦ routes.any_eq)
-  simpa only [routeOK, recordsOK, raw, control, frame, route, records.any_eq] using! valid.1
+  simpa only [routeOK, recordsOK, raw, control, frame, route, records.any_eq] using valid.1
 
 theorem advance_partition (timing : SysParams) (env : String → Nat) (op : SysOp)
     {left right : State} (records : left.records.Perm right.records)

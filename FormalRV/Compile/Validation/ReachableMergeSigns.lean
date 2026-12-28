@@ -6,9 +6,9 @@ import FormalRV.Verifier.ProofGate
 
 This module studies signed merged checks (`checks`) on the actual ideal merge branches. Every signed
 check and their product fix the branch (`checks_fixed`, `product_fixed`), and impossible decoded
-outcomes remain zero branches: a reachable nonzero branch cannot satisfy a dependency with scalar phase
-other than +1 (`bad_dependency_zero`, `extracted_bad_dependency_zero`). This is separate from the
-binary rank calculation, which cannot detect a bad sign.
+outcomes remain zero branches: a reachable nonzero branch cannot satisfy a dependency with scalar
+phase other than +1 (`bad_dependency_zero`, `extracted_bad_dependency_zero`). This is separate from
+the binary rank calculation, which cannot detect a bad sign.
 -/
 
 namespace FormalRV.Compile.ReachableMergeSigns

@@ -4,12 +4,12 @@ import FormalRV.QParamSpecPPM.GateDictionary.RzDictionary
 /-!
 # Arbitrary-angle Rz truncation as a scoped packet
 
-This module packages the arbitrary-angle Rz drop theorem as a scoped compilation packet. The policy is
-explicitly `Synthesis.truncate`; an unresolved request is never silently interpreted as skip. The angle,
-wire, program parameters and surrounding allocator state are arbitrary, and no VM resource is consumed by
-this realization. Its nonzero `error` (`error_pos`) and unit amplification bounds are derived here
-(`region`, `packet`), so structural composition needs no new channel proof at a loop or call;
-`compilation`, `resolution` and `scoping` pin the compiler path.
+This module packages the arbitrary-angle Rz drop theorem as a scoped compilation packet. The policy
+is explicitly `Synthesis.truncate`; an unresolved request is never silently interpreted as skip. The
+angle, wire, program parameters and surrounding allocator state are arbitrary, and no VM resource is
+consumed by this realization. Its nonzero `error` (`error_pos`) and unit amplification bounds are
+derived here (`region`, `packet`), so structural composition needs no new channel proof at a loop or
+call; `compilation`, `resolution` and `scoping` pin the compiler path.
 -/
 
 set_option autoImplicit false
@@ -58,13 +58,13 @@ theorem region (dim D M cursor q k : Nat) (hq : q < D)
     junk_lipschitz := fun _ _ ↦ by simp }
   · intro ρ _
     simpa only [sourceCommand, error, id_eq, abs_neg,
-      abs_of_pos (div_pos Real.pi_pos (pow_pos (by norm_num : (0 : ℝ) < 2) k))] using!
+      abs_of_pos (div_pos Real.pi_pos (pow_pos (by norm_num : (0 : ℝ) < 2) k))] using
       dropRz_error_at dim q hqdim (-(Real.pi / (2 : ℝ) ^ k)) ρ
   · intro w hw
     simp only [sourceCommand, ComFresh, BaseUCom.Rz, BaseUCom.is_fresh]
     omega
   · intro σ τ
-    simpa only [sourceCommand, id_eq, one_mul] using!
+    simpa only [sourceCommand, id_eq, one_mul] using
       rz_channel_lipschitz_at dim q hqdim (-(Real.pi / (2 : ℝ) ^ k)) σ τ
 
 /-- Local packet for the explicit dropped request. The source record and all VM cursors

@@ -62,7 +62,7 @@ theorem krausApply_one_eq_zero :
       have hK0 : K₀ = 0 := Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp z1
       have hrest : krausApply ks 1 = 0 := by
         rw [hK0] at h
-        simpa using! h
+        simpa using h
       rcases List.mem_cons.mp hK with rfl | hK
       · exact hK0
       · exact krausApply_one_eq_zero hrest K hK

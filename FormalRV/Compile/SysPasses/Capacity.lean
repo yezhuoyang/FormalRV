@@ -36,7 +36,8 @@ def active (o : TOp) (τ : ℕ) : Prop := o.start ≤ τ ∧ τ < o.start + o.du
 instance (o : TOp) (τ : ℕ) : Decidable (active o τ) := by unfold active; infer_instance
 
 /-- The load at time `τ`: the demands of the operations running then. -/
-def load (ops : List TOp) (τ : ℕ) : ℕ := ((ops.filter (fun o => decide (active o τ))).map TOp.demand).sum
+def load (ops : List TOp) (τ : ℕ) : ℕ :=
+  ((ops.filter (fun o => decide (active o τ))).map TOp.demand).sum
 
 /-- The finite check: the load at every start time is within the capacity. -/
 def capOK (ops : List TOp) (cap : ℕ) : Bool := ops.all (fun o => decide (load ops o.start ≤ cap))

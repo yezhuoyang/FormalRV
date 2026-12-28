@@ -14,8 +14,8 @@ import FormalRV.QParamSpecPPM.Surface.TraceNormSurface
   block's count functions added to its `define` lines (`LocRowSurface.countDefines`);
 * `x_defs : DefEnv` — the artifact's whole definition table: its `define`s, then the count
   functions (the table `qppm_locrow_def` reads a row in);
-* `x_formals`, `x_plan` — the artifact's gadgets (name, formals) and the alignment of its blocks with
-  the source's (`SpecText.planOf`, the program's budget the left summand of its bound).
+* `x_formals`, `x_plan` — the artifact's gadgets (name, formals) and the alignment of its blocks
+  with the source's (`SpecText.planOf`, the program's budget the left summand of its bound).
 
 The reader refuses an artifact row that mentions a `define` name the table does not bind (it would
 denote `0`), in its clauses or in its bound: the scope check of `SpecParse`, extended to the bound
@@ -49,7 +49,8 @@ def unresolvedRow (de : DefEnv) (r : Row) : List String :=
 def artRowsLoc (text : String) :
     Except String (DefEnv × List (String × Option Row) × List (String × List String)) := do
   let f ← FormalRV.QParamPPM.Parser.parseFile text
-  let f := { f with defines := f.defines ++ FormalRV.QParamSpecPPM.TraceNormSurface.countDefines text }
+  let f := { f with defines := f.defines ++
+    FormalRV.QParamSpecPPM.TraceNormSurface.countDefines text }
   let (de, _) ← SpecParse.envOf f
   let pc ← SpecParse.pctxOf f
   let rows ← f.specs.mapM fun (u, lines) ↦ do return (u, ← artRow pc u lines)
@@ -83,7 +84,8 @@ def elabLibRowsDef : CommandElab := fun stx => do
         let name := (← getCurrNamespace) ++ nm.getId
         let rowT := mkConst ``Row
         let artT ← Meta.mkAppM ``Prod #[mkConst ``String, mkApp (mkConst ``Option [0]) rowT]
-        let fT ← Meta.mkAppM ``Prod #[mkConst ``String, mkApp (mkConst ``List [0]) (mkConst ``String)]
+        let fT ← Meta.mkAppM ``Prod
+          #[mkConst ``String, mkApp (mkConst ``List [0]) (mkConst ``String)]
         let add (n : Name) (type value : Expr) : TermElabM Unit :=
           Lean.addAndCompile (.defnDecl {
             name := n, levelParams := [], type, value, hints := .abbrev, safety := .safe })

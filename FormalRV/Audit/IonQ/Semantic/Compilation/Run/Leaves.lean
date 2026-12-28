@@ -21,7 +21,6 @@ caller that places the gadget by a map uses it as it is.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -91,7 +90,8 @@ theorem clearWord_off (V : Nat → Nat) (base cb : Nat) (o : Nat → Bool) (f : 
   | m + 1, w, h1, h2 => by
       rw [clearWord, update_neq _ _ _ _ (h2 m (Nat.lt_succ_self m)),
         update_neq _ _ _ _ (h1 m (Nat.lt_succ_self m))]
-      exact clearWord_off V base cb o f m w (fun i hi ↦ h1 i (by omega)) (fun j hj ↦ h2 j (by omega))
+      exact clearWord_off V base cb o f m w (fun i hi ↦ h1 i (by omega))
+        (fun j hj ↦ h2 j (by omega))
 
 /-- **`iqXClear(n, base, cb)` on words**, under any placement.  The run is live when every tag is
 its outcome; wire `i` of the register is left clear and record `i` holds outcome `i`, read at

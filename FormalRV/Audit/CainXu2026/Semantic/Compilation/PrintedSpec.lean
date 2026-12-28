@@ -62,7 +62,6 @@ The proof composes:
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.CainXu2026.Compilation
 
@@ -87,9 +86,12 @@ abbrev readBound : SExpr := bitBound (.add (.var "ehL") (.var "nA"))
 /-- The artifact's row states the source row's clauses, text for text, and its outcome bound
 relaxed by the synthesis budget, then by the located logical-error term. -/
 theorem row_clauses :
-    cxRow.requires = FormalRV.Audit.CainXu2026.CxTop.sTop.requires ∧ cxRow.assumes = FormalRV.Audit.CainXu2026.CxTop.sTop.assumes ∧
-      cxRow.ensures = FormalRV.Audit.CainXu2026.CxTop.sTop.ensures ∧ cxRow.qWidth = FormalRV.Audit.CainXu2026.CxTop.sTop.qWidth ∧
-      cxRow.outcomes = widen SpecText.programLterm (widen readBound FormalRV.Audit.CainXu2026.CxTop.sTop.outcomes) :=
+    cxRow.requires = FormalRV.Audit.CainXu2026.CxTop.sTop.requires ∧ cxRow.assumes =
+    FormalRV.Audit.CainXu2026.CxTop.sTop.assumes ∧
+      cxRow.ensures = FormalRV.Audit.CainXu2026.CxTop.sTop.ensures ∧ cxRow.qWidth =
+      FormalRV.Audit.CainXu2026.CxTop.sTop.qWidth ∧
+      cxRow.outcomes = widen SpecText.programLterm
+      (widen readBound FormalRV.Audit.CainXu2026.CxTop.sTop.outcomes) :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- …against the source's `define` table. -/
@@ -104,7 +106,8 @@ theorem row_bounds :
 
 /-- The source outcome: `Pr[ ehRecoverable(…) ] ≥ 1 - ehTail(…) - 1/2^ehB`. -/
 theorem source_outcomes :
-    FormalRV.Audit.CainXu2026.CxTop.sTop.outcomes = .prPred GidneyEkera2021.HoareReadoutEvent.eventRec .ge
+    FormalRV.Audit.CainXu2026.CxTop.sTop.outcomes =
+    .prPred GidneyEkera2021.HoareReadoutEvent.eventRec .ge
       GidneyEkera2021.HoareReadoutEvent.recBound := rfl
 
 /-! ## The synthesis requests of the artifact -/
@@ -133,12 +136,12 @@ theorem program_countE :
 and fuel at which it instantiates. -/
 theorem program_requests (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → Nat)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
-    {Gp : List QParamPPMAST} (hinst : inst cxArtifact.gadgets aenv f env cxArtifact.prog = some Gp) :
-    countAll Gp = windowCount (v "nA" + v "ehL") 1 (v "nA") := by
+    {Gp : List QParamPPMAST} (hinst : inst cxArtifact.gadgets aenv f env cxArtifact.prog =
+    some Gp) : countAll Gp = windowCount (v "nA" + v "ehL") 1 (v "nA") := by
   rw [countAll_of_countOf quiet_lib hinst program_countE, CountE.eval]
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x ↦ x.2) (List.find? (fun p ↦ p.1 == s) env)).getD 0 = v s :=
-    fun s hs ↦ by simpa [nexpr_eval] using! hargs s hs
+    fun s hs ↦ by simpa [nexpr_eval] using hargs s hs
   apply bitLoopE_eval
   all_goals simp [nexpr_eval, e "ehL" (by decide), e "nA" (by decide)]
   omega
@@ -161,14 +164,14 @@ theorem program_budgetR :
 instantiates. -/
 theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → Nat)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
-    {Gp : List QParamPPMAST} (hinst : inst cxArtifact.gadgets aenv f env cxArtifact.prog = some Gp) :
-    budget (ctEps aenv) Gp ≤ windowWeight ctDepthEps (v "nA" + v "ehL") 1 (v "nA") := by
+    {Gp : List QParamPPMAST} (hinst : inst cxArtifact.gadgets aenv f env cxArtifact.prog =
+    some Gp) : budget (ctEps aenv) Gp ≤ windowWeight ctDepthEps (v "nA" + v "ehL") 1 (v "nA") := by
   refine (budget_of_reqOf (ctEps aenv) quiet_lib ctDepthEps
     (fun q e he ↦ ctEps_le_depth aenv q e he) hinst program_budgetR).trans (le_of_eq ?_)
   rw [ReqE.eval]
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x ↦ x.2) (List.find? (fun p ↦ p.1 == s) env)).getD 0 = v s :=
-    fun s hs ↦ by simpa [nexpr_eval] using! hargs s hs
+    fun s hs ↦ by simpa [nexpr_eval] using hargs s hs
   apply bitLoopR_eval
   all_goals simp [nexpr_eval, e "ehL" (by decide), e "nA" (by decide)]
   omega
@@ -176,7 +179,8 @@ theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → 
 /-! ## The outcome records are data -/
 
 theorem event_width_new (F : Nat) (c : Ctx) :
-    eventWidth FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c GidneyEkera2021.HoareReadoutEvent.eventRec =
+    eventWidth FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs
+    (F + 6) c GidneyEkera2021.HoareReadoutEvent.eventRec =
       eventWidth GidneyEkera2021.ResourceProof.geDefs (F + 6) c
         GidneyEkera2021.HoareReadoutEvent.eventRec :=
   HoareReadoutEvent.event_width_same F c
@@ -249,7 +253,7 @@ theorem count_agree (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat
     (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ)) :
     AgreeOff countS countA env aenv c := by
   refine ⟨fun s hs ↦ ?_, fun nm hn j ↦ ?_⟩
-  · have : s ≠ "dim" := by simpa [countS] using! hs
+  · have : s ≠ "dim" := by simpa [countS] using hs
     rw [hv s, hargs s this]
   · simp only [countA, List.contains_cons, List.contains_nil, Bool.or_false, Bool.or_eq_true,
       beq_iff_eq] at hn
@@ -266,8 +270,8 @@ theorem artifact_checked
     (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
-    (hreq : SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c FormalRV.Audit.CainXu2026.CxTop.sTop.requires)
-    (D Bmax Rmax ab mb ma : Nat)
+    (hreq : SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c
+    FormalRV.Audit.CainXu2026.CxTop.sTop.requires) (D Bmax Rmax ab mb ma : Nat)
     (hdata : v "ctrlWire" + 1 + v "recSlots" ≤ D)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < v "dim")
     (f F' sites r : Nat)
@@ -300,11 +304,12 @@ theorem artifact_checked
   rw [compileGadgetsW_raw false .plainOpen] at hgs
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hgs
   have hlib : LibCompiledW false .plainOpen cxSourceGadgets L :=
-    libCompiledW_raw false .plainOpen cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
+    libCompiledW_raw false .plainOpen cxSourceGadgets L hL
+      (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
   have hfit' : groundFit (ctPolicy aenv) (printedLib L) f F' aenv ab mb ma env (printed T0) =
       some (sites, r) := by rw [hLp, hTp]; exact hfit
-  have h := groundOKB_of_admitted_with false .plainOpen cxSourceGadgets L aenv (v "dim") D Bmax Rmax ab mb ma env
-    cxSourceProgram T0 hlib hT0 hD hA hR hM _ hadm f F' sites r hfit' hsites hrec
+  have h := groundOKB_of_admitted_with false .plainOpen cxSourceGadgets L aenv (v "dim") D Bmax Rmax
+    ab mb ma env cxSourceProgram T0 hlib hT0 hD hA hR hM _ hadm f F' sites r hfit' hsites hrec
   rw [hLp, hTp] at h
   exact h
 

@@ -81,7 +81,8 @@ theorem within_measKG {S : List Nat} {a b c x y z : Fin dim} {K0 : Square dim}
 theorem within_pairK {S : List Nat} {p q : Fin dim} {Du Dv K : Square dim}
     (hp : (p : Nat) ∈ S) (hq : (q : Nat) ∈ S) (hDu : Within S Du) (hDv : Within S Dv)
     (hK : Within S K) (c s1 s2 su sv : Bool) : Within S (pairK p q Du Dv c s1 s2 su sv K) := by
-  have z1 : ∀ w : Fin dim, (w : Nat) ∈ S → ∀ k : PKind, ∀ f ∈ ([⟨w, k⟩] : PauliProduct), f.qubit ∈ S :=
+  have z1 : ∀ w : Fin dim, (w : Nat) ∈ S → ∀ k : PKind, ∀ f ∈ ([⟨w, k⟩] : PauliProduct),
+    f.qubit ∈ S :=
     fun w hw k f hf ↦ by rw [List.mem_singleton] at hf; subst hf; exact hw
   unfold pairK; split
   · exact (within_ifD hDv _).mul ((within_ifD hDv _).mul ((within_ifD hDu _).mul
@@ -110,7 +111,8 @@ theorem nested1 {ι : Type*} [Fintype ι] (r₁ r₂ : Nat) (F : BaseCom dim) (D
 
 /-- The template's routing pairs and doubly guarded frames. -/
 noncomputable def pairsCom (a b c p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ : Nat)
-    (za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat) (Fa Fb Fc : BaseCom dim) : BaseCom dim :=
+    (za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat) (Fa Fb Fc : BaseCom dim) :
+    BaseCom dim :=
   Com.useq (pairCom M m₁ p1 q1 za₁ za₂ xa₁ xa₂ m₂ m₃ Fb Fc)
     (Com.useq (pairCom M m₂ p2 q2 zb₁ zb₂ xb₁ xb₂ m₁ m₃ Fa Fc)
       (Com.useq (pairCom M m₃ p3 q3 zc₁ zc₂ xc₁ xc₂ m₁ m₂ Fa Fb)
@@ -173,8 +175,8 @@ theorem auto_pairs (a b c p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ : Nat)
     (Ne.symm hr0_r4) (Ne.symm hr0_r5) hr4_r5 (Ne.symm hr0_r6) (Ne.symm hr0_r7) hr6_r7 (Ne.symm hr1_r4) (Ne.symm hr1_r5)
     hr2_r4 hr2_r5 hr3_r4 hr3_r5
     (fun w hw ↦ cm WDb w ((show ∀ w ∈ [za₁, za₂, xa₁, xa₂, m₂, m₃, m₁], w ∈ [M, m₁, m₂, m₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp) w hw)) (fun w hw ↦ cm WDc w ((show ∀ w ∈ [za₁, za₂, xa₁, xa₂, m₂, m₃, m₁], w ∈ [M, m₁, m₂, m₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp) w hw))
-    ⟨fresh_measurementCom m₁ M xa₁ [⟨p1, .x⟩] (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; intro h; exact (wr p1 m₁ (by simp) (by simp)) (by first | simpa using! h | simpa using! h.symm)) (Ne.symm hr0_r1) hr1_r6,
-     fresh_measurementCom m₁ M xa₂ [⟨q1, .x⟩] (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; intro h; exact (wr q1 m₁ (by simp) (by simp)) (by first | simpa using! h | simpa using! h.symm)) (Ne.symm hr0_r1) hr1_r7,
+    ⟨fresh_measurementCom m₁ M xa₁ [⟨p1, .x⟩] (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; intro h; exact (wr p1 m₁ (by simp) (by simp)) (by simpa using! h)) (Ne.symm hr0_r1) hr1_r6,
+     fresh_measurementCom m₁ M xa₂ [⟨q1, .x⟩] (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; intro h; exact (wr q1 m₁ (by simp) (by simp)) (by simpa using! h)) (Ne.symm hr0_r1) hr1_r7,
      ⟨hr1_r6, (hFfresh m₁ (by simp)).2.1, trivial⟩, ⟨hr1_r7, (hFfresh m₁ (by simp)).2.2, trivial⟩⟩
     (fun v ↦ K v) (fun v ↦ T v) (fun v ↦ v.ma) (fun v ↦ v.mb) (fun v ↦ v.mc)
     (fun v ↦ hTc v M (by simp))
@@ -191,7 +193,6 @@ theorem auto_pairs (a b c p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ : Nat)
     (fun w hw ↦ cm (within_paulis _ (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; exact hin p1 (by simp))) w ((show ∀ w ∈ [M, xa₁, xa₂], w ∈ [M, m₁, m₂, m₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl <;> simp) w hw))
     (fun w hw ↦ cm (within_paulis _ (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; exact hin q1 (by simp))) w ((show ∀ w ∈ [M, xa₁, xa₂], w ∈ [M, m₁, m₂, m₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl <;> simp) w hw))
     ]
-  beta_reduce
   -- routing pair 2
   rw [pair_step (ι := ((Idx × Bool) × Bool)) M m₂ p2 q2 zb₁ zb₂ xb₁ xb₂ m₁ m₃ Fa Fc (pad_u dim a σz) (pad_u dim c σz) hFa hFc
     (hRlt M (by simp)) (hRlt m₂ (by simp)) (hRlt zb₁ (by simp)) (hRlt zb₂ (by simp)) (hRlt xb₁ (by simp)) (hRlt xb₂ (by simp))
@@ -199,8 +200,8 @@ theorem auto_pairs (a b c p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ : Nat)
     (Ne.symm hr0_r8) (Ne.symm hr0_r9) hr8_r9 (Ne.symm hr0_r10) (Ne.symm hr0_r11) hr10_r11 (Ne.symm hr2_r8) (Ne.symm hr2_r9)
     hr1_r8 hr1_r9 hr3_r8 hr3_r9
     (fun w hw ↦ cm WDa w ((show ∀ w ∈ [zb₁, zb₂, xb₁, xb₂, m₁, m₃, m₂], w ∈ [M, m₁, m₂, m₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp) w hw)) (fun w hw ↦ cm WDc w ((show ∀ w ∈ [zb₁, zb₂, xb₁, xb₂, m₁, m₃, m₂], w ∈ [M, m₁, m₂, m₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp) w hw))
-    ⟨fresh_measurementCom m₂ M xb₁ [⟨p2, .x⟩] (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; intro h; exact (wr p2 m₂ (by simp) (by simp)) (by first | simpa using! h | simpa using! h.symm)) (Ne.symm hr0_r2) hr2_r10,
-     fresh_measurementCom m₂ M xb₂ [⟨q2, .x⟩] (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; intro h; exact (wr q2 m₂ (by simp) (by simp)) (by first | simpa using! h | simpa using! h.symm)) (Ne.symm hr0_r2) hr2_r11,
+    ⟨fresh_measurementCom m₂ M xb₁ [⟨p2, .x⟩] (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; intro h; exact (wr p2 m₂ (by simp) (by simp)) (by simpa using! h)) (Ne.symm hr0_r2) hr2_r10,
+     fresh_measurementCom m₂ M xb₂ [⟨q2, .x⟩] (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; intro h; exact (wr q2 m₂ (by simp) (by simp)) (by simpa using! h)) (Ne.symm hr0_r2) hr2_r11,
      ⟨hr2_r10, (hFfresh m₂ (by simp)).1, trivial⟩, ⟨hr2_r11, (hFfresh m₂ (by simp)).2.2, trivial⟩⟩
     (fun v ↦ pairK p1 q1 (pad_u dim b σz) (pad_u dim c σz) v.1.1.ma v.1.2 v.2 v.1.1.mb v.1.1.mc (K v.1.1)) (fun v ↦ pairT za₁ za₂ xa₁ xa₂ v.1.1.ma v.1.2 v.2 (T v.1.1)) (fun v ↦ v.1.1.mb) (fun v ↦ v.1.1.ma) (fun v ↦ v.1.1.mc)
     (fun v ↦ pairT_supp_other (Ne.symm hr0_r4) (Ne.symm hr0_r5) (Ne.symm hr0_r6) (Ne.symm hr0_r7) _ _ _ _ (hTc v.1.1 M (by simp)))
@@ -217,7 +218,6 @@ theorem auto_pairs (a b c p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ : Nat)
     (fun w hw ↦ cm (within_paulis _ (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; exact hin p2 (by simp))) w ((show ∀ w ∈ [M, xb₁, xb₂], w ∈ [M, m₁, m₂, m₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl <;> simp) w hw))
     (fun w hw ↦ cm (within_paulis _ (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; exact hin q2 (by simp))) w ((show ∀ w ∈ [M, xb₁, xb₂], w ∈ [M, m₁, m₂, m₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl <;> simp) w hw))
     ]
-  beta_reduce
   -- routing pair 3
   rw [pair_step (ι := ((((Idx × Bool) × Bool) × Bool) × Bool)) M m₃ p3 q3 zc₁ zc₂ xc₁ xc₂ m₁ m₂ Fa Fb (pad_u dim a σz) (pad_u dim b σz) hFa hFb
     (hRlt M (by simp)) (hRlt m₃ (by simp)) (hRlt zc₁ (by simp)) (hRlt zc₂ (by simp)) (hRlt xc₁ (by simp)) (hRlt xc₂ (by simp))
@@ -225,8 +225,8 @@ theorem auto_pairs (a b c p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ : Nat)
     (Ne.symm hr0_r12) (Ne.symm hr0_r13) hr12_r13 (Ne.symm hr0_r14) (Ne.symm hr0_r15) hr14_r15 (Ne.symm hr3_r12) (Ne.symm hr3_r13)
     hr1_r12 hr1_r13 hr2_r12 hr2_r13
     (fun w hw ↦ cm WDa w ((show ∀ w ∈ [zc₁, zc₂, xc₁, xc₂, m₁, m₂, m₃], w ∈ [M, m₁, m₂, m₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp) w hw)) (fun w hw ↦ cm WDb w ((show ∀ w ∈ [zc₁, zc₂, xc₁, xc₂, m₁, m₂, m₃], w ∈ [M, m₁, m₂, m₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp) w hw))
-    ⟨fresh_measurementCom m₃ M xc₁ [⟨p3, .x⟩] (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; intro h; exact (wr p3 m₃ (by simp) (by simp)) (by first | simpa using! h | simpa using! h.symm)) (Ne.symm hr0_r3) hr3_r14,
-     fresh_measurementCom m₃ M xc₂ [⟨q3, .x⟩] (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; intro h; exact (wr q3 m₃ (by simp) (by simp)) (by first | simpa using! h | simpa using! h.symm)) (Ne.symm hr0_r3) hr3_r15,
+    ⟨fresh_measurementCom m₃ M xc₁ [⟨p3, .x⟩] (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; intro h; exact (wr p3 m₃ (by simp) (by simp)) (by simpa using! h)) (Ne.symm hr0_r3) hr3_r14,
+     fresh_measurementCom m₃ M xc₂ [⟨q3, .x⟩] (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; intro h; exact (wr q3 m₃ (by simp) (by simp)) (by simpa using! h)) (Ne.symm hr0_r3) hr3_r15,
      ⟨hr3_r14, (hFfresh m₃ (by simp)).1, trivial⟩, ⟨hr3_r15, (hFfresh m₃ (by simp)).2.1, trivial⟩⟩
     (fun v ↦ pairK p2 q2 (pad_u dim a σz) (pad_u dim c σz) v.1.1.1.1.mb v.1.2 v.2 v.1.1.1.1.ma v.1.1.1.1.mc (pairK p1 q1 (pad_u dim b σz) (pad_u dim c σz) v.1.1.1.1.ma v.1.1.1.2 v.1.1.2 v.1.1.1.1.mb v.1.1.1.1.mc (K v.1.1.1.1))) (fun v ↦ pairT zb₁ zb₂ xb₁ xb₂ v.1.1.1.1.mb v.1.2 v.2 (pairT za₁ za₂ xa₁ xa₂ v.1.1.1.1.ma v.1.1.1.2 v.1.1.2 (T v.1.1.1.1))) (fun v ↦ v.1.1.1.1.mc) (fun v ↦ v.1.1.1.1.ma) (fun v ↦ v.1.1.1.1.mb)
     (fun v ↦ pairT_supp_other (Ne.symm hr0_r8) (Ne.symm hr0_r9) (Ne.symm hr0_r10) (Ne.symm hr0_r11) _ _ _ _ (pairT_supp_other (Ne.symm hr0_r4) (Ne.symm hr0_r5) (Ne.symm hr0_r6) (Ne.symm hr0_r7) _ _ _ _ (hTc v.1.1.1.1 M (by simp))))
@@ -243,20 +243,16 @@ theorem auto_pairs (a b c p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ : Nat)
     (fun w hw ↦ cm (within_paulis _ (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; exact hin p3 (by simp))) w ((show ∀ w ∈ [M, xc₁, xc₂], w ∈ [M, m₁, m₂, m₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl <;> simp) w hw))
     (fun w hw ↦ cm (within_paulis _ (fun f hf ↦ by rw [List.mem_singleton] at hf; subst hf; exact hin q3 (by simp))) w ((show ∀ w ∈ [M, xc₁, xc₂], w ∈ [M, m₁, m₂, m₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl <;> simp) w hw))
     ]
-  beta_reduce
   -- the doubly guarded frames
   rw [nested1 (ι := AIdx) m₁ m₂ Fc (pad_u dim c σz) hFc (fun v ↦ pairK p3 q3 (pad_u dim a σz) (pad_u dim b σz) v.1.1.1.1.1.1.mc v.1.2 v.2 v.1.1.1.1.1.1.ma v.1.1.1.1.1.1.mb (pairK p2 q2 (pad_u dim a σz) (pad_u dim c σz) v.1.1.1.1.1.1.mb v.1.1.1.2 v.1.1.2 v.1.1.1.1.1.1.ma v.1.1.1.1.1.1.mc (pairK p1 q1 (pad_u dim b σz) (pad_u dim c σz) v.1.1.1.1.1.1.ma v.1.1.1.1.1.2 v.1.1.1.1.2 v.1.1.1.1.1.1.mb v.1.1.1.1.1.1.mc (K v.1.1.1.1.1.1)))) (fun v ↦ cm (within_pairK (hin p3 (by simp)) (hin q3 (by simp)) WDa WDb (within_pairK (hin p2 (by simp)) (hin q2 (by simp)) WDa WDc (within_pairK (hin p1 (by simp)) (hin q1 (by simp)) WDb WDc (hKW v.1.1.1.1.1.1) _ _ _ _ _) _ _ _ _ _) _ _ _ _ _) m₁ (by simp))
     (fun v ↦ cm (within_pairK (hin p3 (by simp)) (hin q3 (by simp)) WDa WDb (within_pairK (hin p2 (by simp)) (hin q2 (by simp)) WDa WDc (within_pairK (hin p1 (by simp)) (hin q1 (by simp)) WDb WDc (hKW v.1.1.1.1.1.1) _ _ _ _ _) _ _ _ _ _) _ _ _ _ _) m₂ (by simp)) (fun v ↦ pairT zc₁ zc₂ xc₁ xc₂ v.1.1.1.1.1.1.mc v.1.2 v.2 (pairT zb₁ zb₂ xb₁ xb₂ v.1.1.1.1.1.1.mb v.1.1.1.2 v.1.1.2 (pairT za₁ za₂ xa₁ xa₂ v.1.1.1.1.1.1.ma v.1.1.1.1.1.2 v.1.1.1.1.2 (T v.1.1.1.1.1.1)))) (fun v ↦ v.1.1.1.1.1.1.ma) (fun v ↦ v.1.1.1.1.1.1.mb)
     (fun v ↦ pairT_supp_other (Ne.symm hr1_r12) (Ne.symm hr1_r13) (Ne.symm hr1_r14) (Ne.symm hr1_r15) _ _ _ _ (pairT_supp_other (Ne.symm hr1_r8) (Ne.symm hr1_r9) (Ne.symm hr1_r10) (Ne.symm hr1_r11) _ _ _ _ (pairT_supp_other (Ne.symm hr1_r4) (Ne.symm hr1_r5) (Ne.symm hr1_r6) (Ne.symm hr1_r7) _ _ _ _ ((hTm v.1.1.1.1.1.1).1)))) (fun v ↦ pairT_supp_other (Ne.symm hr2_r12) (Ne.symm hr2_r13) (Ne.symm hr2_r14) (Ne.symm hr2_r15) _ _ _ _ (pairT_supp_other (Ne.symm hr2_r8) (Ne.symm hr2_r9) (Ne.symm hr2_r10) (Ne.symm hr2_r11) _ _ _ _ (pairT_supp_other (Ne.symm hr2_r4) (Ne.symm hr2_r5) (Ne.symm hr2_r6) (Ne.symm hr2_r7) _ _ _ _ ((hTm v.1.1.1.1.1.1).2.1))))]
-  beta_reduce
   rw [nested1 (ι := AIdx) m₁ m₃ Fb (pad_u dim b σz) hFb (fun v ↦ ifD (v.1.1.1.1.1.1.ma && v.1.1.1.1.1.1.mb) (pad_u dim c σz) * (pairK p3 q3 (pad_u dim a σz) (pad_u dim b σz) v.1.1.1.1.1.1.mc v.1.2 v.2 v.1.1.1.1.1.1.ma v.1.1.1.1.1.1.mb (pairK p2 q2 (pad_u dim a σz) (pad_u dim c σz) v.1.1.1.1.1.1.mb v.1.1.1.2 v.1.1.2 v.1.1.1.1.1.1.ma v.1.1.1.1.1.1.mc (pairK p1 q1 (pad_u dim b σz) (pad_u dim c σz) v.1.1.1.1.1.1.ma v.1.1.1.1.1.2 v.1.1.1.1.2 v.1.1.1.1.1.1.mb v.1.1.1.1.1.1.mc (K v.1.1.1.1.1.1))))) (fun v ↦ cm ((within_ifD WDc _).mul (within_pairK (hin p3 (by simp)) (hin q3 (by simp)) WDa WDb (within_pairK (hin p2 (by simp)) (hin q2 (by simp)) WDa WDc (within_pairK (hin p1 (by simp)) (hin q1 (by simp)) WDb WDc (hKW v.1.1.1.1.1.1) _ _ _ _ _) _ _ _ _ _) _ _ _ _ _)) m₁ (by simp))
     (fun v ↦ cm ((within_ifD WDc _).mul (within_pairK (hin p3 (by simp)) (hin q3 (by simp)) WDa WDb (within_pairK (hin p2 (by simp)) (hin q2 (by simp)) WDa WDc (within_pairK (hin p1 (by simp)) (hin q1 (by simp)) WDb WDc (hKW v.1.1.1.1.1.1) _ _ _ _ _) _ _ _ _ _) _ _ _ _ _)) m₃ (by simp)) (fun v ↦ pairT zc₁ zc₂ xc₁ xc₂ v.1.1.1.1.1.1.mc v.1.2 v.2 (pairT zb₁ zb₂ xb₁ xb₂ v.1.1.1.1.1.1.mb v.1.1.1.2 v.1.1.2 (pairT za₁ za₂ xa₁ xa₂ v.1.1.1.1.1.1.ma v.1.1.1.1.1.2 v.1.1.1.1.2 (T v.1.1.1.1.1.1)))) (fun v ↦ v.1.1.1.1.1.1.ma) (fun v ↦ v.1.1.1.1.1.1.mc)
     (fun v ↦ pairT_supp_other (Ne.symm hr1_r12) (Ne.symm hr1_r13) (Ne.symm hr1_r14) (Ne.symm hr1_r15) _ _ _ _ (pairT_supp_other (Ne.symm hr1_r8) (Ne.symm hr1_r9) (Ne.symm hr1_r10) (Ne.symm hr1_r11) _ _ _ _ (pairT_supp_other (Ne.symm hr1_r4) (Ne.symm hr1_r5) (Ne.symm hr1_r6) (Ne.symm hr1_r7) _ _ _ _ ((hTm v.1.1.1.1.1.1).1)))) (fun v ↦ pairT_supp_other (Ne.symm hr3_r12) (Ne.symm hr3_r13) (Ne.symm hr3_r14) (Ne.symm hr3_r15) _ _ _ _ (pairT_supp_other (Ne.symm hr3_r8) (Ne.symm hr3_r9) (Ne.symm hr3_r10) (Ne.symm hr3_r11) _ _ _ _ (pairT_supp_other (Ne.symm hr3_r4) (Ne.symm hr3_r5) (Ne.symm hr3_r6) (Ne.symm hr3_r7) _ _ _ _ ((hTm v.1.1.1.1.1.1).2.2))))]
-  beta_reduce
   rw [nested1 (ι := AIdx) m₂ m₃ Fa (pad_u dim a σz) hFa (fun v ↦ ifD (v.1.1.1.1.1.1.ma && v.1.1.1.1.1.1.mc) (pad_u dim b σz) * (ifD (v.1.1.1.1.1.1.ma && v.1.1.1.1.1.1.mb) (pad_u dim c σz) * (pairK p3 q3 (pad_u dim a σz) (pad_u dim b σz) v.1.1.1.1.1.1.mc v.1.2 v.2 v.1.1.1.1.1.1.ma v.1.1.1.1.1.1.mb (pairK p2 q2 (pad_u dim a σz) (pad_u dim c σz) v.1.1.1.1.1.1.mb v.1.1.1.2 v.1.1.2 v.1.1.1.1.1.1.ma v.1.1.1.1.1.1.mc (pairK p1 q1 (pad_u dim b σz) (pad_u dim c σz) v.1.1.1.1.1.1.ma v.1.1.1.1.1.2 v.1.1.1.1.2 v.1.1.1.1.1.1.mb v.1.1.1.1.1.1.mc (K v.1.1.1.1.1.1)))))) (fun v ↦ cm ((within_ifD WDb _).mul ((within_ifD WDc _).mul (within_pairK (hin p3 (by simp)) (hin q3 (by simp)) WDa WDb (within_pairK (hin p2 (by simp)) (hin q2 (by simp)) WDa WDc (within_pairK (hin p1 (by simp)) (hin q1 (by simp)) WDb WDc (hKW v.1.1.1.1.1.1) _ _ _ _ _) _ _ _ _ _) _ _ _ _ _))) m₂ (by simp))
     (fun v ↦ cm ((within_ifD WDb _).mul ((within_ifD WDc _).mul (within_pairK (hin p3 (by simp)) (hin q3 (by simp)) WDa WDb (within_pairK (hin p2 (by simp)) (hin q2 (by simp)) WDa WDc (within_pairK (hin p1 (by simp)) (hin q1 (by simp)) WDb WDc (hKW v.1.1.1.1.1.1) _ _ _ _ _) _ _ _ _ _) _ _ _ _ _))) m₃ (by simp)) (fun v ↦ pairT zc₁ zc₂ xc₁ xc₂ v.1.1.1.1.1.1.mc v.1.2 v.2 (pairT zb₁ zb₂ xb₁ xb₂ v.1.1.1.1.1.1.mb v.1.1.1.2 v.1.1.2 (pairT za₁ za₂ xa₁ xa₂ v.1.1.1.1.1.1.ma v.1.1.1.1.1.2 v.1.1.1.1.2 (T v.1.1.1.1.1.1)))) (fun v ↦ v.1.1.1.1.1.1.mb) (fun v ↦ v.1.1.1.1.1.1.mc)
     (fun v ↦ pairT_supp_other (Ne.symm hr2_r12) (Ne.symm hr2_r13) (Ne.symm hr2_r14) (Ne.symm hr2_r15) _ _ _ _ (pairT_supp_other (Ne.symm hr2_r8) (Ne.symm hr2_r9) (Ne.symm hr2_r10) (Ne.symm hr2_r11) _ _ _ _ (pairT_supp_other (Ne.symm hr2_r4) (Ne.symm hr2_r5) (Ne.symm hr2_r6) (Ne.symm hr2_r7) _ _ _ _ ((hTm v.1.1.1.1.1.1).2.1)))) (fun v ↦ pairT_supp_other (Ne.symm hr3_r12) (Ne.symm hr3_r13) (Ne.symm hr3_r14) (Ne.symm hr3_r15) _ _ _ _ (pairT_supp_other (Ne.symm hr3_r8) (Ne.symm hr3_r9) (Ne.symm hr3_r10) (Ne.symm hr3_r11) _ _ _ _ (pairT_supp_other (Ne.symm hr3_r4) (Ne.symm hr3_r5) (Ne.symm hr3_r6) (Ne.symm hr3_r7) _ _ _ _ ((hTm v.1.1.1.1.1.1).2.2))))]
-  beta_reduce
   rfl
 
 /-! ## The readout frames commute with the routing pairs -/
@@ -272,12 +268,12 @@ theorem comm_ifD_pad (s t : Bool) (u v : Nat) :
 theorem comm_ifD_pad1 (s : Bool) (u v : Nat) :
     Commute (ifD s (pad_u dim u σz)) (pad_u dim v σz) := comm_ifD_pad s true u v
 
-theorem comm_ifD_proj {u : Nat} {p : Fin dim} (h : u ≠ (p : Nat)) (s : Bool) (k : PKind) (b : Bool) :
-    Commute (ifD s (pad_u dim u σz)) (projHalf (paulis dim [⟨p, k⟩]) b) := by
+theorem comm_ifD_proj {u : Nat} {p : Fin dim} (h : u ≠ (p : Nat)) (s : Bool) (k : PKind)
+    (b : Bool) : Commute (ifD s (pad_u dim u σz)) (projHalf (paulis dim [⟨p, k⟩]) b) := by
   have hc : CommutesAt (projHalf (paulis dim [⟨p, k⟩]) b) u :=
     cProj (within_paulis (S := [(p : Nat)]) _ (fun f hf ↦ by
       rw [List.mem_singleton] at hf; subst hf; exact List.mem_singleton_self _) u
-      (by simpa using! h)) b
+      (by simpa using h)) b
   cases s
   · exact Commute.one_left _
   · exact (hc σz).symm
@@ -361,7 +357,8 @@ theorem autoKI_heads {a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim}
 
 /-- The template after its reset. -/
 noncomputable def autoBody (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ s₁ s₂ s₃ : Nat)
-    (za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat) (Fa Fb Fc : BaseCom dim) : BaseCom dim :=
+    (za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat) (Fa Fb Fc : BaseCom dim) :
+    BaseCom dim :=
   Com.useq (autoPrepCom x y z p1 q1 p2 q2 p3 q3)
     (Com.useq (measCom a b c x y z M m₁ m₂ m₃ s₁ s₂ s₃)
       (Com.useq

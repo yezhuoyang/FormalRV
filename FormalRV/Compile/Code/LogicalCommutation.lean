@@ -3,10 +3,10 @@ import FormalRV.Compile.Code.SignedPauliMatrix
 /-!
 # Logical commutation from the checked symplectic table
 
-This module shows that the checked X/Z symplectic table implies commutation for every compatible logical
-axis, including `Y = i X Z`: `compatible` proves that selected logicals of the same axis, or at distinct
-indices, commute, using `representative`, `y_left`, `y_right` and `distinct`. No additional logical
-representative commutation check is assumed.
+This module shows that the checked X/Z symplectic table implies commutation for every compatible
+logical axis, including `Y = i X Z`: `compatible` proves that selected logicals of the same axis, or
+at distinct indices, commute, using `representative`, `y_left`, `y_right` and `distinct`. No
+additional logical representative commutation check is assumed.
 -/
 
 namespace FormalRV.Compile.LogicalCommutation
@@ -34,8 +34,8 @@ theorem representative_selected (code : CodeBlock) (i : Nat) (hi : i < code.k)
     (x z : PauliString) (hx : selectedLogical code .x i = some x)
     (hz : selectedLogical code .z i = some z) (kind : PKind) :
     selectedLogical code kind i = some (representative x z kind) := by
-  have bx : basisOper code .x i = some x := by simpa [selectedLogical, hi] using! hx
-  have bz : basisOper code .z i = some z := by simpa [selectedLogical, hi] using! hz
+  have bx : basisOper code .x i = some x := by simpa [selectedLogical, hi] using hx
+  have bz : basisOper code .z i = some z := by simpa [selectedLogical, hi] using hz
   cases kind <;> simp [selectedLogical, hi, bx, bz, representative]
 
 theorem y_left (x z p : PauliString) (hxz : x.ops.length = z.ops.length)
@@ -47,7 +47,7 @@ theorem y_right (p x z : PauliString) (hpx : p.ops.length = x.ops.length)
     (hxz : x.ops.length = z.ops.length) :
     p.commutes (logicalY x z) = (p.commutes x == p.commutes z) := by
   have hy : (logicalY x z).ops.length = x.ops.length := by
-    simpa [logicalY] using! mul_length_eq x z x.ops.length rfl hxz.symm
+    simpa [logicalY] using mul_length_eq x z x.ops.length rfl hxz.symm
   rw [commutes_symm p _ (hpx.trans hy.symm), y_left x z p hxz hpx.symm,
     commutes_symm x p hpx.symm, commutes_symm z p (hxz.symm.trans hpx.symm)]
 
@@ -67,15 +67,15 @@ theorem distinct (code : CodeBlock) (checked : checkCode code = true)
   have wzj := (checked_logical code checked c hc .z j hj zj hzj).2.1
   obtain ⟨xx, zz, xz, zx⟩ := checked_symplectic code checked i j hi hj xi zi xj zj
     hxi hzi hxj hzj
-  have xz' : xi.commutes zj = true := by simpa [different] using! xz
-  have zx' : zi.commutes xj = true := by simpa [different] using! zx
+  have xz' : xi.commutes zj = true := by simpa [different] using xz
+  have zx' : zi.commutes xj = true := by simpa [different] using zx
   have pp := Option.some.inj
     (hp.symm.trans (representative_selected code i hi xi zi hxi hzi kind))
   have qq := Option.some.inj
     (hq.symm.trans (representative_selected code j hj xj zj hxj hzj other))
   subst p q
   have wyj : (logicalY xj zj).ops.length = code.n := by
-    simpa [logicalY] using! mul_length_eq xj zj code.n wxj wzj
+    simpa [logicalY] using mul_length_eq xj zj code.n wxj wzj
   cases kind <;> cases other <;>
     simp [representative, y_left _ _ _ (wxi.trans wzi.symm),
       y_right _ _ _ (wxi.trans wxj.symm) (wxj.trans wzj.symm),

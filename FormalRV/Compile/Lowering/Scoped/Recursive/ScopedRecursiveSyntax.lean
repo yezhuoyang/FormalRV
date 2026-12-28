@@ -3,10 +3,10 @@ import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveLowering
 /-!
 # Exact decoding of the recursive scoped output
 
-This module defines the exact decoding `Lowered.decoding` of the recursive scoped output, with `loop_decoding`
-for parameter choices, and proves that it expands to the lowering tree (`Lowered.expands`, `selected_spine`).
-Every parameter choice retains its own complementary loops, and their bodies decode in the actual
-binder-extended environment.
+This module defines the exact decoding `Lowered.decoding` of the recursive scoped output, with
+`loop_decoding` for parameter choices, and proves that it expands to the lowering tree
+(`Lowered.expands`, `selected_spine`). Every parameter choice retains its own complementary loops,
+and their bodies decode in the actual binder-extended environment.
 -/
 
 namespace FormalRV.Compile.ScopedRecursiveLowering
@@ -34,7 +34,7 @@ noncomputable def loop_decoding (d : Lowered cfg depth serial before source outp
     have receipt := inside (EnvironmentTransport.bind env name i)
     rw [ScopedControlLowering.pack_spine, ScopedControlLowering.normalized receipt]
     simpa only [CheckedExecution.targetContext, EnvironmentTransport.bind, Environment.eval,
-      nexpr_eval, Nat.zero_add] using! TargetContinuation.budget receipt 1
+      nexpr_eval, Nat.zero_add] using TargetContinuation.budget receipt 1
   · exact .nil
 
 noncomputable def Lowered.decoding (d : Lowered cfg depth serial before source output)

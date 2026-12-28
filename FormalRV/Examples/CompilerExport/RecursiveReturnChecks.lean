@@ -16,8 +16,6 @@ open RecursivePortPreservationFixture (source)
 open RecursivePortPreservationChecks (callSite)
 
 set_option Elab.async false
-set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
 
 artifact_text_def sourceBytes from
   "compiler/test/fixtures/translation/RecursivePortPreservation.qppm"
@@ -82,7 +80,7 @@ theorem actual_return (env : TranslationValidation.Environment) (earlier : Summa
     ∀ output ∈ after, ∃ input ∈ before,
       RecursiveRecordExtension.Extension env earlier (.seq earlier (.barrier [.c]))
         input.records output.records := by
-  simpa only [← inferred_barrier, effects] using! RecursiveReturnHistory.inferred env earlier d
+  simpa only [← inferred_barrier, effects] using RecursiveReturnHistory.inferred env earlier d
 
 #verify_clean source_read
 #verify_clean inferred_barrier

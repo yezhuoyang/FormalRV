@@ -11,8 +11,6 @@ open FormalRV.QEC.Parametric (IdxExpr)
 open NativePlanAllocation
 open AllocationBoundsPlanFixture (source target plans)
 set_option Elab.async false
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 theorem old_gate_accepted_reversed_workspace :
     NativePlanRecords.checkFile RotationSymbolicReversedBefore.source

@@ -15,7 +15,9 @@ import FormalRV.Audit.Semantic.CrossPaper.Preparation.CosetBoundary
 /-!
 # Build target `FormalRV.Targets.AuditShared`
 
-Cross-paper audit statements (`FormalRV/Audit/Semantic`): shared composition rules and readout outcomes, and the statements that compare papers.
+Cross-paper audit statements (`FormalRV/Audit/Semantic`): shared composition rules and readout
+outcomes, and the statements that compare papers.
 
-Build it with `lake build FormalRV.Targets.AuditShared`. It is part of `FormalRV.Targets.All`, not of the default target.
+Build it with `lake build FormalRV.Targets.AuditShared`. It is part of `FormalRV.Targets.All`, not
+of the default target.
 -/

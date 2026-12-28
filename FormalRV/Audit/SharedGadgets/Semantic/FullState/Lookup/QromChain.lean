@@ -6,16 +6,16 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.QromWords
 /-!
 # The words along one level of `unaryQROMSegCoh`
 
-This module defines the words along one level of the unary QROM `unaryQROMSegCoh`. Level `d + 1` runs
-`CCX(ctrl, a, t)`, the upper half, `CX(ctrl, t)`, the lower half, `CX(ctrl, t)` and the cell, and both
-halves enter only through the lookup's own row at depth `d`. Its input `uqPreN` has the ancillas
-and records clear and its output `uqQN` has the entry XORed into the position wires under control. The
-geometry is `UQGeom` (with `UQGeom.child` for each half), the intermediate words are `uqU1` to `uqU6`,
-and `uq_final` shows that after the level the entry is XORed in with every ancilla and record clear.
+This module defines the words along one level of the unary QROM `unaryQROMSegCoh`. Level `d + 1`
+runs `CCX(ctrl, a, t)`, the upper half, `CX(ctrl, t)`, the lower half, `CX(ctrl, t)` and the cell,
+and both halves enter only through the lookup's own row at depth `d`. Its input `uqPreN` has the
+ancillas and records clear and its output `uqQN` has the entry XORed into the position wires under
+control. The geometry is `UQGeom` (with `UQGeom.child` for each half), the intermediate words are
+`uqU1` to `uqU6`, and `uq_final` shows that after the level the entry is XORed in with every ancilla
+and record clear.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `unaryQROMSegCoh`: one level from its two recursive rows
 
@@ -107,7 +107,7 @@ theorem uq_A2 (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) (z : Nat) :
         Nat.zero_testBit])
   have e2 : setRegN (uqU1 ab anc ctl cb d z) cb (2 ^ d - 1) 0 = uqU1 ab anc ctl cb d z :=
     setRegN_zero_self (fun S hS ↦ by
-      simp (disch := omega) only [uqU1, uqPreN, ccxN_ne, testBit_setRegN_out, testBit_setRegN_in,
+      simp (disch := omega) only [uqU1, uqPreN, ccxN_ne, testBit_setRegN_in,
         Nat.zero_testBit])
   unfold uqPreN
   rw [e1, e2]
@@ -161,8 +161,7 @@ theorem uq_A6 (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) (z : Nat) :
     simp (disch := omega) only [uqU5, uqU4, uqU3, uqU2, uqU1, uqQN, uqPreN, cxN_at, ccxN_at,
       cxN_ne, ccxN_ne, testBit_setRegN_out, testBit_setRegN_in, Nat.zero_testBit,
       testBit_posXorN_off pb ps sl ss _ _ W (anc + d) pt,
-      testBit_posXorN_off pb ps sl ss _ _ W ctl pc,
-      testBit_posXorN_off pb ps sl ss _ _ W (ab + d) pa]
+      testBit_posXorN_off pb ps sl ss _ _ W ctl pc]
     cases z.testBit ctl <;> cases z.testBit (ab + d) <;> rfl
   have hr : (uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z).testBit (cb + 2 ^ (d + 1) - 2) =
       false := by
@@ -173,7 +172,8 @@ theorem uq_A6 (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) (z : Nat) :
       (bitN (uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z) ctl *
         bitN (uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z) (ab + d)) =
       uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z :=
-    setRegN_self (fun S hS ↦ by rw [show S = 0 by omega, Nat.add_zero, testBit_bitN_mul, ht, hc, ha])
+    setRegN_self (fun S hS ↦ by rw [show S =
+      0 by omega, Nat.add_zero, testBit_bitN_mul, ht, hc, ha])
   have e2 : setRegN (uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z) (cb + 2 ^ (d + 1) - 2) 1 0 =
       uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z :=
     setRegN_zero_self (fun S hS ↦ by rw [show S = 0 by omega, Nat.add_zero, hr])
@@ -217,21 +217,18 @@ theorem uq_final (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) (z : Nat) 
       testBit_posXorN_at _ _ _ _ _ _ W j hinj hj, bitN_mul_bit,
       testBit_posXorN_off pb ps sl ss _ _ W (anc + d) pt,
       testBit_posXorN_off pb ps sl ss _ _ W ctl pc,
-      testBit_posXorN_off pb ps sl ss _ _ W (ab + d) pa,
       getRegN_setRegN_off, getRegN_ccxN, getRegN_cxN, getRegN_posXorN_off gA]
     rw [getRegN_succ]
     unfold bitN
     cases hc : z.testBit ctl <;> cases ha : z.testBit (ab + d) <;>
       simp [show tOff + (base + 2 ^ d) + getRegN z ab d =
         tOff + base + (getRegN z ab d + 1 * 2 ^ d) by omega]
-  · push_neg at hq
+  · push Not at hq
     rcases uq_regions G q with h | h | h | h | h | h | h | h
     all_goals first
       | (subst h; simp (disch := omega) only [uqU6, uqU5, uqU4, uqU3, uqU2, uqU1, uqQN, uqPreN,
-          cxN_ne, ccxN_ne, cxN_at, ccxN_at, testBit_setRegN_out, testBit_setRegN_in,
-          Nat.zero_testBit, testBit_posXorN_off pb ps sl ss _ _ W _ hq,
-          testBit_posXorN_off pb ps sl ss _ _ W ctl pc,
-          testBit_posXorN_off pb ps sl ss _ _ W (ab + d) pa]
+          testBit_setRegN_out, testBit_setRegN_in,
+          Nat.zero_testBit, testBit_posXorN_off pb ps sl ss _ _ W _ hq]
          cases z.testBit ctl <;> cases z.testBit (ab + d) <;> rfl)
       | simp (disch := omega) only [uqU6, uqU5, uqU4, uqU3, uqU2, uqU1, uqQN, uqPreN,
           cxN_ne, ccxN_ne, testBit_setRegN_out, testBit_setRegN_in, Nat.zero_testBit,

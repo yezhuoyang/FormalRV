@@ -7,19 +7,18 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Adders.RelocMajRow
 /-!
 # Setup for the parsed `relocMajChain` row
 
-This module prepares the parsed `relocMajChain` row, the MAJ half of the relocated Cuccaro adder, whose
-accumulator band reads `x ⊕ y`, addend band the carries-xor-addend middle word and carry wire `y`'s low bit.
-It defines the bands and writers (`accBand`, `addBand`, `carryBand`, `inWriter`, `midWriter`,
-`majRequires`), the `Layout` and the context `RCtx`, the cells `relocCells` and the window `mWin`, and
-proves that the MAJ fold is local (`majGate_gIn`) and well typed (`majGate_wellTyped`). The row itself on
-the lowered fold (§4) is not proved in this module.
+This module prepares the parsed `relocMajChain` row, the MAJ half of the relocated Cuccaro adder,
+whose accumulator band reads `x ⊕ y`, addend band the carries-xor-addend middle word and carry wire
+`y`'s low bit. It defines the bands and writers (`accBand`, `addBand`, `carryBand`, `inWriter`,
+`midWriter`, `majRequires`), the `Layout` and the context `RCtx`, the cells `relocCells` and the
+window `mWin`, and proves that the MAJ fold is local (`majGate_gIn`) and well typed
+(`majGate_wellTyped`). The row itself on the lowered fold (§4) is not proved in this module.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Adders.RelocMajRow`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1200000
 
 namespace FormalRV.Audit.CainXu2026.RelocMajRow
 

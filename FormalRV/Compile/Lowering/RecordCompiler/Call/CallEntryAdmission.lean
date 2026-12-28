@@ -4,12 +4,12 @@ import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopEnvironment
 /-!
 # Decidable call-entry obligations from source syntax
 
-This module extracts decidable call-entry obligations from source syntax: `Fresh` with `freshCheck` and
-`freshCheck_correct`, and `admit`, which produces a `Result`. The check covers all gadget bodies, including
-callees reached recursively, because checking only the immediate call is insufficient
-(`Result.arguments_free`, `Result.call_free`, `Result.bodies_free`, `Result.base_free`, `Result.names`). The
-argument compiler `arguments` carries its elementwise lowering proof with the generated target actuals
-(`Arguments`).
+This module extracts decidable call-entry obligations from source syntax: `Fresh` with `freshCheck`
+and `freshCheck_correct`, and `admit`, which produces a `Result`. The check covers all gadget
+bodies, including callees reached recursively, because checking only the immediate call is
+insufficient (`Result.arguments_free`, `Result.call_free`, `Result.bodies_free`, `Result.base_free`,
+`Result.names`). The argument compiler `arguments` carries its elementwise lowering proof with the
+generated target actuals (`Arguments`).
 -/
 
 namespace FormalRV.Compile.CallEntryAdmission
@@ -85,7 +85,7 @@ theorem Result.call_free (r : Result gadgets name args) (env : Environment)
       row.1 ∉ (QParamPPMAST.call name args (.gen (.var idxVar))).scalarNames := by
   intro row member
   simpa [QParamPPMAST.scalarNames, FormalRV.Shor.Program.GateLang.MapExpr.freeVars,
-    FormalRV.Symbolic.NExpr.freeVars, idxVar] using! r.arguments_free env b row member
+    FormalRV.Symbolic.NExpr.freeVars, idxVar] using r.arguments_free env b row member
 
 theorem Result.bodies_free (r : Result gadgets name args) (env : Environment)
     (b : CallConvention.Bases) :

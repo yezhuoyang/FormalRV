@@ -3,10 +3,10 @@ import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRotation
 /-!
 # Scalar interval bounds for primitive resource obligations
 
-This module discharges the concrete primitive resource obligations from scalar interval bounds. `preps`
-counts the preparations of a rotation (positive T uses two actual preparations, negative T three) and
-`records` the corresponding record count; `quarter_resources`, `ready`, `clean_bounds` and `touched_bounds`
-are the resulting obligations.
+This module discharges the concrete primitive resource obligations from scalar interval bounds.
+`preps` counts the preparations of a rotation (positive T uses two actual preparations, negative T
+three) and `records` the corresponding record count; `quarter_resources`, `ready`, `clean_bounds`
+and `touched_bounds` are the resulting obligations.
 -/
 set_option autoImplicit false
 namespace FormalRV.QParamSpecPPM.PrimitiveInterval
@@ -49,7 +49,7 @@ theorem ready (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv)
     all_goals refine ⟨quarter_resources dim _ _ _ (by omega) (by omega) hm,
       ?_, ?_, ?_⟩
     all_goals try exact (by
-      simpa only [Nat.add_assoc] using! (quarter_resources dim
+      simpa only [Nat.add_assoc] using (quarter_resources dim
         (cfg.ancBase.eval env ae+(site.eval env ae+1)) (cfg.measAnc.eval env ae)
         (cfg.mBase.eval env ae+(st.base.eval env ae+3)) (by omega) (by omega) hm))
     all_goals try exact (by
@@ -62,7 +62,7 @@ theorem ready (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv)
       simp only [List.mem_cons,List.not_mem_nil,or_false] at hw
       omega)
     refine ⟨?_,?_,?_,?_⟩
-    · simpa only [Nat.add_assoc] using! (quarter_resources dim
+    · simpa only [Nat.add_assoc] using (quarter_resources dim
         (cfg.ancBase.eval env ae+(site.eval env ae+2)) (cfg.measAnc.eval env ae)
         (cfg.mBase.eval env ae+(st.base.eval env ae+6)) (by omega) (by omega) hm)
     · intro w hw hdw
@@ -74,7 +74,8 @@ theorem ready (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv)
     all_goals omega
 theorem clean_bounds (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv)
     (r : RotSym) (w : Nat) (hw : w ∈ PrimitiveRotation.clean cfg st env ae r) :
-    w=cfg.measAnc.eval env ae ∨ HCompilation.record cfg st env ae 0≤w ∧ w<HCompilation.record cfg st env ae 0+records r := by
+    w=cfg.measAnc.eval env ae ∨ HCompilation.record cfg st env ae 0≤w ∧
+    w<HCompilation.record cfg st env ae 0+records r := by
   unfold PrimitiveRotation.clean at hw
   split at hw
   · rename_i he

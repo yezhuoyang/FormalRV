@@ -4,11 +4,12 @@ import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwMath
 # The oblivious-runway encoding of a register value
 
 This module defines the oblivious-runway encoding as natural numbers. A register has `P` pieces of
-`L = G + cm` wires; piece `p < P - 1` holds `G` value bits and a `cm`-bit runway digit (`rwDigitN`), and the
-top piece holds the rest. The encoding `rwEncN` of `g` with runway digits `t` subtracts every digit, at its
-runway's weight (`rwDsumN`), from the parts above it (`rwUpperN`), modulo `2^M` with `M = P*G + cm`; its
-pieces are `rwPieceN` and `rwPiecesN`. The module proves the step and bound lemmas the decoder uses
-(`rwUpper_step`, `rwPieces_lt`, `rwPart_step`, `rwPart_zero`, `rwPart_top`, `rwPart_lt`).
+`L = G + cm` wires; piece `p < P - 1` holds `G` value bits and a `cm`-bit runway digit (`rwDigitN`),
+and the top piece holds the rest. The encoding `rwEncN` of `g` with runway digits `t` subtracts
+every digit, at its runway's weight (`rwDsumN`), from the parts above it (`rwUpperN`), modulo `2^M`
+with `M = P*G + cm`; its pieces are `rwPieceN` and `rwPiecesN`. The module proves the step and bound
+lemmas the decoder uses (`rwUpper_step`, `rwPieces_lt`, `rwPart_step`, `rwPart_zero`, `rwPart_top`,
+`rwPart_lt`).
 -/
 
 set_option autoImplicit false
@@ -108,7 +109,7 @@ theorem lift_mod_mod {M x y z c c' : Nat} (hM : 0 < M) (hc : y ≤ x + c) (hc' :
     ((x + c - y) % M + c' - z) % M = (x + M * (y + z) - (y + z)) % M := by
   have h : (((x + c - y) % M + c' - z : Nat) : ℤ) % M =
       ((x + M * (y + z) - (y + z) : Nat) : ℤ) % M := by
-    rw [Nat.cast_sub hc', Nat.cast_sub hc'', Nat.cast_add, Int.natCast_mod, Nat.cast_sub hc]
+    rw [Nat.cast_sub hc', Nat.cast_sub hc'', Nat.cast_add, Int.natCast_emod, Nat.cast_sub hc]
     obtain ⟨a, rfl⟩ := hd
     obtain ⟨b, rfl⟩ := hd'
     push_cast

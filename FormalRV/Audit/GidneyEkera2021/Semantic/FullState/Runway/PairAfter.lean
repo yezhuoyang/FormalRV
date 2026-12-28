@@ -3,15 +3,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedChainRw
 /-!
 # A pair action on an image after a measured row
 
-The spec of `geUnfoldRunways` admits the folded images `f y` and returns `g y`; its admitted words are
-not fixed points of a map, so the sequencing step `MargAction.afterS` is read through a choice of
-preimage. This module proves that the row makes the output independent of that choice
-(`PairAction.inj`) and gives the sequencing step for a pair action on the images `f y`, with neither `f`
-nor `g` touching the forgotten band (`PairAction.afterImg`).
+The spec of `geUnfoldRunways` admits the folded images `f y` and returns `g y`; its admitted words
+are not fixed points of a map, so the sequencing step `MargAction.afterS` is read through a choice
+of preimage. This module proves that the row makes the output independent of that choice
+(`PairAction.inj`) and gives the sequencing step for a pair action on the images `f y`, with neither
+`f` nor `g` touching the forgotten band (`PairAction.afterImg`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## A pair action on an image, after a measured row
 
@@ -38,7 +37,8 @@ theorem word_eq_of_outer {dim a b : Nat} (ha : a < 2 ^ dim) (hb : b < 2 ^ dim)
       ((word dim a)ᴴ * word dim a) * ((word dim a)ᴴ * word dim a) by simp only [Matrix.mul_assoc],
     show (word dim a)ᴴ * (word dim b * (word dim b)ᴴ) * word dim a =
       ((word dim a)ᴴ * word dim b) * ((word dim b)ᴴ * word dim a) by simp only [Matrix.mul_assoc],
-    word_inner dim ha ha, word_inner dim ha hb, word_inner dim hb ha, ite_eq_left rfl, ite_eq_right hab,
+    word_inner dim ha ha, word_inner dim ha hb, word_inner dim hb ha, ite_eq_left rfl,
+      ite_eq_right hab,
     ite_eq_right (Ne.symm hab)] at e
   have := congrFun (congrFun e 0) 0
   simp at this

@@ -3,9 +3,9 @@ import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalSyntax
 /-!
 # Export growth and allocation windows of hierarchical lowering
 
-The recursive lowering walk constructs export growth and allocation windows together, as the structure
-`Safety` states. `Lowered.safety`, `safety` and `resource_windows` prove it for accepted lowering; nested
-guards preserve the original outer suffix and reserve every syntactic preparation.
+The recursive lowering walk constructs export growth and allocation windows together, as the
+structure `Safety` states. `Lowered.safety`, `safety` and `resource_windows` prove it for accepted
+lowering; nested guards preserve the original outer suffix and reserve every syntactic preparation.
 -/
 
 namespace FormalRV.Compile.HierarchicalLowering
@@ -28,7 +28,7 @@ theorem Lowered.safety (d : Lowered cfg state program result) (env : Environment
   | seq left right firstIH secondIH =>
       refine ⟨firstIH.growth.append secondIH.growth, ?_⟩
       simpa only [Result.summary, Output.items, LocalLowering.Result.bands,
-        List.map_append, ReservationTraversal.collect_append] using!
+        List.map_append, ReservationTraversal.collect_append] using
           firstIH.windows.append secondIH.windows
   | guard indexed selected inside insideIH =>
       refine ⟨⟨?_, ?_, insideIH.growth.reserved⟩, insideIH.windows⟩

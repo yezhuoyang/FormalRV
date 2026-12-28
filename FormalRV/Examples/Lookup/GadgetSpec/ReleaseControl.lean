@@ -8,8 +8,8 @@ program `lookupProgOLD`, whose release is the Z-basis `Circ.mz`, and shows that
 `lookupProg_is_lookupProgOLD_with_the_coherent_release` differs from it only in the release. On the
 old lowering, `oldRelease_reads_the_address` and `oldCross_block_dies` show the channel kills the
 cross terms, `oldChannel_is_the_mixture` that the output is a rank-two mixture, and
-`lookupOLD_S_false_at_demo` and `lookupOLD_S_false_at_a_constant_table` that `lookup_S_OLD` fails at the
-demo table and at a constant table, so the defect is the release and not the data.
+`lookupOLD_S_false_at_demo` and `lookupOLD_S_false_at_a_constant_table` that `lookup_S_OLD` fails at
+the demo table and at a constant table, so the defect is the release and not the data.
 -/
 
 open FormalRV.QParamSpec
@@ -41,10 +41,11 @@ This section is the negative control that makes the X-basis release attributable
 
 * A QROM read that is only correct per-address is a classical table lookup, and the
   unary-iteration construction of Babbush et al. / GE2021 exists to make the read coherent — the
-  address register is in superposition at every call site in `FormalRV/Audit/Gidney2025/Gidney2025.prog`
-  and `FormalRV/Audit/GidneyEkera2021/GE2021.prog`.  A spec that dropped the cross terms would be satisfied by a loader that
-  measured the address first.  `lookup_S_classical` (§4) is that weaker reading, kept unproved and
-  unused so the substitution cannot happen silently.
+  address register is in superposition at every call site in
+  `FormalRV/Audit/Gidney2025/Gidney2025.prog` and `FormalRV/Audit/GidneyEkera2021/GE2021.prog`.  A
+  spec that dropped the cross terms would be satisfied by a loader that measured the address first.
+  `lookup_S_classical` (§4) is that weaker reading, kept unproved and unused so the substitution
+  cannot happen silently.
 * The Z-basis `Circ.mz` release is not paper-faithful.  The paper GE2021 cites for the
   AND-uncompute is Gidney 2018 (arXiv:1709.06648), whose release is the X-basis measurement plus a
   classically-controlled `CZ` — exactly `unaryQROMSegCoh`.
@@ -152,9 +153,9 @@ def lookup_S_OLD (d : Nat) (tbl : List Nat) : Prop :=
 
 /-- The demo elaborate's reversible prefix — everything up to the release's `measure`.  Written out
 rather than cited, and pinned to the elaborator by `demoPreComOLD_is_the_lowering`.  It is the term
-`FormalRV/Examples/Lookup/GadgetSpec.lean`'s own `#eval` of `lookupElabOLD demoTbl 1 1 0 1 2 1 3` prints, minus its
-last two nodes: `X ctrl ; CCX ctrl addr anc ; (skip ; CX anc pos) ; CX ctrl anc ; (skip ; skip) ;
-CX ctrl anc`. -/
+`FormalRV/Examples/Lookup/GadgetSpec.lean`'s own `#eval` of `lookupElabOLD demoTbl 1 1 0 1 2 1 3`
+prints, minus its last two nodes:
+`X ctrl ; CCX ctrl addr anc ; (skip ; CX anc pos) ; CX ctrl anc ; (skip ; skip) ; CX ctrl anc`. -/
 def demoPreOLD : Circ :=
   Circ.seq (Circ.X (GExpr.lit 3))
     (Circ.seq (Circ.CCX (GExpr.lit 3) (GExpr.lit 0) (GExpr.lit 1))
@@ -190,8 +191,8 @@ noncomputable def demoComOLD : BaseCom 5 :=
               (Com.useq (Com.meas 1 (Com.embedU (BaseUCom.X 1)) Com.cskip)
                 (Com.meas 1 (Com.embedU (BaseUCom.X 1)) Com.cskip)))))))
 
-/-- **Proved — `demoComOLD` is the canonical path's own output.**  By `rfl` on `elab → lower`, so the
-refutation below is about the shipped lowering and not a transcription of it. -/
+/-- **Proved — `demoComOLD` is the canonical path's own output.**  By `rfl` on `elab → lower`, so
+the refutation below is about the shipped lowering and not a transcription of it. -/
 theorem demoComOLD_is_the_lowering : lookupLowerOLD demoTbl 5 1 1 0 1 2 1 3 = some demoComOLD := rfl
 
 /-- **Proved — and so is the prefix.** -/
@@ -225,9 +226,10 @@ theorem pureOf_bit_eq {dim w : Nat} (hw : w < dim) {φ ψ : Nat → Bool}
 instantiated at `demoPreOLD` and transported along `demoPreComOLD_is_the_lowering`.
 
 This is the only place `dSem` may appear: as the label function on the RHS of a `c_eval` equation,
-exactly the sanctioned pattern (`applyNat` is used the same way everywhere else in this tree).  Every
-statement below is phrased on `c_eval` and quantifies its label, so no second semantics is asserted
-about the superseded program — the refutation lives entirely on `elabAt → toBaseCom → c_eval`. -/
+exactly the sanctioned pattern (`applyNat` is used the same way everywhere else in this tree).
+Every statement below is phrased on `c_eval` and quantifies its label, so no second semantics is
+asserted about the superseded program — the refutation lives entirely on
+`elabAt → toBaseCom → c_eval`. -/
 theorem demoPreOLD_channel (f : Nat → Bool) :
     c_eval demoPreComOLD (pureOf 5 f)
       = pureOf 5 (dSem (lookupAenv demoTbl) 0 demoPreOLD demoEnv f) := by
@@ -241,9 +243,9 @@ theorem demoPreOLD_channel (f : Nat → Bool) :
 /-- **Proved — the measured wire holds the address bit, semantically.**
 
 `lookup_release_measures_the_address` (§8) showed the measured wire is the target of a `CCX` whose
-controls are `(ctrl, addrBase)`.  This is the other half: the reversible prefix's own channel, on the
-two address branches, lands on a basis state whose wire `1` is `false` on `|addr = 0⟩` and `true` on
-`|addr = 1⟩`.  ⇒ what the `Circ.mz` measures is the address.
+controls are `(ctrl, addrBase)`.  This is the other half: the reversible prefix's own channel, on
+the two address branches, lands on a basis state whose wire `1` is `false` on `|addr = 0⟩` and
+`true` on `|addr = 1⟩`.  ⇒ what the `Circ.mz` measures is the address.
 
 Stated on `c_eval` with the output label existentially quantified: `pureOf_bit_eq` shows the
 equation pins `φ 1`, so this is neither weaker nor a claim on a second rail.  (It used to read
@@ -493,7 +495,8 @@ noncomputable def constComOLD : BaseCom 5 :=
               (Com.useq (Com.meas 1 (Com.embedU (BaseUCom.X 1)) Com.cskip)
                 (Com.meas 1 (Com.embedU (BaseUCom.X 1)) Com.cskip)))))))
 
-theorem constComOLD_is_the_lowering : lookupLowerOLD constTbl 5 1 1 0 1 2 1 3 = some constComOLD := rfl
+theorem constComOLD_is_the_lowering : lookupLowerOLD constTbl 5 1 1 0 1 2 1 3 = some constComOLD :=
+  rfl
 
 theorem constPreComOLD_is_the_lowering :
     constPreOLD.toBaseCom (lookupAenv constTbl) 5 demoEnv 0 = some constPreComOLD := rfl

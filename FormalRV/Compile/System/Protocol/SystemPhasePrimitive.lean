@@ -6,19 +6,19 @@ import FormalRV.Compile.System.Protocol.SystemPrimitive
 This module maps addressed controlled-Pauli gates into the existing phase-aware rotation semantics:
 `controlledRots` and `phaseRots` give the rotations, and `controlledMatrix` and `phaseMatrix` the
 normalized matrices. `controlledRots_x`, `controlledRots_bounded`, `controlledRots_denote` and
-`controlledMatrix_projector` give the exact controlled gate, `controlledMatrix_x_eq_applyMat` calibrates
-the X case against the independent `Gate.applyNat` matrix, and `phaseMatrix_eq_axis`,
+`controlledMatrix_projector` give the exact controlled gate, `controlledMatrix_x_eq_applyMat`
+calibrates the X case against the independent `Gate.applyNat` matrix, and `phaseMatrix_eq_axis`,
 `phaseMatrix_high` and `phaseMatrix_high_negative` cover the addressed Z.
 
 ## Phase conventions and scope
 
 The three signed quarter rotations carry the exact global factor `exp(iπ/4)`; its inverse normalizes
-the entire controlled gate. A half rotation implementing an addressed Z carries `-i`, normalized by `i`.
-The Z on a check ancilla is then a relative control-sector sign, which is retained by
-`controlledCheck (-1)` and must not be erased as a global phase. The same addressed tensor convention
-covers X, Y and Z, with no new channel semantics. This module declares a virtual primitive refinement;
-it does not expand actual system calls or assign additional machine resource charges to the
-mathematical rotation dictionary.
+the entire controlled gate. A half rotation implementing an addressed Z carries `-i`, normalized by
+`i`. The Z on a check ancilla is then a relative control-sector sign, which is retained by
+`controlledCheck (-1)` and must not be erased as a global phase. The same addressed tensor
+convention covers X, Y and Z, with no new channel semantics. This module declares a virtual
+primitive refinement; it does not expand actual system calls or assign additional machine resource
+charges to the mathematical rotation dictionary.
 -/
 
 namespace FormalRV.Compile.SystemPhasePrimitive

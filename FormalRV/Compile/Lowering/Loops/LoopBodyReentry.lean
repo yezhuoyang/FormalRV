@@ -5,9 +5,10 @@ import FormalRV.Compile.Lowering.Walk.SparseSourceEffects
 /-!
 # Re-entry context of an accepted loop body
 
-This module proves `correct`: accepted loop-body lowering constructs the joint context of the next boundary.
-Inferred source effects (`EffectInference.effects`), sparse replay and reconstructed histories are combined here, and none is a
-caller-supplied receipt. Binder transport and relocation to the next iteration remain separate operations.
+This module proves `correct`: accepted loop-body lowering constructs the joint context of the next
+boundary. Inferred source effects (`EffectInference.effects`), sparse replay and reconstructed
+histories are combined here, and none is a caller-supplied receipt. Binder transport and relocation
+to the next iteration remain separate operations.
 -/
 
 namespace FormalRV.Compile.LoopBodyReentry

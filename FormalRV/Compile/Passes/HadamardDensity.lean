@@ -100,10 +100,12 @@ theorem pair_herm {y x : Fin n} (hyx : y ≠ x) (U V : Matrix (Fin 2) (Fin 2) �
   rw [Matrix.conjTranspose_mul, wireOp_conjTranspose, wireOp_conjTranspose, hU, hV,
     WireView.wireOp_comm (Ne.symm hyx)]
 
-theorem pauliZ_herm2 : ((FormalRV.BQCode.Pauli.Z).toMatrix)ᴴ = (FormalRV.BQCode.Pauli.Z).toMatrix := by
+theorem pauliZ_herm2 : ((FormalRV.BQCode.Pauli.Z).toMatrix)ᴴ =
+    (FormalRV.BQCode.Pauli.Z).toMatrix := by
   rw [pauliZ_eq]; ext i j; fin_cases i <;> fin_cases j <;> simp
 
-theorem pauliX_herm2 : ((FormalRV.BQCode.Pauli.X).toMatrix)ᴴ = (FormalRV.BQCode.Pauli.X).toMatrix := by
+theorem pauliX_herm2 : ((FormalRV.BQCode.Pauli.X).toMatrix)ᴴ =
+    (FormalRV.BQCode.Pauli.X).toMatrix := by
   rw [pauliX_eq]; ext i j; fin_cases i <;> fin_cases j <;> simp
 
 /-- **The `H` gadget as the target runs it**: `|+⟩_x`, the surgeries of `X_q Z_x` (`a`) and `Z_q`

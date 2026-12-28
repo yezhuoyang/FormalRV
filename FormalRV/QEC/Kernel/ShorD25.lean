@@ -21,23 +21,24 @@ algorithmic correctness.
 
 ## Which Shor this is
 
-The textbook decomposition for an `n`-bit modulus: `R = 2n` controlled modular multiplications (the QPE
-exponent register), `A = n` controlled modular additions per multiplication, `T = 2n − 1` Toffolis per
-modular addition (Cuccaro ripple-carry), and an IQFT that is a triangular ladder with rotation `(i, k)` for
-every `k < i < R`. That gives `R·A·T = 2n²(2n − 1) ≈ 4n³` Toffolis, the unoptimised `O(n³)` count; it is
-neither Gidney–Ekerå's construction nor windowed, and its figures should not be compared with an optimised
-paper's. `R`, `A` and `T` are named parameters, not `2n`, `n`, `2n − 1`, so every count is a product with no
-truncated subtraction. RSA-2048 would be `n = 2048`, about 8× the Toffolis.
+The textbook decomposition for an `n`-bit modulus: `R = 2n` controlled modular multiplications (the
+QPE exponent register), `A = n` controlled modular additions per multiplication, `T = 2n − 1`
+Toffolis per modular addition (Cuccaro ripple-carry), and an IQFT that is a triangular ladder with
+rotation `(i, k)` for every `k < i < R`. That gives `R·A·T = 2n²(2n − 1) ≈ 4n³` Toffolis, the
+unoptimised `O(n³)` count; it is neither Gidney–Ekerå's construction nor windowed, and its figures
+should not be compared with an optimised paper's. `R`, `A` and `T` are named parameters, not `2n`,
+`n`, `2n − 1`, so every count is a product with no truncated subtraction. RSA-2048 would be
+`n = 2048`, about 8× the Toffolis.
 
 ## Lowering and limits
 
 A Toffoli is one `magicCCZ`, which `Compile.compileStmt` lowers to eight `tBlock`s (8T→CCZ: eight
-seams, eight `|T⟩`); an IQFT rotation is a `magicT` (one `tBlock`) and a `measSel`. Gidney–Ekerå 2021
-(arXiv:1905.09749) instead consumes one CCZ state per Toffoli, so the magic and seam columns differ from
-that paper's by unit, not by error. `compileStmt` emits no `QECStmt.alloc` and `Resource.stmtTiles`
-scores only `alloc` and `request`, so the data register is absent from the tile count under every
-`Layout`; a physical-qubit figure needs a residency walk and a floorplan. That the statement sequence
-computes a period is not addressed here.
+seams, eight `|T⟩`); an IQFT rotation is a `magicT` (one `tBlock`) and a `measSel`. Gidney–Ekerå
+2021 (arXiv:1905.09749) instead consumes one CCZ state per Toffoli, so the magic and seam columns
+differ from that paper's by unit, not by error. `compileStmt` emits no `QECStmt.alloc` and
+`Resource.stmtTiles` scores only `alloc` and `request`, so the data register is absent from the tile
+count under every `Layout`; a physical-qubit figure needs a residency walk and a floorplan. That the
+statement sequence computes a period is not addressed here.
 -/
 
 namespace FormalRV.QEC.Kernel.ShorD25
@@ -87,7 +88,8 @@ def shorEnv (R A T : Nat) : String → Nat :=
 /-- A placeholder floorplan: one corridor tile, whatever the merge.  This is not a layout; it is
 the smallest thing that lets the structure be compiled and counted.  Every tile figure below is a
 figure about this layout. -/
-def flatLayout : Layout := { name := "placeholder(1 tile)", corridor := fun _ => (.cells [(.lit 0, .lit 1)]) }
+def flatLayout : Layout :=
+  { name := "placeholder(1 tile)", corridor := fun _ => (.cells [(.lit 0, .lit 1)]) }
 
 /-- **The compiled program at `d = 25`.** -/
 def shorKProg : QECProg := compileK flatLayout (.lit 25) vanillaShor
@@ -97,7 +99,8 @@ def shorKProg : QECProg := compileK flatLayout (.lit 25) vanillaShor
 theorem shorKProg_is_printable : shorKProg.nodes ≤ 128 * vanillaShor.nodes :=
   compiled_nodes_bounded flatLayout (.lit 25) vanillaShor
 
-/-- ...and the source is 12 nodes, so the compiled program is a few hundred at every modulus size. -/
+/-- ...and the source is 12 nodes, so the compiled program is a few hundred at every modulus
+size. -/
 theorem vanillaShor_source_size : vanillaShor.nodes = 10 := by decide
 
 /-! ## §3. The syscall discipline holds — at every parameter.
@@ -114,7 +117,8 @@ theorem shor_syscalls_are_disciplined : Syscall.syscallOK shorKProg = true := by
 The modexp nest is uniform at every level, so the shortcut applies.  The IQFT is triangular and is
 summed exactly — the case `Parametric.progMerges` gets wrong. -/
 
-/-- Seams per Toffoli: Cain-Xu's CCZ is eight `|T⟩` teleportations, so eight seams — not the three a whole `|CCZ⟩` state would cost. -/
+/-- Seams per Toffoli: Cain-Xu's CCZ is eight `|T⟩` teleportations, so eight seams — not the three a
+whole `|CCZ⟩` state would cost. -/
 theorem toffoli_merges (env : String → Nat) :
     progMerges env (compileK flatLayout (.lit 25) toffoli) = 8 :=
   compileStmt_merge_count flatLayout (.lit 25) env _
@@ -136,8 +140,8 @@ theorem modMul_merges (R A T : Nat) :
   have huni : ∀ i, progMerges (Symbolic.Env.update (shorEnv R A T) "a" i)
       (compileK flatLayout (.lit 25) modAdd) = T * 8 := by
     intro i
-    have h := progMerges_forRange_uniform (Symbolic.Env.update (shorEnv R A T) "a" i) "t" (.lit 0) (.var "T")
-      (compileK flatLayout (.lit 25) toffoli) 8 (fun _ => toffoli_merges _)
+    have h := progMerges_forRange_uniform (Symbolic.Env.update (shorEnv R A T) "a" i) "t" (.lit 0)
+      (.var "T") (compileK flatLayout (.lit 25) toffoli) 8 (fun _ => toffoli_merges _)
     simpa [Symbolic.Env.update, shorEnv, nexpr_eval] using! h
   have h := progMerges_forRange_uniform (shorEnv R A T) "a" (.lit 0) (.var "A")
     (compileK flatLayout (.lit 25) modAdd) (T * 8) huni
@@ -149,14 +153,16 @@ theorem modExp_merges (R A T : Nat) :
   have huni : ∀ i, progMerges (Symbolic.Env.update (shorEnv R A T) "j" i)
       (compileK flatLayout (.lit 25) modMul) = A * (T * 8) := by
     intro i
-    have hinner : ∀ m, progMerges (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" m)
+    have hinner : ∀ m, progMerges
+      (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" m)
         (compileK flatLayout (.lit 25) modAdd) = T * 8 := by
       intro m
-      have h := progMerges_forRange_uniform (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" m) "t"
+      have h := progMerges_forRange_uniform
+        (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" m) "t"
         (.lit 0) (.var "T") (compileK flatLayout (.lit 25) toffoli) 8 (fun _ => toffoli_merges _)
       simpa [Symbolic.Env.update, shorEnv, nexpr_eval] using! h
-    have h := progMerges_forRange_uniform (Symbolic.Env.update (shorEnv R A T) "j" i) "a" (.lit 0) (.var "A")
-      (compileK flatLayout (.lit 25) modAdd) (T * 8) hinner
+    have h := progMerges_forRange_uniform (Symbolic.Env.update (shorEnv R A T) "j" i) "a" (.lit 0)
+      (.var "A") (compileK flatLayout (.lit 25) modAdd) (T * 8) hinner
     simpa [Symbolic.Env.update, shorEnv, nexpr_eval] using! h
   have h := progMerges_forRange_uniform (shorEnv R A T) "j" (.lit 0) (.var "R")
     (compileK flatLayout (.lit 25) modMul) (A * (T * 8)) huni
@@ -186,8 +192,8 @@ theorem iqft_merges (R A T : Nat) :
   have huni : ∀ i, progMerges (Symbolic.Env.update (shorEnv R A T) "i" i)
       (compileK flatLayout (.lit 25) (.forRange "k" (.lit 0) (.var "i") rotation)) = i * 2 := by
     intro i
-    have h := progMerges_forRange_uniform (Symbolic.Env.update (shorEnv R A T) "i" i) "k" (.lit 0) (.var "i")
-      (compileK flatLayout (.lit 25) rotation) 2 (fun _ => rotation_merges _)
+    have h := progMerges_forRange_uniform (Symbolic.Env.update (shorEnv R A T) "i" i) "k" (.lit 0)
+      (.var "i") (compileK flatLayout (.lit 25) rotation) 2 (fun _ => rotation_merges _)
     simpa [Symbolic.Env.update, shorEnv, nexpr_eval] using! h
   have hbody : progMerges (shorEnv R A T) (compileK flatLayout (.lit 25) iqft)
       = sumOver 0 R (fun i => i * 2) := by
@@ -197,7 +203,7 @@ theorem iqft_merges (R A T : Nat) :
     exact congrArg _ (funext huni)
   rw [hbody]
   have := sumOver_double R 0
-  simpa using! this
+  simpa using this
 
 /-- **The whole program's seam count.** -/
 theorem shor_merges (R A T : Nat) :
@@ -260,8 +266,8 @@ theorem shor_merges_rsa :
       = 2048 * (1024 * (2047 * 8)) + 2048 * 2048 := shor_merges 2048 1024 2047
 
 /-- ...which is `34 347 153 408` seams.  (this docstring read `12 885 948 416` while the theorem
-below read `34347153408`: it was left over from the 3-seams-per-Toffoli lowering, before a `magicCCZ`
-became eight `tBlock`s.  The theorem was always right; the prose was stale.) -/
+below read `34347153408`: it was left over from the 3-seams-per-Toffoli lowering, before a
+`magicCCZ` became eight `tBlock`s.  The theorem was always right; the prose was stale.) -/
 theorem shor_merges_rsa_value :
     progMerges (shorEnv 2048 1024 2047) shorKProg = 34347153408 := by
   have h := shor_merges 2048 1024 2047
@@ -292,22 +298,26 @@ theorem toffoli_syscalls (env : String → Nat) :
     Resource.progSyscalls env (compileK flatLayout (.lit 25) toffoli) = 32 := rfl
 
 /-- **The magic-state demand of the modular exponentiation.**  `R·A·T·8` — at `n = 1024`,
-`34 342 961 152` distilled `|T⟩` states.  This column read zero before the factory syscall existed. -/
+`34 342 961 152` distilled `|T⟩` states.  This column read zero before the factory syscall
+existed. -/
 theorem modExp_magic (R A T : Nat) :
     Resource.progMagic (shorEnv R A T) (compileK flatLayout (.lit 25) modExp)
       = R * (A * (T * 8)) := by
   have huni : ∀ i, Resource.progMagic (Symbolic.Env.update (shorEnv R A T) "j" i)
       (compileK flatLayout (.lit 25) modMul) = A * (T * 8) := by
     intro i
-    have hinner : ∀ m, Resource.progMagic (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" m)
+    have hinner : ∀ m, Resource.progMagic
+      (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" m)
         (compileK flatLayout (.lit 25) modAdd) = T * 8 := by
       intro m
       have h := Resource.sumOver_uniform
-        (fun t => Resource.progMagic (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" m) "t" t)
-          (compileK flatLayout (.lit 25) toffoli)) 8 (fun _ => rfl)
+        (fun t => Resource.progMagic
+        (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" m)
+        "t" t) (compileK flatLayout (.lit 25) toffoli)) 8 (fun _ => rfl)
       simpa [Resource.progMagic, Symbolic.Env.update, shorEnv, nexpr_eval] using! h T 0
     have h := Resource.sumOver_uniform
-      (fun a => Resource.progMagic (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" a)
+      (fun a => Resource.progMagic
+      (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" a)
         (compileK flatLayout (.lit 25) modAdd)) (T * 8) hinner
     simpa [Resource.progMagic, Symbolic.Env.update, shorEnv, nexpr_eval] using! h A 0
   have h := Resource.sumOver_uniform
@@ -345,7 +355,8 @@ structure Column where
   val : (String → Nat) → QECProg → Nat
   seq_add : ∀ env a b, val env (.seq a b) = val env a + val env b
   loop_exact : ∀ env v lo hi b, val env (.forRange v lo hi b)
-    = sumOver (lo.eval env) (hi.eval env - lo.eval env) (fun i => val (Symbolic.Env.update env v i) b)
+    = sumOver (lo.eval env) (hi.eval env - lo.eval env)
+    (fun i => val (Symbolic.Env.update env v i) b)
 
 /-- A uniform body collapses the sum to a product — the `O(syntax)` shortcut, derived once. -/
 theorem Column.loop_uniform (C : Column) (env : String → Nat) (v : String) (lo hi : IdxExpr)
@@ -382,7 +393,8 @@ theorem modExp_column (C : Column) (ctoff : Nat)
     simpa [nexpr_eval, hAe] using! h
   have h := C.loop_uniform (shorEnv R A T) "j" (.lit 0) (.var "R")
     (compileK flatLayout (.lit 25) modMul) (A * (T * ctoff))
-    (fun i => hMul _ (by simp [Symbolic.Env.update, shorEnv]) (by simp [Symbolic.Env.update, shorEnv]))
+    (fun i => hMul _ (by simp [Symbolic.Env.update, shorEnv])
+      (by simp [Symbolic.Env.update, shorEnv]))
   simpa [nexpr_eval, shorEnv] using! h
 
 /-- **The IQFT ladder, for any column.**  Triangular, so the shortcut does not apply and the sum
@@ -403,12 +415,13 @@ theorem iqft_column (C : Column) (crot : Nat)
         = .forRange "i" (.lit 0) (.var "R")
             (compileK flatLayout (.lit 25) (.forRange "k" (.lit 0) (.var "i") rotation)) := rfl
     rw [he, C.loop_exact]
-    have hR : (IdxExpr.var "R").eval (shorEnv R A T) - (IdxExpr.lit 0).eval (shorEnv R A T) = R := by
+    have hR : (IdxExpr.var "R").eval (shorEnv R A T) - (IdxExpr.lit 0).eval (shorEnv R A T) =
+      R := by
       simp [nexpr_eval, shorEnv]
     rw [hR]
     exact congrArg _ (funext hinner)
   rw [houter]
-  simpa using! sumOver_linear R 0 crot
+  simpa using sumOver_linear R 0 crot
 
 /-- **The whole program, for any column.** -/
 theorem shor_column (C : Column) (ctoff crot : Nat)
@@ -426,11 +439,13 @@ theorem shor_column (C : Column) (ctoff crot : Nat)
 
 /-! ### The six columns, instantiated. -/
 
-def colMerges : Column := ⟨fun e p => Resource.progMerges e p, fun _ _ _ => rfl, fun _ _ _ _ _ => rfl⟩
+def colMerges : Column :=
+  ⟨fun e p => Resource.progMerges e p, fun _ _ _ => rfl, fun _ _ _ _ _ => rfl⟩
 def colMagic : Column := ⟨fun e p => Resource.progMagic e p, fun _ _ _ => rfl, fun _ _ _ _ _ => rfl⟩
 def colSyscalls : Column :=
   ⟨fun e p => Resource.progSyscalls e p, fun _ _ _ => rfl, fun _ _ _ _ _ => rfl⟩
-def colCycles : Column := ⟨fun e p => Resource.progCycles e p, fun _ _ _ => rfl, fun _ _ _ _ _ => rfl⟩
+def colCycles : Column :=
+  ⟨fun e p => Resource.progCycles e p, fun _ _ _ => rfl, fun _ _ _ _ _ => rfl⟩
 def colChecks : Column :=
   ⟨fun e p => Gadgets.progChecks ResourceLayers.rotatedPhys 25 2 e p, fun _ _ _ => rfl,
    fun _ _ _ _ _ => rfl⟩

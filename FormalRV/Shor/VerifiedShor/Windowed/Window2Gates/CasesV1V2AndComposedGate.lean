@@ -272,8 +272,8 @@ theorem toyWindow2Case2Gate_correct
   rw [h_F1_b0, h_F1_b1, h_F1_flag]
   simp only [Bool.false_xor]
   -- For the case-2 gate, the b0Idx update sequence is:
-  -- update (update G b0Idx b0) b1Idx b1 -> (X) -> update (update (update G b0Idx b0) b1Idx b1) b0Idx (!b0)
-  -- Reorder to bring the b0Idx (!b0) update to the right place:
+  -- update (update G b0Idx b0) b1Idx b1 -> (X) -> update (update (update G b0Idx b0) b1Idx b1)
+  -- b0Idx (!b0) Reorder to bring the b0Idx (!b0) update to the right place:
   --   = update (update (update G b1Idx b1) b0Idx b0) b0Idx (!b0)   -- commute b1 and b0
   --   = update (update G b1Idx b1) b0Idx (!b0)                       -- update_idem
   -- Then update flagIdx ctrl on top, then commute.  Let's do it directly:

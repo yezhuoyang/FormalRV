@@ -8,8 +8,6 @@ namespace FormalRV.CompilerExportTests.GuardComposition.Loop
 
 open FormalRV.Compile FormalRV.QParamPPM FormalRV.QParamQEC.Syntax
 open TranslationValidation ReservationTraversal
-set_option maxRecDepth 30000
-set_option maxHeartbeats 3000000
 
 theorem source_requirements (count : Nat) :
     SourceTraversal.All (SourceTraversal.LeafBounds 0 0 1) source.gadgets 8

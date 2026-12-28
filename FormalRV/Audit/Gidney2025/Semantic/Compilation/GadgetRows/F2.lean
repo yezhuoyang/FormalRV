@@ -9,7 +9,6 @@ along the plan `xG25_plan` gives exactly the artifact's rows `xG25_artifact`. Th
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Gidney2025.Compilation.GadgetRows
 

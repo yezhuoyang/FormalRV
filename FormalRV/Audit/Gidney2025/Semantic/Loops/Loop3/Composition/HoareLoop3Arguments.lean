@@ -4,8 +4,8 @@ import FormalRV.QParam.Elab
 # Third-step argument expressions and bindings
 
 This module defines the third step's argument expressions and natural argument bindings:
-`HoareLoop3AdderReadout.callEnv` is the call's variable environment and `HoareLoop3CopyContract.args` the copy
-call's argument list for either address half.
+`HoareLoop3AdderReadout.callEnv` is the call's variable environment and
+`HoareLoop3CopyContract.args` the copy call's argument list for either address half.
 -/
 
 set_option autoImplicit false

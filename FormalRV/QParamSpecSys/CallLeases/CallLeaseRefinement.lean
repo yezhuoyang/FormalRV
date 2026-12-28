@@ -4,9 +4,9 @@ import FormalRV.QParamSpecSys.CallLeases.LifetimeLeaseRefinement
 # Callee snapshots refined with real leases
 
 This module refines the canonical callee snapshot with real leases, separating the caller's peak
-history. `rebase` with `rebase_private`, `rebase_actual` and `rebase_finished` replaces the reference
-ledger; `Certificate.run_ready_unordered` and `Certificate.ready_prefix_unordered` drop the lease-order
-assumption; and `actual_snapshot_prefix` is the refinement result.
+history. `rebase` with `rebase_private`, `rebase_actual` and `rebase_finished` replaces the
+reference ledger; `Certificate.run_ready_unordered` and `Certificate.ready_prefix_unordered` drop
+the lease-order assumption; and `actual_snapshot_prefix` is the refinement result.
 -/
 namespace FormalRV.QParamSpecSys.CallLeaseRefinement
 open FormalRV.System.SysProg Lifetimes CallMemoryRefinement CallLifetimeContract

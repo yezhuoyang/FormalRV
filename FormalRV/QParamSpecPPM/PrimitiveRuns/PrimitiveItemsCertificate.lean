@@ -3,10 +3,11 @@ import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveItemsRegion
 /-!
 # Local certificates for explicitly placed primitive rotations
 
-This module is a local certificate producer for explicitly placed primitive rotations. All hypotheses,
-collected in `Ready` (`Ready.support`), are finite axis, address and resource conditions; the command,
-applied frame map and preservation proofs of `certificate` are assembled from the leaf library. The list
-need not use the raw compiler's conservative ancilla reservation pitch.
+This module is a local certificate producer for explicitly placed primitive rotations. All
+hypotheses, collected in `Ready` (`Ready.support`), are finite axis, address and resource
+conditions; the command, applied frame map and preservation proofs of `certificate` are assembled
+from the leaf library. The list need not use the raw compiler's conservative ancilla reservation
+pitch.
 -/
 
 set_option autoImplicit false

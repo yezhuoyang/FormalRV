@@ -7,12 +7,11 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.QromChain
 # The words along the three rows of `gLaRunwayAt`
 
 This module computes the words of `gLaRunwayAt` along its three rows: the lookup's word is the entry
-XORed into the cleared position wires (`la_x1_eq`), the runway add admits it (`la_A1`, `la_A2`), and its
-sum is the source's `runwayLookupAdd` (`la_sum_eq`).
+XORed into the cleared position wires (`la_x1_eq`), the runway add admits it (`la_A1`, `la_A2`), and
+its sum is the source's `runwayLookupAdd` (`la_sum_eq`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gLaRunwayAt`: the words along its three rows -/
 
@@ -46,7 +45,7 @@ theorem laPre_ctrl (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb) (z : Na
   have := Nat.two_pow_pos (w - w / 2)
   simp (disch := omega) only [laPreN, laClrN, testBit_setRegN_out, testBit_setRegN_in,
     Nat.sub_self]
-  try rfl
+  rfl
 
 theorem laPre_keep (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb) (z q : Nat)
     (h : q < ob ∨ (ob + P * (L + 1) ≤ q ∧ q < anc) ∨
@@ -119,7 +118,7 @@ theorem la_A2 (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb) (z : Nat) :
     rw [setRegSN_at (Nat.succ_pos L) hk, Nat.zero_testBit,
       testBit_posXorN_off _ _ _ _ _ _ W _ (fun i _ he ↦ la_pos_ne_carry G.hg G.hgL he.symm)]
     exact (laPre_zero G z _ (Or.inr (Or.inr (Or.inr (Or.inr ⟨by omega, by omega⟩))))).symm
-  · push_neg at hq
+  · push Not at hq
     rw [setRegSN_off (Nat.succ_pos L) hq]
 
 /-- the runway add's sum is the source's `runwayLookupAdd` -/

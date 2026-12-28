@@ -6,15 +6,15 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.PrepareRunways
 
 This module parses the `gePrepareRunways` gadget of `GE2021.prog` (`rwPrep`) and composes its two
 callees' rows only: the `cosetPrepFromZero` row prepares the padded coset of `k` in binary, and the
-`geInsertRunways` row inserts every runway into each coset branch. The two uniform indices merge into
-one: branch `t` has coset seed `t mod 2^cm` and runway digits `t / 2^cm` (`prOutN`, `pr_action`).
+`geInsertRunways` row inserts every runway into each coset branch. The two uniform indices merge
+into one: branch `t` has coset seed `t mod 2^cm` and runway digits `t / 2^cm` (`prOutN`,
+`pr_action`).
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.PrepareRunways`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gePrepareRunways` from its two callees' rows only
 
@@ -61,7 +61,7 @@ theorem pr_clean (z : Nat) :
   apply Nat.eq_of_testBit_eq; intro q
   unfold prZ0N prepZeroN
   simp only [testBit_setRegN, Nat.zero_testBit]
-  split_ifs <;> first | rfl | omega
+  split_ifs <;> rfl
 
 theorem pr_coset_lt {j : Nat} (hj : j < 2 ^ cm) : k + j * N < 2 ^ (bits + cm) := by
   have hk := G.hk; have hN := G.hN
@@ -120,12 +120,11 @@ theorem pr_action {dim bits cm gSep N Ninv k reg acc add : Nat}
     (out' := fun z ↦ hadS cm • ∑ j ∈ Finset.range (2 ^ cm),
       word dim (irI0N bits cm gSep reg add (prYN bits cm gSep N k reg acc add z j)))
     (fun z _ ↦ by
-      beta_reduce; rw [pr_clean G z]
+      rw [pr_clean G z]
       simp only [pr_ir_clean G]; rfl)
   have q := PairAction.seqSum (hadS cm) (2 ^ cm) (fun z j ↦ prYN bits cm gSep N k reg acc add z j)
     q1 p2 (fun z j hz _ ↦ setRegN_lt (hZ z hz) (by omega))
   refine q.congr (fun z _ ↦ ?_)
-  beta_reduce
   unfold irOut
   have hsplit : (bits + gSep - 1) / gSep * cm = cm + ((bits + gSep - 1) / gSep - 1) * cm := by
     obtain ⟨Q, hQ⟩ : ∃ Q, (bits + gSep - 1) / gSep = Q + 1 :=

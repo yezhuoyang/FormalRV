@@ -4,9 +4,9 @@ import FormalRV.QParamPPM.Ast
 # Printer for `.qppm` programs
 
 This module renders `QParamPPMAST` back to `.qppm` text, so that emitters can write a
-structure-preserving artifact from `Circ.toQParamPPMAST`, keeping gadgets and loops. It prints the leaves
-(`axisOf`, `gateOf`, `rotOf`, `mapOf`, `predOf`), the body (`renderBody`), gadgets (`renderGadget`) and
-whole files (`renderFile`).
+structure-preserving artifact from `Circ.toQParamPPMAST`, keeping gadgets and loops. It prints the
+leaves (`axisOf`, `gateOf`, `rotOf`, `mapOf`, `predOf`), the body (`renderBody`), gadgets
+(`renderGadget`) and whole files (`renderFile`).
 -/
 
 namespace FormalRV.QParamPPM.Render

@@ -32,7 +32,6 @@ proved here rather than assumed:
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.AliceBob.Compilation
 

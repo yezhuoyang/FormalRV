@@ -8,15 +8,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 /-!
 # Parsed third-loop body on coherent families of exponent inputs
 
-This module concerns the actual parsed third-loop body on coherent families of exponent inputs. `post` is the
-coherent postcondition and `packedPost` the same postcondition with the saved readings packed by physical
-record band, related by `post_to_packed`. It also proves `HoareLoop3FinalReadout.fold_zero` and
-`initial_scratch_before`.
+This module concerns the actual parsed third-loop body on coherent families of exponent inputs.
+`post` is the coherent postcondition and `packedPost` the same postcondition with the saved readings
+packed by physical record band, related by `post_to_packed`. It also proves
+`HoareLoop3FinalReadout.fold_zero` and `initial_scratch_before`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3FinalReadout
 
@@ -69,7 +67,7 @@ theorem initial_scratch_before (v : String → Nat) :
   have hq' := (HoareLoop3InitCoherent.scratch_mem v q).mp hq
   exact ⟨hq'.1, by
     simpa only [HoareLoop3Layout.stepBase, Nat.sub_self, Nat.zero_mul, Nat.mul_zero,
-      Nat.add_zero] using! hq'.2⟩
+      Nat.add_zero] using hq'.2⟩
 
 noncomputable def post (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     {I : Type} (S : Finset I) (x : I → Nat) (a : I → ℂ) (f : I → Nat → Bool) :

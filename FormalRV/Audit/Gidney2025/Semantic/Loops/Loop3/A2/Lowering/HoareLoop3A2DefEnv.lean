@@ -6,16 +6,14 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 # A2 candidate's define table on its step row
 
 This module shows that the candidate's own define table `defs` agrees with `gDefs` on every semantic
-expression of its step row: the closure `names` agrees and is closed (`agree`, `closed`) and contains
-every call of the target and input families (`target_calls`, `input_calls`), so the row's `requires`,
-precondition, postcondition and whole row read the same under both tables (`requires_agree`,
-`pre_agree`, `post_agree`, `row_agree`). The repaired Clifford resource definition is outside this
-semantic dependency closure.
+expression of its step row: the closure `names` agrees and is closed (`agree`, `closed`) and
+contains every call of the target and input families (`target_calls`, `input_calls`), so the row's
+`requires`, precondition, postcondition and whole row read the same under both tables
+(`requires_agree`, `pre_agree`, `post_agree`, `row_agree`). The repaired Clifford resource
+definition is outside this semantic dependency closure.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 set_option maxErrors 5
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2DefEnv

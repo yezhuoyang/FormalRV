@@ -3,14 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesRowBas
 /-!
 # The `gPrimes` row's `ensures` writer at one member
 
-This module shows that the `gPrimes` row's `ensures` writer at one member writes the loop label after the
-last prime (`out_basis`): the last dlog word, the input accumulator plus every prime's contributions, and
-every record unnamed.
+This module shows that the `gPrimes` row's `ensures` writer at one member writes the loop label
+after the last prime (`out_basis`): the last dlog word, the input accumulator plus every prime's
+contributions, and every record unnamed.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.PrimesFramed
 
@@ -22,8 +20,8 @@ open OnePrimeFramed (mod3 e3D e3f2 e3f1 eM zs clr clr3 core cwE pW dAf)
 
 section member
 variable (FL : Nat) (hFL : 1 ≤ FL) (c : Ctx) (TB : Tables) (u : String → Nat)
-  (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hT : TB.At c) (G : PGeo u) (hD : 2 ≤ u "D") (hcl : u "cl" ≤ u "D")
-  (ha : 2 ≤ u "W3a") (x : Nat × Nat × Nat)
+  (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hT : TB.At c) (G : PGeo u) (hD : 2 ≤ u "D")
+  (hcl : u "cl" ≤ u "D") (ha : 2 ≤ u "W3a") (x : Nat × Nat × Nat)
 include hFL hu hT G hD hcl ha
 
 /-- the `ensures` writer at a member writes the loop label after the last prime -/
@@ -56,7 +54,8 @@ theorem out_basis (hF : 2 * u "P" + u "W1" + u "w1" + u "w4" + 21 ≤ FL)
     obtain ⟨G', hG⟩ : ∃ G', FL = G' + 2 * u "P" + u "W1" + u "w1" + u "w4" + 21 :=
       ⟨FL - (2 * u "P" + u "W1" + u "w1" + u "w4" + 21), by omega⟩
     rw [hG]
-    exact valN_toN (valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "s"))
+    exact valN_toN (valN_mod _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "s"))
       (HoareContributionValues.approxResidue_app_value (u "P") G' cx (.var "P") (.var "y")
         (u "P") (u "mx") (u "D") (u "w1") (u "W1") (u "W4") (u "w4") x.2.1 TB hT
         (u "modN") (u "shT") (hvv "modN" (by decide))

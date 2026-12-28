@@ -79,9 +79,6 @@ theorem branch_01 {A B C : Matrix (Fin D) (Fin D) ℂ} {W : Matrix (Fin D) N ℂ
     | linear_combination s * hcs
     | linear_combination -s * hcs
     | linear_combination (I * c) * hcs
-    | linear_combination -(I * c) * hcs
-    | linear_combination (I * s) * hcs
-    | linear_combination -(I * s) * hcs
 
 theorem branch_10 {A B C : Matrix (Fin D) (Fin D) ℂ} {W : Matrix (Fin D) N ℂ}
     (c s : ℂ) (hcs : c ^ 2 + s ^ 2 = 1)
@@ -107,7 +104,6 @@ theorem branch_10 {A B C : Matrix (Fin D) (Fin D) ℂ} {W : Matrix (Fin D) N ℂ
     | linear_combination (I * c) * hcs
     | linear_combination -(I * c) * hcs
     | linear_combination (I * s) * hcs
-    | linear_combination -(I * s) * hcs
 
 theorem branch_11 {A B C : Matrix (Fin D) (Fin D) ℂ} {W : Matrix (Fin D) N ℂ}
     (c s : ℂ) (hcs : c ^ 2 + s ^ 2 = 1)
@@ -132,8 +128,6 @@ theorem branch_11 {A B C : Matrix (Fin D) (Fin D) ℂ} {W : Matrix (Fin D) N ℂ
     | linear_combination -s * hcs
     | linear_combination (I * c) * hcs
     | linear_combination -(I * c) * hcs
-    | linear_combination (I * s) * hcs
-    | linear_combination -(I * s) * hcs
 
 noncomputable def branchAmplitude (c s : ℂ) (o₀ o₁ : Bool) : ℂ :=
   if o₁ then (if o₀ then -I else I) / (2 * s) else 1 / (2 * c)
@@ -162,7 +156,7 @@ theorem branch_operator {A B C : Matrix (Fin D) (Fin D) ℂ} {W : Matrix (Fin D)
     have hx : (c • 1 - (s * I) • C) * ((1 - B) * W) =
         (-I * s) • (C * ((1 - B) * ((1 + A) * W))) := by
       have ht := congrArg (fun V ↦ (-I) • V) hb
-      simpa only [smul_smul, neg_mul, I_mul_I, neg_neg, one_smul] using! ht.symm
+      simpa only [smul_smul, neg_mul, I_mul_I, neg_neg, one_smul] using ht.symm
     rw [hx, smul_smul]
     congr 1
     field_simp
@@ -174,7 +168,7 @@ theorem branch_operator {A B C : Matrix (Fin D) (Fin D) ℂ} {W : Matrix (Fin D)
     have hx : (c • 1 + (s * I) • C) * ((1 - B) * W) =
         (I * s) • (C * ((1 - B) * ((1 - A) * W))) := by
       have ht := congrArg (fun V ↦ I • V) hb
-      simpa only [smul_smul, mul_neg, I_mul_I, neg_neg, one_smul] using! ht.symm
+      simpa only [smul_smul, mul_neg, I_mul_I, neg_neg, one_smul] using ht.symm
     rw [hx, smul_smul]
     congr 1
     field_simp

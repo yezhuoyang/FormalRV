@@ -21,7 +21,8 @@ open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords rvDatabase)
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords rvDatabase)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.CanonicalSourceExecution (Word product)
 open FormalRV.Compile.AddressedPauliMatrix (Density)
@@ -97,10 +98,12 @@ theorem eval_subst (σ : List (String × IdxExpr)) (ρ ρ₁ : FormalRV.Shor.Pro
         eval_subst σ ρ ρ₁ aenv b (fun x hx ↦ h x (by simp [FormalRV.Symbolic.NExpr.freeVars, hx]))]
   | .idx n i, h => by
       simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval,
-        eval_subst σ ρ ρ₁ aenv i (fun x hx ↦ h x (by simpa [FormalRV.Symbolic.NExpr.freeVars] using! hx))]
+        eval_subst σ ρ ρ₁ aenv i
+        (fun x hx ↦ h x (by simpa [FormalRV.Symbolic.NExpr.freeVars] using hx))]
   | .tableMax n b, h => by
       simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval,
-        eval_subst σ ρ ρ₁ aenv b (fun x hx ↦ h x (by simpa [FormalRV.Symbolic.NExpr.freeVars] using! hx))]
+        eval_subst σ ρ ρ₁ aenv b
+        (fun x hx ↦ h x (by simpa [FormalRV.Symbolic.NExpr.freeVars] using hx))]
   | .ifLt x y a b, h => by
       simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval,
         eval_subst σ ρ ρ₁ aenv x (fun z hz ↦ h z (by simp [FormalRV.Symbolic.NExpr.freeVars, hz])),
@@ -121,7 +124,7 @@ theorem Env.eval_subst1 (env : Env) (x : String) (a e : IdxExpr) :
   rw [Symbolic.ScalarEnv.get_cons]
   by_cases h : x = y
   · subst h; simp
-  · have hb : (x == y) = false := by simpa using! h
+  · have hb : (x == y) = false := by simpa using h
     simp only [List.find?_cons, List.find?_nil, hb, ite_eq_right h]
 
 theorem Env.recAt_subst1 (env : Env) (x : String) (a e : IdxExpr) :
@@ -180,7 +183,7 @@ theorem Agrees.eval {vctx : VContext} {env : Env} (h : Agrees fam vctx env) {e :
   simp only [Env.eval, VContext.eval, h.arrays]
   refine Select.eval_congr_on _ e _ _ (fun x hx ↦ h.scalars x ?_)
   have := List.all_eq_true.mp he x hx
-  simpa using! this
+  simpa using this
 
 /-- Binding a reserved name keeps the agreement. -/
 theorem agrees_bind_reserved {vctx : VContext} {env : Env} (h : Agrees fam vctx env) {x : String}
@@ -361,7 +364,7 @@ theorem famApart_sound (env : Env) {x : String} {f g : IdxExpr} (h : famApart x 
   unfold famApart at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨hx, h⟩ := h
-  have hxg : x ∉ g.freeVars [] := by simpa using! hx
+  have hxg : x ∉ g.freeVars [] := by simpa using hx
   have hg : (env.bind x n).eval g = env.eval g := (envAgreeOn_bind env hxg n).eval (fun _ h ↦ h)
   rw [← hg]
   rcases Bool.or_eq_true_iff.mp h with h | h
@@ -377,7 +380,7 @@ theorem litDistinct_sound (env : Env) {a b : IdxExpr} (h : litDistinct a b = tru
   unfold litDistinct at h
   split at h
   · simp only [bne_iff_ne, ne_eq] at h
-    simpa using! h
+    simpa using h
   · cases h
 
 theorem posConst_sound (env : Env) {e : IdxExpr} (h : posConst e = true) : 0 < env.eval e := by
@@ -388,7 +391,7 @@ theorem posConst_sound (env : Env) {e : IdxExpr} (h : posConst e = true) : 0 < e
     rw [FormalRV.Symbolic.norm_eval] at this
     show 0 < e.eval (env.vars ++ env.globals) env.arrays
     rw [this]
-    simpa using! h
+    simpa using h
   · cases h
 
 theorem slotEq_sound (env : Env) {a b : IdxExpr} (h : slotEq a b = true) :
@@ -494,11 +497,12 @@ theorem family_agree {env env' : Env} {s : CSite} {x : String} {lo hi : IdxExpr}
       (env.bind x n) (env'.bind x n) := fun n ↦ h.bind x n (fun y hy hyx ↦
         List.mem_append_right _ (List.mem_filter.mpr ⟨hy, bne_iff_ne.mpr hyx⟩))
   refine ⟨h.eval (fun y hy ↦ by simp [Entry.freeVars, hy]),
-    h.eval (fun y hy ↦ by simp [Entry.freeVars, hy]), fun n ↦ ⟨(hb n).eval (fun y hy ↦ by simp [hy]),
+    h.eval (fun y hy ↦ by simp [Entry.freeVars, hy]), fun n ↦
+    ⟨(hb n).eval (fun y hy ↦ by simp [hy]),
       (hb n).recAt (fun y hy ↦ by simp [hy]), (hb n).recAt (fun y hy ↦ by simp [hy])⟩⟩
 
-theorem hides_covers (env : Env) {e : Entry} {r : FormalRV.QParamPPM.CReg} {i : Nat} (h : e.hides env r i) :
-    covers e.slot r i := by
+theorem hides_covers (env : Env) {e : Entry} {r : FormalRV.QParamPPM.CReg} {i : Nat}
+    (h : e.hides env r i) : covers e.slot r i := by
   cases e with
   | bound s band =>
       obtain ⟨hr, hi⟩ := h
@@ -574,7 +578,7 @@ theorem lookup_holds (env : Env) (src : FormalRV.QParamPPM.CReg → Nat → Bool
         · simp only [bne_iff_ne, ne_eq] at hreg
           exact hreg hr.symm
       · rename_i hreg
-        have hreg : s'.reg = s.reg := by simpa using! hreg
+        have hreg : s'.reg = s.reg := by simpa using hreg
         split at h
         · rename_i e he
           simp only [Option.some.injEq] at h
@@ -611,7 +615,8 @@ theorem parity_congr (t t' : Nat → Bool) (lo hi : Nat) (h : ∀ j, lo ≤ j �
 at or above the cursor preserves every fresh binding. -/
 theorem holds_frame (env : Env) (cursor : Nat) (src src' : FormalRV.QParamPPM.CReg → Nat → Bool)
     (tgt tgt' : Nat → Bool) (htgt : ∀ j, j < cursor → tgt' j = tgt j) :
-    ∀ (recs : List Entry) (H : FormalRV.QParamPPM.CReg → Nat → Prop), (∀ r i, ¬ H r i → src' r i = src r i) →
+    ∀ (recs : List Entry) (H : FormalRV.QParamPPM.CReg → Nat → Prop),
+    (∀ r i, ¬ H r i → src' r i = src r i) →
       Fresh env cursor recs → Holds env src tgt H recs → Holds env src' tgt' H recs
   | [], _, _, _, _ => trivial
   | .bound s band :: rest, H, hsrc, ⟨hf1, hf2⟩, ⟨h1, h2⟩ => by
@@ -708,7 +713,8 @@ theorem slot_strictMono (env : Env) {x : String} {f : IdxExpr}
 /-- Newer entries only shadow: the older bindings hold except where the newer ones hide. -/
 theorem holds_append (env : Env) (src : FormalRV.QParamPPM.CReg → Nat → Bool) (tgt : Nat → Bool)
     (recs : List Entry) :
-    ∀ (pre : List Entry) (H : FormalRV.QParamPPM.CReg → Nat → Prop), Holds env src tgt H (pre ++ recs) →
+    ∀ (pre : List Entry) (H : FormalRV.QParamPPM.CReg → Nat → Prop),
+    Holds env src tgt H (pre ++ recs) →
       Holds env src tgt (fun r i ↦ H r i ∨ ∃ e ∈ pre, e.hides env r i) recs
   | [], H, h => holds_weaken env src tgt recs H _ (fun r i hri ↦ Or.inl hri) h
   | e :: pre, H, ⟨_, h⟩ => by
@@ -722,7 +728,8 @@ theorem holds_append (env : Env) (src : FormalRV.QParamPPM.CReg → Nat → Bool
 /-- A barrier prefix over `W` may hide what `W` covers. -/
 theorem holds_barriers (env : Env) (src : FormalRV.QParamPPM.CReg → Nat → Bool) (tgt : Nat → Bool)
     (recs : List Entry) :
-    ∀ (W : List CSite) (H₀ H : FormalRV.QParamPPM.CReg → Nat → Prop), (∀ r i, H r i → H₀ r i ∨ Covered W r i) →
+    ∀ (W : List CSite) (H₀ H : FormalRV.QParamPPM.CReg → Nat → Prop),
+    (∀ r i, H r i → H₀ r i ∨ Covered W r i) →
       Holds env src tgt H recs → Holds env src tgt H₀ (W.map .barrier ++ recs)
   | [], H₀, H, hH, h => holds_weaken env src tgt recs _ _ (fun r i hri ↦ by
       rcases hH r i hri with h0 | ⟨_, hw, _⟩
@@ -797,8 +804,8 @@ theorem agreeOn_cons {env env' : Env} {e : Entry} {rest : List Entry}
     h.mono (fun x hx ↦ by simp only [List.flatMap_cons, List.mem_append]; exact Or.inr hx)⟩
 
 /-- Bindings mean the same in environments agreeing on their names. -/
-theorem holds_congr {env env' : Env} (src : FormalRV.QParamPPM.CReg → Nat → Bool) (tgt : Nat → Bool) :
-    ∀ (recs : List Entry) (H : FormalRV.QParamPPM.CReg → Nat → Prop),
+theorem holds_congr {env env' : Env} (src : FormalRV.QParamPPM.CReg → Nat → Bool)
+    (tgt : Nat → Bool) : ∀ (recs : List Entry) (H : FormalRV.QParamPPM.CReg → Nat → Prop),
       EnvAgreeOn (recs.flatMap Entry.freeVars) env env' →
         Holds env src tgt H recs → Holds env' src tgt H recs
   | [], _, _, _ => trivial

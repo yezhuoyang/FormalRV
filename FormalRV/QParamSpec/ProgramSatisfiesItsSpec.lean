@@ -4,13 +4,13 @@ import FormalRV.QParamSpec.Hoare.SourceRows
 /-!
 # The whole obligation of a program against its spec block
 
-This module defines `specSat`, the whole obligation of a program against its parsed spec block, placed
-after every column checker so that it can conjoin all of them: under the parsed `requires` the program
-lowers, its channel takes `assumes` to `ensures`, its priced cost and scheduler keys match the `resource`
-column, every written key is checked, and its measurement statistics match `outcomes`. The `resource`
-column is closed in both directions: a key nothing checks makes the spec unsatisfiable
-(`unbacked_resource_key_makes_the_spec_unsatisfiable`, `qubits_is_an_unbacked_key`), while `depth` is
-backed (`depth_is_a_backed_key`).
+This module defines `specSat`, the whole obligation of a program against its parsed spec block,
+placed after every column checker so that it can conjoin all of them: under the parsed `requires`
+the program lowers, its channel takes `assumes` to `ensures`, its priced cost and scheduler keys
+match the `resource` column, every written key is checked, and its measurement statistics match
+`outcomes`. The `resource` column is closed in both directions: a key nothing checks makes the spec
+unsatisfiable (`unbacked_resource_key_makes_the_spec_unsatisfiable`, `qubits_is_an_unbacked_key`),
+while `depth` is backed (`depth_is_a_backed_key`).
 -/
 
 set_option autoImplicit false

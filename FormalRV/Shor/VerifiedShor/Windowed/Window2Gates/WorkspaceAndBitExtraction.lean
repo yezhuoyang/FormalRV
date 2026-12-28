@@ -380,7 +380,7 @@ theorem toyWindow2Case3Gate_targetBit
           (Gate.applyNat (toyWindow2Case3Gate bits N a k flagIdx b0Idx b1Idx)
             (toyWindow2Case3Input acc b0Idx b1Idx true true))
         = (acc + tableValue a N 2 k 3) % N := by
-    simpa using! h_correct
+    simpa using h_correct
   -- Bound check for the converse.
   have h_acc'_lt_N : (acc + tableValue a N 2 k 3) % N < N := Nat.mod_lt _ hN_pos
   have h_acc'_lt : (acc + tableValue a N 2 k 3) % N < 2^bits :=

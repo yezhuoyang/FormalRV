@@ -5,15 +5,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Preparation.Coset
 /-!
 # Statements 1-4 of `ge2021Ideal`: the coherent prefix
 
-This module proves `top_prefix`: from `|0⟩` the two coset preparations, the exponent Hadamards and the
-program's own `X(ctrl)` give `Σ j, j', e  hadS(cm)²·hadS(n) |topU4 e j j'⟩`, where `pBase` holds
-`1 + j·N`, `wBase` holds `j'·N`, the exponent band holds `e` and the control is set. Each call enters
-only through its row's pair action and the gate through its own bit action; `topU4`,
+This module proves `top_prefix`: from `|0⟩` the two coset preparations, the exponent Hadamards and
+the program's own `X(ctrl)` give `Σ j, j', e  hadS(cm)²·hadS(n) |topU4 e j j'⟩`, where `pBase` holds
+`1 + j·N`, `wBase` holds `j'·N`, the exponent band holds `e` and the control is set. Each call
+enters only through its row's pair action and the gate through its own bit action; `topU4`,
 `GERunway.ixSet` and `topV4` are the prepared word, index set and state.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `ge2021Ideal`, statements 1-4: the coherent prefix
 
@@ -86,7 +85,8 @@ theorem top_prefix {dim bits cm N pb wb acc add xw n ctrl : Nat}
   have lt3 : ∀ x, u3 x < 2 ^ dim := fun x ↦ setRegN_lt (lt2 _) (by omega)
   have fix2 : ∀ j, prepZeroN bits wb acc add (u1 j) = u1 j := fun j ↦ by
     unfold prepZeroN
-    rw [setRegN_zero_self (fun S hS ↦ by rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN,
+    rw [setRegN_zero_self (fun S
+      hS ↦ by rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN,
       ite_eq_right (by omega), b1, ite_eq_right (by omega)]), setRegN_zero_self (fun S hS ↦ by
         rw [testBit_setRegN, ite_eq_right (by omega), b1, ite_eq_right (by omega)]),
       setRegN_zero_self (fun S hS ↦ by rw [b1, ite_eq_right (by omega)])]

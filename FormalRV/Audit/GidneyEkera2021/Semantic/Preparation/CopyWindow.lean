@@ -5,7 +5,8 @@ import FormalRV.Audit.SharedGadgets.Semantic.Preparation.CopyWindow
 /-!
 # CopyWindow
 
-Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Semantic.Preparation.CopyWindow`.
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.Preparation.CopyWindow`.
 -/
 
 set_option autoImplicit false
@@ -153,7 +154,8 @@ theorem ge_xorBitAt_value (F : Nat) (c : Ctx) (Xe Pe Ve : SExpr) (x p v : Nat)
   --   while `xorBitAtN` is written with `>>>` — `Nat.shiftRight_eq_div_pow` is the bridge.
   have hshr : SExpr.evalF geDefs (F+1) c' (SExpr.shr (.var "x") (SExpr.add (.var "p") (.lit 1)))
       = ((x >>> (p+1) : Nat) : ℂ) := by
-    rw [valN_shr _ _ _ _ _ x (p+1) (hx _) (evalF_add_nat _ _ _ _ _ p 1 (hp _) (evalF_lit_any _ _ _ _)),
+    rw [valN_shr _ _ _ _ _ x (p+1) (hx _)
+      (evalF_add_nat _ _ _ _ _ p 1 (hp _) (evalF_lit_any _ _ _ _)),
         Nat.shiftRight_eq_div_pow]
   show SExpr.evalF geDefs (F+1) c' _ = _
   exact evalF_add_nat _ _ _ _ _ (x % 2^p + 2^p * (Nat.xor (bitN x p) v))
@@ -267,7 +269,7 @@ theorem ge_copyWindow_value (f w yBase j addrBase : Nat) :
         intro fu
         have h := valN_sub geDefs fu c' (.var "n") (.lit 1) (N+1) 1 (vn fu)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using! h
+        simpa using h
       refine valN_iteCmp_eq geDefs (F + 2*N + 3) c' _ _ _ _ (N+1) 0
         (copyWindowN f w yBase j addrBase (N+1)) (vn _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)

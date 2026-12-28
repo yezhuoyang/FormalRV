@@ -5,10 +5,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.Composition.HoareUnloop2
 # `abUnreduce` source row from the parsed row of Gidney2025's inverse step
 
 This module proves the source row of `abUnreduce` of `AliceBob.prog` from the parsed row of
-`gUnloop2Step`, the step it calls on a window. Each trip acts on the mixed state of the loop through the
-step row on pairs of clean step labels (Gidney2025's `HoareUnloop2Coherent.step_on_clean`, at `n = cl`
-and the window's placement), carried by the retained marginal after forgetting the records of the
-earlier trips (`trips`). No callee body is read: the step enters through its `Block`
+`gUnloop2Step`, the step it calls on a window. Each trip acts on the mixed state of the loop through
+the step row on pairs of clean step labels (Gidney2025's `HoareUnloop2Coherent.step_on_clean`, at
+`n = cl` and the window's placement), carried by the retained marginal after forgetting the records
+of the earlier trips (`trips`). No callee body is read: the step enters through its `Block`
 (`HoareUnloop2StepCoherent.block`).
 
 The row's fields are those of Gidney2025's `gUnloop2` row, so the row is proved first on that row
@@ -21,12 +21,11 @@ It follows Gidney2025's `HoareUnloop2Source`, the same proof for `gUnloop2`, and
 labels, writers and wire lemmas. The trips differ in the step's geometry (`n = cl` at
 `dlogBase + 3*k` and record base `cb + k*(2*cl-1)`, against `n = cl+k` at `dlogBase`), in the label
 lemmas they use (`labU_is_step`, `labSOut_is_next` of `UnreduceCoherent`), and in the records they
-write: the first `(D-cl)*(2*cl-1)` of the band, the rest of which stays zero and is forgotten with it.
+write: the first `(D-cl)*(2*cl-1)` of the band, the rest of which stays zero and is forgotten with
+it.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Unreduce
 
@@ -57,7 +56,8 @@ open FormalRV.Audit.Gidney2025.ReadoutGraphSupport (Meets supported_of_satCells 
 /-! ### The trips, one at a time, through the step row on the mixed state -/
 
 /-- After `k` trips, forgetting the records the trips before `k` wrote, the state is the family at
-the `k`-fold step value. Each trip is the step row, at the window of that trip, on the mixed state. -/
+the `k`-fold step value. Each trip is the step row, at the window of that trip, on the mixed
+state. -/
 theorem trips (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb) (h : Layout dim D cl modulus dlogBase cb)
     {ι : Type} (S : Finset ι) (α : ι → ℂ) (z x0 : ι → Nat) (hz : ∀ i ∈ S, z i < 2 ^ dim) :

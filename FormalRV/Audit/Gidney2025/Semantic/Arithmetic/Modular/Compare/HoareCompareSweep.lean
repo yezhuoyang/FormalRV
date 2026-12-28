@@ -3,17 +3,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.Compare.HoareCompar
 /-!
 # The comparator's coherent pair channel and overflow phase
 
-This module proves the comparator's channel. `compareCommand` is the source's forward computation, carry
-phase and descending measured inverse; `compare_pair` is its full coherent pair channel; the forward gates
-reach the classical post-state (`prop_classical`, `forward_classical`) and the final carry is the adder's
-carry, also for arbitrary spectator wires (`final_carry_classical`, `carry_overflow`). The main result
-`compare_family` shows that an arbitrary coherent family acquires exactly the source's overflow phase
-(`comparisonPhase`), with a record mixture independent of both operands and the amplitudes.
+This module proves the comparator's channel. `compareCommand` is the source's forward computation,
+carry phase and descending measured inverse; `compare_pair` is its full coherent pair channel; the
+forward gates reach the classical post-state (`prop_classical`, `forward_classical`) and the final
+carry is the adder's carry, also for arbitrary spectator wires (`final_carry_classical`,
+`carry_overflow`). The main result `compare_family` shows that an arbitrary coherent family acquires
+exactly the source's overflow phase (`comparisonPhase`), with a record mixture independent of both
+operands and the amplitudes.
 -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.HoareCompareSweep
 
@@ -64,7 +64,7 @@ theorem forwardAt_value (off j : Nat) (f : Nat → Bool) (q : Nat) :
     Gate.applyNat (forwardAt off j) f (off + q) =
       Gate.applyNat (forwardGate j) (fun i ↦ f (off + i)) q := by
   rw [forwardAt_eq, FormalRV.Shor.ProgramAdapters.CircGateBridge.gateShift_eq_shiftGate]
-  simpa only [Nat.add_comm] using! FormalRV.Arithmetic.applyNat_shiftGate_at
+  simpa only [Nat.add_comm] using FormalRV.Arithmetic.applyNat_shiftGate_at
     off (forwardGate j) f q
 
 /-- The full coherent pair channel; the arithmetic carry is identified separately. -/
@@ -121,13 +121,13 @@ theorem final_carry_classical (n a b : Nat) (hn : 2 ≤ n) (ha : a < 2 ^ n) (hb 
   have hn2 : n - 2 + 2 = n := by omega
   have hloc := WindowLocal.ofGIn _ _ (forward_geometry (3 * n) (n - 2) (by omega)).2
   have he : ∀ q, q < 3 * (n - 2 + 2) → f q = adder_input_F n a b q := by
-    simpa only [hn2] using! FormalRV.Examples.MeasAdder.Spec.encoding_agrees_on_band
-      (n - 2) a b f (by simpa only [hn2] using! hread)
-        (by simpa only [hn2] using! htgt) (by simpa only [hn2] using! hcar)
+    simpa only [hn2] using FormalRV.Examples.MeasAdder.Spec.encoding_agrees_on_band
+      (n - 2) a b f (by simpa only [hn2] using hread)
+        (by simpa only [hn2] using htgt) (by simpa only [hn2] using hcar)
   unfold finalCarry
   rw [hloc.1 f (adder_input_F n a b) he _ (by omega), forward_classical n hn]
   have h := (Gidney.post_last_bit_invariant_holds n a b hn ha hb) (n - 1) (by omega)
-  simpa only [carry_idx, show n - 1 + 1 = n by omega] using! h.1
+  simpa only [carry_idx, show n - 1 + 1 = n by omega] using h.1
 
 theorem carry_overflow (n a b : Nat) (ha : a < 2 ^ n) (hb : b < 2 ^ n) :
     Adder.carry false n a.testBit b.testBit = decide (2 ^ n ≤ a + b) := by

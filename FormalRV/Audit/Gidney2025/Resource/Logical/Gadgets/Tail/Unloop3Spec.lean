@@ -13,7 +13,6 @@ at a coarse one).
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -133,7 +132,6 @@ theorem gCliffU3_lookup :
 
 /-! ### §30h The three `U3` lines, off the parse -/
 
-set_option maxHeartbeats 1000000 in
 theorem toffU3_evalF (dim w3 W3a W3b e md tv vA vC : Nat) (tanf tbar : Nat → Nat)
     (hWa : 2 ≤ W3a) :
     SExpr.evalF gDefs 64 (gCtxU3 dim w3 W3a W3b (e + 1) md tv vA vC tanf tbar)
@@ -176,7 +174,6 @@ theorem toffU3_evalF (dim w3 W3a W3b e md tv vA vC : Nat) (tanf tbar : Nat → N
           (by rw [evalF_var_any, hw])))]
   rw [toffVentN_two_mul, u3Total_toff_eq]
 
-set_option maxHeartbeats 1000000 in
 theorem measU3_evalF (dim w3 W3a W3b e md tv vA vC : Nat) (tanf tbar : Nat → Nat)
     (hWa : 2 ≤ W3a) :
     SExpr.evalF gDefs 64 (gCtxU3 dim w3 W3a W3b (e + 1) md tv vA vC tanf tbar)
@@ -227,7 +224,6 @@ theorem measU3_evalF (dim w3 W3a W3b e md tv vA vC : Nat) (tanf tbar : Nat → N
           (by rw [evalF_var_any, hw])))]
   rw [toffVentN_two_mul, u3Total_meas_eq]
 
-set_option maxHeartbeats 2000000 in
 /-- **One worker for both double Σs.**  `cliffU3`'s two sums differ only in the middle of the
     cube — `(u+2)*(2*WB)` for `HalfA`, `(u+2)*(2*WB) + WB` for `HalfB` — so the `u`-level and
     `k`-level plumbing is written once, and the difference enters as an `SExpr` `midE` together
@@ -323,7 +319,6 @@ theorem u3_double_sum_evalF (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat)
                 (hmid u k) (by rw [evalF_var_any, hk3])))
             hpow))
 
-set_option maxHeartbeats 4000000 in
 /-- **The Clifford line — two double Σs, each over a different block of cubes.**
 
 The two Σs differ only by `+ WB` inside the cube, and that is the entire content of the
@@ -375,7 +370,7 @@ theorem cliffU3_evalF (dim w3 W3a W3b e md tv vA vC : Nat) (tanf tbar : Nat → 
         = ((u : ℕ) : ℂ) := by simp [Ctx.withVar, Ctx.lookupVar]
     have hWB : ((c1.withVar "u" ((u : ℕ) : ℂ)).withVar "k" ((k : ℕ) : ℂ)).lookupVar "WB"
         = ((W3b : ℕ) : ℂ) := by rw [← hWB1]; simp [Ctx.withVar, Ctx.lookupVar]
-    simpa using!
+    simpa using
       evalF_mul_nat gDefs 62 _ _ _ (u + 2) (2 * W3b)
         (evalF_add_nat gDefs 62 _ _ _ u 2 (by rw [evalF_var_any, hu]) (evalF_lit_any _ _ _ _))
         (evalF_mul_nat gDefs 62 _ _ _ 2 W3b (evalF_lit_any _ _ _ _)
@@ -390,7 +385,7 @@ theorem cliffU3_evalF (dim w3 W3a W3b e md tv vA vC : Nat) (tanf tbar : Nat → 
     have hWB : ((c1.withVar "u" ((u : ℕ) : ℂ)).withVar "k" ((k : ℕ) : ℂ)).lookupVar "WB"
         = ((W3b : ℕ) : ℂ) := by rw [← hWB1]; simp [Ctx.withVar, Ctx.lookupVar]
     exact evalF_add_nat gDefs 62 _ _ _ ((u + 2) * (2 * W3b)) W3b
-      (by simpa using! hmidA u k) (by rw [evalF_var_any, hWB])
+      (by simpa using hmidA u k) (by rw [evalF_var_any, hWB])
   have hSA := u3_double_sum_evalF w3 W3a W3b e md tv tanf tbar c1 _ 0
     hw1 hWA1 hWB1 hell1 hmd1 ht1 hanf1 hbar1 hWa hmidA
   have hSB := u3_double_sum_evalF w3 W3a W3b e md tv tanf tbar c1 _ W3b
@@ -401,7 +396,7 @@ theorem cliffU3_evalF (dim w3 W3a W3b e md tv vA vC : Nat) (tanf tbar : Nat → 
       = ((cliffPPTotalN w3 + cliffPPTotalN w3 + 3 * (2 ^ w3 * 2 ^ w3) : ℕ) : ℂ) := by
     have hdiv : 2 * w3 / 2 = w3 := by omega
     have hsub2 : 2 * w3 - w3 = w3 := by omega
-    simpa only [hdiv, hsub2] using!
+    simpa only [hdiv, hsub2] using
       cliffVent_app_value 59 c1 _ (2 * w3)
         (evalF_mul_nat gDefs 62 c1 _ _ 2 w3 (evalF_lit_any _ _ _ _)
           (by rw [evalF_var_any, hw1]))

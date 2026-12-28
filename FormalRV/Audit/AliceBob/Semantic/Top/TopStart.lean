@@ -5,8 +5,8 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Top.TopChain3
 # First two statements of the top from the clean register
 
 This module proves `ab_start_inv`: after the exponent band of Hadamards and the call
-`abApproxModexp(top)`, consumed through its parsed row `Approx.abarow` at the uniform table `α1`, the
-state with the approximate modexp's records forgotten is Gidney2025's start invariant `StartInv`
+`abApproxModexp(top)`, consumed through its parsed row `Approx.abarow` at the uniform table `α1`,
+the state with the approximate modexp's records forgotten is Gidney2025's start invariant `StartInv`
 (`Composition/Top/TopChain3`). It follows Gidney2025's `start_inv` (`Composition/Top/TopStart`).
 
 The row's `assumes` and `ensures` are Gidney2025's families `famIn` and `famOut`. Their vectors and
@@ -17,8 +17,6 @@ row's own `requires` is used once, to instantiate the row at the uniform table.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Top
 
@@ -116,7 +114,7 @@ theorem ab_start_inv : StartInv T u C := by
   have hw := cA_values c u hu
   let cα : Ctx := OnePrimeFramed.ampC (cA c u) (α1 u)
   have hwα : ∀ s, cα.lookupVar s = (uA u s : ℂ) := fun s ↦ by
-    simpa [cα, OnePrimeFramed.ampC, Ctx.lookupVar] using! hw s
+    simpa [cα, OnePrimeFramed.ampC, Ctx.lookupVar] using hw s
   have hamp : ∀ n, cα.lookupAmp "α" n = α1 u n := OnePrimeFramed.ampC_lookup _ _
   have hokA : OnePrimeFramed.Subst.okP gDefs [] [] [] abarow.requires = true := by decide
   have hrα : SProp'.holds gDefs (aFuel F (uA u)) cα abarow.requires :=

@@ -5,12 +5,13 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Band-readout and Fourier-normalization algebra
 
-This module holds the shared band-readout and Fourier-normalization algebra: band projectors act on outer
-products through the left label (`bandProj_mul_outerOf`, `trace_outerOf_delta`), the band probability
-of a coherent sum keeps all interference between equal physical labels (`bandReadsProb_of_sum_outer`), the
-Gram sum groups into squared fibre amplitudes (`gram_eq_fibre_normSq`), and `sqrt2_half_pow_mul` combines
-the uniform-input and Fourier normalization factors. The readout proof `OutcomesOrbit` keeps its own names
-as wrappers around these lemmas. No new state, probability, or Fourier semantics are introduced.
+This module holds the shared band-readout and Fourier-normalization algebra: band projectors act on
+outer products through the left label (`bandProj_mul_outerOf`, `trace_outerOf_delta`), the band
+probability of a coherent sum keeps all interference between equal physical labels
+(`bandReadsProb_of_sum_outer`), the Gram sum groups into squared fibre amplitudes
+(`gram_eq_fibre_normSq`), and `sqrt2_half_pow_mul` combines the uniform-input and Fourier
+normalization factors. The readout proof `OutcomesOrbit` keeps its own names as wrappers around
+these lemmas. No new state, probability, or Fourier semantics are introduced.
 -/
 
 set_option autoImplicit false
@@ -143,7 +144,8 @@ theorem gram_eq_fibre_normSq {ι : Type} (S : Finset ι) (cf : ι → ℂ) (val 
       · intro w _ hw
         have hne : ¬ (val a = g w.val) := fun hc => hw (hinj w w0 (hc.symm.trans hw0.symm))
         rw [ite_eq_right hne, zero_mul]
-      · rw [ite_eq_left hw0.symm, ite_eq_left (show val b = g w0.val from by rw [← hab]; exact hw0.symm),
+      · rw [ite_eq_left hw0.symm,
+          ite_eq_left (show val b = g w0.val from by rw [← hab]; exact hw0.symm),
           one_mul]
     · -- the RHS is still an `ite`; `sum_eq_zero` cannot match it until `hab` collapses it,
       --   which is why the instance metavariable was stuck.

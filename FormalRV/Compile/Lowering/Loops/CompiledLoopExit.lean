@@ -4,9 +4,9 @@ import FormalRV.Compile.Lowering.Loops.LoopExitPosition
 /-!
 # Exit state of a compiled loop
 
-This module proves `correct`: constructed loop replay combines with its enclosing allocation state, the exact
-returned record family and production-style uncertainty barriers for escaping prepared ports. The caller does
-not supply iteration histories, return positions or post-loop lookup laws.
+This module proves `correct`: constructed loop replay combines with its enclosing allocation state,
+the exact returned record family and production-style uncertainty barriers for escaping prepared
+ports. The caller does not supply iteration histories, return positions or post-loop lookup laws.
 -/
 
 namespace FormalRV.Compile.CompiledLoopExit
@@ -78,13 +78,13 @@ theorem correct (cfg : Config) (env : Environment) (binder : String)
       ((invariants _ le_rfl).2 c member)
   · exact returned env binder targetLo targetHi (entry gadgets source imports position)
       result.after cursors (fun i hi ↦ (steps i hi).2) exports
-      (by simpa only [initial] using! tracked)
+      (by simpa only [initial] using tracked)
 
   · intro index patch acceptedLookup
     exact LoopPortReturn.lookup_summary (environment env binder (env.eval targetLo)) env
       targetLo targetHi (entry gadgets source imports position) result.after cursors
       (fun i hi ↦ (steps i hi).2) imports.bindings.ports
-      (by simpa only [initial] using! ports) index patch acceptedLookup
+      (by simpa only [initial] using ports) index patch acceptedLookup
 
 #verify_clean correct
 

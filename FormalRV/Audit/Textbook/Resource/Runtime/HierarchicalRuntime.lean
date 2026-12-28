@@ -25,7 +25,8 @@ namespace FormalRV.Audit.Textbook.HierarchicalRuntime
 open FormalRV.Resource.Runtime
 
 namespace GE
-export FormalRV.Audit.GidneyEkera2021.HierarchicalRuntime (qppmServices qecServices progBound qppmBound qecBound systemNs)
+export FormalRV.Audit.GidneyEkera2021.HierarchicalRuntime
+  (qppmServices qecServices progBound qppmBound qecBound systemNs)
 end GE
 
 runtime_services progServices from "FormalRV/Audit/Textbook/Resource/Runtime/Textbook.prog.services"
@@ -47,11 +48,12 @@ measurement 1 µs, reaction 10 µs, CCZ and T preparations 135 µs, Y preparatio
 T step 38 µs; a syndrome or readout round 1 µs, a decode 10 µs, a magic state 135 µs), with no
 limits: the comparison with GE2021 changes the algorithm and nothing else. -/
 theorem services_are_ge2021 :
-    qppmServices.tickNs = GE.qppmServices.tickNs ∧ qppmServices.services = GE.qppmServices.services ∧
-      qppmServices.factory = GE.qppmServices.factory ∧
+    qppmServices.tickNs = GE.qppmServices.tickNs ∧ qppmServices.services =
+    GE.qppmServices.services ∧ qppmServices.factory = GE.qppmServices.factory ∧
       qecServices.tickNs = GE.qecServices.tickNs ∧ qecServices.services = GE.qecServices.services ∧
       qecServices.factory = GE.qecServices.factory := by
-  refine ⟨?_, rfl, rfl, ?_, rfl, rfl⟩ <;> norm_num [qppmServices, qecServices, GE.qppmServices, GE.qecServices]
+  refine ⟨?_, rfl, rfl, ?_, rfl, rfl⟩ <;>
+    norm_num [qppmServices, qecServices, GE.qppmServices, GE.qecServices]
 
 /-- The System row: the listing's written program deadline on `register_tiles.machine`,
 validated by the VM in strict mode (`Resource/Reports/HierarchicalRuntime/Textbook.system.json`). -/

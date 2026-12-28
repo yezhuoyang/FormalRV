@@ -4,17 +4,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Calls.HoareLoo
 /-!
 # Strict reverse step: products, vents, releases, uncopies and sign cancellation
 
-This module covers statements 16-23 of the third loop's strict reverse step and its vent phases. It proves
-the products, vent loops and releases on a retained pair-sum marginal (`suffix_stage`), the uncopies
-(`uncopy_stage`), statements 3-23 as one marginal (`step_marginal`), and, under the two table laws, the
-cancellation of every table-dependent lookup readout sign with both vents applied (`step_vented`).
+This module covers statements 16-23 of the third loop's strict reverse step and its vent phases. It
+proves the products, vent loops and releases on a retained pair-sum marginal (`suffix_stage`), the
+uncopies (`uncopy_stage`), statements 3-23 as one marginal (`step_marginal`), and, under the two
+table laws, the cancellation of every table-dependent lookup readout sign with both vents applied
+(`step_vented`).
 -/
 
 open FormalRV.Audit.Gidney2025.HoareLoop3CopyContract (copyC)
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.ReadoutGraphSupport
 
@@ -41,11 +40,11 @@ theorem pair_of_two_family {dim : Nat} (L R : DensityMat dim →ₗ[ℂ] Density
     ∑ z : Bool, (LinearMap.proj z).smulRight (phi (lab z) • f_to_vec dim (pi (lab z)))
   have hp := linear_pair_of_pure_family L R input output (fun b ↦ by
     simpa only [input, output, LinearMap.sum_apply, LinearMap.smulRight_apply,
-      LinearMap.proj_apply, superOf_eq_ket, smul_smul] using! hfam b)
+      LinearMap.proj_apply, superOf_eq_ket, smul_smul] using hfam b)
     (Pi.single false 1) (Pi.single true 1)
   simpa [input, output, lab, Fintype.sum_bool, Pi.single_apply, outerOf,
     Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-    mul_comm] using! hp
+    mul_comm] using hp
 
 /-- The loop rule for cells that only multiply one basis pair by a phase. -/
 theorem range_phase_pair (dim : Nat) (cell : Nat → BaseCom dim) (kappa : Nat → ℂ) (n : Nat)
@@ -79,10 +78,12 @@ open scoped BigOperators ComplexOrder
 theorem vent_loop_pair (v : String → Nat) (h : Layout v) (tb : Nat → Nat) (rec base : Nat)
     (hc : v "cb" ≤ rec) (hr : rec + (v "ell" + 1) ≤ v "dim") (f g : Nat → Bool) :
     c_eval (phaseCom v tb rec base) (outerOf (v "dim") f g) =
-      FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa (phaseMask v tb base) (v "ppBase") (v "ppBase" + 2 ^ v "w3") rec
+      FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa (phaseMask v tb base) (v "ppBase")
+      (v "ppBase" + 2 ^ v "w3") rec
         (v "ell" + 1) (2 ^ v "w3") (2 ^ v "w3") f g • outerOf (v "dim") f g := by
   have hg := geo v h
-  exact FormalRV.Shor.ProgramAdapters.ParityGridPair.mpp_pair_any _ _ _ _ _ _ _ _ le_rfl (by omega) hr f g
+  exact FormalRV.Shor.ProgramAdapters.ParityGridPair.mpp_pair_any _ _ _ _ _ _ _ _ le_rfl
+    (by omega) hr f g
 
 /-- Both actual product calls on a pair, through their proved source rows. -/
 theorem products_pair (v : String → Nat) (h : Layout v) (f g : Nat → Bool)
@@ -131,9 +132,11 @@ theorem releases_pair (v : String → Nat) (h : Layout v) (f g : Nat → Bool)
 
 /-- The two phaseup grids' coefficients (statements 18-19) on a pair of product labels. -/
 noncomputable def ventPhase (v : String → Nat) (tb : Nat → Nat) (f g : Nat → Bool) : ℂ :=
-  FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa (phaseMask v tb (v "tOff" * 4096)) (v "ppBase") (v "ppBase" + 2 ^ v "w3")
+  FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa (phaseMask v tb (v "tOff" * 4096))
+    (v "ppBase") (v "ppBase" + 2 ^ v "w3")
       (release v + v "ell") (v "ell" + 1) (2 ^ v "w3") (2 ^ v "w3") f g *
-    FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa (phaseMask v tb ((v "tOff" + 2 ^ (2 * v "w3")) * 4096)) (v "ppBase")
+    FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa
+      (phaseMask v tb ((v "tOff" + 2 ^ (2 * v "w3")) * 4096)) (v "ppBase")
       (v "ppBase" + 2 ^ v "w3") (records v + 4 * v "ell" + 4) (v "ell" + 1) (2 ^ v "w3")
       (2 ^ v "w3") f g
 
@@ -179,8 +182,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -256,7 +257,7 @@ theorem productsLabel_band (v : String → Nat) (h : Layout v) (f : Nat → Bool
       intro j hj
       rw [ppAct_off (v "w3") (v "addrBase") (v "ppBase") h.w_pos hsL _ _
         (by rintro ⟨t, ht, he⟩; omega)]
-      simpa only [Nat.add_assoc] using! hz (2 ^ v "w3" + j) (by omega)
+      simpa only [Nat.add_assoc] using hz (2 ^ v "w3" + j) (by omega)
     have haddr : ∀ t < v "w3", ppAct (v "w3") (v "addrBase") (v "ppBase") f
         (v "addrBase" + v "w3" + t) =
           (bitWord (fun t ↦ f (v "addrBase" + v "w3" + t)) (v "w3")).testBit t := by
@@ -321,8 +322,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -383,8 +382,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -551,8 +548,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -725,8 +720,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -922,8 +915,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -1030,7 +1021,7 @@ theorem s15Label_words (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
       exact out2_off v h aenv (pick x) hp q hq hlo hpos
     refine ⟨bitWord_congr _ _ _ (fun k hk ↦ keep _ (by
         have := recMx1_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using! this) (Or.inl (by omega)) (fun j _ ↦ by omega)
+        simpa using this) (Or.inl (by omega)) (fun j _ ↦ by omega)
         (fun j _ ↦ by unfold rec2; omega)),
       bitWord_congr _ _ _ (fun k hk ↦ keep _ (by omega) (Or.inr (by omega))
         (fun j _ ↦ by omega) (fun j _ ↦ by unfold rec2; omega)), ?_⟩
@@ -1059,8 +1050,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -1086,7 +1075,7 @@ theorem bits_of_words (base n : Nat) (u u' : Nat → Bool)
     (hw : ewWord base n u = ewWord base n u') : ∀ b < n, u (base + b) = u' (base + b) := by
   intro b hb
   have := congrArg (fun z ↦ Nat.testBit z b) hw
-  simpa only [testBit_bitWord _ _ _ hb] using! this
+  simpa only [testBit_bitWord _ _ _ hb] using this
 
 /-- A statement-15 side of an admitted statement-14 side meets the suffix cells. -/
 theorem s15Label_suffix (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
@@ -1143,7 +1132,7 @@ theorem s15_vents (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (tb : Nat 
   rw [hv, r1f, r1g, wf.2.2, wg.2.2,
     tableSign_congr v _ (v "tOff") _ _ _ af, tableSign_congr v _ (v "tOff") _ _ _ ag,
     tableSign_congr v _ (v "tOff" + 2 ^ (2 * v "w3")) _ _ _ af,
-    tableSign_congr v _ (v "tOff" + 2 ^ (2 * v "w3")) _ _ _ ag] <;> rfl
+    tableSign_congr v _ (v "tOff" + 2 ^ (2 * v "w3")) _ _ _ ag]
 
 #verify_clean tableSign_congr
 #verify_clean bits_of_words
@@ -1154,8 +1143,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -1259,8 +1246,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -1418,9 +1403,9 @@ theorem step_vented :
       ring
     have hmf := flag_meets F c v h hv aenv ht S a lab table hpp hrec lookupRow subRow clean z hw
     have hvent := s15_vents v h aenv tb hA hB (Sum.inl (m2, z)) hmf.1 hmf.2
-    simp only [Sum.elim_inl, id_eq] at hvent
+    simp only [Sum.elim_inl] at hvent
     rw [hvent]
-    simp only [Sum.elim_inl, id_eq, mx2_sign v h aenv]
+    simp only [Sum.elim_inl, mx2_sign v h aenv]
     rw [tableSign_congr v _ _ _ _ _ (hadr z _ hmf.1),
       tableSign_congr v _ _ _ _ _ (hadr z _ hmf.2)]
     simp only [star_mul', hstar]
@@ -1449,7 +1434,7 @@ theorem step_vented :
     have h0 (i : Fin (2 ^ v "dim")) :
         tableSign v (arrAt aenv "Tanf") (v "tOff" + 2 ^ (2 * v "w3")) 0 (labelOf (v "dim") i) =
           1 := sign_zero _ _
-    simp only [Sum.elim_inr, id_eq, h0, star_one, mul_one, star_mul', hstar]
+    simp only [Sum.elim_inr, id_eq, h0, star_one, mul_one, hstar]
     set t1 := tableSign v (arrAt aenv "Tanf") (v "tOff") z.1.val (labelOf (v "dim") z.2.2.1)
     set t2 := tableSign v (arrAt aenv "Tanf") (v "tOff") z.1.val (labelOf (v "dim") z.2.2.2)
     set V := s15Vented v aenv table S a lab (Sum.inr z)

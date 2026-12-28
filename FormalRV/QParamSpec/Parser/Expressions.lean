@@ -246,15 +246,21 @@ where
     --   only when the author put spaces round it; `GE2021.prog` writes `numMults%2` and
     --   got "unparseable index expression".  `*` was already unspaced for the same reason.
     match splitTop s ["·", "*", " mod ", "%", "//", "/"] with
-    | some (l, "·", r)     => return .mul (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
+    | some (l, "·", r)     =>
+      return .mul (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
     -- `*` and `%` are the ASCII spellings the shipped files use (`program[q: 3*n]`,
     --   `(a * ainv) % N`).  This variant's table listed only `·` and ` mod `, so `3*n` came back
     --   as `unparseable index expression`.
-    | some (l, "*", r)     => return .mul (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
-    | some (l, "%", r)     => return .mod (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
-    | some (l, " mod ", r) => return .mod (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
-    | some (l, "//", r)    => return .div (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
-    | some (l, "/", r)     => return .div (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
+    | some (l, "*", r)     =>
+      return .mul (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
+    | some (l, "%", r)     =>
+      return .mod (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
+    | some (l, " mod ", r) =>
+      return .mod (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
+    | some (l, "//", r)    =>
+      return .div (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
+    | some (l, "/", r)     =>
+      return .div (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
     | _ => powLevel s
   powLevel (s : String) : ExpM GExpr := do
     match splitFirstTop s ["^"] with
@@ -331,7 +337,8 @@ where
         | [a, b] =>
             match splitTop b [":"] with
             | some (hi, _, st) =>
-                return .recBand (← addLevel a.trimAscii.copy) (← addLevel hi.trimAscii.copy) (← addLevel st.trimAscii.copy)
+                return .recBand (← addLevel a.trimAscii.copy) (← addLevel hi.trimAscii.copy)
+                  (← addLevel st.trimAscii.copy)
             | none =>
                 return .recBand (← addLevel a.trimAscii.copy) (← addLevel b.trimAscii.copy) (.lit 1)
         | _ => throw s!"a record band needs `lo, hi` between its brackets                         (`GRAMMAR.md` §6: `c[lo,hi)`, `c[lo,hi : s)`, `c[e]`): {s}"
@@ -470,7 +477,8 @@ where
                `GExpr` has no exact `//`.  Write the division explicitly: {s}"
     match splitCmp s with
     | some (l, op, r) =>
-        return .cmp op (← parseExprIn (some ctx) l.trimAscii.copy) (← parseExprIn (some ctx) r.trimAscii.copy)
+        return .cmp op (← parseExprIn (some ctx) l.trimAscii.copy)
+          (← parseExprIn (some ctx) r.trimAscii.copy)
     | none =>
         -- A parenthesised sub-proposition.  The bracket test is only reached when there is no
         -- top-level comparison, so `(a) < (b)` cannot be mis-stripped into `a) < (b`.
@@ -502,7 +510,8 @@ partial def dropRecBase : Circ → Circ
                                              | _ => c)
   | .cif c b     => .cif (match c with | .add (.var v) e => if v == recBaseVar then e else c
                                        | _ => c) (dropRecBase b)
-  | .cifPar x n c q b => .cifPar x n (match c with | .add (.var v) e => if v == recBaseVar then e else c
+  | .cifPar x n c q b => .cifPar x n
+    (match c with | .add (.var v) e => if v == recBaseVar then e else c
                                                    | _ => c) q (dropRecBase b)
   | .ctrl q b    => .ctrl q (dropRecBase b)
   | .embed o b   => .embed o (dropRecBase b)
@@ -527,9 +536,9 @@ def dropRecBaseE : GExpr → GExpr
     Lookup's recursion) — there it is allocation, not layout, and the program passes `0`.
 
     The bracket is not an array read.  `parseExpr` turns any `nm[i]` into `GExpr.idx nm i`, the
-    array-parameter form (`LookupLegacy.prog` uses a genuine one).  Parsing slots here, positionally,
-    rather than through `parseExpr` is what keeps the two apart: `c[k]` is a register address in
-    exactly two syntactic positions and an ordinary array read nowhere. -/
+    array-parameter form (`LookupLegacy.prog` uses a genuine one).  Parsing slots here,
+    positionally, rather than through `parseExpr` is what keeps the two apart: `c[k]` is a register
+    address in exactly two syntactic positions and an ordinary array read nowhere. -/
 def parseSlot (s : String) : Except String GExpr := do
   let t := s.trimAscii.copy
   if !(t.startsWith "c[" && t.endsWith "]") then
@@ -570,14 +579,16 @@ partial def parsePred (s : String) : Except String (GPred × Bool) := do
     | body =>
       let inner := if body.startsWith "(" && body.endsWith ")" then drpR (drp body 1) 1 else body
       match inner.splitOn ">>" with
-      | [e, k] => return (.testBit (← parseExpr e.trimAscii.copy) (← parseExpr k.trimAscii.copy), false)
+      | [e, k] => return (.testBit (← parseExpr e.trimAscii.copy) (← parseExpr k.trimAscii.copy),
+        false)
       | _ => throw s!"a bit test is `(e >> k) % 2 = 1`; got `{s}`"
   if s.endsWith "% 2 = 0" then
     match (drpR s 7).trimAscii.copy with
     | body =>
       let inner := if body.startsWith "(" && body.endsWith ")" then drpR (drp body 1) 1 else body
       match inner.splitOn ">>" with
-      | [e, k] => return (.testBit (← parseExpr e.trimAscii.copy) (← parseExpr k.trimAscii.copy), true)
+      | [e, k] => return (.testBit (← parseExpr e.trimAscii.copy) (← parseExpr k.trimAscii.copy),
+        true)
       | _ => throw s!"a bit test is `(e >> k) % 2 = 0`; got `{s}`"
   if s.endsWith "!= 0" then return (.nonzero (← parseExpr ((drpR s 4))), false)
   if s.endsWith "= 0"  then return (.isZero  (← parseExpr ((drpR s 3))), false)

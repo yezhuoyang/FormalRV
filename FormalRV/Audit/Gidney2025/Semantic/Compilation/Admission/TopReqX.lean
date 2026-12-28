@@ -10,8 +10,6 @@ parsed `requires`, read here the way `top_num` reads its own.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.Compilation.Admission
 
@@ -50,7 +48,8 @@ theorem top_numX (FL : Nat) (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookup
     addrPP4 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "addrBase") (VC "w4"))
       (VC "ppBase") (H 42)
     ppTop3 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "ppBase")
-      (valN_pow _ _ _ _ _ _ _ (L 2) (evalF_mul_nat _ _ _ _ _ _ _ (L 2) (VC "w3")))) (VC "top") (H 44)
+      (valN_pow _ _ _ _ _ _ _ (L 2) (evalF_mul_nat _ _ _ _ _ _ _ (L 2) (VC "w3"))))
+      (VC "top") (H 44)
     ppTop4 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "ppBase")
       (valN_pow _ _ _ _ _ _ _ (L 2) (VC "w4"))) (VC "top") (H 45)
     resAddr4 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "resBase")

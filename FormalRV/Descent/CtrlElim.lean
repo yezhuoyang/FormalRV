@@ -5,14 +5,15 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Control elimination for `Circ` through one reused ancilla
 
-This module turns `ctrl c body` into a control-free `Circ` program so that `Circ.rots?` and `Circ.toPPM?`
-apply to it. A controlled Toffoli is mediated by one ancilla that is uncomputed inside its own three-gate
-block (`ctrlAnc1`, `applyNat_ctrlAnc1`), so a single scratch wire serves a whole body, loops included.
-`Circ.ctrlOne` eliminates one control layer by rules on the AST (`R_CtrlX` through `R_CtrlForRangeDown`),
-and the whole-program pass `Circ.elimCtrl` is proved correct by `elimCtrl_applyNat`: on every state whose
-scratch wire starts clean it acts as the source and restores the ancilla. `qpe_elim_applyNat` checks the
-pass on a concrete QPE skeleton, and refusal lemmas such as `ctrlOne_embed_eq_none` and
-`elimCtrl_embed_eq_none` record the constructors the pass refuses.
+This module turns `ctrl c body` into a control-free `Circ` program so that `Circ.rots?` and
+`Circ.toPPM?` apply to it. A controlled Toffoli is mediated by one ancilla that is uncomputed inside
+its own three-gate block (`ctrlAnc1`, `applyNat_ctrlAnc1`), so a single scratch wire serves a whole
+body, loops included. `Circ.ctrlOne` eliminates one control layer by rules on the AST (`R_CtrlX`
+through `R_CtrlForRangeDown`), and the whole-program pass `Circ.elimCtrl` is proved correct by
+`elimCtrl_applyNat`: on every state whose scratch wire starts clean it acts as the source and
+restores the ancilla. `qpe_elim_applyNat` checks the pass on a concrete QPE skeleton, and refusal
+lemmas such as `ctrlOne_embed_eq_none` and `elimCtrl_embed_eq_none` record the constructors the pass
+refuses.
 
 `Circ.rots?` returns `none` on every `ctrl`, and `Gate.ctrlBy` has no image for a `CCX` because the
 `Gate` IR has no three-control gate, so a `ctrl` over a Toffoli lowers through neither route
@@ -20,32 +21,34 @@ without this pass.
 
 ## Ancilla discipline
 
-`ctrlAnc` (`PPMCompile`) controls each Toffoli through a fresh ancilla and threads a counter, which a
-`forRange` cannot express as a static `GExpr`. Here the ancilla is uncomputed inside the same block,
+`ctrlAnc` (`PPMCompile`) controls each Toffoli through a fresh ancilla and threads a counter, which
+a `forRange` cannot express as a static `GExpr`. Here the ancilla is uncomputed inside the same
+block,
 
     ctrl c (CCX a b t)  =  CCX c a anc ; CCX anc b t ; CCX c a anc
 
 so it is 0 again before the next Toffoli and one ancilla serves the whole body for any trip count.
-The cost is one ancilla per control-nesting depth, not per Toffoli, and the ancilla is a plain `GExpr`
-parameter of `Circ.ctrlOne`. The gate-level facts `avoids`, `applyNat_avoids` and `applyNat_above`
-and the bridge `applyNat_eq_toGate` are reused, so no loop-fold argument is repeated.
+The cost is one ancilla per control-nesting depth, not per Toffoli, and the ancilla is a plain
+`GExpr` parameter of `Circ.ctrlOne`. The gate-level facts `avoids`, `applyNat_avoids` and
+`applyNat_above` and the bridge `applyNat_eq_toGate` are reused, so no loop-fold argument is
+repeated.
 
 ## §0. Why `embed` is refused
 
-`Circ.applyNat env (.embed o b)` runs `b` on the shifted state `fun j => f (j + d)`. A control wire `c`
-outside the embedded window has relative index `c - d`, and ℕ subtraction truncates, so every control
-below the window would alias onto wire 0 of the body. No local rewrite is correct: embeds have to be
-pushed down to the leaves first, and `ctrlOne` returns `none` on an `embed` (`ctrlOne_embed_eq_none`,
-§8).
+`Circ.applyNat env (.embed o b)` runs `b` on the shifted state `fun j => f (j + d)`. A control wire
+`c` outside the embedded window has relative index `c - d`, and ℕ subtraction truncates, so every
+control below the window would alias onto wire 0 of the body. No local rewrite is correct: embeds
+have to be pushed down to the leaves first, and `ctrlOne` returns `none` on an `embed`
+(`ctrlOne_embed_eq_none`, §8).
 
 ## Layout
 
 §1 `ctrlAnc1` and `applyNat_ctrlAnc1`; §2 `Circ.ctrlOne`, one control layer as rules on the AST; §3
-one named lemma per translation rule, each with a local obligation (`R_CtrlSeq` assumes its two parts
-are already correctly controlled), assembled per constructor in `ctrlOne_toGate`; §4 `ctrlOne_applyNat`;
-§5 the frame lemma `applyNat_above_toGate`; §6 the whole-program pass `Circ.elimCtrl`; §7 its
-correctness rule by rule; §8 the refusals; §9 the axiom gates. Numeric `#guard`s precede the proofs in
-§1, §2 and §6.
+one named lemma per translation rule, each with a local obligation (`R_CtrlSeq` assumes its two
+parts are already correctly controlled), assembled per constructor in `ctrlOne_toGate`; §4
+`ctrlOne_applyNat`; §5 the frame lemma `applyNat_above_toGate`; §6 the whole-program pass
+`Circ.elimCtrl`; §7 its correctness rule by rule; §8 the refusals; §9 the axiom gates. Numeric
+`#guard`s precede the proofs in §1, §2 and §6.
 -/
 
 namespace FormalRV.Descent.CtrlElim
@@ -134,7 +137,7 @@ theorem applyNat_ctrlAnc1 (c anc : Nat) : ∀ (g : Gate) (f : Nat → Bool),
       have h2 : x ≠ anc := by omega
       have h3 : y ≠ anc := by omega
       have h4 : c ≠ anc := by omega
-      have hct : t ≠ c := by simpa [avoids] using! hav
+      have hct : t ≠ c := by simpa [avoids] using hav
       have hct' : c ≠ t := fun h => hct h.symm
       have hxt : x ≠ t := by simp [opsOK] at hops; tauto
       funext i
@@ -157,7 +160,7 @@ theorem applyNat_ctrlAnc1 (c anc : Nat) : ∀ (g : Gate) (f : Nat → Bool),
       have hanc' : (if f c then Gate.applyNat g f else f) anc = false := by
         by_cases hfc : f c
         · simp only [hfc, ite_true]; rw [applyNat_above g f anc hw.1]; exact hanc
-        · simpa [hfc] using! hanc
+        · simpa [hfc] using hanc
       rw [ihh _ hc hw.2 hav.2 hops.2 hanc', hfc']
       by_cases hfc : f c
       · simp [hfc]
@@ -681,7 +684,8 @@ theorem ctrlOne_applyNat (anc cw : GExpr) (b p : Circ)
       ctrlOne_toGate anc cw b p h env hIc hIa,
       applyNat_ctrlAnc1 (cw.eval env) (anc.eval env) (Circ.toGate env b) f hlt hw hav hops hanc]
   show _ = if f (cw.eval env) then Circ.applyNat env b f else f
-  rw [congrFun (FormalRV.Shor.ProgramAdapters.CircGateBridge.applyNat_eq_toGate b hbd hcf hctf env) f]
+  rw [congrFun (FormalRV.Shor.ProgramAdapters.CircGateBridge.applyNat_eq_toGate b hbd hcf hctf env)
+    f]
 
 /-- The same statement with the control spelled out, which is the form a caller wants:
 the compiled program acts as the body when the control is set and as the identity when it is
@@ -1010,19 +1014,21 @@ theorem elimCtrl_ctrlFree (sup : Nat → GExpr) :
       intro d p h
       by_cases hb : b.ctrlFree = true
       · rw [show Circ.elimCtrl sup d (.cifPar v n c q b)
-              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl, ite_eq_left hb] at h
+              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl,
+              ite_eq_left hb] at h
         cases Option.some.inj h; exact hb
       · rw [show Circ.elimCtrl sup d (.cifPar v n c q b)
-              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl, ite_eq_right hb] at h
+              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl,
+              ite_eq_right hb] at h
         exact absurd h (by simp)
   | embed o b _ =>
       intro d p h
       by_cases hb : b.ctrlFree = true
-      · rw [show Circ.elimCtrl sup d (.embed o b) = (if b.ctrlFree then some (Circ.embed o b) else none)
-              from rfl, ite_eq_left hb] at h
+      · rw [show Circ.elimCtrl sup d (.embed o b) =
+          (if b.ctrlFree then some (Circ.embed o b) else none) from rfl, ite_eq_left hb] at h
         cases Option.some.inj h; exact hb
-      · rw [show Circ.elimCtrl sup d (.embed o b) = (if b.ctrlFree then some (Circ.embed o b) else none)
-              from rfl, ite_eq_right hb] at h
+      · rw [show Circ.elimCtrl sup d (.embed o b) =
+          (if b.ctrlFree then some (Circ.embed o b) else none) from rfl, ite_eq_right hb] at h
         exact absurd h (by simp)
   | ctrl cw b ih =>
       intro d p h
@@ -1317,10 +1323,12 @@ theorem elimCtrl_applyNat (sup : Nat → GExpr) (anc : Nat) :
       intro p h env _
       by_cases hb : b.ctrlFree = true
       · rw [show Circ.elimCtrl sup 0 (.cifPar v n c q b)
-              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl, ite_eq_left hb] at h
+              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl,
+              ite_eq_left hb] at h
         cases Option.some.inj h; exact R_Leaf anc env _
       · rw [show Circ.elimCtrl sup 0 (.cifPar v n c q b)
-              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl, ite_eq_right hb] at h
+              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl,
+              ite_eq_right hb] at h
         exact absurd h (by simp)
   | embed o b _ =>
       intro p h env _

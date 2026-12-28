@@ -4,11 +4,11 @@ import FormalRV.Compile.Lowering.RecordCompiler.Call.CallBodyReturn
 /-!
 # Caller state after an accepted callee body
 
-This module constructs the caller state after an accepted callee body (`core`, `returned`): it has local
-symbolic resource counters, origin-tagged ports, a full reservation envelope and the returned recursive record
-summary. `windows`, `boundary`, `floors`, `ports`, `ready` and `histories` prove these components, and
-`generate` with `Checked.certifies` packages them as a checked return. The environment-indexed body adapter
-remains explicit.
+This module constructs the caller state after an accepted callee body (`core`, `returned`): it has
+local symbolic resource counters, origin-tagged ports, a full reservation envelope and the returned
+recursive record summary. `windows`, `boundary`, `floors`, `ports`, `ready` and `histories` prove
+these components, and `generate` with `Checked.certifies` packages them as a checked return. The
+environment-indexed body adapter remains explicit.
 -/
 
 namespace FormalRV.Compile.CallBodyStateReturn
@@ -103,7 +103,7 @@ theorem ports (r : Result cfg offset above depth serial env before gadgets decls
     (frozen env (bases cfg offset before)).logical above depth above family
     before.position.bindings r.output.after.core.position.bindings input output fresh localPorts
   · rfl
-  · simpa only [CallBodyReturn.bound] using! valid
+  · simpa only [CallBodyReturn.bound] using valid
 
 theorem ready (r : Result cfg offset above depth serial env before gadgets decls name args)
     (fresh : above < depth)

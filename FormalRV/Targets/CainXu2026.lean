@@ -14,9 +14,10 @@ import FormalRV.Audit.CainXu2026.Resource.Runtime.HierarchicalRuntime
 
 The Cain-Xu 2026 paper audit: the modules of `FormalRV/Audit/CainXu2026`.
 
-It also builds the compilation and validation modules that the paper's Compilation README lists as checked guarantees
-(`EndToEnd` through `PrintedSpec`, `SpecText`, `ArtifactMeetsSpecCT`) and its paper point, which no other aggregator
-imports.
+It also builds the compilation and validation modules that the paper's Compilation README lists as
+checked guarantees (`EndToEnd` through `PrintedSpec`, `SpecText`, `ArtifactMeetsSpecCT`) and its
+paper point, which no other aggregator imports.
 
-Build it with `lake build FormalRV.Targets.CainXu2026`. It is part of `FormalRV.Targets.All`, not of the default target.
+Build it with `lake build FormalRV.Targets.CainXu2026`. It is part of `FormalRV.Targets.All`, not of
+the default target.
 -/

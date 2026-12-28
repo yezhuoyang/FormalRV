@@ -6,19 +6,20 @@ import FormalRV.Arithmetic.Corpus.CorpusArithGidney
 /-!
 # Parametric resource columns of the `gidney.prog` cascades
 
-This module discharges `specCostOK` for seven rows of `FormalRV/Arithmetic/RippleCarryAdder/gidney.prog`
-(`gidLast`, `gidLastRev`, `gidForwardProp`, `gidForwardFull`, `gidPropRevPatched`,
-`gidForwardFullRevPatched` and `gidAdder`), bound through this file's own `prog_env gbG`, at an
-abstract width written `m+1` or `m+2` as each row's `requires` demands (`glast_cost`, `gfp_cost`,
-`gadder_cost`, `gadder_specCostOK`, ...). Their Clifford counts grow with `n`, so the costs use the
-existing loop rules: `cost_unrollAsc_head_rest` for an ascending loop with a distinct head cell,
-`cost_unrollAsc_const` for a constant cell, and `ExE.unrollDown_eq_unrollAsc_rev` to reflect a
-descending loop into an ascending one, with `evalF_lin` and `evalF_lin_sub` evaluating the declared
-`a * n` and `a * n - b` entries. Every declared toffoli, t and clifford number agrees with the priced
-parse, concrete-width `example`s check the closed forms, and `glast_cost_at_zero_is_one_less` shows
-that the `if i ≠ 0` guard drops a CX at `i = 0`. The `ops` and `qubits` keys stay unproved because
-`specCostOK` does not constrain them, and `gidFinalCxCascade` is priced here (`gfc_cost`) only as a
-part of `gidAdder`; its own row is in `CorpusArithGidney`.
+This module discharges `specCostOK` for seven rows of
+`FormalRV/Arithmetic/RippleCarryAdder/gidney.prog` (`gidLast`, `gidLastRev`, `gidForwardProp`,
+`gidForwardFull`, `gidPropRevPatched`, `gidForwardFullRevPatched` and `gidAdder`), bound through
+this file's own `prog_env gbG`, at an abstract width written `m+1` or `m+2` as each row's `requires`
+demands (`glast_cost`, `gfp_cost`, `gadder_cost`, `gadder_specCostOK`, ...). Their Clifford counts
+grow with `n`, so the costs use the existing loop rules: `cost_unrollAsc_head_rest` for an ascending
+loop with a distinct head cell, `cost_unrollAsc_const` for a constant cell, and
+`ExE.unrollDown_eq_unrollAsc_rev` to reflect a descending loop into an ascending one, with
+`evalF_lin` and `evalF_lin_sub` evaluating the declared `a * n` and `a * n - b` entries. Every
+declared toffoli, t and clifford number agrees with the priced parse, concrete-width `example`s
+check the closed forms, and `glast_cost_at_zero_is_one_less` shows that the `if i ≠ 0` guard drops a
+CX at `i = 0`. The `ops` and `qubits` keys stay unproved because `specCostOK` does not constrain
+them, and `gidFinalCxCascade` is priced here (`gfc_cost`) only as a part of `gidAdder`; its own row
+is in `CorpusArithGidney`.
 
 The width shape follows each row's `requires`: `m+1` for `gidForwardProp` and `gidPropRevPatched`
 (`requires 0 < n`), `m+2` for `gidForwardFull`, `gidForwardFullRevPatched` and `gidAdder`
@@ -26,8 +27,8 @@ The width shape follows each row's `requires`: `m+1` for `gidForwardProp` and `g
 the subtraction mismatch: a declared `3*n - 1` is true subtraction over ℂ while `Cost.cliff` is ℕ,
 and at `n = m+1` the ℕ side is already `3*m+2`, so no `Nat.cast_sub` side condition arises. No new
 loop induction is written: the descending cascade is reflected, its `j = 0` cell is peeled with
-`unrollAsc_succ`, and `unrollAsc_congr` re-indexes the remaining cells as `(m-1-k)+1`, never zero, so
-the constant rule applies (§7). §11 lists what the file does not close.
+`unrollAsc_succ`, and `unrollAsc_congr` re-indexes the remaining cells as `(m-1-k)+1`, never zero,
+so the constant rule applies (§7). §11 lists what the file does not close.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -190,26 +191,26 @@ each is `rfl` because `elabAt` decides the guard at elaboration time — cell `0
 variant, cell `k+1` the `Interior` one. -/
 
 theorem gbPropCell_head (F : Nat) (env : List (String × Nat)) :
-    (FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+0) :: env) CorpusArithGidney.fpBody).costN? 0 env []
-      = some { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := rfl
+    (FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+0) :: env) CorpusArithGidney.fpBody).costN?
+    0 env [] = some { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := rfl
 
 theorem gbPropCell_rest (F k : Nat) (env : List (String × Nat)) :
-    (FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+(k+1)) :: env) CorpusArithGidney.fpBody).costN? 0 env []
-      = some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
+    (FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+(k+1)) :: env) CorpusArithGidney.fpBody).costN?
+    0 env [] = some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
 
 theorem gbRevPCell_zero (F : Nat) (env : List (String × Nat)) :
-    (FormalRV.QParam.elabAt gbG [] (F+8) (("j", 0) :: env) CorpusArithGidney.fprBody).costN? 0 env []
-      = some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
+    (FormalRV.QParam.elabAt gbG [] (F+8) (("j", 0) :: env) CorpusArithGidney.fprBody).costN?
+    0 env [] = some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
 
 theorem gbRevPCell_succ (F k : Nat) (env : List (String × Nat)) :
-    (FormalRV.QParam.elabAt gbG [] (F+8) (("j", k+1) :: env) CorpusArithGidney.fprBody).costN? 0 env []
-      = some { t := 7, toff := 1, cliff := 4, rot := 0, meas := 0 } := rfl
+    (FormalRV.QParam.elabAt gbG [] (F+8) (("j", k+1) :: env) CorpusArithGidney.fprBody).costN?
+    0 env [] = some { t := 7, toff := 1, cliff := 4, rot := 0, meas := 0 } := rfl
 
 
 /-! ## §5 `gidForwardProp` — the ascending cascade whose head cell differs
 
-One rule: `FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest`, which is `Core.Ledger.unrollAsc_head_rest` at the
-`Cost` carrier.  Nothing is inducted here. -/
+One rule: `FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest`, which is
+`Core.Ledger.unrollAsc_head_rest` at the `Cost` carrier.  Nothing is inducted here. -/
 
 theorem gfp_resource_is_the_parse :
     rFwdProp.resource
@@ -229,8 +230,8 @@ theorem gfp_cost (m F : Nat) (env : List (String × Nat)) :
         (Circ.call "gidForwardProp" [GExpr.lit (m+1)] MapExpr.idM))
       = some { t := 7*(m+1), toff := m+1, cliff := 3*m+2, rot := 0, meas := 0 } := by
   show (FormalRV.QParam.unrollAsc
-          (fun k => FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+k) :: env) CorpusArithGidney.fpBody)
-          (m+1)).costN? 0 env [] = _
+          (fun k => FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+k) :: env)
+          CorpusArithGidney.fpBody) (m+1)).costN? 0 env [] = _
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest env [] 0
     { t := 7, toff := 1, cliff := 2 } { t := 7, toff := 1, cliff := 3 } ?_ ?_ m) ?_
   · exact gbPropCell_head F env
@@ -392,13 +393,14 @@ theorem gprp_cost (m F : Nat) (env : List (String × Nat)) :
   -- and re-index the prefix: below the trip count `m - k` is `(m-1-k)+1`, never zero, so the
   --   Constant rule's `∀ k` hypothesis becomes satisfiable.  A congruence, not an induction.
   have hcongr : FormalRV.QParam.unrollAsc
-        (fun k => FormalRV.QParam.elabAt gbG [] (F+8) (("j", m - k) :: env) CorpusArithGidney.fprBody) m
+        (fun k => FormalRV.QParam.elabAt gbG [] (F+8) (("j", m - k) :: env)
+        CorpusArithGidney.fprBody) m
       = FormalRV.QParam.unrollAsc
         (fun k => FormalRV.QParam.elabAt gbG [] (F+8)
           (("j", (m - 1 - k) + 1) :: env) CorpusArithGidney.fprBody) m :=
     FormalRV.QParam.unrollAsc_congr m (fun k hk =>
-      congrArg (fun z => FormalRV.QParam.elabAt gbG [] (F+8) (("j", z) :: env) CorpusArithGidney.fprBody)
-        (by omega : m - k = (m - 1 - k) + 1))
+      congrArg (fun z => FormalRV.QParam.elabAt gbG [] (F+8) (("j", z) :: env)
+        CorpusArithGidney.fprBody) (by omega : m - k = (m - 1 - k) + 1))
   rw [hcongr]
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0
@@ -536,9 +538,10 @@ theorem gfc_cost (N F : Nat) (env : List (String × Nat)) :
         (Circ.call "gidFinalCxCascade" [GExpr.lit N] MapExpr.idM))
       = some { t := 0, toff := 0, cliff := N, rot := 0, meas := 0 } := by
   show (FormalRV.QParam.unrollAsc
-          (fun k => FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+k) :: env) CorpusArithGidney.fcBody)
-          N).costN? 0 env [] = _
-  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0 { cliff := 1 } (fun _ => rfl) N]
+          (fun k => FormalRV.QParam.elabAt gbG [] (F+6) (("i", 0+k) :: env)
+          CorpusArithGidney.fcBody) N).costN? 0 env [] = _
+  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0 { cliff := 1 }
+    (fun _ => rfl) N]
   simp
 
 theorem gadder_resource_is_the_parse :

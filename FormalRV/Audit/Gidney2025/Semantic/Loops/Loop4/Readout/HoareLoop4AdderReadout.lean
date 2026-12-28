@@ -6,17 +6,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBack.HoareModAdd
 /-!
 # Arithmetic and readout lowering, contexts and geometry of the fourth step
 
-This module gives the fourth step's actual arithmetic/readout lowering, source contexts and input geometry.
-`statement`, `subArgs` and `readArgs` are the parsed calls, `Layout` and `layout` their geometry and `lower`
-the lowering; `addback_layout`, `addback_input` and `fixup_lower` place and lower the inlined add-back, and
-`source_lookup_bounds` shows that a member of the bounded family and the source lookup both fit the
-accumulator. It contains no proof that uses callee-body locality, and none of the claims that depended on such
-proofs; it does not prove the whole-parent composition.
+This module gives the fourth step's actual arithmetic/readout lowering, source contexts and input
+geometry. `statement`, `subArgs` and `readArgs` are the parsed calls, `Layout` and `layout` their
+geometry and `lower` the lowering; `addback_layout`, `addback_input` and `fixup_lower` place and
+lower the inlined add-back, and `source_lookup_bounds` shows that a member of the bounded family and
+the source lookup both fit the accumulator. It contains no proof that uses callee-body locality, and
+none of the claims that depended on such proofs; it does not prove the whole-parent composition.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4AdderReadout
 
@@ -194,7 +192,7 @@ theorem addback_input (v : String → Nat) (h : StepGuard v) (b : Nat) :
       rcases List.mem_append.mp hp with hp | hp
       · obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells _ _ _).mp hp
         exact List.mem_map.mpr ⟨k, List.mem_range.mpr (by omega), rfl⟩
-      · have he : p = (nextBase v + v "f", false) := by simpa using! hp
+      · have he : p = (nextBase v + v "f", false) := by simpa using hp
         subst p
         exact List.mem_map.mpr ⟨v "f", List.mem_range.mpr (by omega), rfl⟩
 

@@ -13,8 +13,6 @@ namespace FormalRV.CompilerArtifactTests.GuardedOverwriteModel
 open FormalRV.QParamPPM FormalRV.Compile
 open PreparationExecution ObservedPreparationExecution
 
-set_option maxRecDepth 10000
-set_option maxHeartbeats 2000000
 set_option Elab.async false
 
 abbrev Density := Matrix (Fin 4) (Fin 4) ℂ
@@ -39,7 +37,8 @@ noncomputable def observations (addressing : ExecutionMatch.Addressing) : Kraus 
 
 theorem initial_observation : observations c0.addressing = PreparationRebindControls.obsFirst := rfl
 theorem first_observation : observations c1.addressing = PreparationRebindControls.obsFirst := rfl
-theorem measured_observation : observations c2.addressing = PreparationRebindControls.obsFirst := rfl
+theorem measured_observation : observations c2.addressing = PreparationRebindControls.obsFirst :=
+  rfl
 theorem final_observation (taken : Bool) : observations (finalCursor taken).addressing =
     if taken then PreparationRebindControls.obsSecond else PreparationRebindControls.obsFirst := by
   cases taken <;> rfl
@@ -88,7 +87,8 @@ noncomputable def tracked (action : TargetExecution.Action) (state : State) : Li
     ⟨nextCursor action state.cursor, physical⟩
 
 theorem tracked_erases (action : TargetExecution.Action) (state : State) :
-    (tracked action state).map GuardedObservation.State.physical = physicalLeaf action state.physical := by
+    (tracked action state).map GuardedObservation.State.physical =
+    physicalLeaf action state.physical := by
   simp [tracked, List.map_map, Function.comp_def]
 
 theorem next_first : nextCursor (.preparation .tState "LogicalAncilla" (0, 1)) c0 = c1 := rfl
@@ -107,10 +107,10 @@ theorem observations_trace (addressing : ExecutionMatch.Addressing) :
   · exact PreparationPhysicalControls.obsSecond_trace
   · exact PreparationPhysicalControls.obsFirst_trace
 
-noncomputable def first_layout : PreparationDeliveryLayout.Certificate code 2 place inventory
+theorem first_layout : PreparationDeliveryLayout.Certificate code 2 place inventory
     .tState "LogicalAncilla" (0, 1) (services .tState "LogicalAncilla" (0, 1))
       PreparationDeliveryControls.surfaceEncoder := PreparationDeliveryControls.first
-noncomputable def overwrite_layout : PreparationDeliveryLayout.Certificate code 2 place inventory
+theorem overwrite_layout : PreparationDeliveryLayout.Certificate code 2 place inventory
     .yState "LogicalAncilla" (1, 2) (services .yState "LogicalAncilla" (1, 2))
       PreparationDeliveryControls.surfaceEncoder := PreparationDeliveryControls.second
 

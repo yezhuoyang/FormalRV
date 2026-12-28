@@ -10,41 +10,46 @@ import FormalRV.Verifier.ProofGate
 This module relates the inverse-QFT definitions of `FormalRV/QFT/IQFTDefinitions.lean`
 (`bit_reversal_swaps`, `inverse_qft_phase_ladder` and `real_QFTinv_layer`) to the rotation IR's
 LSB-convention matrices. `bit_reversal_swaps_eq_revPerm` proves that the SWAP cascade evaluates to
-`revPerm`, `inverse_qft_phase_ladder_dictionary` and `countdown_dictionary` relate the ladder and the
-countdown to the matrix expressions `ladderFoldLSB` and `countdownLSB`, and
+`revPerm`, `inverse_qft_phase_ladder_dictionary` and `countdown_dictionary` relate the ladder and
+the countdown to the matrix expressions `ladderFoldLSB` and `countdownLSB`, and
 `real_QFTinv_layer_dictionary` gives
-`uc_eval (real_QFTinv_layer n) = (√2/2)^n • (revPerm n * countdownLSB n n)`, one `revPerm` being absorbed
-by the SWAP cascade. `revPerm_ne_one` shows that the remaining conjugation is not trivial, and the module
-checks the gates and index facts at small `n` by `decide` and `#guard`.
+`uc_eval (real_QFTinv_layer n) = (√2/2)^n • (revPerm n * countdownLSB n n)`, one `revPerm` being
+absorbed by the SWAP cascade. `revPerm_ne_one` shows that the remaining conjugation is not trivial,
+and the module checks the gates and index facts at small `n` by `decide` and `#guard`.
 
 The module defines no circuit; `ladderFoldLSB` and `countdownLSB` are plain matrix expressions built
-from `hadSum` and `cphaseLSB`. A SWAP cascade reverses the order of wires and `revPerm` the bit order of
-the index; they coincide because `uc_eval` reads wire `q` as bit `n-1-q` (MSB-first).
+from `hadSum` and `cphaseLSB`. A SWAP cascade reverses the order of wires and `revPerm` the bit
+order of the index; they coincide because `uc_eval` reads wire `q` as bit `n-1-q` (MSB-first).
 
 ## Structure
 
-* §1: measurements at small `n`: the cascade and `revPerm` induce the same index permutation; the ladder
-  emits exactly `(control j, target t, exponent j-t)` for `t < j < n`; at those pairs `bitReverseVal n`
-  carries the MSB support `{v : v.testBit (n-1-j) ∧ v.testBit (n-1-t)}` onto the LSB support
-  `{w : w.testBit j ∧ w.testBit t}`; the Hadamard entry's index facts hold at the ladder's targets;
+* §1: measurements at small `n`: the cascade and `revPerm` induce the same index permutation; the
+  ladder emits exactly `(control j, target t, exponent j-t)` for `t < j < n`; at those pairs
+  `bitReverseVal n` carries the MSB support `{v : v.testBit (n-1-j) ∧ v.testBit (n-1-t)}` onto the
+  LSB support `{w : w.testBit j ∧ w.testBit t}`; the Hadamard entry's index facts hold at the
+  ladder's targets;
 * §2: `bit_reversal_swaps_eq_revPerm`, with no conjugation and no scalar;
 * §3: `ladder_gate_dictionary`, the per-gate entry at the angles `−π/2^(j−t)`;
-* §4: the ladder via `ControlledRzCommute.inverse_qft_phase_ladder_uc_eval_fold`, with one scalar `√2/2`;
+* §4: the ladder via `ControlledRzCommute.inverse_qft_phase_ladder_uc_eval_fold`, with one scalar
+  `√2/2`;
 * §5: `countdown_dictionary` and `real_QFTinv_layer_dictionary`; §5.1: `revPerm_ne_one` for `n ≥ 2`.
 
 ## Scope
 
 `countdownLSB` is a matrix-level recursion, not a rotation-IR circuit, and it is not identified here
-with the banded rotation ladder `aqft2Rots`, which drops rotations and so differs by an approximation
-error. Nothing here claims `uc_eval (real_QFTinv_layer n) = IQFT_matrix n`: the file is a convention
-bridge, not a correctness proof of the inverse QFT. It uses no `sorry`, `native_decide` or new axioms.
+with the banded rotation ladder `aqft2Rots`, which drops rotations and so differs by an
+approximation error. Nothing here claims `uc_eval (real_QFTinv_layer n) = IQFT_matrix n`: the file
+is a convention bridge, not a correctness proof of the inverse QFT. It uses no `sorry`,
+`native_decide` or new axioms.
 -/
 
 namespace FormalRV.Descent.RealDictionary
 
 open FormalRV.Descent
 open FormalRV.Framework
-open FormalRV.Descent.Dictionary (revPerm cphaseLSB revFin revPerm_mul_self revPerm_conj_mul revPerm_mul_basis controlled_Rz_dictionary hadamard_dictionary)
+open FormalRV.Descent.Dictionary
+  (revPerm cphaseLSB revFin revPerm_mul_self revPerm_conj_mul revPerm_mul_basis
+  controlled_Rz_dictionary hadamard_dictionary)
 
 /-! ## §1. The numeric measurements.
 

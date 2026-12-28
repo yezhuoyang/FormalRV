@@ -62,8 +62,8 @@ theorem meas_z_pin (ab off ma rec : GExpr) (aenv : ArrEnv) (dim : Nat) (env : Va
       aenv dim env 0 = some S :=
     fold_seq_denote aenv dim env 0 P (fun _ ↦ Circ.skip) (fun _ ↦ Com.cskip)
       (fun _ _ ↦ rfl) Circ.skip Com.cskip rfl
-  have hlad : (P.foldl (fun acc f ↦ Circ.seq acc (Circ.CX (wireOf ab off f) ma)) Circ.skip).toBaseCom
-      aenv dim env 0 = some (ladderCom dim (ma.eval env aenv) ws) := by
+  have hlad : (P.foldl (fun acc f ↦ Circ.seq acc (Circ.CX (wireOf ab off f) ma))
+    Circ.skip).toBaseCom aenv dim env 0 = some (ladderCom dim (ma.eval env aenv) ws) := by
     unfold ladderCom ws
     rw [List.foldl_map]
     apply fold_seq_denote

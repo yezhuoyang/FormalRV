@@ -59,7 +59,7 @@ theorem LocalJ.map_zero {W : List Nat} {J : DensityMat dim → DensityMat dim} (
     J 0 = 0 := by
   have := h.add 0 0
   rw [add_zero] at this
-  simpa using! this
+  simpa using this
 
 theorem LocalJ.sum {W : List Nat} {J : DensityMat dim → DensityMat dim} (h : LocalJ W J)
     {ι : Type*} (s : Finset ι) (f : ι → DensityMat dim) :
@@ -88,8 +88,8 @@ theorem LocalJ.supp {W : List Nat} {J : DensityMat dim → DensityMat dim} (h : 
 theorem localJ_qrJunk (A rr r0 r1 : Nat) :
     LocalJ (dim := dim) [A, rr, r0, r1] (qrJunk dim A rr r0 r1) := by
   refine ⟨FormalRV.QParamSpecPPM.ResourceCommutation.quarter_additive dim A rr r0 r1, fun U hU ↦ ?_⟩
-  exact FormalRV.QParamPPM.GenericQuarterChannel.qrJunk_resourceLocal U (hU A (by simp)) (hU rr (by simp))
-    (hU r0 (by simp)) (hU r1 (by simp))
+  exact FormalRV.QParamPPM.GenericQuarterChannel.qrJunk_resourceLocal U (hU A (by simp))
+    (hU rr (by simp)) (hU r0 (by simp)) (hU r1 (by simp))
 
 /-! ## `c_eval` on sums -/
 

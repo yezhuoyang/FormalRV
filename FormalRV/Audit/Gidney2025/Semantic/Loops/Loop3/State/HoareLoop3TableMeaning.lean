@@ -6,16 +6,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Values
 /-!
 # Arithmetic contribution from the third-loop source table law
 
-The source table law determines the arithmetic contribution. The prime and generator are the context's tables
-(`T.At c`): `contribution` takes the tables `T`, and `modulus_facts` reads `modulus = pAt(i)` as
-`modulus = T.pr i`. `table_agreement` extracts the table premise from the parsed outer row, including every
-executed index and address, and `intended_result` shows that the proved step adds exactly the logical modular
-contribution selected by the outer-loop call.
+The source table law determines the arithmetic contribution. The prime and generator are the
+context's tables (`T.At c`): `contribution` takes the tables `T`, and `modulus_facts` reads
+`modulus = pAt(i)` as `modulus = T.pr i`. `table_agreement` extracts the table premise from the
+parsed outer row, including every executed index and address, and `intended_result` shows that the
+proved step adds exactly the logical modular contribution selected by the outer-loop call.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3TableAgreement
 
@@ -74,7 +72,7 @@ theorem modulus_facts (F : Nat) (c : Ctx) (v : String → Nat)
     (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "ell"))
   have hm : v "modulus" = T.pr (v "i") := by
     simpa only [SProp'.holds, CmpOp.rel, vp, evalF_var_any, hv, toI_natCast,
-      Nat.cast_inj] using! he
+      Nat.cast_inj] using he
   exact ⟨hm, hm.symm ▸ le_of_holds _ _ _ _ _ _ _ vp vw hb⟩
 
 /-- The row's `2 ≤ modulus`: the prime is at least two. -/
@@ -113,7 +111,7 @@ theorem table_agreement (F : Nat) (c : Ctx) (v : String → Nat)
   have vv (f : Nat) (s : String) (hu : s ≠ "u") (hk : s ≠ "k") (ha : s ≠ "addr") :
       SExpr.evalF gDefs f cc (.var s) = (v s : ℂ) := by
     simpa [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar, Ne.symm hu, Ne.symm hk,
-      Ne.symm ha] using! hv s
+      Ne.symm ha] using hv s
   have vu (f : Nat) : SExpr.evalF gDefs f cc (.var "u") = (u : ℂ) := by
     simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   have vk (f : Nat) : SExpr.evalF gDefs f cc (.var "k") = (k : ℂ) := by
@@ -139,14 +137,14 @@ theorem table_agreement (F : Nat) (c : Ctx) (v : String → Nat)
       (valN_var _ _ _ _ _ (hv "W3a")) (evalF_lit_any _ _ _ _) hwa)]
     exact hu) k (by
     rw [valN_toN (valN_var gDefs (fuel F v) (c.withVar "u" (u : ℂ))
-      "W3b" (v "W3b") (by simpa [Ctx.withVar, Ctx.lookupVar] using! hv "W3b"))]
+      "W3b" (v "W3b") (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "W3b"))]
     exact hk) addr (by
     rw [valN_toN (valN_pow gDefs (fuel F v)
       ((c.withVar "u" (u : ℂ)).withVar "k" (k : ℂ))
       (.lit 2) (.mul (.lit 2) (.var "w3")) 2 (2 * v "w3")
       (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ 2 (v "w3")
         (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (by
-          simpa [Ctx.withVar, Ctx.lookupVar] using! hv "w3"))))]
+          simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"))))]
     exact ha)
   have hl := lookupVal_value_at tanf (2 * v "w3") (v "ell" + 1)
     (tableOffset v (u + 2) k) addr (F + 2) cc ht _ _ _ _ vaddress vwidth vo va

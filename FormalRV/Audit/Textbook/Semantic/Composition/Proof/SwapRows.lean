@@ -3,9 +3,9 @@ import FormalRV.Audit.Textbook.Semantic.Composition.Proof.CompareRows
 /-!
 # The reversing swaps and `swapAccMult`
 
-The `rev` value chain over `shDefs`, the reversing-swap shape `revSwap_shape_correct` stated once for
-every block that has it, and its instances `revRegSwap_correct` and `encodeAdapter_correct`; then
-`swapAccMult_correct`, the swap fold at a strided and a contiguous wire band.
+The `rev` value chain over `shDefs`, the reversing-swap shape `revSwap_shape_correct` stated once
+for every block that has it, and its instances `revRegSwap_correct` and `encodeAdapter_correct`;
+then `swapAccMult_correct`, the swap fold at a strided and a contiguous wire band.
 -/
 
 open FormalRV.QParamSpec.BasisZeroAt
@@ -74,7 +74,6 @@ theorem sh_revBits_unfold (F : Nat) (c : Ctx) (K W X : SExpr) :
   rw [sh_revBits_lookup]
   rfl
 
-set_option maxHeartbeats 1000000 in
 theorem sh_revBits_value (w x : Nat) :
     ∀ (k F : Nat) (c : Ctx) (Ke We Xe : SExpr), k ≤ w →
       (∀ f, SExpr.evalF shDefs f c Ke = (k : ℂ)) →
@@ -109,7 +108,7 @@ theorem sh_revBits_value (w x : Nat) :
         intro f
         have h := valN_sub shDefs f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using! h
+        simpa using h
       have hwpred : ∀ f, SExpr.evalF shDefs f c' (SExpr.sub (.var "w") (.lit 1))
           = ((w-1:Nat):ℂ) :=
         fun f => valN_sub shDefs f c' (.var "w") (.lit 1) w 1 (hvw f)
@@ -185,7 +184,7 @@ theorem revRegSwap_lower_G (dim n oA oB F : Nat) (env venv : List (String × Nat
               [GExpr.lit (oA + (0+r)), GExpr.lit (oB + (n-1-(0+r)))] MapExpr.idM))
           n).toBaseCom [] dim venv 0 = _
   exact toBaseCom_unrollAsc [] dim venv 0 _ _
-    (fun r => by simpa using! qubitSwap_lower_G dim (oA + (0+r)) (oB + (n-1-(0+r))) F _ venv) n
+    (fun r => by simpa using qubitSwap_lower_G dim (oA + (0+r)) (oB + (n-1-(0+r))) F _ venv) n
 
 /-! ## the pins -/
 
@@ -222,7 +221,6 @@ into an instance — the same move that made `condSub` free.
 `We` occurs in the `rev` calls only; the binder bounds `u,v < 2^We` are never used, because a
 swap does not care how large the values are — it moves whole wires.  So the shape needs no
 hypothesis about them, which is why one `hWe` at the fully-extended context suffices. -/
-set_option maxHeartbeats 4000000 in
 theorem revSwap_shape_correct (b : SpecBlock) (loA hiA loB hiB We : SExpr)
     (F : Nat) (c : Ctx) (dim n oA oB : Nat)
     (hBin : b.binders = [("u", some (SExpr.pow (.lit 2) We)),
@@ -332,13 +330,13 @@ theorem revRegSwap_correct (F : Nat) (c : Ctx) (dim n oA oB : Nat)
         (fun acc r => Com.useq acc (swp dim (oA + r) (oB + (n-1-r)))) Com.cskip) := by
   have hn : ∀ (g : Nat) (x y : ℂ),
       SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) (SExpr.var "n") = (n : ℂ) :=
-    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have ha : ∀ (g : Nat) (x y : ℂ),
       SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) (SExpr.var "oA") = (oA : ℂ) :=
-    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hac)
+    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hac)
   have hb : ∀ (g : Nat) (x y : ℂ),
       SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) (SExpr.var "oB") = (oB : ℂ) :=
-    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
+    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
   exact revSwap_shape_correct shRevRegSwapReq _ _ _ _ _ F c dim n oA oB
     revRegSwap_binders revRegSwap_assumes revRegSwap_ensures
     ha (fun g x y => evalF_add_nat _ _ _ _ _ oA n (ha g x y) (hn g x y)) hb
@@ -406,7 +404,6 @@ theorem encodeAdapter_lower_G (dim bits F : Nat) (env venv : List (String × Nat
   rw [show (3*bits+3) = bits + (2 + (2*bits+1) + 0) from by omega]
   exact revRegSwap_lower_G dim bits 0 (bits + (2 + (2*bits+1) + 0)) F env venv
 
-set_option maxHeartbeats 4000000 in
 theorem encodeAdapter_correct (F : Nat) (c : Ctx) (dim bits : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ))
     (hb0 : 0 < bits) (hdim : 4*bits + 3 ≤ dim) :
@@ -416,7 +413,7 @@ theorem encodeAdapter_correct (F : Nat) (c : Ctx) (dim bits : Nat)
         Com.cskip) := by
   have hbe : ∀ (g : Nat) (x y : ℂ),
       SExpr.evalF shDefs g ((c.withVar "u" x).withVar "v" y) (SExpr.var "bits") = (bits : ℂ) :=
-    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    fun g x y => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   exact revSwap_shape_correct shEncodeAdapterReq _ _ _ _ _ F c dim bits 0 (3*bits+3)
     encodeAdapter_binders encodeAdapter_assumes encodeAdapter_ensures
     (fun g x y => evalF_lit_any _ _ _ _)
@@ -426,7 +423,8 @@ theorem encodeAdapter_correct (F : Nat) (c : Ctx) (dim bits : Nat)
     (fun g x y => by
       rw [show (3*bits+3) + bits = 4*bits + 3 from by omega]
       exact evalF_add_nat _ _ _ _ _ (4*bits) 3
-        (evalF_mul_nat _ _ _ _ _ 4 bits (evalF_lit_any _ _ _ _) (hbe g x y)) (evalF_lit_any _ _ _ _))
+        (evalF_mul_nat _ _ _ _ _ 4 bits (evalF_lit_any _ _ _ _) (hbe g x y))
+        (evalF_lit_any _ _ _ _))
     hbe hb0 (Or.inl (by omega)) (by omega) (by omega)
 
 theorem encodeAdapter_meets_its_spec (F : Nat) (c : Ctx) (dim bits : Nat)
@@ -504,7 +502,8 @@ theorem wires_saOdd (F : Nat) (c : Ctx) (bits : Nat) (hb0 : 0 < bits)
     (hn : SExpr.evalF shDefs F c (SExpr.var "bits") = (bits : ℂ)) :
     Band.wires shDefs F c saOdd = strideWires 3 2 bits := by
   rw [wires_strided_q shDefs F c _ _ _ 3 (2*bits+2) 2 (evalF_lit_any _ _ _ _)
-        (evalF_add_nat _ _ _ _ _ (2*bits) 2 (evalF_mul_nat _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) hn)
+        (evalF_add_nat _ _ _ _ _ (2*bits) 2
+        (evalF_mul_nat _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) hn)
           (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _) (by omega)]
   congr 1
   omega
@@ -513,7 +512,8 @@ theorem wires_saEven (F : Nat) (c : Ctx) (bits : Nat) (hb0 : 0 < bits)
     (hn : SExpr.evalF shDefs F c (SExpr.var "bits") = (bits : ℂ)) :
     Band.wires shDefs F c saEven = strideWires 4 2 bits := by
   rw [wires_strided_q shDefs F c _ _ _ 4 (2*bits+3) 2 (evalF_lit_any _ _ _ _)
-        (evalF_add_nat _ _ _ _ _ (2*bits) 3 (evalF_mul_nat _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) hn)
+        (evalF_add_nat _ _ _ _ _ (2*bits) 3
+        (evalF_mul_nat _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) hn)
           (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _) (by omega)]
   congr 1
   omega
@@ -540,9 +540,8 @@ theorem swapAccMult_lower_G (dim bits F : Nat) (env venv : List (String × Nat))
               MapExpr.idM)) bits).toBaseCom [] dim venv 0 = _
   exact toBaseCom_unrollAsc [] dim venv 0 _ _
     (fun s => by
-      simpa using! qubitSwap_lower_G dim (2 + 2*(0+s) + 1) (2 + (2*bits+1) + (0+s)) F _ venv) bits
+      simpa using qubitSwap_lower_G dim (2 + 2*(0+s) + 1) (2 + (2*bits+1) + (0+s)) F _ venv) bits
 
-set_option maxHeartbeats 4000000 in
 theorem swapAccMult_correct (F : Nat) (c : Ctx) (dim bits : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ))
     (hb0 : 0 < bits) (hdim : 4*bits + 3 ≤ dim) :
@@ -563,7 +562,7 @@ theorem swapAccMult_correct (F : Nat) (c : Ctx) (dim bits : Nat)
   intro ju hju jv hjv
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hccx
   have hn : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "bits") = (bits : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have hu : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
   have hv : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=

@@ -15,7 +15,6 @@ the word map leaves the earlier windows' records alone:
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Zhou2025.Driver
 
@@ -55,7 +54,7 @@ theorem mulCells_iff (x : Nat) :
   simp only [mulCells, cells_append, cells_zeroBand]
   constructor
   · rintro ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩
-    exact ⟨h1, h2, h3, h4, h5, by simpa using! h6 (ctrl, true) (by simp)⟩
+    exact ⟨h1, h2, h3, h4, h5, by simpa using h6 (ctrl, true) (by simp)⟩
   · rintro ⟨h1, h2, h3, h4, h5, h6⟩
     refine ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, fun p hp ↦ ?_⟩
     simp only [List.mem_singleton] at hp
@@ -68,7 +67,7 @@ theorem mulCells_pre (x : Nat) (hx : Cells (mulCells P L pb wb ob az nZ ctrl cb 
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := (mulCells_iff x).mp hx
   apply Nat.eq_of_testBit_eq
   intro q
-  simp only [mrPreN, mrClrN, testBit_setRegN, Nat.zero_testBit, Nat.testBit_one_zero]
+  simp only [mrPreN, mrClrN, testBit_setRegN, Nat.zero_testBit]
   split_ifs with c1 c2 c3 c4 c5 c6
   · have := h5 (q - cb) (by omega); rw [show cb + (q - cb) = q by omega] at this; simp [this]
   · have : q = ctrl := by omega

@@ -25,22 +25,22 @@ open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix Fo
 
 §N.26 gave the cell as a gate, §N.27 gave the fold; this joins them.  `toBaseCom_unrollAsc` turns
 the `for` into a `List.foldl` of cells, `mcCell_lower_G` says each cell is `modmult_step_gate`, and
-`prefixFold_eq_gateCom` collapses the fold to `modmult_prefix_gate`.  `modmult_const_gate` is that at
-`k = bits`, by `rfl`.
+`prefixFold_eq_gateCom` collapses the fold to `modmult_prefix_gate`.  `modmult_const_gate` is that
+at `k = bits`, by `rfl`.
 
 **The cell lands at `0+k`, not `k`** — `elab_forRange` emits `("w", lo+k)` and `lo` is the literal
 `0`, but `0 + k` is not defeq to `k` at symbolic `k`.  So `mcCell_lower_G` must be stated at `0+k`
 and the `modmult_step_gate` side normalised with `Nat.zero_add` inside the proof.  Stating it at `k`
-makes the `show` in `modMulConst_lower_G` fail with a shape error that points at the loop, not at the
-cell.
+makes the `show` in `modMulConst_lower_G` fail with a shape error that points at the loop, not at
+the cell.
 
 The corpus's map is `MapExpr.gen (GExpr.var "#i")`, which is `MapExpr.idM` unfolded — defeq, so
 `cAddModN_lower_gate` (stated with `idM`) applies without a bridge.  The `.prog` writes `@ id()`.
 
 The cell's arguments are expressions in `w`, not literals — `(a*2^w) % N` and
 `2+(2*bits+1)+w` — yet `cAddModN_lower_gate`, which is stated for `GExpr.lit` arguments, applies
-directly: `elabAt` evaluates arguments before instantiating, and the lookup of `"w"` hits the head of
-`("w", 0+k) :: env`, so both sides reduce to the same `Nat`. -/
+directly: `elabAt` evaluates arguments before instantiating, and the lookup of `"w"` hits the head
+of `("w", 0+k) :: env`, so both sides reduce to the same `Nat`. -/
 
 /-- the loop cell: one `cAddModN` at `base = 2`, `flag = 1`, is `modmult_step_gate`. -/
 theorem mcCell_lower_G (dim bits N a k F : Nat) (env venv : List (String × Nat)) :
@@ -108,7 +108,8 @@ theorem wires_mc_odd (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
     (hn : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) (hb1 : 1 ≤ bits) :
     Band.wires de F c saOdd = strideWires 3 2 bits := by
   rw [wires_strided_q de F c _ _ _ 3 (2*bits+2) 2 (evalF_lit_any _ _ _ _)
-        (evalF_add_nat _ _ _ _ _ (2*bits) 2 (evalF_mul_nat _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) hn)
+        (evalF_add_nat _ _ _ _ _ (2*bits) 2
+        (evalF_mul_nat _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) hn)
           (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _) (by omega)]
   congr 1; omega
 
@@ -116,7 +117,8 @@ theorem wires_mc_even (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
     (hn : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) (hb1 : 1 ≤ bits) :
     Band.wires de F c saEven = strideWires 4 2 bits := by
   rw [wires_strided_q de F c _ _ _ 4 (2*bits+3) 2 (evalF_lit_any _ _ _ _)
-        (evalF_add_nat _ _ _ _ _ (2*bits) 3 (evalF_mul_nat _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) hn)
+        (evalF_add_nat _ _ _ _ _ (2*bits) 3
+        (evalF_mul_nat _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) hn)
           (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _) (by omega)]
   congr 1; omega
 
@@ -124,10 +126,10 @@ theorem wires_mc_u (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
     (hn : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) :
     Band.wires de F c saAcc = strideWires (2*bits+3) 1 bits := by
   rw [wires_range_q de F c _ _ (2*bits+3) (3*bits+3)
-        (evalF_add_nat _ _ _ _ _ (2*bits) 3 (evalF_mul_nat _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) hn)
-          (evalF_lit_any _ _ _ _))
-        (evalF_add_nat _ _ _ _ _ (3*bits) 3 (evalF_mul_nat _ _ _ _ _ 3 bits (evalF_lit_any _ _ _ _) hn)
-          (evalF_lit_any _ _ _ _))]
+        (evalF_add_nat _ _ _ _ _ (2*bits) 3
+        (evalF_mul_nat _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) hn) (evalF_lit_any _ _ _ _))
+        (evalF_add_nat _ _ _ _ _ (3*bits) 3
+          (evalF_mul_nat _ _ _ _ _ 3 bits (evalF_lit_any _ _ _ _) hn) (evalF_lit_any _ _ _ _))]
   congr 1; omega
 
 abbrev mcW : Writer :=
@@ -222,7 +224,8 @@ theorem modMulConst_basisOf (F : Nat) (c : Ctx) (bits ju jv : Nat)
     rw [he, hUoff _ (4 + 2*j) (by omega)]
     rw [show ((strideWires 4 2 bits).foldl (fun g q => setAt g q false)
           (writeBits (strideWires 3 2 bits) jv (fun _ => false)) (4 + 2*j)) = false from by
-      exact foldl_setAtBit_mem false _ _ (4 + 2*j) (List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩)]
+      exact foldl_setAtBit_mem false _ _ (4 + 2*j)
+        (List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩)]
     rw [hmmIn (4 + 2*j) (by omega)]
     show false = cuccaro_input_F 2 false 0 jv (4 + 2*j)
     have h1 : 4 + 2*j - 2 = 2*j + 2 := by omega
@@ -316,8 +319,8 @@ per-cell obligation.  The mathematics is entirely the previous design's:
 ✅✅ **the row is closed** (§N.32).  This was originally proved under a `hwide` hypothesis that the
 block's `requires` did not imply; §N.31's tight `WellTyped` removed it.
 
-`valN_mod` carries a `0 < N` side condition that `evalF_add_nat`/`evalF_mul_nat` do not — the arity differs
-from its siblings.
+`valN_mod` carries a `0 < N` side condition that `evalF_add_nat`/`evalF_mul_nat` do not — the arity
+differs from its siblings.
 The binder bounds arrive as `ju < toN (evalF ((lit 2).pow (var "bits")))`, not as `ju < 2^bits`;
 `valN_pow` + `valN_toN` convert, and the second binder's context is already `c.withVar "u" ju`. -/
 
@@ -410,7 +413,6 @@ theorem modMulConst_binders :
     shModMulConstReq.binders
       = [("u", some (SExpr.pow (.lit 2) (.var "bits"))), ("v", some (SExpr.var "N"))] := rfl
 
-set_option maxHeartbeats 4000000 in
 theorem modMulConst_correct (F : Nat) (c : Ctx) (dim bits N a : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
     (hac : c.lookupVar "a" = (a : ℂ))
@@ -427,11 +429,11 @@ theorem modMulConst_correct (F : Nat) (c : Ctx) (dim bits N a : Nat)
   intro ju hju jv hjv
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hccx
   have hn : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "bits") = (bits : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have hN : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "N") = (N : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hNc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
   have ha : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "a") = (a : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hac)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hac)
   have hu : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
   have hv : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "v") = ((jv : Nat) : ℂ) :=
@@ -442,10 +444,11 @@ theorem modMulConst_correct (F : Nat) (c : Ctx) (dim bits N a : Nat)
     rwa [valN_toN (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) (hnC _))] at hju
   have hjvN : jv < N := by
     rwa [valN_toN (valN_var _ _ _ _ N
-      (by simpa [Ctx.withVar, Ctx.lookupVar] using! hNc))] at hjv
+      (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc))] at hjv
   have hens : toN (SExpr.evalF shDefs F cc mcEnsE) = (jv + a * ju) % N :=
     valN_toN (valN_mod _ _ _ _ _ (jv + a*ju) N
-      (evalF_add_nat _ _ _ _ _ jv (a*ju) (hv _) (evalF_mul_nat _ _ _ _ _ a ju (ha _) (hu _))) (hN _) hN0)
+      (evalF_add_nat _ _ _ _ _ jv (a*ju) (hv _) (evalF_mul_nat _ _ _ _ _ a ju (ha _) (hu _)))
+      (hN _) hN0)
   refine ⟨?_, ?_⟩
   · simp only [valN_toN (hu _), valN_toN (hv _)]
     exact modMulConst_basisOf F cc bits ju jv (hn _) (valN_toN (hu _)) (valN_toN (hv _)) hb1
@@ -685,7 +688,6 @@ theorem modMulInPlace_basisOf (F : Nat) (c : Ctx) (bits ju : Nat)
       show _ = (if q < 2 + 2*bits + 1 then _ else if q < 2 + 2*bits + 1 + bits then _ else _)
       rw [ite_eq_right (by omega), ite_eq_right (by omega)]
 
-set_option maxHeartbeats 4000000 in
 theorem modMulInPlace_correct (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
     (hac : c.lookupVar "a" = (a : ℂ))
@@ -702,15 +704,15 @@ theorem modMulInPlace_correct (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
   intro ju hju
   set cc := c.withVar "u" ((ju : Nat) : ℂ) with hccx
   have hn : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "bits") = (bits : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have hN : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "N") = (N : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hNc)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
   have ha : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "a") = (a : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hac)
+    fun f => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hac)
   have hu : ∀ f, SExpr.evalF shDefs f cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
   have hjuN : ju < N := by
-    rwa [valN_toN (valN_var _ _ _ _ N (by simpa [Ctx.lookupVar] using! hNc))] at hju
+    rwa [valN_toN (valN_var _ _ _ _ N (by simpa [Ctx.lookupVar] using hNc))] at hju
   have hens : toN (SExpr.evalF shDefs F cc
       (SExpr.mod (SExpr.mul (.var "a") (.var "u")) (.var "N"))) = (a * ju) % N :=
     valN_toN (valN_mod _ _ _ _ _ (a*ju) N

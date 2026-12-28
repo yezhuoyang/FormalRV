@@ -26,7 +26,8 @@ variable {dim : Nat}
 section template
 
 variable (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (rx ry rz r₃ r₄ r₅ r₆ r₇ r₈ : Nat)
-  (M m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat) (Fa Fb Fc : BaseCom dim)
+  (M m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat)
+  (Fa Fb Fc : BaseCom dim)
 
 /-- The whole S-ACCX template (target coupled through `X`). -/
 noncomputable def autoComX : BaseCom dim :=
@@ -51,10 +52,11 @@ theorem auto_ccx_channel (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim)
     (hD : [a, b, c, x, y, z, p1, q1, p2, q2, p3, q3].Nodup)
     (hR : [rx, ry, rz, r₃, r₄, r₅, r₆, r₇, r₈, M, m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁,
       zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂].Nodup)
-    (hRlt : ∀ r ∈ [rx, ry, rz, r₃, r₄, r₅, r₆, r₇, r₈, M, m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂,
-      zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂], r < dim)
+    (hRlt : ∀ r ∈ [rx, ry, rz, r₃, r₄, r₅, r₆, r₇, r₈, M, m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂,
+    xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂], r < dim)
     (hRD : ∀ r ∈ [rx, ry, rz, r₃, r₄, r₅, r₆, r₇, r₈, M, m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂,
-      zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂], r ∉ [(a : Nat), b, c, x, y, z, p1, q1, p2, q2, p3, q3])
+      zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂],
+      r ∉ [(a : Nat), b, c, x, y, z, p1, q1, p2, q2, p3, q3])
     (hFa : ∀ σ, c_eval Fa σ = conjBy (pad_u dim a σz) σ)
     (hFb : ∀ σ, c_eval Fb σ = conjBy (pad_u dim b σz) σ)
     (hFc : ∀ σ, c_eval Fc σ = conjBy (pad_u dim c σz) σ)
@@ -107,7 +109,8 @@ theorem auto_ccx_channel (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim)
       xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] (conjBy (hP dim c) ρ) := fun w hw ↦
     suppAt_conjBy _ (pad_u_disjoint_comm' dim c w _ _ (hcR w hw)) (hρ w hw)
   rw [auto_channel a b c x y z p1 q1 p2 q2 p3 q3 rx ry rz r₃ r₄ r₅ r₆ r₇ r₈ M m₁ m₂ m₃ s₁ s₂ s₃
-    za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ Fa Fb Fc hD hR hRlt hRD hFa hFb hFc hFfresh _ hρ']
+    za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ Fa Fb Fc hD hR hRlt hRD hFa hFb hFc
+    hFfresh _ hρ']
   unfold autoJunkX
   refine congrArg (conjBy (hP dim c))
     (congrArg (autoJunk x y z p1 q1 p2 q2 p3 q3 rx ry rz r₃ r₄ r₅ r₆ r₇ r₈

@@ -4,11 +4,11 @@ import FormalRV.QParamSpec.Basis.RecordStateValidity
 /-!
 # The adder's AND-not release is not the comparator's inverse
 
-This module shows that the adder's AND-not release is not the inverse of the comparator's AND computation:
-the measured-release pair rule exposes a residual record-dependent phase (`andnPhase`, `andn_phase_pair`,
-`andn_on_and`). It defines the legacy command (`legacyCommand`, `legacy_lower`), proves that after
-forgetting the records it loses the pair (`legacy_loses_pair`), and gives an explicit counterexample input
-whose output differs (`output_differs`, `legacy_counterex`).
+This module shows that the adder's AND-not release is not the inverse of the comparator's AND
+computation: the measured-release pair rule exposes a residual record-dependent phase (`andnPhase`,
+`andn_phase_pair`, `andn_on_and`). It defines the legacy command (`legacyCommand`, `legacy_lower`),
+proves that after forgetting the records it loses the pair (`legacy_loses_pair`), and gives an
+explicit counterexample input whose output differs (`output_differs`, `legacy_counterex`).
 -/
 
 set_option autoImplicit false
@@ -91,7 +91,7 @@ theorem witness_update (a r s : Bool) :
 theorem witness_clear (a r s : Bool) (q : Nat) (hq : q ≠ 3 ∧ q ≠ 9 ∧ q ≠ 10) :
     update (witness a r s) q false = witness a r s := by
   have hz : witness a r s q = false := by simp [witness, hq.1, hq.2.1, hq.2.2]
-  simpa only [hz] using! update_self (witness a r s) q
+  simpa only [hz] using update_self (witness a r s) q
 
 theorem cx_inert (dim c t : Nat) (hc : c < dim) (ht : t < dim) (hne : c ≠ t)
     (f g : Nat → Bool) (hf : f c = false) (hg : g c = false) :
@@ -106,8 +106,8 @@ theorem first_release_pair (a b r : Bool) :
   rw [maFirstRevComAt, c_eval_useq,
     c_eval_useq]
   simp only [Nat.zero_add, pow_zero, div_one]
-  rw [show -Real.pi = lamCZ from rfl, cx_inert 11 2 4 (by decide) (by decide) (by decide) _ _ rfl rfl,
-    cx_inert 11 2 3 (by decide) (by decide) (by decide) _ _ rfl rfl,
+  rw [show -Real.pi = lamCZ from rfl, cx_inert 11 2 4 (by decide) (by decide) (by decide) _ _
+    rfl rfl, cx_inert 11 2 3 (by decide) (by decide) (by decide) _ _ rfl rfl,
     andn_on_and 11 0 1 2 10 (by decide) (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
       _ _ rfl rfl rfl rfl]
@@ -123,8 +123,8 @@ theorem last_release_pair (a b : Bool) :
   rw [maLastRevComAt, c_eval_useq]
   simp only [Nat.zero_add, pow_zero, div_one, Nat.sub_self, Nat.mul_zero, Nat.mul_one,
     Nat.reduceAdd]
-  rw [show -Real.pi = lamCZ from rfl, cx_inert 11 2 5 (by decide) (by decide) (by decide) _ _ rfl rfl,
-    andn_on_and 11 3 4 5 9 (by decide) (by decide) (by decide) (by decide)
+  rw [show -Real.pi = lamCZ from rfl, cx_inert 11 2 5 (by decide) (by decide) (by decide) _ _
+    rfl rfl, andn_on_and 11 3 4 5 9 (by decide) (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
       _ _ rfl rfl (by simp [witness]) (by simp [witness])]
   simp only [witness_clear _ _ _ 5 (by decide), witness_update]

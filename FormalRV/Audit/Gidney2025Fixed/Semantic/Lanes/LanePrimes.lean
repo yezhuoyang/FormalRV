@@ -15,9 +15,6 @@ next trip's (`trip_step`), and the trips compose (`lane_trips_inv`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
@@ -184,7 +181,8 @@ variable (TB : Tables)
 
 /-- lane `k`'s dlog word entering trip `t`: a fresh register, or the word its previous prime
 left -/
-noncomputable def x0In (t y k : Nat) : Nat := if t = 0 then 0 else dAf1 TB (PT.base.vr R k (t - 1)) y
+noncomputable def x0In (t y k : Nat) : Nat :=
+  if t = 0 then 0 else dAf1 TB (PT.base.vr R k (t - 1)) y
 
 /-- the accumulator word entering trip `t` -/
 noncomputable def eIn (y s : Nat) : Nat → Nat
@@ -224,7 +222,8 @@ theorem trips_succ (buf : Nat) (aenv : ArrEnv) (tb : Nat → Nat) (n : Nat)
 theorem mem_lrecs (t : Nat) (LG : LaneGeo (PT.trip R t)) (q : Nat) :
     q ∈ (PT.trip R t).lrecs (PT.base.v "W1") 0 ↔ ∃ k < PT.base.K,
       PT.base.v "cb" + (k * R.Lp + t) * pW PT.base.v ≤ q ∧
-      q < PT.base.v "cb" + (k * R.Lp + t) * pW PT.base.v + PT.base.v "W1" * recordStride PT.base.v := by
+      q < PT.base.v "cb" + (k * R.Lp + t) * pW PT.base.v + PT.base.v "W1" *
+      recordStride PT.base.v := by
   unfold LaneSys.lrecs
   rw [List.mem_flatMap]
   constructor
@@ -233,13 +232,13 @@ theorem mem_lrecs (t : Nat) (LG : LaneGeo (PT.trip R t)) (q : Nat) :
     have G := LG.geo k hk'
     rw [show jvAt (PT.base.v "W1") 0 k = PT.base.v "W1" by simp [jvAt],
       mem_allRecs _ G] at hq
-    simp only [LaneSys.vk_cb, LaneSys.stride_vk, LaneSys.vk_W1] at hq
+    simp only [LaneSys.vk_cb, LaneSys.stride_vk] at hq
     exact ⟨k, hk', hq⟩
   · rintro ⟨k, hk, hq⟩
     have G := LG.geo k hk
     refine ⟨k, List.mem_range.mpr hk, ?_⟩
     rw [show jvAt (PT.base.v "W1") 0 k = PT.base.v "W1" by simp [jvAt], mem_allRecs _ G]
-    simp only [LaneSys.vk_cb, LaneSys.stride_vk, LaneSys.vk_W1]
+    simp only [LaneSys.vk_cb, LaneSys.stride_vk]
     exact hq
 
 /-- the records forgotten entering trip `n`: earlier trips' loop-1 records and prime bands -/
@@ -278,13 +277,15 @@ variable (PT : LaneTrips) (R : RestLay) (TB : Tables) (aenv : ArrEnv) (tb : Nat 
   (F : Nat) (c : Ctx) (hv : ∀ s, c.lookupVar s = (PT.base.v s : ℂ))
   (hfb : ∀ k, k < PT.base.K → PT.base.pp k + 2 ^ PT.base.v "w1" ≤ fb)
   (hfbcb : fb ≤ PT.base.v "cb")
-  (hbuf : PT.base.v "accBase" + 3 * (PT.base.v "f" + 2) ≤ buf ∧ buf + PT.base.v "w1" ≤ PT.base.v "top")
+  (hbuf : PT.base.v "accBase" + 3 * (PT.base.v "f" + 2) ≤ buf ∧ buf + PT.base.v "w1" ≤
+    PT.base.v "top")
   (RG : ∀ t, t < R.Lp → RestGeo (PT.trip R t) R t)
   (Cs : ∀ t, t < R.Lp → ∀ k, k < PT.base.K → RestCtx TB (PT.base.vr R k t) aenv tb)
   (htabF : ∀ k < PT.base.K, ∀ j < PT.base.v "W1", ∀ a < 2 ^ PT.base.v "w1",
     anfFoldN (arrAt aenv "Tanf") (PT.base.v "w1") (PT.base.v "D")
       (PT.tO 0 k + j * 2 ^ PT.base.v "w1") a (2 ^ PT.base.v "w1") =
-        dAtN TB (PT.base.v "P") (PT.base.v "W1") (PT.base.v "w1") (k * R.Lp) j a % 2 ^ PT.base.v "D")
+        dAtN TB (PT.base.v "P") (PT.base.v "W1") (PT.base.v "w1") (k * R.Lp) j a %
+        2 ^ PT.base.v "D")
   (htO : ∀ t, 0 < t → t < R.Lp → ∀ k < PT.base.K,
     PT.tO t k = (k * R.Lp + t) * PT.base.v "primeStride" + PT.base.v "offL1")
   (hslT : ∀ t' t k' k, t' < t → t < R.Lp → k' < PT.base.K → k < PT.base.K →
@@ -318,7 +319,7 @@ theorem trip_dlog (n : Nat) (hn : n < R.Lp) (k : Nat) (hk : k < PT.base.K) (y : 
     have e := dl_first ((PT.trip R 0).vk k) (arrAt aenv "Tanf") G TB (PT.base.v "P") (k * R.Lp)
       (by omega) (fun j hj a ha ↦ by
         simp only [LaneSys.vk_w1, LaneSys.vk_D, LaneSys.vk_tOff, LaneSys.vk_W1] at hj ha ⊢
-        exact htabF k hk j hj a ha) y (by simpa using! hy)
+        exact htabF k hk j hj a ha) y (by simpa using hy)
     simpa only [LaneSys.vk_W1, LaneSys.vk_w1, LaneSys.vk_D] using! e
   · -- a serial trip: the previous prime's word and the serial tables
     have C := Cs n hn k hk
@@ -401,9 +402,12 @@ theorem loop1_off (n : Nat) (hn : n < R.Lp) (k : Nat) (hk : k < PT.base.K) (q : 
 
 theorem sys_v (n : Nat) : (PT.sys R n).v = PT.base.v := by unfold LaneTrips.sys; split_ifs <;> rfl
 theorem sys_K (n : Nat) : (PT.sys R n).K = PT.base.K := by unfold LaneTrips.sys; split_ifs <;> rfl
-theorem sys_dl (n : Nat) : (PT.sys R n).dl = PT.base.dl := by unfold LaneTrips.sys; split_ifs <;> rfl
-theorem sys_ad (n : Nat) : (PT.sys R n).ad = PT.base.ad := by unfold LaneTrips.sys; split_ifs <;> rfl
-theorem sys_pp (n : Nat) : (PT.sys R n).pp = PT.base.pp := by unfold LaneTrips.sys; split_ifs <;> rfl
+theorem sys_dl (n : Nat) : (PT.sys R n).dl = PT.base.dl := by
+  unfold LaneTrips.sys; split_ifs <;> rfl
+theorem sys_ad (n : Nat) : (PT.sys R n).ad = PT.base.ad := by
+  unfold LaneTrips.sys; split_ifs <;> rfl
+theorem sys_pp (n : Nat) : (PT.sys R n).pp = PT.base.pp := by
+  unfold LaneTrips.sys; split_ifs <;> rfl
 
 include LG LGt in
 theorem sys_geo (n : Nat) : LaneGeo (PT.sys R n) := by
@@ -534,7 +538,8 @@ theorem trip_step (n : Nat) (hn : n < R.Lp) {κ : Type} (T : Finset κ) (a : κ 
       c_eval ((PT.trip R n).restCmds R n TB aenv tb PT.base.K)
         (c_eval ((PT.trip R n).tripCmd buf aenv (PT.base.v "W1")) ρ) := rfl
   rw [hc]
-  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 (by simp) (fun _ _ _ _ ↦ rfl) (fun _ _ x hx q _ ↦ ?_)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 (by simp) (fun _ _ _ _ ↦ rfl)
+    (fun _ _ x hx q _ ↦ ?_)
   -- the hand-over to the next lane system
   have LGs := sys_geo PT R LG LGt (n + 1)
   refine (mlab_next (PT.trip R n) (PT.sys R (n + 1)) (LG n hn) LGs _ R n RGn (sys_v PT R _)

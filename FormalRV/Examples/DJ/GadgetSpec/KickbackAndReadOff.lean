@@ -4,10 +4,10 @@ import FormalRV.Examples.DJ.GadgetSpec.LoweringAndCount
 # Deutsch–Jozsa spec: the refuting read-off and the kickback calculus
 
 This part computes the Born read-off at the falsifying configuration `n = 1, a = 2`
-(`djEnvOverflow_lowering`, `ovCom_channel`, `ov_probAllRecordsZero`) and proves `dj_N_refuted_holds`.
-It then builds the phase-kickback layer that `S` uses: the projector calculus on `minusAt`
-(`proj_minusAt`, `minusProj_minusAt`, `minusProj_eq_pad`, `cnot_minusProj`), one cell of the joint
-readout band (`recCell_minusAt`), and the joint read-off at an abstract band width
+(`djEnvOverflow_lowering`, `ovCom_channel`, `ov_probAllRecordsZero`) and proves
+`dj_N_refuted_holds`. It then builds the phase-kickback layer that `S` uses: the projector calculus
+on `minusAt` (`proj_minusAt`, `minusProj_minusAt`, `minusProj_eq_pad`, `cnot_minusProj`), one cell
+of the joint readout band (`recCell_minusAt`), and the joint read-off at an abstract band width
 (`recProj_minusAt`, `probAllRecordsZero_minusAt`).
 -/
 
@@ -299,7 +299,8 @@ theorem funbool_to_nat_update_ne (dim c : Nat) (hc : c < dim) (f : Nat → Bool)
 theorem trace_minusAt (dim c : Nat) (hc : c < dim) (f : Nat → Bool) :
     Matrix.trace (minusAt dim c f * (minusAt dim c f)ᴴ) = 1 := by
   rw [minusAt, trace_two_term _ _ _ _ (funbool_to_nat_update_ne dim c hc f),
-    star_mul', FormalRV.Shor.MeasuredANDUncompute.star_sqrt2_half, show star (-1 : ℂ) = -1 from by simp]
+    star_mul', FormalRV.Shor.MeasuredANDUncompute.star_sqrt2_half, show star (-1 : ℂ) = -1 from by
+    simp]
   ring_nf
   rw [show ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 from by
     rw [sq]; exact_mod_cast (by
@@ -434,8 +435,9 @@ def recStep (f : Nat → Bool) (i r : Nat) : Nat → Bool :=
     does not compute `recStep`. The old cell could not see this because it re-measured the qubit
     rather than the record, so its guard never depended on `f r` at all.
 
-    ⇒ This is the same contract `FormalRV/QParamSpec/Parser.lean`'s `checkFile` enforces syntactically
-    (write-once + slots in time order); here it appears as the semantic side condition it is. -/
+    ⇒ This is the same contract `FormalRV/QParamSpec/Parser.lean`'s `checkFile` enforces
+    syntactically (write-once + slots in time order); here it appears as the semantic side condition
+    it is. -/
 theorem recCell_minusAt (dim i r c : Nat) (hi : i < dim) (hr : r < dim) (hir : i ≠ r)
     (hic : i ≠ c) (hrc : r ≠ c) (f : Nat → Bool) (hr0 : f r = false) :
     c_eval (Com.useq (Com.meas i (Com.embedU (BaseUCom.X r)) Com.cskip)
@@ -446,7 +448,7 @@ theorem recCell_minusAt (dim i r c : Nat) (hi : i < dim) (hr : r < dim) (hir : i
   by_cases h : f i
   · -- outcome 1: the record write fires, then the record guard fires and resets the qubit
     rw [meas_on_set_wire _ Com.cskip _
-        (by simpa [h] using! proj_minusAt_eq dim i c hi hic f)
+        (by simpa [h] using proj_minusAt_eq dim i c hi hic f)
         (proj_minusAt_ne dim i c hi hic false f (by simp [h])),
       BaseCom.c_eval_embedU,
       conj_outer_product (uc_eval (BaseUCom.X r : BaseUCom dim)) _,
@@ -454,7 +456,7 @@ theorem recCell_minusAt (dim i r c : Nat) (hi : i < dim) (hr : r < dim) (hir : i
     -- `update f r (!f r) r` simp-normalises to `!f r`, so the rewrite that turns it into `true`
     -- is `hr0`, not a fact about `update`.
     rw [meas_on_set_wire _ Com.cskip _
-        (by simpa [hr0] using! proj_minusAt_eq dim r c hr hrc (update f r (!f r)))
+        (by simpa [hr0] using proj_minusAt_eq dim r c hr hrc (update f r (!f r)))
         (proj_minusAt_ne dim r c hr hrc false (update f r (!f r)) (by simp [hr0])),
       BaseCom.c_eval_embedU,
       conj_outer_product (uc_eval (BaseUCom.X i : BaseUCom dim)) _,
@@ -466,11 +468,11 @@ theorem recCell_minusAt (dim i r c : Nat) (hi : i < dim) (hr : r < dim) (hir : i
     simp only [Bool.not_eq_true] at h
     rw [meas_on_clear_wire _ Com.cskip _
         (proj_minusAt_ne dim i c hi hic true f (by simp [h]))
-        (by simpa [h] using! proj_minusAt_eq dim i c hi hic f),
+        (by simpa [h] using proj_minusAt_eq dim i c hi hic f),
       BaseCom.c_eval_skip,
       meas_on_clear_wire _ Com.cskip _
         (proj_minusAt_ne dim r c hr hrc true f (by simp [hr0]))
-        (by simpa [hr0] using! proj_minusAt_eq dim r c hr hrc f),
+        (by simpa [hr0] using proj_minusAt_eq dim r c hr hrc f),
       BaseCom.c_eval_skip]
     rw [show recStep f i r = f from by
       simp [recStep, h, hr0]
@@ -506,7 +508,8 @@ theorem recProj_minusAt (dim rec c : Nat) : ∀ (n : Nat),
       · rw [ite_eq_right (by simp [h]), Matrix.mul_zero]
         simp [h]
       · simp only [Bool.not_eq_true] at h
-        rw [ite_eq_left (by simp [h]), ih (fun i hi => hd i (by omega)) (fun i hi => hc i (by omega)) f]
+        rw [ite_eq_left (by simp [h]),
+        ih (fun i hi => hd i (by omega)) (fun i hi => hc i (by omega)) f]
         simp [h]
 
 /-- **The read-off.**  `probAllRecordsZero` on a `|−⟩`-carrying state is `1` exactly when the

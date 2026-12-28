@@ -4,9 +4,9 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBack.HoareModAdd
 /-!
 # Third-step numerical result
 
-This module defines the third step's numerical result, independent of its source statement positions:
-`HoareLoop3LookupArithmetic.operand` is the looked-up operand and `HoareLoop3Middle.result` the arithmetic
-result.
+This module defines the third step's numerical result, independent of its source statement
+positions: `HoareLoop3LookupArithmetic.operand` is the looked-up operand and
+`HoareLoop3Middle.result` the arithmetic result.
 -/
 
 set_option autoImplicit false

@@ -5,15 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.CalleeRows.Hoa
 /-!
 # Fourth-loop step: products, vent loops and releases
 
-This module carries the fourth-loop step's two power products (unequal halves), the two record-conditioned
-vent loops and the two releases, each through its parsed row, on coherent families. `products_family`,
-`vent_family` and `releases_family` treat each stage, `products_release_cancel` shows that both releases
-restore the original data labels, and `products_vents_releases_family` composes all six calls.
+This module carries the fourth-loop step's two power products (unequal halves), the two
+record-conditioned vent loops and the two releases, each through its parsed row, on coherent
+families. `products_family`, `vent_family` and `releases_family` treat each stage,
+`products_release_cancel` shows that both releases restore the original data labels, and
+`products_vents_releases_family` composes all six calls.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -65,7 +64,7 @@ theorem products_family (c : Ctx) (v : String → Nat) (h : Layout v)
   change j < 2 ^ rest v at hj
   change ppAct (half v) (v "addrBase") (v "ppBase") (f i) (v "ppBase" + 2 ^ half v + j) = false
   rw [ppAct_off _ _ _ hh hlo _ _ (by rintro ⟨k, hk, he⟩; omega)]
-  simpa only [Nat.add_assoc] using! hz i hi (2 ^ half v + j) (by omega)
+  simpa only [Nat.add_assoc] using hz i hi (2 ^ half v + j) (by omega)
 
 /-- The product postconditions leave the later record bits to the vents. -/
 theorem productsLabel_record (v : String → Nat) (h : Layout v) (f : Nat → Bool)
@@ -168,7 +167,6 @@ theorem releases_family (c : Ctx) (v : String → Nat) (h : Layout v)
   have first := HoareProductActionConsume.release_on_action 0 lc lo lv lowSep lowCb lowFit
     S α lab hlo (fun x hx q hq hd ↦ hz x hx q hq (by
       change q < relBase v + (2 ^ half v - half v - 1) at hd
-      change q < relBase v + relW v + relWH v
       unfold relW; omega)) _
     (HoarePowerProductRelease.block 0 lc lo lv)
   have highCut : hi "ppBase" + 2 ^ hi "k" ≤ base := by
@@ -233,7 +231,7 @@ theorem products_release_inputs (v : String → Nat) (h : Layout v) (f : Nat →
     intro j hj
     rw [ppAct_off (half v) (v "addrBase") (v "ppBase") hh hsL _ _
       (by rintro ⟨t, ht, he⟩; omega)]
-    simpa only [Nat.add_assoc] using! hz (2 ^ half v + j) (by omega)
+    simpa only [Nat.add_assoc] using hz (2 ^ half v + j) (by omega)
   have addrH (t : Nat) (ht : t < rest v) :
       ppAct (half v) (v "addrBase") (v "ppBase") f (v "addrBase" + half v + t) =
         (bitWord (fun t ↦ relAct (half v) (v "addrBase") (v "ppBase")
@@ -278,7 +276,7 @@ theorem products_release_cancel (v : String → Nat) (h : Layout v) (f : Nat →
         (fun t ht ↦ (testBit_bitWord (fun s ↦ relAct (half v) (v "addrBase")
           (v "ppBase") (productsLabel v f) (v "addrBase" + half v + s))
           (rest v) t ht).symm)]
-      simpa only [Nat.add_assoc] using! (hz (2 ^ half v + j) (by omega)).symm
+      simpa only [Nat.add_assoc] using (hz (2 ^ half v + j) (by omega)).symm
     · rw [relAct_off (rest v) (v "addrBase" + half v) (v "ppBase" + 2 ^ half v)
         hsH _ _ hh', relAct_off (half v) (v "addrBase") (v "ppBase") hsL _ _ hl]
       unfold productsLabel

@@ -6,18 +6,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeFamily
 # Generic tools for the coherent `gLoop1` row
 
 This module provides generic tools for the coherent `gLoop1` row. A window of `gLoop1` is a chain of
-callee rows and parent statements carried through the record-branch invariant `HoareLoop3Coherent.BrInv`.
-The stage conditions a label map owes (it keeps the forgotten wires and reads nothing there) follow from
-its commuting with writes to those wires (`FramesIn`, `keep_of_framesIn`, `pi_of_framesIn`), read on the
-label cut to the register (`trunc`). The vent is a record-controlled stage: its rows hold on pairs of
-labels reading one record word (`stage_keyed`). After a window the readout branches differ only on their
-records, at one weight, and merge into one retained family (`merge_records`).
+callee rows and parent statements carried through the record-branch invariant
+`HoareLoop3Coherent.BrInv`. The stage conditions a label map owes (it keeps the forgotten wires and
+reads nothing there) follow from its commuting with writes to those wires (`FramesIn`,
+`keep_of_framesIn`, `pi_of_framesIn`), read on the label cut to the register (`trunc`). The vent is
+a record-controlled stage: its rows hold on pairs of labels reading one record word (`stage_keyed`).
+After a window the readout branches differ only on their records, at one weight, and merge into one
+retained family (`merge_records`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 
@@ -144,7 +142,7 @@ theorem brInv_start {dim : Nat} {ι : Type} (B : List Nat) (S : Finset ι) (a : 
     (L : ι → Nat → Bool) (rho : DensityMat dim) (hpos : rho.PosSemidef)
     (he : forgetRest dim B rho = forgetRest dim B (superOf dim S a L)) :
     BrInv [] B S (fun _ ↦ a) (fun _ ↦ L) rho := by
-  have h0 : ∀ m, m < 2 ^ ([] : List Nat).length → m = 0 := fun m hm ↦ by simpa using! hm
+  have h0 : ∀ m, m < 2 ^ ([] : List Nat).length → m = 0 := fun m hm ↦ by simpa using hm
   refine ⟨hpos, ?_, ?_, ?_⟩
   · unfold ClassicalOnWires
     rw [Finset.sum_eq_single ⟨0, by simp⟩

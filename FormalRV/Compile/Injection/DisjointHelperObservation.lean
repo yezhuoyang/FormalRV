@@ -105,7 +105,7 @@ theorem canonical_transport (p : Fin source → Fin width) (hp : Function.Inject
   intro i j he
   have hj : j.val = 0 := by omega
   apply outside i
-  simpa only [CanonicalPreparationChart.boundedPorts, hj, Nat.add_zero] using!
+  simpa only [CanonicalPreparationChart.boundedPorts, hj, Nat.add_zero] using
     congrArg Fin.val he
 
 #verify_clean factor

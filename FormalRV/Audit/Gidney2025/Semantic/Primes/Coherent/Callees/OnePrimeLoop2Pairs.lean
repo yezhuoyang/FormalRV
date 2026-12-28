@@ -5,15 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Callees.HoareOnePrimeT
 /-!
 # Second-loop rows on pairs of members
 
-This module reads the second loop's and its reversal's parsed rows on pairs of their members, polarized over
-their amplitude tables (`family_pair`): with the loop's records forgotten, every pair of input labels moves
-to the pair of output labels. `l2_pair` gives the `gLoop2` row and `u2_pair` the `gUnloop2` row on a pair of
-members; `ampC` is the amplitude table they share.
+This module reads the second loop's and its reversal's parsed rows on pairs of their members,
+polarized over their amplitude tables (`family_pair`): with the loop's records forgotten, every pair
+of input labels moves to the pair of output labels. `l2_pair` gives the `gLoop2` row and `u2_pair`
+the `gUnloop2` row on a pair of members; `ampC` is the amplitude table they share.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -35,7 +33,7 @@ theorem enc2_inj (dim : Nat) (p q : Nat × Nat) (hp : p.1 < 2 ^ dim) (hq : q.1 <
     (h : p.1 + 2 ^ dim * p.2 = q.1 + 2 ^ dim * q.2) : p = q := by
   have h1 : p.1 = q.1 := by
     have e := congrArg (· % 2 ^ dim) h
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp, Nat.mod_eq_of_lt hq] using! e
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp, Nat.mod_eq_of_lt hq] using e
   have h2 : p.2 = q.2 := by
     rw [h1] at h
     exact Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos dim) (by omega)

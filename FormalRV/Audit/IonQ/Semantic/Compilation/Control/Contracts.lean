@@ -28,7 +28,6 @@ The tactics mirror the admission's: `ctl_start` reads a gadget's body and its pr
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Control
 
@@ -156,7 +155,8 @@ scoped macro "ctl_special" : tactic => `(tactic| (
   subst hd
   simp [dict, fuse] at hR
   subst hR
-  simp only [KC, X, String.reduceEq, or_self, or_false, false_or, or_true, true_or, ↓reduceIte, K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv,
+  simp only [KC, X, String.reduceEq, or_self, or_false, false_or, or_true, true_or, ↓reduceIte, K,
+    val, FormalRV.Symbolic.ScalarEnv.get_varEnv,
     preXor, preCx, preCswap, preTape, preClear, preTopEq, preLadder, preQrom, prePhase, Disj,
     Off, Rec, Add3, Add3C, preWrapAdd, preModAdd, preModCompl, preRelLadder, preModNeg, SqChain,
     preSqStep, preSquare, preLocalAdd, preComplC, preLocalSub, preWrapSub, preAddBDigit, preAddB,

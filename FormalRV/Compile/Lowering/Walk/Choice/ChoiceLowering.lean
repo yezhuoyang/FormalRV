@@ -4,12 +4,12 @@ import FormalRV.Compile.Lowering.Walk.SparseLoweringHistory
 /-!
 # Lowering of parameter choices
 
-This module compiles both parameter arms against the same entry bindings and distinct resource bands: `lower`
-produces a `Result` and `lowerThen` adds a continuation. Accepted lowering constructs the joined context,
-canonical sparse replay and its continuation (`correct`, `correct_then`); neither arm's intermediate histories
-nor the joined invariant are theorem inputs. The selected action tree `Result.tree` is the semantic view of
-the choice; retained-loop decoding is a separate syntax obligation, not an assumption of the context
-construction.
+This module compiles both parameter arms against the same entry bindings and distinct resource
+bands: `lower` produces a `Result` and `lowerThen` adds a continuation. Accepted lowering constructs
+the joined context, canonical sparse replay and its continuation (`correct`, `correct_then`);
+neither arm's intermediate histories nor the joined invariant are theorem inputs. The selected
+action tree `Result.tree` is the semantic view of the choice; retained-loop decoding is a separate
+syntax obligation, not an assumption of the context construction.
 -/
 
 namespace FormalRV.Compile.ChoiceLowering
@@ -46,7 +46,7 @@ theorem inputs (accepted : lower cfg before first second = .ok result) :
       | ok right =>
           have equal : result = ⟨left, right⟩ := by
             simpa [lower, hl, hr, Except.bind, Bind.bind, Except.pure, Pure.pure]
-              using! accepted.symm
+              using accepted.symm
           subst result
           exact ⟨rfl, hr⟩
 
@@ -87,7 +87,7 @@ theorem correct (cfg : Config) (env : Environment) (ctx : Instrument.Context)
         exact ⟨input, inputMember, ChoiceContext.left_history history result.right.after⟩
       refine ⟨after, ?_, ?_, joined⟩
       · simpa only [Result.tree, selected, ite_true, SourceComposition.expansion,
-          SourceExecution.expandBody] using! replay
+          SourceExecution.expandBody] using replay
       · intro output member
         obtain ⟨input, inputMember, history⟩ := joined output member
         exact ChoiceContext.joined (valid input inputMember) (invariants output member)
@@ -108,7 +108,7 @@ theorem correct (cfg : Config) (env : Environment) (ctx : Instrument.Context)
       refine ⟨after, ?_, ?_, joined⟩
       · simpa only [Result.tree, selected, Bool.false_eq_true, ite_false,
           SourceComposition.expansion,
-          SourceExecution.expandBody] using! replay
+          SourceExecution.expandBody] using replay
       · intro output member
         obtain ⟨input, inputMember, history⟩ := joined output member
         exact ChoiceContext.joined (valid input inputMember) (invariants output member)
@@ -131,7 +131,7 @@ theorem then_inputs (accepted : lowerThen cfg state first second tail = .ok outp
       | ok ending =>
           have equal : output = (choice, ending) := by
             simpa [lowerThen, hc, ht, Except.bind, Bind.bind, Except.pure, Pure.pure]
-              using! accepted.symm
+              using accepted.symm
           subst output
           exact ⟨rfl, ht⟩
 
@@ -160,7 +160,7 @@ theorem correct_then (cfg : Config) (env : Environment) (ctx : Instrument.Contex
     tailConditions (choiceReplay.nonempty nonempty) choiceValid
   refine ⟨after, ?_, tailValid, choiceHistory.trans tailHistory⟩
   simpa only [SourceComposition.expansion, SourceExecution.expandBody,
-    TargetContinuation.spine_attach] using! SparseReplay.Derivation.seq choiceReplay tailReplay
+    TargetContinuation.spine_attach] using SparseReplay.Derivation.seq choiceReplay tailReplay
 
 #verify_clean inputs
 #verify_clean correct

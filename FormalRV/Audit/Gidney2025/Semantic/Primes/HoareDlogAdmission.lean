@@ -8,16 +8,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareMaskAdmission
 # Discharging the discrete-log caller clauses from the top guard
 
 This module discharges the two discrete-log caller clauses from the parsed top guard
-(`dlog_clauses_of_top`). The table range and tail cleanup are conclusions, never extra premises. The tables
-are the instance's (`HoareDlogTables.Tables`); the table range and logarithm facts come from the parsed
-window-table clauses (`top_table_powers`), and `1 < modN` is derived from the instance relation
-`powMod(baseG, ehLogD, modN) * baseH % modN = 1` (`modN_gt_one_of_top`). `resAt_product_of_top` shows that
-the parsed residue is the product, modulo the prime, of the window products the exponent word selects.
+(`dlog_clauses_of_top`). The table range and tail cleanup are conclusions, never extra premises. The
+tables are the instance's (`HoareDlogTables.Tables`); the table range and logarithm facts come from
+the parsed window-table clauses (`top_table_powers`), and `1 < modN` is derived from the instance
+relation `powMod(baseG, ehLogD, modN) * baseH % modN = 1` (`modN_gt_one_of_top`).
+`resAt_product_of_top` shows that the parsed residue is the product, modulo the prime, of the window
+products the exponent word selects.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.HoareDlogAdmission
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -128,7 +127,7 @@ theorem tail_clause_holds (F : Nat) (c : Ctx) (v : String → Nat)
   intro y _
   let cc := c.withVar "y" (y : ℂ)
   have vc (name : String) (hne : name ≠ "y") : cc.lookupVar name = (v name : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using! hv name
+    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using hv name
   have vy (f : Nat) : SExpr.evalF gDefs f cc (.var "y") = (y : ℂ) := by
     simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   have he := dlogAfter_tail_zero F cc (.add (.var "P") (.lit 1)) (.var "y")
@@ -209,7 +208,7 @@ private theorem window_power (W1 p g : Nat) (table values : Nat → Nat)
   rw [← Finset.prod_pow_eq_pow_sum]
   refine Finset.prod_congr rfl fun j hj ↦ ?_
   have he := (ZMod.natCast_eq_natCast_iff' _ _ _).mpr (h j (Finset.mem_range.mp hj))
-  simpa only [Nat.cast_pow] using! he
+  simpa only [Nat.cast_pow] using he
 
 private theorem residue_product (T : HoareDlogTables.Tables) (j w y p i d cl g h N mx m : Nat)
     (hbudget : j < 2 ^ (d - cl)) (hcl : cl ≤ d)

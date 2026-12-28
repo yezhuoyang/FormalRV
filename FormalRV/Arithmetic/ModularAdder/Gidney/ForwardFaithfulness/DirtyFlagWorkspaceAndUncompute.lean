@@ -3,14 +3,15 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.AdderAndConst
 /-!
 # Dirty-flag modular adder workspace and the flag uncompute
 
-This module proves the workspace properties of the dirty-flag Gidney modular adder and the correctness of
-the flag uncompute. `modAddConstGate_dirtyFlag_workspace` shows that `modAddConstGate_dirtyFlag` is
-`WellTyped` on `flagIdx + 1` qubits, restores the read register, clears the carries and leaves the flag at
-`decide ((x + c) < N)`. Using `flag = decide (m ≥ c)` for `m = (x + c) % N`, `flagUncomputeGate_correct`
-shows that the gate subtract `c`, CX into the flag, X, add `c` restores a clean `adder_input_F` state; it
-rests on the general state equations `addConstGate_state_eq_general` and `subConstGate_state_eq_general`.
-It also proves `modAddConstArithmeticSpec_eq_mod`, identifying the pipeline's arithmetic spec with
-`(x + c) % N`. It is the second part of `Gidney.ForwardFaithfulness`.
+This module proves the workspace properties of the dirty-flag Gidney modular adder and the
+correctness of the flag uncompute. `modAddConstGate_dirtyFlag_workspace` shows that
+`modAddConstGate_dirtyFlag` is `WellTyped` on `flagIdx + 1` qubits, restores the read register,
+clears the carries and leaves the flag at `decide ((x + c) < N)`. Using `flag = decide (m ≥ c)` for
+`m = (x + c) % N`, `flagUncomputeGate_correct` shows that the gate subtract `c`, CX into the flag,
+X, add `c` restores a clean `adder_input_F` state; it rests on the general state equations
+`addConstGate_state_eq_general` and `subConstGate_state_eq_general`. It also proves
+`modAddConstArithmeticSpec_eq_mod`, identifying the pipeline's arithmetic spec with `(x + c) % N`.
+It is the second part of `Gidney.ForwardFaithfulness`.
 -/
 
 namespace FormalRV.Arithmetic

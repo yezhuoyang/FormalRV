@@ -4,12 +4,12 @@ import FormalRV.QParamPPM.CczTeleport.Auto.AutoAlgebra
 /-!
 # Branch-sum steps of the automatic CCZ teleport channel
 
-This module proves the per-step lemmas that evaluate the automatic CCZ teleport's ground commands on a
-sum of branches. `condNot_step` shows that `condNotCom r Q` (`X r; cif r Q; X r`) runs `Q` exactly on the
-branches whose record is clear, and `frame1` handles a frame step with no junk. For a routing pair it
-defines the `Z` and `X` read blocks `zBlock` and `xBlock` and their guarded pair `pairCom`, and
-`pair_step` shows that each branch splits by the two outcomes with the pair's projectors and frames
-joining the branch operator.
+This module proves the per-step lemmas that evaluate the automatic CCZ teleport's ground commands on
+a sum of branches. `condNot_step` shows that `condNotCom r Q` (`X r; cif r Q; X r`) runs `Q` exactly
+on the branches whose record is clear, and `frame1` handles a frame step with no junk. For a routing
+pair it defines the `Z` and `X` read blocks `zBlock` and `xBlock` and their guarded pair `pairCom`,
+and `pair_step` shows that each branch splits by the two outcomes with the pair's projectors and
+frames joining the branch operator.
 -/
 
 set_option autoImplicit false
@@ -30,7 +30,8 @@ variable {dim : Nat}
 
 /-- `when !r: Q`, as the ground commands `X r; cif r Q; X r`. -/
 noncomputable def condNotCom (r : Nat) (Q : BaseCom dim) : BaseCom dim :=
-  Com.useq (Com.embedU (BaseUCom.X r)) (Com.useq (Com.meas r Q Com.cskip) (Com.embedU (BaseUCom.X r)))
+  Com.useq (Com.embedU (BaseUCom.X r))
+    (Com.useq (Com.meas r Q Com.cskip) (Com.embedU (BaseUCom.X r)))
 
 theorem conjBy_sum_dm (K : Square dim) {ι : Type*} [Fintype ι] (f : ι → DensityMat dim) :
     conjBy K (∑ i, f i) = ∑ i, conjBy K (f i) := by
@@ -48,13 +49,13 @@ theorem condNot_step {ι : Type*} [Fintype ι] (r : Nat) (hr : r < dim) (Q : Bas
   simp only [condNotCom, c_eval_useq, c_eval_embedU_conj, uc_eval_X_eq, conjBy_sum_dm]
   rw [cond_step r Q (fun i ↦ conjBy (pad_u dim r σx) (S i))
     (fun i ↦ conjBy (pad_u dim r σx) (S' i)) (fun i ↦ !sel i)
-    (fun i ↦ by simpa only [conjBy, pad_u_conjTranspose, σx_conjTranspose] using!
+    (fun i ↦ by simpa only [conjBy, pad_u_conjTranspose, σx_conjTranspose] using
       suppAt_flip hr (hsupp i))
     (fun i h ↦ by
-      have hs : sel i = false := by simpa using! h
+      have hs : sel i = false := by simpa using h
       rw [hQ, hfalse i hs])
     (fun i h ↦ by
-      have hs : sel i = true := by simpa using! h
+      have hs : sel i = true := by simpa using h
       show conjBy _ (S' i) = conjBy _ (S i)
       rw [htrue i hs]), conjBy_sum_dm]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -97,7 +98,8 @@ theorem cProj {P : Square dim} {w : Nat} (h : CommutesAt P w) (b : Bool) :
     CommutesAt (projHalf P b) w := by
   rw [FormalRV.QParamPPM.GenericTChannel.projHalf_eq_halfProj]; exact h.halfProj _
 
-theorem cIfD {D : Square dim} {w : Nat} (h : CommutesAt D w) (s : Bool) : CommutesAt (ifD s D) w := by
+theorem cIfD {D : Square dim} {w : Nat} (h : CommutesAt D w) (s : Bool) :
+    CommutesAt (ifD s D) w := by
   unfold ifD; split
   · exact h
   · exact fun V ↦ by simp
@@ -126,11 +128,11 @@ theorem zblock_sum (M : Nat) (p q : Fin dim) (z1 z2 pu pv : Nat) (Fu Fv : BaseCo
   have flipS : ∀ {r w : Nat} (b b' : Bool) {σ : DensityMat dim}, r ≠ w → SuppAt dim w b' σ →
       SuppAt dim w b' (flip r b σ) := fun b b' _ h hs ↦ flip_supp_other h b b' hs
   simp only [zBlock, c_eval_useq]
-  rw [meas_step M z1 [⟨p, .z⟩] hM (by simp) (by simp) (by simpa using! Ne.symm hpM)
-    (by simpa using! Ne.symm hpz1) hz1M K T hTM (fun i ↦ (hK i M (by simp)).proj false)
+  rw [meas_step M z1 [⟨p, .z⟩] hM (by simp) (by simp) (by simpa using Ne.symm hpM)
+    (by simpa using Ne.symm hpz1) hz1M K T hTM (fun i ↦ (hK i M (by simp)).proj false)
     (fun i ↦ hK i z1 (by simp)) (hPp z1 (by simp))]
-  rw [meas_step M z2 [⟨q, .z⟩] hM (by simp) (by simp) (by simpa using! Ne.symm hqM)
-    (by simpa using! Ne.symm hqz2) hz2M
+  rw [meas_step M z2 [⟨q, .z⟩] hM (by simp) (by simp) (by simpa using Ne.symm hqM)
+    (by simpa using Ne.symm hqz2) hz2M
     (fun r : ι × Bool ↦ projHalf (paulis dim [⟨p, .z⟩]) r.2 * K r.1)
     (fun r ↦ flip z1 r.2 (T r.1)) (fun r ↦ flipS _ _ hz1M (hTM r.1))
     (fun r ↦ ((cProj (hPp M (by simp)) r.2).mul (hK r.1 M (by simp))).proj false)
@@ -144,10 +146,12 @@ theorem zblock_sum (M : Nat) (p q : Fin dim) (z1 z2 pu pv : Nat) (Fu Fv : BaseCo
     (fun r ↦ flip_supp_self hz2 r.2 (flipS _ _ hz12 (hTz2 r.1.1)))]
   rw [frame1 pv Fu Du hFu _ (fun r ↦ (cIfD (hDu pv (by simp)) _).mul (hK2 pv (by simp) r)) _
     (fun r ↦ selV r.1.1) (fun r ↦ flipS _ _ (Ne.symm hpv2) (flipS _ _ (Ne.symm hpv1) (hTv r.1.1)))]
-  rw [frame1 z1 Fv Dv hFv _ (fun r ↦ (cIfD (hDu z1 (by simp)) _).mul ((cIfD (hDu z1 (by simp)) _).mul
+  rw [frame1 z1 Fv Dv hFv _
+    (fun r ↦ (cIfD (hDu z1 (by simp)) _).mul ((cIfD (hDu z1 (by simp)) _).mul
       (hK2 z1 (by simp) r))) _ (fun r ↦ r.1.2)
     (fun r ↦ flipS _ _ hz12.symm (flip_supp_self hz1 r.1.2 (hTz1 r.1.1)))]
-  rw [frame1 pu Fv Dv hFv _ (fun r ↦ (cIfD (hDv pu (by simp)) _).mul ((cIfD (hDu pu (by simp)) _).mul
+  rw [frame1 pu Fv Dv hFv _
+    (fun r ↦ (cIfD (hDv pu (by simp)) _).mul ((cIfD (hDu pu (by simp)) _).mul
       ((cIfD (hDu pu (by simp)) _).mul (hK2 pu (by simp) r)))) _ (fun r ↦ selU r.1.1)
     (fun r ↦ flipS _ _ (Ne.symm hpu2) (flipS _ _ (Ne.symm hpu1) (hTu r.1.1)))]
 
@@ -172,11 +176,11 @@ theorem xblock_sum (M : Nat) (p q : Fin dim) (x1 x2 : Nat) (Fu Fv : BaseCom dim)
   have flipS : ∀ {r w : Nat} (b b' : Bool) {σ : DensityMat dim}, r ≠ w → SuppAt dim w b' σ →
       SuppAt dim w b' (flip r b σ) := fun b b' _ h hs ↦ flip_supp_other h b b' hs
   simp only [xBlock, c_eval_useq]
-  rw [meas_step M x1 [⟨p, .x⟩] hM (by simp) (by simp) (by simpa using! Ne.symm hpM)
-    (by simpa using! Ne.symm hpx1) hx1M K T hTM (fun i ↦ (hK i M (by simp)).proj false)
+  rw [meas_step M x1 [⟨p, .x⟩] hM (by simp) (by simp) (by simpa using Ne.symm hpM)
+    (by simpa using Ne.symm hpx1) hx1M K T hTM (fun i ↦ (hK i M (by simp)).proj false)
     (fun i ↦ hK i x1 (by simp)) (hPp x1 (by simp))]
-  rw [meas_step M x2 [⟨q, .x⟩] hM (by simp) (by simp) (by simpa using! Ne.symm hqM)
-    (by simpa using! Ne.symm hqx2) hx2M
+  rw [meas_step M x2 [⟨q, .x⟩] hM (by simp) (by simp) (by simpa using Ne.symm hqM)
+    (by simpa using Ne.symm hqx2) hx2M
     (fun r : ι × Bool ↦ projHalf (paulis dim [⟨p, .x⟩]) r.2 * K r.1)
     (fun r ↦ flip x1 r.2 (T r.1)) (fun r ↦ flipS _ _ hx1M (hTM r.1))
     (fun r ↦ ((cProj (hPp M (by simp)) r.2).mul (hK r.1 M (by simp))).proj false)
@@ -218,7 +222,8 @@ noncomputable def pairK (p q : Fin dim) (Du Dv : Square dim) (c s1 s2 su sv : Bo
     (projHalf (paulis dim [⟨p, .x⟩]) s1 * K)))
 
 /-- The records a routing pair writes: `z1 z2` when chosen, `x1 x2` otherwise. -/
-noncomputable def pairT (z1 z2 x1 x2 : Nat) (c s1 s2 : Bool) (T : DensityMat dim) : DensityMat dim :=
+noncomputable def pairT (z1 z2 x1 x2 : Nat) (c s1 s2 : Bool) (T : DensityMat dim) :
+    DensityMat dim :=
   if c then flip z2 s2 (flip z1 s1 T) else flip x2 s2 (flip x1 s1 T)
 
 /-- **A routing pair's guarded read blocks on a branch sum**: on each branch, the choice record
@@ -270,15 +275,14 @@ theorem pair_step (M m : Nat) (p q : Fin dim) (z1 z2 x1 x2 pu pv : Nat) (Fu Fv :
           (pairT z1 z2 x1 x2 true r.1.2 r.2 (T i)) else conjBy (K i) (T i))
     sel (fun i ↦ suppAt_conjBy _ ((hK i m (by simp)).proj _) (hTm i))
     (fun i hi ↦ by
-      beta_reduce
-      rw [ite_eq_left hi, one i, zblock_sum M p q z1 z2 pu pv Fu Fv Du Dv hFu hFv hM hz1 hz2 hpM hqM hpz1
-        hqz2 hz1M hz2M hz12 hpu1 hpu2 hpv1 hpv2 (fun w hw ↦ hDu w (sDz w hw))
+      rw [ite_eq_left hi, one i, zblock_sum M p q z1 z2 pu pv Fu Fv Du Dv hFu hFv hM hz1 hz2 hpM
+        hqM hpz1 hqz2 hz1M hz2M hz12 hpu1 hpu2 hpv1 hpv2 (fun w hw ↦ hDu w (sDz w hw))
         (fun w hw ↦ hDv w (sDz w hw)) (fun _ : Unit ↦ K i) (fun _ ↦ T i)
         (fun _ ↦ selU i) (fun _ ↦ selV i) (fun _ ↦ hTM i) (fun _ ↦ hTz1 i) (fun _ ↦ hTz2 i)
         (fun _ ↦ hTu i) (fun _ ↦ hTv i) (fun _ w hw ↦ hK i w (sKz w hw))
         (fun w hw ↦ hPZp w (sPz w hw)) (fun w hw ↦ hPZq w (sPz w hw))]
       simp only [pairK, pairT, ite_true])
-    (fun i hi ↦ by beta_reduce; rw [ite_eq_right (by simp [hi])])]
+    (fun i hi ↦ by rw [ite_eq_right (by simp [hi])])]
   -- the `X` block on the others
   have sKx : ∀ w ∈ [M, x1, x2], w ∈ [M, z1, z2, x1, x2, pu, pv, m] := by
     intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
@@ -304,7 +308,6 @@ theorem pair_step (M m : Nat) (p q : Fin dim) (z1 z2 x1 x2 pu pv : Nat) (Fu Fv :
           (pairT z1 z2 x1 x2 false r.1.2 r.2 (T i)))
     sel
     (fun i ↦ by
-      beta_reduce
       cases hs : sel i
       · simp only [Bool.false_eq_true, ite_false]
         exact suppAt_conjBy _ ((hK i m (by simp)).proj _) (hs ▸ hTm i)
@@ -313,14 +316,13 @@ theorem pair_step (M m : Nat) (p q : Fin dim) (z1 z2 x1 x2 pu pv : Nat) (Fu Fv :
         simp only [pairT, ite_true]
         exact flipS _ _ hz2m (flipS _ _ hz1m (hs ▸ hTm i)))
     (fun i hi ↦ by
-      beta_reduce
       rw [ite_eq_right (by simp [hi]), ite_eq_right (by simp [hi]), one i,
         xblock_sum M p q x1 x2 Fu Fv Du Dv hFu hFv hM hx1 hx2 hpM hqM hpx1 hqx2 hx1M hx2M hx12
         (fun w hw ↦ hDu w (sDx w hw)) (fun w hw ↦ hDv w (sDx w hw)) (fun _ : Unit ↦ K i)
         (fun _ ↦ T i) (fun _ ↦ hTM i) (fun _ ↦ hTx1 i) (fun _ ↦ hTx2 i)
         (fun _ w hw ↦ hK i w (sKx w hw)) hPXp hPXq]
       simp only [pairK, pairT, Bool.false_eq_true, ite_false])
-    (fun i hi ↦ by beta_reduce; rw [ite_eq_left hi, ite_eq_left hi])]
+    (fun i hi ↦ by rw [ite_eq_left hi, ite_eq_left hi])]
   -- one sum
   rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun i _ ↦ ?_

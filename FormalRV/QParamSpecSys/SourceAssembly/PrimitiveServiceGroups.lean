@@ -5,9 +5,9 @@ import FormalRV.QParamSpecSys.Services.ServiceSweepAdmission
 # Primitive service groups
 
 This module packages primitive services using the canonical instruction weights: `reservation`,
-`group`, `groups` and `registry`, with `profile_capacity`, `singleton_peak`, `accepted`, `exact_ops`,
-`exact_claims`, `parent_eq` and `registry_primitive`. This service-only view does not erase opaque calls
-or discharge lifetime, timing-validity, source or protocol obligations.
+`group`, `groups` and `registry`, with `profile_capacity`, `singleton_peak`, `accepted`,
+`exact_ops`, `exact_claims`, `parent_eq` and `registry_primitive`. This service-only view does not
+erase opaque calls or discharge lifetime, timing-validity, source or protocol obligations.
 -/
 namespace FormalRV.QParamSpecSys.PrimitiveServiceGroups
 open FormalRV.System.SysProg MachineContract GadgetServices
@@ -56,7 +56,8 @@ theorem exact_claims (timing : SysParams) (env : String â†’ Nat) (extra : Axis â
     (ops : List SysOp) (axis : Axis) :
     ServiceSweepAdmission.reservations axis
         ((groups timing env extra ops).map CertifiedGroup.reservation) =
-      ServiceSweep.windows (weight timing env axis (extra := extra)) (traceWindows timing env ops) := by
+      ServiceSweep.windows (weight timing env axis (extra := extra))
+      (traceWindows timing env ops) := by
   simp only [ServiceSweepAdmission.reservations, groups, List.map_map, Function.comp_def,
     group, profile_capacity, ServiceSweep.windows, traceWindows]
   rfl

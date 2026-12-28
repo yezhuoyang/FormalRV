@@ -4,10 +4,11 @@ import FormalRV.QParamSpec.Parser
 # Spec clauses of a `.qppm` taken from its `.prog`
 
 This module extracts the spec clauses a `.qppm` artifact inherits unchanged from the `.prog` it was
-compiled from: `specBlocksOf` slices the spec blocks, dropping the `resource` line and its continuations,
-blank lines and comments, and `headerTablesOf` carries the source header's tables as text, including
-wrapped `define` bodies. It also resolves the files of a corpus unit (`unitDir`, `srcOf`, `dstOf`,
-`qecOf`, `sysprogOf`, `corpusUnits`) and the IO resolvers `resolveProg` and `resolveQppm`.
+compiled from: `specBlocksOf` slices the spec blocks, dropping the `resource` line and its
+continuations, blank lines and comments, and `headerTablesOf` carries the source header's tables as
+text, including wrapped `define` bodies. It also resolves the files of a corpus unit (`unitDir`,
+`srcOf`, `dstOf`, `qecOf`, `sysprogOf`, `corpusUnits`) and the IO resolvers `resolveProg` and
+`resolveQppm`.
 -/
 
 namespace FormalRV.QParamSpecPPM.SourceSpecs
@@ -107,7 +108,8 @@ this table is `compiler/lib/prog_to_qppm/progc.ml`.
 `srcOf` and `dstOf` are both derived from this function, so they stay duals: adding an example is
 one line here, and the two cannot be edited apart. -/
 def subjectOf (nm : String) : String :=
-  -- an exercise `ex_X` lives in subject `X` — `DJLegacy` compiles `FormalRV/Examples/DJ/DJLegacy.prog`
+  -- an exercise `ex_X` lives in subject `X` — `DJLegacy` compiles
+  -- `FormalRV/Examples/DJ/DJLegacy.prog`
   if nm.endsWith "Legacy" then (nm.dropEnd 6).toString
   else if nm == "primer" then "Primer"
   else if nm == "DJ" then "DJ"

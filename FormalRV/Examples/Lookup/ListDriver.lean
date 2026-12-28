@@ -7,22 +7,20 @@ import FormalRV.Examples.Grover.GadgetSpec
 # Record-band driver controls and the `unaryQROMSegCoh` lane at `d = 2`
 
 This module exercises the list-level record-band driver of `QParamSpec/Basis/RecordMixture.lean`
-(`satisfiesKetStab_of_branches`) on the Lookup rows, which are stated against `specTriple`, where the record
-band ends maximally mixed. Its controls show that the driver accepts a branch mixture that full-register
-equality refuses (`branch_mixture_accepted_and_full_equality_refuses`) and still refutes an error on a named
-wire (`list_driver_still_refutes_a_named_wire_error`). For `unaryQROMSegCoh` at `d = 2` it measures, off the
-parse, the wires the `ensures` leaves unnamed and the record slots the elaborated circuit writes, shows that
-`comReady = true` is not a witness that elaboration finished (`lkSeg_comReady_is_not_ground`,
-`lkSeg_comReady_fuel_loses_a_record_wire`), and proves `lkSeg_branch_core_always_exists`. No theorem here closes
-a row; the bounded reduction is in `SegCohD2`.
+(`satisfiesKetStab_of_branches`) on the Lookup rows, which are stated against `specTriple`, where
+the record band ends maximally mixed. Its controls show that the driver accepts a branch mixture
+that full-register equality refuses (`branch_mixture_accepted_and_full_equality_refuses`) and still
+refutes an error on a named wire (`list_driver_still_refutes_a_named_wire_error`). For
+`unaryQROMSegCoh` at `d = 2` it measures, off the parse, the wires the `ensures` leaves unnamed and
+the record slots the elaborated circuit writes, shows that `comReady = true` is not a witness that
+elaboration finished (`lkSeg_comReady_is_not_ground`, `lkSeg_comReady_fuel_loses_a_record_wire`),
+and proves `lkSeg_branch_core_always_exists`. No theorem here closes a row; the bounded reduction is
+in `SegCohD2`.
 -/
 
 open FormalRV.QParamSpec
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.dupNamespace false
-set_option maxHeartbeats 1600000
-set_option maxRecDepth 800000
 
 namespace FormalRV.Examples.Lookup.ListDriver
 
@@ -36,11 +34,13 @@ open Matrix
 /-! ## §0 The corrected arm, copied (agentARM) — `forgetRest` and `satisfiesKetStab` -/
 
 -- `c_eval_resetAt`, `resetAt_blind_to_X`, `resetAt_of_support` and `forgetRest_of_support` live in
--- `FormalRV/QParamSpec/QParam/QParamMeaning.lean` §1c′; `proj0_σx_eq` and `proj_eq_pad` in `Core/UComUnitary.lean`;
--- `pad_sandwich` in `Core/DensitySem.lean`; `pure_diag_one` and `pure_flip_ne` in
--- `Core/GateDecompositions.lean`; the `|f⟩⟨f| ≠ 0` fact is `CircPairRail.outerOf_self_ne_zero`.
+-- `FormalRV/QParamSpec/QParam/QParamMeaning.lean` §1c′; `proj0_σx_eq` and `proj_eq_pad` in
+-- `Core/UComUnitary.lean`; `pad_sandwich` in `Core/DensitySem.lean`; `pure_diag_one` and
+-- `pure_flip_ne` in `Core/GateDecompositions.lean`; the `|f⟩⟨f| ≠ 0` fact is
+-- `CircPairRail.outerOf_self_ne_zero`.
 
--- proj_conjTranspose: the one copy is BaseUCom.proj_conjTranspose (Core/UComUnitary.lean §2b).  Its argument order is (q dim b), matching BaseUCom.proj; the copy here took (dim w b).
+-- proj_conjTranspose: the one copy is BaseUCom.proj_conjTranspose (Core/UComUnitary.lean §2b).  Its
+-- argument order is (q dim b), matching BaseUCom.proj; the copy here took (dim w b).
 
 /-! ## §3 The controls — the driver must accept what full equality refuses,
     and it must still refuse an error on a named wire.
@@ -72,7 +72,7 @@ theorem wit_restWires (de : DefEnv) (fuel : Nat) (c : Ctx) :
     was built for. -/
 theorem wit_restWires_is_not_a_singleton : ∀ w : Nat, ([1, 2] : List Nat) ≠ [w] := by
   intro w h
-  simpa using! congrArg List.length h
+  simpa using congrArg List.length h
 
 abbrev f0 : BasisFn := fun _ => false
 abbrev g2 : BasisFn := update f0 2 true
@@ -337,10 +337,10 @@ def cifLits : Circ → List Nat
 
 /-! ### §5c′ A finding — `comReady = true` is not a witness that elaboration finished.
 
-`Circ.comReady` (`FormalRV/Shor/Program/GateLangLower.lean`) is only "no `.call`, no `.prim`".  `Circ.instantiate`'s
-`| 0, _, c => c` arm returns a fuel-starved subterm raw, and a raw `measure`/`H`/`X` passes
-`comReady` while its index expressions are still symbolic.  So `comReady` accepts terms that
-`toBaseCom` will happily lower — with every free variable evaluated to `0`
+`Circ.comReady` (`FormalRV/Shor/Program/GateLangLower.lean`) is only "no `.call`, no `.prim`".
+`Circ.instantiate`'s `| 0, _, c => c` arm returns a fuel-starved subterm raw, and a raw
+`measure`/`H`/`X` passes `comReady` while its index expressions are still symbolic.  So `comReady`
+accepts terms that `toBaseCom` will happily lower — with every free variable evaluated to `0`
 (`gadget-body-free-names-are-silently-wrong-circuits`, now reachable through the fuel).
 
 Measured gap on this gadget, `comReady` vs `isGround`: `d=1` **7 vs 13**, `d=2` **13 vs 19**,

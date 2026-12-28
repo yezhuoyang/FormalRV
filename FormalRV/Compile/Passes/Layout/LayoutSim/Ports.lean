@@ -19,7 +19,8 @@ open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords rvDatabase)
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords rvDatabase)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.CanonicalSourceExecution (Word product)
 open FormalRV.Compile.AddressedPauliMatrix (Density)
@@ -94,7 +95,7 @@ theorem PEntry.hides_covers (env : Env) {e : PEntry} {i : Nat} (h : e.hides env 
   | bound s _ => intro n hn; simp only [PEntry.slot] at hn; subst hn; exact h
   | barrier s => exact h
   | frozen s _ => intro n hn; simp only [PEntry.slot] at hn; cases hn; exact h
-  | mask s => intro n hn; simp only [PEntry.slot] at hn; subst hn; simpa [PEntry.hides] using! h
+  | mask s => intro n hn; simp only [PEntry.slot] at hn; subst hn; simpa [PEntry.hides] using h
 
 /-- **`plookup` is sound**: the block it returns carries the slot's source wire. -/
 theorem plookup_holds (env : Env) (dc k : Nat) (ω : Wiring lw lw) (e : IdxExpr) :

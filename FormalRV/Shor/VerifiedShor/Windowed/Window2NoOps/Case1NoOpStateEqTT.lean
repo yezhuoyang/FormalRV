@@ -447,7 +447,7 @@ theorem toyWindow2Case1Gate_state_eq_TT_noop
         cuccaro_target_val bits 2
             (Gate.applyNat (toyWindow2Case1Gate bits N a k flagIdx b0Idx b1Idx)
               (toyWindow2Case3Input acc b0Idx b1Idx true true)) = acc := by
-      simpa using! h_correct
+      simpa using h_correct
     have h_bit := cuccaro_target_val_eq_implies_bits_match bits 2 acc _ hacc_lt
       h_target_decode ((q - 3) / 2) hi_lt
     rw [h_bit]
@@ -460,7 +460,8 @@ theorem toyWindow2Case1Gate_state_eq_TT_noop
       true true hbits hN_pos hN hN2 hacc h_flag_lo h_flag_ne_1 h_flag_lt_dim
       h_b0_hi h_b1_hi h_b0_ne_b1 h_b0_ne_flag h_b1_ne_flag
     have h_zero_lt : (0 : Nat) < 2^bits := Nat.two_pow_pos bits
-    have h_bit := cuccaro_read_val_eq_implies_bits_match bits 2 0 _ h_zero_lt h_rd ((q - 4) / 2) hi_lt
+    have h_bit := cuccaro_read_val_eq_implies_bits_match bits 2 0 _ h_zero_lt h_rd
+      ((q - 4) / 2) hi_lt
     rw [h_bit, Nat.zero_testBit]
     rw [cuccaro_input_F_at_a 2 ((q - 4) / 2) false 0 acc]
     exact (Nat.zero_testBit _).symm

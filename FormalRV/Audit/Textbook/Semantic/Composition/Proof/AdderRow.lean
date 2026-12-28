@@ -4,10 +4,10 @@ import FormalRV.Audit.Textbook.Semantic.Composition.Proof.BindingsAndFirstRows
 # The verified Cuccaro arithmetic on the corpus rail, and the `adder` row
 
 `cuccaro_meets_the_corpus_rail` carries `cuccaro_adder_correct` onto `c_eval` through `gateCom`; the
-lowering pins of the `MAJ`/`UMA` cells and of the `majChain`, `umaChainRev` and `majChainInv` chains,
-stated env- and argument-general so a composite can quote them (`majCell_lower_G`, `adder_lower`);
-and the `adder` row `adder_correct`, assembled from the Cuccaro correctness, the chain shapes and the
-band encoding of `CorpusArithCuccaroRail`.
+lowering pins of the `MAJ`/`UMA` cells and of the `majChain`, `umaChainRev` and `majChainInv`
+chains, stated env- and argument-general so a composite can quote them (`majCell_lower_G`,
+`adder_lower`); and the `adder` row `adder_correct`, assembled from the Cuccaro correctness, the
+chain shapes and the band encoding of `CorpusArithCuccaroRail`.
 -/
 
 open FormalRV.QParamSpec.BasisZeroAt
@@ -129,7 +129,7 @@ theorem majChain_unroll_lower_G (dim N B F : Nat) (env venv : List (String × Na
       = some (gateCom dim (cuccaro_maj_chain N B)) := by
   rw [toBaseCom_unrollHead_gate [] venv 0 N _
         (fun k => cuccaro_MAJ (B + 2*k) (B + 2*k + 1) (B + 2*k + 2))
-        (fun k => by simpa using! majCell_lower_G dim (B + 2*(0+k)) F _ venv),
+        (fun k => by simpa using majCell_lower_G dim (B + 2*(0+k)) F _ venv),
       cuccaro_maj_chain_eq_headGate N B]
 
 theorem umaChainRev_unroll_lower_G (dim N B F : Nat) (env venv : List (String × Nat)) :
@@ -316,7 +316,6 @@ theorem adder_ensures : shAdderReq.ensures
 
 /-! ## The row -/
 
-set_option maxHeartbeats 4000000 in
 theorem adder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
     (hdim : B + 2*N + 1 ≤ dim) :
@@ -343,9 +342,9 @@ theorem adder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
   -- the two binder bounds are `< 2^N`
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hcc
   have hlb : ∀ (d : Ctx), d = cc → d.lookupVar "base" = (B : ℂ) := by
-    intro d hd; rw [hd, hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc
+    intro d hd; rw [hd, hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc
   have hln : ∀ (d : Ctx), d = cc → d.lookupVar "n" = (N : ℂ) := by
-    intro d hd; rw [hd, hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc
+    intro d hd; rw [hd, hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc
   have hb : SExpr.evalF shDefs F cc (SExpr.var "base") = (B : ℂ) :=
     valN_var _ _ _ _ _ (hlb cc rfl)
   have hn : SExpr.evalF shDefs F cc (SExpr.var "n") = (N : ℂ) :=
@@ -361,7 +360,7 @@ theorem adder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     rw [hpow c (valN_var _ _ _ _ _ hnc)] at hju; exact hju
   have hjvN : jv < 2^N := by
     rw [hpow (c.withVar "u" ((ju : Nat) : ℂ))
-        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc))] at hjv
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc))] at hjv
     exact hjv
   -- the assumes assignment is Cuccaro's input encoding
   have hin := adder_basisOf shDefs F cc B N ju jv hb hn hu hv hjuN hjvN

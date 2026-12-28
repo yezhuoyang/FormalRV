@@ -4,10 +4,10 @@ import FormalRV.PPM.Semantics.PPMDenote
 # Two record-conditioned corrections as one parity correction
 
 This module proves that the two independent `when` corrections of the `quarterRot` gadget apply the
-parity correction of the ground lowering: applying `P` once per set outcome applies `P` to the power of
-the XOR of the outcomes, since `P · P = 1`. `condCorr_compose` and `twoConds_eq_parityCorrect` state
-this, `corrOp_sq` gives the square law, and `condCorr_odd_is_not_identity` and `neg_arm_flips_parity` are
-the non-vacuity facts.
+parity correction of the ground lowering: applying `P` once per set outcome applies `P` to the power
+of the XOR of the outcomes, since `P · P = 1`. `condCorr_compose` and `twoConds_eq_parityCorrect`
+state this, `corrOp_sq` gives the square law, and `condCorr_odd_is_not_identity` and
+`neg_arm_flips_parity` are the non-vacuity facts.
 -/
 
 namespace FormalRV.QParamPPM.QuarterRotAlgebra
@@ -45,7 +45,7 @@ theorem condCorr_odd_is_not_identity :
     condCorr Pauli.X true ≠ (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   intro h
   have h00 : (corrOp Pauli.X) 0 0 = (1 : Matrix (Fin 2) (Fin 2) ℂ) 0 0 := by
-    simpa [condCorr] using! congrArg (fun M => M 0 0) h
+    simpa [condCorr] using congrArg (fun M => M 0 0) h
   simp [corrOp, Pauli.toMatrix] at h00
 
 /-- The four branches written out, so the parity is visible rather than inferred. -/

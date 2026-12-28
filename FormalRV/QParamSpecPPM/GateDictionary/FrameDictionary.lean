@@ -131,7 +131,7 @@ theorem frameMatrix_axis (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
     intro f hf
     obtain ⟨g, hg, rfl⟩ := List.mem_map.mp hf
     exact hw g hg
-  simpa only [frameMatrix, Q, List.map_map, Function.comp_def] using!
+  simpa only [frameMatrix, Q, List.map_map, Function.comp_def] using
     (pauli_product_reverse_dictionary dim Q hQ hW).symm
 
 /-- Compiler rotation axes contain data factors; their symbolic evaluator uses the same wires. -/
@@ -161,7 +161,7 @@ theorem frameMatrix_rotSym_data (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
     simp only [hwire f hf, hq f hf, PReg.offset]
   have hdQ : (Q.map PFactor.qubit).Nodup := by
     rw [hQ]
-    simpa only [List.map_map, Function.comp_def] using! hmap ▸ hd
+    simpa only [List.map_map, Function.comp_def] using hmap ▸ hd
   change _ = Dictionary.revPerm dim *
     axisMat dim (Q.mergeSort (fun a b ↦ decide (a.qubit ≤ b.qubit))) *
       Dictionary.revPerm dim

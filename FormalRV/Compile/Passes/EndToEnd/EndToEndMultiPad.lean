@@ -5,11 +5,12 @@ import FormalRV.Compile.Passes.Encoding.EncodingInstancePadM
 # `.qppm` → `.qec` over several certified codes: the end-to-end theorem at `multiFamilyPad`
 
 `compile_soundM_multiPad` is `compile_soundM` at the encoding `multiFamilyPad` of
-`EncodingInstancePadM` (the padded form: unused logical qubits of a family in `|0⟩`): the model is the stabilizer formalism of one certified code per family
-(`codeModelM`), its laws and its per-family check counts are discharged, and what is left are
-the obligations on the compiled program itself (the layout rules, the point check `InFamilies`,
-the operand and call obligations) and on the segments (`hnames`: no data family is called
-`LogicalAncilla`; `hk`: the ancilla code has a logical qubit).
+`EncodingInstancePadM` (the padded form: unused logical qubits of a family in `|0⟩`): the model is
+the stabilizer formalism of one certified code per family (`codeModelM`), its laws and its
+per-family check counts are discharged, and what is left are the obligations on the compiled program
+itself (the layout rules, the point check `InFamilies`, the operand and call obligations) and on the
+segments (`hnames`: no data family is called `LogicalAncilla`; `hk`: the ancilla code has a logical
+qubit).
 -/
 
 set_option autoImplicit false
@@ -56,26 +57,29 @@ theorem compile_soundM_multiPad (data : List SegP) {anc : CodeBlock}
       ⟨cur, [], [], 0, mir⟩ v q Γ')
     (hbind : ∀ x ∈ vbinders v, x ∉ vbelow rd v)
     (env : VarEnv) (aenv : ArrEnv)
-    (hinfam : InFamilies L sel (segLayoutP data) (segsKP data) μ (desugared gs) fuel .global [] (.lit 0)
-      { env := env, aenv := aenv, base := 0 } (desugar p))
+    (hinfam : InFamilies L sel (segLayoutP data) (segsKP data) μ (desugared gs) fuel .global []
+    (.lit 0) { env := env, aenv := aenv, base := 0 } (desugar p))
     (hok : LeavesOK (segLayoutP data) (segsKP data)
-      (segsKP data + anc.k * ca) (CallOK (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) env vgs fuel)
+      (segsKP data + anc.k * ca)
+      (CallOK (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) env vgs fuel)
       { env := env, aenv := aenv, base := 0 } v)
     (hq : QOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
         (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
       (QCallOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
         (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k)) qgs fuel)
       (qenv { env := env, aenv := aenv, base := 0 }) q)
-    (hfan : FanOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
-        (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
+    (hfan : FanOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca)
+      (multiPlaceP data anc) (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
       (wireOf (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) anc.k)
       (FCallOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
-        (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k)) (wireOf (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) anc.k) qgs fuel)
+        (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
+        (wireOf (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) anc.k) qgs fuel)
       (qenv { env := env, aenv := aenv, base := 0 }) q)
     (hC : (qenv { env := env, aenv := aenv, base := 0 }).eval C ≤ fuel)
     (R : Density (segsKP data + anc.k * ca)) (src : CReg → Nat → Bool) (r y : Nat → Bool) :
     ∃ S T, eval (CanonicalPreparation.sourceLeaf (segsKP data) (segsKP data + anc.k * ca)) gs fuel
-          { env := env, aenv := aenv } p ⟨(dataWiring (segsKP data) (segsKP data + anc.k * ca)).view R, src⟩ =
+          { env := env, aenv := aenv } p
+          ⟨(dataWiring (segsKP data) (segsKP data + anc.k * ca)).view R, src⟩ =
         .ok S ∧
       run (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
           (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k)) qgs fuel

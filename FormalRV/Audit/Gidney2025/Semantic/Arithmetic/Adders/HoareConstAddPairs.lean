@@ -4,15 +4,14 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 /-!
 # Placed constant-adder rows on pairs of labels
 
-This module applies the placed constant adders' parsed rows to pairs of labels. Polarizing the row at four
-amplitude tables gives every off-diagonal pair of family members (`row_on_tables`, `row_on_members`); any
-label whose ancilla rails and record band are clean is a family member below `dim` (`canonical`,
-`canonical_mem`, `labIn_canonical`), so the row acts on such pairs from the row alone (`row_on_clean`).
+This module applies the placed constant adders' parsed rows to pairs of labels. Polarizing the row
+at four amplitude tables gives every off-diagonal pair of family members (`row_on_tables`,
+`row_on_members`); any label whose ancilla rails and record band are clean is a family member below
+`dim` (`canonical`, `canonical_mem`, `labIn_canonical`), so the row acts on such pairs from the row
+alone (`row_on_clean`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareConstAddPairs
 
@@ -55,9 +54,9 @@ theorem row_on_tables (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag :
     (fun _ _ ↦ rfl) rs hrs C hB
   have hc := marginal_pair_of_pure_family C rs ik ok (fun b ↦ by
     simpa only [ik, ok, LinearMap.sum_apply, LinearMap.smulRight_apply, LinearMap.proj_apply,
-      superOf_eq_ket] using! pure b) a a'
+      superOf_eq_ket] using pure b) a a'
   simpa only [ik, ok, LinearMap.sum_apply, LinearMap.smulRight_apply, LinearMap.proj_apply]
-    using! hc
+    using hc
 
 /-- The placed row on the pair of any two family members. -/
 theorem row_on_members (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)
@@ -74,7 +73,7 @@ theorem row_on_members (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag 
   have h := row_on_tables masked F c dim off W cb d flag hv h (Finset.univ : Finset Bool)
     (fun b ↦ if b then p else q) (fun b _ ↦ by cases b <;> simp [hp, hq]) rs hrs C hB
     (Pi.single true 1) (Pi.single false 1)
-  simpa [outerOf, Fintype.sum_bool, Pi.single_apply] using! h
+  simpa [outerOf, Fintype.sum_bool, Pi.single_apply] using h
 
 /-! ### Clean labels are family members -/
 
@@ -117,14 +116,12 @@ theorem labIn_canonical (masked : Bool) (dim off W cb flag : Nat)
       have hm : (w - off) % 3 = 0 ∨ (w - off) % 3 = 2 := by omega
       rcases hm with hm | hm
       · have := hcell (off + 3 * ((w - off) / 3), false) (by
-          simp only [cells, List.mem_append, List.mem_flatMap, List.mem_range, List.mem_cons,
-            List.mem_singleton]
+          simp only [cells, List.mem_append, List.mem_flatMap, List.mem_range, List.mem_cons]
           exact Or.inl ⟨(w - off) / 3, hi, Or.inl rfl⟩)
         rw [show off + 3 * ((w - off) / 3) = w by omega] at this
         exact this.symm
       · have := hcell (off + 3 * ((w - off) / 3) + 2, false) (by
-          simp only [cells, List.mem_append, List.mem_flatMap, List.mem_range, List.mem_cons,
-            List.mem_singleton]
+          simp only [cells, List.mem_append, List.mem_flatMap, List.mem_range, List.mem_cons]
           exact Or.inl ⟨(w - off) / 3, hi, Or.inr (Or.inl rfl)⟩)
         rw [show off + 3 * ((w - off) / 3) + 2 = w by omega] at this
         exact this.symm
@@ -153,7 +150,7 @@ theorem labIn_cells (masked : Bool) (dim off W cb flag : Nat)
   have hra := h.records_after
   intro p hp
   simp only [cells, List.mem_append, List.mem_flatMap, List.mem_range, List.mem_cons,
-    List.mem_singleton, List.not_mem_nil, or_false, List.mem_map] at hp
+    List.not_mem_nil, or_false, List.mem_map] at hp
   rcases hp with ⟨i, hi, rfl | rfl⟩ | ⟨j, hj, rfl⟩
   · unfold labIn; rw [ite_eq_left (by omega), ite_eq_right (by omega)]
   · unfold labIn; rw [ite_eq_left (by omega), ite_eq_right (by omega)]
@@ -184,7 +181,8 @@ theorem canonical_labIn (masked : Bool) (dim off W cb flag : Nat)
   · apply (bitWord_eq_iff _ _ _ hx).mpr
     intro j hj
     unfold labIn
-    rw [ite_eq_left (by omega), ite_eq_left (by omega), show (off + 3 * j + 1 - off) / 3 = j by omega]
+    rw [ite_eq_left (by omega), ite_eq_left (by omega), show (off + 3 * j + 1 - off) / 3 =
+      j by omega]
 
 /-- The placed row on the pair of any two clean labels; the output labels are the member
 outputs at the labels' family indices. -/
@@ -209,7 +207,7 @@ theorem row_on_clean (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : 
       (labIn_canonical masked dim off W cb flag h g hg w hw).symm)
   have hm := row_on_members masked F c dim off W cb d flag hv h pf pg
     (canonical_mem masked dim off W flag f) (canonical_mem masked dim off W flag g) rs hrs C hB
-  simpa only [outerOf, ef, eg] using! hm
+  simpa only [outerOf, ef, eg] using hm
 
 #verify_clean row_on_tables
 #verify_clean row_on_members

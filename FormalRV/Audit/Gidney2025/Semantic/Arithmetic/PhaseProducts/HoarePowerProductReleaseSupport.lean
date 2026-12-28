@@ -7,16 +7,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePPRel
 /-!
 # Numeric support for the coherent release row
 
-This module gives the numeric support of the coherent `powerProductRelease` row: the record width and fresh
-records (`recordWidth`, `freshRecords`), the input writer and its word (`inputWriter`, `word_value`), the
-cell lists (`addressCells`, `productCells`, `zeroCells`, with `release_cells`, `word_cells`, `zero_cells`,
-`source_cells`), the parsed call's lowering `parsed_call_lower`, and the witness context `witnessCtx` with
-`witness_tree_value`. The source-row fields are in the row module.
+This module gives the numeric support of the coherent `powerProductRelease` row: the record width
+and fresh records (`recordWidth`, `freshRecords`), the input writer and its word (`inputWriter`,
+`word_value`), the cell lists (`addressCells`, `productCells`, `zeroCells`, with `release_cells`,
+`word_cells`, `zero_cells`, `source_cells`), the parsed call's lowering `parsed_call_lower`, and the
+witness context `witnessCtx` with `witness_tree_value`. The source-row fields are in the row module.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 8000
-set_option maxHeartbeats 800000
 
 namespace FormalRV.Audit.Gidney2025.HoarePowerProductRelease
 
@@ -118,10 +116,10 @@ theorem release_cells (dim k ab pp cb a : Nat)
       · intro j hj
         apply hf (cb + j, false)
         apply List.mem_append_right
-        exact (zeroCells_mem ..).mpr ⟨j, by simpa [relBandWidth] using! hj, rfl⟩
+        exact (zeroCells_mem ..).mpr ⟨j, by simpa [relBandWidth] using hj, rfl⟩
     obtain ⟨hfa, hfv, hfr⟩ := read f hf
     obtain ⟨hga, hgv, hgr⟩ := read g hg
-    rw [release_pair dim k ab pp cb hsep hcb (by simpa [relBandWidth] using! hfit)
+    rw [release_pair dim k ab pp cb hsep hcb (by simpa [relBandWidth] using hfit)
       f g a a hfa hga hfv hgv hfr hgr]
     apply satCells_smul
     apply mix_preserves_cells

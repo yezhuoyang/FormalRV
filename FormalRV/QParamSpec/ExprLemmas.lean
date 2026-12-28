@@ -4,17 +4,17 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Shared `Ctx` and `BasisFn` lemmas for the spec language
 
-This module proves, once, the small lemmas about the spec language's variable context and basis states
-that every proof column reading a parsed `assumes` or `ensures` needs: reading a variable past an
-unrelated binding (`lookupVar_withVar_ne`), a natural number cast through `ℂ` coming back unchanged
-(`toN_natCast`), and a sweep of `setAt _ false` setting no bit (`foldl_setAt_false` and its forms). The
-controls show that the hypotheses are needed.
+This module proves, once, the small lemmas about the spec language's variable context and basis
+states that every proof column reading a parsed `assumes` or `ensures` needs: reading a variable
+past an unrelated binding (`lookupVar_withVar_ne`), a natural number cast through `ℂ` coming back
+unchanged (`toN_natCast`), and a sweep of `setAt _ false` setting no bit (`foldl_setAt_false` and
+its forms). The controls show that the hypotheses are needed.
 
-`foldl_setAt_false` is the strongest of the three shapes callers used: it assumes the zero only at the
-point it concludes about, so the pointwise-`∀` form `foldl_setAt_false_forall` and, by `funext`, the
-function-equality form `foldl_setAt_false_eq` are derived from it and keep their callers' statements.
-Every statement mentions only `Ctx`, `toN`, `BasisFn` and `setAt` (no gate, circuit or spec), so the
-module sits below its consumers in `Audit/`, `Examples/` and `QParamSpec/Basis/`.
+`foldl_setAt_false` is the strongest of the three shapes callers used: it assumes the zero only at
+the point it concludes about, so the pointwise-`∀` form `foldl_setAt_false_forall` and, by `funext`,
+the function-equality form `foldl_setAt_false_eq` are derived from it and keep their callers'
+statements. Every statement mentions only `Ctx`, `toN`, `BasisFn` and `setAt` (no gate, circuit or
+spec), so the module sits below its consumers in `Audit/`, `Examples/` and `QParamSpec/Basis/`.
 -/
 
 namespace FormalRV.QParamSpec.QParamSpec
@@ -29,7 +29,8 @@ theorem lookupVar_withVar_ne (c : Ctx) (v s : String) (z : ℂ) (h : (v == s) = 
     (c.withVar v z).lookupVar s = c.lookupVar s := by
   simp only [Ctx.withVar, Ctx.lookupVar, List.find?_cons, h]
 
-/-- The propositional-inequality form, for callers holding `v ≠ s` rather than `(v == s) = false`. -/
+/-- The propositional-inequality form, for callers holding `v ≠ s` rather than `(v == s) =
+false`. -/
 theorem lookupVar_withVar_ne' (c : Ctx) (v s : String) (z : ℂ) (h : v ≠ s) :
     (c.withVar v z).lookupVar s = c.lookupVar s :=
   lookupVar_withVar_ne c v s z (by simpa using h)

@@ -4,14 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.CalleeRows.Hoa
 /-!
 # Whole-step product hypotheses of the fourth step
 
-This module keeps the whole-step product module boundary: its section `Whole` fixes the layout and the step's
-row hypotheses as variables, and it declares no theorem over them. It contains no proof that uses callee-body
-locality, and none of the claims that depended on such proofs; it does not prove the whole-parent composition.
+This module keeps the whole-step product module boundary: its section `Whole` fixes the layout and
+the step's row hypotheses as variables, and it declares no theorem over them. It contains no proof
+that uses callee-body locality, and none of the claims that depended on such proofs; it does not
+prove the whole-parent composition.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4WholeProductRows
 

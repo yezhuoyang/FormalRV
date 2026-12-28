@@ -5,9 +5,9 @@ import FormalRV.Compile.Register.SpectatorReset
 /-!
 # Signed delivery on the totalized source register
 
-The actual signed delivery can be analyzed on the totalized source register. The added zero shadows remain
-spectators of the reset (`extendPartition`, `extend_reset`), and observation is the existing cursor
-observation (`supported`).
+The actual signed delivery can be analyzed on the totalized source register. The added zero shadows
+remain spectators of the reset (`extendPartition`, `extend_reset`), and observation is the existing
+cursor observation (`supported`).
 -/
 
 namespace FormalRV.Compile.CursorShadowDelivery

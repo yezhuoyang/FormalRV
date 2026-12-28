@@ -35,10 +35,10 @@ RSA-2048 in 3.14 days" (arXiv:2610.37839v1):
   (Toffoli and `|i⟩` counts, the physical qubits of the repetition-cat and LDPC-cat chips, the
   cycles of a shot);
 - the program's logical resource: the parsed program elaborates and prices to its resource row at
-  every parameter point, 824,213,094 Toffoli gates at the paper's point, and the six parsed `resource`
-  rows hold (`Resource.Logical.ToffoliCount`, `Resource.Logical.ResourceRows`);
-- the layer runtimes: the services, the written bounds of the `.prog`, `.qppm` and `.qec` stages, the
-  System row and the gaps between them (`Resource.Runtime.HierarchicalRuntime`);
+  every parameter point, 824,213,094 Toffoli gates at the paper's point, and the six parsed
+  `resource` rows hold (`Resource.Logical.ToffoliCount`, `Resource.Logical.ResourceRows`);
+- the layer runtimes: the services, the written bounds of the `.prog`, `.qppm` and `.qec` stages,
+  the System row and the gaps between them (`Resource.Runtime.HierarchicalRuntime`);
 - the gadget table of `AliceBob.prog` and its agreement with Gidney2025's gadgets
   (`Semantic.Bindings.Source`);
 - the arithmetic of the windowed reduction step (`Semantic.Reduce.WindowArith`) and the source rows
@@ -63,8 +63,8 @@ RSA-2048 in 3.14 days" (arXiv:2610.37839v1):
   (`Semantic.Success.RecoverRow`);
 - the row of the program `alicebob` at its lowering (`Semantic.Top.TopSemantic`): the parsed program
   lowers, in the program's gadget table, to Gidney2025's top command around the lowered
-  `abApproxModexp` (`ab_top_lower`), and the row holds for the lowered program under Assumption 2, the
-  margin of the instance and trace preservation of the lowered program
+  `abApproxModexp` (`ab_top_lower`), and the row holds for the lowered program under Assumption 2,
+  the margin of the instance and trace preservation of the lowered program
   (`ab_top_semantic_of_assumption2`);
 - the paper's RSA-2048 point: the kernel-checked witness of its residue system
   (`FormalRV.Shor.Witness.RSA2048ResidueAB`, generated), the parsed `requires` of `alicebob` at the
@@ -94,16 +94,16 @@ RSA-2048 in 3.14 days" (arXiv:2610.37839v1):
   listing runs, at most 1.0795, at least 0.0424 and at most 23.59 (`ldpc_budget_rounds`,
   `ldpc_success_at_point_rounds`);
 - the cat-form stages from which both chips' encoded stages are lowered, `AliceBobCat.qppm` and
-  `AliceBobLdpcCat.qppm`: their sources are `AliceBob.prog`, and each gadget body and the program body
-  is the pass chain's compilation of the source under the Toffoli form `.andOpen`, by kernel reduction
-  (`Semantic.Compilation.CatStage`: `cat_gadgets_are_the_compilation`,
+  `AliceBobLdpcCat.qppm`: their sources are `AliceBob.prog`, and each gadget body and the program
+  body is the pass chain's compilation of the source under the Toffoli form `.andOpen`, by kernel
+  reduction (`Semantic.Compilation.CatStage`: `cat_gadgets_are_the_compilation`,
   `cat_program_is_the_compilation`, `ldpc_cat_gadgets_are_the_compilation`,
   `ldpc_cat_program_is_the_compilation`);
 - every Toffoli of the program has a clean target: the contracts of the clean-target judgment for
   every gadget and for the program body (`Semantic.Clean`, `abProgram_clean`), so on the inputs the
   row's `assumes` admits, every Toffoli of every execution of the source finds its target at `0`
-  (`source_ccx_clean`), and both cat-form stages meet the row's specification under the hypotheses of
-  `artifact_meets_spec_e2e` (`Semantic.Compilation.CatEndToEnd`: `cat_artifact_meets_spec_e2e`,
+  (`source_ccx_clean`), and both cat-form stages meet the row's specification under the hypotheses
+  of `artifact_meets_spec_e2e` (`Semantic.Compilation.CatEndToEnd`: `cat_artifact_meets_spec_e2e`,
   `ldpc_cat_artifact_meets_spec_e2e`);
 - the cat-form stages under located and independent stochastic faults: they meet their printed
   specification (`Semantic.Compilation.CatPrintedSpec`: `cat_artifact_meets_printed_spec`) and their

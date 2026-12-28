@@ -10,8 +10,6 @@ namespace FormalRV.CompilerExportTests.ConstructedLoopContext
 open FormalRV.Compile FormalRV.QParamPPM
 open FormalRV.QEC.Parametric (IdxExpr)
 open GuardedPreparationCursor (Cursor)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 16000000
 
 namespace Preparation
 open ConstructedPreparationLoop (cfg environment body position start result)

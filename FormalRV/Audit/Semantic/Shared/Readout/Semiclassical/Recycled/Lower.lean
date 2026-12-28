@@ -18,7 +18,6 @@ it is `qpeRead`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
@@ -44,7 +43,8 @@ def rdRot (cbE sE : GExpr) : Circ :=
 
 /-- One readout stage: the rotations, a Hadamard, the measurement and the reset. -/
 def rdStage (cbE sE : GExpr) : Circ :=
-  .seq (rdRot cbE sE) (.seq (.H rdQ) (.seq (.measure rdQ (rdRec cbE sE)) (.cif (rdRec cbE sE) (.X rdQ))))
+  .seq (rdRot cbE sE) (.seq (.H rdQ)
+    (.seq (.measure rdQ (rdRec cbE sE)) (.cif (rdRec cbE sE) (.X rdQ))))
 
 /-- The readout of a window of width `wE`. -/
 def rdRead (cbE sE wE : GExpr) : Circ := .forRange "i" (.lit 0) wE (rdStage cbE sE)
@@ -63,8 +63,8 @@ theorem rdRot_cell_lower (t : Nat) (hsd : sE.eval (("d", 1 + t) :: env) aenv = s
         venv 0 =
       some (Com.meas ((rdRec (.lit c0) sE).eval env aenv - (1 + t))
         (Com.embedU (BaseUCom.Rz (qpeAngle t) (rdQ.eval env aenv))) Com.cskip) := by
-  show (Circ.cif (.lit ((GExpr.sub (rdRec (.lit c0) sE) (.var "d")).eval (("d", 1 + t) :: env) aenv))
-      (.Rz (.lit (rdQ.eval (("d", 1 + t) :: env) aenv))
+  show (Circ.cif (.lit ((GExpr.sub (rdRec (.lit c0) sE) (.var "d")).eval
+    (("d", 1 + t) :: env) aenv)) (.Rz (.lit (rdQ.eval (("d", 1 + t) :: env) aenv))
         (.lit ((GExpr.var "d").eval (("d", 1 + t) :: env) aenv)))).toBaseCom aenv dim venv 0 = _
   simp [Circ.toBaseCom, rdRec, rdQ, qpeAngle, FormalRV.Symbolic.NExpr.eval,
     FormalRV.Symbolic.ScalarEnv.get_varEnv, hsd]
@@ -96,7 +96,8 @@ theorem rdStage_lower (hsd : ∀ t, sE.eval (("d", 1 + t) :: env) aenv = sE.eval
     (rdRot_lower genv dim (N + 1) aenv env venv c0 sE hsd) ?_).trans rfl
   show (Circ.seq (.H (.lit (rdQ.eval env aenv)))
       (Circ.seq (.measure (.lit (rdQ.eval env aenv)) (.lit ((rdRec (.lit c0) sE).eval env aenv)))
-        (.cif (.lit ((rdRec (.lit c0) sE).eval env aenv)) (.X (.lit (rdQ.eval env aenv)))))).toBaseCom
+        (.cif (.lit ((rdRec (.lit c0) sE).eval env aenv))
+        (.X (.lit (rdQ.eval env aenv)))))).toBaseCom
       aenv dim venv 0 = _
   simp [Circ.toBaseCom, writeCell, FormalRV.Symbolic.NExpr.eval]
 

@@ -4,23 +4,21 @@ import FormalRV.Examples.Lookup.SegCohSpecSide
 /-!
 # Generic basis-permutation realiser and `RealiserFamily` for any table
 
-This module constructs the realiser family that `SegCohNonConst.segChan_run_gen` demands, at an arbitrary
-Nat-valued table and every depth. Under the single hypothesis `LocalMap` (the basis map acts on the first `dim`
-wires), `basisPermMat` realises any local basis map, since `f_to_vec` sends a basis assignment to a standard
-basis vector, and `ctlMat` is its controlled form (`CtlOp_ctlMat`); `wordMap` is local, which gives
-`RealiserFamily` for every word and the table instance `RealiserFamily_table`. The constructor is unitary
-whenever the write is an involution (`basisPermMat_unitary`, `ctlMat_xorBand_unitary`), it re-derives both
-shipped witnesses (`RealiserFamily_const_of_generic`, `RealiserFamily_word2`), and at the `d = 1`
-layout it equals `LookupD1Run.wD`, is not a CNOT, and is the emitted `cxFold` at depth 0.
+This module constructs the realiser family that `SegCohNonConst.segChan_run_gen` demands, at an
+arbitrary Nat-valued table and every depth. Under the single hypothesis `LocalMap` (the basis map
+acts on the first `dim` wires), `basisPermMat` realises any local basis map, since `f_to_vec` sends
+a basis assignment to a standard basis vector, and `ctlMat` is its controlled form (`CtlOp_ctlMat`);
+`wordMap` is local, which gives `RealiserFamily` for every word and the table instance
+`RealiserFamily_table`. The constructor is unitary whenever the write is an involution
+(`basisPermMat_unitary`, `ctlMat_xorBand_unitary`), it re-derives both shipped witnesses
+(`RealiserFamily_const_of_generic`, `RealiserFamily_word2`), and at the `d = 1` layout it equals
+`LookupD1Run.wD`, is not a CNOT, and is the emitted `cxFold` at depth 0.
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.unusedSimpArgs false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 800000
 
 namespace FormalRV.Examples.Lookup.RealiserGeneric
 
@@ -87,11 +85,13 @@ theorem funbool_to_nat_inj_below :
       rcases Nat.lt_or_ge i n with hin | hin
       · refine funbool_to_nat_inj_below n f g ?_ i hin
         cases hf : f n <;> cases hg : g n <;> rw [hf, hg] at h <;>
-          simp only [Bool.false_eq_true, ite_false, ite_true, ite_eq_right, ite_eq_left] at h <;> omega
+          simp only [Bool.false_eq_true, ite_false, ite_eq_left] at h <;>
+          omega
       · have hi' : i = n := by omega
         subst hi'
         cases hf : f i <;> cases hg : g i <;> rw [hf, hg] at h <;>
-          simp only [Bool.false_eq_true, ite_false, ite_true, ite_eq_right, ite_eq_left] at h <;> omega
+          simp only [Bool.false_eq_true, ite_false, ite_eq_left] at h <;>
+          omega
 
 /-- two basis states are the same vector only if their assignments agree on the register. -/
 theorem f_to_vec_inj_below (dim : Nat) (a b : BasisFn) (h : f_to_vec dim a = f_to_vec dim b) :
@@ -177,7 +177,7 @@ theorem no_realiser_for_a_nonlocal_map (dim : Nat) (hd : 0 < dim) :
   have hr : peeker dim (update (fun _ => false) dim true) 0 = true := by
     show (cond ((update (fun _ => false) dim true) dim)
         (flipAt 0 (update (fun _ => false) dim true)) (update (fun _ => false) dim true)) 0 = true
-    rw [update_eq, cond_true]
+    rw [update_eq, Bool.cond_true]
     show (update (update (fun _ => false) dim true) 0
         (!(update (fun _ => false) dim true) 0)) 0 = true
     rw [update_eq, update_neq (fun _ => false) dim 0 true hne]
@@ -292,11 +292,11 @@ theorem ctlMat_zero_is_cxFold (dim ctl posB W z : Nat)
     · show (cond false (xorBand posB W z f) f) i
           = (if (posB ≤ i ∧ i < posB + W) ∧ Nat.testBit z (i - posB) then xor (f i) false
               else f i)
-      rw [cond_false, ite_eq_left hin, Bool.xor_false]
+      rw [Bool.cond_false, ite_eq_left hin, Bool.xor_false]
     · show (cond true (xorBand posB W z f) f) i
           = (if (posB ≤ i ∧ i < posB + W) ∧ Nat.testBit z (i - posB) then xor (f i) true
               else f i)
-      rw [cond_true, ite_eq_left hin]
+      rw [Bool.cond_true, ite_eq_left hin]
       show (if (posB ≤ i ∧ i < posB + W) ∧ Nat.testBit z (i - posB) then !f i else f i)
           = xor (f i) true
       rw [ite_eq_left hin, Bool.xor_true]
@@ -304,11 +304,11 @@ theorem ctlMat_zero_is_cxFold (dim ctl posB W z : Nat)
     · show (cond false (xorBand posB W z f) f) i
           = (if (posB ≤ i ∧ i < posB + W) ∧ Nat.testBit z (i - posB) then xor (f i) false
               else f i)
-      rw [cond_false, ite_eq_right hin]
+      rw [Bool.cond_false, ite_eq_right hin]
     · show (cond true (xorBand posB W z f) f) i
           = (if (posB ≤ i ∧ i < posB + W) ∧ Nat.testBit z (i - posB) then xor (f i) true
               else f i)
-      rw [cond_true, ite_eq_right hin]
+      rw [Bool.cond_true, ite_eq_right hin]
       show (if (posB ≤ i ∧ i < posB + W) ∧ Nat.testBit z (i - posB) then !f i else f i) = f i
       rw [ite_eq_right hin]
 
@@ -412,8 +412,8 @@ theorem InvolutiveOn_ctl (dim an : Nat) (δ : BasisFn → BasisFn)
   intro f i hi
   show cond ((cond (f an) (δ f) f) an) (δ (cond (f an) (δ f) f)) (cond (f an) (δ f) f) i = f i
   cases hb : f an
-  · rw [cond_false, hb, cond_false]
-  · rw [cond_true, hfix f, hb, cond_true]
+  · rw [Bool.cond_false, hb, Bool.cond_false]
+  · rw [Bool.cond_true, hfix f, hb, Bool.cond_true]
     exact hinv f i hi
 
 /-- `M * M = 1` for the realiser of an involutive local map. -/

@@ -5,14 +5,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookPhaseup
 /-!
 # The parsed row of `ge2021UnlookPhaseup`: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookPhaseupRow` that read no
-program: `mppCtx_binds`. CainXu2026 and GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookPhaseupRow` that
+read no program: `mppCtx_binds`. CainXu2026 and GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookPhaseupRow` keeps the rows that read
 `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### The `ge2021UnlookPhaseup` row -/
 

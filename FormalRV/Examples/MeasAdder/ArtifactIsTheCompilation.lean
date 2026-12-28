@@ -4,12 +4,12 @@ import FormalRV.QParamPPM.CallArgs
 /-!
 # The shipped `MeasAdder.qppm` is the compilation of `MeasAdder.prog`
 
-This module binds `measAddProgC`, the `prog_def` parse of `MeasAdder.prog` (the program `Proof.lean` proves
-its triple about), and `measAddQppm`, the `qppm_file_def` parse of the shipped artifact, and proves
-`measAdd_artifact_is_the_compilation`: `compilePPM` followed by the `railNorm` normalisation of
-`DJTransport` yields exactly the parsed artifact. It shows that the artifact is the compiler's output, not
-that the compiler preserves meaning, which is the separate compiler-correctness argument. It also pins the
-record base passed to `gidneyAddMeasured` in the shipped bytes to `3 * n`
+This module binds `measAddProgC`, the `prog_def` parse of `MeasAdder.prog` (the program `Proof.lean`
+proves its triple about), and `measAddQppm`, the `qppm_file_def` parse of the shipped artifact, and
+proves `measAdd_artifact_is_the_compilation`: `compilePPM` followed by the `railNorm` normalisation
+of `DJTransport` yields exactly the parsed artifact. It shows that the artifact is the compiler's
+output, not that the compiler preserves meaning, which is the separate compiler-correctness
+argument. It also pins the record base passed to `gidneyAddMeasured` in the shipped bytes to `3 * n`
 (`measAdd_call_carries_the_physical_record_base`).
 -/
 
@@ -17,7 +17,6 @@ open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Examples.MeasAdder.ArtifactIsTheCompilation
 

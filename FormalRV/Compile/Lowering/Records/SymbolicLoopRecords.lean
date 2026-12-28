@@ -5,10 +5,11 @@ import FormalRV.Compile.Lowering.Resources.ResourcePitch
 /-!
 # Evaluated record summaries from symbolic loop-body exports
 
-This module generates evaluated record summaries from symbolic body exports (`Context`, `entries`, `cell`):
-single iterations use exact evaluated indices (`single`, `single_sound`), and repeated iterations use checked
-affine coefficients and source write indices (`stride`, `stride_checked`). `resolve`, `cell_eq`, `history_eq`
-and `lookup` show that lookup follows actual iteration order, with arbitrary runtime outcomes.
+This module generates evaluated record summaries from symbolic body exports (`Context`, `entries`,
+`cell`): single iterations use exact evaluated indices (`single`, `single_sound`), and repeated
+iterations use checked affine coefficients and source write indices (`stride`, `stride_checked`).
+`resolve`, `cell_eq`, `history_eq` and `lookup` show that lookup follows actual iteration order,
+with arbitrary runtime outcomes.
 -/
 
 namespace FormalRV.Compile.SymbolicLoopRecords
@@ -84,7 +85,7 @@ theorem single_sound (ctx : Context) (sites : List Nat) (source : Nat → Entry)
         cases outcome : taken 0 site <;>
           simpa only [List.flatMap_cons, cell, outcome, Bool.false_eq_true, ite_false, ite_true,
             List.nil_append, List.singleton_append, RecordLedger.latest, RecordLedger.sameKey,
-            Nat.add_zero, miss] using! tail
+            Nat.add_zero, miss] using tail
 
 def resolve (ctx : Context) (sites : List Nat) (source : Nat → Entry)
     (reg : CReg) (index : Nat) : Except Unit (Option TargetExecution.Pair) :=

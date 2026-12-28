@@ -12,7 +12,6 @@ is deliberately outside this closure and needs its own composition proof.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
 set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Beverland2022.Semantic

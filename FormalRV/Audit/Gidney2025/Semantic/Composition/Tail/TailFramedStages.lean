@@ -6,19 +6,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductS
 /-!
 # Stages of the framed tail read through their callees' rows
 
-This module reads the stages of the framed `tailAfterPrimes` through their callees' rows, each on every
-admitted family: the two half power products from the `powerProduct` rows at the half widths
+This module reads the stages of the framed `tailAfterPrimes` through their callees' rows, each on
+every admitted family: the two half power products from the `powerProduct` rows at the half widths
 (`ppL_rows`, `ppH_rows`) and the two half releases from the `powerProductRelease` rows at the tail's
-release records (`relL_rows`, `relH_rows`). It also derives the first loop's geometry from the tail's
-(`geo_of_layout`), places the release bands inside the tail's declared records (`rel_fit`), and shows
-that the tail's own readout and phase cells do nothing on clean rails and records (`mzChain_zero`,
-`phaseCom_zero`).
+release records (`relL_rows`, `relH_rows`). It also derives the first loop's geometry from the
+tail's (`geo_of_layout`), places the release bands inside the tail's declared records (`rel_fit`),
+and shows that the tail's own readout and phase cells do nothing on clean rails and records
+(`mzChain_zero`, `phaseCom_zero`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.TailFramed
 
@@ -68,7 +65,7 @@ theorem ctxPL_values (c : Ctx) (v : String → Nat) (hv : ∀ n, c.lookupVar n =
   intro n
   by_cases hk : n = "k"
   · subst n; simp [ctxPL, valPL, Ctx.lookupVar]
-  · simpa [ctxPL, valPL, Ctx.lookupVar, hk, Ne.symm hk] using! hv n
+  · simpa [ctxPL, valPL, Ctx.lookupVar, hk, Ne.symm hk] using hv n
 
 theorem ctxPH_values (c : Ctx) (v : String → Nat) (hv : ∀ n, c.lookupVar n = (v n : ℂ)) :
     ∀ n, (ctxPH c v).lookupVar n = (valPH v n : ℂ) := by
@@ -80,7 +77,7 @@ theorem ctxPH_values (c : Ctx) (v : String → Nat) (hv : ∀ n, c.lookupVar n =
   by_cases hp : n = "ppBase"
   · subst n; simp [ctxPH, valPH, Ctx.lookupVar]
   · simpa [ctxPH, valPH, Ctx.lookupVar, hk, ha, hp, Ne.symm hk, Ne.symm ha, Ne.symm hp]
-      using! hv n
+      using hv n
 
 /-- the low half's product workspace is clean -/
 def PpCleanL (v : String → Nat) (f : Nat → Bool) : Prop :=
@@ -179,7 +176,7 @@ theorem ctxRL_values (c : Ctx) (v : String → Nat) (j : Nat)
   · subst n; simp [ctxRL, valRL, Ctx.lookupVar]
   by_cases hc : n = "cb"
   · subst n; simp [ctxRL, valRL, Ctx.lookupVar]
-  simpa [ctxRL, valRL, Ctx.lookupVar, hk, hc, Ne.symm hk, Ne.symm hc] using! hv n
+  simpa [ctxRL, valRL, Ctx.lookupVar, hk, hc, Ne.symm hk, Ne.symm hc] using hv n
 
 theorem ctxRH_values (c : Ctx) (v : String → Nat) (j : Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) :
@@ -194,7 +191,7 @@ theorem ctxRH_values (c : Ctx) (v : String → Nat) (j : Nat)
   by_cases hc : n = "cb"
   · subst n; simp [ctxRH, valRH, Ctx.lookupVar]
   simpa [ctxRH, valRH, Ctx.lookupVar, hk, ha, hp, hc, Ne.symm hk, Ne.symm ha, Ne.symm hp,
-    Ne.symm hc] using! hv n
+    Ne.symm hc] using hv n
 
 /-- the low release's admission: the products of the low address half, clean records -/
 def RelAdmL (v : String → Nat) (j : Nat) (f : Nat → Bool) : Prop :=
@@ -388,7 +385,8 @@ theorem phaseCom_zero (v : String → Nat) (tb : Nat → Nat) (j : Nat)
     (hf : ∀ b, b < v "D" → f (mzBase v + b) = false)
     (hg : ∀ b, b < v "D" → g (mzBase v + b) = false) :
     c_eval (HoareTailRow.phaseCom v tb j) (outerOf (v "dim") f g) = outerOf (v "dim") f g :=
-  FormalRV.Shor.ProgramAdapters.ParityGridPair.mpp_pair_clean _ _ _ _ _ _ _ _ le_rfl hpp hfit f g hf hg
+  FormalRV.Shor.ProgramAdapters.ParityGridPair.mpp_pair_clean _ _ _ _ _ _ _ _ le_rfl hpp hfit
+    f g hf hg
 
 #verify_clean mzChain_zero
 #verify_clean phaseCom_zero

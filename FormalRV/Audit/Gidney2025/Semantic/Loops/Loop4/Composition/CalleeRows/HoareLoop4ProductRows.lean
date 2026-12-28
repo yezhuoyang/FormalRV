@@ -8,8 +8,6 @@ This module supplies the actual parsed product and release rows at the fourth st
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4ProductRows
 

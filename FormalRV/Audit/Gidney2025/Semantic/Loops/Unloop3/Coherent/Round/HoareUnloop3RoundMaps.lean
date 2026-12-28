@@ -3,17 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnlo
 /-!
 # Round's label maps and sign phases
 
-This module defines the round's four label maps and sign phases (`piA`, `piS`, `piB`, `phV`, `phB`) and the
-facts `round_chain` needs about them: which wires each map keeps, that each map and phase reads only wires off
-HalfA's record band (`piA_congr`, `piS_congr`, `piB_congr`, `phV_congr`, `phB_congr`), and the canonical
-reading of a label carrying the vent's record word (`canonV`). `RLink` and `SwapT` are the vent's placement
-and the swap's word map.
+This module defines the round's four label maps and sign phases (`piA`, `piS`, `piB`, `phV`, `phB`)
+and the facts `round_chain` needs about them: which wires each map keeps, that each map and phase
+reads only wires off HalfA's record band (`piA_congr`, `piS_congr`, `piB_congr`, `phV_congr`,
+`phB_congr`), and the canonical reading of a label carrying the vent's record word (`canonV`).
+`RLink` and `SwapT` are the vent's placement and the swap's word map.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -85,7 +82,8 @@ theorem mem_bandB (v : String → Nat) (ms w : Nat) :
 /-! ### Maps and phases -/
 
 /-- The vent's record cells. -/
-def LVc (v : String → Nat) (R : Nat) : List (Nat × Bool) := QParamSpec.Hoare.wordBandCells (ventBase v) (v "ell" + 1) R
+def LVc (v : String → Nat) (R : Nat) : List (Nat × Bool) :=
+  QParamSpec.Hoare.wordBandCells (ventBase v) (v "ell" + 1) R
 
 /-- HalfA's exit map. -/
 noncomputable def piA (v : String → Nat) (tanf : Nat → Nat) (f : Nat → Bool) : Nat → Bool :=
@@ -267,7 +265,7 @@ theorem piB_keepA (f : Nat → Bool) (w : Nat) (hw : w ∈ bandA v) : piB v ms t
   have := (mem_bandA v w).mp hw
   unfold piB
   rw [hLabB_ite]
-  simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, Nat.sub_zero]
+  simp (disch := omega) only [ite_eq_left, ite_eq_right, Nat.sub_zero]
   exact testBit_bitWord _ _ _ (by omega)
 
 theorem piB_congr (f f' : Nat → Bool) (hoff : ∀ w, w < v "dim" → w ∉ bandA v → f w = f' w) :

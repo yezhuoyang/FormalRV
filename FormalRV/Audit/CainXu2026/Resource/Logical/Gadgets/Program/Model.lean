@@ -7,9 +7,9 @@ What the `cainxu2026` column was blocked on, measured: the program block is not 
 the subject is the elaborated program `cxProgC`, which prices at forty peels and refuses at thirty
 (`cainxu2026_program_prices_at_forty_peels`, `cainxu2026_program_at_thirty_peels_refuses`). Then
 the start of the spec half: the generic `evalF` bridges (`evalF_pow_two_at`, `evalF_idx_nat`,
-`evalF_app{6,8,9}_unfold`; `evalF_min_nat` is in `QParamEval`), the ℕ model with one `def` per `define` in the
-association the parse has, the `*_lookup` pins against `cxDefs`, and the `define` values at
-arbitrary arguments.
+`evalF_app{6,8,9}_unfold`; `evalF_min_nat` is in `QParamEval`), the ℕ model with one `def` per
+`define` in the association the parse has, the `*_lookup` pins against `cxDefs`, and the `define`
+values at arbitrary arguments.
 -/
 
 set_option autoImplicit false
@@ -25,7 +25,8 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
+open FormalRV.QParamSpec.BasisRail
+  (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
 /-! ## §20 The whole-program column `cainxu2026`: subject and test point
 
@@ -53,9 +54,10 @@ they are templates rather than lemmas that apply here.
 The test point is degenerate for the readout: `cxIQFTRead`'s inner ladder runs
 `(m·wExp // nA)·nA ≤ u < m·wExp + i`, so its `rot` trip count `ladderLen(wExp, nA, m, i)` is `0`
 for every `(m, i)` there, which is why `rot = 0`; the symbolic column needs `evalF_fdiv_nat` at
-the ladder. `ladderLen` itself is the same on both rails (`cainxu2026_ladder_trip_lengths_at_the_admissible_point`). The
-`clifford` column does not read the table: `cxPhaseFixup` applies its phase grid once, as
-`maskedPhaseParity`, whose cell is charged whatever `Tbar` holds. -/
+the ladder. `ladderLen` itself is the same on both rails
+(`cainxu2026_ladder_trip_lengths_at_the_admissible_point`). The `clifford` column does not read the
+table: `cxPhaseFixup` applies its phase grid once, as `maskedPhaseParity`, whose cell is charged
+whatever `Tbar` holds. -/
 
 /-! ### §20a The machine-checked half — the program's own circuit, priced -/
 
@@ -74,7 +76,6 @@ def cxProgEnv : VarEnv :=
 theorem cainxu2026_is_not_a_gadget :
     GadgetEnv.find cxGadgets "cainxu2026" = none := rfl
 
-set_option maxHeartbeats 4000000 in
 /-- **The whole program prices.**  Every `.call` in `cxProgC` — through `cxModExp`, the QROM,
     the unlookup and the inverse QFT — inlines at 40 peels and the cost walk returns a vector.  This
     is the evidence that the `cainxu2026` row is reachable; what it is missing is the fourteen
@@ -84,7 +85,6 @@ theorem cainxu2026_program_prices_at_forty_peels :
       (elabAt cxGadgets [] 40 cxProgEnv cxProgC)
       = some { t := 826, toff := 118, cliff := 361, rot := 0, meas := 20 } := rfl
 
-set_option maxHeartbeats 4000000 in
 /-- …and the fuel is real: at 30 peels a `.call` still survives and the walk refuses.  A
     `∀`-shaped whole-program claim would have been satisfied by this `none`. -/
 theorem cainxu2026_program_at_thirty_peels_refuses :
@@ -143,7 +143,8 @@ theorem evalF_pow_two_at (F : Nat) (c : Ctx) (A : SExpr) (e : Nat)
     two sides genuinely disagree at `A = 0` (ℂ gives `−1`, ℕ gives `0`), so `evalF_sub_nat` is the
     wrong bridge for `rotIdealRead` and would need a `1 ≤ L` side condition the block's `requires`
     does not supply.  With the `max` they agree at every `A` and nothing is assumed.
-    A restatement at `cxDefs` of `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Summary/ResourceProof.lean` §18a's
+    A restatement at `cxDefs` of
+    `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Summary/ResourceProof.lean` §18a's
     `evalF_max_sub_one`, which is `private` there and stated at `geDefs`.  Both belong in
     `FormalRV/QParamSpec/QParam/QParamEval.lean`; promoting them is owed. -/
 theorem evalF_max_sub_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
@@ -323,7 +324,8 @@ theorem halfHi_lookup :
 
 theorem toffPP_lookup :
     cxDefs.find? (fun p => p.1 == "toffPP")
-      = some ("toffPP", ⟨["k"], [], SExpr.sub (.sub (.pow (.lit 2) (.var "k")) (.var "k")) (.lit 1)⟩) := rfl
+      = some ("toffPP", ⟨["k"], [], SExpr.sub (.sub (.pow (.lit 2) (.var "k")) (.var "k"))
+      (.lit 1)⟩) := rfl
 
 theorem cliffPP_lookup :
     cxDefs.find? (fun p => p.1 == "cliffPP")
@@ -331,7 +333,8 @@ theorem cliffPP_lookup :
 
 theorem cliffPPRelease_lookup :
     cxDefs.find? (fun p => p.1 == "cliffPPRelease")
-      = some ("cliffPPRelease", ⟨["k"], [], SExpr.add (.add (.mul (.lit 5) (.app "toffPP" [.var "k"])) (.var "k"))
+      = some ("cliffPPRelease",
+      ⟨["k"], [], SExpr.add (.add (.mul (.lit 5) (.app "toffPP" [.var "k"])) (.var "k"))
                             (.lit 1)⟩) := rfl
 
 theorem measPPRelease_lookup :
@@ -360,8 +363,8 @@ theorem toffLookupAdd_lookup :
 
 theorem toffLaChain_lookup :
     cxDefs.find? (fun p => p.1 == "toffLaChain")
-      = some ("toffLaChain", ⟨["we", "wm", "b", "sep", "plen", "lg", "nm", "nwm"], [], SExpr.mul (.mul (.mul (.lit 2) (.var "nm")) (.var "nwm"))
-            (.app "toffLookupAdd"
+      = some ("toffLaChain", ⟨["we", "wm", "b", "sep", "plen", "lg", "nm", "nwm"], [],
+      SExpr.mul (.mul (.mul (.lit 2) (.var "nm")) (.var "nwm")) (.app "toffLookupAdd"
               [.add (.var "we") (.var "wm"), .var "b", .var "sep", .var "plen", .var "lg"])⟩)
       := rfl
 
@@ -426,17 +429,20 @@ theorem measLookupAdd_lookup :
 
 theorem measLaChain_lookup :
     cxDefs.find? (fun p => p.1 == "measLaChain")
-      = some ("measLaChain", ⟨["wExp", "wMul", "W", "numMults", "numWinMul"], [], SExpr.mul (.mul (.mul (.lit 2) (.var "numMults")) (.var "numWinMul"))
+      = some ("measLaChain", ⟨["wExp", "wMul", "W", "numMults", "numWinMul"], [],
+      SExpr.mul (.mul (.mul (.lit 2) (.var "numMults")) (.var "numWinMul"))
             (.app "measLookupAdd" [.add (.var "wExp") (.var "wMul"), .var "W"])⟩) := rfl
 
 theorem regWidth_lookup :
     cxDefs.find? (fun p => p.1 == "regWidth")
-      = some ("regWidth", ⟨["bits", "gSep", "pieceLen"], [], SExpr.mul (.app "pieceCount" [.var "bits", .var "gSep"])
+      = some ("regWidth", ⟨["bits", "gSep", "pieceLen"], [],
+      SExpr.mul (.app "pieceCount" [.var "bits", .var "gSep"])
                             (.add (.mul (.lit 2) (.var "pieceLen")) (.lit 1))⟩) := rfl
 
 theorem ladderLen_lookup :
     cxDefs.find? (fun p => p.1 == "ladderLen")
-      = some ("ladderLen", ⟨["wExp", "nA", "m", "i"], [], SExpr.sub (.add (.mul (.var "m") (.var "wExp")) (.var "i"))
+      = some ("ladderLen", ⟨["wExp", "nA", "m", "i"], [],
+      SExpr.sub (.add (.mul (.var "m") (.var "wExp")) (.var "i"))
             (.mul (.fdiv (.mul (.var "m") (.var "wExp")) (.var "nA")) (.var "nA"))⟩) := rfl
 
 theorem tIdealRead_lookup :
@@ -497,8 +503,8 @@ theorem halfHi_value_at (F : Nat) (c : Ctx) (A : SExpr) (wv : Nat)
     (evalF_fdiv_nat cxDefs F c1 _ _ wv 2 (by rw [evalF_var_any]; exact l1)
       (evalF_lit_any cxDefs F c1 2))
 
-/-- Both ℕ subtractions in `2^k − k − 1` are guarded by `Nat.lt_two_pow_self` (`k + 1 ≤ 2^k`); in ℂ they are not
-    subtractions of the same thing at all. -/
+/-- Both ℕ subtractions in `2^k − k − 1` are guarded by `Nat.lt_two_pow_self` (`k + 1 ≤ 2^k`); in ℂ
+    they are not subtractions of the same thing at all. -/
 theorem toffPP_value_at (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
     (hA : SExpr.evalF cxDefs F c A = ((kv : ℕ) : ℂ)) :
     SExpr.evalF cxDefs (F + 1) c (SExpr.app "toffPP" [A]) = ((toffPPN kv : ℕ) : ℂ) := by
@@ -552,7 +558,8 @@ theorem measPPRelease_value_at (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
   exact toffPP_value_at F c1 (.var "k") kv (by rw [evalF_var_any]; exact l1)
 
 /-- One proof, two `define`s: `toffQROM` and `measQROM` have the same body `2^d − 1` — the
-    decoded lookup's level `j` emits `2^j` Toffolis and its unlevel measures `2^j` flags, `j < d`. -/
+    decoded lookup's level `j` emits `2^j` Toffolis and its unlevel measures `2^j` flags, `j <
+    d`. -/
 theorem qromLike_value_at (nm : String) (F : Nat) (c : Ctx) (A : SExpr) (dv : Nat)
     (hlk : cxDefs.find? (fun q => q.1 == nm)
       = some (nm, ⟨["d"], [], SExpr.sub (.pow (.lit 2) (.var "d")) (.lit 1)⟩))

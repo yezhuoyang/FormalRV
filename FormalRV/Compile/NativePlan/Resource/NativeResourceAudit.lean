@@ -4,15 +4,15 @@ import FormalRV.Compile.Lowering.Resources.ReservationProducer
 /-!
 # Resource-only whole-file admission
 
-This module defines resource-only whole-file admission. `certify` builds a `Certificate`: the independent
-target interpreter expands retained calls and loops at an explicit parameter environment, and the existing
-reservation producer constructs the allocation derivation. Neither source quantum histories nor
-caller-supplied local window proofs are inputs. Exhaustion, unsupported syntax, overlap and insufficient
-headers are errors. `complete` shows that composed resource proofs discharge the actual checker,
-`Certificate.windows` and `Certificate.checked` derive all four bounds and pairwise disjointness, and
-`ArtifactCertificate` with `certifyArtifact` pairs the result with source-linked plan admission. Acceptance is
-per environment, not universal acceptance of a parameter family. These bounds describe the four QEC address
-spaces, not physical service work or time.
+This module defines resource-only whole-file admission. `certify` builds a `Certificate`: the
+independent target interpreter expands retained calls and loops at an explicit parameter
+environment, and the existing reservation producer constructs the allocation derivation. Neither
+source quantum histories nor caller-supplied local window proofs are inputs. Exhaustion, unsupported
+syntax, overlap and insufficient headers are errors. `complete` shows that composed resource proofs
+discharge the actual checker, `Certificate.windows` and `Certificate.checked` derive all four bounds
+and pairwise disjointness, and `ArtifactCertificate` with `certifyArtifact` pairs the result with
+source-linked plan admission. Acceptance is per environment, not universal acceptance of a parameter
+family. These bounds describe the four QEC address spaces, not physical service work or time.
 -/
 
 namespace FormalRV.Compile.NativeResourceAudit
@@ -40,10 +40,10 @@ def within (a b : Bases) : Bool :=
     a.syndrome ≤ b.syndrome && a.logical ≤ b.logical
 
 theorem within_sound (accepted : within a b = true) : Ordered a b := by
-  simpa only [within, Bool.and_eq_true, decide_eq_true_eq, Ordered, and_assoc] using! accepted
+  simpa only [within, Bool.and_eq_true, decide_eq_true_eq, Ordered, and_assoc] using accepted
 
 theorem within_complete (bounded : Ordered a b) : within a b = true := by
-  simpa only [within, Bool.and_eq_true, decide_eq_true_eq, Ordered, and_assoc] using! bounded
+  simpa only [within, Bool.and_eq_true, decide_eq_true_eq, Ordered, and_assoc] using bounded
 
 def certify (source : SourceFile) (target : File) (env : Environment)
     (budget fuel : Nat) : Except String (Certificate source target env budget fuel) := do
@@ -81,10 +81,10 @@ theorem complete (headerChecked : ValidationTraversal.validateHeader source targ
   have room := within_complete (bounds.trans capacity)
   unfold certify
   split <;> simp_all
-  all_goals (split <;> simp_all)
-  all_goals (split <;> simp_all [Except.isOk, Except.toBool])
-  all_goals subst_vars
-  all_goals simp_all [Except.pure, Pure.pure]
+  (split <;> simp_all)
+  (split <;> simp_all [Except.isOk, Except.toBool])
+  subst_vars
+  simp_all [Except.pure, Pure.pure]
 
 theorem Certificate.windows (c : Certificate source target env budget fuel) :
     Windows {} c.resources.after

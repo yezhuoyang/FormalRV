@@ -5,10 +5,10 @@ import FormalRV.QParamSpec.Basis.Rail
 
 This module states, over an arbitrary cell, the recursion of the left-nested fold that every
 `for 0 ≤ i < n` lowers to (`ascCom`, `ascMat`). `c_eval_ascCom` shows that the fold of conjugations
-conjugates by the product of the matrices, and `ascMat_on_basis` that when every cell is diagonal on a
-basis assignment the fold multiplies it by the product of the scalars. It also gives the lowering
-(`toBaseCom_unrollAsc_asc`) and `c_eval_hRepeat`, by which `n` Hadamards on one wire act as `I` or `H`
-according to the parity of `n`.
+conjugates by the product of the matrices, and `ascMat_on_basis` that when every cell is diagonal on
+a basis assignment the fold multiplies it by the product of the scalars. It also gives the lowering
+(`toBaseCom_unrollAsc_asc`) and `c_eval_hRepeat`, by which `n` Hadamards on one wire act as `I` or
+`H` according to the parity of `n`.
 -/
 
 set_option autoImplicit false

@@ -3,12 +3,12 @@ import FormalRV.QParamSpecSys.CallMemory.CallMemoryIterations
 /-!
 # Closed opaque calls over an arbitrary caller allocation
 
-This module handles closed opaque calls over an arbitrary caller allocation. A call may borrow any subset
-of the retained inputs and reserve a different private block on each occurrence (`Scope`, `Closed`,
-`locked`, `returned`). It proves the entry and return transitions (`roundtrip`, `returned_closed`) and,
-for a family of calls, `certificate`, `peak_bound` and `returned_keys`; callee execution and service
-contracts stay separate. Borrowed identities, readiness, historical peaks and all untouched leases are
-retained.
+This module handles closed opaque calls over an arbitrary caller allocation. A call may borrow any
+subset of the retained inputs and reserve a different private block on each occurrence (`Scope`,
+`Closed`, `locked`, `returned`). It proves the entry and return transitions (`roundtrip`,
+`returned_closed`) and, for a family of calls, `certificate`, `peak_bound` and `returned_keys`;
+callee execution and service contracts stay separate. Borrowed identities, readiness, historical
+peaks and all untouched leases are retained.
 -/
 namespace FormalRV.QParamSpecSys.CallMemoryClosedFamily
 open FormalRV.System.SysProg CallMemory Lifetimes
@@ -63,7 +63,7 @@ theorem interval {inputs : List Key} {summary : Summary} (scope : Scope inputs s
 
 theorem input_length {inputs : List Key} {time bound : Nat} {state : CallMemory.State}
     (closed : Closed inputs time bound state) : state.outside.live.length = inputs.length := by
-  simpa only [List.length_map] using! congrArg List.length closed.keys
+  simpa only [List.length_map] using congrArg List.length closed.keys
 
 theorem borrowed_ready {inputs : List Key} {time bound : Nat} {state : CallMemory.State}
     {summary : Summary} (closed : Closed inputs time bound state) (scope : Scope inputs summary)
@@ -89,7 +89,7 @@ theorem private_absent {inputs : List Key} {time bound : Nat} {state : CallMemor
   have none : state.outside.live.any (fun lease ↦ lease.key == key) = false := by
     apply List.any_eq_false.mpr
     intro lease live
-    simpa only [beq_iff_eq] using! absent lease live
+    simpa only [beq_iff_eq] using absent lease live
   rw [none]
   rfl
 
@@ -123,13 +123,13 @@ theorem roundtrip {inputs : List Key} {time bound : Nat} {state : CallMemory.Sta
   simp only [CallMemory.run, CallMemory.step, CallMemory.transition]
   simp only [closed.frames, scope.valid, clock, decide_true, List.any_nil, Bool.not_false,
     ready, absent, unprotected, List.all_nil, Bool.and_self, ↓reduceIte,
-    List.nil_append, Option.bind_some]
+    List.nil_append]
   change ((some (⟨⟨locked state summary, state.outside.peak, summary.start⟩,
       [(id, summary)], max state.peak (demand
         ⟨⟨locked state summary, state.outside.peak, summary.start⟩, [(id, summary)], state.peak⟩)⟩ :
       CallMemory.State)).bind _) = _
   simp [Option.bind_some, returnReady, scope.outputs, order, returned, demand, locked_length,
-    max_assoc, max_eq_left space]
+    max_assoc]
 
 theorem returned_closed {inputs : List Key} {time bound : Nat} {state : CallMemory.State}
     {summary : Summary} (closed : Closed inputs time bound state) (scope : Scope inputs summary)
@@ -137,7 +137,7 @@ theorem returned_closed {inputs : List Key} {time bound : Nat} {state : CallMemo
     Closed inputs summary.finish bound (returned state summary) := by
   have width := input_length closed
   refine ⟨rfl, (locked_keys state summary).trans closed.keys, ?_, Nat.le_refl _,
-    max_le closed.localPeak (by omega), max_le closed.peak (by simpa only [width] using! room)⟩
+    max_le closed.localPeak (by omega), max_le closed.peak (by simpa only [width] using room)⟩
   intro lease member
   obtain ⟨before, live, rfl⟩ := List.mem_map.mp member
   split
@@ -161,7 +161,7 @@ theorem action_count (summaries : Nat → Summary) (n : Nat) :
   | succ n ih =>
       simp only [CallMemoryIterations.actions, List.range_succ, List.flatMap_append,
         List.flatMap_cons, List.flatMap_nil, List.append_nil, List.length_append] at *
-      simpa [body] using! congrArg (· + 1) ih
+      simp [body]
 
 theorem chunk_eq (summaries : Nat → Summary) (i : Nat) :
     CallMemoryIterations.chunk (body summaries) i =

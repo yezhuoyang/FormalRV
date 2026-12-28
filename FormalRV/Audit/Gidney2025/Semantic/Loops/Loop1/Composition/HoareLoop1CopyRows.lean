@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 /-!
 # First-loop copies from the parsed cascade contract
 
-This module shows that both first-loop copy directions consume the parsed cascade contract. `geometry`
-gives the cascade geometry of window `j`, `copy_of_row` reads the copy's action on any family from a
-supplied cascade row, as the cascade label action `cascActS` on every member, and `copy_from_source`
-gives the same from the source row itself.
+This module shows that both first-loop copy directions consume the parsed cascade contract.
+`geometry` gives the cascade geometry of window `j`, `copy_of_row` reads the copy's action on any
+family from a supplied cascade row, as the cascade label action `cascActS` on every member, and
+`copy_from_source` gives the same from the source row itself.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.Loop1CopyRows
 
@@ -46,7 +44,7 @@ theorem geometry (v : String → Nat) (G : Geo v) (j : Nat) (hj : j < v "W1") :
     change v "expBase" + j * v "w1" + 1 * k < v "dim"
     omega
   · simpa only [values, width, Nat.one_mul] using! ht
-  · simpa only [values, width, Nat.one_mul] using! hd
+  · simpa only [values, width, Nat.one_mul] using hd
 
 theorem copy_of_row (F : Nat) (c : Ctx) (v : String → Nat) (G : Geo v)
     (j : Nat) (hj : j < v "W1")

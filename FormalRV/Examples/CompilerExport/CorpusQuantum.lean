@@ -14,8 +14,6 @@ open FormalRV.Compile FormalRV.QParamPPM
 open AddressedPauliMatrix TranslationValidation
 open FormalRV.Examples.CompilerExport
 
-set_option maxRecDepth 20000
-set_option maxHeartbeats 8000000
 set_option Elab.async false
 
 def source (gadget : Bool) : FormalRV.QParamQEC.Syntax.SourceFile :=

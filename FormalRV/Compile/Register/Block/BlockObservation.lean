@@ -4,12 +4,12 @@ import FormalRV.Compile.Preparation.PreparationInitial
 /-!
 # Initial and output observations from a block encoder
 
-This module constructs the quantum part of initial and output certificates from a complete signed block
-encoder and a logical subsystem split. `observation` traces out the hidden logical slots (`reduce`, `run`,
-`trace`), and `initial` and `initialCertificate` give the initial encoding with `initial_isometry`,
-`initial_recovers` and `initial_codespace`; logical intertwining generates each Kraus output-action equation
-(`operator_action`, `initial_action`). No dense quantum equation, normalization, or observation operator is
-supplied by an example.
+This module constructs the quantum part of initial and output certificates from a complete signed
+block encoder and a logical subsystem split. `observation` traces out the hidden logical slots
+(`reduce`, `run`, `trace`), and `initial` and `initialCertificate` give the initial encoding with
+`initial_isometry`, `initial_recovers` and `initial_codespace`; logical intertwining generates each
+Kraus output-action equation (`operator_action`, `initial_action`). No dense quantum equation,
+normalization, or observation operator is supplied by an example.
 -/
 
 namespace FormalRV.Compile.BlockObservation
@@ -120,9 +120,9 @@ theorem operator_action (c : BlockEncoding.Certificate P (H × L))
     ext x y
     have hh := congrArg (fun M ↦ M ((Fintype.equivFin H).symm i, x) y) hd
     simpa [observation, Matrix.mul_apply, Fintype.sum_prod_type,
-      Matrix.kroneckerMap_apply, Matrix.one_apply, ite_mul] using! hh
+      Matrix.kroneckerMap_apply, Matrix.one_apply, ite_mul] using hh
   refine ⟨hl, ?_⟩
-  simpa only [Matrix.conjTranspose_mul, hA, ha] using! congrArg Matrix.conjTranspose hl
+  simpa only [Matrix.conjTranspose_mul, hA, ha] using congrArg Matrix.conjTranspose hl
 
 theorem initial_action (c : BlockEncoding.Certificate P (H × L)) (hidden : H)
     (A : Matrix P P ℂ) (a : Matrix L L ℂ)

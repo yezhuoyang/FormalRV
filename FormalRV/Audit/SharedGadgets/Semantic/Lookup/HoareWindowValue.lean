@@ -6,16 +6,14 @@ import Mathlib.Data.Nat.Bitwise
 /-!
 # Physical-window weights of the source and the windowed table values
 
-This module defines the source's physical-window value `sourceWindowN` and connects it to the windowed
-multiplication theorem. The top program admits the single-piece binary layout
+This module defines the source's physical-window value `sourceWindowN` and connects it to the
+windowed multiplication theorem. The top program admits the single-piece binary layout
 (`sourceWindow_single_piece`), while the general source expression keeps its piece geometry and its
-final-window zero padding (`sourceWindow_on_window`). `window_table_sum_correct` shows that the source
-weights supply the modular-window table values.
+final-window zero padding (`sourceWindow_on_window`). `window_table_sum_correct` shows that the
+source weights supply the modular-window table values.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 4096
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareWindowValue
 

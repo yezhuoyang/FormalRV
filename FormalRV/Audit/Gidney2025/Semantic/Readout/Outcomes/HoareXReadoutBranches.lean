@@ -6,9 +6,9 @@ import FormalRV.QParamSpec.Basis.BasisAct
 # Classical reconstruction and selected branches of the X-readout instrument
 
 This module shows that the actual X-readout instrument satisfies classical reconstruction
-(`chain_family_classical`) and has the selected subnormalized branches that conditional `ensures` clauses
-need (`recorded_family_selected`, `chain_family_selected`). It does not implement a parsed conditional row:
-the source clause, the record-placement bridge and the row binding remain required.
+(`chain_family_classical`) and has the selected subnormalized branches that conditional `ensures`
+clauses need (`recorded_family_selected`, `chain_family_selected`). It does not implement a parsed
+conditional row: the source clause, the record-placement bridge and the row binding remain required.
 -/
 
 set_option autoImplicit false
@@ -78,7 +78,7 @@ theorem chain_family_classical (dim W base stride cb : Nat) (hst : 0 < stride)
   have he (m : Fin (2 ^ W)) :
       RecordPartition.branch dim cb W m (familyState dim base stride cb W S a f m) =
         familyState dim base stride cb W S a f m := by
-    simpa using! familyState_selected hrec m m S a f
+    simpa using familyState_selected hrec m m S a f
   have hc := RecordPartition.weighted_branches_classical hrec (fun _ ↦ (1 / 2 : ℂ) ^ W)
     (familyState dim base stride cb W S a f)
   simp_rw [he] at hc

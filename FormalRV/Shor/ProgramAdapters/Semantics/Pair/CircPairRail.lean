@@ -22,10 +22,11 @@ kills only disagreement at the released wire and does not dephase in general
 cell is assembled from are `dPhase_pair`, `pair_useq` and `embedU_H_then_pair`. The whole-gadget
 `dFrag` induction over `seq`, loops and `embed` is not here; `pair_useq` is its `seq` rule.
 
-That coefficient is not the channel of the shipped `mxRzCell`: the cell records into its own wire, so
-its `cif` reads a wire the measurement has just reset and the fixup never runs
-(`mxRzCell_fixup_is_guarded_by_its_own_reset`, §6e and §6f). It is the channel a release with a record
-slot distinct from the released wire would have; that slot-parametric cell is not proved here.
+That coefficient is not the channel of the shipped `mxRzCell`: the cell records into its own wire,
+so its `cif` reads a wire the measurement has just reset and the fixup never runs
+(`mxRzCell_fixup_is_guarded_by_its_own_reset`, §6e and §6f). It is the channel a release with a
+record slot distinct from the released wire would have; that slot-parametric cell is not proved
+here.
 -/
 
 set_option autoImplicit false
@@ -368,8 +369,8 @@ noncomputable def cifKappa (n : Nat) (κ : (Nat → Bool) → (Nat → Bool) →
     block, both-`0` leaves it alone, and a disagreeing guard is annihilated by the two projectors —
     which is what feed-forward decoherence is.
 
-    ⇒ Combined with §5, this closes the pair rail for every `dFrag` circuit whose measured content is
-    `.cif` (the guard clause of `htriple_cif`, discharged rather than assumed). -/
+    ⇒ Combined with §5, this closes the pair rail for every `dFrag` circuit whose measured content
+    is `.cif` (the guard clause of `htriple_cif`, discharged rather than assumed). -/
 theorem cif_pair_channel (dim n : Nat) (hn : n < dim) (T : BaseCom dim)
     (π : (Nat → Bool) → (Nat → Bool)) (κ : (Nat → Bool) → (Nat → Bool) → ℂ)
     (hT : ∀ f g, c_eval T (outerOf dim f g) = κ f g • outerOf dim (π f) (π g))
@@ -403,7 +404,8 @@ theorem cifKappa_diagonal (n : Nat) (κ : (Nat → Bool) → (Nat → Bool) → 
 /-! ## §6c. The second measured leaf: the `mz` release cell
 
 `Circ.mz q` — `measure q ; cif q (X q)` — is the Z-basis release the program uses everywhere.  It
-lowers to `CircMeasuredRailBridge.mzChan` by `rfl`, and §6b plus one basis-action step computes it. -/
+lowers to `CircMeasuredRailBridge.mzChan` by `rfl`, and §6b plus one basis-action step computes
+it. -/
 
 /-- **A basis-action unitary relabels both sides.**  If `M` sends every basis vector to a basis
     vector, conjugation by `M` sends `|f⟩⟨g|` to `|πf⟩⟨πg|` — no coefficient at all.
@@ -456,9 +458,11 @@ which is where the algorithm's correctness lives.
 the scaled analogue (`M · f_to_vec f = ω f • f_to_vec f`), and that leaf did not exist anywhere —
 which is what blocked a phase-carrying postcondition for `ventCorrectAt` / `ventPhaseup`.
 
-Note `dPhase` has no `.cif` arm (`FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircMzFragment/ReleaseCells.lean`), so `ventCorrectAt` is **not** a
-phase network and `dPhase_pair` cannot be applied to it whole.  It applies to the `Z` inside each
-guard, and `cif_pair_channel` lifts across the guard.  That is the route taken here. -/
+Note `dPhase` has no `.cif` arm
+(`FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircMzFragment/ReleaseCells.lean`), so
+`ventCorrectAt` is **not** a phase network and `dPhase_pair` cannot be applied to it whole.  It
+applies to the `Z` inside each guard, and `cif_pair_channel` lifts across the guard.  That is the
+route taken here. -/
 
 /-- The phase `Rz θ` puts on a basis label's wire value (`GateLang.lean:153`: `exp(−iπ/2^k)` on
     `|1⟩`, and the lowering sends `Rz q k` to the angle `−π/2^k`). -/
@@ -490,9 +494,9 @@ theorem embedU_Rz_pair (dim n : Nat) (hn : n < dim) (θ : ℝ) (f g : Nat → Bo
   exact conj_outerOf_of_scaledBasisAction dim _ (fun h => rzPhase θ (h n))
     (fun h => f_to_vec_Rz_uc_eval dim n hn θ h) f g
 
-/-- `Circ.Z q = Rz q 0` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), which `toBaseCom` sends to the angle `−π`
-    (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`); that phase is `−1`, i.e. genuinely `Z` and not `Z` up to a
-    global phase. -/
+/-- `Circ.Z q = Rz q 0` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), which `toBaseCom` sends to
+    the angle `−π` (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`); that phase is
+    `−1`, i.e. genuinely `Z` and not `Z` up to a global phase. -/
 theorem rzPhase_neg_pi_true : rzPhase (-Real.pi) true = -1 := by
   show Complex.exp (((-Real.pi : ℝ) : ℂ) * Complex.I) = -1
   have h : ((-Real.pi : ℝ) : ℂ) * Complex.I = -((Real.pi : ℂ) * Complex.I) := by
@@ -567,7 +571,8 @@ noncomputable def ventCellCom (dim : Nat) (p : Nat × Nat) : BaseCom dim :=
   Com.meas p.1 (Com.embedU (FormalRV.Framework.BaseUCom.Rz (-Real.pi) p.2)) Com.cskip
 
 /-- The accumulate-shaped chain `toBaseCom` builds for a `Circ.forRange`
-    (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`: `foldl` of `Com.useq` from `Com.cskip`). -/
+    (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`: `foldl` of `Com.useq` from
+    `Com.cskip`). -/
 noncomputable def ventChainCom (dim : Nat) (cells : List (Nat × Nat)) (C : BaseCom dim) :
     BaseCom dim :=
   cells.foldl (fun acc p => Com.useq acc (ventCellCom dim p)) C
@@ -607,7 +612,7 @@ theorem ventChain_pair_cskip (dim : Nat) (cells : List (Nat × Nat))
     c_eval (ventChainCom dim cells Com.cskip) (outerOf dim f g)
       = (cells.map (fun p => ventCellKappa p.1 p.2 f g)).prod • outerOf dim f g := by
   have := ventChain_pair dim cells Com.cskip (fun _ _ => 1) h (fun _ _ => by simp) f g
-  simpa using! this
+  simpa using this
 
 /-- `ventCorrectAt mBase stride width tgtBase tgtStride`'s cell list
     (`Gidney2025Vocab.lean:293-295`). -/
@@ -661,8 +666,8 @@ def ventCellCirc (mE tE : GExpr) : Circ := Circ.cif mE (Circ.Z tE)
 /-- The cell lowers to exactly `ventCellCom`.  `Circ.Z` is `Rz _ 0`, which the lowering sends to
     the angle `−π/2^0`; the `norm_num` is what identifies that with `−π`.
 
-    The pair is `(mE.eval, off + tE.eval)` (`CircBaseComBridge.cif_toBaseCom`): the vent's guard is a record
-    slot and its `Z` target is a qubit, and the two index spaces shift differently. -/
+    The pair is `(mE.eval, off + tE.eval)` (`CircBaseComBridge.cif_toBaseCom`): the vent's guard is
+    a record slot and its `Z` target is a qubit, and the two index spaces shift differently. -/
 theorem ventCellCirc_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (mE tE : GExpr) :
     (ventCellCirc mE tE).toBaseCom aenv dim env off
@@ -739,8 +744,9 @@ theorem update_false_of_false (f : Nat → Bool) (j : Nat) (h : f j = false) :
     update f j false = f := by rw [← h]; exact update_self f j
 
 /-- **The reset cell at pair strength.**  `Com.meas j (X j) cskip` — the cell both new
-    lowering arms emit when the record slot is the measured wire (`CircMeasuredRailBridge.resetCell`)
-    — clears the wire on both sides and keeps the block exactly when the two labels agreed on it.
+    lowering arms emit when the record slot is the measured wire
+    (`CircMeasuredRailBridge.resetCell`) — clears the wire on both sides and keeps the block exactly
+    when the two labels agreed on it.
 
     `Circ.measure q q` lowers to this single node, so the pair rail reaches `mz` through this
     cell.  `measure_pair` is about the bare `Com.meas n cskip cskip`, which is not the image of a
@@ -1025,9 +1031,10 @@ honours `measure`'s record index, so the first `meas` writes wire `q` — that i
 and the following `cif q` reads a wire already driven to `0`.  The guarded branch, which is where
 `P` lives, therefore never runs.
 
-⇒ the cell clears its wire (the first `meas` resets it), but it does not apply its phase.  The label rail cannot see the difference — `P` is `dPhase`, so
-it is diagonal and changes no basis label — and this rail is exactly the one that can, because
-`cifKappa` is the phase coefficient.  That is what §6 is for, and it is why this is stated here.
+⇒ the cell clears its wire (the first `meas` resets it), but it does not apply its phase.  The label
+rail cannot see the difference — `P` is `dPhase`, so it is diagonal and changes no basis label — and
+this rail is exactly the one that can, because `cifKappa` is the phase coefficient.  That is what §6
+is for, and it is why this is stated here.
 
 The fix is the one `measStep` uses (`GE2021/Unlookup/MeasuredRelease.lean` §2): give the cell a
 record slot distinct from the released wire, so the reset and the read are different wires and the
@@ -1069,7 +1076,7 @@ theorem mxRzCell_kills_wire_only_disagreement (dim j : Nat) (ω : (Nat → Bool)
     · subst hi; simp [update]
     · simp [update, hi, hoff i hi]
   rw [hup, hmod (update g j true)]
-  cases hf : f j <;> cases hg : g j <;> simp [hf, hg] at hne ⊢ <;> ring
+  cases hf : f j <;> cases hg : g j <;> simp [hf, hg] at hne ⊢
 
 /-- **But it does not dephase in general.**  Stated contrapositively so it is checkable: if
     the coefficient vanished for a pair disagreeing at `j`, the two fixup phases would have to be

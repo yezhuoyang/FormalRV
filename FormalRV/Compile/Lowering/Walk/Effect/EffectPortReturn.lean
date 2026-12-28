@@ -4,9 +4,10 @@ import FormalRV.Compile.Lowering.Records.SymbolicPorts
 /-!
 # Prepared-port imports at an R1 recursive stub
 
-R1 recursive stubs invalidate prepared-port imports only when inferred source effects permit a preparation
-(`returned`). A successful return lookup is preserved on every execution branch (`lookup_origin`,
-`inferred_lookup`); the caller supplies no recursive port history or semantic effect certificate.
+R1 recursive stubs invalidate prepared-port imports only when inferred source effects permit a
+preparation (`returned`). A successful return lookup is preserved on every execution branch
+(`lookup_origin`, `inferred_lookup`); the caller supplies no recursive port history or semantic
+effect certificate.
 -/
 
 namespace FormalRV.Compile.EffectPortReturn
@@ -24,7 +25,7 @@ theorem lookup_origin (effects : Flags) (older : List SymbolicPorts.Export)
     effects.ports = false ∧ SymbolicPorts.resolve index older = .ok patch := by
   cases h : effects.ports with
   | true => simp [returned, h, SymbolicPorts.resolve] at accepted
-  | false => exact ⟨rfl, by simpa [returned, h] using! accepted⟩
+  | false => exact ⟨rfl, by simpa [returned, h] using accepted⟩
 
 variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
 

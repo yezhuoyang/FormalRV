@@ -6,9 +6,9 @@ import FormalRV.QParamSpecPPM.Surface.FromQppm
 /-!
 # `Jacinto2026.qppm` is the pass chain's compilation of the inlined `Jacinto2026.prog`
 
-The OCaml driver `prepare_mapped_qppm --ccx-open` writes the artifact: progc's front end with one added
-step, the source normalisation of the adder's non-affine placements (`Map_inline`, mirrored and
-proved sound in `Inlined`), then the verified pass chain.  Checked by the kernel
+The OCaml driver `prepare_mapped_qppm --ccx-open` writes the artifact: progc's front end with one
+added step, the source normalisation of the adder's non-affine placements (`Map_inline`, mirrored
+and proved sound in `Inlined`), then the verified pass chain.  Checked by the kernel
 (`qppm_kernel_rfl`, no `native_decide`): the artifact's 28 gadget bodies and its program body are
 the chain's output on the inlined source with the plain-CCZ Toffoli form and its open windows
 (`compileKW false .plainOpen`, S-CCX and S-CCX-OPEN, CainXu2026's form): each Toffoli consumes one
@@ -29,7 +29,8 @@ open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 qppm_file_def jcArtifact from "FormalRV/Audit/Jacinto2026/Jacinto2026.qppm"
 
 /-- **Every gadget of the artifact is the compilation of the inlined source gadget of the
-same name** by the rule-based pass chain with the plain-CCZ form (`compileGadgetsW false .plainOpen`). -/
+same name** by the rule-based pass chain with the plain-CCZ form
+(`compileGadgetsW false .plainOpen`). -/
 theorem gadgets_are_the_compilation :
     compileGadgetsW false .plainOpen jcInlinedGadgets = some jcArtifact.gadgets := by
   qppm_kernel_rfl

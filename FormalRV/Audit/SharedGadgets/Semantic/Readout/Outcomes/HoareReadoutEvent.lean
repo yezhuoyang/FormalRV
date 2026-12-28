@@ -6,14 +6,14 @@ import FormalRV.Shor.EkeraHastad.SourceEvent
 /-!
 # GE2021 top readout event: the parsed good-pair outcome and its probability: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutEvent` that read no
-program: `readStart`, `firstWord`, `secondWordNE`, `firstWord_shape`, `readStart_shape`. GidneyEkera2021 use
-them. `FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutEvent` keeps the rows that read
-`GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutEvent`
+that read no program: `readStart`, `firstWord`, `secondWordNE`, `firstWord_shape`,
+`readStart_shape`. GidneyEkera2021 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutEvent` keeps the rows that
+read `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 4096
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent
 

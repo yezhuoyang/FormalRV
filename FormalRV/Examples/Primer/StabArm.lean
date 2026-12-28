@@ -3,37 +3,39 @@ import FormalRV.Examples.Primer.Proof
 /-!
 # The `gadgetPaper` row at generic `n` and the stabiliser arm of `specTriple`
 
-This module proves the `primer` block `gadgetPaper`, a measurement-based kickback cancellation, at generic
-`n`, `d`, `a`, `cb` and `dim`, through its parsed `gadgetPaperReq` (`gadgetPaper_correct`). It builds the CX
-and Rz cascades as matrices and commands with their basis action (`cxU_basis`, `rzU_basis`), derives seven
-operator identities `O1`, ..., `O7` from that basis action, and computes the channel `gpChanN` on every input
-whose ancilla and record wires read `|0⟩` as an equal mixture of the input and its record flip (`gp_runN`),
-pinned to the corpus lowering (`gp_lower_pin1`, `gp_lower_pin2`). The blindness lemmas (`forgetRest_blind_mem`)
-and the two-branch driver `satisfiesKetStab_of_two_branches` serve the stabiliser arm `satisfiesKetStab` that
-`specTriple` uses for a non-writer `ensures`, with controls on both sides; `gp_strict_arm_is_false` shows the
+This module proves the `primer` block `gadgetPaper`, a measurement-based kickback cancellation, at
+generic `n`, `d`, `a`, `cb` and `dim`, through its parsed `gadgetPaperReq` (`gadgetPaper_correct`).
+It builds the CX and Rz cascades as matrices and commands with their basis action (`cxU_basis`,
+`rzU_basis`), derives seven operator identities `O1`, ..., `O7` from that basis action, and computes
+the channel `gpChanN` on every input whose ancilla and record wires read `|0⟩` as an equal mixture
+of the input and its record flip (`gp_runN`), pinned to the corpus lowering (`gp_lower_pin1`,
+`gp_lower_pin2`). The blindness lemmas (`forgetRest_blind_mem`) and the two-branch driver
+`satisfiesKetStab_of_two_branches` serve the stabiliser arm `satisfiesKetStab` that `specTriple`
+uses for a non-writer `ensures`, with controls on both sides; `gp_strict_arm_is_false` shows the
 strict full-density equality fails for this channel on every non-zero input.
 
 ## The stabiliser arm
 
-`specTriple`'s `| none =>` arm (in `QParamMeaning`) is `satisfiesKetStab`: the output must equal the target
-only after `forgetRest` resets every wire the `ensures` does not name, which is the partial trace built from
-`Com.meas` without partial-trace theory. The strict full-density form is kept as `specTripleTooStrong`; §K
-shows this block cannot meet it. Under this arm sequential composition needs a
-blindness hypothesis (`SpecTriple.seqBlind`), which `SpecTriple.seqFull` discharges when the middle assertion
-names every wire. The Rail drivers producing this arm are `specTriple_of_phase_eigen` and
-`specTriple_of_conjugation`.
+`specTriple`'s `| none =>` arm (in `QParamMeaning`) is `satisfiesKetStab`: the output must equal the
+target only after `forgetRest` resets every wire the `ensures` does not name, which is the partial
+trace built from `Com.meas` without partial-trace theory. The strict full-density form is kept as
+`specTripleTooStrong`; §K shows this block cannot meet it. Under this arm sequential composition
+needs a blindness hypothesis (`SpecTriple.seqBlind`), which `SpecTriple.seqFull` discharges when the
+middle assertion names every wire. The Rail drivers producing this arm are
+`specTriple_of_phase_eigen` and `specTriple_of_conjugation`.
 
 ## Sections
 
-§A–§D the parity of the data band and the CX and Rz cascades as matrices and commands, with their basis
-action and the pure-state bridge; §E the scalar; §F the seven operator identities, each read off the basis
-action by `matrix_eq_of_f_to_vec`, so no commutation or n-fold conjugation bookkeeping is needed; §G
-the density bookkeeping; §H the channel (`gp_runN`), on every `v` whose ancilla and record wires read `|0⟩`:
+§A–§D the parity of the data band and the CX and Rz cascades as matrices and commands, with their
+basis action and the pure-state bridge; §E the scalar; §F the seven operator identities, each read
+off the basis action by `matrix_eq_of_f_to_vec`, so no commutation or n-fold conjugation bookkeeping
+is needed; §G the density bookkeeping; §H the channel (`gp_runN`), on every `v` whose ancilla and
+record wires read `|0⟩`:
 
     c_eval (gpChanN dim d a n cb) (v vᴴ) = ½•(v vᴴ) + X_cb·(½•(v vᴴ))·X_cb
 
-§I the blindness lemmas, the two-branch driver and the two controls; §J the row; §K the negative control;
-§L the `#print axioms` gates.
+§I the blindness lemmas, the two-branch driver and the two controls; §J the row; §K the negative
+control; §L the `#print axioms` gates.
 -/
 
 set_option autoImplicit false
@@ -117,8 +119,8 @@ theorem rzU_basis (dim d : Nat) :
   | 0,     f, _ => by rw [rzU_zero, Matrix.one_mul]; simp [parAt]
   | n + 1, f, hlt => by
       rw [rzU_succ, Matrix.mul_assoc, rzU_basis dim d n f (fun i hi => hlt i (by omega)),
-        Matrix.mul_smul, f_to_vec_Rz_uc_eval dim (d + n) (hlt n (by omega)), FormalRV.QParam.ExB.ladderAngle_zero_phase,
-        smul_smul]
+        Matrix.mul_smul, f_to_vec_Rz_uc_eval dim (d + n) (hlt n (by omega)),
+        FormalRV.QParam.ExB.ladderAngle_zero_phase, smul_smul]
       show ((if parAt d n f then (-1 : ℂ) else 1) * _) • _
           = (if xor (parAt d n f) (f (d + n)) then (-1 : ℂ) else 1) • _
       cases hp : parAt d n f <;> cases hq : f (d + n) <;> norm_num
@@ -209,7 +211,8 @@ theorem O1 (ha : a < dim) (hne : ∀ i, i < n → d + i ≠ a) (hlt : ∀ i, i <
       rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
         proj_false_on_f_to_vec dim a ha f, hfa,
         proj_false_on_f_to_vec dim a ha (update f a true), update_eq]
-      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, add_zero]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero,
+        add_zero]
       rfl
 
 /-- **The `|1⟩` branch is the input with the Rz-cascade's sign and the ancilla flipped.**
@@ -233,7 +236,8 @@ theorem O2 (ha : a < dim) (hne : ∀ i, i < n → d + i ≠ a) (hlt : ∀ i, i <
       rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
         proj_true_on_f_to_vec dim a ha f, hfa,
         proj_true_on_f_to_vec dim a ha (update f a true), update_eq]
-      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, zero_add]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero,
+        zero_add]
       rw [rzU_basis dim d n f hlt, Matrix.mul_smul, f_to_vec_X_uc_eval dim a ha, hfa,
         smul_smul, h2_def]
       simp only [Bool.not_false]
@@ -374,21 +378,27 @@ theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a �
     simp only [Matrix.mul_assoc, Matrix.smul_mul] at h
     rwa [hPv] at h
   -- the record wire, on the two branch vectors
-  have hQy : BaseUCom.proj cb dim false * (uc_eval (BaseUCom.X a : BaseUCom dim) * (rzU dim d n * v))
+  have hQy : BaseUCom.proj cb dim false *
+    (uc_eval (BaseUCom.X a : BaseUCom dim) * (rzU dim d n * v))
       = uc_eval (BaseUCom.X a : BaseUCom dim) * (rzU dim d n * v) := by
     have h := congrArg (fun M : Square dim => M * v) (O7 dim d a n cb ha hcb hacb hnc hlt)
     simp only [Matrix.mul_assoc] at h
     rwa [hQv] at h
   have hQ1u : BaseUCom.proj cb dim true
-      * (uc_eval (BaseUCom.X cb : BaseUCom dim) * (uc_eval (BaseUCom.X a : BaseUCom dim) * (rzU dim d n * v)))
-        = uc_eval (BaseUCom.X cb : BaseUCom dim) * (uc_eval (BaseUCom.X a : BaseUCom dim) * (rzU dim d n * v)) := by
-    have h := congrArg (fun M : Square dim => M * (uc_eval (BaseUCom.X a : BaseUCom dim) * (rzU dim d n * v)))
+      * (uc_eval (BaseUCom.X cb : BaseUCom dim) *
+      (uc_eval (BaseUCom.X a : BaseUCom dim) * (rzU dim d n * v)))
+        = uc_eval (BaseUCom.X cb : BaseUCom dim) *
+        (uc_eval (BaseUCom.X a : BaseUCom dim) * (rzU dim d n * v)) := by
+    have h := congrArg (fun M : Square dim => M *
+      (uc_eval (BaseUCom.X a : BaseUCom dim) * (rzU dim d n * v)))
       (O4 dim cb hcb)
     simp only [Matrix.mul_assoc] at h
     rwa [hQy] at h
   have hQ0u : BaseUCom.proj cb dim false
-      * (uc_eval (BaseUCom.X cb : BaseUCom dim) * (uc_eval (BaseUCom.X a : BaseUCom dim) * (rzU dim d n * v))) = 0 := by
-    have h := congrArg (fun M : Square dim => M * (uc_eval (BaseUCom.X a : BaseUCom dim) * (rzU dim d n * v)))
+      * (uc_eval (BaseUCom.X cb : BaseUCom dim) *
+      (uc_eval (BaseUCom.X a : BaseUCom dim) * (rzU dim d n * v))) = 0 := by
+    have h := congrArg (fun M : Square dim => M *
+      (uc_eval (BaseUCom.X a : BaseUCom dim) * (rzU dim d n * v)))
       (O5 dim cb hcb)
     simp only [Matrix.mul_assoc, Matrix.zero_mul] at h
     rwa [hQy] at h
@@ -398,10 +408,11 @@ theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a �
     rwa [hQv] at h
   -- the `when` body undoes the branch
   have hbody : uc_eval (BaseUCom.X a : BaseUCom dim)
-      * (rzU dim d n * (uc_eval (BaseUCom.X cb : BaseUCom dim) * (uc_eval (BaseUCom.X a : BaseUCom dim) * (rzU dim d n * v))))
+      * (rzU dim d n * (uc_eval (BaseUCom.X cb : BaseUCom dim) *
+      (uc_eval (BaseUCom.X a : BaseUCom dim) * (rzU dim d n * v))))
         = uc_eval (BaseUCom.X cb : BaseUCom dim) * v := by
     have h := congrArg (fun M : Square dim => M * v) (O3 dim d a n cb ha hcb hacb hne hnc hlt)
-    simpa only [Matrix.mul_assoc] using! h
+    simpa only [Matrix.mul_assoc] using h
   -- now the four steps
   show c_eval (Com.useq (Com.embedU (BaseUCom.H a))
       (Com.useq (Com.meas a (Com.embedU (BaseUCom.X cb)) Com.cskip)
@@ -420,7 +431,8 @@ theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a �
   rw [FormalRV.Framework.BaseCom.c_eval_skip, FormalRV.Framework.BaseCom.c_eval_useq,
     rzCom_pure, c_eval_embedU_pure, Matrix.mul_smul, Matrix.mul_smul, hbody]
   rw [outer_smul, outer_smul, h2_star, h2_sq]
-  rw [outer_of_mul dim (uc_eval (BaseUCom.X cb : BaseUCom dim)) (Xw_conjTranspose dim cb) v, uc_eval_X_eq]
+  rw [outer_of_mul dim (uc_eval (BaseUCom.X cb : BaseUCom dim)) (Xw_conjTranspose dim cb) v,
+    uc_eval_X_eq]
   rw [Matrix.mul_smul, Matrix.smul_mul, add_comm]
 
 
@@ -529,13 +541,13 @@ theorem forgetRest_sees_a_named_wire (dim w u : Nat) (hw : w < dim) (hu : u < di
       = f_to_vec dim (update (fun _ => false) u true)
         * (f_to_vec dim (update (fun _ => false) u true))ᴴ := by
     refine forgetRest_of_support dim [w] _ (outer_conjTranspose _) (fun v hv => ?_)
-    have hvw : v = w := by simpa using! hv
+    have hvw : v = w := by simpa using hv
     subst hvw
     rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim v hw, hzw, ite_eq_right (by simp)]
   have h2 : forgetRest dim [w] (f_to_vec dim (fun _ => false) * (f_to_vec dim (fun _ => false))ᴴ)
       = f_to_vec dim (fun _ => false) * (f_to_vec dim (fun _ => false))ᴴ := by
     refine forgetRest_of_support dim [w] _ (outer_conjTranspose _) (fun v hv => ?_)
-    have hvw : v = w := by simpa using! hv
+    have hvw : v = w := by simpa using hv
     subst hvw
     rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim v hw, ite_eq_right (by simp)]
   rw [h1, h2]
@@ -607,7 +619,7 @@ theorem foldl_setAt_pairs (v : Nat) :
   | p :: t, f, w, h => by
       rw [List.foldl_cons, foldl_setAt_pairs v t _ w (fun q hq => h q (List.mem_cons_of_mem _ hq))]
       show (if w == p.1 then _ else f w) = f w
-      rw [ite_eq_right (by simpa using! Ne.symm (h p (by simp)))]
+      rw [ite_eq_right (by simpa using Ne.symm (h p (by simp)))]
 
 /-- **A wire outside the band is untouched by the band's write.** -/
 theorem writeBits_of_not_mem (ws : List Nat) (v : Nat) (f : BasisFn) (w : Nat) (h : w ∉ ws) :
@@ -637,9 +649,9 @@ theorem gp_bandD (g : ℕ → ℂ) (z : ℂ)
         (Band.range .q (.var "d") (.add (.var "d") (.var "n")))
       = (List.range n).map (fun i => 0 + d + i) := by
   have hlD : (((gpAmpCtx c g).withVar "x" z) : Ctx).lookupVar "d" = (d : ℂ) := by
-    simpa [gpAmpCtx, Ctx.withVar, Ctx.lookupVar] using! hd
+    simpa [gpAmpCtx, Ctx.withVar, Ctx.lookupVar] using hd
   have hlN : (((gpAmpCtx c g).withVar "x" z) : Ctx).lookupVar "n" = (n : ℂ) := by
-    simpa [gpAmpCtx, Ctx.withVar, Ctx.lookupVar] using! hn
+    simpa [gpAmpCtx, Ctx.withVar, Ctx.lookupVar] using hn
   have hD : toN (SExpr.evalF de F ((gpAmpCtx c g).withVar "x" z) (SExpr.var "d")) = d :=
     FormalRV.QParamSpec.BasisRail.valN_toN
       (FormalRV.QParamSpec.BasisRail.valN_var _ _ _ _ _ hlD)
@@ -657,7 +669,7 @@ theorem gp_bandD (g : ℕ → ℂ) (z : ℂ)
 theorem gp_bandA (g : ℕ → ℂ) (z : ℂ) (ha : c.lookupVar "a" = (a : ℂ)) :
     Band.wires de F (((gpAmpCtx c g).withVar "x" z)) (Band.one .q (.var "a")) = [0 + a] := by
   have hlA : (((gpAmpCtx c g).withVar "x" z) : Ctx).lookupVar "a" = (a : ℂ) := by
-    simpa [gpAmpCtx, Ctx.withVar, Ctx.lookupVar] using! ha
+    simpa [gpAmpCtx, Ctx.withVar, Ctx.lookupVar] using ha
   show [0 + toN (SExpr.evalF de F _ (SExpr.var "a"))] = _
   rw [FormalRV.QParamSpec.BasisRail.valN_toN
     (FormalRV.QParamSpec.BasisRail.valN_var _ _ _ _ _ hlA)]
@@ -855,9 +867,9 @@ theorem outer_eq_zero (dim : Nat) (w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (h : 
   rw [Complex.mul_conj] at hz
   have : Complex.normSq (w i 0) = 0 := by exact_mod_cast hz
   have hw0 : w i 0 = 0 := by
-    simpa using! (Complex.normSq_eq_zero.mp this)
+    simpa using (Complex.normSq_eq_zero.mp this)
   rw [Fin.eq_zero j]
-  simpa using! hw0
+  simpa using hw0
 
 /-- **The row is not satisfied by the old arm.**  If it were, the record wire would have to
     come back at `|0⟩` — and the run leaves it maximally mixed.  ⇒ the corrected arm is not a

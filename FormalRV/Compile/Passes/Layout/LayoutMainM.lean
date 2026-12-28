@@ -24,8 +24,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL PLayout PFam FusedGate Trio
-  toffPorts toffRecords toffV toffVLeaves toffGItems
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
+  PLayout PFam FusedGate Trio toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
@@ -38,7 +39,8 @@ open FormalRV.Compile.PreparationExecution (arity ket)
 open FormalRV.Compile.Passes.Layout
 open scoped Kronecker
 
-variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout} {dc lw k : Nat}
+variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout}
+    {dc lw k : Nat}
   {π : Protocol} {ck : String → Nat} {πm : ProtocolM} {sums : String → Option GSum}
   {C : IdxExpr} {bound : Nat} {F : List Fact}
 
@@ -56,8 +58,8 @@ def CallsOK (bound : Nat) : Prop :=
   ∀ g sg, sums g = some sg → ∀ (Γ : LState) (args : List IdxExpr) (δ : IdxExpr),
     sg.params.length = args.length → args.all srcFree = true → srcFree δ = true →
     sg.finish.mirror = Γ.mirror →
-      Simulates E vcall qcall R P callOK qcallOK fcallOK fams (.add (sg.callRank args δ) (.lit 1)) bound []
-        Γ (Γ.afterCall sg args δ) (.call g args δ) (.call g (callActualsM fams args δ Γ.cur))
+      Simulates E vcall qcall R P callOK qcallOK fcallOK fams (.add (sg.callRank args δ) (.lit 1))
+      bound [] Γ (Γ.afterCall sg args δ) (.call g args δ) (.call g (callActualsM fams args δ Γ.cur))
 
 /-- The call algebras implement every self-call of a recursive gadget whose rank lies below
 `bound`, wherever its rank formal is nonzero: the call simulates into the self-call rule's final
@@ -66,7 +68,8 @@ def SelfCallsOK (bound : Nat) : Prop :=
   ∀ g sg ri, sums g = some sg → sg.recur = some ri → ∀ (Γ : LState) (args : List IdxExpr)
     (δ : IdxExpr), sg.params.length = args.length → args.all srcFree = true → srcFree δ = true →
     sg.finish.mirror = Γ.mirror →
-      Simulates E vcall qcall R P callOK qcallOK fcallOK fams (.add (sg.callRank args δ) (.lit 1)) bound
+      Simulates E vcall qcall R P callOK qcallOK fcallOK fams
+      (.add (sg.callRank args δ) (.lit 1)) bound
         [.nz (.var ri.rank)] Γ (Γ.afterSelfCall sg ri args δ) (.call g args δ)
         (.call g (callActualsM fams args δ Γ.cur))
 
@@ -75,7 +78,8 @@ a kernel, in every pair of agreeing environments, given the calls it makes. -/
 theorem lays_simK (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     (hR : 0 < πm.floor) (hk : 0 < k) {bound : Nat}
     (hcalls : CallsOK E vcall qcall R P callOK qcallOK fcallOK (sums := sums) (fams := fams) bound)
-    (hself : SelfCallsOK E vcall qcall R P callOK qcallOK fcallOK (sums := sums) (fams := fams) bound)
+    (hself : SelfCallsOK E vcall qcall R P callOK qcallOK fcallOK (sums := sums)
+      (fams := fams) bound)
     {C : IdxExpr} {F : List Fact} {Γ Γ' : LState} {v : VProg} {q : Prog}
     (h : Lays fams πm ck sums C F Γ v q Γ') :
     Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound F Γ Γ' v q := by
@@ -92,12 +96,12 @@ theorem lays_simK (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
       exact ⟨_, simK_seq E vcall qcall ha hb⟩
   | measure width reserve ht hfree hdst hwidth _ hmir =>
       intro vctx env hA _ _ _ hok hq hfan _ _
-      exact simK_measure E vcall qcall callOK qcallOK hM hchecks (πm.at_rounds_pos hR _) hA _ width reserve ht hfree
-        hdst hwidth hok hq hmir
+      exact simK_measure E vcall qcall callOK qcallOK hM hchecks (πm.at_rounds_pos hR _) hA _ width
+        reserve ht hfree hdst hwidth hok hq hmir
   | measureStore width reserve ht hfree hdst hwidth _ _ =>
       intro vctx env hA _ _ _ hok hq hfan _ _
-      exact simK_measureStore E vcall qcall callOK qcallOK hM hchecks (πm.at_rounds_pos hR _) hA _ width reserve ht
-        hfree hdst hwidth hok hq.1
+      exact simK_measureStore E vcall qcall callOK qcallOK hM hchecks (πm.at_rounds_pos hR _) hA _
+        width reserve ht hfree hdst hwidth hok hq.1
   | readout ht hfree hdst _ hw0 hmir =>
       intro vctx env hA _ _ _ hok hq hfan _ _
       exact simK_readout E vcall qcall callOK qcallOK hM hA _ ht hfree hdst hw0 hok hq hmir
@@ -106,24 +110,28 @@ theorem lays_simK (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
       exact simK_readoutStore E vcall qcall callOK qcallOK hM hA _ ht hfree hdst hw0 hok hq.1
   | fused w₁ r₁ w₂ r₂ hc ht hfree hrec hdist hports hkind hw₁ hw₂ _ _ _ hw0 hmir =>
       intro vctx env hA _ _ _ hok hq hfan _ _
-      exact simK_fused E vcall qcall callOK qcallOK hM hchecks (πm.at_rounds_pos hR _) (πm.at_rounds_pos hR _) hA _ w₁ r₁ w₂ r₂ hc ht
+      exact simK_fused E vcall qcall callOK qcallOK hM hchecks (πm.at_rounds_pos hR _)
+        (πm.at_rounds_pos hR _) hA _ w₁ r₁ w₂ r₂ hc ht
         hfree hrec hdist hports hkind hw₁ hw₂ hw0 hmir hok hq
   | fusedH w₁ r₁ w₂ r₂ hc ht hfree hpfree hrec hdist hports hkind hw₁ hw₂ _ _ _ hw0 hmir =>
       intro vctx env hA _ _ _ hok hq hfan _ _
-      exact simK_fusedH E vcall qcall callOK qcallOK hM hchecks (πm.at_rounds_pos hR _) (πm.at_rounds_pos hR _) hA _ w₁ r₁ w₂ r₂ hc ht
+      exact simK_fusedH E vcall qcall callOK qcallOK hM hchecks (πm.at_rounds_pos hR _)
+        (πm.at_rounds_pos hR _) hA _ w₁ r₁ w₂ r₂ hc ht
         hfree hpfree hrec hdist hports hkind hw₁ hw₂ hw0 hmir hok hq
   | fusedPair w₁ r₁ w₂ r₂ hc ht hu hfree hpfree hrec hdist hkind hw₁ hw₂ _ _ _ hw0 hmir =>
       intro vctx env hA _ _ _ hok hq hfan _ _
-      exact simK_fusedPair E vcall qcall callOK qcallOK hM hchecks (πm.at_rounds_pos hR _) (πm.at_rounds_pos hR _) hA _ w₁ r₁ w₂ r₂ hc ht hu
+      exact simK_fusedPair E vcall qcall callOK qcallOK hM hchecks (πm.at_rounds_pos hR _)
+        (πm.at_rounds_pos hR _) hA _ w₁ r₁ w₂ r₂ hc ht hu
         hfree hpfree hrec hdist hkind hw₁ hw₂ hw0 hmir hok hq
   | ccz wd ha hb hc hfree hpfree hrec hdist hkind hlen hwd hres hwx hwz hwx0 hwz0 hmir =>
       intro vctx env hA _ _ _ hok hq hfan _ _
-      exact simK_ccz E vcall qcall callOK qcallOK hM hchecks (fun t ↦ πm.at_rounds_pos hR t) hk hA _ wd ha hb hc hfree hpfree hrec
-        hdist hkind hlen hwd hres hwx hwz hwx0 hwz0 hmir hok hq
+      exact simK_ccz E vcall qcall callOK qcallOK hM hchecks (fun t ↦ πm.at_rounds_pos hR t) hk hA _
+        wd ha hb hc hfree hpfree hrec hdist hkind hlen hwd hres hwx hwz hwx0 hwz0 hmir hok hq
   | hadamard w₁ r₁ w₂ r₂ w₃ r₃ hq hfree hpfree hrec hdist hports hkind hw₁ hw₂ hw₃ _ _ _ _ hw0
       hmir =>
       intro vctx env hA _ _ _ hok hqok hfan _ _
-      exact simK_had E vcall qcall callOK qcallOK hM hchecks (πm.at_rounds_pos hR _) (πm.at_rounds_pos hR _) (πm.at_rounds_pos hR _) hA _ w₁ r₁ w₂ r₂ w₃ r₃ hq hfree
+      exact simK_had E vcall qcall callOK qcallOK hM hchecks (πm.at_rounds_pos hR _)
+        (πm.at_rounds_pos hR _) (πm.at_rounds_pos hR _) hA _ w₁ r₁ w₂ r₂ w₃ r₃ hq hfree
         hpfree hrec hdist hports hkind hw₁ hw₂ hw₃ hw0 hmir hok hqok
   | frame ht hfree =>
       intro vctx env hA _ _ _ hok hq hfan _ _
@@ -140,7 +148,8 @@ theorem lays_simK (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
         (fun x hx ↦ by simp [vbelow, Readout.toffVR, vcalls_leavesV] at hx) hglob
         (fun x hx ↦ by simp [Readout.toffVR, vbinders_leavesV] at hx)
         (leavesOK_toffVR _ hkind.2.2 hok) hq hfan hF hC
-      exact ⟨_, simK_toffoli E vcall qcall callOK hA hpfree hrec hdist hkind hlen hmir hbody hok hKb⟩
+      exact ⟨_, simK_toffoli E vcall qcall callOK hA hpfree hrec hdist hkind hlen hmir hbody
+        hok hKb⟩
   | guard hs hread hbody ih =>
       intro vctx env hA hvis hglob hbind hok hq hfan hF hC
       obtain ⟨Kb, hb⟩ := ih vctx env hA hvis hglob hbind hok hq hfan hF hC
@@ -150,17 +159,17 @@ theorem lays_simK (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
       obtain ⟨Kb, hb⟩ := ih vctx env hA hvis hglob hbind hok hq hfan hF hC
       exact ⟨_, simK_guardSrc E vcall qcall hA hs hmir hbody hb⟩
   | ite g gv ev hg hgfree hgv hev hgvΓ hevΓ hgvF hevF hgvC hevC ha hb hgv₁ hev₂ iha ihb =>
-      exact simulates_ite E vcall qcall R P callOK qcallOK fcallOK hg hgfree hgv hev hgvΓ hevΓ hgvF hevF
-        hgvC hevC ha hb hgv₁ hev₂ iha ihb
+      exact simulates_ite E vcall qcall R P callOK qcallOK fcallOK hg hgfree hgv hev hgvΓ hevΓ
+        hgvF hevF hgvC hevC ha hb hgv₁ hev₂ iha ihb
   | iteTrue hp _ ih => exact simulates_iteTrue E vcall qcall R P callOK qcallOK fcallOK hp ih
   | iteFalse hp _ ih => exact simulates_iteFalse E vcall qcall R P callOK qcallOK fcallOK hp ih
   | forRange W ex hvd hlo hhi hvΓ hvlo hvhi hvW hvF hvC hbody hex hexn hpitch last hlast ih =>
-      exact simulates_forRange E vcall qcall R P callOK qcallOK fcallOK hvd hlo hhi hvΓ hvlo hvhi hvW
-        hvF hvC hbody hex hexn hpitch last hlast ih
+      exact simulates_forRange E vcall qcall R P callOK qcallOK fcallOK hvd hlo hhi hvΓ hvlo
+        hvhi hvW hvF hvC hbody hex hexn hpitch last hlast ih
   | forDown W hvd hk' hhi hkhi hvhi hvk hvΓ hkΓ hvW hkW hvF hkF hvC hkC hbody hpitch last hlast
       ih =>
-      exact simulates_forDown E vcall qcall R P callOK qcallOK fcallOK hvd hk' hhi hkhi hvhi hvk hvΓ hkΓ
-        hvW hkW hvF hkF hvC hkC hbody hpitch last hlast ih
+      exact simulates_forDown E vcall qcall R P callOK qcallOK fcallOK hvd hk' hhi hkhi hvhi
+        hvk hvΓ hkΓ hvW hkW hvF hkF hvC hkC hbody hpitch last hlast ih
   | @call F Γ g args δ sg hfind hlen hargs hδ hrank hmir =>
       intro vctx env hA hvis hglob hbind hok hq hfan hF hC
       exact hcalls g sg hfind Γ args δ hlen hargs hδ hmir vctx env hA hvis hglob hbind hok hq hfan
@@ -195,7 +204,8 @@ succeed, and the QEC branches have the mixture of branches related to the VQEC o
 theorem layout_sound (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     (hR : 0 < πm.floor) (hk : 0 < k) {bound : Nat}
     (hcalls : CallsOK E vcall qcall R P callOK qcallOK fcallOK (sums := sums) (fams := fams) bound)
-    (hself : SelfCallsOK E vcall qcall R P callOK qcallOK fcallOK (sums := sums) (fams := fams) bound)
+    (hself : SelfCallsOK E vcall qcall R P callOK qcallOK fcallOK (sums := sums)
+      (fams := fams) bound)
     {C : IdxExpr} {F : List Fact} {Γ Γ' : LState} {v : VProg} {q : Prog}
     (h : Lays fams πm ck sums C F Γ v q Γ')
     (vctx : VContext) (env : Env) (hA : Agrees fams vctx env) (hvis : Visible (vbelow R v) P vctx)

@@ -25,7 +25,6 @@ This module reads the rows of Cain–Xu's top-level statements as actions: `cose
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The top-level statements' rows, read as actions
 
@@ -48,8 +47,8 @@ theorem coset_rowAction (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
     PairAction C (fun z ↦ prepZeroN bits reg acc add z)
       (fun z ↦ hadS cm • ∑ j ∈ Finset.range (2 ^ cm),
         word dim (setRegN (prepZeroN bits reg acc add z) reg bits (k + j * N))) :=
-  pairAction_of_blockK sCoset FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 5) dim c C cosetP _ _ _ sCoset_binders
-    sCoset_assumes sCoset_ensures (hc.get "dim" dim)
+  pairAction_of_blockK sCoset FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 5) dim c C
+    cosetP _ _ _ sCoset_binders sCoset_assumes sCoset_ensures (hc.get "dim" dim)
     (fun g z ↦ by
       have h := hc.word (by simp) g z
       have := cosetP_value cx_coset_lk (F + 1) _ (h.get "bits" bits) (h.get "regBase" reg)
@@ -92,12 +91,14 @@ theorem iqx_req (F : Nat) (c : Ctx) {dim w E nE nA bits g L wM nW anz az : Nat}
     (hze : az + nW * lwS w wM ≤ E) :
     SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) c sIQFT.requires := by
   obtain ⟨e1, e2, e3, e4⟩ :=
-    iqfs_encode (de := FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs) (fu := F + 3) (iqx_par hc) (hc.get "dim" dim)
-      h1 h2 h3 h4
+    iqfs_encode (de := FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs) (fu := F + 3) (iqx_par hc)
+      (hc.get "dim" dim) h1 h2 h3 h4
   have v := fun (s : String) (x : Nat) (hs : c.lookupVar s = (x : ℂ)) ↦
     valN_var FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) c s x hs
-  have hrw := regWidth_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs FormalRV.Audit.CainXu2026.CxFullLeaves.new_regWidth_lookup
-    FormalRV.Audit.CainXu2026.CxFullLeaves.new_pieceCount_lookup FormalRV.Audit.CainXu2026.CxFullLeaves.new_ceilDiv_lookup F c _ _ _ bits g L
+  have hrw := regWidth_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs
+    FormalRV.Audit.CainXu2026.CxFullLeaves.new_regWidth_lookup
+    FormalRV.Audit.CainXu2026.CxFullLeaves.new_pieceCount_lookup
+    FormalRV.Audit.CainXu2026.CxFullLeaves.new_ceilDiv_lookup F c _ _ _ bits g L
     (valN_var _ _ _ _ _ (hc.get "bits" bits))
     (valN_var _ _ _ _ _ (hc.get "gSep" g)) (valN_var _ _ _ _ _ (hc.get "pieceLen" L)) hg
   exact ⟨e1, e2, e3,

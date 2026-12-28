@@ -4,10 +4,10 @@ import FormalRV.Compile.Injection.Canonical.CanonicalTComposition
 /-!
 # Selected-data channel of the quarter-correction outputs
 
-This module proves that each actual quarter-correction output has the ideal selected-data channel and its
-exact record writes (`output`, `output_compatible`), and that summing the four outcomes removes their common
-one-quarter coefficient (`sum`, `sum_compatible`). `bounds`, `fresh`, `distinct` and `compatible` transfer the
-source-axis conditions to the placed words.
+This module proves that each actual quarter-correction output has the ideal selected-data channel
+and its exact record writes (`output`, `output_compatible`), and that summing the four outcomes
+removes their common one-quarter coefficient (`sum`, `sum_compatible`). `bounds`, `fresh`,
+`distinct` and `compatible` transfer the source-axis conditions to the placed words.
 -/
 
 namespace FormalRV.Compile.SelectedQuarterInstrument
@@ -35,7 +35,7 @@ theorem fresh (axis : List (FormalRV.PPM.Prog.PKind × Fin source)) (destination
 theorem distinct (injective : Function.Injective ports)
     (axis : List (FormalRV.PPM.Prog.PKind × Fin source)) (hd : (axis.map Prod.snd).Nodup) :
     ((SelectedDataAction.words ports axis).map Prod.snd).Nodup := by
-  simpa only [SelectedDataAction.words, List.map_map, Function.comp_def] using!
+  simpa only [SelectedDataAction.words, List.map_map, Function.comp_def] using
     hd.map (Fin.val_injective.comp injective)
 
 theorem compatible (injective : Function.Injective ports)

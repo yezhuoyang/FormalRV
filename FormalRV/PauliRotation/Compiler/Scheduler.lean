@@ -18,10 +18,11 @@ that the depth is at most the sequence length (`scheduleList_depth_le`).
 
 The best depth reachable by commutation alone is the critical path of the anticommutation DAG (one
 node per rotation, an edge `i → j` for `i < j` when the axes anticommute): no valid layering is
-shallower than the longest anticommuting chain. Greedy ASAP is the scheduler aimed at that bound, but
-this module proves only `scheduleList_depth_le`, not optimality. Scheduling moves rotations and never
-creates or removes one, which is why the counts are preserved exactly; `insertASAP_bounded` keeps the
-side condition `RotsBounded` (canonical axis, within the width) that the exchange lemma needs.
+shallower than the longest anticommuting chain. Greedy ASAP is the scheduler aimed at that bound,
+but this module proves only `scheduleList_depth_le`, not optimality. Scheduling moves rotations and
+never creates or removes one, which is why the counts are preserved exactly; `insertASAP_bounded`
+keeps the side condition `RotsBounded` (canonical axis, within the width) that the exchange lemma
+needs.
 -/
 
 namespace FormalRV.PauliRotation

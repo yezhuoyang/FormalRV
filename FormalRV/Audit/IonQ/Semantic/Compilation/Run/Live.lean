@@ -15,7 +15,6 @@ each of them: some tape is live, as `Exact/Contracts.IqAdd` asks.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -58,7 +57,8 @@ theorem live5_false (p : Nat) (R : Word) (hR : ∀ u, R u = false) (cbC nb tx ty
 
 /-- **Each step of the phase repair is live** when the records it reads are clear. -/
 theorem pfLive_false (L cbC nb : Nat) (f : Word) (hf : ∀ u, f u = false)
-    (TX TY T3 UX UY U3 : Nat → Nat) (k p : Nat) : pfLive falseTape L cbC nb f TX TY T3 UX UY U3 k p :=
+    (TX TY T3 UX UY U3 : Nat → Nat) (k p : Nat) :
+    pfLive falseTape L cbC nb f TX TY T3 UX UY U3 k p :=
   ⟨relLive_false _ _, live5_false _ f hf _ _ _ _ _ (live5_false _ f hf _ _ _ _ _ trivial)⟩
 
 /-- On the all-false tape the clearings' outcomes are all `false`. -/
@@ -66,7 +66,8 @@ theorem stepsO_false : ∀ (ss : List AStep) (p lo cx u : Nat), stepsO falseTape
   | [], _, _, _, _ => rfl
   | .part _ A :: ss, p, lo, cx, u => stepsO_false ss _ _ cx u
   | .clear _ _ n :: ss, p, lo, cx, u => by
-      show (if u < cx + n then falseTape _ else stepsO falseTape ss (p + 2 * n) lo (cx + n) u) = false
+      show (if u < cx + n then falseTape _ else stepsO falseTape ss (p + 2 * n) lo (cx + n) u) =
+        false
       split
       · rfl
       · exact stepsO_false ss _ _ _ u

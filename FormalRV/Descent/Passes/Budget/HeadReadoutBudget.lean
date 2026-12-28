@@ -56,7 +56,7 @@ theorem headLoopR_eval (w : Nat → ℝ) (ae : ArrEnv) (env : VarEnv) (nW wW w0 
     headLoopR.eval w ae env = headWeight w nW wW w0 (nb + 1) := by
   have e : ∀ s x, (GExpr.var s).eval env ae = x →
       (Option.map (fun p ↦ p.2) (List.find? (fun p ↦ p.1 == s) env)).getD 0 = x :=
-    fun s x h ↦ by simpa [nexpr_eval] using! h
+    fun s x h ↦ by simpa [nexpr_eval] using h
   simp only [headLoopR, headWeight, ReqE.eval]
   simp [nexpr_eval, e _ _ hnw, e _ _ hww, e _ _ hw0, e _ _ hnb]
   congr 1

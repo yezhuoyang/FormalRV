@@ -3,16 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Requires.OnePrimeCallR
 /-!
 # The `gOnePrime` unit's body at its own context
 
-This module runs the unit's body at its own context: each call's context built from the unit's, each call's
-fuel aligned with the unit's fuel `unitFuel` (`fuel1` to `fuel6`), and every hypothesis of the call-by-call
-run discharged from the unit's `requires`. `one_prime_run` states that once every call's records are
-forgotten, each member of the master family holds the next prime's dlog word and its accumulator plus the
-prime's contributions, modulo `trunc`.
+This module runs the unit's body at its own context: each call's context built from the unit's, each
+call's fuel aligned with the unit's fuel `unitFuel` (`fuel1` to `fuel6`), and every hypothesis of
+the call-by-call run discharged from the unit's `requires`. `one_prime_run` states that once every
+call's records are forgotten, each member of the master family holds the next prime's dlog word and
+its accumulator plus the prime's contributions, modulo `trunc`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -110,8 +108,8 @@ noncomputable def unitRecs (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat
 /-- the unit's body at its own context: once every call's records are forgotten, each member of
 the master family holds the next prime's dlog word and its accumulator plus the prime's
 contributions, modulo `trunc` -/
-theorem one_prime_run (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
-    (hv : ∀ s, c.lookupVar s = (v s : ℂ))
+theorem one_prime_run (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : ArrEnv)
+    (tb : Nat → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (hT : TB.At c)
     (hr : SProp'.holds gDefs (unitFuel F v) c oprow.requires)

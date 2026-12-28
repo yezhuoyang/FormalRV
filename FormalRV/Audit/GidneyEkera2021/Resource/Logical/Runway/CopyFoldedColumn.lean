@@ -6,18 +6,18 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Maj
 /-!
 # Runway resource column: copying a window of the folded register
 
-This module proves the resource column of `geCopyFoldedWindow` (`geCopyFoldedWindow_R_count_parsed_holds`):
-three loops of `CX`, one per wire family (main bits, the top piece, the runway carries), whose trip counts
-add to the number of the window's positions below `vwWidth` (`cfTrips_eq`, `geCopyFoldedWindow_elab_cost`).
-The source's `min(wMul, vwWidth − k·wMul)` subtracts without truncation, so the column holds on the windows
-the callers use, `k·wMul ≤ vwWidth`.
+This module proves the resource column of `geCopyFoldedWindow`
+(`geCopyFoldedWindow_R_count_parsed_holds`): three loops of `CX`, one per wire family (main bits,
+the top piece, the runway carries), whose trip counts add to the number of the window's positions
+below `vwWidth` (`cfTrips_eq`, `geCopyFoldedWindow_elab_cost`). The source's
+`min(wMul, vwWidth − k·wMul)` subtracts without truncation, so the column holds on the windows the
+callers use, `k·wMul ≤ vwWidth`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.CopyFoldedColumn`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Resource column: copying a window of the folded register
 

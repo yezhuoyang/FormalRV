@@ -4,8 +4,8 @@ import FormalRV.QParamSpecSys.Core.MachineUnits
 # Named resource clauses
 
 This module normalizes named resource clauses into the resource certificate's field vocabulary:
-`resourceField`, `parseResourceClause` and `parseNamedResourceSpecs`. This is syntax and scope binding,
-not a second resource interpreter.
+`resourceField`, `parseResourceClause` and `parseNamedResourceSpecs`. This is syntax and scope
+binding, not a second resource interpreter.
 -/
 namespace FormalRV.QParamSpecSys
 
@@ -64,7 +64,8 @@ def parseResourceClause (scope text : String) : Except String (List (String × N
     | _ => throw s!"spec {scope}: malformed resource field"
   let required := if scope == "factory" then
       ["factory_output_qubits", "factory_workspace_qubits", "factory_latency_ns",
-       "factory_gates", "factory_decoders", "factory_classical_bits_us", "factory_routing_qubits_us"]
+       "factory_gates", "factory_decoders", "factory_classical_bits_us",
+       "factory_routing_qubits_us"]
     else let p := if scope == "program" then "" else scope ++ "_"
       [p ++ "peak_qubits_max", p ++ "runtime_ns_max"]
   unless required.all (fun key => result.any (fun pair => pair.1 == key)) do

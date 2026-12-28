@@ -4,22 +4,20 @@ import FormalRV.Audit.AliceBob.Semantic.Approx.ReqNum
 # The callees' requirements of `abApproxModexp` from its own
 
 This module derives the `requires` of the callees of `abApproxModexp` from the row's own.
-`ab_a_prow` gives the `requires` of the prime loop `abPrimes` (the row `Primes.abprow`) at the caller's
-context: each of its clauses is a clause of the row (`abprow_conj_abarow`), and its record-width clause
-follows from the row's through the approximate width. `ab_a_trow` gives the `requires` of the tail
-`tailAfterPrimes`, a gadget of Gidney2025, at its call context `ct c u`, the record base after the
-primes: `ab_via_free` and `ab_via_app` transport the tail clauses that are clauses of the row, and the
-others follow from the row's scalar facts `ApproxNum u`.
+`ab_a_prow` gives the `requires` of the prime loop `abPrimes` (the row `Primes.abprow`) at the
+caller's context: each of its clauses is a clause of the row (`abprow_conj_abarow`), and its
+record-width clause follows from the row's through the approximate width. `ab_a_trow` gives the
+`requires` of the tail `tailAfterPrimes`, a gadget of Gidney2025, at its call context `ct c u`, the
+record base after the primes: `ab_via_free` and `ab_via_app` transport the tail clauses that are
+clauses of the row, and the others follow from the row's scalar facts `ApproxNum u`.
 
 It follows Gidney2025's `Composition/ApproxModexp/ApproxReq2` (`via_free`, `via_app`, `a_prow`,
-`a_trow`), which read the `gApproxModexp` row. No clause of either callee is one of the two clauses in
-which this row differs from that one, but for the prime loop's own two (`abprow`'s clauses 13 and 18,
-this row's 15 and 20).
+`a_trow`), which read the `gApproxModexp` row. No clause of either callee is one of the two clauses
+in which this row differs from that one, but for the prime loop's own two (`abprow`'s clauses 13 and
+18, this row's 15 and 20).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Approx
 
@@ -111,7 +109,8 @@ theorem ab_a_trow (TT : Tables) (hT : TT.At c) (hF : 2 * u "P" + u "W1" + u "w1"
       (.var "w1")) (.var "w1")) (.mul (.lit 2) (.var "D"))) (.lit 2))) =
       ((u "W1" * HoareLoop1LookupContract.recordStride u : Nat) : ℂ) :=
     evalF_mul_nat _ _ _ _ _ _ _ (V "W1" (by decide) _) (valN_sub _ _ _ _ _ _ _
-      (evalF_add_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (L 2) vw1) vw1 h1.le)
+      (evalF_add_nat _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (L 2) vw1) vw1 h1.le)
         (evalF_mul_nat _ _ _ _ _ _ _ (L 2) (V "D" (by decide) _))) (L 2) (by omega))
   have T2 : SExpr.evalF gDefs FL (ct c u) (.mul (.var "W1") (.sub (.sub (.add (.pow (.lit 2)
       (.fdiv (.var "w1") (.lit 2))) (.pow (.lit 2) (.sub (.var "w1") (.fdiv (.var "w1")

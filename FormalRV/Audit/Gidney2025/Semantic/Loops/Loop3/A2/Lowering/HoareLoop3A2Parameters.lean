@@ -4,15 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareAnfMiddl
 /-!
 # Parameter identities joining the A2 body to the coherent middle
 
-This module gives the parameter and command identities joining the actual candidate body to the coherent
-middle theorem. The record and helper bases agree with the parent layout (`sub_base`, `read_base`,
-`release_base`, `back_base`, `old_back_base`, `back_layout`, `persistent`), the cleanup is the existing
-one (`cleanup_eq`), and `command_eval` evaluates the candidate's command as the copies around the
-`middle` command. Physical allocation follows the parent layout.
+This module gives the parameter and command identities joining the actual candidate body to the
+coherent middle theorem. The record and helper bases agree with the parent layout (`sub_base`,
+`read_base`, `release_base`, `back_base`, `old_back_base`, `back_layout`, `persistent`), the cleanup
+is the existing one (`cleanup_eq`), and `command_eval` evaluates the candidate's command as the
+copies around the `middle` command. Physical allocation follows the parent layout.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Parameters
 

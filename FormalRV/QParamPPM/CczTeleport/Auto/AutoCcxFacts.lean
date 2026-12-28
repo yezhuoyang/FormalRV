@@ -78,8 +78,8 @@ theorem invis_autoJunkX {D : Nat} (c x y z p1 q1 p2 q2 p3 q3 : Fin dim)
 theorem autoJunkX_supp (c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (rx ry rz r₃ r₄ r₅ r₆ r₇ r₈ : Nat)
     (m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat)
     {w : Nat} (hwlt : w < dim) (hwc : w ≠ (c : Nat))
-    (hw : w ∉ [(x : Nat), (y : Nat), (z : Nat), (p1 : Nat), (q1 : Nat), (p2 : Nat), (q2 : Nat), (p3 : Nat),
-      (q3 : Nat), rx, ry, rz, r₃, r₄, r₅, r₆, r₇, r₈,
+    (hw : w ∉ [(x : Nat), (y : Nat), (z : Nat), (p1 : Nat), (q1 : Nat), (p2 : Nat), (q2 : Nat),
+    (p3 : Nat), (q3 : Nat), rx, ry, rz, r₃, r₄, r₅, r₆, r₇, r₈,
       m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂])
     {σ : DensityMat dim} (hσ : SuppAt dim w false σ) :
     SuppAt dim w false (autoJunkX c x y z p1 q1 p2 q2 p3 q3 rx ry rz r₃ r₄ r₅ r₆ r₇ r₈

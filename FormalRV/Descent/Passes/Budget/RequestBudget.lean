@@ -81,9 +81,9 @@ theorem reqBudget_of_count : ∀ x : QParamPPMAST, reqCount x = 0 → reqBudget 
   | .app a b, h => by
       simp only [reqCount, Nat.add_eq_zero_iff] at h
       simp [reqBudget, reqBudget_of_count a h.1, reqBudget_of_count b h.2]
-  | .cond _ b, h => by simpa [reqBudget] using! reqBudget_of_count b (by simpa [reqCount] using! h)
-  | .condNot _ b, h => by simpa [reqBudget] using! reqBudget_of_count b (by simpa [reqCount] using! h)
-  | .embed _ b, h => by simpa [reqBudget] using! reqBudget_of_count b (by simpa [reqCount] using! h)
+  | .cond _ b, h => by simpa [reqBudget] using reqBudget_of_count b (by simpa [reqCount] using h)
+  | .condNot _ b, h => by simpa [reqBudget] using reqBudget_of_count b (by simpa [reqCount] using h)
+  | .embed _ b, h => by simpa [reqBudget] using reqBudget_of_count b (by simpa [reqCount] using h)
   | .nop, _ | .gate _, _ | .rot _, _ | .meas _ _, _ | .measP _ _, _ | .frameP _, _
   | .frameC _, _ | .prepMagic _ _, _ | .ite _ _ _, _ | .forRange _ _ _ _, _
   | .forRangeH _ _ _ _, _ | .forRangeDown _ _ _, _ | .call _ _ _, _
@@ -235,7 +235,7 @@ theorem reqOf_sound {genv : PPMGadgetEnv} {S : List String} (ae : ArrEnv)
         subst hc
         have := budget_instOver eps _ _ (fun j ↦ eb.eval w ae ((v, j) :: env))
           (fun j _ Lk hk ↦ ih k _ b Lk eb hk cb) L h
-        simpa only [ReqE.eval, List.map_reverse, List.sum_reverse] using! this
+        simpa only [ReqE.eval, List.map_reverse, List.sum_reverse] using this
     | call n args pl =>
       obtain ⟨g, x, hg, hx, hL⟩ := inst_call h
       have hbx : budget eps L = budget eps x := by

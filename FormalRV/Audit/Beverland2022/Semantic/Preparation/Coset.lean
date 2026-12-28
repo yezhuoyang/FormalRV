@@ -13,8 +13,6 @@ register. Geometry and canonical inverse bounds are explicit inputs, not assumed
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
@@ -53,7 +51,7 @@ theorem beverland_coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c
     F dim bits cm N Ninv k reg acc add c hc aenv env venv
   refine ⟨C, ?_, ?_⟩
   · rw [beverland_arithmetic_elab aenv (F + 20) env _ (by
-      simp [callNames, resolved, isRev, revMark, dropRev, importedArithmeticNames])]
+      simp [callNames, resolved, isRev, revMark, importedArithmeticNames])]
     exact hl
   · simpa only [beverland_coset_contract, beverland_arithmetic_definitions] using! hr
 

@@ -5,14 +5,11 @@ import FormalRV.Verifier.ProofGate
 
 /-! # RSA-2048 residue system `RSA2048ResidueAB`: the window products and the prime condition
 
-The exponentiation is `g^x * h^y mod N` with `g = 5`, `x` of `mx = 1152` bits, `y` of `my = 128` bits
-and `h = RSA2048Residue.baseH = g^(-d) mod N`. Loop 1 reads the exponent word in `W1 = 214` windows
-of `w1 = 6` bits; no window straddles `mx` (`6 ∣ 1152`), so row `j` is the powers of one base
-`winBase j`, computed by square-and-multiply (`pmAux`). The windowed prime condition is one kernel
-gcd per row: `Nat.Coprime (∏ primes) (winRow j)`. -/
-
-set_option maxHeartbeats 0
-set_option maxRecDepth 200000
+The exponentiation is `g^x * h^y mod N` with `g = 5`, `x` of `mx = 1152` bits, `y` of `my = 128`
+bits and `h = RSA2048Residue.baseH = g^(-d) mod N`. Loop 1 reads the exponent word in `W1 = 214`
+windows of `w1 = 6` bits; no window straddles `mx` (`6 ∣ 1152`), so row `j` is the powers of one
+base `winBase j`, computed by square-and-multiply (`pmAux`). The windowed prime condition is one
+kernel gcd per row: `Nat.Coprime (∏ primes) (winRow j)`. -/
 
 namespace FormalRV.Shor.Witness.RSA2048ResidueAB
 

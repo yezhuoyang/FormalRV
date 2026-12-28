@@ -6,11 +6,11 @@ import FormalRV.Core.Symbolic.ToExpr
 /-!
 # The `qppm_def` commands: constants defined as parses of `.qppm` files
 
-This module defines the commands `qppm_def` and `qppm_file_def` (`elabQppmDef`, `elabQppmFileDef`), which
-declare a Lean constant equal to the parse of a `.qppm` file, its program or the whole `QppmFile`, so
-that a theorem about the constant is about the text. Declarations are installed with `addAndCompile`,
-with reflection instances derived here. Editing a `.qppm` file changes nothing Lake tracks, so the
-reading module must change before a rebuild is believed.
+This module defines the commands `qppm_def` and `qppm_file_def` (`elabQppmDef`, `elabQppmFileDef`),
+which declare a Lean constant equal to the parse of a `.qppm` file, its program or the whole
+`QppmFile`, so that a theorem about the constant is about the text. Declarations are installed with
+`addAndCompile`, with reflection instances derived here. Editing a `.qppm` file changes nothing Lake
+tracks, so the reading module must change before a rebuild is believed.
 -/
 
 namespace FormalRV.QParamSpecPPM

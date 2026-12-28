@@ -3,22 +3,23 @@ import FormalRV.QParamSpec.QParam.QParamExpr
 /-!
 # State assertions and spec blocks of the spec language
 
-This module is layer 2 of the spec language: the state assertions of `GRAMMAR.md` §6 and the five surface
-lines of §7, as data with one interpreter each. Basis states are `BasisFn` and bands `Band` (with
-`Band.wires`); writers `Writer` denote band-writing functions (`Writer.denote`), and `⊗` exists only
-between writers; kets `Ket` (with `Ket.denote`) build sums and scalings, and an `Assertion` is a ket with
-an optional error bound and classical conjuncts. The surface is the spec block `SpecBlock` with its
-`resource` keys (`ResKey`, `Resource`) and `Outcomes`, read by `SpecBlock.pre` under `underBinders`, and
-`Writer.wires`, `Ket.wires` and `Assertion.wires` give the wires an assertion names. Layer 1 is
-`QParamSpec/QParam/QParamExpr.lean` (the numeric tower and logic of `GRAMMAR.md` §1 and §2).
+This module is layer 2 of the spec language: the state assertions of `GRAMMAR.md` §6 and the five
+surface lines of §7, as data with one interpreter each. Basis states are `BasisFn` and bands `Band`
+(with `Band.wires`); writers `Writer` denote band-writing functions (`Writer.denote`), and `⊗`
+exists only between writers; kets `Ket` (with `Ket.denote`) build sums and scalings, and an
+`Assertion` is a ket with an optional error bound and classical conjuncts. The surface is the spec
+block `SpecBlock` with its `resource` keys (`ResKey`, `Resource`) and `Outcomes`, read by
+`SpecBlock.pre` under `underBinders`, and `Writer.wires`, `Ket.wires` and `Assertion.wires` give the
+wires an assertion names. Layer 1 is `QParamSpec/QParam/QParamExpr.lean` (the numeric tower and
+logic of `GRAMMAR.md` §1 and §2).
 
 ## The layering of §6
 
 The grammar defines `⊗` on writers, not on states: it is legal between writers only, on disjoint
 bands, and denotes composition, since no Kronecker product exists in this repo for arbitrary bands.
-`Band`, `Writer` and `Ket` are therefore different types and binary `⊗` (`Writer.tensor`) is a writer
-constructor, so two superpositions cannot be tensored (write the double sum instead). The indexed
-`Ket.tensorIx` is the iterated `Writer.tensor` and adds no new notion of state.
+`Band`, `Writer` and `Ket` are therefore different types and binary `⊗` (`Writer.tensor`) is a
+writer constructor, so two superpositions cannot be tensored (write the double sum instead). The
+indexed `Ket.tensorIx` is the iterated `Writer.tensor` and adds no new notion of state.
 
 ## Denotation and bit order
 

@@ -7,9 +7,10 @@ import FormalRV.Compile.Execution.Dynamic.DynamicFileScope
 # File-level structural production for dynamic execution
 
 This module produces file-level structural evidence for dynamic execution (`certify`, `Certificate`,
-`certify_complete`). This stage generates code and replay evidence and validates physical resource bounds
-(`Certificate.rank`, `Certificate.delivery_checked`, `Certificate.executed`). Quantum layout and observation
-evidence is a separate stage; structural acceptance is not advertised as complete certification.
+`certify_complete`). This stage generates code and replay evidence and validates physical resource
+bounds (`Certificate.rank`, `Certificate.delivery_checked`, `Certificate.executed`). Quantum layout
+and observation evidence is a separate stage; structural acceptance is not advertised as complete
+certification.
 -/
 
 namespace FormalRV.Compile.DynamicFileStructure
@@ -148,7 +149,7 @@ theorem certify_complete (source : SourceFile) (target : File) (environment : En
       simp only [certify, hh, ite_true]
       split
       · rename_i actual hac
-        have heq : actual = code := by simpa using! hac.symm.trans hc
+        have heq : actual = code := by simpa using hac.symm.trans hc
         subst actual
         simp only [hb, Bind.bind, Except.bind]
         split

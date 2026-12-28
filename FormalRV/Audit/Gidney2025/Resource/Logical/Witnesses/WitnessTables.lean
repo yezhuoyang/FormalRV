@@ -3,18 +3,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.AnfFoldValue
 /-!
 # Lookup-table families for a `lookupPP` witness
 
-This module builds the two table families a `lookupPP` witness needs. §1-§3 define `anfTab`, the per-block
-ANF coefficient word: bit `b < W` of `anfTab a W f s` is the XOR of bit `b` of `f t` over the selectors
-`t < 2^a` that are submasks of `s` on the low `a` bits. `anfFoldN_anfTab` is Möbius inversion over that
-subset lattice (`zeta`, `zeta_zeta`), applied bitwise: the `.prog`'s `anfFold(2^a, a, W, tOff, addr)` over
-such a table returns `f addr % 2^W`. §4 defines `tbarOf`, the transposed phase table, with its bit law
-`tbarOf_bit`.
+This module builds the two table families a `lookupPP` witness needs. §1-§3 define `anfTab`, the
+per-block ANF coefficient word: bit `b < W` of `anfTab a W f s` is the XOR of bit `b` of `f t` over
+the selectors `t < 2^a` that are submasks of `s` on the low `a` bits. `anfFoldN_anfTab` is Möbius
+inversion over that subset lattice (`zeta`, `zeta_zeta`), applied bitwise: the `.prog`'s
+`anfFold(2^a, a, W, tOff, addr)` over such a table returns `f addr % 2^W`. §4 defines `tbarOf`, the
+transposed phase table, with its bit law `tbarOf_bit`.
 
 ## Argument order
 
-`anfFoldN` multiplies by `subProd addr s a`, the `.prog`'s `isSubmask(a, s, addr)`, which is `1` iff the
-selector `s` is a submask of the address `addr` on the low `a` bits. `subB x t m` is that predicate as a
-`Bool`, superset `x` first (`subProd_eq_subB`).
+`anfFoldN` multiplies by `subProd addr s a`, the `.prog`'s `isSubmask(a, s, addr)`, which is `1` iff
+the selector `s` is a submask of the address `addr` on the low `a` bits. `subB x t m` is that
+predicate as a `Bool`, superset `x` first (`subProd_eq_subB`).
 -/
 
 set_option autoImplicit false

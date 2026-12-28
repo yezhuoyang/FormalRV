@@ -28,10 +28,11 @@ open FormalRV.Compile.AddressedPauliMatrix (Density)
 open FormalRV.CompilerArtifactTests.PassesCallValidation (sourceProgram)
 
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
-artifact_text_def qppmText from "FormalRV/Examples/FiveQubitSourceRegister/FiveQubitSourceRegister.qppm"
-artifact_text_def qecText from "FormalRV/Examples/FiveQubitSourceRegister/FiveQubitSourceRegister.qec"
+artifact_text_def qppmText
+  from "FormalRV/Examples/FiveQubitSourceRegister/FiveQubitSourceRegister.qppm"
+artifact_text_def qecText
+  from "FormalRV/Examples/FiveQubitSourceRegister/FiveQubitSourceRegister.qec"
 artifact_qec_def target := ArtifactRead.target qecText
 passes_source_def source := sourceProgram qppmText
 
@@ -53,7 +54,8 @@ theorem target_code : target.codes = [code] := by decide +kernel
 /-- The printed file keeps `c` in the source record register. -/
 theorem kept : keptRegs target.gadgets target.body = [.c] := by decide +kernel
 
-def π : Protocol := ⟨code.d, fun n ↦ "merged" ++ toString n, [.c], fun _ ↦ none, fun _ ↦ false, true⟩
+def π : Protocol := ⟨code.d, fun n ↦ "merged" ++ toString n, [.c], fun _ ↦ none,
+    fun _ ↦ false, true⟩
 
 theorem valid : validateProgram "LogicData" π code.stabs.length code.k source.1 source.2
     target.gadgets target.body = true := by

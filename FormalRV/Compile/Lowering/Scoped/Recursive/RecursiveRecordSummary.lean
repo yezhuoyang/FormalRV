@@ -4,11 +4,12 @@ import FormalRV.Compile.Lowering.Walk.EnvironmentTransport
 /-!
 # Retained recursive record summaries
 
-This module defines retained record summaries (`Summary`) with arbitrary nested ranges, sequential writes,
-guarded execution and relocation, and the relation `Represents` between a summary and an actual write history.
-Histories are newest first; syntax sequences run left to right. Bounds are evaluated outside the binder, and
-each executing iteration has its own history. The environment-indexed reader `read` is a semantic checker, not
-a compiler loop-unrolling rule; `read_sound`, `read_range_last` and `Tracks.selector` state its soundness.
+This module defines retained record summaries (`Summary`) with arbitrary nested ranges, sequential
+writes, guarded execution and relocation, and the relation `Represents` between a summary and an
+actual write history. Histories are newest first; syntax sequences run left to right. Bounds are
+evaluated outside the binder, and each executing iteration has its own history. The
+environment-indexed reader `read` is a semantic checker, not a compiler loop-unrolling rule;
+`read_sound`, `read_range_last` and `Tracks.selector` state its soundness.
 -/
 
 namespace FormalRV.Compile.RecursiveRecordSummary
@@ -120,18 +121,18 @@ theorem readLeaf_sound (valid : RecordFamilies.Represents env entry actual)
       · by_cases certain : entry.certain = true
         · have active := known certain
           have equal : some (entry.band.at env) = result := by
-            simpa [readLeaf, key, certain] using! accepted
+            simpa [readLeaf, key, certain] using accepted
           simpa [RecordFamilies.writes, SymbolicRecordLookup.writes, active, latest,
-            RecordLedger.sameKey, key] using! equal
+            RecordLedger.sameKey, key] using equal
         · simp [readLeaf, key, certain] at accepted
-      · have equal : none = result := by simpa [readLeaf, key] using! accepted
+      · have equal : none = result := by simpa [readLeaf, key] using accepted
         cases outcome : taken 0 0 <;>
           simpa [RecordFamilies.writes, SymbolicRecordLookup.writes, latest,
-            RecordLedger.sameKey, key, outcome] using! equal
+            RecordLedger.sameKey, key, outcome] using equal
   | loop family =>
       have checked := RecordFamilies.readOne_sound env reg (.lit index) (.loop family) actual
         valid result accepted ({} : ExecutionSimulation.Records)
-      simpa [RecordLedger.lookup, Environment.eval, nexpr_eval] using! checked
+      simpa [RecordLedger.lookup, Environment.eval, nexpr_eval] using checked
 
 theorem latest_outside {actual : List Write} {registers : List CReg}
     (allowed : ∀ w ∈ actual, w.reg ∈ registers)
@@ -173,7 +174,7 @@ theorem read_sound (valid : Represents env summary actual)
       | error e => simp [checked, Except.map] at accepted
       | ok found =>
           rw [ih checked]
-          exact Except.ok.inj (by simpa only [checked, Except.map] using! accepted)
+          exact Except.ok.inj (by simpa only [checked, Except.map] using accepted)
 
 theorem read_range_last (count : env.eval hi - env.eval lo = n + 1)
     (selected : read (bind env binder (env.eval lo + n)) reg index body = .ok (some pair)) :

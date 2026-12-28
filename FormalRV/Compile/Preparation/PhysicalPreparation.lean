@@ -6,12 +6,13 @@ import FormalRV.Compile.Preparation.PreparationProjectedExecution
 /-!
 # Physical preparation receipts with branch probabilities
 
-Physical preparation receipts retain the logical simulation and also certify its probability interpretation.
-In `Evidence`, every delivered resource uses an isometric encoder (`Evidence.delivery_trace`), and the final
-observation has a checked Gram equation on the actual parent codespaces, so it cannot conceal an incorrectly
-scaled physical branch. `Evidence.correct` retains each physical branch weight and every event on the
-source-visible C and M records (`eventWeight_observe`), for arbitrary input operators. All evidence consists
-of finite operator equations.
+Physical preparation receipts retain the logical simulation and also certify its probability
+interpretation. In `Evidence`, every delivered resource uses an isometric encoder
+(`Evidence.delivery_trace`), and the final observation has a checked Gram equation on the actual
+parent codespaces, so it cannot conceal an incorrectly scaled physical branch. `Evidence.correct`
+retains each physical branch weight and every event on the source-visible C and M records
+(`eventWeight_observe`), for arbitrary input operators. All evidence consists of finite operator
+equations.
 -/
 
 namespace FormalRV.Compile.PhysicalPreparation
@@ -37,10 +38,12 @@ structure Evidence
     (observations : Ports → Kraus (Fin (2 ^ width)) (Fin (2 ^ logicalWidth))) where
   compatible : PreparationProjectedExecution.Compatible
     (AddressedExecution.checks c.code width place inventory)
-    logical (AddressedExecution.model width place) c.code target.mergedDecls services observations c.matched
+    logical (AddressedExecution.model width place) c.code target.mergedDecls services observations
+      c.matched
   servicesValid : ∀ action ∈ c.instructions,
     PreparationMatch.DeliveryLaws c.code width place inventory services action
-  servicesNormalized : ∀ action ∈ c.instructions, PreparationTrace.DeliveryNormalized services action
+  servicesNormalized : ∀ action ∈ c.instructions,
+    PreparationTrace.DeliveryNormalized services action
   encoding : PreparationInitial.EncodingCertificate c.code width logicalWidth place inventory
   initialObservation : PreparationInitial.Certificate
     (observations (CheckedPreparationExecution.initialCursor environment).ports) encoding.matrix
@@ -55,7 +58,8 @@ theorem Evidence.delivery_trace
     (observations : Ports → Kraus (Fin (2 ^ width)) (Fin (2 ^ logicalWidth)))
     (e : Evidence c logical services observations)
     (species : MagicSpecies) (family : String) (band : TargetExecution.Pair)
-    (h : TargetExecution.Action.preparation species family band ∈ c.instructions) (ρ : Density width) :
+    (h : TargetExecution.Action.preparation species family band ∈ c.instructions)
+    (ρ : Density width) :
     Matrix.trace ((services species family band).targetChannel ρ) = Matrix.trace ρ :=
   PreparationTrace.carrier_trace _ (e.servicesNormalized _ h) ρ
 
@@ -88,25 +92,31 @@ theorem Evidence.correct
     (services : DeliveryModel (Fin (2 ^ width)))
     (observations : Ports → Kraus (Fin (2 ^ width)) (Fin (2 ^ logicalWidth)))
     (e : Evidence c logical services observations)
-    (initial : CReg → Nat → Bool) (outcomes : TargetExecution.Pair → Bool) (ρ : Density logicalWidth) :
-    e.encoding.matrix.conjTranspose * e.encoding.matrix = 1 ∧
+    (initial : CReg → Nat → Bool) (outcomes : TargetExecution.Pair → Bool)
+    (ρ : Density logicalWidth) : e.encoding.matrix.conjTranspose * e.encoding.matrix = 1 ∧
       Module.finrank (ZMod 2) (CodeRankCertificate.stabilizerSpan c.code) + c.code.k = c.code.n ∧
       CodeRankCertificate.SignedConsistent c.code ∧
       ∃ outputs,
         TargetExecution.denote
-          (TargetExecution.densityLeaf (AddressedExecution.model width place) c.code (delivery services))
+          (TargetExecution.densityLeaf (AddressedExecution.model width place) c.code
+          (delivery services))
           target.gadgets syntaxBudget callFuel (CheckedExecution.targetContext environment)
-          target.body { quantum := encodeDensity e.encoding.matrix ρ, outcomes := outcomes } = .ok outputs ∧
+          target.body { quantum := encodeDensity e.encoding.matrix ρ, outcomes := outcomes } =
+          .ok outputs ∧
         Instrument.eval (ObservedPreparationExecution.sourceLeaf logical) source.gadgets callFuel
           (CheckedExecution.sourceContext environment) c.body { quantum := ρ, records := initial } =
             .ok (outputs.map (observeState (observations c.after.ports) c.after.records initial)) ∧
-        ExecutionSimulation.Valid (AddressedExecution.GlobalSpace c.code width place inventory) outputs ∧
+        ExecutionSimulation.Valid (AddressedExecution.GlobalSpace c.code width place inventory)
+          outputs ∧
         (∀ state ∈ outputs, Matrix.trace ((observations c.after.ports).run state.quantum) =
           Matrix.trace state.quantum) ∧
         (∀ event : (CReg → Nat → Bool) → Bool,
-          eventWeight event (outputs.map (observeState (observations c.after.ports) c.after.records initial)) =
-            eventWeight event (outputs.map (ExecutionSimulation.observe c.after.records initial))) := by
-  have hobs : observeState (observations (CheckedPreparationExecution.initialCursor environment).ports)
+          eventWeight event (outputs.map
+          (observeState (observations c.after.ports) c.after.records initial)) =
+            eventWeight event (outputs.map
+            (ExecutionSimulation.observe c.after.records initial))) := by
+  have hobs : observeState
+    (observations (CheckedPreparationExecution.initialCursor environment).ports)
       (CheckedPreparationExecution.initialCursor environment).records initial
       { quantum := encodeDensity e.encoding.matrix ρ, outcomes := outcomes } =
         { quantum := ρ, records := initial } := by
@@ -116,15 +126,18 @@ theorem Evidence.correct
           Instrument.State (Density logicalWidth)) = _
     rw [e.initialObservation.correct]
   obtain ⟨outputs, ht, hl, hv⟩ := PreparationProjectedExecution.execution_correct logical c.code
-    target.mergedDecls width place inventory services observations initial source.gadgets target.gadgets
+    target.mergedDecls width place inventory services observations initial source.gadgets
+    target.gadgets
     (CheckedExecution.sourceContext environment) (CheckedExecution.targetContext environment)
     c.body target.body callFuel callFuel syntaxBudget c.instructions c.expanded
     (CheckedPreparationExecution.initialCursor environment) c.after c.matched e.compatible
-    c.operators e.servicesValid { quantum := encodeDensity e.encoding.matrix ρ, outcomes := outcomes }
+    c.operators e.servicesValid
+      { quantum := encodeDensity e.encoding.matrix ρ, outcomes := outcomes }
     (e.encoding.codespace ρ)
   rw [hobs] at hl
   have htrace : ∀ state ∈ outputs,
-      Matrix.trace ((observations c.after.ports).run state.quantum) = Matrix.trace state.quantum := by
+      Matrix.trace ((observations c.after.ports).run state.quantum) =
+      Matrix.trace state.quantum := by
     intro state hstate
     apply e.finalObservation.preserves state.quantum
     intro S hS

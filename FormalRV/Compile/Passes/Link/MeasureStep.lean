@@ -98,8 +98,8 @@ variable {L : Layout} {st : LinkSt} {off : Nat} {P : List PFactorS}
 
 /-- A wire that carries nothing. -/
 theorem carries_none (hw : WF L st) {ω : Wiring L.lw L.dim} (hω : Carries L st ω)
-    {r : Nat} (hr : r < L.dim) (h1 : L.dc ≤ r) (h2 : ∀ k, k < st.site → L.ab + k < L.mb → r ≠ L.ab + k) :
-    ω.src ⟨r, hr⟩ = none := by
+    {r : Nat} (hr : r < L.dim) (h1 : L.dc ≤ r)
+    (h2 : ∀ k, k < st.site → L.ab + k < L.mb → r ≠ L.ab + k) : ω.src ⟨r, hr⟩ = none := by
   cases hs : ω.src ⟨r, hr⟩ with
   | none => rfl
   | some w =>
@@ -147,7 +147,7 @@ theorem Sim.measureProgram (hL : L.OK) (hw : WF L st) (h : resolve L st off P = 
     · intro j hj1 hj2
       by_cases hji : j = i
       · subst hji
-        simpa [measuredState] using! piece_record (by omega) hiP hclean b
+        simpa [measuredState] using piece_record (by omega) hiP hclean b
       · have : (measuredState s .c i b (projHalf (product L.lw (logicalWords ws)) b * s.quantum *
             projHalf (product L.lw (logicalWords ws)) b)).records .c j = s.records .c j := by
           simp [measuredState, State.write, hji]
@@ -157,7 +157,7 @@ theorem Sim.measureProgram (hL : L.OK) (hw : WF L st) (h : resolve L st off P = 
     · intro j hj1 hj2 hjw
       have hji : j ≠ i := fun e ↦ hjw (by simp [e])
       have := hs.cfresh j hj1 hj2 fun hm ↦ hjw (List.mem_cons_of_mem _ hm)
-      simpa [measuredState, State.write, hji] using! this
+      simpa [measuredState, State.write, hji] using this
     · intro k w hk
       have hk' := hs.mrec k w hk
       have hwr := hw.rm k w hk
@@ -215,14 +215,14 @@ theorem Sim.measureLocal (hL : L.OK) (hw : WF L st) (h : resolve L st off P = so
       rcases chan_wires hw hf hm with h' | ⟨k', _, _, h'⟩ <;> omega
     · intro j hj1 hj2 hjw
       have := hs.cfresh j hj1 hj2 hjw
-      simpa [measuredState, State.write] using! this
+      simpa [measuredState, State.write] using this
     · intro k w hk
       simp only [LinkSt.record] at hk
       by_cases hkk : k = k₀
       · subst hkk
         rw [ite_eq_left rfl] at hk
         cases Option.some.inj hk
-        simpa [measuredState] using! piece_record (by omega) hrP hclean b
+        simpa [measuredState] using piece_record (by omega) hrP hclean b
       · rw [ite_eq_right hkk] at hk
         have hwr := hw.rm k w hk
         have : (measuredState s .m k₀ b (projHalf (product L.lw (logicalWords ws)) b * s.quantum *

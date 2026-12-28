@@ -6,17 +6,17 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.QromRow
 /-!
 # The parsed row of `unaryQROMSegCoh` at every depth
 
-This module parses the `unaryQROMSegCoh` gadget of `GE2021.prog` (`newUQ`) and proves its row at every
-depth by recursion on `d`. The parsed call at depth `d + 1` lowers to one level around the two parsed
-calls at depth `d` (`uqCom`, `uq_lower`), so its row follows from theirs by `uq_step`; the `d = 0` call
-lowers to the table leaf (`uqLeaf_lower`). The row's words read the control through its parameter name,
-and the main results are `uq_blockB`, `uq_rowAction` and `uq_parsedCall`.
+This module parses the `unaryQROMSegCoh` gadget of `GE2021.prog` (`newUQ`) and proves its row at
+every depth by recursion on `d`. The parsed call at depth `d + 1` lowers to one level around the two
+parsed calls at depth `d` (`uqCom`, `uq_lower`), so its row follows from theirs by `uq_step`; the
+`d = 0` call lowers to the table leaf (`uqLeaf_lower`). The row's words read the control through its
+parameter name, and the main results are `uq_blockB`, `uq_rowAction` and `uq_parsedCall`.
 
-Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.QromRow`.
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.QromRow`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `unaryQROMSegCoh`: the parsed row, and the recursion on `d`
 
@@ -246,7 +246,8 @@ theorem uq_geomN (F : Nat) (c : Ctx) {ctrlN : String}
     have hcn := hb _ "n" hcm (by simp) (j : ℂ)
     have hm : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "m" = (i : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
-    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) := lookupVar_withVar_shadows _ _ _
+    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) :=
+      lookupVar_withVar_shadows _ _ _
     have h := h7 i (by rw [hW]; exact hi) j
       (by rw [valN_toN (v _ _ _ (hcm.get "W" W) _)]; exact hj)
       (holds_ne _ _ _ _ _ _ _ (v _ _ _ hm _) (v _ _ _ hn _) hij)
@@ -258,7 +259,8 @@ theorem uq_geomN (F : Nat) (c : Ctx) {ctrlN : String}
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h8 m (by rw [hW]; exact hm) j (by rw [valN_toN (v _ _ _ (hcm.get "d" d) _)]; exact hj)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "m" m hcj hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm j hj
     have hcm := hb _ "m" hc (by simp) (m : ℂ)
     have hcj := hb _ "j" hcm (by simp) (j : ℂ)
@@ -266,7 +268,8 @@ theorem uq_geomN (F : Nat) (c : Ctx) {ctrlN : String}
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h9 m (by rw [hW]; exact hm) j (by rw [valN_toN (v _ _ _ (hcm.get "d" d) _)]; exact hj)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "m" m hcj hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "ancBase" anc) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "ancBase" anc) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm
     have hcm := hb _ "m" hc (by simp) (m : ℂ)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "m" m hcm (lookupVar_withVar_shadows _ _ _))
@@ -320,7 +323,8 @@ theorem uq_reqN (F : Nat) (c : Ctx) {ctrlN : String}
     have hcn := hb _ "n" hcm (by simp) (j : ℂ)
     have hm : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "m" = (i : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
-    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) := lookupVar_withVar_shadows _ _ _
+    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) :=
+      lookupVar_withVar_shadows _ _ _
     exact holds_ne _ _ _ _ _ _ _ (pw _ "m" i hcn hm) (pw _ "n" j hcn hn)
       (G.hinj i j hi hj (ne_of_holds _ _ _ _ _ _ _ (v _ _ _ hm _) (v _ _ _ hn _) hij))
   · intro m hm j hj
@@ -331,8 +335,8 @@ theorem uq_reqN (F : Nat) (c : Ctx) {ctrlN : String}
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "j" (j : ℂ)).lookupVar "m" = (m : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (pw _ "m" m hcj hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
-      (G.hadr m hm j hj)
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) (G.hadr m hm j hj)
   · intro m hm j hj
     rw [hW] at hm
     have hcm := hb _ "m" hc (by simp) (m : ℂ)
@@ -341,8 +345,8 @@ theorem uq_reqN (F : Nat) (c : Ctx) {ctrlN : String}
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "j" (j : ℂ)).lookupVar "m" = (m : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (pw _ "m" m hcj hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "ancBase" anc) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
-      (G.hanc m hm j hj)
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "ancBase" anc) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) (G.hanc m hm j hj)
   · intro m hm
     rw [hW] at hm
     have hcm := hb _ "m" hc (by simp) (m : ℂ)

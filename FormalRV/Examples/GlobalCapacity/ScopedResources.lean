@@ -6,17 +6,14 @@ import FormalRV.Compile.NativePlan.QecPhysicalCapacity
 
 This module runs the actual repaired source through scope admission, native-plan admission and
 allocation: `admitted`, `certificate`, `physical_checked` and `reserved_qubits` (46 qubits) hold at
-the declared `environment` n=3 of the original `Captured.qppm`, and changing a global width or dropping
-a gadget or instruction is refused (`changed_global_width_refused`, `dropped_gadget_refused`,
-`dropped_instruction_refused`). It does not include private service overhead or claim universal
-acceptance of every parameter valuation.
+the declared `environment` n=3 of the original `Captured.qppm`, and changing a global width or
+dropping a gadget or instruction is refused (`changed_global_width_refused`,
+`dropped_gadget_refused`, `dropped_instruction_refused`). It does not include private service
+overhead or claim universal acceptance of every parameter valuation.
 -/
 
 namespace FormalRV.Examples.GlobalCapacity.ScopedResources
 open FormalRV.Compile Repaired
-
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def environment : TranslationValidation.Environment := { vars := [("n", 3)] }
 

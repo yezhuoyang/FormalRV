@@ -6,15 +6,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A
 
 This module places the actual inner call in the candidate's parsed parent `gLoop3` (`statement`,
 `parent_statement`) and derives what the call needs to consume the conditional step: its values and
-context (`values`, `context`, `context_values`), its evaluated arguments (`argument_values`; all thirteen
-circuit arguments remain the actual evaluated arguments), and the step's `requires` from the parent
-layout (`requires`). The local assertion places its classical origin at the parent's persistent-record
-base.
+context (`values`, `context`, `context_values`), its evaluated arguments (`argument_values`; all
+thirteen circuit arguments remain the actual evaluated arguments), and the step's `requires` from
+the parent layout (`requires`). The local assertion places its classical origin at the parent's
+persistent-record base.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2ParentCall
 
@@ -50,7 +48,7 @@ theorem context_values (c : Ctx) (v : String → Nat) (j k : Nat)
   intro n
   by_cases hn : n = "top"
   · subst n; simp [context, values, Ctx.withVar, Ctx.lookupVar]
-  · simpa [context, values, hn, Ne.symm hn, Ctx.withVar, Ctx.lookupVar] using!
+  · simpa [context, values, hn, Ne.symm hn, Ctx.withVar, Ctx.lookupVar] using
       HoareLoop3StepUse.context_values c v j k hv n
 
 theorem argument_values (v : String → Nat) (j k : Nat) (aenv : ArrEnv) :

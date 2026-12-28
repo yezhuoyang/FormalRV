@@ -4,9 +4,9 @@ import FormalRV.Compile.Register.Disjoint.DisjointLogicalChart
 # Wire chart for rebinding a source port to a resource
 
 Rebinding a source port selects the new resource coordinate in the common register of
-`DisjointLogicalChart`. This module defines the rebound selection `selection` (with `selection_at` for
-rebound ports and `selection_outside` for untouched ones), the coordinate rearrangement `rewire` with
-its bit laws `source_bit` and `untouched`, and the post-rebinding chart index `afterIndex` and
+`DisjointLogicalChart`. This module defines the rebound selection `selection` (with `selection_at`
+for rebound ports and `selection_outside` for untouched ones), the coordinate rearrangement `rewire`
+with its bit laws `source_bit` and `untouched`, and the post-rebinding chart index `afterIndex` and
 certificate `after`. The old destination values and the unused resource values become hidden
 coordinates.
 -/
@@ -49,7 +49,7 @@ theorem source_bit (a : Fin (2 ^ source)) (i : Fin count) :
     finFunctionFinEquiv.symm a (destination i) =
       finFunctionFinEquiv.symm (src.index.symm a).2 i := by
   have he := src.selected (src.index.symm a).1 (src.index.symm a).2 i
-  simpa only [Prod.mk.eta, Equiv.apply_symm_apply] using! he
+  simpa only [Prod.mk.eta, Equiv.apply_symm_apply] using he
 
 theorem untouched (a : Fin (2 ^ source)) (old : Fin (2 ^ count)) (i : Fin source)
     (outside : ∀ j, destination j ≠ i) :
@@ -81,7 +81,7 @@ noncomputable def after : WireObservationChart.Certificate (selection p q destin
       rw [selection_at p q destination used hd j, DisjointLogicalChart.right_bit, res.selected]
       exact (source_bit destination src a j).symm
     · rw [selection_outside p q destination used i hi, DisjointLogicalChart.left_bit]
-      exact untouched destination src a h.2.1 i (by simpa using! hi)
+      exact untouched destination src a h.2.1 i (by simpa using hi)
   inactive := by
     classical
     intro wire outside h a b
@@ -104,13 +104,13 @@ noncomputable def after : WireObservationChart.Certificate (selection p q destin
         · obtain ⟨j, rfl⟩ := hi
           exact False.elim (outside (destination j) (selection_at p q destination used hd j))
         · rw [DisjointLogicalChart.right_bit, DisjointLogicalChart.right_bit]
-          exact res.inactive i (by simpa using! hi) h.2.2 _ _
+          exact res.inactive i (by simpa using hi) h.2.2 _ _
       · apply DisjointLogicalChart.inactive
         intro i hi
         obtain ⟨j, rfl⟩ := finSumFinEquiv.surjective i
         cases j with
-        | inl j => exact hpw ⟨j, by simpa [DisjointLogicalSelection.combine] using! hi⟩
-        | inr j => exact hqw ⟨j, by simpa [DisjointLogicalSelection.combine] using! hi⟩
+        | inl j => exact hpw ⟨j, by simpa [DisjointLogicalSelection.combine] using hi⟩
+        | inr j => exact hqw ⟨j, by simpa [DisjointLogicalSelection.combine] using hi⟩
 
 #verify_clean selection_at
 #verify_clean selection_outside

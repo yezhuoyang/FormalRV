@@ -20,7 +20,6 @@ inverse Fourier transform; the pass chain replaces each by three synthesised rot
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Vanilla.Compilation
 
@@ -59,7 +58,7 @@ noncomputable def qftWeight (w : Nat → ℝ) (m : Nat) : ℝ :=
 theorem qftLoopR_eval (w : Nat → ℝ) (ae : ArrEnv) (env : VarEnv) (n : Nat)
     (hn : (GExpr.var "n").eval env ae = n) : qftLoopR.eval w ae env = qftWeight w n := by
   have hn' : (Option.map (fun p ↦ p.2) (List.find? (fun p ↦ p.1 == "n") env)).getD 0 = n := by
-    simpa [nexpr_eval] using! hn
+    simpa [nexpr_eval] using hn
   simp only [qftLoopR, qftDepth, qftWeight, ReqE.eval]
   simp [nexpr_eval, hn']
   simp only [List.sum_map_mul_left]
@@ -75,7 +74,7 @@ theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (m : Nat)
     (fun q e he ↦ ctEps_le_depth aenv q e he) hinst program_budgetR).trans (le_of_eq ?_)
   rw [ReqE.eval]
   apply qftLoopR_eval
-  simpa [nexpr_eval] using! hm
+  simpa [nexpr_eval] using hm
 
 /-- **The printed budget is at least the depth-weighted budget**, when every `synthEps[k]` is
 at least `w k`. -/

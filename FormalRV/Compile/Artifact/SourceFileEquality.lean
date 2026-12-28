@@ -4,9 +4,9 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Executable equality for complete source files
 
-This module proves `source_eq_of_beq`: executable structural equality (`==`) of two optional source files
-implies equality. Large artifact association checks can use the kernel's decision procedure instead of
-elaborator-level normalization.
+This module proves `source_eq_of_beq`: executable structural equality (`==`) of two optional source
+files implies equality. Large artifact association checks can use the kernel's decision procedure
+instead of elaborator-level normalization.
 -/
 
 deriving instance DecidableEq for FormalRV.QParamPPM.PPMGadget

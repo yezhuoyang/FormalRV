@@ -223,7 +223,7 @@ theorem had_conj_core (n a b t : Nat) (hat : a ≠ t) (hbt : b ≠ t)
     constructor
     · intro h
       have := congrArg (· ^^^ 2 ^ t) h
-      simpa [Nat.xor_assoc] using! this
+      simpa [Nat.xor_assoc] using this
     · intro h
       rw [h]
   by_cases hca : (j : Nat).testBit a <;>

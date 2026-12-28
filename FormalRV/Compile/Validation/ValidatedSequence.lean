@@ -4,10 +4,10 @@ import FormalRV.Compile.Validation.ValidatedAdaptive
 # Composition of checked adaptive units into sequences
 
 This module composes finite sequences of actual checked adaptive units. A certificate supplies only
-`Segment` boundaries. The checker `check` (sound by `check_sound`) compares both flattened instruction
-streams with the original programs, validates every complete unit, and checks disjoint physical,
-syndrome, and record bands across the entire sequence (`Fresh`). Dropped, duplicated, or unaccounted
-instructions cannot pass. `checked_sequence_correct`, `checked_sequence_records` and
+`Segment` boundaries. The checker `check` (sound by `check_sound`) compares both flattened
+instruction streams with the original programs, validates every complete unit, and checks disjoint
+physical, syndrome, and record bands across the entire sequence (`Fresh`). Dropped, duplicated, or
+unaccounted instructions cannot pass. `checked_sequence_correct`, `checked_sequence_records` and
 `checked_sequence_correct_of_codespace` state the result.
 
 ## Semantics and scope
@@ -15,10 +15,10 @@ instructions cannot pass. `checked_sequence_correct`, `checked_sequence_records`
 Source execution (`runSource`) interprets only source segments. Target execution (`runTarget`)
 interprets target segments, using source destinations solely to observe the outcome-record renaming.
 Both retain complete classical stores, so later writes really overwrite earlier source records. The
-theorem is branchwise for every outcome trace; matrices remain unnormalized and may include spectators.
-An invariant theorem (`ready_of_codespace`, from `OperatorLaws`) derives validity on all reachable
-intermediate states from initial code-space membership and static operator laws. Arbitrary control flow
-and text parsing remain outside this sequence theorem.
+theorem is branchwise for every outcome trace; matrices remain unnormalized and may include
+spectators. An invariant theorem (`ready_of_codespace`, from `OperatorLaws`) derives validity on all
+reachable intermediate states from initial code-space membership and static operator laws. Arbitrary
+control flow and text parsing remain outside this sequence theorem.
 -/
 
 namespace FormalRV.Compile.ValidatedSequence
@@ -88,7 +88,7 @@ theorem check_sound (code : CodeBlock) (decls : List (String × String × Nat))
     sourceSpine source = sourceInstructions segments ∧
       target.spine = targetInstructions segments ∧
       checkSegments code decls e segments = true ∧ Fresh e segments := by
-  simpa only [check, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using! h
+  simpa only [check, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using h
 
 theorem checkSegments_cons (code : CodeBlock) (decls : List (String × String × Nat))
     (e : Environment) (part : Segment) (rest : List Segment) :
@@ -163,7 +163,7 @@ theorem frame_preserves_codespace (checks : List (Matrix d d ℂ)) (F : Matrix d
       obtain ⟨hherm, hcomm⟩ := hframe S hS
       obtain ⟨hleft, hright⟩ := hs S hS
       have hadj : F.conjTranspose * S = S * F.conjTranspose := by
-        simpa only [Matrix.conjTranspose_mul, hherm] using!
+        simpa only [Matrix.conjTranspose_mul, hherm] using
           congrArg Matrix.conjTranspose hcomm
       change S * (F * s.quantum * F.conjTranspose) = F * s.quantum * F.conjTranspose ∧
         F * s.quantum * F.conjTranspose * S = F * s.quantum * F.conjTranspose
@@ -234,7 +234,8 @@ theorem measured_frame_preserves (checks : List (Matrix d d ℂ)) (P F : Matrix 
     (hframe : ∀ S ∈ checks, S.conjTranspose = S ∧ S * F = F * S) :
     CodeSpace checks (measuredState s reg i b
       (ValidatedAdaptive.frameIf F b
-        (FormalRV.PauliRotation.projHalf P b * s.quantum * FormalRV.PauliRotation.projHalf P b))) := by
+        (FormalRV.PauliRotation.projHalf P b * s.quantum * FormalRV.PauliRotation.projHalf P
+        b))) := by
   have hm := FormalRV.QParamPPM.Instrument.measuredState_preserves_codespace
     checks P s reg i b hs hmeasure
   cases b with
@@ -250,7 +251,7 @@ theorem measured_frame_preserves (checks : List (Matrix d d ℂ)) (P F : Matrix 
       change S * (F * ρ * F.conjTranspose) = F * ρ * F.conjTranspose ∧
         F * ρ * F.conjTranspose * S = F * ρ * F.conjTranspose
       have hadj : F.conjTranspose * S = S * F.conjTranspose := by
-        simpa only [Matrix.conjTranspose_mul, hherm] using!
+        simpa only [Matrix.conjTranspose_mul, hherm] using
           congrArg Matrix.conjTranspose hcomm
       constructor
       · calc
@@ -331,7 +332,7 @@ theorem checked_sequence_correct (model : OperatorModel d) (code : CodeBlock)
       denoteSource model code e source (segments.map Segment.source) s outcomes := by
   obtain ⟨hs, ht, hc, _⟩ := check_sound code decls e source target segments hcheck
   have hs' : sourceSpine source = (segments.map Segment.source).flatMap sourceSpine := by
-    simpa [sourceInstructions, List.flatMap_map] using! hs
+    simpa [sourceInstructions, List.flatMap_map] using hs
   simp only [denoteTarget, denoteSource, hs', ht, ite_true]
   exact run_checked model code decls e segments s outcomes hc hready
 

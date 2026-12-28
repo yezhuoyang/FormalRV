@@ -5,11 +5,12 @@ import FormalRV.Compile.Lowering.Records.AffineLoopReturn
 /-!
 # Symbolic affine test for loop record exports
 
-This module defines the symbolic affine test used for loop record exports: sampling at zero and one (`sample`)
-only proposes a stride (`step`), and acceptance also checks a normalized identity (`normal`) for the entire
-expression (`step_checked`, `step_sound`). `candidate`, `candidate_sound` and `candidate_unique` recover an
-iteration from an index, and `injective` and `entry_index` give the affine entries. Natural subtraction,
-arbitrary tables and nonzero loop lower bounds retain exact semantics.
+This module defines the symbolic affine test used for loop record exports: sampling at zero and one
+(`sample`) only proposes a stride (`step`), and acceptance also checks a normalized identity
+(`normal`) for the entire expression (`step_checked`, `step_sound`). `candidate`, `candidate_sound`
+and `candidate_unique` recover an iteration from an index, and `injective` and `entry_index` give
+the affine entries. Natural subtraction, arbitrary tables and nonzero loop lower bounds retain exact
+semantics.
 -/
 
 namespace FormalRV.Compile.SymbolicLoopAffine
@@ -75,7 +76,7 @@ theorem step_sound (accepted : step binder source = some stride)
   have identity := congrArg (fun e : IdxExpr ↦
     e.eval (Symbolic.Env.update vars binder i) tables) (step_checked accepted).2
   simpa only [normal_eval, nexpr_eval, sample_eval, bind_shadow, Symbolic.Env.update, ite_true]
-    using! identity
+    using identity
 
 theorem injective (accepted : step binder source = some stride)
     (vars : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) (i j : Nat)
@@ -106,13 +107,13 @@ theorem candidate_sound (accepted : candidate binder source requested chosen = t
     source.eval (Symbolic.Env.update vars binder (chosen.eval vars tables)) tables =
       requested.eval vars tables := by
   have identity := congrArg (fun e : IdxExpr ↦ e.eval vars tables) (beq_iff_eq.mp accepted)
-  simpa only [sample_eval, normal_eval] using! identity
+  simpa only [sample_eval, normal_eval] using identity
 
 theorem candidate_unique (affine : step binder source = some stride)
     (matched : candidate binder source requested chosen = true)
     (vars : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) (i : Nat)
-    (written : source.eval (Symbolic.Env.update vars binder i) tables = requested.eval vars tables) :
-    i = chosen.eval vars tables :=
+    (written : source.eval (Symbolic.Env.update vars binder i) tables =
+    requested.eval vars tables) : i = chosen.eval vars tables :=
   injective affine vars tables i _ (written.trans (candidate_sound matched vars tables).symm)
 
 #verify_clean candidate_sound

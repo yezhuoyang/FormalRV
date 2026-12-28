@@ -3,11 +3,11 @@ import FormalRV.Compile.Lowering.Walk.Source.SourceCounterContext
 /-!
 # Source expansion under an irrelevant administrative counter
 
-This module proves that source expansion is unchanged by an irrelevant administrative counter: the relation
-`Relates` on expanded actions is kept by `sequence` and `body`. Leaf agreement is restricted to the names that
-the leaf reads; guards retain their exact evaluated record address. The empty-gadget endpoint `emptyGadgets`
-covers any source fuel and preserves unresolved-call errors, and `hidden` applies it to a context with the
-counter added.
+This module proves that source expansion is unchanged by an irrelevant administrative counter: the
+relation `Relates` on expanded actions is kept by `sequence` and `body`. Leaf agreement is
+restricted to the names that the leaf reads; guards retain their exact evaluated record address. The
+empty-gadget endpoint `emptyGadgets` covers any source fuel and preserves unresolved-call errors,
+and `hidden` applies it to a context with the counter added.
 -/
 
 namespace FormalRV.Compile.SourceCounterExpansion

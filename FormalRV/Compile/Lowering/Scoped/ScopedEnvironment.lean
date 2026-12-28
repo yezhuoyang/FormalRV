@@ -4,11 +4,12 @@ import FormalRV.Compile.Lowering.Walk.EnvironmentTransport
 /-!
 # Extensional environment transport for scoped lowering
 
-This module proves that extensional environment transport preserves scoped origins, retained record families,
-allocation ledgers and the local conditions used by the common compiler: `Equivalent.family_context`,
-`Equivalent.families`, `Equivalent.scoped`, `Equivalent.scoped_sparse`, `Equivalent.scoped_resources`,
-`Equivalent.allocated`, `Equivalent.imports`, `Equivalent.ground_target`, `Equivalent.scoped_leaf`,
-`Equivalent.scoped_sequence` and `Equivalent.scoped_conditions`.
+This module proves that extensional environment transport preserves scoped origins, retained record
+families, allocation ledgers and the local conditions used by the common compiler:
+`Equivalent.family_context`, `Equivalent.families`, `Equivalent.scoped`, `Equivalent.scoped_sparse`,
+`Equivalent.scoped_resources`, `Equivalent.allocated`, `Equivalent.imports`,
+`Equivalent.ground_target`, `Equivalent.scoped_leaf`, `Equivalent.scoped_sequence` and
+`Equivalent.scoped_conditions`.
 -/
 
 namespace FormalRV.Compile.EnvironmentTransport
@@ -31,37 +32,37 @@ theorem Equivalent.scoped (h : Equivalent a b)
     ScopedCursorContext.Invariant cfg offset above b ctx state cursor := by
   refine ⟨⟨valid.scope.scalars.trans h.scalars, valid.scope.arrays.trans h.arrays, ?_,
     h.ports.mp valid.scope.ports⟩, h.families.mp valid.records, ?_, valid.family, valid.data⟩
-  · simpa only [h.eval] using! valid.scope.placement
-  · simpa only [h.eval] using! valid.reserved
+  · simpa only [h.eval] using valid.scope.placement
+  · simpa only [h.eval] using valid.reserved
 
 theorem Equivalent.scoped_sparse (h : Equivalent a b)
     (valid : ScopedSparseReplay.Invariant cfg offset above a ctx state cursor) :
     ScopedSparseReplay.Invariant cfg offset above b ctx state cursor := by
-  refine ⟨by simpa only [ScopedSparseReplay.boundary, h.eval] using! valid.bound, ?_⟩
+  refine ⟨by simpa only [ScopedSparseReplay.boundary, h.eval] using valid.bound, ?_⟩
   simpa only [ScopedSparseReplay.staticCursor, ScopedSparseReplay.boundary, h.eval]
-    using! h.scoped valid.exact
+    using h.scoped valid.exact
 
 theorem Equivalent.scoped_resources (h : Equivalent a b)
     (valid : ScopedResourceContext.Invariant cfg a offset state cursor) :
     ScopedResourceContext.Invariant cfg b offset state cursor := by
   refine ⟨?_, ?_, ?_, ?_, valid.names⟩
-  · simpa only [ScopedResourceWindows.bases, h.eval] using! valid.recordCeiling
-  · simpa only [ScopedResourceWindows.bases, h.eval, h.physical] using! valid.physicalFloor
-  · simpa only [ScopedResourceWindows.bases, h.eval, h.record] using! valid.recordFloor
-  · simpa only [ScopedResourceWindows.bases, h.eval, h.syndrome] using! valid.syndromeFloor
+  · simpa only [ScopedResourceWindows.bases, h.eval] using valid.recordCeiling
+  · simpa only [ScopedResourceWindows.bases, h.eval, h.physical] using valid.physicalFloor
+  · simpa only [ScopedResourceWindows.bases, h.eval, h.record] using valid.recordFloor
+  · simpa only [ScopedResourceWindows.bases, h.eval, h.syndrome] using valid.syndromeFloor
 
 theorem Equivalent.allocated (h : Equivalent a b)
     (valid : ScopedAllocationContext.Allocated a above depth state) :
     ScopedAllocationContext.Allocated b above depth state := by
   refine ⟨?_, ?_, ?_⟩
-  · simpa only [OriginAllocationLedger.Covers, h.eval] using! valid.covered
-  · simpa only [OriginAllocationLedger.Separated, h.band] using! valid.separated
-  · simpa only [h.eval] using! valid.room
+  · simpa only [OriginAllocationLedger.Covers, h.eval] using valid.covered
+  · simpa only [OriginAllocationLedger.Separated, h.band] using valid.separated
+  · simpa only [h.eval] using valid.room
 
 theorem Equivalent.imports (h : Equivalent a b)
     (valid : OriginAllocationLedger.Imports a above base ledger) :
     OriginAllocationLedger.Imports b above base ledger := by
-  simpa only [OriginAllocationLedger.Imports, h.eval] using! valid
+  simpa only [OriginAllocationLedger.Imports, h.eval] using valid
 
 theorem Equivalent.ground_target (h : Equivalent a b) (target) :
     TranslationValidation.groundTarget a target = TranslationValidation.groundTarget b target := by

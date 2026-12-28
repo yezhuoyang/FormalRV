@@ -3,15 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Statements.Hoa
 /-!
 # Fourth-loop step suffix and uncopy on a retained marginal
 
-This module carries the fourth-loop step's suffix (products, vents, releases) and the uncopy on a retained
-pair-sum marginal, through their parsed rows. `suffixCells` are the cells that must be clean before the
-suffix, `suffix_stage` keeps each pair's labels and multiplies by the recorded vent phases, and `uncopy_stage`
-is the uncopy through the parsed cascade row.
+This module carries the fourth-loop step's suffix (products, vents, releases) and the uncopy on a
+retained pair-sum marginal, through their parsed rows. `suffixCells` are the cells that must be
+clean before the suffix, `suffix_stage` keeps each pair's labels and multiplies by the recorded vent
+phases, and `uncopy_stage` is the uncopy through the parsed cascade row.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -96,7 +94,7 @@ theorem productsLabel_band (v : String → Nat) (h : Layout v) (f : Nat → Bool
       intro j hj
       rw [ppAct_off (half v) (v "addrBase") (v "ppBase") hh hsL _ _
         (by rintro ⟨t, ht, he⟩; omega)]
-      simpa only [Nat.add_assoc] using! hz (2 ^ half v + j) (by omega)
+      simpa only [Nat.add_assoc] using hz (2 ^ half v + j) (by omega)
     have haddr : ∀ t < rest v, ppAct (half v) (v "addrBase") (v "ppBase") f
         (v "addrBase" + half v + t) =
           (bitWord (fun t ↦ f (v "addrBase" + half v + t)) (rest v)).testBit t := by

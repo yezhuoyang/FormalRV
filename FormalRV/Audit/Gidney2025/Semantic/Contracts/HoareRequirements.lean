@@ -6,12 +6,12 @@ import FormalRV.QParamSpec.Basis.Rail
 # Actual specification boundaries in the Gidney2025 chain
 
 These statements read the source directly. The Fourier measurement has a coherent measurement-basis
-input, a gradient/data postcondition, and a deterministic record clause. The reduction step now explicitly initializes its two work
-rails. Fresh record initialization remains an additional state obligation for the loop rule.
+input, a gradient/data postcondition, and a deterministic record clause. The reduction step now
+explicitly initializes its two work rails. Fresh record initialization remains an additional state
+obligation for the loop rule.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.HoareRequirements
 

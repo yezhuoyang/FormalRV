@@ -4,13 +4,13 @@ import FormalRV.Compile.Artifact.ArtifactSurface
 /-!
 # Physical allocations as bounded source capabilities
 
-This module treats a physical allocation as a bounded source capability: a live physical address alone
-cannot justify translating a use of a different QEC band. `permits` (sound by `permits_sound`) checks
-that a requested band is a prefix of an allocation with the same source base and a proved bounded
-`width`, using the comparisons `countFits` and `normalizedFits`. These rules check each local band once
-and reuse the resulting containment for every operand (`keys_contained`, `excludes_other`,
-`spill_refused`, `resolve_sound`), independently of clocks and machine limits. The small comparison is
-deliberately incomplete: unproved symbolic inequalities are refused.
+This module treats a physical allocation as a bounded source capability: a live physical address
+alone cannot justify translating a use of a different QEC band. `permits` (sound by `permits_sound`)
+checks that a requested band is a prefix of an allocation with the same source base and a proved
+bounded `width`, using the comparisons `countFits` and `normalizedFits`. These rules check each
+local band once and reuse the resulting containment for every operand (`keys_contained`,
+`excludes_other`, `spill_refused`, `resolve_sound`), independently of clocks and machine limits. The
+small comparison is deliberately incomplete: unproved symbolic inequalities are refused.
 -/
 
 namespace FormalRV.Compile.AllocationExtent
@@ -46,7 +46,7 @@ def normalizedFits (used available : IdxExpr) : Bool :=
 
 theorem normalizedFits_sound (used available : IdxExpr) (env : String → Nat)
     (accepted : normalizedFits used available = true) : used.eval env ≤ available.eval env := by
-  simpa only [normalizedCount_eval] using! countFits_sound _ _ env accepted
+  simpa only [normalizedCount_eval] using countFits_sound _ _ env accepted
 
 /-- Full half-open extent, with the repository's proved arithmetic normalization. -/
 def width (band : Band) : IdxExpr := ArtifactSurface.foldIndex (.sub band.hi band.lo)
@@ -66,7 +66,7 @@ theorem permits_sound (allocation requested : Band) (env : String → Nat)
         allocation.hi.eval env - allocation.lo.eval env := by
   simp only [permits, Bool.and_eq_true, decide_eq_true_eq] at accepted
   refine ⟨congrArg (fun index ↦ index.eval env) accepted.1, ?_⟩
-  simpa only [width_eval] using! normalizedFits_sound _ _ env accepted.2
+  simpa only [width_eval] using normalizedFits_sound _ _ env accepted.2
 
 /-- Every emitted operand belongs to the very allocation used to resolve its source band. -/
 theorem keys_contained (allocation requested : Band) (base : IdxExpr) (env : String → Nat)

@@ -8,13 +8,13 @@ import FormalRV.Verifier.ProofGate
 /-!
 # The unitary extractor and one-call entry points for `Circ`
 
-This module puts the extractor `comUnitary` from `BaseCom` to `BaseUCom` on the canonical path, with its
-structural rules (`comUnitary_useq`, `comUnitary_of_measFreeB`) and adequacy on pure states
+This module puts the extractor `comUnitary` from `BaseCom` to `BaseUCom` on the canonical path, with
+its structural rules (`comUnitary_useq`, `comUnitary_of_measFreeB`) and adequacy on pure states
 (`c_eval_pure_of_comUnitary`). It defines the one-call entry point `circUnitary?`, which elaborates,
-lowers and extracts, proved sound by `circUnitary?_sound`, and the source-level fragment `unitaryFrag`,
-which guarantees extraction (`circUnitary?_isSome_of_source`). For resources it defines `circCostSym?`
-and `circCost?`, with `circCostSym?_sound`, and it records the negative controls, such as
-`circUnitary?_measure_eq_none`.
+lowers and extracts, proved sound by `circUnitary?_sound`, and the source-level fragment
+`unitaryFrag`, which guarantees extraction (`circUnitary?_isSome_of_source`). For resources it
+defines `circCostSym?` and `circCost?`, with `circCostSym?_sound`, and it records the negative
+controls, such as `circUnitary?_measure_eq_none`.
 
 ## One extractor, not two
 
@@ -47,8 +47,8 @@ unitary, §5 resource entry point, §6 non-vacuity and negative controls, §7 wh
 closed.
 -/
 
--- Same hygiene as `FormalRV/QParam/Elab.lean`: an auto-bound implicit in a theorem statement is a vacuity
--- hazard (a mistyped identifier silently becomes a fresh universal variable).
+-- Same hygiene as `FormalRV/QParam/Elab.lean`: an auto-bound implicit in a theorem statement is a
+-- vacuity hazard (a mistyped identifier silently becomes a fresh universal variable).
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -190,8 +190,8 @@ program is the unitary acting on the ket — at ∀ vector, not just at basis st
 in it mentions a density operator, so a Layer-2 fact proved about `uc_eval u` transfers verbatim.
 
 Reuse: this is `c_eval_of_comUnitary` (the superoperator form, already proved in
-`c_eval_of_comUnitary` in `FormalRV/Shor/ProgramAdapters/SignedCircBridge.lean` by induction) composed with the conjugation step of
-`CircTwoRailBridge.c_eval_embedU_pureOf`. No new induction. -/
+`c_eval_of_comUnitary` in `FormalRV/Shor/ProgramAdapters/SignedCircBridge.lean` by induction)
+composed with the conjugation step of `CircTwoRailBridge.c_eval_embedU_pureOf`. No new induction. -/
 theorem c_eval_pure_of_comUnitary {dim : Nat} (hd : 0 < dim) (C : BaseCom dim) (u : BaseUCom dim)
     (h : comUnitary C = some u) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
     c_eval C (v * vᴴ) = (uc_eval u * v) * (uc_eval u * v)ᴴ := by
@@ -413,9 +413,9 @@ theorem measFreeB_control? {dim : Nat} (c : Nat) :
   | meas n a b _ _ => intro C' h; exact absurd h (by simp)
 
 /-- **A lowered `ctrl` is measurement-free, whatever its body is** — the controlled-phase arm
-emits a literal `Com.embedU` (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), and the general arm emits the
-image of `Com.control?`, which never contains a `Com.meas` (`measFreeB_control?` above; the
-arm refuses a measured body rather than controlling it).
+emits a literal `Com.embedU` (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), and
+the general arm emits the image of `Com.control?`, which never contains a `Com.meas`
+(`measFreeB_control?` above; the arm refuses a measured body rather than controlling it).
 
 The proof is one uniform script under `cases b`: unfold the arm, split every `match` the arm
 contains, and every leaf is a literal `Com.embedU`, a `Com.control?` success (closed by
@@ -424,7 +424,7 @@ private theorem measFreeB_ctrl {dim : Nat} (aenv : ArrEnv) (q : GExpr) (b : Circ
     (env : VarEnv) (off : Nat) (C : BaseCom dim)
     (hC : (Circ.ctrl q b).toBaseCom aenv dim env off = some C) : measFreeB C = true := by
   cases b <;>
-    (try simp only [Circ.toBaseCom] at hC) <;>
+    (simp only [Circ.toBaseCom] at hC) <;>
     (repeat' split at hC) <;>
     first
       | (rw [← Option.some.inj hC]; rfl)
@@ -623,7 +623,8 @@ theorem unitaryFrag_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
   | measure _ _ => intro _ _ _ h; exact absurd h (by simp [unitaryFrag])
   | cif _ _ _ => intro _ _ _ h; exact absurd h (by simp [unitaryFrag])
   | cifPar _ _ _ _ _ _ => intro _ _ _ h; exact absurd h (by simp [unitaryFrag])
-  -- `place` refuses `prim` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so there is no result to constrain.
+  -- `place` refuses `prim` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so there is no result
+  -- to constrain.
   | prim _ _ => intro _ _ hp _; exact absurd hp (by simp [Circ.place])
   | call n args p =>
       intro m b' hp _
@@ -632,7 +633,7 @@ theorem unitaryFrag_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
       | some p' => rw [Circ.place, hc] at hp; cases Option.some.inj hp; rfl
   | ctrl c bd ih =>
       intro m b' hp hu
-      have hu' : unitaryFrag bd = true := by simpa [unitaryFrag] using! hu
+      have hu' : unitaryFrag bd = true := by simpa [unitaryFrag] using hu
       cases h1 : m.apply c with
       | none => simp [Circ.place, h1] at hp
       | some c' =>
@@ -641,14 +642,14 @@ theorem unitaryFrag_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
           | some bd' =>
               simp only [Circ.place, h1, hb, Option.some.injEq] at hp
               subst hp
-              simpa [unitaryFrag] using! ih m bd' hb hu'
+              simpa [unitaryFrag] using ih m bd' hb hu'
   | embed o bd ih =>
       intro m b' hp hu
       cases hc : m.comp (MapExpr.shift o) with
       | none => rw [Circ.place, hc] at hp; exact absurd hp (by simp)
       | some m' =>
           rw [Circ.place, hc] at hp
-          exact ih m' _ hp (by simpa [unitaryFrag] using! hu)
+          exact ih m' _ hp (by simpa [unitaryFrag] using hu)
   | ite p a c iha ihc =>
       intro m b' hp hu
       have hu' := Bool.and_eq_true_iff.mp hu
@@ -680,7 +681,7 @@ theorem unitaryFrag_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
       | some bd' =>
           rw [Circ.place, hb] at hp
           cases Option.some.inj hp
-          exact ih m bd' hb (by simpa [unitaryFrag] using! hu)
+          exact ih m bd' hb (by simpa [unitaryFrag] using hu)
   | forRangeH v lo hi bd ih =>
       intro m b' hp hu
       cases hb : Circ.place m bd with
@@ -688,7 +689,7 @@ theorem unitaryFrag_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
       | some bd' =>
           rw [Circ.place, hb] at hp
           cases Option.some.inj hp
-          exact ih m bd' hb (by simpa [unitaryFrag] using! hu)
+          exact ih m bd' hb (by simpa [unitaryFrag] using hu)
   | forRangeDown v hi bd ih =>
       intro m b' hp hu
       cases hb : Circ.place m bd with
@@ -696,7 +697,7 @@ theorem unitaryFrag_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
       | some bd' =>
           rw [Circ.place, hb] at hp
           cases Option.some.inj hp
-          exact ih m bd' hb (by simpa [unitaryFrag] using! hu)
+          exact ih m bd' hb (by simpa [unitaryFrag] using hu)
 
 /-- **Elaboration preserves the unitary fragment.** If the source has no `.measure` and no
 `.cif`, and no gadget in the environment does either, then neither does the elaborate — at ∀ fuel,
@@ -736,21 +737,22 @@ theorem unitaryFrag_elabAt (genv : GadgetEnv) (aenv : ArrEnv)
                       (args.map (fun e => GExpr.lit (e.eval env aenv))))) = true := by
                   rw [unitaryFrag_substE]; exact hgenv d (List.mem_of_find?_eq_some hfind)
                 by_cases hm : m.isId = true
-                · simpa [hm] using! hbody
+                · simpa [hm] using hbody
                 · simp only [hm, Bool.false_eq_true, ite_false]
                   cases hpl : Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip
                       (args.map (fun e => GExpr.lit (e.eval env aenv))))) with
                   | none => rfl
-                  | some b' => simpa using! unitaryFrag_place _ (m.freeze env aenv) b' hpl hbody
+                  | some b' => simpa using unitaryFrag_place _ (m.freeze env aenv) b' hpl hbody
           cases hfind : genv.find n with
           | none =>
-              rw [elab_call_unknown genv aenv f env (by simpa [hrv] using! hfind) args m]; rfl
+              rw [elab_call_unknown genv aenv f env (by simpa [hrv] using hfind) args m]; rfl
           | some d =>
               -- The placement splits this arm.  At the identity the callee body is inlined as
               -- written; at a real map the placed body is (`unitaryFrag_place`); and when `place`
-              -- refuses, `Circ.instantiate` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean` hands back the un-inlined call, which is in the
-              -- fragment because `unitaryFrag`'s catch-all says a `call` is.
-              rw [elab_call genv aenv f env hfind args m (hr := by simpa using! hrv)]
+              -- refuses, `Circ.instantiate` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean`
+              -- hands back the un-inlined call, which is in the fragment because `unitaryFrag`'s
+              -- catch-all says a `call` is.
+              rw [elab_call genv aenv f env hfind args m (hr := by simpa using hrv)]
               refine ihf env _ ?_
               have hbody : unitaryFrag
                   (d.body.substE (d.params.zip
@@ -758,13 +760,13 @@ theorem unitaryFrag_elabAt (genv : GadgetEnv) (aenv : ArrEnv)
                 rw [unitaryFrag_substE]
                 exact hgenv d (List.mem_of_find?_eq_some hfind)
               by_cases hm : m.isId = true
-              · simpa [hm] using! hbody
+              · simpa [hm] using hbody
               · simp only [hm, Bool.false_eq_true, ite_false]
                 cases hpl : Circ.place (m.freeze env aenv)
                     (d.body.substE (d.params.zip
                       (args.map (fun e => GExpr.lit (e.eval env aenv))))) with
                 | none => rfl
-                | some b' => simpa using! unitaryFrag_place _ (m.freeze env aenv) b' hpl hbody
+                | some b' => simpa using unitaryFrag_place _ (m.freeze env aenv) b' hpl hbody
       | ctrl q b => rw [elab_ctrl]; exact ihf env b h
       | embed o b => rw [elab_embed]; exact ihf env b h
       | ite p a b =>
@@ -887,11 +889,12 @@ theorem circUnitary?_cif_eq_none {dim : Nat} (c : GExpr) (env : VarEnv) (off : N
 
 /-- **The costing predicate, restated verbatim as a control — do not use it for anything.**
 
-This is `FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Cost.measFree` (`FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComMeasFragment.lean`) copied
-arm for arm. It is not imported (that module is in the GE2021 adapter column and this one is not
-allowed to depend on it), and it exists here for exactly one purpose: to make
-`unitaryFrag_stricter_than_cost_measFree` a theorem about the actual recursion rather than a
-remark. The difference from `unitaryFrag` is the single arm `| .cif _ b => …`, marked below. -/
+This is `FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Cost.measFree`
+(`FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComMeasFragment.lean`) copied arm for arm.
+It is not imported (that module is in the GE2021 adapter column and this one is not allowed to
+depend on it), and it exists here for exactly one purpose: to make
+`unitaryFrag_stricter_than_cost_measFree` a theorem about the actual recursion rather than a remark.
+The difference from `unitaryFrag` is the single arm `| .cif _ b => …`, marked below. -/
 def cifBlindMeasFree : Circ → Bool
   | .measure _ _ => false
   | .cif _ b => cifBlindMeasFree b            -- ← the differing arm: recurses through a `cif`

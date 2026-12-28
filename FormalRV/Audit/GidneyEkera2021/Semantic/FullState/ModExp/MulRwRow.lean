@@ -6,16 +6,16 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MulRwRow
 /-!
 # The parsed row of `gMultiplicationRwLoaded` with runways
 
-This module parses the runway multiplication (`rwMul`) and states its row: it pins the runway defines
-`rwMulP` and `rwMulW` (`new_rwMulP_lookup`, `new_rwMulW_lookup`), defines the row's words (`rmPreE`,
-`rmQE`) and proves its binders, assumes and ensures (`rm_binders`, `rm_assumes`, `rm_ensures`).
+This module parses the runway multiplication (`rwMul`) and states its row: it pins the runway
+defines `rwMulP` and `rwMulW` (`new_rwMulP_lookup`, `new_rwMulW_lookup`), defines the row's words
+(`rmPreE`, `rmQE`) and proves its binders, assumes and ensures (`rm_binders`, `rm_assumes`,
+`rm_ensures`).
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MulRwRow`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gMultiplicationRwLoaded` with runways: the parsed row and its words' values -/
 
@@ -70,7 +70,7 @@ theorem rwPassApp_value (F Fq : Nat) (cc : Ctx) (X Y : SExpr)
   have v := fun (s : String) (n : Nat) (h : cc.lookupVar s = (n : ℂ)) ↦
     valN_var newDefs (F + 3 * ((bits + G - 1) / G - 1) + 9) cc s n h
   exact rwPass_value F cc _ bits G L wE wM x y e m pass nW tSize T harrT hb hg hGL (by
-    simp only [rwPassApp, List.map_cons, List.map_nil, v _ _ hB, v _ _ hG, v _ _ hL, v _ _ hwE,
+    simp only [List.map_cons, List.map_nil, v _ _ hB, v _ _ hG, v _ _ hL, v _ _ hwE,
       v _ _ hwM, v _ _ he, v _ _ hm, v _ _ hn, v _ _ ht, hX, hY, evalF_lit_any])
 
 /-- `rwMulP` and `rwMulW` -/

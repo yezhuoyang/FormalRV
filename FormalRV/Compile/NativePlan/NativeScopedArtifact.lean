@@ -5,13 +5,13 @@ import FormalRV.Compile.Source.SourceNormalization
 /-!
 # Source-scope pass before the native passes
 
-This module runs the checked source-scope pass followed by the existing native lowering passes: `CheckedData`
-adds a source scope check to the parsed source, printed target and native plan checks, with the instances
-`DataCertificate` (formal renaming) and `NormalizedDataCertificate` (normalization), and `CheckedArtifact` and
-`certifyArtifact` add the `NativeResourceAudit` allocation certificate. Original source parsing and emitted
-target text remain mandatory, and resource checks use the same normalized source and target objects as the
-native passes. This keeps the exact-source certificate API and makes the additional pass explicit for inputs
-that need it.
+This module runs the checked source-scope pass followed by the existing native lowering passes:
+`CheckedData` adds a source scope check to the parsed source, printed target and native plan checks,
+with the instances `DataCertificate` (formal renaming) and `NormalizedDataCertificate`
+(normalization), and `CheckedArtifact` and `certifyArtifact` add the `NativeResourceAudit`
+allocation certificate. Original source parsing and emitted target text remain mandatory, and
+resource checks use the same normalized source and target objects as the native passes. This keeps
+the exact-source certificate API and makes the additional pass explicit for inputs that need it.
 -/
 
 namespace FormalRV.Compile.NativeScopedArtifact

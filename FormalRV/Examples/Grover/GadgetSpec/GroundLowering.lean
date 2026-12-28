@@ -3,11 +3,11 @@ import FormalRV.Examples.Grover.GadgetSpec.SpecFields
 /-!
 # Grover spec: groundness and lowering
 
-This part proves, at abstract `n`, `k`, `s`, `anc` and `rec`, that every Grover gadget elaborates to a
-ground term (`andChain_elab_isGround` through `groverProg_elab_isGround`), and then that every
+This part proves, at abstract `n`, `k`, `s`, `anc` and `rec`, that every Grover gadget elaborates to
+a ground term (`andChain_elab_isGround` through `groverProg_elab_isGround`), and then that every
 component lowers to a `BaseCom` that does something: `revOK` and `andChain_uncompute_lowers` cover
-the reversed AND chain, `mcz_lowers`, `groverOracle_lowers` and `groverDiffusion_lowers` the gadgets,
-and `grover_W_holds` discharges `grover_W`.
+the reversed AND chain, `mcz_lowers`, `groverOracle_lowers` and `groverDiffusion_lowers` the
+gadgets, and `grover_W_holds` discharges `grover_W`.
 -/
 
 open FormalRV.QParamSpec
@@ -139,7 +139,8 @@ theorem mcz_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GE
   · rw [ite_eq_left hb]
     show FormalRV.QParam.isGround
       (elabAt groverGenv aenv (f + 5 + 1 + 1) env
-        (Circ.call "andChain" [_, _] MapExpr.idM ⨾ _ ⨾ Circ.callRev "andChain" [_, _] MapExpr.idM)) = true
+        (Circ.call "andChain" [_, _] MapExpr.idM ⨾ _ ⨾ Circ.callRev "andChain" [_, _]
+        MapExpr.idM)) = true
     rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
     simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
     refine ⟨andChain_elab_isGround aenv env (f + 1) _ _, ?_, ?_⟩
@@ -235,7 +236,8 @@ theorem groverOracle_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat)
 
 theorem groverDiffusion_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
     FormalRV.QParam.isGround
-      (elabAt groverGenv aenv (f + 13) env FormalRV.QParamSpec.Programs.groverDiffusion) = true := by
+      (elabAt groverGenv aenv (f + 13) env FormalRV.QParamSpec.Programs.groverDiffusion) =
+      true := by
   show FormalRV.QParam.isGround
     (elabAt groverGenv aenv (f + 9 + 1 + 1 + 1 + 1) env
       (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
@@ -292,9 +294,10 @@ theorem groverProg_elab_isGround (env : VarEnv) (f : Nat) :
 
 /-- **`ctrlFree` admits the controlled phase.**
 
-    `Circ.toBaseCom` has a dedicated arm for `.ctrl q (.Rz t k)` (`FormalRV/Shor/Program/GateLangLower.lean`, the
-    ABC-decomposed `CRz`) which emits a single `Com.embedU` and never consults `Com.control?`, so
-    it can never refuse — ∀ `q`, ∀ `t`, ∀ `k`, ∀ `dim`, ∀ `env`, ∀ `off`.
+    `Circ.toBaseCom` has a dedicated arm for `.ctrl q (.Rz t k)`
+    (`FormalRV/Shor/Program/GateLangLower.lean`, the ABC-decomposed `CRz`) which emits a single
+    `Com.embedU` and never consults `Com.control?`, so it can never refuse — ∀ `q`, ∀ `t`, ∀ `k`, ∀
+    `dim`, ∀ `env`, ∀ `off`.
 
     This is exactly `mcz`'s shape (`Circ.Z q = Rz q 0`, so `ctrl c (Z t)` is a controlled phase).
     `ctrlFree`'s first arm (`LoweringDomain.lean`) admits it, so the guard does not keep §2 Grover
@@ -518,7 +521,8 @@ theorem mcz_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f off : Nat)
   by_cases hb : (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true
   · rw [ite_eq_left hb]
     show ((elabAt groverGenv aenv (f + 5 + 1 + 1) env
-      (Circ.call "andChain" [_, _] MapExpr.idM ⨾ _ ⨾ Circ.callRev "andChain" [_, _] MapExpr.idM)).toBaseCom aenv dim envL off).isSome = true
+      (Circ.call "andChain" [_, _] MapExpr.idM ⨾ _ ⨾ Circ.callRev "andChain" [_, _]
+      MapExpr.idM)).toBaseCom aenv dim envL off).isSome = true
     rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
     refine FormalRV.QParamSpec.lower_seq aenv (andChain_lowers aenv env envL (f + 1) off _ _)
       (FormalRV.QParamSpec.lower_seq aenv ?_ ?_)
@@ -564,7 +568,8 @@ theorem groverOracle_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f o
 
 theorem groverDiffusion_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f off : Nat) :
     ((elabAt groverGenv aenv (f + 13) env
-        FormalRV.QParamSpec.Programs.groverDiffusion).toBaseCom aenv dim envL off).isSome = true := by
+        FormalRV.QParamSpec.Programs.groverDiffusion).toBaseCom aenv dim envL off).isSome =
+        true := by
   show ((elabAt groverGenv aenv (f + 9 + 1 + 1 + 1 + 1) env
     (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
       ⨾ Circ.forRange "i" (.lit 0) (.var "n") (Circ.X (.var "i"))
@@ -609,8 +614,8 @@ theorem hBand_lowers_eq {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (g off : Nat)
   exact lower_unrollAsc_eq (fun k => by rw [FormalRV.QParam.elab_H]; rfl) _
 
 /-- **Discharged — `grover_W`.**  ∀ `dim`, ∀ `env`, at every `W`-admitted point: the
-    elaboration of `FormalRV.QParamSpec.Programs.grover` lowers into the canonical IR, the lowering does at
-    least one operation, and `loopsRun` accepts it.
+    elaboration of `FormalRV.QParamSpec.Programs.grover` lowers into the canonical IR, the lowering
+    does at least one operation, and `loopsRun` accepts it.
 
     `0 < comOps` is where `W`'s `2 ≤ n` earns its keep on this line: every band of Grover is
     indexed by `n` or `k`, so unlike §1 DJ there is no unconditional leaf to appeal to.  The first

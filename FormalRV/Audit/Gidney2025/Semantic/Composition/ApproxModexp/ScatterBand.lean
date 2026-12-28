@@ -7,11 +7,11 @@ import FormalRV.QParamSpec.Hoare.Parsed
 /-!
 # Parsed `scatterBand` gadget and its lowering
 
-This module binds the mask gadget `scatterBand` to the program (`gScatterReq`), names its strided band
-`sbBand` as parsed, and proves `scatterBand_lower`: the parsed call lowers to the band of Hadamards
-`hBandComW` on the wires `accBase + 1 + 3*i`. The parsed row is the spectator-framed coherent family
-(`∀α`, `sb_binders`); the row itself is proved in `ScatterBandFramed.block`, which shares this band and
-lowering.
+This module binds the mask gadget `scatterBand` to the program (`gScatterReq`), names its strided
+band `sbBand` as parsed, and proves `scatterBand_lower`: the parsed call lowers to the band of
+Hadamards `hBandComW` on the wires `accBase + 1 + 3*i`. The parsed row is the spectator-framed
+coherent family (`∀α`, `sb_binders`); the row itself is proved in `ScatterBandFramed.block`, which
+shares this band and lowering.
 
 ## The parsed gadget
 
@@ -23,13 +23,13 @@ lowering.
 
 `Gidney2025.prog` lays every register out at stride three, so no band in this lane is contiguous.
 `QParam.Ex1_HBandWires` proves the band's linear algebra over an arbitrary distinct-wire family,
-`Ex1_ParallelH` derives the contiguous case from it, and `BasisRail` §14d′ is the strided driver; this
-module instantiates it with a lowering.
+`Ex1_ParallelH` derives the contiguous case from it, and `BasisRail` §14d′ is the strided driver;
+this module instantiates it with a lowering.
 
 ## Free names
 
-The gadget takes no parameters: `accBase` and `maskBits` are free in its body and come from the caller's
-environment, so the lowering is stated at an explicit `env` that binds them.
+The gadget takes no parameters: `accBase` and `maskBits` are free in its body and come from the
+caller's environment, so the lowering is stated at an explicit `env` that binds them.
 -/
 
 set_option autoImplicit false

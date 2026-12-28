@@ -12,7 +12,6 @@ auto-corrected Toffoli form (`compileKW false .autoOpen`).
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Zhou2025.Compilation.GadgetRows
 
@@ -66,7 +65,8 @@ theorem zhou2025_gadget_rows
   have hlib : LibCompiledW false .autoOpen zhSourceGadgets L :=
     libCompiledW_raw false .autoOpen zhSourceGadgets L hL
       (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
-  have hK : LibKP zhSourceGadgets (SynthOK D ae) D ae (Admission.ZK Q D) := Admission.libKP Q D ae hQD
+  have hK : LibKP zhSourceGadgets (SynthOK D ae) D ae (Admission.ZK Q D) :=
+    Admission.libKP Q D ae hQD
   rw [zh_defs] at hbud ⊢
   have H := lib_row_located_with false .autoOpen (gadgetsOK_of_b source_gadgets_ok) hlib hLp
     zh_transport zh_facts hK hd hD hA hR hM hpre hsrc hdata hc hwL hwT Tg hTg hfuel hbud

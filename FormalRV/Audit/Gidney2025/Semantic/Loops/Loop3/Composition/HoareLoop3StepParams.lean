@@ -3,8 +3,8 @@ import Init
 /-!
 # Formal parameters of the third-loop step
 
-This module defines `params`, the formal parameter names of the third-loop step, shared by its call-site
-proofs.
+This module defines `params`, the formal parameter names of the third-loop step, shared by its
+call-site proofs.
 -/
 
 set_option autoImplicit false

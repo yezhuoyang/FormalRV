@@ -9,8 +9,8 @@ as Lean terms. The bound's meaning is `FormalRV.Resource.Runtime.longestPath`: t
 the stage's dependency graph at the assumed point, every primitive priced by the services, is at
 most the bound. Whether the complete stage satisfies it is checked by the checker of record on a
 certificate of the exact stage (`export_hierarchy --hrs check`, report in
-`Resource/Reports/HierarchicalRuntime/`), not by the kernel. This module pins the assumptions and the
-exact arithmetic of the rows that are established.
+`Resource/Reports/HierarchicalRuntime/`), not by the kernel. This module pins the assumptions and
+the exact arithmetic of the rows that are established.
 
 All four rows are established. The program, PPM and QEC bounds were checked again on
 4 December 2026 with the planner fixed on 17 November 2026 (a cut of a stage into units could drop a
@@ -59,14 +59,15 @@ theorem qec_assumptions :
 
 /-- The written bounds, exactly (ns): the full program's longest path at the assumed point, the
 ceiling of 1,189,510,062,156,000/7 ns, and the PPM program's and the QEC program's, each checked
-after the planner fix of 17 November 2026 by the checker of record (`Resource/Reports/HierarchicalRuntime/Pinnacle.<stage>.json`);
-1,866,410,344 Toffolis covered, four T states each at the PPM and QEC layers. -/
+after the planner fix of 17 November 2026 by the checker of record
+(`Resource/Reports/HierarchicalRuntime/Pinnacle.<stage>.json`); 1,866,410,344 Toffolis covered, four
+T states each at the PPM and QEC layers. -/
 theorem bounds :
     progBound = 169930008879429 ∧ qppmBound = 2431697345630000 ∧ qecBound = 2530939017844000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
-/-- The System row: the listing's written program deadline on the machine of the seven-audit standard
-(`Resource/Inputs/Standard/Pinnacle.machine`), validated by the VM in strict mode
+/-- The System row: the listing's written program deadline on the machine of the seven-audit
+standard (`Resource/Inputs/Standard/Pinnacle.machine`), validated by the VM in strict mode
 (`Resource/Reports/HierarchicalRuntime/Pinnacle.system.json`), about 3.69 years. -/
 def systemNs : ℚ := 116377453281404243
 

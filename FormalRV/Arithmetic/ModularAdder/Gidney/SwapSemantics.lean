@@ -7,8 +7,8 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline
 # Swap semantics and the in-place Gidney modular multiplier
 
 This module proves the end-to-end correctness of the in-place Gidney modular multiplier.
-`mult_target_swap_on_mult_input_F` shows that the multiplier-target swap exchanges the two registers of
-`mult_input_F` when `multBits ≤ bits + 1` and both values are below `2^multBits`. The headline
+`mult_target_swap_on_mult_input_F` shows that the multiplier-target swap exchanges the two registers
+of `mult_input_F` when `multBits ≤ bits + 1` and both values are below `2^multBits`. The headline
 `modMultInPlace_correct` shows that `modMultInPlace bits N a ainv multBits` maps
 `mult_state_init bits multBits x` to `mult_input_F bits multBits 0 ((a * x) % N)`, so the multiplier
 register holds `a * x mod N` and the adder is zeroed, given `a * ainv % N = 1`, `x < N` and non-zero
@@ -45,7 +45,8 @@ theorem mult_target_swap_on_mult_input_F
   · obtain ⟨j, hj, hq_eq⟩ := h_mult
     rw [hq_eq]
     rw [mult_target_swap_aux_at_mult bits multBits _ j hj h_multBits_le]
-    -- LHS: mult_input_F bits multBits x m (target_idx j) = adder_input_F (bits+1) 0 x (target_idx j)
+    -- LHS: mult_input_F bits multBits x m (target_idx j) = adder_input_F (bits+1) 0 x (target_idx
+    -- j)
     --      = x.testBit j (since (3j+1)%3 = 1, j < bits+1).
     -- RHS: mult_input_F bits multBits m x (adder_n_qubits + j) = Nat.testBit x j.
     have h_target_in_adder : target_idx j < adder_n_qubits (bits + 1) := by

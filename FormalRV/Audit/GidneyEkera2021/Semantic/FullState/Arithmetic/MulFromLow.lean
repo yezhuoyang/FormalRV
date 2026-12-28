@@ -5,17 +5,17 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.MulFromLow
 # Full-state row of `mulFromLowConst` from its callees' rows
 
 This module parses the `mulFromLowConst` gadget of `GE2021.prog` and proves its row from its three
-callees' rows only. With `x = getReg(z, regBase, low)`, the low multiply-accumulate writes `cst*x` into
-the cleared accumulator, the swap exchanges the two registers, and a second multiply-accumulate by
-`-cstInv` clears the accumulator again. The composite is register arithmetic (`mfl_word`,
-`mul_inplace_tail`) plus the modular fact `inv_cancel`; the row is `mfl_parsedCall` and `mfl_rowAction`.
+callees' rows only. With `x = getReg(z, regBase, low)`, the low multiply-accumulate writes `cst*x`
+into the cleared accumulator, the swap exchanges the two registers, and a second multiply-accumulate
+by `-cstInv` clears the accumulator again. The composite is register arithmetic (`mfl_word`,
+`mul_inplace_tail`) plus the modular fact `inv_cancel`; the row is `mfl_parsedCall` and
+`mfl_rowAction`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.MulFromLow`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `mulFromLowConst` from its three callees' rows only
 
@@ -155,12 +155,11 @@ theorem mul_inplace_tail {dim bits low cst cstInv reg acc add : Nat}
     exact setRegN_lt (setRegN_lt (hW1 z hz) (by omega)) (by omega)
   have q12' := q12.congr (out' := fun z ↦ word dim (setRegN (swapRegSN (addConstN bits
       (cst * getRegN z reg low) acc (mulPrepN bits low reg acc add z)) reg 1 acc 1 bits)
-      add (bits + 1) 0)) (fun z _ ↦ by beta_reduce; rw [hclear])
+      add (bits + 1) 0)) (fun z _ ↦ by rw [hclear])
   have q := PairAction.seq (inp₂ := fun w ↦ setRegN w add (bits + 1) 0)
     (fun z ↦ swapRegSN (addConstN bits (cst * getRegN z reg low) acc
       (mulPrepN bits low reg acc add z)) reg 1 acc 1 bits) q12' p3 hW2
   refine q.congr (fun z _ ↦ ?_)
-  beta_reduce
   rw [hclear, mfl_word hra hsep hlow hinv hci]
 
 /-! ### The row -/
@@ -189,7 +188,8 @@ theorem mulPrepBody_value (F : Nat) (c' : Ctx) {bits low reg acc add z : Nat}
   have s2 := setReg_value newDefs new_setReg_lookup (F + 2) c' _ _ _ _ _ acc bits 0 s1
     (v _ _ ha _) (v _ _ hb _) (evalF_lit_any _ _ _ _)
   exact setReg_value newDefs new_setReg_lookup (F + 3) c' _ _ _ _ _ add (bits + 1) 0 s2
-    (v _ _ hd _) (evalF_add_nat _ _ _ _ _ _ _ (v _ _ hb _) (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _)
+    (v _ _ hd _) (evalF_add_nat _ _ _ _ _ _ _ (v _ _ hb _) (evalF_lit_any _ _ _ _))
+    (evalF_lit_any _ _ _ _)
 
 def mflP : SExpr :=
   .app "mulPrepWord" [.var "bits", .var "low", .var "regBase", .var "accBase", .var "addBase",
@@ -344,7 +344,6 @@ theorem mfl_parsedCall (F dim bits low cst cstInv reg acc add : Nat) (c : Ctx)
     have q1 := (p1.precomp (fun z ↦ setRegN (setRegN z reg bits (getRegN z reg low)) acc bits 0)
       hQ).congr (out' := fun z ↦ word dim (addConstN bits (cst * getRegN z reg low) acc
         (mulPrepN bits low reg acc add z))) (fun z _ ↦ by
-          beta_reduce
           rw [getRegN_setRegN_off (show reg + low ≤ acc ∨ acc + bits ≤ reg by omega),
             getRegN_setRegN_prefix G.hlow,
             Nat.mod_eq_of_lt (getRegN_lt z reg low)]

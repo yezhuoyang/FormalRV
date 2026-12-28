@@ -24,8 +24,6 @@ this folder) and the Ekerå–Håstad parameter facts of clauses 32 to 34.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Success
 

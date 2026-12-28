@@ -5,8 +5,8 @@ import FormalRV.QParam.Ex1_HBandWires
 # A diagonal `Rz` layer over a wire family
 
 This module proves that a layer of `Rz` gates over a wire family multiplies each basis state by one
-phase, the product over the wires the assignment sets (`rzCom`, `rzMat_on_basis`, `rzPhase`). Unlike a
-global phase, this factor depends on the basis state. It specializes the phase to a gradient
+phase, the product over the wires the assignment sets (`rzCom`, `rzMat_on_basis`, `rzPhase`). Unlike
+a global phase, this factor depends on the basis state. It specializes the phase to a gradient
 (`gradAngle`, `gradPhase_eq`), as `Gidney2025.prog`'s `gGradientPrep` needs, and gives the lowering
 bridge `toBaseCom_unrollAsc_Rz`.
 -/
@@ -67,7 +67,6 @@ One number per basis state, and it is a product over the wires the assignment se
 noncomputable def rzPhase (wire : Nat → Nat) (θ : Nat → ℝ) (m : Nat) (f : BasisFn) : ℂ :=
   ∏ i ∈ Finset.range m, (if f (wire i) then Complex.exp ((θ i : ℂ) * Complex.I) else 1)
 
-set_option maxHeartbeats 1000000 in
 /-- **The layer is a scalar on every basis state.**  Nothing here needs the wires to be
 Distinct: `Rz` moves no amplitude, so even a repeated wire just multiplies its phase twice — which
 is what the product says. -/
@@ -140,7 +139,6 @@ theorem sum_bits_cast (g k : Nat) (hk : k < 2 ^ g) :
     by_cases hb : Nat.testBit k i <;> simp [hb]
   rw [← hcast, hN]
 
-set_option maxHeartbeats 1000000 in
 /-- **The gradient layer's phase on `|k⟩` is `ω(-k, 2^g)`.** -/
 theorem gradPhase_eq (g k : Nat) (hk : k < 2 ^ g) :
     (∏ i ∈ Finset.range g,

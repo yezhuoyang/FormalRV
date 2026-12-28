@@ -4,16 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesStage
 /-!
 # The prime loop of `abPrimes` as a branch-invariant stage
 
-This module makes the prime loop `abLoopC` a stage of the branch invariant (`ab_p_stage`): the loop's
-member labels are spectator-local on the loop's region (the exponent, dlog, accumulator and workspace
-bands, and every prime's records), so its pair rows `ab_p_pair` move every admitted label of the caller.
-It follows Gidney2025's `PrimesRow/PrimesStage` (`p_stage`); the region `RegU`, the region words
-`wordsQ`, the members `SxQ` and the forgotten records `pR` are Gidney2025's.
+This module makes the prime loop `abLoopC` a stage of the branch invariant (`ab_p_stage`): the
+loop's member labels are spectator-local on the loop's region (the exponent, dlog, accumulator and
+workspace bands, and every prime's records), so its pair rows `ab_p_pair` move every admitted label
+of the caller. It follows Gidney2025's `PrimesRow/PrimesStage` (`p_stage`); the region `RegU`, the
+region words `wordsQ`, the members `SxQ` and the forgotten records `pR` are Gidney2025's.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Primes
 

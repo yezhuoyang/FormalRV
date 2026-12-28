@@ -8,8 +8,8 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroAdderCorrectness
 This module ties the T-count of `cuccaro_n_bit_adder_full` to the circuit that
 `CuccaroAdderCorrectness` verifies. `tcount_cuccaro_n_bit_adder_full` (CuccaroFull) shows the adder
 uses exactly `14 * bits` T gates (one MAJ and one UMA gadget per bit, 7 T each), and
-`cuccaro_adder_verified` shows that the same circuit is well-typed on `2*bits + 1` qubits, satisfies the correctness bundle
-`cuccaro_adder_correct_full`, and has that T-count.
+`cuccaro_adder_verified` shows that the same circuit is well-typed on `2*bits + 1` qubits, satisfies
+the correctness bundle `cuccaro_adder_correct_full`, and has that T-count.
 -/
 
 namespace FormalRV.Arithmetic

@@ -198,7 +198,7 @@ inductive NoisyAs (ns : NoiseRates) (ae : ArrEnv) (dim : Nat) (env : VarEnv) :
 /-! ## Accumulation -/
 
 theorem obs_one : Obs (1 : Square dim) := by
-  refine ⟨by simpa using! Matrix.PosSemidef.zero, ?_⟩
+  refine ⟨by simpa using Matrix.PosSemidef.zero, ?_⟩
   exact Matrix.PosSemidef.one.add Matrix.PosSemidef.one
 
 /-- The two branches of a record read lose no trace. -/
@@ -206,11 +206,11 @@ theorem branch_trace_le (w : Nat) {ρ : Square dim} (hρ : ρ.PosSemidef) :
     (BaseUCom.proj w dim true * ρ * (BaseUCom.proj w dim true)ᴴ).trace.re +
       (BaseUCom.proj w dim false * ρ * (BaseUCom.proj w dim false)ᴴ).trace.re ≤ ρ.trace.re := by
   have h := (chan_branch (dim := dim) w chan_id chan_id).trace_le ρ hρ
-  simpa [Matrix.trace_add] using! h
+  simpa [Matrix.trace_add] using h
 
 theorem branch_psd (w : Nat) (b : Bool) {ρ : Square dim} (hρ : ρ.PosSemidef) :
     (BaseUCom.proj w dim b * ρ * (BaseUCom.proj w dim b)ᴴ).PosSemidef := by
-  simpa using! hρ.conjTranspose_mul_mul_same (BaseUCom.proj w dim b)ᴴ
+  simpa using hρ.conjTranspose_mul_mul_same (BaseUCom.proj w dim b)ᴴ
 
 /-- **Logical errors accumulate by the noise factor.**  A realisation of an allocated ground
 program is a channel within `F − 1` of the ideal one on every observable, `F = noiseFactor`; and
@@ -238,7 +238,7 @@ theorem NoisyAs.close {ns : NoiseRates} (hns : ns.Nonneg) {ae : ArrEnv} {env : V
       rw [hF]
       linarith
     · rw [hF]
-      simpa using! hp ρ hρ O hO
+      simpa using hp ρ hρ O hO
   | @nop cfg s =>
     refine ⟨Com.cskip, AllocatedAs.nop cfg s ae dim env, chan_id, fun ρ _ ↦ ?_, fun ρ _ O _ ↦ ?_⟩
     · simp [noiseFactor, leafRate]

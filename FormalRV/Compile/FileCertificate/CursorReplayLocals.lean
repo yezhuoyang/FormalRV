@@ -4,9 +4,9 @@ import FormalRV.Compile.FileCertificate.CursorReachability
 /-!
 # Quantum local laws from finite checks and reachable cursors
 
-This module generates the quantum local laws (`Law`) of cursor replay from finite source/target checks and
-reachable cursors (`matching`, `matched`, `plan`). No per-leaf quantum model or channel equation is supplied
-by the caller.
+This module generates the quantum local laws (`Law`) of cursor replay from finite source/target
+checks and reachable cursors (`matching`, `matched`, `plan`). No per-leaf quantum model or channel
+equation is supplied by the caller.
 -/
 
 namespace FormalRV.Compile.CursorReplayLocals
@@ -70,7 +70,7 @@ theorem plan (p : DynamicReplay.Plan code decls before source target after)
   | skip _ => trivial
   | @leaf before after source target hm =>
     have hc : DynamicFileStructure.checkAction code width place inventory target = true := by
-      simpa [GuardedTargetExecution.atoms] using! checked
+      simpa [GuardedTargetExecution.atoms] using checked
     induction hm with
     | nil => exact .nil
     | @cons b a bs rest hm ht ih =>
@@ -85,7 +85,7 @@ theorem plan (p : DynamicReplay.Plan code decls before source target after)
     exact ⟨ihl sourceBounds.1 checked.1 ready, ihr sourceBounds.2 checked.2 middle⟩
   | guard inside selector ih =>
     apply ih sourceBounds
-    · simpa [CursorReachability.atoms_spine, GuardedTargetExecution.atoms] using! checked
+    · simpa [CursorReachability.atoms_spine, GuardedTargetExecution.atoms] using checked
     · exact ready
 
 #verify_clean plan

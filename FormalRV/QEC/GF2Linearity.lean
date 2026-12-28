@@ -25,7 +25,8 @@ theorem vec_xor_cons (x y : Bool) (xs ys : BoolVec) :
     lifted by induction.)  Equal-length lists. -/
 theorem count_xor_parity (a c b : BoolVec) (hac : a.length = c.length) (hab : a.length = b.length) :
     ((vec_xor a c).zip b).countP (fun p => p.1 && p.2) % 2
-      = (((a.zip b).countP (fun p => p.1 && p.2)) + ((c.zip b).countP (fun p => p.1 && p.2))) % 2 := by
+      = (((a.zip b).countP (fun p => p.1 && p.2)) + ((c.zip b).countP (fun p => p.1 && p.2))) %
+      2 := by
   induction a generalizing c b with
   | nil =>
       obtain rfl : c = [] := List.length_eq_zero_iff.mp hac.symm
@@ -38,7 +39,8 @@ theorem count_xor_parity (a c b : BoolVec) (hac : a.length = c.length) (hab : a.
         cases b with | nil => simp at hab | cons z zs => exact ⟨z, zs, rfl⟩
       have IH := ih ys zs (by simpa using hac) (by simpa using hab)
       have head : (if ((x != y) && z) = true then (1:Nat) else 0) % 2
-        = ((if (x && z) = true then (1:Nat) else 0) + (if (y && z) = true then (1:Nat) else 0)) % 2 := by
+        = ((if (x && z) = true then (1:Nat) else 0) + (if (y && z) = true then (1:Nat) else 0)) %
+        2 := by
         cases x <;> cases y <;> cases z <;> decide
       rw [vec_xor_cons]
       simp only [List.zip_cons_cons, List.countP_cons]

@@ -15,8 +15,8 @@ a bounded sum):
 * a subtraction `k = a -. b` splits into `a ≥ b + 1 ∧ k = a - b` or `b ≥ a ∧ k = 0`, and `k ≤ a`;
 * a floor quotient `q = n / g` with `g ≥ 1`: `g q ≤ n ≤ g q + g - 1`, `q ≥ 1` when `n ≥ g`, and
   `q₂ - q₁ ≥ 1` when `n₂ - n₁ ≥ g`;
-* a quotient `x / d` by any divisor: `x / d ≤ x`, `d (x / d) ≤ x`, `x / d₁ ≤ x / d₂` when `d₁ ≥ d₂ ≥ 1`, and
-  monotone in `x`;
+* a quotient `x / d` by any divisor: `x / d ≤ x`, `d (x / d) ≤ x`, `x / d₁ ≤ x / d₂` when
+  `d₁ ≥ d₂ ≥ 1`, and monotone in `x`;
 * a power of two: `2^e ≥ 1`, `2^e ≥ e + 1`, `2^e₂ ≥ 2^e₁` when `e₂ ≥ e₁`, twice it when
   `e₂ ≥ e₁ + 1`;
 * a prefix maximum: `tablemax(t, b) ≥ t[j]` when `j + 1 ≤ b`, and monotone in `b`
@@ -35,7 +35,8 @@ namespace FormalRV.Compile.SysPasses.ProverFacts
 open FormalRV.Symbolic
 
 /-- The two cases of a truncated subtraction, each with its value. -/
-theorem monus_cases (a b : ℕ) : (b + 1 ≤ a ∧ ((a - b : ℕ) : ℤ) = (a : ℤ) - b) ∨ (a ≤ b ∧ a - b = 0) := by
+theorem monus_cases (a b : ℕ) : (b + 1 ≤ a ∧ ((a - b : ℕ) : ℤ) = (a : ℤ) - b) ∨
+    (a ≤ b ∧ a - b = 0) := by
   rcases Nat.lt_or_ge b a with h | h
   · left; exact ⟨h, Nat.cast_sub h.le⟩
   · right; exact ⟨h, Nat.sub_eq_zero_of_le h⟩
@@ -91,12 +92,14 @@ theorem entry_le_tableMaximum (t : ℕ → ℕ) : (b j : ℕ) → j + 1 ≤ b �
         subst this; exact le_max_right _ _
 
 /-- A sum of a split body is the sum of the parts. -/
-theorem sumBelow_add (f g : ℕ → ℕ) : (n : ℕ) → sumBelow (fun k => f k + g k) n = sumBelow f n + sumBelow g n
+theorem sumBelow_add (f g : ℕ → ℕ) : (n : ℕ) → sumBelow (fun k => f k + g k) n = sumBelow f n +
+    sumBelow g n
   | 0 => rfl
   | n + 1 => by simp only [sumBelow, sumBelow_add f g n]; ring
 
 /-- A count of present terms: `Σ k < N . [x - (k + c) ≥ 1]` is `min N (x - c)`. -/
-theorem presence_count (x c : ℕ) : (N : ℕ) → sumBelow (fun k => 1 - (1 - (x - (k + c)))) N = min N (x - c)
+theorem presence_count (x c : ℕ) : (N : ℕ) → sumBelow (fun k => 1 - (1 - (x - (k + c)))) N =
+    min N (x - c)
   | 0 => by simp [sumBelow]
   | N + 1 => by
       simp only [sumBelow, presence_count x c N]

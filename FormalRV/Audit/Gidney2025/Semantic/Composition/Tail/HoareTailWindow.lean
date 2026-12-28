@@ -6,20 +6,18 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Tail.TailAfterPrimes
 /-!
 # Exponent-window copy of the tail
 
-This module shows that the tail copies the same clipped exponent window as `gLoop1`. `parsed_copy` and
-`parsed_uncopy` read the copy and uncopy calls (`cxCascade`) from the parsed window body, `geometry`
-derives their layout from the actual tail `requires`, including its padded workspace, and
-`copy_pre_of_tail` proves every clause of the parsed coherent cascade contract at the call. The source
-guard admits both calls, and `copy_family` and `parsed_copy_channel` transport all off-diagonal terms
-through the existing cascade action, which proves their zero extension. The regressions
-`partial_window_regression` and `padding_bit_regression` pin concrete admitted windows on which the
-clipped width reads nothing outside the three-bit exponent and copies no padding bit into the phase
-address.
+This module shows that the tail copies the same clipped exponent window as `gLoop1`. `parsed_copy`
+and `parsed_uncopy` read the copy and uncopy calls (`cxCascade`) from the parsed window body,
+`geometry` derives their layout from the actual tail `requires`, including its padded workspace, and
+`copy_pre_of_tail` proves every clause of the parsed coherent cascade contract at the call. The
+source guard admits both calls, and `copy_family` and `parsed_copy_channel` transport all
+off-diagonal terms through the existing cascade action, which proves their zero extension. The
+regressions `partial_window_regression` and `padding_bit_regression` pin concrete admitted windows
+on which the clipped width reads nothing outside the three-bit exponent and copies no padding bit
+into the phase address.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 8000
-set_option maxHeartbeats 800000
 
 namespace FormalRV.Audit.Gidney2025.HoareTailWindow
 
@@ -117,8 +115,8 @@ theorem copied_address (W w m eb ab dim j : Nat)
   by_cases hkn : k < min w (m - j * w)
   · rw [ite_eq_left hkn]
     have ha := cascActS_at (eb + j * w) 1 ab 1 f (min w (m - j * w)) k hkn
-      (by simpa using! hdisj) (by intros; simp_all)
-    simpa [hz k hk] using! ha
+      (by simpa using hdisj) (by intros; simp_all)
+    simpa [hz k hk] using ha
   · rw [ite_eq_right hkn, cascActS_off]
     · exact hz k hk
     · intro i hi
@@ -148,7 +146,7 @@ theorem copy_pre_of_tail (F : Nat) (c : Ctx) (v : String → Nat)
   rw [SemanticProof.cc_binders]
   intro α
   have hOne : toI (1 : ℂ) = 1 := by
-    simpa only [Nat.cast_one] using! toI_natCast 1
+    simpa only [Nat.cast_one] using toI_natCast 1
   change SProp'.holds gDefs F _
     (.and (.cmp .lt (.lit 0) (.var "cStride"))
       (.and (.cmp .lt (.lit 0) (.var "tStride"))
@@ -210,17 +208,17 @@ theorem copy_family {ι : Type} (W w m eb ab dim j : Nat)
         superOf dim S α (fun x ↦ cascActS (eb + j * w) 1 ab 1 (min w (m - j * w)) (f x)) := by
   obtain ⟨_, hc, ht, hd⟩ := copied_control_bounds W w m eb ab dim j hW hj hsep hfit
   have hwt := cascGateS_ascGate_wellTyped dim (eb + j * w) 1 ab 1 (min w (m - j * w))
-    (by omega) (by intro i hi; have h := hc i hi; simpa using! (show eb + j * w + i < dim by omega))
-    (by simpa using! ht) (by intro i hi; simpa using! hd i i hi hi)
+    (by omega) (by intro i hi; have h := hc i hi; simpa using (show eb + j * w + i < dim by omega))
+    (by simpa using ht) (by intro i hi; simpa using hd i i hi hi)
   have ha : BasisAct dim
       (uc_eval (FormalRV.Arithmetic.Gate.toUCom dim
         (ascGate (cascGateS (eb + j * w) 1 ab 1) (min w (m - j * w)))))
       (fun _ ↦ 1) (cascActS (eb + j * w) 1 ab 1 (min w (m - j * w))) := by
     intro g
-    simpa only [one_smul, cascActS] using!
+    simpa only [one_smul, cascActS] using
       FormalRV.Arithmetic.uc_eval_toUCom_acts_on_basis dim _ hwt g
   rw [c_eval_gateCom_conj _ hwt]
-  simpa only [one_mul] using! superOf_transport ha S α f
+  simpa only [one_mul] using superOf_transport ha S α f
 
 def callEnv (v : String → Nat) : VarEnv :=
   [("w1", v "w1"), ("m", v "m"), ("expBase", v "expBase"), ("addrBase", v "addrBase")]

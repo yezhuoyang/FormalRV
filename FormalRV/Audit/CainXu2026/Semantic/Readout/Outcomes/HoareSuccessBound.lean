@@ -8,15 +8,14 @@ import FormalRV.Audit.CainXu2026.Semantic.Preparation.HoarePreparationRequires
 /-!
 # Cain–Xu numerical success bound
 
-This module proves `fourier_success_of_top`: from Cain–Xu's parsed input clauses, the per-bit inverse QFT of
-the arithmetic reference reads an outcome from which Ekerå's lattice step recovers the short logarithm with
-probability at least `1 − ehTail − 2^{−ehB}`. `goodWord` is the recoverable exponent-word predicate on the
-exact source word split. The circuit-to-reference handoff is proved separately from the gadget contracts.
+This module proves `fourier_success_of_top`: from Cain–Xu's parsed input clauses, the per-bit
+inverse QFT of the arithmetic reference reads an outcome from which Ekerå's lattice step recovers
+the short logarithm with probability at least `1 − ehTail − 2^{−ehB}`. `goodWord` is the recoverable
+exponent-word predicate on the exact source word split. The circuit-to-reference handoff is proved
+separately from the gadget contracts.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.CainXu2026.HoareSuccessBound
 open scoped BigOperators Classical
@@ -73,8 +72,8 @@ theorem fourier_success_of_top (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat
     (v "nA" + v "ehL") (v "ehA") (v "ehR0") (v "ehB") T hfw rfl
     (by have := hg.cm_positive; have := hg.padding; omega) hs.modulus_gt_one
     hpp hqq hpq hNpq hs.modulus_odd hD hs.coprime hs.inverse hp.coset_capacity
-    (by simpa [Nat.mul_comm] using! hw.1) (le_of_eq hts.symm)
-    (by simpa [hg.width] using! hw.2) (by simpa [hg.width] using! hg.data_work)
+    (by simpa [Nat.mul_comm] using hw.1) (le_of_eq hts.symm)
+    (by simpa [hg.width] using hw.2) (by simpa [hg.width] using hg.data_work)
     (by have := hg.work_ancilla; have := hg.ancilla_zone; have := hg.zone_scratch
         have := hg.scratch_order; have := hg.scratch_exponent; rw [hg.width] at *; omega)
     hp.exponent_before_control hp.control_fits htable hs.short_word_positive hq.cover
@@ -88,7 +87,7 @@ theorem fourier_success_of_top (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat
     simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
   rw [hd]
   simpa only [goodWord, U, a, arithmeticVector, arithmeticFamily,
-    HoarePreparationModExp.preparationAmplitude] using! hout
+    HoarePreparationModExp.preparationAmplitude] using hout
 
 #verify_clean fourier_success_of_top
 end FormalRV.Audit.CainXu2026.HoareSuccessBound

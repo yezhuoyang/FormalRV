@@ -5,14 +5,13 @@ import FormalRV.QParamSpecPPM.Surface.FromQppm
 # Channel of the compiled frame leaf for `X`
 
 This module proves the channel equalities for the leaf shape the compiler emits for a source `X(i)`,
-which comes back as `skip ; X(0 + i)` read at the placement offset. `leaf_frameX` and `leaf_frameX_ite`
-discharge that shape, and `BaseCom.c_cskip_useq` and `cskip_leaf_ite` discharge the seed `skip`, so that frame-only
-lowering proofs need not repeat them.
+which comes back as `skip ; X(0 + i)` read at the placement offset. `leaf_frameX` and
+`leaf_frameX_ite` discharge that shape, and `BaseCom.c_cskip_useq` and `cskip_leaf_ite` discharge
+the seed `skip`, so that frame-only lowering proofs need not repeat them.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.QParamSpecPPM.FrameLeaf
 

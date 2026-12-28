@@ -4,16 +4,14 @@ import FormalRV.Arithmetic.BitReverseVal
 /-!
 # Loop of retained-marginal stages
 
-This module proves a loop of retained-marginal stages (`loop_chain`). Each trip's command acts, on the pairs
-of labels its admission accepts, as its phases times its label map with its own record band forgotten; the
-bands forgotten so far ride through (`preB`). Admission is any predicate blind to the forgotten bands, and a
-positive state whose marginal is a family of admitted labels is supported by it (`supported_of_family_off`).
+This module proves a loop of retained-marginal stages (`loop_chain`). Each trip's command acts, on
+the pairs of labels its admission accepts, as its phases times its label map with its own record
+band forgotten; the bands forgotten so far ride through (`preB`). Admission is any predicate blind
+to the forgotten bands, and a positive state whose marginal is a family of admitted labels is
+supported by it (`supported_of_family_off`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -144,7 +142,8 @@ include hB hAdm hkeep hpi hφ rows hlab
 /-- The loop's first `u` trips, with their bands forgotten: the family moved by the trips' label
 maps and weighted by their phases. -/
 theorem loop_chain : ∀ u, u ≤ n →
-    forgetRest dim (preB B u) (c_eval (FormalRV.QParamSpec.QftInv.ascCom C u) (superOf dim S a lab)) =
+    forgetRest dim (preB B u)
+    (c_eval (FormalRV.QParamSpec.QftInv.ascCom C u) (superOf dim S a lab)) =
       forgetRest dim (preB B u) (superOf dim S (ampAt φ π a lab u) (labAt π lab u)) := by
   intro u
   induction u with

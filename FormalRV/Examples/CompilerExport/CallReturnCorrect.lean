@@ -9,8 +9,6 @@ open FormalRV.Compile FormalRV.QParamPPM FormalRV.QParamQEC.Syntax
 open TranslationValidation GuardedPreparationCursor
 open FormalRV.QEC.Parametric (IdxExpr)
 open CallReturnFixture
-set_option maxRecDepth 30000
-set_option maxHeartbeats 2000000
 
 def code : CodeBlock := target.codes[0]
 def last : Protocol := ((readPrefix (target.body.spine.drop 13)).get (by decide)).1
@@ -41,7 +39,7 @@ theorem returned_ports (i : Nat) :
   have previous : SymbolicPorts.Tracks (env i) "LogicalAncilla" oldPorts
       (before i).addressing.ancilla := by
     simpa [oldPorts, before, Cursor.write, PreparationExecution.arity,
-      env, Environment.eval, nexpr_eval] using! initial
+      env, Environment.eval, nexpr_eval] using initial
   have returned := CallReturn.ports (env i) args (.lit 3) "LogicalAncilla" oldPorts
     (before i).addressing.ancilla previous (actualPort i) (by
       intro item hi

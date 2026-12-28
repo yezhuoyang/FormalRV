@@ -163,7 +163,8 @@ def chain {ι : Type*} (pr : ι → R × R) (Bf : R → R) (L : List ι) (σ : R
 /-- The step, along a list of records. -/
 theorem flips_chain {ι : Type*} (pr : ι → R × R) {W W' X : R} {Bf : R → R} :
     ∀ (L : List ι), (∀ i ∈ L, Frame (pr i).1 (pr i).2 W W' X Bf) → ∀ (τ : R),
-      reset W W' X (branchW W W' Bf (flips pr X L τ)) = chain pr Bf L (reset W W' X (branchW W W' Bf τ))
+      reset W W' X (branchW W W' Bf (flips pr X L τ)) =
+      chain pr Bf L (reset W W' X (branchW W W' Bf τ))
   | [], _, _ => rfl
   | i :: L, h, τ => by
       have e1 : flips pr X (i :: L) τ = flips pr X L (flip (pr i).1 (pr i).2 X τ) := rfl
@@ -213,7 +214,8 @@ theorem frame (B : BaseCom dim) {r w : Nat} (hr : r < dim) (hw : w < dim) (hrw :
     (hinv : ∀ ρ, c_eval B (c_eval B ρ) = ρ) (hfr : ComFresh r B) (hfw : ComFresh w B) :
     FormalRV.Descent.Passes.ParityAlg.Frame (BaseUCom.proj r dim true) (BaseUCom.proj r dim false)
       (BaseUCom.proj w dim true) (BaseUCom.proj w dim false) (Xw dim w) (c_eval B) := by
-  have hP : ∀ q b, (pad_u dim q (BaseUCom.bool_to_matrix b))ᴴ = pad_u dim q (BaseUCom.bool_to_matrix b) :=
+  have hP : ∀ q b, (pad_u dim q (BaseUCom.bool_to_matrix b))ᴴ =
+    pad_u dim q (BaseUCom.bool_to_matrix b) :=
     fun q b ↦ BaseUCom.proj_conjTranspose q dim b
   refine {
     add := fun a b ↦ c_eval_add B a b
@@ -248,7 +250,8 @@ theorem frame (B : BaseCom dim) {r w : Nat} (hr : r < dim) (hw : w < dim) (hrw :
 /-! ## The commands -/
 
 /-- The flip of the parity wire `w` on the record `r`: a classically controlled `X`. -/
-noncomputable def flipCom (r w : Nat) : BaseCom dim := Com.meas r (Com.embedU (BaseUCom.X w)) Com.cskip
+noncomputable def flipCom (r w : Nat) : BaseCom dim :=
+  Com.meas r (Com.embedU (BaseUCom.X w)) Com.cskip
 
 /-- The flips of the parity wire, one per record, in order. -/
 noncomputable def flipsCom (w : Nat) (rs : List Nat) : BaseCom dim :=
@@ -272,12 +275,15 @@ theorem uc_eval_X (w : Nat) : uc_eval (BaseUCom.X w : BaseUCom dim) = Xw dim w :
 
 theorem c_eval_branch (n : Nat) (B : BaseCom dim) (σ : DensityMat dim) :
     c_eval (Com.meas n B Com.cskip) σ
-      = FormalRV.Descent.Passes.ParityAlg.branchR (BaseUCom.proj n dim true) (BaseUCom.proj n dim false) (c_eval B) σ := by
-  simp only [c_eval_meas, c_eval_skip, BaseUCom.proj_conjTranspose, FormalRV.Descent.Passes.ParityAlg.branchR]
+      = FormalRV.Descent.Passes.ParityAlg.branchR (BaseUCom.proj n dim true)
+      (BaseUCom.proj n dim false) (c_eval B) σ := by
+  simp only [c_eval_meas, c_eval_skip, BaseUCom.proj_conjTranspose,
+    FormalRV.Descent.Passes.ParityAlg.branchR]
 
 theorem c_eval_flipCom (r w : Nat) (σ : DensityMat dim) :
     c_eval (flipCom r w) σ
-      = FormalRV.Descent.Passes.ParityAlg.flip (BaseUCom.proj r dim true) (BaseUCom.proj r dim false) (Xw dim w) σ := by
+      = FormalRV.Descent.Passes.ParityAlg.flip (BaseUCom.proj r dim true)
+      (BaseUCom.proj r dim false) (Xw dim w) σ := by
   simp only [flipCom, c_eval_meas, c_eval_skip, c_eval_embedU, BaseUCom.proj_conjTranspose,
     uc_eval_X, padX_conjTranspose, FormalRV.Descent.Passes.ParityAlg.flip]
 
@@ -288,7 +294,8 @@ theorem c_eval_flipsCom_aux (w : Nat) :
   | [], _, _ => rfl
   | r :: rs, S, σ => by
       rw [List.foldl_cons, c_eval_flipsCom_aux w rs]
-      simp only [c_eval_useq, c_eval_flipCom, FormalRV.Descent.Passes.ParityAlg.flips, List.foldl_cons, pr]
+      simp only [c_eval_useq, c_eval_flipCom, FormalRV.Descent.Passes.ParityAlg.flips,
+        List.foldl_cons, pr]
 
 theorem c_eval_flipsCom (w : Nat) (rs : List Nat) (σ : DensityMat dim) :
     c_eval (flipsCom w rs) σ = FormalRV.Descent.Passes.ParityAlg.flips (pr dim) (Xw dim w) rs σ :=
@@ -301,7 +308,8 @@ theorem c_eval_chainCom_aux (B : BaseCom dim) :
   | [], _, _ => rfl
   | r :: rs, S, σ => by
       rw [List.foldl_cons, c_eval_chainCom_aux B rs]
-      simp only [c_eval_useq, c_eval_branch, FormalRV.Descent.Passes.ParityAlg.chain, List.foldl_cons, pr]
+      simp only [c_eval_useq, c_eval_branch, FormalRV.Descent.Passes.ParityAlg.chain,
+        List.foldl_cons, pr]
 
 theorem c_eval_chainCom (B : BaseCom dim) (rs : List Nat) (σ : DensityMat dim) :
     c_eval (chainCom B rs) σ = FormalRV.Descent.Passes.ParityAlg.chain (pr dim) (c_eval B) rs σ :=
@@ -310,8 +318,8 @@ theorem c_eval_chainCom (B : BaseCom dim) (rs : List Nat) (σ : DensityMat dim) 
 /-- The reset of the parity wire is invisible to an observable trivial on it. -/
 theorem trace_reset (w : Nat) (hw : w < dim) (O : Square dim)
     (hO : FormalRV.QParamPPM.GenericQuarterChannel.CommutesAt O w) (τ : Square dim) :
-    (O * FormalRV.Descent.Passes.ParityAlg.reset (BaseUCom.proj w dim true) (BaseUCom.proj w dim false) (Xw dim w) τ).trace
-      = (O * τ).trace := by
+    (O * FormalRV.Descent.Passes.ParityAlg.reset (BaseUCom.proj w dim true)
+    (BaseUCom.proj w dim false) (Xw dim w) τ).trace = (O * τ).trace := by
   set W := BaseUCom.proj w dim true
   set W' := BaseUCom.proj w dim false
   set X := Xw dim w
@@ -409,7 +417,8 @@ theorem parity_capsule {lo hi : Nat} {Bp Bs : BaseCom dim} {ε : ℝ} (rs : List
   set W' := BaseUCom.proj lo dim false
   have hW : Wᴴ = W := BaseUCom.proj_conjTranspose lo dim true
   have hW' : W'ᴴ = W' := BaseUCom.proj_conjTranspose lo dim false
-  have frames : ∀ r ∈ rs, FormalRV.Descent.Passes.ParityAlg.Frame (pr dim r).1 (pr dim r).2 W W' (Xw dim lo) (c_eval Bs) :=
+  have frames : ∀ r ∈ rs, FormalRV.Descent.Passes.ParityAlg.Frame (pr dim r).1 (pr dim r).2 W W'
+    (Xw dim lo) (c_eval Bs) :=
     fun r hr ↦ frame Bs (hrd r hr) hlod (hrl r hr) hinv (hfr r hr) hfw
   -- the target: flips, then the body on the parity record
   have hcp : ∀ ρ, c_eval (parCom lo rs Bp) ρ
@@ -444,13 +453,15 @@ theorem parity_capsule {lo hi : Nat} {Bp Bs : BaseCom dim} {ε : ℝ} (rs : List
   have hsplit : ∀ τ : Square dim, (W * τ * W).trace + (W' * τ * W').trace = τ.trace := by
     intro τ
     rw [Matrix.trace_mul_comm (W * τ), ← Matrix.mul_assoc, BaseUCom.proj_mul_proj,
-      Matrix.trace_mul_comm (W' * τ), ← Matrix.mul_assoc, BaseUCom.proj_mul_proj, ← Matrix.trace_add,
+      Matrix.trace_mul_comm (W' * τ), ← Matrix.mul_assoc, BaseUCom.proj_mul_proj,
+      ← Matrix.trace_add,
       ← Matrix.add_mul, BaseUCom.proj_true_add_proj_false lo dim hlod, Matrix.one_mul]
   have hflipsOK := flipsCom_ok (dim := dim) lo hlod rs hrd
   -- the source is the reset of the body run once on the parity
   have hsrc : ∀ ρ, CleanOn dim (pool M lo hi) ρ → c_eval (chainCom Bs rs) ρ
       = FormalRV.Descent.Passes.ParityAlg.reset W W' (Xw dim lo)
-          (c_eval Bs (W * c_eval (flipsCom lo rs) ρ * W) + W' * c_eval (flipsCom lo rs) ρ * W') := by
+          (c_eval Bs (W * c_eval (flipsCom lo rs) ρ * W) + W' * c_eval (flipsCom lo rs) ρ *
+          W') := by
     intro ρ hρ
     have hσ : W' * ρ * W' = ρ := by
       have := hρ lo (by rw [mem_pool]; omega)
@@ -462,13 +473,16 @@ theorem parity_capsule {lo hi : Nat} {Bp Bs : BaseCom dim} {ε : ℝ} (rs : List
   -- one branch on a retained record keeps a pool clean
   have branch_clean : ∀ a b, D ≤ a → b ≤ M → ∀ r, r < D → ∀ ρ, CleanOn dim (pool M a b) ρ →
       CleanOn dim (pool M a b)
-        (FormalRV.Descent.Passes.ParityAlg.branchR (BaseUCom.proj r dim true) (BaseUCom.proj r dim false) (c_eval Bs) ρ) := by
+        (FormalRV.Descent.Passes.ParityAlg.branchR (BaseUCom.proj r dim true)
+        (BaseUCom.proj r dim false) (c_eval Bs) ρ) := by
     intro a b ha hb r hr ρ hρ
     have hn : r ∉ pool M a b := by rw [mem_pool]; omega
-    exact cleanOn_add (h.ideal_clean a b ha hb _ (cleanOn_proj hn true hρ)) (cleanOn_proj hn false hρ)
+    exact cleanOn_add (h.ideal_clean a b ha hb _ (cleanOn_proj hn true hρ))
+      (cleanOn_proj hn false hρ)
   have chain_clean : ∀ a b, D ≤ a → b ≤ M → ∀ (L : List Nat), (∀ r ∈ L, r < D) → ∀ ρ,
       CleanOn dim (pool M a b) ρ →
-        CleanOn dim (pool M a b) (FormalRV.Descent.Passes.ParityAlg.chain (pr dim) (c_eval Bs) L ρ) := by
+        CleanOn dim (pool M a b)
+        (FormalRV.Descent.Passes.ParityAlg.chain (pr dim) (c_eval Bs) L ρ) := by
     intro a b ha hb L
     induction L with
     | nil => intro _ ρ hρ; exact hρ
@@ -479,7 +493,8 @@ theorem parity_capsule {lo hi : Nat} {Bp Bs : BaseCom dim} {ε : ℝ} (rs : List
   -- the source's dual on data observables, one record at a time (`OCapsule.cond`'s)
   have chain_dual : ∀ (L : List Nat), (∀ r ∈ L, r < D) → ∀ O : Square dim, DObs D O →
       ∃ O', DObs D O' ∧ ∀ X, CleanOn dim (pool M lo hi) X →
-        (O * FormalRV.Descent.Passes.ParityAlg.chain (pr dim) (c_eval Bs) L X).trace = (O' * X).trace := by
+        (O * FormalRV.Descent.Passes.ParityAlg.chain (pr dim) (c_eval Bs) L X).trace =
+        (O' * X).trace := by
     intro L
     induction L with
     | nil => intro _ O hO; exact ⟨O, hO, fun X _ ↦ rfl⟩
@@ -511,7 +526,8 @@ theorem parity_capsule {lo hi : Nat} {Bp Bs : BaseCom dim} {ε : ℝ} (rs : List
             have := FormalRV.Descent.Passes.trace_mul_conj O2 P X; rwa [hPh] at this
           have t2 : (O1 * (Q * X * Q)).trace = (Q * O1 * Q * X).trace := by
             have := FormalRV.Descent.Passes.trace_mul_conj O1 Q X; rwa [hQh] at this
-          show (O * FormalRV.Descent.Passes.ParityAlg.chain (pr dim) (c_eval Bs) L (FormalRV.Descent.Passes.ParityAlg.branchR P Q (c_eval Bs) X)).trace = _
+          show (O * FormalRV.Descent.Passes.ParityAlg.chain (pr dim) (c_eval Bs) L
+            (FormalRV.Descent.Passes.ParityAlg.branchR P Q (c_eval Bs) X)).trace = _
           rw [e1 _ hb, FormalRV.Descent.Passes.ParityAlg.branchR, Matrix.mul_add, Matrix.trace_add,
             e2 _ (cleanOn_proj hn true hXc), hPh, hQh, Matrix.add_mul, Matrix.trace_add, t1, t2]
   refine {
@@ -537,8 +553,8 @@ theorem parity_capsule {lo hi : Nat} {Bp Bs : BaseCom dim} {ε : ℝ} (rs : List
     have hb := h.lowering _ (body_clean ρ hρ) (body_psd ρ hp) O hO
     have e : (O * (c_eval (parCom lo rs Bp) ρ - c_eval (chainCom Bs rs) ρ)).trace
         = (O * (c_eval Bp (W * τ * W) - c_eval Bs (W * τ * W))).trace := by
-      rw [hcp, hsrc ρ hρ, Matrix.mul_sub, Matrix.trace_sub, hinvis, Matrix.mul_sub, Matrix.trace_sub,
-        Matrix.mul_add, Matrix.mul_add, Matrix.trace_add, Matrix.trace_add]
+      rw [hcp, hsrc ρ hρ, Matrix.mul_sub, Matrix.trace_sub, hinvis, Matrix.mul_sub,
+        Matrix.trace_sub, Matrix.mul_add, Matrix.mul_add, Matrix.trace_add, Matrix.trace_add]
       ring
     rw [e]
     have ht := hsplit τ

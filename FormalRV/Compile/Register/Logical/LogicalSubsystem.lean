@@ -5,12 +5,12 @@ import FormalRV.Compile.Register.LayoutSearch
 # Logical subsystem split generated from active wire addresses
 
 This module generates a logical subsystem split from the active wire addresses. `generate` returns a
-`Certificate` for every bounded injective selection, including zero active wires (`generate_complete`),
-and `Certificate.split` with its bit law `Certificate.bit` reads source bit `i` from exactly `ports i`,
-independently of the chosen completion. The same generated split constructs the initial signed encoding
-(`Certificate.initial`, with `Certificate.initial_isometry`, `Certificate.initial_recovers` and
-`Certificate.initial_codespace`) and the branch's partial-trace observation (`Certificate.observation`,
-`Certificate.trace`).
+`Certificate` for every bounded injective selection, including zero active wires
+(`generate_complete`), and `Certificate.split` with its bit law `Certificate.bit` reads source bit
+`i` from exactly `ports i`, independently of the chosen completion. The same generated split
+constructs the initial signed encoding (`Certificate.initial`, with `Certificate.initial_isometry`,
+`Certificate.initial_recovers` and `Certificate.initial_codespace`) and the branch's partial-trace
+observation (`Certificate.observation`, `Certificate.trace`).
 -/
 
 namespace FormalRV.Compile.LogicalSubsystem
@@ -29,7 +29,7 @@ def generate (ports : Fin active → Fin (active + hidden)) : Option (Certificat
 
 theorem generate_complete (ports : Fin active → Fin (active + hidden)) :
     (generate ports).isSome = true ↔ Function.Injective ports := by
-  simpa [generate] using! LayoutSearch.generate_complete ports
+  simpa [generate] using LayoutSearch.generate_complete ports
 
 variable {ports : Fin active → Fin (active + hidden)}
 

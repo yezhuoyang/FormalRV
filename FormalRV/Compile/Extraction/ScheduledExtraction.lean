@@ -4,11 +4,11 @@ import FormalRV.QParamSpecSys.CallMemory.CallLifetimeContract
 /-!
 # Extraction recognition in execution order
 
-A syntactic circuit check alone says nothing about a timestamp permutation. This boundary sorts the complete
-supplied region stably into execution order before recognition (`executionOrder`, `check`), including
-reset, routing and release; `no_instruction_lost` and `exact_execution_spine` show nothing is dropped, and
-`execution_measures_code` gives the existing per-check observable semantics, not a full physical or noisy
-channel theorem.
+A syntactic circuit check alone says nothing about a timestamp permutation. This boundary sorts the
+complete supplied region stably into execution order before recognition (`executionOrder`, `check`),
+including reset, routing and release; `no_instruction_lost` and `exact_execution_spine` show nothing
+is dropped, and `execution_measures_code` gives the existing per-check observable semantics, not a
+full physical or noisy channel theorem.
 -/
 
 namespace FormalRV.Compile.ScheduledExtraction
@@ -45,7 +45,7 @@ theorem of_source_order {code : FormalRV.QEC.CSSCode} {env : String → Nat}
     {placement : Placement} {ops : List SysOp}
     (source : checkRound code env placement ops = true)
     (order : executionOrder env ops = ops) : check code env placement ops = true := by
-  simpa only [check, order] using! source
+  simpa only [check, order] using source
 
 #verify_clean no_instruction_lost
 #verify_clean exact_execution_spine

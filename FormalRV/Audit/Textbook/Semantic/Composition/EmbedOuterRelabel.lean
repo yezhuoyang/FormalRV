@@ -4,36 +4,37 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail
 /-!
 # Straight-line and `.embed` transport at `OuterRelabel` strength
 
-`CircTwoRailBridge`'s `straightLine_c_eval_pureOf` and `embed_c_eval_pureOf` are diagonal: they speak only
-about `pureOf dim f`, while the Σ lift in `WorkBandLinearity` needs the off-diagonal pairs. This module
-proves their pair-level twins for every offset: `straightLine_c_eval_outerRelabel`,
-`embed_c_eval_outerRelabel`, `embed_channel_outerRelabel` and `embed_embed_c_eval_outerRelabel`, which
-compose (`embed_seq_outerRelabel`). Nothing is traded away: `pureOf_of_outerRelabel` turns each
-into the diagonal statement (`CircTwoRailBridge.straightLine_c_eval_pureOf`,
-`CircTwoRailBridge.embed_c_eval_pureOf`), and `outerRelabel_strictly_stronger_than_pureOf` shows the upgrade is strict (the full-dephasing channel
+`CircTwoRailBridge`'s `straightLine_c_eval_pureOf` and `embed_c_eval_pureOf` are diagonal: they
+speak only about `pureOf dim f`, while the Σ lift in `WorkBandLinearity` needs the off-diagonal
+pairs. This module proves their pair-level twins for every offset:
+`straightLine_c_eval_outerRelabel`, `embed_c_eval_outerRelabel`, `embed_channel_outerRelabel` and
+`embed_embed_c_eval_outerRelabel`, which compose (`embed_seq_outerRelabel`). Nothing is traded away:
+`pureOf_of_outerRelabel` turns each into the diagonal statement
+(`CircTwoRailBridge.straightLine_c_eval_pureOf`, `CircTwoRailBridge.embed_c_eval_pureOf`), and
+`outerRelabel_strictly_stronger_than_pureOf` shows the upgrade is strict (the full-dephasing channel
 `dephase` satisfies the `pureOf` conclusion with relabel `id` and refutes `OuterRelabel _ _ id`).
 
 ## Why the upgrade is cheap
 
 `straightLine_collapses` concludes `BaseCom.c_equiv`, which is function equality of `c_eval`, so
-`congrFun` applies at any density matrix, not only at a `pureOf`. The `pureOf` restriction was only in the
-leaf lemma cited afterwards; swapping `c_eval_embedU_pureOf` for
-`MeasuredStageCoherence.embedU_toUCom_outer` (the same algebra through `conj_outer_product₂`), which is
-`outerRelabel_embedU_gate`'s leaf, carries the proof over.
+`congrFun` applies at any density matrix, not only at a `pureOf`. The `pureOf` restriction was only
+in the leaf lemma cited afterwards; swapping `c_eval_embedU_pureOf` for
+`MeasuredStageCoherence.embedU_toUCom_outer` (the same algebra through `conj_outer_product₂`), which
+is `outerRelabel_embedU_gate`'s leaf, carries the proof over.
 
 ## Scope: this does not close (G2-2)
 
-`ProgramRow` names (G2-2) as generalising to a fragment closed under `.embed`. Every theorem here carries
-`hfrag : straightLine b = true`, and `straightLine` rejects `.embed`. `modMulMCP`'s elaboration is
-`Circ.seq _ (Circ.seq (Circ.embed _ _) _)`, so `modMulMCP_shape_is_never_straightLine` and
-`hfrag_is_false_at_the_modMulMCP_body` show the `hfrag` slot is unsatisfiable at exactly the circuit
-(G2-2) is about; the fragment-closure repair remains.
+`ProgramRow` names (G2-2) as generalising to a fragment closed under `.embed`. Every theorem here
+carries `hfrag : straightLine b = true`, and `straightLine` rejects `.embed`. `modMulMCP`'s
+elaboration is `Circ.seq _ (Circ.seq (Circ.embed _ _) _)`, so
+`modMulMCP_shape_is_never_straightLine` and `hfrag_is_false_at_the_modMulMCP_body` show the `hfrag`
+slot is unsatisfiable at exactly the circuit (G2-2) is about; the fragment-closure repair remains.
 
 ## Controls (§5)
 
-`embed_hypotheses_inhabited` / `embed_transport_fires` (the theorem fires on a concrete `@ shift(4) (CX 0 1)`
-at `dim = 16`, ambient offset 3), `outerRelabel_is_genuinely_off_diagonal` (the exhibited pair is
-off-diagonal on both input and output labels) and `embed_still_refuses_H`.
+`embed_hypotheses_inhabited` / `embed_transport_fires` (the theorem fires on a concrete
+`@ shift(4) (CX 0 1)` at `dim = 16`, ambient offset 3), `outerRelabel_is_genuinely_off_diagonal`
+(the exhibited pair is off-diagonal on both input and output labels) and `embed_still_refuses_H`.
 -/
 
 namespace FormalRV.QParamSpec.CorpusShorRow.EmbedOuter
@@ -55,7 +56,8 @@ set_option autoImplicit false
 ∀-offset, conclusion is `OuterRelabel` instead of a `pureOf → pureOf` equation.
 
 The proof is `straightLine_c_eval_pureOf`'s proof verbatim except for two edits:
-  * `congrFun hce` is applied at `f_to_vec dim f * (f_to_vec dim f')ᴴ` rather than at `pureOf dim f`;
+  * `congrFun hce` is applied at `f_to_vec dim f * (f_to_vec dim f')ᴴ` rather than at
+    `pureOf dim f`;
   * the leaf `c_eval_embedU_pureOf … (uc_eval_toUCom_acts_on_basis …)` becomes
     `MeasuredStageCoherence.embedU_toUCom_outer`, which is literally `c_eval_embedU_pureOf`'s proof
     with `conj_outer_product₂` in place of `conj_outer_product`. -/
@@ -126,7 +128,8 @@ theorem embed_embed_c_eval_outerRelabel (dim : Nat) (hd : 0 < dim) (aenv : ArrEn
       (gateShift (off + o₁.eval env aenv + o₂.eval env aenv) g))
     (C : BaseCom dim)
     (hC : (Circ.embed o₁ (Circ.embed o₂ b)).toBaseCom aenv dim env off = some C) :
-    OuterRelabel dim C (Gate.applyNat (gateShift (off + o₁.eval env aenv + o₂.eval env aenv) g)) := by
+    OuterRelabel dim C (Gate.applyNat
+    (gateShift (off + o₁.eval env aenv + o₂.eval env aenv) g)) := by
   rw [embed_toBaseCom, embed_toBaseCom] at hC
   exact straightLine_c_eval_outerRelabel dim hd aenv b hfrag env
     (off + o₁.eval env aenv + o₂.eval env aenv) g hg hwt C hC

@@ -4,12 +4,12 @@ import FormalRV.Compile.Execution.EncodingSimulation
 /-!
 # Exact encoding checks for an addressed execution
 
-This module checks the encoding of an entire addressed execution exactly. The producer supplies only a finite
-orbit table and a virtual logical placement (`Witness`). Gaussian-integer equations check all parent ranges
-and the two sides of each source observable (`checkProduct`, `checkLeaf`, `checkSource`, `checkParents`,
-each with a soundness theorem). These equations imply codespace membership and logical-to-physical execution
-transport (`Certificate.isometry`, `Certificate.compatible`, `Certificate.codespace`); no intermediate
-quantum state is assumed.
+This module checks the encoding of an entire addressed execution exactly. The producer supplies only
+a finite orbit table and a virtual logical placement (`Witness`). Gaussian-integer equations check
+all parent ranges and the two sides of each source observable (`checkProduct`, `checkLeaf`,
+`checkSource`, `checkParents`, each with a soundness theorem). These equations imply codespace
+membership and logical-to-physical execution transport (`Certificate.isometry`,
+`Certificate.compatible`, `Certificate.codespace`); no intermediate quantum state is assumed.
 -/
 
 namespace FormalRV.Compile.ExecutionEncoding
@@ -51,8 +51,8 @@ noncomputable def logicalModel (w : Witness physicalWidth logicalWidth) :
   factor _ f := signedMatrix logicalWidth (logicalWord logicalWidth f.2.2.2 (w.logicalWire f))
   parentChecks _ _ := []
 
-theorem exactFactor_correct (code : CodeBlock) (width : Nat) (place : Placement) (f : GroundFactor) :
-    (exactFactor code width place f).map GaussianInt.toComplex =
+theorem exactFactor_correct (code : CodeBlock) (width : Nat) (place : Placement)
+    (f : GroundFactor) : (exactFactor code width place f).map GaussianInt.toComplex =
       (AddressedExecution.model width place).factor code f := by
   cases hp : addressedFactor code width place f <;>
     simp [exactFactor, AddressedExecution.model, hp, exactSigned_correct]
@@ -98,16 +98,16 @@ theorem checkProduct_sound (code : CodeBlock) (place : Placement)
     (h : checkProduct code place w fs = true) :
     ((AddressedExecution.model physicalWidth place).product code fs * encoder w.address =
       encoder w.address * (logicalModel w).product code fs) ∧
-    ((encoder w.address).conjTranspose * (AddressedExecution.model physicalWidth place).product code fs =
-      (logicalModel w).product code fs * (encoder w.address).conjTranspose) := by
+    ((encoder w.address).conjTranspose * (AddressedExecution.model physicalWidth place).product
+    code fs = (logicalModel w).product code fs * (encoder w.address).conjTranspose) := by
   simp only [checkProduct, decide_eq_true_eq] at h
   constructor
-  · simpa only [exactProduct_correct, exactLogicalProduct_correct w code] using!
+  · simpa only [exactProduct_correct, exactLogicalProduct_correct w code] using
       exact_intertwines w.address _ _ h.2.1
   · have hc := congrArg (Matrix.map · GaussianInt.toComplex) h.2.2
     simp only [Matrix.map_mul, map_adjoint, exactOrbit_correct, exactProduct_correct,
       exactLogicalProduct_correct w code] at hc
-    simpa only [encoder, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul] using!
+    simpa only [encoder, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul] using
       congrArg (fun M ↦ star (normalization (Fin w.orbitCount)) • M) hc
 
 def leafFactors : QParamPPMAST → Option (List PFactorS)
@@ -121,17 +121,19 @@ def checkLeaf (code : CodeBlock) (place : Placement) (w : Witness physicalWidth 
   | none => true
   | some fs => checkProduct code place w fs
 
-theorem checkLeaf_sound (code : CodeBlock) (place : Placement) (w : Witness physicalWidth logicalWidth)
+theorem checkLeaf_sound (code : CodeBlock) (place : Placement)
+    (w : Witness physicalWidth logicalWidth)
     (addressing : Addressing) (ctx : Instrument.Context) (program : QParamPPMAST)
     (h : checkLeaf code place w addressing ctx program = true) :
-    EncodingSimulation.ProductCompatible (logicalModel w) (AddressedExecution.model physicalWidth place)
+    EncodingSimulation.ProductCompatible (logicalModel w)
+    (AddressedExecution.model physicalWidth place)
       code addressing (encoder w.address) ctx program := by
   change (match (leafFactors program).bind (groundSource code addressing ctx) with
     | none => True
     | some fs => _) 
   cases hf : (leafFactors program).bind (groundSource code addressing ctx) with
   | none => trivial
-  | some fs => exact checkProduct_sound code place w fs (by simpa [checkLeaf, hf] using! h)
+  | some fs => exact checkProduct_sound code place w fs (by simpa [checkLeaf, hf] using h)
 
 def checkSource (code : CodeBlock) (place : Placement) (w : Witness physicalWidth logicalWidth)
     (addressing : Addressing) : SourceExecution.Action → Bool
@@ -143,10 +145,11 @@ def checkSource (code : CodeBlock) (place : Placement) (w : Witness physicalWidt
   | .guardNot _ _ body => checkSource code place w addressing body
 
 theorem checkSource_sound (code : CodeBlock) (place : Placement)
-    (w : Witness physicalWidth logicalWidth) (addressing : Addressing) (action : SourceExecution.Action)
-    (h : checkSource code place w addressing action = true) :
+    (w : Witness physicalWidth logicalWidth) (addressing : Addressing)
+    (action : SourceExecution.Action) (h : checkSource code place w addressing action = true) :
     EncodingSimulation.Compatible
-      (EncodingSimulation.ProductCompatible (logicalModel w) (AddressedExecution.model physicalWidth place)
+      (EncodingSimulation.ProductCompatible (logicalModel w)
+      (AddressedExecution.model physicalWidth place)
         code addressing (encoder w.address)) action := by
   induction action with
   | skip => trivial
@@ -168,7 +171,8 @@ def checkParents (code : CodeBlock) (place : Placement) (inventory : List Ground
 theorem checkParents_sound (code : CodeBlock) (place : Placement) (inventory : List GroundFactor)
     (w : Witness physicalWidth logicalWidth) (h : checkParents code place inventory w = true)
     (ρ : Density logicalWidth) :
-    AddressedExecution.GlobalSpace code physicalWidth place inventory (encodeDensity (encoder w.address) ρ) := by
+    AddressedExecution.GlobalSpace code physicalWidth place inventory
+    (encodeDensity (encoder w.address) ρ) := by
   intro S hS
   obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hS
   have hlocal := List.all_eq_true.mp h p hp
@@ -178,41 +182,45 @@ theorem checkParents_sound (code : CodeBlock) (place : Placement) (inventory : L
   simp only [Matrix.map_mul, exactSigned_correct, exactOrbit_correct] at hl
   simp only [Matrix.map_mul, map_adjoint, exactSigned_correct, exactOrbit_correct] at hr
   have hleft : signedMatrix physicalWidth p * encoder w.address = encoder w.address := by
-    simpa only [encoder, Matrix.mul_smul] using!
+    simpa only [encoder, Matrix.mul_smul] using
       congrArg (fun M ↦ normalization (Fin w.orbitCount) • M) hl
   have hright : (encoder w.address).conjTranspose * signedMatrix physicalWidth p =
       (encoder w.address).conjTranspose := by
-    simpa only [encoder, Matrix.conjTranspose_smul, Matrix.smul_mul] using!
+    simpa only [encoder, Matrix.conjTranspose_smul, Matrix.smul_mul] using
       congrArg (fun M ↦ star (normalization (Fin w.orbitCount)) • M) hr
   constructor
   · exact encoded_fixed _ _ hleft ρ
   · simp only [encodeDensity, Matrix.mul_assoc, hright]
 
 def check (code : CodeBlock) (place : Placement) (inventory : List GroundFactor)
-    (addressing : Addressing) (action : SourceExecution.Action) (w : Witness physicalWidth logicalWidth) :
-    Bool :=
+    (addressing : Addressing) (action : SourceExecution.Action)
+    (w : Witness physicalWidth logicalWidth) : Bool :=
   decide (0 < w.orbitCount ∧ Function.Injective w.address) &&
     layoutValid logicalWidth code.k (fun a i ↦ w.logicalBase a + i) inventory &&
     checkParents code place inventory w && checkSource code place w addressing action
 
 structure Certificate (code : CodeBlock) (physicalWidth logicalWidth : Nat) (place : Placement)
-    (inventory : List GroundFactor) (addressing : Addressing) (action : SourceExecution.Action) where
+    (inventory : List GroundFactor) (addressing : Addressing)
+    (action : SourceExecution.Action) where
   witness : Witness physicalWidth logicalWidth
   accepted : check code place inventory addressing action witness = true
 
 variable {code : CodeBlock}
 
-noncomputable def Certificate.matrix (c : Certificate code physicalWidth logicalWidth place inventory addressing action) :=
+noncomputable def Certificate.matrix
+    (c : Certificate code physicalWidth logicalWidth place inventory addressing action) :=
   encoder c.witness.address
 
-theorem Certificate.isometry (c : Certificate code physicalWidth logicalWidth place inventory addressing action) :
+theorem Certificate.isometry
+    (c : Certificate code physicalWidth logicalWidth place inventory addressing action) :
     c.matrix.conjTranspose * c.matrix = 1 := by
   have h := c.accepted
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
-  haveI : Nonempty (Fin c.witness.orbitCount) := ⟨⟨0, h.1.1.1.1⟩⟩
+  have : Nonempty (Fin c.witness.orbitCount) := ⟨⟨0, h.1.1.1.1⟩⟩
   exact encoder_isometry c.witness.address h.1.1.1.2
 
-theorem Certificate.compatible (c : Certificate code physicalWidth logicalWidth place inventory addressing action) :
+theorem Certificate.compatible
+    (c : Certificate code physicalWidth logicalWidth place inventory addressing action) :
     EncodingSimulation.Compatible
       (EncodingSimulation.ProductCompatible (logicalModel c.witness)
         (AddressedExecution.model physicalWidth place) code addressing c.matrix) action := by
@@ -220,7 +228,8 @@ theorem Certificate.compatible (c : Certificate code physicalWidth logicalWidth 
   simp only [check, Bool.and_eq_true] at h
   exact checkSource_sound code place c.witness addressing action h.2
 
-theorem Certificate.codespace (c : Certificate code physicalWidth logicalWidth place inventory addressing action)
+theorem Certificate.codespace
+    (c : Certificate code physicalWidth logicalWidth place inventory addressing action)
     (ρ : Density logicalWidth) : AddressedExecution.GlobalSpace code physicalWidth place inventory
       (encodeDensity c.matrix ρ) := by
   have h := c.accepted

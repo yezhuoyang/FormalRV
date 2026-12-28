@@ -4,10 +4,10 @@ import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 /-!
 # Comparator's owned wires and context values
 
-This module defines the comparator's owned wires `owned` (the operands' three rails, the flag and, before
-the release, the record band), against which `HoareCompareContract.command_avoids` and the callers'
-avoidance lemmas are stated, and `Values`, the three scalar values a caller's context carries. The
-comparator's row is in `HoareCompareCoherent`.
+This module defines the comparator's owned wires `owned` (the operands' three rails, the flag and,
+before the release, the record band), against which `HoareCompareContract.command_avoids` and the
+callers' avoidance lemmas are stated, and `Values`, the three scalar values a caller's context
+carries. The comparator's row is in `HoareCompareCoherent`.
 -/
 
 set_option autoImplicit false

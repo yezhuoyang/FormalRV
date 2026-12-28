@@ -4,24 +4,22 @@ import FormalRV.Audit.AliceBob.Semantic.Success.TopClauses
 /-!
 # What the top row's `requires` gives the approximate modexp
 
-This module derives, from the `requires` of the row `alicebob` (`abtrow`), the `requires` of the call
-`abApproxModexp(top)`, as Gidney2025's `Composition/Top/TopReq` does from the `requires` of
+This module derives, from the `requires` of the row `alicebob` (`abtrow`), the `requires` of the
+call `abApproxModexp(top)`, as Gidney2025's `Composition/Top/TopReq` does from the `requires` of
 `gidney2025`. The numeric layout `TopNum u` and the facts on the two readout widths are read off the
 same `requires` in `Success/TopClauses` (`ab_top_num`, `ab_analytic_top`).
 
 * `ab_top_trunc`: the bounds on the truncation (`TopTrunc u`), which the layout of the approximate
   modexp reads and `TopNum` does not carry: clauses 11, 12, 59 and 60, through `Success/TopClauses`
   (`ab_mask_fits`, `ab_mtrunc_pos`, `ab_trunc_eq`).
-* `ab_top_req_approx`: the `requires` of `abApproxModexp` (the row `Approx.abarow`) at its call context
-  `cA c u`, which binds the callee's record base to `top`. Clauses 15 and 20 of the callee are the top
-  row's clauses 6 and 9 verbatim (`abarow_conj15_top`, `abarow_conj20_top`); 40 clauses are clauses the
-  top row shares with Gidney2025's (`via_abtop`, through that module's table `aSrc`); the other seven
-  follow from the layout.
+* `ab_top_req_approx`: the `requires` of `abApproxModexp` (the row `Approx.abarow`) at its call
+  context `cA c u`, which binds the callee's record base to `top`. Clauses 15 and 20 of the callee
+  are the top row's clauses 6 and 9 verbatim (`abarow_conj15_top`, `abarow_conj20_top`); 40 clauses
+  are clauses the top row shares with Gidney2025's (`via_abtop`, through that module's table
+  `aSrc`); the other seven follow from the layout.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Top
 

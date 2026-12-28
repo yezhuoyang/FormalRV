@@ -7,11 +7,11 @@ import Mathlib.Algebra.Order.BigOperators.Group.List
 /-!
 # Existence of signed stabilizer code vectors from the declaration
 
-This module proves the existence of signed stabilizer code vectors at the declaration level, without an
-encoder receipt. The ordered projector expansion (`projector_eq_prod`) retains redundant checks and all
-signed dependencies, and its trace is positive (`projector_trace_positive`, `projector_ne_zero`).
-`nonzero_codespace` shows signed consistency suffices for a nonzero checked codespace, and
-`signed_consistent_iff` that it is also necessary.
+This module proves the existence of signed stabilizer code vectors at the declaration level, without
+an encoder receipt. The ordered projector expansion (`projector_eq_prod`) retains redundant checks
+and all signed dependencies, and its trace is positive (`projector_trace_positive`,
+`projector_ne_zero`). `nonzero_codespace` shows signed consistency suffices for a nonzero checked
+codespace, and `signed_consistent_iff` that it is also necessary.
 -/
 
 namespace FormalRV.Compile.SignedCodespaceExistence
@@ -108,7 +108,7 @@ theorem projector_trace_positive (code : CodeBlock) (hs : SignedConsistent code)
     rw [projector_eq_prod]
     have hmap : is.map (fun i ↦ 1 + f i) =
         code.stabs.map (fun op ↦ 1 + signedMatrix code.n (denseOper code.n op)) := by
-      simpa only [is, f, List.map_map, Function.comp_def] using!
+      simpa only [is, f, List.map_map, Function.comp_def] using
         congrArg (List.map (fun op ↦ 1 + signedMatrix code.n (denseOper code.n op)))
           (List.map_getElem_finRange code.stabs)
     rw [← hmap, expand]
@@ -136,7 +136,7 @@ theorem projector_trace_positive (code : CodeBlock) (hs : SignedConsistent code)
   have hi : (2 : ℝ) ^ code.n ∈ terms := by
     apply List.mem_map.mpr
     refine ⟨[], List.mem_sublists'.mpr (List.nil_sublist _), ?_⟩
-    simpa using! hpow
+    simpa using hpow
   rw [htrace]
   exact lt_of_lt_of_le (by positivity) (List.single_le_sum hn _ hi)
 

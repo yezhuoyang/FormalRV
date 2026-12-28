@@ -3,16 +3,16 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaPLevelRow
 /-!
 # One generate level of the QCLA tree: the `qclaGLevel` row's facts
 
-This module serves the parsed `qclaGLevel` row, one generate level of the carry-lookahead tree: the `qz`
-band goes from `gTreeWord(s-1, n, p, g)` to `gTreeWord(s, …)` (`b = 0`), or the reverse (`b = 1`), while the
-`qb` and `qx` bands are read and preserved. It defines the context `GRowCtx` and window `pzxWin`, proves the
-level gate's locality (`gLevelGate_local`), and proves one generate level on a basis state of the row's
-shape (`gTreeBitB_init`, `gTreeBitB_hit`, `gTreeBitB_miss`, `glevel_value`, `glevel_action`). The `Block`
-row on the lowered gate and its converse (§5, §6) are not proved in this module.
+This module serves the parsed `qclaGLevel` row, one generate level of the carry-lookahead tree: the
+`qz` band goes from `gTreeWord(s-1, n, p, g)` to `gTreeWord(s, …)` (`b = 0`), or the reverse
+(`b = 1`), while the `qb` and `qx` bands are read and preserved. It defines the context `GRowCtx`
+and window `pzxWin`, proves the level gate's locality (`gLevelGate_local`), and proves one generate
+level on a basis state of the row's shape (`gTreeBitB_init`, `gTreeBitB_hit`, `gTreeBitB_miss`,
+`glevel_value`, `glevel_action`). The `Block` row on the lowered gate and its converse (§5, §6) are
+not proved in this module.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1200000
 
 namespace FormalRV.Audit.CainXu2026.QclaGLevelRow
 

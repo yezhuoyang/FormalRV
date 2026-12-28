@@ -34,7 +34,6 @@ under `Assumption2 u` and `SuccessMargin u`, at any fuel that evaluates every pr
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Success
 

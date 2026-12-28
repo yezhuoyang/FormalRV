@@ -5,10 +5,11 @@ import FormalRV.Compile.Lowering.Loops.SparsePreparationLoop
 /-!
 # Branch cursor sequence of a repeatedly compiled loop body
 
-This module constructs the actual branch cursor sequence for a parametric loop body compiled once with
-symbolic slot positions: `LoopBinderContext.environment` and `context` bind the iteration, and `entry`
-gives each iteration's entry state. Binder hygiene and arithmetic room checks yield each next entry (`step`), and `histories` builds
-the histories of all iterations; no intermediate cursors, replay or histories are theorem inputs.
+This module constructs the actual branch cursor sequence for a parametric loop body compiled once
+with symbolic slot positions: `LoopBinderContext.environment` and `context` bind the iteration, and
+`entry` gives each iteration's entry state. Binder hygiene and arithmetic room checks yield each
+next entry (`step`), and `histories` builds the histories of all iterations; no intermediate
+cursors, replay or histories are theorem inputs.
 -/
 
 namespace FormalRV.Compile.CompiledLoopIterations
@@ -68,7 +69,7 @@ theorem step (cfg : Config) (env : Environment) (binder : String) (lower i : Nat
   intro cursor member
   apply LoopBinderContext.transfer cfg env binder (lower + i) (lower + (i + 1))
     restored start cursor samePorts sameRecords
-  · simpa only [LoopBinderContext.free, ← samePorts, ← sameRecords] using! unused
+  · simpa only [LoopBinderContext.free, ← samePorts, ← sameRecords] using unused
   · exact baseFree
   · exact reentered cursor member
   · exact room
@@ -119,21 +120,21 @@ theorem histories (cfg : Config) (env : Environment) (binder : String) (lower co
         (conditions count (by omega)) (fresh count (by omega)) (room count (by omega))
         (cursors count) (invariants count le_rfl).1 (invariants count le_rfl).2
       refine ⟨Function.update cursors (count + 1) after, ?_, ?_, ?_⟩
-      · simpa using! initial
+      · simpa using initial
       · intro i hi
         by_cases last : i = count + 1
         · subst i
-          simpa using! And.intro (replay.nonempty (invariants count le_rfl).1) reentered
+          simpa using And.intro (replay.nonempty (invariants count le_rfl).1) reentered
         · have below : i ≤ count := by omega
-          simpa [Function.update_of_ne last] using! invariants i below
+          simpa [Function.update_of_ne last] using invariants i below
       · intro i hi
         by_cases last : i = count
         · subst i
-          simpa using! And.intro replay history
+          simpa using And.intro replay history
         · have below : i < count := by omega
           have hn : i ≠ count + 1 := by omega
           have hs : i + 1 ≠ count + 1 := by omega
-          simpa [Function.update_of_ne hn, Function.update_of_ne hs] using! steps i below
+          simpa [Function.update_of_ne hn, Function.update_of_ne hs] using steps i below
 
 #verify_clean step
 #verify_clean histories

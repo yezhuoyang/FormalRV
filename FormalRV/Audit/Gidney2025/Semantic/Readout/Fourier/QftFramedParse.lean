@@ -4,17 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureValues
 /-!
 # The parsed framed `gQftMeasure` row
 
-This module reads the parsed framed `gQftMeasure` row. Its `assumes` (`inKet`) is the canonical family of no
-stage, its `ensures` (writer `outW`, with the adders' records unnamed) is the branch `r` of the canonical
-family of `w` stages, and its `given` slot band is the readout records. The amplitudes are evaluated through
-the parsed `qftReadPhase` and `wordRev` defines; the writers write the spectator labels. The later sections
-give the bands and basis columns, the two family columns, and the named wires (`wires_in`, `outW_wires`,
-`rest_perm`).
+This module reads the parsed framed `gQftMeasure` row. Its `assumes` (`inKet`) is the canonical
+family of no stage, its `ensures` (writer `outW`, with the adders' records unnamed) is the branch
+`r` of the canonical family of `w` stages, and its `given` slot band is the readout records. The
+amplitudes are evaluated through the parsed `qftReadPhase` and `wordRev` defines; the writers write
+the spectator labels. The later sections give the bands and basis columns, the two family columns,
+and the named wires (`wires_in`, `outW_wires`, `rest_perm`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.QftMeasureFramed
 
@@ -25,7 +23,9 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open HoareQftMeasureState (Inst Geo lab P P_top ω)
 open HoareQftMeasureSteps (amp nrm)
-open HoareQftMeasureValues (rail0B rail1B rail2B dataB recB slotB revE qftReadPhase_lookup phase_body_value outAmp_value two_pow_cast_ne evalF_omega)
+open HoareQftMeasureValues
+  (rail0B rail1B rail2B dataB recB slotB revE qftReadPhase_lookup phase_body_value outAmp_value
+  two_pow_cast_ne evalF_omega)
 
 qparmspec_def mrow from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gQftMeasure"
@@ -345,8 +345,8 @@ variable {Q : Inst} (G : Geo Q) (F : Nat) {c : Ctx} (h : QV Q c)
 include h
 
 theorem spectB_wires : spectB.wires gDefs F c = strideWires 0 1 Q.dim := by
-  rw [spectB, wires_range_q gDefs F c _ _ 0 Q.dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.dim),
-    Nat.sub_zero]
+  rw [spectB, wires_range_q gDefs F c _ _ 0 Q.dim (evalF_lit_any _ _ _ _)
+    (valN_var _ _ _ _ _ h.dim), Nat.sub_zero]
 
 theorem loB_wires : loB.wires gDefs F c = strideWires 0 1 Q.cb := by
   rw [loB, wires_range_q gDefs F c _ _ 0 Q.cb (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.cb),
@@ -459,7 +459,8 @@ theorem vec_out (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : QV Q c) (r : Nat
   rw [Nat.sub_self, pow_zero, Finset.sum_eq_single_of_mem r (Finset.mem_range.mpr hr)
     (fun s hs hne ↦ Finset.sum_eq_zero (fun x _ ↦ Finset.sum_eq_zero (fun k _ ↦ by
       unfold camp
-      rw [ite_eq_right (by rw [Nat.mod_eq_of_lt (Finset.mem_range.mp hs)]; exact hne), zero_smul])))]
+      rw [ite_eq_right (by rw [Nat.mod_eq_of_lt (Finset.mem_range.mp hs)]; exact hne),
+        zero_smul])))]
   simp only [Finset.sum_range_one]
   have h1 := h.bind "z" (by decide) (z : ℂ)
   rw [HoareQftMeasureValues.sum_toVec _ _ _ _ _ _ _ (2 ^ Q.g)
@@ -532,7 +533,8 @@ theorem mem_out_iff (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : QV Q c) (q :
   · rintro ⟨z, _, hq⟩
     have h1 := h.bind "z" (by decide) ((z : ℕ) : ℂ)
     rw [HoareQftMeasureValues.mem_wires_sum _ _ _ _ _ _ (2 ^ Q.g)
-      (valN_toN (valN_pow _ _ _ _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h1.g))) q] at hq
+      (valN_toN (valN_pow _ _ _ _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h1.g)))
+      q] at hq
     obtain ⟨k, _, hq⟩ := hq
     have h2 := h1.bind "k" (by decide) ((k : ℕ) : ℂ)
     rw [HoareQftMeasureValues.wires_smul, HoareQftMeasureValues.wires_w,

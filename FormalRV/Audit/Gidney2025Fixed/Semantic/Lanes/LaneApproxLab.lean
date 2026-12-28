@@ -10,7 +10,6 @@ spectator word with those bits cleared (`labAL_eq`), so Gidney2025's label lemma
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 

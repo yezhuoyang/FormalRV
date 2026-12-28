@@ -4,9 +4,9 @@ import FormalRV.Compile.Lowering.RecordCompiler.SymbolicCallEntry
 /-!
 # Concrete resource frame of a call binding
 
-This module derives the concrete resource frame from the actual simultaneous call binding: `frame`, `entered`
-and `admitted` show that the four symbolic administrative names evaluate to the bases captured in the caller
-environment.
+This module derives the concrete resource frame from the actual simultaneous call binding: `frame`,
+`entered` and `admitted` show that the four symbolic administrative names evaluate to the bases
+captured in the caller environment.
 -/
 
 namespace FormalRV.Compile.CallFrameEntry

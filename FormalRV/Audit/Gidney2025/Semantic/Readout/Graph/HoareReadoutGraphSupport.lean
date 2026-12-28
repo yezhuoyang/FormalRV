@@ -5,15 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphBasis
 # Spectator cells and graph entries from the coherent readout row
 
 This module shows that the stronger coherent readout row also recovers the reset assertion on mixed
-spectators. `reset_with_cells` retains fixed spectator cells by consuming the parsed readout assertion, with
-the generic Kraus support rule supplying cross-term support; the later lemmas read branch marginals
-(`cells_of_branch_marginal`, `branch_diagonal`, `branch_pair_cells`) and recover the graph entries of a
-state from a reference or a marginal (`graph_entries_of_reference`, `graph_entries_of_marginal`).
+spectators. `reset_with_cells` retains fixed spectator cells by consuming the parsed readout
+assertion, with the generic Kraus support rule supplying cross-term support; the later lemmas read
+branch marginals (`cells_of_branch_marginal`, `branch_diagonal`, `branch_pair_cells`) and recover
+the graph entries of a state from a reference or a marginal (`graph_entries_of_reference`,
+`graph_entries_of_marginal`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025
 
@@ -90,7 +89,7 @@ theorem reset_support (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     (C : BaseCom (v "dim")) (rows : SourceRow row defs (F + 2) c (v "dim") C) :
     Triple (satCells (v "dim") (zeroBandCells (v "cb") (v "W"))) C
       (satCells (v "dim") (dataCells v 0)) := by
-  simpa only [List.append_nil] using! reset_with_cells F c v hc hr hg ht C rows []
+  simpa only [List.append_nil] using reset_with_cells F c v hc hr hg ht C rows []
     (fun p hp ↦ False.elim (List.not_mem_nil hp))
     (fun p hp ↦ False.elim (List.not_mem_nil hp))
 
@@ -124,10 +123,10 @@ theorem column_zero_of_diag_zero {dim : Nat} (rho : DensityMat dim)
     (hpos : rho.PosSemidef) (j : Fin (2 ^ dim)) (hz : rho j j = 0) :
     ∀ i, rho i j = 0 := by
   have hv : rho *ᵥ Pi.single j 1 = 0 :=
-    hpos.dotProduct_mulVec_zero_iff.mp (by simpa using! hz)
+    hpos.dotProduct_mulVec_zero_iff.mp (by simpa using hz)
   intro i
   have hi := congrFun hv i
-  simpa using! hi
+  simpa using hi
 
 theorem diag_nonzero_of_entry {dim : Nat} (rho : DensityMat dim)
     (hpos : rho.PosSemidef) (i j : Fin (2 ^ dim)) (hij : rho i j ≠ 0) :
@@ -230,7 +229,7 @@ theorem branch_pair_cells (dim base width : Nat) (hf : base + width ≤ dim)
   · by_cases hgm : ewWord base width g = m.val
     · exact satCells_smul _ (satCells_outerOf L hL f g (hl hfm) (hr hgm))
     · simp only [ite_eq_right hgm, star_zero, mul_zero, zero_smul, satCells, Matrix.zero_mul]
-  · simp only [ite_eq_right hfm, zero_mul, zero_smul, satCells, Matrix.mul_zero, Matrix.zero_mul]
+  · simp only [ite_eq_right hfm, zero_mul, zero_smul, satCells, Matrix.mul_zero]
 
 theorem graph_entries_of_reference (v : String → Nat) (hg : Geometry v)
     (addr aw : Nat) (ha : addr + aw ≤ v "dim") (rs : List Nat)
@@ -337,8 +336,6 @@ theorem graph_entries_of_marginal (v : String → Nat) (hg : Geometry v)
 section
 
 set_option autoImplicit false
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 16000
 open FormalRV.QParamSpec.Hoare
 
 open FormalRV.Framework FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.SeqBasisWriter

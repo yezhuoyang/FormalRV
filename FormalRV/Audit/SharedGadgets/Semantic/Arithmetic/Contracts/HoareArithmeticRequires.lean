@@ -9,15 +9,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoarePreparationRequire
 /-!
 # Numeric conditions at the preparation/arithmetic boundary: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareArithmeticRequires`
-that read no program: `block_index_lt`. Beverland2022, CainXu2026, GidneyEkera2021 and Zhou2025 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareArithmeticRequires` keeps the rows that
-read `GE2021.prog`.
+The declarations of
+`FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareArithmeticRequires` that read no
+program: `block_index_lt`. Beverland2022, CainXu2026, GidneyEkera2021 and Zhou2025 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareArithmeticRequires` keeps the
+rows that read `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareArithmeticRequires
 

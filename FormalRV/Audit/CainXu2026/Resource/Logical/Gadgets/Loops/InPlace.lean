@@ -27,7 +27,8 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
 
-open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
+open FormalRV.QParamSpec.BasisRail
+  (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
 /-! ## §17 Draper's mod-2ⁿ in-place adder — six more columns, and a second log
 
@@ -102,7 +103,8 @@ theorem qclaInPlace_defines :
               (Circ.seq
                 (Circ.call "qclaCarry" [GExpr.sub (GExpr.var "n") (GExpr.lit 1),
                   GExpr.add (GExpr.sub (GExpr.var "lg") (GExpr.lit 1))
-                    (GExpr.sub (GExpr.sub (GExpr.var "n") (GExpr.pow (GExpr.lit 2) (GExpr.var "lg")))
+                    (GExpr.sub (GExpr.sub (GExpr.var "n")
+                    (GExpr.pow (GExpr.lit 2) (GExpr.var "lg")))
                       (GExpr.sub (GExpr.sub (GExpr.var "n")
                         (GExpr.pow (GExpr.lit 2) (GExpr.var "lg"))) (GExpr.lit 1))),
                   GExpr.var "qb", GExpr.var "st", GExpr.var "qz", GExpr.var "qx"]
@@ -410,7 +412,7 @@ theorem ipToff_value_at (F : Nat) (c : Ctx) (A B : SExpr) (nv lgv : Nat)
     rw [evalF_sub_any, evalF_var_any, evalF_lit_any, look_n2p]
     have h2 := congrArg (fun m : ℕ => ((m : ℕ) : ℂ)) (show (nv - 1) + 1 = nv by omega)
     push_cast at h2 ⊢
-    first | linear_combination -h2 | linear_combination h2
+    linear_combination -h2
   rw [show F + 4 = (F + 1) + 3 from rfl]
   simp only [evalF_sub_any, evalF_mul_any, evalF_lit_any, evalF_ilog2_any, evalF_var_any,
     hsub1, wgt_value_at (F + 1) _ _ (nv - 1) (hsub1 (F + 1 + 2)), toN_natCast,
@@ -422,7 +424,7 @@ theorem ipToff_value_at (F : Nat) (c : Ctx) (A B : SExpr) (nv lgv : Nat)
     simp only [ipToffN, carryToffN]; omega
   have h2 := congrArg (fun m : ℕ => ((m : ℕ) : ℂ)) key
   push_cast at h2 ⊢
-  first | linear_combination -h2 | linear_combination h2
+  linear_combination -h2
 
 /-- The `.var "n"` / `.var "lg"` instance — the shape §17f's own line writes.  `qclaRunwayAdd`'s
     line calls the same `define` at `plen`, which is why the general form above exists. -/
@@ -443,7 +445,7 @@ theorem ipCliffD_value_at (F : Nat) (c : Ctx) (A : SExpr) (nv : Nat)
     look_n1p]
   have h2 := congrArg (fun m : ℕ => ((m : ℕ) : ℂ)) (show (6 * nv - 7) + 7 = 6 * nv by omega)
   push_cast at h2 ⊢
-  first | linear_combination -h2 | linear_combination h2
+  linear_combination -h2
 
 theorem ipCliffD_value (F : Nat) (c : Ctx) (nv : Nat) (hn : c.lookupVar "n" = ((nv : ℕ) : ℂ))
     (hgt : 2 < nv) :

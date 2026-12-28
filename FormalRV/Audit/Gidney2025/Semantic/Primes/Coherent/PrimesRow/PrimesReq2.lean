@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionBounds
 /-!
 # Each prime's `gOnePrime` requirement from the `gPrimes` requirement
 
-This module derives each prime's `gOnePrime` requirement at its call context from the `gPrimes` requirement
-(`prime_req`): the callee's per-prime clauses are the caller's at that prime (`via_loop`), its global
-clauses the caller's (`via_glob`), and its record-layout clauses the caller's layout read at that prime's
-record base (`p_layout`).
+This module derives each prime's `gOnePrime` requirement at its call context from the `gPrimes`
+requirement (`prime_req`): the callee's per-prime clauses are the caller's at that prime
+(`via_loop`), its global clauses the caller's (`via_glob`), and its record-layout clauses the
+caller's layout read at that prime's record base (`p_layout`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.PrimesFramed
 
@@ -84,7 +82,8 @@ theorem p_layout :
   · exact le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "cb" _)
       (cw_at FL hFL c u hu p2 p8 p11 _ _ (VC "P" _))) (VC "recBase" _) (holds_conj _ _ _ 38 _ hr)
   · exact le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "recBase" _)
-      (evalF_mul_nat _ _ _ _ _ _ _ (VC "P" _) (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (VC "P" _)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
         (valN_sub _ _ _ _ _ _ _ (VC "W3a" _) (evalF_lit_any _ _ _ _) p11) (VC "W3b" _))
         (evalF_lit_any _ _ _ _)))) (VC "recTop" _) (holds_conj _ _ _ 39 _ hr)
   · exact lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (VC "maskBits" _)
@@ -130,14 +129,16 @@ theorem prime_req (k : Nat) (hk : k < u "P") :
   have n45 : SProp'.holds gDefs FL (ck c u k) (conj 45 oprow.requires) :=
     holds_le _ _ _ _ _ _ _ (V "top" (by decide) _) (valN_sub _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ hcb) (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hi)
-        (cwk _ 1 (evalF_lit_any _ _ _ _))) (by rw [Nat.one_mul]; omega)) (by rw [Nat.one_mul]; omega)
+        (cwk _ 1 (evalF_lit_any _ _ _ _))) (by rw [Nat.one_mul]; omega))
+        (by rw [Nat.one_mul]; omega)
   have n46 : SProp'.holds gDefs FL (ck c u k) (conj 46 oprow.requires) :=
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb)
       (cwk _ (u "P" - k) (valN_sub _ _ _ _ _ _ _ (V "P" (by decide) _)
         (valN_var _ _ _ _ _ hi) hk.le))) (V "recBase" (by decide) _) (by omega)
   have n47 : SProp'.holds gDefs FL (ck c u k) (conj 47 oprow.requires) :=
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "recBase" (by decide) _)
-      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hi) (evalF_lit_any _ _ _ _))
+      (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hi) (evalF_lit_any _ _ _ _))
         (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
           (V "W3a" (by decide) _) (evalF_lit_any _ _ _ _) p11) (V "W3b" (by decide) _))
           (evalF_lit_any _ _ _ _)))) (V "recTop" (by decide) _) (by omega)

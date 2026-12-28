@@ -5,16 +5,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 /-!
 # Coherent gUnloop3 requires read as numbers
 
-This module reads the coherent `gUnloop3` row's parsed `requires` as numbers (`TopNum`, `top_num`): the
-production layout (`TopLayout`, so every trip's geometry by `geometry_of_top`), the rounds' numbers (the
-trips' table values and laws), and the closing vent's table and ANF law.
+This module reads the coherent `gUnloop3` row's parsed `requires` as numbers (`TopNum`, `top_num`):
+the production layout (`TopLayout`, so every trip's geometry by `geometry_of_top`), the rounds'
+numbers (the trips' table values and laws), and the closing vent's table and ANF law.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -66,27 +62,33 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     lt_of_holds _ _ _ _ _ _ _ (lit 0) (vv "w3") h2, hW3a,
     lt_of_holds _ _ _ _ _ _ _ (lit 0) (vv "W3b") h4,
     le_of_holds _ _ _ _ _ _ _ (lit 2) (vv "modulus") h5,
-    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase") (evalF_mul_nat _ _ _ _ _ _ _
+    le_of_holds _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase") (evalF_mul_nat _ _ _ _ _ _ _
       (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "D") (lit 2)))) (vv "resBase") h6,
-    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase") (evalF_mul_nat _ _ _ _ _ _ _
+    le_of_holds _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase") (evalF_mul_nat _ _ _ _ _ _ _
       (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "helpBase") h7,
-    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase") (evalF_mul_nat _ _ _ _ _ _ _
+    le_of_holds _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase") (evalF_mul_nat _ _ _ _ _ _ _
       (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "addrBase") h8,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase")
       (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))) (vv "ppBase") h9,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "dim") h10,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _
         (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) hW3a)
         (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
           (widthE_l3 fl c v hv))))
         (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "ell"))) (lit 2)) hrelv) (vv "recBase") h11,
-    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "recBase")
+    le_of_holds _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "recBase")
       (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) hW3a) (vv "W3b")))
       (lit 2)) (vv "recTop") h12,
     le_of_holds _ _ _ _ _ _ _ (vv "recTop") (vv "dim") h13,
     le_of_holds _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3a") (vv "w3")) (vv "D") h14,
-    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase") (evalF_mul_nat _ _ _ _ _ _ _
+    le_of_holds _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase") (evalF_mul_nat _ _ _ _ _ _ _
       (lit 3) (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (vv "w3")))) (vv "helpBase") h15,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "top") h16,
     le_of_holds _ _ _ _ _ _ _ (vv "top") (vv "cb") h17⟩
@@ -143,19 +145,24 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
       have hk1 := bind_values _ (withU2 v u2) hvu "k" k
       have hp2' : SExpr.evalF l3Defs fl ((c.withVar "u2" (u2 : ℂ)).withVar "k" (k : ℂ)) pow2wE =
           ((2 ^ (2 * v "w3") : Nat) : ℂ) :=
-        valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
+        valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2)
+          (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
           (valN_var _ _ _ _ _ (by simpa [withU2, Symbolic.Env.update] using! hk1 "w3")))
       have h1 := erv k hk
       rw [allLt_iff_de _ _ _ _ _ _ _ hp2'] at h1
       have h2 := h1 addr ha
       have hk2 := bind_values _ _ hk1 "addr" addr
       have hf : fl = (F + 2 * v "W3b" + 3) +
-          AnfFold.anfFuel (2 * Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr "w3")
+          AnfFold.anfFuel (2 * Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr"
+          addr "w3")
             (Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr "ell" + 1)
-            (2 ^ (2 * Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr "w3")) + 9 := by
-        simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel, Symbolic.Env.update, withU2]; simp; omega
+            (2 ^ (2 * Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr
+              "w3")) + 9 := by
+        simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel,
+          Symbolic.Env.update, withU2]; simp; omega
       rw [hf] at h2
-      have r := roundVal_read _ _ (Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr) tanf
+      have r := roundVal_read _ _
+        (Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr) tanf
         hk2 (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n) T hTa
         (by simp only [Symbolic.Env.update, withU2]; simp; omega)
         (by simpa [Symbolic.Env.update] using! hj) h2
@@ -167,7 +174,8 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
       · have hvk := k2_values _ (withU2 v u2) hvu k2
         have h := (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed fl
           _ tripTables_calls _).mpr (eht k2 hk2)
-        have hf : fl = FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 9) (withK2 (withU2 v u2) k2) := rfl
+        have hf : fl = FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 9)
+          (withK2 (withU2 v u2) k2) := rfl
         rw [hf] at h
         have r := (tabsAt_of_tripTables _ _ (withK2 (withU2 v u2) k2) tanf tb hvk
           (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n)
@@ -180,9 +188,10 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
       · have := (vals k hk addr ha).2
         simpa [tBk, trip] using! this
     have htopT : trip v u2 "top" + trip v u2 "u2" * (2 * trip v u2 "W3b" *
-        bandWidth (trip v u2)) + CWFN (trip v u2) + HoareUnloop3RecordSource.fourthWidth (trip v u2) ≤ trip v u2 "cb" := by
-      change v "top" + u2 * (2 * v "W3b" * bandWidth v) + CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤
-        v "cb" + u2 * (2 * v "W3b" * bandWidth v)
+        bandWidth (trip v u2)) + CWFN (trip v u2) + HoareUnloop3RecordSource.fourthWidth
+        (trip v u2) ≤ trip v u2 "cb" := by
+      change v "top" + u2 * (2 * v "W3b" * bandWidth v) + CWFN v +
+        HoareUnloop3RecordSource.fourthWidth v ≤ v "cb" + u2 * (2 * v "W3b" * bandWidth v)
       omega
     have hdl : trip v u2 "dlogBase" + 3 * (trip v u2 "W3a" * trip v u2 "w3") ≤
         trip v u2 "resBase" := by
@@ -214,7 +223,8 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
           [.lit (2 * v "w3"), .lit (v "ell" + 1), .lit (v "ventC"), .lit addr] (by
           simp only [lvArgs, List.map_cons, List.map_nil, evalF_lit_any]
           rw [evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (va _ "w3"),
-            evalF_add_nat _ _ _ _ _ _ _ (va _ "ell") (evalF_lit_any _ _ _ 1), va _ "ventC", va _ "addr"]
+            evalF_add_nat _ _ _ _ _ _ _ (va _ "ell") (evalF_lit_any _ _ _ 1), va _ "ventC",
+            va _ "addr"]
           simp [Symbolic.Env.update]),
         show fl - 1 + 1 = (F + 2 * v "W3b" + 3 + 7) + K + 2 by omega]
       have hta : ∀ n, ca.lookupArr "Tanf" n = (tanf n : ℂ) := fun n ↦ by
@@ -245,7 +255,8 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     have hvh := bind_values _ _ hvl "mH" hi
     set cc := ((c.withVar "b" (b : ℂ)).withVar "mL" (lo : ℂ)).withVar "mH" (hi : ℂ)
     have lv (s : String) (n : Nat)
-        (hs : Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update v "b" b) "mL" lo) "mH" hi s = n) (f : Nat) :
+        (hs : Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update v "b" b) "mL" lo) "mH"
+        hi s = n) (f : Nat) :
         SExpr.evalF gDefs f cc (.var s) = (n : ℂ) := valN_var gDefs f cc s n ((hvh s).trans
           (by rw [hs]))
     have htc : ∀ n, cc.lookupArr "Tanf" n = (tanf n : ℂ) := fun n ↦ by

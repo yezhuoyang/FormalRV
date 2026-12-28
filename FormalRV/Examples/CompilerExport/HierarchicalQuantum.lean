@@ -10,8 +10,6 @@ namespace FormalRV.CompilerExportTests.HierarchicalQuantum
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation HierarchicalFile AddressedPauliMatrix
 open FormalRV.CompilerExportTests.GuardComposition.Nested (source target)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def place : Placement := fun address _ ↦ address.2
 def inventory : List GroundFactor :=

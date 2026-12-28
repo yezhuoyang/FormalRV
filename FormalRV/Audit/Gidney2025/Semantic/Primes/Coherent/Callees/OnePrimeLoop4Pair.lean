@@ -5,14 +5,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Callees.OnePrimeLoop2P
 /-!
 # Fourth-loop row on pairs of members
 
-This module reads the fourth loop's parsed row on pairs of its members, polarized over its amplitude table
-(`family_pair`): with the loop's records forgotten, every pair of input labels moves to the pair of output
-labels. `l4_pair` states it for the `gLoop4` row.
+This module reads the fourth loop's parsed row on pairs of its members, polarized over its amplitude
+table (`family_pair`): with the loop's records forgotten, every pair of input labels moves to the
+pair of output labels. `l4_pair` states it for the `gLoop4` row.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 

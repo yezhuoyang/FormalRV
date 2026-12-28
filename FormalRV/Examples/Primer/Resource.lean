@@ -5,26 +5,27 @@ import FormalRV.QParamSpec.ExprLemmas
 /-!
 # Resource column of the `primer.prog` library
 
-This module proves the parsed `resource` block of each of the twelve gadgets of `primer.prog` (environment
-`pG`, spec table `pGD`) against the priced cost of its elaborated call. Each row has the same pieces: a
-`*_resource_is_the_parse` pin, a `*_resource_is_not_empty` check (an empty block would hold of every cost), the
-`*_cost` lemma for `Circ.cost?`, the `*_specCostOK` theorem, and negative controls `*_refutes_*` at an
-arbitrary and at a concrete wrong cost. `specCostOK` constrains only the toffoli, t, clifford, rot and meas
-keys. The loop rows are `nparH`, `hLayerCollapsed`, `rzLadder` (stated within its `requires 3 ≤ j`, since
-`rzCost` classifies an `Rz` by index) and `djOracle`, the last through the `popCountBelow` bridge
-`popCountBelow_app_eval`; `gadgetPaper` is priced as a measurement-conditioned body, and `rungCell` is met
-on both arms of its `k = 0` case split.
+This module proves the parsed `resource` block of each of the twelve gadgets of `primer.prog`
+(environment `pG`, spec table `pGD`) against the priced cost of its elaborated call. Each row has
+the same pieces: a `*_resource_is_the_parse` pin, a `*_resource_is_not_empty` check (an empty block
+would hold of every cost), the `*_cost` lemma for `Circ.cost?`, the `*_specCostOK` theorem, and
+negative controls `*_refutes_*` at an arbitrary and at a concrete wrong cost. `specCostOK`
+constrains only the toffoli, t, clifford, rot and meas keys. The loop rows are `nparH`,
+`hLayerCollapsed`, `rzLadder` (stated within its `requires 3 ≤ j`, since `rzCost` classifies an `Rz`
+by index) and `djOracle`, the last through the `popCountBelow` bridge `popCountBelow_app_eval`;
+`gadgetPaper` is priced as a measurement-conditioned body, and `rungCell` is met on both arms of its
+`k = 0` case split.
 
 ## Notes on reading the rows
 
-The other keys (`ops`, `qubits`, `depth`, `width`, `toffdepth`) dispatch to `True` in `specCostOK`, so
-they are decoration, not claims; the `trivial`s that discharge them are kept one per line to show this.
-`rzCost` classifies an `Rz` by its index, which makes two rows index-sensitive. In `rzLadder` the cell
-is a Clifford at `j ∈ {0, 1}` and a `T` at `j = 2`, so the declared `clifford: 0, rot: n` is false
-off the `requires` (§7c). In `rungCell` the three ABC rotations carry the halved angle, index `k + 2`,
-so at `k = 0` they are `T`s; its line, `t: (if k = 0 then 2 else 0)`, `rot: (if k = 0 then 0 else 2)`,
-`clifford: 2`, is `Circ.cost?`'s value at every `k`. The `crzCost`/`rzCtrlCost` disagreement in the
-cost model is still unrepaired (§9c).
+The other keys (`ops`, `qubits`, `depth`, `width`, `toffdepth`) dispatch to `True` in `specCostOK`,
+so they are decoration, not claims; the `trivial`s that discharge them are kept one per line to show
+this. `rzCost` classifies an `Rz` by its index, which makes two rows index-sensitive. In `rzLadder`
+the cell is a Clifford at `j ∈ {0, 1}` and a `T` at `j = 2`, so the declared `clifford: 0, rot: n`
+is false off the `requires` (§7c). In `rungCell` the three ABC rotations carry the halved angle,
+index `k + 2`, so at `k = 0` they are `T`s; its line, `t: (if k = 0 then 2 else 0)`,
+`rot: (if k = 0 then 0 else 2)`, `clifford: 2`, is `Circ.cost?`'s value at every `k`. The
+`crzCost`/`rzCtrlCost` disagreement in the cost model is still unrepaired (§9c).
 
 `primer.prog` is not a Lean dependency: editing it does not invalidate this module's olean, so touch
 this file after editing the `.prog`, or the `rfl` parse pins keep the old parse.
@@ -38,9 +39,9 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ popcN_eq_list_sum sum_bitmask cost_seq cost_add_eq cost_unrollAsc_const cost_call_forRange_sum cost_call_forRange_const)
-
-set_option maxHeartbeats 1600000
+open FormalRV.QParamSpec.BasisCostAlgebra
+  (popcN popcN_succ popcN_eq_list_sum sum_bitmask cost_seq cost_add_eq cost_unrollAsc_const
+  cost_call_forRange_sum cost_call_forRange_const)
 
 /-! ## §0 The file, as a parse -/
 
@@ -421,10 +422,11 @@ theorem MAJ_refutes_toffoli_zero (F : Nat) (c : Ctx) :
 /-! ## §6 `mz` — the measuring row
 
 The `meas` key is real here.  The body is `measure q0 ↦ c[cb]` then `when c[cb]: X(q0)`, and
-`Circ.costN?`'s `.cif` arm at `n = 0` prices the body unconditionally (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`) — so
-the `X` is charged whether or not the branch is taken.  That is a worst-case reading, and it is
-the reading `specCostOK` is an equality against; a `resource` line is a bound, not an expectation.
-The declared `clifford: 1` matches it exactly. -/
+`Circ.costN?`'s `.cif` arm at `n = 0` prices the body unconditionally
+(`FormalRV/QParam/GateLang/CostAndInstantiation.lean`) — so the `X` is charged whether or not the
+branch is taken.  That is a worst-case reading, and it is the reading `specCostOK` is an equality
+against; a `resource` line is a bound, not an expectation. The declared `clifford: 1` matches it
+exactly. -/
 
 qparmspec_def mzR from
   "FormalRV/Examples/Primer/primer.prog" for "mz"
@@ -872,8 +874,7 @@ theorem gadgetPaper_cost (F D A N CB : Nat) (env : VarEnv) :
         (Circ.X (GExpr.lit A))).costN? 0 env [] = _
     refine Eq.trans (cost_seq hRz (show Circ.cost? env [] (Circ.X (GExpr.lit A))
         = some ({ cliff := 1 } : Cost) from rfl)) ?_
-    simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq]
-    try and_intros
+    simp only [cost_add_eq]
     all_goals first | trivial | omega
   refine Eq.trans (cost_seq hCX (cost_seq
     (show Circ.cost? env [] (Circ.H (GExpr.lit A)) = some ({ cliff := 1 } : Cost) from rfl)
@@ -881,7 +882,7 @@ theorem gadgetPaper_cost (F D A N CB : Nat) (env : VarEnv) :
       (show Circ.cost? env [] (Circ.measure (GExpr.lit A) (GExpr.lit CB))
         = some ({ meas := 1 } : Cost) from rfl) hcif))) ?_
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq]
-  try and_intros
+  and_intros
   all_goals first | trivial | omega
 
 theorem gadgetPaper_specCostOK (F : Nat) (c : Ctx) (N : Nat)
@@ -971,7 +972,8 @@ theorem rungCell_resource_is_not_empty : rungCellR.resource ≠ [] := by
   rw [rungCell_resource_is_the_parse]; simp
 
 /-- **The circuit's price — `crzCost` at the row's own index.**  `.ctrl` costs its body at
-    one more control, and `costN? 1` on an `.Rz` is `crzCost` of the Rz's own index, here `k + 1`. -/
+    one more control, and `costN? 1` on an `.Rz` is `crzCost` of the Rz's own index, here `k +
+    1`. -/
 theorem rungCell_cost (F B K : Nat) (env : VarEnv) :
     Circ.cost? env [] (FormalRV.QParam.elabAt pG [] (F + 3) env
         (Circ.call "rungCell" [GExpr.lit B, GExpr.lit K] MapExpr.idM))

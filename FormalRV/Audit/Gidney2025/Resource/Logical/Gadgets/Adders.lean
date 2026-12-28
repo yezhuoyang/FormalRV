@@ -3,28 +3,29 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Gradient
 /-!
 # Gidney 2025 resource columns: the adder and loop-2 columns
 
-This module proves the welded resource columns of the Gidney 2025 adders and second loops. §12 covers the
-popcount pair and the adder: the `define` chain `bit` under `popCountBelow` under `cliffBack`, the popcount
-leaves `prepMaskedP` and `prepConst`, `gidneyAddNoCarry`, `conditionalAddPNC`, `addConstNoCarry`, and the
-column `gidneyModAddBack_R_count_parsed_holds`. §14 welds the step columns `gLoop2Step` and `gUnloop2Step`,
-with the missing `.pow` arm of the evaluator (`FormalRV.QParamSpec.BasisRail.valN_pow`) and the `@ shift` block shown transparent to
-the cost walk (`embed_is_cost_transparent`). §16 welds `gLoop2` and `gUnloop2`, whose four `Σ`-bodied
+This module proves the welded resource columns of the Gidney 2025 adders and second loops. §12
+covers the popcount pair and the adder: the `define` chain `bit` under `popCountBelow` under
+`cliffBack`, the popcount leaves `prepMaskedP` and `prepConst`, `gidneyAddNoCarry`,
+`conditionalAddPNC`, `addConstNoCarry`, and the column `gidneyModAddBack_R_count_parsed_holds`. §14
+welds the step columns `gLoop2Step` and `gUnloop2Step`, with the missing `.pow` arm of the evaluator
+(`FormalRV.QParamSpec.BasisRail.valN_pow`) and the `@ shift` block shown transparent to the cost
+walk (`embed_is_cost_transparent`). §16 welds `gLoop2` and `gUnloop2`, whose four `Σ`-bodied
 `define`s are evaluated in closed ℕ form.
 
 ## The bounded loop rules
 
-§15 gives the bounded loop rules `cost_unrollAsc_sum_bdd` and `cost_call_forRange_sum_bdd`, which the
-remaining loop columns need: a per-trip cell is priced only for trips inside the loop's range.
-`gLoop2_cell_is_wrong_out_of_range` prices three trips of `gLoop2Step` whose costs differ in every key, so
-no single cell family can serve an unbounded `∀ k` hypothesis, and `cost_unrollAsc_sum_bdd_is_satisfiable`
-shows that the bounded rule fires where the unbounded one cannot.
+§15 gives the bounded loop rules `cost_unrollAsc_sum_bdd` and `cost_call_forRange_sum_bdd`, which
+the remaining loop columns need: a per-trip cell is priced only for trips inside the loop's range.
+`gLoop2_cell_is_wrong_out_of_range` prices three trips of `gLoop2Step` whose costs differ in every
+key, so no single cell family can serve an unbounded `∀ k` hypothesis, and
+`cost_unrollAsc_sum_bdd_is_satisfiable` shows that the bounded rule fires where the unbounded one
+cannot.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -251,7 +252,7 @@ theorem gPrepMaskedP_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, prepMaskCost, Cost.mk.injEq, gMaskCell, apply_ite Cost.t,
     apply_ite Cost.toff, apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-  simpa using! FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount pv Wv
+  simpa using FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount pv Wv
 
 theorem gPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (WE dE : GExpr) (m : MapExpr) (hm : m.isId = true) (Wv dv : Nat)
@@ -300,7 +301,7 @@ theorem gPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, prepMaskCost, Cost.mk.injEq, gMaskCell, apply_ite Cost.t,
     apply_ite Cost.toff, apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-  simpa using! FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount dv Wv
+  simpa using FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount dv Wv
 
 /-- Anti-vacuity for §12b, and it separates the three popcounts.  `p = 0 / 5 / 7` at width 4
     gives `0 / 2 / 3` Cliffords — if the walk were blind to the bit test these would collapse. -/
@@ -353,7 +354,6 @@ theorem gRevCell_sum (j : Nat) (F : Cost → Nat) :
         simp only [gRevCell, Nat.sub_self, ite_eq_left]]
   simp [Finset.sum_const, Finset.card_range]
 
-set_option maxHeartbeats 1000000 in
 theorem gidneyAddNoCarry_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (j : Nat)
     (hnE : nE.eval eenv aenv = j + 2) :
@@ -438,7 +438,6 @@ theorem gAddConstNoCarry_defines :
               (Circ.call "prepConst" [.var "W", .var "d"] MapExpr.idM)) :=
   ⟨_, rfl, rfl, rfl⟩
 
-set_option maxHeartbeats 1000000 in
 theorem gConditionalAddPNC_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (WE flagE pE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (j pv : Nat)
     (hWE : WE.eval eenv aenv = j + 2) (hpE : pE.eval eenv aenv = pv) :
@@ -454,11 +453,10 @@ theorem gConditionalAddPNC_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : N
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (gidneyAddNoCarry_elab_cost eenv lenv f _ _ _ rfl j hWE)
       (gPrepMaskedP_elab_cost eenv lenv (f + 13) _ _ _ _ rfl (j + 2) pv hWE hpE))) ?_
-  simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, condAddCost, prepMaskCost,
-    Cost.mk.injEq]
+  simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, condAddCost,
+    prepMaskCost, Cost.mk.injEq]
   and_intros <;> first | omega | trivial
 
-set_option maxHeartbeats 1000000 in
 theorem gAddConstNoCarry_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (WE dE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (j dv : Nat)
     (hWE : WE.eval eenv aenv = j + 2) (hdE : dE.eval eenv aenv = dv) :
@@ -474,8 +472,8 @@ theorem gAddConstNoCarry_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (gidneyAddNoCarry_elab_cost eenv lenv f _ _ _ rfl j hWE)
       (gPrepConst_elab_cost eenv lenv (f + 13) _ _ _ rfl (j + 2) dv hWE hdE))) ?_
-  simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, condAddCost, prepMaskCost,
-    Cost.mk.injEq]
+  simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, condAddCost,
+    prepMaskCost, Cost.mk.injEq]
   and_intros <;> first | omega | trivial
 
 /-! ### §12e `gidneyModAddBack`, on the elaborate -/
@@ -509,7 +507,6 @@ def backCost (bits p : Nat) : Cost :=
   { t := 7 * bits, toff := bits, cliff := 2 * popCount p (bits + 1) + 14 * bits + 2,
     meas := bits + 1 }
 
-set_option maxHeartbeats 1000000 in
 theorem gidneyModAddBack_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bitsE pE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (j pv : Nat)
     (hbE : bitsE.eval eenv aenv = j + 1) (hpE : pE.eval eenv aenv = pv) :
@@ -532,8 +529,8 @@ theorem gidneyModAddBack_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
                 (Circ.cif _ (Circ.X _))) = some ({ cliff := 1 } : Cost) from rfl))))) ?_
   · show (GExpr.add bitsE (.lit 1)).eval eenv aenv = j + 2
     simp only [nexpr_eval, hbE]
-  · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, backCost, condAddCost,
-      Cost.mk.injEq, show j + 1 + 1 = j + 2 from rfl]
+  · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, backCost,
+      condAddCost, Cost.mk.injEq, show j + 1 + 1 = j + 2 from rfl]
     and_intros <;> first | omega | trivial
 
 /-! ### §12f The eighth column — `gidneyModAddBack`, welded -/
@@ -609,14 +606,16 @@ theorem backCost_moves_with_p :
 
 These need §12's popcount chain plus `Circ.embed`, since
 both bodies are `@ shift(dlogBase)` blocks.  `Circ.costN?`'s `.embed` arm is transparent
-(`Circ.costN?` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean`, `.embed _ b => b.costN? n env aenv`) and `cost_embed` below says so as a
-theorem rather than leaving it assumed.
+(`Circ.costN?` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean`,
+`.embed _ b => b.costN? n env aenv`) and `cost_embed` below says so as a theorem rather than leaving
+it assumed.
 
 **And the spec half needed an `evalF` arm that does not exist.**  `QParamEval` ships
-`evalF_add_nat` / `_mul_nat` / `_sub_nat` / `_fdiv_nat` / `_mod_nat` but no general `FormalRV.QParamSpec.BasisRail.valN_pow`
-— only `evalF_pow_two_var`, which matches `2^v` at a bare variable exponent.  Both step lines are
-`2^(n+1)` and `2^(n−cl)`, i.e. `.pow` at a compound exponent, so neither matched.  §14a supplies it
-in three lines off `evalF_pow_any`; it is rail material and belongs upstream, not here.
+`evalF_add_nat` / `_mul_nat` / `_sub_nat` / `_fdiv_nat` / `_mod_nat` but no general
+`FormalRV.QParamSpec.BasisRail.valN_pow` — only `evalF_pow_two_var`, which matches `2^v` at a bare
+variable exponent.  Both step lines are `2^(n+1)` and `2^(n−cl)`, i.e. `.pow` at a compound
+exponent, so neither matched.  §14a supplies it in three lines off `evalF_pow_any`; it is rail
+material and belongs upstream, not here.
 
 The ℕ-monus is real and is discharged, not assumed: `2^(n+1) − modulus·2^(n−cl)` is honest only
 because `modulus·2^(n−cl) < 2^n`, which is the block's own `requires` for `gLoop2Step` and is
@@ -837,7 +836,8 @@ theorem cliffU2Step_evalF (dim n cl md : Nat) (hn : 2 ≤ n) (hcl : cl ≤ n)
   have hWE : SExpr.evalF gDefs 62 c1 (SExpr.add (.var "n") (.lit 1)) = ((n + 1 : ℕ) : ℂ) :=
     evalF_add_nat gDefs 62 c1 _ _ _ 1 (by rw [evalF_var_any, hn1]) (evalF_lit_any _ _ _ _)
   have hpow : SExpr.evalF gDefs 62 c1 (SExpr.pow (.lit 2) (.var "n")) = ((2 ^ n : ℕ) : ℂ) :=
-    FormalRV.QParamSpec.BasisRail.valN_pow gDefs 62 c1 _ _ 2 _ (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hn1])
+    FormalRV.QParamSpec.BasisRail.valN_pow gDefs 62 c1 _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (by rw [evalF_var_any, hn1])
   rw [show (63 : Nat) = 60 + 3 from rfl, evalF_add_any,
       cliffCondAdd_app_value 60 c1 _ _ n (2 ^ n - md * 2 ^ (n - cl))
         (by rw [evalF_var_any, hn1])
@@ -860,7 +860,8 @@ theorem cost_embed {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (o : GExpr) (b
   rw [FormalRV.QParam.elab_embed]; exact h
 
 /-- Anti-vacuity: an `@ shift` really does keep the tally, and the shift really is applied —
-    the two differ in the elaborate (`.embed (.lit 7) _` vs `.embed (.lit 0) _`) and agree in cost. -/
+    the two differ in the elaborate (`.embed (.lit 7) _` vs `.embed (.lit 0) _`) and agree in
+    cost. -/
 theorem embed_is_cost_transparent :
     Circ.cost? [] [] (elabAt gGadgets [] 9 []
         (Circ.embed (.lit 7) (Circ.call "prepMaskedP" [.lit 4, .lit 5, .lit 40] MapExpr.idM)))
@@ -917,7 +918,6 @@ theorem gUnloop2Step_defines :
                  GExpr.add (.var "cb") (GExpr.sub (.var "n") (.lit 1))] MapExpr.idM)) :=
   ⟨_, rfl, rfl, rfl⟩
 
-set_option maxHeartbeats 1000000 in
 theorem gLoop2Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE clE mdE dbE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (j clv mdv : Nat)
     (hnE : nE.eval eenv aenv = j + 2) (hclE : clE.eval eenv aenv = clv)
@@ -948,11 +948,10 @@ theorem gLoop2Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   · show mdE.eval eenv aenv * 2 ^ (nE.eval eenv aenv - clE.eval eenv aenv)
       = mdv * 2 ^ (j + 2 - clv)
     rw [hnE, hclE, hmdE]
-  · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, loop2StepCost, condAddCost,
-      Cost.mk.injEq, show j + 1 + 2 = j + 3 from rfl]
+  · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, loop2StepCost,
+      condAddCost, Cost.mk.injEq, show j + 1 + 2 = j + 3 from rfl]
     and_intros <;> first | omega | trivial
 
-set_option maxHeartbeats 1000000 in
 theorem gUnloop2Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE clE mdE dbE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (j clv mdv : Nat)
     (hnE : nE.eval eenv aenv = j + 2) (hclE : clE.eval eenv aenv = clv)
@@ -983,8 +982,8 @@ theorem gUnloop2Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   · show mdE.eval eenv aenv * 2 ^ (nE.eval eenv aenv - clE.eval eenv aenv)
       = mdv * 2 ^ (j + 2 - clv)
     rw [hnE, hclE, hmdE]
-  · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, loop2StepCost, condAddCost,
-      Cost.mk.injEq, show j + 1 + 2 = j + 3 from rfl]
+  · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, loop2StepCost,
+      condAddCost, Cost.mk.injEq, show j + 1 + 2 = j + 3 from rfl]
     and_intros <;> first | omega | trivial
 
 /-! ### §14e The ninth and tenth columns, welded -/
@@ -1076,8 +1075,8 @@ theorem gUnloop2Step_R_count_parsed_holds (dim clv mdv : Nat) (env : VarEnv) (of
     (gUnloop2Step_R_count_parsed dim j clv mdv hcl hd2)
 
 /-- Anti-vacuity inside the block's own arithmetic `requires` (outside it, e.g. at `cl = 2,
-    modulus = 7` where `modulus < 2^cl` fails, the line and the circuit disagree by 2).  `n = 4, cl = 3,
-    modulus = 5`: `5 < 2^3`, `3 ≤ 4`, and `5·2^1 = 10 < 16`.  `g_d2_lt` discharges the side
+    modulus = 7` where `modulus < 2^cl` fails, the line and the circuit disagree by 2).  `n = 4, cl
+    = 3, modulus = 5`: `5 < 2^3`, `3 ≤ 4`, and `5·2^1 = 10 < 16`.  `g_d2_lt` discharges the side
     condition, so this is also the witness that `g_d2_lt` is not vacuous.
 
     Scope: both blocks also carry the layout conjunct `dlogBase + 3*(n+2) ≤ cb`, and `gCtxL2`
@@ -1218,10 +1217,12 @@ theorem gLoop2_cell_is_wrong_out_of_range :
     one cannot.  `prepMaskedP`'s loop at `p = 5`, width `4`, priced through the bounded rule at a
     cell family that is only claimed below the trip count. -/
 theorem cost_unrollAsc_sum_bdd_is_satisfiable (env : VarEnv) (aenv : ArrEnv) :
-    (FormalRV.QParam.unrollAsc (fun k => if k < 2 then Circ.X (.lit k) else Circ.CX (.lit 0) (.lit 9))
+    (FormalRV.QParam.unrollAsc
+    (fun k => if k < 2 then Circ.X (.lit k) else Circ.CX (.lit 0) (.lit 9))
         2).costN? 0 env aenv
       = some { cliff := 2 } := by
-  refine Eq.trans (cost_unrollAsc_sum_bdd env aenv 0 (fun _ => { cliff := 1 }) 2 (fun k hk => ?_)) ?_
+  refine Eq.trans (cost_unrollAsc_sum_bdd env aenv 0 (fun _ => { cliff := 1 }) 2 (fun k hk => ?_))
+    ?_
   · rw [ite_eq_left hk]; rfl
   · simp
 
@@ -1320,7 +1321,8 @@ theorem cliffU2Step_app_value (F : Nat) (c : Ctx) (nE clE mdE : SExpr) (nv clv m
   have hWE : SExpr.evalF gDefs (F + 2) c1 (SExpr.add (.var "n") (.lit 1)) = ((nv + 1 : ℕ) : ℂ) :=
     evalF_add_nat gDefs (F + 2) c1 _ _ _ 1 (by rw [evalF_var_any, hn1]) (evalF_lit_any _ _ _ _)
   have hpow : SExpr.evalF gDefs (F + 2) c1 (SExpr.pow (.lit 2) (.var "n")) = ((2 ^ nv : ℕ) : ℂ) :=
-    FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 2) c1 _ _ 2 _ (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hn1])
+    FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 2) c1 _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (by rw [evalF_var_any, hn1])
   rw [evalF_add_any,
       cliffCondAdd_app_value F c1 _ _ nv (2 ^ nv - mdv * 2 ^ (nv - clv))
         (by rw [evalF_var_any, hn1])
@@ -1605,7 +1607,6 @@ theorem gUnloop2_defines :
                      (.lit 2)))] MapExpr.idM) :=
   ⟨_, rfl, rfl, rfl⟩
 
-set_option maxHeartbeats 1000000 in
 theorem gLoop2_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (DE clE mdE dbE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (Dv clv mdv : Nat)
     (hDE : DE.eval eenv aenv = Dv) (hclE : clE.eval eenv aenv = clv)
@@ -1639,7 +1640,6 @@ theorem gLoop2_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     · exact hclE
     · exact hmdE
 
-set_option maxHeartbeats 1000000 in
 theorem gUnloop2_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (DE clE mdE dbE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (Dv clv mdv : Nat)
     (hDE : DE.eval eenv aenv = Dv) (hclE : clE.eval eenv aenv = clv)

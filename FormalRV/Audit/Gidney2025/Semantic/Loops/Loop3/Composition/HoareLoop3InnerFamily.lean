@@ -4,14 +4,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A
 /-!
 # Finite coherent family at each third-loop inner iteration
 
-This module defines the finite coherent family at each inner iteration, retaining every saved borrow sign:
-`evolve` is the family after a number of iterations, and `admitted` shows that every generated label supplies
-the next child's complete cell precondition.
+This module defines the finite coherent family at each inner iteration, retaining every saved borrow
+sign: `evolve` is the family after a number of iterations, and `admitted` shows that every generated
+label supplies the next child's complete cell precondition.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3InnerFamily
 
@@ -58,7 +56,7 @@ theorem admitted (F Q : Nat) (c : Ctx) (v : String → Nat)
   have hF : fuel F v = (fuel F v - 2) + 2 := by unfold fuel; omega
   have hm := HoareLoop3TableAgreement.modulus_facts (fuel F v - 2) c v hv T hT (by rwa [← hF])
   induction k generalizing mr with
-  | zero => simpa only [evolve, HoareLoop3A2InnerInvariant.accumulator_zero] using! hf
+  | zero => simpa only [evolve, HoareLoop3A2InnerInvariant.accumulator_zero] using hf
   | succ k ih =>
     have hk' : k < v "W3b" := by omega
     have ha := ih (by omega) (mr % 2 ^ k)

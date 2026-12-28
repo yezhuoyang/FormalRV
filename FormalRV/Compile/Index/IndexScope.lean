@@ -3,11 +3,12 @@ import FormalRV.QParamQEC.TableMax
 /-!
 # Lexical binder independence of QEC indices
 
-This module defines `absent`, an executable check that a binder does not occur in a QEC index expression,
-including inside table maxima. `independent` and `invariant` prove that an index free of a binder evaluates to
-the same value whatever that binder is bound to (`Symbolic.Env.update`), so a loop pitch free of its own binder discharges
-the semantic invariance premise. `maximum_free` and `generated_table_bound_free` cover table maxima, and
-`nested_capture_refused` shows a table bound that captures the binder is rejected.
+This module defines `absent`, an executable check that a binder does not occur in a QEC index
+expression, including inside table maxima. `independent` and `invariant` prove that an index free of
+a binder evaluates to the same value whatever that binder is bound to (`Symbolic.Env.update`), so a
+loop pitch free of its own binder discharges the semantic invariance premise. `maximum_free` and
+`generated_table_bound_free` cover table maxima, and `nested_capture_refused` shows a table bound
+that captures the binder is rejected.
 -/
 
 namespace FormalRV.Compile.IndexScope

@@ -47,7 +47,6 @@ states a compiled schedule consumes, nor a physical estimate. No `sorry`, no `ax
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.AliceBob.ResourceCount
 
@@ -119,7 +118,6 @@ def abUnreduceCost (D cl md : Nat) : Cost :=
     rot := (D - cl) * (unreduceStepCost cl md).rot
     meas := (D - cl) * (unreduceStepCost cl md).meas }
 
-set_option maxHeartbeats 1000000 in
 /-- **The parsed call `abReduce(D, cl, modulus, dlogBase, cb)` prices to `abReduceCost`**, at
 every argument with `2 ≤ cl`: each trip is Gidney2025's `gLoop2Step` at `n = cl`. -/
 theorem abReduce_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -162,7 +160,6 @@ theorem abReduce_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       exact hmdE
     · simp only [reduceStepCost, Nat.add_sub_cancel, Nat.sub_self, pow_zero, Nat.mul_one]
 
-set_option maxHeartbeats 1000000 in
 /-- **The parsed call `abUnreduce(D, cl, modulus, dlogBase, cb)` prices to `abUnreduceCost`**, at
 every argument with `2 ≤ cl`: each trip is Gidney2025's `gUnloop2Step` at `n = cl`. -/
 theorem abUnreduce_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -241,7 +238,6 @@ def abOnePrimeCost (v : String → Nat) (tanf tbar : Nat → Nat) (iv pm1v pmodv
                   (iv * v "primeStride" + v "offL3b") (iv * v "primeStride" + v "offL3c") tanf tbar
               + (({ cliff := 3 * 1 } : Cost) + abUnreduceCost (v "D") (v "cl") pm1v))))))
 
-set_option maxHeartbeats 4000000 in
 /-- **The parsed call `abOnePrime(i, cb)` prices to `abOnePrimeCost`**, at every parameter point.
 The body sits one level under the call and its eight statements one to eight levels under the
 body; the floor `f + 59` is the inverse third loop's, at the seventh level. -/
@@ -271,9 +267,9 @@ theorem abOnePrime_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (v :
         + (GExpr.var s).eval eenv aenv = _
     rw [hi, hv "primeStride" (by decide), hv s hs]
   have hpm1' : (GExpr.idx "Pm1" (.lit (iE.eval eenv aenv))).eval eenv aenv = pm1v := by
-    simpa [nexpr_eval] using! hpm1
+    simpa [nexpr_eval] using hpm1
   have hpmod' : (GExpr.idx "Pmod" (.lit (iE.eval eenv aenv))).eval eenv aenv = pmodv := by
-    simpa [nexpr_eval] using! hpmod
+    simpa [nexpr_eval] using hpmod
   have hellv : (GExpr.var "ell").eval eenv aenv = v "ell" - 1 + 1 := by
     rw [hv "ell" (by decide)]; omega
   have hfv : (GExpr.var "f").eval eenv aenv = v "f" - 1 + 1 := by
@@ -331,7 +327,6 @@ its two moduli. -/
 def abPrimesCost (v : String → Nat) (tanf tbar pm1 pmod : Nat → Nat) : Cost :=
   sumCost (v "P") (fun k => abOnePrimeCost v tanf tbar k (pm1 k) (pmod k))
 
-set_option maxHeartbeats 1000000 in
 /-- **The parsed call `abPrimes(cb)` prices to `abPrimesCost`**, at every parameter point. -/
 theorem abPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (v : String → Nat)
     (tanf tbar pm1 pmod : Nat → Nat) (cbE : GExpr) (mm : MapExpr) (hm : mm.isId = true)
@@ -372,7 +367,6 @@ def abApproxCost (v : String → Nat) (tanf tbar pm1 pmod : Nat → Nat) : Cost 
     + (abPrimesCost v tanf tbar pm1 pmod
       + tailCost (v "W1") (v "w1") (v "m") (v "D") (v "P" * v "primeStride") tanf tbar)
 
-set_option maxHeartbeats 1000000 in
 /-- **The parsed call `abApproxModexp(cb)` prices to `abApproxCost`**, at every parameter
 point. -/
 theorem abApproxModexp_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -426,7 +420,6 @@ def abTopCost (v : String → Nat) (tanf tbar pm1 pmod : Nat → Nat) : Cost :=
         + (gradPrepCost (v "gradBits")
           + (qftTotal (v "mx") (v "gradBits" - 2) + qftTotal (v "my") (v "gradBits" - 2)))))
 
-set_option maxHeartbeats 4000000 in
 /-- **The parsed program `alicebob` prices to `abTopCost`**, in the program's own gadget table,
 at every parameter point. The program is a `⨾` spine and not a call: its statements sit one to
 five levels under it, and the floor `f + 66` is the approximate modular exponentiation's, at the

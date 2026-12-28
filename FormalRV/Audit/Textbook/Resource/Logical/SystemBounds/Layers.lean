@@ -10,30 +10,30 @@ This module proves two facts about checked PPM layerings. §1 is the layer-count
 `⌈n/w⌉` merges (`layers_ge_of_layeringOK`, `layeredPPM_layers_ge`, `merges_ge_ceil`,
 `merges_ge_ceil_of_width_le`). §2 is the LP admissibility relation `lpOpCompat`: on the three-LP
 architecture the tree's parallelism-maximising scheduler returns the serial layering
-(`lp_greedy_is_serial`), so width one is forced by a relation, not chosen (`lp_width_one_forced`); §2 has
-its own banner at its head.
+(`lp_greedy_is_serial`), so width one is forced by a relation, not chosen (`lp_width_one_forced`);
+§2 has its own banner at its head.
 
 ## The floor
 
 The lower half of the Vanilla-Shor runtime bracket rests on one arithmetic fact: a schedule is a
-`layeringOK`-checked certificate, its layers are capped at `width`, and its flatten is the program, so
-the layer count is bounded below by the program length divided by the width. The rest of the lower side
-multiplies this floor by a per-merge period. The floor is derived, not assumed: no depth is hypothesised,
-the only inputs are `LayeredPPM.hlayer` (the commutation/width obligation a `LayeredPPM` carries as a
-field) and `0 < w`, and the bound holds for every admissible execution.
+`layeringOK`-checked certificate, its layers are capped at `width`, and its flatten is the program,
+so the layer count is bounded below by the program length divided by the width. The rest of the
+lower side multiplies this floor by a per-merge period. The floor is derived, not assumed: no depth
+is hypothesised, the only inputs are `LayeredPPM.hlayer` (the commutation/width obligation a
+`LayeredPPM` carries as a field) and `0 < w`, and the bound holds for every admissible execution.
 
 ## What it reads
 
-`QEC/Semantics/LayerSchedule.lean`: `layeringOK`, `layeringOK_flatten`, `layeringOK_width`, `merges`,
-`allCompat`/`good_layering`; `System/PPMBridge.lean`: `LayeredPPM`, whose `hlayer` field is the
-certificate. Duplicate-measurement inflation is refused upstream by `layeringOK`'s `Nodup` clause
-(`layeringOK_nodup`); this module does not re-derive it.
+`QEC/Semantics/LayerSchedule.lean`: `layeringOK`, `layeringOK_flatten`, `layeringOK_width`,
+`merges`, `allCompat`/`good_layering`; `System/PPMBridge.lean`: `LayeredPPM`, whose `hlayer` field
+is the certificate. Duplicate-measurement inflation is refused upstream by `layeringOK`'s `Nodup`
+clause (`layeringOK_nodup`); this module does not re-derive it.
 
 ## Anti-vacuity (§1.4)
 
-`layers_ge_tight` is an actual width-2 layering that meets `p.length = ls.length * 2` exactly, so the
-inequality is not loose by construction, and `no_four_measurement_width2_layering_below_two` shows the
-floor refuses a schedule claiming four measurements in one merge.
+`layers_ge_tight` is an actual width-2 layering that meets `p.length = ls.length * 2` exactly, so
+the inequality is not loose by construction, and `no_four_measurement_width2_layering_below_two`
+shows the floor refuses a schedule claiming four measurements in one merge.
 -/
 
 namespace FormalRV.Audit.Vanilla.SystemBounds
@@ -74,9 +74,10 @@ theorem layers_ge_of_layeringOK {α : Type} [DecidableEq α] {compat : α → α
 
 /-- **Every `LayeredPPM` obeys the floor.**
 
-`LayeredPPM.hlayer` is a field (`LayeredPPM` in `FormalRV/System/PPMBridge.lean`), so this needs no hypothesis at all:
-a parallel-PPM schedule cannot even be *built* without the certificate this consumes.  That is what
-makes the lower bound hold for every admissible execution rather than for one schedule. -/
+`LayeredPPM.hlayer` is a field (`LayeredPPM` in `FormalRV/System/PPMBridge.lean`), so this needs no
+hypothesis at all: a parallel-PPM schedule cannot even be *built* without the certificate this
+consumes.  That is what makes the lower bound hold for every admissible execution rather than for
+one schedule. -/
 theorem layeredPPM_layers_ge (B : LayeredPPM) :
     B.prog.length ≤ B.layers.length * B.width :=
   layers_ge_of_layeringOK B.hlayer
@@ -191,9 +192,10 @@ scheduler returns the serial layering on it.
     paper's own words, quoted in that docstring: PPMs are implemented "such that one logical
     operator … is measured at a time using a single surgery gadget" (main.tex:446).
   * `T3d_same_block_parallel_rejected`
-    (`T3d_same_block_parallel_rejected` in `FormalRV/QEC/Codes/LiftedProduct/LPSurgeryCostModel.lean`, gate at :635) — two surgery
-    gadgets placed on one block are refused by `CycleSchedule.wellFormed`, whatever the logicals
-    they measure do.
+    (`T3d_same_block_parallel_rejected` in
+    `FormalRV/QEC/Codes/LiftedProduct/LPSurgeryCostModel.lean`, gate at :635) — two surgery gadgets
+    placed on one block are refused by `CycleSchedule.wellFormed`, whatever the logicals they
+    measure do.
 
   Every PPM `Shor` emits is a `Z̄ᵢP̄` across the memory and processor blocks, so every pair of
   them contends for the single operation zone.  Hence the relation that permits **no** pair.
@@ -246,7 +248,8 @@ def lpOpCompat : PPMStmt → PPMStmt → Bool := fun _ _ => false
 `LayeredPPM.hlayer` is stated against `ppmCompat` alone; a scheduler must refuse for every reason at
 once.  This is the `hrq` hypothesis of `layeringOK_mono`, discharged vacuously — which is the whole
 point: a relation that licenses nothing licenses nothing unsound either. -/
-theorem lpOpCompat_le_ppmCompat : ∀ s t : PPMStmt, lpOpCompat s t = true → ppmCompat s t = true := by
+theorem lpOpCompat_le_ppmCompat : ∀ s t : PPMStmt, lpOpCompat s t = true → ppmCompat s t =
+    true := by
   intro s t hlp
   simp [lpOpCompat] at hlp
 
@@ -294,9 +297,10 @@ re-export**: the physical content is `operation_zone_refuses_two_processor_gadge
 (`Audit/CainXu2026/LPNeutralAtomLedger.lean:195` — two `lp₂₀^{3,5}` processor gadgets overrun the
 balanced operation zone by 672 sites; 293 short even for `bb₁₈` once `𝒜_m` and `𝒜_f` are
 co-resident) and `T3d_same_block_parallel_rejected`
-(`T3d_same_block_parallel_rejected` in `FormalRV/QEC/Codes/LiftedProduct/LPSurgeryCostModel.lean` — two gadgets on one block are refused by
-`CycleSchedule.wellFormed`).  Neither is restated as a hypothesis here, and neither is re-proved:
-this theorem says only what follows *inside the schedule algebra* once `lpOpCompat` is the relation.
+(`T3d_same_block_parallel_rejected` in `FormalRV/QEC/Codes/LiftedProduct/LPSurgeryCostModel.lean` —
+two gadgets on one block are refused by `CycleSchedule.wellFormed`).  Neither is restated as a
+hypothesis here, and neither is re-proved: this theorem says only what follows *inside the schedule
+algebra* once `lpOpCompat` is the relation.
 
 Passing `w = 2` to the checker does not buy a width-2 LP schedule.  The width cap and the
 compatibility relation are independent clauses of `layeringOK`, and it is the relation that binds:
@@ -348,8 +352,8 @@ def ppmCompatLP (blockOf : Nat → Nat) (s t : PPMStmt) : Bool :=
   differentBlock blockOf s t && sitesDisjoint s t
 
 /-- **The counterfactual relation is also sound for the downstream obligation** — through its
-`sitesDisjoint` conjunct and `ppmCompat_of_sitesDisjoint` (`FormalRV/System/PPMBridge.lean`).  So the
-width-2 reading is not rejected here for unsoundness; it is rejected in §2.5 because it does not
+`sitesDisjoint` conjunct and `ppmCompat_of_sitesDisjoint` (`FormalRV/System/PPMBridge.lean`).  So
+the width-2 reading is not rejected here for unsoundness; it is rejected in §2.5 because it does not
 fire on this artifact. -/
 theorem ppmCompatLP_le_ppmCompat (blockOf : Nat → Nat) :
     ∀ s t : PPMStmt, ppmCompatLP blockOf s t = true → ppmCompat s t = true := by
@@ -381,7 +385,7 @@ theorem differentBlock_eq_false_of_one_block {blockOf : Nat → Nat} {blk : Nat}
     have hinner := List.all_eq_true.mp hall' x hx
     have hleaf := List.all_eq_true.mp hinner y hy
     simp [hs x hx, ht y hy] at hleaf
-  simpa using! hfires
+  simpa using hfires
 
 /-- **CTRL-13 — at the witness point the counterfactual relation refuses every pair.**
 

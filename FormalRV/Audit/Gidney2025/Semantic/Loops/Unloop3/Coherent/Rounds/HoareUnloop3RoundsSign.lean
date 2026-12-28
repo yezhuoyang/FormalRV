@@ -9,9 +9,6 @@ This module gives the rounds' `ensures` phase: `l3Phase` and `popCountBelow` at 
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -42,7 +39,8 @@ theorem l3Phase_value (G : Nat) (c : Ctx) (Rs Ws As Bs Es Is Ds : SExpr)
     (hD : SExpr.evalF l3Defs G c Ds = (d : ℂ))
     (T : Tables) (hT : T.At c) (hp1 : 1 < T.pr i) (hcap : T.pr i ≤ 2 ^ (b * w)) :
     SExpr.evalF l3Defs (G + 1) c (.app "l3Phase" [Rs, Ws, As, Bs, Es, Is, Ds]) =
-      (((List.range (a - 2)).foldl (fun acc u ↦ acc + phaseN T w a b e i rec d u) 0 : Nat) : ℂ) := by
+      (((List.range (a - 2)).foldl (fun acc u ↦ acc + phaseN T w a b e i rec d u) 0 : Nat) :
+      ℂ) := by
   rw [evalF_app_any l3Defs G c "l3Phase" "l3Phase" _ _ phaseS_body]
   simp only [List.map_cons, List.map_nil, hR, hW, hA, hB, hE, hI, hD]
   let cc : Ctx := { c with vars := [("rec", (rec : ℂ)), ("wW", (w : ℂ)), ("WA", (a : ℂ)),
@@ -57,7 +55,7 @@ theorem l3Phase_value (G : Nat) (c : Ctx) (Rs Ws As Bs Es Is Ds : SExpr)
   set cu := cc.withVar "u" (u : ℂ)
   have vs (s : String) (x : Nat) (hs : cc.lookupVar s = (x : ℂ)) (hsu : s ≠ "u") (f : Nat) :
       SExpr.evalF l3Defs f cu (.var s) = (x : ℂ) := by
-    apply valN_var; simpa [cu, Ctx.withVar, Ctx.lookupVar, hsu, Ne.symm hsu] using! hs
+    apply valN_var; simpa [cu, Ctx.withVar, Ctx.lookupVar, hsu, Ne.symm hsu] using hs
   have vu (f : Nat) : SExpr.evalF l3Defs f cu (.var "u") = (u : ℂ) := by
     apply valN_var; simp [cu, Ctx.withVar, Ctx.lookupVar]
   exact l3PhaseRound_value G cu _ _ _ _ _ _ _ _ u rec w a b e i d (by omega) ha (vu _)

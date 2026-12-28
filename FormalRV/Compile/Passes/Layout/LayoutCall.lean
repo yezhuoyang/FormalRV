@@ -4,8 +4,9 @@ import FormalRV.Compile.Passes.Layout.LayoutConv
 /-!
 # L5 calls: the call algebras, the callee's names and the caller's state
 
-What the call rule of L5 needs about the two semantics, `veval` and `run`, and the calling convention;
-the call rule itself is proved over a family table (`LayoutCallM.callsOKs_fuel`, `LayoutCallM.run_sound`):
+What the call rule of L5 needs about the two semantics, `veval` and `run`, and the calling
+convention; the call rule itself is proved over a family table (`LayoutCallM.callsOKs_fuel`,
+`LayoutCallM.run_sound`):
 
 * the call algebras of the two semantics (`qcallAlg`, `vcallAlg`, `run_eq`, `qcallAlg_respects`);
 * a call enters the callee with the actuals `callActuals` (`enter_eq`): the callee's frame is
@@ -28,7 +29,8 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv NExpr)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext VGadget vLeaf veval vevalBody
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext VGadget vLeaf veval vevalBody
   VCallAlgebra rvDatabase Visible vbinders vcalls vfv VClosed vbelow find_name staticCtx
   static_visible get_append_key get_append_notKey)
 open FormalRV.Compile.Passes.QecSemantics
@@ -57,7 +59,7 @@ theorem run_eq (n : Nat) (env : Env) (p : Prog) :
 omit [Fintype d] [DecidableEq d] in
 theorem enter_congr (env : Env) (g : Gadget) (args args' : List IdxExpr)
     (h : args.map env.eval = args'.map env.eval) : enter env g args = enter env g args' := by
-  have hl : args.length = args'.length := by simpa using! congrArg List.length h
+  have hl : args.length = args'.length := by simpa using congrArg List.length h
   unfold enter
   simp only [hl, h]
 
@@ -132,7 +134,7 @@ theorem filterMap_idx_zip :
       ((params.map Formal.idx).zip vals).filterMap scalarOf = params.zip vals
   | [], [], _ => rfl
   | p :: ps, v :: vs, h => by
-      have ih := filterMap_idx_zip ps vs (by simpa using! h)
+      have ih := filterMap_idx_zip ps vs (by simpa using h)
       simp only [List.map_cons, List.zip_cons_cons, List.filterMap_cons, scalarOf_idx, ih]
   | [], _ :: _, h => by simp at h
   | _ :: _, [], h => by simp at h
@@ -142,7 +144,7 @@ theorem lookup_append_notKey {α β : Type*} [BEq α] [LawfulBEq α] (a : α) :
   | [], _, _ => rfl
   | (x, y) :: l, r, h => by
       simp only [List.map_cons, List.mem_cons, not_or] at h
-      have hne : (a == x) = false := by simpa using! h.1
+      have hne : (a == x) = false := by simpa using h.1
       simp only [List.cons_append, List.lookup, hne]
       exact lookup_append_notKey a l r h.2
 
@@ -202,8 +204,8 @@ theorem get_bases_other (x : String) (hx : reserved x = false) (hd : x ≠ rvDat
   have n2 : "rv_logicalancillabase" ≠ x := fun h ↦ by rw [← h, h2] at hx; cases hx
   have n3 : "rv_synbase" ≠ x := fun h ↦ by rw [← h, h3] at hx; cases hx
   have n4 : "rv_recbase" ≠ x := fun h ↦ by rw [← h, h4] at hx; cases hx
-  simp only [List.cons_append, List.nil_append, Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hd), ite_eq_right n1,
-    ite_eq_right n2, ite_eq_right n3, ite_eq_right n4]
+  simp only [List.cons_append, List.nil_append, Symbolic.ScalarEnv.get_cons,
+    ite_eq_right (Ne.symm hd), ite_eq_right n1, ite_eq_right n2, ite_eq_right n3, ite_eq_right n4]
 
 theorem get_zip_map (f : IdxExpr → Nat) (x : String) :
     ∀ (params : List String) (args : List IdxExpr) (r : VarEnv) (σr : List (String × IdxExpr)),
@@ -221,11 +223,11 @@ theorem get_zip_map (f : IdxExpr → Nat) (x : String) :
           rcases List.mem_cons.mp h with h | h
           · exact absurd h.symm hp
           · exact h
-        obtain ⟨a₁, h1, h2⟩ := get_zip_map f x ps as r σr (by simpa using! hl) hx
+        obtain ⟨a₁, h1, h2⟩ := get_zip_map f x ps as r σr (by simpa using hl) hx
         refine ⟨a₁, ?_, ?_⟩
         · simp only [List.map_cons, List.zip_cons_cons, List.cons_append, Symbolic.ScalarEnv.get_cons, ite_eq_right hp]
           exact h1
-        · have hb : (p == x) = false := by simpa using! hp
+        · have hb : (p == x) = false := by simpa using hp
           simp only [List.zip_cons_cons, List.cons_append, List.find?_cons, hb]
           exact h2
   | _ :: _, [], _, _, hl, _ => by simp at hl
@@ -237,7 +239,7 @@ theorem find_zip_none (x : String) :
   | _ :: _, [], _ => rfl
   | p :: ps, a :: as, h => by
       simp only [List.mem_cons, not_or] at h
-      have hb : (p == x) = false := by simpa using! fun hq ↦ h.1 hq.symm
+      have hb : (p == x) = false := by simpa using fun hq ↦ h.1 hq.symm
       simp only [List.zip_cons_cons, List.find?_cons, hb]
       exact find_zip_none x ps as h.2
 
@@ -287,7 +289,7 @@ theorem callee_get (params : List String) (args : List IdxExpr) (δ : IdxExpr) (
       get_bases_other x (hG x hp).1 hxd, hglob]
     simp only [callSubst, List.find?_append, find_zip_none _ params args hxp, Option.none_or,
       List.find?_cons, List.find?_nil]
-    have hb : (rvDatabase == x) = false := by simpa using! fun hq ↦ hxd hq.symm
+    have hb : (rvDatabase == x) = false := by simpa using fun hq ↦ hxd hq.symm
     simp only [hb]
     have hq := qenv_global hA hvis hG hp
     rw [hglob] at hq
@@ -329,7 +331,8 @@ theorem agrees_callee (vg : VGadget) (args : List IdxExpr) (δ : IdxExpr) (c : C
       simp only [List.cons_append, Symbolic.ScalarEnv.get_cons, ite_true, hA.eval hδ]
     · have hnk' : x ∉ (vg.params.zip (args.map vctx.eval)).map Prod.fst := by
         rw [← hmap, hkeys]; exact hp
-      rw [get_bases_other x hx hd, Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hd), get_append_notKey _ _ _ hnk']
+      rw [get_bases_other x hx hd, Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hd),
+        get_append_notKey _ _ _ hnk']
 
 end callee
 
@@ -526,7 +529,8 @@ theorem pholds_inst {env env₁ : Env} (σ : List (String × IdxExpr)) (lab : Id
 
 /-- An instantiated port entry hides in the caller what it hid in the callee. -/
 theorem phides_inst {env env₁ : Env} {σ : List (String × IdxExpr)} {lab : IdxExpr} {e : PEntry}
-    (h : PInstOK env env₁ σ lab e) {i : Nat} (hh : e.hides env₁ i) : (e.inst σ lab).hides env i := by
+    (h : PInstOK env env₁ σ lab e) {i : Nat} (hh : e.hides env₁ i) :
+    (e.inst σ lab).hides env i := by
   cases e with
   | bound s p => show i = env.eval (s.subst σ); rw [h.1]; exact hh
   | barrier s => exact hh
@@ -659,7 +663,7 @@ theorem qok_items {qcallOK : Env → String → List IdxExpr → Prop} :
 theorem qok_conv {qcallOK : Env → String → List IdxExpr → Prop} (hq : QCallRespects qcallOK)
     {q q' : Prog} (hc : Conv.conv q q' = true) {env : Env}
     (h : QOK M qcallOK env q') : QOK M qcallOK env q := by
-  have hn : Conv.normal q = Conv.normal q' := by simpa [Conv.conv] using! hc
+  have hn : Conv.normal q = Conv.normal q' := by simpa [Conv.conv] using hc
   rw [← qok_c hq q, ← qok_items]
   show QOK M qcallOK env (Conv.normal q)
   rw [hn]

@@ -3,14 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductF
 /-!
 # Coherent release clause and its parsed call
 
-This module proves the coherent `powerProductRelease` row and its parsed call, including width zero: the
-source fields and bounds (`release_fields`, `keep_bound_value`, `source_bounds`), the row `block` and the
-parsed call `parsed_block`, with the witness context `releaseWitnessCtx` and `small_requires`.
+This module proves the coherent `powerProductRelease` row and its parsed call, including width zero:
+the source fields and bounds (`release_fields`, `keep_bound_value`, `source_bounds`), the row
+`block` and the parsed call `parsed_block`, with the witness context `releaseWitnessCtx` and
+`small_requires`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoarePowerProductRelease
 
@@ -110,7 +109,7 @@ theorem small_requires : releaseReq.pre gDefsHere 2 (releaseWitnessCtx 0) ∧
     have hk : SExpr.evalF gDefsHere 2 c (.var "k") = (k : ℂ) :=
       valN_var _ _ _ _ _ rfl
     have hab := valN_var gDefsHere 2 c "addrBase" 0
-      (by simpa only [Nat.cast_zero] using! (show c.lookupVar "addrBase" = 0 from rfl))
+      (by simpa only [Nat.cast_zero] using (show c.lookupVar "addrBase" = 0 from rfl))
     have hpp := valN_var gDefsHere 2 c "ppBase" k rfl
     have hcb := valN_var gDefsHere 2 c "cb" (k + 2 ^ k) rfl
     have hdim := valN_var gDefsHere 2 c "dim" (k + 2 ^ k + (2 ^ k - k - 1)) rfl

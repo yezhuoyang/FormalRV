@@ -5,11 +5,12 @@ import FormalRV.Compile.Lowering.Walk.EnvironmentTransport
 /-!
 # Extensional agreement of source contexts
 
-Source contexts agree extensionally even when administrative target binders change the stored association
-list; `Equivalent` states this agreement. It survives loops, embeddings and simultaneous gadget calls
-(`Equivalent.binder`, `Equivalent.embedded`, `Equivalent.called`), and the source's partial placement map is
-preserved, including invalid-placement errors (`Equivalent.mapAt`, `Equivalent.site`); `Equivalent.index` and
-`Equivalent.predicate` give agreement of index and predicate evaluation.
+Source contexts agree extensionally even when administrative target binders change the stored
+association list; `Equivalent` states this agreement. It survives loops, embeddings and simultaneous
+gadget calls (`Equivalent.binder`, `Equivalent.embedded`, `Equivalent.called`), and the source's
+partial placement map is preserved, including invalid-placement errors (`Equivalent.mapAt`,
+`Equivalent.site`); `Equivalent.index` and `Equivalent.predicate` give agreement of index and
+predicate evaluation.
 -/
 
 namespace FormalRV.Compile.SourceContextTransport
@@ -69,7 +70,7 @@ theorem Equivalent.called (h : Equivalent a b) (g : PPMGadget) (args : List GExp
     intro e _
     exact h.index e
   refine ⟨?_, h.arrays, ?_⟩
-  · simpa only [Context.called, actuals] using!
+  · simpa only [Context.called, actuals] using
       (h.prepend (g.params.zip (args.map b.index))).scalars
   · simp only [Context.called, h.mapAt, h.placement]
 

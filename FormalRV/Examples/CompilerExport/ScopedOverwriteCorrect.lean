@@ -10,8 +10,6 @@ open TranslationValidation (Environment)
 open ScopedSequenceCorrect (environment)
 open ScopedCursorSequence (before context input)
 
-set_option maxRecDepth 10000
-
 def cfg : LocalLowering.Config := { code := LocalSequenceFixture.target.codes[0] }
 def source := LocalSequenceFixture.source.progBody.getD .nop
 def compiled := (ScopedSequenceRecords.lower cfg 1 before source).toOption.get (by rfl)

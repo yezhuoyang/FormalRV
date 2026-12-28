@@ -4,18 +4,18 @@ import FormalRV.QParamSpec.Basis.CostAlgebra
 # Cost of a gadget that calls itself twice
 
 This module proves the cost of gadgets that recurse by calling themselves twice on `d - 1`, such as
-`phPhaseWalkSkeleton` and `bqTree`, for which no loop rule applies: with node cost `p` and leaf cost `l`
-the cost is `(2^d - 1)·p + 2^d·l`. `Cost.scale` (`CostSym`) multiplies a `Cost` by a natural number, and
-`cost_selfrec_binary` is the rule, with skip, fuel-indexed and leaf-sum variants
-(`cost_selfrec_binary_fueled`, `cost_selfrec_binary_leafsum_fueled`). The controls show that the adequacy
-bound is needed and that the closed form is not the depth.
+`phPhaseWalkSkeleton` and `bqTree`, for which no loop rule applies: with node cost `p` and leaf cost
+`l` the cost is `(2^d - 1)·p + 2^d·l`. `Cost.scale` (`CostSym`) multiplies a `Cost` by a natural
+number, and `cost_selfrec_binary` is the rule, with skip, fuel-indexed and leaf-sum variants
+(`cost_selfrec_binary_fueled`, `cost_selfrec_binary_leafsum_fueled`). The controls show that the
+adequacy bound is needed and that the closed form is not the depth.
 
 ## §0 Why an induction, and why the fuel is an index
 
 Every loop rule (`cost_unrollAsc_*`, `cost_call_forRange_*`, `CostCallLoop`) walks a `forRange`
-constructor; these gadgets (`phPhaseWalkSkeleton`, `bqTree`, `ulGrayWalk`) have none. Up to the order
-of the non-recursive gates, which cost cannot see, they share one shape: with `T d` the depth-`d`
-cost, `T 0 = l` and `T (d+1) = p + (T d + T d)`. One node of `phPhaseWalkSkeleton` is
+constructor; these gadgets (`phPhaseWalkSkeleton`, `bqTree`, `ulGrayWalk`) have none. Up to the
+order of the non-recursive gates, which cost cannot see, they share one shape: with `T d` the
+depth-`d` cost, `T 0 = l` and `T (d+1) = p + (T d + T d)`. One node of `phPhaseWalkSkeleton` is
 `2 CCX + 2 X + 1 CX`, so `p = {toff 2, t 14, cliff 3}`, and its `else` branch is empty, so `l = 0`;
 for `bqTree`, `p = {toff 1, t 7}`.
 
@@ -98,7 +98,7 @@ theorem cost_selfrec_binary {aenv : ArrEnv} {env : VarEnv} {σ : Type}
     ∀ d x, (C d x).costN? 0 env aenv = some (scale (2^d - 1) p + scale (2^d) l) := by
   intro d
   induction d with
-  | zero => intro x; simpa using! h0 x
+  | zero => intro x; simpa using h0 x
   | succ t ih =>
       intro x
       rw [hs t x _ _ (ih (kidL t x)) (ih (kidR t x))]
@@ -152,7 +152,7 @@ theorem cost_selfrec_binary_fueled {aenv : ArrEnv} {env : VarEnv} {σ : Type}
       (C d f x).costN? 0 env aenv = some (scale (2^d - 1) p + scale (2^d) l) := by
   intro d
   induction d with
-  | zero => intro f x hf; simpa using! h0 f x hf
+  | zero => intro f x hf; simpa using h0 f x hf
   | succ t ih =>
       intro f x hf
       obtain ⟨hL, hR⟩ := hthr t f hf
@@ -238,7 +238,7 @@ theorem cost_selfrec_binary_leafsum_fueled {aenv : ArrEnv} {env : VarEnv} {σ : 
       (C d f x).costN? 0 env aenv = some (scale (2^d - 1) p + S d x) := by
   intro d
   induction d with
-  | zero => intro f x hf; simpa using! h0 f x hf
+  | zero => intro f x hf; simpa using h0 f x hf
   | succ t ih =>
       intro f x hf
       obtain ⟨hL, hR⟩ := hthr t f hf

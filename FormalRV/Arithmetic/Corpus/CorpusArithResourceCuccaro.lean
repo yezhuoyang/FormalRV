@@ -51,7 +51,8 @@ open FormalRV.QParamSpec.BasisRail
 namespace FormalRV.QParamSpec.CorpusArithResourceCuccaro
 
 open FormalRV.QParamSpec.CorpusArithResource
-open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum cost_unrollAsc_const)
+open FormalRV.QParamSpec.BasisCostAlgebra
+  (popcN popcN_succ sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum cost_unrollAsc_const)
 
 /-! ## §1 `popc` as a value — the `.prog` define, over an arbitrary `DefEnv`
 
@@ -735,10 +736,11 @@ are discharged in `CorpusArithResourceCuccaroChain`, which transports
 compositions.  Its §19 pins the parametric costs at concrete points against the `.prog`'s
 `resource` lines.
 
-No private head-first cost induction is written here: `CorpusArithResourceSmall.cost_unrollHead_const`
-is that rule, and a second one would duplicate it.  A descending loop needs no rule of its own,
-since `ExE.unrollDown_eq_unrollAsc_rev` collapses it onto the ascending one (§2, §3), but there is
-no such collapse for `unrollHead` (`Elab.unrollAsc_ne_unrollHead`).
+No private head-first cost induction is written here:
+`CorpusArithResourceSmall.cost_unrollHead_const` is that rule, and a second one would duplicate it.
+A descending loop needs no rule of its own, since `ExE.unrollDown_eq_unrollAsc_rev` collapses it
+onto the ascending one (§2, §3), but there is no such collapse for `unrollHead`
+(`Elab.unrollAsc_ne_unrollHead`).
 
   | gadget                     | body                                             |
   |----------------------------|--------------------------------------------------|

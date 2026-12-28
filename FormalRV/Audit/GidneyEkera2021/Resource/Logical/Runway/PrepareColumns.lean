@@ -4,19 +4,18 @@ import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.PrepareColumns
 /-!
 # Runway resource columns: inserting the runways and preparing a runway register
 
-This module proves the resource columns of `geInsertRunway`, `geInsertRunways` and `gePrepareRunways`
-(`geInsertRunway_R_count_parsed_holds`, `geInsertRunways_R_count_parsed_holds`,
-`gePrepareRunways_R_count_parsed_holds`). `geInsertRunway` shifts the upper pieces, puts the fresh runway in
-superposition and subtracts it (`insCost`); `geInsertRunways` repeats it for each runway, the shifted width
-shrinking with the runway's index (`insAllCost`); and `gePrepareRunways` is the existing coset preparation
-at width `bits + cm` followed by it.
+This module proves the resource columns of `geInsertRunway`, `geInsertRunways` and
+`gePrepareRunways` (`geInsertRunway_R_count_parsed_holds`, `geInsertRunways_R_count_parsed_holds`,
+`gePrepareRunways_R_count_parsed_holds`). `geInsertRunway` shifts the upper pieces, puts the fresh
+runway in superposition and subtracts it (`insCost`); `geInsertRunways` repeats it for each runway,
+the shifted width shrinking with the runway's index (`insAllCost`); and `gePrepareRunways` is the
+existing coset preparation at width `bits + cm` followed by it.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.PrepareColumns`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Resource columns: inserting the runways and preparing a runway register
 
@@ -134,9 +133,9 @@ theorem geInsertRunways_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         (.lit (bE.eval eenv aenv)) (.lit (cE.eval eenv aenv)) (.lit (gE.eval eenv aenv))
         (.var "p") (.lit (rE.eval eenv aenv)) (.lit (aE.eval eenv aenv))
         (MapExpr.gen (.var "#i")) rfl (aenv := aenv)
-      simpa [nexpr_eval] using! h)) ?_
+      simpa [nexpr_eval] using h)) ?_
   simp only [nexpr_eval, Option.some_inj, insAllCost, insCost, Cost.mk.injEq, Finset.sum_const_zero]
-  and_intros <;> first | trivial | rfl | simp
+  and_intros <;> trivial
 
 /-! ### The insertion defines, evaluated -/
 
@@ -209,7 +208,8 @@ theorem toffIns_value (F : Nat) (c : Ctx) (Bs Cs Gs : SExpr) (bits cm G : Nat) (
   intro k hk
   have hp : ∀ f, SExpr.evalF ResourceProof.geDefs f (c1.withVar "p" ((k : ℕ) : ℂ)) (.var "p") =
       ((k : ℕ) : ℂ) := fun f ↦ by rw [evalF_var_any]; simp [Ctx.withVar, Ctx.lookupVar]
-  exact app_lin_value "toffRelocAdder" 2 FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup (F + 2) _ _ _
+  exact app_lin_value "toffRelocAdder" 2
+    FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup (F + 2) _ _ _
     (insW_value F _ bits cm G k hG hb hk (withVar_p _ k _ (by decide) _ lb)
       (withVar_p _ k _ (by decide) _ lc) (withVar_p _ k _ (by decide) _ lg) (hp))
 
@@ -265,16 +265,19 @@ theorem geInsertRunway_R_count_parsed (dim bits cm G p : Nat) (hb : 0 < bits) (h
   have lg := lv "gSep" G (by simp [c, Ctx.lookupVar, ctxOf, natEnv])
   have lp := lv "p" p (by simp [c, Ctx.lookupVar, ctxOf, natEnv])
   have hw := insW_value 61 c bits cm G p hG hb hp lb lc lg lp
-  have ht := app_lin_value "toffRelocAdder" 2 FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup 63 c _ _ hw
+  have ht := app_lin_value "toffRelocAdder" 2
+    FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup 63 c _ _ hw
   intro key val hmem
   rw [rsIns_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
   · exact toI_of_natCast_eq ht
   · exact toI_of_natCast_eq (by
-      rw [evalF_mul_nat _ _ _ _ _ 7 _ (evalF_lit_any _ _ _ _) ht]; simp only [insCost]; congr 1; ring)
+      rw [evalF_mul_nat _ _ _ _ _ 7 _ (evalF_lit_any _ _ _ _) ht]; simp only [insCost]
+      congr 1; ring)
   · exact toI_of_natCast_eq (evalF_add_nat _ _ _ _ _ _ _
-      (evalF_mul_nat _ _ _ _ _ 9 _ (evalF_lit_any _ _ _ _) (insW_value 62 c bits cm G p hG hb hp lb lc lg lp))
+      (evalF_mul_nat _ _ _ _ _ 9 _ (evalF_lit_any _ _ _ _)
+      (insW_value 62 c bits cm G p hG hb hp lb lc lg lp))
       (evalF_mul_nat _ _ _ _ _ 3 cm (evalF_lit_any _ _ _ _) (lc 64)))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)

@@ -57,7 +57,8 @@ structure Witness (dim : Nat) where
   junk : Ctx → DensityMat dim → DensityMat dim
   clean : Ctx → List Nat
   error : Ctx → ℝ
-  /-- Retained data wires. Artifact clients must establish coverage of their complete data region. -/
+  /-- Retained data wires. Artifact clients must establish coverage of their complete data
+  region. -/
   data : List Nat
 
 theorem Witness.logicalWidth_le {dim : Nat} (w : Witness dim) : w.logicalWidth.val ≤ dim :=

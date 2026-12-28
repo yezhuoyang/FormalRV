@@ -4,9 +4,9 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 # Source proposition semantics across agreeing define environments
 
 This module transports the source proposition semantics across a checked define closure.
-`SProp'.appsOf` collects the definition names a proposition applies, and `holds_defEnv_congr` shows that
-`SProp'.holds` gives the same answer under two define environments that agree on, and are closed over,
-a list containing those names.
+`SProp'.appsOf` collects the definition names a proposition applies, and `holds_defEnv_congr` shows
+that `SProp'.holds` gives the same answer under two define environments that agree on, and are
+closed over, a list containing those names.
 -/
 
 set_option autoImplicit false

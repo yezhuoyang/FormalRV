@@ -3,9 +3,9 @@ import FormalRV.QParamSpecSys.Services.GadgetServices
 /-!
 # Composing gadget service certificates
 
-This module lets caller proofs use child reservations and their certificates without inspecting child
-bodies: `windows_within_parent`, `composeWithin`, `load_le_sum_profiles`, `parallel_load_bound` and
-`sequential_load_bound`.
+This module lets caller proofs use child reservations and their certificates without inspecting
+child bodies: `windows_within_parent`, `composeWithin`, `load_le_sum_profiles`,
+`parallel_load_bound` and `sequential_load_bound`.
 -/
 namespace FormalRV.QParamSpecSys.GadgetServices
 open FormalRV.System.SysProg MachineContract

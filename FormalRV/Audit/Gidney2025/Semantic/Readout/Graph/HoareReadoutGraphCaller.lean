@@ -3,16 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphReindex
 /-!
 # Readout graph row at a caller's retained label
 
-This module lets a caller supply the measured word as a function of its retained physical label: it reads
-the input and output bits at a label's canonical index (`canonical`, `input_bits`, `output_bits`), evaluates
-the readout phase (`phase_value`), and proves the parsed readout row on a caller's graph family
-(`row_on_graph`). `signedKet_basis` shows that the selected graph basis ket has the existing readout label
-and its exact phase.
+This module lets a caller supply the measured word as a function of its retained physical label: it
+reads the input and output bits at a label's canonical index (`canonical`, `input_bits`,
+`output_bits`), evaluates the readout phase (`phase_value`), and proves the parsed readout row on a
+caller's graph family (`row_on_graph`). `signedKet_basis` shows that the selected graph basis ket
+has the existing readout label and its exact phase.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025
 

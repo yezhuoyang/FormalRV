@@ -34,7 +34,6 @@ open FormalRV.Compile FormalRV.Compile.Passes FormalRV.Compile.Passes.Layout
 open FormalRV.QParamPPM (QParamPPMAST)
 
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 /-- Cache a parsed source body as a definition.  This proves nothing: each use proves the
 association with the file text separately, in the kernel. -/
@@ -59,8 +58,8 @@ def sourceBody (text : String) : Option QParamPPMAST := (ArtifactRead.source tex
 types named by arity, data family `LogicData`. -/
 def validateTarget (p : QParamPPMAST) (t : FormalRV.QParamQEC.Syntax.File) : Bool :=
   match t.codes with
-  | [code] => validateBody "LogicData" ⟨code.d, fun n ↦ "merged" ++ toString n, [], fun _ ↦ none, fun _ ↦ false, true⟩
-      code.stabs.length code.k (fun _ ↦ none) (.lit 0) p t.body
+  | [code] => validateBody "LogicData" ⟨code.d, fun n ↦ "merged" ++ toString n, [], fun _ ↦ none,
+    fun _ ↦ false, true⟩ code.stabs.length code.k (fun _ ↦ none) (.lit 0) p t.body
   | _ => false
 
 /-! ### `Pauli` -/
@@ -241,7 +240,8 @@ theorem generalCode_source : sourceBody generalCodeQppm = some generalCodeBody :
   simp only [String.toList_ofList]
   decide +kernel
 
-theorem generalCode_valid : validateTarget generalCodeBody generalCodeTarget = true := by decide +kernel
+theorem generalCode_valid : validateTarget generalCodeBody generalCodeTarget = true := by
+  decide +kernel
 
 /-! ### `ArtifactLoop` -/
 
@@ -261,7 +261,8 @@ theorem artifactLoop_source : sourceBody artifactLoopQppm = some artifactLoopBod
   simp only [String.toList_ofList]
   decide +kernel
 
-theorem artifactLoop_valid : validateTarget artifactLoopBody artifactLoopTarget = true := by decide +kernel
+theorem artifactLoop_valid : validateTarget artifactLoopBody artifactLoopTarget = true := by
+  decide +kernel
 
 /-! ### `ArtifactMeasurement` -/
 
@@ -281,12 +282,15 @@ theorem measurement_source : sourceBody measurementQppm = some measurementBody :
   simp only [String.toList_ofList]
   decide +kernel
 
-theorem measurement_valid : validateTarget measurementBody measurementTarget = true := by decide +kernel
+theorem measurement_valid : validateTarget measurementBody measurementTarget = true := by
+  decide +kernel
 
 /-! ### `ArtifactRepeatPreparation` -/
 
-artifact_text_def repeatPrepQppm from "compiler/test/fixtures/translation/ArtifactRepeatPreparation.qppm"
-artifact_text_def repeatPrepQec from "compiler/test/fixtures/translation/ArtifactRepeatPreparation.qec"
+artifact_text_def repeatPrepQppm
+  from "compiler/test/fixtures/translation/ArtifactRepeatPreparation.qppm"
+artifact_text_def repeatPrepQec
+  from "compiler/test/fixtures/translation/ArtifactRepeatPreparation.qec"
 artifact_qec_def repeatPrepTarget := ArtifactRead.target repeatPrepQec
 passes_body_def repeatPrepBody := sourceBody repeatPrepQppm
 
@@ -301,12 +305,15 @@ theorem repeatPrep_source : sourceBody repeatPrepQppm = some repeatPrepBody := b
   simp only [String.toList_ofList]
   decide +kernel
 
-theorem repeatPrep_valid : validateTarget repeatPrepBody repeatPrepTarget = true := by decide +kernel
+theorem repeatPrep_valid : validateTarget repeatPrepBody repeatPrepTarget = true := by
+  decide +kernel
 
 /-! ### `ArtifactGuardedPreparation` -/
 
-artifact_text_def guardedPrepQppm from "compiler/test/fixtures/translation/ArtifactGuardedPreparation.qppm"
-artifact_text_def guardedPrepQec from "compiler/test/fixtures/translation/ArtifactGuardedPreparation.qec"
+artifact_text_def guardedPrepQppm
+  from "compiler/test/fixtures/translation/ArtifactGuardedPreparation.qppm"
+artifact_text_def guardedPrepQec
+  from "compiler/test/fixtures/translation/ArtifactGuardedPreparation.qec"
 artifact_qec_def guardedPrepTarget := ArtifactRead.target guardedPrepQec
 passes_body_def guardedPrepBody := sourceBody guardedPrepQppm
 
@@ -321,12 +328,15 @@ theorem guardedPrep_source : sourceBody guardedPrepQppm = some guardedPrepBody :
   simp only [String.toList_ofList]
   decide +kernel
 
-theorem guardedPrep_valid : validateTarget guardedPrepBody guardedPrepTarget = true := by decide +kernel
+theorem guardedPrep_valid : validateTarget guardedPrepBody guardedPrepTarget = true := by
+  decide +kernel
 
 /-! ### `ArtifactGuardedOverwrite` -/
 
-artifact_text_def guardedOverwriteQppm from "compiler/test/fixtures/translation/ArtifactGuardedOverwrite.qppm"
-artifact_text_def guardedOverwriteQec from "compiler/test/fixtures/translation/ArtifactGuardedOverwrite.qec"
+artifact_text_def guardedOverwriteQppm
+  from "compiler/test/fixtures/translation/ArtifactGuardedOverwrite.qppm"
+artifact_text_def guardedOverwriteQec
+  from "compiler/test/fixtures/translation/ArtifactGuardedOverwrite.qec"
 artifact_qec_def guardedOverwriteTarget := ArtifactRead.target guardedOverwriteQec
 passes_body_def guardedOverwriteBody := sourceBody guardedOverwriteQppm
 
@@ -341,7 +351,8 @@ theorem guardedOverwrite_source : sourceBody guardedOverwriteQppm = some guarded
   simp only [String.toList_ofList]
   decide +kernel
 
-theorem guardedOverwrite_valid : validateTarget guardedOverwriteBody guardedOverwriteTarget = true := by decide +kernel
+theorem guardedOverwrite_valid : validateTarget guardedOverwriteBody guardedOverwriteTarget =
+    true := by decide +kernel
 
 /-! ### `MultiLogical` -/
 
@@ -361,11 +372,14 @@ theorem multiLogical_source : sourceBody multiLogicalQppm = some multiLogicalBod
   simp only [String.toList_ofList]
   decide +kernel
 
-theorem multiLogical_valid : validateTarget multiLogicalBody multiLogicalTarget = true := by decide +kernel
+theorem multiLogical_valid : validateTarget multiLogicalBody multiLogicalTarget = true := by
+  decide +kernel
 
 /-- All fifteen printed bodies are validated. -/
 theorem all_valid : [validateTarget pauliBody pauliTarget, validateTarget pauliSeqBody pauliSeqTarget, validateTarget pauliLoopBody pauliLoopTarget, validateTarget pauliCondBody pauliCondTarget, validateTarget djBody djTarget, validateTarget zzMergeBody zzMergeTarget, validateTarget loopMergeBody loopMergeTarget, validateTarget encodedBody encodedTarget, validateTarget generalCodeBody generalCodeTarget, validateTarget artifactLoopBody artifactLoopTarget, validateTarget measurementBody measurementTarget, validateTarget repeatPrepBody repeatPrepTarget, validateTarget guardedPrepBody guardedPrepTarget, validateTarget guardedOverwriteBody guardedOverwriteTarget, validateTarget multiLogicalBody multiLogicalTarget].all id = true := by
-  simp only [pauli_valid, pauliSeq_valid, pauliLoop_valid, pauliCond_valid, dj_valid, zzMerge_valid, loopMerge_valid, encoded_valid, generalCode_valid, artifactLoop_valid, measurement_valid, repeatPrep_valid, guardedPrep_valid, guardedOverwrite_valid, multiLogical_valid] ; rfl
+  simp only [pauli_valid, pauliSeq_valid, pauliLoop_valid, pauliCond_valid, dj_valid, zzMerge_valid,
+    loopMerge_valid, encoded_valid, generalCode_valid, artifactLoop_valid, measurement_valid,
+    repeatPrep_valid, guardedPrep_valid, guardedOverwrite_valid, multiLogical_valid] ; rfl
 
 #verify_clean all_valid
 

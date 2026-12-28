@@ -5,11 +5,11 @@ import FormalRV.Compile.Register.Logical.LogicalSubsystem
 
 This module gives a partial source-to-storage map an explicit `support` (`support_nodup`,
 `mem_support`). Unbound source slots are absent from that support; they never acquire a default
-physical address. The `source` and `physical` support orders are generated together (`source_injective`,
-`physical_exact`), allowing sparse source names without demanding storage for holes. `generate` returns
-a `Certificate` for every injective map (`Injective`, `generate_complete`), and `sourceSelection`,
-`Certificate.physicalSelection`, `sourceLayout` and `Certificate.physicalLayout` give the selections
-and logical-subsystem layouts on both sides.
+physical address. The `source` and `physical` support orders are generated together
+(`source_injective`, `physical_exact`), allowing sparse source names without demanding storage for
+holes. `generate` returns a `Certificate` for every injective map (`Injective`,
+`generate_complete`), and `sourceSelection`, `Certificate.physicalSelection`, `sourceLayout` and
+`Certificate.physicalLayout` give the selections and logical-subsystem layouts on both sides.
 -/
 
 namespace FormalRV.Compile.PartialLogicalLayout
@@ -68,11 +68,11 @@ theorem Certificate.physical_injective (c : Certificate ports) :
 
 theorem source_capacity (ports : Fin sourceWidth → Option (Fin storageWidth)) :
     (support ports).length ≤ sourceWidth := by
-  simpa only [Fintype.card_fin] using! Fintype.card_le_of_injective _ (source_injective ports)
+  simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ (source_injective ports)
 
 theorem Certificate.physical_capacity (c : Certificate ports) :
     (support ports).length ≤ storageWidth := by
-  simpa only [Fintype.card_fin] using! Fintype.card_le_of_injective _ c.physical_injective
+  simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ c.physical_injective
 
 def sourceSelection (ports : Fin sourceWidth → Option (Fin storageWidth)) :
     Fin (support ports).length →

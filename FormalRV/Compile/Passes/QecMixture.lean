@@ -275,6 +275,6 @@ theorem schedule_fixed (σq : Q d) :
       simp only [Kernel.apply, Config.with_config, Config.with_quantum] at hz
       rw [hz, Pi.zero_apply, add_zero]
       have := congrFun (schedule_fixed σq rest (σ false c) hrest) c'
-      simpa only [Kernel.apply, Config.with_config, Config.with_quantum] using! this
+      simpa only [Kernel.apply, Config.with_config, Config.with_quantum] using this
 
 end FormalRV.Compile.Passes.QecSemantics

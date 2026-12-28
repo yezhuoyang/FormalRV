@@ -13,7 +13,6 @@ The column of `gQftMeasure`, the semi-classical QFT's ladder: the reusable piece
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -28,9 +27,9 @@ open FormalRV.QParam (elabAt)
 
 §7 listed this one as blocked on "A + the nested `for 1 ≤ d < min(g, u+1)`".  Blocker A was
 already shut; the nested loop is not a rule at all — it is a `for` of `when c[…]: CX(…)`, whose
-cost is its trip count because `Circ.costN?` charges a `cif` **by its body** (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`,
-`if n == 0 then b.costN? 0 …`).  §17a states that once, generically in the four index expressions,
-and both fans of every trip go through it.
+cost is its trip count because `Circ.costN?` charges a `cif` **by its body**
+(`FormalRV/QParam/GateLang/CostAndInstantiation.lean`, `if n == 0 then b.costN? 0 …`).  §17a states
+that once, generically in the four index expressions, and both fans of every trip go through it.
 
 **The `Σ` runs the indices backwards, and that is the whole of the arithmetic.**  The circuit's
 trip `u` fans over `min(g, u+1)`; the `cliffQft` line sums `cliffGrad(g, w, k)` over `k < w−1`,
@@ -73,7 +72,8 @@ theorem cost_call_head_forRange_sum_bdd {aenv : ArrEnv} (eenv lenv : VarEnv) (f 
   rw [FormalRV.QParam.elab_call_idM gGadgets aenv (f + 2) eenv hfind args hm hrev, hbody,
       show f + 2 = f + 1 + 1 from rfl, FormalRV.QParam.elab_seq,
       FormalRV.QParam.elab_forRange, hn]
-  exact FormalRV.QParamSpec.BasisCostAlgebra.cost_seq hhd (cost_unrollAsc_sum_bdd lenv aenv 0 x nv hcell)
+  exact FormalRV.QParamSpec.BasisCostAlgebra.cost_seq hhd
+    (cost_unrollAsc_sum_bdd lenv aenv 0 x nv hcell)
 
 /-- **A `for 1 ≤ d < B` of `when c[…]: CX(…)` costs `B − 1` Cliffords** — generic in all four
     index expressions, because the `cif` guard never reaches the tally. -/
@@ -394,7 +394,6 @@ theorem gQftMeasure_defines :
                        GExpr.add (.var "cb") (.var "u")] MapExpr.idM))))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-set_option maxHeartbeats 1000000 in
 theorem gQftMeasure_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bE wE gbE gE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (wv jg : Nat)
     (hwE : wE.eval eenv aenv = wv) (hgE : gE.eval eenv aenv = jg + 2) :

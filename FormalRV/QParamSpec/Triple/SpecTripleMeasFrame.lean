@@ -5,21 +5,22 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 /-!
 # Call and frame rule for a measuring callee
 
-This module composes the row of a callee that measures, which the pair-channel rules cannot handle, using
-the mixture ledger `MxLC` of `Basis/MeasChainBasis.lean`. It shows that a band mixture is never zero
-(`bandMix_ne_zero`), how it conjugates (`bandMix_conj_of_scalarAction`) and when it meets a writer
-(`satCells_bandMix_iff`). `MxStep` is the Hoare step of a measuring callee, with `MxStep.seq`,
-`MxStep.weakenPost`, `MxStep.strengthenPre` and `MxStep.ofMxLC`, and `specTriple_of_mxStep` and
-`specTriple_meets_mx` turn it into and out of a row.
+This module composes the row of a callee that measures, which the pair-channel rules cannot handle,
+using the mixture ledger `MxLC` of `Basis/MeasChainBasis.lean`. It shows that a band mixture is
+never zero (`bandMix_ne_zero`), how it conjugates (`bandMix_conj_of_scalarAction`) and when it meets
+a writer (`satCells_bandMix_iff`). `MxStep` is the Hoare step of a measuring callee, with
+`MxStep.seq`, `MxStep.weakenPost`, `MxStep.strengthenPre` and `MxStep.ofMxLC`, and
+`specTriple_of_mxStep` and `specTriple_meets_mx` turn it into and out of a row.
 
 Every call rule of `SpecTripleCallFrame.lean` (`CellStep.ofCall`, `CellStep.ofCallCells`,
 `CellStep.ofRow`, and `SpecTriple.seqBasisWriter` through `ChainFrame`) takes
-`IsPairChannel dim C π := ∀ f g, c_eval C (outerOf dim f g) = outerOf dim (π f) (π g)`. A pair channel
-maps a coherence to a coherence and a measurement maps it to a mixture, so a measuring callee (the
-GE2021 unlookup, the Gidney carry-free adder, every `release`) has no entry there. `MxLC dim base k C F`
-says that on a clean record band `[base, base+k)` the circuit `C` sends `pureOf f` to the `2^k`-fold band
-mixture `bandMix dim base k (F f)`; it composes by `MxLC_seq'` and `MxLC_pure_seq`, and
-`specTriple_of_writer_support` drives a row from it. Nothing here asks for `IsPairChannel`.
+`IsPairChannel dim C π := ∀ f g, c_eval C (outerOf dim f g) = outerOf dim (π f) (π g)`. A pair
+channel maps a coherence to a coherence and a measurement maps it to a mixture, so a measuring
+callee (the GE2021 unlookup, the Gidney carry-free adder, every `release`) has no entry there.
+`MxLC dim base k C F` says that on a clean record band `[base, base+k)` the circuit `C` sends
+`pureOf f` to the `2^k`-fold band mixture `bandMix dim base k (F f)`; it composes by `MxLC_seq'` and
+`MxLC_pure_seq`, and `specTriple_of_writer_support` drives a row from it. Nothing here asks for
+`IsPairChannel`.
 
 | direction | unitary callee | measuring callee |
 |---|---|---|
@@ -27,8 +28,8 @@ mixture `bandMix dim base k (F f)`; it composes by `MxLC_seq'` and `MxLC_pure_se
 | cells to row | `specTriple_of_cellStep` | `specTriple_of_mxStep` (§5) |
 | Hoare step | `CellStep`, `CellStep.seq`, `CellStep.ofCall` | `MxStep`, `MxStep.seq`, `MxStep.pureSeq` (§4) |
 
-Both arrows go through §3: `satCells dim L (bandMix dim base k g) ↔ ∀ p ∈ L, g p.1 = p.2` for `L` off the
-band.
+Both arrows go through §3: `satCells dim L (bandMix dim base k g) ↔ ∀ p ∈ L, g p.1 = p.2` for `L`
+off the band.
 -/
 
 set_option autoImplicit false
@@ -140,11 +141,11 @@ handed back a mixture, and the caller must read the callee's `ensures` cells off
 `g`.  `←` is the support direction, in the two-sided `satCells` form.
 
 `hdisj` is not decoration, and it is the `←` direction it protects.  A cell inside the band is a
-claim about the band's distribution, which the core cannot make: at `k = 1` and `L = [(base, false)]`
-the core `g` with `g base = false` meets `L`, while `bandMix dim base 1 g` is the even mixture of `g`
-and `update g base true` and carries weight `1/2` on `base = 1`.  Mechanically, `hdisj` is exactly
-what supplies §2's `hχ` — without it the cell indicator reads the band and §2's scalar is not even
-well defined. -/
+claim about the band's distribution, which the core cannot make: at `k = 1` and
+`L = [(base, false)]` the core `g` with `g base = false` meets `L`, while `bandMix dim base 1 g` is
+the even mixture of `g` and `update g base true` and carries weight `1/2` on `base = 1`.
+Mechanically, `hdisj` is exactly what supplies §2's `hχ` — without it the cell indicator reads the
+band and §2's scalar is not even well defined. -/
 theorem satCells_bandMix_iff (dim base k : Nat) (L : List (Nat × Bool))
     (hLdim : ∀ p ∈ L, p.1 < dim)
     (hdisj : ∀ p ∈ L, ∀ i, i < k → p.1 ≠ base + i)

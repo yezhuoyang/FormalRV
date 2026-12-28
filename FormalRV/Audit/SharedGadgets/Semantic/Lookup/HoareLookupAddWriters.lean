@@ -4,14 +4,13 @@ import FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Chain
 /-!
 # The coherent lookup-add family from the parsed assertions: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareLookupAddWriters` that read no
-program: `rangeZero_at`. Gidney2025 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareLookupAddWriters` keeps the rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareLookupAddWriters` that read
+no program: `rangeZero_at`. Gidney2025 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareLookupAddWriters` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters
 

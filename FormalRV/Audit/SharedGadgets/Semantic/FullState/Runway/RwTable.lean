@@ -7,14 +7,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwWindow
 /-!
 # The pass tables sum to the factor times the decoded source
 
-Window `k`'s table entry adds the factor times the source define `geSourceWindow`, the window's virtual
-bits at their virtual weights (`srcWinN`, with `tableRwN` for `geTableValue`). Over a pass's windows
-these weights are the decode identity's (`src_windows_sum`), so this module proves that the entries sum
-to the factor, or the inverse's negation, times the decoded source modulo `N` (`table_sum_rw`).
+Window `k`'s table entry adds the factor times the source define `geSourceWindow`, the window's
+virtual bits at their virtual weights (`srcWinN`, with `tableRwN` for `geTableValue`). Over a pass's
+windows these weights are the decode identity's (`src_windows_sum`), so this module proves that the
+entries sum to the factor, or the inverse's negation, times the decoded source modulo `N`
+(`table_sum_rw`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The pass tables sum to the factor times the decoded source
 

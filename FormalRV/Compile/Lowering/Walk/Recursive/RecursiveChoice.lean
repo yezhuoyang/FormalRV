@@ -3,14 +3,14 @@ import FormalRV.Compile.Lowering.Walk.Choice.ChoiceSpine
 /-!
 # Recursive parameter-choice lowering
 
-This module defines lowering of recursive parameter-choice arms: the `Output` tree with its program, action
-tree, budget and conditions, the executable `lower`, the derivation `Lowered` and its constructor `derive`.
-Both arms compile against the incoming bindings and successive allocation bands; nested choices receive
-successive names and retain their loops. Embeddings recurse through choices; runtime guards without choices
-use the hierarchical compiler. General loops, retained calls and recursive choices under runtime guards are
-unsupported. `Output.decoding` with `loop_decoding` decodes the output, and `Lowered.ordered`,
-`Output.conditions_transport`, `fresh_transport`, `Output.tree_embedded` and `selected_spine` give its
-structural and transport facts.
+This module defines lowering of recursive parameter-choice arms: the `Output` tree with its program,
+action tree, budget and conditions, the executable `lower`, the derivation `Lowered` and its
+constructor `derive`. Both arms compile against the incoming bindings and successive allocation
+bands; nested choices receive successive names and retain their loops. Embeddings recurse through
+choices; runtime guards without choices use the hierarchical compiler. General loops, retained calls
+and recursive choices under runtime guards are unsupported. `Output.decoding` with `loop_decoding`
+decodes the output, and `Lowered.ordered`, `Output.conditions_transport`, `fresh_transport`,
+`Output.tree_embedded` and `selected_spine` give its structural and transport facts.
 -/
 
 namespace FormalRV.Compile.RecursiveChoice
@@ -141,7 +141,7 @@ noncomputable def derive (cfg : Config) (state : State) (serial : Nat) (source :
     cases hh : HierarchicalLowering.lower cfg state (.cond site body) with
     | ok inside =>
         have same : result = ⟨inside.after, serial, .local inside⟩ := by
-          simpa only [lower, hh, Except.ok.injEq] using! accepted.symm
+          simpa only [lower, hh, Except.ok.injEq] using accepted.symm
         subst result
         exact .local hh
     | error message =>
@@ -161,7 +161,7 @@ noncomputable def derive (cfg : Config) (state : State) (serial : Nat) (source :
                         have same : result = ⟨LocalLowering.closeGuard state inside.after,
                             inside.nextName, .guard band inside.output⟩ := by
                           simpa [lower, hh, hi, hs, hb, Except.bind, Bind.bind,
-                            Except.pure, Pure.pure] using! accepted.symm
+                            Except.pure, Pure.pure] using accepted.symm
                         subst result
                         exact .guard hi hs (bodyIH cfg state serial inside hb)
   case embed offset body bodyIH =>
@@ -169,7 +169,7 @@ noncomputable def derive (cfg : Config) (state : State) (serial : Nat) (source :
     | none => simp [lower, hi] at accepted
     | some index =>
         exact .embed hi (bodyIH (cfg.embedded index) state serial result
-          (by simpa [lower, hi] using! accepted))
+          (by simpa [lower, hi] using accepted))
   case app first second firstIH secondIH =>
     cases hl : lower cfg state serial first with
     | error message => simp [lower, hl, Except.bind, Bind.bind] at accepted
@@ -179,7 +179,7 @@ noncomputable def derive (cfg : Config) (state : State) (serial : Nat) (source :
         | ok right =>
             have same : result = ⟨right.after, right.nextName, .seq left.output right.output⟩ := by
               simpa [lower, hl, hr, Except.bind, Bind.bind, Except.pure, Pure.pure]
-                using! accepted.symm
+                using accepted.symm
             subst result
             exact .seq (firstIH cfg state serial left hl)
               (secondIH cfg left.after left.nextName right hr)
@@ -198,7 +198,7 @@ noncomputable def derive (cfg : Config) (state : State) (serial : Nat) (source :
                     right.nextName,
                     .choice serial guard left.output right.output⟩ := by
                   simpa [lower, hi, hl, hr, Except.bind, Bind.bind, Except.pure, Pure.pure]
-                    using! accepted.symm
+                    using accepted.symm
                 subst result
                 exact .choice hi (firstIH cfg state (serial + 1) left hl)
                   (secondIH cfg (ChoiceContext.secondEntry state left.after) left.nextName right hr)
@@ -231,7 +231,7 @@ noncomputable def loop_decoding (cfg : Config) (gadgets : List Gadget) (fuel dep
     (fun i ↦ inside (EnvironmentTransport.bind env name i))
   · intro i hi
     simpa only [LocalLowering.targetContext, EnvironmentTransport.bind,
-      Environment.eval, nexpr_eval, Nat.zero_add] using!
+      Environment.eval, nexpr_eval, Nat.zero_add] using
       TargetContinuation.budget (decoded (EnvironmentTransport.bind env name i)) 1
   · exact .nil
 

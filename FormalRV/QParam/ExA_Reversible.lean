@@ -8,12 +8,12 @@ import FormalRV.Verifier.ProofGate
 # Exercise A: `skip`, `seq` and the reversible leaves
 
 This module proves the specification of `skip`, `seq`, `X`, `CX` and `CCX` from
-`FormalRV/QParam/SPECS.md` on the canonical path `elabAt`, `Circ.toBaseCom`, `c_eval`. It shows that the
-unit laws of `seq` fail syntactically (`seq_skip_left_ne`) but hold after elaboration, proves the target
-action of each leaf (`X_target`, `CX_target`, `CCX_target`) and the composition laws, and states the
-correctness specs (`skip_S`, `X_S`, `CX_S`, `CCX_S`, `seq_S`) through `circUnitary?`. Non-vacuity facts
-such as `CX_self_resets` mark configurations where a leaf misbehaves, and the resource specs are read
-through the shipped cost walks.
+`FormalRV/QParam/SPECS.md` on the canonical path `elabAt`, `Circ.toBaseCom`, `c_eval`. It shows that
+the unit laws of `seq` fail syntactically (`seq_skip_left_ne`) but hold after elaboration, proves
+the target action of each leaf (`X_target`, `CX_target`, `CCX_target`) and the composition laws, and
+states the correctness specs (`skip_S`, `X_S`, `CX_S`, `CCX_S`, `seq_S`) through `circUnitary?`.
+Non-vacuity facts such as `CX_self_resets` mark configurations where a leaf misbehaves, and the
+resource specs are read through the shipped cost walks.
 
 The resource path (`Circ.cost?`, `Layering.opSupports`) starts from the elaborated circuit and is
 never entered from the correctness path. `Gate.applyNat`, used by the target-side statements, is
@@ -140,10 +140,10 @@ theorem elab_CCX_lit_distinct (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env 
 
 /-- **D-A3-N, the layer-1 half — `Circ.reverseOk` cannot see the defect.** The spec says
     `CX q q` "falsifies `Circ.reverseOk`". It does not: `reverseOk` is a constructor-level walk
-    (`Circ.reverseOk` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) whose `CX` case is the catch-all `| _ => true`, so it accepts
-    `CX q q` at ∀ `q` — including `q` an arbitrary symbolic expression it could not evaluate
-    anyway. The semantic refutation is `CX_self_not_involutive` (§2.4); the point here is that
-    nothing in the language layer detects it. -/
+    (`Circ.reverseOk` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) whose `CX` case is the
+    catch-all `| _ => true`, so it accepts `CX q q` at ∀ `q` — including `q` an arbitrary symbolic
+    expression it could not evaluate anyway. The semantic refutation is `CX_self_not_involutive`
+    (§2.4); the point here is that nothing in the language layer detects it. -/
 theorem reverseOk_CX_self (q : GExpr) : Circ.reverseOk (Circ.CX q q) = true := rfl
 
 /-- …and the same blindness for `CCX` with all three wires equal. -/
@@ -327,9 +327,9 @@ theorem circUnitary?_CCX {dim : Nat} (a b c : GExpr) (env : VarEnv) (off : Nat)
   rw [circUnitary?_eq, elab_CCX]; rfl
 
 /-- **The composition rule.** Both operands extract ⇒ the sequence extracts to their composite,
-    with the fuel dropping by exactly one level — the discipline `FormalRV/QParam/Elab.lean` records. Stated
-    at abstract `a`, `b`: this is the `A2.W` obligation ("both operands lower") discharged as a
-    hypothesis rather than assumed. -/
+    with the fuel dropping by exactly one level — the discipline `FormalRV/QParam/Elab.lean`
+    records. Stated at abstract `a`, `b`: this is the `A2.W` obligation ("both operands lower")
+    discharged as a hypothesis rather than assumed. -/
 theorem circUnitary?_seq {dim : Nat} (a b : Circ) (env : VarEnv) (off : Nat) (genv : GadgetEnv)
     (aenv : ArrEnv) (f : Nat) (ua ub : BaseUCom dim)
     (ha : circUnitary? dim a env off genv aenv f = some ua)
@@ -703,7 +703,7 @@ theorem asapDepth_append_le (l₁ l₂ : List (List Nat)) :
   have hb : ∀ w, srun (fun _ => 0) l₁ w ≤ (fun _ : Nat => 0) w + dep (fun _ => 0) l₁ := by
     intro w
     have h := srun_le_max l₁ (fun _ => 0) w
-    simpa using! h
+    simpa using h
   have hkey := dep_le (dep (fun _ => 0) l₁) l₂ (srun (fun _ => 0) l₁) (fun _ => 0) hb
   refine Nat.max_le.mpr ⟨Nat.le_add_right _ _, ?_⟩
   omega

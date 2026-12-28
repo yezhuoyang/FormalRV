@@ -165,7 +165,8 @@ theorem lp15Schedule_qubits : lp15Schedule.qubits = 17 := rfl
 /-! ## §4. The vanilla-Shor workload.
 
 The measurement count enters as a parameter because the compiled program is `noncomputable`.  These
-are the cost columns Cain–Xu quote, with `t = 2` supplied by a verified gadget instead of assumed. -/
+are the cost columns Cain–Xu quote, with `t = 2` supplied by a verified gadget instead of
+assumed. -/
 
 /-- Merges needed for `nPPM` logical measurements at layer width `w`, low-rate `w = 1` included. -/
 def mergesFor (nPPM w : Nat) : Nat := (nPPM + w - 1) / w
@@ -208,7 +209,8 @@ Stated as theorems so the boundary cannot be lost. -/
 number of syndrome rounds per merge is `Θ(d)` by the same assumption every paper in `Library/`
 makes.  Exhibited: the count scales linearly in `d`, so it is a statement about the schedule, never
 about fault tolerance. -/
-theorem cycles_scale_in_d (j d : Nat) : cyclesFor (2 * j) 2 (2 * d) = 2 * cyclesFor (2 * j) 2 d := by
+theorem cycles_scale_in_d (j d : Nat) :
+    cyclesFor (2 * j) 2 (2 * d) = 2 * cyclesFor (2 * j) 2 d := by
   rw [cyclesFor_two, cyclesFor_two]
   ring
 

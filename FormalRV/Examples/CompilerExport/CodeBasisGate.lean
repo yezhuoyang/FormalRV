@@ -12,7 +12,6 @@ open CodeInterpretation CodeRankCertificate
 
 set_option Elab.async false
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
 
 artifact_text_def basisSource from "compiler/test/fixtures/translation/AnticommutingLogicalX.qppm"
 artifact_text_def basisBytes from "FormalRV/Examples/CompilerExport/AnticommutingLogicalXBefore.qec"

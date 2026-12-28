@@ -5,16 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeCells
 /-!
 # First three parsed gLoop3 statements and their contracts
 
-The first three parsed statements of `gLoop3` use the maintained coherent cascade and lookup contracts. All
-physical admission comes from the outer row. `copyStatement`, `lookupStatement` and `uncopyStatement` are the
-three statements (`source_shape`); `copy_geometry`, `lookup_layout`, `copy_lower` and `lookup_lower` give
-their geometry and lowering, and `copy_cells` shows that both copy occurrences use the same proved source row
-at the actual call.
+The first three parsed statements of `gLoop3` use the maintained coherent cascade and lookup
+contracts. All physical admission comes from the outer row. `copyStatement`, `lookupStatement` and
+`uncopyStatement` are the three statements (`source_shape`); `copy_geometry`, `lookup_layout`,
+`copy_lower` and `lookup_lower` give their geometry and lowering, and `copy_cells` shows that both
+copy occurrences use the same proved source row at the actual call.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3InitCalls
 

@@ -3,12 +3,12 @@ import FormalRV.QParamSpec.QParam.QParamAst
 /-!
 # Parser for the spec language
 
-This module is layer 3 of the spec language: it parses the concrete syntax of `GRAMMAR.md` into the types
-of `QParamExpr` and `QParamAst`. It parses expressions by precedence, loosest first (`parseExpr`),
-propositions (`parseProp`), refusing banned tokens (`checkBanned`), then bands, writers and kets
-(`parseBand`, `parseWriter`, `parseKet`), the surface lines (`parseResource`, `parseAssertion`,
-`parseOutcomes`), multi-line logical lines, declarations, spec blocks and recursive `define` pairs, and
-whole files.
+This module is layer 3 of the spec language: it parses the concrete syntax of `GRAMMAR.md` into the
+types of `QParamExpr` and `QParamAst`. It parses expressions by precedence, loosest first
+(`parseExpr`), propositions (`parseProp`), refusing banned tokens (`checkBanned`), then bands,
+writers and kets (`parseBand`, `parseWriter`, `parseKet`), the surface lines (`parseResource`,
+`parseAssertion`, `parseOutcomes`), multi-line logical lines, declarations, spec blocks and
+recursive `define` pairs, and whole files.
 -/
 
 set_option autoImplicit false
@@ -69,7 +69,8 @@ private def topHits (s : String) (toks : List String) : List (Nat × String) := 
       u.length > t.length && j ≤ i && i < j + u.length))
 
 /-- Split at the last top-level occurrence — the shape a left-associative operator needs. -/
-private def splitLast (s : String) (toks : List String) : Option (String × String × String) := Id.run do
+private def splitLast (s : String) (toks : List String) : Option (String × String × String) :=
+  Id.run do
   let mut best : Option (Nat × String) := none
   for (i, t) in topHits s toks do
     match best with
@@ -83,7 +84,8 @@ private def splitLast (s : String) (toks : List String) : Option (String × Stri
       return some (l, t, r)
 
 /-- Split at the first top-level occurrence — the shape a right-associative operator needs. -/
-private def splitFirst (s : String) (toks : List String) : Option (String × String × String) := Id.run do
+private def splitFirst (s : String) (toks : List String) : Option (String × String × String) :=
+  Id.run do
   let mut best : Option (Nat × String) := none
   for (i, t) in topHits s toks do
     match best with
@@ -133,8 +135,9 @@ special-cased.
 `isIdent` admits `c.val > 127` so that `α` can be a variable.  That admission is also how
 `posStride·W` — a multiplication written with U+00B7 — passed as a single identifier: the parser
 built `SExpr.var "posStride·W"`, `Ctx.lookupVar` returns `0` for an unknown name without failing,
-and `FormalRV/Examples/Lookup/LookupLegacy.prog`'s clause `posBase + posStride·W ≤ ctrl` silently became
-`posBase + 0 ≤ ctrl` — a strictly weaker precondition, with a green build and no error anywhere.
+and `FormalRV/Examples/Lookup/LookupLegacy.prog`'s clause `posBase + posStride·W ≤ ctrl` silently
+became `posBase + 0 ≤ ctrl` — a strictly weaker precondition, with a green build and no error
+anywhere.
 
 The fix makes it loud, it does not add syntax.  These characters are rejected from identifiers,
 so a spec line using one where the grammar spells `*` now fails to parse instead of quietly reading
@@ -452,7 +455,8 @@ can see. -/
 /-- `GRAMMAR.md` bans the ASCII spellings outright. -/
 def bannedTokens : List (String × String) :=
   [ ("<=", "ASCII <= (use ≤)"), (">=", "ASCII >= (use ≥)"), ("!=", "ASCII != (use ≠)")
-  , ("->", "ASCII -> (use ↦ in measure, → in logic)"), ("•", "`•` is deleted — scalar-times-ket is `*`") ]
+  , ("->", "ASCII -> (use ↦ in measure, → in logic)"),
+    ("•", "`•` is deleted — scalar-times-ket is `*`") ]
 
 def checkBanned (s : String) : Except String Unit := do
   for (t, why) in bannedTokens do
@@ -863,7 +867,8 @@ private def isZeroArg (a : String) : Bool := a.trimAscii.copy == "0"
 /-- Is this argument of the form `v + 1`?  Returns the binder `v`. -/
 private def succArg (a : String) : Option String :=
   match splitLast a.trimAscii.copy ["+"] with
-  | some (v, _, r) => if r.trimAscii.copy == "1" && isIdent v.trimAscii.copy then some v.trimAscii.copy else none
+  | some (v, _, r) => if r.trimAscii.copy == "1" && isIdent v.trimAscii.copy then some
+    v.trimAscii.copy else none
   | none => none
 
 /-- Fold a file's `define` lines into the two environments the interpreter takes.
@@ -916,7 +921,8 @@ def collectDefines (pc0 : PCtx) (raws : List RawDefine) : Except String (DefEnv 
             if a.body.trimAscii.copy != b.body.trimAscii.copy then
               throw s!"`define {nm}` is declared twice with DIFFERENT bodies and is not a                        recursive pair: `{a.body}` vs `{b.body}`"
             match parseExpr pc a.body with
-            | .ok e => de := de ++ [(nm, { params := a.args.map (·.trimAscii.copy), second := [], body := e })]
+            | .ok e => de := de ++ [(nm,
+              { params := a.args.map (·.trimAscii.copy), second := [], body := e })]
             | .error _ =>
                 let body ← parseProp pc a.body
                 pde := pde ++ [(nm, (a.args.map (·.trimAscii.copy), body))]
@@ -1032,8 +1038,8 @@ def parseSpecFile (txt : String) : Except String SpecFile := do
           let l := arr[j]
           -- A comment does not end a block.  `stripComment` is applied here and not only in
           -- `logicalLines`, because a `#` at column 0 between two spec lines would otherwise
-          -- Truncate the block silently — `FormalRV/Examples/DJ/DJLegacy.prog` has exactly that shape,
-          -- and the columns after the comment were being dropped without any error.
+          -- Truncate the block silently — `FormalRV/Examples/DJ/DJLegacy.prog` has exactly that
+          -- shape, and the columns after the comment were being dropped without any error.
           if (stripComment l).trimAscii.copy.isEmpty then j := j + 1; continue
           if indentOf l == 0 then break
           body := body ++ [l]

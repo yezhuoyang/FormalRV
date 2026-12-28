@@ -3,11 +3,11 @@ import FormalRV.Compile.Lowering.RecordCompiler.Context.RecordContextLoopExecuti
 /-!
 # Retained loops with recursive record-context bodies
 
-This module generates checked positions for a retained loop whose body uses recursive record contexts: `lower`
-produces a `Result`, with `Result.entry`, `Result.summary`, `Result.program` and `Result.tree`. Both body
-passes use the program dispatcher; the first pass only proposes resource pitches, and the second receipt
-supplies execution, syntax and exact recursive histories (`Result.initial_context`, `Result.initial_ready`,
-`Result.correct`, `Result.certifies`).
+This module generates checked positions for a retained loop whose body uses recursive record
+contexts: `lower` produces a `Result`, with `Result.entry`, `Result.summary`, `Result.program` and
+`Result.tree`. Both body passes use the program dispatcher; the first pass only proposes resource
+pitches, and the second receipt supplies execution, syntax and exact recursive histories
+(`Result.initial_context`, `Result.initial_ready`, `Result.correct`, `Result.certifies`).
 -/
 
 namespace FormalRV.Compile.RecordContextLoopLowering
@@ -137,16 +137,16 @@ theorem Result.initial_ready
     result.ledger
   refine ⟨?_, ?_, ?_⟩
   · simpa only [OriginAllocationLedger.Covers, ledger] using! entered.covered
-  · simpa only [ledger] using! entered.separated
+  · simpa only [ledger] using entered.separated
   · intro r member
-    have room := entered.room r (by simpa only [ledger] using! member)
+    have room := entered.room r (by simpa only [ledger] using member)
     unfold Result.entry
     rw [result.budget.logical.initial env]
     change (bind env binder (env.eval lo)).eval r.band.hi ≤
       (bind env binder (env.eval lo)).eval offset.logical +
         (bind env binder (env.eval lo)).eval caller.core.position.bindings.next at room
     simpa only [LoopBinderContext.eval_free env binder _ caller.core.position.bindings.next
-      result.budget.logical.initialFree] using! room
+      result.budget.logical.initialFree] using room
 
 theorem Result.correct
     (result : Result cfg scope offset above depth serial caller gadgets decls binder lo hi source)

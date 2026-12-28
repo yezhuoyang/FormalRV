@@ -3,9 +3,10 @@ import FormalRV.Compile.Lowering.Scoped.ScopedCursorContext
 /-!
 # Classical cursor history of an accepted scoped sequence
 
-The accepted sequence constructs the complete classical cursor history: `Lowered.execute` runs it, and
-`Lowered.execute_records`, `Lowered.context` and `Lowered.contexts` give the resulting records and contexts.
-No intermediate active-port, record or reservation invariant is supplied to the induction.
+The accepted sequence constructs the complete classical cursor history: `Lowered.execute` runs it,
+and `Lowered.execute_records`, `Lowered.context` and `Lowered.contexts` give the resulting records
+and contexts. No intermediate active-port, record or reservation invariant is supplied to the
+induction.
 -/
 
 namespace FormalRV.Compile.ScopedSequenceRecords

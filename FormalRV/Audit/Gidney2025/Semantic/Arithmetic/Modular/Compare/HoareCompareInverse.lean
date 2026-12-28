@@ -6,18 +6,16 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePPRel
 /-!
 # Coherent measured inversion of the comparator's forward carry cells
 
-This module proves the coherent measured inversion of the comparator's forward carry cells, reusing the
-channel semantics and the AND-release rule of the shared proof interfaces. It places the forward gates at a
-caller's offset (`propAt`, `forwardAt`), defines the corrected source loop's cells (`compareCell`,
-`cellTail`, `cellForward`) and proves that one measured inverse restores both coherent labels, leaving a
-fair independent record (`cell_inverse_pair`). Over the forward prefixes (`forwardPrefix`, `releasePrefix`)
-it proves `prefix_inverse_pair` and `forward_inverse_pair`: the complete measured inverse restores the data
-at every admitted width.
+This module proves the coherent measured inversion of the comparator's forward carry cells, reusing
+the channel semantics and the AND-release rule of the shared proof interfaces. It places the forward
+gates at a caller's offset (`propAt`, `forwardAt`), defines the corrected source loop's cells
+(`compareCell`, `cellTail`, `cellForward`) and proves that one measured inverse restores both
+coherent labels, leaving a fair independent record (`cell_inverse_pair`). Over the forward prefixes
+(`forwardPrefix`, `releasePrefix`) it proves `prefix_inverse_pair` and `forward_inverse_pair`: the
+complete measured inverse restores the data at every admitted width.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.HoareCompareSweep
 
@@ -163,7 +161,7 @@ theorem cell_inverse_pair (dim off n cb k : Nat) (hn : 2 ≤ n) (hk : k < n)
   have clear (u : Nat → Bool) (hu : u q = false) :
       update (Gate.applyNat (.CCX a b q) u) q false = u := by
     simp only [Gate.applyNat, update_idem]
-    simpa only [hu] using! update_self u q
+    simpa only [hu] using update_self u q
   have carry (u : Nat → Bool) (hu : u q = false) :
       Gate.applyNat (.CCX a b q) u q =
         (Gate.applyNat (.CCX a b q) u a && Gate.applyNat (.CCX a b q) u b) := by
@@ -171,8 +169,8 @@ theorem cell_inverse_pair (dim off n cb k : Nat) (hn : 2 ≤ n) (hk : k < n)
       update_neq _ _ _ _ hbq, hu, Bool.false_xor]
   rw [FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh.release_cell_pair
     dim a b q r ha hb hq hr hab haq hbq har hbr hqr _ _
-    (by simpa only [Gate.applyNat, update_neq _ _ _ _ (Ne.symm hqr)] using! hfr)
-    (by simpa only [Gate.applyNat, update_neq _ _ _ _ (Ne.symm hqr)] using! hgr)
+    (by simpa only [Gate.applyNat, update_neq _ _ _ _ (Ne.symm hqr)] using hfr)
+    (by simpa only [Gate.applyNat, update_neq _ _ _ _ (Ne.symm hqr)] using hgr)
     (carry f hfq) (carry g hgq), clear f hfq, clear g hgq]
 
 /-- The first m cells of the existing forward computation, including its special last cell. -/
@@ -269,7 +267,7 @@ theorem prefix_inverse_pair (dim off n cb m : Nat) (hn : 2 ≤ n) (hm : m ≤ n)
       have hrg : g r = false := hgr m (by omega)
       have hcell := cell_inverse_pair dim off n cb (n - 1 - m) hn hk hcb hd
         (Gate.applyNat (propAt off m) f) (Gate.applyNat (propAt off m) g)
-        (by simpa only [hi] using! hpf) (by simpa only [hi] using! hpg)
+        (by simpa only [hi] using hpf) (by simpa only [hi] using hpg)
         (by rw [prop_frame off m f _ hpr]; exact hrf)
         (by rw [prop_frame off m g _ hpr]; exact hrg)
       have ih' (v : Bool) :
@@ -304,9 +302,9 @@ theorem prefix_inverse_pair (dim off n cb m : Nat) (hn : 2 ≤ n) (hm : m ≤ n)
       rw [forward_prefix_succ off n m hn hmn, forward_prefix_succ off n m hn hmn,
         hcell, c_eval_add, c_eval_smul, c_eval_smul, ih' false, ih' true]
       have hf0 : update f r false = f := by
-        simpa only [hrf] using! update_self f r
+        simpa only [hrf] using update_self f r
       have hg0 : update g r false = g := by
-        simpa only [hrg] using! update_self g r
+        simpa only [hrg] using update_self g r
       have hx : outerOf dim (update f r true) (update g r true) =
           xConj dim r (outerOf dim f g) := by
         rw [xConj_outerOf dim r hr, hrf, hrg, Bool.not_false]
@@ -326,7 +324,7 @@ theorem forward_inverse_pair (dim off n cb : Nat) (hn : 2 ≤ n)
       (outerOf dim (Gate.applyNat (forwardAt off (n - 2)) f)
         (Gate.applyNat (forwardAt off (n - 2)) g)) =
       (1 / 2 : ℂ) ^ n • mix dim (releaseRecords n cb n) (outerOf dim f g) := by
-  simpa only [forwardPrefix, lt_self_iff_false, ite_false] using!
+  simpa only [forwardPrefix, lt_self_iff_false, ite_false] using
     prefix_inverse_pair dim off n cb n hn le_rfl hcb hd f g hfq hgq
       (fun i hi ↦ hfr _ (by omega)) (fun i hi ↦ hgr _ (by omega))
 

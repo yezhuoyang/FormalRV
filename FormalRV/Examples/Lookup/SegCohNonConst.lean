@@ -4,24 +4,22 @@ import FormalRV.Examples.Lookup.LookupD1Run
 /-!
 # The segment-coherent lookup run at a non-constant table
 
-This module generalises `SegCohGeneric.block_run_g` and `SegCohGeneric.segChan_run`, whose conclusion is a
-single `CNOT ct tg` valid only at a constant table, to two different sub-block operators. It introduces the
-interface `CtlOp`, `Blind` and `Fixes` for a sub-block's net operator, the measure-uncompute prefix `vUgen`
-whose net data map is the address-selected write `qFun` (`vUgen_basis`, `block_run_gen`), and the depth-`d`
-channel `segChanG` with an abstract leaf and word base, whose run is the address-selected word write
-`wordMap` (`segChan_run_gen`, given a realiser family `RealiserFamily`). It shows that at a non-constant
-table the net map is no `CNOT` (`qFun_nonconstant_is_not_a_cnot`), rederives the constant-table theorems
-(`block_run_g`, `segChan_run`), and instantiates the run at the table `T = [1, 2]` of the
-`d = 1` lookup (`segChanG_run_at_nonconstant_table`, `lkupC_is_X_then_segChanG`).
+This module generalises `SegCohGeneric.block_run_g` and `SegCohGeneric.segChan_run`, whose
+conclusion is a single `CNOT ct tg` valid only at a constant table, to two different sub-block
+operators. It introduces the interface `CtlOp`, `Blind` and `Fixes` for a sub-block's net operator,
+the measure-uncompute prefix `vUgen` whose net data map is the address-selected write `qFun`
+(`vUgen_basis`, `block_run_gen`), and the depth-`d` channel `segChanG` with an abstract leaf and
+word base, whose run is the address-selected word write `wordMap` (`segChan_run_gen`, given a
+realiser family `RealiserFamily`). It shows that at a non-constant table the net map is no `CNOT`
+(`qFun_nonconstant_is_not_a_cnot`), rederives the constant-table theorems (`block_run_g`,
+`segChan_run`), and instantiates the run at the table `T = [1, 2]` of the `d = 1` lookup
+(`segChanG_run_at_nonconstant_table`, `lkupC_is_X_then_segChanG`).
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.unusedSimpArgs false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 800000
 
 namespace FormalRV.Examples.Lookup.SegCohNonConst
 
@@ -178,7 +176,8 @@ theorem branch0gen
       rw [proj_false_on_f_to_vec dim an han (update (qFun ct ad δ0 δ1 f) an false),
         proj_false_on_f_to_vec dim an han (update (qFun ct ad δ0 δ1 f) an true),
         update_eq, update_eq]
-      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, add_zero]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero,
+        add_zero]
       rw [show update (qFun ct ad δ0 δ1 f) an false = qFun ct ad δ0 δ1 f from by
           rw [show (false : Bool) = (qFun ct ad δ0 δ1 f) an from by rw [hqan f, hfa], update_self]]
       rfl
@@ -212,7 +211,8 @@ theorem branch1gen
       rw [proj_true_on_f_to_vec dim an han (update (qFun ct ad δ0 δ1 f) an false),
         proj_true_on_f_to_vec dim an han (update (qFun ct ad δ0 δ1 f) an true),
         update_eq, update_eq]
-      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, zero_add]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero,
+        zero_add]
       rw [bodyMg_basis dim an ct ad han hct had h1 (qFun ct ad δ0 δ1 f)]
       rw [hqct f, hqad f, hqan f, hfa]
       simp only [Bool.not_false]
@@ -355,7 +355,7 @@ theorem block_run_gen
         = uc_eval (BaseUCom.X r : BaseUCom dim) * (Q * v) := by
     have h := congrArg (fun M : Square dim => M * (Q * v))
       (recC5g dim an ct ad r han hct had hr h1 h2 h3 hra hrc hrd)
-    simpa only [Matrix.mul_assoc] using! h
+    simpa only [Matrix.mul_assoc] using h
   show c_eval (Com.useq (Com.meas an (Com.embedU (BaseUCom.X r)) Com.cskip)
         (Com.meas r (bodyComg dim an ct ad) Com.cskip))
       (c_eval (Com.embedU (BaseUCom.H an))
@@ -599,8 +599,8 @@ theorem segChan_run_gen
         exact PR_CCXg dim r ct (addrB + d) (ancB + d)
           (by omega) hct hadlt hanlt (by omega) (by omega) (by omega) (by omega)
       have hIH1 := ih (ancB + d) cb (wb + 2 ^ d) v1 hQopLo (by omega) hanlt (by omega) hanlt
-        (by omega) (by omega) hSanD (fun j hj => hSanc j (by omega)) (fun j hj => hSaddr j (by omega))
-        (fun r hr => hSrec r (hmem1 r hr)) hv1anc hv1rec
+        (by omega) (by omega) hSanD (fun j hj => hSanc j (by omega))
+        (fun j hj => hSaddr j (by omega)) (fun r hr => hSrec r (hmem1 r hr)) hv1anc hv1rec
       rw [← hv2] at hIH1
       -- the projector commutation past an abstract `Qop`: read off `CtlOp`
       have hPRQ : ∀ (e ct' wb' w : Nat), e ≤ d + 1 → ancB ≤ ct' → ct' < dim → S ct' →
@@ -648,8 +648,8 @@ theorem segChan_run_gen
         exact PR_CCXg dim r ct (addrB + d) (ancB + d)
           (by omega) hct hadlt hanlt (by omega) (by omega) (by omega) (by omega)
       have hIH2 := ih (ancB + d) (cb + 2 ^ d - 1) wb v3 hQopLo (by omega) hanlt (by omega) hanlt
-        (by omega) (by omega) hSanD (fun j hj => hSanc j (by omega)) (fun j hj => hSaddr j (by omega))
-        (fun r hr => hSrec r (hmem2 r hr)) hv3anc hv3rec
+        (by omega) (by omega) hSanD (fun j hj => hSanc j (by omega))
+        (fun j hj => hSaddr j (by omega)) (fun r hr => hSrec r (hmem2 r hr)) hv3anc hv3rec
       rw [← hv4] at hIH2
       -- covariance of the tail under a flip on either sub-band
       have hcov1 : ∀ w ∈ recBand cb d,
@@ -914,7 +914,7 @@ theorem dataF_is_qFun (ct ad t1 t2 : Nat) (h12 : t1 ≠ t2) (f : BasisFn) :
   · simp
   · cases ha : f ad
     · simp
-    · simp only [Bool.and_true, Bool.xor_true, Bool.xor_self, Bool.xor_false, cond_true]
+    · simp only [Bool.and_true, Bool.xor_true, Bool.xor_self, Bool.xor_false, Bool.cond_true]
       rw [← hg, update_self]
 
 theorem BasisOp_wD (n ct ad t1 t2 : Nat)
@@ -997,7 +997,7 @@ theorem segChanG_run_at_nonconstant_table (v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ)
       (by intro r hr; rw [show recBand 5 1 = [5] from rfl] at hr; simp at hr; omega)
       (by intro j hj; interval_cases j; exact hv1)
       (by intro r hr; rw [show recBand 5 1 = [5] from rfl] at hr
-          have : r = 5 := by simpa using! hr
+          have : r = 5 := by simpa using hr
           subst this; exact hv5)
   rw [show recBand 5 1 = [5] from rfl,
     show ((2 : ℂ) ^ (2 ^ 1 - 1))⁻¹ = (2 : ℂ)⁻¹ from by norm_num] at key
@@ -1008,7 +1008,8 @@ theorem segChanG_run_at_nonconstant_table (v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ)
 theorem segChanG_nonconstant_witness_is_nonzero :
     ∃ v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ,
       BaseUCom.proj 1 6 false * v = v ∧ BaseUCom.proj 5 6 false * v = v ∧ v * vᴴ ≠ 0 := by
-  refine ⟨f_to_vec 6 (fun _ => false), ?_, ?_, FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf_self_ne_zero 6 (fun _ => false)⟩
+  refine ⟨f_to_vec 6 (fun _ => false), ?_, ?_,
+    FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf_self_ne_zero 6 (fun _ => false)⟩
   · rw [proj_false_on_f_to_vec 6 1 (by norm_num)]; simp
   · rw [proj_false_on_f_to_vec 6 5 (by norm_num)]; simp
 
@@ -1029,7 +1030,7 @@ theorem wordMap_word2_ne_wordMap_const (addrB p0 p1 : Nat)
   have hp0 : p0 = tg := by
     refine flipAt_eq_target p0 tg (fun _ => false) rfl ?_
     have hx := hEq' (fun _ => false)
-    simpa using! hx
+    simpa using hx
   have hp1 : p1 = tg := by
     refine flipAt_eq_target p1 tg (update (fun _ => false) addrB true)
       (update_neq _ addrB p1 true (Ne.symm ha1)) ?_

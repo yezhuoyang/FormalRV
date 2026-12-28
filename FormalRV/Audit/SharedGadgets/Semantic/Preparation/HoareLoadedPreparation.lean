@@ -16,8 +16,6 @@ arithmetic interpretations and the `writeBits` operation.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedPreparation
 

@@ -5,17 +5,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A
 /-!
 # Closed coherent gLoop3 row
 
-This module closes the coherent `gLoop3` row. The final Z readout (its parsed framed row) leaves the last
-trip's family unchanged (`final_stage`); the given band selects the branch of the stage-order key that holds
-the given reading; with the unnamed scratch forgotten, that branch is the parsed `ensures` family with the
-`l3Phase` sign. `l3_at` is the row at one binding of its parsed binders, and `l3_row` is the coherent `gLoop3`
-source row at the lowered parent, from its callees' parsed rows alone.
+This module closes the coherent `gLoop3` row. The final Z readout (its parsed framed row) leaves the
+last trip's family unchanged (`final_stage`); the given band selects the branch of the stage-order
+key that holds the given reading; with the unnamed scratch forgotten, that branch is the parsed
+`ensures` family with the `l3Phase` sign. `l3_at` is the row at one binding of its parsed binders,
+and `l3_row` is the coherent `gLoop3` source row at the lowered parent, from its callees' parsed
+rows alone.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent
@@ -120,7 +119,7 @@ theorem mz_pair_gen (F : Nat) (c0 : Ctx) (V : String → Nat) (hvm : HoareMzFram
         LinearMap.proj_apply]
       rw [Finset.sum_eq_single x]
       · simp
-      · intro y _ hne; simp [Pi.single_apply, hne]
+      · intro y _ hne; simp [hne]
       · intro hn; exact absurd (Finset.mem_range.mpr hx) hn
     unfold outerOf
     rw [← single z hz, ← single z' hz']
@@ -133,11 +132,11 @@ theorem mz_pair_gen (F : Nat) (c0 : Ctx) (V : String → Nat) (hvm : HoareMzFram
     by_cases hr : ∃ k < V "W", q = V "base" + V "stride" * k
     · obtain ⟨k, hk, rfl⟩ := hr
       rw [HoareMzFramedRow.lin_rail V G 0 _ k hk]
-      simpa using! hur k hk
+      simpa using hur k hk
     by_cases hc : ∃ k < V "W", q = V "cb" + k
     · obtain ⟨k, hk, rfl⟩ := hc
       rw [HoareMzFramedRow.lin_rec V G 0 _ k hk]
-      simpa using! huc k hk
+      simpa using huc k hk
     push Not at hr hc
     rw [HoareMzFramedRow.lin_off V 0 _ q (fun k hk ↦ ⟨hr k hk, hc k hk⟩),
       HoareMzFramedRow.spect_at V _ q hq, natOf_testBit _ _ _ hq]
@@ -219,7 +218,7 @@ theorem final_adm (M z d : Nat) :
     rw [writeBits_notMem _ _ _ _ (hnot _ (Or.inr ⟨by omega, by omega⟩)), rail1W,
       HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), labR,
       HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), lab0_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
 
 /-- The final Z readout, from its parsed framed row, keeps the last trip's family. -/
 theorem final_stage (a : Idx → ℂ) (rho : DensityMat (v "dim"))
@@ -301,7 +300,9 @@ theorem writeBits_nodup_at (L : List Nat) (hL : L.Nodup) (x : Nat) (f : Nat → 
     obtain ⟨ha, hL'⟩ := List.nodup_cons.mp hL
     by_cases he : q = a
     · subst he
-      rw [writeBits_notMem _ _ _ _ ha, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_one_ite, ite_eq_left rfl, List.idxOf_cons_self]
+      rw [writeBits_notMem _ _ _ _ ha,
+      FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_one_ite, ite_eq_left rfl,
+      List.idxOf_cons_self]
     · have hq' : q ∈ L := (List.mem_cons.mp hq).resolve_left he
       rw [ih hL' _ _ hq', List.idxOf_cons_ne _ (Ne.symm he), List.length_singleton,
         Nat.testBit_shiftRight, Nat.add_comm]
@@ -352,7 +353,8 @@ theorem tripLab_off (M z d q : Nat) (hq : q ∉ tripsW v (v "W3a" - 2)) :
 /-- On every wire the `ensures` leaves unnamed, both labels are clean. -/
 theorem labels_unnamed (rec M z d q : Nat) (hq : q < v "dim") (hn : q ∉ outWires v) :
     tripLab T v (v "W3a" - 2) 0 M (z, d) q = false ∧
-      outLab v (HoareUnloop3Coherent.oldN T (v "w3") (v "i") d (v "W3a" - 2)) rec z d q = false := by
+      outLab v (HoareUnloop3Coherent.oldN T (v "w3") (v "i") d (v "W3a" - 2)) rec z d q =
+      false := by
   have e1 := h.dlog_residue; have e2 := h.dlog_windows
   have e3 := h.residue_helper; have e4 := h.helper_address; have e5 := h.address_product
   have e6 := h.product_records; have hpw := Nat.two_pow_pos (2 * v "w3")
@@ -369,12 +371,12 @@ theorem labels_unnamed (rec M z d q : Nat) (hq : q < v "dim") (hn : q ∉ outWir
   · rw [tripLab_off F c v hv h aenv ht T hT hold M z d q hW, rail1W,
       HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), labR,
       HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), lab0_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · unfold outLab
     rw [HoareUnloop3Coherent.clearBand_ite1, ite_eq_right (by omega), writeBits_notMem _ _ _ _ nG]
     simp only [HoareUnloop3Coherent.clearBand_ite1, HoareUnloop3Coherent.clearBand_ite3,
       HoareConstAddCoherent.writeBits_ite1, HoareConstAddCoherent.writeBits_ite3]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    simp (disch := omega) only [ite_eq_right]
 
 /-- On every wire the `ensures` names, the last trip's label is the `ensures` label. -/
 theorem labels_named (rec z d q : Nat) (hd : d < 2 ^ (v "W3a" * v "w3")) (hq : q < v "dim")
@@ -431,7 +433,7 @@ theorem labels_named (rec z d q : Nat) (hd : d < 2 ^ (v "W3a" * v "w3")) (hq : q
     HoareConstAddCoherent.writeBits_ite3, hz, Nat.zero_testBit]
   rcases hreg with hr | hr | hr
   · simp (disch := omega) only [ite_eq_left, ite_eq_right]
-    split_ifs <;> first | rfl | omega | (congr 1; omega)
+    split_ifs <;> first | rfl | omega
   · simp (disch := omega) only [ite_eq_left, ite_eq_right]
     congr 1; omega
   · simp (disch := omega) only [ite_eq_left, ite_eq_right]
@@ -463,8 +465,10 @@ theorem given_wires (G : Nat) (cc : Ctx) (v : String → Nat) (hw : ∀ s, cc.lo
   have ha := h.outer_count
   have hn : SExpr.evalF l3Defs (G + 1) cc NE = ((nRec v : Nat) : ℂ) := by
     have vv (s : String) := valN_var l3Defs (G + 1) cc s (v s) (hw s)
-    have := evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (evalF_lit_any _ _ _ 2) ha)
-      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "W3b") (vv "ell")) (evalF_lit_any _ _ _ 1))
+    have := evalF_mul_nat _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (vv "W3a") (evalF_lit_any _ _ _ 2) ha)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "W3b") (vv "ell"))
+      (evalF_lit_any _ _ _ 1))
     unfold NE; rw [this]; unfold nRec tripLen; congr 2
   unfold givenW
   simp only [Band.wires]
@@ -478,7 +482,7 @@ theorem given_wires (G : Nat) (cc : Ctx) (v : String → Nat) (hw : ∀ s, cc.lo
   have vt (s : String) (hs : s ≠ "t") (fl : Nat) :
       SExpr.evalF l3Defs fl (cc.withVar "t" (t : ℂ)) (.var s) = (v s : ℂ) := by
     apply valN_var
-    simpa [Symbolic.Env.update, hs] using! hwt s
+    simpa [Symbolic.Env.update, hs] using hwt s
   have hp := HoareUnloop3Coherent.l3RecPos_app_value G (cc.withVar "t" (t : ℂ)) (.var "t")
     (.var "w3") (.var "W3a") (.var "W3b") (.var "ell") (.var "recBase") (.var "cb") t (v "w3")
     (v "W3a") (v "W3b") (v "ell") (v "recBase") (v "cb")

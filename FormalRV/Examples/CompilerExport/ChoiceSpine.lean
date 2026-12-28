@@ -9,8 +9,6 @@ namespace FormalRV.CompilerExportTests.ChoiceSpine
 open FormalRV.Compile FormalRV.QParamPPM
 open ChoiceRecordsFixture ChoiceRecords
 open TranslationValidation (Environment)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def body := source.progBody.getD .nop
 def fallback : Compile.ChoiceSpine.Result := ⟨{}, 0, .local ChoiceRecords.fallback⟩

@@ -6,33 +6,32 @@ import FormalRV.Shor.EkeraHastad.Recover
 /-!
 # GE2021 runway source: the RSA-2048 paper point satisfies the top `requires`
 
-This module exhibits the RSA-2048 paper point of the runway source at which the parsed top `requires`
-holds, so the runway top row `GERunway.rw_top_semantic` and its success bound `1 - ehTail - 1/2^ehB` are not
-vacuous at the paper's numbers: `bits = 2048`, `gSep = 1024`, `cm = 38` (`estimate_costs.eh_rsa`),
-`wExp = wMul = 5`, Ekerå's offset reduction at `ehM = 1023`, `ehL = 1003`, and `ehB = 8`. Its main results
-are `req`, `requires_holds`, `success_bound_at_point` and `layout_satisfiable`.
+This module exhibits the RSA-2048 paper point of the runway source at which the parsed top
+`requires` holds, so the runway top row `GERunway.rw_top_semantic` and its success bound
+`1 - ehTail - 1/2^ehB` are not vacuous at the paper's numbers: `bits = 2048`, `gSep = 1024`,
+`cm = 38` (`estimate_costs.eh_rsa`), `wExp = wMul = 5`, Ekerå's offset reduction at `ehM = 1023`,
+`ehL = 1003`, and `ehB = 8`. Its main results are `req`, `requires_holds`, `success_bound_at_point`
+and `layout_satisfiable`.
 
 ## The witness
 
 `N = p * q`, `g = 5`, the primality of `p` and `q`, the period guard and the offset sum
-`2(ehD + 2^ehM + 1) = p + q` are the certified witness `FormalRV.Shor.Witness.RSA2048`. The two arrays are
-the decoders of `FormalRV.Shor.Witness.Tables`: the table clause and the phase clause hold for every index
-at once, and no entry is computed. The register bases are the tightest the `requires` allows with disjoint
-registers. `GERunway.rw_requires_of_req` checks every number against the parsed clauses. The witness is
-RSA-2048-shaped; it is not a particular RSA challenge modulus.
+`2(ehD + 2^ehM + 1) = p + q` are the certified witness `FormalRV.Shor.Witness.RSA2048`. The two
+arrays are the decoders of `FormalRV.Shor.Witness.Tables`: the table clause and the phase clause
+hold for every index at once, and no entry is computed. The register bases are the tightest the
+`requires` allows with disjoint registers. `GERunway.rw_requires_of_req` checks every number against
+the parsed clauses. The witness is RSA-2048-shaped; it is not a particular RSA challenge modulus.
 
 ## The success bound
 
 At this point the exact part of the printed success bound is at least `99/100`
 (`success_bound_at_point`): `1 - ehTail(1003, 1023, 2^1030, 2^1006) - 1/2^8 ≥ 0.99`. With it,
-`Compilation.success_probability_value` would read `Pr[ ehRecoverable(…) ] ≥ 0.99 - E - L` here, but that
-theorem is not instantiated at this point: its layout premises are satisfiable here (`layout_satisfiable`),
-and its footprint premise (the artifact fits the pool) is not evaluated.
+`Compilation.success_probability_value` would read `Pr[ ehRecoverable(…) ] ≥ 0.99 - E - L` here, but
+that theorem is not instantiated at this point: its layout premises are satisfiable here
+(`layout_satisfiable`), and its footprint premise (the artifact fits the pool) is not evaluated.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 40000
-set_option maxHeartbeats 16000000
 set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.GidneyEkera2021.PaperPointRequires
@@ -59,9 +58,9 @@ def recSlots : Nat :=
   measLaChainN 5 5 2048 606 418 + 2026 + 1003 + 2 * (1062 + 1)
 
 /- `dim` is `ctrl + 1 + recSlots + 2·2^64 + 1`: above the data region `[0, ctrl + 1 + recSlots)`
-the lowered artifact gets a pool of `2^64` sites and then `2^64` record slots (`layout_satisfiable`).
-The parsed `requires` only bounds `dim` from below; with `dim` at the data region's end the layout
-premises of `Compilation.artifact_meets_spec_e2e` would be contradictory. -/
+the lowered artifact gets a pool of `2^64` sites and then `2^64` record slots
+(`layout_satisfiable`). The parsed `requires` only bounds `dim` from below; with `dim` at the data
+region's end the layout premises of `Compilation.artifact_meets_spec_e2e` would be contradictory. -/
 /-- every parameter of `ge2021Ideal` that its `requires` reads -/
 def params : List (String × Nat) :=
   [("dim", 46607 + 1 + recSlots + 2 * 2 ^ 64 + 1), ("bits", 2048), ("cm", 38),

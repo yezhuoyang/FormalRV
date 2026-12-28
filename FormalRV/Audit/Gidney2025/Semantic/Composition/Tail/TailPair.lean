@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRow.OnePrimePa
 /-!
 # Framed `tailAfterPrimes` row on a pair of members
 
-This module proves `t_pair`: the framed `tailAfterPrimes` row on a pair of its members. Polarized over
-its amplitude table, the tail moves the pair of input labels to the pair of output labels once its
-records `tR` are forgotten. `t_in_col` and `t_out_col` read the `assumes` and `ensures` family columns,
-and `t_rest` shows that the `ensures` leaves exactly the tail's records unnamed.
+This module proves `t_pair`: the framed `tailAfterPrimes` row on a pair of its members. Polarized
+over its amplitude table, the tail moves the pair of input labels to the pair of output labels once
+its records `tR` are forgotten. `t_in_col` and `t_out_col` read the `assumes` and `ensures` family
+columns, and `t_rest` shows that the `ensures` leaves exactly the tail's records unnamed.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.TailFramed
 
@@ -47,10 +45,10 @@ theorem tEnc_inj (v : String → Nat) :
   have hd := Nat.two_pow_pos (v "dim")
   have e1 : p1 = q1 := by
     have := congrArg (· % 2 ^ v "dim") h
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using! this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using this
   have e2 : p2 = q2 := by
     have := congrArg (· / 2 ^ v "dim") h
-    simpa [Nat.add_mul_div_left _ _ hd, Nat.div_eq_of_lt hp.1, Nat.div_eq_of_lt hq.1] using! this
+    simpa [Nat.add_mul_div_left _ _ hd, Nat.div_eq_of_lt hp.1, Nat.div_eq_of_lt hq.1] using this
   rw [e1, e2]
 
 section pair

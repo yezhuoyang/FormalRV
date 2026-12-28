@@ -4,24 +4,22 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Stages.OnePrimeRestsB
 /-!
 # The record bands of the third loop and its reversal on the `abOnePrime` unit
 
-This module locates the wires the third loop and the reverse third loop forget on the `abOnePrime` unit,
-from the unit's scalar facts `ABNum`: the third loop forgets wires of its record span only (`rest3`) and
-never one of its given records (`rest3_given`); the reverse third loop forgets wires of its record band
-only and never a forward record (`rest5`); and the records the unit holds before the reverse third loop
-are that loop's spectators (`B4_spectU3`).
+This module locates the wires the third loop and the reverse third loop forget on the `abOnePrime`
+unit, from the unit's scalar facts `ABNum`: the third loop forgets wires of its record span only
+(`rest3`) and never one of its given records (`rest3_given`); the reverse third loop forgets wires
+of its record band only and never a forward record (`rest5`); and the records the unit holds before
+the reverse third loop are that loop's spectators (`B4_spectU3`).
 
 It follows Gidney2025's `Stages/OnePrimeRestsB` (`rest3`, `rest3_given`, `rest5`) and the lemma
 `B4_spectU3` of its `Body/OnePrimeChain`, which state the same facts from `OPNum`. The two calls are
 `gOnePrime`'s, on the same arguments and record bands, so the call values `w3v`, `w5v`, the bases
-`cb3`, ..., `cb6` and the lemmas `l3_rest_span`, `given_outWires`, `u3_rest`, `u3_slot`, `u3_flag` are
-Gidney2025's. The relations `w3_rel`, `w3_geo` and `w5_rel` are those of `Rel` and `Rel2`, which read
-neither of the two bounds `ABNum` weakens. The first loop and the two reduction gadgets forget the
-bands Gidney2025's `rest1`, `rest2` and `rest6` state, which take no scalar fact of the unit.
+`cb3`, ..., `cb6` and the lemmas `l3_rest_span`, `given_outWires`, `u3_rest`, `u3_slot`, `u3_flag`
+are Gidney2025's. The relations `w3_rel`, `w3_geo` and `w5_rel` are those of `Rel` and `Rel2`, which
+read neither of the two bounds `ABNum` weakens. The first loop and the two reduction gadgets forget
+the bands Gidney2025's `rest1`, `rest2` and `rest6` state, which take no scalar fact of the unit.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
@@ -67,9 +65,9 @@ theorem rest5 (F : Nat) (cc5 : Ctx) (TB : Tables) (v : String → Nat) (N : ABNu
       (Symbolic.Env.update (w5v TB v) "rec" 0 s : ℂ) := fun s ↦ hv0 s
   have ht0 : ∀ n, (cc5.withVar "rec" ((0 : Nat) : ℂ)).lookupArr "Tanf" n =
       (arrAt aenv "Tanf" n : ℂ) := fun n ↦ by
-    simpa [Ctx.withVar, Ctx.lookupArr] using! ht5 n
+    simpa [Ctx.withVar, Ctx.lookupArr] using ht5 n
   have hb0 : ∀ n, (cc5.withVar "rec" ((0 : Nat) : ℂ)).lookupArr "Tbar" n = (tb n : ℂ) :=
-    fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! hb5 n
+    fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using hb5 n
   have NT := HoareUnloop3Coherent.top_num (F + 2 * w5v TB v "W3a" + 2 * w5v TB v "W3b" + 31) _
     (Symbolic.Env.update (w5v TB v) "rec" 0) _ tb (hva 0) (fun n ↦ ht0 n) (fun n ↦ hb0 n) TB hT5
     (hr5 0 0)

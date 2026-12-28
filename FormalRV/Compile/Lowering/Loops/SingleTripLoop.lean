@@ -3,11 +3,12 @@ import FormalRV.Compile.Lowering.Loops.CompiledLoopContext
 /-!
 # Retained-loop rule for a statically single iteration
 
-This module gives a checked retained-loop rule for a statically single iteration: `lower` produces a `Result`
-when the binder is `hygienic`, and the body uses the original imports, as in production R1. `Result.count`,
-`enter`, `Result.exit` and `Result.correct` show that accepted lowering constructs the replay and both
-returned histories, with `Result.program`, `Result.close` and `Result.decoding` giving the emitted program,
-the closed state and its decoding; no re-entry or next-iteration room assumption is needed.
+This module gives a checked retained-loop rule for a statically single iteration: `lower` produces a
+`Result` when the binder is `hygienic`, and the body uses the original imports, as in production R1.
+`Result.count`, `enter`, `Result.exit` and `Result.correct` show that accepted lowering constructs
+the replay and both returned histories, with `Result.program`, `Result.close` and `Result.decoding`
+giving the emitted program, the closed state and its decoding; no re-entry or next-iteration room
+assumption is needed.
 -/
 
 namespace FormalRV.Compile.SingleTripLoop
@@ -79,12 +80,12 @@ theorem enter (cfg : Config) (state : State) (binder : String) (value : Nat)
       (CheckedExecution.sourceContext (EnvironmentTransport.bind env binder value))
       state cursor := by
   obtain ⟨⟨⟨⟨⟨unused, baseFree⟩, physical⟩, record⟩, syndrome⟩, logical⟩ :=
-    (by simpa only [hygienic, Bool.and_eq_true_iff] using! hygiene)
+    (by simpa only [hygienic, Bool.and_eq_true_iff] using hygiene)
   obtain ⟨portsFree, recordsFree⟩ := Bool.and_eq_true_iff.mp unused
   let previous := (env.vars.lookup binder).getD 0
   have equivalent := EnvironmentTransport.bind_equivalent env binder previous rfl
   refine ⟨?_, ?_⟩
-  · simpa only [LoopBinderContext.eval_free env binder value _ logical] using! valid.bound
+  · simpa only [LoopBinderContext.eval_free env binder value _ logical] using valid.bound
   refine ⟨⟨⟨?_, rfl, ?_, ?_⟩, ?_, rfl⟩, valid.exact.family, valid.exact.dataFamily,
     ?_, ?_, ?_, ?_, valid.exact.names⟩
   · funext name; exact SourceScope.scalar_lookup _ _
@@ -100,7 +101,8 @@ theorem enter (cfg : Config) (state : State) (binder : String) (value : Nat)
       valid.exact.physicalFloor
   · simpa only [LoopBinderContext.eval_free env binder value _ syndrome] using!
       valid.exact.syndromeFloor
-  · simpa only [LoopBinderContext.eval_free env binder value _ record] using! valid.exact.recordFloor
+  · simpa only [LoopBinderContext.eval_free env binder value _ record] using!
+      valid.exact.recordFloor
 
 theorem Result.exit (result : Result cfg state serial binder lo hi source)
     (env : Environment) (cursor : Cursor) (records : List RecordFamilies.Export)
@@ -122,7 +124,7 @@ theorem Result.exit (result : Result cfg state serial binder lo hi source)
     CallSubstitution.index_eval env [(binder, result.lower)] index
   refine ⟨?_, ⟨⟨?_, rfl, ?_, ports⟩, tracked, rfl⟩,
     valid.exact.family, valid.exact.dataFamily, ?_, ?_, ?_, ?_, valid.exact.names⟩
-  · simpa only [Result.close, evaluated] using! valid.bound
+  · simpa only [Result.close, evaluated] using valid.bound
   · funext name; exact SourceScope.scalar_lookup _ _
   · simpa only [LoopBinderContext.eval_free env binder _ _ baseFree] using!
       valid.exact.bindings.scope.placement

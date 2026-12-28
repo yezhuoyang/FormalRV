@@ -46,9 +46,9 @@ open FormalRV.Framework.LDPC
 
 A CSS lattice surgery measures a product of logical `X`s or a product of logical `Z`s.  Three
 things put a `PPMStmt` outside that: a `Y` factor, a wire with no patch, and a block in which the
-product acts with both kinds.  `addrOf` (`FormalRV/QEC/LogicalLayout/GlobalIndex.lean`) is total — an off-board wire
-silently returns `⟨blocks.length, _⟩` — so the off-board case must be checked explicitly or it
-lowers to a merge whose target is the identity. -/
+product acts with both kinds.  `addrOf` (`FormalRV/QEC/LogicalLayout/GlobalIndex.lean`) is total —
+an off-board wire silently returns `⟨blocks.length, _⟩` — so the off-board case must be checked
+explicitly or it lowers to a merge whose target is the identity. -/
 
 /-- Why one PPM statement could not be lowered to a CSS lattice surgery. -/
 inductive LowerFail where
@@ -168,8 +168,8 @@ def suppOrFail (blocks : List CodeBlock) (P : PauliProduct) : LowerFail ⊕ Bool
       | none => Sum.inr (boardSupp blocks P)
 
 /-- **The statement-dependent lowering.**  Returns the lowered statement and the advanced magic
-counter.  Contrast `compilePPM` (`FormalRV/QParamSpecPPM/Surface/PPMCompileNorm.lean`), which returns the same circuit for every
-constructor it calls physical. -/
+counter.  Contrast `compilePPM` (`FormalRV/QParamSpecPPM/Surface/PPMCompileNorm.lean`), which
+returns the same circuit for every constructor it calls physical. -/
 def lowerStmt (blocks : List CodeBlock) (magicBase : Nat) :
     PPMStmt → Nat → QecStmt × Nat
   | .measure dst P, m =>
@@ -216,10 +216,11 @@ def lowerProg (blocks : List CodeBlock) (magicBase : Nat) :
 
 /-! ## §5. Expansion to the physical circuit.
 
-`PhysOp` has exactly three constructors `prep | cx | meas` over bare `Nat` (`FormalRV/QEC/Circuit/PhysCircuit.lean`)
-and `toStim` emits only `R/RX/CX/M/MX` — **there is no classical control at the physical layer**.
-The adaptive constructors are therefore resolved one level up, here, against an outcome oracle;
-`PhysOp` is left untouched, so every existing counter and `toStim` applies verbatim. -/
+`PhysOp` has exactly three constructors `prep | cx | meas` over bare `Nat`
+(`FormalRV/QEC/Circuit/PhysCircuit.lean`) and `toStim` emits only `R/RX/CX/M/MX` — **there is no
+classical control at the physical layer**. The adaptive constructors are therefore resolved one
+level up, here, against an outcome oracle; `PhysOp` is left untouched, so every existing counter and
+`toStim` applies verbatim. -/
 
 /-- XOR-parity of the listed outcome slots. -/
 def parityOf (outs : CVar → Bool) (sel : List CVar) : Bool :=

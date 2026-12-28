@@ -14,8 +14,6 @@ offset; a nonzero offset still requires the stated physical-origin separation.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
@@ -133,7 +131,7 @@ theorem beverland_window_record_span (F : Nat) (c : Ctx) (v : String → Nat)
       evalF_pow_any, evalF_lit_any]
     rw [hlo, hhi]
     norm_num [evalF_var_any, hv, hwe, hwm, toI, laM, pprM,
-      Nat.cast_add, Nat.cast_mul] <;> ring_nf <;> simp
+      Nat.cast_add, Nat.cast_mul]; ring_nf; simp
   have hr : SProp'.holds bvDefs (F + 2) c
       (.cmp .eq (.var "windowRecords") windowRecordExpr) := by
     unfold bvTopArithmetic at hreq
@@ -235,13 +233,13 @@ theorem beverland_multiplication_geometry (F : Nat) (c : Ctx) (v : String → Na
     omega
   · omega
   · omega
-  · simpa only [hP, vwWidthN, Nat.sub_self, Nat.zero_mul, Nat.zero_add, hL] using! hnW
-  · simpa only [hP, Nat.one_mul, hL, Nat.add_assoc] using! hpw
-  · simpa only [hP, Nat.one_mul, hL, Nat.add_assoc] using! hwo
+  · simpa only [hP, vwWidthN, Nat.sub_self, Nat.zero_mul, Nat.zero_add, hL] using hnW
+  · simpa only [hP, Nat.one_mul, hL, Nat.add_assoc] using hpw
+  · simpa only [hP, Nat.one_mul, hL, Nat.add_assoc] using hwo
   · simp only [hP, Nat.one_mul, hL]
     omega
   · exact hze
-  · simpa only [Nat.zero_add, Nat.one_mul, hwe] using! hec
+  · simpa only [Nat.zero_add, Nat.one_mul, hwe] using hec
   · omega
   · omega
   · omega
@@ -319,7 +317,7 @@ theorem beverland_window_count (F : Nat) (c : Ctx) (v : String → Nat)
     (valN_var _ _ _ _ _ (hv "wExp")) (by omega)
   have hm := eq_of_holds _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "numMults")) vn hn
   have hcalc : v "nA" + v "ehL" + 5 - 1 = v "nA" + v "ehL" + 4 := by omega
-  simpa only [hwe, hcalc] using! hm
+  simpa only [hwe, hcalc] using hm
 
 /-- Flattening any prefix of the source's nested readout loops gives exactly the
 corresponding chronological prefix of global bit indices. -/

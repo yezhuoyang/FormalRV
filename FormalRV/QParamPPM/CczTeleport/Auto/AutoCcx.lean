@@ -31,7 +31,8 @@ variable {dim : Nat}
 /-- The S-ACCX template after its reset, Toffoli form: `autoBody` with the target read in `X`
 in its surgery and `Fc` an `X_c` frame. -/
 noncomputable def autoBodyX (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ s₁ s₂ s₃ : Nat)
-    (za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat) (Fa Fb Fc : BaseCom dim) : BaseCom dim :=
+    (za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat) (Fa Fb Fc : BaseCom dim) :
+    BaseCom dim :=
   Com.useq (autoPrepCom x y z p1 q1 p2 q2 p3 q3)
     (Com.useq (measComX a b c x y z M m₁ m₂ m₃ s₁ s₂ s₃)
       (Com.useq
@@ -72,7 +73,8 @@ theorem hrel_pairCom {t : Nat} (ht : t < dim) (M m : Nat) (p q : Fin dim)
     (z1 z2 x1 x2 pu pv : Nat) {Fu' Fu Fv' Fv : BaseCom dim} (hp : t ≠ p) (hq : t ≠ q)
     (hM : t ≠ M) (hm : t ≠ m) (hz1 : t ≠ z1) (hz2 : t ≠ z2) (hx1 : t ≠ x1) (hx2 : t ≠ x2)
     (hu : t ≠ pu) (hv : t ≠ pv) (rFu : HRel t Fu' Fu) (rFv : HRel t Fv' Fv) :
-    HRel t (pairCom M m p q z1 z2 x1 x2 pu pv Fu' Fv') (pairCom M m p q z1 z2 x1 x2 pu pv Fu Fv) := by
+    HRel t (pairCom M m p q z1 z2 x1 x2 pu pv Fu' Fv')
+    (pairCom M m p q z1 z2 x1 x2 pu pv Fu Fv) := by
   unfold pairCom
   exact HRel.useq ht (HRel.meas ht (Ne.symm hm) (hrel_zBlock ht M p q z1 z2 pu pv hp hq hM hz1 hz2
     hu hv rFu rFv)) (hrel_condNot ht m hm (hrel_xBlock ht M p q x1 x2 hp hq hM hx1 hx2 rFu rFv))
@@ -118,7 +120,8 @@ theorem hrel_measComX (a b c x y z : Fin dim) (M m₁ m₂ m₃ s₁ s₂ s₃ :
     (ca : (c : Nat) ≠ a) (cb : (c : Nat) ≠ b) (cx : (c : Nat) ≠ x) (cy : (c : Nat) ≠ y)
     (cz : (c : Nat) ≠ z) (cM : (c : Nat) ≠ M) (cm₁ : (c : Nat) ≠ m₁) (cm₂ : (c : Nat) ≠ m₂)
     (cs₁ : (c : Nat) ≠ s₁) (cs₂ : (c : Nat) ≠ s₂) (cs₃ : (c : Nat) ≠ s₃) :
-    HRel c (measComX a b c x y z M m₁ m₂ m₃ s₁ s₂ s₃) (measCom a b c x y z M m₁ m₂ m₃ s₁ s₂ s₃) := by
+    HRel c (measComX a b c x y z M m₁ m₂ m₃ s₁ s₂ s₃)
+    (measCom a b c x y z M m₁ m₂ m₃ s₁ s₂ s₃) := by
   have hc := c.isLt
   have fr := fun C h ↦ HRel.fresh (t := (c : Nat)) hc (C : BaseCom dim) h
   unfold measComX measCom
@@ -193,7 +196,8 @@ records it is `auto_body`'s branch sum seen through `H` on the target. -/
 theorem auto_bodyX (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ s₁ s₂ s₃ : Nat)
     (za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat) (Fa Fb Fc' Fc : BaseCom dim)
     (hD : [a, b, c, x, y, z, p1, q1, p2, q2, p3, q3].Nodup)
-    (hR : [M, m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂].Nodup)
+    (hR : [M, m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁,
+    xc₂].Nodup)
     (hRlt : ∀ r ∈ [M, m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁,
       xc₂], r < dim)
     (hRD : ∀ r ∈ [M, m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁,

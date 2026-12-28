@@ -5,15 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBackConditional.
 /-!
 # Canonical add-back row on a coherent parent
 
-This module applies the canonical conditional add-back row to a coherent parent at its fiber amplitude: the
-labels `inputLabel` and `outputLabel`, the fiber amplitude `fiberAmp` (`fiber_encode`, `amplitude_fiber`),
-the prepared input and output, and the row on a superposition, on pairs and on a mixture
-(`row_on_superposition`, `row_on_pairs`, `row_on_mixture`).
+This module applies the canonical conditional add-back row to a coherent parent at its fiber
+amplitude: the labels `inputLabel` and `outputLabel`, the fiber amplitude `fiberAmp`
+(`fiber_encode`, `amplitude_fiber`), the prepared input and output, and the row on a superposition,
+on pairs and on a mixture (`row_on_superposition`, `row_on_pairs`, `row_on_mixture`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackSourceConsume
 
@@ -61,7 +59,7 @@ theorem amplitude_fiber (c : Ctx) (dim bits m : Nat) {I : Type} (S : Finset I)
     amplitude (reading c (fiberAmp dim S a canon) m) dim k =
       ∑ i ∈ S.filter (fun i ↦ canon i = k), a i := by
   change (reading c (fiberAmp dim S a canon) m).lookupAmp "α" (encode dim k) = _
-  simp only [reading, Ctx.lookupAmp, List.find?_cons, beq_self_eq_true, ite_true,
+  simp only [reading, Ctx.lookupAmp, List.find?_cons, beq_self_eq_true,
     Option.map_some, Option.getD_some]
   exact fiber_encode dim bits S a canon hcan k hk
 

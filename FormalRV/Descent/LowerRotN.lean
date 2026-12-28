@@ -5,40 +5,41 @@ import FormalRV.PauliRotation.Compiler.ToPPM.Induction
 # Exact PPM lowering of rotations at every angle depth
 
 This module lowers a depth-parametric rotation `RotN` of any angle depth exactly into the existing
-`PPMProg` type, by an adaptive cascade of teleport blocks. Each block consumes a magic state, and its
-failure branch is repaired by a block one depth shallower, ending at the existing `π/8` T-block. It
-defines the cascade (`headBlock`, `condBlock`, `cascTail`) and the lowering `lowerRotN`, which agrees
-with the existing lowering at depth at most 3 (`lowerRotN_ofRot`). `lowerRotN_denote_deep` proves the
-lowered program denotes the rotation, assuming the deeper magic states named by `deepMagicDepths`. A
-Float statevector simulator checks the construction before the proofs. Angles are
-`RAngleN.val = π / 2 ^ exp` (`AngleDepth`); `exp ≤ 3` is the old four-constructor alphabet.
+`PPMProg` type, by an adaptive cascade of teleport blocks. Each block consumes a magic state, and
+its failure branch is repaired by a block one depth shallower, ending at the existing `π/8` T-block.
+It defines the cascade (`headBlock`, `condBlock`, `cascTail`) and the lowering `lowerRotN`, which
+agrees with the existing lowering at depth at most 3 (`lowerRotN_ofRot`). `lowerRotN_denote_deep`
+proves the lowered program denotes the rotation, assuming the deeper magic states named by
+`deepMagicDepths`. A Float statevector simulator checks the construction before the proofs. Angles
+are `RAngleN.val = π / 2 ^ exp` (`AngleDepth`); `exp ≤ 3` is the old four-constructor alphabet.
 
 ## Construction
 
 Teleporting `e^{∓iθP}` consumes a magic state `(1, e^{2iθ})` on a fresh wire `q`, measures `P·Z[q]`
-(outcome `a`) and destroys the ancilla in `X[q]` (outcome `b`); the emitted `correct [b] P` cancels the
-Pauli residue. On `a = 0` the data holds `e^{∓iθP} ψ`; on `a = 1` it holds the conjugate
+(outcome `a`) and destroys the ancilla in `X[q]` (outcome `b`); the emitted `correct [b] P` cancels
+the Pauli residue. On `a = 0` the data holds `e^{∓iθP} ψ`; on `a = 1` it holds the conjugate
 `e^{±iθP} ψ`, an error of angle `2θ` that a block one depth shallower repairs. The cascade ends at
-`θ = ±π/8`, where the `π/4` repair is absorbed into the destruction axis (`X` or `Y`) by `measureSel`:
-that is the existing T-block, reused as the base case. A depth-`e` rotation uses `e - 2` blocks and one
-magic state of each depth `e, e-1, …, 3`, that is one T state and `e - 3` deeper ones.
+`θ = ±π/8`, where the `π/4` repair is absorbed into the destruction axis (`X` or `Y`) by
+`measureSel`: that is the existing T-block, reused as the base case. A depth-`e` rotation uses
+`e - 2` blocks and one magic state of each depth `e, e-1, …, 3`, that is one T state and `e - 3`
+deeper ones.
 
 Block `j` must run iff blocks `1 … j-1` all failed. One shared `|0⟩` flag wire reduces that AND to a
-single bit: a skipped block measures `Z[flag]` instead of its own axes, so both its outcome slots are 0
-(`condBlock_denote_skip`), "block `j` runs" is the single condition `a_{j-1} = 1`, and `measureSel`
-needs only a singleton selector. The flag is never disturbed, so one wire serves the whole rotation;
-`stateOver`'s empty-amplitude arm builds it.
+single bit: a skipped block measures `Z[flag]` instead of its own axes, so both its outcome slots
+are 0 (`condBlock_denote_skip`), "block `j` runs" is the single condition `a_{j-1} = 1`, and
+`measureSel` needs only a singleton selector. The flag is never disturbed, so one wire serves the
+whole rotation; `stateOver`'s empty-amplitude arm builds it.
 
 ## Scope
 
-Only the terminal `π/8` block emits `useT`: the deeper blocks consume `|m_{π/2^e}⟩`, which is not a T
-state, so `countMagicT ∘ lowerRotN` stays a true T-count (`lowerRotN_magicT`: one T per rotation of
-depth at least 3). The deeper states are listed by the separate walk `deepMagicDepths`, a ledger and
-not a cost model; producing them is a distillation obligation that this module names but does not
-discharge or price. Correctness is per outcome branch on the `progDenote` branch semantics, not a
-Born-rule statement about outcome probabilities. Axes must be `Z`/`X` only (`hk`), inherited from the
-T-block. The `#guard`s of §1 and §4 run a Float simulator and are validation, not proof; the proofs
-are §6 to §9.
+Only the terminal `π/8` block emits `useT`: the deeper blocks consume `|m_{π/2^e}⟩`, which is not a
+T state, so `countMagicT ∘ lowerRotN` stays a true T-count (`lowerRotN_magicT`: one T per rotation
+of depth at least 3). The deeper states are listed by the separate walk `deepMagicDepths`, a ledger
+and not a cost model; producing them is a distillation obligation that this module names but does
+not discharge or price. Correctness is per outcome branch on the `progDenote` branch semantics, not
+a Born-rule statement about outcome probabilities. Axes must be `Z`/`X` only (`hk`), inherited from
+the T-block. The `#guard`s of §1 and §4 run a Float simulator and are validation, not proof; the
+proofs are §6 to §9.
 -/
 
 namespace FormalRV.Descent.LowerRotN
@@ -82,7 +83,8 @@ private def pmaskF (P : PauliProduct) : Nat :=
   P.foldl (fun acc f => match f.kind with | .z => acc | _ => acc ||| (1 <<< f.qubit)) 0
 
 /-- The (output-indexed) coefficient of a sparse Pauli product: `Z ↦ (−1)^bit`,
-`Y ↦ (+i if bit else −i)` — the convention of `yMat_mulVec` (`FormalRV/PauliRotation/Compiler/ToPPM/BlockIdentities.lean`). -/
+`Y ↦ (+i if bit else −i)` — the convention of `yMat_mulVec`
+(`FormalRV/PauliRotation/Compiler/ToPPM/BlockIdentities.lean`). -/
 private def pcoeffF (P : PauliProduct) (j : Nat) : Cx :=
   P.foldl (fun acc f =>
     match f.kind with
@@ -142,8 +144,8 @@ def condBlock (P : PauliProduct) (g q s c : Nat) : PPMProg :=
    .correct [c + 1] P []]
 
 /-- The terminal `π/8` block, conditional on `s`.  When it runs it is literally the existing
-T-block (`lowerRot` in `FormalRV/PauliRotation/Compiler/ToPPM/Lowering.lean`): `measureSel2` with selector-1 `= s` true reduces to
-"`Y` if the joint outcome was `1`, else `X`". -/
+T-block (`lowerRot` in `FormalRV/PauliRotation/Compiler/ToPPM/Lowering.lean`): `measureSel2` with
+selector-1 `= s` true reduces to "`Y` if the joint outcome was `1`, else `X`". -/
 def condTail (neg : Bool) (P : PauliProduct) (g q s c : Nat) : PPMProg :=
   [.useT q,
    .measureSel [s] c (P ++ [⟨q, .z⟩]) [⟨g, .z⟩],
@@ -204,7 +206,8 @@ This was defined twice, byte for byte, in two namespaces — and the duplication
 cosmetic, it was the reason a proof did not apply to the compiler:
 
     FormalRV.QParamPPM.lowerFlatN            (`Descent/CoherentPPM.lean:1111`) — what the emitter uses
-    FormalRV.Descent.ExactShorPPM.lowerFlatN (`Descent/ExactShorPPM.lean:158`) — what the theorem is about
+    FormalRV.Descent.ExactShorPPM.lowerFlatN (`Descent/ExactShorPPM.lean:158`) — what the theorem is
+    about
 
 `ExactShorPPM.lowerFlatN_denote` proves that the lowering of an arbitrary `List RotN` denotes that
 sequence's own unitary, on every measurement branch, at every depth.  Because it named the second
@@ -327,8 +330,8 @@ private def sweepProg (e : Nat) : PPMProg :=
 /-! ## §5. The conservative extension, and well-formedness. -/
 
 /-- **Agreement at depth ≤ 3.**  On the image of the embedding `ofRot`
-(`ofRot` in `FormalRV/Descent/AngleDepth.lean`) the new lowering is the old one — syntactically, not merely
-denotationally.  That is what makes `lowerRotN` a conservative extension of `lowerRot`. -/
+(`ofRot` in `FormalRV/Descent/AngleDepth.lean`) the new lowering is the old one — syntactically, not
+merely denotationally.  That is what makes `lowerRotN` a conservative extension of `lowerRot`. -/
 theorem lowerRotN_ofRot (a c : Nat) (r : Rot) : lowerRotN a c (ofRot r) = lowerRot a c r := by
   obtain ⟨neg, ang, axis⟩ := r
   cases ang <;> rfl
@@ -341,7 +344,8 @@ theorem rotSlotsN_ofRot (r : Rot) : rotSlotsN (ofRot r) = rotSlots r := by
   obtain ⟨neg, ang, axis⟩ := r
   cases ang <;> rfl
 
-/-- Sortedness of the joint axis, reused from `sortedStrict_append_single` in `FormalRV/PauliRotation/Compiler/ToPPM/Induction.lean`. -/
+/-- Sortedness of the joint axis, reused from `sortedStrict_append_single` in
+`FormalRV/PauliRotation/Compiler/ToPPM/Induction.lean`. -/
 theorem joint_sorted (P : PauliProduct) (q : Nat) (hs : sortedStrict P = true)
     (hw : PauliProduct.width P ≤ q) : sortedStrict (P ++ [⟨q, .z⟩]) = true :=
   sortedStrict_append_single P q .z hs
@@ -534,11 +538,12 @@ block at an arbitrary real `θ`, whose `a = 1` branch deliberately leaves the co
 `e^{+iθP}` standing — that residue is what the next block repairs.  These four identities are
 the new mathematical content of this module; everything above depth 3 rests on them.
 
-Proof shape is inherited verbatim from `tBlock_branch_00` in `FormalRV/PauliRotation/Compiler/ToPPM/TBlock.lean`: split the joint projector with
+Proof shape is inherited verbatim from `tBlock_branch_00` in
+`FormalRV/PauliRotation/Compiler/ToPPM/TBlock.lean`: split the joint projector with
 `projHalf_mulVec` + `mulVec_joint_tensorHigh`, push the `X` destruction through with
-`mulVec_xn_tensorHigh`, unfold `rotOf`, and close coefficient-wise with the double-angle
-identities and the Pythagorean relation.  At `θ = π/8` the `a = 0` pair reproduces
-`tBlock_branch_00/01` exactly. -/
+`mulVec_xn_tensorHigh`, unfold `rotOf`, and close coefficient-wise with the double-angle identities
+and the Pythagorean relation.  At `θ = π/8` the `a = 0` pair reproduces `tBlock_branch_00/01`
+exactly. -/
 
 theorem xBlock_branch_00 (n : Nat) (θ : ℝ) (P : PauliProduct)
     (hs : sortedStrict P = true) (hw : PauliProduct.width P ≤ n)
@@ -803,9 +808,9 @@ theorem condBlock_denote_skip (n g : Nat) (hg : g < n) (P : PauliProduct)
       Matrix.mulVec_zero, Matrix.mulVec_zero]
 
 /-- With the selector set, the terminal block is the repo's `π/8` T-block
-(`lowerRot` in `FormalRV/PauliRotation/Compiler/ToPPM/Lowering.lean`) — `measureSel2`'s first selector being true reduces its four-way choice
-to the T-block's own two-way `Y`/`X` selection.  This is what makes `lowerRot_denote_eighth`
-the base case rather than a re-proof. -/
+(`lowerRot` in `FormalRV/PauliRotation/Compiler/ToPPM/Lowering.lean`) — `measureSel2`'s first
+selector being true reduces its four-way choice to the T-block's own two-way `Y`/`X` selection.
+This is what makes `lowerRot_denote_eighth` the base case rather than a re-proof. -/
 theorem condTail_progDenote_run (neg : Bool) (n g s : Nat) (P : PauliProduct)
     (ω : Nat → Bool) (outs : List Bool) (hs2 : s < outs.length)
     (hsel : outs.getD s false = true) :
@@ -903,7 +908,8 @@ theorem tAmps_one_eq (neg : Bool) (P : PauliProduct) :
     rw [show (2 : ℝ) * -(Real.pi / 2 ^ 3) = -(Real.pi / 4) from by ring]
 
 /-- The terminal block's branch scalar and collapsed ancilla — the repo's own `π/8` tables
-(`ancOutAmp`, `rotScalar` in `FormalRV/PauliRotation/Compiler/ToPPM/RotStep.lean`), read off at an irrelevant axis (they never inspect it). -/
+(`ancOutAmp`, `rotScalar` in `FormalRV/PauliRotation/Compiler/ToPPM/RotStep.lean`), read off at an
+irrelevant axis (they never inspect it). -/
 noncomputable def tScal (neg : Bool) (o₁ o₂ : Bool) : ℂ :=
   rotScalar (⟨neg, RAngle.piEighth, []⟩ : Rot) o₁ o₂
 
@@ -937,7 +943,8 @@ noncomputable def tailOut (neg : Bool) (ω : Nat → Bool) : Nat → Nat → Boo
 /-! ### The flag commutes with the data axis. -/
 
 /-- Two involutions whose product is an involution commute — pure algebra, applied to the
-`snoc` split `axisMat (P ++ [Z g]) = axisMat P · axisMat (Z g)` (`axisMat_snoc_split` in `FormalRV/PauliRotation/Compiler/ToPPM/BlockIdentities.lean`). -/
+`snoc` split `axisMat (P ++ [Z g]) = axisMat P · axisMat (Z g)` (`axisMat_snoc_split` in
+`FormalRV/PauliRotation/Compiler/ToPPM/BlockIdentities.lean`). -/
 theorem axisMat_comm_flag (n : Nat) (P : PauliProduct) (g : Nat)
     (hbelow : ∀ f ∈ P, f.qubit < g) :
     axisMat n [(⟨g, .z⟩ : PFactor)] * axisMat n P
@@ -989,8 +996,8 @@ theorem zflag_rot (n g : Nat) (θ : ℝ) (P : PauliProduct)
 /-! ### The base case: the terminal `π/8` block, both chiralities. -/
 
 /-- **The base case is the repo's own T-block theorem.**  `lowerRot_denote_eighth`
-(`lowerRot_denote_eighth` in `FormalRV/PauliRotation/Compiler/ToPPM/RotStep.lean`) is applied verbatim on the running branch; the skipped branch is
-`condTail_denote_skip`. -/
+(`lowerRot_denote_eighth` in `FormalRV/PauliRotation/Compiler/ToPPM/RotStep.lean`) is applied
+verbatim on the running branch; the skipped branch is `condTail_denote_skip`. -/
 theorem condTail_denote (neg : Bool) (n g : Nat) (hgn : g < n) (P : PauliProduct)
     (hs : sortedStrict P = true) (hwn : PauliProduct.width P ≤ n)
     (hkk : ∀ f ∈ P, f.kind = PKind.z ∨ f.kind = PKind.x)
@@ -1034,9 +1041,10 @@ scalar times `e^{∓i·(π/2^(k+2))·P}` applied to the data — when its select
 identity (or, on the branches the flag makes impossible, `0`) when its selector is clear.
 
 The induction is on the number of blocks, with the repo's `π/8` teleport-block theorem
-(`lowerRot_denote_eighth` in `FormalRV/PauliRotation/Compiler/ToPPM/RotStep.lean`) as the base case.  The step is `xBlock_branch_*` (the block leaves
-`e^{±iθP}` on its bad outcome) composed with `tTheta_double` (the shorter tail realizes exactly
-`2θ`) — the two facts that make the cascade exact.
+(`lowerRot_denote_eighth` in `FormalRV/PauliRotation/Compiler/ToPPM/RotStep.lean`) as the base case.
+The step is `xBlock_branch_*` (the block leaves `e^{±iθP}` on its bad outcome) composed with
+`tTheta_double` (the shorter tail realizes exactly `2θ`) — the two facts that make the cascade
+exact.
 
 The skeleton `skel` fixes only the width of the register, and any list of the tail's length serves.
 It is a variable because the step from `k + 1` to `k + 2` blocks would otherwise compare the

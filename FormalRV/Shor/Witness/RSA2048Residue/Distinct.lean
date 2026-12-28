@@ -7,9 +7,6 @@ Each chunk increases strictly above the last prime of the chunk before it (`segB
 per chunk) and the segments concatenate (`Seg.append`), so the primes increase strictly and an
 index is determined by its prime (`primes_getD_inj`). -/
 
-set_option maxHeartbeats 0
-set_option maxRecDepth 200000
-
 namespace FormalRV.Shor.Witness.RSA2048Residue
 
 open FormalRV.Shor.Witness
@@ -113,7 +110,8 @@ theorem primes_getD_inj : ∀ i < 20980, ∀ k < 20980,
   intro i hi k hk h
   have hn : primes.Nodup := primes_strict.imp (fun h => ne_of_lt h)
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-    List.getElem?_eq_getElem (primes_length ▸ hi), List.getElem?_eq_getElem (primes_length ▸ hk)] at h
+    List.getElem?_eq_getElem (primes_length ▸ hi),
+    List.getElem?_eq_getElem (primes_length ▸ hk)] at h
   exact (hn.getElem_inj_iff).mp h
 
 #verify_clean primes_seg

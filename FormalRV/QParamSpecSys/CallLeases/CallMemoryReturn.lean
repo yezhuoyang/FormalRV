@@ -4,10 +4,11 @@ import FormalRV.QParamSpecSys.CallLeases.CallMemoryRefinement
 # Return of physical output leases to the caller
 
 This module proves that return transfers physical output leases into the caller without releasing or
-duplicating them. A `ReadySnapshot` (with `ReadySnapshot.toSnapshot` and `ReadySnapshot.leave`) tracks
-active calls and their `privateLeases`; `Finished`, `of_local_finish` and `of_contract_finish` describe
-a finished callee. The main results are `run_ids_unique`, `returned_outputs_owned`, `return_demand_le`,
-`return_peak_eq`, `returned_outputs_available` and `ReadySnapshot.outside_available`.
+duplicating them. A `ReadySnapshot` (with `ReadySnapshot.toSnapshot` and `ReadySnapshot.leave`)
+tracks active calls and their `privateLeases`; `Finished`, `of_local_finish` and
+`of_contract_finish` describe a finished callee. The main results are `run_ids_unique`,
+`returned_outputs_owned`, `return_demand_le`, `return_peak_eq`, `returned_outputs_available` and
+`ReadySnapshot.outside_available`.
 -/
 namespace FormalRV.QParamSpecSys.CallMemoryReturn
 open FormalRV.System.SysProg Lifetimes CallLifetimeContract SourceServices CallMemoryRefinement
@@ -81,7 +82,7 @@ def of_contract_finish {timing : SysParams} {env : String → Nat}
     run_unique (initial_unique _ storage.inputsUnique) storage.lifetime, present⟩
   have size := (run_live_le_peak (initial_live_le_peak _) storage.lifetime).trans peakBound
   have privateBound := CallBorrowedPreservation.private_length_bound _ _ _ inputUnique present size
-  simpa using! privateBound
+  simpa using privateBound
 
 theorem of_contract_finish_finished {timing : SysParams} {env : String → Nat}
     {fields : List (String × Nat)} {name : String} {start finish : Nat} {ops : List SysOp}
@@ -152,7 +153,7 @@ theorem step_ids_unique {timing : SysParams} {env : String → Nat}
       apply List.nodup_append.mpr
       refine ⟨incoming, by simp, ?_⟩
       intro a member b singleton same
-      have bid : b = id := by simpa using! singleton
+      have bid : b = id := by simpa using singleton
       exact absent ((same.trans bid) ▸ member)
     · contradiction
   | leave id summary =>
@@ -200,15 +201,15 @@ theorem filter_return {front rest : List LocalSnapshot} {callee : LocalSnapshot}
   have leftKeep : front.filter (fun localState ↦ localState.id != callee.id) = front := by
     apply List.filter_eq_self.mpr
     intro localState member
-    simpa using! different localState (List.mem_append_left rest member)
+    simpa using different localState (List.mem_append_left rest member)
   have rightKeep : rest.filter (fun localState ↦ localState.id != callee.id) = rest := by
     apply List.filter_eq_self.mpr
     intro localState member
-    simpa using! different localState (List.mem_append_right front member)
+    simpa using different localState (List.mem_append_right front member)
   have kept : (front ++ callee :: rest).filter
       (fun localState ↦ localState.id != callee.id) = front ++ rest := by
     simp [List.filter_append, leftKeep, rightKeep]
-  simpa [List.filter_map, LocalSnapshot.frame, Function.comp_def] using!
+  simpa [List.filter_map, LocalSnapshot.frame, Function.comp_def] using
     congrArg (List.map LocalSnapshot.frame) kept
 
 /-- A completed return changes only the abstract owner of the exact output leases. -/
@@ -224,12 +225,12 @@ def ReadySnapshot.leave {timing : SysParams} {env : String → Nat}
   have shape := leave_shape accepted
   have localUnique : ((front ++ callee :: rest).map LocalSnapshot.id).Nodup := by
     simpa only [snapshot.frames, decomposition, List.map_map, LocalSnapshot.frame,
-      Function.comp_def] using! unique
+      Function.comp_def] using unique
   refine ⟨front ++ rest, ?_, snapshot.outside ++ callee.summary.outputs, ?_, ?_, ?_⟩
   · rw [shape.2.1, snapshot.frames, decomposition]
     exact filter_return localUnique
   · rw [shape.1]
-    simpa only [List.map_append, List.map_map, Function.comp_def] using!
+    simpa only [List.map_append, List.map_map, Function.comp_def] using
       snapshot.outsideKeys.append_right (callee.summary.outputs.map Lease.key)
   · intro actual member
     rcases List.mem_append.mp member with old | output
@@ -243,7 +244,7 @@ def ReadySnapshot.leave {timing : SysParams} {env : String → Nat}
       exact List.mem_append_right _ (List.mem_map.mpr ⟨actual, output, rfl⟩)
   · apply snapshot.ownership.trans
     rw [decomposition]
-    simpa [owned, List.flatMap_append, finished.outputs, List.append_assoc] using!
+    simpa [owned, List.flatMap_append, finished.outputs, List.append_assoc] using
       (List.perm_append_comm (l₁ := owned front) (l₂ := callee.summary.outputs)).append_right
         (owned rest) |>.append_left snapshot.outside
 
@@ -306,7 +307,7 @@ theorem ReadySnapshot.outside_available {reserved : CallMemory.State} {physical 
     available physical time key = true := by
   obtain ⟨expected, member, valid⟩ := List.any_eq_true.mp ready
   have constraints : expected.key = key ∧ expected.busyUntil ≤ time := by
-    simpa using! valid
+    simpa using valid
   have keyMember := snapshot.outsideKeys.mem_iff.mpr
     (List.mem_map.mpr ⟨expected, member, rfl⟩)
   obtain ⟨actual, actualMember, sameKey⟩ := List.mem_map.mp keyMember

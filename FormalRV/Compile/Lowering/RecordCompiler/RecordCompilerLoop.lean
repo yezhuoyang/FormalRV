@@ -3,11 +3,12 @@ import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerIteration
 /-!
 # Retained-loop compilation over a recursive body compiler
 
-This module compiles retained loops parameterized by the recursive body compiler: `lower` produces a `Result`
-whose probe and positioned passes both return compositional receipts (`Result.entry`, `Result.summary`,
-`Result.program`, `Result.tree`). `Result.initial_context`, `Result.initial_ready`, `ready`, `leave` and
-`correct` construct iteration histories and caller returns, and `output` and `certificate` give a receipt
-consumable by the same compiler at the next nesting level.
+This module compiles retained loops parameterized by the recursive body compiler: `lower` produces a
+`Result` whose probe and positioned passes both return compositional receipts (`Result.entry`,
+`Result.summary`, `Result.program`, `Result.tree`). `Result.initial_context`,
+`Result.initial_ready`, `ready`, `leave` and `correct` construct iteration histories and caller
+returns, and `output` and `certificate` give a receipt consumable by the same compiler at the next
+nesting level.
 -/
 
 namespace FormalRV.Compile.RecordCompilerLoop
@@ -141,16 +142,16 @@ theorem Result.initial_ready
     result.ledger
   refine ⟨?_, ?_, ?_⟩
   · simpa only [OriginAllocationLedger.Covers, ledger] using! entered.covered
-  · simpa only [ledger] using! entered.separated
+  · simpa only [ledger] using entered.separated
   · intro r member
-    have room := entered.room r (by simpa only [ledger] using! member)
+    have room := entered.room r (by simpa only [ledger] using member)
     unfold Result.entry
     rw [result.budget.logical.initial env]
     change (bind env binder (env.eval lo)).eval r.band.hi ≤
       (bind env binder (env.eval lo)).eval offset.logical +
         (bind env binder (env.eval lo)).eval caller.core.position.bindings.next at room
     simpa only [LoopBinderContext.eval_free env binder _ caller.core.position.bindings.next
-      result.budget.logical.initialFree] using! room
+      result.budget.logical.initialFree] using room
 
 noncomputable def Result.decoding
     (result : Result cfg scope offset above depth serial caller gadgets decls binder lo hi source)

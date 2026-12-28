@@ -14,8 +14,6 @@ open CallReturnFixture (target)
 open GeneratedCallFrames (context)
 
 set_option Elab.async false
-set_option maxRecDepth 30000
-set_option maxHeartbeats 1000000
 
 def candidate (n : Nat) :=
   TargetDerivationProducer.certify target.gadgets 16 2 (context n) target.body.spine

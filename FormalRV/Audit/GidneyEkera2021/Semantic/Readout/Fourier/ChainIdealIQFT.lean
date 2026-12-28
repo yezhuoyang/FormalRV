@@ -13,30 +13,30 @@ The top gadget of the IQFT arm of `GE2021.prog` runs one read per exponent windo
       for 0 ≤ m < numMults:
         gIdealIQFTRead(wExp, expWire, m, nA) @ id()
 
-This module proves the circuit side of its block, parsed from the source as `geIQFTReq`. The composed
-circuit is `giqftCom` with matrix `giqftMat` (`c_eval_giqftCom`); its loop body is the callee's own
-circuit, trip `m` being `iqrCom` at the floor `iqrFloor` and depth `iqrDepth` (`giqft_lower`). Under the
-block's `requires` the trips splice into the two swap-free inverse-QFT ladders on `[expWire, expWire+nA)`
-and `[expWire+nA, expWire+nT)` (`giqft_mat_splits`), which act through the callee's `iqr_acts`
-(`giqft_ladder_acts`). The module also states the block's coherent writers and coefficient
-(`giqftPreKet`, `giqftPostKet`, `giqft_eval_COEF`) and shows that the post state is the matrix applied
-to the pre state (`giqft_post_eq_mat_pre`).
+This module proves the circuit side of its block, parsed from the source as `geIQFTReq`. The
+composed circuit is `giqftCom` with matrix `giqftMat` (`c_eval_giqftCom`); its loop body is the
+callee's own circuit, trip `m` being `iqrCom` at the floor `iqrFloor` and depth `iqrDepth`
+(`giqft_lower`). Under the block's `requires` the trips splice into the two swap-free inverse-QFT
+ladders on `[expWire, expWire+nA)` and `[expWire+nA, expWire+nT)` (`giqft_mat_splits`), which act
+through the callee's `iqr_acts` (`giqft_ladder_acts`). The module also states the block's coherent
+writers and coefficient (`giqftPreKet`, `giqftPostKet`, `giqft_eval_COEF`) and shows that the post
+state is the matrix applied to the pre state (`giqft_post_eq_mat_pre`).
 
 ## The ladder split
 
-Under the `requires` (`nA % wExp = 0`, `0 < nT - nA`, `nT - nA ≤ nA`) the floor `iqrFloor wExp m nA` is
-`0` for the first `nA / wExp` trips and `nA` for the rest, so the `numMults` chunks of `wExp` stages are
-exactly the two ladders (`giqft_phase1`, `giqft_phase2`). The coefficient
+Under the `requires` (`nA % wExp = 0`, `0 < nT - nA`, `nT - nA ≤ nA`) the floor `iqrFloor wExp m nA`
+is `0` for the first `nA / wExp` trips and `nA` for the rest, so the `numMults` chunks of `wExp`
+stages are exactly the two ladders (`giqft_phase1`, `giqft_phase2`). The coefficient
 `1/sqrt(2^nT) · ω(-rev(e%2^nA,nA)·a, 2^nA) · ω(-rev(e//2^nA,nB)·b, 2^nB)` is
 `((√2/2)^nA · ph(a·rev)) · ((√2/2)^nB · ph(b·rev))`.
 
 ## Why the callee's action and not its row
 
-The ladder step cites the callee's general-background action `iqr_acts`, not the callee's row. A row's
-`assumes` pins every wire it does not name to `|0⟩`, and at trip `m` the wires
-`[expWire+(m+1)*wExp, expWire+numMults*wExp)` still hold the untouched high bits of `e`, so the callee's
-row does not apply to the state the loop is in. Moreover the ket arm of `specTriple` is a density
-equality after forgetting, from which no vector equation can be recovered.
+The ladder step cites the callee's general-background action `iqr_acts`, not the callee's row. A
+row's `assumes` pins every wire it does not name to `|0⟩`, and at trip `m` the wires
+`[expWire+(m+1)*wExp, expWire+numMults*wExp)` still hold the untouched high bits of `e`, so the
+callee's row does not apply to the state the loop is in. Moreover the ket arm of `specTriple` is a
+density equality after forgetting, from which no vector equation can be recovered.
 
 ## Scope
 
@@ -238,8 +238,8 @@ theorem giqft_wires_high (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
 
 `a-requires-conjunct-restated-in-nat-is-not-the-parsed-one`: `gIdealIQFT_correct` takes its six
 side conditions in ℕ, and a ℕ restatement is not the parsed text.  These two theorems close that
-gap — the ℕ hypotheses are **derived from** `geIQFTReq.requires`, so `gIdealIQFT_correct_of_requires`
-holds at every point the block's own `requires` admits. -/
+gap — the ℕ hypotheses are **derived from** `geIQFTReq.requires`, so
+`gIdealIQFT_correct_of_requires` holds at every point the block's own `requires` admits. -/
 
 /-- **The `ensures` coefficient is the two ladders' weights.**  `1/sqrt(2^nT)` splits as
     `(√2/2)^nA · (√2/2)^nB`, and each `ω(-rev·k, 2^n)` is the corresponding `ph`. -/

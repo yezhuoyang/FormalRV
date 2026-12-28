@@ -5,14 +5,15 @@ import FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.SkeletonCost
 /-!
 # T-count of the Gidney-based modular adder
 
-This module proves closed-form T-counts for the Gidney-based modular adder, computed by `tcount` on the
-same gates that the correctness theorems verify. It first shows that the carry-clearing patched Gidney
-adder keeps the base adder's `14 * bits` (`tcount_gidney_adder_full_faithful_no_measurement_patched`),
-since each patched reverse step adds only a T-free CX, and that the read-register preparations and
-`copyTargetHighBitToFlag` are T-free. At internal width `n + 2 = bits + 1`, `tcount_addConstGate`,
-`tcount_subConstGate` and `tcount_conditionalAddConstGate` give `14 * (n + 2)`, `tcount_modAddConstGate`
-gives `70 * (n + 2)` for the clean gate, and `tcount_controlledModAddConstGate` gives `70 * (n + 2) + 14`
-for the controlled gate (five conditional adds and two Toffolis).
+This module proves closed-form T-counts for the Gidney-based modular adder, computed by `tcount` on
+the same gates that the correctness theorems verify. It first shows that the carry-clearing patched
+Gidney adder keeps the base adder's `14 * bits`
+(`tcount_gidney_adder_full_faithful_no_measurement_patched`), since each patched reverse step adds
+only a T-free CX, and that the read-register preparations and `copyTargetHighBitToFlag` are T-free.
+At internal width `n + 2 = bits + 1`, `tcount_addConstGate`, `tcount_subConstGate` and
+`tcount_conditionalAddConstGate` give `14 * (n + 2)`, `tcount_modAddConstGate` gives `70 * (n + 2)`
+for the clean gate, and `tcount_controlledModAddConstGate` gives `70 * (n + 2) + 14` for the
+controlled gate (five conditional adds and two Toffolis).
 -/
 
 namespace FormalRV.Arithmetic

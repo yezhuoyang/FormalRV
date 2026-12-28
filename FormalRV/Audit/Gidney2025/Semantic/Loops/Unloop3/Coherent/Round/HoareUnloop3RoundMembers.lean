@@ -3,16 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnlo
 /-!
 # Round row on pairs of its members
 
-This module reads the round row from a caller. On the pair of any two of its members the lowered round acts,
-with its record band forgotten, as the pair of their `ensures` labels times their phases (`rdR_members`), read
-from the round's parsed row alone by polarization; `rdR_family` is the row on its whole family at one
-amplitude table.
+This module reads the round row from a caller. On the pair of any two of its members the lowered
+round acts, with its record band forgotten, as the pair of their `ensures` labels times their phases
+(`rdR_members`), read from the round's parsed row alone by polarization; `rdR_family` is the row on
+its whole family at one amplitude table.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
@@ -105,7 +102,7 @@ theorem encR_injective (p q : Nat × Nat) (hp : p ∈ S0R w) (hq : q ∈ S0R w)
   unfold encR at he
   have e1 : p.1 = q.1 := by
     have := congrArg (· % 2 ^ w "dim") he
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using! this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using this
   rw [e1] at he
   have e2 := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel he)
   exact Prod.ext e1 e2

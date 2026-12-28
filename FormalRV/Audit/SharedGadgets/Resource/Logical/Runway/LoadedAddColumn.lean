@@ -6,14 +6,13 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 /-!
 # Runway resource column: the loaded lookup-addition with a folded window: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.LoadedAddColumn` that read no
-program: `laRwCost`. GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.LoadedAddColumn` that
+read no program: `laRwCost`. GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.LoadedAddColumn` keeps the rows that read
 `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Resource column: the loaded lookup-addition with a folded multiplicand window
 

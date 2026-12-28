@@ -77,7 +77,7 @@ theorem splitLoopR_eval (w : Nat → ℝ) (ae : ArrEnv) (env : VarEnv) (nF wE L 
     splitLoopR.eval w ae env = splitWeight w nF wE (L + nA) nA := by
   have e : ∀ s x, (GExpr.var s).eval env ae = x →
       (Option.map (fun p ↦ p.2) (List.find? (fun p ↦ p.1 == s) env)).getD 0 = x :=
-    fun s x h ↦ by simpa [nexpr_eval] using! h
+    fun s x h ↦ by simpa [nexpr_eval] using h
   simp only [splitLoopR, splitWeight, ReqE.eval]
   simp [nexpr_eval, e _ _ hnf, e _ _ hwe, e _ _ hL, e _ _ hna]
   congr 1

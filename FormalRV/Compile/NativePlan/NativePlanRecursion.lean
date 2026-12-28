@@ -5,13 +5,14 @@ import FormalRV.Compile.Admission.ReportedSourceMultiplicity
 /-!
 # Native recurrences tied to their source bodies
 
-This module connects each exported recurrence to its source body. `selfBody` keeps all control and self edges
-of a body (`selfBody_expand`), and a `Certificate`, built by `generate`, bounds the immediate self-call visits
-by the reported child count (`Certificate.immediate`) and shows that the body is ready when decreasing self
-edges are handled and ordinary calls are delegated to their separate pass (`Certificate.body_ready`).
-`callCheck` and `checkFile` check the reports of a file (`every_call`, `ordinary_decreases`,
-`self_classified`). Other gadget calls are leaves of this self-recursion analysis; their resource summaries
-are checked by `NativePlanCalls`. No quantum history or witness expansion is required.
+This module connects each exported recurrence to its source body. `selfBody` keeps all control and
+self edges of a body (`selfBody_expand`), and a `Certificate`, built by `generate`, bounds the
+immediate self-call visits by the reported child count (`Certificate.immediate`) and shows that the
+body is ready when decreasing self edges are handled and ordinary calls are delegated to their
+separate pass (`Certificate.body_ready`). `callCheck` and `checkFile` check the reports of a file
+(`every_call`, `ordinary_decreases`, `self_classified`). Other gadget calls are leaves of this
+self-recursion analysis; their resource summaries are checked by `NativePlanCalls`. No quantum
+history or witness expansion is required.
 -/
 
 namespace FormalRV.Compile.NativePlanRecursion
@@ -110,7 +111,7 @@ theorem ordinary_decreases (accepted : callCheck owners owner p = true)
 theorem self_classified (accepted : callCheck owners (some name) p = true)
     (called : p.step.source = .call name args placement) (callee : p.step.callee = some c) :
     c.selfRank.isSome = true ∧ c.recursion.isSome = true := by
-  simpa [callCheck, called, callee] using! accepted
+  simpa [callCheck, called, callee] using accepted
 
 #verify_clean selfBody_expand
 #verify_clean Certificate.immediate

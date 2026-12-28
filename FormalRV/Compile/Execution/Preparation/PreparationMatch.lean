@@ -3,13 +3,13 @@ import FormalRV.Compile.Execution.Preparation.PreparationExecution
 /-!
 # Execution matching with evolving preparation ports
 
-This module is a proof-producing execution matcher with evolving preparation ports (`check`, `certify`,
-`certifyAll`, `check_sound`). The matcher threads both the newest record writer and the source allocation
-`Cursor` through sequences, expanded loops and independently expanded calls. Preparation must name the
-correct species and exact fresh band. Measurement/frame matching reuses the existing independent
-source-address checks with the port environment at that program point, rather than a fixed initial ancilla
-map. Under `DeliveryLaws`, `Derivation.correct` and `checked_execution_correct` give the quantum
-conclusion.
+This module is a proof-producing execution matcher with evolving preparation ports (`check`,
+`certify`, `certifyAll`, `check_sound`). The matcher threads both the newest record writer and the
+source allocation `Cursor` through sequences, expanded loops and independently expanded calls.
+Preparation must name the correct species and exact fresh band. Measurement/frame matching reuses
+the existing independent source-address checks with the port environment at that program point,
+rather than a fixed initial ancilla map. Under `DeliveryLaws`, `Derivation.correct` and
+`checked_execution_correct` give the quantum conclusion.
 -/
 
 namespace FormalRV.Compile.PreparationMatch
@@ -111,7 +111,8 @@ def certifyAll (code : CodeBlock) (decls : List (String × String × Nat))
   else none
 
 def check (code : CodeBlock) (decls : List (String × String × Nat))
-    (before : Cursor) (source : SourceExecution.Action) (input : List TargetExecution.Action) : Bool :=
+    (before : Cursor) (source : SourceExecution.Action) (input : List TargetExecution.Action) :
+    Bool :=
   (certifyAll code decls before source input).isSome
 
 theorem check_sound (code : CodeBlock) (decls : List (String × String × Nat))
@@ -143,8 +144,8 @@ noncomputable def sourceLeaf (model : OperatorModel d) (code : CodeBlock)
   match program with
   | .prepMagic species destination => sourcePreparation services ctx species destination state
   | program =>
-      (ExecutionLaws.sourceLeaf model code state.quantum.ports.addressing ctx program (lower state)).map
-        (List.map (lift state.quantum.ports))
+      (ExecutionLaws.sourceLeaf model code state.quantum.ports.addressing ctx program
+        (lower state)).map (List.map (lift state.quantum.ports))
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem ordinary_lift (model : OperatorModel d) (code : CodeBlock)
@@ -254,7 +255,7 @@ theorem Derivation.correct (code : CodeBlock) (decls : List (String × String ×
   induction matched with
   | skip cursor =>
       intro state hs
-      exact ⟨rfl, by simpa [ExecutionSimulation.Valid, TargetExecution.run] using! hs⟩
+      exact ⟨rfl, by simpa [ExecutionSimulation.Valid, TargetExecution.run] using hs⟩
   | leaf atom =>
       exact Atom.correct code decls width place inventory services initial atom
         (hq _ List.mem_cons_self) (hlaws _ List.mem_cons_self)

@@ -202,8 +202,8 @@ theorem hc_prepW {k : Nat} {W : Fin k → Fin n} (hW : ∀ t, W t ≠ w) (ψ : B
       exact hW t)]
 
 /-- The view commutes with the conjugation on a wire it carries to itself. -/
-theorem view_hc {ω : Wiring n n} (hw : ω.src w = some w) (M : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
-    ω.view (hc w M) = hc w (ω.view M) := by
+theorem view_hc {ω : Wiring n n} (hw : ω.src w = some w)
+    (M : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) : ω.view (hc w M) = hc w (ω.view M) := by
   rw [hc, hc, Wiring.view_smul, ω.lifts_conj (ω.lifts_wireOp hw hMat) (ω.lifts_wireOp hw hMat)]
 
 end conj

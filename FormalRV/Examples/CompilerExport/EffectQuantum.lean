@@ -9,8 +9,6 @@ namespace FormalRV.CompilerExportTests.EffectQuantum
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation AddressedPauliMatrix
 open EffectLoopFixture
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def place : Placement := fun address _ ↦ if address.1 = "LogicData" then 0 else 1 + address.2
 def inventory : List GroundFactor := [("LogicData", 0, 0, .z), ("LogicalAncilla", 0, 0, .z)]

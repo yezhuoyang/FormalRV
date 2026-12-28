@@ -25,7 +25,6 @@ on these.
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Clean
 
@@ -129,7 +128,7 @@ theorem scatterBand_clean (env : VarEnv) (o A M : Nat)
   refine CleanJ.forRange_le (fun k ↦ K.forget (fun w ↦ decide
       (o + A ≤ w ∧ w < o + A + 3 * k ∧ (w - (o + A)) % 3 = 1))) (fun k hk ↦ ?_) ?_ ?_
   all_goals ev_simp at hA hM ⊢
-  all_goals (try simp only [List.nil_append] at *)
+  all_goals (try simp only at *)
   all_goals first
     | le_tac
     | (simp only [hM]; first | done | exact Know.Le.refl _)
@@ -177,7 +176,8 @@ theorem ppSt_bits {K : Know} {B m : Nat} {P : Nat → Option Nat} {w : Nat} {c :
 theorem ppSt_pars {K : Know} {B m : Nat} {P : Nat → Option Nat} : (ppSt K B m P).pars = P := rfl
 
 /-- **`powerProduct k`** from a band at `0`: every Toffoli is clean; the band's first entry ends at
-`1`, entry `B + 2^j` agrees with address wire `A + j`, and the other entries are forgotten (`ppSt`). -/
+`1`, entry `B + 2^j` agrees with address wire `A + j`, and the other entries are forgotten
+(`ppSt`). -/
 theorem powerProduct_core (env : VarEnv) (o k A B : Nat) (e₁ e₂ e₃ : GExpr)
     (he₁ : e₁.eval env ae = k) (he₂ : e₂.eval env ae = A) (he₃ : e₃.eval env ae = B)
     (hk : 1 ≤ k) (hAB : A + k ≤ B) (K : Know) (P₀ : Nat → Option Nat)
@@ -195,8 +195,8 @@ theorem powerProduct_core (env : VarEnv) (o k A B : Nat) (e₁ e₂ e₃ : GExpr
   unfold_gadget
   refine CleanJ.seq (K₁ := ppSt K (o + B) 1 P₀) (CleanJ.X ?_ ?_)
     (CleanJ.seq (K₁ := ppSt K (o + B) 2 (powPars (o + A) (o + B) P₀ 1)) (CleanJ.CX ?_ ?_)
-      (CleanJ.forRange_le (fun j ↦ ppSt K (o + B) (2 ^ (1 + j)) (powPars (o + A) (o + B) P₀ (1 + j)))
-        (fun j hj ↦ ?_) ?_ ?_))
+      (CleanJ.forRange_le (fun j ↦ ppSt K (o + B) (2 ^ (1 + j))
+      (powPars (o + A) (o + B) P₀ (1 + j))) (fun j hj ↦ ?_) ?_ ?_))
   -- X on entry 0
   · ev_simp [he₃]
     intro w c hw
@@ -235,8 +235,8 @@ theorem powerProduct_core (env : VarEnv) (o k A B : Nat) (e₁ e₂ e₃ : GExpr
       Nat.pow_le_pow_right (by norm_num) (by omega)
     have hlow' : ∀ j' < 1 + j, 2 ^ j' < 2 ^ (1 + j) := fun j' hj' ↦
       Nat.pow_lt_pow_right (by norm_num) hj'
-    refine CleanJ.seq (K₁ := ppSt K (o + B) (2 ^ (1 + j) + 1) (powPars (o + A) (o + B) P₀ (1 + j + 1)))
-      (CleanJ.CX ?_ ?_)
+    refine CleanJ.seq (K₁ := ppSt K (o + B) (2 ^ (1 + j) + 1)
+      (powPars (o + A) (o + B) P₀ (1 + j + 1))) (CleanJ.CX ?_ ?_)
       (CleanJ.forRange_le (fun s ↦ ppSt K (o + B) (2 ^ (1 + j) + 1 + s)
           (powPars (o + A) (o + B) P₀ (1 + j + 1))) (fun s hs ↦ ?_) ?_ ?_)
     -- the copy of address wire `i` onto entry `2^i`
@@ -516,9 +516,9 @@ theorem release_clean (env : VarEnv) (o k A B cb : Nat) (e₁ e₂ e₃ e₄ : G
         · simp only [relSt2, Know.zeroOn_pars, Know.forget_pars, decide_eq_false_iff_not, h1, h2,
             h4]
           have hk1 := Nat.one_le_two_pow (n := k)
-          refine ⟨?_, ?_, h3⟩ <;> simp only [h1, h2, h4, not_or, not_and, Bool.true_eq_false,
-            Bool.false_eq_true, false_and, and_false, or_false, false_or, not_false_eq_true,
-            true_and, and_true, not_lt, not_le] <;> omega
+          refine ⟨?_, ?_, h3⟩ <;> simp only [not_or, not_and, Bool.true_eq_false,
+            Bool.false_eq_true, and_false, or_false, false_or,
+            not_lt] <;> omega
       · refine Or.inr ⟨hwt, ?_⟩
         revert hw
         simp only [relSt2, powBelow_succ, Bool.or_eq_true]
@@ -539,7 +539,7 @@ theorem release_clean (env : VarEnv) (o k A B cb : Nat) (e₁ e₂ e₃ e₄ : G
   · ev_simp [he₃]
     have hk1 := Nat.one_le_two_pow (n := k)
     have hb1 : powBelow (o + B) k (o + B + 1) = true := by
-      have := powBelow_pow (B := o + B) (m := k) (j := 0) (by omega); simpa using! this
+      have := powBelow_pow (B := o + B) (m := k) (j := 0) (by omega); simpa using this
     intro w c hw
     simp only [Know.zeroOn_bits, Know.forget_bits, decide_eq_true_eq, decide_eq_false_iff_not]
       at hw
@@ -548,10 +548,10 @@ theorem release_clean (env : VarEnv) (o k A B cb : Nat) (e₁ e₂ e₃ e₄ : G
       refine Or.inl ⟨rfl, ?_⟩
       rcases hw with ⟨-, rfl⟩ | ⟨h, -⟩
       · simp only [relSt2, Know.zeroOn_bits, Know.forget_bits, decide_eq_true_eq,
-          decide_eq_false_iff_not, powBelow_base, Bool.not_true, Bool.false_eq_true]
-        refine Or.inr ⟨?_, ?_, hB⟩ <;> simp only [powBelow_base, not_or, not_and, not_lt, not_le,
-          Bool.false_eq_true, and_false, false_and, or_false, false_or, not_false_eq_true,
-          and_true, true_and] <;> omega
+          decide_eq_false_iff_not, powBelow_base, Bool.false_eq_true]
+        refine Or.inr ⟨?_, ?_, hB⟩ <;> simp only [not_or, not_and, not_lt,
+          or_false,
+          and_true] <;> omega
       · exact absurd ⟨le_rfl, by have := Nat.one_le_two_pow (n := k); omega⟩ h
     · refine Or.inr ⟨hwB, ?_⟩
       simp only [relSt2, Know.zeroOn_bits, Know.forget_bits, decide_eq_true_eq,
@@ -565,9 +565,9 @@ theorem release_clean (env : VarEnv) (o k A B cb : Nat) (e₁ e₂ e₃ e₄ : G
         · exact Or.inl ⟨Or.inr rfl, rfl⟩
       · have hp : powBelow (o + B) k w = false := by
           rw [← Bool.not_eq_true]; intro h; have := powBelow_lt h; omega
-        refine Or.inr ⟨?_, ?_, hv.2⟩ <;> simp only [hp, not_or, not_and, not_lt, not_le,
-          Bool.false_eq_true, and_false, false_and, or_false, false_or, not_false_eq_true,
-          and_true, true_and] <;> omega
+        refine Or.inr ⟨?_, ?_, hv.2⟩ <;> simp only [hp, not_or, not_and, not_lt,
+          Bool.false_eq_true, or_false,
+          and_true] <;> omega
   · ev_simp [he₃]
     have hk1 := Nat.one_le_two_pow (n := k)
     intro x y hx
@@ -579,9 +579,9 @@ theorem release_clean (env : VarEnv) (o k A B cb : Nat) (e₁ e₂ e₃ e₄ : G
       rw [← Bool.not_eq_true]; intro h; have := powBelow_lt h; omega
     refine ⟨by omega, by omega, ?_⟩
     simp only [relSt2, Know.zeroOn_pars, Know.forget_pars, decide_eq_false_iff_not]
-    refine ⟨?_, ?_, hv⟩ <;> simp only [hpx, hpy, not_or, not_and, not_lt, not_le,
-      Bool.false_eq_true, and_false, false_and, or_false, false_or, not_false_eq_true,
-      and_true, true_and] <;> omega
+    refine ⟨?_, ?_, hv⟩ <;> simp only [hpx, hpy, not_or, not_and, not_lt,
+      Bool.false_eq_true, or_false,
+      and_true] <;> omega
 
 
 /-- Entry `B + 2^j` (`j < m`) agrees with `A + j`. -/
@@ -781,8 +781,8 @@ theorem halfPair_close (env : VarEnv) (o h m A B A₂ B' c₁ c₂ : Nat)
   refine CleanJ.seq (release_clean env o h A B c₁ e₁ e₂ e₃ e₄ he₁ he₂ he₃ he₄ hh hAB (by omega) _
     (two_bits_B (by omega)) (two_pars_1 (by omega) (by omega))
     (zeroOn_mono hrec' (fun w hw ↦ by simp only [decide_eq_true_eq] at hw ⊢; omega)))
-    (CleanJ.seq (release_clean env o m A₂ B' c₂ f₁ f₂ f₃ f₄ hf₁ hf₂ hf₃ hf₄ hm (by omega) (by omega) _
-      ?_ ?_ ?_) (hc _ ?_ ?_))
+    (CleanJ.seq (release_clean env o m A₂ B' c₂ f₁ f₂ f₃ f₄ hf₁ hf₂ hf₃ hf₄ hm (by omega)
+      (by omega) _ ?_ ?_ ?_) (hc _ ?_ ?_))
   · refine Know.bits_zeroOn (Know.bits_forget two_bits_B' ?_) ?_ <;>
       simp only [decide_eq_false_iff_not, not_or, not_and, not_lt] <;> omega
   · intro j hj

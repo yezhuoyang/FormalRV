@@ -3,9 +3,9 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutContracts
 /-!
 # Why the physical record initialization belongs in the readout precondition
 
-This module gives a concrete reason the physical record initialization belongs in the source precondition:
-`dirty_record_defeats_old_row` exhibits an input with a dirty record that a data-only precondition admits
-but on which the parsed `mzDescending` call fails to reset the measured wire.
+This module gives a concrete reason the physical record initialization belongs in the source
+precondition: `dirty_record_defeats_old_row` exhibits an input with a dirty record that a data-only
+precondition admits but on which the parsed `mzDescending` call fails to reset the measured wire.
 -/
 
 set_option autoImplicit false

@@ -9,14 +9,14 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 /-!
 # The parsed row words of `gMultiplicationRwLoaded`: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplicationRow` that read no
-program: `mulNRE`, `mulPreEc`, `mulArgsc`, `mulQEc`, `mulHI`, `mulBindsC`. CainXu2026 and GidneyEkera2021 use
-them. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplicationRow` keeps the rows that read
-`GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplicationRow`
+that read no program: `mulNRE`, `mulPreEc`, `mulArgsc`, `mulQEc`, `mulHI`, `mulBindsC`. CainXu2026
+and GidneyEkera2021 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplicationRow` keeps the rows that
+read `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gMultiplicationRwLoaded`: the parsed row -/
 

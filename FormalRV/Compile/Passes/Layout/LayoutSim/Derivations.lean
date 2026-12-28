@@ -17,7 +17,8 @@ open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords rvDatabase)
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords rvDatabase)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.CanonicalSourceExecution (Word product)
 open FormalRV.Compile.AddressedPauliMatrix (Density)
@@ -79,7 +80,7 @@ theorem coveredBy_exports {b : VProg} {v : String} {start stop : LState} {ex : L
   unfold exportOK at hok
   simp only [Bool.and_eq_true] at hok
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨_, _⟩, hvs⟩, _⟩, _⟩, _⟩, _⟩, _⟩, hw⟩ := hok
-  have hvs : v ∉ x.site.idx.freeVars [] := by simpa using! hvs
+  have hvs : v ∉ x.site.idx.freeVars [] := by simpa using hvs
   obtain ⟨w, hw, hwc⟩ := List.any_eq_true.mp hw
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hwc
   obtain ⟨hr, env', hi⟩ := hc
@@ -224,7 +225,7 @@ theorem fresh_freeze (env env' : Env) (c : Nat) :
       · rintro ⟨h, h'⟩
         refine ⟨fun n h1 h2 ↦ ?_, h'⟩
         have := h _ (n - env.eval lo) (by omega) rfl
-        simpa only [Nat.add_sub_cancel' h1] using! this
+        simpa only [Nat.add_sub_cancel' h1] using this
       · rintro ⟨h, h'⟩
         exact ⟨fun cell k hk hc ↦ by subst hc; exact h _ (by omega) (by omega), h'⟩
 
@@ -272,7 +273,8 @@ trip's environment bound `x` to `a`'s value. -/
 theorem holds_last (env : Env) (x : String) (a : IdxExpr)
     (src : FormalRV.QParamPPM.CReg → Nat → Bool) (tgt : Nat → Bool) :
     ∀ (recs : List Entry) (H : FormalRV.QParamPPM.CReg → Nat → Prop),
-      Holds (env.bind x (env.eval a)) src tgt H recs → Holds env src tgt H (recs.map (Entry.last x a))
+      Holds (env.bind x (env.eval a)) src tgt H recs →
+      Holds env src tgt H (recs.map (Entry.last x a))
   | [], _, _ => trivial
   | .bound s b :: rest, H, ⟨h1, h2⟩ => by
       have hh : (Entry.last x a (.bound s b)).hides env =
@@ -300,7 +302,7 @@ theorem holds_last (env : Env) (x : String) (a : IdxExpr)
           simp only [Entry.last, hc, Bool.false_eq_true, ↓reduceIte]
           simp only [Bool.or_eq_false_iff, beq_eq_false_iff_ne, ne_eq] at hc
           have hyx : y ≠ x := hc.1
-          have hya : y ∉ a.freeVars [] := by simpa using! hc.2
+          have hya : y ∉ a.freeVars [] := by simpa using hc.2
           have elo : env.eval (lo.subst [(x, a)]) = (env.bind x (env.eval a)).eval lo :=
             Env.eval_subst1 _ _ _ _
           have ehi : env.eval (hi.subst [(x, a)]) = (env.bind x (env.eval a)).eval hi :=
@@ -344,7 +346,7 @@ theorem fresh_last (env : Env) (x : String) (a : IdxExpr) (c : Nat) :
           simp only [Entry.last, hc, Bool.false_eq_true, ↓reduceIte]
           simp only [Bool.or_eq_false_iff, beq_eq_false_iff_ne, ne_eq] at hc
           have hyx : y ≠ x := hc.1
-          have hya : y ∉ a.freeVars [] := by simpa using! hc.2
+          have hya : y ∉ a.freeVars [] := by simpa using hc.2
           refine ⟨fun n hn1 hn2 ↦ ?_, hrest⟩
           simp only at hn1 hn2 ⊢
           rw [Env.eval_subst1] at hn1 hn2
@@ -399,11 +401,13 @@ theorem trip_addRecs (X : List Entry) (Γ : LState) (b : VProg) (off : IdxExpr) 
   simp [LState.addRecs, LState.trip, List.append_assoc]
 
 theorem tripX_addRecs (X : List Entry) (Γ : LState) (b : VProg) (off : IdxExpr) (W : Cursors)
-    (Xf : List Entry) : (Γ.addRecs X).tripX sums b off W Xf = (Γ.tripX sums b off W Xf).addRecs X := by
+    (Xf : List Entry) : (Γ.addRecs X).tripX sums b off W Xf =
+    (Γ.tripX sums b off W Xf).addRecs X := by
   simp [LState.addRecs, LState.tripX, LState.trip, List.append_assoc]
 
 theorem afterLoop_addRecs (X : List Entry) (Γ : LState) (b : VProg) (n : IdxExpr) (W : Cursors)
-    (blk : Nat) : (Γ.addRecs X).afterLoop sums b n W blk = (Γ.afterLoop sums b n W blk).addRecs X := by
+    (blk : Nat) : (Γ.addRecs X).afterLoop sums b n W blk =
+    (Γ.afterLoop sums b n W blk).addRecs X := by
   simp [LState.addRecs, LState.afterLoop, List.append_assoc]
 
 theorem afterLoopX_addRecs (X : List Entry) (Γ : LState) (b : VProg) (n : IdxExpr)

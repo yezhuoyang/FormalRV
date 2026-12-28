@@ -5,10 +5,11 @@ import FormalRV.Shor.EkeraHastad.EkeraEndToEnd
 # Modular labels and integer fibres describe the same partition
 
 This module proves that the finite modular labels and the integer fibres describe the same partition
-under the source's explicit short-period guard: `public_power_eq_factor_sum`, `modular_label_eq_iff`,
-`integer_fibre_eq_image_ehBe`, `modular_fibre_eq_image_ehBe`, `sum_modular_fibre_eq_ehBe` and
-`sum_normSq_modular_fibres_eq_ehBe`. The weighted identities preserve arbitrary complex amplitudes. They
-assume no circuit output distribution and define no quantum semantics.
+under the source's explicit short-period guard: `public_power_eq_factor_sum`,
+`modular_label_eq_iff`, `integer_fibre_eq_image_ehBe`, `modular_fibre_eq_image_ehBe`,
+`sum_modular_fibre_eq_ehBe` and `sum_normSq_modular_fibres_eq_ehBe`. The weighted identities
+preserve arbitrary complex amplitudes. They assume no circuit output distribution and define no
+quantum semantics.
 -/
 
 set_option autoImplicit false
@@ -26,7 +27,7 @@ theorem public_power_eq_factor_sum (g p q : Nat)
   apply Units.ext
   have h := (ZMod.natCast_eq_natCast_iff' (g ^ (p * q + 1)) (g ^ (p + q)) (p * q)).mpr
     (pow_semiprime_add_one_mod g p q hp hq hpq hg)
-  simpa using! h
+  simpa using h
 
 /-- The inverse public second base gives the signed integer exponent used by `ehBe`. -/
 theorem public_product_eq_integer_power (g p q A B : Nat)

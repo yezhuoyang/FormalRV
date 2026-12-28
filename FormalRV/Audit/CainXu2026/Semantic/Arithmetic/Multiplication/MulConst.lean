@@ -7,16 +7,18 @@ import FormalRV.QParamSpec.Basis.Arithmetic.MulConstBasis
 
 This module holds the Cain–Xu instantiation of the constant multipliers. Both blocks are declared by
 `GE2021.prog` too, with the same `assumes`/`ensures` and the same gadget dependency closure, so the
-algorithm (the masked flip, the controlled constant add, the multiply-accumulate fold, the XOR swap and the
-modular-inverse cancellation) lives in the shared module `MulConstBasis`. What stays here are the lowerings
-at `cxGadgets`: `cxCascade_lower`, `accYSwapG_lower`, `ctrlAddConst_lower`, `mulAccConst_lower`,
-`mulAccConstLow_lower` and `mulFromLowConst_lower`, each the shared assembly lemma plus an `rfl` that checks
-`CainXu2026.prog` defines that gadget with that body. The two rows are not proved in this module.
+algorithm (the masked flip, the controlled constant add, the multiply-accumulate fold, the XOR swap
+and the modular-inverse cancellation) lives in the shared module `MulConstBasis`. What stays here
+are the lowerings at `cxGadgets`: `cxCascade_lower`, `accYSwapG_lower`, `ctrlAddConst_lower`,
+`mulAccConst_lower`, `mulAccConstLow_lower` and `mulFromLowConst_lower`, each the shared assembly
+lemma plus an `rfl` that checks `CainXu2026.prog` defines that gadget with that body. The two rows
+are not proved in this module.
 
 ## Fuel
 
-`Circ.seq` consumes one fuel per level, so a three-statement body puts its first statement one fuel above
-the other two. A wrong fuel does not give a wrong answer; it gives an `rfl` that runs to a `whnf` timeout.
+`Circ.seq` consumes one fuel per level, so a three-statement body puts its first statement one fuel
+above the other two. A wrong fuel does not give a wrong answer; it gives an `rfl` that runs to a
+`whnf` timeout.
 -/
 
 set_option autoImplicit false
@@ -41,7 +43,6 @@ Read bottom-up, each `rfl` checks one gadget's body against the artifact:
 `cxCascade` → `accYSwapG`; `cPrepMasked` + `relocAdder` → `ctrlAddConst` → `mulAccConst` /
 `mulAccConstLow`; and those three → `mulInPlaceConst` / `mulFromLowConst`. -/
 
-set_option maxHeartbeats 1000000 in
 /-- one `CX` cascade at stride one. -/
 theorem cxCascade_lower (dim m cB tB F : Nat) (env venv : List (String × Nat)) :
     (elabAt cxGadgets [] (F + 3) env
@@ -59,7 +60,6 @@ theorem cxCascade_lower (dim m cB tB F : Nat) (env venv : List (String × Nat)) 
   rw [h, Nat.sub_zero]
   exact toBaseCom_cascCom cxGadgets dim cB tB m F env venv
 
-set_option maxHeartbeats 1000000 in
 /-- three cascades — the XOR swap.  `F+4` for the first, `F+3` for the other two: that is
 `elab_seq`'s one-fuel-per-level, visible. -/
 theorem accYSwapG_lower (dim bits aB yB F : Nat) (env venv : List (String × Nat)) :
@@ -87,7 +87,6 @@ theorem accYSwapG_lower (dim bits aB yB F : Nat) (env venv : List (String × Nat
     (cxCascade_lower dim bits yB aB F env venv)
     (cxCascade_lower dim bits aB yB F env venv)
 
-set_option maxHeartbeats 1000000 in
 /-- prep, add, unprep. -/
 theorem ctrlAddConst_lower (dim bits cst ctl accBase addBase F : Nat)
     (env venv : List (String × Nat)) :
@@ -115,7 +114,6 @@ theorem ctrlAddConst_lower (dim bits cst ctl accBase addBase F : Nat)
     (relocAdder_lower dim bits accBase addBase F env venv)
     (cPrepMasked_lower dim ctl addBase cst bits (F + 5) env venv)
 
-set_option maxHeartbeats 2000000 in
 /-- the multiply-accumulate loop.  The cell's second and third arguments are expressions in the
 trip variable; `elabAt` literalises arguments before substituting, so the expression form and the
 literal form are the same elaboration and the bridge is `rfl`. -/
@@ -154,7 +152,6 @@ theorem mulAccConst_lower (dim bits cst srcBase accBase addBase F : Nat)
     accBase addBase F _ venv]
   simp only [Nat.zero_add]
 
-set_option maxHeartbeats 2000000 in
 /-- the same loop, `low` trips.  `CainXu2026.prog` keeps `mulAccConstLow` a separate gadget
 from `mulAccConst` (its own comment says so), and at the circuit level they are — but the invariant
 is `macCom` at a different trip count, so nothing is proved twice. -/
@@ -194,7 +191,6 @@ theorem mulAccConstLow_lower (dim bits low cst srcBase accBase addBase F : Nat)
     accBase addBase F _ venv]
   simp only [Nat.zero_add]
 
-set_option maxHeartbeats 4000000 in
 /-- **`mulFromLowConst`'s parse is `mipCom` at `T = low`.**  The only difference from the
 theorem above is the first stage's trip count — which is exactly what the two blocks differ by. -/
 theorem mulFromLowConst_lower (dim bits low cst cstInv regBase accBase addBase F : Nat)

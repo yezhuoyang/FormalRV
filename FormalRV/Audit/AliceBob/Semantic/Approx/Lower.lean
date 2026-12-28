@@ -6,27 +6,25 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxModexp.ApproxLower2
 /-!
 # The `abApproxModexp` call lowered to its row
 
-This module shows that the parsed call `abApproxModexp(cb)`, elaborated in the program's gadget table
-`abGadgets`, lowers to its body's lowering `abACmd` (`ab_approx_call_lower`), at which the row of
-`abApproxModexp` holds (`ab_approx_call_row`).
+This module shows that the parsed call `abApproxModexp(cb)`, elaborated in the program's gadget
+table `abGadgets`, lowers to its body's lowering `abACmd` (`ab_approx_call_lower`), at which the row
+of `abApproxModexp` holds (`ab_approx_call_row`).
 
-`abApproxBody cb` is the gadget's body with its parameter abstracted: the mask `scatterBand()`, the prime
-loop `abPrimes(cb)` and the tail `tailAfterPrimes(cb + P·width)`; `abApproxModexp_defines` checks it
-against the gadget table. The mask and the tail are gadgets of `Gidney2025.prog`, so their calls
-elaborate as in Gidney2025's table (`OnePrime.g25_call_elab`) and lower as that audit proves
-(`scatter_lower`, `tail_lower'`, `tail_arg`). The prime loop's call `abPrimes(cb)` lowers in `abGadgets`
-to the loop `abLoopC` (`Primes.ab_primes_call_lower`), given each prime's scalar facts `ABNum (vk u k)`
-and the program's modulus tables. `ab_approx_call_row` supplies those facts and the tables from the prime
-loop's `requires` (`Primes.ab_prime_num`, `Primes.ab_tables_at`), which the row's `requires` gives
-(`ab_a_prow`).
+`abApproxBody cb` is the gadget's body with its parameter abstracted: the mask `scatterBand()`, the
+prime loop `abPrimes(cb)` and the tail `tailAfterPrimes(cb + P·width)`; `abApproxModexp_defines`
+checks it against the gadget table. The mask and the tail are gadgets of `Gidney2025.prog`, so their
+calls elaborate as in Gidney2025's table (`OnePrime.g25_call_elab`) and lower as that audit proves
+(`scatter_lower`, `tail_lower'`, `tail_arg`). The prime loop's call `abPrimes(cb)` lowers in
+`abGadgets` to the loop `abLoopC` (`Primes.ab_primes_call_lower`), given each prime's scalar facts
+`ABNum (vk u k)` and the program's modulus tables. `ab_approx_call_row` supplies those facts and the
+tables from the prime loop's `requires` (`Primes.ab_prime_num`, `Primes.ab_tables_at`), which the
+row's `requires` gives (`ab_a_prow`).
 
 It follows Gidney2025's `Composition/ApproxModexp/ApproxLower2` (`approx_call_lower`,
 `approx_call_row`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Approx
 
@@ -43,7 +41,8 @@ open ResourceProof (gDefs)
 open HoareDlogTables (Tables)
 open PrimesFramed (vk)
 open FormalRV.Audit.AliceBob.Semantic.OnePrime (ABNum g25_call_elab)
-open FormalRV.Audit.AliceBob.Semantic.Primes (abLoopC ab_primes_call_lower ab_prime_num ab_tables_at)
+open FormalRV.Audit.AliceBob.Semantic.Primes
+  (abLoopC ab_primes_call_lower ab_prime_num ab_tables_at)
 
 /-! ### The parsed body -/
 

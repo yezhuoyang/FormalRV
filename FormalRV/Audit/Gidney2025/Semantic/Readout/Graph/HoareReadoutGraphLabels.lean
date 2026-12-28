@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutPhysical
 /-!
 # Label identities of the readout insertion
 
-This module proves label identities of the readout insertion with no source contract assumed: overwriting a
-clean band and then zeroing it restores the label (`zero_restore`), the readout branch of a packed data word
-is the packed record word (`branch_packed`), and overwriting clean bands is injective
-(`clean_overwrite_injective`).
+This module proves label identities of the readout insertion with no source contract assumed:
+overwriting a clean band and then zeroing it restores the label (`zero_restore`), the readout branch
+of a packed data word is the packed record word (`branch_packed`), and overwriting clean bands is
+injective (`clean_overwrite_injective`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025
 
@@ -60,7 +58,7 @@ theorem clean_overwrite_injective (dim n x y a b : Nat) (wire : Nat → Nat)
     · obtain ⟨k, hk, rfl⟩ := hw
       rw [hxc k hk, hyc k hk]
     · have ho : ∀ k < n, q ≠ wire k := fun k hk he ↦ hw ⟨k, hk, he⟩
-      simpa only [bandOverW_off _ _ _ _ _ ho] using! same q hq
+      simpa only [bandOverW_off _ _ _ _ _ ho] using same q hq
   · have hle : 2 ^ dim ≤ 2 ^ q := Nat.pow_le_pow_right (by decide) (by omega)
     rw [Nat.testBit_lt_two_pow (hx.trans_le hle), Nat.testBit_lt_two_pow (hy.trans_le hle)]
 

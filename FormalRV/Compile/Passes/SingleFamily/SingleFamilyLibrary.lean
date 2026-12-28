@@ -40,8 +40,8 @@ theorem vBaseL_single (ctx : VContext) (l : VLeaf) (h : l.inFam fam) :
     vBaseL (singlePoint fam k dc) dc lw ctx l = vBase dc lw k ctx l := by
   funext s
   cases l with
-  | measure ops dst => simp only [vBaseL, vBase, vWordsL_single ctx ops h]; try rfl
-  | frame ops => simp only [vBaseL, vBase, vFrameL, vFrame, vWordsL_single ctx ops h]; try rfl
+  | measure ops dst => simp only [vBaseL, vBase, vWordsL_single ctx ops h]; rfl
+  | frame ops => simp only [vBaseL, vBase, vFrameL, vFrame, vWordsL_single ctx ops h]; rfl
   | condFrame site ops => simp only [vBaseL, vBase, vFrameL, vFrame, vWordsL_single ctx ops h]; rfl
   | prepare sp slot => rfl
   | rotate _ _ _ _ _ _ _ _ => rfl
@@ -147,7 +147,8 @@ theorem fusedHLeaves_inFam {c t : LFactor} (hc : c.lfam = fam) (ht : t.lfam = fa
   simp only [fusedHLeaves, List.mem_append] at hl
   rcases hl with hl | hl | hl
   · exact hLeaves_inFam ht h₁ l hl
-  · exact fusedLeaves_inFam (g := .cx) (t := t.asX) hc (show t.asX.lfam = fam from ht) _ _ _ _ _ _ _ _ _ l hl
+  · exact fusedLeaves_inFam (g := .cx) (t := t.asX) hc (show t.asX.lfam = fam from ht) _ _ _ _ _ _ _
+      _ _ l hl
   · exact hLeaves_inFam ht h₂ l hl
 
 theorem hadLeaves_inFam {q : LFactor} (hq : q.lfam = fam) (xFirst : Bool) (h : Trio) :
@@ -254,7 +255,7 @@ theorem vLeafL_singleF (ctx : VContext) (l : VLeaf) (h : leafInFam fam l) :
       funext s
       have hp : ∀ o ∈ [Operand.port e kind], o.inFam fam := by simp [Operand.inFam]
       simp only [vLeafL, vLeaf, vWordsL_single ctx _ hp]
-      try rfl
+      rfl
   | fused g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅ =>
       funext s
       simp only [vLeafL, vLeaf]
@@ -301,7 +302,7 @@ theorem vevalBody_singleF (cb : VCallAlgebra (Density lw)) :
       simp only [vevalBody]
       split
       · rename_i hp; exact congrFun (iha ctx (h.1 _ _ hp)) s
-      · rename_i hp; exact congrFun (ihb ctx (h.2 _ _ (by simpa using! hp))) s
+      · rename_i hp; exact congrFun (ihb ctx (h.2 _ _ (by simpa using hp))) s
   | guard site b ih => intro ctx h; funext s; simp only [vevalBody, ih ctx h]
   | call g args base => intro _ _; rfl
 
@@ -309,7 +310,8 @@ theorem veval_singleF {vgs : List VGadget}
     (hvgs : ∀ (name : String) (vg : VGadget), vgs.find? (fun g ↦ g.name == name) = some vg →
       progInFam fam vg.body) :
     ∀ (fuel : Nat) (ctx : VContext) (v : VProg), progInFam fam v →
-      veval (vLeafL (singlePoint fam k dc) dc lw) vgs fuel ctx v = veval (vLeaf dc lw k) vgs fuel ctx v
+      veval (vLeafL (singlePoint fam k dc) dc lw) vgs fuel ctx v =
+      veval (vLeaf dc lw k) vgs fuel ctx v
   | 0, ctx, v, hv => vevalBody_singleF _ v ctx hv
   | fuel + 1, ctx, v, hv => by
       simp only [veval]
@@ -369,26 +371,28 @@ theorem callsOK_fuel_single (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length 
     (hlaid : Layout.GadgetsLaid fam π n sums R vgs qgs)
     (hall : ∀ vg ∈ vgs, ∃ sg, sums vg.name = some sg) (hclosed : VClosed R vgs)
     (hRg : ∀ g, ∀ x ∈ R g, reserved x = false ∧ x ≠ rvDatabase) :
-    ∀ m, Layout.CallsOK E (Layout.vcallAlg (dc := dc) (lw := lw) (k := k) vgs m) (qcallAlg M qgs m) R P
+    ∀ m, Layout.CallsOK E (Layout.vcallAlg (dc := dc) (lw := lw) (k := k) vgs m)
+    (qcallAlg M qgs m) R P
       (Layout.CallOK dc lw k P vgs m) (QCallOK M qgs m) (sums := sums) (fam := fam) m := by
   intro m
   have hfamg : ∀ (name : String) (vg : VGadget), vgs.find? (fun g ↦ g.name == name) = some vg →
       progInFam fam vg.body := by
     intro name vg hvg
     have hm := List.mem_of_find?_eq_some hvg
-    have hnm : vg.name = name := by simpa using! List.find?_some hvg
+    have hnm : vg.name = name := by simpa using List.find?_some hvg
     obtain ⟨sg, hsg⟩ := hall vg hm
     rw [hnm] at hsg
     obtain ⟨vg', qg, hv', -, -, -, ⟨q, hlays, -⟩, -⟩ := hlaid name sg hsg
     have : vg' = vg := Option.some.inj (hv'.symm.trans hvg)
     subst this
     exact lays_inFamF hlays
-  have hnew := callsOKs_fuel (fams := [fam]) (πm := ProtocolM.single π) (ck := fun _ ↦ n) hM hchecks hR hk
-    (Encoding.ofSingle E) (P := P) (gadgetsLaid_single hlaid) hclosed hRg m
+  have hnew := callsOKs_fuel (fams := [fam]) (πm := ProtocolM.single π) (ck := fun _ ↦ n) hM
+    hchecks hR hk (Encoding.ofSingle E) (P := P) (gadgetsLaid_single hlaid) hclosed hRg m
   intro g sg hsg Γ args δ hlen hargs hδ hmir
   have h := hnew g sg hsg Γ args δ hlen hargs hδ hmir
   intro vctx env hA hvis hglob hbind hok hq hF hC
-  have hok' : LeavesOK (singlePoint fam k dc) dc lw (CallOKs sums (singlePoint fam k dc) dc lw P vgs m)
+  have hok' : LeavesOK (singlePoint fam k dc) dc lw
+    (CallOKs sums (singlePoint fam k dc) dc lw P vgs m)
       vctx (.call g args δ) := callOKs_single hlaid m vctx g args δ hok
   obtain ⟨K, hK⟩ := h vctx env (agrees_single hA) hvis hglob hbind hok' hq
     (fcallOK_single hlaid M _ m g sg hsg env _) hF hC

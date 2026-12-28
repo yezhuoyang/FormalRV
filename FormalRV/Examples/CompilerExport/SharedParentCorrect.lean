@@ -12,9 +12,6 @@ open TranslationValidation
 open FormalRV.QEC.Parametric (IdxExpr)
 open SharedParentFixture (source target)
 
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
-
 def code : CodeBlock := target.codes[0]
 def protocol : Protocol := (read target.body).get (by decide)
 def environment (i j : Nat) : Environment := { vars := [("i", i), ("j", j)] }

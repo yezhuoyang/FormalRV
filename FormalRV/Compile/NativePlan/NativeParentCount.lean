@@ -5,9 +5,9 @@ import FormalRV.Compile.Lowering.Records.SymbolicLoopAffine
 # Native distinct-parent arithmetic
 
 This module models the native distinct-parent arithmetic order, including common-offset cancellation
-(`cancel`), the symbolic equality indicator `equal`, and the counters `first`, `countFrom` and `count`. Each
-optimization is justified over natural indices (`cancel_eval`, `equal_eval`, `first_eval`, `countFrom_eval`,
-`count_eval`); no numerical witness is selected.
+(`cancel`), the symbolic equality indicator `equal`, and the counters `first`, `countFrom` and
+`count`. Each optimization is justified over natural indices (`cancel_eval`, `equal_eval`,
+`first_eval`, `countFrom_eval`, `count_eval`); no numerical witness is selected.
 -/
 
 namespace FormalRV.Compile.NativeParentCount
@@ -107,7 +107,7 @@ def count (factors : LTarget) : IdxExpr := countFrom [] (.lit 0) factors
 
 theorem count_eval (factors : LTarget) (env : Environment) :
     env.eval (count factors) = env.eval (ScopedParentCount.count [] factors) := by
-  simpa [count, Environment.eval, nexpr_eval] using! countFrom_eval [] factors (.lit 0) env
+  simpa [count, Environment.eval, nexpr_eval] using countFrom_eval [] factors (.lit 0) env
 
 #verify_clean cancel_eval
 #verify_clean equal_eval

@@ -7,9 +7,6 @@ namespace FormalRV.CompilerArtifactTests.GeneratedObservationControls
 
 open FormalRV.Compile
 
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
-
 def ports : Fin 2 → Fin (2 + 2) := ![3, 1]
 
 theorem accepted : (LogicalSubsystem.generate ports).isSome = true := by

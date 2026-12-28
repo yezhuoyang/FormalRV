@@ -5,8 +5,9 @@ import FormalRV.Compile.Register.Cursor.CursorOrdinaryReplay
 /-!
 # Cursor replay implementing canonical source preparation
 
-This module proves `correct`: the generated cursor replay implements canonical source preparation. The
-resource request, destination bounds and fresh active bindings are checked independently of quantum inputs.
+This module proves `correct`: the generated cursor replay implements canonical source preparation.
+The resource request, destination bounds and fresh active bindings are checked independently of
+quantum inputs.
 -/
 
 namespace FormalRV.Compile.CursorPreparationReplay

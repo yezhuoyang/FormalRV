@@ -29,7 +29,7 @@ theorem target_shape : target.body.spine =
 def suffix_derivation (count exponent : Nat) : TargetComposition.Derivation target.gadgets 2 8
     (CheckedExecution.targetContext (environment count exponent)) [.stmt instruction] suffix := by
   apply TargetComposition.Derivation.primitive (.frame _) ?_ .nil
-  simp [instruction, suffix, factors, GuardedTargetExecution.atomic, TargetExecution.expand,
+  simp [factors, GuardedTargetExecution.atomic, TargetExecution.expand,
     readPrefix, CheckedExecution.targetContext, environment, Environment.eval,
     nexpr_eval, TargetExecution.Context.target,
     ValidationTraversal.CallFrame.target, ValidationTraversal.CallFrame.factor,

@@ -9,8 +9,6 @@ namespace FormalRV.CompilerExportTests.LocalFile
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation LocalLowering LocalSequence LocalSequenceFixture
 open FormalRV.QParamQEC.Syntax (File)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 theorem header (i : Nat) : InputHeader cfg source (environment i) := by
   refine ⟨by decide +kernel, rfl, ?_, by decide, by decide, by decide,
@@ -31,7 +29,7 @@ theorem operands_valid (env : Environment) :
       simp only [hop, LocalConditions] at valid
       exact ⟨valid.1, valid.2.2⟩
   | prepare species index | frame factors | conditional band factors => trivial
-  | rotation spec => simpa only [hop, OperandConditions, LocalConditions] using! valid
+  | rotation spec => simpa only [hop, OperandConditions, LocalConditions] using valid
 
 theorem data_within (i : Nat) :
     DataWithin 1 (CheckedExecution.sourceContext (environment i)) body := by

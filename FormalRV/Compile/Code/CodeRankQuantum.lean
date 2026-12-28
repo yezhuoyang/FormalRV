@@ -5,11 +5,11 @@ import FormalRV.Compile.Code.ExactCodeEncoder
 /-!
 # Dependency-sign consistency from quantum code vectors
 
-This module derives the dependency-sign consistency of a code declaration from actual quantum code vectors:
-`signed_consistent_of_nonzero_fixed` from a nonzero vector fixed by every signed check,
-`signed_consistent_of_isometry` from an isometry into the codespace, and `encoder_signed_consistent` from an
-exact-arithmetic encoder certificate. `rankCertificateOfEncoder` builds a rank certificate from such an
-encoder.
+This module derives the dependency-sign consistency of a code declaration from actual quantum code
+vectors: `signed_consistent_of_nonzero_fixed` from a nonzero vector fixed by every signed check,
+`signed_consistent_of_isometry` from an isometry into the codespace, and `encoder_signed_consistent`
+from an exact-arithmetic encoder certificate. `rankCertificateOfEncoder` builds a rank certificate
+from such an encoder.
 -/
 
 namespace FormalRV.Compile.CodeRankQuantum
@@ -27,8 +27,9 @@ private theorem signedMatrix_of_identity_ops (p : PauliString)
   simp only [SignedPauliMatrix.signedMatrix, SignedPauliMatrix.pauliAt, hp]
   exact congrArg (fun m ↦ SignedPauliMatrix.phaseScalar p.phase • m) hi
 
-private theorem phaseScalar_eq_one (p : Phase) : SignedPauliMatrix.phaseScalar p = 1 ↔ p = .plus := by
-  cases p <;> norm_num [SignedPauliMatrix.phaseScalar, Complex.ext_iff] <;> decide
+private theorem phaseScalar_eq_one (p : Phase) : SignedPauliMatrix.phaseScalar p = 1 ↔
+    p = .plus := by
+  cases p <;> norm_num [SignedPauliMatrix.phaseScalar, Complex.ext_iff]
 
 /-- A nonzero common fixed vector proves dependency-sign consistency without subset enumeration.
 An actual encoder column can provide this witness; matrix multiplication retains every Y phase. -/
@@ -52,11 +53,13 @@ theorem signed_consistent_of_nonzero_fixed (code : CodeBlock)
     | nil => simp
     | cons i is ih =>
         simp only [List.map_cons, List.prod_cons, ← Matrix.mulVec_mulVec, ih, hfixed]
-  have hfix : (SignedPauliMatrix.signedMatrix code.n (selectedProduct code selected)).mulVec v = v := by
+  have hfix : (SignedPauliMatrix.signedMatrix code.n (selectedProduct code selected)).mulVec v =
+    v := by
     have hm : SignedPauliMatrix.signedMatrix code.n (selectedProduct code selected) =
         (indices.map fun i ↦ SignedPauliMatrix.signedMatrix code.n
           (denseOper code.n code.stabs[i])).prod := by
-      simpa [selectedProduct, indices, List.foldl_map, List.map_map, Function.comp_def] using! hproduct
+      simpa [selectedProduct, indices, List.foldl_map, List.map_map,
+        Function.comp_def] using hproduct
     rw [hm]
     exact hfixprod indices
   rw [signedMatrix_of_identity_ops _ hops] at hfix
@@ -64,12 +67,13 @@ theorem signed_consistent_of_nonzero_fixed (code : CodeBlock)
     by_contra h
     apply hv
     ext i
-    simpa using! not_exists.mp h i
+    simpa using not_exists.mp h i
   apply (phaseScalar_eq_one _).mp
   apply mul_right_cancel₀ hi
-  simpa [Matrix.smul_mulVec, Matrix.one_mulVec] using! congrFun hfix i
+  simpa [Matrix.smul_mulVec, Matrix.one_mulVec] using congrFun hfix i
 
-/-- Any nonempty isometric logical embedding stabilized by the actual checks has consistent signs. -/
+/-- Any nonempty isometric logical embedding stabilized by the actual checks has consistent
+signs. -/
 theorem signed_consistent_of_isometry (code : CodeBlock)
     {L : Type*} [Fintype L] [DecidableEq L] [Nonempty L]
     (E : Matrix (Fin (2 ^ code.n)) L ℂ) (hE : E.conjTranspose * E = 1)
@@ -94,7 +98,7 @@ variable {code : CodeBlock}
 /-- The exact-arithmetic encoder checker supplies all quantum premises of sign consistency. -/
 theorem encoder_signed_consistent (e : ExactCodeEncoder.Certificate code) :
     SignedConsistent code := by
-  haveI : Nonempty (Fin (2 ^ code.k)) := ⟨⟨0, by positivity⟩⟩
+  have : Nonempty (Fin (2 ^ code.k)) := ⟨⟨0, by positivity⟩⟩
   apply signed_consistent_of_isometry code e.matrix e.isometry
   intro i
   exact e.stabilizer code.stabs[i] (List.getElem_mem i.isLt)

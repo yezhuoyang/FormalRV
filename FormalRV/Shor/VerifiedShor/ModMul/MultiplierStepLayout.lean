@@ -148,9 +148,9 @@ theorem sqirCuccaro_multInput_targetDecode
 /-! ### First proof-chain theorem via interfaces (Phase R6b)
 
 `sqirCuccaro_step_targetDecode_via_interface` proves the same fact as
-the existing `modmult_step_target_decode` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/InstallBridgeAndTargetDecode.lean`),
-but states it through the new layout stack and proves it through the
-R5b/R5c aliases — no direct call to
+the existing `modmult_step_target_decode`
+(`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/InstallBridgeAndTargetDecode.lean`), but
+states it through the new layout stack and proves it through the R5b/R5c aliases — no direct call to
 `sqir_style_controlledModAddConst_gate_clean`.
 
 The proof mirrors the original 4-step skeleton:
@@ -215,9 +215,9 @@ theorem sqirCuccaro_step_targetDecode_matches_old
 /-! ### Workspace wrapper theorem via interfaces (Phase R6c)
 
 `sqirCuccaro_step_workspace_via_interface` proves the same 4-conjunct
-workspace fact as `modmult_step_workspace` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/QStartTargetAndWorkspacePorts.lean`)
-but stated through the new layout stack and proved through the
-R5b/R5c aliases.
+workspace fact as `modmult_step_workspace`
+(`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/QStartTargetAndWorkspacePorts.lean`) but
+stated through the new layout stack and proved through the R5b/R5c aliases.
 
 The proof mirrors the original skeleton:
 1. `hacc_lt : acc < 2^bits` (Mathlib `Nat.lt_of_lt_of_le`).
@@ -455,8 +455,8 @@ state equality through the layout stack.
 
 **Honesty note**: the proof here is a **fallback wrapper** (option 3
 in the loop instructions).  It calls the original
-`modmult_step_state_eq` (`FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/StateEq.lean`) directly,
-because the original `funext q` proof depends on per-position lemmas
+`modmult_step_state_eq` (`FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/StateEq.lean`)
+directly, because the original `funext q` proof depends on per-position lemmas
 (`modmult_step_above_layout_false`, `_flag0_false`,
 `_carry_in_restored`, `_target_bit`, `_read_bit`) that are not
 exposed by the 6-conjunct `ControlledModAddImpl.clean` bundle.

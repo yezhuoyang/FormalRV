@@ -4,9 +4,9 @@ import FormalRV.QParamSpec.Basis.RecordMixture
 /-!
 # Validity of pure densities and release-record mixtures
 
-This module gives normalization adapters for the pure densities and the release-record mixture, stated
-against the shared `ValidState` definition unchanged. `pure_validState` shows a pure density is valid,
-`mix_posSemidef` and `trace_mix` give positivity and the trace of the record mixture, and
+This module gives normalization adapters for the pure densities and the release-record mixture,
+stated against the shared `ValidState` definition unchanged. `pure_validState` shows a pure density
+is valid, `mix_posSemidef` and `trace_mix` give positivity and the trace of the record mixture, and
 `normalized_mix_validState` concludes that the normalized mixture is a valid state.
 -/
 
@@ -33,12 +33,12 @@ theorem pure_validState (dim : Nat) (ψ : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ)
 theorem mix_posSemidef (dim : Nat) (records : List Nat) (ρ : DensityMat dim)
     (hρ : ρ.PosSemidef) : (mix dim records ρ).PosSemidef := by
   induction records with
-  | nil => simpa only [mix_nil] using! hρ
+  | nil => simpa only [mix_nil] using hρ
   | cons w records ih =>
     rw [mix_cons]
     apply ih.add
     simpa only [xConj, Matrix.conjTranspose_conjTranspose,
-      pad_u_conjTranspose, σx_conjTranspose] using!
+      pad_u_conjTranspose, σx_conjTranspose] using
       ih.conjTranspose_mul_mul_same (pad_u dim w σx).conjTranspose
 
 /-- Each in-range release record contributes its two existing mask branches. -/
@@ -55,7 +55,7 @@ theorem trace_mix (dim : Nat) (records : List Nat)
     have hx' : Matrix.trace (xConj dim w (mix dim records ρ)) =
         Matrix.trace (mix dim records ρ) := by
       simpa only [xConj, c_eval, uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose]
-        using! hx
+        using hx
     rw [mix_cons, Matrix.trace_add, hx',
       ih (fun q hq ↦ hr q (List.mem_cons_of_mem _ hq)), List.length_cons, pow_succ]
     ring

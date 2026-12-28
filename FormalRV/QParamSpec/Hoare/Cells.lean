@@ -63,10 +63,10 @@ theorem blockAt_of_cellStep {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
     BlockAt b de fuel c dim C := by
   intro ρ hρ
   have hin : satisfiesWriter de fuel c dim wp ρ := by
-    simpa only [AssertionHolds, postHolds, hA, Assertion.asWriter, hpre] using! hρ
+    simpa only [AssertionHolds, postHolds, hA, Assertion.asWriter, hpre] using hρ
   have hout := h ρ ((satisfiesWriter_iff_satCells de fuel c dim wp hwp ρ).mp hin)
   have hp := (satisfiesWriter_iff_satCells de fuel c dim wq hwq _).mpr hout
-  simpa only [AssertionHolds, postHolds, hE, Assertion.asWriter, hpost] using! hp
+  simpa only [AssertionHolds, postHolds, hE, Assertion.asWriter, hpost] using hp
 
 /-- Consume a proved parsed basis contract at the cell interface used by caller handoffs. -/
 theorem cellStep_of_blockAt {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
@@ -79,9 +79,9 @@ theorem cellStep_of_blockAt {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
   intro ρ hρ
   have hp := (satisfiesWriter_iff_satCells de fuel c dim wp hwp ρ).mpr hρ
   have hq := h ρ (by
-    simpa only [AssertionHolds, postHolds, hA, Assertion.asWriter, hpre] using! hp)
+    simpa only [AssertionHolds, postHolds, hA, Assertion.asWriter, hpre] using hp)
   apply (satisfiesWriter_iff_satCells de fuel c dim wq hwq _).mp
-  simpa only [AssertionHolds, postHolds, hE, Assertion.asWriter, hpost] using! hq
+  simpa only [AssertionHolds, postHolds, hE, Assertion.asWriter, hpost] using hq
 
 /-- A canonical basis input determines the local contract when the pair action is local.
 The canonical-output fact is supplied by existing row or action proofs. -/

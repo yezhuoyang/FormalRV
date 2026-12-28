@@ -9,8 +9,6 @@ open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation ConstructedGuard AddressedPauliMatrix
 open FormalRV.CompilerArtifactTests.GuardedPreparation (source target)
 open FormalRV.QParamQEC.Syntax (Prog)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def place : Placement := fun address _ ↦
   if address.1 = "LogicData" then address.2 else 1 + address.2

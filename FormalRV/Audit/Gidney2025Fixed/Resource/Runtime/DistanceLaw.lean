@@ -9,10 +9,10 @@ record is at the paper's `d₀ = 25`
 (`Gidney2025/Resource/Inputs/Strict_q1054k_shares/local_q1054k.machine`). By the rule of
 `FormalRV.QParamSpecSys.DistanceScaling`, a decode takes `⌈10 µs·(27/25)³⌉ = 12.598 µs`, its input
 is `27² − 1 = 728` bits per µs, and the CCZ and AutoCCZ factories, six lattice-surgery periods of
-`d` rounds, take `150 µs·27/25 = 162 µs`. The `|T>` factory cultivates its state in a code of its own
-distance (`d = 15`, arXiv:2409.17595) and keeps its 23 µs. The theorems below hold of every machine
-the study compiles on (step 1, the point of record and the prime-lane program's) and of the layer
-services the runtime hierarchy prices. CI elaborates this module directly (`lake env lean`),
+`d` rounds, take `150 µs·27/25 = 162 µs`. The `|T>` factory cultivates its state in a code of its
+own distance (`d = 15`, arXiv:2409.17595) and keeps its 23 µs. The theorems below hold of every
+machine the study compiles on (step 1, the point of record and the prime-lane program's) and of the
+layer services the runtime hierarchy prices. CI elaborates this module directly (`lake env lean`),
 because lake does not track the machine files it reads.
 -/
 
@@ -23,8 +23,10 @@ namespace FormalRV.Audit.Gidney2025Fixed.DistanceLaw
 open FormalRV.QParamSpecSys FormalRV.Resource.Runtime
 open FormalRV.Audit.Gidney2025Fixed.HierarchicalRuntime
 
-machine_times gidney2025 from "FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/local_q1054k.machine"
-machine_times pointOfRecord from "FormalRV/Audit/Gidney2025Fixed/Resource/Inputs/Gidney2025Fixed.machine"
+machine_times gidney2025
+  from "FormalRV/Audit/Gidney2025/Resource/Inputs/Strict_q1054k_shares/local_q1054k.machine"
+machine_times pointOfRecord
+  from "FormalRV/Audit/Gidney2025Fixed/Resource/Inputs/Gidney2025Fixed.machine"
 machine_times step1 from "FormalRV/Audit/Gidney2025Fixed/Resource/Reports/Steps/1_s8_d27/step.machine"
 machine_times lanes from "FormalRV/Audit/Gidney2025Fixed/Resource/Inputs/Gidney2025FixedLanes.machine"
 
@@ -59,7 +61,8 @@ theorem services_priced :
     progServices.tickNs = 1000 ∧ progServices.services.map Service.ticks = [0, law.d] ∧
       qppmServices.services.map Service.ticks =
         [0, law.d * 1000, 1000, pointOfRecord.decoderLatencyNs, pointOfRecord.magicStateLatencyNs,
-          pointOfRecord.magicStateLatencyNs, 0, law.d * 1000 + 1000 + pointOfRecord.decoderLatencyNs] ∧
+          pointOfRecord.magicStateLatencyNs, 0, law.d * 1000 + 1000 +
+          pointOfRecord.decoderLatencyNs] ∧
       qecServices.services.map Service.ticks =
         [0, 1000, 1000, pointOfRecord.decoderLatencyNs, pointOfRecord.magicStateLatencyNs] := by
   refine ⟨by norm_num [progServices], ?_, ?_, ?_⟩ <;> decide

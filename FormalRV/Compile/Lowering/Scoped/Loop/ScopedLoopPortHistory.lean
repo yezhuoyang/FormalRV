@@ -45,7 +45,7 @@ theorem pack_delta (env : Environment) (offset : FormalRV.QEC.Parametric.IdxExpr
     (fun item ↦ ((⟨item.1, depth⟩ : ScopedPortRelocation.Export), item.2))
   refine ⟨actual, ?_, ?_, ?_⟩
   · have shape := PortBarrierHistory.shape env markers writes
-    simpa only [actual, List.map_map, Function.comp_def] using!
+    simpa only [actual, List.map_map, Function.comp_def] using
       congrArg (fun xs ↦ xs.map (fun e ↦ (⟨e, depth⟩ : ScopedPortRelocation.Export)) ++ older)
         shape.symm
   · intro item member

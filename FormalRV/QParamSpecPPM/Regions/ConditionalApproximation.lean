@@ -4,9 +4,9 @@ import FormalRV.QParamSpecPPM.Amplification.ResourceAmplificationBounds
 /-!
 # Approximate retained-control lowering
 
-This module proves approximate retained-control lowering: `approximate_on` charges only the taken child's
-compilation error, and the skipped branch is exactly the identity. The child need not be exact.
-`projected_norm` and `conditional_lipschitz` are the supporting bounds.
+This module proves approximate retained-control lowering: `approximate_on` charges only the taken
+child's compilation error, and the skipped branch is exactly the identity. The child need not be
+exact. `projected_norm` and `conditional_lipschitz` are the supporting bounds.
 -/
 
 set_option autoImplicit false
@@ -23,7 +23,7 @@ theorem projected_norm (dim r : Nat) (b : Bool) (ρ : DensityMat dim) :
     ‖BaseUCom.proj r dim b * ρ * BaseUCom.proj r dim b‖ ≤ ‖ρ‖ := by
   have h := conjugation_bound (BaseUCom.proj r dim b) ρ
   rw [BaseUCom.proj_conjTranspose] at h
-  exact h.trans (by simpa only [one_mul] using! (mul_le_mul_of_nonneg_right
+  exact h.trans (by simpa only [one_mul] using (mul_le_mul_of_nonneg_right
     (ResourceAmplificationBounds.projectorFactor_le_one dim r b) (norm_nonneg ρ)))
 
 theorem approximate_on {dim r : Nat} {W Wb : List Nat} {Cp Cs : BaseCom dim}

@@ -7,11 +7,11 @@ import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoareInitialState
 /-!
 # The top-level all-zero assertion determines the input density
 
-This module proves that the parsed top-level all-zero `assumes` determines the normalized input density,
-through the writer-projector meaning and `ValidState` rather than a separately prepared-state premise.
-Full-band zero support and unit trace give the zero density (`zero_projector`, `zero_density`,
-`normalized_zero_support`), and the parsed `assumes` row has that shape (`parsed_assumes_shape`,
-`parsed_assumes_eq_zero`).
+This module proves that the parsed top-level all-zero `assumes` determines the normalized input
+density, through the writer-projector meaning and `ValidState` rather than a separately
+prepared-state premise. Full-band zero support and unit trace give the zero density
+(`zero_projector`, `zero_density`, `normalized_zero_support`), and the parsed `assumes` row has that
+shape (`parsed_assumes_shape`, `parsed_assumes_eq_zero`).
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoareInitialState`.
@@ -45,7 +45,7 @@ theorem parsed_assumes_eq_zero (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   change satisfiesWriter de fuel c dim
     (.ketConst false (.range .q (.lit 0) (.var "dim"))) ρ at hquantum
   have hwires := wires_range_zero de fuel c (.var "dim") dim
-    (by simpa only [evalF_var_any] using! h_dim)
+    (by simpa only [evalF_var_any] using h_dim)
   change bandProj dim ((Band.range .q (.lit 0) (.var "dim")).wires de fuel c)
       (fun _ ↦ false) * ρ *
     (bandProj dim ((Band.range .q (.lit 0) (.var "dim")).wires de fuel c)

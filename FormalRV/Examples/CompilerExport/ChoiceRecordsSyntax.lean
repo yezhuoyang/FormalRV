@@ -11,8 +11,6 @@ open FormalRV.QParamQEC.Syntax (Prog)
 open TranslationValidation (Environment)
 open HierarchicalLowering
 open ChoiceRecordsFixture ChoiceRecords
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def guard := (ProductionPredicate.lower predicate).getD (.lit 0)
 
@@ -75,7 +73,7 @@ theorem constructed (n fuel : Nat) : ∃ after,
     measureValid
   refine ⟨after, ?_, choiceValid, prepHistory.trans (measureHistory.trans choiceHistory)⟩
   simpa only [source_shape, generatedTree, TargetContinuation.spine_attach,
-    SourceComposition.expansion, SourceExecution.expandBody] using!
+    SourceComposition.expansion, SourceExecution.expandBody] using
       SparseReplay.Derivation.seq prepReplay (.seq measureReplay choiceReplay)
 
 /-- The actual production choice uses exactly the bracket proved above. -/

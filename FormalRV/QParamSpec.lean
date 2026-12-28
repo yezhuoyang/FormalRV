@@ -87,15 +87,16 @@ import FormalRV.QParamSpec.Basis.MeasChainBasis
 --   `bs.length • marginal`; `bandMix` carries its own `1/2`s.
 import FormalRV.QParamSpec.Basis.ForgetMix
 -- The arithmetic rows of the corpus (`FormalRV/Arithmetic/Corpus/`).  `CorpusArithCuccaro`
--- discharges `FormalRV/Arithmetic/Cuccaro/cuccaro.prog`'s `ccAdder` row through `BasisRail` §12c: the parse is
--- `cuccaro_n_bit_adder_full` and the row quotes `cuccaro_adder_correct_full`.
+-- discharges `FormalRV/Arithmetic/Cuccaro/cuccaro.prog`'s `ccAdder` row through `BasisRail` §12c:
+-- the parse is `cuccaro_n_bit_adder_full` and the row quotes `cuccaro_adder_correct_full`.
 import FormalRV.Arithmetic.Corpus.CorpusArithCuccaro
--- `FormalRV/Arithmetic/RippleCarryAdder/gidney.prog`'s `gidFinalCxCascade` row, on the stride-3 layout.  The other three Gidney
+-- `FormalRV/Arithmetic/RippleCarryAdder/gidney.prog`'s `gidFinalCxCascade` row, on the stride-3
+-- layout.  The other three Gidney
 --   cascades are not here: their recursion has a special case at `1` that costs one `Gate.I`
 --   against the uniform fold `unrollAsc` produces, so they need an `applyNat`-level bridge.
 import FormalRV.Arithmetic.Corpus.CorpusArithGidney
--- `FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog`'s two read-register preparations, lowered; each bridge to
--- `BasisRail` §12b′'s `ascGate` is an induction whose step is `rfl`.
+-- `FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog`'s two read-register preparations, lowered;
+-- each bridge to `BasisRail` §12b′'s `ascGate` is an induction whose step is `rfl`.
 import FormalRV.Arithmetic.Corpus.CorpusArithModularAdder
 -- The `resource` columns of the arithmetic corpus.
 import FormalRV.Arithmetic.Corpus.CorpusArithResource
@@ -149,9 +150,9 @@ import FormalRV.QParamSpec.Congr.BlockFieldCongr
 # Aggregator of the spec layer and its corpus proofs
 
 This module imports the `FormalRV/QParamSpec/` library, so that it is in the build closure of
-`FormalRV.lean`: the core modules, the parser and program binding (`Parser`, `FromProg`, `Programs`), the
-spec triples and their composition rules, the basis rails, the congruence and cost lemmas, and the
-`FormalRV/Arithmetic/Corpus/` modules that prove the arithmetic rows of the corpus.
+`FormalRV.lean`: the core modules, the parser and program binding (`Parser`, `FromProg`,
+`Programs`), the spec triples and their composition rules, the basis rails, the congruence and cost
+lemmas, and the `FormalRV/Arithmetic/Corpus/` modules that prove the arithmetic rows of the corpus.
 -/
 
 -- The `Shor.prog` program row.  `RowClose` pulls in `ProgramRow`, `ModexpInduction`,

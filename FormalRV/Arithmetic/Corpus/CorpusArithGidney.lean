@@ -15,14 +15,14 @@ This module binds `FormalRV/Arithmetic/RippleCarryAdder/gidney.prog`, 15 gadgets
 `gidDefs` and `qparmspec_def` constants such as `gidFinalCxReq` and `gidAdderReq`. The rows
 `gidFinalCxCascade` and `gidAdder` are proved through `BasisRail`'s `specTriple_of_gate_transplant`,
 quoting `gidney_final_cx_cascade_applyNat` and `gidney_adder_correct_full` rather than re-deriving
-them, and `gidFinalCx_meets_its_spec` and `gidAdder_meets_its_spec` apply them to the parsed circuit.
-It bridges the `.prog` define `gCarry` to the legacy `Adder.carry` (`gCarry_value_gen`,
-`carryAtN_eq_adder_carry`) and lowers the forward and patched reverse cascades to `ascGate`/`downGate`
-terms (`gidForwardFull_lower_G`, `gidForwardFullRevPatched_lower_G`); the legacy cascades with a
-special case at width 1 differ from that uniform fold by one `Gate.I`, so they are bridged at the
-`applyNat` level. It also discharges the resource column of `gidFinalCxCascade` and of seven leaf
-gadgets (`gidFinalCx_specCostOK`, `gfirst_specCostOK`, ...), with `gidLastRevPatched` stated at
-`i = m+1` because its `if i ≠ 0` guard drops a CX at `i = 0`.
+them, and `gidFinalCx_meets_its_spec` and `gidAdder_meets_its_spec` apply them to the parsed
+circuit. It bridges the `.prog` define `gCarry` to the legacy `Adder.carry` (`gCarry_value_gen`,
+`carryAtN_eq_adder_carry`) and lowers the forward and patched reverse cascades to
+`ascGate`/`downGate` terms (`gidForwardFull_lower_G`, `gidForwardFullRevPatched_lower_G`); the
+legacy cascades with a special case at width 1 differ from that uniform fold by one `Gate.I`, so
+they are bridged at the `applyNat` level. It also discharges the resource column of
+`gidFinalCxCascade` and of seven leaf gadgets (`gidFinalCx_specCostOK`, `gfirst_specCostOK`, ...),
+with `gidLastRevPatched` stated at `i = m+1` because its `if i ≠ 0` guard drops a CX at `i = 0`.
 
 The companion `CorpusArithCuccaro` binds the stride-2 Cuccaro family. Both use the single proof
 path `specTriple_of_gate_transplant` over `toBaseCom_unrollAsc`; there is no second rail.
@@ -277,7 +277,8 @@ theorem gCarry_value_gen (de : DefEnv)
       set c' : Ctx := { c with vars := [("k", (((m+1):Nat):ℂ)), ("a", ((a:Nat):ℂ)),
                                         ("b", ((b:Nat):ℂ))] ++ c.vars } with hc'
       refine valN_iteCmp_eq de (F + 2*m + 2) c' _ _ _ _ (m+1) 0 (carryAtN (m+1) a b 0)
-        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) (fun h => absurd h (by omega)) (fun _ => ?_)
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) (fun h => absurd h (by omega))
+        (fun _ => ?_)
       have hfm : F + 2*m + 2 = (F + 2*m + 1) + 1 := by omega
       rw [hfm]
       show SExpr.evalF de ((F + 2*m + 1) + 1) c' (SExpr.app "maj3" [_, _, _]) = _
@@ -285,7 +286,7 @@ theorem gCarry_value_gen (de : DefEnv)
         intro f
         have := valN_sub de f c' (.var "k") (.lit 1) (m+1) 1
           (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
-        simpa using! this
+        simpa using this
       refine maj3_value_gen de hlkM (carryAtN m a b 0) (bitN b m) (bitN a m)
         (F + 2*m + 1) c' _ _ _ ?_ ?_ ?_
       · exact ih F c' (SExpr.sub (.var "k") (.lit 1)) (.var "a") (.var "b")
@@ -475,7 +476,7 @@ theorem gidFinalCx_correct (F : Nat) (c : Ctx) (dim N : Nat)
   intro ja hja jb hjb
   set cc := (c.withVar "a" ((ja : Nat) : ℂ)).withVar "b" ((jb : Nat) : ℂ) with hcc
   have hn : ∀ f, SExpr.evalF gidDefs f cc (SExpr.var "n") = (N : ℂ) :=
-    fun f => valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    fun f => valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have ha : ∀ f, SExpr.evalF gidDefs f cc (SExpr.var "a") = ((ja : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar])
   have hb : ∀ f, SExpr.evalF gidDefs f cc (SExpr.var "b") = ((jb : Nat) : ℂ) :=
@@ -497,7 +498,7 @@ theorem gidFinalCx_correct (F : Nat) (c : Ctx) (dim N : Nat)
     intro j hj
     show g (3*j) = _
     rw [hg, writeBits_stride_off 1 3 jb N _ (3*j) (by intro i hi; omega)]
-    simpa using! writeBits_stride_at 0 3 ja (by omega) N (fun _ => false) j hj
+    simpa using writeBits_stride_at 0 3 ja (by omega) N (fun _ => false) j hj
   have hgt : ∀ j, j < N → g (target_idx j) = Nat.testBit jb j := by
     intro j hj
     show g (3*j + 1) = _
@@ -590,13 +591,15 @@ theorem gidFinalCx_cost (N F : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt gidGadgets [] (F+6) (("i", 0+k) :: env)
             fcBody) N).costN? 0 env [] = _
-  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0 { cliff := 1 } (fun _ => rfl) N]
+  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0 { cliff := 1 }
+    (fun _ => rfl) N]
   simp
 
 /-- §5b.4 **the column.**  The parsed `resource` block, met by the priced parse. -/
 theorem gidFinalCx_specCostOK (F : Nat) (c : Ctx) (N : Nat)
     (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) :
-    specCostOK gidFinalCxReq gidDefs F c { t := 0, toff := 0, cliff := N, rot := 0, meas := 0 } := by
+    specCostOK gidFinalCxReq gidDefs F c
+    { t := 0, toff := 0, cliff := N, rot := 0, meas := 0 } := by
   intro key val hmem
   rw [gidFinalCx_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
@@ -743,7 +746,8 @@ theorem gint_resource_is_not_empty : rInt.resource ≠ [] := by
 
 theorem gint_cost (i : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt gidGadgets [] 12 env
-        (Circ.call "gidInterior" [GExpr.lit i] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
+        (Circ.call "gidInterior" [GExpr.lit i] MapExpr.idM)) =
+        some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
 
 theorem gint_specCostOK (F : Nat) (c : Ctx) :
     specCostOK rInt gidDefs F c { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := by
@@ -783,7 +787,8 @@ theorem gintrev_resource_is_not_empty : rIntRev.resource ≠ [] := by
 
 theorem gintrev_cost (i : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt gidGadgets [] 12 env
-        (Circ.call "gidInteriorRev" [GExpr.lit i] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
+        (Circ.call "gidInteriorRev" [GExpr.lit i] MapExpr.idM)) =
+        some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
 
 theorem gintrev_specCostOK (F : Nat) (c : Ctx) :
     specCostOK rIntRev gidDefs F c { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := by
@@ -823,7 +828,8 @@ theorem gfrevp_resource_is_not_empty : rFirstRevP.resource ≠ [] := by
 
 theorem gfrevp_cost (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt gidGadgets [] 12 env
-        (Circ.call "gidFirstRevPatched" [] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
+        (Circ.call "gidFirstRevPatched" [] MapExpr.idM)) =
+        some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
 
 theorem gfrevp_specCostOK (F : Nat) (c : Ctx) :
     specCostOK rFirstRevP gidDefs F c { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := by
@@ -863,7 +869,8 @@ theorem gintrevp_resource_is_not_empty : rIntRevP.resource ≠ [] := by
 
 theorem gintrevp_cost (i : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt gidGadgets [] 12 env
-        (Circ.call "gidInteriorRevPatched" [GExpr.lit i] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 4, rot := 0, meas := 0 } := rfl
+        (Circ.call "gidInteriorRevPatched" [GExpr.lit i] MapExpr.idM)) =
+        some { t := 7, toff := 1, cliff := 4, rot := 0, meas := 0 } := rfl
 
 theorem gintrevp_specCostOK (F : Nat) (c : Ctx) :
     specCostOK rIntRevP gidDefs F c { t := 7, toff := 1, cliff := 4, rot := 0, meas := 0 } := by
@@ -903,7 +910,8 @@ theorem glastrevp_resource_is_not_empty : rLastRevP.resource ≠ [] := by
 
 theorem glastrevp_cost (m : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt gidGadgets [] 12 env
-        (Circ.call "gidLastRevPatched" [GExpr.lit (m+1)] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := rfl
+        (Circ.call "gidLastRevPatched" [GExpr.lit (m+1)] MapExpr.idM)) =
+        some { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := rfl
 
 theorem glastrevp_specCostOK (F : Nat) (c : Ctx) :
     specCostOK rLastRevP gidDefs F c { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := by
@@ -1165,13 +1173,14 @@ theorem downGate_propRev_applyNat : ∀ (n : Nat) (f : BasisFn),
       intro f
       cases m with
       | zero =>
-          show Gate.applyNat (downGate gidPropRevCellG (Gate.seq Gate.I (gidPropRevCellG 0)) 0) f = _
+          show Gate.applyNat (downGate gidPropRevCellG (Gate.seq Gate.I (gidPropRevCellG 0)) 0) f =
+            _
           exact gidFirstRevPG_applyNat f
       | succ J =>
           show Gate.applyNat
                 (downGate gidPropRevCellG (Gate.seq Gate.I (gidPropRevCellG (J+1))) (J+1)) f = _
-          rw [applyNat_downGate_seed gidPropRevCellG (J+1) (Gate.seq Gate.I (gidPropRevCellG (J+1))) f,
-              ih (Gate.applyNat (Gate.seq Gate.I (gidPropRevCellG (J+1))) f)]
+          rw [applyNat_downGate_seed gidPropRevCellG (J+1) (Gate.seq Gate.I (gidPropRevCellG (J+1)))
+            f, ih (Gate.applyNat (Gate.seq Gate.I (gidPropRevCellG (J+1))) f)]
           show _ = Gate.applyNat (gidney_adder_forward_with_propagation_reverse_patched (J+1))
                     (Gate.applyNat
                       (gidney_adder_bit_step_faithful_interior_reverse_patched (J+1)) f)
@@ -1523,7 +1532,7 @@ theorem gidAdder_correct (F : Nat) (c : Ctx) (dim N : Nat)
   intro ja hja jb hjb
   set cc := (c.withVar "a" ((ja : Nat) : ℂ)).withVar "b" ((jb : Nat) : ℂ) with hcc
   have hn : SExpr.evalF gidDefs F cc (SExpr.var "n") = (N : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    valN_var _ _ _ _ _ (by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have ha : SExpr.evalF gidDefs F cc (SExpr.var "a") = ((ja : Nat) : ℂ) :=
     valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar])
   have hb : SExpr.evalF gidDefs F cc (SExpr.var "b") = ((jb : Nat) : ℂ) :=
@@ -1534,7 +1543,7 @@ theorem gidAdder_correct (F : Nat) (c : Ctx) (dim N : Nat)
   have hjaN : ja < 2^N := by rw [hpow c (valN_var _ _ _ _ _ hnc)] at hja; exact hja
   have hjbN : jb < 2^N := by
     rw [hpow (c.withVar "a" ((ja : Nat) : ℂ))
-        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc))] at hjb
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc))] at hjb
     exact hjb
   have henc : adder_input_F N (toN (SExpr.evalF gidDefs F cc (.var "a")))
                               (toN (SExpr.evalF gidDefs F cc (.var "b")))

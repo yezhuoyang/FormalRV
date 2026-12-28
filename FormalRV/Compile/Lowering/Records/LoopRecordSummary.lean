@@ -3,12 +3,13 @@ import FormalRV.Compile.Lowering.Records.RecordLedger
 /-!
 # Iteration-major versus site-grouped loop record order
 
-This module compares the order in which a loop executes, iterations before body sites (`executed`), with the
-site-first grouping of exported summaries (`grouped`). `transpose` and `lookup` prove the two orders are
-interchangeable for record lookup when distinct iterations cannot write the same source key (`SeparatedRows`);
-body sites may overwrite one another within an iteration, and optional and nested writes are arbitrary finite
-cell histories in newest-first order. `affine_same`, `disjoint_intervals`, `short_loop` and `short_lookup`
-discharge the separation condition in common cases.
+This module compares the order in which a loop executes, iterations before body sites (`executed`),
+with the site-first grouping of exported summaries (`grouped`). `transpose` and `lookup` prove the
+two orders are interchangeable for record lookup when distinct iterations cannot write the same
+source key (`SeparatedRows`); body sites may overwrite one another within an iteration, and optional
+and nested writes are arbitrary finite cell histories in newest-first order. `affine_same`,
+`disjoint_intervals`, `short_loop` and `short_lookup` discharge the separation condition in common
+cases.
 -/
 
 namespace FormalRV.Compile.LoopRecordSummary
@@ -76,7 +77,7 @@ theorem transpose_at (reg : CReg) (index chosen : Nat) (indices sites : List Nat
   intro s hs
   have column := latest_flatMap_select reg index chosen indices (fun i ↦ cell i s)
     (fun i hi different ↦ RecordLedger.absent _ _ _ (absent i hi different s hs))
-  simpa only [present, ite_true] using! column.symm
+  simpa only [present, ite_true] using column.symm
 
 theorem transpose (indices sites : List Nat) (cell : Nat → Nat → List Write)
     (separated : SeparatedRows indices sites cell) (reg : CReg) (index : Nat) :

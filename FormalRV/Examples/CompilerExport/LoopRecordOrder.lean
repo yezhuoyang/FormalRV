@@ -13,8 +13,6 @@ namespace FormalRV.CompilerExportTests.LoopRecordOrder
 open FormalRV.Compile FormalRV.QParamPPM
 open FormalRV.QParamQEC.Syntax (File Prog)
 open RecordLedger LoopRecordSummary
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def crossed (i site : Nat) : List Write :=
   [⟨.c, i + site, (i * 4 + site * 2, i * 4 + site * 2 + 2)⟩]

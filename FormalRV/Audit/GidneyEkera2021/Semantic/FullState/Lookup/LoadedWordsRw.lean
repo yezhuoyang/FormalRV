@@ -3,16 +3,15 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.CopyFoldedRow
 /-!
 # The words of `gLaRwAtLoaded` with a folded source
 
-This module defines the words of `gLaRwAtLoaded` reading a folded source: the exponent window is copied
-as before, window `k` of the folded source's virtual word is xor-ed into the zone, the lookup-add adds the
-addressed entry into the target, and both copies are undone (`lrX2` to `lrX4`, layout `LRLay`). The
-virtual window reads only the source register, which no other step touches (`vw_congr`, `lr_src`); the
-module proves `lr_addr`, `lr_A3` and `lr_final`, the folded-source counterparts of the loaded words'
-facts.
+This module defines the words of `gLaRwAtLoaded` reading a folded source: the exponent window is
+copied as before, window `k` of the folded source's virtual word is xor-ed into the zone, the
+lookup-add adds the addressed entry into the target, and both copies are undone (`lrX2` to `lrX4`,
+layout `LRLay`). The virtual window reads only the source register, which no other step touches
+(`vw_congr`, `lr_src`); the module proves `lr_addr`, `lr_A3` and `lr_final`, the folded-source
+counterparts of the loaded words' facts.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gLaRwAtLoaded` with a folded source: the words
 
@@ -48,7 +47,6 @@ theorem vw_congr {P G L R W k x y : Nat} (hP : 0 < P) (hG : 0 < G) (hGL : G ≤ 
 theorem vwWindow_lt {P G L R W k z : Nat} : vwWindowN P G L R W k z < 2 ^ W := by
   have h := digits_lt (L := 1) (n := W) (a := fun i ↦ if k * W + i < vwWidthN P G L then
     bitN z (vwPosN P G L R (k * W + i)) else 0) (fun i _ ↦ by
-      beta_reduce
       split_ifs
       · exact bitN_lt_two _ _
       · norm_num)
@@ -199,7 +197,7 @@ theorem lr_addr (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM) (z : Nat
   by_cases h1 : i < wE
   · rw [ite_eq_left h1, testBit_getRegN, decide_eq_true (show i < wE + wM by omega),
       decide_eq_true h1, Bool.true_and, Bool.true_and]
-    simp (disch := omega) only [lwX1, lwPreN, lwClrN, testBit_cwN_in, testBit_cwN_out,
+    simp (disch := omega) only [lwX1, lwPreN, lwClrN, testBit_cwN_in,
       testBit_xorRegN_out, testBit_setRegN_in, testBit_setRegN_out, Nat.zero_testBit,
       Bool.false_xor, Nat.add_sub_cancel_left]
   · rw [ite_eq_right h1]
@@ -261,7 +259,7 @@ theorem lr_A3 (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM) (z : Nat) 
   rcases lr_regions G q with h | h | h | h | h | h | h | h | h | h <;>
     simp (disch := omega) only [lrX2, lwX1, lwPreN, lwClrN, testBit_cwN_in, testBit_cwN_out,
       testBit_xorRegN_in, testBit_xorRegN_out, testBit_setRegN_in, testBit_setRegN_out,
-      Nat.zero_testBit, Nat.sub_self]
+      Nat.zero_testBit]
 
 /-- after the uncopies: the target holds `runwayLookupAdd`, the zone is clear again -/
 theorem lr_final (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM) (z : Nat) :
@@ -287,7 +285,7 @@ theorem lr_final (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM) (z : Na
   rcases lr_regions G q with h | h | h | h | h | h | h | h | h | h <;>
     simp (disch := omega) only [lwX1, lwPreN, lwClrN, laClrN, testBit_cwN_in,
       testBit_cwN_out, testBit_xorRegN_in, testBit_xorRegN_out, testBit_setRegN_in,
-      testBit_setRegN_out, Nat.zero_testBit, Nat.sub_self, Bool.false_xor, Bool.xor_self]
+      testBit_setRegN_out, Nat.zero_testBit, Bool.false_xor, Bool.xor_self]
 
 end GERunway
 

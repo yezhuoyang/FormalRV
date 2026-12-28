@@ -16,9 +16,6 @@ preparation's `nc` steps `cosetCom` (`coset_lower`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
@@ -50,7 +47,8 @@ theorem uncompute_lower (nL r ctl zB cB cb F : Nat) (h2 : 2 ≤ nL) :
       aenv dim venv 0 =
       some (comAsc (fun k ↦ revC (dim := dim) zB cB ctl (kcT aenv r) (nL - 2 - k) (cb + k))
         (nL - 2)) := by
-  rw [show F + 12 = (F + 11) + 1 by rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv _ env rfl _ rfl]
+  rw [show F + 12 = (F + 11) +
+    1 by rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv _ env rfl _ rfl]
   simp only [Circ.substE]
   rw [show F + 11 = (F + 10) + 1 by rfl, FormalRV.QParam.elab_forRange]
   simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, List.zip, List.zipWith,
@@ -63,9 +61,9 @@ theorem uncompute_lower (nL r ctl zB cB cb F : Nat) (h2 : 2 ≤ nL) :
   have e3 : zB + (nL - 2 - k) = zB + nL - 2 - k := by omega
   simp [↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom,
     FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
-  split_ifs with hb <;> simp [hb, revC, ctlTog, ctlTog2, kcT, e1, e2, e1', e3,
-    FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell, czCom, czUCom, elabAt,
-    Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval]
+  split_ifs with hb <;> simp [hb, revC, ctlTog, ctlTog2, kcT, e2, e1', e3,
+    FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell, czCom, czUCom,
+    Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval]
 
 /-- the simp set that lowers an elaborated gate node, its table reads kept as `tableOf` -/
 macro "tab_simp" : tactic => `(tactic| simp [↓FormalRV.Symbolic.NExpr.eval_idx, elabAt,
@@ -77,16 +75,22 @@ addition of `KC[r]`, its records from `cb` -/
 theorem ctrlAdd_lower (nL odd r ctl zB cB cb F : Nat) (h2 : 2 ≤ nL)
     (hodd : odd ≠ 0 ↔ (kcT aenv r).testBit 0 = true) :
     (elabAt jcGadgets aenv (F + 24) env
-        (.call "jcScCtrlAddConst" ([nL, odd, r, ctl, zB, cB, cb].map GExpr.lit) MapExpr.idM)).toBaseCom
+        (.call "jcScCtrlAddConst" ([nL, odd, r, ctl, zB, cB, cb].map GExpr.lit)
+        MapExpr.idM)).toBaseCom
       aenv dim venv 0 = some (ctrlAddCom (dim := dim) zB cB nL ctl (kcT aenv r) cb) := by
-  rw [show F + 24 = (F + 23) + 1 by rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv _ env rfl _ rfl]
+  rw [show F + 24 = (F + 23) +
+    1 by rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv _ env rfl _ rfl]
   simp only [Circ.substE]
   rw [show F + 23 = (F + 22) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
   · unfold initC
     by_cases hb : (kcT aenv r).testBit 0 = true
-    · simp [hodd.mpr hb, hb, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
-    · simp [show odd = 0 by by_contra h; exact hb (hodd.mp h), hb, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
+    · simp [hodd.mpr hb, hb, elabAt, Circ.instantiate,
+        Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval,
+        GPred.subst]
+    · simp [show odd = 0 by by_contra h; exact hb (hodd.mp
+        h), hb, elabAt, Circ.instantiate, Circ.toBaseCom,
+        FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
   rw [show F + 22 = (F + 21) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
   · rw [show F + 21 = (F + 20) + 1 by rfl, FormalRV.QParam.elab_forRange]
@@ -94,15 +98,18 @@ theorem ctrlAdd_lower (nL odd r ctl zB cB cb F : Nat) (h2 : 2 ≤ nL)
     rw [show nL - 1 - 1 = nL - 2 by omega]
     refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun k hk ↦ ?_)
     tab_simp
-    split_ifs with hb <;> simp [hb, fwdCell, ctlTog, kcT, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
+    split_ifs with hb <;> simp [hb, fwdCell, ctlTog, kcT,
+      Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval]
   rw [show F + 21 = (F + 20) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine toBaseCom_seq aenv venv 0 _ _ _ _ (by tab_simp) ?_
   rw [show F + 20 = (F + 19) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
   · unfold topTog
     by_cases hb : (kcT aenv r).testBit (nL - 1) = true
-    · simp [hb, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
-    · simp [hb, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
+    · simp [hb, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom,
+        FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
+    · simp [hb, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom,
+        FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
   rw [show F + 19 = (F + 18) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
   · rw [show F + 18 = (F + 17) + 1 by rfl, call_lits aenv env rfl _ [nL, r, ctl, zB, cB, cb]
@@ -113,8 +120,11 @@ theorem ctrlAdd_lower (nL odd r ctl zB cB cb F : Nat) (h2 : 2 ≤ nL)
   have e : cb + nL - 2 = cb + (nL - 2) := by omega
   by_cases hb : (kcT aenv r).testBit 0 = true
   · simp [hodd.mpr hb, hb, e, FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell, czCom,
-      czUCom, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
-  · simp [show odd = 0 by by_contra h; exact hb (hodd.mp h), hb, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
+      czUCom, elabAt, Circ.instantiate, Circ.toBaseCom,
+      FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
+  · simp [show odd = 0 by by_contra h; exact hb (hodd.mp
+      h), hb, elabAt, Circ.instantiate, Circ.toBaseCom,
+      FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
 
 /-- `jcScComparePhase(nL, r, xB, cB, cb)`: the comparator's phase with `KCbar[r]`, its records
 from `cb` -/
@@ -122,29 +132,35 @@ theorem cmp_lower (nL r xB cB cb F : Nat) (h2 : 2 ≤ nL) :
     (elabAt jcGadgets aenv (F + 16) env
         (.call "jcScComparePhase" ([nL, r, xB, cB, cb].map GExpr.lit) MapExpr.idM)).toBaseCom
       aenv dim venv 0 = some (cmpCom (dim := dim) xB cB nL (kcbT aenv r) cb) := by
-  rw [show F + 16 = (F + 15) + 1 by rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv _ env rfl _ rfl]
+  rw [show F + 16 = (F + 15) +
+    1 by rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv _ env rfl _ rfl]
   simp only [Circ.substE]
   rw [show F + 15 = (F + 14) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine toBaseCom_seq aenv venv 0 _ _ _ _ (by
     unfold cmpInitC
     by_cases hb : (kcbT aenv r).testBit 0 = true
-    · simp [hb, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
-    · simp [hb, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]) ?_
+    · simp [hb, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom,
+        FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
+    · simp [hb, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom,
+        FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]) ?_
   rw [show F + 14 = (F + 13) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
   · rw [show F + 13 = (F + 12) + 1 by rfl, FormalRV.QParam.elab_forRange]
     simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst]
     refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun k hk ↦ ?_)
     tab_simp
-    split_ifs with hb <;> simp [hb, fwdCell, constTog, kcbT, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
+    split_ifs with hb <;> simp [hb, fwdCell, constTog, kcbT,
+      Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval]
   rw [show F + 13 = (F + 12) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine toBaseCom_seq aenv venv 0 _ _ _ _ (by tab_simp) ?_
   rw [show F + 12 = (F + 11) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ (by
     unfold cmpInitC
     by_cases hb : (kcbT aenv r).testBit 0 = true
-    · simp [hb, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
-    · simp [hb, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst])
+    · simp [hb, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom,
+        FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
+    · simp [hb, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom,
+        FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst])
   rw [show F + 11 = (F + 10) + 1 by rfl, FormalRV.QParam.elab_forRange]
   simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst]
   refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun k hk ↦ ?_)
@@ -153,8 +169,10 @@ theorem cmp_lower (nL r xB cB cb F : Nat) (h2 : 2 ≤ nL) :
   have e1' : cB + nL - 1 - k - 1 = cB + nL - 2 - k := by omega
   have e3 : xB + (nL - 1 - k) = xB + nL - 1 - k := by omega
   tab_simp
-  split_ifs with hb <;> simp [hb, cmpRevC, constTog, kcbT, e1, e2, e1', e3,
-    FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell, czCom, czUCom, ↓FormalRV.Symbolic.NExpr.eval_idx, elabAt, Circ.instantiate, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, GPred.eval, GPred.subst]
+  split_ifs with hb <;> simp [hb, cmpRevC, constTog, kcbT, e2, e1', e3,
+    FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell, czCom, czUCom,
+    Circ.toBaseCom,
+    FormalRV.Symbolic.NExpr.eval]
 
 /-- **`jcCosetInit` lowers to the shared semiclassical preparation**: where the tables hold
 `KC[k] = 2^k·N` and `KCbar[k] = 2^nL − 2^k·N` below `nc`, the call
@@ -180,7 +198,7 @@ theorem coset_lower (nL nc N zB ctl cB cb F : Nat) (h2 : 2 ≤ nL)
     · exact ctrlAdd_lower aenv _ venv dim nL _ k ctl zB cB _ (F + 12) h2
         (by rw [hKC k hk, Nat.testBit_zero]; simp)
     · rfl
-    · simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst]
+    · simp [FormalRV.Symbolic.NExpr.eval]
   rw [show F + 36 = (F + 35) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine toBaseCom_seq aenv venv 0 _ _ _ _ (by tab_simp) ?_
   rw [show F + 35 = (F + 34) + 1 by rfl, FormalRV.QParam.elab_seq]
@@ -195,7 +213,7 @@ theorem coset_lower (nL nc N zB ctl cB cb F : Nat) (h2 : 2 ≤ nL)
     show 2 ^ nL - 2 ^ k * N = kcbT aenv k from (hKCb k hk).symm]
   · exact cmp_lower aenv _ venv dim nL k zB cB _ (F + 15) h2
   · rfl
-  · simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst]
+  · simp [FormalRV.Symbolic.NExpr.eval]
 
 end Lower
 

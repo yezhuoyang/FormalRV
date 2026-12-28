@@ -4,10 +4,10 @@ import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopRecursiveRecords
 /-!
 # Recursive record summaries of the program dispatcher
 
-Recursive record summaries accompany the checked program dispatcher. `summary` reads the summary off a
-lowering derivation, and `correct_context` and `correct` derive its history constructor by constructor from
-accepted lowering; sequences compose the actual predecessor stores. The same producer supplies replay,
-returned contexts and the final record execution, packaged as `certifies`.
+Recursive record summaries accompany the checked program dispatcher. `summary` reads the summary off
+a lowering derivation, and `correct_context` and `correct` derive its history constructor by
+constructor from accepted lowering; sequences compose the actual predecessor stores. The same
+producer supplies replay, returned contexts and the final record execution, packaged as `certifies`.
 -/
 
 namespace FormalRV.Compile.ScopedProgramRecords
@@ -70,7 +70,7 @@ theorem correct_context (d : Lowered cfg scope offset above depth gadgets decls 
         ib middle (leftReplay.nonempty nonempty) leftValid leftFloors (left.ready env ready fresh)
       refine ⟨after, ?_, rightValid, rightFloors, ?_⟩
       · simpa only [Lowered.tree, TargetContinuation.spine_attach, SourceComposition.expansion,
-          SourceExecution.expandBody] using! SparseReplay.Derivation.seq leftReplay rightReplay
+          SourceExecution.expandBody] using SparseReplay.Derivation.seq leftReplay rightReplay
       · intro final member
         obtain ⟨previous, present, second⟩ := rightHistory final member
         obtain ⟨initial, earlier, first⟩ := leftHistory previous present

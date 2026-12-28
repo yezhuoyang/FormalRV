@@ -26,7 +26,7 @@ open Finset
 theorem powModAux_eq (m : ℕ) : ∀ (fuel b e acc : ℕ), e < 2 ^ fuel → acc < m →
     powModAux fuel b e m acc = acc * b ^ e % m
   | 0, b, e, acc, he, hacc => by
-    have h0 : e = 0 := by simpa using! he
+    have h0 : e = 0 := by simpa using he
     subst h0
     simp [powModAux, Nat.mod_eq_of_lt hacc]
   | fuel + 1, b, e, acc, he, hacc => by
@@ -42,9 +42,10 @@ theorem powModAux_eq (m : ℕ) : ∀ (fuel b e acc : ℕ), e < 2 ^ fuel → acc 
       have hsq : acc * b ^ e % m = acc * b ^ (e % 2) * (b * b % m) ^ (e / 2) % m := by
         conv_lhs => rw [← Nat.mod_add_div e 2, pow_add, pow_mul, ← mul_assoc]
         rw [Nat.mul_mod, Nat.pow_mod (b ^ 2), ← Nat.mul_mod, pow_two]
-      rw [ite_eq_right (by simpa using! h0)]
+      rw [ite_eq_right (by simpa using h0)]
       rcases Nat.mod_two_eq_zero_or_one e with h | h
-      · rw [ite_eq_right (by simp [h]), powModAux_eq m fuel _ _ _ he2 hacc, hsq, h, pow_zero, mul_one]
+      · rw [ite_eq_right (by simp [h]), powModAux_eq m fuel _ _ _ he2 hacc, hsq, h, pow_zero,
+          mul_one]
       · rw [ite_eq_left (by simp [h]), powModAux_eq m fuel _ _ _ he2 (Nat.mod_lt _ hm), hsq, h,
           pow_one, Nat.mul_mod, Nat.mod_mod, ← Nat.mul_mod]
 
@@ -66,7 +67,7 @@ theorem modEq_prod_range {p : ℕ → ℕ} {n a b : ℕ}
     (hco : ∀ i < n, ∀ k < n, i ≠ k → Nat.Coprime (p i) (p k))
     (h : ∀ i < n, a ≡ b [MOD p i]) : a ≡ b [MOD ∏ i ∈ range n, p i] := by
   induction n with
-  | zero => simpa using! Nat.modEq_one
+  | zero => simpa using Nat.modEq_one
   | succ n ih =>
     rw [prod_range_succ]
     refine (Nat.modEq_and_modEq_iff_modEq_mul ?_).mp

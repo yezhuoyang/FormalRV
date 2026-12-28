@@ -5,8 +5,9 @@ import FormalRV.Compile.Execution.ExecutionObservation
 /-!
 # Branch weights and events under branch-dependent decoding
 
-This module shows that branch-dependent decoding preserves each physical branch weight (`trace`) and every
-event on the source-visible latest records (`events`), including joins with different active bindings.
+This module shows that branch-dependent decoding preserves each physical branch weight (`trace`) and
+every event on the source-visible latest records (`events`), including joins with different active
+bindings.
 -/
 
 namespace FormalRV.Compile.CursorReplayProbability

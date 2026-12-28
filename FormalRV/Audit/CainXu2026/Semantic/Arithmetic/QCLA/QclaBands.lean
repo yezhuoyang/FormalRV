@@ -4,10 +4,10 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Adders.Cuccaro
 # Cain–Xu band loops: parsed `qclaNotB`, `qclaInitP`, `qclaSumOut` and `qclaSumIn`
 
 This module binds the parsed band-loop blocks of `CainXu2026.prog` as `cxNotBReq`, `cxInitPReq`,
-`cxSumOutReq` and `cxSumInReq`, and proves the lookup pin `cx_bit_lookup` for the `bit` define. The rows
-themselves are not proved in this module; its section notes describe them: §4 the first loop row `qclaNotB`
-(a `for` at a symbolic trip count whose `m` trips flip the low `m` bits, read through `xorN`), and §5 the
-two-band loop lemma serving `qclaInitP`, `qclaSumOut` and `qclaSumIn`.
+`cxSumOutReq` and `cxSumInReq`, and proves the lookup pin `cx_bit_lookup` for the `bit` define. The
+rows themselves are not proved in this module; its section notes describe them: §4 the first loop
+row `qclaNotB` (a `for` at a symbolic trip count whose `m` trips flip the low `m` bits, read through
+`xorN`), and §5 the two-band loop lemma serving `qclaInitP`, `qclaSumOut` and `qclaSumIn`.
 -/
 
 set_option autoImplicit false
@@ -56,10 +56,10 @@ these rows go through §4's `specTriple_of_basis_relabel` directly, with §9e re
 
 /-! ### §4c The loop's basis fold — `m` trips flip the low `m` bits
 
-Stated at a general `m ≤ n`, exactly as `FormalRV.Examples.MeasAdder.vCas_fold_eq` is: the induction cannot
-run at `m = n` alone, and `m ≤ n` is load-bearing — trip `k` writes wire `qb + st*k`, which is a
-cell of the band only while `k < n`.  Past that the cell would write outside the band and the two
-sides would differ on a wire the band pins to `false`. -/
+Stated at a general `m ≤ n`, exactly as `FormalRV.Examples.MeasAdder.vCas_fold_eq` is: the induction
+cannot run at `m = n` alone, and `m ≤ n` is load-bearing — trip `k` writes wire `qb + st*k`, which
+is a cell of the band only while `k < n`.  Past that the cell would write outside the band and the
+two sides would differ on a wire the band pins to `false`. -/
 -- `nat_xor_eq` / `nat_land_eq`, the `Nat`-vs-notation spelling bridges used by every band row,
 --   are in `BasisRail` §9e.
 

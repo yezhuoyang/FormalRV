@@ -4,12 +4,12 @@ import FormalRV.Compile.Lowering.Walk.CompilerContext
 /-!
 # Compiler context with retained record families
 
-This module extends the joint compiler context with retained record families: `State` and `Invariant`, with
-`State.ofScalar` and `Invariant.ofScalar` embedding scalar contexts without changing their interpretation.
-Preparations preserve record families (`Invariant.prepare`); scalar writes and completed record families enter
-the same newest-first context (`Invariant.write`, `Invariant.writeFamily`). Selector acceptance
-(`Invariant.selector`, `conditionalFrame`) is evaluated in the parameter environment; symbolic selector
-generation remains separate.
+This module extends the joint compiler context with retained record families: `State` and
+`Invariant`, with `State.ofScalar` and `Invariant.ofScalar` embedding scalar contexts without
+changing their interpretation. Preparations preserve record families (`Invariant.prepare`); scalar
+writes and completed record families enter the same newest-first context (`Invariant.write`,
+`Invariant.writeFamily`). Selector acceptance (`Invariant.selector`, `conditionalFrame`) is
+evaluated in the parameter environment; symbolic selector generation remains separate.
 -/
 
 namespace FormalRV.Compile.FamilyCompilerContext
@@ -94,7 +94,7 @@ theorem Invariant.write (valid : Invariant env ctx base state cursor)
   have pushed := valid.records.push (entry := .scalar entry) (taken := fun _ _ ↦ taken) executes
   cases taken <;> simpa only [State.write, RecordFamilies.writes, SymbolicRecordLookup.writes,
     Bool.false_eq_true, ite_false, ite_true, RecordLedger.apply, List.foldr_cons, List.foldr_nil,
-    Cursor.write] using! pushed
+    Cursor.write] using pushed
 
 theorem Invariant.writeFamily (valid : Invariant env ctx base state cursor)
     (family : RecordFamilies.Family) (taken : RecordFamilies.Outcomes)

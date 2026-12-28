@@ -25,8 +25,6 @@ stage applies after `abReduce` and before `abUnreduce` alike.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
@@ -48,7 +46,8 @@ theorem one_rail1 (k : Nat) (hk : k < v "D" + 2) :
   have := h.exp_dlog
   have hn : v "dlogBase" + 3 * k + 1 ∉ Wl := fun hm ↦ hWl _ hm ⟨by omega, by omega⟩
   unfold oneLab
-  rw [ite_eq_right hn, ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩, ite_eq_left (by omega)]
+  rw [ite_eq_right hn, ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩,
+    ite_eq_left (by omega)]
   congr 1
   omega
 

@@ -5,9 +5,9 @@ import FormalRV.Compile.Code.EncodingIsometry
 # Exact symbolic Pauli rotations
 
 This module states the laws of exact symbolic rotations `rotOf θ A`, which use the existing signed
-exponential convention: `unitary`, `adjoint`, `trace`, `intertwines`, and `preserves` (a rotation by a
-Hermitian operator commuting with a stabilizer `S` keeps an `S`-fixed state fixed). The exponent is
-evaluated at execution; resources do not change the unitary or write source records.
+exponential convention: `unitary`, `adjoint`, `trace`, `intertwines`, and `preserves` (a rotation by
+a Hermitian operator commuting with a stabilizer `S` keeps an `S`-fixed state fixed). The exponent
+is evaluated at execution; resources do not change the unitary or write source records.
 -/
 
 namespace FormalRV.Compile.RotationPrimitive

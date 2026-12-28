@@ -5,8 +5,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Arithmetic of the oblivious-runway encoding
 
-This module holds the pure natural-number arithmetic the runway encoding uses: `mod_split` (a low part
-below `2^a` survives reduction modulo `2^(a+W)`), `sub_shift` and `testBit_lo_hi`.
+This module holds the pure natural-number arithmetic the runway encoding uses: `mod_split` (a low
+part below `2^a` survives reduction modulo `2^(a+W)`), `sub_shift` and `testBit_lo_hi`.
 -/
 
 set_option autoImplicit false

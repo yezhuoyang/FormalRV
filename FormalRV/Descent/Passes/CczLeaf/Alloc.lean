@@ -97,8 +97,10 @@ theorem cz_allocated (s : ACursor) (site m : Nat → GExpr) (u v : GExpr)
     (h01 : m 0 ≠ m 1) (h23 : m 2 ≠ m 3) (h45 : m 4 ≠ m 5) :
     AllocatedAs cfg s (czAfter cfg s m) ae dim env
       (QParamPPMAST.seqAll (czList site m u v)) (czCom cfg ae dim env s site m u v) :=
-  QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ (NamedQuarterAllocation.allocated cfg s ae dim env (site 0) _ _ h01 _)
-    (QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ (NamedQuarterAllocation.allocated cfg _ ae dim env (site 1) _ _ h23 _)
+  QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _
+    (NamedQuarterAllocation.allocated cfg s ae dim env (site 0) _ _ h01 _)
+    (QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _
+    (NamedQuarterAllocation.allocated cfg _ ae dim env (site 1) _ _ h23 _)
       (NamedQuarterAllocation.allocated cfg _ ae dim env (site 2) _ _ h45 _))
 
 /-- The cursors after each `CZ` block. -/
@@ -171,8 +173,8 @@ theorem ccz_allocated (hm : Function.Injective m) :
     (frame_allocated cfg (cczC cfg st m 6) ae dim env [⟨c, .z, .q⟩])
   have b1 := AllocatedAs.condM (m 0) _ (l6 0 (by omega))
     (cz_allocated cfg ae dim env (cczC cfg st m 6) (fun i ↦ site (3 + i))
-      (fun i ↦ m (6 + i)) b c (fun h ↦ by simpa using! hm h) (fun h ↦ by simpa using! hm h)
-      (fun h ↦ by simpa using! hm h))
+      (fun i ↦ m (6 + i)) b c (fun h ↦ by simpa using hm h) (fun h ↦ by simpa using hm h)
+      (fun h ↦ by simpa using hm h))
   have l1 : ∀ k, k < 6 → ((cczB1 cfg st m).cmap.find? (fun e ↦ e.1 == m k)).map Prod.snd =
       some (cczRec cfg st m k) := by
     intro k hk
@@ -181,8 +183,8 @@ theorem ccz_allocated (hm : Function.Injective m) :
         GenericRotationAllocation.afterPrep, cczC, afterMeas, cczRec, hne]
   have b2 := AllocatedAs.condM (m 1) _ (l1 1 (by omega))
     (cz_allocated cfg ae dim env (cczB1 cfg st m) (fun i ↦ site (6 + i))
-      (fun i ↦ m (12 + i)) a c (fun h ↦ by simpa using! hm h) (fun h ↦ by simpa using! hm h)
-      (fun h ↦ by simpa using! hm h))
+      (fun i ↦ m (12 + i)) a c (fun h ↦ by simpa using hm h) (fun h ↦ by simpa using hm h)
+      (fun h ↦ by simpa using hm h))
   have l2 : ∀ k, k < 6 → ((cczB2 cfg st m).cmap.find? (fun e ↦ e.1 == m k)).map Prod.snd =
       some (cczRec cfg st m k) := by
     intro k hk
@@ -192,8 +194,8 @@ theorem ccz_allocated (hm : Function.Injective m) :
         cczRec, hne]
   have b3 := AllocatedAs.condM (m 2) _ (l2 2 (by omega))
     (cz_allocated cfg ae dim env (cczB2 cfg st m) (fun i ↦ site (9 + i))
-      (fun i ↦ m (18 + i)) a b (fun h ↦ by simpa using! hm h) (fun h ↦ by simpa using! hm h)
-      (fun h ↦ by simpa using! hm h))
+      (fun i ↦ m (18 + i)) a b (fun h ↦ by simpa using hm h) (fun h ↦ by simpa using hm h)
+      (fun h ↦ by simpa using hm h))
   have l3 : ∀ k, k < 6 → ((cczAfter cfg st m).cmap.find? (fun e ↦ e.1 == m k)).map Prod.snd =
       some (cczRec cfg st m k) := by
     intro k hk

@@ -4,10 +4,11 @@ import FormalRV.Compile.Lowering.Walk.Effect.EffectRecordFamilies
 /-!
 # Loop-effect masks on recursive record imports
 
-Loop effects mask retained recursive imports without flattening ranges or optional histories. This module
-defines the summary mask `mask` and the filtered history `history`, proves that the filter commutes with
-iteration and shifting (`history_iterations`, `history_shift`), and proves `represented`, `reenter` and
-`mask_twice`: exact filtered histories justify the masked context at every output cursor.
+Loop effects mask retained recursive imports without flattening ranges or optional histories. This
+module defines the summary mask `mask` and the filtered history `history`, proves that the filter
+commutes with iteration and shifting (`history_iterations`, `history_shift`), and proves
+`represented`, `reenter` and `mask_twice`: exact filtered histories justify the masked context at
+every output cursor.
 -/
 
 namespace FormalRV.Compile.RecursiveRecordMask
@@ -55,7 +56,7 @@ theorem represented (valid : Represents env summary actual) :
       exact List.mem_filter.mpr ⟨allowed w present, kept⟩
   | leaf valid => exact .leaf (EffectRecordFamilies.represented valid)
   | seq left right ia ib =>
-      simpa only [mask, history, List.filter_append] using! Represents.seq ia ib
+      simpa only [mask, history, List.filter_append] using Represents.seq ia ib
   | range chunks steps ih =>
       rw [history_iterations]
       exact .range (fun i ↦ history effects (chunks i)) ih

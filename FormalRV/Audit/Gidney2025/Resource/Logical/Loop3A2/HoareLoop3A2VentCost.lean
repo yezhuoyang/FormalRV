@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Sy
 /-!
 # Third-loop A2 repair: the vent's symbolic price
 
-This module prices the vent extracted from the parsed A2 candidate: `literalVent` is the vent with literal
-arguments, `elab_literal` its elaboration and `vent_cost` its symbolic price. It is checked together with
-the exact candidate-lowering declarations; it does not install A2 or claim the whole third-step resource
-column.
+This module prices the vent extracted from the parsed A2 candidate: `literalVent` is the vent with
+literal arguments, `elab_literal` its elaboration and `vent_cost` its symbolic price. It is checked
+together with the exact candidate-lowering declarations; it does not install A2 or claim the whole
+third-step resource column.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2VentCost
 

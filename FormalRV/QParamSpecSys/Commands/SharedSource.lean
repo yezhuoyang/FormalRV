@@ -3,9 +3,10 @@ import FormalRV.QParamSys.FromSys
 /-!
 # Reflecting a parsed system source into bounded definitions
 
-This module defines the command `sys_def_shared`, which reflects a parsed source into bounded definitions
-without changing its tree. Chunks are ordinary transparent constants, not assumed contracts or proof
-axioms. Calls, guards, loop binders, instruction order and every operand stay unchanged.
+This module defines the command `sys_def_shared`, which reflects a parsed source into bounded
+definitions without changing its tree. Chunks are ordinary transparent constants, not assumed
+contracts or proof axioms. Calls, guards, loop binders, instruction order and every operand stay
+unchanged.
 -/
 namespace FormalRV.QParamSpecSys.SharedSource
 open Lean Elab Command Term FormalRV.System.SysProg FormalRV.QParamSys.Parser
@@ -130,8 +131,8 @@ elab_rules : command
             #[toExpr gadget.name, toExpr gadget.formals, toExpr gadget.span,
               part.1, toExpr gadget.totals])
         let gadgets := gadgets.foldr (fun gadget tail ↦
-          mkApp3 (mkConst ``List.cons [levelZero]) (mkConst ``SysGadget) gadget tail)
-          (mkApp (mkConst ``List.nil [levelZero]) (mkConst ``SysGadget))
+          mkApp3 (mkConst ``List.cons [Level.zero]) (mkConst ``SysGadget) gadget tail)
+          (mkApp (mkConst ``List.nil [Level.zero]) (mkConst ``SysGadget))
         pure (mkAppN (mkConst ``SysFile.mk)
           #[toExpr file.header, toExpr file.params, toExpr file.witness,
             gadgets, body.1, toExpr file.totals])).run' 0

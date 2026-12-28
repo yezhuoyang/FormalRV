@@ -3,11 +3,11 @@ import FormalRV.QParamSpecPPM.Certificates.FlushCertificate
 /-!
 # Exact rotation runs from single-rotation capsules
 
-This module assembles exact rotation runs from checked single-rotation capsules. A `Step` is one rotation
-with its clean pool, command and junk; `PreservesLater`, `cleanPool`, `commandFrom` and `junkFrom` describe
-a run, and `extend` and `compose` are the assembly results. The only cross-leaf obligations are local
-resource commutation and preservation of a later clean pool; no equation or approximation bound for the
-enclosing run is an input.
+This module assembles exact rotation runs from checked single-rotation capsules. A `Step` is one
+rotation with its clean pool, command and junk; `PreservesLater`, `cleanPool`, `commandFrom` and
+`junkFrom` describe a run, and `extend` and `compose` are the assembly results. The only cross-leaf
+obligations are local resource commutation and preservation of a later clean pool; no equation or
+approximation bound for the enclosing run is an input.
 -/
 
 set_option autoImplicit false
@@ -55,7 +55,7 @@ theorem extend (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
   induction steps with
   | nil =>
     intro prior Cp J hp _ _
-    simpa [commandFrom, junkFrom] using! hp
+    simpa [commandFrom, junkFrom] using hp
   | cons a tail ih =>
     intro prior Cp J hp hc hw
     have hpa := (List.pairwise_cons.mp hpairs).1
@@ -78,7 +78,7 @@ theorem extend (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
       (fun s hs ↦ hcomm s (by simp [hs])) hpt
       (prior ++ [a.rotation]) (Com.useq Cp a.command) (a.junk ∘ J) hnew hcnew hwnew
     simpa only [List.map_cons, List.append_assoc, List.singleton_append,
-      commandFrom, junkFrom, List.foldl_cons] using! hrest
+      commandFrom, junkFrom, List.foldl_cons] using hrest
 
 /-- A run's error is exactly zero because each physical leaf is checked at zero and its
 resources stay separate from later leaves. The whole-run channel is a conclusion. -/

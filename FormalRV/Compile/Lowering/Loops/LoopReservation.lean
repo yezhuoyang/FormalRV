@@ -4,13 +4,13 @@ import FormalRV.Compile.Lowering.Resources.ResourcePitch
 /-!
 # Native loop reservation for single-trip slots
 
-This module defines the shared native loop reservation `reserved`, which admits an unconditional slot only
-after `atMostOne` checks that the actual natural trip count (`actual`) is at most one (`singleton`); a
-guard-looking binder is a hint, not evidence. `atMostOne_sound`, `singleton_bound`, `covers`, `iteration_room`
-and `later_allocation_separated` prove that the reserved extent covers every iteration and keeps later
-allocations separate; the same admitted extent is consumed by totals, R2 allocation and SSA probing.
-`old_name_only_collision`, `three_trips_preserved` and `zero_modulus_not_boolean` are concrete checks of the
-rule.
+This module defines the shared native loop reservation `reserved`, which admits an unconditional
+slot only after `atMostOne` checks that the actual natural trip count (`actual`) is at most one
+(`singleton`); a guard-looking binder is a hint, not evidence. `atMostOne_sound`, `singleton_bound`,
+`covers`, `iteration_room` and `later_allocation_separated` prove that the reserved extent covers
+every iteration and keeps later allocations separate; the same admitted extent is consumed by
+totals, R2 allocation and SSA probing. `old_name_only_collision`, `three_trips_preserved` and
+`zero_modulus_not_boolean` are concrete checks of the rule.
 -/
 
 namespace FormalRV.Compile.LoopReservation
@@ -27,21 +27,21 @@ def atMostOne : IdxExpr → Bool
 theorem atMostOne_sound (accepted : atMostOne e = true)
     (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) : e.eval env arrays ≤ 1 := by
   induction e with
-  | lit n => simpa [atMostOne, nexpr_eval] using! accepted
+  | lit n => simpa [atMostOne, nexpr_eval] using accepted
   | sub a b ih _ =>
       exact (Nat.sub_le _ _).trans (ih accepted)
   | mul a b ih jh =>
       have both : atMostOne a = true ∧ atMostOne b = true := by
-        simpa [atMostOne] using! accepted
-      simpa [nexpr_eval] using! Nat.mul_le_mul (ih both.1) (jh both.2)
+        simpa [atMostOne] using accepted
+      simpa [nexpr_eval] using Nat.mul_le_mul (ih both.1) (jh both.2)
   | mod a b ia ib =>
       cases b with
       | lit n =>
-        have h : n = 1 ∨ n = 2 := by simpa [atMostOne] using! accepted
+        have h : n = 1 ∨ n = 2 := by simpa [atMostOne] using accepted
         rcases h with rfl | rfl
         · exact Nat.le_of_lt (Nat.mod_lt _ (by decide : 0 < 1))
         · have h := Nat.mod_lt (a.eval env arrays) (by decide : 0 < 2)
-          simpa only [nexpr_eval] using! (show a.eval env arrays % 2 ≤ 1 by omega)
+          simpa only [nexpr_eval] using (show a.eval env arrays % 2 ≤ 1 by omega)
       | _ => simp [atMostOne] at accepted
   | _ => simp [atMostOne] at accepted
 
@@ -61,7 +61,7 @@ theorem singleton_bound (accepted : singleton hint lo hi = true)
     hi.eval env arrays - lo.eval env arrays ≤ 1 := by
   rw [← actual_eval]
   have h : hint = true ∧ atMostOne (actual lo hi) = true := by
-    simpa only [singleton, Bool.and_eq_true] using! accepted
+    simpa only [singleton, Bool.and_eq_true] using accepted
   exact atMostOne_sound h.2 env arrays
 
 /-- Every actual iteration fits the reserved iteration count, independently of the name hint. -/

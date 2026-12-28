@@ -4,12 +4,12 @@ import FormalRV.Examples.DJ.GadgetSpec.KickbackAndReadOff
 # Deutsch–Jozsa spec: the semantic, ancilla and moves rows
 
 This part proves `dj_S_holds` at abstract width, secret and record base, without writing a `2ⁿ`-term
-sum: `prodAsc` is the left-fold operator product, `hband_sandwich` turns the H-sandwiched `Z`-product
-into the `X`-product, `oracle_eq_zprod` collapses the oracle on the `|−⟩` eigenspace,
+sum: `prodAsc` is the left-fold operator product, `hband_sandwich` turns the H-sandwiched
+`Z`-product into the `X`-product, `oracle_eq_zprod` collapses the oracle on the `|−⟩` eigenspace,
 `xprod_minusAt` and `recBand_minusAt` write the secret onto the input and record bands, and
 `djProg_lower_eq` with `dj_channel` gives the lowering and channel of the whole program. From that
-channel `dj_A_holds` and `dj_N_moves_holds` follow, and `djObligations_of_R_depth` bundles every field
-but the depth line.
+channel `dj_A_holds` and `dj_N_moves_holds` follow, and `djObligations_of_R_depth` bundles every
+field but the depth line.
 -/
 
 open FormalRV.QParamSpec
@@ -300,7 +300,9 @@ theorem recBandAssign_rec (f : Nat → Bool) (rec : Nat) : ∀ n, n ≤ rec → 
 theorem recBand_minusAt (dim c rec : Nat) : ∀ n, n ≤ rec →
     (∀ i, i < n → i < dim ∧ rec + i < dim ∧ i ≠ rec + i ∧ i ≠ c ∧ rec + i ≠ c) →
     ∀ f : Nat → Bool, (∀ i, i < n → f (rec + i) = false) →
-      c_eval ((List.range n).foldl (fun acc k => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rec + k))) Com.cskip)
+      c_eval ((List.range n).foldl
+      (fun acc k => Com.useq acc
+      (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rec + k))) Com.cskip)
           (minusAt dim c f * (minusAt dim c f)ᴴ)
         = minusAt dim c (recBandAssign f rec n)
             * (minusAt dim c (recBandAssign f rec n))ᴴ := by
@@ -322,7 +324,8 @@ theorem recBand_minusAt (dim c rec : Nat) : ∀ n, n ≤ rec →
         rw [recBandAssign_unchanged f rec k (by omega) (rec + k) (by omega)
               (fun i hi => by omega)]
         exact hclear k (by omega)
-      rw [FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC, recCell_minusAt dim k (rec + k) c hkd hrkd hkr hkc hrkc _ hslot]
+      rw [FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC,
+        recCell_minusAt dim k (rec + k) c hkd hrkd hkr hkc hrkc _ hslot]
       rfl
 
 /-! ## §6. The syntactic bridge: what the elaborated program lowers to -/
@@ -351,8 +354,8 @@ theorem c_eval_foldl_conj {dim : Nat} (cell : Nat → BaseCom dim) (mat : Nat �
 
 `djGenv` was never a real dependency of this proof — an `H` band contains no calls, so nothing
 here can look a gadget up.  It was hardcoded only because this file had one environment.
-`FormalRV/Examples/DJ/DJ.prog` parses to a different `GadgetEnv`, and without this generalisation the
-corpus row would have had to copy the proof (`one-canonical-proof-path-no-second-rail`). -/
+`FormalRV/Examples/DJ/DJ.prog` parses to a different `GadgetEnv`, and without this generalisation
+the corpus row would have had to copy the proof (`one-canonical-proof-path-no-second-rail`). -/
 theorem hBand_lower_gen {dim : Nat} (genv : GadgetEnv) (env : VarEnv) (g : Nat) (nE : GExpr)
     (off : Nat) :
     (elabAt genv [] (g + 2) env
@@ -401,18 +404,18 @@ theorem djOracle_lower_eq {dim : Nat} (env : VarEnv) (f : Nat) (nE aE : GExpr) (
     · rw [show (GPred.testBit (GExpr.lit (aE.eval env [])) (GExpr.var "i")).eval
             (("i", (GExpr.lit 0).eval env [] + k) :: env) [] = false from by
         show Nat.testBit (aE.eval env []) (0 + k) = false
-        simpa using! hb]
+        simpa using hb]
       rw [ite_eq_right (by simp), ite_eq_right hb, FormalRV.QParam.elab_skip]
       rfl) _
 
 /-- The readout band, over an **arbitrary** gadget environment and an arbitrary record-base
 expression.
 
-`FormalRV/Examples/DJ/DJ.prog` needs both generalisations.  Its header is `program dj[q: n + 1, c: n]`
-where this file's is `program[q: rec + n, c: n]`, and the parser bakes the record base into the
-parsed term — so the corpus program measures into `(n + 1) + i` where this one measures into
-`(rec + n) + i`.  See `CorpusDJ` §2: the two bodies are character-identical and the two parses are
-still not the same term.
+`FormalRV/Examples/DJ/DJ.prog` needs both generalisations.  Its header is
+`program dj[q: n + 1, c: n]` where this file's is `program[q: rec + n, c: n]`, and the parser bakes
+the record base into the parsed term — so the corpus program measures into `(n + 1) + i` where this
+one measures into `(rec + n) + i`.  See `CorpusDJ` §2: the two bodies are character-identical and
+the two parses are still not the same term.
 
 `hrb` is what the original's closing `rfl` was silently using: the base expression must not
 mention the loop binder.  At `rec + n` and at `n + 1` alike it holds, but it is a real side
@@ -423,10 +426,13 @@ theorem recordBand_lower_gen {dim : Nat} (genv : GadgetEnv) (env : VarEnv) (g : 
         (Circ.forRange "i" (.lit 0) (.var "n")
           (Circ.mzInto (.var "i") (rb.add (.var "i"))))).toBaseCom [] dim env 0
       = some ((List.range (djN env)).foldl
-          (fun acc k => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rb.eval env [] + k))) Com.cskip) := by
+          (fun acc k => Com.useq acc
+          (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rb.eval env [] + k)))
+          Com.cskip) := by
   rw [FormalRV.QParam.elab_forRange]
   rw [lower_unrollAsc_eq (cell := fun k =>
-        FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim (0 + (0 + k)) (rb.eval env [] + (0 + k))) (fun k => by
+        FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim (0 + (0 + k))
+          (rb.eval env [] + (0 + k))) (fun k => by
     rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
       FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
     have hb : (rb.add (GExpr.var "i")).eval
@@ -451,14 +457,17 @@ theorem recordBand_lower_eq {dim : Nat} (env : VarEnv) (g : Nat) :
           (Circ.mzInto (.var "i")
             (((GExpr.var "rec").add (.var "n")).add (.var "i"))))).toBaseCom [] dim env 0
       = some ((List.range (djN env)).foldl
-          (fun acc k => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (djRecBase env + k))) Com.cskip) := by
+          (fun acc k => Com.useq acc
+          (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (djRecBase env + k)))
+          Com.cskip) := by
   rw [FormalRV.QParam.elab_forRange]
   rw [lower_unrollAsc_eq (cell := fun k =>
         -- the qubit index carries the offset, the record index does not — that asymmetry is the
         -- lowering's, and writing `0 + …` on the record here would simply not be the emitted term.
-        FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim (0 + (0 + k)) (djRecBase env + (0 + k))) (fun k => by
-    rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif,
-      FormalRV.QParam.elab_X]
+        FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim (0 + (0 + k))
+          (djRecBase env + (0 + k))) (fun k => by
+    rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
+      FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
     rfl) _]
   simp only [Nat.zero_add]
   rfl
@@ -504,8 +513,9 @@ theorem djProg_lower_eq {dim : Nat} (env : VarEnv) :
                   ((List.range (djN env)).foldl
                     (fun acc k => Com.useq acc (Com.embedU (BaseUCom.H k))) Com.cskip)
                   ((List.range (djN env)).foldl
-                    (fun acc k => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (djRecBase env + k)))
-                    Com.cskip)))))) := by
+                    (fun acc k => Com.useq acc
+                    (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k
+                    (djRecBase env + k))) Com.cskip)))))) := by
   show ((elabAt djGenv [] 64 env
       (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
         ⨾ Circ.X (.var "n") ⨾ Circ.H (.var "n")
@@ -600,8 +610,8 @@ def djFinal (env : VarEnv) : Nat → Bool :=
 rewrite: `djProg_lower_eq` turns `hC` into the explicit six-component `Com`, and every step after
 that is about that `Com` alone.  Stated here over the lowered form directly, so a program that
 lowers to the same shape at a different record base gets the same theorem —
-`FormalRV/Examples/DJ/DJ.prog` is exactly that program, with base `n + 1` where this file has `rec + n`
-(`CorpusDJ` §2).
+`FormalRV/Examples/DJ/DJ.prog` is exactly that program, with base `n + 1` where this file has
+`rec + n` (`CorpusDJ` §2).
 
 The hypotheses are the numeric content of `dj_W`, nothing more: the band is non-empty, the target
 wire fits, the record band sits strictly above the data band, and it fits.  `djN env < rb` must be
@@ -624,7 +634,9 @@ theorem dj_channel_lowered (dim : Nat) (env : VarEnv) (rb : Nat)
                 ((List.range (djN env)).foldl
                   (fun acc k => Com.useq acc (Com.embedU (BaseUCom.H k))) Com.cskip)
                 ((List.range (djN env)).foldl
-                  (fun acc k => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rb + k))) Com.cskip))))))
+                  (fun acc k => Com.useq acc
+                  (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rb + k)))
+                  Com.cskip))))))
       (pureOf dim (fun _ => false))
       = minusAt dim (djN env)
           (recBandAssign (bandAssign (djA env) (fun _ => false) (djN env)) rb (djN env))
@@ -761,9 +773,10 @@ theorem dj_S_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (C : BaseCom d
 
 /-! ### §12.7 `A_holds`, `N_moves_holds`, and the bundle — eight of nine
 
-Both fall out of `§12.6`'s channel: `A` is three projector facts about `minusAt dim n (djFinal env)`,
-and `N_moves` is `S_holds` instantiated at the two demo environments plus the `CB ≠ CC` conjunct
-(which `S` does not imply, and which is what makes `N` a guard rather than a corollary).
+Both fall out of `§12.6`'s channel: `A` is three projector facts about
+`minusAt dim n (djFinal env)`, and `N_moves` is `S_holds` instantiated at the two demo environments
+plus the `CB ≠ CC` conjunct (which `S` does not imply, and which is what makes `N` a guard rather
+than a corollary).
 -/
 
 /-- A `Z`-basis projector on the `|−⟩` wire keeps half the amplitude — it is not the identity. -/
@@ -838,7 +851,7 @@ theorem dj_N_moves_holds : dj_N_moves := by
     ⇒ `djSpec (djObligations_of_R_depth h)` is a `GadgetSpec` for Deutsch–Jozsa under exactly that
     one assumption, so every §8 payoff theorem (`djSpec_S_on_the_circuit`, `djSpec_R_at_every_env`,
     `dj_decides_constancy`) now says something about the circuit and not only about a hypothesis. -/
-def djObligations_of_R_depth (h : dj_R_depth) : DJObligations where
+theorem djObligations_of_R_depth (h : dj_R_depth) : DJObligations where
   lowers          := dj_lowers_holds
   loopsLive       := dj_loopsLive_holds
   loopsLiveSource := dj_loopsLiveSource_holds
@@ -850,9 +863,9 @@ def djObligations_of_R_depth (h : dj_R_depth) : DJObligations where
   N_refuted       := dj_N_refuted_holds
 
 /-- **The payoff, now about the circuit.**  Under `dj_R_depth` alone: at every `W`-admitted
-    parameter point the elaboration of `FormalRV.QParamSpec.Programs.dj` lowers, does at least one operation,
-    and its record band reads all-zero with probability `1` iff `f_a` is constant — with one oracle
-    query.  ∀ `dim`, ∀ `n`, ∀ `a`, ∀ `rec`. -/
+    parameter point the elaboration of `FormalRV.QParamSpec.Programs.dj` lowers, does at least one
+    operation, and its record band reads all-zero with probability `1` iff `f_a` is constant — with
+    one oracle query.  ∀ `dim`, ∀ `n`, ∀ `a`, ∀ `rec`. -/
 theorem dj_decides_constancy_of_R_depth (h : dj_R_depth) (dim : Nat) (env : VarEnv)
     (hw : dj_W dim env) :
     ∃ C : BaseCom dim,

@@ -19,7 +19,6 @@ tables, `halfPair_close`) and the clearing of the address register.
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Clean
 
@@ -73,7 +72,8 @@ theorem gLoop4Step_tail (L : Lay) (hL : L.Ok) (K : Know) (cb : Nat) (envb : VarE
           (cb + 2 * (2 ^ L.w4 - L.w4) + 3 * L.f)) (by lay_tac) (by lay_tac) (by lay_tac)
           (by lay_tac))) ?_
     case hlk =>
-      exact zeroOn_mono (zeroOn_coarse (R' := fun w ↦ decide (cb + 2 ^ L.w4 - L.w4 + 3 * L.f + 1 ≤ w ∧
+      exact zeroOn_mono (zeroOn_coarse
+        (R' := fun w ↦ decide (cb + 2 ^ L.w4 - L.w4 + 3 * L.f + 1 ≤ w ∧
         w < cb + (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) -
         L.w4))) (zeroOn_mono hK (by lay_tac)) (by lay_tac)) (by lay_tac)
     refine CleanJ.seq (CleanJ.embed (CleanJ.weaken (compare_clean _ _ (L.f + 1)
@@ -130,11 +130,16 @@ theorem gLoop4Step_clean (L : Lay) (hL : L.Ok) (env : VarEnv) (cb : Nat)
     (e₁ e₂ e₃ e₄ e₅ e₆ e₇ e₈ e₉ e₁₀ : GExpr) (he₁ : e₁.eval env ae = L.w4)
     (he₂ : e₂.eval env ae = L.f) (he₅ : e₅.eval env ae = L.accBase)
     (he₆ : e₆.eval env ae = L.addrBase) (he₇ : e₇.eval env ae = L.ppBase)
-    (he₁₀ : e₁₀.eval env ae = cb) (hcb : L.top ≤ cb) (hcbe : cb + (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4) ≤ L.recBase) (K : Know)
-    (hK : ZeroOn K (L.W cb (cb + (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4)))) :
+    (he₁₀ : e₁₀.eval env ae = cb) (hcb : L.top ≤ cb)
+    (hcbe : cb + (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4) ≤
+    L.recBase) (K : Know)
+    (hK : ZeroOn K (L.W cb (cb +
+    (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4)))) :
     CleanJ abSourceGadgets ae dim env 0 K
       (.call "gLoop4Step" [e₁, e₂, e₃, e₄, e₅, e₆, e₇, e₈, e₉, e₁₀] MapExpr.idM)
-      (K.coarse L.top L.Z (L.R cb (cb + (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4)))) := by
+      (K.coarse L.top L.Z (L.R cb
+      (cb + (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) -
+      L.w4)))) := by
   have hZ : ZeroOn K L.Z := fun w hw ↦ hK w (by simp [Lay.W, hw])
   have hL' := hL
   obtain ⟨hcl, hclD, hf', hell, hdlog, hacc', hres, hhelp, haddr, hpp', hrec, hw1, hw3, hw4', ha1,
@@ -165,7 +170,9 @@ theorem gLoop4Step_clean (L : Lay) (hL : L.Ok) (env : VarEnv) (cb : Nat)
       (Know.coarse_step (R₂ := L.R cb (cb + (2 ^ L.w4 - L.w4 - 1))) (by lay_tac) (by lay_tac)
         (by lay_tac) (by lay_tac))) ?_
   case hlk =>
-    exact zeroOn_mono (zeroOn_coarse (R' := fun w ↦ decide (cb ≤ w ∧ w < cb + (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4)))
+    exact zeroOn_mono (zeroOn_coarse
+      (R' := fun w ↦ decide (cb ≤ w ∧ w <
+      cb + (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4)))
       (zeroOn_mono hK (by lay_tac)) (by lay_tac)) (by lay_tac)
   -- the modular addition, the measurements of the data lanes
   refine CleanJ.seq (CleanJ.embed (CleanJ.weaken (modAddSub_clean _ _ L.f
@@ -177,7 +184,8 @@ theorem gLoop4Step_clean (L : Lay) (hL : L.Ok) (env : VarEnv) (cb : Nat)
         (by ev_simp [he₅]; lay_tac)))) ?_
   case hms =>
     exact zeroOn_mono (zeroOn_coarse (R' := fun w ↦ decide (cb + 2 ^ L.w4 - L.w4 - 1 ≤ w ∧
-      w < cb + (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4))) (zeroOn_mono hK (by lay_tac)) (by lay_tac)) (by ev_simp [he₅]; lay_tac)
+      w < cb + (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4)))
+      (zeroOn_mono hK (by lay_tac)) (by lay_tac)) (by ev_simp [he₅]; lay_tac)
   refine CleanJ.seq (CleanJ.weaken (mxDescending_clean _ 0 (L.f + 1) L.accBase
       (cb + 2 ^ L.w4 - L.w4 - 1 + L.f) _ _ _ _ (by ev_simp [he₂]) (by ev_simp [he₅]) (by ev_simp)
       (by ev_simp [he₁, he₂, he₁₀]) _) (Know.Le.refl _)
@@ -200,7 +208,8 @@ theorem gLoop4Step_clean (L : Lay) (hL : L.Ok) (env : VarEnv) (cb : Nat)
         (by ev_simp [he₅]; lay_tac) (by ev_simp [he₅]; lay_tac)))) ?_
   case hca =>
     exact zeroOn_mono (zeroOn_coarse (R' := fun w ↦ decide (cb + 2 ^ L.w4 - L.w4 + 2 * L.f ≤ w ∧
-      w < cb + (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4))) (zeroOn_mono hK (by lay_tac)) (by lay_tac)) (by ev_simp [he₅]; lay_tac)
+      w < cb + (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4)))
+      (zeroOn_mono hK (by lay_tac)) (by lay_tac)) (by ev_simp [he₅]; lay_tac)
   -- the control lane measured in the `X` basis into the wrap record and reset
   refine CleanJ.seq (CleanJ.weaken (CleanJ.H_forget
       (K := K.coarse L.top L.Z (L.R cb (cb + 2 ^ L.w4 - L.w4 + 3 * L.f)))
@@ -227,10 +236,15 @@ theorem gLoop4_clean (L : Lay) (hL : L.Ok) (env : VarEnv) (cb : Nat)
     (he₂ : e₂.eval env ae = L.W4) (he₃ : e₃.eval env ae = L.f)
     (he₆ : e₆.eval env ae = L.accBase) (he₇ : e₇.eval env ae = L.addrBase)
     (he₈ : e₈.eval env ae = L.ppBase) (he₁₀ : e₁₀.eval env ae = cb) (hcb : L.top ≤ cb)
-    (hcbe : cb + L.W4 * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4) ≤ L.recBase) (K : Know) (hK : ZeroOn K (L.W cb (cb + L.W4 * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4)))) :
+    (hcbe : cb + L.W4 * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) -
+    L.w4) ≤ L.recBase) (K : Know)
+    (hK : ZeroOn K (L.W cb (cb + L.W4 *
+    (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4)))) :
     CleanJ abSourceGadgets ae dim env 0 K
       (.call "gLoop4" [e₁, e₂, e₃, e₄, e₅, e₆, e₇, e₈, e₉, e₁₀] MapExpr.idM)
-      (K.coarse L.top L.Z (L.R cb (cb + L.W4 * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4)))) := by
+      (K.coarse L.top L.Z (L.R cb
+      (cb + L.W4 * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) -
+      L.w4)))) := by
   have hZ : ZeroOn K L.Z := fun w hw ↦ hK w (by simp [Lay.W, hw])
   have hL' := hL
   obtain ⟨hcl, hclD, hf', hell, hdlog, hacc', hres, hhelp, haddr, hpp', hrec, hw1, hw3, hw4', ha1,
@@ -239,18 +253,30 @@ theorem gLoop4_clean (L : Lay) (hL : L.Ok) (env : VarEnv) (cb : Nat)
   unfold_gadget
   refine CleanJ.weaken (K := K.coarse L.top L.Z (L.R cb cb)) ?_ (Know.coarse_le_self hZ)
     (Know.Le.refl _)
-  refine CleanJ.forRange_le (fun j ↦ K.coarse L.top L.Z (L.R cb (cb + j * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4))))
-    (fun j hj ↦ ?_) (Know.coarse_mono (by lay_tac)) ?_
+  refine CleanJ.forRange_le
+    (fun j ↦ K.coarse L.top L.Z
+    (L.R cb (cb + j * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) -
+    L.w4)))) (fun j hj ↦ ?_) (Know.coarse_mono (by lay_tac)) ?_
   · ev_simp [he₂] at hj
-    have hZ1 : (j + 1) * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4) = j * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4) + (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4) := Nat.succ_mul _ _
-    have hZ2 : (j + 1) * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4) ≤ L.W4 * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4) := Nat.mul_le_mul_right _ (by omega)
-    refine CleanJ.weaken (gLoop4Step_clean L hL' _ (cb + j * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4)) _ _ _ _ _ _ _ _ _ _
-      (by ev_simp [he₁]) (by ev_simp [he₃]) (by ev_simp [he₆]) (by ev_simp [he₇])
+    have hZ1 : (j + 1) * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) -
+    L.w4) = j * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4) +
+    (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4) :=
+    Nat.succ_mul _ _
+    have hZ2 : (j + 1) * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) -
+      L.w4) ≤ L.W4 * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) -
+      L.w4) := Nat.mul_le_mul_right _ (by omega)
+    refine CleanJ.weaken (gLoop4Step_clean L hL' _
+      (cb + j * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4)) _
+      _ _ _ _ _ _ _ _ _ (by ev_simp [he₁]) (by ev_simp [he₃]) (by ev_simp [he₆]) (by ev_simp [he₇])
       (by ev_simp [he₈]) (by ev_simp [he₁, he₃, he₁₀, Nat.zero_add]) (by omega) (by omega) _
       ?hstep) (Know.Le.refl _) ((Know.coarse_mono (by lay_tac)).trans (Know.coarse_twice K))
     case hstep =>
-      exact zeroOn_mono (zeroOn_coarse (R' := fun w ↦ decide (cb + j * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4) ≤ w ∧
-        w < cb + j * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4) + (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4))) (zeroOn_mono hK (by lay_tac)) (by lay_tac)) (by lay_tac)
+      exact zeroOn_mono (zeroOn_coarse
+        (R' := fun w ↦ decide (cb + j *
+        (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4) ≤ w ∧
+        w < cb + j * (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) -
+        L.w4) + (2 * (2 ^ L.w4 - L.w4) + 5 * L.f + 2 ^ (L.w4 / 2) + 2 ^ (L.w4 - L.w4 / 2) - L.w4)))
+        (zeroOn_mono hK (by lay_tac)) (by lay_tac)) (by lay_tac)
   · ev_simp [he₂]
     exact Know.Le.refl _
 

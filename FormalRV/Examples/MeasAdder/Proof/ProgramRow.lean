@@ -205,7 +205,6 @@ theorem maG0_high (N av bv w : Nat) (hw : 3*N ≤ w) : maG0 N av bv w = false :=
 
 /-! ### The row -/
 
-set_option maxHeartbeats 4000000 in
 theorem measAdder_correct (F : Nat) (c : Ctx) (dim J : Nat)
     (hNc : c.lookupVar "n" = ((J+2 : Nat) : ℂ)) (hdim : 4*(J+2) ≤ dim) :
     specTriple maMeasAdderReq maDefs F c dim
@@ -217,7 +216,7 @@ theorem measAdder_correct (F : Nat) (c : Ctx) (dim J : Nat)
   intro av hav bv hbv
   set cc := (c.withVar "a" ((av : Nat) : ℂ)).withVar "b" ((bv : Nat) : ℂ) with hcc
   have hln : cc.lookupVar "n" = ((J+2 : Nat) : ℂ) := by
-    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hNc
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc
   have hla : cc.lookupVar "a" = ((av : Nat) : ℂ) := by rw [hcc]; rfl
   have hlb : cc.lookupVar "b" = ((bv : Nat) : ℂ) := by rw [hcc]; rfl
   have hvn : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "n") = ((J+2 : Nat) : ℂ) :=
@@ -246,7 +245,7 @@ theorem measAdder_correct (F : Nat) (c : Ctx) (dim J : Nat)
     have hp : SExpr.evalF maDefs F (c.withVar "a" ((av : Nat) : ℂ))
         (SExpr.pow (.lit 2) (.var "n")) = ((2^(J+2) : Nat) : ℂ) :=
       valN_pow _ _ _ _ _ 2 (J+2) (evalF_lit_any _ _ _ _)
-        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hNc))
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc))
     rwa [valN_toN hp] at hbv
   have hw0 := maBand_wires F cc (J+2) 0 (by omega) (by omega) (hW F)
   have hw1 := maBand_wires F cc (J+2) 1 (by omega) (by omega) (hW F)

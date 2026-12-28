@@ -207,7 +207,8 @@ theorem denote_congr : ∀ (c : Circ), c.arrSyms = [] →
       simp only [Circ.arrSyms, List.append_eq_nil_iff] at h
       show (List.range (n.eval env x)).foldl
           (fun acc k => if q.eval ((v, k) :: env) x then
-              (if acc.2 (c.eval ((v, k) :: env) x) then Circ.denote ((v, k) :: env) x b acc else acc)
+              (if acc.2 (c.eval ((v, k) :: env) x) then Circ.denote ((v, k) :: env) x b
+                acc else acc)
             else acc) s = _
       rw [gexpr_eval_congr n h.1.1.1 env x y]
       exact foldl_congr_fn _ _ (fun acc k => by

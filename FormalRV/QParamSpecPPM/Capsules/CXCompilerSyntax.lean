@@ -4,9 +4,10 @@ import FormalRV.QParamSpecPPM.GateDictionary.GateDictionaryBasic
 /-!
 # CX rotation run and its merger obligation
 
-This module gives the actual CX rotation run and its merger obligation at arbitrary symbolic operands.
-It defines the rotations `joint`, `control` and `target`, the axis predicate `Axis` and `axisBlock`, and
-proves `axis_data`, `axis_valid`, `axis_wires`, `merge_cx`, `axes_commute` and `source_compile`.
+This module gives the actual CX rotation run and its merger obligation at arbitrary symbolic
+operands. It defines the rotations `joint`, `control` and `target`, the axis predicate `Axis` and
+`axisBlock`, and proves `axis_data`, `axis_valid`, `axis_wires`, `merge_cx`, `axes_commute` and
+`source_compile`.
 -/
 
 set_option autoImplicit false
@@ -75,7 +76,7 @@ theorem axes_commute (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     all_goals simp only [← Matrix.mul_assoc, hcomm]
     all_goals simp only [Matrix.mul_assoc, hcomm]
   have hh := congrArg (fun N ↦ Dictionary.revPerm dim * N * Dictionary.revPerm dim) h
-  simpa only [Dictionary.revPerm_conj_conj] using! hh
+  simpa only [Dictionary.revPerm_conj_conj] using hh
 
 def axisBlock (site c t : GExpr) : QParamPPMAST := (rotsToPPMFrom site (cxRotsSym c t)).1
 

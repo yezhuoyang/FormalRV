@@ -70,10 +70,10 @@ def Circ.reverseOk : Circ → Bool
                            and the reversal survives to the inlining site.
 
     ⇒ `reverseDOk` is the right guard for an `uncompute` at the surface (the checker can close over
-    the callee transitively — `FormalRV/QParamSpec/Parser.lean`'s `reverseClosureOk`).  `reverseOk` is the
-    right guard for a walk that must decide locally, and it is the conservative one: it refuses
-    some terms it could now accept and nothing more.  Widening it would loosen a guard eleven
-    consumer files rely on to exclude calls — the repo's permissive-constant vacuity shape.
+    the callee transitively — `FormalRV/QParamSpec/Parser.lean`'s `reverseClosureOk`).  `reverseOk`
+    is the right guard for a walk that must decide locally, and it is the conservative one: it
+    refuses some terms it could now accept and nothing more.  Widening it would loosen a guard
+    eleven consumer files rely on to exclude calls — the repo's permissive-constant vacuity shape.
 
     `Rz` is refused by both, and no mechanism changes that: `Rz q k` denotes
     `diag(1, e^{−iπ/2^k})` with a fixed sign and its conjugate is not an `Rz`. -/
@@ -101,7 +101,8 @@ def Circ.freeVars (bound : List String) : Circ → List String
       lo.freeVars bound ++ hi.freeVars bound ++ b.freeVars (v :: bound)
   | .forRangeDown v hi b => hi.freeVars bound ++ b.freeVars (v :: bound)
   | .cifPar v n c q b =>
-      n.freeVars bound ++ c.freeVars (v :: bound) ++ q.freeVars (v :: bound) ++ b.freeVars (v :: bound)
+      n.freeVars bound ++ c.freeVars (v :: bound) ++ q.freeVars (v :: bound) ++
+        b.freeVars (v :: bound)
 
 /-- Array parameters a circuit references. -/
 def Circ.arrSyms : Circ → List String
@@ -228,7 +229,8 @@ def GadgetEnv.wellFormed (genv : GadgetEnv) : Bool :=
     reported as `(name, given, expected)` -- `expected = none` means "no such gadget". -/
 def Circ.badCalls (genv : GadgetEnv) : Circ → List (String × Nat × Option Nat)
   | .call n args _ => match genv.find (if isRev n then dropRev n else n) with
-      | some d => if d.params.length == args.length then [] else [(n, args.length, some d.params.length)]
+      | some d => if d.params.length ==
+        args.length then [] else [(n, args.length, some d.params.length)]
       | none   => [(n, args.length, none)]
   | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => b.badCalls genv
   | .ite _ a b | .seq a b => a.badCalls genv ++ b.badCalls genv
@@ -250,8 +252,8 @@ def Circ.recWrites : Circ → List GExpr
   | _ => []
 
 /-- **Is every `cif` reading a slot something already wrote?**  Walked in execution order, carrying
-    the slots written so far.  A loop body sees its own writes, because a later trip may legitimately
-    read what an earlier trip stored. -/
+    the slots written so far.  A loop body sees its own writes, because a later trip may
+    legitimately read what an earlier trip stored. -/
 def Circ.recReadOK : List GExpr → Circ → Bool
   -- `.call` / `.prim` stay opaque and therefore false, exactly as the old `classicalOK` did.
   -- Returning `true` would make this vacuous on a program that is a sequence of calls — which
@@ -493,7 +495,8 @@ def Circ.runAt (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → St → St
       (List.range (n.eval env aenv)).foldl
         (fun acc k =>
           if q.eval ((v, k) :: env) aenv then
-            (if rd acc.c (c.eval ((v, k) :: env) aenv) then b.runAt ((v, k) :: env) aenv off acc else acc)
+            (if rd acc.c (c.eval ((v, k) :: env) aenv) then b.runAt ((v, k) :: env) aenv off
+              acc else acc)
           else acc) s
   | .ctrl q b,  s => if rd s.q (off + q.eval env aenv) then b.runAt env aenv off s else s
   | .embed o b, s => b.runAt env aenv (off + o.eval env aenv) s

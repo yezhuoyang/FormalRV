@@ -11,16 +11,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A
 /-!
 # A2 candidate row bound to an actual QParam call
 
-This module binds the repaired candidate's consumed row to an actual QParam call. `instantiated_lower`
-lowers the body at literal substitution, and `call_lower` shows that the parsed call
-`.call "gLoop3Step" args .idM` in the candidate's gadget table, at any caller arguments evaluating to the
-formals, lowers to the candidate's lowered command. Literal substitution and the caller's environment
-use the maintained elaborator.
+This module binds the repaired candidate's consumed row to an actual QParam call.
+`instantiated_lower` lowers the body at literal substitution, and `call_lower` shows that the parsed
+call `.call "gLoop3Step" args .idM` in the candidate's gadget table, at any caller arguments
+evaluating to the formals, lowers to the candidate's lowered command. Literal substitution and the
+caller's environment use the maintained elaborator.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Call
 
@@ -31,7 +29,8 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open HoareLoop3A2Calls (candidate)
 open HoareLoop3A2Lowering (body body_shape command)
 open HoareLoop3A2CallCost (substitution)
-open HoareLoop3A2InstantiatedLeaves (copy_lower product_lower table_lower subtract_lower readout_lower
+open HoareLoop3A2InstantiatedLeaves
+  (copy_lower product_lower table_lower subtract_lower readout_lower
   release_lower back_lower)
 open HoareLoop3A2InstantiatedVent (vent_lower)
 open HoareLoop3A2Family (row)

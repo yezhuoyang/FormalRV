@@ -4,16 +4,16 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.Positions
 /-!
 # Decoded lookup: `decodedQROMSegCoh`'s parsed row and its action
 
-This module states the parsed row of `decodedQROMSegCoh`, Cain–Xu's decoded lookup. It defines the row's
-input and output words (`dqPreN`, `dqQN`), the geometry `DQGeom` read from the parsed `requires` (one field
-per conjunct, in source order), the row's expressions and their values (`dqBandE_value`, `dqTopE_value`,
-`dqPreE_value`, `dqQE_value`), and proves the `requires` in both directions (`dq_geom`, `dq_req`) and the
-row's marginal action read from the row alone (`dqx_rowAction`): on words with the flag and copy band and
-the records clear, the entry is XORed into the positions.
+This module states the parsed row of `decodedQROMSegCoh`, Cain–Xu's decoded lookup. It defines the
+row's input and output words (`dqPreN`, `dqQN`), the geometry `DQGeom` read from the parsed
+`requires` (one field per conjunct, in source order), the row's expressions and their values
+(`dqBandE_value`, `dqTopE_value`, `dqPreE_value`, `dqQE_value`), and proves the `requires` in both
+directions (`dq_geom`, `dq_req`) and the row's marginal action read from the row alone
+(`dqx_rowAction`): on words with the flag and copy band and the records clear, the entry is XORed
+into the positions.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `decodedQROMSegCoh`: the parsed row and its action
 
@@ -251,7 +251,8 @@ theorem dq_geom (F : Nat) (c : Ctx)
     have hcn := dq_bind _ "n" hcm (by simp) (j : ℂ)
     have hm : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "m" = (i : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
-    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) := lookupVar_withVar_shadows _ _ _
+    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) :=
+      lookupVar_withVar_shadows _ _ _
     have h := h10 i (by rw [hW]; exact hi) j
       (by rw [valN_toN (v _ _ _ (hcm.get "W" W) _)]; exact hj)
       (holds_ne _ _ _ _ _ _ _ (v _ _ _ hm _) (v _ _ _ hn _) hij)
@@ -264,7 +265,8 @@ theorem dq_geom (F : Nat) (c : Ctx)
     have h := h11 m (by rw [hW]; exact hm) j
       (by rw [valN_toN (v _ _ _ (hcm.get "d" d) _)]; exact hj)
     exact ne_of_holds _ _ _ _ _ _ _ (dq_pos F _ "m" m hsl hcj hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm j hj
     have hcm := dq_bind _ "m" hc (by simp) (m : ℂ)
     have hcj := dq_bind _ "j" hcm (by simp) (j : ℂ)
@@ -273,7 +275,8 @@ theorem dq_geom (F : Nat) (c : Ctx)
     have h := h12 m (by rw [hW]; exact hm) j
       (by rw [valN_toN (dqBandE_value _ _ hcm)]; exact hj)
     exact ne_of_holds _ _ _ _ _ _ _ (dq_pos F _ "m" m hsl hcj hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "fBase" fB) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "fBase" fB) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm
     have hcm := dq_bind _ "m" hc (by simp) (m : ℂ)
     exact ne_of_holds _ _ _ _ _ _ _ (dq_pos F _ "m" m hsl hcm (lookupVar_withVar_shadows _ _ _))
@@ -316,7 +319,8 @@ theorem dq_req (F : Nat) (c : Ctx)
     have hcn := dq_bind _ "n" hcm (by simp) (j : ℂ)
     have hm : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "m" = (i : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
-    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) := lookupVar_withVar_shadows _ _ _
+    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) :=
+      lookupVar_withVar_shadows _ _ _
     exact holds_ne _ _ _ _ _ _ _ (dq_pos F _ "m" i G.hsl hcn hm) (dq_pos F _ "n" j G.hsl hcn hn)
       (G.hinj i j hi hj (ne_of_holds _ _ _ _ _ _ _ (v _ _ _ hm _) (v _ _ _ hn _) hij))
   · intro m hm j hj
@@ -327,8 +331,8 @@ theorem dq_req (F : Nat) (c : Ctx)
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "j" (j : ℂ)).lookupVar "m" = (m : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (dq_pos F _ "m" m G.hsl hcj hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
-      (G.hadr m hm j hj)
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) (G.hadr m hm j hj)
   · intro m hm j hj
     rw [hW] at hm
     have hcm := dq_bind _ "m" hc (by simp) (m : ℂ)
@@ -337,8 +341,8 @@ theorem dq_req (F : Nat) (c : Ctx)
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "j" (j : ℂ)).lookupVar "m" = (m : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (dq_pos F _ "m" m G.hsl hcj hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "fBase" fB) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
-      (G.hfl m hm j hj)
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "fBase" fB) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) (G.hfl m hm j hj)
   · intro m hm
     rw [hW] at hm
     have hcm := dq_bind _ "m" hc (by simp) (m : ℂ)
@@ -360,7 +364,8 @@ theorem dqx_rowAction (F dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T : 
     (c : Ctx) (hc : Binds c (dqBinds dim d W ab fB pb ps sl ss ctl base tOff cb))
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ))
     (G : DQGeom dim W pb ps sl ss d ab fB ctl cb)
-    (C : BaseCom dim) (hrow : Block sDQx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2 * W + 2) c dim C) :
+    (C : BaseCom dim) (hrow : Block sDQx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs
+    (F + 2 * W + 2) c dim C) :
     MargAction C (dqPreN fB cb d) (restWires dim (gapWires dim cb (cb + 2 ^ d - 1)))
       (fun z ↦ setRegN (dqQN W pb ps sl ss ab fB ctl base tOff d T z) cb
         (cb + 2 ^ d - 1 - cb) 0) := by
@@ -374,8 +379,8 @@ theorem dqx_rowAction (F dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T : 
     (fun g _ z ↦ valN_var _ _ _ _ _ ((hx g z).get "cb" cb))
     (fun g _ z ↦ dqHI_value _ _ (hx g z))
     (fun g ↦ dq_requires ▸ dq_req (F + 2 * W + 1) _ (hc.amp g) G)
-    ((block_defEnv_congr GEFullStatePilot.newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree
-      pf_closed (F + 2 * W + 2) sDQx
+    ((block_defEnv_congr GEFullStatePilot.newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs
+      pfDefs pf_agree pf_closed (F + 2 * W + 2) sDQx
       (by delta sDQx; simp [SpecBlock.appsOf, bindersAppsOf, Assertion.appsOf, Ket.appsOf,
         Writer.appsOf, Band.appsOf, SExpr.appsOf, pfDefs])
       (by delta sDQx; simp [SProp'.appsOf, SExpr.appsOf, pfDefs]) dim C c).mpr hrow)

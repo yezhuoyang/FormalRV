@@ -6,9 +6,9 @@ import FormalRV.Compile.Execution.ExecutionEncoding
 
 The initial active-register observation must recover the original logical input. A finite operator
 `Certificate` establishes this from an explicit encoder and a selected discarded basis state, and
-`Certificate.correct` holds for every logical density, including unnormalized branches. Initial inactive code
-blocks carry fixed encoded junk: `checkEncoding` and `EncodingCertificate` give their encoding matrix with
-`EncodingCertificate.isometry` and `EncodingCertificate.codespace`.
+`Certificate.correct` holds for every logical density, including unnormalized branches. Initial
+inactive code blocks carry fixed encoded junk: `checkEncoding` and `EncodingCertificate` give their
+encoding matrix with `EncodingCertificate.isometry` and `EncodingCertificate.codespace`.
 -/
 
 namespace FormalRV.Compile.PreparationInitial
@@ -59,20 +59,22 @@ structure EncodingCertificate (code : FormalRV.QParamQEC.Syntax.CodeBlock)
 variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
 
 noncomputable def EncodingCertificate.matrix
-    (c : EncodingCertificate code physicalWidth logicalWidth place inventory) := encoder c.witness.address
+    (c : EncodingCertificate code physicalWidth logicalWidth place inventory) :=
+    encoder c.witness.address
 
 theorem EncodingCertificate.isometry
     (c : EncodingCertificate code physicalWidth logicalWidth place inventory) :
     c.matrix.conjTranspose * c.matrix = 1 := by
   have h := c.accepted
   simp only [checkEncoding, Bool.and_eq_true, decide_eq_true_eq] at h
-  haveI : Nonempty (Fin c.witness.orbitCount) := ⟨⟨0, h.1.1⟩⟩
+  have : Nonempty (Fin c.witness.orbitCount) := ⟨⟨0, h.1.1⟩⟩
   exact encoder_isometry c.witness.address h.1.2
 
 theorem EncodingCertificate.codespace
     (c : EncodingCertificate code physicalWidth logicalWidth place inventory)
     (ρ : AddressedPauliMatrix.Density logicalWidth) :
-    AddressedExecution.GlobalSpace code physicalWidth place inventory (encodeDensity c.matrix ρ) := by
+    AddressedExecution.GlobalSpace code physicalWidth place inventory
+    (encodeDensity c.matrix ρ) := by
   have h := c.accepted
   simp only [checkEncoding, Bool.and_eq_true] at h
   exact ExecutionEncoding.checkParents_sound code place inventory c.witness h.2 ρ

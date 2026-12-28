@@ -70,8 +70,8 @@ theorem cf_aux_full_succ_step :
     rw [h_ih]
     -- Unfold RHS's cf_aux_full N+1 = cf_aux_full (N'+1+1) using its def at top level.
     -- Actually RHS = step-at-end of cf_aux_full (N'+1) o m S. And cf_aux_full (N'+1) o m S
-    -- = cf_aux_full N' m (o%m) (mutated). So RHS step-at-end is on cf_aux_full N' m (o%m) (mutated).
-    -- The (eucl_iter (N'+1) o m) = (eucl_iter N' m (o%m)) by h_eucl_shift. Same a value.
+    -- = cf_aux_full N' m (o%m) (mutated). So RHS step-at-end is on cf_aux_full N' m (o%m)
+    -- (mutated). The (eucl_iter (N'+1) o m) = (eucl_iter N' m (o%m)) by h_eucl_shift. Same a value.
     show (let s := cf_aux_full N' m (o % m) p_curr ((o / m) * p_curr + p_prev)
                                             q_curr ((o / m) * q_curr + q_prev)
           let oN := (euclidean_iter N' m (o % m)).1

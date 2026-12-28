@@ -8,13 +8,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Co
 /-!
 # Parsed `gLoop3Step` source row from its callees' rows
 
-This module proves the parsed `gLoop3Step` source row, conditional on its saved record, at the lowered
-parsed body from its callees' parsed rows, with no callee premise (`row_at`, `source_row_closed`,
-`step_rows`): the two copies and two uncopies (`cxCascade`), `powerProduct`, `gidneyModAddSub`,
-`mxDescending`, `powerProductRelease` and the conditional `gidneyModAddBackRec` row, each discharged by
-its proved parsed row. The inline ANF table and the record-controlled `Z` vent are the step's own gates.
-`row_eq` identifies the A2 family's row with `HoareLoop3RecordGuard.stepRow`, and `stepIn_of_state`,
-`core_eq` and `word_eq` match the channel's labels with the parsed input and output.
+This module proves the parsed `gLoop3Step` source row, conditional on its saved record, at the
+lowered parsed body from its callees' parsed rows, with no callee premise (`row_at`,
+`source_row_closed`, `step_rows`): the two copies and two uncopies (`cxCascade`), `powerProduct`,
+`gidneyModAddSub`, `mxDescending`, `powerProductRelease` and the conditional `gidneyModAddBackRec`
+row, each discharged by its proved parsed row. The inline ANF table and the record-controlled `Z`
+vent are the step's own gates. `row_eq` identifies the A2 family's row with
+`HoareLoop3RecordGuard.stepRow`, and `stepIn_of_state`, `core_eq` and `word_eq` match the channel's
+labels with the parsed input and output.
 -/
 
 set_option autoImplicit false
@@ -58,13 +59,13 @@ theorem stepIn_of_state (v : String → Nat) (f : Nat → Bool) (x y ad b : Nat)
         HoareAddNoCarry.rail, List.mem_append, List.mem_cons, List.mem_map, List.mem_range]
       exact Or.inl (Or.inr ⟨(3 * k + 0, (0 : Nat).testBit k),
         Or.inl (Or.inl ⟨k, hk, rfl⟩), rfl⟩))
-    simpa using! e
+    simpa using e
   · have e := mem (v "helpBase" + (3 * k + 2), (0 : Nat).testBit k) (by
       simp only [HoareLoop3State.state, HoareLoop3State.data, HoareModAddBackPlacement.output,
         HoareModAddBackPlacement.data, HoareAddNoCarry.dataCellsAt, HoareAddNoCarry.dataCells,
         HoareAddNoCarry.rail, List.mem_append, List.mem_cons, List.mem_map, List.mem_range]
       exact Or.inl (Or.inr ⟨(3 * k + 2, (0 : Nat).testBit k), Or.inr ⟨k, hk, rfl⟩, rfl⟩))
-    simpa using! e
+    simpa using e
   · apply mem (v "helpBase" + ModAddBackRow.flagW (v "ell"), false)
     simp [HoareLoop3State.state, HoareLoop3State.data, HoareModAddBackPlacement.output]
   · apply mem (q, false)
@@ -143,12 +144,12 @@ theorem row_at (Q : Nat) (aenv : ArrEnv) (cs : Ctx) (vs : String → Nat)
     stepIn_of_state vm _ _ _ _ _ (HoareLoop3A2Admission.meets F cc vm hvm h p)
   have hch := step_channel 0 0 0 cc vm hvm h aenv (indices vm)
     (fun p ↦ SExpr.evalF gDefs F (context cc p) (.amp "α" ampIdx)) (label F cc) hin
-  have hmF : (⟨m, by simpa using! hm⟩ : Fin (2 ^ 1)).val = vm "m" := hmv.symm
+  have hmF : (⟨m, by simpa using hm⟩ : Fin (2 ^ 1)).val = vm "m" := hmv.symm
   change ConditionalPost gDefs F cc (vm "dim") HoareLoop3A2Condition.condition row.ensures
     (c_eval (HoareLoop3A2Lowering.command vm aenv) (superOf (vm "dim") (indices vm)
       (fun p ↦ SExpr.evalF gDefs F (context cc p) (.amp "α" ampIdx)) (label F cc)))
   rw [HoareLoop3A2Condition.conditionalPost_iff F cc vm hvm (by rw [← hF]; exact hreq') hrc
-    ⟨m, by simpa using! hm⟩ hmF]
+    ⟨m, by simpa using hm⟩ hmF]
   refine ⟨⟨_, HoareLoop3A2PostFamily.source_shape, rfl⟩, hch.1, ?_, ?_⟩
   · rw [HoareLoop3A2PostFamily.source_shape]
     change satisfiesKetStab gDefs F cc (vm "dim") target _
@@ -168,7 +169,7 @@ theorem row_at (Q : Nat) (aenv : ArrEnv) (cs : Ctx) (vs : String → Nat)
     rw [hF, HoareLoop3A2PostFamily.source_shape, Option.getD_some] at hT
     change forgetRest (vm "dim") (band vm) _ = forgetRest (vm "dim") (band vm)
       (PreparedState gDefs F cc (vm "dim") { ket := target })
-    rw [hT, (hch.2 ⟨m, by simpa using! hm⟩)]
+    rw [hT, (hch.2 ⟨m, by simpa using hm⟩)]
     have hword (p : Index) (hp : p ∈ indices vm) :
         accW vm (coreL vm (subL vm aenv (label F cc p))) =
           HoareAnfMiddleConsume.word (HoareLoop3A2Lowering.values vm) 0 aenv

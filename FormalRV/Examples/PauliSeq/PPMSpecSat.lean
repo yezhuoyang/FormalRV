@@ -11,17 +11,17 @@ import FormalRV.Examples.PauliSeq.Proof
 /-!
 # `PauliSeq` satisfies its `.qppm` spec
 
-This module proves that the compiled artifact `FormalRV/Examples/PauliSeq/PauliSeq.qppm` satisfies its spec for
-the program `X(0); X(1)`, the sequencing rung of the Pauli ladder. It reads the artifact and its source row
-(`seqQppm`, `seqSpec`), shows the `.qppm` spec is the `.prog` spec column by column (`seq_columns`), computes
-the lowering (`seq_lowers`), and proves `seq_ppmSpecSat` with the satisfiability witness `seq_is_satisfiable`.
-It also proves `seq_artifact_is_the_compilation` and `seqSpec_transport`: the printed row is the exact row
+This module proves that the compiled artifact `FormalRV/Examples/PauliSeq/PauliSeq.qppm` satisfies
+its spec for the program `X(0); X(1)`, the sequencing rung of the Pauli ladder. It reads the
+artifact and its source row (`seqQppm`, `seqSpec`), shows the `.qppm` spec is the `.prog` spec
+column by column (`seq_columns`), computes the lowering (`seq_lowers`), and proves `seq_ppmSpecSat`
+with the satisfiability witness `seq_is_satisfiable`. It also proves
+`seq_artifact_is_the_compilation` and `seqSpec_transport`: the printed row is the exact row
 transported.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Examples.PauliSeq.PPMSpecSat
 

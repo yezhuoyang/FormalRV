@@ -3,11 +3,11 @@ import FormalRV.Compile.Injection.Selected.SelectedTChannel
 /-!
 # Ideal injection instrument with all external outcomes
 
-This module defines the ideal injection instrument `ideal`, which retains all external outcomes: each executed
-quarter contributes four equally weighted branches (`quarter`, `weighted`), and the correction tail (`tail`,
-`recordTail`, `corrected`) writes the repair records. `tail_weights` relates the tail to its record writes,
-`skipped` shows that a skipped positive correction writes no records, and `length` counts the branches (40
-with the repair, 10 without).
+This module defines the ideal injection instrument `ideal`, which retains all external outcomes:
+each executed quarter contributes four equally weighted branches (`quarter`, `weighted`), and the
+correction tail (`tail`, `recordTail`, `corrected`) writes the repair records. `tail_weights`
+relates the tail to its record writes, `skipped` shows that a skipped positive correction writes no
+records, and `length` counts the branches (40 with the repair, 10 without).
 -/
 
 namespace FormalRV.Compile.InjectionRecordInstrument

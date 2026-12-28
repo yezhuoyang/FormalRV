@@ -4,11 +4,11 @@ import FormalRV.QParamSys.TableMaxRoundTrip
 /-!
 # Native lowering of the table example read back from SysProg
 
-This module reads the actual native lowering of the table example (`emitted`, from `TableReader.sysprog`),
-using Cuccaro's authored machine only as a reader fixture, and checks that the header capacity
-(`capacity`, `header_preserved`), the table-indexed rotation (`rotation_preserved`) and the single loop
-(`loop_preserved`) survive. The opaque rotation and unbound system tables have no physical resource
-certificate here.
+This module reads the actual native lowering of the table example (`emitted`, from
+`TableReader.sysprog`), using Cuccaro's authored machine only as a reader fixture, and checks that
+the header capacity (`capacity`, `header_preserved`), the table-indexed rotation
+(`rotation_preserved`) and the single loop (`loop_preserved`) survive. The opaque rotation and
+unbound system tables have no physical resource certificate here.
 -/
 
 namespace FormalRV.Examples.ResourceComposition.TableReader

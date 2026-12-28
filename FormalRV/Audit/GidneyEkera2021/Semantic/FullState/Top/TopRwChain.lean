@@ -6,16 +6,16 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Chain
 /-!
 # The eight statements of `ge2021Ideal` with runways compose
 
-This module composes the eight statements of the runway top program, each callee entering through its
-row's action only (`rw_top_chain`, over the layout `RwTopGeom`). Statements 1-4 give the prepared coset
-superposition (`rw_prefix`); the mod-exp row admits its words and writes the actual register pair
-`physT` with its records forgotten (`rw_pre_fix`, `rw_out5`); the inverse QFT row commutes with
-forgetting those records and moves the state again; the exponent measurement carries the exponent band's
-distribution to the exponent records and clears the band, and the readout keeps them (`rw_meas`).
+This module composes the eight statements of the runway top program, each callee entering through
+its row's action only (`rw_top_chain`, over the layout `RwTopGeom`). Statements 1-4 give the
+prepared coset superposition (`rw_prefix`); the mod-exp row admits its words and writes the actual
+register pair `physT` with its records forgotten (`rw_pre_fix`, `rw_out5`); the inverse QFT row
+commutes with forgetting those records and moves the state again; the exponent measurement carries
+the exponent band's distribution to the exponent records and clears the band, and the readout keeps
+them (`rw_meas`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `ge2021Ideal` with runways: the eight statements compose
 
@@ -379,7 +379,8 @@ theorem rw_top_chain {dim bits cm N G L P pb wb ob add az nZ xw ctrl wE wM nM nW
     have hq := hL6pos p hp
     rw [testBit_setRegN, ite_eq_right (by omega), hw5d]
     dsimp only
-    rw [rtw_bit, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [rtw_bit, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_right (by omega)]
   have hfix6 : cellsProj dim L6 * v6 = v6 := by
     simp only [v6, rwV6, BandSup, Matrix.mul_sum, Matrix.mul_smul]
     refine Finset.sum_congr rfl (fun x _ ↦ ?_)

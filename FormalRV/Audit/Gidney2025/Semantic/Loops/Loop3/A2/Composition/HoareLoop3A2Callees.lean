@@ -6,14 +6,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareLeafContracts
 
 This module gives concrete scalar contexts and closed source rows for the A2 candidate's arithmetic
 callees. It defines the subtraction, release and add-back contexts (`subContext`, `releaseContext`,
-`backContext`) with their values, and proves the callees' rows at them: the two copies (`copies`, from
-the cascade row), the power product (`product`), the subtraction (`subtract`), the release (`release`)
-and the add-back (`back`).
+`backContext`) with their values, and proves the callees' rows at them: the two copies (`copies`,
+from the cascade row), the power product (`product`), the subtraction (`subtract`), the release
+(`release`) and the add-back (`back`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Callees
 
@@ -54,7 +52,7 @@ theorem release_values (c : Ctx) (v : String → Nat)
   simpa [releaseContext, releaseValues, HoareAnfCleanupConsume.values,
     HoareLoop3A2Lowering.values, HoareLoop3A2VentLowering.values, Ctx.lookupVar,
     h0, h1, h2, h3, h4,
-    Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4] using! hv n
+    Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4] using hv n
 
 noncomputable def backContext (c : Ctx) (v : String → Nat) : Ctx :=
   { c with vars := (["base", "bits", "cb", "p", "rOff", "w1", "D", "dlogBase"].map
@@ -84,7 +82,7 @@ theorem back_values (c : Ctx) (v : String → Nat)
     HoareLoop3A2Lowering.values, HoareLoop3A2VentLowering.values, Ctx.lookupVar,
     h0, h1, h2, h3, h4, h5, h6, h7,
     Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4,
-    Ne.symm h5, Ne.symm h6, Ne.symm h7] using! hv n
+    Ne.symm h5, Ne.symm h6, Ne.symm h7] using hv n
 
 theorem copies (K : Nat) (c : Ctx) (v : String → Nat) (high : Bool) :
     Block SemanticProof.gCxCascReq SemanticProof.gDefs (K + (v "w3" + 1))

@@ -4,24 +4,22 @@ import FormalRV.QParamSpec.Basis.Rail
 /-!
 # The table-loop leaf over a strided target band
 
-This module restates and proves `SegCohAssemble.leafMatG_basis` and `SegCohAssemble.XCov_leafComG`, the two
-leaf facts that assume a contiguous target band, over the strided target set `{ posB + posS * m | m < W }`
-(`leafMatG_basis_stride`, `XCov_leafComG_stride`), using the strided support predicate `hitFromS`. From them
-it builds the strided data map `xorStride`, the realiser family `QopS` (`hQopS_holds`; it equals `QopG` at
-stride one, `QopS_one_is_QopG`) and the depth-`d` run at a strided separated layout
-(`segChanG_run_at_a_strided_layout`). It shows that `1 ≤ posStride` is a real hypothesis by refuting the
-strided basis law at `posStride = 0` (`strideBasisClaim_fails_at_posStride_zero`), and checks at
-`posStride = 2` against a non-constant table that the leaf elaborates to the strided fold and that the run's
-hypotheses have a model (`segChanG_run_at_a_strided_layout_is_satisfiable`).
+This module restates and proves `SegCohAssemble.leafMatG_basis` and `SegCohAssemble.XCov_leafComG`,
+the two leaf facts that assume a contiguous target band, over the strided target set
+`{ posB + posS * m | m < W }` (`leafMatG_basis_stride`, `XCov_leafComG_stride`), using the strided
+support predicate `hitFromS`. From them it builds the strided data map `xorStride`, the realiser
+family `QopS` (`hQopS_holds`; it equals `QopG` at stride one, `QopS_one_is_QopG`) and the depth-`d`
+run at a strided separated layout (`segChanG_run_at_a_strided_layout`). It shows that
+`1 ≤ posStride` is a real hypothesis by refuting the strided basis law at `posStride = 0`
+(`strideBasisClaim_fails_at_posStride_zero`), and checks at `posStride = 2` against a non-constant
+table that the leaf elaborates to the strided fold and that the run's hypotheses have a model
+(`segChanG_run_at_a_strided_layout_is_satisfiable`).
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.unusedSimpArgs false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 800000
 
 namespace FormalRV.Examples.Lookup.StridedLeaf
 
@@ -43,10 +41,11 @@ open Matrix
 
 /-! ## §0 The strided support set
 
-`FormalRV/QParamSpec/Basis/Rail/BandsAndLoops.lean` already ships `strideWires a st n = (List.range n).map (a + st * ·)`
-and its two reads.  `hitFromS` is the *predicate* form of a suffix of that list — "wire `w` is
-cell `m` of the strided band for some `m` in `[lo, W)` whose table bit is set" — which is exactly
-the condition the partial fold `leafMatG … n` (trips `k < n`, i.e. cells `m ≥ W - n`) flips. -/
+`FormalRV/QParamSpec/Basis/Rail/BandsAndLoops.lean` already ships
+`strideWires a st n = (List.range n).map (a + st * ·)` and its two reads.  `hitFromS` is the
+*predicate* form of a suffix of that list — "wire `w` is cell `m` of the strided band for some `m`
+in `[lo, W)` whose table bit is set" — which is exactly the condition the partial fold
+`leafMatG … n` (trips `k < n`, i.e. cells `m ≥ W - n`) flips. -/
 
 /-- `w` is a set-bit cell of the strided band at some index in `[lo, W)`. -/
 def hitFromS (posB posS W lo z w : Nat) : Bool :=
@@ -153,7 +152,8 @@ theorem leafMatG_basis_stride (dim W posB posS segL segS ctl z : Nat)
       rw [show W - (n + 1) = W - 1 - n from by omega]
       have hFctl : hitFromS posB posS W ((W - 1 - n) + 1) z ctl = false :=
         hitFromS_false_of _ _ _ _ _ _ (fun m hm _ => hctlOff m hm)
-      have hFtgt : hitFromS posB posS W ((W - 1 - n) + 1) z (posB + posS * (W - 1 - n)) = false := by
+      have hFtgt : hitFromS posB posS W ((W - 1 - n) + 1) z (posB + posS * (W - 1 - n)) =
+        false := by
         refine hitFromS_false_of _ _ _ _ _ _ (fun m hm hlo hw => ?_)
         have h1 : posS * (W - 1 - n) = posS * m := by omega
         have h2 : W - 1 - n = m := Nat.eq_of_mul_eq_mul_left hposS h1
@@ -185,8 +185,8 @@ theorem leafMatG_basis_stride (dim W posB posS segL segS ctl z : Nat)
 
 No `0 < posS` here.  `XCov` only ever needs "wire `w` is none of the wires the fold touches",
 and that is the strided-set-complement hypothesis `hS`; it never has to distinguish the cells
-from each other.  (Compare `FormalRV/QParamSpec/Basis/Rail.lean`'s `writeBits_stride_off`, which is likewise free of
-`0 < st` where `writeBits_stride_at` is not.) -/
+from each other.  (Compare `FormalRV/QParamSpec/Basis/Rail.lean`'s `writeBits_stride_off`, which is
+likewise free of `0 < st` where `writeBits_stride_at` is not.) -/
 
 theorem XCov_leafComG_stride (dim W posB posS segL segS : Nat)
     (hdim : ∀ m, m < W → posB + posS * m < dim)
@@ -519,7 +519,8 @@ theorem stride_two_leaf_lits :
     cxLits (elabAt lkGadgets aenvNC 3 [] (segLeaf 3 4 2 3 0 10 6 0))
       = [(10, 8), (10, 6), (10, 4)] := by decide
 
-/-- …and that target list is `FormalRV/QParamSpec/Basis/Rail.lean`'s `strideWires 4 2 3`, reversed (MSB-first). -/
+/-- …and that target list is `FormalRV/QParamSpec/Basis/Rail.lean`'s `strideWires 4 2 3`, reversed
+(MSB-first). -/
 theorem stride_two_targets_are_strideWires :
     (cxLits (elabAt lkGadgets aenvNC 3 [] (segLeaf 3 4 2 3 0 10 6 0))).map Prod.snd
       = (FormalRV.QParamSpec.BasisRail.strideWires 4 2 3).reverse := by decide

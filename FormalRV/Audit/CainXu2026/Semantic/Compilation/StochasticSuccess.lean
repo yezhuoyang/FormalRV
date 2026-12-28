@@ -6,19 +6,20 @@ import FormalRV.Descent.Passes.Noise.StochasticValue
 
 `PrintedSpec.success_probability_value` subtracts the located logical error from the noiseless
 bound; once that error exceeds `1 − ehTail − 2^{−ehB} − E` the printed row proves nothing.  Under
-independent stochastic faults (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`: each location of the run,
-whatever happened before it, runs as intended with probability at least `1 − q`), every
+independent stochastic faults (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`: each location
+of the run, whatever happened before it, runs as intended with probability at least `1 − q`), every
 realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at most `Λ` satisfies
 
     Pr[ ehRecoverable(…) ]  ≥  exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)
 
 (`success_probability_printed`, `success_probability_fault`).  The approximation error `E`, the
-printed synthesis budget, is subtracted, and the logical error multiplies.  The artifact states these obligations itself, in its `noise` block (`faults`, `success`,
-`shots`; `QParamSpecPPM/Surface/NoiseSurface.lean`): `fault_clauses` shows the printed lines are the
-row's, `success_probability_printed` proves the `success` line, and `expected_runs_printed` the
-`shots` line (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`, `expected_runs_le`).  A location may be one step, an idle
-carrier-round or a whole gadget, so the run's locations are counted as the machine executes them
-(a Cuccaro UMA fused to one CCZ state is one location).
+printed synthesis budget, is subtracted, and the logical error multiplies.  The artifact states
+these obligations itself, in its `noise` block (`faults`, `success`, `shots`;
+`QParamSpecPPM/Surface/NoiseSurface.lean`): `fault_clauses` shows the printed lines are the row's,
+`success_probability_printed` proves the `success` line, and `expected_runs_printed` the `shots`
+line (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`, `expected_runs_le`).  A location may
+be one step, an idle carrier-round or a whole gadget, so the run's locations are counted as the
+machine executes them (a Cuccaro UMA fused to one CCZ state is one location).
 
 The proof composes `artifact_meets_printed_spec` at zero rates for the ideal run (a located
 realisation because the artifact passes the located checker: `artifact_checked`,
@@ -32,7 +33,6 @@ budget by `1,456.1`: a recovery probability of about `10⁻⁶³²`.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.CainXu2026.Compilation
 
@@ -131,8 +131,8 @@ theorem success_probability_printed
   rw [hwidth, row_defs] at hrecord'
   have hbase : c.recBase = v "ctrlWire" + 1 := by
     obtain ⟨width, hw, hcw⟩ := hrecord'
-    rw [show FormalRV.Audit.CainXu2026.CxTop.sTop.qWidth = some (.add (.var "ctrlWire") (.lit 1)) from rfl,
-      Option.some.injEq] at hw
+    rw [show FormalRV.Audit.CainXu2026.CxTop.sTop.qWidth = some (.add (.var "ctrlWire") (.lit 1))
+      from rfl, Option.some.injEq] at hw
     subst hw
     rw [hcw, evalF_add_nat _ _ _ _ _ (v "ctrlWire") 1 (by rw [evalF_var_any, hv])
       (by rw [evalF_lit_any]), toN_natCast]
@@ -191,7 +191,9 @@ theorem success_probability_fault
           1 / 2 ^ v "ehB" - (SExpr.evalF cxRow_defs (F + 6) (zeroCtx F c) readBound).re) ≤
       (eventProb cxRow_defs (F + 6) (zeroCtx F c) (v "dim") (N ρ)
         GidneyEkera2021.HoareReadoutEvent.eventRec).re := by
-  have h := success_probability_printed F env venv aenv c v T tb hv hargs hrecord hTT hTB hT hB hreq hsyn hwL hwT hfuel D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl _ _ success_line
+  have h := success_probability_printed F env venv aenv c v T tb hv hargs hrecord hTT hTB hT hB hreq
+    hsyn hwL hwT hfuel D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs hN
+    hlt Λ hΛ ρ hvρ ha hcl _ _ success_line
   have hagree := withLoc_agree c 0 0 0 (SExpr.evalF cxNoise.defs (F + 6) c cxNoise.nL)
     (SExpr.evalF cxNoise.defs (F + 6) c cxNoise.nT) ((0 : Nat) : ℂ)
   have hlook : ∀ s, s ∉ locNames → (zeroCtx F c).lookupVar s = (v s : ℂ) := fun s hs ↦
@@ -211,7 +213,8 @@ theorem expected_runs_printed (F : Nat) (c : Ctx) (Λ : ℝ) (b : SExpr)
     (_hb : cxNoise.shots = some b)
     (hpos : 0 < (SExpr.evalF cxRow_defs (F + 6) (zeroCtx F c) b).re) (fail : ℕ → ℝ)
     (h0 : ∀ i, 0 ≤ fail i)
-    (hfail : ∀ i, fail i ≤ 1 - Real.exp (-Λ) * (SExpr.evalF cxRow_defs (F + 6) (zeroCtx F c) b).re) :
+    (hfail : ∀ i, fail i ≤ 1 - Real.exp (-Λ) *
+    (SExpr.evalF cxRow_defs (F + 6) (zeroCtx F c) b).re) :
     Summable (fun k ↦ ∏ i ∈ Finset.range k, fail i) ∧
       ∑' k, ∏ i ∈ Finset.range k, fail i ≤
         1 / (Real.exp (-Λ) * (SExpr.evalF cxRow_defs (F + 6) (zeroCtx F c) b).re) :=
@@ -235,8 +238,8 @@ full program's longest path, `1,884,588,680,000,000 ns` = 21.81 days
   (`docs/design/CCZ_SELECTION_PASS.md` §8.16); before it they were seven-`T` bodies, `62,058,500`
   `|T>` states, and the budget was `1,580.2`;
 * its idle locations `N_I = V`, one logical carrier for one round of the paper's `1 ms` cycle: the
-  program's `40` `LP24` blocks for the attempt, `75,383,547,200` block-rounds at `10⁻¹¹` (the paper's
-  block error per cycle at physical error `10⁻³`).
+  program's `40` `LP24` blocks for the attempt, `75,383,547,200` block-rounds at `10⁻¹¹` (the
+  paper's block error per cycle at physical error `10⁻³`).
 The budget is at most `1,456.1`, so `success_probability_printed` gives a recovery probability of at
 least `exp(−1,456.1) · 0.9897`, about `10⁻⁶³²`.  Almost all of it is the logical measurements'
 `1,402.8`: the paper budgets its Toffolis, not the measurements its lookups and arithmetic make. -/
@@ -244,7 +247,8 @@ least `exp(−1,456.1) · 0.9897`, about `10⁻⁶³²`.  Almost all of it is th
 noncomputable def cxRateBlock : ℝ := 1 / 10 ^ 11
 noncomputable def cxRateCCZ : ℝ := 112 / 10 ^ 12
 noncomputable def cxRateT : ℝ := 2 / 10 ^ 6
-/-- One logical measurement or `|Y+>` preparation: one code surgery's 14 cycles at the block rate. -/
+/-- One logical measurement or `|Y+>` preparation: one code surgery's 14 cycles at the block
+rate. -/
 noncomputable def cxRateL : ℝ := 14 / 10 ^ 11
 
 /-- The rate caps of the `.qppm`'s locations over the full program's longest path. -/

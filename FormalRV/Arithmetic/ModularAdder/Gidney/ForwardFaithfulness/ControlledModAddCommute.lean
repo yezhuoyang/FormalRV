@@ -3,14 +3,15 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.ConditionalAd
 /-!
 # Commute lemmas and first steps of the controlled Gidney modular adder
 
-This module proves the commute lemmas that chain the eight sub-gates of `controlledModAddConstGate` on
-multi-update states, and the first part of its correctness. `prepareMaskedConstRead_commute_update_outer`
-and `conditionalAddConstGate_commute_update_outer` let a sub-gate commute past an `update` outside its
-read/write set, and `conditionalAddConstGate_state_eq_with_outer` lifts the conditional add's state
-equation past an outer update. With the identity lemmas for a false flag it proves
-`controlledModAddConstGate_correct_false` (with the control bit clear the whole pipeline is the identity)
-and the step lemmas `controlled_step1_true` to `controlled_step4_true` for a set control bit. It is the
-fourth part of `Gidney.ForwardFaithfulness`.
+This module proves the commute lemmas that chain the eight sub-gates of `controlledModAddConstGate`
+on multi-update states, and the first part of its correctness.
+`prepareMaskedConstRead_commute_update_outer` and `conditionalAddConstGate_commute_update_outer` let
+a sub-gate commute past an `update` outside its read/write set, and
+`conditionalAddConstGate_state_eq_with_outer` lifts the conditional add's state equation past an
+outer update. With the identity lemmas for a false flag it proves
+`controlledModAddConstGate_correct_false` (with the control bit clear the whole pipeline is the
+identity) and the step lemmas `controlled_step1_true` to `controlled_step4_true` for a set control
+bit. It is the fourth part of `Gidney.ForwardFaithfulness`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -257,7 +258,8 @@ theorem controlled_step1_true
       (update (adder_input_F (bits + 1) 0 x) controlIdx true)
     = update (adder_input_F (bits + 1) 0 (x + c)) controlIdx true := by
   have hbits' : 2 ≤ bits + 1 := by omega
-  rw [conditionalAddConstGate_state_eq (bits+1) c controlIdx x true hbits' hc_succ hx_succ hcontrolIdx]
+  rw [conditionalAddConstGate_state_eq (bits+1) c controlIdx x true hbits' hc_succ hx_succ
+    hcontrolIdx]
   congr 2
   show (x + c) % 2^(bits+1) = x + c
   exact Nat.mod_eq_of_lt hxc_lt
@@ -271,7 +273,8 @@ theorem controlled_step2_true
     (hcontrolIdx : adder_n_qubits (bits + 1) ≤ controlIdx) :
     Gate.applyNat (conditionalAddConstGate (bits + 1) (2^(bits+1) - N) controlIdx)
       (update (adder_input_F (bits + 1) 0 (x + c)) controlIdx true)
-    = update (adder_input_F (bits + 1) 0 (subConstPow2WideSpec bits N (x + c))) controlIdx true := by
+    = update (adder_input_F (bits + 1) 0 (subConstPow2WideSpec bits N (x + c))) controlIdx
+    true := by
   have h_pow_succ : (2:Nat)^(bits + 1) = 2 * 2^bits := by rw [pow_succ]; ring
   have h_pow_pos : 0 < 2^bits := Nat.two_pow_pos bits
   have hbits' : 2 ≤ bits + 1 := by omega

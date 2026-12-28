@@ -107,8 +107,8 @@ def distillPeriod : Nat := 135
 /-- **The supply check at a declared period.**
 
 `distillPeriod := 135` is a Lean constant and was the only period any listing could be checked
-at.  It is quoted from `Compile.strideF`, which is right for the GE2021 surface presets and wrong for
-any machine with a different factory latency — and a listing had no way to say otherwise.  The
+at.  It is quoted from `Compile.strideF`, which is right for the GE2021 surface presets and wrong
+for any machine with a different factory latency — and a listing had no way to say otherwise.  The
 period is a `machine { distill_period: … }` key now, and this is the arm that reads it. -/
 def magicSupplyOKAt (P : SysParams) (F period : Nat) (env : String → Nat) (p : SysProg) : Bool :=
   (costOf p).magic ≤ F * (makespan P env p / period)
@@ -206,7 +206,8 @@ one shape it does not cover: its own span appears on both sides.  `recursiveName
 
 /-- `env`, extended by binding a callee's formals to the call's evaluated arguments.
 The arguments are evaluated in the **caller's** `env`, which is the file point — a formal of an
-enclosing gadget is 0 there, exactly as it is everywhere else, and this does not pretend otherwise. -/
+enclosing gadget is 0 there, exactly as it is everywhere else, and this does not pretend
+otherwise. -/
 def bindFormals (env : String → Nat) (formals : List String) (args : List IdxExpr) :
     String → Nat :=
   fun s =>
@@ -251,7 +252,8 @@ def vacuousSpanSites (P : SysParams) (env : String → Nat) (f : SysFile) : Nat 
 
 /-- The gadgets whose declared span is short, with the two numbers — so a refusal names the gadget
 and the gap rather than reporting a bare `false`. -/
-def badSpans (P : SysParams) (env : String → Nat) (G : List SysGadget) : List (String × Nat × Nat) :=
+def badSpans (P : SysParams) (env : String → Nat) (G : List SysGadget) :
+    List (String × Nat × Nat) :=
   (G.filter (fun g => !gadgetSpanOK P env G g)).map (fun g =>
     (g.name, Time.toNs env g.span, makespan P env (resolve G (resolveFuel G) g.body) G))
 
@@ -299,12 +301,12 @@ theorem; only a `#guard`.  `windows` and `costOf` reduce fine, so the sort was t
 Insertion sort is structural on the list and reduces.
 
 **And it is O(n²) in the worst case, which is acceptable here for a reason that is about the data,
-not about the algorithm.**  `windows` yields events in program order, and a listing's start times are
-non-decreasing down the text — `startsMonotone` is checked, and every serial listing satisfies it —
-so the input is already sorted and `sortBy` is O(n) on it: `sortBy (x :: xs)` sorts the tail and
-inserts `x`, and on ascending input `x` belongs at the front.  The listings that are not sorted are
-the deliberately-parallel ones, and they are tiny (212 and 8 instructions).  A future listing that is
-both large and badly out of order would degrade, and this is the note that says so. -/
+not about the algorithm.**  `windows` yields events in program order, and a listing's start times
+are non-decreasing down the text — `startsMonotone` is checked, and every serial listing satisfies
+it — so the input is already sorted and `sortBy` is O(n) on it: `sortBy (x :: xs)` sorts the tail
+and inserts `x`, and on ascending input `x` belongs at the front.  The listings that are not sorted
+are the deliberately-parallel ones, and they are tiny (212 and 8 instructions).  A future listing
+that is both large and badly out of order would degrade, and this is the note that says so. -/
 
 /-- Insert into a descending list.  `le` is a `Bool`, so no `Decidable` instance has to reduce. -/
 def insertDesc {α : Type} (le : α → α → Bool) (x : α) : List α → List α
@@ -333,7 +335,8 @@ kernel, `decide`, and every proof looking at exactly the definition they were wr
 is itself tail-recursive, so nothing is reintroduced at the join. -/
 private def insertDescGo {α : Type} (le : α → α → Bool) (x : α) : List α → List α → List α
   | [],      acc => acc.reverseAux [x]
-  | y :: ys, acc => if le y x then acc.reverseAux (x :: y :: ys) else insertDescGo le x ys (y :: acc)
+  | y :: ys, acc => if le y x then acc.reverseAux (x :: y :: ys) else insertDescGo le x ys
+    (y :: acc)
 
 /-- Every arm is a tail call, so the native stack depth is 1 whatever the insertion position. -/
 def insertDescTR {α : Type} (le : α → α → Bool) (x : α) (l : List α) : List α :=
@@ -375,7 +378,8 @@ And that depth is `1` on the data this actually runs on, which is why descending
 rather than ascending.  `windows` yields events in program order and `startsMonotone` — checked on
 every serial listing — says start times are non-decreasing down the text.  So each new event is the
 new maximum, `le y x` holds at the head, and it is placed in O(1) without recursing.  An ascending
-accumulator would put every element at the end and recurse the full length: the same overflow, moved.
+accumulator would put every element at the end and recurse the full length: the same overflow,
+moved.
 
 A listing that is both large and badly out of time order would still recurse deeply.  That listing
 would already have failed `startsMonotone`, and this note is the record that the bound is a property
@@ -448,8 +452,8 @@ def wDecodeAt (env : String → Nat) (o : SysOp) : Nat :=
 /-- **The control-plane weight: one gate occupies one control channel.**
 
 `Machine.maxParallelGates` bounds this and nothing else.  A device with ten thousand patches may
-still drive only `k` gates in one instant — the waveform generators / AOD channels / control lines are
-finite — and until this column existed a schedule firing 900 CNOTs at once passed every check.
+still drive only `k` gates in one instant — the waveform generators / AOD channels / control lines
+are finite — and until this column existed a schedule firing 900 CNOTs at once passed every check.
 
 Measurement and reset are not counted by this gate-control axis. Measurement's explicit record
 traffic is charged separately, but that does not prove a detector or readout-channel bound.
@@ -536,8 +540,8 @@ the old walk saw 3,588.
 filtered `!acc.1.contains s` on every open — O(n²), and at 49,696 live sites it does not return.  It
 was also a no-op: ancillas at this layer are SSA (`SysProg.lean`: *"every ancilla the listing
 touches gets a fresh index and none is ever reallocated"*), enforced upstream by
-`compiler/lib/legacy_r2/ssa_check.ml`, so no index is ever opened twice and the filter never removed anything.
-Counting intervals instead is exact under that invariant and linear.
+`compiler/lib/legacy_r2/ssa_check.ml`, so no index is ever opened twice and the filter never removed
+anything. Counting intervals instead is exact under that invariant and linear.
 If SSA is ever violated this over-counts rather than under-counts — the safe direction for a
 demand figure, and the violation is a defect the SSA checker exists to catch upstream. -/
 
@@ -595,9 +599,9 @@ def peakLiveTagged (env : String → Nat) (ws : List (Window × Bool)) : Nat :=
     --   true peak that is far smaller, because an ancilla is live only between its request and
     --   its measurement.
     -- The closing event is derivable and needs no annotation, which is exactly why the owner
-    --   removed the annotation.  `compiler/lib/syntax/sys_ast.ml` states the rule: *"`measure` consumes
-    --   what it measures, and every virtual resource is single-assignment, so nothing is ever
-    --   handed back."*  So a `measure` retires the sites it names, and the sweep closes there.
+    --   removed the annotation.  `compiler/lib/syntax/sys_ast.ml` states the rule: *"`measure`
+    --   consumes what it measures, and every virtual resource is single-assignment, so nothing is
+    --   ever handed back."*  So a `measure` retires the sites it names, and the sweep closes there.
     -- `o.consumes` is still added, not dropped: it is empty on every parsed listing, but a
     --   hand-built `SysOp` may carry one and silently ignoring it would be the same class of bug.
     let closed : Nat := if x.2 then 0 else
@@ -709,9 +713,9 @@ def idleExtractOK (env : String → Nat) (p : SysProg) : Bool :=
 /-- **The negative control's instrument.**  The same program with its idle extraction deleted.
 
 A gate that no listing can fail is not a gate.  `idleExtractOK` is checked on nine shipped listings
-and passes on all nine — which is exactly the shape of a check that cannot fail.  `dropIdle` produces
-the counterexample from the artifact itself rather than from a hand-built term, so the control is
-about the real corpus and not about a fiction.
+and passes on all nine — which is exactly the shape of a check that cannot fail.  `dropIdle`
+produces the counterexample from the artifact itself rather than from a hand-built term, so the
+control is about the real corpus and not about a fiction.
 
 It is not a repair.  Nothing calls it outside the controls; a listing is fixed by writing the
 instruction, never by relaxing the obligation. -/

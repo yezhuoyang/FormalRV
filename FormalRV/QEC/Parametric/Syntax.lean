@@ -96,8 +96,8 @@ def surgeries (env : String → Nat) : QecProgS → Nat
       (hi.eval env - lo.eval env) * surgeries (fun s => if s = v then 0 else env s) b
 
 /-- **O(body) round count.**  Every merge runs `d` rounds of syndrome extraction
-(`mergeGadget_rounds`, `FormalRV/QEC/LogicalLayout/MagicMerge.lean`), so the program's total syndrome-extraction rounds are
-`d ×` its surgeries — again without expanding anything. -/
+(`mergeGadget_rounds`, `FormalRV/QEC/LogicalLayout/MagicMerge.lean`), so the program's total
+syndrome-extraction rounds are `d ×` its surgeries — again without expanding anything. -/
 def rounds (env : String → Nat) (d : Nat) (p : QecProgS) : Nat := d * surgeries env p
 
 end QecProgS

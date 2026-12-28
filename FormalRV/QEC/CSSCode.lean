@@ -15,10 +15,11 @@ measures form a valid, pairwise-commuting stabilizer set exactly when the CSS co
 commutation lemmas `xStab_commutes`, `zStab_commutes` and `xStab_zStab_commutes` support it, and
 the module uses no Mathlib.
 
-The stabilizer-measurement circuit measures, for each check row, the lowered Pauli: `xStab` sends an X-check
-row to an X/I string and `zStab` a Z-check row to a Z/I string. "Valid" is `StabilizerState.valid`: right
-length and pairwise commuting, not independence of the rows. The surgery layer's `xRow` (`SurgeryReadout`)
-and `zRow` (`SurgeryCorrect`) are the same lowering, defined separately from `xStab` and `zStab`.
+The stabilizer-measurement circuit measures, for each check row, the lowered Pauli: `xStab` sends an
+X-check row to an X/I string and `zStab` a Z-check row to a Z/I string. "Valid" is
+`StabilizerState.valid`: right length and pairwise commuting, not independence of the rows. The
+surgery layer's `xRow` (`SurgeryReadout`) and `zRow` (`SurgeryCorrect`) are the same lowering,
+defined separately from `xStab` and `zStab`.
 -/
 
 namespace FormalRV.QEC

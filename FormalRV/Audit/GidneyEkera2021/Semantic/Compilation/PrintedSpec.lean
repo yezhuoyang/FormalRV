@@ -59,12 +59,12 @@ The proof composes:
 * `locatedRow_ext`: the row, the other clauses unchanged by the added names (`noise_fresh`); an
   outcome probability moves by half the trace-norm bound.
 
-Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Semantic.Compilation.PrintedSpec`.
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.Compilation.PrintedSpec`.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation
 
@@ -89,9 +89,12 @@ abbrev readBound : SExpr := bitBound (.add (.var "ehL") (.var "nA"))
 /-- The artifact's row states the source row's clauses, text for text, and its outcome bound
 relaxed by the synthesis budget, then by the located logical-error term. -/
 theorem row_clauses :
-    geRow.requires = GEFullStatePilot.newTop.requires ∧ geRow.assumes = GEFullStatePilot.newTop.assumes ∧
-      geRow.ensures = GEFullStatePilot.newTop.ensures ∧ geRow.qWidth = GEFullStatePilot.newTop.qWidth ∧
-      geRow.outcomes = widen SpecText.programLterm (widen readBound GEFullStatePilot.newTop.outcomes) :=
+    geRow.requires = GEFullStatePilot.newTop.requires ∧ geRow.assumes =
+    GEFullStatePilot.newTop.assumes ∧
+      geRow.ensures = GEFullStatePilot.newTop.ensures ∧ geRow.qWidth =
+      GEFullStatePilot.newTop.qWidth ∧
+      geRow.outcomes = widen SpecText.programLterm
+      (widen readBound GEFullStatePilot.newTop.outcomes) :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- …against the source's `define` table. -/
@@ -126,12 +129,12 @@ theorem program_countE :
 and fuel at which it instantiates. -/
 theorem program_requests (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → Nat)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
-    {Gp : List QParamPPMAST} (hinst : inst geArtifact.gadgets aenv f env geArtifact.prog = some Gp) :
-    countAll Gp = windowCount (v "nA" + v "ehL") 1 (v "nA") := by
+    {Gp : List QParamPPMAST} (hinst : inst geArtifact.gadgets aenv f env geArtifact.prog =
+    some Gp) : countAll Gp = windowCount (v "nA" + v "ehL") 1 (v "nA") := by
   rw [countAll_of_countOf GadgetRows.f_quiet hinst program_countE, CountE.eval]
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x ↦ x.2) (List.find? (fun p ↦ p.1 == s) env)).getD 0 = v s :=
-    fun s hs ↦ by simpa [nexpr_eval] using! hargs s hs
+    fun s hs ↦ by simpa [nexpr_eval] using hargs s hs
   apply bitLoopE_eval
   all_goals simp [nexpr_eval, e "ehL" (by decide), e "nA" (by decide)]
   omega
@@ -148,14 +151,14 @@ theorem program_budgetR :
 instantiates. -/
 theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → Nat)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
-    {Gp : List QParamPPMAST} (hinst : inst geArtifact.gadgets aenv f env geArtifact.prog = some Gp) :
-    budget (ctEps aenv) Gp ≤ windowWeight ctDepthEps (v "nA" + v "ehL") 1 (v "nA") := by
+    {Gp : List QParamPPMAST} (hinst : inst geArtifact.gadgets aenv f env geArtifact.prog =
+    some Gp) : budget (ctEps aenv) Gp ≤ windowWeight ctDepthEps (v "nA" + v "ehL") 1 (v "nA") := by
   refine (budget_of_reqOf (ctEps aenv) GadgetRows.f_quiet ctDepthEps
     (fun q e he ↦ ctEps_le_depth aenv q e he) hinst program_budgetR).trans (le_of_eq ?_)
   rw [ReqE.eval]
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x ↦ x.2) (List.find? (fun p ↦ p.1 == s) env)).getD 0 = v s :=
-    fun s hs ↦ by simpa [nexpr_eval] using! hargs s hs
+    fun s hs ↦ by simpa [nexpr_eval] using hargs s hs
   apply bitLoopR_eval
   all_goals simp [nexpr_eval, e "ehL" (by decide), e "nA" (by decide)]
   omega
@@ -389,7 +392,7 @@ theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
       (eventProb geRow_defs (F + 6) c dim (N ρ) HoareReadoutEvent.eventRec).re := by
   have h2 := (h.2.2 ρ hv ha hcl).2
   rw [row_clauses.2.2.2.2, source_outcomes] at h2
-  simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using! h2
+  simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using h2
 
 /-- **The printed success bound, evaluated**: the outcome is recoverable by Ekerå's lattice step
 with probability at least `1 − ehTail(ℓ, m, A, r₀) − 2^{−B} − E − L`, the names `ehM, ehL, ehA,

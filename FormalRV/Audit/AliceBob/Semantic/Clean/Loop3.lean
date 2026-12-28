@@ -11,7 +11,6 @@ the helper register) and of `gLoop3` (`gLoop3_clean`), which `Clean/OnePrime` co
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Clean
 
@@ -20,7 +19,6 @@ open FormalRV.Audit.AliceBob.Compilation
 
 variable {ae : ArrEnv} {dim : Nat}
 
-set_option maxHeartbeats 300000 in
 /-- **`gLoop3Step`**: from a start with its lanes and its window of `2^(2 w3) - 2 w3 + 3 ell`
 records at `0`, a step ends in the coarse state over that window, with its wrap record in slot `rs`
 from `recBase` on. -/
@@ -146,9 +144,9 @@ theorem gLoop3Step_clean (L : Lay) (hL : L.Ok) (env : VarEnv) (rs cb : Nat)
           w = L.helpBase + 3 * L.ell + 2 ∨ (L.ppBase + 2 ^ (2 * L.w3) ≤ w ∧ w < L.top))) ?_ ?_
         · refine zeroOn_forget (zeroOn_forget (zeroOn_ppSt (zeroOn_forget hU ?_) hpw ?_) ?_) ?_
           all_goals (ev_simp [he₈]; lay_tac)
-        all_goals (ev_simp [he₈]; lay_tac)
+        (ev_simp [he₈]; lay_tac)
       all_goals (ev_simp [he₈]; lay_tac)
-    all_goals (ev_simp [he₈]; lay_tac)
+    (ev_simp [he₈]; lay_tac)
   case hAr =>
     refine Agree.zeroOn (Agree.forget (Agree.forget (Agree.zeroOn (Agree.forget
       (Agree.forget (Agree.ppSt (hA0.forget ?_) (by omega)) ?_) ?_) ?_) ?_) ?_) ?_
@@ -178,7 +176,6 @@ theorem gLoop3Step_clean (L : Lay) (hL : L.Ok) (env : VarEnv) (rs cb : Nat)
       (Know.coarse_step_forget (R₂ := fun _ ↦ false) ?_ ?_ ?_)
   all_goals (ev_simp [he₈]; lay_tac)
 
-set_option maxHeartbeats 400000 in
 /-- One round of `gLoop3` (`hb` names the loop's body `b`): `W3b` steps, the swap of the result and
 the measurement of the helper register. -/
 theorem gLoop3_round (L : Lay) (hL : L.Ok) (K : Know) (rb cb j' : Nat) (envj : VarEnv)

@@ -208,7 +208,6 @@ theorem flagWire_inj2 {M j j' uB wB i i' : Nat} (hd : uB + M ≤ wB ∨ wB + M �
   rcases flagWire_cases (uB := uB) (wB := wB) h1 with ⟨e1, p1⟩ | ⟨e1, p1⟩ <;>
     rcases flagWire_cases (uB := uB) (wB := wB) h2 with ⟨e2, p2⟩ | ⟨e2, p2⟩ <;> omega
 
-set_option maxHeartbeats 8000000 in
 /-- **A group of the record keeps the invariant**, when the integer record fits the widths of
 its three steps and of the step after them. -/
 theorem recInv_group {n pad tr M nG uB wB zB u0 w0 : Nat} {g0 : Word}
@@ -333,10 +332,12 @@ theorem recInv_group {n pad tr M nG uB wB zB u0 w0 : Nat} {g0 : Word}
       · rw [g1w q (by omega), ite_eq_left h2]; exact hb hf1.2 (by omega)
   have FUhi : ∀ q, D0 ≤ q → q < M → g3 (uB + q) = g (uB + q) := by
     intro q h1 h2
-    rw [g3u q h2, ite_eq_right (by omega), g2u q h2, ite_eq_right (by omega), g1u q h2, ite_eq_right (by omega)]
+    rw [g3u q h2, ite_eq_right (by omega), g2u q h2, ite_eq_right (by omega), g1u q h2,
+      ite_eq_right (by omega)]
   have FWhi : ∀ q, D0 ≤ q → q < M → g3 (wB + q) = g (wB + q) := by
     intro q h1 h2
-    rw [g3w q h2, ite_eq_right (by omega), g2w q h2, ite_eq_right (by omega), g1w q h2, ite_eq_right (by omega)]
+    rw [g3w q h2, ite_eq_right (by omega), g2w q h2, ite_eq_right (by omega), g1w q h2,
+      ite_eq_right (by omega)]
   have Fout : ∀ v, (v < uB ∨ uB + M ≤ v) → (v < wB ∨ wB + M ≤ v) → (v < zB ∨ zB + 6 ≤ v) →
       g3 v = g v := by
     intro v h1 h2 h3
@@ -513,7 +514,6 @@ theorem testBit_two_mul (x q : Nat) :
     (2 * x).testBit q = (decide (1 ≤ q) && x.testBit (q - 1)) := by
   rw [show 2 * x = 2 ^ 1 * x by ring, Nat.testBit_two_pow_mul]
 
-set_option maxHeartbeats 2000000 in
 /-- **The preparation of the record**: `u` holds `2^n − K` and `w` holds `2x + 2^n − K`. -/
 theorem recInv_pre {n pad tr M nG uB wB zB K x : Nat} (L : RecLay n pad M nG uB wB zB)
     (hK1 : 1 ≤ K) (hK : K ≤ 2 ^ n) (hx : x < 2 ^ n) {g : Word} (hg : RecStart M uB wB zB x g) :
@@ -551,8 +551,8 @@ theorem recInv_pre {n pad tr M nG uB wB zB K x : Nat} (L : RecLay n pad M nG uB 
     · by_cases h1 : q ≤ n
       · rw [ite_eq_left (by omega), e0, Bool.false_xor, show wB + q - 1 = wB + (q - 1) by omega,
           g1o _ (by omega), hw (q - 1) (by omega), decide_eq_true (by omega), Bool.true_and]
-      · rw [ite_eq_right (by omega), ite_eq_right (by omega), g1o _ (by omega), hw q hq, hb hx (by omega),
-          hb hx (by omega), Bool.and_false]
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), g1o _ (by omega), hw q hq,
+          hb hx (by omega), hb hx (by omega), Bool.and_false]
   have g2o : ∀ v, (v < wB ∨ wB + n + 1 ≤ v) → g2 v = g1 v := fun v h ↦ by
     rw [← hg2]; unfold shlS; rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   -- `u` added into `w`
@@ -587,7 +587,6 @@ def RecDone (n pad tr M nG uB wB zB u0 w0 : Nat) (g0 : Word) (g : Word) : Prop :
     (∀ i < 6, g (zB + i) = false) ∧
     (∀ v, (v < uB ∨ uB + M ≤ v) → (v < wB ∨ wB + M ≤ v) → (v < zB ∨ zB + 6 ≤ v) → g v = g0 v)
 
-set_option maxHeartbeats 2000000 in
 /-- **The record on words**: from a word holding `x`, when the integer record from
 `(2^n − K, 2x + 2^n − K)` fits every width and ends at `(1, 1)`, the record leaves the stored
 flags of the integer record and clears the registers otherwise. -/
@@ -620,8 +619,8 @@ theorem gcdRecordW_done {n pad tr M nG uB wB zB K x : Nat} (L : RecLay n pad M n
   unfold gcdRecordW
   rw [hW]
   unfold flipW
-  have hu0 : G uB = true := by have := (I1 0 hD).1; simpa using! this
-  have hw0 : G wB = true := by have := (I1 0 hD).2; simpa using! this
+  have hu0 : G uB = true := by have := (I1 0 hD).1; simpa using this
+  have hw0 : G wB = true := by have := (I1 0 hD).2; simpa using this
   refine ⟨fun j hj i hi ↦ ?_, fun q hq hn ↦ ?_, fun q hq hn ↦ ?_, fun i hi ↦ ?_,
     fun v h1 h2 h3 ↦ ?_⟩
   · obtain ⟨q, h1, h2, h3⟩ := Fpos j hj i hi
@@ -673,7 +672,8 @@ theorem gsW_eq {D U W : Nat} (hU : U < 2 ^ D) (hW : W < 2 ^ D) (hu : U % 2 = 1) 
   · rw [ite_eq_left hA] at h ⊢
     rw [ite_eq_left hA, Nat.mod_eq_of_lt hW]
     have e1 : U + (2 ^ D - 1 - W) < 2 ^ D := by omega
-    rw [ite_eq_left hA, Nat.mod_eq_of_lt e1, show 2 ^ D - 1 - (U + (2 ^ D - 1 - W)) = W - U by omega]
+    rw [ite_eq_left hA, Nat.mod_eq_of_lt e1, show 2 ^ D - 1 - (U + (2 ^ D - 1 - W)) =
+      W - U by omega]
     have hev : (W - U) % 2 = 0 := by omega
     rw [Nat.testBit_zero, ite_eq_right (by simp; omega), Nat.mod_eq_of_lt (by omega),
       Nat.shiftRight_eq_div_pow, pow_one]
@@ -1112,7 +1112,6 @@ def recBits (n pad tr u0 w0 j : Nat) : Nat → Bool :=
     (recA n pad tr u0 w0 (3 * j + 1)) (recM n pad tr u0 w0 (3 * j + 1))
     (recA n pad tr u0 w0 (3 * j + 2)) (recM n pad tr u0 w0 (3 * j + 2))
 
-set_option maxHeartbeats 4000000 in
 /-- **A group's flags fetched and decompressed**: the six flag wires hold the group's flags and
 its stored wires are clear; compressing and storing them again gives the word back. -/
 theorem flags_fetch {n pad tr M nG uB wB zB u0 w0 j : Nat} (L : RecLay n pad M nG uB wB zB)
@@ -1200,7 +1199,6 @@ theorem recBits_seg {n pad tr u0 w0 j zB : Nat} (f : Word) {t : Nat} (ht : t < 3
   rw [seg_at (by omega), show zB + 2 * t + 1 = zB + (2 * t + 1) by omega, seg_at (by omega)]
   rcases (by omega : t = 0 ∨ t = 1 ∨ t = 2) with rfl | rfl | rfl <;> exact ⟨rfl, rfl⟩
 
-set_option maxHeartbeats 8000000 in
 /-- **A group of the division after the first, on words**: on a word whose flag wires are clear
 and whose stored wires hold the record's group `j`, it takes the registers from the division's
 before step `3j` to its before step `3j + 3`, and leaves the rest. -/
@@ -1273,7 +1271,6 @@ theorem cxRegW_abW {n aB bB A : Nat} (g : Word) (d : aB + n ≤ bB ∨ bB + (n +
   congr 1
   exact seg_congr fun k _ ↦ by simp
 
-set_option maxHeartbeats 8000000 in
 /-- The division's groups after the first, on words. -/
 theorem divIter_X {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y : Nat}
     (tape : Nat → Bool) (L : RecLay n pad M nG uB wB zB) (R : RplLay n M uB wB zB aB bB)
@@ -1302,7 +1299,6 @@ theorem divIter_X {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y : Nat
     rw [show 3 * (1 + m) = 3 * m + 3 by ring, show 3 * m + 3 + 3 = 3 * (m + 1) + 3 by ring] at e
     exact e
 
-set_option maxHeartbeats 8000000 in
 /-- **The division on words**: on a word holding `0` and `y` in the operand and the accumulator,
 whose flag wires are clear and whose stored wires hold the record's flags, `iqGcdDiv` leaves the
 accumulator at the division's last register and clears the operand, when the division's two
@@ -1391,7 +1387,6 @@ theorem cxRegW_abW0 {n aB bB B : Nat} (g : Word) (d : aB + n ≤ bB ∨ bB + (n 
   unfold abW
   rw [← seg_comm (b := bB) (n := n + 1) (b' := aB) (n' := n) (by omega), seg_idem]
 
-set_option maxHeartbeats 8000000 in
 /-- **A group of the multiplication between the last and the first, on words**: it takes the
 registers from after `3(nG − 1 − j)` undone steps to after three more, and leaves the rest. -/
 theorem mulGroup_abW {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y j : Nat}
@@ -1455,7 +1450,6 @@ theorem mulGroup_abW {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y j 
     show 3 * j + 2 - 2 = 3 * j by omega, show 3 * j + 2 - 1 = 3 * j + 1 by omega,
     show 3 * j + 2 - 0 = 3 * j + 2 by omega, e0, e1, e2, c6W_abW _ az bz, storeW_abW R hM, hst]
 
-set_option maxHeartbeats 8000000 in
 /-- The multiplication's groups between the last and the first, on words. -/
 theorem mulIter_X {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y : Nat}
     (tape : Nat → Bool) (L : RecLay n pad M nG uB wB zB) (R : RplLay n M uB wB zB aB bB)
@@ -1488,7 +1482,6 @@ theorem mulIter_X {n pad tr kap del tau nFix K M nG uB wB zB aB bB u0 w0 y : Nat
       show 3 * m + 3 + 3 = 3 * (m + 1) + 3 by ring] at e
     exact e
 
-set_option maxHeartbeats 16000000 in
 /-- **The multiplication on words**: on a word holding `0` and `y` in the operand and the
 accumulator, whose flag wires are clear and whose stored wires hold the record's flags,
 `iqGcdMul` leaves the registers after the multiplication's last step and its swap under the
@@ -1613,7 +1606,7 @@ theorem divAB_result {n kap tau nFix K pad tr u0 w0 x y nS : Nat} {c : ZMod (2 ^
     have : 2 ^ n % 2 = 0 := by
       rw [show n = (n - 1) + 1 by omega, pow_succ, Nat.mul_mod_left]
     omega
-  haveI : NeZero (2 ^ n - K) := ⟨by omega⟩
+  have : NeZero (2 ^ n - K) := ⟨by omega⟩
   obtain ⟨e1, e2, l1, l2⟩ := divAB_zmod hn hk hKo hK hu0 hw0 hu0z hw0z hy hc hfit hnw h nS hnS
     (le_refl _)
   rw [hend] at e1 e2
@@ -1643,7 +1636,7 @@ theorem mulAB_result {n kap tau nFix K pad tr u0 w0 x y nS : Nat} (hn : 1 ≤ n)
     have : 2 ^ n % 2 = 0 := by
       rw [show n = (n - 1) + 1 by omega, pow_succ, Nat.mul_mod_left]
     omega
-  haveI : NeZero (2 ^ n - K) := ⟨by omega⟩
+  have : NeZero (2 ^ n - K) := ⟨by omega⟩
   obtain ⟨e1, e2, l1, l2⟩ := mulAB_zmod hn hk hKo hK hu0 hw0 hy hfit hnw hend h (nS - 1) (by omega)
   rw [show nS - (nS - 1) = 0 + 1 by omega] at e1 e2
   have hr := recStep_zmod (N := 2 ^ n - K) (hfit 0 (by omega)).1 (hfit 0 (by omega)).2

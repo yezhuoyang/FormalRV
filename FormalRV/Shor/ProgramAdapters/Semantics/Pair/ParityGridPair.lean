@@ -279,7 +279,6 @@ theorem mpp_pair_any (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pl ph cb 
 
 open FormalRV.Shor.Program.GateLang in
 open FormalRV.QParam (elabAt) in
-set_option maxHeartbeats 4000000 in
 /-- the grid `for mL < nL: for mH < nH: when ⊕ i < W . (c[rec(i)] ∧ q): CZ(lo, hi)`, elaborated
     at any argument expressions whose values are as stated, lowers to `mppCom`. The inline
     phaseups of Gidney2025 and GE2021's `maskedPhaseParity` body are instances. -/

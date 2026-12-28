@@ -62,14 +62,14 @@ theorem fuse_leaves {A B : RotIR} {r : Run} (h : r ∈ leavesL (fuse A B)) :
   · rename_i _ r₁ ra r₂ rb hA
     have hA' : A = ra.reverse ++ [.leaf r₁] := by
       have := congrArg List.reverse hA
-      simpa using! this
+      simpa using this
     subst hA'
     simp only [leavesL_append, leavesL, leavesI, List.mem_append, List.mem_cons,
       List.mem_nil_iff, or_false] at h ⊢
     rcases h with h | h | h
     · exact Or.inl (Or.inl h)
     · exact Or.inr (Or.inr ⟨r₁, by simp, r₂, by simp, h⟩)
-    · exact Or.inr (Or.inl (Or.inr (by simpa using! h)))
+    · exact Or.inr (Or.inl (Or.inr (by simpa using h)))
   · rw [leavesL_append, List.mem_append] at h
     rcases h with h | h
     · exact Or.inl h
@@ -213,7 +213,7 @@ theorem flat_srcL_fuse (A B : RotIR) :
   · rename_i _ r₁ ra r₂ rb hA
     have hA' : A = ra.reverse ++ [.leaf r₁] := by
       have := congrArg List.reverse hA
-      simpa using! this
+      simpa using this
     subst hA'
     simp [List.flatMap_append, srcI, flat]
   · simp [List.flatMap_append]
@@ -242,7 +242,8 @@ theorem dict_regroup {c : Circ} {R : RotIR} (h : Dict c R) (hs : rawShiftFree c 
   | cifPar _ ih =>
       simp only [rawShiftFree] at hs
       exact .trans (.parUnfold _ _ _ _ _)
-        (.trans (.forRange _ _ _ (.ite _ (.cif _ (ih hs)) (.refl _))) (.symm (.parUnfold _ _ _ _ _)))
+        (.trans (.forRange _ _ _ (.ite _ (.cif _ (ih hs)) (.refl _)))
+        (.symm (.parUnfold _ _ _ _ _)))
   | embed _ _ ih =>
       simp only [rawShiftFree] at hs
       exact .embed _ (ih hs)

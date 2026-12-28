@@ -10,8 +10,9 @@ followed by `H t`. Its ideal target is `IQFT_matrix n`, the matrix
 `(y,x) ↦ (1/√2ⁿ)·exp(-2πi·x·y/2ⁿ)`. The module holds definitions only; `iqft_correct` in
 `IQFTCorrectness` proves that the circuit evaluates to the matrix.
 
-The verified object in this folder is the inverse QFT, the measurement-basis transform of QPE and Shor. The `dim`-polymorphic circuit
-pieces (`BaseUCom.real_QFTinv_layer`, `BaseUCom.QFTinv`) are also in `QPE/QPE.lean`.
+The verified object in this folder is the inverse QFT, the measurement-basis transform of QPE and
+Shor. The `dim`-polymorphic circuit pieces (`BaseUCom.real_QFTinv_layer`, `BaseUCom.QFTinv`) are
+also in `QPE/QPE.lean`.
 
 Supporting proofs: `IQFTCircuitCorrectness.lean` and `IQFTRecursiveArbitrary.lean`, with the
 helper definitions they run on in `IQFTDefinitions.lean`.

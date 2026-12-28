@@ -57,8 +57,8 @@ theorem paper_oracle_success {Ω : Type*} [Fintype Ω] (d : ℕ)
     (w : Ω → ℝ) (hw0 : ∀ ω, 0 ≤ w ω) (hw1 : ∑ ω, w ω = 1)
     (h : Ω → Pair scalarBits1 scalarBits2 → EuclideanSpace ℂ (Fin secpOrder))
     (B : Ω → Finset (Pair scalarBits1 scalarBits2))
-    (hagree : ∀ ω, ∀ e ∉ B ω, dlogOracle secpOrder d scalarBits1 scalarBits2 secpOrder_pos e = h ω e)
-    (hh : ∀ ω e, ‖h ω e‖ ≤ 1)
+    (hagree : ∀ ω, ∀ e ∉ B ω, dlogOracle secpOrder d scalarBits1 scalarBits2 secpOrder_pos e =
+    h ω e) (hh : ∀ ω e, ‖h ω e‖ ≤ 1)
     (hp : ∀ e, ∑ ω, w ω * (if e ∈ B ω then 1 else 0) ≤ pFail) :
     (553 : ℝ) / 1000 ≤ ∑ ω, w ω * prob (dlogKernel scalarBits1 scalarBits2)
       (goodOutcomes secpOrder d scalarBits1 scalarBits2) (h ω) := by

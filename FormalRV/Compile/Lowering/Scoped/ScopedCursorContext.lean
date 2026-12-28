@@ -3,10 +3,10 @@ import FormalRV.Compile.Lowering.Scoped.ScopedPreparationHistory
 /-!
 # Scoped cursor context of ports, records and reservations
 
-This module defines the scoped cursor `Invariant`, under which active ports, producer-tagged records and the
-reservation cursor advance together (`newPorts`, `written`, `update`, `update_records`, `result_ports`).
-Placement is interpreted before preparation binds any source ancilla, and `leaf`, `leaf_scope` and
-`leaf_reserved` preserve the invariant through a leaf.
+This module defines the scoped cursor `Invariant`, under which active ports, producer-tagged records
+and the reservation cursor advance together (`newPorts`, `written`, `update`, `update_records`,
+`result_ports`). Placement is interpreted before preparation binds any source ancilla, and `leaf`,
+`leaf_scope` and `leaf_reserved` preserve the invariant through a leaf.
 -/
 
 namespace FormalRV.Compile.ScopedCursorContext
@@ -81,7 +81,7 @@ theorem leaf_scope (result : ScopedLeafEmission.Result cfg caller position sourc
   | prepare species index =>
       refine ⟨scope.scalars, scope.arrays, scope.placement, ?_⟩
       simpa only [update, shape, newPorts, ScopedRecursiveContext.entry,
-        ScopedPortRelocation.prepare, Cursor.prepare] using!
+        ScopedPortRelocation.prepare, Cursor.prepare] using
         ScopedPreparationHistory.placed env cursor offset.logical above depth caller.ports
           scope.ports true true index caller.next species (by simp) fresh reserved
   | measure target reg index | frame target | rotation spec | conditional band target =>
@@ -112,10 +112,10 @@ theorem leaf (result : ScopedLeafEmission.Result cfg before.position.bindings
     exact ScopedSequenceRecords.leaf_tracked result before.records offset above depth env
       cursor.records valid.records fresh rounds
   · cases shape : result.op <;>
-      simpa [update, shape, Cursor.prepare, Cursor.write] using! valid.family
+      simpa [update, shape, Cursor.prepare, Cursor.write] using valid.family
   · cases shape : result.op <;>
       simpa [update, shape, Cursor.prepare, Cursor.write, PreparationExecution.Ports.bind,
-        GuardedPreparationCursor.Cursor.ports] using! valid.data
+        GuardedPreparationCursor.Cursor.ports] using valid.data
 
 #verify_clean written
 #verify_clean result_ports

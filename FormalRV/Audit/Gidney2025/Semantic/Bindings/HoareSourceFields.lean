@@ -3,11 +3,12 @@ import FormalRV.QParamSpec.QParam.QParamAst
 /-!
 # Named state fields extracted from parsed source writers
 
-This module extracts named state fields from parsed Gidney source writers. `writerTemplate` inspects the
-writer template under the binders of a coherent family, and `accumulatorLeaf` finds the accumulator's
-value by its band, independent of tensor association or extra workspace fields elsewhere in the source
-assertion. The extraction is syntax only; state meaning remains `Ket.denote`, and callers certify the
-extracted expressions against the actual source with equality lemmas.
+This module extracts named state fields from parsed Gidney source writers. `writerTemplate` inspects
+the writer template under the binders of a coherent family, and `accumulatorLeaf` finds the
+accumulator's value by its band, independent of tensor association or extra workspace fields
+elsewhere in the source assertion. The extraction is syntax only; state meaning remains
+`Ket.denote`, and callers certify the extracted expressions against the actual source with equality
+lemmas.
 -/
 
 set_option autoImplicit false

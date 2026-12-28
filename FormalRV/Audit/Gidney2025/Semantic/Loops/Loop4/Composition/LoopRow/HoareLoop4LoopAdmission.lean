@@ -3,15 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Calls.HoareLoo
 /-!
 # Fourth-loop table clauses at the rebased callee context
 
-Every fourth-loop table clause is transferred to the rebased callee context. The lookup values are the
-context's tables (`T.At c`); `0 < trunc` is read off the comparison clause (`trunc_pos_of_requires`), since
-the arithmetic guard `Mtrunc(modN, shT) ≤ trunc` alone does not imply it. `step_laws_of_loop`,
-`step_requires_of_loop` and `step_requires_at_amplitude` give the step's `requires` at every amplitude.
+Every fourth-loop table clause is transferred to the rebased callee context. The lookup values are
+the context's tables (`T.At c`); `0 < trunc` is read off the comparison clause
+(`trunc_pos_of_requires`), since the arithmetic guard `Mtrunc(modN, shT) ≤ trunc` alone does not
+imply it. `step_laws_of_loop`, `step_requires_of_loop` and `step_requires_at_amplitude` give the
+step's `requires` at every amplitude.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4LoopAdmission
 
@@ -134,10 +133,10 @@ theorem trunc_pos_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
   have hcmp := hr.1.2.2 0 hW'
   have hvj := bind_values c v hv "j" 0
   have ncmp : LookupNumeric T true true (Symbolic.Env.update v "j" 0) tanf :=
-    (lookup_iff F (c.withVar "j" ((0 : Nat) : ℂ)) (Symbolic.Env.update v "j" 0) hvj true true tanf ht T hT
-      h730 htl).mp hcmp
+    (lookup_iff F (c.withVar "j" ((0 : Nat) : ℂ)) (Symbolic.Env.update v "j" 0) hvj true true
+      tanf ht T hT h730 htl).mp hcmp
   have hpos := trunc_pos_of_comparison T true (Symbolic.Env.update v "j" 0) tanf ncmp
-  simpa [Symbolic.Env.update] using! hpos
+  simpa [Symbolic.Env.update] using hpos
 
 #verify_clean guard_of_requires
 #verify_clean step_laws_of_loop

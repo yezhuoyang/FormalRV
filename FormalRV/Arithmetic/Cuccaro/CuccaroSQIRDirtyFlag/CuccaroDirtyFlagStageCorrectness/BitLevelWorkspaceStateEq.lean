@@ -267,7 +267,8 @@ theorem sqir_style_modAddConst_dirtyFlag_state_eq
           have h_q_eq : q = q_start := by
             -- q ∈ [q_start, q_start + 2*bits], not q_start+2i+1, not q_start+2i+2.
             -- The only position left is q_start.
-            -- For q > q_start: q - q_start ≥ 1. If q - q_start = 2k+1: q = q_start + 2k+1, hq_b k contradicts. If q - q_start = 2k+2: q = q_start + 2k+2, hq_a k contradicts.
+            -- For q > q_start: q - q_start ≥ 1. If q - q_start = 2k+1: q = q_start + 2k+1, hq_b k
+            -- contradicts. If q - q_start = 2k+2: q = q_start + 2k+2, hq_a k contradicts.
             by_contra h_ne
             have h_gt : q_start < q := by omega
             have h_diff : 1 ≤ q - q_start := by omega

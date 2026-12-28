@@ -4,9 +4,9 @@ import FormalRV.Compile.FileCertificate.CursorReplayProbability
 /-!
 # File execution with branch-local observations and signed delivery
 
-This module states file execution with generated branch-local quantum observations (`observation`) and ideal
-signed delivery (`leaf`), in the theorem `correct`. Source bounds and the initial cursor are explicit
-finite-stage obligations for the producer.
+This module states file execution with generated branch-local quantum observations (`observation`)
+and ideal signed delivery (`leaf`), in the theorem `correct`. Source bounds and the initial cursor
+are explicit finite-stage obligations for the producer.
 -/
 
 namespace FormalRV.Compile.CursorFileExecution
@@ -58,9 +58,9 @@ theorem correct
         ExecutionSimulation.observe next.cursor.records initial next.physical))) := by
   have hc : ((DynamicPreparationMatch.spine c.tree).flatMap GuardedTargetExecution.atoms).all
       (DynamicFileStructure.checkAction c.code width place inventory) = true := by
-    simpa only [CursorReachability.atoms_spine] using! c.actions
+    simpa only [CursorReachability.atoms_spine] using c.actions
   have locals := CursorReplayLocals.plan c.physicalLayout c.block initial c.replay.plan
-    sourceChecked hc (fun next hn ↦ by simpa only [List.mem_singleton.mp hn] using! ready)
+    sourceChecked hc (fun next hn ↦ by simpa only [List.mem_singleton.mp hn] using ready)
   have result := DynamicReplaySimulation.certified_correct c.replay
     (CanonicalPreparation.sourceLeaf dataCapacity sourceWidth) (leaf c)
     (CursorObservationFamily.generate c.code dataCapacity sourceWidth width place inventory

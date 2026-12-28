@@ -125,7 +125,8 @@ theorem qftKernel_orthogonal (n : ℕ) (a a' : Fin (2 ^ n)) :
   have hN : 0 < 2 ^ n := Nat.two_pow_pos n
   have hN0 : ((2 : ℂ) ^ n) ≠ 0 := pow_ne_zero _ two_ne_zero
   have hterm : ∀ y : Fin (2 ^ n), qftKernel n a y * (starRingEnd ℂ) (qftKernel n a' y) =
-      (1 / (2 ^ n : ℂ)) ^ 2 * (ph (2 ^ n) a'.val y.val * (starRingEnd ℂ) (ph (2 ^ n) a.val y.val)) := by
+      (1 / (2 ^ n : ℂ)) ^ 2 * (ph (2 ^ n) a'.val y.val *
+      (starRingEnd ℂ) (ph (2 ^ n) a.val y.val)) := by
     intro y
     unfold qftKernel
     simp only [map_mul, map_div₀, map_one, map_pow, map_ofNat, Complex.conj_conj]
@@ -203,7 +204,8 @@ theorem dlogOracle_norm (hr : 0 < r) (e : Pair n1 n2) : ‖dlogOracle r d n1 n2 
 theorem ph_oracle (hr : 0 < r) (a b k : ℕ) :
     ph r ((a + d * b) % r) k =
       Complex.exp (2 * Real.pi * Complex.I * (a : ℂ) * (((k : ℝ) / r : ℝ) : ℂ)) *
-        Complex.exp (2 * Real.pi * Complex.I * (b : ℂ) * ((((d * k % r : ℕ) : ℝ) / r : ℝ) : ℂ)) := by
+        Complex.exp (2 * Real.pi * Complex.I * (b : ℂ) *
+        ((((d * k % r : ℕ) : ℝ) / r : ℝ) : ℂ)) := by
   have hr0 : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
   rw [ph_mod r _ k hr, ph, ← Complex.exp_add, Complex.exp_eq_exp_iff_exists_int]
   obtain ⟨q, hq⟩ : ∃ q : ℤ, q = ((d * k / r : ℕ) : ℤ) := ⟨_, rfl⟩
@@ -300,7 +302,8 @@ theorem prob_dlogOracle (hr : 0 < r) (S : Finset (Pair n1 n2)) [DecidablePred (�
   calc (∑ x : Pair n1 n2, if x ∈ S then dlogProb r d n1 n2 x.1.val x.2.val else 0) =
         ∑ x ∈ S, if x ∈ S then dlogProb r d n1 n2 x.1.val x.2.val else 0 :=
         (Finset.sum_subset (Finset.subset_univ S) fun x _ hx ↦ ite_eq_right hx).symm
-    _ = ∑ x ∈ S, dlogProb r d n1 n2 x.1.val x.2.val := Finset.sum_congr rfl fun x hx ↦ ite_eq_left hx
+    _ = ∑ x ∈ S, dlogProb r d n1 n2 x.1.val x.2.val := Finset.sum_congr rfl fun x hx ↦
+      ite_eq_left hx
 
 open scoped Classical in
 /-- The good pairs, as outcomes. -/

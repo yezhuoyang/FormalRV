@@ -3,11 +3,11 @@ import FormalRV.QParamSpecSys.CallMemory.PrimitiveCallMemory
 /-!
 # Canonical local storage and memory contract of a call
 
-This module defines `CallContractAssembly.LocalProof`, the canonical local storage and memory contract,
-independent of caller assembly, with `SourceServices.localInputs`, `LocalProof.ofStorage`,
-`LocalProof.certify` and `LocalProof.certify_eq`. Primitive implementations reuse their proved storage
-execution and its bounds. Opaque actions still require their own admission; no parent may replace calls
-by flattened operations.
+This module defines `CallContractAssembly.LocalProof`, the canonical local storage and memory
+contract, independent of caller assembly, with `SourceServices.localInputs`, `LocalProof.ofStorage`,
+`LocalProof.certify` and `LocalProof.certify_eq`. Primitive implementations reuse their proved
+storage execution and its bounds. Opaque actions still require their own admission; no parent may
+replace calls by flattened operations.
 -/
 namespace FormalRV.QParamSpecSys
 open FormalRV.System.SysProg

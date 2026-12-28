@@ -13,8 +13,8 @@ because the AND form lays other templates (each Toffoli an AND through one `|CCZ
 
 * `cat_noise_tables`, `cat_noise_program`: the printed count functions are the gadgets' counts as
   the located-noise chain renders them (`tableOKB`), and the printed `N_L`, `N_T` are the program's
-  (`renderLin`), by kernel reduction: the chain counts the AND form's templates as the OCaml compiler
-  prints them.
+  (`renderLin`), by kernel reduction: the chain counts the AND form's templates as the OCaml
+  compiler prints them.
 * `cat_quiet_lib`, `cat_program_budget`, `cat_program_requests`: only the phase-gradient preparation
   requests rotation synthesis, `gradBits` requests.
 * `cat_artifact_checked`: the artifact passes the located checker at every admitted, fitted point
@@ -28,7 +28,6 @@ because the AND form lays other templates (each Toffoli an AND through one `|CCZ
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.AliceBob.Compilation
 

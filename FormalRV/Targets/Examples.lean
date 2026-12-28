@@ -203,5 +203,6 @@ import FormalRV.Examples.CodePhases.ReaderPrinter
 
 Regression examples and compiler fixtures: the example modules under `FormalRV/Examples`.
 
-Build it with `lake build FormalRV.Targets.Examples`. It is part of `FormalRV.Targets.All`, not of the default target.
+Build it with `lake build FormalRV.Targets.Examples`. It is part of `FormalRV.Targets.All`, not of
+the default target.
 -/

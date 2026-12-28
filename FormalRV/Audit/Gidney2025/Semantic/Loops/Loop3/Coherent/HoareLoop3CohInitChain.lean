@@ -3,16 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohInit
 /-!
 # First three calls of the coherent gLoop3 row as branch stages
 
-This module runs the coherent `gLoop3` row's first three calls as three plain branch stages on the parsed
-input family. The main theorem `init_chain` shows that the state after copy, lookup and uncopy satisfies the
-branch invariant with no record written, the lookup's release records forgotten, and labels `labR (oldN 0)`;
-`cp_lab0_adm` shows that the copied input label is admitted by the lookup.
+This module runs the coherent `gLoop3` row's first three calls as three plain branch stages on the
+parsed input family. The main theorem `init_chain` shows that the state after copy, lookup and
+uncopy satisfies the branch invariant with no record written, the lookup's release records
+forgotten, and labels `labR (oldN 0)`; `cp_lab0_adm` shows that the copied input label is admitted
+by the lookup.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent
@@ -93,9 +91,9 @@ theorem cp_lab0_adm (z d : Nat) : LkAdm v (cpMap v (lab0 v z d)) := by
     unfold spanN; omega
   refine ⟨fun j hj ↦ ?_, fun j hj ↦ ?_⟩
   · rw [cpMap, cascActS_off _ _ _ _ _ _ _ (fun i hi ↦ by omega), lab0_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · rw [cpMap, cascActS_off _ _ _ _ _ _ _ (fun i hi ↦ by omega), lab0_ite]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_self]
 
 /-- The input family after copy, lookup and uncopy. -/
 theorem init_chain (a : Idx → ℂ) :
@@ -124,7 +122,7 @@ theorem init_chain (a : Idx → ℂ) :
     rw [lkRecs, mem_recs] at hw
     obtain ⟨k, hk, rfl⟩ := hw
     omega
-  have hlkd' : ∀ w ∈ lkRecs v ++ [], w < v "dim" := by simpa using! hlkd
+  have hlkd' : ∀ w ∈ lkRecs v ++ [], w < v "dim" := by simpa using hlkd
   have hlkW : ∀ w ∈ lkRecs v ++ [], ∀ q ∈ ([] : List Nat), q ≠ w :=
     fun w _ q hq ↦ absurd hq List.not_mem_nil
   have hrow1 := rows_of_exact (HoareCascadeContract.command (HoareLoop3StepUse.copyValues v))
@@ -179,7 +177,7 @@ theorem init_chain (a : Idx → ℂ) :
     obtain ⟨k, _, hk⟩ := hm
     change v "dlogBase" + 1 + 3 * i = v "cb" + k at hk
     omega
-  have I3 := stage_plain [] (lkRecs v ++ ([] ++ [])) [] hnil (by simpa using! hlkd) hnil
+  have I3 := stage_plain [] (lkRecs v ++ ([] ++ [])) [] hnil (by simpa using hlkd) hnil
     (fun w _ q hq ↦ absurd hq List.not_mem_nil) hdnil (S0 v) _ _ _ I2 (fun _ ↦ True)
     (fun _ _ _ _ ↦ trivial) (fun _ _ _ _ ↦ trivial)
     (HoareCascadeContract.command (HoareLoop3StepUse.copyValues v)) (fun _ ↦ 1) (cpMap v)

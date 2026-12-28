@@ -1012,8 +1012,8 @@ theorem exp_mod_r_shift (r : Nat) (h_r_pos : 0 < r) (k : Fin r) (n : Nat) :
     simp [hp, hq]; rw [Nat.add_comm]; exact (Nat.div_add_mod n r).symm
   have h_n_cC : (n : ℂ) = (p : ℂ) + (r : ℂ) * (q : ℂ) := by exact_mod_cast h_n_split
   rw [h_n_cC]
-  have h_split : -(2 * (Real.pi : ℂ) * Complex.I * (((p : ℂ) + (r : ℂ) * (q : ℂ)) * (k.val : ℂ))) / (r : ℂ)
-              = -(2 * (Real.pi : ℂ) * Complex.I * ((p : ℂ) * (k.val : ℂ))) / (r : ℂ)
+  have h_split : -(2 * (Real.pi : ℂ) * Complex.I * (((p : ℂ) + (r : ℂ) * (q : ℂ)) * (k.val : ℂ))) /
+    (r : ℂ) = -(2 * (Real.pi : ℂ) * Complex.I * ((p : ℂ) * (k.val : ℂ))) / (r : ℂ)
                 + (((-(q * k.val : Nat) : ℤ)) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) := by
     have h_qk : (((-(q * k.val : Nat) : ℤ)) : ℂ) = -((q : ℂ) * (k.val : ℂ)) := by
       push_cast; ring

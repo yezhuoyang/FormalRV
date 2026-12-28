@@ -691,9 +691,11 @@ theorem cuccaro_addConstGate_commute_update_outside_workspace
     = update (Gate.applyNat (cuccaro_prepareConstRead bits q_start c)
         (Gate.applyNat (cuccaro_n_bit_adder_full bits q_start)
           (Gate.applyNat (cuccaro_prepareConstRead bits q_start c) f))) flagPos v
-  rw [cuccaro_prepareConstRead_commute_update_outside_workspace bits q_start c flagPos v f hflag_out]
+  rw [cuccaro_prepareConstRead_commute_update_outside_workspace bits q_start c flagPos v f
+    hflag_out]
   rw [cuccaro_n_bit_adder_full_commute_update_outside_workspace bits q_start flagPos v _ hflag_out]
-  rw [cuccaro_prepareConstRead_commute_update_outside_workspace bits q_start c flagPos v _ hflag_out]
+  rw [cuccaro_prepareConstRead_commute_update_outside_workspace bits q_start c flagPos v _
+    hflag_out]
 
 /-- **Headline — addConstGate locality at workspace under outside update.** -/
 theorem cuccaro_addConstGate_update_outside_workspace_at
@@ -776,7 +778,7 @@ theorem sqir_conditionalAddConstGate_target_decode
     rw [h_b_stream, h_a_stream]
     have h_sumfb := Adder.sumfb_eq_testBit_add_gen false x 0 i
     unfold Adder.sumfb at h_sumfb
-    simpa [Bool.toNat] using! h_sumfb
+    simpa [Bool.toNat] using h_sumfb
   | true =>
     have h_flag_true : (update (cuccaro_input_F q_start false 0 x) flagPos true) flagPos
                       = true := update_eq _ _ _

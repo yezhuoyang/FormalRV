@@ -6,13 +6,13 @@ import FormalRV.QParamSpec.ExprLemmas
 /-!
 # Meaning of a parsed spec block on the canonical rail
 
-This module says what it means for a program to satisfy a parsed spec block, on the rail `c_eval`. It
-maps kets and assertions to states (`Ket.toVec`, `Assertion.toVec`), shows that a writer denotes a
-projector (`Writer.proj`, `padBand`), and defines the obligations for the columns: `satisfiesWriter` and
-`satisfiesKetStab` for `ensures`, with `forgetRest` for the wires an assertion does not name, the Hoare
-triple `specTriple`, the cost check `specCostOK`, and the Born read-off `specOutcomes` for `outcomes`. It
-also defines the classical-register check `specCregOf` and the context `blockCtx` derived from a block
-and its elaboration environment.
+This module says what it means for a program to satisfy a parsed spec block, on the rail `c_eval`.
+It maps kets and assertions to states (`Ket.toVec`, `Assertion.toVec`), shows that a writer denotes
+a projector (`Writer.proj`, `padBand`), and defines the obligations for the columns:
+`satisfiesWriter` and `satisfiesKetStab` for `ensures`, with `forgetRest` for the wires an assertion
+does not name, the Hoare triple `specTriple`, the cost check `specCostOK`, and the Born read-off
+`specOutcomes` for `outcomes`. It also defines the classical-register check `specCregOf` and the
+context `blockCtx` derived from a block and its elaboration environment.
 -/
 
 set_option autoImplicit false
@@ -180,9 +180,9 @@ Why this AND not three folds.  An earlier revision had `ketConst`/`ketE` folding
 `BaseUCom.proj` through `bandProj` while `ketPlus`/`ketMinus` folded `pmProj` through a *different*
 `foldl` (no `zipIdx`) written out inline — three spellings of one idea, so every property had to be
 proved three times.  But `BaseUCom.proj q dim b` is `pad_u dim q (bool_to_matrix b)` **by
-definition**, and `pmProj` is a single-wire pad too (`FormalRV/Examples/DJ/GadgetSpec.lean`'s `minusProj_eq_pad`).
-So one fold over `pad_u` covers the whole `Writer` grammar, and §1c proves Hermiticity,
-idempotence and cross-wire commutation once for all of it. -/
+definition**, and `pmProj` is a single-wire pad too (`FormalRV/Examples/DJ/GadgetSpec.lean`'s
+`minusProj_eq_pad`). So one fold over `pad_u` covers the whole `Writer` grammar, and §1c proves
+Hermiticity, idempotence and cross-wire commutation once for all of it. -/
 noncomputable def padBand (dim : Nat) (ws : List Nat)
     (M : Nat → Matrix (Fin 2) (Fin 2) ℂ) : Square dim :=
   ws.zipIdx.foldl (fun P p => P * pad_u dim p.1 (M p.2)) 1
@@ -197,7 +197,8 @@ theorem bandProj_eq_padBand (dim : Nat) (ws : List Nat) (bitAt : Nat → Bool) :
 
 /-- `|+⟩`/`|−⟩` as projectors — `H · P_b · H`.
 
-**This is DJ's definition, adopted wholesale.**  `minusProj` in `FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean` already defines
+**This is DJ's definition, adopted wholesale.**  `minusProj` in
+`FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean` already defines
 `minusProj q dim = uc_eval (H q) * proj q dim true * uc_eval (H q)`, and the `minus : Bool` of the
 grammar lines up exactly with `proj`'s `b : Bool` — so `|−⟩` is `b = true` and `|+⟩` is `b = false`,
 and `FormalRV.Examples.DJ.Spec.minusProj_is_pmProj` is `rfl`.
@@ -245,14 +246,14 @@ theorem prod_conjTranspose {dim : Nat} (L : List (Square dim)) (hH : ∀ M ∈ L
 /-- A product of pairwise-commuting idempotents is idempotent. -/
 theorem prod_idem {dim : Nat} : ∀ (L : List (Square dim)), (∀ M ∈ L, IsIdempotentElem M) →
     L.Pairwise Commute → IsIdempotentElem L.prod
-  | [], _, _ => by simpa using! IsIdempotentElem.one
+  | [], _, _ => by simpa using IsIdempotentElem.one
   | x :: t, hI, hP => by
       have hx : IsIdempotentElem x := hI x (by simp)
       have ht : IsIdempotentElem t.prod :=
         prod_idem t (fun M hM => hI M (by simp [hM])) (List.Pairwise.of_cons hP)
       have hc : Commute x t.prod :=
         Commute.list_prod_right t x (fun y hy => List.rel_of_pairwise_cons hP hy)
-      simpa using! IsIdempotentElem.mul_of_commute hc hx ht
+      simpa using IsIdempotentElem.mul_of_commute hc hx ht
 
 /-- The factors of a `padBand`, in order. -/
 noncomputable def padFactors (dim : Nat) (ws : List Nat)
@@ -285,9 +286,9 @@ theorem padFactors_pairwise (dim : Nat) (ws : List Nat) (h : ws.Nodup)
 
 This is the lemma that lets A lane's existing, clause-by-clause `A` proof discharge a parsed
 `ensures`.  A parsed writer denotes one projector (`⊗` is `*`), while a hand-written `A` column is
-a conjunction of per-band stabilisations — `dj_A` is literally `(∀ i < n, proj i …) ∧ minusProj n …`.
-Without this, binding a lane to its parse would mean re-proving the lane. With it, the existing
-proof is carried across unchanged. -/
+a conjunction of per-band stabilisations — `dj_A` is literally
+`(∀ i < n, proj i …) ∧ minusProj n …`. Without this, binding a lane to its parse would mean
+re-proving the lane. With it, the existing proof is carried across unchanged. -/
 theorem prod_stabilises {dim : Nat} (ρ : DensityMat dim) :
     ∀ (L : List (Square dim)), (∀ M ∈ L, M * ρ * Mᴴ = ρ) → L.prod * ρ * (L.prod)ᴴ = ρ
   | [], _ => by simp
@@ -343,7 +344,8 @@ theorem padBand_trace_sandwich (dim : Nat) (ws : List Nat) (h : ws.Nodup)
       = Matrix.trace (padBand dim ws M * ρ) := by
   rw [padBand_conjTranspose dim ws h M hH, Matrix.trace_mul_cycle, padBand_idem dim ws h M hI]
 
--- bool_to_matrix_conjTranspose: the one copy is BaseUCom.bool_to_matrix_conjTranspose (Core/UComUnitary.lean §2b).
+-- bool_to_matrix_conjTranspose: the one copy is BaseUCom.bool_to_matrix_conjTranspose
+-- (Core/UComUnitary.lean §2b).
 
 theorem bool_to_matrix_idem (b : Bool) :
     BaseUCom.bool_to_matrix b * BaseUCom.bool_to_matrix b = BaseUCom.bool_to_matrix b := by
@@ -390,8 +392,8 @@ theorem pmBand_idem (dim : Nat) (ws : List Nat) (h : ws.Nodup) (minus : Bool) :
   padBand_idem dim ws h _ (fun _ => pmMat_idem minus)
 
 /-- A gate on another wire commutes past a `|±⟩` projector — the same `pad_u_disjoint_comm'`
-    that powers the band toolbox.  `FormalRV/Examples/DJ/GadgetSpec.lean`'s `pad_comm_minusProj` is now
-    literally the `minus := true` instance of this (its `minusProj` is this file's `pmProj` by
+    that powers the band toolbox.  `FormalRV/Examples/DJ/GadgetSpec.lean`'s `pad_comm_minusProj` is
+    now literally the `minus := true` instance of this (its `minusProj` is this file's `pmProj` by
     `rfl` — see `FormalRV.Examples.DJ.Spec.minusProj_is_pmProj`). -/
 theorem pad_comm_pmProj (dim q c : Nat) (minus : Bool) (hqc : q ≠ c)
     (A : Matrix (Fin 2) (Fin 2) ℂ) :
@@ -412,8 +414,8 @@ noncomputable def Writer.proj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) :
 /-! ### §1d Consolidation pins — the claims of this refactor, machine-checked
 
 Prose about "one construction" is worth nothing.  These theorems go red if it stops being true.
-`scripts/checks/check_one_semantics.py` is the companion guard: it catches a second definition appearing
-tomorrow, which a theorem about today's definitions cannot. -/
+`scripts/checks/check_one_semantics.py` is the companion guard: it catches a second definition
+appearing tomorrow, which a theorem about today's definitions cannot. -/
 
 /-- Every writer atom's projector is a `padBand`.  Four arms, four `rfl`s. -/
 theorem writer_ketConst_is_padBand (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
@@ -451,7 +453,8 @@ theorem writer_atom_conjTranspose (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Na
   · rw [writer_ketMinus_is_padBand]; exact pmBand_conjTranspose dim _ h true
   · intro e
     rw [writer_ketE_is_padBand]
-    exact padBand_conjTranspose dim _ h _ (fun j => FormalRV.Framework.BaseUCom.bool_to_matrix_conjTranspose _)
+    exact padBand_conjTranspose dim _ h _
+      (fun j => FormalRV.Framework.BaseUCom.bool_to_matrix_conjTranspose _)
 
 /-! ### §1e The channel preserves hermiticity — the missing half of every `ensures`
 
@@ -462,8 +465,8 @@ The lanes prove one-sided support statements — `Grover.ZeroAt dim q ρ` is lit
 `proj q dim false * ρ = ρ`, and `Lookup`/`MeasAdder` have the same shape.  `satisfiesWriter` below
 demands a conjugation, `P * ρ * Pᴴ = ρ`.  Getting from one to the other needs `ρ * P = ρ`, i.e.
 `ρᴴ = ρ` — and `DensityMat` is `abbrev DensityMat := Square dim`, with the physical constraints
-deliberately not in the type (`DensityMat` in `FormalRV/Core/DensitySem.lean`).  So Hermiticity is not free; it
-has to be propagated through the channel, and nothing did.
+deliberately not in the type (`DensityMat` in `FormalRV/Core/DensitySem.lean`).  So Hermiticity is
+not free; it has to be propagated through the channel, and nothing did.
 
 It is four cases, because `BaseCom` has four constructors.  `cskip` is the identity; `embedU`
 conjugates; `useq` composes; `meas` conjugates by each projector and adds.  Every one preserves
@@ -626,7 +629,8 @@ theorem satisfiesWriter_ketConst_of_support (de : DefEnv) (fuel : Nat) (c : Ctx)
   show Writer.proj de fuel c dim (.ketConst b band) * c_eval C ρ
       * (Writer.proj de fuel c dim (.ketConst b band))ᴴ = c_eval C ρ
   rw [writer_ketConst_is_padBand]
-  refine padBand_stabilises_of_support dim _ _ (fun _ => FormalRV.Framework.BaseUCom.bool_to_matrix_conjTranspose b) _
+  refine padBand_stabilises_of_support dim _ _
+    (fun _ => FormalRV.Framework.BaseUCom.bool_to_matrix_conjTranspose b) _
     (c_eval_conjTranspose C ρ hρ) (fun p hp => ?_)
   have hmap : (band.wires de fuel c).zipIdx.map Prod.fst = band.wires de fuel c := by simp
   exact hcell p.1 (by rw [← hmap]; exact List.mem_map_of_mem hp)
@@ -712,8 +716,8 @@ tree.  The corrected notion is built here and the `| none =>` arm of `specTriple
 and is already in the measurement semantics.  So the whole construction is four `Com`s deep and
 needs no new import, no matrix helper, and no reordering of this file.
 
-**Why this lives here and not in `FormalRV/Examples/Primer/StabArm.lean`.**  StabArm is downstream of
-`Rail.lean`, and Rail contains two `| none =>`-arm producers that must be repaired in place.  The
+**Why this lives here and not in `FormalRV/Examples/Primer/StabArm.lean`.**  StabArm is downstream
+of `Rail.lean`, and Rail contains two `| none =>`-arm producers that must be repaired in place.  The
 earlier bridge route (`specTripleStabilises_of_specTriple`, which takes the old `specTriple` as a
 hypothesis) cannot survive the flip: after it there is no old `specTriple` to bridge from. -/
 
@@ -912,8 +916,8 @@ def Assertion.asWriter (a : Assertion) : Option Writer :=
 /-- **This equality is too strong, and DJ's existing proof is the evidence.  Do not build on
     it — see `specTripleStabilises` below for the shape that is actually owed.**
 
-    `FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean`'s `dj_A` — already proved — states the same content as
-    `ensures {{ |0⟩_q[0,n) ⊗ |−⟩_q[n] }}` like this:
+    `FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean`'s `dj_A` — already proved — states the same
+    content as `ensures {{ |0⟩_q[0,n) ⊗ |−⟩_q[n] }}` like this:
 
     ```
     (∀ i < n, proj i dim false * ρ_out * (proj i dim false)ᴴ = ρ_out)     -- A1: inputs at |0⟩
@@ -1011,8 +1015,9 @@ noncomputable def specCostOK (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx
 `ensures` and `outcomes`.  Anyone re-binding a lane must check which, because the two have
 different meanings and different proofs.
 
-**And the read-off itself is already duplicated in the tree** — `FormalRV.Examples.Grover.Spec.readsProb` is
-`trace (recProj dim rec n s * ρ)` while `FormalRV.Examples.DJ.Spec.probAllRecordsZero` is
+**And the read-off itself is already duplicated in the tree** —
+`FormalRV.Examples.Grover.Spec.readsProb` is `trace (recProj dim rec n s * ρ)` while
+`FormalRV.Examples.DJ.Spec.probAllRecordsZero` is
 `(trace (recProj dim rec n * ρ * (recProj dim rec n)ᴴ)).re`, over two different `recProj`s.  They
 agree (a projector satisfies `tr (PρPᴴ) = tr (Pρ)`), but nothing says so.  The core defines one
 below; both lanes owe a `rfl`-or-one-lemma alias to it. -/
@@ -1211,7 +1216,8 @@ as useless as the old one, and the `≥ 1/8` rows would still be unprovable — 
 worth the name if some reading in the window satisfies the predicate.  These three say one does.
 
 The witness is the band's own base bit, and it is the reading the old window could never hold:
-under `hi - lo` the window stopped at or below `lo`, so `2 ^ lo` was out of range by construction. -/
+under `hi - lo` the window stopped at or below `lo`, so `2 ^ lo` was out of range by
+construction. -/
 
 /-- **The positive twin of a band reading `0`, with its value** — set the base bit and the
 band reads at least `1`, at any stride.  Bit `j` of the read sits at `lo + stride*j`, so `j = 0` is
@@ -1241,7 +1247,7 @@ theorem bandRead_value_at_a_set_base_bit (de : DefEnv) (F : Nat) (c : Ctx)
     simp only [ha, hb, hsv, hm]
     rw [ite_eq_right (by simp; omega)]
   · have := foldl_add_ge_head (fun j => if c.regs (a + s * j) then 2 ^ j else 0) m
-    simpa [hreg] using! this
+    simpa [hreg] using this
 
 /-- the reading is nonzero as a complex number… -/
 theorem bandRead_ne_zero_at_a_set_base_bit (de : DefEnv) (F : Nat) (c : Ctx)
@@ -1294,8 +1300,8 @@ theorem eventWidth_admits_a_reading_that_sets_a_nonempty_bands_base
         (SExpr.bandRead sp lo hi st)) ≠ 0 := by
   have hcov : a < eventWidth de F c pr := by
     have := eventWidth_covers_every_slot_a_nonempty_band_names de F c pr (lo, hi) hmem
-      (by simpa [hloc, hhic] using! hab)
-    simpa [hloc] using! this
+      (by simpa [hloc, hhic] using hab)
+    simpa [hloc] using this
   refine ⟨Nat.pow_lt_pow_right (by norm_num) hcov, ?_⟩
   exact bandRead_toI_ne_zero_at_a_set_base_bit de F
     { c with regs := fun k => Nat.testBit (baseBitReading a) k } sp lo hi st a b s
@@ -1320,8 +1326,9 @@ theorem eventWidthByMaxBandWidth_eq_eventWidth_of_zero_bases (de : DefEnv) (fuel
 
 /-- **The no-op, at the probability.**  The repaired `eventProb` is the old `eventProb` —
 term for term, at every state and every predicate — whenever every band of the predicate starts at
-`0`.  `Shor.prog:161` writes `c[0, m)`, so `FormalRV/Audit/Textbook/Semantic/Readout/Outcomes/OutcomesRow.lean`'s proved
-`outcomes` row reads exactly the number it read before. -/
+`0`.  `Shor.prog:161` writes `c[0, m)`, so
+`FormalRV/Audit/Textbook/Semantic/Readout/Outcomes/OutcomesRow.lean`'s proved `outcomes` row reads
+exactly the number it read before. -/
 theorem eventProb_is_unchanged_when_every_band_starts_at_zero (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (ρ : DensityMat dim) (pr : SProp')
     (hlo : ∀ b ∈ pr.cBands, toN (SExpr.evalF de fuel c b.1) = 0) :
@@ -1538,7 +1545,7 @@ Together these say the constructor introduces no new notion of state: anything i
 already denotable at every concrete bound, and the only thing gained is a symbolic one. -/
 
 private theorem toN_natCast (n : Nat) : (toI ((n : ℕ) : ℂ)).toNat = n := by simp [toI_natCast]
-private theorem toN_zeroC : (toI (0 : ℂ)).toNat = 0 := by simpa using! toN_natCast 0
+private theorem toN_zeroC : (toI (0 : ℂ)).toNat = 0 := by simpa using toN_natCast 0
 private theorem toN_twoC : (toI (2 : ℂ)).toNat = 2 := by
   have h : ((2 : ℕ) : ℂ) = (2 : ℂ) := by norm_num
   rw [← h, toN_natCast 2]

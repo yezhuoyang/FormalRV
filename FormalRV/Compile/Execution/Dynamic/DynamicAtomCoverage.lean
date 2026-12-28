@@ -4,8 +4,9 @@ import FormalRV.Compile.Execution.Dynamic.DynamicPreparationMatch
 # Coverage of the executable atom checks
 
 This module proves coverage of the executable atom checks, stated against the independent matching
-relations: `execution_complete`, `preparation_complete` and `checkAtoms_complete` show the checks accept
-every atom the relations match. No successful check or supplied compiler receipt is a premise.
+relations: `execution_complete`, `preparation_complete` and `checkAtoms_complete` show the checks
+accept every atom the relations match. No successful check or supplied compiler receipt is a
+premise.
 -/
 
 namespace FormalRV.Compile.DynamicAtomCoverage

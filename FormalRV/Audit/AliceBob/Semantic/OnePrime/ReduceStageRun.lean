@@ -4,24 +4,23 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Body.OnePrimeRunD
 /-!
 # `abReduce` and `abUnreduce` on the master family of one prime
 
-This module runs the lowered bodies of `abReduce` and `abUnreduce` on the master family of the one-prime
-body. `reduce_run` carries the branch invariant whose labels hold the dlog word `D1 y` to the invariant
-whose labels hold `E2 y`, the word after the `D - cl` reduction steps, with the records of `abReduce`
-forgotten. `unreduce_run` first merges the branches of the third loop's records, at the reading's own
-sign, once those records are forgotten; `abUnreduce` then returns the dlog word to `D1 y`.
+This module runs the lowered bodies of `abReduce` and `abUnreduce` on the master family of the
+one-prime body. `reduce_run` carries the branch invariant whose labels hold the dlog word `D1 y` to
+the invariant whose labels hold `E2 y`, the word after the `D - cl` reduction steps, with the
+records of `abReduce` forgotten. `unreduce_run` first merges the branches of the third loop's
+records, at the reading's own sign, once those records are forgotten; `abUnreduce` then returns the
+dlog word to `D1 y`.
 
-Both are the stages `reduce_stage` and `unreduce_stage` at the master label `oneLab`. The master family,
-its geometry `OPGeo`, the words `D1` and `E2`, the label lemmas `l2_adm`, `l2_move`, `u2_adm`, `u2_move`,
-the record merge `merge_records_signed` and the facts `cb_order`, `W_off_reg2`, `W_clean` are Gidney2025's.
+Both are the stages `reduce_stage` and `unreduce_stage` at the master label `oneLab`. The master
+family, its geometry `OPGeo`, the words `D1` and `E2`, the label lemmas `l2_adm`, `l2_move`,
+`u2_adm`, `u2_move`, the record merge `merge_records_signed` and the facts `cb_order`, `W_off_reg2`,
+`W_clean` are Gidney2025's.
 
 It follows Gidney2025's `OnePrimeRunA2` (`run2`) and `OnePrimeRunD` (`run6`), which prove the two
 statements for the lowered bodies of `gLoop2` and `gUnloop2`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
@@ -38,9 +37,10 @@ open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables)
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.Audit.Gidney2025.HoareLoop3Coherent (BrInv givenW keyBranch nRec)
 open FormalRV.Audit.Gidney2025.HoareLoop1Coherent (dl)
-open FormalRV.Audit.Gidney2025.OnePrimeFramed (ampC Reg2 OPGeo L3Rel w3v w1v oneLab D1 E2 cb2 cb3 cb4
-  cb5 cb6 l2W pW rs κrec κrec_norm L5 W_clean W_off_reg2 cb_order cb6_end rb_ge' one_prime_band wpos_top
-  valT_lt l2_adm l2_move u2_adm u2_move)
+open FormalRV.Audit.Gidney2025.OnePrimeFramed
+  (ampC Reg2 OPGeo L3Rel w3v w1v oneLab D1 E2 cb2 cb3 cb4
+  cb5 cb6 l2W pW rs κrec κrec_norm L5 W_clean W_off_reg2 cb_order cb6_end rb_ge' one_prime_band
+  wpos_top valT_lt l2_adm l2_move u2_adm u2_move)
 
 section reduce
 variable (TB : Tables) (v : String → Nat) (h : OPGeo v) (F : Nat) (aenv : ArrEnv)

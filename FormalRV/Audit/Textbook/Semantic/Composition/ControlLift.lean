@@ -5,36 +5,40 @@ import FormalRV.QPE.ControlCompileChannel
 /-!
 # `Com.control?` on the phase-free permutation fragment
 
-`WorkBandLinearity.shorWorkClean_wire_of_R2` needs `OuterRelabel dim C_loop g` for the controlled-modmult
-loop of `shor`. This module gives `Com.control?` a semantics on the fragment carved out by the
-vector-level structural predicate `Relabels` (basis permutations, no phases), defined by recursion
-mirroring `Com.control?`'s four arms (`cskip`, `embedU`, `useq` with an existential intermediate relabel,
-and `meas => False`). `relabels_control?` lifts a relabel through a control to `Shor.ProgramAdapters.CircPairRail.cifSem q g`,
-`outerRelabel_of_relabels` is the arrow back down to `OuterRelabel`, and `outerRelabel_control?` and
-`outerRelabel_control?_gate` conclude `OuterRelabel`, the `hrel` slot of `shorWorkClean_wire_of_R2`.
+`WorkBandLinearity.shorWorkClean_wire_of_R2` needs `OuterRelabel dim C_loop g` for the
+controlled-modmult loop of `shor`. This module gives `Com.control?` a semantics on the fragment
+carved out by the vector-level structural predicate `Relabels` (basis permutations, no phases),
+defined by recursion mirroring `Com.control?`'s four arms (`cskip`, `embedU`, `useq` with an
+existential intermediate relabel, and `meas => False`). `relabels_control?` lifts a relabel through
+a control to `Shor.ProgramAdapters.CircPairRail.cifSem q g`, `outerRelabel_of_relabels` is the arrow
+back down to `OuterRelabel`, and `outerRelabel_control?` and `outerRelabel_control?_gate` conclude
+`OuterRelabel`, the `hrel` slot of `shorWorkClean_wire_of_R2`.
 `shorWorkClean_wire_of_controlled_body` plugs the lift into `WorkBandLinearity`'s band-2 rule.
 
 ## Scope
 
-This module does not prove the matrix `useq` lift `(P0+P1A)(P0+P1B) = P0+P1(AB)`, the missing step that
-`ProgramRow` §13c names for (G2-1); `control_compile_adequate` is used only at `embedU` leaves. The `meas`
-arm is unreachable, since `Com.control?` refuses a measured body, as in `freshC_control?`.
+This module does not prove the matrix `useq` lift `(P0+P1A)(P0+P1B) = P0+P1(AB)`, the missing step
+that `ProgramRow` §13c names for (G2-1); `control_compile_adequate` is used only at `embedU` leaves.
+The `meas` arm is unreachable, since `Com.control?` refuses a measured body, as in
+`freshC_control?`.
 
 ## Why `OuterRelabel` alone is not enough (§Z)
 
-The natural statement, "`OuterRelabel dim C g` and `q ∉ support` imply `OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem q g)`",
-is false, and `outerRelabel_is_NOT_enough` refutes it. `OuterRelabel` is a conjugation statement
-(`U ρ Uᴴ`), so it is blind to a global phase, while a control turns a global phase into a relative one.
-The witness is `negI := Z 0 ⨾ X 0 ⨾ Z 0 ⨾ X 0` at `dim = 2`, which is `-I` built inside the base alphabet;
-`negI_outerRelabel` and `negI_not_relabels` pin the gap as exactly the global phase. `Relabels` is strictly
-stronger than `OuterRelabel`.
+The natural statement, "`OuterRelabel dim C g` and `q ∉ support` imply
+`OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem q g)`", is false, and
+`outerRelabel_is_NOT_enough` refutes it. `OuterRelabel` is a conjugation statement (`U ρ Uᴴ`), so it
+is blind to a global phase, while a control turns a global phase into a relative one. The witness is
+`negI := Z 0 ⨾ X 0 ⨾ Z 0 ⨾ X 0` at `dim = 2`, which is `-I` built inside the base alphabet;
+`negI_outerRelabel` and `negI_not_relabels` pin the gap as exactly the global phase. `Relabels` is
+strictly stronger than `OuterRelabel`.
 
 ## `hfix` is derived
 
-"The body does not move the control wire" is not a side condition: `Com.control? c C = some C'` forces
-`c ∉ u.support` at every `embedU` leaf, a unitary fresh at `c` commutes with `pad_u c proj_b`, and that pins
-wire `c` after the relabel (`uvec_fixes_wire`, `relabels_fixesWire`). The composition law
-`ctrlRelabel_comp` does need it, and `hfix_is_load_bearing` shows so.
+"The body does not move the control wire" is not a side condition: `Com.control? c C = some C'`
+forces `c ∉ u.support` at every `embedU` leaf, a unitary fresh at `c` commutes with
+`pad_u c proj_b`, and that pins wire `c` after the relabel (`uvec_fixes_wire`,
+`relabels_fixesWire`). The composition law `ctrlRelabel_comp` does need it, and
+`hfix_is_load_bearing` shows so.
 -/
 
 namespace FormalRV.QParamSpec.CorpusShorRow.ControlLift
@@ -54,10 +58,10 @@ open Matrix
 
     It is *deliberately* not `OuterRelabel`.  §6 exhibits a `BaseCom` for which
     `OuterRelabel dim C id` holds, `Com.control? c C = some C'`, and
-    `OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem c id)` is **false** — the conjugation form is blind to a
-    global phase, and a control turns a global phase into a relative one.  So the lift cannot be
-    stated with `OuterRelabel` as its hypothesis.  `Relabels` is exactly the strengthening that
-    fixes it, and §3 is the arrow back down to `OuterRelabel`. -/
+    `OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem c id)` is **false** — the
+    conjugation form is blind to a global phase, and a control turns a global phase into a relative
+    one.  So the lift cannot be stated with `OuterRelabel` as its hypothesis.  `Relabels` is exactly
+    the strengthening that fixes it, and §3 is the arrow back down to `OuterRelabel`. -/
 def Relabels {dim : Nat} : BaseCom dim → ((Nat → Bool) → (Nat → Bool)) → Prop
   | Com.cskip,      g => ∀ f, g f = f
   | Com.embedU u,   g => ∀ f, uc_eval u * f_to_vec dim f = f_to_vec dim (g f)
@@ -147,7 +151,8 @@ theorem outerRelabel_of_relabels {dim : Nat} :
       intro g hg f f'
       have h := (relabels_embedU_iff u g).mp hg
       show uc_eval u * (f_to_vec dim f * (f_to_vec dim f')ᴴ) * (uc_eval u)ᴴ = _
-      rw [FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (uc_eval u) (f_to_vec dim f) (f_to_vec dim f'), h f, h f']
+      rw [FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (uc_eval u) (f_to_vec dim f)
+        (f_to_vec dim f'), h f, h f']
   | useq a b iha ihb =>
       intro g hg f f'
       obtain ⟨g1, g2, h1, h2, hcomp⟩ := (relabels_useq_iff a b g).mp hg
@@ -164,7 +169,8 @@ theorem relabels_control_embedU {dim c : Nat} (hc : c < dim) (u : BaseUCom dim)
     (hsupp : c ∉ u.support) (hwt : UCom.WellTyped dim u)
     (g : (Nat → Bool) → (Nat → Bool))
     (h : ∀ f, uc_eval u * f_to_vec dim f = f_to_vec dim (g f)) :
-    ∀ f, uc_eval (control c u) * f_to_vec dim f = f_to_vec dim (Shor.ProgramAdapters.CircPairRail.cifSem c g f) := by
+    ∀ f, uc_eval (control c u) * f_to_vec dim f =
+    f_to_vec dim (Shor.ProgramAdapters.CircPairRail.cifSem c g f) := by
   intro f
   have hfix := uvec_fixes_wire hc u hsupp g h
   rw [FormalRV.SQIRPort.control_compile_adequate c u hc hsupp hwt,
@@ -207,7 +213,8 @@ theorem relabels_control? {dim c : Nat} (hc : c < dim) :
       obtain ⟨g1, g2, h1, h2, hcomp⟩ := (relabels_useq_iff a b g).mp hg
       have hfix1 : ∀ f, g1 f c = f c := relabels_fixesWire hc a a' ha g1 h1
       refine (relabels_useq_iff a' b' _).mpr
-        ⟨Shor.ProgramAdapters.CircPairRail.cifSem c g1, Shor.ProgramAdapters.CircPairRail.cifSem c g2,
+        ⟨Shor.ProgramAdapters.CircPairRail.cifSem c g1,
+        Shor.ProgramAdapters.CircPairRail.cifSem c g2,
          iha a' ha hwa g1 h1, ihb b' hb hwb g2 h2, fun f => ?_⟩
       simp only [Shor.ProgramAdapters.CircPairRail.cifSem]
       rcases Bool.eq_false_or_eq_true (f c) with hf | hf
@@ -222,7 +229,8 @@ theorem outerRelabel_control? {dim c : Nat} (C C' : BaseCom dim)
     (g : (Nat → Bool) → (Nat → Bool))
     (hc : c < dim) (h : Com.control? c C = some C')
     (hwt : Com.LeafWT C) (hrel : Relabels C g) :
-    OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem c g) ∧ (∀ f, Shor.ProgramAdapters.CircPairRail.cifSem c g f c = f c) := by
+    OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem c g) ∧
+    (∀ f, Shor.ProgramAdapters.CircPairRail.cifSem c g f c = f c) := by
   refine ⟨outerRelabel_of_relabels C' _ (relabels_control? hc C C' h hwt g hrel), fun f => ?_⟩
   simp only [Shor.ProgramAdapters.CircPairRail.cifSem]
   cases hf : f c with
@@ -267,7 +275,8 @@ theorem leafWT_gateCom {dim : Nat} : ∀ (G : Gate), Gate.WellTyped dim G →
   | seq G1 G2 ih1 ih2 => intro hwt; exact ⟨ih1 hwt.1, ih2 hwt.2⟩
 
 /-- **The controlled gate tree, end to end.**  Every well-typed `Gate` whose wires avoid
-    the control wire compiles, and the compiled term relabels by `Shor.ProgramAdapters.CircPairRail.cifSem c (Gate.applyNat G)`. -/
+    the control wire compiles, and the compiled term relabels by
+    `Shor.ProgramAdapters.CircPairRail.cifSem c (Gate.applyNat G)`. -/
 theorem outerRelabel_control?_gate {dim c : Nat} (hc : c < dim) (G : Gate)
     (hwt : Gate.WellTyped dim G) (C' : BaseCom dim)
     (h : Com.control? c (gateCom dim G) = some C') :
@@ -279,16 +288,18 @@ theorem outerRelabel_control?_gate {dim c : Nat} (hc : c < dim) (G : Gate)
 /-! # §5b  The join — (G2-1) drops straight into `WorkBandLinearity` §9b
 
 `shorWorkClean_wire_of_R2`'s `hrel` slot is `OuterRelabel dim C2 g` for the loop body.  §4 supplies
-exactly that for a body that is a `Com.control?` compile, with `g` replaced by `Shor.ProgramAdapters.CircPairRail.cifSem c g`.
-⇒ the row's residual (R2) becomes an obligation about `Shor.ProgramAdapters.CircPairRail.cifSem c g` — i.e. about the body's
-own basis action gated on the exponent wire, which is what the modexp induction speaks in. -/
+exactly that for a body that is a `Com.control?` compile, with `g` replaced by
+`Shor.ProgramAdapters.CircPairRail.cifSem c g`. ⇒ the row's residual (R2) becomes an obligation
+about `Shor.ProgramAdapters.CircPairRail.cifSem c g` — i.e. about the body's own basis action gated
+on the exponent wire, which is what the modexp induction speaks in. -/
 
 theorem shorWorkClean_wire_of_controlled_body (dim m bits R q c : Nat)
     (hfit : m ≤ dim) (hq : q < dim) (hc : c < dim)
     (C2 C2' C3 : BaseCom dim) (g : (Nat → Bool) → (Nat → Bool))
     (hctl : Com.control? c C2 = some C2') (hwt : Com.LeafWT C2) (hrel : Relabels C2 g)
     (hR2 : ∀ x ∈ Finset.range (2 ^ m),
-      Shor.ProgramAdapters.CircPairRail.cifSem c g (FormalRV.QParamSpec.CorpusShorRow.WorkBand.bandOver
+      Shor.ProgramAdapters.CircPairRail.cifSem c g
+      (FormalRV.QParamSpec.CorpusShorRow.WorkBand.bandOver
         (FormalRV.QParam.Ex1.bandAssign m bits R) 0 m x) q = false)
     (htail : ∀ ρ : DensityMat dim,
       FormalRV.QParamSpec.BasisZeroAt.ZeroAt dim q ρ →
@@ -309,7 +320,8 @@ turns a global phase into a relative one, which `OuterRelabel` of the compiled t
 
 Witness: `negI := Z 0 ⨾ X 0 ⨾ Z 0 ⨾ X 0` on `dim = 2` — `-I` globally, inside the {R, CNOT}
 alphabet.  `OuterRelabel 2 (embedU negI) id` holds; `Com.control? 1` accepts it; and
-`OuterRelabel 2 (embedU (control 1 negI)) (Shor.ProgramAdapters.CircPairRail.cifSem 1 id)` is **false**. -/
+`OuterRelabel 2 (embedU (control 1 negI)) (Shor.ProgramAdapters.CircPairRail.cifSem 1 id)` is
+**false**. -/
 
 /-- `-I` on two qubits, as a `BaseUCom`: `Z ⨾ X ⨾ Z ⨾ X` at wire 0.  (`ZXZX = -I` on one qubit,
     and `pad_u 0 (-I) = -I` globally.) -/
@@ -385,8 +397,8 @@ theorem negI_supp : (1 : Nat) ∉ negI.support := by
 theorem negI_outerRelabel : OuterRelabel 2 (Com.embedU negI) id := by
   intro f f'
   show uc_eval negI * (f_to_vec 2 f * (f_to_vec 2 f')ᴴ) * (uc_eval negI)ᴴ = _
-  rw [FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (uc_eval negI) (f_to_vec 2 f) (f_to_vec 2 f'),
-      negI_action f, negI_action f']
+  rw [FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (uc_eval negI) (f_to_vec 2 f)
+    (f_to_vec 2 f'), negI_action f, negI_action f']
   simp only [id_eq, Matrix.conjTranspose_neg, Matrix.neg_mul, Matrix.mul_neg]
   exact neg_neg _
 
@@ -422,7 +434,8 @@ private theorem cneg_on : uc_eval (control 1 negI) * f_to_vec 2 fT = -(f_to_vec 
       Matrix.mul_neg, pad_u_proj1_on_f_to_vec 2 1 (by norm_num) fT, fT1, ite_eq_left rfl]
   simp
 
-/-- …and on the off branch it is `+|f⟩`.  That relative sign is what `OuterRelabel` cannot survive. -/
+/-- …and on the off branch it is `+|f⟩`.  That relative sign is what `OuterRelabel` cannot
+survive. -/
 private theorem cneg_off : uc_eval (control 1 negI) * f_to_vec 2 fF = f_to_vec 2 fF := by
   rw [FormalRV.SQIRPort.control_compile_adequate 1 negI (by norm_num) negI_supp negI_wt,
       Matrix.add_mul, Matrix.mul_assoc, negI_action fF,
@@ -432,24 +445,29 @@ private theorem cneg_off : uc_eval (control 1 negI) * f_to_vec 2 fF = f_to_vec 2
 
 /-- **The refutation.**  Every hypothesis of the task's proposed signature holds —
     `1 < 2`, `Com.control? 1 C = some C'`, `Com.LeafWT C`, `OuterRelabel 2 C id`, and even
-    `∀ f, id f 1 = f 1` — and the conclusion `OuterRelabel 2 C' (Shor.ProgramAdapters.CircPairRail.cifSem 1 id)` is false. -/
+    `∀ f, id f 1 = f 1` — and the conclusion
+    `OuterRelabel 2 C' (Shor.ProgramAdapters.CircPairRail.cifSem 1 id)` is false. -/
 theorem outerRelabel_is_NOT_enough :
     (1 : Nat) < 2
       ∧ Com.control? 1 (Com.embedU negI) = some (Com.embedU (control 1 negI))
       ∧ Com.LeafWT (Com.embedU negI)
       ∧ OuterRelabel 2 (Com.embedU negI) id
       ∧ (∀ f : Nat → Bool, id f 1 = f 1)
-      ∧ ¬ OuterRelabel 2 (Com.embedU (control 1 negI)) (Shor.ProgramAdapters.CircPairRail.cifSem 1 id) := by
+      ∧ ¬ OuterRelabel 2 (Com.embedU (control 1 negI))
+      (Shor.ProgramAdapters.CircPairRail.cifSem 1 id) := by
   refine ⟨by norm_num, negI_control?, negI_wt, negI_outerRelabel, fun _ => rfl, ?_⟩
   intro hbad
   have h := hbad fT fF
   rw [show c_eval (Com.embedU (control 1 negI)) (f_to_vec 2 fT * (f_to_vec 2 fF)ᴴ)
         = uc_eval (control 1 negI) * (f_to_vec 2 fT * (f_to_vec 2 fF)ᴴ)
           * (uc_eval (control 1 negI))ᴴ from rfl,
-      FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (uc_eval (control 1 negI)) (f_to_vec 2 fT) (f_to_vec 2 fF),
+      FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (uc_eval (control 1 negI))
+        (f_to_vec 2 fT) (f_to_vec 2 fF),
       cneg_on, cneg_off] at h
-  have hcT : Shor.ProgramAdapters.CircPairRail.cifSem 1 id fT = fT := by simp [Shor.ProgramAdapters.CircPairRail.cifSem, fT]
-  have hcF : Shor.ProgramAdapters.CircPairRail.cifSem 1 id fF = fF := by simp [Shor.ProgramAdapters.CircPairRail.cifSem, fF]
+  have hcT : Shor.ProgramAdapters.CircPairRail.cifSem 1 id fT = fT := by
+    simp [Shor.ProgramAdapters.CircPairRail.cifSem, fT]
+  have hcF : Shor.ProgramAdapters.CircPairRail.cifSem 1 id fF = fF := by
+    simp [Shor.ProgramAdapters.CircPairRail.cifSem, fF]
   rw [hcT, hcF] at h
   have hvT : f_to_vec 2 fT ⟨funbool_to_nat 2 fT, funbool_to_nat_lt 2 fT⟩ 0 = 1 := by
     rw [f_to_vec_apply]; simp
@@ -474,7 +492,9 @@ theorem outerRelabel_is_NOT_enough :
 /-- the composition law the `useq` arm of §4 runs on. -/
 theorem ctrlRelabel_comp (c : Nat) (g1 g2 : (Nat → Bool) → (Nat → Bool))
     (hfix : ∀ f, g1 f c = f c) :
-    ∀ f, Shor.ProgramAdapters.CircPairRail.cifSem c g2 (Shor.ProgramAdapters.CircPairRail.cifSem c g1 f) = Shor.ProgramAdapters.CircPairRail.cifSem c (fun x => g2 (g1 x)) f := by
+    ∀ f, Shor.ProgramAdapters.CircPairRail.cifSem c g2
+    (Shor.ProgramAdapters.CircPairRail.cifSem c g1 f) = Shor.ProgramAdapters.CircPairRail.cifSem c
+    (fun x => g2 (g1 x)) f := by
   intro f
   simp only [Shor.ProgramAdapters.CircPairRail.cifSem]
   rcases Bool.eq_false_or_eq_true (f c) with hf | hf
@@ -488,7 +508,8 @@ private def badF : Nat → Bool := fun k => decide (k = 0)
 /-- **`hfix` is load-bearing.**  Drop it and `ctrlRelabel_comp` is false. -/
 theorem hfix_is_load_bearing :
     (¬ ∀ f, badG1 f 0 = f 0)
-      ∧ Shor.ProgramAdapters.CircPairRail.cifSem 0 badG2 (Shor.ProgramAdapters.CircPairRail.cifSem 0 badG1 badF)
+      ∧ Shor.ProgramAdapters.CircPairRail.cifSem 0 badG2
+      (Shor.ProgramAdapters.CircPairRail.cifSem 0 badG1 badF)
           ≠ Shor.ProgramAdapters.CircPairRail.cifSem 0 (fun x => badG2 (badG1 x)) badF := by
   constructor
   · intro h
@@ -508,7 +529,8 @@ theorem cx_control? :
   rw [Com.control?_embedU_of_not_mem 2 _ (by simp [BaseUCom.CNOT]), control_CNOT]
 
 /-- **The witness.**  `ctrl₂ (CNOT 0 1)` — the shipped 15-gate `CCX 2 0 1` tree — relabels
-    the basis pairs by `Shor.ProgramAdapters.CircPairRail.cifSem 2 (Gate.applyNat (Gate.CX 0 1))`. -/
+    the basis pairs by `Shor.ProgramAdapters.CircPairRail.cifSem 2 (Gate.applyNat (Gate.CX 0
+    1))`. -/
 theorem witness_cCNOT :
     OuterRelabel 3 (Com.embedU (BaseUCom.CCX 2 0 1))
         (Shor.ProgramAdapters.CircPairRail.cifSem 2 (Gate.applyNat (Gate.CX 0 1)))

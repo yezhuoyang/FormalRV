@@ -47,7 +47,8 @@ def PolicyWithin (ae : ArrEnv) (pol : Synthesis.Policy) (wL wT : Nat → Nat) : 
   ∀ q b, pol q = some b → countL b ≤ wL (q.exp.eval [] ae) ∧ countT b ≤ wT (q.exp.eval [] ae)
 
 /-- **Resolution charges a request at most its declaration.** -/
-theorem resolve_count {ae : ArrEnv} {pol : Synthesis.Policy} {wL wT : Nat → Nat} (hpol : PolicyWithin ae pol wL wT) :
+theorem resolve_count {ae : ArrEnv} {pol : Synthesis.Policy} {wL wT : Nat → Nat}
+    (hpol : PolicyWithin ae pol wL wT) :
     ∀ (x x' : QParamPPMAST), Synthesis.resolve pol x = some x' →
       countL x' ≤ reqCountL ae wL x ∧ countT x' ≤ reqCountT ae wT x
   | .ppmRot neg axis e m al ah cl ch, x', h => by
@@ -66,17 +67,17 @@ theorem resolve_count {ae : ArrEnv} {pol : Synthesis.Policy} {wL wT : Nat → Na
       simp only [Synthesis.resolve, Option.bind_eq_bind, Option.pure_def] at h
       obtain ⟨b', hb, h⟩ := Option.bind_eq_some_iff.mp h
       cases h
-      simpa [countL, countT, reqCountL, reqCountT] using! resolve_count hpol b b' hb
+      simpa [countL, countT, reqCountL, reqCountT] using resolve_count hpol b b' hb
   | .condNot c b, x', h => by
       simp only [Synthesis.resolve, Option.bind_eq_bind, Option.pure_def] at h
       obtain ⟨b', hb, h⟩ := Option.bind_eq_some_iff.mp h
       cases h
-      simpa [countL, countT, reqCountL, reqCountT] using! resolve_count hpol b b' hb
+      simpa [countL, countT, reqCountL, reqCountT] using resolve_count hpol b b' hb
   | .embed o b, x', h => by
       simp only [Synthesis.resolve, Option.bind_eq_bind, Option.pure_def] at h
       obtain ⟨b', hb, h⟩ := Option.bind_eq_some_iff.mp h
       cases h
-      simpa [countL, countT, reqCountL, reqCountT] using! resolve_count hpol b b' hb
+      simpa [countL, countT, reqCountL, reqCountT] using resolve_count hpol b b' hb
   | .ite p a b, x', h => by
       simp only [Synthesis.resolve, Option.bind_eq_bind, Option.pure_def] at h
       obtain ⟨a', -, h⟩ := Option.bind_eq_some_iff.mp h
@@ -137,8 +138,8 @@ theorem reqCountT_seqAll (ae : ArrEnv) (w : Nat → Nat) : ∀ L : List QParamPP
       simp
 
 /-- **Resolving a ground list charges each request at most its declaration.** -/
-theorem rsv_count {ae : ArrEnv} {pol : Synthesis.Policy} {wL wT : Nat → Nat} (hpol : PolicyWithin ae pol wL wT) :
-    ∀ (G G' : List QParamPPMAST), rsv pol G = some G' →
+theorem rsv_count {ae : ArrEnv} {pol : Synthesis.Policy} {wL wT : Nat → Nat}
+    (hpol : PolicyWithin ae pol wL wT) : ∀ (G G' : List QParamPPMAST), rsv pol G = some G' →
       (G'.map countL).sum ≤ (G.map (reqCountL ae wL)).sum ∧
         (G'.map countT).sum ≤ (G.map (reqCountT ae wT)).sum
   | [], G', h => by
@@ -246,13 +247,13 @@ theorem inlineAt_count (genv : PPMGadgetEnv) :
         simp only [inlineAt, Option.bind_eq_bind, Option.pure_def] at h
         obtain ⟨⟨b', nb, amb⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h
         cases h
-        simpa [countL, countT] using! inlineAt_count genv fuel base am b _ hc hb
+        simpa [countL, countT] using inlineAt_count genv fuel base am b _ hc hb
     | condNot c b =>
         simp only [CallFree] at hc
         simp only [inlineAt, Option.bind_eq_bind, Option.pure_def] at h
         obtain ⟨⟨b', nb, amb⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h
         cases h
-        simpa [countL, countT] using! inlineAt_count genv fuel base am b _ hc hb
+        simpa [countL, countT] using inlineAt_count genv fuel base am b _ hc hb
     | embed o b =>
         simp only [CallFree] at hc
         simp only [inlineAt, Option.bind_eq_bind, Option.pure_def] at h
@@ -334,7 +335,8 @@ theorem noisyGround_counts {dim : Nat} {ns : NoiseRates} (hns : ns.Nonneg)
   have hr := re_trace_nonneg hρ
   obtain ⟨h1, h2⟩ := hns
   have hF : noiseFactor ns (QParamPPMAST.seqAll outs) ≤
-      (1 + ns.pL) ^ (G.map (reqCountL ae wL)).sum * (1 + ns.pT) ^ (G.map (reqCountT ae wT)).sum := by
+      (1 + ns.pL) ^ (G.map (reqCountL ae wL)).sum * (1 + ns.pT) ^
+      (G.map (reqCountT ae wT)).sum := by
     rw [noiseFactor_eq, countL_seqAll, countT_seqAll, sL, sT]
     have a := pow_mono_one h1 rL
     have b := pow_mono_one h2 rT

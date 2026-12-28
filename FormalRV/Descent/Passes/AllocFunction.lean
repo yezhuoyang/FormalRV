@@ -6,9 +6,9 @@ import FormalRV.Descent.Passes.Interval
 
 `Allocation.lean` states the rules of P6 (`Alloc`) and proves the allocation theorem
 (`Alloc.fits`).  A theorem about a relation says nothing until real output is shown to satisfy the
-relation.  This module gives the allocator itself — the Lean twin of `compiler/lib/prog_to_qppm/pass_alloc.ml`,
-with the loop pitch from the verified interval analysis `boundOver` (`Interval.lean`), exactly as the
-production compiler computes it — and proves
+relation.  This module gives the allocator itself — the Lean twin of
+`compiler/lib/prog_to_qppm/pass_alloc.ml`, with the loop pitch from the verified interval analysis
+`boundOver` (`Interval.lean`), exactly as the production compiler computes it — and proves
 
 * `alloc_mono`  — the cursor only moves forward;
 * `alloc_shift` — a program's footprint does not depend on where it starts (every loop pitch is
@@ -102,7 +102,8 @@ theorem after_eval (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (σ : Cursor) (lo h
         (hi.eval env aenv - lo.eval env aenv) * (pitch ρ Wa Wm).eval env aenv := by
   cases ρ <;> simp [Cursor.after, Cursor.get, pitch, FormalRV.Symbolic.NExpr.eval]
 
-theorem origin_eval (ρ : Res) (aenv : ArrEnv) (env : VarEnv) : (origin.get ρ).eval env aenv = 0 := by
+theorem origin_eval (ρ : Res) (aenv : ArrEnv) (env : VarEnv) :
+    (origin.get ρ).eval env aenv = 0 := by
   cases ρ <;> rfl
 
 /-- **A program's footprint is independent of its base.**  Two runs of the allocator on the same
@@ -184,7 +185,8 @@ theorem alloc_shift : ∀ (V : TmplIR) (σa σb : Cursor) (pend : Block) (Ta Tb 
       cases hba : alloc ⟨(blockAt σa pend).2.anc, .add (blockAt σa pend).2.recd (.lit 1)⟩ [] b with
       | none => simp [hba] at ha
       | some ba =>
-        cases hbb : alloc ⟨(blockAt σb pend).2.anc, .add (blockAt σb pend).2.recd (.lit 1)⟩ [] b with
+        cases hbb : alloc ⟨(blockAt σb pend).2.anc, .add (blockAt σb pend).2.recd (.lit 1)⟩
+          [] b with
         | none => simp [hbb] at hb
         | some bb =>
           simp only [hba, hbb, Option.map_eq_some_iff] at ha hb

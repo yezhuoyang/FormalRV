@@ -6,14 +6,15 @@ import FormalRV.Core.PadAction
 /-!
 # Gate identity theorems: Toffoli correctness and gate-power identities
 
-This module is a Lean translation of parts of `SQIR/SQIR/GateDecompositions.v`, whose headline is that the
-7-T Toffoli decomposition `BaseUCom.CCX` has the same matrix semantics as the abstract Toffoli. It defines
-the 8×8 matrix `toffoliMatrix` and proves `toffoliMatrix_mul_toffoliMatrix` (Toffoli is an involution),
-`f_to_vec_CCX` (SQIR's basis-state action of `CCX`, from `f_to_vec_CCX_proved` in `PadAction`) and the
-matrix form `CCX_eq_toffoliMatrix`. It also proves `niter` power identities for the single-qubit gates, such
-as `niter_four_T_eq_Z`, `niter_two_T_eq_S`, `niter_four_H_eq_SKIP` and `niter_eight_X_eq_ID`, and
-projector-on-basis-state lemmas such as `proj_false_on_f_to_vec`, `f_to_vec_proj_eq`, `f_to_vec_proj_neq`
-and `f_to_vec_proj`.
+This module is a Lean translation of parts of `SQIR/SQIR/GateDecompositions.v`, whose headline is
+that the 7-T Toffoli decomposition `BaseUCom.CCX` has the same matrix semantics as the abstract
+Toffoli. It defines the 8×8 matrix `toffoliMatrix` and proves `toffoliMatrix_mul_toffoliMatrix`
+(Toffoli is an involution), `f_to_vec_CCX` (SQIR's basis-state action of `CCX`, from
+`f_to_vec_CCX_proved` in `PadAction`) and the matrix form `CCX_eq_toffoliMatrix`. It also proves
+`niter` power identities for the single-qubit gates, such as `niter_four_T_eq_Z`,
+`niter_two_T_eq_S`, `niter_four_H_eq_SKIP` and `niter_eight_X_eq_ID`, and projector-on-basis-state
+lemmas such as `proj_false_on_f_to_vec`, `f_to_vec_proj_eq`, `f_to_vec_proj_neq` and
+`f_to_vec_proj`.
 -/
 
 namespace FormalRV.Framework

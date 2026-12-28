@@ -9,19 +9,19 @@ import FormalRV.QEC.Codes.LiftedProduct.LPTinyBasisImport
 /-!
 # Registry of lifted-product codes with known logical bases
 
-This module is the second tier of the `.qec` code registry: for the lifted-product codes too large to
-write inline (`lp16`, `lp20`, `lp24`, `lpproc`) it supplies the code and its logical basis from Lean.
-`code?` and `nk?` give the code and its `[[n, k]]` parameters by name, and `bits?` gives the stored `X`
-and `Z` logical bitsets, from which the `.qec` layer reads the support masks. A file that writes a block
-is still checked in full; the registry is consulted only where the file is silent.
+This module is the second tier of the `.qec` code registry: for the lifted-product codes too large
+to write inline (`lp16`, `lp20`, `lp24`, `lpproc`) it supplies the code and its logical basis from
+Lean. `code?` and `nk?` give the code and its `[[n, k]]` parameters by name, and `bits?` gives the
+stored `X` and `Z` logical bitsets, from which the `.qec` layer reads the support masks. A file that
+writes a block is still checked in full; the registry is consulted only where the file is silent.
 
 `Parser.codeOfName` is the first tier, a closed table from a construction name to a `CSSCode`. That
-suffices to check `[[n, k]]` and to price a merge but not to back a register: `resolveRegs` requires a
-register-backing type to state its logical basis, because a parallel seam (C11) reads the physical
-support of `P[b][j]` off that basis. For these codes (`lp16` `[[2610, 744]]`, `lp20` `[[4350, 1224]]`,
-`lp24` `[[5278, 1480]]`, `lpproc` `[[1122, 148]]`) the basis cannot be written in the file: the inline
-text would be up to about 14 MB, and `stabOK` on it would take up to hours. The relaxation is
-"no block, so ask the registry", never "known name, so skip the checks".
+suffices to check `[[n, k]]` and to price a merge but not to back a register: `resolveRegs` requires
+a register-backing type to state its logical basis, because a parallel seam (C11) reads the physical
+support of `P[b][j]` off that basis. For these codes (`lp16` `[[2610, 744]]`, `lp20`
+`[[4350, 1224]]`, `lp24` `[[5278, 1480]]`, `lpproc` `[[1122, 148]]`) the basis cannot be written in
+the file: the inline text would be up to about 14 MB, and `stabOK` on it would take up to hours. The
+relaxation is "no block, so ask the registry", never "known name, so skip the checks".
 
 The `.qec` layer reads one thing off a basis: the kind-blind support of each logical as a bitmask
 (`suppMask`). The basis imports already store `Nat` bitsets, so `registryMasks?` needs no decode.
@@ -33,25 +33,25 @@ Decoding to `PauliW` would be slower and could silently drop a bit at an index `
 * (b) `rank(stabs) = n − k`: cannot run, since there are no stabilizers here; replaced by the
   construction and the registry's `k`, which a `#guard` ties to the lengths of the two bases (not to
   `derivedK`; see `nk?`);
-* (c) the logical indices are exactly `0 … k−1`: by construction, since the basis is a positional list;
-* (d)-(f) generator commutation, logical-generator commutation and the symplectic pairing: not checked
-  here; the external GF(2) solver verified them, and the `BasisImport` headers record them as
-  accepted, not proved.
+* (c) the logical indices are exactly `0 … k−1`: by construction, since the basis is a positional
+  list;
+* (d)-(f) generator commutation, logical-generator commutation and the symplectic pairing: not
+  checked here; the external GF(2) solver verified them, and the `BasisImport` headers record them
+  as accepted, not proved.
 
 `declMatchesCode` is inapplicable rather than skipped: there is no written copy to compare with the
 construction.
 
 ## Scope
 
-`Surface`, `steane`, `lp39` and `bb18` deliberately have no entry: an entry would relieve every `.qec`
-file of its `stab` block, against the rule that a constructible type is still refused when the file
-is silent. `LPTiny` is the pin fixture. `code?`, `nk?` and `bits?` are separate matches on one canonical
-key because Lean is call-by-value and a record would force the code (about 15 s for `lp20`) just to
-answer `k`; `names` and the `#guard`s keep the three in agreement.
+`Surface`, `steane`, `lp39` and `bb18` deliberately have no entry: an entry would relieve every
+`.qec` file of its `stab` block, against the rule that a constructible type is still refused when
+the file is silent. `LPTiny` is the pin fixture. `code?`, `nk?` and `bits?` are separate matches on
+one canonical key because Lean is call-by-value and a record would force the code (about 15 s for
+`lp20`) just to answer `k`; `names` and the `#guard`s keep the three in agreement.
 -/
 
 -- the bitset lists are 1224–1480 entries long; forcing one in a `#guard` needs headroom
-set_option maxRecDepth 4000000
 
 namespace FormalRV.QParamQEC.CodeRegistry
 

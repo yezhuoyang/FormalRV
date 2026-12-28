@@ -8,14 +8,12 @@ import FormalRV.Examples.Lookup.LookupGeneric
 # Nested lookup and add-back expression of the third step
 
 This module interprets the actual nested lookup/add-back expression at sufficient symbolic fuel. The
-maintained ANF and add-back evaluators supply its arithmetic meaning. `addressExpr`, `lookupExpr`, `sumExpr`
-and `resultExpr` spell the expression and `fuel` its fuel; `lookup_value` and `result_value` evaluate it,
-without assuming a zero-fuel equation.
+maintained ANF and add-back evaluators supply its arithmetic meaning. `addressExpr`, `lookupExpr`,
+`sumExpr` and `resultExpr` spell the expression and `fuel` its fuel; `lookup_value` and
+`result_value` evaluate it, without assuming a zero-fuel equation.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3StepValue
 
@@ -111,7 +109,8 @@ theorem result_value (F : Nat) (c : Ctx) (v : String → Nat)
   refine he.trans ?_
   symm
   unfold HoareLoop3Middle.result HoareLoop3LookupArithmetic.operand
-  rw [HoareConstAddChain.xor_zero_mod, Nat.mod_eq_of_lt (WitnessTables.anfFoldN_lt _ _ _ _ _ _), Nat.add_comm]
+  rw [HoareConstAddChain.xor_zero_mod, Nat.mod_eq_of_lt (WitnessTables.anfFoldN_lt _ _ _ _ _ _),
+    Nat.add_comm]
 
 #verify_clean result_value
 

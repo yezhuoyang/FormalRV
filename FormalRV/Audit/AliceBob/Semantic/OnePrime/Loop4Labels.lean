@@ -19,9 +19,6 @@ layout and `0 < W4` only, not the bound of `ell` against `W4*w4` (`l4Rel_w4v`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 

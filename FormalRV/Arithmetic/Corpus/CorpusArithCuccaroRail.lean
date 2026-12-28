@@ -7,16 +7,16 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroAddConst
 /-!
 # Cuccaro adder facts on the corpus rail
 
-The `DefEnv`-general lemmas that bind the `.prog` Cuccaro adder gadgets to the verified arithmetic of
-`FormalRV/Arithmetic/Cuccaro/`, shared by the `Shor.prog` binding (Textbook), `cuccaro.prog`
-(`CorpusArithCuccaro`), `CorpusArithGidney` and Grover. The corpus's chain recursions are the Cuccaro
-chains as loop trees (`cuccaro_maj_chain_eq_headGate`, `cuccaro_uma_chain_reverse_eq_downGate`); an
-adder's three bands and its `assumes` assignment are Cuccaro's input encoding (`wires_carry`,
-`wires_odd`, `wires_even`, `adder_basisOf`); the `maj3` and `carryAt` defines are `maj3N` and
-`carryAtN`, with `maj3N_eq_majority`; the constant-preparation cell's fold is
-`cuccaro_prepareConstRead` (`pcCell`, `pcFold_eq_gateCom`, `wires_pc`); and `wires_range2` reads a
-contiguous band. The declarations keep the namespace `FormalRV.QParamSpec.CorpusShor` of the Textbook
-binding they come from.
+The `DefEnv`-general lemmas that bind the `.prog` Cuccaro adder gadgets to the verified arithmetic
+of `FormalRV/Arithmetic/Cuccaro/`, shared by the `Shor.prog` binding (Textbook), `cuccaro.prog`
+(`CorpusArithCuccaro`), `CorpusArithGidney` and Grover. The corpus's chain recursions are the
+Cuccaro chains as loop trees (`cuccaro_maj_chain_eq_headGate`,
+`cuccaro_uma_chain_reverse_eq_downGate`); an adder's three bands and its `assumes` assignment are
+Cuccaro's input encoding (`wires_carry`, `wires_odd`, `wires_even`, `adder_basisOf`); the `maj3` and
+`carryAt` defines are `maj3N` and `carryAtN`, with `maj3N_eq_majority`; the constant-preparation
+cell's fold is `cuccaro_prepareConstRead` (`pcCell`, `pcFold_eq_gateCom`, `wires_pc`); and
+`wires_range2` reads a contiguous band. The declarations keep the namespace
+`FormalRV.QParamSpec.CorpusShor` of the Textbook binding they come from.
 -/
 
 
@@ -33,7 +33,8 @@ open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix Fo
 /-! ## The Cuccaro chains as loop trees
 
 The corpus's `majChain` recursion is `cuccaro_maj_chain`'s and its `umaChainRev` recursion is
-`cuccaro_uma_chain_reverse`'s; the `q ↦ q+2` shift of the head peel is `k ↦ k+1` of the trip index. -/
+`cuccaro_uma_chain_reverse`'s; the `q ↦ q+2` shift of the head peel is `k ↦ k+1` of the trip
+index. -/
 
 /-- **The corpus's `majChain` recursion *is* `cuccaro_maj_chain`'s** — the `q ↦ q+2` shift
     of the head peel is `k ↦ k+1` of the trip index. -/
@@ -107,7 +108,8 @@ theorem wires_odd (de : DefEnv) (F : Nat) (c : Ctx) (B N : Nat)
       = strideWires (B+1) 2 N := by
   rw [wires_strided_q de F c _ _ _ (B+1) (B+2*N) 2
         (evalF_add_nat _ _ _ _ _ B 1 hb (evalF_lit_any _ _ _ _))
-        (evalF_add_nat _ _ _ _ _ B (2*N) hb (evalF_mul_nat _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) hn))
+        (evalF_add_nat _ _ _ _ _ B (2*N) hb
+          (evalF_mul_nat _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) hn))
         (evalF_lit_any _ _ _ _) (by omega)]
   congr 1
   omega
@@ -124,8 +126,8 @@ theorem wires_even (de : DefEnv) (F : Nat) (c : Ctx) (B N : Nat)
   rw [wires_strided_q de F c _ _ _ (B+2) (B+2*N+1) 2
         (evalF_add_nat _ _ _ _ _ B 2 hb (evalF_lit_any _ _ _ _))
         (evalF_add_nat _ _ _ _ _ (B+2*N) 1
-          (evalF_add_nat _ _ _ _ _ B (2*N) hb (evalF_mul_nat _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) hn))
-          (evalF_lit_any _ _ _ _))
+          (evalF_add_nat _ _ _ _ _ B (2*N) hb
+          (evalF_mul_nat _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) hn)) (evalF_lit_any _ _ _ _))
         (evalF_lit_any _ _ _ _) (by omega)]
   congr 1
   omega
@@ -214,8 +216,8 @@ def carryAtN : Nat → Nat → Nat → Nat → Nat
   | k + 1, u, v, cin => maj3N (carryAtN k u v cin) (bitN v k) (bitN u k)
 
 /-- The parsed body of `define carryAt(k, u, v, cin)`, the same in `cuccaro.prog`, `Shor.prog` and
-`CainXu2026.prog`: `cin` at `k = 0`, else `maj3(carryAt(k - 1, u, v, cin), bit(v, k - 1), bit(u, k - 1))`;
-`carryAtN` is its value. -/
+`CainXu2026.prog`: `cin` at `k = 0`, else
+`maj3(carryAt(k - 1, u, v, cin), bit(v, k - 1), bit(u, k - 1))`; `carryAtN` is its value. -/
 abbrev carryAtBody : SExpr :=
   SExpr.iteCmp CmpOp.eq (.var "k") (.lit 0) (.var "cin")
     (SExpr.app "maj3"

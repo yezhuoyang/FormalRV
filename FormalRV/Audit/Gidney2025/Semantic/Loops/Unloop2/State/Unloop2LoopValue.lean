@@ -3,18 +3,19 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2LoopValue
 /-!
 # Recursive pyUnloop2At as the unloop2StepNat fold
 
-This module shows that the program's recursive `pyUnloop2At` evaluates to the `unloop2StepNat` fold, as the
-mirror of `Loop2LoopValue`. `gPyUnloop2At_lookup` and `gPyUnloop2_lookup` pin the parsed defines,
-`gPyUnloop2At_value` shows that `pyUnloop2At(k, D, cl, md, x0)` is the `k`-prefix of the fold, and
-`gPyUnloop2_value` that `pyUnloop2(D, cl, md, x0)` is the full `D-cl`-trip fold, at index `cl+t` on trip `t`.
+This module shows that the program's recursive `pyUnloop2At` evaluates to the `unloop2StepNat` fold,
+as the mirror of `Loop2LoopValue`. `gPyUnloop2At_lookup` and `gPyUnloop2_lookup` pin the parsed
+defines, `gPyUnloop2At_value` shows that `pyUnloop2At(k, D, cl, md, x0)` is the `k`-prefix of the
+fold, and `gPyUnloop2_value` that `pyUnloop2(D, cl, md, x0)` is the full `D-cl`-trip fold, at index
+`cl+t` on trip `t`.
 
 ## Side conditions and fuel
 
-The forward lane needs `clv + kv ≤ Dv` to keep `gLoop2Step_value`'s own `cl ≤ n` alive at every level, because
-its index descends towards `cl`. Here the index ascends from `cl`, so `cl ≤ cl + t` is trivial and the
-statements carry no side condition. The fuel is the same `2*k + F + 5`: `pyUnloop2At` is a recursive `define`,
-costing two per level on top of `unloop2Step`'s four. Past the fuel `evalF`'s `.app` arm returns `0` and the
-clause is a different, silently satisfiable claim.
+The forward lane needs `clv + kv ≤ Dv` to keep `gLoop2Step_value`'s own `cl ≤ n` alive at every
+level, because its index descends towards `cl`. Here the index ascends from `cl`, so `cl ≤ cl + t`
+is trivial and the statements carry no side condition. The fuel is the same `2*k + F + 5`:
+`pyUnloop2At` is a recursive `define`, costing two per level on top of `unloop2Step`'s four. Past
+the fuel `evalF`'s `.app` arm returns `0` and the clause is a different, silently satisfiable claim.
 -/
 
 set_option autoImplicit false
@@ -113,7 +114,7 @@ theorem gPyUnloop2At_value :
         intro f
         have := valN_sub gDefs f c2 (SExpr.var "k") (SExpr.lit 1) (k + 1) 1
           (vk f) (evalF_lit_any _ _ _ _) (by omega)
-        simpa using! this
+        simpa using this
       have vN : ∀ f, SExpr.evalF gDefs f c2
           ((SExpr.var "clW").add ((SExpr.var "k").sub (SExpr.lit 1)))
           = ((clv + k : Nat) : ℂ) :=

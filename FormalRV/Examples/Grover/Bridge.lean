@@ -4,14 +4,15 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Circuit-to-matrix bridge for one Grover iterate
 
-This module connects the lowering of the Grover program's loop body `groverOracle ⨾ groverDiffusion` to the
-matrices L1 reasons about. `LowersTo` states that a circuit lowers measurement-free through `Circ.toBaseCom`
-and that `comUnitary` extracts from it a unitary with a given `uc_eval`; it is proved for cells, bands
-(`UBand`, `bandMat_eq_UBand`, `maskMat_eq_UBand`), the oracle and the diffusion. The main result
-`grover_iterate_lowering_is_the_L1_matrix_product` shows, with no hypothesis on the matrices, that the
-iterate's extracted unitary is L1's product of the Hadamard band, the X masks and the `mcz` gadget's own sign
-flips; `grover_iterate_lowering_is_the_L1_product` derives L1's amplitude law for the program's own channel
-from `BandSpan`, and the controls pin the iterate to `FormalRV.QParamSpec.Programs.grover` by `rfl`.
+This module connects the lowering of the Grover program's loop body `groverOracle ⨾ groverDiffusion`
+to the matrices L1 reasons about. `LowersTo` states that a circuit lowers measurement-free through
+`Circ.toBaseCom` and that `comUnitary` extracts from it a unitary with a given `uc_eval`; it is
+proved for cells, bands (`UBand`, `bandMat_eq_UBand`, `maskMat_eq_UBand`), the oracle and the
+diffusion. The main result `grover_iterate_lowering_is_the_L1_matrix_product` shows, with no
+hypothesis on the matrices, that the iterate's extracted unitary is L1's product of the Hadamard
+band, the X masks and the `mcz` gadget's own sign flips; `grover_iterate_lowering_is_the_L1_product`
+derives L1's amplitude law for the program's own channel from `BandSpan`, and the controls pin the
+iterate to `FormalRV.QParamSpec.Programs.grover` by `rfl`.
 -/
 
 open FormalRV.QParamSpec
@@ -34,7 +35,6 @@ open Matrix
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Examples.Grover.Bridge
 

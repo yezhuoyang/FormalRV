@@ -6,10 +6,11 @@ import FormalRV.Compile.Lowering.Calls.CallReturn
 /-!
 # Retained record-family writes from compiled loop-body histories
 
-This module reconstructs retained family writes from the body compiler's actual branch histories: each row is
-evaluated under the loop binder and translated into its allocated record slot, and the family summary has
-exactly the same newest-first order, including skipped writes (`compiled_tracked`, `lookup`). `used`,
-`row_bounded`, `execute_bounded` and `compiled_bounded` bound the record slots the writes use.
+This module reconstructs retained family writes from the body compiler's actual branch histories:
+each row is evaluated under the loop binder and translated into its allocated record slot, and the
+family summary has exactly the same newest-first order, including skipped writes
+(`compiled_tracked`, `lookup`). `used`, `row_bounded`, `execute_bounded` and `compiled_bounded`
+bound the record slots the writes use.
 -/
 
 namespace FormalRV.Compile.LoopRecordHistory
@@ -93,7 +94,7 @@ theorem execute_bounded (env : Environment) (family : Family) (histories : Nat �
     ∀ pair ∈ (execute env family histories count before).used,
       pair.2 ≤ env.eval family.base + count * env.eval family.pitch := by
   induction count with
-  | zero => simpa only [execute, Nat.zero_mul, Nat.add_zero] using! initial
+  | zero => simpa only [execute, Nat.zero_mul, Nat.add_zero] using initial
   | succ count ih =>
       intro pair member
       rw [execute, used] at member

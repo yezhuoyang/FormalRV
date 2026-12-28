@@ -25,7 +25,6 @@ paper's figure is its mean over the masks (`Top.iq_top_success`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.IonQ.Driver
 
@@ -154,7 +153,8 @@ theorem event_holds_iff (F : Nat) (c : Ctx) (v : String → Nat)
   have hNA : iqNA v = v "nb" + 1 := rfl
   have ht := lookup_withT c v hv
   refine holds_goodTest_iff iqDefs F c _ _ _ _ _ _ (v "ordR") (v "dlog") (iqNA v)
-    (iqNE v - iqNA v) _ _ (by rw [evalF_var_any, hv]) (fun i ↦ by rw [evalF_var_any, ht i _ (by decide)])
+    (iqNE v - iqNA v) _ _ (by rw [evalF_var_any, hv])
+    (fun i ↦ by rw [evalF_var_any, ht i _ (by decide)])
     (fun i ↦ by rw [evalF_var_any, ht i _ (by decide)])
     (fun i ↦ sN1_value iqDefs F _ v (ht i)) (fun i ↦ sN2_value iqDefs F _ v (ht i) hn2)
     (fun i ↦ ?_) (fun i ↦ ?_)

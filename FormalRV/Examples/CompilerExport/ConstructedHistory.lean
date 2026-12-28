@@ -15,8 +15,6 @@ open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)
 open FormalRV.QEC.Parametric (IdxExpr)
 open HierarchicalLowering
-set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
 
 def cfg : LocalLowering.Config := { code := CallReturnCorrect.code }
 def body := CallReturnFixture.source.gadgets[0].body

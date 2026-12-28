@@ -4,14 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionBounds
 /-!
 # Call `requires` of the second loop, its reversal and the fourth loop
 
-This module derives the `requires` of the second loop, its reversal and the fourth loop at their call
-contexts (`ctx2`, `ctx4`) from the unit's `requires`: `req2` for the second loop, `req6` for the reverse
-second loop and `req4` for the fourth loop, with the truncation facts they need (`mtrunc_at`, `op_trunc`).
+This module derives the `requires` of the second loop, its reversal and the fourth loop at their
+call contexts (`ctx2`, `ctx4`) from the unit's `requires`: `req2` for the second loop, `req6` for
+the reverse second loop and `req4` for the fourth loop, with the truncation facts they need
+(`mtrunc_at`, `op_trunc`).
 -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -58,8 +58,8 @@ theorem mtrunc_at (c' : Ctx) (hn : c'.lookupVar "modN" = (v "modN" : ℂ))
 
 /-- the unit's truncated modulus is positive: the row's last clause `1 ≤ Mtrunc(modN, shT)` -/
 theorem op_mpos : 1 ≤ v "modN" / 2 ^ v "shT" :=
-  le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 1) (mtrunc_at FL hFL c v hv c (hv "modN") (hv "shT"))
-    (holds_conj _ _ _ 56 _ hr)
+  le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 1)
+    (mtrunc_at FL hFL c v hv c (hv "modN") (hv "shT")) (holds_conj _ _ _ 56 _ hr)
 
 /-- the unit's accumulator modulus is at least the truncated modulus: the row's clause
 `Mtrunc(modN, shT) ≤ trunc` -/
@@ -87,12 +87,13 @@ theorem ctx2_values (TB : Tables) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.
     (cb : Nat) : ∀ s, (ctx2 TB c v cb).lookupVar s = (w2v TB v cb s : ℂ) :=
   bind_values _ _ (bind_values c v hv "modulus" _) "cb" cb
 
-theorem w2v_ne (TB : Tables) (v : String → Nat) (cb : Nat) (s : String) (h : s ∉ ["modulus", "cb"]) :
-    w2v TB v cb s = v s := by
+theorem w2v_ne (TB : Tables) (v : String → Nat) (cb : Nat) (s : String)
+    (h : s ∉ ["modulus", "cb"]) : w2v TB v cb s = v s := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
   simp only [w2v, Symbolic.Env.update, ite_eq_right h.1, ite_eq_right h.2]
 
-theorem w2v_md (TB : Tables) (v : String → Nat) (cb : Nat) : w2v TB v cb "modulus" = TB.pr (v "i") - 1 := rfl
+theorem w2v_md (TB : Tables) (v : String → Nat) (cb : Nat) :
+    w2v TB v cb "modulus" = TB.pr (v "i") - 1 := rfl
 theorem w2v_cb (TB : Tables) (v : String → Nat) (cb : Nat) : w2v TB v cb "cb" = cb := rfl
 
 theorem ctx2_Values (TB : Tables) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -136,9 +137,9 @@ theorem req2 : SProp'.holds gDefs FL (ampC (ctx2 TB c v (cb2 v)) α)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   all_goals first
     | (apply holds_le <;> valn hvv, hw
-       all_goals first | omega | (simp only [w2v_md, w2v_cb, l2W] at *; omega))
+       all_goals first | omega | (simp only [w2v_cb, l2W] at *; omega))
     | (apply holds_lt <;> valn hvv, hw
-       all_goals first | omega | (simp only [w2v_md, w2v_cb, l2W] at *; omega))
+       first | omega | (simp only [w2v_md, l2W] at *; omega))
 
 /-- the reverse second loop's `requires` at its call context -/
 theorem req6 : SProp'.holds gDefs FL (ampC (ctx2 TB c v (cb6 v)) α)
@@ -161,9 +162,9 @@ theorem req6 : SProp'.holds gDefs FL (ampC (ctx2 TB c v (cb6 v)) α)
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   all_goals first
     | (apply holds_le <;> valn hvv, hw
-       all_goals first | omega | (simp only [w2v_md, w2v_cb, l2W] at *; omega))
+       all_goals first | omega | (simp only [w2v_cb, l2W] at *; omega))
     | (apply holds_lt <;> valn hvv, hw
-       all_goals first | omega | (simp only [w2v_md, w2v_cb, l2W] at *; omega))
+       first | omega | (simp only [w2v_md, l2W] at *; omega))
 
 end loop2
 
@@ -246,7 +247,7 @@ theorem req4 : SProp'.holds gDefs FL (ampC (ctx4 c v) α) gL4Req.requires := by
     | (apply holds_lt <;> valn hvv, hw
        all_goals omega)
     | (apply holds_eq <;> valn hvv, hw
-       all_goals first | rfl | omega)
+       rfl)
 
 end loop4
 

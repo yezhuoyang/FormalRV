@@ -6,13 +6,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Callees.OnePrimeCanon
 
 This module reads the framed `gGradientPrep` row as the entry into the gradient frame. The row,
 polarized over its amplitude table, sends a pair of members with a clear gradient band to the pair
-dressed by the fixed gradient unitary `gU` (`gp_vec`, `gp_row`, `gp_pair`); read in the frame `frameP`,
-the stage moves no label (`prep_stage`).
+dressed by the fixed gradient unitary `gU` (`gp_vec`, `gp_row`, `gp_pair`); read in the frame
+`frameP`, the stage moves no label (`prep_stage`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -182,7 +180,8 @@ theorem prep_stage {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < dim)
     (fun w hw ↦ absurd hw List.not_mem_nil) S amp lab rho I Adm hAdm hlab
     (frameP dim A M C) (frameP_psd dim A M C) (fun _ ↦ 1) id (fun _ _ _ _ ↦ rfl)
     (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ hag w hw hwB ↦ hag w hw hwB) (fun _ _ _ _ _ ↦ rfl) rows
-  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr st hW (fun m _ x _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr st hW (fun m _ x _ ↦ mul_one _)
+    (fun _ _ _ _ _ _ ↦ rfl)
 
 end prep
 

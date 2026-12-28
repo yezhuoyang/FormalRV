@@ -3,23 +3,23 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Success.TopRecover
 /-!
 # The success mass read through its complement
 
-`progMassOn_recEv_ge` subtracts the masked-state distance `√(2δ/W)` and the readout gap in the root of
-the *success* mass, so a run that should succeed with probability near one loses about `2√(2δ/W)` of
-it. The states are normalised, and the root of the *failure* mass is Lipschitz as well: at the ideal
-word the failure mass is `f = 1 − wordMassOn good (eI)`, and at the program's word it is at most
-`(√f + √(2δ/W))²` (`progMassOn_ge_compl`). With `f` the mask's share and the Ekerå–Håstad tail, the loss
-is `D² + 2D√f`, first order in `D²` when `f` is small.
+`progMassOn_recEv_ge` subtracts the masked-state distance `√(2δ/W)` and the readout gap in the root
+of the *success* mass, so a run that should succeed with probability near one loses about `2√(2δ/W)`
+of it. The states are normalised, and the root of the *failure* mass is Lipschitz as well: at the
+ideal word the failure mass is `f = 1 − wordMassOn good (eI)`, and at the program's word it is at
+most `(√f + √(2δ/W))²` (`progMassOn_ge_compl`). With `f` the mask's share and the Ekerå–Håstad tail,
+the loss is `D² + 2D√f`, first order in `D²` when `f` is small.
 
 ## The argument
 
 `wordMassOn_add_compl`: an event's mass and its complement's add up to one at any word that holds
-distinct values on distinct mask values, since the readout's branches carry exactly the state's weight
-(`TopFamComplete.fam_complete`) and the masked state has norm one. Both `eI` and the program's `eA` are
-such words (`eI_inj`, `eA_inj`).
+distinct values on distinct mask values, since the readout's branches carry exactly the state's
+weight (`TopFamComplete.fam_complete`) and the masked state has norm one. Both `eI` and the
+program's `eA` are such words (`eI_inj`, `eA_inj`).
 
-`progMassOn_recEv_sharp` is the statement for the recoverable event: under the parsed `requires` and the
-paper's Assumption 2 for that event, `b ≤` the program's mass when `SharpMargin` holds. Nothing here is
-specific to a parameter point. It is a theorem about the same program and the same event as
+`progMassOn_recEv_sharp` is the statement for the recoverable event: under the parsed `requires` and
+the paper's Assumption 2 for that event, `b ≤` the program's mass when `SharpMargin` holds. Nothing
+here is specific to a parameter point. It is a theorem about the same program and the same event as
 `progMassOn_recEv_ge`, with a better bound; no stored row changes.
 
 The parsed row of `gidney2025` judges a run by the good-pair event, of mass about `1/6`, where the
@@ -27,8 +27,6 @@ complement gives nothing: there the proved `13/100` stands.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -45,8 +43,8 @@ variable (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ)
   (hrb : c.recBase = u "top") (N : TopNum u)
 include N
 
-/-- A word `(s + o y) mod T`, with the mask fitting `T` and `T` the accumulator, has distinct labels on
-distinct members. -/
+/-- A word `(s + o y) mod T`, with the mask fitting `T` and `T` the accumulator, has distinct labels
+on distinct members. -/
 theorem offset_labels_inj (T : Nat) (o : Nat → Nat) (hT : 0 < T) (hWT : 2 ^ u "maskBits" ≤ T)
     (hTf : T ≤ 2 ^ (u "f" + 1)) :
     Set.InjOn (fun x : Nat × Nat => lidx u x.1 ((fun x : Nat × Nat => (x.2 + o x.1) % T) x))
@@ -66,8 +64,8 @@ theorem offset_labels_inj (T : Nat) (o : Nat → Nat) (hT : 0 < T) (hWT : 2 ^ u 
 
 /-- A masked state with distinct labels has norm one. -/
 theorem wordKet_norm (e : Nat × Nat → Nat)
-    (hinj : Set.InjOn (fun x : Nat × Nat => lidx u x.1 (e x)) (PrimesFramed.SxQ u : Set (Nat × Nat))) :
-    ∑ i, Complex.normSq (wordKet u e i 0) = 1 := by
+    (hinj : Set.InjOn (fun x : Nat × Nat => lidx u x.1 (e x))
+    (PrimesFramed.SxQ u : Set (Nat × Nat))) : ∑ i, Complex.normSq (wordKet u e i 0) = 1 := by
   rw [Finset.sum_congr rfl fun i _ ↦ by rw [wordKet_apply u e hinj i, apply_ite Complex.normSq,
     map_zero]]
   rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, nsmul_eq_mul, wordSupp,
@@ -81,7 +79,8 @@ include hu hrb
 
 /-- **An event's mass and its complement's add up to one** at a word with distinct labels. -/
 theorem wordMassOn_add_compl (good : Nat → Prop) (e : Nat × Nat → Nat)
-    (hinj : Set.InjOn (fun x : Nat × Nat => lidx u x.1 (e x)) (PrimesFramed.SxQ u : Set (Nat × Nat))) :
+    (hinj : Set.InjOn (fun x : Nat × Nat => lidx u x.1 (e x))
+    (PrimesFramed.SxQ u : Set (Nat × Nat))) :
     wordMassOn good u e + wordMassOn (fun M ↦ ¬ good M) u e = 1 := by
   have hcomp := fam_complete c u hu hrb N (PrimesFramed.SxQ u) (fun _ ↦ c0 u)
     (fun x ↦ L2 u x.1 (e x)) (fun x _ ↦ L2_clean u N _ _)

@@ -4,13 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3Geometr
 /-!
 # Source family contexts of the A2 step
 
-This module shows that instantiating each source family index preserves the physical step layout: the
-index's values `values` extend the step's values (`context_values`), changing precisely the five source
-binder values, and keep the layout (`layout`); `mem_indices` characterises the family's index set.
+This module shows that instantiating each source family index preserves the physical step layout:
+the index's values `values` extend the step's values (`context_values`), changing precisely the five
+source binder values, and keep the layout (`layout`); `mem_indices` characterises the family's index
+set.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Contexts
 
@@ -41,7 +41,7 @@ theorem context_values (c : Ctx) (v : String → Nat) (p : Index)
   by_cases hb : s = "b"
   · subst s; simp [context, values, Ctx.lookupVar, Ctx.withVar]
   simpa [context, values, Ctx.lookupVar, Ctx.withVar, hz, ha, hx, hy, hb,
-    Ne.symm hz, Ne.symm ha, Ne.symm hx, Ne.symm hy, Ne.symm hb] using! hv s
+    Ne.symm hz, Ne.symm ha, Ne.symm hx, Ne.symm hy, Ne.symm hb] using hv s
 
 theorem layout (v : String → Nat) (p : Index) (h : StepLayout v) :
     StepLayout (values v p) := by

@@ -215,8 +215,8 @@ theorem cliffMulAccConst_value (F : Nat) (c : Ctx) (B Cst : SExpr) (bits cst : N
     { c with vars := ("bits", ((bits : ℕ) : ℂ)) :: ("cst", ((cst : ℕ) : ℂ)) :: c.vars } with hc1
   have lb : c1.lookupVar "bits" = ((bits : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
   refine (evalF_sum_nat geDefs (F + 3) c1 "i" (.var "bits") _ bits
-      (fun j => 2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN ((cst * 2 ^ j) % 2 ^ bits) bits + 4 * bits)
-      ?_ ?_).trans ?_
+      (fun j => 2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN ((cst * 2 ^ j) % 2 ^ bits) bits +
+      4 * bits) ?_ ?_).trans ?_
   · rw [evalF_var_any, lb]; simp only [toN, toI_natCast, Int.toNat_natCast]
   · intro j _
     set c2 : Ctx := c1.withVar "i" ((j : ℕ) : ℂ) with hc2

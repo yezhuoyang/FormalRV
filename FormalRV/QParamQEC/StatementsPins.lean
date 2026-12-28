@@ -7,9 +7,10 @@ import FormalRV.QEC.Logical
 
 This module checks the statement builders on a small declaration `d1` of two surface patches and one
 Steane block: address resolution, idle cost in memory, the shape, weight and ancillas of a two-patch
-merge (`d1_merge_weight`, `d1_merge_ancillas`) and of a cross-code merge, and that extraction, split and
-decoding are nodes. The refusals show that an illegal block, logical index or family yields no statement
-rather than a free one (`bad_address_has_no_cost_not_zero_cost`), beside an accepted sibling.
+merge (`d1_merge_weight`, `d1_merge_ancillas`) and of a cross-code merge, and that extraction, split
+and decoding are nodes. The refusals show that an illegal block, logical index or family yields no
+statement rather than a free one (`bad_address_has_no_cost_not_zero_cost`), beside an accepted
+sibling.
 -/
 
 namespace FormalRV.QParamQEC

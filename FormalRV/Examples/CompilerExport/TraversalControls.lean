@@ -42,7 +42,7 @@ theorem actual_virtual_layout : VirtualLayout.Valid 5 CallReturnFixture.target.c
     CallReturnQuantum.place CallReturnQuantum.inventory := by
   constructor <;>
     simp [CallReturnQuantum.inventory, CallReturnQuantum.place, CallReturnFixture.target,
-      addresses, address, Nat.lt_one_iff]
+      addresses, address]
 
 def deliveryBlocks := FlatAncillaLayout.inventory "LogicalAncilla" 3
 

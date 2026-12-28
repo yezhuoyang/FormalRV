@@ -6,8 +6,6 @@ namespace FormalRV.CompilerExportTests.EmbeddedScopeQuantum
 
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation AddressedPauliMatrix EmbeddedScope EmbeddedScopeFixture
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def place : Placement := fun address _ ↦
   if address.1 = "LogicData" then address.2 else 4 + address.2

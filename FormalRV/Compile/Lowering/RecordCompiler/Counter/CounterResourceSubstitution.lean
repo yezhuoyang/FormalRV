@@ -5,10 +5,11 @@ import FormalRV.Compile.Lowering.RecordCompiler.Counter.CounterRecordSummary
 /-!
 # Resource bounds in the descending source binder
 
-This module checks resource bounds in the decreasing source binder while emitting positions in the ascending
-allocation counter: `args` and `positions` substitute the source binder in the resource expressions only, and
-emitted instructions and target environments are unchanged. `fixed`, `environment`, `index`, `offset`,
-`bases_eq`, `at_iteration` and `initial` relate the substituted positions to the counter iterations.
+This module checks resource bounds in the decreasing source binder while emitting positions in the
+ascending allocation counter: `args` and `positions` substitute the source binder in the resource
+expressions only, and emitted instructions and target environments are unchanged. `fixed`,
+`environment`, `index`, `offset`, `bases_eq`, `at_iteration` and `initial` relate the substituted
+positions to the counter iterations.
 -/
 
 namespace FormalRV.Compile.CounterResourceSubstitution

@@ -1,12 +1,12 @@
 /-!
 # Index of the resource claims of the papers under review
 
-This module records the resource numbers that the reviewed papers state, each as a `Nat` constant named
-`<bibkey>_<what>_<units>` with its citation in the docstring, such as `qianxu_bb18_n_qubits` and
-`qianxu_tau_s_numerator`. Where a paper writes an approximation the constant holds the central value, and
-where it writes a bound the constant holds the bound. Verification modules import these constants and
-prove that their derived values meet them; the file itself proves only a few such checks, such as
-`gidney_n_bit_adder_meets_qianxu_E3`.
+This module records the resource numbers that the reviewed papers state, each as a `Nat` constant
+named `<bibkey>_<what>_<units>` with its citation in the docstring, such as `qianxu_bb18_n_qubits`
+and `qianxu_tau_s_numerator`. Where a paper writes an approximation the constant holds the central
+value, and where it writes a bound the constant holds the bound. Verification modules import these
+constants and prove that their derived values meet them; the file itself proves only a few such
+checks, such as `gidney_n_bit_adder_meets_qianxu_E3`.
 -/
 
 namespace FormalRV.PaperClaims
@@ -741,8 +741,8 @@ example : qianxu_per_toffoli_adder_se_tau_s = 25 := by decide
 example : qianxu_per_toffoli_lookup_se_tau_s = 71 := by decide
 
 /-- **The E10 refutation (the machine-checked Cain–Xu arithmetic error).**  The E10 LHS recomputed
-    against the now-explicit E3 and E9 anchors: `0.5·adder + 0.5·lookup = (25 + 71) / 2 = 48`, not the
-    claimed 43.  `decide`-checked here (the lemma immediately below), on the named paper-claim
+    against the now-explicit E3 and E9 anchors: `0.5·adder + 0.5·lookup = (25 + 71) / 2 = 48`, not
+    the claimed 43.  `decide`-checked here (the lemma immediately below), on the named paper-claim
     constants — this is the formal home of the refutation. -/
 example :
     (qianxu_per_toffoli_adder_se_tau_s + qianxu_per_toffoli_lookup_se_tau_s) / 2

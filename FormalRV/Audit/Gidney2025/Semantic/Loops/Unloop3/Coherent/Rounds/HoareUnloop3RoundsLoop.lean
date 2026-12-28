@@ -3,19 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Rounds.HoareUnl
 /-!
 # Rounds loop as a chain over the round's parsed row
 
-This module runs the rounds loop as `loop_chain` over the round's parsed row. Trip `u` admits the members of
-trip `u`'s round (`rAdm`; any `z`, so the earlier trips' forgotten bands are free), acts on them by the round
-row's pair action (`trip_rows`, through `rdR_members`, whose `requires` is rebuilt by `roundReq_of` from the
-rounds' own `requires`), and moves the running label by writing the next residue (`rPi`). The loop's output,
-with the rounds' region forgotten, is the rounds' `ensures` family times the trips' round phases
-(`rounds_family`).
+This module runs the rounds loop as `loop_chain` over the round's parsed row. Trip `u` admits the
+members of trip `u`'s round (`rAdm`; any `z`, so the earlier trips' forgotten bands are free), acts
+on them by the round row's pair action (`trip_rows`, through `rdR_members`, whose `requires` is
+rebuilt by `roundReq_of` from the rounds' own `requires`), and moves the running label by writing
+the next residue (`rPi`). The loop's output, with the rounds' region forgotten, is the rounds'
+`ensures` family times the trips' round phases (`rounds_family`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -45,13 +41,13 @@ theorem inLab_congr_z (T : Tables) (w : String → Nat) (g : RdGeo w) (z z' d q 
   rw [inLab_off T w g z d q hrec, inLab_off T w g z' d q hrec, inIn_ite, inIn_ite, Nat.sub_zero, h]
 
 /-- The exponent register of a round member. -/
-theorem inLab_dlog (T : Tables) (w : String → Nat) (g : RdGeo w) (z d j : Nat) (hj : j < w "W3a" * w "w3") :
-    inLab T w z d (w "dlogBase" + 1 + 3 * j) = d.testBit j := by
+theorem inLab_dlog (T : Tables) (w : String → Nat) (g : RdGeo w) (z d j : Nat)
+    (hj : j < w "W3a" * w "w3") : inLab T w z d (w "dlogBase" + 1 + 3 * j) = d.testBit j := by
   have hh := g.hl.all
   have hdo := g.dlog_ok
   have hrh := g.res_help2
   rw [inLab_off T w g z d _ (off_rec w g _ (Or.inl (by omega))), inIn_ite]
-  simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+  simp (disch := omega) only [ite_eq_left, ite_eq_right]
   congr 1; omega
 
 /-- The rounds' `assumes` label with any residue value keeps its exponent register. -/
@@ -68,7 +64,7 @@ theorem run_dlog (T : Tables) (v : String → Nat) (u : Nat) (g : RdGeo (trip v 
     omega
   unfold updRes isRes
   rw [ite_eq_right (by omega), rsIn, lab_off0 v u g _ _ hrec, rsInIn_ite]
-  simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+  simp (disch := omega) only [ite_eq_left, ite_eq_right]
   congr 1; omega
 
 /-! ### Reading the exponent back -/
@@ -172,22 +168,26 @@ theorem trip_rows (u : Nat) (hu : u < v "W3a" - 2) (f f₂ : Nat → Bool) (hf :
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19,
     a20, a21⟩ := trip_all v u g
   have hvT := HoareUnloop3RoundsCells.trip_values c v hv u
-  have htT : ∀ n, (HoareUnloop3RoundsCells.tripCtx c v u).lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ) := fun n ↦ by
+  have htT : ∀ n, (HoareUnloop3RoundsCells.tripCtx c v u).lookupArr "Tanf" n =
+    (arrAt aenv "Tanf" n : ℂ) := fun n ↦ by
     rw [ctxT_arr]; exact ht n
-  have hbT : ∀ n, (HoareUnloop3RoundsCells.tripCtx c v u).lookupArr "Tbar" n = (tb n : ℂ) := fun n ↦ by
+  have hbT : ∀ n, (HoareUnloop3RoundsCells.tripCtx c v u).lookupArr "Tbar" n = (tb n : ℂ) :=
+    fun n ↦ by
     rw [ctxT_arr]; exact hb n
-  have hr : ∀ g₁, SProp'.holds l3Defs (rdFuel F (trip v u)) (ampCtxA (HoareUnloop3RoundsCells.tripCtx c v u) g₁)
-      draftRound.requires := fun g₁ ↦
-    roundReq_of (F + 2 * v "W3a" + 2 * v "W3b" + 31) (ampCtxA (HoareUnloop3RoundsCells.tripCtx c v u) g₁) (trip v u)
+  have hr : ∀ g₁, SProp'.holds l3Defs (rdFuel F (trip v u))
+    (ampCtxA (HoareUnloop3RoundsCells.tripCtx c v u) g₁) draftRound.requires := fun g₁ ↦
+    roundReq_of (F + 2 * v "W3a" + 2 * v "W3b" + 31)
+      (ampCtxA (HoareUnloop3RoundsCells.tripCtx c v u) g₁) (trip v u)
       (arrAt aenv "Tanf") tb (ampCtxA_values _ _ hvT g₁) (fun n ↦ by rw [ampCtxA_arr]; exact htT n)
       (fun n ↦ by rw [ampCtxA_arr]; exact hbT n) T hTa hN g
-  have hm := rdR_members F (HoareUnloop3RoundsCells.tripCtx c v u) (trip v u) aenv tb hvT htT hbT T hTa (hS (trip v u)) hr
-    (z, d)
+  have hm := rdR_members F (HoareUnloop3RoundsCells.tripCtx c v u) (trip v u) aenv tb hvT htT hbT T
+    hTa (hS (trip v u)) hr (z, d)
     (z₂, d₂) (Finset.mem_product.mpr ⟨Finset.mem_range.mpr hz, Finset.mem_range.mpr hd⟩)
     (Finset.mem_product.mpr ⟨Finset.mem_range.mpr hz₂, Finset.mem_range.mpr hd₂⟩)
   have hm₂ : forgetRest (v "dim") (rB v u) (c_eval (HoareUnloop3RoundsLowering.roundCmd v aenv tb u)
       (outerOf (v "dim") (inLab T (trip v u) z d) (inLab T (trip v u) z₂ d₂))) =
-      forgetRest (v "dim") (rB v u) ((sgnR T (trip v u) (z, d) * star (sgnR T (trip v u) (z₂, d₂))) •
+      forgetRest (v "dim") (rB v u)
+        ((sgnR T (trip v u) (z, d) * star (sgnR T (trip v u) (z₂, d₂))) •
         outerOf (v "dim") (outLab T (trip v u) z d) (outLab T (trip v u) z₂ d₂)) := hm
   have hdlt : ∀ j, j < v "W3a" * v "w3" → v "dlogBase" + 1 + 3 * j < v "dim" := by
     intro j hj; omega
@@ -282,7 +282,8 @@ theorem rounds_family (hn : 0 < v "W3a" - 2) (a : Nat × Nat → ℂ) :
       show _ = writeBits (recWires (trip v u)) (v "rec") (inIn T (trip v u) _ d) q
       rw [rt_recWires, lab_off0 v u g _ q hrec, inIn_trip_ite]
       have hRW := RWn_ge v
-      simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self, Nat.sub_zero]
+      simp (disch := omega) only [ite_eq_left, ite_eq_right,
+        Nat.sub_zero]
       rw [hzq]
       simp only [fz, ite_eq_left hpre]
     · rw [← hag q hq (fun hm ↦ hpre ((mem_preB v u q).mp hm)), hfe q hq]
@@ -332,7 +333,8 @@ theorem rounds_family (hn : 0 < v "W3a" - 2) (a : Nat × Nat → ℂ) :
       intro hm x hx
       show ampAt (rPhi T v) (rPi T v) a lab m x * rPhi T v m (labAt (rPi T v) lab m x) = _
       rw [ih (by omega) x hx, Finset.prod_range_succ, rPhi, hdof m (by omega) x hx, mul_assoc]
-  have hcmd : FormalRV.QParamSpec.QftInv.ascCom (fun u ↦ HoareUnloop3RoundsLowering.roundCmd v aenv tb u) (v "W3a" - 2) =
+  have hcmd : FormalRV.QParamSpec.QftInv.ascCom
+    (fun u ↦ HoareUnloop3RoundsLowering.roundCmd v aenv tb u) (v "W3a" - 2) =
       HoareUnloop3RoundsLowering.command v aenv tb := rfl
   rw [← hcmd, hch]
   congr 1

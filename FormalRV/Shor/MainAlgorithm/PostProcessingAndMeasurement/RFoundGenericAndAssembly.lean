@@ -115,7 +115,8 @@ theorem TODO_r_found_1_core_generic
     have h_int_eq : (r : ℤ) = mathlib_OF_post_step N_step (s_closest m k r) m := by
       exact_mod_cast h_spec
     have h_nat_int := mathlib_OF_post_step_nat_int N_step (s_closest m k r) m
-    -- h_nat_int : ((mathlib_OF_post_step_nat N_step ... : Nat) : ℤ) = mathlib_OF_post_step N_step ...
+    -- h_nat_int : ((mathlib_OF_post_step_nat N_step ... : Nat) : ℤ) = mathlib_OF_post_step N_step
+    -- ...
     rw [← h_int_eq] at h_nat_int
     -- h_nat_int : ((mathlib_OF_post_step_nat N_step ... : Nat) : ℤ) = (r : ℤ).
     exact_mod_cast h_nat_int

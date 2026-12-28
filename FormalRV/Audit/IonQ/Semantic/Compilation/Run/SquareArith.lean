@@ -341,7 +341,6 @@ theorem sqCross_zmod {sg t : Nat → Nat} {n kap K rr X T : Nat} (hn : n / 2 + n
   unfold sqCrossVal
   rw [hDz, wrapSubVal_zmod hn hK h1]
   have e := shift_zmod (w := n + 2 - n / 2) hn hK hSq
-  push_cast at e ⊢
   linear_combination -e
 
 /-- When `iqSquareSub` is exact: its three parts, each on the target the parts before leave. -/

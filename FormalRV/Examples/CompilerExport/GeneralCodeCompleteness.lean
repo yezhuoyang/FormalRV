@@ -9,8 +9,6 @@ open GeneralCodeEncoding
 open scoped Matrix
 
 set_option Elab.async false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 8000000
 
 /-- The displayed signed table is computed from the actual declared generators. -/
 theorem generated_from_declaration :

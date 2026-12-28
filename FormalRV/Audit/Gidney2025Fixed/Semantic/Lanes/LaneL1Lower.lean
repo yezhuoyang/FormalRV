@@ -10,8 +10,6 @@ to Gidney2025's core command at the lane's valuation (`l1_call_lower`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
@@ -39,7 +37,8 @@ def l1Cube (tO j : Nat) : GExpr := .add (.lit tO) (.mul (.lit j) (.pow (.lit 2) 
 
 /-- the vent of `gL1Core` at literal arguments -/
 def l1Vent (j pp tO cb : Nat) : Circ :=
-  .forRange "b" (.lit 0) (.var "D") (.cif (.add (.sub (.add (.lit cb) (.var "D")) (.lit 1)) (.var "b"))
+  .forRange "b" (.lit 0) (.var "D")
+    (.cif (.add (.sub (.add (.lit cb) (.var "D")) (.lit 1)) (.var "b"))
     (.forRange "S" (.lit 0) (.pow (.lit 2) (.var "w1"))
       (.ite (.testBit (.idx "Tanf" (.add (l1Cube tO j) (.var "S"))) (.var "b"))
         (.Rz (.add (.lit pp) (.var "S")) (.lit 0)) .skip)))
@@ -53,13 +52,15 @@ def l1Sub (j dl ad pp tO cb : Nat) : Circ :=
     .idM)
   (.seq (l1Vent j pp tO cb)
   (.call "powerProductRelease"
-    [.var "w1", .lit ad, .lit pp, .sub (.add (.lit cb) (.mul (.lit 2) (.var "D"))) (.lit 1)] .idM)))))
+    [.var "w1", .lit ad, .lit pp, .sub (.add (.lit cb) (.mul (.lit 2) (.var "D"))) (.lit 1)]
+    .idM)))))
 
 theorem l1_subst (j dl ad pp tO cb : Nat) :
     l1Def.body.substE (l1Def.params.zip [.lit j, .lit dl, .lit ad, .lit pp, .lit tO, .lit cb]) =
       l1Sub j dl ad pp tO cb := rfl
 
-theorem l1Sub_calls (j dl ad pp tO cb : Nat) : ∀ x ∈ callNames (l1Sub j dl ad pp tO cb), x ∈ g25Names := by
+theorem l1Sub_calls (j dl ad pp tO cb : Nat) : ∀ x ∈ callNames (l1Sub j dl ad pp tO cb),
+    x ∈ g25Names := by
   intro x hx
   simp [l1Sub, l1Vent, tblLoopCirc, TableLoop.tblInnerCirc, TableLoop.tblCellCirc, callNames,
     CxGenvCongr.resolved, isRev, dropRev] at hx
@@ -68,7 +69,7 @@ theorem l1Sub_calls (j dl ad pp tO cb : Nat) : ∀ x ∈ callNames (l1Sub j dl a
 /-- a name bound below another reads through it -/
 theorem var_cons (s t : String) (x : Nat) (env : VarEnv) (aenv : ArrEnv) (h : t ≠ s) :
     (GExpr.var s).eval ((t, x) :: env) aenv = (GExpr.var s).eval env aenv := by
-  have hb : (t == s) = false := by simpa using! h
+  have hb : (t == s) = false := by simpa using h
   simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?, hb]
 
 /-- the vent's `Z` row for readout bit `b` -/
@@ -98,7 +99,8 @@ theorem zcellL_lower (G dim : Nat) (aenv : ArrEnv) (eenv venv : VarEnv) (tO j pp
           then Com.embedU (BaseUCom.Rz (-Real.pi) (pp + S)) else Com.cskip) := by
   have hguard : (GPred.testBit (.idx "Tanf" (.add (l1Cube tO j) (.var "S"))) (.var "b")).eval eenv
       aenv = (arrAt aenv "Tanf" (tO + j * 2 ^ w1 + S)).testBit b := by
-    show Nat.testBit (arrAt aenv "Tanf" ((l1Cube tO j).eval eenv aenv + (GExpr.var "S").eval eenv aenv))
+    show Nat.testBit (arrAt aenv "Tanf"
+      ((l1Cube tO j).eval eenv aenv + (GExpr.var "S").eval eenv aenv))
       ((GExpr.var "b").eval eenv aenv) = _
     rw [cube_eval tO j w1 eenv aenv hw, hS, hb]
   rw [elab_ite, hguard]
@@ -160,7 +162,8 @@ noncomputable def l1Com (dim : Nat) (aenv : ArrEnv) (j dl ad pp tO cb w1 D : Nat
   .useq (GidneyEkera2021.HoarePowerProductCoh.command dim ad pp w1)
     (.useq (tblAllCom dim (arrAt aenv "Tanf") (tO + j * 2 ^ w1) pp dl 3 D (2 ^ w1))
     (.useq (addNoCarryComAt dim dl D cb) (.useq (mxChain dim dl 3 (cb + (D - 1)) D)
-      (.useq (ventL dim aenv tO j pp cb w1 D) (ppReleaseCom dim w1 ad pp (cb + (2 * D - 1)) lamCZ)))))
+      (.useq (ventL dim aenv tO j pp cb w1 D)
+      (ppReleaseCom dim w1 ad pp (cb + (2 * D - 1)) lamCZ)))))
 
 /-- the parsed call `gL1Core(...)` lowers to the window core at its arguments' values -/
 theorem l1_call_lower (G dim : Nat) (aenv : ArrEnv) (env : VarEnv) (args : List GExpr)
@@ -172,7 +175,8 @@ theorem l1_call_lower (G dim : Nat) (aenv : ArrEnv) (env : VarEnv) (args : List 
       some (l1Com dim aenv j dl ad pp tO cb w1 D) := by
   have hlit : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) =
       [.lit j, .lit dl, .lit ad, .lit pp, .lit tO, .lit cb] := by
-    simpa only [List.map_map, List.map_cons, List.map_nil] using! congrArg (List.map GExpr.lit) hargs
+    simpa only [List.map_map, List.map_cons, List.map_nil] using!
+      congrArg (List.map GExpr.lit) hargs
   rw [elab_call_idM lGadgets aenv (G + 29) env l1_find args rfl, hlit, l1_subst,
     lane_g25_elab aenv (G + 29) env _ (l1Sub_calls j dl ad pp tO cb)]
   rw [l1Sub, elab_seq]
@@ -187,7 +191,8 @@ theorem l1_call_lower (G dim : Nat) (aenv : ArrEnv) (env : VarEnv) (args : List 
   rw [elab_seq]
   refine toBaseCom_seq_some aenv dim _ 0 _ _ _ _ ?_ ?_
   · rw [elab_embed]
-    show ((elabAt gGadgets aenv (G + 25) env (.call "gidneyAddNoCarry" [.var "D", .lit cb] .idM)).toBaseCom
+    show ((elabAt gGadgets aenv (G + 25) env
+    (.call "gidneyAddNoCarry" [.var "D", .lit cb] .idM)).toBaseCom
       aenv dim env (0 + dl)) = _
     rw [Nat.zero_add]
     exact HoareAddNoCarryPlacement.call_lower dim dl D cb (G + 5) env aenv _ (by

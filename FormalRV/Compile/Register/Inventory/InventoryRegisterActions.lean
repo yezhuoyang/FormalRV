@@ -4,9 +4,9 @@ import FormalRV.Compile.Register.AddressedTensorTransport
 /-!
 # Logical actions of the whole-inventory encoder at virtual addresses
 
-This module proves the logical actions of the generated whole-inventory encoder at the actual virtual
-addresses. The declaration, block number, local logical slot, signed operator and physical layout are
-the same data consumed by the compiler's addressed interpreter. `local_intertwines` and
+This module proves the logical actions of the generated whole-inventory encoder at the actual
+virtual addresses. The declaration, block number, local logical slot, signed operator and physical
+layout are the same data consumed by the compiler's addressed interpreter. `local_intertwines` and
 `declared_intertwines` show that the encoder intertwines logical and placed physical operators,
 `stabilizer_fixed` that each placed stabilizer fixes the encoder, `parent_actions` that every
 interpreter check fixes the full encoder and is self-adjoint, and `encoded_globalSpace` that encoded
@@ -99,7 +99,7 @@ theorem stabilizer_fixed (c : CertifiedCodeBlock.Certificate code) (width : Nat)
       c.block.matrix * (1 : Matrix (Fin (2 ^ code.k)) (Fin (2 ^ code.k)) ℂ) := by
     simpa only [Matrix.mul_one] using! c.encoding.stabilizer op hop
   have ht := local_intertwines c width place inventory layout block _ _ ha
-  simpa only [onPort_one, embed_one, Matrix.mul_one] using! ht
+  simpa only [onPort_one, embed_one, Matrix.mul_one] using ht
 
 theorem parent_actions (c : CertifiedCodeBlock.Certificate code) (width : Nat)
     (place : Placement) (inventory : List GroundFactor)

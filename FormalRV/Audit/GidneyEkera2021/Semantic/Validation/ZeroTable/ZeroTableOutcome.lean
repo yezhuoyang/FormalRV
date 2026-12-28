@@ -10,16 +10,15 @@ import FormalRV.QParamSpec.Basis.BandProjBasis
 /-!
 # Zero-table regression: the measurement suffix and the success event
 
-This module defines `event`, the success predicate of the parsed top `outcomes` (`draftTop.outcomes`), for
-the zero-table regression at the `ZeroTableWitness` point. The claim it is set up for is that the actual
-GE2021 measurement suffix excludes this event when the exponent and its fresh measurement records are
-zero, with work data, copy targets, readout slots and older records holding arbitrary supported matrices;
-the earlier program must still establish this suffix input condition. This module states only the event.
+This module defines `event`, the success predicate of the parsed top `outcomes`
+(`draftTop.outcomes`), for the zero-table regression at the `ZeroTableWitness` point. The claim it
+is set up for is that the actual GE2021 measurement suffix excludes this event when the exponent and
+its fresh measurement records are zero, with work data, copy targets, readout slots and older
+records holding arbitrary supported matrices; the earlier program must still establish this suffix
+input condition. This module states only the event.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.GidneyEkera2021.ZeroTableOutcome
 

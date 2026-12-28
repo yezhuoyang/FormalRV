@@ -4,14 +4,14 @@ import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 /-!
 # The `maskedPhaseFlips` grid: lowering, cell sign and witness
 
-The parsed masked-phase gadget `maskedPhaseFlips` applies a table-selected `CZ` grid. This module defines
-its lowering `mpfCom`: the source's two loops are the two ascending levels of `BasisCZ.czGridCom`, and
-the mask is evaluated at elaboration time, so the absent cells are `Com.cskip` and nothing is
-controlled. It proves the sign one cell contributes (`mpf_cell_count`) and gives a witness table and
-context (`mpfTbl`, `mpfCtx`) at which a component's sign is negative (`mpf_witness_sign_is_negative`).
-The source contract quantifies over an arbitrary coherent family of both register values, so a wrong
-relative sign would change the asserted density matrix; circuit and specification table bindings refer
-to the same `Tbar` array.
+The parsed masked-phase gadget `maskedPhaseFlips` applies a table-selected `CZ` grid. This module
+defines its lowering `mpfCom`: the source's two loops are the two ascending levels of
+`BasisCZ.czGridCom`, and the mask is evaluated at elaboration time, so the absent cells are
+`Com.cskip` and nothing is controlled. It proves the sign one cell contributes (`mpf_cell_count`)
+and gives a witness table and context (`mpfTbl`, `mpfCtx`) at which a component's sign is negative
+(`mpf_witness_sign_is_negative`). The source contract quantifies over an arbitrary coherent family
+of both register values, so a wrong relative sign would change the asserted density matrix; circuit
+and specification table bindings refer to the same `Tbar` array.
 -/
 
 set_option autoImplicit false

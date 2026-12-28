@@ -11,8 +11,6 @@ open ScopedNestedGuards (cfg compiled)
 open NestedRuntimeGuardsFixture (target)
 
 set_option Elab.async false
-set_option maxRecDepth 30000
-set_option maxHeartbeats 2000000
 
 theorem checked : ScopedControlFraming.check 0 compiled.2 = true := by decide +kernel
 

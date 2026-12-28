@@ -4,14 +4,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookPhaseup
 /-!
 # `ge2021Unlookup` lowered to its five calls
 
-This module parses the `ge2021Unlookup` gadget of `GE2021.prog` (`newUNL`) and proves that its parsed
-call is its five parsed calls in sequence (`unl_lower`). Two power products fill the bands with the
-address halves' products, the phase-up clears the looked-up bits (whose parities the packed table makes
-equal to the masked phases), and two releases clear the bands; each call is used only through its row.
+This module parses the `ge2021Unlookup` gadget of `GE2021.prog` (`newUNL`) and proves that its
+parsed call is its five parsed calls in sequence (`unl_lower`). Two power products fill the bands
+with the address halves' products, the phase-up clears the looked-up bits (whose parities the packed
+table makes equal to the masked phases), and two releases clear the bands; each call is used only
+through its row.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `ge2021Unlookup` from its five calls' rows
 

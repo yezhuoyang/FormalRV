@@ -12,10 +12,11 @@ import FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareSuccessRequir
 # The two-coset preparation as an input of the modular-exponentiation row
 
 This module shows that the program's two-coset preparation is an instance of the parsed
-modular-exponentiation input assertion: `preparationKey` maps a preparation index (`PreparationIndex`:
-the exponent word and the two coset seeds) to a source family index, and `preparation_key_admitted`
-proves that both coset seeds fit the source binders. The output transition is to be taken from that row
-as a hypothesis, without its implementation correctness theorem.
+modular-exponentiation input assertion: `preparationKey` maps a preparation index
+(`PreparationIndex`: the exponent word and the two coset seeds) to a source family index, and
+`preparation_key_admitted` proves that both coset seeds fit the source binders. The output
+transition is to be taken from that row as a hypothesis, without its implementation correctness
+theorem.
 -/
 
 set_option autoImplicit false
@@ -50,7 +51,7 @@ theorem preparation_key_admitted (v : String → Nat)
   have hp : 1 + a.1.2.val * v "N" < 2 ^ v "bits" := by nlinarith
   have hw : a.2.val * v "N" < 2 ^ v "bits" := by nlinarith
   simpa only [preparationKey, familyIndices, indices4, Finset.product_eq_sprod,
-    Finset.mem_product, Finset.mem_range] using!
+    Finset.mem_product, Finset.mem_range] using
     (show 0 < 2 ^ v "dim" ∧ a.1.1.val < 2 ^ (v "numMults" * v "wExp") ∧
       1 + a.1.2.val * v "N" < 2 ^ v "bits" ∧ a.2.val * v "N" < 2 ^ v "bits" from
       ⟨Nat.two_pow_pos _, a.1.1.isLt, hp, hw⟩)

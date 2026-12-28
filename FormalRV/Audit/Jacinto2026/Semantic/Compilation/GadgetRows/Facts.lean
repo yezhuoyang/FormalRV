@@ -15,7 +15,6 @@ and quiet tables are the printed specification's (`PrintedSpec.countS`, `countA`
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Jacinto2026.Compilation.GadgetRows
 
@@ -84,7 +83,8 @@ theorem f_params : jcRows.map (fun d ↦ (GadgetEnv.find jcInlinedGadgets d.g).m
   qppm_kernel_rfl
 
 theorem f_counts :
-    jcRows.map (countsBy (compileKW false .plainOpen) countS countA) = jcRows.map countsExpected := by
+    jcRows.map (countsBy (compileKW false .plainOpen) countS countA) =
+    jcRows.map countsExpected := by
   qppm_kernel_rfl
 
 theorem f_zero : (quietRows jcRows).map (requestBy (compileKW false .plainOpen) jcArtifact.gadgets

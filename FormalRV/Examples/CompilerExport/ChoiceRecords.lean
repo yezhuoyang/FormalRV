@@ -11,8 +11,6 @@ open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)
 open ChoiceRecordsFixture HierarchicalLowering
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def cfg : LocalLowering.Config := { code := target.codes[0] }
 def environment (n : Nat) : Environment := { vars := [("n", n)] }
@@ -49,7 +47,7 @@ theorem entry (n : Nat) : SparseInvariant cfg (environment n) (context n) {} (st
     RecordComposition.Tracks.empty _ _, rfl⟩, rfl, rfl, ?_, ?_, ?_, ?_, ?_⟩
   · funext name
     by_cases same : name = "n"
-    · simp [context, CheckedExecution.sourceContext, environment, List.lookup, same]
+    · simp [context, CheckedExecution.sourceContext, environment, same]
     · have different : (name == "n") = false := beq_eq_false_iff_ne.mpr same
       simp [context, CheckedExecution.sourceContext, environment, List.lookup, same,
         Ne.symm, different]
@@ -129,7 +127,7 @@ theorem constructed (n fuel : Nat) : ∃ after,
     (measureReplay.nonempty (prepReplay.nonempty (by simp))) measureValid
   refine ⟨after, ?_, choiceValid, prepHistory.trans (measureHistory.trans choiceHistory)⟩
   simpa only [source_shape, tree, TargetContinuation.spine_attach, SourceComposition.expansion,
-    SourceExecution.expandBody] using!
+    SourceExecution.expandBody] using
       SparseReplay.Derivation.seq prepReplay (.seq measureReplay choiceReplay)
 
 theorem preserved_old_bindings :

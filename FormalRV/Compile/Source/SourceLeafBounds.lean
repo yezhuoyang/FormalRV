@@ -4,11 +4,11 @@ import FormalRV.Compile.Source.SourceTraversal
 # Numerical source preconditions for traversal leaf obligations
 
 This module shows that numerical source preconditions discharge the leaf obligations used by
-`SourceTraversal`. The predicate `Factor` states the numerical bounds of one source factor, and `data`,
-`word`, `words`, `measurement`, `frame`, `rotation` and `preparation` discharge the leaf obligations
-for each instruction kind. Data placement is checked against both the declaration and the modeled
-capacity; ancilla indices are separate source slots and do not inherit a data embedding or a physical
-block offset.
+`SourceTraversal`. The predicate `Factor` states the numerical bounds of one source factor, and
+`data`, `word`, `words`, `measurement`, `frame`, `rotation` and `preparation` discharge the leaf
+obligations for each instruction kind. Data placement is checked against both the declaration and
+the modeled capacity; ancilla indices are separate source slots and do not inherit a data embedding
+or a physical block offset.
 -/
 
 namespace FormalRV.Compile.SourceLeafBounds
@@ -30,7 +30,7 @@ theorem data (f : PFactorS) (valid : Factor dataWidth dataCapacity sourceWidth c
   | q =>
       obtain ⟨i, hi, hd, _, _⟩ := (show ∃ i, ctx.site .q f.qubit = .ok i ∧
         i < dataWidth ∧ i < dataCapacity ∧ i < sourceWidth from by
-          simpa [Factor, hr] using! valid)
+          simpa [Factor, hr] using valid)
       simp [DynamicFileScope.dataFactor, hr, hi, hd]
 
 theorem word (f : PFactorS) (valid : Factor dataWidth dataCapacity sourceWidth ctx f) :
@@ -38,14 +38,14 @@ theorem word (f : PFactorS) (valid : Factor dataWidth dataCapacity sourceWidth c
   cases hr : f.reg with
   | anc =>
       have bound : dataCapacity + ctx.index f.qubit < sourceWidth := by
-        simpa [Factor, hr] using! valid
+        simpa [Factor, hr] using valid
       refine ⟨(f.kind, dataCapacity + ctx.index f.qubit), ?_⟩
       simp [CanonicalSourceExecution.sourceWord, hr, Instrument.Context.site,
         Except.toOption, Option.bind, bound]
   | q =>
       obtain ⟨i, hi, _, hc, hs⟩ := (show ∃ i, ctx.site .q f.qubit = .ok i ∧
         i < dataWidth ∧ i < dataCapacity ∧ i < sourceWidth from by
-          simpa [Factor, hr] using! valid)
+          simpa [Factor, hr] using valid)
       exact ⟨(f.kind, i), by
         simp [CanonicalSourceExecution.sourceWord, hr, hi, Except.toOption, Option.bind, hc, hs]⟩
 

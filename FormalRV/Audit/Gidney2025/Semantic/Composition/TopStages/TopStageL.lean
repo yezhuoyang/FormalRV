@@ -3,15 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohBran
 /-!
 # Branch-invariant stages through positive linear maps
 
-This module states the branch-invariant stages of `HoareLoop3Coherent` through any positive linear map
-in place of a lowered command: a stage writing no record (`stage_plainL`) and a stage writing records
-(`stage_branchL`). The top of `gidney2025` runs its readout in a frame where the gradient register's
-state is a basis label, and its stages there are such maps.
+This module states the branch-invariant stages of `HoareLoop3Coherent` through any positive linear
+map in place of a lowered command: a stage writing no record (`stage_plainL`) and a stage writing
+records (`stage_branchL`). The top of `gidney2025` runs its readout in a frame where the gradient
+register's state is a basis label, and its stages there are such maps.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.TopFramed

@@ -5,18 +5,17 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.PowerProductReleas
 /-!
 # Measuring full-state row of the `powerProductRelease` leaf
 
-This module parses the `powerProductRelease` gadget of `GE2021.prog` and proves its measuring row. Each
-release cell measures a power-product wire in the `X` basis and corrects the phase with a `CZ`; the tail
-undoes the seed `CX`s and the `X`, and with the records forgotten the band is cleared on every admitted
-word pair (`ppr_margAction`). The row is `ppr_block`, with the parsed call `ppr_parsedCall` and the
-marginal action `ppr_rowAction`.
+This module parses the `powerProductRelease` gadget of `GE2021.prog` and proves its measuring row.
+Each release cell measures a power-product wire in the `X` basis and corrects the phase with a `CZ`;
+the tail undoes the seed `CX`s and the `X`, and with the records forgotten the band is cleared on
+every admitted word pair (`ppr_margAction`). The row is `ppr_block`, with the parsed call
+`ppr_parsedCall` and the marginal action `ppr_rowAction`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.PowerProductRelease`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The `powerProductRelease` leaf under its measuring full-state row
 
@@ -90,8 +89,8 @@ theorem ppr_margAction {dim k ab pp cb : Nat} (hsep : ab + k ≤ pp) (hcb : pp +
           (getRegN z ab k) (q - pp) hsep _ (by omega) (fun S hS ↦ hpre_pp z S hS)
           (fun j hj ↦ hpre_addr z j hj)]
       unfold pprQ
-      rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_left ⟨by omega, by omega⟩,
-        Nat.zero_testBit]
+      rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN,
+        ite_eq_left ⟨by omega, by omega⟩, Nat.zero_testBit]
     · rw [relAct_off k ab pp hsep _ q (fun ⟨S, hS, he⟩ ↦ hin ⟨by omega, by omega⟩)]
       unfold pprPreN pprQ
       by_cases hr : cb ≤ q ∧ q < cb + pprM k

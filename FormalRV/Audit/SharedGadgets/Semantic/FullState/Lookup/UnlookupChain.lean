@@ -8,14 +8,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookupWords
 /-!
 # The five rows of `ge2021Unlookup` in sequence: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupChain` that read no
-program: `unlU1`, `unlU2`, `unlU3`, `unlU4`, `unl_regions`, `unlP_pos`, `unlP_band`, `unlP_other` and 3 more.
-CainXu2026 and GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupChain` that
+read no program: `unlU1`, `unlU2`, `unlU3`, `unlU4`, `unl_regions`, `unlP_pos`, `unlP_band`,
+`unlP_other` and 3 more. CainXu2026 and GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupChain` keeps the rest.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `ge2021Unlookup`: the five rows in sequence -/
 
@@ -133,7 +132,7 @@ theorem unl_adm4 (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (z : Nat) :
     have o1 := out_of_ne (fun S hS ↦ hlo j hj S hS)
     have o3 := hcb j hj
     simp (disch := omega) only [pprPreN, testBit_setRegN_out]
-  · push_neg at hq
+  · push Not at hq
     rcases unl_regions G q with h | h | h | h | h | h <;>
       simp (disch := omega) only [pprPreN, unlU3, uppQN, unlU2, unlU1, ppPostN,
         testBit_setRegN_out, testBit_setRegN_in, Nat.zero_testBit,
@@ -155,7 +154,7 @@ theorem unl_adm5 (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (z : Nat) :
     have o2 := out_of_ne (fun S hS ↦ hhi j hj S hS)
     have o3 := hcb j hj
     simp (disch := omega) only [pprPreN, testBit_setRegN_out]
-  · push_neg at hq
+  · push Not at hq
     rcases unl_regions G q with h | h | h | h | h | h <;>
       simp (disch := omega) only [pprPreN, unlU4, pprQ, unlU3, uppQN, unlU2, unlU1, ppPostN,
         testBit_setRegN_out, testBit_setRegN_in, Nat.zero_testBit,
@@ -179,11 +178,11 @@ theorem unl_final (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (z : Nat) 
     have o3 := hcb j hj
     simp (disch := omega) only [unlU5, unlU4, pprQ, unlU3, uppQN, unlQN, testBit_setRegN_out,
       testBit_posSetN_at _ _ _ _ _ _ _ _ hinj hj, Nat.zero_testBit]
-  · push_neg at hq
+  · push Not at hq
     rcases unl_regions G q with h | h | h | h | h | h <;>
       simp (disch := omega) only [unlU5, unlU4, pprQ, unlU3, uppQN, unlU2, unlU1, ppPostN, unlQN,
         testBit_setRegN_out, testBit_setRegN_in, Nat.zero_testBit,
-        testBit_posSetN_off _ _ _ _ _ _ _ q hq, unlP_band G z, unlP_other G z hq]
+        testBit_posSetN_off _ _ _ _ _ _ _ q hq, unlP_other G z hq]
 
 theorem unl_lt (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) {z : Nat} (hz : z < 2 ^ dim) :
     unlPreN W pb ps sl ss w kL kH ab pl ph tOff cb T z < 2 ^ dim ∧

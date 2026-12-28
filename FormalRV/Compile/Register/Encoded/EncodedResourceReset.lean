@@ -5,10 +5,10 @@ import FormalRV.Compile.Register.Encoded.EncodedActiveReset
 
 This module proves resource reset for codes with any number of logical qubits. The whole block is
 decoded (`decode`, `decode_encoded`) and the unused logical slots are traced out (`forget`,
-`discard_forget`, `forget_trace`, `forget_reset`); those old slots are not projected onto zero. A fresh
-resource (`prepared`) initializes the unused slots explicitly, while its active ports may be entangled
-(as for CCZ). `fresh_correct`, `checked_fresh_correct` and `decode_trace` state the reset law for an
-isometric encoder and for a checked `BlockEncoding.Certificate`.
+`discard_forget`, `forget_trace`, `forget_reset`); those old slots are not projected onto zero. A
+fresh resource (`prepared`) initializes the unused slots explicitly, while its active ports may be
+entangled (as for CCZ). `fresh_correct`, `checked_fresh_correct` and `decode_trace` state the reset
+law for an isometric encoder and for a checked `BlockEncoding.Certificate`.
 -/
 
 namespace FormalRV.Compile.EncodedResourceReset

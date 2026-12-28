@@ -9,8 +9,6 @@ namespace FormalRV.CompilerExportTests.LoopRecordQuantum
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation AddressedPauliMatrix
 open LoopRecordOrder
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def inventory : List GroundFactor := [("LogicData", 0, 0, .z), ("LogicData", 1, 0, .z)]
 def place : Placement := fun address offset ↦ address.2 + offset

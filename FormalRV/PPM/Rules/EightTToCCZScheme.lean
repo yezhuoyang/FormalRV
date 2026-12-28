@@ -11,14 +11,15 @@ matrix identity `tDecompMat_eq_cczMat`: the diagonal unitary of the seven T phas
 Only the gate identity is proved; the CNOT routing that computes the parities, magic-state
 distillation and resource counts are not part of this module.
 
-The phase polynomial is `T_a · T_b · T_c · T†_{a⊕b} · T†_{b⊕c} · T†_{a⊕c} · T_{a⊕b⊕c}`, so on `|abc⟩` the
-net phase is `ω^E` with
+The phase polynomial is `T_a · T_b · T_c · T†_{a⊕b} · T†_{b⊕c} · T†_{a⊕c} · T_{a⊕b⊕c}`, so on
+`|abc⟩` the net phase is `ω^E` with
 
     E(a,b,c) = [a] + [b] + [c] + 7[a⊕b] + 7[b⊕c] + 7[a⊕c] + [a⊕b⊕c]      (T† = ω⁻¹ = ω⁷)
 
-and `E ≡ 4·[a∧b∧c] (mod 8)` gives `ω^E = (-1)^[a∧b∧c]`. A Toffoli follows as `CCX = H_c · CCZ · H_c`. Basis
-indices of `cczMat` are big-endian, `i = 4a + 2b + c` (`aOf`, `bOf`, `cOf`). The identity uses seven `T`/`T†`
-rotations; the "8T" of the name is the distillation-accounting convention, not part of this identity.
+and `E ≡ 4·[a∧b∧c] (mod 8)` gives `ω^E = (-1)^[a∧b∧c]`. A Toffoli follows as
+`CCX = H_c · CCZ · H_c`. Basis indices of `cczMat` are big-endian, `i = 4a + 2b + c` (`aOf`, `bOf`,
+`cOf`). The identity uses seven `T`/`T†` rotations; the "8T" of the name is the
+distillation-accounting convention, not part of this identity.
 -/
 
 namespace FormalRV.Framework.EightTToCCZ

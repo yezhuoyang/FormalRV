@@ -4,8 +4,8 @@ import FormalRV.Shor.Program.GateLangLower
 /-!
 # Ground lowering is independent of the variable environment
 
-This module proves `toBaseCom_env_congr`: the final lowering of a ground circuit does not depend on the
-variable environment. This connects per-iteration lowering facts to the parent environment of an
+This module proves `toBaseCom_env_congr`: the final lowering of a ground circuit does not depend on
+the variable environment. This connects per-iteration lowering facts to the parent environment of an
 unrolled loop.
 -/
 

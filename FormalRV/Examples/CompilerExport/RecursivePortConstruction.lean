@@ -10,8 +10,6 @@ open TranslationValidation
 open RecursivePortPreservationFixture (source target)
 
 set_option Elab.async false
-set_option maxRecDepth 30000
-set_option maxHeartbeats 4000000
 
 def environment (n : Nat) : Environment := { vars := [("n", n)] }
 

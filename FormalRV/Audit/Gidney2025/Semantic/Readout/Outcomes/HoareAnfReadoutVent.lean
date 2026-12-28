@@ -3,15 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Cohe
 /-!
 # The ANF readout vent on coherent families
 
-This module proves the ANF readout vent on arbitrary coherent families, reusing the maintained lowered
-commands: `row_pair` and `row_sign` read one vent row on a pair, `family_fold` folds the vent over the
-family, `cancellation` shows that the vent phase cancels the readout phase of the ANF-folded dlog word, and
-`vent_cancels` states that `ventCommand` returns the phase-bearing family to its unphased form. No
-third-loop source row or body binding is claimed here.
+This module proves the ANF readout vent on arbitrary coherent families, reusing the maintained
+lowered commands: `row_pair` and `row_sign` read one vent row on a pair, `family_fold` folds the
+vent over the family, `cancellation` shows that the vent phase cancels the readout phase of the
+ANF-folded dlog word, and `vent_cancels` states that `ventCommand` returns the phase-bearing family
+to its unphased form. No third-loop source row or body binding is claimed here.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareAnfReadoutVent
 

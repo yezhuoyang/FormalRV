@@ -66,7 +66,7 @@ def DataFixed (dc : Nat) (ω : Wiring lw lw) : Prop :=
 
 theorem offWire_product {y : Fin lw} :
     ∀ {words : List Word}, (∀ w ∈ words, w.2 < lw ∧ w.2 ≠ y.val) → OffWire lw y (product lw words)
-  | [], _ => by simpa [product] using! OffWire.one
+  | [], _ => by simpa [product] using OffWire.one
   | v :: vs, h => by
       simp only [product, List.map_cons, List.prod_cons]
       refine OffWire.mul ?_ (offWire_product (fun w hw ↦ h w (List.mem_cons_of_mem _ hw)))
@@ -94,7 +94,8 @@ theorem DataFixed.lifts {ω : Wiring lw lw} (h : DataFixed dc ω) {words : List 
   | nil => exact .nil
   | cons v vs ih =>
       obtain ⟨hvd, hvl⟩ := hw v (List.mem_cons_self ..)
-      exact .cons ⟨rfl, hvl, hvl, h v.2 hvl hvd⟩ (ih (fun w hw' ↦ hw w (List.mem_cons_of_mem _ hw')))
+      exact .cons ⟨rfl, hvl, hvl, h v.2 hvl hvd⟩
+        (ih (fun w hw' ↦ hw w (List.mem_cons_of_mem _ hw')))
 
 theorem DataFixed.dead {ω : Wiring lw lw} (h : DataFixed dc ω) {words : List Word}
     (hw : DataWords dc lw words) : ∀ w, ¬ ω.Live w → OffWire lw w (product lw words) := by
@@ -376,8 +377,8 @@ theorem injQ_lin1 (P : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) (u : Bool) :
   simp only [injQ, eigP, eigM, lin1]
   module
 
-theorem injQ_comm {P P' : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ} (h : P * P' = P' * P) (u u' : Bool) :
-    injQ P u * injQ P' u' = injQ P' u' * injQ P u := by
+theorem injQ_comm {P P' : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ} (h : P * P' = P' * P)
+    (u u' : Bool) : injQ P u * injQ P' u' = injQ P' u' * injQ P u := by
   rw [injQ_lin1, injQ_lin1]
   exact lin1_comm h _ _ _ _
 

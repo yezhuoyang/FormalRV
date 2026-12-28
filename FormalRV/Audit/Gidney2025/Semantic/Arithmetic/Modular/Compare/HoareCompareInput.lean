@@ -5,17 +5,16 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
 /-!
 # Comparator row on every admitted coherent input family
 
-This module proves `source_family`: every admitted coherent input family passes through the comparator's
-parsed row. The row (`spec gidneyCompare`, `∀ base < dim . ∀α .` at spectator scope, `HoareCompareCoherent`)
-names every wire on entry, so any basis input carrying the operands on the rails, a clean flag and a clean
-record band is a family member at its own register word, and a finite family of them is the parsed family at
-the collected amplitude. The row applies directly (colliding labels sum coherently, every spectator
-correlation is retained) and the marginal discards only the fresh comparator records.
+This module proves `source_family`: every admitted coherent input family passes through the
+comparator's parsed row. The row (`spec gidneyCompare`, `∀ base < dim . ∀α .` at spectator scope,
+`HoareCompareCoherent`) names every wire on entry, so any basis input carrying the operands on the
+rails, a clean flag and a clean record band is a family member at its own register word, and a
+finite family of them is the parsed family at the collected amplitude. The row applies directly
+(colliding labels sum coherently, every spectator correlation is retained) and the marginal discards
+only the fresh comparator records.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareCompareInput
 
@@ -51,7 +50,9 @@ theorem source_family {ι : Type} (F : Nat) (c : Ctx) (off n cb dim : Nat)
   have hv0 : Values c0 dim off n cb := values_of_three c off n cb dim hv
   let key : ι → Index := fun x ↦ (bitWord (f x) dim, a x + 2 ^ n * b x)
   have hkey : ∀ x ∈ S, key x ∈ indices dim n := fun x hx ↦
-    (mem_indices dim n _).mpr ⟨bitWord_lt _ _, FormalRV.Audit.Gidney2025.HoareCascadeCells.packed_lt n _ _ (hin x hx).1 (hin x hx).2.1⟩
+    (mem_indices dim n _).mpr
+      ⟨bitWord_lt _ _, FormalRV.Audit.Gidney2025.HoareCascadeCells.packed_lt n _ _ (hin x hx).1
+      (hin x hx).2.1⟩
   let ca : Ctx := ampCtx c0 (collectAmplitude S α key (encode dim))
   have hv' : Values ca dim off n cb := values_amps c0 dim off n cb hv0 _
   have hB : BlockAt gCmpReq gDefs (F + 1) ca dim (sourceCommand dim off n cb) :=

@@ -75,7 +75,8 @@ theorem eval_cons_absent (aenv : ArrEnv) (e : GExpr) (v : String) (x : Nat) (env
 
 /-- Swapping two front bindings of different names changes no value. -/
 theorem eval_swap (aenv : ArrEnv) (e : GExpr) (v w : String) (x y : Nat) (env : VarEnv)
-    (hvw : v ≠ w) : e.eval ((v, x) :: (w, y) :: env) aenv = e.eval ((w, y) :: (v, x) :: env) aenv := by
+    (hvw : v ≠ w) : e.eval ((v, x) :: (w, y) :: env) aenv =
+    e.eval ((w, y) :: (v, x) :: env) aenv := by
   apply eval_congr_on
   intro s _
   simp only [Symbolic.ScalarEnv.get_cons]
@@ -91,7 +92,7 @@ theorem eval_swap (aenv : ArrEnv) (e : GExpr) (v w : String) (x y : Nat) (env : 
 def free (e : GExpr) : Bool := !((e.freeVars []).contains rvDatabase)
 
 theorem free_spec {e : GExpr} (h : free e = true) : rvDatabase ∉ e.freeVars [] := by
-  simpa [free] using! h
+  simpa [free] using h
 
 def predFree : GPred → Bool
   | .testBit c n => free c && free n
@@ -218,10 +219,11 @@ noncomputable def runBase (ctx : VContext) : List VLeaf → Step (Density logica
 /-- Items with guards, run with `vBase`: a guarded group runs when its record is set. -/
 noncomputable def runGItems (ctx : VContext) : List GItem → Step (Density logicalWidth)
   | [] => pureStep
-  | .leaf l :: rest => fun s ↦ follow (vBase dataCapacity logicalWidth k ctx l s) (runGItems ctx rest)
+  | .leaf l :: rest => fun s ↦ follow (vBase dataCapacity logicalWidth k ctx l s)
+    (runGItems ctx rest)
   | .guard site ls :: rest => fun s ↦
-      follow (if s.records site.reg (ctx.eval site.idx) then runBase dataCapacity logicalWidth k ctx ls s
-        else pureStep s) (runGItems ctx rest)
+      follow (if s.records site.reg (ctx.eval site.idx) then runBase dataCapacity logicalWidth k
+        ctx ls s else pureStep s) (runGItems ctx rest)
 
 noncomputable def vLeaf : VLeafAlgebra (Density logicalWidth) := fun ctx l s ↦
   match l with
@@ -239,7 +241,8 @@ noncomputable def vLeaf : VLeafAlgebra (Density logicalWidth) := fun ctx l s ↦
       | none => .error .unsupportedLeaf
       | some target =>
           let U := FormalRV.PauliRotation.rotOf
-            (FormalRV.Compile.RotationPrimitive.angle ng (ctx.eval exp)) (product logicalWidth target)
+            (FormalRV.Compile.RotationPrimitive.angle ng (ctx.eval exp))
+            (product logicalWidth target)
           .ok [{ s with quantum := U * s.quantum * U.conjTranspose }]
   | .prepare sp slot =>
       match CanonicalPreparation.carrier dataCapacity logicalWidth sp (ctx.eval slot) with

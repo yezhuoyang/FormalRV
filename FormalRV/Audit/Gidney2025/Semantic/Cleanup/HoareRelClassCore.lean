@@ -9,20 +9,18 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PPReleaseL
 # Relation-class rows of the measured adder releases
 
 This module treats the relation-class rows of the three measured releases of Gidney's adder
-(`gidneyMeasFirstRev`, `gidneyMeasInteriorRev`, `gidneyMeasLastRev`). A release measures wire `A` in the
-`X` basis into a fresh record `cb` and, on outcome `1`, applies the phase fix `(-1)^(Q0 ∧ ¬Q1)` and resets
-`A`. On a basis pair the record-`1` branch carries the product of the two labels' signs
-`(-1)^(A ⊕ (Q0 ∧ ¬Q1))`, so coherence survives exactly between words of one relation class `s` (`clsL`,
-`relCom_pair_cls`). The parsed rows range over `Σ z < 2^dim . α(z)*(1 - (relCls(…) ⊕ s)) * …`
-(`clsKet`): the words of class `s`, record `|0⟩` before and unnamed after. The module turns such a row
-into its marginal pair action and back (`blockAt_of_clsPairs`, `clsPairs_of_blockAt`), and gives a
-caller's cell triple (`cells_of_clsPairs`) and a `MargAction` (`margAction_of_clsPairs`) from the pair
-action.
+(`gidneyMeasFirstRev`, `gidneyMeasInteriorRev`, `gidneyMeasLastRev`). A release measures wire `A` in
+the `X` basis into a fresh record `cb` and, on outcome `1`, applies the phase fix `(-1)^(Q0 ∧ ¬Q1)`
+and resets `A`. On a basis pair the record-`1` branch carries the product of the two labels' signs
+`(-1)^(A ⊕ (Q0 ∧ ¬Q1))`, so coherence survives exactly between words of one relation class `s`
+(`clsL`, `relCom_pair_cls`). The parsed rows range over
+`Σ z < 2^dim . α(z)*(1 - (relCls(…) ⊕ s)) * …` (`clsKet`): the words of class `s`, record `|0⟩`
+before and unnamed after. The module turns such a row into its marginal pair action and back
+(`blockAt_of_clsPairs`, `clsPairs_of_blockAt`), and gives a caller's cell triple
+(`cells_of_clsPairs`) and a `MargAction` (`margAction_of_clsPairs`) from the pair action.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.HoareRelClassCore
 
@@ -179,7 +177,7 @@ noncomputable def ampOf (a : Nat → ℂ) (s : Nat) (cls : Nat → Nat) (z : Nat
   a z * (1 - ((Nat.xor (cls z) s : Nat) : ℂ))
 
 theorem xor_eq_one {x s : Nat} (hx : x < 2) (hs : s < 2) (h : x ≠ s) : Nat.xor x s = 1 := by
-  interval_cases x <;> interval_cases s <;> simp_all <;> decide
+  interval_cases x <;> interval_cases s <;> simp_all
 
 theorem ampOf_cls {a : Nat → ℂ} {s : Nat} {cls : Nat → Nat} {z : Nat} (hs : s < 2)
     (hcls : cls z < 2) (h : ampOf a s cls z ≠ 0) : cls z = s := by
@@ -281,7 +279,8 @@ theorem outWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (E : SExpr) (
       (.var "cb") (e z) 0 cb q _ (hE z) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hcb'),
     testBit_joinW]
   by_cases h1 : cb + 1 ≤ q ∧ q < dim
-  · rw [ite_eq_left h1, ite_eq_right (by omega), ite_eq_right (by omega), ← Nat.shiftRight_eq_div_pow,
+  · rw [ite_eq_left h1, ite_eq_right (by omega), ite_eq_right (by omega),
+      ← Nat.shiftRight_eq_div_pow,
       Nat.testBit_shiftRight, show cb + 1 + (q - (cb + 1)) = q by omega]
   · rw [ite_eq_right h1]
     by_cases h2 : 0 ≤ q ∧ q < cb
@@ -379,7 +378,8 @@ theorem outKet_rest (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (CLS E : SExpr)
   intro q hq
   rw [clsKet_mem de fuel dim c CLS (outWriter E) _ hd
       (fun z ↦ outWriter_wires de fuel dim cb c E hd hcb (z : ℂ)) q,
-    List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, FormalRV.QParamSpec.BasisRail.mem_stride1]
+    List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1,
+      FormalRV.QParamSpec.BasisRail.mem_stride1]
   constructor
   · intro h; omega
   · intro h; omega
@@ -389,8 +389,8 @@ theorem outKet_rest (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (CLS E : SExpr)
 theorem forgetRest_single_word (dim cb : Nat) (hcb : cb < dim) (x x' : Nat)
     (hx : x.testBit cb = false) (hx' : x'.testBit cb = false) :
     forgetRest dim [cb] (word dim x * (word dim x')ᴴ) = word dim x * (word dim x')ᴴ :=
-  GEWordContract.forgetRest_word_pair_clean dim [cb] (by simpa using! hcb)
-    (by simpa using! hx) (by simpa using! hx')
+  GEWordContract.forgetRest_word_pair_clean dim [cb] (by simpa using hcb)
+    (by simpa using hx) (by simpa using hx')
 
 theorem joinW_cb (cb e z : Nat) : (joinW cb e z).testBit cb = false := by
   rw [testBit_joinW, ite_eq_right (by omega), ite_eq_left rfl]
@@ -537,7 +537,7 @@ theorem cells_of_clsPairs {dim : Nat} (C : BaseCom dim) (cb s : Nat) (cls e : Na
     rw [clr1_self hzcb, GEWordContract.outer_label_word]
   have hpos : (c_eval C (outerOf dim f f)).PosSemidef :=
     c_eval_psd_preserving C _ (Matrix.posSemidef_self_mul_conjTranspose _)
-  apply satCells_of_forgetRest M [cb] hM (by simpa using! hcbd)
+  apply satCells_of_forgetRest M [cb] hM (by simpa using hcbd)
     (fun p hp w hw ↦ by rw [List.mem_singleton.mp hw]; exact hMcb p hp) _ hpos
   rw [hw, hpair z hzlt hcls, forgetRest_single_word dim cb hcbd _ _ (joinW_cb _ _ _)
     (joinW_cb _ _ _), GEWordContract.word_outer]

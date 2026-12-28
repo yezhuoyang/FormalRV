@@ -3,11 +3,12 @@ import FormalRV.Compile.Lowering.Calls.CallBinderSubstitution
 /-!
 # Record-return substitution after renaming the bound trip
 
-This module proves the record-return substitution rule after renaming its bound trip: `rename_raw` and
-`rename_index` rename the trip variable to a fresh name, `under_eq` shows the substitution is unchanged under
-a binder that no argument names, and `endpoint` and `endpoint_full` evaluate the returned endpoint. Caller
-actuals and the caller record base must remain outside the trip's scope. These conditions correspond to
-Rules1.protect_export_binder; the OCaml fresh-name search is regression tested separately.
+This module proves the record-return substitution rule after renaming its bound trip: `rename_raw`
+and `rename_index` rename the trip variable to a fresh name, `under_eq` shows the substitution is
+unchanged under a binder that no argument names, and `endpoint` and `endpoint_full` evaluate the
+returned endpoint. Caller actuals and the caller record base must remain outside the trip's scope.
+These conditions correspond to Rules1.protect_export_binder; the OCaml fresh-name search is
+regression tested separately.
 -/
 
 namespace FormalRV.Compile.ReturnedRecordBinder
@@ -22,7 +23,7 @@ theorem rename_raw (env : Environment) (old fresh : String) (value : Nat) (e : I
       (bind env old value).eval e := by
   induction e with
   | var name =>
-      have different : name ≠ fresh := by simpa [IndexScope.absent] using! unused
+      have different : name ≠ fresh := by simpa [IndexScope.absent] using unused
       by_cases same : name = old
       · subst name
         simp [CallSubstitution.raw, Environment.eval, nexpr_eval, EnvironmentTransport.bind]
@@ -35,7 +36,7 @@ theorem rename_index (env : Environment) (old fresh : String) (value : Nat) (e :
     (unused : IndexScope.absent fresh e = true) :
     (bind env fresh value).eval (CallSubstitution.index [(old, .var fresh)] e) =
       (bind env old value).eval e := by
-  simpa only [CallSubstitution.index, Environment.eval, ArtifactSurface.foldIndex_correct] using!
+  simpa only [CallSubstitution.index, Environment.eval, ArtifactSurface.foldIndex_correct] using
     rename_raw env old fresh value e unused
 
 /-- Selecting the exported trip cannot change a caller actual or the caller's record offset. -/
@@ -59,7 +60,7 @@ theorem endpoint (env : Environment) (old fresh : String) (value : Nat)
 theorem under_eq (fresh : String) (args : List (String × IdxExpr))
     (keysFree : args.all (fun item ↦ item.1 != fresh) = true) :
     CallBinderSubstitution.under fresh args = args := by
-  simpa [CallBinderSubstitution.under, List.filter_eq_self, List.all_eq_true] using! keysFree
+  simpa [CallBinderSubstitution.under, List.filter_eq_self, List.all_eq_true] using keysFree
 
 theorem endpoint_full (env : Environment) (old fresh : String) (value : Nat)
     (args : List (String × IdxExpr)) (base index : IdxExpr)
@@ -70,7 +71,7 @@ theorem endpoint_full (env : Environment) (old fresh : String) (value : Nat)
     (bind env fresh value).eval (.add base
       (CallSubstitution.index args (CallSubstitution.index [(old, .var fresh)] index))) =
       env.eval base + (bind (CallSubstitution.bind env args) old value).eval index := by
-  simpa only [under_eq fresh args keysFree] using!
+  simpa only [under_eq fresh args keysFree] using
     endpoint env old fresh value args base index argumentsFree indexFree baseFree
 
 #verify_clean rename_raw

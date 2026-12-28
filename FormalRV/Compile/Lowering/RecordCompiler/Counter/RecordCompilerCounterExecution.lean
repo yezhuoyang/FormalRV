@@ -4,9 +4,10 @@ import FormalRV.Compile.Lowering.RecordCompiler.Descending.DescendingCounterRepl
 /-!
 # Descending source replay of a counter-loop body receipt
 
-This module proves `histories`: an accepted body receipt in the actual counter and source-binder environment
-yields the descending source replay and exact record histories. Per-trip replay and output histories are
-conclusions; admission and resource inequalities are supplied by the loop checker.
+This module proves `histories`: an accepted body receipt in the actual counter and source-binder
+environment yields the descending source replay and exact record histories. Per-trip replay and
+output histories are conclusions; admission and resource inequalities are supplied by the loop
+checker.
 -/
 
 namespace FormalRV.Compile.RecordCompilerCounterExecution
@@ -112,7 +113,7 @@ theorem histories (d : Receipt cfg scope offset above depth [] decls serial
     hi indexed sourceFree fuel cursors
   intro i inside
   simpa only [DescendingCounterSyntax.iteration_value env counter binder hi hiFree i,
-    environment, context, DescendingCounterReplay.context] using! (steps i inside).1
+    environment, context, DescendingCounterReplay.context] using (steps i inside).1
 
 #verify_clean histories
 

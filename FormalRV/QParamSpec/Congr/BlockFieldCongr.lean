@@ -3,11 +3,12 @@ import FormalRV.QParamSpec.QParam.QParamMeaning
 /-!
 # Spec-triple congruence across unread block fields
 
-This module proves that `specTriple` depends only on the fields of a spec block it reads: two blocks with
-the same `ensures`, `assumes` and binders state the same obligation even if other columns differ
-(`specTriple_fields_congr`, `specTriple_of_fields`). This is the case of `unaryQROMSegCoh` as declared by
-`Lookup.prog` and `GE2021.prog`. The controls `fields_congr_needs_hE`, `fields_congr_needs_hA` and
-`fields_congr_needs_hbnd` show that each of the three field hypotheses is needed.
+This module proves that `specTriple` depends only on the fields of a spec block it reads: two blocks
+with the same `ensures`, `assumes` and binders state the same obligation even if other columns
+differ (`specTriple_fields_congr`, `specTriple_of_fields`). This is the case of `unaryQROMSegCoh` as
+declared by `Lookup.prog` and `GE2021.prog`. The controls `fields_congr_needs_hE`,
+`fields_congr_needs_hA` and `fields_congr_needs_hbnd` show that each of the three field hypotheses
+is needed.
 
 ## Relation to the other congruences
 

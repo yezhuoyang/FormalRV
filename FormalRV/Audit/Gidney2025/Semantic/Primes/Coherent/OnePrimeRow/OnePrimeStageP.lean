@@ -5,14 +5,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Stages.OnePrimeStages
 # One prime as a branch-invariant stage
 
 This module makes one prime a stage of the branch invariant (`op_stage`): its member labels are
-spectator-local on the prime's region `RegP` (the exponent, dlog, accumulator and workspace bands, and this
-and every later prime's records; `oneLab_spect`, `oneLab_reg`), so its framed pair rows move every admitted
-label of the caller.
+spectator-local on the prime's region `RegP` (the exponent, dlog, accumulator and workspace bands,
+and this and every later prime's records; `oneLab_spect`, `oneLab_reg`), so its framed pair rows
+move every admitted label of the caller.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -51,7 +49,8 @@ theorem oneLab_spect (v : String → Nat) (z y d e : Nat) (q : Nat) (hq : ¬ Reg
   unfold RegP at hq
   unfold oneLab
   rw [ite_eq_right (List.not_mem_nil), ite_eq_right (fun h ↦ hq (Or.inl h)),
-    ite_eq_right (fun h ↦ hq (Or.inr (Or.inl h))), ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inl h)))),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inl h))),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inl h)))),
     ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inl h))))),
     ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))),
     ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))),
@@ -75,8 +74,8 @@ theorem wordsP_reg (v : String → Nat) (N : OPNum v) (g g' : Nat → Bool)
       h _ (by omega) (Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩))))]
 
 /-- one prime as a stage of the branch invariant, from its framed pair rows -/
-theorem op_stage (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
-    (hv : ∀ s, c.lookupVar s = (v s : ℂ))
+theorem op_stage (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : ArrEnv)
+    (tb : Nat → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (hT : TB.At c)
     (hr : SProp'.holds gDefs (unitFuel F v) c oprow.requires)
@@ -108,9 +107,9 @@ theorem op_stage (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : 
     (fun x hx q hq he ↦ hWreg q hq (he ▸ hRreg x hx)) (RegP v) hBreg hWreg (SxP v) (wordsP v)
     (wordsP_reg v N)
     (fun z x ↦ L0 TB v (dAf TB v) (z, x)) (fun z x ↦ outLabel TB v (z, x))
-    (fun z x q hq ↦ by beta_reduce; rw [L0_eq TB v N hp]; exact oneLab_spect v _ _ _ _ q hq)
+    (fun z x q hq ↦ by rw [L0_eq TB v N hp]; exact oneLab_spect v _ _ _ _ q hq)
     (fun z z' x q hq ↦ by
-      beta_reduce; rw [L0_eq TB v N hp, L0_eq TB v N hp]; exact oneLab_reg v _ _ _ _ _ q hq)
+      rw [L0_eq TB v N hp, L0_eq TB v N hp]; exact oneLab_reg v _ _ _ _ _ q hq)
     (fun z x q hq ↦ oneLab_spect v _ _ _ _ q hq)
     (fun z z' x q hq ↦ oneLab_reg v _ _ _ _ _ q hq)
     (fun _ ↦ 1) (bodyR TB v aenv tb)

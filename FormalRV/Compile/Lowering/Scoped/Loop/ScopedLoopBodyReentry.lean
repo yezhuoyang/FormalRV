@@ -6,9 +6,10 @@ import FormalRV.Compile.Lowering.Walk.SparseSourceEffects
 /-!
 # Safe body reentry from inferred source effects
 
-This module constructs safe body reentry from inferred source effects (`EffectInference.effects`) and accepted common scoped lowering:
-the executable entry `lower` masks imports before lowering. `initial`, `correct` and `correct_placed` derive
-the exit branches, effect preservation, returned contexts and allocation coverage from that same receipt.
+This module constructs safe body reentry from inferred source effects (`EffectInference.effects`)
+and accepted common scoped lowering: the executable entry `lower` masks imports before lowering.
+`initial`, `correct` and `correct_placed` derive the exit branches, effect preservation, returned
+contexts and allocation coverage from that same receipt.
 -/
 
 namespace FormalRV.Compile.ScopedLoopBodyReentry

@@ -5,38 +5,39 @@ import FormalRV.Shor.Program.CostSym
 /-!
 # The parse-bound cost handle of vanilla Shor
 
-This module binds the cost object the vanilla-Shor system-bounds lane prices: `shCE`, the symbolic cost
-of the parsed, partially evaluated `Shor.prog`, and `shCEfree`, that of its control-removed program, which
-is what the PPM emitter sees. It defines the parameter point `ShorPt` with its environment `ShorPt.env` and
-its legality `ShorPt.legalAt`, which is exactly the conclusion of `shCons_decode` (the artifact's own
-`requires` read back as ℕ facts) and is never restated, and the witness point `witnessPt`. `Papers`
-builds on it.
+This module binds the cost object the vanilla-Shor system-bounds lane prices: `shCE`, the symbolic
+cost of the parsed, partially evaluated `Shor.prog`, and `shCEfree`, that of its control-removed
+program, which is what the PPM emitter sees. It defines the parameter point `ShorPt` with its
+environment `ShorPt.env` and its legality `ShorPt.legalAt`, which is exactly the conclusion of
+`shCons_decode` (the artifact's own `requires` read back as ℕ facts) and is never restated, and the
+witness point `witnessPt`. `Papers` builds on it.
 
 ## What it reads
 
 `shProgC` (`prog_def` of `Shor.prog`'s `program shor[q: rec + m, c: m]` block, in `ProgramRow`);
 `shGadgets` (`prog_env` of the same file's gadgets, in `Proof`); `shGadgetsV`, `shSlots`, `shAnc`,
 `shProgCtrlFree`, `shGadgetsCtl` (`CtrlDescend`), the control-removed program and its closed gadget
-environment; and `shCons_decode` (`RequiresDecode`). Every handle and pin mentions the parse by name;
-there is no Lean-side copy of the program, of its cost or of its precondition, so changing the artifact
-makes these `rfl`/`decide` proofs fail.
+environment; and `shCons_decode` (`RequiresDecode`). Every handle and pin mentions the parse by
+name; there is no Lean-side copy of the program, of its cost or of its precondition, so changing the
+artifact makes these `rfl`/`decide` proofs fail.
 
 ## What is proved
 
-- `shCE_isSome`, `shCEfree_isSome`, `elimCtrl_isSome`, `ctlClose_isSome`: the four `Option`s the handles
-  are projected from are all `some`, so no theorem is about a default value.
+- `shCE_isSome`, `shCEfree_isSome`, `elimCtrl_isSome`, `ctlClose_isSome`: the four `Option`s the
+  handles are projected from are all `some`, so no theorem is about a default value.
 - `shCE_witness` and its five projections: the control-full cost vector at `witnessPt`.
-- `shCE_cost?_witness`: the same numbers routed through `costSym_sound`, stated about `Circ.cost?` of the
-  parsed program.
+- `shCE_cost?_witness`: the same numbers routed through `costSym_sound`, stated about `Circ.cost?`
+  of the parsed program.
 - `shCE_fuel_stable` / `shCE_fuel23_eq`: fuel does not change the count.
 - `rot_is_phantom_witness`: the control-full `rot` column (20742) is an artefact of the ABC control
   decomposition; the emitted rotations are the IQFT ladder's 6.
 - `legalAt_of_holds`: legality is the parsed `requires`, and `witnessPt_legal` inhabits it.
 - `shCE_readsVar_rec`: the cost does not read `rec`, so the qubit summand must.
 
-`ShorPt`'s sixth field is `recWidth`, not `rec`, because a field named `rec` clashes with the structure's
-recursor; `ShorPt.env` still binds it to the artifact's key `"rec"`. `set_option maxRecDepth 100000` is
-required: the `decide`s run the parser's output through the kernel.
+`ShorPt`'s sixth field is `recWidth`, not `rec`, because a field named `rec` clashes with the
+structure's recursor; `ShorPt.env` still binds it to the artifact's key `"rec"`.
+`set_option maxRecDepth 100000` is required: the `decide`s run the parser's output through the
+kernel.
 -/
 
 namespace FormalRV.Audit.Vanilla.SystemBounds
@@ -49,18 +50,18 @@ open FormalRV.QParamSpec.CorpusShorRow.ReqDecode
 open FormalRV.Audit.Vanilla.CtrlDescend
 open FormalRV.Descent.CtrlGadget
 
-set_option maxRecDepth 100000
-
 /-! # §1a  The two cost handles, both bound to the parse -/
 
 /-- **The parse-bound cost handle, control-full.**  `Circ.pevalAt` resolves the four gadget calls
 of the `shor` program against the parsed environment `shGadgets`, and `Circ.costSym`
-(`Circ.costSym` in `FormalRV/Shor/Program/CostSym.lean`) walks the result into a `CostExpr` — a cost symbolic in the
-program's own parameters `m, bits, N, a, ainv`.  Fuel 24 is `Examples/Shor/GadgetSpec.lean`'s.
+(`Circ.costSym` in `FormalRV/Shor/Program/CostSym.lean`) walks the result into a `CostExpr` — a cost
+symbolic in the program's own parameters `m, bits, N, a, ainv`.  Fuel 24 is
+`Examples/Shor/GadgetSpec.lean`'s.
 
 "control-full" means the `ctrl j:` wrapper of the modular-multiplication loop is still there, so
 this handle prices the ABC decomposition of a controlled Toffoli (`xCtrlCost 3` = toff 6 + t 42 +
-cliff 18 + rot 36).  What the PPM emitter sees is `shCEfree` below — see `rot_is_phantom_witness`. -/
+cliff 18 + rot 36).  What the PPM emitter sees is `shCEfree` below — see
+`rot_is_phantom_witness`. -/
 def shCE : CostExpr :=
   (Circ.costSym (Circ.pevalAt shGadgets [] [] 24 shProgC)).getD (CostExpr.lit {})
 
@@ -71,21 +72,24 @@ theorem shCE_isSome :
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_isSome
 
 /-- **[CTRL-1]** the control-elimination pass accepts the parsed program, so `shProgCtrlFree`'s
-`.getD .skip` arm (`shProgCtrlFree` in `FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`) is unreachable — without this pin every `shCEfree`
-statement below could be a statement about the empty circuit. -/
+`.getD .skip` arm (`shProgCtrlFree` in
+`FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`) is unreachable — without this pin
+every `shCEfree` statement below could be a statement about the empty circuit. -/
 theorem elimCtrl_isSome : (elimCtrlG shSlots shAnc shProgC).isSome = true := by decide
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.elimCtrl_isSome
 
 /-- and the gadget environment the control-free program calls into really closes: `ctlClose`
-returns `none` on any failure, so `isSome` is the whole claim (`shGadgetsCtl` in `FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`). -/
+returns `none` on any failure, so `isSome` is the whole claim (`shGadgetsCtl` in
+`FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`). -/
 theorem ctlClose_isSome : (ctlClose shSlots shGadgetsV 64 ["modMulMCP"]).isSome = true := by decide
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.ctlClose_isSome
 
 /-- **The control-free cost handle** — the cost of what the PPM emitter actually sees.
-`shProgCtrlFree = (elimCtrlG shSlots shAnc shProgC).getD .skip` (`FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`) and
-`shGadgetsCtl` is its twin-closed gadget environment (`:96`).  Fuel 40, as in the bridge probe.
+`shProgCtrlFree = (elimCtrlG shSlots shAnc shProgC).getD .skip`
+(`FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`) and `shGadgetsCtl` is its
+twin-closed gadget environment (`:96`).  Fuel 40, as in the bridge probe.
 
 Its `t` column is the emitted π/8 site count up to the IQFT's synthesised rotations; its `rot`
 column is the IQFT ladder alone. -/
@@ -100,11 +104,12 @@ theorem shCEfree_isSome :
 
 /-! # §1b  The parameter point
 
-`Shor.prog`'s `params` line is `m, bits, N, a, ainv, rec` (`shorEnv` in `FormalRV/Audit/Textbook/Semantic/Composition/ProgramRow.lean` builds the
-`VarEnv` in that order).  `N a ainv` occur in the cost expression only inside `GPred`s
-(`iteE`/`testBit`/`isZero`): they select branches, they never scale counts.  `rec` is not read by
-the cost at all — that is `shCE_readsVar_rec`, and it is why the qubit summand downstream must read
-`rec` from the program header rather than from any cost column. -/
+`Shor.prog`'s `params` line is `m, bits, N, a, ainv, rec` (`shorEnv` in
+`FormalRV/Audit/Textbook/Semantic/Composition/ProgramRow.lean` builds the `VarEnv` in that order).
+`N a ainv` occur in the cost expression only inside `GPred`s (`iteE`/`testBit`/`isZero`): they
+select branches, they never scale counts.  `rec` is not read by the cost at all — that is
+`shCE_readsVar_rec`, and it is why the qubit summand downstream must read `rec` from the program
+header rather than from any cost column. -/
 
 /-- A parameter point of `Shor.prog`.
 
@@ -123,7 +128,8 @@ structure ShorPt where
   recWidth : Nat
 deriving Repr, DecidableEq
 
-/-- the point's `VarEnv`, in the artifact's own order (`shorEnv` in `FormalRV/Audit/Textbook/Semantic/Composition/ProgramRow.lean`). -/
+/-- the point's `VarEnv`, in the artifact's own order (`shorEnv` in
+`FormalRV/Audit/Textbook/Semantic/Composition/ProgramRow.lean`). -/
 def ShorPt.env (p : ShorPt) : VarEnv := shorEnv p.m p.bits p.N p.a p.ainv p.recWidth
 
 /-- **[CTRL-2]** the cost of the parsed program does not read `rec`. -/
@@ -137,8 +143,9 @@ theorem shCEfree_readsVar_rec : shCEfree.readsVar "rec" = false := by decide
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEfree_readsVar_rec
 
 /-- **Legality is the parsed `requires`.**  This conjunction is, conjunct for conjunct and in
-order, the conclusion of `shCons_decode` (`FormalRV/Audit/Textbook/Semantic/Contracts/RequiresDecode.lean`) — the ℕ facts that file
-derives from `shShorReq.requires`, which is itself pinned to the artifact by
+order, the conclusion of `shCons_decode`
+(`FormalRV/Audit/Textbook/Semantic/Contracts/RequiresDecode.lean`) — the ℕ facts that file derives
+from `shShorReq.requires`, which is itself pinned to the artifact by
 `shor_requires_split : shShorReq.requires = SProp'.imp shAnt shCons := rfl`.
 
 `dim` is the ambient semantic dimension (the `requires` says `rec + m + m ≤ dim`), a separate
@@ -225,9 +232,9 @@ theorem shCE_costSym_eq :
   option_eq_some_getD (CostExpr.lit {}) shCE_isSome
 
 /-- **The same numbers, about `Circ.cost?` of the parsed program.**  Routed through
-`costSym_sound` (`FormalRV/Shor/Program/CostSym.lean`), so the claim is about the repo's concrete cost
-walk over the partially evaluated parse, not only about the symbolic expression `shCE`.  This is
-the pin that makes `shCE` unable to be a second, independently drifting cost model. -/
+`costSym_sound` (`FormalRV/Shor/Program/CostSym.lean`), so the claim is about the repo's concrete
+cost walk over the partially evaluated parse, not only about the symbolic expression `shCE`.  This
+is the pin that makes `shCE` unable to be a second, independently drifting cost model. -/
 theorem shCE_cost?_witness :
     (Circ.pevalAt shGadgets [] [] 24 shProgC).cost? witnessPt.env []
       = some { t := 35370, toff := 5052, cliff := 10494, rot := 20742, meas := 4 } := by

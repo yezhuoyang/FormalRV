@@ -42,7 +42,8 @@ open FormalRV.PauliRotation (axisMat)
 open FormalRV.Compile.Passes.WireView (prepW bits)
 open FormalRV.Compile.PreparationExecution (arity ket)
 open FormalRV.Compile.EncodingIsometry (encodeDensity)
-open FormalRV.Compile.Passes.Layout (encDeliver prod_intertwine mapM_some_mem ancWire speciesOf deliveryOf)
+open FormalRV.Compile.Passes.Layout
+  (encDeliver prod_intertwine mapM_some_mem ancWire speciesOf deliveryOf)
 
 /-! ## §1. The layout, the codes and the placement of the segments -/
 
@@ -66,11 +67,12 @@ theorem segLayout_lookup : ∀ (segs : List Seg) (F : String),
             (x.1 + t.code.n * t.count, x.2.1 + t.code.k * t.count, x.2.2) := by
           simp [segFind, hn]
         have hl : (segLayout (t :: r)).lookup F = ((segLayout r).lookup F).map
-            (fun e ↦ (⟨e.fam, e.k, e.lo + t.code.k * t.count, e.hi + t.code.k * t.count⟩ : PFam)) := by
+            (fun e ↦ (⟨e.fam, e.k, e.lo + t.code.k * t.count, e.hi + t.code.k * t.count⟩ :
+            PFam)) := by
           have hlay : segLayout (t :: r) = (⟨t.name, t.code.k, 0, t.code.k * t.count⟩ : PFam) ::
               (segLayout r).map fun e ↦
                 ⟨e.fam, e.k, e.lo + t.code.k * t.count, e.hi + t.code.k * t.count⟩ := rfl
-          rw [PLayout.lookup, hlay, List.find?_cons_of_neg (by simpa using! hn), List.find?_map]
+          rw [PLayout.lookup, hlay, List.find?_cons_of_neg (by simpa using hn), List.find?_map]
           rfl
         rw [hseg, Option.map_map, hl, ih, Option.map_map]
         congr 1
@@ -135,7 +137,8 @@ theorem multi_factor (f : GroundFactor) (w : Word) (a : PauliString)
     split_ifs at hw with hlt
     simp only [Option.some.injEq] at hw
     subst hw
-    simp only [addressedFactorM, multiCode, ite_true, Option.bind_some, Option.map_eq_some_iff] at ha
+    simp only [addressedFactorM, multiCode, ite_true, Option.bind_some,
+      Option.map_eq_some_iff] at ha
     obtain ⟨p, hp, rfl⟩ := ha
     have hj : j < anc.k := lt_of_selectedLogical hp
     have hb : b < ca := by
@@ -187,8 +190,8 @@ theorem multi_factor (f : GroundFactor) (w : Word) (a : PauliString)
       split_ifs at hw with hlt
       simp only [Option.some.injEq] at hw
       subst hw
-      simp only [addressedFactorM, multiCode, ite_eq_right hF, hs, Option.map_some, Option.bind_some,
-        Option.map_eq_some_iff] at ha
+      simp only [addressedFactorM, multiCode, ite_eq_right hF, hs, Option.map_some,
+        Option.bind_some, Option.map_eq_some_iff] at ha
       obtain ⟨p, hp, rfl⟩ := ha
       have hj : j < s.code.k := lt_of_selectedLogical hp
       have hbound := segFind_bound data F nb kb s hs
@@ -228,7 +231,8 @@ theorem multi_factor (f : GroundFactor) (w : Word) (a : PauliString)
         rw [hcode, Option.some.injEq] at hc
         subst hc
         have hfix := reg_check data F nb kb s hs b g hb hg
-        have hcf := cat_fixed_left (regCert data) (BlockRegister.certificate ancCert.block ca) _ hfix
+        have hcf := cat_fixed_left (regCert data) (BlockRegister.certificate ancCert.block ca) _
+          hfix
         rw [← signed_left (segsN data) (anc.n * ca) s.code.n (fun x ↦ nb + (s.code.n * b + x))
           (denseOper s.code.n g) hnb] at hcf
         simp only [address]
@@ -287,7 +291,7 @@ noncomputable def multiFamily (data : List Seg) {anc : CodeBlock}
           (multiPlace data anc) b := hSb
       obtain ⟨code, g, hc, hg, rfl⟩ := mem_checksM hSb'
       have hbt : ∃ f ∈ t, (f.1, f.2.1) = b := by
-        simpa [parentBlocks, List.mem_eraseDups] using! hb
+        simpa [parentBlocks, List.mem_eraseDups] using hb
       obtain ⟨f, hf, rfl⟩ := hbt
       obtain ⟨w, hw1⟩ := mapM_some_mem hw f hf
       obtain ⟨a, ha⟩ := mapM_some_mem hps f hf

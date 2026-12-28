@@ -9,8 +9,6 @@ namespace FormalRV.CompilerExportTests.RotationMutationControls
 open FormalRV.Compile FormalRV.QParamPPM FormalRV.QParamQEC.Syntax
 open TranslationValidation AddressedPauliMatrix
 
-set_option maxRecDepth 20000
-set_option maxHeartbeats 8000000
 set_option Elab.async false
 
 def environment : Environment := { vars := [("e", 5)] }
@@ -43,7 +41,7 @@ theorem receipt_requires_check (source : SourceFile) (target : File)
     .ok c.structural.tree from c.structural.expanded]
   rw [hc] at h
   rw [c.structural.sourceBody, Option.getD_some]
-  simpa only [Bool.and_eq_true] using! And.intro h c.structural.scope
+  simpa only [Bool.and_eq_true] using And.intro h c.structural.scope
 
 def mutations : List (SourceFile × File) :=
   [(RotationWrongSign.source, RotationWrongSign.target),

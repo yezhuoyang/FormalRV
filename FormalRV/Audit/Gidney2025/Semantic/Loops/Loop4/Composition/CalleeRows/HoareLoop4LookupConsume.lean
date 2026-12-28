@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLab
 /-!
 # First lookup of the fourth step at its coherent caller family
 
-This module consumes the fourth step's first lookup at its actual coherent caller family, using the supplied
-parsed lookup row. Only a retained marginal is concluded (`first_lookup_marginal`); later composition must
-prove that the discarded lookup records are not read, and this module does not prove that composition.
-`input_label` and `output_label` are the lookup's labels.
+This module consumes the fourth step's first lookup at its actual coherent caller family, using the
+supplied parsed lookup row. Only a retained marginal is concluded (`first_lookup_marginal`); later
+composition must prove that the discarded lookup records are not read, and this module does not
+prove that composition. `input_label` and `output_label` are the lookup's labels.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4LookupConsume
 

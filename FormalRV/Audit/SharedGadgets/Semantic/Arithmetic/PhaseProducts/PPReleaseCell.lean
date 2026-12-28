@@ -3,10 +3,11 @@ import FormalRV.Audit.Semantic.Shared.Lookup.PhaseAction
 /-!
 # `powerProductRelease`'s cell and body as an `MxLC` ledger: the part that reads no program
 
-The declarations of `FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseCell` that read no
-program: `relCell`, `wsum`, `Frames_actFold`, `Frames_update_false`, `relInnerCell`, `relInnerBlk`,
-`relInnerAct`, `relW` and 9 more. Gidney2025, Gidney2025Fixed, GidneyEkera2021 and Pinnacle use them.
-`FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseCell` keeps the rest.
+The declarations of `FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseCell` that
+read no program: `relCell`, `wsum`, `Frames_actFold`, `Frames_update_false`, `relInnerCell`,
+`relInnerBlk`, `relInnerAct`, `relW` and 9 more. Gidney2025, Gidney2025Fixed, GidneyEkera2021 and
+Pinnacle use them. `FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseCell` keeps
+the rest.
 -/
 
 set_option autoImplicit false
@@ -79,7 +80,8 @@ theorem Frames_update_false (Bw q : Nat) (hq : q < Bw) :
   show update (update g s b) q false = update (update g q false) s b
   exact FormalRV.Framework.update_comm g s q b false (by omega)
 
-/-- the `s`-th cell of outer trip `i` (the loop is written `for 1 ≤ S`, so trip `s` is `S = 1+s`). -/
+/-- the `s`-th cell of outer trip `i` (the loop is written `for 1 ≤ S`, so trip `s` is `S =
+1+s`). -/
 noncomputable def relInnerCell (dim k addrBase ppBase i sbase s : Nat) (lam : ℝ) : BaseCom dim :=
   relCell dim (ppBase + (1 + s)) (addrBase + (k - 1 - i))
     (ppBase + (1 + s) + 2 ^ (k - 1 - i)) (sbase + s) lam

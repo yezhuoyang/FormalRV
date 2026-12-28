@@ -12,7 +12,6 @@ open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation AddressedPauliMatrix
 open FormalRV.Examples.CompilerExport
 open ScopedLoopParentsFixture (source target)
-set_option maxRecDepth 100000
 set_option maxHeartbeats 16000000
 
 def inventory := FlatAncillaLayout.inventory "LogicalAncilla" 2

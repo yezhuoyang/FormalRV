@@ -133,7 +133,8 @@ theorem cf_aux_full_matches_mathlib_strong (o m : Nat) (h_m_pos : 0 < m)
   have h_om_pos : 0 < o % m := Nat.pos_of_ne_zero h_om
   -- Build h_state: initial state (1, o/m, 0, 1) matches contsAux 0/1 for v=o/m.
   have h_zero_contsAux : ((GenContFract.of (((o : Nat) : ℝ) / ((m : Nat) : ℝ))).contsAux 0).a = 1 ∧
-                        ((GenContFract.of (((o : Nat) : ℝ) / ((m : Nat) : ℝ))).contsAux 0).b = 0 := by
+                        ((GenContFract.of (((o : Nat) : ℝ) / ((m : Nat) : ℝ))).contsAux 0).b =
+                        0 := by
     rw [GenContFract.zeroth_contAux_eq_one_zero]; exact ⟨rfl, rfl⟩
   -- contsAux 1 = ⟨h, 1⟩ where h = ⌊v⌋ = o/m (Nat-div).
   have h_one_contsAux_a : ((GenContFract.of (((o : Nat) : ℝ) / ((m : Nat) : ℝ))).contsAux 1).a
@@ -155,9 +156,11 @@ theorem cf_aux_full_matches_mathlib_strong (o m : Nat) (h_m_pos : 0 < m)
     exact GenContFract.zeroth_den_eq_one
   have h_state :
       (((1 : Nat) : ℝ) = ((GenContFract.of (((o : Nat) : ℝ) / ((m : Nat) : ℝ))).contsAux 0).a) ∧
-      ((((o/m : Nat) : ℝ)) = ((GenContFract.of (((o : Nat) : ℝ) / ((m : Nat) : ℝ))).contsAux (0+1)).a) ∧
+      ((((o/m : Nat) : ℝ)) = ((GenContFract.of (((o : Nat) : ℝ) / ((m : Nat) : ℝ))).contsAux
+        (0+1)).a) ∧
       (((0 : Nat) : ℝ) = ((GenContFract.of (((o : Nat) : ℝ) / ((m : Nat) : ℝ))).contsAux 0).b) ∧
-      (((1 : Nat) : ℝ) = ((GenContFract.of (((o : Nat) : ℝ) / ((m : Nat) : ℝ))).contsAux (0+1)).b) := by
+      (((1 : Nat) : ℝ) = ((GenContFract.of (((o : Nat) : ℝ) / ((m : Nat) : ℝ))).contsAux
+        (0+1)).b) := by
     refine ⟨?_, ?_, ?_, ?_⟩
     · rw [h_zero_contsAux.1]; push_cast; rfl
     · rw [h_one_contsAux_a]
@@ -171,14 +174,16 @@ theorem cf_aux_full_matches_mathlib_strong (o m : Nat) (h_m_pos : 0 < m)
     intros i h_nt
     rw [Nat.zero_add] at h_nt ⊢
     rw [eucl_iter_match_stream o m h_m_pos i h_nt]
-    -- Goal: some ⟨1, ↑((euclidean_iter (i+1) o m).1/.2)⟩ = some ⟨1, ↑((euclidean_iter i m (o%m)).1/.2)⟩
+    -- Goal: some ⟨1, ↑((euclidean_iter (i+1) o m).1/.2)⟩ = some ⟨1, ↑((euclidean_iter i m
+    -- (o%m)).1/.2)⟩
     have h_shift : euclidean_iter (i+1) o m = euclidean_iter i m (o%m) := by
       show (if m = 0 then (o, m) else euclidean_iter i m (o%m))
           = euclidean_iter i m (o%m)
       rw [ite_eq_right h_m_pos.ne']
     rw [h_shift]
   -- Apply general lemma.
-  have h_not_term' : ¬ (GenContFract.of (((o : Nat) : ℝ) / ((m : Nat) : ℝ))).TerminatedAt (0 + (n+1)) := by
+  have h_not_term' : ¬ (GenContFract.of (((o : Nat) : ℝ) / ((m : Nat) : ℝ))).TerminatedAt
+    (0 + (n+1)) := by
     rw [Nat.zero_add]; exact h_not_term
   have h_general := cf_aux_full_general_match (n+1) m (o%m) h_om_pos
     (((o : Nat) : ℝ) / ((m : Nat) : ℝ)) 0 1 (o/m) 0 1 h_state h_eucl h_not_term'

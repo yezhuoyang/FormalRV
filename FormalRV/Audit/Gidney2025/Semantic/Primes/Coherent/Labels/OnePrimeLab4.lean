@@ -4,14 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Callees.OnePrimeUnloop
 /-!
 # The reverse third loop on the unit's master label
 
-This module covers the reverse third loop on labels: a label clean on the loop's zeroed bands (`ZeroU3`),
-holding the loop's records and its residue word, is the loop's input label at its canonical member and is
-admitted (`u3_cadm`, `u3_adm`). On the unit's master label the loop clears the residue band and keeps the
-records (`u3_move`).
+This module covers the reverse third loop on labels: a label clean on the loop's zeroed bands
+(`ZeroU3`), holding the loop's records and its residue word, is the loop's input label at its
+canonical member and is admitted (`u3_cadm`, `u3_adm`). On the unit's master label the loop clears
+the residue band and keeps the records (`u3_move`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 4000000
 set_option linter.unusedSectionVars false
 
@@ -52,14 +51,14 @@ theorem u3_cadm (T : Tables) (w : String → Nat) (f : Nat → Bool) (hL : (recW
     unfold ZeroU3 at hZ
     rcases hZ with hZ | hZ | hZ | hZ | hZ | hZ
     · rw [ite_eq_left hZ]
-    · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
+    · simp (disch := omega) only [ite_eq_left, ite_self]
     · simp only [ite_eq_left hZ, ite_self]
     · have h3 := Nat.mod_lt (q - w "helpBase") (show 0 < 3 by norm_num)
       rcases (show (q - w "helpBase") % 3 = 0 ∨ (q - w "helpBase") % 3 = 1 ∨
           (q - w "helpBase") % 3 = 2 by omega) with hm | hm | hm <;>
         simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
-    · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
-    · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
+    · simp (disch := omega) only [ite_eq_left, ite_self]
+    · simp (disch := omega) only [ite_eq_left, ite_self]
   · unfold ZeroU3 at hZ
     simp (disch := omega) only [ite_eq_right]
     by_cases hr : w "resBase" + 1 ≤ q ∧ q < w "resBase" + 1 + 3 * RWn w ∧
@@ -97,7 +96,8 @@ theorem canon3_dlog (w : String → Nat) (f : Nat → Bool) (d : Nat)
     rw [Nat.testBit_lt_two_pow hlt]
     simp [hc]
 
-theorem oldN_mod (T : Tables) (w i d u : Nat) : oldN T w i (d % 2 ^ ((u + 2) * w)) u = oldN T w i d u := by
+theorem oldN_mod (T : Tables) (w i d u : Nat) : oldN T w i (d % 2 ^ ((u + 2) * w)) u =
+    oldN T w i d u := by
   unfold oldN
   rw [Nat.mod_mod]
 
@@ -132,7 +132,8 @@ theorem rb_ge' (v : String → Nat) (h : OPGeo v) : v "cb" + (v "P" - v "i") * p
   have := h.recs_fit; unfold rb; omega
 
 section u3
-variable (T : Tables) (v w : String → Nat) (W : List Nat) (h : OPGeo v) (R : U3Rel v w W) (z y d e : Nat)
+variable (T : Tables) (v w : String → Nat) (W : List Nat) (h : OPGeo v) (R : U3Rel v w W)
+    (z y d e : Nat)
 include h R
 
 theorem u3_slot : slotA w = rb v + (v "W3a" - 2) * v "W3b" := by
@@ -170,7 +171,7 @@ theorem u3_zero (r m q : Nat) (hZ : ZeroU3 w q) : oneLab v W z y d e r m q = fal
   unfold ZeroU3 at hZ
   rw [u3_slot v w W h R, u3_flag v w W h R, R.help, R.ell, R.pp, R.w3, R.addr] at hZ
   rcases hZ with hZ | hZ | hZ | hZ | hZ | hZ <;>
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
 
 /-- the master label holding the third loop's residue word and a reading is admitted by the
 reverse loop at that reading -/
@@ -302,7 +303,7 @@ theorem u3_move (r k : Nat) (hk : w "rec" = k) (hr2 : r < 2 ^ (v "ell" + 1)) (q 
     congr 1
     omega
   by_cases hband : w "cb" ≤ q ∧ q < w "cb" + topW w
-  · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+  · simp (disch := omega) only [ite_eq_right]
     unfold oneLab
     rw [ite_eq_right hW]
     simp (disch := omega) only [ite_eq_left, ite_eq_right]

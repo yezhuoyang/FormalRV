@@ -7,17 +7,15 @@ import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
 /-!
 # Cascade row on arbitrary amplitude families of the two bands
 
-This module consumes the parsed coherent `cxCascade` row on arbitrary finite amplitude families of the two
-bands: `source_family`. The row names every wire; the band marginal of a state is carried through the
-lowered command because the command avoids every other wire (`c_eval_forgetRest_comm`, `rest_avoids`), and
-on the marginal, a pure family state whose spectator word is zero (`vector_forget`), the row applies at the
-collected amplitude. Reindexing retains collisions and all off-diagonal terms (`reindex_vector`). No circuit
-action is reproved.
+This module consumes the parsed coherent `cxCascade` row on arbitrary finite amplitude families of
+the two bands: `source_family`. The row names every wire; the band marginal of a state is carried
+through the lowered command because the command avoids every other wire (`c_eval_forgetRest_comm`,
+`rest_avoids`), and on the marginal, a pure family state whose spectator word is zero
+(`vector_forget`), the row applies at the collected amplitude. Reindexing retains collisions and all
+off-diagonal terms (`reindex_vector`). No circuit action is reproved.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareCascadeFamily
 

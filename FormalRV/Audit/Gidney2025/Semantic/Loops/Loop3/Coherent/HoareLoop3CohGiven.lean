@@ -4,17 +4,14 @@ import FormalRV.QParamSpec.Hoare.Record.RecordOrderSelection
 /-!
 # Given band of the coherent gLoop3 row against the stage order
 
-This module relates the coherent `gLoop3` row's `given` band to the stage order. The given band lists record
-`t` at `l3RecPos(t)`: all saved slots first, then every trip's readout records. The trips write them
-interleaved (trip `u`'s slots, then its readout records). Both lists are the same records without repetition,
-and stage record `s` is given record `gidx s`. `givenW` and `stagePos` define the two wire lists, and
-`givenW_nodup`, `stageW_perm` and `reorder_bit` relate them.
+This module relates the coherent `gLoop3` row's `given` band to the stage order. The given band
+lists record `t` at `l3RecPos(t)`: all saved slots first, then every trip's readout records. The
+trips write them interleaved (trip `u`'s slots, then its readout records). Both lists are the same
+records without repetition, and stage record `s` is given record `gidx s`. `givenW` and `stagePos`
+define the two wire lists, and `givenW_nodup`, `stageW_perm` and `reorder_bit` relate them.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent
@@ -297,7 +294,7 @@ theorem stageW_perm : (tripsW v (v "W3a" - 2)).Perm (givenW v) := by
 theorem givenW_idxOf (s : Nat) (hs : s < nRec v) :
     (givenW v).idxOf (stagePos v s) = gidx v s := by
   have hg := gidx_lt v h s hs
-  have hl : gidx v s < (givenW v).length := by simpa [givenW] using! hg
+  have hl : gidx v s < (givenW v).length := by simpa [givenW] using hg
   have he : (givenW v)[gidx v s] = stagePos v s := by
     simp only [givenW, List.getElem_map, List.getElem_range]
     exact (stage_eq v h s hs).symm

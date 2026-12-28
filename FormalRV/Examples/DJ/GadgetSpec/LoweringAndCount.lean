@@ -4,10 +4,10 @@ import FormalRV.Examples.DJ.GadgetSpec.SpecFields
 # Deutsch–Jozsa spec: groundness, lowering and the count line
 
 This part opens the proof lane, whose theorems carry the exact types of the `DJObligations` fields.
-`dj_loopsLiveSource_holds` discharges `loopsLiveSource`; `djProg_elab_isGround` shows the elaborate is
-ground at abstract `n` and `a`, and `dj_lowers_holds` that it lowers, by composition of
-`hBand_elab_lowers`, `djOracle_elab_lowers` and `recordBand_elab_lowers`. `dj_R_holds` discharges the
-count line on the independent cost path, through `foldl_guard_cost` and
+`dj_loopsLiveSource_holds` discharges `loopsLiveSource`; `djProg_elab_isGround` shows the elaborate
+is ground at abstract `n` and `a`, and `dj_lowers_holds` that it lowers, by composition of
+`hBand_elab_lowers`, `djOracle_elab_lowers` and `recordBand_elab_lowers`. `dj_R_holds` discharges
+the count line on the independent cost path, through `foldl_guard_cost` and
 `popCountBelow_eq_filter_length`.
 -/
 
@@ -56,8 +56,8 @@ bundle is closed.
 theorem dj_loopsLiveSource_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) :
     loopsRun [] env djProg = true := by
   have hn : 0 < djN env := hw.1
-  simp [djProg, FormalRV.QParamSpec.Programs.dj, FormalRV.QParamSpec.Programs.v, FormalRV.QParamSpec.Programs.n0,
-    FormalRV.QParamSpec.Programs.gc, Circ.mzInto, loopsRun]
+  simp [djProg, FormalRV.QParamSpec.Programs.dj,
+    loopsRun]
   exact hn
 
 
@@ -182,7 +182,8 @@ theorem djProg_elab_isGround (env : VarEnv) (f : Nat) :
   rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq,
     FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
   simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
-  -- `⨾` is `infixr:25` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so the `isGround` conjunction nests to the right.
+  -- `⨾` is `infixr:25` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so the `isGround`
+  -- conjunction nests to the right.
   refine ⟨hBand_elab_isGround [] env (f + 7) _,
           ?_, ?_, djOracle_elab_isGround [] env (f + 2) _ _,
           hBand_elab_isGround [] env (f + 3) _,
@@ -356,9 +357,9 @@ theorem foldl_guard_cost (f : Nat -> Bool) (c : Cost) :
       obtain ⟨t0, tf, cl, ro, me⟩ := acc
       rw [List.foldl_cons, ih]
       by_cases hb : f k
-      · simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, hb, List.filter_cons, Nat.succ_mul]
+      · simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, hb, Nat.succ_mul]
         omega
-      · simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, hb, List.filter_cons]
+      · simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, hb]
 
 /-- `popCountBelow` is the length of the filtered range — the bridge from §6's definition to the
     shape `foldl_guard_cost` produces. -/
@@ -390,14 +391,16 @@ theorem dj_R_holds : ∃ ce : CostExpr,
   refine ⟨_, rfl, ?_⟩
   intro env aenv
   show (CostExpr.eval env aenv _) = _
-  -- Three separate passes, and the order is forced.  `FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq` distributes `+` into
-  -- components, so it must not run until the folds have been rewritten at `Cost` level — that is
-  -- why it is not a `@[simp]` lemma.
+  -- Three separate passes, and the order is forced.
+  -- `FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq` distributes `+` into components, so it must
+  -- not run until the folds have been rewritten at `Cost` level — that is why it is not a `@[simp]`
+  -- lemma.
   simp only [CostExpr.eval]
   simp only [foldl_const_cliff, foldl_guard_cost]
-  simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, List.length_range, djCost, djN, djA, FormalRV.QParamSpec.Programs.v,
-    FormalRV.QParamSpec.Programs.n0, FormalRV.QParamSpec.Oracles.v, FormalRV.QParamSpec.Oracles.n0, GPred.subst, FormalRV.Symbolic.NExpr.subst,
-    GPred.eval, nexpr_eval, Nat.sub_zero, Nat.zero_add, popCountBelow_eq_filter_length,
+  simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, List.length_range, djCost, djN, djA,
+    FormalRV.QParamSpec.Oracles.v, FormalRV.QParamSpec.Oracles.n0,
+    GPred.subst, FormalRV.Symbolic.NExpr.subst,
+    GPred.eval, nexpr_eval, popCountBelow_eq_filter_length,
     Cost.mk.injEq]
   omega
 

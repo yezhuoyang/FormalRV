@@ -3,9 +3,9 @@ import FormalRV.Compile.Lowering.Scoped.Placed.PlacedSequenceReplay
 /-!
 # Source replay of accepted scoped sequence lowering
 
-Accepted sequence lowering constructs its source replay `Lowered.replay` from initial context invariants, and
-`Lowered.replay_accepted` states that the replay is accepted. All intermediate cursors, allocations, record
-histories and emitted actions are generated.
+Accepted sequence lowering constructs its source replay `Lowered.replay` from initial context
+invariants, and `Lowered.replay_accepted` states that the replay is accepted. All intermediate
+cursors, allocations, record histories and emitted actions are generated.
 -/
 
 namespace FormalRV.Compile.ScopedSequenceRecords

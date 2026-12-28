@@ -98,23 +98,24 @@ Spell the correction as `Circ.CZ`, not as `H t ⨾ CX r t ⨾ H t`.  Two indepen
  (A) The bit-value rail.  `Circ.runAt`/`Circ.applyNat` map `.H` to the identity
      (`GateLang.lean:949`, `:260`).  With the `H ; CX ; H` spelling the fixup would evaluate on the
      value rail as a bare `CX r t` under the `cif`, silently XOR-ing read into target whenever the
-     carry fires — breaking every `applyNat` weld.  With `Circ.CZ = ctrl r (Rz t 0)`, `runAt` gives `ctrl → Rz → identity`, so
-     `X t ⨾ CZ r t ⨾ X t` is exactly the identity on bit values and the whole release has
-     bit-for-bit the same value semantics as the `Circ.mz` it replaces.  Every value-level guard
-     survives unchanged — which is also why no value test could ever have caught the old defect.
+     carry fires — breaking every `applyNat` weld.  With `Circ.CZ = ctrl r (Rz t 0)`, `runAt` gives
+     `ctrl → Rz → identity`, so `X t ⨾ CZ r t ⨾ X t` is exactly the identity on bit values and the
+     whole release has bit-for-bit the same value semantics as the `Circ.mz` it replaces.  Every
+     value-level guard survives unchanged — which is also why no value test could ever have caught
+     the old defect.
  (B) The reason the corrected QROM reader used `H ; CX ; H` is gone.  `:261-267` below warns that
      `Circ.CZ` lowers to a five-gate `controlled_Rz` at `λ = -π`, leaving
      `controlled_Rz(-π) ≡ BaseUCom.CZ` to prove.  `QParamSpec/Basis/CZBasis.lean` has it:
      `toBaseCom_cz` is what `Circ.CZ` lowers to, and `f_to_vec_cz` shows that term acts as `CZ`
      on basis states at distinct in-range wires.
 
-The parentheses are load-bearing.  `⨾` is `infixr:25` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so the `cif` body
-must be written `(P) ⨾ X c` — i.e. `seq P (X c)`, with `X c` last at the top `seq`.  That is
-exactly `Semantics/Measured/CircMzFragment.mxRzCell q P` (`:154`), which is the only shape
-`isMxRz` (`:160`) recognises, and it is byte-identical to
-`measStep` (`QParam/GateLang/CircAndGadgets.lean`).  Writing it right-nested instead would make
-every `c_equiv` proof about the adapter's shape a proof about a lookalike — the mistake recorded
-at `:268-274` below. -/
+The parentheses are load-bearing.  `⨾` is `infixr:25`
+(`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so the `cif` body must be written `(P) ⨾ X c` —
+i.e. `seq P (X c)`, with `X c` last at the top `seq`.  That is exactly
+`Semantics/Measured/CircMzFragment.mxRzCell q P` (`:154`), which is the only shape `isMxRz` (`:160`)
+recognises, and it is byte-identical to `measStep` (`QParam/GateLang/CircAndGadgets.lean`).  Writing
+it right-nested instead would make every `c_equiv` proof about the adapter's shape a proof about a
+lookalike — the mistake recorded at `:268-274` below. -/
 
 /-- **Gidney's measured AND-uncompute of a carry `c` whose fire value is `r ∧ ¬t`.**
 
@@ -132,8 +133,8 @@ def measANDNRelease (r t c s : GExpr) : Circ :=
 
 /-- Negative control 1 — the superseded release: a computational-basis measure-and-reset with no
     `H` and no fixup at all.  `Circ.mz c` unfolds to `measure c c ⨾ cif c (X c)`
-    (`FormalRV/QParam/GateLang/CircAndGadgets.lean`).  Kept as a named object so the regression pin below can say which
-    change it detects; it is called by nothing. -/
+    (`FormalRV/QParam/GateLang/CircAndGadgets.lean`).  Kept as a named object so the regression pin
+    below can say which change it detects; it is called by nothing. -/
 def zBasisReleaseControl (c : GExpr) : Circ := Circ.mz c
 
 /-- Negative control 2 — X-basis measure and reset with the phase fixup deleted (`P := skip`).
@@ -264,7 +265,8 @@ def gidneyGadgets : GadgetEnv :=
     --
     -- This exists for GE2021, whose accumulator is split into carry-runway pieces: one lookup
     -- writes an `n`-bit word into `pieceCount` disjoint Cuccaro blocks, so a single uniform stride
-    -- cannot address it.  The recursion -- and therefore the `2^d - 1` Toffoli cost -- is untouched.
+    -- cannot address it.  The recursion -- and therefore the `2^d - 1` Toffoli cost -- is
+    -- untouched.
   , { name := "unaryQROMSeg"
     , params := ["d","W","addrBase","ancBase","posBase","posStride","segLen","segStride"
                 ,"ctrl","base","tOff","cb"]
@@ -610,14 +612,15 @@ def gidneyGadgets : GadgetEnv :=
     -- Association that `Circ.toGate`/`Circ.instantiate` emit, and that is precisely what decides
     -- whether the repo's already-proved equivalence lemmas apply.
     --
-    -- The repo recurses head-first for MAJ (`cuccaro_maj_chain`, `FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean`) and
-    -- tail-first for UMA (`cuccaro_uma_chain_reverse`, :52-56).  With `forRange` for both, neither
+    -- The repo recurses head-first for MAJ (`cuccaro_maj_chain`,
+    -- `FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean`) and tail-first for UMA
+    -- (`cuccaro_uma_chain_reverse`, :52-56).  With `forRange` for both, neither
     -- `ProgramAdapters.Equiv.toGate_forRangeH` (:163) nor `toGate_forRangeDown` (:359) applied, so
     -- `Equiv.adder_toGate` (:423) did not hold of this library and the Cuccaro adder -- the leaf of
     -- GE2021's `gRunwayAdd` -- had no route to a Prop at all.  Matching the constructors to the
     -- repo's recursion shapes makes `adder_toGate` apply verbatim, at the term level, with no new
-    -- lemmas.  `FormalRV/Shor/ProgramAdapters/Equiv.lean` records that this same edit was already made once for
-    -- `shorGadgets`' `majChain` and closed the last divergence there.
+    -- lemmas.  `FormalRV/Shor/ProgramAdapters/Equiv.lean` records that this same edit was already
+    -- made once for `shorGadgets`' `majChain` and closed the last divergence there.
     --
     -- The emitted instruction list is unchanged (flattening erases association), so the welds and
     -- resource guards are indifferent -- verified, not assumed, by rebuilding all of them.
@@ -741,7 +744,8 @@ def gidneyGadgets : GadgetEnv :=
     --   main.tex:597  "The measurement-based uncomputation uses max(0, sqrt(2^(gmul+gexp)) - n)
     --                  ancillae (it starts by measuring away n logical qubits of the lookup output
     --                  register)."
-    --   main.tex:598  "This ancillae count is always zero for the reasonable values ... we consider."
+    --   main.tex:598  "This ancillae count is always zero for the reasonable values ... we
+    --   consider."
     --   anc/estimate_costs.py:292-293   lookup_depth = 2**(exp_window+mul_window) - 1
     --                                   unlookup_depth = 2 * math.sqrt(lookup_depth)
     --   main.tex has no occurrence of "power product", "masked phase" or "phaseup".
@@ -767,7 +771,8 @@ def gidneyGadgets : GadgetEnv :=
           ( H (add (add (v "posBase") (mul (v "segStride") (div (v "i") (v "segLen"))))
                    (mul (v "posStride") (mod (v "i") (v "segLen"))))
             ⨾ measure (add (add (v "posBase") (mul (v "segStride") (div (v "i") (v "segLen"))))
-                   (mul (v "posStride") (mod (v "i") (v "segLen")))) (add (add (v "posBase") (mul (v "segStride") (div (v "i") (v "segLen"))))
+                   (mul (v "posStride") (mod (v "i") (v "segLen"))))
+                   (add (add (v "posBase") (mul (v "segStride") (div (v "i") (v "segLen"))))
                    (mul (v "posStride") (mod (v "i") (v "segLen")))) )
         -- (2) the power products, computed once -- not once per outcome bit.  This is where the
         --     Toffoli cost lives: 2*(2^(w/2) - w/2 - 1).
@@ -806,7 +811,8 @@ def gidneyGadgets : GadgetEnv :=
         -- (5) return the measured output wires to |0>.
         ⨾ forRange "i" n0 (v "W")
             ( cif (add (add (v "posBase") (mul (v "segStride") (div (v "i") (v "segLen"))))
-                   (mul (v "posStride") (mod (v "i") (v "segLen")))) (X (add (add (v "posBase") (mul (v "segStride") (div (v "i") (v "segLen"))))
+                   (mul (v "posStride") (mod (v "i") (v "segLen"))))
+                   (X (add (add (v "posBase") (mul (v "segStride") (div (v "i") (v "segLen"))))
                    (mul (v "posStride") (mod (v "i") (v "segLen"))))) ) }
 
     -- GE2021's Bennett read-add-release
@@ -857,13 +863,15 @@ def gidneyGadgets : GadgetEnv :=
     , doc := "Gidney-2025 loop1 step: copy ; QROM ; relocated add ; release addend ; uncopy"
     , body := gc "copyWindowTo" [v "w", v "yBase", v "j", v "addrBase"]
                 ⨾ gc "unaryQROM"
-                    [v "w", v "bits", v "addrBase", v "ancBase", v "addBase", n1, n0, n0, v "tOff", v "cb"]
+                    [v "w", v "bits", v "addrBase", v "ancBase", v "addBase", n1, n0, n0,
+                    v "tOff", v "cb"]
                 ⨾ gc "relocAdder" [v "bits", v "dlogBase", v "addBase"]
                 ⨾ gc "mzDescending" [v "bits", v "addBase", n1, v "cb"]
                 ⨾ gc "copyWindowTo" [v "w", v "yBase", v "j", v "addrBase"] }
 
     -- Gidney-2025 loop1 row: seqAll over the window steps, window j reading table family j.
-  , { name := "rowLoop1", params := ["w","bits","dlogBase","addBase","ancBase","addrBase","yBase","numWin","tBase","cb"]
+  , { name := "rowLoop1", params :=
+    ["w","bits","dlogBase","addBase","ancBase","addrBase","yBase","numWin","tBase","cb"]
     , doc := "seqAll ((range numWin).map (contigWindowAddStep .. (Tfam j) j))"
     , body := forRange "j" n0 (v "numWin")
                 (gc "contigWindowAddStep"
@@ -884,7 +892,8 @@ def gidneyGadgets : GadgetEnv :=
     , doc := "two's-complement subtract of c from the low n+1 contiguous bits"
     , body := gc "cPrepConst" [v "addBase", sub (pow n2 (add (v "n") n1)) (v "c"), add (v "n") n1]
                 ⨾ gc "relocAdder" [add (v "n") n1, v "dlogBase", v "addBase"]
-                ⨾ gc "cPrepConst" [v "addBase", sub (pow n2 (add (v "n") n1)) (v "c"), add (v "n") n1] }
+                ⨾ gc "cPrepConst" [v "addBase", sub (pow n2 (add (v "n") n1)) (v "c"),
+                  add (v "n") n1] }
 
   , { name := "contigGatedAddBack", params := ["dlogBase","addBase","n","c"]
     , doc := "add c back into the low n bits, gated on Q_dlog bit n"
@@ -1120,7 +1129,8 @@ def gidneyGadgets : GadgetEnv :=
     -- Structurally a windowed accumulate like loop1, but the repo's object is
     -- `rowLoop3QuantumModPE = measWindowedExpModPE ..`, which we have not transcribed.
     -- So this gadget is the right shape but is not welded -- flagged, not claimed.
-  , { name := "rowLoop3", params := ["w","bits","dlogBase","addBase","ancBase","addrBase","yBase","numWin","cb"]
+  , { name := "rowLoop3", params :=
+    ["w","bits","dlogBase","addBase","ancBase","addrBase","yBase","numWin","cb"]
     , doc := "loop3 (NOT WELDED): windowed modexp mod p, same window-step shape as loop1"
     , body := forRange "j" n0 (v "numWin")
                 (gc "contigWindowAddStep"

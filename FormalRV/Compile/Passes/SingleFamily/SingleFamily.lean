@@ -7,8 +7,8 @@ import FormalRV.Compile.Passes.Layout.LayoutCallM
 one check count `n`, proved from `LayoutM.run_sound` at the one-family table: `fams = [fam]`,
 `N = Select.singlePoint fam k dc`, `ProtocolM.single π`, `ck = fun _ ↦ n`. The transfer lemmas
 (`Encoding.ofSingle`, `rel_single`, `sim_single`, `agrees_single`, `gadgetsLaid_single`,
-`lays_single_fanOK`, `fcallOK_single`) carry the single-family encoding, relation, layout rules and fan
-obligation to that table.
+`lays_single_fanOK`, `fcallOK_single`) carry the single-family encoding, relation, layout rules and
+fan obligation to that table.
 
 The instance carries `inFam` (no fused or readout leaf) for the program and its gadgets, as
 `Select.veval_single` needs; `Passes.compile_sound` (`EndToEnd.lean`) is the full statement, fusions
@@ -122,12 +122,12 @@ theorem leavesOK_single {callOK callOK' : VContext → String → List IdxExpr �
       intro vctx hin h
       cases l with
       | measure ops dst =>
-          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx ops hin] using! h
-      | frame ops => simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx ops hin] using! h
+          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx ops hin] using h
+      | frame ops => simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx ops hin] using h
       | condFrame site ops =>
-          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx ops hin] using! h
+          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx ops hin] using h
       | rotate ng ops exp magic al ah cl ch =>
-          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx ops hin] using! h
+          simpa only [LeavesOK, Layout.LeavesOK, vWordsL_single vctx ops hin] using h
       | prepare sp slot => exact h
       | readout _ _ _ => exact False.elim hin
       | fused _ _ _ _ _ _ _ _ _ _ _ _ => exact False.elim hin
@@ -228,13 +228,13 @@ theorem gadgetsLaid_single {R : String → List String} {vgs : List VGadget} {qg
     GadgetsLaid [fam] (ProtocolM.single π) (fun _ ↦ n) sums R vgs qgs := by
   intro g sg hsg
   obtain ⟨vg, qg, hv, hq, hp, ⟨f₁, f₂, h₁, h₂, hfs⟩, ⟨q, hlays, hconv⟩, rest⟩ := h g sg hsg
-  exact ⟨vg, qg, hv, hq, hp, ⟨f₁, f₂, [], h₁, h₂, by simp, rfl, by simpa using! hfs⟩,
+  exact ⟨vg, qg, hv, hq, hp, ⟨f₁, f₂, [], h₁, h₂, by simp, rfl, by simpa using hfs⟩,
     ⟨q, lays_of_single hlays, hconv⟩, rest⟩
 
 /-! ## §3. The single-family theorem -/
 
-/-- **The layout theorem for whole runs over one family**, from the family-table theorem (core rules):
-the single family is the one-family table. -/
+/-- **The layout theorem for whole runs over one family**, from the family-table theorem (core
+rules): the single family is the one-family table. -/
 theorem run_sound_single (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = n)
     (hR : 0 < π.rounds) (hk : 0 < k) (E : Layout.Encoding M fam dc lw k)
     {R : String → List String} {P : VarEnv} {vgs : List VGadget} {qgs : List Gadget}

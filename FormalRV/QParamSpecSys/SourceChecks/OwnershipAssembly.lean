@@ -6,9 +6,9 @@ import FormalRV.QParamSpecSys.SourceChecks.CompletionAssembly
 
 This module constructs the ownership certificate from checked local pieces through the tactics
 `ownership_by_parts` and `source_expands_by_parts`, with `PrimitiveRegions`, `primitive_append`,
-`ExposedTrips`, `exposed_nil` and `exposed_cons` as supporting facts. Every footprint stays tied to a
-declarative `Expands` derivation. Primitive regions use the primitive-only ownership rule, and all call
-boundaries keep the full `Safe` predicate. Physical resource admission is separate.
+`ExposedTrips`, `exposed_nil` and `exposed_cons` as supporting facts. Every footprint stays tied to
+a declarative `Expands` derivation. Primitive regions use the primitive-only ownership rule, and all
+call boundaries keep the full `Safe` predicate. Physical resource admission is separate.
 -/
 namespace FormalRV.QParamSpecSys.OwnershipAssembly
 open FormalRV.System.SysProg FormalRV.QEC.Parametric Materialize SourceOwnership
@@ -102,9 +102,9 @@ private structure Built where
   safe : Expr
   primitive : Option Expr
 
-private def empty (type : Expr) : Expr := mkApp (mkConst ``List.nil [levelZero]) type
+private def empty (type : Expr) : Expr := mkApp (mkConst ``List.nil [Level.zero]) type
 private def cons (type head tail : Expr) : Expr :=
-  mkApp3 (mkConst ``List.cons [levelZero]) type head tail
+  mkApp3 (mkConst ``List.cons [Level.zero]) type head tail
 private def single (type value : Expr) : Expr := cons type value (empty type)
 private def append (a b : Expr) : MetaM Expr := mkAppM ``List.append #[a, b]
 
@@ -261,8 +261,8 @@ private def enterLoop (c : Context) (args : Array Expr) : TacticM (LoopInfo × L
 private def leaveLoop (c : Context) (loop : LoopInfo) (children : List Built) : TacticM Built := do
   let tripArgs := c.expansion ++ #[loop.binder, loop.first, loop.step, loop.body]
   let exposedArgs := c.exposure ++ #[loop.binder, loop.first, loop.step, loop.body]
-  let pairType := mkApp2 (mkConst ``Prod [levelZero, levelZero]) (mkConst ``Nat)
-    (mkApp (mkConst ``List [levelZero]) (mkConst ``Region))
+  let pairType := mkApp2 (mkConst ``Prod [Level.zero, Level.zero]) (mkConst ``Nat)
+    (mkApp (mkConst ``List [Level.zero]) (mkConst ``Region))
   let mut indices := empty (mkConst ``Nat)
   let mut blocks := empty pairType
   let mut ops := empty (mkConst ``SysOp)

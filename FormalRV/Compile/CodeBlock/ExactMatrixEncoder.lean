@@ -3,12 +3,12 @@ import FormalRV.Compile.Execution.ExecutionEncoding
 /-!
 # Exact finite encoders with signed or complex amplitudes
 
-The positive orbit encoder is useful for CSS codes but cannot express the relative phases of a general
-stabilizer code. This module's certificate checks a Gaussian-integer Gram matrix before normalizing
-(`Witness`, `check`); no isometry or channel equality is supplied by the producer. An accepted `Certificate`
-gives an isometry (`Certificate.isometry`) and intertwining and fixed-point laws (`intertwines`,
-`intertwines_right`, `fixed`, `fixed_right`), and existing execution transport lemmas can consume the
-resulting matrix directly.
+The positive orbit encoder is useful for CSS codes but cannot express the relative phases of a
+general stabilizer code. This module's certificate checks a Gaussian-integer Gram matrix before
+normalizing (`Witness`, `check`); no isometry or channel equality is supplied by the producer. An
+accepted `Certificate` gives an isometry (`Certificate.isometry`) and intertwining and fixed-point
+laws (`intertwines`, `intertwines_right`, `fixed`, `fixed_right`), and existing execution transport
+lemmas can consume the resulting matrix directly.
 -/
 
 namespace FormalRV.Compile.ExactMatrixEncoder
@@ -38,7 +38,7 @@ theorem Certificate.isometry (c : Certificate P L) : c.matrix.conjTranspose * c.
   have hv : 0 < c.witness.normSquared ∧
       c.witness.amplitudes.conjTranspose * c.witness.amplitudes =
         (c.witness.normSquared : GaussianInt) • 1 := of_decide_eq_true c.accepted
-  haveI : Nonempty (Fin c.witness.normSquared) := ⟨⟨0, hv.1⟩⟩
+  have : Nonempty (Fin c.witness.normSquared) := ⟨⟨0, hv.1⟩⟩
   have hg := congrArg (Matrix.map · GaussianInt.toComplex) hv.2
   simp only [Matrix.map_mul, ExecutionEncoding.map_adjoint] at hg
   have hg' : (c.witness.amplitudes.map GaussianInt.toComplex).conjTranspose *
@@ -62,7 +62,7 @@ theorem intertwines (w : Witness P L) (physical : Matrix P P GaussianInt)
       w.matrix * logical.map GaussianInt.toComplex := by
   have hc := congrArg (Matrix.map · GaussianInt.toComplex) h
   simp only [Matrix.map_mul] at hc
-  simpa only [Witness.matrix, Matrix.mul_smul, Matrix.smul_mul] using!
+  simpa only [Witness.matrix, Matrix.mul_smul, Matrix.smul_mul] using
     congrArg (fun M ↦ normalization (Fin w.normSquared) • M) hc
 
 omit [DecidableEq P] [DecidableEq L] in
@@ -73,22 +73,22 @@ theorem intertwines_right (w : Witness P L) (physical : Matrix P P GaussianInt)
       logical.map GaussianInt.toComplex * w.matrix.conjTranspose := by
   have hc := congrArg (Matrix.map · GaussianInt.toComplex) h
   simp only [Matrix.map_mul, ExecutionEncoding.map_adjoint] at hc
-  simpa only [Witness.matrix, Matrix.conjTranspose_smul, Matrix.mul_smul, Matrix.smul_mul] using!
+  simpa only [Witness.matrix, Matrix.conjTranspose_smul, Matrix.mul_smul, Matrix.smul_mul] using
     congrArg (fun M ↦ star (normalization (Fin w.normSquared)) • M) hc
 
 omit [DecidableEq P] in
 theorem fixed (w : Witness P L) (physical : Matrix P P GaussianInt)
     (h : physical * w.amplitudes = w.amplitudes) :
     physical.map GaussianInt.toComplex * w.matrix = w.matrix := by
-  have hi := intertwines w physical 1 (by simpa using! h)
-  simpa using! hi
+  have hi := intertwines w physical 1 (by simpa using h)
+  simpa using hi
 
 omit [DecidableEq P] in
 theorem fixed_right (w : Witness P L) (physical : Matrix P P GaussianInt)
     (h : w.amplitudes.conjTranspose * physical = w.amplitudes.conjTranspose) :
     w.matrix.conjTranspose * physical.map GaussianInt.toComplex = w.matrix.conjTranspose := by
-  have hi := intertwines_right w physical 1 (by simpa using! h)
-  simpa using! hi
+  have hi := intertwines_right w physical 1 (by simpa using h)
+  simpa using hi
 
 #verify_clean Certificate.isometry
 #verify_clean intertwines

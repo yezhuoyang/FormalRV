@@ -3,9 +3,9 @@ import FormalRV.Compile.Lowering.Scoped.ScopedPreparationReplay
 /-!
 # Resource windows of the moved instruction tree
 
-This module shows that the moved instruction tree stays inside its generated resource cursors in all four
-namespaces (`bases`, `step`, `position`, `generated`, `checked`). Disjointness and endpoint checks follow from
-source-structural composition.
+This module shows that the moved instruction tree stays inside its generated resource cursors in all
+four namespaces (`bases`, `step`, `position`, `generated`, `checked`). Disjointness and endpoint
+checks follow from source-structural composition.
 -/
 
 namespace FormalRV.Compile.ScopedResourceWindows
@@ -72,7 +72,7 @@ theorem generated (d : ScopedSequenceRecords.Lowered cfg depth before source out
   | familyConditional scope result => exact Windows.empty _
   | seq a b ia ib =>
       simpa only [ScopedSequenceRecords.Lowered.tree, TargetContinuation.atoms_attach,
-        collect_append] using! ia.append ib
+        collect_append] using ia.append ib
 
 theorem checked (d : ScopedSequenceRecords.Lowered cfg depth before source output)
     (env : Environment) (offset : ProgramRelocation.Offsets) (above : Nat) :

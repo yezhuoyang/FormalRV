@@ -5,15 +5,14 @@ import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
 /-!
 # Coherent loop-3 pair rows and the gUnloop3HalfA row as writers
 
-This module parses the approved coherent loop-3 pair rows from the source and spells the syntax of the
-`gUnloop3HalfA` row as writers, pinned to the parse by `rfl` (`ha_binders`, `ha_given`, `ha_assumes`,
-`ha_ensures`, `ha_requires`). `tabAddr`, `ventLaw` and `tripTables` spell one trip's table laws as every row
-writes them, and `stepReqE` with `step_requires` spells the reverse step's parsed `requires` with the same
-tables.
+This module parses the approved coherent loop-3 pair rows from the source and spells the syntax of
+the `gUnloop3HalfA` row as writers, pinned to the parse by `rfl` (`ha_binders`, `ha_given`,
+`ha_assumes`, `ha_ensures`, `ha_requires`). `tabAddr`, `ventLaw` and `tripTables` spell one trip's
+table laws as every row writes them, and `stepReqE` with `step_requires` spells the reverse step's
+parsed `requires` with the same tables.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 

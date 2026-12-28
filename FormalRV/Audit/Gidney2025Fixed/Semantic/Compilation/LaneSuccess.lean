@@ -14,7 +14,6 @@ recoverable row (`Lanes.top_semanticL`, `Lanes.rec_top_outcomes_iffL`) and the a
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Compilation
 

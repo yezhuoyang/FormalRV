@@ -30,7 +30,8 @@ theorem cond_frame_allocated (cfg : Placement) (st : Cursor) (aenv : ArrEnv) (di
     (env : VarEnv) (P : List PFactorS) (name wire : GExpr)
     (hlookup : (st.cmap.find? (fun e ↦ e.1 == name)).map Prod.snd = some wire) :
     AllocatedAs cfg st st aenv dim env (.cond ⟨name, .m⟩ (.frameP P))
-      (Com.meas (wire.eval env aenv) (frameCom aenv dim env cfg.ancBase cfg.dataOff P) Com.cskip) := by
+      (Com.meas (wire.eval env aenv) (frameCom aenv dim env cfg.ancBase cfg.dataOff P)
+      Com.cskip) := by
   refine ⟨Circ.cif wire (frameCirc cfg.ancBase cfg.dataOff P), _, ?_, ?_, fun _ ↦ rfl⟩
   · simp only [allocCircAt, hlookup, Option.map_some]
   · simp only [Circ.toBaseCom, frameCirc_lower]
@@ -86,7 +87,7 @@ theorem quarter_positive_allocated (cfg : Placement) (st : Cursor) (aenv : ArrEn
     (.lit m1) (.add cfg.mBase (afterJoint cfg st m0).base) (by
       simp [afterQuarter])
   simpa only [quarterRot, QParamPPMAST.seqAll, Bool.false_eq_true, ite_false,
-    List.append_nil, quarterCom, afterPrep, afterJoint, afterQuarter, nexpr_eval] using!
+    List.append_nil, quarterCom, afterPrep, afterJoint, afterQuarter, nexpr_eval] using
     hp.app (hj.app (hx.app (h0.app h1)))
 
 /-- Both signs reuse the compiler's existing exact `quarter_alloc` pin. The negative frame is

@@ -14,10 +14,10 @@ action).  The logical register of `k` qubits sits in one block.
 of a real program: physical block `B` occupies wires `[n·B, n·(B+1))` and logical wires
 `[k·B, k·(B+1))`, the compiler's little-endian layout (`BlockRegister`); data block `b` is
 physical block `b`, logical-ancilla block `b` physical block `cd + b` (`famPlacement`).  Its
-delivery model prepares the resource state through the encoder (`encDeliver`).  The encoder is the tensor power of the
-block encoder (`BlockRegister.certificate`); each factor's representative intertwines its
-logical word on its own block (`BlockRegisterOperators.declared_intertwines`); each declared
-stabilizer, placed on a block, is a check of the tensor certificate and fixes its image.
+delivery model prepares the resource state through the encoder (`encDeliver`).  The encoder is the
+tensor power of the block encoder (`BlockRegister.certificate`); each factor's representative
+intertwines its logical word on its own block (`BlockRegisterOperators.declared_intertwines`); each
+declared stabilizer, placed on a block, is a check of the tensor certificate and fixes its image.
 
 With `compile_sound` this shows the end-to-end theorem's hypotheses hold for real codes at
 every block count.  The existing receipt `Examples/CompilerExport/GeneralCodeBlockReceipt`
@@ -103,7 +103,7 @@ theorem factors_intertwine (c : CertifiedCodeBlock.Certificate code) :
         have hj : j < code.k := by
           have := hlt.1
           rcases Nat.eq_zero_or_pos blk with h0 | hb
-          · subst h0; simpa using! this
+          · subst h0; simpa using this
           · nlinarith
         have hblk : blk * code.k + j = j := by
           rcases Nat.eq_zero_or_pos blk with h0 | hb
@@ -351,7 +351,7 @@ noncomputable def multiBlock (c : CertifiedCodeBlock.Certificate code) (cd ca : 
       obtain ⟨b, hb, g, hg, rfl⟩ := hS
       -- the parent block is one of the target's blocks, hence below the block count
       have hbt : ∃ f ∈ t, (f.1, f.2.1) = b := by
-        simpa [parentBlocks, List.mem_eraseDups] using! hb
+        simpa [parentBlocks, List.mem_eraseDups] using hb
       obtain ⟨f, hf, rfl⟩ := hbt
       have hfn : normF cd f ∈ t.map (normF cd) := List.mem_map.mpr ⟨f, hf, rfl⟩
       obtain ⟨w, hw1⟩ := mapM_some_mem hw' _ hfn

@@ -6,12 +6,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3RangeFr
 # Outer third-loop composition interfaces on coherent families
 
 This module keeps source interfaces, lowering, geometry and label algebra for the third loop's outer
-composition. `HoareLoop3RoundCompose.from_rows` consumes both supplied Hoare rows at the exact intermediate
-selected marginal, `HoareLoop3OuterCompose.loop_from_steps` shows that the maintained range rule consumes a
-proved step for every executed outer iteration, and `HoareLoop3OuterBound.cleanup` gives the local cleanup
-with its record boundary supplied explicitly. It contains no caller proof that uses a callee body or
-callee-body locality, and none of the semantic claims that depended on such proofs; the composition is to be
-rebuilt through parsed pre/postconditions.
+composition. `HoareLoop3RoundCompose.from_rows` consumes both supplied Hoare rows at the exact
+intermediate selected marginal, `HoareLoop3OuterCompose.loop_from_steps` shows that the maintained
+range rule consumes a proved step for every executed outer iteration, and
+`HoareLoop3OuterBound.cleanup` gives the local cleanup with its record boundary supplied explicitly.
+It contains no caller proof that uses a callee body or callee-body locality, and none of the
+semantic claims that depended on such proofs; the composition is to be rebuilt through parsed
+pre/postconditions.
 -/
 
 set_option autoImplicit false

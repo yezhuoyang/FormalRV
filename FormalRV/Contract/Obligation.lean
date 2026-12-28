@@ -3,30 +3,31 @@ import Mathlib.Order.Basic
 /-!
 # Proof obligations for gadgets and compilers, as data
 
-This module states the contract vocabulary, generic in the circuit type, the state type, the call-site
-configuration and the cost domain, using only `structure` and `def`. It defines the interpretation
-`Interp`, functional correctness `FunctionalCorrect`, the workspace obligations (`WorkspaceRoles`,
-`ReturnsZero`, `RestoresBorrowed`, `ResetSafe`, `AncillaRestored`), layout and space (`LayoutSafe`,
-`SpaceBound`), cost (`CostModel`, `CostBound`, `ExactCost`), refinement (`SameAction`, `Refines`) and the
-aggregate `CertifiedGadget`. Its compiler certificates are `CompilesTo`, `CompilesSoundly`,
-`CompilerRules`, `Anchored`, `ApproxCompiles` and `ParametricSquare`; the lemmas about them are in
-`Contract.Transfer`.
+This module states the contract vocabulary, generic in the circuit type, the state type, the
+call-site configuration and the cost domain, using only `structure` and `def`. It defines the
+interpretation `Interp`, functional correctness `FunctionalCorrect`, the workspace obligations
+(`WorkspaceRoles`, `ReturnsZero`, `RestoresBorrowed`, `ResetSafe`, `AncillaRestored`), layout and
+space (`LayoutSafe`, `SpaceBound`), cost (`CostModel`, `CostBound`, `ExactCost`), refinement
+(`SameAction`, `Refines`) and the aggregate `CertifiedGadget`. Its compiler certificates are
+`CompilesTo`, `CompilesSoundly`, `CompilerRules`, `Anchored`, `ApproxCompiles` and
+`ParametricSquare`; the lemmas about them are in `Contract.Transfer`.
 
 ## Parameters
 
-A call site is a configuration `Cfg`, admitted by a precondition `Pre : Cfg → Prop`; circuits of type
-`C` act on states `S` through `Interp.run`. The answer is read off the exit state by a layout decoder
-`decode` and compared with a specification `eval`, both valued in an arbitrary `V`. A cost is a
-`CostModel C P` for any profile type `P` with an order, covering scalar counts and resource vectors.
-Workspace roles are sets of readings `S → Nat`, so a single wire and a multi-wire register are both
-observations.
+A call site is a configuration `Cfg`, admitted by a precondition `Pre : Cfg → Prop`; circuits of
+type `C` act on states `S` through `Interp.run`. The answer is read off the exit state by a layout
+decoder `decode` and compared with a specification `eval`, both valued in an arbitrary `V`. A cost
+is a `CostModel C P` for any profile type `P` with an order, covering scalar counts and resource
+vectors. Workspace roles are sets of readings `S → Nat`, so a single wire and a multi-wire register
+are both observations.
 
 ## Boundary
 
-The file contains no `theorem`, no `example` and no tactic proof, so a downstream module can import the
-obligation it must discharge without importing any proof of it. Every lemma about these predicates
-(refinement transfer, cross-IR transport, sequential composition) is in `Contract.Transfer`. The only
-import is `Mathlib.Order.Basic`, for the order on cost profiles; nothing from `FormalRV` is needed.
+The file contains no `theorem`, no `example` and no tactic proof, so a downstream module can import
+the obligation it must discharge without importing any proof of it. Every lemma about these
+predicates (refinement transfer, cross-IR transport, sequential composition) is in
+`Contract.Transfer`. The only import is `Mathlib.Order.Basic`, for the order on cost profiles;
+nothing from `FormalRV` is needed.
 -/
 
 namespace FormalRV.Contract

@@ -7,24 +7,25 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 # Composition rule for deterministic `outcomes` lines: a caller cites its callee
 
 This module gives the `outcomes` column a composition rule for the deterministic shape
-`Pr[c[...] = v] = 1`. `proj_pureOf` is the one matrix fact (a basis state is stabilised by the projector
-that agrees with it). `specOutcomes_deterministic` is the endgame, stated once: given the record band's
-final value, the column is discharged, with nothing about how the value got there.
+`Pr[c[...] = v] = 1`. `proj_pureOf` is the one matrix fact (a basis state is stabilised by the
+projector that agrees with it). `specOutcomes_deterministic` is the endgame, stated once: given the
+record band's final value, the column is discharged, with nothing about how the value got there.
 `specOutcomes_deterministic_seq` and `specOutcomes_deterministic_seq'` are the caller's rule: if the
-callee leaves the band holding `v` (its own proved spec, entering as `hAread`) and the rest of the caller's
-body does not disturb those slots, the caller's `outcomes` line holds, without re-deriving or inlining the
-callee. `outcomes_of_ensures_record_factor` reads the `outcomes` column off an `ensures` that names its
-record band, and `the_ensures_record_factor_is_load_bearing` and `the_callee_citation_is_load_bearing`
-show the hypotheses cannot be dropped.
+callee leaves the band holding `v` (its own proved spec, entering as `hAread`) and the rest of the
+caller's body does not disturb those slots, the caller's `outcomes` line holds, without re-deriving
+or inlining the callee. `outcomes_of_ensures_record_factor` reads the `outcomes` column off an
+`ensures` that names its record band, and `the_ensures_record_factor_is_load_bearing` and
+`the_callee_citation_is_load_bearing` show the hypotheses cannot be dropped.
 
 ## Scope
 
 `specTriple` has `SpecTriple.seqWriter` and `SpecTripleLoop`; for `outcomes` the other tools are its
-definition (`QParamMeaning.specOutcomesOf`) and the arrow out of it (`OutcomesBornBound`). The rule here is
-for the deterministic (`= 1`) shape only; a probabilistic line such as `Pr[ehGoodPair …] ≥ 1/8` needs
-`OutcomesBornBound`'s machinery instead. Once an `ensures` carries a factor `|v⟩_c[cb, cb+W)`, the Born read
-is that factor evaluated as a probability, so a block whose `ensures` names its record band owes nothing
-extra for its `outcomes`, and a caller that composes `ensures` chains carries the record forward.
+definition (`QParamMeaning.specOutcomesOf`) and the arrow out of it (`OutcomesBornBound`). The rule
+here is for the deterministic (`= 1`) shape only; a probabilistic line such as
+`Pr[ehGoodPair …] ≥ 1/8` needs `OutcomesBornBound`'s machinery instead. Once an `ensures` carries a
+factor `|v⟩_c[cb, cb+W)`, the Born read is that factor evaluated as a probability, so a block whose
+`ensures` names its record band owes nothing extra for its `outcomes`, and a caller that composes
+`ensures` chains carries the record forward.
 -/
 
 set_option autoImplicit false

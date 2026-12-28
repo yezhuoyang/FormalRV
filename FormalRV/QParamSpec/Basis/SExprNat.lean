@@ -5,10 +5,11 @@ import FormalRV.Core.Symbolic.Tactics
 /-!
 # The `sexpr_nat` tactic for natural-number values of spec expressions
 
-This module defines the tactic `sexpr_nat`, which closes a goal `SExpr.evalF de fuel c e = ((t : ℕ) : ℂ)`
-by walking the expression tree `e` and applying the `valN_*` bridge lemmas of `Basis/Rail.lean` at each
-node (`walk`). Variables are read off lookup hypotheses (`lookupVarHyp`), side conditions are tried with
-`assumption` and `omega` (`sideGoal`), and the final natural-number identity is closed by `nexpr_eq`.
+This module defines the tactic `sexpr_nat`, which closes a goal
+`SExpr.evalF de fuel c e = ((t : ℕ) : ℂ)` by walking the expression tree `e` and applying the
+`valN_*` bridge lemmas of `Basis/Rail.lean` at each node (`walk`). Variables are read off lookup
+hypotheses (`lookupVarHyp`), side conditions are tried with `assumption` and `omega` (`sideGoal`),
+and the final natural-number identity is closed by `nexpr_eq`.
 -/
 
 namespace FormalRV.QParamSpec.BasisRail

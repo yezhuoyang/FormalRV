@@ -6,37 +6,37 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCcx
 # Plan of the chained `qclaComputeInv` row
 
 This module records how `qclaComputeInv` is to be proved from its three callees' parsed rows
-(`qclaCarryInv`, `qclaInitP`, `qclaInitG`) with `CellStep.seq` and `CellStep.ofRow`, so that a wrong callee
-`ensures` breaks the caller's proof. It proves only the bit lemma `testBit_clear_low_zero`; the pinned
-writers, cells, links and the row itself are not proved in this module.
+(`qclaCarryInv`, `qclaInitP`, `qclaInitG`) with `CellStep.seq` and `CellStep.ofRow`, so that a wrong
+callee `ensures` breaks the caller's proof. It proves only the bit lemma `testBit_clear_low_zero`;
+the pinned writers, cells, links and the row itself are not proved in this module.
 
 ## The shape
 
-With `p := cmpP n u v = xorN(n, u − u%2, v)` and `g := cmpG u v = u &&& v`, the caller's `assumes` and
-`ensures` sit at the two ends of
+With `p := cmpP n u v = xorN(n, u − u%2, v)` and `g := cmpG u v = u &&& v`, the caller's `assumes`
+and `ensures` sit at the two ends of
 
   A=u  P=p  Z=carryWord(n,u,v)  X=0
     qclaCarryInv(n,lg,qb,st,qz,qx)    →  A=u  P=p  Z=2·g  X=0
     qclaInitP(n−1, qa+st, qb+st, st)  →  A=u  P=v  Z=2·g  X=0
     qclaInitG(n, qa, qb, st, qz)      →  A=u  P=v  Z=0    X=0
 
-and three arithmetic facts join the rows: (1) `cWordPG(n, p, g) = carryWord(n, u, v)`, which makes the
-caller's `assumes` an instance of `qclaCarryInv`'s; (2) bit `k` of `xorN(n−1, u/2, p/2)` is `v_{k+1}`, so
-the `qclaInitP` stage cancels `u` out of the `qb` band (wire `qb` itself is not a target and holds
-`p₀ = v₀`, because `u − u%2` is even); (3) `xorN(n, andN(n,u,v), andN(n,u,v)) = 0`, so the `qclaInitG` stage
-clears the `qz` band (wire `qz+0` is outside that band and holds `0`, because `2·g` is even).
+and three arithmetic facts join the rows: (1) `cWordPG(n, p, g) = carryWord(n, u, v)`, which makes
+the caller's `assumes` an instance of `qclaCarryInv`'s; (2) bit `k` of `xorN(n−1, u/2, p/2)` is
+`v_{k+1}`, so the `qclaInitP` stage cancels `u` out of the `qb` band (wire `qb` itself is not a
+target and holds `p₀ = v₀`, because `u − u%2` is even); (3) `xorN(n, andN(n,u,v), andN(n,u,v)) = 0`,
+so the `qclaInitG` stage clears the `qz` band (wire `qz+0` is outside that band and holds `0`,
+because `2·g` is even).
 
 ## Locality and loop shapes
 
-`qclaCarryInv`'s row never mentions the `qa` band, so that band must ride across it; this is the locality of
-the carry tree (`QclaLocality`). `qclaInitP` and `qclaInitG` state their circuits as `Com` folds while
-`qclaComputeInv_lower` produces a `Gate` tree; `gateCom_cxLevel_eq_foldl` and `gateCom_ccxLevel_eq_foldl`
-(`GateLocality`) identify the two.
+`qclaCarryInv`'s row never mentions the `qa` band, so that band must ride across it; this is the
+locality of the carry tree (`QclaLocality`). `qclaInitP` and `qclaInitG` state their circuits as
+`Com` folds while `qclaComputeInv_lower` produces a `Gate` tree; `gateCom_cxLevel_eq_foldl` and
+`gateCom_ccxLevel_eq_foldl` (`GateLocality`) identify the two.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.CainXu2026.SemanticProof
 

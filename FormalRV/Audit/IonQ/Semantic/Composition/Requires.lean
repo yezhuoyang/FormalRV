@@ -14,8 +14,6 @@ parameters and record budgets; the callees' contracts will read them.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 12000
 
 namespace FormalRV.Audit.IonQ.Driver
 

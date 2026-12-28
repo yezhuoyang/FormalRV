@@ -4,14 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3CoherentAr
 /-!
 # Parsed inner call consuming its coherent source row
 
-The parsed inner call consumes its coherent source row on the complete caller invariant. `call_values_eq` and
-`call_context_values` evaluate the call's arguments and context, `canonical`, `reading`, `entry` and `post`
-name the call's labels and families, and the main results are `post_of_source` and `output_admits_successor`.
+The parsed inner call consumes its coherent source row on the complete caller invariant.
+`call_values_eq` and `call_context_values` evaluate the call's arguments and context, `canonical`,
+`reading`, `entry` and `post` name the call's labels and families, and the main results are
+`post_of_source` and `output_admits_successor`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3CoherentInnerCall
 
@@ -33,7 +32,7 @@ theorem call_values_eq (v : String → Nat) (j k : Nat) :
   funext s
   by_cases hs : s = "top"
   · subst s; rfl
-  · simp [HoareLoop3A2ParentCall.values, hs]
+  · simp [HoareLoop3A2ParentCall.values]
 
 theorem call_context_values (c : Ctx) (v : String → Nat) (j k : Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) :

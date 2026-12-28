@@ -3,9 +3,9 @@ import FormalRV.Compile.Lowering.Scoped.EffectLoop.ScopedEffectLoopIterations
 /-!
 # Iteration record histories of an effect loop
 
-This module proves `record_histories`: exact iteration histories follow from the common compiler and canonical
-replay. It reuses the reentry induction, and producer determinism attaches its precise new writes without an
-independent cursor path or an assumed record-store extension.
+This module proves `record_histories`: exact iteration histories follow from the common compiler and
+canonical replay. It reuses the reentry induction, and producer determinism attaches its precise new
+writes without an independent cursor path or an assumed record-store extension.
 -/
 
 namespace FormalRV.Compile.ScopedEffectLoopIterations

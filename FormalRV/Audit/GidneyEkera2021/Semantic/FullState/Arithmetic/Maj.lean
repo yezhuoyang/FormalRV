@@ -8,14 +8,13 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareCoherentPrepRows
 /-!
 # Full-state row of the `cuccaroMAJ` leaf
 
-This module parses the `cuccaroMAJ` gadget of `GE2021.prog` and proves its full-state row from its own
-gates. It pins the source defines the row uses (`new_majWord_lookup`, `xorBitAt_value`), defines the
-word map `majN`, and proves the bit action `maj_bits`, the pair action `maj_pairAction` and the parsed
-call `maj_parsedCall`.
+This module parses the `cuccaroMAJ` gadget of `GE2021.prog` and proves its full-state row from its
+own gates. It pins the source defines the row uses (`new_majWord_lookup`, `xorBitAt_value`), defines
+the word map `majN`, and proves the bit action `maj_bits`, the pair action `maj_pairAction` and the
+parsed call `maj_parsedCall`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The `cuccaroMAJ` leaf under its full-state row (proposed source) -/
 
@@ -112,7 +111,8 @@ theorem xorBitAt_value (F : Nat) (c : Ctx) (Xe Pe Ve : SExpr) (x p v : Nat)
     bit_value_gen newDefs new_bit_lookup F c' _ _ x p (hx _) (hp _)
   have hshr : SExpr.evalF newDefs (F+1) c'
       (SExpr.shr (.var "x") (SExpr.add (.var "p") (.lit 1))) = ((x >>> (p+1) : Nat) : ℂ) := by
-    rw [valN_shr _ _ _ _ _ x (p+1) (hx _) (evalF_add_nat _ _ _ _ _ p 1 (hp _) (evalF_lit_any _ _ _ _)),
+    rw [valN_shr _ _ _ _ _ x (p+1) (hx _)
+      (evalF_add_nat _ _ _ _ _ p 1 (hp _) (evalF_lit_any _ _ _ _)),
         Nat.shiftRight_eq_div_pow]
   show SExpr.evalF newDefs (F+1) c' _ = _
   exact evalF_add_nat _ _ _ _ _ (x % 2^p + 2^p * (Nat.xor (bitN x p) v))
@@ -201,12 +201,12 @@ theorem maj_bits (z a b cin : Nat) (hab : a ≠ b) (hac : a ≠ cin) (hbc : b �
       rw [FormalRV.Framework.update_neq _ _ _ _ hab, FormalRV.Framework.update_eq,
         testBit_xorBitAtN_at _ _ _ (bitN_lt_two _ _),
         testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) hab]
-      cases hA : z.testBit q <;> cases hC : z.testBit cin <;> simp only [bitN, hA, hC] <;> decide
+      cases hA : z.testBit q <;> cases hC : z.testBit cin <;> simp only [bitN, hC] <;> decide
     · rw [testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) hqa]
       by_cases hqb : q = b
       · subst hqb
         rw [FormalRV.Framework.update_eq, testBit_xorBitAtN_at _ _ _ (bitN_lt_two _ _)]
-        cases hB : z.testBit q <;> cases hC : z.testBit cin <;> simp only [bitN, hB, hC] <;>
+        cases hB : z.testBit q <;> cases hC : z.testBit cin <;> simp only [bitN, hC] <;>
           decide
       · rw [FormalRV.Framework.update_neq _ _ _ _ hqb, FormalRV.Framework.update_neq _ _ _ _ hqa,
           testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) hqb]

@@ -6,21 +6,21 @@ import FormalRV.Audit.Gidney2025.Semantic.Bindings.HoareSourceFields
 /-!
 # Admission for the fourth-loop calls
 
-This module proves admission for the actual fourth-loop calls. The accumulator is a word modulo `trunc`, at
-least the truncated modulus (`Mtrunc(modN, shT) ≤ trunc`, the parent row's own conjunct), and each iteration
-owns a fresh record interval. These guard proofs do not assume circuit correctness. The truncation modulus is
-the source's `Mtrunc(modN, shT) = modN // 2^shT` at the row's own `modN`, `shT` (no instance constant).
+This module proves admission for the actual fourth-loop calls. The accumulator is a word modulo
+`trunc`, at least the truncated modulus (`Mtrunc(modN, shT) ≤ trunc`, the parent row's own
+conjunct), and each iteration owns a fresh record interval. These guard proofs do not assume circuit
+correctness. The truncation modulus is the source's `Mtrunc(modN, shT) = modN // 2^shT` at the row's
+own `modN`, `shT` (no instance constant).
 
 The two rows' `requires` split into a table law and an arithmetic guard (`step_requires_split`,
-`loop_requires_split`); `step_requires_of_loop`, `loop_requires_of_one_prime` and `step_requires_of_primes`
-transfer the guards from the prime loop down to each step, `prefixAccumulator` is the modular prefix of the
-loop's lookup sum, and `step_accumulator_at_prefix` and `loop_accumulator_value` show that the step output
-advances it to the accumulator in the parsed ensures.
+`loop_requires_split`); `step_requires_of_loop`, `loop_requires_of_one_prime` and
+`step_requires_of_primes` transfer the guards from the prime loop down to each step,
+`prefixAccumulator` is the modular prefix of the loop's lookup sum, and `step_accumulator_at_prefix`
+and `loop_accumulator_value` show that the step output advances it to the accumulator in the parsed
+ensures.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4Admission
 
@@ -132,7 +132,7 @@ theorem loop_arith_iff (F : Nat) (c : Ctx) (v : String → Nat)
   rw [vs]
   simp only [vm, vp, evalF_var_any, evalF_lit_any, hv]
   norm_cast
-  simp only [toI_natCast, Int.ofNat_le, Int.ofNat_lt, Int.ofNat_inj]
+  simp only [toI_natCast, Int.ofNat_le, Int.ofNat_inj]
   norm_num [LoopGuard, toI]
 
 /-- the complete parsed loop guard: the table law and the arithmetic guard -/
@@ -308,7 +308,7 @@ theorem prefix_bounded (F : Nat) (c : Ctx) (n t : Nat)
       obtain ⟨m, hm, he⟩ := lookup_body_bounded F (c.withVar "j" (k : ℂ)) n t
         (by rw [withVar_j_lookup _ _ _ (by decide), hn])
         (by rw [withVar_j_lookup _ _ _ (by decide), ht])
-      simpa only [he, toN_natCast] using! hm
+      simpa only [he, toN_natCast] using hm
     _ = _ := by simp
 
 theorem prefix_value (F : Nat) (c : Ctx) (n t : Nat)
@@ -320,7 +320,7 @@ theorem prefix_value (F : Nat) (c : Ctx) (n t : Nat)
       (by rw [withVar_j_lookup _ _ _ (by decide), hn])
       (by rw [withVar_j_lookup _ _ _ (by decide), ht])
     rw [he, toN_natCast]
-  simpa only [partialSum, foldl_range_add_eq_sum] using!
+  simpa only [partialSum, foldl_range_add_eq_sum] using
     valN_sum gDefs F c "j" (.lit j) lookupBody j _ (evalF_lit_any _ _ _ _) (fun k _ ↦ hc k)
 
 theorem prefix_succ (F : Nat) (c : Ctx) (j : Nat) :
@@ -600,7 +600,7 @@ theorem witness_values : ∀ n, witnessCtx.lookupVar n = (witnessValues n : ℂ)
   unfold witnessValues
   split
   all_goals first
-    | (subst_vars; rfl)
+    | (rfl)
     | (simp only [Nat.cast_zero]; apply lookupVar_off_keys; simp_all [witnessCtx])
 
 /-- Nonemptiness of the complete repaired arithmetic guards, including every step offset.
@@ -688,9 +688,10 @@ theorem loop_accumulator_value (F : Nat) (c : Ctx) (v : String → Nat)
     have hc (k : Nat) : SExpr.evalF gDefs F (c.withVar "j" (k : ℂ)) lookupBody =
         (toN (SExpr.evalF gDefs F (c.withVar "j" (k : ℂ)) lookupBody) : ℂ) := by
       obtain ⟨n, _, he⟩ := lookup_body_bounded F (c.withVar "j" (k : ℂ)) (v "modN") (v "shT")
-        (by rw [withVar_j_lookup _ _ _ (by decide), hv]) (by rw [withVar_j_lookup _ _ _ (by decide), hv])
+        (by rw [withVar_j_lookup _ _ _ (by decide), hv])
+        (by rw [withVar_j_lookup _ _ _ (by decide), hv])
       rw [he, toN_natCast]
-    simpa only [partialSum, foldl_range_add_eq_sum] using!
+    simpa only [partialSum, foldl_range_add_eq_sum] using
       valN_sum gDefs F c "j" (.var "W4") lookupBody (v "W4") _
         (valN_var _ _ _ _ _ (hv "W4")) (fun k _ ↦ hc k)
   rw [loop_accumulator_shape]
@@ -750,7 +751,7 @@ theorem lookup_step_context (F : Nat) (c : Ctx) (v : String → Nat) (j a : Nat)
     lookupBody (by simp [source_lookup_body, FreshOff, SExpr.varsOf])
   refine ⟨?_, rfl, rfl, rfl, rfl⟩
   intro name hn
-  have hne : name ≠ "acc" ∧ name ≠ "cb" ∧ name ≠ "tOff" := by simpa using! hn
+  have hne : name ≠ "acc" ∧ name ≠ "cb" ∧ name ≠ "tOff" := by simpa using hn
   simp [stepCtx, lookupVar_withVar, Ne.symm hne.1, Ne.symm hne.2.1, Ne.symm hne.2.2]
 
 /-- The actual child output expression advances the modular invariant, at one fuel. -/
@@ -760,7 +761,8 @@ theorem step_accumulator_at_prefix (F : Nat) (c : Ctx) (v : String → Nat) (j :
       (prefixAccumulator F c v (j + 1) : ℂ) := by
   let a := prefixAccumulator F c v j
   obtain ⟨x, _, hx⟩ := lookup_body_bounded F (c.withVar "j" (j : ℂ)) (v "modN") (v "shT")
-    (by rw [withVar_j_lookup _ _ _ (by decide), hv]) (by rw [withVar_j_lookup _ _ _ (by decide), hv])
+    (by rw [withVar_j_lookup _ _ _ (by decide), hv])
+    (by rw [withVar_j_lookup _ _ _ (by decide), hv])
   have hv' := step_values c v j a hv
   have ha : SExpr.evalF gDefs F (stepCtx c v j a) (.var "acc") = (a : ℂ) :=
     valN_var _ _ _ _ _ (hv' "acc")
@@ -773,7 +775,7 @@ theorem step_accumulator_at_prefix (F : Nat) (c : Ctx) (v : String → Nat) (j :
     (evalF_add_nat _ _ _ _ _ _ _ ha hx') ht hp
   have hs := prefix_accumulator_succ F c v j
   rw [hx, toN_natCast] at hs
-  simpa only [a, hs] using! he
+  simpa only [a, hs] using he
 
 /-- Scalar admission at the actual modulus includes nonzero accumulators and all nine windows. -/
 theorem authored_modulus_admits_wraparound :

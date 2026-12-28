@@ -278,9 +278,9 @@ theorem OCapsule.cond {lo hi r : Nat} {Bp Bs : BaseCom dim} {ε : ℝ}
       trace_mul_comm (Q * ρ), ← Matrix.mul_assoc, BaseUCom.proj_mul_proj, ← trace_add,
       ← Matrix.add_mul, BaseUCom.proj_true_add_proj_false r dim hrd, Matrix.one_mul]
   have psdP : ∀ ρ : DensityMat dim, ρ.PosSemidef → (P * ρ * P).PosSemidef := fun ρ hρ ↦ by
-    simpa [hPh] using! hρ.conjTranspose_mul_mul_same P
+    simpa [hPh] using hρ.conjTranspose_mul_mul_same P
   have psdQ : ∀ ρ : DensityMat dim, ρ.PosSemidef → (Q * ρ * Q).PosSemidef := fun ρ hρ ↦ by
-    simpa [hQh] using! hρ.conjTranspose_mul_mul_same Q
+    simpa [hQh] using hρ.conjTranspose_mul_mul_same Q
   refine {
     ordered := h.ordered, record_after := h.record_after, record_before := h.record_before
     syndrome_lt := h.syndrome_lt

@@ -5,11 +5,12 @@ import FormalRV.QParamSpec.Basis.Probability.UniformSupport
 /-!
 # Support error of one loaded arithmetic pass
 
-One loaded arithmetic pass acts by the same ascending fold as `HoareLoadedLoop`. This module defines its
-reference residue `passResidue` and basis `passBasis`, which keep the complete source coset word while
-reducing the target prefix sum modulo `N`, and proves that the physical pass differs from that reference
-support in a bounded number of places (`pass_support_discrepancy`). The error is derived from the
-loaded permutations (`loaded_fold_index_injective`) and boundary counts, not supplied as a premise.
+One loaded arithmetic pass acts by the same ascending fold as `HoareLoadedLoop`. This module defines
+its reference residue `passResidue` and basis `passBasis`, which keep the complete source coset word
+while reducing the target prefix sum modulo `N`, and proves that the physical pass differs from that
+reference support in a bounded number of places (`pass_support_discrepancy`). The error is derived
+from the loaded permutations (`loaded_fold_index_injective`) and boundary counts, not supplied as a
+premise.
 -/
 
 set_option autoImplicit false
@@ -135,7 +136,7 @@ theorem pass_support_discrepancy {α : Type*} [Fintype α]
         rb (off k) T hE hsk hR he (hs k hk') Finset.univ bg
         (passResidue we wm N es src off T bg offset k) hcap
         (fun a _ ↦ Nat.mod_lt _ hN) (fun a _ ↦ hadd k hk' a)
-      simpa only [ideal, p, passResidue_succ, Finset.card_univ] using! h
+      simpa only [ideal, p, passResidue_succ, Finset.card_univ] using h
     calc
       (physical (k + 1) ∆ ideal (k + 1)).card ≤
           (physical (k + 1) ∆ (ideal k).image p).card +

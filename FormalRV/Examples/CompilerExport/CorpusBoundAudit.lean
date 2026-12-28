@@ -12,9 +12,6 @@ namespace FormalRV.CompilerExportTests.CorpusBoundWalk
 
 open FormalRV.Compile FormalRV.QEC.Parametric
 
-set_option maxRecDepth 30000
-set_option maxHeartbeats 16000000
-
 def compareBound (q : String × String × IdxExpr × IdxExpr × IdxExpr × IdxExpr) : Bool :=
   match SymbolicBoundWalk.boundOver q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2.1 with
   | none => false

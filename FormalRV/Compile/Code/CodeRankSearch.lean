@@ -7,10 +7,11 @@ import Mathlib.Data.Finset.Sort
 # Automatic finite rank witnesses for code declarations
 
 This module produces rank witnesses for a code's stabilizer span by searching finite binary data
-(`pick`, `select`, `search`). Coverage is stated using the dimension of the actual declared row span,
-independently of any supplied witness: `search_complete` shows the search succeeds exactly at the true binary
-rank, for every code declaration, even invalid quantum codes. Classical basis selection is used only in the
-existence proof (`witness_exists`). Sign consistency and logical validity remain separate checks.
+(`pick`, `select`, `search`). Coverage is stated using the dimension of the actual declared row
+span, independently of any supplied witness: `search_complete` shows the search succeeds exactly at
+the true binary rank, for every code declaration, even invalid quantum codes. Classical basis
+selection is used only in the existence proof (`witness_exists`). Sign consistency and logical
+validity remain separate checks.
 -/
 
 namespace FormalRV.Compile.CodeRankSearch
@@ -55,7 +56,7 @@ theorem witness_exists (code : CodeBlock) :
     simp_rw [he]
     have h := congrArg (fun x : W ↦ (x : BinaryVector code.n))
       (b.sum_repr ⟨row code i, hm i⟩)
-    simpa [b] using! h
+    simpa [b] using h
 
 /-- Deterministic finite search; proofs in the returned subtype are erased at execution. -/
 def pick {A : Type} [Fintype A] [Encodable A] (p : A → Prop) [DecidablePred p] :

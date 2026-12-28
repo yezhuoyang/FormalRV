@@ -3,12 +3,12 @@ import FormalRV.Compile.Lowering.Scoped.Control.ScopedControlContext
 /-!
 # Exact active-port histories for scoped lowering
 
-This module defines exact active-port extensions for scoped lowering: a `History` pairs each export with its
-port writes, `Valid` and `Delta` relate an incoming active map to its extension, and `Relates` and `Branches`
-lift this to cursors. Reservations remain independent of these histories: a skipped delivery writes no ports
-(`skipped`), while a taken multi-port delivery records every placed patch (`taken`, `preparation`). The
-incoming active map and all producer origins are fixed. `leaf`, `sequence` and `control` construct the
-histories from accepted leaf, sequence and control lowering.
+This module defines exact active-port extensions for scoped lowering: a `History` pairs each export
+with its port writes, `Valid` and `Delta` relate an incoming active map to its extension, and
+`Relates` and `Branches` lift this to cursors. Reservations remain independent of these histories: a
+skipped delivery writes no ports (`skipped`), while a taken multi-port delivery records every placed
+patch (`taken`, `preparation`). The incoming active map and all producer origins are fixed. `leaf`,
+`sequence` and `control` construct the histories from accepted leaf, sequence and control lowering.
 -/
 
 namespace FormalRV.Compile.ScopedPortHistory
@@ -62,7 +62,7 @@ theorem taken (inside : Delta env offset above family before.position.bindings.p
     obtain ⟨original, originalMember, rfl⟩ := List.mem_map.mp member
     rw [ScopedGuardReturn.port_move]
     exact GuardExports.port_represents (valid original originalMember)
-  · simpa only [writes, List.flatMap_map, Function.comp_def] using! ledger
+  · simpa only [writes, List.flatMap_map, Function.comp_def] using ledger
 
 theorem skipped (env : Environment) (offset : IdxExpr) (above : Nat) (family : String)
     (before after : State) (input : PortHistory.Map) :

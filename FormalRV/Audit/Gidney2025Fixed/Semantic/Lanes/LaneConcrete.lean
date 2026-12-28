@@ -19,10 +19,7 @@ lanes' layout. From it every lane's rest valuation meets Gidney2025's one-prime 
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
@@ -186,7 +183,7 @@ theorem vr_num (k t : Nat) (hk : k < u "K") (ht : t < u "P" / u "K") :
     LaneSys.vr_pp, LaneSys.vr_i, LaneSys.vr_cb, LaneSys.vr_recBase, LaneSys.vr_recTop,
     LaneSys.pW_vr, LaneSys.rs_vr, LaneSys.rb_vr]) <;>
   (try simp (disch := decide) only [LaneSys.vr_ne]) <;>
-  (try simp only [lanes, rest]) <;>
+  (simp only [lanes, rest]) <;>
   first
     | exact hu.W3a2 | exact hu.w3cl | exact hu.w3D | exact hu.W1pos | exact hu.w1two
     | exact hu.mW1 | exact hu.W1m | exact hu.off1 | exact hu.w4two | exact hu.f1
@@ -293,7 +290,7 @@ theorem trip_geo (t : Nat) (ht : t < u "P" / u "K") : LaneGeo ((trips u).trip (r
     first
       | omega
       | exact Nat.succ_le_of_lt Nat.lt_two_pow_self
-      | exact HoareLoop1Coherent.stride_eq _ (by simpa using! hu.D2)
+      | exact HoareLoop1Coherent.stride_eq _ (by simpa using hu.D2)
   · -- the owner map
     exact LaneSys.withOwn_some (tripPre u t) (fun k k' q hk hk' hr hr' ↦
       trip_disj hu t ht k k' q hk hk' hr hr') q k
@@ -369,7 +366,7 @@ theorem tail_geo : LaneGeo (trips u).tail := by
     first
       | omega
       | exact Nat.succ_le_of_lt Nat.lt_two_pow_self
-      | exact HoareLoop1Coherent.stride_eq _ (by simpa using! hu.D2)
+      | exact HoareLoop1Coherent.stride_eq _ (by simpa using hu.D2)
   · exact LaneSys.withOwn_some (tailPre u) (fun k k' q hk hk' hr hr' ↦
       tail_disj hu k k' q hk hk' hr hr') q k
   · have hk : k < u "K" := hk
@@ -400,8 +397,8 @@ theorem reg_off (L : LaneSys) (hv : L.v = u) (hdl : L.dl = (lanes u).dl) (had : 
   omega
 
 /-- a lane system on the shared registers whose record bands start past `top`: its buffer facts -/
-theorem buf_of (Lpre : LaneSys) (hv : Lpre.v = u) (hK : Lpre.K = u "K") (hdl : Lpre.dl = (lanes u).dl)
-    (had : Lpre.ad = (lanes u).ad) (hpp : Lpre.pp = (lanes u).pp)
+theorem buf_of (Lpre : LaneSys) (hv : Lpre.v = u) (hK : Lpre.K = u "K")
+    (hdl : Lpre.dl = (lanes u).dl) (had : Lpre.ad = (lanes u).ad) (hpp : Lpre.pp = (lanes u).pp)
     (hrc : ∀ k < u "K", u "top" ≤ Lpre.rc k)
     (hdisj : ∀ k k' q, k < Lpre.K → k' < Lpre.K → Lpre.Reg k q → Lpre.Reg k' q → k = k') :
     BufGeo Lpre.withOwn (u "bufBase") (u "top") := by
@@ -444,18 +441,18 @@ theorem trip_rest (t : Nat) (ht : t < u "P" / u "K") :
   have hdisj := fun k k' q hk hk' hr hr' ↦ trip_disj hu t ht k k' q hk hk' hr hr'
   rw [trip_eq]
   refine ⟨fun k hk ↦ vr_num hu k t hk ht, fun k hk ↦ ?_, fun k hk ↦ ?_, fun k hk ↦ ?_, ?_,
-    fun k' k hkk hk ↦ ?_, (show 0 < u "P" / u "K" by omega), fun q k' ho ↦ ?_, fun k hk q h1 h2 ↦ ?_, fun q h1 h2 ↦ ?_,
-    ?_, ?_, ?_, ?_, ?_⟩
+    fun k' k hkk hk ↦ ?_, (show 0 < u "P" / u "K" by omega), fun q k' ho ↦ ?_, fun k hk q h1 h2 ↦
+    ?_, fun q h1 h2 ↦ ?_, ?_, ?_, ?_, ?_, ?_⟩
   · have hk : k < u "K" := hk
     have hds := slot_succ_le k hk (u "dlogStride")
     simp only [LaneSys.withOwn_v, LaneSys.withOwn_dl, tripPre, lanes]; omega
   · have hk : k < u "K" := hk
-    simp only [LaneSys.withOwn_v, LaneSys.withOwn_K, tripPre, lanes, rest]; omega
-  · simp only [LaneSys.withOwn_v, LaneSys.withOwn_K, tripPre, lanes, rest]; omega
-  · simp only [LaneSys.withOwn_v, LaneSys.withOwn_K, tripPre, lanes, rest]; exact ⟨hrb, hu.rb3_top⟩
+    simp only [LaneSys.withOwn_v, tripPre, lanes, rest]; omega
+  · simp only [LaneSys.withOwn_v, tripPre, lanes, rest]; omega
+  · simp only [LaneSys.withOwn_v, tripPre, lanes, rest]; exact ⟨hrb, hu.rb3_top⟩
   · have := Nat.mul_le_mul_right (pW u) (show t * u "K" + k' + 1 ≤ t * u "K" + k by omega)
     rw [Nat.succ_mul] at this
-    simp only [LaneSys.withOwn_v, LaneSys.withOwn_K, tripPre, lanes, rest]; omega
+    simp only [LaneSys.withOwn_v, tripPre, lanes, rest]; omega
   · obtain ⟨hk', hr⟩ := (LaneSys.withOwn_some (tripPre u t) hdisj q k').mp ho
     have hk'' : k' < u "K" := hk'
     have hrs := slot_succ_le k' hk'' (u "restStride")

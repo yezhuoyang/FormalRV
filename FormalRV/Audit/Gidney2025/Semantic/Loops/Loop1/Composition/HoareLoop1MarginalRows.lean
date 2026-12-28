@@ -9,14 +9,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Tail
 
 This module sets up the chain of first-loop windows over the callee rows they consume: the section
 `Chain` takes, for every window `j < W1`, the parsed copy rows (`gCxCascReq`), product rows
-(`g25PowerProductReq`), release rows (`HoarePowerProductRelease.releaseReq`) and readout source rows as
-hypotheses. It states no theorem over them. The adder still uses its coherent implementation channel;
-its source handoff remains open.
+(`g25PowerProductReq`), release rows (`HoarePowerProductRelease.releaseReq`) and readout source rows
+as hypotheses. It states no theorem over them. The adder still uses its coherent implementation
+channel; its source handoff remains open.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.Loop1MarginalRows
 

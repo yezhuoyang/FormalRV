@@ -6,15 +6,13 @@ import FormalRV.Arithmetic.GateShift
 
 This module places the existing preparation source contracts using the maintained gate-shift law and
 cell-support rules; no preparation arithmetic is reproved here. `gate_contract_at` transports a gate
-contract through its classical shift law, `source_cells` consumes the actual source Block at its local
-coordinates and places its input and output assertions, including the conditional preparation's control
-flag, and `frame` shows that the placed preparation changes only its placed read rail, so later physical
-records and the conditional flag survive preparation and unpreparation.
+contract through its classical shift law, `source_cells` consumes the actual source Block at its
+local coordinates and places its input and output assertions, including the conditional
+preparation's control flag, and `frame` shows that the placed preparation changes only its placed
+read rail, so later physical records and the conditional flag survive preparation and unpreparation.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 800000
 
 namespace FormalRV.Audit.Gidney2025.HoarePrepPlacement
 
@@ -59,7 +57,7 @@ theorem gate_contract_at (dim off inner : Nat) (g : Gate) (L M : List (Nat × Bo
   obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hp
   change Gate.applyNat (shiftGate off g) f (off+q.1) = q.2
   rw [Nat.add_comm off q.1, applyNat_shiftGate_at]
-  simpa only [down, Nat.add_comm] using! hm q hq
+  simpa only [down, Nat.add_comm] using hm q hq
 
 theorem prep_wellTyped (masked : Bool) (dim W d flag : Nat)
     (hdim : 0 < dim) (hW : 3*W ≤ dim)
@@ -88,7 +86,7 @@ theorem source_cells (masked : Bool) (dim off W d flag s x : Nat) (c : Ctx)
     · cases masked with
       | false => simp [flags] at hp
       | true =>
-        have he : p = (flag,s.testBit 0) := by simpa [flags] using! hp
+        have he : p = (flag,s.testBit 0) := by simpa [flags] using hp
         subst p; exact (hf rfl).1
     · exact readCells_fit _ _ _ hw p hp
   exact gate_contract_at dim off (dim-off) _ _ _

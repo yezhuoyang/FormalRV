@@ -22,7 +22,6 @@ prepared-row judgment implies a universal local assertion contract.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareIQFTRead
 

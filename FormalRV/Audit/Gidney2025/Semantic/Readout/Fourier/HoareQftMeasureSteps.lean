@@ -3,16 +3,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureState
 /-!
 # State families and channels of the `gQftMeasure` readout
 
-This module keeps the label algebra of the `gQftMeasure` readout: the state family (`S`, `amp`, `state`,
-`preState`, `midState`), channels on a label family (`FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map`, `kick_superOf`), the kickback cells and
-the label reads the trip needs (`kickAct_kickR`, `kick_avoids_rec`), the gradient reindexing (`reindex`),
-the stage's Hadamard combination (`H_pair`, `H_vec`), and the record lists (`partialRecs`, `allRecs`). It
-does not prove the caller composition through callee bodies or callee-body locality; that composition is to
-be rebuilt through the parsed pre/postconditions.
+This module keeps the label algebra of the `gQftMeasure` readout: the state family (`S`, `amp`,
+`state`, `preState`, `midState`), channels on a label family
+(`FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map`, `kick_superOf`), the kickback cells and
+the label reads the trip needs (`kickAct_kickR`, `kick_avoids_rec`), the gradient reindexing
+(`reindex`), the stage's Hadamard combination (`H_pair`, `H_vec`), and the record lists
+(`partialRecs`, `allRecs`). It does not prove the caller composition through callee bodies or
+callee-body locality; that composition is to be rebuilt through the parsed pre/postconditions.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareQftMeasureSteps
 
@@ -68,7 +68,8 @@ theorem cif_superOf {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F
     (hF : ∀ x ∈ S, F x n = b) :
     c_eval (Com.meas n T Com.cskip) (superOf dim S α F) =
       superOf dim S α (fun x ↦ if b then π (F x) else F x) := by
-  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map dim S α F _ (fun f ↦ if b then π f else f) (fun x hx y hy ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map dim S α F _
+    (fun f ↦ if b then π f else f) (fun x hx y hy ↦ ?_)
   rw [cif_pair_channel dim n hn T π (fun _ _ ↦ 1) (fun f g ↦ by rw [hT, one_smul])]
   cases b <;> simp [cifKappa, cifSem, hF x hx, hF y hy]
 
@@ -78,7 +79,8 @@ theorem writeCell_superOf {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → �
     (hFq : ∀ x ∈ S, F x q = b) (hFr : ∀ x ∈ S, F x r = false) :
     c_eval (writeCell dim q r) (superOf dim S α F) =
       superOf dim S α (fun x ↦ update (F x) r b) := by
-  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map dim S α F _ (fun f ↦ update f r b) (fun x hx y hy ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map dim S α F _ (fun f ↦ update f r b)
+    (fun x hx y hy ↦ ?_)
   rw [writeCell_pair_clean dim q r hq hr _ _ (hFr x hx) (hFr y hy), hFq x hx, hFq y hy,
     ite_eq_left rfl, one_smul]
 
@@ -130,7 +132,7 @@ theorem kickFold_superOf (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w)
       ih (by omega)]
     rw [kickCell_superOf Q G u n hu (by omega) S α _ (Q.r.testBit (u - 1 - n)) (fun x hx ↦ ?_)]
     · refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
-      simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      simp only [List.foldl_append, List.foldl_cons, List.foldl_nil]
     · have := kickTrips_le Q u
       have := G.grad_sep; have := G.base_cb
       rw [kickFold_rest Q u (F x) n (kickR Q u n) (fun m hm ↦ by unfold kickR kickT; omega)]
@@ -379,7 +381,8 @@ theorem mem_partialRecs (Q : Inst) (n q : Nat) :
 theorem partialRecs_length (Q : Inst) (n : Nat) : (partialRecs Q n).length = n * (Q.g - 1) := by
   induction n with
   | zero => simp [partialRecs]
-  | succ n ih => rw [partialRecs_succ, List.length_append, ih, FormalRV.Audit.Gidney2025.HoareAddNoCarryCoherent.recs_length]; ring
+  | succ n ih => rw [partialRecs_succ, List.length_append, ih,
+    FormalRV.Audit.Gidney2025.HoareAddNoCarryCoherent.recs_length]; ring
 
 theorem allRecs_length (Q : Inst) : (allRecs Q).length = (Q.w - 1) * (Q.g - 1) :=
   partialRecs_length Q _

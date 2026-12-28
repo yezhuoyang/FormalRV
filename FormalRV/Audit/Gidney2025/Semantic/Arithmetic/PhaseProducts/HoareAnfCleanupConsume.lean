@@ -6,13 +6,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4Release
 # Corrected ANF lookup cleanup: context values and readout records
 
 This module defines the context `values` of the corrected ANF lookup cleanup and its readout records
-`readRecords`. The cleanup's consumption of the product-release source row is not proved in this module; the
-generic readout row's outcome obligation remains separately explicit.
+`readRecords`. The cleanup's consumption of the product-release source row is not proved in this
+module; the generic readout row's outcome obligation remains separately explicit.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareAnfCleanupConsume
 

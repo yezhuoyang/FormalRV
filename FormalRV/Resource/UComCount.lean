@@ -4,10 +4,10 @@ import FormalRV.Core.QuantumGate
 # Resource counters for the `BaseUCom` unitary IR
 
 This module defines independent counters for the unitary `BaseUCom` IR as walks over the syntax that
-never inspect rotation angles: `oneQCountU`, `cnotCountU`, `gateCountU` and the width `widthU`, plus the
-finer counters `hCountU`, `xCountU`, `idCountU` and `sCountU`. It proves their laws over `seq`, the split
-`gateCountU_eq_oneQ_add_cnot`, and the counts of the named gates used by QFT and QPE (`oneQCountU_H`,
-`cnotCountU_SWAP`). Per-gadget count theorems live with their gadgets.
+never inspect rotation angles: `oneQCountU`, `cnotCountU`, `gateCountU` and the width `widthU`, plus
+the finer counters `hCountU`, `xCountU`, `idCountU` and `sCountU`. It proves their laws over `seq`,
+the split `gateCountU_eq_oneQ_add_cnot`, and the counts of the named gates used by QFT and QPE
+(`oneQCountU_H`, `cnotCountU_SWAP`). Per-gadget count theorems live with their gadgets.
 -/
 
 namespace FormalRV.Resource

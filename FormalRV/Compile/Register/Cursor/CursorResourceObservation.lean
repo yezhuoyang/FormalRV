@@ -9,9 +9,9 @@ import FormalRV.Compile.Register.Signed.SignedResourcePortChart
 /-!
 # Observation before preparation in the source/resource chart
 
-This module defines the quantum observation before preparation in the actual common source/resource chart
-(`before`, `quantum_before`), and the chart after preparation (`after`, `after_observation`). Every fresh
-resource logical slot and every other spectator is traced out.
+This module defines the quantum observation before preparation in the actual common source/resource
+chart (`before`, `quantum_before`), and the chart after preparation (`after`, `after_observation`).
+Every fresh resource logical slot and every other spectator is traced out.
 -/
 
 namespace FormalRV.Compile.CursorResourceObservation

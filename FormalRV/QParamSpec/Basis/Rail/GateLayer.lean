@@ -307,7 +307,8 @@ So the two trees are unequal as terms and equal as actions — which is all §4'
 for.  Do not look for a `Gate`-level equality; there is none, and chasing one is the trap. -/
 
 /-- a head-first chain also peels its last cell — semantically.  The induction must
-    generalise both the cell family and the state: the recursive call is at `gt ∘ succ`, not `gt`. -/
+    generalise both the cell family and the state: the recursive call is at `gt ∘ succ`, not
+    `gt`. -/
 theorem applyNat_headGate_succ (gt : Nat → Gate) :
     ∀ (n : Nat) (f : BasisFn),
       Gate.applyNat (headGate gt (n+1)) f
@@ -529,8 +530,9 @@ theorem ascGate_wellTyped {dim : Nat} (gt : Nat → Gate) (h0 : 0 < dim) :
 Why this is needed.  `downGate` accumulates into a seed (`downGate gt (seq seed (gt n)) n`),
 but the legacy descending chains recurse on the suffix index instead —
 `cuccaro_maj_chain_inv (n+1) q = seq (cuccaro_maj_chain_inv n (q+2)) (MAJ_inv q …)`
-(`cuccaro_maj_chain_inv` in `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean`).  The two are the same tree and the induction cannot see it: the
-legacy's hypothesis is about a shifted cell map, the fold's is about a bigger seed.
+(`cuccaro_maj_chain_inv` in `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean`).  The two are the
+same tree and the induction cannot see it: the legacy's hypothesis is about a shifted cell map, the
+fold's is about a bigger seed.
 
 This lemma is the join: it re-expresses one `downGate` step as *the shifted map, then cell 0*,
 which is exactly the legacy's shape.  Proved by induction on `n` generalising the seed — with the
@@ -641,9 +643,9 @@ theorem specTriple_of_gate_transplant
 
 The prior design's theorems are stated at one encoding (`cuccaro_input_F q_start false a b`),
 which is `false` on every wire outside the block.  A composite gadget's `assumes` is not: `condAdd`
-carries a `flag` qubit that the block never touches but the state must remember.  `applyNat_congr_lt`
-(`Adder/Gidney.lean`) needs agreement on all of `[0, dim)`, so it cannot bridge that gap — the two
-states differ exactly at `flag`.
+carries a `flag` qubit that the block never touches but the state must remember.
+`applyNat_congr_lt` (`Adder/Gidney.lean`) needs agreement on all of `[0, dim)`, so it cannot bridge
+that gap — the two states differ exactly at `flag`.
 
 What closes it is interval locality: a gate all of whose indices lie in `[lo, hi)` (a) leaves every
 wire outside that window alone, and (b) computes the same thing inside it from any two states that
@@ -754,11 +756,12 @@ measuring block
     corpus's `mzDescending` take — fixes one bit for the whole band, which is exactly right for
     `ensures {{ |0⟩_band }}` and useless for `|u⟩_band` at a symbolic `u`.
 
-Sibling, and why this is not a second copy of it: `FormalRV.Examples.MeasAdder.specTriple_of_basis_support`
-takes an arbitrary `post` but asks for the whole band product `Writer.proj … * σ = σ` already
-assembled.  A lane that measures produces its facts one wire at a time, so it would still owe the
-`foldl` that turns the per-cell facts into that product.  This driver takes the per-cell form and
-does the assembly once, in `satisfiesWriter_ketE_of_support`.
+Sibling, and why this is not a second copy of it:
+`FormalRV.Examples.MeasAdder.specTriple_of_basis_support` takes an arbitrary `post` but asks for the
+whole band product `Writer.proj … * σ = σ` already assembled.  A lane that measures produces its
+facts one wire at a time, so it would still owe the `foldl` that turns the per-cell facts into that
+product.  This driver takes the per-cell form and does the assembly once, in
+`satisfiesWriter_ketE_of_support`.
 
 No purity hypothesis is needed: `outer_conjTranspose` is about any `v * vᴴ`, so `pre` may be any
 writer whatsoever — only `post` has to be a `ketE`. -/

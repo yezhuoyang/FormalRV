@@ -9,8 +9,6 @@ once every record is forgotten the state is the lane output family (`approx_runL
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
@@ -71,7 +69,8 @@ theorem approx_runL :
         (c_eval ((Concrete.trips u).primesCmd (Concrete.rest u) TB (u "bufBase") aenv tb)
           (c_eval (hBandComW (u "dim") (wire (u "accBase")) (u "maskBits"))
             (superOf (u "dim") (A0 u) (tamp c u) (fun x ↦ labAL u x.1 x.2 0 0))))) =
-      forgetRest (u "dim") (tR (tv u) ++ ((Concrete.trips u).Bin (Concrete.rest u) (u "P" / u "K") ++
+      forgetRest (u "dim") (tR (tv u) ++
+      ((Concrete.trips u).Bin (Concrete.rest u) (u "P" / u "K") ++
           (Concrete.trips u).tail.lrecs (u "W1") 0))
         (superOf (u "dim") (PT u) (aoutAmp c u)
           (fun t ↦ labAL u t.1 t.2.1 0 ((t.2.2 + pre TB u (u "P") t.2.1) % u "trunc"))) := by
@@ -82,7 +81,8 @@ theorem approx_runL :
   have hvt := ct_values c u hu
   have hlay := TailFramed.layout_of_row _ (ct c u) (tv u) hvt htr
   have htab : TailFramed.TableLaw TB (tv u) (arrAt aenv "Tanf") := fun j addr hj ha ↦
-    HoareTailRow.tail_table _ (ct c u) (tv u) hvt (TailFramed.req_old _ _ htr) _ ht TB hT j addr hj ha
+    HoareTailRow.tail_table _ (ct c u) (tv u) hvt (TailFramed.req_old _ _ htr) _ ht TB hT j
+      addr hj ha
   have := LF.exp_dlog; have := LF.dlog_acc; have := LF.dstride; have := LF.acc_buf
   have := LF.buf_res; have := LF.res_help; have := LF.top_cb; have := LF.blocks_top
   have := LF.help_addr; have := LF.addr_pp1; have := LF.pp_blk1; have := LF.cb_rec
@@ -94,12 +94,13 @@ theorem approx_runL :
   have hrb : u "recBase" ≤ Concrete.rb3 u := by unfold Concrete.rb3; omega
   have heq (z y d e : Nat) (hz : z < 2 ^ u "dim") := labAL_eq u (by omega) LF.exp_dlog
     (by omega) (by omega) (by omega) (by omega) (by omega) z y d e hz
-  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ (fun x ↦ labA u (zc u x.1) x.2 0 0)
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _
+    (fun x ↦ labA u (zc u x.1) x.2 0 0)
     (fun x hx ↦ heq _ _ _ _ ((mem_A0 u x).mp hx).1), scatter_stepL c u hu L]
   have I0 := HoareLoop3Coherent.brInv_input (dim := u "dim") (PT u) (aoutAmp c u)
     (fun t ↦ labA u (zc u t.1) t.2.1 0 t.2.2)
-  have I0' := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I0 (fun _ h ↦ absurd h List.not_mem_nil)
-    (fun _ _ _ _ ↦ rfl)
+  have I0' := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I0
+    (fun _ h ↦ absurd h List.not_mem_nil) (fun _ _ _ _ ↦ rfl)
     (lab' := fun _ t ↦ ((Concrete.trips u).trip (Concrete.rest u) 0).mlab (arrAt aenv "Tanf")
       ((Concrete.lanes u).spE (zA u t.1) t.2.2) (fun _ ↦ 0) t.2.1 (fun _ ↦ 0) none)
     (fun _ _ x hx q hq ↦ by
@@ -129,8 +130,8 @@ theorem approx_runL :
       rw [Nat.mul_comm]; exact Nat.div_add_mod i _
     rw [hdm] at this
     omega
-  have I1' := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 (fun _ h ↦ absurd h List.not_mem_nil)
-    (fun _ _ _ _ ↦ rfl)
+  have I1' := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1
+    (fun _ h ↦ absurd h List.not_mem_nil) (fun _ _ _ _ ↦ rfl)
     (lab' := fun _ t ↦ labA u (zc u t.1) t.2.1 (dAf TB (vk u (u "P")) t.2.1)
       ((t.2.2 + pre TB u (u "P") t.2.1) % u "trunc"))
     (fun _ _ x hx q hq ↦ by
@@ -163,8 +164,8 @@ theorem approx_runL :
         exact Finset.mem_range.mpr hy
       · rw [wordsT_labA u _ _ _ _ hy]
         exact t_in_labA TB u L _ (zc u x.1) x.2.1 _ q hq)
-  have I2' := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 (fun _ h ↦ absurd h List.not_mem_nil)
-    (fun _ _ _ _ ↦ rfl)
+  have I2' := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2
+    (fun _ h ↦ absurd h List.not_mem_nil) (fun _ _ _ _ ↦ rfl)
     (lab' := fun _ t ↦ labA u (zc u t.1) t.2.1 0 ((t.2.2 + pre TB u (u "P") t.2.1) % u "trunc"))
     (fun _ _ x hx q hq ↦ by
       obtain ⟨-, hy, -⟩ := (mem_PT u x).mp hx

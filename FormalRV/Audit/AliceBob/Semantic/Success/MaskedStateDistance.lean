@@ -22,8 +22,6 @@ it off clause 64 (`ab_crtUnits`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Success
 

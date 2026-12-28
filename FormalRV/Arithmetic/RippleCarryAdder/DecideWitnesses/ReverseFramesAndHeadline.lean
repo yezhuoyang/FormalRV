@@ -4,13 +4,14 @@ import FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.ReverseStepScaffold
 # Reverse-cascade frame conditions and the low sum bits of the Gidney adder
 
 This module proves the frame conditions of the per-step and whole reverse cascades, for example
-`gidney_full_reverse_preserves_target_0` and `gidney_propagation_reverse_preserves_target_above`, and
-`gidney_full_reverse_eq_first_rev_low`, which reduces the full reverse cascade on low positions to the
-first-bit reverse. From these it proves the headline cases `gidney_classical_action_with_reverse_target_0`
-and `gidney_classical_action_with_reverse_target_1`: after forward, final-CX and reverse, target bits 0
-and 1 equal `adder_sum_bit_classical a b`. It ends with
-`gidney_propagation_reverse_at_target_eq_interior_reverse`, which reduces the propagation reverse at
-`target_idx j` to the single interior reverse step `j - 1`. It builds on `ReverseStepScaffold`.
+`gidney_full_reverse_preserves_target_0` and `gidney_propagation_reverse_preserves_target_above`,
+and `gidney_full_reverse_eq_first_rev_low`, which reduces the full reverse cascade on low positions
+to the first-bit reverse. From these it proves the headline cases
+`gidney_classical_action_with_reverse_target_0` and `gidney_classical_action_with_reverse_target_1`:
+after forward, final-CX and reverse, target bits 0 and 1 equal `adder_sum_bit_classical a b`. It
+ends with `gidney_propagation_reverse_at_target_eq_interior_reverse`, which reduces the propagation
+reverse at `target_idx j` to the single interior reverse step `j - 1`. It builds on
+`ReverseStepScaffold`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -509,6 +510,6 @@ theorem gidney_propagation_reverse_at_target_eq_interior_reverse
                 (by unfold carry_idx; omega)
                 (by unfold carry_idx read_idx; omega)
                 (by unfold carry_idx target_idx; omega))
-            simpa [hjeq] using! key
+            simpa [hjeq] using key
 
 end FormalRV.Arithmetic

@@ -3,17 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohRow
 /-!
 # Generic family tools for the coherent `gOnePrime` row
 
-This module provides generic tools for the coherent `gOnePrime` row. A callee row whose `assumes` and
-`ensures` are finite families `Σ p ∈ S . α(enc p) · |L p⟩` over one index set (`famCol`), with a fixed
-forgotten band, moves every pair of members to the pair of output members (`family_pair`), polarized over
-its amplitude table alone. The branches of the third-loop records merge with a per-branch weight
-(`merge_records_signed`).
+This module provides generic tools for the coherent `gOnePrime` row. A callee row whose `assumes`
+and `ensures` are finite families `Σ p ∈ S . α(enc p) · |L p⟩` over one index set (`famCol`), with a
+fixed forgotten band, moves every pair of members to the pair of output members (`family_pair`),
+polarized over its amplitude table alone. The branches of the third-loop records merge with a
+per-branch weight (`merge_records_signed`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareOnePrimeCoherent
 

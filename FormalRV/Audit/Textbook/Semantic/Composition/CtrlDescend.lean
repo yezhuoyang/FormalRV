@@ -6,27 +6,28 @@ import FormalRV.Descent.CoherentPPM
 # Removing the last control qubit of the `shor` program for the PPM emitter
 
 `Circ.toQParamPPMAST` refuses exactly one node of `Shor.prog`: the controlled call
-`for 0 ≤ j < m: ctrl j: @ shift(m): modMulMCP(bits, N, …) @ id()`. Every other node already descends: the
-gadget calls as calls, the `@ shift(m)` window as a window, the loop as a loop, and `qftInv`'s
-`ctrl base+s: Rz(base+i, i-s)` natively. This module removes that one control with `Circ.elimCtrlG`, using
-the slot table `shSlots` and ancilla `shAnc`, and checks by `#guard` that the emitter accepts the result
-`shProgCtrlFree` with the gadget calls and the loop still there. `shGadgetsCtl` closes the gadget
-environment `shGadgetsV` under twinning (`ctlClose`), and the guards check that every gadget the result
-calls is defined. `Parse` builds on these definitions.
+`for 0 ≤ j < m: ctrl j: @ shift(m): modMulMCP(bits, N, …) @ id()`. Every other node already
+descends: the gadget calls as calls, the `@ shift(m)` window as a window, the loop as a loop, and
+`qftInv`'s `ctrl base+s: Rz(base+i, i-s)` natively. This module removes that one control with
+`Circ.elimCtrlG`, using the slot table `shSlots` and ancilla `shAnc`, and checks by `#guard` that
+the emitter accepts the result `shProgCtrlFree` with the gadget calls and the loop still there.
+`shGadgetsCtl` closes the gadget environment `shGadgetsV` under twinning (`ctlClose`), and the
+guards check that every gadget the result calls is defined. `Parse` builds on these definitions.
 
 ## Guards
 
-- Anti-vacuity: inlining every gadget and unrolling every loop would also make the emitter accept the
-  program, so `shProgCtrlFree.hasCall = true` and `ctrlPPMReady` separate the two.
-- `Circ.toQParamPPMAST` has no gadget environment in its signature and compiles a `.call` by name, so it
-  accepts a dangling call to `!ctl!modMulMCP`; §2b's closure guards supply the missing obligation that
-  every called gadget is defined, and check that the closure adds the twin the program names.
+- Anti-vacuity: inlining every gadget and unrolling every loop would also make the emitter accept
+  the program, so `shProgCtrlFree.hasCall = true` and `ctrlPPMReady` separate the two.
+- `Circ.toQParamPPMAST` has no gadget environment in its signature and compiles a `.call` by name,
+  so it accepts a dangling call to `!ctl!modMulMCP`; §2b's closure guards supply the missing
+  obligation that every called gadget is defined, and check that the closure adds the twin the
+  program names.
 - §3: the source really is refused, and for a control.
 - §4: a controlled Hadamard (`CtrlGadget.ctrlH`) reaches the emitter as a controlled phase and costs
   exactly two `T`; what survives is a controlled `Rz`, which the emitter compiles natively.
 
-`shGadgetsV` is a second `prog_env` on `Shor.prog`, so this control does not depend on the semantic proof
-in `Proof`. These checks are `#guard`s, not theorems.
+`shGadgetsV` is a second `prog_env` on `Shor.prog`, so this control does not depend on the semantic
+proof in `Proof`. These checks are `#guard`s, not theorems.
 -/
 
 namespace FormalRV.Audit.Vanilla.CtrlDescend
@@ -86,7 +87,8 @@ pass-through and never looks the callee up.  So `elimCtrlG` rewriting the contro
 `!ctl!modMulMCP` satisfies it whether or not that twin exists.
 
 The obligation this section adds is that every gadget the result calls is defined; `ctlClose`
-supplies the definitions, and the guards below check that the closure builds and covers every call. -/
+supplies the definitions, and the guards below check that the closure builds and covers every
+call. -/
 
 /-! `Shor`'s gadget environment.  A second `prog_env` on the same file, deliberately:
 `Proof.lean` binds one at `:77`, but importing 8 000 lines of semantic proof to reach a name would
@@ -103,7 +105,8 @@ def shGadgetsCtl : GadgetEnv := (ctlClose shSlots shGadgetsV 64 ["modMulMCP"]).g
 -- **And every gadget the result calls is defined.**  This is the guard whose absence let
 --   §2 be green over a program that called something nobody had built.
 #guard ((calledNames shProgCtrlFree).filter
-          (fun n => (GadgetEnv.find shGadgetsCtl n).isNone && (GadgetEnv.find shGadgetsV n).isNone)) = []
+          (fun n => (GadgetEnv.find shGadgetsCtl n).isNone &&
+          (GadgetEnv.find shGadgetsV n).isNone)) = []
 
 -- Anti-vacuity: the closure really did add something — it is strictly larger than the source
 --   environment, and it contains the twin the program names.

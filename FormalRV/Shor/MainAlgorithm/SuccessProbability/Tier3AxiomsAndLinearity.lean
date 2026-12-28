@@ -103,7 +103,7 @@ theorem Order_modinv_correct (a N r : Nat) (h_ord : Order a r N) (h_lt : a < N) 
       _ ≡ 1 [ZMOD (N : Int)] := h_bezout_int
   have h_target_nat : a * modinv a N ≡ 1 [MOD N] := by
     have h1 : ((a * modinv a N : Nat) : Int) ≡ ((1 : Nat) : Int) [ZMOD ((N : Nat) : Int)] := by
-      simpa using! h_target_int
+      simpa using h_target_int
     exact (Int.natCast_modEq_iff).mp h1
   have h_1_mod : 1 % N = 1 := Nat.mod_eq_of_lt h_N_ge_2
   rw [Nat.ModEq] at h_target_nat

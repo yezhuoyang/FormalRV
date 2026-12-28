@@ -6,18 +6,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Look
 # Address copy cells of the first loop
 
 This module shows that the clipped copy calls establish and clear the actual lookup address while
-preserving the whole exponent and any caller cells outside their two bands. `window_lt` fits the full
-window into the clipped copy width, by the zero padding beyond the exponent; `parsed_cells` consumes the
-source row for both parsed copy calls with their caller-derived guards; `toggle_registers` shows that a
-clipped cascade toggles the complete padded address and keeps the exponent; and `parsed_registers` that
-the first and last calls prepare and erase the full lookup address. No copy-input or copy-output handoff
-is assumed. The strided word cells `wordCells` and the stride-3 data band `dataBand` are shared with the
-third and fourth loops.
+preserving the whole exponent and any caller cells outside their two bands. `window_lt` fits the
+full window into the clipped copy width, by the zero padding beyond the exponent; `parsed_cells`
+consumes the source row for both parsed copy calls with their caller-derived guards;
+`toggle_registers` shows that a clipped cascade toggles the complete padded address and keeps the
+exponent; and `parsed_registers` that the first and last calls prepare and erase the full lookup
+address. No copy-input or copy-output handoff is assumed. The strided word cells `wordCells` and the
+stride-3 data band `dataBand` are shared with the third and fourth loops.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 12000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1CopyCells
 
@@ -84,7 +82,7 @@ theorem window_lt (v : String → Nat) (j y : Nat) (hy : y < 2 ^ v "m") :
     window v j y < 2 ^ width v j := by
   have hw : window v j y < 2 ^ v "w1" := Nat.mod_lt _ (Nat.two_pow_pos _)
   by_cases hn : v "w1" ≤ v "m" - j * v "w1"
-  · simpa only [width, Nat.min_eq_left hn] using! hw
+  · simpa only [width, Nat.min_eq_left hn] using hw
   · have he : window v j y % 2 ^ (v "m" - j * v "w1") = window v j y := by
       apply Nat.eq_of_testBit_eq
       intro k

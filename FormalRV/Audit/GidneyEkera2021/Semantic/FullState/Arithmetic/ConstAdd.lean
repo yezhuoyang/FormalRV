@@ -5,17 +5,16 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.ConstAdd
 # Full-state rows of `addConstInto` and `ctrlAddConst`
 
 This module parses the `addConstInto` and `ctrlAddConst` gadgets of `GE2021.prog` and proves their
-full-state rows from their callees' rows only. Both gadgets prepare a constant, add it and unprepare it;
-each callee enters through its parsed call theorem and its row's action, and the composite is register
-arithmetic on the spec words (`prep_add_unprep`, using `const_add_word`). The exported results are
-`aci_parsedCall`, `aci_rowAction`, `cac_parsedCall` and `cac_rowAction`.
+full-state rows from their callees' rows only. Both gadgets prepare a constant, add it and unprepare
+it; each callee enters through its parsed call theorem and its row's action, and the composite is
+register arithmetic on the spec words (`prep_add_unprep`, using `const_add_word`). The exported
+results are `aci_parsedCall`, `aci_rowAction`, `cac_parsedCall` and `cac_rowAction`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.ConstAdd`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `addConstInto` and `ctrlAddConst` from their callees' rows only
 
@@ -88,8 +87,8 @@ theorem zeroP_value (F : Nat) (c : Ctx) {z bits add : Nat} (hz : c.lookupVar "z"
     (hb : c.lookupVar "bits" = (bits : ℂ)) (ha : c.lookupVar "addBase" = (add : ℂ)) :
     SExpr.evalF newDefs (F + 1) c zeroP = (setRegN z add (bits + 1) 0 : ℂ) :=
   setReg_value newDefs new_setReg_lookup F c _ _ _ _ z add (bits + 1) 0 (valN_var _ _ _ _ _ hz)
-    (valN_var _ _ _ _ _ ha) (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hb) (evalF_lit_any _ _ _ _))
-    (evalF_lit_any _ _ _ _)
+    (valN_var _ _ _ _ _ ha) (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hb)
+    (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _)
 
 /-! ### The composite, as register arithmetic over the callees' rows -/
 
@@ -227,7 +226,8 @@ theorem cac_geom (F : Nat) (c : Ctx) {dim bits cst ctrl acc add : Nat}
   have vd := valN_var newDefs F c _ _ (hc.get "addBase" add)
   have vm := valN_var newDefs F c _ _ (hc.get "dim" dim)
   have vc := valN_var newDefs F c _ _ (hc.get "ctrlIdx" ctrl)
-  have vtop := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb) (evalF_lit_any newDefs F c 1)
+  have vtop := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb)
+    (evalF_lit_any newDefs F c 1)
   refine ⟨⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vb h1,
       le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vd h2,
       le_of_holds _ _ _ _ _ _ _ vtop vm h3⟩, lt_of_holds _ _ _ _ _ _ _ vc vm h4, ?_, ?_⟩
@@ -269,7 +269,8 @@ theorem cac_req (F : Nat) (c : Ctx) {dim bits cst ctrl acc add : Nat}
   have vd := valN_var newDefs F c _ _ (hc.get "addBase" add)
   have vm := valN_var newDefs F c _ _ (hc.get "dim" dim)
   have vc := valN_var newDefs F c _ _ (hc.get "ctrlIdx" ctrl)
-  have vtop := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb) (evalF_lit_any newDefs F c 1)
+  have vtop := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb)
+    (evalF_lit_any newDefs F c 1)
   refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vb G.L.positive,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vd G.L.sep,
     holds_le _ _ _ _ _ _ _ vtop vm G.L.fits, holds_lt _ _ _ _ _ _ _ vc vm G.hctrl, ?_, ?_⟩

@@ -5,13 +5,12 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.LookupAddWords
 /-!
 # The `requires` and layout of `gLaRwAtLoaded`
 
-This module states the `requires` of the `gLaRwAtLoaded` gadget of `GE2021.prog` over values (`LWGeom`)
-and derives from it the layout the five-row chain uses (`lw_lay`): the lookup-output area right after
-the target's pieces.
+This module states the `requires` of the `gLaRwAtLoaded` gadget of `GE2021.prog` over values
+(`LWGeom`) and derives from it the layout the five-row chain uses (`lw_lay`): the lookup-output area
+right after the target's pieces.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gLaRwAtLoaded`: requires, lowering, parsed call, row action -/
 

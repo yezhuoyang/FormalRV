@@ -7,12 +7,12 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Verification obligation for a Shor implementation on a code
 
-This module defines `VerifiedShorOnCode`, the obligation a Shor implementation must inhabit for a number
-`N`, a CSS code and its logical basis. Its fields are decidable validity facts about the code, the
-logical basis and the target (`ShorTarget`: `N` odd, composite and greater than 1), the
-measurement-success bound `LogicalShorSucceeds` on an oracle family implementing modular multiplication,
-and a concrete physical circuit on the code that realizes it (`OracleRealizedOnCode`).
-`verified_guarantees` extracts these guarantees from an inhabitant.
+This module defines `VerifiedShorOnCode`, the obligation a Shor implementation must inhabit for a
+number `N`, a CSS code and its logical basis. Its fields are decidable validity facts about the
+code, the logical basis and the target (`ShorTarget`: `N` odd, composite and greater than 1), the
+measurement-success bound `LogicalShorSucceeds` on an oracle family implementing modular
+multiplication, and a concrete physical circuit on the code that realizes it
+(`OracleRealizedOnCode`). `verified_guarantees` extracts these guarantees from an inhabitant.
 -/
 
 namespace FormalRV.Verifier

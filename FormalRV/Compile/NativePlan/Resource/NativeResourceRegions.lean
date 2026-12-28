@@ -6,15 +6,15 @@ import FormalRV.Compile.NativePlan.QecPhysicalCapacity
 /-!
 # Finite resource contracts for native regions
 
-This module constructs finite resource contracts for native regions, checking the actual placed syntax. A
-`Region` is an environment-independent region proof with a certified continuation, and `Region.resources`
-shows that every successful decoding respects all four reservations; `empty`, `join`, `seams`, `measured`,
-`prepared`, `rotated`, `framed`, `guarded`, `optional`, `ranged` and `leaf` build regions, and `generate`
-walks the native regions once. The native plan supplies relative cursors and loop pitches. The checker
-accumulates symbolic placement in the four spaces and checks leaf bands after placement, so nested relocation
-does not require a second instruction-tree equivalence proof. Calls are left for graph assembly. `FileRegion`,
-built by `file`, carries the declared register capacities, with `FileRegion.resources` and
-`FileRegion.physical_storage`.
+This module constructs finite resource contracts for native regions, checking the actual placed
+syntax. A `Region` is an environment-independent region proof with a certified continuation, and
+`Region.resources` shows that every successful decoding respects all four reservations; `empty`,
+`join`, `seams`, `measured`, `prepared`, `rotated`, `framed`, `guarded`, `optional`, `ranged` and
+`leaf` build regions, and `generate` walks the native regions once. The native plan supplies
+relative cursors and loop pitches. The checker accumulates symbolic placement in the four spaces and
+checks leaf bands after placement, so nested relocation does not require a second instruction-tree
+equivalence proof. Calls are left for graph assembly. `FileRegion`, built by `file`, carries the
+declared register capacities, with `FileRegion.resources` and `FileRegion.physical_storage`.
 -/
 
 namespace FormalRV.Compile.NativeResourceRegions
@@ -50,7 +50,7 @@ theorem Region.body (c : Region input start stop) (calls : ResourceContract.Call
     (gadgets : List Gadget) (ctx : TargetExecution.Context) :
     Body calls gadgets ctx input (bases ctx.environment ctx.frame start)
       (bases ctx.environment ctx.frame stop) := by
-  simpa only [List.append_nil] using! c.append calls gadgets ctx Body.nil
+  simpa only [List.append_nil] using c.append calls gadgets ctx Body.nil
 
 /-- Every successful decoding of an accepted region respects all four reservations. -/
 theorem Region.resources (c : Region input start stop)
@@ -63,12 +63,12 @@ theorem Region.resources (c : Region input start stop)
 def empty (unchanged : sameResources start stop = true) : Region [] start stop :=
   ⟨fun _ _ ctx {_ _} tail ↦ by
     have equal := same_bases unchanged ctx.environment ctx.frame
-    simpa only [List.nil_append, equal] using! tail⟩
+    simpa only [List.nil_append, equal] using tail⟩
 
 def join (first : Region left start middle) (second : Region right middle finish) :
     Region (left ++ right) start finish :=
   ⟨fun calls gadgets ctx {_ _} tail ↦ by
-    simpa only [List.append_assoc] using! first.append calls gadgets ctx
+    simpa only [List.append_assoc] using first.append calls gadgets ctx
       (second.append calls gadgets ctx tail)⟩
 
 def seams (first : sameResources start initial = true)
@@ -76,8 +76,8 @@ def seams (first : sameResources start initial = true)
     Region input start stop := by
   refine ⟨fun calls gadgets ctx {_ _} tail ↦ ?_⟩
   have result := inside.append calls gadgets ctx
-    (by simpa only [same_bases last ctx.environment ctx.frame] using! tail)
-  simpa only [same_bases first ctx.environment ctx.frame] using! result
+    (by simpa only [same_bases last ctx.environment ctx.frame] using tail)
+  simpa only [same_bases first ctx.environment ctx.frame] using result
 
 variable {code : CodeBlock}
 
@@ -161,7 +161,7 @@ def ranged (v : String) (lo hi : IdxExpr) (body : Prog)
     simp [NativeResourceLoops.cursor, NativePlanLoopWindows.advance]
   rw [List.singleton_append, ← first]
   apply Body.range (NativeResourceLoops.cursor ctx.environment ctx.frame start pitch)
-    (tail := by simpa only [last] using! tail)
+    (tail := by simpa only [last] using tail)
   intro i active
   let env := EnvironmentTransport.bind ctx.environment v (ctx.environment.eval lo + i)
   have child := inside.body calls gadgets { ctx with environment := env }
@@ -201,7 +201,8 @@ def optionalCheck (v : String) (lo hi : IdxExpr) (body : Prog)
 
 /-- Leaf validation reads the emitted bands, including every enclosing loop offset. -/
 noncomputable def leaf (code : CodeBlock) (decls : List (String × String × Nat))
-    (s : Step) (input : List Prog) : Option (Region input s.before.resources s.after.resources) := by
+    (s : Step) (input : List Prog) :
+    Option (Region input s.before.resources s.after.resources) := by
   if actual : s.target.spine = input then
     match parsed : read s.target with
     | some protocol =>

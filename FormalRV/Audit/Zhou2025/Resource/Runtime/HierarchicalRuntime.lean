@@ -45,15 +45,16 @@ theorem qppm_assumptions :
 /-- QEC program: a syndrome round 1 ms, a readout round 0.5 ms, a decode 1 ms, a magic state
 34 ms. No limits. -/
 theorem qec_assumptions :
-    qecServices.tickNs = 500 ∧ qecServices.services.map Service.ticks = [0, 2000, 1000, 2000, 68000] ∧
+    qecServices.tickNs = 500 ∧ qecServices.services.map Service.ticks =
+    [0, 2000, 1000, 2000, 68000] ∧
       qecServices.services.all (·.cap = none) ∧ qecServices.factory = none :=
   ⟨by norm_num [qecServices], rfl, rfl, rfl⟩
 
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the paper
-point, checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Zhou2025.<stage>.json`).
-The PPM stage is walked with `walk marks`: a unit's record marks join its wires as the reference of
-the lagging-wire rule, so its walk recurs; raising a wire only delays, so the bound is still the
-checked upper bound. -/
+point, checked by the checker of record
+(`Resource/Reports/HierarchicalRuntime/Zhou2025.<stage>.json`). The PPM stage is walked with
+`walk marks`: a unit's record marks join its wires as the reference of the lagging-wire rule, so its
+walk recurs; raising a wire only delays, so the bound is still the checked upper bound. -/
 theorem bounds : progBound = 470445788000000 ∧ qppmBound = 580605470433000000 ∧
     qecBound = 35590912855000000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]

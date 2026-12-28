@@ -32,8 +32,6 @@ At this point the exact part of the printed success bound is at least `99/100`
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 40000
-set_option maxHeartbeats 16000000
 set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.CainXu2026.PaperPointRequires
@@ -75,10 +73,11 @@ def recSlots : Nat :=
   ResourceProof.measLaChainN 5 5 2048 606 418 + 2026 + 1003 +
     ResourceProof.regWidthN 2086 2086 2086
 
-/- `dim` is `ctrlWire + 1 + recSlots + 2·2^64 + 1`: above the data region `[0, ctrlWire + 1 + recSlots)`
-the lowered artifact gets a pool of `2^64` sites and then `2^64` record slots (`layout_satisfiable`).
-The parsed `requires` only bounds `dim` from below; with `dim` at the data region's end, the layout
-premises of `Compilation.artifact_meets_spec_e2e` would be contradictory. -/
+/- `dim` is `ctrlWire + 1 + recSlots + 2·2^64 + 1`: above the data region
+`[0, ctrlWire + 1 + recSlots)` the lowered artifact gets a pool of `2^64` sites and then `2^64`
+record slots (`layout_satisfiable`). The parsed `requires` only bounds `dim` from below; with `dim`
+at the data region's end, the layout premises of `Compilation.artifact_meets_spec_e2e` would be
+contradictory. -/
 /-- every parameter of `cainxu2026` that its `requires` reads -/
 def params : List (String × Nat) :=
   [("dim", 57864 + 1 + recSlots + 2 * 2 ^ 64 + 1), ("bits", 2086), ("cm", 38),
@@ -188,14 +187,15 @@ theorem requires_holds (F : Nat) : SProp'.holds cxDefs (F + 6) context cxTopReq.
 
 /-- the same, in the form `CxTop.cx_top_semantic` takes it -/
 theorem top_requires_holds (F : Nat) :
-    SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) context FormalRV.Audit.CainXu2026.CxTop.sTop.requires :=
+    SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) context
+    FormalRV.Audit.CainXu2026.CxTop.sTop.requires :=
   (FormalRV.Audit.CainXu2026.CxTop.top_req_iff (F + 6) context).mpr (requires_holds F)
 
 /-- The machine-layout premises of `Compilation.artifact_meets_spec_e2e` and
 `Compilation.artifact_meets_printed_spec` are jointly satisfiable at this point: the data region
-ends at `ctrlWire + 1 + recSlots`, then a pool of `2^64` sites and `2^64` record slots fit below `dim`.
-Not shown here: that the artifact's computed footprint fits that pool (it is not evaluated at the
-paper point), and those two theorems are not instantiated at this point. -/
+ends at `ctrlWire + 1 + recSlots`, then a pool of `2^64` sites and `2^64` record slots fit below
+`dim`. Not shown here: that the artifact's computed footprint fits that pool (it is not evaluated at
+the paper point), and those two theorems are not instantiated at this point. -/
 theorem layout_satisfiable :
     ∃ D Bmax Rmax ab mb ma : Nat, v "ctrlWire" + 1 + v "recSlots" ≤ D ∧ D ≤ ab ∧ ab + Bmax ≤ mb ∧
       mb + Rmax ≤ ma ∧ ma < v "dim" ∧ Bmax = 2 ^ 64 ∧ Rmax = 2 ^ 64 := by

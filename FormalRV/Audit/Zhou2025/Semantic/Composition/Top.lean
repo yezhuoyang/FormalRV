@@ -10,17 +10,15 @@ The source program lowers to the two runway preparations, the control flip and t
 `pr_rowAction`, `had_rowAction`, `rm_rowAction`), every callee `requires` derived from the top
 `requires` (`zh_src_req_of_requires`).  The window loop leaves the branch family
 (`Semiclassical.qpe_loop`); its records read GE2021's inverse-QFT distribution on the actual
-runway family (`Semiclassical.qpe_records_read_ge`), which reads an outcome recoverable by Ekerå's lattice step with
-probability at least `1 − ehTail − 2^{−ehB}` (`GERunway.rw_pure_selected_ge_recoverableJ`, the
-coset floor `zhJ0`).
+runway family (`Semiclassical.qpe_records_read_ge`), which reads an outcome recoverable by Ekerå's
+lattice step with probability at least `1 − ehTail − 2^{−ehB}`
+(`GERunway.rw_pure_selected_ge_recoverableJ`, the coset floor `zhJ0`).
 
 `zh_top_semantic` is the source row; `source_contract` discharges the compilation's
 `SourceContract` from it.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 20000
 
 namespace FormalRV.Audit.Zhou2025.Driver
 
@@ -65,7 +63,7 @@ theorem zh_ensures_iff_cells (F : Nat) (c : Ctx) (v : String → Nat)
     intro lo hi a n hl hh
     have hw := wires_range_q zhDefs (F + 6) c lo hi a (a + n) hl hh
     rw [Nat.add_sub_cancel_left] at hw
-    simpa only [zeroBandCells, Nat.one_mul] using!
+    simpa only [zeroBandCells, Nat.one_mul] using
       cellsEq_ketConst_stride zhDefs (F + 6) c false (.range .q lo hi) a 1 n hw
   have hzs : SExpr.evalF zhDefs (F + 6) c (.app "zoneStride" [.var "wExp", .var "wMul"]) =
       ((GEFullStatePilot.lwS (v "wExp") (v "wMul") : Nat) : ℂ) :=
@@ -81,7 +79,8 @@ theorem zh_ensures_iff_cells (F : Nat) (c : Ctx) (v : String → Nat)
   rw [writerCells_tensor, writerCells_tensor,
     hzr _ _ _ _ (x _ "expWire") (evalF_add_nat _ _ _ _ _ _ _ (x _ "expWire") (x _ "wExp")),
     hzr _ _ _ _ (x _ "addrZone") (evalF_add_nat _ _ _ _ _ _ _ (x _ "addrZone") hzs),
-    hzr _ _ _ _ (x _ "outBase") (evalF_add_nat _ _ _ _ _ _ _ (x _ "outBase") how), List.append_assoc]
+    hzr _ _ _ _ (x _ "outBase") (evalF_add_nat _ _ _ _ _ _ _ (x _ "outBase") how),
+      List.append_assoc]
 
 /-! ## The bound -/
 
@@ -113,7 +112,8 @@ theorem zh_bound (v : String → Nat) (T tb : Nat → Nat) (R : ZhSrcReq v T tb)
     (1 - ehTail (v "ehL") (v "ehM") (v "ehA") (v "ehR0") - 1 / 2 ^ v "ehB" ≤
       ∑ w ∈ Finset.range (2 ^ (v "nA" + v "ehL")),
         if Recoverable (v "ehL") (v "ehM") (v "ehD") (v "ehA") (v "ehR0")
-            (bitWord (Nat.testBit w) (v "nA")) (bitWord (fun j ↦ Nat.testBit w (v "nA" + j)) (v "ehL"))
+            (bitWord (Nat.testBit w) (v "nA"))
+            (bitWord (fun j ↦ Nat.testBit w (v "nA" + j)) (v "ehL"))
         then (bandReadsProb (v "dim") ((List.range (v "nA" + v "ehL")).map
           (fun j ↦ v "ctrl" + 1 + v "readBase" + j)) w ρ).re else 0) ∧
       Matrix.trace ρ = 1 := by
@@ -252,7 +252,7 @@ theorem zh_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : 
     rw [hq] at hw
     cases Option.some.inj hw
     simpa only [evalF_add_any, evalF_var_any, evalF_lit_any, hv, ← Nat.cast_add, toN_natCast]
-      using! hr
+      using hr
   -- the callees' contexts
   let c1 := bindCtx c (GERunway.prBinds (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv") 1
     (v "gSep") (v "pBase") (v "outBase") (v "addBase"))
@@ -322,7 +322,8 @@ theorem zh_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : 
     unfold GERunway.tableRwN
     exact lt_trans (Nat.mod_lt _ (by omega)) R.Nbits
   have hTab : ∀ k < v "numMults", ∀ p, p < 2 → ∀ j, j < v "numWinMul" →
-      GEFullStatePilot.UNLTable (v "W") ((v "wExp" + v "wMul") / 2) (v "wExp" + v "wMul" - (v "wExp" + v "wMul") / 2)
+      GEFullStatePilot.UNLTable (v "W") ((v "wExp" + v "wMul") / 2)
+      (v "wExp" + v "wMul" - (v "wExp" + v "wMul") / 2)
         (((2 * k + p) * v "numWinMul" + j) * v "tSize") T tb := by
     intro k hk p hp j hj i hi lo hlo
     have h := R.phase _ (FormalRV.Audit.GidneyEkera2021.HoareArithmeticRequires.block_index_lt _ _
@@ -331,8 +332,8 @@ theorem zh_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : 
     exact h
   have hM : ∀ k < v "numMults", GEWordContract.MargAction (Mf k)
       (GERunway.mrPreN (zhP v) (v "pieceLen") (v "pBase") (v "wBase") (v "outBase") (v "addrZone")
-        (GEFullStatePilot.lwS (v "wExp") (v "wMul")) (v "ctrl") (v "ctrl" + 1 + k * v "windowRecords")
-        (v "windowRecords"))
+        (GEFullStatePilot.lwS (v "wExp") (v "wMul")) (v "ctrl")
+        (v "ctrl" + 1 + k * v "windowRecords") (v "windowRecords"))
       (restWires (v "dim") (GEWordContract.gapWires (v "dim") (v "ctrl" + 1 + k * v "windowRecords")
         (v "ctrl" + 1 + k * v "windowRecords" + v "windowRecords")))
       (mulOut T (zhP v) (v "gSep") (v "pieceLen") (v "pBase") (v "wBase") (v "outBase")
@@ -357,7 +358,8 @@ theorem zh_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : 
       (fun g' ↦ GERunway.rm_req (F + 3 * ((v "bits" + v "gSep" - 1) / v "gSep" - 1) + 6) _
         ((hcM k).amp g') (fun j ↦ hT j) (fun j ↦ hB j) GM (hTW k hk) (hTab k hk)) (Mf k) (hMf k)
     rw [hX] at h
-    have hg : (fun z ↦ GEWordContract.setRegN (GERunway.rmQN T ((v "bits" + v "gSep" - 1) / v "gSep")
+    have hg : (fun z ↦ GEWordContract.setRegN
+      (GERunway.rmQN T ((v "bits" + v "gSep" - 1) / v "gSep")
         (v "gSep") (v "pieceLen") (v "pBase") (v "wBase") (v "outBase") (v "addrZone")
         (GEFullStatePilot.lwS (v "wExp") (v "wMul")) (v "ctrl") (v "expWire" + 0 * v "wExp") k
         (v "numWinMul") (v "tSize") (v "wExp") (v "wMul") z) (v "ctrl" + 1 + k * v "windowRecords")
@@ -382,7 +384,7 @@ theorem zh_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : 
     hwo hoz hzx hxc hoa (by rw [hrb]) (by omega)
     (by rw [hpiece, hPv, hb, hcm, hgS]; norm_num) (by omega) (by omega) hcov
     (by rw [hnE, hnMv, hwE]; norm_num) C1 C2 Mf p1 p2 hH
-    (fun k hk ↦ by simpa only [Nat.add_assoc] using! hM k hk)
+    (fun k hk ↦ by simpa only [Nat.add_assoc] using hM k hk)
   -- the final state
   set B := zProgCom (v "dim") (v "numMults") (v "expWire") aenv env (v "ctrl" + 1) (v "ctrl") C1 C2
     Mf with hBd
@@ -399,7 +401,8 @@ theorem zh_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : 
     rw [hρf, hBeval]
     exact hfam
   have hpsd : ρf.PosSemidef :=
-    FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ (Matrix.posSemidef_self_mul_conjTranspose _)
+    FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _
+      (Matrix.posSemidef_self_mul_conjTranspose _)
   have hrecs := qpeRecs_mem (v "dim") (v "ctrl" + 1) (v "windowRecords") (v "numMults")
     (by omega)
   have hBf : ∀ w ∈ qpeRecs (v "dim") (v "ctrl" + 1) (v "windowRecords") (v "numMults"),
@@ -443,7 +446,8 @@ theorem zh_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : 
     rw [← Matrix.mul_assoc, hfix, Matrix.mul_assoc, ← Matrix.conjTranspose_mul, hfix]
   have hens := satCells_of_forgetRest Lc _ hLlt hBlt hLdis ρf hpsd (by rw [hfam']; exact hsat)
   -- the outcome
-  have hev := FormalRV.Audit.ReadBaseEvent.eventProb_eq_band F c (v "dim") (v "readBase") (v "nA") (v "ehM")
+  have hev := FormalRV.Audit.ReadBaseEvent.eventProb_eq_band F c (v "dim") (v "readBase") (v "nA")
+    (v "ehM")
     (v "ehL") (v "ehD") (v "ehA") (v "ehR0") (hv _) (hv _) (hv _) (hv _) (hv _) (hv _) (hv _)
     (by rw [hrec]; omega) ρf
   have hbound : 1 - ehTail (v "ehL") (v "ehM") (v "ehA") (v "ehR0") - 1 / 2 ^ v "ehB" ≤

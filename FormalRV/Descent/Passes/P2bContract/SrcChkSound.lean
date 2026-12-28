@@ -22,7 +22,7 @@ open FormalRV.Framework.BaseUCom (WellTyped_seq_iff WellTyped_app1_iff WellTyped
 variable {gs : GadgetEnv} {ae : ArrEnv} {dim : Nat}
 
 theorem gateOK_one {bd w : Nat} (hbd : bd ≤ dim) (h : gateOK bd [w] = true) : w < dim := by
-  have : w < bd := by simpa [gateOK] using! h
+  have : w < bd := by simpa [gateOK] using h
   omega
 
 theorem gateOK_two {bd a b : Nat} (hbd : bd ≤ dim) (h : gateOK bd [a, b] = true) :
@@ -55,7 +55,7 @@ theorem srcChk_sound (hgs : GadgetsOK gs) {bd : Nat} (hbd : bd ≤ dim) :
         · rename_i hg
           simp only [Option.some.injEq] at hr; subst hr
           rw [GAt.unique hC (gat_X gs ae dim env off q)]
-          exact ⟨fun w hw ↦ by simpa [allW, BaseUCom.X, UCom.support] using! hw,
+          exact ⟨fun w hw ↦ by simpa [allW, BaseUCom.X, UCom.support] using hw,
             fun _ ↦ (WellTyped_app1_iff _ _).mpr (gateOK_one hbd hg)⟩
         · cases hr
     | H q =>
@@ -64,7 +64,7 @@ theorem srcChk_sound (hgs : GadgetsOK gs) {bd : Nat} (hbd : bd ≤ dim) :
         · rename_i hg
           simp only [Option.some.injEq] at hr; subst hr
           rw [GAt.unique hC (gat_H gs ae dim env off q)]
-          exact ⟨fun w hw ↦ by simpa [allW, BaseUCom.H, UCom.support] using! hw,
+          exact ⟨fun w hw ↦ by simpa [allW, BaseUCom.H, UCom.support] using hw,
             fun _ ↦ (WellTyped_app1_iff _ _).mpr (gateOK_one hbd hg)⟩
         · cases hr
     | Rz q k =>
@@ -73,7 +73,7 @@ theorem srcChk_sound (hgs : GadgetsOK gs) {bd : Nat} (hbd : bd ≤ dim) :
         · rename_i hg
           simp only [Option.some.injEq] at hr; subst hr
           rw [GAt.unique hC (gat_Rz gs ae dim env off q k)]
-          exact ⟨fun w hw ↦ by simpa [allW, BaseUCom.Rz, UCom.support] using! hw,
+          exact ⟨fun w hw ↦ by simpa [allW, BaseUCom.Rz, UCom.support] using hw,
             fun _ ↦ (WellTyped_app1_iff _ _).mpr (gateOK_one hbd hg)⟩
         · cases hr
     | CX a b =>
@@ -82,7 +82,7 @@ theorem srcChk_sound (hgs : GadgetsOK gs) {bd : Nat} (hbd : bd ≤ dim) :
         · rename_i hg
           simp only [Option.some.injEq] at hr; subst hr
           rw [GAt.unique hC (gat_CX gs ae dim env off a b)]
-          exact ⟨fun w hw ↦ by simpa [allW, BaseUCom.CNOT, UCom.support] using! hw,
+          exact ⟨fun w hw ↦ by simpa [allW, BaseUCom.CNOT, UCom.support] using hw,
             fun _ ↦ (WellTyped_app2_iff _ _ _).mpr (gateOK_two hbd hg)⟩
         · cases hr
     | CCX a b t =>
@@ -103,7 +103,7 @@ theorem srcChk_sound (hgs : GadgetsOK gs) {bd : Nat} (hbd : bd ≤ dim) :
           simp only [Bool.and_eq_true] at hg
           simp only [Option.some.injEq] at hr; subst hr
           rw [GAt.unique hC (gat_measure env off q k)]
-          refine ⟨fun w hw ↦ by simpa [allW, BaseUCom.X, UCom.support] using! hw, fun _ ↦ ?_⟩
+          refine ⟨fun w hw ↦ by simpa [allW, BaseUCom.X, UCom.support] using hw, fun _ ↦ ?_⟩
           exact ⟨(WellTyped_app1_iff _ _).mpr (gateOK_one hbd hg.2), trivial⟩
         · cases hr
     | cif k b =>

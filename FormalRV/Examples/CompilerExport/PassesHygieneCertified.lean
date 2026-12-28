@@ -28,7 +28,6 @@ open FormalRV.Compile.AddressedPauliMatrix (Density)
 open FormalRV.CompilerArtifactTests.PassesCallValidation (sourceProgram)
 
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 /-- The part of a source file's header the renaming reads. -/
 def sourceHeader (text : String) : Option Hygiene.Header :=
@@ -63,7 +62,8 @@ theorem nested_header : sourceHeader nestedQppm = some nestedHeader := by
 
 theorem nested_valid :
     (match nestedTarget.codes with
-     | [code] => validateHygienic "LogicData" ⟨code.d, fun n ↦ "merged" ++ toString n, [], fun _ ↦ none, fun _ ↦ false, true⟩
+     | [code] => validateHygienic "LogicData"
+       ⟨code.d, fun n ↦ "merged" ++ toString n, [], fun _ ↦ none, fun _ ↦ false, true⟩
          code.stabs.length code.k nestedHeader nestedSource.1 nestedSource.2
          nestedTarget.gadgets nestedTarget.body
      | _ => false) = true := by
@@ -114,7 +114,8 @@ theorem fuel_needed :
   decide +kernel
 
 theorem operands : operandsB (code.k * 2) (code.k * (2 + 0)) code.k "LogicData"
-    (hygienic header source.1 source.2).1 (hygienic header source.1 source.2).2 params [] 2 = true := by
+    (hygienic header source.1 source.2).1 (hygienic header source.1 source.2).2 params [] 2 =
+    true := by
   decide +kernel
 
 theorem obligations : qokB (codeLogicalB code (code.n * (2 + 0)) (famPlacement code.n 2))

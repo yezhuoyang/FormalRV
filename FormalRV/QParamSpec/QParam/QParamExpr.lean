@@ -7,13 +7,13 @@ import Lean.Elab.Command
 /-!
 # Numeric expressions and logic of the spec language
 
-This module is layer 1 of the spec language: the numeric tower of `GRAMMAR.md` §1 and the logic of §2 as
-data. It defines contexts `Ctx`, comparisons `CmpOp`, expressions `SExpr` and propositions `SProp'`, with
-`define` tables `DefEnv` and the one interpreter `SExpr.evalF` (and `SProp'.holds`), valued in `ℂ` so
-that every operator is exact. It also defines the guard a `requires` puts on the other columns
-(`SProp'.guard`) and the classical bands a predicate reads (`SExpr.cBands`). Its checks wire each real
-leaf to Mathlib (`sqrt_is_real_sqrt`, `exp_is_real_exp`) and show that exact division differs from floor
-division (`div_ne_fdiv`).
+This module is layer 1 of the spec language: the numeric tower of `GRAMMAR.md` §1 and the logic of
+§2 as data. It defines contexts `Ctx`, comparisons `CmpOp`, expressions `SExpr` and propositions
+`SProp'`, with `define` tables `DefEnv` and the one interpreter `SExpr.evalF` (and `SProp'.holds`),
+valued in `ℂ` so that every operator is exact. It also defines the guard a `requires` puts on the
+other columns (`SProp'.guard`) and the classical bands a predicate reads (`SExpr.cBands`). Its
+checks wire each real leaf to Mathlib (`sqrt_is_real_sqrt`, `exp_is_real_exp`) and show that exact
+division differs from floor division (`div_ne_fdiv`).
 
 ## Why a new type rather than extending `GExpr`
 
@@ -284,8 +284,8 @@ where
 
 /-! ## §3 Logic — `GRAMMAR.md` §2 -/
 
-/-- `QParamSpec` propositions.  Supersedes `FormalRV/QParamSpec/Core/SpecAst.lean`'s `SProp`, which is the same
-    shape over the wrong-sorted `GExpr` and has no `∀α`. -/
+/-- `QParamSpec` propositions.  Supersedes `FormalRV/QParamSpec/Core/SpecAst.lean`'s `SProp`, which
+    is the same shape over the wrong-sorted `GExpr` and has no `∀α`. -/
 inductive SProp' where
   | tt | ff
   | cmp   (op : CmpOp) (l r : SExpr)
@@ -504,7 +504,7 @@ def SProp'.guard : SProp' → SProp'
 /-- a non-implication `requires` guards on `tt` — the columns of every block that does not use
     the antecedent idiom are unaffected. -/
 theorem SProp'.guard_of_not_imp (p : SProp') (h : ∀ l r, p ≠ .imp l r) : p.guard = .tt := by
-  cases p <;> simp [SProp'.guard] at * <;> exact absurd rfl (h _ _)
+  cases p <;> simp [SProp'.guard] at *
 
 /-! ## §4b The `c`-bands a predicate reads
 
@@ -565,7 +565,8 @@ theorem fdiv_is_floor : SExpr.evalF [] 10 c0 (.fdiv (.lit 7) (.lit 2)) = 3 := by
 
 /-- …and they disagree, which is what makes keeping them apart load-bearing. -/
 theorem div_ne_fdiv :
-    SExpr.evalF [] 10 c0 (.div (.lit 7) (.lit 2)) ≠ SExpr.evalF [] 10 c0 (.fdiv (.lit 7) (.lit 2)) := by
+    SExpr.evalF [] 10 c0 (.div (.lit 7) (.lit 2)) ≠
+    SExpr.evalF [] 10 c0 (.fdiv (.lit 7) (.lit 2)) := by
   rw [div_is_exact, fdiv_is_floor]
   intro h
   rw [div_eq_iff (by norm_num : (2 : ℂ) ≠ 0)] at h

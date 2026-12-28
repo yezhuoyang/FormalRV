@@ -1,8 +1,8 @@
 import FormalRV.QParamSpec.Norm
 import FormalRV.QParamSpec.Programs
 -- Reuse, not rebuild: `circDepth` is the repo's own ASAP depth model, whose docstring
--- (`FormalRV/QParam/ExH_QFT.lean`) says in as many words that it is "the merge the depth clause of `R`
--- requires".  Verified green at head before importing.
+-- (`FormalRV/QParam/ExH_QFT.lean`) says in as many words that it is "the merge the depth clause of
+-- `R` requires".  Verified green at head before importing.
 import FormalRV.QParam.ExH_QFT
 -- Reuse: `outcomeProb` is the repo's Born read-off over `c_eval` output, and `pureOf` is its
 -- basis state.  §3 generalises `outcomeProb` from one wire to a band and proves the two agree.
@@ -19,12 +19,12 @@ import FormalRV.QParamPPM.Quarter.QuarterRotEncapsulation
 
 This part fixes `djProg`, its environment readers (`djN`, `djA`, `djRec`, `djRecBase`) and fuel, and
 proves the promise as a theorem (`dj_promise`, through `djF_exists_set_bit` and `djF_balanced`). It
-defines the record's fields: well-formedness `dj_W`, the read-off `probAllRecordsZero` over the record
-projector `recProj`, the semantic action `dj_S`, ancilla cleanliness `dj_A` with `minusProj`, the
-resource lines `dj_R_count` and `dj_R_depth`, and the non-vacuity clauses `dj_N_moves` and
-`dj_N_false_at`. `DJObligations` lists the obligations and `djSpec` assembles the record; the part ends
-with the two vacuity findings as compiled facts, the `#guard` sanity checks and the verifier gate over
-what it states.
+defines the record's fields: well-formedness `dj_W`, the read-off `probAllRecordsZero` over the
+record projector `recProj`, the semantic action `dj_S`, ancilla cleanliness `dj_A` with `minusProj`,
+the resource lines `dj_R_count` and `dj_R_depth`, and the non-vacuity clauses `dj_N_moves` and
+`dj_N_false_at`. `DJObligations` lists the obligations and `djSpec` assembles the record; the part
+ends with the two vacuity findings as compiled facts, the `#guard` sanity checks and the verifier
+gate over what it states.
 -/
 
 open FormalRV.QParamSpec
@@ -54,7 +54,8 @@ open Matrix
 /-- **The circuit.**  `dj` in `FormalRV/QParamSpec/Programs.lean`. -/
 abbrev djProg : Circ := FormalRV.QParamSpec.Programs.dj
 
-/-- **Where its one `call` resolves.**  `djOracle` is an entry of `exerciseGadgets` in `FormalRV/QParamSpec/Oracles.lean`. -/
+/-- **Where its one `call` resolves.**  `djOracle` is an entry of `exerciseGadgets` in
+`FormalRV/QParamSpec/Oracles.lean`. -/
 abbrev djGenv : GadgetEnv := FormalRV.QParamSpec.Oracles.exerciseGadgets
 
 /-- The input-band width, read out of the environment exactly as the program reads it. -/
@@ -78,16 +79,18 @@ def djRec (env : VarEnv) : Nat := (GExpr.var "rec").eval env []
 def djRecBase (env : VarEnv) : Nat := djRec env + djN env
 
 /-- Elaboration fuel.  A constant, and that is a claim: `Circ.instantiate` unrolls a loop at one
-    fuel level (`Circ.runOnC` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`, the `foldl` passes `fuel` unchanged into the body), so the
-    fuel this program needs is bounded by its AST depth and does not grow with `n`.  `64` is the
-    same figure `FormalRV/QParamSpec/DJ.lean:32` already uses; the `lowers` obligation is what checks it. -/
+    fuel level (`Circ.runOnC` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`, the `foldl`
+    passes `fuel` unchanged into the body), so the fuel this program needs is bounded by its AST
+    depth and does not grow with `n`.  `64` is the same figure `FormalRV/QParamSpec/DJ.lean:32`
+    already uses; the `lowers` obligation is what checks it. -/
 def djFuel : VarEnv → Nat := fun _ => 64
 
 /-! ## §1. The promise is a theorem, not a hypothesis
 
-`djOracle` is defined (an entry of `exerciseGadgets` in `FormalRV/QParamSpec/Oracles.lean`): one `CX i n` for each `i < n` with bit `i` of
-`a` set.  So the function it realises is the 𝔽₂-linear functional `f_a(x) = ⟨a, x⟩ mod 2`, and the
-Deutsch–Jozsa promise — *constant or balanced* — is a fact about a number.
+`djOracle` is defined (an entry of `exerciseGadgets` in `FormalRV/QParamSpec/Oracles.lean`): one
+`CX i n` for each `i < n` with bit `i` of `a` set.  So the function it realises is the 𝔽₂-linear
+functional `f_a(x) = ⟨a, x⟩ mod 2`, and the Deutsch–Jozsa promise — *constant or balanced* — is a
+fact about a number.
 
 This is where the spec is strongest, and it is also where `W5` (`a < 2ⁿ`) earns its place: the
 oracle loop only tests bits below `n`, so `a = 2ⁿ` is a nonzero secret realising the constant
@@ -164,7 +167,7 @@ theorem djF_exists_set_bit (a n : Nat) (h0 : a ≠ 0) (hlt : a < 2 ^ n) :
   rw [Nat.zero_testBit]
   by_cases hi : i < n
   · by_contra hb
-    exact hcon ⟨i, hi, by simpa using! hb⟩
+    exact hcon ⟨i, hi, by simpa using hb⟩
   · exact Nat.testBit_eq_false_of_lt
       (lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by omega) (by omega)))
 
@@ -182,7 +185,7 @@ theorem djF_balanced (n a : Nat) (hn : 0 < n) (hlt : a < 2 ^ n) (h0 : a ≠ 0) :
   have hinj : Function.Injective (fun x : Nat => x ^^^ 2 ^ j) := by
     intro x y hxy
     have h := congrArg (fun z => z ^^^ 2 ^ j) hxy
-    simpa [hinv] using! h
+    simpa [hinv] using h
   have himg : (Finset.range (2 ^ n)).filter (fun x => ¬ (djF n a x = true))
       = ((Finset.range (2 ^ n)).filter (fun x => djF n a x = true)).image
           (fun x => x ^^^ 2 ^ j) := by
@@ -192,7 +195,7 @@ theorem djF_balanced (n a : Nat) (hn : 0 < n) (hlt : a < 2 ^ n) (h0 : a ≠ 0) :
     · rintro ⟨hy, hfy⟩
       refine ⟨y ^^^ 2 ^ j, ⟨Nat.xor_lt_two_pow hy h2j, ?_⟩, hinv y⟩
       rw [djF_flip a n j y hjn hja]
-      simpa using! hfy
+      simpa using hfy
     · rintro ⟨x, ⟨hx, hfx⟩, rfl⟩
       refine ⟨Nat.xor_lt_two_pow hx h2j, ?_⟩
       rw [djF_flip a n j x hjn hja, hfx]
@@ -231,7 +234,8 @@ theorem dj_promise_balanced_holds : dj_promise_balanced := djF_balanced
     counterexample to the forward direction. -/
 theorem dj_promise (n a : Nat) (hn : 0 < n) (ha : a < 2 ^ n) :
     ((∀ x, djF n a x = false) ↔ a = 0)
-      ∧ (a ≠ 0 → ((Finset.range (2 ^ n)).filter (fun x => djF n a x = true)).card = 2 ^ (n - 1)) := by
+      ∧ (a ≠ 0 → ((Finset.range (2 ^ n)).filter (fun x => djF n a x = true)).card =
+      2 ^ (n - 1)) := by
   refine ⟨⟨fun hconst => ?_, fun h0 x => by subst h0; exact djF_zero n x⟩,
           fun h0 => djF_balanced n a hn ha h0⟩
   by_contra h0
@@ -247,7 +251,8 @@ theorem dj_promise (n a : Nat) (hn : 0 < n) (ha : a < 2 ^ n) :
 /-! ## §2. `W` — well-formedness.  highest priority, and five clauses
 
 Each clause is here because without it the rest of the spec is about a different operator.  The
-`SPECS.md` prose had three of the five; `W2`/`W3` are new (see the delta table in the module docstring). -/
+`SPECS.md` prose had three of the five; `W2`/`W3` are new (see the delta table in the module
+docstring). -/
 
 /-! ### `dj_W dim env` — the precondition, as the record's `W` field.
 
@@ -260,7 +265,8 @@ Each clause is here because without it the rest of the spec is about a different
                          reason.
     * `W4  n < rec`     — records disjoint from the data band `[0,n]`.  Without it the readout
                          cell `mzInto i (rec+n+i)` collides with the data band: at `rec = 0` slot
-                         `i` is wire `n + i`, so slot `0` aliases the target (`§10`, `#guard`-shown).
+                         `i` is wire `n + i`, so slot `0` aliases the target (`§10`,
+                         `#guard`-shown).
     * `W5  a < 2ⁿ`      — the secret lives in the band the oracle reads.  The load-bearing one:
                          drop it and `f_a` can be constant with `a ≠ 0`, which falsifies `S`
                          outright (`§7`).
@@ -301,7 +307,8 @@ theorem dj_W_eq (dim : Nat) (env : VarEnv) :
 
 `FormalRV/QParamSpec/Norm.lean` records the residual: *"`S` for a measured program has no helper
 yet … `FormalRV/QParam/` ships no probability read-off"*.  That is half right.
-`outcomeProb` in `FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircBornRail.lean` does ship one —
+`outcomeProb` in `FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircBornRail.lean` does ship one
+—
 
     `outcomeProb dim ρ n b = (Tr (P_b ρ P_bᴴ)).re`
 
@@ -407,12 +414,14 @@ structural.
 
 And `R` does not go through `elabAt`.  `Circ.instantiate` unrolls every loop at the environment,
 so an R-claim routed through it is a measurement at one size.  The entry point is `Circ.pevalAt`,
-which inlines the `call` and leaves the loops symbolic (`Circ.toGate` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`). -/
+which inlines the `call` and leaves the loops symbolic (`Circ.toGate` in
+`FormalRV/QParam/GateLang/CircAndGadgets.lean`). -/
 
 /-- Compile-time-known parameters for costing.  Empty, and it must stay that way: the oracle's
     `ite (testBit a i)` reads the loop binder `i`, which `Circ.peval1` never adds to `known`
-    (`Circ.applyNat` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), so the branch stays symbolic as a `CostExpr.iteE` no matter what is put
-    here.  Putting `n` here would be worse than useless — it would fix the size. -/
+    (`Circ.applyNat` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), so the branch stays
+    symbolic as a `CostExpr.iteE` no matter what is put here.  Putting `n` here would be worse than
+    useless — it would fix the size. -/
 def dj_rknown : VarEnv := []
 
 /-- Call-inlining fuel for `pevalAt`.  Unrelated to `djFuel`: that one elaborates, this one does
@@ -424,8 +433,8 @@ def dj_rfuel : Nat := 8
 def popCountBelow (n a : Nat) : Nat := ((List.range n).filter (fun i => a.testBit i)).length
 
 /-- **The closed-form cost.**  `2n+1` H + `1` X + `popCount` CX + `n` fixup Cliffords, and `n`
-    measurements.  See the module docstring's delta table: `SPECS.md` §1's `2n+2` H is wrong and its X count
-    omits the `mzRecord` fixup entirely.
+    measurements.  See the module docstring's delta table: `SPECS.md` §1's `2n+2` H is wrong and its
+    X count omits the `mzRecord` fixup entirely.
 
     `meas := n` is the cost model's count, not the lowered program's.  `Circ.mzInto q c` is
     `measure q c ⨾ cif c (X q)`, i.e. two measurement events per input wire: `Circ.costSymN`
@@ -437,10 +446,11 @@ def popCountBelow (n a : Nat) : Nat := ((List.range n).filter (fun i => a.testBi
     is the one place where the two independent paths disagree about the same program, and it is
     stated here. -/
 -- `cliff` fell from `4n + 2 + popCount` to `3n + 2 + popCount` — exactly one Clifford per
--- Released qubit, and it is the record migration measured.  The release was `Circ.mzRecord i (rec+i)`,
--- whose `CX i (rec+i)` copied the outcome to a durable wire; that copy existed only because
--- `Circ.toBaseCom` discarded `measure`'s record index.  The measurement now writes `rec+i` itself,
--- so the cell is `Circ.mzInto` and the copy is gone.  Re-measured, not adjusted to fit.
+-- Released qubit, and it is the record migration measured.  The release was
+-- `Circ.mzRecord i (rec+i)`, whose `CX i (rec+i)` copied the outcome to a durable wire; that copy
+-- existed only because `Circ.toBaseCom` discarded `measure`'s record index.  The measurement now
+-- writes `rec+i` itself, so the cell is `Circ.mzInto` and the copy is gone.  Re-measured, not
+-- adjusted to fit.
 def djCost (n a : Nat) : Cost := { cliff := 3 * n + 2 + popCountBelow n a, meas := n }
 
 /-- **`dj_R_count` — the record's `R_count` field.**
@@ -466,15 +476,17 @@ def dj_R_count (ce : CostExpr) : Prop :=
     formula would be false; `SPECS.md` §1's `4 + depth(U_f) + 1` does exactly that.
 
     **This field was `p + 6` / `5` and that claim is now false.**  It is not weakened here, it is
-    Corrected: the readout cell is `Circ.mzInto i ((rec+n)+i)` — `measure i ((rec+n)+i) ⨾ cif ((rec+n)+i) (X i)`
-    — which lowers to two operations on `{i, rec+i}`, where `Circ.mzRecord` lowered to three
-    (collapse, `CX` copy, reset).  The band contributes exactly one layer fewer.  Re-measured by the
-    §R `#guard` at twelve parameter points and proved at abstract `n`, `a`, `rec` by `dj_depth_eq`.
+    Corrected: the readout cell is `Circ.mzInto i ((rec+n)+i)` —
+    `measure i ((rec+n)+i) ⨾ cif ((rec+n)+i) (X i)` — which lowers to two operations on
+    `{i, rec+i}`, where `Circ.mzRecord` lowered to three (collapse, `CX` copy, reset).  The band
+    contributes exactly one layer fewer.  Re-measured by the §R `#guard` at twelve parameter points
+    and proved at abstract `n`, `a`, `rec` by `dj_depth_eq`.
 
     **And the `∃ sups` clause is not decoration.**  `Layering.supportsOf` is `(opSupports …).getD
-    []` (`supportsOf` in `FormalRV/Shor/Program/Layering.lean`), so an un-inlined `call` makes `circDepth` report `0` — a depth claim
-    about a program that was never analysed.  `§9` compiles that fact.  `dj_rfuel` is what
-    discharges the clause, and stating it here is what stops the depth line being vacuous.
+    []` (`supportsOf` in `FormalRV/Shor/Program/Layering.lean`), so an un-inlined `call` makes
+    `circDepth` report `0` — a depth claim about a program that was never analysed.  `§9` compiles
+    that fact.  `dj_rfuel` is what discharges the clause, and stating it here is what stops the
+    depth line being vacuous.
 
     Hypotheses are `W1` and `W4` — the two clauses the value depends on (`W4` because a record wire
     aliasing the data band changes the schedule).  `W2`/`W3`/`W5` are irrelevant to depth and are
@@ -490,9 +502,11 @@ def dj_R_depth : Prop :=
 
 /-! ## §7. `N` — non-vacuity.  a state it moves, and a configuration where it is false -/
 
-/-- The balanced demo: `n = 3`, `a = 1` (`f(x) = x₀`), records at `4`.  `FormalRV/QParamSpec/DJ.lean:28`. -/
+/-- The balanced demo: `n = 3`, `a = 1` (`f(x) = x₀`), records at `4`.
+`FormalRV/QParamSpec/DJ.lean:28`. -/
 def djEnvBalanced : VarEnv := [("n", 3), ("a", 1), ("rec", 4)]
-/-- The constant demo: `n = 3`, `a = 0` (`f ≡ 0`), records at `4`.  `FormalRV/QParamSpec/DJ.lean:30`. -/
+/-- The constant demo: `n = 3`, `a = 0` (`f ≡ 0`), records at `4`.
+`FormalRV/QParamSpec/DJ.lean:30`. -/
 def djEnvConstant : VarEnv := [("n", 3), ("a", 0), ("rec", 4)]
 
 /-- **`dj_N_moves` — the record's `N_moves` field.  Maximal separation, witnessed.**
@@ -518,7 +532,8 @@ def dj_N_moves : Prop :=
     ∧ probAllRecordsZero 10 (c_eval CB (pureOf 10 (fun _ => false))) 7 3 = 0
     ∧ probAllRecordsZero 10 (c_eval CC (pureOf 10 (fun _ => false))) 7 3 = 1
     -- Not implied by `S`: the two demos are different lowered programs.  `#guard` (§10) already
-    -- pinned the two elaborates apart; this lifts that to the `BaseCom` the spec actually speaks of.
+    -- pinned the two elaborates apart; this lifts that to the `BaseCom` the spec actually speaks
+    -- of.
     ∧ CB ≠ CC
 
 /-- **The named falsifying configuration.**  `n = 1`, `a = 2`, `rec = 2`, at `dim = 4`.
@@ -620,7 +635,8 @@ theorem djF_overflow_is_constant (x : Nat) : djF 1 2 x = false := by
     Read this structure as the honest ledger of what is not proved.  It is not a convenience: it
     is the list a reviewer must be shown discharged before `djSpec` denotes anything. -/
 structure DJObligations : Prop where
-  /-- `GadgetSpec.lowers` — the program lowers at every `W`-admitted point, and does ≥ 1 operation. -/
+  /-- `GadgetSpec.lowers` — the program lowers at every `W`-admitted point, and does ≥ 1
+  operation. -/
   lowers : ∀ (dim : Nat) (env : VarEnv), dj_W dim env →
     ∃ C : BaseCom dim,
       (elabAt djGenv [] (djFuel env) env djProg).toBaseCom [] dim env 0 = some C ∧ 0 < comOps C
@@ -690,11 +706,12 @@ theorem djSpec_prog (h : DJObligations) : (djSpec h).prog = FormalRV.QParamSpec.
 
 /-- **Proved — and *this* oracle.**  `genv` is a field, so the oracle is part of the spec rather
     than an assumption about an unnamed environment. -/
-theorem djSpec_genv (h : DJObligations) : (djSpec h).genv = FormalRV.QParamSpec.Oracles.exerciseGadgets := rfl
+theorem djSpec_genv (h : DJObligations) :
+    (djSpec h).genv = FormalRV.QParamSpec.Oracles.exerciseGadgets := rfl
 
 /-- **Proved — the payoff, for free.**  `GadgetSpec.S_on_the_circuit` applies verbatim: at every
-    `W`-admitted point the elaboration of `FormalRV.QParamSpec.Programs.dj` lowers, does at least one
-    operation, and satisfies `dj_S`.  No extra hypothesis, no second statement of the spec. -/
+    `W`-admitted point the elaboration of `FormalRV.QParamSpec.Programs.dj` lowers, does at least
+    one operation, and satisfies `dj_S`.  No extra hypothesis, no second statement of the spec. -/
 theorem djSpec_S_on_the_circuit (h : DJObligations) (dim : Nat) (env : VarEnv)
     (hw : dj_W dim env) :
     ∃ C : BaseCom dim,
@@ -739,19 +756,20 @@ theorem dj_decides_constancy (h : DJObligations) (dim : Nat) (env : VarEnv) (hw 
 
 /-! ## §9. Two vacuity findings, as compiled facts
 
-Both are about guards that do not guard.  Neither is repairable from `FormalRV/Examples/DJ/GadgetSpec.lean`; both
-are stated here so they cannot close by assertion. -/
+Both are about guards that do not guard.  Neither is repairable from
+`FormalRV/Examples/DJ/GadgetSpec.lean`; both are stated here so they cannot close by assertion. -/
 
 /-- The zero-trip environment: `n = 0`, `a = 1`, records at `4`. -/
 def djEnvZero : VarEnv := [("n", 0), ("a", 1), ("rec", 4)]
 
 /-- **Finding 1 — `GadgetSpec.loopsLive` is vacuous as the record states it.**
 
-    `FormalRV/QParamSpec/Norm.lean` applies `loopsRun` to `elabAt genv aenv (fuel env) env prog`.  But `elabAt` is
-    `Circ.instantiate` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`), which unrolls every `forRange` into a `.seq` chain
-    (`Circ.runOnC` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`).  The elaborated term therefore contains no loop constructor at all, and
-    `loopsRun`'s catch-all arm returns `true` — at every environment, for every program, including
-    the zero-trip ones the field exists to exclude.
+    `FormalRV/QParamSpec/Norm.lean` applies `loopsRun` to `elabAt genv aenv (fuel env) env prog`.
+    But `elabAt` is `Circ.instantiate` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`), which
+    unrolls every `forRange` into a `.seq` chain (`Circ.runOnC` in
+    `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`).  The elaborated term therefore contains no
+    loop constructor at all, and `loopsRun`'s catch-all arm returns `true` — at every environment,
+    for every program, including the zero-trip ones the field exists to exclude.
 
     Below: at `n = 0` the field's own test passes on the elaborated term and fails on the source.
     `DJObligations.loopsLiveSource` is this lane's repair; the record's field should be moved onto
@@ -772,10 +790,11 @@ theorem djEnvZero_is_a_real_degeneracy :
 
 /-- **Finding 2 — the shipped depth model reports `0` on an un-inlined program.**
 
-    `Layering.supportsOf` ends in `.getD []` (`FormalRV/Shor/Program/Layering.lean`), and `opSupports` is `none`
-    on a `.call`.  So `circDepth` of any program with an unresolved call is `0` — a depth claim
-    that passes for a circuit nobody analysed.  This is the same `.getD` failure mode the repo
-    already removed once, from `Circ.toBaseCom!` (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).
+    `Layering.supportsOf` ends in `.getD []` (`FormalRV/Shor/Program/Layering.lean`), and
+    `opSupports` is `none` on a `.call`.  So `circDepth` of any program with an unresolved call is
+    `0` — a depth claim that passes for a circuit nobody analysed.  This is the same `.getD` failure
+    mode the repo already removed once, from `Circ.toBaseCom!` (`Circ.toBaseCom` in
+    `FormalRV/Shor/Program/GateLangLower.lean`).
 
     `dj_R_depth`'s `∃ sups` clause is what closes it here. -/
 theorem circDepth_is_vacuous_on_an_uninlined_call :
@@ -844,9 +863,9 @@ private def envAt (n a rec : Nat) : VarEnv := [("n", n), ("a", a), ("rec", rec)]
 -- `N` false at: the elaborated term is in `toBaseCom`'s domain at `djEnvOverflow`, so
 -- `dj_N_false_at`'s `∀ C, … = some C → …` is not vacuous-by-`none`.
 -- `Circ.toBaseCom` is `noncomputable` (its `Rz` arm carries `Real.pi`), so it cannot be
--- `#guard`ed directly; `Circ.comReady` (`FormalRV/Shor/Program/GateLangLower.lean`) is the computable domain test and
--- is exact for this program, which contains no quantum `ctrl` — the one case `comReady` admits and
--- `toBaseCom` can still refuse.
+-- `#guard`ed directly; `Circ.comReady` (`FormalRV/Shor/Program/GateLangLower.lean`) is the
+-- computable domain test and is exact for this program, which contains no quantum `ctrl` — the one
+-- case `comReady` admits and `toBaseCom` can still refuse.
 #guard rep "N: djEnvOverflow is in toBaseCom's domain" (djElab djEnvOverflow).comReady
 -- … and the oracle there is empty, which is why `S` fails: no CNOT, zero oracle cost.
 #guard rep "N: djEnvOverflow oracle is empty" (popCountBelow 1 2 == 0)

@@ -213,7 +213,8 @@ theorem parLeaf_elab_cons (v : String) (j : Nat) :
       | .ctrl a (.Rz t c), _ =>
           simp only [Circ.freeVars, List.mem_append, not_or] at hv
           cases f with
-          | zero => simp only [elabAt, Circ.instantiate, EmbedMap.eval_cons_notFree a v j env ae hv.1]
+          | zero => simp only [elabAt, Circ.instantiate,
+            EmbedMap.eval_cons_notFree a v j env ae hv.1]
           | succ f =>
               simp only [elabAt, Circ.instantiate, EmbedMap.eval_cons_notFree a v j env ae hv.1,
                 EmbedMap.eval_cons_notFree t v j env ae hv.2.1,
@@ -518,7 +519,7 @@ theorem GAt.forRangeDown_iff {hi : GExpr} :
     obtain ⟨X, hX, hC⟩ := (key f).mp (hf (f + 1) (by omega))
     refine ⟨X, fun k hk ↦ ⟨f, fun g hg ↦ ?_⟩, hC⟩
     obtain ⟨X', hX', hC'⟩ := (key g).mp (hf (g + 1) (by omega))
-    have hm : k ∈ (List.range (hi.eval env ae)).reverse := by simpa using! hk
+    have hm : k ∈ (List.range (hi.eval env ae)).reverse := by simpa using hk
     have := (foldl_useq_inj _ _ _ _ _ (hC.symm.trans hC')).2 k hm
     rw [this]
     exact hX' k hm
@@ -528,7 +529,7 @@ theorem GAt.forRangeDown_iff {hi : GExpr} :
       (fun k f g hf hfg g' hg' ↦ hf g' (le_trans hfg hg')) _ (fun k hk ↦ hX k hk)
     refine ⟨F + 1, fun g hg ↦ ?_⟩
     obtain ⟨g, rfl⟩ : ∃ g', g = g' + 1 := ⟨g - 1, by omega⟩
-    exact (key g).mpr ⟨X, fun k hk ↦ hF k (by simpa using! hk) g (by omega), rfl⟩
+    exact (key g).mpr ⟨X, fun k hk ↦ hF k (by simpa using hk) g (by omega), rfl⟩
 
 end Loops
 
@@ -688,15 +689,15 @@ theorem SrcEquiv.sound_of {R : BaseCom dim → BaseCom dim → Prop} (hR : SeqCo
       · rw [GAt.ite_iff] at h
         cases hp : p.eval env ae <;> simp only [hp] at h
         · obtain ⟨C₁, h₁, r⟩ := ihy.1 env off C h
-          exact ⟨C₁, GAt.ite_iff.mpr (by simpa [hp] using! h₁), r⟩
+          exact ⟨C₁, GAt.ite_iff.mpr (by simpa [hp] using h₁), r⟩
         · obtain ⟨C₁, h₁, r⟩ := ihx.1 env off C h
-          exact ⟨C₁, GAt.ite_iff.mpr (by simpa [hp] using! h₁), r⟩
+          exact ⟨C₁, GAt.ite_iff.mpr (by simpa [hp] using h₁), r⟩
       · rw [GAt.ite_iff] at h
         cases hp : p.eval env ae <;> simp only [hp] at h
         · obtain ⟨C₁, h₁, r⟩ := ihy.2 env off C h
-          exact ⟨C₁, GAt.ite_iff.mpr (by simpa [hp] using! h₁), r⟩
+          exact ⟨C₁, GAt.ite_iff.mpr (by simpa [hp] using h₁), r⟩
         · obtain ⟨C₁, h₁, r⟩ := ihx.2 env off C h
-          exact ⟨C₁, GAt.ite_iff.mpr (by simpa [hp] using! h₁), r⟩
+          exact ⟨C₁, GAt.ite_iff.mpr (by simpa [hp] using h₁), r⟩
   | forRange v lo hi _ ih =>
       refine ⟨fun env off C h ↦ ?_, fun env off C h ↦ ?_⟩
       · obtain ⟨X, hX, rfl⟩ := GAt.forRange_iff.mp h

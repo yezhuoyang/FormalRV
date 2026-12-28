@@ -12,17 +12,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.Compare.HoareCompar
 /-!
 # Strict reverse step on pair sums: comparison, conditional arm, comparator stage
 
-This module covers statements 3-15 of the third loop's strict reverse step on pair sums. It proves the
-parsed lookup and comparison rows on admitted cross terms (`row_on_pair`), the strict comparison phase from
-two X levels around the comparison row (`strictPhase`, `strict_row_on_pair`), the selected reading branch
-through the second lookup (`cond_lookup_branch`, `lookup2_after_flag`), and the strict comparison block on a
-retained pair-sum marginal (`cond_compare_stage`). In `cond_lookup_branch` the lookup's input admission
-remains an explicit premise.
+This module covers statements 3-15 of the third loop's strict reverse step on pair sums. It proves
+the parsed lookup and comparison rows on admitted cross terms (`row_on_pair`), the strict comparison
+phase from two X levels around the comparison row (`strictPhase`, `strict_row_on_pair`), the
+selected reading branch through the second lookup (`cond_lookup_branch`, `lookup2_after_flag`), and
+the strict comparison block on a retained pair-sum marginal (`cond_compare_stage`). In
+`cond_lookup_branch` the lookup's input admission remains an explicit premise.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLookupConsume
 
@@ -57,9 +55,9 @@ theorem row_on_pair (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (fun z _ j hj ↦ by cases z <;> simp [lab, (hrec j hj).1, (hrec j hj).2]) rs hrs C row
   have hp := marginal_pair_of_pure_family C rs input output (fun b ↦ by
     simpa only [input, output, LinearMap.sum_apply, LinearMap.smulRight_apply,
-      LinearMap.proj_apply, superOf_eq_ket] using! pure b)
+      LinearMap.proj_apply, superOf_eq_ket] using pure b)
     (Pi.single false 1) (Pi.single true 1)
-  simpa [input, output, lab, Fintype.sum_bool, Pi.single_apply, outerOf] using! hp
+  simpa [input, output, lab, Fintype.sum_bool, Pi.single_apply, outerOf] using hp
 
 #verify_clean row_on_pair
 
@@ -101,11 +99,11 @@ theorem row_on_pair (F : Nat) (c : Ctx) (dim off n cb : Nat)
     (fun z _ w hw ↦ by cases z <;> simp [lab', canon, hf w hw, hg w hw]) rs hrs C callee
   have hpair := marginal_pair_of_pure_family C rs input output (fun b ↦ by
     simpa only [input, output, LinearMap.sum_apply, LinearMap.smulRight_apply,
-      LinearMap.proj_apply, superOf_eq_ket, smul_smul] using! pure b)
+      LinearMap.proj_apply, superOf_eq_ket, smul_smul] using pure b)
     (Pi.single false 1) (Pi.single true 1)
   simpa [input, output, lab', canon, Fintype.sum_bool, Pi.single_apply, outerOf,
     Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-    mul_comm] using! hpair
+    mul_comm] using hpair
 
 #verify_clean row_on_pair
 
@@ -113,8 +111,6 @@ end FormalRV.Audit.Gidney2025.HoareCompareConsume
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareCompareSweep
 
@@ -223,8 +219,6 @@ end FormalRV.Audit.Gidney2025.HoareCompareConsume
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -322,7 +316,7 @@ theorem cond_lookup_branch (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
   let sigma1 := recordProj (v "dim") q true sigma
   have he1 : forgetRest (v "dim") rs sigma1 =
       forgetRest (v "dim") rs (∑ x ∈ T, w1 x • outerOf (v "dim") (Fl x) (Gl x)) := by
-    simpa only [List.nil_append, id] using! stage1
+    simpa only [List.nil_append, id] using stage1
   have hpos1 : sigma1.PosSemidef := hpos.mul_mul_conjTranspose_same _
   -- The second lookup's admission cells, disjoint from the retained records.
   let L2 := ppZ v ++ recL2 v
@@ -426,8 +420,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -643,8 +635,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -707,7 +697,8 @@ theorem cond_compare_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
   have hLK : ∀ p ∈ L, ∀ q ∈ K, p.1 ≠ q := by
     intro p hp q hq
     have := hK q hq
-    simp only [L, carryZ, flagC, recCmp, flag, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
+    simp only [L, carryZ, flagC, recCmp, flag, List.mem_append,
+      FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       mem_zeroBandCells, List.mem_singleton] at hp
     rcases hp with (⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩ <;> dsimp only <;> omega
   have cells (u : Nat → Bool) (hu : Meets L u) :
@@ -716,7 +707,7 @@ theorem cond_compare_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
     refine ⟨fun i hi ↦ ?_, ?_, fun k hk ↦ ?_⟩
     · have := hu _ (List.mem_append_left _ (List.mem_append_left _
         ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩)))
-      simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using! this
+      simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using this
     · rw [← hflag]
       exact hu _ (List.mem_append_left _ (List.mem_append_right _ List.mem_cons_self))
     · exact hu _ (List.mem_append_right _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩))

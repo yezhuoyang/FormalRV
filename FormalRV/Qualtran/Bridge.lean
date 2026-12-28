@@ -1,8 +1,8 @@
 /-!
 # Lean mirrors of Qualtran types
 
-This module defines Lean structures mirroring Qualtran Python types, so that paper instances can name
-Qualtran objects without going through Python. `QualtranPhysicalParameters` mirrors Qualtran's
+This module defines Lean structures mirroring Qualtran Python types, so that paper instances can
+name Qualtran objects without going through Python. `QualtranPhysicalParameters` mirrors Qualtran's
 surface-code `PhysicalParameters`, with the physical error rate in thousandths and the cycle time in
 tenths of a microsecond, and `default_params`, `beverland_superconducting_realistic` and
 `gidney_fowler_realistic` are its named models. `QualtranBloqSignature` mirrors a bloq signature.

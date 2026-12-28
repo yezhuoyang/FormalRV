@@ -5,22 +5,23 @@ import FormalRV.Audit.SharedGadgets.Semantic.Lookup.LookupPPRow
 /-!
 # Lookup circuit lowering and record footprint
 
-This module lowers the actual parsed `lookupPP` call, which expands into power-product compute, ANF XOR
-and measured release; argument values are substituted by the QParam elaborator. It pins `powerProduct`'s
-body expression-parametrically and lowers it (`g25_pp_is_the_parse`, `g25_pp_lower`), pins `lookupPP`'s
-own body and its two inlined calls (`lookupPPBody`, `lookupPP_is_the_parse`), and proves that the whole
-body lowers to `lookupPPCom` (`lookupPP_call_lower`). Compute and release lowering reuse the existing
-gadget proofs; the compute stage's record footprint (`Frames_ppPrefixAct`) and basis actions are shared
-arithmetic support. The coherent source contract is proved in `HoareLookupContract`.
+This module lowers the actual parsed `lookupPP` call, which expands into power-product compute, ANF
+XOR and measured release; argument values are substituted by the QParam elaborator. It pins
+`powerProduct`'s body expression-parametrically and lowers it (`g25_pp_is_the_parse`,
+`g25_pp_lower`), pins `lookupPP`'s own body and its two inlined calls (`lookupPPBody`,
+`lookupPP_is_the_parse`), and proves that the whole body lowers to `lookupPPCom`
+(`lookupPP_call_lower`). Compute and release lowering reuse the existing gadget proofs; the compute
+stage's record footprint (`Frames_ppPrefixAct`) and basis actions are shared arithmetic support. The
+coherent source contract is proved in `HoareLookupContract`.
 
-Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Semantic.Lookup.LookupPPRow`.
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.Lookup.LookupPPRow`.
 -/
 
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.LookupPP
 

@@ -19,8 +19,6 @@ reconstruction law of clause 64 (`ab_crtUnits`), the prime clause 25 and the win
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Success
 

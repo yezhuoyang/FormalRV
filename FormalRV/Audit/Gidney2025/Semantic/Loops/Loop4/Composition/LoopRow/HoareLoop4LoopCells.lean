@@ -3,16 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.LoopRow.HoareL
 /-!
 # Fourth-loop assertion shapes, state labels and record geometry
 
-This module gives the fourth loop's assertion shapes, state labels and record geometry. `core` is the loop's
-cells other than its record band, `laterBands` the record bands of the trips not yet run, and `state` the loop
-invariant after `j` trips; `input`, `output` and `family` are the parsed `assumes` and `ensures`, with
-`input_cells` and `output_cells`. It contains no proof that uses callee-body locality, and none of the claims
-that depended on such proofs; it does not prove the whole-parent composition.
+This module gives the fourth loop's assertion shapes, state labels and record geometry. `core` is
+the loop's cells other than its record band, `laterBands` the record bands of the trips not yet run,
+and `state` the loop invariant after `j` trips; `input`, `output` and `family` are the parsed
+`assumes` and `ensures`, with `input_cells` and `output_cells`. It contains no proof that uses
+callee-body locality, and none of the claims that depended on such proofs; it does not prove the
+whole-parent composition.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4LoopCells
 
@@ -55,7 +54,8 @@ theorem core_fit (v : String → Nat) (hl : LoopGuard v) (x : Nat) :
     id hl
   have hpw : v "w4" < 2 ^ v "w4" := Nat.lt_two_pow_self
   intro p hp
-  simp only [core, addrC, ppZ, rail1, resW, rail0, carryZ, flagC, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
+  simp only [core, addrC, ppZ, rail1, resW, rail0, carryZ, flagC, List.mem_append,
+    FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
     mem_zeroBandCells, List.mem_singleton] at hp
   rcases hp with (((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | rfl <;> dsimp only <;>
@@ -135,7 +135,8 @@ def resData : Writer :=
 def input : Writer :=
   ((((((Writer.ketConst false HoareLoop4Window.addressBand).tensor
     (.ketConst false HoareLoop4Window.productBand)).tensor
-    (.ketE (.var "acc0") (HoareLoop1CopyCells.dataBand "accBase" (.add (.var "f") (.lit 1))))).tensor
+    (.ketE (.var "acc0") (HoareLoop1CopyCells.dataBand "accBase"
+      (.add (.var "f") (.lit 1))))).tensor
     resData).tensor (.ketConst false (HoareLoop4Window.workBand false))).tensor
     (.ketConst false (HoareLoop4Window.workBand true))).tensor (.ketConst false recordBand)
 /-- the parsed `ensures` -/

@@ -19,15 +19,13 @@ import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
 /-!
 # The data action of the loaded lookup/add cell
 
-The loaded lookup/add cell makes two coherent address copies, runs the arithmetic channel, then undoes
-the copies. This module defines its data action `loadedAddAction`, expressed with the register decoder:
-only the target word changes, to the target plus the table entry addressed by the two source bands,
-modulo `2^n`.
+The loaded lookup/add cell makes two coherent address copies, runs the arithmetic channel, then
+undoes the copies. This module defines its data action `loadedAddAction`, expressed with the
+register decoder: only the target word changes, to the target plus the table entry addressed by the
+two source bands, modulo `2^n`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 8192
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedArithmetic
 

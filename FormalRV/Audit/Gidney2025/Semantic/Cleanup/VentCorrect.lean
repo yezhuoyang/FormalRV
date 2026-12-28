@@ -8,8 +8,8 @@ import FormalRV.QParamSpec.Hoare.Semantic
 /-!
 # Parsed deferred-phase correction and its basis calculations
 
-This module parses the deferred-phase correction `gVentReq` (the `ventCorrectAt` gadget) and carries its
-basis and vector calculations. The source states a full-register family
+This module parses the deferred-phase correction `gVentReq` (the `ventCorrectAt` gadget) and carries
+its basis and vector calculations. The source states a full-register family
 `Σ z α(z) (|z⟩_q[0,dim) ⊗ |mr⟩ on the records)` whose `ensures` multiplies each amplitude by
 `ventSignM(width, mr, tgtBase, tgtStride, z)`. The module reads the parsed bands and coefficient
 (`vcFamily`, `vc_assumes`, `vc_ensures`), lowers the gadget (`ventCorrectAt_lower`), shows that the
@@ -89,7 +89,6 @@ noncomputable def vcCell (dim mB st tB tS k : Nat) : BaseCom dim :=
 noncomputable abbrev vcChain (dim mB st tB tS : Nat) : Nat → BaseCom dim :=
   FormalRV.QParam.ExE.comAsc (vcCell dim mB st tB tS)
 
-set_option maxHeartbeats 1000000 in
 /-- **`ventCorrectAt` lowers to `vcChain`** — off the `.prog`, not off a transcription. -/
 theorem ventCorrectAt_lower (dim mB st width tB tS F : Nat) (env venv : List (String × Nat))
     (aenv : ArrEnv := []) :
@@ -217,8 +216,8 @@ theorem vcSign_unit (mB st tB tS : Nat) (f : BasisFn) :
 
 /-- `A ρ Aᴴ` on a rank-one `ρ` is rank-one again — the same step `c_eval_embedU_pure` takes for a
 `Com.embedU`, at an arbitrary matrix. -/
-theorem FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (dim : Nat) (A : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
-    (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
+theorem FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (dim : Nat)
+    (A : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
     A * (v * vᴴ) * Aᴴ = (A * v) * (A * v)ᴴ := by
   simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
@@ -283,8 +282,8 @@ theorem vcSign_value (mB st tB tS width mr y : Nat) (hst : 0 < st) (htS : 0 < tS
 /-- **`ventCorrectAt`'s phase, proved.**  The vent multiplies its input basis state by
 `(-1)^popCount(mr &&& y)` — the coefficient the `ensures` names.
 
-`FormalRV/Audit/Gidney2025/Semantic/Composition/BitAndValue.lean` connects this coefficient to the parsed
-`(-1)^popCountBelow(width, bitAnd(width, mr, y))`, using the same `andNN` bitwise model and
+`FormalRV/Audit/Gidney2025/Semantic/Composition/BitAndValue.lean` connects this coefficient to the
+parsed `(-1)^popCountBelow(width, bitAnd(width, mr, y))`, using the same `andNN` bitwise model and
 the existing `popCountBelow` evaluator. Its source-expression fuel is `F + width + 2`. -/
 theorem ventCorrectAt_phase (dim mB st tB tS width mr y : Nat) (hst : 0 < st) (htS : 0 < tS)
     (ht : ∀ k, k < width → tB + tS * k < dim)

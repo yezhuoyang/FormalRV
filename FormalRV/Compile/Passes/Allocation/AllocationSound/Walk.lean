@@ -22,8 +22,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv NExpr)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext VGadget rvDatabase Visible vbinders vbelow vcalls
-  visible_bind staticCtx static_visible)
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext VGadget rvDatabase Visible vbinders
+  vbelow vcalls visible_bind staticCtx static_visible)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.Passes.Allocation
 
@@ -163,7 +164,7 @@ theorem portTarget_live {fam : String} {env : Env} {Γ : LState} {L : Ledger}
         · exfalso
           simp only [Env.ground] at hgf
           exact hfam (hf ▸ hgf)
-        · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using! hg) hgf
+        · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using hg) hgf
       · cases h
   | .port e kind :: ops, t, h => by
       simp only [portTarget] at h
@@ -177,7 +178,7 @@ theorem portTarget_live {fam : String} {env : Env} {Γ : LState} {L : Ledger}
           have := hgood.ports s patch hs
           simp only [Env.ground, hlf, ite_true]
           exact this
-        · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using! hg) hgf
+        · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using hg) hgf
       · cases h
 
 /-! ## §3. Walking programs -/
@@ -222,7 +223,8 @@ theorem allocBody_forRange {call : ACall} {env : Env} {v : String} {lo hi : IdxE
 /-- The invariant at later cursors and fewer live ports. -/
 theorem Good.weaken {env env' : Env} {Γ Γ' : LState} {L : Ledger} (h : Good env Γ L)
     (hp : env.physAt Γ.cur.phys ≤ env'.physAt Γ'.cur.phys)
-    (hl : env.frame.logical + env.eval Γ.cur.logical ≤ env'.frame.logical + env'.eval Γ'.cur.logical)
+    (hl : env.frame.logical + env.eval Γ.cur.logical ≤ env'.frame.logical +
+    env'.eval Γ'.cur.logical)
     (hports : ∀ s p, PEntry.bound s p ∈ Γ'.ports → Live L (env'.frame.logical + env'.eval p)) :
     Good env' Γ' L :=
   ⟨fun i hi ↦ (h.phys i hi).imp id (fun h1 ↦ le_trans h1 hp),

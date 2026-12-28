@@ -3,10 +3,10 @@ import FormalRV.Compile.Artifact.ArtifactSurface
 /-!
 # Character-list index printer
 
-This module gives a proved character-list implementation `fmt` of the existing index printer, so artifact
-checking can avoid intermediate UTF-8 strings without changing any printed parameter expression. `correct`
-shows `(IdxExpr.fmt prec e).toList = fmt prec e`, and `index_correct` / `pretty_correct` transfer it to the
-artifact surface's `index` printer.
+This module gives a proved character-list implementation `fmt` of the existing index printer, so
+artifact checking can avoid intermediate UTF-8 strings without changing any printed parameter
+expression. `correct` shows `(IdxExpr.fmt prec e).toList = fmt prec e`, and `index_correct` /
+`pretty_correct` transfer it to the artifact surface's `index` printer.
 -/
 
 namespace FormalRV.Compile.ArtifactIndexChars

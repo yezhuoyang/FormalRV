@@ -117,12 +117,14 @@ theorem eproj2_idem {a b : Fin n} (hab : a ≠ b) :
     _ = eproj (zW a) true * eproj (zW a) true * (eproj (zW b) true * eproj (zW b) true) := by
         rw [hc]; simp only [Matrix.mul_assoc]
     _ = _ := by
-        rw [eproj_mul_eproj (Fusion.wireOp_pauliZ_sq a), eproj_mul_eproj (Fusion.wireOp_pauliZ_sq b)]
+        rw [eproj_mul_eproj (Fusion.wireOp_pauliZ_sq a),
+          eproj_mul_eproj (Fusion.wireOp_pauliZ_sq b)]
         simp
 
 theorem offWire_eproj2 {a b t : Fin n} (hat : a ≠ t) (hbt : b ≠ t) :
     OffWire n t (eproj (zW a) true * eproj (zW b) true) :=
-  OffWire.mul (offWire_eproj (offWire_wireOp hat _) true) (offWire_eproj (offWire_wireOp hbt _) true)
+  OffWire.mul (offWire_eproj (offWire_wireOp hat _) true)
+    (offWire_eproj (offWire_wireOp hbt _) true)
 
 /-! ## §3. The identity -/
 
@@ -137,8 +139,8 @@ theorem qm_inv : qm (FormalRV.BQCode.Pauli.Z).toMatrix false *
     qm (FormalRV.BQCode.Pauli.Z).toMatrix true = 1 := by
   rw [pauliZ_eq]
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [qm, injPhase, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf <;>
-    simp [Complex.I_sq] <;> ring
+    simp [qm, injPhase, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf
+  simp [Complex.I_sq]
 
 /-- **`Q(Z)` and the negative quarter are inverse.** -/
 theorem injQ_inv (w : Fin n) :
@@ -149,8 +151,8 @@ theorem qm_inv₂ : qm (FormalRV.BQCode.Pauli.Z).toMatrix true *
     qm (FormalRV.BQCode.Pauli.Z).toMatrix false = 1 := by
   rw [pauliZ_eq]
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [qm, injPhase, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf <;>
-    simp [Complex.I_sq] <;> ring
+    simp [qm, injPhase, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf
+  simp [Complex.I_sq]
 
 /-- …and in the other order. -/
 theorem injQ_inv₂ (w : Fin n) : injQ (zW w) true * injQ (zW w) false = 1 := by
@@ -173,8 +175,8 @@ theorem qm_id₂ :
         qm (FormalRV.BQCode.Pauli.Z).toMatrix true) := by
   rw [pauliZ_eq, pauliX_eq]
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [qm, injPhase, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf <;>
-    simp <;> ring
+    simp [qm, injPhase, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf
+  simp
 
 /-- **The identity** (`fuse-toffoli`): in time order `Q(X_t) Z_t CCZ(a, b, t) Q(X_t)` is
 `i · Q(Z_t)⁻¹ CCX(a, b, t) Q(Z_t)⁻¹`, the rightmost factor first. -/

@@ -17,7 +17,6 @@ wrap addition's truncated comparison is its carry).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Exact
 
@@ -29,7 +28,6 @@ open FormalRV.Symbolic (tableOf)
 open FormalRV.Audit.IonQ.Compilation.Admission (IqAdm)
 open FormalRV.Audit.IonQ.Driver (iqQ iqXw iqAnc iqCtl)
 
-set_option maxHeartbeats 4000000 in
 /-- **The recorded division leaves no sign on the registers**: the record's condition and the
 division's, from the integer record's fit and the division's steps. -/
 theorem gcdDivP_stW {nb pad tr kap del tau nFix K gM nG x y : Nat} {c : ZMod (2 ^ nb - K)}
@@ -83,7 +81,6 @@ theorem gcdDivP_stW {nb pad tr kap del tau nFix K gM nG x y : Nat} {c : ZMod (2 
     (fun k h1 h2 ↦ ⟨by have := (hz k h1 h2).2.2.1; omega, by have := (hz k h1 h2).2.2.2; omega⟩)
     hsg
 
-set_option maxHeartbeats 4000000 in
 /-- **The recorded multiplication leaves no sign on the registers.** -/
 theorem gcdMulP_stW {nb pad tr kap del tau nFix K gM nG x y : Nat}
     (tape : Nat → Bool) (hg : nb + 2 ≤ gM)
@@ -161,7 +158,6 @@ def AffSignOk (nb kap del tau K gPad gTr gG gFix gw hw rr : Nat) (sg t : Nat →
     wrapOk nb kap del 0 K ty (complVal nb kap K (affY2 nb kap K gw hw rr sg t x y tx ty t3 r rn)) ∧
     wrapOk nb kap del 0 K tx (complVal nb kap K (affX5 nb kap K gw hw rr sg t x y tx ty t3 r rn))
 
-set_option maxHeartbeats 40000000 in
 /-- **The point addition's chain meets its conditions on the registers**: its parts' conditions
 for no sign and its clearings' entries hold, when the integer run is exact and leaves no sign,
 over a word clear on the GCD's, the square-subtract's and the lookups' scratch. -/
@@ -319,11 +315,14 @@ theorem aff_ok (ae : ArrEnv) (tape : Nat → Bool) {nb gM w0 wWin kap del tau rh
   · rw [stW_rtx (by omega), stW_rx, m1 htx, m1 bx5]; exact s10
   · rw [btx hm]; unfold affEnt; rw [ite_eq_left rfl]; simp
   · rw [bty hm]; unfold affEnt; rw [ite_eq_right (by omega), ite_eq_left rfl]; simp
-  · rw [btx hm]; unfold affEnt; rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]; simp
   · rw [btx hm]; unfold affEnt
-    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]; simp
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]; simp
+  · rw [btx hm]; unfold affEnt
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]
+    simp
   · rw [bty hm]; unfold affEnt
-    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]; simp
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_right (by omega)]; simp
 
 /-! ## The model's admission -/
 
@@ -334,7 +333,6 @@ def IqAddSign (aenv : ArrEnv) (v : String → Nat) (m a x y : Nat) : Prop :=
     (v "gFix") (v "gwid") (v "hwid") (v "rho") (iqSg v) (iqTc v) x y (iqTx aenv v m a)
     (iqTy aenv v m a) (iqT3 aenv v m a) (maskVal aenv 0 m) (maskVal aenv 1 m)
 
-set_option maxHeartbeats 40000000 in
 /-- **Window `m + 1` admits its data when its integer run is exact and leaves no sign**: on every
 word with the data of a reduced point whose `x` is not the entry's, the chain meets its parts'
 conditions, holds the entries where it clears, keeps the window, and leaves the ancillas and
@@ -344,7 +342,7 @@ theorem iq_addOk (aenv : ArrEnv) (v : String → Nat) (dim m a x y : Nat)
     (ha : a < 2 ^ v "wWin") (hx : x < iqP v) (hy : y < iqP v)
     (hne : (x : ZMod (iqP v)) ≠ iqTx aenv v m a) (hok : IqAddInt aenv v m a x y)
     (hsg : IqAddSign aenv v m a x y) : AddOk aenv v dim m a (ptData v x y) := by
-  haveI : Fact (2 ^ v "nb" - v "cc").Prime := hP
+  have : Fact (2 ^ v "nb" - v "cc").Prime := hP
   have hnb := A.nb4; have hmK := A.mKap; have hkap := A.kapHalf; have hww := A.ww
   have hw2 := A.w2; have hcc := A.cc1; have hck := A.cck; have hmR := A.mRho
   have hmGw := A.mGw; have hmG := A.mG; have hgw := A.gw; have hgwF := A.gwFit

@@ -17,7 +17,8 @@ open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords rvDatabase)
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords rvDatabase)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.CanonicalSourceExecution (Word product)
 open FormalRV.Compile.AddressedPauliMatrix (Density)
@@ -254,37 +255,37 @@ theorem pmasks_pcovered (pcs : String → List IdxExpr → IdxExpr → List IdxE
       intro e he i hc
       simp only [pmasksBy, List.mem_map] at he
       obtain ⟨a, ha, rfl⟩ := he
-      refine ⟨a, by simpa [pwrittenBy] using! ha, ?_⟩
+      refine ⟨a, by simpa [pwrittenBy] using ha, ?_⟩
       split at hc <;> exact hc
   | .leaf (.fusedH _ _ h₁ p h₂) => by
       intro e he i hc
       simp only [pmasksBy, List.mem_map] at he
       obtain ⟨a, ha, rfl⟩ := he
-      refine ⟨a, by simpa only [pwrittenBy] using! ha, ?_⟩
+      refine ⟨a, by simpa only [pwrittenBy] using ha, ?_⟩
       split at hc <;> exact hc
   | .leaf (.hadamard _ _ h) => by
       intro e he i hc
       simp only [pmasksBy, List.mem_map] at he
       obtain ⟨a, ha, rfl⟩ := he
-      refine ⟨a, by simpa only [pwrittenBy] using! ha, ?_⟩
+      refine ⟨a, by simpa only [pwrittenBy] using ha, ?_⟩
       split at hc <;> exact hc
   | .leaf (.fusedPair _ _ _ p a₃ _ _) => by
       intro e he i hc
       simp only [pmasksBy, List.mem_map] at he
       obtain ⟨a, ha, rfl⟩ := he
-      refine ⟨a, by simpa only [pwrittenBy] using! ha, ?_⟩
+      refine ⟨a, by simpa only [pwrittenBy] using ha, ?_⟩
       split at hc <;> exact hc
   | .leaf (.ccz _ _ _ us ns) => by
       intro e he i hc
       simp only [pmasksBy, List.mem_map] at he
       obtain ⟨a, ha, rfl⟩ := he
-      refine ⟨a, by simpa only [pwrittenBy] using! ha, ?_⟩
+      refine ⟨a, by simpa only [pwrittenBy] using ha, ?_⟩
       split at hc <;> exact hc
   | .leaf (.toffoli _ _ _ pre x₁ us ns x₂ post) => by
       intro e he i hc
       simp only [pmasksBy, List.mem_map] at he
       obtain ⟨a, ha, rfl⟩ := he
-      refine ⟨a, by simpa only [pwrittenBy] using! ha, ?_⟩
+      refine ⟨a, by simpa only [pwrittenBy] using ha, ?_⟩
       split at hc <;> exact hc
   | .seq a b => ((pmasks_pcovered pcs a).mono fun w hw ↦ List.mem_append_left _ hw).append
       ((pmasks_pcovered pcs b).mono fun w hw ↦ List.mem_append_right _ hw)
@@ -302,7 +303,7 @@ theorem portSlot_freeVars {slot : IdxExpr} {j : Nat} {x : String}
   · simp [FormalRV.Symbolic.NExpr.freeVars] at h
   · split at h
     · exact h
-    · simpa [FormalRV.Symbolic.NExpr.freeVars] using! h
+    · simpa [FormalRV.Symbolic.NExpr.freeVars] using h
 
 /-- The masks name only source names. -/
 theorem pmasks_free (pcs : String → List IdxExpr → IdxExpr → List IdxExpr) :
@@ -319,7 +320,7 @@ theorem pmasks_free (pcs : String → List IdxExpr → IdxExpr → List IdxExpr)
       split at hx
       · rename_i hs
         have := List.all_eq_true.mp hs x (portSlot_freeVars hx)
-        simpa using! this
+        simpa using this
       · simp [PEntry.freeVars] at hx
   | .leaf (.readout slot _ _) => by
       intro m hm x hx
@@ -329,7 +330,7 @@ theorem pmasks_free (pcs : String → List IdxExpr → IdxExpr → List IdxExpr)
       · rename_i hs
         simp only [PEntry.freeVars] at hx
         have := List.all_eq_true.mp hs x hx
-        simpa using! this
+        simpa using this
       · simp [PEntry.freeVars] at hx
   | .leaf (.fused _ _ _ a₀ a₁ a₂ _ _ _ _ _ _) => by
       intro m hm x hx
@@ -339,7 +340,7 @@ theorem pmasks_free (pcs : String → List IdxExpr → IdxExpr → List IdxExpr)
       · rename_i hs
         simp only [PEntry.freeVars] at hx
         have := List.all_eq_true.mp hs x hx
-        simpa using! this
+        simpa using this
       · simp [PEntry.freeVars] at hx
   | .leaf (.fusedH _ _ h₁ p h₂) => by
       intro m hm x hx
@@ -349,7 +350,7 @@ theorem pmasks_free (pcs : String → List IdxExpr → IdxExpr → List IdxExpr)
       · rename_i hs
         simp only [PEntry.freeVars] at hx
         have := List.all_eq_true.mp hs x hx
-        simpa using! this
+        simpa using this
       · simp [PEntry.freeVars] at hx
   | .leaf (.hadamard _ _ h) => by
       intro m hm x hx
@@ -359,7 +360,7 @@ theorem pmasks_free (pcs : String → List IdxExpr → IdxExpr → List IdxExpr)
       · rename_i hs
         simp only [PEntry.freeVars] at hx
         have := List.all_eq_true.mp hs x hx
-        simpa using! this
+        simpa using this
       · simp [PEntry.freeVars] at hx
   | .leaf (.fusedPair _ _ _ p a₃ _ _) => by
       intro m hm x hx
@@ -369,7 +370,7 @@ theorem pmasks_free (pcs : String → List IdxExpr → IdxExpr → List IdxExpr)
       · rename_i hs
         simp only [PEntry.freeVars] at hx
         have := List.all_eq_true.mp hs x hx
-        simpa using! this
+        simpa using this
       · simp [PEntry.freeVars] at hx
   | .leaf (.ccz _ _ _ us ns) => by
       intro m hm x hx
@@ -379,7 +380,7 @@ theorem pmasks_free (pcs : String → List IdxExpr → IdxExpr → List IdxExpr)
       · rename_i hs
         simp only [PEntry.freeVars] at hx
         have := List.all_eq_true.mp hs x hx
-        simpa using! this
+        simpa using this
       · simp [PEntry.freeVars] at hx
   | .leaf (.toffoli _ _ _ pre x₁ us ns x₂ post) => by
       intro m hm x hx
@@ -389,7 +390,7 @@ theorem pmasks_free (pcs : String → List IdxExpr → IdxExpr → List IdxExpr)
       · rename_i hs
         simp only [PEntry.freeVars] at hx
         have := List.all_eq_true.mp hs x hx
-        simpa using! this
+        simpa using this
       · simp [PEntry.freeVars] at hx
   | .seq a b => fun m hm ↦ (List.mem_append.mp hm).elim (pmasks_free pcs a m)
       (pmasks_free pcs b m)
@@ -431,7 +432,8 @@ theorem pbar_pcovers {pbar : List IdxExpr} {ports : List PEntry} (h : pbarOK pba
       exact hc
     · cases h2
 
-theorem lays_ports {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fam π nchecks sums C F Γ v q Γ') :
+theorem lays_ports {Γ Γ' : LState} {v : VProg} {q : Prog}
+    (h : Lays fam π nchecks sums C F Γ v q Γ') :
     ∃ pre, Γ'.ports = pre ++ Γ.ports ∧ PCoveredBy pre (pwritten sums v) := by
   induction h with
   | skip => exact ⟨[], rfl, by simp [PCoveredBy]⟩
@@ -455,7 +457,7 @@ theorem lays_ports {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fam π nch
   | fusedH | hadamard | fusedPair | ccz | toffoli =>
       refine ⟨_, rfl, fun m hm i hc ↦ ?_⟩
       obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hm
-      exact ⟨a, by simpa only [pwritten, pwrittenBy, PEntry.slot] using! ha, hc⟩
+      exact ⟨a, by simpa only [pwritten, pwrittenBy, PEntry.slot] using ha, hc⟩
   | frame => exact ⟨[], rfl, by simp [PCoveredBy]⟩
   | condFrame | condFrameSrc => exact ⟨[], rfl, by simp [PCoveredBy]⟩
   | @guard _ Γ Γ₁ s b q band _ _ _ _ => exact ⟨_, rfl, pmasks_pcovered _ b⟩
@@ -624,7 +626,8 @@ theorem shift_logical (env : Env) (c W : Cursors) (n : IdxExpr) :
     env.eval (c.shift n W).logical = env.eval c.logical + env.eval n * env.eval W.logical := rfl
 
 theorem lays_logical (env : Env) {Γ Γ' : LState} {v : VProg} {q : Prog}
-    (h : Lays fam π nchecks sums C F Γ v q Γ') : env.eval Γ.cur.logical ≤ env.eval Γ'.cur.logical := by
+    (h : Lays fam π nchecks sums C F Γ v q Γ') :
+    env.eval Γ.cur.logical ≤ env.eval Γ'.cur.logical := by
   induction h with
   | skip => exact le_refl _
   | seq _ _ iha ihb => exact le_trans iha ihb

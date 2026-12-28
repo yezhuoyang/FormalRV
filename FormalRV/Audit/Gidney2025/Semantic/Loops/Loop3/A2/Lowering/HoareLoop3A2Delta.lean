@@ -6,15 +6,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2PostF
 
 This module specializes the exact five-index source family to single labels. The index encoding
 `encode` is injective (`encode_injective`), the Dirac table `delta` at one index gives the amplitude
-context `deltaCtx` (`delta_amplitude`, `sum_delta`), and there the input family is one basis vector and
-the output family is `√(1/2)` times the phased basis vector of the output label (`input_vector`,
-`output_vector`). These are the basis instances needed when a parent consumes the coherent conditional
-row.
+context `deltaCtx` (`delta_amplitude`, `sum_delta`), and there the input family is one basis vector
+and the output family is `√(1/2)` times the phased basis vector of the output label (`input_vector`,
+`output_vector`). These are the basis instances needed when a parent consumes the coherent
+conditional row.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Delta
 
@@ -34,7 +32,7 @@ private theorem pair_injective (B x y z t : Nat) (hB : 0 < B) (hx : x < B) (hz :
     (he : x + B * y = z + B * t) : x = z ∧ y = t := by
   have hh := congrArg (· % B) he
   have h1 : x = z := by
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hz] using! hh
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hz] using hh
   rw [h1] at he
   exact ⟨h1, Nat.eq_of_mul_eq_mul_left hB (Nat.add_left_cancel he)⟩
 
@@ -109,7 +107,7 @@ theorem input_vector (F : Nat) (c : Ctx) (v : String → Nat)
     Ket.toVec gDefs F (deltaCtx c v k) (v "dim") (family (.amp "α" ampIdx) w) =
       f_to_vec (v "dim") (basisOf gDefs F (context (deltaCtx c v k) k) w (fun _ ↦ false)) := by
   rw [HoareLoop3A2Family.family_vector gDefs F (deltaCtx c v k) v hv _ w hw]
-  simpa using! sum_delta F c v hv k hk (fun _ ↦ 1)
+  simpa using sum_delta F c v hv k hk (fun _ ↦ 1)
     (fun p ↦ basisOf gDefs F (context (deltaCtx c v k) p) w (fun _ ↦ false))
 
 theorem output_vector (F : Nat) (c : Ctx) (v : String → Nat)

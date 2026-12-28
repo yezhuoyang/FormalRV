@@ -4,13 +4,15 @@ import FormalRV.QParam.Elab
 # The cost of a ground circuit does not read its environment
 
 This module proves that `Circ.costN?` gives the same result in any `VarEnv` on a ground circuit
-(`costN?_env_congr`), using `litE_eval_congr` for literal expressions. This lets a cost lemma stated with
-one environment instantiate a loop rule's cell hypothesis, which prices under a different environment.
-`costN?_cifPar` and `costN?_keptParity` show that a record-parity node `Circ.cifPar` costs its body once.
+(`costN?_env_congr`), using `litE_eval_congr` for literal expressions. This lets a cost lemma stated
+with one environment instantiate a loop rule's cell hypothesis, which prices under a different
+environment. `costN?_cifPar` and `costN?_keptParity` show that a record-parity node `Circ.cifPar`
+costs its body once.
 
 The loop rule `cost_call_forRange_sum` elaborates its cell under the loop binder pushed onto one
-environment and prices it under another. A `<g>_cost` lemma states one environment in both positions,
-so without this theorem it cannot discharge that cell hypothesis when the cell is itself a call.
+environment and prices it under another. A `<g>_cost` lemma states one environment in both
+positions, so without this theorem it cannot discharge that cell hypothesis when the cell is itself
+a call.
 
 The hypothesis is `isGround`, not closedness of the term: at a symbolic width `elabAt` produces an
 `unrollAsc` that no kernel reduction finishes, yet `isGround_unrollAsc` proves groundness from a

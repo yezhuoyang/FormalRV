@@ -14,9 +14,6 @@ call lowers to the three lowered gadgets; `jcLa_eval`: its channel is the shared
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
@@ -45,7 +42,8 @@ theorem la_lower (W tB L eB cB jL D Du sB yB tOff cb F : Nat) (h2 : 2 ≤ W) (hW
     (hL : (GExpr.var "wExp").eval env aenv = L) (heB : (GExpr.var "expWire").eval env aenv = eB)
     (hcB : (GExpr.var "cBase").eval env aenv = cB) (hjL : (GExpr.var "jL").eval env aenv = jL) :
     (elabAt jcGadgets aenv (F + 12 * D + 50) env
-        (.call "jcLookupAdd" ([D + 1, Du + 1, sB, yB, tOff, cb].map GExpr.lit) MapExpr.idM)).toBaseCom
+        (.call "jcLookupAdd" ([D + 1, Du + 1, sB, yB, tOff, cb].map GExpr.lit)
+        MapExpr.idM)).toBaseCom
       aenv dim venv 0 = some (jcLaCom aenv dim W tB L eB cB jL D Du sB yB tOff cb) := by
   have hW0 := hW; have htB0 := htB; have hL0 := hL; have heB0 := heB; have hcB0 := hcB
   simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv] at hW htB hL heB
@@ -65,7 +63,8 @@ theorem la_lower (W tB L eB cB jL D Du sB yB tOff cb F : Nat) (h2 : 2 ≤ W) (hW
   refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
   · rw [show F + 12 * D + 47 = (F + 12 * D + 46) + 1 by ring, call_lits aenv env rfl _
       [W, jL, tB, yB, cB, cb + 2 ^ (D + 1) - 2] (M' := MapExpr.idM) (by rfl) rfl
-      (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, hW, htB, hcB, hjL]) _ rfl,
+      (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, hW, htB, hcB, hjL]) _
+        rfl,
       show F + 12 * D + 46 + 1 = (F + 12 * D + 27) + 20 by ring]
     exact adder_lower aenv env venv dim W jL tB yB cB _ (F + 12 * D + 27) h2 hWj
   · rw [show F + 12 * D + 47 = (F + 12 * D + 46) + 1 by ring, call_lits aenv env rfl _

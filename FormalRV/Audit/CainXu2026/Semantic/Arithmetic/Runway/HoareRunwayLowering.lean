@@ -4,15 +4,14 @@ import FormalRV.QParamSpec.Hoare.GroundArrays
 /-!
 # Cain–Xu runway lowering under ambient lookup tables
 
-This module reuses the QCLA runway lowering inside callers that carry lookup tables. `call` is the literal
-`qclaRunwayAddC` call; `ground_certificate` and `elaboration_arrays` show that its elaboration at
-`cxGadgets` is ground and ignores the array environment, and `parsed_runway` lowers the actual runway call
-under arbitrary ambient lookup tables. Only literal-index and source-elaboration transport is needed; the
-adder is not reproved.
+This module reuses the QCLA runway lowering inside callers that carry lookup tables. `call` is the
+literal `qclaRunwayAddC` call; `ground_certificate` and `elaboration_arrays` show that its
+elaboration at `cxGadgets` is ground and ignores the array environment, and `parsed_runway` lowers
+the actual runway call under arbitrary ambient lookup tables. Only literal-index and
+source-elaboration transport is needed; the adder is not reproved.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
 set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.CainXu2026.HoareRunwayLowering

@@ -8,9 +8,9 @@ import FormalRV.QParamSpec.Core.SourceLoad
 
 This module lets a `.qec` file claim its own cost and holds it to that claim. `QECCost` and `costOf`
 count the parsed program, `parseResource` and `declared` read the file's `resource` line, and
-`specQECCostOK` checks every written key against the count; `resourceKeysPresent` lists the keys this
-rail can check. The command `qec_resource_def` (`elabQecResourceDef`) declares the claim as the parse of
-the file's own line.
+`specQECCostOK` checks every written key against the count; `resourceKeysPresent` lists the keys
+this rail can check. The command `qec_resource_def` (`elabQecResourceDef`) declares the claim as the
+parse of the file's own line.
 -/
 
 namespace FormalRV.QParamSpecQEC

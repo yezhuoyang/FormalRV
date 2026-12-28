@@ -4,14 +4,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnlo
 /-!
 # Round's phase in the parsed row's terms
 
-This module gives the round's phase in the parsed row's terms. The vent's record sign on `old` times HalfB's
-wrap signs is `(-1)^(l3PhaseRound + Σ_k saved bits)` (`sign_total`): each HalfB trip's wrap bit is the
-complement of the forward step's (`sgnB_eq`), so `m·(1-w) ≡ m + m·w (mod 2)`.
+This module gives the round's phase in the parsed row's terms. The vent's record sign on `old` times
+HalfB's wrap signs is `(-1)^(l3PhaseRound + Σ_k saved bits)` (`sign_total`): each HalfB trip's wrap
+bit is the complement of the forward step's (`sgnB_eq`), so `m·(1-w) ≡ m + m·w (mod 2)`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -70,7 +68,8 @@ theorem sgnB_eq (T : Tables) (v : String → Nat) (ms x old : Nat) (hold : old <
   set p := T.pr (v "i")
   set c := cN T (v "w3") (v "i") (jR v) x
   set k' := v "W3b" - 1 - n with hk'
-  have hb : bsum p c (v "w3") (v "W3b") old (newN T v x old) n = fsum p c (v "w3") old (k' + 1) := by
+  have hb : bsum p c (v "w3") (v "W3b") old (newN T v x old) n =
+    fsum p c (v "w3") old (k' + 1) := by
     unfold newN
     rw [bsum_eq_fsum _ _ _ _ _ hp _ hn'.le, show v "W3b" - n = k' + 1 by omega]
   have hL : term p c (v "w3") k' (winK (v "w3") old k') < p := Nat.mod_lt _ hp

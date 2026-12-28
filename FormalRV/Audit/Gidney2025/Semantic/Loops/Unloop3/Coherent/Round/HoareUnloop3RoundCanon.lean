@@ -3,17 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnlo
 /-!
 # Round admission cells and canonical half members
 
-This module gives the round's admission cells for its two halves (`cellsA`, `cellsB`, spelled out by `ZA` and
-`ZB`), and the canonical reading of an admitted label as a half's member label. A label meeting HalfA's cells
-is HalfA's member at its own spectator word, window and residue with accumulator `0` (`canonA`); a label
-meeting HalfB's cells is HalfB's member at its own words (`canonB`). The halves' exit maps change a label only
-on the accumulator rail and the half's record band.
+This module gives the round's admission cells for its two halves (`cellsA`, `cellsB`, spelled out by
+`ZA` and `ZB`), and the canonical reading of an admitted label as a half's member label. A label
+meeting HalfA's cells is HalfA's member at its own spectator word, window and residue with
+accumulator `0` (`canonA`); a label meeting HalfB's cells is HalfB's member at its own words
+(`canonB`). The halves' exit maps change a label only on the accumulator rail and the half's record
+band.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -210,7 +208,8 @@ theorem canonB (v : String → Nat) (f : Nat → Bool) (hf : Meets (cellsB v) f)
   have z := (meetsB_iff v f).mp hf
   rw [hLabB_ite]
   by_cases c1 : slotB0 v ≤ q ∧ q < slotB0 v + v "W3b"
-  · rw [ite_eq_left c1, ← z.ms (q - slotB0 v) (by omega), show slotB0 v + (q - slotB0 v) = q by omega]
+  · rw [ite_eq_left c1, ← z.ms (q - slotB0 v) (by omega), show slotB0 v + (q - slotB0 v) =
+      q by omega]
   rw [ite_eq_right c1]
   by_cases c2 : q = flag v
   · rw [ite_eq_left c2, c2]; exact z.flg.symm

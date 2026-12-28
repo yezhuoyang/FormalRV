@@ -14,13 +14,12 @@ import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedStateValue
 
 This module defines the words of the multiplication loop of `gModExpIdealLoaded`. Multiplication `m`
 reads exponent window `m` and updates both registers; after `r` of them the registers hold the two
-halves of the production state, the source's `geModState` (`meSN`, `meStN`, layout `MELay`). It proves
-that each multiplication admits and advances the word before it (`me_adm`, `me_step`), and sequences the
-multiplications through any rows that fix and write those words (`me_chainV`).
+halves of the production state, the source's `geModState` (`meSN`, `meStN`, layout `MELay`). It
+proves that each multiplication admits and advances the word before it (`me_adm`, `me_step`), and
+sequences the multiplications through any rows that fix and write those words (`me_chainV`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gModExpIdealLoaded`: the words of the multiplication loop
 
@@ -136,7 +135,7 @@ theorem me_step (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) {m : Nat}
           cb + m * (2 * nW * laM (wE + wM) W) + 2 * nW * laM (wE + wM) W ≤ q)) := by omega
   rcases hr with h | h | h | h | h | h | h | h <;>
     simp (disch := omega) only [maPreN, maClrN, testBit_setRegN_in, testBit_setRegN_out,
-      Nat.zero_testBit, Nat.sub_self]
+      Nat.zero_testBit]
 
 /-- multiplication `m` admits the word before it -/
 theorem me_adm (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) {m : Nat} (hm : m < nM)
@@ -165,7 +164,7 @@ theorem me_adm (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) {m : Nat} 
           cb + m * (2 * nW * laM (wE + wM) W) + 2 * nW * laM (wE + wM) W ≤ q)) := by omega
   rcases hr with h | h | h | h | h | h | h | h <;>
     simp (disch := omega) only [meStN, maPreN, maClrN, testBit_setRegN_in, testBit_setRegN_out,
-      Nat.zero_testBit, Nat.sub_self]
+      Nat.zero_testBit]
 
 theorem me_lt (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) (r : Nat) {z : Nat}
     (hz : z < 2 ^ dim) :
@@ -204,12 +203,10 @@ theorem me_fO (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) {m : Nat} (
       (bandFrame_setRegN _ _ 0 _ _ (Or.inl (by omega)))).comp
       (bandFrame_setRegN _ _ 1 _ _ (Or.inl (by omega)))
   · intro x y hxy
-    beta_reduce
     rw [getRegN_congr (fun j hj ↦ hxy (pb + j) (Or.inl (by omega))),
       getRegN_congr (y := y) (fun j hj ↦ hxy (wb + j) (Or.inl (by omega))),
       getRegN_congr (y := y) (fun j hj ↦ hxy (xw + m * wE + j) (Or.inl (by omega)))]
   · intro x y hxy
-    beta_reduce
     rw [getRegN_congr (fun j hj ↦ hxy (pb + j) (Or.inl (by omega))),
       getRegN_congr (y := y) (fun j hj ↦ hxy (wb + j) (Or.inl (by omega))),
       getRegN_congr (y := y) (fun j hj ↦ hxy (xw + m * wE + j) (Or.inl (by omega)))]

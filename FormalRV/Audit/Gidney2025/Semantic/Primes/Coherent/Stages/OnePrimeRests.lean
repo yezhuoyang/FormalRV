@@ -3,14 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Stages.OnePrimeStage5b
 /-!
 # Where the third loop and its reversal forget wires
 
-This module locates the third loop's and its reversal's forgotten wires: the third loop forgets wires of its
-record span only (`l3_rest_span`), and the reverse loop forgets wires of its record band only, never a
-forward record it reads (`u3_rest`).
+This module locates the third loop's and its reversal's forgotten wires: the third loop forgets
+wires of its record span only (`l3_rest_span`), and the reverse loop forgets wires of its record
+band only, never a forward record it reads (`u3_rest`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -18,7 +16,9 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisForget (restWires_lt mem_restWires)
 open HoareLoop3Coherent (outWires endN)
-open HoareUnloop3Coherent (tpOutKet tpOutW ctxR valsR valsR_ne tpFuel rs_vals_facts rs_bands tp_bands topW recWires recWires0_vals rd_fam_mem CWFN l3Defs S0R)
+open HoareUnloop3Coherent
+  (tpOutKet tpOutW ctxR valsR valsR_ne tpFuel rs_vals_facts rs_bands tp_bands topW recWires
+  recWires0_vals rd_fam_mem CWFN l3Defs S0R)
 open HoareUnloop3RoundsCells (withU2)
 open HoareDlogTables (Tables)
 
@@ -37,14 +37,15 @@ theorem l3_rest_span (w : String → Nat) (q : Nat) (hq : q ∈ restWires (w "di
       (Or.inr ((mem_stride1 _ _ _).mpr ⟨by omega, by omega⟩)))))))))))
 
 section u3
-variable (F : Nat) (v : String → Nat) (ha : 2 ≤ v "W3a") (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb")
+variable (F : Nat) (v : String → Nat) (ha : 2 ≤ v "W3a")
+    (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb")
   (T : Tables) (hp1 : 1 < T.pr (v "i"))
   (hcap : T.pr (v "i") ≤ 2 ^ (v "W3b" * v "w3")) (hF : 2 * v "W3a" + 2 * v "W3b" + 30 ≤ F)
 include ha htop0 hp1 hcap hF
 
 /-- the reverse loop's `ensures` names its spectator ranges and the forward records -/
-theorem tpOutW_names (c : Ctx) (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (hT : T.At c) (p : Nat × Nat) (q : Nat)
-    (hq : q < v "cb" ∨ (v "cb" + topW v ≤ q ∧ q < v "dim") ∨ q ∈ recWires (withU2 v 0)) :
+theorem tpOutW_names (c : Ctx) (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (hT : T.At c) (p : Nat × Nat)
+    (q : Nat) (hq : q < v "cb" ∨ (v "cb" + topW v ≤ q ∧ q < v "dim") ∨ q ∈ recWires (withU2 v 0)) :
     q ∈ Writer.wires l3Defs (F + 1) (ctxR c p) tpOutW := by
   obtain ⟨hw, ha1, ht1⟩ := rs_vals_facts F c v hv ha htop0 T hT hp1 hcap hF p
   obtain ⟨-, bl, -, bd, br, ba, bp, b0r, b1r, b2r, bf, -, bs, brec⟩ :=

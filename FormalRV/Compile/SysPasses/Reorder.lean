@@ -76,7 +76,8 @@ theorem runL_move_front (step : S → E → Option S) (x : E) :
       rw [e1, hy s, ← e2]
       rfl
 
-/-- "`i` executes no later than `j`": earlier start, or the same start and earlier program position. -/
+/-- "`i` executes no later than `j`": earlier start, or the same start and earlier program
+position. -/
 def TimeLE (start : ℕ → ℕ) (i j : ℕ) : Prop := start i < start j ∨ (start i = start j ∧ i ≤ j)
 
 instance (start : ℕ → ℕ) : DecidableRel (TimeLE start) := fun i j => by

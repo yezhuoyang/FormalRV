@@ -24,7 +24,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-/-- The block rounds under an idle cadence: `Va` active rounds at `εr`, `Vi` storage rounds at `εi`. -/
+/-- The block rounds under an idle cadence: `Va` active rounds at `εr`, `Vi` storage rounds at
+`εi`. -/
 def idleSplit (Va Vi : ℕ) (εr εi : ℝ) : List (ℕ × ℝ) := [(Va, εr), (Vi, εi)]
 
 /-- The split's budget is `Va · b(εr) + Vi · b(εi)`. -/
@@ -39,7 +40,8 @@ rounds', `k` the coverage factor `P/R`: from `V ≤ Va + k · Vi`, the split cha
 `V · b(εr)`. -/
 theorem idleSplit_ge (V Va Vi : ℕ) (k εr εi : ℝ) (hcov : (V : ℝ) ≤ Va + k * Vi)
     (hr : 0 ≤ εr / (1 - εr)) (hi : k * (εr / (1 - εr)) ≤ εi / (1 - εi)) :
-    (V : ℝ) * (εr / (1 - εr)) ≤ ((capsOf (idleSplit Va Vi εr εi)).map (fun q ↦ q / (1 - q))).sum := by
+    (V : ℝ) * (εr / (1 - εr)) ≤
+    ((capsOf (idleSplit Va Vi εr εi)).map (fun q ↦ q / (1 - q))).sum := by
   rw [idleSplit_budget]
   have hVi : (0 : ℝ) ≤ Vi := Nat.cast_nonneg _
   calc (V : ℝ) * (εr / (1 - εr)) ≤ (Va + k * Vi) * (εr / (1 - εr)) :=

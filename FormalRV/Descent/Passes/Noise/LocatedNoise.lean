@@ -72,7 +72,8 @@ theorem recFlip_trace {k : Nat} (hk : k < dim) (ρ : Square dim) : (recFlip k ρ
   c_eval_trace_preserving (comOK_recFlip hk) ρ
 
 theorem c_eval_condNotCom (k : Nat) (Cb : BaseCom dim) (ρ : Square dim) :
-    c_eval (FormalRV.QParamPPM.CczTeleport.condNotCom k Cb) ρ = recFlip k (c_eval (Com.meas k Cb Com.cskip) (recFlip k ρ)) := by
+    c_eval (FormalRV.QParamPPM.CczTeleport.condNotCom k Cb) ρ =
+    recFlip k (c_eval (Com.meas k Cb Com.cskip) (recFlip k ρ)) := by
   simp only [FormalRV.QParamPPM.CczTeleport.condNotCom, recFlip, recFlipCom, c_eval_useq]
 
 /-- **The located error rates of the PPM machine**, one per kind of location. -/
@@ -362,7 +363,8 @@ theorem LocatedAs.close {rs : LocRates} (hrs : rs.Nonneg) {ae : ArrEnv} {env : V
     obtain ⟨cN, tN, eN⟩ := conj_step (chan_recFlip hk) (recFlip_trace hk) cM tM eM
     have el : locSum rs (.condNot c b) v = locSum rs b v := by
       simp only [locSum, countL, countT]
-    refine ⟨FormalRV.QParamPPM.CczTeleport.condNotCom k Cb, FormalRV.QParamSpecPPM.AllocatedNormalization.condNot hw hCb, cN,
+    refine ⟨FormalRV.QParamPPM.CczTeleport.condNotCom k Cb,
+      FormalRV.QParamSpecPPM.AllocatedNormalization.condNot hw hCb, cN,
       fun ρ hρ ↦ ?_, fun ρ hρ O hO ↦ ?_⟩
     · rw [c_eval_condNotCom]
       exact tN ρ hρ
@@ -394,7 +396,8 @@ inductive IdealAs (ae : ArrEnv) (dim : Nat) (env : VarEnv) :
   | condNot {cfg : Placement} {s s' : ACursor} {c : CSite} {w : GExpr} {b : QParamPPMAST}
       {Cb : BaseCom dim} (hw : controlWire s c = some w) (hk : w.eval env ae < dim)
       (hb : IdealAs ae dim env cfg s s' b Cb) :
-      IdealAs ae dim env cfg s s' (.condNot c b) (FormalRV.QParamPPM.CczTeleport.condNotCom (w.eval env ae) Cb)
+      IdealAs ae dim env cfg s s' (.condNot c b)
+        (FormalRV.QParamPPM.CczTeleport.condNotCom (w.eval env ae) Cb)
   | embed {cfg : Placement} {s s' : ACursor} {o : GExpr} {b : QParamPPMAST} {C : BaseCom dim}
       (hb : IdealAs ae dim env { cfg with dataOff := .add cfg.dataOff o } s s' b C) :
       IdealAs ae dim env cfg s s' (.embed o b) C
@@ -427,7 +430,8 @@ theorem LocatedAs.ideal {rs : LocRates} (hrs : rs.Nonneg) {ae : ArrEnv} {env : V
     exact LocatedAs.cond hw ihb
   | @condNot cfg s s' c w b Cb hw hk hb ihb =>
     have e : c_eval (FormalRV.QParamPPM.CczTeleport.condNotCom (w.eval env ae) Cb) =
-        recFlip (w.eval env ae) ∘ condMap (w.eval env ae) (c_eval Cb) ∘ recFlip (w.eval env ae) := by
+        recFlip (w.eval env ae) ∘ condMap (w.eval env ae) (c_eval Cb) ∘
+        recFlip (w.eval env ae) := by
       funext ρ
       simp only [c_eval_condNotCom, Function.comp, condMap, c_eval_meas, c_eval_skip]
     rw [e]
@@ -577,7 +581,7 @@ theorem psd_eventProj (de : DefEnv) (fuel : Nat) (c : Ctx) (pr : SProp') (w : Na
     omega
   unfold eventProj
   induction (List.range (2 ^ w)) with
-  | nil => simpa using! (PosSemidef.zero : (0 : Square dim).PosSemidef)
+  | nil => simpa using (PosSemidef.zero : (0 : Square dim).PosSemidef)
   | cons v L ih =>
     rw [List.map_cons, List.sum_cons]
     refine PosSemidef.add ?_ ih
@@ -749,7 +753,8 @@ open FormalRV.QParamPPM
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpecPPM.SpecSyntaxEquality
-open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthL ctDepthT ctPolicy_within ctPolicy_callFree)
+open FormalRV.Descent.Passes.CliffordT
+  (ctPolicy ctDepthL ctDepthT ctPolicy_within ctPolicy_callFree)
 open scoped ComplexOrder
 
 /-- **The printed term is at least the located sum**, at any counts its `N_L`, `N_T`, `N_I`
@@ -761,7 +766,8 @@ theorem lsum_value (de : DefEnv) (F : Nat) (c : Ctx) (pL pT pI : ℝ) (xL xT xI 
     (hxL : c.lookupVar "N_L" = xL) (hxT : c.lookupVar "N_T" = xT) (hxI : c.lookupVar "N_I" = xI)
     (nL nT v : Nat) (hL : (nL : ℝ) ≤ xL.re) (hT : (nT : ℝ) ≤ xT.re) (hI : (v : ℝ) ≤ xI.re) :
     pL * nL + pT * nT + pI * v ≤ (SExpr.evalF de F c SpecText.programLterm).re := by
-  have e : SExpr.evalF de F c SpecText.programLterm = (pL : ℂ) * xL + (pT : ℂ) * xT + (pI : ℂ) * xI := by
+  have e : SExpr.evalF de F c SpecText.programLterm = (pL : ℂ) * xL + (pT : ℂ) * xT + (pI : ℂ) *
+    xI := by
     simp only [SpecText.programLterm, SExpr.evalF, hpL, hpT, hpI, hxL, hxT, hxI]
   rw [e]
   simp only [Complex.add_re, Complex.re_ofReal_mul]
@@ -786,8 +792,8 @@ theorem withLoc_agree (c : Ctx) (pL pT pI : ℝ) (xL xT xI : ℂ) :
   simp only [locNames, List.mem_cons, List.not_mem_nil, or_false, not_or] at hs
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hs
   simp only [withLoc, lookupVar_withVar]
-  rw [ite_eq_right (Ne.symm h1), ite_eq_right (Ne.symm h2), ite_eq_right (Ne.symm h3), ite_eq_right (Ne.symm h4),
-    ite_eq_right (Ne.symm h5), ite_eq_right (Ne.symm h6)]
+  rw [ite_eq_right (Ne.symm h1), ite_eq_right (Ne.symm h2), ite_eq_right (Ne.symm h3),
+    ite_eq_right (Ne.symm h4), ite_eq_right (Ne.symm h5), ite_eq_right (Ne.symm h6)]
 
 open FormalRV.QParamSpec.QParamSpec.CtxCongr in
 theorem withLoc_lookups (c : Ctx) (pL pT pI : ℝ) (xL xT xI : ℂ) :

@@ -4,12 +4,13 @@ import FormalRV.Verifier.ProofGate
 /-!
 # The timed parametric system IR `SysProg`
 
-This module defines the fixed system IR: operations (`SysOp`, with kinds `SysOpKind`) over sites (`Site`)
-of a code given as a parameter (`CodeSpec`), each naming its qubits and its start time as an expression
-with a unit (`Time`, `TimeUnit`), while durations come from the machine at audit. It defines the printed
-form (`SysProg.prettyLines`) that is audited, code-agnostic resource walks (`progSyscalls`, `progRounds`,
-`physicalQubits`), and two codes, `surfaceRotated` and `ldpcBlock`, to exercise genericity. Its checks
-include `billion_trip_loop_is_cheap` for parametric loops and `unit_mismatch_is_caught` for time units.
+This module defines the fixed system IR: operations (`SysOp`, with kinds `SysOpKind`) over sites
+(`Site`) of a code given as a parameter (`CodeSpec`), each naming its qubits and its start time as
+an expression with a unit (`Time`, `TimeUnit`), while durations come from the machine at audit. It
+defines the printed form (`SysProg.prettyLines`) that is audited, code-agnostic resource walks
+(`progSyscalls`, `progRounds`, `physicalQubits`), and two codes, `surfaceRotated` and `ldpcBlock`,
+to exercise genericity. Its checks include `billion_trip_loop_is_cheap` for parametric loops and
+`unit_mismatch_is_caught` for time units.
 -/
 
 namespace FormalRV.System.SysProg
@@ -216,8 +217,8 @@ inductive SysOpKind where
 Two registers, not one, and the artifact says which on every line.  `syndrome[i]` holds what the
 decoder consumes; `c[i]` holds an algorithm outcome — the thing the program was run to learn.  They
 were one register printed `s[..]`, so a syndrome bit and an answer bit shared an index space and
-only a cursor kept them apart.  The compiler's own note (`compiler/lib/syntax/sys_ast.ml`, `creg`) records
-that `c` also follows the layer above: the `.qppm` already writes `-> c[0]`. -/
+only a cursor kept them apart.  The compiler's own note (`compiler/lib/syntax/sys_ast.ml`, `creg`)
+records that `c` also follows the layer above: the `.qppm` already writes `-> c[0]`. -/
 inductive CReg where
   | syndrome
   | c
@@ -322,8 +323,8 @@ def pauliCode : String → Option Nat
 /-- `data[3]`, `ancilla[0]`, `data[lo:hi]` — the register is spelled out on every line.
 
 No abbreviations: `q`/`d`/`a` would be three a reader has to decode.  The compiler's own note
-(`compiler/lib/syntax/sys_ast.ml`, `reg_pretty`) records the owner's ruling — *"one name per register,
-spelled out"* — and that the abbreviation `anc` is banned outright.
+(`compiler/lib/syntax/sys_ast.ml`, `reg_pretty`) records the owner's ruling — *"one name per
+register, spelled out"* — and that the abbreviation `anc` is banned outright.
 
 A site may be a run.  `site_list_pretty` collapses a maximal consecutive run into
 `reg[first:last]`, and the second endpoint is the last index.
@@ -655,7 +656,8 @@ def SysProg.prettyAt (ind : Nat) : SysProg → String
         ++ (if nm.startsWith "!rev!" then "uncompute " ++ (nm.drop 5).toString else nm)
         ++ fmtArgs args
 
-/-- **The listing.**  Line-oriented, fixed shape, loops printed once with their bounds and period. -/
+/-- **The listing.**  Line-oriented, fixed shape, loops printed once with their bounds and
+period. -/
 def SysProg.pretty (p : SysProg) : String := p.prettyAt 0
 
 /-- **A gadget block.**  The header spells the span with the same `Time` grammar every `@` uses,
@@ -736,10 +738,10 @@ theorem nodes_independent_of_bounds (v : String) (lo hi lo' hi' : IdxExpr) (peri
 
 /-- **A call is one node, whatever the callee is.**
 
-This is the parametricity claim for gadgets stated arithmetically, and it is the property the shipped
-corpus did not have: `GE2021.sysprog` was 9,361 fully-unrolled lines because a call site carried
-its callee's body.  The two sides here name different gadgets with different arities and the count is
-the same, so the size of a listing cannot depend on what its gadgets contain. -/
+This is the parametricity claim for gadgets stated arithmetically, and it is the property the
+shipped corpus did not have: `GE2021.sysprog` was 9,361 fully-unrolled lines because a call site
+carried its callee's body.  The two sides here name different gadgets with different arities and the
+count is the same, so the size of a listing cannot depend on what its gadgets contain. -/
 theorem call_is_one_node (nm nm' : String) (args args' : List IdxExpr) (t t' : Time) :
     (SysProg.call nm args t).nodes = (SysProg.call nm' args' t').nodes := rfl
 
@@ -748,7 +750,7 @@ two are equal only for a one-node body.  This is the statement that `.call` is n
 inlining. -/
 theorem inlining_a_call_is_not_size_preserving (nm : String) (args : List IdxExpr) (t : Time)
     (b : SysProg) (hb : 1 < b.nodes) : (SysProg.call nm args t).nodes < b.nodes := by
-  simpa [SysProg.nodes] using! hb
+  simpa [SysProg.nodes] using hb
 
 /-- **`hasCall` is the loud companion** — it is `true` on exactly the programs whose cost columns
 are unsound, and `false` on every construct that carries its own body. -/
@@ -797,7 +799,9 @@ where
            ((indent ind ++ "for " ++ lo.pretty ++ " <= " ++ v ++ " < " ++ hi.pretty
               ++ " every " ++ period.pretty ++ ":") :: acc)
     | (ind, .call nm args t) :: rest =>
-        go rest ((indent ind ++ "@" ++ t.pretty ++ "  call " ++ (if nm.startsWith "!rev!" then "uncompute " ++ (nm.drop 5).toString else nm) ++ fmtArgs args) :: acc)
+        go rest ((indent ind ++ "@" ++ t.pretty ++ "  call " ++
+          (if nm.startsWith "!rev!" then "uncompute " ++ (nm.drop 5).toString else nm) ++
+          fmtArgs args) :: acc)
   termination_by (stack.map (fun q => SysProg.nodes q.2)).sum
   decreasing_by all_goals (simp [SysProg.nodes]; try omega)
 
@@ -812,10 +816,10 @@ def opSyscalls : SysOpKind → Nat
   --   `opSyscalls` counts draws from a supply and `sched_matches_compiled` is stated against that.
   | .releaseAncilla _ => 0
   -- Zero, and the reason is the C1 theorem.  This walk is the one `schedStmt_syscalls` equates to
-  -- the lowering's magic count, so it counts draws from a supply.  A route draws nothing and a reset
-  -- returns a wire the program already owns; their cost is a latency, charged by `opHold`.  Counting
-  -- them here would make `sched_matches_compiled` false and silently redefine the reported syscall
-  -- figure.  The VM's `SYSCALLS` set excludes them for the same reason.
+  -- the lowering's magic count, so it counts draws from a supply.  A route draws nothing and a
+  -- reset returns a wire the program already owns; their cost is a latency, charged by `opHold`.
+  -- Counting them here would make `sched_matches_compiled` false and silently redefine the reported
+  -- syscall figure.  The VM's `SYSCALLS` set excludes them for the same reason.
   | .route => 0
   | .requestMagic _ => 1
   | .decodeSyndrome _ | .decodeSyndromeInput _ _ => 1
@@ -933,9 +937,9 @@ def surfaceRotated (d : Nat) : CodeSpec :=
 /-- A block code `[[n, k, ·]]` with `m` checks and a surgery gadget of `r` rounds.
 
 `qubitsPerLogical` rounds up.  `n / k` would truncate: `[[90, 8, ·]]` would read 11 where the
-amortised cost is 11.25, so the reporting figure would under-state the code it names.  The board charge
-never goes through it — `physicalQubits` counts whole blocks — but a reporting number that rounds
-the wrong way is still a number that flatters. -/
+amortised cost is 11.25, so the reporting figure would under-state the code it names.  The board
+charge never goes through it — `physicalQubits` counts whole blocks — but a reporting number that
+rounds the wrong way is still a number that flatters. -/
 def ldpcBlock (n k m r : Nat) : CodeSpec :=
   { name := "LDPC block", logicalPerBlock := k, qubitsPerBlock := n,
     qubitsPerLogical := (n + k - 1) / k, checksPerRound := (m + k - 1) / k,
@@ -967,8 +971,8 @@ theorem ldpc_differs_from_surface :
 /-- **And a block is allocated whole.**
 
 100 logical qubits in `[[144, 12, 12]]` occupy `⌈100/12⌉ = 9` blocks = 1 296 physical, not the
-1 200 a per-logical multiplication gives.  A per-logical model under-charges by 96 here and by 38% on
-Cain–Xu 2026's processor code `[[1122, 148, ≤20]]` (700 against 1 122). -/
+1 200 a per-logical multiplication gives.  A per-logical model under-charges by 96 here and by 38%
+on Cain–Xu 2026's processor code `[[1122, 148, ≤20]]` (700 against 1 122). -/
 theorem block_allocation_is_not_linear :
     physicalQubits (ldpcBlock 144 12 144 12) 100 = 1296
       ∧ 100 * (ldpcBlock 144 12 144 12).qubitsPerLogical = 1200
@@ -1000,7 +1004,8 @@ theorem rounds_read_the_code (env : String → Nat) :
 /-! ## §6. The parametric part. -/
 
 theorem progSyscalls_forRange_uniform (env : String → Nat) (v : String) (lo hi : IdxExpr)
-    (period : Time) (b : SysProg) (c : Nat) (huni : ∀ i, progSyscalls (Symbolic.Env.update env v i) b = c) :
+    (period : Time) (b : SysProg) (c : Nat)
+    (huni : ∀ i, progSyscalls (Symbolic.Env.update env v i) b = c) :
     progSyscalls env (.forRange v lo hi period b) = (hi.eval env - lo.eval env) * c :=
   Resource.sumOver_uniform (fun i => progSyscalls (Symbolic.Env.update env v i) b) c huni _ _
 

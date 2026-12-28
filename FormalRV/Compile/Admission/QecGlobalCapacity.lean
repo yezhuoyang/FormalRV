@@ -5,13 +5,14 @@ import FormalRV.Compile.Index.IndexScope
 /-!
 # Global register dimensions are stable across every call
 
-Global register dimensions are implicit inputs to every gadget, including compiler-added maintenance, and
-a smaller captured dimension can pass family containment while omitting work. This module checks that the
-file's capacities (`capacities`) are `stable` under every call binding and loop binder, so call
-substitution and loops leave them unchanged (`call_preserves`, `loop_preserves`). `check` and `checkFile`
-are sound for the predicate `Safe` (`check_sound`, `file_safe`), which gives the dimensions at every call
-(`Safe.call_dimensions`, `Safe.declared_call_dimensions`). This mirrors the OCaml check on the final R1
-artifact and before R2 inserts maintenance.
+Global register dimensions are implicit inputs to every gadget, including compiler-added
+maintenance, and a smaller captured dimension can pass family containment while omitting work. This
+module checks that the file's capacities (`capacities`) are `stable` under every call binding and
+loop binder, so call substitution and loops leave them unchanged (`call_preserves`,
+`loop_preserves`). `check` and `checkFile` are sound for the predicate `Safe` (`check_sound`,
+`file_safe`), which gives the dimensions at every call (`Safe.call_dimensions`,
+`Safe.declared_call_dimensions`). This mirrors the OCaml check on the final R1 artifact and before
+R2 inserts maintenance.
 -/
 
 namespace FormalRV.Compile.QecGlobalCapacity
@@ -26,7 +27,8 @@ def stable (bindings : List (String × IdxExpr)) : IdxExpr → Bool
   | .lit _ => true
   | .var name => (bindings.lookup name).getD (.var name) == .var name
   | .arr _ i | .tableMax _ i => stable bindings i
-  | .ifLt x y a b => stable bindings x && stable bindings y && stable bindings a && stable bindings b
+  | .ifLt x y a b => stable bindings x && stable bindings y && stable bindings a &&
+    stable bindings b
   | .recBand lo hi st => stable bindings lo && stable bindings hi && stable bindings st
   | .add a b | .sub a b | .mul a b | .div a b | .mod a b | .pow a b =>
       stable bindings a && stable bindings b

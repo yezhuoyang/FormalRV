@@ -6,11 +6,12 @@ import FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.FrameLemmas
 This module proves the correctness of the patched full adder
 `gidney_adder_full_faithful_no_measurement_patched` on `adder_input_F`:
 `gidney_adder_full_faithful_no_measurement_patched_target_correct` (the target holds the sum bits),
-`gidney_adder_full_faithful_no_measurement_patched_read_preserved` (the read register holds `a`), and the
-packaged `gidney_adder_full_faithful_no_measurement_patched_correct`, which adds the cleared carry register.
-`gidney_adder_full_faithful_no_measurement_patched_correct_bits` restates the package for any `bits ≥ 2`,
-and `gidney_adder_patched_target_decode` shows that the target register decodes to `(a + b) % 2^bits`,
-using `gidney_target_val_eq_sum_when_bits_match`. It builds on `FrameLemmas`.
+`gidney_adder_full_faithful_no_measurement_patched_read_preserved` (the read register holds `a`),
+and the packaged `gidney_adder_full_faithful_no_measurement_patched_correct`, which adds the cleared
+carry register. `gidney_adder_full_faithful_no_measurement_patched_correct_bits` restates the
+package for any `bits ≥ 2`, and `gidney_adder_patched_target_decode` shows that the target register
+decodes to `(a + b) % 2^bits`, using `gidney_target_val_eq_sum_when_bits_match`. It builds on
+`FrameLemmas`.
 -/
 
 namespace FormalRV.Arithmetic

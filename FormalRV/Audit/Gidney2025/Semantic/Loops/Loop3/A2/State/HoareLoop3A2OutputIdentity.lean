@@ -8,15 +8,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Co
 /-!
 # A2 parsed output writer as the composed channel family
 
-The actual parsed conditional output writer equals the composed channel family. The equality includes every
-physical wire, with the forgotten scratch represented by zero. The main theorems are `source_cells` (the
-source writer's cells at each family index), `retained` (the wires outside the record band) and `physical`
-(the equality wire by wire below `dim`).
+The actual parsed conditional output writer equals the composed channel family. The equality
+includes every physical wire, with the forgotten scratch represented by zero. The main theorems are
+`source_cells` (the source writer's cells at each family index), `retained` (the wires outside the
+record band) and `physical` (the equality wire by wire below `dim`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2OutputIdentity
 

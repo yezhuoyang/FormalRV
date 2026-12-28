@@ -20,7 +20,6 @@ open GuardedTargetExecution (Action)
 open FormalRV.CompilerExportTests.ParameterGapFixture (source)
 set_option Elab.async false
 set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
 
 artifact_text_def sourceBytes from "compiler/test/fixtures/translation/ParameterGap.qppm"
 artifact_text_def targetBytes from "FormalRV/Examples/CompilerExport/ParameterGapFixture.qec"

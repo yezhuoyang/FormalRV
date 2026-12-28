@@ -94,9 +94,9 @@ theorem holds_widen_zero (de : DefEnv) (fuel : Nat) (c : Ctx) (ρ : DensityMat d
         outcomesHolds de fuel c dim ρ (widen L o)
   | .none, h => h
   | .prCmp _ _ op _, h => by
-      cases op <;> simpa [widen, widenCmp, outcomesHolds, SExpr.evalF] using! h
+      cases op <;> simpa [widen, widenCmp, outcomesHolds, SExpr.evalF] using h
   | .prPred _ op _, h => by
-      cases op <;> simpa [widen, widenCmp, outcomesHolds, SExpr.evalF] using! h
+      cases op <;> simpa [widen, widenCmp, outcomesHolds, SExpr.evalF] using h
   | .and l r, h => ⟨holds_widen_zero de fuel c ρ L l h.1, holds_widen_zero de fuel c ρ L r h.2⟩
 
 /-! ## What the transport of a row says -/
@@ -195,8 +195,8 @@ bound (`withLoc`).  Every Toffoli form but `.andOpen` (`hand`), whose runs are s
 theorem gadget_row_located_with
     (ccz : Bool) (tof : TofForm)
     {gs : GadgetEnv} {L : PPMGadgetEnv} (hgs : GadgetsOK gs) (hlib : LibCompiledW ccz tof gs L)
-    {cg : Circ} {Tg : QParamPPMAST} (hTg : compileKW ccz tof cg = some Tg) (hshift : rawShiftFree cg = true)
-    {ae : ArrEnv} {D Bmax Rmax ab mb ma : Nat} {env : VarEnv}
+    {cg : Circ} {Tg : QParamPPMAST} (hTg : compileKW ccz tof cg = some Tg)
+    (hshift : rawShiftFree cg = true) {ae : ArrEnv} {D Bmax Rmax ab mb ma : Nat} {env : VarEnv}
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < dim) (n : Nat)
     (hadm : ∀ R, dict cg = some R →
       AdmitL (AdmitCall gs (SynthOK D ae) D ae n) (SynthOK D ae) D ae env 0 R)
@@ -208,7 +208,8 @@ theorem gadget_row_located_with
     (hfo : FreshOff locNames (outcomesVarsOf src.outcomes))
     {S A : List String} (hTL : TableOK .L (printedLib L) de S A)
     (hTT : TableOK .T (printedLib L) de S A)
-    {lL lT : Lin} (hrL : renderLin .L (printed Tg) = .ok lL) (hrT : renderLin .T (printed Tg) = .ok lT)
+    {lL lT : Lin} (hrL : renderLin .L (printed Tg) = .ok lL)
+    (hrT : renderLin .T (printed Tg) = .ok lT)
     (hp : pOK S A (printed Tg) = true) (hc : AgreeOff S A env ae c)
     (hwL : ∀ d, (ctDepthL d : ℝ) ≤ (c.lookupArr "synthBits" d).re)
     (hwT : ∀ d, (ctDepthT d : ℝ) ≤ (c.lookupArr "tSynth" d).re)
@@ -231,12 +232,13 @@ theorem gadget_row_located_with
       LocatedGround rs (ctPolicy ae) (printedLib L) f F' ae dim ab mb ma env (printed Tg) N V →
       NoisyRow row de F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D (pool ma mb (mb + r))
         r'.bound N := by
-  have hE := CliffordT.ground_endpoint_ct_with ccz tof gs L ae dim D Bmax Rmax ab mb ma env cg Tg hgs hlib hTg hshift
-    hD hA hR hM n hadm hand
+  have hE := CliffordT.ground_endpoint_ct_with ccz tof gs L ae dim D Bmax Rmax ab mb ma env cg Tg
+    hgs hlib hTg hshift hD hA hR hM n hadm hand
   refine ⟨hE.1, fun f F' sites r hfit hsites hrec rs hrs V xL xT N hN ↦ ?_⟩
-  obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ := endpoint_spec hE hsrc f F' sites r hfit hsites hrec
-  have hok := groundOKB_of_admitted_with ccz tof gs L ae dim D Bmax Rmax ab mb ma env cg Tg hlib hTg hD hA hR
-    hM n hadm f F' sites r hfit hsites hrec
+  obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ :=
+    endpoint_spec hE hsrc f F' sites r hfit hsites hrec
+  have hok := groundOKB_of_admitted_with ccz tof gs L ae dim D Bmax Rmax ab mb ma env cg Tg hlib hTg
+    hD hA hR hM n hadm f F' sites r hfit hsites hrec
   -- the counts
   obtain ⟨f₀, G₀, hf₀, hfe₀⟩ := hfuel
   obtain ⟨cNch, -, nL, nT, sL, sT, hb⟩ := located_counts_printed hrs hden hN hTL hTT hrL hrT hp hc
@@ -244,9 +246,11 @@ theorem gadget_row_located_with
   set cN := withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ) with hcN
   have hagree := withLoc_agree c rs.pL rs.pT rs.pI xL xT (V : ℂ)
   obtain ⟨lpL, lpT, lpI, -, -, lxI⟩ := withLoc_lookups c rs.pL rs.pT rs.pI xL xT (V : ℂ)
-  have hvx : FreshOff locNames (SExpr.varsOf (.app ("NL_" ++ countIdent g) (xs.map SExpr.var))) := by
+  have hvx : FreshOff locNames
+    (SExpr.varsOf (.app ("NL_" ++ countIdent g) (xs.map SExpr.var))) := by
     rw [varsOf_app_vars]; exact hfx
-  have hvxT : FreshOff locNames (SExpr.varsOf (.app ("NT_" ++ countIdent g) (xs.map SExpr.var))) := by
+  have hvxT : FreshOff locNames
+    (SExpr.varsOf (.app ("NT_" ++ countIdent g) (xs.map SExpr.var))) := by
     rw [varsOf_app_vars]; exact hfx
   have eL : SExpr.evalF de F cN (.app ("NL_" ++ countIdent g) (xs.map SExpr.var)) =
       SExpr.evalF de F c lL.toExpr := by
@@ -265,7 +269,7 @@ theorem gadget_row_located_with
     | none => rfl
     | some e =>
       simp only [boundValue]
-      rw [evalF_congr_off de locNames hde F e (by simpa using! hfE) cN c hagree]
+      rw [evalF_congr_off de locNames hde F e (by simpa using hfE) cN c hagree]
   -- the transported row
   obtain ⟨ha, he, hbd, hne, ho⟩ := transportRow_spec hrow
   have hdim : D ≤ dim := by omega
@@ -273,18 +277,18 @@ theorem gadget_row_located_with
   let E0 : SExpr := Eopt.getD (.lit 0)
   have hE0 : ε ≤ (SExpr.evalF de F cN E0).re := by
     cases Eopt with
-    | none => simpa [E0, boundValue, SExpr.evalF] using! hbudN
-    | some e => simpa [E0, boundValue] using! hbudN
+    | none => simpa [E0, boundValue, SExpr.evalF] using hbudN
+    | some e => simpa [E0, boundValue] using hbudN
   have hEt : ε + 2 * lam ≤ boundValue de F cN r'.bound := by
     rw [hbd]
     cases Eopt with
     | none =>
-      have : ε ≤ 0 := by simpa [boundValue] using! hbudN
+      have : ε ≤ 0 := by simpa [boundValue] using hbudN
       simp only [locBound, boundValue, evalF_mul_any, evalF_lit_any, Complex.mul_re]
       simp
       linarith
     | some e =>
-      have h1 : ε ≤ (SExpr.evalF de F cN e).re := by simpa [boundValue] using! hbudN
+      have h1 : ε ≤ (SExpr.evalF de F cN e).re := by simpa [boundValue] using hbudN
       simp only [locBound, boundValue, evalF_add_any, evalF_mul_any, evalF_lit_any, Complex.add_re,
         Complex.mul_re]
       simp
@@ -324,7 +328,8 @@ theorem gadget_row_located
     (hfo : FreshOff locNames (outcomesVarsOf src.outcomes))
     {S A : List String} (hTL : TableOK .L (printedLib L) de S A)
     (hTT : TableOK .T (printedLib L) de S A)
-    {lL lT : Lin} (hrL : renderLin .L (printed Tg) = .ok lL) (hrT : renderLin .T (printed Tg) = .ok lT)
+    {lL lT : Lin} (hrL : renderLin .L (printed Tg) = .ok lL)
+    (hrT : renderLin .T (printed Tg) = .ok lT)
     (hp : pOK S A (printed Tg) = true) (hc : AgreeOff S A env ae c)
     (hwL : ∀ d, (ctDepthL d : ℝ) ≤ (c.lookupArr "synthBits" d).re)
     (hwT : ∀ d, (ctDepthT d : ℝ) ≤ (c.lookupArr "tSynth" d).re)

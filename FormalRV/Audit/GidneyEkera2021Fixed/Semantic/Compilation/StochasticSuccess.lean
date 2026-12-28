@@ -23,8 +23,8 @@ This file evaluates that bound at the GidneyEkera2021Fixed point, with no numeri
 
 ## The rates: GE2021's own laws at `d = 31`
 
-The rates are GE2021's estimator's (`anc/estimate_costs.py`, physical error `p = 10⁻³`), evaluated at
-the distance GidneyEkera2021Fixed is lowered at instead of `27`:
+The rates are GE2021's estimator's (`anc/estimate_costs.py`, physical error `p = 10⁻³`), evaluated
+at the distance GidneyEkera2021Fixed is lowered at instead of `27`:
 * a `d × d × 1` cell (one block for one round) at `0.1·(100p)^{(d+1)/2} = 10⁻¹⁷` (`rate_block_law`;
   GE2021's `geRateBlock` is the same law at `d = 27`, `10⁻¹⁵`);
 * a logical measurement or `|Y+>` preparation at its `d = 31` rounds (`rate_L_law`);
@@ -48,7 +48,6 @@ the distance GidneyEkera2021Fixed is lowered at instead of `27`:
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021Fixed.Compilation
 

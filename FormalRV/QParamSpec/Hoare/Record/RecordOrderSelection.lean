@@ -84,7 +84,7 @@ theorem reorderReading_lt (ws vs : List Nat) (m : Nat) :
 theorem reorderReading_bit (ws vs : List Nat) (m : Nat) (p : Nat × Nat)
     (hp : p ∈ ws.zipIdx) :
     (reorderReading ws vs m).testBit p.2 = m.testBit (vs.idxOf p.1) := by
-  have hk : p.2 < ws.length := by simpa using! List.snd_lt_of_mem_zipIdx hp
+  have hk : p.2 < ws.length := by simpa using List.snd_lt_of_mem_zipIdx hp
   rw [reorderReading, testBit_bitWord _ _ _ hk, List.mem_zipIdx_iff_getElem?.mp hp]
   rfl
 

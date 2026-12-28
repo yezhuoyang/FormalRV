@@ -5,15 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 /-!
 # Framed gLoop4Step entry and exit families
 
-This module reads the framed `gLoop4Step` families: the entry and exit kets as amplitude-weighted sums of the
-loop-4 basis label `lab0` over the whole register (`in_vector`, `out_vector`), and the wires they name. The
-entry family names every wire (`in_rest`), and the exit family leaves exactly the step's record band unnamed
-(`out_rest`). `rowIdx`, `rowEnc` and `rowAmp` index the family.
+This module reads the framed `gLoop4Step` families: the entry and exit kets as amplitude-weighted
+sums of the loop-4 basis label `lab0` over the whole register (`in_vector`, `out_vector`), and the
+wires they name. The entry family names every wire (`in_rest`), and the exit family leaves exactly
+the step's record band unnamed (`out_rest`). `rowIdx`, `rowEnc` and `rowAmp` index the family.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -55,7 +53,7 @@ theorem familyAll_vector (F : Nat) (c : Ctx) (v : String → Nat)
   apply Finset.sum_congr rfl
   intro z _
   have hel : (c.withVar "z" (z : ℂ)).lookupVar "ell" = (v "ell" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "ell"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "ell"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (evalF_lit_any _ _ _ _)
       (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hel) (evalF_lit_any _ _ _ _)))]
@@ -63,7 +61,7 @@ theorem familyAll_vector (F : Nat) (c : Ctx) (v : String → Nat)
   intro r _
   have ht : ((c.withVar "z" (z : ℂ)).withVar "res" (r : ℂ)).lookupVar "trunc" =
       (v "trunc" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "trunc"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "trunc"
   rw [sum_toVec _ _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ht)]
   apply Finset.sum_congr rfl
   intro a _
@@ -116,7 +114,8 @@ theorem spectAll_basis (F : Nat) (c : Ctx) (v : String → Nat)
 theorem bandEnd_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) :
     SExpr.evalF gDefs F c bandEnd = ((v "cb" + stepSize v : Nat) : ℂ) :=
-  evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb")) (HoareLoop4Admission.size_value F c v hv)
+  evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb"))
+    (HoareLoop4Admission.size_value F c v hv)
 
 theorem spectLH_basis (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (hbd : v "cb" + stepSize v ≤ v "dim") (z : Nat)
@@ -178,7 +177,6 @@ theorem out_basis (F : Nat) (c : Ctx) (v : String → Nat)
     HoareLoop4Family.output_cells F c v hv h.trunc_pos]
   funext q
   rw [FormalRV.QParamSpec.SeqBasisWriter.foldl_setAt_cells _ _ _ hout]
-  beta_reduce
   by_cases hq : q ∈ (HoareLoop4Family.outputCells v a (v "res")).map Prod.fst
   · rw [ite_eq_left hq]
   rw [ite_eq_right hq]
@@ -207,10 +205,10 @@ theorem familyAll_mem (F : Nat) (c : Ctx) (v : String → Nat)
       (.pow (.lit 2) (.add (.var "ell") (.lit 1))) = ((2 ^ (v "ell" + 1) : Nat) : ℂ) := by
     apply valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
     apply evalF_add_nat _ _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
-    exact valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using! hv "ell")
+    exact valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using hv "ell")
   have h2 (z r : Nat) : SExpr.evalF gDefs F
       ((c.withVar "z" (z : ℂ)).withVar "res" (r : ℂ)) (.var "trunc") = (v "trunc" : ℂ) :=
-    valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using! hv "trunc")
+    valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using hv "trunc")
   have hcast (n : Nat) : (do let j ← List.range n; pure (j : ℂ) : List ℂ) =
       (List.range n).map (fun j : Nat ↦ (j : ℂ)) := List.flatMap_pure_eq_map _ _
   simp only [familyAll, Ket.wires, hcast, List.flatMap_map,

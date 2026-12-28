@@ -4,11 +4,12 @@ import FormalRV.Compile.Execution.TargetExecution
 /-!
 # Relational execution over source and target trees
 
-This module defines relational execution over independently expanded source and target trees (`Simulates`).
-Source records and decoded target-pair parities are separate stores (`Records`); a record map observes the
-newest writer (`observe`), and fresh target pairs preserve every other source record, including across a
-retained call. Composition concerns all branches and their invariant, not just a selected measurement trace
-(`simulates_seq`, `Derivation.correct`, `compiled_execution_correct`).
+This module defines relational execution over independently expanded source and target trees
+(`Simulates`). Source records and decoded target-pair parities are separate stores (`Records`); a
+record map observes the newest writer (`observe`), and fresh target pairs preserve every other
+source record, including across a retained call. Composition concerns all branches and their
+invariant, not just a selected measurement trace (`simulates_seq`, `Derivation.correct`,
+`compiled_execution_correct`).
 -/
 
 namespace FormalRV.Compile.ExecutionSimulation
@@ -21,7 +22,8 @@ structure Records where
   bounded : ∀ reg index pair, lookup reg index = some pair → pair ∈ used := by
     intros; contradiction
 
-def Records.bind (records : Records) (reg : CReg) (index : Nat) (pair : TargetExecution.Pair) : Records where
+def Records.bind (records : Records) (reg : CReg) (index : Nat) (pair : TargetExecution.Pair) :
+    Records where
   lookup := fun r i ↦ if r = reg ∧ i = index then some pair else records.lookup r i
   used := pair :: records.used
   bounded := by
@@ -31,15 +33,16 @@ def Records.bind (records : Records) (reg : CReg) (index : Nat) (pair : TargetEx
       exact List.mem_cons_self
     · exact List.mem_cons_of_mem _ (records.bounded r i value h)
 
-def observe (records : Records) (initial : CReg → Nat → Bool) (state : TargetExecution.State α) : Instrument.State α :=
+def observe (records : Records) (initial : CReg → Nat → Bool) (state : TargetExecution.State α) :
+    Instrument.State α :=
   { quantum := state.quantum
     records := fun reg index ↦ match records.lookup reg index with
       | some pair => state.outcomes pair
       | none => initial reg index }
 
 theorem observe_bind_write (records : Records) (initial : CReg → Nat → Bool)
-    (state : TargetExecution.State α) (reg : CReg) (index : Nat) (pair : TargetExecution.Pair) (outcome : Bool)
-    (hfresh : pair ∉ records.used) :
+    (state : TargetExecution.State α) (reg : CReg) (index : Nat) (pair : TargetExecution.Pair)
+    (outcome : Bool) (hfresh : pair ∉ records.used) :
     observe (records.bind reg index pair) initial (state.write pair outcome) =
       (observe records initial state).write reg index outcome := by
   unfold observe Instrument.State.write TargetExecution.State.write Records.bind
@@ -72,7 +75,8 @@ def Valid (inv : α → Prop) (states : List (TargetExecution.State α)) : Prop 
   ∀ state ∈ states, inv state.quantum
 
 /-- A local execution relation includes branch equality and preservation of the invariant. -/
-def Simulates (source : Instrument.LeafAlgebra α) (target : TargetExecution.Action → TargetExecution.Step α)
+def Simulates (source : Instrument.LeafAlgebra α)
+    (target : TargetExecution.Action → TargetExecution.Step α)
     (inv : α → Prop) (initial : CReg → Nat → Bool) (before after : Records)
     (program : SourceExecution.Action) (instructions : List TargetExecution.Action) : Prop :=
   ∀ state, inv state.quantum →
@@ -80,14 +84,16 @@ def Simulates (source : Instrument.LeafAlgebra α) (target : TargetExecution.Act
       .ok ((TargetExecution.run target instructions state).map (observe after initial)) ∧
     Valid inv (TargetExecution.run target instructions state)
 
-theorem simulates_skip (source : Instrument.LeafAlgebra α) (target : TargetExecution.Action → TargetExecution.Step α)
+theorem simulates_skip (source : Instrument.LeafAlgebra α)
+    (target : TargetExecution.Action → TargetExecution.Step α)
     (inv : α → Prop) (initial : CReg → Nat → Bool) (records : Records) :
     Simulates source target inv initial records records .skip [] := by
   intro state hs
-  exact ⟨rfl, by simpa [Valid, TargetExecution.run] using! hs⟩
+  exact ⟨rfl, by simpa [Valid, TargetExecution.run] using hs⟩
 
 private theorem collect_map (f : Instrument.Step α) (g : TargetExecution.Step α)
-    (before after : TargetExecution.State α → Instrument.State α) (states : List (TargetExecution.State α))
+    (before after : TargetExecution.State α → Instrument.State α)
+    (states : List (TargetExecution.State α))
     (h : ∀ state ∈ states, f (before state) = .ok ((g state).map after)) :
     Instrument.collect f (states.map before) = .ok ((states.flatMap g).map after) := by
   induction states with
@@ -95,9 +101,11 @@ private theorem collect_map (f : Instrument.Step α) (g : TargetExecution.Step �
   | cons state rest ih =>
       have hhead := h state List.mem_cons_self
       have htail := ih (fun next hn ↦ h next (List.mem_cons_of_mem state hn))
-      simp only [List.map_cons, Instrument.collect, hhead, htail, List.flatMap_cons, List.map_append]
+      simp only [List.map_cons, Instrument.collect, hhead, htail, List.flatMap_cons,
+        List.map_append]
 
-theorem simulates_seq (source : Instrument.LeafAlgebra α) (target : TargetExecution.Action → TargetExecution.Step α)
+theorem simulates_seq (source : Instrument.LeafAlgebra α)
+    (target : TargetExecution.Action → TargetExecution.Step α)
     (inv : α → Prop) (initial : CReg → Nat → Bool) (before middle after : Records)
     (first second : SourceExecution.Action) (left right : List TargetExecution.Action)
     (ha : Simulates source target inv initial before middle first left)
@@ -115,7 +123,8 @@ theorem simulates_seq (source : Instrument.LeafAlgebra α) (target : TargetExecu
 
 /-- A finite syntactic derivation records exact source action and target instruction coverage.
 Local contracts are supplied only for individual nonstructural nodes; sequencing is proved. -/
-inductive Derivation (atom : Records → SourceExecution.Action → TargetExecution.Action → Records → Prop) :
+inductive Derivation (atom : Records → SourceExecution.Action → TargetExecution.Action →
+    Records → Prop) :
     Records → SourceExecution.Action → List TargetExecution.Action → Records → Prop where
   | skip (records) : Derivation atom records .skip [] records
   | leaf {before after program instruction} (checked : atom before program instruction after) :
@@ -131,7 +140,8 @@ theorem Derivation.correct
     (inv : α → Prop) (initial : CReg → Nat → Bool)
     (hlocals : ∀ before program instruction after, atom before program instruction after →
       Simulates source target inv initial before after program [instruction])
-    {before after : Records} {program : SourceExecution.Action} {instructions : List TargetExecution.Action}
+    {before after : Records} {program : SourceExecution.Action}
+    {instructions : List TargetExecution.Action}
     (checked : Derivation atom before program instructions after) :
     Simulates source target inv initial before after program instructions := by
   induction checked with
@@ -154,14 +164,17 @@ theorem compiled_execution_correct
     (sourceProgram : FormalRV.QParamPPM.QParamPPMAST)
     (targetProgram : FormalRV.QParamQEC.Syntax.Prog)
     (sourceFuel targetFuel budget : Nat) (instructions : List TargetExecution.Action)
-    (expanded : TargetExecution.expand targetGadgets budget targetFuel targetContext targetProgram.spine =
+    (expanded : TargetExecution.expand targetGadgets budget targetFuel targetContext
+    targetProgram.spine =
       .ok instructions)
     (before after : Records)
-    (checked : Derivation atom before (SourceExecution.expand sourceGadgets sourceFuel sourceContext sourceProgram)
+    (checked : Derivation atom before
+    (SourceExecution.expand sourceGadgets sourceFuel sourceContext sourceProgram)
       instructions after)
     (state : TargetExecution.State α) (hs : inv state.quantum) :
     ∃ outputs,
-      TargetExecution.denote target targetGadgets budget targetFuel targetContext targetProgram state =
+      TargetExecution.denote target targetGadgets budget targetFuel targetContext
+      targetProgram state =
         .ok outputs ∧
       Instrument.eval source sourceGadgets sourceFuel sourceContext sourceProgram
           (observe before initial state) = .ok (outputs.map (observe after initial)) ∧

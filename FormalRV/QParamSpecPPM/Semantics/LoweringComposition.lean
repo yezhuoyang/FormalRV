@@ -5,22 +5,22 @@ import FormalRV.QParamPPM.LadderConjugation
 /-!
 # Encapsulation: a compiled PPM gadget as a unitary gate up to junk
 
-This module shows that a compiled gadget acts as a unitary gate up to junk on resource wires, so that its
-measurement branches are collapsed once inside a per-gadget leaf lemma and the program proof is the
-`.prog` proof. `LowersUpToJunk` relates a compiled command to its source up to a junk channel, with
-`JunkCommutesWith` and `JunkAdditive`, and `EncapsulatesGate` says a compiled gadget is a given unitary.
-It proves the sequence and fold rules (`lowersUpToJunk_useq`, `encapsulatesGate_seq`,
-`encapsulatesGate_foldl`), the junk of a discarded ancilla measurement (`dephaseOn`,
-`lowersUpToJunk_discarded_meas`), and the commutation conditions as wire counts (`ComCommutesOp`,
-`resourceLocal_writerProj_c_eval`).
+This module shows that a compiled gadget acts as a unitary gate up to junk on resource wires, so
+that its measurement branches are collapsed once inside a per-gadget leaf lemma and the program
+proof is the `.prog` proof. `LowersUpToJunk` relates a compiled command to its source up to a junk
+channel, with `JunkCommutesWith` and `JunkAdditive`, and `EncapsulatesGate` says a compiled gadget
+is a given unitary. It proves the sequence and fold rules (`lowersUpToJunk_useq`,
+`encapsulatesGate_seq`, `encapsulatesGate_foldl`), the junk of a discarded ancilla measurement
+(`dephaseOn`, `lowersUpToJunk_discarded_meas`), and the commutation conditions as wire counts
+(`ComCommutesOp`, `resourceLocal_writerProj_c_eval`).
 
 ## Organising principle (§9)
 
-`DJ.qppm` carries 143 measurements, so `2^143` outcome branches in `c_eval`'s `meas` tree; nothing here
-reasons about that number. The branch sum is collapsed once, inside a per-gadget leaf lemma (a
+`DJ.qppm` carries 143 measurements, so `2^143` outcome branches in `c_eval`'s `meas` tree; nothing
+here reasons about that number. The branch sum is collapsed once, inside a per-gadget leaf lemma (a
 four-branch computation); past that point the gadget is a `Com.embedU`, the program is a unitary
-circuit composed by the sequence and fold rules, and the spec is what the `.prog` proof already proves.
-`EncapsulatesGate Cp U J` is `LowersUpToJunk Cp (Com.embedU U) J`. Sections §1 to §8 are the
+circuit composed by the sequence and fold rules, and the spec is what the `.prog` proof already
+proves. `EncapsulatesGate Cp U J` is `LowersUpToJunk Cp (Com.embedU U) J`. Sections §1 to §8 are the
 infrastructure that makes this compose.
 
 ## The two relations (§1, §2)
@@ -28,29 +28,31 @@ infrastructure that makes this compose.
     LowersUpToJunk Cp Cs J   :=  ∀ ρ, c_eval Cp ρ = J (c_eval Cs ρ)
     JunkCommutesWith J C     :=  ∀ ρ, c_eval C (J ρ) = J (c_eval C ρ)
 
-The sequence rule lets the whole-program lowering hypothesis of `ppmSpecSat_of_resourceLocal` be proved
-gadget by gadget, and it is false without the second relation: composing two lowerings gives
-`J₂ (c_eval Cs₂ (J₁ (c_eval Cs₁ ρ)))`, and `J₁` comes out only if the second source step cannot see it.
-`J₁` acts on the first gadget's spent ancilla, which the source never mentions; a compiler that recycled
-that wire would break the hypothesis, so strict SSA for ancillas is load-bearing for the proof. A loop
-needs its own rule, `lowersUpToJunk_foldl`, because `toBaseCom` builds a `for` with `List.foldl`.
+The sequence rule lets the whole-program lowering hypothesis of `ppmSpecSat_of_resourceLocal` be
+proved gadget by gadget, and it is false without the second relation: composing two lowerings gives
+`J₂ (c_eval Cs₂ (J₁ (c_eval Cs₁ ρ)))`, and `J₁` comes out only if the second source step cannot see
+it. `J₁` acts on the first gadget's spent ancilla, which the source never mentions; a compiler that
+recycled that wire would break the hypothesis, so strict SSA for ancillas is load-bearing for the
+proof. A loop needs its own rule, `lowersUpToJunk_foldl`, because `toBaseCom` builds a `for` with
+`List.foldl`.
 
 ## Discharging the commutation (§3 to §8)
 
 - §3: `JunkLocalIn J C` (resource-locality at every node of `C`) gives the commutation by
   `junkCommutesWith_of_junkLocalIn`; its `meas` step needs `J` additive, stated as `JunkAdditive`.
-- §4, §5: for `J = mixOn dim A`, the twirl over `{1, X_A}`, `JunkLocalIn` follows from `A` being fresh
-  in the source (`ComFresh` extends `BaseUCom.is_fresh` with the measurement wire), so a caller pays
-  one side condition `A ≠ n` per gadget instead of a channel identity over the program. `mixOn` is not
-  claimed to be the junk `quarterRot` leaves; §4 is the shape of the argument. §5 is the list form.
+- §4, §5: for `J = mixOn dim A`, the twirl over `{1, X_A}`, `JunkLocalIn` follows from `A` being
+  fresh in the source (`ComFresh` extends `BaseUCom.is_fresh` with the measurement wire), so a
+  caller pays one side condition `A ≠ n` per gadget instead of a channel identity over the program.
+  `mixOn` is not claimed to be the junk `quarterRot` leaves; §4 is the shape of the argument. §5 is
+  the list form.
 - §6: `lowersUpToJunk_discarded_meas` (measure an ancilla, branch on nothing) lowers `cskip` leaving
   `dephaseOn A`, which `dephaseOn_ne_id` shows is not the identity. `hJ` is taken at the block's own
-  writer because `mixOn_not_resourceLocal_at_its_own_wire` shows no non-trivial junk is resource-local
-  at every writer.
-- §7, §8: `ResourceLocal P (c_eval Cp)` and `JunkCommutesWith (conjBy P) Cp` are one equation read in
-  opposite directions, so §3's induction also proves a compiled command is junk; §8 instantiates it at
-  the obligation's own projector. The `|Y+⟩` preparation, parity ladder, ancilla measurement and record
-  write then need no channel identified: `hLower` is `rfl` and `hJ` is a wire count.
+  writer because `mixOn_not_resourceLocal_at_its_own_wire` shows no non-trivial junk is
+  resource-local at every writer.
+- §7, §8: `ResourceLocal P (c_eval Cp)` and `JunkCommutesWith (conjBy P) Cp` are one equation read
+  in opposite directions, so §3's induction also proves a compiled command is junk; §8 instantiates
+  it at the obligation's own projector. The `|Y+⟩` preparation, parity ladder, ancilla measurement
+  and record write then need no channel identified: `hLower` is `rfl` and `hJ` is a wire count.
 
 ## Scope
 
@@ -173,7 +175,8 @@ theorem junkCommutesWith_of_junkLocalIn {dim : Nat} {J : DensityMat dim → Dens
 
 /-- **Freshness for a whole command.**  `BaseUCom.is_fresh` is the repo's own; the only thing
 `Com` adds is the measurement wire, and forgetting it would be the very defect this predicate
-exists to prevent — a `J` on the measured wire is emphatically not transparent to the measurement. -/
+exists to prevent — a `J` on the measured wire is emphatically not transparent to the
+measurement. -/
 def ComFresh {dim : Nat} (q : Nat) : BaseCom dim → Prop
   | Com.cskip => True
   | Com.useq a b => ComFresh q a ∧ ComFresh q b
@@ -337,7 +340,8 @@ outcome — and the source counterpart is `cskip`, because the source has no suc
 
 The junk is `dephaseOn`, not `mixOn`.  Measuring wire `A` and discarding the answer is the
 `{P₀, P₁}` Kraus channel; `mixOn` is the `{1, X_A}` twirl.  Both are resource-local off `A`, which
-is why §3 covers both, but they are different channels and only this one is what a discard leaves. -/
+is why §3 covers both, but they are different channels and only this one is what a discard
+leaves. -/
 
 /-- **The junk a discarded measurement leaves** — dephasing wire `A` in the computational basis. -/
 noncomputable def dephaseOn (dim A : Nat) (σ : DensityMat dim) : DensityMat dim :=
@@ -531,7 +535,7 @@ theorem mixOn_not_resourceLocal_at_its_own_wire {dim A : Nat} (hA : A < dim) :
     simp
   rw [hH, mixOn_proj0 hA, hP10, Matrix.zero_mul, hzero, Matrix.mul_smul, Matrix.smul_mul,
       Matrix.mul_one, hP11] at hx
-  exact projTrue_ne_zero hA (by simpa using! hx)
+  exact projTrue_ne_zero hA (by simpa using hx)
 
 /-! ## §7 The junk half of every gadget, discharged once
 

@@ -42,7 +42,6 @@ duration `d`, started one after the other and all ended by `T`, have `k·d ≤ T
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Vanilla.SystemBounds
 

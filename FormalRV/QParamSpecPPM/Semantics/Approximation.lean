@@ -44,7 +44,7 @@ theorem approxLowersUpToJunkOn_zero_iff {dim : Nat} {W : List Nat}
     ApproxLowersUpToJunkOn W Cp Cs J 0 ↔ LowersUpToJunkOn W Cp Cs J := by
   constructor
   · intro h ρ hρ
-    have hzero : ‖c_eval Cp ρ - J (c_eval Cs ρ)‖ ≤ 0 := by simpa using! h ρ hρ
+    have hzero : ‖c_eval Cp ρ - J (c_eval Cs ρ)‖ ≤ 0 := by simpa using h ρ hρ
     exact sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm hzero (norm_nonneg _)))
   · exact approxLowersUpToJunkOn_of_exact
 
@@ -213,8 +213,8 @@ theorem approxLowersUpToJunkOn_foldl_additive {dim : Nat} (F S : Nat → BaseCom
   rw [← errorFoldL_one ε l e]
   exact approxLowersUpToJunkOn_foldl F S Jf W ε (fun _ => 1) (fun _ => 1) l hnd
     hleaf htr hpres hε (fun _ _ => zero_le_one) (fun _ _ => zero_le_one)
-    (by simpa only [one_mul] using! hnorm) (by simpa only [one_mul] using! hlip)
-    A B J0 Wl e 1 hA hJ0 hdeliver (by simpa only [one_mul] using! hAamp)
+    (by simpa only [one_mul] using hnorm) (by simpa only [one_mul] using hlip)
+    A B J0 Wl e 1 hA hJ0 hdeliver (by simpa only [one_mul] using hAamp)
 
 /-- A matrix approximation controls its induced density evolution with both matrix norm
 factors visible. This is the bridge from the existing unitary-product error lemmas. -/

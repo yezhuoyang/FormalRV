@@ -238,7 +238,8 @@ theorem ehProb_le (ℓ m d j k : ℕ) (hℓm : 1 ≤ ℓ + m)
   have hsum := Finset.sum_le_sum hterm
   rw [Finset.sum_const, nsmul_eq_mul] at hsum
   have hcard := ehE_card_le ℓ m
-  have hbound : (1 / (2 : ℝ) ^ (2 * (2 * ℓ + m))) * ∑ e ∈ ehE ℓ m, Complex.normSq (∑ b ∈ ehBe ℓ m d e,
+  have hbound : (1 / (2 : ℝ) ^ (2 * (2 * ℓ + m))) * ∑ e ∈ ehE ℓ m,
+    Complex.normSq (∑ b ∈ ehBe ℓ m d e,
       Complex.exp (((K * ((b : ℝ) - (2 : ℝ) ^ (ℓ - 1)) * (α : ℝ) : ℝ) : ℂ) * Complex.I)) ≤
       (1 / (2 : ℝ) ^ (2 * (2 * ℓ + m))) * ((2 * M) * (M ^ 2 / (4 * (α : ℝ) ^ 2))) := by
     apply mul_le_mul_of_nonneg_left _ (by positivity)
@@ -302,7 +303,7 @@ theorem sum_inv_sq_progression {ι : Type*} (s : Finset ι) (v : ι → ℤ) (A 
     have h0' : 0 ≤ (v i' - A) / q := Int.ediv_nonneg (by linarith [hge i' hi']) (by positivity)
     have hdiv : (v i - A) / q = (v i' - A) / q := by
       have := congrArg (fun n : ℕ ↦ (n : ℤ)) h
-      simpa only [φ, Int.toNat_of_nonneg h0, Int.toNat_of_nonneg h0'] using! this
+      simpa only [φ, Int.toNat_of_nonneg h0, Int.toNat_of_nonneg h0'] using this
     have hmod : (v i - A) % q = (v i' - A) % q := by
       have e : (v i' - A) - (v i - A) = -(v i - v i') := by ring
       have hm : (v i - A) ≡ (v i' - A) [ZMOD q] :=
@@ -429,7 +430,7 @@ theorem eh_row_far_le (ℓ m d j : ℕ) (hℓm : 1 ≤ ℓ + m) (A : ℕ) (hA : 
       rw [e]; exact this)
     (fun k hk k' hk' h ↦ arg_inj ℓ m d j k k'
       (Finset.mem_range.mp (Finset.mem_filter.mp hk).1)
-      (Finset.mem_range.mp (Finset.mem_filter.mp hk').1) (by simpa using! h))
+      (Finset.mem_range.mp (Finset.mem_filter.mp hk').1) (by simpa using h))
   have hc0 : 0 ≤ c := by positivity
   have hsplit : (2 : ℝ) ^ m / (2 : ℝ) ^ ℓ = 2 * c := by
     rw [hc, pow_succ]; field_simp
@@ -463,7 +464,8 @@ theorem eh_far_le_pow (ℓ m d τ : ℕ) (hℓm : 1 ≤ ℓ + m) :
 
 /-! ## The centered residue is the smallest representative -/
 
-theorem cresid_eq_of_emod (u w : ℤ) (n : ℕ) (h : u % (n : ℤ) = w % n) : cresid u n = cresid w n := by
+theorem cresid_eq_of_emod (u w : ℤ) (n : ℕ) (h : u % (n : ℤ) = w % n) :
+    cresid u n = cresid w n := by
   unfold cresid; rw [Int.bmod_def, Int.bmod_def, h]
 
 /-- `2^n ∣ u - cresid u`. -/
@@ -578,7 +580,7 @@ theorem near_card_le (ℓ m d j : ℕ) :
     have h0' : 0 ≤ (arg ℓ m d j k' + 2 ^ m) / 2 ^ m := Int.ediv_nonneg (by linarith) hq.le
     have hdiv : (arg ℓ m d j k + 2 ^ m) / 2 ^ m = (arg ℓ m d j k' + 2 ^ m) / 2 ^ m := by
       have := congrArg (fun n : ℕ ↦ (n : ℤ)) h
-      simpa only [ψ, Int.toNat_of_nonneg h0, Int.toNat_of_nonneg h0'] using! this
+      simpa only [ψ, Int.toNat_of_nonneg h0, Int.toNat_of_nonneg h0'] using this
     have hmod : (arg ℓ m d j k + 2 ^ m) % 2 ^ m = (arg ℓ m d j k' + 2 ^ m) % 2 ^ m := by
       have hm : (arg ℓ m d j k + 2 ^ m) ≡ (arg ℓ m d j k' + 2 ^ m) [ZMOD 2 ^ m] := by
         apply Int.modEq_iff_dvd.mpr
@@ -592,7 +594,7 @@ theorem near_card_le (ℓ m d j : ℕ) :
     exact arg_inj ℓ m d j k k' (Finset.mem_range.mp (Finset.mem_filter.mp hk).1)
       (Finset.mem_range.mp (Finset.mem_filter.mp hk').1) (by linarith)
   have := Finset.card_le_card_of_injOn ψ hmem hinj
-  simpa using! this
+  simpa using this
 
 /-- **The first word is at most six times uniform**: `∑_k ehProb(j,k) ≤ 6/2^{ℓ+m}`. -/
 theorem eh_marginal_le (ℓ m d j : ℕ) (hℓm : 1 ≤ ℓ + m) :
@@ -747,7 +749,8 @@ theorem count_x_le (n m B : ℕ) (hmn : m ≤ n) (x : ℤ) (hx0 : x ≠ 0) (hx :
   have hPmod : ∀ y, P y ↔ P (y % M) := by
     intro y
     simp only [P]
-    rw [cresid_eq_of_emod (y : ℤ) ((y % M : ℕ) : ℤ) M (by push_cast; rw [Int.emod_emod_of_dvd _ (dvd_refl _)])]
+    rw [cresid_eq_of_emod (y : ℤ) ((y % M : ℕ) : ℤ) M
+      (by push_cast; rw [Int.emod_emod_of_dvd _ (dvd_refl _)])]
   -- odd multipliers permute `range M`
   let σ : ℕ → ℕ := fun j ↦ (o * j) % M
   have hcop : Nat.Coprime M o := by
@@ -804,7 +807,7 @@ theorem count_x_le (n m B : ℕ) (hmn : m ≤ n) (x : ℤ) (hx0 : x ≠ 0) (hx :
           simp only at h
           rw [h, r1] at e1; rw [r2] at e2
           omega)
-      simpa using! this
+      simpa using this
     refine (Finset.card_le_mul_card_image S (2 ^ v) hfib).trans ?_
     apply Nat.mul_le_mul_left
     apply Finset.card_le_card
@@ -827,7 +830,7 @@ theorem count_x_le (n m B : ℕ) (hmn : m ≤ n) (x : ℤ) (hx0 : x ≠ 0) (hx :
     calc _ ≤ 2 ^ v * ((Finset.range N).filter (fun i ↦ P (2 ^ v * i))).card := hstepC
       _ ≤ 2 ^ v * (2 * (B / 2 ^ v) + 1) := Nat.mul_le_mul_left _ hstepD
       _ ≤ 2 * B + a := by nlinarith
-  simpa only [P] using! hfinal
+  simpa only [P] using hfinal
 
 /-- **The candidate counts sum to at most `2^{ℓ+m} + 2^{m+1}(2^{m+τ+2} + 2^m)`.** -/
 theorem sum_cnt_le (ℓ m τ : ℕ) :
@@ -1020,7 +1023,8 @@ theorem ehProb_le_inv_sin (ℓ m d j k : ℕ) (s : ℝ) (hs : 0 < s)
   have hsne : Real.sin (K * α / 2) ≠ 0 := by
     intro h; rw [h] at hsin; simp at hsin; linarith
   have hterm : ∀ e ∈ ehE ℓ m, Complex.normSq (∑ b ∈ ehBe ℓ m d e,
-      Complex.exp (((K * ((b : ℝ) - (2 : ℝ) ^ (ℓ - 1)) * (α : ℝ) : ℝ) : ℂ) * Complex.I)) ≤ 1 / s := by
+      Complex.exp (((K * ((b : ℝ) - (2 : ℝ) ^ (ℓ - 1)) * (α : ℝ) : ℝ) : ℂ) * Complex.I)) ≤
+      1 / s := by
     intro e _
     refine (normSq_convex_le _ (ehBe_convex ℓ m d e) K _ _ hsne).trans ?_
     exact one_div_le_one_div_of_le hs hsin
@@ -1139,7 +1143,7 @@ theorem eh_row_band_le (ℓ m d j : ℕ) (A : ℕ) (hA : 0 < A) :
       rw [e]; exact this)
     (fun k hk k' hk' h ↦ arg_inj ℓ m d j k k'
       (Finset.mem_range.mp (Finset.mem_filter.mp hk).1)
-      (Finset.mem_range.mp (Finset.mem_filter.mp hk').1) (by simpa using! h))
+      (Finset.mem_range.mp (Finset.mem_filter.mp hk').1) (by simpa using h))
   have hc0 : 0 ≤ c := by positivity
   have hsplit : 41 / 100 * ((2 : ℝ) ^ m / (2 : ℝ) ^ ℓ) = 2 * c := by
     rw [hc, pow_succ]; field_simp

@@ -3,12 +3,13 @@ import FormalRV.Compile.Admission.QecFamilyScope
 /-!
 # Scalar scope on the original QEC syntax
 
-This module checks scalar scope on the original QEC syntax, before arithmetic simplification or erasure.
-Every statement payload and every syntactic body is checked: `check` is sound and complete for the
-predicate `Scoped` (`check_sound`, `check_complete`), a scoped statement evaluates the same under agreeing
-environments (`eval_congr`, `statement_eval_congr`), and `checkFile` gives `Scoped` for the program and
-every declared gadget body (`checked_program`, `checked_gadget`, `every_declared_body`). Table
-availability, numeric operand bounds and historical allocation uniqueness are separate obligations.
+This module checks scalar scope on the original QEC syntax, before arithmetic simplification or
+erasure. Every statement payload and every syntactic body is checked: `check` is sound and complete
+for the predicate `Scoped` (`check_sound`, `check_complete`), a scoped statement evaluates the same
+under agreeing environments (`eval_congr`, `statement_eval_congr`), and `checkFile` gives `Scoped`
+for the program and every declared gadget body (`checked_program`, `checked_gadget`,
+`every_declared_body`). Table availability, numeric operand bounds and historical allocation
+uniqueness are separate obligations.
 -/
 
 namespace FormalRV.Compile.QecScalarScope
@@ -28,7 +29,7 @@ theorem eval_congr {scope : List String} {e : IdxExpr} (accepted : closed scope 
     (a b : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv)
     (agree : ∀ name ∈ scope, a name = b name) : e.eval a arrays = e.eval b arrays := by
   induction e with
-  | var name => exact agree name (by simpa [closed] using! accepted)
+  | var name => exact agree name (by simpa [closed] using accepted)
   | _ => simp_all [closed, nexpr_eval]
 
 def band (b : Band) : List IdxExpr := [b.lo, b.hi]

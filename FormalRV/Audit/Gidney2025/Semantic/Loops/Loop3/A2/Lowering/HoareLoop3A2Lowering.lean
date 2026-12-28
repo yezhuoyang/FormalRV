@@ -8,14 +8,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3CopyGeo
 
 This module lowers the actual parsed eleven-statement A2 candidate: it defines the commands of its
 statements (`productC`, `tableC`, `subtractC`, `readoutC`, `ventC`, `releaseC`, `backC`) and
-the whole `command` (the copies are `HoareLoop3CopyContract.copyC`), lowers each statement (`copy_lower` through `back_lower`), and proves `body_lower`:
-the candidate's body lowers to `command`. This binds the whole proposed body without installing the
-transcription repair; the source row, resource column and callers must be migrated together.
+the whole `command` (the copies are `HoareLoop3CopyContract.copyC`), lowers each statement
+(`copy_lower` through `back_lower`), and proves `body_lower`: the candidate's body lowers to
+`command`. This binds the whole proposed body without installing the transcription repair; the
+source row, resource column and callers must be migrated together.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Lowering
 

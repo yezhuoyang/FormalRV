@@ -5,30 +5,33 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail
 /-!
 # Sequence rule for spec triples through a basis-writer middle
 
-This module proves `SpecTriple.seqBasisWriter`, the sequence rule for two rows whose middle assertion is
-a basis writer, the shape of every arithmetic gadget's `ensures`, which `SpecTriple.seqBlind` cannot
-chain. It expands a density matrix in the basis (`expand_outerOf`), shows that a basis writer's projector
-is the product of its cell projectors (`writerProj_eq_cellsProj`), and chains a basis-writer middle
-through a pair channel (`satisfiesWriter_chain`, `ChainFrame`). `gateCom_pair` shows that every
-well-typed `Gate` tree is a pair channel, and the controls show that the hypotheses are needed.
+This module proves `SpecTriple.seqBasisWriter`, the sequence rule for two rows whose middle
+assertion is a basis writer, the shape of every arithmetic gadget's `ensures`, which
+`SpecTriple.seqBlind` cannot chain. It expands a density matrix in the basis (`expand_outerOf`),
+shows that a basis writer's projector is the product of its cell projectors
+(`writerProj_eq_cellsProj`), and chains a basis-writer middle through a pair channel
+(`satisfiesWriter_chain`, `ChainFrame`). `gateCom_pair` shows that every well-typed `Gate` tree is a
+pair channel, and the controls show that the hypotheses are needed.
 
-`SpecTriple.seqBlind` requires the middle assertion to be a non-writer (`hket`), since only then is the
-first row a `forgetRest` equation that the second can consume. On the writer arm the first row is only
-a support fact (`P ρ Pᴴ = ρ`, satisfied by `ρ = 0`), and the second row is proved on one state with every
-unnamed wire `0`, so the rule of consequence cannot bridge them.
+`SpecTriple.seqBlind` requires the middle assertion to be a non-writer (`hket`), since only then is
+the first row a `forgetRest` equation that the second can consume. On the writer arm the first row
+is only a support fact (`P ρ Pᴴ = ρ`, satisfied by `ρ = 0`), and the second row is proved on one
+state with every unnamed wire `0`, so the rule of consequence cannot bridge them.
 
-The rule here: if the middle is a basis writer `wmid` with cells in range, the second block's `ensures`
-is a basis writer `wpost` naming only wires that `wmid` names (`hpostIn`), and the second circuit is a
+The rule here: if the middle is a basis writer `wmid` with cells in range, the second block's
+`ensures` is a basis writer `wpost` naming only wires that `wmid` names (`hpostIn`), and the second
+circuit is a
 pair channel `(κ, π)` (`c_eval C2 |f⟩⟨g| = κ f g • |π f⟩⟨π g|` with `κ f f = 1`) whose action on the
 named wires depends only on the named wires, then `{pre} C1 ⨾ C2 {wpost}` follows from
 `{pre} C1 {wmid}` and `{wmid} C2 {wpost}`. The argument expands `c_eval C1 ρin` in basis pairs
-`|f_i⟩⟨f_j|`: the first row makes both labels of every surviving pair agree with `wmid`'s cells, `C2`
-sends the pair to `κ • |π f_i⟩⟨π f_j|` whose labels agree with `π g0` on `wmid`'s wires, and the second
-row says `π g0` meets every cell of `wpost`. Nothing about unnamed wires is used, which is why
-`hpostIn` is needed (§7, `control_drop_hpostIn`).
+`|f_i⟩⟨f_j|`: the first row makes both labels of every surviving pair agree with `wmid`'s cells,
+`C2` sends the pair to `κ • |π f_i⟩⟨π f_j|` whose labels agree with `π g0` on `wmid`'s wires, and
+the second row says `π g0` meets every cell of `wpost`. Nothing about unnamed wires is used, which
+is why `hpostIn` is needed (§7, `control_drop_hpostIn`).
 
-Pair channels cover every `Gate` tree (`gateCom_pair`), every phase layer and every `.cif` measurement
-(`cif_pair_channel`). A second circuit that resets an unnamed wire has the `seqBlind` shape instead.
+Pair channels cover every `Gate` tree (`gateCom_pair`), every phase layer and every `.cif`
+measurement (`cif_pair_channel`). A second circuit that resets an unnamed wire has the `seqBlind`
+shape instead.
 -/
 
 set_option autoImplicit false
@@ -518,7 +521,8 @@ theorem control_drop_hpostIn (de : DefEnv) (fuel : Nat) (c : Ctx) :
     (∀ f f', (∀ q ∈ Writer.wires de fuel c wmid, f q = f' q) →
       ∀ q ∈ Writer.wires de fuel c wmid, π f q = π f' q) ∧
     satisfiesWriter de fuel c 2 wmid ρmid ∧
-    satisfiesWriter de fuel c 2 wpost (c_eval C2 (pureOf 2 (basisOf de fuel c wmid (fun _ => false)))) ∧
+    satisfiesWriter de fuel c 2 wpost
+      (c_eval C2 (pureOf 2 (basisOf de fuel c wmid (fun _ => false)))) ∧
     ¬ satisfiesWriter de fuel c 2 wpost (c_eval C2 ρmid) := by
   intro wmid wpost C2 π κ ρmid
   have hcellsP : writerCells de fuel c wpost = [(0, false), (1, false)] := by
@@ -574,7 +578,8 @@ theorem control_drop_hcongr (de : DefEnv) (fuel : Nat) (c : Ctx) :
     (∀ f g, c_eval C2 (outerOf 2 f g) = κ f g • outerOf 2 (π f) (π g)) ∧
     (∀ f, κ f f = 1) ∧
     satisfiesWriter de fuel c 2 wmid ρmid ∧
-    satisfiesWriter de fuel c 2 wpost (c_eval C2 (pureOf 2 (basisOf de fuel c wmid (fun _ => false)))) ∧
+    satisfiesWriter de fuel c 2 wpost
+      (c_eval C2 (pureOf 2 (basisOf de fuel c wmid (fun _ => false)))) ∧
     ¬ satisfiesWriter de fuel c 2 wpost (c_eval C2 ρmid) := by
   intro wmid wpost C2 π κ ρmid
   have hwt : Gate.WellTyped 2 (Gate.CX 1 0) := ⟨by omega, by omega, by omega⟩
@@ -605,7 +610,8 @@ theorem control_drop_hcongr (de : DefEnv) (fuel : Nat) (c : Ctx) :
     have hconj := conj_outerOf_of_scalarAction 2 _ _ hPp
       (Gate.applyNat (Gate.CX 1 0) oneHigh) (Gate.applyNat (Gate.CX 1 0) oneHigh)
     -- `CX 1 0` raises wire 0 of `|01⟩`, so `wpost`'s cell `(0, false)` fails
-    have hind : cellsInd (writerCells de fuel c wpost) (Gate.applyNat (Gate.CX 1 0) oneHigh) = 0 := by
+    have hind : cellsInd (writerCells de fuel c wpost) (Gate.applyNat (Gate.CX 1 0) oneHigh) =
+      0 := by
       rw [wireLow_cells]; simp [cellsInd, oneHigh, Gate.applyNat, update]
     rw [hind, zero_mul, zero_smul] at hconj
     have : (0 : DensityMat 2) = outerOf 2 (Gate.applyNat (Gate.CX 1 0) oneHigh)

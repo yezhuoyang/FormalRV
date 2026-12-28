@@ -11,18 +11,18 @@ import FormalRV.Examples.PauliLoop.Proof
 /-!
 # `PauliLoop` satisfies its `.qppm` spec
 
-This module proves that the compiled artifact `FormalRV/Examples/PauliLoop/PauliLoop.qppm` satisfies its spec
-for the program `for 0≤i<n: X(i)`, the first parametric rung of the Pauli ladder, at every `n`. It reads the
-artifact and its source row (`loopQppm`, `loopSpec`), shows the `.qppm` spec is the `.prog` spec column by
-column (`loop_columns`), derives the band bound from the precondition (`loop_pre_gives_le`), computes the
-lowering (`loop_lowers`), and proves `loop_ppmSpecSat` with the satisfiability witness `loop_is_satisfiable`. It
-also proves `loop_artifact_is_the_compilation`, binds the wrong artifact `PauliLoopBadBound.qppm` that
-`PauliLadder` shows refused, and proves `loopSpec_transport`.
+This module proves that the compiled artifact `FormalRV/Examples/PauliLoop/PauliLoop.qppm` satisfies
+its spec for the program `for 0≤i<n: X(i)`, the first parametric rung of the Pauli ladder, at every
+`n`. It reads the artifact and its source row (`loopQppm`, `loopSpec`), shows the `.qppm` spec is
+the `.prog` spec column by column (`loop_columns`), derives the band bound from the precondition
+(`loop_pre_gives_le`), computes the lowering (`loop_lowers`), and proves `loop_ppmSpecSat` with the
+satisfiability witness `loop_is_satisfiable`. It also proves `loop_artifact_is_the_compilation`,
+binds the wrong artifact `PauliLoopBadBound.qppm` that `PauliLadder` shows refused, and proves
+`loopSpec_transport`.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Examples.PauliLoop.PPMSpecSat
 
@@ -78,7 +78,7 @@ theorem loop_pre_gives_le (de : DefEnv) (fuel : Nat) (dim : Nat) (env : VarEnv) 
     h 0 (by rw [hbound]; exact Nat.two_pow_pos N)
   obtain ⟨-, hle⟩ := h0
   have hlk2 : Ctx.lookupVar ((ctxOfEnv dim env).withVar "v" ((0:Nat):ℂ)) "n" = ((N : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hlk
+    simpa [Ctx.withVar, Ctx.lookupVar] using hlk
   have hd2 : Ctx.lookupVar ((ctxOfEnv dim env).withVar "v" ((0:Nat):ℂ)) "dim"
       = ((dim : ℕ) : ℂ) := rfl
   simp only [SProp'.holds, CmpOp.rel, SExpr.evalF, hlk2, hd2, toI_natCast] at hle
@@ -127,7 +127,8 @@ theorem loop_is_satisfiable (de : DefEnv) (fuel : Nat) :
   show SProp'.holds de fuel _ loopSpec.requires
   rw [show loopSpec.requires
         = SProp'.and (.cmp .lt (.lit 0) (.var "n")) (.cmp .le (.var "n") (.var "dim")) from rfl]
-  simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, FormalRV.QParamSpecPPM.Obligation.ctxOfEnv, toI, toN]
+  simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar,
+    FormalRV.QParamSpecPPM.Obligation.ctxOfEnv, toI]
 
 prog_def loopProgC  from "FormalRV/Examples/PauliLoop/PauliLoop.prog"
 

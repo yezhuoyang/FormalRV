@@ -17,8 +17,6 @@ the forward cells and sweeps (`first_lower`, `int_lower`, `last_lower`, `prop_lo
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
@@ -32,7 +30,8 @@ open FormalRV.QParamSpec.BasisCZ (czCom czUCom)
 
 /-- The body of `jcTri(a, b, c)` at literal register bases. -/
 def triE (a b c : Nat) : GExpr :=
-  .add (.add (.mul (.sub (.lit 1) (.mod (.var "#i") (.lit 3))) (.add (.lit a) (.div (.var "#i") (.lit 3))))
+  .add (.add (.mul (.sub (.lit 1) (.mod (.var "#i") (.lit 3)))
+    (.add (.lit a) (.div (.var "#i") (.lit 3))))
     (.mul (.mod (.mod (.var "#i") (.lit 3)) (.lit 2)) (.add (.lit b) (.div (.var "#i") (.lit 3)))))
     (.mul (.div (.mod (.var "#i") (.lit 3)) (.lit 2)) (.add (.lit c) (.div (.var "#i") (.lit 3))))
 
@@ -57,7 +56,8 @@ theorem first_lower (M : MapExpr) (hM : M = triMap a b c) (F : Nat) :
       venv 0 = some (fwdFirst dim a b c) := by
   subst hM
   rw [show F + 4 = (F + 3) + 1 by rfl,
-    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 3) env (h := rfl) _ (hm := rfl) (hp := rfl)]
+    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 3) env (h := rfl) _ (hm := rfl)
+    (hp := rfl)]
   tri_simp
   simp [fwdFirst]
 
@@ -67,7 +67,8 @@ theorem int_lower (M : MapExpr) (hM : M = triMap a b c) (e : GExpr) (i F : Nat)
       aenv dim venv 0 = some (fwdInt dim a b c i) := by
   subst hM he
   rw [show F + 5 = (F + 4) + 1 by rfl,
-    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 4) env (h := rfl) _ (hm := rfl) (hp := rfl)]
+    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 4) env (h := rfl) _ (hm := rfl)
+    (hp := rfl)]
   tri_simp
   simp [fwdInt]
 
@@ -77,7 +78,8 @@ theorem last_lower (M : MapExpr) (hM : M = triMap a b c) (e : GExpr) (i F : Nat)
       aenv dim venv 0 = some (fwdLast dim a b c i) := by
   subst hM he
   rw [show F + 4 = (F + 3) + 1 by rfl,
-    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 3) env (h := rfl) _ (hm := rfl) (hp := rfl)]
+    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 3) env (h := rfl) _ (hm := rfl)
+    (hp := rfl)]
   by_cases hi : e.eval env aenv = 0
   · tri_simp; simp [fwdLast, hi, Circ.toBaseCom]
   · tri_simp; simp [fwdLast, hi, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval]
@@ -88,7 +90,8 @@ theorem prop_lower (M : MapExpr) (hM : M = triMap a b c) (e : GExpr) (m F : Nat)
       aenv dim venv 0 = some (comAsc (fwdCell dim a b c) m) := by
   subst hM he
   rw [show F + 8 = (F + 7) + 1 by rfl,
-    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 7) env (h := rfl) _ (hm := rfl) (hp := rfl)]
+    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 7) env (h := rfl) _ (hm := rfl)
+    (hp := rfl)]
   rw [show F + 7 = (F + 6) + 1 by rfl, FormalRV.QParam.elab_forRange]
   simp only [FormalRV.Symbolic.NExpr.eval]
   refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun k hk ↦ ?_)
@@ -110,8 +113,8 @@ theorem fwd_lower (M : MapExpr) (hM : M = triMap a b c) (e : GExpr) (n F : Nat)
       aenv dim venv 0 = some (fwdCom dim a b c n) := by
   subst hM he
   rw [show F + 10 = (F + 9) + 1 by rfl,
-    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 9) env (h := rfl) _ (hm := rfl) (hp := rfl),
-    show F + 9 = (F + 8) + 1 by rfl, FormalRV.QParam.elab_seq]
+    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 9) env (h := rfl) _ (hm := rfl)
+    (hp := rfl), show F + 9 = (F + 8) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine FormalRV.QParamSpec.BasisRail.toBaseCom_seq aenv venv 0 _ _ _ _
     (prop_lower a b c aenv env venv dim _ rfl _ _ F (by simp [FormalRV.Symbolic.NExpr.eval,
       FormalRV.Symbolic.NExpr.subst])) ?_
@@ -125,8 +128,8 @@ theorem cas_lower (M : MapExpr) (hM : M = triMap a b c) (e : GExpr) (n F : Nat)
       aenv dim venv 0 = some (casCom dim a b n) := by
   subst hM he
   rw [show F + 3 = (F + 2) + 1 by rfl,
-    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 2) env (h := rfl) _ (hm := rfl) (hp := rfl),
-    show F + 2 = (F + 1) + 1 by rfl, FormalRV.QParam.elab_forRange]
+    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 2) env (h := rfl) _ (hm := rfl)
+    (hp := rfl), show F + 2 = (F + 1) + 1 by rfl, FormalRV.QParam.elab_forRange]
   simp only [FormalRV.Symbolic.NExpr.eval]
   refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun k _ ↦ ?_)
   tri_simp
@@ -137,7 +140,8 @@ theorem lastRev_lower (M : MapExpr) (hM : M = triMap a b c) (e r : GExpr) (i ri 
       aenv dim venv 0 = some (revLast dim a b c i ri) := by
   subst hM he hr
   rw [show F + 9 = (F + 8) + 1 by rfl,
-    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 8) env (h := rfl) _ (hm := rfl) (hp := rfl)]
+    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 8) env (h := rfl) _ (hm := rfl)
+    (hp := rfl)]
   by_cases hi : e.eval env aenv = 0
   · tri_simp
     simp [revLast, revRelease, revFix, czCom, czUCom, hi, Circ.toBaseCom,
@@ -152,7 +156,8 @@ theorem intRev_lower (M : MapExpr) (hM : M = triMap a b c) (e r : GExpr) (i ri F
       aenv dim venv 0 = some (revInt dim a b c i ri) := by
   subst hM he hr
   rw [show F + 11 = (F + 10) + 1 by rfl,
-    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 10) env (h := rfl) _ (hm := rfl) (hp := rfl)]
+    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 10) env (h := rfl) _ (hm := rfl)
+    (hp := rfl)]
   tri_simp
   simp [revInt, revRelease, revFix, czCom, czUCom,
     FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell]
@@ -163,7 +168,8 @@ theorem firstRev_lower (M : MapExpr) (hM : M = triMap a b c) (r : GExpr) (ri F :
       aenv dim venv 0 = some (revFirst dim a b c ri) := by
   subst hM hr
   rw [show F + 10 = (F + 9) + 1 by rfl,
-    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 9) env (h := rfl) _ (hm := rfl) (hp := rfl)]
+    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 9) env (h := rfl) _ (hm := rfl)
+    (hp := rfl)]
   tri_simp
   simp [revFirst, revRelease, revFix, czCom, czUCom,
     FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell]
@@ -174,8 +180,8 @@ theorem rev_lower (M : MapExpr) (hM : M = triMap a b c) (e r : GExpr) (n ri F : 
       aenv dim venv 0 = some (revCom dim a b c n ri) := by
   subst hM he hr
   rw [show F + 15 = (F + 14) + 1 by rfl,
-    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 14) env (h := rfl) _ (hm := rfl) (hp := rfl),
-    show F + 14 = (F + 13) + 1 by rfl, FormalRV.QParam.elab_seq]
+    FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 14) env (h := rfl) _ (hm := rfl)
+    (hp := rfl), show F + 14 = (F + 13) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine FormalRV.QParamSpec.BasisRail.toBaseCom_seq aenv venv 0 _ _ _ _
     (by rw [show F + 13 = (F + 4) + 9 by rfl]
         exact lastRev_lower a b c aenv env venv dim _ rfl _ _ _ _ (F + 4)
@@ -221,7 +227,7 @@ theorem tail_lower (nn nL yB cB cb F : Nat) (h2 : 2 ≤ nn) (hlt : nn < nL) :
       simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, List.zip,
         List.zipWith, List.map, List.find?]
       refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun k hk ↦ ?_)
-      have hk' : k < nL - 1 - nn := by simpa [FormalRV.Symbolic.NExpr.eval] using! hk
+      have hk' : k < nL - 1 - nn := by simpa [FormalRV.Symbolic.NExpr.eval] using hk
       tri_simp
       rw [show cB + nL - 3 - k = cB + (nL - 3 - k) by omega,
         show cB + nL - 2 - k = cB + (nL - 2 - k) by omega,

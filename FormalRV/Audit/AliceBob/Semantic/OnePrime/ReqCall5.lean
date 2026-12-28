@@ -4,21 +4,21 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Requires.OnePrimeCallR
 /-!
 # Call `requires` of the reverse third loop at every reading
 
-This module derives the reverse third loop's `requires` at its call context `ctx5` and at every reading
-from the `abOnePrime` unit's `requires` (`req5`). It follows Gidney2025's `OnePrimeCallReq5`, whose call
-context `ctx5`, call values `w5v`, integer-value lemmas (`valZ_mul`, `holds_leZ`) and tactic `valz` it
-uses as they are. One clause subtracts past zero at `W3a = 2`, so it is read over `ℤ`.
+This module derives the reverse third loop's `requires` at its call context `ctx5` and at every
+reading from the `abOnePrime` unit's `requires` (`req5`). It follows Gidney2025's
+`OnePrimeCallReq5`, whose call context `ctx5`, call values `w5v`, integer-value lemmas (`valZ_mul`,
+`holds_leZ`) and tactic `valz` it uses as they are. One clause subtracts past zero at `W3a = 2`, so
+it is read over `ℤ`.
 
-The call is `gOnePrime`'s fifth call, with the same arguments on the same record band, and the unit's
-four value and table clauses it reads are clauses 27, 51, 54 and 55 of its `requires` as in
-`gOnePrime`'s. The statement is Gidney2025's `req5` with this unit's row and `ABNum` in the hypotheses.
-The record band of the call starts after the fourth loop's, whose width does not depend on `ell`;
-neither of the two bounds that `ABNum` weakens enters.
+The call is `gOnePrime`'s fifth call, with the same arguments on the same record band, and the
+unit's four value and table clauses it reads are clauses 27, 51, 54 and 55 of its `requires` as in
+`gOnePrime`'s. The statement is Gidney2025's `req5` with this unit's row and `ABNum` in the
+hypotheses. The record band of the call starts after the fourth loop's, whose width does not depend
+on `ell`; neither of the two bounds that `ABNum` weakens enters.
 -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
@@ -139,9 +139,9 @@ theorem req5 (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String →
        all_goals first | omega | (simp only [e1, e2, e3, HoareLoop3Coherent.spanN,
          HoareUnloop3RecordSource.fourthWidth, u3W] at *; omega))
     | (apply holds_lt <;> valnx hvv, hw, hpA
-       all_goals omega)
+       omega)
     | (apply holds_eq <;> valnx hvv, hw, hpA
-       all_goals rfl)
+       rfl)
 
 #verify_clean req5
 

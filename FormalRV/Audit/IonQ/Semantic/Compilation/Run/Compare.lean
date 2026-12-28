@@ -22,7 +22,6 @@ carries released by measurement.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -155,7 +154,6 @@ theorem sC_one_self (X Y : Nat) :
     rw [update_eq, sC_lt Nat.zero_lt_one]
   · rw [update_neq _ _ _ _ h]
 
-set_option maxHeartbeats 2000000 in
 /-- **`iqCmpReverse(d, cb)` on words**, under any placement: the forward sweep undone.  From the
 sweep's last stage (the carries of `X + Y` on the `d` carry wires, each spread into the next
 bit), every carry is released by measurement into its record; the operands are left as they
@@ -253,7 +251,6 @@ theorem cmpReverse_run {V : Nat → Nat} {d : Nat} (hr : Rails V d d dim) (hd : 
       (("k", (GExpr.lit 0).eval (List.zip ["d", "cb"] [d, cb] ++ env) ae + k) ::
         (List.zip ["d", "cb"] [d, cb] ++ env)) ae = (k != 0) := by
     simp [GPred.eval, nexpr_eval]
-  beta_reduce
   rw [exec_seq]
   -- the cell's `CNOT`s, by its place in the sweep, then the release
   have release : ∀ G : Word,
@@ -372,7 +369,6 @@ theorem notTo_cmpl' {Y Yc d : Nat} (hYc : ∀ i < d, Yc.testBit i = !Y.testBit i
     ∀ i < d, notTo Yc.testBit d i = Y.testBit i := fun i hi ↦ by
   simp [notTo, hi, hYc i hi]
 
-set_option maxHeartbeats 2000000 in
 /-- **`iqMbuLT(d, cb)` on words**, under any placement: a wire that holds `h`, the carry wire
 `d − 1`, released by measurement, the sign repaired by a comparison.  From the registers `X` and
 `Y` on the rails, the other carries and the `d + 1` records clear, it leaves the registers as
@@ -572,7 +568,7 @@ theorem mbuLT_run {V : Nat → Nat} {d : Nat} (hr : Rails V d d dim) (hd : 2 ≤
     by_cases ht : tape pos = true
     · rw [ite_eq_left ht, ht, Bool.true_and, Bool.true_and, ← sgn_mul]
       ring
-    · have ht0 : tape pos = false := by simpa using! ht
+    · have ht0 : tape pos = false := by simpa using ht
       rw [ite_eq_right ht, ht0, Bool.false_and, Bool.false_and]
       simp only [sgn, Bool.false_eq_true, ite_false]
       ring

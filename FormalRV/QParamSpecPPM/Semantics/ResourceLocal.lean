@@ -3,25 +3,26 @@ import FormalRV.QParamSpecPPM.Semantics.Obligation
 /-!
 # Resource-local junk for the PPM obligation
 
-This module defines `ResourceLocal`, the relation under which a compiled channel need only reproduce the
-source's up to a channel that touches only resource wires, since a compiled PPM program also acts on
-ancilla and record wires. `satisfiesWriter_junk` shows that such junk does not affect a writer
-postcondition, `mixOn` is a witness that is not the identity (`mixOn_resourceLocal`, `mixOn_absorbs_X`),
-and `ppmSpecSat_of_resourceLocal` transports the spec obligation.
+This module defines `ResourceLocal`, the relation under which a compiled channel need only reproduce
+the source's up to a channel that touches only resource wires, since a compiled PPM program also
+acts on ancilla and record wires. `satisfiesWriter_junk` shows that such junk does not affect a
+writer postcondition, `mixOn` is a witness that is not the identity (`mixOn_resourceLocal`,
+`mixOn_absorbs_X`), and `ppmSpecSat_of_resourceLocal` transports the spec obligation.
 
-Equality of channels is the wrong relation: a compiled `.qppm` program prepares ancillas in non-`|0⟩`
-states and leaves measurement outcomes on record wires, so `c_eval Cp = c_eval Cs` is false.
-`specTriple`'s writer arm only asks that the output be stabilised by the band projector `P`, so the
-compiled channel may differ from the source's by any `J` that commutes with `P`:
-`ResourceLocal P J := ∀ σ, P * J σ * Pᴴ = J (P * σ * Pᴴ)`. It is stated as commutation rather than as
-a data-resource tensor factorisation because `toCircFresh` allocates resource wires by index, with no
-split of the index space; commutation follows from such a split, is all the transfer uses, and can be
-checked one gadget at a time.
+Equality of channels is the wrong relation: a compiled `.qppm` program prepares ancillas in
+non-`|0⟩` states and leaves measurement outcomes on record wires, so `c_eval Cp = c_eval Cs` is
+false. `specTriple`'s writer arm only asks that the output be stabilised by the band projector `P`,
+so the compiled channel may differ from the source's by any `J` that commutes with `P`:
+`ResourceLocal P J := ∀ σ, P * J σ * Pᴴ = J (P * σ * Pᴴ)`. It is stated as commutation rather than
+as a data-resource tensor factorisation because `toCircFresh` allocates resource wires by index,
+with no split of the index space; commutation follows from such a split, is all the transfer uses,
+and can be checked one gadget at a time.
 
 `mixOn A` is the twirl over `{1, X_A}`, a witness that the relation is inhabited by something other
-than the identity; it is not a model of a spent rotation ancilla, which is a replacement channel. The
-module computes no gadget's channel: the compiled-versus-source relation enters
-`ppmSpecSat_of_resourceLocal` as the hypothesis `hLower`, and the transport covers the writer arm only.
+than the identity; it is not a model of a spent rotation ancilla, which is a replacement channel.
+The module computes no gadget's channel: the compiled-versus-source relation enters
+`ppmSpecSat_of_resourceLocal` as the hypothesis `hLower`, and the transport covers the writer arm
+only.
 -/
 
 set_option autoImplicit false
@@ -60,8 +61,9 @@ theorem satisfiesWriter_junk (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (w
 /-! ### §1b Anti-vacuity, both ways
 
 At `J = id` the interface degenerates to channel equality — which is exactly the transport that
-discharged all five units of the small ladder (`Examples/PauliLadder.lean`, `ppmSpecSat_of_denote_cEquiv`).
-So §3 is a strict generalisation of a lane with five closed rows, not a new and untested shape.
+discharged all five units of the small ladder (`Examples/PauliLadder.lean`,
+`ppmSpecSat_of_denote_cEquiv`). So §3 is a strict generalisation of a lane with five closed rows,
+not a new and untested shape.
 
 And `id` is not the only inhabitant — §2 exhibits `mixOn`, which is what a rotation gadget
 actually leaves on its ancilla.  Without both facts the reader cannot tell whether `ResourceLocal`

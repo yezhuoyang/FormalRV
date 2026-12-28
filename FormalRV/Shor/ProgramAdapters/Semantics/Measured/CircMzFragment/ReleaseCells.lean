@@ -86,13 +86,14 @@ theorem isMx_eq_some {c : Circ} {q : GExpr} (h : isMx c = some q) :
 
 /-- The paper's `mx_rz` cell, as a `Circ`.
 
-Transcribed from the frozen `powerProductRelease` (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`):
+Transcribed from the frozen `powerProductRelease` (`gidneyGadgets` in
+`FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`):
 
     H q ⨾ measure q q ⨾ cif q ( CZ (pp+S) (addr+i) ⨾ X q )
 
 i.e. an X-basis measure-and-clear whose classical fixup carries a diagonal phase correction `P` in
-front of the reset `X`.  `⨾` is `infixr` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so the association is exactly the
-right-nesting below.  This is the cell `mzPeep?` cannot see. -/
+front of the reset `X`.  `⨾` is `infixr` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so the
+association is exactly the right-nesting below.  This is the cell `mzPeep?` cannot see. -/
 def mxRzCell (q : GExpr) (P : Circ) : Circ :=
   Circ.seq (Circ.H q) (Circ.seq (Circ.measure q q) (Circ.cif q (Circ.seq P (Circ.X q))))
 
@@ -158,8 +159,9 @@ own tiny grammar (`dPhase`) and their own wire conditions (`pSafe`), kept separa
 
 /-- Circuits that are pure phase: `Rz`, controlled phase, and their sequences, conditionals and
 loops.  The `.ite` arm is load-bearing: the frozen `maskedPhaseFlips`
-(`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`) is `forRange / forRange / ite / ctrl _ (Circ.Z _)`, and without
-`.ite` the vent's phase body is refused (measured, §10). -/
+(`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`) is
+`forRange / forRange / ite / ctrl _ (Circ.Z _)`, and without `.ite` the vent's phase body is refused
+(measured, §10). -/
 def dPhase : Circ → Bool
   | .skip => true
   | .Rz _ _ => true
@@ -229,8 +231,8 @@ theorem shiftEGate_comp (m m' : Nat) : ∀ e : EGate,
   | seq _ _ ih1 ih2 => show EGate.seq _ _ = EGate.seq _ _; rw [ih1, ih2]
 
 /-- The bounded loop-lowering rung, list-general.
-`CircBaseComBridge.toBaseCom_forRange_foldl` asks for the body's lowering at every `k`; a caller that
-only knows its layout inside the loop cannot supply that.  Asking for it anyway is the vacuity
+`CircBaseComBridge.toBaseCom_forRange_foldl` asks for the body's lowering at every `k`; a caller
+that only knows its layout inside the loop cannot supply that.  Asking for it anyway is the vacuity
 trap — this is the rung to use.  Stated over an arbitrary index list so that both `forRange` (over
 `List.range n`) and `forRangeDown` (over `(List.range n).reverse`) instantiate it. -/
 theorem toBaseCom_foldl_mem (dim : Nat) (aenv : ArrEnv) (off : Nat) (b : Circ)
@@ -415,7 +417,7 @@ theorem pSafe_channel_id (dim : Nat) :
         refine ⟨C, ?_, hv⟩
         show (if p.eval env aenv then x.toBaseCom aenv dim env off
               else y.toBaseCom aenv dim env off) = _
-        rw [hpe]; simpa using! hC
+        rw [hpe]; simpa using hC
   | forRange v lo hi b ih =>
       intro hp aenv env off hs
       obtain ⟨_, hcell⟩ := hs
@@ -460,9 +462,9 @@ theorem dPhase_fixes_smul_pureOf (dim : Nat) (P : Circ) (hP : dPhase P = true)
 /-- **A conditional whose body fixes every basis state is the identity on the diagonal.**
 
 The rung the vent needs.  `Circ.cif c b` lowers to `Com.meas (off+c) b' Com.cskip`
-(`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), i.e. it branches on the quantum wire.  When the body is a phase
-network both branches are the identity, so the two rails agree — whichever way the branch falls, and
-therefore without any claim about what the wire holds.
+(`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), i.e. it branches on the quantum
+wire.  When the body is a phase network both branches are the identity, so the two rails agree —
+whichever way the branch falls, and therefore without any claim about what the wire holds.
 
 Since §7c this is no longer the only `cif` the fragment admits: `dSem` has a genuine conditional
 arm, so a body that moves amplitude is admitted too, via `cif_channel_pureOf`.  This lemma remains
@@ -492,21 +494,30 @@ than `X q`.
 §6 says that difference is invisible on the diagonal: if the conditional's extra prefix fixes the
 on-branch state, the whole conditional has the same channel.  So the `mx_rz` cell's channel reduces
 to `mxCell`'s without redoing the projector algebra — the prefix is discharged by §4c and
-`c_eval_smul` (`FormalRV/Core/DensitySem.lean`), because the on-branch state is a scalar multiple of a
-basis state. -/
+`c_eval_smul` (`FormalRV/Core/DensitySem.lean`), because the on-branch state is a scalar multiple of
+a basis state. -/
 
 /-- **A conditional's body may be prefixed by anything that fixes the on-branch state.** -/
 theorem meas_body_swap (dim j : Nat) (A B : BaseCom dim) (rho : DensityMat dim)
-    (hA : c_eval A (FormalRV.Framework.BaseUCom.proj j dim true * rho * (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ)
-            = FormalRV.Framework.BaseUCom.proj j dim true * rho * (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ) :
+    (hA : c_eval A (FormalRV.Framework.BaseUCom.proj j dim true * rho *
+    (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ)
+            = FormalRV.Framework.BaseUCom.proj j dim true * rho *
+            (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ) :
     c_eval (Com.meas j (Com.useq A B) Com.cskip) rho
       = c_eval (Com.meas j B Com.cskip) rho := by
-  show c_eval (Com.useq A B) (FormalRV.Framework.BaseUCom.proj j dim true * rho * (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ)
-      + c_eval Com.cskip (FormalRV.Framework.BaseUCom.proj j dim false * rho * (FormalRV.Framework.BaseUCom.proj j dim false)ᴴ)
-    = c_eval B (FormalRV.Framework.BaseUCom.proj j dim true * rho * (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ)
-      + c_eval Com.cskip (FormalRV.Framework.BaseUCom.proj j dim false * rho * (FormalRV.Framework.BaseUCom.proj j dim false)ᴴ)
-  show c_eval B (c_eval A (FormalRV.Framework.BaseUCom.proj j dim true * rho * (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ))
-      + c_eval Com.cskip (FormalRV.Framework.BaseUCom.proj j dim false * rho * (FormalRV.Framework.BaseUCom.proj j dim false)ᴴ) = _
+  show c_eval (Com.useq A B)
+    (FormalRV.Framework.BaseUCom.proj j dim true * rho *
+    (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ)
+      + c_eval Com.cskip (FormalRV.Framework.BaseUCom.proj j dim false * rho *
+      (FormalRV.Framework.BaseUCom.proj j dim false)ᴴ)
+    = c_eval B (FormalRV.Framework.BaseUCom.proj j dim true * rho *
+      (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ)
+      + c_eval Com.cskip (FormalRV.Framework.BaseUCom.proj j dim false * rho *
+      (FormalRV.Framework.BaseUCom.proj j dim false)ᴴ)
+  show c_eval B (c_eval A (FormalRV.Framework.BaseUCom.proj j dim true * rho *
+    (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ))
+      + c_eval Com.cskip (FormalRV.Framework.BaseUCom.proj j dim false * rho *
+      (FormalRV.Framework.BaseUCom.proj j dim false)ᴴ) = _
   rw [hA]
 
 /-! ### §6b. The on-branch state of an X-basis measurement
@@ -607,9 +618,9 @@ three consequences.
    the qubit, the reset in the first node clears the record, so on the `toBaseCom` rail the cell's
    phase fixup `P` never runs.  `Circ.runAt` keeps its record in a separate classical store and does
    run it.  This theorem cannot see the divergence, because `P` is a `dPhase` circuit and fixes
-   every basis state on the diagonal either way (§4c); it is a real rail divergence of the aliased cell,
-   and the ∀-record form is `Circ.mzInto q rec`.  ⇒ Do not quote this theorem as evidence that the
-   fixup fires. -/
+   every basis state on the diagonal either way (§4c); it is a real rail divergence of the aliased
+   cell, and the ∀-record form is `Circ.mzInto q rec`.  ⇒ Do not quote this theorem as evidence that
+   the fixup fires. -/
 
 theorem mxRzCell_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
     (q : GExpr) (P : Circ) (hP : dPhase P = true)

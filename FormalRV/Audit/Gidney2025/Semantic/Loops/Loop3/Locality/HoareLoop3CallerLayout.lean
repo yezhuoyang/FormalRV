@@ -6,17 +6,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Locality.HoareUnloop3Rec
 /-!
 # Storage admission for the gOnePrime to gLoop3 call
 
-This module proves storage admission for the actual `gOnePrime` → `gLoop3` call. The parent source guard
-supplies every register and record bound; table admission and coherent state transfer remain separate
-obligations. The callee's `modulus` is the context's prime `Pmod[i]`, that is `T.pr i` for the tables `T` the
-context carries (`T.At c`). `layout_of_one_prime` derives all fields the loop proof needs at this caller,
-`argument_values` evaluates the arguments the parent passes, `modulus_of_one_prime` reads the modulus, and
-`layout_of_primes` supplies the layout at every executed prime iteration.
+This module proves storage admission for the actual `gOnePrime` → `gLoop3` call. The parent source
+guard supplies every register and record bound; table admission and coherent state transfer remain
+separate obligations. The callee's `modulus` is the context's prime `Pmod[i]`, that is `T.pr i` for
+the tables `T` the context carries (`T.At c`). `layout_of_one_prime` derives all fields the loop
+proof needs at this caller, `argument_values` evaluates the arguments the parent passes,
+`modulus_of_one_prime` reads the modulus, and `layout_of_primes` supplies the layout at every
+executed prime iteration.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3CallerLayout
 
@@ -86,7 +85,7 @@ theorem layout_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
     tauto
   have hb' : 2 ≤ v "D" ∧ v "cl" ≤ v "D" ∧ 2 ≤ v "W3a" := by
     simpa only [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_lit_any,
-      hv, toI_natCast, Int.ofNat_le] using! hb
+      hv, toI_natCast, Int.ofNat_le] using hb
   obtain ⟨hD, hcl, ha⟩ := hb'
   have hw : (recordWidth v : Int) = widthInt v :=
     Int.toNat_of_nonneg (HoarePrimeRecordWidth.widthInt_nonneg v hD hcl ha)

@@ -5,9 +5,10 @@ import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalSparse
 # Relative histories under canonical sparse replay
 
 Relative histories survive canonical sparse replay, and reservation padding never becomes a write
-(`history_unreserve`, `histories_refine`). `sparse_history` constructs exact new-write histories and return
-invariants for the canonical sparse producer: the receipt and the sparse cursor correspondence are constructed
-from accepted lowering, and neither a supplied replay plan nor a supplied callee history is needed.
+(`history_unreserve`, `histories_refine`). `sparse_history` constructs exact new-write histories and
+return invariants for the canonical sparse producer: the receipt and the sparse cursor
+correspondence are constructed from accepted lowering, and neither a supplied replay plan nor a
+supplied callee history is needed.
 -/
 
 namespace FormalRV.Compile.HierarchicalLowering

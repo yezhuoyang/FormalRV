@@ -10,8 +10,6 @@ address, two power products, the closing vent, two releases and the uncopy.  Eve
 lowers through its own maintained lowering; the body is pinned to the parsed gadget by `rfl`. -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3TopLowering
 
@@ -127,8 +125,8 @@ theorem rounds_lower :
     (elabAt gGadgets aenv (G + 44) env (roundsCall.substE (substitution v))).toBaseCom
       aenv (v "dim") env 0 = some (roundsCmd v aenv tb) := by
   refine HoareUnloop3RoundsLowering.call_lower G v aenv env tb hT (fun _ ↦ hell) hg _ ?_ hG
-  simp [roundsArgs, HoareUnloop3RoundsLowering.params, substitution, params, FormalRV.Symbolic.NExpr.subst,
-    nexpr_eval]
+  simp [roundsArgs, HoareUnloop3RoundsLowering.params, substitution, params,
+    FormalRV.Symbolic.NExpr.subst, nexpr_eval]
 
 /-- the Z readout call, at any arguments evaluating to its formals -/
 theorem mz_call_lower (H : Nat) (W b st cb' : Nat) (args : List GExpr)
@@ -153,7 +151,8 @@ theorem mz_lower :
       aenv (v "dim") env 0 = some (mzCmd v) := by
   apply mz_call_lower v aenv env G
   simp [mzArgs, baseG, roundG, widthG, HoareUnloop3HalfLowering.lkG,
-    HoareUnloop3HalfLowering.relG, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval, base, bandWidth]
+    HoareUnloop3HalfLowering.relG, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval,
+    base, bandWidth]
 
 theorem mx_lower :
     (elabAt gGadgets aenv (G + 5) env (mxLoop.substE (substitution v))).toBaseCom
@@ -201,7 +200,8 @@ theorem ppH_lower :
     (elabAt gGadgets aenv (G + 7) env (ppHCall.substE (substitution v))).toBaseCom
       aenv (v "dim") env 0 = some (ppHCmd v) := by
   apply HoareTailRow.pp_call_lower G v aenv env _ _ _ (v "w3") (v "addrBase" + v "w3")
-    (v "ppBase" + 2 ^ v "w3") <;> simp [pow2wG, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+    (v "ppBase" + 2 ^ v "w3") <;>
+    simp [pow2wG, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
 
 include hT in
 theorem vent_lower :
@@ -210,12 +210,14 @@ theorem vent_lower :
   simp only [ventLoop, Circ.substE]
   unfold ventCmd HoareUnloop3StepLowering.phaseCom
   rw [show G + 8 = (G + 3) + 5 from rfl]
-  refine FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom_lower gGadgets (v "dim") (G + 3) aenv env env
+  refine FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom_lower gGadgets (v "dim")
+    (G + 3) aenv env env
     _ _ _ _ _ _ _ (HoareUnloop3StepLowering.phaseMask v tb (v "ventC" * 4096)) (v "ppBase")
     (v "ppBase" + 2 ^ v "w3") (base v + v "ell" + 1) (v "ell" + 1) (2 ^ v "w3") (2 ^ v "w3")
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ rfl <;>
     intros <;>
-    simp [GPred.eval, GPred.subst, hT, HoareUnloop3StepLowering.phaseMask, riG, baseG, roundG, widthG, pow2wG,
+    simp [GPred.eval, GPred.subst, hT, HoareUnloop3StepLowering.phaseMask, riG, baseG, roundG,
+      widthG, pow2wG,
       HoareUnloop3HalfLowering.lkG, HoareUnloop3HalfLowering.relG, substitution, params,
       FormalRV.Symbolic.NExpr.subst, nexpr_eval, base, bandWidth, Nat.add_assoc]
 
@@ -225,7 +227,8 @@ theorem relL_lower :
   apply HoareTailRow.release_call_lower G v aenv env _ _ _ _ (v "w3") (v "addrBase") (v "ppBase")
     (base v + 2 * v "ell" + 2) <;>
     simp [relBaseG, baseG, roundG, widthG, HoareUnloop3HalfLowering.lkG,
-      HoareUnloop3HalfLowering.relG, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval, base, bandWidth]
+      HoareUnloop3HalfLowering.relG, substitution, params, FormalRV.Symbolic.NExpr.subst,
+      nexpr_eval, base, bandWidth]
 
 theorem relH_lower :
     (elabAt gGadgets aenv (G + 10) env (relHCall.substE (substitution v))).toBaseCom
@@ -233,7 +236,8 @@ theorem relH_lower :
   apply HoareTailRow.release_call_lower G v aenv env _ _ _ _ (v "w3") (v "addrBase" + v "w3")
     (v "ppBase" + 2 ^ v "w3") (base v + 2 * v "ell" + 2 + 2 ^ v "w3" - v "w3" - 1) <;>
     simp [relBaseG, baseG, roundG, widthG, pow2wG, HoareUnloop3HalfLowering.lkG,
-      HoareUnloop3HalfLowering.relG, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval, base, bandWidth]
+      HoareUnloop3HalfLowering.relG, substitution, params, FormalRV.Symbolic.NExpr.subst,
+      nexpr_eval, base, bandWidth]
 
 include hT hell hg hG in
 theorem instantiated_lower :

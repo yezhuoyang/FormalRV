@@ -5,11 +5,11 @@ import FormalRV.Core.Symbolic.ToExpr
 /-!
 # The `qec_def` command: a constant defined as the parse of a `.qec` file
 
-This module defines the command `qec_def name from "…/f.qec"` (`elabQecDef`), which declares a constant
-whose value is the parse of the file, so that the file and the Lean object cannot drift. It follows
-`prog_def` and installs the declaration with `addAndCompile`, so that downstream `#eval` and `#guard`
-work, with reflection instances for the parsed body `QecBody`. Editing a `.qec` file changes nothing Lake
-tracks, so the reading module must change before a rebuild is believed.
+This module defines the command `qec_def name from "…/f.qec"` (`elabQecDef`), which declares a
+constant whose value is the parse of the file, so that the file and the Lean object cannot drift. It
+follows `prog_def` and installs the declaration with `addAndCompile`, so that downstream `#eval` and
+`#guard` work, with reflection instances for the parsed body `QecBody`. Editing a `.qec` file
+changes nothing Lake tracks, so the reading module must change before a rebuild is believed.
 -/
 
 namespace FormalRV.QParamQEC

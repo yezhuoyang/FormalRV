@@ -16,7 +16,6 @@ wires with one read per bit, in namespace `GEIQFTBit`. Its ensures is the two-re
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## GE2021's `gIdealIQFT(expWire, nE, nA)`: the spec text, for any define table
 
@@ -222,9 +221,10 @@ theorem iqfs_colQ (F dim E nE nA : Nat) (c : Ctx) (h : IQFTParS c E nE nA)
   have hp := fun (z v : Nat) ↦ iqfs_zv (iqfs_amp h a) (z : ℂ) (v : ℂ)
   rw [fullKet2_toVecF de (F + 3) dim (ampCtx c a) "v" nEE fampS foutS nE _ _ (by decide)
     hd (fun z ↦ ne_val (iqfs_z (iqfs_amp h a) (z : ℂ)) _)
-    (fun z v ↦ fampS_val L (hp z v) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) (lookupVar_withVar_shadows _ _ _) F
-      (by omega))
-    (fun z v ↦ foutS_val L (hp z v) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) (lookupVar_withVar_shadows _ _ _) F)]
+    (fun z v ↦ fampS_val L (hp z v) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))
+      (lookupVar_withVar_shadows _ _ _) F (by omega))
+    (fun z v ↦ foutS_val L (hp z v) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))
+      (lookupVar_withVar_shadows _ _ _) F)]
   refine Finset.sum_congr rfl (fun z _ ↦ ?_)
   rw [ampCtx_amp, iqftState_bit]
 

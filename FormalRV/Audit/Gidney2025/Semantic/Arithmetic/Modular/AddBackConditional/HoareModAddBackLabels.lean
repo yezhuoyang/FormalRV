@@ -3,10 +3,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBack.HoareModAdd
 /-!
 # Add-back sign copy and conditional-adder family: pointwise facts
 
-This module gives pointwise facts for the actual add-back sign copy and the conditional-adder family: the
-input facts `InputFacts`, the copied word (`copied`, `copied_flag`, `copied_off`, `wrap_bit`,
-`copied_shape`), its family index, and the word after the addition (`afterAdd`, `afterAdd_persistent`). The
-clean-input facts are premises that an authored coherent source family must supply.
+This module gives pointwise facts for the actual add-back sign copy and the conditional-adder
+family: the input facts `InputFacts`, the copied word (`copied`, `copied_flag`, `copied_off`,
+`wrap_bit`, `copied_shape`), its family index, and the word after the addition (`afterAdd`,
+`afterAdd_persistent`). The clean-input facts are premises that an authored coherent source family
+must supply.
 -/
 
 set_option autoImplicit false
@@ -95,7 +96,7 @@ theorem afterAdd_persistent (dim off bits cb rOff p b : Nat) (f : BasisFn)
   have hr := h.records_fit
   have hflag : cb + rOff ≠ off + flagW bits := by unfold flagW; omega
   unfold afterAdd labOut labIn
-  rw [ite_eq_right (by omega), ite_eq_right (by simpa using! hflag), ite_eq_right (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by simpa using hflag), ite_eq_right (by omega)]
   change (bitWord (copied off bits f) dim).testBit (cb + rOff) = false
   rw [testBit_bitWord _ _ _ (by omega), copied_off off bits _ f hflag]
   exact hf.persistent

@@ -4,10 +4,11 @@ import FormalRV.Compile.Lowering.Walk.Loop.LoopBinderContext
 /-!
 # Lexical reader scopes from retained loop bounds
 
-This module constructs lexical reader scopes from retained loop bounds (`bodyScope`, `enter`, `Receipt`).
-Rebinding a name drops older constraints whose meaning would change (`keep`, `retained`), and self-dependent
-bounds are conservatively refused, since their pre-entry values cannot be reused as body expressions after
-shadowing. `Receipt.holds` and `Receipt.empty` give the scope's validity.
+This module constructs lexical reader scopes from retained loop bounds (`bodyScope`, `enter`,
+`Receipt`). Rebinding a name drops older constraints whose meaning would change (`keep`,
+`retained`), and self-dependent bounds are conservatively refused, since their pre-entry values
+cannot be reused as body expressions after shadowing. `Receipt.holds` and `Receipt.empty` give the
+scope's validity.
 -/
 
 namespace FormalRV.Compile.ScopedLoopScope
@@ -43,7 +44,7 @@ theorem retained (env : Environment) (scope : List Bound) (binder : String) (val
   have nameFree : IndexScope.absent binder (.var bound.name) = true := name
   simpa only [LoopBinderContext.eval_free env binder value bound.lower lower,
     LoopBinderContext.eval_free env binder value bound.upper upper,
-    LoopBinderContext.eval_free env binder value (.var bound.name) nameFree] using!
+    LoopBinderContext.eval_free env binder value (.var bound.name) nameFree] using
       valid bound member
 
 theorem Receipt.holds (receipt : Receipt scope binder lo hi) (env : Environment)

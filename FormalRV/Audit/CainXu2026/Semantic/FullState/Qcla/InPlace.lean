@@ -3,16 +3,15 @@ import FormalRV.Audit.CainXu2026.Semantic.FullState.Qcla.Carry
 /-!
 # Cain–Xu `qclaInPlace` and `qclaPieceAddC` from their callees' rows
 
-This module proves the full-state row of `qclaInPlace` from its eight callees' rows. It reads the remaining
-callees' row actions (`sumIn_rowAction`, `notB_rowAction`, `computeInv_rowAction`), defines the stage words
-(`ipU`, `ipV`, `ipS`, `ipW1` … `ipW8`, `ipOut`) with their bitwise readings and joins (`ip_join3`,
-`ip_join7`, `ip_join_out`: after the eight rows `qb` holds `(u + v) % 2^n` and both ancilla bands are
-clear), and proves `inPlace_parsedCall`. From that row it proves `qclaPieceAddC` (`piece_in`, `piece_out`,
-`piece_parsedCall`). `Runway` builds on it.
+This module proves the full-state row of `qclaInPlace` from its eight callees' rows. It reads the
+remaining callees' row actions (`sumIn_rowAction`, `notB_rowAction`, `computeInv_rowAction`),
+defines the stage words (`ipU`, `ipV`, `ipS`, `ipW1` … `ipW8`, `ipOut`) with their bitwise readings
+and joins (`ip_join3`, `ip_join7`, `ip_join_out`: after the eight rows `qb` holds `(u + v) % 2^n`
+and both ancilla bands are clear), and proves `inPlace_parsedCall`. From that row it proves
+`qclaPieceAddC` (`piece_in`, `piece_out`, `piece_parsedCall`). `Runway` builds on it.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Row actions for `qclaInPlace`'s remaining callees -/
 
@@ -51,7 +50,8 @@ theorem sumIn_rowAction {F dim m qb st qz : Nat} {cc : Ctx} {C : BaseCom dim}
     (hrow : Block sSumIn cxNewDefs (F + 2) cc dim C) :
     PairAction C id (fun z ↦ word dim (cxWN m z qz 1 qb st)) := by
   refine pairAction_of_block sSumIn cxNewDefs (F + 2) dim cc C (.var "z") sumInE id _
-    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_) hrow
+    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_)
+    (fun a ↦ ?_) hrow
   · have hn := lk_amp a hn
     have hqb := lk_amp a hqb
     have hst := lk_amp a hst
@@ -81,7 +81,8 @@ theorem notB_rowAction {F dim m qb st : Nat} {cc : Ctx} {C : BaseCom dim}
     (hrow : Block sNotB cxNewDefs (F + 2) cc dim C) :
     PairAction C id (fun z ↦ word dim (xWN m z qb st)) := by
   refine pairAction_of_block sNotB cxNewDefs (F + 2) dim cc C (.var "z") notBE id _
-    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_) hrow
+    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_)
+    (fun a ↦ ?_) hrow
   · have hn := lk_amp a hn
     have hqb := lk_amp a hqb
     have hst := lk_amp a hst
@@ -105,7 +106,8 @@ theorem ciReq_holds {fu : Nat} {c : Ctx} {dim n lg qa qb st qz qx : Nat}
   have hst := h.t.r.st
   have hN1 : ∀ i : Nat, SExpr.evalF cxNewDefs fu (c.withVar "i" (i : ℂ)) ((V "n").add (L 1))
       = ((n + 1 : Nat) : ℂ) :=
-    fun _ ↦ evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)) (evalF_lit_any _ _ _ _)
+    fun _ ↦ evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
+      (evalF_lit_any _ _ _ _)
   have hN : ∀ i : Nat, SExpr.evalF cxNewDefs fu (c.withVar "i" (i : ℂ)) (V "n") = (n : ℂ) :=
     fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)
   obtain ⟨d1, d2, d3⟩ := tree_holds fu c n qb st qz qx hn h.t.r.qb hst h.t.qz h.t.r.qx
@@ -319,10 +321,11 @@ theorem ipS6 (z : Nat) :
   simp only [Nat.mul_one] at h
   refine Shape.congrF h (fun _ _ ↦ rfl) (fun i hi ↦ ?_) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
   by_cases hin : 1 ≤ i ∧ i < 1 + (n - 2)
-  · rw [ite_eq_left hin, ite_eq_left (by omega), ite_eq_left (by omega), decide_eq_true hin.1, Bool.true_and]
+  · rw [ite_eq_left hin, ite_eq_left (by omega), ite_eq_left (by omega), decide_eq_true hin.1,
+      Bool.true_and]
   · by_cases hi1 : i < n - 1
-    · rw [ite_eq_right hin, ite_eq_left hi1, ite_eq_left hi1, decide_eq_false (by omega), Bool.false_and,
-        Bool.xor_false]
+    · rw [ite_eq_right hin, ite_eq_left hi1, ite_eq_left hi1, decide_eq_false (by omega),
+        Bool.false_and, Bool.xor_false]
     · rw [ite_eq_right hin, ite_eq_right hi1, ite_eq_right hi1]
 
 /-- the compute-inverse row, read at `qb := ¬s` (low `n−1` bits), is stage 6 -/
@@ -385,7 +388,8 @@ theorem ipS8 (z : Nat) :
   refine Shape.congrF (Shape.notB K (m := n - 1) (by omega) h7) (fun _ _ ↦ rfl) (fun i hi ↦ ?_)
     (fun j hj ↦ ?_) (fun v hv ↦ ?_)
   · by_cases hi1 : i < n - 1
-    · rw [ite_eq_left hi1, ite_eq_left hi1, testBit_ipW, decide_eq_true hi1, Bool.xor_true, Bool.not_not]
+    · rw [ite_eq_left hi1, ite_eq_left hi1, testBit_ipW, decide_eq_true hi1, Bool.xor_true,
+        Bool.not_not]
     · rw [ite_eq_right hi1, ite_eq_right hi1, ite_eq_right hi1]
   · by_cases hjn : j < n - 1 + 1
     · rw [ite_eq_left hjn]; simp
@@ -703,7 +707,8 @@ theorem inPlace_rowAction {F dim n lg qa qb st qz qx : Nat} {cc : Ctx} {C : Base
     (hlo : 2 ^ lg ≤ n) (hrow : Block sInPlace cxNewDefs (F + 2 * n + 9) cc dim C) :
     PairAction C (ciOut n qz qx) (fun z ↦ word dim (ipOut n qa qb st qz qx z)) := by
   refine pairAction_of_block sInPlace cxNewDefs _ dim cc C ciOutE ipOutE _ _ rfl rfl rfl h.t.r.dim
-    (fun a z ↦ fuel_cast (ciOutE_value (F + 4) (h.word a z) z (lookupVar_withVar_shadows _ _ _)) (by omega))
+    (fun a z ↦ fuel_cast (ciOutE_value (F + 4) (h.word a z) z (lookupVar_withVar_shadows _ _ _))
+    (by omega))
     (fun a z ↦ ipOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)) (fun a ↦ ?_) hrow
   have ha := h.amp a
   obtain ⟨_, h2, h3, rest⟩ := ciReq_holds (fu := F + 2 * n + 9) ha K
@@ -776,7 +781,8 @@ theorem pieceInE_value (F : Nat) {c : Ctx} {dim n lg accBase addBase qanc : Nat}
     SExpr.evalF cxNewDefs (F + 1) c pieceInE = (setRegN z qanc (2 * n + 1) 0 : ℂ) :=
   setReg_value cxNewDefs new_setReg_lookup F c _ _ _ _ z qanc (2 * n + 1) 0
     (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ h.anc)
-    (evalF_add_nat _ _ _ _ _ _ 1 (evalF_mul_nat _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.n))
+    (evalF_add_nat _ _ _ _ _ _ 1
+      (evalF_mul_nat _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.n))
       (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _)
 
 theorem pieceOutE_value (F : Nat) {c : Ctx} {dim n lg accBase addBase qanc : Nat}
@@ -837,7 +843,8 @@ theorem piece_parsedCall (F G dim n lg accBase addBase qanc : Nat) (c : Ctx)
   · apply block_of_pairAction sPiece cxNewDefs (F + 3) dim c _ pieceInE pieceOutE
       (fun z ↦ setRegN z qanc (2 * n + 1) 0)
       (fun z ↦ addN n accBase addBase (setRegN z qanc (2 * n + 1) 0)) rfl rfl rfl h.dim
-    · intro a z; exact fuel_cast (pieceInE_value (F + 2) (h.word a z) z (lookupVar_withVar_shadows _ _ _)) rfl
+    · intro a z; exact fuel_cast
+        (pieceInE_value (F + 2) (h.word a z) z (lookupVar_withVar_shadows _ _ _)) rfl
     · intro a z; exact pieceOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
     · intro a hreq
       obtain ⟨h2n, hlo, hhi, hs1, hs2, hs3⟩ := pieceReq (h.amp a) hreq

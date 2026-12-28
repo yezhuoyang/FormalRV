@@ -7,13 +7,13 @@ import FormalRV.QParam.ExH_QFT
 /-!
 # One all-gate depth for `Circ`, and the ripple rule
 
-This module proves that the all-gate ASAP depths computed by the exercise files are one function: the
-schedulers of `ExA`, `ExH` and `ExB` equal the canonical depth of `FormalRV.Shor.Program.Layering`
-(`exA_circDepth_eq`, `exH_circDepth_eq`, `exB_gateDepth_eq`), collected in `all_gate_depth_is_one`. It
-also proves that `ExE.circLayerDepth` disagrees with it on `cif` (`exE_disagrees_on_cif`,
-`exE_circLayerDepth_ne_circDepth`) while agreeing without `cif`. The second half proves a general ripple
-rule for the layering, `Ripple` with `layerWidthsOf_ripple` and `depth_and_width_of_ripple`, checked by
-positive and negative controls.
+This module proves that the all-gate ASAP depths computed by the exercise files are one function:
+the schedulers of `ExA`, `ExH` and `ExB` equal the canonical depth of
+`FormalRV.Shor.Program.Layering` (`exA_circDepth_eq`, `exH_circDepth_eq`, `exB_gateDepth_eq`),
+collected in `all_gate_depth_is_one`. It also proves that `ExE.circLayerDepth` disagrees with it on
+`cif` (`exE_disagrees_on_cif`, `exE_circLayerDepth_ne_circDepth`) while agreeing without `cif`. The
+second half proves a general ripple rule for the layering, `Ripple` with `layerWidthsOf_ripple` and
+`depth_and_width_of_ripple`, checked by positive and negative controls.
 
 The canonical depth is `Layering` §5: one support extractor (`opSupports`, which tags each operation
 with whether it is a Toffoli), one ASAP scheduler, and the metric as a parameter, so
@@ -72,9 +72,9 @@ theorem stepAll_eq (ready : Nat → Nat) (d : Nat) (s : List Nat) :
       = readyAfter ready s := by
     funext q
     by_cases hq : q ∈ s
-    · rw [ite_eq_left (by simpa using! hq)]
+    · rw [ite_eq_left (by simpa using hq)]
       rw [readyAfter, ite_eq_left hq, tickOf]
-    · rw [ite_eq_right (by simpa using! hq)]
+    · rw [ite_eq_right (by simpa using hq)]
       rw [readyAfter, ite_eq_right hq]
   show FormalRV.QParam.ExH.Sched.mk _ _ = _
   rw [hf]
@@ -96,8 +96,9 @@ theorem schedAll_eq : ∀ (l : List (List Nat)) (ready : Nat → Nat) (d : Nat),
 
     The `getD 0` is not incidental: `ExH.circDepth` goes through `Layering.supportsOf`, which is
     `(opSupports …).getD []`, so it reports `0` on a program the walk refused.  That is exactly the
-    vacuity `FormalRV/Examples/DJ/GadgetSpec.lean`'s `circDepth_is_vacuous_on_an_uninlined_call` compiles, and it is
-    why `circDepth?` — which refuses — is the canonical one and this is the derived reading. -/
+    vacuity `FormalRV/Examples/DJ/GadgetSpec.lean`'s `circDepth_is_vacuous_on_an_uninlined_call`
+    compiles, and it is why `circDepth?` — which refuses — is the canonical one and this is the
+    derived reading. -/
 theorem exH_circDepth_eq (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
     FormalRV.QParam.ExH.circDepth env aenv c = (circDepth? env aenv c).getD 0 := by
   show (FormalRV.QParam.ExH.schedAll ⟨fun _ => 0, 0⟩
@@ -223,8 +224,8 @@ end FormalRV.QParam.DepthOne
 `ExG.layerWidthsOf_serial` requires one wire present in every operation.  Real programs are not
 shaped like that: Grover's elaborate opens with an `H` band contributing pairwise-disjoint
 singletons, so no such wire exists and that rule is uninstantiable there.  What Grover's AND chain
-does satisfy is weaker and enough — each operation shares a wire with its predecessor (`CCX 0 1 anc`,
-then `CCX (j+1) (anc+j−1) (anc+j)`), a ripple rather than a common wire.
+does satisfy is weaker and enough — each operation shares a wire with its predecessor
+(`CCX 0 1 anc`, then `CCX (j+1) (anc+j−1) (anc+j)`), a ripple rather than a common wire.
 
 Lives here, not in an `Exercise` spec file: nothing below mentions Grover, and a general
 scheduling rule parked in a spec file is how the depth models fragmented in the first place. -/
@@ -315,7 +316,8 @@ theorem foldl_modify_cases (v : Nat) : ∀ (s : List Nat) (arr : Array Nat) (q :
         · exact Or.inl (h.trans h2)
         · exact Or.inr (h.trans h2)
 
--- foldl_max_le: the one copy is FormalRV.Core.foldl_max_le (Core/FoldMax.lean); the globally-bounded shape is foldl_max_le_of_forall.
+-- foldl_max_le: the one copy is FormalRV.Core.foldl_max_le (Core/FoldMax.lean); the
+-- globally-bounded shape is foldl_max_le_of_forall.
 
 theorem le_foldl_max (r : Nat → Nat) : ∀ (s : List Nat) (acc : Nat),
     acc ≤ s.foldl (fun m q => max m (r q)) acc := by
@@ -362,8 +364,8 @@ theorem stepSched_cliff (st : SchedSt) (s : List Nat) :
   in an existing layer", read straight off the scheduler.
 
 `front` is guarded by `q < bound`: `stepSched` writes through `Array.modify`, a no-op out of
-range (the silent under-reporting `layerWidthsOf` in `FormalRV/Shor/Program/Layering.lean` warns about).  It is why the shared wire in
-`Ripple` must be in range. -/
+range (the silent under-reporting `layerWidthsOf` in `FormalRV/Shor/Program/Layering.lean` warns
+about).  It is why the shared wire in `Ripple` must be in range. -/
 
 /-- Scheduler-state invariant: `T` Toffolis done, frontier `p`, nothing ahead of `T`. -/
 structure RippleInv (bound T : Nat) (p : Option (List Nat)) (st : SchedSt) : Prop where
@@ -465,7 +467,7 @@ theorem foldl_stepSched_ripple (bound : Nat) :
       ∃ p', RippleInv bound (T + sups.countP (fun op => op.1)) p' (sups.foldl stepSched st) := by
   intro sups
   induction sups with
-  | nil => intro p T st _ hinv; exact ⟨p, by simpa using! hinv⟩
+  | nil => intro p T st _ hinv; exact ⟨p, by simpa using hinv⟩
   | cons a t ih =>
       intro p T st hrip hinv
       obtain ⟨b, s⟩ := a
@@ -512,9 +514,10 @@ theorem layerWidthsOf_ripple (bound : Nat) (sups : List (Bool × List Nat))
 /-- **Ripple ⇒ fully serial, at the circuit level.**
 
     Redundancy note (mine, not the submission's): the first conjunct duplicates
-    `FormalRV.Examples.Grover.Spec.depth_of_width` (`FormalRV/Examples/Grover/GadgetSpec/DepthColumn.lean`), which derives the same equation
-    from `maxLayerWidth ≤ 1` alone.  On integration keep the width half here and route depth
-    through `grover_depth_of_width` — one rail, not two. -/
+    `FormalRV.Examples.Grover.Spec.depth_of_width`
+    (`FormalRV/Examples/Grover/GadgetSpec/DepthColumn.lean`), which derives the same equation from
+    `maxLayerWidth ≤ 1` alone.  On integration keep the width half here and route depth through
+    `grover_depth_of_width` — one rail, not two. -/
 theorem depth_and_width_of_ripple (env : VarEnv) (aenv : ArrEnv) (c : Circ)
     (hrip : Ripple (Circ.wireBound env aenv c + 1) none (supportsOf env aenv c)) :
     toffoliDepth env aenv c = (supportsOf env aenv c).countP (fun op => op.1)
@@ -548,8 +551,9 @@ theorem ripple_negative_control :
 /-! ## §F. New (mine): the compositional rungs.
 
 `opSupports` is `x ++ y` on `.seq` and a `foldl (· ++ ·)` on `forRange`/`forRangeDown`
-(`opSupports` in `FormalRV/Shor/Program/Layering.lean`), so `Ripple` splits along the same block decomposition §13 already uses
-for cost.  These are the two lemmas the submission's §F only sketched. -/
+(`opSupports` in `FormalRV/Shor/Program/Layering.lean`), so `Ripple` splits along the same block
+decomposition §13 already uses for cost.  These are the two lemmas the submission's §F only
+sketched. -/
 
 /-- The frontier carried out of a block: the support of its last tagged operation, or `p` if it
     has none.  Cliffords are transparent. -/
@@ -566,7 +570,7 @@ theorem lastTagged_append : ∀ (x y : List (Bool × List Nat)) (p : Option (Lis
   | cons a t ih =>
       intro y p
       obtain ⟨b, s⟩ := a
-      cases b <;> simpa [lastTagged] using! ih y _
+      cases b <;> simpa [lastTagged] using ih y _
 
 /-- `Ripple` is compositional.  This is what turns the abstract-`n` obligation into a
     per-gadget ledger instead of a symbolic computation of the whole supports list. -/
@@ -579,7 +583,7 @@ theorem Ripple_append (bound : Nat) : ∀ (x y : List (Bool × List Nat)) (p : O
       intro y p
       obtain ⟨b, s⟩ := a
       cases b
-      · simpa [Ripple, lastTagged] using! ih y p
+      · simpa [Ripple, lastTagged] using ih y p
       · simp only [List.cons_append, Ripple, lastTagged, ih y (some s)]
         exact ⟨fun h => ⟨⟨h.1, h.2.1⟩, h.2.2⟩, fun h => ⟨h.1.1, h.1.2, h.2⟩⟩
 
@@ -630,7 +634,7 @@ theorem Ripple_seq (bound : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctr
   | nil => rfl
   | cons c t ih =>
       obtain ⟨bb, s⟩ := c
-      cases bb <;> simpa [lastTagged] using! ih _
+      cases bb <;> simpa [lastTagged] using ih _
 
 end FormalRV.Shor.Program.Layering.Serial
 

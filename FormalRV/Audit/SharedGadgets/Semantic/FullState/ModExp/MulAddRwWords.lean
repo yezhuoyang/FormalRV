@@ -7,13 +7,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwWindow
 /-!
 # The words of one runway multiply-add pass: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulAddRwWords` that read no
-program: `mrClrN`, `mrPreN`, `mrPreN_testBit_out`, `bandFrame_mrPreN`. Beverland2022, GidneyEkera2021 and
-Zhou2025 use them. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulAddRwWords` keeps the rest.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulAddRwWords` that
+read no program: `mrClrN`, `mrPreN`, `mrPreN_testBit_out`, `bandFrame_mrPreN`. Beverland2022,
+GidneyEkera2021 and Zhou2025 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulAddRwWords` keeps the rest.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gMultiplyAddRwLoaded` with runways: the words of one pass
 

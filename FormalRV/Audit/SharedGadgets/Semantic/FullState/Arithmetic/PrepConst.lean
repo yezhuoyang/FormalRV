@@ -3,14 +3,13 @@ import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 /-!
 # Full-state rows of the constant-prep leaves `cPrepConst` and `cPrepMasked`: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.PrepConst` that read no
-program: `cpcBinds`, `bitN_mul_bit`, `cpmBinds`. CainXu2026 and GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.PrepConst` that
+read no program: `cpcBinds`, `bitN_mul_bit`, `cpmBinds`. CainXu2026 and GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.PrepConst` keeps the rows that read
 `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The constant-prep leaves under full-state rows
 

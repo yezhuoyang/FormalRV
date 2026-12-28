@@ -4,11 +4,11 @@ import FormalRV.Compile.Execution.ExecutionEncoding
 /-!
 # Encoded-execution endpoint
 
-The public encoded-execution endpoint (`check`, `certify`, `Certificate`) combines actual source/target
-matching, concrete code rank and signs, and a checked logical-to-physical encoder. Its input is an arbitrary
-logical density matrix. Initial physical codespace membership and all local quantum laws are derived from
-finite certificates rather than requested from the caller (`check_sound`, `checked_correct_with_matrix`,
-`Certificate.correct`).
+The public encoded-execution endpoint (`check`, `certify`, `Certificate`) combines actual
+source/target matching, concrete code rank and signs, and a checked logical-to-physical encoder. Its
+input is an arbitrary logical density matrix. Initial physical codespace membership and all local
+quantum laws are derived from finite certificates rather than requested from the caller
+(`check_sound`, `checked_correct_with_matrix`, `Certificate.correct`).
 -/
 
 namespace FormalRV.Compile.EncodedExecution
@@ -78,8 +78,8 @@ theorem checked_correct_with_matrix
     {source : SourceFile} {target : File} {environment : Environment}
     {physicalWidth logicalWidth : Nat} {place : Placement} {inventory : List GroundFactor}
     {loopBudget callFuel syntaxBudget : Nat}
-    (execution : CheckedExecution.Certificate source target environment physicalWidth place inventory
-      loopBudget callFuel syntaxBudget)
+    (execution : CheckedExecution.Certificate source target environment physicalWidth place
+    inventory loopBudget callFuel syntaxBudget)
     (logical : OperatorModel (Fin (2 ^ logicalWidth)))
     (E : Matrix (Fin (2 ^ physicalWidth)) (Fin (2 ^ logicalWidth)) ℂ)
     (codespace : ∀ ρ, AddressedExecution.GlobalSpace execution.code physicalWidth place inventory
@@ -90,7 +90,8 @@ theorem checked_correct_with_matrix
       (SourceExecution.expand source.gadgets callFuel (CheckedExecution.sourceContext environment)
         execution.body))
     (initial : FormalRV.QParamPPM.CReg → Nat → Bool)
-    (delivery : MagicSpecies → String → TargetExecution.Pair → TargetExecution.Step (Density physicalWidth))
+    (delivery : MagicSpecies → String → TargetExecution.Pair →
+    TargetExecution.Step (Density physicalWidth))
     (ρ : Density logicalWidth) (outcomes : TargetExecution.Pair → Bool) :
     ∃ after logicalOutputs physicalOutputs,
       TargetExecution.denote
@@ -124,7 +125,7 @@ theorem checked_correct_with_matrix
   | error reason => simp [hl, Except.map] at hn
   | ok logicalOutputs =>
       refine ⟨after, logicalOutputs, physicalOutputs, ht, rfl, ?_, hv⟩
-      simpa [hl, Except.map] using! hn
+      simpa [hl, Except.map] using hn
 
 /-- Actual target branches equal the encoding of actual logical-source branches, including all
 source-visible records. The checked encoder supplies codespace membership for arbitrary input. -/
@@ -135,7 +136,8 @@ theorem Certificate.correct
     (c : Certificate source target environment physicalWidth logicalWidth place inventory
       loopBudget callFuel syntaxBudget)
     (initial : FormalRV.QParamPPM.CReg → Nat → Bool)
-    (delivery : MagicSpecies → String → TargetExecution.Pair → TargetExecution.Step (Density physicalWidth))
+    (delivery : MagicSpecies → String → TargetExecution.Pair →
+    TargetExecution.Step (Density physicalWidth))
     (ρ : Density logicalWidth) (outcomes : TargetExecution.Pair → Bool) :
     c.encoding.matrix.conjTranspose * c.encoding.matrix = 1 ∧
       Module.finrank (ZMod 2) (CodeRankCertificate.stabilizerSpan c.ranked.execution.code) +
@@ -151,7 +153,8 @@ theorem Certificate.correct
         Instrument.eval
             (ExecutionLaws.sourceLeaf (ExecutionEncoding.logicalModel c.encoding.witness)
               c.ranked.execution.code (CheckedExecution.addressing environment))
-            source.gadgets callFuel (CheckedExecution.sourceContext environment) c.ranked.execution.body
+            source.gadgets callFuel (CheckedExecution.sourceContext environment)
+              c.ranked.execution.body
             (observe {} initial { quantum := ρ, outcomes := outcomes }) = .ok logicalOutputs ∧
         physicalOutputs.map (observe after initial) =
           logicalOutputs.map (EncodingSimulation.stateMap c.encoding.matrix) ∧

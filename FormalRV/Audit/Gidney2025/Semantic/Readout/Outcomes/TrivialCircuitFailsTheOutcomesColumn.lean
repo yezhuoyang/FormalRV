@@ -5,12 +5,12 @@ import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.TrivialCircuitFailsTheOut
 /-!
 # The trivial circuit fails Gidney2025's outcomes column
 
-Gidney2025's parsed top `outcomes` row is a conjunction of its layout clauses with the event bound `1/8`
-(`g25_outcomes_is_g25Pred`); its `requires` fixes the record bands inside the register
-(`g25_record_band_fits_the_register`). So the idle program, which satisfies the row's quantum `ensures`
-(`SemanticEnforcement.cskip_satisfies_the_gidney2025_row`), fails the outcomes obligation
-(`trivial_program_fails_the_gidney2025_obligation`): the outcomes column is what separates `skip` from the paper
-(`the_outcomes_column_is_what_separates_skip_from_the_paper`).
+Gidney2025's parsed top `outcomes` row is a conjunction of its layout clauses with the event bound
+`1/8` (`g25_outcomes_is_g25Pred`); its `requires` fixes the record bands inside the register
+(`g25_record_band_fits_the_register`). So the idle program, which satisfies the row's quantum
+`ensures` (`SemanticEnforcement.cskip_satisfies_the_gidney2025_row`), fails the outcomes obligation
+(`trivial_program_fails_the_gidney2025_obligation`): the outcomes column is what separates `skip`
+from the paper (`the_outcomes_column_is_what_separates_skip_from_the_paper`).
 -/
 
 namespace FormalRV.Audit.TrivialFails
@@ -33,7 +33,8 @@ open FormalRV.QParamSpec.BasisBandProj (projFold_mul_f_to_vec bandProj_mul_f_to_
 
 /-! ## Gidney2025's top-level block
 
-Every hypothesis of `trivial_program_fails_a_positive_outcomes_bound` is discharged from the artifact:
+Every hypothesis of `trivial_program_fails_a_positive_outcomes_bound` is discharged from the
+artifact:
 
 | hypothesis | discharged by |
 |---|---|
@@ -117,7 +118,7 @@ theorems below. -/
 theorem g25_requires_holds (F dim : Nat) (env : VarEnv)
     (h : gTopReq.pre gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env)) :
     SProp'.holds gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env) gTopReq.requires := by
-  simpa [SpecBlock.pre, gTop_binders, underBinders] using! h
+  simpa [SpecBlock.pre, gTop_binders, underBinders] using h
 
 /-- **The four written clauses, as four inequalities.** -/
 theorem g25_layout_bounds (F dim : Nat) (env : VarEnv)
@@ -154,7 +155,8 @@ theorem g25_ensures_wires_fit_the_register (F dim : Nat) (env : VarEnv)
   rw [show FormalRV.Audit.SemanticEnforcement.gTopPost
         = Writer.tensor
             (Writer.ketConst false (Band.strided Space.q
-              (((SExpr.var "dlogBase").add ((SExpr.lit 3).mul (SExpr.var "gradBits"))).add (SExpr.lit 1))
+              (((SExpr.var "dlogBase").add ((SExpr.lit 3).mul (SExpr.var "gradBits"))).add
+              (SExpr.lit 1))
               (((SExpr.var "dlogBase").add ((SExpr.lit 3).mul (SExpr.var "D"))).add (SExpr.lit 1))
               (SExpr.lit 3)))
             (Writer.ketConst false (Band.strided Space.q
@@ -224,15 +226,15 @@ theorem g25_record_band_fits_the_register (F dim : Nat) (env : VarEnv)
     omega
   obtain ⟨_, _, h1, h2⟩ := g25_layout_bounds F dim env h
   have htop' : (blockCtx gTopReq gDefs (F + 2) dim env).lookupVar "top" =
-      (top : ℂ) := by simpa only [SExpr.evalF] using! htop
+      (top : ℂ) := by simpa only [SExpr.evalF] using htop
   have h1' : top + toN (SExpr.evalF gDefs (F + 2) c
       ((SExpr.var "cb").add (SExpr.var "mx"))) ≤ dim := by
     apply shiftBound
-    simpa only [c, SExpr.evalF, htop', add_assoc] using! h1
+    simpa only [c, SExpr.evalF, htop', add_assoc] using h1
   have h2' : top + toN (SExpr.evalF gDefs (F + 2) c
       (tBase2.add (SExpr.var "my"))) ≤ dim := by
     apply shiftBound
-    simpa only [c, tPhysicalEnd2, tBase2, SExpr.evalF, htop', add_assoc] using! h2
+    simpa only [c, tPhysicalEnd2, tBase2, SExpr.evalF, htop', add_assoc] using h2
   intro j hj
   have hle := g25_eventWidth_le_the_larger_band_extent F dim env
   change j < eventWidth gDefs (F + 2) c tPred at hj

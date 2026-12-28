@@ -5,10 +5,10 @@ import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.SumfbTestBit
 # The (p, g) carry is the ripple-carry adder's carry
 
 This module connects the `Bool` carry `carryAtB` of `CarryTreeBasis` to the ripple-carry adder of
-`FormalRV/Arithmetic/`: `maj3B_is_the_adder_carry_step` and `carryAtB_eq_adder_carry` identify the two
-recursions, and `testBit_add_eq_carry_xor` reads bit `i` of `u + v` as the XOR of the operand bits and
-the carry. It proves no new arithmetic, and keeps the dependency on `FormalRV.Arithmetic` out of
-`CarryTreeBasis`.
+`FormalRV/Arithmetic/`: `maj3B_is_the_adder_carry_step` and `carryAtB_eq_adder_carry` identify the
+two recursions, and `testBit_add_eq_carry_xor` reads bit `i` of `u + v` as the XOR of the operand
+bits and the carry. It proves no new arithmetic, and keeps the dependency on `FormalRV.Arithmetic`
+out of `CarryTreeBasis`.
 -/
 
 set_option autoImplicit false

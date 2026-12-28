@@ -15,14 +15,11 @@ of the family are arbitrary functions of the member.
 
 It follows Gidney2025's `Body/OnePrimeRunB`, whose `run4` has the premise `ell + 1 ≤ W4*w4`, a
 residue below `2^(ell+1)` and the family with dlog word `E2` and residue word `py3`. The stage
-`l4_stage`, the spectators `B3_spect4` and the relation `L4Rel v (w4v v)` are Gidney2025's; the label
-lemmas are those of `Loop4Labels`.
+`l4_stage`, the spectators `B3_spect4` and the relation `L4Rel v (w4v v)` are Gidney2025's; the
+label lemmas are those of `Loop4Labels`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
@@ -94,7 +91,6 @@ theorem run4 (hi : v "i" < v "P") (hrd : v "resBase" + 1 + 3 * (v "ell" + 1) ≤
         (show rw x < 2 ^ (v "ell" - 1 + 1) by rw [Nat.sub_add_cancel hl]; exact hrw x hx),
         Finset.mem_range.mpr (hS4 x hx).1⟩, fun q hq ↦ ?_⟩
       have e := l4_lab' v _ h R4 hl x.1 x.2.1 (dw x) x.2.2 (rw x) M x.2.2 (hrw x hx) q hq
-      unfold words4 at e
       rw [canon4_res' v _ h R4 hl x.1 x.2.1 _ x.2.2 _ M (hrw x hx)] at e
       exact e)
   refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I4 hWd (fun _ _ _ _ ↦ rfl)

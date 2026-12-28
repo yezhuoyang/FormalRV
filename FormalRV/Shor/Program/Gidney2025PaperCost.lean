@@ -16,16 +16,17 @@ the repository's gadget costs (`ourLookupCost`, `ourAddCost`, `ourPhaseupCost`).
 
 The model is transcribed from the paper source: the per-operation costs at main.tex:993-998, the
 per-subroutine iterations, register and address sizes and operation counts of tbl:subroutine-tallies
-(main.tex:1051), the `W_i = ⌈·⌉` definitions and `|P| ≈ nm/(ℓ w₁)` of tbl:symbols (main.tex:1030), and
-the seven (parameters, Toffolis, E(shots)) rows of `assets/gen/logical-cost-table.tex`, whose parameters
-vary independently between rows, so a fit to the single 6.5 billion headline could not pass.
+(main.tex:1051), the `W_i = ⌈·⌉` definitions and `|P| ≈ nm/(ℓ w₁)` of tbl:symbols (main.tex:1030),
+and the seven (parameters, Toffolis, E(shots)) rows of `assets/gen/logical-cost-table.tex`, whose
+parameters vary independently between rows, so a fit to the single 6.5 billion headline could not
+pass.
 
 tbl:subroutine-tallies lists the loop3 and unloop3 body address size as `w₃`, but the reference code
 (`assets/gen/detailed_example_code.py:190-193`) builds the body's lookup address by merging two
-`w₃`-bit windows, `Q_l = (Q_l1 << window3b) | Q_l0`, so the body reads `2·w₃` bits (startup and cleanup
-read `2·w₃` in the table too). The cost table decides it: with `w₃` the model is low on every row by a
-factor that drifts from row to row, the signature of a wrong exponent, while with `2·w₃` the ratios are
-flat around 1.
+`w₃`-bit windows, `Q_l = (Q_l1 << window3b) | Q_l0`, so the body reads `2·w₃` bits (startup and
+cleanup read `2·w₃` in the table too). The cost table decides it: with `w₃` the model is low on
+every row by a factor that drifts from row to row, the signature of a wrong exponent, while with
+`2·w₃` the ratios are flat around 1.
 -/
 
 namespace FormalRV.Shor.Program.Gidney2025PaperCost
@@ -236,7 +237,8 @@ def deletedProgramPerShot : Nat := 69697938880
   rep s!"the deleted program ({deletedProgramPerShot}) is rejected at every factor up to 50"
     (!(withinFactor 50 deletedProgramPerShot))
 
-#guard rep "sanity: the paper's own number passes its own criterion" (withinFactor 2 paperPerShotToffoli)
+#guard rep "sanity: the paper's own number passes its own criterion"
+  (withinFactor 2 paperPerShotToffoli)
 
 /-! ## §6. What our gadgets cost, and therefore what our AST must come out at
 
@@ -259,10 +261,11 @@ def ourAddCost (r : Nat) : Nat := r
 def oldSplitPhaseupCost (a : Nat) : Nat :=
   4 * (2 ^ ((a + 1) / 2) - 1) + 2 * (2 ^ (a / 2) - 1)
 
-/-- **Our phaseup, as the program builds it** — `phaseupPP` (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`), which
-    is the paper's own construction (main.tex:1455-1462): split the address in half, expand each
-    half into its power product with AND gates, apply the masked phase flips as CZs, release both
-    products by measurement. The two power products are the entire Toffoli cost.
+/-- **Our phaseup, as the program builds it** — `phaseupPP` (`gidneyGadgets` in
+    `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`), which is the paper's own
+    construction (main.tex:1455-1462): split the address in half, expand each half into its power
+    product with AND gates, apply the masked phase flips as CZs, release both products by
+    measurement. The two power products are the entire Toffoli cost.
 
     It meets `phaseupCost` — the paper's `⌊√(2^a)⌋` — exactly at `a = 5` and `a = 6`, which are
     the only two widths this algorithm ever uses (`w₄ = 5`; `2·w₃ = 6`; `w₁ = 6`). It does not
@@ -318,7 +321,8 @@ def ourPerShot (r : Row) : Nat :=
   -- loop2/unloop2: the long-division register shrinks one bit per step
   -- (detailed_example_code.py:144-153), so step `t` costs `add(R-t) + add(R-t-1)`.
   let loop2 : Nat :=
-    ((List.range (lenm r)).map (fun t => ourAddCost (R - t) + ourAddCost (R - t - 1))).foldl (· + ·) 0
+    ((List.range (lenm r)).map (fun t => ourAddCost (R - t) + ourAddCost (R - t - 1))).foldl
+      (· + ·) 0
   (  (PP r + 1) * W1 r * (2 * (ourAddCost R + ourLookupCost r.w1))
    + PP r * (2 * loop2) * 2
    + PP r * (2 * ourLookupCost (2 * r.w3))

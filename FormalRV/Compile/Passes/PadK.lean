@@ -3,8 +3,8 @@ import FormalRV.Compile.Passes.Register.RegisterCat
 /-!
 # Zero-padding the unused logical qubits of a family
 
-The padded form serves `docs/design/YOKED_COLD_STORAGE_PROPOSAL.md` §5 (the cold register: 1280 logicals in
-`[[256, 194, 4]]` blocks, 7 blocks = 1358 logical slots).
+The padded form serves `docs/design/YOKED_COLD_STORAGE_PROPOSAL.md` §5 (the cold register: 1280
+logicals in `[[256, 194, 4]]` blocks, 7 blocks = 1358 logical slots).
 
 A family of `c` blocks of a code with `k` logicals per block has `k·c` logical slots; a program
 uses the first `used ≤ k·c`.  The unused slots are in the state `|0⟩`:

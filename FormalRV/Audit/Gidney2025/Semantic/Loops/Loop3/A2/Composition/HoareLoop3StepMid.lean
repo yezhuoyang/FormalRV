@@ -3,17 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3S
 /-!
 # Forward third-loop step, statements 6-8: readout, vent and release
 
-This module covers statements 6-8 of the forward third-loop step on a retained pair-sum marginal: the
-X-readout of the looked-up word through its parsed row (`mx_pair`), the inline record-controlled `Z` vent
-on the product band (`vent_pair`), and the product release through its parsed row (`release_pair`),
-composed in `mid_stage` under the admission `MidAdm`. The vent cancels the readout's table sign on every
-admitted pair, so each reading keeps the uniform weight `(1/2)^(ell+1)`; `mx_classical` shows that the
-readout's records are classical.
+This module covers statements 6-8 of the forward third-loop step on a retained pair-sum marginal:
+the X-readout of the looked-up word through its parsed row (`mx_pair`), the inline record-controlled
+`Z` vent on the product band (`vent_pair`), and the product release through its parsed row
+(`release_pair`), composed in `mid_stage` under the admission `MidAdm`. The vent cancels the
+readout's table sign on every admitted pair, so each reading keeps the uniform weight
+`(1/2)^(ell+1)`; `mx_classical` shows that the readout's records are classical.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3StepCells
 
@@ -60,7 +58,8 @@ noncomputable def coreL (v : String → Nat) (f : Nat → Bool) : Nat → Bool :
 rail 0 holds the table word at the label's own address, and the product band its products. -/
 structure MidAdm (v : String → Nat) (aenv : ArrEnv) (f : Nat → Bool) : Prop where
   mx : ∀ k < v "ell" + 1, f (mxRec v + k) = false
-  word : ∀ k < v "ell" + 1, f (v "helpBase" + 3 * k) = (HoareUnloop3StepCells.anf1 v aenv (addrW v f)).testBit k
+  word : ∀ k < v "ell" + 1, f (v "helpBase" + 3 * k) =
+    (HoareUnloop3StepCells.anf1 v aenv (addrW v f)).testBit k
   tree : ∀ j < 2 ^ (2 * v "w3"), f (v "ppBase" + j) = ppUpto (addrW v f) j (2 * v "w3")
   rel : ∀ q, relBase v ≤ q → q < backBase v → f q = false
 
@@ -383,16 +382,19 @@ theorem mid_congr (v : String → Nat) (g : Geo v) (aenv : ArrEnv) (mr : Nat)
 theorem zph_value (v : String → Nat) (aenv : ArrEnv) (b : Nat) (hb : b < v "ell" + 1)
     (u : Nat → Bool)
     (ht : ∀ j < 2 ^ (2 * v "w3"), u (v "ppBase" + j) = ppUpto (addrW v u) j (2 * v "w3")) :
-    zph v aenv b u = if (HoareUnloop3StepCells.anf1 v aenv (addrW v u)).testBit b then -1 else 1 := by
+    zph v aenv b u = if (HoareUnloop3StepCells.anf1 v aenv (addrW v u)).testBit
+    b then -1 else 1 := by
   have h := HoareAnfReadoutVent.row_sign (HoareLoop3A2Lowering.values v) (arrAt aenv "Tanf") 0
     b (addrW v u) u hb ht
-  simpa [zph, HoareUnloop3StepCells.anf1, HoareLoop3A2Lowering.values, HoareLoop3A2VentLowering.values] using! h
+  simpa [zph, HoareUnloop3StepCells.anf1, HoareLoop3A2Lowering.values,
+    HoareLoop3A2VentLowering.values] using! h
 
 /-- The readout's sign of a reading on a label is the table word's sign at its address. -/
 theorem mxSign_value (v : String → Nat) (g : Geo v) (aenv : ArrEnv)
     (mr : Fin (2 ^ (v "ell" + 1))) (u : Nat → Bool) :
     mxSign v aenv mr u =
-      ReadoutGraphFamily.sign (v "ell" + 1) mr.val (HoareUnloop3StepCells.anf1 v aenv (addrW v u)) := by
+      ReadoutGraphFamily.sign (v "ell" + 1) mr.val
+      (HoareUnloop3StepCells.anf1 v aenv (addrW v u)) := by
   show ReadoutGraphFamily.sign (v "ell" + 1) mr.val (ReadoutGraphValues.word (v "ell" + 1)
     ((beta v aenv (ReadoutGraphCaller.canonical (rv v) u) : Nat) : ℂ)) = _
   rw [beta, mx_address v g]
@@ -403,7 +405,8 @@ theorem vent_sign (v : String → Nat) (g : Geo v) (aenv : ArrEnv)
     (mr : Fin (2 ^ (v "ell" + 1))) (u : Nat → Bool) (hu : MidAdm v aenv u) :
     (∏ b ∈ Finset.range (v "ell" + 1),
       if mr.val.testBit b then zph v aenv b (brL v mr.val u) else 1) =
-      ReadoutGraphFamily.sign (v "ell" + 1) mr.val (HoareUnloop3StepCells.anf1 v aenv (addrW v u)) := by
+      ReadoutGraphFamily.sign (v "ell" + 1) mr.val
+      (HoareUnloop3StepCells.anf1 v aenv (addrW v u)) := by
   rw [sign_eq_prod]
   refine Finset.prod_congr rfl (fun b hb ↦ ?_)
   have hb' := Finset.mem_range.mp hb
@@ -463,7 +466,8 @@ theorem mid_pair (F R : Nat) (c : Ctx) (v : String → Nat)
   have e' := sign_mul_self (v "ell" + 1) mr.val (HoareUnloop3StepCells.anf1 v aenv (addrW v f'))
   linear_combination ((1 / 2 : ℂ) ^ (v "ell" + 1) *
     (ReadoutGraphFamily.sign (v "ell" + 1) mr.val (HoareUnloop3StepCells.anf1 v aenv (addrW v f')) *
-      ReadoutGraphFamily.sign (v "ell" + 1) mr.val (HoareUnloop3StepCells.anf1 v aenv (addrW v f')))) * e +
+      ReadoutGraphFamily.sign (v "ell" + 1) mr.val
+      (HoareUnloop3StepCells.anf1 v aenv (addrW v f')))) * e +
     (1 / 2 : ℂ) ^ (v "ell" + 1) * e'
 
 /-! ### The readout, vent and release on a retained pair-sum marginal -/
@@ -513,8 +517,7 @@ theorem mid_stage (F R : Nat) (c : Ctx) (v : String → Nat)
           ⟨q - v "ppBase", by omega, by omega⟩
         rw [relA_pp v g _ (tree_clearL v g aenv f hf) j hj,
           relA_pp v g _ (tree_clearL v g aenv f' hf') j hj]
-      · change relA v (clearL v f) q = relA v (clearL v f') q
-        rw [relA_off v g _ q (by omega), relA_off v g _ q (by omega)]
+      · rw [relA_off v g _ q (by omega), relA_off v g _ q (by omega)]
         unfold clearL
         by_cases hl : ∃ k < v "ell" + 1, q = v "helpBase" + 3 * k
         · obtain ⟨k, hk, rfl⟩ := hl

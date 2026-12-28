@@ -5,9 +5,10 @@ import FormalRV.Compile.Lowering.Walk.FamilySparseContext
 /-!
 # Returned context of a compiled loop body
 
-This module proves `correct`: accepted symbolic loop-body lowering constructs its full returned context
-(`close`), with one production port-barrier summary, the exact parametric record family and all four
-allocation boundaries. No returned histories or context witnesses are supplied to the theorem.
+This module proves `correct`: accepted symbolic loop-body lowering constructs its full returned
+context (`close`), with one production port-barrier summary, the exact parametric record family and
+all four allocation boundaries. No returned histories or context witnesses are supplied to the
+theorem.
 -/
 
 namespace FormalRV.Compile.CompiledLoopContext
@@ -80,10 +81,10 @@ theorem correct (cfg : Config) (env : Environment) (binder : String)
     · exact LoopPortContext.summary_tracks (environment env binder (env.eval targetLo)) env
         targetLo targetHi (entry gadgets source imports position) result.after cursors
         (fun i hi ↦ (steps i hi).2) imports.bindings.ports
-        (by simpa only [initial] using! ports) c member
+        (by simpa only [initial] using ports) c member
     · exact returned env binder targetLo targetHi (entry gadgets source imports position)
         result.after cursors (fun i hi ↦ (steps i hi).2) exports
-        (by simpa only [initial] using! tracked) c member
+        (by simpa only [initial] using tracked) c member
 
 #verify_clean correct
 

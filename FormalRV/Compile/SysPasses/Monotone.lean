@@ -118,10 +118,12 @@ theorem nondecreasing_sound (env : Env) (aenv : ArrEnv) (v : String) {n n' : ℕ
   | .lit _, _ => le_refl _
   | .add a b, h => by
       simp only [nondecreasing, Bool.and_eq_true] at h
-      exact Nat.add_le_add (nondecreasing_sound env aenv v hn a h.1) (nondecreasing_sound env aenv v hn b h.2)
+      exact Nat.add_le_add (nondecreasing_sound env aenv v hn a h.1)
+        (nondecreasing_sound env aenv v hn b h.2)
   | .mul a b, h => by
       simp only [nondecreasing, Bool.and_eq_true] at h
-      exact Nat.mul_le_mul (nondecreasing_sound env aenv v hn a h.1) (nondecreasing_sound env aenv v hn b h.2)
+      exact Nat.mul_le_mul (nondecreasing_sound env aenv v hn a h.1)
+        (nondecreasing_sound env aenv v hn b h.2)
   | .sub a b, h => by
       simp only [nondecreasing, Bool.and_eq_true, Bool.not_eq_true'] at h
       simp only [NExpr.eval, eval_update_of_not_mentions env aenv v _ b h.2]
@@ -146,7 +148,8 @@ theorem nondecreasing_sound (env : Env) (aenv : ArrEnv) (v : String) {n n' : ℕ
       exact tableMaximum_mono _ (nondecreasing_sound env aenv v hn b h)
   | .mod a b, h | .idx _ a, h | .ifLt _ _ a b, h | .recBand _ a b, h => by
       simp only [nondecreasing, Bool.not_eq_true'] at h
-      rw [eval_update_of_not_mentions env aenv v n _ h, eval_update_of_not_mentions env aenv v n' _ h]
+      rw [eval_update_of_not_mentions env aenv v n _ h,
+        eval_update_of_not_mentions env aenv v n' _ h]
 
 /-- The trip-fit rule: under `v < hi`, an accepted end is at most its value at the last trip. -/
 theorem end_le_last (env : Env) (aenv : ArrEnv) (v : String) (e : NExpr)

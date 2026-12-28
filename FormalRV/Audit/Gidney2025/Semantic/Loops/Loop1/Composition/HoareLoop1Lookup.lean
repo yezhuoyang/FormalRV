@@ -5,12 +5,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogValues
 
 This module evaluates the actual `lookup1` table entry (`lookup1_app_value`): this prime's window
 logarithm minus the previous prime's, modulo `2^D`, the reversible accumulator width. `delta` is the
-entry before that reduction; the subtraction is interpreted only after proving its natural-number bound.
+entry before that reduction; the subtraction is interpreted only after proving its natural-number
+bound.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Lookup
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -50,7 +49,7 @@ theorem lookup1_app_value (F : Nat) (c : Ctx) (P M D W I J A : SExpr)
   let cc : Ctx := { c with vars := [("nP", (p : ℂ)), ("mxW", (mx : ℂ)), ("DW", (d : ℂ)),
     ("wW", (w : ℂ)), ("i", (i : ℂ)), ("j", (j : ℂ)), ("addr", (a : ℂ))] ++ c.vars }
   change SExpr.evalF gDefs (F + w + 6) cc _ = _
-  have cW1 : cc.lookupVar "W1" = (W1 : ℂ) := by simpa [cc, Ctx.lookupVar] using! hW1
+  have cW1 : cc.lookupVar "W1" = (W1 : ℂ) := by simpa [cc, Ctx.lookupVar] using hW1
   have vP (f : Nat) : SExpr.evalF gDefs f cc (.var "nP") = (p : ℂ) := by
     simp [cc, evalF_var_any, Ctx.lookupVar]
   have vD (f : Nat) : SExpr.evalF gDefs f cc (.var "DW") = (d : ℂ) := by

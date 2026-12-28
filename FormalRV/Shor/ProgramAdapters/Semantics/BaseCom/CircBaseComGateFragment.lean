@@ -32,28 +32,29 @@ from `cuccaroMajChain` (a `forRangeH`) and `cuccaroUmaChainRev` (a `forRangeDown
   `toGate? = some g` excludes them by the statement, not by the fragment.
 - `embed`: not done, though cheap, since `gateShift_gateShift` (`QParam/GateLang.lean`) supplies
   the composition of shifts.
-- `ctrl`: `toBaseCom`'s `.ctrl _ (.Rz _ _)` arm fires before its general one while `toGate?` is `none`
-  there, so the two disagree on that body. The only `ctrl` in the GE2021 closure is
+- `ctrl`: `toBaseCom`'s `.ctrl _ (.Rz _ _)` arm fires before its general one while `toGate?` is
+  `none` there, so the two disagree on that body. The only `ctrl` in the GE2021 closure is
   `ctrl _ (Circ.Z _)`, which is exactly that case.
 
 ## The match-auxiliary trap
 
 Every `match` compiles to its own auxiliary constant, so two syntactically identical matches in
-different declarations do not unify (the mismatch shows as two sides differing only in bound-variable
-names). Inline matches, abstracting over the step function, and local fold facts all fail on it. What
-works is eliminating the match on both sides first: `CircBaseComBridge.toBaseCom_forRange_foldl` on the
-density side and `toGate_forRange_foldl` on the `Gate` side, after which the collapse is a short
-induction. On this language a cross-rail loop proof should start by converting both loop arms to
-match-free folds.
+different declarations do not unify (the mismatch shows as two sides differing only in
+bound-variable names). Inline matches, abstracting over the step function, and local fold facts all
+fail on it. What works is eliminating the match on both sides first:
+`CircBaseComBridge.toBaseCom_forRange_foldl` on the density side and `toGate_forRange_foldl` on the
+`Gate` side, after which the collapse is a short induction. On this language a cross-rail loop proof
+should start by converting both loop arms to match-free folds.
 
 ## Hypotheses on `dim`
 
 `hd : 0 < dim` is needed only for `skip`: `Gate.I` translates to `BaseUCom.ID 0`, whose `uc_eval` is
 the identity only when the padded wire is in range (`uc_eval_ID_eq_one`); it enters only in
 `cskip_c_equiv_embedU_ID`. It is not enough for content: the collapse holds at every `dim`, but
-`uc_eval` pads out-of-range wires, so below the gadget's top wire both sides degenerate. The condition
-that the real `dim` is large enough is `Gate.WellTyped dim g` (`Arithmetic/GateToUCom.lean`), the same
-side condition `uc_eval_toUCom_acts_on_basis` needs, so one obligation serves both.
+`uc_eval` pads out-of-range wires, so below the gadget's top wire both sides degenerate. The
+condition that the real `dim` is large enough is `Gate.WellTyped dim g`
+(`Arithmetic/GateToUCom.lean`), the same side condition `uc_eval_toUCom_acts_on_basis` needs, so one
+obligation serves both.
 -/
 
 namespace FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
@@ -105,8 +106,9 @@ theorem cskip_c_equiv_embedU_ID {dim : Nat} (q : Nat) (hq : q < dim) :
 
 /-! ## §2b. The `seq` split, factored once
 
-Both inductions below need "if `seq a b` translates then each half does", and the case analysis on the
-two `Option`s is the only fiddly part of either.  Doing it once here keeps both proofs readable. -/
+Both inductions below need "if `seq a b` translates then each half does", and the case analysis on
+the two `Option`s is the only fiddly part of either.  Doing it once here keeps both proofs
+readable. -/
 
 /-- If a `seq` translates to a `Gate`, both halves do, and the result is their `Gate.seq`. -/
 theorem toGate_seq_split (env : VarEnv) (aenv : ArrEnv) (a b : Circ) (g : Gate)
@@ -127,22 +129,22 @@ theorem toGate_seq_split (env : VarEnv) (aenv : ArrEnv) (a b : Circ) (g : Gate)
 
 /-! ## §2b'. The two generic fold lemmas
 
-`toBaseCom`'s loop arm (`FormalRV/Shor/Program/GateLangLower.lean`) and `toGate?`'s (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) are
-the same accumulate fold over the same range, seeded at `some Com.cskip` and `some Gate.I`.  So the loop
-case of everything below is one induction over `List.foldl`, done twice generically here rather than
-inline three times. -/
+`toBaseCom`'s loop arm (`FormalRV/Shor/Program/GateLangLower.lean`) and `toGate?`'s
+(`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) are the same accumulate fold over the same
+range, seeded at `some Com.cskip` and `some Gate.I`.  So the loop case of everything below is one
+induction over `List.foldl`, done twice generically here rather than inline three times. -/
 
 /-! **Both lemmas abstract over the step function, and that is forced.**
 
-A first draft wrote the step out as `fun acc k => match acc, cell k with | some x, some y => …`, matching
-the two program arms character for character.  It did not typecheck at either call site: **every `match`
-compiles to its own auxiliary constant**, so two syntactically identical matches in different
-declarations are different terms and do not unify — the reported mismatch differed only in bound-variable
-names, which is exactly how this shows up.
+A first draft wrote the step out as `fun acc k => match acc, cell k with | some x, some y => …`,
+matching the two program arms character for character.  It did not typecheck at either call site:
+**every `match` compiles to its own auxiliary constant**, so two syntactically identical matches in
+different declarations are different terms and do not unify — the reported mismatch differed only in
+bound-variable names, which is exactly how this shows up.
 
-Taking `step` as a parameter sidesteps it entirely: at a call site `step` is unified with the program's
-own lambda, and the per-step obligation is discharged there, where the real match is in scope and `rw`
-applies to it. -/
+Taking `step` as a parameter sidesteps it entirely: at a call site `step` is unified with the
+program's own lambda, and the per-step obligation is discharged there, where the real match is in
+scope and `rw` applies to it. -/
 
 /-- An accumulate fold of `some`s stays `some`. -/
 theorem foldl_pair_some {β : Type} (step : Option β → Nat → Option β)
@@ -162,8 +164,9 @@ theorem foldl_pair_some {β : Type} (step : Option β → Nat → Option β)
 
 This is the lemma that makes the loop case possible at all, and the reason is the match-auxiliary
 trap noted above: as long as either side carries an inline `match`, nothing composes across
-declarations.  `toBaseCom_forRange_foldl` already eliminates the match on the density side; this does
-the same on the `Gate` side.  With both sides match-free the collapse is a three-line induction.
+declarations.  `toBaseCom_forRange_foldl` already eliminates the match on the density side; this
+does the same on the `Gate` side.  With both sides match-free the collapse is a three-line
+induction.
 
 `CircGateBridge.toGate_forRange_fixed` does not serve: it is about the total `Circ.toGate`, which
 cannot express "the body translates", so it has no `Option` to eliminate. -/
@@ -274,9 +277,9 @@ theorem foldr_collapse_free (dim off : Nat) (cellC : Nat → BaseCom dim) (cellG
 
 /-! ## §2b''. The fragment always translates
 
-Needed by the loop case below: the per-`k` cells must be known `some`, and at a loop that cannot be read
-off the whole fold's hypothesis without inverting the fold.  Getting it upward from the fragment instead
-is both easier and stronger. -/
+Needed by the loop case below: the per-`k` cells must be known `some`, and at a loop that cannot be
+read off the whole fold's hypothesis without inverting the fold.  Getting it upward from the
+fragment instead is both easier and stronger. -/
 
 /-- **Every straight-line reversible `Circ` translates to a `Gate`.** -/
 theorem straightLine_translates (aenv : ArrEnv) :
@@ -352,8 +355,8 @@ theorem straightLine_translates (aenv : ArrEnv) :
 
 /-! ## §2c. The fragment lowers
 
-Needed by §3's `seq` case — `toBaseCom_seq` wants the halves' terms, not just their equivalences — and
-independently useful: it is the totality fact for the fragment, and it is the hypothesis
+Needed by §3's `seq` case — `toBaseCom_seq` wants the halves' terms, not just their equivalences —
+and independently useful: it is the totality fact for the fragment, and it is the hypothesis
 `CircBaseComBridge.comReady_not_sound` shows `comReady` cannot supply. -/
 
 /-- **A straight-line reversible `Circ` that translates also lowers.** -/
@@ -436,12 +439,15 @@ density image of the `Gate` the same term translates to — shifted by the same 
 
 The four leaves are `c_equiv_refl`: `toBaseCom`'s emitted `BaseUCom` and
 `Gate.toUCom dim (gateShift off ·)` are the same term at `X`/`CX`/`CCX` (compare
-`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean` with `gateShift` in `FormalRV/QParam/GateLang/CircAndGadgets.lean` and `Gate.toUCom` in `FormalRV/Core/GateToUComDef.lean`).  All the
-work is in `seq`, and it is one application of the repo's own merge identity. -/
+`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean` with `gateShift` in
+`FormalRV/QParam/GateLang/CircAndGadgets.lean` and `Gate.toUCom` in
+`FormalRV/Core/GateToUComDef.lean`).  All the work is in `seq`, and it is one application of the
+repo's own merge identity. -/
 
 /-- **`toBaseCom` of a straight-line reversible `Circ` collapses to one `embedU`.**
 
-⇒ Any `Gate`-level theorem about GE2021's modular arithmetic becomes a `BaseCom`-level one by `rw`. -/
+⇒ Any `Gate`-level theorem about GE2021's modular arithmetic becomes a `BaseCom`-level one by
+`rw`. -/
 theorem toBaseCom_c_equiv_embedU_toGate (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) :
     ∀ (c : Circ), straightLine c = true → ∀ (env : VarEnv) (off : Nat) (g : Gate),
       c.toGate? env aenv = some g →
@@ -541,7 +547,8 @@ theorem toBaseCom_c_equiv_embedU_toGate (dim : Nat) (hd : 0 < dim) (aenv : ArrEn
         have := ih hfb ((v, lo.eval env aenv + k) :: env) off _ (hbodyG k)
         rwa [hbodyC k] at this
       rw [CircBaseComBridge.toBaseCom_forRange_foldl dim aenv env off v lo hi b _ hbodyC]
-      have hgg := Option.some.inj (hg.symm.trans (toGate_forRange_foldl env aenv v lo hi b _ hbodyG))
+      have hgg := Option.some.inj
+        (hg.symm.trans (toGate_forRange_foldl env aenv v lo hi b _ hbodyG))
       subst hgg
       exact foldl_collapse_free dim off _ _ hcell _ Com.cskip Gate.I
         (cskip_c_equiv_embedU_ID 0 hd)
@@ -568,7 +575,8 @@ theorem toBaseCom_c_equiv_embedU_toGate (dim : Nat) (hd : 0 < dim) (aenv : ArrEn
         have := ih hfb ((v, lo.eval env aenv + k) :: env) off _ (hbodyG k)
         rwa [hbodyC k] at this
       rw [CircBaseComBridge.toBaseCom_forRangeH_foldr dim aenv env off v lo hi b _ hbodyC]
-      have hgg := Option.some.inj (hg.symm.trans (toGate_forRangeH_foldr env aenv v lo hi b _ hbodyG))
+      have hgg := Option.some.inj
+        (hg.symm.trans (toGate_forRangeH_foldr env aenv v lo hi b _ hbodyG))
       subst hgg
       exact foldr_collapse_free dim off _ _ hcell _ Com.cskip Gate.I
         (cskip_c_equiv_embedU_ID 0 hd)
@@ -594,7 +602,8 @@ theorem toBaseCom_c_equiv_embedU_toGate (dim : Nat) (hd : 0 < dim) (aenv : ArrEn
         have := ih hfb ((v, k) :: env) off _ (hbodyG k)
         rwa [hbodyC k] at this
       rw [CircBaseComBridge.toBaseCom_forRangeDown_foldl dim aenv env off v hi b _ hbodyC]
-      have hgg := Option.some.inj (hg.symm.trans (toGate_forRangeDown_foldl env aenv v hi b _ hbodyG))
+      have hgg := Option.some.inj
+        (hg.symm.trans (toGate_forRangeDown_foldl env aenv v hi b _ hbodyG))
       subst hgg
       exact foldl_collapse_free dim off _ _ hcell _ Com.cskip Gate.I
         (cskip_c_equiv_embedU_ID 0 hd)
@@ -610,13 +619,13 @@ theorem toBaseCom_c_equiv_embedU_toGate (dim : Nat) (hd : 0 < dim) (aenv : ArrEn
 
 /-- **The usable form — no hypothesis but membership of the fragment.**
 
-§3 takes `toGate? = some g` because that is what an inductive proof needs.  A caller has a program and a
-`rfl`, not a `g`: §2b'' supplies the `g`, so packaging the two is what every consumer actually wants and
-it removes the only awkward hypothesis.
+§3 takes `toGate? = some g` because that is what an inductive proof needs.  A caller has a program
+and a `rfl`, not a `g`: §2b'' supplies the `g`, so packaging the two is what every consumer actually
+wants and it removes the only awkward hypothesis.
 
-⇒ For any `Circ` in the fragment: it translates, and its density image collapses to one embedded `Gate`.
-`toGate_forRange_foldl` characterises that `Gate` explicitly when a consumer needs the term rather than
-its existence. -/
+⇒ For any `Circ` in the fragment: it translates, and its density image collapses to one embedded
+`Gate`. `toGate_forRange_foldl` characterises that `Gate` explicitly when a consumer needs the term
+rather than its existence. -/
 theorem straightLine_collapses (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c : Circ)
     (hfrag : straightLine c = true) (env : VarEnv) (off : Nat) :
     ∃ g, c.toGate? env aenv = some g
@@ -648,8 +657,8 @@ theorem collapse_fires (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (env : VarEnv)
 
 /-- **The loop is now in the fragment** — the shape every GE2021 arithmetic gadget has.
 
-The previous version of this theorem recorded the opposite (`… = false`) as the module's honest limit.
-The `forRange` arm closed it. -/
+The previous version of this theorem recorded the opposite (`… = false`) as the module's honest
+limit. The `forRange` arm closed it. -/
 theorem straightLine_accepts_a_loop :
     straightLine (Circ.forRange "i" (.lit 0) (.lit 3) (Circ.CX (.lit 0) (.var "i"))) = true := by
   decide
@@ -672,14 +681,14 @@ theorem collapse_fires_on_a_loop (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (env
 
 /-- **The limit — and it is on the GE2021 path.**
 
-`forRangeH`, `forRangeDown`, `embed`, `ctrl` and every non-reversible constructor remain out.  An earlier
-version of this docstring said a survey had verified none of them was on Step 11's path; **that was false
-for the two loop constructors** — see the module docstring.  `cuccaroMajChain` is a `forRangeH` and
-`cuccaroUmaChainRev` a `forRangeDown`, both under `gRunwayAdd → cuccaroAdder`, and
+`forRangeH`, `forRangeDown`, `embed`, `ctrl` and every non-reversible constructor remain out.  An
+earlier version of this docstring said a survey had verified none of them was on Step 11's path;
+**that was false for the two loop constructors** — see the module docstring.  `cuccaroMajChain` is a
+`forRangeH` and `cuccaroUmaChainRev` a `forRangeDown`, both under `gRunwayAdd → cuccaroAdder`, and
 `powerProductRelease` is a second `forRangeDown`.
 
-So this theorem is not decoration: it is the machine-checked statement of exactly which shipped gadgets
-the collapse cannot reach. -/
+So this theorem is not decoration: it is the machine-checked statement of exactly which shipped
+gadgets the collapse cannot reach. -/
 theorem straightLine_still_excludes :
     straightLine (Circ.embed (.lit 4) (Circ.X (.lit 0))) = false
     ∧ straightLine (Circ.H (.lit 0)) = false
@@ -691,8 +700,8 @@ theorem straightLine_still_excludes :
 carry-runway adder's two halves, `cuccaroMajChain` (a `forRangeH`) and `cuccaroUmaChainRev` (a
 `forRangeDown`), and `powerProductRelease` (a second `forRangeDown`).
 
-This replaces the earlier `straightLine_still_excludes` entries for the two, which recorded the gap the
-module docstring describes. -/
+This replaces the earlier `straightLine_still_excludes` entries for the two, which recorded the gap
+the module docstring describes. -/
 theorem straightLine_accepts_all_three_loops :
     straightLine (Circ.forRange "i" (.lit 0) (.lit 3) (Circ.CX (.lit 0) (.var "i"))) = true
     ∧ straightLine (Circ.forRangeH "k" (.lit 0) (.var "n") (Circ.CX (.lit 0) (.var "k"))) = true

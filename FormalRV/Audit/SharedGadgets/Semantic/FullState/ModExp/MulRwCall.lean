@@ -8,13 +8,13 @@ import FormalRV.QParamSpec.GenvCongr
 /-!
 # Parsed call and row action of `gMultiplicationRwLoaded` with runways: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulRwCall` that read no program:
-`RMGeom`. Beverland2022, GidneyEkera2021 and Zhou2025 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulRwCall` keeps the rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulRwCall` that read
+no program: `RMGeom`. Beverland2022, GidneyEkera2021 and Zhou2025 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulRwCall` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gMultiplicationRwLoaded` with runways: requires, parsed call, row action -/
 

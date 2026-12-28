@@ -4,17 +4,18 @@ import FormalRV.QParamSpec.Basis.Rail
 /-!
 # Resource rows for small arithmetic `.prog` files, and two loop-shape cost rules
 
-This module states parametric resource rows for `ModMult/modmult.prog` (`mmQubitSwap`, `mmSwapAccMult`),
-`PowerProductLookup/powerproduct.prog` (`pplConstantWrite`, `pplWordFanout`) and
+This module states parametric resource rows for `ModMult/modmult.prog` (`mmQubitSwap`,
+`mmSwapAccMult`), `PowerProductLookup/powerproduct.prog` (`pplConstantWrite`, `pplWordFanout`) and
 `ObliviousRunwayAdder/runway.prog` (`orwSegAdd`, `orwLowAdd`, `orwHighAdd`, `orwRunwayAdd2`,
 `orwRunwayAddK`), each with its parse pin, `_cost`, `_specCostOK` and `_refutes_a_wrong_clifford`
-control. `popc_value_gen` evaluates the `popc` define to `popcN` over any `DefEnv` at fuel `F + 2`; the
-two popcount rows go through `cost_call_forRange_sum` and `Finset.sum_range_reflect`, `mmSwapAccMult`
-and `orwRunwayAddK` through `cost_unrollAsc_const`, and `mmSwap_cost` closes the `max(…)`-headed leaf
-at symbolic `x`, `y`, since `elabAt` and `Circ.cost?` never read the width header. §3 adds constant-cell
-ledger rules for the head-first and descending loops (`ledger_unrollHead_const`, `ledger_downFrom_const`,
-`cost_unrollHead_const`, `cost_unrollDown_const`) and prices `cuccaro.prog`'s `ccAdder` at an abstract
-width (`ccAdder_cost`). §4 records the refuted old `clifford` line of the aliases `cmaGidneyBackend` and
+control. `popc_value_gen` evaluates the `popc` define to `popcN` over any `DefEnv` at fuel `F + 2`;
+the two popcount rows go through `cost_call_forRange_sum` and `Finset.sum_range_reflect`,
+`mmSwapAccMult` and `orwRunwayAddK` through `cost_unrollAsc_const`, and `mmSwap_cost` closes the
+`max(…)`-headed leaf at symbolic `x`, `y`, since `elabAt` and `Circ.cost?` never read the width
+header. §3 adds constant-cell ledger rules for the head-first and descending loops
+(`ledger_unrollHead_const`, `ledger_downFrom_const`, `cost_unrollHead_const`,
+`cost_unrollDown_const`) and prices `cuccaro.prog`'s `ccAdder` at an abstract width
+(`ccAdder_cost`). §4 records the refuted old `clifford` line of the aliases `cmaGidneyBackend` and
 `mrGidneyBackend` (`cma_clifford_cannot_be_a_function_of_bits_alone`,
 `mr_clifford_cannot_be_a_function_of_bits_alone`), whose corrected column is proved in
 `CorpusArithResourceModAddChain` §9, and a re-measured list of rows not closed here.
@@ -48,9 +49,9 @@ open FormalRV.QParam
 
 `popc(n, x) = Σ b < n . bit(x, b)` is declared by `cuccaro.prog`, `powerproduct.prog` and
 `gidney_modadd.prog` alike, and no `DefEnv`-general value chain for it existed: `Rail.lean` §8a
-carries `bit`, §8b carries the Σ arm, and `FormalRV/QParamSpec/Basis/CostAlgebra.lean` carries `popcN` on the ℕ side,
-but nothing joined them.  This section is that join, stated over an arbitrary `DefEnv` that
-declares the two `define`s, in the shape §8a′ uses for `xorN`.
+carries `bit`, §8b carries the Σ arm, and `FormalRV/QParamSpec/Basis/CostAlgebra.lean` carries
+`popcN` on the ℕ side, but nothing joined them.  This section is that join, stated over an arbitrary
+`DefEnv` that declares the two `define`s, in the shape §8a′ uses for `xorN`.
 
 The fuel grows by **two**, and it is not the `gCarry` reason.  Entering `popc` costs one unit;
 the `Σ` passes fuel through unchanged (`.sum` is fuel-transparent — only `.app` consumes), and then
@@ -201,7 +202,8 @@ theorem mmAcc_cost (B F : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.unrollAsc
           (fun k => FormalRV.QParam.elabAt mmG [] (F+6) (("k", 0+k) :: env)
             (mmAccCell B)) B).costN? 0 env [] = _
-  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0 { cliff := 3 } (fun _ => rfl) B]
+  rw [FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const env [] 0 { cliff := 3 }
+    (fun _ => rfl) B]
   simp [Nat.mul_comm]
 
 theorem mmAcc_specCostOK (F : Nat) (c : Ctx) (B : Nat)
@@ -315,7 +317,8 @@ theorem pplCW_cost (wb ws Wv tv F : Nat) (eenv lenv : List (String × Nat)) (aen
   obtain ⟨d, hfind, _, hbody⟩ := pplCW_defines
   show (FormalRV.QParam.elabAt pplG aenv (F+2+2) eenv
       (Circ.call "pplConstantWrite"
-        [GExpr.lit wb, GExpr.lit ws, GExpr.lit Wv, GExpr.lit tv] MapExpr.idM)).costN? 0 lenv aenv = _
+        [GExpr.lit wb, GExpr.lit ws, GExpr.lit Wv, GExpr.lit tv] MapExpr.idM)).costN? 0 lenv aenv =
+        _
   have hcell : ∀ k, (FormalRV.QParam.elabAt pplG aenv (F+2)
       (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) (cwCell wb ws Wv tv)).costN? 0 lenv aenv
       = some ({ cliff := if Nat.testBit C (Wv - 1 - k) then 1 else 0 } : Cost) := by
@@ -330,7 +333,7 @@ theorem pplCW_cost (wb ws Wv tv F : Nat) (eenv lenv : List (String × Nat)) (aen
     · rw [FormalRV.QParam.elab_ite_true pplG aenv (F+1) _ (by rw [hev, hb]) _ _,
           FormalRV.QParam.elab_X, ite_eq_left hb]
       rfl
-    · rw [FormalRV.QParam.elab_ite_false pplG aenv (F+1) _ (by rw [hev]; simpa using! hb) _ _,
+    · rw [FormalRV.QParam.elab_ite_false pplG aenv (F+1) _ (by rw [hev]; simpa using hb) _ _,
           FormalRV.QParam.elab_skip, ite_eq_right hb]
       rfl
   rw [cost_call_forRange_sum eenv lenv (F+2) hfind _ (m := MapExpr.idM) rfl rfl
@@ -461,7 +464,7 @@ theorem pplWF_cost (ct wb ws Wv tv mv F : Nat) (eenv lenv : List (String × Nat)
     · rw [FormalRV.QParam.elab_ite_true pplG aenv (F+1) _ (by rw [hev, hb]) _ _,
           FormalRV.QParam.elab_CX, ite_eq_left hb]
       rfl
-    · rw [FormalRV.QParam.elab_ite_false pplG aenv (F+1) _ (by rw [hev]; simpa using! hb) _ _,
+    · rw [FormalRV.QParam.elab_ite_false pplG aenv (F+1) _ (by rw [hev]; simpa using hb) _ _,
           FormalRV.QParam.elab_skip, ite_eq_right hb]
       rfl
   rw [cost_call_forRange_sum eenv lenv (F+2) hfind _ (m := MapExpr.idM) rfl rfl
@@ -966,7 +969,8 @@ theorem orwAdd2_val (F : Nat) (c : Ctx) (G m : Nat)
       (SExpr.add (SExpr.mul (SExpr.lit m) (SExpr.add (SExpr.var "gSep") (SExpr.lit 1)))
         (SExpr.mul (SExpr.lit m) (SExpr.var "gSep")))
       = (((m*(G+1) + m*G : ℕ)) : ℂ) :=
-  evalF_add_nat orwGD F c _ _ (m*(G+1)) (m*G) (orw_val_mul_succ F c G m hgs) (orw_val_mul F c G m hgs)
+  evalF_add_nat orwGD F c _ _ (m*(G+1)) (m*G) (orw_val_mul_succ F c G m hgs)
+    (orw_val_mul F c G m hgs)
 
 theorem orwAdd2_specCostOK (F : Nat) (c : Ctx) (G : Nat)
     (hgs : c.lookupVar "gSep" = ((G : ℕ) : ℂ)) :

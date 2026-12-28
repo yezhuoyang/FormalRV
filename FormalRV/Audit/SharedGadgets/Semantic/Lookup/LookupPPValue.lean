@@ -10,13 +10,13 @@ import FormalRV.QParamSpec.Basis.StridedBand
 
 The declarations of `FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPValue` that read no program:
 `update_read_eq`, `actFold_clear_miss`, `actFold_clear_hit`, `relInnerAct_eq`, `relInnerAct_hit`,
-`relInnerAct_miss`, `relFold_hit`, `relFold_miss` and 19 more. Gidney2025 and GidneyEkera2021 use them.
-`FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPValue` keeps the rows that read `Gidney2025.prog`.
+`relInnerAct_miss`, `relFold_hit`, `relFold_miss` and 19 more. Gidney2025 and GidneyEkera2021 use
+them. `FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPValue` keeps the rows that read
+`Gidney2025.prog`.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.LookupPP
 
@@ -27,7 +27,8 @@ open FormalRV.Audit.Gidney2025.PPRelease (actFold relInnerAct relUndoAct relUndo
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto ppUpto_zero)
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.BasisRail (writerCells strideWires valN_var valN_pow valN_toN writer_proj_support)
+open FormalRV.QParamSpec.BasisRail
+  (writerCells strideWires valN_var valN_pow valN_toN writer_proj_support)
 open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture bandMix_support
   bandMix_conjT)
 open FormalRV.Examples.MeasAdder.Spec (bandMix)
@@ -351,7 +352,8 @@ theorem FixesOn_ppOuterAct (addrBase ppBase t : Nat) :
 theorem FixesOn_ppAct (a addrBase ppBase : Nat) :
     FixesOn (fun q => q < ppBase) (ppAct a addrBase ppBase) := by
   unfold ppAct
-  refine FixesOn_comp (F := FormalRV.Audit.GidneyEkera2021.SemanticProof.ppPrefixAct addrBase ppBase)
+  refine FixesOn_comp (F := FormalRV.Audit.GidneyEkera2021.SemanticProof.ppPrefixAct
+    addrBase ppBase)
     (G := fun g => FormalRV.Audit.GidneyEkera2021.SemanticProof.ppFold addrBase ppBase (a - 1) g)
     (FixesOn_ppPrefixAct addrBase ppBase) ?_
   unfold FormalRV.Audit.GidneyEkera2021.SemanticProof.ppFold

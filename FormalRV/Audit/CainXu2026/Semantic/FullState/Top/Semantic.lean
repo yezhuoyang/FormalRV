@@ -5,13 +5,12 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.HoldCtrl
 # Cain–Xu `cainxu2026` from its statements' rows
 
 This module proves `cx_top_semantic`, the authored row of the Cain–Xu program `cainxu2026` from its
-statements' rows: for every context meeting the top `requires`, the parsed program lowers to a command that
-meets the program's `SemanticAt`, whose outcome clause is the production success bound. It defines the zone
-band the composition clears (`cxNZ`) and the modexp records' count (`cxMR`).
+statements' rows: for every context meeting the top `requires`, the parsed program lowers to a
+command that meets the program's `SemanticAt`, whose outcome clause is the production success bound.
+It defines the zone band the composition clears (`cxNZ`) and the modexp records' count (`cxMR`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `cainxu2026` from its statements' rows
 
@@ -100,7 +99,7 @@ theorem cx_top_semantic
     rw [sTop_eq, hq] at hw
     cases Option.some.inj hw
     simpa only [evalF_add_any, evalF_var_any, evalF_lit_any, hv, ← Nat.cast_add, toN_natCast]
-      using! hr
+      using hr
   -- the layout, in the rows' terms
   have hb : 0 < v "bits" := htg.bits_positive
   have hgb : v "gSep" = v "bits" := hg.gap
@@ -165,13 +164,15 @@ theorem cx_top_semantic
   obtain ⟨G5, hTW, hTab, hMF⟩ := CxME.mex_geom F cm0 hmb (fun j ↦ hT j) (fun j ↦ hB j)
     (modexp_req_of (F + 6) cm0 (hpre (fun _ ↦ 0)))
   -- the callees' contexts and geometries
-  let c1 := bindCtx c (FormalRV.Audit.CainXu2026.CxCoset.cosetBinds "kOff" (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv")
-    1 (v "pBase") (v "accBase") (v "addBase"))
-  have hc1 : Binds c1 (FormalRV.Audit.CainXu2026.CxCoset.cosetBinds "kOff" (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv")
+  let c1 := bindCtx c (FormalRV.Audit.CainXu2026.CxCoset.cosetBinds "kOff" (v "dim") (v "bits")
+    (v "cm") (v "N") (v "Ninv") 1 (v "pBase") (v "accBase") (v "addBase"))
+  have hc1 : Binds c1 (FormalRV.Audit.CainXu2026.CxCoset.cosetBinds "kOff" (v "dim") (v "bits")
+    (v "cm") (v "N") (v "Ninv")
       1 (v "pBase") (v "accBase") (v "addBase")) := by simp [c1, Binds, bindCtx, Ctx.lookupVar]
-  let c2 := bindCtx c (FormalRV.Audit.CainXu2026.CxCoset.cosetBinds "kOff" (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv")
-    0 (v "wBase") (v "accBase") (v "addBase"))
-  have hc2 : Binds c2 (FormalRV.Audit.CainXu2026.CxCoset.cosetBinds "kOff" (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv")
+  let c2 := bindCtx c (FormalRV.Audit.CainXu2026.CxCoset.cosetBinds "kOff" (v "dim") (v "bits")
+    (v "cm") (v "N") (v "Ninv") 0 (v "wBase") (v "accBase") (v "addBase"))
+  have hc2 : Binds c2 (FormalRV.Audit.CainXu2026.CxCoset.cosetBinds "kOff" (v "dim") (v "bits")
+    (v "cm") (v "N") (v "Ninv")
       0 (v "wBase") (v "accBase") (v "addBase")) := by simp [c2, Binds, bindCtx, Ctx.lookupVar]
   let c3 := bindCtx c (hadBinds (v "dim") (v "expWire") (v "nA" + v "ehL"))
   have hc3 : Binds c3 (hadBinds (v "dim") (v "expWire") (v "nA" + v "ehL")) := by
@@ -210,10 +211,12 @@ theorem cx_top_semantic
     have := roA_le (nM := v "numMults") (show v "pBase" ≤ v "wBase" by omega)
     omega
   -- the parsed calls
-  obtain ⟨C1, hl1, hb1⟩ := FormalRV.Audit.CainXu2026.CxCoset.coset_parsedCall (fuel + 6 * (v "wExp" + v "wMul") + 27)
+  obtain ⟨C1, hl1, hb1⟩ :=
+    FormalRV.Audit.CainXu2026.CxCoset.coset_parsedCall (fuel + 6 * (v "wExp" + v "wMul") + 27)
     (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv") 1 (v "pBase") (v "accBase") (v "addBase")
     c1 hc1 aenv env venv
-  obtain ⟨C2, hl2, hb2⟩ := FormalRV.Audit.CainXu2026.CxCoset.coset_parsedCall (fuel + 6 * (v "wExp" + v "wMul") + 26)
+  obtain ⟨C2, hl2, hb2⟩ :=
+    FormalRV.Audit.CainXu2026.CxCoset.coset_parsedCall (fuel + 6 * (v "wExp" + v "wMul") + 26)
     (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv") 0 (v "wBase") (v "accBase") (v "addBase")
     c2 hc2 aenv env venv
   obtain ⟨C3, hl3, hb3⟩ := CxShared.had_parsedCall F (fuel + 6 * (v "wExp" + v "wMul") + 42)
@@ -357,9 +360,11 @@ theorem cx_top_semantic
         (toBaseCom_seq _ _ _ _ _ _ _ e4 (toBaseCom_seq _ _ _ _ _ _ _ e5
           (toBaseCom_seq _ _ _ _ _ _ _ e6 e7))))))
   -- the rows' actions
-  have p1 := FormalRV.Audit.CainXu2026.CxCoset.coset_rowAction (fuel + 6 * (v "wExp" + v "wMul") + 27) _ _ _ _ _ _ _ _ _ c1
+  have p1 := FormalRV.Audit.CainXu2026.CxCoset.coset_rowAction
+    (fuel + 6 * (v "wExp" + v "wMul") + 27) _ _ _ _ _ _ _ _ _ c1
     hc1 G1 C1 hb1
-  have p2 := FormalRV.Audit.CainXu2026.CxCoset.coset_rowAction (fuel + 6 * (v "wExp" + v "wMul") + 26) _ _ _ _ _ _ _ _ _ c2
+  have p2 := FormalRV.Audit.CainXu2026.CxCoset.coset_rowAction
+    (fuel + 6 * (v "wExp" + v "wMul") + 26) _ _ _ _ _ _ _ _ _ c2
     hc2 G2 C2 hb2
   have p3 := had_rowAction F _ _ _ c3 hc3 (by omega) (by omega) C3
     (CxShared.shared_back (b1 := GEFullStatePilot.newHad) (b2 := CxShared.sHad)
@@ -396,7 +401,8 @@ theorem cx_top_semantic
       (topU4 (v "bits") (v "N") (v "pBase") (v "wBase") (v "expWire") (v "nA" + v "ehL")
         (v "ctrlWire") e j j').testBit q = false := by
     intro e j j' q h1 h2
-    rw [topU4_bit, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [topU4_bit, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_right (by omega)]
   -- the eight statements compose
   have GT : TopGeom (v "dim") (v "bits") (v "cm") (v "N") (v "pBase") (v "wBase") (v "accBase")
       (v "addBase") (v "ancZone") (cxNZ v) (v "expWire") (v "recBase") (v "ctrlWire")

@@ -33,7 +33,8 @@ def parseWitness (ln : Nat) (s : String) : Except String WPoint :=
             let nmT := nm.trimAscii.copy
             let vT := v.trimAscii.copy
             if vT.startsWith "[" && vT.endsWith "]" then
-              let items := (((vT.drop 1).toString.dropEnd 1).copy.splitOn ",").map (·.trimAscii.copy)
+              let items := (((vT.drop 1).toString.dropEnd 1).copy.splitOn ",").map
+                (·.trimAscii.copy)
               match (items.filter (fun x => !x.isEmpty)).mapM String.toNat? with
               | some ns => .ok { p with tables := p.tables ++ [(nmT, ns)] }
               | none => .error s!"line {ln}: table `{nmT}` must be a list of numerals"
@@ -60,7 +61,8 @@ A malformed entry is refused rather than dropped: a key that silently vanished h
 the cost obligation pass on a claim the file never made. -/
 def parseClaims (ln : Nat) (l : String) : Except String (List (String × IdxExpr)) :=
   let t := (l.drop 8).toString.trimAscii.copy
-  let inner := if t.startsWith "{" && t.endsWith "}" then ((t.drop 1).toString.dropEnd 1).copy else t
+  let inner := if t.startsWith "{" &&
+    t.endsWith "}" then ((t.drop 1).toString.dropEnd 1).copy else t
   -- `splitTop`, not `splitOn ","` — a value may be `tSynth[0,1]` or `f(a, b)`, whose comma is
   --   inside brackets.  §0.
   (splitTop ',' inner).filter (fun x => !x.isEmpty) |>.foldl
@@ -114,10 +116,12 @@ def readTop : Nat → FState → Lines → Except String FState
   | f + 1, S, (ln, i, l) :: rest =>
     if i != 0 then .error s!"line {ln}: `{l}` is indented but opens no section"
     else if l.startsWith "params" then
-      let ns := (((l.drop 6).toString.splitOn ",").map (·.trimAscii.copy)).filter (fun x => !x.isEmpty)
+      let ns := (((l.drop 6).toString.splitOn ",").map (·.trimAscii.copy)).filter
+        (fun x => !x.isEmpty)
       readTop f { S with params := S.params ++ ns } rest
     else if l.startsWith "arrays" then
-      let ns := (((l.drop 6).toString.splitOn ",").map (·.trimAscii.copy)).filter (fun x => !x.isEmpty)
+      let ns := (((l.drop 6).toString.splitOn ",").map (·.trimAscii.copy)).filter
+        (fun x => !x.isEmpty)
       readTop f { S with arrays := S.arrays ++ ns } rest
     else if l.startsWith "witness" then
       match parseWitness ln (l.drop 7).toString with
@@ -222,7 +226,8 @@ def readTop : Nat → FState → Lines → Except String FState
                   ⟨S.types, regs, gadgetBases regs, S.gads⟩ {} rest [] with
           | .error e => .error e
           | .ok (body, st', rest') =>
-            if body.isEmpty then .error s!"line {ln}: `gadget {nm.trimAscii.copy}` has an empty body"
+            if body.isEmpty then .error
+              s!"line {ln}: `gadget {nm.trimAscii.copy}` has an empty body"
             else
               readTop f { S with gads := S.gads
                             ++ [⟨⟨nm.trimAscii.copy, formals, seqAll body, rds⟩,
@@ -414,8 +419,10 @@ def groundArr (aenv : FormalRV.Symbolic.ArrEnv) (env : String → Nat) : IdxExpr
   | .arr nm i => .lit ((IdxExpr.arr nm (groundArr aenv env i)).eval env aenv)
   | .tableMax nm i => .lit ((IdxExpr.tableMax nm (groundArr aenv env i)).eval env aenv)
   | .ifLt x y a b =>
-      .ifLt (groundArr aenv env x) (groundArr aenv env y) (groundArr aenv env a) (groundArr aenv env b)
-  | .recBand lo hi st => .recBand (groundArr aenv env lo) (groundArr aenv env hi) (groundArr aenv env st)
+      .ifLt (groundArr aenv env x) (groundArr aenv env y) (groundArr aenv env a)
+        (groundArr aenv env b)
+  | .recBand lo hi st => .recBand (groundArr aenv env lo) (groundArr aenv env hi)
+    (groundArr aenv env st)
 
 def groundRegion (aenv : FormalRV.Symbolic.ArrEnv) (env : String → Nat) : RegionE → RegionE
   | .rect r c w => .rect (groundArr aenv env r) (groundArr aenv env c) (groundArr aenv env w)
@@ -431,7 +438,8 @@ def groundStmt (aenv : FormalRV.Symbolic.ArrEnv) (env : String → Nat) : QECStm
   | .release => .release
   | .mergeOp t b => .mergeOp (t.map (groundFac aenv env)) b
   | .condMerge sel a b =>
-      .condMerge (sel.map (groundArr aenv env)) (a.map (groundFac aenv env)) (b.map (groundFac aenv env))
+      .condMerge (sel.map (groundArr aenv env)) (a.map (groundFac aenv env))
+        (b.map (groundFac aenv env))
   | .mergeBatch ts => .mergeBatch (ts.map (fun t => t.map (groundFac aenv env)))
   | .extract r st => .extract (groundArr aenv env r) st
   | .split st => .split st
@@ -503,9 +511,9 @@ structure QecSource where
 /-- **The parse.**
 
 `QecSource.file.decl` grounds the family counts at the first witness point, because
-`BlockFamily.count` is a `Nat` (`BlockFamily` in `FormalRV/QParamQEC/Layout.lean`).  Every check above ran against `QecSource.fams`
-at every point; the `QecFile` projection is honest only at the first.  A file with no `params` has
-literal counts, so there the projection is exact. -/
+`BlockFamily.count` is a `Nat` (`BlockFamily` in `FormalRV/QParamQEC/Layout.lean`).  Every check
+above ran against `QecSource.fams` at every point; the `QecFile` projection is honest only at the
+first.  A file with no `params` has literal counts, so there the projection is exact. -/
 def parseQecSource (src : String) : Except String QecSource :=
   let ls := layout src
   match readTop (ls.length + 1) {} ls with
@@ -517,8 +525,8 @@ def parseQecSource (src : String) : Except String QecSource :=
     if S.types.isEmpty then
       .error "no `codes:` section — a .qec file must declare its code types"
     -- A file with no `program` block is a **library**, legal exactly when it defines gadgets.
-    -- This is `FormalRV/QParamPPM/File.lean`'s rule, and it is the same rule because it is about the
-    -- same four files: `primer`, `cuccaro`, `gidney` and `modmult` have no top-level program in
+    -- This is `FormalRV/QParamPPM/File.lean`'s rule, and it is the same rule because it is about
+    -- the same four files: `primer`, `cuccaro`, `gidney` and `modmult` have no top-level program in
     -- either language — they exist to be called.  A `.qppm` library that could not compile to a
     -- `.qec` library would make the two languages disagree about what a file is.
     -- The emptiness check is kept, not dropped: a file with neither a program nor a gadget is
@@ -579,7 +587,8 @@ def parseQecSource (src : String) : Except String QecSource :=
                                 points := pts.map WPoint.vars,
                                 decl := declAt S.fams p0.env p0.aenv,
                                 qubits := S.qubits, cbits := S.cbits, anc := S.anc,
-                                prog := S.prog, claims := S.claims, types := S.types, regs := S.progRegs,
+                                prog := S.prog, claims := S.claims, types := S.types, regs :=
+                                  S.progRegs,
                                 gadgets := S.gads.map GadgetR.gad },
                       arrays := S.arrays, points := pts, fams := S.fams,
                       gadgets := S.gads.map GadgetR.gad }

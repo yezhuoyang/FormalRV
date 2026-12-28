@@ -92,7 +92,8 @@ theorem b6w0 (v : Bool) :
       rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
 theorem b6w1 (v : Bool) :
-    update (seg b 6 (bits6 x0 x1 x2 x3 x4 x5) g) (b + 1) v = seg b 6 (bits6 x0 v x2 x3 x4 x5) g := by
+    update (seg b 6 (bits6 x0 x1 x2 x3 x4 x5) g) (b + 1) v =
+    seg b 6 (bits6 x0 v x2 x3 x4 x5) g := by
   have h := seg_update_at (b := b) (k := 1) (by omega : 1 < 6) (bits6 x0 x1 x2 x3 x4 x5) v g
   rw [show b + 1 = b + 1 from rfl] at h
   rw [h]
@@ -101,7 +102,8 @@ theorem b6w1 (v : Bool) :
       rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
 theorem b6w2 (v : Bool) :
-    update (seg b 6 (bits6 x0 x1 x2 x3 x4 x5) g) (b + 2) v = seg b 6 (bits6 x0 x1 v x3 x4 x5) g := by
+    update (seg b 6 (bits6 x0 x1 x2 x3 x4 x5) g) (b + 2) v =
+    seg b 6 (bits6 x0 x1 v x3 x4 x5) g := by
   have h := seg_update_at (b := b) (k := 2) (by omega : 2 < 6) (bits6 x0 x1 x2 x3 x4 x5) v g
   rw [show b + 2 = b + 2 from rfl] at h
   rw [h]
@@ -110,7 +112,8 @@ theorem b6w2 (v : Bool) :
       rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
 theorem b6w3 (v : Bool) :
-    update (seg b 6 (bits6 x0 x1 x2 x3 x4 x5) g) (b + 3) v = seg b 6 (bits6 x0 x1 x2 v x4 x5) g := by
+    update (seg b 6 (bits6 x0 x1 x2 x3 x4 x5) g) (b + 3) v =
+    seg b 6 (bits6 x0 x1 x2 v x4 x5) g := by
   have h := seg_update_at (b := b) (k := 3) (by omega : 3 < 6) (bits6 x0 x1 x2 x3 x4 x5) v g
   rw [show b + 3 = b + 3 from rfl] at h
   rw [h]
@@ -119,7 +122,8 @@ theorem b6w3 (v : Bool) :
       rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
 theorem b6w4 (v : Bool) :
-    update (seg b 6 (bits6 x0 x1 x2 x3 x4 x5) g) (b + 4) v = seg b 6 (bits6 x0 x1 x2 x3 v x5) g := by
+    update (seg b 6 (bits6 x0 x1 x2 x3 x4 x5) g) (b + 4) v =
+    seg b 6 (bits6 x0 x1 x2 x3 v x5) g := by
   have h := seg_update_at (b := b) (k := 4) (by omega : 4 < 6) (bits6 x0 x1 x2 x3 x4 x5) v g
   rw [show b + 4 = b + 4 from rfl] at h
   rw [h]
@@ -128,7 +132,8 @@ theorem b6w4 (v : Bool) :
       rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
 theorem b6w5 (v : Bool) :
-    update (seg b 6 (bits6 x0 x1 x2 x3 x4 x5) g) (b + 5) v = seg b 6 (bits6 x0 x1 x2 x3 x4 v) g := by
+    update (seg b 6 (bits6 x0 x1 x2 x3 x4 x5) g) (b + 5) v =
+    seg b 6 (bits6 x0 x1 x2 x3 x4 v) g := by
   have h := seg_update_at (b := b) (k := 5) (by omega : 5 < 6) (bits6 x0 x1 x2 x3 x4 x5) v g
   rw [show b + 5 = b + 5 from rfl] at h
   rw [h]
@@ -195,7 +200,6 @@ theorem c6_d6 (x0 x1 x2 x3 x4 x5 : Bool) :
 
 /-! ## The two gadgets on six wires -/
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqCompress6(b)` on words**, called on the caller's wires: the six wires from `b` take
 `c6bits` of what they held. -/
 theorem compress6_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
@@ -344,7 +348,6 @@ theorem compress6_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GE
   rw [b6r5, b6r0, b6r1, b6w5]
   rfl
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqDecompress6(b)` on words**, called on the caller's wires: the six wires from `b` take
 `d6bits` of what they held. -/
 theorem decompress6_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr)
@@ -554,7 +557,6 @@ theorem pairS_offRec {P Q : Nat → Nat} {k cb tot : Nat}
       ⟨by have := hP i hi; omega, by have := hQ i hi; omega⟩),
     fun R R' h u hu ↦ pairS_agree P Q k (fun i hi ↦ ⟨h _ (hP i hi), h _ (hQ i hi)⟩) (h u hu)⟩
 
-set_option maxHeartbeats 2000000 in
 /-- **A loop of `CX` pairs between two families of wires**: for `k < m`, `CX (P k) (Q k)` then
 `CX (Q k) (P k)`. -/
 theorem pairLoop_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (v : String)
@@ -601,7 +603,7 @@ theorem pairLoop_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (v : String)
   rw [r1q, r1p, hW1,
     show xor (g (P k)) (xor (g (Q k)) (g (P k))) = g (Q k) by
       cases g (P k) <;> cases g (Q k) <;> rfl]
-  all_goals rfl
+  rfl
 
 /-- The register wire that keeps flag `i` of group `j`: the top wires of `w` and of `u` in
 turn, going down. -/

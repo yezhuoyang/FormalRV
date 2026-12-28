@@ -4,12 +4,13 @@ import FormalRV.QParamPPM.T.TInjectionAlgebra
 /-!
 # External classical records of the two-measurement injection prefix
 
-This module models the external classical records of the two-measurement injection prefix: `runPrefix` runs
-the prefix on record slots (`Slot`) and `branch` gives each outcome pair. `prefix_expansion` and
-`corrected_expansion` expand the prefix, without and with the guarded correction, into its four branches;
-`write_other` and `branch_records` show that the first outcome survives the second write exactly when the
-record slots differ. The quantum branches are the source instrument branches (`branch_quantum`,
-`corrected_branch_quantum`); no quantum encoding of classical records is assumed.
+This module models the external classical records of the two-measurement injection prefix:
+`runPrefix` runs the prefix on record slots (`Slot`) and `branch` gives each outcome pair.
+`prefix_expansion` and `corrected_expansion` expand the prefix, without and with the guarded
+correction, into its four branches; `write_other` and `branch_records` show that the first outcome
+survives the second write exactly when the record slots differ. The quantum branches are the source
+instrument branches (`branch_quantum`, `corrected_branch_quantum`); no quantum encoding of classical
+records is assumed.
 -/
 
 namespace FormalRV.Compile.ExternalInjectionBranches
@@ -89,8 +90,8 @@ theorem corrected_branch_quantum {n : Type*} [Fintype n]
   rw [guard, (branch_records A B C first second h _ a b).1]
   cases a <;>
     simp only [Bool.false_eq_true, ite_false, ite_true, gate, Matrix.one_mul] <;>
-    rw [branch_quantum A B C hA hB first second initial _ b W ρ] <;>
-    simp [EncodingIsometry.encodeDensity, Matrix.conjTranspose_mul, Matrix.mul_assoc]
+    rw [branch_quantum A B C hA hB first second initial _ b W ρ]
+  simp [EncodingIsometry.encodeDensity, Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
 theorem t_branch_quantum {D : Nat} {n : Type} [Fintype n]
     (A B C : Density (Fin D)) (W : Matrix (Fin D) n ℂ) (θ : ℝ)

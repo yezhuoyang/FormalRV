@@ -8,16 +8,14 @@ This module reads the `abOnePrime` row's value clauses as numbers at the row's f
 reduction's window bound, the third loop's power law, and the next prime's dlog bound (`op_val`). It
 follows Gidney2025's `OnePrimeReq3`, whose fuel `opFuel` and prime value `pAt_at` it uses.
 
-The three clauses are the text of `gOnePrime`'s, so the facts are Gidney2025's `OPVal TB v`: the reduced
-word modulo `2^cl` is below `2^(W3a*w3)`, the generator raised to that word modulo `2^(W3a*w3)` is the
-generator raised to the unreduced word, modulo the prime, and the next dlog word is below
-`(p - 1)·2^(D-cl)`. `pyl3_low` restates the power law without its outer reduction, which the window
-bound makes the identity; no bound between `W3a*w3` and `cl` enters.
+The three clauses are the text of `gOnePrime`'s, so the facts are Gidney2025's `OPVal TB v`: the
+reduced word modulo `2^cl` is below `2^(W3a*w3)`, the generator raised to that word modulo
+`2^(W3a*w3)` is the generator raised to the unreduced word, modulo the prime, and the next dlog word
+is below `(p - 1)·2^(D-cl)`. `pyl3_low` restates the power law without its outer reduction, which
+the window bound makes the identity; no bound between `W3a*w3` and `cl` enters.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
@@ -48,13 +46,15 @@ theorem op_val (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat)
       2 * (v "D" - v "cl") + 2 * v "W3a" + v "W3b" + 2 * v "i" + v "W1" + v "w1" + 40 ≤ FL := by
     rw [hFL]; unfold opFuel; omega
   have hp2 : 2 ≤ TB.pr (v "i") :=
-    le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (pAt_at c TB v hv FL (by omega) c (hv "i") hT) h1
+    le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (pAt_at c TB v hv FL (by omega) c (hv "i") hT)
+      h1
   have hbd (c' : Ctx) (hc : ∀ s, s ≠ "x0" → s ≠ "y" → c'.lookupVar s = (v s : ℂ))
       (hcT : TB.At c') (fl : Nat) (hfl : 2 ≤ fl) :
       SExpr.evalF gDefs fl c' ((((SExpr.app "pAt" [.var "i"]).sub (.lit 1)).mul
         ((SExpr.lit 2).pow ((SExpr.var "D").sub (.var "cl"))))) =
         (((TB.pr (v "i") - 1) * 2 ^ (v "D" - v "cl") : Nat) : ℂ) :=
-    evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (pAt_at c TB v hv fl hfl c' (hc "i" (by decide)
+    evalF_mul_nat _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (pAt_at c TB v hv fl hfl c' (hc "i" (by decide)
       (by decide)) hcT) (evalF_lit_any _ _ _ _) (by omega))
       (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (valN_sub _ _ _ _ _ _ _
         (valN_var _ _ _ _ _ (hc "D" (by decide) (by decide)))

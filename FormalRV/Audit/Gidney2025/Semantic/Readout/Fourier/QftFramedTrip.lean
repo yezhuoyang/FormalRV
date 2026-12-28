@@ -3,17 +3,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftFramedFamily
 /-!
 # Stages, kickbacks and adders of the framed `gQftMeasure` readout
 
-This module treats the framed `gQftMeasure` readout as branch-invariant stages. The stage calls are read
-through their rows (`StageRows`, from the framed `gQftStage` row), the adder calls through theirs
-(`AdderRows`, from the placed `gidneyAddNoCarry` row); the kickback cells are the unit's own body. A stage
-moves the canonical family of `u` stages to that of `u + 1` (`stage_step`, with `hcomb_core`); within a trip
-the kickback moves labels by `kickAct` (`kick_step`) and the adder by `addAct`, its records joining the
-forgotten wires (`adder_step`), and the trip moves the family to the pre-stage family (with `reindex_core`).
+This module treats the framed `gQftMeasure` readout as branch-invariant stages. The stage calls are
+read through their rows (`StageRows`, from the framed `gQftStage` row), the adder calls through
+theirs (`AdderRows`, from the placed `gidneyAddNoCarry` row); the kickback cells are the unit's own
+body. A stage moves the canonical family of `u` stages to that of `u + 1` (`stage_step`, with
+`hcomb_core`); within a trip the kickback moves labels by `kickAct` (`kick_step`) and the adder by
+`addAct`, its records joining the forgotten wires (`adder_step`), and the trip moves the family to
+the pre-stage family (with `reindex_core`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.QftMeasureFramed
@@ -31,7 +30,8 @@ open HoareAddNoCarryCoherent (cnot_pair)
 open HoareAddNoCarryLabels (addAct)
 open HoareAddNoCarryChain (recsD mem_recsD)
 open HoareLoop3Coherent (BrInv keyL keyBranch keyL_congr stage_plain stage_branch)
-open HoareLoop1Coherent (trunc trunc_lt trunc_of_high outerOf_trunc keep_of_framesIn pi_of_framesIn stage_keyed agree_of_key AdderAdm FramesIn)
+open HoareLoop1Coherent (trunc trunc_lt trunc_of_high outerOf_trunc keep_of_framesIn pi_of_framesIn
+  stage_keyed agree_of_key AdderAdm FramesIn)
 open FormalRV.Examples.MeasAdder.Spec (cxA)
 
 /-! ### The readout slots -/
@@ -147,11 +147,11 @@ theorem stage_step (u : Nat) (hu : u < Q.w) (B : List Nat)
       beta_reduce at hf ⊢
       rw [← hag _ (by omega) hmb]; exact hf)
     (fun m hm i hi ↦ by
-      beta_reduce
       unfold clab
       rw [labZ_named _ _ _ _ _ _ _ (by right; right; unfold Qr; dsimp only; omega)]
       unfold lab Qr; dsimp only
-      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)])
+      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+        ite_eq_right (by omega)])
     C (sφ (dataW Q u)) (sπ (dataW Q u) (Q.cb + u))
     (fun k f _ w hw ↦ by
       unfold sπ
@@ -162,7 +162,7 @@ theorem stage_step (u : Nat) (hu : u < Q.w) (B : List Nat)
       unfold sπ
       rw [update_neq _ _ _ _ (by omega), update_neq _ _ _ _ (by unfold dataW; omega)])
     (fun k hk f _ ↦ by
-      have hk' : k < 2 := by simpa using! hk
+      have hk' : k < 2 := by simpa using hk
       unfold keyL
       rw [List.length_singleton, bitWord_one]
       simp only [List.getD_cons_zero]
@@ -183,7 +183,7 @@ theorem stage_step (u : Nat) (hu : u < Q.w) (B : List Nat)
       rw [hag (dataW Q u) (by unfold dataW; omega) hq])
     (fun f g hf hg ↦ R.cl f g hf hg)
     (fun k hk f g hf hg ↦ by
-      rw [R.br k (by simpa using! hk) f g hf hg])
+      rw [R.br k (by simpa using hk) f g hf hg])
   rw [← Wr_succ] at S
   simp only [Wr_length] at S
   refine brInv_family S (fun M hM ↦ ?_) (fun M hM i _ ↦ ?_)
@@ -287,7 +287,8 @@ theorem kick_step (u : Nat) (hu : u < Q.w) (B : List Nat)
         rw [keyL_congr _ _ f (fun q hq ↦ trunc_lt f (hW q hq)),
           keyL_congr _ _ g (fun q hq ↦ trunc_lt g (hW q hq)), hf, hg])]
       simp only [mul_one, star_one, one_smul])
-  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr h hW (fun m _ x _ ↦ mul_one _) (fun m _ x _ q _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr h hW (fun m _ x _ ↦ mul_one _)
+    (fun m _ x _ q _ ↦ rfl)
 
 /-! ### The adder -/
 
@@ -346,7 +347,8 @@ theorem adder_step (u : Nat) (hu : 1 ≤ u) (huw : u < Q.w)
     (fun f g hf hg ↦ by
       rw [forgetRest_append, forgetRest_append, R.rows f g hf hg]
       simp only [mul_one, star_one, one_smul])
-  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr h hW (fun m _ x _ ↦ mul_one _) (fun m _ x _ q _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr h hW (fun m _ x _ ↦ mul_one _)
+    (fun m _ x _ q _ ↦ rfl)
 
 /-! ### The trip -/
 

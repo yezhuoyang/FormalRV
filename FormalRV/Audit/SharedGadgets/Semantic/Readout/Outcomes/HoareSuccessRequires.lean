@@ -8,16 +8,14 @@ import FormalRV.Shor.EkeraHastad.ArithmeticBudget
 /-!
 # GE2021 top requirement: decoding the factoring and period clauses: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareSuccessRequires` that read
-no program: `factorName`, `factorN`, `primeClause`, `periodClause`, `period_guard_of_clause`. CainXu2026,
-GidneyEkera2021, Jacinto2026 and Zhou2025 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareSuccessRequires` keeps the rows that read
-`GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareSuccessRequires`
+that read no program: `factorName`, `factorN`, `primeClause`, `periodClause`,
+`period_guard_of_clause`. CainXu2026, GidneyEkera2021, Jacinto2026 and Zhou2025 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareSuccessRequires` keeps the rows that
+read `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareSuccessRequires
 
@@ -62,9 +60,9 @@ theorem period_guard_of_clause (de : DefEnv) (fuel : Nat) (c : Ctx)
   have tv : SExpr.evalF de fuel ct (.var "t") = (t : ℂ) := by
     simp [evalF_var_any, ct, Ctx.withVar, Ctx.lookupVar]
   have gv : SExpr.evalF de fuel ct (.var "g") = (g : ℂ) :=
-    valN_var _ _ _ _ _ (by simpa [ct, Ctx.withVar, Ctx.lookupVar] using! hg)
+    valN_var _ _ _ _ _ (by simpa [ct, Ctx.withVar, Ctx.lookupVar] using hg)
   have nv : SExpr.evalF de fuel ct (.var "N") = (N : ℂ) :=
-    valN_var _ _ _ _ _ (by simpa [ct, Ctx.withVar, Ctx.lookupVar] using! hn)
+    valN_var _ _ _ _ _ (by simpa [ct, Ctx.withVar, Ctx.lookupVar] using hn)
   rcases h with h | h
   · exact Or.inl (eq_of_holds _ _ _ _ _ _ _ tv (evalF_lit_any _ _ _ _) h)
   · exact Or.inr (ne_of_holds _ _ _ _ _ _ _

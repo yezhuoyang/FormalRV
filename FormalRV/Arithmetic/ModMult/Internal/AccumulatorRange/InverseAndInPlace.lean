@@ -18,8 +18,9 @@ accumulator and multiplier, multiply by `(N - ainv) % N`) sends `modmult_input_F
 `modmult_input_F bits ((a * x) % N) 0`, and `modmult_inplace_candidate_state_eq_qstart` is the same
 statement for the `q_start`-parametric wrapper. The `q_start` clean bundle
 `modmult_inplace_candidate_clean_qstart` (with `modmult_inplace_candidate_target_decode_qstart` and
-`modmult_inplace_candidate_mult_bit_qstart`) reads off a zero target and read register, `false` at every
-position below `q_start` and at the top carry, and the multiplier register decoding to `(a * x) % N`.
+`modmult_inplace_candidate_mult_bit_qstart`) reads off a zero target and read register, `false` at
+every position below `q_start` and at the top carry, and the multiplier register decoding to
+`(a * x) % N`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -206,7 +207,8 @@ would consist of:
 - `sqir_modmult_MCP_gate_satisfies_MultiplyCircuitProperty_qstart`. -/
 
 /-- q_start port of `modmult_inplace_candidate_target_decode`
-(`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/CleanBundleAndAdapter.lean`): after the in-place wrapper, the decoded target value is `0`. -/
+(`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/CleanBundleAndAdapter.lean`): after the
+in-place wrapper, the decoded target value is `0`. -/
 theorem modmult_inplace_candidate_target_decode_qstart
     (bits q_start N a ainv x flagPos dim : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -226,8 +228,9 @@ theorem modmult_inplace_candidate_target_decode_qstart
   exact mult_input_target_decode_qstart bits q_start ((a * x) % N) 0
           (Nat.two_pow_pos bits)
 
-/-- q_start port of `modmult_inplace_candidate_mult_bit` (`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/CleanBundleAndAdapter.lean`):
-the multiplier register decodes bit-by-bit to `((a*x) % N).testBit k`. -/
+/-- q_start port of `modmult_inplace_candidate_mult_bit`
+(`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/CleanBundleAndAdapter.lean`): the multiplier
+register decodes bit-by-bit to `((a*x) % N).testBit k`. -/
 theorem modmult_inplace_candidate_mult_bit_qstart
     (bits q_start N a ainv x k flagPos dim : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -246,7 +249,8 @@ theorem modmult_inplace_candidate_mult_bit_qstart
         h_flag_lt_qstart h_workspace h_dim_covers_mult]
   exact mult_input_control_bit_qstart bits q_start ((a * x) % N) 0 k hk
 
-/-- q_start port of `modmult_inplace_candidate_clean` (`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/CleanBundleAndAdapter.lean`).
+/-- q_start port of `modmult_inplace_candidate_clean`
+(`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/CleanBundleAndAdapter.lean`).
 
 The clean bundle restating the in-place state-eq pointwise:
 * `cuccaro_target_val = 0`;

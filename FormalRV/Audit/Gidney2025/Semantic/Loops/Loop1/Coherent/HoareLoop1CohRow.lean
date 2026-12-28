@@ -4,18 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Cont
 /-!
 # Coherent `gLoop1` row at the lowered parent
 
-This module proves the coherent `gLoop1` row at the lowered parent from its callees' parsed rows alone
-(`l1_blockAt`, `l1_block`, `l1_row`). The `assumes` family is the retained family of window-`0` labels;
-every window carries the retained family of its labels to the next one (`window_step`, chained by
-`trips` over the first windows `upTo`), its records forgotten; after `W1` windows the family is the
-`ensures`, whose unnamed wires are exactly those records. The rail value is the source's `pyLoop1`
-through the parsed table law (`HoareLoop1Contract.dl_eq_accumulator`).
+This module proves the coherent `gLoop1` row at the lowered parent from its callees' parsed rows
+alone (`l1_blockAt`, `l1_block`, `l1_row`). The `assumes` family is the retained family of
+window-`0` labels; every window carries the retained family of its labels to the next one
+(`window_step`, chained by `trips` over the first windows `upTo`), its records forgotten; after `W1`
+windows the family is the `ensures`, whose unnamed wires are exactly those records. The rail value
+is the source's `pyLoop1` through the parsed table law (`HoareLoop1Contract.dl_eq_accumulator`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 
@@ -139,7 +136,7 @@ theorem l1_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
   rw [binders_shape]
   intro i _ α hr
   exact l1_blockAt F _ (withI v i) aenv (withI_values c v hv i α)
-    (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n) hr T hT
+    (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n) hr T hT
 
 theorem l1_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))

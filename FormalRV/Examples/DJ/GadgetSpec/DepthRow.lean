@@ -175,9 +175,10 @@ theorem opSupports_recBand (env : VarEnv) :
       -- At `n = 2, rec = 5`: `[(false,[0,7]),(false,[0,7]),(false,[1,8]),(false,[1,8])]`.
       --
       -- `Layering.opSupports` still adds `off` to the record index while `Circ.toBaseCom` no
-      -- longer does.  Invisible here (DJ lowers at `off = 0`) and everywhere in the suite (measured:
-      -- no measurement sits under an `embed`), but it is a real divergence between the depth walk
-      -- and the semantics, and it should be closed when a placed measurement first appears.
+      -- longer does.  Invisible here (DJ lowers at `off = 0`) and everywhere in the suite
+      -- (measured: no measurement sits under an `embed`), but it is a real divergence between the
+      -- depth walk and the semantics, and it should be closed when a placed measurement first
+      -- appears.
       = some (concatMap
           (fun k => [(false, [k, djRecBase env + k]), (false, [k, djRecBase env + k])])
           (djN env)) := by
@@ -295,7 +296,7 @@ theorem circDepth_djPeval (env : VarEnv) :
 
 /-- The bundle, taking the depth equation rather than the whole `R_depth` field — the form a lane
     closing §12.8 will actually produce. -/
-def djObligations_of_depth_eq
+theorem djObligations_of_depth_eq
     (h : ∀ env : VarEnv, 0 < djN env → djN env < djRec env →
       circDepth env [] (Circ.pevalAt djGenv [] dj_rknown dj_rfuel djProg)
         = (if popCountBelow (djN env) (djA env) = 0 then 4
@@ -316,9 +317,10 @@ work — the `popCountBelow`-indexed oracle invariant, and the maximum over set 
     is the one that pins the peak of the schedule: a nonzero population below `n` has a last set
     bit, and the count strictly below it is `p − 1`.
   * `sched_oracleBand` — `B4`.  Every oracle `CNOT` touches the shared target, so they serialise:
-    the `j`-th runs at `ready c + j`, and set-bit wire `k` is left at `ready c + popCountBelow k a + 1`.
-    Its `hdom` hypothesis (the target is never earlier than any input wire) is what collapses the
-    `max`; in DJ it holds because the target has had `X` and `H` while the inputs have had one `H`.
+    the `j`-th runs at `ready c + j`, and set-bit wire `k` is left at
+    `ready c + popCountBelow k a + 1`. Its `hdom` hypothesis (the target is never earlier than any
+    input wire) is what collapses the `max`; in DJ it holds because the target has had `X` and `H`
+    while the inputs have had one `H`.
 
 The record band `B6` (two operations per wire, each on the pair `{k, rec + k}` —
 `Circ.mzInto`'s measurement writes the record slot itself, so the cell contains no `CX` copy) is
@@ -334,7 +336,8 @@ def maxUpTo (f : Nat → Nat) : Nat → Nat → Nat
   | k + 1, d => max (maxUpTo f k d) (f k)
 
 /-- **Probe — a band of `n` single-wire operations on pairwise-disjoint wires.**
-    Every wire advances by one; the depth is the running max.  This is `B1` and `B5` of `djWires`. -/
+    Every wire advances by one; the depth is the running max.  This is `B1` and `B5` of
+    `djWires`. -/
 theorem sched_singleWireBand (st : Sched) : ∀ n : Nat,
     schedAll st (concatMap (fun k => [[k]]) n)
       = ⟨fun q => if q < n then 1 + st.ready q else st.ready q,
@@ -743,7 +746,7 @@ theorem dj_depth_eq (env : VarEnv) (hn : 0 < djN env) (hnr : djN env < djRec env
     refine sched_ext _ _ ?_ ?_
     · funext q
       by_cases hq : q = n <;> simp [schedAll, stepAll, hq]
-    · simp [schedAll, stepAll, Nat.lt_irrefl]
+    · simp [schedAll, stepAll]
   rw [hS3]
   -- B4: the oracle.  from here on the states are normalised pointwise, never restated whole
   set r3 : Nat → Nat := fun q => if q = n then 2 else if q < n then 1 else 0 with hr3
@@ -782,7 +785,7 @@ theorem dj_depth_eq (env : VarEnv) (hn : 0 < djN env) (hnr : djN env < djRec env
         = (if a.testBit k then 3 + popCountBelow k a else 1) := by
     intro k hk
     rw [ite_eq_right (by omega), ite_eq_left hk, h3k k hk]
-    by_cases hb : a.testBit k <;> simp [hb] <;> omega
+    by_cases hb : a.testBit k <;> simp [hb]; omega
   show maxUpTo (fun k => (if k < n then 1 + _ else _) + 2) n
         (maxUpTo (fun k => 1 + _) n (if popCountBelow n a = 0 then (⟨r3, 2⟩ : Sched).depth
           else max (⟨r3, 2⟩ : Sched).depth ((⟨r3, 2⟩ : Sched).ready n + popCountBelow n a))) = _
@@ -792,7 +795,7 @@ theorem dj_depth_eq (env : VarEnv) (hn : 0 < djN env) (hnr : djN env < djRec env
   · have hnb : ∀ k, k < n → a.testBit k = false := by
       intro k hk
       by_contra hb
-      have := popCountBelow_lt_of_testBit a n k hk (by simpa using! hb)
+      have := popCountBelow_lt_of_testBit a n k hk (by simpa using hb)
       omega
     rw [maxUpTo_eq_max _ _ 4 n
         (fun k hk => by simp only []; rw [ite_eq_left hk, hR4 k hk, hnb k hk]; simp)
@@ -835,7 +838,7 @@ theorem dj_R_depth_holds : dj_R_depth :=
     exact dj_depth_eq env hn hnr)
 
 /-- **All nine obligations, discharged.**  No hypothesis remains. -/
-def djObligations_proved : DJObligations := djObligations_of_R_depth dj_R_depth_holds
+theorem djObligations_proved : DJObligations := djObligations_of_R_depth dj_R_depth_holds
 
 /-- **The Deutsch–Jozsa specification** as an inhabited `GadgetSpec` —
     W/S/A/R/N, every line a field, every field a theorem. -/

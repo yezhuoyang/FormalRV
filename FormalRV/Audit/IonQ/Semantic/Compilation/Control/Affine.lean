@@ -17,11 +17,8 @@ The point addition `iqAffineAdd` reads an exponent window wire `q` as a control.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
-set_option linter.unnecessarySeqFocus false
 
 namespace FormalRV.Audit.IonQ.Compilation.Control
 
@@ -38,12 +35,9 @@ include hqQ in
 theorem down_addMask (e : VarEnv) (o : Nat) (h : (K Q D "iqAddMask").pre e o)
     (h1 : 3 * val e "nb" + 9 + 2 * val e "gM" ≤ q) :
     (K q D "iqAddMask").pre e o := by
-  simp only [K, preXor, preCx, preCswap, preTape, preClear, preTopEq, preLadder, preQrom,
-    prePhase, Disj, Off, Rec, Add3, Add3C, preWrapAdd, preModAdd, preModCompl, preRelLadder,
-    preModNeg, SqChain, preSqStep, preSquare, preLocalAdd, preComplC, preLocalSub, preWrapSub,
-    preAddBDigit, preAddB, preAddCDigit, preHsDigit, preHs, preGDigit, preG, preAddCMinus,
-    preFam, preGcdStep, GcdChain, preGcdGroup, preGcdRecord, preHalve, preZeroP, preGcdDivAdd,
-    preGcdRStep, preGcdReplay, preAddMask, preAffine, lenSqLow, lenSqHigh, lenSqCross, lenAffine,
+  simp only [K,
+    Rec,
+    preAddMask,
     lay_iff] at h ⊢
   casesm* _ ∧ _
   repeat' apply And.intro
@@ -53,12 +47,9 @@ include hqQ in
 theorem down_gcdDiv (e : VarEnv) (o : Nat) (h : (K Q D "iqGcdDiv").pre e o)
     (h1 : val e "aB" + val e "n" ≤ q) :
     (K q D "iqGcdDiv").pre e o := by
-  simp only [K, preXor, preCx, preCswap, preTape, preClear, preTopEq, preLadder, preQrom,
-    prePhase, Disj, Off, Rec, Add3, Add3C, preWrapAdd, preModAdd, preModCompl, preRelLadder,
-    preModNeg, SqChain, preSqStep, preSquare, preLocalAdd, preComplC, preLocalSub, preWrapSub,
-    preAddBDigit, preAddB, preAddCDigit, preHsDigit, preHs, preGDigit, preG, preAddCMinus,
-    preFam, preGcdStep, GcdChain, preGcdGroup, preGcdRecord, preHalve, preZeroP, preGcdDivAdd,
-    preGcdRStep, preGcdReplay, preAddMask, preAffine, lenSqLow, lenSqHigh, lenSqCross, lenAffine,
+  simp only [K,
+    Rec,
+    preGcdReplay,
     lay_iff] at h ⊢
   casesm* _ ∧ _
   repeat' apply And.intro
@@ -68,12 +59,9 @@ include hqQ in
 theorem down_gcdMul (e : VarEnv) (o : Nat) (h : (K Q D "iqGcdMul").pre e o)
     (h1 : val e "aB" + val e "n" ≤ q) :
     (K q D "iqGcdMul").pre e o := by
-  simp only [K, preXor, preCx, preCswap, preTape, preClear, preTopEq, preLadder, preQrom,
-    prePhase, Disj, Off, Rec, Add3, Add3C, preWrapAdd, preModAdd, preModCompl, preRelLadder,
-    preModNeg, SqChain, preSqStep, preSquare, preLocalAdd, preComplC, preLocalSub, preWrapSub,
-    preAddBDigit, preAddB, preAddCDigit, preHsDigit, preHs, preGDigit, preG, preAddCMinus,
-    preFam, preGcdStep, GcdChain, preGcdGroup, preGcdRecord, preHalve, preZeroP, preGcdDivAdd,
-    preGcdRStep, preGcdReplay, preAddMask, preAffine, lenSqLow, lenSqHigh, lenSqCross, lenAffine,
+  simp only [K,
+    Rec,
+    preGcdReplay,
     lay_iff] at h ⊢
   casesm* _ ∧ _
   repeat' apply And.intro
@@ -83,12 +71,9 @@ include hqQ in
 theorem down_gcdRecord (e : VarEnv) (o : Nat) (h : (K Q D "iqGcdRecord").pre e o)
     (h1 : val e "cB" + (val e "n" + 2) ≤ q) :
     (K q D "iqGcdRecord").pre e o := by
-  simp only [K, preXor, preCx, preCswap, preTape, preClear, preTopEq, preLadder, preQrom,
-    prePhase, Disj, Off, Rec, Add3, Add3C, preWrapAdd, preModAdd, preModCompl, preRelLadder,
-    preModNeg, SqChain, preSqStep, preSquare, preLocalAdd, preComplC, preLocalSub, preWrapSub,
-    preAddBDigit, preAddB, preAddCDigit, preHsDigit, preHs, preGDigit, preG, preAddCMinus,
-    preFam, preGcdStep, GcdChain, preGcdGroup, preGcdRecord, preHalve, preZeroP, preGcdDivAdd,
-    preGcdRStep, preGcdReplay, preAddMask, preAffine, lenSqLow, lenSqHigh, lenSqCross, lenAffine,
+  simp only [K,
+    Rec,
+    GcdChain, preGcdRecord,
     lay_iff] at h ⊢
   casesm* _ ∧ _
   repeat' apply And.intro
@@ -98,12 +83,9 @@ include hqQ in
 theorem down_gcdUnrecord (e : VarEnv) (o : Nat) (h : (K Q D "iqGcdUnrecord").pre e o)
     (h1 : val e "cB" + (val e "n" + 2) ≤ q) :
     (K q D "iqGcdUnrecord").pre e o := by
-  simp only [K, preXor, preCx, preCswap, preTape, preClear, preTopEq, preLadder, preQrom,
-    prePhase, Disj, Off, Rec, Add3, Add3C, preWrapAdd, preModAdd, preModCompl, preRelLadder,
-    preModNeg, SqChain, preSqStep, preSquare, preLocalAdd, preComplC, preLocalSub, preWrapSub,
-    preAddBDigit, preAddB, preAddCDigit, preHsDigit, preHs, preGDigit, preG, preAddCMinus,
-    preFam, preGcdStep, GcdChain, preGcdGroup, preGcdRecord, preHalve, preZeroP, preGcdDivAdd,
-    preGcdRStep, preGcdReplay, preAddMask, preAffine, lenSqLow, lenSqHigh, lenSqCross, lenAffine,
+  simp only [K,
+    Rec,
+    GcdChain, preGcdRecord,
     lay_iff] at h ⊢
   casesm* _ ∧ _
   repeat' apply And.intro
@@ -114,12 +96,8 @@ theorem down_modAddAt (e : VarEnv) (o : Nat) (h : (K Q D "iqModAddAt").pre e o)
     (h1 : val e "aB" + val e "n" ≤ q) (h2 : val e "bB" + val e "n" ≤ q)
     (h3 : val e "cB" + val e "n" ≤ q) :
     (K q D "iqModAddAt").pre e o := by
-  simp only [K, preXor, preCx, preCswap, preTape, preClear, preTopEq, preLadder, preQrom,
-    prePhase, Disj, Off, Rec, Add3, Add3C, preWrapAdd, preModAdd, preModCompl, preRelLadder,
-    preModNeg, SqChain, preSqStep, preSquare, preLocalAdd, preComplC, preLocalSub, preWrapSub,
-    preAddBDigit, preAddB, preAddCDigit, preHsDigit, preHs, preGDigit, preG, preAddCMinus,
-    preFam, preGcdStep, GcdChain, preGcdGroup, preGcdRecord, preHalve, preZeroP, preGcdDivAdd,
-    preGcdRStep, preGcdReplay, preAddMask, preAffine, lenSqLow, lenSqHigh, lenSqCross, lenAffine,
+  simp only [K,
+    Disj, Rec, Add3C, preModAdd,
     lay_iff] at h ⊢
   casesm* _ ∧ _
   repeat' apply And.intro
@@ -129,12 +107,9 @@ include hqQ in
 theorem down_modNegAt (e : VarEnv) (o : Nat) (h : (K Q D "iqModNegAt").pre e o)
     (h1 : val e "bB" + val e "n" ≤ q) (h2 : val e "cB" + val e "n" ≤ q) :
     (K q D "iqModNegAt").pre e o := by
-  simp only [K, preXor, preCx, preCswap, preTape, preClear, preTopEq, preLadder, preQrom,
-    prePhase, Disj, Off, Rec, Add3, Add3C, preWrapAdd, preModAdd, preModCompl, preRelLadder,
-    preModNeg, SqChain, preSqStep, preSquare, preLocalAdd, preComplC, preLocalSub, preWrapSub,
-    preAddBDigit, preAddB, preAddCDigit, preHsDigit, preHs, preGDigit, preG, preAddCMinus,
-    preFam, preGcdStep, GcdChain, preGcdGroup, preGcdRecord, preHalve, preZeroP, preGcdDivAdd,
-    preGcdRStep, preGcdReplay, preAddMask, preAffine, lenSqLow, lenSqHigh, lenSqCross, lenAffine,
+  simp only [K,
+    Disj, Rec,
+    preModNeg,
     lay_iff] at h ⊢
   casesm* _ ∧ _
   repeat' apply And.intro
@@ -145,12 +120,8 @@ theorem down_modSubAt (e : VarEnv) (o : Nat) (h : (K Q D "iqModSubAt").pre e o)
     (h1 : val e "aB" + val e "n" ≤ q) (h2 : val e "bB" + val e "n" ≤ q)
     (h3 : val e "cB" + val e "n" ≤ q) :
     (K q D "iqModSubAt").pre e o := by
-  simp only [K, preXor, preCx, preCswap, preTape, preClear, preTopEq, preLadder, preQrom,
-    prePhase, Disj, Off, Rec, Add3, Add3C, preWrapAdd, preModAdd, preModCompl, preRelLadder,
-    preModNeg, SqChain, preSqStep, preSquare, preLocalAdd, preComplC, preLocalSub, preWrapSub,
-    preAddBDigit, preAddB, preAddCDigit, preHsDigit, preHs, preGDigit, preG, preAddCMinus,
-    preFam, preGcdStep, GcdChain, preGcdGroup, preGcdRecord, preHalve, preZeroP, preGcdDivAdd,
-    preGcdRStep, preGcdReplay, preAddMask, preAffine, lenSqLow, lenSqHigh, lenSqCross, lenAffine,
+  simp only [K,
+    Disj, Rec, Add3C, preModAdd,
     lay_iff] at h ⊢
   casesm* _ ∧ _
   repeat' apply And.intro
@@ -160,12 +131,10 @@ include hqQ in
 theorem down_squareSub (e : VarEnv) (o : Nat) (h : (K Q D "iqSquareSub").pre e o)
     (h1 : val e "hB" + val e "hw" ≤ q) :
     (K q D "iqSquareSub").pre e o := by
-  simp only [K, preXor, preCx, preCswap, preTape, preClear, preTopEq, preLadder, preQrom,
-    prePhase, Disj, Off, Rec, Add3, Add3C, preWrapAdd, preModAdd, preModCompl, preRelLadder,
-    preModNeg, SqChain, preSqStep, preSquare, preLocalAdd, preComplC, preLocalSub, preWrapSub,
-    preAddBDigit, preAddB, preAddCDigit, preHsDigit, preHs, preGDigit, preG, preAddCMinus,
-    preFam, preGcdStep, GcdChain, preGcdGroup, preGcdRecord, preHalve, preZeroP, preGcdDivAdd,
-    preGcdRStep, preGcdReplay, preAddMask, preAffine, lenSqLow, lenSqHigh, lenSqCross, lenAffine,
+  simp only [K,
+    Rec,
+    preFam,
+    lenSqLow, lenSqHigh, lenSqCross,
     lay_iff] at h ⊢
   casesm* _ ∧ _
   repeat' apply And.intro
@@ -175,13 +144,7 @@ include hqQ in
 theorem down_xClear (e : VarEnv) (o : Nat) (h : (K Q D "iqXClear").pre e o)
     (h1 : val e "base" + val e "n" ≤ q) :
     (K q D "iqXClear").pre e o := by
-  simp only [K, preXor, preCx, preCswap, preTape, preClear, preTopEq, preLadder, preQrom,
-    prePhase, Disj, Off, Rec, Add3, Add3C, preWrapAdd, preModAdd, preModCompl, preRelLadder,
-    preModNeg, SqChain, preSqStep, preSquare, preLocalAdd, preComplC, preLocalSub, preWrapSub,
-    preAddBDigit, preAddB, preAddCDigit, preHsDigit, preHs, preGDigit, preG, preAddCMinus,
-    preFam, preGcdStep, GcdChain, preGcdGroup, preGcdRecord, preHalve, preZeroP, preGcdDivAdd,
-    preGcdRStep, preGcdReplay, preAddMask, preAffine, lenSqLow, lenSqHigh, lenSqCross, lenAffine,
-    lay_iff] at h ⊢
+  simp only [K, preClear] at h ⊢
   casesm* _ ∧ _
   repeat' apply And.intro
   all_goals (first | assumption | omega)
@@ -205,7 +168,6 @@ scoped macro "upgD " t:term : tactic => `(tactic| (
 variable (ae : ArrEnv) (hlt : q < Q)
 
 include hlt in
-set_option maxHeartbeats 16000000 in
 /-- **The point addition reads an exponent window wire as a control**: under its control
 contract its body meets the judgment for `q` and is even on `q`. -/
 theorem ctl_affineAdd : ∀ d, GadgetEnv.find iqInlinedLit "iqAffineAdd" = some d → ∀ R,
@@ -214,8 +176,8 @@ theorem ctl_affineAdd : ∀ d, GadgetEnv.find iqInlinedLit "iqAffineAdd" = some 
         parL q ae env off R = false := by
   ctl_special
   obtain ⟨hlo, hhi⟩ := hX
-  simp [CtlL, CtlI, parL, parI, runCtl, runPar, leafCtl, srcL, srcI, nexpr_eval, GPred.eval]
-  try simp only [hu]
+  simp [CtlL, CtlI, parL, parI, runCtl, runPar, leafCtl, srcL, srcI, nexpr_eval]
+  simp only [hu]
   repeat' (first | apply And.intro | intro)
   all_goals (first
     | (upgX; omega)

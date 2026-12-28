@@ -4,10 +4,10 @@ import FormalRV.QParamSpec.Basis.Probability.UniformSupport
 /-!
 # Normalization of the explicit two-coset family
 
-This module proves that the explicit two-coset family has exactly the uniform coefficients and unit norm
-the arithmetic budget uses (`two_coset_amplitude_weight`), and that its basis labels `twoCosetBasis`
-are distinct (`two_coset_index_injective`). Source seeds are kept in the intermediate target residues,
-and no circuit-output distribution is a premise.
+This module proves that the explicit two-coset family has exactly the uniform coefficients and unit
+norm the arithmetic budget uses (`two_coset_amplitude_weight`), and that its basis labels
+`twoCosetBasis` are distinct (`two_coset_index_injective`). Source seeds are kept in the
+intermediate target residues, and no circuit-output distribution is a premise.
 -/
 
 set_option autoImplicit false
@@ -57,7 +57,8 @@ include hsep hSE hTE hfit hcap hsource htarget
 /-- The concrete two-coset family has distinct on-device basis labels. -/
 theorem two_coset_index_injective :
     Function.Injective (fun a ↦ funbool_to_nat dim
-      (twoCosetBasis bits cm N sourceBase targetBase EW expBits bg sourceResidue targetResidue a)) := by
+      (twoCosetBasis bits cm N sourceBase targetBase EW expBits bg sourceResidue targetResidue
+      a)) := by
   intro a b hab
   exact two_coset_family_injective dim bits cm N sourceBase targetBase EW expBits bg
     sourceResidue targetResidue hsep hSE hTE hfit hcap hsource htarget (Fin.ext hab)

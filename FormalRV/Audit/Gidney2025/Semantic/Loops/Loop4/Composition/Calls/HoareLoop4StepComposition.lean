@@ -4,16 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 /-!
 # Fourth-step branch definitions and phase cancellation
 
-This module defines the fourth step's branches and proves their algebraic phase cancellation. `tailCommand`,
-`finalBranch`, `conditionalBranch` and `flagBranches` are the branches, `branchPhase` the signs accumulated
-before the two vents, and `outputDensity` the exact record distribution; `all_phases_cancel` is the
-cancellation. It contains no proof that uses callee-body locality, and none of the claims that depended on
-such proofs; it does not prove the whole-parent composition.
+This module defines the fourth step's branches and proves their algebraic phase cancellation.
+`tailCommand`, `finalBranch`, `conditionalBranch` and `flagBranches` are the branches, `branchPhase`
+the signs accumulated before the two vents, and `outputDensity` the exact record distribution;
+`all_phases_cancel` is the cancellation. It contains no proof that uses callee-body locality, and
+none of the claims that depended on such proofs; it does not prove the whole-parent composition.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepComposition
 
@@ -76,7 +74,7 @@ theorem all_phases_cancel (hA : VentLaw v tanf tb (v "tOff"))
   have h1 := first_vent_cancel v h tanf tb hA sp a r m1 m m2 hm
   by_cases hm0 : m = 0
   · subst m
-    simpa [branchPhase, g6_phase v tanf sp a r h, Nat.zero_testBit] using! h1
+    simpa [branchPhase, g6_phase v tanf sp a r h, Nat.zero_testBit] using h1
   · have hm1 : m = 1 := by omega
     subst m
     have hf := flag_compare_cancel v h tanf sp a r s m1 ha hs hfirst hsecond

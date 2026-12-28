@@ -34,13 +34,13 @@ The Jacinto, Gouzien and Sangouard 2026 logical program (Gouzien–Sangouard win
 exponentiation at `w_e = w_m = 5`, `c_pad = 28`): the parsed source and its reuse of the measured
 Gidney adder and GE2021's `hadamards`, the exact arithmetic of the paper's space formulas and
 idle-error term, the Toffoli count of the parsed source (1,591,270,802 at the monolithic point,
-`Resource/Logical/ToffoliCount`), and the source row `jacinto2026` (`Semantic/Composition/Top.jc_top_semantic_full`: the
-readout recovers the order with probability at least `1 − ehTail − 2^−ehB`), instantiated at the
-monolithic point, where the `requires` holds and the bound is at least 0.87
-(`Semantic/Validation`). The row runs through the contracts of the coset initialiser and the
-windowed multiplication (`Driver/Top.jc_top_semantic`), both proved: the multiplication's
-(`Driver/MulContract.jc_mult_contract`: lookup, measured adder and measured unlookup composed on
-label pairs, `Shared/Lookup/LookupAdd`) and the coset initialiser's
+`Resource/Logical/ToffoliCount`), and the source row `jacinto2026`
+(`Semantic/Composition/Top.jc_top_semantic_full`: the readout recovers the order with probability at
+least `1 − ehTail − 2^−ehB`), instantiated at the monolithic point, where the `requires` holds and
+the bound is at least 0.87 (`Semantic/Validation`). The row runs through the contracts of the coset
+initialiser and the windowed multiplication (`Driver/Top.jc_top_semantic`), both proved: the
+multiplication's (`Driver/MulContract.jc_mult_contract`: lookup, measured adder and measured
+unlookup composed on label pairs, `Shared/Lookup/LookupAdd`) and the coset initialiser's
 (`Driver/CosetContract.jc_coset_contracts`: Zalka's semiclassical coset preparation,
 `Shared/Preparation/SemiCoset`). The `.prog` → `.qppm` step is certified (`Semantic/Compilation`):
 the mapped normaliser's inlining is mirrored and proved sound (`Inlined.inlined_gAt`), the stored

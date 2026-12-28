@@ -4,10 +4,11 @@ import FormalRV.Compile.Artifact.ArtifactIndexChars
 /-!
 # Line-by-line kernel checks of artifact rendering
 
-This module checks each rendered line independently in the kernel, then composes complete list equality:
-`cons_checked` and `target_checked` (rendered lines equal to the significant lines give `checkTarget`)
-are the composition rules, and the command `artifact_render_checked` (`elabArtifactRenderChecked`) proposes
-the proof terms. `Lean.addDecl` checks every term in the kernel.
+This module checks each rendered line independently in the kernel, then composes complete list
+equality: `cons_checked` and `target_checked` (rendered lines equal to the significant lines give
+`checkTarget`) are the composition rules, and the command `artifact_render_checked`
+(`elabArtifactRenderChecked`) proposes the proof terms. `Lean.addDecl` checks every term in the
+kernel.
 -/
 
 namespace FormalRV.Compile.ArtifactRenderChunks
@@ -74,7 +75,8 @@ def elabArtifactRenderChecked : CommandElab := fun stx => withEnableInfoTree fal
         let proof ← withOptions (fun opts ↦ opts.setBool `linter.unusedSimpArgs false) do
           Term.elabTermEnsuringType (← `(by
             simp (maxSteps := 100000) [ArtifactIndexChars.index_correct,
-              ArtifactIndexChars.pretty_correct, ArtifactSurface.statement, ArtifactSurface.codeOperator,
+              ArtifactIndexChars.pretty_correct, ArtifactSurface.statement,
+              ArtifactSurface.codeOperator,
               ArtifactSurface.band, ArtifactSurface.target, ArtifactSurface.factor,
               ArtifactSurface.indent, ArtifactSurface.formal, ArtifactSurface.mergedLine,
               ArtifactSurface.resourceLine, ArtifactSurface.comma, ArtifactSurface.count,

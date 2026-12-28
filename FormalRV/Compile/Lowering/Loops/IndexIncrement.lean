@@ -4,8 +4,8 @@ import FormalRV.Compile.Lowering.Records.SymbolicLoopAffine
 # Resource increment of an emitted cursor expression
 
 This module recovers the resource increment in an emitted cursor expression: `generate` produces a
-`Certificate` whose `amount` satisfies the additive identity `after = before + amount` over naturals.
-Subtraction is never cancelled without such an identity.
+`Certificate` whose `amount` satisfies the additive identity `after = before + amount` over
+naturals. Subtraction is never cancelled without such an identity.
 -/
 
 namespace FormalRV.Compile.IndexIncrement
@@ -21,7 +21,7 @@ def generate (before after : IdxExpr) : Option (Certificate before after) :=
     some ⟨.lit 0, by
       intro vars tables
       have equal := congrArg (fun e ↦ e.eval vars tables) same
-      simpa only [SymbolicLoopAffine.normal_eval, nexpr_eval, Nat.add_zero] using! equal⟩
+      simpa only [SymbolicLoopAffine.normal_eval, nexpr_eval, Nat.add_zero] using equal⟩
   else match after with
   | .add left right => do
       let earlier ← generate before left

@@ -5,39 +5,41 @@ import FormalRV.Audit.Textbook.Semantic.Composition.ProgramRow
 /-!
 # Refined cost floor for textbook Shor: resolving the two `isZero` guards
 
-`CostBounds` brackets a `CostExpr` unconditionally, with `evalFloor` taking the per-field minimum of both
-arms of every `iteE`. That floor is sound but nearly empty: at `Shor.prog`'s witness point it reports
-`t = 762` against a value of `35370` and a ceiling of `36546`. This module removes the emptiness for the
-two `isZero` arms under named arithmetic hypotheses (`N` odd, `N > 1`, `gcd(a, N) = gcd(ainv, N) = 1`). It
-defines the refined floor `CostExpr.evalFloorR` (each `iteE (isZero _)` resolved to its `else` arm) and its
-exact side condition `CostExpr.zeroTestsFalse`, and proves `evalFloorR_le_eval` (a lower bound for every
-expression and environment under that condition), `shCEparse_floorR_le_eval` (on the parse of `Shor.prog`
-at every `shorEnv m bits N a ainv rec` with `N` odd, `N > 1` and `a`, `ainv` units mod `N`), and
+`CostBounds` brackets a `CostExpr` unconditionally, with `evalFloor` taking the per-field minimum of
+both arms of every `iteE`. That floor is sound but nearly empty: at `Shor.prog`'s witness point it
+reports `t = 762` against a value of `35370` and a ceiling of `36546`. This module removes the
+emptiness for the two `isZero` arms under named arithmetic hypotheses (`N` odd, `N > 1`,
+`gcd(a, N) = gcd(ainv, N) = 1`). It defines the refined floor `CostExpr.evalFloorR` (each
+`iteE (isZero _)` resolved to its `else` arm) and its exact side condition
+`CostExpr.zeroTestsFalse`, and proves `evalFloorR_le_eval` (a lower bound for every expression and
+environment under that condition), `shCEparse_floorR_le_eval` (on the parse of `Shor.prog` at every
+`shorEnv m bits N a ainv rec` with `N` odd, `N > 1` and `a`, `ainv` units mod `N`), and
 `evalFloor_le_evalFloorR` (never below the unconditional floor). At the witness the floor rises from
 `t = 762` to `t = 33522`; both numbers are kernel-checked.
 
 ## The idea
 
-`Shor.prog`'s cost expression has 18 predicate nodes in the parse, 2 `isZero` and 16 `testBit`. The two
-`isZero` nodes, `((a^(2^(m-1-j)) mod N)·2^w) mod N = 0` and
-`(((N - ainv^(2^(m-1-j)) mod N) mod N)·2^w) mod N = 0`, are the modular multiplier's "is this window's
-constant zero?" guard. Under the hypotheses the residue tested is a unit times a power of two, hence never
-`0` (`modexp_zero_test_false`, `modinv_zero_test_false`; without `N` odd the claim fails, as
-`3·2^w ≡ 0 (mod 4)` for `w ≥ 2`). So the `else` arm is taken and the floor may take it instead of the
-minimum of both. The `testBit` predicates test data the precondition does not pin and still fall through
-to `Cost.min`.
+`Shor.prog`'s cost expression has 18 predicate nodes in the parse, 2 `isZero` and 16 `testBit`. The
+two `isZero` nodes, `((a^(2^(m-1-j)) mod N)·2^w) mod N = 0` and
+`(((N - ainv^(2^(m-1-j)) mod N) mod N)·2^w) mod N = 0`, are the modular multiplier's "is this
+window's constant zero?" guard. Under the hypotheses the residue tested is a unit times a power of
+two, hence never `0` (`modexp_zero_test_false`, `modinv_zero_test_false`; without `N` odd the claim
+fails, as `3·2^w ≡ 0 (mod 4)` for `w ≥ 2`). So the `else` arm is taken and the floor may take it
+instead of the minimum of both. The `testBit` predicates test data the precondition does not pin and
+still fall through to `Cost.min`.
 
 ## Main results
 
-- `modexp_zero_test_false`, `modinv_zero_test_false`: the two arithmetic facts, from `N` odd, `N > 1` and
-  coprimality, with no hypothesis about `w`, `k` or the exponent.
-- `CostExpr.zeroTestsFalse`: every `isZero` predicate reached, at every environment the evaluation visits,
-  is false; with a Boolean checker `zeroTestsFalseB` and `zeroTestsFalse_of_B`.
+- `modexp_zero_test_false`, `modinv_zero_test_false`: the two arithmetic facts, from `N` odd,
+  `N > 1` and coprimality, with no hypothesis about `w`, `k` or the exponent.
+- `CostExpr.zeroTestsFalse`: every `isZero` predicate reached, at every environment the evaluation
+  visits, is false; with a Boolean checker `zeroTestsFalseB` and `zeroTestsFalse_of_B`.
 - `evalFloorR_congr`: environment-agreement transport, the same shape as `evalB_congr_NP`.
 - `CostExpr.guardsAreUnitWindows` (§4b): the syntactic check that every `isZero` node is one of the
-  artifact's two guard trees and that no binder shadows `N`/`a`/`ainv`; `shCEparse_guardsAreUnitWindows`
-  decides it on the parse, and `zeroTestsFalse_of_unitWindowGuards` discharges the side condition from it
-  at symbolic parameters (`shCEparse_zeroTestsFalse_symbolic`).
+  artifact's two guard trees and that no binder shadows `N`/`a`/`ainv`;
+  `shCEparse_guardsAreUnitWindows` decides it on the parse, and `zeroTestsFalse_of_unitWindowGuards`
+  discharges the side condition from it at symbolic parameters
+  (`shCEparse_zeroTestsFalse_symbolic`).
 - `floorR_le_eval_at_rsa_shaped_points`: the ordering at the RSA parameter family
   `N = 2^(k+1)+1, a = 2, ainv = 2^k+1` for every `k`.
 - `coprime_of_mul_mod_eq_one`: the coprimality pair from the parsed conjunct `(a·ainv) % N = 1`.
@@ -47,48 +49,50 @@ At RSA size this module proves only the ordering; it evaluates nothing there (`e
 
 ## Provenance of the hypotheses
 
-Only the coprimality pair follows from the parsed `requires` (its conjunct `(a·ainv) % N = 1`). `N` odd
-is not in the parsed `requires`: `shCons_decode` (re-exported as `Parse`'s `ShorPt.legalAt`) has no parity
-conjunct and admits `N = 4, a = ainv = 3`, where the refined floor is not a floor (`floorR_needs_N_odd`:
-refined `t = 33522` against an exact `t = 23610`). Every consumer must therefore carry
-`hodd : N % 2 = 1` explicitly (at the RSA family it is `two_pow_succ_add_one_odd k`) and must not describe
-the result as holding under the artifact's own `requires`.
+Only the coprimality pair follows from the parsed `requires` (its conjunct `(a·ainv) % N = 1`). `N`
+odd is not in the parsed `requires`: `shCons_decode` (re-exported as `Parse`'s `ShorPt.legalAt`) has
+no parity conjunct and admits `N = 4, a = ainv = 3`, where the refined floor is not a floor
+(`floorR_needs_N_odd`: refined `t = 33522` against an exact `t = 23610`). Every consumer must
+therefore carry `hodd : N % 2 = 1` explicitly (at the RSA family it is `two_pow_succ_add_one_odd k`)
+and must not describe the result as holding under the artifact's own `requires`.
 
 ## The side condition
 
-The soundness theorem cannot be stated over all `e : CostExpr` with only the parameter hypotheses: for
-`e = iteE (isZero (lit 0)) (lit {}) (lit {t := 5})`, `eval` takes the `{}` arm and `evalFloorR` the
-`{t := 5}` arm, at every parameter point (`evalFloorR_needs_the_side_condition`). The theorem therefore
-takes `e.zeroTestsFalse`, and the parameter hypotheses appear in the lemmas that discharge it for
-`Shor.prog`'s two `isZero` predicates.
+The soundness theorem cannot be stated over all `e : CostExpr` with only the parameter hypotheses:
+for `e = iteE (isZero (lit 0)) (lit {}) (lit {t := 5})`, `eval` takes the `{}` arm and `evalFloorR`
+the `{t := 5}` arm, at every parameter point (`evalFloorR_needs_the_side_condition`). The theorem
+therefore takes `e.zeroTestsFalse`, and the parameter hypotheses appear in the lemmas that discharge
+it for `Shor.prog`'s two `isZero` predicates.
 
 ## Anti-vacuity controls
 
 - `floorR_not_eq_ceil_witness`: on the parse, the refined floor is strictly below the ceiling at the
-  witness on `t` (33522 < 36546), `toff` (4788 < 5220) and `cliff` (10398 < 10542); on `rot` and `meas` it
-  equals the ceiling (20742 and 4), because those columns carry no branch dependence, so the bracket is
-  exact there.
-- `floorR_strictly_above_unconditional_floor_witness`: 33522 > 762, so the resolution does something.
+  witness on `t` (33522 < 36546), `toff` (4788 < 5220) and `cliff` (10398 < 10542); on `rot` and
+  `meas` it equals the ceiling (20742 and 4), because those columns carry no branch dependence, so
+  the bracket is exact there.
+- `floorR_strictly_above_unconditional_floor_witness`: 33522 > 762, so the resolution does
+  something.
 - `shCEparse_zeroTestsFalse_witness`: the side condition holds at the parse's own witness point, so
-  `floorR_le_eval_at_witness` is not about an unsatisfiable hypothesis; `floorR_lt_ceil_second_point` and
-  `shCEparse_zeroTestsFalse_second_point` repeat both at `N = 15, a = 2, ainv = 8, m = 3`.
-- `evalFloorR_needs_the_side_condition` and `floorR_needs_N_odd` (at a point the parsed `requires` admits,
-  `evenLegalEnv_meets_the_parsed_requires_arithmetic`): the negative controls.
+  `floorR_le_eval_at_witness` is not about an unsatisfiable hypothesis;
+  `floorR_lt_ceil_second_point` and `shCEparse_zeroTestsFalse_second_point` repeat both at
+  `N = 15, a = 2, ainv = 8, m = 3`.
+- `evalFloorR_needs_the_side_condition` and `floorR_needs_N_odd` (at a point the parsed `requires`
+  admits, `evenLegalEnv_meets_the_parsed_requires_arithmetic`): the negative controls.
 - `modexp_zero_test_false_is_not_vacuous` (`N = 3, a = 2`) and `modexp_zero_test_needs_N_gt_one`.
-- `floorR_le_eval_at_witness_via_symbolic`: the symbolic route, specialised to the witness, gives the same
-  `Cost.le` as the `decide` route.
+- `floorR_le_eval_at_witness_via_symbolic`: the symbolic route, specialised to the witness, gives
+  the same `Cost.le` as the `decide` route.
 - `zeroGuardProbe_is_refused_by_the_shape_check`, `shadowingSumProbe_is_refused` and
-  `shadowingSumProbe_passes_the_shape_half`: the syntactic check refuses a non-floor expression and a
-  probe whose `sum` binder rebinds `N`.
+  `shadowingSumProbe_passes_the_shape_half`: the syntactic check refuses a non-floor expression and
+  a probe whose `sum` binder rebinds `N`.
 
 ## Reads
 
-`CostExpr`/`CostExpr.eval` from `Shor/Program/CostSym.lean`; `Cost.le`, `Cost.min`, `readsVarNP`, `evalB`,
-`evalCeil`, `evalFloor`, `envLook` and `GExpr.eval_congr_free` from `CostBounds`; and `shGadgets`/`shProgC`/
-`shorEnv`, the parse of `Shor.prog`, through `ProgramRow`. §5 binds the cost handle under its own name
-`shCEparse` from the same `prog_def`/`prog_env`; `shCEparse` is definitionally `Parse.shCE`, so a `rfl`
-moves any pin between them. §5 needs `set_option maxRecDepth 100000`: its `decide`s run the parser's
-output through the kernel.
+`CostExpr`/`CostExpr.eval` from `Shor/Program/CostSym.lean`; `Cost.le`, `Cost.min`, `readsVarNP`,
+`evalB`, `evalCeil`, `evalFloor`, `envLook` and `GExpr.eval_congr_free` from `CostBounds`; and
+`shGadgets`/`shProgC`/ `shorEnv`, the parse of `Shor.prog`, through `ProgramRow`. §5 binds the cost
+handle under its own name `shCEparse` from the same `prog_def`/`prog_env`; `shCEparse` is
+definitionally `Parse.shCE`, so a `rfl` moves any pin between them. §5 needs
+`set_option maxRecDepth 100000`: its `decide`s run the parser's output through the kernel.
 -/
 
 /-! ## §1. The arithmetic — why the artifact's two `isZero` guards are false
@@ -282,7 +286,8 @@ def CostExpr.zeroTestsFalse (env : VarEnv) (aenv : ArrEnv) : CostExpr → Prop
   | .add a b      => a.zeroTestsFalse env aenv ∧ b.zeroTestsFalse env aenv
   | .rzAt _       => True
   | .crzAt _      => True
-  | .iteE p a b   => p.zeroTestFalse env aenv ∧ a.zeroTestsFalse env aenv ∧ b.zeroTestsFalse env aenv
+  | .iteE p a b   => p.zeroTestFalse env aenv ∧ a.zeroTestsFalse env aenv ∧
+    b.zeroTestsFalse env aenv
   | .sum v lo hi b =>
       ∀ k, k < hi.eval env aenv - lo.eval env aenv →
         b.zeroTestsFalse ((v, lo.eval env aenv + k) :: env) aenv
@@ -369,7 +374,7 @@ theorem foldl_add_le_mem (f g : Nat → Cost) :
                 (l.foldl (fun acc k => acc + g k) seed2) := by
   intro l
   induction l with
-  | nil => intro _ seed1 seed2 h; simpa using! h
+  | nil => intro _ seed1 seed2 h; simpa using h
   | cons k ks ih =>
       intro hmem seed1 seed2 h
       simp only [List.foldl_cons]
@@ -439,12 +444,12 @@ theorem evalFloorR_congr (aenv : ArrEnv) :
   | rzAt k =>
       intro env1 env2 h
       have hk : ∀ s, (k.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simpa [CostExpr.readsVarNP] using! hs)
+        intro s hs; exact h s (by simpa [CostExpr.readsVarNP] using hs)
       simp only [CostExpr.evalFloorR, GExpr.eval_congr_free aenv k env1 env2 hk]
   | crzAt k =>
       intro env1 env2 h
       have hk : ∀ s, (k.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simpa [CostExpr.readsVarNP] using! hs)
+        intro s hs; exact h s (by simpa [CostExpr.readsVarNP] using hs)
       simp only [CostExpr.evalFloorR, GExpr.eval_congr_free aenv k env1 env2 hk]
   | iteE p a b iha ihb =>
       intro env1 env2 h
@@ -561,7 +566,7 @@ theorem evalFloorR_le_eval :
           · subst hvs; exact absurd hs hread
           · rw [envLook_cons_ne _ _ hvs, envLook_cons_ne _ _ hvs]
         have hfold := scale_le_foldl_add_mem _ _ _ hpoint ({} : Cost)
-        simpa [costEmptyAdd] using! hfold
+        simpa [costEmptyAdd] using hfold
   | sumDown v hi b ih =>
       intro env aenv hside
       simp only [CostExpr.eval, CostExpr.evalFloorR]
@@ -581,7 +586,7 @@ theorem evalFloorR_le_eval :
           · subst hvs; exact absurd hs hread
           · rw [envLook_cons_ne _ _ hvs, envLook_cons_ne _ _ hvs]
         have hfold := scale_le_foldl_add_mem _ _ _ hpoint ({} : Cost)
-        simpa [costEmptyAdd] using! hfold
+        simpa [costEmptyAdd] using hfold
 
 #verify_clean FormalRV.Shor.Program.GateLang.evalFloorR_le_eval
 #verify_clean FormalRV.Shor.Program.GateLang.evalFloorR_congr
@@ -745,11 +750,10 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.CorpusShor
 open FormalRV.QParamSpec.CorpusShorRow
 
-set_option maxRecDepth 100000
-
 /-- **The subject — the symbolic cost of the parsed `Shor.prog`.**
 
-    Character for character the expression `FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/Parse.lean` binds as `shCE`; it is
+    Character for character the expression
+    `FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/Parse.lean` binds as `shCE`; it is
     rebound here under its own name only because `Parse` will import this file (design row W2-T11)
     and the reverse import would be a cycle.  The two are definitionally equal, so a downstream
     `rfl` moves any pin between them.
@@ -760,9 +764,11 @@ def shCEparse : CostExpr :=
   (Circ.costSym (Circ.pevalAt shGadgets [] [] 24 shProgC)).getD (CostExpr.lit {})
 
 /-- The artifact's own declared witness point (`Shor.qppm`'s `witness` line, and
-    `sh_workClean_at_the_smallest_legal_setting` in `FormalRV/Audit/Textbook/Semantic/Composition/RowClose.lean`'s anti-vacuity point): `m = 4, bits = 3, N = 3, a = 2, ainv = 2,
-    rec = 19`.  `N = 3` is odd and `> 1`; `a = ainv = 2` is a unit mod 3 — so the hypotheses of
-    `modexp_zero_test_false` hold here, which is why the side condition is inhabited below. -/
+    `sh_workClean_at_the_smallest_legal_setting` in
+    `FormalRV/Audit/Textbook/Semantic/Composition/RowClose.lean`'s anti-vacuity point):
+    `m = 4, bits = 3, N = 3, a = 2, ainv = 2, rec = 19`.  `N = 3` is odd and `> 1`; `a = ainv = 2`
+    is a unit mod 3 — so the hypotheses of `modexp_zero_test_false` hold here, which is why the side
+    condition is inhabited below. -/
 def floorRWitnessEnv : VarEnv := shorEnv 4 3 3 2 2 19
 
 /-! ### §5a. Ctrl-9 — the bracket is non-degenerate on the parse -/
@@ -897,7 +903,8 @@ This section closes that gap.  It is a two-step composition, and neither step is
 The composition is `shCEparse_zeroTestsFalse_symbolic`, and `shCEparse_floorR_le_eval` is then the
 headline applied to the parse under the design's named arithmetic hypotheses — `N` odd (NOT in the
 parsed `requires`; see the module docstring's "Provenance of the hypotheses" and
-`floorR_needs_N_odd`), `N > 1`, and the coprimality pair (which is in it, via `coprime_of_mul_mod_eq_one`). -/
+`floorR_needs_N_odd`), `N > 1`, and the coprimality pair (which is in it, via
+`coprime_of_mul_mod_eq_one`). -/
 
 /-- `GExpr.eval` on a variable is the named lookup — spelled once so the guard-tree cases below can
     be stated in terms of `envLook` and rewritten with the environment hypotheses. -/
@@ -1060,7 +1067,7 @@ theorem coprime_of_two_mul_eq_succ {y N : Nat} (hdouble : 2 * y = N + 1) : Nat.C
   have hdvdDouble : Nat.gcd y N ∣ 2 * y := Dvd.dvd.mul_left hdvdY 2
   rw [hdouble] at hdvdDouble
   have hdvdOne : Nat.gcd y N ∣ (N + 1) - N := Nat.dvd_sub hdvdDouble hdvdN
-  simpa using! hdvdOne
+  simpa using hdvdOne
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.coprime_of_two_mul_eq_succ
 

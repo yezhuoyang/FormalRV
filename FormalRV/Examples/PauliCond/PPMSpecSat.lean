@@ -11,18 +11,18 @@ import FormalRV.Examples.PauliCond.Proof
 /-!
 # `PauliCond` satisfies its `.qppm` spec
 
-This module proves that the compiled artifact `FormalRV/Examples/PauliCond/PauliCond.qppm` satisfies its spec
-for the program `for 0≤i<n: if bit(cst,i): X(i)`, the conditional rung of the Pauli ladder, at every `n` and
-`cst`. It reads the artifact and its source row (`condQppm`, `condSpec`), shows the `.qppm` spec is the `.prog`
-spec column by column (`cond_columns`), derives the band bound from the precondition (`cond_pre_gives_le`),
-computes the lowering (`cond_lowers`), and proves `cond_ppmSpecSat` with the satisfiability witness
-`cond_is_satisfiable`. It also proves `cond_artifact_is_the_compilation`, binds the wrong artifact
-`PauliCondBadPolarity.qppm` that `PauliLadder` shows refused, and proves `condSpec_transport`.
+This module proves that the compiled artifact `FormalRV/Examples/PauliCond/PauliCond.qppm` satisfies
+its spec for the program `for 0≤i<n: if bit(cst,i): X(i)`, the conditional rung of the Pauli ladder,
+at every `n` and `cst`. It reads the artifact and its source row (`condQppm`, `condSpec`), shows the
+`.qppm` spec is the `.prog` spec column by column (`cond_columns`), derives the band bound from the
+precondition (`cond_pre_gives_le`), computes the lowering (`cond_lowers`), and proves
+`cond_ppmSpecSat` with the satisfiability witness `cond_is_satisfiable`. It also proves
+`cond_artifact_is_the_compilation`, binds the wrong artifact `PauliCondBadPolarity.qppm` that
+`PauliLadder` shows refused, and proves `condSpec_transport`.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Examples.PauliCond.PPMSpecSat
 
@@ -74,7 +74,7 @@ theorem cond_pre_gives_le (de : DefEnv) (fuel : Nat) (dim : Nat) (env : VarEnv) 
     h 0 (by rw [hbound]; exact Nat.two_pow_pos N)
   obtain ⟨-, hle, -⟩ := h0
   have hlk2 : Ctx.lookupVar ((ctxOfEnv dim env).withVar "v" ((0:Nat):ℂ)) "n" = ((N : ℕ) : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hlk
+    simpa [Ctx.withVar, Ctx.lookupVar] using hlk
   have hd2 : Ctx.lookupVar ((ctxOfEnv dim env).withVar "v" ((0:Nat):ℂ)) "dim"
       = ((dim : ℕ) : ℂ) := rfl
   simp only [SProp'.holds, CmpOp.rel, SExpr.evalF, hlk2, hd2, toI_natCast] at hle

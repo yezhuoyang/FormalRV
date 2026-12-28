@@ -22,7 +22,8 @@ open FormalRV.QParam
 open FormalRV.QParamSpecPPM.SourceSequenceAssociation (Related)
 
 /-- **A lowering relation** `L env off c C`: at the parameter point `env` and offset `off` the
-source `c` is compared with the command `C`.  The gadget and array environments are read off the relation. -/
+source `c` is compared with the command `C`.  The gadget and array environments are read off the
+relation. -/
 class Lowers (gs : outParam GadgetEnv) (ae : outParam ArrEnv) (dim : Nat)
     (L : VarEnv → Nat → Circ → BaseCom dim → Prop) : Prop where
   of_gat : ∀ {env : VarEnv} {off : Nat} {c : Circ} {C : BaseCom dim},

@@ -16,7 +16,6 @@ The production compiler is the pass chain (`docs/design/PROG_TO_QPPM_PASSES.md`)
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Examples.Grover.ArtifactIsTheCompilation
 

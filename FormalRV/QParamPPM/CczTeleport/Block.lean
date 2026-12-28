@@ -52,7 +52,8 @@ theorem czPhase_norm : czPhase * star czPhase = 1 := by
     rw [← Complex.ofReal_mul]
     have : Real.sqrt 2 / 2 * (Real.sqrt 2 / 2) = 1 / 2 := by nlinarith [h2]
     rw [this]; push_cast; ring
-  calc ((Real.sqrt 2 / 2 : ℝ) : ℂ) * (1 + Complex.I) * (((Real.sqrt 2 / 2 : ℝ) : ℂ) * (1 + -Complex.I))
+  calc ((Real.sqrt 2 / 2 : ℝ) : ℂ) * (1 + Complex.I) *
+    (((Real.sqrt 2 / 2 : ℝ) : ℂ) * (1 + -Complex.I))
       = (((Real.sqrt 2 / 2 : ℝ) : ℂ) * ((Real.sqrt 2 / 2 : ℝ) : ℂ)) *
           ((1 + Complex.I) * (1 + -Complex.I)) := by ring
     _ = 1 := by rw [this]; ring_nf; rw [Complex.I_sq]; ring
@@ -175,14 +176,14 @@ theorem czBlock_channel (M u v A₁ rr₁ p₁ q₁ A₂ rr₂ p₂ q₂ A₃ rr
       c_eval Fu (c_eval (quarterCommand dim A₁ M rr₁ p₁ q₁ [⟨u, .z⟩] Fu) τ) =
         qrJunk dim A₁ rr₁ p₁ q₁ (conjBy (rotOf (-(Real.pi / 4)) (pad_u dim u σz)) τ) := by
     intro τ hτ
-    have := negativeQuarter_channel dim A₁ M rr₁ p₁ q₁ [⟨u, .z⟩] h₁ (by simp) (by simpa using! hu)
+    have := negativeQuarter_channel dim A₁ M rr₁ p₁ q₁ [⟨u, .z⟩] h₁ (by simp) (by simpa using hu)
       (fun w hw ↦ hsepQ [⟨u, .z⟩] hPu w (s₁ hw)) Fu hFu τ hτ
     rwa [paulis_z1, c_eval_useq] at this
   have e₂ : ∀ τ, CleanOn dim [M, rr₂, p₂, q₂] τ →
       c_eval Fv (c_eval (quarterCommand dim A₂ M rr₂ p₂ q₂ [⟨v, .z⟩] Fv) τ) =
         qrJunk dim A₂ rr₂ p₂ q₂ (conjBy (rotOf (-(Real.pi / 4)) (pad_u dim v σz)) τ) := by
     intro τ hτ
-    have := negativeQuarter_channel dim A₂ M rr₂ p₂ q₂ [⟨v, .z⟩] h₂ (by simp) (by simpa using! hv)
+    have := negativeQuarter_channel dim A₂ M rr₂ p₂ q₂ [⟨v, .z⟩] h₂ (by simp) (by simpa using hv)
       (fun w hw ↦ hsepQ [⟨v, .z⟩] hPv w (s₂ hw)) Fv hFv τ hτ
     rwa [paulis_z1, c_eval_useq] at this
   have e₃ : ∀ τ, CleanOn dim [M, rr₃, p₃, q₃] τ →
@@ -191,7 +192,7 @@ theorem czBlock_channel (M u v A₁ rr₁ p₁ q₁ A₂ rr₂ p₂ q₂ A₃ rr
           (pad_u dim v σz * pad_u dim u σz)) τ) := by
     intro τ hτ
     have hP := hsepQ [⟨u, .z⟩, ⟨v, .z⟩] hPuv
-    have := quarterCommand_channel dim A₃ M rr₃ p₃ q₃ [⟨u, .z⟩, ⟨v, .z⟩] h₃ (by simpa using! huv)
+    have := quarterCommand_channel dim A₃ M rr₃ p₃ q₃ [⟨u, .z⟩, ⟨v, .z⟩] h₃ (by simpa using huv)
       (by simp [hu, hv]) (hP A₃ (by simp)) (hP M (by simp)) (hP rr₃ (by simp)) (hP p₃ (by simp))
       (hP q₃ (by simp)) Fuv hFuv τ hτ
     rwa [paulis_z2] at this
@@ -220,7 +221,7 @@ theorem czBlock_channel (M u v A₁ rr₁ p₁ q₁ A₂ rr₂ p₂ q₂ A₃ rr
     c₃ w (hsu w (s₉ hw)) (hsv w (s₉ hw))
   have l₂' : ∀ w ∈ [A₂, rr₂, p₂, q₂], CommutesAt R₃ w := fun w hw ↦
     c₃ w (hsu w (s₁₀ hw)) (hsv w (s₁₀ hw))
-  rw [J₁.conj l₁, J₂.conj l₂', J₁.conj l₁', ← conjBy_mul, ← conjBy_mul, Matrix.mul_assoc, hR, conjBy_smul,
-    czPhase_norm, one_smul]
+  rw [J₁.conj l₁, J₂.conj l₂', J₁.conj l₁', ← conjBy_mul, ← conjBy_mul, Matrix.mul_assoc, hR,
+    conjBy_smul, czPhase_norm, one_smul]
 
 end FormalRV.QParamPPM.CczTeleport

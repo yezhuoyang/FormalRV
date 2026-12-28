@@ -4,16 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureRow
 /-!
 # Final labels and record sums of the fourth step
 
-This module gives the fourth step's final labels and record sums. The three readout bands are deterministic
-within a branch; the comparison branch is absent for flag outcome zero. `outLabel` is the final label
-(`g16_outLabel`) and `records` the step's records; the `forget_` lemmas compute the marginal of each branch
-and of `outputDensity`, and `accOut_modular` shows that the labels compute the modular-addition value in the
-source row.
+This module gives the fourth step's final labels and record sums. The three readout bands are
+deterministic within a branch; the comparison branch is absent for flag outcome zero. `outLabel` is
+the final label (`g16_outLabel`) and `records` the step's records; the `forget_` lemmas compute the
+marginal of each branch and of `outputDensity`, and `accOut_modular` shows that the labels compute
+the modular-addition value in the source row.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepOutput
 
@@ -193,7 +191,7 @@ theorem forget_mix (base width : Nat) (hb : v "cb" ≤ base)
       forgetRest (v "dim") (records v) ρ := by
   have hc := FormalRV.QParamSpec.BasisMixedEventDistance.forgetRest_normalized_mix
     (v "dim") (recs base width) (records v) ?_ ρ
-  · simpa only [recs, List.length_map, List.length_range] using! hc
+  · simpa only [recs, List.length_map, List.length_range] using hc
   · intro q hq
     obtain ⟨k, hk, rfl⟩ := (mem_recs _ _ _).mp hq
     exact (mem_records v _).mpr ⟨by omega, by omega⟩
@@ -256,7 +254,7 @@ theorem forget_outputDensity {ι : Type} (tanf : Nat → Nat) (S : Finset ι) (�
   intro m1 hm1
   unfold flagBranches
   rw [forget_mix v _ _ (by omega) (by omega)]
-  simpa only [pow_one] using! forget_sum v 1 _ _
+  simpa only [pow_one] using forget_sum v 1 _ _
     (fun m hm ↦ forget_conditionalBranch v h tanf S α sp a r m1 m)
 
 end Forget

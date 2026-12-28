@@ -3,9 +3,9 @@ import FormalRV.Compile.Lowering.Scoped.Choice.ScopedChoiceContext
 /-!
 # Runtime guards under sparse scoped replay
 
-This module handles runtime guards with sparse incoming and outgoing reservations. `taken` keeps the sparse
-invariant through a taken branch, and `skipped` shows that a skipped branch advances to the decoded
-preparation ceiling while retaining the original active ports and records.
+This module handles runtime guards with sparse incoming and outgoing reservations. `taken` keeps the
+sparse invariant through a taken branch, and `skipped` shows that a skipped branch advances to the
+decoded preparation ceiling while retaining the original active ports and records.
 -/
 
 namespace FormalRV.Compile.ScopedSparseGuard

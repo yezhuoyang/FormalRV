@@ -5,19 +5,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Body.OnePrimeRel
 # The third loop's call on the `abOnePrime` unit
 
 This module describes the third loop's call on the unit from the unit's own `requires`, read as
-`ABNum`: its layout (`w3_layout`), the positions of its given records (`w3_given`), and its geometry on
-the unit (`w3_geo`), which relates it to the unit's master label. It follows Gidney2025's `OnePrimeRel`.
+`ABNum`: its layout (`w3_layout`), the positions of its given records (`w3_given`), and its geometry
+on the unit (`w3_geo`), which relates it to the unit's master label. It follows Gidney2025's
+`OnePrimeRel`.
 
 The call is `gOnePrime`'s: the same arguments on the same record bands, so the call values are
-Gidney2025's `w3v` and the conclusions are stated on Gidney2025's `HoareLoop3Layout.Layout` and `L3Geo`.
-Neither of the two bounds that `ABNum` weakens enters: the layout reads `W3a*w3 ≤ D`, not the bound
-against `cl`, and nothing here reads the fourth loop's window. `w3_localEnd` holds of the call values
-alone.
+Gidney2025's `w3v` and the conclusions are stated on Gidney2025's `HoareLoop3Layout.Layout` and
+`L3Geo`. Neither of the two bounds that `ABNum` weakens enters: the layout reads `W3a*w3 ≤ D`, not
+the bound against `cl`, and nothing here reads the fourth loop's window. `w3_localEnd` holds of the
+call values alone.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 

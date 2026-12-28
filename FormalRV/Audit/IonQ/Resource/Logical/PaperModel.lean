@@ -94,7 +94,8 @@ def pocSeconds : ℚ := 200 / 1000000
 /-- Seconds charged to every measurement layer: the mean duration of a `CCZ` injection. -/
 def layerSeconds : ℚ := tauCcz * secPocQ102 * pocSeconds
 
-/-- A layer is `147.47886` operation cycles, `29.495772 ms`: the paper's `147.48` and `0.0294958 s`. -/
+/-- A layer is `147.47886` operation cycles, `29.495772 ms`: the paper's `147.48` and `0.0294958
+s`. -/
 theorem layer_time :
     tauCcz * secPocQ102 = 14747886 / 100000 ∧ layerSeconds = 29495772 / 1000000000 := by
   unfold layerSeconds tauCcz secPocQ102 pocSeconds; constructor <;> norm_num

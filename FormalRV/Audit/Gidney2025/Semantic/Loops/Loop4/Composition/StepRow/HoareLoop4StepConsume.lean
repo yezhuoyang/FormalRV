@@ -5,14 +5,12 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentFrame
 /-!
 # Fourth-step row on a coherent caller family by fiber sums
 
-This module consumes the fourth-step row on a finite coherent caller family by summing its fibers. `fiberAmp`
-is the fiber amplitude, `inLab` and `outLab` the labels, and `row_on_family` shows that only the
-supplied source row determines the retained result.
+This module consumes the fourth-step row on a finite coherent caller family by summing its fibers.
+`fiberAmp` is the fiber amplitude, `inLab` and `outLab` the labels, and `row_on_family` shows that
+only the supplied source row determines the retained result.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepConsume
 

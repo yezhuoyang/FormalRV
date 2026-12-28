@@ -22,14 +22,12 @@ words `getRegN`/`setRegN`/`getRegSN`/`xorRegSN`/`maskN` with their bit laws and 
 they evaluate (`getRegS_value`, `xorRegS_value`); `MargAction`, a measuring row's action once its
 records are forgotten, with the forgetting and reset lemmas (`forgetRest_word_pair`,
 `resetAt_word_pair`, `setProj`); the phase-corrected release cell (`relCell_pair`); and the range
-writer's value (`HoareLookupAddWriters.rangeValue_at`). GidneyEkera2021's `FullState/Core/WordContract`
-builds its rows on these; the shared readout, lookup and preparation proofs and Gidney2025's swap
-rows use them directly.
+writer's value (`HoareLookupAddWriters.rangeValue_at`). GidneyEkera2021's
+`FullState/Core/WordContract` builds its rows on these; the shared readout, lookup and preparation
+proofs and Gidney2025's swap rows use them directly.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters
 
@@ -54,7 +52,7 @@ theorem rangeValue_at (de : DefEnv) (fuel : Nat) (c : Ctx)
   · rw [ite_eq_left hq]
     have hq' : l + 1 * (q - l) = q := by omega
     rw [← hq']
-    simpa only [hq'] using! writeBits_stride_at l 1 v (by decide) (h - l) f (q - l)
+    simpa only [hq'] using writeBits_stride_at l 1 v (by decide) (h - l) f (q - l)
       (by omega)
   · rw [ite_eq_right hq]
     exact writeBits_stride_off l 1 v (h - l) f q (by intro i hi; omega)
@@ -62,8 +60,6 @@ theorem rangeValue_at (de : DefEnv) (fuel : Nat) (c : Ctx)
 #verify_clean rangeValue_at
 
 end FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters
-
-set_option maxHeartbeats 1000000
 
 namespace GEWordContract
 
@@ -205,7 +201,7 @@ theorem pairAction_of_blockR (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c :
     (fun w ↦ if w = z then 1 else 0) (fun w ↦ if w = z' then 1 else 0)
   rw [outKet_single dim _ z hz, outKet_single dim _ z' hz', outKet_single dim out z hz,
     outKet_single dim out z' hz'] at h
-  simpa only [forgetRest_nil] using! h
+  simpa only [forgetRest_nil] using h
 
 /-- A proved pair action is the parsed row, for any output column `Σ z < 2^dim . body`
 whose vector is `Σ z α(z) • out z`. -/
@@ -505,16 +501,16 @@ theorem testBit_getRegSN (z base stride n i : Nat) :
     refine ⟨hk, ?_⟩
     have := bitN_eq_one z (base + stride * k)
     rw [h] at this
-    simpa using! this
+    simpa using this
   · rintro ⟨hi, h⟩
     refine ⟨i, hi, by ring, ?_⟩
     have := bitN_eq_one z (base + stride * i)
     rw [h] at this
-    simpa using! this
+    simpa using this
 
 theorem getRegSN_lt (z base st n : Nat) : getRegSN z base st n < 2 ^ n := by
   have := maskN_lt n 0 1 (fun i ↦ bitN z (base + st * i)) Nat.one_pos (fun _ ↦ bitN_lt_two _ _)
-  simpa [getRegSN] using! this
+  simpa [getRegSN] using this
 
 /-- `xorRegS(z, base, stride, n, v) = z ⊕ Σ i < n . bit(v, i)*2^(base + stride*i)` -/
 def xorRegSN (z base stride n v : Nat) : Nat := Nat.xor z (maskN n base stride (fun i ↦ bitN v i))
@@ -575,7 +571,8 @@ theorem getRegS_value (de : DefEnv)
         (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
           (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
             (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)))))
-      (valN_pow _ _ _ _ _ 2 i (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)))
+      (valN_pow _ _ _ _ _ 2 i (evalF_lit_any _ _ _ _)
+        (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)))
   · congr 2
     apply List.map_congr_left
     intro i _
@@ -710,7 +707,7 @@ theorem resetAt_word_pair (dim w : Nat) (hw : w < dim) (x x' : Nat) :
       · simp [update, hq]
     · rw [ite_eq_right hy]
       by_cases hq : q = w
-      · subst hq; simp only [ite_true]; simpa using! hy
+      · subst hq; simp only [ite_true]; simpa using hy
       · rw [ite_eq_right hq]
   show c_eval (writeCell dim w w) (outerOf dim (Nat.testBit x) (Nat.testBit x')) = _
   rw [writeCell_pair_channel dim w w hw hw, hflip x, hflip x']
@@ -899,7 +896,8 @@ theorem SetFrame.clrN_adm {adm : Nat → Prop} : ∀ (B : List Nat), (∀ w ∈ 
   | w :: t, h, x, hx => by
     show adm (clrN t (setRegN x w 1 0))
     apply SetFrame.clrN_adm t (fun v hv ↦ h v (List.mem_cons_of_mem _ hv))
-    exact (h w List.mem_cons_self x _ (fun q hq ↦ by rw [testBit_setRegN_one, ite_eq_right hq])).mp hx
+    exact (h w List.mem_cons_self x _ (fun q hq ↦ by rw [testBit_setRegN_one, ite_eq_right hq])).mp
+      hx
 
 theorem setProj_X_comm (dim : Nat) (adm : Nat → Prop) {w : Nat} (hw : w < dim)
     (hs : SetFrame adm w) :
@@ -1154,7 +1152,8 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter (labelOf expand_outerOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
-open FormalRV.QParamSpec.Basis (mix mix_nil mix_append mix_smul XCov XCov_useq XCov_meas XCov_skip XCov_H XCov_X cEval_mix)
+open FormalRV.QParamSpec.Basis
+  (mix mix_nil mix_append mix_smul XCov XCov_useq XCov_meas XCov_skip XCov_H XCov_X cEval_mix)
 open FormalRV.QParamSpec.Basis (xConj)
 open Matrix
 
@@ -1179,7 +1178,7 @@ theorem relCell_pair {dim : Nat} {P : BaseCom dim} {ω : (Nat → Bool) → ℂ}
     (Com.meas r (Com.useq P (Com.embedU (BaseUCom.X q))) Com.cskip))) (outerOf dim f g) = _
   rw [hc]
   exact FormalRV.QParamSpec.Hoare.fresh_record_pair_mix dim r hr _ _
-    (by simpa only [update_neq _ _ _ _ (Ne.symm hqr)] using! hfr)
-    (by simpa only [update_neq _ _ _ _ (Ne.symm hqr)] using! hgr)
+    (by simpa only [update_neq _ _ _ _ (Ne.symm hqr)] using hfr)
+    (by simpa only [update_neq _ _ _ _ (Ne.symm hqr)] using hgr)
 
 end GEWordContract

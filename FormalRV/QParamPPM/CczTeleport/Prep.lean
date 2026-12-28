@@ -87,14 +87,17 @@ theorem hzConj_ccxW {x y z : Fin n} (hxz : x ≠ z) (hyz : y ≠ z) :
 private theorem hMatrix_proj0 :
     hMatrix * proj0 = ((Real.sqrt 2 / 2 : ℝ) : ℂ) • FormalRV.Compile.Passes.Fusion.col 1 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [hMatrix, proj0, FormalRV.Compile.Passes.Fusion.col, Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;>
+    simp [hMatrix, proj0, FormalRV.Compile.Passes.Fusion.col, Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- **The preparation on three clean wires is the `|CCZ⟩` insertion.** -/
 theorem prep_insert {x y z : Fin n} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
     wireOp n z hMatrix * (ccxW x y z * (wireOp n y hMatrix * (wireOp n x hMatrix *
         (wireOp n x proj0 * (wireOp n y proj0 * wireOp n z proj0))))) =
       ((Real.sqrt 8 : ℂ))⁻¹ • (cczW x y z *
-        (wireOp n x (FormalRV.Compile.Passes.Fusion.col 1 1) * (wireOp n y (FormalRV.Compile.Passes.Fusion.col 1 1) * wireOp n z (FormalRV.Compile.Passes.Fusion.col 1 1)))) := by
+        (wireOp n x (FormalRV.Compile.Passes.Fusion.col 1 1) *
+        (wireOp n y (FormalRV.Compile.Passes.Fusion.col 1 1) *
+        wireOp n z (FormalRV.Compile.Passes.Fusion.col 1 1)))) := by
   -- `H_z H_z = 1` after the `CCX`, then the three `H · |0⟩⟨0|` meet
   rw [show wireOp n z hMatrix * (ccxW x y z * (wireOp n y hMatrix * (wireOp n x hMatrix *
         (wireOp n x proj0 * (wireOp n y proj0 * wireOp n z proj0))))) =
@@ -104,7 +107,6 @@ theorem prep_insert {x y z : Fin n} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠
     simp only [Matrix.mul_assoc]
     rw [← Matrix.mul_assoc (wireOp n z hMatrix) (wireOp n z hMatrix), wireOp_h_sq, Matrix.one_mul]]
   rw [hzConj_ccxW hxz hyz]
-  congr 1
   have c1 : wireOp n x hMatrix * (wireOp n x proj0 * (wireOp n y proj0 * wireOp n z proj0)) =
       wireOp n x (hMatrix * proj0) * (wireOp n y proj0 * wireOp n z proj0) := by
     rw [← Matrix.mul_assoc, wireOp_mul_same]
@@ -126,7 +128,8 @@ theorem prep_insert {x y z : Fin n} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠
   have h2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   have hs : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
   have h8 : Real.sqrt 8 = 2 * Real.sqrt 2 := by
-    rw [show (8 : ℝ) = 2 ^ 2 * 2 by norm_num, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
+    rw [show (8 : ℝ) = 2 ^ 2 *
+      2 by norm_num, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
   have key : (Real.sqrt 2 / 2) * ((Real.sqrt 2 / 2) * (Real.sqrt 2 / 2)) = (Real.sqrt 8)⁻¹ := by
     rw [h8]
     field_simp

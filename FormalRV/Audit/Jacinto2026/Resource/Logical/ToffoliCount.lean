@@ -29,13 +29,13 @@ a physical estimate. No `sorry`, no `axiom`, no `native_decide`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
 
 namespace FormalRV.Audit.Jacinto2026.ResourceCount
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt unrollAsc unrollDown)
-open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq cost_unrollAsc_const cost_unrollAsc_sum)
+open FormalRV.QParamSpec.BasisCostAlgebra
+  (cost_seq cost_add_eq cost_unrollAsc_const cost_unrollAsc_sum)
 open FormalRV.Audit.Jacinto2026.Semantic
 
 variable {aenv : ArrEnv}
@@ -52,8 +52,8 @@ each member costs what `FormalRV/Examples/MeasAdder/Resource.lean` proves at the
 abbrev addMap (a b : GExpr) : MapExpr := MapExpr.gen (.add a b)
 
 theorem gidneyFirst_placed (f : Nat) (env lenv : VarEnv) (a b : GExpr) (args : List GExpr) :
-    (elabAt jcGadgets aenv (f + 4) env (Circ.call "gidneyFirst" args (addMap a b))).costN? 0 lenv aenv
-      = some { t := 7, toff := 1, cliff := 2 } := by
+    (elabAt jcGadgets aenv (f + 4) env (Circ.call "gidneyFirst" args (addMap a b))).costN? 0
+    lenv aenv = some { t := 7, toff := 1, cliff := 2 } := by
   obtain ⟨d, hfind, hbody⟩ : ∃ d : GadgetDef, GadgetEnv.find jcGadgets "gidneyFirst" = some d ∧
       d.body = Circ.seq (Circ.CCX (.lit 0) (.lit 1) (.lit 2))
         (Circ.seq (Circ.CX (.lit 2) (.lit 3)) (Circ.CX (.lit 2) (.lit 4))) := ⟨_, rfl, rfl⟩
@@ -70,14 +70,16 @@ theorem gidneyFirst_placed (f : Nat) (env lenv : VarEnv) (a b : GExpr) (args : L
 private abbrev t3 (e : GExpr) : GExpr := GExpr.mul (.lit 3) e
 
 theorem gidneyInterior_placed (f : Nat) (env lenv : VarEnv) (a b : GExpr) (args : List GExpr) :
-    (elabAt jcGadgets aenv (f + 5) env (Circ.call "gidneyInterior" args (addMap a b))).costN? 0 lenv aenv
-      = some { t := 7, toff := 1, cliff := 3 } := by
+    (elabAt jcGadgets aenv (f + 5) env (Circ.call "gidneyInterior" args (addMap a b))).costN? 0
+    lenv aenv = some { t := 7, toff := 1, cliff := 3 } := by
   obtain ⟨d, hfind, hbody⟩ : ∃ d : GadgetDef, GadgetEnv.find jcGadgets "gidneyInterior" = some d ∧
       d.body = Circ.seq
         (Circ.CCX (t3 (.var "i")) (.add (t3 (.var "i")) (.lit 1)) (.add (t3 (.var "i")) (.lit 2)))
-        (Circ.seq (Circ.CX (.add (t3 (.sub (.var "i") (.lit 1))) (.lit 2)) (.add (t3 (.var "i")) (.lit 2)))
+        (Circ.seq (Circ.CX (.add (t3 (.sub (.var "i") (.lit 1))) (.lit 2))
+          (.add (t3 (.var "i")) (.lit 2)))
           (Circ.seq (Circ.CX (.add (t3 (.var "i")) (.lit 2)) (t3 (.add (.var "i") (.lit 1))))
-            (Circ.CX (.add (t3 (.var "i")) (.lit 2)) (.add (t3 (.add (.var "i") (.lit 1))) (.lit 1))))) :=
+            (Circ.CX (.add (t3 (.var "i")) (.lit 2))
+            (.add (t3 (.add (.var "i") (.lit 1))) (.lit 1))))) :=
     ⟨_, rfl, rfl⟩
   obtain ⟨w1, w2, w3, w4, w5, w6, w7, w8, w9, hb⟩ : ∃ w1 w2 w3 w4 w5 w6 w7 w8 w9 : GExpr,
       Circ.place (MapExpr.freeze env aenv (addMap a b))
@@ -91,10 +93,10 @@ theorem gidneyInterior_placed (f : Nat) (env lenv : VarEnv) (a b : GExpr) (args 
 
 theorem gidneyLast_placed (f : Nat) (env lenv : VarEnv) (a b iE : GExpr)
     (hi : iE.eval env aenv ≠ 0) :
-    (elabAt jcGadgets aenv (f + 4) env (Circ.call "gidneyLast" [iE] (addMap a b))).costN? 0 lenv aenv
-      = some { t := 7, toff := 1, cliff := 1 } := by
-  obtain ⟨d, hfind, hparams, hbody⟩ : ∃ d : GadgetDef, GadgetEnv.find jcGadgets "gidneyLast" = some d ∧
-      d.params = ["i"] ∧
+    (elabAt jcGadgets aenv (f + 4) env (Circ.call "gidneyLast" [iE] (addMap a b))).costN? 0
+    lenv aenv = some { t := 7, toff := 1, cliff := 1 } := by
+  obtain ⟨d, hfind, hparams, hbody⟩ : ∃ d : GadgetDef, GadgetEnv.find jcGadgets "gidneyLast" =
+    some d ∧ d.params = ["i"] ∧
       d.body = Circ.seq
         (Circ.CCX (t3 (.var "i")) (.add (t3 (.var "i")) (.lit 1)) (.add (t3 (.var "i")) (.lit 2)))
         (Circ.ite (GPred.nonzero (.var "i"))
@@ -115,10 +117,10 @@ theorem gidneyLast_placed (f : Nat) (env lenv : VarEnv) (a b iE : GExpr)
   rfl
 
 theorem finalCxCascade_placed (f : Nat) (env lenv : VarEnv) (a b nE : GExpr) :
-    (elabAt jcGadgets aenv (f + 3) env (Circ.call "finalCxCascade" [nE] (addMap a b))).costN? 0 lenv aenv
-      = some { cliff := nE.eval env aenv } := by
-  obtain ⟨d, hfind, hparams, hbody⟩ : ∃ d : GadgetDef, GadgetEnv.find jcGadgets "finalCxCascade" = some d ∧
-      d.params = ["n"] ∧ d.body = Circ.forRange "i" (.lit 0) (.var "n")
+    (elabAt jcGadgets aenv (f + 3) env (Circ.call "finalCxCascade" [nE] (addMap a b))).costN? 0
+    lenv aenv = some { cliff := nE.eval env aenv } := by
+  obtain ⟨d, hfind, hparams, hbody⟩ : ∃ d : GadgetDef, GadgetEnv.find jcGadgets "finalCxCascade" =
+    some d ∧ d.params = ["n"] ∧ d.body = Circ.forRange "i" (.lit 0) (.var "n")
         (Circ.CX (t3 (.var "i")) (.add (t3 (.var "i")) (.lit 1))) := ⟨_, rfl, rfl, rfl⟩
   obtain ⟨w1, w2, hb⟩ : ∃ w1 w2 : GExpr,
       Circ.place (MapExpr.freeze env aenv (addMap a b))
@@ -155,14 +157,16 @@ theorem gidneyMeasLastRev_placed (f : Nat) (env lenv : VarEnv) (a b iE cbE : GEx
           (Circ.seq (Circ.measure (.add (t3 (.var "i")) (.lit 2)) (.var "cb"))
             (Circ.cif (.var "cb")
               (Circ.seq (Circ.X (.add (t3 (.var "i")) (.lit 1)))
-                (Circ.seq (Circ.ctrl (t3 (.var "i")) (Circ.Rz (.add (t3 (.var "i")) (.lit 1)) (.lit 0)))
+                (Circ.seq (Circ.ctrl (t3 (.var "i"))
+                (Circ.Rz (.add (t3 (.var "i")) (.lit 1)) (.lit 0)))
                   (Circ.seq (Circ.X (.add (t3 (.var "i")) (.lit 1)))
                     (Circ.X (.add (t3 (.var "i")) (.lit 2))))))))) := ⟨_, rfl, rfl, rfl⟩
   obtain ⟨w1, w2, w3, w4, c, w5, w6, w7, w8, w9, hb⟩ : ∃ w1 w2 w3 w4 c w5 w6 w7 w8 w9 : GExpr,
       Circ.place (MapExpr.freeze env aenv (addMap a b))
-        (Circ.substE (d.params.zip ([iE, cbE].map (fun e => GExpr.lit (GExpr.eval env aenv e)))) d.body)
-      = some (Circ.seq (Circ.ite (GPred.nonzero (.lit (iE.eval env aenv))) (Circ.CX w1 w2) Circ.skip)
-          (Circ.seq (Circ.H w3) (Circ.seq (Circ.measure w4 c) (Circ.cif c
+        (Circ.substE (d.params.zip ([iE, cbE].map (fun e => GExpr.lit (GExpr.eval env aenv e))))
+        d.body)
+      = some (Circ.seq (Circ.ite (GPred.nonzero (.lit (iE.eval env aenv))) (Circ.CX w1 w2)
+        Circ.skip) (Circ.seq (Circ.H w3) (Circ.seq (Circ.measure w4 c) (Circ.cif c
             (Circ.seq (Circ.X w5) (Circ.seq (Circ.ctrl w6 (Circ.Rz w7 (.lit 0)))
               (Circ.seq (Circ.X w8) (Circ.X w9)))))))) := by
     rw [hparams, hbody]; exact ⟨_, _, _, _, _, _, _, _, _, _, rfl⟩
@@ -175,20 +179,22 @@ theorem gidneyMeasLastRev_placed (f : Nat) (env lenv : VarEnv) (a b iE cbE : GEx
       simp only [GPred.eval, bne_iff_ne, ne_eq]; exact hi)]
   rfl
 
-theorem gidneyMeasInteriorRev_placed (f : Nat) (env lenv : VarEnv) (a b : GExpr) (args : List GExpr) :
-    (elabAt jcGadgets aenv (f + 12) env
+theorem gidneyMeasInteriorRev_placed (f : Nat) (env lenv : VarEnv) (a b : GExpr)
+    (args : List GExpr) : (elabAt jcGadgets aenv (f + 12) env
       (Circ.call "gidneyMeasInteriorRev" args (addMap a b))).costN? 0 lenv aenv
       = some { cliff := 10, meas := 1 } := by
   obtain ⟨d, hfind, hbody⟩ : ∃ d : GadgetDef,
       GadgetEnv.find jcGadgets "gidneyMeasInteriorRev" = some d ∧
-      d.body = Circ.seq (Circ.CX (.add (t3 (.var "i")) (.lit 2)) (.add (t3 (.add (.var "i") (.lit 1))) (.lit 1)))
+      d.body = Circ.seq (Circ.CX (.add (t3 (.var "i")) (.lit 2))
+        (.add (t3 (.add (.var "i") (.lit 1))) (.lit 1)))
         (Circ.seq (Circ.CX (.add (t3 (.var "i")) (.lit 2)) (t3 (.add (.var "i") (.lit 1))))
-          (Circ.seq (Circ.CX (.add (t3 (.sub (.var "i") (.lit 1))) (.lit 2)) (.add (t3 (.var "i")) (.lit 2)))
-            (Circ.seq (Circ.H (.add (t3 (.var "i")) (.lit 2)))
+          (Circ.seq (Circ.CX (.add (t3 (.sub (.var "i") (.lit 1))) (.lit 2))
+          (.add (t3 (.var "i")) (.lit 2))) (Circ.seq (Circ.H (.add (t3 (.var "i")) (.lit 2)))
               (Circ.seq (Circ.measure (.add (t3 (.var "i")) (.lit 2)) (.var "cb"))
                 (Circ.cif (.var "cb")
                   (Circ.seq (Circ.X (.add (t3 (.var "i")) (.lit 1)))
-                    (Circ.seq (Circ.ctrl (t3 (.var "i")) (Circ.Rz (.add (t3 (.var "i")) (.lit 1)) (.lit 0)))
+                    (Circ.seq (Circ.ctrl (t3 (.var "i"))
+                    (Circ.Rz (.add (t3 (.var "i")) (.lit 1)) (.lit 0)))
                       (Circ.seq (Circ.X (.add (t3 (.var "i")) (.lit 1)))
                         (Circ.X (.add (t3 (.var "i")) (.lit 2))))))))))) := ⟨_, rfl, rfl⟩
   obtain ⟨w1, w2, w3, w4, w5, w6, w7, w8, c, w9, w10, w11, w12, w13, hb⟩ :
@@ -257,12 +263,14 @@ theorem gidneyForwardProp_placed (f : Nat) (env lenv : VarEnv) (a b mE : GExpr) 
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest lenv aenv 0
     { t := 7, toff := 1, cliff := 2 } { t := 7, toff := 1, cliff := 3 } ?_ ?_ j) ?_
   · rw [show f + 6 = (f + 5) + 1 from rfl, FormalRV.QParam.elab_ite,
-      ite_eq_right (show ¬ (GPred.nonzero (.var "i")).eval (("i", (GExpr.lit 0).eval env aenv + 0) :: env) aenv
+      ite_eq_right (show ¬ (GPred.nonzero (.var "i")).eval
+      (("i", (GExpr.lit 0).eval env aenv + 0) :: env) aenv
         = true by simp [GPred.eval, GExpr.eval_var, List.find?]; rfl)]
     exact gidneyFirst_placed (f + 1) _ lenv a2 b2 []
   · intro k
     rw [show f + 6 = (f + 5) + 1 from rfl, FormalRV.QParam.elab_ite,
-      ite_eq_left (show (GPred.nonzero (.var "i")).eval (("i", (GExpr.lit 0).eval env aenv + (k + 1)) :: env) aenv
+      ite_eq_left (show (GPred.nonzero (.var "i")).eval
+      (("i", (GExpr.lit 0).eval env aenv + (k + 1)) :: env) aenv
         = true by simp [GPred.eval, GExpr.eval_var, List.find?])]
     exact gidneyInterior_placed f _ lenv a1 b1 _
   · simp only [Option.some_inj, Cost.mk.injEq]
@@ -306,19 +314,22 @@ theorem gidneyMeasReverse_placed (f : Nat) (env lenv : VarEnv) (a b nE cbE : GEx
   obtain ⟨d, hfind, hparams, hbody⟩ : ∃ d : GadgetDef,
       GadgetEnv.find jcGadgets "gidneyMeasReverse" = some d ∧ d.params = ["n", "cb"] ∧
       d.body = Circ.seq
-        (Circ.call "gidneyMeasLastRev" [.sub (.var "n") (.lit 1), .var "cb"] (MapExpr.gen (.var "#i")))
-        (Circ.seq
+        (Circ.call "gidneyMeasLastRev" [.sub (.var "n") (.lit 1), .var "cb"]
+        (MapExpr.gen (.var "#i"))) (Circ.seq
           (Circ.forRange "k" (.lit 0) (.sub (.var "n") (.lit 2))
             (Circ.call "gidneyMeasInteriorRev"
-              [.sub (.sub (.var "n") (.lit 2)) (.var "k"), .add (.add (.var "cb") (.lit 1)) (.var "k")]
-              (MapExpr.gen (.var "#i"))))
+              [.sub (.sub (.var "n") (.lit 2)) (.var "k"),
+              .add (.add (.var "cb") (.lit 1)) (.var "k")] (MapExpr.gen (.var "#i"))))
           (Circ.call "gidneyMeasFirstRev" [.sub (.add (.var "cb") (.var "n")) (.lit 1)]
             (MapExpr.gen (.var "#i")))) := ⟨_, rfl, rfl, rfl⟩
-  obtain ⟨a1, b1, a2, b2, a3, b3, args2, args3, hb⟩ : ∃ (a1 b1 a2 b2 a3 b3 : GExpr) (args2 args3 : List GExpr),
+  obtain ⟨a1, b1, a2, b2, a3, b3, args2, args3, hb⟩ :
+    ∃ (a1 b1 a2 b2 a3 b3 : GExpr) (args2 args3 : List GExpr),
       Circ.place (MapExpr.freeze env aenv (addMap a b))
-        (Circ.substE (d.params.zip ([nE, cbE].map (fun e => GExpr.lit (GExpr.eval env aenv e)))) d.body)
+        (Circ.substE (d.params.zip ([nE, cbE].map (fun e => GExpr.lit (GExpr.eval env aenv e))))
+        d.body)
       = some (Circ.seq
-          (Circ.call "gidneyMeasLastRev" [.sub (.lit (nE.eval env aenv)) (.lit 1), .lit (cbE.eval env aenv)]
+          (Circ.call "gidneyMeasLastRev"
+          [.sub (.lit (nE.eval env aenv)) (.lit 1), .lit (cbE.eval env aenv)]
             (addMap a1 b1))
           (Circ.seq
             (Circ.forRange "k" (.lit 0) (.sub (.lit (nE.eval env aenv)) (.lit 2))
@@ -396,8 +407,8 @@ theorem ToffIs.cif {c : GExpr} {b : Circ} {lenv : VarEnv} {t : Nat} (h : ToffIs 
   obtain ⟨x, hx, rfl⟩ := h
   exact ⟨x, by simp [Circ.costN?, hx], rfl⟩
 
-theorem ToffIs.congr {c : Circ} {lenv : VarEnv} {t t' : Nat} (h : ToffIs c lenv aenv t) (e : t = t') :
-    ToffIs c lenv aenv t' := e ▸ h
+theorem ToffIs.congr {c : Circ} {lenv : VarEnv} {t t' : Nat} (h : ToffIs c lenv aenv t)
+    (e : t = t') : ToffIs c lenv aenv t' := e ▸ h
 
 theorem ToffIs.seq' {a b : Circ} {lenv : VarEnv} {p q t : Nat} (ha : ToffIs a lenv aenv p)
     (hb : ToffIs b lenv aenv q) (e : p + q = t) : ToffIs (a ⨾ b) lenv aenv t :=
@@ -418,16 +429,20 @@ theorem jcMeasureX_toff (f : Nat) (env lenv : VarEnv) (WE tBE cbE : GExpr) :
     ToffIs (elabAt jcGadgets aenv (f + 6) env
       (Circ.call "jcMeasureX" [WE, tBE, cbE] (MapExpr.gen (.var "#i")))) lenv aenv 0 := by
   have hfind : GadgetEnv.find jcGadgets "jcMeasureX" = some (jcDef "jcMeasureX") := rfl
-  rw [show f + 6 = (f + 5) + 1 from rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv (f + 5) env hfind _ rfl]
+  rw [show f + 6 = (f + 5) + 1 from rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv (f + 5) env
+    hfind _ rfl]
   show ToffIs (elabAt jcGadgets aenv ((f + 4) + 1) env
     (Circ.forRange "i" (.lit 0) (.lit (WE.eval env aenv)) _)) lenv aenv 0
   rw [FormalRV.QParam.elab_forRange]
   have h := ToffIs.unroll (aenv := aenv) (lenv := lenv) (t := fun _ => 0) (g := fun k =>
     elabAt jcGadgets aenv (f + 4) (("i", (GExpr.lit 0).eval env aenv + k) :: env)
       (Circ.seq (Circ.H (.add (.lit (tBE.eval env aenv)) (.var "i")))
-        (Circ.seq (Circ.measure (.add (.lit (tBE.eval env aenv)) (.var "i")) (.add (.lit (cbE.eval env aenv)) (.var "i")))
-          (Circ.cif (.add (.lit (cbE.eval env aenv)) (.var "i")) (Circ.X (.add (.lit (tBE.eval env aenv)) (.var "i")))))))
-    (fun k => ⟨_, rfl, rfl⟩) ((GExpr.lit (WE.eval env aenv)).eval env aenv - (GExpr.lit 0).eval env aenv)
+        (Circ.seq (Circ.measure (.add (.lit (tBE.eval env aenv)) (.var "i"))
+        (.add (.lit (cbE.eval env aenv)) (.var "i")))
+          (Circ.cif (.add (.lit (cbE.eval env aenv)) (.var "i"))
+          (Circ.X (.add (.lit (tBE.eval env aenv)) (.var "i")))))))
+    (fun k => ⟨_, rfl, rfl⟩)
+      ((GExpr.lit (WE.eval env aenv)).eval env aenv - (GExpr.lit 0).eval env aenv)
   exact h.congr (by simp)
 
 
@@ -437,10 +452,12 @@ theorem jcUnaryInit_toff (F : Nat) (hF : 7 ≤ F) (env lenv : VarEnv) (lbE aBE u
       (∑ j ∈ Finset.range (lbE.eval env aenv), 2 ^ j) := by
   obtain ⟨f, rfl⟩ := fuel_split hF
   have hfind : GadgetEnv.find jcGadgets "jcUnaryInit" = some (jcDef "jcUnaryInit") := rfl
-  rw [show f + 7 = (f + 6) + 1 from rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv (f + 6) env hfind _ rfl]
+  rw [show f + 7 = (f + 6) + 1 from rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv (f + 6) env
+    hfind _ rfl]
   show ToffIs (elabAt jcGadgets aenv ((f + 5) + 1) env (Circ.seq (Circ.X _)
     (Circ.forRange "j" (.lit 0) (.lit (lbE.eval env aenv))
-      (Circ.forRange "p" (.lit 0) (GExpr.pow (.lit 2) (.var "j")) (Circ.seq (Circ.CCX _ _ _) (Circ.CX _ _)))))) lenv aenv _
+      (Circ.forRange "p" (.lit 0) (GExpr.pow (.lit 2) (.var "j"))
+      (Circ.seq (Circ.CCX _ _ _) (Circ.CX _ _)))))) lenv aenv _
   rw [FormalRV.QParam.elab_seq, show f + 5 = (f + 4) + 1 from rfl, FormalRV.QParam.elab_forRange]
   refine (ToffIs.seq ⟨_, rfl, rfl⟩ (ToffIs.unroll' (fun j => 2 ^ j) (fun j => ?_) rfl)).congr
     (by simp [nexpr_eval])
@@ -453,10 +470,13 @@ theorem jcUnaryDeinit_toff (F : Nat) (hF : 12 ≤ F) (env lenv : VarEnv) (lbE aB
       (Circ.call "jcUnaryDeinit" [lbE, aBE, uBE, cbE] (MapExpr.gen (.var "#i")))) lenv aenv 0 := by
   obtain ⟨f, rfl⟩ := fuel_split hF
   have hfind : GadgetEnv.find jcGadgets "jcUnaryDeinit" = some (jcDef "jcUnaryDeinit") := rfl
-  rw [show f + 12 = (f + 11) + 1 from rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv (f + 11) env hfind _ rfl]
+  rw [show f + 12 = (f + 11) + 1 from rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv (f + 11) env
+    hfind _ rfl]
   show ToffIs (elabAt jcGadgets aenv ((f + 10) + 1) env (Circ.seq
-    (Circ.forRange "jj" (.lit 0) _ (Circ.forRange "p" (.lit 0) _ (Circ.seq (Circ.CX _ _) (Circ.seq (Circ.H _)
-      (Circ.seq (Circ.measure _ _) (Circ.cif _ (Circ.seq (Circ.ctrl _ (Circ.Rz _ (.lit 0))) (Circ.X _))))))))
+    (Circ.forRange "jj" (.lit 0) _
+    (Circ.forRange "p" (.lit 0) _ (Circ.seq (Circ.CX _ _) (Circ.seq (Circ.H _)
+      (Circ.seq (Circ.measure _ _)
+      (Circ.cif _ (Circ.seq (Circ.ctrl _ (Circ.Rz _ (.lit 0))) (Circ.X _))))))))
     (Circ.X _))) lenv aenv 0
   rw [FormalRV.QParam.elab_seq, show f + 10 = (f + 9) + 1 from rfl, FormalRV.QParam.elab_forRange]
   refine (ToffIs.seq (ToffIs.unroll' (fun _ => 0) (fun jj => ?_) (by simp)) ⟨_, rfl, rfl⟩).congr rfl
@@ -470,12 +490,15 @@ theorem jcCarryTail_toff (F : Nat) (hF : 12 ≤ F) (env lenv : VarEnv) (nnE nLE 
       (nLE.eval env aenv - 1 - nnE.eval env aenv) := by
   obtain ⟨f, rfl⟩ := fuel_split hF
   have hfind : GadgetEnv.find jcGadgets "jcCarryTail" = some (jcDef "jcCarryTail") := rfl
-  rw [show f + 12 = (f + 11) + 1 from rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv (f + 11) env hfind _ rfl]
+  rw [show f + 12 = (f + 11) + 1 from rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv (f + 11) env
+    hfind _ rfl]
   show ToffIs (elabAt jcGadgets aenv ((f + 10) + 1) env (Circ.seq
     (Circ.forRange "i" (.lit (nnE.eval env aenv)) (.sub (.lit (nLE.eval env aenv)) (.lit 1))
       (Circ.seq (Circ.CX _ _) (Circ.seq (Circ.CCX _ _ _) (Circ.CX _ _))))
-    (Circ.seq (Circ.CX _ _) (Circ.forRange "k" (.lit 0) _ (Circ.seq (Circ.CX _ _) (Circ.seq (Circ.H _)
-      (Circ.seq (Circ.measure _ _) (Circ.cif _ (Circ.seq (Circ.ctrl _ (Circ.Rz _ (.lit 0))) (Circ.X _)))))))))) lenv aenv _
+    (Circ.seq (Circ.CX _ _) (Circ.forRange "k" (.lit 0) _
+      (Circ.seq (Circ.CX _ _) (Circ.seq (Circ.H _)
+      (Circ.seq (Circ.measure _ _)
+      (Circ.cif _ (Circ.seq (Circ.ctrl _ (Circ.Rz _ (.lit 0))) (Circ.X _)))))))))) lenv aenv _
   rw [FormalRV.QParam.elab_seq, show f + 10 = (f + 9) + 1 from rfl, FormalRV.QParam.elab_forRange,
     FormalRV.QParam.elab_seq, show f + 9 = (f + 8) + 1 from rfl, FormalRV.QParam.elab_forRange]
   refine (ToffIs.seq (ToffIs.unroll_const _ (c := 1) (fun k => ⟨_, rfl, rfl⟩))
@@ -487,10 +510,12 @@ theorem jcScUncompute_toff (F : Nat) (hF : 14 ≤ F) (env lenv : VarEnv) (args :
       (Circ.call "jcScUncompute" args (MapExpr.gen (.var "#i")))) lenv aenv 0 := by
   obtain ⟨f, rfl⟩ := fuel_split hF
   have hfind : GadgetEnv.find jcGadgets "jcScUncompute" = some (jcDef "jcScUncompute") := rfl
-  rw [show f + 14 = (f + 13) + 1 from rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv (f + 13) env hfind _ rfl]
+  rw [show f + 14 = (f + 13) + 1 from rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv (f + 13) env
+    hfind _ rfl]
   show ToffIs (elabAt jcGadgets aenv ((f + 12) + 1) env (Circ.forRange "k" (.lit 0) _
     (Circ.seq (Circ.CX _ _) (Circ.seq (Circ.ite _ (Circ.CX _ _) Circ.skip) (Circ.seq (Circ.H _)
-      (Circ.seq (Circ.measure _ _) (Circ.seq (Circ.cif _ (Circ.seq (Circ.ctrl _ (Circ.Rz _ (.lit 0))) (Circ.X _)))
+      (Circ.seq (Circ.measure _ _)
+      (Circ.seq (Circ.cif _ (Circ.seq (Circ.ctrl _ (Circ.Rz _ (.lit 0))) (Circ.X _)))
         (Circ.ite _ (Circ.seq (Circ.CX _ _) (Circ.CX _ _)) Circ.skip)))))))) lenv aenv 0
   rw [FormalRV.QParam.elab_forRange]
   refine (ToffIs.unroll_const _ (c := 0) (fun k => ?_)).congr (by simp)
@@ -512,12 +537,13 @@ theorem jcScCtrlAddConst_toff (F : Nat) (hF : 22 ≤ F) (env lenv : VarEnv)
     (Circ.ite (GPred.nonzero (.lit (oddE.eval env aenv))) (Circ.CCX _ _ _) Circ.skip)
     (Circ.seq (Circ.forRange "i" (.lit 1) (.sub (.lit (nLE.eval env aenv)) (.lit 1))
         (Circ.seq (Circ.CX _ _) (Circ.seq (Circ.ite _ (Circ.CX _ _) Circ.skip)
-          (Circ.seq (Circ.CCX _ _ _) (Circ.seq (Circ.ite _ (Circ.CX _ _) Circ.skip) (Circ.CX _ _))))))
+          (Circ.seq (Circ.CCX _ _ _)
+          (Circ.seq (Circ.ite _ (Circ.CX _ _) Circ.skip) (Circ.CX _ _))))))
       (Circ.seq (Circ.CX _ _) (Circ.seq (Circ.ite _ (Circ.CX _ _) Circ.skip)
         (Circ.seq (Circ.call "jcScUncompute" _ (MapExpr.gen (.var "#i")))
           (Circ.ite _ (Circ.seq (Circ.H _) (Circ.seq (Circ.measure _ _)
-            (Circ.seq (Circ.cif _ (Circ.seq (Circ.ctrl _ (Circ.Rz _ (.lit 0))) (Circ.X _))) (Circ.CX _ _))))
-            Circ.skip))))))) lenv aenv _
+            (Circ.seq (Circ.cif _ (Circ.seq (Circ.ctrl _ (Circ.Rz _ (.lit 0))) (Circ.X _)))
+            (Circ.CX _ _)))) Circ.skip))))))) lenv aenv _
   rw [FormalRV.QParam.elab_seq, show f + 20 = (f + 19) + 1 from rfl, FormalRV.QParam.elab_ite,
     FormalRV.QParam.elab_seq, show f + 19 = (f + 18) + 1 from rfl, FormalRV.QParam.elab_forRange,
     FormalRV.QParam.elab_seq, show f + 18 = (f + 17) + 1 from rfl, FormalRV.QParam.elab_seq,
@@ -544,8 +570,8 @@ theorem jcScCtrlAddConst_toff (F : Nat) (hF : 22 ≤ F) (env lenv : VarEnv)
   toff_walk
 
 
-theorem jcScComparePhase_toff (F : Nat) (hF : 16 ≤ F) (env lenv : VarEnv) (nLE rE xBE cBE cbE : GExpr) :
-    ToffIs (elabAt jcGadgets aenv F env
+theorem jcScComparePhase_toff (F : Nat) (hF : 16 ≤ F) (env lenv : VarEnv)
+    (nLE rE xBE cBE cbE : GExpr) : ToffIs (elabAt jcGadgets aenv F env
       (Circ.call "jcScComparePhase" [nLE, rE, xBE, cBE, cbE] (MapExpr.gen (.var "#i"))))
       lenv aenv (nLE.eval env aenv - 1) := by
   obtain ⟨f, rfl⟩ := fuel_split hF
@@ -558,7 +584,8 @@ theorem jcScComparePhase_toff (F : Nat) (hF : 16 ≤ F) (env lenv : VarEnv) (nLE
         (Circ.seq (Circ.CX _ _) (Circ.seq (Circ.ite _ (Circ.X _) Circ.skip)
           (Circ.seq (Circ.CCX _ _ _) (Circ.seq (Circ.ite _ (Circ.X _) Circ.skip) (Circ.CX _ _))))))
       (Circ.seq (Circ.Rz _ (.lit 0))
-        (Circ.seq (Circ.forRange "k" (.lit 0) _ (Circ.seq (Circ.CX _ _) (Circ.seq (Circ.ite _ (Circ.X _) Circ.skip)
+        (Circ.seq (Circ.forRange "k" (.lit 0) _
+        (Circ.seq (Circ.CX _ _) (Circ.seq (Circ.ite _ (Circ.X _) Circ.skip)
             (Circ.seq (Circ.H _) (Circ.seq (Circ.measure _ _) (Circ.seq
               (Circ.cif _ (Circ.seq (Circ.ctrl _ (Circ.Rz _ (.lit 0))) (Circ.X _)))
               (Circ.seq (Circ.ite _ (Circ.X _) Circ.skip) (Circ.CX _ _))))))))
@@ -607,7 +634,8 @@ theorem jcCosetInit_toff (F : Nat) (hF : 30 ≤ F) (env lenv : VarEnv)
   refine ToffIs.unroll' (fun k => (if 2 ^ k * nnE.eval env aenv % 2 = 0 then 0 else 1)
     + (nLE.eval env aenv - 1 - 1) + (nLE.eval env aenv - 1)) (fun k => ?_) rfl
   simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_cif]
-  refine ToffIs.seq' (p := 0) ⟨_, rfl, rfl⟩ (ToffIs.seq' (jcScCtrlAddConst_toff (f + 26) (by omega) _ lenv
+  refine ToffIs.seq' (p := 0) ⟨_, rfl, rfl⟩
+    (ToffIs.seq' (jcScCtrlAddConst_toff (f + 26) (by omega) _ lenv
     _ _ _ _ _ _ _) (ToffIs.seq' (p := 0) ⟨_, rfl, rfl⟩ (ToffIs.seq' (p := 0) ⟨_, rfl, rfl⟩
       (ToffIs.cif (ToffIs.seq' (p := 0) ⟨_, rfl, rfl⟩
         (jcScComparePhase_toff (f + 23) (by omega) _ lenv _ _ _ _ _) rfl)) rfl) rfl) rfl) ?_
@@ -631,7 +659,8 @@ theorem jcQROM_toff : ∀ (d F : Nat), 6 * d + 14 ≤ F → ∀ (env lenv : VarE
       FormalRV.QParam.elab_call_idM jcGadgets aenv (f + 13) env hfind _ rfl]
     show ToffIs (elabAt jcGadgets aenv ((f + 12) + 1) env
       (Circ.ite (GPred.nonzero (.lit (dE.eval env aenv))) _
-        (Circ.forRange "j" (.lit 0) (.lit (WE.eval env aenv)) (Circ.ite _ (Circ.CX _ _) Circ.skip))))
+        (Circ.forRange "j" (.lit 0) (.lit (WE.eval env aenv))
+        (Circ.ite _ (Circ.CX _ _) Circ.skip))))
       lenv aenv _
     rw [FormalRV.QParam.elab_ite, ite_eq_right (by simp [GPred.eval, nexpr_eval, hd]),
       show f + 12 = (f + 11) + 1 from rfl, FormalRV.QParam.elab_forRange]
@@ -646,13 +675,14 @@ theorem jcQROM_toff : ∀ (d F : Nat), 6 * d + 14 ≤ F → ∀ (env lenv : VarE
     show ToffIs (elabAt jcGadgets aenv ((f + 6 * d + 18) + 1) env
       (Circ.ite (GPred.nonzero (.lit (dE.eval env aenv)))
         (Circ.seq (Circ.CCX _ _ _)
-          (Circ.seq (Circ.call "jcQROM" [.sub (.lit (dE.eval env aenv)) (.lit 1), _, _, _, _, _, _, _, _, _, _]
-              (MapExpr.gen (.var "#i")))
+          (Circ.seq (Circ.call "jcQROM" [.sub (.lit (dE.eval env aenv)) (.lit 1), _, _, _, _, _, _,
+          _, _, _, _] (MapExpr.gen (.var "#i")))
             (Circ.seq (Circ.CX _ _)
-              (Circ.seq (Circ.call "jcQROM" [.sub (.lit (dE.eval env aenv)) (.lit 1), _, _, _, _, _, _, _, _, _, _]
-                  (MapExpr.gen (.var "#i")))
+              (Circ.seq (Circ.call "jcQROM" [.sub (.lit (dE.eval env aenv)) (.lit 1), _, _, _, _, _,
+              _, _, _, _, _] (MapExpr.gen (.var "#i")))
                 (Circ.seq (Circ.CX _ _) (Circ.seq (Circ.H _) (Circ.seq (Circ.measure _ _)
-                  (Circ.cif _ (Circ.seq (Circ.H _) (Circ.seq (Circ.CX _ _) (Circ.seq (Circ.H _) (Circ.X _))))))))))))
+                  (Circ.cif _ (Circ.seq (Circ.H _)
+                  (Circ.seq (Circ.CX _ _) (Circ.seq (Circ.H _) (Circ.X _))))))))))))
         _))
       lenv aenv _
     rw [FormalRV.QParam.elab_ite, ite_eq_left (by simp [GPred.eval, nexpr_eval, hd])]
@@ -678,11 +708,11 @@ theorem jcLookup_toff (wq F : Nat) (hF : 6 * wq + 20 ≤ F) (env lenv : VarEnv)
   rw [show f + (6 * wq + 20) = (f + 6 * wq + 19) + 1 by omega,
     FormalRV.QParam.elab_call_idM jcGadgets aenv (f + 6 * wq + 19) env hfind _ rfl]
   show ToffIs (elabAt jcGadgets aenv ((f + 6 * wq + 18) + 1) env
-    (Circ.seq (Circ.call "jcQROM" [.sub (.lit (wqE.eval env aenv)) (.lit 1), _, _, _, _, _, _, _, _, _, _]
-        (MapExpr.gen (.var "#i")))
+    (Circ.seq (Circ.call "jcQROM" [.sub (.lit (wqE.eval env aenv)) (.lit 1), _, _, _, _, _, _, _,
+    _, _, _] (MapExpr.gen (.var "#i")))
       (Circ.seq (Circ.X _)
-        (Circ.seq (Circ.call "jcQROM" [.sub (.lit (wqE.eval env aenv)) (.lit 1), _, _, _, _, _, _, _, _, _, _]
-            (MapExpr.gen (.var "#i")))
+        (Circ.seq (Circ.call "jcQROM" [.sub (.lit (wqE.eval env aenv)) (.lit 1), _, _, _, _, _, _,
+        _, _, _, _] (MapExpr.gen (.var "#i")))
           (Circ.X _)))))
     lenv aenv _
   have hd : (GExpr.sub (.lit (wqE.eval env aenv)) (.lit 1)).eval env aenv = wq - 1 := by
@@ -706,8 +736,8 @@ theorem jcAdder_toff (nn F : Nat) (hF : 22 ≤ F) (hnn : 2 ≤ nn) (env lenv : V
     FormalRV.QParam.elab_call_idM jcGadgets aenv (f + 21) env hfind _ rfl]
   show ToffIs (elabAt jcGadgets aenv ((f + 20) + 1) env
     (Circ.seq (Circ.call "gidneyForward" [.lit (nnE.eval env aenv)] (MapExpr.gen (.add _ _)))
-      (Circ.seq (Circ.call "jcCarryTail" [.lit (nnE.eval env aenv), .lit (nLE.eval env aenv), _, _, _]
-          (MapExpr.gen (.var "#i")))
+      (Circ.seq (Circ.call "jcCarryTail" [.lit (nnE.eval env aenv), .lit (nLE.eval env aenv),
+      _, _, _] (MapExpr.gen (.var "#i")))
         (Circ.seq (Circ.call "finalCxCascade" [.lit (nnE.eval env aenv)] (MapExpr.gen (.add _ _)))
           (Circ.call "gidneyMeasReverse" [.lit (nnE.eval env aenv), _] (MapExpr.gen (.add _ _)))))))
     lenv aenv _
@@ -722,7 +752,8 @@ theorem jcAdder_toff (nn F : Nat) (hF : 22 ≤ F) (hnn : 2 ≤ nn) (env lenv : V
 
 
 /-- The Toffolis of round `t` of the measured unlookup's phase lookup: the unary register's
-release-and-advance `CCX`es, one per `k < hq − 1` with `2^(k+1) ∣ t + 1`, except at the last round. -/
+release-and-advance `CCX`es, one per `k < hq − 1` with `2^(k+1) ∣ t + 1`, except at the last
+round. -/
 def unlookCell (hq t : Nat) : Nat :=
   if (t + 1) % 2 ^ hq = 0 then 0
   else ∑ k ∈ Finset.range (hq - 1), if (t + 1) % 2 ^ (k + 1) = 0 then 1 else 0
@@ -739,7 +770,8 @@ theorem jcUnlookup_toff (F : Nat) (hF : 24 ≤ F) (env lenv : VarEnv) (hqE sBE t
   show ToffIs (elabAt jcGadgets aenv ((f + 22) + 1) env
     (Circ.seq (Circ.call "jcMeasureX" [_, _, _] (MapExpr.gen (.var "#i")))
       (Circ.seq (Circ.call "jcUnaryInit" [.var "wExp", _, _] (MapExpr.gen (.var "#i")))
-        (Circ.seq (Circ.forRangeDown "k" (.sub (.lit (hqE.eval env aenv)) (.lit 1)) (Circ.CCX _ _ _))
+        (Circ.seq (Circ.forRangeDown "k" (.sub (.lit (hqE.eval env aenv)) (.lit 1))
+        (Circ.CCX _ _ _))
           (Circ.seq (Circ.forRange "t" (.lit 0) (.pow (.lit 2) (.lit (hqE.eval env aenv))) _)
             (Circ.call "jcUnaryDeinit" [_, _, _, _] (MapExpr.gen (.var "#i"))))))))
     lenv aenv _
@@ -756,19 +788,23 @@ theorem jcUnlookup_toff (F : Nat) (hF : 24 ≤ F) (env lenv : VarEnv) (hqE sBE t
   rw [show f + 19 = (f + 18) + 1 from rfl, FormalRV.QParam.elab_forRange]
   refine ToffIs.unroll' (unlookCell hq) (fun t => ?_) (by simp [nexpr_eval, hhq])
   show ToffIs (elabAt jcGadgets aenv ((f + 17) + 1) _
-    (Circ.seq (Circ.forRange "j" (.lit 0) _ (Circ.cifPar "i" _ _ _ (Circ.ctrl _ (Circ.Rz _ (.lit 0)))))
-      (Circ.seq (Circ.forRange "k" (.lit 0) _ (Circ.ite _ (Circ.seq (Circ.CX _ _) (Circ.seq (Circ.H _)
+    (Circ.seq (Circ.forRange "j" (.lit 0) _
+    (Circ.cifPar "i" _ _ _ (Circ.ctrl _ (Circ.Rz _ (.lit 0)))))
+      (Circ.seq (Circ.forRange "k" (.lit 0) _
+      (Circ.ite _ (Circ.seq (Circ.CX _ _) (Circ.seq (Circ.H _)
           (Circ.seq (Circ.measure _ _) (Circ.cif _ (Circ.seq (Circ.H _) (Circ.seq (Circ.CX _ _)
             (Circ.seq (Circ.H _) (Circ.X _)))))))) Circ.skip))
         (Circ.seq (Circ.ite _ (Circ.X _) Circ.skip)
-          (Circ.seq (Circ.forRange "k" (.lit 0) _ (Circ.ite _ (Circ.ite _ (Circ.CX _ _) Circ.skip) Circ.skip))
+          (Circ.seq (Circ.forRange "k" (.lit 0) _
+          (Circ.ite _ (Circ.ite _ (Circ.CX _ _) Circ.skip) Circ.skip))
             (Circ.ite (GPred.nonzero (.mod (.add (.var "t") (.lit 1)) (.pow (.lit 2) (.lit hq))))
               (Circ.forRangeDown "k" (.sub (.lit hq) (.lit 1))
-                (Circ.ite (GPred.isZero (.mod (.add (.var "t") (.lit 1)) (.pow (.lit 2) (.add (.var "k") (.lit 1)))))
-                  (Circ.CCX _ _ _) Circ.skip))
+                (Circ.ite (GPred.isZero (.mod (.add (.var "t") (.lit 1))
+                (.pow (.lit 2) (.add (.var "k") (.lit 1))))) (Circ.CCX _ _ _) Circ.skip))
               Circ.skip))))))
     lenv aenv _
-  simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_forRange, FormalRV.QParam.elab_forRangeDown,
+  simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_forRange,
+    FormalRV.QParam.elab_forRangeDown,
     FormalRV.QParam.elab_ite, FormalRV.QParam.elab_cifPar, FormalRV.QParam.elab_cif]
   refine ToffIs.seq' (p := 0) (q := unlookCell hq t) ?_ ?_ (Nat.zero_add _)
   · refine (ToffIs.unroll_const _ (c := 0) (fun j => ?_)).congr (by simp)
@@ -806,8 +842,8 @@ def globalNames : List String :=
 def Globals (env : VarEnv) (aenv : ArrEnv) (v : String → Nat) : Prop :=
   ∀ s ∈ globalNames, (GExpr.var s).eval env aenv = v s
 
-theorem Globals.cons {env : VarEnv} {v : String → Nat} (h : Globals env aenv v) (b : String) (x : Nat)
-    (hb : b ∉ globalNames := by decide) : Globals ((b, x) :: env) aenv v := by
+theorem Globals.cons {env : VarEnv} {v : String → Nat} (h : Globals env aenv v) (b : String)
+    (x : Nat) (hb : b ∉ globalNames := by decide) : Globals ((b, x) :: env) aenv v := by
   intro s hs
   have hne : (b == s) = false := by
     rw [beq_eq_false_iff_ne]; rintro rfl; exact hb hs
@@ -829,12 +865,15 @@ theorem jcHadamards_toff (F : Nat) (hF : 3 ≤ F) (env lenv : VarEnv) (bE nE : G
       lenv aenv 0 := by
   obtain ⟨f, rfl⟩ := fuel_split hF
   have hfind : GadgetEnv.find jcGadgets "hadamards" = some (jcDef "hadamards") := rfl
-  rw [show f + 3 = (f + 2) + 1 from rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv (f + 2) env hfind _ rfl]
-  show ToffIs (elabAt jcGadgets aenv ((f + 1) + 1) env (Circ.forRange "i" (.lit 0) _ (Circ.H _))) lenv aenv 0
+  rw [show f + 3 = (f + 2) + 1 from rfl, FormalRV.QParam.elab_call_idM jcGadgets aenv (f + 2) env
+    hfind _ rfl]
+  show ToffIs (elabAt jcGadgets aenv ((f + 1) + 1) env (Circ.forRange "i" (.lit 0) _ (Circ.H _)))
+    lenv aenv 0
   rw [FormalRV.QParam.elab_forRange]
   exact (ToffIs.unroll_const _ (c := 0) (fun i => ⟨_, rfl, rfl⟩)).congr (by simp)
 
-theorem jcLookupAdd_toff (v : String → Nat) (wq hq F : Nat) (hF : 6 * wq + 28 ≤ F) (env lenv : VarEnv)
+theorem jcLookupAdd_toff (v : String → Nat) (wq hq F : Nat) (hF : 6 * wq + 28 ≤ F)
+    (env lenv : VarEnv)
     (hv : Globals env aenv v) (hbits : 2 ≤ v "bits") (wqE hqE sBE yBE tOffE cbE : GExpr)
     (hw : wqE.eval env aenv = wq) (hh : hqE.eval env aenv = hq) :
     ToffIs (elabAt jcGadgets aenv F env (Circ.call "jcLookupAdd"
@@ -844,7 +883,8 @@ theorem jcLookupAdd_toff (v : String → Nat) (wq hq F : Nat) (hF : 6 * wq + 28 
   rw [show f + (6 * wq + 28) = (f + 6 * wq + 27) + 1 by omega,
     FormalRV.QParam.elab_call_idM jcGadgets aenv (f + 6 * wq + 27) env hfind _ rfl]
   show ToffIs (elabAt jcGadgets aenv ((f + 6 * wq + 26) + 1) env
-    (Circ.seq (Circ.call "jcLookup" [.lit (wqE.eval env aenv), _, _, _, _, _, _, _, _, _] (MapExpr.gen (.var "#i")))
+    (Circ.seq (Circ.call "jcLookup" [.lit (wqE.eval env aenv), _, _, _, _, _, _, _, _, _]
+    (MapExpr.gen (.var "#i")))
       (Circ.seq (Circ.call "jcAdder" [.var "bits", .var "jL", _, _, _, _] (MapExpr.gen (.var "#i")))
         (Circ.call "jcUnlookup" [.lit (hqE.eval env aenv), _, _, _] (MapExpr.gen (.var "#i"))))))
     lenv aenv _
@@ -852,19 +892,22 @@ theorem jcLookupAdd_toff (v : String → Nat) (wq hq F : Nat) (hF : 6 * wq + 28 
   have hb := hv "bits" (by decide)
   have hj := hv "jL" (by decide)
   have he := hv "wExp" (by decide)
-  refine ToffIs.seq' (jcLookup_toff wq _ (by omega) env lenv _ _ _ _ _ _ _ _ _ _ (by simp [nexpr_eval, hw]))
+  refine ToffIs.seq' (jcLookup_toff wq _ (by omega) env lenv _ _ _ _ _ _ _ _ _ _
+    (by simp [nexpr_eval, hw]))
     (ToffIs.seq' (jcAdder_toff (v "bits") _ (by omega) hbits env lenv _ _ _ _ _ _ hb)
       (jcUnlookup_toff _ (by omega) env lenv _ _ _ _) rfl) ?_
   simp only [stepT, unlookT, hj, he, hh, nexpr_eval]
   omega
 
-theorem jcMultiplyAddFull_toff (v : String → Nat) (F : Nat) (hF : 6 * (v "wExp" + v "wMul") + 30 ≤ F)
+theorem jcMultiplyAddFull_toff (v : String → Nat) (F : Nat)
+    (hF : 6 * (v "wExp" + v "wMul") + 30 ≤ F)
     (env lenv : VarEnv) (hv : Globals env aenv v) (hbits : 2 ≤ v "bits") (mE passE cbE : GExpr) :
     ToffIs (elabAt jcGadgets aenv F env (Circ.call "jcMultiplyAddFull"
       [mE, passE, cbE] (MapExpr.gen (.var "#i")))) lenv aenv
       (v "numFullMul" * stepT v (v "wExp" + v "wMul") (v "wMul")) := by
   obtain ⟨f, rfl⟩ := fuel_split hF
-  have hfind : GadgetEnv.find jcGadgets "jcMultiplyAddFull" = some (jcDef "jcMultiplyAddFull") := rfl
+  have hfind : GadgetEnv.find jcGadgets "jcMultiplyAddFull" = some (jcDef "jcMultiplyAddFull") :=
+    rfl
   rw [show f + (6 * (v "wExp" + v "wMul") + 30) = (f + 6 * (v "wExp" + v "wMul") + 29) + 1 by omega,
     FormalRV.QParam.elab_call_idM jcGadgets aenv _ env hfind _ rfl]
   show ToffIs (elabAt jcGadgets aenv ((f + 6 * (v "wExp" + v "wMul") + 28) + 1) env
@@ -873,7 +916,8 @@ theorem jcMultiplyAddFull_toff (v : String → Nat) (F : Nat) (hF : 6 * (v "wExp
         (MapExpr.gen (.var "#i")))))
     lenv aenv _
   rw [FormalRV.QParam.elab_forRange]
-  refine (ToffIs.unroll_const _ (fun k => jcLookupAdd_toff v (v "wExp" + v "wMul") (v "wMul") _ (by omega) _ lenv
+  refine (ToffIs.unroll_const _
+    (fun k => jcLookupAdd_toff v (v "wExp" + v "wMul") (v "wMul") _ (by omega) _ lenv
     (hv.cons "k" _) hbits _ _ _ _ _ _ ?_ ?_)).congr ?_
   · rw [show ∀ e : VarEnv, (GExpr.add (.var "wExp") (.var "wMul")).eval e aenv
         = (GExpr.var "wExp").eval e aenv + (GExpr.var "wMul").eval e aenv from fun _ => rfl,
@@ -907,17 +951,22 @@ theorem jcMultiplyAdd_toff (v : String → Nat) (F : Nat) (hF : multAddK v ≤ F
     show f + multAddK v - 1 = (f + multAddK v - 2) + 1 by omega]
   show ToffIs (elabAt jcGadgets aenv ((f + multAddK v - 2) + 1) env
     (Circ.seq (Circ.call "jcMultiplyAddFull" [_, _, _] (MapExpr.gen (.var "#i")))
-      (Circ.call "jcLookupAdd" [.sub (.add (.var "wExp") (.var "jL")) (.mul (.var "numFullMul") (.var "wMul")),
-        .sub (.var "jL") (.mul (.var "numFullMul") (.var "wMul")), _, _, _, _] (MapExpr.gen (.var "#i")))))
+      (Circ.call "jcLookupAdd"
+      [.sub (.add (.var "wExp") (.var "jL")) (.mul (.var "numFullMul") (.var "wMul")),
+        .sub (.var "jL") (.mul (.var "numFullMul") (.var "wMul")), _, _, _, _]
+        (MapExpr.gen (.var "#i")))))
     lenv aenv _
   rw [FormalRV.QParam.elab_seq]
   have e1 := hv "wExp" (by decide)
   have e2 := hv "jL" (by decide)
   have e3 := hv "numFullMul" (by decide)
   have e4 := hv "wMul" (by decide)
-  refine ToffIs.seq' (jcMultiplyAddFull_toff v (f + multAddK v - 2) (by unfold multAddK; omega) env lenv hv hbits _ _ _)
-    (jcLookupAdd_toff v (wqLast v) (hqLast v) (f + multAddK v - 2) (by unfold multAddK; omega) env lenv hv hbits _ _ _ _ _ _
-      (by simp only [nexpr_eval, e1, e2, e3, e4, wqLast]) (by simp only [nexpr_eval, e2, e3, e4, hqLast]))
+  refine ToffIs.seq' (jcMultiplyAddFull_toff v (f + multAddK v - 2) (by unfold multAddK; omega) env
+    lenv hv hbits _ _ _)
+    (jcLookupAdd_toff v (wqLast v) (hqLast v) (f + multAddK v - 2) (by unfold multAddK; omega) env
+    lenv hv hbits _ _ _ _ _ _
+      (by simp only [nexpr_eval, e1, e2, e3, e4, wqLast])
+      (by simp only [nexpr_eval, e2, e3, e4, hqLast]))
     rfl
 
 theorem jcMultiplication_toff (v : String → Nat) (F : Nat) (hF : multAddK v + 3 ≤ F)
@@ -935,10 +984,12 @@ theorem jcMultiplication_toff (v : String → Nat) (F : Nat) (hF : multAddK v + 
     lenv aenv _
   simp only [FormalRV.QParam.elab_seq]
   have hK := multAddK_ge v
-  exact ToffIs.seq' (p := 0) (q := 2 * multAddT v) (jcHadamards_toff (f + multAddK v + 1) (by omega) env lenv _ _)
+  exact ToffIs.seq' (p := 0) (q := 2 * multAddT v)
+    (jcHadamards_toff (f + multAddK v + 1) (by omega) env lenv _ _)
     (ToffIs.seq' (p := multAddT v) (q := multAddT v)
       (jcMultiplyAdd_toff v (f + multAddK v) (by omega) env lenv hv hbits _ _ _)
-      (jcMultiplyAdd_toff v (f + multAddK v) (by omega) env lenv hv hbits _ _ _) (by omega)) (by omega)
+      (jcMultiplyAdd_toff v (f + multAddK v) (by omega) env lenv hv hbits _ _ _) (by omega))
+        (by omega)
 
 /-- The coset initialiser's Toffolis: `cm` rounds of the controlled constant addition and the
 comparison (both charged, as `costN?` charges a `when` body). -/
@@ -949,15 +1000,18 @@ def cosetT (v : String → Nat) : Nat :=
 /-- The whole program: two coset initialisers, `numFullExp + 1` windowed multiplications. -/
 def jcT (v : String → Nat) : Nat := 2 * cosetT v + (v "numFullExp" + 1) * (2 * multAddT v)
 
-/-- A readout cell (the semiclassical rotations, `H`, the measurement, the reset) is Clifford+`Rz`. -/
-private theorem readout_cell_toff (f : Nat) (env lenv : VarEnv) (lo hi : GExpr) (c c' w w' w'' rq rd : GExpr) :
-    ToffIs (elabAt jcGadgets aenv (f + 6) env
+/-- A readout cell (the semiclassical rotations, `H`, the measurement, the reset) is
+Clifford+`Rz`. -/
+private theorem readout_cell_toff (f : Nat) (env lenv : VarEnv) (lo hi : GExpr)
+    (c c' w w' w'' rq rd : GExpr) : ToffIs (elabAt jcGadgets aenv (f + 6) env
       (Circ.seq (Circ.forRange "d" lo hi (Circ.cif rq (Circ.Rz rd (.var "d"))))
-        (Circ.seq (Circ.H w) (Circ.seq (Circ.measure w' c) (Circ.cif c' (Circ.X w'')))))) lenv aenv 0 := by
+        (Circ.seq (Circ.H w) (Circ.seq (Circ.measure w' c) (Circ.cif c' (Circ.X w'')))))) lenv
+        aenv 0 := by
   rw [show f + 6 = (f + 5) + 1 from rfl, FormalRV.QParam.elab_seq,
     show f + 5 = (f + 4) + 1 from rfl, FormalRV.QParam.elab_forRange]
   refine ToffIs.seq' (p := 0) (q := 0) ((ToffIs.unroll_const _ (c := 0) (fun d =>
-    ToffIs.cif (ToffIs.congr ⟨_, rfl, rfl⟩ (FormalRV.Examples.Grover.Spec.rzCost_toff_zero _)))).congr (by simp)) ⟨_, rfl, rfl⟩ rfl
+    ToffIs.cif (ToffIs.congr ⟨_, rfl, rfl⟩
+      (FormalRV.Examples.Grover.Spec.rzCost_toff_zero _)))).congr (by simp)) ⟨_, rfl, rfl⟩ rfl
 
 theorem jcRecycled_toff (v : String → Nat) (F : Nat) (hF : multAddK v + 40 ≤ F)
     (env lenv : VarEnv) (hv : Globals env aenv v) (hbits : 2 ≤ v "bits") (cbE : GExpr) :
@@ -969,14 +1023,17 @@ theorem jcRecycled_toff (v : String → Nat) (F : Nat) (hF : multAddK v + 40 ≤
     FormalRV.QParam.elab_call_idM jcGadgets aenv _ env hfind _ rfl]
   show ToffIs (elabAt jcGadgets aenv ((f + multAddK v + 38) + 1) env
     (Circ.seq (Circ.X _)
-      (Circ.seq (Circ.call "jcCosetInit" [.var "jL", .var "cm", .var "N", _, _, _, _] (MapExpr.gen (.var "#i")))
-        (Circ.seq (Circ.call "jcCosetInit" [.var "jL", .var "cm", .var "N", _, _, _, _] (MapExpr.gen (.var "#i")))
-          (Circ.seq (Circ.forRange "m" (.lit 0) (.var "numFullExp")
+      (Circ.seq (Circ.call "jcCosetInit" [.var "jL", .var "cm", .var "N", _, _, _, _]
+      (MapExpr.gen (.var "#i")))
+        (Circ.seq (Circ.call "jcCosetInit" [.var "jL", .var "cm", .var "N", _, _, _, _]
+        (MapExpr.gen (.var "#i"))) (Circ.seq (Circ.forRange "m" (.lit 0) (.var "numFullExp")
               (Circ.seq (Circ.call "jcMultiplication" [_, _, _] (MapExpr.gen (.var "#i")))
-                (Circ.forRange "i" (.lit 0) _ (Circ.seq (Circ.forRange "d" _ _ (Circ.cif _ (Circ.Rz _ (.var "d"))))
+                (Circ.forRange "i" (.lit 0) _
+                (Circ.seq (Circ.forRange "d" _ _ (Circ.cif _ (Circ.Rz _ (.var "d"))))
                   (Circ.seq (Circ.H _) (Circ.seq (Circ.measure _ _) (Circ.cif _ (Circ.X _))))))))
             (Circ.seq (Circ.call "jcMultiplication" [_, _, _] (MapExpr.gen (.var "#i")))
-              (Circ.forRange "i" (.lit 0) _ (Circ.seq (Circ.forRange "d" _ _ (Circ.cif _ (Circ.Rz _ (.var "d"))))
+              (Circ.forRange "i" (.lit 0) _
+              (Circ.seq (Circ.forRange "d" _ _ (Circ.cif _ (Circ.Rz _ (.var "d"))))
                 (Circ.seq (Circ.H _) (Circ.seq (Circ.measure _ _) (Circ.cif _ (Circ.X _))))))))))))
     lenv aenv _
   have hK := multAddK_ge v
@@ -996,11 +1053,15 @@ theorem jcRecycled_toff (v : String → Nat) (F : Nat) (hF : multAddK v + 40 ≤
   refine ToffIs.seq' (p := v "numFullExp" * (2 * multAddT v)) (q := 2 * multAddT v) ?_ ?_ (by ring)
   · refine (ToffIs.unroll_const _ (c := 2 * multAddT v) (fun m => ?_)).congr
         (by simp [nexpr_eval, hv "numFullExp" (by decide)])
-    exact ToffIs.seq' (q := 0) (jcMultiplication_toff v (f + multAddK v + 33) (by omega) _ lenv (hv.cons "m" _) hbits _ _ _)
-      ((ToffIs.unroll_const _ (c := 0) (fun i => readout_cell_toff (f + multAddK v + 26) _ lenv _ _ _ _ _ _ _ _ _)).congr
+    exact ToffIs.seq' (q := 0)
+      (jcMultiplication_toff v (f + multAddK v + 33) (by omega) _ lenv (hv.cons "m" _) hbits _ _ _)
+      ((ToffIs.unroll_const _ (c := 0)
+      (fun i => readout_cell_toff (f + multAddK v + 26) _ lenv _ _ _ _ _ _ _ _ _)).congr
         (by simp)) (by simp)
-  · exact ToffIs.seq' (q := 0) (jcMultiplication_toff v (f + multAddK v + 34) (by omega) env lenv hv hbits _ _ _)
-      ((ToffIs.unroll_const _ (c := 0) (fun i => readout_cell_toff (f + multAddK v + 27) _ lenv _ _ _ _ _ _ _ _ _)).congr
+  · exact ToffIs.seq' (q := 0)
+      (jcMultiplication_toff v (f + multAddK v + 34) (by omega) env lenv hv hbits _ _ _)
+      ((ToffIs.unroll_const _ (c := 0)
+      (fun i => readout_cell_toff (f + multAddK v + 27) _ lenv _ _ _ _ _ _ _ _ _)).congr
         (by simp)) (by simp)
 
 
@@ -1008,7 +1069,8 @@ theorem jcRecycled_toff (v : String → Nat) (F : Nat) (hF : multAddK v + 40 ≤
 
 /-- The parsed program is the call `jcRecycled(tBase + bits)` (its record base is its own width). -/
 theorem jcProgram_is_the_call :
-    jcProgram = Circ.call "jcRecycled" [.add (.var "tBase") (.var "bits")] (MapExpr.gen (.var "#i")) := rfl
+    jcProgram = Circ.call "jcRecycled" [.add (.var "tBase") (.var "bits")]
+    (MapExpr.gen (.var "#i")) := rfl
 
 /-- **The parsed program prices, and its Toffoli field is `jcT`**, at every point whose
 environment reads `v` and whose register has at least two bits. -/
@@ -1036,7 +1098,8 @@ theorem steps_at_point (v : String → Nat) (hv : MonolithicPoint v) :
 theorem coset_at_point (v : String → Nat) (hv : MonolithicPoint v) : cosetT v = 116173 := by
   obtain ⟨-, h2, -, -, -, -, h7, h8⟩ := hv
   have hodd : ∀ k, (if 2 ^ (k + 1) * v "N" % 2 = 0 then 0 else 1) = 0 := fun k => by
-    rw [ite_eq_left]; rw [pow_succ, Nat.mul_assoc, Nat.mul_comm 2, ← Nat.mul_assoc, Nat.mul_mod_left]
+    rw [ite_eq_left]; rw [pow_succ, Nat.mul_assoc, Nat.mul_comm 2, ← Nat.mul_assoc,
+      Nat.mul_mod_left]
   simp only [cosetT, h2, h7]
   rw [Finset.sum_range_succ']
   simp only [hodd, pow_zero, Nat.one_mul, h8]
@@ -1045,7 +1108,8 @@ theorem coset_at_point (v : String → Nat) (hv : MonolithicPoint v) : cosetT v 
 /-- **At the monolithic point the parsed source has 1,591,270,802 Toffolis**: 606 windowed
 multiplications of `2 · (415 · 3,158 + 2,168)` and two coset initialisers of 116,173.  The paper's
 own formulas give about `1.590 × 10⁹` (App. J states "on the order of 10¹⁰", finding J5). -/
-theorem jacinto_toffoli_at_point (v : String → Nat) (hv : MonolithicPoint v) : jcT v = 1591270802 := by
+theorem jacinto_toffoli_at_point (v : String → Nat) (hv : MonolithicPoint v) :
+    jcT v = 1591270802 := by
   obtain ⟨hs, hl⟩ := steps_at_point v hv
   have hc := coset_at_point v hv
   obtain ⟨-, -, -, -, h5, h6, -, -⟩ := hv

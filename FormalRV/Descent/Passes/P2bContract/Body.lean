@@ -53,7 +53,8 @@ theorem gat_CX (env : VarEnv) (off : Nat) (a b : GExpr) :
 
 theorem gat_CCX (env : VarEnv) (off : Nat) (a b t : GExpr) :
     GAt gs ae dim env off (.CCX a b t)
-      (Com.embedU (BaseUCom.CCX (off + a.eval env ae) (off + b.eval env ae) (off + t.eval env ae))) :=
+      (Com.embedU (BaseUCom.CCX (off + a.eval env ae) (off + b.eval env ae)
+      (off + t.eval env ae))) :=
   gat_of_one gs ae dim (fun _ _ ↦ rfl)
 
 theorem gat_H (env : VarEnv) (off : Nat) (q : GExpr) :
@@ -78,7 +79,8 @@ end Leaves
 /-! ## §2. The controlled Hadamard's lowering -/
 
 /-- `Rz t k`'s lowering. -/
-noncomputable def eR (k t : Nat) : BaseCom dim := Com.embedU (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ k)) t)
+noncomputable def eR (k t : Nat) : BaseCom dim :=
+  Com.embedU (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ k)) t)
 
 noncomputable def eH (t : Nat) : BaseCom dim := Com.embedU (BaseUCom.H t)
 
@@ -106,7 +108,8 @@ theorem gat_ctrlH (env : VarEnv) (off : Nat) (cw q : GExpr) :
 
 theorem comMat_eR (k t : Nat) : comMat (eR k t : BaseCom dim) = pad_u dim t (Rk k) := rfl
 
-theorem comMat_eH (t : Nat) : comMat (eH t : BaseCom dim) = pad_u dim t hMatrix := uc_eval_H_eq dim t
+theorem comMat_eH (t : Nat) : comMat (eH t : BaseCom dim) = pad_u dim t hMatrix :=
+  uc_eval_H_eq dim t
 
 theorem comMat_negCom (t : Nat) : comMat (negCom t : BaseCom dim) = pad_u dim t Uneg := by
   simp only [negCom, comMat_useq, comMat_eR, comMat_eH, pad_u_mul_pad_u, Uneg, Matrix.mul_assoc]
@@ -125,7 +128,8 @@ theorem measFree_hCom (c t : Nat) : MeasFree (hCom c t : BaseCom dim) := by
 
 /-! ## §3. Well-typedness of the leaves -/
 
-theorem wt_app1 {u : BaseUnitary 1} {t : Nat} (h : Com.LeafWT (Com.embedU (UCom.app1 u t : BaseUCom dim))) :
+theorem wt_app1 {u : BaseUnitary 1} {t : Nat}
+    (h : Com.LeafWT (Com.embedU (UCom.app1 u t : BaseUCom dim))) :
     t < dim := (WellTyped_app1_iff u t).mp h
 
 theorem wt_cnot {a t : Nat} (h : Com.LeafWT (Com.embedU (BaseUCom.CNOT a t : BaseUCom dim))) :
@@ -139,7 +143,8 @@ theorem wt_ccx {a b t : Nat} (h : Com.LeafWT (Com.embedU (BaseUCom.CCX a b t : B
   tauto
 
 theorem mem_support_ccx (a b t : Nat) :
-    a ∈ (BaseUCom.CCX a b t : BaseUCom dim).support ∧ b ∈ (BaseUCom.CCX a b t : BaseUCom dim).support ∧
+    a ∈ (BaseUCom.CCX a b t : BaseUCom dim).support ∧
+    b ∈ (BaseUCom.CCX a b t : BaseUCom dim).support ∧
       t ∈ (BaseUCom.CCX a b t : BaseUCom dim).support := by
   simp [BaseUCom.CCX, BaseUCom.CNOT, BaseUCom.H, BaseUCom.T, BaseUCom.TDAG, UCom.support]
 
@@ -149,7 +154,8 @@ theorem eval_var_lookup (e : VarEnv) (x : String) :
     (GExpr.var x).eval e ae = ((e.find? (fun p ↦ p.1 == x)).map (·.2)).getD 0 := rfl
 
 /-- The twin's environment, reordered: its two extra formals first. -/
-def twinEnv (ae : ArrEnv) (d : GadgetDef) (args : List GExpr) (env : VarEnv) (cv av : Nat) : VarEnv :=
+def twinEnv (ae : ArrEnv) (d : GadgetDef) (args : List GExpr) (env : VarEnv) (cv av : Nat) :
+    VarEnv :=
   (ctlCwParam, cv) :: (ctlAncParam, av) :: (d.params.zip (args.map (fun e ↦ e.eval env ae)) ++ env)
 
 theorem ctl_params_ne : ctlCwParam ≠ ctlAncParam := by decide
@@ -164,8 +170,8 @@ theorem find_zip_none {params : List String} {vals : List Nat} {x : String} (hx 
   exact hx (e ▸ this)
 
 theorem twin_env_agree (d : GadgetDef) (args : List GExpr) (cwA ancA : GExpr) (env : VarEnv)
-    (hlen : d.params.length = args.length) (hcw : ctlCwParam ∉ d.params) (hanc : ctlAncParam ∉ d.params)
-    (xs : List String) :
+    (hlen : d.params.length = args.length) (hcw : ctlCwParam ∉ d.params)
+    (hanc : ctlAncParam ∉ d.params) (xs : List String) :
     Agrees xs ((d.params ++ [ctlCwParam, ctlAncParam]).zip
         ((args ++ [cwA, ancA]).map (fun e ↦ e.eval env ae)) ++ env)
       (twinEnv ae d args env (cwA.eval env ae) (ancA.eval env ae)) := by
@@ -184,7 +190,8 @@ theorem twin_env_agree (d : GadgetDef) (args : List GExpr) (cwA ancA : GExpr) (e
 
 theorem twin_env_agree_src (d : GadgetDef) (args : List GExpr) (env : VarEnv) (cv av : Nat)
     (xs : List String) (hcw : ctlCwParam ∉ xs) (hanc : ctlAncParam ∉ xs) :
-    Agrees xs (twinEnv ae d args env cv av) (d.params.zip (args.map (fun e ↦ e.eval env ae)) ++ env) := by
+    Agrees xs (twinEnv ae d args env cv av)
+    (d.params.zip (args.map (fun e ↦ e.eval env ae)) ++ env) := by
   intro x hx
   have h1 : (ctlCwParam == x) = false := beq_eq_false_iff_ne.mpr (fun e ↦ hcw (e ▸ hx))
   have h2 : (ctlAncParam == x) = false := beq_eq_false_iff_ne.mpr (fun e ↦ hanc (e ▸ hx))
@@ -192,7 +199,8 @@ theorem twin_env_agree_src (d : GadgetDef) (args : List GExpr) (env : VarEnv) (c
   simp only [List.find?, h1, h2]
 
 /-- Source execution reads only what the source reads. -/
-theorem gat_agree {S : String → List String} (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true)
+theorem gat_agree {S : String → List String}
+    (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true)
     (hS : NoCapture gs S) {c : Circ} (hc : callOK gs c = true) {e₁ e₂ : VarEnv}
     (h : Agrees (readsC S c) e₁ e₂) {off : Nat} {C : BaseCom dim} :
     GAt gs ae dim e₁ off c C ↔ GAt gs ae dim e₂ off c C := by
@@ -247,7 +255,8 @@ def WinOK (slots : SlotTable) (gs gs' : GadgetEnv) (S : String → List String) 
     | .H _ => True
     | .Rz _ _ => True
     | .CCX _ _ _ => off + av ∈ W
-    | .seq x y => WinOK slots gs gs' S ae F env off cv av W x ∧ WinOK slots gs gs' S ae F env off cv av W y
+    | .seq x y => WinOK slots gs gs' S ae F env off cv av W x ∧
+      WinOK slots gs gs' S ae F env off cv av W y
     | .ite p x y =>
         if p.eval env ae then WinOK slots gs gs' S ae F env off cv av W x
         else WinOK slots gs gs' S ae F env off cv av W y
@@ -294,15 +303,17 @@ body is `ctrlOneG` of the callee's, so one fuel level down the frame relation ho
 callee's body and the twin's, with the twin's formals bound to the call's control and scratch. -/
 theorem twin_step (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true) (hS : NoCapture gs S)
     (hgs' : GadgetsOK gs') {F : Nat} (IH : BodyIH slots gs gs' S ae dim F)
-    {n : String} {args : List GExpr} {d : GadgetDef} (hd : gs.find n = some d) (hr : isRev n = false)
+    {n : String} {args : List GExpr} {d : GadgetDef} (hd : gs.find n = some d)
+    (hr : isRev n = false)
     (hlen : d.params.length = args.length) (htw : TwinOf slots gs' n d) (hfr : FreshTwin S d)
     {env : VarEnv} {off : Nat} {cwA ancA : GExpr} {W : List Nat}
-    (hwin : WinOK slots gs gs' S ae F (twinEnv ae d args env (cwA.eval env ae) (ancA.eval env ae)) off
-      (cwA.eval env ae) (ancA.eval env ae) W d.body)
+    (hwin : WinOK slots gs gs' S ae F (twinEnv ae d args env (cwA.eval env ae) (ancA.eval env ae))
+    off (cwA.eval env ae) (ancA.eval env ae) W d.body)
     (hW : ∀ w ∈ W, w < dim) (hc : off + cwA.eval env ae < dim) (hcW : off + cwA.eval env ae ∉ W)
     {P : BaseCom dim}
     (hP : GAt gs' ae dim env off (.call (ctlName n) (args ++ [cwA, ancA]) MapExpr.idM) P) :
-    ∃ B, GAt gs ae dim env off (.call n args MapExpr.idM) B ∧ Rel (off + cwA.eval env ae) W B P := by
+    ∃ B, GAt gs ae dim env off (.call n args MapExpr.idM) B ∧
+    Rel (off + cwA.eval env ae) W B P := by
   obtain ⟨t, ht, htp, hder⟩ := htw
   obtain ⟨hcw, hanc, hcwr, hancr, hnb⟩ := hfr
   have hP1 := (GAt.call_iff gs' ae dim hgs' ht (isRev_ctlName n) env off P).mp hP

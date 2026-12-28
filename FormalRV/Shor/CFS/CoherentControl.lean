@@ -27,8 +27,8 @@ def Avoids (q : Nat) : Gate → Prop
   | Gate.CCX a b c => q ≠ a ∧ q ≠ b ∧ q ≠ c
   | Gate.seq g₁ g₂ => Avoids q g₁ ∧ Avoids q g₂
 
-/-- A qubit at or above a well-typed gate's dimension is disjoint from it — the standard way to obtain
-    `Avoids` for a flag/ancilla placed above a circuit's register. -/
+/-- A qubit at or above a well-typed gate's dimension is disjoint from it — the standard way to
+    obtain `Avoids` for a flag/ancilla placed above a circuit's register. -/
 theorem wellTyped_avoids (dim q : Nat) (hq : dim ≤ q) :
     ∀ (g : Gate), Gate.WellTyped dim g → Avoids q g
   | Gate.I, _ => trivial
@@ -82,7 +82,8 @@ def controlGate (flag anc : Nat) : Gate → Gate
   | Gate.I => Gate.I
   | Gate.X t => Gate.CX flag t
   | Gate.CX c t => Gate.CCX flag c t
-  | Gate.CCX a b t => Gate.seq (Gate.seq (Gate.CCX flag a anc) (Gate.CCX anc b t)) (Gate.CCX flag a anc)
+  | Gate.CCX a b t => Gate.seq (Gate.seq (Gate.CCX flag a anc) (Gate.CCX anc b t))
+    (Gate.CCX flag a anc)
   | Gate.seq g₁ g₂ => Gate.seq (controlGate flag anc g₁) (controlGate flag anc g₂)
 
 /-- T-count of the control-lowered circuit: `X→CX` (0), `CX→CCX` (7), `CCX→3·CCX` (21). -/
@@ -128,7 +129,8 @@ theorem controlGate_applyNat (dim flag anc : Nat) :
       have hflag1 : (Gate.applyNat g₁ f) flag = f flag := applyNat_avoids flag g₁ f hfa.1
       have hanc1 : (Gate.applyNat g₁ f) anc = false := by
         rw [applyNat_avoids anc g₁ f haa.1]; exact hanc
-      have hIH2 := controlGate_applyNat dim flag anc g₂ hwt.2 hfa.2 haa.2 hne (Gate.applyNat g₁ f) hanc1
+      have hIH2 := controlGate_applyNat dim flag anc g₂ hwt.2 hfa.2 haa.2 hne
+        (Gate.applyNat g₁ f) hanc1
       have hIH2f := controlGate_applyNat dim flag anc g₂ hwt.2 hfa.2 haa.2 hne f hanc
       show Gate.applyNat (controlGate flag anc g₂) (Gate.applyNat (controlGate flag anc g₁) f)
         = if f flag then Gate.applyNat g₂ (Gate.applyNat g₁ f) else f

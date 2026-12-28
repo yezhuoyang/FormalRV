@@ -3,15 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBackConditional.
 /-!
 # Add-back row: writer interpretation
 
-This module interprets the writers of the proposed persistent add-back row with the maintained writer
-semantics: spectator words are written first and the specified data bands override them (`spectator`,
-`core`, `writer`, `writer_basis`, `rail_wires`). The postcondition omits only the conditional adder's
-scratch band.
+This module interprets the writers of the proposed persistent add-back row with the maintained
+writer semantics: spectator words are written first and the specified data bands override them
+(`spectator`, `core`, `writer`, `writer_basis`, `rail_wires`). The postcondition omits only the
+conditional adder's scratch band.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackWriter
 
@@ -71,7 +69,7 @@ theorem rail_wires (F : Nat) (c : Ctx) (v : String → Nat)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((v "base" + 3 * (v "bits" + 1) + r : Nat) : ℂ) := by
     by_cases hr : r = 0
-    · subst r; simpa using! ve
+    · subst r; simpa using ve
     · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ ve (evalF_lit_any _ _ _ _)
   rw [rail, wires_strided_q _ _ _ _ _ _ _ _ 3 hlo hhi (evalF_lit_any _ _ _ _) (by decide)]
   congr 1
@@ -142,9 +140,9 @@ theorem writer_basis (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
           ¬ (v "base" ≤ q ∧ q < v "base" + 3 * (v "bits" + 1)) ∧
           ¬ (v "cb" ≤ q ∧ q < v "cb" + v "bits")) ∨ v "dim" ≤ q by
             unfold flagW; omega) with hq | hq | hq | hq | hq | hq | hq | hq <;>
-    simp (disch := unfold flagW at *; omega) only [ite_eq_left, ite_eq_right, ite_true] <;>
+    simp (disch := unfold flagW at *; omega) only [ite_eq_left, ite_eq_right] <;>
     first | rfl | (congr 1; omega) | (rw [high q (by omega)]) |
-      (split_ifs <;> first | rfl | (congr 1; omega) | omega)
+      (split_ifs <;> first | rfl | (congr 1; omega))
 
 #verify_clean is_basis
 #verify_clean rail_wires

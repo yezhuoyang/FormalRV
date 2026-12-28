@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Look
 /-!
 # Executed ANF table against the first loop's arithmetic lookup
 
-This module connects the executed ANF table to the arithmetic lookup required by the actual first-loop
-source row. `table_agreement` shows that every executed ANF lookup (`actual`, the source's `lookupVal` at
-the window's table offset) equals the arithmetic source lookup (`intended`, `lookup1`) under the parsed
-table law. Both sides are interpreted by their maintained value proofs.
+This module connects the executed ANF table to the arithmetic lookup required by the actual
+first-loop source row. `table_agreement` shows that every executed ANF lookup (`actual`, the
+source's `lookupVal` at the window's table offset) equals the arithmetic source lookup (`intended`,
+`lookup1`) under the parsed table law. Both sides are interpreted by their maintained value proofs.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 12000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1LookupAgreement
 
@@ -52,7 +50,7 @@ theorem table_agreement (F : Nat) (c : Ctx) (v : String → Nat)
   let cc := (c.withVar "j" (j : ℂ)).withVar "addr" (addr : ℂ)
   have hvars (s : String) (hsj : s ≠ "j") (hsa : s ≠ "addr") :
       cc.lookupVar s = (v s : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hsj, Ne.symm hsa] using! hv s
+    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hsj, Ne.symm hsa] using hv s
   have vv (f : Nat) (s : String) (hsj : s ≠ "j") (hsa : s ≠ "addr") :=
     valN_var gDefs f cc s (v s) (hvars s hsj hsa)
   have vj (f : Nat) : SExpr.evalF gDefs f cc (.var "j") = (j : ℂ) := by
@@ -71,7 +69,7 @@ theorem table_agreement (F : Nat) (c : Ctx) (v : String → Nat)
   have he := hs' addr (by
     rw [valN_toN (valN_pow gDefs (fuel F v) (c.withVar "j" (j : ℂ)) _ _ 2 (v "w1")
       (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (by
-        simpa [Ctx.withVar, Ctx.lookupVar] using! hv "w1")))]
+        simpa [Ctx.withVar, Ctx.lookupVar] using hv "w1")))]
     exact ha)
   simp only [SProp'.holds, CmpOp.rel] at he
   have hl := lookupVal_value_at tanf (v "w1") (v "D")

@@ -6,9 +6,9 @@ import FormalRV.Compile.Register.Partial.PartialLogicalLayout
 This module decodes the bound source ports and explicitly inserts zero-state source slots elsewhere.
 It defines the zero insertion `inclusion` (an isometry by `inclusion_isometry`) and `insert`, the
 physical decoding `physicalBlock` and `physicalObservation`, and the composite `observation` and
-`initial` state, with `observation_run`, `initial_recovers`, `trace` and `initial_codespace`. This is
-the observation for a source input whose unbound scratch slots are initialized to zero; it does not
-claim recovery of arbitrary independent inputs in those unallocated slots.
+`initial` state, with `observation_run`, `initial_recovers`, `trace` and `initial_codespace`. This
+is the observation for a source input whose unbound scratch slots are initialized to zero; it does
+not claim recovery of arbitrary independent inputs in those unallocated slots.
 -/
 
 namespace FormalRV.Compile.PartialLogicalObservation
@@ -90,14 +90,14 @@ theorem trace (c : Certificate ports)
     Matrix.trace ((observation c full).run ρ) = Matrix.trace ρ := by
   rw [observation_run, trace_encode _ (inclusion_isometry ports)]
   exact c.physicalLayout.trace (physicalBlock c full) ρ
-    (by simpa [physicalBlock, BlockEncoding.reindex] using! h)
+    (by simpa [physicalBlock, BlockEncoding.reindex] using h)
 
 theorem initial_codespace (c : Certificate ports)
     (full : BlockEncoding.Certificate P (Fin (2 ^ storageWidth)))
     (ρ : Matrix (Fin (2 ^ (support ports).length)) (Fin (2 ^ (support ports).length)) ℂ) :
     ∀ A ∈ full.checks, A * encodeDensity (initial c full) ρ = encodeDensity (initial c full) ρ ∧
       encodeDensity (initial c full) ρ * A.conjTranspose = encodeDensity (initial c full) ρ := by
-  simpa [initial, physicalBlock, BlockEncoding.reindex] using!
+  simpa [initial, physicalBlock, BlockEncoding.reindex] using
     c.physicalLayout.initial_codespace (physicalBlock c full) ρ
 
 #verify_clean inclusion_isometry

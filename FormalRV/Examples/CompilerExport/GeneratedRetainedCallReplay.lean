@@ -15,9 +15,6 @@ open GeneratedCallContinuation (compiled initial)
 open GeneratedRetainedSourceLink (suffix)
 open GeneratedRetainedCallLink (certificate emitted)
 
-set_option maxRecDepth 30000
-set_option maxHeartbeats 2000000
-
 theorem histories (n : Nat) :
     ∃ after, SparseReplay.Derivation cfg.code target.mergedDecls [before n]
       (SourceExecution.expand source.gadgets 2 (context n) suffix)

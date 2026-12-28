@@ -6,15 +6,15 @@ import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.MultiplicationColumn
 
 This module proves the runway resource column of `gMultiplicationRwLoaded`
 (`gMultiplicationRwLoaded_rw_R_count_parsed_holds`), a multiplication made of two runway passes
-(`mulRwCost`). Its `resource` line is the passes' line doubled; `pair_value` evaluates the two passes'
-`clifford` sum as the source writes it. The modular exponentiation that repeats it is in `ModExpColumn`.
+(`mulRwCost`). Its `resource` line is the passes' line doubled; `pair_value` evaluates the two
+passes' `clifford` sum as the source writes it. The modular exponentiation that repeats it is in
+`ModExpColumn`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.MultiplicationColumn`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Resource columns: a multiplication (two passes) and the modular exponentiation
 
@@ -50,7 +50,6 @@ theorem lookup_self (c : Ctx) (v : String) (x : Nat) :
 
 /-! ### `gMultiplicationRwLoaded` -/
 
-set_option maxHeartbeats 2000000 in
 theorem gMultiplicationRwLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (weE wmE WE bE gE pE pbE wbE obE azE ebE ewE mE nwE nwmE tszE ctE cbE : GExpr)
     (m : MapExpr) (hm : m.isId = true) (tT : Nat → Nat)
@@ -64,7 +63,8 @@ theorem gMultiplicationRwLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv
       = some (mulRwCost (weE.eval eenv aenv) (wmE.eval eenv aenv) (WE.eval eenv aenv)
           (bE.eval eenv aenv) (gE.eval eenv aenv) (pE.eval eenv aenv) (mE.eval eenv aenv)
           (nwmE.eval eenv aenv) (tszE.eval eenv aenv) tT) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.Audit.GidneyEkera2021.ResourceProof.gMultiplicationRwLoaded_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ :=
+    FormalRV.Audit.GidneyEkera2021.ResourceProof.gMultiplicationRwLoaded_defines
   set we := weE.eval eenv aenv
   set wm := wmE.eval eenv aenv
   have hsub : d.body.substE (d.params.zip
@@ -187,8 +187,8 @@ theorem gMultiplicationRwLoaded_rw_R_count_parsed (dim we wm Wv b g p mv nwm tsz
     valN_var ResourceProof.geDefs f c s x h
   have lws : ∀ f, SExpr.evalF ResourceProof.geDefs f c (.add (.var "wExp") (.var "wMul")) =
       ((we + wm : ℕ) : ℂ) := fun f ↦
-    evalF_add_nat _ _ _ _ _ _ _ (xg _ _ (look "wExp" we (by simp)) f) (xg _ _ (look "wMul" wm (by simp))
-        f)
+    evalF_add_nat _ _ _ _ _ _ _ (xg _ _ (look "wExp" we (by simp)) f)
+      (xg _ _ (look "wMul" wm (by simp)) f)
   have ht : SExpr.evalF ResourceProof.geDefs 64 c (.app "toffLookupAdd"
       [.add (.var "wExp") (.var "wMul"), .var "bits", .var "gSep", .var "pieceLen"]) =
       ((toffLookupAddN (we + wm) b g p : ℕ) : ℂ) := by

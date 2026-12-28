@@ -5,20 +5,20 @@ import FormalRV.Verifier.ProofGate
 /-!
 # The parsed body of `abOnePrime`
 
-`abOnePrimeBody i cb` is the body of the gadget `abOnePrime` of `AliceBob.prog` with its two parameters
-abstracted. It is stated from the body of Gidney2025's `gOnePrime` (`ResourceProof.onePrimeBody`): the
-calls of `gLoop1`, `gLoop3`, `gLoop4` and `gUnloop3` are that body's, `abReduce` and `abUnreduce` are
-called at the arguments of its `gLoop2` and `gUnloop2`, and the swap call `parkCall` stands after
-`abReduce` and before `abUnreduce`. `abOnePrime_defines` checks this body and the two parameters against
-the program's gadget table `abGadgets`, and `abOnePrimeBody_substE` instantiates the parameters.
+`abOnePrimeBody i cb` is the body of the gadget `abOnePrime` of `AliceBob.prog` with its two
+parameters abstracted. It is stated from the body of Gidney2025's `gOnePrime`
+(`ResourceProof.onePrimeBody`): the calls of `gLoop1`, `gLoop3`, `gLoop4` and `gUnloop3` are that
+body's, `abReduce` and `abUnreduce` are called at the arguments of its `gLoop2` and `gUnloop2`, and
+the swap call `parkCall` stands after `abReduce` and before `abUnreduce`. `abOnePrime_defines`
+checks this body and the two parameters against the program's gadget table `abGadgets`, and
+`abOnePrimeBody_substE` instantiates the parameters.
 
-It follows Gidney2025's `Resource/Logical/Gadgets/OnePrime/Parse` (`onePrimeBody`, `gOnePrime_defines`,
-`onePrimeBody_substE`). `LowerUnit` lowers the call of `abOnePrime` from this body.
+It follows Gidney2025's `Resource/Logical/Gadgets/OnePrime/Parse` (`onePrimeBody`,
+`gOnePrime_defines`, `onePrimeBody_substE`). `LowerUnit` lowers the call of `abOnePrime` from this
+body.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 

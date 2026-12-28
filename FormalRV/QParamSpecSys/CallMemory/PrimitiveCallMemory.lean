@@ -3,10 +3,10 @@ import FormalRV.QParamSpecSys.CallMemory.CallMemory
 /-!
 # Primitive lifetime derivations in the call-memory interpreter
 
-This module reuses a primitive lifetime derivation for the canonical call-memory interpreter: `state`
-embeds a ledger, `step` and `run` transfer the derivation, and `certificate`, `from_ordered` and
-`of_storage` build call-memory certificates. The incoming allocation, readiness times, order and recorded
-peak are unchanged. This rule requires an event stream consisting entirely of primitives
+This module reuses a primitive lifetime derivation for the canonical call-memory interpreter:
+`state` embeds a ledger, `step` and `run` transfer the derivation, and `certificate`, `from_ordered`
+and `of_storage` build call-memory certificates. The incoming allocation, readiness times, order and
+recorded peak are unchanged. This rule requires an event stream consisting entirely of primitives
 (`unsorted_primitives`, `events_primitives`); it cannot erase opaque call frames.
 -/
 namespace FormalRV.QParamSpecSys.PrimitiveCallMemory
@@ -57,7 +57,7 @@ theorem unsorted_primitives (ops : List SysOp) :
   rw [CallMemory.unsorted, ← List.map_zipIdx, List.flatMap_map]
   change (ops.zipIdx.flatMap fun pair ↦ [CallMemory.Event.primitive pair.1]) = _
   rw [← List.map_eq_flatMap]
-  simpa only [List.map_map, Function.comp_def] using!
+  simpa only [List.map_map, Function.comp_def] using
     congrArg (List.map CallMemory.Event.primitive) (List.zipIdx_map_fst 0 ops)
 
 /-- Primitive events have one common tie rank, so the existing stable lifetime order is exact. -/

@@ -198,7 +198,7 @@ theorem serve_ancilla_basis_free (S : SurgeryProvider) (hS : SurgeryProviderOK S
   · cases h
     refine hS.ancilla_mono _ _ _ ?_
     have := productWeight_le B r.logicals 0
-    simpa [LogicalBasis.productWeight] using! this
+    simpa [LogicalBasis.productWeight] using this
   · exact absurd h (by simp)
 
 /-! ## §4. Non-interference, at the level the paper needs.

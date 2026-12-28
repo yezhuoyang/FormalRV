@@ -3,20 +3,20 @@ import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Loops
 /-!
 # Cain–Xu resource columns for `mulInPlaceConst` and `cosetPrepFromZero`
 
-This module proves the resource columns of `mulInPlaceConst`, `mulFromLowConst` and `cosetPrepFromZero`,
-whose costs are sums over a moving constant (§19). It pins the gadget bodies and their callees against
-`cxGadgets` (`mulInPlaceConst_defines`, `cosetPrepFromZero_defines`, ...), gives the cost witnesses
-(`mulAccConstCost`, `mulInPlaceCost`, `cosetPrepCost`, ...) and the pricing lemmas (`*_elab_cost`), matches
-each `Σ` against the `define` values summand by summand, and welds the columns
-`mulInPlaceConst_R_count_parsed_holds`, `mulFromLowConst_R_count_parsed_holds` and
+This module proves the resource columns of `mulInPlaceConst`, `mulFromLowConst` and
+`cosetPrepFromZero`, whose costs are sums over a moving constant (§19). It pins the gadget bodies
+and their callees against `cxGadgets` (`mulInPlaceConst_defines`, `cosetPrepFromZero_defines`, ...),
+gives the cost witnesses (`mulAccConstCost`, `mulInPlaceCost`, `cosetPrepCost`, ...) and the pricing
+lemmas (`*_elab_cost`), matches each `Σ` against the `define` values summand by summand, and welds
+the columns `mulInPlaceConst_R_count_parsed_holds`, `mulFromLowConst_R_count_parsed_holds` and
 `cosetPrepFromZero_R_count_parsed_holds`, with anti-vacuity witnesses and controls (§19g).
 
 ## The `low`-wide family
 
 §19a′-§19c′ (`mulAccConstLow_defines`, `mulAccConstLowCost`, `mulFromLowCost`,
 `mulFromLow_at_full_width_is_mulInPlace`, ...) cover the narrower first multiply-accumulate loop of
-`cosetPrepFromZero`. They need no new pricing rule, only new witnesses at the wider registers. The module
-uses the context lookup `look_n1p` from the in-place loop module of the lane.
+`cosetPrepFromZero`. They need no new pricing rule, only new witnesses at the wider registers. The
+module uses the context lookup `look_n1p` from the in-place loop module of the lane.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -28,14 +28,16 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 
 -- `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is off above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets, for the same reason.
+--   `autoImplicit` is off above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets,
+--   for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
+open FormalRV.QParamSpec.BasisRail
+  (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
 /-! ## §19 `mulInPlaceConst` and `cosetPrepFromZero` — the `Σ` over A *moving* constant
 
@@ -338,7 +340,6 @@ theorem mulFromLow_at_full_width_is_mulInPlace (b cst cstInv : Nat) :
     mulFromLowCost b b cst cstInv = mulInPlaceCost b cst cstInv := by
   first
     | rfl
-    | simp [mulFromLowCost, mulInPlaceCost, mulAccConstLowCost, mulAccConstCost]
 
 /-- `cosetPrepFromZero` now runs `mulFromLowConst` at `low = cm`, so `cm` enters the Toffoli
     column as well as the Clifford one.  Before `00143407` it read `2·(b·2b) + 2b`. -/
@@ -546,10 +547,10 @@ theorem accYSwapG_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         (MapExpr.gen (.var "#i")) rfl bv (by simpa using! hbE))
       (cxCascade_elab_cost (aenv := aenv) eenv lenv f _ _ _ _ _
         (MapExpr.gen (.var "#i")) rfl bv (by simpa using! hbE)))) ?_
-  simp only [Option.some_inj, accSwapCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
+  simp only [Option.some_inj, accSwapCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq,
+    Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
-set_option maxHeartbeats 1000000 in
 theorem mulInPlaceConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bitsE cstE cstInvE regE accE addE : GExpr) (m : MapExpr) (hm : m.isId = true)
     (bv cv civ : Nat)
@@ -649,7 +650,6 @@ theorem mulAccConstLow_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   rw [hloop]
   rfl
 
-set_option maxHeartbeats 1000000 in
 theorem mulFromLowConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bitsE lowE cstE cstInvE regE accE addE : GExpr) (m : MapExpr) (hm : m.isId = true)
     (bv lv cv civ : Nat)
@@ -702,7 +702,6 @@ theorem mulFromLowConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     mulAcc_rot, mulAcc_meas, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
-set_option maxHeartbeats 1000000 in
 theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bitsE cmE nnE ninvE kE regE accE addE : GExpr) (m : MapExpr) (hm : m.isId = true)
     (bv cmv nv niv kv : Nat)
@@ -984,9 +983,10 @@ theorem cliffAddLike_value_at (nm : String) (F : Nat) (c : Ctx) (A B : SExpr) (b
 
 /-- **The `Σ` over the moving constant, evaluated.**  `evalF_sum_nat` reduces the parsed
     `Σ i < b . cliffCtrlAddConst(b, (cst·2^i) mod 2^b)` to a `List.range` fold, `§19d`'s pointwise
-    step names its summand, and `sum_map_range_eq_finset_sum` puts it in the `Finset.range` shape the
-    cost rail's `mulAccCell` sum already has.  The two rails compute the constant differently —
-    `GExpr` in ℕ, `SExpr` through `toI`/`Int.emod` — and `evalF_mod_nat` is what makes them agree. -/
+    step names its summand, and `sum_map_range_eq_finset_sum` puts it in the `Finset.range` shape
+    the cost rail's `mulAccCell` sum already has.  The two rails compute the constant differently —
+    `GExpr` in ℕ, `SExpr` through `toI`/`Int.emod` — and `evalF_mod_nat` is what makes them
+    agree. -/
 theorem cliffMulAccConst_value_at (F : Nat) (c : Ctx) (A B : SExpr) (bv cv : Nat)
     (hA : SExpr.evalF cxDefs (F + 3) c A = ((bv : ℕ) : ℂ))
     (hB : SExpr.evalF cxDefs (F + 3) c B = ((cv : ℕ) : ℂ)) :
@@ -1512,7 +1512,8 @@ theorem mulFromLowConst_requires_holds_at_the_witness :
 
 /-- And the number is not `0`, and it is smaller than `mulInPlaceConst`'s at the same width —
     `30` Toffoli against `36`, which is the whole content of the narrowing.  Byte-for-byte the
-    same vector `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Summary/ResourceProof.lean` §16 measures for its twin. -/
+    same vector `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Summary/ResourceProof.lean` §16
+    measures for its twin. -/
 theorem mulFromLowConst_circuit_costs_thirty_toffoli :
     Circ.cost? [] []
       (elabAt cxGadgets [] 17 []

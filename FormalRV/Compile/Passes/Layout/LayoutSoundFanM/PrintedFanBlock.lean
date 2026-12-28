@@ -227,8 +227,10 @@ theorem simK_fanBlock (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b
   /- §6. The frame loop is the two product frames. -/
   set n := env.eval hi - env.eval lo with hn
   set Q : Nat → Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ := fun j ↦
-    if j < n ∧ (env.bind v (env.eval lo + j)).eval mask ≠ 0 then M.one ((env.bind v (env.eval lo + j)).ground t) else 1 with hQ
-  have hmemsel : ∀ j, j < n → (env.bind v (env.eval lo + j)).eval mask ≠ 0 → (env.bind v (env.eval lo + j)).ground t ∈ fanGround env (some fan) :=
+    if j < n ∧ (env.bind v (env.eval lo + j)).eval mask ≠
+      0 then M.one ((env.bind v (env.eval lo + j)).ground t) else 1 with hQ
+  have hmemsel : ∀ j, j < n → (env.bind v (env.eval lo + j)).eval mask ≠ 0 →
+    (env.bind v (env.eval lo + j)).ground t ∈ fanGround env (some fan) :=
     fun j hj hm0 ↦ by
       simp only [fanGround, Fan.points, List.mem_map, List.mem_filter, List.mem_range]
       exact ⟨env.bind v (env.eval lo + j), ⟨⟨j, hj, rfl⟩, by simpa using! hm0⟩, rfl⟩
@@ -256,7 +258,8 @@ theorem simK_fanBlock (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b
         (fun j ↦ M.one ((env.bind v (env.eval lo + j)).ground t)) (List.range n)
       simp only [decide_eq_true_eq] at h
       rw [show (List.range n).map Q = (List.range n).map fun j ↦
-          if j < n ∧ (env.bind v (env.eval lo + j)).eval mask ≠ 0 then M.one ((env.bind v (env.eval lo + j)).ground t) else 1 from rfl, h]
+          if j < n ∧ (env.bind v (env.eval lo + j)).eval mask ≠
+            0 then M.one ((env.bind v (env.eval lo + j)).ground t) else 1 from rfl, h]
       simp only [fanGround, Fan.points, List.map_map, List.filter_map, Function.comp_def]
       congr 2
       apply List.filter_congr
@@ -304,7 +307,8 @@ theorem rel_fanExit (E : Encoding M N dc lw k) {env : Env} {vctx : VContext} {Γ
     (Γ₁ := Γ.afterFusedM π₁ π₂ reserve₁ reserve₂ w (fanPorts vctx v lo hi g ports)
       (fanRecs vctx v lo hi g recs))
     (recs := Γ.recs) (pre := (fanRecs vctx v lo hi g recs).map .barrier) (W := recs)
-    (ports := Γ.ports) (ppre := (fanPorts vctx v lo hi g ports).map .mask) (Wp := ports) rfl ?_ EnvAgreeOn.rfl' (fresh_append env _ Γ.recs _ hr.fresh) le_rfl rfl ?_
+    (ports := Γ.ports) (ppre := (fanPorts vctx v lo hi g ports).map .mask) (Wp := ports) rfl ?_
+      EnvAgreeOn.rfl' (fresh_append env _ Γ.recs _ hr.fresh) le_rfl rfl ?_
     EnvAgreeOn.rfl' le_rfl rfl hr
   · intro e he r' i' hc
     obtain ⟨x, hx, rfl⟩ := List.mem_map.mp he
@@ -441,7 +445,8 @@ theorem simulates_fan {F : List Fact} {Γ Γ' : LState} {v : String} {lo hi : Id
     set body : Nat → FormalRV.QParamPPM.Instrument.Step (Density lw) := fun i ↦
       vevalBody (vLeafL N dc lw) vcall (tripCtx vctx v lo i)
         (.ite g (.leaf (.fused .cx c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅)) .skip) with hbody
-    have hrun : vevalBody (vLeafL N dc lw) vcall vctx (fanV v lo hi g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅) =
+    have hrun : vevalBody (vLeafL N dc lw) vcall vctx
+      (fanV v lo hi g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅) =
         FormalRV.QParamPPM.Instrument.runIndices body (List.range (vctx.eval hi - vctx.eval lo)) :=
       funext fun _ ↦ rfl
     rw [hrun, Fusion.runIndices_filter body

@@ -3,22 +3,21 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesReq
 /-!
 # The `abPrimes` row as parsed
 
-This module parses the row of `abPrimes` as `abprow` and compares it with Gidney2025's parsed `gPrimes`
-row `prow` (`PrimesRow/PrimesReq`). The binders, the `given`, `assumes` and `ensures` columns and the
-`outcomes` of the two rows are the same (`abprow_binders`, `abprow_given`, `abprow_assumes`,
-`abprow_ensures`, `abprow_outcomes`), so the columns are Gidney2025's family `pfam` on its writers `pIn`
-and `pOut` (`abprow_assumes_pfam`, `abprow_ensures_pfam`).
+This module parses the row of `abPrimes` as `abprow` and compares it with Gidney2025's parsed
+`gPrimes` row `prow` (`PrimesRow/PrimesReq`). The binders, the `given`, `assumes` and `ensures`
+columns and the `outcomes` of the two rows are the same (`abprow_binders`, `abprow_given`,
+`abprow_assumes`, `abprow_ensures`, `abprow_outcomes`), so the columns are Gidney2025's family
+`pfam` on its writers `pIn` and `pOut` (`abprow_assumes_pfam`, `abprow_ensures_pfam`).
 
-The `requires` has 48 clauses, as `gPrimes`'s has (`abprow_nconj`, Gidney2025's `nconj_p`), and 46 of them
-are `gPrimes`'s clauses at the same positions (`abprow_conj`). Clause 13 is `W3a*w3 ≤ cl + 1` where
-`gPrimes` has `W3a*w3 ≤ cl` (`abprow_conj13`, `prow_conj13`), and clause 18 is `ell ≤ W4*w4` where
-`gPrimes` has `ell + 1 ≤ W4*w4` (`abprow_conj18`, `prow_conj18`). Both are weaker, so `gPrimes`'s
-`requires` gives this row's at every context that binds the names to numbers (`abprow_of_prow`).
+The `requires` has 48 clauses, as `gPrimes`'s has (`abprow_nconj`, Gidney2025's `nconj_p`), and 46
+of them are `gPrimes`'s clauses at the same positions (`abprow_conj`). Clause 13 is
+`W3a*w3 ≤ cl + 1` where `gPrimes` has `W3a*w3 ≤ cl` (`abprow_conj13`, `prow_conj13`), and clause 18
+is `ell ≤ W4*w4` where `gPrimes` has `ell + 1 ≤ W4*w4` (`abprow_conj18`, `prow_conj18`). Both are
+weaker, so `gPrimes`'s `requires` gives this row's at every context that binds the names to numbers
+(`abprow_of_prow`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Primes
 
@@ -82,7 +81,8 @@ theorem abprow_nconj : nconj abprow.requires = 48 := rfl
 
 /-- a clause of `gPrimes`'s `requires` other than the two holds under this row's `requires` -/
 theorem prow_clause (F : Nat) (c : Ctx) (h : SProp'.holds gDefs F c abprow.requires) (n : Nat)
-    (hn : n < 48) (h13 : n ≠ 13) (h18 : n ≠ 18) : SProp'.holds gDefs F c (conj n prow.requires) := by
+    (hn : n < 48) (h13 : n ≠ 13) (h18 : n ≠ 18) :
+    SProp'.holds gDefs F c (conj n prow.requires) := by
   rw [← abprow_conj n hn h13 h18]
   exact holds_conj _ _ _ n _ h
 

@@ -6,23 +6,21 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.Composition.HoareUnloop2
 # Coherent `abUnreduce` row: the fields and the trips' labels at the window
 
 The row of `abUnreduce` in `AliceBob.prog` has the binder, `requires`, `assumes` and `ensures` of
-Gidney2025's `gUnloop2` row (`row_fields`, `source_fields`); the two rows differ in the gadget's name
-and in the `resource` clause. Its geometry, labels, family, writers and wire lists are therefore
-Gidney2025's `HoareUnloop2Coherent` (`Layout`, `labU`, `family input`, `family output`,
+Gidney2025's `gUnloop2` row (`row_fields`, `source_fields`); the two rows differ in the gadget's
+name and in the `resource` clause. Its geometry, labels, family, writers and wire lists are
+therefore Gidney2025's `HoareUnloop2Coherent` (`Layout`, `labU`, `family input`, `family output`,
 `input_basis`, `output_basis`, …), used as they are.
 
-What this module proves is what depends on the trips' placement. In `gUnloop2` trip `k` runs the step
-at `n = cl+k` on `dlogBase`; here it runs the step at `n = cl` on the window at `dlogBase + 3*k`, with
-record base `cb + k*(2*cl-1)`. `valU_succ_testBit` reads one trip on the register's bits (the bits
-below the window and above it stay, the `cl+2` bits of the window take the step at `n = cl`), from
-`WindowArith.unstep_at_window`. `step_layout` is the step's geometry at the window. `labU_is_step`
-identifies Gidney2025's label after `k` trips with the step's input label at the window, and
-`labSOut_is_next` the step's output label there with the label after `k+1` trips.
+What this module proves is what depends on the trips' placement. In `gUnloop2` trip `k` runs the
+step at `n = cl+k` on `dlogBase`; here it runs the step at `n = cl` on the window at
+`dlogBase + 3*k`, with record base `cb + k*(2*cl-1)`. `valU_succ_testBit` reads one trip on the
+register's bits (the bits below the window and above it stay, the `cl+2` bits of the window take the
+step at `n = cl`), from `WindowArith.unstep_at_window`. `step_layout` is the step's geometry at the
+window. `labU_is_step` identifies Gidney2025's label after `k` trips with the step's input label at
+the window, and `labSOut_is_next` the step's output label there with the label after `k+1` trips.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Unreduce
 
@@ -65,7 +63,8 @@ theorem valU_succ_testBit (D cl modulus x0 k : Nat) (hmd : modulus < 2 ^ cl) (j 
     (valU D cl modulus x0 (k + 1)).testBit j =
       if j < k then (valU D cl modulus x0 k).testBit j
       else if j < k + (cl + 2) then
-        (unloop2StepNat cl modulus (valU D cl modulus x0 k / 2 ^ k % 2 ^ (cl + 2)) cl).testBit (j - k)
+        (unloop2StepNat cl modulus (valU D cl modulus x0 k / 2 ^ k % 2 ^ (cl + 2)) cl).testBit
+        (j - k)
       else (valU D cl modulus x0 k).testBit j := by
   have hthr : l2thrNat cl modulus cl < 2 ^ cl := thr_lt_of_modulus_lt cl modulus cl le_rfl hmd
   have hval : valU D cl modulus x0 (k + 1) =
@@ -115,13 +114,16 @@ theorem labU_is_step (dim D cl modulus dlogBase cb k z x0 : Nat)
   have hcb : cb ≤ cbAt cl cb k := Nat.le_add_right _ _
   apply HoareLoop2Coherent.labS_of_facts dim (dlogBase + 3 * k) cl (cbAt cl cb k) _ _
     ⟨by omega, by omega⟩
-  · intro i hi; unfold labU HoareLoop2Coherent.labL; rw [ite_eq_left (by omega), ite_eq_right (by omega)]
+  · intro i hi; unfold labU HoareLoop2Coherent.labL
+    rw [ite_eq_left (by omega), ite_eq_right (by omega)]
   · intro i hi; unfold labU HoareLoop2Coherent.labL
     rw [ite_eq_left (by omega), ite_eq_left (by omega),
       show (dlogBase + 3 * k + (3 * i + 1) - dlogBase) / 3 = k + i by omega,
       Nat.testBit_mod_two_pow, decide_eq_true hi, Bool.true_and, testBit_div_pow]
-  · intro i hi; unfold labU HoareLoop2Coherent.labL; rw [ite_eq_left (by omega), ite_eq_right (by omega)]
-  · intro j hj; unfold labU HoareLoop2Coherent.labL; rw [ite_eq_right (by omega), ite_eq_left (by omega)]
+  · intro i hi; unfold labU HoareLoop2Coherent.labL
+    rw [ite_eq_left (by omega), ite_eq_right (by omega)]
+  · intro j hj; unfold labU HoareLoop2Coherent.labL
+    rw [ite_eq_right (by omega), ite_eq_left (by omega)]
   · intro q hq; exact labL_high dim D cl modulus dlogBase cb z _ h hz q hq
 
 /-- the step's output label at the window of trip `k` is the loop's label after `k+1` trips -/
@@ -187,10 +189,10 @@ theorem stepCtx_values (c : Ctx) (dim D cl modulus dlogBase cb k : Nat)
     (hv : Values c dim D cl modulus dlogBase cb) :
     HoareUnloop2StepCoherent.Values (stepCtx c cl dlogBase cb k) dim cl cl modulus
       (dlogBase + 3 * k) (cbAt cl cb k) :=
-  ⟨by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hdim,
+  ⟨by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using hv.hdim,
     by simp [stepCtx, Ctx.withVar, Ctx.lookupVar],
-    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hcl,
-    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hmd,
+    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using hv.hcl,
+    by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using hv.hmd,
     by simp [stepCtx, Ctx.withVar, Ctx.lookupVar],
     by simp [stepCtx, Ctx.withVar, Ctx.lookupVar]⟩
 

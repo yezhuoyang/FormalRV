@@ -66,9 +66,9 @@ private def sameRung (d x y : Nat) : Bool :=
 /-! **Constructor for constructor, at every `(d, x, y)` with `x < y`.**
 
 `x < y` is not a convenience: `denoteSeq_cpRungRots` carries `hxy : x < y` as a hypothesis
-(`denoteSeq_cpRungRots` in `FormalRV/Descent/ExactQFTInPPM.lean`), because `cpRungRots` writes its two-qubit axis as `[Z[x], Z[y]]` and
-that is canonical only in that order.  So the theorem this module delegates to says nothing at
-`x > y`, and the guard must not either. -/
+(`denoteSeq_cpRungRots` in `FormalRV/Descent/ExactQFTInPPM.lean`), because `cpRungRots` writes its
+two-qubit axis as `[Z[x], Z[y]]` and that is canonical only in that order.  So the theorem this
+module delegates to says nothing at `x > y`, and the guard must not either. -/
 #guard (List.range 6).all (fun d => (List.range 5).all (fun x => (List.range 5).all (fun y =>
           !decide (x < y) || sameRung d x y)))
 
@@ -111,7 +111,8 @@ a non-`Rz` body all give `none` rather than a silently empty program. -/
 -- Inverted by phase L0.  These two once asserted `.call` was refused; they now assert it is
 -- Preserved, which is the exit criterion for L0.  Rewritten rather than deleted: a phase that
 -- removes its own detector has removed the evidence it worked.
-#guard (Circ.toQParamPPMAST (.call "f" [] MapExpr.idM)) == some (QParamPPMAST.call "f" [] MapExpr.idM)
+#guard (Circ.toQParamPPMAST (.call "f" [] MapExpr.idM)) ==
+  some (QParamPPMAST.call "f" [] MapExpr.idM)
 #guard (Circ.toQParamPPMAST (.prim "QFTinv" [])).isNone
 #guard (Circ.toQParamPPMAST (.ctrl (.lit 0) (.X (.lit 1)))).isNone
 #guard (Circ.toQParamPPMAST (.seq (.X (.lit 0)) (.call "f" [] MapExpr.idM))).isSome
@@ -181,15 +182,16 @@ the emitter stops gathering runs. -/
 #guard tallyOf (.seq (.CX wA wB) (.CX wA wB)) == (0, 0, 3)
 
 /-! **And a barrier between them prevents it** — exactly twice one `CX`, for each barrier kind.
-A `measure` because the run is not straight-line across it, a `call` because the callee is not visible
-here, an `embed` because it moves wires and the axes on either side are not in one frame. -/
+A `measure` because the run is not straight-line across it, a `call` because the callee is not
+visible here, an `embed` because it moves wires and the axes on either side are not in one frame. -/
 #guard tallyOf (.seq (.CX wA wB) (.seq (.measure wA (.lit 0)) (.CX wA wB))) == (0, 12, 16)
 #guard tallyOf (.seq (.CX wA wB) (.seq (.call "f" [] MapExpr.idM) (.CX wA wB))) == (0, 12, 16)
 #guard tallyOf (.seq (.CX wA wB) (.embed (.lit 4) (.CX wA wB))) == (0, 12, 16)
 
 /-! Left- and right-nested spines agree, because the open run is threaded rather than matched on
-`seq` shape.  `.prog` bodies are right-nested (`parseBlock` in `FormalRV/QParamSpec/Parser/StatementsAndSpecs.lean`), so a compiler that
-only merged inside one `seq` node would see every statement alone and merge nothing. -/
+`seq` shape.  `.prog` bodies are right-nested (`parseBlock` in
+`FormalRV/QParamSpec/Parser/StatementsAndSpecs.lean`), so a compiler that only merged inside one
+`seq` node would see every statement alone and merge nothing. -/
 #guard tallyOf (.seq (.seq (.CX wA wB) (.CX wA wB)) (.CX wA wB))
     == tallyOf (.seq (.CX wA wB) (.seq (.CX wA wB) (.CX wA wB)))
 #guard tallyOf (.seq (.CX wA wB) (.seq (.CX wA wB) (.CX wA wB))) == (0, 6, 11)
@@ -229,12 +231,12 @@ plus a `correctQ` — surgery that runs, not a frame update. -/
 -- 23 statements.  `lower` sees the same `injectT` gadgets the `.qppm` artifacts are built by, so
 --   this figure counts the gadget expansion, not `lowerRotN`'s (the ground rail's rotation
 --   lowering): one rotation has one lowering whichever entry point is called.
-#guard ((lower [] [] 8 (Circ.seq (Circ.mz (.lit 3)) (Circ.cif (.lit 3) (Circ.CZ (.lit 0) (.lit 1))))).map
-          List.length) == some 23
+#guard ((lower [] [] 8 (Circ.seq (Circ.mz (.lit 3))
+  (Circ.cif (.lit 3) (Circ.CZ (.lit 0) (.lit 1))))).map List.length) == some 23
 
 /-! ...and the flag wire really appears in the gated block's else-branch, at `dataW`. -/
-#guard ((lower [] [] 8 (Circ.seq (Circ.mz (.lit 3)) (Circ.cif (.lit 3) (Circ.CZ (.lit 0) (.lit 1))))).map
-          (fun p => p.any (fun s => match s with
+#guard ((lower [] [] 8 (Circ.seq (Circ.mz (.lit 3))
+  (Circ.cif (.lit 3) (Circ.CZ (.lit 0) (.lit 1))))).map (fun p => p.any (fun s => match s with
                                     | .measureSel _ _ _ Pe => Pe == [⟨8, PKind.z⟩]
                                     | _ => false))) == some true
 
@@ -307,10 +309,12 @@ as the monotone one, so the bound comes from reusing wires and not from dropping
 --   `record` at its two measurement arms, as `alloc` does, so every answer bit of a pooled program
 --   is named; a pooled lowering that emitted `measure` alone would be 50 statements short here.
 --   Rotation events, which neither allocator records, cannot discriminate the two.
-#guard (lower [] [] 3 demoIQFT3).map List.length == (lowerPooled [] [] 3 8 demoIQFT3).map List.length
+#guard (lower [] [] 3 demoIQFT3).map List.length == (lowerPooled [] [] 3 8 demoIQFT3).map
+  List.length
 
 /-! And its magic budget is unchanged — pooling wires must not pool magic states. -/
-#guard ((lower [] [] 3 demoIQFT3).map countMagicT) == ((lowerPooled [] [] 3 8 demoIQFT3).map countMagicT)
+#guard ((lower [] [] 3 demoIQFT3).map countMagicT) ==
+  ((lowerPooled [] [] 3 8 demoIQFT3).map countMagicT)
 
 /-! `poolTake` never leaves the window, at every cursor and every block size up to it. -/
 #guard (List.range 9).all (fun cur => (List.range 9).all (fun k =>
@@ -322,7 +326,8 @@ as the monotone one, so the bound comes from reusing wires and not from dropping
 Compiling the coherent ladder put two independent cost models on the same program for the first
 time, and they disagree.  The disagreement is not a convention: one of them is **wrong**.
 
-`GateLang.crzCost` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`) costs a singly-controlled `Rz` by
+`GateLang.crzCost` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`) costs a singly-controlled
+`Rz` by
 
     crzCost k = rzCost (k+1) + rzCost (k+1) + { cliff := 2 }        -- k ≥ 1
 
@@ -333,15 +338,15 @@ the correct count is three rotations at index `k+1`, not two.
 
 Measured (numpy, `2×2` unitaries, `k = 1, 2, 3`): the two-rotation product does not equal `cphase`,
 **not even up to global phase**; the three-rotation product equals it on the nose.  The same fact is
-visible inside this repo — `cpRungRots` (`FormalRV/Descent/ExactQFTInPPM.lean`), whose denotation is proved
-(`denoteSeq_cpRungRots`), emits three rotations per rung.
+visible inside this repo — `cpRungRots` (`FormalRV/Descent/ExactQFTInPPM.lean`), whose denotation is
+proved (`denoteSeq_cpRungRots`), emits three rotations per rung.
 
-**Consequence, and it is one-directional:** every `cphase` with `k ≥ 1` in the GE2021 coherent ladder
-is under-costed by one `rzCost (k+1)` — one `|T⟩` at `k = 1`, one unsynthesised rotation at `k ≥ 2`.
-`k = 0` (`CZ`) is special-cased to `{ cliff := 3 }` and is correct, which is why no reversible
-program ever exposed this.  `Circ.costN?`'s own docstring warns that a control raises the gate
-class and that getting it wrong is "the wrong direction in a repo whose deliverable is a Toffoli
-count"; this is that failure, one gate over.
+**Consequence, and it is one-directional:** every `cphase` with `k ≥ 1` in the GE2021 coherent
+ladder is under-costed by one `rzCost (k+1)` — one `|T⟩` at `k = 1`, one unsynthesised rotation at
+`k ≥ 2`. `k = 0` (`CZ`) is special-cased to `{ cliff := 3 }` and is correct, which is why no
+reversible program ever exposed this.  `Circ.costN?`'s own docstring warns that a control raises the
+gate class and that getting it wrong is "the wrong direction in a repo whose deliverable is a
+Toffoli count"; this is that failure, one gate over.
 
 The guards below pin both numbers so the gap is a fact on the record rather than a note. -/
 

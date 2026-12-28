@@ -3,12 +3,13 @@ import FormalRV.Compile.Code.SignedPauliMatrix
 /-!
 # Encoders from disjoint computational-basis orbits
 
-This module constructs an encoder from disjoint finite computational-basis orbits: the matrix `encoder` is an
-equal superposition over each orbit (`orbitSum`, `normalization`), and injectivity of the classical address
-map proves its isometry (`encoder_isometry`). No isometry or quantum channel equality is an input to that
-construction. The transport lemmas (`conjugation_transport`, `projector_intertwines`,
-`measurement_transport`, `measurement_transport_bilateral`, `encoded_fixed`, `trace_encode`) retain the
-explicit operator-intertwining obligations required by a concrete code.
+This module constructs an encoder from disjoint finite computational-basis orbits: the matrix
+`encoder` is an equal superposition over each orbit (`orbitSum`, `normalization`), and injectivity
+of the classical address map proves its isometry (`encoder_isometry`). No isometry or quantum
+channel equality is an input to that construction. The transport lemmas (`conjugation_transport`,
+`projector_intertwines`, `measurement_transport`, `measurement_transport_bilateral`,
+`encoded_fixed`, `trace_encode`) retain the explicit operator-intertwining obligations required by a
+concrete code.
 -/
 
 namespace FormalRV.Compile.EncodingIsometry
@@ -88,7 +89,7 @@ theorem encodeDensity_injective (E : Matrix P L ℂ) (hE : E.conjTranspose * E =
   intro ρ σ h
   have h' := congrArg (fun M ↦ E.conjTranspose * M * E) h
   simpa only [encodeDensity, Matrix.mul_assoc, ← Matrix.mul_assoc E.conjTranspose E,
-    hE, Matrix.one_mul, Matrix.mul_one] using! h'
+    hE, Matrix.one_mul, Matrix.mul_one] using h'
 
 omit [DecidableEq L] [DecidableEq P] in
 /-- Intertwining transports a concrete logical operation through the explicit encoder. -/

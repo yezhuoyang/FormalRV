@@ -4,11 +4,11 @@ import FormalRV.Compile.Execution.ObservedPreparationExecution
 /-!
 # Branch-dependent observation for retained guards
 
-This module defines branch-dependent observation for retained guards. Quantum decoding depends on the active
-source-to-physical addresses, not the compiler's reservation counter (`observe`, `observe_reserve`,
-`reserve_physical`), so a skipped guard can reserve all its syntactic allocations while preserving the
-source-visible state. The composition lemmas (`simulates_skip`, `simulates_seq`, `simulates_guard`) retain
-each branch's own cursor and newest-writer record map.
+This module defines branch-dependent observation for retained guards. Quantum decoding depends on
+the active source-to-physical addresses, not the compiler's reservation counter (`observe`,
+`observe_reserve`, `reserve_physical`), so a skipped guard can reserve all its syntactic allocations
+while preserving the source-visible state. The composition lemmas (`simulates_skip`,
+`simulates_seq`, `simulates_guard`) retain each branch's own cursor and newest-writer record map.
 -/
 
 namespace FormalRV.Compile.GuardedObservation
@@ -60,7 +60,7 @@ theorem simulates_skip (leaf : Instrument.LeafAlgebra L)
     (observation : P → Instrument.State L) (invariant : P → Prop) :
     Simulates leaf observation invariant invariant .skip (fun state ↦ [state]) := by
   intro state hs
-  exact ⟨rfl, fun next hn ↦ by simpa only [List.mem_singleton.mp hn] using! hs⟩
+  exact ⟨rfl, fun next hn ↦ by simpa only [List.mem_singleton.mp hn] using hs⟩
 
 private theorem collect_map (step : Instrument.Step L) (target : P → List P)
     (observation : P → Instrument.State L) (states : List P)
@@ -107,7 +107,7 @@ theorem simulates_guard (leaf : Instrument.LeafAlgebra L)
       (fun state ↦ if predicate state then taken state else [reserve state]) := by
   intro state hs
   by_cases hp : predicate state = true
-  · simpa only [SourceExecution.run, hselector state hs, hp, ite_true] using! hbody state hs
+  · simpa only [SourceExecution.run, hselector state hs, hp, ite_true] using hbody state hs
   · have hp' : predicate state = false := Bool.eq_false_iff.mpr hp
     constructor
     · simp only [SourceExecution.run, hselector state hs, hp', Bool.false_eq_true, ite_false,

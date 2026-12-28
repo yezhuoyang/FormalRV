@@ -18,7 +18,8 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv NExpr)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext VGadget vLeafL veval vevalBody
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext VGadget vLeafL veval vevalBody
   PLayout PFam
   VCallAlgebra rvDatabase Visible vbinders vcalls vfv VClosed vbelow find_name staticCtx
   static_visible get_append_key get_append_notKey)
@@ -26,16 +27,16 @@ open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.AddressedPauliMatrix (Density)
 open FormalRV.Compile.Passes.Layout
 
-variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout} {dc lw k : Nat}
-  {πm : ProtocolM} {ck : String → Nat} {sums : String → Option GSum}
+variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout}
+    {dc lw k : Nat} {πm : ProtocolM} {ck : String → Nat} {sums : String → Option GSum}
 
 /-- The operand obligation of a call at budget `n`, for the summarised gadgets (the only ones a
 derivation calls): the callee's operands, in its static context. -/
-def CallOKs (sums : String → Option GSum) (N : PLayout) (dc lw : Nat) (P : VarEnv) (vgs : List VGadget) :
-    Nat → VContext → String → List IdxExpr → IdxExpr → Prop
+def CallOKs (sums : String → Option GSum) (N : PLayout) (dc lw : Nat) (P : VarEnv)
+    (vgs : List VGadget) : Nat → VContext → String → List IdxExpr → IdxExpr → Prop
   | 0 => fun _ _ _ _ ↦ True
-  | n + 1 => fun vctx g args δ ↦ (∃ sg, sums g = some sg) → ∀ vg, vgs.find? (fun h ↦ h.name == g) = some vg →
-      LeavesOK N dc lw (CallOKs sums N dc lw P vgs n) (staticCtx P vctx vg args δ) vg.body
+  | n + 1 => fun vctx g args δ ↦ (∃ sg, sums g = some sg) → ∀ vg, vgs.find? (fun h ↦ h.name == g) =
+    some vg → LeavesOK N dc lw (CallOKs sums N dc lw P vgs n) (staticCtx P vctx vg args δ) vg.body
 
 /-- **The call algebras of the two semantics implement every summarised gadget** at every call
 whose rank is below the budget. -/
@@ -66,7 +67,8 @@ theorem callsOKs_fuel (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b
       have hqb : QOK M (QCallOK M qgs n) (calleeEnv env sg.params args δ Γ.cur) qb :=
         qok_conv (qcallOK_respects M qgs n) hconv (hqok qg hqf _
           (enter_eq env qg fams sg.params args δ Γ.cur hform hlen (fun x hx ↦ (hpar x hx).1)))
-      have hfb : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs n) (calleeEnv env sg.params args δ Γ.cur) qb :=
+      have hfb : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs n)
+        (calleeEnv env sg.params args δ Γ.cur) qb :=
         fanOK_conv M _ (fcallOK_respects M _ qgs n) hconv (hfok qg hqf _
           (enter_eq env qg fams sg.params args δ Γ.cur hform hlen (fun x hx ↦ (hpar x hx).1)))
       -- the callee body, simulated one budget lower
@@ -124,7 +126,8 @@ theorem run_soundS (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     {C : IdxExpr} {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fams πm ck sums C [] Γ v q Γ')
     (vctx : VContext) (env : Env) (hA : Agrees fams vctx env) (hvis : Visible (vbelow R v) P vctx)
     (hglob : env.globals = P) (hbind : ∀ x ∈ vbinders v, x ∉ vbelow R v)
-    (hok : LeavesOK N dc lw (CallOKs sums N dc lw P vgs n) vctx v) (hq : QOK M (QCallOK M qgs n) env q)
+    (hok : LeavesOK N dc lw (CallOKs sums N dc lw P vgs n) vctx v)
+    (hq : QOK M (QCallOK M qgs n) env q)
     (hfan : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs n) env q)
     (hC : env.eval C ≤ n) (s : SState lw) (t : TState width) (hr : Rel E env Γ s t) :
     ∃ S' T', veval (vLeafL N dc lw) vgs n vctx v s = .ok S' ∧ run M qgs n env q t = .ok T' ∧
@@ -132,7 +135,8 @@ theorem run_soundS (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
   rw [veval_eq, run_eq]
   exact layout_sound E _ _ R P _ _ _ hM hchecks hR hk
     (callsOKs_fuel hM hchecks hR hk E hlaid hclosed hRg n)
-    (selfCallsOK_of_callsOK E hlaid hRg (callsOKs_fuel hM hchecks hR hk E hlaid hclosed hRg n)) h vctx env hA hvis hglob hbind hok
+    (selfCallsOK_of_callsOK E hlaid hRg (callsOKs_fuel hM hchecks hR hk E hlaid hclosed hRg n)) h
+      vctx env hA hvis hglob hbind hok
     hq hfan (fun _ h ↦ absurd h List.not_mem_nil) hC s t hr
 
 end FormalRV.Compile.Passes.LayoutM

@@ -3,10 +3,10 @@ import FormalRV.Compile.NativePlan.Resource.NativeResourceComposition
 /-!
 # Resource receipts for relocated native instructions
 
-This module constructs R3 resource receipts for the actual relocated native instructions (`measurement`,
-`preparation`, `rotation`). The resource `frame` adds the four placement offsets (`band`,
-`measurement_bands`); logical operands retain their scoped relocation rules. No equality of logical operands
-with an indiscriminately shifted frame is assumed.
+This module constructs R3 resource receipts for the actual relocated native instructions
+(`measurement`, `preparation`, `rotation`). The resource `frame` adds the four placement offsets
+(`band`, `measurement_bands`); logical operands retain their scoped relocation rules. No equality of
+logical operands with an indiscriminately shifted frame is assumed.
 -/
 
 namespace FormalRV.Compile.NativeResourceRelocation
@@ -46,7 +46,8 @@ def measurement
       (bases ctx.environment (frame ctx.environment ctx.frame offset) s.after.resources) finish) :
     Certificate gadgets (budget + 1) fuel ctx
       ((ProgramRelocation.program offset above body).spine ++ rest)
-      (bases ctx.environment (frame ctx.environment ctx.frame offset) s.before.resources) finish := by
+      (bases ctx.environment (frame ctx.environment ctx.frame offset) s.before.resources)
+      finish := by
   cases parsed : read body with
   | none => simp [NativePlanMeasurements.bodyCheck, parsed] at accepted
   | some p =>
@@ -78,7 +79,8 @@ noncomputable def preparation (species : FormalRV.QParamPPM.MagicSpecies)
       (bases ctx.environment (frame ctx.environment ctx.frame offset) s.after.resources) finish) :
     Certificate gadgets (budget + 1) fuel ctx
       ((ProgramRelocation.program offset above s.target).spine ++ rest)
-      (bases ctx.environment (frame ctx.environment ctx.frame offset) s.before.resources) finish := by
+      (bases ctx.environment (frame ctx.environment ctx.frame offset) s.before.resources)
+      finish := by
   let b := Classical.choose (preparation_band shape)
   have actual := Classical.choose_spec (preparation_band shape)
   change s.target.spine = preparationInstructions species b at actual
@@ -104,7 +106,8 @@ def rotation (s : Step) (r : PpmRotSpec) (actual : s.target = .stmt (.ppmRot r))
       (bases ctx.environment (frame ctx.environment ctx.frame offset) s.after.resources) finish) :
     Certificate gadgets (budget + 1) fuel ctx
       ((ProgramRelocation.program offset above s.target).spine ++ rest)
-      (bases ctx.environment (frame ctx.environment ctx.frame offset) s.before.resources) finish := by
+      (bases ctx.environment (frame ctx.environment ctx.frame offset) s.before.resources)
+      finish := by
   simp only [NativePlanAllocation.localCheck, Plan.step, actual, Bool.and_eq_true] at admitted
   rw [actual]
   let moved : PpmRotSpec := { r with
@@ -124,7 +127,7 @@ def rotation (s : Step) (r : PpmRotSpec) (actual : s.target = .stmt (.ppmRot r))
       Except.bind, Bind.bind, Except.pure, Pure.pure]
   · have valid := rotation_windows r admitted.1 admitted.2.1 admitted.2.2 ctx.environment
       (frame ctx.environment ctx.frame offset) ctx.logicalFamily
-    simpa only [DynamicFileScope.collect, moved, band, frame] using! valid
+    simpa only [DynamicFileScope.collect, moved, band, frame] using valid
 
 #verify_clean frame
 #verify_clean band

@@ -3,11 +3,11 @@ import FormalRV.Compile.Injection.Canonical.CanonicalInjectionRelations
 /-!
 # Compatible Pauli axes for the canonical source product
 
-This module defines `Compatible`, the factorwise Pauli contract that allows repeated equal axes on one wire,
-and proves it is implied by distinct wires (`of_distinct`) and preserved by sublists and injective relabeling
-(`subset`, `map`). For compatible words the actual ordered product of the padded factors (`factor`) is
-involutive and Hermitian (`square`, `hermitian`, `laws`), including complete cancellation to the identity, and
-`joint` combines these laws with a fresh helper wire.
+This module defines `Compatible`, the factorwise Pauli contract that allows repeated equal axes on
+one wire, and proves it is implied by distinct wires (`of_distinct`) and preserved by sublists and
+injective relabeling (`subset`, `map`). For compatible words the actual ordered product of the
+padded factors (`factor`) is involutive and Hermitian (`square`, `hermitian`, `laws`), including
+complete cancellation to the identity, and `joint` combines these laws with a fresh helper wire.
 -/
 
 namespace FormalRV.Compile.CanonicalCompatibleAxes
@@ -49,9 +49,9 @@ theorem factor_commutes (width : Nat) (a b : Word) (ha : a.2 < width) (hb : b.2 
   · have hab : a = b := Prod.ext (same he) he
     rw [hab]
   · have hc := CanonicalInjectionRelations.commutes width [a]
-      (by simpa using! ha) ⟨b.2, hb⟩ (by simpa using! he) (localAxis b.1)
+      (by simpa using ha) ⟨b.2, hb⟩ (by simpa using he) (localAxis b.1)
     rw [singleton] at hc
-    simpa only [factor, ← logical_word width ⟨b.2, hb⟩ b.1] using! hc
+    simpa only [factor, ← logical_word width ⟨b.2, hb⟩ b.1] using hc
 
 theorem factor_product (width : Nat) (a : Word) (words : List Word) (ha : a.2 < width)
     (bounds : ∀ w ∈ words, w.2 < width)
@@ -77,8 +77,8 @@ theorem laws (width : Nat) (words : List Word) (bounds : ∀ w ∈ words, w.2 < 
     have ha := bounds a (by simp)
     have hb : ∀ w ∈ as, w.2 < width := fun w hw ↦ bounds w (by simp [hw])
     have ht := ih hb (subset compatible (by intro w hw; simp [hw]))
-    have hs := CanonicalInjectionRelations.square width [a] (by simpa using! ha) (by simp)
-    have hh := CanonicalInjectionRelations.hermitian width [a] (by simpa using! ha) (by simp)
+    have hs := CanonicalInjectionRelations.square width [a] (by simpa using ha) (by simp)
+    have hh := CanonicalInjectionRelations.hermitian width [a] (by simpa using ha) (by simp)
     rw [singleton] at hs hh
     have hc := factor_product width a as ha hb (fun b h ↦ compatible a (by simp) b (by simp [h]))
     change (factor width a * product width as) * (factor width a * product width as) = 1 ∧

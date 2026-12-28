@@ -3,8 +3,9 @@ import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopRecordReturn
 /-!
 # Escaping record family of an effect loop
 
-This module proves `record_exports`: accepted effect-based body lowering constructs every iteration, the exact
-write history and the escaping record family. All family rows and intermediate predecessor paths are derived.
+This module proves `record_exports`: accepted effect-based body lowering constructs every iteration,
+the exact write history and the escaping record family. All family rows and intermediate predecessor
+paths are derived.
 -/
 
 namespace FormalRV.Compile.ScopedEffectLoopIterations
@@ -67,7 +68,7 @@ theorem record_exports (d : ScopedRecursiveLowering.Lowered cfg depth serial
     positive rounds conditions names ordered inputs nonempty valid floors (fuel := fuel)
   refine ⟨cursors, origin, invariants, steps, ?_⟩
   exact ScopedLoopRecordReturn.returned d env binder lo hi offset above cursors
-    (fun i hi ↦ (steps i hi).2) exports (by simpa only [origin] using! tracked)
+    (fun i hi ↦ (steps i hi).2) exports (by simpa only [origin] using tracked)
 
 #verify_clean record_exports
 

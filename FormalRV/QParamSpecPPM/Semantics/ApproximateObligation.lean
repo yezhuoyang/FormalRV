@@ -224,7 +224,7 @@ theorem missing_circuit_array_rejects (env : VarEnv) (aenv : ArrEnv) (c : Circ) 
   intro h
   simp only [circProgramInputsBound, Circ.wellScoped, Bool.and_eq_true] at h
   have hmem := List.all_eq_true.mp h.2 name hread
-  exact hmissing (by simpa using! hmem)
+  exact hmissing (by simpa using hmem)
 
 /-- The same coverage control applies to the actual lowered PPM circuit. -/
 theorem missing_target_array_rejects (env : VarEnv) (aenv : ArrEnv)
@@ -243,7 +243,7 @@ theorem missing_circuit_scalar_rejects (env : VarEnv) (aenv : ArrEnv) (c : Circ)
   intro h
   simp only [circProgramInputsBound, Circ.wellScoped, Bool.and_eq_true] at h
   have hmem := List.all_eq_true.mp h.1 name hread
-  exact hmissing (by simpa using! hmem)
+  exact hmissing (by simpa using hmem)
 
 #print axioms approxCompilationAt_of_approx_lowering
 #print axioms approxCompilationWithPolicyAt_of_approx_lowering

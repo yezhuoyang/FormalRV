@@ -4,19 +4,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopStages.TopMz
 /-!
 # Top-level chain: stage values, record bases and readout instances
 
-This module sets up the top's six statements composed on the branch invariant, from the callees' parsed
-rows alone: the Hadamards and `gApproxModexp` (`start_inv`), `mzDescending` with its records forgotten,
-and in the gradient frame `gGradientPrep` and the two `gQftMeasure` readouts. It defines the record bases
-`mzB`, `q1B` and `q2B`, the stage values `vM`, `v1` and `v2`, the readout instances `Q1` and `Q2`, the
-forgotten records `B6` and record wires `W6`, and the branch amplitude `amp6` and label `lab6` of
-reading `M`, with their layout facts (`vM_geo`, `v1_num`, `v2_num`). The composed result is keyed on the
-two readout words; each branch is the uniform family over the exponent and the mask, each member
-weighted by its two readout phases.
+This module sets up the top's six statements composed on the branch invariant, from the callees'
+parsed rows alone: the Hadamards and `gApproxModexp` (`start_inv`), `mzDescending` with its records
+forgotten, and in the gradient frame `gGradientPrep` and the two `gQftMeasure` readouts. It defines
+the record bases `mzB`, `q1B` and `q2B`, the stage values `vM`, `v1` and `v2`, the readout instances
+`Q1` and `Q2`, the forgotten records `B6` and record wires `W6`, and the branch amplitude `amp6` and
+label `lab6` of reading `M`, with their layout facts (`vM_geo`, `v1_num`, `v2_num`). The composed
+result is keyed on the two readout words; each branch is the uniform family over the exponent and
+the mask, each member weighted by its two readout phases.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 

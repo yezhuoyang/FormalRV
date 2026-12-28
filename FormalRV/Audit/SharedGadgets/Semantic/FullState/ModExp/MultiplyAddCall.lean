@@ -10,14 +10,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MultiplyAddWords
 /-!
 # The `requires` and layout of `gMultiplyAddRwLoaded`
 
-This module states the `requires` of the multiply-add pass `gMultiplyAddRwLoaded` over values (`MAGeom`,
-with the body's inline record stride `maStrN`), derives the pass's layout with the target in the other
-register (`ma_lay`) and window `k`'s `requires` (`ma_lwGeom`), and defines the pass's table offset for
-window `k` (`maOE`, `maO_reads`).
+This module states the `requires` of the multiply-add pass `gMultiplyAddRwLoaded` over values
+(`MAGeom`, with the body's inline record stride `maStrN`), derives the pass's layout with the target
+in the other register (`ma_lay`) and window `k`'s `requires` (`ma_lwGeom`), and defines the pass's
+table offset for window `k` (`maOE`, `maO_reads`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gMultiplyAddRwLoaded`: requires, lowering, parsed call, row action -/
 
@@ -137,7 +136,8 @@ abbrev offBinds (m pass nW tSize : Nat) : List (String × Nat) :=
 theorem maO_value {m pass nW tSize k : Nat} (cc : Ctx) (h : Binds cc (offBinds m pass nW tSize))
     (hk : cc.lookupVar "k" = (k : ℂ)) (de : DefEnv) (fu : Nat) :
     SExpr.evalF de fu cc maOE = ((((2 * m + pass) * nW + k) * tSize : Nat) : ℂ) :=
-  evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+  evalF_mul_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
     (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (h.get "m" m)))
     (valN_var _ _ _ _ _ (h.get "pass" pass))) (valN_var _ _ _ _ _ (h.get "numWinMul" nW)))
     (valN_var _ _ _ _ _ hk)) (valN_var _ _ _ _ _ (h.get "tSize" tSize))
@@ -147,7 +147,8 @@ theorem maO_reads {m pass nW tSize : Nat} (c : Ctx) (hc : Binds c (offBinds m pa
   have hck := hc.bind "k" (by simp) (k : ℂ)
   refine ⟨by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, maOE],
     fun de fu i lo ↦ ⟨?_, ?_⟩⟩
-  · exact maO_value _ (hck.bind "i" (by simp) (i : ℂ)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) de fu
+  · exact maO_value _ (hck.bind "i" (by simp) (i : ℂ))
+      (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) de fu
   · exact maO_value _ ((hck.bind "i" (by simp) (i : ℂ)).bind "lo" (by simp) (lo : ℂ))
       (lk_ne _ (by decide) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))) de fu
 

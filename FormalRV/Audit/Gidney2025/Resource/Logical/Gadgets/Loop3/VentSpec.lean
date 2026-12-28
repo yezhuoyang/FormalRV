@@ -17,7 +17,6 @@ open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -51,8 +50,9 @@ Nothing here is a new rule.  Seven lemmas, all closed by rules that predate this
 
 /-! ### §26a The `define` pins — `rfl` against `gDefs`
 
-Every `SExpr` below was read off the parse (a `repr` dump) before it was written down.  A hand-transcribed nested term that merely looks right does not close
-by `rfl`, and a `_lookup` that fails is the cheapest possible failure. -/
+Every `SExpr` below was read off the parse (a `repr` dump) before it was written down.  A
+hand-transcribed nested term that merely looks right does not close by `rfl`, and a `_lookup` that
+fails is the cheapest possible failure. -/
 
 theorem gToffVent_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "toffVent") = some ("toffVent", d)
@@ -327,7 +327,6 @@ theorem measL4Step_app_value (F : Nat) (c : Ctx) (wE fE : SExpr) (wv fv : Nat)
 
 -- `set_option … in` goes before the docstring, not between it and the `theorem` — Lean reports
 -- the latter as `unexpected token 'set_option'; expected 'lemma'`, which names neither.
-set_option maxHeartbeats 1000000 in
 /-- **`cliffL4Step(wW, fW, tr, tOff)` — ten summands, nine nested `evalF_add_nat`s, at an
     arbitrary `Ctx` and arbitrary argument `SExpr`s, with both tables on the `Ctx.arrs` channel.**
 
@@ -499,7 +498,8 @@ theorem vent_spec_leaves_are_satisfiable :
 /-- **`cliffL4Step`'s answer is a specific, large, nonzero number.**  At `w4 = 4`, `e = 1`
     (i.e. `f = 2`), `tOff = 0`, `trunc = 3`, `Tanf = Tbar = id`: `431` Cliffords, of which the two
     `cliffLk` cubes contribute `89` each and the two parity-grid vents `70 + 48`.  A step that
-    priced to zero — or whose vent terms priced to zero — would satisfy the column and test nothing. -/
+    priced to zero — or whose vent terms priced to zero — would satisfy the column and test
+    nothing. -/
 theorem cliffL4Step_value_is_nonzero_and_measured :
     (l4StepCost 4 1 0 3 (fun i => i) (fun i => i)).cliff = 407
   ∧ (l4StepCost 4 1 0 3 (fun i => i) (fun i => i)).toff = 31

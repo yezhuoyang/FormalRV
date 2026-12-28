@@ -3,13 +3,14 @@ import FormalRV.Compile.Lowering.Resources.ReservationTraversal
 /-!
 # Uniform resource envelopes for recursive calls
 
-This module defines the envelope `width cost children depth` of a recursive call: a level reserves its own
-storage followed by disjoint child regions, and the number of children includes retained-loop
-multiplicity. `step` gives the recurrence `width (depth + 1) = cost + children * width depth`, and
-`local_before_child`, `child_inside` and `children_disjoint` place the child regions (`childBase`).
-`underestimated_binary_child` shows that charging a binary recursion only `cost * 2` underestimates it.
-These arithmetic laws apply independently to every virtual resource namespace. `levels` is the node count
-of a unary or binary recursion at a symbolic rank, as an index expression.
+This module defines the envelope `width cost children depth` of a recursive call: a level reserves
+its own storage followed by disjoint child regions, and the number of children includes
+retained-loop multiplicity. `step` gives the recurrence
+`width (depth + 1) = cost + children * width depth`, and `local_before_child`, `child_inside` and
+`children_disjoint` place the child regions (`childBase`). `underestimated_binary_child` shows that
+charging a binary recursion only `cost * 2` underestimates it. These arithmetic laws apply
+independently to every virtual resource namespace. `levels` is the node count of a unary or binary
+recursion at a symbolic rank, as an index expression.
 -/
 
 namespace FormalRV.Compile.RecursiveResourceEnvelope
@@ -20,8 +21,8 @@ def nodes (children : Nat) : Nat → Nat
   | 0 => 1
   | depth + 1 => 1 + children * nodes children depth
 
-/-- The number of levels of a recursion of rank `rank` with `children` self-calls per level: `rank + 1`
-for one child, `2 ^ (rank + 1) - 1` otherwise. -/
+/-- The number of levels of a recursion of rank `rank` with `children` self-calls per level:
+`rank + 1` for one child, `2 ^ (rank + 1) - 1` otherwise. -/
 def levels (children : Nat) (rank : String) : IdxExpr :=
   if children = 1 then .add (.var rank) (.lit 1)
   else .sub (.pow (.lit 2) (.add (.var rank) (.lit 1))) (.lit 1)

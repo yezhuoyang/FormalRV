@@ -4,8 +4,8 @@ import FormalRV.Compile.Lowering.Scoped.Control.ScopedControlSyntax
 # Placed allocation readiness through guards and embeddings
 
 This module proves that placed allocation readiness survives retained runtime guards and embeddings
-(`guard_ready`, `control_ready`) and builds the control replay `replay` from it. The replay induction uses the
-actual reservation frontier even for an unrelocated root continuation.
+(`guard_ready`, `control_ready`) and builds the control replay `replay` from it. The replay
+induction uses the actual reservation frontier even for an unrelocated root continuation.
 -/
 
 namespace FormalRV.Compile.PlacedControlReplay

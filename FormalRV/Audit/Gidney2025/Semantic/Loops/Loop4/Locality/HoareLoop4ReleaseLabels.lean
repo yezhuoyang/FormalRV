@@ -5,15 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4StepOutput
 /-!
 # Release inputs of the fourth step's prepared source family
 
-This module gives the release inputs for the fourth step's prepared source family. The future-zero premise is
-discharged by that family's bounded spectator word, rather than added to its source guard:
-`input_future_zero`, `g11_future_zero`, `g13_future_zero` and `g14_future_zero` discharge it at each stage,
-and `low_product_input` and `high_product_input` give the two releases' product inputs.
+This module gives the release inputs for the fourth step's prepared source family. The future-zero
+premise is discharged by that family's bounded spectator word, rather than added to its source
+guard: `input_future_zero`, `g11_future_zero`, `g13_future_zero` and `g14_future_zero` discharge it
+at each stage, and `low_product_input` and `high_product_input` give the two releases' product
+inputs.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4ReleaseLabels
 
@@ -102,7 +101,7 @@ theorem high_product_input (j : Nat) (hj : j < 2 ^ rest v) :
       (rest v)).testBit i
   rw [testBit_bitWord _ _ _ hi, addr_high_bit]
   have he := h.halves
-  simpa only [Nat.add_assoc] using!
+  simpa only [Nat.add_assoc] using
     (g14_addr v tanf sp a r h m1 m m2 (half v + i) hm (by omega)).symm
 
 end Labels

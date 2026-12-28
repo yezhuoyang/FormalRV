@@ -310,7 +310,7 @@ theorem stateAssertionHolds_congr (de : DefEnv) (S : List String) (hde : DefEnvF
     | some w =>
       have hkw : post.ket = Ket.w w := asWriter_spec hw
       have hwv : FreshOff S (Writer.varsOf w) := by
-        rw [hkw] at hk; simpa [Ket.varsOf] using! hk
+        rw [hkw] at hk; simpa [Ket.varsOf] using hk
       exact satisfiesWriter_congr de S hde fuel dim w hwv c1 c2 h ρ
     | none => exact satisfiesKetStab_congr de S hde fuel dim post.ket hk c1 c2 h ρ
 
@@ -334,8 +334,8 @@ theorem eventProb_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S)
   refine List.map_congr_left (fun v _ ↦ ?_)
   have hr : CtxAgreeOff S { c1 with regs := fun k ↦ Nat.testBit v k }
       { c2 with regs := fun k ↦ Nat.testBit v k } :=
-    ⟨fun s hs ↦ by simpa [Ctx.lookupVar] using! h.vars s hs, by simpa using! h.arrs,
-      by simpa using! h.amps, rfl, by simpa using! h.rbase⟩
+    ⟨fun s hs ↦ by simpa [Ctx.lookupVar] using h.vars s hs, by simpa using h.arrs,
+      by simpa using h.amps, rfl, by simpa using h.rbase⟩
   have hh := holds_congr de S hde fuel pr hp.appL _ _ hr
   simp only [hb]
   by_cases hq : SProp'.holds de fuel { c1 with regs := fun k ↦ Nat.testBit v k } pr

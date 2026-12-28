@@ -7,14 +7,15 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 /-!
 # Good ideal samples leave one candidate
 
-`MultiRun.EkeraEnumeration` names as a premise that the candidates of `s + 1` good samples are few. On
-the ideal Ekerå–Håstad distribution this module proves it, with no lattice. The first register's word `j`
-is uniform (`sum_k_ehProb`). A wrong candidate `d' = d + D` compatible with a sample good for `d` forces
-`Dj` within `2A` of zero modulo `2^{ℓ+m}`, which at most `4A + 2^m` words do (`card_near_le`). So one sample
-keeps a given wrong candidate with probability at most `q = (4A + 2^m)/2^{ℓ+m}` (`wrong_pair_mass_le`), `n`
-independent samples with probability at most `q^n`, and all of the fewer than `2^m` wrong candidates with
-probability at most `2^m·q^n` (`wrong_candidate_mass_le`). This is a statement about the ideal
-distribution; how quickly the unique candidate is found (Ekerå's lattice reduction) stays the premise.
+`MultiRun.EkeraEnumeration` names as a premise that the candidates of `s + 1` good samples are few.
+On the ideal Ekerå–Håstad distribution this module proves it, with no lattice. The first register's
+word `j` is uniform (`sum_k_ehProb`). A wrong candidate `d' = d + D` compatible with a sample good
+for `d` forces `Dj` within `2A` of zero modulo `2^{ℓ+m}`, which at most `4A + 2^m` words do
+(`card_near_le`). So one sample keeps a given wrong candidate with probability at most
+`q = (4A + 2^m)/2^{ℓ+m}` (`wrong_pair_mass_le`), `n` independent samples with probability at most
+`q^n`, and all of the fewer than `2^m` wrong candidates with probability at most `2^m·q^n`
+(`wrong_candidate_mass_le`). This is a statement about the ideal distribution; how quickly the
+unique candidate is found (Ekerå's lattice reduction) stays the premise.
 -/
 
 set_option autoImplicit false
@@ -107,7 +108,7 @@ theorem card_near_le (ℓ m B : ℕ) (D : ℤ) (hD0 : D ≠ 0) (hD : |D| < 2 ^ m
           rw [← hMM]
           have := Int.natAbs_dvd_natAbs.mpr hd
           rw [Int.natAbs_mul] at this
-          simpa using! this
+          simpa using this
         rw [hvo, mul_assoc] at hna
         have hna2 : M' ∣ o * ((a : ℤ) - a').natAbs :=
           Nat.dvd_of_mul_dvd_mul_left hr0 hna
@@ -124,7 +125,7 @@ theorem card_near_le (ℓ m B : ℕ) (D : ℤ) (hD0 : D ≠ 0) (hD : |D| < 2 ^ m
         have heq' : a / M' = a' / M' := heq
         rw [heq', hmodeq] at e1
         omega
-    simpa using! hcard
+    simpa using hcard
   have hcardS := Finset.card_le_mul_card_image_of_maps_to hmaps r hfib
   have hTcard : (T.card : ℝ) ≤ 2 * (B : ℝ) / r + 1 := by
     have hrq : (0 : ℚ) < r := by exact_mod_cast hr0
@@ -133,7 +134,7 @@ theorem card_near_le (ℓ m B : ℕ) (D : ℤ) (hD0 : D ≠ 0) (hD : |D| < 2 ^ m
       Int.Ioc_filter_dvd_card (-(B : ℤ)) (B : ℤ) (r := (r : ℤ)) (by exact_mod_cast hr0)
     have hf1 : ((⌊((B : ℤ) : ℚ) / (((r : ℤ) : ℚ))⌋ : ℤ) : ℚ) ≤ (B : ℚ) / r := by
       have := Int.floor_le (((B : ℤ) : ℚ) / (((r : ℤ) : ℚ)))
-      simpa using! this
+      simpa using this
     have hf2 : -(B : ℚ) / r - 1 < ((⌊((-(B : ℤ) : ℤ) : ℚ) / (((r : ℤ) : ℚ))⌋ : ℤ) : ℚ) := by
       simp
     have hq : (T.card : ℚ) ≤ 2 * (B : ℚ) / r + 1 := by
@@ -188,7 +189,8 @@ theorem wrong_pair_mass_le (ℓ m A d d' : ℕ) (hd : d < 2 ^ m) (hd' : d' < 2 ^
     · have e1 := FormalRV.Shor.EkeraHastad.TailBound.arg_dvd ℓ m d j k
       have e2 := FormalRV.Shor.EkeraHastad.TailBound.arg_dvd ℓ m d' j k
       have hc : D * j - (arg ℓ m d' j k - arg ℓ m d j k) =
-          ((d' : ℤ) * j + 2 ^ m * k - arg ℓ m d' j k) - ((d : ℤ) * j + 2 ^ m * k - arg ℓ m d j k) := by
+          ((d' : ℤ) * j + 2 ^ m * k - arg ℓ m d' j k) -
+          ((d : ℤ) * j + 2 ^ m * k - arg ℓ m d j k) := by
         rw [hDdef]; ring
       rw [hc]
       exact dvd_sub e2 e1

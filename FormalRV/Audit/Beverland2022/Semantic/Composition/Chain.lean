@@ -21,7 +21,6 @@ actions (`bv_source_success`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.Beverland2022.Semantic
@@ -53,8 +52,8 @@ theorem bv_prZ0N {bits cm pb ob add : Nat} (hb : 0 < bits) (hpo : pb + (bits + c
   split_ifs with hq
   · rw [Nat.zero_testBit]
     unfold prepZeroN
-    rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_right (by omega), testBit_setRegN,
-      ite_eq_left hq, Nat.zero_testBit]
+    rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_right (by omega),
+      testBit_setRegN, ite_eq_left hq, Nat.zero_testBit]
   · rfl
 
 /-- **At one piece the runway preparation's branches are the coset branches** `k + j·N`. -/

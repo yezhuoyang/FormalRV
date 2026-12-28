@@ -11,8 +11,6 @@ forms (`step_words`, `state_zero_words`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue
 

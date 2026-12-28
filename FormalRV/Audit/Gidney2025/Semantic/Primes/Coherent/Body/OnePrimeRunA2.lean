@@ -3,14 +3,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Body.OnePrimeRunA
 /-!
 # Second call of the framed `gOnePrime` body on its master family
 
-This module runs the framed `gOnePrime` body's second loop on its master family (`run2`), with the record
-band ordering it needs (`cb_order`).
+This module runs the framed `gOnePrime` body's second loop on its master family (`run2`), with the
+record band ordering it needs (`cb_order`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -38,7 +35,8 @@ variable (TB : Tables) (v : String → Nat) (h : OPGeo v) (F : Nat) (aenv : ArrE
   (ht3 : ∀ n, cc3.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
   (hr3 : ∀ (k : Nat) α, SProp'.holds l3Defs (rowFuel F (Symbolic.Env.update (w3v TB v) "rec" k))
     (ampC (cc3.withVar "rec" (k : ℂ)) α) draft.requires)
-  (hrb3 : cc3.recBase = w3v TB v "top") (G3 : L3Geo (w3v TB v)) (hend3 : endN (w3v TB v) ≤ w3v TB v "recBase")
+  (hrb3 : cc3.recBase = w3v TB v "top") (G3 : L3Geo (w3v TB v))
+    (hend3 : endN (w3v TB v) ≤ w3v TB v "recBase")
   (R3 : L3Rel v (w3v TB v))
   (S : Finset (Nat × Nat × Nat)) (a : Nat × Nat × Nat → ℂ) (dA : Nat → Nat)
   (hS : ∀ x ∈ S, x.2.1 < 2 ^ v "m" ∧ dA x.2.1 < 2 ^ v "D" ∧
@@ -88,7 +86,8 @@ theorem run2 (B1 : List Nat) (hB1 : ∀ x ∈ B1, v "cb" ≤ x ∧ x < cb2 v)
       have hD2 : D1 v aenv dA x.2.1 < 2 ^ (v "D" + 2) :=
         lt_of_lt_of_le (lt_of_lt_of_le hD hmd) (Nat.pow_le_pow_right (by norm_num) (by omega))
       exact l2_adm v h _ (cb2 v) hc1 hc2 hW x.1 x.2.1 _ x.2.2 0 0 md hD2 hD)
-  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 (by simp) (fun _ _ _ _ ↦ rfl) (fun m _ x hx q hq ↦ ?_)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 (by simp) (fun _ _ _ _ ↦ rfl)
+    (fun m _ x hx q hq ↦ ?_)
   obtain ⟨hy, hd, hD⟩ := hS x hx
   have hD2 : D1 v aenv dA x.2.1 < 2 ^ (v "D" + 2) :=
     lt_of_lt_of_le (lt_of_lt_of_le hD hmd) (Nat.pow_le_pow_right (by norm_num) (by omega))

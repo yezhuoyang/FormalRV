@@ -8,10 +8,11 @@ import FormalRV.QParamSpecSys.CallMemory.ClosedCallMemoryOne
 # Assembly of opaque-memory execution from checked segments
 
 This module defines the tactics `call_memory_by_parts` and `call_memory_cached`, which assemble the
-canonical opaque-memory execution from kernel-checked bounded segments (`executed_append`, `executed_exact`,
-`certify_eq`, `reindex`). Reflected events and states are only candidate data: each segment's interpreter
-equation and the exact connection to the original sorted events must be proved before a certificate exists.
-No service, source, lifetime-contract or quantum-correctness obligation is discharged here.
+canonical opaque-memory execution from kernel-checked bounded segments (`executed_append`,
+`executed_exact`, `certify_eq`, `reindex`). Reflected events and states are only candidate data:
+each segment's interpreter equation and the exact connection to the original sorted events must be
+proved before a certificate exists. No service, source, lifetime-contract or quantum-correctness
+obligation is discharged here.
 -/
 namespace FormalRV.QParamSpecSys.CallMemoryAssembly
 open FormalRV.System.SysProg CallMemory
@@ -138,7 +139,7 @@ private def runExpr (timing env events state : Expr) : Expr :=
   mkApp4 (mkConst ``CallMemory.run) timing env events state
 
 private def someState (state : Expr) : Expr :=
-  mkApp2 (mkConst ``Option.some [levelZero]) (mkConst ``CallMemory.State) state
+  mkApp2 (mkConst ``Option.some [Level.zero]) (mkConst ``CallMemory.State) state
 
 -- A complete primitive return has a linear proof rule. The native shape check selects a
 -- candidate rule only: every premise and its agreement with the original event/state is checked.

@@ -17,8 +17,6 @@ This file does not assume or assert correctness of the complete compact lookup.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Pinnacle.Semantic.CompactLookup
 
@@ -155,7 +153,7 @@ theorem release_completed_mask (aenv : ArrEnv) (env : VarEnv)
   refine ⟨?_, ?_, Nat.sub_le .., hdegree⟩
   · rw [hs, Nat.mul_mod_right]
   · rw [Nat.testBit_eq_decide_div_mod_eq, hdiv]
-    simpa only [Nat.testBit_eq_decide_div_mod_eq] using! hbit
+    simpa only [Nat.testBit_eq_decide_div_mod_eq] using hbit
 
 /-- The physical indices of this source cell; only quantum operands receive `off`. -/
 def releaseIndices (aenv : ArrEnv) (env : VarEnv) (off : Nat) : Nat × Nat × Nat × Nat :=
@@ -190,7 +188,7 @@ theorem release_source_pair (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Na
       c_eval C (outerOf dim f g) = (1 / 2 : ℂ) •
         mix dim [r] (outerOf dim (update f q false) (update g q false)) := by
   refine ⟨relCell dim a b q r lamCZ, ?_, ?_⟩
-  · simpa only [hv] using! release_source_lower dim aenv env off
+  · simpa only [hv] using release_source_lower dim aenv env off
   · rw [release_cell_pair dim a b q r ha hb hq hr hab haq hbq har hbr hqr
       f g hfr hgr hfv hgv]
     exact fresh_record_pair_mix dim r hr (update f q false) (update g q false)
@@ -212,11 +210,11 @@ theorem release_source_family {ι : Type} (dim : Nat) (aenv : ArrEnv) (env : Var
         mix dim [r] (superOf dim S α (fun x ↦ update (F x) q false)) := by
   classical
   refine ⟨relCell dim a b q r lamCZ, ?_, ?_⟩
-  · simpa only [hv] using! release_source_lower dim aenv env off
+  · simpa only [hv] using release_source_lower dim aenv env off
   · let M : DensityMat dim →ₗ[ℂ] DensityMat dim :=
       { toFun := mix dim [r]
         map_add' := mix_add dim [r]
-        map_smul' := fun c ρ ↦ by simpa only [RingHom.id_apply] using! mix_smul dim [r] c ρ }
+        map_smul' := fun c ρ ↦ by simpa only [RingHom.id_apply] using mix_smul dim [r] c ρ }
     change c_eval _ (superOf dim S α F) =
       (1 / 2 : ℂ) • M (superOf dim S α (fun x ↦ update (F x) q false))
     simp only [superOf, c_eval_finset_sum, c_eval_smul, map_sum, map_smul, Finset.smul_sum]
@@ -253,7 +251,7 @@ theorem release_source_old_records {ι : Type} (dim : Nat) (aenv : ArrEnv) (env 
       c_eval C (mix dim old (superOf dim S α F)) = (1 / 2 : ℂ) •
         mix dim (old ++ [r]) (superOf dim S α (fun x ↦ update (F x) q false)) := by
   refine ⟨relCell dim a b q r lamCZ, ?_, ?_⟩
-  · simpa only [hv] using! release_source_lower dim aenv env off
+  · simpa only [hv] using release_source_lower dim aenv env off
   · apply family_channel_mix dim (relCell dim a b q r lamCZ)
       (fun (_ : ι) f ↦ f r = false ∧ f q = (f a && f b))
       (fun f ↦ update f q false) (1 / 2 : ℂ) [r] old S α
@@ -271,7 +269,7 @@ theorem release_source_old_records {ι : Type} (dim : Nat) (aenv : ArrEnv) (env 
       refine ⟨hud, ?_, ?_⟩
       · intro x hx f hf
         simpa only [update_neq _ _ _ _ hua.symm, update_neq _ _ _ _ hub.symm,
-          update_neq _ _ _ _ huq.symm, update_neq _ _ _ _ hur.symm] using! hf
+          update_neq _ _ _ _ huq.symm, update_neq _ _ _ _ hur.symm] using hf
       · intro f
         rw [update_neq _ _ _ _ huq]
         exact update_comm f u q (!(f u)) false huq
@@ -297,7 +295,7 @@ theorem release_source_history_mixture {ι β : Type} (dim : Nat) (aenv : ArrEnv
           mix dim [r] (superOf dim S (α z) (fun x ↦ update (F z x) q false))) := by
   classical
   refine ⟨relCell dim a b q r lamCZ, ?_, ?_⟩
-  · simpa only [hv] using! release_source_lower dim aenv env off
+  · simpa only [hv] using release_source_lower dim aenv env off
   · rw [c_eval_finset_sum]
     apply Finset.sum_congr rfl
     intro z hz
@@ -669,7 +667,7 @@ theorem release_source_at_endpoint (aenv : ArrEnv) (env : VarEnv) (s k w : Nat)
       Nat.div_eq_of_lt (Nat.sub_lt hp (by decide : 0 < 1)), Nat.zero_add]
   have hbit' : (s + (2 ^ k - 1)).testBit k = true := by
     rw [Nat.testBit_eq_decide_div_mod_eq, hdiv]
-    simpa only [Nat.testBit_eq_decide_div_mod_eq] using! hbit
+    simpa only [Nat.testBit_eq_decide_div_mod_eq] using hbit
   have hmask : (GExpr.var "m").eval env aenv -
       (2 ^ (GExpr.var "k").eval env aenv - 1) = s := by
     rw [hem, hek, Nat.add_sub_cancel]
@@ -980,7 +978,7 @@ theorem cleanup_source_lower (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : N
   · intro k
     have h := cleanup_branch_lower dim aenv env off k
     simpa only [cleanup_branch_spelling, Option.bind_some, Option.getD_some,
-      nexpr_eval, Nat.zero_add] using! h
+      nexpr_eval, Nat.zero_add] using h
 
 /-- Removing only the skipped trips preserves the source loop's channel and order. -/
 theorem cleanup_selected_channel (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)

@@ -3,11 +3,11 @@ import FormalRV.Compile.Code.ExactCodeEncoder
 /-!
 # Sparse computational-basis action of exact signed Paulis
 
-A Pauli has one nonzero entry per column. This module computes that entry recursively: `single`, `action`
-and `signed` give the destination and the full Gaussian phase for one site, a Pauli word and a signed
-Pauli, with `single_entry`, `action_entry`, `signed_entry` and the injectivity of the destination map
-(`signed_destination_injective`). This supports orbit checks without constructing or reducing dense physical
-matrices.
+A Pauli has one nonzero entry per column. This module computes that entry recursively: `single`,
+`action` and `signed` give the destination and the full Gaussian phase for one site, a Pauli word
+and a signed Pauli, with `single_entry`, `action_entry`, `signed_entry` and the injectivity of the
+destination map (`signed_destination_injective`). This supports orbit checks without constructing or
+reducing dense physical matrices.
 -/
 
 namespace FormalRV.Compile.ExactPauliAction
@@ -61,8 +61,8 @@ theorem action_entry (n : Nat) (f : Nat → FormalRV.BQCode.Pauli) (i j : Fin (2
         · rintro ⟨ha, hb⟩
           apply finProdFinEquiv.symm.injective
           apply Prod.ext
-          · simpa using! ha
-          · simpa using! hb
+          · simpa using ha
+          · simpa using hb
       simp only [exactOps, Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
         ih, single_entry]
       change (if (finProdFinEquiv.symm i).1 = high.1 then high.2 else 0) *

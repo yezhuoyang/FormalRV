@@ -14,11 +14,12 @@ conditional merge runs on undecoded syndrome, with refused and accepted examples
 probability are not modelled, and the module does not depend on `Exec`.
 
 The decoder is modelled as a resource with a bandwidth obligation (the decode load, which a device's
-decoder budget such as `decoderChecksPerRound` must absorb) and an ordering obligation. Reaction time is
-a lower bound on runtime separate from surgery cycles: a feed-forward cannot proceed until its decode
-returns, which is what makes a schedule reaction-limited rather than cycle-limited. `ffSafe` is the
-decoder's analogue of the grant discipline `LasProtocol` enforces for routing; `ffScan`'s `forRange` arm
-checks the body from the undecoded state, so a loop cannot rely on a previous trip's decode.
+decoder budget such as `decoderChecksPerRound` must absorb) and an ordering obligation. Reaction
+time is a lower bound on runtime separate from surgery cycles: a feed-forward cannot proceed until
+its decode returns, which is what makes a schedule reaction-limited rather than cycle-limited.
+`ffSafe` is the decoder's analogue of the grant discipline `LasProtocol` enforces for routing;
+`ffScan`'s `forRange` arm checks the body from the undecoded state, so a loop cannot rely on a
+previous trip's decode.
 -/
 
 namespace FormalRV.QEC.Kernel.Decode

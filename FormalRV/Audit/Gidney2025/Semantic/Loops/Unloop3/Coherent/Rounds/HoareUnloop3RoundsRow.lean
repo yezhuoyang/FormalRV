@@ -3,17 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Rounds.HoareUnl
 /-!
 # Coherent gUnloop3Rounds row from the round's parsed row
 
-This module proves the coherent `gUnloop3Rounds` row at the lowered loop, from the round's parsed row alone:
-each trip's `requires` is rebuilt by `roundReq_of` from the rounds' own `requires`, and the swap's row enters
-through the round's `hS`. `rs_blockAt`, `rs_block` and `rs_source_row` are the row at one binder context, over
-its parsed binders `∀ i ∀ rec ∀α`, and at the lowered loop.
+This module proves the coherent `gUnloop3Rounds` row at the lowered loop, from the round's parsed
+row alone: each trip's `requires` is rebuilt by `roundReq_of` from the rounds' own `requires`, and
+the swap's row enters through the round's `hS`. `rs_blockAt`, `rs_block` and `rs_source_row` are the
+row at one binder context, over its parsed binders `∀ i ∀ rec ∀α`, and at the lowered loop.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -40,7 +37,8 @@ fits the residue width. -/
 theorem rounds_extra (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (T : Tables) (hTa : T.At c)
     (hr : SProp'.holds l3Defs (roundFuel F v) c draftRounds.requires) :
-    CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb" ∧ T.pr (v "i") ≤ 2 ^ (v "W3b" * v "w3") := by
+    CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb" ∧ T.pr (v "i") ≤
+    2 ^ (v "W3b" * v "w3") := by
   obtain ⟨hW, -, -, e2, e3, -, -, -, htop⟩ := hr
   set fl := roundFuel F v with hfl
   have vv (s : String) := valN_var l3Defs fl c s (v s) (hv s)

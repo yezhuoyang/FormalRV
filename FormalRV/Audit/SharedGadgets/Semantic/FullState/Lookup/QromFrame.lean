@@ -4,15 +4,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Core.WordContract
 /-!
 # Maps that neither read nor write a record band
 
-A later row runs while earlier records are still to be forgotten; its maps must leave the record band
-alone and must not read it, so that forgetting the band commutes with the row. This module defines that
-condition, `BandFrame`, and proves its closure rules (`BandFrame.setFrame`, `BandFrame.clr`,
-`BandFrame.comp`) and its instances for register writes, `CX` words and position XORs
-(`bandFrame_setRegN`, `bandFrame_cxN`, `bandFrame_posXor`).
+A later row runs while earlier records are still to be forgotten; its maps must leave the record
+band alone and must not read it, so that forgetting the band commutes with the row. This module
+defines that condition, `BandFrame`, and proves its closure rules (`BandFrame.setFrame`,
+`BandFrame.clr`, `BandFrame.comp`) and its instances for register writes, `CX` words and position
+XORs (`bandFrame_setRegN`, `bandFrame_cxN`, `bandFrame_posXor`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### Maps that neither read nor write a band
 
@@ -93,7 +92,7 @@ theorem posXorN_xor_bit {pb ps sl ss v n : Nat} (hinj : PosInj pb ps sl ss n) (z
   · obtain ⟨i, hi, rfl⟩ := hq
     rw [testBit_posXorN_at _ _ _ _ _ _ n i hinj hi, testBit_posXorN_at _ _ _ _ _ _ n i hinj hi,
       Nat.zero_testBit, Bool.false_xor]
-  · push_neg at hq
+  · push Not at hq
     rw [testBit_posXorN_off _ _ _ _ _ _ n q hq, testBit_posXorN_off _ _ _ _ _ _ n q hq,
       Nat.zero_testBit, Bool.xor_false]
 

@@ -9,8 +9,6 @@ namespace FormalRV.CompilerExportTests.CallReturnQuantum
 open FormalRV.Compile FormalRV.QParamPPM
 open AddressedPauliMatrix TranslationValidation
 open CallReturnFixture
-set_option maxRecDepth 30000
-set_option maxHeartbeats 8000000
 
 def place : Placement := fun address _ ↦ if address.1 = "LogicData" then 0 else 1 + address.2
 def inventory : List GroundFactor :=

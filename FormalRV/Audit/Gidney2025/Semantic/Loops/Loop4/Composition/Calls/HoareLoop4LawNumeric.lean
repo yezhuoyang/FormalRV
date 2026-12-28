@@ -3,15 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4TableAtoms
 /-!
 # Numeric forms of the fourth-loop table clauses
 
-This module gives numeric forms of the source table clauses, shared by the step and the parent loop. The
-lookup values are the tables' (`T.At c`) at the row's `P`, `modN`, `shT`. `LookupNumeric` and `VentNumeric`
-are the numeric clauses with `lookup_iff` and `vent_iff`, `step_shape` and `loop_shape` read the rows'
-clauses, and `trunc_pos_of_comparison` shows that the comparison clause forces `0 < trunc`.
+This module gives numeric forms of the source table clauses, shared by the step and the parent loop.
+The lookup values are the tables' (`T.At c`) at the row's `P`, `modN`, `shT`. `LookupNumeric` and
+`VentNumeric` are the numeric clauses with `lookup_iff` and `vent_iff`, `step_shape` and
+`loop_shape` read the rows' clauses, and `trunc_pos_of_comparison` shows that the comparison clause
+forces `0 < trunc`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4LawNumeric
 
@@ -28,7 +27,7 @@ theorem bind_values (c : Ctx) (v : String → Nat)
   intro t
   by_cases he : t = s
   · subst t; simp [Ctx.withVar, Ctx.lookupVar, Symbolic.Env.update]
-  · simpa [Ctx.withVar, Ctx.lookupVar, Symbolic.Env.update, he, Ne.symm he] using! hv t
+  · simpa [Ctx.withVar, Ctx.lookupVar, Symbolic.Env.update, he, Ne.symm he] using hv t
 
 def offsetExpr (loop : Bool) : SExpr := if loop then
   .add (.var "tOff") (.mul (.mul (.var "j") (.lit 2)) (.pow (.lit 2) (.var "w4")))
@@ -101,11 +100,11 @@ theorem lookup_iff (F : Nat) (c : Ctx) (v : String → Nat)
   let cc := c.withVar "addr" (addr : ℂ)
   have vv (fl : Nat) (s : String) (hne : s ≠ "addr") :
       SExpr.evalF gDefs fl cc (.var s) = (v s : ℂ) := by
-    simpa [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using! hv s
+    simpa [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using hv s
   have va (fl : Nat) : SExpr.evalF gDefs fl cc (.var "addr") = (addr : ℂ) := by
     simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   have hcv (s : String) (hne : s ≠ "addr") : cc.lookupVar s = (v s : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using! hv s
+    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using hv s
   have vo (fl : Nat) : SExpr.evalF gDefs fl cc (offsetExpr loop) = (offset loop v : ℂ) := by
     have he := offset_value fl cc (Symbolic.Env.update v "addr" addr) (bind_values c v hv _ _) loop
     cases loop <;> exact he

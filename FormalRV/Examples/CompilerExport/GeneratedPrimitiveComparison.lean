@@ -12,8 +12,6 @@ open FormalRV.Compile FormalRV.QParamQEC.Syntax
 open RotationContextFixture (source target)
 
 set_option Elab.async false
-set_option maxRecDepth 30000
-set_option maxHeartbeats 2000000
 
 def initialBody : FormalRV.QParamPPM.QParamPPMAST :=
   match source.progBody.getD .nop with

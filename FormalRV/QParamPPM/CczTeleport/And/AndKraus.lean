@@ -97,9 +97,12 @@ noncomputable def andK (m0 m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 : Bool) : Square d
 
 /-- The six sites' readout states of a branch. -/
 noncomputable def andAnc (m1 m3 m4 m7 m8 m11 : Bool) : Square dim :=
-  pad_u dim (W 8) (FormalRV.Compile.Passes.Fusion.col 1 (if m1 then -1 else 1)) * pad_u dim (W 5) (FormalRV.Compile.Passes.Fusion.col 1 (if m3 then -1 else 1)) *
-    pad_u dim (W 6) (FormalRV.Compile.Passes.Fusion.col 1 (if m4 then -1 else 1)) * pad_u dim (W 3) (FormalRV.Compile.Passes.Fusion.col 1 (if m7 then -1 else 1)) *
-    pad_u dim (W 4) (FormalRV.Compile.Passes.Fusion.col 1 (if m8 then -1 else 1)) * pad_u dim (W 7) (FormalRV.Compile.Passes.Fusion.col 1 (if m11 then -1 else 1))
+  pad_u dim (W 8) (FormalRV.Compile.Passes.Fusion.col 1 (if m1 then -1 else 1)) * pad_u dim (W 5)
+    (FormalRV.Compile.Passes.Fusion.col 1 (if m3 then -1 else 1)) *
+    pad_u dim (W 6) (FormalRV.Compile.Passes.Fusion.col 1 (if m4 then -1 else 1)) * pad_u dim (W 3)
+    (FormalRV.Compile.Passes.Fusion.col 1 (if m7 then -1 else 1)) *
+    pad_u dim (W 4) (FormalRV.Compile.Passes.Fusion.col 1 (if m8 then -1 else 1)) * pad_u dim (W 7)
+      (FormalRV.Compile.Passes.Fusion.col 1 (if m11 then -1 else 1))
 
 theorem paulis_zzz (u v w : Nat) :
     paulis dim [⟨u, .z⟩, ⟨v, .z⟩, ⟨w, .z⟩] = pad_u dim w σz * pad_u dim v σz * pad_u dim u σz := by

@@ -30,7 +30,6 @@ and measurement regions below `dim`.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Jacinto2026.Compilation
 
@@ -136,8 +135,8 @@ theorem artifact_meets_spec_e2e
   have hlib : LibCompiledW false .plainOpen jcInlinedGadgets L :=
     libCompiledW_raw false .plainOpen jcInlinedGadgets L hL
       (fun d hd ↦ List.all_eq_true.mp inlined_shift_free.2 d hd)
-  have hE := ground_endpoint_synth_with false .plainOpen jcInlinedGadgets (ctPolicy aenv) (ctEps aenv)
-    L aenv (v "dim") D Bmax Rmax ab mb ma env jcInlinedProgram T0
+  have hE := ground_endpoint_synth_with false .plainOpen jcInlinedGadgets (ctPolicy aenv)
+    (ctEps aenv) L aenv (v "dim") D Bmax Rmax ab mb ma env jcInlinedProgram T0
     (ct_cert_checked L aenv (v "dim") D Bmax Rmax) (gadgetsOK_of_b inlined_gadgets_ok) hlib hT0
     inlined_shift_free.1 (ctPolicy_callFree aenv) hD hA hR hM _ hadm
   have hsrc := inlined_source_contract F env venv aenv c v T KC KCbar hv hargs hrecord hT hTT hKC
@@ -212,7 +211,8 @@ theorem artifact_checked
       (fun d hd ↦ List.all_eq_true.mp inlined_shift_free.2 d hd)
   have hfit' : groundFit (ctPolicy aenv) (printedLib L) f F' aenv ab mb ma env (printed T0) =
       some (sites, r) := by rw [hLp, hTp]; exact hfit
-  have h := groundOKB_of_admitted_with false .plainOpen jcInlinedGadgets L aenv (v "dim") D Bmax Rmax
+  have h := groundOKB_of_admitted_with false .plainOpen jcInlinedGadgets L aenv
+    (v "dim") D Bmax Rmax
     ab mb ma env jcInlinedProgram T0 hlib hT0 hD hA hR hM _ hadm f F' sites r hfit' hsites hrec
   rw [hLp, hTp] at h
   exact h

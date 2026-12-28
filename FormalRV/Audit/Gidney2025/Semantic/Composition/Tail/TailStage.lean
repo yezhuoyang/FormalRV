@@ -9,8 +9,6 @@ records; `tl_spect`, `tl_reg`), so its framed pair rows move every admitted labe
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.TailFramed
 
@@ -46,16 +44,16 @@ theorem cv_ne (v : String → Nat) (s : String) (h : s ∉ ["tOff", "i"]) : call
 theorem tw_ge (v : String → Nat) : v "W1" * recordStride v ≤ tailWidth v := by
   unfold tailWidth; omega
 
-theorem tl_spect (TT : Tables) (v : String → Nat) (tanf : Nat → Nat) (n z y q : Nat) (hq : ¬ RegT v q) :
-    tl TT v tanf n (z, y) q = z.testBit q := by
+theorem tl_spect (TT : Tables) (v : String → Nat) (tanf : Nat → Nat) (n z y q : Nat)
+    (hq : ¬ RegT v q) : tl TT v tanf n (z, y) q = z.testBit q := by
   have := tw_ge v
   unfold RegT at hq
   unfold tl HoareLoop1Coherent.lab spT mzBase
   simp (disch := decide) only [cv_ne, rs_cv]
   split_ifs <;> first | rfl | (exfalso; omega)
 
-theorem tl_reg (TT : Tables) (v : String → Nat) (tanf : Nat → Nat) (n z z' y q : Nat) (hq : RegT v q) :
-    tl TT v tanf n (z, y) q = tl TT v tanf n (z', y) q := by
+theorem tl_reg (TT : Tables) (v : String → Nat) (tanf : Nat → Nat) (n z z' y q : Nat)
+    (hq : RegT v q) : tl TT v tanf n (z, y) q = tl TT v tanf n (z', y) q := by
   have := tw_ge v
   unfold RegT at hq
   unfold tl HoareLoop1Coherent.lab spT mzBase
@@ -71,8 +69,8 @@ theorem wordsT_reg (v : String → Nat) (h : Layout v) (g g' : Nat → Bool)
     hg _ (by omega) (Or.inl ⟨by omega, by omega⟩))]
 
 /-- the tail as a stage of the branch invariant, from its framed pair rows -/
-theorem t_stage (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : ArrEnv) (tb : Nat → Nat)
-    (hv : ∀ s, c.lookupVar s = (v s : ℂ))
+theorem t_stage (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : ArrEnv)
+    (tb : Nat → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hT : TT.At c)
     (hr : SProp'.holds gDefs (rowFuel F v) c trow.requires)
     (W B : List Nat) (hW : ∀ x ∈ W, x < v "dim") (hB : ∀ x ∈ B, x < v "dim")

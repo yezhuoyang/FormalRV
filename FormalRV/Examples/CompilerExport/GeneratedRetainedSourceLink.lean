@@ -11,9 +11,6 @@ open CallReturnFixture (source)
 open CallReturnCorrect (context)
 open GeneratedCallEntry (args)
 
-set_option maxRecDepth 30000
-set_option maxHeartbeats 1000000
-
 def suffix : QParamPPMAST := match source.progBody with
   | some (.app _ (.app _ tail)) => tail
   | _ => .nop

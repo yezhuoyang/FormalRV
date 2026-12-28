@@ -22,7 +22,6 @@ does (`uL_inst`), so its top row's fuel and its recoverable margin of `b = 0.887
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Gidney2025Fixed.LanePointSuccess
 
@@ -150,7 +149,8 @@ theorem lane_point_success_fault
     (by rw [show uL "my" = 1005 from rfl, show uL "mx" = 2028 from rfl]
         exact ehTail_point.trans (by norm_num))
     hA2 (.div (.lit 887) (.lit 1000)) (887 / 1000) (by simp only [SExpr.evalF]; norm_num)
-    (rec_margin_of uL uL_inst) D Bmax Rmax ab mb ma n hdata hD hA' hR hM hadm f F' sites r hfit hsites hrec
+    (rec_margin_of uL uL_inst) D Bmax Rmax ab mb ma n hdata hD hA' hR hM hadm f F' sites r hfit
+      hsites hrec
     N qs hN hlt Λ hΛ ρ hvρ ha hcl
   rwa [show uL "gradBits" = 32 from rfl] at h
 

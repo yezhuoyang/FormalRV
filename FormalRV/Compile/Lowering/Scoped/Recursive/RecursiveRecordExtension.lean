@@ -3,11 +3,11 @@ import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordHistory
 /-!
 # Suffix extension of recursive record contexts
 
-This module recovers exactly the writes appended to a recursive record context: `depth`, `suffix` and `since`
-read the suffix of a summary. Guard return must weaken only this suffix, since imported records remain
-unconditional. The inductive relation `Extension` connects the syntactic suffix to actual predecessor stores,
-including nested loop families, with `Extension.execution`, `Extension.tracks`, `Extension.trans`,
-`Extension.taken` and `skipped`.
+This module recovers exactly the writes appended to a recursive record context: `depth`, `suffix`
+and `since` read the suffix of a summary. Guard return must weaken only this suffix, since imported
+records remain unconditional. The inductive relation `Extension` connects the syntactic suffix to
+actual predecessor stores, including nested loop families, with `Extension.execution`,
+`Extension.tracks`, `Extension.trans`, `Extension.taken` and `skipped`.
 -/
 
 namespace FormalRV.Compile.RecursiveRecordExtension

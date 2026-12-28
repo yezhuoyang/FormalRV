@@ -6,9 +6,9 @@ import FormalRV.Examples.Grover.GadgetSpec.GroundLowering
 This part first shows that the two spellings of the Born read-off agree: `recProj` is Hermitian and
 idempotent (`recProj_herm`, `recProj_idem`), so `Tr(P ρ)` equals `Tr(P ρ Pᴴ)`
 (`readsProb_eq_born_sandwich`). It then computes the cost of the elaborate with `Circ.costN?`:
-`andChain_cost`, `mcz_cost` for both branches of its compile-time `ite`, the band, oracle and diffusion
-costs, `costN_env_irrel` on a ground elaborate, and `grover_R_count_holds`, which discharges
-`grover_R_count` for every `k` and `s`.
+`andChain_cost`, `mcz_cost` for both branches of its compile-time `ite`, the band, oracle and
+diffusion costs, `costN_env_irrel` on a ground elaborate, and `grover_R_count_holds`, which
+discharges `grover_R_count` for every `k` and `s`.
 -/
 
 open FormalRV.QParamSpec
@@ -46,8 +46,8 @@ maintain."*  They do not disagree — but the reason is a theorem, and nothing i
 
 **`readsProb_eq_born_sandwich` is that theorem**, and `readsProb_one` closes the loop to the
 shipped one-wire read-off `CircBornRail.outcomeProb` — the exact counterpart of
-`FormalRV.Examples.DJ.Spec.probAllRecordsZero_one`.  ⇒ §2's `readsProb` is an extension of the canonical
-read-off, not a second one, and that is now compiled rather than asserted.
+`FormalRV.Examples.DJ.Spec.probAllRecordsZero_one`.  ⇒ §2's `readsProb` is an extension of the
+canonical read-off, not a second one, and that is now compiled rather than asserted.
 
 §3's docstring already claimed `recProj` "is itself a projector".  That was prose; §12.2 is the
 same sentence as theorems, and `readsProb`'s agreement with the canonical read-off depends on it.
@@ -64,9 +64,10 @@ open Matrix
 
 /-! #### §12.2 Grover's `recProj` really is a projector — the docstring's claim, compiled
 
-The docstring of `recProj` (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`) says: *"A product of computational-basis projectors at distinct
-wires, so it is itself a projector."*  That is prose.  Everything below is that sentence made into
-theorems, because `readsProb`'s agreement with the shipped Born read-off depends on it. -/
+The docstring of `recProj` (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`) says: *"A product
+of computational-basis projectors at distinct wires, so it is itself a projector."*  That is prose.
+Everything below is that sentence made into theorems, because `readsProb`'s agreement with the
+shipped Born read-off depends on it. -/
 
 theorem recProj_succ (dim rec n s : Nat) :
     recProj dim rec (n + 1) s = recProj dim rec n s * proj (rec + n) dim (s.testBit n) := by
@@ -135,8 +136,8 @@ theorem readsProb_eq_born_sandwich (dim rec n s : Nat) (ρ : DensityMat dim) :
     ← Matrix.mul_assoc, recProj_herm, recProj_idem]
 
 /-- …and therefore the shipped one-wire read-off `CircBornRail.outcomeProb` agrees with Grover's at
-    a single record wire, exactly as `FormalRV.Examples.DJ.Spec.probAllRecordsZero_one` does for DJ.  This
-    is the evidence that §2's `readsProb` is an extension of the canonical read-off and not a
+    a single record wire, exactly as `FormalRV.Examples.DJ.Spec.probAllRecordsZero_one` does for DJ.
+    This is the evidence that §2's `readsProb` is an extension of the canonical read-off and not a
     second one. -/
 theorem readsProb_one (dim r : Nat) (s : Nat) (ρ : DensityMat dim) :
     (readsProb dim r 1 s ρ).re
@@ -160,9 +161,9 @@ theorem readsProb_one (dim r : Nat) (s : Nat) (ρ : DensityMat dim) :
 
 **The resource path, and it stays independent**: nothing in this section mentions `BaseCom`,
 `c_eval` or a matrix, exactly as §5 requires.  It is `Circ.costN?`, the shipped walk, on the
-elaborate — the rail the module doc's residual (a) identifies as the dischargeable one.  The end of it,
-`grover_R_count_holds`, is unconditional: no hypothesis beyond `2 ≤ n`, ∀ `k` (including `k = 0`),
-∀ marked string `s`, ∀ ancilla and record base.
+elaborate — the rail the module doc's residual (a) identifies as the dischargeable one.  The end of
+it, `grover_R_count_holds`, is unconditional: no hypothesis beyond `2 ≤ n`, ∀ `k` (including
+`k = 0`), ∀ marked string `s`, ∀ ancilla and record base.
 
 The pieces that are not routine, in the order they compose:
 
@@ -311,7 +312,7 @@ theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
   · -- ── `n ≥ 3`: the chain, the phase kick, and the uncompute ──
     have hn3 : 3 ≤ nE.eval env aenv := by
       have h0 : (nE.eval env aenv - 2) ≠ 0 := by
-        simpa [GPred.eval, nexpr_eval] using! hb
+        simpa [GPred.eval, nexpr_eval] using hb
       omega
     have hlit : (GExpr.lit (nE.eval env aenv)).eval env aenv = nE.eval env aenv := rfl
     rw [ite_eq_left hb, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
@@ -352,7 +353,7 @@ theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
   · -- ── `n = 2`: the `ite` erases the chain, and `2(n−2) = 0` ──
     have hn2 : nE.eval env aenv = 2 := by
       have h0 : (nE.eval env aenv - 2) = 0 := by
-        simpa [GPred.eval, nexpr_eval] using! hb
+        simpa [GPred.eval, nexpr_eval] using hb
       omega
     rw [ite_eq_right hb, hn2]
     rfl
@@ -423,11 +424,11 @@ theorem xMask_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE : GExpr) (sv : N
         by_cases hk : sv.testBit k = true
         · rw [ite_eq_left (show (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
               (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
-              simpa [GPred.eval, nexpr_eval] using! hk), ite_eq_left hk]
+              simpa [GPred.eval, nexpr_eval] using hk), ite_eq_left hk]
           rfl
         · rw [ite_eq_right (show ¬ (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
               (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
-              simpa [GPred.eval, nexpr_eval] using! hk), ite_eq_right hk]
+              simpa [GPred.eval, nexpr_eval] using hk), ite_eq_right hk]
           rfl)]
   simp [nexpr_eval, zeroBits]
 
@@ -649,7 +650,8 @@ theorem groverProg_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
 
     This is the `R` line the norm asks for and not `grover_R_count_symbolic`, which is about the
     symbolic object and which no amount of work here makes true.  It is nonetheless true and
-    proved — `FormalRV.Examples.Grover.SClose.grover_R_holds` — so the two walks agree at every parameter point. -/
+    proved — `FormalRV.Examples.Grover.SClose.grover_R_holds` — so the two walks agree at every
+    parameter point. -/
 theorem grover_R_count_holds : grover_R_count := by
   intro n k s anc rec hn
   show (elabAt groverGenv [] (15 + 17) (groverEnv n k s anc rec) groverProg).costN? 0

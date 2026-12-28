@@ -7,28 +7,28 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.ConstAdders
 
 This module states, once and over the constant, the data maps of the two units from which
 `Gidney2025.prog`'s long-division loop and its inverse are built: `cB1 m D`, the map of
-`addConstNoCarry(m+3, D, ·)` at width `m+3`, and `cB2 m P`, that of `conditionalAddPNC(m+2, 3(m+2)+1, P, ·)`
-at width `m+2` with the flag on target bit `m+2`. `gLoop2Step` runs `cB2 ∘ cB1` and `gUnloop2Step` runs
-`cB1 ∘ cB2` with different constants, so both rows are instances. It proves each map's full output state
-(`cB1_state`, `cB2_state`), its shift at an offset (`cB1_shift`, `cB2_shift`), locality on its own band
-(`Cng_cB1`, `Frm_cB1`, ...), the bit split the join needs (`testBit_split`), and each map on a register of
-any width `W ≥ m+3` (`cB1_wideAt`, `cB2_wideAt`, `cB1_wide`).
+`addConstNoCarry(m+3, D, ·)` at width `m+3`, and `cB2 m P`, that of
+`conditionalAddPNC(m+2, 3(m+2)+1, P, ·)` at width `m+2` with the flag on target bit `m+2`.
+`gLoop2Step` runs `cB2 ∘ cB1` and `gUnloop2Step` runs `cB1 ∘ cB2` with different constants, so both
+rows are instances. It proves each map's full output state (`cB1_state`, `cB2_state`), its shift at
+an offset (`cB1_shift`, `cB2_shift`), locality on its own band (`Cng_cB1`, `Frm_cB1`, ...), the bit
+split the join needs (`testBit_split`), and each map on a register of any width `W ≥ m+3`
+(`cB1_wideAt`, `cB2_wideAt`, `cB1_wide`).
 
 ## Shifts and constants
 
 §1 is the glue: `Gate.applyNat (shiftGate b g)` is `shiftMap b (Gate.applyNat g)`
-(`applyNat_shiftGate_eq_shiftMap`), and with `shiftMap_comp` a whole offset conjugation collapses into the
-shift of a single base-zero map. Neither `_state` lemma bounds its constant: the arithmetic lemmas
-underneath (`addConstGate_state_eq_general`, `condAddGate_state_eq_tight`) carry `c < 2^bits`, while both
-blocks' `requires` admit a constant reaching `2^bits`; the congruences of §0b (`prepareConstRead_mod`,
-`prepareMaskedConstRead_mod`) replace `c` by `c % 2^bits` instead. §V's `overlap_refutes_the_ensures` shows
-that a released slot is mixed, so no basis `ensures` fixes a wire that doubles as a record slot.
+(`applyNat_shiftGate_eq_shiftMap`), and with `shiftMap_comp` a whole offset conjugation collapses
+into the shift of a single base-zero map. Neither `_state` lemma bounds its constant: the arithmetic
+lemmas underneath (`addConstGate_state_eq_general`, `condAddGate_state_eq_tight`) carry
+`c < 2^bits`, while both blocks' `requires` admit a constant reaching `2^bits`; the congruences of
+§0b (`prepareConstRead_mod`, `prepareMaskedConstRead_mod`) replace `c` by `c % 2^bits` instead. §V's
+`overlap_refutes_the_ensures` shows that a released slot is mixed, so no basis `ensures` fixes a
+wire that doubles as a record slot.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 400000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.ConstAdderMaps
 
@@ -204,7 +204,8 @@ theorem cB2_state (m P y : Nat) (flag : Bool) (hy : y < 2 ^ (m + 2)) :
   by_cases hc : q % 3 = 2
   · obtain ⟨i, rfl⟩ : ∃ i, q = carry_idx i := ⟨q / 3, by unfold carry_idx; omega⟩
     rw [cB2, prep2_carry, cV2, ncChain_carry_clean m _ hin i,
-      update_apply, ite_eq_right (by unfold carry_idx; omega), adder_input_F_at_carry_idx (m + 2) 0 _ i]
+      update_apply, ite_eq_right (by unfold carry_idx; omega), adder_input_F_at_carry_idx
+      (m + 2) 0 _ i]
   · have hq : ∀ mm, mm < m + 2 → q ≠ carry_idx mm :=
       fun mm _ he => hc (by rw [he]; unfold carry_idx; omega)
     rw [cB2, cV2, cP2, prepareMaskedConstRead_mod (m + 2) P (3 * (m + 2) + 1),
@@ -563,8 +564,9 @@ open FormalRV.QParamSpec.BasisRail (pureOf)
 open Matrix
 
 /-- the released slot's own channel, spelled out: `bandMix … 1` is a half-AND-half mixture of the
-core and the core with that slot flipped (`FormalRV.Examples.MeasAdder.Spec.bandMix_one_is_the_release` pins that this is
-the shipped release cell, so this is the artifact's mechanism, not an analogy). -/
+core and the core with that slot flipped
+(`FormalRV.Examples.MeasAdder.Spec.bandMix_one_is_the_release` pins that this is the shipped release
+cell, so this is the artifact's mechanism, not an analogy). -/
 theorem bandMix_one (g : BasisFn) :
     bandMix 1 0 1 g = ((1 : ℂ) / 2) • (pureOf 1 g + pureOf 1 (update g 0 true)) := rfl
 

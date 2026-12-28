@@ -67,7 +67,8 @@ def accxTail (m : Nat → GExpr) (a b t : GExpr) : List QParamPPMAST :=
   , .cond ⟨m 5, .m⟩ (.frameP [⟨t, .x, .q⟩]) ]
 
 /-- The S-ACCX template as an instruction list: sites `s 0 … s 8`, keys `m 0 … m 17`.  Bracketed
-head, pair, pair, pair, tail — the shape `accx_allocated` decomposes with `QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append`. -/
+head, pair, pair, pair, tail — the shape `accx_allocated` decomposes with
+`QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append`. -/
 def accxList (s m : Nat → GExpr) (a b t : GExpr) : List QParamPPMAST :=
   accxHead s m a b t ++
     (accxPairList m (m 0) ⟨b, .z, .q⟩ (m 1) ⟨t, .x, .q⟩ (m 2) (s 3) (s 4) 6 ++

@@ -5,18 +5,18 @@ import FormalRV.QParamSpecSys.Certificate.StructuredResources
 
 This module reads all eight timing parameters from the actual system header, without defaults or a
 second timing model: `hold` and `read`, with `read_sound`, `read_complete`, `read_iff` and
-`matching_unique`. Required hold names must occur exactly once; the header predicate stays the acceptance
-boundary. Frame bookkeeping keeps its independently declared hold (`distinct_frame_preserved`), and the
-sample checks `missing_required_refused`, `duplicate_required_refused` and
-`contradictory_duplicate_refused` exercise the refusals.
+`matching_unique`. Required hold names must occur exactly once; the header predicate stays the
+acceptance boundary. Frame bookkeeping keeps its independently declared hold
+(`distinct_frame_preserved`), and the sample checks `missing_required_refused`,
+`duplicate_required_refused` and `contradictory_duplicate_refused` exercise the refusals.
 
 ## File certificate and units
 
 `certifyFile` returns the structured resource certificate paired with this timing table
-(`certifyFile_eq`, `certifyFile_complete`, `certifyFile_sound`, `certificate_timing`). Machine capacities
-and factory contracts stay explicit external assumptions. It follows the header predicate's raw
-hold-number convention: callers must establish that the header uses nanoseconds. The machine-block
-reader and cycle-unit validation are unchanged.
+(`certifyFile_eq`, `certifyFile_complete`, `certifyFile_sound`, `certificate_timing`). Machine
+capacities and factory contracts stay explicit external assumptions. It follows the header
+predicate's raw hold-number convention: callers must establish that the header uses nanoseconds. The
+machine-block reader and cycle-unit validation are unchanged.
 -/
 
 namespace FormalRV.QParamSpecSys.HeaderTiming

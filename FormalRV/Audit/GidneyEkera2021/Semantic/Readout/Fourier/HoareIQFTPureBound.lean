@@ -16,12 +16,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.HoareIQFTPureBound
 # The good-pair bound for the pure readout state
 
 This module proves the GE2021 good-pair bound for the pure readout state at the vector level
-(`pure_iqft_selected_ge_sixteenth`); nothing here elaborates or lowers a program. The arithmetic vector
-is compared with the modular-product reference by `modexp_vector_error`, the parsed IQFT matrix is an
-isometry by `giqftMat_isometry`, the reference is the two-coset input by
-`arithmetic_reference_eq_cosetKet`, and the ideal one-eighth bound is `ideal_iqft_selected_ge_eighth`;
-the event error passes through the isometry by `pure_isometry_event_error`. All numeric premises are
-decoded from the parsed top `requires` through the condition decoders.
+(`pure_iqft_selected_ge_sixteenth`); nothing here elaborates or lowers a program. The arithmetic
+vector is compared with the modular-product reference by `modexp_vector_error`, the parsed IQFT
+matrix is an isometry by `giqftMat_isometry`, the reference is the two-coset input by
+`arithmetic_reference_eq_cosetKet`, and the ideal one-eighth bound is
+`ideal_iqft_selected_ge_eighth`; the event error passes through the isometry by
+`pure_isometry_event_error`. All numeric premises are decoded from the parsed top `requires` through
+the condition decoders.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.HoareIQFTPureBound`.
@@ -49,7 +50,7 @@ private theorem selected_diagonal_real (dim base w : Nat) (ρ : DensityMat dim)
         (fun i ↦ P (bitWord (fun j ↦ nat_to_funbool dim i.val (base + j)) w)),
         (ρ i i).re := by
   have h := congrArg Complex.re (selected_band_eq_diagonal_reading dim base w ρ P hw)
-  simpa only [Complex.re_sum, apply_ite, Complex.zero_re, Finset.sum_filter] using! h
+  simpa only [Complex.re_sum, apply_ite, Complex.zero_re, Finset.sum_filter] using h
 
 /-- The parameter-explicit vector-level core: the parsed IQFT matrix applied to the
 actual arithmetic vector has nonzero good-pair exponent-band probability at least

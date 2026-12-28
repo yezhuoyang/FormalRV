@@ -7,13 +7,13 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 /-!
 # Full-state rows of `mulAccConst` and `mulAccConstLow`: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MulAcc` that read no
-program: `macBinds`, `maclBinds`. GidneyEkera2021 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MulAcc` keeps the rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MulAcc` that read
+no program: `macBinds`, `maclBinds`. GidneyEkera2021 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MulAcc` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `mulAccConst` and `mulAccConstLow` from the `ctrlAddConst` row only
 

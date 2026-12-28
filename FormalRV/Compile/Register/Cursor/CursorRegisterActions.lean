@@ -4,10 +4,10 @@ import FormalRV.Compile.Register.Partial.PartialLogicalActions
 /-!
 # Source Pauli actions on the cursor observation
 
-This module derives canonical source Pauli actions for the generated cursor observation, at the actual
-resolved address (`action`, `action_right`, `measurement`, `conjugation`, with `physical_hermitian`). No
-observation-action equation is supplied by the caller. All three Pauli kinds and every valid logical slot of a
-declared block are covered.
+This module derives canonical source Pauli actions for the generated cursor observation, at the
+actual resolved address (`action`, `action_right`, `measurement`, `conjugation`, with
+`physical_hermitian`). No observation-action equation is supplied by the caller. All three Pauli
+kinds and every valid logical slot of a declared block are covered.
 -/
 
 namespace FormalRV.Compile.CursorRegisterActions
@@ -99,7 +99,7 @@ theorem action_right
   have hk : (axisMat sourceWidth [⟨wire.val, kind⟩]).conjTranspose =
       axisMat sourceWidth [⟨wire.val, kind⟩] := SignedPauliMatrix.opsMat_hermitian _ _
   simpa only [Matrix.conjTranspose_mul, physical_hermitian block port kind hl,
-    hk] using! ht
+    hk] using ht
 
 theorem measurement
     (c : Cursor (code := code) (dataCapacity := dataCapacity)

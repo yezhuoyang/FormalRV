@@ -4,14 +4,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohPair
 /-!
 # The first loop as a branch-invariant stage
 
-This module makes the first loop a stage of the branch invariant: its window labels are spectator-local on
-its exponent, dlog, address, product and record bands (its region `Reg1`; `lab_spect1`, `lab_reg1`), so its
-parsed row's member pairs move every admitted label (`l1_stage`).
+This module makes the first loop a stage of the branch invariant: its window labels are
+spectator-local on its exponent, dlog, address, product and record bands (its region `Reg1`;
+`lab_spect1`, `lab_reg1`), so its parsed row's member pairs move every admitted label (`l1_stage`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 

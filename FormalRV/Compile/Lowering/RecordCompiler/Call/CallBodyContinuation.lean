@@ -3,10 +3,11 @@ import FormalRV.Compile.Lowering.RecordCompiler.Call.CallBodyStateReturn
 /-!
 # Resuming the common compiler after a call return
 
-This module resumes the common compiler from a constructed call return: `generate` produces a `Result`
-(`generate_some` shows it succeeds), and `Result.histories` and `Result.certifies` compose source replay and
-caller-state histories across the call boundary, with `Result.tree` the combined syntax. The callee body and
-caller continuation keep separate decoding contexts, and retained-call linking is a separate obligation.
+This module resumes the common compiler from a constructed call return: `generate` produces a
+`Result` (`generate_some` shows it succeeds), and `Result.histories` and `Result.certifies` compose
+source replay and caller-state histories across the call boundary, with `Result.tree` the combined
+syntax. The callee body and caller continuation keep separate decoding contexts, and retained-call
+linking is a separate obligation.
 -/
 
 namespace FormalRV.Compile.CallBodyContinuation
@@ -90,7 +91,7 @@ theorem Result.histories
       fresh data positive rounds (by simp [SymbolicSelectorRange.Holds]) names (fuel + 1)
   refine ⟨after, ?_, rightValid, rightFloors, ?_, leftPorts.trans rightPorts⟩
   · simpa only [Result.tree, TargetContinuation.spine_attach, SourceComposition.expansion,
-      SourceExecution.expandBody] using! SparseReplay.Derivation.seq leftReplay rightReplay
+      SourceExecution.expandBody] using SparseReplay.Derivation.seq leftReplay rightReplay
   · intro final member
     obtain ⟨middle, present, second⟩ := rightTracked final member
     obtain ⟨initial, initialMember, first⟩ := leftTracked middle present

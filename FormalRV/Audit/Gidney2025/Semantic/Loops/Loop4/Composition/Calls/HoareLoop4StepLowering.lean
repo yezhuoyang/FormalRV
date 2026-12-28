@@ -9,15 +9,14 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
 The parsed 17-statement body of `gLoop4Step` (`HoareLoop4Window.body`) lowers, at any caller
 environment and array environment, to one explicit `BaseCom` built from the maintained per-callee
 lowerings: the cascade, lookup, shifted subtract, readout, conditional adder, comparator, power
-product and release call lowerings, the two phaseup grids (`FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom_lower`), and
-the statement lowerings of `CX`/`H`/`measure`/`when`. The nine-statement prefix is spelled with the fourth-loop modules' own
+product and release call lowerings, the two phaseup grids
+(`FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom_lower`), and the statement lowerings of
+`CX`/`H`/`measure`/`when`. The nine-statement prefix is spelled with the fourth-loop modules' own
 commands, so `HoareLoop4LookupPrefix.parsed_prefix_with_frame` pins to it; the cells proof of the
 row lives in `HoareLoop4StepCells`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepLowering
 
@@ -159,8 +158,8 @@ def phaseMask (v : String → Nat) (tb : Nat → Nat) (base : Nat) : Nat → Nat
 /-- one phaseup grid over the `f + 1` records from `rec`, table offset `base` -/
 noncomputable def phaseCom (v : String → Nat) (tb : Nat → Nat) (rec base : Nat) :
     BaseCom (v "dim") :=
-  FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom (v "dim") (phaseMask v tb base) (v "ppBase") (v "ppBase" + 2 ^ half v)
-    rec (v "f" + 1) (2 ^ half v) (2 ^ rest v)
+  FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom (v "dim") (phaseMask v tb base) (v "ppBase")
+    (v "ppBase" + 2 ^ half v) rec (v "f" + 1) (2 ^ half v) (2 ^ rest v)
 noncomputable def phaseACmd (v : String → Nat) (tb : Nat → Nat) : BaseCom (v "dim") :=
   phaseCom v tb (recordBase v + v "f") (v "tOff" * 4096)
 noncomputable def phaseBCmd (v : String → Nat) (tb : Nat → Nat) : BaseCom (v "dim") :=
@@ -200,11 +199,12 @@ section eval
 variable (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
 
 theorem ev_record : (recordE.subst (substitution v)).eval env aenv = recordBase v := by
-  simp [recordE, cbE, pow2wE, wE, recordBase, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst,
-    nexpr_eval]
+  simp [recordE, cbE, pow2wE, wE, recordBase, substitution, params, stepParameters,
+    FormalRV.Symbolic.NExpr.subst, nexpr_eval]
 theorem ev_next : (nextE.subst (substitution v)).eval env aenv = nextBase v := by
   rw [next_base_value]
-  simp [nextE, cbE, pow2wE, wE, fE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+  simp [nextE, cbE, pow2wE, wE, fE, substitution, params, stepParameters,
+    FormalRV.Symbolic.NExpr.subst, nexpr_eval]
 theorem ev_fix : (fixE.subst (substitution v)).eval env aenv = fixSlot v := by
   simp only [fixE, FormalRV.Symbolic.NExpr.subst, nexpr_eval, ev_next, fixSlot]
   simp [fE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
@@ -217,14 +217,17 @@ theorem ev_ab : (abE.subst (substitution v)).eval env aenv = v "accBase" := by
 theorem ev_width : (widthE.subst (substitution v)).eval env aenv = v "f" + 1 := by
   simp [widthE, fE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
 theorem ev_twoLk : (twoLkE.subst (substitution v)).eval env aenv = twoLk v := by
-  simp [twoLkE, cbE, pow2wE, wE, twoLk, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst,
-    nexpr_eval]
+  simp [twoLkE, cbE, pow2wE, wE, twoLk, substitution, params, stepParameters,
+    FormalRV.Symbolic.NExpr.subst, nexpr_eval]
 theorem ev_half : (halfE.subst (substitution v)).eval env aenv = half v := by
-  simp [halfE, wE, half, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+  simp [halfE, wE, half, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst,
+    nexpr_eval]
 theorem ev_rest : (restE.subst (substitution v)).eval env aenv = rest v := by
-  simp [restE, halfE, wE, rest, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+  simp [restE, halfE, wE, rest, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst,
+    nexpr_eval]
 theorem ev_powHalf : (powHalfE.subst (substitution v)).eval env aenv = 2 ^ half v := by
-  simp [powHalfE, halfE, wE, half, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+  simp [powHalfE, halfE, wE, half, substitution, params, stepParameters,
+    FormalRV.Symbolic.NExpr.subst, nexpr_eval]
 theorem ev_relBase : (relBaseE.subst (substitution v)).eval env aenv = relBase v := by
   simp only [relBaseE, FormalRV.Symbolic.NExpr.subst, nexpr_eval, ev_twoLk, relBase]
   simp [fE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
@@ -273,29 +276,33 @@ theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env :
     simp [fE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
   have hmx1Args : ([widthE, abE, .lit 3, recordE.add fE].map (GExpr.subst (substitution v))).map
       (fun e ↦ e.eval env aenv) = [v "f" + 1, v "accBase", 3, recordBase v + v "f"] := by
-    simp only [List.map_cons, List.map_nil, ev_width, ev_ab, FormalRV.Symbolic.NExpr.subst, nexpr_eval, ev_record]
+    simp only [List.map_cons, List.map_nil, ev_width, ev_ab, FormalRV.Symbolic.NExpr.subst,
+      nexpr_eval, ev_record]
     simp [fE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
   have hmx2Args : ([widthE, abE, .lit 3, (twoLkE.add ((GExpr.lit 4).mul fE)).add (.lit 1)].map
       (GExpr.subst (substitution v))).map (fun e ↦ e.eval env aenv) =
       [v "f" + 1, v "accBase", 3, mx2Base v] := by
-    simp only [List.map_cons, List.map_nil, ev_width, ev_ab, FormalRV.Symbolic.NExpr.subst, nexpr_eval, ev_twoLk,
-      mx2Base]
+    simp only [List.map_cons, List.map_nil, ev_width, ev_ab, FormalRV.Symbolic.NExpr.subst,
+      nexpr_eval, ev_twoLk, mx2Base]
     simp [fE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
   have hcmpArgs : ([widthE, twoLkE.add ((GExpr.lit 3).mul fE)].map
       (GExpr.subst (substitution v))).map (fun e ↦ e.eval env aenv) =
       [v "f" + 1, cmpBase v] := by
-    simp only [List.map_cons, List.map_nil, ev_width, FormalRV.Symbolic.NExpr.subst, nexpr_eval, ev_twoLk, cmpBase]
+    simp only [List.map_cons, List.map_nil, ev_width, FormalRV.Symbolic.NExpr.subst, nexpr_eval,
+      ev_twoLk, cmpBase]
     simp [fE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
   have hcx : (((abE.add ((GExpr.lit 3).mul fE)).add (.lit 1)).subst (substitution v)).eval env
       aenv = v "accBase" + (3 * v "f" + 1) := by
-    simp [abE, fE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval, Nat.add_assoc]
+    simp [abE, fE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval,
+      Nat.add_assoc]
   have hcond : (condAddArgs.map (GExpr.subst (substitution v))).map
       (fun e ↦ GExpr.lit (e.eval env aenv)) =
       [.lit (v "f" + 1), .lit (ModAddBackRow.flagW (v "f")), .lit (v "trunc"),
         .lit (nextBase v)] := by
-    simp only [condAddArgs, List.map_cons, List.map_nil, ev_width, ev_next, FormalRV.Symbolic.NExpr.subst,
-      nexpr_eval, ModAddBackRow.flagW]
-    simp [widthE, fE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+    simp only [condAddArgs, List.map_cons, List.map_nil, ev_width, ev_next,
+      FormalRV.Symbolic.NExpr.subst, nexpr_eval, ModAddBackRow.flagW]
+    simp [substitution, params, stepParameters,
+      nexpr_eval]
   have condAdd (H : Nat) :
       (elabAt gGadgets aenv (H + 24) env (condAddS.substE (substitution v))).toBaseCom
         aenv (v "dim") env 0 = some (condAddCmd v) := by
@@ -311,8 +318,10 @@ theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env :
     simp only [ppL, Circ.substE]
     exact HoareTailRow.pp_call_lower H v aenv env _ _ _ (half v) (v "addrBase") (v "ppBase")
       (ev_half v aenv env)
-      (by simp [adE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval])
-      (by simp [pbE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval])
+      (by simp [adE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst,
+        nexpr_eval])
+      (by simp [pbE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst,
+        nexpr_eval])
   have ppHigh (H : Nat) :
       (elabAt gGadgets aenv (H + 7) env (ppH.substE (substitution v))).toBaseCom
         aenv (v "dim") env 0 = some (ppHCmd v) := by
@@ -320,17 +329,21 @@ theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env :
     exact HoareTailRow.pp_call_lower H v aenv env _ _ _ (rest v) (v "addrBase" + half v)
       (v "ppBase" + 2 ^ half v) (ev_rest v aenv env)
       (by simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ev_half]
-          simp [adE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval])
+          simp [adE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst,
+          nexpr_eval])
       (by simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ev_powHalf]
-          simp [pbE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval])
+          simp [pbE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst,
+          nexpr_eval])
   have relLow (H : Nat) :
       (elabAt gGadgets aenv (H + 10) env (relL.substE (substitution v))).toBaseCom
         aenv (v "dim") env 0 = some (relLCmd v) := by
     simp only [relL, Circ.substE]
     exact HoareTailRow.release_call_lower H v aenv env _ _ _ _ (half v) (v "addrBase")
       (v "ppBase") (relBase v) (ev_half v aenv env)
-      (by simp [adE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval])
-      (by simp [pbE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval])
+      (by simp [adE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst,
+        nexpr_eval])
+      (by simp [pbE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst,
+        nexpr_eval])
       (ev_relBase v aenv env)
   have relHigh (H : Nat) :
       (elabAt gGadgets aenv (H + 10) env (relH.substE (substitution v))).toBaseCom
@@ -339,32 +352,37 @@ theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env :
     exact HoareTailRow.release_call_lower H v aenv env _ _ _ _ (rest v) (v "addrBase" + half v)
       (v "ppBase" + 2 ^ half v) (relBase v + 2 ^ half v - half v - 1) (ev_rest v aenv env)
       (by simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ev_half]
-          simp [adE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval])
+          simp [adE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst,
+          nexpr_eval])
       (by simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ev_powHalf]
-          simp [pbE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval])
+          simp [pbE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst,
+          nexpr_eval])
       (by simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ev_relBase, ev_powHalf, ev_half])
   have phaseLoopA (H : Nat) :
       (elabAt gGadgets aenv (H + 8) env (phaseA.substE (substitution v))).toBaseCom
         aenv (v "dim") env 0 = some (phaseACmd v tb) := by
     simp only [phaseA, phaseGrid, Circ.substE, phaseACmd, phaseCom]
     rw [show H + 8 = (H + 3) + 5 from rfl]
-    refine FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom_lower gGadgets (v "dim") (H + 3) aenv env env _ _ _ _ _ _ _
+    refine FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom_lower gGadgets (v "dim") (H + 3) aenv
+      env env _ _ _ _ _ _ _
       (phaseMask v tb (v "tOff" * 4096)) (v "ppBase") (v "ppBase" + 2 ^ half v)
       (recordBase v + v "f") (v "f" + 1) (2 ^ half v) (2 ^ rest v) ?_ ?_ ?_ ?_ ?_ ?_ ?_ rfl <;>
       intros <;>
-      simp [GPred.eval, GPred.subst, hT, phaseMask, recordE, fE, cbE, pow2wE, wE, halfE, restE, powHalfE, pbE,
-        toffE, widthE, recordBase, half, rest, substitution, params, stepParameters,
+      simp [GPred.eval, GPred.subst, hT, phaseMask, recordE, fE, cbE, pow2wE, wE, halfE, restE,
+        powHalfE, pbE, toffE, widthE, recordBase, half, rest, substitution, params, stepParameters,
         FormalRV.Symbolic.NExpr.subst, nexpr_eval, Nat.add_assoc]
   have phaseLoopB (H : Nat) :
       (elabAt gGadgets aenv (H + 8) env (phaseB.substE (substitution v))).toBaseCom
         aenv (v "dim") env 0 = some (phaseBCmd v tb) := by
     simp only [phaseB, phaseGrid, Circ.substE, phaseBCmd, phaseCom]
     rw [show H + 8 = (H + 3) + 5 from rfl]
-    refine FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom_lower gGadgets (v "dim") (H + 3) aenv env env _ _ _ _ _ _ _
+    refine FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom_lower gGadgets (v "dim") (H + 3) aenv
+      env env _ _ _ _ _ _ _
       (phaseMask v tb ((v "tOff" + 2 ^ v "w4") * 4096)) (v "ppBase") (v "ppBase" + 2 ^ half v)
       (mx2Base v) (v "f" + 1) (2 ^ half v) (2 ^ rest v) ?_ ?_ ?_ ?_ ?_ ?_ ?_ rfl <;>
       intros <;>
-      simp [GPred.eval, GPred.subst, hT, phaseMask, twoLkE, fE, cbE, pow2wE, wE, halfE, restE, powHalfE, pbE,
+      simp [GPred.eval, GPred.subst, hT, phaseMask, twoLkE, fE, cbE, pow2wE, wE, halfE, restE,
+        powHalfE, pbE,
         toffE, widthE, mx2Base, twoLk, half, rest, substitution, params, stepParameters,
         FormalRV.Symbolic.NExpr.subst, nexpr_eval, Nat.add_assoc]
   have cond (H : Nat) :

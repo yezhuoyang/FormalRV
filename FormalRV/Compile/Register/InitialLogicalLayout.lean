@@ -3,10 +3,10 @@ import FormalRV.Compile.Register.Cursor.CursorLogicalLayout
 /-!
 # Initial source mapping from declared data blocks
 
-This module generates the initial canonical source mapping `mapping` from declared data blocks, with its
-layout `certificate`. No ancilla is initially allocated. Data coordinates are injective for every positive
-code dimension k (`resolved`, `injective`); source-register holes remain unbound and require no invented
-physical coordinate.
+This module generates the initial canonical source mapping `mapping` from declared data blocks, with
+its layout `certificate`. No ancilla is initially allocated. Data coordinates are injective for
+every positive code dimension k (`resolved`, `injective`); source-register holes remain unbound and
+require no invented physical coordinate.
 -/
 
 namespace FormalRV.Compile.InitialLogicalLayout

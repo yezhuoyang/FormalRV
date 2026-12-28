@@ -5,16 +5,14 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Admission of both Fourier-measurement rows from the program guard
 
-This module derives the admission of both Fourier-measurement rows from the parsed program guard. The
-contexts (`callCtx`) use physical record coordinates, with record rebasing applied once: `bounds_of_top`
-derives the two layouts and record bounds without circuit or outcome facts, and `both_preconditions_of_top`
-derives both parsed row guards at their call coordinates. The module proves admission only; it assumes no
-measurement correctness or success bound.
+This module derives the admission of both Fourier-measurement rows from the parsed program guard.
+The contexts (`callCtx`) use physical record coordinates, with record rebasing applied once:
+`bounds_of_top` derives the two layouts and record bounds without circuit or outcome facts, and
+`both_preconditions_of_top` derives both parsed row guards at their call coordinates. The module
+proves admission only; it assumes no measurement correctness or success bound.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.HoareQftAdmission
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -31,7 +29,8 @@ private def fields : SProp' :=
     .cmp .le (.add (.var "dlogBase") (.mul (.lit 3) (.add (.var "D") (.lit 2)))) (.var "accBase"),
     .cmp .le (.add (.var "accBase") (.mul (.lit 3) (.add (.var "f") (.lit 2)))) (.var "resBase"),
     .cmp .le (.add (.var "resBase") (.mul (.lit 3) (.add (.var "ell") (.lit 2)))) (.var "helpBase"),
-    .cmp .le (.add (.var "helpBase") (.mul (.lit 3) (.add (.var "ell") (.lit 2)))) (.var "addrBase"),
+    .cmp .le (.add (.var "helpBase") (.mul (.lit 3) (.add (.var "ell") (.lit 2))))
+      (.var "addrBase"),
     .cmp .le (.add (.var "addrBase") (.var "w1")) (.var "ppBase"),
     .cmp .le (.add (.var "ppBase") (.pow (.lit 2) (.var "w1"))) (.var "top"),
     .cmp .le (.var "top") (.var "dim"),
@@ -40,7 +39,8 @@ private def fields : SProp' :=
       (.mul (.sub (.var "my") (.lit 1)) (.sub (.var "gradBits") (.lit 1)))) (.var "recBase"),
     .cmp .le (.add (.var "recBase") (.mul (.var "P")
       (.add (.mul (.sub (.var "W3a") (.lit 2)) (.var "W3b")) (.lit 2)))) (.var "recTop"),
-    .cmp .le (.lit 2) (.var "W3a"), .cmp .le (.var "recTop") (.var "dim")] : List SProp').foldr .and .tt
+    .cmp .le (.lit 2) (.var "W3a"), .cmp .le (.var "recTop") (.var "dim")] : List SProp').foldr
+      .and .tt
 
 /-- No circuit or outcome facts are needed for the two layouts and record bounds. -/
 theorem bounds_of_top (F : Nat) (c : Ctx) (v : String → Nat)
@@ -103,9 +103,12 @@ private theorem pre_of_bounds (de : DefEnv) (F : Nat) (c : Ctx)
   intro α
   let cc : Ctx := { (callCtx c base w g cb).withVar "r" (r : ℂ) with
     amps := ("α", α) :: ((callCtx c base w g cb).withVar "r" (r : ℂ)).amps }
-  have ld : cc.lookupVar "dim" = (dim : ℂ) := by simpa [cc, callCtx, Ctx.withVar, Ctx.lookupVar] using! hd
-  have lb : cc.lookupVar "gradBase" = (gradBase : ℂ) := by simpa [cc, callCtx, Ctx.withVar, Ctx.lookupVar] using! hb
-  have lt : cc.lookupVar "top" = (top : ℂ) := by simpa [cc, callCtx, Ctx.withVar, Ctx.lookupVar] using! ht
+  have ld : cc.lookupVar "dim" = (dim : ℂ) := by
+    simpa [cc, callCtx, Ctx.withVar, Ctx.lookupVar] using hd
+  have lb : cc.lookupVar "gradBase" = (gradBase : ℂ) := by
+    simpa [cc, callCtx, Ctx.withVar, Ctx.lookupVar] using hb
+  have lt : cc.lookupVar "top" = (top : ℂ) := by
+    simpa [cc, callCtx, Ctx.withVar, Ctx.lookupVar] using ht
   have lw : cc.lookupVar "w" = (w : ℂ) := by simp [cc, callCtx, Ctx.withVar, Ctx.lookupVar]
   have lg : cc.lookupVar "g" = (g : ℂ) := by simp [cc, callCtx, Ctx.withVar, Ctx.lookupVar]
   have lbase : cc.lookupVar "base" = (base : ℂ) := by simp [cc, callCtx, Ctx.withVar, Ctx.lookupVar]

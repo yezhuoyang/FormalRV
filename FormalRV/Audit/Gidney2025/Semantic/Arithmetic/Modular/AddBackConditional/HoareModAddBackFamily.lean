@@ -3,10 +3,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBackConditional.
 /-!
 # Add-back conditional row: finite spectator labels
 
-This module gives finite spectator labels for the persistent add-back's proposed conditional source row
-(`label`, `Index`, `indices`, `encode`) and discharges pointwise the channel's clean-input premises and
-selected output (`input_facts`, `output_label`, `selected_family`). The writer interpretation and the
-binding to the parsed source row are separate obligations.
+This module gives finite spectator labels for the persistent add-back's proposed conditional source
+row (`label`, `Index`, `indices`, `encode`) and discharges pointwise the channel's clean-input
+premises and selected output (`input_facts`, `output_label`, `selected_family`). The writer
+interpretation and the binding to the parsed source row are separate obligations.
 -/
 
 set_option autoImplicit false
@@ -34,13 +34,13 @@ theorem input_facts (dim off bits cb rOff z b : Nat)
   have hp := h.persistent_after
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp only [label, labIn, flagW, Nat.zero_testBit]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, true_and, ite_true]
+    simp (disch := omega) only [ite_eq_right, true_and, ite_true]
   · intro k hk
     simp only [label, labIn, Nat.zero_testBit]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · intro k hk
     simp only [label, labIn]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
     congr 1
     omega
   · intro k hk
@@ -66,7 +66,7 @@ theorem output_label (dim off bits cb rOff p z b m q : Nat)
   · subst q
     rw [HoareModAddBackPoststate.output_flag _ _ _ _ _ _ _ _ _ h]
     simp only [label, labIn, flagW, Nat.zero_testBit, true_and]
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true]
+    simp (disch := omega) only [ite_eq_right, ite_true]
   rw [HoareModAddBackPoststate.output_off _ _ _ _ _ _ _ _ _ _ hf hr]
   unfold afterAdd labOut labIn
   simp only [label, ite_eq_right hr, labIn, true_and, ite_eq_right hf]
@@ -79,7 +79,8 @@ theorem output_label (dim off bits cb rOff p z b m q : Nat)
   rw [ite_eq_right hs, ite_eq_right hs]
   change (bitWord (copied off bits (label off bits cb rOff z b 0)) dim).testBit q = _
   rw [testBit_bitWord _ _ _ hq, HoareModAddBackLabels.copied_off _ _ _ _ hf]
-  simp only [label, ite_eq_right hr, labIn, ite_eq_right hrail, true_and, ite_eq_right hf, ite_eq_right hs]
+  simp only [label, ite_eq_right hr, labIn, ite_eq_right hrail, true_and, ite_eq_right hf,
+    ite_eq_right hs]
 
 abbrev Index := Nat × Nat
 

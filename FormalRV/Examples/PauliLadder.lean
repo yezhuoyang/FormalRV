@@ -7,21 +7,21 @@ import FormalRV.Examples.PauliCall.PPMSpecSat
 /-!
 # The five-rung Pauli ladder at the PPM layer
 
-This module conjoins the five small Pauli exercises, each proved in its own folder: `Pauli` (`X(0)`, the leaf),
-`PauliSeq` (`X(0); X(1)`, sequencing), `PauliLoop` (`for 0≤i<n: X(i)`, a parametric loop), `PauliCond` (a loop
-with a compile-time conditional on the bits of `cst`) and `PauliCall` (`loadConst(n, cst)`, a gadget call
-through `inlineCalls`). A Pauli compiles to an exact frame that consumes no resource state, so the ladder tests
-parsing, compilation, lowering and transport without the rotation-gadget channel identities.
-`small_ladder_is_proved` states that all five compiled `.qppm` artifacts satisfy their specs (`ppmSpecSat`) and
-that all five preconditions are satisfiable, `specs_carry_no_resource` pins their spec blocks, and
-`wrong_artifacts_are_refused` with `wrong_artifacts_are_real_and_different` shows the deliberately wrong
-artifacts rejected.
+This module conjoins the five small Pauli exercises, each proved in its own folder: `Pauli` (`X(0)`,
+the leaf), `PauliSeq` (`X(0); X(1)`, sequencing), `PauliLoop` (`for 0≤i<n: X(i)`, a parametric
+loop), `PauliCond` (a loop with a compile-time conditional on the bits of `cst`) and `PauliCall`
+(`loadConst(n, cst)`, a gadget call through `inlineCalls`). A Pauli compiles to an exact frame that
+consumes no resource state, so the ladder tests parsing, compilation, lowering and transport without
+the rotation-gadget channel identities. `small_ladder_is_proved` states that all five compiled
+`.qppm` artifacts satisfy their specs (`ppmSpecSat`) and that all five preconditions are
+satisfiable, `specs_carry_no_resource` pins their spec blocks, and `wrong_artifacts_are_refused`
+with `wrong_artifacts_are_real_and_different` shows the deliberately wrong artifacts rejected.
 
 ## Scope
 
 Rungs 3 to 5 are families, not circuits: `n` and `cst` are symbolic, the loop is an induction over
-`List.range n`, and the theorem holds at every `n`. Because no rung uses a rotation gadget, the ladder
-does not depend on `QuarterRotGeneral`. Each spec is the parse of the artifact read from disk
+`List.range n`, and the theorem holds at every `n`. Because no rung uses a rotation gadget, the
+ladder does not depend on `QuarterRotGeneral`. Each spec is the parse of the artifact read from disk
 (`qppm_source_row_def`); the `.prog` side is proved, not assumed, by each rung's `Proof.lean` triple
 (e.g. `pauli_correct`); and every `ppmSpecSat` is paired with a satisfiable-precondition witness.
 
@@ -34,7 +34,6 @@ This file holds only what spans all five rungs; each rung's bindings, columns, l
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Examples.PauliLadder
 

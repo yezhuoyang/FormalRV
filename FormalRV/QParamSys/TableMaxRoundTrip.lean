@@ -5,15 +5,12 @@ import FormalRV.Verifier.ProofGate
 # Table maxima and table reads in resource-bearing lists
 
 Resource-bearing lists share the QEC delimiter reader. This module's executable checks (`call_read`,
-`sites_read`, `bands_read`, `totals_read`, `gadget_preserves_totals` and the refusal checks) show that
-commas inside table maxima and brackets inside table reads do not split fields or erase gadget
+`sites_read`, `bands_read`, `totals_read`, `gadget_preserves_totals` and the refusal checks) show
+that commas inside table maxima and brackets inside table reads do not split fields or erase gadget
 capacities.
 -/
 namespace FormalRV.QParamSys.TableMaxRoundTrip
 open Parser FormalRV.System.SysProg FormalRV.QEC.Parametric
-
-set_option maxRecDepth 20000
-set_option maxHeartbeats 8000000
 
 def maximum : IdxExpr := .tableMax "t" (.var "n")
 

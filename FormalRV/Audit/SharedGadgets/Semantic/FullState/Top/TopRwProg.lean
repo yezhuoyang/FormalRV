@@ -5,13 +5,13 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 /-!
 # The runway top program, its `ensures` and its outcome event: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwProg` that read no program:
-`topA0R`, `topA1R`. GidneyEkera2021 and Zhou2025 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwProg` keeps the rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwProg` that read no
+program: `topA0R`, `topA1R`. GidneyEkera2021 and Zhou2025 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwProg` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The top program, its `ensures` and its outcome event
 

@@ -16,7 +16,6 @@ digit's position or subtracted from it (`Slices.addBDigit_run`).  The digits `tc
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -29,7 +28,6 @@ open GEWordContract (setRegN testBit_setRegN)
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqAddBPlus(n, ns, kap, del, rr, K, sB, tB, cB, zB, cb)` on words**, called on the caller's
 wires, `n` even and `w = ns − n/2`.  The product `S` on `[sB, sB + ns)` is added into the target
 `T` on `[tB, tB + n)`: its low half by the wrap addition into the top half, then its high part
@@ -123,7 +121,6 @@ theorem addBPlus_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GEx
   · exact fun u ↦ idxVar_eval ae u _
   · exact fun u ↦ idxVar_eval ae u _
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqAddBMinus(n, ns, kap, del, rr, K, sB, tB, cB, zB, cb)` on words**, called on the
 caller's wires, `n` even and `w = ns − n/2`.  The product `S` is subtracted from the target:
 its low half by the wrap subtraction, then its high part by the five digits with their signs

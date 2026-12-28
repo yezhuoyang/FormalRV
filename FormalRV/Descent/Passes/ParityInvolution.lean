@@ -50,8 +50,8 @@ theorem exp_neg_pi_sq : Complex.exp (((-Real.pi : ℝ) : ℂ) * Complex.I) *
 theorem CZ_sq {dim q t : Nat} (hq : q < dim) (ht : t < dim) (hqt : q ≠ t) :
     uc_eval (BaseUCom.controlled_Rz q t (-Real.pi) : BaseUCom dim)
       * uc_eval (BaseUCom.controlled_Rz q t (-Real.pi)) = 1 := by
-  rw [FormalRV.Descent.LadderProd.uc_eval_controlled_Rz_diagonal q t hq ht hqt, Matrix.diagonal_mul_diagonal,
-    ← Matrix.diagonal_one]
+  rw [FormalRV.Descent.LadderProd.uc_eval_controlled_Rz_diagonal q t hq ht hqt,
+    Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
   congr 1
   funext j
   unfold FormalRV.Descent.LadderProd.crzDiag

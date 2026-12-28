@@ -11,14 +11,15 @@ import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant.OneStep
 /-!
 # Per-position facts for the modular-multiplier step gate
 
-This module proves the carry-in restoration chain of the modular add-constant gates at `q_start = 2`,
-ending in `style_controlledModAddConst_gate_carry_in_restored`, and the position-wise behaviour of
-`modmult_step_gate` on `modmult_input_F`: a `false` position outside its support stays `false`
-(`modmult_step_at_untouched_pos`), position `0`, the carry-in and the positions above the layout are
-`false` (`modmult_step_flag0_false`, `modmult_step_carry_in_restored`), each target bit is the matching
-bit of the advanced accumulator (`modmult_step_target_bit`) and each read bit is `false`
-(`modmult_step_read_bit`). The `q_start`-parametric ports `modmult_step_target_bit_qstart`,
-`modmult_step_read_bit_qstart` and `modmult_step_preserves_all_control_bits_qstart` close the module.
+This module proves the carry-in restoration chain of the modular add-constant gates at
+`q_start = 2`, ending in `style_controlledModAddConst_gate_carry_in_restored`, and the position-wise
+behaviour of `modmult_step_gate` on `modmult_input_F`: a `false` position outside its support stays
+`false` (`modmult_step_at_untouched_pos`), position `0`, the carry-in and the positions above the
+layout are `false` (`modmult_step_flag0_false`, `modmult_step_carry_in_restored`), each target bit
+is the matching bit of the advanced accumulator (`modmult_step_target_bit`) and each read bit is
+`false` (`modmult_step_read_bit`). The `q_start`-parametric ports `modmult_step_target_bit_qstart`,
+`modmult_step_read_bit_qstart` and `modmult_step_preserves_all_control_bits_qstart` close the
+module.
 -/
 
 namespace FormalRV.Arithmetic
@@ -123,7 +124,8 @@ theorem modmult_step_at_untouched_pos
   have h_commute := style_controlledModAddConst_gate_commute_update_outside_fun bits N
     ((a * 2^j) % N) (mult_control_idx bits j) q false (modmult_input_F bits m acc)
     h_q_out h_q_ne_flag h_q_ne_ctrl_j
-  -- h_commute : applyNat (controlled gate) (update input q false) = update (applyNat (controlled gate) input) q false
+  -- h_commute : applyNat (controlled gate) (update input q false) = update (applyNat (controlled
+  -- gate) input) q false
   rw [h_in_eq] at h_commute
   have h_at_q := congr_fun h_commute q
   rw [update_eq] at h_at_q
@@ -267,7 +269,8 @@ theorem modmult_step_read_bit_qstart
 
 /-- q_start-parametric: step gate preserves every multiplier control
 bit `k < bits` as `m.testBit k`.  Port of
-`modmult_step_preserves_all_control_bits` (`FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/OneStep.lean`). -/
+`modmult_step_preserves_all_control_bits`
+(`FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/OneStep.lean`). -/
 theorem modmult_step_preserves_all_control_bits_qstart
     (bits q_start N a m acc j k flagPos : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)

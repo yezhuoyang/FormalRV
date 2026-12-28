@@ -74,8 +74,8 @@ theorem Dict.calls_sub {c : Circ} {R : RotIR} (h : Dict c R) :
       simp only [callNames, List.mem_append]
       exact hg.imp (iha g) (ihb g)
   | cif _ ih | forRange _ ih | forRangeH _ ih | forRangeDown _ ih | cifPar _ ih =>
-      simpa [Item.callsL, Item.calls, callNames] using! ih
-  | embed _ _ ih => simpa [Item.callsL, Item.calls, callNames] using! ih
+      simpa [Item.callsL, Item.calls, callNames] using ih
+  | embed _ _ ih => simpa [Item.callsL, Item.calls, callNames] using ih
   | placedCall o g as => simp [Item.callsL, Item.calls, callNames]
   | ite _ _ ihx ihy =>
       intro g hg
@@ -102,23 +102,23 @@ theorem AdmitI.mono_on {admC admC' : String → List GExpr → MapExpr → VarEn
   | _, _, .leaf _, _, hi => hi
   | _, _, .meas _ _, _, hi => hi
   | env, off, .embed o b, hS, hi =>
-      AdmitL.mono_on S h env _ b (by simpa [Item.calls] using! hS) hi
+      AdmitL.mono_on S h env _ b (by simpa [Item.calls] using hS) hi
   | _, off, .loop .asc _ _ _ b, hS, hi =>
-      fun k hk ↦ AdmitL.mono_on S h _ off b (by simpa [Item.calls] using! hS) (hi k hk)
+      fun k hk ↦ AdmitL.mono_on S h _ off b (by simpa [Item.calls] using hS) (hi k hk)
   | _, off, .loop .head _ _ _ b, hS, hi =>
-      fun k hk ↦ AdmitL.mono_on S h _ off b (by simpa [Item.calls] using! hS) (hi k hk)
+      fun k hk ↦ AdmitL.mono_on S h _ off b (by simpa [Item.calls] using hS) (hi k hk)
   | _, off, .loop .desc _ _ _ b, hS, hi =>
-      fun k hk ↦ AdmitL.mono_on S h _ off b (by simpa [Item.calls] using! hS) (hi k hk)
+      fun k hk ↦ AdmitL.mono_on S h _ off b (by simpa [Item.calls] using hS) (hi k hk)
   | env, off, .ite p x y, hS, hi =>
       ⟨fun hp ↦ AdmitL.mono_on S h env off x
           (fun g hg ↦ hS g (by simp [Item.calls, hg])) (hi.1 hp),
         fun hp ↦ AdmitL.mono_on S h env off y
           (fun g hg ↦ hS g (by simp [Item.calls, hg])) (hi.2 hp)⟩
   | env, off, .cond s b, hS, hi =>
-      ⟨hi.1, hi.2.1, AdmitL.mono_on S h env off b (by simpa [Item.calls] using! hS) hi.2.2⟩
+      ⟨hi.1, hi.2.1, AdmitL.mono_on S h env off b (by simpa [Item.calls] using hS) hi.2.2⟩
   | env, off, .condPar _ _ _ _ b, hS, hi =>
       ⟨hi.1, hi.2.1, hi.2.2.1,
-        AdmitL.mono_on S h env off b (by simpa [Item.calls] using! hS) hi.2.2.2⟩
+        AdmitL.mono_on S h env off b (by simpa [Item.calls] using hS) hi.2.2.2⟩
   | env, off, .call g as m, hS, hi => h g as m env off (hS g (by simp [Item.calls])) hi
 
 /-- Admission of a list is monotone in the call rule on the calls it makes. -/
@@ -150,7 +150,7 @@ theorem libKP_transfer {gs₁ gs₂ : GadgetEnv} {K₁ K₂ : String → Contrac
       env off R (fun g' hg' ↦ hag.closed g hg d hd _ (dict_calls hR g' hg'))
       (hlib g d hd₁ R hR env off hpre)
     obtain ⟨d', hd', hrev, har, hm, hpre', hrank⟩ := hc
-    have hg' : g' ∈ names := by simpa [resolved, hrev] using! hS
+    have hg' : g' ∈ names := by simpa [resolved, hrev] using hS
     refine ⟨d', (hag.find g' hg').trans hd', hrev, har, ?_, Or.inl ⟨hm, ?_⟩⟩
     · rw [hK g' hg']; exact hrank
     · rw [hK g' hg']; exact hpre'

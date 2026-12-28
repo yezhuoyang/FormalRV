@@ -3,12 +3,13 @@ import FormalRV.Examples.Lookup.ListDriver
 /-!
 # The `lookup` row of `Lookup.prog` at `d = 1`, reduced to one circuit fact
 
-This module fixes the smallest parameter point that `lookup`'s `requires` admits with a non-constant table
-(`envL`, `ctxL`), lowers the program to `lkupC` with no default (`lkup_lowering_is_total`,
-`lkupC_is_the_lowering`), writes out the `assumes` and `ensures` kets tied to the parse by `rfl`, and measures
-the record band. It reduces the row to a bounded run hypothesis (`lookup_row_of_run_bounded`) and then to the
-single residual `lookupResidual` (`lookup_row_of_residual`), and checks that the point satisfies `lookup`'s own
-`requires` (`lkup_requires_holds_at_the_point`) and that the hypothesis is not self-contradictory
+This module fixes the smallest parameter point that `lookup`'s `requires` admits with a non-constant
+table (`envL`, `ctxL`), lowers the program to `lkupC` with no default (`lkup_lowering_is_total`,
+`lkupC_is_the_lowering`), writes out the `assumes` and `ensures` kets tied to the parse by `rfl`,
+and measures the record band. It reduces the row to a bounded run hypothesis
+(`lookup_row_of_run_bounded`) and then to the single residual `lookupResidual`
+(`lookup_row_of_residual`), and checks that the point satisfies `lookup`'s own `requires`
+(`lkup_requires_holds_at_the_point`) and that the hypothesis is not self-contradictory
 (`lkup_inVec_separates`). `LookupD1Run` discharges the residual. The classical base `cb` is read off
 `lkProgC_pin` (`ctlW + 1`), not off the source line, which writes `0`.
 -/
@@ -17,9 +18,6 @@ open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.unusedSimpArgs false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 800000
 
 namespace FormalRV.Examples.Lookup.LookupD1
 
@@ -244,7 +242,8 @@ theorem lkup_requires_holds_at_the_point :
       (evalF_add_nat _ _ _ _ _ 2 2 hpb (evalF_mul_nat _ _ _ _ _ 1 2 hps hW)) hcw (by omega)
   · exact holds_lt _ _ _ _ _ 4 6 hcw hdim (by omega)
   · exact holds_le _ _ _ _ _ 6 6
-      (evalF_add_nat _ _ _ _ _ 4 2 hcw (valN_pow _ _ _ _ _ 2 1 (evalF_lit_any _ _ _ _) hd)) hdim (by omega)
+      (evalF_add_nat _ _ _ _ _ 4 2 hcw (valN_pow _ _ _ _ _ 2 1 (evalF_lit_any _ _ _ _) hd)) hdim
+      (by omega)
 
 /-- ✅ **the repaired conjunct (`da4f6f63`) is exactly what separates the record band.**
     At this point `ctlW + 2^d = 6 = dim`, the elaborated circuit's one record slot is wire `5`,
@@ -282,20 +281,20 @@ theorem inVecL_jy0_entry (g : ℕ → ℂ) : inVecL 0 g 0 0 = g 0 := by
   rw [inVecL_eq]
   unfold Ket.toVec
   simp [lkupPreKet, ctxAtL, ctxL, Ctx.withVar, Ket.denote, Writer.denote, Band.wires,
-    SExpr.evalF, Ctx.lookupVar, Ctx.lookupArr, Ctx.lookupAmp, toN, toI, writeBits, setAt,
-    f_to_vec, basis_vector, funbool_to_nat, two_pow_one,
+    SExpr.evalF, Ctx.lookupVar, Ctx.lookupAmp, toN, toI, writeBits, setAt,
+    f_to_vec, basis_vector, funbool_to_nat,
     List.range_succ, List.sum_cons, List.sum_nil, Matrix.add_apply, Matrix.smul_apply,
-    Matrix.zero_apply, Nat.testBit]
+    Nat.testBit]
 
 /-- …and at `y = 1` it is zero, because bit 0 of `y` puts wire `2` at `|1⟩`. -/
 theorem inVecL_jy1_entry (g : ℕ → ℂ) : inVecL 1 g 0 0 = 0 := by
   rw [inVecL_eq]
   unfold Ket.toVec
   simp [lkupPreKet, ctxAtL, ctxL, Ctx.withVar, Ket.denote, Writer.denote, Band.wires,
-    SExpr.evalF, Ctx.lookupVar, Ctx.lookupArr, Ctx.lookupAmp, toN, toI, writeBits, setAt,
-    f_to_vec, basis_vector, funbool_to_nat, two_pow_one,
+    SExpr.evalF, Ctx.lookupVar, Ctx.lookupAmp, toN, toI, writeBits, setAt,
+    f_to_vec, basis_vector, funbool_to_nat,
     List.range_succ, List.sum_cons, List.sum_nil, Matrix.add_apply, Matrix.smul_apply,
-    Matrix.zero_apply, Nat.testBit]
+    Nat.testBit]
 
 /-- **Two admitted binder values give two different inputs** — the exact converse of
     `lkSeg_inVec_collides_u0_u2`, so the reduction's hypothesis does not pin one channel output

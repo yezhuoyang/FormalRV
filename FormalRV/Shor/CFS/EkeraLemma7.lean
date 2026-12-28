@@ -24,7 +24,8 @@ open scoped BigOperators
 
 /-! ## §1. `claim-sum-unit-vectors` — constructive interference. -/
 
-/-- **Ekerå–Håstad `claim-sum-unit-vectors` (1702.00249 l.316–343).**  If `N` phase angles all satisfy
+/-- **Ekerå–Håstad `claim-sum-unit-vectors` (1702.00249 l.316–343).**  If `N` phase angles all
+    satisfy
     `|θ i| ≤ π/4`, then `|∑ exp(i θ_i)|² ≥ N²/2`.  Proof: the real part is `∑ cos θ_i ≥ N·(√2/2)`
     (since `cos` is `≥ √2/2 = cos(π/4)` on `[−π/4, π/4]`), and `normSq z ≥ (re z)²`. -/
 theorem sum_unit_vectors_sq_ge {ι : Type*} (s : Finset ι) (θ : ι → ℝ)
@@ -70,12 +71,14 @@ theorem sum_unit_vectors_sq_ge {ι : Type*} (s : Finset ι) (θ : ι → ℝ)
 
 /-! ## §2. The good-pair angle bound (1702.00249 l.646–651). -/
 
-/-- **The good-pair angle bound.**  For `0 ≤ b < 2^ℓ` and a balanced residue `c` with `|c| ≤ 2^{m-2}`,
-    the per-`b` phase angle `(2π/2^(ℓ+m))·(b − 2^{ℓ-1})·c` has absolute value `≤ π/4`.  (Because
-    `|b − 2^{ℓ-1}| ≤ 2^{ℓ-1}` and `2^{ℓ-1}·2^{m-2}·(2π)/2^(ℓ+m) = 2π/8 = π/4`.) -/
+/-- **The good-pair angle bound.**  For `0 ≤ b < 2^ℓ` and a balanced residue `c` with
+    `|c| ≤ 2^{m-2}`, the per-`b` phase angle `(2π/2^(ℓ+m))·(b − 2^{ℓ-1})·c` has absolute value
+    `≤ π/4`.  (Because `|b − 2^{ℓ-1}| ≤ 2^{ℓ-1}` and `2^{ℓ-1}·2^{m-2}·(2π)/2^(ℓ+m) = 2π/8 =
+    π/4`.) -/
 theorem good_pair_angle_le (ℓ m : ℕ) (hℓ : 1 ≤ ℓ) (hm : 2 ≤ m)
     (b : ℕ) (hb : b < 2 ^ ℓ) (c : ℤ) (hc : |c| ≤ 2 ^ (m - 2)) :
-    |(2 * Real.pi / (2 : ℝ) ^ (ℓ + m)) * ((b : ℝ) - (2 : ℝ) ^ (ℓ - 1)) * (c : ℝ)| ≤ Real.pi / 4 := by
+    |(2 * Real.pi / (2 : ℝ) ^ (ℓ + m)) * ((b : ℝ) - (2 : ℝ) ^ (ℓ - 1)) * (c : ℝ)| ≤
+    Real.pi / 4 := by
   have hpi : (0 : ℝ) ≤ Real.pi := Real.pi_pos.le
   have hBpos : (0 : ℝ) < (2 : ℝ) ^ (ℓ - 1) := by positivity
   have hCpos : (0 : ℝ) < (2 : ℝ) ^ (m - 2) := by positivity
@@ -101,8 +104,8 @@ theorem good_pair_angle_le (ℓ m : ℕ) (hℓ : 1 ≤ ℓ) (hm : 2 ≤ m)
 
 /-! ## §3. The `T_e` Cauchy–Schwarz bound (`claim-sum-Te-2`). -/
 
-/-- **`claim-sum-Te-2` (1702.00249 l.617–632).**  If `∑_{e∈E} T_e = 2^{2ℓ+m}` and `E` indexes at most
-    `2·2^{ℓ+m}` values of `e`, then `∑_{e∈E} T_e² ≥ 2^{3ℓ+m-1}` (Cauchy–Schwarz). -/
+/-- **`claim-sum-Te-2` (1702.00249 l.617–632).**  If `∑_{e∈E} T_e = 2^{2ℓ+m}` and `E` indexes at
+    most `2·2^{ℓ+m}` values of `e`, then `∑_{e∈E} T_e² ≥ 2^{3ℓ+m-1}` (Cauchy–Schwarz). -/
 theorem sum_Te_sq_ge {ιe : Type*} (ℓ m : ℕ) (hℓ : 1 ≤ ℓ) (E : Finset ιe) (T : ιe → ℝ)
     (hEcard : (E.card : ℝ) ≤ 2 * (2 : ℝ) ^ (ℓ + m))
     (hTtot : ∑ e ∈ E, T e = (2 : ℝ) ^ (2 * ℓ + m)) :
@@ -126,16 +129,16 @@ theorem sum_Te_sq_ge {ιe : Type*} (ℓ m : ℕ) (hℓ : 1 ≤ ℓ) (E : Finset 
 /-! ## §4. Lemma 7 assembled — the per-good-pair probability floor `≥ 2^{-(m+ℓ+2)}`. -/
 
 /-- **Ekerå–Håstad Lemma 7 (1702.00249 `lemma-probability-good-pair`), the faithful assembly. **
-    Let `E` index the third-register outcomes `e`, `Be e` the valid `b`-set for `e` (so `(Be e).card`
-    is the paper's `T_e`), and `θ e b` the paper's exact centered phase
+    Let `E` index the third-register outcomes `e`, `Be e` the valid `b`-set for `e` (so
+    `(Be e).card` is the paper's `T_e`), and `θ e b` the paper's exact centered phase
     `(2π/2^(ℓ+m))·(b − 2^{ℓ-1})·{dj+2^m k}`.  If — for a good pair — every phase angle is `≤ π/4`
-    (`hangle`, supplied by `good_pair_angle_le`), the number of `e`-values is `≤ 2·2^{ℓ+m}` (`hEcard`,
-    `claim-interval-e`) and the total pair count is `∑_e T_e = 2^{2ℓ+m}` (`hTtot`, `claim-sum-Te`),
-    then the measurement probability of `(j,k)` is `≥ 2^{-(m+ℓ+2)}`.
+    (`hangle`, supplied by `good_pair_angle_le`), the number of `e`-values is `≤ 2·2^{ℓ+m}`
+    (`hEcard`, `claim-interval-e`) and the total pair count is `∑_e T_e = 2^{2ℓ+m}` (`hTtot`,
+    `claim-sum-Te`), then the measurement probability of `(j,k)` is `≥ 2^{-(m+ℓ+2)}`.
 
     Proof = the paper's: constructive interference (`sum_unit_vectors_sq_ge`) per `e` gives
-    `|∑_b …|² ≥ T_e²/2`; Cauchy–Schwarz (`sum_Te_sq_ge`) gives `∑_e T_e² ≥ 2^{3ℓ+m-1}`; the prefactor
-    `1/2^{2(2ℓ+m)}` then yields `2^{-(m+ℓ+2)}`.
+    `|∑_b …|² ≥ T_e²/2`; Cauchy–Schwarz (`sum_Te_sq_ge`) gives `∑_e T_e² ≥ 2^{3ℓ+m-1}`; the
+    prefactor `1/2^{2(2ℓ+m)}` then yields `2^{-(m+ℓ+2)}`.
 
     `hEcard`/`hTtot` are the paper's two elementary `(a,b)`-counting claims (`claim-interval-e`,
     `claim-sum-Te`) — pure combinatorics about the index ranges, stated as hypotheses; the genuinely
@@ -253,7 +256,8 @@ theorem ehTtot (ℓ m d : ℕ) (hdlt : d < 2 ^ m) :
     `|c| ≤ 2^{m-2}`), the Ekerå–Håstad measurement probability is `≥ 2^{-(m+ℓ+2)}` — with the two
     counting claims `claim-interval-e` and `claim-sum-Te` now discharged (`ehE_card_le`, `ehTtot`).
     The only remaining (circuit-level) step is identifying this probability expression with the
-    physical Born probability (the paper's steps 1–4 QFT algebra, on `short_dlp_orbit_joint_eigen`). -/
+    physical Born probability (the paper's steps 1–4 QFT algebra, on
+    `short_dlp_orbit_joint_eigen`). -/
 theorem ekera_lemma7_unconditional (ℓ m d : ℕ) (hℓ : 1 ≤ ℓ) (hm : 2 ≤ m) (hdlt : d < 2 ^ m)
     (c : ℤ) (hc : |c| ≤ 2 ^ (m - 2)) :
     (2 : ℝ) ^ (-(ℓ + m + 2 : ℤ))

@@ -5,10 +5,10 @@ import FormalRV.Compile.Lowering.Calls.LoopSourceContext
 /-!
 # Scoped cursor transport between loop iterations
 
-This module transports the actual scoped cursor across reentry between retained loop iterations (`transfer`,
-`transfer_context`, `enter`, `enter_context`). Imported record families and ports are checked for binder
-independence (`ports`, `records`, `free`), while resource cursors may advance; no new record history or
-allocation witness is an input to this transport.
+This module transports the actual scoped cursor across reentry between retained loop iterations
+(`transfer`, `transfer_context`, `enter`, `enter_context`). Imported record families and ports are
+checked for binder independence (`ports`, `records`, `free`), while resource cursors may advance; no
+new record history or allocation witness is an input to this transport.
 -/
 
 namespace FormalRV.Compile.ScopedLoopBinderContext

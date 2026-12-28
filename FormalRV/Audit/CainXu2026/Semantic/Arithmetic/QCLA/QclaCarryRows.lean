@@ -4,15 +4,15 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.ChainQcla
 /-!
 # QCLA carry rows from their rounds rows: seam words and layout
 
-This module serves the proof of the parsed `qclaCarry` and `qclaCarryInv` rows by sequencing the parsed
-rounds rows (`qclaPRounds ⨾ qclaGRounds ⨾ qclaCRounds ⨾ qclaPRoundsInv`, and the inverse order). It proves
-the words at the seams (`bitWord_congr`, `cTreeWordN_top`, `cTreeWordN_bottom`) and defines the carry rows'
-layout `CarryLayout` with `CarryLayout.rounds` and `RGCtx.rounds`. The cell-step reading of the rounds
-rows, the propagate rounds' locality and the two carry rows themselves are not proved in this module.
+This module serves the proof of the parsed `qclaCarry` and `qclaCarryInv` rows by sequencing the
+parsed rounds rows (`qclaPRounds ⨾ qclaGRounds ⨾ qclaCRounds ⨾ qclaPRoundsInv`, and the inverse
+order). It proves the words at the seams (`bitWord_congr`, `cTreeWordN_top`, `cTreeWordN_bottom`)
+and defines the carry rows' layout `CarryLayout` with `CarryLayout.rounds` and `RGCtx.rounds`. The
+cell-step reading of the rounds rows, the propagate rounds' locality and the two carry rows
+themselves are not proved in this module.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1200000
 
 namespace FormalRV.Audit.CainXu2026.QclaCarryRows
 
@@ -52,7 +52,7 @@ theorem cTreeWordN_top (n lg p g : Nat) (hhi : n < 2 * 2 ^ lg) :
     have hle : lowPowN j lg = lowPowN j n := by
       apply le_antisymm
       · by_contra hlt
-        push_neg at hlt
+        push Not at hlt
         have hd' : 2 ^ (lowPowN j n + 1) ∣ j :=
           dvd_trans (Nat.pow_dvd_pow 2 (Nat.succ_le_of_lt hlt)) (two_pow_lowPowN_dvd j lg)
         have hvn' : lowPowN j n + 1 ≤ n := by
@@ -63,7 +63,7 @@ theorem cTreeWordN_top (n lg p g : Nat) (hhi : n < 2 * 2 ^ lg) :
         omega
       · exact lowPowN_ge j lg _ (by omega) hdv
     rw [hle]
-  · push_neg at hv
+  · push Not at hv
     have hd : 2 ^ lg ∣ j := dvd_trans (Nat.pow_dvd_pow 2 (by omega)) hdv
     obtain ⟨u, hu⟩ := hd
     have hu1 : u = 1 := by

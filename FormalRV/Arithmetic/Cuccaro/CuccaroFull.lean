@@ -406,7 +406,8 @@ theorem cuccaro_maj_chain_at_carry_a
       -- Apply ih with sub-chain at q_start + 2, sub-state = MAJ_0 output, sub-i = j.
       rw [ih (q_start + 2)
           (Gate.applyNat (cuccaro_MAJ q_start (q_start + 1) (q_start + 2)) f) j hj]
-      -- Goal: xor (cuccaro_carry (MAJ_0 output) (q_start + 2) j) (MAJ_0_output ((q_start+2) + 2*j + 2))
+      -- Goal: xor (cuccaro_carry (MAJ_0 output) (q_start + 2) j) (MAJ_0_output ((q_start+2) + 2*j +
+      -- 2))
       --       = xor (cuccaro_carry f q_start (j+1)) (f (q_start + 2*(j+1) + 2)).
       -- (q_start + 2) + 2*j + 2 = q_start + 2*(j+1) + 2.
       have hpos2 : (q_start + 2) + 2 * j + 2 = q_start + 2 * (j + 1) + 2 := by ring
@@ -784,8 +785,8 @@ theorem cuccaro_n_bit_adder_full_sum_bit
       have hpos2 : q_start + 2 + 2 * j + 2 = q_start + 2 * (j + 1) + 2 := by ring
       rw [hpos1, hpos2] at hih
       rw [hih]
-      -- IH gives the sum-bit formula in terms of cuccaro_carry (MAJ_0 f) (q_start+2) j and MAJ_0(f) at sub-positions.
-      -- Convert via shift lemma + MAJ_0 frame.
+      -- IH gives the sum-bit formula in terms of cuccaro_carry (MAJ_0 f) (q_start+2) j and MAJ_0(f)
+      -- at sub-positions. Convert via shift lemma + MAJ_0 frame.
       rw [cuccaro_carry_after_MAJ0_shift q_start f j]
       rw [cuccaro_MAJ_at_other q_start (q_start + 1) (q_start + 2)
           (q_start + 2 * (j + 1) + 1) (by omega) (by omega) (by omega)]

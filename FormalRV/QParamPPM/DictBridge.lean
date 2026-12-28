@@ -4,11 +4,11 @@ import FormalRV.PauliRotation.Compiler.GateBridge
 /-!
 # Bridge from the symbolic gate dictionary to the verified one
 
-This module proves that the symbolic gate recipes `gateRotsSym` instantiate to the ground recipes whose
-compiled rotations are verified by `gateRots_denote_applyNat`, so that `compileGates` inherits that
-proof. `bridge_I`, `bridge_X` and `bridge_CX` give the cases, with `mergeSort_pair` handling the order in
-which both sides sort a rotation's factors. `bridge_CX_needs_distinct` shows that the `CX` case needs
-distinct wires, and `bridge_CX_is_satisfiable` that this side condition can hold.
+This module proves that the symbolic gate recipes `gateRotsSym` instantiate to the ground recipes
+whose compiled rotations are verified by `gateRots_denote_applyNat`, so that `compileGates` inherits
+that proof. `bridge_I`, `bridge_X` and `bridge_CX` give the cases, with `mergeSort_pair` handling
+the order in which both sides sort a rotation's factors. `bridge_CX_needs_distinct` shows that the
+`CX` case needs distinct wires, and `bridge_CX_is_satisfiable` that this side condition can hold.
 
 The ground theorem (`PauliRotation/Correctness/Assembly.lean`) is
 

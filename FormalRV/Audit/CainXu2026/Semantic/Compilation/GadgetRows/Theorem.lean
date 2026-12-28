@@ -12,7 +12,6 @@ library).
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.CainXu2026.Compilation.GadgetRows
 
@@ -64,10 +63,13 @@ theorem cainxu2026_gadget_rows
   rw [compileGadgetsW_raw false .plainOpen] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
   have hlib : LibCompiledW false .plainOpen cxSourceGadgets L :=
-    libCompiledW_raw false .plainOpen cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
+    libCompiledW_raw false .plainOpen cxSourceGadgets L hL
+      (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
   rw [cx_defs] at hbud ⊢
-  have H := lib_row_located_with false .plainOpen (gadgetsOK_of_b source_gadgets_ok) hlib hLp cx_transport cx_facts
-    (libKP_of_libK (Admission.libK Q D ae hQD)) hd hD hA hR hM hpre hsrc hdata hc hwL hwT Tg hTg hfuel hbud
+  have H := lib_row_located_with false .plainOpen (gadgetsOK_of_b source_gadgets_ok) hlib hLp
+    cx_transport cx_facts
+    (libKP_of_libK (Admission.libK Q D ae hQD)) hd hD hA hR hM hpre hsrc hdata hc hwL hwT Tg hTg
+    hfuel hbud
   have hgiven : d.art.given = none := by
     rw [gadgetRow_given cx_transport cx_facts hd]; exact given_none_of cx_givenRows hd
   refine ⟨H.1, fun f F' sites r hfit hs hr rs hrs V xL xT N hN ↦ ?_⟩

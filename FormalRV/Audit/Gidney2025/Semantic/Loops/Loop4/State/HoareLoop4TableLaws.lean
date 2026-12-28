@@ -3,14 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Calls.HoareLoo
 /-!
 # Table laws read from the parsed fourth-step row
 
-This module reads the two table laws `ventLaw` and `comparisonLaw` from the actual parsed fourth-step row
-(`laws_split`, `vent_shape`, `comparison_shape`) and gives their numeric forms (`vent_numeric`,
-`comparison_numeric`). These lemmas discharge the channel's hypotheses; they do not assume table correctness.
+This module reads the two table laws `ventLaw` and `comparisonLaw` from the actual parsed
+fourth-step row (`laws_split`, `vent_shape`, `comparison_shape`) and gives their numeric forms
+(`vent_numeric`, `comparison_numeric`). These lemmas discharge the channel's hypotheses; they do not
+assume table correctness.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4TableLaws
 
@@ -70,7 +69,7 @@ theorem vent_numeric (F : Nat) (c : Ctx) (v : String → Nat)
     rw [step_requires_split, laws_split] at hr
     exact hr.1.2.1
   rw [vent_shape] at law
-  have h0 := law k (by simpa only [evalF_lit_any, toN_natCast] using! hk)
+  have h0 := law k (by simpa only [evalF_lit_any, toN_natCast] using hk)
   intro b hbit lo hlo hi hhi
   let ck := c.withVar "cube" (k : ℂ)
   let cb := ck.withVar "b" (b : ℂ)
@@ -79,13 +78,13 @@ theorem vent_numeric (F : Nat) (c : Ctx) (v : String → Nat)
   have vf : SExpr.evalF gDefs (F + 1) ck (.add (.var "f") (.lit 1)) =
       ((v "f" + 1 : Nat) : ℂ) := by
     simpa [ck, evalF_add_any, evalF_var_any, evalF_lit_any, Ctx.lookupVar, Ctx.withVar,
-      Nat.cast_add] using! congrArg (fun x : ℂ ↦ x + 1) (hv "f")
+      Nat.cast_add] using congrArg (fun x : ℂ ↦ x + 1) (hv "f")
   have h1 := h0 b (by
     change b < toN (SExpr.evalF gDefs (F + 1) ck _)
     rw [vf, toN_natCast]
     exact hbit)
   have wcb : cb.lookupVar "w4" = (v "w4" : ℂ) := by
-    simpa [cb, ck, Ctx.lookupVar, Ctx.withVar] using! hv "w4"
+    simpa [cb, ck, Ctx.lookupVar, Ctx.withVar] using hv "w4"
   have vhalf : SExpr.evalF gDefs (F + 1) cb halfExpr = (half v : ℂ) :=
     valN_fdiv _ _ _ _ _ _ _ (valN_var _ _ _ _ _ wcb) (evalF_lit_any _ _ _ _) (by decide)
   have h2 := h1 lo (by
@@ -93,7 +92,7 @@ theorem vent_numeric (F : Nat) (c : Ctx) (v : String → Nat)
     rw [valN_toN (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vhalf)]
     exact hlo)
   have wcl : cl.lookupVar "w4" = (v "w4" : ℂ) := by
-    simpa [cl, cb, ck, Ctx.lookupVar, Ctx.withVar] using! hv "w4"
+    simpa [cl, cb, ck, Ctx.lookupVar, Ctx.withVar] using hv "w4"
   have vrhalf : SExpr.evalF gDefs (F + 1) cl halfExpr = (half v : ℂ) :=
     valN_fdiv _ _ _ _ _ _ _ (valN_var _ _ _ _ _ wcl) (evalF_lit_any _ _ _ _) (by decide)
   have vrest : SExpr.evalF gDefs (F + 1) cl restExpr = (rest v : ℂ) :=
@@ -106,7 +105,7 @@ theorem vent_numeric (F : Nat) (c : Ctx) (v : String → Nat)
       (h2 : s ≠ "mL") (h3 : s ≠ "mH") :
       SExpr.evalF gDefs F cc (.var s) = (v s : ℂ) := by
     simpa [cc, cl, cb, ck, evalF_var_any, Ctx.lookupVar, Ctx.withVar,
-      Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3] using! hv s
+      Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3] using hv s
   have vk : SExpr.evalF gDefs F cc (.var "cube") = (k : ℂ) := by
     simp [cc, cl, cb, ck, evalF_var_any, Ctx.lookupVar, Ctx.withVar]
   have vb : SExpr.evalF gDefs F cc (.var "b") = (b : ℂ) := by
@@ -127,10 +126,12 @@ theorem vent_numeric (F : Nat) (c : Ctx) (v : String → Nat)
   have viB : SExpr.evalF gDefs F cc barIndex =
       (((v "tOff" + k * 2 ^ v "w4") * 4096 + b * 2 ^ half v + lo : Nat) : ℂ) :=
     evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-      (evalF_mul_nat _ _ _ _ _ _ _ vc (evalF_lit_any _ _ _ _)) (evalF_mul_nat _ _ _ _ _ _ _ vb vph)) vl
+      (evalF_mul_nat _ _ _ _ _ _ _ vc (evalF_lit_any _ _ _ _)) (evalF_mul_nat _ _ _ _ _ _ _ vb vph))
+      vl
   have viA : SExpr.evalF gDefs F cc anfIndex =
       ((v "tOff" + k * 2 ^ v "w4" + lo + 2 ^ half v * hi : Nat) : ℂ) :=
-    evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vc vl) (evalF_mul_nat _ _ _ _ _ _ _ vph vh)
+    evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vc vl)
+      (evalF_mul_nat _ _ _ _ _ _ _ vph vh)
   have vB := bit_value_gen gDefs SubmaskPP.g_bit_lookup_at F cc
     (.idx "Tbar" barIndex) (.var "mH")
     (tb ((v "tOff" + k * 2 ^ v "w4") * 4096 + b * 2 ^ half v + lo)) hi
@@ -168,7 +169,7 @@ theorem comparison_numeric (F : Nat) (c : Ctx) (v : String → Nat)
   let cc := c.withVar "addr" (addr : ℂ)
   have vv (f : Nat) (s : String) (hne : s ≠ "addr") :
       SExpr.evalF gDefs f cc (.var s) = (v s : ℂ) := by
-    simpa [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using! hv s
+    simpa [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using hv s
   have va (f : Nat) : SExpr.evalF gDefs f cc (.var "addr") = (addr : ℂ) := by
     simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   have vw (f : Nat) := evalF_add_nat gDefs f cc _ _ (v "f") 1 (vv f "f" (by decide))
@@ -185,7 +186,7 @@ theorem comparison_numeric (F : Nat) (c : Ctx) (v : String → Nat)
       fuel F v := by unfold fuel; omega
   rw [hf] at hl
   have hcv (s : String) (hne : s ≠ "addr") : cc.lookupVar s = (v s : ℂ) := by
-    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using! hv s
+    simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using hv s
   have hi := HoareContributionValues.lookup4_app_value
     (F + AnfFold.anfFuel (v "w4") (v "f" + 1) (2 ^ v "w4") + 3) cc (.var "w4") (.var "i")
     (.var "j") (.var "addr") (v "w4") (v "i") (v "j") addr T hT (v "P") (v "modN") (v "shT")

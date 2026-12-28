@@ -4,8 +4,8 @@ import FormalRV.Compile.Passes.Layout.LayoutDerive
 /-!
 # S6 and S7 as functions: the parts shared by every family table
 
-Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.4.  OCaml twins: `compiler/lib/qppm_to_qec/lower_resolve.ml`,
-`compiler/lib/qppm_to_qec/lower_alloc.ml`.
+Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.4.  OCaml twins:
+`compiler/lib/qppm_to_qec/lower_resolve.ml`, `compiler/lib/qppm_to_qec/lower_alloc.ml`.
 
 Resolution makes `derive`'s def-use choices on VQEC and returns VQECᴿ: the bracket of a symbolic
 branch and the names of its loops (`rv_g⟨n⟩`, `rv_e⟨n⟩`), a descending loop's counter
@@ -220,8 +220,8 @@ def finishRFor (v : String) (lo hi : IdxExpr) (b : VProg) (Δ : RState) (ex : Li
     ROut → ROut
   | none => none
   | some (rb, Δb, n₁) =>
-      if ex.all (fun e ↦ Resolve.exportOK rsums b v (Δ.tripX rsums b (Resolve.rfamTrip ex lo v)) Δb e) &&
-          decide ((ex.map (·.site.reg)).Nodup) then
+      if ex.all (fun e ↦ Resolve.exportOK rsums b v (Δ.tripX rsums b (Resolve.rfamTrip ex lo v))
+        Δb e) && decide ((ex.map (·.site.reg)).Nodup) then
         some (.forRange v lo hi ex (Δ.recs, Δ.ports) rb,
           Δ.afterLoopX rsums b Δb.next (ex.map (·.entry lo hi) ++
             Resolve.rlastIf (atLeastOnce lo hi) v (.sub hi (.lit 1))
@@ -286,7 +286,8 @@ def resolveCall (g : String) (args : List IdxExpr) (δ : IdxExpr) (F : List Fact
         match rselfRec C sg args δ F with
         | some ri => some (.call g args δ Δ.next true, Δ.afterSelfCall ri, n + 1)
         | none =>
-            if rrankOK C sg args δ then some (.call g args δ Δ.next false, Δ.afterCall sg args δ, n + 1)
+            if rrankOK C sg args δ then some
+              (.call g args δ Δ.next false, Δ.afterCall sg args δ, n + 1)
             else none
       else none
 
@@ -316,7 +317,8 @@ theorem rselfRankOK_sound {sg : RSum} {ri : RRec} {args : List IdxExpr} {δ : Id
 
 section alloc
 
-open FormalRV.Compile.Passes.Allocate (Interp CallInfo bandOf blockOf toTarget toFactor toSel liveFV ASum
+open FormalRV.Compile.Passes.Allocate
+  (Interp CallInfo bandOf blockOf toTarget toFactor toSel liveFV ASum
   AState exportBandOK Allocates)
 open FormalRV.Compile.PreparationExecution (arity)
 
@@ -333,7 +335,8 @@ def defaultBand : Band := ⟨.lit 0, .lit 0⟩
 
 /-- The interpretation of labels no table mentions. -/
 def baseInterp : Interp :=
-  ⟨fun _ ↦ defaultBand, fun _ ↦ .lit 0, fun _ ↦ ⟨.lit 0, .lit 0, fun _ ↦ defaultBand, fun _ ↦ .lit 0⟩⟩
+  ⟨fun _ ↦ defaultBand, fun _ ↦ .lit 0,
+    fun _ ↦ ⟨.lit 0, .lit 0, fun _ ↦ defaultBand, fun _ ↦ .lit 0⟩⟩
 
 variable (π : Protocol) (nchecks : Nat) (asums : String → Option ASum)
 

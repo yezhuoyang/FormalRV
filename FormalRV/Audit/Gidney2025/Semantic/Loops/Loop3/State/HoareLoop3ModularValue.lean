@@ -4,10 +4,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3StepValue
 # Step arithmetic under the outer table law
 
 This module interprets the existing step arithmetic under the outer table law. The author's table is
-modular-negative; the actual adder receives its two's complement. In particular a zero contribution is
-represented by zero. `subtract_addback` subtracts a bounded modular-negative table word and restores a
-negative result, and `positive_contribution` shows that each step adds its positive logical contribution
-modulo `p`, including the zero table entry.
+modular-negative; the actual adder receives its two's complement. In particular a zero contribution
+is represented by zero. `subtract_addback` subtracts a bounded modular-negative table word and
+restores a negative result, and `positive_contribution` shows that each step adds its positive
+logical contribution modulo `p`, including the zero table entry.
 -/
 
 set_option autoImplicit false

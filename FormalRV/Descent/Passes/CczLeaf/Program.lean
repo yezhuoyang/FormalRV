@@ -4,8 +4,8 @@ import FormalRV.Descent.Passes.Ground.GroundProgram
 /-!
 # A whole artifact under the window rule
 
-The library compiled with or without `S-CCZ` and `S-CCX` (`compileGadgetsW`, `libCompiledW_raw`), and the
-endpoints (`ground_endpoint_calls_with`, `ground_endpoint_synth_with`).
+The library compiled with or without `S-CCZ` and `S-CCX` (`compileGadgetsW`, `libCompiledW_raw`),
+and the endpoints (`ground_endpoint_calls_with`, `ground_endpoint_synth_with`).
 -/
 
 set_option autoImplicit false
@@ -132,8 +132,8 @@ admitted to call depth `n`, with the synthesised runs `admS` admits sound (`hsyn
 the program's preparations and records fit the layout, the printed body over the printed library
 denotes, under any call-free synthesis policy, a channel that lowers the source body's channel up
 to junk on fresh resources, within the synthesis budget of the instantiated artifact. -/
-theorem ground_endpoint_calls_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv) (policy : Synthesis.Policy)
-    (eps : Synthesis.Request → ℝ) (genvC : PPMGadgetEnv) (ae : ArrEnv)
+theorem ground_endpoint_calls_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv)
+    (policy : Synthesis.Policy) (eps : Synthesis.Request → ℝ) (genvC : PPMGadgetEnv) (ae : ArrEnv)
     (dim D Bmax Rmax ab mb ma : Nat) (env : VarEnv) (c : Circ) (T : QParamPPMAST)
     (admS : Circ → VarEnv → Nat → Prop)
     (hrun : RunSound gs genvC ae dim D Bmax Rmax policy eps ccz tof
@@ -145,9 +145,10 @@ theorem ground_endpoint_calls_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv)
     (hadm : ∀ R, dict c = some R → AdmitL (AdmitCall gs admS D ae n) admS D ae env 0 R) :
     Endpoint gs policy eps genvC ae dim D Bmax Rmax ab mb ma env c T :=
   endpoint_of_sound gs policy eps genvC ae dim D Bmax Rmax ab mb ma env c T hpol
-    (compile_sound_at_with gs genvC ae dim D Bmax Rmax policy eps (AdmitCall gs admS D ae n) ccz tof admS
-      (callSound_with gs genvC ae dim D Bmax Rmax policy eps ccz tof admS hrun hgs hlibC n) hrun c T hT
-      hshift (rootCfg ab mb ma) env rootCursor 0 [] (rootCursor_closed ae)
+    (compile_sound_at_with gs genvC ae dim D Bmax Rmax policy eps (AdmitCall gs admS D ae n) ccz
+    tof admS
+      (callSound_with gs genvC ae dim D Bmax Rmax policy eps ccz tof admS hrun hgs hlibC n)
+      hrun c T hT hshift (rootCfg ab mb ma) env rootCursor 0 [] (rootCursor_closed ae)
       (rootCfg_layout ae hD hA hR hM) (fun R hR ↦ hadm R hR))
 
 /-- **The pass chain's endpoint, with synthesis.**  As `ground_endpoint_calls`, with the
@@ -155,8 +156,8 @@ synthesised runs admitted by `SynthOK` and the policy certified (`SynthCert`): t
 channel is within `Σ eps` of its synthesis requests — the `Σ synthEps` of the cost model — of the
 source's, in the observable (trace-distance) sense, up to junk on fresh resources.  Every Toffoli
 form but `.andOpen`, whose endpoint is `ground_endpoint_synth_and`. -/
-theorem ground_endpoint_synth_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv) (policy : Synthesis.Policy)
-    (eps : Synthesis.Request → ℝ) (genvC : PPMGadgetEnv) (ae : ArrEnv)
+theorem ground_endpoint_synth_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv)
+    (policy : Synthesis.Policy) (eps : Synthesis.Request → ℝ) (genvC : PPMGadgetEnv) (ae : ArrEnv)
     (dim D Bmax Rmax ab mb ma : Nat) (env : VarEnv) (c : Circ) (T : QParamPPMAST)
     (hcert : SynthCert genvC ae dim D Bmax Rmax policy eps)
     (hgs : GadgetsOK gs) (hlibC : LibCompiledW ccz tof gs genvC)

@@ -11,13 +11,12 @@ import FormalRV.Audit.CainXu2026.Semantic.Compilation.GadgetRows.F10
 /-!
 # CainXu2026 library kernel facts
 
-This module assembles the kernel facts proved in `F2` to `F10` into `cx_facts`, the `LibFactsBy` bundle that
-the library row theorem takes for the CainXu2026 library, and checks each assembled fact with
-`#verify_clean`.
+This module assembles the kernel facts proved in `F2` to `F10` into `cx_facts`, the `LibFactsBy`
+bundle that the library row theorem takes for the CainXu2026 library, and checks each assembled fact
+with `#verify_clean`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.CainXu2026.Compilation.GadgetRows
 
@@ -33,8 +32,8 @@ open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
 open FormalRV.Audit.CainXu2026.Compilation
 
 /-- **The CainXu2026 library's facts.** -/
-theorem cx_facts : LibFactsBy (compileKW false .plainOpen) cxSourceGadgets cxArtifact.gadgets xCX_srcDefs cxCnt countS countA
-    quietGadgets cxRows :=
+theorem cx_facts : LibFactsBy (compileKW false .plainOpen) cxSourceGadgets cxArtifact.gadgets
+    xCX_srcDefs cxCnt countS countA quietGadgets cxRows :=
   ⟨f_tableL, f_tableT, f_quiet, f_fresh, f_cnt, f_body, f_checks, f_params, f_counts, f_zero⟩
 
 #verify_clean cx_transport

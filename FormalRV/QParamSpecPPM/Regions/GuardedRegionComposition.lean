@@ -4,12 +4,12 @@ import FormalRV.QParamSpecPPM.Regions.ConditionalApproximation
 /-!
 # Fresh-resource regions with retained classical guards
 
-This module composes fresh-resource regions with retained classical guards. It defines `ClassicalOn`,
-`ReadsOnly`, `GuardCommutes` and the guarded `Capsule`; coherent capsules embed unchanged (`of_plain`). A
-guard may be read repeatedly, and `Capsule.seq` rejects writes to a guard on which the prefix resource map
-depends; `Capsule.cif` handles conditionals. Frames preserve the complete retained marginal, with
-correlations, on states classical at the listed guards. No all-input frame claim is made for those
-guards.
+This module composes fresh-resource regions with retained classical guards. It defines
+`ClassicalOn`, `ReadsOnly`, `GuardCommutes` and the guarded `Capsule`; coherent capsules embed
+unchanged (`of_plain`). A guard may be read repeatedly, and `Capsule.seq` rejects writes to a guard
+on which the prefix resource map depends; `Capsule.cif` handles conditionals. Frames preserve the
+complete retained marginal, with correlations, on states classical at the listed guards. No
+all-input frame claim is made for those guards.
 -/
 
 set_option autoImplicit false
@@ -164,7 +164,7 @@ theorem Capsule.seq
     exact h1.frame data hd ρ (narrow1 ρ hρ)
       (fun r hr ↦ hc r (List.mem_append_left G2 hr))
   · intro ρ hρ
-    exact (h2.target_bound _ (deliver ρ hρ)).trans (by simpa only [mul_assoc] using!
+    exact (h2.target_bound _ (deliver ρ hρ)).trans (by simpa only [mul_assoc] using
       (mul_le_mul_of_nonneg_left (h1.target_bound ρ (narrow1 ρ hρ)) h2.target_amp_nonneg))
   · intro σ τ
     have he (ρ : DensityMat dim) :
@@ -172,10 +172,10 @@ theorem Capsule.seq
       simp only [Function.comp_apply, c_eval_useq]
       rw [comm]
     rw [he σ, he τ]
-    exact (h2.ideal_lipschitz _ _).trans (by simpa only [mul_assoc] using!
+    exact (h2.ideal_lipschitz _ _).trans (by simpa only [mul_assoc] using
       (mul_le_mul_of_nonneg_left (h1.ideal_lipschitz σ τ) h2.ideal_amp_nonneg))
   · intro σ τ
-    exact (h2.junk_lipschitz _ _).trans (by simpa only [Function.comp_apply, mul_assoc] using!
+    exact (h2.junk_lipschitz _ _).trans (by simpa only [Function.comp_apply, mul_assoc] using
       (mul_le_mul_of_nonneg_left (h1.junk_lipschitz σ τ) h2.junk_amp_nonneg))
 
 /-- A runtime conditional retains its control and wraps the actual branch-dependent junk.
@@ -222,7 +222,7 @@ theorem Capsule.cif (h : Capsule dim D M a b G P1 S1 J1 e1 K1 L1 B1)
       (projected_clean hv true hV)
     have hf := projected_clean hv false hV
     intro w hw
-    simpa only [c_eval, BaseUCom.proj_conjTranspose] using! suppAt_add (ht w hw) (hf w hw)
+    simpa only [c_eval, BaseUCom.proj_conjTranspose] using suppAt_add (ht w hw) (hf w hw)
   · intro data hd ρ hρ hc
     change forgetRest dim (restWires dim data)
       (J1 (BaseUCom.proj r dim true * ρ * BaseUCom.proj r dim true) +
@@ -231,9 +231,9 @@ theorem Capsule.cif (h : Capsule dim D M a b G P1 S1 J1 e1 K1 L1 B1)
       (fun q hq ↦ projected_classical ((h.guards_lt q hq).trans h.dimension) true
         (hc q (List.mem_cons_of_mem r hq))), ← forgetRest_add]
     exact congrArg (forgetRest dim (restWires dim data))
-      (by simpa only [ClassicalAt, dephaseOn, BaseUCom.proj_conjTranspose] using! hc r (by simp))
+      (by simpa only [ClassicalAt, dephaseOn, BaseUCom.proj_conjTranspose] using hc r (by simp))
   · intro σ τ
-    exact (lip _ _).trans (by simpa only [mul_assoc] using!
+    exact (lip _ _).trans (by simpa only [mul_assoc] using
       (mul_le_mul_of_nonneg_left (ExactChannelBounds.channel_lipschitz _ σ τ) hB))
 
 #verify_clean of_plain

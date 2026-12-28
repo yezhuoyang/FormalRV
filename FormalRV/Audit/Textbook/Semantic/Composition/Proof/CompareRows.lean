@@ -73,8 +73,8 @@ theorem condSub_correct (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
     condSub_binders condSub_assumes condSub_ensures hnc hbc
     (fun _ _ => valN_sub _ _ _ _ _ (2^bits) N
       (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _)
-        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)))
-      (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hNc)) hNb)
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)))
+      (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc)) hNb)
     hfc (by have := Nat.two_pow_pos bits; omega) hFLout hdim hfd
 
 theorem condSub_meets_its_spec (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
@@ -146,7 +146,7 @@ theorem prepareConstRead_involutive (bits B C : Nat) (f : BasisFn) :
     rw [cuccaro_prepareConstRead_at_read bits B C j hj,
         cuccaro_prepareConstRead_at_read bits B C j hj]
     cases f (B + 2*j + 2) <;> cases Nat.testBit C j <;> simp
-  · push_neg at hq
+  · push Not at hq
     rw [cuccaro_prepareConstRead_at_other bits B C q hq,
         cuccaro_prepareConstRead_at_other bits B C q hq]
 
@@ -191,8 +191,10 @@ theorem sh_cmpGE_value (F : Nat) (c : Ctx) (X Y : SExpr) (x y : Nat)
   set c' : Ctx := { c with vars := [("x", (x:ℂ)), ("y", (y:ℂ))] ++ c.vars } with hc'
   refine valN_iteCmp_le shDefs F c' _ _ _ _ y x (cmpGEN x y)
     (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) ?_ ?_
-  · intro h; rw [show cmpGEN x y = 1 by unfold cmpGEN; rw [ite_eq_left h]]; exact evalF_lit_any _ _ _ _
-  · intro h; rw [show cmpGEN x y = 0 by unfold cmpGEN; rw [ite_eq_right h]]; exact evalF_lit_any _ _ _ _
+  · intro h; rw [show cmpGEN x y = 1 by unfold cmpGEN; rw [ite_eq_left h]]
+    exact evalF_lit_any _ _ _ _
+  · intro h; rw [show cmpGEN x y = 0 by unfold cmpGEN; rw [ite_eq_right h]]
+    exact evalF_lit_any _ _ _ _
 
 theorem testBit_cmpGEN (x y : Nat) : Nat.testBit (cmpGEN x y) 0 = decide (y ≤ x) := by
   unfold cmpGEN
@@ -287,7 +289,6 @@ theorem compareConst_ensures : shCompareConstReq.ensures
 
 /-! ## The row -/
 
-set_option maxHeartbeats 4000000 in
 theorem compareConst_correct (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
     (hNc : c.lookupVar "N" = (N : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
@@ -324,13 +325,13 @@ theorem compareConst_correct (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
   intro ju hju jf hjf
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ) with hccx
   have hb : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "base") = (B : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
   have hn : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "bits") = (bits : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have hNe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "N") = (N : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hNc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
   have hFLe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "flag") = (FL : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hfc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hfc)
   have hu : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
   have hfv : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "f") = ((jf : Nat) : ℂ) :=
@@ -469,7 +470,8 @@ The row needs no case split on the control.  The naive reading is "if `d = 1` co
 the controlled prepare is the uncontrolled `cuccaro_prepareConstRead` at a control-dependent
 constant:
 
-    pmF B C ctrl bits g = Gate.applyNat (cuccaro_prepareConstRead bits B (if g ctrl then C else 0)) g
+    pmF B C ctrl bits g = Gate.applyNat (cuccaro_prepareConstRead bits B (if g ctrl then C else 0))
+    g
 
 and `(if d then 2^bits - cst else 0) = 2^bits - tcNeff`, where `tcNeff = if d then cst else 2^bits`.
 So the same theorem (`cuccaro_compareConstForward_top_carry`) applies to both branches, and the
@@ -499,7 +501,7 @@ theorem pmF_eq_prep (B C CT bits : Nat) (g : BasisFn)
     · simp only [Bool.not_eq_true] at hg
       rw [hg, ite_eq_right (by simp)]
       simp
-  · push_neg at hq
+  · push Not at hq
     rw [pmF_off B C CT bits g q (fun i hi => hq i hi),
         cuccaro_prepareConstRead_at_other bits B _ q (fun i hi => (hq i hi).symm ∘ Eq.symm)]
 
@@ -600,7 +602,6 @@ theorem ctrlCompare_lower_G (dim bits B C CT FL F : Nat) (env venv : List (Strin
 
 /-! ## The row -/
 
-set_option maxHeartbeats 4000000 in
 theorem ctrlCompare_correct (F : Nat) (c : Ctx) (dim bits B C CT FL : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
     (hCc : c.lookupVar "cst" = (C : ℂ)) (hctc : c.lookupVar "ctrl" = (CT : ℂ))
@@ -645,15 +646,15 @@ theorem ctrlCompare_correct (F : Nat) (c : Ctx) (dim bits B C CT FL : Nat)
   set cc := ((c.withVar "u" ((ju : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ)).withVar "d"
     ((jd : Nat) : ℂ) with hccx
   have hb : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "base") = (B : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
   have hn : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "bits") = (bits : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have hCe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "cst") = (C : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hCc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hCc)
   have hCTe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "ctrl") = (CT : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hctc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hctc)
   have hFLe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "flag") = (FL : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hfc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hfc)
   have hu : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
   have hfv : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "f") = ((jf : Nat) : ℂ) :=
@@ -666,7 +667,7 @@ theorem ctrlCompare_correct (F : Nat) (c : Ctx) (dim bits B C CT FL : Nat)
     exact hju
   have hjd2 : jd < 2 := by
     simpa [valN_toN (evalF_lit_any shDefs (F+1)
-      ((c.withVar "u" ((ju : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ)) 2)] using! hjd
+      ((c.withVar "u" ((ju : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ)) 2)] using hjd
   -- the assumes state: `condAdd`'s, with the control written on top
   have hs0 : basisOf shDefs (F+1) cc tcAssumesW (fun _ => false)
       = update (update (cuccaro_input_F B false 0 ju) FL (Nat.testBit jf 0)) CT

@@ -55,8 +55,8 @@ theorem sumOver_two_k_closed (n : Nat) : sumOver 0 n (fun k => 2 * k) = n * n - 
   omega
 
 /-- The `forRange` arm of `progMerges`, as a rewrite that unfolds exactly one level. -/
-theorem progMerges_forRange_exact (env : String → Nat) (v : String) (lo hi : IdxExpr) (b : QECProg) :
-    Resource.progMerges env (.forRange v lo hi b)
+theorem progMerges_forRange_exact (env : String → Nat) (v : String) (lo hi : IdxExpr)
+    (b : QECProg) : Resource.progMerges env (.forRange v lo hi b)
       = sumOver (lo.eval env) (hi.eval env - lo.eval env)
           (fun i => Resource.progMerges (Symbolic.Env.update env v i) b) := rfl
 
@@ -93,7 +93,8 @@ uniformity shortcut, because the rotation weight varies with `k`. -/
 theorem row_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) (i : Nat)
     (hi : env "i" = i) :
     progMerges env
-        (Compile.compileK L d (.forRange "k" (.lit 0) (.var "i") (rotationAt (.var "i") (.var "k"))))
+        (Compile.compileK L d (.forRange "k" (.lit 0) (.var "i")
+        (rotationAt (.var "i") (.var "k"))))
       = i * i - i := by
   rw [show Compile.compileK L d
         (.forRange "k" (.lit 0) (.var "i") (rotationAt (.var "i") (.var "k")))
@@ -105,7 +106,8 @@ theorem row_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) (
       (Compile.compileK L d (rotationAt (.var "i") (.var "k"))))
       = fun n => 2 * n := by
     funext n
-    exact rotation_grounded L d (Symbolic.Env.update env "k" n) (.var "i") n (by simp [Symbolic.Env.update])
+    exact rotation_grounded L d (Symbolic.Env.update env "k" n) (.var "i") n
+      (by simp [Symbolic.Env.update])
   rw [hf, sumOver_two_k_closed]
 
 /-! ## §4. The whole program. -/
@@ -130,7 +132,8 @@ theorem modexp_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat
     simp [nexpr_eval, hAe]
   rw [modExpI, Compile.compileK,
       Resource.progMerges_forRange_uniform env "j" (.lit 0) Rreg _ (A * (T * 8))
-        (fun n => hMul _ (by simp [Symbolic.Env.update, hT]) (by simp [Symbolic.Env.update, hA]) (.var "j"))]
+        (fun n => hMul _ (by simp [Symbolic.Env.update, hT]) (by simp [Symbolic.Env.update, hA])
+        (.var "j"))]
   simp [Rreg, nexpr_eval, hR]
 
 /-- **The IQFT ladder emits `Σ_{i<R} (i² − i)` seams**, from the compiled circuit — the

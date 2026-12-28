@@ -6,11 +6,11 @@ import FormalRV.QParamPPM.Quarter.GenericQuarterPhysical
 /-!
 # Quarter capsule execution with external records
 
-This module follows the quarter capsule's actual measurement and correction order with external records: `run`
-executes it and `branch` gives each outcome pair, with both outcomes and the negative sign retained before the
-quantum algebra applies. `expansion` and `records` give the four branches and their record writes,
-`positive_quantum`, `positive_channel` and `channel` give the quantum channel under the Pauli relations, and
-`branch_sum` distributes a branch over a sum of inputs.
+This module follows the quarter capsule's actual measurement and correction order with external
+records: `run` executes it and `branch` gives each outcome pair, with both outcomes and the negative
+sign retained before the quantum algebra applies. `expansion` and `records` give the four branches
+and their record writes, `positive_quantum`, `positive_channel` and `channel` give the quantum
+channel under the Pauli relations, and `branch_sum` distributes a branch over a sum of inputs.
 -/
 
 namespace FormalRV.Compile.ExternalQuarterExecution
@@ -82,7 +82,7 @@ theorem positive_channel {width : Nat} (A B C W : Density (Fin (2 ^ width)))
       (1 / 2 : ℂ) • conjBy (rotOf (Real.pi / 4) C)
         (conjBy (projHalf B b) (conjBy W ρ)) := by
   rw [positive_quantum A B C hAh hBh]
-  simpa only [GenericQuarterChannel.chosen, GenericTChannel.projHalf_eq_halfProj] using!
+  simpa only [GenericQuarterChannel.chosen, GenericTChannel.projHalf_eq_halfProj] using
     GenericQuarterChannel.quarter_branch_channel A B C W hAA hCC hAB hCA hY a b ρ
 
 theorem channel {width : Nat} (negative : Bool) (A B C W : Density (Fin (2 ^ width)))

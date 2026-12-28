@@ -4,16 +4,14 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 /-!
 # Phase-table definitions shared by the source and QPPM environments
 
-The canonical QPPM file adds resource definitions to the GE source environment; only agreement on the
-closed phase-table definition set is needed to reuse the source evaluator proof. This module names that
-set (`phaseDefinitions`, closed by `phaseDefinitions_closed`), proves that equal contracts give equal
-words (`word_eq_of_contract_equality`), and evaluates the phase offset and guard (`phaseOffset`,
-`phaseGuard`, `phaseGuard_values`). It defines no other evaluator.
+The canonical QPPM file adds resource definitions to the GE source environment; only agreement on
+the closed phase-table definition set is needed to reuse the source evaluator proof. This module
+names that set (`phaseDefinitions`, closed by `phaseDefinitions_closed`), proves that equal
+contracts give equal words (`word_eq_of_contract_equality`), and evaluates the phase offset and
+guard (`phaseOffset`, `phaseGuard`, `phaseGuard_values`). It defines no other evaluator.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoarePhaseTableContract
 
@@ -57,7 +55,7 @@ theorem word_eq_of_contract_equality (de : DefEnv)
     Tbar entry = phaseWordN (w / 2) (w - w / 2) (fun a => bitN (T (tOff + a)) i) lo := by
   have heval := evalF_defEnv_congr geDefs de phaseDefinitions hag phaseDefinitions_closed
   have hidx : CallsWithin phaseDefinitions (.idx "Tbar" OE) := by
-    simpa only [CallsWithin, SExpr.appsOf] using! hOE
+    simpa only [CallsWithin, SExpr.appsOf] using hOE
   have happ : CallsWithin phaseDefinitions (.app "gePhaseWord" [WE, TE, IE, LE]) := by
     intro x hx
     simp only [SExpr.appsOf, List.map_cons, List.map_nil, List.flatten_cons,
@@ -129,7 +127,7 @@ theorem phaseGuard_values (de : DefEnv)
   have hg := hguard i hi'
   let ci := c.withVar "i" (i : ℂ)
   have hwi : ci.lookupVar "w" = (w : ℂ) := by
-    simpa [ci, Ctx.withVar, Ctx.lookupVar] using! hw
+    simpa [ci, Ctx.withVar, Ctx.lookupVar] using hw
   have hlo' : lo < toN (SExpr.evalF de (F + 4) ci
       (.pow (.lit 2) (.app "halfLo" [.var "w"]))) := by
     rw [valN_toN (hpow ci hwi)]
@@ -137,11 +135,11 @@ theorem phaseGuard_values (de : DefEnv)
   have hentry := hg lo hlo'
   let cil := ci.withVar "lo" (lo : ℂ)
   have hwil : cil.lookupVar "w" = (w : ℂ) := by
-    simpa [cil, ci, Ctx.withVar, Ctx.lookupVar] using! hw
+    simpa [cil, ci, Ctx.withVar, Ctx.lookupVar] using hw
   have hWil : cil.lookupVar "W" = (W : ℂ) := by
-    simpa [cil, ci, Ctx.withVar, Ctx.lookupVar] using! hW
+    simpa [cil, ci, Ctx.withVar, Ctx.lookupVar] using hW
   have htil : cil.lookupVar "tOff" = (tOff : ℂ) := by
-    simpa [cil, ci, Ctx.withVar, Ctx.lookupVar] using! ht
+    simpa [cil, ci, Ctx.withVar, Ctx.lookupVar] using ht
   have hiil : cil.lookupVar "i" = (i : ℂ) := by simp [cil, ci, Ctx.withVar, Ctx.lookupVar]
   have hlil : cil.lookupVar "lo" = (lo : ℂ) := by simp [cil, Ctx.withVar, Ctx.lookupVar]
   apply word_eq_of_contract_equality de hag F cil phaseOffset (.var "w") (.var "tOff")

@@ -4,11 +4,12 @@ import FormalRV.QParamSpecSys.Execution.Lifetimes
 # Local admission and foreign frames for the lifetime transition
 
 This module gives local admission and foreign-frame rules for the lifetime transition: `opened` and
-`touched` name an operation's keys, `validStep_of_local_agreement` and `step_of_local_agreement` admit a
-step from local agreement, and `advance_preserves_disjoint_live` and `step_preserves_disjoint_live` frame
-foreign leases. The global clock is supplied separately, since independence cannot justify time going
-backwards. Foreign leases keep both their keys and `busyUntil` values in their original list order.
-Neither rule equates peaks or clocks, commutes operations, or introduces another interpreter.
+`touched` name an operation's keys, `validStep_of_local_agreement` and `step_of_local_agreement`
+admit a step from local agreement, and `advance_preserves_disjoint_live` and
+`step_preserves_disjoint_live` frame foreign leases. The global clock is supplied separately, since
+independence cannot justify time going backwards. Foreign leases keep both their keys and
+`busyUntil` values in their original list order. Neither rule equates peaks or clocks, commutes
+operations, or introduces another interpreter.
 -/
 
 namespace FormalRV.QParamSpecSys.LifetimeFrame
@@ -72,7 +73,7 @@ private theorem filter_opened (keys footprint : List Key) (finish : Nat)
   | cons key rest ih =>
       have absent := disjoint key (by simp)
       have tail := ih (fun other member => disjoint other (by simp [member]))
-      simpa [absent] using! tail
+      simpa [absent] using tail
 
 private theorem filter_updated (leases : List Lease) (frees uses footprint : List Key)
     (finish : Nat) (freeDisjoint : ∀ key ∈ frees, key ∉ footprint)
@@ -87,9 +88,9 @@ private theorem filter_updated (leases : List Lease) (frees uses footprint : Lis
       by_cases foreign : lease.key ∈ footprint
       · have notFree : lease.key ∉ frees := fun member => freeDisjoint _ member foreign
         have notUsed : lease.key ∉ uses := fun member => useDisjoint _ member foreign
-        simpa [foreign, notFree, notUsed] using! ih
+        simpa [foreign, notFree, notUsed] using ih
       · by_cases freed : lease.key ∈ frees <;>
-          by_cases used : lease.key ∈ uses <;> simpa [foreign, freed, used] using! ih
+          by_cases used : lease.key ∈ uses <;> simpa [foreign, freed, used] using ih
 
 /-- Foreign full leases are unchanged; the actual global peak and clock are left unrestricted. -/
 theorem advance_preserves_disjoint_live (timing : SysParams) (env : String → Nat)

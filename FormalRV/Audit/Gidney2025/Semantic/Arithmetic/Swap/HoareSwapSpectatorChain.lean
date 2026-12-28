@@ -4,16 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 /-!
 # Three-cascade swap proof on arbitrary spectator families
 
-This module runs the three-cascade Hoare proof of the swap on arbitrary spectator families. It defines
-the cascade bit actions `forwardAct` and `reverseAct`, their composite `action`, and the writer `output`,
-which exchanges the operands and retains the incoming spectator background; `action_output` identifies
-the two. `from_rows` proves the swap from the source rows, every call receiving the full coherent state
-ensured by its predecessor's source row.
+This module runs the three-cascade Hoare proof of the swap on arbitrary spectator families. It
+defines the cascade bit actions `forwardAct` and `reverseAct`, their composite `action`, and the
+writer `output`, which exchanges the operands and retains the incoming spectator background;
+`action_output` identifies the two. `from_rows` proves the swap from the source rows, every call
+receiving the full coherent state ensured by its predecessor's source row.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.HoareSwapSpectatorChain
 

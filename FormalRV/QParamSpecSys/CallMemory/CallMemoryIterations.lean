@@ -3,11 +3,11 @@ import FormalRV.QParamSpecSys.CallMemory.CallMemory
 /-!
 # Composition of variable-length opaque-memory traces
 
-This module composes variable-length opaque-memory traces using the canonical global call numbering and
-the stable event order (`indexed`, `actions`, `offset`, `chunk`, `before`). An iteration supplies its own
-transition proof, and the parent never re-executes that iteration (`chunks_ordered`, `canonical_events`,
-`run_chunks`, `run_iterations`, `certificate`). Empty loops and equal-time return and entry boundaries
-are included.
+This module composes variable-length opaque-memory traces using the canonical global call numbering
+and the stable event order (`indexed`, `actions`, `offset`, `chunk`, `before`). An iteration
+supplies its own transition proof, and the parent never re-executes that iteration
+(`chunks_ordered`, `canonical_events`, `run_chunks`, `run_iterations`, `certificate`). Empty loops
+and equal-time return and entry boundaries are included.
 -/
 namespace FormalRV.QParamSpecSys.CallMemoryIterations
 open FormalRV.System.SysProg CallMemory
@@ -33,7 +33,7 @@ theorem indexed_iterations (body : Nat → List Action) (n : Nat) :
   | succ n ih =>
       simp only [actions, List.range_succ, List.flatMap_append, List.flatMap_cons,
         List.flatMap_nil, List.append_nil, indexed_append, Nat.zero_add]
-      simpa only [actions, chunk, offset] using! congrArg (· ++ chunk body n) ih
+      simpa only [actions, chunk, offset] using congrArg (· ++ chunk body n) ih
 
 def before (env : String → Nat) (a b : Event) : Prop :=
   a.time env < b.time env ∨ a.time env = b.time env ∧ a.rank ≤ b.rank

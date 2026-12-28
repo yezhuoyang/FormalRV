@@ -12,7 +12,8 @@ This module proves the parts of `relocAdder`, `relocMajChain`, `relocUmaChainRev
 transports the interleaved Cuccaro adder to separated bands (`relocate_cuccaro_trip`,
 `relabel_majChain_eq_headGate`), defines the `Gate` families the cells denote (`relocMajGt`,
 `relocUmaGt`) with the action bridge `relocAdder_applyNat`, and gives the encoding facts a row reads
-(`encReloc_decodes`). The lowerings are stated over an arbitrary gadget table (`relocAdder_lower_gen`).
+(`encReloc_decodes`). The lowerings are stated over an arbitrary gadget table
+(`relocAdder_lower_gen`).
 -/
 
 set_option autoImplicit false
@@ -83,7 +84,7 @@ theorem relocate_cuccaro_trip (accBase addBase n k : Nat)
   refine ⟨?_, ?_, ?_⟩
   · by_cases h0 : k = 0
     · subst h0
-      simp only [Nat.mul_zero, Nat.add_zero, ite_eq_left rfl]
+      simp only [Nat.mul_zero, Nat.add_zero]
       unfold FormalRV.Arithmetic.relocate
       split_ifs <;> omega
     · rw [ite_eq_right h0]
@@ -152,7 +153,8 @@ The MAJ chain is right-nested with the cell first — `headGate`'s shape.  The U
 left-nested with the cell last and the indices descending — which is `ascGate`'s shape with the
 cell family reversed.  So:
 
-* the MAJ half needs §12b⁗'s nesting bridge (the `.prog` loop is ascending, the legacy is head-first);
+* the MAJ half needs §12b⁗'s nesting bridge (the `.prog` loop is ascending, the legacy is
+  head-first);
 * the UMA half needs no bridge at all — `ascGate (fun k => cell (n-1-k)) n` is the legacy term.
 
 And the `.prog` already reverses its UMA indices: `relocUmaChainRev`'s trip `k` fires at Cuccaro
@@ -167,7 +169,8 @@ theorem relabel_majChain_eq_headGate (σ : Nat → Nat) :
     ∀ (n q : Nat) (gt : Nat → FormalRV.Framework.Gate),
       (∀ k, k < n → gt k = FormalRV.Arithmetic.relabelGate σ
         (FormalRV.Arithmetic.cuccaro_MAJ (q + 2*k) (q + 2*k + 1) (q + 2*k + 2))) →
-      FormalRV.Arithmetic.relabelGate σ (FormalRV.Arithmetic.cuccaro_maj_chain n q) = headGate gt n := by
+      FormalRV.Arithmetic.relabelGate σ (FormalRV.Arithmetic.cuccaro_maj_chain n q) =
+      headGate gt n := by
   intro n
   induction n with
   | zero => intro q gt _; rfl
@@ -180,7 +183,7 @@ theorem relabel_majChain_eq_headGate (σ : Nat → Nat) :
            = FormalRV.Framework.Gate.seq (gt 0) (headGate (fun k => gt (k+1)) m)
       have h0 : gt 0 = FormalRV.Arithmetic.relabelGate σ
           (FormalRV.Arithmetic.cuccaro_MAJ q (q+1) (q+2)) := by
-        have := h 0 (by omega); simpa using! this
+        have := h 0 (by omega); simpa using this
       -- the shifted family arrives as an unapplied lambda; `show` beta-reduces it, and the
       --   index identity is rewritten rather than left to `congr`, which does not reach through
       --   `relabelGate ∘ cuccaro_MAJ` to the three arguments.
@@ -236,10 +239,11 @@ theorem relabel_chain_hyps_are_satisfiable (q : Nat) :
 `Gate.seq (ascGate majGt n) (ascGate umaGt n)` — the term §12d's transplant is handed.
 
 **`elab_call` substitutes the parameters into the body; it does not extend the environment.**
-`elab_call` in `FormalRV/QParam/Elab.lean` is `d.body.substE (d.params.zip (args.map …))` elaborated in the same `env`.  So the
-cell's environment is just `("k", lo + k) :: env` — the loop binder and nothing else — and the
-gadget's own `n`/`accBase`/`addBase` appear as literals inside the substituted body, not as
-bindings.  Guessing an extended environment here is the natural mistake and it costs a build.
+`elab_call` in `FormalRV/QParam/Elab.lean` is `d.body.substE (d.params.zip (args.map …))` elaborated
+in the same `env`.  So the cell's environment is just `("k", lo + k) :: env` — the loop binder and
+nothing else — and the gadget's own `n`/`accBase`/`addBase` appear as literals inside the
+substituted body, not as bindings.  Guessing an extended environment here is the natural mistake and
+it costs a build.
 
 Fuel `F+9`, a chain of nine consumers with none skippable: `.call relocAdder`, the body's `.seq`,
 `.call relocMajChain`, `elab_forRange`, the cell's `.ite`, `.call cuccaroMAJ`, then the callee's two
@@ -364,7 +368,8 @@ value itself. -/
 theorem encReloc_decodes (n accBase addBase x y : Nat) (hv : accBase + n ≤ addBase)
     (hx : x < 2^n) (hy : y < 2^n) :
     FormalRV.Arithmetic.decodeReg (fun i => accBase + i) n (encReloc n accBase addBase x y) = x
-  ∧ FormalRV.Arithmetic.decodeReg (fun i => addBase + i) n (encReloc n accBase addBase x y) = y := by
+  ∧ FormalRV.Arithmetic.decodeReg (fun i => addBase + i) n (encReloc n accBase addBase x y) =
+    y := by
   refine ⟨?_, ?_⟩
   · rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ n x _
       (fun i hi => encReloc_acc n accBase addBase x y i hi hv)]
@@ -381,8 +386,9 @@ theorem relocAdder_wellTyped (dim n accBase addBase : Nat)
       (FormalRV.Framework.Gate.seq (ascGate (relocMajGt n accBase addBase) n)
         (ascGate (relocUmaGt n accBase addBase) n)) := by
   -- `Gate.WellTyped` and `cuccaro_MAJ` are both `def`s that whnf, so the anonymous constructor
-  --   reaches the six wire facts directly; `simp only […, ite_eq_left, ite_eq_right]` does not fire (those
-  --   need their hypothesis as an argument) and leaves the goal in a shape `refine` cannot match.
+  --   reaches the six wire facts directly; `simp only […, ite_eq_left, ite_eq_right]` does not fire
+  --   (those need their hypothesis as an argument) and leaves the goal in a shape `refine` cannot
+  --   match.
   refine ⟨ascGate_wellTyped _ (by omega) n (fun k hk => ?_),
           ascGate_wellTyped _ (by omega) n (fun k hk => ?_)⟩
   · rw [relocMajGt_eq]

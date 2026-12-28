@@ -13,7 +13,6 @@ P8, the library facts, the define tables, the regenerated library).
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.GadgetRows
 
@@ -70,7 +69,8 @@ theorem ge2021_gadget_rows
   rw [ge_defs] at hbud ⊢
   have H := lib_row_located_with false .autoOpen (gadgetsOK_of_b source_gadgets_ok) hlib hLp
     ge_transport ge_facts
-    (libKP_of_libK (Admission.libK Q D ae hQD)) hd hD hA hR hM hpre hsrc hdata hc hwL hwT Tg hTg hfuel hbud
+    (libKP_of_libK (Admission.libK Q D ae hQD)) hd hD hA hR hM hpre hsrc hdata hc hwL hwT Tg hTg
+      hfuel hbud
   have hgiven : d.art.given = none := by
     rw [gadgetRow_given ge_transport ge_facts hd]; exact given_none_of ge_givenRows hd
   refine ⟨H.1, fun f F' sites r hfit hs hr rs hrs V xL xT N hN ↦ ?_⟩

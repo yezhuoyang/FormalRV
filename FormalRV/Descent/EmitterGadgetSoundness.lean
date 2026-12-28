@@ -79,7 +79,9 @@ theorem stmtDenote_correct_split (d : Nat) (outs : List Bool) (b : Bool)
     stmtDenote d outs b (.correct [c'] P []) * stmtDenote d outs b (.correct [c] P [])
       = stmtDenote d outs b (.correct [c, c'] P []) := by
   -- `axisMat d [] = 1` holds by defeq through `kindFn [] = fun _ => .I`; this is the idiom
-  --   `mulVec_axis_tensorHigh'` in `FormalRV/PauliRotation/Compiler/ToPPM/Embed.lean` and `mulVec_axis_tensorHigh` in `FormalRV/PauliRotation/Compiler/ToPPM/TensorHigh.lean` already use, not a second proof of it.
+  --   `mulVec_axis_tensorHigh'` in `FormalRV/PauliRotation/Compiler/ToPPM/Embed.lean` and
+  --   `mulVec_axis_tensorHigh` in `FormalRV/PauliRotation/Compiler/ToPPM/TensorHigh.lean` already
+  --   use, not a second proof of it.
   have hnil : axisMat d ([] : PauliProduct) = 1 := opsMat_one d
   have hx : xorParity outs [c, c'] = (xorParity outs [c] ^^ xorParity outs [c']) := by
     simp [xorParity]
@@ -235,7 +237,7 @@ theorem stmtDenote_correctQ_gate_on (d : Nat) (outs : List Bool) (b : Bool)
     stmtDenote d outs b (.correctQ [[g, c]] P []) = stmtDenote d outs b (.correct [c] P []) := by
   -- `simp` normalises `List.getD` to the `getElem?` form, so the hypothesis has to be moved
   --   into that form or it simply does not fire.
-  have h' : outs[g]?.getD false = true := by simpa [List.getD] using! h
+  have h' : outs[g]?.getD false = true := by simpa [List.getD] using h
   simp [stmtDenote, qParity, andParity, xorParity, h', List.all_cons, List.all_nil]
 
 /-- **And with the gate off it is the identity.**  Nothing is corrected, because nothing ran. -/
@@ -243,7 +245,7 @@ theorem stmtDenote_correctQ_gate_off (d : Nat) (outs : List Bool) (b : Bool)
     (g c : Nat) (P : PauliProduct) (h : outs.getD g false = false) :
     stmtDenote d outs b (.correctQ [[g, c]] P []) = 1 := by
   have hnil : axisMat d ([] : PauliProduct) = 1 := opsMat_one d
-  have h' : outs[g]?.getD false = false := by simpa [List.getD] using! h
+  have h' : outs[g]?.getD false = false := by simpa [List.getD] using h
   simp [stmtDenote, qParity, andParity, h', hnil, List.all_cons, List.all_nil]
 
 /-! ## §9. The gated quarter-rotation, on the branch where its gate fires.
@@ -274,9 +276,9 @@ theorem quarterBlockGated_denote_on (d : Nat) (ω : Nat → Bool) (outs : List B
     intro ext
     -- `simp` normalises `List.getD` to `getElem?`; the hypothesis must be moved into that form
     --   or it does not fire.  Same trap as §8.
-    have h' : (outs ++ ext)[g]?.getD false = true := by simpa [List.getD] using! hg ext
+    have h' : (outs ++ ext)[g]?.getD false = true := by simpa [List.getD] using hg ext
     simp [xorParity, List.getD, h']
-  have hx0 : xorParity outs [g] = true := by simpa using! hx []
+  have hx0 : xorParity outs [g] = true := by simpa using hx []
   simp only [quarterBlockGated, quarterBlockEmitted, Bool.false_eq_true, ite_false,
     List.append_nil, progDenote, PPMStmt.binds, List.replicate_zero, List.replicate_one,
     List.append_assoc]
@@ -307,7 +309,6 @@ involution — is the same hypothesis §2's split correction needs; a Pauli prod
 theorem eighth_sign_repair {N : Nat} {M : Matrix (Fin N) (Fin N) ℂ} (hM : M * M = 1) :
     rotOf (Real.pi / 4) M * rotOf (-(Real.pi / 8)) M = rotOf (Real.pi / 8) M := by
   rw [rotOf_mul_same hM]
-  norm_num
   ring_nf
 
 /-- **The two branches agree.**  Stated over an arbitrary Pauli axis, so it is the rule and
@@ -403,7 +404,7 @@ theorem eighth_rule (o₀ : Bool) (n : Nat) (P : PauliProduct) (ψ : Fin (2 ^ n)
       = (rotOf (Real.pi / 8) (axisMat n P)).mulVec ψ := by
   cases o₀ with
   | false => simp [eighthAngle]
-  | true  => simpa [eighthAngle] using! eighth_branches_agree n P ψ
+  | true  => simpa [eighthAngle] using eighth_branches_agree n P ψ
 
 /-- Anti-vacuity — the gate really does distinguish the branches.  If the repair were applied on
 the `o₀ = 0` branch too, that branch would land on `3π/8`, not `π/8`. -/

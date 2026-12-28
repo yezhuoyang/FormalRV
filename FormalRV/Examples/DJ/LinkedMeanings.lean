@@ -12,7 +12,6 @@ branches agrees with the source on every observable on the data and the program'
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Examples.DJ.LinkedMeanings
 
@@ -49,7 +48,8 @@ theorem dj_branches_mean_source :
         ∃ S, eval (CanonicalPreparation.sourceLeaf 3 24) djArtifact.gadgets fuel
             { env := env, aenv := ae } djArtifact.prog (input layout ρ) = .ok S ∧
           ∀ O : Square 78, DObs 5 O →
-            Matrix.trace (O * c_eval Cs ρ) = Matrix.trace (O * (placed layout S : DensityMat 78)) := by
+            Matrix.trace (O * c_eval Cs ρ) =
+            Matrix.trace (O * (placed layout S : DensityMat 78)) := by
   obtain ⟨actual, Cs, hC, hsrc, hcap⟩ := dj_artifact_means_source
   obtain ⟨st', h⟩ := Option.isSome_iff_exists.mp walked
   obtain ⟨G, hG, hlink⟩ := Option.bind_eq_some_iff.mp h

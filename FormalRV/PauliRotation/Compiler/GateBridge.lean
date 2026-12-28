@@ -17,10 +17,10 @@ proved in this module.
 
 `Gate` is the language of the arithmetic gadgets (Cuccaro and Gidney adders, modular adders and
 multipliers, modular exponentiation, windowed arithmetic), and Toffoli-class circuits are exactly
-Clifford+T, so the compilation is exact; each gadget inherits these counts through its own `tcount` and
-`countToffoli` theorems. A `CCX` costs 13 rotations, 7 of them π/8; `CCZ` is symmetric, which is why its
-operands may be sorted. The dictionary leg, `seqDenote (gateRots g)` equal to the gate's unitary up to a
-global phase, is `gateRots_denote_applyNat`.
+Clifford+T, so the compilation is exact; each gadget inherits these counts through its own `tcount`
+and `countToffoli` theorems. A `CCX` costs 13 rotations, 7 of them π/8; `CCZ` is symmetric, which is
+why its operands may be sorted. The dictionary leg, `seqDenote (gateRots g)` equal to the gate's
+unitary up to a global phase, is `gateRots_denote_applyNat`.
 -/
 
 namespace FormalRV.PauliRotation

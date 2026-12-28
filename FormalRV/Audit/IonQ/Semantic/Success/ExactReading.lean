@@ -24,7 +24,6 @@ depending on the operator only.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.IonQ.Success
 
@@ -311,7 +310,8 @@ theorem exact_controls_good {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq �
       e e' he he']
     by_cases h : val e = val e'
     · rw [ite_eq_left h, ite_eq_left ((hcurve ω e e' he he').mpr ((hval e e').mp h))]
-    · rw [ite_eq_right h, ite_eq_right (fun h' ↦ h ((hval e e').mpr ((hcurve ω e e' he he').mp h')))]
+    · rw [ite_eq_right h, ite_eq_right
+        (fun h' ↦ h ((hval e e').mpr ((hcurve ω e e' he he').mp h')))]
   choose T hT hTe using hread
   have hmain := windowed_controls_good r d n1 n2 hr hn1 hn2 hn hx hfit hdis M wid u0 n hwid hpos
     hM hrec hexp (le_of_eq (blkMass_indicator (n1 + n2) z0 hz0 hc0 u0 hu0)) val hval w hw0 hw1 T

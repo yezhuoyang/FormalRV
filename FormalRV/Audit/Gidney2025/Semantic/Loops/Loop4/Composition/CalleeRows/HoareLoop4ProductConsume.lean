@@ -4,14 +4,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLab
 /-!
 # Two fourth-step product calls consuming their coherent source row
 
-The two fourth-step product calls consume their actual parsed coherent source row. `values` and `context` bind
-each call, `compute_geometry` and `release_geometry` give the geometry, and `compute_low` and `compute_high`
-evaluate the low and high product calls on a coherent family.
+The two fourth-step product calls consume their actual parsed coherent source row. `values` and
+`context` bind each call, `compute_geometry` and `release_geometry` give the geometry, and
+`compute_low` and `compute_high` evaluate the low and high product calls on a coherent family.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4ProductConsume
 
@@ -49,7 +47,7 @@ theorem context_values (c : Ctx) (v : String → Nat) (high : Bool)
   by_cases hc : n = "cb"
   · subst n; simp [context, Ctx.lookupVar]
   simpa [context, values, Ctx.lookupVar, hk, ha, hp, hc,
-    Ne.symm hk, Ne.symm ha, Ne.symm hp, Ne.symm hc] using! hv n
+    Ne.symm hk, Ne.symm ha, Ne.symm hp, Ne.symm hc] using hv n
 
 theorem compute_geometry (v : String → Nat) (h : Layout v) (high : Bool) :
     0 < values v high "k" ∧
@@ -117,7 +115,7 @@ theorem compute_high
   rw [g12_off v tanf (sp x) (a x) (r x) h m1 m m2 _
     (by rintro ⟨t, ht, he⟩; omega)]
   have hp := h.sum
-  simpa only [Nat.add_assoc] using!
+  simpa only [Nat.add_assoc] using
     g11_pp v tanf (sp x) (a x) (r x) h m1 m m2 (2 ^ half v + j) hm (by omega)
 
 end Compute

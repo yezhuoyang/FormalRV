@@ -4,9 +4,10 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 /-!
 # Trace of a full-width signed Pauli word
 
-This module computes the trace of a full-width signed Pauli word (`signed_trace`): only scalar identities
-have nonzero trace, `phaseScalar p.phase * 2^n`, and the scalar retains the phase of the authoritative
-signed multiplication. `local_trace` and `tensor_trace` are the one-site and tensor steps.
+This module computes the trace of a full-width signed Pauli word (`signed_trace`): only scalar
+identities have nonzero trace, `phaseScalar p.phase * 2^n`, and the scalar retains the phase of the
+authoritative signed multiplication. `local_trace` and `tensor_trace` are the one-site and tensor
+steps.
 -/
 
 namespace FormalRV.Compile.PauliTrace
@@ -37,7 +38,7 @@ private theorem tensor_trace (n : Nat) (ps : List Pauli) (hp : ps.length = n) :
       cases ps with
       | nil => simp at hp
       | cons p ps =>
-          have hps : ps.length = n := by simpa using! hp
+          have hps : ps.length = n := by simpa using hp
           change Matrix.trace (Matrix.reindex finProdFinEquiv finProdFinEquiv
             (Matrix.kroneckerMap (· * · : ℂ → ℂ → ℂ)
               (opsMat n (fun i ↦ pauliBQ ((ps[i]?).getD .I))) (pauliBQ p).toMatrix)) = _

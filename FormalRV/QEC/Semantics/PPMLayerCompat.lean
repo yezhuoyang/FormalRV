@@ -59,9 +59,9 @@ def ppmCompat (s t : PPMStmt) : Bool :=
 
 /-! ## §2. The teleport block's two measurements anticommute. -/
 
-/-- **The count is exactly one.**  The rotation axis contributes nothing — it never touches the fresh
-ancilla `a` — and the appended `Z_a` mismatches `X_a`.  One anticommuting site, hence odd, hence the
-products anticommute.
+/-- **The count is exactly one.**  The rotation axis contributes nothing — it never touches the
+fresh ancilla `a` — and the appended `Z_a` mismatches `X_a`.  One anticommuting site, hence odd,
+hence the products anticommute.
 
 `hax` is exactly the freshness discipline `lowerRotN` maintains: the ancilla wire is allocated above
 the axis's support. -/
@@ -74,7 +74,7 @@ theorem acCount_teleport (a : Nat) (axis : PauliProduct)
     rw [List.countP_eq_zero]
     intro f hf
     have hne : ¬ (a = f.qubit) := fun h => (hax f hf) h.symm
-    have hb : (a == f.qubit) = false := by simpa using! hne
+    have hb : (a == f.qubit) = false := by simpa using hne
     simp [overlapMismatch, List.find?, hb]
   rw [h0]
   simp [overlapMismatch, List.find?]
@@ -154,8 +154,8 @@ theorem sample_tele_rejected :
   tele_pair_not_layerable 0 2 sampleAxis sampleAxis_fresh
 
 /-- **The attributable negative control.**  Two measurements on disjoint wires are compatible
-and do layer — same checker, same width, opposite verdict.  So the rejection above is attributable to
-the shared ancilla, not to the checker being unsatisfiable at width 2. -/
+and do layer — same checker, same width, opposite verdict.  So the rejection above is attributable
+to the shared ancilla, not to the checker being unsatisfiable at width 2. -/
 theorem disjoint_pair_layers :
     layeringOK ppmCompat 2
         [PPMStmt.measure 0 [⟨0, .z⟩], PPMStmt.measure 1 [⟨1, .z⟩]]
@@ -168,8 +168,8 @@ theorem disjoint_pair_compatible :
   decide
 
 /-- **`allCompat` would have accepted the anticommuting pair.**  The discriminating pair: the
-same layering, the same width, the same statements — accepted by the relation every previous instance
-in this repo used, rejected by the real one.  This is the defect, exhibited. -/
+same layering, the same width, the same statements — accepted by the relation every previous
+instance in this repo used, rejected by the real one.  This is the defect, exhibited. -/
 theorem allCompat_accepts_what_ppmCompat_rejects :
     layeringOK (fun _ _ => true) 2
         [teleFst 0 2 sampleAxis, teleSnd 0 2]
@@ -182,9 +182,10 @@ theorem allCompat_accepts_what_ppmCompat_rejects :
 /-! ## §5. The adaptive arm is worse than anticommuting.
 
 The `π/8` arm emits `.measureSel [c] (c+1) [⟨a,.y⟩] [⟨a,.x⟩]` — the basis is selected from outcome
-slot `c`, which the preceding `.measure c` binds.  No compatibility relation can repair that: it is a
-data dependency, not an algebraic one.  What is expressible here is that both branch axes anticommute
-with the first measurement, so even ignoring the dependency the pair is unschedulable. -/
+slot `c`, which the preceding `.measure c` binds.  No compatibility relation can repair that: it is
+a data dependency, not an algebraic one.  What is expressible here is that both branch axes
+anticommute with the first measurement, so even ignoring the dependency the pair is
+unschedulable. -/
 
 /-- Both branches of the adaptive arm measure the ancilla in a basis anticommuting with `Z_a`. -/
 theorem adaptive_branches_also_anticommute (a : Nat) (axis : PauliProduct)
@@ -198,7 +199,7 @@ theorem adaptive_branches_also_anticommute (a : Nat) (axis : PauliProduct)
     rw [List.countP_eq_zero]
     intro f hf
     have hne : ¬ (a = f.qubit) := fun h => (hax f hf) h.symm
-    have hb : (a == f.qubit) = false := by simpa using! hne
+    have hb : (a == f.qubit) = false := by simpa using hne
     simp [overlapMismatch, List.find?, hb]
   rw [h0]
   simp [overlapMismatch, List.find?]

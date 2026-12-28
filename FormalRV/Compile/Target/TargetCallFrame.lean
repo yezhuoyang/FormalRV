@@ -4,10 +4,10 @@ import FormalRV.Compile.Validation.FrameComposition
 /-!
 # Outer allocation frames commute with target call resolution
 
-This module proves that adding an outer virtual allocation frame (`reframe`) commutes with the actual
-target call resolver (`called`, `resolved`). Scalar actuals and hidden bases are still evaluated in the
-caller before binding formals. This equality is about contexts, not equality of differently framed raw
-protocol syntax.
+This module proves that adding an outer virtual allocation frame (`reframe`) commutes with the
+actual target call resolver (`called`, `resolved`). Scalar actuals and hidden bases are still
+evaluated in the caller before binding formals. This equality is about contexts, not equality of
+differently framed raw protocol syntax.
 -/
 
 namespace FormalRV.Compile.TargetCallFrame

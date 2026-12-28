@@ -195,7 +195,8 @@ theorem mmc_cost (F m Nv av mbv : Nat) (A B C D : GExpr) (env : List (String × 
         (fun k => by
           exact maCtrlModAddConst_cost F m Nv ((av * 2 ^ k) % Nv)
             (3 * (m + 1) + 5 + k) (3 * (m + 1) + 5 + mbv) _ _ _ _ _ (("k", 0 + k) :: env)
-            rfl rfl (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst]) (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst])
+            rfl rfl (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst])
+              (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst])
             (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst]))]
   simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst, Finset.sum_const, Finset.card_range]
 

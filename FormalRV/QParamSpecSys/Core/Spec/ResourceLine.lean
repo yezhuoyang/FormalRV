@@ -96,7 +96,8 @@ def specKeyNames : List String :=
 A key the listing does not write is not checked, so a listing writing nothing passes.  That is the
 same absent-declaration vacuity `resourceKeysPresent` exists for, and `specKeysPresent` below is the
 companion that makes it visible. -/
-def specSpecOK (P : SysParams) (env : String → Nat) (p : SysProg) (ss : List (String × Nat)) : Bool :=
+def specSpecOK (P : SysParams) (env : String → Nat) (p : SysProg) (ss : List (String × Nat)) :
+    Bool :=
   (specKeys P env p).all (fun kv =>
     match declared ss kv.1 with
     | some dv => dv == kv.2
@@ -191,7 +192,8 @@ arm below names the key it could not find, so the refusal is actionable. -/
 def magicSupplyFloorOf (p : SysProg) (ms : List (String × Nat)) : Except String Nat :=
   match declared ms "factories", declared ms "magic_state_latency_ns" with
   | none,   _      => .error "the `machine { … }` block declares no `factories`"
-  | some 0, _      => .error "the `machine { … }` block declares `factories: 0` — no supply, no floor"
+  | some 0, _      => .error
+    "the `machine { … }` block declares `factories: 0` — no supply, no floor"
   | _,      none   => .error "the `machine { … }` block declares no `magic_state_latency_ns`"
   | some F, some L => .ok (magicSupplyFloorNs (costOf p).magic F L)
 
@@ -318,7 +320,8 @@ def overSupply (P : SysParams) (env : String → Nat) (p : SysProg) (ms : List (
     | some have_ => if kv.2 ≤ have_ then none else some (kv.1, have_, kv.2)
     | none => none)
 
-def machineFits (P : SysParams) (env : String → Nat) (p : SysProg) (ms : List (String × Nat)) : Bool :=
+def machineFits (P : SysParams) (env : String → Nat) (p : SysProg) (ms : List (String × Nat)) :
+    Bool :=
   (overSupply P env p ms).isEmpty
 
 /-- Which supply keys the listing actually declares.  The anti-vacuity companion for `machineFits`
@@ -565,9 +568,9 @@ def countedKeys (p : SysProg) : List (String × Nat) :=
 
 These exist because every key above is taken on the resolved program, and resolution is exactly
 what erases the distinction between a listing that keeps its structure and one that was written out
-flat.  `ops: 4104` says the same thing about both.  `gadgets`/`call_sites`/`nodes` are what tell them
-apart — and `nodes` is the one that has to stay small: it is the number that made `sys_def` unable to
-bind `GE2021` at all, and the property `SysProg.pretty` was built to guarantee.
+flat.  `ops: 4104` says the same thing about both.  `gadgets`/`call_sites`/`nodes` are what tell
+them apart — and `nodes` is the one that has to stay small: it is the number that made `sys_def`
+unable to bind `GE2021` at all, and the property `SysProg.pretty` was built to guarantee.
 
 `nodes` is the size of the text, `ops` the size of the computation.  A listing whose two figures
 are within a constant factor of each other is a listing that has been inlined. -/

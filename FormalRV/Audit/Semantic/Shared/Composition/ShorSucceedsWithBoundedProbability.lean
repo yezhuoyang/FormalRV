@@ -5,11 +5,12 @@ import FormalRV.Shor.EkeraHastad.Recover
 # Zero records and the declared success bounds
 
 The arithmetic the papers' success statements share: the bound `1/8` evaluates (`evalF_one_eighth`),
-the textbook bound `vanillaShorBound` differs from it (`the_bounds_are_not_all_equal`), a zero first word
-is not recoverable (`not_recoverable_zero_first_word`), the all-zero records read zero
+the textbook bound `vanillaShorBound` differs from it (`the_bounds_are_not_all_equal`), a zero first
+word is not recoverable (`not_recoverable_zero_first_word`), the all-zero records read zero
 (`bandFold_zero`, `bandRead_zero_regs`) and so fail an event that forces a nonzero first word
-(`event_forces_nonzero_first_word`, `zeros_record_fails_the_event`). Each paper's bound, read from its
-parsed top row, is in `Audit/Semantic/CrossPaper/Composition/ShorSucceedsWithBoundedProbability`.
+(`event_forces_nonzero_first_word`, `zeros_record_fails_the_event`). Each paper's bound, read from
+its parsed top row, is in
+`Audit/Semantic/CrossPaper/Composition/ShorSucceedsWithBoundedProbability`.
 -/
 
 set_option autoImplicit false
@@ -54,8 +55,8 @@ theorem not_recoverable_zero_first_word (ℓ m d A r₀ k : ℕ) (hr : 2 ≤ r�
 
 `Shor.prog`'s block declares `4 / (π²·K(N))`, `K(N)` the largest `k` with `k! ≤ N`, printed as the
 count `Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1 else 0)`: an order-finding bound
-that decays with `N`, not a constant.  Pinned here so the contrast with the three papers' bounds is visible,
-and so a later reader does not assume every version carries the same number. -/
+that decays with `N`, not a constant.  Pinned here so the contrast with the three papers' bounds is
+visible, and so a later reader does not assume every version carries the same number. -/
 
 /-- The bound of `Shor.prog`'s `outcomes` row, as parsed. -/
 def vanillaShorBound : SExpr :=
@@ -101,7 +102,7 @@ theorem foldl_add_zero_of_mem (f : ℂ → ℂ) :
   | cons a t ih =>
       intro h acc
       rw [List.foldl_cons, h a (by simp)]
-      simpa using! ih (fun k hk => h k (by simp [hk])) acc
+      simpa using ih (fun k hk => h k (by simp [hk])) acc
 
 /-- a `bandRead`'s fold over an all-zero register never leaves its accumulator. -/
 theorem bandFold_zero (g : Nat → Bool) (hg : ∀ w, g w = false) (a stv : Nat) :
@@ -135,7 +136,7 @@ theorem event_forces_nonzero_first_word (de : DefEnv) (fuel : Nat) (c : Ctx)
     toI (SExpr.evalF de fuel c e) ≠ 0 := by
   have h2 := h.2
   simp only [SProp'.holds, CmpOp.rel, SExpr.evalF] at h2
-  simpa [toI] using! h2
+  simpa [toI] using h2
 
 /-- **An all-zero register fails the event.**
 

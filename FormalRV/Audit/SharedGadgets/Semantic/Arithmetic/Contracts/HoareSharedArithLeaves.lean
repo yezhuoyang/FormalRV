@@ -7,14 +7,14 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
 /-!
 # Context, geometry and lowerings for GE2021's `cuccaroMAJ` and `cuccaroUMA` rows: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareSharedArithLeaves` that
-read no program: `MCtx`. GidneyEkera2021 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareSharedArithLeaves` keeps the rows that read
-`GE2021.prog`.
+The declarations of
+`FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareSharedArithLeaves` that read no
+program: `MCtx`. GidneyEkera2021 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareSharedArithLeaves` keeps the rows
+that read `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1200000
 
 namespace FormalRV.Audit.GidneyEkera2021.SharedArithLeaves
 

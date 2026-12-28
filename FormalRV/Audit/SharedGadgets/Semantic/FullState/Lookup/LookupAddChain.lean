@@ -10,15 +10,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookupWords
 /-!
 # The three rows of `gLaRunwayAt` in sequence
 
-This module composes lookup, runway add and unlookup, each used only through its row, into the action of
-`gLaRunwayAt` (`la_chainS`, `la_chainV`, `la_chainG`, `la_chain`). It proves the frames over the lookup's
-records that the runway add needs while those records wait to be forgotten (`la_fClr`, `la_fSum`), and
-that after the three rows the pieces hold `runwayLookupAdd` and everything else is as it came in
-(`la_final`).
+This module composes lookup, runway add and unlookup, each used only through its row, into the
+action of `gLaRunwayAt` (`la_chainS`, `la_chainV`, `la_chainG`, `la_chain`). It proves the frames
+over the lookup's records that the runway add needs while those records wait to be forgotten
+(`la_fClr`, `la_fSum`), and that after the three rows the pieces hold `runwayLookupAdd` and
+everything else is as it came in (`la_final`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gLaRunwayAt`: the three rows in sequence -/
 
@@ -92,7 +91,7 @@ theorem la_A3 (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb) (z : Nat)
       testBit_posXorN_at _ _ _ _ _ _ W _ hinj hi,
       laPre_zero G z _ (Or.inr (Or.inr (Or.inr (Or.inr ⟨by omega, by omega⟩))))]
     simp
-  · push_neg at hq
+  · push Not at hq
     rw [testBit_posSetN_off _ _ _ _ _ _ _ q hq]
     rcases la_regions G q with h | h | h | h | h | h | h | h | h <;>
       simp (disch := omega) only [testBit_setRegN_out, testBit_setRegN_in, Nat.zero_testBit,
@@ -119,10 +118,10 @@ theorem la_final (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb) (z : Nat)
     have o := la_pos_band G hi
     simp (disch := omega) only [testBit_setRegN_out, testBit_setRegN_in, Nat.zero_testBit,
       testBit_posSetN_at _ _ _ _ _ _ _ _ hinj hi, laClrN]
-  · push_neg at hq
+  · push Not at hq
     rcases la_regions G q with h | h | h | h | h | h | h | h | h <;>
       simp (disch := omega) only [laClrN, laPreN, testBit_setRegN_out, testBit_setRegN_in,
-        Nat.zero_testBit, Nat.sub_self, testBit_posSetN_off _ _ _ _ _ _ _ q hq,
+        Nat.zero_testBit, testBit_posSetN_off _ _ _ _ _ _ _ q hq,
         testBit_posXorN_off _ _ _ _ _ _ W q hq]
 
 theorem la_lt (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb) {z : Nat} (hz : z < 2 ^ dim) :

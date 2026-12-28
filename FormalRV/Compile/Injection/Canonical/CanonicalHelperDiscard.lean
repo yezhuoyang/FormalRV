@@ -5,11 +5,12 @@ import FormalRV.QParamSpecPPM.Semantics.LoweringComposition
 /-!
 # Helper discard for the canonical Y service
 
-This module gives the exact helper observation for the canonical Y service: `forget` discards the helper alone
-and retains every other source wire and its correlations, in the canonical partition order. `operator` and
-`projector` move padded local operators and half projectors into that partition, `split_reset` shows that the
-service channel, read in partition order, delivers the Y ket, and `readout` proves that projecting the freshly
-prepared helper on either X outcome and then discarding it leaves half of the discarded input.
+This module gives the exact helper observation for the canonical Y service: `forget` discards the
+helper alone and retains every other source wire and its correlations, in the canonical partition
+order. `operator` and `projector` move padded local operators and half projectors into that
+partition, `split_reset` shows that the service channel, read in partition order, delivers the Y
+ket, and `readout` proves that projecting the freshly prepared helper on either X outcome and then
+discarding it leaves half of the discarded input.
 -/
 
 namespace FormalRV.Compile.CanonicalHelperDiscard

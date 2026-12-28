@@ -9,26 +9,30 @@ import FormalRV.QParamSpec.Basis.BasisAct
 # Grover level 1: one Grover iterate on `superOf` states
 
 This module is the circuit-to-state level of the Grover success proof, in namespace
-`FormalRV.Examples.Grover.Spec.L1`. Its headline `grover_iterate_on_superOf` shows that one iterate maps
-`superOf S α F` to `superOf S α' F` with the same index set and labels, where the oracle half (`oracle_half`,
-`oracle_half_masked`, built from `signFlip` and the X-mask `maskMat`) flips the sign of the marked amplitude
-and the diffusion half (`diffusion_on_superOf`, `diffusion_half_of_bandSpan`) inverts about the mean; both are
-stated as actions on `CircPairRail.superOf` with the Hadamard band `Ex1.bandMat`, not as projector objects.
-The result is conditional on `BandSpan`, the statement that the Hadamard band maps a band basis state into the
-band's span, and on the diffusion's middle matrix satisfying `MidSpec`, which `midSpec_zero`, `midSpec_one`
-and `midSpec_two` inhabit from language gates at band width at most 2 (`grover_iterate_language_n2`).
+`FormalRV.Examples.Grover.Spec.L1`. Its headline `grover_iterate_on_superOf` shows that one iterate
+maps `superOf S α F` to `superOf S α' F` with the same index set and labels, where the oracle half
+(`oracle_half`, `oracle_half_masked`, built from `signFlip` and the X-mask `maskMat`) flips the sign
+of the marked amplitude and the diffusion half (`diffusion_on_superOf`,
+`diffusion_half_of_bandSpan`) inverts about the mean; both are stated as actions on
+`CircPairRail.superOf` with the Hadamard band `Ex1.bandMat`, not as projector objects. The result is
+conditional on `BandSpan`, the statement that the Hadamard band maps a band basis state into the
+band's span, and on the diffusion's middle matrix satisfying `MidSpec`, which `midSpec_zero`,
+`midSpec_one` and `midSpec_two` inhabit from language gates at band width at most 2
+(`grover_iterate_language_n2`).
 
-The success proof has three levels: L1 (circuit to state, this module), L2 (state to amplitudes) and L3 (the
-closed form). The design rule is to state everything as a concrete state specification the framework already
+The success proof has three levels: L1 (circuit to state, this module), L2 (state to amplitudes) and
+L3 (the closed form). The design rule is to state everything as a concrete state specification the
+framework already
 carries, with no rank-2 projector, `|ψ⟩⟨ψ|` or `2|ψ⟩⟨ψ| − I` object: `superOf_eq_ket` re-associates
 `superOf`'s own double sum, and `mid_on_bandSpan` states `I − 2P₀` as an action on a sum.
 
-The new amplitudes are `α₁ x = if mark (…) then -(α x) else α x` (oracle) and `α' x = α₁ x − 2·(∑ α₁)/2^n`
-(diffusion). The circuit gives `α − 2μ` rather than the textbook `2μ − α`; the two differ by a global sign,
-which `superOf_neg` cancels. The `±1` in `hDmid` and `MidSpec` elaborates at type ℤ (zsmul), not ℂ, so a
-restatement with a ℂ scalar will not unify. `BandSpan` is discharged by `bandSpan_holds`, and `Diffusion`
-inhabits the diffusion hypothesis at every band width with the restricted `MidSpecOffBandZero`, because the
-`mcz` gadget does not satisfy the full `MidSpec` on labels with dirty ancillas.
+The new amplitudes are `α₁ x = if mark (…) then -(α x) else α x` (oracle) and
+`α' x = α₁ x − 2·(∑ α₁)/2^n` (diffusion). The circuit gives `α − 2μ` rather than the textbook
+`2μ − α`; the two differ by a global sign, which `superOf_neg` cancels. The `±1` in `hDmid` and
+`MidSpec` elaborates at type ℤ (zsmul), not ℂ, so a restatement with a ℂ scalar will not unify.
+`BandSpan` is discharged by `bandSpan_holds`, and `Diffusion` inhabits the diffusion hypothesis at
+every band width with the restricted `MidSpecOffBandZero`, because the `mcz` gadget does not satisfy
+the full `MidSpec` on labels with dirty ancillas.
 -/
 
 open FormalRV.QParamSpec
@@ -66,7 +70,7 @@ theorem BasisAct.langZ (dim n : Nat) (h : n < dim) :
   rw [hang]
   refine (BasisAct.Rz dim n h (-Real.pi)).congr (fun g => ?_) (fun _ => rfl)
   simp only [signFlip]
-  by_cases hg : g n <;> simp [hg, FormalRV.SQIRPort.exp_neg_pi_I]
+  by_cases hg : g n <;> simp [hg]
 
 /-- The language's `Circ.CZ a b = Circ.ctrl a (Circ.Rz b 0)` lowers to `controlled_Rz a b (-π)`,
     a sign flip at exactly the labels with both wires set.  This is the `n = 2` kernel of `mcz`,
@@ -80,7 +84,7 @@ theorem BasisAct.langCZ (dim q t : Nat) (hq : q < dim) (ht : t < dim) (hqt : q �
   refine (BasisAct.cRz dim q t hq ht hqt (-Real.pi)).congr (fun g => ?_) (fun _ => rfl)
   simp only [signFlip]
   by_cases h1 : g q = true <;> by_cases h2 : g t = true <;>
-    simp [h1, h2, FormalRV.SQIRPort.exp_neg_pi_I]
+    simp [h1, h2]
 
 /-- **L1(a) — the oracle half.**  A unitary whose basis action is a sign flip at the marked
     labels sends `superOf dim S α F` to `superOf dim S α₁ F` with
@@ -445,11 +449,11 @@ theorem c_zero_eq (dim base n x : Nat) (hfit : base + n ≤ dim) (hx : x < 2 ^ n
     · intro h; exact absurd (Finset.mem_range.mpr hpos) h
   rw [key2] at key
   have hfin := congrFun (congrFun key 0) 0
-  simpa using! hfin
+  simpa using hfin
 
 theorem scalar_fact (n : Nat) :
-    ((2 : ℂ) * ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))) * ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))
-      = (2 : ℂ) / ((2 : ℂ) ^ n) := by
+    ((2 : ℂ) * ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ))) *
+    ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ)) = (2 : ℂ) / ((2 : ℂ) ^ n) := by
   have hs : ((Real.sqrt ((2 : ℝ) ^ n) : ℝ) : ℂ) * ((Real.sqrt ((2 : ℝ) ^ n) : ℝ) : ℂ)
       = (2 : ℂ) ^ n := by
     have h : Real.sqrt ((2 : ℝ) ^ n) * Real.sqrt ((2 : ℝ) ^ n) = (2 : ℝ) ^ n :=
@@ -679,10 +683,10 @@ match it.
 
 `hDmid` is a diagonal ±1 unitary whose `-1` locus is "the whole band is zero" — i.e. an
 `n`-controlled Z conjugated by X's.  The repo has no matrix semantics for a multi-controlled Z
-(`grep` finds `mcz` only as syntax in `FormalRV/Examples/Grover/GadgetSpec.lean` and `GateLang.lean`; no
-`multi_controlled` / `mcz_eval` under `FormalRV/`).  So `hDmid` is inhabited from real language
-gates only up to band width 2, and closing it ∀ n is a second residual of comparable size to
-`BandSpan`.  It is not unsatisfiable, so §4 is conditional-but-not-vacuous. -/
+(`grep` finds `mcz` only as syntax in `FormalRV/Examples/Grover/GadgetSpec.lean` and
+`GateLang.lean`; no `multi_controlled` / `mcz_eval` under `FormalRV/`).  So `hDmid` is inhabited
+from real language gates only up to band width 2, and closing it ∀ n is a second residual of
+comparable size to `BandSpan`.  It is not unsatisfiable, so §4 is conditional-but-not-vacuous. -/
 def MidSpec (dim base n : Nat) (Dmid : Square dim) : Prop :=
   ∀ g : Nat → Bool, Dmid * f_to_vec dim g
     = (if (∀ i, i < n → g (base + i) = false) then -1 else 1) • f_to_vec dim g
@@ -725,7 +729,7 @@ theorem midSpec_one (dim base : Nat) (hfit : base + 1 ≤ dim) :
     rw [Nat.add_zero]
     by_cases hb : g base = true
     · rw [hb] at h; simp at h
-    · simpa using! hb
+    · simpa using hb
   · intro h
     have h0 := h 0 (by omega)
     rw [Nat.add_zero] at h0
@@ -746,11 +750,11 @@ theorem midSpec_two (dim base : Nat) (hfit : base + 2 ≤ dim) :
     have hb : g base = false := by
       by_cases hb : g base = true
       · rw [hb] at h; simp at h
-      · simpa using! hb
+      · simpa using hb
     have hc : g (base + 1) = false := by
       by_cases hc : g (base + 1) = true
       · rw [hc] at h; simp at h
-      · simpa using! hc
+      · simpa using hc
     interval_cases i
     · rw [Nat.add_zero]; exact hb
     · exact hc

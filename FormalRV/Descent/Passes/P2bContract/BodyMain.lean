@@ -15,18 +15,20 @@ open FormalRV.SQIRPort.ControlChannel
 open FormalRV.Shor.Program.GateLang FormalRV.QParam
 open FormalRV.Descent.Passes FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b
 
-variable {gs gs' : GadgetEnv} {ae : ArrEnv} {dim : Nat} {slots : SlotTable} {S : String → List String}
+variable {gs gs' : GadgetEnv} {ae : ArrEnv} {dim : Nat} {slots : SlotTable}
+    {S : String → List String}
 
 theorem nobind_seq {cwE ancE : GExpr} {x y : Circ} (h : NoBind cwE ancE (.seq x y)) :
     NoBind cwE ancE x ∧ NoBind cwE ancE y :=
   ⟨fun v hv ↦ h v (by simp [bindersC, hv]), fun v hv ↦ h v (by simp [bindersC, hv])⟩
 
-theorem nobind_ite {cwE ancE : GExpr} {pr : GPred} {x y : Circ} (h : NoBind cwE ancE (.ite pr x y)) :
-    NoBind cwE ancE x ∧ NoBind cwE ancE y :=
+theorem nobind_ite {cwE ancE : GExpr} {pr : GPred} {x y : Circ}
+    (h : NoBind cwE ancE (.ite pr x y)) : NoBind cwE ancE x ∧ NoBind cwE ancE y :=
   ⟨fun v hv ↦ h v (by simp [bindersC, hv]), fun v hv ↦ h v (by simp [bindersC, hv])⟩
 
 /-- The callee of a `callOK` identity call. -/
-theorem callOK_call {n : String} {args : List GExpr} {m : MapExpr} (h : callOK gs (.call n args m) = true) :
+theorem callOK_call {n : String} {args : List GExpr} {m : MapExpr}
+    (h : callOK gs (.call n args m) = true) :
     ∃ d, gs.find n = some d ∧ isRev n = false ∧ m.isId = true ∧ d.params.length = args.length := by
   simp only [callOK] at h
   cases hd : gs.find n with
@@ -49,7 +51,8 @@ theorem body_rel (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true)
         rw [GAt.skip_inv hP]; exact rel_skip hc W
     | x q =>
         rw [GAt.unique hP (gat_CX gs' ae dim env off cwE q)]
-        exact ⟨_, gat_X gs ae dim env off q, trivial, trivial, fun _ ↦ agreeOn_of_eq (cnot_frame _ _)⟩
+        exact ⟨_, gat_X gs ae dim env off q, trivial, trivial,
+          fun _ ↦ agreeOn_of_eq (cnot_frame _ _)⟩
     | cx a t =>
         rw [GAt.unique hP (gat_CCX gs' ae dim env off cwE a t)]
         refine ⟨_, gat_CX gs ae dim env off a t, trivial, trivial, fun hf ↦ agreeOn_of_eq ?_⟩
@@ -64,7 +67,8 @@ theorem body_rel (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true)
         rw [GAt.unique hP (((gat_CCX gs' ae dim env off cwE a ancE).seq
           (gat_CCX gs' ae dim env off ancE b t)).seq (gat_CCX gs' ae dim env off cwE a ancE))]
         simp only [WinOK] at hwin
-        refine ⟨_, gat_CCX gs ae dim env off a b t, trivial, ⟨⟨trivial, trivial⟩, trivial⟩, fun hf ↦ ?_⟩
+        refine ⟨_, gat_CCX gs ae dim env off a b t, trivial, ⟨⟨trivial, trivial⟩, trivial⟩,
+          fun hf ↦ ?_⟩
         obtain ⟨hwt, hcB, hWB⟩ := hf
         obtain ⟨ha, hb, ht, hab, hat, hbt⟩ := wt_ccx hwt
         obtain ⟨ma, mb, mt⟩ := mem_support_ccx (dim := dim) (off + a.eval env ae)
@@ -111,10 +115,10 @@ theorem body_rel (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true)
         cases hpr : pr.eval env ae
         · simp only [hpr, Bool.false_eq_true, ite_false] at hP hwin
           obtain ⟨Y, hY, ry⟩ := ih env off cwE ancE W y y' P hy hcall.2 nby hwin hW hc hcW hP
-          exact ⟨Y, GAt.ite_iff.mpr (by simpa [hpr] using! hY), ry⟩
+          exact ⟨Y, GAt.ite_iff.mpr (by simpa [hpr] using hY), ry⟩
         · simp only [hpr, ite_true] at hP hwin
           obtain ⟨X, hX, rx⟩ := ih env off cwE ancE W x x' P hx hcall.1 nbx hwin hW hc hcW hP
-          exact ⟨X, GAt.ite_iff.mpr (by simpa [hpr] using! hX), rx⟩
+          exact ⟨X, GAt.ite_iff.mpr (by simpa [hpr] using hX), rx⟩
     | forRange v lo hi hb =>
         rename_i b0 b0'
         obtain ⟨Y, hY, rfl⟩ := GAt.forRange_iff.mp hP
@@ -198,7 +202,7 @@ theorem body_rel (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true)
         rw [hm] at hm'
         exact absurd hm' (by simp)
     | window o n args m hm =>
-        have hcall' : callOK gs (.call n args m) = true := by simpa [callOK] using! hcall
+        have hcall' : callOK gs (.call n args m) = true := by simpa [callOK] using hcall
         obtain ⟨d, hd, hr, -, hlen⟩ := callOK_call hcall'
         simp only [WinOK] at hwin
         obtain ⟨d', hd', htw, hfr, hc'W, hw⟩ := hwin
@@ -218,7 +222,8 @@ theorem body_rel (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true)
             w < dim := fun w hw' ↦ hW w (List.mem_filter.mp hw').1
         have hnot : off + o.eval env ae + (slots n).cw.eval env ae ∉
             W.filter (fun w ↦ w ≠ off + o.eval env ae + (slots n).cw.eval env ae) := by simp
-        obtain ⟨B, hB, hrel⟩ := twin_step hok hS hgs' ih hd hr hlen htw hfr hw hW' (hW _ hc'W) hnot hPw
+        obtain ⟨B, hB, hrel⟩ := twin_step hok hS hgs' ih hd hr hlen htw hfr hw hW'
+          (hW _ hc'W) hnot hPw
         refine ⟨B, GAt.embed_iff.mpr hB, ?_⟩
         rw [hc'eq]
         exact rel_window hW hc hc'W hcW hrel

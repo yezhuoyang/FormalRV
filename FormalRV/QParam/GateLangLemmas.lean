@@ -5,11 +5,11 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Shared `gateShift` and `GExpr.eval` lemmas
 
-This module proves, once and in the namespace of `FormalRV/QParam/GateLang.lean`, that a zero `gateShift`
-is the identity on gates (`gateShift_zero`) and a nonzero one is not (`gateShift_succ_ne`). It also
-re-exports the variable-lookup lemmas `eval_var_cons_ne` and `eval_var_cons_self` from
-`FormalRV.Symbolic.NExpr`. Consumers in `QParam/`, `Examples/` and `Shor/ProgramAdapters/` import them
-from here.
+This module proves, once and in the namespace of `FormalRV/QParam/GateLang.lean`, that a zero
+`gateShift` is the identity on gates (`gateShift_zero`) and a nonzero one is not
+(`gateShift_succ_ne`). It also re-exports the variable-lookup lemmas `eval_var_cons_ne` and
+`eval_var_cons_self` from `FormalRV.Symbolic.NExpr`. Consumers in `QParam/`, `Examples/` and
+`Shor/ProgramAdapters/` import them from here.
 -/
 
 namespace FormalRV.Shor.Program.GateLang

@@ -94,7 +94,8 @@ noncomputable def injOut (P : Density lw) (y : Fin lw)
           projHalf (P * wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix) x) *
         projHalf (wireOp lw y (FormalRV.BQCode.Pauli.X).toMatrix) z))) }
 
-theorem product_append (w w' : List Word) : product lw (w ++ w') = product lw w * product lw w' := by
+theorem product_append (w w' : List Word) :
+    product lw (w ++ w') = product lw w * product lw w' := by
   simp [product, List.prod_append]
 
 theorem product_port (kind : PKind) (y : Fin lw) :
@@ -124,7 +125,8 @@ theorem collect_comp {α : Type*} (h : Step α) (φ : State α → State α) :
 
 theorem frame_step (ctx : VContext) (ops : List Operand) (words : List Word)
     (hops : vWords dc lw k ctx ops = some words) (s : State (Density lw)) :
-    vFrame dc lw k ops ctx s = .ok [{ s with quantum := frameIf (product lw words) true s.quantum }] := by
+    vFrame dc lw k ops ctx s =
+    .ok [{ s with quantum := frameIf (product lw words) true s.quantum }] := by
   simp [vFrame, hops, frameIf]
 
 /-- **One injection, run.**  Its leaves, followed by `ls`, run `ls` on the four branches. -/
@@ -147,8 +149,8 @@ theorem runBase_inject (ctx : VContext) (ops : List Operand) (words : List Word)
       some ⟨_, FormalRV.Compile.CanonicalPreparation.partition lw (dc + ctx.eval a)
         (FormalRV.Compile.PreparationExecution.arity .yState) hy⟩ := by
     unfold FormalRV.Compile.CanonicalPreparation.carrier
-    rw [dite_eq_left (show dc + ctx.eval a + FormalRV.Compile.PreparationExecution.arity .yState ≤ lw
-      from hy)]
+    rw [dite_eq_left (show dc + ctx.eval a + FormalRV.Compile.PreparationExecution.arity .yState ≤
+      lw from hy)]
   have hP1 : product lw (words ++ [(.z, dc + ctx.eval a)]) =
       product lw words * wireOp lw ⟨dc + ctx.eval a, hy'⟩ (FormalRV.BQCode.Pauli.Z).toMatrix := by
     rw [product_append]
@@ -240,7 +242,8 @@ theorem injOut_records (P : Density lw) (y : Fin lw)
     (injOut P y W ra rb u s x z).records reg i = s.records reg i := by
   obtain ⟨ha, hb⟩ := h
   simp only [injOut, State.write]
-  rw [ite_eq_right (fun h' ↦ hb (Prod.ext h'.2 h'.1)), ite_eq_right (fun h' ↦ ha (Prod.ext h'.2 h'.1))]
+  rw [ite_eq_right (fun h' ↦ hb (Prod.ext h'.2 h'.1)),
+    ite_eq_right (fun h' ↦ ha (Prod.ext h'.2 h'.1))]
 
 theorem mem_quad {α : Type*} (F : Bool → Bool → α) (a : α) :
     a ∈ ([false, true].flatMap fun x ↦ [false, true].map fun z ↦ F x z) ↔ ∃ x z, F x z = a := by
@@ -255,12 +258,12 @@ theorem cxBranches_clean {A B : Density lw} (hA : A * A = 1) (hB : B * B = 1) (h
     (hAh : Aᴴ = A) (hBh : Bᴴ = B) {y₀ y₁ y₂ : Fin lw} (h01 : y₀ ≠ y₁) (h02 : y₀ ≠ y₂)
     (h12 : y₁ ≠ y₂) (hA0 : OffWire lw y₀ A) (hA1 : OffWire lw y₁ A) (hA2 : OffWire lw y₂ A)
     (hB0 : OffWire lw y₀ B) (hB1 : OffWire lw y₁ B) (hB2 : OffWire lw y₂ B)
-    {W₀ W₁ W₂ : Fin 1 → Fin lw} (hW₀ : W₀ 0 = y₀) (hW₁ : W₁ 0 = y₁) (hW₂ : W₂ 0 = y₂) (r : Fin 6 → Nat × CReg)
-    (s : State (Density lw)) :
+    {W₀ W₁ W₂ : Fin 1 → Fin lw} (hW₀ : W₀ 0 = y₀) (hW₁ : W₁ 0 = y₁) (hW₂ : W₂ 0 = y₂)
+    (r : Fin 6 → Nat × CReg) (s : State (Density lw)) :
     ∀ s' ∈ injBranches (A * B) A B false true true y₀ y₁ y₂ W₀ W₁ W₂ r s,
       reset0 lw y₀ (reset0 lw y₁ (reset0 lw y₂ s'.quantum)) =
-        (1 / 64 : ℂ) • ((eigP A + eigM A * B) * reset0 lw y₀ (reset0 lw y₁ (reset0 lw y₂ s.quantum)) *
-          (eigP A + eigM A * B)ᴴ) := by
+        (1 / 64 : ℂ) • ((eigP A + eigM A * B) *
+        reset0 lw y₀ (reset0 lw y₁ (reset0 lw y₂ s.quantum)) * (eigP A + eigM A * B)ᴴ) := by
   have hABAB : A * B * (A * B) = 1 := by
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc B, hAB, Matrix.mul_assoc, hB, Matrix.mul_one, hA]
   have hABh : (A * B)ᴴ = A * B := by rw [Matrix.conjTranspose_mul, hAh, hBh, hAB]
@@ -308,12 +311,12 @@ theorem czBranches_clean {A B : Density lw} (hA : A * A = 1) (hB : B * B = 1) (h
     (hAh : Aᴴ = A) (hBh : Bᴴ = B) {y₀ y₁ y₂ : Fin lw} (h01 : y₀ ≠ y₁) (h02 : y₀ ≠ y₂)
     (h12 : y₁ ≠ y₂) (hA0 : OffWire lw y₀ A) (hA1 : OffWire lw y₁ A) (hA2 : OffWire lw y₂ A)
     (hB0 : OffWire lw y₀ B) (hB1 : OffWire lw y₁ B) (hB2 : OffWire lw y₂ B)
-    {W₀ W₁ W₂ : Fin 1 → Fin lw} (hW₀ : W₀ 0 = y₀) (hW₁ : W₁ 0 = y₁) (hW₂ : W₂ 0 = y₂) (r : Fin 6 → Nat × CReg)
-    (s : State (Density lw)) :
+    {W₀ W₁ W₂ : Fin 1 → Fin lw} (hW₀ : W₀ 0 = y₀) (hW₁ : W₁ 0 = y₁) (hW₂ : W₂ 0 = y₂)
+    (r : Fin 6 → Nat × CReg) (s : State (Density lw)) :
     ∀ s' ∈ injBranches A B (A * B) true true false y₀ y₁ y₂ W₀ W₁ W₂ r s,
       reset0 lw y₀ (reset0 lw y₁ (reset0 lw y₂ s'.quantum)) =
-        (1 / 64 : ℂ) • ((eigP A + eigM A * B) * reset0 lw y₀ (reset0 lw y₁ (reset0 lw y₂ s.quantum)) *
-          (eigP A + eigM A * B)ᴴ) := by
+        (1 / 64 : ℂ) • ((eigP A + eigM A * B) *
+        reset0 lw y₀ (reset0 lw y₁ (reset0 lw y₂ s.quantum)) * (eigP A + eigM A * B)ᴴ) := by
   have hABAB : A * B * (A * B) = 1 := by
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc B, hAB, Matrix.mul_assoc, hB, Matrix.mul_one, hA]
   have hABh : (A * B)ᴴ = A * B := by rw [Matrix.conjTranspose_mul, hAh, hBh, hAB]
@@ -412,7 +415,8 @@ theorem runBase_three_then (ctx : VContext) (ops₁ ops₂ ops₃ : List Operand
           (FormalRV.Compile.CanonicalPreparationChart.boundedPorts lw (dc + ctx.eval a₁) _ h₁)
           (FormalRV.Compile.CanonicalPreparationChart.boundedPorts lw (dc + ctx.eval a₂) _ h₂)
           ![(ctx.eval r₀.idx, r₀.reg), (ctx.eval r₁.idx, r₁.reg), (ctx.eval r₂.idx, r₂.reg),
-            (ctx.eval r₃.idx, r₃.reg), (ctx.eval r₄.idx, r₄.reg), (ctx.eval r₅.idx, r₅.reg)] s) := by
+            (ctx.eval r₃.idx, r₃.reg), (ctx.eval r₄.idx, r₄.reg), (ctx.eval r₅.idx, r₅.reg)]
+            s) := by
   have e3 : ∀ s₂, runBase dc lw k ctx (injectLeaves ops₃ a₂ r₄ r₅ u₃ ++ ls) s₂ =
       collect (runBase dc lw k ctx ls) ([false, true].flatMap fun x₂ ↦ [false, true].map fun z₂ ↦
         injOut (product lw w₃) ⟨dc + ctx.eval a₂, by omega⟩
@@ -480,8 +484,8 @@ theorem injBranches_view {P₁ P₂ P₃ : Density lw} (h₁ : P₁ * P₁ = 1) 
   rw [injOut_quantum h₃ h₃h h₃2 W₂, injOut_quantum h₂ h₂h h₂1 W₁, injOut_quantum h₁ h₁h h₁0 W₀,
     Wiring.clean_killSrcs]
   change ω.clean (reset0 lw y₀ (reset0 lw y₁ (reset0 lw y₂ _))) = _
-  rw [List.foldr_nil, three_injections_gen h₁ h₂ h₃ h01 h02 h12 h₁0 h₁1 h₁2 h₂0 h₂1 h₂2 h₃0 h₃1 h₃2 hW₀ hW₁ hW₂,
-    Wiring.clean_smul, ω.clean_conj hQ (fun w hw ↦ OffWire.conjTranspose (hQ w hw)),
+  rw [List.foldr_nil, three_injections_gen h₁ h₂ h₃ h01 h02 h12 h₁0 h₁1 h₁2 h₂0 h₂1 h₂2 h₃0 h₃1 h₃2
+    hW₀ hW₁ hW₂, Wiring.clean_smul, ω.clean_conj hQ (fun w hw ↦ OffWire.conjTranspose (hQ w hw)),
     show ω.clean (reset0 lw y₀ (reset0 lw y₁ (reset0 lw y₂ s.quantum))) = _
       from ω.clean_resets_view [y₀, y₁, y₂] hq,
     Wiring.view_smul, (ω.killSrcs _).lifts_conj hlift ((ω.killSrcs _).lifts_conjTranspose hlift)]
@@ -703,7 +707,8 @@ theorem hcxhBranches_view {yc yt : Fin lw} (hct : yc ≠ yt)
     (fun w hw ↦ ⟨offT ω₂ _ w hω₂t hw, offT ω₂ _ w hω₂t hw, offT ω₂ _ w hω₂t hw⟩)
     (liftH ω₃ hω₃t) h2 s' hs₃
   have hCZ : ω₃.Lifts (ctrlOp (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) yt
-      (FormalRV.BQCode.Pauli.Z).toMatrix) (ctrlOp (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) yt
+      (FormalRV.BQCode.Pauli.Z).toMatrix)
+      (ctrlOp (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) yt
       (FormalRV.BQCode.Pauli.Z).toMatrix) :=
     ω₃.lifts_add (lifts_eigP (ω₃.lifts_wireOp hω₃c _))
       (ω₃.lifts_mul (lifts_eigM (ω₃.lifts_wireOp hω₃c _)) (ω₃.lifts_wireOp hω₃t _))
@@ -880,7 +885,8 @@ theorem hadBranches_view (xFirst : Bool) {y y₀ y₁ y₂ : Fin lw}
       (injQ (wireOp lw y (hAxisM xFirst)) false *
         (injQ (wireOp lw y (hAxisM' xFirst)) false * injQ (wireOp lw y (hAxisM xFirst)) false))
       (injQ (wireOp lw y (hAxisM xFirst)) false *
-        (injQ (wireOp lw y (hAxisM' xFirst)) false * injQ (wireOp lw y (hAxisM xFirst)) false)) := by
+        (injQ (wireOp lw y (hAxisM' xFirst)) false * injQ (wireOp lw y (hAxisM xFirst))
+        false)) := by
     rw [hAxis_quarters]
     exact (ω.killSrcs _).lifts_smul _ ((ω.killSrcs _).lifts_wireOp hkeep _)
   have h := injBranches_view (hAxis_sq y xFirst) (hAxis'_sq y xFirst) (hAxis_sq y xFirst)

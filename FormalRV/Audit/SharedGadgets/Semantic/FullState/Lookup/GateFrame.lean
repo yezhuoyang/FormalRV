@@ -4,15 +4,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Core.WordContract
 /-!
 # A leaf's gate tree as a word map among measuring rows
 
-This module reads a leaf's own gate tree as a word map on every word (`gateWordN`, `gate_pairActionW`)
-and proves that it neither reads nor writes a record band it does not touch (`bandFrame_gateWord`). So
-the gate tree can follow rows whose records were already forgotten: `gate_afterS` is
-`MargAction.afterS` for a gate tree, with the superposition before and after named by their words and
-the gates checked bit by bit on the words before.
+This module reads a leaf's own gate tree as a word map on every word (`gateWordN`,
+`gate_pairActionW`) and proves that it neither reads nor writes a record band it does not touch
+(`bandFrame_gateWord`). So the gate tree can follow rows whose records were already forgotten:
+`gate_afterS` is `MargAction.afterS` for a gate tree, with the superposition before and after named
+by their words and the gates checked bit by bit on the words before.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### A gate tree among measuring rows
 
@@ -42,7 +41,7 @@ theorem gateWordN_lt (dim : Nat) (g : Gate) (x : Nat) : gateWordN dim g x < 2 ^ 
 /-- a well-typed gate tree carries every word to its `gateWordN` -/
 theorem gate_pairActionW (dim : Nat) (g : Gate) (hwt : Gate.WellTyped dim g) :
     PairAction (gateCom dim g) id (fun z ↦ word dim (gateWordN dim g z)) :=
-  gate_pairAction dim g hwt (gateWordN dim g) (fun z q hq ↦ (testBit_bitWord _ dim q hq).symm)
+  gate_pairAction dim g hwt (gateWordN dim g) (fun _z q hq ↦ (testBit_bitWord _ dim q hq).symm)
 
 /-- a gate tree that touches no wire of `[lo, hi)` neither reads nor writes that band -/
 theorem bandFrame_gateWord {dim lo hi : Nat} {g : Gate} (hhi : hi ≤ dim)

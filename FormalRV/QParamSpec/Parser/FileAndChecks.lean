@@ -7,9 +7,9 @@ The whole-file reader `parseFile`; the checks that make `q:`, `c:` and call name
 call resolves at the declared arity, no body has more measurement sites than its `c:` declares,
 every wire expression is compared with the enclosing `q:`, decided by the affine discharge when the
 obligation is affine in one binder and returned as an obligation otherwise); the record base and the
-record band across calls, where a call is a record origin; `checkFile` and the consumers' entry point
-`parseChecked`, so the file's whole reader sits in this part; and the right-nested normal form `nSeq`
-under which a printed and a parsed `Circ.seq` chain are compared.
+record band across calls, where a call is a record origin; `checkFile` and the consumers' entry
+point `parseChecked`, so the file's whole reader sits in this part; and the right-nested normal form
+`nSeq` under which a printed and a parsed `Circ.seq` chain are compared.
 -/
 
 namespace Exercise.Parser
@@ -343,8 +343,9 @@ partial def wireExprsB (rb : String → Option Nat) (bs : List (String × GExpr)
   -- declared `q:` is the top of the qubit band and records sit at or above it by construction — so
   -- `slot < q:` is false the moment the convention holds.  Measured before this fix: 22 such
   -- obligations across the five `.prog` files, including the hard-false `rec+m < rec+m` on Shor
-  -- (no binders, so not even a parameter point could rescue it).  `Exercise/Core/WireCensus.lean:87`
-  -- has always made this exclusion (`| .measure q _ => [q]`); `wireExprsB` never got it.
+  -- (no binders, so not even a parameter point could rescue it).
+  -- `Exercise/Core/WireCensus.lean:87` has always made this exclusion (`| .measure q _ => [q]`);
+  -- `wireExprsB` never got it.
   | .measure q _ => [(bs, q)]
   | .cif _ b => wireExprsB rb bs b
   | .cifPar v n _ _ b => wireExprsB rb (bs ++ [(v, n)]) b
@@ -548,9 +549,9 @@ def dischargeWire (bs : List (String × GExpr)) (wire W : GExpr) : Option String
 
 `slotsInOrder` has no `.call` arm, so a unit that measures nothing and delegates everything showed
 an empty slot list and the whole classical block was a no-op on it.  That is exactly the shape of
-`MeasAdderLegacy.prog`'s and `LookupLegacy.prog`'s top-level program, and it is why a free `cb` survived every
-check.  **A call is a record origin**, and its origin is the argument sitting at the callee's
-record-base parameter.
+`MeasAdderLegacy.prog`'s and `LookupLegacy.prog`'s top-level program, and it is why a free `cb`
+survived every check.  **A call is a record origin**, and its origin is the argument sitting at the
+callee's record-base parameter.
 
 What (1d) decides, and what it does not.  Every record origin lies on the `+`/`-` spine of the
 unit's base, and four further cases are refused, each with a fixture in `ParserCheck` §11–§12:
@@ -897,7 +898,8 @@ def isConsumerBody (bt : BandTbl) (d : GadgetDecl) : Bool :=
   --    exempted as a consumer, which is `ParserCheck` §11b (B3) and a straight vacuity.
   (bandOf bt d.name).isSome
     && (recWrites d.body).isEmpty && !(recReads d.body).isEmpty
-    && (callArgSites d.body).all (fun q => (bandOf bt (if isRev q.1 then dropRev q.1 else q.1)).isNone)
+    && (callArgSites d.body).all
+      (fun q => (bandOf bt (if isRev q.1 then dropRev q.1 else q.1)).isNone)
 
 /-- The names of the file's consumer gadgets.  Computed against the full band table: a consumer
     by definition makes no record-bearing call, so this is a single pass, not a fixpoint. -/
@@ -1239,10 +1241,12 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
     --   column".  The spec column's one reader is `QParamParser`, which resolves the call properly
     --   and is what `qparmspec_def` binds.  Without this, `parseChecked` refused every program file
     --   whose precondition calls a `define` — `Lookup` and `Shor` both, and a one-`define`
-    --   file reproduces it.  A genuinely unbound name is still refused, because it is not `#define`.
+    --   file reproduces it.  A genuinely unbound name is still refused, because it is not
+    --   `#define`.
     -- The block's own prefix binders are in scope, exactly as `GRAMMAR.md` §4's binder
     --   table says: a quantifier binds over the block it heads.
-    match (s.requires.freeVars (dimVar :: f.params ++ formals ++ s.binders)).filter (· != defineErrVar) with
+    match (s.requires.freeVars (dimVar :: f.params ++ formals ++ s.binders)).filter
+      (· != defineErrVar) with
     | n :: _ => throw (.specFreeName s.unit n)
     | []     => pure ()
     -- An array read is admitted exactly when the file declares the array.  A declared name is

@@ -9,7 +9,6 @@ are spread over files of ten because a worker keeps what each check allocated.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation
 

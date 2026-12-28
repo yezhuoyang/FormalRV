@@ -3,16 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Fa
 /-!
 # Conditional output envelope of the parsed A2 third-step candidate
 
-This module defines the exact conditional output envelope of the parsed third-step candidate: the output
-writer `output`, the sign `phase`, the half weight `scale` and the amplitude family `family`, combined in
-`target`. `source_shape` pins the row's `ensures` to `target` by `rfl`, and `family_vector`, `target_vector`
-and `prepared_output` give their vectors and prepared state. Both nested source scalars and the square-root
-half weight remain explicit.
+This module defines the exact conditional output envelope of the parsed third-step candidate: the
+output writer `output`, the sign `phase`, the half weight `scale` and the amplitude family `family`,
+combined in `target`. `source_shape` pins the row's `ensures` to `target` by `rfl`, and
+`family_vector`, `target_vector` and `prepared_output` give their vectors and prepared state. Both
+nested source scalars and the square-root half weight remain explicit.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2PostFamily
 
@@ -64,14 +62,14 @@ theorem family_vector (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
   apply Finset.sum_congr rfl
   intro z _
   have hw0 : (c.withVar "z" (z : ℂ)).lookupVar "w3" = (v "w3" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "w3"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (2 * v "w3") (evalF_lit_any _ _ _ _)
       (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw0)))]
   apply Finset.sum_congr rfl
   intro ad _
   have hw1 : ((c.withVar "z" (z : ℂ)).withVar "addr" (ad : ℂ)).lookupVar "w3" =
-      (v "w3" : ℂ) := by simpa [Ctx.withVar, Ctx.lookupVar] using! hv "w3"
+      (v "w3" : ℂ) := by simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw1))]
   apply Finset.sum_congr rfl
@@ -79,7 +77,7 @@ theorem family_vector (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
   have hw2 : Ctx.lookupVar
       (((c.withVar "z" (z : ℂ)).withVar "addr" (ad : ℂ)).withVar "x" (x : ℂ))
       "w3" = (v "w3" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "w3"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw2))]
   apply Finset.sum_congr rfl
@@ -87,7 +85,7 @@ theorem family_vector (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
   have he : Ctx.lookupVar (Ctx.withVar
       (((c.withVar "z" (z : ℂ)).withVar "addr" (ad : ℂ)).withVar "x" (x : ℂ))
       "y" (y : ℂ)) "ell" = (v "ell" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "ell"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "ell"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (evalF_lit_any _ _ _ _)
       (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ he) (evalF_lit_any _ _ _ _)))]

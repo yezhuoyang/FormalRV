@@ -5,16 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3AddB
 /-!
 # ANF lookup arithmetic with its conditional add-back: definitions
 
-This module defines the data for composing the corrected ANF lookup arithmetic with its conditional add-back
-row: the add-back record base `backBase`, the add-back context values `backValues`, the records before it
-`before` (with `before_mem`), and the word map `core` of the release after the cleared addition. The
-composition itself is not proved in this module; the readout source-row consumption and the parsed parent
-binding are separate obligations.
+This module defines the data for composing the corrected ANF lookup arithmetic with its conditional
+add-back row: the add-back record base `backBase`, the add-back context values `backValues`, the
+records before it `before` (with `before_mem`), and the word map `core` of the release after the
+cleared addition. The composition itself is not proved in this module; the readout source-row
+consumption and the parsed parent binding are separate obligations.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareAnfAddBackConsume
 

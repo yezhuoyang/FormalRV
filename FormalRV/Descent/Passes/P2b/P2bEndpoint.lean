@@ -36,7 +36,8 @@ theorem endpoint_after_ctrl {slots : SlotTable} {anc : GExpr} {u : SrcUnit}
         D ≤ ab → ab + Bmax ≤ mb → mb + Rmax ≤ ma → ma < dim →
         (∀ R, dict u'.2 = some R →
           AdmitL (AdmitCall u'.1 (SynthOK D ae) D ae n) (SynthOK D ae) D ae env 0 R) →
-        Endpoint u'.1 Synthesis.truncate (truncEps ae) L ae dim D Bmax Rmax ab mb ma env u'.2 T := by
+        Endpoint u'.1 Synthesis.truncate (truncEps ae) L ae dim D Bmax Rmax ab mb ma env
+        u'.2 T := by
   obtain ⟨u', hu, hG, hT⟩ := compileWithCtrl_spec h
   rw [compileGadgets_raw] at hG
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hG

@@ -15,7 +15,6 @@ the width `Q` and, for the 54, at the width `q` too.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Control
 

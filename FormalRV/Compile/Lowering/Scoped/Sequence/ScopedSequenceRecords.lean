@@ -4,11 +4,11 @@ import FormalRV.Compile.Lowering.Scoped.ScopedFamilyConditional
 /-!
 # Record-aware scoped sequence walk
 
-The scoped sequence compiler carries its generated record-origin context into each following conditional. This
-module defines its `State`, `Output`, derivation `Lowered`, and the executable `lower` and `lowerWithScope`;
-the dependent state rules out a detached selector history, and `Plain` keeps depth-zero conditional leaves out
-of the ordinary-leaf constructor. `Lowered.record_suffix`, `leaf_tracked`, `Lowered.executeRecords` and
-`Lowered.tracked` give the record facts.
+The scoped sequence compiler carries its generated record-origin context into each following
+conditional. This module defines its `State`, `Output`, derivation `Lowered`, and the executable
+`lower` and `lowerWithScope`; the dependent state rules out a detached selector history, and `Plain`
+keeps depth-zero conditional leaves out of the ordinary-leaf constructor. `Lowered.record_suffix`,
+`leaf_tracked`, `Lowered.executeRecords` and `Lowered.tracked` give the record facts.
 -/
 
 namespace FormalRV.Compile.ScopedSequenceRecords

@@ -6,15 +6,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Core.WordContract
 # The cells of `unaryQROMSegCoh` as word maps and measuring rows
 
 This module gives the gadget's own cells as full-state actions. One level is `CCX`, the upper half,
-`CX`, the lower half, `CX`, then a measure-uncompute cell: `H` on the ancilla, measure it, and on `1`
-apply `CZ(ctrl, addr)` and reset the ancilla. It proves the gate word maps (`ccxN`, `cxN`,
-`ccx_pairAction`, `cx_pairAction`), the cell as a measuring row that clears the ancilla coherently with a
-fair, forgotten record (`cell_margAction`), and the `d = 0` leaf that XORs the table entry into the
-position wires under the control (`leaf_pairAction`).
+`CX`, the lower half, `CX`, then a measure-uncompute cell: `H` on the ancilla, measure it, and on
+`1` apply `CZ(ctrl, addr)` and reset the ancilla. It proves the gate word maps (`ccxN`, `cxN`,
+`ccx_pairAction`, `cx_pairAction`), the cell as a measuring row that clears the ancilla coherently
+with a fair, forgotten record (`cell_margAction`), and the `d = 0` leaf that XORs the table entry
+into the position wires under the control (`leaf_pairAction`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `unaryQROMSegCoh`: the gadget's own cells
 
@@ -43,20 +42,20 @@ def cxN (a t z : Nat) : Nat := if z.testBit a then z ^^^ 2 ^ t else z
 
 theorem ccxN_ne {a b t z q : Nat} (h : q ≠ t) : (ccxN a b t z).testBit q = z.testBit q := by
   unfold ccxN
-  split <;> simp [testBit_flip, Ne.symm h]
+  split <;> simp [Ne.symm h]
 
 theorem ccxN_at (a b t z : Nat) :
     (ccxN a b t z).testBit t = xor (z.testBit t) (z.testBit a && z.testBit b) := by
   unfold ccxN
-  cases h : (z.testBit a && z.testBit b) <;> simp [testBit_flip]
+  cases h : (z.testBit a && z.testBit b) <;> simp
 
 theorem cxN_ne {a t z q : Nat} (h : q ≠ t) : (cxN a t z).testBit q = z.testBit q := by
   unfold cxN
-  split <;> simp [testBit_flip, Ne.symm h]
+  split <;> simp [Ne.symm h]
 
 theorem cxN_at (a t z : Nat) : (cxN a t z).testBit t = xor (z.testBit t) (z.testBit a) := by
   unfold cxN
-  cases h : z.testBit a <;> simp [testBit_flip]
+  cases h : z.testBit a <;> simp
 
 theorem ccxN_lt {dim a b t z : Nat} (hz : z < 2 ^ dim) (ht : t < dim) : ccxN a b t z < 2 ^ dim := by
   unfold ccxN; split
@@ -149,7 +148,7 @@ theorem cell_margAction {dim q ct ad r : Nat} (hq : q < dim) (hr : r < dim) (hct
     · rw [update_neq _ _ _ _ hw]
       unfold cellPreN
       simp only [testBit_setRegN]
-      split_ifs <;> first | rfl | omega | simp
+      split_ifs <;> first | rfl | omega
   intro z z' _ _
   have hmix := FormalRV.QParamSpec.BasisMixedEventDistance.forgetRest_normalized_mix dim [r]
     (restWires dim (gapWires dim r (r + 1)))
@@ -242,7 +241,7 @@ theorem leaf_fold_eq {W pb ps sl ss ctl t : Nat} (hinj : PosInj pb ps sl ss W)
   · obtain ⟨i, hi, rfl⟩ := hq
     rw [hp i hi, testBit_posXorN_at _ _ _ _ _ _ W i hinj hi, bitN_mul_bit]
     simp
-  · push_neg at hq
+  · push Not at hq
     rw [ho q hq, testBit_posXorN_off _ _ _ _ _ _ W q hq]
 
 /-- the leaf's own gates: the entry is XORed into the position wires under the control -/

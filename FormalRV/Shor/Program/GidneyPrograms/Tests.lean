@@ -49,8 +49,8 @@ def tbarGE (T : Nat → Nat) (kL kH : Nat) : Nat → Nat := fun row =>
     if bit then acc + 2 ^ h else acc) 0
 
 /-- **`tbarGE`, at a table slice.**  Identical to `tbarGE` except that it reads the source
-table at `S + (h' <<< kL) + l'` rather than at `(h' <<< kL) + l'`.  `tbarGEAt T kL kH 0 = tbarGE T kL kH`
-definitionally on every row.
+table at `S + (h' <<< kL) + l'` rather than at `(h' <<< kL) + l'`.
+`tbarGEAt T kL kH 0 = tbarGE T kL kH` definitionally on every row.
 
 Why this exists.  The measured unlookup's phase fixup is a function of the table that was read.
 Gidney 2019's own reference implementation makes that structural — the fixup loop reads `table[j]`,
@@ -135,18 +135,20 @@ def arrs : ArrEnv :=
     -- `Tbar` — the EXOR-polynomial table, previously unbound.
     --
     -- `maskedPhaseFlips` reads `bitOf (idx "Tbar" (tOff + mL)) mH`, and `GExpr.eval` resolves a
-    -- Missing array to 0 (`GExpr.eval` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`).  With no binding every masked phase flip was skipped,
-    -- so `phaseupPP` computed the power products, applied zero phases, and uncomputed them -- an
-    -- elaborate identity, of the same class as the recorded "loop4 is an identity" defect.
-    -- Slice-indexed, as of the measured-unlookup repair.
+    -- Missing array to 0 (`GExpr.eval` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`).  With
+    -- no binding every masked phase flip was skipped, so `phaseupPP` computed the power products,
+    -- applied zero phases, and uncomputed them -- an elaborate identity, of the same class as the
+    -- recorded "loop4 is an identity" defect. Slice-indexed, as of the measured-unlookup repair.
     --
-    -- `rowsPerSlice = W * 2^kL = 5 * 2 = 10` at the shipped shape (`W = 5`, `w = 3`, `kL = w/2 = 1`),
-    -- matching the row layout `row = tOff*rowsPerSlice + i*2^kL + l` that `ge2021Unlookup` emits.
+    -- `rowsPerSlice = W * 2^kL = 5 * 2 = 10` at the shipped shape (`W = 5`, `w = 3`,
+    -- `kL = w/2 = 1`), matching the row layout `row = tOff*rowsPerSlice + i*2^kL + l` that
+    -- `ge2021Unlookup` emits.
     --
     -- The SWAP is provably conservative: `tbarFamGE_below` shows that for `row < rowsPerSlice`
-    -- this is the old binding row-for-row, and `tbarGEAt_zero` is `rfl`.  Slice 0 is exactly what it
-    -- was, so every existing slice-0 fact — `MaskedPhaseDischarge`'s measured mask included — stands.
-    -- The `#guard`s beside those theorems pin both directions: slice 0 agrees, slice 8 differs.
+    -- this is the old binding row-for-row, and `tbarGEAt_zero` is `rfl`.  Slice 0 is exactly what
+    -- it was, so every existing slice-0 fact — `MaskedPhaseDischarge`'s measured mask included —
+    -- stands. The `#guard`s beside those theorems pin both directions: slice 0 agrees, slice 8
+    -- differs.
   , ("Tbar", tbarFamGE tSrc 1 2 10) ]
 
 -- Every measurement in the library stores into its own wire's slot (`c = q`).
@@ -291,7 +293,8 @@ private def truncatedChainCxControl (i : GExpr) : Circ :=
 -- counter that counts nothing.
 #guard
   chk! s!"ATTRIBUTION: cz/mz counters on the three cells — shipped ({czCount (measANDNRelease n0 n1 n2 (lit 3))},{mzCellCount (measANDNRelease n0 n1 n2 (lit 3))}), no-fixup ({czCount (measNoFixupRelease n2)},{mzCellCount (measNoFixupRelease n2)}), Z-basis ({czCount (zBasisReleaseControl n2)},{mzCellCount (zBasisReleaseControl n2)})"
-    (czCount (measANDNRelease n0 n1 n2 (lit 3)) == 1 && mzCellCount (measANDNRelease n0 n1 n2 (lit 3)) == 0
+    (czCount (measANDNRelease n0 n1 n2 (lit 3)) == 1 &&
+    mzCellCount (measANDNRelease n0 n1 n2 (lit 3)) == 0
       && czCount (measNoFixupRelease n2) == 0 && mzCellCount (measNoFixupRelease n2) == 0
       && czCount (zBasisReleaseControl n2) == 0 && mzCellCount (zBasisReleaseControl n2) == 1)
 
@@ -370,8 +373,10 @@ private def readAcc (out : List Bool) (q reg : Nat) : Nat :=
 -- ...and `embed` really does move the adder: at two different bases it touches disjoint wires.
 #guard
   let e : VarEnv := [("reg",4),("cb",0)]
-  let at0 := inst gidneyGadgets arrs e (Circ.embed (lit 0)   (gc "gidneyAddMeasured" [v "reg", v "cb"]))
-  let at1 := inst gidneyGadgets arrs e (Circ.embed (lit 100) (gc "gidneyAddMeasured" [v "reg", v "cb"]))
+  let at0 := inst gidneyGadgets arrs e
+    (Circ.embed (lit 0)   (gc "gidneyAddMeasured" [v "reg", v "cb"]))
+  let at1 := inst gidneyGadgets arrs e
+    (Circ.embed (lit 100) (gc "gidneyAddMeasured" [v "reg", v "cb"]))
   let w0 := Circ.wires e arrs at0
   let w1 := Circ.wires e arrs at1
   chk! s!"embed positions the adder: {w0.length} wires at base 0, disjoint from base 100"
@@ -761,7 +766,8 @@ private def ppRoundTrip (n : Nat) : (Nat → Bool) × (Nat → Bool) :=
 
 #guard
   chk! "powerProduct/Release: workspace returns to |0> at every address pattern"
-    ((List.range 8).all (fun n => (List.range 8).all (fun i => (ppRoundTrip n).1 (10 + i) == false)))
+    ((List.range 8).all (fun n => (List.range 8).all
+    (fun i => (ppRoundTrip n).1 (10 + i) == false)))
 
 -- The one that was false before.  A Z-basis sweep over the singleton copies collapses these.
 #guard
@@ -770,9 +776,11 @@ private def ppRoundTrip (n : Nat) : (Nat → Bool) × (Nat → Bool) :=
 
 #guard
   chk! "powerProduct costs 2^k - k - 1 = 4 Toffoli at k=3; the release is Toffoli-FREE"
-    (((Circ.cost? [] arrs (ppInst (Circ.call "powerProduct" [lit 3, lit 0, lit 10] MapExpr.idM))).map (·.toff)
+    (((Circ.cost? [] arrs (ppInst
+    (Circ.call "powerProduct" [lit 3, lit 0, lit 10] MapExpr.idM))).map (·.toff)
         == some 4)
-     && ((Circ.cost? [] arrs (ppInst (Circ.call "powerProductRelease" [lit 3, lit 0, lit 10] MapExpr.idM))).map (·.toff)
+     && ((Circ.cost? [] arrs (ppInst
+       (Circ.call "powerProductRelease" [lit 3, lit 0, lit 10] MapExpr.idM))).map (·.toff)
         == some 0))
 
 

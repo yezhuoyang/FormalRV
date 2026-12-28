@@ -3,15 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Oute
 /-!
 # Modular power computed by pyLoop3
 
-The canonical `pyLoop3` definition computes the modular power consumed by the prime-loop contract. Its window
-counts and evaluator depth remain explicit. `pyLoop3_app_value` interprets the wrapper around the checked
-outer and inner recurrences, and `pyLoop3_full_power` shows that all exponent bits are covered under the range
-declared by `gLoop3`.
+The canonical `pyLoop3` definition computes the modular power consumed by the prime-loop contract.
+Its window counts and evaluator depth remain explicit. `pyLoop3_app_value` interprets the wrapper
+around the checked outer and inner recurrences, and `pyLoop3_full_power` shows that all exponent
+bits are covered under the range declared by `gLoop3`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 800000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Power
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning

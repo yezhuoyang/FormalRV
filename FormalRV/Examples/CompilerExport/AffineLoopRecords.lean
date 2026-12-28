@@ -10,8 +10,6 @@ namespace FormalRV.CompilerExportTests.AffineLoopRecords
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation AddressedPauliMatrix AffineLoopRecordsFixture
 open FormalRV.QEC.Parametric (IdxExpr)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 12000000
 
 def producer : IdxExpr := match source.progBody with
   | some (.app (.forRange _ _ _ (.measP _ site)) _) =>
@@ -59,8 +57,8 @@ theorem selected (n j : Nat) (inside : j < n) :
     funext i s
     simp [SymbolicLoopRecords.pairs, ResourcePitch.band, loopContext, exports, nexpr_eval,
       Nat.mul_comm]
-  rw [SymbolicLoopRecords.resolve, ite_eq_right nonempty, ite_eq_right multiple, ite_eq_left support,
-    summary, paired]
+  rw [SymbolicLoopRecords.resolve, ite_eq_right nonempty, ite_eq_right multiple,
+    ite_eq_left support, summary, paired]
   simp [AffineLoopLookup.resolve, AffineLoopSummary.check, AffineLoopSummary.Compatible,
     AffineLoopLookup.readSites, AffineLoopLookup.readEntry, AffineLoopSummary.Entry.index,
     inside, Nat.mul_comm, loopContext, exports, Except.bind, Bind.bind]

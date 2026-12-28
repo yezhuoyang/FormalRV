@@ -107,7 +107,7 @@ theorem testBit_shrVal {D V i : Nat} (hi : i < D) :
       simp [h1, Nat.add_comm 1 i]
     · rw [ite_eq_right h1]
       simp [h1, Nat.add_comm 1 i]
-  · have hz' : V.testBit 0 = false := by simpa using! hz
+  · have hz' : V.testBit 0 = false := by simpa using hz
     rw [ite_eq_right hz, Nat.testBit_shiftRight, Nat.testBit_mod_two_pow, hz']
     by_cases h1 : i + 1 < D
     · rw [ite_eq_left h1]
@@ -227,7 +227,6 @@ bits. -/
 def gsM (D tr U Wv : Nat) : Bool :=
   gsA U Wv && carryAtB (U >>> (D - tr)) (cmplN tr (gsW D U Wv >>> (D - tr))) tr
 
-set_option maxHeartbeats 8000000 in
 /-- **`iqGcdStep(D, tr, uB, wB, zA, zM, cB, cb)` on words**, called on the caller's wires,
 `zM = zA + 1`.  From the registers `U` and `Wv`, the two flags, the carries and the step's
 `D − 1 + tr` records clear, the flags become `gsA` and `gsM`, the registers `U` and `gsW`,
@@ -519,7 +518,7 @@ theorem testBit_shlVal {D V i : Nat} (hi : i < D) :
       simp [h0]
     · rw [ite_eq_right h0]
       simp [show 1 ≤ i by omega]
-  · have ht' : V.testBit (D - 1) = false := by simpa using! ht
+  · have ht' : V.testBit (D - 1) = false := by simpa using ht
     rw [ite_eq_right ht, Nat.testBit_mod_two_pow, Nat.testBit_shiftLeft, ht']
     by_cases h0 : i = 0
     · rw [ite_eq_left h0]
@@ -537,8 +536,8 @@ theorem shlS_val {b m : Nat} (g : Word) (V : Nat) (hV : ∀ i < m + 1, g (b + i)
   by_cases h1 : b < u ∧ u ≤ b + m
   · have h2 := hV (u - 1 - b) (by omega)
     rw [show b + (u - 1 - b) = u - 1 by omega] at h2
-    rw [ite_eq_left h1, seg_in (by omega) (by omega), testBit_shlVal (by omega), ite_eq_right (by omega),
-      ht, Nat.add_sub_cancel, h2, show u - 1 - b = u - b - 1 by omega]
+    rw [ite_eq_left h1, seg_in (by omega) (by omega), testBit_shlVal (by omega),
+      ite_eq_right (by omega), ht, Nat.add_sub_cancel, h2, show u - 1 - b = u - b - 1 by omega]
   · rw [ite_eq_right h1]
     by_cases h0 : u = b
     · rw [ite_eq_left h0, h0, seg_in (Nat.le_refl _) (by omega), Nat.sub_self,
@@ -564,7 +563,6 @@ def guW (D : Nat) (za zm : Bool) (U' W' : Nat) : Nat :=
 def guA (D : Nat) (za zm : Bool) (U' W' : Nat) : Bool :=
   xor (xor za ((guU zm U' W').testBit 1)) ((guW D za zm U' W').testBit 1)
 
-set_option maxHeartbeats 8000000 in
 /-- **`iqGcdUnstep(D, tr, uB, wB, zA, zM, cB, cb)` on words**, called on the caller's wires,
 `zM = zA + 1`: a step in reverse.  From the registers `U'` and `W'`, the flags `za` and `zm`,
 and the carries and the `tr + (D − 1)` records clear, the swap is undone under `zm`, the second

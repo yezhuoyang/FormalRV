@@ -23,8 +23,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL PLayout PFam FusedGate Trio
-  toffPorts toffRecords toffV toffVLeaves toffGItems
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
+  PLayout PFam FusedGate Trio toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
@@ -45,14 +46,16 @@ theorem agrees_qenv {fams : List String} (vctx : VContext)
 
 /-! ## §2. Operands and the encoding -/
 
-variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout} {dc lw k : Nat}
+variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout}
+    {dc lw k : Nat}
   {π : Protocol} {ck : String → Nat} {πm : ProtocolM} {sums : String → Option GSum}
   {C : IdxExpr} {bound : Nat} {F : List Fact}
 
 /-- Every operand list the run reaches addresses logical wires at its parameter point, and every
 preparation's port fits the register.  A call's obligation is `callOK`: the callee's operands,
 in the callee's context. -/
-def LeavesOK (N : PLayout) (dc lw : Nat) (callOK : VContext → String → List IdxExpr → IdxExpr → Prop)
+def LeavesOK (N : PLayout) (dc lw : Nat)
+    (callOK : VContext → String → List IdxExpr → IdxExpr → Prop)
     (vctx : VContext) : VProg → Prop
   | .leaf (.measure ops _) | .leaf (.frame ops) | .leaf (.condFrame _ ops) =>
       ∃ words, vWordsL N dc lw vctx ops = some words
@@ -146,8 +149,8 @@ simulates the VQEC program through some kernel.  The VQEC context still shows th
 globals `P` at the names `v`'s calls read (`vbelow R v`), the QEC globals are `P`, and no loop
 binder of `v` is read below.  The facts `F` hold, and the rank ceiling `C` is within the call
 budget `bound`. -/
-def Simulates (fams : List String) (C : IdxExpr) (bound : Nat) (F : List Fact) (Γ Γ' : LState) (v : VProg)
-    (q : Prog) : Prop :=
+def Simulates (fams : List String) (C : IdxExpr) (bound : Nat) (F : List Fact) (Γ Γ' : LState)
+    (v : VProg) (q : Prog) : Prop :=
   ∀ vctx env, Agrees fams vctx env → Visible (vbelow R v) P vctx → env.globals = P →
     (∀ x ∈ vbinders v, x ∉ vbelow R v) → LeavesOK N dc lw callOK vctx v → QOK M qcallOK env q →
     FanOK M (wireOf N dc lw k) fcallOK env q →
@@ -205,7 +208,8 @@ theorem simK_rotate {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) (�
     (hq : QOK M qcallOK env (.stmt (.ppmRot (Γ.cur.rotSpec π ng target exp magic al ah cl ch)))) :
     ∃ K, SimK E env Γ (Γ.afterRot ah ch)
       (vevalBody (vLeafL N dc lw) vcall vctx (.leaf (.rotate ng ops exp magic al ah cl ch)))
-      (runBody M qcall env (.stmt (.ppmRot (Γ.cur.rotSpec π ng target exp magic al ah cl ch)))) K := by
+      (runBody M qcall env (.stmt (.ppmRot (Γ.cur.rotSpec π ng target exp magic al ah cl ch))))
+      K := by
   obtain ⟨words, hw⟩ := hok
   obtain ⟨P, hP⟩ := hq
   have hP : M.logical (env.target target) = some P := hP
@@ -274,7 +278,8 @@ theorem simK_condFrame {vctx : VContext} {env : Env} (hA : Agrees fams vctx env)
       · simp only [Kernel.apply, Kernel.branch, State.config, hb, ite_true, Kernel.conjBy,
           List.map_cons, List.map_nil]
         refine ⟨fun u hu ↦ ?_, _, rfl,
-          .cons ⟨⟨ω, F2 * R * F2.conjTranspose, hPo, ?_, ?_⟩, hr.seam, hr.holds, hr.fresh, hr.mirror⟩ .nil⟩
+          .cons ⟨⟨ω, F2 * R * F2.conjTranspose, hPo, ?_, ?_⟩, hr.seam, hr.holds, hr.fresh,
+          hr.mirror⟩ .nil⟩
         · simp only [List.mem_singleton] at hu; subst hu; exact hr.seam
         · simp only [Config.with_quantum, hqt]
           exact conj_encoded E hPV R
@@ -310,7 +315,8 @@ theorem simK_condFrameSrc {vctx : VContext} {env : Env} (hA : Agrees fams vctx e
     · simp only [hb, logicalOf, hP, ite_true]; rfl
     · simp only [Bool.not_eq_true] at hb
       simp only [hb]; rfl
-  · have hbit : s.records site.reg (vctx.eval site.idx) = t.source site.reg (env.eval site.idx) := by
+  · have hbit : s.records site.reg (vctx.eval site.idx) =
+      t.source site.reg (env.eval site.idx) := by
       rw [hr.mirror site.reg hmir, hA.eval hs]
     have hidle : ∀ u ∈ [t], u.seam = .idle := fun u hu ↦ by
       simp only [List.mem_singleton] at hu; subst hu; exact hr.seam
@@ -419,7 +425,8 @@ theorem simK_guardSrc {vctx : VContext} {env : Env} (hA : Agrees fams vctx env)
     · simp only [Bool.not_eq_true] at hbit
       simp only [hbit]
       simp only [Kernel.apply, Kernel.branchSrc, State.config, hbit, Kernel.relabel]; rfl
-  · have hsrc : s.records site.reg (vctx.eval site.idx) = t.source site.reg (env.eval site.idx) := by
+  · have hsrc : s.records site.reg (vctx.eval site.idx) =
+      t.source site.reg (env.eval site.idx) := by
       rw [hr.mirror site.reg hmir, hA.eval hs]
     by_cases hbit : t.source site.reg (env.eval site.idx) = true
     · obtain ⟨S', hS', hsim⟩ := hpb s t hr
@@ -622,7 +629,8 @@ theorem simKR_store {env : Env} {cur : Cursors} {recs : List Entry} {ports : Lis
   refine ⟨⟨Kernel.relabel_additive _, fun t _ ↦ ?_, fun c hc p hp ↦ ?_⟩, fun s t hr ↦ ?_⟩
   · simp only [runBody, stmt, selector]; rfl
   · simp only [Kernel.relabel, List.mem_singleton] at hp; subst hp; exact hc
-  · refine ⟨[s], rfl, fun u hu ↦ ?_, _, rfl, .cons ⟨hr.quantum, hr.seam, hr.holds, hr.fresh, ?_⟩ .nil⟩
+  · refine ⟨[s], rfl, fun u hu ↦ ?_, _, rfl,
+      .cons ⟨hr.quantum, hr.seam, hr.holds, hr.fresh, ?_⟩ .nil⟩
     · simp only [Kernel.apply, Kernel.relabel, List.map_cons, List.map_nil,
         List.mem_singleton] at hu
       subst hu; exact hr.seam
@@ -806,7 +814,8 @@ theorem simK_prepare (hk : 0 < k) {vctx : VContext} {env : Env} (hA : Agrees fam
         (.stmt (prepStmt sp (Γ.cur.prepBand sp))))) K := by
   set b := env.frame.logical + env.eval Γ.cur.logical with hbdef
   have htuple : (env.logicalFamily, env.frame.logical + env.eval (Γ.cur.prepBand sp).lo,
-      env.frame.logical + env.eval (Γ.cur.prepBand sp).hi) = ("LogicalAncilla", b, b + arity sp) := by
+      env.frame.logical + env.eval (Γ.cur.prepBand sp).hi) =
+      ("LogicalAncilla", b, b + arity sp) := by
     simp only [Cursors.prepBand, Env.eval_add, Env.eval_lit, hA.lfam, hbdef, Nat.add_assoc]
   obtain ⟨ch, hch⟩ := (stmtOK_prep env sp _).mp hq.2
   rw [htuple] at hch
@@ -851,16 +860,17 @@ theorem simulates_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb
     {g : IdxExpr} {gv ev : String}
     (hg : ∀ (σ : VarEnv) (aenv : ArrEnv), g.eval σ aenv = if p.eval σ aenv then 1 else 0)
     (hgfree : srcFree g = true) (hgv : reserved gv = true) (hev : reserved ev = true)
-    (hgvΓ : gv ∉ Γ.freeVars) (hevΓ : ev ∉ (⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ : LState).freeVars)
+    (hgvΓ : gv ∉ Γ.freeVars)
+    (hevΓ : ev ∉ (⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ : LState).freeVars)
     (hgvF : gv ∉ factsFV F) (hevF : ev ∉ factsFV F)
     (hgvC : gv ∉ C.freeVars []) (hevC : ev ∉ C.freeVars [])
     (ha : Lays fams πm ck sums C (.nz g :: F) Γ a qa Γ₁)
-    (hb : Lays fams πm ck sums C (.nz (.sub (.lit 1) g) :: F) ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩
-      b qb Γ₂)
+    (hb : Lays fams πm ck sums C (.nz (.sub (.lit 1) g) :: F)
+    ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ b qb Γ₂)
     (hgv₁' : gv ∉ Γ₁.cur.freeVars) (hev₂' : ev ∉ Γ₂.cur.freeVars)
     (iha : Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound (.nz g :: F) Γ Γ₁ a qa)
-    (ihb : Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound (.nz (.sub (.lit 1) g) :: F)
-      ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ Γ₂ b qb) :
+    (ihb : Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound
+    (.nz (.sub (.lit 1) g) :: F) ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ Γ₂ b qb) :
     Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound F Γ
       { Γ₂ with recs := (written sums a ++ written sums b).map .barrier ++ Γ.recs
                 ports := (pmasks sums a ++ pmasks sums b) ++ Γ.ports }
@@ -883,10 +893,10 @@ theorem simulates_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb
     simp only [LeavesOK, hp, ite_true] at hok
     have hqa : QOK M qcallOK (env.bind gv 0) qa := by
       have := hq.1 0 (by rw [hgeval]; simp)
-      simpa using! this
+      simpa using this
     have hfa : FanOK M (wireOf N dc lw k) fcallOK (env.bind gv 0) qa := by
       have := hfan.1 0 (by rw [hgeval]; simp)
-      simpa using! this
+      simpa using this
     have hag : EnvAgreeOn Γ.freeVars env (env.bind gv 0) := envAgreeOn_bind env hgvΓ 0
     have hgb : (env.bind gv 0).eval g = env.eval g :=
       (envAgreeOn_bind env (not_mem_of_srcFree hgfree hgv) 0).eval (fun x hx ↦ hx)
@@ -937,16 +947,16 @@ theorem simulates_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb
     rw [PEntry.hides_congr (envAgreeOn_bind env hgm 0)] at hmh
     exact ⟨m, List.mem_append_left _ hm, hmh⟩
   · -- the first arm never runs, the second once
-    have hp' : p.eval vctx.scope vctx.aenv = false := by simpa using! hp
+    have hp' : p.eval vctx.scope vctx.aenv = false := by simpa using hp
     rw [hp'] at hgeval
     simp only [Bool.false_eq_true, ite_false] at hgeval
     simp only [LeavesOK, hp', Bool.false_eq_true, ite_false] at hok
     have hqb : QOK M qcallOK (env.bind ev 0) qb := by
       have := hq.2 0 (by rw [Env.eval_sub, hgeval]; simp)
-      simpa using! this
+      simpa using this
     have hfb : FanOK M (wireOf N dc lw k) fcallOK (env.bind ev 0) qb := by
       have := hfan.2 0 (by rw [Env.eval_sub, hgeval]; simp)
-      simpa using! this
+      simpa using this
     have hag : EnvAgreeOn (⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ : LState).freeVars env
         (env.bind ev 0) :=
       envAgreeOn_bind env hevΓ 0
@@ -982,16 +992,18 @@ theorem simulates_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb
     have hagp : EnvAgreeOn (Γ.ports.flatMap PEntry.freeVars) env (env.bind ev 0) :=
       hag.mono (fun x hx ↦ ports_mem_freeVars (Γ := ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩) hx)
     have hrec : (env.bind ev 0).recAt Γ₁.cur.records = env.recAt Γ₁.cur.records :=
-      hag.recAt (fun x hx ↦ records_mem_freeVars (Γ := ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩) hx)
+      hag.recAt (fun x hx ↦ records_mem_freeVars (Γ := ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩)
+        hx)
     have hlg : (env.bind ev 0).eval Γ₁.cur.logical = env.eval Γ₁.cur.logical :=
-      hag.eval (fun x hx ↦ logical_mem_freeVars (Γ := ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩) hx)
+      hag.eval (fun x hx ↦ logical_mem_freeVars (Γ := ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩)
+        hx)
     have henter : env.recAt Γ.cur.records ≤ (env.bind ev 0).recAt Γ₁.cur.records := by
       rw [hrec]; exact lays_recAt env ha
     have hlenter : env.eval Γ.cur.logical ≤ (env.bind ev 0).eval Γ₁.cur.logical := by
       rw [hlg]; exact lays_logical env ha
     obtain ⟨S', hS', hsim⟩ := hKb.2 s t
-      (rel_move E (Γ := Γ) (Γ' := ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩) rfl rfl rfl hagr hagp henter
-        hlenter hr)
+      (rel_move E (Γ := Γ) (Γ' := ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩) rfl rfl rfl hagr
+      hagp henter hlenter hr)
     refine ⟨S', hS', simR_mono (fun s' t' hr' ↦ ?_) hsim⟩
     have hlog : (env.bind ev 0).eval Γ₂.cur.logical ≤ env.eval Γ₂.cur.logical :=
       le_of_eq ((envAgreeOn_bind env hev₂ 0).eval (fun x hx ↦ hx))
@@ -1089,8 +1101,8 @@ theorem simKR_trip {env env' : Env} {Γ Γb : LState} {b : VProg} {qb : Prog} (o
     rw [barriers_freeVars]; exact hagr
   have hagp : EnvAgreeOn (Γ.ports.flatMap PEntry.freeVars) env env' :=
     hag.mono (fun x hx ↦ ports_mem_freeVars hx)
-  have hagp' : EnvAgreeOn (((pwritten sums b).map PEntry.barrier ++ Γ.ports).flatMap PEntry.freeVars)
-      env env' := by
+  have hagp' : EnvAgreeOn (((pwritten sums b).map PEntry.barrier ++ Γ.ports).flatMap
+    PEntry.freeVars) env env' := by
     rw [pbarriers_freeVars]; exact hagp
   have hrec : env'.recAt Γ.cur.records = env.recAt Γ.cur.records :=
     hag.recAt (fun x hx ↦ records_mem_freeVars hx)
@@ -1112,7 +1124,8 @@ theorem simKR_trip {env env' : Env} {Γ Γb : LState} {b : VProg} {qb : Prog} (o
   refine ⟨h.1, fun s t hr ↦ ?_⟩
   obtain ⟨S', hS', hsim⟩ := h.2 s t (rel_move E
     (Γ := ⟨Γ.cur.shift (.lit j) W, (written sums b).map .barrier ++ Γ.recs,
-      (pwritten sums b).map .barrier ++ Γ.ports, Γ.blk, Γ.mirror⟩) (Γ' := Γ.trip sums b off W) rfl rfl rfl
+      (pwritten sums b).map .barrier ++ Γ.ports, Γ.blk, Γ.mirror⟩) (Γ' := Γ.trip sums b off W)
+      rfl rfl rfl
     hagr' hagp'
     (le_of_eq htrip_rec.symm) (le_of_eq htrip_log.symm) hr)
   obtain ⟨pre, hpre, hslots⟩ := lays_recs hbody
@@ -1133,7 +1146,8 @@ theorem simKR_trip {env env' : Env} {Γ Γb : LState} {b : VProg} {qb : Prog} (o
     rw [shift_lit_logical]
     have : (j + 1) * env.eval W.logical = j * env.eval W.logical + env.eval W.logical := by ring
     omega
-  exact rel_exit E (Γ.cur.shift (.lit (j + 1)) W) Γ.blk (pre := pre ++ (written sums b).map .barrier)
+  exact rel_exit E (Γ.cur.shift (.lit (j + 1)) W) Γ.blk
+    (pre := pre ++ (written sums b).map .barrier)
     (by rw [hpre, List.append_assoc]; rfl) (hslots.append (coveredBy_barriers (written sums b)))
     hagr.symm (fresh_append _ _ _ _ hr.fresh)
     (by rw [shift_lit_records, shift_lit_records]
@@ -1192,17 +1206,19 @@ abbrev LoopInvL (env : Env) (Γ : LState) (b : VProg) (W : Cursors) (v : String)
 /-- One trip takes the invariant with exports before trip `j` to the one before trip `j + 1`. -/
 theorem simKR_tripX {env : Env} {Γ Γb : LState} {b : VProg} {qb : Prog} {v : String}
     {lo : IdxExpr} {ex : List Export} (W : Cursors) (l j : Nat)
-    (hbody : Lays fams πm ck sums C F (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) b qb Γb)
-    (hex : ∀ e ∈ ex, exportOK sums b v (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb e = true)
-    (hexn : (ex.map (·.site.reg)).Nodup) (hvΓ : v ∉ Γ.freeVars) (hvW : v ∉ W.freeVars)
+    (hbody : Lays fams πm ck sums C F (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v))
+    b qb Γb)
+    (hex : ∀ e ∈ ex, exportOK sums b v (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb
+    e = true) (hexn : (ex.map (·.site.reg)).Nodup) (hvΓ : v ∉ Γ.freeVars) (hvW : v ∉ W.freeVars)
     (hvlo : v ∉ lo.freeVars []) (hl : env.eval lo = l)
     (hpitch : Cursors.Within (env.bind v (l + j)) (Γ.trip sums b (.sub (.var v) lo) W).cur Γb.cur W)
     {f : FormalRV.QParamPPM.Instrument.Step (Density lw)} {g : Step (Fin (2 ^ width))}
     {K : Kernel (Fin (2 ^ width))}
-    (h : SimK E (env.bind v (l + j)) (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb f g K) :
-    SimKR (LoopInvX (sums := sums) E env Γ b W v lo ex l j)
+    (h : SimK E (env.bind v (l + j)) (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb
+    f g K) : SimKR (LoopInvX (sums := sums) E env Γ b W v lo ex l j)
       (fun s t ↦ LoopInvX (sums := sums) E env Γ b W v lo ex l (j + 1) s t ∧
-        LastHolds (env.bind v (l + j)) (tripAdds (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb)
+        LastHolds (env.bind v (l + j))
+        (tripAdds (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb)
           ((env.bind v (l + (j + 1))).recAt (Γ.cur.shift (.lit (j + 1)) W).records) s t) f g K := by
   have hag1 : EnvAgreeOn Γ.freeVars env (env.bind v (l + j)) := envAgreeOn_bind env hvΓ _
   have hag2 : EnvAgreeOn Γ.freeVars env (env.bind v (l + (j + 1))) := envAgreeOn_bind env hvΓ _
@@ -1275,7 +1291,8 @@ theorem simKR_tripX {env : Env} {Γ Γb : LState} {b : VProg} {qb : Prog} {v : S
   have hbase := rel_exit E (Γ.cur.shift (.lit (j + 1)) W) Γ.blk
     (pre := pre ++ famTrip ex lo v ++ (written sums b).map .barrier) (recs := Γ.recs)
     (by rw [hpre]; simp only [LState.tripX, LState.trip, List.append_assoc])
-    ((hslots.append (coveredBy_exports lo (.var v) hex)).append (coveredBy_barriers (written sums b)))
+    ((hslots.append (coveredBy_exports lo (.var v) hex)).append
+      (coveredBy_barriers (written sums b)))
     hagr (fresh_congr _ _ hagr hfr)
     (by
       simp only [Env.recAt, Cursors.shift, Env.eval_add, Env.eval_mul, Env.eval_lit, hfr1, hfr2,
@@ -1426,7 +1443,7 @@ theorem loopInvL_exit {env : Env} {Γ Γb start : LState} {b : VProg} {v : Strin
       (ex.map (·.entry lo hi) ++ lastIf last v (.sub hi (.lit 1)) start Γb)) s t := by
   have h0 := loopInvX_exit E W blk l n hl hn hex hexn hvΓ hvW hvlo hr.1
   cases last with
-  | false => simpa [lastIf] using! h0
+  | false => simpa [lastIf] using h0
   | true =>
     have hpos : 0 < n := by have := hlast rfl; omega
     obtain ⟨hh, hf⟩ := hr.2 hpos
@@ -1451,8 +1468,8 @@ theorem loopInvL_exit {env : Env} {Γ Γb start : LState} {b : VProg} {v : Strin
         (lastOf v (.sub hi (.lit 1)) start Γb) :=
       fresh_last env v _ _ _ (by rw [ha, ← hcur]; exact hf)
     have h1 := rel_insert E h0 hh' hf'
-    show Rel E env ⟨_, (ex.map (·.entry lo hi) ++ lastOf v (.sub hi (.lit 1)) start Γb) ++ _, _, _, _⟩
-      s t
+    show Rel E env ⟨_, (ex.map (·.entry lo hi) ++ lastOf v (.sub hi (.lit 1)) start Γb) ++ _,
+      _, _, _⟩ s t
     rw [List.append_assoc]
     exact h1
 
@@ -1463,8 +1480,8 @@ theorem simulates_forRange {Γ Γb : LState} {v : String} {lo hi : IdxExpr} {b :
     (hvC : v ∉ C.freeVars [])
     (hbody : Lays fams πm ck sums C (.range v lo hi :: F)
       (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) b qb Γb)
-    (hex : ∀ e ∈ ex, exportOK sums b v (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb e = true)
-    (hexn : (ex.map (·.site.reg)).Nodup)
+    (hex : ∀ e ∈ ex, exportOK sums b v (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb
+    e = true) (hexn : (ex.map (·.site.reg)).Nodup)
     (hpitch : ∀ env : Env, env.eval lo ≤ env.eval (.var v) → env.eval (.var v) < env.eval hi →
       Cursors.Within env (Γ.trip sums b (.sub (.var v) lo) W).cur Γb.cur W)
     (last : Bool) (hlast : last = true → ∀ env : Env, env.eval lo < env.eval hi)
@@ -1472,15 +1489,19 @@ theorem simulates_forRange {Γ Γb : LState} {v : String} {lo hi : IdxExpr} {b :
       (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb b qb) :
     Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound F Γ
       (Γ.afterLoopX sums b (.sub hi lo) W Γb.blk (ex.map (·.entry lo hi) ++
-        lastIf last v (.sub hi (.lit 1)) (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb))
+        lastIf last v (.sub hi (.lit 1)) (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v))
+        Γb))
       (.forRange v lo hi b) (.forRange v lo hi qb) := by
   intro vctx env hA hvis hglob hbind hok hq hfan hF hC
   set n := vctx.eval hi - vctx.eval lo with hn
   have hlo' : env.eval lo = vctx.eval lo := hA.eval hlo
   have hhi' : env.eval hi = vctx.eval hi := hA.eval hhi
   have htrip : ∀ j, ∃ K, j < n → SimKR
-      (LoopInvL (sums := sums) E env Γ b W v lo ex (tripAdds (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb) (vctx.eval lo) j)
-      (LoopInvL (sums := sums) E env Γ b W v lo ex (tripAdds (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb) (vctx.eval lo) (j + 1))
+      (LoopInvL (sums := sums) E env Γ b W v lo ex
+      (tripAdds (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb) (vctx.eval lo) j)
+      (LoopInvL (sums := sums) E env Γ b W v lo ex
+        (tripAdds (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb) (vctx.eval lo)
+        (j + 1))
       (vevalBody (vLeafL N dc lw) vcall { vctx with env := (v, vctx.eval lo + j) :: vctx.env } b)
       (runBody M qcall (env.bind v (vctx.eval lo + j)) qb) K := by
     intro j
@@ -1515,15 +1536,19 @@ theorem simulates_forRange {Γ Γb : LState} {v : String} {lo hi : IdxExpr} {b :
   choose K hK using htrip
   refine ⟨chainK K (List.range n), ?_⟩
   have hpairs : List.Forall₂ (fun x y ↦ SimKR
-      (LoopInvL (sums := sums) E env Γ b W v lo ex (tripAdds (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb) (vctx.eval lo) y)
-      (LoopInvL (sums := sums) E env Γ b W v lo ex (tripAdds (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb) (vctx.eval lo) (y + 1))
+      (LoopInvL (sums := sums) E env Γ b W v lo ex
+      (tripAdds (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb) (vctx.eval lo) y)
+      (LoopInvL (sums := sums) E env Γ b W v lo ex
+        (tripAdds (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb) (vctx.eval lo)
+        (y + 1))
       (vevalBody (vLeafL N dc lw) vcall { vctx with env := (v, vctx.eval lo + x) :: vctx.env } b)
       (runBody M qcall (env.bind v (vctx.eval lo + y)) qb) (K y)) (List.range n)
       (List.range' 0 n) := by
     rw [← List.range_eq_range']
     exact List.forall₂_same.mpr (fun j hj ↦ hK j (List.mem_range.mp hj))
   have hloop := simKR_runRange
-    (I := fun j ↦ LoopInvL (sums := sums) E env Γ b W v lo ex (tripAdds (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb) (vctx.eval lo) j)
+    (I := fun j ↦ LoopInvL (sums := sums) E env Γ b W v lo ex
+    (tripAdds (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb) (vctx.eval lo) j)
     (fun _ _ _ h ↦ h.1.seam)
     (F := fun j ↦ vevalBody (vLeafL N dc lw) vcall
       { vctx with env := (v, vctx.eval lo + j) :: vctx.env } b)
@@ -1633,15 +1658,16 @@ theorem simulates_forDown {Γ Γb : LState} {v kv : String} {hi : IdxExpr} {b : 
     simp only [Env.eval_lit, Nat.zero_add] at h1
     have h2 := h1 0 (by
       rw [Env.eval_add, Env.eval_lit]; omega)
-    simpa [envj, Env.eval_sub, Env.eval_lit, hhij, Env.eval_bind_self] using! h2
+    simpa [envj, Env.eval_sub, Env.eval_lit, hhij, Env.eval_bind_self] using h2
   have hfj : ∀ j, j < n → FanOK M (wireOf N dc lw k) fcallOK (envj j) qb := by
     intro j hj
     have h1 := hfan j (by rw [hhi', Env.eval_lit]; omega)
     simp only [Env.eval_lit, Nat.zero_add] at h1
     have h2 := h1 0 (by
       rw [Env.eval_add, Env.eval_lit]; omega)
-    simpa [envj, Env.eval_sub, Env.eval_lit, hhij, Env.eval_bind_self] using! h2
-  have htrip : ∀ j, ∃ K, j < n → SimKR (LoopInvD (sums := sums) E env Γ b W (tripAdds (Γ.trip sums b (.var kv) W) Γb) envj j)
+    simpa [envj, Env.eval_sub, Env.eval_lit, hhij, Env.eval_bind_self] using h2
+  have htrip : ∀ j, ∃ K, j < n →
+    SimKR (LoopInvD (sums := sums) E env Γ b W (tripAdds (Γ.trip sums b (.var kv) W) Γb) envj j)
       (LoopInvD (sums := sums) E env Γ b W (tripAdds (Γ.trip sums b (.var kv) W) Γb) envj (j + 1))
       (vevalBody (vLeafL N dc lw) vcall { vctx with env := (v, n - 1 - j) :: vctx.env } b)
       (runBody M qcall (envj j) qb) K := by
@@ -1671,14 +1697,17 @@ theorem simulates_forDown {Γ Γb : LState} {v kv : String} {hi : IdxExpr} {b : 
     · exact ⟨Kernel.relabel id, fun h ↦ absurd h hj⟩
   choose K hK using htrip
   refine ⟨chainK K (List.range n), ?_⟩
-  have hpairs : List.Forall₂ (fun x y ↦ SimKR (LoopInvD (sums := sums) E env Γ b W (tripAdds (Γ.trip sums b (.var kv) W) Γb) envj y)
+  have hpairs : List.Forall₂
+    (fun x y ↦ SimKR (LoopInvD (sums := sums) E env Γ b W (tripAdds (Γ.trip sums b (.var kv) W) Γb)
+    envj y)
       (LoopInvD (sums := sums) E env Γ b W (tripAdds (Γ.trip sums b (.var kv) W) Γb) envj (y + 1))
       (vevalBody (vLeafL N dc lw) vcall { vctx with env := (v, x) :: vctx.env } b)
       (runBody M qcall (envj y) qb) (K y)) (List.range n).reverse (List.range' 0 n) := by
     rw [← List.range_eq_range', range_reverse, List.forall₂_map_left_iff]
     exact List.forall₂_same.mpr (fun j hj ↦ hK j (List.mem_range.mp hj))
-  have hloop := simKR_runRange (I := fun j ↦ LoopInvD (sums := sums) E env Γ b W (tripAdds (Γ.trip sums b (.var kv) W) Γb) envj j)
-    (fun _ _ _ h ↦ h.1.seam)
+  have hloop := simKR_runRange
+    (I := fun j ↦ LoopInvD (sums := sums) E env Γ b W (tripAdds (Γ.trip sums b (.var kv) W) Γb) envj
+    j) (fun _ _ _ h ↦ h.1.seam)
     (F := fun x ↦ vevalBody (vLeafL N dc lw) vcall { vctx with env := (v, x) :: vctx.env } b)
     (G := fun j ↦ runBody M qcall (envj j) qb) (K := K) n 0 _ hpairs
   rw [← List.range_eq_range', Nat.zero_add] at hloop

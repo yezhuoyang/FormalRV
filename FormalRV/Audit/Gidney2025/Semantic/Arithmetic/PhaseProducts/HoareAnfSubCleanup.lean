@@ -5,13 +5,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.ModAddSub.HoareModA
 # Measured subtraction, then live-tree readout correction and release
 
 This module composes the measured subtraction with the live-tree readout correction and release. The
-subtraction is consumed through its canonical row (`subtraction_row_transport`); old records are transported
-only as a marginal, and the explicit cleanup mixture `cleanup` is forgotten at its boundary
-(`cleanup_avoids`, `branch_zero`, `bandOverW_id`).
+subtraction is consumed through its canonical row (`subtraction_row_transport`); old records are
+transported only as a marginal, and the explicit cleanup mixture `cleanup` is forgotten at its
+boundary (`cleanup_avoids`, `branch_zero`, `bandOverW_id`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareAnfSubCleanup
 

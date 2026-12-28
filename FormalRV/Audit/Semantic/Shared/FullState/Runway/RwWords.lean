@@ -16,7 +16,6 @@ the recycled-window readout reads them.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace GERunway
 

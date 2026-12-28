@@ -5,19 +5,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Requires.OnePrimeCallR
 # Call `requires` of the `abOnePrime` unit: the first loop
 
 This module derives the first loop's `requires` at its call context from the unit's own `requires`
-(`req1`): the call's layout clauses as numbers, and the call's table law as the unit's law at the call's
-arguments. It follows Gidney2025's `OnePrimeCallReq`, whose tools it uses as they are: the clause
-selector `conj` with `holds_conj`, the value-tree tactic `valn`, the table offset `offE`, and the call
-context `ctx1` with the call values `w1v`.
+(`req1`): the call's layout clauses as numbers, and the call's table law as the unit's law at the
+call's arguments. It follows Gidney2025's `OnePrimeCallReq`, whose tools it uses as they are: the
+clause selector `conj` with `holds_conj`, the value-tree tactic `valn`, the table offset `offE`, and
+the call context `ctx1` with the call values `w1v`.
 
-The call is `gOnePrime`'s first call, with the same arguments, and the unit's table law is clause 50 of
-its `requires` as in `gOnePrime`'s. The statement is Gidney2025's `req1` with this unit's row and `ABNum`
-in the hypotheses; neither of the two bounds that `ABNum` weakens enters.
+The call is `gOnePrime`'s first call, with the same arguments, and the unit's table law is clause 50
+of its `requires` as in `gOnePrime`'s. The statement is Gidney2025's `req1` with this unit's row and
+`ABNum` in the hypotheses; neither of the two bounds that `ABNum` weakens enters.
 -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
@@ -45,7 +44,7 @@ theorem req1 (FL : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar 
       [("tOff", offE "offL1")] FL v (w1v v) (by decide) (by decide)
       (lookup_keys _ _ (by decide)) ?_ _ (by decide) c1 c ?_ (fun s _ _ => hv s) ?_ ?_
     · intro c2 h2 x t hx
-      obtain ⟨rfl, rfl⟩ : x = "tOff" ∧ t = offE "offL1" := by simpa using! lookup_some _ _ _ hx
+      obtain ⟨rfl, rfl⟩ : x = "tOff" ∧ t = offE "offL1" := by simpa using lookup_some _ _ _ hx
       exact offE_value _ _ _ _ _ (h2 _ (by decide) (by decide)) (h2 _ (by decide) (by decide))
         (h2 _ (by decide) (by decide))
     · exact Ag.of_values _ _ _ _ _ hw hv (fun s hs => w1v_ne v s hs) rfl rfl
@@ -64,27 +63,27 @@ theorem req1 (FL : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar 
   simp only [SProp'.holds]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hlaw⟩
   · apply holds_lt <;> valn hvv, hw
-    all_goals omega
+    omega
   · apply holds_le <;> valn hvv, hw
-    all_goals omega
+    omega
   · apply holds_le <;> valn hvv, hw
-    all_goals omega
+    omega
   · apply holds_lt <;> valn hvv, hw
-    all_goals omega
+    omega
   · apply holds_eq <;> valn hvv, hw
-    all_goals rfl
+    rfl
   · apply holds_le <;> valn hvv, hw
-    all_goals omega
+    omega
   · apply holds_le <;> valn hvv, hw
-    all_goals omega
+    omega
   · apply holds_le <;> valn hvv, hw
-    all_goals omega
+    omega
   · apply holds_le <;> valn hvv, hw
-    all_goals omega
+    omega
   · apply holds_le <;> valn hvv, hw
     all_goals first | omega | (rw [← hst]; omega)
   · apply holds_le <;> valn hvv, hw
-    all_goals omega
+    omega
 
 #verify_clean req1
 

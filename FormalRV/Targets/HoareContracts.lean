@@ -309,6 +309,6 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.TrivialCircuitFailsTh
 
 The Hoare contracts of the parsed paper sources (GE2021, Gidney2025, CainXu2026, Textbook) with the
 shared composition, arithmetic and readout rules they use. CI builds it through
-`scripts/build/build_hoare.py`, which first re-elaborates every program binding it reaches (Lake does
-not track the `.prog` files those modules read). It is part of `FormalRV.Targets.All`.
+`scripts/build/build_hoare.py`, which first re-elaborates every program binding it reaches (Lake
+does not track the `.prog` files those modules read). It is part of `FormalRV.Targets.All`.
 -/

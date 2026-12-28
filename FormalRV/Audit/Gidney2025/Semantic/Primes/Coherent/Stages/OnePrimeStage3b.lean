@@ -3,14 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Stages.OnePrimeStage3
 /-!
 # The third loop as a branching stage
 
-This module makes the third loop a branching stage of the branch invariant (`l3_stage`): its parsed given
-row, read at every reading `k` of its records (the row bound at `rec = k`), gives the branch rows, and the
-row bound at any reading forgets the same wires (`l3Rest_rec`).
+This module makes the third loop a branching stage of the branch invariant (`l3_stage`): its parsed
+given row, read at every reading `k` of its records (the row bound at `rec = k`), gives the branch
+rows, and the row bound at any reading forgets the same wires (`l3Rest_rec`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -67,23 +65,27 @@ theorem l3Rest_rec (k : Nat) :
   have hw' : ∀ s, (cc.withVar "rec" (k : ℂ)).lookupVar s = (Symbolic.Env.update w "rec" k s : ℂ) :=
     bind_values cc w hw "rec" k
   have ht' : ∀ n, (cc.withVar "rec" (k : ℂ)).lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ) :=
-    fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n
+    fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n
   have hwa : ∀ s, (ampC (cc.withVar "rec" (k : ℂ)) 0).lookupVar s =
       (Symbolic.Env.update w "rec" k s : ℂ) := fun s ↦ hw' s
   have hold := hold_draft _ _ (hr k 0)
   obtain ⟨h, htop⟩ := layout_draft _ _ (Symbolic.Env.update w "rec" k) hwa (hr k 0)
   obtain ⟨hmod, hmle⟩ := modulus_eq (F + 2 * Symbolic.Env.update w "rec" k "W3a" +
-    2 * Symbolic.Env.update w "rec" k "W3b" + 40) _ (Symbolic.Env.update w "rec" k) hwa h aenv (fun n ↦ ht' n) TB hT hold
+    2 * Symbolic.Env.update w "rec" k "W3b" + 40) _ (Symbolic.Env.update w "rec" k) hwa h aenv
+    (fun n ↦ ht' n) TB hT hold
   have hp1 : 1 < TB.pr (Symbolic.Env.update w "rec" k "i") := by have := h.modulus_pos; omega
   have hcap : TB.pr (Symbolic.Env.update w "rec" k "i") ≤
       2 ^ (Symbolic.Env.update w "rec" k "W3b" * Symbolic.Env.update w "rec" k "w3") := by
     rw [← hmod]; exact hmle.trans (Nat.pow_le_pow_right (by norm_num) h.covers_residue)
-  have hpg : 2 * Symbolic.Env.update w "rec" k "w3" + 1 ≤ 2 ^ (2 * Symbolic.Env.update w "rec" k "w3") :=
+  have hpg : 2 * Symbolic.Env.update w "rec" k "w3" + 1 ≤
+    2 ^ (2 * Symbolic.Env.update w "rec" k "w3") :=
     Nat.lt_two_pow_self
   have ha := h.outer_count
   obtain ⟨G, hG⟩ : ∃ G, rowFuel F (Symbolic.Env.update w "rec" k) = G + 1 :=
-    ⟨rowFuel F (Symbolic.Env.update w "rec" k) - 1, by unfold rowFuel HoareLoop3TableAgreement.fuel; omega⟩
-  have hGb : 2 * Symbolic.Env.update w "rec" k "W3a" + 2 * Symbolic.Env.update w "rec" k "W3b" + 20 ≤ G := by
+    ⟨rowFuel F (Symbolic.Env.update w "rec" k) -
+      1, by unfold rowFuel HoareLoop3TableAgreement.fuel; omega⟩
+  have hGb : 2 * Symbolic.Env.update w "rec" k "W3a" + 2 * Symbolic.Env.update w "rec" k "W3b" +
+    20 ≤ G := by
     unfold rowFuel HoareLoop3TableAgreement.fuel at hG; omega
   have eo : outWires (Symbolic.Env.update w "rec" k) = outWires w := rfl
   have ed : Symbolic.Env.update w "rec" k "dim" = w "dim" := rfl
@@ -91,7 +93,8 @@ theorem l3Rest_rec (k : Nat) :
   rw [hG, ed]
   apply List.filter_congr
   intro q _
-  rw [decide_eq_decide, named_iff G _ (Symbolic.Env.update w "rec" k) hw' hpg ha TB hT hp1 hcap hGb, eo]
+  rw [decide_eq_decide, named_iff G _ (Symbolic.Env.update w "rec" k) hw' hpg ha TB hT hp1 hcap hGb,
+    eo]
 
 /-- the third loop as a branching stage of the branch invariant, from its parsed given row -/
 theorem l3_stage (hrb : cc.recBase = w "top") (G3 : L3Geo w) (hend : endN w ≤ w "recBase")
@@ -105,7 +108,8 @@ theorem l3_stage (hrb : cc.recBase = w "top") (G3 : L3Geo w) (hend : endN w ≤ 
         lab0 w (bitWord (lb m x) (w "dim")) (canon3 w (lb m x)).2 q = lb m x q) :
     BrInv (W ++ givenW w) (restWires (w "dim") (outWires w) ++ B) T
       (fun M x ↦ amp (M % 2 ^ W.length) x *
-        l3κ TB (Symbolic.Env.update w "rec" (M / 2 ^ W.length)) (canon3 w (lb (M % 2 ^ W.length) x)).2)
+        l3κ TB (Symbolic.Env.update w "rec" (M / 2 ^ W.length))
+        (canon3 w (lb (M % 2 ^ W.length) x)).2)
       (fun M x ↦ outLab w (HoareUnloop3Coherent.oldN TB (w "w3") (w "i")
           (canon3 w (lb (M % 2 ^ W.length) x)).2 (w "W3a" - 2)) (M / 2 ^ W.length)
         (bitWord (lb (M % 2 ^ W.length) x) (w "dim")) (canon3 w (lb (M % 2 ^ W.length) x)).2)

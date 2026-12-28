@@ -14,16 +14,14 @@ This module proves `gidneyAddNoCarry`'s placed coherent spectator-framed row,
     ⊗ |z >> (base+3n)⟩_q[base+3n, cb) ⊗ |0⟩_q[cb, cb+(n-1)) ⊗ |z >> (cb+(n-1))⟩_q[cb+(n-1), dim))
   ↦ the same with |(a+b) % 2^n⟩ on lane base+1 and the record band unnamed,
 
-at the lowered body placed at `base`, from the placed rows of its callees alone (`gidneyForwardProp`,
-`finalCxCascade`, `gidneyMeasInteriorRev`, `gidneyMeasFirstRev`) through `HoareAddNoCarryChain.chainP`:
-`placed_block` and `block`. The body's own structure, lowered by `MeasAdderShared.g_addNoCarry_lower` at the
-placement, is the only body read. `cells_of_row` reads the basis cells off the row: the data lanes go from
-`(a, x, 0)` to `(a, (a+x) % 2^W, 0)`.
+at the lowered body placed at `base`, from the placed rows of its callees alone
+(`gidneyForwardProp`, `finalCxCascade`, `gidneyMeasInteriorRev`, `gidneyMeasFirstRev`) through
+`HoareAddNoCarryChain.chainP`: `placed_block` and `block`. The body's own structure, lowered by
+`MeasAdderShared.g_addNoCarry_lower` at the placement, is the only body read. `cells_of_row` reads
+the basis cells off the row: the data lanes go from `(a, x, 0)` to `(a, (a+x) % 2^W, 0)`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareAddNoCarryRow
 
@@ -296,7 +294,8 @@ theorem band_wiresP (F n r off : Nat) (c : Ctx) (hn : c.lookupVar "n" = (n : ℂ
   rw [bandP, wires_strided_q _ _ _ _ _ _ (off + r) (off + 3 * n + r) 3
     (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hb) (evalF_lit_any _ _ _ _))
     (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hb)
-      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))) (evalF_lit_any _ _ _ _))
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn)))
+      (evalF_lit_any _ _ _ _))
     (evalF_lit_any _ _ _ _) (by decide)]
   congr 1
   omega
@@ -400,8 +399,6 @@ theorem member_wordP (F dim n cb off z a b : Nat) (c : Ctx) (h : Vals c dim n cb
       | rfl
       | (exfalso; omega)
       | (rw [shr_bit _ _ _ (by omega)])
-      | (rw [Nat.sub_zero])
-      | skip
   · simp only [ite_true]
     show basisOf gDefs F _ spectHi (basisOf gDefs F _ recW (basisOf gDefs F _ spectLoP
       (basisOf gDefs F _ (.ketConst false (bandP 2)) (basisOf gDefs F _ (.ketE B (bandP 1))
@@ -415,8 +412,6 @@ theorem member_wordP (F dim n cb off z a b : Nat) (c : Ctx) (h : Vals c dim n cb
       | rfl
       | (exfalso; omega)
       | (rw [shr_bit _ _ _ (by omega)])
-      | (rw [Nat.sub_zero])
-      | skip
 
 #verify_clean member_wordP
 
@@ -461,11 +456,12 @@ theorem inWordP_bits (dim off n cb z a b q : Nat) (hq : q < dim) :
 theorem inWordP_clean (dim J cb off z a b : Nat) (hcb : off + 3*(J+2) ≤ cb)
     (hd : cb + (J+1) ≤ dim) : CleanP J cb off (inWordP dim off (J+2) cb z a b) := by
   refine ⟨fun j hj ↦ ?_, fun k hk ↦ ?_⟩
-  · rw [inWordP_bits _ _ _ _ _ _ _ _ (by omega), inLP, ite_eq_right (by omega), ite_eq_left (by omega),
+  · rw [inWordP_bits _ _ _ _ _ _ _ _ (by omega), inLP, ite_eq_right (by omega),
+      ite_eq_left (by omega),
       laneBit, show off + 3 * j + 2 - off = 3 * j + 2 by omega, ite_eq_right (by omega),
       ite_eq_right (by omega)]
-  · rw [inWordP_bits _ _ _ _ _ _ _ _ (by omega), inLP, ite_eq_right (by omega), ite_eq_right (by omega),
-      ite_eq_left (by omega)]
+  · rw [inWordP_bits _ _ _ _ _ _ _ _ (by omega), inLP, ite_eq_right (by omega),
+      ite_eq_right (by omega), ite_eq_left (by omega)]
 
 /-- the adder's word map on the placed members -/
 theorem added_wordP (dim J cb off z a b : Nat) (hcb : off + 3*(J+2) ≤ cb)
@@ -493,8 +489,8 @@ theorem added_wordP (dim J cb off z a b : Nat) (hcb : off + 3*(J+2) ≤ cb)
       by_cases h0 : (q - off) % 3 = 0
       · have e := final_read off J f hclean ((q - off) / 3) (by omega)
         rw [show off + 3 * ((q - off) / 3) = q by omega] at e
-        rw [e, hf, inWordP_bits _ _ _ _ _ _ _ _ hqd, inLP, ite_eq_right hlow, ite_eq_left hq, laneBit,
-          ite_eq_left h0, ite_eq_left h0]
+        rw [e, hf, inWordP_bits _ _ _ _ _ _ _ _ hqd, inLP, ite_eq_right hlow, ite_eq_left hq,
+          laneBit, ite_eq_left h0, ite_eq_left h0]
       · by_cases h1 : (q - off) % 3 = 1
         · have e := final_target_sum off J f hclean a b
             (fun j hj ↦ by
@@ -507,8 +503,8 @@ theorem added_wordP (dim J cb off z a b : Nat) (hcb : off + 3*(J+2) ≤ cb)
                 ite_eq_right (by omega), ite_eq_left (by omega), show (3 * j + 1) / 3 = j by omega])
             ((q - off) / 3) (by omega)
           rw [show off + 3 * ((q - off) / 3) + 1 = q by omega] at e
-          rw [e, ite_eq_right h0, ite_eq_left h1, Nat.testBit_mod_two_pow, decide_eq_true (by omega),
-            Bool.true_and]
+          rw [e, ite_eq_right h0, ite_eq_left h1, Nat.testBit_mod_two_pow,
+            decide_eq_true (by omega), Bool.true_and]
         · have e := final_carry off J f hclean ((q - off) / 3) (by omega)
           rw [show off + 3 * ((q - off) / 3) + 2 = q by omega] at e
           rw [e, ite_eq_right h0, ite_eq_right h1]
@@ -765,8 +761,8 @@ theorem prop_pairsP (dim J off : Nat) (c : Ctx) (hoff : off < dim) (hd : off + 3
         (HoareForwardSource.var_value _ f _ a z "nSeg" (J+1) (by decide) hc')
         (evalF_lit_any _ _ _ _) (by omega)
       rwa [Nat.add_sub_cancel] at e)
-    (fun a ↦ ⟨holds_le _ _ _ _ _ 1 (J+1) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hc') (by omega),
-      holds_le _ _ _ _ _ _ dim (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (fun a ↦ ⟨holds_le _ _ _ _ _ 1 (J+1) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hc')
+      (by omega), holds_le _ _ _ _ _ _ dim (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
         (valN_var _ _ _ _ _ (base_value _ off)) (evalF_mul_nat _ _ _ _ _ 3 (J+1)
           (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hc'))) (evalF_lit_any _ _ _ _))
         (valN_var _ _ _ _ _ (dim_value _ off dim hdim)) (by omega)⟩) hb
@@ -775,7 +771,8 @@ theorem cascade_command_at (dim off n : Nat) :
     gateCom dim (FormalRV.Arithmetic.shiftGate off (HoareForwardSource.cascadeGate n)) =
       (List.range n).foldl (fun acc k ↦ Com.useq acc
         (Com.embedU (BaseUCom.CNOT (off + 3 * k) (off + (3 * k + 1))))) Com.cskip := by
-  rw [HoareForwardSource.cascadeGate, HoareForwardSource.shiftGate_ascGate, gateCom_ascGate_eq_foldl]
+  rw [HoareForwardSource.cascadeGate, HoareForwardSource.shiftGate_ascGate,
+    gateCom_ascGate_eq_foldl]
   congr 1
   funext acc k
   simp [gateCom, FormalRV.Arithmetic.shiftGate, Nat.add_comm]
@@ -804,8 +801,8 @@ theorem cascade_pairsP (dim J off : Nat) (c : Ctx) (hoff : off < dim)
         (ma_vCas_value _ (J+2) 0 _ _ _
           (fun f ↦ HoareForwardSource.var_value _ f _ a z "n" (J+2) (by decide) hc')
           (fun f ↦ shr_value f _ a off z (base_value _ off))))
-    (fun a ↦ ⟨holds_le _ _ _ _ _ 1 (J+2) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hc') (by omega),
-      holds_le _ _ _ _ _ _ dim (valN_sub _ _ _ _ _ (off + 3*(J+2)) 1
+    (fun a ↦ ⟨holds_le _ _ _ _ _ 1 (J+2) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hc')
+      (by omega), holds_le _ _ _ _ _ _ dim (valN_sub _ _ _ _ _ (off + 3*(J+2)) 1
         (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (base_value _ off))
           (evalF_mul_nat _ _ _ _ _ 3 (J+2) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hc')))
         (evalF_lit_any _ _ _ _) (by omega))
@@ -1061,7 +1058,6 @@ theorem cells_of_row (dim W cb a x : Nat) (c : Ctx) (hW : 2 ≤ W) (hcb : 3*W �
       forgetRest dim (restWires dim (Ket.wires gDefs 0 (ampCtx ac0 α) (fam outWP)))
         (f_to_vec dim g * (f_to_vec dim g)ᴴ) := by
     have h' := hpost
-    unfold postHolds at h'
     rw [hE] at h'
     rw [← hout]
     exact h'

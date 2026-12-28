@@ -5,15 +5,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Core.WordContract
 /-!
 # The virtual word of a folded register decodes it
 
-Folding adds each runway into the next piece's low wires and keeps its carry apart. This module defines
-the virtual weights (`vwWeightN`: a carry at its piece's runway weight) and proves what the folds leave
-in each piece (`fold_low`, `fold_carry`, `fold_keep`). Its main result `vw_decode` shows that the
-virtual word's bits at the virtual weights sum to the register's decoded integer `decN`, through the
-per-piece identity `piece_key`.
+Folding adds each runway into the next piece's low wires and keeps its carry apart. This module
+defines the virtual weights (`vwWeightN`: a carry at its piece's runway weight) and proves what the
+folds leave in each piece (`fold_low`, `fold_carry`, `fold_keep`). Its main result `vw_decode` shows
+that the virtual word's bits at the virtual weights sum to the register's decoded integer `decN`,
+through the per-piece identity `piece_key`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The virtual word of a folded register decodes it
 
@@ -62,7 +61,7 @@ theorem bitN_vwWord {P G L y v : Nat} (hv : v < vwWidthN P G L) :
     bitN (vwWordN P G L y) v = bitN (rwFoldN G L 0 P (P - 1) y) (vwPosN P G L 0 v) := by
   have h := pcN_digits (L := 1) (n := vwWidthN P G L)
     (a := fun v ↦ bitN (rwFoldN G L 0 P (P - 1) y) (vwPosN P G L 0 v))
-    (fun _ _ ↦ by simpa using! bitN_lt_two _ _) hv
+    (fun _ _ ↦ by simpa using bitN_lt_two _ _) hv
   simp only [Nat.mul_one] at h
   unfold pcN at h
   simp only [Nat.mul_one, pow_one] at h
@@ -154,7 +153,8 @@ theorem fold_keep {j : Nat} (hj : ∀ p, p + 1 < P →
       have h := hj k (by omega)
       have c1 : ¬(0 + P * L + k ≤ j ∧ j < 0 + P * L + k + 1) := by omega
       have c2 : ¬(0 + (k + 1) * L ≤ j ∧ j < 0 + (k + 1) * L + (L - G)) := by omega
-      rw [rwFoldN, testBit_setRegN, ite_eq_right c1, testBit_setRegN, ite_eq_right c2, ih (by omega)]
+      rw [rwFoldN, testBit_setRegN, ite_eq_right c1, testBit_setRegN, ite_eq_right c2,
+        ih (by omega)]
   exact hk (P - 1) le_rfl
 
 end Pieces
@@ -312,7 +312,8 @@ theorem vw_decode (hP : 0 < P) (hG : 0 < G) (hGL : G < L) (hL2 : L < 2 * G) :
     have c1 : ¬Q * G + x < Q * G := by omega
     have c2 : Q * G + x < Q * G + L := by omega
     unfold vwPosN vwWeightN
-    rw [hQ, ite_eq_right c1, ite_eq_left c2, ite_eq_left c2, show 0 + Q * L + (Q * G + x) - Q * G = Q * L + x by
+    rw [hQ, ite_eq_right c1, ite_eq_left c2, ite_eq_left c2, show 0 + Q * L + (Q * G + x) - Q * G =
+      Q * L + x by
       omega, pow_add]
     ring
   -- the carries, at their runways' weights
@@ -325,8 +326,8 @@ theorem vw_decode (hP : 0 < P) (hG : 0 < G) (hGL : G < L) (hL2 : L < 2 * G) :
     have c2 : ¬Q * G + L + x < Q * G + L := by omega
     have e1 : (x + 1) * G = x * G + G := by ring
     unfold vwPosN vwWeightN
-    rw [hQ, ite_eq_right c1, ite_eq_right c2, ite_eq_right c2, show Q * G + L + x - Q * G - L = x by omega,
-      show x * G + L = (x + 1) * G + (L - G) by omega, pow_add]
+    rw [hQ, ite_eq_right c1, ite_eq_right c2, ite_eq_right c2, show Q * G + L + x - Q * G - L =
+      x by omega, show x * G + L = (x + 1) * G + (L - G) by omega, pow_add]
     simp only [Nat.zero_add]
     ring
   rw [h1, h2, h3, decN_pieces hGL]

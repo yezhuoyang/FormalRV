@@ -5,16 +5,16 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Summary.ResourceProof
 
 This module holds the numeric anti-vacuity controls of the `gOnePrime` column (§31):
 `gOnePrime_witness_cost` (what the witness actually prices),
-`gOnePrime_declared_band_is_meas_minus_persistent_fixups` and `gOnePrime_column_reads_Tanf_not_Tbar` (which
-table channel is load-bearing). They are kept apart from the resource modules because evaluating them there
-exceeds the per-process memory cap (`moreLeanArgs = ["-M", "8000"]` in `lakefile.toml`); `gApproxModexp`'s
-controls are in `ResourceWitnessApprox` and `ResourceWitnessApproxSum`. No column depends on this module:
-every `*_column_is_satisfiable` and `*_R_count_parsed_holds` lives in the resource modules.
+`gOnePrime_declared_band_is_meas_minus_persistent_fixups` and `gOnePrime_column_reads_Tanf_not_Tbar`
+(which table channel is load-bearing). They are kept apart from the resource modules because
+evaluating them there exceeds the per-process memory cap (`moreLeanArgs = ["-M", "8000"]` in
+`lakefile.toml`); `gApproxModexp`'s controls are in `ResourceWitnessApprox` and
+`ResourceWitnessApproxSum`. No column depends on this module: every `*_column_is_satisfiable` and
+`*_R_count_parsed_holds` lives in the resource modules.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 

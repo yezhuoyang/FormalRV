@@ -9,13 +9,13 @@ import FormalRV.QParamSpec.Congr.RenameCongr
 /-!
 # Cain–Xu `cosetPrepFromZero` lowerings at `cxGadgets`
 
-This module holds the Cain–Xu part of `cosetPrepFromZero`. `GE2021.prog` declares the same block over the
-same body (it names the offset `k` where Cain–Xu names it `kOff`), so the shared module `CosetPrepBasis`
-carries the algorithm and the row driver. What stays here are the three lowerings at `cxGadgets`:
-`hadamards_lower` (the Hadamard layer, reached through a call), `addConstInto_lower` and
-`cosetPrepFromZero_lower` (the parse is `cosetCom`). The row is the first in the lane whose `assumes` is a
-superposition, which is why the shared module gives the multiplier a `Gate` form: the density bridge
-`c_eval C (pureOf f) = pureOf (act f)` is phase-blind.
+This module holds the Cain–Xu part of `cosetPrepFromZero`. `GE2021.prog` declares the same block
+over the same body (it names the offset `k` where Cain–Xu names it `kOff`), so the shared module
+`CosetPrepBasis` carries the algorithm and the row driver. What stays here are the three lowerings
+at `cxGadgets`: `hadamards_lower` (the Hadamard layer, reached through a call), `addConstInto_lower`
+and `cosetPrepFromZero_lower` (the parse is `cosetCom`). The row is the first in the lane whose
+`assumes` is a superposition, which is why the shared module gives the multiplier a `Gate` form: the
+density bridge `c_eval C (pureOf f) = pureOf (act f)` is phase-blind.
 -/
 
 set_option autoImplicit false
@@ -37,7 +37,6 @@ open FormalRV.Framework.BaseCom
 
 /-! ## §1 The three lowerings, at `cxGadgets` -/
 
-set_option maxHeartbeats 1000000 in
 /-- the Hadamard layer, reached through a call.  `Ex1.hBandCom` is the contiguous band, and
 `hBandCom_eq_hBandComW` is what lets §14d′'s family-indexed bridge lower it. -/
 theorem hadamards_lower (dim regBase cm F : Nat) (env venv : List (String × Nat)) :
@@ -57,7 +56,6 @@ theorem hadamards_lower (dim regBase cm F : Nat) (env venv : List (String × Nat
      = some (Com.embedU (BaseUCom.H (regBase + k)))
   rw [show 0 + (regBase + (0 + k)) = regBase + k from by omega]
 
-set_option maxHeartbeats 1000000 in
 /-- `addConstInto` — prep, add, unprep, unconditional. -/
 theorem addConstInto_lower (dim bits cst accBase addBase F : Nat)
     (env venv : List (String × Nat)) :
@@ -85,7 +83,6 @@ theorem addConstInto_lower (dim bits cst accBase addBase F : Nat)
     (toBaseCom_seq [] venv 0 _ _ _ _ (relocAdder_lower dim bits accBase addBase F env venv)
       (cPrepConst_lower dim addBase cst bits (F + 5) env venv))
 
-set_option maxHeartbeats 4000000 in
 /-- **`cosetPrepFromZero`'s parse is `cosetCom`.** -/
 theorem cosetPrepFromZero_lower (dim bits cm N Ninv kOff regBase accBase addBase F : Nat)
     (env venv : List (String × Nat)) :

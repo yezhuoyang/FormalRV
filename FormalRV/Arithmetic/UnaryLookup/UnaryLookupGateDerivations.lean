@@ -6,15 +6,17 @@ import FormalRV.Arithmetic.UnaryLookup.UnaryLookupDefinitions
 /-!
 # Gate counts and cascade correctness for the unary lookup circuit
 
-This module proves the resource counts and the basis-state behaviour of the unary lookup circuit from
-`UnaryLookupDefinitions`. Each prefix-AND step is one Toffoli (`gcount_prefix_and_step`), so the cascade
-costs `7 * n` T gates (`tcount_prefix_and_cascade`), and `unary_lookup_two_factor_gap` shows that the loop
-with explicit uncompute and no Gray-code ordering costs `2 * n_addr * (7 * iters.length)` T gates, a factor
-`2 * n_addr` above the paper's count; `unary_lookup_tcount_matches_PaperClaims` restates this against
-`qianxu_E9_lookup_gate_derived_count`. On basis states it proves `prefix_and_cascade_correct` (the cascade
-acts as `prefix_and_cascade_post_state`) and `prefix_and_cascade_uncompute_eq_one` (cascade then uncompute
-is the identity matrix), and at the Boolean level `Lookup.cascade_step_invariant_holds`,
-`prefix_and_cascade_top_bit_eq_address_and` and `prefix_and_cascade_uncompute_post_state_eq_id`.
+This module proves the resource counts and the basis-state behaviour of the unary lookup circuit
+from `UnaryLookupDefinitions`. Each prefix-AND step is one Toffoli (`gcount_prefix_and_step`), so
+the cascade costs `7 * n` T gates (`tcount_prefix_and_cascade`), and `unary_lookup_two_factor_gap`
+shows that the loop with explicit uncompute and no Gray-code ordering costs
+`2 * n_addr * (7 * iters.length)` T gates, a factor `2 * n_addr` above the paper's count;
+`unary_lookup_tcount_matches_PaperClaims` restates this against
+`qianxu_E9_lookup_gate_derived_count`. On basis states it proves `prefix_and_cascade_correct` (the
+cascade acts as `prefix_and_cascade_post_state`) and `prefix_and_cascade_uncompute_eq_one` (cascade
+then uncompute is the identity matrix), and at the Boolean level
+`Lookup.cascade_step_invariant_holds`, `prefix_and_cascade_top_bit_eq_address_and` and
+`prefix_and_cascade_uncompute_post_state_eq_id`.
 -/
 
 namespace FormalRV.Arithmetic

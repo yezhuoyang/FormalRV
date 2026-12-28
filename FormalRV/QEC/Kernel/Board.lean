@@ -54,7 +54,8 @@ def compileB (RF : RegFile) (L : Layout) (d : IdxExpr) (q : QecProgS) : QECProg 
 /-! ## §2. The board is the register file. -/
 
 /-- The prologue's ledger: it demands nothing and leaves `count` patches, peaking at `count`. -/
-theorem prologue_ledger (RF : RegFile) (env : String → Nat) (n : Nat) (hn : RF.count.eval env = n + 1) :
+theorem prologue_ledger (RF : RegFile) (env : String → Nat) (n : Nat)
+    (hn : RF.count.eval env = n + 1) :
     Residency.progLedger env (allocPrologue RF) = ⟨0, n + 1, n + 1⟩ := by
   simp only [allocPrologue, Residency.progLedger, nexpr_eval, hn, Nat.sub_zero]
   rw [Residency.ledgerOver_drift 0 n 1 1
@@ -73,7 +74,8 @@ theorem ledgerOver_free (start m : Nat) :
       omega
 
 /-- The epilogue's: it demands `count` and leaves nothing. -/
-theorem epilogue_ledger (RF : RegFile) (env : String → Nat) (n : Nat) (hn : RF.count.eval env = n + 1) :
+theorem epilogue_ledger (RF : RegFile) (env : String → Nat) (n : Nat)
+    (hn : RF.count.eval env = n + 1) :
     Residency.progLedger env (freeEpilogue RF) = ⟨n + 1, 0, 0⟩ := by
   simp only [freeEpilogue, Residency.progLedger, nexpr_eval, hn, Nat.sub_zero]
   exact ledgerOver_free 0 (n + 1)
@@ -135,7 +137,8 @@ theorem slots_pairwise_disjoint (RF : RegFile) (env : String → Nat) (k : Nat) 
 /-- ...and slot `i` as the prologue writes it is the `i`-th region of that file. -/
 theorem slot_matches_regFile (RF : RegFile) (env : String → Nat) (i : Nat) :
     evalRegion (Symbolic.Env.update env regVar i) (Wellformed.slotE RF.row RF.width (.var regVar))
-      = rowCells ((RF.row).eval (Symbolic.Env.update env regVar i)) (i * (RF.width).eval (Symbolic.Env.update env regVar i))
+      = rowCells ((RF.row).eval (Symbolic.Env.update env regVar i))
+      (i * (RF.width).eval (Symbolic.Env.update env regVar i))
           ((RF.width).eval (Symbolic.Env.update env regVar i)) := by
   rw [Wellformed.evalRegion_slotE]
   simp [nexpr_eval, Symbolic.Env.update]

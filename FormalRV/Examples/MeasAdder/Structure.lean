@@ -3,14 +3,15 @@ import FormalRV.Examples.MeasAdder.GadgetSpec
 /-!
 # Structural column of the measured Gidney adder
 
-This module discharges the two structural obligations of `measAdderSpec`: `measAdder_lowers_holds` (the
-elaborated program lowers to a `BaseCom` with at least one operation) and `measAdder_loopsLive_holds`, which
-is immediate because the elaborate is ground and so has no loop left to run. Both rest on
-`measAdderProg_elab_isGround`, built gadget by gadget over the eleven gadgets of the call closure from one
-`*_defines`, one `*_elab_isGround` and one `*_elab_lowers` lemma each, composed with
-`FormalRV.QParam.isGround_unrollAsc` and the `lower_*` introduction rules of `QParamSpec/Norm.lean`. It pins
-`measAdder` to its single call with record base `cbOf` (`measAdder_is_the_call`, `measAdder_call_base_is_cbOf`),
-checks the elaborate is not ground at fuel `18`, and assembles `measAdderSpec_structuralSlotsFilled`.
+This module discharges the two structural obligations of `measAdderSpec`: `measAdder_lowers_holds`
+(the elaborated program lowers to a `BaseCom` with at least one operation) and
+`measAdder_loopsLive_holds`, which is immediate because the elaborate is ground and so has no loop
+left to run. Both rest on `measAdderProg_elab_isGround`, built gadget by gadget over the eleven
+gadgets of the call closure from one `*_defines`, one `*_elab_isGround` and one `*_elab_lowers`
+lemma each, composed with `FormalRV.QParam.isGround_unrollAsc` and the `lower_*` introduction rules
+of `QParamSpec/Norm.lean`. It pins `measAdder` to its single call with record base `cbOf`
+(`measAdder_is_the_call`, `measAdder_call_base_is_cbOf`), checks the elaborate is not ground at fuel
+`18`, and assembles `measAdderSpec_structuralSlotsFilled`.
 -/
 
 open FormalRV.QParamSpec
@@ -39,10 +40,11 @@ theorem measAdder_is_the_call :
       = Circ.call "gidneyAddMeasured"
           [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] MapExpr.idM := rfl
 
-/-- **And the argument the program passes is exactly `cbOf`** (`FormalRV/Examples/MeasAdder/GadgetSpec.lean`) — the bridge
-    between this file's syntactic pin and the root's contract, by `rfl`.  Without it the two could
-    describe different bases and both stay green; with it, `cbOf`'s docstring and
-    `measAdder_is_the_call` are one fact stated twice.  (`cbOf_eq` then gives `= 3 * nOf env`.) -/
+/-- **And the argument the program passes is exactly `cbOf`**
+    (`FormalRV/Examples/MeasAdder/GadgetSpec.lean`) — the bridge between this file's syntactic pin
+    and the root's contract, by `rfl`.  Without it the two could describe different bases and both
+    stay green; with it, `cbOf`'s docstring and `measAdder_is_the_call` are one fact stated twice.
+    (`cbOf_eq` then gives `= 3 * nOf env`.) -/
 theorem measAdder_call_base_is_cbOf (env : VarEnv) :
     (GExpr.mul (GExpr.lit 3) (GExpr.var "n")).eval env [] = cbOf env := rfl
 
@@ -83,8 +85,8 @@ and a docstring edit breaks the build.  The `∃ d, find = some d ∧ d.params =
 `v`, `n0`–`n3`, `gc`, `nz` and `measANDNRelease` are `private def`s of
 `FormalRV.Shor.Program.GidneyPrograms`, so the bodies are spelled out here in raw constructors.
 `Circ.CZ r t` is written as `Circ.ctrl r (Circ.Rz t (.lit 0))` — its definition
-(`Circ.CZ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`) — because that is the shape `ctrlFree`'s controlled-phase arm and
-`lower_ctrl_Rz` accept.
+(`Circ.CZ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`) — because that is the shape
+`ctrlFree`'s controlled-phase arm and `lower_ctrl_Rz` accept.
 
 The release cell is `measANDNRelease r t c s` (`GidneyPrograms.lean`): it measures the carry into
 the record slot `s` it is handed, so the reverse-pass bodies below read
@@ -275,7 +277,8 @@ The fuel is a shape, and every level is forced: at fuel `0` elaboration is the i
 (`elab_fuel_zero`), so dropping a level does not make a lemma harder to prove — it makes it false.
 The per-gadget budgets below are `1 + depth(body)` for a leaf and `1 + (structure)` for a caller;
 they compose to `19`, which is exactly the measured floor recorded at `elabFuel`
-(`FormalRV/Examples/MeasAdder/GadgetSpec.lean`: floor `15` at `n ≤ 2`, `19` at `n ≥ 3`).  `elabFuel = 24 = 5 + 19`. -/
+(`FormalRV/Examples/MeasAdder/GadgetSpec.lean`: floor `15` at `n ≤ 2`, `19` at `n ≥ 3`).
+`elabFuel = 24 = 5 + 19`. -/
 
 theorem gidneyFirst_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
     (m : MapExpr) (hm : m.isId = true) :
@@ -427,8 +430,8 @@ theorem gidneyMeasReverse_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat)
 
     Nineteen fuel levels, and the bound is tight in shape: `19 = 1` (the `gidneyAddMeasured`
     call) `+ 2` (its two `.seq` nodes) `+ 16` (the reverse pass, the deepest of the three
-    components).  It reproduces the measured floor (`FormalRV/Examples/MeasAdder/GadgetSpec.lean`) of `19` at `n ≥ 3` exactly, from
-    the definition rather than from a `#guard`. -/
+    components).  It reproduces the measured floor (`FormalRV/Examples/MeasAdder/GadgetSpec.lean`)
+    of `19` at `n ≥ 3` exactly, from the definition rather than from a `#guard`. -/
 theorem measAdderProg_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
     FormalRV.QParam.isGround (elabAt genv aenv (f + 19) env measAdder) = true := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyAddMeasured_defines
@@ -453,17 +456,19 @@ theorem measAdderProg_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
     `elabFuel = 24 = 5 + 19`, so the elaborate is ground and a ground circuit has no loop to run.
 
     And that is exactly why the field is vacuous — the same finding `DJ.lean:1044` records for
-    `dj_loopsLive_holds`, and the same one `measAdder_cost_at_width_one`, `measAdder_R_count_is_false_at_width_one` in `FormalRV/Examples/MeasAdder/GadgetSpec.lean` already states in prose.  The
-    proof never mentions `n`, never uses `hw`, and would go through verbatim at `n = 0`.  It is
-    bookkeeping, not a guard.
+    `dj_loopsLive_holds`, and the same one `measAdder_cost_at_width_one`,
+    `measAdder_R_count_is_false_at_width_one` in `FormalRV/Examples/MeasAdder/GadgetSpec.lean`
+    already states in prose.  The proof never mentions `n`, never uses `hw`, and would go through
+    verbatim at `n = 0`.  It is bookkeeping, not a guard.
 
     Worse here than in DJ, and worth saying: DJ carries a second, non-vacuous field
     `DJObligations.loopsLiveSource` on the source program, where the `forRange`s still exist.
     `measAdderSpec` has no source-side field, so on this lane nothing at all constrains the trip
     counts — and on the object that does keep loops symbolic (`Circ.pevalAt genv [] [] rFuel
     measAdder`) `loopsRun` is FALSE at `n = 2`, because the interior loop is genuinely empty there
-    (`FormalRV/Examples/MeasAdder/GadgetSpec.lean` §7).  Repairing that is a change to `FormalRV/QParamSpec/Norm.lean`'s record, not
-    to this file, and this docstring is the honest statement of the gap, not its concealment. -/
+    (`FormalRV/Examples/MeasAdder/GadgetSpec.lean` §7).  Repairing that is a change to
+    `FormalRV/QParamSpec/Norm.lean`'s record, not to this file, and this docstring is the honest
+    statement of the gap, not its concealment. -/
 theorem measAdder_loopsLive_holds (dim : Nat) (env : VarEnv) (_hw : measAdder_W dim env) :
     loopsRun [] env (elabProg env) = true :=
   loopsRun_of_isGround _ (measAdderProg_elab_isGround [] env 5) [] env
@@ -476,16 +481,17 @@ Each component below is one line: state which rule fires.
 **Two environments, and they are not the same one.**  Every lemma here carries `eenv` (the
 elaboration environment, which a `forRange` extends with its binder) and `lenv` (the lowering
 environment, which it does not — `Circ.toBaseCom` is applied to the outer `env` at every cell,
-`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).  Collapsing them to one `env` type-checks at the top level and then
-fails to unify inside any loop; that is a real property of the two arrows, not a presentation
-choice, and it is why `lower_unrollAsc` quantifies the cells over `g k` and not over the env.
+`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).  Collapsing them to one `env`
+type-checks at the top level and then fails to unify inside any loop; that is a real property of the
+two arrows, not a presentation choice, and it is why `lower_unrollAsc` quantifies the cells over
+`g k` and not over the env.
 
 **The release's fixup is a controlled phase.**  Gidney's release is an X-basis measured
 AND-uncompute whose fixup contains `Circ.CZ r t = Circ.ctrl r (Circ.Rz t (.lit 0))`.
-`Circ.toBaseCom`'s `.ctrl q (.Rz t k)` arm (`FormalRV/Shor/Program/GateLangLower.lean`) precedes the general `.ctrl`
-arm and always succeeds, which is why `lower_ctrl_Rz` is a bare `rfl` with no side condition, and
-`ctrlFree`'s first arm admits exactly that shape (`ctrlFree_admits_the_release_fixup`, §S5; Grover
-states the same fact as
+`Circ.toBaseCom`'s `.ctrl q (.Rz t k)` arm (`FormalRV/Shor/Program/GateLangLower.lean`) precedes the
+general `.ctrl` arm and always succeeds, which is why `lower_ctrl_Rz` is a bare `rfl` with no side
+condition, and `ctrlFree`'s first arm admits exactly that shape
+(`ctrlFree_admits_the_release_fixup`, §S5; Grover states the same fact as
 `FormalRV.Examples.Grover.Spec.ctrlFree_admits_the_shape_the_lowering_always_accepts`).
 The route here is Grover §11's: `lower_ctrl_Rz` at each `Circ.CZ` leaf, and the ordinary
 `lower_seq`/`lower_cif`/`lower_measure`/`lower_H`/`lower_X`/`lower_CX`/`lower_CCX`/`lower_skip`/
@@ -501,7 +507,8 @@ theorem gidneyFirst_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv)
     aenv dim lenv off).isSome = true
   rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody,
     show f + 3 = f+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX, FormalRV.QParam.elab_CX]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX,
+    FormalRV.QParam.elab_CX]
   exact lower_seq aenv
     (lower_seq aenv (lower_CCX aenv _ _ _ lenv off) (lower_CX aenv _ _ lenv off))
     (lower_CX aenv _ _ lenv off)
@@ -515,7 +522,8 @@ theorem gidneyInterior_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarE
     aenv dim lenv off).isSome = true
   rw [FormalRV.QParam.elab_call_idM genv aenv (f + 4) eenv hfind args hm, hbody,
     show f + 4 = f+1+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX, FormalRV.QParam.elab_CX]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX,
+    FormalRV.QParam.elab_CX]
   exact lower_seq aenv (lower_seq aenv
       (lower_seq aenv (lower_CCX aenv _ _ _ lenv off) (lower_CX aenv _ _ lenv off))
       (lower_CX aenv _ _ lenv off))
@@ -536,8 +544,8 @@ theorem gidneyLast_elab_lower_ops {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEn
       = some C ∧ 0 < comOps C
   rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody,
     show f + 3 = f+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX, FormalRV.QParam.elab_ite,
-    FormalRV.QParam.elab_CX, FormalRV.QParam.elab_skip]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX,
+    FormalRV.QParam.elab_ite, FormalRV.QParam.elab_CX, FormalRV.QParam.elab_skip]
   refine lower_seq_ops_left (lower_CCX_ops aenv _ _ _ lenv off) ?_
   exact ite_lower (lower_CX aenv _ _ lenv off) (lower_skip aenv lenv off)
 
@@ -581,7 +589,8 @@ theorem release_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv) (f 
             ⨾ Circ.X c)))).toBaseCom aenv dim lenv off).isSome = true := by
   rw [show f + 8 = f+1+1+1+1+1+1+1+1 from rfl]
   simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_H, FormalRV.QParam.elab_measure,
-    FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X, FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_Rz]
+    FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X, FormalRV.QParam.elab_ctrl,
+    FormalRV.QParam.elab_Rz]
   exact lower_seq aenv (lower_H aenv _ lenv off)
     (lower_seq aenv (lower_measure aenv _ _ lenv off)
       (lower_cif aenv
@@ -694,11 +703,12 @@ theorem gidneyMeasReverse_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : V
     ∀ offset, ∀ fuel ≥ 19.
 
     `0 < comOps` is not decoration: a lowering that was `cskip`, or a `useq` chain of `cskip`s,
-    would satisfy `= some C` and prove nothing (`comOps` in `FormalRV/QParamSpec/LoweringDomain.lean`).  The positive witness is
-    `gidneyLast (n−1)`'s unconditional `CCX`, whose lowering is a single `Com.embedU` leaf — so the
-    count is positive independently of `n`, and this survives even the `n ≤ 1` points `W` excludes.
-    `measAdder_W`'s `2 ≤ n` is therefore not needed here; it is load-bearing for `S`/`A`/`R`, not
-    for this, and saying so is part of the discharge. -/
+    would satisfy `= some C` and prove nothing (`comOps` in
+    `FormalRV/QParamSpec/LoweringDomain.lean`).  The positive witness is `gidneyLast (n−1)`'s
+    unconditional `CCX`, whose lowering is a single `Com.embedU` leaf — so the count is positive
+    independently of `n`, and this survives even the `n ≤ 1` points `W` excludes. `measAdder_W`'s
+    `2 ≤ n` is therefore not needed here; it is load-bearing for `S`/`A`/`R`, not for this, and
+    saying so is part of the discharge. -/
 theorem measAdderProg_elab_lower_ops {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv) (f : Nat)
     (off : Nat) :
     ∃ C : BaseCom dim,
@@ -898,9 +908,9 @@ and `measAdder_elab_is_not_ground_at_18`), so the measurements corroborate them.
 Not measured here, and not claimed: cost, depth, `opWires`, `Circ.qubitWires`, `Circ.denote`.
 Those are `GadgetSpec.lean`'s columns (§4, §7). -/
 
-/-- **The program is its callee at base `3n`, compiled.**  At `n = 3` the program elaborates to exactly its
-    own callee with both parameters literalised at `n = 3`, `cb = 9 = 3n`.  A pin at one width,
-    not a claim: its job is that a change of base makes the numeral `9` visibly wrong.  The
+/-- **The program is its callee at base `3n`, compiled.**  At `n = 3` the program elaborates to
+    exactly its own callee with both parameters literalised at `n = 3`, `cb = 9 = 3n`.  A pin at one
+    width, not a claim: its job is that a change of base makes the numeral `9` visibly wrong.  The
     ∀-parametric content is `measAdder_is_the_call` + `measAdder_call_base_is_cbOf`, which this
     instantiates. -/
 theorem measAdder_elab_is_its_callee_at_base_3n :

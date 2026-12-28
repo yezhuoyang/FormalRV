@@ -11,13 +11,14 @@ import FormalRV.Examples.Primer.Proof
 /-!
 # Deutsch–Jozsa bound to the corpus file `DJ.prog`
 
-This module binds the Deutsch–Jozsa result of `FormalRV/Examples/DJ/GadgetSpec.lean` to `FormalRV/Examples/DJ/DJ.prog`: it
-reads the program, gadgets and spec from the file (`prog_env`, `prog_def`, `qparmspec_def`), measures where the
-parse differs from `DJLegacy.prog` (the record base, `recBase_agree`), and lowers it piece by piece by reusing the
-primer's oracle (`djGadgets_eq_primer`, `djProgC_lower`). It proves the channel `djC_channel`, the spec triple
-`djC_correct` with the satisfiability witness `djC_row_is_satisfiable`, and the `outcomes` column `djC_outcomes`
-(`Pr[c[0,n) = a] = 1`). Lake does not track `DJ.prog`, so after editing it this file must change for the constants
-to be re-parsed.
+This module binds the Deutsch–Jozsa result of `FormalRV/Examples/DJ/GadgetSpec.lean` to
+`FormalRV/Examples/DJ/DJ.prog`: it reads the program, gadgets and spec from the file (`prog_env`,
+`prog_def`, `qparmspec_def`), measures where the parse differs from `DJLegacy.prog` (the record
+base, `recBase_agree`), and lowers it piece by piece by reusing the primer's oracle
+(`djGadgets_eq_primer`, `djProgC_lower`). It proves the channel `djC_channel`, the spec triple
+`djC_correct` with the satisfiability witness `djC_row_is_satisfiable`, and the `outcomes` column
+`djC_outcomes` (`Pr[c[0,n) = a] = 1`). Lake does not track `DJ.prog`, so after editing it this file
+must change for the constants to be re-parsed.
 -/
 
 open FormalRV.QParamSpec
@@ -37,7 +38,8 @@ prog_def djProgC from "FormalRV/Examples/DJ/DJ.prog"
 qparmspec_defs djCDefs from "FormalRV/Examples/DJ/DJ.prog"
 qparmspec_def djCReq from "FormalRV/Examples/DJ/DJ.prog" for "dj"
 
-/-! ## §2 The measurement — how `DJ.prog` differs from the shipped `FormalRV/Examples/DJ/DJLegacy.prog`
+/-! ## §2 The measurement — how `DJ.prog` differs from the shipped
+`FormalRV/Examples/DJ/DJLegacy.prog`
 
 **The bodies are character-identical and the programs are still not the same term.**  Read the
 two files side by side and every statement matches (`for 0 ≤ i < n: H(i)`, `X(n)`, `H(n)`,
@@ -54,10 +56,10 @@ So the record base is baked into the parsed term, and the two parses differ in e
     `djProgC`      measures into  `(n + 1) + i`
 
 Everything else — including `MapExpr.gen (GExpr.var "#i")` on the oracle call — is identical.
-So the results of `FormalRV/Examples/DJ/GadgetSpec.lean` transplant at any environment where `rec` reads as `1`, and not otherwise;
-at an environment with no `rec` binding the shipped program's base collapses to `0 + n = n`
-(`gadget-body-free-names-are-silently-wrong-circuits`), which is the wrong wire and would go
-unnoticed. -/
+So the results of `FormalRV/Examples/DJ/GadgetSpec.lean` transplant at any environment where `rec`
+reads as `1`, and not otherwise; at an environment with no `rec` binding the shipped program's base
+collapses to `0 + n = n` (`gadget-body-free-names-are-silently-wrong-circuits`), which is the wrong
+wire and would go unnoticed. -/
 
 /-- **The parse, pinned.**  `rfl`, so a drifting `.prog` moves this line. -/
 theorem djProgC_pin :
@@ -73,8 +75,9 @@ theorem djProgC_pin :
                       (Circ.X (.var "i"))))))))) := rfl
 
 /-- **The one difference, as a theorem.**  The shipped program's record base and this one's
-    agree exactly when `rec` reads as `1` — which is what a transplant of `dj_channel` (`FormalRV/Examples/DJ/GadgetSpec.lean`)
-    must supply, and the only thing it must supply about the wiring. -/
+    agree exactly when `rec` reads as `1` — which is what a transplant of `dj_channel`
+    (`FormalRV/Examples/DJ/GadgetSpec.lean`) must supply, and the only thing it must supply about
+    the wiring. -/
 theorem recBase_agree (env : VarEnv) (h : (GExpr.var "rec").eval env [] = 1) :
     ((GExpr.var "rec").add (GExpr.var "n")).eval env []
       = ((GExpr.var "n").add (GExpr.lit 1)).eval env [] := by
@@ -183,9 +186,9 @@ theorem djC_oracle_lower0 (dim : Nat) (env : VarEnv) (f : Nat) :
 
 open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis in
 /-- **The whole corpus program, lowered**, at abstract `dim` and `env` — six components,
-    every one of them borrowed.  This is `FormalRV.Examples.DJ.Spec.djProg_lower_eq`'s shape with the record base at
-    `n + 1` instead of `rec + n`, which §2 measured as the only difference between the two
-    programs. -/
+    every one of them borrowed.  This is `FormalRV.Examples.DJ.Spec.djProg_lower_eq`'s shape with
+    the record base at `n + 1` instead of `rec + n`, which §2 measured as the only difference
+    between the two programs. -/
 theorem djProgC_lower {dim : Nat} (env : VarEnv) :
     (FormalRV.QParam.elabAt djGadgets [] 64 env djProgC).toBaseCom [] dim env 0
       = some (Com.useq
@@ -202,7 +205,8 @@ theorem djProgC_lower {dim : Nat} (env : VarEnv) :
                   ((List.range (djN env)).foldl
                     (fun acc k => Com.useq acc (Com.embedU (BaseUCom.H k))) Com.cskip)
                   ((List.range (djN env)).foldl
-                    (fun acc k => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (djN env + 1 + k)))
+                    (fun acc k => Com.useq acc
+                    (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (djN env + 1 + k)))
                     Com.cskip)))))) := by
   show ((FormalRV.QParam.elabAt djGadgets [] 64 env
       (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
@@ -236,8 +240,8 @@ theorem djProgC_lower {dim : Nat} (env : VarEnv) :
 /-! ## §5 The channel
 
 `dj_channel` (`FormalRV/Examples/DJ/GadgetSpec/SemanticRows.lean`) depends on `djGenv`/`djProg`
-through one rewrite. `dj_channel_lowered` is the same theorem over the lowered form and an arbitrary record
-base, so this file's program — the same shape at base `n + 1` — gets it directly.
+through one rewrite. `dj_channel_lowered` is the same theorem over the lowered form and an arbitrary
+record base, so this file's program — the same shape at base `n + 1` — gets it directly.
 
 The record base must sit strictly above the data band. At `rb = n` the first record slot is the
 `|−⟩` wire. Here `rb = n + 1`, which is the tightest value that works, and it is forced by the
@@ -248,10 +252,10 @@ open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Framework.Base
     leaves a `|−⟩` on the target with the secret written on the record band.
 
     `pureOf` is qualified on purpose.  There are two of them —
-    `FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf` (what `FormalRV/Examples/DJ/GadgetSpec.lean` opens, and therefore
-    what `dj_channel_lowered` is stated in) and `BasisRail.pureOf` (which this file opens).  They
-    are the same definition but different constants, and a bare `pureOf` here would silently pick
-    the wrong one. -/
+    `FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf` (what
+    `FormalRV/Examples/DJ/GadgetSpec.lean` opens, and therefore what `dj_channel_lowered` is stated
+    in) and `BasisRail.pureOf` (which this file opens).  They are the same definition but different
+    constants, and a bare `pureOf` here would silently pick the wrong one. -/
 theorem djC_channel (dim : Nat) (env : VarEnv)
     (hn : 0 < djN env) (hnd : djN env + 1 ≤ dim) (hfit : djN env + 1 + djN env ≤ dim)
     (C : BaseCom dim)

@@ -13,16 +13,14 @@ import FormalRV.QParamSpec.Hoare.Basis.BasisOutcome
 /-!
 # Cain–Xu final cleanup: the five-band `ensures` column
 
-This module follows the parsed five-band `ensures` column of the Cain–Xu top row through the terminal
-measurements. It names the exponent, width and zone of the output (`exponent`, `width`, `zone`), pins the
-parsed postcondition to the tensor `outputWriter` (`ensures_shape`), defines the scratch cells
-`scratchCells` with `zero_cells`, and evaluates every leaf of the actual output tensor
+This module follows the parsed five-band `ensures` column of the Cain–Xu top row through the
+terminal measurements. It names the exponent, width and zone of the output (`exponent`, `width`,
+`zone`), pins the parsed postcondition to the tensor `outputWriter` (`ensures_shape`), defines the
+scratch cells `scratchCells` with `zero_cells`, and evaluates every leaf of the actual output tensor
 (`ensures_iff_cells`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.CainXu2026.HoareFinalCleanup
 open scoped ComplexOrder
@@ -46,7 +44,8 @@ def outputWriter : Writer := .tensor (.tensor (.tensor (.tensor
   (.ketConst false (.range .q (.var "ancZone") (.add (.var "ancZone") width))))
   (.ketConst false (.range .q (.var "addrZone") (.add (.var "addrZone") zone))))
   (.ketConst false (.range .q (.var "accBase") (.add (.var "accBase") (.var "bits")))))
-  (.ketConst false (.range .q (.var "addBase") (.add (.add (.var "addBase") (.var "bits")) (.lit 1))))
+  (.ketConst false (.range .q (.var "addBase")
+    (.add (.add (.var "addBase") (.var "bits")) (.lit 1))))
 
 theorem ensures_shape : cxTopReq.ensures = some { ket := .w outputWriter } := rfl
 
@@ -62,7 +61,7 @@ private theorem zero_cells (de : DefEnv) (fuel : Nat) (c : Ctx) (lo hi : SExpr) 
     writerCells de fuel c (.ketConst false (.range .q lo hi)) = zeroBandCells a n := by
   have hw := wires_range_q de fuel c lo hi a (a + n) hl hh
   rw [Nat.add_sub_cancel_left] at hw
-  simpa only [zeroBandCells, Nat.one_mul] using!
+  simpa only [zeroBandCells, Nat.one_mul] using
     cellsEq_ketConst_stride de fuel c false (.range .q lo hi) a 1 n hw
 
 /-- Evaluate every leaf of the source's actual output tensor. -/

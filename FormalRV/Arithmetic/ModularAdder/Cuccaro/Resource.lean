@@ -4,13 +4,14 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroControlledModular
 /-!
 # Qubit budget of the Cuccaro/SQIR-style modular adder
 
-This module states the resource theorems of the Cuccaro/SQIR-style modular adder as its qubit budget:
-`cuccaroModAddConst_wellTyped` and `cuccaroControlledModAddConst_wellTyped` show that the uncontrolled and
-the controlled gate are `WellTyped` on `sqir_modmult_rev_anc bits` qubits, the SQIR `ModMult.v` reverse
-workspace (the `2 * bits`-wide Cuccaro block at `q_start = 2`, the flag at position 1 and the reverse
-ancillas). Both extract the `WellTyped` conjunct of the clean correctness bundles. No closed-form T-count is
-stated here: each modular-add block is a constant number of Cuccaro adders, and the verified multiplier's
-`modmult_tcount = 112 * bits^2` is proved in `ModMult/`.
+This module states the resource theorems of the Cuccaro/SQIR-style modular adder as its qubit
+budget: `cuccaroModAddConst_wellTyped` and `cuccaroControlledModAddConst_wellTyped` show that the
+uncontrolled and the controlled gate are `WellTyped` on `sqir_modmult_rev_anc bits` qubits, the SQIR
+`ModMult.v` reverse workspace (the `2 * bits`-wide Cuccaro block at `q_start = 2`, the flag at
+position 1 and the reverse ancillas). Both extract the `WellTyped` conjunct of the clean correctness
+bundles. No closed-form T-count is stated here: each modular-add block is a constant number of
+Cuccaro adders, and the verified multiplier's `modmult_tcount = 112 * bits^2` is proved in
+`ModMult/`.
 -/
 
 namespace FormalRV.Arithmetic

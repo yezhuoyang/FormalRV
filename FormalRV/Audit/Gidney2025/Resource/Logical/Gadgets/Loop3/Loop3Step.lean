@@ -19,7 +19,6 @@ open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -58,7 +57,6 @@ def l3StepCost (w3 e tv md : Nat) (tb : Nat → Nat) : Cost :=
              + cxTableN (2 * w3) (e + 2) tv tb
   , meas  := (2 ^ (2 * w3) - 2 * w3 - 1) + 3 * (e + 1) + 2 }
 
-set_option maxHeartbeats 1000000 in
 theorem gLoop3Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (wE eE mdE dbE rbE abE pbE hbE jE kE tE rsE cbE : GExpr) (mm : MapExpr) (hm : mm.isId = true)
     (w3v e mdv tv : Nat) (tb : Nat → Nat)

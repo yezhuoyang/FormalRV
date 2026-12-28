@@ -3,14 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesRowBas
 /-!
 # The `gPrimes` row's family columns and the wires they name
 
-This module reads the `gPrimes` row's family columns member by member (`oamp`, `pfam_vector`) and the wires
-they name: the `assumes` names every wire (`pIn_covers`) and the `ensures` every wire but the records
-(`pOut_mem`).
+This module reads the `gPrimes` row's family columns member by member (`oamp`, `pfam_vector`) and
+the wires they name: the `assumes` names every wire (`pIn_covers`) and the `ensures` every wire but
+the records (`pOut_mem`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.PrimesFramed
 
@@ -39,14 +37,14 @@ theorem pfam_vector (w : Writer) (hw : isBasisWriter w = true) :
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (u "m" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hu "m"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hu "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (u "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
   intro y _
   have hmb : ((c.withVar "z" (z : ℂ)).withVar "y" (y : ℂ)).lookupVar "maskBits" =
       (u "maskBits" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hu "maskBits"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hu "maskBits"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (u "maskBits") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hmb))]
   apply Finset.sum_congr rfl
@@ -81,10 +79,10 @@ theorem pfam_wires_of (w : Writer) (q : Nat)
     (hq : q ∈ Writer.wires gDefs FL (pctx c (0, 0, 0)) w) :
     q ∈ Ket.wires gDefs FL c (pfam w) := by
   have hm : (c.withVar "z" ((0 : Nat) : ℂ)).lookupVar "m" = (u "m" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hu "m"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hu "m"
   have hmb : ((c.withVar "z" ((0 : Nat) : ℂ)).withVar "y" ((0 : Nat) : ℂ)).lookupVar "maskBits" =
       (u "maskBits" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hu "maskBits"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hu "maskBits"
   have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (u "dim") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hu "dim"))
   have b2 := valN_pow gDefs FL (c.withVar "z" ((0 : Nat) : ℂ)) (.lit 2) (.var "m") 2 (u "m")

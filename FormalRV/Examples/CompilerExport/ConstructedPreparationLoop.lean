@@ -8,8 +8,6 @@ namespace FormalRV.CompilerExportTests.ConstructedPreparationLoop
 open FormalRV.Compile FormalRV.QParamPPM
 open FormalRV.QEC.Parametric (IdxExpr)
 open GuardedPreparationCursor (Cursor)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 12000000
 
 def cfg : LocalLowering.Config := { code := LoopGapFixture.target.codes[0] }
 def environment (n : Nat) : TranslationValidation.Environment := { vars := [("n", n)] }

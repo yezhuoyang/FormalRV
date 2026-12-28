@@ -6,10 +6,10 @@ import FormalRV.Compile.Execution.Dynamic.DynamicFileScope
 # Lifting local source obligations through source syntax
 
 This module lifts local source obligations through the retained source syntax. The inductive `All`
-holds a leaf predicate at every reachable leaf: calls use the actual callee lookup and placement, loop
-obligations quantify over trips, and no expanded-tree check is an input to the induction. Runtime
-guards require both branches to be admissible. `All.expanded` and `sequence` transfer it to the
-expanded actions (`Holds`), and `LeafBounds`, `checks` and `All.bounds` instantiate it with the
+holds a leaf predicate at every reachable leaf: calls use the actual callee lookup and placement,
+loop obligations quantify over trips, and no expanded-tree check is an input to the induction.
+Runtime guards require both branches to be admissible. `All.expanded` and `sequence` transfer it to
+the expanded actions (`Holds`), and `LeafBounds`, `checks` and `All.bounds` instantiate it with the
 numerical leaf bounds.
 -/
 
@@ -79,19 +79,19 @@ theorem All.expanded (valid : All leaf gadgets fuel ctx program) :
         ite_eq_left rfl] using! ih
   | iteFalse selected inside ih =>
       simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-        ite_eq_right Bool.false_ne_true] using! ih
+        ite_eq_right Bool.false_ne_true] using ih
   | range steps ih =>
       rw [SourceComposition.expansion, SourceExecution.expandBody, sequence]
       intro a ha
       obtain ⟨i, hi, rfl⟩ := List.mem_map.mp ha
-      simpa only [SourceComposition.expansion] using! ih i (List.mem_range.mp hi)
+      simpa only [SourceComposition.expansion] using ih i (List.mem_range.mp hi)
   | rangeH steps ih =>
-      simpa only [SourceComposition.expansion, SourceExecution.expandBody] using! ih
+      simpa only [SourceComposition.expansion, SourceExecution.expandBody] using ih
   | descending steps ih =>
       rw [SourceComposition.expansion, SourceExecution.expandBody, sequence]
       intro a ha
       obtain ⟨i, hi, rfl⟩ := List.mem_map.mp ha
-      simpa only [SourceComposition.expansion] using! ih i
+      simpa only [SourceComposition.expansion] using ih i
         (List.mem_range.mp (List.mem_reverse.mp hi))
   | call resolved arity inside ih =>
       rw [ParametricExpansion.source_call _ _ _ _ _ _ _ resolved arity]

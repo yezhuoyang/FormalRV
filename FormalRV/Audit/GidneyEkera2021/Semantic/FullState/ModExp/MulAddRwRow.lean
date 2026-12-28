@@ -5,15 +5,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedRow
 /-!
 # The parsed row of `gMultiplyAddRwLoaded` with runways
 
-This module parses the runway multiply-add pass (`rwMA`) and states its row. The pre word clears both
-registers' carry cells, the lookup-output area, the zones and the records and sets the control; the post
-word writes the source define `rwPassSum` into the target. It pins the runway defines `vwWord` and
-`rwPassSum` (`new_vwWord_lookup`, `new_rwPass_lookup`), defines the row's words (`mrClrE`, `mrPreE`,
-`mrQE`) and proves its binders, assumes and ensures.
+This module parses the runway multiply-add pass (`rwMA`) and states its row. The pre word clears
+both registers' carry cells, the lookup-output area, the zones and the records and sets the control;
+the post word writes the source define `rwPassSum` into the target. It pins the runway defines
+`vwWord` and `rwPassSum` (`new_vwWord_lookup`, `new_rwPass_lookup`), defines the row's words
+(`mrClrE`, `mrPreE`, `mrQE`) and proves its binders, assumes and ensures.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gMultiplyAddRwLoaded` with runways: the parsed row and its words' values
 
@@ -90,7 +89,8 @@ theorem vwWord_value (F : Nat) (c : Ctx) (Be Ge Le Ye : SExpr) (bits G L y : Nat
   set cv : Ctx := c'.withVar "v" (v : ℂ)
   have x := fun (s : String) (n : Nat) (h : cv.lookupVar s = (n : ℂ)) (fu : Nat) ↦
     valN_var newDefs fu cv s n h
-  refine evalF_mul_nat _ _ _ _ _ _ _ ?_ (valN_pow _ _ _ _ _ 2 v (evalF_lit_any _ _ _ _) (x "v" v rfl _))
+  refine evalF_mul_nat _ _ _ _ _ _ _ ?_
+    (valN_pow _ _ _ _ _ 2 v (evalF_lit_any _ _ _ _) (x "v" v rfl _))
   exact bit_value_gen newDefs new_bit_lookup (F + 3 * (P - 1) + 7) cv _ _ _ _
     (rwFolded_value F cv _ _ _ _ _ bits G L 0 y hb hg hGL (x "bits" bits rfl _)
       (x "gSep" G rfl _) (x "pieceLen" L rfl _) (evalF_lit_any _ _ _ _) (x "y" y rfl _))
@@ -153,7 +153,8 @@ theorem rwPass_value (F : Nat) (c : Ctx) (As : List SExpr)
           ((vwWordN P G L y / 2 ^ (j * wM)) % 2 ^ wM) : Nat) : ℂ) :=
       evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
         (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-          (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (xk "m" m rfl _)) (xk "pass" pass rfl _))
+          (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (xk "m" m rfl _))
+          (xk "pass" pass rfl _))
           (xk "numWinMul" nW rfl _)) (xk "k" j rfl _)) (xk "tSize" tSize rfl _))
         (xk "e" e rfl _))
         (evalF_mul_nat _ _ _ _ _ _ _ (p2 _ _ _ (xk "wExp" wE rfl _))
@@ -255,8 +256,8 @@ theorem mrClrE_value (F : Nat) (cc : Ctx) {z : Nat}
       (setReg_value newDefs new_setReg_lookup (F + 4) cc _ _ _ _ _ ob _ 0
         (setReg_value newDefs new_setReg_lookup (F + 3) cc _ _ _ _ _ _ _ 0
           (setReg_value newDefs new_setReg_lookup (F + 2) cc _ _ _ _ z _ _ 0 (v _ _ hz _)
-            (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (h.get "pBase" pb) _) (hPL F)) (mrPc_value F cc h hg)
-            (evalF_lit_any _ _ _ _))
+            (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (h.get "pBase" pb) _) (hPL F))
+            (mrPc_value F cc h hg) (evalF_lit_any _ _ _ _))
           (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (h.get "wBase" wb) _) (hPL (F + 1)))
           (mrPc_value (F + 1) cc h hg) (evalF_lit_any _ _ _ _))
         (v _ _ (h.get "outBase" ob) _) hOW (evalF_lit_any _ _ _ _))

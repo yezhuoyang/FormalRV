@@ -5,9 +5,9 @@ import FormalRV.Compile.Index.IndexNormalization
 
 This module defines `check`, a conservative inequality checker for natural sums of `IdxExpr`: after
 normalization, matching symbolic terms of the left side are consumed from the right side with their
-multiplicities (`consume`, `consumeAll`); subtraction, table lookups and powers remain opaque. `check_sound`
-proves that an accepted pair satisfies `a.eval ≤ b.eval` under every environment, which handles repeated
-recursive resource summaries without assuming their values.
+multiplicities (`consume`, `consumeAll`); subtraction, table lookups and powers remain opaque.
+`check_sound` proves that an accepted pair satisfies `a.eval ≤ b.eval` under every environment,
+which handles repeated recursive resource summaries without assuming their values.
 -/
 
 namespace FormalRV.Compile.IndexSumBounds
@@ -61,7 +61,7 @@ theorem consumeAll_sound (accepted : consumeAll xs ys = some rest)
     | none => simp [consumeAll, found] at accepted
     | some remaining =>
       have tail : consumeAll xs remaining = some rest := by
-        simpa [consumeAll, found] using! accepted
+        simpa [consumeAll, found] using accepted
       have head := consume_sound found env arrays
       have bound := ih tail
       simp only [weighted]

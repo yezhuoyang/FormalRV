@@ -5,14 +5,13 @@ import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.MultiplyAddColumn
 /-!
 # Runway resource column: a two-pass multiplication: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.MultiplicationColumn` that read no
-program: `mulRwCost`, `pairCliffN`, `mulRwCost_fields`. GidneyEkera2021 and Zhou2025 use them.
-`FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.MultiplicationColumn` keeps the rows that read
-`GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.MultiplicationColumn`
+that read no program: `mulRwCost`, `pairCliffN`, `mulRwCost_fields`. GidneyEkera2021 and Zhou2025
+use them. `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.MultiplicationColumn` keeps the
+rows that read `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Resource columns: a multiplication (two passes) and the modular exponentiation
 

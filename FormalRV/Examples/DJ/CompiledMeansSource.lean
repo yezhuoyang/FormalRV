@@ -26,8 +26,6 @@ the sum of these agrees with the source on every observable on the data and the 
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Examples.DJ.CompiledMeansSource
 
@@ -63,7 +61,8 @@ theorem operands : operandsB (code.k * 3) (code.k * (3 + 21)) code.k "LogicData"
     djArtifact.prog env ae 50 π.eligible = true := by
   decide +kernel
 
-/-- Every operator and delivery of the printed program lies on the 24 blocks, by the syntactic test. -/
+/-- Every operator and delivery of the printed program lies on the 24 blocks, by the syntactic
+test. -/
 theorem obligations : qokB (codeLogicalB code (code.n * (3 + 21)) (famPlacement code.n 3))
     (encDeliverB (code.k * (3 + 21)) (code.k * 3) code.k) target.gadgets 50
     (qenv { env := env, aenv := ae, base := 0 }) target.body = true :=
@@ -86,7 +85,8 @@ theorem dj_qec_means_source :
               ⟨encoded E (Link.input layout ρ).quantum, r, y, .idle, fun _ _ ↦ false⟩ = .ok T ∧
           Sim E (qenv { env := env, aenv := ae, base := 0 }) Γ' S T ∧
           ∀ O : Square 78, DObs 5 O →
-            Matrix.trace (O * c_eval Cs ρ) = Matrix.trace (O * (Link.placed layout S : DensityMat 78)) := by
+            Matrix.trace (O * c_eval Cs ρ) =
+            Matrix.trace (O * (Link.placed layout S : DensityMat 78)) := by
   obtain ⟨Cs, hsrc, h⟩ := dj_branches_mean_source
   refine ⟨Cs, hsrc, fun ρ hρ hclean r y ↦ ?_⟩
   obtain ⟨S, hS, hO⟩ := h ρ hρ hclean 50 le_rfl

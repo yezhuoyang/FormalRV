@@ -4,18 +4,16 @@ import FormalRV.Contract.Instances.CircSyntax
 /-!
 # Record provenance of the reverse outer-loop vent
 
-The reverse outer-loop vent must read the matching forward helper measurement. This module evaluates the
-record addresses from the parsed calls through their actual parameter lists and proves that the consumed
-band is the forward band with the same bit order and target (`same_record_band`), that the
+The reverse outer-loop vent must read the matching forward helper measurement. This module evaluates
+the record addresses from the parsed calls through their actual parameter lists and proves that the
+consumed band is the forward band with the same bit order and target (`same_record_band`), that the
 comparison-release address lies after the intended helper band on every reverse trip
-(`comparison_record_is_wrong`), and that the reverse-loop statement consumes the coherent source contract
-(`actual_vent_cancels`). It proves record provenance only: establishing the correlated phase-bearing
-precondition and discharging admission remain separate goals for the caller.
+(`comparison_record_is_wrong`), and that the reverse-loop statement consumes the coherent source
+contract (`actual_vent_cancels`). It proves record provenance only: establishing the correlated
+phase-bearing precondition and discharging admission remain separate goals for the caller.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3RecordSource
 

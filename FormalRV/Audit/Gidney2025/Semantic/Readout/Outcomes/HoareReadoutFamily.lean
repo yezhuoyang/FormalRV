@@ -8,13 +8,12 @@ import FormalRV.QParamSpec.Hoare.Record.RecordPackedSelection
 # Measured families and classical records of the readouts
 
 This module treats measured families and classical records, reusing the existing readout channels:
-`cell_classical` and `chain_classical` show that the readout cells and chain leave their records classical,
-using only measurement and record locality, and `channel` gives the Z-readout channel on a spectator family.
+`cell_classical` and `chain_classical` show that the readout cells and chain leave their records
+classical, using only measurement and record locality, and `channel` gives the Z-readout channel on
+a spectator family.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareReadoutClassical
 
@@ -57,7 +56,7 @@ theorem chain_classical (dim base stride cb W : Nat) (hr : cb + W ≤ dim)
       obtain ⟨k, hk, rfl⟩ := (mem_strideWires_one cb W q).mp hq
       omega
     · intro q hq
-      have he : q = cb + W := by simpa using! hq
+      have he : q = cb + W := by simpa using hq
       omega
     · apply RecordChannelFrame.classical_channel
       · intro q hq
@@ -69,7 +68,7 @@ theorem chain_classical (dim base stride cb W : Nat) (hr : cb + W ≤ dim)
         (hs W W (by omega) (by omega)).symm (c_eval (mxChain dim base stride cb W) rho)
       have hc' := (classicalOnWires_stride dim (cb + W) 1 _).mpr hc
       simpa only [strideWires, List.range_one, List.map_cons, List.map_nil,
-        Nat.mul_zero, Nat.add_zero] using! hc'
+        Nat.mul_zero, Nat.add_zero] using hc'
 
 #verify_clean cell_avoids
 #verify_clean cell_classical

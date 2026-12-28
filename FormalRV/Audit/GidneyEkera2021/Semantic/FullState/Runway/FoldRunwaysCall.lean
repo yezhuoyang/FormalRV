@@ -4,17 +4,16 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.FoldRunwaysCall
 /-!
 # Parsed calls of `geFoldRunways` and `geUnfoldRunways`
 
-This module states the parsed rows of `geFoldRunways` and `geUnfoldRunways` (`foldP`, `foldQ`, with their
-binders, assumes and ensures) and their `requires` (`fa_geom`, `fa_req`). It proves each loop's parsed
-call from its per-runway rows: `fa_parsedCall` from the `geFoldOne` rows and `ua_parsedCall` from the
-`geUnfoldOne` rows, with the actions `fa_rowAction` and `ua_rowAction`.
+This module states the parsed rows of `geFoldRunways` and `geUnfoldRunways` (`foldP`, `foldQ`, with
+their binders, assumes and ensures) and their `requires` (`fa_geom`, `fa_req`). It proves each
+loop's parsed call from its per-runway rows: `fa_parsedCall` from the `geFoldOne` rows and
+`ua_parsedCall` from the `geUnfoldOne` rows, with the actions `fa_rowAction` and `ua_rowAction`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.FoldRunwaysCall`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `geFoldRunways` / `geUnfoldRunways` from their per-runway rows only -/
 
@@ -68,7 +67,8 @@ theorem foldP_value (F : Nat) {cc : Ctx} {bits G L R ob z : Nat} (h : FaLk cc bi
   exact setReg_value newDefs new_setReg_lookup (F + 3) cc _ _ _ _ _ ob (L - G + 2) 0
     (setReg_value newDefs new_setReg_lookup (F + 2) cc _ _ _ _ z _ _ 0 (valN_var _ _ _ _ _ hz)
       (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.R)
-        (evalF_mul_nat _ _ _ _ _ _ _ hpc (valN_var _ _ _ _ _ h.pieceLen))) hpc (evalF_lit_any _ _ _ _))
+        (evalF_mul_nat _ _ _ _ _ _ _ hpc (valN_var _ _ _ _ _ h.pieceLen))) hpc
+        (evalF_lit_any _ _ _ _))
     (valN_var _ _ _ _ _ h.out)
     (evalF_add_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.pieceLen)
       (valN_var _ _ _ _ _ h.gSep) hGL) (evalF_lit_any _ _ _ _))

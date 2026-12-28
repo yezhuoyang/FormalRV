@@ -29,7 +29,6 @@ No hypothesis on `N` is added to the row's: the outcome row is taken at every mo
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 /-! ## `shor`'s `assumes` pins its input -/
 
@@ -118,7 +117,8 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShorRow
 open FormalRV.QParamSpec.CorpusShorRow.ReqDecode
-open FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes (vanillaShor_outcomes_direct evalF_var_fuel_blind)
+open FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes
+  (vanillaShor_outcomes_direct evalF_var_fuel_blind)
 open FormalRV.QParamSpec.CorpusShorRow.Modexp (shor_R_is_revN)
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1 (bandAssign)

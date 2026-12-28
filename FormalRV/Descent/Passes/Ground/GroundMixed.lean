@@ -79,7 +79,7 @@ theorem cert_exact {env : VarEnv} {ae : ArrEnv} {off : Nat} {rs : List RotSym} {
     (h : FlushCertificate.Certificate dim env ae off rs W Cp J 0) (ρ : DensityMat dim)
     (hρ : CleanOn dim W ρ) : c_eval Cp ρ = J (idealRotations dim env ae off rs ρ) := by
   have h0 : ‖c_eval Cp ρ - J (idealRotations dim env ae off rs ρ)‖ ≤ 0 := by
-    simpa using! h.sound ρ hρ
+    simpa using h.sound ρ hρ
   exact sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm h0 (norm_nonneg _)))
 
 /-- **Laid-out exact rotations are an observable capsule for their unitary**, with error
@@ -238,7 +238,7 @@ theorem rotsSound_synth (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg
   · have hm := measNorm_reqs env ae [r]
     simp only [List.map_cons, List.map_nil] at hm
     rw [List.map_cons, List.map_nil, hm]
-    exact (rsv_cons pol _ _ _).mpr ⟨body, [], by simpa using! hbody, rfl, rfl⟩
+    exact (rsv_cons pol _ _ _).mpr ⟨body, [], by simpa using hbody, rfl, rfl⟩
   · obtain ⟨outs, bb', am', st', hs, hc, hb, hr, ha0, hg⟩ := hrun st bb am hst
     refine ⟨outs, bb', am', st', hs, hc, hb, hr, ha0, fun hB hR ↦ ?_⟩
     obtain ⟨Cp, ε, hε, ha, hcap⟩ := hg hB hR

@@ -16,8 +16,6 @@ open GeneratedCallEntry (cfg offset args)
 open GeneratedCallContinuation (compiled initial rest)
 
 set_option Elab.async false
-set_option maxRecDepth 30000
-set_option maxHeartbeats 4000000
 
 def emitted := target.body.spine.drop 10
 

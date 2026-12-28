@@ -21,7 +21,6 @@ text.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
@@ -230,7 +229,7 @@ theorem bv_prog_lower (dim F f : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : 
         aenv dim venv 0 = some (bvProgCom dim v C1 C2 Mf) := by
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env0)).getD 0 = v s :=
-    fun s hs ↦ by simpa [FormalRV.Symbolic.NExpr.eval] using! hargs s hs
+    fun s hs ↦ by simpa [FormalRV.Symbolic.NExpr.eval] using hargs s hs
   -- the windows
   have hw : ∀ k, ∃ M : BaseCom dim, Block newHad newDefs (F + 1) (cH k) dim
         (hBandCom dim (v "expWire") (qpeW 5 (v "nA" + v "ehL") k)) ∧

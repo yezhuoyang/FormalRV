@@ -5,12 +5,12 @@ import FormalRV.Examples.Grover.GadgetSpec.RecordMarginals
 
 This part proves that the layering walk and the cost walk agree
 (`opSupports_countP_eq_costN_toff`, `opSupports_isSome_iff_costN_isSome`), so the Toffoli count is
-`grover_supports_toffCount`, and adds the missing non-vacuity clause in `groverRdepthFixed`. It shows
-that the layer-width histogram sums to the Toffoli count (`layerWidthsOf_sum`) and that every width
-is at least one (`layerWidthsOf_pos`), so the depth conjunct reduces to the width conjunct
+`grover_supports_toffCount`, and adds the missing non-vacuity clause in `groverRdepthFixed`. It
+shows that the layer-width histogram sums to the Toffoli count (`layerWidthsOf_sum`) and that every
+width is at least one (`layerWidthsOf_pos`), so the depth conjunct reduces to the width conjunct
 (`depth_of_width`, `grover_depth_of_width`), checks four positive instantiation points
-(`grover_R_depth_at_n2` and its neighbours), and reduces `groverRdepthFixed` to one ripple hypothesis
-(`groverRdepthFixed_of_ripple`).
+(`grover_R_depth_at_n2` and its neighbours), and reduces `groverRdepthFixed` to one ripple
+hypothesis (`groverRdepthFixed_of_ripple`).
 -/
 
 open FormalRV.QParamSpec
@@ -38,8 +38,9 @@ open Matrix
 `Layering.lean`'s own header claims that `opSupports` "mirrors `GateLang.Circ.costN?` case for case,
 and returns `none` in exactly the same places", and that "`layerWidths_sum_eq_toffCount` (checked
 per program, not assumed) says the total width equals the Toffoli count".  **Checked per program**
-is a `#guard` (`FormalRV/Shor/Program/Layering.lean`), on three hand-built test circuits, at `env = []`.  §17 turns the
-first half of that claim into a theorem at every `Circ`, every environment, every control depth.
+is a `#guard` (`FormalRV/Shor/Program/Layering.lean`), on three hand-built test circuits, at
+`env = []`.  §17 turns the first half of that claim into a theorem at every `Circ`, every
+environment, every control depth.
 
 Why this is the lemma the depth line needs, and not a detour: `toffoliDepth` and `maxLayerWidth`
 are read off `supportsOf`, which is `(opSupports …).getD []` — a `getD` that reports depth `0` for a
@@ -80,7 +81,7 @@ theorem opSupports_countP_seq (oa ob : Option (List (Bool × List Nat))) (ca cb 
           (fun (x : Cost) => x.toff) := by
   revert h1 h2
   rcases oa with _ | x <;> rcases ob with _ | y <;> rcases ca with _ | cx <;>
-    rcases cb with _ | cy <;> intro h1 h2 <;> simp_all [List.countP_append] <;> rfl
+    rcases cb with _ | cy <;> intro h1 h2 <;> simp_all [List.countP_append]; rfl
 
 /-- The loop step, at an arbitrary starting accumulator — which is what makes the induction go
     through, and what lets one lemma serve `forRange`, `forRangeH` and `forRangeDown`.
@@ -90,8 +91,8 @@ theorem opSupports_countP_seq (oa ob : Option (List (Bool × List Nat))) (ca cb 
     is the shape in which a refused walk masquerades as a zero count. -/
 theorem opSupports_countP_fold :
     ∀ (l : List Nat) (F : Nat → Option (List (Bool × List Nat))) (G : Nat → Option Cost),
-      (∀ k, (F k).map (fun (L : List (Bool × List Nat)) => L.countP (fun (p : Bool × List Nat) => p.1))
-            = (G k).map (fun (x : Cost) => x.toff)) →
+      (∀ k, (F k).map (fun (L : List (Bool × List Nat)) => L.countP
+      (fun (p : Bool × List Nat) => p.1)) = (G k).map (fun (x : Cost) => x.toff)) →
       ∀ (accS : Option (List (Bool × List Nat))) (accC : Option Cost),
         accS.map (fun (L : List (Bool × List Nat)) => L.countP (fun (p : Bool × List Nat) => p.1))
             = accC.map (fun (x : Cost) => x.toff) →
@@ -198,7 +199,8 @@ theorem opSupports_countP_eq_costN_toff :
           exact iha env aenv off ctrls deps
   | seq ba bb iha ihb =>
       intro env aenv off ctrls deps
-      exact opSupports_countP_seq _ _ _ _ (iha env aenv off ctrls deps) (ihb env aenv off ctrls deps)
+      exact opSupports_countP_seq _ _ _ _ (iha env aenv off ctrls deps)
+        (ihb env aenv off ctrls deps)
   | forRange v lo hi bd ih =>
       intro env aenv off ctrls deps
       exact opSupports_countP_fold (List.range (hi.eval env aenv - lo.eval env aenv))
@@ -254,12 +256,14 @@ theorem opSupports_isSome_iff_costN_isSome
 
 /-! ## §18. The missing non-vacuity clause of `grover_R_depth`
 
-**`groverRdepth` (§5, line 352) has no `∃ sups` clause and `dj_R_depth` (`FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean`) does.**
-That is not a stylistic difference.  `Layering.supportsOf` is `(opSupports …).getD []`
-(`supportsOf` in `FormalRV/Shor/Program/Layering.lean`), so on a program the walk refuses both conjuncts of `groverRdepth` are
-satisfied for free — `toffoliDepth = 0` and `maxLayerWidth = 0 ≤ 1` — and at `n = 2` the first
-conjunct's right-hand side is `4·k·0 = 0` as well, so the whole field is then an identity `0 = 0`
-about a circuit nobody analysed.  `grover_R_depth_clause_is_not_decoration` compiles that.
+**`groverRdepth` (§5, line 352) has no `∃ sups` clause and `dj_R_depth`
+(`FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean`) does.** That is not a stylistic difference.
+`Layering.supportsOf` is `(opSupports …).getD []` (`supportsOf` in
+`FormalRV/Shor/Program/Layering.lean`), so on a program the walk refuses both conjuncts of
+`groverRdepth` are satisfied for free — `toffoliDepth = 0` and `maxLayerWidth = 0 ≤ 1` — and at
+`n = 2` the first conjunct's right-hand side is `4·k·0 = 0` as well, so the whole field is then an
+identity `0 = 0` about a circuit nobody analysed.  `grover_R_depth_clause_is_not_decoration`
+compiles that.
 
 **And the obvious repair is itself a trap.**  A clause of the shape
 `∀ L, opSupports … = some L → Ripple … L` is vacuity-shaped: it is satisfied by a refused walk, and
@@ -317,8 +321,9 @@ theorem grover_supports_toffCount (n k s anc rec : Nat) (hn : 2 ≤ n) :
     `groverProg` is the source program — a `.call` tree — so the layering walk refuses it.  Both
     conjuncts of the shipped `groverRdepth` are then satisfied by it at `n = 2` (where
     `4·k·(n−2) = 0`), with no circuit analysed at all.  Same failure mode as
-    `FormalRV.Examples.DJ.Spec.circDepth_is_vacuous_on_an_uninlined_call` (`FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean`), reproduced here on Grover so the
-    Grover file carries its own evidence.
+    `FormalRV.Examples.DJ.Spec.circDepth_is_vacuous_on_an_uninlined_call`
+    (`FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean`), reproduced here on Grover so the Grover
+    file carries its own evidence.
 
     ⇒ the `∃ sups` conjunct of `groverRdepthFixed` is load-bearing, and `grover_R_depth_sups` is
     what pays for it. -/
@@ -329,9 +334,10 @@ theorem grover_R_depth_clause_is_not_decoration :
       ∧ (4 * 1 * (2 - 2) : Nat) = 0 :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- **The corrected `R_depth` field.**  `groverRdepth` (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`) plus the clause `dj_R_depth`
-    has and it does not.  Conjunct 1 is discharged (`grover_R_depth_sups`); conjuncts 2 and 3 are
-    the residual — see the `-- RESIDUAL` note below. -/
+/-- **The corrected `R_depth` field.**  `groverRdepth`
+    (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`) plus the clause `dj_R_depth` has and it
+    does not.  Conjunct 1 is discharged (`grover_R_depth_sups`); conjuncts 2 and 3 are the residual
+    — see the `-- RESIDUAL` note below. -/
 def groverRdepthFixed : Prop :=
   ∀ n k s anc rec : Nat, 2 ≤ n →
     (∃ sups, FormalRV.Shor.Program.Layering.opSupports (groverEnv n k s anc rec) [] 0 [] []
@@ -363,7 +369,8 @@ theorem groverRdepthFixed_sups_half :
 /-
   -- residual
 
-  Open, verbatim, after `intro n k s anc rec hn; refine ⟨grover_R_depth_sups n k s anc rec hn, ?_, ?_⟩`:
+  Open, verbatim, after `intro n k s anc rec hn; refine ⟨grover_R_depth_sups n k s anc rec hn, ?_,
+  ?_⟩`:
 
     ⊢ FormalRV.Shor.Program.Layering.toffoliDepth (groverEnv n k s anc rec) []
         (groverElab n k s anc rec) = 4 * k * (n - 2)
@@ -373,7 +380,8 @@ theorem groverRdepthFixed_sups_half :
 
   The two sub-lemmas that would close them, and why neither is in reach of §17 alone:
 
-  (A) `layerWidths_sum_eq_toffCount` — `FormalRV/Shor/Program/Layering.lean` states it as a `#guard` on three toy
+  (A) `layerWidths_sum_eq_toffCount` — `FormalRV/Shor/Program/Layering.lean` states it as a `#guard`
+  on three toy
       circuits.  As a theorem it is:
 
         ∀ bound sups, ((FormalRV.Shor.Program.Layering.layerWidthsOf bound sups).foldl (· + ·) 0)
@@ -404,12 +412,13 @@ theorem groverRdepthFixed_sups_half :
           `CCX(0,1,anc)`, so the two `mcz`s in one iteration serialise;
         · consecutive `k`-loop trips serialise for the same reason.
       Formalising it needs an explicit symbolic `opSupports` of `groverElab` at abstract `n`,`k`
-      (the analogue of `FormalRV.Examples.DJ.Spec.djPeval_opSupports`, but through two nested loops and a `Circ.reverse`),
-      plus a multi-wire serialisation lemma for `stepSched`.
-      `FormalRV.QParam.ExG.layerWidthsOf_serial` (`FormalRV/QParam/ExG_NestedShape.lean`) does not apply: it
-      requires one wire in every op and Grover's ops carry three or four.  (Importing
-      `FormalRV.QParam.ExG_NestedShape` into `FormalRV/Examples/Grover/GadgetSpec.lean` is acyclic — verified: no
-      file under `FormalRV/` imports `Exercise` — but it buys nothing for this obligation.)
+      (the analogue of `FormalRV.Examples.DJ.Spec.djPeval_opSupports`, but through two nested loops
+      and a `Circ.reverse`), plus a multi-wire serialisation lemma for `stepSched`.
+      `FormalRV.QParam.ExG.layerWidthsOf_serial` (`FormalRV/QParam/ExG_NestedShape.lean`) does not
+      apply: it requires one wire in every op and Grover's ops carry three or four.  (Importing
+      `FormalRV.QParam.ExG_NestedShape` into `FormalRV/Examples/Grover/GadgetSpec.lean` is acyclic —
+      verified: no file under `FormalRV/` imports `Exercise` — but it buys nothing for this
+      obligation.)
 -/
 
 
@@ -432,9 +441,9 @@ computation limit, not a counterexample.
 
 /-! ## §19. Sub-lemma (A): the layer-width histogram sums to the Toffoli count.
 
-`FormalRV/Shor/Program/Layering.lean` states this as a `#guard` on three hand-built circuits at `env = []`, and its
-own header calls it "checked per program, not assumed".  §19 makes it a theorem at every `bound`
-and every supports list.
+`FormalRV/Shor/Program/Layering.lean` states this as a `#guard` on three hand-built circuits at
+`env = []`, and its own header calls it "checked per program, not assumed".  §19 makes it a theorem
+at every `bound` and every supports list.
 
 The submission declared this blocked on an Array-level obstruction.  It is not: the two bridge
 facts `(a.modify i f).toList = a.toList.modify i f` and `(a.push 1).toList = a.toList ++ [1]` both
@@ -470,7 +479,7 @@ theorem arrModify_sum : ∀ (a : Array Nat) (i : Nat), i < a.size →
     (a.modify i (· + 1)).toList.sum = a.toList.sum + 1 := by
   intro a i hi
   rw [show (a.modify i (· + 1)).toList = a.toList.modify i (· + 1) by simp]
-  exact listModify_sum a.toList i (by simpa using! hi)
+  exact listModify_sum a.toList i (by simpa using hi)
 
 theorem arrPush_sum : ∀ (a : Array Nat), (a.push 1).toList.sum = a.toList.sum + 1 := by
   intro a; simp
@@ -569,7 +578,7 @@ theorem stepPos : ∀ (st : FormalRV.Shor.Program.Layering.SchedSt) (op : Bool �
   intro st op hall
   rcases op with ⟨b, s⟩
   cases b
-  · simpa [FormalRV.Shor.Program.Layering.stepSched] using! hall
+  · simpa [FormalRV.Shor.Program.Layering.stepSched] using hall
   · simp only [FormalRV.Shor.Program.Layering.stepSched]
     split
     · split
@@ -637,7 +646,8 @@ theorem depth_of_width : ∀ (env : VarEnv) (aenv : ArrEnv) (c : Circ),
       exact layerWidthsOf_pos _ _ w hwm
     have h2 : w ≤ 1 :=
       Nat.le_trans
-        (FormalRV.Core.le_foldl_max (FormalRV.Shor.Program.Layering.layerWidths env aenv c) 0 w hwm) hw
+        (FormalRV.Core.le_foldl_max (FormalRV.Shor.Program.Layering.layerWidths env aenv c) 0 w hwm)
+        hw
     omega
   have hsum : (FormalRV.Shor.Program.Layering.layerWidths env aenv c).foldl (· + ·) 0
       = (FormalRV.Shor.Program.Layering.supportsOf env aenv c).countP
@@ -666,8 +676,8 @@ theorem grover_depth_of_width : ∀ (n k s anc rec : Nat), 2 ≤ n →
 /-! ## §22. The positive instantiation controls
 
 The control of §18 is negative (`grover_R_depth_clause_is_not_decoration`: on a refused walk both
-conjuncts hold for free), and does not establish that the residual is true.  A residual that is quietly false is the worse
-failure — you cannot close it, and the spec is the defect.
+conjuncts hold for free), and does not establish that the residual is true.  A residual that is
+quietly false is the worse failure — you cannot close it, and the spec is the defect.
 
 These four points settle it: `groverRdepth` holds wherever it can be computed.  `n` and `k` are
 varied independently, and `n=3,k=2` and `n=4,k=1` both give `8` by different routes, so the
@@ -794,7 +804,8 @@ set_option maxRecDepth 40000
     into `toffoliDepth = 4·k·(n−2)`; its proof consumes `grover_R_count_holds`, which needs the
     layering walk to succeed.  A refused walk would force `0 = 4·k·(n−2)`, false at `n ≥ 3, k ≥ 1`.
     But the `k = 0` slice is content-free for every `n`: there `4·k·(n−2) = 0`.
-    That is a defect in `groverRdepthFixed`'s own shape, inherited from the shipped `groverRdepth`. -/
+    That is a defect in `groverRdepthFixed`'s own shape, inherited from the shipped
+    `groverRdepth`. -/
 theorem groverRdepthFixed_of_ripple
     (hrip : ∀ n k s anc rec : Nat, 2 ≤ n →
       Ripple (Circ.wireBound (groverEnv n k s anc rec) [] (groverElab n k s anc rec) + 1) none
@@ -877,14 +888,17 @@ theorem grover_maxWidth_4_1_degenerate :
         which §F now provides for `.seq`); and
     (b) the per-gadget ledger — `Ripple` + `lastTagged` for `hBand`, `xBand`, `andChain`, `mcz`,
         `groverOracle`, `groverDiffusion`, `kLoop`, `recordBand` — the same block decomposition
-        §13 uses for cost (`cost_add_comm` to `groverProg_cost` in `FormalRV/QParamSpec/Basis/CostAlgebra.lean` and `FormalRV/Examples/Grover/GadgetSpec/ReadOffAndCost.lean`), and reusable for DJ / Lookup / Shor.
+        §13 uses for cost (`cost_add_comm` to `groverProg_cost` in
+        `FormalRV/QParamSpec/Basis/CostAlgebra.lean` and
+        `FormalRV/Examples/Grover/GadgetSpec/ReadOffAndCost.lean`), and reusable for DJ / Lookup /
+        Shor.
   §19's `opSupports_countP_eq_costN_toff` does not shortcut this: it transports the count between
   the two walks and says nothing about which wires each operation touches.
 
-  The witnesses the ledger has to certify (`FormalRV/QParamSpec/Oracles.lean:53-57`, `:65-70`) — prose, not
-  proof: `andChain n anc` emits `CCX 0 1 anc` then `CCX (j+1) (anc+j-1) (anc+j)`, so cell `j` and
-  cell `j+1` share `anc+j`; `mcz`'s `ctrl Z` is tagged Clifford and imposes nothing; the `inv`
-  chain's first cell is the forward chain's last cell; and both `mcz`s of an iteration — and
+  The witnesses the ledger has to certify (`FormalRV/QParamSpec/Oracles.lean:53-57`, `:65-70`) —
+  prose, not proof: `andChain n anc` emits `CCX 0 1 anc` then `CCX (j+1) (anc+j-1) (anc+j)`, so cell
+  `j` and cell `j+1` share `anc+j`; `mcz`'s `ctrl Z` is tagged Clifford and imposes nothing; the
+  `inv` chain's first cell is the forward chain's last cell; and both `mcz`s of an iteration — and
   consecutive `k`-loop trips — begin and end on `CCX 0 1 anc`, sharing wires `0`, `1`, `anc`.
 -/
 

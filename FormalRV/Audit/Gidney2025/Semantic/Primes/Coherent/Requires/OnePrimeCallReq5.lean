@@ -3,14 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Requires.OnePrimeCallR
 /-!
 # Call `requires` of the reverse third loop at every reading
 
-This module derives the reverse third loop's `requires` at its call context `ctx5` and at every reading from
-the unit's `requires` (`req5`). One clause subtracts past zero at `W3a = 2`, so it is read over `ℤ` through
-the integer-value lemmas `HoareUnloop3HalfCells.valZ_sub` and `holds_leZ`.
+This module derives the reverse third loop's `requires` at its call context `ctx5` and at every
+reading from the unit's `requires` (`req5`). One clause subtracts past zero at `W3a = 2`, so it is
+read over `ℤ` through the integer-value lemmas `HoareUnloop3HalfCells.valZ_sub` and `holds_leZ`.
 -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -57,8 +56,8 @@ def ctx5 (TB : Tables) (c : Ctx) (v : String → Nat) : Ctx :=
     "ventC" (w5v TB v "ventC" : ℂ)).withVar "ventA" (w5v TB v "ventA" : ℂ)).withVar
     "recBase" (w5v TB v "recBase" : ℂ)).withVar "cb" (w5v TB v "cb" : ℂ)
 
-theorem ctx5_values (TB : Tables) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ)) :
-    ∀ s, (ctx5 TB c v).lookupVar s = (w5v TB v s : ℂ) := by
+theorem ctx5_values (TB : Tables) (c : Ctx) (v : String → Nat)
+    (hv : ∀ s, c.lookupVar s = (v s : ℂ)) : ∀ s, (ctx5 TB c v).lookupVar s = (w5v TB v s : ℂ) := by
   intro s
   unfold ctx5
   rw [lookupVar_withVar, lookupVar_withVar, lookupVar_withVar, lookupVar_withVar,
@@ -75,7 +74,8 @@ theorem ctx5_values (TB : Tables) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.
           · subst h5; rfl
           · by_cases h6 : "modulus" = s
             · subst h6; rfl
-            · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
+            · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4,
+                ite_eq_right h5, ite_eq_right h6,
                 w5v_ne TB v s (by simp; exact ⟨Ne.symm h6, Ne.symm h5, Ne.symm h4, Ne.symm h3,
                   Ne.symm h2, Ne.symm h1⟩)]
 
@@ -157,7 +157,8 @@ theorem req5 : SProp'.holds HoareUnloop3Coherent.l3Defs FL
   have e1 : Symbolic.Env.update (w5v TB v) "rec" m "cb" = cb5 v := rfl
   have e2 : Symbolic.Env.update (w5v TB v) "rec" m "recBase" = rb v := rfl
   have e3 : Symbolic.Env.update (w5v TB v) "rec" m "modulus" = TB.pr (v "i") := rfl
-  have h5 : cb5 v = v "cb" + v "W1" * HoareLoop1LookupContract.recordStride v + l2W v + HoareLoop3Coherent.spanN v +
+  have h5 : cb5 v = v "cb" + v "W1" * HoareLoop1LookupContract.recordStride v + l2W v +
+    HoareLoop3Coherent.spanN v +
       HoareUnloop3RecordSource.fourthWidth v := by unfold cb5 cb4 cb3 cb2; omega
   -- the clause read over `ℤ`
   have hZ : SProp'.holds gDefs FL c5 (conj 17 draftTop.requires) := by
@@ -185,11 +186,12 @@ theorem req5 : SProp'.holds HoareUnloop3Coherent.l3Defs FL
     ?_, hl22, hl23, hl24, hl25, ?_⟩
   all_goals first
     | (apply holds_le <;> valnx hvv, hw, hpA
-       all_goals first | omega | (simp only [e1, e2, e3, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, u3W] at *; omega))
+       all_goals first | omega | (simp only [e1, e2, e3, HoareLoop3Coherent.spanN,
+       HoareUnloop3RecordSource.fourthWidth, u3W] at *; omega))
     | (apply holds_lt <;> valnx hvv, hw, hpA
-       all_goals first | omega | (simp only [e1, e2, e3] at *; omega))
+       omega)
     | (apply holds_eq <;> valnx hvv, hw, hpA
-       all_goals first | rfl | omega)
+       rfl)
 
 end unloop3
 

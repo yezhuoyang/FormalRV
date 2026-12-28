@@ -10,12 +10,13 @@ import FormalRV.Compile.Lowering.RecordCompiler.RecordChoiceSyntax
 /-!
 # Record-context program compiler for conditional frames
 
-This module defines the program compiler that accumulates recursive record histories in its `State` and
-consumes them when lowering conditional frames: `lower` builds the inductive derivation `Lowered`, with
-`extend`, `guarded`, `secondEntry` and `choice` updating the state. Admitted blocks and retained ranges supply
-their generated summaries, and sequences thread both resource state and record context. `Lowered.ports`,
-`Lowered.records`, `Lowered.ordered` and `Lowered.ready` describe the output, and `Lowered.correct`,
-`Lowered.correct_histories` and `Lowered.certifies` give replay, exact histories and the compiler receipt.
+This module defines the program compiler that accumulates recursive record histories in its `State`
+and consumes them when lowering conditional frames: `lower` builds the inductive derivation
+`Lowered`, with `extend`, `guarded`, `secondEntry` and `choice` updating the state. Admitted blocks
+and retained ranges supply their generated summaries, and sequences thread both resource state and
+record context. `Lowered.ports`, `Lowered.records`, `Lowered.ordered` and `Lowered.ready` describe
+the output, and `Lowered.correct`, `Lowered.correct_histories` and `Lowered.certifies` give replay,
+exact histories and the compiler receipt.
 -/
 
 namespace FormalRV.Compile.RecordContextLowering
@@ -178,7 +179,7 @@ theorem Lowered.ports (d : Lowered cfg scope offset above depth gadgets decls se
   | seq left right ia ib =>
       obtain ⟨a, ha⟩ := ia
       obtain ⟨b, hb⟩ := ib
-      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using! hb⟩
+      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using hb⟩
 
 theorem Lowered.records (d : Lowered cfg scope offset above depth gadgets decls serial before
     source output) :
@@ -191,7 +192,7 @@ theorem Lowered.records (d : Lowered cfg scope offset above depth gadgets decls 
   | seq left right ia ib =>
       obtain ⟨a, ha⟩ := ia
       obtain ⟨b, hb⟩ := ib
-      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using! hb⟩
+      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using hb⟩
 
 theorem Lowered.ordered (d : Lowered cfg scope offset above depth gadgets decls serial before
     source output) (env : Environment) :
@@ -274,7 +275,7 @@ theorem Lowered.correct_histories_context
         exact ScopedEmbeddingContext.resources_leave (floorsAfter c member)
   | conditional result =>
       refine ⟨inputs, ?_, valid, floors, fun c member ↦ ⟨c, member, .same⟩⟩
-      simpa only [tree, DynamicPreparationMatch.spine, List.append_nil] using!
+      simpa only [tree, DynamicPreparationMatch.spine, List.append_nil] using
         result.replay inputs valid positive held tracked
   | @guard cfg scope offset above depth gadgets decls serial before site source output
       result body ih =>
@@ -336,7 +337,7 @@ theorem Lowered.correct_histories_context
         fun c member ↦ RecursiveContextTransport.tracks equivalent.symm (tracked c member)
       have chosenHeld : SymbolicSelectorRange.Holds chosen scope := by
         intro bound member
-        simpa only [equivalent.eval] using! held bound member
+        simpa only [equivalent.eval] using held bound member
       have chosenNames := RecursiveChoice.fresh_transport equivalent.symm names
       have chosenReady := PlacedRecursiveAllocation.transport equivalent.symm ready
       have leftOrder := left.ordered chosen
@@ -360,7 +361,7 @@ theorem Lowered.correct_histories_context
           · simp only [tree]
             rw [selectedSpine]
             simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-              ite_true, chosen] using! replay
+              ite_true, chosen] using replay
           · intro c member
             exact equivalent.scoped_sparse
               (ScopedChoiceContext.left_return (validAfter c member) leftPorts leftRecords
@@ -388,7 +389,7 @@ theorem Lowered.correct_histories_context
           · simp only [tree]
             rw [selectedSpine]
             simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-              Bool.false_eq_true, ite_false, chosen] using! replay
+              Bool.false_eq_true, ite_false, chosen] using replay
           · intro c member
             exact equivalent.scoped_sparse
               (ScopedChoiceContext.right_return (validAfter c member) rightPorts rightRecords)
@@ -412,7 +413,7 @@ theorem Lowered.correct_histories_context
           (left.ready env ready fresh) fresh data positive rounds held names
       refine ⟨after, ?_, rightValid, rightFloors, ?_⟩
       · simpa only [tree, TargetContinuation.spine_attach, SourceComposition.expansion,
-          SourceExecution.expandBody] using! SparseReplay.Derivation.seq leftReplay rightReplay
+          SourceExecution.expandBody] using SparseReplay.Derivation.seq leftReplay rightReplay
       · intro final member
         obtain ⟨previous, present, second⟩ := rightTracked final member
         obtain ⟨initial, earlier, first⟩ := leftTracked previous present

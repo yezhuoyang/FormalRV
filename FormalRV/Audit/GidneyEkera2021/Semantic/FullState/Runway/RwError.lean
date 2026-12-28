@@ -9,19 +9,19 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwError
 # The runway modular exponentiation stays near the ideal coset family
 
 This module tracks register contents as triples `(e, X, Y)`: the exponent, `pBase`'s pieces and
-`wBase`'s pieces. The ideal stage `k` (`idealT`) holds the coset encodings of the running residue and of
-`0` in the two registers, their roles alternating with `k`, with every index present. A multiplication
-maps an ideal triple with good indices to the next ideal stage (`ideal_step_goodJ`); the steps are
-injective on the registers' range (`stepT_inj`), so after `nM` multiplications the actual and ideal
-supports differ by at most `2·nM` times the bad indices (`support_symmDiffJ`), and the bad indices are
-few (`badSet_cardJ`). The `J` forms take a floor `J0` on the coset index; the plain forms are GE2021's
-instances.
+`wBase`'s pieces. The ideal stage `k` (`idealT`) holds the coset encodings of the running residue
+and of `0` in the two registers, their roles alternating with `k`, with every index present. A
+multiplication maps an ideal triple with good indices to the next ideal stage (`ideal_step_goodJ`);
+the steps are injective on the registers' range (`stepT_inj`), so after `nM` multiplications the
+actual and ideal supports differ by at most `2·nM` times the bad indices (`support_symmDiffJ`), and
+the bad indices are few (`badSet_cardJ`). The `J` forms take a floor `J0` on the coset index; the
+plain forms are GE2021's instances.
 
-Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwError`.
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwError`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The runway modular exponentiation stays near the ideal coset family
 
@@ -135,9 +135,9 @@ theorem idealT_injOn {G cm P N n : Nat} {r : Nat → Nat → Nat} (hP : 0 < P)
   have hri : ∀ c : Bool, (if c then r k e else 0) < N := fun c ↦ by split <;> simp [hr, hN]
   have hri' : ∀ c : Bool, (if c then 0 else r k e) < N := fun c ↦ by split <;> simp [hr, hN]
   obtain ⟨-, rfl⟩ := (cosetEnc_inj hP hcap (hri (decide (k % 2 = 0))) (hri (decide (k % 2 = 0)))
-    hx.1.1 hy.1.1).mp (by simpa using! h1)
+    hx.1.1 hy.1.1).mp (by simpa using h1)
   obtain ⟨-, rfl⟩ := (cosetEnc_inj hP hcap (hri' (decide (k % 2 = 0)))
-    (hri' (decide (k % 2 = 0))) hx.1.2 hy.1.2).mp (by simpa using! h2)
+    (hri' (decide (k % 2 = 0))) hx.1.2 hy.1.2).mp (by simpa using h2)
   rfl
 
 /-! ### The actual stages and the support bound -/
@@ -168,7 +168,8 @@ theorem support_symmDiffJ (T : Nat → Nat) {P G L cm N nW tSize wE W nM n J0 : 
         Fi k e * decN P G L y) % N = 0)
     (h1lt : ∀ k e, k < nM → ∀ y, ∀ j < nW, mrEnt T P G L k 1 nW tSize wE W y (eWin wE e k) j < N) :
     ((ixSet (P * cm) n).image (physT T P G L cm N wE W nW tSize nM) ∆
-      (ixSet (P * cm) n).image (idealT G cm P N r nM)).card ≤ nM * (2 * (badSetJ J0 P cm nW n).card) :=
+      (ixSet (P * cm) n).image (idealT G cm P N r nM)).card ≤
+      nM * (2 * (badSetJ J0 P cm nW n).card) :=
           by
   have hN : 0 < N := lt_of_le_of_lt (Nat.zero_le _) (hr 0 0)
   set S := ixSet (P * cm) n with hS
@@ -259,7 +260,8 @@ theorem support_symmDiff (T : Nat → Nat) {P G L cm N nW tSize wE W nM n : Nat}
 open Classical in
 /-- the bad indices are few, for the coset floor `J0` -/
 theorem badSet_cardJ (J0 P cm nW n : Nat) (hP : 0 < P) :
-    (badSetJ J0 P cm nW n).card ≤ 2 * ((P * nW + J0) * 2 ^ ((P - 1) * cm)) * 2 ^ (P * cm) * 2 ^ n := by
+    (badSetJ J0 P cm nW n).card ≤ 2 * ((P * nW + J0) * 2 ^ ((P - 1) * cm)) * 2 ^ (P * cm) *
+    2 ^ n := by
   have hb : ((Finset.range (2 ^ (P * cm))).filter (fun a ↦ ¬ GoodIxJ J0 P cm nW a)).card ≤
       (P * nW + J0) * 2 ^ ((P - 1) * cm) := by
     rw [Finset.card_filter]

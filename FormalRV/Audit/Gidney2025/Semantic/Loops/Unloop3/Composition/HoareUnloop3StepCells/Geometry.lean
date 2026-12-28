@@ -26,8 +26,6 @@ shown to fit below `dim` (`band_split`, `band_fit`, `winD_fit`, ...).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -106,7 +104,8 @@ theorem width_value (f : Nat) (c : Ctx) (v : String → Nat)
     SExpr.evalF gDefs f c widthE = ((bandWidth v : Nat) : ℂ) := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
   have lit (n : Nat) := evalF_lit_any gDefs f c n
-  exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (lk_value f c v hv)
+  exact evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (lk_value f c v hv)
     (evalF_mul_nat _ _ _ _ _ _ _ (lit 5) (vv "ell"))) (lit 5)) (rel_value f c v hv)
 
 theorem cb_width_value (f : Nat) (c : Ctx) (v : String → Nat)
@@ -343,7 +342,8 @@ theorem recRelH_fit (v : String → Nat) (h : Layout v) : ∀ p ∈ recRelH v, p
 theorem fit_of_word (v : String → Nat) (base stride n x : Nat) (hs : 0 < stride)
     (hfit : base + stride * n ≤ v "dim") : ∀ p ∈ wordCells base stride n x, p.1 < v "dim" := by
   intro p hp
-  obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp
+  obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp
+    hp
   dsimp only
   have := Nat.mul_lt_mul_of_pos_left hk hs
   omega

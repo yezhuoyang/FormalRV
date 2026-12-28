@@ -26,8 +26,8 @@ separate small IR so that the core `Gate` inductive, and every exhaustive match 
 `mz q` models only the net computational effect of measure-in-X, phase fixup and reset; the phase
 fixup lives in the amplitude layer, not in the Boolean `EGate.applyNat`, and is the part the density
 modules above prove. The value-level defect of `babbushLookupAdd` for `W ≥ 2`
-(`babbushLookupAddValueSpec_unsatisfiable`, `babbushLookupAdd_misses_table`) leaves its Toffoli-count
-theorems here valid.
+(`babbushLookupAddValueSpec_unsatisfiable`, `babbushLookupAdd_misses_table`) leaves its
+Toffoli-count theorems here valid.
 -/
 
 namespace FormalRV.Shor.MeasUncompute
@@ -185,12 +185,16 @@ def unaryQROM (W : Nat) (T : Nat → Nat) (addrBase ancBase outBase : Nat) :
       EGate.base (cx_gates_from_indices ctrl (wordCnotsAt (fun j => outBase + j) W (T base)))
   | d + 1, ctrl, base =>
       EGate.seq (EGate.seq (EGate.seq (EGate.seq (EGate.seq
-        (EGate.base (Gate.CCX ctrl (addrBase + d) (ancBase + d)))                 -- anc ← ctrl∧bit_d
+        -- anc ← ctrl∧bit_d
+        (EGate.base (Gate.CCX ctrl (addrBase + d) (ancBase + d)))
         (unaryQROM W T addrBase ancBase outBase d (ancBase + d) (base + 2 ^ d)))  -- bit_d = 1 half
-        (EGate.base (Gate.CX ctrl (ancBase + d))))                               -- anc ← ctrl∧¬bit_d
+        -- anc ← ctrl∧¬bit_d
+        (EGate.base (Gate.CX ctrl (ancBase + d))))
         (unaryQROM W T addrBase ancBase outBase d (ancBase + d) base))           -- bit_d = 0 half
-        (EGate.base (Gate.CX ctrl (ancBase + d))))                              -- restore anc ← ctrl∧bit_d
-        (EGate.mz (ancBase + d))                                                 -- measure-uncompute anc
+        -- restore anc ← ctrl∧bit_d
+        (EGate.base (Gate.CX ctrl (ancBase + d))))
+        -- measure-uncompute anc
+        (EGate.mz (ancBase + d))
 
 /-- **The unary-iteration QROM has exactly `2^d − 1` Toffolis** (`7·(2^d−1)` T) — the
     babbush `L − 1` count, derived structurally from the `EGate` (`T(d) = 2T(d−1) + 1`). -/
@@ -222,7 +226,8 @@ theorem toffoli_unaryQROM (W : Nat) (T : Nat → Nat) (addrBase ancBase outBase 
     table lookup-add.  The Toffoli-count theorems below remain valid (counts are
     layout-independent).  For the layout-corrected, value-correct variant import
     `FormalRV.Shor.MeasUncomputeAt` and use `babbushLookupAddAt`. -/
-def babbushLookupAdd (w W : Nat) (T : Nat → Nat) (bits addrBase ancBase outBase q_start : Nat) : EGate :=
+def babbushLookupAdd (w W : Nat) (T : Nat → Nat) (bits addrBase ancBase outBase q_start : Nat) :
+    EGate :=
   EGate.seq (EGate.seq
     (unaryQROM W T addrBase ancBase outBase w 0 0)
     (EGate.base (cuccaro_n_bit_adder_full bits q_start)))

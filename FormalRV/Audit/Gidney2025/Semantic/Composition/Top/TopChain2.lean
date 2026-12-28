@@ -5,14 +5,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Top.TopChain
 
 This module supplies the label lemmas the composition of the top's six statements on the branch
 invariant reads (see `TopChain`). The label `L2` after the approximate modexp reads zero below the
-exponent, on the discrete-log band and above `top` (`L2_low`, `L2_dlog`, `L2_high`); the measured stage
-leaves the low wires, the high wires and the discrete-log band alone (`mz_off_low`, `mz_off_high`,
-`mz_off_dlog`); and the three frame changes collapse (`frames_collapse`).
+exponent, on the discrete-log band and above `top` (`L2_low`, `L2_dlog`, `L2_high`); the measured
+stage leaves the low wires, the high wires and the discrete-log band alone (`mz_off_low`,
+`mz_off_high`, `mz_off_dlog`); and the three frame changes collapse (`frames_collapse`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -52,7 +50,7 @@ theorem mz_off_high (q : Nat) (hq : mzB u + (u "f" + 1) ≤ q) (hqd : q < u "dim
   have := N.accRes; have := res_top u N
   have : u "top" ≤ mzB u := Nat.le_add_right _ _
   unfold L3
-  refine mzOut_off (vM u) _ q (by simpa [vM] using! hqd) (fun k hk ↦ ?_)
+  refine mzOut_off (vM u) _ q (by simpa [vM] using hqd) (fun k hk ↦ ?_)
   simp only [vM] at hk ⊢; simp at hk ⊢
   constructor <;> omega
 
@@ -60,7 +58,7 @@ theorem mz_off_low (q : Nat) (hq : q < u "expBase") (hqd : q < u "dim") (x : Nat
     L3 T u x q = L2 u x.1 (eA T u x) q := by
   have := N.expDlog; have := N.dlogAcc; have := res_top u N; have := N.accRes
   unfold L3
-  refine mzOut_off (vM u) _ q (by simpa [vM] using! hqd) (fun k hk ↦ ?_)
+  refine mzOut_off (vM u) _ q (by simpa [vM] using hqd) (fun k hk ↦ ?_)
   simp only [vM, mzB] at hk ⊢; simp at hk ⊢
   constructor <;> omega
 
@@ -69,7 +67,7 @@ theorem mz_off_dlog (q : Nat) (h1 : u "dlogBase" ≤ q) (h2 : q < u "dlogBase" +
     (hqd : q < u "dim") (x : Nat × Nat) : L3 T u x q = L2 u x.1 (eA T u x) q := by
   have := N.expDlog; have := N.dlogAcc; have := res_top u N; have := N.accRes
   unfold L3
-  refine mzOut_off (vM u) _ q (by simpa [vM] using! hqd) (fun k hk ↦ ?_)
+  refine mzOut_off (vM u) _ q (by simpa [vM] using hqd) (fun k hk ↦ ?_)
   simp only [vM, mzB] at hk ⊢; simp at hk ⊢
   constructor <;> omega
 

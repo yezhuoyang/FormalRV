@@ -5,8 +5,9 @@ import FormalRV.Compile.Execution.Dynamic.DynamicReplaySimulation
 /-!
 # Ordinary local replay with the cursor observation
 
-This module proves `correct`, the ordinary local replay law with the canonical source algebra and the
-generated address-indexed quantum observation. The postcondition uses the actual newest record binding.
+This module proves `correct`, the ordinary local replay law with the canonical source algebra and
+the generated address-indexed quantum observation. The postcondition uses the actual newest record
+binding.
 -/
 
 namespace FormalRV.Compile.CursorOrdinaryReplay
@@ -55,7 +56,7 @@ theorem correct
     h block before.addressing = CursorRegister.observation c h block at ho
   constructor
   · simpa only [GuardedObservation.observe, DynamicReplay.tracked, hu, List.map_map,
-      Function.comp_def, ho] using! he.1
+      Function.comp_def, ho] using he.1
   · intro next hn
     obtain ⟨output, hm, rfl⟩ := List.mem_map.mp hn
     exact ⟨hu, he.2 output hm⟩

@@ -5,11 +5,12 @@ import FormalRV.Compile.Lowering.Scoped.Placed.PlacedAllocation
 /-!
 # Effect-based loop reentry with producer origins
 
-This module defines effect-based loop reentry (`entry`, with `port` and `record` masking), which retains
-producer origins and allocation reservations. Only possibly overwritten imports are weakened, while resource
-positions and the actual cursor's active ports, records and reservation history remain those of the executed
-branch (`port_move`, `record_move`, `placed_ports`, `placed_records`, `restore`, `allocated`, `ready`). The
-masking is idempotent (`port_twice`, `record_twice`, `entry_idempotent`).
+This module defines effect-based loop reentry (`entry`, with `port` and `record` masking), which
+retains producer origins and allocation reservations. Only possibly overwritten imports are
+weakened, while resource positions and the actual cursor's active ports, records and reservation
+history remain those of the executed branch (`port_move`, `record_move`, `placed_ports`,
+`placed_records`, `restore`, `allocated`, `ready`). The masking is idempotent (`port_twice`,
+`record_twice`, `entry_idempotent`).
 -/
 
 namespace FormalRV.Compile.ScopedEffectLoopEntry
@@ -64,7 +65,7 @@ theorem placed_ports (effects : Flags) (imports next : State)
   simp only [entry, ScopedPortRelocation.erase, List.map_map, Function.comp_def, port_move]
   cases changed : effects.ports <;> simp only [port, EffectLoopEntry.ports, changed,
     Bool.false_eq_true, ite_false, ite_true, List.map_map, Function.comp_def]
-  all_goals rfl
+  rfl
 
 theorem placed_records (effects : Flags) (imports next : State)
     (offset : FormalRV.QEC.Parametric.IdxExpr) (above : Nat) :
@@ -150,7 +151,7 @@ theorem allocated (valid : ScopedAllocationContext.Allocated env above depth nex
     cases changed : effects.ports with
     | false =>
         have equal : item = ⟨.prepared source patch, origin⟩ := by
-          simpa [port, changed] using! equal
+          simpa [port, changed] using equal
         subst item
         exact valid.covered source patch origin
           (by rw [shape]; exact List.mem_append_right _ member)

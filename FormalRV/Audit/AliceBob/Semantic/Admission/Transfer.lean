@@ -44,7 +44,7 @@ theorem libKP_transfer_placed {gs₁ gs₂ : GadgetEnv} {K₁ K₂ : String → 
       env off R (fun g' hg' ↦ hag.closed g hg d hd _ (dict_calls hR g' hg'))
       (hlib g d hd₁ R hR env off hpre)
     obtain ⟨d', hd', hrev, har, hrank, hcase⟩ := hc
-    have hg' : g' ∈ names := by simpa [resolved, hrev] using! hS
+    have hg' : g' ∈ names := by simpa [resolved, hrev] using hS
     refine ⟨d', (hag.find g' hg').trans hd', hrev, har, ?_, ?_⟩
     · rw [hK g' hg']; exact hrank
     · rw [hK g' hg']; exact hcase

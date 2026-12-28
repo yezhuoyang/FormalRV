@@ -6,8 +6,8 @@ import FormalRV.QParamPPM.T.TRecordAllocation
 
 This module gives parametric cursor accounting for compact scoped runs. Classical record allocation
 advances three slots for each actual preparation, including reset records (`leaf_record_advance`,
-`record_advance`). The formulas use arbitrary scalar and array environments and preserve the zero-based
-resource namespaces through their explicit placement offsets (`zero_origins`);
+`record_advance`). The formulas use arbitrary scalar and array environments and preserve the
+zero-based resource namespaces through their explicit placement offsets (`zero_origins`);
 `positive_T_compaction` covers the positive T case.
 -/
 

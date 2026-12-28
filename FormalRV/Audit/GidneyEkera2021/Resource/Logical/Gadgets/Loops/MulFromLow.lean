@@ -218,19 +218,19 @@ theorem mulFromLowConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (mulAccConstLow_elab_cost eenv lenv (f + 1) _ _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl
       (bitsE.eval eenv aenv) (lowE.eval eenv aenv) (cstE.eval eenv aenv)
-      (by first | rfl | simp [nexpr_eval]) (by first | rfl | simp [nexpr_eval])
-      (by first | rfl | simp [nexpr_eval]))
+      (by rfl) (by rfl)
+      (by rfl))
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (accYSwapG_elab_cost eenv lenv (f + 8) _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl
-        (bitsE.eval eenv aenv) (by first | rfl | simp [nexpr_eval]))
+        (bitsE.eval eenv aenv) (by rfl))
       (mulAccConst_elab_cost eenv lenv f _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl
         (bitsE.eval eenv aenv)
         ((2 ^ bitsE.eval eenv aenv - cstInvE.eval eenv aenv) % 2 ^ bitsE.eval eenv aenv)
-        (by first | rfl | simp [nexpr_eval])
-        (by first | rfl | simp [nexpr_eval])))) ?_
+        (by rfl)
+        (by rfl)))) ?_
   simp only [Option.some_inj, mulFromLowCost, mulFromLowCliffN, mulAccConstLowCost,
     mulAccConstCost, accYSwapCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
-  and_intros <;> first | trivial | omega | ring | simp
+  and_intros <;> first | trivial | omega
 
 /-! ### §16e The spec half — four `define`s, and the Σ that narrows -/
 
@@ -320,8 +320,8 @@ theorem cliffMulAccConstLow_value (F : Nat) (c : Ctx) (B Cst L : SExpr) (bits cs
                       :: ("low", ((low : ℕ) : ℂ)) :: c.vars } with hc1
   have ll : c1.lookupVar "low" = ((low : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
   refine (evalF_sum_nat geDefs (F + 3) c1 "i" (.var "low") _ low
-      (fun j => 2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN ((cst * 2 ^ j) % 2 ^ bits) bits + 4 * bits)
-      ?_ ?_).trans ?_
+      (fun j => 2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN ((cst * 2 ^ j) % 2 ^ bits) bits +
+      4 * bits) ?_ ?_).trans ?_
   · rw [evalF_var_any, ll]; simp only [toN, toI_natCast, Int.toNat_natCast]
   · intro j _
     set c2 : Ctx := c1.withVar "i" ((j : ℕ) : ℂ) with hc2
@@ -634,18 +634,18 @@ theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
       show f + 18 = f + 17 + 1 from rfl, FormalRV.QParam.elab_seq]
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (hadamards_elab_cost eenv lenv (f + 15) _ _ (MapExpr.gen (.var "#i")) rfl
-      (cmE.eval eenv aenv) (by first | rfl | simp [nexpr_eval]))
+      (cmE.eval eenv aenv) (by rfl))
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (mulFromLowConst_elab_cost eenv lenv f _ _ _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl
         (bitsE.eval eenv aenv) (cmE.eval eenv aenv) (nnE.eval eenv aenv) (ninvE.eval eenv aenv)
-        (by first | rfl | simp [nexpr_eval]) (by first | rfl | simp [nexpr_eval])
-        (by first | rfl | simp [nexpr_eval]) (by first | rfl | simp [nexpr_eval]))
+        (by rfl) (by rfl)
+        (by rfl) (by rfl))
       (addConstInto_elab_cost eenv lenv (f + 5) _ _ _ _ (MapExpr.gen (.var "#i")) rfl
         (bitsE.eval eenv aenv) (kE.eval eenv aenv)
-        (by first | rfl | simp [nexpr_eval]) (by first | rfl | simp [nexpr_eval])))) ?_
+        (by rfl) (by rfl)))) ?_
   simp only [Option.some_inj, cosetPrepLowCost, hadamardsCost, mulFromLowCost, mulFromLowCliffN,
     addConstIntoCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
-  and_intros <;> first | trivial | omega | ring | simp
+  and_intros <;> first | trivial | omega
 
 /-! ### §17b The spec half — the two `define`s that moved -/
 

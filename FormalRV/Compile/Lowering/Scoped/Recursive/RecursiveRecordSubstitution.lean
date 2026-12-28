@@ -4,10 +4,11 @@ import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordBinderContext
 /-!
 # Capture-checked substitution in recursive record summaries
 
-This module defines capture-checked substitution through a complete recursive record summary: `checked` tests
-for capture and `substitute` applies the substitution. Loop bounds use the outer substitution, and loop bodies
-drop shadowed keys. Every represented write and its position in the history is preserved, including optional
-writes and nested retained families (`scalar`, `represents`, `execution`).
+This module defines capture-checked substitution through a complete recursive record summary:
+`checked` tests for capture and `substitute` applies the substitution. Loop bounds use the outer
+substitution, and loop bodies drop shadowed keys. Every represented write and its position in the
+history is preserved, including optional writes and nested retained families (`scalar`,
+`represents`, `execution`).
 -/
 
 namespace FormalRV.Compile.RecursiveRecordSubstitution
@@ -77,7 +78,7 @@ theorem represents (env : Environment) (args : List (String × IdxExpr)) (summar
   | shift base body ih =>
       cases valid with
       | shift inside =>
-          simpa only [substitute, CallSubstitution.index_eval] using!
+          simpa only [substitute, CallSubstitution.index_eval] using
             Represents.shift (base := CallSubstitution.index args base) (ih _ _ safe inside)
   | range binder lo hi body ih =>
       obtain ⟨free, safe⟩ := Bool.and_eq_true_iff.mp safe

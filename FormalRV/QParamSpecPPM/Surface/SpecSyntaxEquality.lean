@@ -4,8 +4,9 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Decidable equality of specification expressions
 
-This module gives decidable equality for checking parsed specification transformations: `exprBeq` and
-`listBeq` compare expressions, and the `BEq`, `LawfulBEq` and `DecidableEq` instances for `SExpr` follow.
+This module gives decidable equality for checking parsed specification transformations: `exprBeq`
+and `listBeq` compare expressions, and the `BEq`, `LawfulBEq` and `DecidableEq` instances for
+`SExpr` follow.
 -/
 
 set_option autoImplicit false
@@ -40,16 +41,20 @@ def exprBeq (a b : SExpr) : Bool :=
   | .min a b, .min a' b' => (exprBeq a a') && (exprBeq b b')
   | .xor a b, .xor a' b' => (exprBeq a a') && (exprBeq b b')
   | .omega a b, .omega a' b' => (exprBeq a a') && (exprBeq b b')
-  | .sum v bound body, .sum v' bound' body' => (v == v') && (exprBeq bound bound') && (exprBeq body body')
-  | .prod v bound body, .prod v' bound' body' => (v == v') && (exprBeq bound bound') && (exprBeq body body')
+  | .sum v bound body, .sum v' bound' body' => (v == v') && (exprBeq bound bound') &&
+    (exprBeq body body')
+  | .prod v bound body, .prod v' bound' body' => (v == v') && (exprBeq bound bound') &&
+    (exprBeq body body')
   | .pi, .pi => true
   | .iota, .iota => true
   | .idx name i, .idx name' i' => (name == name') && (exprBeq i i')
   | .amp name i, .amp name' i' => (name == name') && (exprBeq i i')
   | .app f args, .app f' args' => (f == f') && (listBeq args args')
   | .appFun f args x, .appFun f' args' x' => (f == f') && (listBeq args args') && (exprBeq x x')
-  | .bandRead sp lo hi stride, .bandRead sp' lo' hi' stride' => (sp == sp') && (exprBeq lo lo') && (exprBeq hi hi') && (exprBeq stride stride')
-  | .iteCmp op l r a b, .iteCmp op' l' r' a' b' => (op == op') && (exprBeq l l') && (exprBeq r r') && (exprBeq a a') && (exprBeq b b')
+  | .bandRead sp lo hi stride, .bandRead sp' lo' hi' stride' => (sp == sp') && (exprBeq lo lo') &&
+    (exprBeq hi hi') && (exprBeq stride stride')
+  | .iteCmp op l r a b, .iteCmp op' l' r' a' b' => (op == op') && (exprBeq l l') &&
+    (exprBeq r r') && (exprBeq a a') && (exprBeq b b')
   | _, _ => false
 termination_by structural a
 

@@ -7,10 +7,11 @@ import FormalRV.Compile.Lowering.Loops.LoopBodySlots
 # Scoped state returned by a loop
 
 This module defines the one dependent scoped state a loop returns (`close`): caller-depth allocation
-reservations, port barriers, an origin-tagged record family and terminal resource positions. The checked
-logical `layout` ties its reservation envelope to the body entry cursor (`offsetFree`, `logical`, `positions`,
-`allocated`), and `leave` and `leave_context` show that terminal substitution restores the caller's scalar
-environment without forgetting either branch-dependent context.
+reservations, port barriers, an origin-tagged record family and terminal resource positions. The
+checked logical `layout` ties its reservation envelope to the body entry cursor (`offsetFree`,
+`logical`, `positions`, `allocated`), and `leave` and `leave_context` show that terminal
+substitution restores the caller's scalar environment without forgetting either branch-dependent
+context.
 -/
 
 namespace FormalRV.Compile.ScopedLoopExitState

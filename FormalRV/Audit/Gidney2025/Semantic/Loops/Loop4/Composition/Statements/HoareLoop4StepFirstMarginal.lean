@@ -3,15 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Statements.Hoa
 /-!
 # Fourth-loop step: statement-14 index, add-back labels and admission cells
 
-This module gives the fourth-loop step's statement-14 index (first reading, flag reading, two basis indices),
-the add-back labels after the flag readout, and the admission cells of the rest of the step. `S14I`,
-`s14Label` and `s14Weight` are the index, labels and weight, `postCells`, `laterCells` and `extCells` the
-cells, and `step4_cells` and `flag_meets` show that the actual labels meet them.
+This module gives the fourth-loop step's statement-14 index (first reading, flag reading, two basis
+indices), the add-back labels after the flag readout, and the admission cells of the rest of the
+step. `S14I`, `s14Label` and `s14Weight` are the index, labels and weight, `postCells`, `laterCells`
+and `extCells` the cells, and `step4_cells` and `flag_meets` show that the actual labels meet them.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -172,7 +170,7 @@ theorem addback_flag_cells (v : String → Nat) (h : Layout v)
   refine ⟨?_, ?_⟩
   · simp [label, fixSlot]
   · simp only [label, HoareConstAddCoherent.labIn, flag, ModAddBackRow.flagW]
-    simp (disch := omega) only [ite_eq_right, ite_true, ↓reduceIte, Nat.zero_testBit, true_and]
+    simp (disch := omega) only [ite_eq_right, ↓reduceIte, Nat.zero_testBit, true_and]
 
 #verify_clean addback_flag_cells
 
@@ -205,7 +203,8 @@ theorem s14_transfer (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "f" + 
       (hf p hin')
   simp only [postCells, List.mem_append] at hp'
   rcases hp' with (((((((hr0 | hcz) | hfl) | hpz) | hl2) | hcm) | hm2) | hrl) | hrh
-  · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hr0
+  · obtain ⟨k, hk, rfl⟩ :=
+      (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hr0
     have := addback_helper v h f r.val
       (result (v "f") (v "trunc")
       (bitWord (fun t ↦ f (v "accBase" + (3 * t + 1))) (v "f" + 1))) m.val k 0 hk
@@ -213,7 +212,8 @@ theorem s14_transfer (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "f" + 
     simp only [Nat.zero_testBit]
     rw [show v "accBase" + 3 * k = v "accBase" + (3 * k + 0) by omega]
     simpa using! this
-  · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hcz
+  · obtain ⟨k, hk, rfl⟩ :=
+      (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hcz
     have := addback_helper v h f r.val
       (result (v "f") (v "trunc")
       (bitWord (fun t ↦ f (v "accBase" + (3 * t + 1))) (v "f" + 1))) m.val k 2 hk

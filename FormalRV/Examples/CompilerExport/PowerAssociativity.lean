@@ -13,7 +13,6 @@ open FormalRV.Shor.Program.GateLang (GExpr)
 
 set_option Elab.async false
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 artifact_text_def sourceBytes from "compiler/test/fixtures/translation/PowerAssociativity.qppm"
 artifact_text_def targetBytes from
@@ -52,7 +51,8 @@ def sourceTrips : Option Nat := do
 
 def targetTrips (file : File) : Option Nat :=
   match file.body with
-  | .forRange _ lo hi _ => some (hi.eval (fun (_ : String) ↦ 0) [] - lo.eval (fun (_ : String) ↦ 0) [])
+  | .forRange _ lo hi _ =>
+    some (hi.eval (fun (_ : String) ↦ 0) [] - lo.eval (fun (_ : String) ↦ 0) [])
   | _ => none
 
 theorem source_iterations : sourceTrips = some 512 := by rw [sourceTrips, source_read]; rfl

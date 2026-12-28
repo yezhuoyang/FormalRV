@@ -6,18 +6,14 @@ import FormalRV.QParamSpec.QParam.QParamFromProg
 # Values of the readout row's defines
 
 This module evaluates the defines of the parsed coherent readout row: it checks their parsed bodies
-(`bit_shape`, `put_shape`, `clean_shape`, `sign_shape`) and gives their values, `bit_value` for `bit`,
-`put_value` for `mxPut` as a packed word, `clean_value` for `mxClean` as `ReadoutGraphMask.mask`, and
-`sign_value` for `mxSign` as a signed parity sum.
+(`bit_shape`, `put_shape`, `clean_shape`, `sign_shape`) and gives their values, `bit_value` for
+`bit`, `put_value` for `mxPut` as a packed word, `clean_value` for `mxClean` as
+`ReadoutGraphMask.mask`, and `sign_value` for `mxSign` as a signed parity sum.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025
 
@@ -68,8 +64,8 @@ theorem bit_value (F : Nat) (c : Ctx) (Y K : SExpr) (y : ℂ) (k W : Nat) (hk : 
   simp only [List.map_cons, List.map_nil, hy, hi]
   simp only [bitBody, evalF_mod_any, evalF_shr_any, evalF_var_any, evalF_lit_any,
     Ctx.lookupVar, List.zip_cons_cons, List.zip_nil_left, List.cons_append,
-    List.nil_append, List.find?_cons, beq_self_eq_true, ↓reduceIte]
-  simp only [toN_natCast, toI_intCast, toI_natCast]
+    List.nil_append, List.find?_cons, beq_self_eq_true]
+  simp only [toI_intCast, toI_natCast]
   rw [word, testBit_bitWord _ _ _ hk]
   have h : Int.emod (Int.fdiv (toI y) (2 ^ k)) 2 = 0 ∨
       Int.emod (Int.fdiv (toI y) (2 ^ k)) 2 = 1 := by

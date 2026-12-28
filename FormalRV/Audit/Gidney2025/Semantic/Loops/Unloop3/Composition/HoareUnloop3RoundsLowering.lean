@@ -8,8 +8,6 @@ loop lowers to the fold of the round's lowered command at the trip values (§2),
 certificate of the round call (§3). -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3RoundsLowering
 
@@ -55,7 +53,7 @@ theorem trip_cb (v : String → Nat) (u2 : Nat) :
     trip v u2 "cb" = v "cb" + u2 * (2 * v "W3b" * bandWidth v) := rfl
 theorem trip_ne (v : String → Nat) (u2 : Nat) (s : String) (h1 : s ≠ "u2") (h2 : s ≠ "cb") :
     trip v u2 s = v s := by
-  simp [trip, h1, h2]
+  simp [trip]
 
 noncomputable def roundCmd (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) (u2 : Nat) :
     BaseCom (v "dim") :=
@@ -73,8 +71,8 @@ theorem trip_args (v : String → Nat) (u2 : Nat) (env : VarEnv) (aenv : ArrEnv)
       (fun e ↦ e.eval (("u2", u2) :: env) aenv) =
       HoareUnloop3HalfLowering.paramsB.map (trip v u2) := by
   simp [roundArgs, roundG, widthG, HoareUnloop3HalfLowering.lkG, HoareUnloop3HalfLowering.relG,
-    substitution, params, HoareUnloop3HalfLowering.paramsB, FormalRV.Symbolic.NExpr.subst, nexpr_eval, trip,
-    bandWidth]
+    substitution, params, HoareUnloop3HalfLowering.paramsB, FormalRV.Symbolic.NExpr.subst,
+    nexpr_eval, trip, bandWidth]
 
 theorem round_ground : groundAfter gGadgets 43 roundCall = true := by decide
 

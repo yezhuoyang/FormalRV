@@ -10,7 +10,6 @@ else is `gPrimes`'s writer, segment for segment (`coreL`, `pInL`, `pOutL`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 

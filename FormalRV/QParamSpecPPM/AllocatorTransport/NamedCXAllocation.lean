@@ -4,10 +4,10 @@ import FormalRV.QParamSpecPPM.Capsules.CXCompilerCertificate
 /-!
 # Printed CX blocks with named measurement records
 
-This module shows that printed CX blocks reuse the checked compiler model while keeping every symbolic
-measurement name in the actual allocator's map. Evaluated site equations only relocate fresh resource
-wires; the data operators and their frames are unchanged. The main results are `quarter_model`,
-`named_base` and `allocated`, with the final cursor `after`.
+This module shows that printed CX blocks reuse the checked compiler model while keeping every
+symbolic measurement name in the actual allocator's map. Evaluated site equations only relocate
+fresh resource wires; the data operators and their frames are unchanged. The main results are
+`quarter_model`, `named_base` and `allocated`, with the final cursor `after`.
 -/
 
 set_option autoImplicit false

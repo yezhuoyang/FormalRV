@@ -5,18 +5,18 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MulRwWords
 /-!
 # The words of the two passes of a runway multiplication
 
-This module defines the words of `gMultiplicationRwLoaded`'s two passes. Pass `0` adds into the register
-that `(m + 1) % 2` selects and pass `1` into the other one, reading the register pass `0` wrote; the
-source defines `rwMulP` and `rwMulW` name the two results by the parity of `m` (layout `RMLay`). It
-proves that each pass admits the word it receives (`rm_adm0`, `rm_adm1`), that after both passes the two
-registers hold `rwMulP` and `rwMulW` (`rm_final`), and composes the passes (`rm_chain`).
+This module defines the words of `gMultiplicationRwLoaded`'s two passes. Pass `0` adds into the
+register that `(m + 1) % 2` selects and pass `1` into the other one, reading the register pass `0`
+wrote; the source defines `rwMulP` and `rwMulW` name the two results by the parity of `m` (layout
+`RMLay`). It proves that each pass admits the word it receives (`rm_adm0`, `rm_adm1`), that after
+both passes the two registers hold `rwMulP` and `rwMulW` (`rm_final`), and composes the passes
+(`rm_chain`).
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MulRwWords`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gMultiplicationRwLoaded` with runways: the words of the two passes
 
@@ -141,7 +141,7 @@ theorem rm_adm0 (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl c
         (q < cb ∨ cb + 2 * nW * laM (wE + wM) W ≤ q)) := by omega
   rcases hr with h | h | h | h | h | h | h | h <;>
     simp (disch := omega) only [mrPreN, mrClrN, testBit_setRegN_in, testBit_setRegN_out,
-      Nat.zero_testBit, Nat.sub_self]
+      Nat.zero_testBit]
 
 theorem rm_lt0 (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl cb) {z : Nat}
     (hz : z < 2 ^ dim) :
@@ -231,7 +231,7 @@ theorem rm_adm1 (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl c
   rcases hpar with ⟨_, rfl, rfl⟩ | ⟨_, rfl, rfl⟩ <;>
     rcases hr with h | h | h | h | h | h | h | h | h | h <;>
     simp (disch := omega) only [rmX1, mrQN, mrPreN, mrClrN, testBit_setRegN_in,
-      testBit_setRegN_out, Nat.zero_testBit, Nat.sub_self]
+      testBit_setRegN_out, Nat.zero_testBit]
 
 theorem rm_fI1 (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl cb) :
     BandFrame (mrPreN P L pb wb ob az (lwS wE wM) ctrl (cb + nW * laM (wE + wM) W)
@@ -269,7 +269,6 @@ theorem rm_fO1 (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl cb
       (bandFrame_setRegN _ _ 0 _ _ (Or.inl (by omega)))).comp
       (bandFrame_setRegN _ _ 1 _ _ (Or.inl (by omega)))
   · intro x y hxy
-    beta_reduce
     unfold mrAt
     rw [getRegN_congr (fun j hj ↦ hxy (sr + j) (Or.inl (by omega))),
       getRegN_congr (y := y) (fun j hj ↦ hxy (tg + j) (Or.inl (by omega))),
@@ -312,12 +311,12 @@ theorem rm_final (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl 
   · rw [ite_eq_left hm, ite_eq_left hm]
     rcases hr with h | h | h | h | h | h | h | h | h | h <;>
       simp (disch := omega) only [mrPreN, mrClrN, testBit_setRegN_in, testBit_setRegN_out,
-        Nat.zero_testBit, Nat.sub_self]
+        Nat.zero_testBit]
   · have hm' : ¬ m % 2 = 0 := by omega
     rw [ite_eq_right hm', ite_eq_right hm']
     rcases hr with h | h | h | h | h | h | h | h | h | h <;>
       simp (disch := omega) only [mrPreN, mrClrN, testBit_setRegN_in, testBit_setRegN_out,
-        Nat.zero_testBit, Nat.sub_self]
+        Nat.zero_testBit]
 
 /-- the two passes in sequence -/
 theorem rm_chain (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl cb)
@@ -357,7 +356,8 @@ theorem rm_chain (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl 
     (fun z hz ↦ ⟨rm_lt0 G hz, rm_adm0 G z⟩) (fun z _ q hq ↦ by
       have := hR0 q hq
       simp (disch := omega) only [testBit_setRegN_in, Nat.zero_testBit])
-  have hρ0 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C0 _ (wordKet_posSemidef dim
+  have hρ0 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C0 _
+    (wordKet_posSemidef dim
     (mrPreN P L pb wb ob az (lwS wE wM) ctrl cb (2 * nW * laM (wE + wM) W)) α)
   have s1 := h1.afterS (fun x ↦ mrPreN P L pb wb ob az (lwS wE wM) ctrl
       (cb + nW * laM (wE + wM) W) (nW * laM (wE + wM) W) x = x)

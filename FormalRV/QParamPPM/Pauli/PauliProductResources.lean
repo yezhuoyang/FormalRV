@@ -3,10 +3,10 @@ import FormalRV.QParamPPM.Pauli.PauliBasisConjugation
 /-!
 # Adjoints and resource commutation of emitted Pauli products
 
-This module proves adjoint and commutation facts for the same emitted Pauli product: the Pauli matrices
-are self-adjoint (`pauliMatrix_adjoint`, `paulis_adjoint`), products compose by `paulis_append` and
-`paulis_append_za`, a single X is `paulis_x`, and `halfProj_comm_resource` commutes the measurement
-half-projector with a resource away from its support.
+This module proves adjoint and commutation facts for the same emitted Pauli product: the Pauli
+matrices are self-adjoint (`pauliMatrix_adjoint`, `paulis_adjoint`), products compose by
+`paulis_append` and `paulis_append_za`, a single X is `paulis_x`, and `halfProj_comm_resource`
+commutes the measurement half-projector with a resource away from its support.
 -/
 
 set_option autoImplicit false

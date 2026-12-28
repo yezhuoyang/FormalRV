@@ -4,11 +4,12 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCor
 /-!
 # Arithmetic helpers and the target-complement gate for the mod-N windowed multiplier
 
-This module holds the first part of `WindowedModN`. It proves the comparison facts behind the per-window
-reduction: `carry_compl_eq_decide_lt` and `carry_compl_lt` (the carry out of `(¬u) + t` is `[u < t]`) and
-`modReduce_lt_decide` (for `s, t < N`, `(s+t) mod N < t` iff `N ≤ s+t`), together with the general-state
-Cuccaro sum lemma `cuccaro_adder_sum_bits_general`. It also defines `targetComplement`, the X gate on every
-accumulator bit, with its position lemmas `targetComplement_at_other` and `targetComplement_at_target`.
+This module holds the first part of `WindowedModN`. It proves the comparison facts behind the
+per-window reduction: `carry_compl_eq_decide_lt` and `carry_compl_lt` (the carry out of `(¬u) + t`
+is `[u < t]`) and `modReduce_lt_decide` (for `s, t < N`, `(s+t) mod N < t` iff `N ≤ s+t`), together
+with the general-state Cuccaro sum lemma `cuccaro_adder_sum_bits_general`. It also defines
+`targetComplement`, the X gate on every accumulator bit, with its position lemmas
+`targetComplement_at_other` and `targetComplement_at_target`.
 -/
 
 namespace FormalRV.Shor.WindowedCircuit
@@ -102,7 +103,7 @@ theorem cuccaro_adder_sum_bits_general
   rw [h_tgt i hi, h_read i hi]
   have h := Adder.sumfb_eq_testBit_add_gen false x y i
   unfold Adder.sumfb at h
-  simpa [Bool.toNat] using! h
+  simpa [Bool.toNat] using h
 
 /-! ## §2. The target-complement gate (X on every accumulator bit). -/
 

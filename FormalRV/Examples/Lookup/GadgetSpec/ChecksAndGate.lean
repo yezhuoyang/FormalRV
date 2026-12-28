@@ -3,11 +3,12 @@ import FormalRV.Examples.Lookup.GadgetSpec.CoherentRelease
 /-!
 # Lookup spec: the sanity checks, the verifier gate and the open items
 
-This part holds the small-scale `#guard` checks on the untrusted evaluator: the elaborate's blindness
-to a stale `"cb"` binding (`lookupElabCb`), the record slots (`lookupSlots`) and the qubit footprint
-(`lookupFootprint`), the non-vacuity of the depth line's walk, and the cost closed form at eight
-points; they are instantiations and never the claim. The verifier gate then checks every theorem the
-spec states as proved, and the closing note lists what is open and what a reviewer must not assume.
+This part holds the small-scale `#guard` checks on the untrusted evaluator: the elaborate's
+blindness to a stale `"cb"` binding (`lookupElabCb`), the record slots (`lookupSlots`) and the qubit
+footprint (`lookupFootprint`), the non-vacuity of the depth line's walk, and the cost closed form at
+eight points; they are instantiations and never the claim. The verifier gate then checks every
+theorem the spec states as proved, and the closing note lists what is open and what a reviewer must
+not assume.
 -/
 
 open FormalRV.QParamSpec
@@ -187,10 +188,11 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
 --        d = 0 → 6      d = 1 → 16      d = 2 → 22      d = 3 → 28
 --
 -- against `lookupFuel d = 6d + 10 = 10, 16, 22, 28`.  So the law is loose at `d = 0` (where there
--- is no recursion at all) and exact at every `d ≥ 1`, which is why `Examples/Lookup/Structure.lean`'s
--- induction closes only in its extra-fuel-quantified form.  The positive half (`isGround` at
--- `6d + 10`) is the theorem `LookupStructure.lookupElab_isGround`, ∀ `d`, ∀ `W`, ∀ layout, ∀ table;
--- the `= false` guards below are the negative half, by evaluation, not proof.
+-- is no recursion at all) and exact at every `d ≥ 1`, which is why
+-- `Examples/Lookup/Structure.lean`'s induction closes only in its extra-fuel-quantified form.  The
+-- positive half (`isGround` at `6d + 10`) is the theorem `LookupStructure.lookupElab_isGround`, ∀
+-- `d`, ∀ `W`, ∀ layout, ∀ table; the `= false` guards below are the negative half, by evaluation,
+-- not proof.
 #guard FormalRV.QParam.isGround (lookupElab demoTbl 0 2 0 0 0 1 2) = true
 #guard FormalRV.QParam.isGround (Circ.instantiate lookupGenv (lookupAenv demoTbl) 6
          (lookupEnv 0 2 0 0 0 1 2) lookupProg) = true      -- the measured minimum at d = 0

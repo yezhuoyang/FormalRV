@@ -9,15 +9,15 @@ This module defines `QecPreparationWitness`, a scoped QEC preparation witness fo
 allocation and magic-delivery pair at explicit source and system boundaries, checked by `read`. Both
 suffixes are retained (`source_split`, `system_split`, `source_boundary`, `system_boundary`). The
 physical port is read from the actual allocation and matched in full, including order, to the actual
-delivery (`actual_delivery`, `code_and_extents`, `port_nonempty`, `indexed_operations`); logical-band
-indices never determine physical ancilla offsets.
+delivery (`actual_delivery`, `code_and_extents`, `port_nonempty`, `indexed_operations`);
+logical-band indices never determine physical ancilla offsets.
 
 ## Scope
 
 The caller binds the supplied code to its source declaration. A same-width system request does not
-identify an encoding. This witness proves neither whole-program translation correctness nor an injection
-or a factory's encoded output state. Timing, workspace, availability and release remain the existing
-resource certificate's obligations; factory-state meaning is external.
+identify an encoding. This witness proves neither whole-program translation correctness nor an
+injection or a factory's encoded output state. Timing, workspace, availability and release remain
+the existing resource certificate's obligations; factory-state meaning is external.
 -/
 
 namespace FormalRV.Compile.SystemMagicPreparation
@@ -103,7 +103,7 @@ def read (code : CodeBlock) (qecEnv : TranslationValidation.Environment)
                 some {
                   species := species, band := band, count := count, sourceTail := sourceTail
                   sourceShape := by simpa only [sameBand, sourcePair, List.cons_append,
-                    List.nil_append] using! sourceShape
+                    List.nil_append] using sourceShape
                   positiveCode := codeFacts.1
                   singleLogical := codeFacts.2.1
                   validCode := codeFacts.2.2.1
@@ -202,7 +202,7 @@ theorem indexed_operations
   have first := congrArg (fun list : List SysOp ↦ list[0]?) w.systemShape
   have second := congrArg (fun list : List SysOp ↦ list[1]?) w.systemShape
   simpa only [List.getElem?_drop, Nat.add_zero, List.getElem?_cons_zero,
-    List.getElem?_cons_succ] using! And.intro first second
+    List.getElem?_cons_succ] using And.intro first second
 
 #verify_clean read
 #verify_clean source_split

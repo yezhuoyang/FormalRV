@@ -3,10 +3,11 @@ import FormalRV.Compile.Injection.InjectionRecordInstrument
 /-!
 # Selected-data instruments for the injection capsules
 
-This module proves exact selected-data instruments for the actual injection capsules: `quarter`, `tail`,
-`gate`, `guard`, `corrected_prefix` and `complete` treat the capsule's parts, and `correct` proves that the
-whole observed capsule equals the ideal instrument `InjectionRecordInstrument.ideal`. The output list includes
-all branch weights, all record writes and the records preserved on skipped branches.
+This module proves exact selected-data instruments for the actual injection capsules: `quarter`,
+`tail`, `gate`, `guard`, `corrected_prefix` and `complete` treat the capsule's parts, and `correct`
+proves that the whole observed capsule equals the ideal instrument
+`InjectionRecordInstrument.ideal`. The output list includes all branch weights, all record writes
+and the records preserved on skipped branches.
 -/
 
 namespace FormalRV.Compile.SelectedTCorrectness
@@ -81,7 +82,7 @@ theorem tail (data : WireObservationChart.Certificate ports H)
       InjectionRecordInstrument.tail, records]
     cases hm : state.records .m 0
     · rfl
-    · simpa only [↓reduceIte] using! congrArg
+    · simpa only [↓reduceIte] using congrArg
         (List.flatMap (InjectionRecordInstrument.quarter true
           (product source (SelectedDataAction.words id axis)) 4 5)) (hpos state)
 
@@ -103,7 +104,7 @@ theorem guard (data : WireObservationChart.Certificate ports H)
         (rotOf θ (product source (SelectedDataAction.words id axis))) (observe data state) := by
   cases hs : state.records .m 0
   · simp [ExternalInjectionBranches.guard, observe, hs]
-  · simpa only [ExternalInjectionBranches.guard, observe, hs, ↓reduceIte] using!
+  · simpa only [ExternalInjectionBranches.guard, observe, hs, ↓reduceIte] using
       gate data injective axis θ state
 
 theorem corrected_prefix (data : WireObservationChart.Certificate ports H)

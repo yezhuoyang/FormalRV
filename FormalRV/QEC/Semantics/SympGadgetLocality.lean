@@ -132,8 +132,6 @@ theorem lpBatch2_local : localityOK lpBatch2 = true := by decide
 theorem lpZ0_local : localityOK lpZ0 = true := by decide
 theorem lpMixed_local : localityOK lpMixed = true := by decide
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 2000000 in
 theorem lpCross2_local : localityOK lpCross2 = true := by decide
 
 /-- **The whole suite survives the strengthened checker.** -/
@@ -207,10 +205,10 @@ theorem lpBatch2_certified :
 /-! ## §6. What is still not closed.
 
 Stated as a theorem so it cannot be forgotten: locality is a condition on the chosen basis of the
-added-check space, and no homological invariant can express it (see the module docstring).  It is therefore
-not derivable from any of the other clauses — which is exactly why it had to be added, and also why
-adding it does not make the checker complete.  What remains absent is the state layer: nothing here
-says a merged generator is ever measured, or with what probability. -/
+added-check space, and no homological invariant can express it (see the module docstring).  It is
+therefore not derivable from any of the other clauses — which is exactly why it had to be added, and
+also why adding it does not make the checker complete.  What remains absent is the state layer:
+nothing here says a merged generator is ever measured, or with what probability. -/
 
 /-- **The checker is still blind to states.**  Both a genuine and a fake gadget name the same
 target; the checker separates them, but neither statement is about a quantum state.  Exhibited so

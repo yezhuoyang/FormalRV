@@ -3,12 +3,13 @@ import FormalRV.Compile.Preparation.PreparationStates
 /-!
 # Spectator separation and tensor encoders for preparation
 
-This module proves spectator separation and builds tensor encoders for ideal preparation. Arbitrary spectator
-operators commute with reset, under any explicit bijective virtual layout (`spectator_respects`,
-`carrier_spectator_respects`). `pair` tensors two rectangular encoders and `triple` encodes three blocks, with
-their isometry and fixed-state laws. The CCZ carrier `cczCarrier` uses three separate encoded blocks; its
-three logical inputs remain entangled, and the proof never replaces the CCZ state by three independent
-one-qubit resource states (`ccz_first_respects`, `ccz_second_respects`, `ccz_third_respects`).
+This module proves spectator separation and builds tensor encoders for ideal preparation. Arbitrary
+spectator operators commute with reset, under any explicit bijective virtual layout
+(`spectator_respects`, `carrier_spectator_respects`). `pair` tensors two rectangular encoders and
+`triple` encodes three blocks, with their isometry and fixed-state laws. The CCZ carrier
+`cczCarrier` uses three separate encoded blocks; its three logical inputs remain entangled, and the
+proof never replaces the CCZ state by three independent one-qubit resource states
+(`ccz_first_respects`, `ccz_second_respects`, `ccz_third_respects`).
 -/
 
 namespace FormalRV.Compile.PreparationTensor
@@ -54,15 +55,15 @@ theorem carrier_spectator_respects (carrier : Carrier d species)
   obtain ⟨hleft, hright⟩ | ⟨hleft, hright⟩ := spectator_respects S carrier.prepared old
   · left
     constructor
-    · simpa only [Carrier.kraus, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv] using!
+    · simpa only [Carrier.kraus, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv] using
         congrArg (fun M ↦ M.submatrix carrier.partition carrier.partition) hleft
-    · simpa only [Carrier.kraus, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv] using!
+    · simpa only [Carrier.kraus, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv] using
         congrArg (fun M ↦ M.submatrix carrier.partition carrier.partition) hright
   · right
     constructor
-    · simpa only [Carrier.kraus, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv] using!
+    · simpa only [Carrier.kraus, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv] using
         congrArg (fun M ↦ M.submatrix carrier.partition carrier.partition) hleft
-    · simpa only [Carrier.kraus, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv] using!
+    · simpa only [Carrier.kraus, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv] using
         congrArg (fun M ↦ M.submatrix carrier.partition carrier.partition) hright
 
 /-- Tensor two rectangular encoders with the repository's finite-product basis ordering. -/

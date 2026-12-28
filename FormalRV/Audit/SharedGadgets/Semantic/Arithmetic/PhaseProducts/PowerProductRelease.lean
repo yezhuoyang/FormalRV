@@ -8,16 +8,16 @@ import FormalRV.QParamSpec.Basis.CZBasis
 /-!
 # The power-product word and the `powerProductRelease` bands
 
-This module defines the power-product word `ppWordN` of an address, whose bit `S` is `ppSpec(k, a, S)`, from
-the LSB-first bit fold `bitsFold` (`bitsFold_lt`, `testBit_bitsFold`, `testBit_ppWordN`), and the writers of
-the `powerProductRelease` row as its block spells them (`pprAddrW`, `pprAddrBand`, `pprPPBand`, `pprWordE`,
-`pprPre`, `pprPost`). GidneyEkera2021's `Arithmetic/PhaseProducts/PowerProductRelease` lowers the parsed
-body and evaluates the parsed `assumes` to `ppWordN`.
+This module defines the power-product word `ppWordN` of an address, whose bit `S` is
+`ppSpec(k, a, S)`, from the LSB-first bit fold `bitsFold` (`bitsFold_lt`, `testBit_bitsFold`,
+`testBit_ppWordN`), and the writers of the `powerProductRelease` row as its block spells them
+(`pprAddrW`, `pprAddrBand`, `pprPPBand`, `pprWordE`, `pprPre`, `pprPost`). GidneyEkera2021's
+`Arithmetic/PhaseProducts/PowerProductRelease` lowers the parsed body and evaluates the parsed
+`assumes` to `ppWordN`.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.QParamSpec
@@ -31,9 +31,9 @@ open FormalRV.Framework.BaseCom
 
 /-! ## §R2 The power-product word — the value the `assumes` band carries
 
-The `.prog` names the bit (`ppSpec(k, a, S)`, a define of `GE2021.shared.prog`).  A band writer needs the word,
-and the block spells it inline as `Σ S < 2^k . ppSpec(k, a, S)*2^S`.  This section says what that
-expression evaluates to and what its bits are. -/
+The `.prog` names the bit (`ppSpec(k, a, S)`, a define of `GE2021.shared.prog`).  A band writer
+needs the word, and the block spells it inline as `Σ S < 2^k . ppSpec(k, a, S)*2^S`.  This section
+says what that expression evaluates to and what its bits are. -/
 
 /-- a bit-vector folded LSB-first into a natural, in exactly the shape `valN_sum` produces. -/
 def bitsFold (cf : Nat → Nat) (n : Nat) : Nat :=
@@ -122,7 +122,6 @@ end FormalRV.Audit.GidneyEkera2021.SemanticProof
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.QParamSpec
@@ -144,7 +143,9 @@ open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc)
 /-! ## §R3 The parse, pinned -/
 
 open FormalRV.QParamSpec.BasisRail (pureOf)
-open FormalRV.QParamSpec.BasisRail (valN_var valN_pow valN_sub valN_toN valN_sum writer_proj_support writerCells strideWires wires_range_q writeBits_stride_at writeBits_stride_off)
+open FormalRV.QParamSpec.BasisRail
+  (valN_var valN_pow valN_sub valN_toN valN_sum writer_proj_support writerCells strideWires
+  wires_range_q writeBits_stride_at writeBits_stride_off)
 open FormalRV.Audit.Gidney2025.LookupPP (relAct FixesOn_relAct relAct_clears_pp update_read_eq)
 open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture bandMix_support bandMix_conjT)
 open FormalRV.Examples.MeasAdder.Spec (bandMix)

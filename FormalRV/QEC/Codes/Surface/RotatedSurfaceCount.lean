@@ -12,15 +12,17 @@ boundary faces through `countP_parity_split`, so no case on `d % 2` is needed.
 `rotatedSyndromeQubits_27` (728) follows as a corollary. The result is the count only; CSS validity
 remains instance-wise in `RotatedSurface`.
 
-Rows `a ∈ [0, d]` of the face lattice keep: for `a = 0`, the `b ∈ [1, d−1]` with `b` even; for `a = d`, those
-with `b + d` even; for `1 ≤ a < d`, all `d − 1` interior faces, plus `b = 0` iff `a` is odd and `b = d` iff
-`a + d` is odd (the four corners are dead). The middle rows give `(d−1)² + #{a odd} + #{a + d odd}`, and each
-leftover pairs with an edge row as a predicate and its negation over the same list `[1, d−1]`:
+Rows `a ∈ [0, d]` of the face lattice keep: for `a = 0`, the `b ∈ [1, d−1]` with `b` even; for
+`a = d`, those with `b + d` even; for `1 ≤ a < d`, all `d − 1` interior faces, plus `b = 0` iff `a`
+is odd and `b = d` iff `a + d` is odd (the four corners are dead). The middle rows give
+`(d−1)² + #{a odd} + #{a + d odd}`, and each leftover pairs with an edge row as a predicate and its
+negation over the same list `[1, d−1]`:
 
     #{b even} + #{a odd} = d − 1        #{b + d even} + #{a + d odd} = d − 1
 
-so the total is `(d−1)² + 2(d−1) = d² − 1`. Validity of `rotatedSurface d` (the even-overlap condition) is
-proved only at `d ∈ {3, 5, 7, 27}` (`rotatedSurface3_valid`, ..., `rotatedSurface27_valid`).
+so the total is `(d−1)² + 2(d−1) = d² − 1`. Validity of `rotatedSurface d` (the even-overlap
+condition) is proved only at `d ∈ {3, 5, 7, 27}` (`rotatedSurface3_valid`, ...,
+`rotatedSurface27_valid`).
 -/
 
 namespace FormalRV.QEC.Codes.Surface

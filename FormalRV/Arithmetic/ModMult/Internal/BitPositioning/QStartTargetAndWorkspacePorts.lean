@@ -10,15 +10,15 @@ import FormalRV.Arithmetic.ModMult.Internal.BitPositioning.InstallBridgeAndTarge
 /-!
 # One-step modular-multiplier target decode and workspace preservation
 
-This module proves `modmult_step_target_decode_qstart`, the `q_start`-parametric port of the one-step
-target decode, from `cuccaro_target_val_through_install_mult_qstart`. It proves the one-step workspace
-bundle `modmult_step_workspace`: after `modmult_step_gate` the read register decodes to `0`, the top
-carry and flag are `false`, and the `j`-th multiplier control still holds `m.testBit j`; the install
-bridges behind it are `cuccaro_read_val_through_install_mult`,
+This module proves `modmult_step_target_decode_qstart`, the `q_start`-parametric port of the
+one-step target decode, from `cuccaro_target_val_through_install_mult_qstart`. It proves the
+one-step workspace bundle `modmult_step_workspace`: after `modmult_step_gate` the read register
+decodes to `0`, the top carry and flag are `false`, and the `j`-th multiplier control still holds
+`m.testBit j`; the install bridges behind it are `cuccaro_read_val_through_install_mult`,
 `applyNat_modmult_through_install_at_workspace` and `applyNat_modmult_through_install_at_j`. Their
-`_qstart` ports give `modmult_step_workspace_qstart`. The module ends with the `q_start` input helpers
-`mult_input_flag_0_false_qstart` and `mult_input_flag_1_false_qstart` and the unfolding lemmas
-`modmult_prefix_gate_qstart_zero_eq_I` and `modmult_prefix_gate_qstart_succ_eq`.
+`_qstart` ports give `modmult_step_workspace_qstart`. The module ends with the `q_start` input
+helpers `mult_input_flag_0_false_qstart` and `mult_input_flag_1_false_qstart` and the unfolding
+lemmas `modmult_prefix_gate_qstart_zero_eq_I` and `modmult_prefix_gate_qstart_succ_eq`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -82,10 +82,10 @@ After applying `modmult_step_gate_qstart bits q_start N a j flagPos`
 to `mult_input_F_qstart bits q_start m acc`, the decoded target
 register equals `if m.testBit j then (acc + (a * 2^j) % N) % N else acc`.
 
-Port of `modmult_step_target_decode` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/InstallBridgeAndTargetDecode.lean`).  Uses
-`sqir_style_controlledModAddConst_gate_clean_qstart`, the q_start
-control-index facts, and the q_start install bridge + this file's
-`_through_install_mult_qstart`.
+Port of `modmult_step_target_decode`
+(`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/InstallBridgeAndTargetDecode.lean`).  Uses
+`sqir_style_controlledModAddConst_gate_clean_qstart`, the q_start control-index facts, and the
+q_start install bridge + this file's `_through_install_mult_qstart`.
 
 The `flagPos < q_start` hypothesis matches the hard-coded `flagPos = 1
 < 2 = q_start` case and ensures `flagPos` is distinct from every
@@ -464,7 +464,8 @@ consume them. -/
 /-- q_start-parametric input flag-0 mini-helper.  At position 0 of
 `mult_input_F_qstart`, the bit is `false`, provided position 0
 is below the Cuccaro workspace start.  Port of
-`mult_input_flag_0_false` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
+`mult_input_flag_0_false`
+(`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem mult_input_flag_0_false_qstart
     (bits q_start m acc : Nat) (h_lt : 0 < q_start) :
     mult_input_F_qstart bits q_start m acc 0 = false := by
@@ -476,7 +477,8 @@ theorem mult_input_flag_0_false_qstart
 /-- q_start-parametric input flag-1 mini-helper.  At position 1 of
 `mult_input_F_qstart`, the bit is `false`, provided position 1
 is below the Cuccaro workspace start.  Port of
-`mult_input_flag_1_false` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
+`mult_input_flag_1_false`
+(`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem mult_input_flag_1_false_qstart
     (bits q_start m acc : Nat) (h_lt : 1 < q_start) :
     mult_input_F_qstart bits q_start m acc 1 = false := by

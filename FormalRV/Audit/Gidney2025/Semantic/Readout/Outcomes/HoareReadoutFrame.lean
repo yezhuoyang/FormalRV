@@ -5,10 +5,11 @@ import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 /-!
 # X-readout locality and retention of the accumulator and carry rails
 
-This module proves X-readout locality and the retention of the accumulator and carry rails, reusing the
-shared cell frame rule and the maintained readout command: the readout touches only its measured data wires
-and physical records (`mx_avoids`), preserves any fixed cells outside its footprint (`mx_frame`), and leaves
-the interleaved accumulator and clean carries intact when it reads the operand rail (`retained_frame`).
+This module proves X-readout locality and the retention of the accumulator and carry rails, reusing
+the shared cell frame rule and the maintained readout command: the readout touches only its measured
+data wires and physical records (`mx_avoids`), preserves any fixed cells outside its footprint
+(`mx_frame`), and leaves the interleaved accumulator and clean carries intact when it reads the
+operand rail (`retained_frame`).
 -/
 
 set_option autoImplicit false

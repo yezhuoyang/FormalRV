@@ -21,6 +21,7 @@ import FormalRV.Targets.IonQFixed
 /-!
 # Build target `FormalRV.Targets.All`
 
-Everything: the default target (language stack, compiler proofs, Shor, Arithmetic, QEC), the examples and every paper audit.
-Use it for the shared full build and for CI: `lake build FormalRV.Targets.All`.
+Everything: the default target (language stack, compiler proofs, Shor, Arithmetic, QEC), the
+examples and every paper audit. Use it for the shared full build and for CI:
+`lake build FormalRV.Targets.All`.
 -/

@@ -148,7 +148,8 @@ theorem eucl_iter_fib_bound :
           show Nat.fib 2 ≤ m
           rw [show Nat.fib 2 = 1 from rfl]; omega
         | succ j'' =>
-          -- j = j''+2. Unfold next step: (eucl_iter (j''+1) m (o%m)) = (eucl_iter j'' (o%m) (m%(o%m))).
+          -- j = j''+2. Unfold next step: (eucl_iter (j''+1) m (o%m)) = (eucl_iter j'' (o%m)
+          -- (m%(o%m))).
           have h_unfold_2 : euclidean_iter (j'' + 1) m (o % m)
               = euclidean_iter j'' (o % m) (m % (o % m)) := by
             show (if (o % m) = 0 then (m, o%m) else

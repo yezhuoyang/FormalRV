@@ -10,8 +10,8 @@ import FormalRV.QParamSpec.Basis.FlipCovariance
 A record that an earlier release left as a uniform mixture stays one through a later command that
 never touches it (`Basis.cEval_mix`), once the command is covariant under an `X` on that wire
 (`XCov`, `QParamSpec/Basis/FlipCovariance.lean`).  These are the covariance facts of the cells the
-lowering produces beyond the gate-level ones there: a measured copy into a record (`writeCell`), the controlled phase `CZ` as lowered
-(`BasisCZ.czCom`), and an ascending loop of cells (`comAsc`).
+lowering produces beyond the gate-level ones there: a measured copy into a record (`writeCell`), the
+controlled phase `CZ` as lowered (`BasisCZ.czCom`), and an ascending loop of cells (`comAsc`).
 -/
 
 set_option autoImplicit false
@@ -20,7 +20,8 @@ namespace FormalRV.QParamSpec.Hoare
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
-open FormalRV.QParamSpec.Basis (XCov XCov_useq XCov_meas XCov_skip XCov_X XCov_embedU uc_eval_app1_comm X_CNOTg)
+open FormalRV.QParamSpec.Basis
+  (XCov XCov_useq XCov_meas XCov_skip XCov_X XCov_embedU uc_eval_app1_comm X_CNOTg)
 open FormalRV.QParamSpec.BasisCZ (czCom czUCom)
 open FormalRV.QParam.ExE (comAsc)
 
@@ -72,10 +73,12 @@ theorem ComAvoids_CCX {w a b c : Nat} (ha : w ≠ a) (hb : w ≠ b) (hc : w ≠ 
     ComAvoids w (Com.embedU (BaseUCom.CCX a b c) : BaseCom dim) :=
   ComAvoids.embedU _ ((BaseUCom.fresh_CCX w a b c).mp ⟨ha, hb, hc⟩)
 
-theorem ComAvoids_H {w q : Nat} (h : w ≠ q) : ComAvoids w (Com.embedU (BaseUCom.H q) : BaseCom dim) :=
+theorem ComAvoids_H {w q : Nat} (h : w ≠ q) :
+    ComAvoids w (Com.embedU (BaseUCom.H q) : BaseCom dim) :=
   ComAvoids.embedU _ h
 
-theorem ComAvoids_X {w q : Nat} (h : w ≠ q) : ComAvoids w (Com.embedU (BaseUCom.X q) : BaseCom dim) :=
+theorem ComAvoids_X {w q : Nat} (h : w ≠ q) :
+    ComAvoids w (Com.embedU (BaseUCom.X q) : BaseCom dim) :=
   ComAvoids.embedU _ h
 
 theorem ComAvoids_Rz {w q : Nat} (θ : ℝ) (h : w ≠ q) :
@@ -88,7 +91,8 @@ theorem ComAvoids_czCom {w x y : Nat} (hx : w ≠ x) (hy : w ≠ y) : ComAvoids 
 theorem ComAvoids_comAsc {w : Nat} (cell : Nat → BaseCom dim) :
     ∀ m, (∀ k, k < m → ComAvoids w (cell k)) → ComAvoids w (comAsc cell m)
   | 0, _ => ComAvoids.cskip
-  | m + 1, h => ComAvoids.useq (ComAvoids_comAsc cell m (fun k hk ↦ h k (by omega))) (h m (by omega))
+  | m + 1, h => ComAvoids.useq (ComAvoids_comAsc cell m (fun k hk ↦ h k (by omega)))
+    (h m (by omega))
 
 #verify_clean ComAvoids_CCX
 #verify_clean ComAvoids_czCom

@@ -7,9 +7,9 @@ import FormalRV.Verifier.ProofGate
 This module gives conservative bounds for the existing natural-valued parameter expressions.
 `upperBound` eliminates one loop binder by a ceiling over the iterations `k < hi`, preserving every
 independent expression verbatim (`upperBound_of_not_free`); a successful bound does not mention the
-binder (`upperBound_not_free`) and bounds every iteration (`upperBound_spec`, `upperBound_eval_le`). The
-evaluation theorem uses the existing `GExpr.eval`. The module does not define circuit semantics or
-certify a resource allocator.
+binder (`upperBound_not_free`) and bounds every iteration (`upperBound_spec`, `upperBound_eval_le`).
+The evaluation theorem uses the existing `GExpr.eval`. The module does not define circuit semantics
+or certify a resource allocator.
 -/
 
 set_option autoImplicit false
@@ -82,12 +82,12 @@ theorem upperBound_spec {v : String} {hi e ub : GExpr}
     · rename_i hhi
       cases e with
       | var w =>
-        have hw : v = w := by simpa [FormalRV.Symbolic.NExpr.freeVars] using! hdep
+        have hw : v = w := by simpa [FormalRV.Symbolic.NExpr.freeVars] using hdep
         subst w
         cases Option.some.inj h
         refine ⟨hhi, ?_⟩
         intro env aenv k hk
-        simpa [nexpr_eval] using! hk.le
+        simpa [nexpr_eval] using hk.le
       | lit n => simp [FormalRV.Symbolic.NExpr.freeVars] at hdep
       | add a b =>
         rcases ha : upperBound v hi a with _ | ua

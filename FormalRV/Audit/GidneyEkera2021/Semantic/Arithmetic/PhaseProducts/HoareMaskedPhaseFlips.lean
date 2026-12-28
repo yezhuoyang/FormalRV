@@ -6,14 +6,12 @@ import FormalRV.QParamSpec.Hoare.Measure.MeasuredOrder
 # Parameter bindings of the coherent masked-phase source row
 
 This module fixes the parameter names of the coherent masked-phase source row (`names`: `kL`, `kH`,
-`ppLow`, `ppHigh`, `tOff`, `dim`) and `Values`, the predicate that a context binds them to given numbers.
-At spectator scope the row's family names every wire, `|z⟩_q[0, dim)` first and the two bands after it,
-so the `assumes` leaves nothing unnamed.
+`ppLow`, `ppHigh`, `tOff`, `dim`) and `Values`, the predicate that a context binds them to given
+numbers. At spectator scope the row's family names every wire, `|z⟩_q[0, dim)` first and the two
+bands after it, so the `assumes` leaves nothing unnamed.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 10000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareMaskedPhaseFlips
 

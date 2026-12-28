@@ -24,8 +24,6 @@ placement, the step at `n = cl` at the register base `dbAt` and the record base 
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Reduce
 

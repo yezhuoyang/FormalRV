@@ -7,18 +7,18 @@ import FormalRV.QParamSpecSys.Execution.Protocol
 # Translation validation of physical canonical-product surgery
 
 This module validates a physical canonical-product surgery on one addressed data block. Every actual
-instruction must tokenize (`tokenOf`, `tokenize`, `annotationsValid`); only named routes and releases
-are quantum-neutral (`Token.neutral`), and their timing and ownership are checked by the resource
-certificate on the same trace. Reset, preparation, ordered controlled gates, signs, measurement
-destinations and both decoders remain. Candidate parsing (`decodeChecks`, `decode`) is followed by an
-independent exact-spine check (`decodeChecks_exact`, `decodeChecks_of_tokens`, `decode_exact_spine`).
-`check` compares the decoded view with the source code's `Layout` (`sourceLayout`, `matchesSource`,
-`SourceMatch`) and is sound by `check_sound`.
+instruction must tokenize (`tokenOf`, `tokenize`, `annotationsValid`); only named routes and
+releases are quantum-neutral (`Token.neutral`), and their timing and ownership are checked by the
+resource certificate on the same trace. Reset, preparation, ordered controlled gates, signs,
+measurement destinations and both decoders remain. Candidate parsing (`decodeChecks`, `decode`) is
+followed by an independent exact-spine check (`decodeChecks_exact`, `decodeChecks_of_tokens`,
+`decode_exact_spine`). `check` compares the decoded view with the source code's `Layout`
+(`sourceLayout`, `matchesSource`, `SourceMatch`) and is sound by `check_sound`.
 
 ## Scope
 
-This boundary supports one scalar-addressed parent block with ordered CSS checks. It does not infer a
-decoder's corrected values, certify noise suppression, or silently replace a physical backend's
+This boundary supports one scalar-addressed parent block with ordered CSS checks. It does not infer
+a decoder's corrected values, certify noise suppression, or silently replace a physical backend's
 preparation/measurement/routing contracts. The output is the final pair's XOR (`outcomePair`).
 -/
 
@@ -417,7 +417,8 @@ def matchesSource (code : FormalRV.QParamQEC.Syntax.CodeBlock) (layout : Layout)
     match code.stabs[i % code.stabs.length]? with
     | none => false
     | some row => check.reset &&
-      decide ((row.uniformKind = some .x ∧ check.basis = .x) ∨ (row.uniformKind = some .z ∧ check.basis = .z)) &&
+      decide ((row.uniformKind = some .x ∧ check.basis = .x) ∨
+      (row.uniformKind = some .z ∧ check.basis = .z)) &&
       decide (check.ancilla = (.anc, layout.parentAncillaBase + i)) &&
       decide (check.result = (.syndrome, layout.syndromeBase + i)) &&
       decide (check.observable code.n layout false =
@@ -461,7 +462,8 @@ def SourceMatch (code : FormalRV.QParamQEC.Syntax.CodeBlock) (layout : Layout)
   (∀ pair ∈ view.parentChecks.zipIdx,
     ∃ row, code.stabs[pair.2 % code.stabs.length]? = some row ∧
       pair.1.reset = true ∧
-      ((row.uniformKind = some .x ∧ pair.1.basis = .x) ∨ (row.uniformKind = some .z ∧ pair.1.basis = .z)) ∧
+      ((row.uniformKind = some .x ∧ pair.1.basis = .x) ∨
+        (row.uniformKind = some .z ∧ pair.1.basis = .z)) ∧
       pair.1.ancilla = (.anc, layout.parentAncillaBase + pair.2) ∧
       pair.1.result = (.syndrome, layout.syndromeBase + pair.2) ∧
       pair.1.observable code.n layout false = some (CodeInterpretation.denseOper code.n row)) ∧
@@ -480,14 +482,14 @@ theorem matchesSource_sound {code : FormalRV.QParamQEC.Syntax.CodeBlock} {layout
   rcases accepted with ⟨⟨⟨⟨⟨⟨⟨⟨⟨hs, ha⟩, hm⟩, hc⟩, hp⟩, hpc⟩, hr⟩, hd⟩, ho⟩, hz⟩
   refine ⟨hs, ha, hm, ?_, hp, ?_, hr, hd, ho, hz⟩
   · intro pair hpair
-    cases hr : pair.1.reset <;> simpa [hr, and_assoc] using! hc pair hpair
+    cases hr : pair.1.reset <;> simpa [hr, and_assoc] using hc pair hpair
   · intro pair hpair
     have h := hpc pair hpair
     cases row : code.stabs[pair.2 % code.stabs.length]? with
     | none => simp [row] at h
     | some value =>
         refine ⟨value, rfl, ?_⟩
-        simpa only [row, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using! h
+        simpa only [row, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using h
 
 /-- Acceptance binds the actual source protocol, selected signed logical, and entire target. -/
 theorem check_sound {code : FormalRV.QParamQEC.Syntax.CodeBlock}
@@ -514,7 +516,7 @@ theorem check_sound {code : FormalRV.QParamQEC.Syntax.CodeBlock}
         | none => simp [hp, hv] at hm
         | some view =>
             exact ⟨factor, logical, view, ht, hp, rfl,
-              matchesSource_sound (by simpa only [hp, hv] using! hm)⟩
+              matchesSource_sound (by simpa only [hp, hv] using hm)⟩
   · contradiction
 
 theorem tokenize_forall₂ {env : String → Nat} {ops : List SysOp} {tokens : List Token}

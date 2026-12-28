@@ -4,10 +4,11 @@ import FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunEndpoint
 /-!
 # Checked compact runs from scalar interval bounds
 
-This module derives checked compact runs from scalar interval bounds. The source checker and the merger's
-structural axis invariant establish every data-axis obligation (`merged_axes`, `data_valid`), and the
-executable `backendCheck` (`backend_checked`) admits the surviving primitive depths. All private resource
-obligations are then derived from actual compact prefix positions (`layout`), giving `correct`.
+This module derives checked compact runs from scalar interval bounds. The source checker and the
+merger's structural axis invariant establish every data-axis obligation (`merged_axes`,
+`data_valid`), and the executable `backendCheck` (`backend_checked`) admits the surviving primitive
+depths. All private resource obligations are then derived from actual compact prefix positions
+(`layout`), giving `correct`.
 -/
 
 set_option autoImplicit false
@@ -29,7 +30,7 @@ def backendCheck (c : Circ) : Bool :=
 
 theorem backend_checked (c : Circ) (h : backendCheck c = true) :
     ∀ r ∈ merged c, closedE r.exp = true ∧ PrimitiveRotation.depth r ≤ 3 := by
-  simpa only [backendCheck, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq] using! h
+  simpa only [backendCheck, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq] using h
 
 theorem merged_axes (D : Nat) (env : VarEnv) (ae : ArrEnv) (off : Nat) (c : Circ)
     (hc : check D env ae off c = true) :

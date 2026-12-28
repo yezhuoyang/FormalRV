@@ -3,13 +3,12 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.GadgetRows.Defs
 /-!
 # GE2021 gadget rows: transport of the source rows
 
-This module proves the kernel fact `ge_transport` (P8): transporting the source rows `xGE_source` along
-the plan `xGE_plan` gives exactly the artifact's rows `xGE_artifact`. The check runs by
+This module proves the kernel fact `ge_transport` (P8): transporting the source rows `xGE_source`
+along the plan `xGE_plan` gives exactly the artifact's rows `xGE_artifact`. The check runs by
 `qppm_kernel_rfl`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.GadgetRows
 

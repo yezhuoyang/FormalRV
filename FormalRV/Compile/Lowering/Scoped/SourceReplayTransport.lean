@@ -4,10 +4,10 @@ import FormalRV.Compile.Lowering.Scoped.Sparse.ScopedSparseReplay
 /-!
 # Source context transport for sparse replay
 
-This module proves that source context transport preserves exact atom matching and the canonical sparse replay
-derivation (`factor`, `factors`, `ordinary`, `preparation`, `replay`). Target syntax, cursor histories,
-preparation species, resource bands and record destinations remain fixed, which lets administrative target
-binders coexist with source replay.
+This module proves that source context transport preserves exact atom matching and the canonical
+sparse replay derivation (`factor`, `factors`, `ordinary`, `preparation`, `replay`). Target syntax,
+cursor histories, preparation species, resource bands and record destinations remain fixed, which
+lets administrative target binders coexist with source replay.
 -/
 
 namespace FormalRV.Compile.SourceReplayTransport
@@ -50,7 +50,7 @@ theorem ordinary (same : Relates source other)
       cases same with
       | leaf context =>
           exact .rotation ((factors context _ _ _).symm.trans grounded)
-            (by simpa only [ExecutionMatch.RotationValid, context.index] using! metadata)
+            (by simpa only [ExecutionMatch.RotationValid, context.index] using metadata)
   | frame grounded =>
       cases same with
       | leaf context => exact .frame ((factors context _ _ _).symm.trans grounded)
@@ -59,7 +59,7 @@ theorem ordinary (same : Relates source other)
       | guard guardContext inside =>
           cases inside with
           | leaf frameContext =>
-              exact .conditional (by simpa only [guardContext.index] using! selected)
+              exact .conditional (by simpa only [guardContext.index] using selected)
                 ((factors frameContext _ _ _).symm.trans grounded)
 
 theorem preparation (same : Relates source other)
@@ -88,7 +88,7 @@ theorem replay (same : Relates source other)
       cases same with
       | guard context body =>
           exact .guard (ih body) (fun c member ↦
-            by simpa only [context.index] using! selector c member)
+            by simpa only [context.index] using selector c member)
 
 #verify_clean factor
 #verify_clean factors

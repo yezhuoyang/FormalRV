@@ -3,11 +3,12 @@ import FormalRV.QParamSpec.Basis.Rail
 /-!
 # One loop of `CCX`, `CX` or `X` gates at an arbitrary state
 
-This module proves the action of one `for` loop of `CCX` cells with affine wires at an arbitrary basis
-assignment: each target receives `f t ⊕ (f c₁ && f c₂)` (`ccxLevel_at`) and every other wire is unchanged
-(`ccxLevel_off`), so levels of a carry tree compose without a value form. It also proves that a level is
-an involution (`ccxLevel_involutive`), its frame, well-typedness and lowering (`toBaseCom_ccxLevel`), and
-the same facts for loops of `CX` (`cxLevel_at`) and `X` (`xLevel_at`) gates.
+This module proves the action of one `for` loop of `CCX` cells with affine wires at an arbitrary
+basis assignment: each target receives `f t ⊕ (f c₁ && f c₂)` (`ccxLevel_at`) and every other wire
+is unchanged (`ccxLevel_off`), so levels of a carry tree compose without a value form. It also
+proves that a level is an involution (`ccxLevel_involutive`), its frame, well-typedness and lowering
+(`toBaseCom_ccxLevel`), and the same facts for loops of `CX` (`cxLevel_at`) and `X` (`xLevel_at`)
+gates.
 -/
 
 set_option autoImplicit false

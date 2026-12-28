@@ -4,11 +4,11 @@ import FormalRV.PPM.Syntax.Core
 /-!
 # Commutation of symbolic Pauli products
 
-This module decides whether two symbolic Pauli products commute, the decision that deferring the Clifford
-frame within a gadget needs at every rotation. `commutesS` compares wires syntactically and is validated
-exhaustively against the ground definition, and its unsoundness on symbolic wires is exhibited. The
-three-valued decision `commutesS?` (with `commutesD?` under a `DistinctWires` witness) answers only when
-it knows and agrees with the ground answer wherever it commits.
+This module decides whether two symbolic Pauli products commute, the decision that deferring the
+Clifford frame within a gadget needs at every rotation. `commutesS` compares wires syntactically and
+is validated exhaustively against the ground definition, and its unsoundness on symbolic wires is
+exhibited. The three-valued decision `commutesS?` (with `commutesD?` under a `DistinctWires`
+witness) answers only when it knows and agrees with the ground answer wherever it commits.
 
 The Clifford frame is deferred within a gadget and flushed at that gadget's end, so every gadget
 meets its own specification and hands no obligation to its caller. Deferral asks, at each rotation,
@@ -19,18 +19,18 @@ against it on every pair of products on two wires (256) and on three (4096).
 
 ## Symbolic wires
 
-A `PFactorS.qubit` is a `GExpr`, so `base + i` and `base + j` are not decidably equal; that needs the
-program's parameter constraints, and `QppmFile.requires?` is an unevaluated string. Treating
-syntactically distinct expressions as distinct wires is sound only under the gadget's own `requires`,
-as a hypothesis discharged per gadget. It is not conservative: `factorAnti` needs `a.qubit ==
-b.qubit` to count a position, so reading one wire as two removes an anticommuting position, and
-`commutesS` can answer `true` where the truth is `false` (§3c), the direction in which
+A `PFactorS.qubit` is a `GExpr`, so `base + i` and `base + j` are not decidably equal; that needs
+the program's parameter constraints, and `QppmFile.requires?` is an unevaluated string. Treating
+syntactically distinct expressions as distinct wires is sound only under the gadget's own
+`requires`, as a hypothesis discharged per gadget. It is not conservative: `factorAnti` needs
+`a.qubit == b.qubit` to count a position, so reading one wire as two removes an anticommuting
+position, and `commutesS` can answer `true` where the truth is `false` (§3c), the direction in which
 `RotMerge.findPartner` authorises a reorder. A reordering caller must use `commutesS?` (§4).
 
 An indexed product `∏_{j ∈ [lo,hi)}`, the shape a frame deferred across a symbolic-bound loop would
-need, makes this sharper: `∏_{j<n} Z_{a+j}` and `∏_{j<n} X_{a+j}` anticommute at `n` positions and so
-commute iff `n` is even, a parity of a symbolic overlap that syntax cannot decide. Such an arm needs
-the three-valued `Option Bool` decision, never a `Bool`.
+need, makes this sharper: `∏_{j<n} Z_{a+j}` and `∏_{j<n} X_{a+j}` anticommute at `n` positions and
+so commute iff `n` is even, a parity of a symbolic overlap that syntax cannot decide. Such an arm
+needs the three-valued `Option Bool` decision, never a `Bool`.
 -/
 
 namespace FormalRV.QParamPPM.PauliAlgebra
@@ -38,8 +38,8 @@ namespace FormalRV.QParamPPM.PauliAlgebra
 open FormalRV.PPM.Prog
 open FormalRV.Shor.Program.GateLang
 -- Three inductives are called `Pauli` in this tree (`FormalRV/PPM/Syntax/Core.lean`,
---   `Pauli` in `FormalRV/PPM/Syntax/PauliSemantics.lean`, `FormalRV/PPM/Syntax/Core.lean`).  The ground
---   truth validated against below is BQCode's, and it is named explicitly for that reason.
+--   `Pauli` in `FormalRV/PPM/Syntax/PauliSemantics.lean`, `FormalRV/PPM/Syntax/Core.lean`).  The
+--   ground truth validated against below is BQCode's, and it is named explicitly for that reason.
 open FormalRV.BQCode (Pauli PauliString)
 
 /-! ## §1. The decision. -/
@@ -70,8 +70,8 @@ theorem commutesS_nil_left (Q : List PFactorS) : commutesS [] Q = true := rfl
 /-! ## §3. Exhaustive validation against the ground definition.
 
 `PauliString.commutes A B := (PauliString.mul A B).1 = (PauliString.mul B A).1`
-(`PauliString.commutes` in `FormalRV/PPM/Syntax/Core.lean`) — phase-carrying multiplication, not a reimplementation of the parity
-rule, so agreeing with it is real evidence and not a restatement. -/
+(`PauliString.commutes` in `FormalRV/PPM/Syntax/Core.lean`) — phase-carrying multiplication, not a
+reimplementation of the parity rule, so agreeing with it is real evidence and not a restatement. -/
 
 private def pauliOfNat : Nat → Pauli
   | 0 => .I | 1 => .X | 2 => .Y | _ => .Z
@@ -155,10 +155,10 @@ operators anticommute.
 refuses on any undecidable position rather than reasoning about how many there are — see the
 poisoning guard in §4a.
 
-So the indexed-product warning is not a future hazard.  It says the safe-direction argument *inverts*
-for an indexed product.  It is already inverted for a plain symbolic index, and the fix it prescribes
-— *"a three-valued decision, `Option Bool`, where `none` means not decidable here, so 'I cannot
-tell' is representable and every caller must handle it by type"* — is needed **now**.
+So the indexed-product warning is not a future hazard.  It says the safe-direction argument
+*inverts* for an indexed product.  It is already inverted for a plain symbolic index, and the fix it
+prescribes — *"a three-valued decision, `Option Bool`, where `none` means not decidable here, so 'I
+cannot tell' is representable and every caller must handle it by type"* — is needed **now**.
 
 What survives of the original argument, and it is the useful half.  A merge is still sound under
 the gadget's own `requires` — syntactically distinct wire expressions really are distinct wires in

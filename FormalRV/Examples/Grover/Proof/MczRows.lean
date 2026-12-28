@@ -4,11 +4,12 @@ import FormalRV.Examples.Grover.Proof.AndChainRows
 # Grover corpus rows: the `mcz` matrix and rows
 
 This part proves both arms of the `mcz` row, the corpus's first Σ-with-amplitudes row, through
-`specTriple_of_conjugation`. `ConjBy` and `PermAct` build the conjugating matrix and its basis action
-from the lowering's own shape, `mczMat` is the whole gadget's matrix, and `mczMat_on_input_band`
-states that on a clean-ancilla input word it is the sign `(-1)^[x = 2^n - 1]`. `mcz_correct` covers the
-and-chain arm at `n = m0 + 3` and `mcz_correct_n2` the bare `CZ(0,1)` arm at `n = 2`;
-`mcz_row_holds_at_a_real_loop_cell` shows the row met where the loop runs.
+`specTriple_of_conjugation`. `ConjBy` and `PermAct` build the conjugating matrix and its basis
+action from the lowering's own shape, `mczMat` is the whole gadget's matrix, and
+`mczMat_on_input_band` states that on a clean-ancilla input word it is the sign
+`(-1)^[x = 2^n - 1]`. `mcz_correct` covers the and-chain arm at `n = m0 + 3` and `mcz_correct_n2`
+the bare `CZ(0,1)` arm at `n = 2`; `mcz_row_holds_at_a_real_loop_cell` shows the row met where the
+loop runs.
 -/
 
 open FormalRV.QParamSpec
@@ -101,30 +102,30 @@ theorem mcz_lower_G (dim m0 anc F : Nat) (env venv : List (String × Nat)) :
 
 /-- `C`'s channel is conjugation by `M`.
 
-    Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
-    wants it, so a third copy is never written. -/
+    Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is
+    about conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second
+    row wants it, so a third copy is never written. -/
 def ConjBy {dim : Nat} (C : BaseCom dim)
     (M : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) : Prop :=
   ∀ ρ : DensityMat dim, c_eval C ρ = M * ρ * Matrix.conjTranspose M
 
-/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
-    wants it, so a third copy is never written. -/
+/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is
+    about conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second
+    row wants it, so a third copy is never written. -/
 theorem conjBy_embedU {dim : Nat} (u : BaseUCom dim) : ConjBy (Com.embedU u) (uc_eval u) :=
   fun ρ => c_eval_embedU u ρ
 
-/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
-    wants it, so a third copy is never written. -/
+/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is
+    about conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second
+    row wants it, so a third copy is never written. -/
 theorem conjBy_cskip {dim : Nat} : ConjBy (Com.cskip : BaseCom dim) 1 := by
   intro ρ
   show ρ = _
   rw [Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one]
 
-/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
-    wants it, so a third copy is never written. -/
+/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is
+    about conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second
+    row wants it, so a third copy is never written. -/
 theorem conjBy_useq {dim : Nat} {A B : BaseCom dim}
     {MA MB : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ}
     (hA : ConjBy A MA) (hB : ConjBy B MB) : ConjBy (Com.useq A B) (MB * MA) := by
@@ -132,9 +133,9 @@ theorem conjBy_useq {dim : Nat} {A B : BaseCom dim}
   rw [c_eval_useq, hA, hB, Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 
-/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
-    wants it, so a third copy is never written. -/
+/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is
+    about conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second
+    row wants it, so a third copy is never written. -/
 theorem conjBy_foldl {dim : Nat} (cell : Nat → BaseCom dim)
     (mc : Nat → Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
     (hcell : ∀ k, ConjBy (cell k) (mc k)) :
@@ -151,31 +152,31 @@ theorem conjBy_foldl {dim : Nat} (cell : Nat → BaseCom dim)
 
 /-- `M` sends every basis vector to a basis vector.
 
-    Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
-    wants it, so a third copy is never written. -/
+    Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is
+    about conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second
+    row wants it, so a third copy is never written. -/
 def PermAct {dim : Nat} (M : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
     (π : BasisFn → BasisFn) : Prop :=
   ∀ g : BasisFn, M * f_to_vec dim g = f_to_vec dim (π g)
 
-/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
-    wants it, so a third copy is never written. -/
+/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is
+    about conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second
+    row wants it, so a third copy is never written. -/
 theorem permAct_one {dim : Nat} : PermAct (1 : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) id := by
   intro g; rw [Matrix.one_mul]; rfl
 
-/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
-    wants it, so a third copy is never written. -/
+/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is
+    about conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second
+    row wants it, so a third copy is never written. -/
 theorem permAct_comp {dim : Nat} {MA MB : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ}
     {πA πB : BasisFn → BasisFn} (hA : PermAct MA πA) (hB : PermAct MB πB) :
     PermAct (MB * MA) (fun g => πB (πA g)) := by
   intro g
   rw [Matrix.mul_assoc, hA, hB]
 
-/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
-    wants it, so a third copy is never written. -/
+/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is
+    about conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second
+    row wants it, so a third copy is never written. -/
 theorem permAct_ccx {dim : Nat} (a b t : Nat) (ha : a < dim) (hb : b < dim) (ht : t < dim)
     (hab : a ≠ b) (hat : a ≠ t) (hbt : b ≠ t) :
     PermAct (uc_eval (BaseUCom.CCX a b t : BaseUCom dim)) (ccxA a b t) := by
@@ -185,9 +186,9 @@ theorem permAct_ccx {dim : Nat} (a b t : Nat) (ha : a < dim) (hb : b < dim) (ht 
   rw [h]
   rfl
 
-/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
-    wants it, so a third copy is never written. -/
+/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is
+    about conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second
+    row wants it, so a third copy is never written. -/
 theorem permAct_foldl {dim : Nat} (mc : Nat → Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
     (act : Nat → BasisFn → BasisFn) :
     ∀ (l : List Nat), (∀ k, k ∈ l → PermAct (mc k) (act k)) →
@@ -427,7 +428,6 @@ theorem gr_grvMcz_unfold (F : Nat) (c : Ctx) (N A X : SExpr) :
   rw [gr_grvMcz_lookup]
   rfl
 
-set_option maxHeartbeats 1000000 in
 theorem gr_grvMcz_value (F : Nat) (c : Ctx) (n j : Nat)
     (hn : c.lookupVar "n" = ((n : Nat) : ℂ))
     (hx : c.lookupVar "x" = ((j : Nat) : ℂ)) :
@@ -553,7 +553,6 @@ theorem grvMcz_flips_the_marked_amplitude (F : Nat) (c : Ctx) (n : Nat)
 
 /-! ## §M11 One branch of the Σ -/
 
-set_option maxHeartbeats 4000000 in
 theorem mcz_branch (F : Nat) (dim m0 anc j : Nat) (cx : Ctx)
     (hcxn : cx.lookupVar "n" = ((m0+3 : Nat) : ℂ))
     (hcxa : cx.lookupVar "anc" = ((anc : Nat) : ℂ))
@@ -607,7 +606,6 @@ theorem mcz_branch (F : Nat) (dim m0 anc j : Nat) (cx : Ctx)
 
 /-! ## §M12 The row -/
 
-set_option maxHeartbeats 4000000 in
 theorem mcz_correct (F : Nat) (c : Ctx) (dim m0 anc : Nat)
     (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
     (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) :
@@ -628,8 +626,8 @@ theorem mcz_correct (F : Nat) (c : Ctx) (dim m0 anc : Nat)
   refine congrArg List.sum (List.map_congr_left ?_)
   intro j hj
   exact mcz_branch F dim m0 anc j _
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hac)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using hac)
     (by simp [Ctx.withVar, Ctx.lookupVar])
     hanc hdim (List.mem_range.mp hj)
 
@@ -725,7 +723,6 @@ theorem mcz_sign_iff2 (j : Nat) (hj : j < 2^2) :
     subst h
     exact ⟨lowBits_of_eq 2 0 (by omega), lowBits_of_eq 2 1 (by omega)⟩
 
-set_option maxHeartbeats 4000000 in
 theorem mcz_branch_n2 (F : Nat) (dim anc j : Nat) (cx : Ctx)
     (hcxn : cx.lookupVar "n" = ((2 : Nat) : ℂ))
     (hcxa : cx.lookupVar "anc" = ((anc : Nat) : ℂ))
@@ -781,7 +778,6 @@ theorem mcz_branch_n2 (F : Nat) (dim anc j : Nat) (cx : Ctx)
     push_cast
     ring
 
-set_option maxHeartbeats 4000000 in
 theorem mcz_correct_n2 (F : Nat) (c : Ctx) (dim anc : Nat)
     (hnc : c.lookupVar "n" = ((2 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
     (hanc : 2 ≤ anc) (hdim : anc + 2 ≤ dim) :
@@ -801,8 +797,8 @@ theorem mcz_correct_n2 (F : Nat) (c : Ctx) (dim anc : Nat)
   refine congrArg List.sum (List.map_congr_left ?_)
   intro j hj
   exact mcz_branch_n2 F dim anc j _
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hac)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using hac)
     (by simp [Ctx.withVar, Ctx.lookupVar])
     hanc hdim (List.mem_range.mp hj)
 

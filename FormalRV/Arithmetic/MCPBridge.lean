@@ -8,14 +8,14 @@ import FormalRV.Arithmetic.ModularAdder
 
 This module turns a `Gate` term's Boolean semantics into the `MultiplyCircuitProperty` shape that
 `f_modmult_circuit_MMI` requires.
-`toUCom_satisfies_MultiplyCircuitProperty_of_applyNat` concludes `MultiplyCircuitProperty a N n anc` for
-`Gate.toUCom (n+anc) g` from basis-state facts about an input encoding, and the `_ext` and
+`toUCom_satisfies_MultiplyCircuitProperty_of_applyNat` concludes `MultiplyCircuitProperty a N n anc`
+for `Gate.toUCom (n+anc) g` from basis-state facts about an input encoding, and the `_ext` and
 `_encodeDataZeroAnc` variants reduce the obligation to the Boolean equation
 `Gate.applyNat g (encode x) = encode ((a * x) % N)` for the canonical encoding `encodeDataZeroAnc`
 (data in the `n` most significant positions, ancilla zero). It also proves the well-typedness bridge
 `uc_well_typed_toUCom_of_Gate_WellTyped`, the layout conversion
-`reverse_register_swap_encodeDataZeroAnc_to_mult_state_init`, `BasicSetting` constructors at canonical
-Shor dimensions and the qubit count `modMultInPlaceShor_qubit_count`.
+`reverse_register_swap_encodeDataZeroAnc_to_mult_state_init`, `BasicSetting` constructors at
+canonical Shor dimensions and the qubit count `modMultInPlaceShor_qubit_count`.
 -/
 
 namespace FormalRV.Arithmetic

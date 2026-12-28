@@ -7,9 +7,9 @@ import FormalRV.Compile.Passes.Ccz.CczSound
 Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.12.  `Lays.toffoli` lays ppmc’s `CCX(a, b, t)` out as
 the program `toffV`. The pattern and the program have the same successful runs up to the pattern’s
 records and ports, which the rule hides: every pattern branch, its ports reset, is a fixed multiple
-of the program branch it is paired with (`toffPhi`, `toffPart`), the parts of every program branch sum
-to one (`toff_fibre`), and a simulation moves along such a pairing (`simR_transfer`). This module
-proves those facts and what the laid-out program writes and prepares (`toffV_written`,
+of the program branch it is paired with (`toffPhi`, `toffPart`), the parts of every program branch
+sum to one (`toff_fibre`), and a simulation moves along such a pairing (`simR_transfer`). This
+module proves those facts and what the laid-out program writes and prepares (`toffV_written`,
 `toffV_pmasks`, `toffVR_written`, `toffVR_pmasks`); `ToffoliSoundM.simK_toffoli` is the simulation.
 -/
 
@@ -161,7 +161,8 @@ theorem pmasksBy_leavesV (pcs : String → List IdxExpr → IdxExpr → List Idx
 /-- The program writes only the pattern’s records. -/
 theorem toffV_written (sums : String → Option GSum) {a b t : LFactor} {pre : Option Quart}
     {x₁ : Quart} {us : List TUnit} {ns : List Quart} {x₂ : Quart} {post : Option Quart} :
-    ∀ w ∈ written sums (toffV a b t pre x₁ us ns x₂ post), w ∈ toffRecords pre x₁ us ns x₂ post := by
+    ∀ w ∈ written sums (toffV a b t pre x₁ us ns x₂ post),
+    w ∈ toffRecords pre x₁ us ns x₂ post := by
   intro w hw
   simp only [written, toffV, writtenBy_leavesV, toffVLeaves, List.flatMap_append,
     List.mem_append, List.flatMap_cons, List.flatMap_nil, List.append_nil] at hw
@@ -352,7 +353,7 @@ theorem toffVR_written (sums : String → Option GSum) {rd : FormalRV.PPM.Prog.P
       w ∈ toffRecords pre x₁ us ns x₂ post := by
   intro w hw
   apply toffV_written sums w
-  simpa only [written, Readout.toffVR, toffV, writtenBy_leavesV_readout] using! hw
+  simpa only [written, Readout.toffVR, toffV, writtenBy_leavesV_readout] using hw
 
 /-- A single measured port of the program is one of the pattern’s ports. -/
 theorem toffVLeaves_measured_port {a b t : LFactor} {pre : Option Quart} {x₁ : Quart}
@@ -384,7 +385,8 @@ theorem toffVR_pmasks (sums : String → Option GSum) (env : Env)
     ∀ m ∈ pmasks sums (Readout.toffVR rd a b t pre x₁ us ns x₂ post), ∀ i, m.hides env i →
       ∃ e ∈ toffPorts pre x₁ us ns x₂ post, i = env.eval e := by
   intro m hm i hi
-  rcases pmasksBy_leavesV_readout (pcallSlots sums) rd [] _ m hm with h | ⟨l, hl, e, kind, d, rfl, rfl⟩
+  rcases pmasksBy_leavesV_readout (pcallSlots sums) rd
+    [] _ m hm with h | ⟨l, hl, e, kind, d, rfl, rfl⟩
   · exact toffV_pmasks sums env hpfree m h i hi
   · have he := toffVLeaves_measured_port hl
     have hfe : srcFree e = true := List.all_eq_true.mp hpfree e he

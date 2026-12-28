@@ -4,35 +4,36 @@ import FormalRV.Examples.Grover.Readout
 /-!
 # Textbook Shor: the `shor` program row of `Shor.prog`, reduced to one goal
 
-This module binds the `shor` program block of `Shor.prog` and reduces its row to one remaining hypothesis.
-`prog_def shProgC` binds the block (a `program` block, which `GadgetEnv.find shGadgets "shor"` does not
-return), and `shProgC_eq` pins the parse to a written term by `rfl`. `sh_obligation` states the row's
-obligation in the shape the proof consumes, and `shor_row_given_all_bands` concludes
-`specTriple shShorReq …` assuming `hzero` on all three bands of the `ensures`. `kf_of_straightLine` is a
-reusable rule: it promotes any `straightLine` + `toGate?` + `Gate.WellTyped W` triple to `KF` at every wire
-`≥ off + W`. `shorLoopClean` discharges goal 1 (`ShorLoopClean`) at `G = F + 20`, and `shor_row_one_goal`
-gives the row from exactly one remaining hypothesis, `ShorWorkClean` (band 2, `[m+bits, m+4*bits+3)`).
-`RowClose` builds on it.
+This module binds the `shor` program block of `Shor.prog` and reduces its row to one remaining
+hypothesis. `prog_def shProgC` binds the block (a `program` block, which
+`GadgetEnv.find shGadgets "shor"` does not return), and `shProgC_eq` pins the parse to a written
+term by `rfl`. `sh_obligation` states the row's obligation in the shape the proof consumes, and
+`shor_row_given_all_bands` concludes `specTriple shShorReq …` assuming `hzero` on all three bands of
+the `ensures`. `kf_of_straightLine` is a reusable rule: it promotes any `straightLine` + `toGate?` +
+`Gate.WellTyped W` triple to `KF` at every wire `≥ off + W`. `shorLoopClean` discharges goal 1
+(`ShorLoopClean`) at `G = F + 20`, and `shor_row_one_goal` gives the row from exactly one remaining
+hypothesis, `ShorWorkClean` (band 2, `[m+bits, m+4*bits+3)`). `RowClose` builds on it.
 
 ## Naming
 
 This module does not close the `shor` row, and no theorem here carries the `shor_correct` stem: the
 survey script keys a row on the stem `<block>_correct` and checks only that the statement applies
-`specTriple` to the block's `Req`, never its hypotheses, so that name would report `shor` as proved while
-band 2 is assumed.
+`specTriple` to the block's `Req`, never its hypotheses, so that name would report `shor` as proved
+while band 2 is assumed.
 
 ## Goal 2 (`ShorWorkClean`)
 
-`cAddModN`'s flag ends holding `cmpGE(u,N) ⊕ d·cmpGE(u,cst) ⊕ d`, which cancels only when the accumulator is
-`< N`, so a per-wire `∀ρ` claim is false there. Closing it needs the modular-exponentiation `< N` invariant
-carried across the whole `nparH` superposition; `modMulMCP_channel` is `pureOf → pureOf` only. §13 records
-why no per-wire rule can do it, what exists, and the four gaps (G2-1) to (G2-4) in dependency order.
+`cAddModN`'s flag ends holding `cmpGE(u,N) ⊕ d·cmpGE(u,cst) ⊕ d`, which cancels only when the
+accumulator is `< N`, so a per-wire `∀ρ` claim is false there. Closing it needs the
+modular-exponentiation `< N` invariant carried across the whole `nparH` superposition;
+`modMulMCP_channel` is `pureOf → pureOf` only. §13 records why no per-wire rule can do it, what
+exists, and the four gaps (G2-1) to (G2-4) in dependency order.
 
 ## The `requires`
 
 The block's `requires` makes `BasicSetting` the antecedent of an implication under `∀ r < N`;
-`sh_pre_is_satisfiable` and `sh_antecedent_is_met_at_r_eq_2` are the anti-vacuity witnesses, and §12i
-checks the new column at the smallest legal setting.
+`sh_pre_is_satisfiable` and `sh_antecedent_is_met_at_r_eq_2` are the anti-vacuity witnesses, and
+§12i checks the new column at the smallest legal setting.
 -/
 
 open FormalRV.QParamSpec.BasisZeroAt
@@ -56,9 +57,9 @@ open Matrix
 
 /-! # §1 The parse — the program half of `Shor.prog`, bound
 
-`FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` has `prog_env shGadgets` but no `prog_def`,
-and `GadgetEnv.find shGadgets "shor" = none` — `shor` is a `program` block, not a gadget.  This is
-the missing line. -/
+`FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` has `prog_env shGadgets` but no
+`prog_def`, and `GadgetEnv.find shGadgets "shor" = none` — `shor` is a `program` block, not a
+gadget.  This is the missing line. -/
 
 prog_def shProgC from "FormalRV/Examples/Shor/Shor.prog"
 
@@ -143,7 +144,8 @@ theorem sh_obligation (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom
 /-! # §4 The three bands, as one-sided support -/
 
 /-- folding `setAt _ false` over wires that are already `false` changes nothing.
-    the companion of `FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_forall`, which needs the whole assignment false. -/
+    the companion of `FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_forall`, which needs the
+    whole assignment false. -/
 theorem foldl_setAt_false_off : ∀ (ws : List Nat) (f : BasisFn), (∀ w ∈ ws, f w = false) →
     ws.foldl (fun g w => setAt g w false) f = f
   | [],     _, _  => rfl
@@ -251,7 +253,8 @@ theorem shor_row_given_all_bands (de : DefEnv) (F : Nat) (c : Ctx) (dim m bits r
     (hzero : ∀ q : Nat,
       (q < m ∨ (m + bits ≤ q ∧ q < m + 4 * bits + 3)
         ∨ (m + 4 * bits + 3 ≤ q ∧ q < rec + m)) →
-      ZeroAt dim q (c_eval C (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim (FormalRV.QParam.Ex1.bandAssign m bits R)))) :
+      ZeroAt dim q (c_eval C (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim
+      (FormalRV.QParam.Ex1.bandAssign m bits R)))) :
     specTriple shShorReq de F c dim C := by
   rw [sh_obligation]
   intro j _hj
@@ -333,7 +336,7 @@ theorem kz_nparH_call {dim q : Nat} (env envL : VarEnv) (fu : Nat) (nE bE : GExp
       (Circ.H ((GExpr.lit (bE.eval env [])).add (.var "i")))))
   rw [FormalRV.QParam.elab_forRange]
   refine kz_unrollAsc _ (fun i hi => ?_)
-  have hi' : i < nE.eval env [] := by simpa [nexpr_eval] using! hi
+  have hi' : i < nE.eval env [] := by simpa [nexpr_eval] using hi
   rw [FormalRV.QParam.elab_H]
   refine kz_H [] envL 0 _ ?_
   have hh := h i hi'
@@ -355,8 +358,8 @@ theorem kz_swapW_call {dim q : Nat} (env envL : VarEnv) (fu : Nat) (aE bE : GExp
       ⨾ Circ.CX (.lit (aE.eval env [])) (.lit (bE.eval env []))))
   rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CX,
       FormalRV.QParam.elab_CX, FormalRV.QParam.elab_CX]
-  have ha' : q ≠ 0 + (GExpr.lit (aE.eval env [])).eval env [] := by simpa [nexpr_eval] using! ha
-  have hb' : q ≠ 0 + (GExpr.lit (bE.eval env [])).eval env [] := by simpa [nexpr_eval] using! hb
+  have ha' : q ≠ 0 + (GExpr.lit (aE.eval env [])).eval env [] := by simpa [nexpr_eval] using ha
+  have hb' : q ≠ 0 + (GExpr.lit (bE.eval env [])).eval env [] := by simpa [nexpr_eval] using hb
   exact kz_seq (kz_CX [] envL 0 _ _ ha' hb')
     (kz_seq (kz_CX [] envL 0 _ _ hb' ha') (kz_CX [] envL 0 _ _ ha' hb'))
 
@@ -387,38 +390,38 @@ theorem kz_qftInv_call {dim q : Nat} (env envL : VarEnv) (fu : Nat) (nE bE : GEx
   refine kz_seq ?_ ?_
   · rw [FormalRV.QParam.elab_forRange]
     refine kz_unrollAsc _ (fun i hi => ?_)
-    have hi' : i < nE.eval env [] := by simpa [nexpr_eval] using! hi
+    have hi' : i < nE.eval env [] := by simpa [nexpr_eval] using hi
     rw [FormalRV.QParam.elab_seq]
     refine kz_seq ?_ ?_
     · rw [FormalRV.QParam.elab_forRange]
       refine kz_unrollAsc _ (fun s hs => ?_)
-      have hs' : s < i := by simpa [nexpr_eval] using! hs
+      have hs' : s < i := by simpa [nexpr_eval] using hs
       rw [FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_Rz]
       refine kz_ctrl_Rz [] envL 0 _ _ _ ?_ ?_
       · have hh := h s (by omega)
         show q ≠ 0 + (GExpr.add (.lit (bE.eval env [])) (.var "s")).eval
           (("s", _) :: ("i", _) :: env) []
-        simpa [nexpr_eval] using! (by omega : q ≠ bE.eval env [] + (0 + s))
+        simpa [nexpr_eval] using (by omega : q ≠ bE.eval env [] + (0 + s))
       · have hh := h i hi'
         show q ≠ 0 + (GExpr.add (.lit (bE.eval env [])) (.var "i")).eval
           (("s", _) :: ("i", _) :: env) []
-        simpa [nexpr_eval] using! (by omega : q ≠ bE.eval env [] + (0 + i))
+        simpa [nexpr_eval] using (by omega : q ≠ bE.eval env [] + (0 + i))
     · rw [FormalRV.QParam.elab_H]
       refine kz_H [] envL 0 _ ?_
       have hh := h i hi'
       show q ≠ 0 + (GExpr.add (.lit (bE.eval env [])) (.var "i")).eval (("i", _) :: env) []
-      simpa [nexpr_eval] using! (by omega : q ≠ bE.eval env [] + (0 + i))
+      simpa [nexpr_eval] using (by omega : q ≠ bE.eval env [] + (0 + i))
   · rw [FormalRV.QParam.elab_forRange]
     refine kz_unrollAsc _ (fun i hi => ?_)
-    have hi' : i < nE.eval env [] / 2 := by simpa [nexpr_eval] using! hi
+    have hi' : i < nE.eval env [] / 2 := by simpa [nexpr_eval] using hi
     refine kz_swapW_call _ envL fu _ _ ?_ ?_
     · have hh := h (0 + i) (by omega)
-      simpa [nexpr_eval] using! hh
+      simpa [nexpr_eval] using hh
     · have hh := h (nE.eval env [] - 1 - (0 + i)) (by omega)
       have heq : bE.eval env [] + (nE.eval env [] - 1 - (0 + i))
           = bE.eval env [] + nE.eval env [] - 1 - (0 + i) := by omega
       rw [heq] at hh
-      simpa [nexpr_eval] using! hh
+      simpa [nexpr_eval] using hh
 
 /-- the readout preserves every wire off its data band and off its record band. -/
 theorem kz_measurePhase_call {dim q : Nat} (env envL : VarEnv) (fu : Nat)
@@ -438,20 +441,20 @@ theorem kz_measurePhase_call {dim q : Nat} (env envL : VarEnv) (fu : Nat)
         ((GExpr.lit (cbE.eval env [])).add (.var "i")))))
   rw [FormalRV.QParam.elab_forRange]
   refine kz_unrollAsc _ (fun i hi => ?_)
-  have hi' : i < nE.eval env [] := by simpa [nexpr_eval] using! hi
+  have hi' : i < nE.eval env [] := by simpa [nexpr_eval] using hi
   have hb := h i hi'
   have hcc := hc i hi'
   rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
     FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
   refine kz_seq (kz_measure [] envL 0 _ _ ?_ ?_) (kz_cif ?_ (kz_X [] envL 0 _ ?_))
   · show q ≠ 0 + (GExpr.add (.lit (bE.eval env [])) (.var "i")).eval (("i", _) :: env) []
-    simpa [nexpr_eval] using! (by omega : q ≠ bE.eval env [] + (0 + i))
+    simpa [nexpr_eval] using (by omega : q ≠ bE.eval env [] + (0 + i))
   · show q ≠ (GExpr.add (.lit (cbE.eval env [])) (.var "i")).eval (("i", _) :: env) []
-    simpa [nexpr_eval] using! (by omega : q ≠ cbE.eval env [] + (0 + i))
+    simpa [nexpr_eval] using (by omega : q ≠ cbE.eval env [] + (0 + i))
   · show q ≠ (GExpr.add (.lit (cbE.eval env [])) (.var "i")).eval (("i", _) :: env) []
-    simpa [nexpr_eval] using! (by omega : q ≠ cbE.eval env [] + (0 + i))
+    simpa [nexpr_eval] using (by omega : q ≠ cbE.eval env [] + (0 + i))
   · show q ≠ 0 + (GExpr.add (.lit (bE.eval env [])) (.var "i")).eval (("i", _) :: env) []
-    simpa [nexpr_eval] using! (by omega : q ≠ bE.eval env [] + (0 + i))
+    simpa [nexpr_eval] using (by omega : q ≠ bE.eval env [] + (0 + i))
 
 /-- …and the readout releases wire `base + i` from the clean slot `cb + i`. -/
 theorem ez_measurePhase_call {dim : Nat} (env envL : VarEnv) (fu : Nat)
@@ -478,8 +481,8 @@ theorem ez_measurePhase_call {dim : Nat} (env envL : VarEnv) (fu : Nat)
     (bE.eval env []) (cbE.eval env [])
     (fun x => by simp [nexpr_eval])
     (fun x => by simp [nexpr_eval])
-    (fun a b ha hb => hband a b (by simpa [nexpr_eval] using! ha) (by simpa [nexpr_eval] using! hb))
-    i (by simpa [nexpr_eval] using! hi)
+    (fun a b ha hb => hband a b (by simpa [nexpr_eval] using ha) (by simpa [nexpr_eval] using hb))
+    i (by simpa [nexpr_eval] using hi)
 
 /-! # §8 Bands 1 and 3 of the `ensures`, proved (modulo the loop)
 
@@ -504,8 +507,8 @@ theorem kz_shProgC {dim q : Nat} (m bits N aa ainv rec G : Nat)
   show KZ dim q [] _ 0 (elabAt shGadgets [] (G + 11 + 1) _ _)
   rw [FormalRV.QParam.elab_seq]
   refine kz_seq (kz_nparH_call _ _ (G + 8) _ _ (fun w hw => ?_)) ?_
-  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using! hw
-    simpa [nexpr_eval] using! (by omega : q ≠ 0 + w)
+  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using hw
+    simpa [nexpr_eval] using (by omega : q ≠ 0 + w)
   show KZ dim q [] _ 0 (elabAt shGadgets [] (G + 10 + 1) _ _)
   rw [FormalRV.QParam.elab_seq]
   refine kz_seq hloop ?_
@@ -513,13 +516,13 @@ theorem kz_shProgC {dim q : Nat} (m bits N aa ainv rec G : Nat)
   rw [FormalRV.QParam.elab_seq]
   refine kz_seq (kz_qftInv_call _ _ (G + 1) _ _ (fun w hw => ?_))
     (kz_measurePhase_call _ _ (G + 2) _ _ _ _ (fun w hw => ?_) (fun w hw => ?_))
-  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using! hw
-    simpa [nexpr_eval] using! (by omega : q ≠ 0 + w)
-  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using! hw
-    simpa [nexpr_eval] using! (by omega : q ≠ 0 + w)
-  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using! hw
+  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using hw
+    simpa [nexpr_eval] using (by omega : q ≠ 0 + w)
+  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using hw
+    simpa [nexpr_eval] using (by omega : q ≠ 0 + w)
+  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using hw
     have hne := hqrec w hwm
-    simpa [nexpr_eval, shorEnv] using! hne
+    simpa [nexpr_eval, shorEnv] using hne
 
 /-- Band 1 `q[0, m)` — released by the readout: wire `i` from the record slot `rec + m + i`. -/
 theorem cz_shProgC {dim : Nat} (m bits N aa ainv rec G i : Nat) (hi : i < m)
@@ -531,22 +534,22 @@ theorem cz_shProgC {dim : Nat} (m bits N aa ainv rec G i : Nat) (hi : i < m)
   show CZc dim _ _ [] _ (elabAt shGadgets [] (G + 11 + 1) _ _)
   rw [FormalRV.QParam.elab_seq]
   refine cz_seq_right (kz_nparH_call _ _ (G + 8) _ _ (fun w hw => ?_)) ?_
-  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using! hw
-    simpa [nexpr_eval] using! (by omega : rec + m + i ≠ 0 + w)
+  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using hw
+    simpa [nexpr_eval] using (by omega : rec + m + i ≠ 0 + w)
   show CZc dim _ _ [] _ (elabAt shGadgets [] (G + 10 + 1) _ _)
   rw [FormalRV.QParam.elab_seq]
   refine cz_seq_right hloop ?_
   show CZc dim _ _ [] _ (elabAt shGadgets [] (G + 9 + 1) _ _)
   rw [FormalRV.QParam.elab_seq]
   refine cz_seq_right (kz_qftInv_call _ _ (G + 1) _ _ (fun w hw => ?_)) ?_
-  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using! hw
-    simpa [nexpr_eval] using! (by omega : rec + m + i ≠ 0 + w)
+  · have hwm : w < m := by simpa [nexpr_eval, shorEnv] using hw
+    simpa [nexpr_eval] using (by omega : rec + m + i ≠ 0 + w)
   have hEZ := ez_measurePhase_call (dim := dim) (shorEnv m bits N aa ainv rec)
     (shorEnv m bits N aa ainv rec) (G + 3)
     (GExpr.var "m") (GExpr.lit 0) (GExpr.var "rec")
     ((GExpr.var "rec").add (GExpr.var "m"))
     (fun a b ha hb => by
-      have ha' : a < m := by simpa [nexpr_eval, shorEnv] using! ha
+      have ha' : a < m := by simpa [nexpr_eval, shorEnv] using ha
       have e0 : (GExpr.lit 0).eval (shorEnv m bits N aa ainv rec) [] = 0 := rfl
       have e1 : ((GExpr.var "rec").add (GExpr.var "m")).eval (shorEnv m bits N aa ainv rec) []
           = rec + m := rfl
@@ -554,9 +557,9 @@ theorem cz_shProgC {dim : Nat} (m bits N aa ainv rec G i : Nat) (hi : i < m)
         ≠ ((GExpr.var "rec").add (GExpr.var "m")).eval (shorEnv m bits N aa ainv rec) [] + b
       rw [e0, e1]
       omega)
-    i (by simpa [nexpr_eval, shorEnv] using! hi)
+    i (by simpa [nexpr_eval, shorEnv] using hi)
   show EZ dim (0 + (0 + i)) ((rec + m) + i) [] _ 0 _
-  simpa [nexpr_eval, shorEnv] using! hEZ
+  simpa [nexpr_eval, shorEnv] using hEZ
 
 /-! # §9 The row, reduced to exactly two goals -/
 
@@ -576,7 +579,8 @@ def ShorLoopClean (dim m bits N aa ainv rec G : Nat) : Prop :=
     superposition — the genuinely open half of the row. -/
 def ShorWorkClean (dim m bits R : Nat) (C : BaseCom dim) : Prop :=
   ∀ q : Nat, m + bits ≤ q → q < m + 4 * bits + 3 →
-    ZeroAt dim q (c_eval C (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim (FormalRV.QParam.Ex1.bandAssign m bits R)))
+    ZeroAt dim q (c_eval C (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim
+    (FormalRV.QParam.Ex1.bandAssign m bits R)))
 
 theorem shor_row_reduced (de : DefEnv) (F : Nat) (c : Ctx)
     (dim m bits N aa ainv rec R G : Nat) (C : BaseCom dim)
@@ -600,15 +604,18 @@ theorem shor_row_reduced (de : DefEnv) (F : Nat) (c : Ctx)
   refine shor_row_given_all_bands de F c dim m bits rec R C hm hmb hd hw hrm hR (fun q hq => ?_)
   rcases hq with h1 | h2 | h3
   · have hsl : ZeroAt dim (rec + m + q)
-        (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim (FormalRV.QParam.Ex1.bandAssign m bits R)) := by
+        (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim
+        (FormalRV.QParam.Ex1.bandAssign m bits R)) := by
       refine zeroAt_pureOf dim (rec + m + q) _ (by omega) ?_
       simp only [FormalRV.QParam.Ex1.bandAssign]
       rw [ite_eq_right (by omega)]
     have hres := cz_shProgC (dim := dim) m bits N aa ainv rec G q h1
       (hloop (rec + m + q) (by omega)) C hC _ hsl
-    simpa using! hres
+    simpa using hres
   · exact hband2 q h2.1 h2.2
-  · have hin : ZeroAt dim q (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim (FormalRV.QParam.Ex1.bandAssign m bits R)) := by
+  · have hin : ZeroAt dim q
+      (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim
+      (FormalRV.QParam.Ex1.bandAssign m bits R)) := by
       refine zeroAt_pureOf dim q _ (by omega) ?_
       simp only [FormalRV.QParam.Ex1.bandAssign]
       rw [ite_eq_right (by omega)]
@@ -706,7 +713,7 @@ theorem sh_antecedent_is_met_at_r_eq_2 :
     0 < 2 ∧ (2:Nat) ^ 2 % 3 = 1 ∧ ∀ s < 2, 0 < s → (2:Nat) ^ s % 3 ≠ 1 := by
   refine ⟨by omega, by norm_num, ?_⟩
   intro s hs hs0
-  interval_cases s <;> norm_num
+  interval_cases s; norm_num
 
 /-! # §12 Goal 1, discharged — the `ShorLoopClean` freshness calculus
 
@@ -721,7 +728,8 @@ is not an obstacle, it is a number in a side condition.  What was actually missi
 over `CircBaseComGateFragment.straightLine` promotes the already-proved `Gate`-level facts
 
   * `encodeAdapter_straightLine` + `encodeAdapter_toGate` + `encode_to_mult_adapter_wellTyped_tight`
-  * `modMulInPlace_straightLine` + `modMulInPlace_toGate` + `modmult_inplace_candidate_wellTyped_tight`
+  * `modMulInPlace_straightLine` + `modMulInPlace_toGate` +
+    `modmult_inplace_candidate_wellTyped_tight`
 
 to `KF`.  The reading is the physical one: *a straight-line block is fresh at every wire at or above
 `off + W`, for any width `W` its `Gate` is well-typed in.*  `Gate.WellTyped W g` already says "every
@@ -955,11 +963,11 @@ theorem kf_of_straightLine {dim q W : Nat} (aenv : ArrEnv) :
 
 /-! ## §12d  The general `.ctrl` arm, packaged
 
-`FormalRV.Examples.Grover.Ancilla.kf_ctrl_general` is stated pointwise (body command in, compiled command out), because
-`Circ.toBaseCom` special-cases `.ctrl _ (.Rz _ _)` before its general arm, so a `KF`-to-`KF` form
-cannot be written for an arbitrary body without splitting on that match.  At an `.embed` body — the
-only shape the `shor` loop uses — the constructor heads differ, the general arm applies
-definitionally, and the packaged rule is six lines.
+`FormalRV.Examples.Grover.Ancilla.kf_ctrl_general` is stated pointwise (body command in, compiled
+command out), because `Circ.toBaseCom` special-cases `.ctrl _ (.Rz _ _)` before its general arm, so
+a `KF`-to-`KF` form cannot be written for an arbitrary body without splitting on that match.  At an
+`.embed` body — the only shape the `shor` loop uses — the constructor heads differ, the general arm
+applies definitionally, and the packaged rule is six lines.
 
 This is where `@ shift(m)` is consumed: `kf_embed` turns the placement into `off + m`, the only
 place `m` enters the body's side condition. -/
@@ -1054,7 +1062,8 @@ theorem kf_modMulMCP_gen {dim q : Nat} (env envL : VarEnv) (F : Nat) (e1 e2 e3 e
 
 The fuel is `F + 20` and that is forced, not chosen: `elabAt` spends one unit at the `forRange`, one
 at the `ctrl` and one at the `embed`, so the `modMulMCP` call sits at `(F+20+10) - 3 = F+27`, which
-is the fuel every `Gate`-arrow lemma in `FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` is stated at.
+is the fuel every `Gate`-arrow lemma in `FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` is
+stated at.
 
 The two side conditions are the whole content, and both are about `m` alone:
   * the control is wire `j < m`, and `q ≥ m + 4·bits + 3 > m > j`;
@@ -1069,7 +1078,7 @@ theorem shorLoopClean (dim m bits N aa ainv rec F : Nat) (hb1 : 1 ≤ bits) :
     (Circ.forRange "j" (GExpr.lit 0) (GExpr.var "m") _))
   rw [FormalRV.QParam.elab_forRange]
   refine kz_unrollAsc _ (fun i hi => ?_)
-  have hi' : i < m := by simpa [nexpr_eval, shorEnv] using! hi
+  have hi' : i < m := by simpa [nexpr_eval, shorEnv] using hi
   refine kz_of_kf ?_
   show KF dim q [] _ 0 (elabAt shGadgets [] (F + 28 + 1) _ _)
   rw [FormalRV.QParam.elab_ctrl]
@@ -1200,14 +1209,14 @@ plumbing, not mathematics.
 **(G2-3) `pureOf`-strength does not reach the `nparH` superposition.**  After `nparH(m,0)` the state
 is not a `pureOf`; every `_channel` lemma above is basis-state strength.  The vehicle exists —
 `comUnitary` + `c_eval_of_comUnitary` + `zeroAt_conj` (`GroverAncilla` §1) — but the ready-made rule
-`zeroAt_of_basisAct_id` (`FormalRV.Examples.Grover.Ancilla.lean:130`) requires `BasisAct dim (uc_eval u) φ id`, i.e. the
-unitary must fix every basis label.  The modmult permutes labels, so a new lemma is needed:
-`ZeroAt` is preserved by a basis permutation `π` provided `π f q = false` for every `f` in the
-support of `ρ`.  And "every `f` in the support" is not implied by `ZeroAt q ρ` — which is the
-formal content of §13a.  ⇒ the invariant must be a projector strictly stronger than `ZeroAt`:
-"work band `|0⟩` **and** data band `< N`".  The band-projector calculus for the first conjunct exists
-(`padBand_support`, used by §4's `band_support_of_zeroAt`); the `< N` conjunct is a projector onto a
-subset of a band's basis states and has no existing constructor.
+`zeroAt_of_basisAct_id` (`FormalRV.Examples.Grover.Ancilla.lean:130`) requires
+`BasisAct dim (uc_eval u) φ id`, i.e. the unitary must fix every basis label.  The modmult permutes
+labels, so a new lemma is needed: `ZeroAt` is preserved by a basis permutation `π` provided
+`π f q = false` for every `f` in the support of `ρ`.  And "every `f` in the support" is not implied
+by `ZeroAt q ρ` — which is the formal content of §13a.  ⇒ the invariant must be a projector strictly
+stronger than `ZeroAt`: "work band `|0⟩` **and** data band `< N`".  The band-projector calculus for
+the first conjunct exists (`padBand_support`, used by §4's `band_support_of_zeroAt`); the `< N`
+conjunct is a projector onto a subset of a band's basis states and has no existing constructor.
 
 **(G2-4) the loop induction, once (G2-1)–(G2-3) exist.**  Induction on the `unrollAsc` bound with
 `unrollAsc_succ` (tail peel).  Invariant, per branch `j` of the control register: *the data band
@@ -1216,9 +1225,9 @@ gives `x = 1`, and `1 < N` follows from the block's own `requires` (`0 < a`, `a 
 `a % N ≠ 1` ⇒ `2 ≤ a < N`).  Step: cell `k` is either
 the identity (control bit 0) or `x ↦ (a^(2^(m-1-k))·x) % N` (control bit 1) by
 `modmult_MCP_gate_apply_encode`, and `Nat.mod_lt` re-establishes `< N` in both cases.
-`ez_unrollAsc_release` (`FormalRV.Examples.Grover.Ancilla.lean:258`) is not the rule for this: it is the
-one-establishes/others-preserve shape, and here every cell must maintain the same invariant.  The
-right rule is a plain `unrollAsc` induction carrying a state predicate — which the tree does not
+`ez_unrollAsc_release` (`FormalRV.Examples.Grover.Ancilla.lean:258`) is not the rule for this: it is
+the one-establishes/others-preserve shape, and here every cell must maintain the same invariant.
+The right rule is a plain `unrollAsc` induction carrying a state predicate — which the tree does not
 have as a meta-rule yet, and which would be reusable (`Grover`'s iterate row wants it too).
 
 ## §13d  one-line verdict

@@ -16,8 +16,6 @@ rail (the semiclassical QFT's phase gradient) needs: the adder acts as the unita
 `|a⟩|b⟩ ↦ |a⟩|(a+b) % 2^n⟩` on every branch, tensored with the uniform record mixture. -/
 
 set_option autoImplicit false
-set_option maxRecDepth 8000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareAddNoCarryCoherent
 
@@ -59,7 +57,7 @@ theorem ccx_pair (dim a b c : Nat) (ha : a < dim) (hb : b < dim) (hc : c < dim)
 theorem XCov_of_avoids {dim w : Nat} {C : BaseCom dim} (h : ComAvoids w C) : XCov dim w C := by
   intro ρ
   have := c_eval_pad_conj_of_avoids h σx ρ
-  simpa only [xConj, pad_u_conjTranspose, σx_conjTranspose] using! this
+  simpa only [xConj, pad_u_conjTranspose, σx_conjTranspose] using this
 
 /-! ## §2 The forward sweep and the cascade -/
 
@@ -310,7 +308,7 @@ theorem addNoCarry_superposition {ι : Type} (dim off J CB : Nat) (hcb : off + 3
   let M : DensityMat dim →ₗ[ℂ] DensityMat dim :=
     { toFun := mix dim (recs CB (J + 1))
       map_add' := mix_add dim _
-      map_smul' := fun c ρ ↦ by simpa only [RingHom.id_apply] using! mix_smul dim _ c ρ }
+      map_smul' := fun c ρ ↦ by simpa only [RingHom.id_apply] using mix_smul dim _ c ρ }
   change c_eval _ (superOf dim S α F) =
     (1 / 2 : ℂ) ^ (J + 1) • M (superOf dim S α (fun x ↦ addAct off J (F x)))
   simp only [superOf, c_eval_finset_sum, c_eval_smul, map_sum, map_smul, Finset.smul_sum]

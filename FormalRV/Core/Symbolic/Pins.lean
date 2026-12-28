@@ -6,12 +6,13 @@ import FormalRV.Verifier.ProofGate
 
 This module runs the proof gate (`#verify_clean`) on the normal-form soundness theorems `norm_eval`,
 `eq_of_norm_eq`, `canon_eval` and `le_of_norm_le`, and pins what `norm` does on the shapes of
-`docs/design/SYMBOLIC_ARITHMETIC_PLAN.md`, so that a rule change shows up as a failing pin. The pins check
-that the Grover guard indicator `1 - (1 - (rec + n + 1))` folds to the literal `1`, that like terms collect
-in any spelling, that `2^(w+1)` is `2·2^w` (decision D1), that literal arithmetic folds, that what must not
-fold does not (`a - b + b` is not `a` in ℕ, a symbolic `ifLt` stays), that the conservative order `Poly.le?`
-decides the expected comparisons, and that `norm` is idempotent after `Poly.toExpr`. The pins run in the
-interpreter with `#guard`; the indicator and like-term folds are also checked in the kernel with `decide`.
+`docs/design/SYMBOLIC_ARITHMETIC_PLAN.md`, so that a rule change shows up as a failing pin. The pins
+check that the Grover guard indicator `1 - (1 - (rec + n + 1))` folds to the literal `1`, that like
+terms collect in any spelling, that `2^(w+1)` is `2·2^w` (decision D1), that literal arithmetic
+folds, that what must not fold does not (`a - b + b` is not `a` in ℕ, a symbolic `ifLt` stays), that
+the conservative order `Poly.le?` decides the expected comparisons, and that `norm` is idempotent
+after `Poly.toExpr`. The pins run in the interpreter with `#guard`; the indicator and like-term
+folds are also checked in the kernel with `decide`.
 -/
 
 namespace FormalRV.Symbolic

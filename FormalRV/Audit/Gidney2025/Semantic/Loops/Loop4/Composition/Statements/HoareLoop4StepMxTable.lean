@@ -6,15 +6,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 /-!
 # Fourth-loop step: first lookup, subtraction and first readout
 
-This module carries the fourth-loop step's first lookup, subtraction and first readout through their parsed
-rows, on the mixed output of the lookup (the readout records are classical). `mxSubInput` is the input support
-required by the subtraction and readout assertions, and `mx_readout_after_lookup` composes the three calls
-using their parsed assertions and retained postconditions.
+This module carries the fourth-loop step's first lookup, subtraction and first readout through their
+parsed rows, on the mixed output of the lookup (the readout records are classical). `mxSubInput` is
+the input support required by the subtraction and readout assertions, and `mx_readout_after_lookup`
+composes the three calls using their parsed assertions and retained postconditions.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -117,7 +115,7 @@ theorem mx_subtracted_inputs (v : String → Nat) (h : Layout v) (rec : Nat)
       ((Nat.le_add_right _ _).trans (h.pp_top.trans (h.top_cb.trans hr))))
   have clean (x : ι) (hx : x ∈ S) (k : Nat) (hk : k ≤ (v "f" - 1) + 1) :
       lab x (v "accBase" + 3 * k + 2) = false := by
-    simpa only [Nat.add_assoc] using! hc x hx k (by omega)
+    simpa only [Nat.add_assoc] using hc x hx k (by omega)
   constructor
   · intro x hx k hk
     rw [final_rest _ _ _ (clean x hx) (rec + k) (fun j hj ↦ by omega)]
@@ -212,7 +210,7 @@ theorem mx_input_of_marginal (v : String → Nat) (h : Layout v) (table : Nat �
         rw [hxword] at hw
         exact hw
       · simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
-          using! hx'.1 k hk
+          using hx'.1 k hk
       · exact hx'.2.1 k hk
       · exact hx'.2.2.1 k hk) i j hij
   have conv (z : Fin (2 ^ v "dim"))
@@ -222,8 +220,10 @@ theorem mx_input_of_marginal (v : String → Nat) (h : Layout v) (table : Nat �
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro k hk
       have hf := hz _ (List.mem_append_left _ (List.mem_append_left _
-        (List.mem_append_right _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
-      simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using! hf
+        (List.mem_append_right _
+        ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr
+        ⟨k, hk, rfl⟩))))
+      simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hf
     · intro k hk
       exact hz _ (List.mem_append_left _ (List.mem_append_right _
         ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)))
@@ -231,7 +231,8 @@ theorem mx_input_of_marginal (v : String → Nat) (h : Layout v) (table : Nat �
       exact hz _ (List.mem_append_right _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩))
     · intro k hk
       exact hz _ (List.mem_append_left _ (List.mem_append_left _
-        (List.mem_append_left _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
+        (List.mem_append_left _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _
+        _ _).mpr ⟨k, hk, rfl⟩))))
   exact ⟨conv i hcorr.1, conv j hcorr.2⟩
 
 #verify_clean mx_input_of_marginal
@@ -359,10 +360,12 @@ theorem mx_subtraction_graph_entries (F : Nat) (c : Ctx) (v : String → Nat) (h
     ∀ i j : Fin (2 ^ v "dim"), rho i j ≠ 0 →
       (∀ k < v "f" + 1, labelOf (v "dim") i (recordBase v + v "f" + k) = false) ∧
       (∀ k < v "f" + 1, labelOf (v "dim") i (v "accBase" + 3 * k) =
-        (table (Loop4FirstReadoutGraph.address v (ReadoutGraphCaller.canonical rv (labelOf (v "dim") i)))).testBit k) ∧
+        (table (Loop4FirstReadoutGraph.address v
+        (ReadoutGraphCaller.canonical rv (labelOf (v "dim") i)))).testBit k) ∧
       (∀ k < v "f" + 1, labelOf (v "dim") j (recordBase v + v "f" + k) = false) ∧
       (∀ k < v "f" + 1, labelOf (v "dim") j (v "accBase" + 3 * k) =
-        (table (Loop4FirstReadoutGraph.address v (ReadoutGraphCaller.canonical rv (labelOf (v "dim") j)))).testBit k) :=
+        (table (Loop4FirstReadoutGraph.address v
+        (ReadoutGraphCaller.canonical rv (labelOf (v "dim") j)))).testBit k) :=
     by
   dsimp only
   let readBase := recordBase v + v "f"
@@ -395,9 +398,9 @@ theorem mx_subtraction_graph_entries (F : Nat) (c : Ctx) (v : String → Nat) (h
   have hins (z : Fin (2 ^ v "dim")) (hz : mxSubInput v table (labelOf (v "dim") z)) :=
     mx_subtracted_inputs v h readBase hr ({z} : Finset (Fin (2 ^ v "dim")))
       (labelOf (v "dim")) table
-      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using! hz.1)
-      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using! hz.2.2.1)
-      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using! hz.2.2.2)
+      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using hz.1)
+      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using hz.2.2.1)
+      (fun x hx ↦ by simpa only [Finset.mem_singleton.mp hx] using hz.2.2.2)
   intro i j hij
   apply ReadoutGraphSupport.graph_entries_of_reference rv
     (ReadoutGraphCells.absolute_geometry _ hg) (v "addrBase") (v "w4") (by
@@ -508,8 +511,8 @@ theorem mx_readout_after_subtraction (F : Nat) (c : Ctx) (v : String → Nat) (h
         c_eval (subCmd v) input ij.1 ij.2 •
           (graphKet rv (fun z ↦ (table (Loop4FirstReadoutGraph.address v z) : ℂ)) (amp ij.1) *
             (graphKet rv (fun z ↦ (table (Loop4FirstReadoutGraph.address v z) : ℂ)) (amp ij.2))ᴴ) :=
-    ReadoutGraphCaller.graph_pair_expansion rv hg (fun z ↦ table (Loop4FirstReadoutGraph.address v z))
-      (c_eval (subCmd v) input) hs
+    ReadoutGraphCaller.graph_pair_expansion rv hg
+      (fun z ↦ table (Loop4FirstReadoutGraph.address v z)) (c_eval (subCmd v) input) hs
   intro m
   have hrow := ReadoutGraphSemantic.state_rows F rc rv
     (ReadoutGraphSemantic.absolute_values c (mxVal v readBase)) rfl

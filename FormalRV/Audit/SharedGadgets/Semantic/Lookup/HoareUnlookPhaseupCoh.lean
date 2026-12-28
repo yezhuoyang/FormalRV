@@ -7,14 +7,12 @@ import FormalRV.Audit.SharedGadgets.Semantic.Lookup.UnlookPhaseup
 /-!
 # The masked CZ grid's pair action for the measured lookup-word loop
 
-This module supplies the coherent phase step of the GE2021 measured lookup-word loop: `phaseExponent` is
-the exponent the masked CZ grid computes, and `masked_phase_pair` shows that the grid's basis-vector sign
-determines its action on arbitrary pairs.
+This module supplies the coherent phase step of the GE2021 measured lookup-word loop:
+`phaseExponent` is the exponent the masked CZ grid computes, and `masked_phase_pair` shows that the
+grid's basis-vector sign determines its action on arbitrary pairs.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareUnlookPhaseupCoh
 

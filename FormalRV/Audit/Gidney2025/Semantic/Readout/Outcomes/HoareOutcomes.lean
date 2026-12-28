@@ -15,7 +15,6 @@ This module does not claim the top-level Ekerå–Håstad success bound.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.HoareOutcomes
 
@@ -96,7 +95,7 @@ theorem mzDescending_pair (dim W base stride cb : Nat)
       · intro h; exact ⟨fun j hj ↦ h j (by omega), h k (by omega)⟩
       · rintro ⟨h, he⟩ j hj
         by_cases hlast : j = k
-        · simpa [hlast] using! he
+        · simpa [hlast] using he
         · exact h j (by omega)
     change _ = (if _ then (1 : ℂ) else 0) •
       outerOf dim (mzAct base stride cb k (mzFold base stride cb k f))
@@ -105,7 +104,7 @@ theorem mzDescending_pair (dim W base stride cb : Nat)
     split_ifs <;> simp_all [mzAct]
   have h := Triple.range (mzCell dim base stride cb) (fun k ρ ↦ ρ = σ k) W hstep
   rw [← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl] at h
-  exact h.conseq (fun ρ hp ↦ by simpa [σ, mzFold] using! hp) (fun _ hp ↦ hp)
+  exact h.conseq (fun ρ hp ↦ by simpa [σ, mzFold] using hp) (fun _ hp ↦ hp)
 
 /-- An arbitrary finite coherent input is measured term by term, retaining every surviving
 cross term. This is usable after a coherent arithmetic or phase-state proof. -/

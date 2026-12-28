@@ -67,7 +67,8 @@ theorem place_within (a : A) (ha : Pitched a) (o : ℕ) :
       simp only [bands, List.mem_append] at hx
       rcases hx with hx | hx
       · obtain ⟨h1, h2⟩ := iha ha.1 o x hx; exact ⟨h1, by simp only [width]; omega⟩
-      · obtain ⟨h1, h2⟩ := ihb ha.2 (o + width a) x hx; exact ⟨by omega, by simp only [width] at *; omega⟩
+      · obtain ⟨h1, h2⟩ := ihb ha.2 (o + width a) x hx
+        exact ⟨by omega, by simp only [width] at *; omega⟩
   | loop n P body ih =>
       intro x hx
       simp only [bands, List.mem_flatMap, List.mem_range] at hx

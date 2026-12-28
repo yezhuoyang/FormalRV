@@ -3,16 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Callees.OnePrimeCanon
 /-!
 # Spectator-local callee stages on the branch invariant
 
-This module builds a callee stage on the branch invariant from its member pair rows, for a callee whose
-member labels are spectator-local: off the callee's region a member label is its spectator word, on the
-region it ignores the spectator word, and the callee's canonical words are read on the region. The canonical
-member of a label is its own word with the region's words, so admission and the move ignore every forgotten
-record off the region. `stage_local` states the stage, with a weight of the member's region words.
+This module builds a callee stage on the branch invariant from its member pair rows, for a callee
+whose member labels are spectator-local: off the callee's region a member label is its spectator
+word, on the region it ignores the spectator word, and the callee's canonical words are read on the
+region. The canonical member of a label is its own word with the region's words, so admission and
+the move ignore every forgotten record off the region. `stage_local` states the stage, with a weight
+of the member's region words.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 

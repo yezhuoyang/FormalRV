@@ -7,13 +7,13 @@ import FormalRV.QParamSpecPPM.ScopedPackets.ScopedProgramComposition
 /-!
 # Checked maximal source runs as compilation packets
 
-This module turns a checked maximal source run, through the actual resource scoper, into a composable
-compilation packet. It defines the `merged` rotations, the compact `items`, the `target`, `command`,
-`junk` and `runFactor`, and the obligation `Ready`, and proves `rotation_property`, `compiled` and
-`packet`. Compact preparation sites and actual record cursors are used throughout. Local dictionary,
-merger, rotation, applied-frame, future-resource and continuity facts are produced from reusable rule
-proofs. Clients provide only input checks and finite layout obligations for the surviving primitive
-rotations; no whole-run quantum equation is accepted as a premise.
+This module turns a checked maximal source run, through the actual resource scoper, into a
+composable compilation packet. It defines the `merged` rotations, the compact `items`, the `target`,
+`command`, `junk` and `runFactor`, and the obligation `Ready`, and proves `rotation_property`,
+`compiled` and `packet`. Compact preparation sites and actual record cursors are used throughout.
+Local dictionary, merger, rotation, applied-frame, future-resource and continuity facts are produced
+from reusable rule proofs. Clients provide only input checks and finite layout obligations for the
+surviving primitive rotations; no whole-run quantum equation is accepted as a premise.
 -/
 
 set_option autoImplicit false
@@ -93,7 +93,7 @@ theorem compiled (gs : GadgetEnv) (sf : Nat) (pgs : PPMGadgetEnv) (tf : Nat)
     ScopedRunAllocation.rotations_items cfg base st (merged c)
   rw [hrot] at hf
   refine ⟨Cs, hs, ?_, hsco, halloc, ?_⟩
-  · simpa only [PendingRun.emptyAt, List.nil_append] using! hd.compile (PendingRun.emptyAt rawBase)
+  · simpa only [PendingRun.emptyAt, List.nil_append] using hd.compile (PendingRun.emptyAt rawBase)
   · intro ρ hρ
     have he := hf.sound ρ hρ
     rw [merged, FlushCertificate.ideal_merge dim env ae (cfg.dataOff.eval env ae)

@@ -11,18 +11,18 @@ import FormalRV.Examples.Pauli.Proof
 /-!
 # `Pauli` satisfies its `.qppm` spec
 
-This module proves that the compiled artifact `FormalRV/Examples/Pauli/Pauli.qppm` satisfies its spec for the
-program `X(0)`, the leaf rung of the Pauli ladder. It reads the artifact and its source row (`pauliQppm`,
-`pauliSpec`), shows the `.qppm` spec is the `.prog` spec column by column (`pauli_columns`), computes the
-lowering (`pauli_lowers`), and proves `pauli_ppmSpecSat` through channel equivalence, using the source triple
-`pauli_correct`, with the satisfiability witness `pauli_is_satisfiable`. It also proves
-`pauli_artifact_is_the_compilation`, binds the wrong artifacts `PauliBadAxis.qppm` and `PauliBadWire.qppm` that
-`PauliLadder` shows refused, and proves `pauliSpec_transport`: the printed row is the exact row transported.
+This module proves that the compiled artifact `FormalRV/Examples/Pauli/Pauli.qppm` satisfies its
+spec for the program `X(0)`, the leaf rung of the Pauli ladder. It reads the artifact and its source
+row (`pauliQppm`, `pauliSpec`), shows the `.qppm` spec is the `.prog` spec column by column
+(`pauli_columns`), computes the lowering (`pauli_lowers`), and proves `pauli_ppmSpecSat` through
+channel equivalence, using the source triple `pauli_correct`, with the satisfiability witness
+`pauli_is_satisfiable`. It also proves `pauli_artifact_is_the_compilation`, binds the wrong
+artifacts `PauliBadAxis.qppm` and `PauliBadWire.qppm` that `PauliLadder` shows refused, and proves
+`pauliSpec_transport`: the printed row is the exact row transported.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Examples.Pauli.PPMSpecSat
 
@@ -49,9 +49,9 @@ qppm_source_row_def pauliSpec from "FormalRV/Examples/Pauli/Pauli.qppm"
 
 /-! ## §2 The `.qppm` spec is the `.prog` spec — mechanised, per column
 
-`scripts/lean_checks/CheckQppmClauseTransfer.lean` checks this as text, over all 394 corpus units.  Text
-agreement is necessary and is not sufficient: two texts can parse to different terms.  These are
-`rfl` against the two parses, so they hold at the level the obligation is actually read.
+`scripts/lean_checks/CheckQppmClauseTransfer.lean` checks this as text, over all 394 corpus units.
+Text agreement is necessary and is not sufficient: two texts can parse to different terms.  These
+are `rfl` against the two parses, so they hold at the level the obligation is actually read.
 
 The blocks are not equal, and must not be asserted to be.  `SpecParse` drops the `.qppm`
 `resource` line (its vocabulary — `meas`/`frame`/`magicT`/`synthEps`/`bound` — is not `ResKey`'s),
@@ -82,7 +82,8 @@ theorem pauli_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExp
 theorem pauli_ppmSpecSat (de : DefEnv) (fuel : Nat) (aenv : ArrEnv) (ab mb ma : GExpr) :
     ppmSpecSat pauliSpec de fuel [] 8 aenv ab mb ma pauliQppm.prog := by
   refine ppmSpecSat_of_denote_cEquiv (fun dim env hpre => ?_)
-  refine ⟨_, Com.embedU (BaseUCom.X 0), pauli_lowers aenv dim env ab mb ma, BaseCom.c_cskip_useq _, ?_⟩
+  refine ⟨_, Com.embedU (BaseUCom.X 0), pauli_lowers aenv dim env ab mb ma,
+    BaseCom.c_cskip_useq _, ?_⟩
   refine specTriple_of_fields _ _ _ _ _ _ _ pauli_columns.1.symm pauli_columns.2.2.1.symm
     pauli_columns.2.2.2.symm (pauli_correct de fuel _ dim ?_)
   exact pauli_pre_gives_dim_pos de fuel dim _

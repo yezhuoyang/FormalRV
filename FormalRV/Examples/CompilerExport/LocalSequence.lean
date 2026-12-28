@@ -9,8 +9,6 @@ namespace FormalRV.CompilerExportTests.LocalSequence
 
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation LocalLowering LocalSequenceFixture
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def cfg : Config := { code := target.codes[0] }
 def body := source.progBody.getD .nop
@@ -47,7 +45,7 @@ theorem entry (i : Nat) : Invariant cfg (environment i)
     RecordComposition.Tracks.empty _ _, rfl⟩, rfl, rfl, ?_, ?_, ?_, ?_, ?_⟩
   · funext name
     by_cases same : name = "i"
-    · simp [CheckedExecution.sourceContext, environment, List.lookup, same]
+    · simp [CheckedExecution.sourceContext, environment, same]
     · have different : (name == "i") = false := beq_eq_false_iff_ne.mpr same
       simp [CheckedExecution.sourceContext, environment, List.lookup, same, Ne.symm, different]
   · intro wire
@@ -76,7 +74,8 @@ noncomputable def constructed (i fuel : Nat) :=
       rcases List.mem_singleton.mp hc with rfl
       exact entry i)
 
-theorem reservation : result.after.bindings.next.eval (fun (_ : String) ↦ 0) [] = 4 := by decide +kernel
+theorem reservation : result.after.bindings.next.eval (fun (_ : String) ↦ 0) [] = 4 := by
+  decide +kernel
 theorem records : result.after.record.eval (fun (_ : String) ↦ 0) [] = 6 := by decide +kernel
 
 def place : AddressedPauliMatrix.Placement :=

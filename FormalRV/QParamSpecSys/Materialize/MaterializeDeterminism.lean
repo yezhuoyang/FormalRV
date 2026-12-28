@@ -9,7 +9,6 @@ This module proves that source expansion has one exact primitive trace: `Expands
 namespace FormalRV.QParamSpecSys.Materialize
 open FormalRV.System.SysProg
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 theorem Expands.unique {gadgets : List SysGadget} {globals locals : Bindings}
     {active : List String} {offset : Nat} {program : SysProg} {ops : List SysOp}

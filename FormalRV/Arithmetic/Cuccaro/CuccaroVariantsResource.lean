@@ -13,16 +13,16 @@ comparator and subtract halves `7 * bits`, `tcount_sqir_style_modAddConst_skelet
 dirty-flag modular adder `42 * bits`, and `tcount_sqir_style_modAddConst_clean_gate` and
 `tcount_sqir_style_controlledModAddConst_gate` `56 * bits` (0 when `c = 0`). The comparator and
 conditional-gate lemmas are private because `FormalRV/Arithmetic/ModMult/Internal/ToffoliCount.lean`
-declares public lemmas of the same names; `bits` controlled modular adds at `56 * bits`, forward and uncompute,
-account for `modmult_tcount = 112·bits²`.
+declares public lemmas of the same names; `bits` controlled modular adds at `56 * bits`, forward and
+uncompute, account for `modmult_tcount = 112·bits²`.
 
 The T-free preparations are `cuccaro_prepareConstRead` and `sqir_prepareMaskedConstRead` (X and CX
 only). One MAJ chain, forward (`cuccaro_compareConstForwardGate` and the subtract-forward and
 subtract-reverse halves) or inverse (`cuccaro_maj_chain_inv`), costs `7 * bits`; the SQIR comparator
 `sqir_style_compareConst_candidate` (compute, CX, uncompute), `sqir_controlledCompareConst` and the
 flag-conditioned `sqir_conditionalAddConstGate` and `sqir_conditionalSubConstGate` cost `14 * bits`
-each. `Gate.tcount` agrees with the independent counter `countT` of `FormalRV/Resource/GateCount.lean`
-by `countT_eq_tcount`.
+each. `Gate.tcount` agrees with the independent counter `countT` of
+`FormalRV/Resource/GateCount.lean` by `countT_eq_tcount`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -126,7 +126,8 @@ private theorem tcount_sqir_controlledCompareConst (bits q_start c controlIdx fl
                    (seq (cuccaro_maj_chain bits q_start)
                         (seq (Gate.CX (q_start + 2 * bits) flagPos)
                              (seq (cuccaro_maj_chain_inv bits q_start)
-                                  (sqir_prepareMaskedConstRead bits q_start (2 ^ bits - c) controlIdx)))))
+                                  (sqir_prepareMaskedConstRead bits q_start (2 ^ bits - c)
+                                  controlIdx)))))
         = 14 * bits
   simp [tcount, tcount_cuccaro_maj_chain, tcount_cuccaro_maj_chain_inv]
   omega

@@ -6,10 +6,10 @@ import FormalRV.Compile.Code.CanonicalStabilizer
 
 This module computes the binary supports of the actual appended merged Pauli declarations. The new
 ancilla has an X coordinate and a zero Z coordinate (`appendVector`, `appendVector_injective`,
-`append_support`); keeping both in the ambient vector avoids treating the abstract extra rank coordinate
-as a physical qubit without a proved embedding. `rows` and `span` give the check supports, and
-`declared_span` and `declared_rank` state the rank formula on the actual signed declaration's full
-physical binary supports.
+`append_support`); keeping both in the ambient vector avoids treating the abstract extra rank
+coordinate as a physical qubit without a proved embedding. `rows` and `span` give the check
+supports, and `declared_span` and `declared_rank` state the rank formula on the actual signed
+declaration's full physical binary supports.
 -/
 
 namespace FormalRV.Compile.MergedDeclarationRank
@@ -34,14 +34,14 @@ theorem appendVector_injective (n : Nat) : Function.Injective (appendVector n) :
   · funext i
     by_cases hi : i.val < n
     · have hh := congrFun h ⟨i.val, by omega⟩
-      simpa [appendVector, hi] using! hh
+      simpa [appendVector, hi] using hh
     · have hh := congrFun h ⟨i.val + 1, by omega⟩
       have hleft : ¬ i.val + 1 < n := by omega
       have hne : i.val + 1 ≠ n := by omega
       have hright : i.val + 1 < 2 * n + 1 := by omega
-      simpa [appendVector, hleft, hne, hright] using! hh
+      simpa [appendVector, hleft, hne, hright] using hh
   · have hh := congrFun h ⟨n, by omega⟩
-    simpa [appendVector] using! hh
+    simpa [appendVector] using hh
 
 theorem append_support (p : PauliString) (hp : p.ops.length = n) (a : Pauli)
     (ha : a = .I ∨ a = .X) :
@@ -174,10 +174,10 @@ theorem declared_rank (c : FormalRV.QEC.StabilizerCode) (p : PauliString)
     Module.finrank (ZMod 2) W)
     (CodeRankAddressed.merged_span_congr _ _ hs.symm (pauliVector c.n p))).trans
   by_cases h : pauliVector c.n p ∈ span c
-  · rw [ite_eq_left h, MergedRank.merged_rank_of_mem _ _ hi (by simpa [← hs, span] using! h)]
+  · rw [ite_eq_left h, MergedRank.merged_rank_of_mem _ _ hi (by simpa [← hs, span] using h)]
     simp [span]
     rfl
-  · rw [ite_eq_right h, MergedRank.merged_rank _ _ hi (by simpa [← hs, span] using! h)]
+  · rw [ite_eq_right h, MergedRank.merged_rank _ _ hi (by simpa [← hs, span] using h)]
     simp [span]
     rfl
 

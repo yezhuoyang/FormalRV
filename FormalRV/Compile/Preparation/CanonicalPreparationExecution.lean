@@ -6,13 +6,13 @@ import FormalRV.Compile.Preparation.PreparationOutput
 /-!
 # Preparation execution with the canonical logical register
 
-This module runs preparation execution with the caller's canonical logical register interpretation. `Evidence`
-combines the physical preparation evidence with the canonical source check, declared input, exact code
-encoder, delivery layout and output certificates. Source Pauli factors and one- or three-qubit reset ports
-depend only on source indices. Every declared data input is covered, even if unused
-(`Evidence.declared_input`), and the physical receipt retains branch probabilities: `Evidence.correct` states
-that canonical source output and records agree with the observed physical execution. The service and output
-observation layouts require their own explicit finite witnesses.
+This module runs preparation execution with the caller's canonical logical register interpretation.
+`Evidence` combines the physical preparation evidence with the canonical source check, declared
+input, exact code encoder, delivery layout and output certificates. Source Pauli factors and one- or
+three-qubit reset ports depend only on source indices. Every declared data input is covered, even if
+unused (`Evidence.declared_input`), and the physical receipt retains branch probabilities:
+`Evidence.correct` states that canonical source output and records agree with the observed physical
+execution. The service and output observation layouts require their own explicit finite witnesses.
 -/
 
 namespace FormalRV.Compile.CanonicalPreparationExecution
@@ -71,13 +71,15 @@ theorem Evidence.correct
     (services : DeliveryModel (Fin (2 ^ width)))
     (observations : Ports → Kraus (Fin (2 ^ width)) (Fin (2 ^ logicalWidth)))
     (e : Evidence c dataCapacity logicalWidth services observations)
-    (initial : CReg → Nat → Bool) (outcomes : TargetExecution.Pair → Bool) (ρ : Density logicalWidth) :
+    (initial : CReg → Nat → Bool) (outcomes : TargetExecution.Pair → Bool)
+    (ρ : Density logicalWidth) :
     e.physical.encoding.matrix.conjTranspose * e.physical.encoding.matrix = 1 ∧
       Module.finrank (ZMod 2) (CodeRankCertificate.stabilizerSpan c.code) + c.code.k = c.code.n ∧
       CodeRankCertificate.SignedConsistent c.code ∧
       ∃ outputs,
         TargetExecution.denote
-          (TargetExecution.densityLeaf (AddressedExecution.model width place) c.code (delivery services))
+          (TargetExecution.densityLeaf (AddressedExecution.model width place) c.code
+          (delivery services))
           target.gadgets syntaxBudget callFuel (CheckedExecution.targetContext environment)
           target.body
           { quantum := encodeDensity e.physical.encoding.matrix ρ
@@ -86,12 +88,15 @@ theorem Evidence.correct
           source.gadgets callFuel (CheckedExecution.sourceContext environment) c.body
           { quantum := ρ, records := initial } =
             .ok (outputs.map (observeState (observations c.after.ports) c.after.records initial)) ∧
-        ExecutionSimulation.Valid (AddressedExecution.GlobalSpace c.code width place inventory) outputs ∧
+        ExecutionSimulation.Valid (AddressedExecution.GlobalSpace c.code width place inventory)
+          outputs ∧
         (∀ state ∈ outputs, Matrix.trace ((observations c.after.ports).run state.quantum) =
           Matrix.trace state.quantum) ∧
         (∀ event : (CReg → Nat → Bool) → Bool,
-          eventWeight event (outputs.map (observeState (observations c.after.ports) c.after.records initial)) =
-            eventWeight event (outputs.map (ExecutionSimulation.observe c.after.records initial))) := by
+          eventWeight event (outputs.map
+          (observeState (observations c.after.ports) c.after.records initial)) =
+            eventWeight event (outputs.map
+            (ExecutionSimulation.observe c.after.records initial))) := by
   have result := e.physical.correct c (CanonicalPreparation.model dataCapacity logicalWidth)
     services observations initial outcomes ρ
   rw [CanonicalPreparation.eval_correct dataCapacity logicalWidth source.gadgets callFuel

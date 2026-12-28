@@ -3,11 +3,11 @@ import FormalRV.QParamSpec.Basis.Rail
 /-!
 # Shared constant-mask preparation
 
-This module proves the parts of `cPrepConst` and `cPrepMasked`, which `CainXu2026.prog` and `GE2021.prog`
-share, that mention no gadget table. `constFlip_fold_eq` and `ctrlFlip_fold_eq` show that `m` trips of a
-masked flip XOR in the low `m` bits of the mask, unconditionally or gated by a control. The cell and loop
-lowerings are stated over an arbitrary gadget environment, with the call unfolding as a hypothesis
-(`cPrepConst_lower_gen`, `cPrepMasked_lower_gen`).
+This module proves the parts of `cPrepConst` and `cPrepMasked`, which `CainXu2026.prog` and
+`GE2021.prog` share, that mention no gadget table. `constFlip_fold_eq` and `ctrlFlip_fold_eq` show
+that `m` trips of a masked flip XOR in the low `m` bits of the mask, unconditionally or gated by a
+control. The cell and loop lowerings are stated over an arbitrary gadget environment, with the call
+unfolding as a hypothesis (`cPrepConst_lower_gen`, `cPrepMasked_lower_gen`).
 -/
 
 set_option autoImplicit false
@@ -80,7 +80,7 @@ theorem constFlip_fold_eq (a st n cst : Nat) (hst : 0 < st) (y : Nat) :
         by_cases hjM : j = M
         · -- `rw [hjM]`, not `subst`: `subst` eliminates `M` in favour of `j`, and then every
           --   `hbM`/`hbM'` in scope is about an eliminated name.
-          rw [hjM, hbM', hbM, (by simpa using! hc : Nat.testBit cst M = false)]
+          rw [hjM, hbM', hbM, (by simpa using hc : Nat.testBit cst M = false)]
         · rw [hb j hjM]
 
 /-- **`m` trips of a control-gated, constant-masked flip.**  The band ends up xored with
@@ -144,7 +144,7 @@ theorem ctrlFlip_fold_eq (a n cst ctl : Nat) (hctl : ∀ i, i < n → ctl ≠ a 
         rw [nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor]
         by_cases hjM : j = M
         · rw [hjM, hbM', hbM]
-          cases d <;> simp [(by simpa using! hc : Nat.testBit cst M = false)]
+          cases d <;> simp [(by simpa using hc : Nat.testBit cst M = false)]
         · rw [hb j hjM]
 
 /-! ## §2 The lowerings
@@ -167,13 +167,14 @@ theorem cPrepConst_cell_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim addBas
     rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     show some (Com.embedU (BaseUCom.X (0 + (addBase + k)))) = _
     simp only [Nat.zero_add]
-  · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) aenv = false := by
+  · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) aenv =
+      false := by
       simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
-theorem cPrepMasked_cell_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim ctrlIdx addBase cst k F : Nat)
-    (env venv : List (String × Nat)) :
+theorem cPrepMasked_cell_lower_gen {aenv : ArrEnv} (genv : GadgetEnv)
+    (dim ctrlIdx addBase cst k F : Nat) (env venv : List (String × Nat)) :
     (elabAt genv aenv (F+2) (("i", 0+k) :: env)
         (Circ.ite (GPred.testBit (GExpr.lit cst) (GExpr.var "i"))
           (Circ.CX (GExpr.lit ctrlIdx) (GExpr.add (GExpr.lit addBase) (GExpr.var "i")))
@@ -187,7 +188,8 @@ theorem cPrepMasked_cell_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim ctrlI
     rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     show some (Com.embedU (BaseUCom.CNOT (0 + ctrlIdx) (0 + (addBase + k)))) = _
     simp only [Nat.zero_add]
-  · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) aenv = false := by
+  · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) aenv =
+      false := by
       simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl

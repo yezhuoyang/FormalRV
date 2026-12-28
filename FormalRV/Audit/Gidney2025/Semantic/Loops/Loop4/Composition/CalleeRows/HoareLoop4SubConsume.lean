@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLab
 /-!
 # Fourth-step arithmetic leaf on its coherent caller labels
 
-The fourth step's arithmetic leaf consumes the placed source row on its actual coherent caller labels. Only
-the record-forgotten marginal is used (`sub_marginal`). No arithmetic channel proof is used here; the supplied
-leaf clause remains the composition boundary. `context`, `sub_layout`, `input_label` and `output_label` give
-the call's context, layout and labels.
+The fourth step's arithmetic leaf consumes the placed source row on its actual coherent caller
+labels. Only the record-forgotten marginal is used (`sub_marginal`). No arithmetic channel proof is
+used here; the supplied leaf clause remains the composition boundary. `context`, `sub_layout`,
+`input_label` and `output_label` give the call's context, layout and labels.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4SubConsume
 

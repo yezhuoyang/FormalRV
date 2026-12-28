@@ -4,10 +4,11 @@ import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Loops
 /-!
 # Cain–Xu QCLA runway loops: parsed `qclaRunwayAdd` and `qclaRunwayAddC`
 
-This module binds the parsed runway adders of `CainXu2026.prog` as `cxRunwayAddReq` and `cxRunwayAddCReq`,
-defines the runway loop's block width and trip count (`rwW`, `rwCount`) and the contiguous runway's cell and
-gate (`runwayCCell`, `runwayCGate`), and proves the lowering `qclaRunwayAddC_lower`. The block arithmetic,
-the `qclaRunwayAdd` row and its weld are not proved in this module.
+This module binds the parsed runway adders of `CainXu2026.prog` as `cxRunwayAddReq` and
+`cxRunwayAddCReq`, defines the runway loop's block width and trip count (`rwW`, `rwCount`) and the
+contiguous runway's cell and gate (`runwayCCell`, `runwayCGate`), and proves the lowering
+`qclaRunwayAddC_lower`. The block arithmetic, the `qclaRunwayAdd` row and its weld are not proved in
+this module.
 
 ## The runway loop
 
@@ -15,11 +16,11 @@ the `qclaRunwayAdd` row and its weld are not proved in this module.
     for 0 ≤ p < (bits + gSep - 1)//gSep:
       qclaPieceAdd(pieceLen, lg, qbase + p*(2*pieceLen + 1), ancBase + p*(2*pieceLen + 1))
 
-The spec binds one piece index while the circuit runs all pieces. The writer names one piece's bands and
-`basisOf` pads every other wire with `|0⟩`, so every other trip runs on an all-zero block, where the adder
-computes `(0 + 0) mod 2ⁿ = 0` and acts as the identity; `ascGate_only_trip` then turns the loop into its
-`p`-th trip. Cross-piece disjointness `p*W + a ≠ q*W + b` multiplies two variables, so `omega` cannot prove
-it and the block arithmetic goes through `Nat.mul_le_mul_right`.
+The spec binds one piece index while the circuit runs all pieces. The writer names one piece's bands
+and `basisOf` pads every other wire with `|0⟩`, so every other trip runs on an all-zero block, where
+the adder computes `(0 + 0) mod 2ⁿ = 0` and acts as the identity; `ascGate_only_trip` then turns the
+loop into its `p`-th trip. Cross-piece disjointness `p*W + a ≠ q*W + b` multiplies two variables, so
+`omega` cannot prove it and the block arithmetic goes through `Nat.mul_le_mul_right`.
 -/
 
 set_option autoImplicit false

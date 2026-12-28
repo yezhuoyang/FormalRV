@@ -33,16 +33,15 @@ import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
 /-!
 # Basis rows of measuring gadgets, one per machine word
 
-A measuring gadget whose records copy its data has no superposition row, so this module states its row
-per machine word: `∀ z < 2^dim . |pre(z)⟩_q[0, dim) ↦ |post(z)⟩_q[0, dim)`, with `basisKet` the parsed
-basis column and `allCells` every cell of a word. `block_of_basisAction` and `basisAction_of_block`
-convert between the parsed row and the word action, and `marginal_of_wordAction` and
-`cells_of_wordAction` carry record marginals and cleared cells through such a row with the
-dual-positivity argument of `record_marginal_of_full_basis_rows`.
+A measuring gadget whose records copy its data has no superposition row, so this module states its
+row per machine word: `∀ z < 2^dim . |pre(z)⟩_q[0, dim) ↦ |post(z)⟩_q[0, dim)`, with `basisKet` the
+parsed basis column and `allCells` every cell of a word. `block_of_basisAction` and
+`basisAction_of_block` convert between the parsed row and the word action, and
+`marginal_of_wordAction` and `cells_of_wordAction` carry record marginals and cleared cells through
+such a row with the dual-positivity argument of `record_marginal_of_full_basis_rows`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Basis rows: one row per machine word
 
@@ -115,7 +114,8 @@ theorem cellsProj_allCells_word {dim e x : Nat} (he : e < 2 ^ dim) (hx : x < 2 ^
     rw [cellsProj_mul_f_to_vec dim _ (allCells_lt dim e)]
     congr 1
     by_cases h : x = e
-    · rw [ite_eq_left h, (cellsInd_eq_one_iff _ _).mpr (fun p hp ↦ (cells_allCells hx he).mpr h p hp)]
+    · rw [ite_eq_left h, (cellsInd_eq_one_iff _ _).mpr
+        (fun p hp ↦ (cells_allCells hx he).mpr h p hp)]
     · rw [ite_eq_right h]
       exact cellsInd_eq_zero_of_ne_one _ _ (fun h1 ↦ h ((cells_allCells hx he).mp
         ((cellsInd_eq_one_iff _ _).mp h1)))
@@ -232,7 +232,7 @@ theorem basisAction_of_block (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c :
   have hrow := hb z (by rw [pow_dim_value de fuel dim c hd]; exact hz) hreq
     (word dim (p z) * (word dim (p z))ᴴ)
     (by rw [hA, basis_holds_iff de fuel dim _ P (p z) hd' (hP z) pre hAk]
-        simpa only [one_smul] using! satCells_allCells_smul (hp z hz) 1)
+        simpa only [one_smul] using satCells_allCells_smul (hp z hz) 1)
   change AssertionHolds de fuel _ dim b.ensures _ at hrow
   rw [hE, basis_holds_iff de fuel dim _ Q (q z) hd' (hQ z) post hEk] at hrow
   have hs := satCells_allCells (hq z hz) hrow

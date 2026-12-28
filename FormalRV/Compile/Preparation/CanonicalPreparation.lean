@@ -5,13 +5,13 @@ import FormalRV.Compile.Execution.ObservedPreparationExecution
 # Canonical logical source preparation
 
 Canonical logical source preparation uses only the declared logical register capacity and the source
-destination. A contiguous one- or three-qubit port is separated from its high and low spectators by a finite
-basis equivalence (`middleLast`, `partition`, `partition_port`, `partition_spectator`), with source wire zero
-the least significant basis bit. `carrier` builds the reset carrier, `model` the logical model and
-`sourceLeaf` the leaf algebra, which returns an error for an out-of-bounds ordinary source factor. Bounds are
-checked before a carrier is constructed (`checkLeaf`, `check`, with `checkLeaf_sound`, `check_sound`), and
-`eval_correct` states the resulting evaluation. Physical codes, allocation bands and observation witnesses do
-not enter this source model.
+destination. A contiguous one- or three-qubit port is separated from its high and low spectators by
+a finite basis equivalence (`middleLast`, `partition`, `partition_port`, `partition_spectator`),
+with source wire zero the least significant basis bit. `carrier` builds the reset carrier, `model`
+the logical model and `sourceLeaf` the leaf algebra, which returns an error for an out-of-bounds
+ordinary source factor. Bounds are checked before a carrier is constructed (`checkLeaf`, `check`,
+with `checkLeaf_sound`, `check_sound`), and `eval_correct` states the resulting evaluation. Physical
+codes, allocation bands and observation witnesses do not enter this source model.
 -/
 
 namespace FormalRV.Compile.CanonicalPreparation
@@ -72,13 +72,15 @@ theorem carrier_available (dataCapacity logicalWidth : Nat) (species : MagicSpec
   simp only [carrier]
   split <;> simp_all
 
-noncomputable def model (dataCapacity logicalWidth : Nat) : LogicalModel (Fin (2 ^ logicalWidth)) where
-  product ctx factors := ((CanonicalSourceExecution.sourceWords dataCapacity logicalWidth ctx factors).map
-    (CanonicalSourceExecution.product logicalWidth)).getD 0
+noncomputable def model (dataCapacity logicalWidth : Nat) :
+    LogicalModel (Fin (2 ^ logicalWidth)) where
+  product ctx factors := ((CanonicalSourceExecution.sourceWords dataCapacity logicalWidth ctx
+    factors).map (CanonicalSourceExecution.product logicalWidth)).getD 0
   preparation := carrier dataCapacity logicalWidth
 
 /-- The public canonical algebra returns an error for an out-of-bounds ordinary source factor. -/
-noncomputable def sourceLeaf (dataCapacity logicalWidth : Nat) : Instrument.LeafAlgebra (Density logicalWidth) :=
+noncomputable def sourceLeaf (dataCapacity logicalWidth : Nat) :
+    Instrument.LeafAlgebra (Density logicalWidth) :=
   fun ctx program state ↦ match program with
   | .prepMagic species destination =>
       match carrier dataCapacity logicalWidth species (ctx.index destination) with
@@ -115,14 +117,15 @@ def check (dataCapacity logicalWidth : Nat) : SourceExecution.Action → Bool
   | .skip => true
   | .error _ => false
   | .leaf ctx program => checkLeaf dataCapacity logicalWidth ctx program
-  | .seq first second => check dataCapacity logicalWidth first && check dataCapacity logicalWidth second
+  | .seq first second => check dataCapacity logicalWidth first &&
+    check dataCapacity logicalWidth second
   | .guard _ _ body => check dataCapacity logicalWidth body
   | .guardNot _ _ body => check dataCapacity logicalWidth body
 
 theorem check_sound (dataCapacity logicalWidth : Nat) (action : SourceExecution.Action)
     (h : check dataCapacity logicalWidth action = true) :
-    SourceExecution.run (ObservedPreparationExecution.sourceLeaf (model dataCapacity logicalWidth)) action =
-      SourceExecution.run (sourceLeaf dataCapacity logicalWidth) action := by
+    SourceExecution.run (ObservedPreparationExecution.sourceLeaf (model dataCapacity logicalWidth))
+    action = SourceExecution.run (sourceLeaf dataCapacity logicalWidth) action := by
   induction action with
   | skip => rfl
   | error reason => simp [check] at h

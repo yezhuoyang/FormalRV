@@ -26,8 +26,6 @@ the two wires `a` and `b`. This module gives that call as a stage of the branch 
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 

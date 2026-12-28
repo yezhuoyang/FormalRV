@@ -3,21 +3,20 @@ import FormalRV.Examples.Lookup.SegCohAssemble
 /-!
 # The `lookup` row against its own lowering at symbolic depth
 
-This module shows that the channel for which `SegCohAssemble.lookup_row_generic_at_packed_layout` proves the
-`lookup` row is the lowering of `lookup` itself at every depth `d`, which `LookupGeneric.lkupC_split` pins only
-at `d = 1`. It peels `lookup`'s body two call levels down (`lkProgC_elab_gen`), shows that the classical base
-the reader injects is `ctlW + 1` and equals the `cb` of `segEnvP` (`lkProgC_cb_is_ctlW_succ`,
-`lkCohBody_elab_gen`), and lowers the tail and the `X(ctlW)` head. The results are
-`lkupC_split_generic`, its form at an arbitrary layout `lkupC_split_at_a_general_layout`, and
-`lookup_row_generic_against_its_own_lowering`, followed by controls at `d = 1` and `d = 3`.
+This module shows that the channel for which `SegCohAssemble.lookup_row_generic_at_packed_layout`
+proves the `lookup` row is the lowering of `lookup` itself at every depth `d`, which
+`LookupGeneric.lkupC_split` pins only at `d = 1`. It peels `lookup`'s body two call levels down
+(`lkProgC_elab_gen`), shows that the classical base the reader injects is `ctlW + 1` and equals the
+`cb` of `segEnvP` (`lkProgC_cb_is_ctlW_succ`, `lkCohBody_elab_gen`), and lowers the tail and the
+`X(ctlW)` head. The results are `lkupC_split_generic`, its form at an arbitrary layout
+`lkupC_split_at_a_general_layout`, and `lookup_row_generic_against_its_own_lowering`, followed by
+controls at `d = 1` and `d = 3`.
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 800000
 
 namespace FormalRV.Examples.Lookup.LookupChannel
 

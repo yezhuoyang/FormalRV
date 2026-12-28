@@ -28,7 +28,8 @@ open FormalRV.QParamSpec.BasisRail (bitWord testBit_bitWord)
 open GEWordContract (word outer_label_word forgetRest_word_pair clrN testBit_clrN)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.Hoare (writeCell_pair_clean XCov_writeCell)
-open FormalRV.QParamSpec.Basis (mix mix_smul cEval_mix XCov XCov_useq XCov_skip XCov_X XCov_H XCov_meas)
+open FormalRV.QParamSpec.Basis
+  (mix mix_smul cEval_mix XCov XCov_useq XCov_skip XCov_X XCov_H XCov_meas)
 open FormalRV.Audit.Shared.ConstCarry
 open Matrix
 
@@ -260,20 +261,23 @@ theorem addLab_ctl (Ly : StepLay dim zB cB nL ctl r0 rec rc) (F : Nat → Bool) 
     addLab zB cB nL ctl K F a ctl = a := by
   step_facts Ly
   unfold addLab revLab
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), update_at _ _ _ _ rfl]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    update_at _ _ _ _ rfl]
 
 theorem addLab_off (Ly : StepLay dim zB cB nL ctl r0 rec rc) (F : Nat → Bool) (a : Bool) {w : Nat}
     (hz : w < zB ∨ zB + nL ≤ w) (hwc : w ≠ ctl) : addLab zB cB nL ctl K F a w = F w := by
   step_facts Ly
   unfold addLab revLab
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), update_neq _ _ _ _ hwc]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    update_neq _ _ _ _ hwc]
 
 theorem cosetLab_off {F : Nat → Bool} (a : Bool) {w : Nat} (hz : w < zB ∨ zB + nL ≤ w) :
     cosetLab zB nL K F a w = F w := by
   unfold cosetLab; rw [ite_eq_right (by omega)]
 
 /-- the coset label's register holds the sum -/
-theorem zWord_cosetLab {F : Nat → Bool} (a : Bool) (hv : (if a then K else 0) + zWord zB nL F < 2 ^ nL) :
+theorem zWord_cosetLab {F : Nat → Bool} (a : Bool)
+    (hv : (if a then K else 0) + zWord zB nL F < 2 ^ nL) :
     zWord zB nL (cosetLab zB nL K F a) = (if a then K else 0) + zWord zB nL F := by
   have e : zWord zB nL (cosetLab zB nL K F a) =
       bitWord (((if a then K else 0) + zWord zB nL F).testBit) nL :=

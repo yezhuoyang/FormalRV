@@ -4,19 +4,21 @@ import Mathlib.Order.Basic
 /-!
 # Bounds on `foldl max` over a list
 
-This module holds the single shared copy of `foldl_max_le`: folding `max` over a list, starting under a bound
-`m` and never exceeding it at any element, stays under `m`; it is polymorphic in the element type and
-assumes the membership-bounded hypothesis, and `foldl_max_le_of_forall` derives the form for a global
-element bound. It also proves `foldl_max_replicate_one`, the congruence `foldl_congr_fn` for pointwise-equal
-step functions, `foldl_max_ge_init` and `le_foldl_max` (the fold is at least its seed and each
-element), and the anti-vacuity checks `foldl_max_le_is_tight` and
-`foldl_max_le_needs_the_hypothesis`. The statements mention only `List`, `Nat` and `max` and the file imports
-only Mathlib, so it sits below its consumers in `Arithmetic/`, `QParam/` and `QParamSpecSys/`.
+This module holds the single shared copy of `foldl_max_le`: folding `max` over a list, starting
+under a bound `m` and never exceeding it at any element, stays under `m`; it is polymorphic in the
+element type and assumes the membership-bounded hypothesis, and `foldl_max_le_of_forall` derives the
+form for a global element bound. It also proves `foldl_max_replicate_one`, the congruence
+`foldl_congr_fn` for pointwise-equal step functions, `foldl_max_ge_init` and `le_foldl_max` (the
+fold is at least its seed and each element), and the anti-vacuity checks `foldl_max_le_is_tight` and
+`foldl_max_le_needs_the_hypothesis`. The statements mention only `List`, `Nat` and `max` and the
+file imports only Mathlib, so it sits below its consumers in `Arithmetic/`, `QParam/` and
+`QParamSpecSys/`.
 
 Mathlib has no such lemma. The membership-bounded hypothesis is implied by a global bound, so this
-form covers the global-bound callers too. `foldl_max_mono_offset` in `QParam/ExA_Reversible.lean` is a
-different statement, monotonicity with an offset
-(`(∀ w, st₁ w ≤ st₂ w + c) → foldl max st₁ m₁ ≤ foldl max st₂ m₂ + c`), and is not a copy of this one.
+form covers the global-bound callers too. `foldl_max_mono_offset` in `QParam/ExA_Reversible.lean` is
+a different statement, monotonicity with an offset
+(`(∀ w, st₁ w ≤ st₂ w + c) → foldl max st₁ m₁ ≤ foldl max st₂ m₂ + c`), and is not a copy of this
+one.
 -/
 
 namespace FormalRV.Core

@@ -3,9 +3,9 @@ import FormalRV.Examples.Grover.Proof.StepRows
 /-!
 # Grover corpus rows: the program row
 
-This part proves the `groverProgram` row by a zero-band release calculus over `grGadgets`. `KZ` facts
-such as `kz_mcz_call_C`, `kz_groverIterationsC` and `kz_groverProgC` state which wires each call
-leaves zero, `grProgC_zeroAt_inputs` and its neighbours cover the bands of the `ensures`, and
+This part proves the `groverProgram` row by a zero-band release calculus over `grGadgets`. `KZ`
+facts such as `kz_mcz_call_C`, `kz_groverIterationsC` and `kz_groverProgC` state which wires each
+call leaves zero, `grProgC_zeroAt_inputs` and its neighbours cover the bands of the `ensures`, and
 `groverProgram_correct` and `groverProgram_row_closed` close the row;
 `groverProgram_row_is_satisfiable` shows it met at a witness.
 -/

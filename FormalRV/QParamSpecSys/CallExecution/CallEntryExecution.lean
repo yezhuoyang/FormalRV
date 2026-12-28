@@ -3,8 +3,8 @@ import FormalRV.QParamSpecSys.CallExecution.CallBoundaryCoherence
 /-!
 # Readiness premises from accepted call entry
 
-This module proves `enter_prefixes`: an accepted entry supplies every readiness, ordering and local space
-premise needed to reuse the callee's certificate.
+This module proves `enter_prefixes`: an accepted entry supplies every readiness, ordering and local
+space premise needed to reuse the callee's certificate.
 -/
 namespace FormalRV.QParamSpecSys.CallEntryExecution
 open FormalRV.System.SysProg Lifetimes CallMemoryReturn CallMemoryRefinement
@@ -58,7 +58,7 @@ theorem enter_prefixes {timing : SysParams} {env : String → Nat}
   have clockAt : callee.localState.lastStart ≤ start := by
     rw [localClock, ← startEq]
     exact clock
-  simpa only [← inputsEq] using! storage.ready_prefix_unordered callee.localState
+  simpa only [← inputsEq] using storage.ready_prefix_unordered callee.localState
     (inputsEq ▸ keys) readyAt clockAt sane partition
 
 #verify_clean enter_prefixes

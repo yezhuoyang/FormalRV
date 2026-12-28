@@ -5,10 +5,10 @@ import FormalRV.QParamSpec.Basis.MeasChainBasis
 # Forgetting the record band of a measurement mixture
 
 This module bridges the mixture ledger `MxLC` of measuring blocks to `specTriple`'s general-ket arm.
-`forgetRest` is linear (`forgetRest_smul`, `forgetRest_add`), so forgetting the record band collapses a
-`bandMix` onto its core (`forgetRest_bandMix`), and an `MxLC` row therefore satisfies the arm
-(`MxLC_forgetRest`, `MxLC_satisfiesKetStab`). The controls show that the band must be forgotten for the
-collapse to hold.
+`forgetRest` is linear (`forgetRest_smul`, `forgetRest_add`), so forgetting the record band
+collapses a `bandMix` onto its core (`forgetRest_bandMix`), and an `MxLC` row therefore satisfies
+the arm (`MxLC_forgetRest`, `MxLC_satisfiesKetStab`). The controls show that the band must be
+forgotten for the collapse to hold.
 -/
 
 set_option autoImplicit false

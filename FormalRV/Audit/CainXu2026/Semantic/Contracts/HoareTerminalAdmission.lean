@@ -12,16 +12,14 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 # Cain–Xu terminal measurement admission
 
 This module derives the admission of the terminal measurement from the parsed Cain–Xu top guard.
-`BandGeometry` is the numeric geometry read from the top requirement (the two `2·bits + 1` registers, the
-exponent band and its copy band), `terminalValues` names the prepared control for the shared terminal
-interfaces, and `terminal_geometry_of_top` derives the geometry from the top row, with `chain_records_eq`
-relating the chain's records. The measurement command, the positive-state lifting rule and the
-measurement-row consumer are the shared ones.
+`BandGeometry` is the numeric geometry read from the top requirement (the two `2·bits + 1`
+registers, the exponent band and its copy band), `terminalValues` names the prepared control for the
+shared terminal interfaces, and `terminal_geometry_of_top` derives the geometry from the top row,
+with `chain_records_eq` relating the chain's records. The measurement command, the positive-state
+lifting rule and the measurement-row consumer are the shared ones.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.CainXu2026.HoareTerminalAdmission
 open FormalRV.Framework FormalRV.Framework.BaseCom

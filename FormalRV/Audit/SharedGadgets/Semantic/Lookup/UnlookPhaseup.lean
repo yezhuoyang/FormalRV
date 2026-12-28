@@ -6,14 +6,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PPReleaseC
 /-!
 # `ge2021UnlookPhaseup`'s parsed body, and the masked-phase helpers other papers share: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.UnlookPhaseup` that read no program:
-`phCell`, `phLoop`, `posOf`, `tripOff`. Beverland2022, CainXu2026, GidneyEkera2021 and Zhou2025 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.UnlookPhaseup` keeps the rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.UnlookPhaseup` that read no
+program: `phCell`, `phLoop`, `posOf`, `tripOff`. Beverland2022, CainXu2026, GidneyEkera2021 and
+Zhou2025 use them. `FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.UnlookPhaseup` keeps the rows
+that read `GE2021.prog`.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
 

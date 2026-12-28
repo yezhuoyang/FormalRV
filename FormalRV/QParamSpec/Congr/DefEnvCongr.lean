@@ -4,11 +4,11 @@ import FormalRV.QParamSpec.QParam.QParamCtxCongr
 # Spec-triple congruence under a change of `define` table
 
 This module proves that a spec obligation transports between two `.prog` files whose `define` tables
-agree on the definitions an expression can reach. `DefClosedOn` and `DefAgreeOn` state reachability as a
-closed set and agreement on it, and `evalF_defEnv_congr` proves the congruence for `SExpr.evalF`. It
-lifts through bands, writers, kets and assertions (`band_wires_defEnv_congr`, `ket_toVec_defEnv_congr`)
-to the whole obligation, and the controls show that the hypotheses are inhabited and that agreement is
-needed (`evalF_defEnv_congr_needs_agreement`).
+agree on the definitions an expression can reach. `DefClosedOn` and `DefAgreeOn` state reachability
+as a closed set and agreement on it, and `evalF_defEnv_congr` proves the congruence for
+`SExpr.evalF`. It lifts through bands, writers, kets and assertions (`band_wires_defEnv_congr`,
+`ket_toVec_defEnv_congr`) to the whole obligation, and the controls show that the hypotheses are
+inhabited and that agreement is needed (`evalF_defEnv_congr_needs_agreement`).
 -/
 
 set_option autoImplicit false
@@ -285,7 +285,7 @@ theorem evalF_defEnv_congr_is_satisfiable (c : Ctx) :
       = SExpr.evalF deB 4 c (.app "dbl" [.lit 21])
     ∧ SExpr.evalF deA 4 c (.app "dbl" [.lit 21]) = ((42 : Nat) : ℂ) :=
   ⟨evalF_defEnv_congr deA deB ["dbl"] deA_deB_agree_on_dbl dbl_is_closed 4 _
-     (by intro x hx; simpa [SExpr.appsOf] using! hx) c, dbl_in_deA c⟩
+     (by intro x hx; simpa [SExpr.appsOf] using hx) c, dbl_in_deA c⟩
 
 /-- **And `DefAgreeOn` is really needed** — at a name the two tables disagree on, the same
     expression evaluates to `1` against one and `99` against the other. -/
@@ -453,8 +453,8 @@ theorem ket_denote_defEnv_congr (de1 de2 : DefEnv) (S : List String)
     and `ensures` are, so this is the statement that lets a proof about one artifact's assertion be
     a proof about another's. -/
 theorem assertion_toVec_defEnv_congr (de1 de2 : DefEnv) (S : List String)
-    (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (c : Ctx) (dim : Nat) (a : Assertion)
-    (h : ∀ x ∈ Assertion.appsOf a, x ∈ S) :
+    (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (c : Ctx) (dim : Nat)
+    (a : Assertion) (h : ∀ x ∈ Assertion.appsOf a, x ∈ S) :
     Assertion.toVec de1 fuel c dim a = Assertion.toVec de2 fuel c dim a := by
   simp only [Assertion.toVec, Ket.toVec,
     ket_denote_defEnv_congr de1 de2 S hag hcl fuel a.ket h c (fun _ => false)]
@@ -475,7 +475,7 @@ def bandCall : Band := .range .q (.lit 0) (.app "dbl" [.lit 3])
 
 theorem bandCall_calls_dbl : ∀ x ∈ Band.appsOf bandCall, x ∈ ["dbl"] := by
   intro x hx
-  simpa [bandCall, Band.appsOf, SExpr.appsOf] using! hx
+  simpa [bandCall, Band.appsOf, SExpr.appsOf] using hx
 
 /-- **The lift moves a real value.**  Same six wires under both tables — and six, not zero. -/
 theorem band_wires_defEnv_congr_is_satisfiable (c : Ctx) :
@@ -504,7 +504,7 @@ theorem writer_denote_defEnv_congr_is_satisfiable (c : Ctx) (f : BasisFn) :
       = Writer.denote deB 4 c (.ketConst false bandCall) f := by
   refine writer_denote_defEnv_congr deA deB ["dbl"] deA_deB_agree_on_dbl dbl_is_closed 4 c _ ?_ f
   intro x hx
-  exact bandCall_calls_dbl x (by simpa [Writer.appsOf] using! hx)
+  exact bandCall_calls_dbl x (by simpa [Writer.appsOf] using hx)
 
 /-! ## §7 The whole obligation transports — `specTriple` under a change of `DefEnv`
 
@@ -650,16 +650,16 @@ theorem specTriple_defEnv_congr (de1 de2 : DefEnv) (S : List String)
       | none => simp only
       | some post =>
           have hpreV : ∀ x ∈ Assertion.appsOf pre, x ∈ S := by
-            intro x hx; exact memL (memR hbl) x (by simpa [hpre] using! hx)
+            intro x hx; exact memL (memR hbl) x (by simpa [hpre] using hx)
           have hpostV : ∀ x ∈ Assertion.appsOf post, x ∈ S := by
-            intro x hx; exact memR (memR hbl) x (by simpa [hpost] using! hx)
+            intro x hx; exact memR (memR hbl) x (by simpa [hpost] using hx)
           have hketV : ∀ x ∈ Ket.appsOf post.ket, x ∈ S := hpostV
           simp only [assertion_toVec_defEnv_congr de1 de2 S hag hcl fuel d dim pre hpreV]
           cases hw : Assertion.asWriter post with
           | some w =>
               have hkw : post.ket = Ket.w w := asWriter_spec hw
               have hwv : ∀ x ∈ Writer.appsOf w, x ∈ S := by
-                rw [hkw] at hketV; simpa [Ket.appsOf] using! hketV
+                rw [hkw] at hketV; simpa [Ket.appsOf] using hketV
               simp only
               exact satisfiesWriter_defEnv_congr de1 de2 S hag hcl fuel dim w hwv d _
           | none =>

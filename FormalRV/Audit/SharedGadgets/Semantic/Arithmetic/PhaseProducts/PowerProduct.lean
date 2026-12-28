@@ -3,13 +3,14 @@ import FormalRV.QParamSpec.Basis.Rail
 /-!
 # The `powerProduct` gadget: model, classical act and commands
 
-This module gives the semantics of `powerProduct`, the gadget of `GE2021.shared.prog` that writes into its
-power-product band the bits `ppSpec(k, a, S)` of the address `a`, without reading any program: the
-`Nat`/`Bool` model (`ppFactor`, `ppProd`, `ppUpto`, `ppProd_eq`), the body as written (`ppSpecBody`, `ppLoop`),
-the circuit's classical act and its two-level tree induction (`ppInnerAct`, `ppOuterAct`, `ppFold_bands`,
-`ppPrefix_bands`), the commands (`ppInnerCom`, `ppOuterCom`) and their action on basis states
-(`ppWhole_basis`). GidneyEkera2021's `Arithmetic/PhaseProducts/PowerProduct` binds them to the parsed
-`ppSpec` define and lowers the parsed body; Gidney2025's lookup rows use the commands.
+This module gives the semantics of `powerProduct`, the gadget of `GE2021.shared.prog` that writes
+into its power-product band the bits `ppSpec(k, a, S)` of the address `a`, without reading any
+program: the `Nat`/`Bool` model (`ppFactor`, `ppProd`, `ppUpto`, `ppProd_eq`), the body as written
+(`ppSpecBody`, `ppLoop`), the circuit's classical act and its two-level tree induction
+(`ppInnerAct`, `ppOuterAct`, `ppFold_bands`, `ppPrefix_bands`), the commands (`ppInnerCom`,
+`ppOuterCom`) and their action on basis states (`ppWhole_basis`). GidneyEkera2021's
+`Arithmetic/PhaseProducts/PowerProduct` binds them to the parsed `ppSpec` define and lowers the
+parsed body; Gidney2025's lookup rows use the commands.
 -/
 
 set_option autoImplicit false
@@ -30,8 +31,8 @@ open FormalRV.Framework.BaseCom
 
 /-! ## §6 The `ppSpec` model — `Nat` and `Bool`, and no parse in it
 
-Built on its own, as `copyWindowTo`'s model is: a fuel error downstream cannot change what these say,
-and each line can be read against the define of `GE2021.shared.prog` by eye —
+Built on its own, as `copyWindowTo`'s model is: a fuel error downstream cannot change what these
+say, and each line can be read against the define of `GE2021.shared.prog` by eye —
 
     define ppSpec(k, a, S) = Π j < k . (1 - bit(S, j) + bit(S, j)*bit(a, j))
 
@@ -174,8 +175,8 @@ theorem ppInner_fold (addrBase ppBase i k : Nat) (hik : i < k) (hsep : addrBase 
       (∀ w : Nat, (∀ s : Nat, s < m → w ≠ ppBase + (1 + s) + 2 ^ i) →
           (List.range m).foldl (fun g s => ppInnerAct addrBase ppBase i s g) g w = g w)
       ∧ (∀ s : Nat, s < m →
-          (List.range m).foldl (fun g s => ppInnerAct addrBase ppBase i s g) g (ppBase + (1 + s) + 2 ^ i)
-            = xor (g (ppBase + (1 + s) + 2 ^ i))
+          (List.range m).foldl (fun g s => ppInnerAct addrBase ppBase i s g) g
+          (ppBase + (1 + s) + 2 ^ i) = xor (g (ppBase + (1 + s) + 2 ^ i))
                 (g (ppBase + (1 + s)) && g (addrBase + i))) := by
   intro m
   induction m with
@@ -191,8 +192,8 @@ theorem ppInner_fold (addrBase ppBase i k : Nat) (hik : i < k) (hsep : addrBase 
       have hT : (List.range n).foldl (fun g s => ppInnerAct addrBase ppBase i s g) g
             (ppBase + (1 + n) + 2 ^ i) = g (ppBase + (1 + n) + 2 ^ i) :=
         ihoff _ (fun s hs => by omega)
-      have hR : (List.range n).foldl (fun g s => ppInnerAct addrBase ppBase i s g) g (ppBase + (1 + n))
-            = g (ppBase + (1 + n)) :=
+      have hR : (List.range n).foldl (fun g s => ppInnerAct addrBase ppBase i s g) g
+        (ppBase + (1 + n)) = g (ppBase + (1 + n)) :=
         ihoff _ (fun s hs => by have : (1 : Nat) ≤ 2 ^ i := Nat.one_le_two_pow; omega)
       have hA : (List.range n).foldl (fun g s => ppInnerAct addrBase ppBase i s g) g (addrBase + i)
             = g (addrBase + i) :=
@@ -371,12 +372,12 @@ theorem ppPrefix_bands (addrBase ppBase k a : Nat) (hk : 0 < k)
     ∧ (∀ j : Nat, j < k → ppPrefixAct addrBase ppBase g (addrBase + j) = Nat.testBit a j) := by
   have h2k : (2 : Nat) ^ 1 ≤ 2 ^ k := Nat.pow_le_pow_right (by omega) (by omega)
   have haddr0 : g addrBase = Nat.testBit a 0 := by
-    have := haddr 0 hk; simpa using! this
+    have := haddr 0 hk; simpa using this
   refine ⟨fun S hS => ?_, fun S hS hSk => ?_, fun j hj => ?_⟩
   · -- S = 0 or S = 1
     interval_cases S
     · -- `hz 0` reads `g (ppBase + 0)`; the goal has already normalised it to `g ppBase`.
-      have h0 : g ppBase = false := by have := hz 0 (by omega); simpa using! this
+      have h0 : g ppBase = false := by have := hz 0 (by omega); simpa using this
       show update (update g ppBase (!g ppBase)) (ppBase + 1) _ (ppBase + 0) = _
       rw [update, ite_eq_right (by omega), update, ite_eq_left (by omega), h0]
       show (!false) = ppUpto a 0 1
@@ -447,7 +448,6 @@ theorem ppInnerLoop_basis (dim addrBase ppBase i k : Nat) (hik : i < k)
     (fun s hs g => ppInnerCom_basis dim addrBase ppBase i k s hik hsep hdim
       (by have := List.mem_range.mp hs; omega) g) f
 
-set_option maxHeartbeats 1000000 in
 /-- one whole outer trip, as a basis map — the seeding `CX` then the inner loop. -/
 theorem ppOuterCom_basis (dim addrBase ppBase k t : Nat) (hik : 1 + t < k)
     (hsep : addrBase + k ≤ ppBase) (hdim : ppBase + 2 ^ k ≤ dim) (f : BasisFn) :

@@ -93,7 +93,7 @@ theorem rotOf_conjTranspose {M : Square dim} (hM : Mᴴ = M) (θ : ℝ) :
 theorem rotOf_unitary {M : Square dim} (hM : Mᴴ = M) (hMM : M * M = 1) (θ : ℝ) :
     (rotOf θ M)ᴴ * rotOf θ M = 1 := by
   rw [rotOf_conjTranspose hM]
-  simpa using! rotOf_cancel hMM (-θ)
+  simpa using rotOf_cancel hMM (-θ)
 
 theorem rotOf_comm {M N : Square dim} (h : M * N = N * M) (θ : ℝ) :
     rotOf θ M * N = N * rotOf θ M := by
@@ -191,7 +191,7 @@ theorem ideal_commutes {D : Nat} (hD : D ≤ dim) {ae : ArrEnv} {off : Nat} {q :
 theorem commutesAt_ct {U : Square dim} {w : Nat} (h : CommutesAt U w) : CommutesAt Uᴴ w :=
   fun V ↦ by
     have := congrArg conjTranspose (h Vᴴ)
-    simpa [conjTranspose_mul, pad_u_conjTranspose] using! this.symm
+    simpa [conjTranspose_mul, pad_u_conjTranspose] using this.symm
 
 /-- **The truncation capsule**: nothing runs; the ideal is a unitary on the data; the error is
 any bound on what data observables can see of the difference. -/
@@ -302,8 +302,8 @@ theorem trunc_lowering {M O ρ : Square dim} (hM : Mᴴ = M) (hMM : M * M = 1) (
   have hV' : (Vᴴ)ᴴ * Vᴴ = 1 := by
     rw [conjTranspose_conjTranspose]; exact mul_eq_one_comm.mp hV
   have hMu : Mᴴ * M = 1 := by rw [hM]; exact hMM
-  have oM : Obs (M * O * M) := by simpa [hM] using! obs_conj hO M hMu
-  have oV1 : Obs (V * O * Vᴴ) := by simpa using! obs_conj hO Vᴴ hV'
+  have oM : Obs (M * O * M) := by simpa [hM] using obs_conj hO M hMu
+  have oV1 : Obs (V * O * Vᴴ) := by simpa using obs_conj hO Vᴴ hV'
   have oV2 : Obs (Vᴴ * O * V) := obs_conj hO V hV
   have key : (O * (ρ - rotOf θ M * ρ * (rotOf θ M)ᴴ)).trace =
       ((Real.sin θ ^ 2 : ℝ) : ℂ) * ((O * ρ).trace - (M * O * M * ρ).trace) -
@@ -367,7 +367,7 @@ theorem truncate_cert_sin (genv : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax :
     rw [hUr]
     have := trunc_lowering (axis_herm (dim := dim) hok.axis) (axis_invol hD hok.axis) hO.1 hp
       (reqTheta ae q)
-    simpa [truncEps, mul_assoc] using! this
+    simpa [truncEps, mul_assoc] using this
 
 /-- The truncation budget of a depth-`k` request is at most `2x·(x + 1)`, `x = π/2^k`. -/
 theorem truncEps_le_sharp (ae : ArrEnv) (q : Synthesis.Request) :
@@ -379,7 +379,8 @@ theorem truncEps_le_sharp (ae : ArrEnv) (q : Synthesis.Request) :
   have e : |Real.sin (reqTheta ae q)| = Real.sin x := by
     have h : reqTheta ae q = if q.neg then -x else x := rfl
     rw [h]
-    split <;> simp [Real.sin_neg, abs_neg, abs_of_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi hx hpi)]
+    split <;> simp [Real.sin_neg, abs_neg,
+      abs_of_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi hx hpi)]
   have hs : Real.sin x ≤ x := Real.sin_le hx
   have hs0 : 0 ≤ Real.sin x := Real.sin_nonneg_of_nonneg_of_le_pi hx hpi
   have hc : |Real.cos (reqTheta ae q)| ≤ 1 := Real.abs_cos_le_one _
@@ -400,7 +401,8 @@ theorem truncEps_le (ae : ArrEnv) (q : Synthesis.Request) :
   have e : |Real.sin (reqTheta ae q)| = Real.sin x := by
     have h : reqTheta ae q = if q.neg then -x else x := rfl
     rw [h]
-    split <;> simp [Real.sin_neg, abs_neg, abs_of_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi hx hpi)]
+    split <;> simp [Real.sin_neg, abs_neg,
+      abs_of_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi hx hpi)]
   have hs0 : 0 ≤ Real.sin x := Real.sin_nonneg_of_nonneg_of_le_pi hx hpi
   have hs1 : Real.sin x ≤ 1 := Real.sin_le_one x
   have hc : |Real.cos (reqTheta ae q)| ≤ 1 := Real.abs_cos_le_one _
@@ -410,8 +412,8 @@ theorem truncEps_le (ae : ArrEnv) (q : Synthesis.Request) :
 
 /-- **The pass chain's endpoint with truncation, and no synthesis hypothesis.**  Every
 synthesis request is dropped; the artifact's channel is within `Σ 2·|sin θ|·(|sin θ| + |cos θ|)`
-over the dropped rotations — at most `Σ 4π/2^k` — of the source's, in the observable (trace-distance) sense, up
-to junk on fresh resources. -/
+over the dropped rotations — at most `Σ 4π/2^k` — of the source's, in the observable
+(trace-distance) sense, up to junk on fresh resources. -/
 theorem ground_endpoint_truncate (gs : GadgetEnv) (genvC : PPMGadgetEnv) (ae : ArrEnv)
     (dim D Bmax Rmax ab mb ma : Nat) (env : VarEnv) (c : Circ) (T : QParamPPMAST)
     (hgs : GadgetsOK gs) (hlibC : LibCompiled gs genvC)

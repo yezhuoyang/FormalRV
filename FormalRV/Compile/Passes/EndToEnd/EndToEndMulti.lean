@@ -56,10 +56,11 @@ theorem compile_soundM_multi (data : List Seg) {anc : CodeBlock}
       ⟨cur, [], [], 0, mir⟩ v q Γ')
     (hbind : ∀ x ∈ vbinders v, x ∉ vbelow rd v)
     (env : VarEnv) (aenv : ArrEnv)
-    (hinfam : InFamilies L sel (segLayout data) (segsK data) μ (desugared gs) fuel .global [] (.lit 0)
-      { env := env, aenv := aenv, base := 0 } (desugar p))
+    (hinfam : InFamilies L sel (segLayout data) (segsK data) μ (desugared gs) fuel .global []
+    (.lit 0) { env := env, aenv := aenv, base := 0 } (desugar p))
     (hok : LeavesOK (segLayout data) (segsK data)
-      (segsK data + anc.k * ca) (CallOK (segLayout data) (segsK data) (segsK data + anc.k * ca) env vgs fuel)
+      (segsK data + anc.k * ca)
+      (CallOK (segLayout data) (segsK data) (segsK data + anc.k * ca) env vgs fuel)
       { env := env, aenv := aenv, base := 0 } v)
     (hq : QOK (codeModelM (multiCode data anc) (segsN data + anc.n * ca) (multiPlace data anc)
         (Layout.encDeliver (multiV data ancCert ca).matrix (segsK data) anc.k))
@@ -70,12 +71,14 @@ theorem compile_soundM_multi (data : List Seg) {anc : CodeBlock}
         (Layout.encDeliver (multiV data ancCert ca).matrix (segsK data) anc.k))
       (wireOf (segLayout data) (segsK data) (segsK data + anc.k * ca) anc.k)
       (FCallOK (codeModelM (multiCode data anc) (segsN data + anc.n * ca) (multiPlace data anc)
-        (Layout.encDeliver (multiV data ancCert ca).matrix (segsK data) anc.k)) (wireOf (segLayout data) (segsK data) (segsK data + anc.k * ca) anc.k) qgs fuel)
+        (Layout.encDeliver (multiV data ancCert ca).matrix (segsK data) anc.k))
+        (wireOf (segLayout data) (segsK data) (segsK data + anc.k * ca) anc.k) qgs fuel)
       (qenv { env := env, aenv := aenv, base := 0 }) q)
     (hC : (qenv { env := env, aenv := aenv, base := 0 }).eval C ≤ fuel)
     (R : Density (segsK data + anc.k * ca)) (src : CReg → Nat → Bool) (r y : Nat → Bool) :
     ∃ S T, eval (CanonicalPreparation.sourceLeaf (segsK data) (segsK data + anc.k * ca)) gs fuel
-          { env := env, aenv := aenv } p ⟨(dataWiring (segsK data) (segsK data + anc.k * ca)).view R, src⟩ =
+          { env := env, aenv := aenv } p
+          ⟨(dataWiring (segsK data) (segsK data + anc.k * ca)).view R, src⟩ =
         .ok S ∧
       run (codeModelM (multiCode data anc) (segsN data + anc.n * ca) (multiPlace data anc)
           (Layout.encDeliver (multiV data ancCert ca).matrix (segsK data) anc.k)) qgs fuel

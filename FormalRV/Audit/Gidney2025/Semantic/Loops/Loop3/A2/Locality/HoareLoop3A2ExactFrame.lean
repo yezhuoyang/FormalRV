@@ -3,13 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Ou
 /-!
 # Tight spectator frame of the A2 step
 
-This module shows that tight spectator framing also preserves the two unused helper padding wires; only
-the arithmetic rails and the distinct flag are excluded from the frame. `retained_off` and `final_off`
-read the retained and final labels off the changed bands, and `output_off` gives the step's output there.
+This module shows that tight spectator framing also preserves the two unused helper padding wires;
+only the arithmetic rails and the distinct flag are excluded from the frame. `retained_off` and
+`final_off` read the retained and final labels off the changed bands, and `output_off` gives the
+step's output there.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2ExactFrame
 
@@ -38,7 +38,7 @@ theorem retained_off (k bits off ab pp tOff : Nat) (tanf : Nat → Nat) (f : Nat
   rw [bandOverW_off _ _ _ _ q (fun i hi ↦ by omega)]
   rw [final_rest off (bits - 1) _ (by
     intro i hi
-    simpa only [Nat.add_assoc] using!
+    simpa only [Nat.add_assoc] using
       loaded_carry k bits off ab pp tOff tanf f hk hd ha hc i (by omega))
     q (fun i hi ↦ by omega)]
   exact loaded_frame k bits off ab pp tOff tanf f hk hd ha q (fun i hi ↦ by omega) hp

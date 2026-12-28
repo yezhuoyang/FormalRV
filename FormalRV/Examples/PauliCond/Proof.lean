@@ -10,18 +10,19 @@ import FormalRV.Arithmetic.Correctness
 /-!
 # Source spec of `PauliCond.prog` proved
 
-This module reads the `program` spec row of `FormalRV/Examples/PauliCond/PauliCond.prog` (`condReq`), pins its
-binders, `requires`, `assumes` and `ensures` against the parse by `rfl`, and proves the source triple
-`cond_correct` for `for 0≤i<n: if bit(cst,i): X(i)`, where the `if` is decided at elaboration. The basis action
-of the loop is computed by `condflip_lt` and `condflip_ge`, `constLoad_row` proves the row for any spec block of
-this shape, and `cond_pre_is_satisfiable` exhibits a witness. `FormalRV.Examples.PauliCond.PPMSpecSat` uses the
-triple to discharge the `.qppm` obligation, and `FormalRV.Examples.PauliCall.Proof` reuses `constLoad_row` for
-the gadget-call rung.
+This module reads the `program` spec row of `FormalRV/Examples/PauliCond/PauliCond.prog`
+(`condReq`), pins its binders, `requires`, `assumes` and `ensures` against the parse by `rfl`, and
+proves the source triple `cond_correct` for `for 0≤i<n: if bit(cst,i): X(i)`, where the `if` is
+decided at elaboration. The basis action of the loop is computed by `condflip_lt` and `condflip_ge`,
+`constLoad_row` proves the row for any spec block of this shape, and `cond_pre_is_satisfiable`
+exhibits a witness. `FormalRV.Examples.PauliCond.PPMSpecSat` uses the triple to discharge the
+`.qppm` obligation, and `FormalRV.Examples.PauliCall.Proof` reuses `constLoad_row` for the
+gadget-call rung.
 
 The `.qppm` obligation takes the source triple as a hypothesis at each admitted point
-(`ppmSpecSat_of_denote_cEquiv`, `ppmSpecSat_of_resourceLocal`); proving it here means the obligation rests on
-no assumed `.prog` spec. The `none` in each pinned `Assertion` is its `err` field: every block is an exact
-claim, with no `within` bound.
+(`ppmSpecSat_of_denote_cEquiv`, `ppmSpecSat_of_resourceLocal`); proving it here means the obligation
+rests on no assumed `.prog` spec. The `none` in each pinned `Assertion` is its `err` field: every
+block is an exact claim, with no `within` bound.
 -/
 
 namespace FormalRV.Examples.PauliCond
@@ -50,7 +51,8 @@ theorem cond_requires :
 
 theorem cond_assumes :
     condReq.assumes
-      = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none, []⟩ := rfl
+      = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none,
+      []⟩ := rfl
 
 
 theorem cond_ensures :
@@ -163,7 +165,8 @@ theorem constLoad_row (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (dim W K
     --   `Nat.testBit_xor` against it; `simp` beta-reduces first.
     · rw [condflip_lt K W _ w hw, writeBits_range, writeBits_range, ite_eq_left hw, ite_eq_left hw]
       exact (Nat.testBit_xor j K w).symm
-    · rw [condflip_ge K W _ w (by omega), writeBits_range, writeBits_range, ite_eq_right hw, ite_eq_right hw]
+    · rw [condflip_ge K W _ w (by omega), writeBits_range, writeBits_range, ite_eq_right hw,
+        ite_eq_right hw]
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 /-- **`PauliCond`'s program satisfies its file's spec**, at a symbolic trip count and a
@@ -187,8 +190,8 @@ theorem cond_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim N CST : Nat)
   --   only this block's own two value facts are supplied.
   constLoad_row _ de F c dim N CST "v" "n" "cst"
     cond_binders cond_assumes cond_ensures
-    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hNc))
-    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hCc)) hdim
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc))
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hCc)) hdim
 /-- **Anti-vacuity — a witness where both arms of the conditional fire.**  `cst = 2` at `n = 2`
 has bit 0 clear and bit 1 set, so the `else` arm is exercised at trip 0 and the `then` arm at trip
 1.  A witness at `cst = 3` would take the `then` arm twice and prove nothing about the `else`. -/
@@ -204,7 +207,7 @@ theorem cond_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
   -- The third conjunct `cst < 2^n` needs a `norm_num` chaser.  `simp` reduces it to
   --   `2 < ⌊(2^2).re⌋` — a ℂ-valued power projected back to ℤ — which it will not evaluate.
   --   `pauli`/`seq` never met this because their `requires` carries no `pow`.
-  simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toI, toN]
+  simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toI]
   norm_num
 
 

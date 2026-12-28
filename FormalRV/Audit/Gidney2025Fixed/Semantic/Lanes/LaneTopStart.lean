@@ -10,8 +10,6 @@ clean on the clean register, so the state after them is Gidney2025's (`start_inv
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
@@ -50,12 +48,12 @@ include hu hTab N hra hrow
 
 /-- after the Hadamards and the approximate modexp, with its records forgotten -/
 theorem start_invL :
-    BrInv [] (RAw u) (Gidney2025.PrimesFramed.SxQ u) (fun _ _ ↦ c0 u) (fun _ x ↦ L2 u x.1 (eA T u x))
-      (c_eval C (ψ1 u * (ψ1 u)ᴴ)) := by
+    BrInv [] (RAw u) (Gidney2025.PrimesFramed.SxQ u) (fun _ _ ↦ c0 u)
+    (fun _ x ↦ L2 u x.1 (eA T u x)) (c_eval C (ψ1 u * (ψ1 u)ᴴ)) := by
   have hw := cA_values c u hu
   let cα : Ctx := OnePrimeFramed.ampC (cA c u) (α1 u)
   have hwα : ∀ s, cα.lookupVar s = (uA u s : ℂ) := fun s ↦ by
-    simpa [cα, OnePrimeFramed.ampC, Ctx.lookupVar] using! hw s
+    simpa [cα, OnePrimeFramed.ampC, Ctx.lookupVar] using hw s
   have hamp : ∀ n, cα.lookupAmp "α" n = α1 u n := OnePrimeFramed.ampC_lookup _ _
   have hokA : OnePrimeFramed.Subst.okP gDefs [] [] [] arowL.requires = true := by decide
   have hrα : SProp'.holds gDefs (aFuel F (uA u)) cα arowL.requires :=
@@ -83,8 +81,8 @@ theorem start_invL :
     have e := a_in_densityL F cα (uA u) hwα hrα
     rw [hdim] at e
     rw [e, superOf_eq_ket]
-    have hv : ∑ x ∈ A0 (uA u), TailFramed.tamp cα (uA u) x • f_to_vec (u "dim") (labAL (uA u) x.1 x.2 0 0) =
-        ψ1 u := by
+    have hv : ∑ x ∈ A0 (uA u), TailFramed.tamp cα (uA u) x • f_to_vec (u "dim")
+      (labAL (uA u) x.1 x.2 0 0) = ψ1 u := by
       unfold A0 TailFramed.tamp ψ1
       rw [hdim, uA_ne u "m" (by decide), Finset.sum_product,
         Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr (Nat.two_pow_pos _))
@@ -138,7 +136,8 @@ theorem start_invL :
   rw [hrest] at hpost
   have hout : Ket.toVec gDefs (aFuel F (uA u)) cα (u "dim") famOutL *
       (Ket.toVec gDefs (aFuel F (uA u)) cα (u "dim") famOutL)ᴴ =
-      superOf (u "dim") (Gidney2025.PrimesFramed.SxQ u) (fun _ ↦ c0 u) (fun x ↦ L2 u x.1 (eA T u x)) := by
+      superOf (u "dim") (Gidney2025.PrimesFramed.SxQ u) (fun _ ↦ c0 u)
+        (fun x ↦ L2 u x.1 (eA T u x)) := by
     have e := a_out_densityL F cα T (uA u) hwα hTab hrα
     rw [hdim] at e
     rw [e, superOf_eq_ket, superOf_eq_ket]

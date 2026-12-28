@@ -4,10 +4,11 @@ import FormalRV.Compile.Lowering.Walk.Loop.LoopBinderContext
 /-!
 # Record families across rebinding a loop variable
 
-Retained record histories survive rebinding an unrelated loop variable. The checks `familyFree` and `free`
-cover family bounds, pitch, base and every body row. A family's own binder shadows the outer value, so its
-bound occurrences in body rows do not falsely invalidate an imported family (`under_inner`). `family_writes`,
-`known`, `writes_eq`, `represents` and `tracks` show that the records are unchanged.
+Retained record histories survive rebinding an unrelated loop variable. The checks `familyFree` and
+`free` cover family bounds, pitch, base and every body row. A family's own binder shadows the outer
+value, so its bound occurrences in body rows do not falsely invalidate an imported family
+(`under_inner`). `family_writes`, `known`, `writes_eq`, `represents` and `tracks` show that the
+records are unchanged.
 -/
 
 namespace FormalRV.Compile.RecordFamilyBinderContext
@@ -40,8 +41,8 @@ theorem scalars (env : Environment) (binder : String) (value : Nat) :
 theorem under_inner (vars : String → Nat) (tables : FormalRV.Symbolic.ArrEnv)
     (binder inner : String) (value iteration : Nat) (index : IdxExpr)
     (unused : (inner == binder || IndexScope.absent binder index) = true) :
-    index.eval (Symbolic.Env.update (Symbolic.Env.update vars binder value) inner iteration) tables =
-      index.eval (Symbolic.Env.update vars inner iteration) tables := by
+    index.eval (Symbolic.Env.update (Symbolic.Env.update vars binder value) inner iteration)
+    tables = index.eval (Symbolic.Env.update vars inner iteration) tables := by
   rcases Bool.or_eq_true_iff.mp unused with shadowed | absent
   · have equal := beq_iff_eq.mp shadowed
     subst inner

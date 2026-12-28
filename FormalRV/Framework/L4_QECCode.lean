@@ -1,10 +1,10 @@
 /-!
 # QEC code interface of the four-layer framework
 
-This module defines `QECCode`, a quantum LDPC code given by its `[[n, k, d]]` parameters and its X and Z
-parity-check matrices, as the bottom layer of the four-layer software-stack framework. It also defines
-`f_code`, a stub for the subthreshold logical-error-rate ansatz that returns the physical error rate
-unchanged.
+This module defines `QECCode`, a quantum LDPC code given by its `[[n, k, d]]` parameters and its X
+and Z parity-check matrices, as the bottom layer of the four-layer software-stack framework. It also
+defines `f_code`, a stub for the subthreshold logical-error-rate ansatz that returns the physical
+error rate unchanged.
 -/
 
 namespace FormalRV.Framework

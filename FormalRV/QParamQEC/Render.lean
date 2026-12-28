@@ -4,10 +4,10 @@ import FormalRV.QParamQEC.File
 # Printer for `.qec` files
 
 This module prints a `QecFile` back as `.qec` source text. It recovers
-addresses `family[block][logical]` from flat patch indices (`addrOf`), prints regions, statements and
-guards (`guardOf` reads a guard back out of its Iverson bracket), prints the desugared one-trip loops of
-`if` and `call` back in their source form, and renders typed registers and gadget blocks. The entry
-points are `renderFile` and `renderLibrary`.
+addresses `family[block][logical]` from flat patch indices (`addrOf`), prints regions, statements
+and guards (`guardOf` reads a guard back out of its Iverson bracket), prints the desugared one-trip
+loops of `if` and `call` back in their source form, and renders typed registers and gadget blocks.
+The entry points are `renderFile` and `renderLibrary`.
 
 ## Use
 
@@ -233,7 +233,7 @@ def findClose (k : Scope) : Nat → List Item → Option Nat
       else (findClose k d rest).map (· + 1)
   termination_by _d l => l.length
   decreasing_by
-    all_goals (simp [List.length_cons, List.length_drop]; try omega)
+    all_goals (simp [List.length_cons, List.length_drop])
 
 /-- **The indenter.**  Two spaces per open block.
 
@@ -334,7 +334,8 @@ def stmtItems (D : QecDecl) : QECStmt → List Item
   | .split none => [.leaf "split"]
   -- Shorter than the grammar: `.extract` holds rounds and nothing else — no address, no `c[…)`.
   | .extract r (some st) =>
-      [.leaf ("extract " ++ saddrOf st.blk ++ " rounds=" ++ r.pretty ++ " -> " ++ bandOf "c" st.dst)]
+      [.leaf ("extract " ++ saddrOf st.blk ++ " rounds=" ++ r.pretty ++ " -> " ++
+        bandOf "c" st.dst)]
   | .extract r none => [.leaf ("extract rounds=" ++ r.pretty)]
   | .decode r (some b) => [.leaf ("decode rounds=" ++ r.pretty ++ " " ++ bandOf "c" b)]
   | .decode r none => [.leaf ("decode rounds=" ++ r.pretty)]
@@ -492,16 +493,18 @@ def itemsOf (R : List String) (D : QecDecl) : QECProg → List Item
   | .seq (.forRange vg lo1 g thn) (.seq (.forRange ve lo2 ge els) rest) =>
       match iteHdr vg ve lo1 lo2 g ge with
       | some gs =>
-          blockOf ("if " ++ gs) (itemsOf R D thn) ++ blockOf "else" (itemsOf R D els) ++ itemsOf R D rest
+          blockOf ("if " ++ gs) (itemsOf R D thn) ++ blockOf "else" (itemsOf R D els) ++
+            itemsOf R D rest
       | none => loopItems R D vg lo1 g thn ++ (loopItems R D ve lo2 ge els ++ itemsOf R D rest)
   | .seq a b => itemsOf R D a ++ itemsOf R D b
   termination_by p => 2 * QECProg.nodes p
   decreasing_by
-    all_goals (try simp [QECProg.nodes])
+    all_goals (simp [QECProg.nodes])
     all_goals omega
 
 /-- A loop node: the head of a call, a lone `if` arm, or an ordinary `for`. -/
-def loopItems (R : List String) (D : QecDecl) (v : String) (lo hi : IdxExpr) (b : QECProg) : List Item :=
+def loopItems (R : List String) (D : QecDecl) (v : String) (lo hi : IdxExpr) (b : QECProg) :
+    List Item :=
   if v.startsWith aPrefix then peelSnaps R D [(v, lo, hi)] b
   else
     match armHdr v lo hi with
@@ -512,7 +515,8 @@ def loopItems (R : List String) (D : QecDecl) (v : String) (lo hi : IdxExpr) (b 
 
 /-- Peel a call's argument snapshots — the outer `#a<ln>$k` binders, whose `lo` is the argument as
 written in the caller's scope. -/
-def peelSnaps (R : List String) (D : QecDecl) (acc : List (String × IdxExpr × IdxExpr)) : QECProg → List Item
+def peelSnaps (R : List String) (D : QecDecl) (acc : List (String × IdxExpr × IdxExpr)) :
+    QECProg → List Item
   | .forRange v lo hi b =>
       if v.startsWith aPrefix then peelSnaps R D (acc ++ [(v, lo, hi)]) b
       else
@@ -530,7 +534,7 @@ def peelSnaps (R : List String) (D : QecDecl) (acc : List (String × IdxExpr × 
   | .seq a b => honestLoops acc (itemsOf R D a ++ itemsOf R D b)
   termination_by p => 2 * QECProg.nodes p
   decreasing_by
-    all_goals (try simp [QECProg.nodes])
+    all_goals (simp [QECProg.nodes])
     all_goals omega
 
 /-- Peel the formal binders, one per snapshot and in the same order, then emit the call block.
@@ -551,7 +555,7 @@ def peelBinds (R : List String) (D : QecDecl) (snaps done : List (String × IdxE
   | .seq a b => honestLoops (snaps ++ done) (itemsOf R D a ++ itemsOf R D b)
   termination_by p => 2 * QECProg.nodes p
   decreasing_by
-    all_goals (try simp [QECProg.nodes])
+    all_goals (simp [QECProg.nodes])
     all_goals omega
 
 end
@@ -621,7 +625,8 @@ a `codes:` line on its own is not a complete declaration — an emitter that pri
 `[[n,k,d]]` header would produce files its own reader refuses. -/
 def codeTypeLines (f : QecFile) : List String :=
   f.types.flatMap (fun t =>
-    let hdr := "  " ++ t.tyName ++ " [[" ++ toString t.n ++ "," ++ toString t.k ++ "," ++ t.dStr ++ "]]"
+    let hdr := "  " ++ t.tyName ++ " [[" ++ toString t.n ++ "," ++ toString t.k ++ "," ++
+      t.dStr ++ "]]"
     match t.stab with
     | none   => [hdr]
     | some d => (hdr ++ ":") :: stabBlockLines d)
@@ -650,10 +655,10 @@ def resourceLine (kvs : List (String × IdxExpr)) : String :=
 /-! ## §9. Gadget blocks — what a library is made of.
 
 Four of the fourteen `.qppm` artifacts have no `program` block at all: `primer`, `cuccaro`,
-`gidney`, `modmult`.  They are libraries, they exist to be called, and `FormalRV/QParamPPM/File.lean`
-admits them for exactly that reason.  A `.qppm` library that could not compile to a `.qec` library
-would leave four of the fourteen with nothing to compile to — which is how they came to be reported
-as `OK nodes=1` for a program that does not exist. -/
+`gidney`, `modmult`.  They are libraries, they exist to be called, and
+`FormalRV/QParamPPM/File.lean` admits them for exactly that reason.  A `.qppm` library that could
+not compile to a `.qec` library would leave four of the fourteen with nothing to compile to — which
+is how they came to be reported as `OK nodes=1` for a program that does not exist. -/
 
 /-- `gadget nm(a, b):` followed by its body, indented. -/
 def gadgetBlock (D : QecDecl) (nm : String) (formals : List String) (body : QECProg)
@@ -701,7 +706,8 @@ def renderFile (f : QecFile) : String :=
        ++ ", anc: " ++ f.anc.pretty ++ "]"
        ++ (if f.regs.isEmpty then regListOf f.decl.families
            else " (" ++ String.intercalate ", "
-                  (f.regs.map (fun r => r.tyName ++ "[" ++ r.count.pretty ++ "] " ++ r.name)) ++ ")")
+                  (f.regs.map (fun r => r.tyName ++ "[" ++ r.count.pretty ++ "] " ++ r.name)) ++
+                  ")")
        ++ ":") :: body
   let res := if f.claims.isEmpty then [] else ["", resourceLine f.claims]
   String.intercalate "\n" (hdr ++ codes ++ gads ++ prog ++ res) ++ "\n"

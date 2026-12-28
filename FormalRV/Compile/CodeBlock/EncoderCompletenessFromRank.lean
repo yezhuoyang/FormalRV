@@ -5,9 +5,9 @@ import FormalRV.Compile.CodeBlock.LogicalEncoderCoverage
 # Encoder completeness from the declared binary rank
 
 This module shows that a stabilized isometric encoder with the declared binary rank fills the whole
-codespace (`fills`). The dimension comes from physical Pauli commutation duals, not from an assumed complete
-encoder. `exact_complete` derives the full exact-arithmetic completeness checker's conclusion from rank and
-isometry, via `right_projector`, `scaled_projector` and `unnormalize`.
+codespace (`fills`). The dimension comes from physical Pauli commutation duals, not from an assumed
+complete encoder. `exact_complete` derives the full exact-arithmetic completeness checker's
+conclusion from rank and isometry, via `right_projector`, `scaled_projector` and `unnormalize`.
 -/
 
 namespace FormalRV.Compile.EncoderCompletenessFromRank
@@ -41,7 +41,7 @@ theorem fills (code : CodeBlock) (hc : checkCode code = true)
     intro a b hab
     have h := congrArg (fun u : space w ↦ e.matrix.conjTranspose *ᵥ u.val) hab
     simpa only [f, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVec_mulVec,
-      e.isometry, Matrix.one_mulVec] using! h
+      e.isometry, Matrix.one_mulVec] using h
   have hd : Module.finrank ℂ (Fin (2 ^ code.k) → ℂ) = Module.finrank ℂ (space w) := by
     rw [basis_dimension code hc w hw hr]
     simp
@@ -90,7 +90,7 @@ theorem scaled_projector (code : CodeBlock) (hc : checkCode code = true)
     intro op hop
     have h := congrArg Matrix.conjTranspose (hs op hop)
     simpa only [Matrix.conjTranspose_mul,
-      signedMatrix_hermitian code.n (denseOper code.n op) (denseOper_real _ _)] using! h
+      signedMatrix_hermitian code.n (denseOper code.n op) (denseOper_real _ _)] using h
   rw [Matrix.mul_assoc, right_projector _ _ _ hright, Matrix.mul_smul] at hl
   exact hl
 
@@ -100,7 +100,7 @@ theorem unnormalize {P L : Type*} [Fintype P] [Fintype L] [DecidableEq P] [Decid
       e.witness.amplitudes.map GaussianInt.toComplex *
         (e.witness.amplitudes.map GaussianInt.toComplex).conjTranspose := by
   have hp := (of_decide_eq_true e.accepted).1
-  haveI : Nonempty (Fin e.witness.normSquared) := ⟨⟨0, hp⟩⟩
+  have : Nonempty (Fin e.witness.normSquared) := ⟨⟨0, hp⟩⟩
   have hn := EncodingIsometry.normalization_norm (S := Fin e.witness.normSquared)
   simp only [Fintype.card_fin] at hn
   simp only [ExactMatrixEncoder.Witness.matrix, Matrix.conjTranspose_smul,

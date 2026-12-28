@@ -5,17 +5,16 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.PowerProduct
 /-!
 # Full-state row of the `powerProduct` leaf
 
-This module parses the `powerProduct` gadget of `GE2021.prog` and proves its full-state row. The leaf
-writes into its clear power-product band the word `ppWordN` whose bit `S` is `ppSpec(k, a, S)` for the
-address `a`, and every wire off the band keeps its value (`action_off`, `pp_pairAction`). The row is
-`pp_block`, with the parsed call `pp_parsedCall` and the row's action `pp_rowAction`.
+This module parses the `powerProduct` gadget of `GE2021.prog` and proves its full-state row. The
+leaf writes into its clear power-product band the word `ppWordN` whose bit `S` is `ppSpec(k, a, S)`
+for the address `a`, and every wire off the band keeps its value (`action_off`, `pp_pairAction`).
+The row is `pp_block`, with the parsed call `pp_parsedCall` and the row's action `pp_rowAction`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.PowerProduct`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The `powerProduct` leaf under its full-state row
 
@@ -73,7 +72,7 @@ theorem ppOuter_off (ab pp k t : Nat) (ht : 1 + t < k) (g : BasisFn) (q : Nat)
 theorem action_off (ab pp k : Nat) (hk : 0 < k) (f : BasisFn) (q : Nat)
     (hq : q < pp ∨ pp + 2 ^ k ≤ q) : action ab pp k f q = f q := by
   have h2 : 2 ≤ 2 ^ k := by
-    have := Nat.pow_le_pow_right (show 0 < 2 by decide) (show 1 ≤ k by omega); simpa using! this
+    have := Nat.pow_le_pow_right (show 0 < 2 by decide) (show 1 ≤ k by omega); simpa using this
   show ppFold ab pp (k - 1) (ppPrefixAct ab pp f) q = f q
   unfold ppFold
   rw [foldl_off (List.range (k - 1)) (fun t h ↦ ppOuterAct ab pp t h) q
@@ -209,7 +208,8 @@ theorem pp_geom (F : Nat) (c : Ctx) {dim k ab pp : Nat} (hc : Binds c (ppBinds d
     (hr : SProp'.holds newDefs F c newPP.requires) : PPGeom dim k ab pp := by
   obtain ⟨h1, h2, h3⟩ := hr
   exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "k" k)) h1,
-    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "addrBase" ab))
+    le_of_holds _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "addrBase" ab))
       (valN_var _ _ _ _ _ (hc.get "k" k))) (valN_var _ _ _ _ _ (hc.get "ppBase" pp)) h2,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppBase" pp))
       (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "k" k))))

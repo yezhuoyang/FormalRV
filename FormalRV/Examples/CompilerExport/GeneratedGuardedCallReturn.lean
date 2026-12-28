@@ -12,8 +12,6 @@ open CallReturnCorrect (env context before)
 open CallReturnFixture (source target)
 
 set_option Elab.async false
-set_option maxRecDepth 30000
-set_option maxHeartbeats 2000000
 
 def gadgets : PPMGadgetEnv := source.gadgets.map fun g ↦
   if g.name = "refresh" then

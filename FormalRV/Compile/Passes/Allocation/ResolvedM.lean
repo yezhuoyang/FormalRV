@@ -4,8 +4,8 @@ import FormalRV.Compile.Passes.Layout.LayoutRulesM
 /-!
 # S6 over a family table: resolution as inference rules
 
-`Resolves fams rsums C`: the rules of S6 for a program over the families `fams` (a data operand is in
-one of them).  Resolution decides def-use only, so the protocol table does not occur; the
+`Resolves fams rsums C`: the rules of S6 for a program over the families `fams` (a data operand is
+in one of them).  Resolution decides def-use only, so the protocol table does not occur; the
 definitions, bindings and states are those of the single-family `Resolve`.
 -/
 
@@ -151,7 +151,8 @@ inductive Resolves (fams : List String) (rsums : String → Option RSum) (C : Id
       (hfree : opsFree [.data a, .data b, .data t] = true)
       (hpfree : (toffPorts pre x₁ us ns x₂ post).all srcFree = true)
       (hrec : (toffRecords pre x₁ us ns x₂ post).all (fun r ↦ srcFree r.idx) = true)
-      (hdist : FormalRV.Compile.Passes.Layout.sdistinctAll (toffRecords pre x₁ us ns x₂ post) = true)
+      (hdist : FormalRV.Compile.Passes.Layout.sdistinctAll (toffRecords pre x₁ us ns x₂ post) =
+        true)
       (hkind : a.lkind = .z ∧ b.lkind = .z ∧ t.lkind = .z)
       (hlen : us.length = 7 ∧ ns.length = 3)
       (hmir : (toffRecords pre x₁ us ns x₂ post).all (fun r ↦ !Δ.mirror.contains r.reg) = true)

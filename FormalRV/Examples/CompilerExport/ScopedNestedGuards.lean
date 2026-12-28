@@ -11,8 +11,6 @@ open TranslationValidation (Environment)
 open ScopedCursorSequence (before context input)
 open ScopedSequenceCorrect (environment)
 
-set_option maxRecDepth 10000
-
 def cfg : LocalLowering.Config := { code := NestedRuntimeGuardsFixture.target.codes[0] }
 def source := NestedRuntimeGuardsFixture.source.progBody.getD .nop
 def compiled := (ScopedControlLowering.lower cfg 1 before source).toOption.get (by rfl)

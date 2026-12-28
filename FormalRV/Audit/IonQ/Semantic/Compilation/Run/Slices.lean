@@ -31,7 +31,6 @@ complementing the target, adding, and complementing again.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -71,7 +70,6 @@ structure ComplCLay (n kap tB cB zB cb dim : Nat) : Prop where
   cr : cB + (kap - 1) ≤ cb ∨ cb + (kap - 1) ≤ cB
   zr : zB + kap ≤ cb ∨ cb + (kap - 1) ≤ zB
 
-set_option maxHeartbeats 2000000 in
 /-- **`iqComplC(n, kap, K, tB, cB, zB, cb)` on words**, called on the caller's wires.  The
 target `T` on `[tB, tB + n)` becomes `complCVal n kap K T`; the carries and the pad are clear
 before and after, the records hold the outcomes of the constant's addition, and the coefficient
@@ -538,7 +536,6 @@ theorem padAdd_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr
     (fun i hi ↦ (hX i hi).trans ((slice_bits w X).1 i hi).symm)
     (fun j hj ↦ (hZ j hj).trans ((slice_bits w X).2 j).symm) hY hC hR
 
-set_option maxHeartbeats 2000000 in
 /-- **`iqLocalAdd(w, rr, sA, tW, cB, zB, cb)` on words**, called on the caller's wires.  The
 `w` bits `X` on `[sA, sA + w)`, padded by the `rr` clear wires from `zB`, are added into the
 window `Y` of `w + rr` wires from `tW`; the carry out of the window is dropped.  The carries
@@ -573,7 +570,6 @@ def localSubVal (n kap K w rr t X T : Nat) : Nat :=
   complCVal n kap K
     (setRegN (complCVal n kap K T) t (w + rr) (X % 2 ^ w + (complCVal n kap K T >>> t)))
 
-set_option maxHeartbeats 2000000 in
 /-- **`iqLocalSub(n, kap, K, w, rr, sA, tB, t, cB, zB, cb)` on words**, called on the caller's
 wires: `iqComplC`, the slice addition into the window from `t`, `iqComplC`.  The target `T` on
 `[tB, tB + n)` becomes `localSubVal`; the `cw` carries and the `zw` pad wires are clear before
@@ -745,7 +741,6 @@ theorem localSub_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GEx
 def wrapSubVal (w kap t K X T : Nat) : Nat :=
   complCVal (t + w) kap K (wrapVal w kap t K X (complCVal (t + w) kap K T))
 
-set_option maxHeartbeats 2000000 in
 /-- **`iqWrapSub(n, kap, del, K, w, sA, tB, cB, zB, cb)` on words**, `n = t + w`, called on the
 caller's wires: `iqComplC`, the wrap addition into the target's top `w` bits, `iqComplC`.  The
 target becomes `wrapSubVal`; the carries and the pad are clear before and after, and the only
@@ -1181,7 +1176,6 @@ theorem digitsRec_inv {sw n cw zw tot sA tB cB zB cb dim lo S : Nat} {R : Word}
       exact (digitsRec_inv L h sg kap m stride p hst k (by omega)).step L
         (relOut tape (digitsPos sg kap m p k)) (by omega) (by omega)
 
-set_option maxHeartbeats 1000000 in
 /-- **Digit `k` of a chain**, from the word the first `k` digits leave: the target holds
 `digitsVal … k T` over their records (`digitsRec`), and the digit is a run of
 `digitR (sg k) kap (w + rr − 1)` releases to the same word for `k + 1`. -/
@@ -1250,7 +1244,6 @@ def digits5R (sg : Nat → Nat) (kap m : Nat) : Nat :=
   digitR (sg 0) kap m + (digitR (sg 1) kap m + (digitR (sg 2) kap m +
     (digitR (sg 3) kap m + digitR (sg 4) kap m)))
 
-set_option maxHeartbeats 2000000 in
 /-- **Five digits one after the other**, from a word whose target holds `T` over `R0`: a run of
 releases to the word with the target `digitsVal … 5 T` over the five digits' records. -/
 theorem addBDigits5_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (a0 a1 a2 a3 a4 : List GExpr)

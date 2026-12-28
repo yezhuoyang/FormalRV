@@ -5,16 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSemanti
 /-!
 # First loop's readout on its coherent family
 
-This module shows that the first loop's readout consumes the source row on its actual coherent family.
-At the iteration's values `values`, `geometry` derives the readout's geometry, `retained_address` and
-`measured_word` read the address and the measured word of each member, and `readout_of_rows` gives the
-readout's action on the family from the source rows: a uniform sum over the readout records of the
-families labelled by the measured words.
+This module shows that the first loop's readout consumes the source row on its actual coherent
+family. At the iteration's values `values`, `geometry` derives the readout's geometry,
+`retained_address` and `measured_word` read the address and the measured word of each member, and
+`readout_of_rows` gives the readout's action on the family from the source rows: a uniform sum over
+the readout records of the families labelled by the measured words.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.Loop1ReadoutGraph
 
@@ -49,7 +47,7 @@ theorem absolute_context_values (c : Ctx) (v : String → Nat) (j : Nat) :
   have he : absoluteValues (values v j) = values v j := by
     funext s
     by_cases hs : s = "top" <;> simp [absoluteValues, hs, values]
-  simpa only [he] using! ReadoutGraphSemantic.absolute_values c (values v j)
+  simpa only [he] using ReadoutGraphSemantic.absolute_values c (values v j)
 
 theorem source_rows (F : Nat) (c : Ctx) (v : String → Nat) (j : Nat) :
     SourceRow row defs (F + 2) (absoluteContext c (values v j))

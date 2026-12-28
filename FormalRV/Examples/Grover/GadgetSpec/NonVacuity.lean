@@ -5,8 +5,8 @@ import FormalRV.Examples.Grover.GadgetSpec.ReadOffAndCost
 
 This part refutes four of the six disjuncts of `groverNfalse` from the reference values
 (`groverProb_two_one`, `grover_N_prob_shift_is_false`, `grover_N_R_blind_is_false`) and proves
-`groverNfalse_reduces_to_the_two_circuit_disjuncts`. On the circuit it gives the pure-state lemmas for
-the record cell (`gN_recCell_pure`), the explicit `k = 0` lowering `gN_lower`, the bridge
+`groverNfalse_reduces_to_the_two_circuit_disjuncts`. On the circuit it gives the pure-state lemmas
+for the record cell (`gN_recCell_pure`), the explicit `k = 0` lowering `gN_lower`, the bridge
 `gN_read_of_zeroAt`, and `grover_N_of_k0_and_k1`, which reduces `grover_N` to two record-band
 marginals. It ends with the `A` lane's equational lowering of the controlled phase,
 `lower_ctrl_Rz_eq`, beside the `ZeroAt` transport lemmas of `Basis/ZeroAtCalculus.lean`.
@@ -175,8 +175,8 @@ state, at arbitrary `dim`, `q`, `r`.  This is the shape `Circ.mzInto` actually l
 **The statement has hypotheses because the cell guards on the record.**  The cell is
 `meas q (X r) cskip ⨾ meas r (X q) cskip` and the second measurement guards on the record, so:
 
-  * `hv : proj r dim true * v = 0` — **the record-starts-at-|0⟩ contract, as a hypothesis.**  A write
-    is `r := r XOR outcome` (`GateLangLower.lean`, `.measure` arm), so on a state where `r` is
+  * `hv : proj r dim true * v = 0` — **the record-starts-at-|0⟩ contract, as a hypothesis.**  A
+    write is `r := r XOR outcome` (`GateLangLower.lean`, `.measure` arm), so on a state where `r` is
     already set the two cancel: the guard reads `false` on a set qubit, the reset never fires, and
     the cell does not release `q`.  This is a real precondition of the cell, not a convenience
     added to make a proof go through.  (It is the same contract
@@ -224,7 +224,8 @@ theorem gN_recCell_pure {dim : Nat} (q r : Nat) (hr : r < dim) (hqr : q ≠ r)
   rw [FormalRV.Framework.BaseCom.c_eval_add, BaseCom.c_eval_meas_pure1, BaseCom.c_eval_meas_pure1,
     hA1, hA0, hB1, hB0, gN_pure_zero,
     FormalRV.Framework.BaseCom.c_eval_zero, FormalRV.Framework.BaseCom.c_eval_zero,
-    FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_skip]
+    FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure,
+      FormalRV.Framework.BaseCom.c_eval_skip]
   simp
 
 /-- The `k = 0` lowering, explicitly.  The `k`-loop makes zero trips and is literally `cskip`:
@@ -303,7 +304,8 @@ theorem grover_N_of_k0_and_k1
 #verify_clean FormalRV.Examples.Grover.Spec.grover_N_of_k0_and_k1
 
 
-/-! ## §16. The `A` lane — a `ZeroAt` transport calculus.  `grover_A` is proved in `Grover/Ancilla.lean`.
+/-! ## §16. The `A` lane — a `ZeroAt` transport calculus.  `grover_A` is proved in
+`Grover/Ancilla.lean`.
 
 `ZeroAt` had no lemmas anywhere in the repository — it was used three times (its definition, and
 inside `groverA` and `groverNfalse_A_band`) and reasoned about zero times.  The nine below give it a
@@ -311,11 +313,12 @@ transport calculus on the canonical path: conjugation by a commuting unitary, th
 leaves, `useq`, `+`, `meas`, and the initial state `pureOf`.
 
 **What they do not do.**  `zeroAt_conj`'s hypothesis is full
-commutation — and `mcz`'s phase kick is controlled on wire `anc + n − 3` (`FormalRV/QParamSpec/Oracles.lean:65`),
-the last ancilla, which is inside the band `groverA` quantifies over (`j < n − 2`).  So at `j = n−3`
-the kick does not commute past that wire's own projector.  `grover_A_holds`
-(`FormalRV.Examples.Grover.Ancilla`) avoids the conjugation: `mcz_body_basisAct` gives the whole
-compute/kick/uncompute block a diagonal basis action, which commutes with every projector.
+commutation — and `mcz`'s phase kick is controlled on wire `anc + n − 3`
+(`FormalRV/QParamSpec/Oracles.lean:65`), the last ancilla, which is inside the band `groverA`
+quantifies over (`j < n − 2`).  So at `j = n−3` the kick does not commute past that wire's own
+projector.  `grover_A_holds` (`FormalRV.Examples.Grover.Ancilla`) avoids the conjugation:
+`mcz_body_basisAct` gives the whole compute/kick/uncompute block a diagonal basis action, which
+commutes with every projector.
 
 A second gap, unlisted by the draft this section came from: `groverA` is a per-wire `ZeroAt`
 statement, while the natural invariant is the band product `∏_{j<n−2} proj (anc+j) dim false`.  All
@@ -323,23 +326,26 @@ nine lemmas below are at a single wire; §21.4 bridges the two shapes in both di
 -/
 -- The nine transport lemmas moved out — `Basis/ZeroAtCalculus.lean`.  `ZeroAt` had no lemmas
 --   anywhere in the repository until they were written here, but nothing in them is about
---   Grover, and `FormalRV/Audit/Textbook/Semantic/Composition/WorkBandLinearity.lean` already reached them through this file.
---   They are opened above, so every use below reads exactly as it did.
+--   Grover, and `FormalRV/Audit/Textbook/Semantic/Composition/WorkBandLinearity.lean` already
+--   reached them through this file. They are opened above, so every use below reads exactly as it
+--   did.
 
 /-- **The equational lowering of the controlled phase.**  §11's `lower_ctrl_Rz` (:1055)
     gives only `.isSome = true`; this gives the term, by `rfl`.  `mcz`'s kick reaches it because
-    `Circ.Z q = Circ.Rz q (lit 0)` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so `exerciseGadgets` in `FormalRV/QParamSpec/Oracles.lean`'s
-    `Circ.ctrl _ (Circ.Z _)` is in this arm's shape.
+    `Circ.Z q = Circ.Rz q (lit 0)` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so
+    `exerciseGadgets` in `FormalRV/QParamSpec/Oracles.lean`'s `Circ.ctrl _ (Circ.Z _)` is in this
+    arm's shape.
 
     What this is not.  The emitted term is the five-gate ABC decomposition
     `Rz(λ/2) cq ⨾ CNOT cq ct ⨾ Rz(-λ/2) ct ⨾ CNOT cq ct ⨾ Rz(λ/2) ct` — the two CNOTs are
     not cancelled here.  The collapse to a single controlled-diagonal is the separate semantic
-    theorem `FormalRV.SQIRPort.uc_eval_controlled_Rz_eq_pad_ctrl` (`FormalRV/QPE/ControlledGates.lean`),
-    which does apply to `BaseUCom.controlled_Rz` through defeq (verified) but carries three
-    undischarged side conditions: `cq < dim`, `ct < dim`, `cq ≠ ct`.  At the `mcz` instantiation
-    those are `anc+n-3 < dim`, `n-1 < dim`, `anc+n-3 ≠ n-1`, derivable from `GroverW` but not
-    yet written.  And even with the collapse, `A` still needs a proj-vs-`pad_ctrl` commutation
-    on the control wire (`anc+n-3` is an ancilla), which no lemma in the tree supplies. -/
+    theorem `FormalRV.SQIRPort.uc_eval_controlled_Rz_eq_pad_ctrl`
+    (`FormalRV/QPE/ControlledGates.lean`), which does apply to `BaseUCom.controlled_Rz` through
+    defeq (verified) but carries three undischarged side conditions: `cq < dim`, `ct < dim`,
+    `cq ≠ ct`.  At the `mcz` instantiation those are `anc+n-3 < dim`, `n-1 < dim`, `anc+n-3 ≠ n-1`,
+    derivable from `GroverW` but not yet written.  And even with the collapse, `A` still needs a
+    proj-vs-`pad_ctrl` commutation on the control wire (`anc+n-3` is an ancilla), which no lemma in
+    the tree supplies. -/
 theorem lower_ctrl_Rz_eq :
     ∀ (d : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) (q t k : GExpr),
       (Circ.ctrl q (Circ.Rz t k)).toBaseCom aenv d env off

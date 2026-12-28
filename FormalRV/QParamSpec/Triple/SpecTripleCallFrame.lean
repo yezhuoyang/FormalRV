@@ -4,34 +4,34 @@ import FormalRV.QParamSpec.Hoare
 /-!
 # Call and frame rule for using a callee's spec row in its caller
 
-This module composes a callee's spec row inside a caller that instantiates the callee's binders at values
-its state carries and holds wires the callee never names. It works on cell lists: `satCells` says a state
-meets every cell (`satisfiesWriter_iff_satCells`), `CellStep` is the cell-level Hoare step with
-`CellStep.seq`, and `IsPairChannel` covers the circuits that conjugate basis pairs by a basis action. The
-call rule is `CellStep.ofCall`, the bridges to `specTriple` are `specTriple_meets` and
-`specTriple_of_cellStep`, and `WindowLocal` packages a callee's footprint. It also gives the cell
-decoders a use site needs, the loop rule on cells, and controls showing that the frame and window
-hypotheses are needed.
+This module composes a callee's spec row inside a caller that instantiates the callee's binders at
+values its state carries and holds wires the callee never names. It works on cell lists: `satCells`
+says a state meets every cell (`satisfiesWriter_iff_satCells`), `CellStep` is the cell-level Hoare
+step with `CellStep.seq`, and `IsPairChannel` covers the circuits that conjugate basis pairs by a
+basis action. The call rule is `CellStep.ofCall`, the bridges to `specTriple` are `specTriple_meets`
+and `specTriple_of_cellStep`, and `WindowLocal` packages a callee's footprint. It also gives the
+cell decoders a use site needs, the loop rule on cells, and controls showing that the frame and
+window hypotheses are needed.
 
-`SpecTriple.seqBasisWriter` chains two rows that share one binder prefix and one middle assertion; it
-cannot chain a call. In `condAdd = prepMasked ⨾ adder ⨾ prepMasked` each callee is stated over its own
-binders and parameters, which the caller instantiates (`adder`'s `v := u`, `u := f*cst`, `n := bits`),
-and the caller holds a `flag` wire the callee never names. A call rule needs three things the `seq`
-rules lack: instantiation of the callee's binders, a frame (the callee's `assumes` pins every wire it
-does not name to `|0⟩`, so its row alone says nothing about such wires), and a middle state (the
-callee's `ensures` plus the frame, which is not a `Writer` of the program).
+`SpecTriple.seqBasisWriter` chains two rows that share one binder prefix and one middle assertion;
+it cannot chain a call. In `condAdd = prepMasked ⨾ adder ⨾ prepMasked` each callee is stated over
+its own binders and parameters, which the caller instantiates (`adder`'s `v := u`, `u := f*cst`,
+`n := bits`), and the caller holds a `flag` wire the callee never names. A call rule needs three
+things the `seq` rules lack: instantiation of the callee's binders, a frame (the callee's `assumes`
+pins every wire it does not name to `|0⟩`, so its row alone says nothing about such wires), and a
+middle state (the callee's `ensures` plus the frame, which is not a `Writer` of the program).
 
 All three are handled at the level of cell lists, since a basis writer's projector is the product of
-its cells (`writerProj_eq_cellsProj`). `CellStep dim C L M` means every state meeting the cells `L` is
-sent to a state meeting `M`. From a callee row, `specTriple_meets` gives that `π g₀` meets every cell
-of the callee's post, where `g₀` is the canonical state of its `assumes` and `π` the circuit's basis
-action. `CellStep.ofCall` lifts this one fact to every caller state on a cell list `L` that fixes the
-callee's input, provided the footprint `W` is named by the callee's `assumes` (`hW`), `π` is congruent
-on `W` and the identity off it (`hcongr`, `hframe`; the locality lemmas `applyNat_congr_within` and
-`applyNat_frame_out`), and the caller's post `M` is the callee's post inside `W` (`hpostW`) and the
-caller's pre outside it (`hpostF`). The caller's row is then `specTriple_of_cellStep`, from the parsed
-`assumes` to the parsed `ensures`, so a wrong callee `ensures` makes `hpostW` fail. The semantic core is
-the basis expansion of `satisfiesWriter_chain`.
+its cells (`writerProj_eq_cellsProj`). `CellStep dim C L M` means every state meeting the cells `L`
+is sent to a state meeting `M`. From a callee row, `specTriple_meets` gives that `π g₀` meets every
+cell of the callee's post, where `g₀` is the canonical state of its `assumes` and `π` the circuit's
+basis action. `CellStep.ofCall` lifts this one fact to every caller state on a cell list `L` that
+fixes the callee's input, provided the footprint `W` is named by the callee's `assumes` (`hW`), `π`
+is congruent on `W` and the identity off it (`hcongr`, `hframe`; the locality lemmas
+`applyNat_congr_within` and `applyNat_frame_out`), and the caller's post `M` is the callee's post
+inside `W` (`hpostW`) and the caller's pre outside it (`hpostF`). The caller's row is then
+`specTriple_of_cellStep`, from the parsed `assumes` to the parsed `ensures`, so a wrong callee
+`ensures` makes `hpostW` fail. The semantic core is the basis expansion of `satisfiesWriter_chain`.
 -/
 
 set_option autoImplicit false

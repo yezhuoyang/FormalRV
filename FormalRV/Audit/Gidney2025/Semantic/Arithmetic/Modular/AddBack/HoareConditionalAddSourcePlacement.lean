@@ -5,17 +5,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 # Conditional-adder source row at an embedded call
 
 This module reads the `conditionalAddPNC` source row at an embedded call. The row is coherent,
-spectator-scoped and stated at its placement (`∀ base < dim . ∀α .`, `HoareConstAddCoherent`); its placed
-pre/post contract at one basis label is read off the row (`cells_of_placed`, the row's `assumes` and
-`ensures` at the one-label amplitude): `source_contract` (its compact cell form is
+spectator-scoped and stated at its placement (`∀ base < dim . ∀α .`, `HoareConstAddCoherent`); its
+placed pre/post contract at one basis label is read off the row (`cells_of_placed`, the row's
+`assumes` and `ensures` at the one-label amplitude): `source_contract` (its compact cell form is
 `HoareConditionalAddPlacement.sequence`). It also gives the layout, input
-and output facts (`layoutAt_of_layout`, `input_facts`, `output_facts`, `output_no_record`) and the frame
-consequences `frame_outside` and `frame`.
+and output facts (`layoutAt_of_layout`, `input_facts`, `output_facts`, `output_no_record`) and the
+frame consequences `frame_outside` and `frame`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareConditionalAddSourcePlacement
 
@@ -54,12 +52,12 @@ theorem input_facts (off W cb flag s x : Nat) (f : Nat → Bool)
     fun k hk ↦ ?_⟩
   · have := hf (off + (3 * i + 0), (0 : Nat).testBit i)
       (Or.inl (Or.inr ⟨(3 * i + 0, (0 : Nat).testBit i), Or.inl (Or.inl ⟨i, hi, rfl⟩), rfl⟩))
-    simpa [Nat.zero_testBit] using! this
+    simpa [Nat.zero_testBit] using this
   · exact hf (off + (3 * i + 1), x.testBit i)
       (Or.inl (Or.inr ⟨(3 * i + 1, x.testBit i), Or.inl (Or.inr ⟨i, hi, rfl⟩), rfl⟩))
   · have := hf (off + (3 * i + 2), (0 : Nat).testBit i)
       (Or.inl (Or.inr ⟨(3 * i + 2, (0 : Nat).testBit i), Or.inr ⟨i, hi, rfl⟩, rfl⟩))
-    simpa [Nat.zero_testBit] using! this
+    simpa [Nat.zero_testBit] using this
   · exact hf (cb + k, false) (Or.inr ⟨k, hk, rfl⟩)
 
 /-- the output cells are read off the row's output label -/
@@ -71,9 +69,9 @@ theorem output_facts (dim off W cb flag d z s x : Nat) (h : Layout dim off W cb 
     dataCells, rail, List.mem_cons, List.mem_append, List.mem_map, List.mem_range] at hp
   rcases hp with rfl | ⟨q, (⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩, rfl⟩ <;> dsimp only
   · exact labOut_flag off W cb flag d z s x h.flag_after
-  · simpa [Nat.zero_testBit] using! labOut_rail0 true off W cb flag d z s x i hi
-  · simpa [amount] using! labOut_rail1 true off W cb flag d z s x i hi
-  · simpa [Nat.zero_testBit] using! labOut_rail2 true off W cb flag d z s x i hi
+  · simpa [Nat.zero_testBit] using labOut_rail0 true off W cb flag d z s x i hi
+  · simpa [amount] using labOut_rail1 true off W cb flag d z s x i hi
+  · simpa [Nat.zero_testBit] using labOut_rail2 true off W cb flag d z s x i hi
 
 /-- the output cells lie off the record band -/
 theorem output_no_record (dim off W cb flag s x' : Nat) (h : Layout dim off W cb flag) :
@@ -151,9 +149,9 @@ theorem frame_outside (dim off W cb d flag : Nat) (L : List (Nat × Bool))
   have hn : W-2+2 = W := by omega
   have hn1 : W-2+1 = W-1 := by omega
   have hm := HoareAddNoCarry.frame_contract_at dim off (W-2) cb L
-    (by simpa only [hn] using! hd) (by simpa only [hn1] using! hr)
-    hL (by simpa only [hn] using! hdata)
-    (by simpa only [hn1] using! hrec)
+    (by simpa only [hn] using hd) (by simpa only [hn1] using hr)
+    hL (by simpa only [hn] using hdata)
+    (by simpa only [hn1] using hrec)
   rw [hn,hn1] at hm
   have hu := HoarePrepPlacement.frame true dim off W d flag L
     (by omega) (by omega) hflag hL (by

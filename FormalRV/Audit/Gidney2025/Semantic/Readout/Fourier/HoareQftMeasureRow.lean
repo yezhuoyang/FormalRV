@@ -5,17 +5,16 @@ import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 /-!
 # Forgetting and the final family of the `gQftMeasure` readout
 
-This module keeps label-level lemmas for the `gQftMeasure` row: forgetting agrees on labels that agree off
-the forgotten wires (`forgetRest_outerOf_congr`, `forgetRest_superOf_congr`), the final family as a sum over
-the gradient value alone (`state_w`), and the exact output holding the outcome word on its record slots
-(`final_cells`). Its sections for the semantic row and for the parsed contract bound to the actual call are
-empty: this module does not prove that row, which is to be rebuilt through the parsed pre/postconditions
-rather than through callee bodies or callee-body locality.
+This module keeps label-level lemmas for the `gQftMeasure` row: forgetting agrees on labels that
+agree off the forgotten wires (`forgetRest_outerOf_congr`, `forgetRest_superOf_congr`), the final
+family as a sum over the gradient value alone (`state_w`), and the exact output holding the outcome
+word on its record slots (`final_cells`). Its sections for the semantic row and for the parsed
+contract bound to the actual call are empty: this module does not prove that row, which is to be
+rebuilt through the parsed pre/postconditions rather than through callee bodies or callee-body
+locality.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareQftMeasureRow
 
@@ -53,8 +52,10 @@ theorem forgetRest_outerOf_congr (dim : Nat) : ∀ (rs : List Nat) (f g f' g' : 
     rw [hf, hg]
   | w :: t, f, g, f', g', hlt, hfg, hfg', hout => by
     rw [forgetRest_cons, forgetRest_cons,
-      HoareCascadeFamily.resetAt_outerOf dim w (hlt w List.mem_cons_self) f g (hfg w List.mem_cons_self),
-      HoareCascadeFamily.resetAt_outerOf dim w (hlt w List.mem_cons_self) f' g' (hfg' w List.mem_cons_self)]
+      HoareCascadeFamily.resetAt_outerOf dim w (hlt w List.mem_cons_self) f g
+      (hfg w List.mem_cons_self),
+      HoareCascadeFamily.resetAt_outerOf dim w (hlt w List.mem_cons_self) f' g'
+        (hfg' w List.mem_cons_self)]
     apply forgetRest_outerOf_congr dim t
     · intro w' hw'; exact hlt w' (List.mem_cons_of_mem _ hw')
     · intro w' hw'

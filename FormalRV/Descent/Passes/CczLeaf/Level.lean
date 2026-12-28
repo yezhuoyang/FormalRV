@@ -45,7 +45,8 @@ theorem barrier_step_with (ccz : Bool) (tof : TofForm) (admS : Circ → VarEnv �
         ∀ (st : ACursor) (bb : Nat) (am : AMap), ClosedE ae st.base →
         SoundR genv ae dim D Bmax Rmax pol eps L cfg env st bb am (srcL rest) out₂)
     (st : ACursor) (bb : Nat) (am : AMap) (hst : ClosedE ae st.base) :
-    SoundR genv ae dim D Bmax Rmax pol eps L cfg env st bb am (srcL (ps.map .leaf ++ it :: rest)) out := by
+    SoundR genv ae dim D Bmax Rmax pol eps L cfg env st bb am (srcL (ps.map .leaf ++ it :: rest))
+    out := by
   rw [allocL_barrier _ _ _ _ hnl] at halloc
   split at halloc
   · simp at halloc
@@ -54,8 +55,8 @@ theorem barrier_step_with (ccz : Bool) (tof : TofForm) (admS : Circ → VarEnv �
     simp only [Prod.mk.injEq] at he
     obtain ⟨rfl, rfl⟩ := he
     have h := Sound.seq gs genv ae dim D Bmax Rmax pol eps
-      (pendL_sound_with gs genv ae dim D Bmax Rmax pol eps ccz tof _ hrun cfg hL env σ ps 0 0 st bb am
-        hst hps)
+      (pendL_sound_with gs genv ae dim D Bmax Rmax pol eps ccz tof _ hrun cfg hL env σ ps 0 0
+      st bb am hst hps)
       (fun st bb am hst ↦ Sound.seq gs genv ae dim D Bmax Rmax pol eps
         (hit r₁.1 r₁.2 h₁ st bb am hst)
         (fun st bb am hst ↦ hrest r₁.2 r.1 r.2 hr st bb am hst))
@@ -85,14 +86,14 @@ theorem level_sound_with :
       simp only [Item.mapLeavesList_nil, allocL, Option.some.injEq] at halloc
       have hout : out = (blockAt σ (blocksOf ccz tof ps)).1 := by rw [halloc]
       subst hout
-      simpa [blockAt] using! pendL_sound_with gs genv ae dim D Bmax Rmax pol eps ccz tof _ hrun cfg hL env
-        σ ps 0 0 st bb am hst hps
+      simpa [blockAt] using pendL_sound_with gs genv ae dim D Bmax Rmax pol eps ccz tof _ hrun
+        cfg hL env σ ps 0 0 st bb am hst hps
   | .leaf r :: rest, σ, ps, out, σ', hfp, hfi, halloc, cfg, env, st, bb, am, hL, hst, hps,
       hadm => by
       have hr : r.Faithful := hfi r (by simp [leavesL, leavesI])
       have h' : allocL σ (blocksOf ccz tof (ps ++ [r])) (Item.mapLeavesList (tirW ccz tof) rest) =
           some (out, σ') := by
-        simpa [allocL, Item.mapLeaves, tirW_faithful ccz tof hr, blocksOf] using! halloc
+        simpa [allocL, Item.mapLeaves, tirW_faithful ccz tof hr, blocksOf] using halloc
       have := level_sound_with rest σ (ps ++ [r]) out σ'
         (fun x hx ↦ by
           rcases List.mem_append.mp hx with hx | hx
@@ -105,65 +106,65 @@ theorem level_sound_with :
           · exact hps x hx
           · simp at hx; subst hx; exact hadm.1)
         hadm.2
-      simpa [List.map_append, List.append_assoc] using! this
+      simpa [List.map_append, List.append_assoc] using this
   | .meas q k :: rest, σ, ps, out, σ', _, hfi, halloc, cfg, env, st, bb, am, hL, hst, hps,
       hadm =>
-      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps (.meas q k) rest out σ'
-        (fun _ h ↦ by cases h) halloc hps
-        (fun out₁ σ₁ h st bb am hst ↦ item_sound_with (.meas q k) _ out₁ σ₁ (by simp [leavesI]) h cfg env
-          st bb am hL hst hadm.1)
+      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps
+        (.meas q k) rest out σ' (fun _ h ↦ by cases h) halloc hps
+        (fun out₁ σ₁ h st bb am hst ↦ item_sound_with (.meas q k) _ out₁ σ₁ (by simp [leavesI])
+          h cfg env st bb am hL hst hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ by
           intro st bb am hst
-          simpa using! level_sound_with rest σ₁ [] out₂ σ₂ (by simp)
-            (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using! h)
+          simpa using level_sound_with rest σ₁ [] out₂ σ₂ (by simp)
+            (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using h)
             cfg env st bb am hL hst (by simp) hadm.2) st bb am hst
   | .embed o b :: rest, σ, ps, out, σ', _, hfi, halloc, cfg, env, st, bb, am, hL, hst, hps,
       hadm =>
-      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps (.embed o b) rest out σ'
-        (fun _ h ↦ by cases h) halloc hps
+      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps
+        (.embed o b) rest out σ' (fun _ h ↦ by cases h) halloc hps
         (fun out₁ σ₁ h st bb am hst ↦ item_sound_with (.embed o b) _ out₁ σ₁
           (fun x hx ↦ hfi x (by simp [leavesL, leavesI] at hx ⊢; exact Or.inl hx)) h cfg env
           st bb am hL hst hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ by
           intro st bb am hst
-          simpa using! level_sound_with rest σ₁ [] out₂ σ₂ (by simp)
-            (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using! h)
+          simpa using level_sound_with rest σ₁ [] out₂ σ₂ (by simp)
+            (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using h)
             cfg env st bb am hL hst (by simp) hadm.2) st bb am hst
   | .loop κ v lo hi b :: rest, σ, ps, out, σ', _, hfi, halloc, cfg, env, st, bb, am, hL, hst,
       hps, hadm =>
-      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps (.loop κ v lo hi b) rest out σ'
-        (fun _ h ↦ by cases h) halloc hps
+      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps
+        (.loop κ v lo hi b) rest out σ' (fun _ h ↦ by cases h) halloc hps
         (fun out₁ σ₁ h st bb am hst ↦ item_sound_with (.loop κ v lo hi b) _ out₁ σ₁
           (fun x hx ↦ hfi x (by simp [leavesL, leavesI] at hx ⊢; exact Or.inl hx)) h cfg env
           st bb am hL hst hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ by
           intro st bb am hst
-          simpa using! level_sound_with rest σ₁ [] out₂ σ₂ (by simp)
-            (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using! h)
+          simpa using level_sound_with rest σ₁ [] out₂ σ₂ (by simp)
+            (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using h)
             cfg env st bb am hL hst (by simp) hadm.2) st bb am hst
   | .ite p x y :: rest, σ, ps, out, σ', _, hfi, halloc, cfg, env, st, bb, am, hL, hst, hps,
       hadm =>
-      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps (.ite p x y) rest out σ'
-        (fun _ h ↦ by cases h) halloc hps
+      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps
+        (.ite p x y) rest out σ' (fun _ h ↦ by cases h) halloc hps
         (fun out₁ σ₁ h st bb am hst ↦ item_sound_with (.ite p x y) _ out₁ σ₁
           (fun z hz ↦ hfi z (by simp [leavesL, leavesI] at hz ⊢; tauto)) h cfg env
           st bb am hL hst hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ by
           intro st bb am hst
-          simpa using! level_sound_with rest σ₁ [] out₂ σ₂ (by simp)
-            (fun z hz ↦ hfi z (by simp [leavesL, leavesI, hz])) (by simpa [blocksOf] using! h)
+          simpa using level_sound_with rest σ₁ [] out₂ σ₂ (by simp)
+            (fun z hz ↦ hfi z (by simp [leavesL, leavesI, hz])) (by simpa [blocksOf] using h)
             cfg env st bb am hL hst (by simp) hadm.2) st bb am hst
   | .cond s b :: rest, σ, ps, out, σ', _, hfi, halloc, cfg, env, st, bb, am, hL, hst, hps,
       hadm =>
-      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps (.cond s b) rest
-        out σ' (fun _ h ↦ by cases h) halloc hps
+      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps
+        (.cond s b) rest out σ' (fun _ h ↦ by cases h) halloc hps
         (fun out₁ σ₁ h st bb am hst ↦ item_sound_with (.cond s b) _ out₁ σ₁
           (fun x hx ↦ hfi x (by simp [leavesL, leavesI] at hx ⊢; exact Or.inl hx)) h cfg env
           st bb am hL hst hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ by
           intro st bb am hst
-          simpa using! level_sound_with rest σ₁ [] out₂ σ₂ (by simp)
-            (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using! h)
+          simpa using level_sound_with rest σ₁ [] out₂ σ₂ (by simp)
+            (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using h)
             cfg env st bb am hL hst (by simp) hadm.2) st bb am hst
   | .condPar v n s q b :: rest, σ, ps, out, σ', _, hfi, halloc, cfg, env, st, bb, am, hL, hst,
       hps, hadm =>
@@ -174,19 +175,19 @@ theorem level_sound_with :
           st bb am hL hst hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ by
           intro st bb am hst
-          simpa using! level_sound_with rest σ₁ [] out₂ σ₂ (by simp)
-            (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using! h)
+          simpa using level_sound_with rest σ₁ [] out₂ σ₂ (by simp)
+            (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using h)
             cfg env st bb am hL hst (by simp) hadm.2) st bb am hst
   | .call g as m :: rest, σ, ps, out, σ', _, hfi, halloc, cfg, env, st, bb, am, hL, hst, hps,
       hadm =>
-      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps (.call g as m) rest out σ'
-        (fun _ h ↦ by cases h) halloc hps
+      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps
+        (.call g as m) rest out σ' (fun _ h ↦ by cases h) halloc hps
         (fun out₁ σ₁ h st bb am hst ↦ item_sound_with (.call g as m) _ out₁ σ₁ (by simp [leavesI]) h
           cfg env st bb am hL hst hadm.1)
         (fun σ₁ out₂ σ₂ h ↦ by
           intro st bb am hst
-          simpa using! level_sound_with rest σ₁ [] out₂ σ₂ (by simp)
-            (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using! h)
+          simpa using level_sound_with rest σ₁ [] out₂ σ₂ (by simp)
+            (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using h)
             cfg env st bb am hL hst (by simp) hadm.2) st bb am hst
 
 /-- **The pass chain is sound at every parameter point** (item form). -/
@@ -203,17 +204,18 @@ theorem item_sound_with :
   | .meas q k, σ, out, σ', _, halloc, cfg, env, st, bb, am, hL, hst, hadm => by
       simp only [Item.mapLeaves, allocI, Option.some.injEq, Prod.mk.injEq] at halloc
       obtain ⟨rfl, rfl⟩ := halloc
-      exact meas_sound gs genv ae dim D Bmax Rmax pol eps cfg hL env st bb am hst q k hadm.1 hadm.2.1
-        hadm.2.2
+      exact meas_sound gs genv ae dim D Bmax Rmax pol eps cfg hL env st bb am hst q k hadm.1
+        hadm.2.1 hadm.2.2
   | .cond s b, σ, out, σ', hf, halloc, cfg, env, st, bb, am, hL, hst, hadm => by
       simp only [Item.mapLeaves, allocI, Option.map_eq_some_iff] at halloc
       obtain ⟨rb, hrb, he⟩ := halloc
       simp only [Prod.mk.injEq] at he
       obtain ⟨rfl, rfl⟩ := he
-      have hb := level_sound_with b σ [] rb.1 rb.2 (by simp) (fun x hx ↦ hf x (by simpa [leavesI] using! hx))
-        (by simpa [blocksOf] using! hrb) cfg env st bb am hL hst (by simp) hadm.2.2
+      have hb := level_sound_with b σ [] rb.1 rb.2 (by simp)
+        (fun x hx ↦ hf x (by simpa [leavesI] using hx))
+        (by simpa [blocksOf] using hrb) cfg env st bb am hL hst (by simp) hadm.2.2
       exact cond_sound gs genv ae dim D Bmax Rmax pol eps cfg env st bb am s hadm.1 hadm.2.1
-        (srcL b) rb.1 (by simpa using! hb)
+        (srcL b) rb.1 (by simpa using hb)
   | .call g as m, σ, out, σ', _, halloc, cfg, env, st, bb, am, hL, hst, hadm => by
       simp only [Item.mapLeaves, allocI, Option.some.injEq, Prod.mk.injEq] at halloc
       obtain ⟨rfl, rfl⟩ := halloc
@@ -229,20 +231,22 @@ theorem item_sound_with :
       subst hsc
       exact condPar_sound gs genv ae dim D Bmax Rmax pol eps cfg hL env st bb am hst v n k q
         (mAt σ.recd 0) rfl (srcL b) rb.1 hrs hpb (fun st bb am hst ↦ by
-          simpa using! level_sound_with b ⟨σ.anc, .add σ.recd (.lit 1)⟩ [] rb.1 rb.2 (by simp)
-            (fun x hx ↦ hf x (by simpa [leavesI] using! hx)) (by simpa [blocksOf] using! hrb)
+          simpa using level_sound_with b ⟨σ.anc, .add σ.recd (.lit 1)⟩ [] rb.1 rb.2 (by simp)
+            (fun x hx ↦ hf x (by simpa [leavesI] using hx)) (by simpa [blocksOf] using hrb)
             cfg env st bb am hL hst (by simp) hbadm)
   | .embed o b, σ, out, σ', hf, halloc, cfg, env, st, bb, am, hL, hst, hadm => by
       simp only [Item.mapLeaves, allocI, Option.map_eq_some_iff] at halloc
       obtain ⟨rb, hrb, he⟩ := halloc
       simp only [Prod.mk.injEq] at he
       obtain ⟨rfl, rfl⟩ := he
-      have hb := level_sound_with b σ [] rb.1 rb.2 (by simp) (fun x hx ↦ hf x (by simpa [leavesI] using! hx))
-        (by simpa [blocksOf] using! hrb) { cfg with dataOff := .add cfg.dataOff (.lit (o.eval env ae)) }
+      have hb := level_sound_with b σ [] rb.1 rb.2 (by simp)
+        (fun x hx ↦ hf x (by simpa [leavesI] using hx))
+        (by simpa [blocksOf] using hrb)
+        { cfg with dataOff := .add cfg.dataOff (.lit (o.eval env ae)) }
         env st bb am (hL.embed _) hst (by simp)
-        (by simpa [nexpr_eval, AdmitI] using! hadm)
+        (by simpa [nexpr_eval, AdmitI] using hadm)
       exact embed_sound gs genv ae dim D Bmax Rmax pol eps cfg env st bb am o (srcL b) rb.1
-        (by simpa using! hb)
+        (by simpa using hb)
   | .ite p x y, σ, out, σ', hf, halloc, cfg, env, st, bb, am, hL, hst, hadm => by
       simp only [Item.mapLeaves, allocI] at halloc
       split at halloc
@@ -251,11 +255,11 @@ theorem item_sound_with :
         obtain ⟨rfl, rfl⟩ := halloc
         apply ite_sound gs genv ae dim D Bmax Rmax pol eps cfg env st bb am p
         cases hp : p.eval env ae
-        · simpa [hp] using! level_sound_with y σ [] ry.1 ry.2 (by simp)
-            (fun z hz ↦ hf z (by simp [leavesI, hz])) (by simpa [blocksOf] using! hy)
+        · simpa [hp] using level_sound_with y σ [] ry.1 ry.2 (by simp)
+            (fun z hz ↦ hf z (by simp [leavesI, hz])) (by simpa [blocksOf] using hy)
             cfg env st bb am hL hst (by simp) (hadm.2 hp)
-        · simpa [hp] using! level_sound_with x σ [] rx.1 rx.2 (by simp)
-            (fun z hz ↦ hf z (by simp [leavesI, hz])) (by simpa [blocksOf] using! hx)
+        · simpa [hp] using level_sound_with x σ [] rx.1 rx.2 (by simp)
+            (fun z hz ↦ hf z (by simp [leavesI, hz])) (by simpa [blocksOf] using hx)
             cfg env st bb am hL hst (by simp) (hadm.1 hp)
       · simp at halloc
   | .loop κ v lo hi b, σ, out, σ', hf, halloc, cfg, env, st, bb, am, hL, hst, hadm => by
@@ -271,22 +275,25 @@ theorem item_sound_with :
             obtain ⟨rfl, rfl⟩ := he
             have hdata : ∀ e : VarEnv, cfg.dataOff.eval e ae = cfg.dataOff.eval env ae :=
               fun e ↦ by rw [hL.closed.data e, hL.closed.data env]
-            have trip := fun (e : VarEnv) (hadm' : AdmitL admC admS D ae e (cfg.dataOff.eval env ae) b)
+            have trip := fun (e : VarEnv)
+              (hadm' : AdmitL admC admS D ae e (cfg.dataOff.eval env ae) b)
                 (st : ACursor) (bb : Nat) (am : AMap) (hst : ClosedE ae st.base) ↦ by
               have := level_sound_with b (σ.trip v lo Wa Wm) [] rb.1 rb.2 (by simp)
-                (fun x hx ↦ hf x (by simpa [leavesI] using! hx)) (by simpa [blocksOf] using! hrb)
+                (fun x hx ↦ hf x (by simpa [leavesI] using hx)) (by simpa [blocksOf] using hrb)
                 cfg e st bb am hL hst (by simp) (by rwa [hdata e])
-              simpa using! this
+              simpa using this
             cases κ with
             | asc =>
-                exact forRange_sound gs genv ae dim D Bmax Rmax pol eps cfg hL env st bb am hst v lo hi
+                exact forRange_sound gs genv ae dim D Bmax Rmax pol eps cfg hL env st bb am
+                  hst v lo hi
                   (srcL b) rb.1 (fun k hk st bb am hst ↦ trip _ (hadm k hk) st bb am hst)
             | head =>
-                exact forRangeH_sound gs genv ae dim D Bmax Rmax pol eps cfg hL env st bb am hst v lo hi
+                exact forRangeH_sound gs genv ae dim D Bmax Rmax pol eps cfg hL env st bb am
+                  hst v lo hi
                   (srcL b) rb.1 (fun k hk st bb am hst ↦ trip _ (hadm k hk) st bb am hst)
             | desc =>
-                exact forRangeDown_sound gs genv ae dim D Bmax Rmax pol eps cfg hL env st bb am hst v hi
-                  (srcL b) rb.1 (fun k hk st bb am hst ↦ trip _ (hadm k hk) st bb am hst)
+                exact forRangeDown_sound gs genv ae dim D Bmax Rmax pol eps cfg hL env st bb am
+                  hst v hi (srcL b) rb.1 (fun k hk st bb am hst ↦ trip _ (hadm k hk) st bb am hst)
           · simp at halloc
         · simp at halloc
 end
@@ -325,10 +332,10 @@ theorem compile_sound_at_with (hcall : CallSoundR genv ae dim D Bmax Rmax pol ep
   rw [selectIRWith_merge] at ha
   have h := level_sound_with gs genv ae dim D Bmax Rmax pol eps admC hcall ccz tof admS hrun
     (markReadsL R) origin [] T' σ' (by simp)
-    (leavesL_markReadsL _ (fun _ _ h ↦ h) R (dict_faithful hD)) (by simpa [blocksOf] using! ha)
+    (leavesL_markReadsL _ (fun _ _ h ↦ h) R (dict_faithful hD)) (by simpa [blocksOf] using ha)
     cfg env st bb am hL hst (by simp) (admitL_markReadsL admC admS D ae R env _ (hadm R hR))
   exact Sound.source_congr gs genv ae dim D Bmax Rmax pol eps (dict_regroup hD hshift)
-    (by simpa [srcL_markReadsL] using! h)
+    (by simpa [srcL_markReadsL] using h)
 
 #verify_clean compile_sound_at_with
 

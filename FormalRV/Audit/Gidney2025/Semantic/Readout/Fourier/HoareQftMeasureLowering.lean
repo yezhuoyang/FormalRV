@@ -7,17 +7,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBack.HoareModAdd
 # Parsed body, lowering and geometry of `gQftMeasure`
 
 This module keeps the source interface, lowering and geometry of the Fourier-measurement gadget
-`gQftMeasure`: its parsed body (`body`, with `shape` checking the parse), the lowered command `command`
-built from the kickback cells, the placed adders and the stages (`kick`, `trip`, `trips`), the lowering of
-the parsed call (`call_lower`), well-formedness under the row's `Geometry` (`command_comOK`), and avoidance:
-the command touches only the gradient, the data word and the record band (`Outside`, `kick_avoids`). It does
-not prove the caller composition through callee bodies or callee-body locality; that composition is to be
-rebuilt through the parsed pre/postconditions.
+`gQftMeasure`: its parsed body (`body`, with `shape` checking the parse), the lowered command
+`command` built from the kickback cells, the placed adders and the stages (`kick`, `trip`, `trips`),
+the lowering of the parsed call (`call_lower`), well-formedness under the row's `Geometry`
+(`command_comOK`), and avoidance: the command touches only the gradient, the data word and the
+record band (`Outside`, `kick_avoids`). It does not prove the caller composition through callee
+bodies or callee-body locality; that composition is to be rebuilt through the parsed
+pre/postconditions.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareQftMeasureLowering
 
@@ -200,7 +199,7 @@ theorem cell_lower (dim base w gradBase g cb u d G : Nat) (aenv : ArrEnv) (env v
       (kickBodyS base w gradBase g cb)).toBaseCom aenv dim venv 0
       = some (kickCell dim base w gradBase g cb u d) := by
   rw [show G + 2 = G + 1 + 1 from rfl, kickBodyS, elab_cif, elab_CX]
-  simp only [nexpr_eval, List.find?_cons, beq_self_eq_true, List.find?_nil, Option.map_some,
+  simp only [nexpr_eval, List.find?_cons, beq_self_eq_true, Option.map_some,
     Option.getD_some, String.reduceBEq]
   rw [toBaseCom_cif _ _ _ _ _ _ (toBaseCom_CX _ _ _ _ _)]
   rfl

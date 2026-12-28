@@ -12,7 +12,6 @@ window with loops (`WinL`, `evalBody_krausL`).
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 open scoped Matrix
@@ -38,7 +37,8 @@ theorem sand_one (Y : Matrix d d ℂ) : sand 1 Y = Y := by simp [sand]
 theorem sand_add (K X Y : Matrix d d ℂ) : sand K (X + Y) = sand K X + sand K Y := by
   simp [sand, mul_add, add_mul]
 
-theorem sand_smul (K : Matrix d d ℂ) (c : ℂ) (X : Matrix d d ℂ) : sand K (c • X) = c • sand K X := by
+theorem sand_smul (K : Matrix d d ℂ) (c : ℂ) (X : Matrix d d ℂ) :
+    sand K (c • X) = c • sand K X := by
   simp [sand]
 
 theorem sand_zero (K : Matrix d d ℂ) : sand K 0 = 0 := by simp [sand]
@@ -56,7 +56,7 @@ theorem sand_conj (K G G' X : Matrix d d ℂ) (hG : K * G = G * K) (hG' : G' * K
 theorem comm_conjTranspose {K M : Matrix d d ℂ} (hM : Mᴴ = M) (h : K * M = M * K) :
     M * Kᴴ = Kᴴ * M := by
   have := congrArg Matrix.conjTranspose h
-  simpa [Matrix.conjTranspose_mul, hM] using! this
+  simpa [Matrix.conjTranspose_mul, hM] using this
 
 theorem projHalf_false' (M : Matrix d d ℂ) : projHalf M false = (2⁻¹ : ℂ) • (1 + M) := by
   simp [projHalf]
@@ -146,15 +146,18 @@ theorem Pi0_idem : W.Pi0 * W.Pi0 = W.Pi0 := by
 
 theorem Pi1_Pi0 : W.Pi1 * W.Pi0 = 0 := by
   rw [Pi1_def, Pi0_def]
-  simp only [smul_mul_assoc, mul_smul_comm, mul_add, add_mul, sub_mul, mul_sub, mul_one, one_mul, W.sq_B]; module
+  simp only [smul_mul_assoc, mul_smul_comm, mul_add, sub_mul, mul_one, one_mul,
+    W.sq_B]; module
 
 theorem A_Pi1 : W.A * W.Pi1 = W.Pi0 * W.A := by
   rw [Pi1_def, Pi0_def]
-  simp only [smul_mul_assoc, mul_smul_comm, mul_add, add_mul, sub_mul, mul_sub, mul_one, one_mul, W.anti_AB]; module
+  simp only [smul_mul_assoc, mul_smul_comm, add_mul, mul_sub, mul_one, one_mul,
+    W.anti_AB]; module
 
 theorem Pi1_A : W.Pi1 * W.A = W.A * W.Pi0 := by
   rw [Pi1_def, Pi0_def]
-  simp only [smul_mul_assoc, mul_smul_comm, mul_add, add_mul, sub_mul, mul_sub, mul_one, one_mul, W.anti_AB]; module
+  simp only [smul_mul_assoc, mul_smul_comm, mul_add, sub_mul, mul_one, one_mul,
+    W.anti_AB]; module
 
 theorem Pi0_A : W.Pi0 * W.A = W.A * W.Pi1 := W.A_Pi1.symm
 
@@ -173,18 +176,21 @@ theorem P_idem : W.P * W.P = W.P := by
 
 theorem B_Q : W.B * W.Q = W.P * W.B := by
   rw [Q_def, P_def]
-  simp only [smul_mul_assoc, mul_smul_comm, mul_add, add_mul, sub_mul, mul_sub, mul_one, one_mul, W.B_ZA]; module
+  simp only [smul_mul_assoc, mul_smul_comm, add_mul, mul_sub, mul_one, one_mul,
+    W.B_ZA]; module
 
 theorem Q_B : W.Q * W.B = W.B * W.P := by
   rw [Q_def, P_def]
-  simp only [smul_mul_assoc, mul_smul_comm, mul_add, add_mul, sub_mul, mul_sub, mul_one, one_mul, W.B_ZA]; module
+  simp only [smul_mul_assoc, mul_smul_comm, mul_add, sub_mul, mul_one, one_mul,
+    W.B_ZA]; module
 
 /-! ### Commutations -/
 
 theorem comm_Z_A : Commute W.Z W.A := W.comm_ZA
 theorem comm_Z_B : Commute W.Z W.B := W.comm_ZB
 
-theorem commute_P_of {K : Matrix d d ℂ} (hZ : Commute K W.Z) (hA : Commute K W.A) : Commute K W.P := by
+theorem commute_P_of {K : Matrix d d ℂ} (hZ : Commute K W.Z) (hA : Commute K W.A) :
+    Commute K W.P := by
   rw [P_def]; exact ((Commute.one_right K).add_right (hZ.mul_right hA)).smul_right _
 
 theorem commute_Pi0_of {K : Matrix d d ℂ} (hB : Commute K W.B) : Commute K W.Pi0 := by
@@ -231,12 +237,13 @@ theorem Pi0_P_Pi1 : W.Pi0 * W.P * W.Pi1 = (2⁻¹ : ℂ) • (W.Pi0 * (W.Z * W.A
   have h := congrArg Matrix.conjTranspose W.Pi1_P_Pi0
   simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_smul, W.Pi0_herm, W.Pi1_herm, W.P_herm,
     W.herm_ZA, star_half] at h
-  simpa [mul_assoc] using! h
+  simpa [mul_assoc] using h
 
 /-! ### The Kraus operators of the pair -/
 
 theorem splitK_def (b0 b1 : Bool) :
-    W.splitK b0 b1 = (corr W.B b1 * projHalf (W.Z * W.A) b1) * (corr W.A b0 * projHalf W.B b0) := rfl
+    W.splitK b0 b1 = (corr W.B b1 * projHalf (W.Z * W.A) b1) * (corr W.A b0 * projHalf W.B b0) :=
+    rfl
 
 theorem P_mul_kk1 (b : Bool) :
     W.P * (corr W.B b * projHalf (W.Z * W.A) b) = corr W.B b * projHalf (W.Z * W.A) b := by
@@ -290,7 +297,8 @@ theorem split_sum (ρ : Matrix d d ℂ) :
   rw [Finset.sum_comm]
   simp only [← sand_sum]
   rw [W.stage0]
-  rw [W.stage1 _ (by rw [← mul_assoc, ← mul_assoc, W.B_Pi0]) (by rw [mul_assoc _ W.Pi0 W.B, W.Pi0_B])]
+  rw [W.stage1 _ (by rw [← mul_assoc, ← mul_assoc, W.B_Pi0])
+    (by rw [mul_assoc _ W.Pi0 W.B, W.Pi0_B])]
   congr 1
   simp only [mul_assoc]
 
@@ -300,9 +308,10 @@ theorem erase_sum (V : Matrix d d ℂ) (hV0 : W.Pi0 * V = V) (hV1 : V * W.Pi0 = 
   have hV : W.Pi0 * V * W.Pi0 = V := by rw [hV0, hV1]
   rw [Fintype.sum_bool]
   have h0 : sand (W.eraseK false) ((2 : ℂ) • (W.P * V * W.P)) = (2⁻¹ : ℂ) • V := by
-    have e1 : W.Pi0 * (W.P * V * W.P) * W.Pi0 = (W.Pi0 * W.P * W.Pi0) * V * (W.Pi0 * W.P * W.Pi0) := by
+    have e1 : W.Pi0 * (W.P * V * W.P) * W.Pi0 = (W.Pi0 * W.P * W.Pi0) * V *
+      (W.Pi0 * W.P * W.Pi0) := by
       conv_lhs => rw [← hV]
-      simp only [mul_assoc, W.Pi0_idem]
+      simp only [mul_assoc]
     show sand (1 * W.Pi0) _ = _
     rw [sand_smul]
     simp only [sand, one_mul, W.Pi0_herm]
@@ -316,14 +325,16 @@ theorem erase_sum (V : Matrix d d ℂ) (hV0 : W.Pi0 * V = V) (hV1 : V * W.Pi0 = 
     have hZA : (W.Z * W.A) * (W.A * W.Z) = 1 := by
       calc (W.Z * W.A) * (W.A * W.Z) = W.Z * (W.A * W.A) * W.Z := by simp only [mul_assoc]
         _ = 1 := by rw [W.sq_A, mul_one, W.sq_Z]
-    have e1 : W.Pi1 * (W.P * V * W.P) * W.Pi1 = (W.Pi1 * W.P * W.Pi0) * V * (W.Pi0 * W.P * W.Pi1) := by
+    have e1 : W.Pi1 * (W.P * V * W.P) * W.Pi1 = (W.Pi1 * W.P * W.Pi0) * V *
+      (W.Pi0 * W.P * W.Pi1) := by
       conv_lhs => rw [← hV]
-      simp only [mul_assoc, W.Pi0_idem]
+      simp only [mul_assoc]
     have e2 : (W.Z * W.A * W.Pi0) * V * (W.Pi0 * (W.Z * W.A)) = (W.Z * W.A) * V * (W.Z * W.A) := by
       calc (W.Z * W.A * W.Pi0) * V * (W.Pi0 * (W.Z * W.A))
           = (W.Z * W.A) * (W.Pi0 * V * W.Pi0) * (W.Z * W.A) := by simp only [mul_assoc]
         _ = (W.Z * W.A) * V * (W.Z * W.A) := by rw [hV]
-    have e3 : W.Pi1 * (W.P * V * W.P) * W.Pi1 = ((2⁻¹ : ℂ) * 2⁻¹) • ((W.Z * W.A) * V * (W.Z * W.A)) := by
+    have e3 : W.Pi1 * (W.P * V * W.P) * W.Pi1 = ((2⁻¹ : ℂ) * 2⁻¹) •
+      ((W.Z * W.A) * V * (W.Z * W.A)) := by
       rw [e1, W.Pi1_P_Pi0, W.Pi0_P_Pi1]
       simp only [smul_mul_assoc, mul_smul_comm, smul_smul]
       rw [e2]
@@ -397,9 +408,11 @@ theorem core (K K' ρ : Matrix d d ℂ) (hZ : K * W.Z = W.Z * K) (hA : K * W.A =
     sand_conj K _ _ _ hG hG'
   rw [h2, hY]
   set τ := sand K ρ with hτ
-  have hV0 : W.Pi0 * (W.Pi0 * (τ + W.A * τ * W.A) * W.Pi0) = W.Pi0 * (τ + W.A * τ * W.A) * W.Pi0 := by
+  have hV0 : W.Pi0 * (W.Pi0 * (τ + W.A * τ * W.A) * W.Pi0) = W.Pi0 * (τ + W.A * τ * W.A) *
+    W.Pi0 := by
     rw [← mul_assoc, ← mul_assoc, W.Pi0_idem]
-  have hV1 : (W.Pi0 * (τ + W.A * τ * W.A) * W.Pi0) * W.Pi0 = W.Pi0 * (τ + W.A * τ * W.A) * W.Pi0 := by
+  have hV1 : (W.Pi0 * (τ + W.A * τ * W.A) * W.Pi0) * W.Pi0 = W.Pi0 * (τ + W.A * τ * W.A) *
+    W.Pi0 := by
     rw [mul_assoc (W.Pi0 * (τ + W.A * τ * W.A)) W.Pi0 W.Pi0, W.Pi0_idem]
   have h3 := W.erase_sum _ hV0 hV1
   have h4 : (W.P * W.Pi0) * (τ + W.A * τ * W.A) * (W.Pi0 * W.P)

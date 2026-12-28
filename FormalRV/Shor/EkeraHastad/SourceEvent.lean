@@ -9,8 +9,8 @@ import Mathlib.Tactic.NormNum
 This module shows that the balanced-residue test written in the audit sources denotes the analytic
 `EHGoodPair` predicate: `bmodAbs_nat_eq_abs_cresid`, `evalF_bmodAbs`, `bmodAbs_goodPair_iff`,
 `holds_bmodAbs_goodPair_iff`, `holds_bmodAbs_nonzero_goodPair_iff` and, for `nonzeroGoodPairTest`,
-`holds_nonzeroGoodPairTest_iff`. These are evaluator lemmas for the specification syntax; no probability
-model or expression evaluator is introduced here.
+`holds_nonzeroGoodPairTest_iff`. These are evaluator lemmas for the specification syntax; no
+probability model or expression evaluator is introduced here.
 -/
 
 set_option autoImplicit false
@@ -26,7 +26,7 @@ theorem bmodAbs_nat_eq_abs_cresid (u n : Nat) (hn : 0 < n) :
       = |cresid u n| := by
   have hmod := Nat.mod_lt u hn
   have hem : (u : Int) % n = ((u % n : Nat) : Int) :=
-    (Int.natCast_mod u n).symm
+    (Int.natCast_emod u n).symm
   have hhalf : ((n : Int) + 1) / 2 = (((n + 1) / 2 : Nat) : Int) := by
     norm_cast
   simp only [cresid, Int.bmod_def, hem, hhalf, Nat.cast_lt]

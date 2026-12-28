@@ -4,15 +4,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.Lookup.UnlookPhaseup
 /-!
 # Cain–Xu deferred unlookup bound to the parsed source
 
-This module binds the deferred-unlookup channel proof to the parsed Cain–Xu source and its transitive
-power-product, parity-phase and release calls. It defines the read and correction circuits `readCirc` and
-`correctionCirc` and the phase body `phaseBody`; `phase_call_body` checks the source lookup, substitution
-and all normalized arguments of the phase call, and `read_lower` lowers the read circuit.
+This module binds the deferred-unlookup channel proof to the parsed Cain–Xu source and its
+transitive power-product, parity-phase and release calls. It defines the read and correction
+circuits `readCirc` and `correctionCirc` and the phase body `phaseBody`; `phase_call_body` checks
+the source lookup, substitution and all normalized arguments of the phase call, and `read_lower`
+lowers the read circuit.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 2200000
 
 namespace FormalRV.Audit.CainXu2026.HoareDeferredLowering
 
@@ -29,10 +28,12 @@ open SemanticProof (cxGadgets)
 
 def readCirc (pb ps sl ss cb : Nat) : Circ :=
   .seq (.H (GidneyEkera2021.ResourceProof.phPos (.lit pb) (.lit ss) (.lit sl) (.lit ps)))
-    (.measure (GidneyEkera2021.ResourceProof.phPos (.lit pb) (.lit ss) (.lit sl) (.lit ps)) (.add (.lit cb) (.var "i")))
+    (.measure (GidneyEkera2021.ResourceProof.phPos (.lit pb) (.lit ss) (.lit sl) (.lit ps))
+    (.add (.lit cb) (.var "i")))
 
 def correctionCirc (pb ps sl ss cb : Nat) : Circ :=
-  .cif (.add (.lit cb) (.var "i")) (.X (GidneyEkera2021.ResourceProof.phPos (.lit pb) (.lit ss) (.lit sl) (.lit ps)))
+  .cif (.add (.lit cb) (.var "i"))
+    (.X (GidneyEkera2021.ResourceProof.phPos (.lit pb) (.lit ss) (.lit sl) (.lit ps)))
 
 def phaseBody (W pb ps sl ss w ab pl ph tv cb : Nat) : Circ :=
   .seq (.forRange "i" (.lit 0) (.lit W) (readCirc pb ps sl ss cb))
@@ -59,8 +60,8 @@ theorem read_lower (dim fuel pb ps sl ss cb i : Nat)
       (readCirc pb ps sl ss cb) =
       .seq (.H (.lit (posOf pb ps sl ss i)))
         (.measure (.lit (posOf pb ps sl ss i)) (.lit (cb + i))) := by
-    simp only [readCirc, elab_seq, elab_H, elab_measure, GidneyEkera2021.ResourceProof.phPos, nexpr_eval,
-      List.find?_cons, beq_self_eq_true, Nat.zero_add, posOf]
+    simp only [readCirc, elab_seq, elab_H, elab_measure, GidneyEkera2021.ResourceProof.phPos,
+      nexpr_eval, List.find?_cons, beq_self_eq_true, Nat.zero_add, posOf]
     rfl
   rw [he]
   exact toBaseCom_seq_some aenv dim venv 0 _ _ _ _

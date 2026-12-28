@@ -5,9 +5,9 @@ import FormalRV.QParamSpecSys.CallMemory.CallEventOrder
 # One saved opaque call over a physical data register
 
 This module certifies one saved opaque call over an arbitrary physical data register (`inData`,
-`dataScope`, `certificate`, `peak`). The closed-call roundtrip theorem replaces replay of the caller's
-full live-qubit ledger: only the call's own borrowed and private footprint is checked, and unrelated data
-qubits stay symbolic.
+`dataScope`, `certificate`, `peak`). The closed-call roundtrip theorem replaces replay of the
+caller's full live-qubit ledger: only the call's own borrowed and private footprint is checked, and
+unrelated data qubits stay symbolic.
 -/
 namespace FormalRV.QParamSpecSys.ClosedCallMemoryOne
 open FormalRV.System.SysProg CallMemory CallMemoryClosedFamily
@@ -21,7 +21,7 @@ theorem mem_data (width : Nat) (key : Lifetimes.Key) :
 def inData (width : Nat) (key : Lifetimes.Key) : Bool :=
   key.1 == .data && decide (key.2 < width)
 
-def dataScope (width : Nat) (summary : Summary) (valid : summary.valid = true)
+theorem dataScope (width : Nat) (summary : Summary) (valid : summary.valid = true)
     (borrowed : summary.borrowed.all (inData width) = true)
     (priv : summary.privateKeys.all (fun key ↦ !inData width key) = true)
     (outputs : summary.outputs = []) : Scope (VerifiedResources.dataInputs width) summary where
@@ -29,7 +29,7 @@ def dataScope (width : Nat) (summary : Summary) (valid : summary.valid = true)
   borrowed := by
     intro key member
     apply (mem_data width key).mpr
-    simpa only [inData, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] using!
+    simpa only [inData, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] using
       List.all_eq_true.mp borrowed key member
   privateApart := by
     intro key member inside

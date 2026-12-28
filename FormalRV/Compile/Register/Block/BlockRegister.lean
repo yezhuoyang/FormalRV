@@ -5,9 +5,10 @@ import FormalRV.Compile.System.Protocol.SystemTensorEmbedding
 # Code-block family as a little-endian register
 
 This module flattens a uniform code-block family into the compiler's little-endian register: `index`
-identifies the block space with the flat register and `wire` names the flat wire of a slot in a block. Block i
-occupies bits `[width*i, width*(i+1))` (`index_digit`, `index_bit`); this numbering is proved, not supplied
-with an encoder. `certificate`, `onPort` and `intertwines` lift a block encoder to the family.
+identifies the block space with the flat register and `wire` names the flat wire of a slot in a
+block. Block i occupies bits `[width*i, width*(i+1))` (`index_digit`, `index_bit`); this numbering
+is proved, not supplied with an encoder. `certificate`, `onPort` and `intertwines` lift a block
+encoder to the family.
 -/
 
 namespace FormalRV.Compile.BlockRegister

@@ -3,14 +3,13 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.FoldRunways
 /-!
 # The defines and loops of `geFoldRunways` and `geUnfoldRunways`
 
-This module parses `geFoldRunways` and `geUnfoldRunways` (`rwFoldAll`, `rwUnfoldAll`), pins the source's
-`rwFoldSum`, `rwFold` and `rwFolded` defines as the parser reads them (`new_rwFold_lookup` and its
-companions), and proves each loop's action from its per-runway rows: `fold_loop` over the fold rows and
-`unfold_loop`, descending, over the unfold rows.
+This module parses `geFoldRunways` and `geUnfoldRunways` (`rwFoldAll`, `rwUnfoldAll`), pins the
+source's `rwFoldSum`, `rwFold` and `rwFolded` defines as the parser reads them (`new_rwFold_lookup`
+and its companions), and proves each loop's action from its per-runway rows: `fold_loop` over the
+fold rows and `unfold_loop`, descending, over the unfold rows.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `geFoldRunways` / `geUnfoldRunways`: the parsed rows
 
@@ -96,9 +95,11 @@ theorem rwFoldSum_value (F : Nat) (c : Ctx) (Ge Le Re Ze Pe : SExpr) (G L R z p 
   exact evalF_add_nat _ _ _ _ _ _ _
     (getReg_value newDefs new_getReg_lookup (F + 1) c' _ _ _ z _ _ (v "z" z rfl _)
       (evalF_add_nat _ _ _ _ _ _ _ (v "R" R rfl _) (evalF_mul_nat _ _ _ _ _ _ _
-        (evalF_add_nat _ _ _ _ _ _ _ (v "p" p rfl _) (evalF_lit_any _ _ _ _)) (v "pieceLen" L rfl _))) hw)
+        (evalF_add_nat _ _ _ _ _ _ _ (v "p" p rfl _) (evalF_lit_any _ _ _ _))
+        (v "pieceLen" L rfl _))) hw)
     (getReg_value newDefs new_getReg_lookup (F + 1) c' _ _ _ z _ _ (v "z" z rfl _)
-      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "R" R rfl _) (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (v "R" R rfl _) (evalF_mul_nat _ _ _ _ _ _ _
         (v "p" p rfl _) (v "pieceLen" L rfl _))) (v "gSep" G rfl _)) hw)
 
 /-- the recursive body, with its six parameters bound -/
@@ -122,7 +123,7 @@ theorem rwFold_body_value {G L R P z : Nat} (hGL : G ≤ L) : ∀ (n F : Nat) (c
       fun fu ↦ by
         have := valN_sub newDefs fu c (.var "p") (.lit 1) (n + 1) 1 (v "p" (n + 1) hp fu)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using! this
+        simpa using this
     have hw : ∀ fu, SExpr.evalF newDefs fu c ((SExpr.var "pieceLen").sub (.var "gSep")) =
         ((L - G : Nat) : ℂ) := fun fu ↦
       valN_sub _ _ _ _ _ _ _ (v "pieceLen" L hL fu) (v "gSep" G hG fu) hGL
@@ -141,8 +142,8 @@ theorem rwFold_body_value {G L R P z : Nat} (hGL : G ≤ L) : ∀ (n F : Nat) (c
       exact ih F _ rfl rfl rfl rfl rfl rfl
     have hsum := hS (F + 3 * n + 2)
     unfold rwFoldBody
-    refine valN_iteCmp_eq newDefs _ c _ _ _ _ (n + 1) 0 _ (v "p" (n + 1) hp _) (evalF_lit_any _ _ _ _)
-      (fun h ↦ absurd h (by omega)) (fun _ ↦ ?_)
+    refine valN_iteCmp_eq newDefs _ c _ _ _ _ (n + 1) 0 _ (v "p" (n + 1) hp _)
+      (evalF_lit_any _ _ _ _) (fun h ↦ absurd h (by omega)) (fun _ ↦ ?_)
     rw [show F + 3 * (n + 1) + 4 = (F + 3 * n + 6) + 1 by ring]
     rw [rwFoldN]
     refine setReg_value newDefs new_setReg_lookup (F + 3 * n + 6) c _ _ _ _ _ _ 1 _
@@ -152,7 +153,8 @@ theorem rwFold_body_value {G L R P z : Nat} (hGL : G ≤ L) : ∀ (n F : Nat) (c
         (hw _)
         (valN_mod _ _ _ _ _ _ _ (by rw [show F + 3 * n + 5 = F + 3 * n + 2 + 3 by ring]; exact hsum)
           (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (hw _)) (Nat.two_pow_pos _)))
-      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "R" R hR _) (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (v "R" R hR _) (evalF_mul_nat _ _ _ _ _ _ _
         (v "pc" P hP _) (v "pieceLen" L hL _))) (hpred _))
       (evalF_lit_any _ _ _ _) ?_
     rw [Nat.shiftRight_eq_div_pow]
@@ -280,7 +282,6 @@ theorem unfold_loop {dim P G L R ob : Nat} (Gm : RwGeom dim P G L R ob)
       exact (((hcells k hk').precomp (fun z ↦ rwFoldN G L R P (k + 1) (clrFoldN G L P R ob z))
         (fun z hz ↦ rwFoldN_lt Gm (clrFoldN_lt Gm hz) (k + 1) (by omega))).congr_inp
           (fun z _ ↦ hwork z)).congr (fun z _ ↦ by
-            beta_reduce
             rw [← (hs z).2, unfold_fold FG _ (hs z).1]))
 
 end GERunway

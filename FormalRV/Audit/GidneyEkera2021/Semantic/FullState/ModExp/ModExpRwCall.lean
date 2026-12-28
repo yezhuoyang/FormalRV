@@ -3,14 +3,13 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRwRow
 /-!
 # Parsed call and row action of `gModExpIdealLoaded` with runways
 
-This module states the `requires` of the runway `gModExpIdealLoaded` over values (`REGeom`), converts
-between the parsed `requires` and the geometry, entry bounds and packed table laws (`re_reqGeom`,
-`re_req`), and proves the parsed call and its row from the multiplications' rows (`re_parsedCall`). The
-row's marginal action is read from the row alone (`re_rowAction`).
+This module states the `requires` of the runway `gModExpIdealLoaded` over values (`REGeom`),
+converts between the parsed `requires` and the geometry, entry bounds and packed table laws
+(`re_reqGeom`, `re_req`), and proves the parsed call and its row from the multiplications' rows
+(`re_parsedCall`). The row's marginal action is read from the row alone (`re_rowAction`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gModExpIdealLoaded` with runways: requires, parsed call, row action -/
 
@@ -123,8 +122,8 @@ theorem re_reqGeom (F : Nat) (c : Ctx)
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrZone" az) _) hNZ)
       (v _ _ _ (hc.get "expWire" xw) _) h8,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "expWire" xw) _)
-      (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "numMults" nM) _) (v _ _ _ (hc.get "wExp" wE) _)))
-      (v _ _ _ (hc.get "ctrl" ctrl) _) h9,
+      (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "numMults" nM) _)
+      (v _ _ _ (hc.get "wExp" wE) _))) (v _ _ _ (hc.get "ctrl" ctrl) _) h9,
     lt_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrl" ctrl) _) (v _ _ _ (hc.get "dim" dim) _) h10,
     lt_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrl" ctrl) _) (v _ _ _ (hc.get "cb" cb) _) h11,
     le_of_holds _ _ _ _ _ _ _ (reHI_value (F + 2) c hc) (v _ _ _ (hc.get "dim" dim) _) h12, hb,
@@ -219,8 +218,8 @@ theorem re_req (F : Nat) (c : Ctx)
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrZone" az) _) hNZ)
       (v _ _ _ (hc.get "expWire" xw) _) G.hze,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "expWire" xw) _)
-      (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "numMults" nM) _) (v _ _ _ (hc.get "wExp" wE) _)))
-      (v _ _ _ (hc.get "ctrl" ctrl) _) G.hxc,
+      (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "numMults" nM) _)
+      (v _ _ _ (hc.get "wExp" wE) _))) (v _ _ _ (hc.get "ctrl" ctrl) _) G.hxc,
     holds_lt _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrl" ctrl) _) (v _ _ _ (hc.get "dim" dim) _) G.hcd,
     holds_lt _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrl" ctrl) _) (v _ _ _ (hc.get "cb" cb) _) G.hcc,
     holds_le _ _ _ _ _ _ _ (reHI_value (F + 2) c hc) (v _ _ _ (hc.get "dim" dim) _) G.hcbd,

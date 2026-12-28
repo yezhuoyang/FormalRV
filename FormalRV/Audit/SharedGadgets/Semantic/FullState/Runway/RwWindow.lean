@@ -4,12 +4,12 @@ import FormalRV.QParamSpec.Basis.Rail.NatValues
 /-!
 # A window of the folded register is the source define's window: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwWindow` that read no program:
-`bitN_congr`. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwWindow` keeps the rest.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwWindow` that read no
+program: `bitN_congr`. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwWindow` keeps the
+rest.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## A window read from the folded register is the source define's window
 

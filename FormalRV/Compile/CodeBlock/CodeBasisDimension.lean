@@ -6,10 +6,10 @@ import Mathlib.LinearAlgebra.Trace
 /-!
 # Quantum dimension of a checked independent stabilizer basis
 
-This module computes the quantum dimension of an independent stabilizer basis selected by a checked binary
-rank witness. Binary dual coordinates supply actual Pauli commutation duals (`dualMatrix`, `parent_comm`),
-the basis projector is a projector (`projector_isProj`), and `basis_dimension` shows its range `space` has
-dimension exactly `2 ^ code.k` when `rank + k = n`.
+This module computes the quantum dimension of an independent stabilizer basis selected by a checked
+binary rank witness. Binary dual coordinates supply actual Pauli commutation duals (`dualMatrix`,
+`parent_comm`), the basis projector is a projector (`projector_isProj`), and `basis_dimension` shows
+its range `space` has dimension exactly `2 ^ code.k` when `rank + k = n`.
 -/
 
 namespace FormalRV.Compile.CodeBasisDimension
@@ -75,7 +75,7 @@ theorem basis_trace (w : Witness code) (hw : w.Valid) :
   have ht := trace_factors_with_duals (basisMatrix w) (dualMatrix w) hd ha ho
   simpa only [projector_eq_prod, basisOps, List.map_ofFn, List.ofFn_eq_map,
     List.map_map, Function.comp_def, basisMatrix, Fintype.card_fin,
-    Nat.cast_pow, Nat.cast_ofNat] using! ht
+    Nat.cast_pow, Nat.cast_ofNat] using ht
 
 theorem projector_isProj (code : CodeBlock) (hc : checkCode code = true) (w : Witness code) :
     LinearMap.IsProj (space w) (projector code.n (basisOps w)).toLin' := by

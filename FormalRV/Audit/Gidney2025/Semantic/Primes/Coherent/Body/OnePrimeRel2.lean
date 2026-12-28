@@ -5,14 +5,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Labels.OnePrimeLab5
 /-!
 # The unit's calls against its master label
 
-This module derives, from the unit's own `requires`, the relations the label lemmas take for each call of
-the unit against its master label: `w1_rel` for the first loop, `w3_rel` for the third loop, `w4_rel` for
-the fourth loop and `w5_rel` for the reverse third loop.
+This module derives, from the unit's own `requires`, the relations the label lemmas take for each
+call of the unit against its master label: `w1_rel` for the first loop, `w3_rel` for the third loop,
+`w4_rel` for the fourth loop and `w5_rel` for the reverse third loop.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -86,9 +84,11 @@ theorem w5_recw : recWires (withU2 (w5v TB v) 0) = givenW (w3v TB v) := by
     show (v "W3a" - 2) * (v "W3b" + v "ell" + 1) = (v "W3a" - 2) * (v "W3b" + (v "ell" + 1))
     rw [Nat.add_assoc]
   have hcbF : cbFN (withU2 (w5v TB v) 0) = cb3 v := by
-    show cb5 v - 0 * _ - CWFN (withU2 (w5v TB v) 0) - HoareUnloop3RecordSource.fourthWidth (withU2 (w5v TB v) 0) = cb3 v
+    show cb5 v - 0 * _ - CWFN (withU2 (w5v TB v) 0) - HoareUnloop3RecordSource.fourthWidth
+      (withU2 (w5v TB v) 0) = cb3 v
     have e1 : CWFN (withU2 (w5v TB v) 0) = HoareLoop3Coherent.spanN v := rfl
-    have e2 : HoareUnloop3RecordSource.fourthWidth (withU2 (w5v TB v) 0) = HoareUnloop3RecordSource.fourthWidth v := rfl
+    have e2 : HoareUnloop3RecordSource.fourthWidth (withU2 (w5v TB v) 0) =
+      HoareUnloop3RecordSource.fourthWidth v := rfl
     rw [e1, e2, Nat.zero_mul, Nat.sub_zero]
     unfold cb5 cb4; omega
   rw [hn]

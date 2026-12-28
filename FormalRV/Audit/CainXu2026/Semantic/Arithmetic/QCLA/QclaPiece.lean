@@ -3,22 +3,22 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCarry
 /-!
 # Cain–Xu QCLA piece adders: parsed `qclaPieceAdd` and `qclaPieceAddC`
 
-This module binds the parsed piece adders of `CainXu2026.prog` as `cxPieceAddReq` and `cxPieceAddCReq` and
-proves the lowering `qclaPieceAddC_lower` of the contiguous piece. The interleaved row of `qclaPieceAdd`
-(§2, §3) is not proved in this module.
+This module binds the parsed piece adders of `CainXu2026.prog` as `cxPieceAddReq` and
+`cxPieceAddCReq` and proves the lowering `qclaPieceAddC_lower` of the contiguous piece. The
+interleaved row of `qclaPieceAdd` (§2, §3) is not proved in this module.
 
 ## The interleaved piece
 
   gadget qclaPieceAdd[q: …](n, lg, qbase, qanc):
     qclaInPlace(n, lg, qbase + 2, qbase + 1, 2, qanc, qanc + n + 1) @ id()
 
-is one call with `st = 2` into the interleaved runway layout: `x` on the odd offsets of the data block, `y`
-on the even ones, one ancilla block behind it. Its row is not a relabelling of `qclaInPlaceStd`'s, for two
-reasons: the writer names the target band first and the addend second, the opposite of `qclaInPlace`'s, so
-the nested `writeBits` agree only because the bands are disjoint (a `funext`, not an `rfl`); and the two
-ancilla bands of `qclaInPlace` are merged into one range `q[qanc, qanc+2n+1)`, the same wire set and value
-under a different `Writer`. Every disjointness hypothesis comes from the block's single
-`qbase + 2n + 2 ≤ qanc ∨ qanc + 2n + 1 ≤ qbase`.
+is one call with `st = 2` into the interleaved runway layout: `x` on the odd offsets of the data
+block, `y` on the even ones, one ancilla block behind it. Its row is not a relabelling of
+`qclaInPlaceStd`'s, for two reasons: the writer names the target band first and the addend second,
+the opposite of `qclaInPlace`'s, so the nested `writeBits` agree only because the bands are disjoint
+(a `funext`, not an `rfl`); and the two ancilla bands of `qclaInPlace` are merged into one range
+`q[qanc, qanc+2n+1)`, the same wire set and value under a different `Writer`. Every disjointness
+hypothesis comes from the block's single `qbase + 2n + 2 ≤ qanc ∨ qanc + 2n + 1 ≤ qbase`.
 -/
 
 set_option autoImplicit false

@@ -5,18 +5,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Rounds.HoareUnl
 /-!
 # Coherent gUnloop3 row from its callees' parsed rows
 
-This module proves the coherent `gUnloop3` row at the lowered unit, from its callees' parsed rows: the rounds'
-row (read by `rsR_members`, its `requires` rebuilt from the top's) on the top's family (`tp_stage1`), then the
-tail (its callee rows and inline readout gates, `tail_pair`) as one retained-marginal stage whose admission is
-blind to the rounds' record region (`tp_family`). `tp_block` and `tp_source_row` give the row over its parsed
-binders and at the lowered unit, and `tp_source_row_closed` from its callees' parsed rows alone.
+This module proves the coherent `gUnloop3` row at the lowered unit, from its callees' parsed rows:
+the rounds' row (read by `rsR_members`, its `requires` rebuilt from the top's) on the top's family
+(`tp_stage1`), then the tail (its callee rows and inline readout gates, `tail_pair`) as one
+retained-marginal stage whose admission is blind to the rounds' record region (`tp_family`).
+`tp_block` and `tp_source_row` give the row over its parsed binders and at the lowered unit, and
+`tp_source_row_closed` from its callees' parsed rows alone.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -85,7 +83,8 @@ theorem tp_stage1 (a : Nat × Nat → ℂ) :
     rw [c_eval_smul, c_eval_smul, smul_smul, star_mul']
     congr 1
     ring
-  rw [Shor.ProgramAdapters.CircPairRail.superOf_pairs, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
+  rw [Shor.ProgramAdapters.CircPairRail.superOf_pairs,
+    Shor.ProgramAdapters.CircPairRail.superOf_pairs]
   change c_eval (resetChain (w "dim") _) (c_eval _ _) = c_eval (resetChain (w "dim") _) _
   rw [c_eval_finset_sum, c_eval_finset_sum, c_eval_finset_sum]
   exact Finset.sum_congr rfl key
@@ -154,7 +153,8 @@ theorem tp_family (a : Nat × Nat → ℂ) :
   have hkeep : ∀ f, Adm f → ∀ q ∈ K, brX w 0 f q = f q := by
     intro f _ q hq
     have := (inK q).mp hq
-    rw [brAt, ite_eq_right (by rintro ⟨k, hk, rfl⟩; omega), ite_eq_right (by rintro ⟨k, hk, rfl⟩; omega)]
+    rw [brAt, ite_eq_right (by rintro ⟨k, hk, rfl⟩; omega),
+      ite_eq_right (by rintro ⟨k, hk, rfl⟩; omega)]
   have hpi : ∀ f f', Adm f → Adm f' → (∀ q, q < w "dim" → q ∉ K → f q = f' q) →
       ∀ q, q < w "dim" → q ∉ K → brX w 0 f q = brX w 0 f' q := by
     intro f f' _ _ hag q hq hn

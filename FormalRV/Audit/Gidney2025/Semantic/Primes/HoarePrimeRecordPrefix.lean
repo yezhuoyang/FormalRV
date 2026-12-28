@@ -4,13 +4,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Locality.HoareUnloop3Rec
 /-!
 # Scalar admission for the prime record prefix
 
-This module gives the shared scalar admission for the prime record prefix: `fourth_prefix_le_width` shows
-that the first four calls' record allocations fit the complete prime allocation. It depends on the parsed
-allocation and its arithmetic, independently of the third-loop implementation.
+This module gives the shared scalar admission for the prime record prefix: `fourth_prefix_le_width`
+shows that the first four calls' record allocations fit the complete prime allocation. It depends on
+the parsed allocation and its arithmetic, independently of the third-loop implementation.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoarePrimeRecordPrefix
 
@@ -29,7 +28,7 @@ theorem fourth_prefix_le_width (v : String → Nat)
     omega
   have hp3s := pow_gap (v "w3")
   have h3 : (0 : Int) ≤ 2 ^ (2 * v "w3") - 2 * v "w3" - 1 := by
-    simpa only [Nat.cast_mul, Nat.cast_ofNat] using! pow_gap (2 * v "w3")
+    simpa only [Nat.cast_mul, Nat.cast_ofNat] using pow_gap (2 * v "w3")
   have hwa : (0 : Int) ≤ v "W3a" - (2 : Int) := by omega
   have hdc : (0 : Int) ≤ v "D" - (v "cl" : Int) := by omega
   have hsum : (0 : Int) ≤ v "D" + v "cl" - 2 := by omega

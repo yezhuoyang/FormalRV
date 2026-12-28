@@ -12,8 +12,6 @@ open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation (Environment)
 open ScopedAllocationContext (State Allocated)
 open ScopedRecursiveContext (Result)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 12000000
 
 namespace Guarded
 open GuardNestedChoice (cfg body)

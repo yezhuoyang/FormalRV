@@ -6,8 +6,8 @@ import FormalRV.Compile.Register.WireObservationChart
 
 This module shows that the signed resource chart keeps precisely logical slot zero of each block. It
 defines the selected `ports`, the chart `index` and the wire-observation `certificate`, and proves
-`prepared_index`; `logical_other` and `block_other` show that all other logical slots are hidden. The
-source-facing CCZ bits use the proved little-endian order of `SignedResourceOrder`.
+`prepared_index`; `logical_other` and `block_other` show that all other logical slots are hidden.
+The source-facing CCZ bits use the proved little-endian order of `SignedResourceOrder`.
 -/
 
 namespace FormalRV.Compile.SignedResourcePortChart

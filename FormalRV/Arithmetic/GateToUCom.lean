@@ -4,8 +4,9 @@ import FormalRV.Core.PadAction
 import FormalRV.Core.UnitaryOps
 -- The pure structural translation `Gate.toUCom` + its `rfl` unfolding lemmas now live in a
 -- Core-safe module (so the Resource counting layer can bridge to them without importing this
--- gadget/optimizer file — see `scripts/checks/check_layering.py` R3).  Re-imported here so every existing
--- consumer of `FormalRV.BQAlgo.Gate.toUCom` and the `Gate.toUCom_*` simp lemmas is unaffected.
+-- gadget/optimizer file — see `scripts/checks/check_layering.py` R3).  Re-imported here so every
+-- existing consumer of `FormalRV.BQAlgo.Gate.toUCom` and the `Gate.toUCom_*` simp lemmas is
+-- unaffected.
 import FormalRV.Core.GateToUComDef
 -- Note: this import is needed for the generic `Gate` optimizer
 -- (`optimize_ccx_pair_top`, `optimize_full`, `optimize_to_fixpoint`,
@@ -18,13 +19,14 @@ import FormalRV.Arithmetic.Cuccaro.Cuccaro
 # Semantic preservation of the `Gate` optimizer under `Gate.toUCom`
 
 This module builds on the translation `Gate.toUCom` from the `Gate` IR, used for cost accounting and
-optimization, to the Framework `BaseUCom`, used for semantic reasoning; the translation and its unfolding
-lemmas live in `FormalRV.Core.GateToUComDef`. It defines the well-typedness predicate `Gate.WellTyped` and
-proves that the optimizer passes preserve `uc_eval`: the CCX-pair rewrite
+optimization, to the Framework `BaseUCom`, used for semantic reasoning; the translation and its
+unfolding lemmas live in `FormalRV.Core.GateToUComDef`. It defines the well-typedness predicate
+`Gate.WellTyped` and proves that the optimizer passes preserve `uc_eval`: the CCX-pair rewrite
 (`uc_eval_toUCom_optimize_ccx_pair_top`), its deep and I-elimination variants, `optimize_full`
 (`uc_eval_toUCom_optimize_full`) and the well-founded fixpoint `optimize_to_fixpoint`
-(`uc_eval_toUCom_optimize_to_fixpoint`, `optimize_to_fixpoint_uc_equiv`), together with well-typedness
-preservation. It also proves `wellTyped_toUCom_of_Gate_WellTyped`, which `MCPBridge` re-exports.
+(`uc_eval_toUCom_optimize_to_fixpoint`, `optimize_to_fixpoint_uc_equiv`), together with
+well-typedness preservation. It also proves `wellTyped_toUCom_of_Gate_WellTyped`, which `MCPBridge`
+re-exports.
 -/
 
 namespace FormalRV.Arithmetic
@@ -513,8 +515,8 @@ theorem uc_eval_toUCom_assoc_right_iter {dim : Nat} (n : Nat) (g : Gate) :
          = uc_eval (Gate.toUCom dim g)
     rw [ih, uc_eval_toUCom_assoc_right_step]
 
-/-- **`Gate.WellTyped` ⟹ `UCom.WellTyped (Gate.toUCom …)` (Framework-level).**  The genuine structural
-    content, hosted low so consumers needn't import `MCPBridge`.
+/-- **`Gate.WellTyped` ⟹ `UCom.WellTyped (Gate.toUCom …)` (Framework-level).**  The genuine
+    structural content, hosted low so consumers needn't import `MCPBridge`.
     `FormalRV.Arithmetic.MCPBridge.uc_well_typed_toUCom_of_Gate_WellTyped` re-exports this with the
     (defeq) `SQIRPort.uc_well_typed` conclusion. -/
 theorem wellTyped_toUCom_of_Gate_WellTyped

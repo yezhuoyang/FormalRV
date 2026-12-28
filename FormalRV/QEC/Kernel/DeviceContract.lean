@@ -73,10 +73,11 @@ structure HardwareOK (H : Hardware) : Prop where
 
 `syndromeBandwidth` and `decoderService` are set to `ge2021Board.decoderChecksPerRound = 4 000 000`,
 the figure the repo's `Device` already carries.  That constant is itself unjustified — it is a repo
-number with no derivation from GE2021 or from hardware, so any claim of the form "the load exceeds it
-by k×" is a claim about our arbitrary constant, not about the paper.  What is defensible is the load
-(derived from board and distance) and the observation that the paper bounds it nowhere; `routingBandwidth = 1` because `ResourceKernel.canRequest`
-admits one grant at a time — so this field records a limitation of our monitor, not of the paper. -/
+number with no derivation from GE2021 or from hardware, so any claim of the form "the load exceeds
+it by k×" is a claim about our arbitrary constant, not about the paper.  What is defensible is the
+load (derived from board and distance) and the observation that the paper bounds it nowhere;
+`routingBandwidth = 1` because `ResourceKernel.canRequest` admits one grant at a time — so this
+field records a limitation of our monitor, not of the paper. -/
 def ge2021HW : Hardware :=
   { name := "GE2021 (1 µs cycle, 10 µs reaction) + our system assumptions"
     cycleTimeNs := 1000
@@ -107,8 +108,8 @@ theorem wallClock_reads_cycles (H : Hardware) (hH : HardwareOK H) (r₁ r₂ : S
 
 /-- **The reaction-limited model would be faster**, at GE2021's own constants: a merge costs `d`
 cycles of 1 µs here, against one 10 µs reaction there — so at `d = 27` our clock is 2.7× slower per
-merge, before any other difference.  Recorded as arithmetic so the modelling choice is visible in the
-theorem list rather than only in a header. -/
+merge, before any other difference.  Recorded as arithmetic so the modelling choice is visible in
+the theorem list rather than only in a header. -/
 theorem reaction_model_is_faster :
     27 * ge2021HW.cycleTimeNs = 27000 ∧ ge2021HW.reactionNs = 10000 := ⟨rfl, rfl⟩
 

@@ -9,8 +9,8 @@ The prime-lane program's logical stage is `prepare_mapped_qppm --accx-open` outp
 `compileKW false .autoOpen` compiles Gidney2025 with. Both sides are parses of the files on disk:
 the source's gadgets and program are the lane proofs' `lGadgets` and `lProgC`; the artifact is read
 by `qppm_file_def`. The kernel checks the pins (`lane_pins`):
-* every gadget of the artifact is the pass chain's compilation of the source gadget of the same name,
-  and its program body the compilation of the source program;
+* every gadget of the artifact is the pass chain's compilation of the source gadget of the same
+  name, and its program body the compilation of the source program;
 * the library is well formed with no captured global, and no source body uses a raw shift.
 
 The library outside the gradient preparation requests no synthesis and the program one request per
@@ -19,7 +19,6 @@ gradient bit (`lane_requests`), as Gidney2025's.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Compilation
 

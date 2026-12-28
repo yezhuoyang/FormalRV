@@ -5,13 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareVent
 # Kernel facts for instantiating the gadget rows at `ventCorrectAt`
 
 This module proves the kernel facts for instantiating `gidney2025_gadget_rows` at `ventCorrectAt`
-(`ventName`, with formals `ventXs`). `src_defs_paper` shows that the source `define` table is the paper
-proof's `gDefs`, and `vent_found` and `vent_outcomes` show that the gadget's row in the list is the
-paper's parsed source row `gVentReq` at its formals, with no synthesis budget and no `outcomes`.
+(`ventName`, with formals `ventXs`). `src_defs_paper` shows that the source `define` table is the
+paper proof's `gDefs`, and `vent_found` and `vent_outcomes` show that the gadget's row in the list
+is the paper's parsed source row `gVentReq` at its formals, with no synthesis budget and no
+`outcomes`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Gidney2025.Compilation.GadgetRows
 

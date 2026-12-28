@@ -6,10 +6,10 @@ import FormalRV.QParamPPM.Denote
 # The `.prog` to `.qppm` compile and normalisation functions
 
 This module defines total syntax functions for compiling a `.prog` circuit to `QParamPPMAST` and
-normalising the result: `compilePPM`, `measNorm`, `leavesOf`, `normApp` and `railNorm`. The per-example
-statements that a `.qppm` artifact is the compilation of its `.prog` are stated over them, and `railNorm`
-is needed for those equations to hold because the reader and the compiler build the same program in
-different shapes.
+normalising the result: `compilePPM`, `measNorm`, `leavesOf`, `normApp` and `railNorm`. The
+per-example statements that a `.qppm` artifact is the compilation of its `.prog` are stated over
+them, and `railNorm` is needed for those equations to hold because the reader and the compiler build
+the same program in different shapes.
 -/
 
 set_option autoImplicit false
@@ -46,14 +46,16 @@ shows up only when the terms are compared.
 
 Written as one structural recursion, with `seqAll` inlined at each body.  As a `mutual` block
 with a `normApp` helper, Lean compiles it by well-founded recursion — and `WellFounded.fix` does
-not reduce in the kernel, so every `decide` below got stuck on it.  Structural recursion evaluates. -/
+not reduce in the kernel, so every `decide` below got stuck on it.  Structural recursion
+evaluates. -/
 def leavesOf : QParamPPMAST → List QParamPPMAST
   | .app a b            => leavesOf a ++ leavesOf b
   | .nop                => []
   | .cond c b           => [.cond c (QParamPPMAST.seqAll (leavesOf b))]
   | .condNot c b        => [.condNot c (QParamPPMAST.seqAll (leavesOf b))]
   | .embed o b          => [.embed o (QParamPPMAST.seqAll (leavesOf b))]
-  | .ite q x y          => [.ite q (QParamPPMAST.seqAll (leavesOf x)) (QParamPPMAST.seqAll (leavesOf y))]
+  | .ite q x y          =>
+    [.ite q (QParamPPMAST.seqAll (leavesOf x)) (QParamPPMAST.seqAll (leavesOf y))]
   | .forRange v l h b   => [.forRange v l h (QParamPPMAST.seqAll (leavesOf b))]
   | .forRangeH v l h b  => [.forRangeH v l h (QParamPPMAST.seqAll (leavesOf b))]
   | .forRangeDown v h b => [.forRangeDown v h (QParamPPMAST.seqAll (leavesOf b))]

@@ -17,7 +17,6 @@ and four facts the paper's point meets (`2 ≤ kappa`, `2 ≤ delta`, `2 ≤ gTr
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Exact
 

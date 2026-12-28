@@ -4,15 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 /-!
 # Fourth-loop step: second readout on the conditional branch
 
-This module carries the fourth-loop step's second readout on the conditional branch, through its parsed row,
-on a retained pair-sum marginal; its records are classical and each reading is a selected branch. `ReadoutAdm`
-is the readout's admission, `readout2_pair` the parsed row on an admitted pair, `cond_readout_stage` one
-outcome on the marginal, and `readout_classical_stage` the classical records.
+This module carries the fourth-loop step's second readout on the conditional branch, through its
+parsed row, on a retained pair-sum marginal; its records are classical and each reading is a
+selected branch. `ReadoutAdm` is the readout's admission, `readout2_pair` the parsed row on an
+admitted pair, `cond_readout_stage` one outcome on the marginal, and `readout_classical_stage` the
+classical records.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -107,7 +106,8 @@ theorem readout2_pair (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (t
     dsimp only at this; omega
   have hcb : v "addrBase" ≤ rec2 v := by omega
   have hgeo := ReadoutGraphCells.absolute_geometry _ (mx_geometry v h (rec2 v) hcb hfit)
-  have hbeta (u : Nat → Bool) : tbl (Loop4FirstReadoutGraph.address v (ReadoutGraphCaller.canonical rv u)) =
+  have hbeta (u : Nat → Bool) :
+    tbl (Loop4FirstReadoutGraph.address v (ReadoutGraphCaller.canonical rv u)) =
       tbl (bitWord (fun t ↦ u (v "addrBase" + t)) (v "w4")) :=
     congrArg tbl (mx_retained_address v h (rec2 v) hr2 u)
   have hc := ReadoutGraphSemantic.absolute_values c (mxVal v (rec2 v))
@@ -117,16 +117,19 @@ theorem readout2_pair (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (t
       f (v "accBase" + 3 * k) =
           (tbl (Loop4FirstReadoutGraph.address v (ReadoutGraphCaller.canonical rv f))).testBit k ∧
         g (v "accBase" + 3 * k) =
-          (tbl (Loop4FirstReadoutGraph.address v (ReadoutGraphCaller.canonical rv g))).testBit k := by
+          (tbl (Loop4FirstReadoutGraph.address v (ReadoutGraphCaller.canonical rv g))).testBit
+          k := by
     intro k hk
     rw [hbeta f, hbeta g]
     exact ⟨hf.2 k hk, hg.2 k hk⟩
   exact ⟨ReadoutGraphCaller.classical_on_pair F
       (ReadoutGraphSemantic.absoluteContext c (mxVal v (rec2 v))) rv hc rfl hgeo
-      (Nat.zero_le _) (mx2Cmd v) rows (fun z ↦ tbl (Loop4FirstReadoutGraph.address v z)) f g hrec hword,
+      (Nat.zero_le _) (mx2Cmd v) rows (fun z ↦ tbl (Loop4FirstReadoutGraph.address v z)) f g
+        hrec hword,
     fun m ↦ ReadoutGraphCaller.row_on_pair F
       (ReadoutGraphSemantic.absoluteContext c (mxVal v (rec2 v))) rv hc rfl hgeo
-      (Nat.zero_le _) (mx2Cmd v) rows (fun z ↦ tbl (Loop4FirstReadoutGraph.address v z)) f g hrec hword m⟩
+      (Nat.zero_le _) (mx2Cmd v) rows (fun z ↦ tbl (Loop4FirstReadoutGraph.address v z)) f g hrec
+        hword m⟩
 
 /-- One outcome of the actual second readout, through its parsed row, on a retained pair-sum
 marginal: each pair gains the exact readout weight and phases and the readout's branch label. -/

@@ -6,8 +6,8 @@ import FormalRV.QParamSpec.Hoare.Record.RecordConsume
 This module proves that conditional branches commute with forgetting disjoint old records
 (`branch_forgetRest_comm`, `branch_marginal_transport`, `forgotten_branches_reconstruct`,
 `classical_forgetRest`). Callee rows may specify only the retained output; `marginal_of_branch_rows`
-and `common_marginal_of_branch_rows` recombine those marginals without inventing an exact distribution
-for discarded records. All forgetting is the shared reset channel.
+and `common_marginal_of_branch_rows` recombine those marginals without inventing an exact
+distribution for discarded records. All forgetting is the shared reset channel.
 -/
 
 set_option autoImplicit false

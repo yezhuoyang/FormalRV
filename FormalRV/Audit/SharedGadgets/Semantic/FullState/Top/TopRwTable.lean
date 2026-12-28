@@ -3,14 +3,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwTable
 /-!
 # The source table define `geTableValue`, evaluated: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwTable` that read no program:
-`tableBodyS`. Beverland2022 use them. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwTable` keeps
-the rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwTable` that read no
+program: `tableBodyS`. Beverland2022 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwTable` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 12000
 
 /-! ## The source table define, evaluated
 

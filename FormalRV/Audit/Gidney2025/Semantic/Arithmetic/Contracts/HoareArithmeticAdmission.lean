@@ -8,13 +8,13 @@ import FormalRV.QParamSpec.QParam.QParamCtxCongr
 /-!
 # Gidney 2025 `gApproxModexp` call admission from the top guard
 
-This module derives the admission of the actual `gApproxModexp` call from the top `.prog` guard. The record
-slot is rebased once (`guard_rebase`); the scalar comparisons are projected from the parsed guard
-(`scalarGuard`, `extra_scalars`, `scalar_guard_of_top`), and the two table-law conjuncts (`tabPrimes`,
-`tabTop`) are read off its leaves (`leaves`, `holds_leaves`, `tab_mem`). `approx_requires_of_top` gives the
-complete `requires` of the call at physical record start `top`, assuming no callee arithmetic law or
-output-state fact, and `approx_pre_of_top` adds the row's universal amplitude binder required by the shared
-`SemanticAt` interface.
+This module derives the admission of the actual `gApproxModexp` call from the top `.prog` guard. The
+record slot is rebased once (`guard_rebase`); the scalar comparisons are projected from the parsed
+guard (`scalarGuard`, `extra_scalars`, `scalar_guard_of_top`), and the two table-law conjuncts
+(`tabPrimes`, `tabTop`) are read off its leaves (`leaves`, `holds_leaves`, `tab_mem`).
+`approx_requires_of_top` gives the complete `requires` of the call at physical record start `top`,
+assuming no callee arithmetic law or output-state fact, and `approx_pre_of_top` adds the row's
+universal amplitude binder required by the shared `SemanticAt` interface.
 -/
 
 set_option autoImplicit false
@@ -87,7 +87,7 @@ private theorem guard_rebase (F : Nat) (c : Ctx) (cb : Nat) (q : SProp')
   apply (holds_cb F q happs hq c _ ?_).mp h
   refine ⟨?_, rfl, rfl, rfl, rfl⟩
   intro name hn
-  have hne : name ≠ "cb" := by simpa only [List.mem_singleton] using! hn
+  have hne : name ≠ "cb" := by simpa only [List.mem_singleton] using hn
   simp [Ctx.withVar, Ctx.lookupVar, Ne.symm hne]
 
 /-- leaves of the `∧` spine of a parsed proposition -/
@@ -155,21 +155,21 @@ theorem approx_requires_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     (by simp [FreshOff, scalarGuard, gApproxReq, SProp'.varsOf, SExpr.varsOf])
     (scalar_guard_of_top (fbase + 1) c v hv htop)
   have hp := guard_rebase SF c (v "top") _
-    (by simp [primeClause, primeFields, SProp'.appsOf, SExpr.appsOf, SExpr.varsOf, names])
+    (by simp [primeClause, primeFields, SProp'.appsOf, SExpr.appsOf, names])
     (by simp [FreshOff, primeClause, primeFields, SProp'.varsOf, SExpr.varsOf]) hprime
   have hw := guard_rebase SF c (v "top") _
-    (by simp [reductionWidthClause, SProp'.appsOf, SExpr.appsOf, SExpr.varsOf, names])
+    (by simp [reductionWidthClause, SProp'.appsOf, SExpr.appsOf, names])
     (by simp [FreshOff, reductionWidthClause, SProp'.varsOf, SExpr.varsOf]) hwidth
   have hc := guard_rebase SF c (v "top") _
     (by simp [compatibilityClause, compatibilityBody, SProp'.appsOf,
-      SExpr.appsOf, SExpr.varsOf, names])
+      SExpr.appsOf, names])
     (by simp [FreshOff, compatibilityClause, compatibilityBody,
       SProp'.varsOf, SExpr.varsOf]) hcompat
   have hd := guard_rebase SF c (v "top") _
-    (by simp [boundClause, tailClause, SProp'.appsOf, SExpr.appsOf, SExpr.varsOf, names])
+    (by simp [boundClause, tailClause, SProp'.appsOf, SExpr.appsOf, names])
     (by simp [FreshOff, boundClause, tailClause, SProp'.varsOf, SExpr.varsOf]) hdlog
   have hf := guard_rebase SF c (v "top") _
-    (by simp [SProp'.appsOf, SExpr.appsOf, SExpr.varsOf, names])
+    (by simp [SProp'.appsOf, SExpr.appsOf, names])
     (by simp [FreshOff, SProp'.varsOf, SExpr.varsOf]) hfermat
   have ht1 := guard_rebase SF c (v "top") tabPrimes
     (by simp [tabPrimes, leaves, gTopReq, SProp'.appsOf, SExpr.appsOf, names])
@@ -188,16 +188,16 @@ theorem approx_requires_of_top (F : Nat) (c : Ctx) (v : String → Nat)
       (by simp [FreshOff, SExpr.varsOf]) c cc ?_).symm
     refine ⟨?_, rfl, rfl, rfl, rfl⟩
     intro name hn
-    have hne : name ≠ "cb" := by simpa only [List.mem_singleton] using! hn
+    have hne : name ≠ "cb" := by simpa only [List.mem_singleton] using hn
     simp [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hne]
   have hrecord : SProp'.holds gDefs SF cc
       (.and (.cmp .le (.var "top") (.var "cb"))
         (.cmp .le (.add (.var "cb") (.app "cWidthApprox" [.var "P"])) (.var "recBase"))) := by
     have vt : cc.lookupVar "top" = (v "top" : ℂ) := by
-      simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hv "top"
+      simpa [cc, Ctx.withVar, Ctx.lookupVar] using hv "top"
     have vc : cc.lookupVar "cb" = (v "top" : ℂ) := by simp [cc, Ctx.withVar, Ctx.lookupVar]
     have vr : cc.lookupVar "recBase" = (v "recBase" : ℂ) := by
-      simpa [cc, Ctx.withVar, Ctx.lookupVar] using! hv "recBase"
+      simpa [cc, Ctx.withVar, Ctx.lookupVar] using hv "recBase"
     simp only [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_add_any, vt, vc, vr, vwidth,
       toI_natCast]
     refine ⟨le_rfl, ?_⟩

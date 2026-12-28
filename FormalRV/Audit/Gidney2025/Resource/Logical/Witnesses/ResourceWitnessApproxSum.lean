@@ -4,14 +4,13 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.ResourceWitnessAppro
 # Gidney 2025 control: the prime-indexed sum is not a product
 
 This module proves `gApproxModexp_sum_is_not_a_product`: the two per-prime `clifford` numbers of the
-`gApproxModexp` witness differ, so the prime-indexed `Σ` is not `P` copies of one term. It prices two primes
-at `W3a = W3b = 8` and is kept in its own module because of the per-process memory cap, like
-`ResourceWitness`. No column depends on it.
+`gApproxModexp` witness differ, so the prime-indexed `Σ` is not `P` copies of one term. It prices
+two primes at `W3a = W3b = 8` and is kept in its own module because of the per-process memory cap,
+like `ResourceWitness`. No column depends on it.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -19,7 +18,6 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-set_option maxHeartbeats 8000000 in
 /-- The `Σ` varies with `i`; a single-prime point (`P = 1`) cannot show this.
 
 `cliffOnePrime(i)` reads `pAt(i)` in four places and three `i·primeStride + off…` cube offsets. At

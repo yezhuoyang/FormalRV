@@ -5,21 +5,19 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Body.OnePrimeRunD
 /-!
 # The residue the third loop writes between the two swaps
 
-`abOnePrime` runs the third loop on the dlog word `parkBit cl (D + 1) (E2 y)`: the reduced word `E2 y`
-with its bit `cl`, the first quotient bit of the reduction, exchanged with the register's top bit
-`D + 1` (`ParkBit`). This module shows that the residue the third loop writes at that word is the
-source's `resAt` (`py3_park`).
+`abOnePrime` runs the third loop on the dlog word `parkBit cl (D + 1) (E2 y)`: the reduced word
+`E2 y` with its bit `cl`, the first quotient bit of the reduction, exchanged with the register's top
+bit `D + 1` (`ParkBit`). This module shows that the residue the third loop writes at that word is
+the source's `resAt` (`py3_park`).
 
 The reduced word is below `2^D` (`E2_lt`, by Gidney2025's `valT_lt`), so its top bit is `0`. The low
 `W3a*w3` bits of the exchanged word are then the reduced word modulo `2^cl` (`park_window`): at
-`W3a*w3 ≤ cl` the exchange leaves them as they are, and at `W3a*w3 = cl + 1` it puts a `0` on bit `cl`.
-These are the two cases of the unit's bound `W3a*w3 ≤ cl + 1` (`ABNum.w3cl`). `py3_park` is
+`W3a*w3 ≤ cl` the exchange leaves them as they are, and at `W3a*w3 = cl + 1` it puts a `0` on bit
+`cl`. These are the two cases of the unit's bound `W3a*w3 ≤ cl + 1` (`ABNum.w3cl`). `py3_park` is
 `py3_value` at that word.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 

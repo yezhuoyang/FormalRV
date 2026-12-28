@@ -433,7 +433,8 @@ theorem stmt_extract_strict (env : Env) (rounds : IdxExpr) (site : ExtractSite) 
         if env.eval site.edst.hi - env.eval site.edst.lo =
             env.eval rounds * ((parentBlocks tgt).flatMap M.checks).length then
           measureSeq (extractSchedule ((parentBlocks tgt).flatMap M.checks)
-            (env.synAt site.edst.lo) (env.eval rounds * ((parentBlocks tgt).flatMap M.checks).length)) s
+            (env.synAt site.edst.lo)
+            (env.eval rounds * ((parentBlocks tgt).flatMap M.checks).length)) s
         else .error (.protocol "extract: syndrome band width differs from rounds × checks")
       else .error (.protocol "extract: not the open seam's parents") := by
   subst heq
@@ -493,10 +494,10 @@ def enter (env : Env) (g : Gadget) (args : List IdxExpr) : Option Env :=
 
 /-- The blocks a callee's `magic_in` clauses name, at a call: (kind, family, first, last+1), read
 with the callee's frame logical base exactly as `enter` computes it, so that a caller's
-`magic K -> LogicalAncilla[base + lo, base + hi)` and the callee's `magic K -> LogicalAncilla[lo, hi)`
-name the same blocks.  The semantics does not consult the clauses: a call runs the callee's
-body on the state it is given, and the `prefetch-magic` pass is sound when the state given is
-the one the removed leading `magic` statements would have produced. -/
+`magic K -> LogicalAncilla[base + lo, base + hi)` and the callee's
+`magic K -> LogicalAncilla[lo, hi)` name the same blocks.  The semantics does not consult the
+clauses: a call runs the callee's body on the state it is given, and the `prefetch-magic` pass is
+sound when the state given is the one the removed leading `magic` statements would have produced. -/
 def magicInBands (env : Env) (g : Gadget) (args : List IdxExpr) :
     Option (List (MagicKind × String × Nat × Nat)) :=
   (enter env g args).map fun callee ↦

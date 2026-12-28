@@ -5,18 +5,17 @@ import FormalRV.QParamSpec.Basis.Readout.QftPhases
 /-!
 # The aligned exponent-window factor, evaluated
 
-This module evaluates the aligned exponent-window factor (`geExpWord` and `geFactor`, with a window that
-never crosses the register split) through QParamSpec in any define table that carries those bodies
-(`OldFactorDefs`, `exp_word_value`, `factor_value`). Natural subtraction is justified by the window
-alignment assumptions (`aligned_window_end`) and is not substituted for complex subtraction. It proves
-that the summed table entries implement either multiplication pass (`table_window_sum_correct`) and that
-the second pass clears the old value (`second_pass_clears`). GE2021's source uses the straddled factor
-of `HoareStraddledExponent`; CainXu2026's source carries these bodies.
+This module evaluates the aligned exponent-window factor (`geExpWord` and `geFactor`, with a window
+that never crosses the register split) through QParamSpec in any define table that carries those
+bodies (`OldFactorDefs`, `exp_word_value`, `factor_value`). Natural subtraction is justified by the
+window alignment assumptions (`aligned_window_end`) and is not substituted for complex subtraction.
+It proves that the summed table entries implement either multiplication pass
+(`table_window_sum_correct`) and that the second pass clears the old value (`second_pass_clears`).
+GE2021's source uses the straddled factor of `HoareStraddledExponent`; CainXu2026's source carries
+these bodies.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 12000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareModularTableValue
 
@@ -99,8 +98,8 @@ theorem rev_valueD (de : DefEnv) (hd : OldFactorDefs de) (F : Nat) (c : Ctx) (Z 
 theorem aligned_window_end (w nA m : Nat) (hw : 0 < w) (halign : nA % w = 0)
     (hm : m * w < nA) : (m + 1) * w ≤ nA := by
   have he : nA / w * w = nA := by
-    simpa [Nat.mul_comm, halign] using! Nat.div_add_mod nA w
-  have hlt : m < nA / w := (Nat.mul_lt_mul_right hw).mp (by simpa [he] using! hm)
+    simpa [Nat.mul_comm, halign] using Nat.div_add_mod nA w
+  have hlt : m < nA / w := (Nat.mul_lt_mul_right hw).mp (by simpa [he] using hm)
   calc
     (m + 1) * w ≤ (nA / w) * w := Nat.mul_le_mul_right w (by omega)
     _ = nA := he
@@ -164,7 +163,8 @@ theorem factor_value (de : DefEnv) (hd : OldFactorDefs de) (F : Nat) (c : Ctx)
     rw [ite_eq_right h]
     exact valN_mod _ _ _ _ _ _ _
       (valN_pow _ _ _ _ _ _ _ (hv "gInv" gInv rfl)
-        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (hv "N" N rfl) (evalF_lit_any _ _ _ _)) hexp))
+        (evalF_mul_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (hv "N" N rfl) (evalF_lit_any _ _ _ _)) hexp))
       (hv "N" N rfl) hN
 
 theorem factor_lt (N g gInv w nA count m e : Nat) (hN : 0 < N) :
@@ -179,11 +179,11 @@ theorem factor_inverse (N g gInv w nA count m e : Nat)
   have hp (k : Nat) : (g ^ k % N * (gInv ^ k % N)) % N = 1 % N := by
     have h := Nat.ModEq.pow k hInv
     rw [← Nat.mul_mod]
-    simpa only [Nat.ModEq, mul_pow, one_pow] using! h
+    simpa only [Nat.ModEq, mul_pow, one_pow] using h
   unfold factorN
   split
   · exact hp _
-  · simpa only [Nat.mul_comm] using! hp ((N + 1) * expWordN w nA count m e)
+  · simpa only [Nat.mul_comm] using hp ((N + 1) * expWordN w nA count m e)
 
 def tableValueN (bits N g gInv wExp wMul gSep pieceLen nA count m pass k a : Nat) : Nat :=
   ((if pass = 0 then factorN N g gInv wExp nA count m (a % 2 ^ wExp)
@@ -221,7 +221,7 @@ theorem second_pass_clears (N g gInv w nA count m e x : Nat) (hN : 0 < N)
       (factorN N g gInv w nA count m e * x % N)) % N = 0 := by
   have hinv : (factorN N g gInv w nA count m e : ZMod N) *
       (factorN N gInv g w nA count m e : ZMod N) = 1 := by
-    simpa only [Nat.cast_mul, Nat.cast_one] using!
+    simpa only [Nat.cast_mul, Nat.cast_one] using
       (ZMod.natCast_eq_natCast_iff' _ _ N).mpr (factor_inverse N g gInv w nA count m e hInv)
   have hz : ((x + (N - factorN N gInv g w nA count m e) *
       (factorN N g gInv w nA count m e * x % N) : Nat) : ZMod N) = 0 := by

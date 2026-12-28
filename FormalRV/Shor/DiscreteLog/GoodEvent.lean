@@ -122,7 +122,8 @@ theorem holds_goodTest_iff (de : DefEnv) (fuel : Nat) (c : Ctx) (R D N1 N2 J K :
   constructor
   · rintro ⟨i, hir, hb⟩
     obtain ⟨h0, h1, h2⟩ := (hbody i hir).mp hb
-    exact ⟨i, h0, hir, (mem_nearest_iff n1 i r j).mpr h1, (mem_nearest_iff n2 (d * i % r) r k).mpr h2⟩
+    exact ⟨i, h0, hir, (mem_nearest_iff n1 i r j).mpr h1,
+      (mem_nearest_iff n2 (d * i % r) r k).mpr h2⟩
   · rintro ⟨i, h0, hir, h1, h2⟩
     exact ⟨i, hir, (hbody i hir).mpr
       ⟨h0, (mem_nearest_iff n1 i r j).mp h1, (mem_nearest_iff n2 (d * i % r) r k).mp h2⟩⟩

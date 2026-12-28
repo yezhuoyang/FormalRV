@@ -5,15 +5,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxModexp.ApproxBasis2
 # The lane approximate row's writers at one member
 
 The `assumes` writer `aInL` writes the lane label with a clean accumulator (`ain_basisL`), the
-`ensures` writer `aOutL` the lane label with the accumulated residue (`aout_basisL`), as Gidney2025's
-`ain_basis` and `aout_basis` read its writers, segment for segment.
+`ensures` writer `aOutL` the lane label with the accumulated residue (`aout_basisL`), as
+Gidney2025's `ain_basis` and `aout_basis` read its writers, segment for segment.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 16000000
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
@@ -110,7 +107,7 @@ theorem ain_basisL (x : Nat × Nat) (hz : x.1 < 2 ^ u "dim") :
   funext q
   simp only [aInL, zs, clr, clr3, basisOf]
   simp only [w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18,
-    w19, w20, w21, vz, vy, vs _ _ eM', vs _ _ e3D', vs _ _ e3f2',
+    w19, w20, w21, vz, vy, vs _ _ eM',
     vs _ _ (vr "top" (by decide)), vs _ _ ecw, vs _ _ (vr "recTop" (by decide))]
   simp only [labAL, inLane, labA, Nat.zero_testBit, ite_self]
   rcases Nat.lt_or_ge q (u "expBase") with h | h
@@ -179,7 +176,8 @@ theorem aout_basisL (hF : 2 * u "P" + u "W1" + u "w1" + u "w4" + 21 ≤ FL)
     obtain ⟨G', hG⟩ : ∃ G', FL = G' + 2 * u "P" + u "W1" + u "w1" + u "w4" + 21 :=
       ⟨FL - (2 * u "P" + u "W1" + u "w1" + u "w4" + 21), by omega⟩
     rw [hG]
-    exact valN_toN (valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "s"))
+    exact valN_toN (valN_mod _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "s"))
       (HoareContributionValues.approxResidue_app_value (u "P") G' cx (.var "P") (.var "y")
         (u "P") (u "mx") (u "D") (u "w1") (u "W1") (u "W4") (u "w4") x.2.1 TB hT
         (u "modN") (u "shT") (hvv "modN" (by decide))
@@ -247,7 +245,7 @@ theorem aout_basisL (hF : 2 * u "P" + u "W1" + u "w1" + u "w4" + 21 ≤ FL)
   funext q
   simp only [aOutL, zs, clr, clr3, basisOf]
   simp only [w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w19,
-    w21, vz, vy, ve, vs _ _ eM', vs _ _ e3D', vs _ _ e3f2', vs _ _ (vr "top" (by decide)),
+    w21, vz, vy, ve, vs _ _ eM', vs _ _ (vr "top" (by decide)),
     vs _ _ ecw, vs _ _ (vr "recTop" (by decide))]
   simp only [labAL, inLane, labA, Nat.zero_testBit, ite_self]
   rcases Nat.lt_or_ge q (u "expBase") with h | h

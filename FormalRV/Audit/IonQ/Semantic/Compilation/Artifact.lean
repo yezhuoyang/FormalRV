@@ -13,7 +13,6 @@ statements about it are decided by the kernel (`ArtifactPins`, `ArtifactIsTheCom
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation
 

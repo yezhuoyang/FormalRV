@@ -5,10 +5,10 @@ import FormalRV.Compile.Register.Partial.PartialLogicalReduction
 # Logical observation is independent of the spectator completion
 
 This module proves that logical observation is independent of how the unused wires complete a
-selected-port permutation. For two certificates it builds the hidden-coordinate change `difference` and
-`hiddenChange` (with `difference_fixed`, `basis_trans` and `split`) and traces this bijective change
-in `reduce` and `observation`, on arbitrary operators. `inactive_bit` covers the bits of wires outside
-the selection.
+selected-port permutation. For two certificates it builds the hidden-coordinate change `difference`
+and `hiddenChange` (with `difference_fixed`, `basis_trans` and `split`) and traces this bijective
+change in `reduce` and `observation`, on arbitrary operators. `inactive_bit` covers the bits of
+wires outside the selection.
 -/
 
 namespace FormalRV.Compile.LogicalSubsystemObservation

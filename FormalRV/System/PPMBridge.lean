@@ -6,15 +6,16 @@ import FormalRV.Verifier.ProofGate
 /-!
 # What the FTQ VM can audit about a parallel PPM layer
 
-This module relates the PPM layering check `ppmCompat` to what the system VM checks. Anticommuting Pauli
-products must share a wire (`shares_wire_of_not_commF`), so the VM refuses every layer that `ppmCompat`
-refuses (`vm_refuses_what_ppmCompat_refuses`). The converse fails in general: the occupancy of a
-measurement depends only on its wire list (`measure_occ_depends_only_on_qubits`), so the VM cannot tell a
-compatible pair from an incompatible one on the same wires (`good_and_bad_emit_the_same_trace`). The
-module packages a layered PPM program with its obligation as a field (`LayeredPPM`) and shows what the VM
-does certify, such as `layer_admitted_of_pairwise` for pairwise disjoint sites. The Lean-side fact it
-starts from is `QEC/Semantics/PPMLayerCompat.lean`: the teleport block's two measurements anticommute,
-so `layeringOK ppmCompat` refuses to put them in one surgery layer.
+This module relates the PPM layering check `ppmCompat` to what the system VM checks. Anticommuting
+Pauli products must share a wire (`shares_wire_of_not_commF`), so the VM refuses every layer that
+`ppmCompat` refuses (`vm_refuses_what_ppmCompat_refuses`). The converse fails in general: the
+occupancy of a measurement depends only on its wire list (`measure_occ_depends_only_on_qubits`), so
+the VM cannot tell a compatible pair from an incompatible one on the same wires
+(`good_and_bad_emit_the_same_trace`). The module packages a layered PPM program with its obligation
+as a field (`LayeredPPM`) and shows what the VM does certify, such as `layer_admitted_of_pairwise`
+for pairwise disjoint sites. The Lean-side fact it starts from is
+`QEC/Semantics/PPMLayerCompat.lean`: the teleport block's two measurements anticommute, so
+`layeringOK ppmCompat` refuses to put them in one surgery layer.
 
 ## Commutation is absent from the IR
 
@@ -28,20 +29,21 @@ shipped path: `LogicalOp` carries one `axis` for the whole operator (`QEC/Parame
 ## Scope of the transfer
 
 If a merge's `SysOp` names the full support, `layer_refused_of_incompatible_pair` holds at any layer
-width, via `commF_of_disjoint_support`, so ownership is a conservative proxy that never admits a layer
-`ppmCompat` rejects. That is all it means:
+width, via `commF_of_disjoint_support`, so ownership is a conservative proxy that never admits a
+layer `ppmCompat` rejects. That is all it means:
 
 - it is conservative relative to `ppmCompat`, which is itself only necessary, not sufficient;
 - it is not faithful: `commuting_pair_also_refused` exhibits a commuting pair refused for sharing a
   patch (over-refusal is the safe direction);
-- `ppmCompat` accepts two `.useCCZ` on the same qubits, since `stmtAxes` is empty off the measurement
-  constructors; ownership refuses them only because the sites come from `Labeling.stmtQubits`
-  (`useCCZ_pair_accepted_by_ppmCompat_refused_by_ownership`), which is why this module defines no site
-  function of its own.
+- `ppmCompat` accepts two `.useCCZ` on the same qubits, since `stmtAxes` is empty off the
+  measurement constructors; ownership refuses them only because the sites come from
+  `Labeling.stmtQubits` (`useCCZ_pair_accepted_by_ppmCompat_refused_by_ownership`), which is why
+  this module defines no site function of its own.
 
 `cczOps` (`System/Compile.lean`) names one data wire and one magic wire per block, not three. The
-`take 1` naming `oneSiteNaming` is a proxy for that style of under-naming, not `cczOps` itself; on it,
-`onesite_admits_an_anticommuting_pair` exhibits an anticommuting co-scheduled pair that ownership admits.
+`take 1` naming `oneSiteNaming` is a proxy for that style of under-naming, not `cczOps` itself; on
+it, `onesite_admits_an_anticommuting_pair` exhibits an anticommuting co-scheduled pair that
+ownership admits.
 
 ## Not claimed
 
@@ -84,7 +86,7 @@ theorem commF_of_disjoint_support {P Q : PauliProduct}
     have hnone : Q.find? (fun g => g.qubit == f.qubit) = none := by
       rw [List.find?_eq_none]
       intro g hg hq
-      have hgf : g.qubit = f.qubit := by simpa using! hq
+      have hgf : g.qubit = f.qubit := by simpa using hq
       exact (h f hf g hg) hgf.symm
     simp [overlapMismatch, hnone]
   simp [commF, h0]
@@ -94,7 +96,7 @@ theorem commF_of_disjoint_support {P Q : PauliProduct}
 theorem shares_wire_of_not_commF {P Q : PauliProduct} (h : commF P Q = false) :
     ∃ w, w ∈ productQubits P ∧ w ∈ productQubits Q := by
   by_contra hc
-  push_neg at hc
+  push Not at hc
   have hdisj : ∀ f ∈ P, ∀ g ∈ Q, f.qubit ≠ g.qubit := by
     intro f hf g hg heq
     exact hc f.qubit (List.mem_map_of_mem hf) (heq ▸ List.mem_map_of_mem hg)
@@ -133,7 +135,7 @@ theorem mem_stmtQubits_of_mem_axis {s : PPMStmt} {P : PauliProduct} (hP : P ∈ 
   cases s
   case measure dst P' =>
     simp only [stmtAxes, List.mem_cons, List.not_mem_nil, or_false] at hP
-    subst hP; simpa [stmtQubits] using! hw
+    subst hP; simpa [stmtQubits] using hw
   case measureSel sel dst Pt Pe =>
     simp only [stmtAxes, List.mem_cons, List.not_mem_nil, or_false] at hP
     rcases hP with rfl | rfl <;> simp [stmtQubits, List.mem_append, hw]
@@ -148,11 +150,11 @@ theorem mem_stmtQubits_of_mem_axis {s : PPMStmt} {P : PauliProduct} (hP : P ∈ 
 theorem exists_anticommuting_axes {s t : PPMStmt} (h : ppmCompat s t = false) :
     ∃ P ∈ stmtAxes s, ∃ Q ∈ stmtAxes t, commF P Q = false := by
   by_contra hc
-  push_neg at hc
+  push Not at hc
   have : ppmCompat s t = true := by
     simp only [ppmCompat, List.all_eq_true]
     intro P hP Q hQ
-    simpa using! hc P hP Q hQ
+    simpa using hc P hP Q hQ
   rw [this] at h
   exact Bool.noConfusion h
 
@@ -168,7 +170,7 @@ theorem incompatible_shareQubit {s t : PPMStmt} (h : ppmCompat s t = false) (sta
     shareQubit (occOf start dur s) (occOf start dur t) = true := by
   obtain ⟨w, hs, ht⟩ := incompatible_sites_meet h
   simp only [shareQubit, occOf, List.any_eq_true]
-  exact ⟨w, List.mem_dedup.2 hs, by simpa using! List.mem_dedup.2 ht⟩
+  exact ⟨w, List.mem_dedup.2 hs, by simpa using List.mem_dedup.2 ht⟩
 
 /-- Two occupancies in one layer overlap in time, provided a merge takes time at all.
 Trivial — the conclusion cannot depend on the statements, only on `0 < dur`.  It is named because
@@ -179,10 +181,10 @@ theorem same_layer_timeOverlap (start dur : Nat) (hd : 0 < dur) (s t : PPMStmt) 
 
 /-- A pair `ppmCompat` rejects is a `System.VM.conflict`.
 
-The verdict lands on `System.VM` — an audited root (`scripts/checks/check_system_ledger.py`) — not on a
-reconstruction of it.  But `System.VM` is the Lean model of the VM, not the OCaml resource VM in
-`ftq_vm/ocaml/`.  Those are two implementations across a language boundary, and nothing here proves
-they agree. -/
+The verdict lands on `System.VM` — an audited root (`scripts/checks/check_system_ledger.py`) — not
+on a reconstruction of it.  But `System.VM` is the Lean model of the VM, not the OCaml resource VM
+in `ftq_vm/ocaml/`.  Those are two implementations across a language boundary, and nothing here
+proves they agree. -/
 theorem vm_conflict_of_incompatible {s t : PPMStmt} (h : ppmCompat s t = false)
     (start dur : Nat) (hd : 0 < dur) :
     conflict (occOf start dur s) (occOf start dur t) = true := by
@@ -319,7 +321,8 @@ theorem disjoint_pair_compatible :
 /-- **The site function, not `ppmCompat`, is what refuses a double magic injection.**
 `stmtAxes` is empty off the measurement constructors, so `ppmCompat` accepts two `.useCCZ` on the
 same three qubits.  Ownership refuses them only because `Labeling.stmtQubits` names those qubits.
-This is the pair that fails if a site function returns `[]` there — as this file's first draft did. -/
+This is the pair that fails if a site function returns `[]` there — as this file's first draft
+did. -/
 theorem useCCZ_pair_accepted_by_ppmCompat_refused_by_ownership :
     ppmCompat (.useCCZ 0 1 2) (.useCCZ 0 1 2) = true
     ∧ traceOK [occOf 0 14 (.useCCZ 0 1 2), occOf 0 14 (.useCCZ 0 1 2)] = false := by
@@ -368,9 +371,9 @@ own it licenses nothing — a checker that refused everything would satisfy it. 
 instances are closed `decide`s on one pair.
 
 This section supplies the ∀-statement, and with it the resolution of the audit boundary **for
-schedules built this way**.  The boundary of §5 is permanent: given an arbitrary layer, the VM cannot
-check commutation, because commutation is not in the IR.  But a scheduler is not obliged to hand the
-VM an arbitrary layer.  If it pairs only on **site-disjointness**, then:
+schedules built this way**.  The boundary of §5 is permanent: given an arbitrary layer, the VM
+cannot check commutation, because commutation is not in the IR.  But a scheduler is not obliged to
+hand the VM an arbitrary layer.  If it pairs only on **site-disjointness**, then:
 
 > `ppmCompat_of_sitesDisjoint` — **site-disjointness subsumes commutation.**
 
@@ -408,7 +411,7 @@ anticommutation, is the binding constraint.** -/
 theorem ppmCompat_of_sitesDisjoint {s t : PPMStmt} (h : sitesDisjoint s t = true) :
     ppmCompat s t = true := by
   by_contra hc
-  have hf : ppmCompat s t = false := by simpa using! hc
+  have hf : ppmCompat s t = false := by simpa using hc
   obtain ⟨w, hws, hwt⟩ := incompatible_sites_meet hf
   exact sitesDisjoint_mem h hws hwt
 
@@ -416,11 +419,11 @@ theorem ppmCompat_of_sitesDisjoint {s t : PPMStmt} (h : sitesDisjoint s t = true
 theorem not_shareQubit_of_sitesDisjoint {s t : PPMStmt} (h : sitesDisjoint s t = true)
     (a b c d : Nat) : shareQubit (occOf a b s) (occOf c d t) = false := by
   by_contra hcon
-  have hx : shareQubit (occOf a b s) (occOf c d t) = true := by simpa using! hcon
+  have hx : shareQubit (occOf a b s) (occOf c d t) = true := by simpa using hcon
   simp only [shareQubit, occOf, List.any_eq_true] at hx
   obtain ⟨q, hq, hq2⟩ := hx
   exact sitesDisjoint_mem h (List.mem_dedup.1 hq)
-    (List.mem_dedup.1 (by simpa [List.contains_iff_mem] using! hq2))
+    (List.mem_dedup.1 (by simpa [List.contains_iff_mem] using hq2))
 
 theorem no_conflict_of_sitesDisjoint {s t : PPMStmt} (h : sitesDisjoint s t = true)
     (a b c d : Nat) : conflict (occOf a b s) (occOf c d t) = false := by

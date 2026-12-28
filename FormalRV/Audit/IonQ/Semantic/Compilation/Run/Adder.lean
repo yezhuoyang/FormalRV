@@ -31,7 +31,6 @@ the `n` target wires and the `m` carry wires are on the device and distinct.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -488,7 +487,6 @@ def revLoop : Circ :=
         [.sub (.sub (.var "n") (.lit 2)) (.var "k"), .add (.var "cb") (.var "k")] MapExpr.idM)
       (.call "gidneyMeasFirstRev" [.add (.var "cb") (.var "k")] MapExpr.idM))
 
-set_option maxHeartbeats 1000000 in
 /-- **The reverse sweep.**  From the addend's and the target's reverse labels (`sA n`, `uB n`)
 and carries `cK 0`, release `k` at bit `n − 2 − k` into record `cb + k`.  The carries `cK k`
 before release `k` hold the ripple carries at the bit and below it; a release clears its bit.
@@ -550,7 +548,6 @@ theorem revSweep_run {V : Nat → Nat} {n m : Nat} (hr : Rails V n m dim) (hn : 
       rw [lab3_off (fun j hj ↦ (hrc.a j hj k hk).symm) (fun j hj ↦ (hrc.b j hj k hk).symm)
         (fun j hj ↦ (hrc.c j hj k hk).symm), wr_off k (fun j hj ↦ by omega)]
       exact hclr k hk
-    beta_reduce
     rw [exec_ite]
     by_cases hi0 : n - 2 - k = 0
     · -- the first cell
@@ -707,7 +704,6 @@ theorem addNoCarry_run {V : Nat → Nat} {n : Nat} (hr : Rails V n (n - 1) dim) 
 /-- The carries after `iqAddCarry`: clear, but the carry out of the top bit on wire `n − 1`. -/
 def topCarry (X Y n : Nat) : Nat → Bool := update (fun _ ↦ false) (n - 1) (carryAtB X Y n)
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqAddCarry(n, cb)` on words**, under any placement: the measured adder with the carry out
 of the top bit kept.  From the addend `X` and the target `Y` on the rails, the `n` carries and
 the records clear, it leaves the addend, the sum's `n` low bits on the target, the carry out

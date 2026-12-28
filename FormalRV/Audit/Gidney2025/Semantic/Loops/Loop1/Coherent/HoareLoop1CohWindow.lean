@@ -3,20 +3,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohStag
 /-!
 # One `gLoop1` window on a retained family
 
-This module proves `window_step`: one window of `gLoop1` carries a retained family of window-`j` labels
-to the retained family of window-`(j+1)` labels. The window's eight statements are chained as
-branch-invariant stages: the copy, the power product, the table and the placed adder (`stage_frames`);
-the X-readout, which writes the readout records and branches on them (`HoareLoop3Coherent.stage_branch`,
-from `mxDescending`'s parsed row); the vent, a stage keyed on those records (`stage_keyed`); the release
-and the uncopy. On every branch the vent cancels the readout's sign (`phase_cancel`), so the branches
-differ only on their records, at weight `√(1/2)^D`, and merge into the retained family of the next window
-(`merge_records`); `window_perm` orders the forgotten records.
+This module proves `window_step`: one window of `gLoop1` carries a retained family of window-`j`
+labels to the retained family of window-`(j+1)` labels. The window's eight statements are chained as
+branch-invariant stages: the copy, the power product, the table and the placed adder
+(`stage_frames`); the X-readout, which writes the readout records and branches on them
+(`HoareLoop3Coherent.stage_branch`, from `mxDescending`'s parsed row); the vent, a stage keyed on
+those records (`stage_keyed`); the release and the uncopy. On every branch the vent cancels the
+readout's sign (`phase_cancel`), so the branches differ only on their records, at weight `√(1/2)^D`,
+and merge into the retained family of the next window (`merge_records`); `window_perm` orders the
+forgotten records.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 
@@ -328,7 +326,8 @@ theorem window_step (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
       (fun M x ↦ g5 v tanf (sp x) (x0 x) (y x) j M)
       (c_eval (mxCommand v j) (c_eval (adderCommand v j) (c_eval (tableCommand v j aenv)
         (c_eval (ppCommand v) (c_eval (copyCommand v j) rho))))) :=
-    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I5 hNd (fun M _ x _ ↦ by simp only [List.length_nil, pow_zero, Nat.div_one])
+    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I5 hNd
+      (fun M _ x _ ↦ by simp only [List.length_nil, pow_zero, Nat.div_one])
       (fun M _ x _ q _ ↦ by simp only [List.length_nil, pow_zero, Nat.div_one]; rfl)
   -- stage 6: the vent, keyed on the readout records
   have I6 := stage_keyed N (Radd ++ B0) [] hNd hB1d (by simp) hNB1 (by simp) S _ _ _ I5'

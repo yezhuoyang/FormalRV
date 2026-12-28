@@ -18,7 +18,6 @@ label (`qpeWord_readOut`), and reading the registers back (`qpeWord_regs`, `qpeW
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
@@ -125,7 +124,8 @@ theorem qpe_read_fresh (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat) 
   have c1 : ¬ (xw ≤ R0 + p + i ∧ R0 + p + i < xw + i) := by omega
   have c2 : ¬ (R0 + p ≤ R0 + p + i ∧ R0 + p + i < R0 + p + i) := by omega
   have c3 : R0 ≤ R0 + p + i ∧ R0 + p + i < R0 + nE := ⟨by omega, by omega⟩
-  simp only [ite_eq_right c1, ite_eq_right c2, qpeWord_bit, ite_eq_left c3, show R0 + p + i - R0 = p + i by omega]
+  simp only [ite_eq_right c1, ite_eq_right c2, qpeWord_bit, ite_eq_left c3, show R0 + p + i - R0 =
+    p + i by omega]
   exact Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hr (Nat.pow_le_pow_right (by norm_num)
     (by omega)))
 
@@ -142,11 +142,13 @@ theorem qpe_read_guard (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat) 
   by_cases hjp : p ≤ j
   · have c2 : R0 + p ≤ R0 + j ∧ R0 + j < R0 + p + i := ⟨by omega, by omega⟩
     have c3 : ¬ (j < p) := by omega
-    simp only [ite_eq_right c1, ite_eq_left c2, ite_eq_right c3, show R0 + j - (R0 + p) = j - p by omega]
+    simp only [ite_eq_right c1, ite_eq_left c2, ite_eq_right c3, show R0 + j - (R0 + p) =
+      j - p by omega]
   · have c2 : ¬ (R0 + p ≤ R0 + j ∧ R0 + j < R0 + p + i) := by omega
     have c3 : j < p := by omega
     have c4 : R0 ≤ R0 + j ∧ R0 + j < R0 + nE := ⟨by omega, by omega⟩
-    simp only [ite_eq_right c1, ite_eq_right c2, ite_eq_left c3, qpeWord_bit, ite_eq_left c4, Nat.add_sub_cancel_left]
+    simp only [ite_eq_right c1, ite_eq_right c2, ite_eq_left c3, qpeWord_bit, ite_eq_left c4,
+      Nat.add_sub_cancel_left]
 
 /-- After `i` stages, the data bit of stage `i` is still the window's bit `a_i`. -/
 theorem qpe_read_data (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat) (n p a r b i : Nat)
@@ -159,7 +161,8 @@ theorem qpe_read_data (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat) (
   have c2 : ¬ (R0 + p ≤ xw + i ∧ xw + i < R0 + p + i) := by omega
   have c3 : ¬ (R0 ≤ xw + i ∧ xw + i < R0 + nE) := by omega
   have c4 : xw ≤ xw + i ∧ xw + i < xw + wE := ⟨by omega, by omega⟩
-  simp only [ite_eq_right c1, ite_eq_right c2, qpeWord_bit, ite_eq_right c3, ite_eq_left c4, Nat.add_sub_cancel_left]
+  simp only [ite_eq_right c1, ite_eq_right c2, qpeWord_bit, ite_eq_right c3, ite_eq_left c4,
+    Nat.add_sub_cancel_left]
 
 /-- The registers read back from a word. -/
 theorem qpeWord_regs (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat)
@@ -170,8 +173,8 @@ theorem qpeWord_regs (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat)
   refine ⟨Nat.eq_of_testBit_eq (fun i ↦ ?_), Nat.eq_of_testBit_eq (fun i ↦ ?_)⟩
   · rw [testBit_getRegN, qpeWord_bit]
     by_cases hi : i < PL
-    · rw [decide_eq_true hi, Bool.true_and, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-        ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
+    · rw [decide_eq_true hi, Bool.true_and, ite_eq_right (by omega), ite_eq_right (by omega),
+        ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
     · rw [decide_eq_false hi, Bool.false_and]
       exact (Nat.testBit_eq_false_of_lt (lt_of_lt_of_le h1
         (Nat.pow_le_pow_right (by norm_num) (by omega)))).symm

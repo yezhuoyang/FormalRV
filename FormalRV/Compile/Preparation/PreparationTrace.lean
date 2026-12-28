@@ -4,12 +4,12 @@ import FormalRV.Compile.Preparation.PreparationStates
 /-!
 # Branch-weight preservation of preparation and observation
 
-Physical preparation and observation must preserve branch weights. Kraus completeness supplies this globally
-(`gram`, `TracePreserving`, `trace_preserving_iff`, `carrier_tracePreserving`), and a finite Gram/projector
-equation supplies it on the checked code space (`projector`, `GramCertificate`, `GramCertificate.preserves`,
-`GramCertificate.globalSpace`). Typed isometric delivery preserves the normalization of each named magic state
-(`DeliveryNormalized`). None of these facts follows merely from an observation diagram or preservation of
-stabilizer checks.
+Physical preparation and observation must preserve branch weights. Kraus completeness supplies this
+globally (`gram`, `TracePreserving`, `trace_preserving_iff`, `carrier_tracePreserving`), and a
+finite Gram/projector equation supplies it on the checked code space (`projector`,
+`GramCertificate`, `GramCertificate.preserves`, `GramCertificate.globalSpace`). Typed isometric
+delivery preserves the normalization of each named magic state (`DeliveryNormalized`). None of these
+facts follows merely from an observation diagram or preservation of stabilizer checks.
 -/
 
 namespace FormalRV.Compile.PreparationTrace

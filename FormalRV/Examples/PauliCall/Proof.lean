@@ -11,15 +11,17 @@ import FormalRV.Examples.PauliCond.Proof
 /-!
 # Source specs of `PauliCall.prog` proved: the gadget and the program
 
-This module reads the spec rows of `FormalRV/Examples/PauliCall/PauliCall.prog` for the gadget `loadConst`
-(`loadConstReq`) and for the program that calls it (`callProgReq`), pins their binders, `assumes` and `ensures`
-against the parse by `rfl`, and proves both source triples, `loadConst_correct` and `callProg_correct`, through
-`constLoad_row` of `FormalRV.Examples.PauliCond.Proof`, since the gadget body is the `PauliCond` circuit.
-`cp_requires` pins the program's precondition and `callProg_pre_is_satisfiable` exhibits a witness.
-`FormalRV.Examples.PauliCall.PPMSpecSat` uses the program triple to discharge the `.qppm` obligation.
+This module reads the spec rows of `FormalRV/Examples/PauliCall/PauliCall.prog` for the gadget
+`loadConst` (`loadConstReq`) and for the program that calls it (`callProgReq`), pins their binders,
+`assumes` and `ensures` against the parse by `rfl`, and proves both source triples,
+`loadConst_correct` and `callProg_correct`, through `constLoad_row` of
+`FormalRV.Examples.PauliCond.Proof`, since the gadget body is the `PauliCond` circuit. `cp_requires`
+pins the program's precondition and `callProg_pre_is_satisfiable` exhibits a witness.
+`FormalRV.Examples.PauliCall.PPMSpecSat` uses the program triple to discharge the `.qppm`
+obligation.
 
-In the pinned `Assertion` literals `⟨ket, none, []⟩`, `none` is the `err` field (no `within` bound, so
-the claim is exact) and `[]` is the list of classical conjuncts (no record is named).
+In the pinned `Assertion` literals `⟨ket, none, []⟩`, `none` is the `err` field (no `within` bound,
+so the claim is exact) and `[]` is the list of classical conjuncts (no record is named).
 -/
 
 namespace FormalRV.Examples.PauliCall
@@ -56,7 +58,8 @@ theorem lc_binders : loadConstReq.binders = [("v", some ((SExpr.lit 2).pow (.var
 
 theorem lc_assumes :
     loadConstReq.assumes
-      = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "w"))), none, []⟩ := rfl
+      = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "w"))), none,
+      []⟩ := rfl
 
 
 theorem lc_ensures :
@@ -77,8 +80,8 @@ theorem loadConst_correct (F : Nat) (c : Ctx) (dim W K : Nat)
   --   only this block's own two value facts are supplied.
   constLoad_row _ callDefs F c dim W K "v" "w" "k"
     lc_binders lc_assumes lc_ensures
-    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hWc))
-    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hKc)) hdim
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hWc))
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hKc)) hdim
 
 /-! ### the program row — same circuit, the file's own outer names -/
 
@@ -87,7 +90,8 @@ theorem cp_binders : callProgReq.binders = [("v", some ((SExpr.lit 2).pow (.var 
 
 theorem cp_assumes :
     callProgReq.assumes
-      = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none, []⟩ := rfl
+      = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none,
+      []⟩ := rfl
 
 
 theorem cp_ensures :
@@ -108,8 +112,8 @@ theorem callProg_correct (F : Nat) (c : Ctx) (dim N CST : Nat)
   --   only this block's own two value facts are supplied.
   constLoad_row _ callDefs F c dim N CST "v" "n" "cst"
     cp_binders cp_assumes cp_ensures
-    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hNc))
-    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hCc)) hdim
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc))
+    (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hCc)) hdim
 
 
 theorem cp_requires :
@@ -131,7 +135,7 @@ theorem callProg_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
   intro jv hjv
   show SProp'.holds de fuel _ callProgReq.requires
   rw [cp_requires]
-  simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toI, toN]
+  simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toI]
   norm_num
 
 

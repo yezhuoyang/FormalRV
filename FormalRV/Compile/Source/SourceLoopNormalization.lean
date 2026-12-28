@@ -7,8 +7,8 @@ This module independently checks the loop-binder part of native source normaliza
 `checkFile` compare the entire control tree (`Shape`, `shape`, `control_tree`) and every non-binder
 field at every node (`nodes`, `localCheck`, `nodes_cover`, `every_node`, `local_fields`). Bounds use
 the enclosing aliases; only loop bodies receive the new binding (`under`). Numeric preservation is
-uniform in scalar values and arrays (`index_value`, `global_index`), and `header` and `program` lift it
-to whole files. This is a source/resource pass, not another lowering compiler.
+uniform in scalar values and arrays (`index_value`, `global_index`), and `header` and `program` lift
+it to whole files. This is a source/resource pass, not another lowering compiler.
 -/
 
 namespace FormalRV.Compile.SourceLoopNormalization
@@ -120,7 +120,7 @@ theorem index_value (accepted : localCheck reserved n = true) (e : GExpr)
   intro name member captured
   obtain ⟨p, present, same⟩ := List.mem_map.mp captured
   have fresh := List.all_eq_true.mp accepted.1.2 p present
-  have absent : p.2 ∉ reserved ++ n.source.scalarNames := by simpa using! fresh
+  have absent : p.2 ∉ reserved ++ n.source.scalarNames := by simpa using fresh
   exact absent (List.mem_append_right _ (same ▸ within name member))
 
 /-- Renamed loop bindings cannot change ambient register-capacity expressions. -/
@@ -133,14 +133,15 @@ theorem global_index (accepted : localCheck reserved n = true) (e : GExpr)
   intro name member captured
   obtain ⟨p, present, same⟩ := List.mem_map.mp captured
   have fresh := List.all_eq_true.mp accepted.1.2 p present
-  have absent : p.2 ∉ reserved ++ n.source.scalarNames := by simpa using! fresh
+  have absent : p.2 ∉ reserved ++ n.source.scalarNames := by simpa using fresh
   exact absent (List.mem_append_left _ (same ▸ within name member))
 
 def checkFile (source target : SourceFile) : Bool :=
   ({ target with gadgets := source.gadgets, progBody := source.progBody } == source) &&
     source.gadgets.length == target.gadgets.length &&
     (source.gadgets.zip target.gadgets).all (fun (a, b) ↦
-      a.name == b.name && a.params == b.params && check (source.params ++ a.params) a.body b.body) &&
+      a.name == b.name && a.params == b.params && check (source.params ++ a.params) a.body
+        b.body) &&
     (match source.progBody, target.progBody with
       | none, none => true
       | some a, some b => check source.params a b
@@ -159,10 +160,11 @@ theorem program (accepted : checkFile source target = true)
 
 theorem gadget (accepted : checkFile source target = true)
     (member : (a, b) ∈ source.gadgets.zip target.gadgets) :
-    a.name = b.name ∧ a.params = b.params ∧ check (source.params ++ a.params) a.body b.body = true := by
+    a.name = b.name ∧ a.params = b.params ∧ check (source.params ++ a.params) a.body b.body =
+    true := by
   simp only [checkFile, Bool.and_eq_true] at accepted
   have h := List.all_eq_true.mp accepted.1.2 (a, b) member
-  simpa only [Bool.and_eq_true, beq_iff_eq, and_assoc] using! h
+  simpa only [Bool.and_eq_true, beq_iff_eq, and_assoc] using h
 
 #verify_clean control_tree
 #verify_clean nodes_cover

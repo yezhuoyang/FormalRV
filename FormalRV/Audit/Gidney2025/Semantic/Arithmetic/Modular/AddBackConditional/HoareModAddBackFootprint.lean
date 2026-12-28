@@ -3,13 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBackConditional.
 /-!
 # Add-back source family's footprint
 
-This module shows that the proposed add-back source family's input names every physical wire (`wireList`,
-`writer_wires`, `family_mem`, `input_rest`) and that its output forgets exactly the conditional adder's
-scratch records, retaining the deferred flag record and spectators (`output_rest`).
+This module shows that the proposed add-back source family's input names every physical wire
+(`wireList`, `writer_wires`, `family_mem`, `input_rest`) and that its output forgets exactly the
+conditional adder's scratch records, retaining the deferred flag record and spectators
+(`output_rest`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackFootprint
 
@@ -83,7 +83,7 @@ theorem family_mem (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
       (.pow (.lit 2) HoareModAddBackWriter.widthE) = (2 ^ (v "bits" + 1) : Nat) :=
     valN_pow _ _ _ _ _ 2 (v "bits" + 1) (evalF_lit_any _ _ _ _)
       (HoareModAddSub.width_value F _ _ (by
-        simpa [Ctx.withVar, Ctx.lookupVar] using! hv "bits"))
+        simpa [Ctx.withVar, Ctx.lookupVar] using hv "bits"))
   have hw (z b : Nat) : Writer.wires gDefs F (context c (z, b)) (writer post) =
       wireList post v := by
     rw [writer_wires post F _ _ (context_values c v (z, b) hv)]
@@ -91,7 +91,7 @@ theorem family_mem (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
   have hk (z b : Nat) : Ket.wires gDefs F (context c (z, b))
       (if post then .smul HoareModAddBackEnvelope.phase (.w (writer true))
         else .w (writer false)) = wireList post v := by
-    cases post <;> simpa only [Ket.wires, Bool.false_eq_true, ite_false, ite_true] using! hw z b
+    cases post <;> simpa only [Ket.wires, Bool.false_eq_true, ite_false, ite_true] using hw z b
   simp only [family, Ket.wires, List.mem_flatMap]
   constructor
   · rintro ⟨a, ha, b, hb', hq⟩

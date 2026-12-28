@@ -1196,7 +1196,8 @@ theorem eigM_wireOp (w : Fin n) (U : Matrix (Fin 2) (Fin 2) ℂ) :
     wireOp_one, wireOp_smul, neg_one_smul]
 
 theorem injQ_wireOp (w : Fin n) (U : Matrix (Fin 2) (Fin 2) ℂ) (u : Bool) :
-    injQ (wireOp n w U) u = wireOp n w ((1 / 2 : ℂ) • (1 + U) + injPhase u • ((1 / 2 : ℂ) • (1 - U))) := by
+    injQ (wireOp n w U) u = wireOp n w
+    ((1 / 2 : ℂ) • (1 + U) + injPhase u • ((1 / 2 : ℂ) • (1 - U))) := by
   rw [injQ, eigP_wireOp, eigM_wireOp, ← wireOp_smul, ← wireOp_add]
 
 /-- **ppmc's `H`**: the same-sign quarters on `Z`, `X`, `Z` of one wire are `(1 + i)/2 · √2 H`. -/

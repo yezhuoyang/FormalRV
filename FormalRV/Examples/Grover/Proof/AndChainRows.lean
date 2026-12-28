@@ -9,9 +9,9 @@ import FormalRV.Examples.Grover.Readout
 # Grover corpus rows: the and-chain rows
 
 This part binds `Grover.prog` (`prog_env grGadgets`, `qparmspec_defs grDefs`) and proves the rows of
-the AND chain and its uncompute on their own lowerings. `acBitB` and `acBitN` are the chain's bit as a
-`Bool` and as the file's number, `acOutN` its output word, and `acFold` / `acRFold` the forward and
-reverse cell folds. `andChain_correct` and `andChainRev_correct` prove the two basis rows, and
+the AND chain and its uncompute on their own lowerings. `acBitB` and `acBitN` are the chain's bit as
+a `Bool` and as the file's number, `acOutN` its output word, and `acFold` / `acRFold` the forward
+and reverse cell folds. `andChain_correct` and `andChainRev_correct` prove the two basis rows, and
 `andChain_row_is_satisfiable` and `andChainRev_row_is_satisfiable` show them met at a live point.
 -/
 
@@ -162,7 +162,6 @@ theorem gr_acBit_unfold (F : Nat) (c : Ctx) (K X Y : SExpr) :
   rw [gr_acBit_lookup]
   rfl
 
-set_option maxHeartbeats 1000000 in
 theorem gr_acBit_value (x y : Nat) :
     ∀ (k F : Nat) (c : Ctx) (Ke Xe Ye : SExpr),
       (∀ f, SExpr.evalF grDefs f c Ke = (k : ℂ)) →
@@ -209,7 +208,7 @@ theorem gr_acBit_value (x y : Nat) :
         intro f
         have h := valN_sub grDefs f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using! h
+        simpa using h
       have hp1 : ∀ f, SExpr.evalF grDefs f c'
           (SExpr.add (SExpr.sub (.var "k") (.lit 1)) (.lit 1)) = ((K+1:Nat):ℂ) :=
         fun f => evalF_add_nat _ _ _ _ _ K 1 (hpred f) (evalF_lit_any _ _ _ _)
@@ -418,7 +417,7 @@ theorem andChain_lower_G (dim n anc F : Nat) (env venv : List (String × Nat)) :
     (toBaseCom_unrollAsc [] dim venv 0 _ _
       (fun k => by
         simpa [show (1+k)+1 = k+2 from by omega, show (anc+(1+k))-1 = anc+k from by omega,
-               show anc+(1+k) = anc+k+1 from by omega] using!
+               show anc+(1+k) = anc+k+1 from by omega] using
           ccxLit_lower_G grGadgets dim ((1+k)+1) ((anc+(1+k))-1) (anc+(1+k)) F _ venv)
       (n-3))
 
@@ -448,7 +447,6 @@ theorem andChain_ensures : grAndChainReq.ensures
 
 /-! ## The row -/
 
-set_option maxHeartbeats 4000000 in
 theorem andChain_correct (F : Nat) (c : Ctx) (dim n anc : Nat)
     (hnc : c.lookupVar "n" = (n : ℂ)) (hac : c.lookupVar "anc" = (anc : ℂ))
     (hn : 3 ≤ n) (hanc : n ≤ anc) (hdim : anc + n - 2 ≤ dim) :
@@ -464,9 +462,9 @@ theorem andChain_correct (F : Nat) (c : Ctx) (dim n anc : Nat)
   intro jx hjx jy hjy
   set cc := (c.withVar "x" ((jx : Nat) : ℂ)).withVar "y" ((jy : Nat) : ℂ) with hccx
   have hnv : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "n") = (n : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have hav : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "anc") = (anc : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hac)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hac)
   have hxv : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "x") = ((jx : Nat) : ℂ) :=
     fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
   have hyv : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "y") = ((jy : Nat) : ℂ) :=
@@ -711,7 +709,6 @@ theorem andChainRev_ensures : grAndChainRevReq.ensures
 
 /-! ## The row -/
 
-set_option maxHeartbeats 4000000 in
 theorem andChainRev_correct (F : Nat) (c : Ctx) (dim m0 anc : Nat)
     (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = (anc : ℂ))
     (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) - 2 ≤ dim) :
@@ -729,9 +726,9 @@ theorem andChainRev_correct (F : Nat) (c : Ctx) (dim m0 anc : Nat)
   intro jx hjx jy hjy
   set cc := (c.withVar "x" ((jx : Nat) : ℂ)).withVar "y" ((jy : Nat) : ℂ) with hccx
   have hnv : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "n") = ((m0+3 : Nat) : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have hav : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "anc") = (anc : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hac)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hac)
   have hxv : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "x") = ((jx : Nat) : ℂ) :=
     fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
   have hyv : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "y") = ((jy : Nat) : ℂ) :=

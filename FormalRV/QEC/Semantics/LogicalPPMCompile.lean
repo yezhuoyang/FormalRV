@@ -112,10 +112,11 @@ theorem Realization.width_pos {g : SympGadget} (R : Realization g) : 0 < R.rows.
 
 `hnontrivial` excludes the identity target.  It does not exclude a target that lies in the merged
 stabilizer group — such an operator is measured deterministically and carries no logical
-information, so a `Realization` of it would be a certificate for a measurement that reads a constant.
+information, so a `Realization` of it would be a certificate for a measurement that reads a
+constant.
 
-Stating it is honest; assuming it would not be.  `GF2Witness.sepWitness` is the intended discharge: a
-linear functional vanishing on every generator but not on the target. -/
+Stating it is honest; assuming it would not be.  `GF2Witness.sepWitness` is the intended discharge:
+a linear functional vanishing on every generator but not on the target. -/
 
 /-- The target is not a product of merged stabilizer generators. -/
 def TargetIsLogical (g : SympGadget) (R : Realization g) : Prop :=
@@ -174,7 +175,7 @@ theorem joint_decode_fst {g : SympGadget} (R S : Realization g)
       = sgn (outR.foldr xor false)
         • bigProj ((R.rows ++ S.rows).map (rowMat g.mergedN)) (outR ++ outS) := by
   rw [List.map_append,
-      bigProj_append (R.rows.map (rowMat g.mergedN)) outR (by simpa using! hR) _ outS,
+      bigProj_append (R.rows.map (rowMat g.mergedN)) outR (by simpa using hR) _ outS,
       ← Matrix.mul_assoc, R.decodes hiso hwid outR hR, Matrix.smul_mul]
 
 /-- **And the second target, from the same merge.**  `S`'s operator commutes past `R`'s block
@@ -201,7 +202,7 @@ theorem joint_decode_snd {g : SympGadget} (R S : Realization g)
     exact (SympBridge.isotropic_gives_commuting g.mergedN g.mergedS hwid hiso
       r (R.hsub r hr) t (S.hsub t ht))
   rw [List.map_append,
-      bigProj_append (R.rows.map (rowMat g.mergedN)) outR (by simpa using! hR) _ outS,
+      bigProj_append (R.rows.map (rowMat g.mergedN)) outR (by simpa using hR) _ outS,
       ← Matrix.mul_assoc,
       Instr.comm_bigProj (R.rows.map (rowMat g.mergedN)) outR hcomm,
       Matrix.mul_assoc, S.decodes hiso hwid outS hS, Matrix.mul_smul]
@@ -294,7 +295,6 @@ schedulable layer it is misleading, however correct its algebra.
 `BlockHomogeneous` does admit.  This is the layer a real program would use, and it is the one to
 quote. -/
 
-set_option maxRecDepth 400000 in
 /-- `X̄₀` of block 0, realised by two merged generators of the cross-block gadget. -/
 def crossX0 : Realization lpCross2 where
   target := lpCross2.lift (lpCross2.targets.getD 0 [])
@@ -306,7 +306,6 @@ def crossX0 : Realization lpCross2 where
   hverify := lpCross2_verifies
   hnontrivial := by decide
 
-set_option maxRecDepth 400000 in
 /-- `X̄₀` of block 1 — a different block, which is what makes the pair schedulable. -/
 def crossX1 : Realization lpCross2 where
   target := lpCross2.lift (lpCross2.targets.getD 1 [])
@@ -321,10 +320,8 @@ def crossX1 : Realization lpCross2 where
 /-- **The cross-block layer.** -/
 def crossLayer : Layer lpCross2 := [crossX0, crossX1]
 
-set_option maxRecDepth 400000 in
 theorem lpCross2_mergedS_len : ∀ r ∈ lpCross2.mergedS, r.length = 2 * lpCross2.mergedN := by decide
 
-set_option maxRecDepth 400000 in
 theorem lpCross2_iso : isotropic lpCross2.mergedN lpCross2.mergedS = true := by decide
 
 /-- **Two logicals on two different blocks, decoded from one merge.**
@@ -344,7 +341,6 @@ theorem crossLayer_joint_decode (outR outS : List Bool)
   ⟨joint_decode_fst crossX0 crossX1 lpCross2_iso lpCross2_mergedS_len outR outS hR,
    joint_decode_snd crossX0 crossX1 lpCross2_iso lpCross2_mergedS_len outR outS hR hS⟩
 
-set_option maxRecDepth 400000 in
 /-- **The two targets are different operators** — two bits, not one bit twice. -/
 theorem crossLayer_targets_differ : crossX0.target ≠ crossX1.target := by decide
 

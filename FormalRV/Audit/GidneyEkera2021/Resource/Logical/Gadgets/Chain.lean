@@ -12,16 +12,17 @@ This module carries the GE2021 resource lane's composition chain (§19-§23):
   (`gLaRunwayAt_R_count_parsed_holds`);
 - §21 `gLaRwAtLoaded`, pure composition;
 - §22 `gMultiplyAddRwLoaded`, the Σ-fold: a loop whose cell is a call with a moving argument;
-- §23 `gModExpIdealLoaded`, the modular-exponentiation chain, with its `define` pins, cost witnesses and
-  parse pin (`gModExpIdealLoaded_resource_is_the_parse`).
+- §23 `gModExpIdealLoaded`, the modular-exponentiation chain, with its `define` pins, cost witnesses
+  and parse pin (`gModExpIdealLoaded_resource_is_the_parse`).
 
 §21-§23 give concrete resource examples and negative controls (for example
-`gModExpIdealLoaded_sees_the_table`); the parsed `_R_count_parsed_holds` columns of this module are those of
-§19 and §20. The `Ctx`-general value lemmas each level needs are stated where they are first needed (§19b,
-§20a) rather than hoisted, because each is proved by the `evalF` unfolding of its own `define` and reads
-nothing else.
+`gModExpIdealLoaded_sees_the_table`); the parsed `_R_count_parsed_holds` columns of this module are
+those of §19 and §20. The `Ctx`-general value lemmas each level needs are stated where they are
+first needed (§19b, §20a) rather than hoisted, because each is proved by the `evalF` unfolding of
+its own `define` and reads nothing else.
 
-Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Chain`.
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Chain`.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -291,7 +292,6 @@ theorem measUnlookup_value (F : Nat) (c : Ctx) (WE WW : SExpr) (Wv wv : Nat)
       (measPPRelease_value_gen F c1 _ (wv / 2) (halfLo_value F c1 _ wv (lw F)))
   · exact measPPRelease_value_gen F c1 _ (wv - wv / 2) (halfHi_value F c1 _ wv (lw F))
 
-set_option maxHeartbeats 1000000 in
 theorem cliffUnlookup_value (F : Nat) (c : Ctx) (WE WW TO : SExpr) (Wv wv : Nat)
     (hW : ∀ f, SExpr.evalF geDefs f c WE = ((Wv : ℕ) : ℂ))
     (hw : ∀ f, SExpr.evalF geDefs f c WW = ((wv : ℕ) : ℂ)) :
@@ -334,9 +334,9 @@ theorem cliffUnlookup_value (F : Nat) (c : Ctx) (WE WW TO : SExpr) (Wv wv : Nat)
 /-! ### §19c The two new circuits — `powerProductRelease` and `ge2021UnlookPhaseup`
 
 Neither has a `spec` block.  They are internal to `ge2021Unlookup`; there is no column here and
-none is claimed.  `CZ a b` is `.ctrl a (.Rz b (.lit 0))` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) and a
-`.ctrl` costs its body at one more control, so the frozen price is `crzCost 0 = { cliff := 3 }` —
-the same leaf §13 spends. -/
+none is claimed.  `CZ a b` is `.ctrl a (.Rz b (.lit 0))`
+(`FormalRV/QParam/GateLang/CircAndGadgets.lean`) and a `.ctrl` costs its body at one more control,
+so the frozen price is `crzCost 0 = { cliff := 3 }` — the same leaf §13 spends. -/
 
 /-- the `2^(k−1−i)` half-stride, as the artifact spells it. -/
 abbrev pprStride (K I : GExpr) : GExpr := .pow (.lit 2) (.sub (.sub K (.lit 1)) I)
@@ -391,7 +391,6 @@ theorem sum_two_pow_rev_sub_one (kv : Nat) :
 def ppReleaseCost (kv : Nat) : Cost :=
   { cliff := 5 * (2 ^ kv - kv - 1) + kv + 1, meas := 2 ^ kv - kv - 1 }
 
-set_option maxHeartbeats 1000000 in
 /-- **`powerProductRelease` prices to `cliffPPRelease` / `measPPRelease`.**  No hypothesis on
 `kv`: at `kv = 0` both loops are empty and the circuit is the single `X`, which is exactly
 `5·(2^0 − 0 − 1) + 0 + 1 = 1`.  (Contrast `powerProduct`, which genuinely needs `1 ≤ k`.) -/
@@ -428,7 +427,7 @@ theorem powerProductRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
       refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
         ({ cliff := 5, meas := 1 } : Cost) (fun s => rfl) _) ?_
       simp only [pprStride, nexpr_eval, List.find?, Option.some_inj, Cost.mk.injEq]
-      and_intros <;> simp <;> omega
+      and_intros <;> simp; omega
     rw [hn]
     have hs : ∑ i ∈ Finset.range kv, (2 ^ (kv - 1 - i) - 1) = 2 ^ kv - kv - 1 :=
       sum_two_pow_rev_sub_one kv
@@ -446,12 +445,12 @@ theorem powerProductRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
         ({ cliff := 1 } : Cost) (fun i => rfl) _) ?_
       rw [hn]
       simp only [Option.some_inj, Cost.mk.injEq]
-      all_goals (and_intros <;> first | trivial | omega)
-    · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
+      (and_intros <;> first | trivial | omega)
+    · simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
       all_goals (and_intros <;> first | trivial | omega)
   · simp only [Option.some_inj, ppReleaseCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq,
       Cost.mk.injEq]
-    all_goals (and_intros <;> first | trivial | omega)
+    (and_intros <;> trivial)
 
 abbrev phBody (W PB PS SL SS KL KH PL PH TO CB : GExpr) : Circ :=
   Circ.seq
@@ -473,7 +472,6 @@ theorem ge2021UnlookPhaseup_defines :
 def phaseupCost (Wv kL kH : Nat) : Cost :=
   { cliff := 2 * Wv + 3 * czUnlookN kL kH, meas := Wv }
 
-set_option maxHeartbeats 1000000 in
 /-- the release loop (`H`, the measurement, the conditional `X`: two Clifford gates and one
 measurement per trip) and the one `maskedPhaseParity` call (§13) -/
 theorem ge2021UnlookPhaseup_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -516,7 +514,7 @@ theorem ge2021UnlookPhaseup_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
       refine ⟨by simp, by simp, ?_, by simp, ?_⟩ <;> simp [mul_comm]
   · simp only [Option.some_inj, phaseupCost, maskedPhaseParityCost, czUnlookN,
       FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
-    all_goals (and_intros <;> first | trivial | ring)
+    (and_intros <;> first | trivial | ring)
 
 /-! ### §19d The composition — five calls, right-nested -/
 
@@ -553,7 +551,6 @@ def unlookCost (Wv wv : Nat) : Cost :=
   { t := 7 * toffPhaseupN wv, toff := toffPhaseupN wv,
     cliff := cliffUnlookN Wv wv, meas := measUnlookN Wv wv }
 
-set_option maxHeartbeats 1000000 in
 /-- **The five-way `.seq`, priced.**  `hw2 : 2 ≤ wv` is the circuit half's hypothesis
 only — see §19's header. -/
 theorem ge2021Unlookup_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -603,7 +600,7 @@ theorem ge2021Unlookup_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, unlookCost, toffPhaseupN, cliffUnlookN, measUnlookN,
     powerProductCost, ppReleaseCost, phaseupCost,
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
-  all_goals (and_intros <;> first | trivial | omega)
+  (and_intros <;> first | trivial | omega)
 
 /-! ### §19e The parse pin and the column -/
 
@@ -796,7 +793,6 @@ theorem measQROM_value_gen (F : Nat) (c : Ctx) (D : SExpr) (dv : Nat)
   exact evalF_sub_nat geDefs F c1 _ _ (2 ^ dv) 1 Nat.one_le_two_pow
     (evalF_pow_two_var geDefs F c1 "d" dv l1) (evalF_lit_any geDefs F c1 1)
 
-set_option maxHeartbeats 1000000 in
 /-- **§15's `cliffQROM_value`, at an arbitrary `Ctx` and arbitrary arguments.**  The `base`
 argument is a literal `0` at every call site inside `gLaRunwayAt`, which a `geCtxQ`-pinned lemma
 cannot express. -/
@@ -893,7 +889,6 @@ theorem cliffQROM_value_gen (F : Nat) (c : Ctx) (D WE BE TOE : SExpr)
   exact evalF_add_nat geDefs (F + 2) c1 _ _ (7 * (2 ^ dv - 1))
     (qromLeafSum Wv tOffv tb base dv) hleft hright
 
-set_option maxHeartbeats 1000000 in
 /-- **§11's `runwayAdd_value`, `Ctx`-general.**  Same "one proof, two keys" parametricity in
 `(nm, rn, coef)` — `toffRunwayAdd` at `coef = 2`, `cliffRunwayAdd` at `coef = 4`. -/
 theorem runwayAdd_value_gen (F : Nat) (c : Ctx) (BE GE PE : SExpr) (b g p : Nat)
@@ -1008,7 +1003,6 @@ theorem toffLookupAdd_value (F : Nat) (c : Ctx) (WE BE GE PE : SExpr) (wv b g p 
         toffRunwayAdd_lookup toffRelocAdder_lookup lb lg lp))
     (toffPhaseup_value F c1 _ wv lw)
 
-set_option maxHeartbeats 1000000 in
 theorem cliffLookupAdd_value (F : Nat) (c : Ctx) (WE WWE BE GE PE TOE : SExpr)
     (wv Wv b g p tOffv : Nat) (tT : Nat → Nat) (hbg : 1 ≤ b + g)
     (hw : ∀ f, SExpr.evalF geDefs f c WE = ((wv : ℕ) : ℂ))
@@ -1095,7 +1089,6 @@ def laRunwayCost (wv Wv b g p tOffv : Nat) (tT : Nat → Nat) : Cost :=
   { t := 7 * toffLookupAddN wv b g p, toff := toffLookupAddN wv b g p,
     cliff := cliffLookupAddN wv Wv b g p tOffv tT, meas := measLookupAddN wv Wv }
 
-set_option maxHeartbeats 1000000 in
 /-- **The three-way `.seq`, priced.**  `hw2 : 2 ≤ wv` is inherited from §19's circuit
 half; the spec half below carries no width hypothesis. -/
 theorem gLaRunwayAt_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -1168,7 +1161,7 @@ theorem gLaRunwayAt_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, laRunwayCost, toffLookupAddN, cliffLookupAddN, measLookupAddN,
     qromCost, runwayAddCost, unlookCost, toffPhaseupN,
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
-  all_goals (and_intros <;> first | trivial | omega)
+  (and_intros <;> first | trivial | omega)
 
 /-! ### §20d The context, the parse pin and the column -/
 
@@ -1204,7 +1197,6 @@ theorem gLaRunwayAt_resource_is_the_parse :
       , (ResKey.rot, .lit 0)
       , (ResKey.meas, .app "measLookupAdd" [.var "w", .var "W"]) ] := rfl
 
-set_option maxHeartbeats 1000000 in
 /-- **`gLaRunwayAt`'s `resource` column holds.**  All five declared keys are `specCostOK` keys.
 `hbg : 1 ≤ bits + gSep` is `ceilDiv`'s ℕ-subtraction precondition, and the block's own
 `requires 0 < gSep` is strictly stronger — it is carried, not added. -/
@@ -1391,9 +1383,9 @@ theorem gLaRwAtLoaded_unelaborated_call_refuses_to_price (env : VarEnv) :
     argument
 
 Body is `for 0 ≤ k < numWinMul: gLaRwAtLoaded(…, tOff := ((2·m + pass)·numWinMul + k)·tSize, …)`.
-The `clifford` line is literally a `.sum`, so the two halves meet as **`Grover.cost_call_forRange_sum`
-on the circuit and `evalF_sum_nat` on the spec** — the same shape as §19's `czUnlookup`, and the
-third and last application of the one technique §10′ named.
+The `clifford` line is literally a `.sum`, so the two halves meet as
+**`Grover.cost_call_forRange_sum` on the circuit and `evalF_sum_nat` on the spec** — the same shape
+as §19's `czUnlookup`, and the third and last application of the one technique §10′ named.
 
 The other four keys are constant cells and fold by `Finset.sum_const`.  `costN?_env_congr` is
 not on this path: `gLaRwAtLoaded_elab_cost` is already stated at an arbitrary `eenv`, so the loop's

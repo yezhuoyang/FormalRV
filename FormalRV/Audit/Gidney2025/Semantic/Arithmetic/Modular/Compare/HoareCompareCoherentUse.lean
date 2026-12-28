@@ -5,9 +5,10 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentFrame
 /-!
 # Comparator: the wires its marginal discards
 
-This module defines `released`, the wires the comparator's marginal discards (the fresh record band and
-nothing else), with `released_mem`. The comparator row is at spectator scope (`HoareCompareCoherent`), and
-`HoareCompareInput.source_family` applies it at the collected amplitude directly.
+This module defines `released`, the wires the comparator's marginal discards (the fresh record band
+and nothing else), with `released_mem`. The comparator row is at spectator scope
+(`HoareCompareCoherent`), and `HoareCompareInput.source_family` applies it at the collected
+amplitude directly.
 -/
 
 set_option autoImplicit false

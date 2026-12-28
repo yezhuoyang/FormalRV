@@ -5,14 +5,15 @@ import FormalRV.QParamSpec.Basis.StridedBand
 /-!
 # `gLoop2Step` data maps: the long-division step
 
-This module holds what is specific to `gLoop2Step`, the long-division step. The generic pieces (the two
-data maps `cB1`/`cB2` at an arbitrary constant, their output states, their locality, the bit split and
-the input encoding at an offset) live in `ConstAdderMaps`, and `gUnloop2Step` runs the same two maps in
-the other order with other constants. This module shows that the two `.prog` maps are `cB1`/`cB2` at this
-block's constants (`l2sMap_eq_shift`), that composed they compute `loop2Step` (`l2sBoth_state`, with the
-width-generic `l2sBoth_state_at`), and gives the data map at the offset (`l2Map_target`); it parses the
-row `gL2SReq` (`gL2SReq_is_a_full_triple`). The coherent row of `spec gLoop2Step` is proved from the two
-leaf rows in `HoareLoop2StepSource` (`parsed_contract`); the loop modules reuse the data-map lemmas here.
+This module holds what is specific to `gLoop2Step`, the long-division step. The generic pieces (the
+two data maps `cB1`/`cB2` at an arbitrary constant, their output states, their locality, the bit
+split and the input encoding at an offset) live in `ConstAdderMaps`, and `gUnloop2Step` runs the
+same two maps in the other order with other constants. This module shows that the two `.prog` maps
+are `cB1`/`cB2` at this block's constants (`l2sMap_eq_shift`), that composed they compute
+`loop2Step` (`l2sBoth_state`, with the width-generic `l2sBoth_state_at`), and gives the data map at
+the offset (`l2Map_target`); it parses the row `gL2SReq` (`gL2SReq_is_a_full_triple`). The coherent
+row of `spec gLoop2Step` is proved from the two leaf rows in `HoareLoop2StepSource`
+(`parsed_contract`); the loop modules reuse the data-map lemmas here.
 
 ## The gadget
 
@@ -23,8 +24,6 @@ leaf rows in `HoareLoop2StepSource` (`parsed_contract`); the loop modules reuse 
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 400000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.Loop2StepRow
 
@@ -32,7 +31,9 @@ open FormalRV.Framework
 open FormalRV.QParamSpec.QParamSpec (BasisFn writeBits SExpr Band Ctx Writer)
 open FormalRV.QParamSpec.QParamSpec.Meaning (basisOf specTriple)
 open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.QParamSpec.BasisRail (pureOf strideWires writeBits_stride_at writeBits_stride_off valN_var valN_toN writer_proj_support)
+open FormalRV.QParamSpec.BasisRail
+  (pureOf strideWires writeBits_stride_at writeBits_stride_off valN_var valN_toN
+  writer_proj_support)
 open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_at shiftMap_comp)
 open FormalRV.Arithmetic (shiftGate)
 open FormalRV.Arithmetic (prepareConstRead prepareMaskedConstRead adder_input_F Gate.applyNat)

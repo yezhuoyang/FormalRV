@@ -3,13 +3,13 @@ import FormalRV.Examples.MeasAdder.Classical
 /-!
 # Moving the measured adder's data maps to an offset band
 
-This module defines `shiftMap b F`, a bit-function map `F` acting on the band starting at `b`, following the
-read convention of `Arithmetic/GateShift.lean`, so that base-zero data maps such as `vFwd`, `vCas` and
-`vRevSeg` can be used for gadgets placed under an offset, where `Circ.toBaseCom` moves quantum wires but not
-record slots. It proves the two readings `shiftMap_below` and `shiftMap_at`, functoriality `shiftMap_id` and
-`shiftMap_comp` with no side condition, the cell equations `cxA_shift` and `relA_shift`, and the transport of
-the locality predicates (`Frm_shiftMap`, `Frames_shiftMap`), with anti-vacuity checks that the shift is not
-the identity.
+This module defines `shiftMap b F`, a bit-function map `F` acting on the band starting at `b`,
+following the read convention of `Arithmetic/GateShift.lean`, so that base-zero data maps such as
+`vFwd`, `vCas` and `vRevSeg` can be used for gadgets placed under an offset, where `Circ.toBaseCom`
+moves quantum wires but not record slots. It proves the two readings `shiftMap_below` and
+`shiftMap_at`, functoriality `shiftMap_id` and `shiftMap_comp` with no side condition, the cell
+equations `cxA_shift` and `relA_shift`, and the transport of the locality predicates
+(`Frm_shiftMap`, `Frames_shiftMap`), with anti-vacuity checks that the shift is not the identity.
 -/
 
 set_option autoImplicit false

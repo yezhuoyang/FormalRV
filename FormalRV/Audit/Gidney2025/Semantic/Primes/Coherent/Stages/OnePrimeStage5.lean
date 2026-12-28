@@ -4,16 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Labels.OnePrimeLab4
 /-!
 # Spectator locality of the reverse third loop's labels
 
-This module shows that the reverse third loop's member labels are spectator-local off its record band, slot,
-flag, workspace, residue rail and dlog rail (`SpectU3`): its input and output labels read the spectator word
-there (`tpInIn_spect`, `tpOutIn_spect`) and ignore it elsewhere (`tpInIn_reg`, `tpOutIn_reg`). The keyed
-stage over the readings of the forward records is assembled in `OnePrimeStage5b` and `OnePrimeStage5c`.
+This module shows that the reverse third loop's member labels are spectator-local off its record
+band, slot, flag, workspace, residue rail and dlog rail (`SpectU3`): its input and output labels
+read the spectator word there (`tpInIn_spect`, `tpOutIn_spect`) and ignore it elsewhere
+(`tpInIn_reg`, `tpOutIn_reg`). The keyed stage over the readings of the forward records is assembled
+in `OnePrimeStage5b` and `OnePrimeStage5c`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -53,7 +52,8 @@ theorem tpInIn_spect (z d q : Nat) (hq : SpectU3 w q) : tpInIn T w z d q = z.tes
   rw [tpInIn_ite, ite_eq_right h3, ite_eq_right (by omega), ite_eq_right h4, ite_eq_right h5, ite_eq_right h6, ite_eq_right h7,
     ite_eq_right h8, ite_eq_right h9, ite_eq_right h10, ite_eq_right h11, ite_eq_left ⟨Nat.zero_le _, by omega⟩, Nat.sub_zero]
 
-theorem tpInIn_reg (z z' d q : Nat) (hq : ¬ SpectU3 w q) : tpInIn T w z d q = tpInIn T w z' d q := by
+theorem tpInIn_reg (z z' d q : Nat) (hq : ¬ SpectU3 w q) :
+    tpInIn T w z d q = tpInIn T w z' d q := by
   rw [tpInIn_ite, tpInIn_ite]
   repeat (refine ite_congr rfl (fun _ ↦ rfl) (fun _ ↦ ?_))
   refine ite_congr rfl (fun h0 ↦ ?_) (fun _ ↦ rfl)

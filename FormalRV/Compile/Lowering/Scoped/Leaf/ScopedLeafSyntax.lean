@@ -3,9 +3,9 @@ import FormalRV.Compile.Lowering.Scoped.Sequence.ScopedSequenceRecords
 /-!
 # Decoding of relocated plain leaves
 
-This module decodes all relocated plain leaves exactly, including explicit state delivery and rotation
-workspace: `action`, `preparation`, `frame`, `rotation` and `rotation_atomic` decode each form, and `decoding`
-combines them. Conditional selectors are handled by `ScopedConditional`.
+This module decodes all relocated plain leaves exactly, including explicit state delivery and
+rotation workspace: `action`, `preparation`, `frame`, `rotation` and `rotation_atomic` decode each
+form, and `decoding` combines them. Conditional selectors are handled by `ScopedConditional`.
 -/
 
 namespace FormalRV.Compile.ScopedLeafSyntax

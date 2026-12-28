@@ -11,7 +11,6 @@ This module pins the runway-encoding defines of the source as the parser reads t
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace GERunway
 
@@ -174,7 +173,8 @@ theorem rwPiece_value (de : DefEnv)
     rw [ite_eq_left h]
     exact evalF_add_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ hU
       (valN_pow _ _ _ _ _ 2 G (evalF_lit_any _ _ _ _) (v "gSep" G rfl _)) (Nat.two_pow_pos _))
-      (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 G (evalF_lit_any _ _ _ _) (v "gSep" G rfl _))
+      (evalF_mul_nat _ _ _ _ _ _ _
+        (valN_pow _ _ _ _ _ 2 G (evalF_lit_any _ _ _ _) (v "gSep" G rfl _))
         (rwDigit_value de hd (F + 3) c' _ _ _ t cm p (v "cc" t rfl _) (v "cm" cm rfl _)
           (v "p" p rfl _)))
   · intro h; rw [ite_eq_right h]; exact hU
@@ -231,7 +231,8 @@ theorem rwEnc_value (de : DefEnv)
     (rwPiece_value de hl hu hd (F + 2) _ _ _ _ _ _ _ G cm _ g t p (valN_var _ _ _ _ _ lG)
       (valN_var _ _ _ _ _ lc) (hPC _ (F + 4) lb lG) (valN_var _ _ _ _ _ lg)
       (valN_var _ _ _ _ _ lt) (valN_var _ _ _ _ _ lp))
-    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ lp)
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ lp)
       (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ lG) (valN_var _ _ _ _ _ lc))))
 
 end GERunway

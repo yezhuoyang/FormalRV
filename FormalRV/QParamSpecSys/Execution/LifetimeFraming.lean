@@ -3,12 +3,12 @@ import FormalRV.QParamSpecSys.Execution.LifetimeFrame
 /-!
 # Framing a local lifetime derivation into a caller
 
-This module lifts an entire local lifetime derivation into a caller that keeps an unrelated allocation:
-`framed` and `apart` describe the frame, and `run_framed`, `framed_unique` and `peak_bound` are the
-framing results, with `remembering`, `run_framed_with_history`, `peak_bound_with_history` and
-`prefix_capacity_with_history` for prior peak history. The caller's leases keep their readiness times and
-their ownership, and the peak includes them. This is a rule for `Lifetimes.run` itself, not another
-allocation interpreter.
+This module lifts an entire local lifetime derivation into a caller that keeps an unrelated
+allocation: `framed` and `apart` describe the frame, and `run_framed`, `framed_unique` and
+`peak_bound` are the framing results, with `remembering`, `run_framed_with_history`,
+`peak_bound_with_history` and `prefix_capacity_with_history` for prior peak history. The caller's
+leases keep their readiness times and their ownership, and the peak includes them. This is a rule
+for `Lifetimes.run` itself, not another allocation interpreter.
 -/
 namespace FormalRV.QParamSpecSys.LifetimeFraming
 open FormalRV.System.SysProg Lifetimes LifetimeFrame
@@ -40,7 +40,7 @@ theorem validStep_framed {timing : SysParams} {env : String → Nat}
   · intro key member
     have absent := disjoint key (by simp [touched, member])
     have empty := foreign_any_false foreign key absent (fun lease ↦ lease.key == key)
-      (fun lease matching ↦ by simpa only [beq_iff_eq] using! matching)
+      (fun lease matching ↦ by simpa only [beq_iff_eq] using matching)
     simp [framed, List.any_append, empty]
   · intro key member
     have absent := disjoint key (by simp [touched, List.mem_append] at member ⊢; aesop)

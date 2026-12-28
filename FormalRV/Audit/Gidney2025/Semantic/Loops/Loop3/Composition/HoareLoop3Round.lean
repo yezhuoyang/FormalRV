@@ -3,15 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Values
 /-!
 # Inner exponentiation loop as multiplication modulo its prime
 
-The parsed inner exponentiation loop is multiplication modulo its prime. The induction follows the source
-recurrence and the processed residue windows: `round_lookup` reads the parsed recurrence, `round_arithmetic`
-gives one window's arithmetic, and `round_app_value` shows that after `k` windows the recurrence has
-multiplied the low `k*w` residue bits by the modular power named by the exponent window.
+The parsed inner exponentiation loop is multiplication modulo its prime. The induction follows the
+source recurrence and the processed residue windows: `round_lookup` reads the parsed recurrence,
+`round_arithmetic` gives one window's arithmetic, and `round_app_value` shows that after `k` windows
+the recurrence has multiplied the low `k*w` residue bits by the modular power named by the exponent
+window.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Round
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning

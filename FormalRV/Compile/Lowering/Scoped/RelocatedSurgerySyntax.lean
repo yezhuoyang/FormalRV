@@ -3,10 +3,10 @@ import FormalRV.Compile.Lowering.Scoped.RelocatedSurgery
 /-!
 # Relocated surgery replay versus the decoded action
 
-This module joins relocated surgery replay to the exact action produced by the target decoder at the root
-context `CheckedExecution.targetContext` (`decoded`, `atom`, `matched`, `replay`, `decoding`,
-`relocated_decoding`, `replay_spine`). Its zero call frame adds syntactic zero offsets, which must not
-change the record or operands.
+This module joins relocated surgery replay to the exact action produced by the target decoder at the
+root context `CheckedExecution.targetContext` (`decoded`, `atom`, `matched`, `replay`, `decoding`,
+`relocated_decoding`, `replay_spine`). Its zero call frame adds syntactic zero offsets, which must
+not change the record or operands.
 -/
 
 namespace FormalRV.Compile.RelocatedSurgerySyntax
@@ -35,8 +35,8 @@ theorem atom (p : Protocol) (name : p.merged.mname ≠ "LogicalAncilla")
           (ZeroFrame.valid env "LogicalAncilla" p code decls name
             ((Protocol.check_iff _ _ _ _).mp valid))
       · simpa only [decoded, ValidationTraversal.CallFrame.protocol, ZeroFrame.target]
-          using! factors
-      · simpa only [decoded, pair] using! fresh
+          using factors
+      · simpa only [decoded, pair] using fresh
 
 theorem matched (p : Protocol) (name : p.merged.mname ≠ "LogicalAncilla")
     (h : PreparationMatch.Atom code decls before (.leaf ctx (.measP source destination))
@@ -57,8 +57,8 @@ def replay (p : Protocol) (name : p.merged.mname ≠ "LogicalAncilla")
 
 def decoding (p : Protocol) (env : Environment) (gadgets : List Gadget) (fuel budget : Nat)
     (rest : List Prog) (tail : GuardedTargetExecution.Action)
-    (continuation : TargetComposition.Derivation gadgets budget fuel (targetContext env) rest tail) :
-    TargetComposition.Derivation gadgets (budget + 1) fuel (targetContext env)
+    (continuation : TargetComposition.Derivation gadgets budget fuel (targetContext env)
+    rest tail) : TargetComposition.Derivation gadgets (budget + 1) fuel (targetContext env)
       (p.instructions ++ rest) (.seq (.atom (.measurement env (decoded p))) tail) :=
   .protocol p continuation
 

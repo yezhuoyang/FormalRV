@@ -15,8 +15,6 @@ open PreparationExecution ObservedPreparationExecution
 open TranslationValidation (GroundFactor)
 open scoped BigOperators
 
-set_option maxRecDepth 10000
-set_option maxHeartbeats 2000000
 set_option Elab.async false
 
 def code : CodeBlock := RepeatPreparation.target.codes[0]'(by decide)
@@ -146,7 +144,8 @@ theorem logicalT_kraus : carrierKraus logicalT.carrier = logicalReset (ket .tSta
   unfold carrierKraus logicalReset
   congr 1
   funext old
-  change (resetKraus logicalT.carrier.prepared old).submatrix logicalT.partition logicalT.partition = _
+  change (resetKraus logicalT.carrier.prepared old).submatrix logicalT.partition
+    logicalT.partition = _
   rw [LogicalCarrier.prepared]
   ext i j
   fin_cases old <;> fin_cases i <;> fin_cases j <;> rfl
@@ -155,7 +154,8 @@ theorem logicalY_kraus : carrierKraus logicalY.carrier = logicalReset (ket .ySta
   unfold carrierKraus logicalReset
   congr 1
   funext old
-  change (resetKraus logicalY.carrier.prepared old).submatrix logicalY.partition logicalY.partition = _
+  change (resetKraus logicalY.carrier.prepared old).submatrix logicalY.partition
+    logicalY.partition = _
   rw [LogicalCarrier.prepared]
   ext i j
   fin_cases old <;> fin_cases i <;> fin_cases j <;> rfl
@@ -195,24 +195,24 @@ def finalCursor : PreparationMatch.Cursor :=
 
 def measurementAction : TargetExecution.Action := instructions[2]'(by decide)
 
-def firstAtom : PreparationMatch.Atom code RepeatPreparation.target.mergedDecls before
+theorem firstAtom : PreparationMatch.Atom code RepeatPreparation.target.mergedDecls before
     (.leaf (CheckedExecution.sourceContext {}) (.prepMagic .tState (.lit 0)))
     (.preparation .tState "LogicalAncilla" (0, 1)) afterT := .preparation (by decide)
 
-def secondAtom : PreparationMatch.Atom code RepeatPreparation.target.mergedDecls afterT
+theorem secondAtom : PreparationMatch.Atom code RepeatPreparation.target.mergedDecls afterT
     (.leaf (CheckedExecution.sourceContext {}) (.prepMagic .yState (.lit 0)))
     (.preparation .yState "LogicalAncilla" (1, 2)) afterY := .preparation (by decide)
 
-def measurementAtom : PreparationMatch.Atom code RepeatPreparation.target.mergedDecls afterY
+theorem measurementAtom : PreparationMatch.Atom code RepeatPreparation.target.mergedDecls afterY
     (.leaf (CheckedExecution.sourceContext {}) (.measP [⟨.lit 0, .z, .anc⟩] ⟨.lit 0, .c⟩))
     measurementAction finalCursor :=
-  .ordinary ((ExecutionMatch.checkAtom code RepeatPreparation.target.mergedDecls afterY.ports.addressing
-    afterY.records (.leaf (CheckedExecution.sourceContext {})
+  .ordinary ((ExecutionMatch.checkAtom code RepeatPreparation.target.mergedDecls
+    afterY.ports.addressing afterY.records (.leaf (CheckedExecution.sourceContext {})
       (.measP [⟨.lit 0, .z, .anc⟩] ⟨.lit 0, .c⟩)) measurementAction).get (by decide)).property
 
-def fullDerivation : PreparationMatch.Derivation code RepeatPreparation.target.mergedDecls before
-    (SourceExecution.expand RepeatPreparation.source.gadgets 8 (CheckedExecution.sourceContext {}) body)
-    instructions finalCursor :=
+theorem fullDerivation : PreparationMatch.Derivation code RepeatPreparation.target.mergedDecls before
+    (SourceExecution.expand RepeatPreparation.source.gadgets 8 (CheckedExecution.sourceContext {})
+    body) instructions finalCursor :=
   .seq (.leaf firstAtom) (.seq (.leaf secondAtom) (.leaf measurementAtom))
 
 def rankWitness : CodeRankCertificate.Witness code where
@@ -221,8 +221,8 @@ def rankWitness : CodeRankCertificate.Witness code where
   dual := Fin.elim0
   coefficients := fun _ ↦ Fin.elim0
 
-def receipt : CheckedPreparationExecution.Certificate RepeatPreparation.source RepeatPreparation.target
-    {} 2 place inventory 1000 8 128 where
+def receipt : CheckedPreparationExecution.Certificate RepeatPreparation.source
+    RepeatPreparation.target {} 2 place inventory 1000 8 128 where
   code := code
   codeDeclared := by decide
   rank := ⟨rankWitness, by decide⟩
@@ -236,17 +236,21 @@ def receipt : CheckedPreparationExecution.Certificate RepeatPreparation.source R
   operators := by decide
 
 theorem first_compatible : AtomCompatible logical (AddressedExecution.model 2 place) code services
-    observations before.ports (.leaf (CheckedExecution.sourceContext {}) (.prepMagic .tState (.lit 0))) := by
+    observations before.ports
+    (.leaf (CheckedExecution.sourceContext {}) (.prepMagic .tState (.lit 0))) := by
   refine ⟨logicalT, rfl, ?_⟩
-  change Nonempty ((obsFirst.compose (carrierKraus (services .tState "LogicalAncilla" (0, 1)))).Equivalent
+  change Nonempty ((obsFirst.compose
+    (carrierKraus (services .tState "LogicalAncilla" (0, 1)))).Equivalent
     ((carrierKraus logicalT.carrier).compose obsFirst))
   rw [servicesT_kraus, logicalT_kraus]
   exact ⟨first_diagram _⟩
 
 theorem second_compatible : AtomCompatible logical (AddressedExecution.model 2 place) code services
-    observations afterT.ports (.leaf (CheckedExecution.sourceContext {}) (.prepMagic .yState (.lit 0))) := by
+    observations afterT.ports
+    (.leaf (CheckedExecution.sourceContext {}) (.prepMagic .yState (.lit 0))) := by
   refine ⟨logicalY, rfl, ?_⟩
-  change Nonempty ((obsSecond.compose (carrierKraus (services .yState "LogicalAncilla" (1, 2)))).Equivalent
+  change Nonempty ((obsSecond.compose
+    (carrierKraus (services .yState "LogicalAncilla" (1, 2)))).Equivalent
     ((carrierKraus logicalY.carrier).compose obsFirst))
   rw [servicesY_kraus, logicalY_kraus]
   exact ⟨second_diagram _⟩
@@ -303,7 +307,8 @@ theorem measurement_right (old : Fin 2) :
     SignedPauliMatrix.signedMatrix_hermitian 2 ⟨.plus, [.Z, .I]⟩ (Or.inl rfl)] at h
   simpa [kindMatrix, PPM.Semantics.PPMDenote.pauli_conjTranspose] using h
 
-theorem measurement_compatible : AtomCompatible logical (AddressedExecution.model 2 place) code services
+theorem measurement_compatible :
+    AtomCompatible logical (AddressedExecution.model 2 place) code services
     observations afterY.ports (.leaf (CheckedExecution.sourceContext {})
       (.measP [⟨.lit 0, .z, .anc⟩] ⟨.lit 0, .c⟩)) := by
   refine ⟨[⟨.lit 0, .z, .anc⟩], [("LogicalAncilla", 1, 0, .z)], rfl, ?_, ?_, ?_⟩
@@ -314,11 +319,13 @@ theorem measurement_compatible : AtomCompatible logical (AddressedExecution.mode
     rw [Matrix.one_mul, physical_z]
     exact measurement_left
   · change ∀ i, (AddressedExecution.model 2 place).product code [("LogicalAncilla", 1, 0, .z)] *
-      (obsSecond.operator i).conjTranspose = (obsSecond.operator i).conjTranspose * (1 * kindMatrix .z)
+      (obsSecond.operator i).conjTranspose = (obsSecond.operator i).conjTranspose *
+      (1 * kindMatrix .z)
     rw [Matrix.one_mul, physical_z]
     exact measurement_right
 
-theorem compatible : PreparationObservedSimulation.Compatible logical (AddressedExecution.model 2 place)
+theorem compatible : PreparationObservedSimulation.Compatible logical
+    (AddressedExecution.model 2 place)
     receipt.code RepeatPreparation.target.mergedDecls services observations receipt.matched := by
   exact .seq (a := .leaf firstAtom) (b := .seq (.leaf secondAtom) (.leaf measurementAtom))
     (.leaf firstAtom first_compatible)
@@ -357,10 +364,12 @@ theorem initial_operator (old : Fin 2) :
       star (if i = finProdFinEquiv (j, (0 : Fin 2)) then (1 : ℂ) else 0)
     split <;> simp_all
   rw [he]
-  have h0 : obsFirst.operator (0 : Fin 2) = (!![1, 0, 0, 0; 0, 0, 1, 0] : Matrix (Fin 2) (Fin 4) ℂ) := by
+  have h0 : obsFirst.operator (0 : Fin 2) =
+    (!![1, 0, 0, 0; 0, 0, 1, 0] : Matrix (Fin 2) (Fin 4) ℂ) := by
     ext i j
     fin_cases i <;> fin_cases j <;> rfl
-  have h1 : obsFirst.operator (1 : Fin 2) = (!![0, 1, 0, 0; 0, 0, 0, 1] : Matrix (Fin 2) (Fin 4) ℂ) := by
+  have h1 : obsFirst.operator (1 : Fin 2) =
+    (!![0, 1, 0, 0; 0, 0, 0, 1] : Matrix (Fin 2) (Fin 4) ℂ) := by
     ext i j
     fin_cases i <;> fin_cases j <;> rfl
   fin_cases old
@@ -380,14 +389,13 @@ noncomputable def initialObservation : PreparationInitial.Certificate
   change PreparationInitial.Certificate obsFirst initialEncoding.matrix
   exact ⟨(0 : Fin 2), initial_operator⟩
 
-set_option maxHeartbeats 500000 in
 /-- No matrix, layout, normalization, code-range or channel-correctness premise is supplied:
 all finite certificates above come from this actual emitted file. The input density is arbitrary. -/
 theorem actual_repeated_preparation_correct (initial : FormalRV.QParamPPM.CReg → Nat → Bool)
     (outcomes : TargetExecution.Pair → Bool) (ρ : AddressedPauliMatrix.Density 1) :
     initialEncoding.matrix.conjTranspose * initialEncoding.matrix = 1 ∧
-    Module.finrank (ZMod 2) (CodeRankCertificate.stabilizerSpan receipt.code) + receipt.code.k = receipt.code.n ∧
-    CodeRankCertificate.SignedConsistent receipt.code ∧
+    Module.finrank (ZMod 2) (CodeRankCertificate.stabilizerSpan receipt.code) + receipt.code.k =
+    receipt.code.n ∧ CodeRankCertificate.SignedConsistent receipt.code ∧
     ∃ outputs,
       TargetExecution.denote
         (TargetExecution.densityLeaf (AddressedExecution.model 2 place) receipt.code (delivery services))
@@ -396,10 +404,12 @@ theorem actual_repeated_preparation_correct (initial : FormalRV.QParamPPM.CReg �
         { quantum := EncodingIsometry.encodeDensity initialEncoding.matrix ρ, outcomes := outcomes } = .ok outputs ∧
       Instrument.eval (sourceLeaf logical) RepeatPreparation.source.gadgets 8
         (CheckedExecution.sourceContext {}) receipt.body { quantum := ρ, records := initial } =
-          .ok (outputs.map (observeState (observations receipt.after.ports) receipt.after.records initial)) ∧
-      ExecutionSimulation.Valid (AddressedExecution.GlobalSpace receipt.code 2 place inventory) outputs :=
-  receipt.encoded_correct (logicalWidth := 1) logical services observations compatible services_valid initialEncoding
-    initialObservation initial outcomes ρ
+          .ok (outputs.map (observeState (observations receipt.after.ports) receipt.after.records
+          initial)) ∧
+      ExecutionSimulation.Valid (AddressedExecution.GlobalSpace receipt.code 2 place inventory)
+        outputs :=
+  receipt.encoded_correct (logicalWidth := 1) logical services observations compatible
+    services_valid initialEncoding initialObservation initial outcomes ρ
 
 #verify_clean first_diagram
 #verify_clean second_diagram

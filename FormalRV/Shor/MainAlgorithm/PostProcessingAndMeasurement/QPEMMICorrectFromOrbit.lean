@@ -66,7 +66,8 @@ theorem QPE_MMI_correct_from_orbit
       fun _ _ => FormalRV.Framework.qpe_prob_nonneg _ _ _
     have h_single : g ⟨k, h_k_lt⟩ ≤ ∑ j_idx, g j_idx :=
       Finset.single_le_sum h_g_nonneg (Finset.mem_univ _)
-    have h_g_k : g ⟨k, h_k_lt⟩ = FormalRV.Framework.qpe_prob m (s_closest m k r) ((k : ℝ) / r) := rfl
+    have h_g_k : g ⟨k, h_k_lt⟩ = FormalRV.Framework.qpe_prob m (s_closest m k r) ((k : ℝ) / r) :=
+      rfl
     rw [h_g_k] at h_single
     linarith
   have h_lhs_ge : (1 / (r : ℝ)) * (4 / Real.pi^2)

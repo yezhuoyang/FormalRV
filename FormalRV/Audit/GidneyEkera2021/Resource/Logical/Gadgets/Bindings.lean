@@ -9,22 +9,24 @@ import FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Bindings
 /-!
 # GE2021 resource lane: program bindings, contexts, parse pins and cost witnesses
 
-This module binds `GE2021.prog` for the GidneyEkera2021 resource lane (§1-§4): the gadget environment
-`geGadgets`, the program `geProgC`, the defines `geDefs` and every parsed contract the lane uses (`geTopReq`
-for `ge2021Ideal` and one `qparmspec_def` per gadget), pinned by `geGadgets_count` and
-`geTopReq_names_its_unit`; the evaluation contexts (`geCtx`, `geCtxW`, `geCtx2`, `geCtxR`, `geCtxK`); the
-parse pins of the leaf resource lines (`hadamards_resource_is_the_parse` and its siblings); and the cost
-witnesses read off the leaf costs (`hadamardsCost`, `holdCtrlCost`, `copyWindowCost`, `expMeasCost`). Every
-other module of the lane imports it, and the program binding lives here with its gadget environment so
-semantic clients need no resource-program import. `Summary/ResourceProof` describes the lane as a whole,
-including which of `specCostOK`'s nine keys it constrains (five: `toffoli t clifford rot meas`).
+This module binds `GE2021.prog` for the GidneyEkera2021 resource lane (§1-§4): the gadget
+environment `geGadgets`, the program `geProgC`, the defines `geDefs` and every parsed contract the
+lane uses (`geTopReq` for `ge2021Ideal` and one `qparmspec_def` per gadget), pinned by
+`geGadgets_count` and `geTopReq_names_its_unit`; the evaluation contexts (`geCtx`, `geCtxW`,
+`geCtx2`, `geCtxR`, `geCtxK`); the parse pins of the leaf resource lines
+(`hadamards_resource_is_the_parse` and its siblings); and the cost witnesses read off the leaf costs
+(`hadamardsCost`, `holdCtrlCost`, `copyWindowCost`, `expMeasCost`). Every other module of the lane
+imports it, and the program binding lives here with its gadget environment so semantic clients need
+no resource-program import. `Summary/ResourceProof` describes the lane as a whole, including which
+of `specCostOK`'s nine keys it constrains (five: `toffoli t clifford rot meas`).
 
 ## Rebuilding
 
 Lake does not track the elaborators' external file reads: after changing `.prog` sources, run
 `python3 scripts/build/build_hoare.py` from the repository root.
 
-Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Bindings`.
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Bindings`.
 -/
 
 set_option autoImplicit false

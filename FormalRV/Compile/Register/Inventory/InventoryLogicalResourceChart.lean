@@ -8,8 +8,8 @@ import FormalRV.Compile.Register.Signed.SignedResourcePortChart
 This module shows that the actual inventory logical resource partition is a wire chart for every
 selected resource slot. It defines the hidden coordinates `Hidden`, the chart index `index` (with
 `index_apply` and the bit law `selected_bit`) and the resulting `WireObservationChart.Certificate`
-`certificate`. All other inventory blocks and ambient logical wires are spectators; `unselected_block`
-handles the blocks outside the selection.
+`certificate`. All other inventory blocks and ambient logical wires are spectators;
+`unselected_block` handles the blocks outside the selection.
 -/
 
 namespace FormalRV.Compile.InventoryLogicalResourceChart
@@ -26,7 +26,7 @@ private theorem isolate_rest (P : Type) {left right : Nat}
     BlockFamilyPermutation.relabel_coordinates, Equiv.symm_apply_apply]
   have he := BlockFamilyPermutation.split_right
     ((BlockFamilyPermutation.split P left right).symm (a, b)) i
-  simpa only [Equiv.apply_symm_apply] using! he.symm
+  simpa only [Equiv.apply_symm_apply] using he.symm
 
 private theorem isolate_outside (P : Type) {left right : Nat}
     (σ : Equiv.Perm (Fin (left + right))) (a b : Space P left) (rest : Space P right)
@@ -111,7 +111,8 @@ def certificate : WireObservationChart.Certificate
     obtain ⟨state, rfl⟩ := (BlockRegister.index code.k (arity species)).surjective a
     simp only [CursorResourceSelection.resource, CursorResourceSelection.ordered,
       Function.comp_apply, Equiv.symm_apply_apply]
-    rw [index_apply, selected_bit, InventoryPhysicalLayout.blockWires_apply, BlockRegister.index_bit]
+    rw [index_apply, selected_bit, InventoryPhysicalLayout.blockWires_apply,
+      BlockRegister.index_bit]
   inactive := by
     intro wire
     refine Fin.addCases ?_ ?_ wire

@@ -6,22 +6,23 @@ import FormalRV.Verifier.ProofGate
 
 This module proves that the program, not the VM, must say when each operation runs. If the VM laid
 operations back to back, no two would overlap and every trace would pass the ownership check
-(`derived_sequential_time_is_vacuous`). It defines the parametric schedule (`SchedOp`, `tripTrace`) and
-the compiler's obligation `bodyFitsPeriod`, under which a loop has no cross-trip conflict
+(`derived_sequential_time_is_vacuous`). It defines the parametric schedule (`SchedOp`, `tripTrace`)
+and the compiler's obligation `bodyFitsPeriod`, under which a loop has no cross-trip conflict
 (`body_fits_no_cross_trip_conflict`, `loop_safe_of_body_safe`), while a period that is too short
-overlaps (`short_period_overlaps`). `vm_must_not_choose_time` and `compiler_must_not_choose_duration`
-state the separation between program, machine and VM.
+overlaps (`short_period_overlaps`). `vm_must_not_choose_time` and
+`compiler_must_not_choose_duration` state the separation between program, machine and VM.
 
-A loop's schedule is affine: trip `i` starts at `base + i · period`, one `IdxExpr`, which is the shift
-`VM.traceOK_shift` proves sound. The compiler's obligation is two local facts, that the body is
-conflict-free and that every op ends within the period (`bodyFitsPeriod`), and `loop_safe_of_body_safe`
-lifts them to every trip without mentioning the trip count. A period shorter than the body means trips
-overlap; that is how pipelining would be expressed and is not forbidden, but the lifting does not
-apply and the overlap must be checked directly (`short_period_overlaps`).
+A loop's schedule is affine: trip `i` starts at `base + i · period`, one `IdxExpr`, which is the
+shift `VM.traceOK_shift` proves sound. The compiler's obligation is two local facts, that the body
+is conflict-free and that every op ends within the period (`bodyFitsPeriod`), and
+`loop_safe_of_body_safe` lifts them to every trip without mentioning the trip count. A period
+shorter than the body means trips overlap; that is how pipelining would be expressed and is not
+forbidden, but the lifting does not apply and the overlap must be checked directly
+(`short_period_overlaps`).
 
-The principle: the program declares when, the machine declares how long, and the VM checks ownership.
-A compiler that could choose durations could hide any conflict, and a VM that could choose start times
-could hide all of them.
+The principle: the program declares when, the machine declares how long, and the VM checks
+ownership. A compiler that could choose durations could hide any conflict, and a VM that could
+choose start times could hide all of them.
 -/
 
 namespace FormalRV.System.Schedule
@@ -57,7 +58,8 @@ theorem shift_starts_late (Δ : Nat) : ∀ (t : Trace) (o : Occ), o ∈ shift Δ
 
 /-! ## §1. Why derived time is vacuous. -/
 
-/-- Lay operations back to back from `t₀`: the schedule a VM would derive if it chose times itself. -/
+/-- Lay operations back to back from `t₀`: the schedule a VM would derive if it chose times
+itself. -/
 def sequential (t₀ : Nat) : List (List Nat × Nat) → Trace
   | [] => []
   | (qs, d) :: rest => ⟨qs, t₀, d⟩ :: sequential (t₀ + d) rest
@@ -100,8 +102,9 @@ theorem same_ops_conflict_when_overlapped :
 machine's cost model, not from the program.
 
 `dur` is here rather than in the program text for the anti-cheat reason: a compiler that could
-choose durations could set them to zero and hide every conflict (`VM.zero_duration_hides_conflicts`).
-It is supplied by whoever instantiates the schedule, and `admits` still requires `0 < dur`. -/
+choose durations could set them to zero and hide every conflict
+(`VM.zero_duration_hides_conflicts`). It is supplied by whoever instantiates the schedule, and
+`admits` still requires `0 < dur`. -/
 structure SchedOp where
   qubits : List IdxExpr
   start : IdxExpr
@@ -151,8 +154,9 @@ Three theorems, one per way the layers could cheat if the boundary moved. -/
 theorem vm_must_not_choose_time (t₀ : Nat) (ops : List (List Nat × Nat)) :
     traceOK (sequential t₀ ops) = true := derived_sequential_time_is_vacuous t₀ ops
 
-/-- **If the compiler chose durations** it would hide every conflict — `VM.zero_duration_hides_conflicts`
-restated at this layer, so the boundary is documented where the schedule is defined. -/
+/-- **If the compiler chose durations** it would hide every conflict —
+`VM.zero_duration_hides_conflicts` restated at this layer, so the boundary is documented where the
+schedule is defined. -/
 theorem compiler_must_not_choose_duration :
     traceOK [⟨[0], 0, 0⟩, ⟨[0], 0, 5⟩] = true
       ∧ admits ⟨"any", 100⟩ [⟨[0], 0, 0⟩, ⟨[0], 0, 5⟩] = false :=

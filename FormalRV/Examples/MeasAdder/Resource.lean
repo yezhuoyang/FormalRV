@@ -4,8 +4,8 @@ import FormalRV.Examples.MeasAdder.Structure
 import FormalRV.Examples.DJ.GadgetSpec
 import FormalRV.Examples.Grover.GadgetSpec
 -- The one structural traversal.  `SupLen` below, and `SupW`/`WirL`/`QubL`/`SloL`/`StL`
--- downstream, are instances of `FormalRV.QParamSpec.Core.Ledger` — the `skip`/`⨾`/`unrollAsc` walk is
--- derived once there, not re-inducted per column.
+-- downstream, are instances of `FormalRV.QParamSpec.Core.Ledger` — the `skip`/`⨾`/`unrollAsc` walk
+-- is derived once there, not re-inducted per column.
 import FormalRV.QParamSpec.Core.Ledger
 -- §R5b: `Circ.measSlots`, the classical-slot column that pairs with `Circ.qubitWires`.
 import FormalRV.Shor.Program.Elaborate
@@ -13,40 +13,42 @@ import FormalRV.Shor.Program.Elaborate
 /-!
 # Resource column of the measured Gidney adder
 
-This module discharges the resource obligations of `measAdderSpec` using only `Circ`-level objects (costs,
-wires, operation supports and depth), never a state or a matrix. Per-gadget cost ledgers on the elaborated
-term (`gidneyFirst_elab_cost`, ..., `measAdderProg_elab_cost`) and the symbolic cost `measAdder_costSym_eq`
-give `measAdder_R_holds` (`t = 7n`, `toff = n`, `cliff = 14n − 6`, `rot = 0`, `meas = n`) and the weld
-`measAdder_R_same_object_holds` between the elaborated and the symbolic object. It splits the space line into
-qubit wires and record slots (`measAdder_R_space_split`), proves the depth line's non-vacuity guard
-(`measAdder_R_depth_supports`) and its operation count `14n − 6` (`measAdder_R_depth_ops`) through the
-`SupLen` ledger, and assembles partially filled records such as `measAdderSpec_resourceSlotsFilled`,
-`measAdderSpec_fourSlotsFilled` and `measAdderSpec_ofDepthEq`, with anti-vacuity checks at the admitted
-point `n = 2`, `dim = 8`.
+This module discharges the resource obligations of `measAdderSpec` using only `Circ`-level objects
+(costs, wires, operation supports and depth), never a state or a matrix. Per-gadget cost ledgers on
+the elaborated term (`gidneyFirst_elab_cost`, ..., `measAdderProg_elab_cost`) and the symbolic cost
+`measAdder_costSym_eq` give `measAdder_R_holds` (`t = 7n`, `toff = n`, `cliff = 14n − 6`, `rot = 0`,
+`meas = n`) and the weld `measAdder_R_same_object_holds` between the elaborated and the symbolic
+object. It splits the space line into qubit wires and record slots (`measAdder_R_space_split`),
+proves the depth line's non-vacuity guard (`measAdder_R_depth_supports`) and its operation count
+`14n − 6` (`measAdder_R_depth_ops`) through the `SupLen` ledger, and assembles partially filled
+records such as `measAdderSpec_resourceSlotsFilled`, `measAdderSpec_fourSlotsFilled` and
+`measAdderSpec_ofDepthEq`, with anti-vacuity checks at the admitted point `n = 2`, `dim = 8`.
 
 ## Scope
 
-It targets four hypotheses of `measAdderSpec`: `hR`, `hRsame`, `hRspace` and `hRdepth`. The ASAP depth
-`circDepth = 12n − 5` (measured 19, 31, 43 at `n = 2, 3, 4`) is left as the hypothesis of
-`measAdder_R_depth_of_depth`. No proof mentions `BaseCom`, `c_eval`, `pureOf`, `proj` or a matrix: the
-proofs touch only `Circ`, `Cost`, `CostExpr`, `Circ.costN?`, `Circ.costSym`, `Circ.pevalAt`,
+It targets four hypotheses of `measAdderSpec`: `hR`, `hRsame`, `hRspace` and `hRdepth`. The ASAP
+depth `circDepth = 12n − 5` (measured 19, 31, 43 at `n = 2, 3, 4`) is left as the hypothesis of
+`measAdder_R_depth_of_depth`. No proof mentions `BaseCom`, `c_eval`, `pureOf`, `proj` or a matrix:
+the proofs touch only `Circ`, `Cost`, `CostExpr`, `Circ.costN?`, `Circ.costSym`, `Circ.pevalAt`,
 `Circ.wires`, `Layering.opSupports`, `circDepth` and `opWires`. `measAdderSpec_resourceSlotsFilled`
 names `BaseCom` only because the other hypotheses of `measAdderSpec` do; it supplies none of them.
-The anti-vacuity results (§R4b) spend `measAdder_W_inhabited`, so no claim here is about an empty `W`.
+The anti-vacuity results (§R4b) spend `measAdder_W_inhabited`, so no claim here is about an empty
+`W`.
 
 ## The record band
 
-The program passes record base `cbOf env = 3n`, and `gidneyMeasReverse` allocates slots in time order:
-the cell that runs first gets `cb`, interior trip `k` gets `cb + 1 + k`, the last cell gets `cb + n − 1`,
-so `Circ.measSlots` is ascending `[3n, 4n)`. No cost or depth figure depends on this map: `Circ.costN?`
-prices by constructor and `Layering.opSupports` emits one entry per node, so neither sees a permutation
-of the record band. `gadget_record_column_follows_cb` states the record column on the gadget, where
-`cb` is a real parameter; `measAdder_record_column_is_derived_not_declared` states it for the program.
+The program passes record base `cbOf env = 3n`, and `gidneyMeasReverse` allocates slots in time
+order: the cell that runs first gets `cb`, interior trip `k` gets `cb + 1 + k`, the last cell gets
+`cb + n − 1`, so `Circ.measSlots` is ascending `[3n, 4n)`. No cost or depth figure depends on this
+map: `Circ.costN?` prices by constructor and `Layering.opSupports` emits one entry per node, so
+neither sees a permutation of the record band. `gadget_record_column_follows_cb` states the record
+column on the gadget, where `cb` is a real parameter;
+`measAdder_record_column_is_derived_not_declared` states it for the program.
 
 `measAdderProg_elab_cost`, `measAdderProg_elab_sups` and `measAdderProg_elab_len` transcribe the
 program's argument list literally, and the `hloop` pins in `gidneyMeasReverse_elab_cost` and
-`gidneyMeasReverse_elab_len` transcribe the interior cell's slot argument, so a change to the program's
-call or slot allocation fails these proofs instead of passing silently.
+`gidneyMeasReverse_elab_len` transcribe the interior cell's slot argument, so a change to the
+program's call or slot allocation fails these proofs instead of passing silently.
 -/
 
 open FormalRV.QParamSpec
@@ -54,7 +56,6 @@ open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Examples.MeasAdder.Spec
 
@@ -69,9 +70,9 @@ open FormalRV.QParamSpec.Programs (measAdder)
 
 All four are imported, not re-derived: `cost_seq`, `cost_unrollAsc_const`, `cost_add_eq` and
 `cost_unrollAsc_head_rest` from the cost algebra (`QParamSpec/Basis/CostAlgebra.lean`), and
-`FormalRV.Examples.DJ.Spec.foldl_const_cliff`.  The head/rest loop rule is the one `measAdder` needs:
-its forward propagation is the loop in the exercise suite whose first cell differs from the rest
-(`gidneyFirst` at `i = 0`, `gidneyInterior` after), so `cost_unrollAsc_const` cannot see it. -/
+`FormalRV.Examples.DJ.Spec.foldl_const_cliff`.  The head/rest loop rule is the one `measAdder`
+needs: its forward propagation is the loop in the exercise suite whose first cell differs from the
+rest (`gidneyFirst` at `i = 0`, `gidneyInterior` after), so `cost_unrollAsc_const` cannot see it. -/
 
 /-- A compile-time branch whose predicate is true costs its `then` arm. -/
 private theorem cost_elab_ite_pos {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (p : GPred)
@@ -91,14 +92,14 @@ private theorem cost_elab_ite_neg {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ## §R2. The per-gadget cost ledger on the elaborate
 
-One lemma per gadget, at the same fuel budgets as `FormalRV/Examples/MeasAdder/Structure.lean` §S2/§S4 — they are
-forced by the definitions, not chosen.
+One lemma per gadget, at the same fuel budgets as `FormalRV/Examples/MeasAdder/Structure.lean`
+§S2/§S4 — they are forced by the definitions, not chosen.
 
 **Two environments.**  `eenv` is the elaboration environment (a `forRange` extends it with its
 binder); `lenv` is the environment the cost walk reads.  They are independent here because the
-elaborate is ground — `FormalRV.Examples.Grover.Spec.costN_env_irrel` is the theorem that says so — but the lemmas are
-stated at both so that a loop's cell, elaborated at `("i", …) :: eenv` and costed at `lenv`,
-type-checks without a side condition. -/
+elaborate is ground — `FormalRV.Examples.Grover.Spec.costN_env_irrel` is the theorem that says so —
+but the lemmas are stated at both so that a loop's cell, elaborated at `("i", …) :: eenv` and costed
+at `lenv`, type-checks without a side condition. -/
 
 theorem gidneyFirst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (args : List GExpr)
     (m : MapExpr) (hm : m.isId = true) :
@@ -108,7 +109,8 @@ theorem gidneyFirst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (ar
   show (elabAt genv aenv (f + 3 + 1) eenv (Circ.call "gidneyFirst" args m)).costN? 0 lenv aenv = _
   rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody,
     show f + 3 = f+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX, FormalRV.QParam.elab_CX]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX,
+    FormalRV.QParam.elab_CX]
   rfl
 
 theorem gidneyInterior_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (args : List GExpr)
@@ -116,10 +118,12 @@ theorem gidneyInterior_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) 
     (elabAt genv aenv (f + 5) eenv (Circ.call "gidneyInterior" args m)).costN? 0 lenv aenv
       = some { t := 7, toff := 1, cliff := 3 } := by
   obtain ⟨d, hfind, _, hbody⟩ := gidneyInterior_defines
-  show (elabAt genv aenv (f + 4 + 1) eenv (Circ.call "gidneyInterior" args m)).costN? 0 lenv aenv = _
+  show (elabAt genv aenv (f + 4 + 1) eenv (Circ.call "gidneyInterior" args m)).costN? 0 lenv aenv =
+    _
   rw [FormalRV.QParam.elab_call_idM genv aenv (f + 4) eenv hfind args hm, hbody,
     show f + 4 = f+1+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX, FormalRV.QParam.elab_CX]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX,
+    FormalRV.QParam.elab_CX]
   rfl
 
 /-- `gidneyLast`'s incoming-carry `CX` sits behind the `i ≠ 0` truncation guard, so its cost is
@@ -145,7 +149,8 @@ theorem finalCxCascade_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) 
     (elabAt genv aenv (f + 3) eenv (Circ.call "finalCxCascade" [nE] m)).costN? 0 lenv aenv
       = some { cliff := nv } := by
   obtain ⟨d, hfind, hparams, hbody⟩ := finalCxCascade_defines
-  show (elabAt genv aenv (f + 2 + 1) eenv (Circ.call "finalCxCascade" [nE] m)).costN? 0 lenv aenv = _
+  show (elabAt genv aenv (f + 2 + 1) eenv (Circ.call "finalCxCascade" [nE] m)).costN? 0 lenv aenv =
+    _
   rw [FormalRV.QParam.elab_call_idM genv aenv (f + 2) eenv hfind [nE] hm, hparams, hbody,
     show f + 2 = f+1+1 from rfl]
   simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
@@ -155,8 +160,8 @@ theorem finalCxCascade_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) 
                  (GExpr.add (GExpr.mul (.lit 3) (.var "i")) (.lit 1))))
       (nE.eval eenv aenv - 0)).costN? 0 lenv aenv = _
   rw [Nat.sub_zero, hnE]
-  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0 { cliff := 1 }
-    (fun k => rfl) _) ?_
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const lenv aenv 0
+    { cliff := 1 } (fun k => rfl) _) ?_
   simp
 
 /-- **The X-basis measured AND-uncompute release costs `cliff 7`, `meas 1`** — ∀ `r`, `t`, `c`,
@@ -179,7 +184,8 @@ theorem release_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (r t c 
       = some { cliff := 7, meas := 1 } := by
   rw [show f + 8 = f+1+1+1+1+1+1+1+1 from rfl]
   simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_H, FormalRV.QParam.elab_measure,
-    FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X, FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_Rz]
+    FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X, FormalRV.QParam.elab_ctrl,
+    FormalRV.QParam.elab_Rz]
   rfl
 
 theorem gidneyMeasLastRev_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -230,8 +236,8 @@ theorem gidneyMeasFirstRev_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : N
 
 /-- **The forward propagation loop**, at an abstract trip count `j + 1`.  This is the one loop
     in the suite whose head cell differs from its tail: `gidneyFirst` (`cliff 2`, no incoming carry)
-    at `i = 0`, `gidneyInterior` (`cliff 3`) afterwards.  `1 ≤ m` is not tidiness — at zero trips the
-    `ite` on the binder never fires and there is no `gidneyFirst` to charge. -/
+    at `i = 0`, `gidneyInterior` (`cliff 3`) afterwards.  `1 ≤ m` is not tidiness — at zero trips
+    the `ite` on the binder never fires and there is no `gidneyFirst` to charge. -/
 theorem gidneyForwardProp_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (mE : GExpr)
     (m : MapExpr) (hm : m.isId = true) (j : Nat) (hmE : mE.eval eenv aenv = j + 1) :
     (elabAt genv aenv (f + 8) eenv (Circ.call "gidneyForwardProp" [mE] m)).costN? 0 lenv aenv
@@ -257,7 +263,7 @@ theorem gidneyForwardProp_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
     exact cost_elab_ite_pos _ lenv (f+5) _ _ _ rfl
       (gidneyInterior_elab_cost (("i", (0:Nat) + (k+1)) :: eenv) lenv f _ _ rfl)
   · simp only [Option.some_inj, Cost.mk.injEq]
-    try (and_intros <;> first | omega | trivial)
+    (and_intros <;> omega)
 
 theorem gidneyForward_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (nE : GExpr)
     (m : MapExpr) (hm : m.isId = true) (j : Nat) (hnE : nE.eval eenv aenv = j + 2) :
@@ -276,10 +282,11 @@ theorem gidneyForward_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (
   · show nE.eval eenv aenv - 1 ≠ 0
     rw [hnE]; omega
   · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
-    try (and_intros <;> first | omega | trivial)
+    (and_intros <;> first | omega | trivial)
 
 theorem gidneyMeasReverse_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
-    (nE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (j : Nat) (hnE : nE.eval eenv aenv = j + 2) :
+    (nE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (j : Nat)
+    (hnE : nE.eval eenv aenv = j + 2) :
     (elabAt genv aenv (f + 16) eenv (Circ.call "gidneyMeasReverse" [nE, cbE] m)).costN? 0 lenv aenv
       = some { cliff := 10 * j + 17, meas := j + 2 } := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyMeasReverse_defines
@@ -312,7 +319,7 @@ theorem gidneyMeasReverse_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
       { cliff := 10, meas := 1 } (fun k => ?_) j) ?_
     · exact gidneyMeasInteriorRev_elab_cost _ lenv f _ _ rfl
     · simp only [Option.some_inj, Cost.mk.injEq]
-      try (and_intros <;> first | omega | trivial)
+      (and_intros <;> omega)
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (gidneyMeasLastRev_elab_cost eenv lenv (f+4) _ _ _ rfl ?_)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq hloop
@@ -320,11 +327,12 @@ theorem gidneyMeasReverse_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
   · show nE.eval eenv aenv - 1 ≠ 0
     rw [hnE]; omega
   · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
-    try (and_intros <;> first | omega | trivial)
+    (and_intros <;> first | omega | trivial)
 
 /-- **The measured adder's cost, on the elaborate, at abstract `n ≥ 2`.**
-    `{ t := 7n, toff := n, cliff := 14n−6, rot := 0, meas := n }` — the vector `FormalRV/Examples/MeasAdder/GadgetSpec.lean` §4
-    states, as a theorem at every width rather than a `#guard` at seven of them.
+    `{ t := 7n, toff := n, cliff := 14n−6, rot := 0, meas := n }` — the vector
+    `FormalRV/Examples/MeasAdder/GadgetSpec.lean` §4 states, as a theorem at every width rather than
+    a `#guard` at seven of them.
 
     A program's slot `c[j]` is record wire `qubits + j`, so the base `MeasAdderLegacy.prog` hands
     its callee is its own declared qubit width, and the shipped
@@ -355,7 +363,7 @@ theorem measAdderProg_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (
       (gidneyMeasReverse_elab_cost eenv lenv f _ _ _ rfl j hn))) ?_
   · exact hn
   simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
-  try (and_intros <;> first | omega | trivial)
+  (and_intros <;> first | omega | trivial)
 
 /-- The elaborate's cost at the shipped fuel and in `measAdder_W`'s own vocabulary. -/
 theorem measAdder_elab_costN (env : VarEnv) (hn : 2 ≤ nOf env) :
@@ -368,7 +376,8 @@ theorem measAdder_elab_costN (env : VarEnv) (hn : 2 ≤ nOf env) :
 
 /-- Peel the first cell off an ascending `Cost` fold.  This is the `CostExpr.eval` mirror of
     `cost_unrollAsc_head_rest`: `CostExpr.sum` folds over `List.range`, so the forward loop's
-    head cell has to come off before `FormalRV.Examples.DJ.Spec.foldl_const_cliff` can see a constant body. -/
+    head cell has to come off before `FormalRV.Examples.DJ.Spec.foldl_const_cliff` can see a
+    constant body. -/
 private theorem foldl_cost_peel (F : Nat → Cost) (m : Nat) (a : Cost) :
     (List.range (m+1)).foldl (fun acc k => acc + F k) a
       = (List.range m).foldl (fun acc k => acc + F (k+1)) (a + F 0) := by
@@ -464,7 +473,7 @@ theorem measAdder_peval_costN (env : VarEnv) (hn : 2 ≤ nOf env) :
   simp only [foldl_cost_peel, hIf0, hIfs, nexpr_eval, hcrz]
   simp only [FormalRV.Examples.DJ.Spec.foldl_const_cliff, List.length_range]
   simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
-  try omega
+  omega
 
 /-! ## §R4. `hR` and `hRsame` -/
 
@@ -492,8 +501,9 @@ theorem measAdder_R_holds :
     (`elabProg`, loops unrolled) have the same `Circ.costN?` at every `W`-admitted point.
 
     Without this the `R` block is two claims about two circuits nothing relates — the
-    content-free shape `measAdder_R_space` in `FormalRV/Examples/MeasAdder/GadgetSpec.lean` names.  Both sides are proved separately against the
-    same closed form, so this is a weld and not a restatement. -/
+    content-free shape `measAdder_R_space` in `FormalRV/Examples/MeasAdder/GadgetSpec.lean` names.
+    Both sides are proved separately against the same closed form, so this is a weld and not a
+    restatement. -/
 theorem measAdder_R_same_object_holds : measAdder_R_same_object := by
   intro _ env hw
   exact (measAdder_elab_costN env hw.1).trans (measAdder_peval_costN env hw.1).symm
@@ -501,15 +511,17 @@ theorem measAdder_R_same_object_holds : measAdder_R_same_object := by
 /-! ### §R4b. The anti-vacuity obligation for this column, discharged
 
 **Every theorem above is `∀ dim env, measAdder_W dim env → …`, so an uninhabited `W` would make
-this entire file vacuously true with the build green.**  That is not hypothetical: `GExpr.eval`'s var
-arm returns `0` for an unbound variable (`GExpr.eval` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`), and `cb` is not in `params`, so a
-`cbOf` reading `(GExpr.var "cb").eval env []` would give `cbOf env = 0` at every environment and
-turn a separation conjunct `3n ≤ cbOf env` into `3n ≤ 0` — contradicting `2 ≤ n`.  No `sorry`, no
-error, no `#guard` failure: just files of theorems about nothing.
+this entire file vacuously true with the build green.**  That is not hypothetical: `GExpr.eval`'s
+var arm returns `0` for an unbound variable (`GExpr.eval` in
+`FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`), and `cb` is not in `params`, so a `cbOf` reading
+`(GExpr.var "cb").eval env []` would give `cbOf env = 0` at every environment and turn a separation
+conjunct `3n ≤ cbOf env` into `3n ≤ 0` — contradicting `2 ≤ n`.  No `sorry`, no error, no `#guard`
+failure: just files of theorems about nothing.
 
-`FormalRV.Examples.MeasAdder.Spec.measAdder_W_inhabited` closes that upstream.  The two theorems below spend it, so that
-the discharge is visible here as well — a `W`-hypothesised theorem is only worth what its
-hypothesis is worth, and the reader of the resource column should not have to go and check. -/
+`FormalRV.Examples.MeasAdder.Spec.measAdder_W_inhabited` closes that upstream.  The two theorems
+below spend it, so that the discharge is visible here as well — a `W`-hypothesised theorem is only
+worth what its hypothesis is worth, and the reader of the resource column should not have to go and
+check. -/
 
 /-- `hRsame` at a point, with the `W` witness supplied — the count object and the depth object
     really do agree somewhere, not merely wherever `W` holds. -/
@@ -638,8 +650,8 @@ XOR, so a slot written twice is a defect.  `measAdder_slots_at_width_one` (`Gadg
 
     The record clause is `s = cbOf env + i`: "one record per cell, somewhere in the cell-indexed
     band", on the index space the program uses (the release cells write into the record band, not
-    onto their carry wires `3i+2`).  With the length clause it is two-sided, and strictly more than a
-    `Circ.wires` count.
+    onto their carry wires `3i+2`).  With the length clause it is two-sided, and strictly more than
+    a `Circ.wires` count.
 
     The `∃ i` is a band membership, not an address.  The reverse pass allocates slots in time order,
     so slot `cbOf env + k` carries the outcome of cell `n − 1 − k` (`measSlots` is ascending
@@ -711,9 +723,9 @@ theorem gadget_record_column_follows_cb :
 
 /-- **The program's record column ignores the environment — same list at `cb = 37` as at no
     `cb` at all.**  The base is derived
-    from the program's own declared qubit width (`cbOf env = 3 * nOf env`, `FormalRV.Examples.MeasAdder.Spec.cbOf_eq`), so
-    a caller cannot move it and a stale `("cb", _)` binding cannot make the spec look like it is
-    about a different configuration than it is.
+    from the program's own declared qubit width (`cbOf env = 3 * nOf env`,
+    `FormalRV.Examples.MeasAdder.Spec.cbOf_eq`), so a caller cannot move it and a stale `("cb", _)`
+    binding cannot make the spec look like it is about a different configuration than it is.
 
     Attributable: if the program ever reads its record base from the environment, this `rfl`
     fails at `37` rather than passing for a new reason.  The pairing with
@@ -774,9 +786,10 @@ theorem mem_wires_unrollAsc_inv (env : VarEnv) (aenv : ArrEnv) (g : Nat → Circ
 **This conjunct is the one that carries the load.**  `ExH.circDepth` is built on
 `Layering.supportsOf = (opSupports …).getD []`, so on a circuit the walk refuses it returns depth
 `0` and `opWires` returns `[]` — and the other two conjuncts of `measAdder_R_depth` would then be
-two claims about a circuit nobody analysed.  `grover_supports_toffCount` in `FormalRV/Examples/Grover/GadgetSpec/DepthColumn.lean`
-(`grover_R_depth_clause_is_not_decoration`) compiles that observation; this is the same conjunct,
-discharged for `measAdder` at abstract `dim`, `env`, offset and dependency set. -/
+two claims about a circuit nobody analysed.  `grover_supports_toffCount` in
+`FormalRV/Examples/Grover/GadgetSpec/DepthColumn.lean` (`grover_R_depth_clause_is_not_decoration`)
+compiles that observation; this is the same conjunct, discharged for `measAdder` at abstract `dim`,
+`env`, offset and dependency set. -/
 
 private theorem opSupports_seq_isSome (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     (ctrls deps : List Nat) (a b : Circ)
@@ -818,7 +831,8 @@ theorem gidneyFirst_elab_sups {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (ar
     (elabAt genv aenv (f + 3 + 1) eenv (Circ.call "gidneyFirst" args m))).isSome = true
   rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody,
     show f + 3 = f+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX, FormalRV.QParam.elab_CX]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX,
+    FormalRV.QParam.elab_CX]
   rfl
 
 theorem gidneyInterior_elab_sups {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (args : List GExpr)
@@ -830,7 +844,8 @@ theorem gidneyInterior_elab_sups {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) 
     (elabAt genv aenv (f + 4 + 1) eenv (Circ.call "gidneyInterior" args m))).isSome = true
   rw [FormalRV.QParam.elab_call_idM genv aenv (f + 4) eenv hfind args hm, hbody,
     show f + 4 = f+1+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX, FormalRV.QParam.elab_CX]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX,
+    FormalRV.QParam.elab_CX]
   rfl
 
 theorem gidneyLast_elab_sups {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (args : List GExpr)
@@ -842,8 +857,8 @@ theorem gidneyLast_elab_sups {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (arg
     (elabAt genv aenv (f + 3 + 1) eenv (Circ.call "gidneyLast" args m))).isSome = true
   rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody,
     show f + 3 = f+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX, FormalRV.QParam.elab_ite,
-    FormalRV.QParam.elab_CX, FormalRV.QParam.elab_skip]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX,
+    FormalRV.QParam.elab_ite, FormalRV.QParam.elab_CX, FormalRV.QParam.elab_skip]
   exact opSupports_seq_isSome lenv aenv off [] deps _ _ rfl (opSupports_ite_isSome rfl rfl)
 
 theorem finalCxCascade_elab_sups {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (nE : GExpr)
@@ -861,10 +876,10 @@ theorem finalCxCascade_elab_sups {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) 
   rfl
 
 /-- **The release passes the supports walk.**  The `CZ` fixup is a `ctrl` over an `Rz`, and
-    `Layering.opSupports` accepts `Rz` at up to one accumulated control (`FormalRV/Shor/Program/Layering.lean`) — the
-    controlled-phase node `ctrlFree`'s first arm admits.  The `H` and the `measure` sit at zero
-    controls, which is what their arms require; nothing in `measAdder` puts either under a quantum
-    control.
+    `Layering.opSupports` accepts `Rz` at up to one accumulated control
+    (`FormalRV/Shor/Program/Layering.lean`) — the controlled-phase node `ctrlFree`'s first arm
+    admits.  The `H` and the `measure` sit at zero controls, which is what their arms require;
+    nothing in `measAdder` puts either under a quantum control.
 
     Stated on `measure c s ⨾ cif s …` (the record slot the lowering honours), with `s` abstract:
     `Layering.opSupports` dispatches on the constructor and threads the `cif` index into `deps`, so
@@ -878,7 +893,8 @@ theorem release_elab_sups {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (r t c 
             ⨾ Circ.X c))))).isSome = true := by
   rw [show f + 8 = f+1+1+1+1+1+1+1+1 from rfl]
   simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_H, FormalRV.QParam.elab_measure,
-    FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X, FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_Rz]
+    FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X, FormalRV.QParam.elab_ctrl,
+    FormalRV.QParam.elab_Rz]
   rfl
 
 theorem gidneyMeasLastRev_elab_sups {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -1034,12 +1050,12 @@ theorem measAdder_R_depth_of_depth_and_ops
 
 /-! ## §R8. The two columns, composed — `measAdder` is 5 of 10 (4 here + the `N` line)
 
-`measAdderSpec_structuralSlotsFilled` (`FormalRV/Examples/MeasAdder/Structure.lean`) fills `hLowers`/`hLoopsLive` and
-leaves the resource pair open; `measAdderSpec_resourceSlotsFilled` (§R4) fills `hR`/`hRsame` and
-leaves the structural pair open.  Neither shows the two columns compose — each is consistent with
-the other lane's slots being unfillable.  This does, and it is the only place the number "4 of 10"
-is a type rather than a tally: the five hypotheses below are exactly what `measAdder` owes
-(`hNrefuted` is discharged inside `measAdderSpec`, `GadgetSpec.lean` §5c).
+`measAdderSpec_structuralSlotsFilled` (`FormalRV/Examples/MeasAdder/Structure.lean`) fills
+`hLowers`/`hLoopsLive` and leaves the resource pair open; `measAdderSpec_resourceSlotsFilled` (§R4)
+fills `hR`/`hRsame` and leaves the structural pair open.  Neither shows the two columns compose —
+each is consistent with the other lane's slots being unfillable.  This does, and it is the only
+place the number "4 of 10" is a type rather than a tally: the five hypotheses below are exactly what
+`measAdder` owes (`hNrefuted` is discharged inside `measAdderSpec`, `GadgetSpec.lean` §5c).
 
 Read the five honestly.  `hS` and `hA` are the semantic column and nothing in either file touches
 `c_eval`.  `hRdepth` is reduced, not open — `measAdder_R_depth_supports` (§R7) already discharges
@@ -1098,8 +1114,8 @@ theorem SupLen_seq {env : VarEnv} {aenv : ArrEnv} {off : Nat} {ctrls deps : List
 theorem SupLen_skip {env : VarEnv} {aenv : ArrEnv} {off : Nat} {ctrls deps : List Nat} :
     SupLen env aenv off ctrls deps Circ.skip 0 := ⟨[], rfl, rfl⟩
 
-/-- **`SupLen` is an instance of the one traversal** (`FormalRV/QParamSpec/Core/Ledger.lean`) — the `Nat`
-    addition ledger, the same carrier `GroverInit`'s amplitude-iterate column uses. -/
+/-- **`SupLen` is an instance of the one traversal** (`FormalRV/QParamSpec/Core/Ledger.lean`) — the
+    `Nat` addition ledger, the same carrier `GroverInit`'s amplitude-iterate column uses. -/
 def supLenLedger (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat) :
     FormalRV.QParamSpec.Core.Ledger Nat :=
   FormalRV.QParamSpec.Core.Ledger.ofNat (SupLen env aenv off ctrls deps) SupLen_skip
@@ -1155,7 +1171,8 @@ theorem gidneyFirst_elab_len {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (arg
     (elabAt genv aenv (f + 3 + 1) eenv (Circ.call "gidneyFirst" args m)) 3
   rw [FormalRV.QParam.elab_call_idM genv aenv (f + 3) eenv hfind args hm, hbody,
     show f + 3 = f+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX, FormalRV.QParam.elab_CX]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX,
+    FormalRV.QParam.elab_CX]
   exact ⟨_, rfl, rfl⟩
 
 theorem gidneyInterior_elab_len {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (args : List GExpr)
@@ -1167,7 +1184,8 @@ theorem gidneyInterior_elab_len {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (
     (elabAt genv aenv (f + 4 + 1) eenv (Circ.call "gidneyInterior" args m)) 4
   rw [FormalRV.QParam.elab_call_idM genv aenv (f + 4) eenv hfind args hm, hbody,
     show f + 4 = f+1+1+1+1 from rfl]
-  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX, FormalRV.QParam.elab_CX]
+  simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX,
+    FormalRV.QParam.elab_CX]
   exact ⟨_, rfl, rfl⟩
 
 /-- Same `3·(i−1)+2` truncation guard as `gidneyLast_elab_cost`: the incoming-carry `CX` is
@@ -1225,7 +1243,8 @@ theorem release_elab_len {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (r t c s
             ⨾ Circ.X c)))) 6 := by
   rw [show f + 8 = f+1+1+1+1+1+1+1+1 from rfl]
   simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_H, FormalRV.QParam.elab_measure,
-    FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X, FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_Rz]
+    FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X, FormalRV.QParam.elab_ctrl,
+    FormalRV.QParam.elab_Rz]
   exact ⟨_, rfl, rfl⟩
 
 theorem gidneyMeasLastRev_elab_len {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)

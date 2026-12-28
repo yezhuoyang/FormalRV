@@ -4,9 +4,9 @@ import FormalRV.Compile.Execution.Dynamic.DynamicReplaySimulation
 # Uniform composition of matched loop bodies
 
 This module composes independently matched loop bodies uniformly (`range`, with `range_erases`,
-`range_cursors`, `headfirst` and `empty_range`). The induction quantifies over all trip counts and all
-parameter-dependent cursor paths; no list of witness environments is enumerated. Each body may itself be a
-nested loop, call expansion or retained runtime guard.
+`range_cursors`, `headfirst` and `empty_range`). The induction quantifies over all trip counts and
+all parameter-dependent cursor paths; no list of witness environments is enumerated. Each body may
+itself be a nested loop, call expansion or retained runtime guard.
 -/
 
 namespace FormalRV.Compile.ParametricReplay
@@ -30,7 +30,7 @@ def range (code : FormalRV.QParamQEC.Syntax.CodeBlock)
       have first := steps start (Nat.le_refl _) (by omega)
       have rest := ih (start + 1) (fun i hlo hhi ↦ steps i (by omega) (by omega))
       simpa [List.range', SourceExecution.sequence, Nat.add_assoc,
-        Nat.add_left_comm, Nat.add_comm] using! Plan.seq first rest
+        Nat.add_left_comm, Nat.add_comm] using Plan.seq first rest
 
 theorem range_erases (code : FormalRV.QParamQEC.Syntax.CodeBlock)
     (decls : List (String × String × Nat)) (cursors : Nat → List Cursor)

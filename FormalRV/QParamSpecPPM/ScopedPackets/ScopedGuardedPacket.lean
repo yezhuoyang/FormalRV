@@ -4,11 +4,11 @@ import FormalRV.QParamSpecPPM.ScopedPackets.ScopedProgramComposition
 /-!
 # Packets for regions with retained controls
 
-This module gives source execution and actual stateful allocation for regions with retained controls:
-`SourceExecution.At.cif`, `ContextualAllocation.AllocatedAs.cond_c`, and the guarded `Packet` with
-`of_plain`, `Packet.seq`, `Packet.cif` and `Packet.correct`. These adapters keep the interpreters, the
-physical record address convention and the cursor maps. Whole pending-run and call traversal is separate
-from these composition rules.
+This module gives source execution and actual stateful allocation for regions with retained
+controls: `SourceExecution.At.cif`, `ContextualAllocation.AllocatedAs.cond_c`, and the guarded
+`Packet` with `of_plain`, `Packet.seq`, `Packet.cif` and `Packet.correct`. These adapters keep the
+interpreters, the physical record address convention and the cursor maps. Whole pending-run and call
+traversal is separate from these composition rules.
 -/
 
 set_option autoImplicit false

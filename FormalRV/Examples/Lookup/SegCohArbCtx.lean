@@ -3,24 +3,23 @@ import FormalRV.Examples.Lookup.SegCohStride
 /-!
 # The three `Lookup.prog` rows at an arbitrary context
 
-This module moves the rows of `SegCohStride`, stated at the constructed context `segCtxGen`, to an arbitrary `c
-: Ctx` constrained only by named `lookupVar` equations, using the covering-list congruence of `QParamCtxCongr`
-(`specTriple_of_agreeOn`). It computes the covering list for the three blocks (`lkNames`, `lkSeg_covered`, ...),
-transports from nine named equations to agreement with `segCtxGen` (`agreeOn_segCtxGen`, `transport_to_c`) under
-`LkCtxAt` and `FieldsPinned`, and states the rows (`lkSeg_row_at_an_arbitrary_ctx`, ...). Its controls show that
-the new form subsumes the old, fires at a context with reversed bindings and at one binding `segLen`,
-`segStride`, `cb` and `dim` to unrelated values, has an unconditional model
+This module moves the rows of `SegCohStride`, stated at the constructed context `segCtxGen`, to an
+arbitrary `c : Ctx` constrained only by named `lookupVar` equations, using the covering-list
+congruence of `QParamCtxCongr` (`specTriple_of_agreeOn`). It computes the covering list for the
+three blocks (`lkNames`, `lkSeg_covered`, ...), transports from nine named equations to agreement
+with `segCtxGen` (`agreeOn_segCtxGen`, `transport_to_c`) under `LkCtxAt` and `FieldsPinned`, and
+states the rows (`lkSeg_row_at_an_arbitrary_ctx`, ...). Its controls show that the new form subsumes
+the old, fires at a context with reversed bindings and at one binding `segLen`, `segStride`, `cb`
+and `dim` to unrelated values, has an unconditional model
 (`all_three_rows_at_a_junk_context_unconditional`), and that its side conditions are refutable
-(`the_shadow_condition_is_refutable`, `the_named_equations_are_load_bearing`, `CoversOn_is_refutable`).
+(`the_shadow_condition_is_refutable`, `the_named_equations_are_load_bearing`,
+`CoversOn_is_refutable`).
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.unusedSimpArgs false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 800000
 
 namespace FormalRV.Examples.Lookup.ArbCtx
 
@@ -72,13 +71,13 @@ theorem lkDefs_covered : ∀ p ∈ lkDefs, ∀ s ∈ SExpr.varsOf p.2.body, s �
 theorem lkSeg_covered : CoversOn lkNames lkSegReq lkDefs := by
   refine ⟨?_, lkDefs_covered⟩
   simp only [SpecBlock.varsOf, lkSeg_binders, lkSegPre_pin, lkSegKet_pin]
-  simp [Assertion.varsOf, sumKetU, FormalRV.Examples.Lookup.SegCohD2Run.xorE, wrapWU, coreW, posBand, Ket.varsOf,
-    Writer.varsOf, Band.varsOf, SExpr.varsOf, bindersVarsOf, lkNames]
+  simp [Assertion.varsOf, sumKetU, FormalRV.Examples.Lookup.SegCohD2Run.xorE, wrapWU, coreW,
+    posBand, Ket.varsOf, Writer.varsOf, Band.varsOf, SExpr.varsOf, bindersVarsOf, lkNames]
 
 theorem lkCoh_covered : CoversOn lkNames lkCohReq lkDefs := by
   refine ⟨?_, lkDefs_covered⟩
   simp only [SpecBlock.varsOf, lkCoh_binders, lkCohPre_pin, lkCohKet_pin]
-  simp [Assertion.varsOf, sumKet, xorECoh, LookupD1Run.wrapWL, coreW, posBand,
+  simp [Assertion.varsOf, sumKet, xorECoh, LookupD1Run.wrapWL, posBand,
     Ket.varsOf, Writer.varsOf, Band.varsOf, SExpr.varsOf, bindersVarsOf, lkNames]
 
 theorem lkLookup_covered : CoversOn lkNames lkLookupReq lkDefs := by
@@ -86,7 +85,7 @@ theorem lkLookup_covered : CoversOn lkNames lkLookupReq lkDefs := by
   simp only [SpecBlock.varsOf, lkLookupPre_pin, lkLookupKet_pin,
     show lkLookupReq.binders = [("y", some ((SExpr.lit 2).pow (SExpr.var "W"))), ("α", none)]
       from rfl]
-  simp [Assertion.varsOf, sumKet, LookupD1Run.xorEL, LookupD1Run.wrapWL, coreW,
+  simp [Assertion.varsOf, sumKet, LookupD1Run.xorEL, LookupD1Run.wrapWL,
     posBand, Ket.varsOf, Writer.varsOf, Band.varsOf, SExpr.varsOf, bindersVarsOf,
     lkNames]
 

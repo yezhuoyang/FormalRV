@@ -19,8 +19,8 @@ premise, never ours.  The stored row charges every block round at the memory rat
 1,201,000 ns cadence of the listing of record; it is written out here so that this module needs no
 compilation stack.
 
-* `zh_idle_ratio`: at `P = 8,000,000 ns` and `R = 1,201,000 ns`, a storage round's budget is at least
-  `P/R` active rounds' budget, at every `ε_idle ≥ 1.73·10⁻¹⁴`;
+* `zh_idle_ratio`: at `P = 8,000,000 ns` and `R = 1,201,000 ns`, a storage round's budget is at
+  least `P/R` active rounds' budget, at every `ε_idle ≥ 1.73·10⁻¹⁴`;
 * `zh_idle_not_cheaper`: so for every split the VM's idle cadence reports (its coverage
   `V_active + V_idle · P/R ≥ V`), the split budget is at least the all-active one.
 
@@ -44,7 +44,8 @@ noncomputable def zhIdleFactor : ℝ := 8000000 / 1201000
 /-- **A storage round costs at least `P/R` active rounds** at every `ε_idle ≥ 1.73·10⁻¹⁴`. -/
 theorem zh_idle_ratio (εi : ℝ) (hεi : 173 / 10 ^ 16 ≤ εi) (hεi1 : εi < 1) :
     zhIdleFactor * (zhRateRound / (1 - zhRateRound)) ≤ εi / (1 - εi) := by
-  have h0 : zhIdleFactor * (zhRateRound / (1 - zhRateRound)) ≤ (173 / 10 ^ 16) / (1 - 173 / 10 ^ 16) := by
+  have h0 : zhIdleFactor * (zhRateRound / (1 - zhRateRound)) ≤ (173 / 10 ^ 16) /
+    (1 - 173 / 10 ^ 16) := by
     norm_num [zhIdleFactor, zhRateRound]
   exact h0.trans (rate_budget_mono hεi hεi1)
 

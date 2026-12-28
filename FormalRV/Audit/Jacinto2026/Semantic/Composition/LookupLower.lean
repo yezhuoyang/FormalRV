@@ -14,8 +14,6 @@ threaded through the recursion (`cbRec`, SegCoh's `recBand`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
@@ -130,7 +128,8 @@ theorem qrom_lower (W eB we sB ancB tB tOff : Nat) : ∀ (d ctl base cb F : Nat)
       rw [show F + 12 * d + 19 = (F + 12 * d + 18) + 1 by rfl, FormalRV.QParam.elab_seq]
       refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
       · rw [show F + 12 * d + 18 = (F + 12 * d + 17) + 1 by rfl,
-          call_lits aenv env rfl _ [d, W, eB, we, sB, ancB, tB, ancB + d, base, tOff, cb + 2 ^ d - 1]
+          call_lits aenv env rfl _
+          [d, W, eB, we, sB, ancB, tB, ancB + d, base, tOff, cb + 2 ^ d - 1]
             (M' := MapExpr.idM) (by rfl) rfl (by simp [FormalRV.Symbolic.NExpr.eval]) _ rfl,
           show F + 12 * d + 17 + 1 = (F + 6) + 12 * d + 12 by ring]
         exact qrom_lower W eB we sB ancB tB tOff d _ _ _ _

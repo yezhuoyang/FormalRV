@@ -5,13 +5,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.CalleeRows.Hoa
 This module splits the lowered fourth-loop step `command` into the prefix the fourth-loop modules
 speak about (`prefixCmd`: the copy, the first lookup and the arithmetic frame) and the eight
 statements after it (`suffix`); `regroup` shows the two readings have the same channel. It states
-the parsed `ensures` writer `HoareLoop4Family.outputTemplate` and the cells of the parsed `assumes` and `ensures`
-(`input_cells`, `output_cells`, `state_mem`, `addr_zero_mem`), and the context at the three
-binders' values (`withIAR`, `iar_values`, `fuel_iar`). -/
+the parsed `ensures` writer `HoareLoop4Family.outputTemplate` and the cells of the parsed `assumes`
+and `ensures` (`input_cells`, `output_cells`, `state_mem`, `addr_zero_mem`), and the context at the
+three binders' values (`withIAR`, `iar_values`, `fuel_iar`). -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -79,7 +77,8 @@ theorem output_cells (F : Nat) (c : Ctx) (v : String → Nat)
     (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vv "w4"))
   have vz := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "addrBase") va
   have pp := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "ppBase") vp
-  simp only [HoareLoop4Family.outputTemplate, writerCells_tensor, HoareLoop4Window.work_cells F c v hv,
+  simp only [HoareLoop4Family.outputTemplate, writerCells_tensor,
+    HoareLoop4Window.work_cells F c v hv,
     HoareLoop4Window.addressBand, HoareLoop4Window.productBand, vz, pp, ac, re,
     Nat.add_sub_cancel_left, rail1, resW, rail0, ppZ, Bool.false_eq_true, ite_false, ite_true,
     Nat.add_zero]
@@ -100,7 +99,8 @@ theorem state_mem (v : String → Nat) (r acc a : Nat) (p : Nat × Bool) :
 
 theorem addr_zero_mem (v : String → Nat) (p : Nat × Bool) :
     p ∈ addrC v 0 ↔ p ∈ zeroBandCells (v "addrBase") (v "w4") := by
-  simp only [addrC, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
+  simp only [addrC, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
+    Nat.one_mul, Nat.zero_testBit]
 
 
 /-- the three binders' values -/
@@ -122,7 +122,7 @@ theorem iar_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (
   by_cases hi : s = "i"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withIAR]
   · simpa [Ctx.withVar, Ctx.lookupVar, withIAR, hr, ha, hi, Ne.symm hr, Ne.symm ha,
-      Ne.symm hi] using! hv s
+      Ne.symm hi] using hv s
 
 theorem fuel_iar (F : Nat) (v : String → Nat) (i a r : Nat) : fuel F (withIAR v i a r) = fuel F v :=
   rfl

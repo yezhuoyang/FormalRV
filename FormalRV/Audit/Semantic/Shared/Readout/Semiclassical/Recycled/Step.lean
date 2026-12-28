@@ -19,7 +19,6 @@ registers (`hreg`) and leaves the earlier records alone.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
@@ -29,7 +28,8 @@ open FormalRV.QParamSpec.Hoare (ComAvoids c_eval_forgetRest_comm)
 open FormalRV.QParam.Ex1 (hBandCom)
 open GERunway (ixSet)
 open GEFullStatePilot (hadS)
-open GEWordContract (Vec word PairAction MargAction Cells SetFrame setProj setProj_word clrN setRegN forgetRest_sum')
+open GEWordContract (Vec word PairAction MargAction Cells SetFrame setProj setProj_word clrN setRegN
+  forgetRest_sum')
 open GEWordContract (PairAction.on_sum MargAction.on_sum)
 open Matrix
 open scoped ComplexOrder
@@ -161,7 +161,6 @@ theorem qpe_window_step {dim : Nat} (L : QPELayout p1 p2 PL xw wE R0 nE) (hK : K
     (fun _ ↦ hadS w) (fun r x a ↦ qpeWord K p1 p2 PL xw wE R0 nE (regsF x) a r)
     (fun r _ x _ ↦ ⟨hlt _ _ _, qpeWord_setWin L _ r w 0 hwE (Nat.two_pow_pos w)⟩)
     (fun r _ x _ ↦ by
-      beta_reduce
       rw [Finset.smul_sum]
       refine Finset.sum_congr rfl (fun a ha ↦ ?_)
       rw [qpeWord_setWin L _ r w a hwE (Finset.mem_range.mp ha)])
@@ -189,7 +188,8 @@ theorem qpe_window_step {dim : Nat} (L : QPELayout p1 p2 PL xw wE R0 nE) (hK : K
     have hsum : ∑ y ∈ ixSet Pcm p ×ˢ Finset.range (2 ^ w), (semiAmp Pcm nA p r y.1 * hadS w) •
         word dim (gM (qpeWord K p1 p2 PL xw wE R0 nE (regsF y.1) y.2 r)) =
         ∑ y ∈ ixSet Pcm p ×ˢ Finset.range (2 ^ w), (semiAmp Pcm nA p r y.1 * hadS w) •
-          word dim (qpeWord K p1 p2 PL xw wE R0 nE (regsF' (y.1.1, y.1.2 + 2 ^ p * y.2)) y.2 r) := by
+          word dim (qpeWord K p1 p2 PL xw wE R0 nE (regsF' (y.1.1, y.1.2 + 2 ^ p * y.2)) y.2
+          r) := by
       refine Finset.sum_congr rfl (fun y hy ↦ ?_)
       obtain ⟨hy1, hy2⟩ := Finset.mem_product.mp hy
       rw [hreg y.1 hy1 y.2 (Finset.mem_range.mp hy2) r]

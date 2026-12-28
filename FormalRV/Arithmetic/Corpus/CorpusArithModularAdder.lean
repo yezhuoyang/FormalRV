@@ -22,10 +22,11 @@ term-equal to its legacy definition. `loadConst_eq_prepareConstRead` and
 `prepareMaskedP_eq_prepareMaskedConstRead` show that two `GidneySubtractFixup` definitions
 duplicate this file's preparation walls `maPrepConst` and `maPrepMasked`.
 
-The companion `CorpusArithGidney` binds `gidney.prog` itself; this file reaches those gadgets through
-the `.prog`'s `use`. `prog_env` and `qparmspec_defs` read the `.prog` at elaboration time and Lake does
-not track it, so after editing `gidney_modadd.prog` this file must be changed (or rebuilt by hand), or
-its constants keep the old parse. The file uses no `sorry`, `axiom` or `native_decide`.
+The companion `CorpusArithGidney` binds `gidney.prog` itself; this file reaches those gadgets
+through the `.prog`'s `use`. `prog_env` and `qparmspec_defs` read the `.prog` at elaboration time
+and Lake does not track it, so after editing `gidney_modadd.prog` this file must be changed (or
+rebuilt by hand), or its constants keep the old parse. The file uses no `sorry`, `axiom` or
+`native_decide`.
 -/
 
 namespace FormalRV.QParamSpec.CorpusArithModularAdder
@@ -62,8 +63,8 @@ theorem maCtrlModAddConstReq_present :
 
 /-! ## §2 The two read-register preparations — both uniform, so both are `ascGate`
 
-`prepareConstRead` and `prepareMaskedConstRead` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) are
-both written `| 0 => I | k+1 => seq (prev) (cell k)` — the uniform ascending recursion, which is
+`prepareConstRead` and `prepareMaskedConstRead` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`)
+are both written `| 0 => I | k+1 => seq (prev) (cell k)` — the uniform ascending recursion, which is
 exactly `BasisRail` §12b′'s `ascGate`.  So each bridge is an induction whose step is `rfl`, and
 the lowering is one call to `toBaseCom_unrollAsc_gate`.
 
@@ -82,7 +83,8 @@ theorem prepareConstRead_eq_ascGate (cst : Nat) : ∀ n : Nat,
     prepareConstRead n cst = ascGate (maPrepConstCellG cst) n :=
   -- §12b‴: the induction is the rail's; only the cell fact is this family's.
   -- `by_cases` alone closes both branches — it reduces the `if` on each side to the same gate,
-  --   so the goal is already `rfl`-true and an `ite_eq_left`/`ite_eq_right` rewrite would find nothing.
+  --   so the goal is already `rfl`-true and an `ite_eq_left`/`ite_eq_right` rewrite would find
+  --   nothing.
   ascGate_of_recursion rfl (fun k => by
     cases hb : Nat.testBit cst k <;>
       simp [prepareConstRead, maPrepConstCellG, read_idx, hb])
@@ -164,9 +166,10 @@ theorem maPrepMasked_lower_G (dim bits Nc flag F : Nat) (env venv : List (String
 /-! ## §3 The environment question — `maGadgets` is not `gidGadgets`
 
 Every lowering in `CorpusArithGidney` is stated for `gidGadgets`.  This file parses `maGadgets`
-(15 own + 15 read through `use ../RippleCarryAdder/gidney.prog`), and `elabAt` recurses with the whole list,
-so a `gidAdder` lowering does not transfer for free: `List.find?` returns the first match, and the
-two lists are not the same list.  Settle it by `rfl` before building anything on top. -/
+(15 own + 15 read through `use ../RippleCarryAdder/gidney.prog`), and `elabAt` recurses with the
+whole list, so a `gidAdder` lowering does not transfer for free: `List.find?` returns the first
+match, and the two lists are not the same list.  Settle it by `rfl` before building anything on
+top. -/
 
 /-- the lookup agrees — cheap, and it is the fact any environment-congruence lemma would rest on. -/
 theorem gidAdder_lookup_agrees :
@@ -242,9 +245,10 @@ theorem maAddConstG_applyNat (m cst : Nat) (f : BasisFn) :
 
 /-! ## §5 `maSubConst` — one statement, and the legacy is a definition not a construction
 
-`subConstGate bits N = addConstGate bits (2^bits - N)` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) — literally a `def` in
-terms of the previous one, so the row is `maAddConst_lower` at a shifted argument and nothing
-more.  A single-statement body costs one `.seq`-free step: outer `21`, call 1 ⇒ body at `20`. -/
+`subConstGate bits N = addConstGate bits (2^bits - N)`
+(`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) — literally a `def` in terms of the previous
+one, so the row is `maAddConst_lower` at a shifted argument and nothing more.  A single-statement
+body costs one `.seq`-free step: outer `21`, call 1 ⇒ body at `20`. -/
 
 def maSubConstG (bits N : Nat) : Gate := maAddConstG bits (2^bits - N)
 
@@ -334,7 +338,8 @@ the three `.seq`s cost one each down the spine: `s₁` at `G-2`, `s₂` at `G-3`
 `G-4`.  With `maSubConst` needing 21 at `G-3`, `G = 24` serves every position.
 
 This is where the `show` route would have died — 24 fuel steps through four nested gadget
-bodies.  On `elab_call_idM` each row is one `rw` and three `toBaseCom_seq`s, at default heartbeats. -/
+bodies.  On `elab_call_idM` each row is one `rw` and three `toBaseCom_seq`s, at default
+heartbeats. -/
 
 def maModAddDirtyG (bits N cst flag : Nat) : Gate :=
   Gate.seq (maAddConstG (bits+1) cst)
@@ -701,7 +706,7 @@ theorem maModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
   --   twenty lines of `foldl`/`writeBits` bookkeeping before the register lemma was extracted.
   rw [basisOf_tensor_ketConst_of_agrees de F c _ false maFlagBand _ (fun w hw => by
         rw [wires_ma_flag de F c bits hb] at hw
-        have : w = 3*bits + 5 := by simpa using! hw
+        have : w = 3*bits + 5 := by simpa using hw
         subst this
         exact maRegister_false_above de F c bits x _ hb hx (by omega))]
   exact maRegister_basisOf de F c bits x hb hx
@@ -730,19 +735,20 @@ theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
   intro jx hjx
   set cx := c.withVar "x" ((jx : Nat) : ℂ) with hcx
   have hbx : SExpr.evalF maDefs F cx (SExpr.var "bits") = (bits : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
+    valN_var _ _ _ _ _ (by rw [hcx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
   have hxx : SExpr.evalF maDefs F cx (SExpr.var "x") = ((jx : Nat) : ℂ) :=
     valN_var _ _ _ _ _ (by rw [hcx]; rfl)
   have hNx : SExpr.evalF maDefs F cx (SExpr.var "N") = (N : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hNc)
+    valN_var _ _ _ _ _ (by rw [hcx]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
   have hcx' : SExpr.evalF maDefs F cx (SExpr.var "cst") = (cst : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hcc)
+    valN_var _ _ _ _ _ (by rw [hcx]; simpa [Ctx.withVar, Ctx.lookupVar] using hcc)
   -- the binder bound is `N`, so `jx < N` needs the binder's own evaluation
   have hjxN : jx < N := by
     rw [valN_toN (valN_var maDefs F c _ _ hNc)] at hjx; exact hjx
   have henc : adder_input_F (bits+1) 0 (toN (SExpr.evalF maDefs F cx (SExpr.var "x")))
       = adder_input_F (bits+1) 0 jx := by rw [valN_toN hxx]
-  -- The old theorem, in one line — a full state equality (`modAddConstGate_state_eq` in `FormalRV/Arithmetic/ModularAdder/Gidney/ForwardFaithfulness/ConditionalAddStateEq.lean`)
+  -- The old theorem, in one line — a full state equality (`modAddConstGate_state_eq` in
+  -- `FormalRV/Arithmetic/ModularAdder/Gidney/ForwardFaithfulness/ConditionalAddStateEq.lean`)
   have hstate : Gate.applyNat (maModAddConstG bits N cst) (adder_input_F (bits+1) 0 jx)
       = adder_input_F (bits+1) 0 ((jx + cst) % N) := by
     obtain ⟨m, rfl⟩ : ∃ m, bits = m + 1 := ⟨bits - 1, by omega⟩
@@ -805,7 +811,7 @@ theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
       --   `modAddConst_correct` does not state; only the state equality gives it.
       obtain ⟨q, hq, rfl⟩ := hp
       have hq1 : q.1 = 3*bits + 5 := by
-        have h := List.mem_singleton.mp (by simpa using! hq)
+        have h := List.mem_singleton.mp (by simpa using hq)
         rw [h]
       refine ⟨by simp only [hq1]; omega, ?_⟩
       simp only [hq1, hstate]
@@ -846,9 +852,9 @@ theorem maModAddConst_row_is_satisfiable (F : Nat) (c : Ctx)
 
 /-! ## §13 `maCtrlModAddConst` — eight statements, and the legacy spine matches one for one
 
-`controlledModAddConstGate` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) is right-nested through all eight, exactly as an
-eight-statement body parses, and its `target_idx bits` is this file's `3*bits + 1`.  So the whole
-gadget is one `elab_call_idM` and seven `toBaseCom_seq`s.
+`controlledModAddConstGate` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) is right-nested
+through all eight, exactly as an eight-statement body parses, and its `target_idx bits` is this
+file's `3*bits + 1`.  So the whole gadget is one `elab_call_idM` and seven `toBaseCom_seq`s.
 
 Fuel: a body of `n` statements puts `sᵢ` at `G-1-i` down the spine, with the last two sharing.
 Eight statements ⇒ `s₈` at `G-8`; `maCondAdd` needs 20, so `G = 28`. -/
@@ -926,9 +932,9 @@ theorem maCtrlModAddConstG_wt (dim bits N cst ctl flag : Nat) (hb1 : 1 ≤ bits)
 
 /-! ## §14 The controlled row's bands — its ancillas are variables, not `3*bits + 5`
 
-`maModAddConst` names its flag by an expression (`3*bits + 5`, the internal wire); `maCtrlModAddConst`
-takes `ctl` and `flag` as parameters and names them by `.var`.  Same shape, different terms, so the
-band abbreviations do not carry over. -/
+`maModAddConst` names its flag by an expression (`3*bits + 5`, the internal wire);
+`maCtrlModAddConst` takes `ctl` and `flag` as parameters and names them by `.var`.  Same shape,
+different terms, so the band abbreviations do not carry over. -/
 
 abbrev maCtlBand : Band := Band.one Space.q (SExpr.var "ctl")
 abbrev maCtlFlagBand : Band := Band.one Space.q (SExpr.var "flag")
@@ -983,7 +989,7 @@ theorem maCtrlModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx)
   --   very next line.  `rw [hwf]` keeps both names alive.
   rw [basisOf_tensor_ketConst_of_agrees de F c _ false maCtlFlagBand _ (fun w hw => by
         rw [wires_ma_ctlflag de F c flag hflag] at hw
-        have hwf : w = flag := by simpa using! hw
+        have hwf : w = flag := by simpa using hw
         rw [hwf, hreg]
         show (if flag = ctl then _ else _) = false
         rw [ite_eq_right (by omega)]
@@ -1030,17 +1036,17 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
   intro jx hjx jd hjd
   set cd := (c.withVar "x" ((jx : Nat) : ℂ)).withVar "d" ((jd : Nat) : ℂ) with hcd
   have hbx : SExpr.evalF maDefs F cd (SExpr.var "bits") = (bits : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
+    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
   have hNx : SExpr.evalF maDefs F cd (SExpr.var "N") = (N : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using! hNc)
+    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
   have hcx : SExpr.evalF maDefs F cd (SExpr.var "cst") = (cst : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using! hcc)
+    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using hcc)
   have hlx : SExpr.evalF maDefs F cd (SExpr.var "ctl") = (ctl : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using! hlc)
+    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using hlc)
   have hfx : SExpr.evalF maDefs F cd (SExpr.var "flag") = (flag : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using! hfc)
+    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using hfc)
   have hxx : SExpr.evalF maDefs F cd (SExpr.var "x") = ((jx : Nat) : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hcd]; simpa [Ctx.withVar, Ctx.lookupVar] using! rfl)
+    valN_var _ _ _ _ _ (by rw [hcd]; simp [Ctx.withVar, Ctx.lookupVar])
   have hdx : SExpr.evalF maDefs F cd (SExpr.var "d") = ((jd : Nat) : ℂ) :=
     valN_var _ _ _ _ _ (by rw [hcd]; rfl)
   have hjxN : jx < N := by
@@ -1127,9 +1133,9 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
     · -- Control — returned unchanged, which is the point of a controlled gate
       obtain ⟨q, hq, rfl⟩ := hp
       have hq1 : q.1 = ctl := by
-        have h := List.mem_singleton.mp (by simpa using! hq); rw [h]
+        have h := List.mem_singleton.mp (by simpa using hq); rw [h]
       have hq2 : q.2 = 0 := by
-        have h := List.mem_singleton.mp (by simpa using! hq); rw [h]
+        have h := List.mem_singleton.mp (by simpa using hq); rw [h]
       refine ⟨by simp only [hq1]; omega, ?_⟩
       simp only [hq1, hq2, hstate]
       show (if ctl = ctl then _ else _) = _
@@ -1137,7 +1143,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
     · -- Flag — the borrowed ancilla, returned clean
       obtain ⟨q, hq, rfl⟩ := hp
       have hq1 : q.1 = flag := by
-        have h := List.mem_singleton.mp (by simpa using! hq); rw [h]
+        have h := List.mem_singleton.mp (by simpa using hq); rw [h]
       refine ⟨by simp only [hq1]; omega, ?_⟩
       simp only [hq1, hstate]
       show (if flag = ctl then _ else _) = false
@@ -1175,11 +1181,12 @@ theorem maCtrlModAddConst_row_is_satisfiable (F : Nat) (c : Ctx)
 
 /-! ## §12 `maModMultConst` — the multiplier, and the first row written after §7b
 
-`modMultConstGate` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) is `modMultConstGateAux … multBits`, an ascending fold
-of `controlledModAddConstGate` over the multiplier register: constant `(a * 2^k) % N`, control
-`adder_n_qubits (bits+1) + k`, and a shared flag at `adder_n_qubits (bits+1) + multBits` that is
-clean before and after every iteration.  `adder_n_qubits (bits+1) = 3*bits + 5`, which is why the
-`.prog` block writes the two indices as `3*bits + 5 + k` and `3*bits + 5 + multBits`.
+`modMultConstGate` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) is
+`modMultConstGateAux … multBits`, an ascending fold of `controlledModAddConstGate` over the
+multiplier register: constant `(a * 2^k) % N`, control `adder_n_qubits (bits+1) + k`, and a shared
+flag at `adder_n_qubits (bits+1) + multBits` that is clean before and after every iteration.
+`adder_n_qubits (bits+1) = 3*bits + 5`, which is why the `.prog` block writes the two indices as
+`3*bits + 5 + k` and `3*bits + 5 + multBits`.
 
 **The correspondence is an action bridge, not a term pin — deliberately.**  `maCtrlModAddConstG`
 is not `controlledModAddConstGate` as a term (only `maCtrlModAddConstG_applyNat` relates them), so a
@@ -1278,8 +1285,8 @@ theorem maModMultConstG_is_not_trivial (bits N a : Nat) :
 
 /-! ## §13 `maMultTargetSwap` — stage 2 of the in-place multiplier, and a real term pin
 
-`mult_target_swap` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) exchanges each multiplier qubit
-`adder_n_qubits (bits+1) + k` with the adder target qubit `target_idx k = 3*k + 1`.  Its own
+`mult_target_swap` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) exchanges each multiplier
+qubit `adder_n_qubits (bits+1) + k` with the adder target qubit `target_idx k = 3*k + 1`.  Its own
 docstring records why it cannot reuse `register_swap`: the target register is interleaved with the
 adder's read/carry positions, so the pairs are non-contiguous.
 
@@ -1364,8 +1371,9 @@ theorem maMultTargetSwapG_is_not_trivial :
 
 Three stages, and this file now owns all three: multiply-accumulate by `a` (§12), swap the
 multiplier and target registers (§13), multiply-accumulate by `(N - ainv) % N` — which undoes the
-target because `a * ainv ≡ 1 (mod N)`.  `modMultInPlace` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) is right-nested in
-exactly the order three `.prog` statements parse.
+target because `a * ainv ≡ 1 (mod N)`.  `modMultInPlace`
+(`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) is right-nested in exactly the order three
+`.prog` statements parse.
 
 **The second independent use of `Elab.lean` §7b, on a different layout.**  Outer 33 ⇒ call 1 +
 outer seq 1 ⇒ s₁ at 31; inner seq 1 ⇒ s₂, s₃ at 30.  So the two `maModMultConst` calls land at 31

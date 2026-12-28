@@ -3,12 +3,12 @@ import FormalRV.Compile.Execution.ExecutionLaws
 /-!
 # Proof-producing entry point for quantum translation validation
 
-This module is a proof-producing file entry point for quantum translation validation (`check`, `certify`,
-`Certificate`). It combines the whole-file signature/resource check, independent source/target execution
-expansion, exact action coverage, record correspondence and the concrete addressed signed-support
-certificate; `check_sound` and `Certificate.correct` state its conclusion. The source and target ASTs remain
-unchanged. Preparation and symbolic synthesis are outside this quantum fragment; a failed check never
-becomes a compiler-correctness theorem.
+This module is a proof-producing file entry point for quantum translation validation (`check`,
+`certify`, `Certificate`). It combines the whole-file signature/resource check, independent
+source/target execution expansion, exact action coverage, record correspondence and the concrete
+addressed signed-support certificate; `check_sound` and `Certificate.correct` state its conclusion.
+The source and target ASTs remain unchanged. Preparation and symbolic synthesis are outside this
+quantum fragment; a failed check never becomes a compiler-correctness theorem.
 -/
 
 namespace FormalRV.Compile.CheckedExecution
@@ -56,7 +56,8 @@ def certify (source : SourceFile) (target : File) (environment : Environment)
     (loopBudget : Nat := 1000) (callFuel : Nat := 100) (syntaxBudget : Nat := 1000) :
     Except String (Certificate source target environment width place inventory
       loopBudget callFuel syntaxBudget) := do
-  if hshape : ValidationTraversal.checkFile source target environment loopBudget callFuel = true then
+  if hshape : ValidationTraversal.checkFile source target environment loopBudget callFuel =
+    true then
     match hc : target.codes with
     | [code] =>
       match hs : source.progBody with
@@ -80,15 +81,16 @@ def certify (source : SourceFile) (target : File) (environment : Environment)
 def check (source : SourceFile) (target : File) (environment : Environment)
     (width : Nat) (place : Placement) (inventory : List GroundFactor)
     (loopBudget : Nat := 1000) (callFuel : Nat := 100) (syntaxBudget : Nat := 1000) : Bool :=
-  match certify source target environment width place inventory loopBudget callFuel syntaxBudget with
+  match certify source target environment width place inventory loopBudget callFuel
+    syntaxBudget with
   | .ok _ => true
   | .error _ => false
 
 theorem check_sound (source : SourceFile) (target : File) (environment : Environment)
     (width : Nat) (place : Placement) (inventory : List GroundFactor)
     (loopBudget callFuel syntaxBudget : Nat)
-    (h : check source target environment width place inventory loopBudget callFuel syntaxBudget = true) :
-    Nonempty (Certificate source target environment width place inventory
+    (h : check source target environment width place inventory loopBudget callFuel syntaxBudget =
+    true) : Nonempty (Certificate source target environment width place inventory
       loopBudget callFuel syntaxBudget) := by
   unfold check at h
   cases hresult : certify source target environment width place inventory
@@ -111,7 +113,8 @@ theorem Certificate.correct
     (hstate : AddressedExecution.GlobalSpace certificate.code width place inventory state.quantum) :
     ∃ after outputs,
       TargetExecution.denote
-        (TargetExecution.densityLeaf (AddressedExecution.model width place) certificate.code delivery)
+        (TargetExecution.densityLeaf (AddressedExecution.model width place) certificate.code
+        delivery)
         target.gadgets syntaxBudget callFuel (targetContext environment) target.body state =
           .ok outputs ∧
       Instrument.eval
@@ -120,7 +123,8 @@ theorem Certificate.correct
           source.gadgets callFuel (sourceContext environment) certificate.body
           (observe {} initial state) = .ok (outputs.map (observe after initial)) ∧
       Valid (AddressedExecution.GlobalSpace certificate.code width place inventory) outputs :=
-  ExecutionLaws.checked_execution_correct certificate.code target.mergedDecls (addressing environment)
+  ExecutionLaws.checked_execution_correct certificate.code target.mergedDecls
+    (addressing environment)
     width place inventory initial delivery source.gadgets target.gadgets (sourceContext environment)
     (targetContext environment) certificate.body target.body callFuel callFuel syntaxBudget
     certificate.instructions certificate.expanded {} certificate.matched certificate.operators

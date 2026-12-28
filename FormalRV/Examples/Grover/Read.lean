@@ -8,28 +8,30 @@ import FormalRV.QParamPPM.Quarter.QuarterRotEncapsulation
 # Grover record-band read-off of the final state
 
 This module connects the pre-measurement `superOf` state of the Grover program to the Born read-off
-`readsProb`, `tr(recProj · ρ)`, through the record band that `Circ.mzInto` writes. It defines the lowered
-readout cell `FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC` (measure `q` into record wire `r`, then reset `q`) with its label action `mvR`, and the
-record loop `recLoop` with `mvAll`, and proves their action on outer products (`recCell_outer`,
-`cell_on_outerOf`, `recLoop_outerOf`). The headline `readsProb_recLoop_superOf` shows that from any
-superposition `superOf dim (Finset.range (2^n)) α (bandAssign 0 n)` the record band reads `s` with
-probability `α s * star (α s)`. `grover_recordBand_is_recLoop` identifies the program's own readout band,
-based at `rec + n`, with `recLoop`, and `grover_readsProb_of_premeasurement` proves the same read-off for
+`readsProb`, `tr(recProj · ρ)`, through the record band that `Circ.mzInto` writes. It defines the
+lowered readout cell `FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC` (measure `q` into
+record wire `r`, then reset `q`) with its label action `mvR`, and the record loop `recLoop` with
+`mvAll`, and proves their action on outer products (`recCell_outer`, `cell_on_outerOf`,
+`recLoop_outerOf`). The headline `readsProb_recLoop_superOf` shows that from any superposition
+`superOf dim (Finset.range (2^n)) α (bandAssign 0 n)` the record band reads `s` with probability
+`α s * star (α s)`. `grover_recordBand_is_recLoop` identifies the program's own readout band, based
+at `rec + n`, with `recLoop`, and `grover_readsProb_of_premeasurement` proves the same read-off for
 that lowering. This is the last link of `groverS`, which concludes
 `readsProb dim (rec + n) n s (c_eval C |0…0⟩) = groverProb n k`.
 
 ## Readout conventions
 
-The program's readout cell `Circ.mzInto i r`, that is `measure i r ⨾ cif r (X i)`, lowers to `FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC`,
-`meas q (X r) cskip ⨾ meas r (X q) cskip`. The second measurement guards on the record wire, so
-`recCell_outer` needs `hr`, `hqr` and `proj r dim true * · = 0` on both legs: the contract that a record wire
-starts at `|0⟩` and is written once appears as a side condition. The lowering shifts the qubit index by `off`
-but not the record index, so `recordBand_lowers_eq` names `recE.eval … + (0 + k)`; at the program's
-`off = 0` the two agree. A program's surface slot `c[j]` is record wire `qubits + j`, and Grover declares
-`q: rec + n`, so its cell is `mzInto i ((rec + n) + i)`. The generic layer (`recordBand_lowers_eq`, `recLoop`,
-`mvAll`, `readsProb`) is parametric in the record base; only the last two theorems name the program, and with
-the band at `rec + n` the separation from the data band holds for every `rec`, so no `n ≤ rec` hypothesis is
-needed.
+The program's readout cell `Circ.mzInto i r`, that is `measure i r ⨾ cif r (X i)`, lowers to
+`FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC`, `meas q (X r) cskip ⨾ meas r (X q) cskip`.
+The second measurement guards on the record wire, so `recCell_outer` needs `hr`, `hqr` and
+`proj r dim true * · = 0` on both legs: the contract that a record wire starts at `|0⟩` and is
+written once appears as a side condition. The lowering shifts the qubit index by `off` but not the
+record index, so `recordBand_lowers_eq` names `recE.eval … + (0 + k)`; at the program's `off = 0`
+the two agree. A program's surface slot `c[j]` is record wire `qubits + j`, and Grover declares
+`q: rec + n`, so its cell is `mzInto i ((rec + n) + i)`. The generic layer (`recordBand_lowers_eq`,
+`recLoop`, `mvAll`, `readsProb`) is parametric in the record base; only the last two theorems name
+the program, and with the band at `rec + n` the separation from the data band holds for every `rec`,
+so no `n ≤ rec` hypothesis is needed.
 -/
 
 namespace FormalRV.Examples.Grover.Spec.Read
@@ -56,11 +58,14 @@ theorem meas_outer {dim : Nat} (q : Nat) (c₁ c₂ : BaseCom dim)
     c_eval (Com.meas q c₁ c₂) (u * vᴴ)
       = c_eval c₁ ((proj q dim true * u) * (proj q dim true * v)ᴴ)
         + c_eval c₂ ((proj q dim false * u) * (proj q dim false * v)ᴴ) := by
-  rw [FormalRV.Framework.BaseCom.c_eval_meas, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂]
+  rw [FormalRV.Framework.BaseCom.c_eval_meas,
+    FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂,
+    FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂]
 
 theorem embedU_outer {dim : Nat} (u : BaseUCom dim) (x y : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
     c_eval (Com.embedU u) (x * yᴴ) = (uc_eval u * x) * (uc_eval u * y)ᴴ := by
-  rw [FormalRV.Framework.BaseCom.c_eval_embedU]; exact FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ _ _ _
+  rw [FormalRV.Framework.BaseCom.c_eval_embedU]
+  exact FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ _ _ _
 
 /-- The cell, on an arbitrary outer product — the bipartite generalisation of
     `FormalRV.Examples.Grover.Spec.gN_recCell_pure` (which is the `u = v` slice).
@@ -73,7 +78,8 @@ theorem embedU_outer {dim : Nat} (u : BaseUCom dim) (x y : Matrix (Fin (2 ^ dim)
         is `r := r XOR outcome` (`GateLangLower.lean`, `.measure` arm), so on a state where `r` is
         already set the two cancel, the guard reads `false`, the reset never fires and the cell does
         not release `q`.  This is a genuine precondition, not a convenience.
-        (Same contract `FormalRV/QParamSpec/Parser.lean`'s `checkFile` enforces syntactically as write-once.)
+        (Same contract `FormalRV/QParamSpec/Parser.lean`'s `checkFile` enforces syntactically as
+        write-once.)
       * `hr : r < dim` and `hqr : q ≠ r` — the record exists and is a different wire.
 
     The `CNOT q r` in the conclusion is likewise replaced by `X r`: the measurement deposits the
@@ -168,7 +174,8 @@ theorem cell_on_outerOf (dim q r : Nat) (hq : q < dim) (hr : r < dim) (hqr : q �
       · by_cases hjr : j = r
         · subst hjr; simp [mvR, hjq, hhr, hhq]
         · simp [mvR, hjq, hjr]
-  show c_eval (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim q r) (f_to_vec dim f * (f_to_vec dim g)ᴴ) = _
+  show c_eval (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim q r)
+    (f_to_vec dim f * (f_to_vec dim g)ᴴ) = _
   rw [recCell_outer q r hr hqr _ _ (hzero f hfr) (hzero g hgr),
     hXC f hfr, hXC g hgr, hP0 f hfr, hP0 g hgr]
   show _ = if f q = g q then f_to_vec dim (mvR q r f) * (f_to_vec dim (mvR q r g))ᴴ else 0
@@ -180,7 +187,8 @@ theorem cell_on_outerOf (dim q r : Nat) (hq : q < dim) (hr : r < dim) (hqr : q �
 /-- The record band, as the `BaseCom` fold the program lowers to. -/
 noncomputable def recLoop (dim rec : Nat) : Nat → BaseCom dim
   | 0 => Com.cskip
-  | (m + 1) => Com.useq (recLoop dim rec m) (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim m (rec + m))
+  | (m + 1) => Com.useq (recLoop dim rec m)
+    (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim m (rec + m))
 
 /-- The label action of the whole loop. -/
 def mvAll (rec : Nat) : Nat → (Nat → Bool) → (Nat → Bool)
@@ -235,15 +243,18 @@ theorem recLoop_outerOf (dim rec : Nat) : ∀ (m : Nat), m ≤ rec → rec + m �
       have hkr : k < rec := by omega
       have hkd : k < dim := by omega
       have hrkd : rec + k < dim := by omega
-      show c_eval (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rec + k)) (c_eval (recLoop dim rec k) (outerOf dim f g)) = _
+      show c_eval (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rec + k))
+        (c_eval (recLoop dim rec k) (outerOf dim f g)) = _
       rw [ih (by omega) (by omega) f g (fun i hi => hf i (by omega)) (fun i hi => hg i (by omega))]
       by_cases hagree : ∀ i, i < k → f i = g i
       · rw [ite_eq_left hagree]
         have hfr : mvAll rec k f (rec + k) = false := by
-          rw [mvAll_apply rec k (by omega) f (rec + k), ite_eq_right (by omega), ite_eq_right (by omega)]
+          rw [mvAll_apply rec k (by omega) f (rec + k), ite_eq_right (by omega),
+            ite_eq_right (by omega)]
           exact hf k (by omega)
         have hgr : mvAll rec k g (rec + k) = false := by
-          rw [mvAll_apply rec k (by omega) g (rec + k), ite_eq_right (by omega), ite_eq_right (by omega)]
+          rw [mvAll_apply rec k (by omega) g (rec + k), ite_eq_right (by omega),
+            ite_eq_right (by omega)]
           exact hg k (by omega)
         have hfk : mvAll rec k f k = f k := by
           rw [mvAll_apply rec k (by omega) f k, ite_eq_right (by omega), ite_eq_right (by omega)]
@@ -273,8 +284,8 @@ theorem recProj_on_f_to_vec (dim rec s : Nat) : ∀ (m : Nat), rec + m ≤ dim �
   induction m with
   | zero =>
       intro _ h
-      rw [show recProj dim rec 0 s = (1 : Square dim) from rfl, Matrix.one_mul, ite_eq_left (by omega),
-        one_smul]
+      rw [show recProj dim rec 0 s = (1 : Square dim) from rfl, Matrix.one_mul,
+        ite_eq_left (by omega), one_smul]
   | succ k ih =>
       intro hfit h
       rw [recProj_succ, Matrix.mul_assoc, f_to_vec_proj dim (rec + k) (by omega) _ h,
@@ -429,7 +440,8 @@ theorem readsProb_recLoop_superOf (dim n rec s : Nat) (hnr : n ≤ rec) (hfit : 
     rw [Finset.sum_congr rfl hinner,
       Finset.sum_eq_single_of_mem x hxmem (fun b _ hb => ite_eq_right hb), ite_eq_left rfl]
   rw [Finset.sum_congr rfl hstep,
-    Finset.sum_eq_single_of_mem s (Finset.mem_range.mpr hs) (fun b _ hb => ite_eq_right hb), ite_eq_left rfl]
+    Finset.sum_eq_single_of_mem s (Finset.mem_range.mpr hs) (fun b _ hb => ite_eq_right hb),
+    ite_eq_left rfl]
 
 /-- The same number as a real squared modulus, which is the shape `groverProb` is stated in. -/
 theorem readsProb_recLoop_superOf_normSq (dim n rec s : Nat) (hnr : n ≤ rec)
@@ -445,20 +457,23 @@ theorem readsProb_recLoop_superOf_normSq (dim n rec s : Nat) (hnr : n ≤ rec)
 
 theorem recLoop_eq_foldl (dim rec : Nat) : ∀ m : Nat,
     recLoop dim rec m
-      = (List.range m).foldl (fun acc k => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rec + k))) Com.cskip := by
+      = (List.range m).foldl (fun acc k => Com.useq acc
+      (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rec + k))) Com.cskip := by
   intro m
   induction m with
   | zero => rfl
   | succ k ih =>
       rw [List.range_succ, List.foldl_append]
-      show Com.useq (recLoop dim rec k) (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rec + k)) = _
+      show Com.useq (recLoop dim rec k)
+        (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rec + k)) = _
       rw [ih]
       rfl
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-- The elaborated record band lowers to a fold of `FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC`s — the equational companion of
+/-- The elaborated record band lowers to a fold of
+    `FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC`s — the equational companion of
     `FormalRV.Examples.Grover.Spec.recordBand_lowers`, which only says `isSome`.
 
     **The record index is not shifted by `off`.**  `Circ.toBaseCom`'s `.measure` / `.cif` arms
@@ -501,8 +516,11 @@ theorem grover_recordBand_is_recLoop (dim n k s anc rec : Nat) (g : Nat) :
     (.var "n") ((GExpr.var "rec").add (.var "n")), recLoop_eq_foldl]
   congr 1
   show (List.range (n - 0)).foldl
-      (fun acc j => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim (0 + (0 + j)) (rec + n + (0 + j)))) Com.cskip
-    = (List.range n).foldl (fun acc j => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim j (rec + n + j))) Com.cskip
+      (fun acc j => Com.useq acc
+      (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim (0 + (0 + j)) (rec + n + (0 + j))))
+      Com.cskip
+    = (List.range n).foldl (fun acc j => Com.useq acc
+      (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim j (rec + n + j))) Com.cskip
   simp only [Nat.sub_zero, Nat.zero_add]
 
 /-- **The read-off, on the program's own lowering.**  `Crec` is quantified and pinned by the

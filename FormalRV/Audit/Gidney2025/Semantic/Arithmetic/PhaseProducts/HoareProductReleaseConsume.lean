@@ -5,13 +5,12 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentFrame
 /-!
 # Product-release row with future fresh wires retained
 
-This module consumes the local coherent product-release row while retaining future fresh wires: the records
-`records` up to `endRecord`, `reset_family_above`, `command_avoids_future` and `release_on_records`.
+This module consumes the local coherent product-release row while retaining future fresh wires: the
+records `records` up to `endRecord`, `reset_family_above`, `command_avoids_future` and
+`release_on_records`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareProductReleaseConsume
 
@@ -51,7 +50,7 @@ theorem reset_family_above (v : String → Nat)
     funext w
     by_cases he : w = q
     · subst w; simp [update, hz i hi]
-    · simp [update, he, Ne.symm he]
+    · simp [update, he]
   unfold superOf
   rw [c_eval_finset_sum]
   refine Finset.sum_congr rfl (fun i hi ↦ ?_)

@@ -7,8 +7,8 @@ This part proves the last two measuring rows. `ReadsAt` combines `ZeroAt` and `O
 transport rules (`readsAt_embedU_comm` through `readsAt_pureOf`), and `gidneyMeasFirstRev_correct`
 proves the first release cell's row from `vMFirstNat` and the transported correction body
 (`gmfrFix_release`). `measANDNRelease_correct` then proves the release cell as an explicit two-term
-mixture: `marCell_channel` gives the channel, `specTriple_of_basis_mixture` is the driver whose output
-may be mixed, and `measANDNRelease_output_is_not_pure` shows the mixture is real.
+mixture: `marCell_channel` gives the channel, `specTriple_of_basis_mixture` is the driver whose
+output may be mixed, and `measANDNRelease_output_is_not_pure` shows the mixture is real.
 -/
 
 open FormalRV.QParamSpec
@@ -113,11 +113,12 @@ theorem readsAt_pureOf (dim q : Nat) (f : BasisFn) (hq : q < dim) :
 — including at its own control AND target.**
 
 This is the one operator fact the row needed and the tree did not have in this form.  The corpus's
-`CZ(0,1)` lowers (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`, the `.ctrl q (.Rz t k)` arm) to exactly
-`SQIRPort.controlled_Rz 0 1 (-(π/2^0))`, and `BaseUCom.is_fresh` is false at wires `0` and `1` — so
-`pad_u_comm_uc_eval_of_fresh` cannot carry a reading of wire `0` or `1` past the correction.
-`controlled_Rz_acts_on_basis_correct` says the gate scales every `f_to_vec`, and a scalar commutes
-with a projector, so the commutation holds at every wire whatsoever. -/
+`CZ(0,1)` lowers (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`, the
+`.ctrl q (.Rz t k)` arm) to exactly `SQIRPort.controlled_Rz 0 1 (-(π/2^0))`, and `BaseUCom.is_fresh`
+is false at wires `0` and `1` — so `pad_u_comm_uc_eval_of_fresh` cannot carry a reading of wire `0`
+or `1` past the correction. `controlled_Rz_acts_on_basis_correct` says the gate scales every
+`f_to_vec`, and a scalar commutes with a projector, so the commutation holds at every wire
+whatsoever. -/
 theorem proj_comm_crz (dim w q t : Nat) (hw : w < dim) (hq : q < dim) (ht : t < dim)
     (hqt : q ≠ t) (v : Bool) (lam : ℝ) :
     proj w dim v * uc_eval (FormalRV.SQIRPort.controlled_Rz q t lam : BaseUCom dim)
@@ -217,7 +218,8 @@ noncomputable abbrev gmfrCom (dim CB : Nat) : BaseCom dim :=
 
 /-- **`gidneyMeasFirstRev` lowers to `gmfrCom`.**  Note the asymmetry, which is
     `toBaseCom`'s: the qubit index carries `off`, the record index does not
-    (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so the slot is the bare `CB`. -/
+    (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so the slot is the bare
+    `CB`. -/
 theorem gidneyMeasFirstRev_lower (dim off CB : Nat) :
     (FormalRV.QParam.elabAt maGadgets [] 8 [("cb", CB)]
         (Circ.call "gidneyMeasFirstRev" [GExpr.var "cb"] MapExpr.idM)).toBaseCom
@@ -418,8 +420,8 @@ theorem gidneyMeasFirstRev_meets_its_spec (F : Nat) (c : Ctx) (dim CB : Nat)
   exact gidneyMeasFirstRev_correct F c dim CB hdim hCB hcb
 
 /-- **The anti-vacuity witness**, at `dim = 6`, `cb = 5` — and the lowering is supplied by
-`gidneyMeasFirstRev_lower_zero` rather than assumed, so the row is a theorem about the circuit the file really
-parses to, not about a hand-built `Com`.
+`gidneyMeasFirstRev_lower_zero` rather than assumed, so the row is a theorem about the circuit the
+file really parses to, not about a hand-built `Com`.
 
 `dim = 6` / `cb = 5` is the smallest point admitted by the `requires` (`5 ≤ dim`, `cb + 1 ≤ dim`,
 `5 ≤ cb`), and it is not degenerate: all five data wires `0..4` exist and are distinct from the
@@ -433,7 +435,8 @@ theorem gidneyMeasFirstRev_row_is_satisfiable (F : Nat) (c : Ctx) :
           (Circ.call "gidneyMeasFirstRev" [GExpr.var "cb"] MapExpr.idM)).toBaseCom
             [] 6 [("cb", 5)] 0 = some C
       ∧ specTriple maGidneyMeasFirstRevReq maDefs (F+7) c 6 C :=
-  ⟨_, gidneyMeasFirstRev_lower_zero 6 5, gidneyMeasFirstRev_correct F c 6 5 (by omega) (by omega) (by omega)⟩
+  ⟨_, gidneyMeasFirstRev_lower_zero 6 5, gidneyMeasFirstRev_correct F c 6 5 (by omega) (by omega)
+    (by omega)⟩
 
 /-! ### §15g The controls -/
 
@@ -550,13 +553,14 @@ theorem marCell_channel (dim R T A S : Nat)
 
 
 /-! **The `bandMix` reading of this cell is deliberately *not* restated in Lean.**  The mixture
-above is exactly `FormalRV.Examples.MeasAdder.Spec.bandMix dim S 1 (update f A false)` — the MeasAdder layer's own name
-for a one-slot record mixture, peeled at slot `s` — so this row's output is the `n = 1` cell of the
-`measAdder_S` ledger, not a new shape, and `FormalRV.Examples.MeasAdder.Spec.bandMix_succ_low` composes it.  Saying that
-here would drag `FormalRV.Examples.MeasAdder.Spec` (and behind it `ExH_QFT` and the Born rail) into
-this lane's import closure for one corollary that unfolds by `bandMix_zero` + `add_comm`.  The fact
-belongs on the MeasAdder side of the boundary; `marCell_channel` above is the interface it needs,
-and it is stated in the two-term form that side already consumes. -/
+above is exactly `FormalRV.Examples.MeasAdder.Spec.bandMix dim S 1 (update f A false)` — the
+MeasAdder layer's own name for a one-slot record mixture, peeled at slot `s` — so this row's output
+is the `n = 1` cell of the `measAdder_S` ledger, not a new shape, and
+`FormalRV.Examples.MeasAdder.Spec.bandMix_succ_low` composes it.  Saying that here would drag
+`FormalRV.Examples.MeasAdder.Spec` (and behind it `ExH_QFT` and the Born rail) into this lane's
+import closure for one corollary that unfolds by `bandMix_zero` + `add_comm`.  The fact belongs on
+the MeasAdder side of the boundary; `marCell_channel` above is the interface it needs, and it is
+stated in the two-term form that side already consumes. -/
 
 /-! ### §16e the two facts a mixture owes that a pure state does not -/
 
@@ -646,7 +650,7 @@ theorem measANDNRelease_correct (F : Nat) (c : Ctx) (dim R T A S : Nat)
   intro jx _hjx
   set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
   have hlanc : cc.lookupVar "anc" = (A : ℂ) := by
-    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hancC
+    rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using hancC
   have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
   have hva : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "anc") = (A : ℂ) :=
     fun f => valN_var _ _ _ _ _ hlanc
@@ -713,7 +717,7 @@ theorem measANDNRelease_meets_its_spec (F : Nat) (c : Ctx) (dim R T A S : Nat)
     specTriple maMeasANDNReleaseReq maDefs (F+2) c dim C := by
   rw [measANDNRelease_lower] at hC
   cases hC
-  simpa using! measANDNRelease_correct F c dim R T A S hancC hRA hTA hRT hAd hSd hAS
+  simpa using measANDNRelease_correct F c dim R T A S hancC hRA hTA hRT hAd hSd hAS
 
 /-- …and the parameter point really is admitted by the parsed `requires`.  Without this the
     witness above could sit outside the block's own precondition and prove nothing about it

@@ -12,8 +12,6 @@ shows that equal source words give equal packed words (`word_eq_of_source_equali
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoarePhaseTableSource
 

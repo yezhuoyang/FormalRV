@@ -11,9 +11,6 @@ open PreparationExecution ObservedPreparationExecution
 open PreparationRebindControls
 open scoped BigOperators
 
-set_option maxRecDepth 10000
-set_option maxHeartbeats 2000000
-
 theorem obsFirst_trace : PreparationTrace.TracePreserving obsFirst := by
   unfold PreparationTrace.TracePreserving PreparationTrace.gram
   have h0 : obsFirst.operator (0 : Fin 2) =
@@ -27,7 +24,7 @@ theorem obsFirst_trace : PreparationTrace.TracePreserving obsFirst := by
   rw [Fin.sum_univ_two, h0, h1]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_succ, Matrix.one_apply]
+    simp [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_succ]
 
 theorem obsSecond_trace : PreparationTrace.TracePreserving obsSecond := by
   unfold PreparationTrace.TracePreserving PreparationTrace.gram
@@ -42,9 +39,10 @@ theorem obsSecond_trace : PreparationTrace.TracePreserving obsSecond := by
   rw [Fin.sum_univ_two, h0, h1]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_succ, Matrix.one_apply]
+    simp [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_succ]
 
-theorem observations_trace (ports : Ports) : PreparationTrace.TracePreserving (observations ports) := by
+theorem observations_trace (ports : Ports) :
+    PreparationTrace.TracePreserving (observations ports) := by
   unfold observations
   split
   · exact obsFirst_trace
@@ -71,7 +69,8 @@ theorem projected_compatible : PreparationProjectedExecution.Compatible
   PreparationProjectedExecution.compatible_of_original _ logical (AddressedExecution.model 2 place)
     code RepeatPreparation.target.mergedDecls services observations compatible
 
-noncomputable def evidence : PhysicalPreparation.Evidence (logicalWidth := 1) receipt logical services observations where
+noncomputable def evidence :
+    PhysicalPreparation.Evidence (logicalWidth := 1) receipt logical services observations where
   compatible := projected_compatible
   servicesValid := services_valid
   servicesNormalized := services_normalized
@@ -93,15 +92,19 @@ theorem actual_repeated_preparation_physical_correct (initial : CReg → Nat →
         { quantum := EncodingIsometry.encodeDensity initialEncoding.matrix ρ, outcomes := outcomes } = .ok outputs ∧
       Instrument.eval (sourceLeaf logical) RepeatPreparation.source.gadgets 8
         (CheckedExecution.sourceContext {}) body { quantum := ρ, records := initial } =
-          .ok (outputs.map (observeState (observations finalCursor.ports) finalCursor.records initial)) ∧
+          .ok (outputs.map (observeState (observations finalCursor.ports) finalCursor.records
+          initial)) ∧
       ExecutionSimulation.Valid (AddressedExecution.GlobalSpace code 2 place inventory) outputs ∧
       (∀ state ∈ outputs, Matrix.trace ((observations finalCursor.ports).run state.quantum) =
         Matrix.trace state.quantum) ∧
       (∀ event : (CReg → Nat → Bool) → Bool,
         ExecutionObservation.eventWeight event
-          (outputs.map (observeState (observations finalCursor.ports) finalCursor.records initial)) =
-        ExecutionObservation.eventWeight event (outputs.map (ExecutionSimulation.observe finalCursor.records initial))) :=
-  PhysicalPreparation.Evidence.correct (logicalWidth := 1) receipt logical services observations evidence initial outcomes ρ
+          (outputs.map (observeState (observations finalCursor.ports) finalCursor.records
+          initial)) =
+        ExecutionObservation.eventWeight event
+          (outputs.map (ExecutionSimulation.observe finalCursor.records initial))) :=
+  PhysicalPreparation.Evidence.correct (logicalWidth := 1) receipt logical services observations
+    evidence initial outcomes ρ
 
 #verify_clean obsFirst_trace
 #verify_clean obsSecond_trace

@@ -8,12 +8,11 @@ import FormalRV.Audit.Textbook.Semantic.Compilation.ArtifactIsTheCompilation
 control elimination.  This module pins its `spec` blocks to the source's
 (`Descent/Passes/SpecText.lean`).
 
-`spec_transport_audit` (`Descent/Passes/SpecTextAudit.lean`) declares the parsed rows of both files, checks
-the text clause by clause and proves the five theorems every audit states about them.
+`spec_transport_audit` (`Descent/Passes/SpecTextAudit.lean`) declares the parsed rows of both files,
+checks the text clause by clause and proves the five theorems every audit states about them.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Vanilla.Compilation.SpecTransport
 
@@ -22,7 +21,11 @@ open FormalRV.Audit.Vanilla.Compilation
 
 spec_transport_audit vaSpecs from "FormalRV/Audit/Textbook/Textbook.prog"
   to "FormalRV/Audit/Textbook/Textbook.qppm"
-  artifact vaArtifact bare ["!ctl!swapAccMult", "!ctl!ctrlCompare", "!ctl!condSub", "!ctl!MAJinv", "!ctl!majChainInv", "!ctl!prepConst", "!ctl!compareConst", "!ctl!UMA", "!ctl!umaChainRev", "!ctl!MAJ", "!ctl!majChain", "!ctl!adder", "!ctl!prepMasked", "!ctl!condAdd", "!ctl!cAddModN", "!ctl!modMulConst", "!ctl!modMulInPlace", "!ctl!qubitSwap", "!ctl!revRegSwap", "!ctl!encodeAdapter", "!ctl!modMulMCP"]
+  artifact vaArtifact bare ["!ctl!swapAccMult", "!ctl!ctrlCompare", "!ctl!condSub", "!ctl!MAJinv",
+    "!ctl!majChainInv", "!ctl!prepConst", "!ctl!compareConst", "!ctl!UMA", "!ctl!umaChainRev",
+    "!ctl!MAJ", "!ctl!majChain", "!ctl!adder", "!ctl!prepMasked", "!ctl!condAdd", "!ctl!cAddModN",
+    "!ctl!modMulConst", "!ctl!modMulInPlace", "!ctl!qubitSwap", "!ctl!revRegSwap",
+    "!ctl!encodeAdapter", "!ctl!modMulMCP"]
   counts 26 47 2
 
 end FormalRV.Audit.Vanilla.Compilation.SpecTransport

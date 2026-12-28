@@ -8,9 +8,6 @@ namespace FormalRV.CompilerArtifactTests.CursorResourceSelectionControls
 
 open FormalRV.Compile InventoryResourceChartControls
 
-set_option maxRecDepth 4000
-set_option maxHeartbeats 100000
-
 def ports : PreparationExecution.Ports :=
   { addressing := { dataFamily := "LogicData" }, family := "LogicalAncilla", next := 7 }
 

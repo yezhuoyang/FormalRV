@@ -9,7 +9,6 @@ stand for a proof of the complete four-sum quantum assertion or of the gadget's 
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedStateSource
 

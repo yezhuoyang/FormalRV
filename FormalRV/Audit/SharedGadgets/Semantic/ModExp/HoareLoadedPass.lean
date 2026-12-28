@@ -12,8 +12,6 @@ This module defines the source's inline workspace and record strides of one mult
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedPass
 

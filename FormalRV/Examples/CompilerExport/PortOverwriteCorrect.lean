@@ -2,15 +2,14 @@ import FormalRV.Examples.CompilerExport.PortOverwriteFixture
 import FormalRV.Compile.Lowering.Walk.FactorCompilation
 
 /-! Actual parsed CCZ delivery, partial overwrite and a disjoint guarded delivery. The factor
-proof quantifies over the source index and both guard outcomes; no initial ancilla map is assumed. -/
+proof quantifies over the source index and both guard outcomes; no initial ancilla map is
+assumed. -/
 namespace FormalRV.CompilerExportTests.PortOverwriteCorrect
 
 open FormalRV.Compile FormalRV.QParamPPM FormalRV.QParamQEC.Syntax
 open TranslationValidation GuardedPreparationCursor
 open FormalRV.QEC.Parametric (IdxExpr)
 open PortOverwriteFixture
-set_option maxRecDepth 30000
-set_option maxHeartbeats 2000000
 
 def code : CodeBlock := target.codes[0]
 def first : Protocol := ((readPrefix (target.body.spine.drop 4)).get (by decide)).1

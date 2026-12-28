@@ -15,7 +15,6 @@ restores `u_p`, and `u_{p+2^m}`, which then holds `a_m ∧ u_p`, is released wit
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Shared.UnaryQROM
 
@@ -24,7 +23,8 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf embedU_X_pair)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair embedU_CCX_pair)
 open FormalRV.QParam.ExE (comAsc)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA)
-open FormalRV.QParamSpec.Basis (mix mix_nil mix_append mix_smul XCov XCov_useq XCov_CNOT XCov_X cEval_mix)
+open FormalRV.QParamSpec.Basis
+  (mix mix_nil mix_append mix_smul XCov XCov_useq XCov_CNOT XCov_X cEval_mix)
 open FormalRV.QParamSpec.BasisCZ (czCom)
 open FormalRV.QParamSpec.Hoare (XCov_czCom XCov_comAsc)
 open FormalRV.Audit.Shared.MeasAdder (relCZ_pair XCov_relCell)
@@ -74,7 +74,8 @@ theorem oneLab_oneLab {ν' : Nat → Bool} : oneLab uB n (oneLab uB n F ν) ν' 
   split_ifs <;> rfl
 
 /-- the register's word -/
-theorem bitWord_oneLab : FormalRV.QParamSpec.BasisRail.bitWord (fun i ↦ oneLab uB n F ν (uB + i)) n =
+theorem bitWord_oneLab :
+    FormalRV.QParamSpec.BasisRail.bitWord (fun i ↦ oneLab uB n F ν (uB + i)) n =
     FormalRV.QParamSpec.BasisRail.bitWord ν n :=
   FormalRV.QParamSpec.Hoare.bitWord_congr _ _ n (fun _ hj ↦ oneLab_in hj)
 
@@ -168,7 +169,8 @@ theorem uVal_cell (F : Nat → Bool) {j p : Nat} (hp : p < 2 ^ j) (q : Nat) :
     · subst hq2
       rw [ite_eq_left rfl]
       unfold uVal
-      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega), Nat.add_sub_cancel]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
+        Nat.add_sub_cancel]
       cases F (aB + j) <;> cases (p == uAddr aB F j) <;> rfl
     · rw [ite_eq_right hq2]
       unfold uVal
@@ -199,7 +201,8 @@ theorem initStage_pair (hsep : aB + L ≤ uB ∨ uB + 2 ^ L ≤ aB) (ha : aB + L
     (hu : uB + 2 ^ L ≤ dim) {j : Nat} (hj : j < L) (F G : Nat → Bool) :
     ∀ m, m ≤ 2 ^ j →
       c_eval (comAsc (fun p ↦ initCell (dim := dim) aB uB j p) m)
-          (outerOf dim (oneLab uB (2 ^ L) F (uVal aB F j 0)) (oneLab uB (2 ^ L) G (uVal aB G j 0))) =
+          (outerOf dim (oneLab uB (2 ^ L) F (uVal aB F j 0))
+          (oneLab uB (2 ^ L) G (uVal aB G j 0))) =
         outerOf dim (oneLab uB (2 ^ L) F (uVal aB F j m)) (oneLab uB (2 ^ L) G (uVal aB G j m))
   | 0, _ => c_eval_skip _
   | m + 1, hm => by
@@ -243,8 +246,10 @@ theorem unaryInit_pair (hsep : aB + L ≤ uB ∨ uB + 2 ^ L ≤ aB) (ha : aB + L
       · rfl
   have hstages : ∀ m, m ≤ L →
       c_eval (comAsc (fun j ↦ comAsc (fun p ↦ initCell (dim := dim) aB uB j p) (2 ^ j)) m)
-          (outerOf dim (oneLab uB (2 ^ L) F (uVal aB F 0 0)) (oneLab uB (2 ^ L) G (uVal aB G 0 0))) =
-        outerOf dim (oneLab uB (2 ^ L) F (uVal aB F m 0)) (oneLab uB (2 ^ L) G (uVal aB G m 0)) := by
+          (outerOf dim (oneLab uB (2 ^ L) F (uVal aB F 0 0))
+          (oneLab uB (2 ^ L) G (uVal aB G 0 0))) =
+        outerOf dim (oneLab uB (2 ^ L) F (uVal aB F m 0))
+          (oneLab uB (2 ^ L) G (uVal aB G m 0)) := by
     intro m
     induction m with
     | zero => intro _; exact c_eval_skip _
@@ -309,8 +314,8 @@ theorem dVal_cell (F : Nat → Bool) {m p : Nat} (hp : p < 2 ^ m) (q : Nat) :
     unfold dVal; rw [ite_eq_right (by omega), ite_eq_left hp]
   have hhi : dVal aB F m p (p + 2 ^ m) = (p == uAddr aB F m && F (aB + m)) := by
     unfold dVal
-    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
-      Nat.add_sub_cancel]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_left (by omega), Nat.add_sub_cancel]
   rw [hlo, hhi]
   unfold update
   by_cases hq2 : q = p + 2 ^ m
@@ -388,7 +393,8 @@ theorem deinitCell_pair (Ug : UGeom dim aB uB L cb) {jj p : Nat} (hjj : jj < L)
       (cxA (uB + p + 2 ^ m) (uB + p) (oneLab uB (2 ^ L) H (dVal aB H m p))) (uB + p + 2 ^ m) =
         ((cxA (uB + p + 2 ^ m) (uB + p) (oneLab uB (2 ^ L) H (dVal aB H m p))) (aB + m) &&
           (cxA (uB + p + 2 ^ m) (uB + p) (oneLab uB (2 ^ L) H (dVal aB H m p))) (uB + p)) ∧
-      (cxA (uB + p + 2 ^ m) (uB + p) (oneLab uB (2 ^ L) H (dVal aB H m p))) (dRec L cb jj p) = false ∧
+      (cxA (uB + p + 2 ^ m) (uB + p) (oneLab uB (2 ^ L) H (dVal aB H m p))) (dRec L cb jj p) =
+        false ∧
       update (cxA (uB + p + 2 ^ m) (uB + p) (oneLab uB (2 ^ L) H (dVal aB H m p)))
         (uB + p + 2 ^ m) false = oneLab uB (2 ^ L) H (dVal aB H m (p + 1)) := by
     intro H hHr
@@ -401,8 +407,8 @@ theorem deinitCell_pair (Ug : UGeom dim aB uB L cb) {jj p : Nat} (hjj : jj < L)
       oneLab_upd hpm]
     refine ⟨?_, rfl, oneLab_congr (fun q _ ↦ dVal_cell aB H hp q)⟩
     unfold dVal
-    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
-      Nat.add_sub_cancel, ite_eq_right (by omega), ite_eq_left hp]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_left (by omega), Nat.add_sub_cancel, ite_eq_right (by omega), ite_eq_left hp]
     cases H (aB + m) <;> cases (p == uAddr aB H m) <;> rfl
   obtain ⟨hF1, hF2, hF3⟩ := hlab F hFr
   obtain ⟨hG1, hG2, hG3⟩ := hlab G hGr
@@ -453,7 +459,8 @@ theorem deinitStage_pair (Ug : UGeom dim aB uB L cb) {jj : Nat} (hjj : jj < L)
         (Nat.ne_of_lt (dRec_lt L cb hjj (by omega) (Or.inr ⟨rfl, hk'⟩)))
 
 theorem deinitRecs_succ (k : Nat) :
-    deinitRecs L cb (k + 1) = deinitRecs L cb k ++ (List.range (2 ^ (L - 1 - k))).map (dRec L cb k) := by
+    deinitRecs L cb (k + 1) = deinitRecs L cb k ++ (List.range (2 ^ (L - 1 - k))).map
+    (dRec L cb k) := by
   simp only [deinitRecs, List.range_succ, List.flatMap_append, List.flatMap_singleton]
 
 theorem mem_deinitRecs {k w : Nat} (h : w ∈ deinitRecs L cb k) :
@@ -463,7 +470,8 @@ theorem mem_deinitRecs {k w : Nat} (h : w ∈ deinitRecs L cb k) :
   exact ⟨jj, p, hjj, hp, rfl⟩
 
 /-- the release's `2^L - 1` records lie in `[cb, cb + 2^L - 1)` -/
-theorem mem_deinitRecs_band {w : Nat} (h : w ∈ deinitRecs L cb L) : cb ≤ w ∧ w + 1 < cb + 2 ^ L := by
+theorem mem_deinitRecs_band {w : Nat} (h : w ∈ deinitRecs L cb L) :
+    cb ≤ w ∧ w + 1 < cb + 2 ^ L := by
   obtain ⟨jj, p, hjj, hp, rfl⟩ := mem_deinitRecs h
   rw [dRec_eq L cb (by omega)]
   have h1 : 2 ^ (L - jj) = 2 * 2 ^ (L - 1 - jj) := by rw [← pow_succ']; congr 1; omega

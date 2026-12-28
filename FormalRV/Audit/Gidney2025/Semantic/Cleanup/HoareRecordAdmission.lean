@@ -4,16 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftAdmission
 # Arithmetic record extent from the top-level record equation
 
 This module connects the arithmetic record extent to the actual top-level record equation; it is a
-derived caller admission, not a supplied layout hypothesis. `topRecordRhs` reads the right-hand side of
-the `cb` equation in `gTopReq.requires`, and `record_clause_of_top` extracts that clause.
-`width_eq_record_prefix` shows that both nested width definitions evaluate to exactly the source's record
-prefix, and `arithmetic_record_fits_of_top` shows that the actual arithmetic call starts at physical `top`
-and fits before the declared scratch-record region, using no assumption about its final state.
+derived caller admission, not a supplied layout hypothesis. `topRecordRhs` reads the right-hand side
+of the `cb` equation in `gTopReq.requires`, and `record_clause_of_top` extracts that clause.
+`width_eq_record_prefix` shows that both nested width definitions evaluate to exactly the source's
+record prefix, and `arithmetic_record_fits_of_top` shows that the actual arithmetic call starts at
+physical `top` and fits before the declared scratch-record region, using no assumption about its
+final state.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.HoareRecordAdmission
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -60,7 +59,8 @@ theorem arithmetic_record_fits_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   have hbudget : SProp'.holds gDefs (F + 2) c
       (.cmp .le (.add (.add (.add (.add (.add (.var "top") (.var "cb")) (.var "mx"))
         (.mul (.sub (.var "mx") (.lit 1)) (.sub (.var "gradBits") (.lit 1)))) (.var "my"))
-        (.mul (.sub (.var "my") (.lit 1)) (.sub (.var "gradBits") (.lit 1)))) (.var "recBase")) := by
+        (.mul (.sub (.var "my") (.lit 1)) (.sub (.var "gradBits") (.lit 1))))
+          (.var "recBase")) := by
     unfold gTopReq at htop
     simp only [SProp'.holds] at htop ⊢
     tauto

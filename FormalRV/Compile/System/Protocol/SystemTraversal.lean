@@ -6,8 +6,8 @@ import FormalRV.QParamSpecSys.Materialize.Materialize
 This module lifts a local instruction transformation (`Morphism`, applied by `program` and `gadget`)
 through the existing finite system materializer. `expanded`, `declarations` and `materialized` cover
 every syntax branch and preserve refusal, including guards and recursion. The two local obligations
-concern closure and substitution; no expanded execution certificate is an input. This is a structural
-traversal rule, not a quantum correctness theorem.
+concern closure and substitution; no expanded execution certificate is an input. This is a
+structural traversal rule, not a quantum correctness theorem.
 -/
 
 namespace FormalRV.Compile.SystemTraversal
@@ -76,7 +76,7 @@ theorem expanded (m : Morphism) (gadgets : List SysGadget) (globals : Bindings)
         cases lookup : gadgets.find? (fun g ↦ g.name == name) with
         | none => rfl
         | some child =>
-          simp only [Option.map_some, Option.bind_some, gadget]
+          simp only [Option.map_some, gadget]
           dsimp
           split
           · exact ih _ _ _ child.body

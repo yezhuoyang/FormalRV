@@ -43,7 +43,7 @@ def runOKB (D : Nat) (env : VarEnv) (ae : ArrEnv) (off : Nat) (c : Circ) : Bool 
 
 theorem runOK_of_b {D : Nat} {env : VarEnv} {ae : ArrEnv} {off : Nat} {c : Circ}
     (h : runOKB D env ae off c = true) : RunOK D env ae off c := by
-  simpa [runOKB, RunOK] using! h
+  simpa [runOKB, RunOK] using h
 
 /-- The synthesised-run check, executable. -/
 def synthOKB (D : Nat) (ae : ArrEnv) (c : Circ) (env : VarEnv) (off : Nat) : Bool :=
@@ -125,7 +125,7 @@ theorem admitIB_sound (hC : ∀ g as m env off, admCB g as m env off = true → 
       simp only [admitIB] at h
       refine ⟨fun hp ↦ ?_, fun hp ↦ ?_⟩
       · rw [hp] at h; exact admitLB_sound hC hS env off x h
-      · rw [hp] at h; exact admitLB_sound hC hS env off y (by simpa using! h)
+      · rw [hp] at h; exact admitLB_sound hC hS env off y (by simpa using h)
   | env, off, .cond s b, h => by
       simp only [admitIB, Bool.and_eq_true, decide_eq_true_eq] at h
       exact ⟨h.1.1, h.1.2, admitLB_sound hC hS env off b h.2⟩
@@ -236,7 +236,7 @@ def gadgetsOKB (gs : GadgetEnv) : Bool :=
 
 theorem gadgetsOK_of_b {gs : GadgetEnv} (h : gadgetsOKB gs = true) : GadgetsOK gs := by
   have hd : ∀ n d, gs.find n = some d → d ∈ gs ∧ d.name = n := fun n d hd ↦
-    ⟨List.mem_of_find?_eq_some hd, by simpa using! List.find?_some hd⟩
+    ⟨List.mem_of_find?_eq_some hd, by simpa using List.find?_some hd⟩
   simp only [gadgetsOKB, List.all_eq_true, Bool.and_eq_true, Bool.or_eq_true,
     List.contains_iff_mem, Bool.not_eq_true'] at h
   refine ⟨fun n d hn ↦ (h d (hd n d hn).1).1.1, globalsT gs (gs.length + 1), fun n d hn ↦ ?_⟩

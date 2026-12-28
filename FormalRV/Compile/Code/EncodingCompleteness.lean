@@ -74,21 +74,22 @@ structure Certificate (code : CodeBlock) where
 theorem Certificate.scaled_projector (c : Certificate code) :
     (2 : ℂ) ^ code.stabs.length • (c.encoder.matrix * c.encoder.matrix.conjTranspose) =
       projectorSum code.n code.stabs := by
-  haveI : Nonempty (Fin c.encoder.witness.orbitCount) := ⟨⟨0, c.encoder.valid.1⟩⟩
+  have : Nonempty (Fin c.encoder.witness.orbitCount) := ⟨⟨0, c.encoder.valid.1⟩⟩
   have hexact := of_decide_eq_true c.accepted
   have hc := congrArg GaussianInt.toComplex.mapMatrix hexact
   simp only [map_nsmul, exactOrbit_gram_correct, exactProjectorSum_correct] at hc
   have hc' : (((2 ^ code.stabs.length : Nat) : ℂ)) •
       (orbitSum c.encoder.witness.address * (orbitSum c.encoder.witness.address).conjTranspose) =
       (c.encoder.witness.orbitCount : ℂ) • projectorSum code.n code.stabs := by
-    simpa only [Nat.cast_smul_eq_nsmul] using! hc
+    simpa only [Nat.cast_smul_eq_nsmul] using hc
   simp only [Nat.cast_pow, Nat.cast_ofNat] at hc'
   let a := normalization (Fin c.encoder.witness.orbitCount)
   calc
     _ = (a * star a) • ((2 : ℂ) ^ code.stabs.length •
-        (orbitSum c.encoder.witness.address * (orbitSum c.encoder.witness.address).conjTranspose)) := by
-      simp only [ExactCodeEncoder.Certificate.matrix, EncodingIsometry.encoder, Matrix.conjTranspose_smul,
-        Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+        (orbitSum c.encoder.witness.address *
+        (orbitSum c.encoder.witness.address).conjTranspose)) := by
+      simp only [ExactCodeEncoder.Certificate.matrix, EncodingIsometry.encoder,
+        Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
       congr 1
       dsimp [a]
       ring

@@ -47,7 +47,8 @@ A register-backing type must declare its group.  The two refusals below fail for
 no block — so on their own they would be a vacuous control; the accept is what shows the rule can
 be satisfied, and that satisfying it is exactly a matter of writing the group down. -/
 /-! a type nothing constructs and nothing declares -/
-#guard (resolveRegs [⟨"NotACode", 9, 1, "3", none, none⟩] [⟨"NotACode", .lit 1, "P"⟩]).toOption.isNone
+#guard (resolveRegs [⟨"NotACode", 9, 1, "3", none, none⟩]
+  [⟨"NotACode", .lit 1, "P"⟩]).toOption.isNone
 /-! And a constructible type is refused too when the file stays silent.  `Surface [[9,1,3]]`
 is in the registry, and the artifact must still say what its group is. -/
 #guard (resolveRegs ((parseCodeType "Surface [[9,1,3]]").toOption.toList)
@@ -66,8 +67,8 @@ private def repDecl : StabDecl :=
 These are the unit-level pins, and they exist mainly to hold the scope: which names the
 relaxation reaches, and which it must not. -/
 /-! The accept.  `LPTiny` is `Algebraic.lpTiny [[15,3,·]]`, whose basis is the one entry with a
-kernel-checked certificate (`LogicalBasis.valid` in `FormalRV/QEC/Codes/LiftedProduct/LPTinyBasisImport.lean`).
-No `stab` block, and yet a register. -/
+kernel-checked certificate (`LogicalBasis.valid` in
+`FormalRV/QEC/Codes/LiftedProduct/LPTinyBasisImport.lean`). No `stab` block, and yet a register. -/
 #guard (resolveRegs ((parseCodeType "LPTiny [[15,3,?]]").toOption.toList)
           [⟨"LPTiny", .lit 1, "P"⟩]).toOption.isSome
 /-! …and the basis that arrives is the imported one, NOT an empty placeholder.  A relaxation
@@ -97,7 +98,8 @@ enough to run at build time. -/
 /-! A register declaration is `Type[count] Name`, and the count is symbolic. -/
 #guard ((parseRegDecl "Surface[9] Q").toOption.map RegDecl.name) == some "Q"
 #guard ((parseRegDecl "Surface[9] Q").toOption.map RegDecl.tyName) == some "Surface"
-#guard ((parseRegDecl "Surface[2*n] P").toOption.map (fun r => r.count.eval (fun v => if v == "n" then 5 else 0) []))
+#guard ((parseRegDecl "Surface[2*n] P").toOption.map
+  (fun r => r.count.eval (fun v => if v == "n" then 5 else 0) []))
         == some 10
 -- A declaration with no name is refused: `Surface[9]` would be a block nothing can address.
 #guard (parseRegDecl "Surface[9]").toOption.isNone
@@ -106,8 +108,8 @@ enough to run at build time. -/
 /-! A signature splits into index formals and register declarations, in order, with no keyword. -/
 #guard ((parseParams "a, b, abase, cbase, Surface[2*n] P").toOption.map (fun p => p.1))
         == some ["a", "b", "abase", "cbase"]
-#guard ((parseParams "a, b, abase, cbase, Surface[2*n] P").toOption.map (fun p => p.2.map RegDecl.name))
-        == some ["P"]
+#guard ((parseParams "a, b, abase, cbase, Surface[2*n] P").toOption.map
+  (fun p => p.2.map RegDecl.name)) == some ["P"]
 /-! Two registers, and an index formal after one — order is preserved within each kind and the
 two kinds do not have to be segregated. -/
 #guard ((parseParams "Surface[n] A, i, LP39[1] B").toOption.map (fun p => p.1)) == some ["i"]
@@ -372,8 +374,8 @@ private def intra (t0 t1 : String) : String :=
 
 /-! Accept: `X̄₀` on `{0,1}` beside `Z̄₁` on `{2,3}`. -/
 #guard (parseQecSource (intra "X[P[0][0]]" "Z[P[0][1]]")).toOption.isSome
-/-! Refuse: `Z̄₀` on `{1,3}` beside `Z̄₁` on `{2,3}` — one qubit in common, and nothing else changed.
-Measured before §9a: this file was accepted and reported a width-2 seam. -/
+/-! Refuse: `Z̄₀` on `{1,3}` beside `Z̄₁` on `{2,3}` — one qubit in common, and nothing else
+changed. Measured before §9a: this file was accepted and reported a width-2 seam. -/
 #guard (parseQecSource (intra "Z[P[0][0]]" "Z[P[0][1]]")).toOption.isNone
 /-! Refuse, on C12 and not on C11: a single target whose factors cancel to the identity.  `t = 1`
 here, so `k = 2 − 1 = 1` and `obMergedK` is satisfied — this pin can only be dying on independence.

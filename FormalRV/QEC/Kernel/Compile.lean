@@ -17,12 +17,13 @@ the kernel given a `SurgeryReady` layout (`surgeryBlock_runs`, `both_surgery_pat
 `compiled_tally_corrects_the_source` exhibits a triangular loop where the compiled program counts
 the three merges that occur and the source layer's `trips × body` rule counts none.
 
-The compiler cannot know where patches sit, so it emits a `request` naming the layout's corridor; the OS
-chooses what that syscall returns and the kernel checks it, and `SurgeryReady` is the adequacy condition the
-OS must meet, discharged by the caller. For a selective measurement the corridor covers the union of both
-branches' patches, since the outcome is unknown when the request is issued; this over-approximates space
-and never under-approximates it. Loops keep their variable and symbolic bounds and are never unrolled, so
-the compiled program's size is a constant multiple of the source's.
+The compiler cannot know where patches sit, so it emits a `request` naming the layout's corridor;
+the OS chooses what that syscall returns and the kernel checks it, and `SurgeryReady` is the
+adequacy condition the OS must meet, discharged by the caller. For a selective measurement the
+corridor covers the union of both branches' patches, since the outcome is unknown when the request
+is issued; this over-approximates space and never under-approximates it. Loops keep their variable
+and symbolic bounds and are never unrolled, so the compiled program's size is a constant multiple of
+the source's.
 -/
 
 namespace FormalRV.QEC.Kernel.Compile
@@ -169,7 +170,8 @@ a Toffoli at three seams because it assumes a whole `|CCZ⟩`; synthesising it f
 eight.  Recorded as a theorem so the divergence cannot be mistaken for an arithmetic slip. -/
 theorem eightT_model_differs_from_cczState_model :
     kMerges (.magicCCZ (.lit 0) (.lit 1) (.lit 2) (.lit 3) (.lit 4) (.lit 5)) = 8
-      ∧ Parametric.stmtMerges (.magicCCZ (.lit 0) (.lit 1) (.lit 2) (.lit 3) (.lit 4) (.lit 5)) = 3 :=
+      ∧ Parametric.stmtMerges (.magicCCZ (.lit 0) (.lit 1) (.lit 2) (.lit 3) (.lit 4) (.lit 5)) =
+      3 :=
   ⟨rfl, rfl⟩
 
 /-- **Magic states drawn per statement** — eight for a Toffoli, one for a `T`, none for a

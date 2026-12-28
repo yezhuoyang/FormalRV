@@ -5,14 +5,14 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Semantic tier of the `Circ` contract instance
 
-This module gives `FormalRV.Shor.Program.GateLang.Circ` its interpretations for the contract vocabulary:
-`interp` over `Circ.applyNat` and `denoteInterp` over `Circ.denote`, with their sequential laws
-`sequential` and `denoteSequential`. It proves the loop rules for invariants (`denote_forRange_invariant`
-and its bounded and indexed forms), the frame theorems (`denote_frame`, `denote_frame_loadUnload`,
-`denote_frame_qubit_of_writeWires`), two-pass accumulation (`denote_two_pass_accumulates`) and frame
-preservation (`denote_preserves_family`). It ends where the `Circ` and `Gate` instances meet:
-`functionalCorrect_transport` and `returnsZero_transport` carry a certificate between a program and the
-`Gate` circuit that acts the same.
+This module gives `FormalRV.Shor.Program.GateLang.Circ` its interpretations for the contract
+vocabulary: `interp` over `Circ.applyNat` and `denoteInterp` over `Circ.denote`, with their
+sequential laws `sequential` and `denoteSequential`. It proves the loop rules for invariants
+(`denote_forRange_invariant` and its bounded and indexed forms), the frame theorems (`denote_frame`,
+`denote_frame_loadUnload`, `denote_frame_qubit_of_writeWires`), two-pass accumulation
+(`denote_two_pass_accumulates`) and frame preservation (`denote_preserves_family`). It ends where
+the `Circ` and `Gate` instances meet: `functionalCorrect_transport` and `returnsZero_transport`
+carry a certificate between a program and the `Gate` circuit that acts the same.
 
 ## `Circ` beside `Gate`
 
@@ -158,8 +158,9 @@ theorem denote_forRange_invariant (env : VarEnv) (aenv : ArrEnv) (v : String) (l
     (fun acc k => Circ.denote ((v, lo.eval env aenv + k) :: env) aenv b acc) s)
   exact foldl_invariant inv _ hstep _ s hs
 
-/-- The same for `forRangeH` — its `denote` arm is the same left fold (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`),
-so the two constructors differ only in the `Gate`/`EGate` association they emit, never in action. -/
+/-- The same for `forRangeH` — its `denote` arm is the same left fold
+(`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`), so the two constructors differ only in the
+`Gate`/`EGate` association they emit, never in action. -/
 theorem denote_forRangeH_invariant (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi : GExpr)
     (b : Circ) (inv : DState → Prop)
     (hstep : ∀ s k, inv s → inv (Circ.denote ((v, lo.eval env aenv + k) :: env) aenv b s)) :
@@ -229,10 +230,11 @@ theorem foldl_invariant_mem {S : Type} (inv : S → Prop) (f : S → Nat → S) 
 /-! ### The bounded loop rules — `hstep` only where the loop goes
 
 `denote_forRange_invariant` above demands the step at every `k : Nat`. A loop visits only
-`k < hi − lo`, so that hypothesis is strictly stronger than the conclusion needs — and the difference
-is not academic. A per-iteration step whose proof rests on a layout bound (window `k`'s workspace
-below some fixed wire) holds for small `k` and fails for large `k`; with the ∀-`k` rule such a step
-cannot be fed to the loop at all, even though the loop never reaches the failing indices.
+`k < hi − lo`, so that hypothesis is strictly stronger than the conclusion needs — and the
+difference is not academic. A per-iteration step whose proof rests on a layout bound (window `k`'s
+workspace below some fixed wire) holds for small `k` and fails for large `k`; with the ∀-`k` rule
+such a step cannot be fed to the loop at all, even though the loop never reaches the failing
+indices.
 
 The engine for this already existed — `foldl_invariant_mem` below, added for the frame column. These
 two theorems are only its `forRange` spelling, which is why they are five lines rather than an
@@ -261,8 +263,8 @@ theorem denote_forRangeH_invariant_lt (env : VarEnv) (aenv : ArrEnv) (v : String
   denote_forRange_invariant_lt env aenv v lo hi b inv hstep
 
 /-- **The bounded rule is strictly weaker in its hypothesis, and that is the whole point.**  The
-unbounded rule is recovered by ignoring the bound, so nothing is lost by preferring the bounded one —
-but a step available only below a bound cannot be fed to the unbounded rule at all. -/
+unbounded rule is recovered by ignoring the bound, so nothing is lost by preferring the bounded one
+— but a step available only below a bound cannot be fed to the unbounded rule at all. -/
 theorem denote_forRange_invariant_of_forall (env : VarEnv) (aenv : ArrEnv) (v : String)
     (lo hi : GExpr) (b : Circ) (inv : DState → Prop)
     (hstep : ∀ s k, inv s → inv (Circ.denote ((v, lo.eval env aenv + k) :: env) aenv b s)) :
@@ -424,7 +426,7 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
       refine foldl_invariant_mem (fun t => t.1 p = s.1 p ∧ t.2 p = s.2 p) _ _ ?_ s ⟨rfl, rfl⟩
       intro t k hk ht
       have hkr : k < hi.eval env aenv - lo.eval env aenv := by
-        simpa using! List.mem_range.mp hk
+        simpa using List.mem_range.mp hk
       have hpb : p ∉ b.wires ((v, lo.eval env aenv + k) :: env) aenv := fun h =>
         hp ((Circ.mem_wires_forRange_iff env aenv v lo hi b p).mpr ⟨k, hkr, h⟩)
       obtain ⟨h1, h2⟩ := ih he ((v, lo.eval env aenv + k) :: env) aenv t p hpb
@@ -434,7 +436,7 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
       refine foldl_invariant_mem (fun t => t.1 p = s.1 p ∧ t.2 p = s.2 p) _ _ ?_ s ⟨rfl, rfl⟩
       intro t k hk ht
       have hkr : k < hi.eval env aenv - lo.eval env aenv := by
-        simpa using! List.mem_range.mp hk
+        simpa using List.mem_range.mp hk
       have hpb : p ∉ b.wires ((v, lo.eval env aenv + k) :: env) aenv := fun h =>
         hp ((Circ.mem_wires_forRangeH_iff env aenv v lo hi b p).mpr ⟨k, hkr, h⟩)
       obtain ⟨h1, h2⟩ := ih he ((v, lo.eval env aenv + k) :: env) aenv t p hpb
@@ -445,7 +447,7 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
       intro t k hk ht
       have hkr : k < hi.eval env aenv := by
         have := List.mem_reverse.mp hk
-        simpa using! List.mem_range.mp this
+        simpa using List.mem_range.mp this
       have hpb : p ∉ b.wires ((v, k) :: env) aenv := fun h =>
         hp ((Circ.mem_wires_forRangeDown_iff env aenv v hi b p).mpr ⟨k, hkr, h⟩)
       obtain ⟨h1, h2⟩ := ih he ((v, k) :: env) aenv t p hpb
@@ -454,7 +456,7 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
       intro he env aenv s p hp
       refine foldl_invariant_mem (fun t => t.1 p = s.1 p ∧ t.2 p = s.2 p) _ _ ?_ s ⟨rfl, rfl⟩
       intro t k hk ht
-      have hkr : k < n.eval env aenv := by simpa using! List.mem_range.mp hk
+      have hkr : k < n.eval env aenv := by simpa using List.mem_range.mp hk
       by_cases hq : q.eval ((v, k) :: env) aenv = true
       · have hpb : p ∉ b.wires ((v, k) :: env) aenv := fun h =>
           hp ((mem_wires_cifPar env aenv v n c q b p).mpr (Or.inr ⟨k, hkr, hq, Or.inr h⟩))
@@ -521,18 +523,19 @@ over-approximation of the qubit writes:
 * `.H`, `.Rz`, `.prim`, `.call`, `.inv` are `[]` on both sides — `denote` sends all five to the
   identity.
 
-No `embedFree` guard is needed: the qubit component and `writeWires` shift together under `.embed`. -/
+No `embedFree` guard is needed: the qubit component and `writeWires` shift together under
+`.embed`. -/
 
 /-! ### A frame through a load/act/unload palindrome
 
-GE2021's shipped per-window body is `c₁ ⨾ c₂ ⨾ inner ⨾ c₂ ⨾ c₁` — two `copyWindowTo` calls that load an
-address zone, the lookup-add, then the same two calls unloading it
-(`GE2021/Fold/TwoPass.gLaRwAtLoaded_is_loadUnload`).  Every frame theorem about the middle factor was
-therefore about only part of the shipped term.
+GE2021's shipped per-window body is `c₁ ⨾ c₂ ⨾ inner ⨾ c₂ ⨾ c₁` — two `copyWindowTo` calls that load
+an address zone, the lookup-add, then the same two calls unloading it
+(`GE2021/Fold/TwoPass.gLaRwAtLoaded_is_loadUnload`).  Every frame theorem about the middle factor
+was therefore about only part of the shipped term.
 
 This lemma lifts them.  A wire framed by each of the three factors individually is framed by the
-whole five-factor body — so a frame proved for `inner` plus two cheap wrapper frames gives a frame for
-the shipped body, with no new footprint reasoning.
+whole five-factor body — so a frame proved for `inner` plus two cheap wrapper frames gives a frame
+for the shipped body, with no new footprint reasoning.
 
 The hypotheses are ∀-state on purpose: the wrapper runs at four different intermediate states, and a
 frame keyed to one entry state could not be applied at all four. -/
@@ -557,8 +560,8 @@ theorem denote_frame_loadUnload (env : VarEnv) (aenv : ArrEnv) (c₁ c₂ inner 
   rw [h₁, h₂, hi, h₂, h₁]
 
 /-- **And the wrapper is invisible to a framed wire even when `inner` moves it.**  The conclusion is
-`inner`'s action at the state the loads produce — so a value theorem about `inner` transports through the
-wrapper too, once the caller knows what the loads did. -/
+`inner`'s action at the state the loads produce — so a value theorem about `inner` transports
+through the wrapper too, once the caller knows what the loads did. -/
 theorem denote_loadUnload_reduces_to_inner (env : VarEnv) (aenv : ArrEnv) (c₁ c₂ inner : Circ)
     (p : Nat)
     (h₁ : ∀ x : DState, (Circ.denote env aenv c₁ x).1 p = x.1 p)
@@ -595,9 +598,9 @@ its own register and frames the other's); the composition below is free. -/
 
 /-- **Two passes that trade registers each accumulate into their own.**
 
-`decX`/`decY` are the two registers' decodes; `a`/`b` the two increments.  Four per-pass obligations:
-each pass accumulates into its target and frames the other register, and the invariant survives the
-first pass.
+`decX`/`decY` are the two registers' decodes; `a`/`b` the two increments.  Four per-pass
+obligations: each pass accumulates into its target and frames the other register, and the invariant
+survives the first pass.
 
 No hypothesis says either register starts at `0`, and none can: at pass 1 the target holds the
 running product.  `decX s + a` rather than `a` is the load-bearing shape. -/
@@ -622,9 +625,9 @@ it.  If both passes were required to start from a zero target, the second pass w
 `decX s = 0` at a state produced by the first pass, which has just set `decX s = 0 + a`.  At `a ≠ 0`
 the two demands are contradictory.
 
-This is the `mulAddFold_accumulates` lesson in a second place: a ∀-state accumulation hypothesis that
-mentions an absolute value rather than an increment is satisfiable only where the value happens to
-hold, and a fold visits states where it does not. -/
+This is the `mulAddFold_accumulates` lesson in a second place: a ∀-state accumulation hypothesis
+that mentions an absolute value rather than an increment is satisfiable only where the value happens
+to hold, and a fold visits states where it does not. -/
 theorem two_pass_zero_accumulator_is_contradictory (a : Nat) (ha : a ≠ 0) :
     ¬ ∃ d : Nat, d = 0 ∧ d = 0 + a := by
   rintro ⟨d, h0, ha'⟩
@@ -644,8 +647,8 @@ The abstraction boundary this fixes:
 
 * **per-gadget, and irreducible:** the frame — which wires the gadget drives, on which observable
   (`Circ.wires` vs `Circ.writeWires`), and why.  That is where all the work is.
-* **generic, and free:** the transfer below.  It knows nothing about the gadget, the field, the index
-  family, or the values.
+* **generic, and free:** the transfer below.  It knows nothing about the gadget, the field, the
+  index family, or the values.
 
 It does not apply to a field the gadget genuinely acts on.  `word_clean` is destroyed and
 re-established inside a window; `high_clean` is restored by an adder that drives its addend.  Those
@@ -736,7 +739,7 @@ theorem denote_frame_qubit_of_writeWires : ∀ (c : Circ) (env : VarEnv) (aenv :
       intro env aenv s p hp
       refine foldl_invariant_mem (fun t : DState => t.1 p = s.1 p) _ _ ?_ s rfl
       intro t k hk ht
-      have hkr : k < hi.eval env aenv - lo.eval env aenv := by simpa using! List.mem_range.mp hk
+      have hkr : k < hi.eval env aenv - lo.eval env aenv := by simpa using List.mem_range.mp hk
       have hpb : p ∉ b.writeWires ((v, lo.eval env aenv + k) :: env) aenv := fun h =>
         hp ((mem_writeWires_forRange env aenv v lo hi b p).mpr ⟨k, hkr, h⟩)
       rw [ih ((v, lo.eval env aenv + k) :: env) aenv t p hpb]; exact ht
@@ -744,7 +747,7 @@ theorem denote_frame_qubit_of_writeWires : ∀ (c : Circ) (env : VarEnv) (aenv :
       intro env aenv s p hp
       refine foldl_invariant_mem (fun t : DState => t.1 p = s.1 p) _ _ ?_ s rfl
       intro t k hk ht
-      have hkr : k < hi.eval env aenv - lo.eval env aenv := by simpa using! List.mem_range.mp hk
+      have hkr : k < hi.eval env aenv - lo.eval env aenv := by simpa using List.mem_range.mp hk
       have hpb : p ∉ b.writeWires ((v, lo.eval env aenv + k) :: env) aenv := fun h =>
         hp ((mem_writeWires_forRangeH env aenv v lo hi b p).mpr ⟨k, hkr, h⟩)
       rw [ih ((v, lo.eval env aenv + k) :: env) aenv t p hpb]; exact ht
@@ -754,7 +757,7 @@ theorem denote_frame_qubit_of_writeWires : ∀ (c : Circ) (env : VarEnv) (aenv :
       intro t k hk ht
       have hkr : k < hi.eval env aenv := by
         have := List.mem_reverse.mp hk
-        simpa using! List.mem_range.mp this
+        simpa using List.mem_range.mp this
       have hpb : p ∉ b.writeWires ((v, k) :: env) aenv := fun h =>
         hp ((mem_writeWires_forRangeDown env aenv v hi b p).mpr ⟨k, hkr, h⟩)
       rw [ih ((v, k) :: env) aenv t p hpb]; exact ht
@@ -762,7 +765,7 @@ theorem denote_frame_qubit_of_writeWires : ∀ (c : Circ) (env : VarEnv) (aenv :
       intro env aenv s p hp
       refine foldl_invariant_mem (fun t : DState => t.1 p = s.1 p) _ _ ?_ s rfl
       intro t k hk ht
-      have hkr : k < n.eval env aenv := by simpa using! List.mem_range.mp hk
+      have hkr : k < n.eval env aenv := by simpa using List.mem_range.mp hk
       by_cases hq : q.eval ((v, k) :: env) aenv = true
       · have hpb : p ∉ b.writeWires ((v, k) :: env) aenv := fun h =>
           hp ((mem_writeWires_cifPar env aenv v n c q b p).mpr ⟨k, hkr, hq, h⟩)

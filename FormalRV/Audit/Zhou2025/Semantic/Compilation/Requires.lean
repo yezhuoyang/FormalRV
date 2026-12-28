@@ -15,8 +15,6 @@ period guard, the factorisation, and the two table clauses, with GE2021's clause
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 12000
 
 namespace FormalRV.Audit.Zhou2025.Compilation
 
@@ -79,8 +77,8 @@ theorem zh_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
   have W := eq_of_holds _ _ _ _ _ _ _ (x _ "W") (x _ "bits") h7
   have ehM := eq_of_holds _ _ _ _ _ _ _ (x _ "ehM") (evalF_lit_any _ _ _ _) h9
   have ehL := eq_of_holds _ _ _ _ _ _ _ (x _ "ehL") (evalF_lit_any _ _ _ _) h10
-  have nA := eq_of_holds _ _ _ _ _ _ _ (x _ "nA") (evalF_add_nat _ _ _ _ _ _ _ (x _ "ehL") (x _ "ehM"))
-    h11
+  have nA := eq_of_holds _ _ _ _ _ _ _ (x _ "nA")
+    (evalF_add_nat _ _ _ _ _ _ _ (x _ "ehL") (x _ "ehM")) h11
   have nM := eq_of_holds _ _ _ _ _ _ _ (x _ "numMults")
     (ceilDiv_value geDefs new_ceilDiv_lookup (F + 5) c _ _ (v "nA" + v "ehL") (v "wExp")
       (evalF_add_nat _ _ _ _ _ _ _ (x _ "nA") (x _ "ehL")) (x _ "wExp") (by omega)) h12
@@ -90,11 +88,13 @@ theorem zh_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     measLookupAdd_value (F + 2) c _ _ _ _
       (fun f ↦ evalF_add_nat _ _ _ _ _ _ _ (x f "wExp") (x f "wMul")) (fun f ↦ x f "W")
   have wr := eq_of_holds _ _ _ _ _ _ _ (x _ "windowRecords")
-    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (x _ "numWinMul")) hmla) h16
+    (evalF_mul_nat _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (x _ "numWinMul")) hmla) h16
   have rb := eq_of_holds _ _ _ _ _ _ _ (x _ "readBase")
     (evalF_mul_nat _ _ _ _ _ _ _ (x _ "numMults") (x _ "windowRecords")) h17
   have recS := eq_of_holds _ _ _ _ _ _ _ (x _ "recSlots")
-    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "readBase") (x _ "nA")) (x _ "ehL")) h18
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "readBase") (x _ "nA"))
+    (x _ "ehL")) h18
   have hrw := slotWidth_value geDefs "regWidth" new_regWidth_lookup new_pieceCount_lookup
     new_ceilDiv_lookup (F + 3) c _ _ _ (v "bits") (v "gSep") (v "pieceLen") (x _ "bits")
     (x _ "gSep") (x _ "pieceLen") hG
@@ -105,7 +105,8 @@ theorem zh_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
       ((2 * (v "wExp" + v "wMul") + 2 ^ ((v "wExp" + v "wMul") / 2) +
         2 ^ ((v "wExp" + v "wMul") - (v "wExp" + v "wMul") / 2) : Nat) : ℂ) :=
     HoareSourceLayoutValue.zone_stride_value (F + 3) _ _ c _ _ (x _ "wExp") (x _ "wMul")
-  have pw := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "pBase") hrw) (x _ "wBase") l1
+  have pw := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "pBase") hrw)
+    (x _ "wBase") l1
   have wo := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "wBase") hrw)
     (x _ "outBase") l2
   have oz := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "outBase") how)
@@ -120,7 +121,8 @@ theorem zh_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     (evalF_add_nat _ _ _ _ _ _ _ (x _ "addBase") (x _ "bits")) (x _ "cm")) (evalF_lit_any _ _ _ _))
     (x _ "ctrl") l7
   have fitR := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-    (evalF_add_nat _ _ _ _ _ _ _ (x _ "ctrl") (evalF_lit_any _ _ _ _)) (x _ "recSlots")) (x _ "dim") l8
+    (evalF_add_nat _ _ _ _ _ _ _ (x _ "ctrl") (evalF_lit_any _ _ _ _)) (x _ "recSlots"))
+    (x _ "dim") l8
   exact ⟨bits, wE, wM, gS, cm, piece, W, ehM, ehL, nA, nM, wr, rb, recS, pw, wo, oz, zx, xc, oa, ac,
     fitR⟩
 
@@ -188,15 +190,16 @@ theorem zh_src_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T tb : 
   have wE : 0 < v "wExp" := by rw [R.wExp]; norm_num
   have wM : 0 < v "wMul" := by rw [R.wMul]; norm_num
   have ts := eq_of_holds _ _ _ _ _ _ _ (x _ "tSize")
-    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _ (x _ "wExp") (x _ "wMul")))
-    h8
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (x _ "wExp") (x _ "wMul"))) h8
   have numWin := eq_of_holds _ _ _ _ _ _ _ (x _ "numWin") (x _ "numMults") h13
   have nWc := eq_of_holds _ _ _ _ _ _ _ (x _ "numWinMul")
     (ceilDiv_value geDefs new_ceilDiv_lookup (F + 5) c _ _ _ (v "wMul")
       (GERunway.vwWidth_value (F + 1) c _ _ _ (v "bits") (v "gSep") (v "pieceLen") hb hG
         (x _ "bits") (x _ "gSep") (x _ "pieceLen")) (x _ "wMul") wM) h14
   have odd := eq_of_holds _ _ _ _ _ _ _
-    (valN_mod _ _ _ _ _ _ _ (x _ "N") (evalF_lit_any _ _ _ 2) (by decide)) (evalF_lit_any _ _ _ _) r1
+    (valN_mod _ _ _ _ _ _ _ (x _ "N") (evalF_lit_any _ _ _ 2) (by decide))
+    (evalF_lit_any _ _ _ _) r1
   have Nbits := lt_of_holds _ _ _ _ _ _ _ (x _ "N")
     (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (x _ "bits")) r2
   have hpow2 := valN_pow geDefs (F + 6) c _ _ 2 _ (evalF_lit_any _ _ _ _)
@@ -246,12 +249,14 @@ theorem zh_src_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T tb : 
   have hN0 : 0 < v "N" := by omega
   have hJ := ceilDiv_value geDefs new_ceilDiv_lookup (F + 5) c _ _
     (2 ^ ((zhP v - 1) * v "gSep" + v "cm" + 1)) (v "N")
-    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-      (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ hpc4 (evalF_lit_any _ _ _ _) hp1) (x _ "gSep"))
-      (x _ "cm")) (evalF_lit_any _ _ _ _))) (x _ "N") hN0
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ hpc4 (evalF_lit_any _ _ _ _) hp1)
+      (x _ "gSep")) (x _ "cm")) (evalF_lit_any _ _ _ _))) (x _ "N") hN0
   have budget := le_of_holds _ _ _ _ _ _ _
     (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 4 _ (evalF_lit_any _ _ _ _)
-      (evalF_add_nat _ _ _ _ _ _ _ (x _ "ehB") (evalF_lit_any _ _ _ _))) (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (x _ "ehB") (evalF_lit_any _ _ _ _)))
+      (evalF_mul_nat _ _ _ _ _ _ _
       (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x _ "numMults"))
       (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ hpc
         (x _ "numWinMul")) hJ) (evalF_lit_any _ _ _ _))))
@@ -287,9 +292,10 @@ theorem zh_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
   have hp1 : 1 ≤ zhP v := Nat.div_pos (by omega) hG
   have hJ := ceilDiv_value geDefs new_ceilDiv_lookup (F + 5) c _ _
     (2 ^ ((zhP v - 1) * v "gSep" + v "cm" + 1)) (v "N")
-    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-      (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ hpc4 (evalF_lit_any _ _ _ _) hp1) (x _ "gSep"))
-      (x _ "cm")) (evalF_lit_any _ _ _ _))) (x _ "N") (by omega)
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ hpc4 (evalF_lit_any _ _ _ _) hp1)
+      (x _ "gSep")) (x _ "cm")) (evalF_lit_any _ _ _ _))) (x _ "N") (by omega)
   have hpow2 := valN_pow geDefs (F + 6) c _ _ 2 _ (evalF_lit_any _ _ _ _)
     (evalF_add_nat _ _ _ _ _ _ _ (x _ "bits") (x _ "cm"))
   have hmla : SExpr.evalF geDefs (F + 6) c
@@ -350,19 +356,21 @@ theorem zh_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
           (x _ "bits") (x _ "gSep") (x _ "pieceLen")) (x _ "wMul") wM) R.nWc,
     holds_le _ _ _ _ _ _ _
       (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 4 _ (evalF_lit_any _ _ _ _)
-        (evalF_add_nat _ _ _ _ _ _ _ (x _ "ehB") (evalF_lit_any _ _ _ _))) (evalF_mul_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (x _ "ehB") (evalF_lit_any _ _ _ _)))
+        (evalF_mul_nat _ _ _ _ _ _ _
         (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x _ "numMults"))
         (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ hpc
           (x _ "numWinMul")) hJ) (evalF_lit_any _ _ _ _))))
       (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (x _ "cm")) R.budget,
     holds_eq _ _ _ _ _ _ _ (x _ "windowRecords")
-      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (x _ "numWinMul")) hmla)
+      (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (x _ "numWinMul")) hmla)
       R0.wr,
     holds_eq _ _ _ _ _ _ _ (x _ "readBase")
       (evalF_mul_nat _ _ _ _ _ _ _ (x _ "numMults") (x _ "windowRecords")) R0.rb,
     holds_eq _ _ _ _ _ _ _ (x _ "recSlots")
-      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "readBase") (x _ "nA")) (x _ "ehL"))
-      R0.recS,
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "readBase") (x _ "nA"))
+      (x _ "ehL")) R0.recS,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "pBase") hrw) (x _ "wBase") R0.pw,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "wBase") hrw) (x _ "outBase") R0.wo,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "outBase") how) (x _ "addrZone") R0.oz,
@@ -372,11 +380,11 @@ theorem zh_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (evalF_add_nat _ _ _ _ _ _ _ (x _ "outBase") (x _ "bits")) (x _ "cm")) (x _ "addBase") R0.oa,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-      (evalF_add_nat _ _ _ _ _ _ _ (x _ "addBase") (x _ "bits")) (x _ "cm")) (evalF_lit_any _ _ _ _))
-      (x _ "ctrl") R0.ac,
+      (evalF_add_nat _ _ _ _ _ _ _ (x _ "addBase") (x _ "bits")) (x _ "cm"))
+      (evalF_lit_any _ _ _ _)) (x _ "ctrl") R0.ac,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-      (evalF_add_nat _ _ _ _ _ _ _ (x _ "ctrl") (evalF_lit_any _ _ _ _)) (x _ "recSlots")) (x _ "dim")
-      R0.fitR,
+      (evalF_add_nat _ _ _ _ _ _ _ (x _ "ctrl") (evalF_lit_any _ _ _ _)) (x _ "recSlots"))
+      (x _ "dim") R0.fitR,
     holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (x _ "N") (evalF_lit_any _ _ _ 2) (by decide))
       (evalF_lit_any _ _ _ _) R.odd,
     holds_lt _ _ _ _ _ _ _ (x _ "N") (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (x _ "bits"))

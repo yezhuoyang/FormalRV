@@ -6,14 +6,15 @@ import FormalRV.Verifier.ProofGate
 /-!
 # `abReduce`: the parsed row and the lowering of the loop
 
-`abReduce` is `for 0 ≤ u < D - cl: gLoop2Step(cl, cl, modulus, dlogBase + 3*(D-1-u-cl), cb + u*(2*cl-1))`:
-each trip runs Gidney2025's long-division step at `n = cl`, placed on the window of `cl + 2` cells
-of the register that starts `D-1-u-cl` cells up, and writes `2*cl - 1` record bits. The gadget
-declares `gLoop2`'s record band, `(D-cl)*(D+cl-2)` bits at `cb`; the trips write its first
-`(D-cl)*(2*cl-1)` bits (`cbAt_le_band`). This module pins the parsed row of `abReduce`
-(`reduceRow`), names each trip's record base (`cbAt`) and placement (`dbAt`), and lowers the loop
-in the program's own gadget table `abGadgets`: one trip is Gidney2025's step command at the window
-(`trip_lower`), and the call of `abReduce` is the ascending chain of those commands
+`abReduce` is `for 0 ≤ u < D - cl: gLoop2Step(cl, cl, modulus, dlogBase + 3*(D-1-u-cl), cb +
+u*(2*cl-1))`: each trip runs Gidney2025's long-division step at `n =
+cl`, placed on the window of `cl +
+2` cells of the register that starts `D-1-u-cl` cells up, and writes `2*cl -
+1` record bits. The gadget declares `gLoop2`'s record band, `(D-cl)*(D+cl-2)` bits at `cb`; the
+trips write its first `(D-cl)*(2*cl-1)` bits (`cbAt_le_band`). This module pins the parsed row of
+`abReduce` (`reduceRow`), names each trip's record base (`cbAt`) and placement (`dbAt`), and lowers
+the loop in the program's own gadget table `abGadgets`: one trip is Gidney2025's step command at the
+window (`trip_lower`), and the call of `abReduce` is the ascending chain of those commands
 (`abReduce_lower`).
 
 It follows Gidney2025's `Loop2Row`, which does the same for `gLoop2`. There the step runs at

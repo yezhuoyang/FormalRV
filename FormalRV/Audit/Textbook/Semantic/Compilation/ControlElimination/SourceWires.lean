@@ -17,7 +17,6 @@ parameters, by the rules of `P2bContract/Symbolic.lean`:
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Vanilla.Compilation.ControlElimination
 
@@ -150,21 +149,21 @@ theorem src_majChain : GadgetS ae dim true (Reg A B)
     (fun e o ↦ Blk A B o (val e "base") (2 * val e "n" + 1)) "majChain" 20 := by
   src_intro
   repeat' sstep
-  all_goals scall (src_MAJ ae dim A B hB)
+  scall (src_MAJ ae dim A B hB)
 
 include hB in
 theorem src_umaChainRev : GadgetS ae dim true (Reg A B)
     (fun e o ↦ Blk A B o (val e "base") (2 * val e "n" + 1)) "umaChainRev" 20 := by
   src_intro
   repeat' sstep
-  all_goals scall (src_UMA ae dim A B hB)
+  scall (src_UMA ae dim A B hB)
 
 include hB in
 theorem src_majChainInv : GadgetS ae dim true (Reg A B)
     (fun e o ↦ Blk A B o (val e "base") (2 * val e "n" + 1)) "majChainInv" 20 := by
   src_intro
   repeat' sstep
-  all_goals scall (src_MAJinv ae dim A B hB)
+  scall (src_MAJinv ae dim A B hB)
 
 include hB in
 theorem src_adder : GadgetS ae dim true (Reg A B)
@@ -181,20 +180,20 @@ theorem src_revRegSwap : GadgetS ae dim true (Reg A B)
     "revRegSwap" 20 := by
   src_intro
   repeat' sstep
-  all_goals scall (src_qubitSwap ae dim A B hB)
+  scall (src_qubitSwap ae dim A B hB)
 
 include hB in
 theorem src_swapAccMult : GadgetS ae dim true (Reg A B)
     (fun e o ↦ A ≤ o ∧ o + 3 * val e "bits" + 3 ≤ B) "swapAccMult" 20 := by
   src_intro
   repeat' sstep
-  all_goals scall (src_qubitSwap ae dim A B hB)
+  scall (src_qubitSwap ae dim A B hB)
 
 include hB in
 theorem src_encodeAdapter : GadgetS ae dim true (Reg A B)
     (fun e o ↦ A ≤ o ∧ o + 4 * val e "bits" + 3 ≤ B) "encodeAdapter" 30 := by
   src_intro
-  all_goals scall (src_revRegSwap ae dim A B hB)
+  scall (src_revRegSwap ae dim A B hB)
 
 /-! ## The modular addition -/
 
@@ -213,7 +212,7 @@ theorem src_condSub : GadgetS ae dim true (Reg A B)
     (fun e o ↦ Blk A B o (val e "base") (2 * val e "bits" + 1) ∧
       Flg B o (val e "base") (2 * val e "bits" + 1) (val e "flag")) "condSub" 50 := by
   src_intro
-  all_goals scall (src_condAdd ae dim A B hB)
+  scall (src_condAdd ae dim A B hB)
 
 include hB in
 theorem src_compareConst : GadgetS ae dim true (Reg A B)
@@ -262,7 +261,7 @@ theorem src_modMulConst : GadgetS ae dim true (Reg A B)
     (fun e o ↦ A ≤ o ∧ o + 3 * val e "bits" + 3 ≤ B) "modMulConst" 70 := by
   src_intro
   repeat' sstep
-  all_goals scall (src_cAddModN ae dim A B hB)
+  scall (src_cAddModN ae dim A B hB)
 
 include hB in
 theorem src_modMulInPlace : GadgetS ae dim true (Reg A B)

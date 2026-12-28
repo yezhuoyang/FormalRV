@@ -4,13 +4,13 @@ import FormalRV.Compile.Register.LayoutSearch
 /-!
 # Physical register layout generated from the block inventory
 
-This module generates the full physical register layout from the actual inventory. Every local wire of
-every distinct block participates, including identity positions in its logical operators. `selected`
-and `ordered` list the placed wires (injective by `selected_injective` and `ordered_injective`, within
-the register by `capacity`), `positions` and `generate` build the layout (`generated_wire`), and the
-full encoder `full` is an isometry (`full_isometry`) whose image is exactly the vectors fixed by all its
-checks (`full_complete`). `blockWires` numbers the wires block by block, as `BlockRegister.wire` does
-(`blockWires_apply`).
+This module generates the full physical register layout from the actual inventory. Every local wire
+of every distinct block participates, including identity positions in its logical operators.
+`selected` and `ordered` list the placed wires (injective by `selected_injective` and
+`ordered_injective`, within the register by `capacity`), `positions` and `generate` build the layout
+(`generated_wire`), and the full encoder `full` is an isometry (`full_isometry`) whose image is
+exactly the vectors fixed by all its checks (`full_complete`). `blockWires` numbers the wires block
+by block, as `BlockRegister.wire` does (`blockWires_apply`).
 -/
 
 namespace FormalRV.Compile.InventoryPhysicalLayout
@@ -72,7 +72,7 @@ theorem ordered_injective (width n : Nat) (place : Placement) (inventory : List 
 theorem capacity (width n : Nat) (place : Placement) (inventory : List GroundFactor)
     (h : layoutValid width n place inventory = true) :
     n * (addresses inventory).length ≤ width := by
-  simpa only [Fintype.card_fin] using! Fintype.card_le_of_injective _
+  simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _
     (ordered_injective width n place inventory h)
 
 def positions (width n : Nat) (place : Placement) (inventory : List GroundFactor)

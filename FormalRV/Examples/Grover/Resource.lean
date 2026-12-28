@@ -3,30 +3,32 @@ import FormalRV.Examples.Grover.Proof
 /-!
 # Clifford counts of the `Grover.prog` corpus rows
 
-This module checks the `resource` lines of `FormalRV/Examples/Grover/Grover.prog` against the canonical pricer
-`Circ.cost?`, which charges the single controlled-Z of `mcz` as `crzCost 0 = 3` Cliffords, so the rows read
-`mcz` `3`, `groverDiffusion` `4n + 3`, `groverOracle` `2 · zeroBits(n, s) + 3` and `+ 6` per step for the step,
-iterate and program rows. `rfl` pins fix the parsed lines (`mcz_resource_is_the_parse`,
-`diffusion_resource_is_the_parse`); `mcz_is_priced`, `diffusion_is_priced`, `oracle_is_priced` and
-`step_and_iterate_are_priced` price each row with `Circ.cost?` on the parse at four concrete widths, and
-regression guards such as `program_refutes_the_old_form` show that counts charging `mcz` one Clifford
-disagree with that measurement. `mcz_specCostOK` and `diffusion_specCostOK` prove the two columns at every
-width `n = m + 2`, and `mcz_refutes_a_wrong_clifford` and `diffusion_refutes_a_wrong_clifford` show the
-columns can reject; the link from the stated `Cost` to the circuit is pinned only at the concrete widths, not
-parametrically over `grGadgets`.
+This module checks the `resource` lines of `FormalRV/Examples/Grover/Grover.prog` against the
+canonical pricer `Circ.cost?`, which charges the single controlled-Z of `mcz` as `crzCost 0 = 3`
+Cliffords, so the rows read `mcz` `3`, `groverDiffusion` `4n + 3`, `groverOracle`
+`2 · zeroBits(n, s) + 3` and `+ 6` per step for the step, iterate and program rows. `rfl` pins fix
+the parsed lines (`mcz_resource_is_the_parse`, `diffusion_resource_is_the_parse`); `mcz_is_priced`,
+`diffusion_is_priced`, `oracle_is_priced` and `step_and_iterate_are_priced` price each row with
+`Circ.cost?` on the parse at four concrete widths, and regression guards such as
+`program_refutes_the_old_form` show that counts charging `mcz` one Clifford disagree with that
+measurement. `mcz_specCostOK` and `diffusion_specCostOK` prove the two columns at every width
+`n = m + 2`, and `mcz_refutes_a_wrong_clifford` and `diffusion_refutes_a_wrong_clifford` show the
+columns can reject; the link from the stated `Cost` to the circuit is pinned only at the concrete
+widths, not parametrically over `grGadgets`.
 
 ## Scope
 
-Only the five `specCostOK` keys (`t`, `toff`, `cliff`, `rot`, `meas`) are checked; `depth`, `toffdepth`,
-`width`, `ops` and `qubits` stay as the `.prog` declares them. The parametric
-`FormalRV.Examples.Grover.Spec.mcz_cost` (`cliff := 3` in both arms of `mcz`) is stated over the hand-built
-`groverGenv` and does not transport to the corpus parse `grGadgets` by `rfl`; a parametric `mcz_cost` over
-`grGadgets` is still owed.
+Only the five `specCostOK` keys (`t`, `toff`, `cliff`, `rot`, `meas`) are checked; `depth`,
+`toffdepth`, `width`, `ops` and `qubits` stay as the `.prog` declares them. The parametric
+`FormalRV.Examples.Grover.Spec.mcz_cost` (`cliff := 3` in both arms of `mcz`) is stated over the
+hand-built `groverGenv` and does not transport to the corpus parse `grGadgets` by `rfl`; a
+parametric `mcz_cost` over `grGadgets` is still owed.
 
-The rows track the shipped pricer, which has a known undercount (filed as crzCost-undercounts-by-one-rotation
-at `crzCost` in `FormalRV/QParam/GateLang.lean`): the emitted controlled-Z is three S-class rotations and two
-CNOTs, so the faithful charge is `5`, not `3`. A repaired pricer would move the rows to `5`, `4n + 5`,
-`2 · zeroBits(n, s) + 5` and `+ 10`; the regression guards compare against the measurement, not a numeral.
+The rows track the shipped pricer, which has a known undercount (filed as
+crzCost-undercounts-by-one-rotation at `crzCost` in `FormalRV/QParam/GateLang.lean`): the emitted
+controlled-Z is three S-class rotations and two CNOTs, so the faithful charge is `5`, not `3`. A
+repaired pricer would move the rows to `5`, `4n + 5`, `2 · zeroBits(n, s) + 5` and `+ 10`; the
+regression guards compare against the measurement, not a numeral.
 -/
 
 open FormalRV.QParamSpec
@@ -38,8 +40,6 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
 open FormalRV.Examples.Grover (grGadgets grDefs)
-
-set_option maxHeartbeats 4000000
 
 /-! ## §1 The parses — the anti-drift pins
 

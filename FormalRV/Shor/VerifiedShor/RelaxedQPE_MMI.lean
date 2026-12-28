@@ -304,7 +304,6 @@ theorem shor_bound_of_peak
     rw [← Finset.sum_mul, mul_comm]
     congr 1
     rw [Nat.totient]
-    push_cast
     rw [show ((Finset.range r).filter (Nat.Coprime r)).card
           = ((Finset.range r).filter (fun i => Nat.gcd i r = 1)).card from ?_]
     · rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const_zero, add_zero,

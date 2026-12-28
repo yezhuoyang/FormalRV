@@ -4,11 +4,11 @@ import FormalRV.Compile.Lowering.Calls.LoopSourceContext
 /-!
 # Entry of the published QEC calling convention
 
-This module defines exact entry of the published QEC calling convention: user actuals and all five base
-actuals (`Bases`) are evaluated in the caller before the callee bindings are installed (`formals`, `actuals`,
-`environment`, `enter`). Resource frames remain independent of those scalar bindings, and family arguments
-remain identifiers. `resolved` describes the resolved callee entry, and `data_base` shows the callee's
-`rv_database` is the caller's evaluated data base.
+This module defines exact entry of the published QEC calling convention: user actuals and all five
+base actuals (`Bases`) are evaluated in the caller before the callee bindings are installed
+(`formals`, `actuals`, `environment`, `enter`). Resource frames remain independent of those scalar
+bindings, and family arguments remain identifiers. `resolved` describes the resolved callee entry,
+and `data_base` shows the callee's `rv_database` is the caller's evaluated data base.
 -/
 
 namespace FormalRV.Compile.CallConvention

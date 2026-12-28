@@ -4,15 +4,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookPhaseupSem
 /-!
 # `ge2021Unlookup` with its fair-record outcomes
 
-This module proves the authored row of `ge2021Unlookup`, its fair-record `outcomes` included, for any
-five commands meeting the calls' rows (`unl_semantic`). After the two products the state is a
-superposition that meets the phase-up row's `assumes` with trace one (`unl_pre_of_U2`), so the phase-up
-row's own semantics supplies the record outcomes. `unl_parsedCall` gives the parsed call and its row from
-the five calls' rows.
+This module proves the authored row of `ge2021Unlookup`, its fair-record `outcomes` included, for
+any five commands meeting the calls' rows (`unl_semantic`). After the two products the state is a
+superposition that meets the phase-up row's `assumes` with trace one (`unl_pre_of_U2`), so the
+phase-up row's own semantics supplies the record outcomes. `unl_parsedCall` gives the parsed call
+and its row from the five calls' rows.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `ge2021Unlookup`: `SemanticAt`, its fair-record `outcomes` included
 
@@ -82,7 +81,7 @@ theorem unl_out_of_pre (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (z : 
     have o3 := hcb j hj
     simp (disch := omega) only [unlQN, testBit_setRegN_out,
       testBit_posSetN_at _ _ _ _ _ _ _ _ hinj hj]
-  · push_neg at hq
+  · push Not at hq
     rcases unl_regions G q with h | h | h | h | h | h <;>
       simp (disch := omega) only [unlQN, testBit_setRegN_out, testBit_setRegN_in,
         Nat.zero_testBit, testBit_posSetN_off _ _ _ _ _ _ _ q hq, unlP_band G z,
@@ -113,7 +112,7 @@ theorem unl_pre_of_out (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (z : 
   · obtain ⟨j, hj, rfl⟩ := hq
     rw [unlPreN, testBit_posSetN_at _ _ _ _ _ _ _ _ hinj hj,
       testBit_posSetN_at _ _ _ _ _ _ _ _ hinj hj]
-  · push_neg at hq
+  · push Not at hq
     rw [unlPreN, testBit_posSetN_off _ _ _ _ _ _ _ q hq, testBit_posSetN_off _ _ _ _ _ _ _ q hq]
     rcases unl_regions G q with h | h | h | h | h | h <;>
       simp (disch := omega) only [unlQN, testBit_setRegN_out, testBit_setRegN_in,
@@ -131,7 +130,7 @@ theorem ppr_out_inj {ab pp k cb : Nat} (hsep : ab + k ≤ pp) (hcb : pp + 2 ^ k 
     have := Nat.two_pow_pos k
     intro q h1 h2
     have := congrArg (fun y ↦ y.testBit q) h
-    simpa (disch := omega) only [pprQ, testBit_setRegN_out] using! this
+    simpa (disch := omega) only [pprQ, testBit_setRegN_out] using this
   have := Nat.two_pow_pos k
   have ha : getRegN x ab k = getRegN x' ab k :=
     getRegN_congr (fun j hj ↦ hb _ (by omega) (by omega))

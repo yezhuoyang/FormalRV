@@ -4,21 +4,23 @@ import FormalRV.Shor.ProgramAdapters.BaseComCPTP
 /-!
 # The forgetful spec arm on basis states
 
-This module proves the facts that close `specTriple`'s general-ket arm when both sides are basis states
-that differ only on wires the `ensures` does not name. Forgetting a basis state gives the basis state
-with the forgotten wires cleared (`forgetRest_pure`, via `clearOn`), so two assignments that agree on the
-named band have the same marginal (`forgetRest_pure_congr`). It also shows that the rail's circuits
-preserve trace (`trace_forgetRest`, `trace_hBandCom`) and that a diagonal gate is invisible to a basis
-density matrix (`c_eval_rz_pure`), with controls showing that the agreement hypothesis is needed.
+This module proves the facts that close `specTriple`'s general-ket arm when both sides are basis
+states that differ only on wires the `ensures` does not name. Forgetting a basis state gives the
+basis state with the forgotten wires cleared (`forgetRest_pure`, via `clearOn`), so two assignments
+that agree on the named band have the same marginal (`forgetRest_pure_congr`). It also shows that
+the rail's circuits preserve trace (`trace_forgetRest`, `trace_hBandCom`) and that a diagonal gate
+is invisible to a basis density matrix (`c_eval_rz_pure`), with controls showing that the agreement
+hypothesis is needed.
 
 The arm is `satisfiesKetStab`:
 `forgetRest dim rs (c_eval C ρin) = forgetRest dim rs (⟦ensures⟧ * ⟦ensures⟧ᴴ)`, with
 `rs = restWires dim ws` for `ws` the wires the `ensures` names. Its other producers do not fit this
 shape: `satisfiesKetStab_of_eq` needs a full density equality, which no measuring block has, and the
-branch-list driver of `Examples/Lookup/ListDriver.lean` produces a mixture over measurement outcomes.
+branch-list driver of `Examples/Lookup/ListDriver.lean` produces a mixture over measurement
+outcomes.
 
-`c_eval_rz_pure` and `unit_smul_pure` (§4) state `specTriple`'s phase-blindness: a unit scalar cancels
-against its conjugate in `v * vᴴ`, so a sign `(-1)^…` in an `ensures` is real content that
+`c_eval_rz_pure` and `unit_smul_pure` (§4) state `specTriple`'s phase-blindness: a unit scalar
+cancels against its conjugate in `v * vᴴ`, so a sign `(-1)^…` in an `ensures` is real content that
 `specTriple` cannot see. A proof that needs the phase must state it on the vector, as
 `VentCorrect.lean` does.
 -/
@@ -109,7 +111,7 @@ theorem forgetRest_pure_congr (dim : Nat) (rs : List Nat) (hrs : ∀ w ∈ rs, w
 theorem mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) (h : w ∈ restWires dim ws) :
     w < dim ∧ w ∉ ws := by
   rw [restWires, List.mem_filter, List.mem_range] at h
-  exact ⟨h.1, by simpa using! h.2⟩
+  exact ⟨h.1, by simpa using h.2⟩
 
 theorem restWires_lt (dim : Nat) (ws : List Nat) : ∀ w ∈ restWires dim ws, w < dim :=
   fun w hw => (mem_restWires dim ws w hw).1
@@ -119,7 +121,7 @@ means the assertion names the wire. -/
 theorem mem_of_not_mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) (hlt : w < dim)
     (h : w ∉ restWires dim ws) : w ∈ ws := by
   by_contra hc
-  exact h (by rw [restWires, List.mem_filter, List.mem_range]; exact ⟨hlt, by simpa using! hc⟩)
+  exact h (by rw [restWires, List.mem_filter, List.mem_range]; exact ⟨hlt, by simpa using hc⟩)
 
 /-! ### §3c The rail's circuits are well-formed programs — so they preserve trace
 

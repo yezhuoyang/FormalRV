@@ -9,9 +9,6 @@ context, gives the lane facts (`lane_facts`): Gidney2025's one-prime scalars and
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
@@ -51,9 +48,10 @@ theorem rb3_le (FL : Nat) (hFL : 1 ≤ FL) (c : Ctx) (u : String → Nat)
     valn hu, hu; all_goals omega
   have hrs : SExpr.evalF gDefs FL c (.mul (.var "P") (.add (.mul (.sub (.var "W3a") (.lit 2))
       (.var "W3b")) (.lit 2))) = ((u "P" * rs u : Nat) : ℂ) := by
-    unfold rs; valn hu, hu; all_goals omega
+    unfold rs; valn hu, hu; omega
   have := le_of_holds _ _ _ _ _ _ _
-    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "recBase") hl)
+    (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "recBase") hl)
       (cw_at FL hFL c u hu hp2 hp8 hp11 _ _ hn)) hrs) (VC "recTop") h
   unfold Concrete.rb3
   omega
@@ -76,7 +74,7 @@ theorem lane_facts : Concrete.LaneFacts u := by
   refine
     { P_pos := lt_of_holds _ _ _ _ _ _ _ (by valn hu, hu) (by valn hu, hu) (H 3)
       K_pos := hp25
-      KP := eq_of_holds _ _ _ _ _ _ _ (by valn hu, hu; all_goals omega) (by valn hu, hu) (H 26)
+      KP := eq_of_holds _ _ _ _ _ _ _ (by valn hu, hu; omega) (by valn hu, hu) (H 26)
       cl2 := le_of_holds _ _ _ _ _ _ _ (by valn hu, hu) (by valn hu, hu) (H 7)
       clD := hp8
       D2 := hp2
@@ -116,7 +114,8 @@ theorem lane_facts : Concrete.LaneFacts u := by
       blocks_top := le_of_holds _ _ _ _ _ _ _ (by valn hu, hu) (by valn hu, hu) (H 34)
       top_cb := le_of_holds _ _ _ _ _ _ _ (by valn hu, hu) (by valn hu, hu) (H 47)
       cb_rec := le_of_holds _ _ _ _ _ _ _
-        (evalF_add_nat _ _ _ _ _ _ _ (VC "cb") (cw_at FL hFL c u hu hp2 hp8 hp11 _ _ (valN_var gDefs (FL - 1) c "P" _ (hu "P"))))
+        (evalF_add_nat _ _ _ _ _ _ _ (VC "cb")
+        (cw_at FL hFL c u hu hp2 hp8 hp11 _ _ (valN_var gDefs (FL - 1) c "P" _ (hu "P"))))
         (VC "recBase") (H 48)
       rb3_top := rb3_le FL hFL c u hu hp1 hp2 hp8 hp11 hp25 (H 49)
       recTop_dim := le_of_holds _ _ _ _ _ _ _ (by valn hu, hu) (by valn hu, hu) (H 50) }

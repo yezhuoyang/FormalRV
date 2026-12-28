@@ -3,33 +3,35 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Success.TopWordMass
 /-!
 # Assumption 2 and the success mass it gives (theorem T9)
 
-This module states the paper's Assumption 2 on the instance's ideal masked state and proves the success
-mass it gives (finding S2, stage 6: the design's §4b and theorem T9). It defines the ideal masked mass
-`maskedIdealMassOn` and `maskedIdealMass`, the assumption `Assumption2` (and `Assumption2On` for an
-event), the readout-gap statement `ReadoutGap` and the margin `SuccessMargin`, and proves
-`sqrt_progMass_ge_of_assumption2`, `progMass_ge_of_margin` and `progMass_ge_eighth_of_assumption2`.
+This module states the paper's Assumption 2 on the instance's ideal masked state and proves the
+success mass it gives (finding S2, stage 6: the design's §4b and theorem T9). It defines the ideal
+masked mass `maskedIdealMassOn` and `maskedIdealMass`, the assumption `Assumption2` (and
+`Assumption2On` for an event), the readout-gap statement `ReadoutGap` and the margin
+`SuccessMargin`, and proves `sqrt_progMass_ge_of_assumption2`, `progMass_ge_of_margin` and
+`progMass_ge_eighth_of_assumption2`.
 
 ## The assumption
 
-`maskedIdealMassOn good u` is the mass of an event `good` on the two frequency words for the ideal masked
-state `Σ_{y < 2^m, s < W} |y⟩|eI u (y, s)⟩ / √(2^m · W)`, its output word measured and its two exponent
-registers read by the exact Fourier transform
+`maskedIdealMassOn good u` is the mass of an event `good` on the two frequency words for the ideal
+masked state `Σ_{y < 2^m, s < W} |y⟩|eI u (y, s)⟩ / √(2^m · W)`, its output word measured and its
+two exponent registers read by the exact Fourier transform
 (`kappa u y M = exp(2πi((y mod 2^mx)(M mod 2^mx)/2^mx + (y div 2^mx)(M div 2^mx)/2^my))`). Only the
 instance's values appear: no program object. `maskedIdealMass u` is its value at the parsed event
 `goodM`, and
 
   `Assumption2 u : (1 - maskShare u) * idealMass u ≤ maskedIdealMass u`
 
-is the paper's Assumption 2 (main.tex l.785-792): a mask covering the share `S = 2^maskBits / (N >> t)`
-of the output space costs at most the factor `1 - S` of the Ekerå–Håstad good-pair mass `idealMass u`.
+is the paper's Assumption 2 (main.tex l.785-792): a mask covering the share
+`S = 2^maskBits / (N >> t)` of the output space costs at most the factor `1 - S` of the Ekerå–Håstad
+good-pair mass `idealMass u`.
 
 ## The readout gap (theorem T7), as a statement
 
-`ReadoutGap u` says that reading the ideal masked state with the program's banded readout instead of the
-exact transform loses at most `readoutEta u = 2π·(mx + my)/2^gradBits` in the root of the mass:
-`√(maskedIdealMass u) − readoutEta u ≤ √(wordMass u (eI u))`. The theorems here take it as a hypothesis;
-`TopReadoutGap.readoutGap_of_top` proves it from the parsed `requires`, and the top theorems (`TopRow4`
-and above) pass that proof.
+`ReadoutGap u` says that reading the ideal masked state with the program's banded readout instead of
+the exact transform loses at most `readoutEta u = 2π·(mx + my)/2^gradBits` in the root of the mass:
+`√(maskedIdealMass u) − readoutEta u ≤ √(wordMass u (eI u))`. The theorems here take it as a
+hypothesis; `TopReadoutGap.readoutGap_of_top` proves it from the parsed `requires`, and the top
+theorems (`TopRow4` and above) pass that proof.
 
 ## Theorem T9
 
@@ -37,14 +39,14 @@ Under the parsed `requires`, `Assumption2 u` and `ReadoutGap u`:
 
   `√((1 − S)·(1/6)) − readoutEta u − √(2·accDelta u / 2^maskBits) ≤ √(progMass T u)`
 
-(`sqrt_progMass_ge_of_assumption2`: T5 and T6 from `TopWordMass.sqrt_progMass_ge_of_top`, the ideal mass
-at least `1/6` from `NonzeroSuccess.eh_nonzero_good_event_ge_sixth`). Hence every `b` whose root fits
-under that bound is a lower bound of the program's success mass (`progMass_ge_of_margin`), and `1/8` is
-one when the instance has the margin `SuccessMargin u` (`progMass_ge_eighth_of_assumption2`).
+(`sqrt_progMass_ge_of_assumption2`: T5 and T6 from `TopWordMass.sqrt_progMass_ge_of_top`, the ideal
+mass at least `1/6` from `NonzeroSuccess.eh_nonzero_good_event_ge_sixth`). Hence every `b` whose
+root fits under that bound is a lower bound of the program's success mass (`progMass_ge_of_margin`),
+and `1/8` is one when the instance has the margin `SuccessMargin u`
+(`progMass_ge_eighth_of_assumption2`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -64,9 +66,10 @@ noncomputable def kappa (u : String → Nat) (y M : Nat) : ℂ :=
       (((y / 2 ^ u "mx") * (M / 2 ^ u "mx") : ℕ) : ℂ) / (2 : ℂ) ^ u "my"))
 
 /-- **The mass of an event on the two frequency words for the ideal masked state, read by the
-exact Fourier transform.** The state is `Σ_{(y, s) ∈ PrimesFramed.SxQ u} |y⟩|eI u (y, s)⟩ / √(2^m · W)`; the
-output word `e0 < N >> t` is measured, and the amplitude of the frequency words `M` on the output
-`e0` is `Σ_{(y, s) : eI u (y, s) = e0} kappa u y M / (2^m · √W)`. -/
+exact Fourier transform.** The state is
+`Σ_{(y, s) ∈ PrimesFramed.SxQ u} |y⟩|eI u (y, s)⟩ / √(2^m · W)`; the output word `e0 < N >> t` is
+measured, and the amplitude of the frequency words `M` on the output `e0` is
+`Σ_{(y, s) : eI u (y, s) = e0} kappa u y M / (2^m · √W)`. -/
 noncomputable def maskedIdealMassOn (good : Nat → Prop) (u : String → Nat) : ℝ :=
   ∑ M ∈ Finset.range (2 ^ (u "mx" + u "my")),
     if good M then
@@ -111,7 +114,8 @@ def SuccessMargin (u : String → Nat) : Prop :=
 def wordEv (ev : Nat → Nat → Prop) (u : String → Nat) (M : Nat) : Prop :=
   ev (M % 2 ^ u "mx") (M / 2 ^ u "mx")
 
-/-- The good-pair event of the parsed `outcomes` on the two words: `goodM u = wordEv (goodPairEv u) u`. -/
+/-- The good-pair event of the parsed `outcomes` on the two words:
+`goodM u = wordEv (goodPairEv u) u`. -/
 def goodPairEv (u : String → Nat) (j k : Nat) : Prop :=
   EHGoodPair (u "mx" - u "my") (u "my") (u "ehLogD") j k ∧ j ≠ 0
 
@@ -122,7 +126,8 @@ noncomputable def idealMassOn (ev : Nat → Nat → Prop) (u : String → Nat) :
   ∑ j ∈ Finset.range (2 ^ u "mx"), ∑ k ∈ Finset.range (2 ^ u "my"),
     if ev j k then ehProb (u "my") (u "mx" - u "my") (u "ehLogD") j k else 0
 
-theorem idealMass_eq_idealMassOn (u : String → Nat) : idealMass u = idealMassOn (goodPairEv u) u := by
+theorem idealMass_eq_idealMassOn (u : String → Nat) :
+    idealMass u = idealMassOn (goodPairEv u) u := by
   unfold idealMass idealMassOn goodPairEv
   refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
   congr 1

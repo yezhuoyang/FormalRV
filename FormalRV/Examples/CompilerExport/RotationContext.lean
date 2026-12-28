@@ -10,8 +10,6 @@ namespace FormalRV.CompilerExportTests.RotationContext
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation AddressedPauliMatrix RotationContextFixture
 open HierarchicalLowering
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def cfg : LocalLowering.Config := { code := target.codes[0] }
 def body := source.progBody.getD .nop
@@ -36,7 +34,7 @@ theorem entry (e : Nat) : LocalLowering.Invariant cfg (environment e)
     RecordComposition.Tracks.empty _ _, rfl⟩, rfl, rfl, ?_, ?_, ?_, ?_, ?_⟩
   · funext name
     by_cases same : name = "e"
-    · simp [CheckedExecution.sourceContext, environment, List.lookup, same]
+    · simp [CheckedExecution.sourceContext, environment, same]
     · have different : (name == "e") = false := beq_eq_false_iff_ne.mpr same
       simp [CheckedExecution.sourceContext, environment, List.lookup, same, Ne.symm, different]
   · intro wire; rfl
@@ -69,7 +67,7 @@ theorem data_within (e : Nat) :
   intro factor member isData
   simp [LocalLowering.operands, body, source] at member
   rcases member with rfl | rfl | rfl
-  all_goals first | exact ⟨0, rfl, by decide⟩ | cases isData
+  all_goals exact ⟨0, rfl, by decide⟩
 
 def generated := result.file cfg source (.lit 1)
 

@@ -3,15 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBackConditional.
 /-!
 # Physical separation of third-loop scratch records from live data
 
-The third loop's source guards separate physical scratch records from live data. `source_separation` shows
-that both the step and its loop require the same physical separation, and `physical_separation` derives the
-actual wire bound at any evaluator fuel. `admitted_layout` checks the parsed semantic guard on a witness, and
-`rejects_overlap` shows that scratch base zero, which would overlap the live helper and address workspace, is
-rejected. Cost equality alone is not evidence that these semantic guards are satisfiable.
+The third loop's source guards separate physical scratch records from live data. `source_separation`
+shows that both the step and its loop require the same physical separation, and
+`physical_separation` derives the actual wire bound at any evaluator fuel. `admitted_layout` checks
+the parsed semantic guard on a witness, and `rejects_overlap` shows that scratch base zero, which
+would overlap the live helper and address workspace, is rejected. Cost equality alone is not
+evidence that these semantic guards are satisfiable.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3RecordGuard
 

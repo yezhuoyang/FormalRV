@@ -4,11 +4,11 @@ import FormalRV.Compile.Index.IndexScope
 /-!
 # Scalar environment agreement for resource-summary admission
 
-This module proves the scalar agreement that resource-summary admission needs, without operand execution or
-recursive history. `eval_agree` shows that an index free of a list of banned names evaluates equally under two
-environments that agree outside those names; `Free` and the structure `Agrees` package that condition for
-`TranslationValidation` environments, with `Agrees.index` and `Agrees.prepend`. Its declarations keep the
-namespace `OperandEnvironmentAgreement`.
+This module proves the scalar agreement that resource-summary admission needs, without operand
+execution or recursive history. `eval_agree` shows that an index free of a list of banned names
+evaluates equally under two environments that agree outside those names; `Free` and the structure
+`Agrees` package that condition for `TranslationValidation` environments, with `Agrees.index` and
+`Agrees.prepend`. Its declarations keep the namespace `OperandEnvironmentAgreement`.
 -/
 
 namespace FormalRV.Compile.OperandEnvironmentAgreement

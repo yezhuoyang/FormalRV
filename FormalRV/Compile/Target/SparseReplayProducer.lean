@@ -3,13 +3,13 @@ import FormalRV.Compile.Target.SparseReplay
 /-!
 # Proof-producing matching of sparse allocation bands
 
-This module defines proof-producing matching of real allocation bands, including gaps left by parameter
-branches and loop pitches. `gap` and `ceiling` compute the administrative advance (monotone by
-`advance_monotone`, bounded under guards by `guard_ceiling`), and `certify` and `certifyAll` build a
-`Certificate` from a `Prefix` (`Certificate.erases`, `certify_leaf_complete`); `summary`,
-`summary_seq` and `summary_guard` give its cursor summary. Backward allocation and incorrect
-species/band sizes are rejected by the unchanged exact atom matcher after a monotone administrative
-advance.
+This module defines proof-producing matching of real allocation bands, including gaps left by
+parameter branches and loop pitches. `gap` and `ceiling` compute the administrative advance
+(monotone by `advance_monotone`, bounded under guards by `guard_ceiling`), and `certify` and
+`certifyAll` build a `Certificate` from a `Prefix` (`Certificate.erases`, `certify_leaf_complete`);
+`summary`, `summary_seq` and `summary_guard` give its cursor summary. Backward allocation and
+incorrect species/band sizes are rejected by the unchanged exact atom matcher after a monotone
+administrative advance.
 -/
 
 namespace FormalRV.Compile.SparseReplay
@@ -76,11 +76,11 @@ def certify (code : CodeBlock) (decls : List (String × String × Nat))
             let inside ← certify code decls before body (spine target)
             if he : inside.rest = [] then
               have hc : spine target = inside.consumed := by
-                simpa only [he, List.append_nil] using! inside.coverage
+                simpa only [he, List.append_nil] using inside.coverage
               let amount := fun c : Cursor ↦ ceiling target - c.reserved
               return ⟨inside.after ++ before.map (advance amount),
                 [.guard [pair] target], rest, rfl,
-                .guard amount (by simpa only [hc] using! inside.plan) hs⟩
+                .guard amount (by simpa only [hc] using inside.plan) hs⟩
             else none
           else none
       | input => atomPrefix code decls before (.guard ctx site body) input
@@ -97,8 +97,8 @@ def certifyAll (code : CodeBlock) (decls : List (String × String × Nat))
   let checked ← certify code decls before source (spine target)
   if he : checked.rest = [] then
     have hc : spine target = checked.consumed := by
-      simpa only [he, List.append_nil] using! checked.coverage
-    return ⟨checked.after, by simpa only [hc] using! checked.plan⟩
+      simpa only [he, List.append_nil] using checked.coverage
+    return ⟨checked.after, by simpa only [hc] using checked.plan⟩
   else none
 
 variable {code : CodeBlock}
@@ -133,7 +133,7 @@ theorem certify_leaf_complete
     rw [shifted] at h
     cases h with
     | cons head tail =>
-      exact certify_leaf_of_atom head (by simpa only [shifted] using! List.Forall₂.cons head tail)
+      exact certify_leaf_of_atom head (by simpa only [shifted] using List.Forall₂.cons head tail)
         rest
 
 def summary (code : CodeBlock) (decls : List (String × String × Nat)) (before : List Cursor)

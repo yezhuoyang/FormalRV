@@ -25,8 +25,6 @@ defining formulas. The witness is RSA-2048-shaped; it is not a particular RSA ch
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 40000
-set_option maxHeartbeats 16000000
 set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.Jacinto2026.PaperPointRequires

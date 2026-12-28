@@ -9,8 +9,6 @@ open FormalRV.Compile FormalRV.QParamPPM LoopGapFixture LoopGap
 open TranslationValidation
 open FormalRV.QParamQEC.Syntax (Band)
 open GuardedPreparationCursor (Cursor)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 2000000
 
 def ctx (n : Nat) := CheckedExecution.targetContext (environment n)
 def sourceCtx (n i : Nat) : Instrument.Context :=
@@ -38,7 +36,7 @@ def derivation (n : Nat) : TargetComposition.Derivation target.gadgets 32 8 (ctx
   apply TargetComposition.Derivation.range iteration
   · intro i hi
     simp only [iteration, ctx, CheckedExecution.targetContext, environment, Environment.eval,
-      nexpr_eval, List.lookup, Option.getD, Nat.zero_add, Nat.sub_zero]
+      nexpr_eval, List.lookup, Option.getD, Nat.zero_add]
     apply TargetComposition.Derivation.range (fun _ ↦ positive i)
     · intro j hj
       apply TargetComposition.Derivation.preparation (continuation := .nil)
@@ -82,17 +80,17 @@ theorem source_shape (n : Nat) : expanded n =
         (.leaf (CheckedExecution.sourceContext (environment n))
           (.measP [⟨.lit 1, .z, .anc⟩] ⟨.lit 0, .c⟩))) := by
   unfold expanded
-  simp only [source, Option.getD_some, SourceExecution.expand, SourceExecution.expandBody,
+  simp only [source, SourceExecution.expand, SourceExecution.expandBody,
     Instrument.Context.index, CheckedExecution.sourceContext, environment,
-    nexpr_eval, List.lookup, Option.getD, Nat.zero_add,
+    nexpr_eval, Option.getD, Nat.zero_add,
     Nat.sub_zero]
   congr 2
-  simp only [SparsePreparationLoop.source, List.range'_eq_map_range, List.map_map, Nat.zero_add]
+  simp only [List.range'_eq_map_range, List.map_map, Nat.zero_add]
   apply List.map_congr_left
   intro i hi
   by_cases h : i = 0 <;>
     simp [sourceCtx, species, h, CheckedExecution.sourceContext, environment,
-      Instrument.Context.index, FormalRV.Shor.Program.GateLang.GPred.eval,
+      FormalRV.Shor.Program.GateLang.GPred.eval,
       nexpr_eval]
 
 theorem loop_spine (n : Nat) :
@@ -145,7 +143,7 @@ theorem continuation_port (n : Nat) :
   have port := GuardedPreparationCursor.true_port
     (SparsePreparationLoop.atSlot (history n) (n * 2)) .tState 1 0 (by decide)
   simpa only [Nat.add_zero, finalPreparation, SparsePreparationLoop.atSlot, history_family]
-    using! port
+    using port
 
 theorem protocol_checked (n : Nat) :
     ((ctx n).frame.protocol (ctx n).logicalFamily protocol).check code target.mergedDecls

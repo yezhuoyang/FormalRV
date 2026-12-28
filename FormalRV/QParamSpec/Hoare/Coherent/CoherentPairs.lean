@@ -5,10 +5,11 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Polarized source rows across amplitude tables
 
-This module polarizes proved source rows to retain cross terms between different amplitude tables, using
-the shared channel and marginal semantics. The steps are `outer_polarization`,
-`linear_pair_of_pure_family`, `marginal_pair_of_pure_family` and `BlockAt.pair_of_linear_kets`. It does
-not turn basis support into phase correctness, or discard a spectator that the caller needs to retain.
+This module polarizes proved source rows to retain cross terms between different amplitude tables,
+using the shared channel and marginal semantics. The steps are `outer_polarization`,
+`linear_pair_of_pure_family`, `marginal_pair_of_pure_family` and `BlockAt.pair_of_linear_kets`. It
+does not turn basis support into phase correctness, or discard a spectator that the caller needs to
+retain.
 -/
 
 set_option autoImplicit false
@@ -84,7 +85,7 @@ theorem BlockAt.pair_of_linear_kets {A : Type*} [AddCommMonoid A] [Module ℂ A]
   intro x
   have hp := hrow x (input x * (input x)ᴴ) (by
     simp only [AssertionHolds, postHolds, hA, hpk, satisfiesKetStab, hin])
-  simpa only [AssertionHolds, postHolds, hE, hqk, satisfiesKetStab, hout, hrest] using! hp
+  simpa only [AssertionHolds, postHolds, hE, hqk, satisfiesKetStab, hout, hrest] using hp
 
 #verify_clean outer_polarization
 #verify_clean linear_pair_of_pure_family

@@ -4,15 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBack.HoareModAdd
 /-!
 # Add-back at a caller offset
 
-This module places the add-back at a caller offset: it copies the wrap bit, consumes the placed conditional
-source contract, and releases into the original absolute persistent record. It states the `Layout`, data,
-input and output, the composite `command` with `sequence`, the `placement` with its data, input and output
-facts, `requires_of_layout`, the lowering (`lower`, `call_lower`) and the `frame`.
+This module places the add-back at a caller offset: it copies the wrap bit, consumes the placed
+conditional source contract, and releases into the original absolute persistent record. It states
+the `Layout`, data, input and output, the composite `command` with `sequence`, the `placement` with
+its data, input and output facts, `requires_of_layout`, the lowering (`lower`, `call_lower`) and the
+`frame`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackPlacement
 
@@ -58,7 +57,7 @@ theorem input_fit (dim off bits cb rOff b : Nat) (h : Layout dim off bits cb rOf
   · exact data_fit _ _ _ _ _ _ h p hp'
   rcases List.mem_append.mp hp' with hp' | hp'
   · obtain ⟨i,hi,rfl⟩ := (mem_zeroBandCells _ _ _).mp hp'; dsimp; omega
-  · have he : p = (cb+rOff,false) := by simpa using! hp'
+  · have he : p = (cb+rOff,false) := by simpa using hp'
     subst p; dsimp; omega
 
 noncomputable def command (dim off bits p cb rOff : Nat) : BaseCom dim :=
@@ -84,7 +83,7 @@ theorem sequence (dim off bits p cb rOff b : Nat) (c : Ctx)
       · have := dataCellsAt_bound _ _ _ _ q hq; unfold flagW; omega
       · rcases List.mem_append.mp hq with hq | hq
         · obtain ⟨i,hi,rfl⟩ := (mem_zeroBandCells _ _ _).mp hq; dsimp; omega
-        · have he : q = (cb+rOff,false) := by simpa using! hq
+        · have he : q = (cb+rOff,false) := by simpa using hq
           subst q; dsimp; omega) (by
       apply List.mem_append_left
       apply List.mem_map.mpr
@@ -99,19 +98,21 @@ theorem sequence (dim off bits p cb rOff b : Nat) (c : Ctx)
   rw [HoareConditionalAddPlacement.state_data,HoareConditionalAddPlacement.state_data] at hcall
   simp only [HoareConditionalAddPlacement.records,ite_true,Bool.false_eq_true,ite_false,
     List.append_nil,hw,Nat.add_sub_cancel] at hcall
-  have hcall' : CellStep dim (HoareConditionalAddPlacement.command dim off (bits+1) cb p (flagW bits))
+  have hcall' : CellStep dim
+    (HoareConditionalAddPlacement.command dim off (bits+1) cb p (flagW bits))
       (((off+flagW bits,b.testBit bits)::data off bits b) ++ zeroBandCells cb bits)
       ((off+flagW bits,b.testBit bits)::data off bits (result bits p b)) := hcall
   have hframe := HoareConditionalAddSourcePlacement.frame dim off (bits+1) cb p (flagW bits)
-    [(cb+rOff,false)] h.child (by simpa using! (show cb+rOff < dim by omega))
-    (by intro q hq; have he : q = (cb+rOff,false) := by simpa using! hq
+    [(cb+rOff,false)] h.child (by simpa using (show cb+rOff < dim by omega))
+    (by intro q hq; have he : q = (cb+rOff,false) := by simpa using hq
         subst q; dsimp; omega)
-    (by intro q hq i hi; have he : q = (cb+rOff,false) := by simpa using! hq
+    (by intro q hq i hi; have he : q = (cb+rOff,false) := by simpa using hq
         subst q; dsimp; omega)
   simp only [Nat.add_sub_cancel] at hframe
   have hmid : CellStep dim (HoareConditionalAddPlacement.command dim off (bits+1) cb p (flagW bits))
       ((off+flagW bits,b.testBit bits)::(data off bits b ++ records bits cb rOff))
-      (((off+flagW bits,b.testBit bits)::data off bits (result bits p b)) ++ [(cb+rOff,false)]) := by
+      (((off+flagW bits,b.testBit bits)::data off bits (result bits p b)) ++
+        [(cb+rOff,false)]) := by
     intro ρ hρ
     have hfit' : ∀ q ∈ (off+flagW bits,b.testBit bits)::(data off bits b ++ records bits cb rOff),
         q.1 < dim := by
@@ -124,9 +125,9 @@ theorem sequence (dim off bits p cb rOff b : Nat) (c : Ctx)
       apply satCells_of_sub dim
         ((off+flagW bits,b.testBit bits)::(data off bits b ++ records bits cb rOff)) _ hfit' _ ρ hρ
       intro q hq
-      simpa only [records,List.mem_append,List.mem_cons,or_assoc] using!
-        (Or.inl hq : q ∈ ((off+flagW bits,b.testBit bits)::data off bits b) ++ zeroBandCells cb bits ∨
-          q ∈ [(cb+rOff,false)])
+      simpa only [records,List.mem_append,List.mem_cons,or_assoc] using
+        (Or.inl hq : q ∈ ((off+flagW bits,b.testBit bits)::data off bits b) ++
+        zeroBandCells cb bits ∨ q ∈ [(cb+rOff,false)])
     · apply hframe ρ
       apply satCells_of_sub dim
         ((off+flagW bits,b.testBit bits)::(data off bits b ++ records bits cb rOff)) _ hfit' _ ρ hρ
@@ -208,7 +209,8 @@ theorem call_lower (G dim off bits p cb rOff : Nat) (env : VarEnv) (aenv : ArrEn
     (args : List GExpr) (he : args.map (fun e ↦ e.eval env aenv) = [bits,p,rOff,cb]) :
     (elabAt gGadgets aenv (G+26) env (.call HoareModAddBackSource.row.unit args .idM)).toBaseCom
       aenv dim env off = some (command dim off bits p cb rOff) := by
-  have hlit : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) = [.lit bits,.lit p,.lit rOff,.lit cb] := by
+  have hlit : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) =
+    [.lit bits,.lit p,.lit rOff,.lit cb] := by
     simpa only [List.map_map,List.map_cons,List.map_nil] using! congrArg (List.map GExpr.lit) he
   obtain ⟨d,hd⟩ : ∃ d, GadgetEnv.find gGadgets HoareModAddBackSource.row.unit = some d := ⟨_,rfl⟩
   change GadgetEnv.find gGadgets "gidneyModAddBackRec" = some d at hd
@@ -216,7 +218,8 @@ theorem call_lower (G dim off bits p cb rOff : Nat) (env : VarEnv) (aenv : ArrEn
       elabAt gGadgets aenv (G+26) env (HoareModAddBackSource.call bits p cb rOff) := by
     change elabAt _ _ _ _ (.call "gidneyModAddBackRec" args .idM) = _
     rw [elab_call_idM gGadgets aenv (G+25) env hd args rfl]
-    change _ = elabAt _ _ _ _ (.call "gidneyModAddBackRec" [.lit bits,.lit p,.lit rOff,.lit cb] .idM)
+    change _ = elabAt _ _ _ _
+      (.call "gidneyModAddBackRec" [.lit bits,.lit p,.lit rOff,.lit cb] .idM)
     rw [elab_call_idM gGadgets aenv (G+25) env hd [.lit bits,.lit p,.lit rOff,.lit cb] rfl,hlit]
     rfl
   rw [ha]

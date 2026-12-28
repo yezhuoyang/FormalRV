@@ -5,18 +5,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Oute
 /-!
 # Outer trips of the coherent gLoop3 row in closed form
 
-This module gives the coherent `gLoop3` row's outer trips in closed form. During trip `u` (window `j = u + 2`)
-after `k` steps a member's label `labAt` holds the records written so far (the key word), the accumulator on
-the helper's rail 1 and the trip's residue on the residue lane. A step's parsed row moves the label to the
-next step's (its saved reading appended to the key) with the saved-sign phase of the parent table's borrow
-(`step_label`). `tripsW` and `recW` are the record wires, and `ampAt` with `amp_step` and `amp_mx` is the
-amplitude, a sign per record bit.
+This module gives the coherent `gLoop3` row's outer trips in closed form. During trip `u` (window
+`j = u + 2`) after `k` steps a member's label `labAt` holds the records written so far (the key
+word), the accumulator on the helper's rail 1 and the trip's residue on the residue lane. A step's
+parsed row moves the label to the next step's (its saved reading appended to the key) with the
+saved-sign phase of the parent table's borrow (`step_label`). `tripsW` and `recW` are the record
+wires, and `ampAt` with `amp_step` and `amp_mx` is the amplitude, a sign per record bit.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent
@@ -90,7 +87,7 @@ theorem writeBits_bits_congr (L : List Nat) (x y : Nat) (f : Nat → Bool)
   unfold writeBits
   apply List.foldl_ext
   intro g p hp
-  have hl : p.2 < L.length := by simpa using! List.snd_lt_of_mem_zipIdx hp
+  have hl : p.2 < L.length := by simpa using List.snd_lt_of_mem_zipIdx hp
   rw [h p.2 hl]
 
 theorem writeBits_notMem (L : List Nat) (x : Nat) (f : Nat → Bool) (q : Nat) (hq : q ∉ L) :
@@ -235,7 +232,8 @@ theorem labAt_low (u k M z d q : Nat) (hu : u < v "W3a" - 2) (hk : k ≤ v "W3b"
 theorem step_words (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
     dlogWin (stepV v u k) (labAt T v u k M z d) = window (v "w3") (u + 2) d ∧
     resWin (stepV v u k) (labAt T v u k M z d) = window (v "w3") k (residue T v u d) ∧
-    HoareUnloop3StepCells.accW (stepV v u k) (labAt T v u k M z d) = accumulator T v (u + 2) k d (residue T v u d) := by
+    HoareUnloop3StepCells.accW (stepV v u k) (labAt T v u k M z d) = accumulator T v (u + 2) k d
+    (residue T v u d) := by
   obtain ⟨hmod, hmle⟩ := modulus_eq F c v hv h aenv ht T hT hold
   have e1 := h.dlog_residue; have e2 := h.dlog_windows; have e3 := h.residue_helper
   have e4 := h.helper_address; have e5 := h.address_product; have e6 := h.product_records
@@ -266,7 +264,8 @@ theorem step_words (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
     intro i hi
     change i < v "w3" at hi
     change labAt T v u k M z d (v "dlogBase" + 3 * ((u + 2) * v "w3") + 1 + 3 * i) = _
-    rw [labAt_low F c v hv h aenv ht T hT hold u k M z d _ hu hk.le (by omega) (fun i' _ ↦ by omega),
+    rw [labAt_low F c v hv h aenv ht T hT hold u k M z d _ hu hk.le (by omega)
+      (fun i' _ ↦ by omega),
       labR, HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), lab0_ite]
     have hs := h.local_before_persistent
     unfold HoareLoop3Layout.localEnd at hs
@@ -279,8 +278,8 @@ theorem step_words (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
     intro i hi
     change i < v "w3" at hi
     change labAt T v u k M z d (v "resBase" + 3 * (k * v "w3") + 1 + 3 * i) = _
-    rw [labAt_low F c v hv h aenv ht T hT hold u k M z d _ hu hk.le (by omega) (fun i' _ ↦ by omega),
-      labR, HoareConstAddCoherent.writeBits_ite3]
+    rw [labAt_low F c v hv h aenv ht T hT hold u k M z d _ hu hk.le (by omega)
+      (fun i' _ ↦ by omega), labR, HoareConstAddCoherent.writeBits_ite3]
     rw [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow]
     change _ = (decide (i < v "w3") && _)
     rw [decide_eq_true hi, Bool.true_and]
@@ -380,7 +379,8 @@ theorem step_phi (u k M z d s : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
     stepPhi (stepV v u k) aenv s (labAt T v u k M z d) =
       (Real.sqrt (1 / 2) : ℂ) * (-1 : ℂ) ^ (s * borrowAt T v u k d) := by
   unfold stepPhi stepPh
-  rw [show stepV v u k "ell" = v "ell" from rfl, step_wrap F c v hv h aenv ht T hT hold u k M z d hu hk]
+  rw [show stepV v u k "ell" = v "ell" from rfl, step_wrap F c v hv h aenv ht T hT hold u k M z
+    d hu hk]
 
 /-- The step moves a trip label to the next step's, its saved reading on top of the key. -/
 theorem step_label (u k M z d s : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b")
@@ -393,10 +393,11 @@ theorem step_label (u k M z d s : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b")
   have hL : labAt T v u (k + 1) (M + 2 ^ (recW v u k).length * s) z d =
       writeBits [HoareLoop3Layout.slot v (u + 2) k] s
         (writeBits (recW v u k) M (writeBits (rail1W v)
-          (accumulator T v (u + 2) (k + 1) d (residue T v u d)) (labR v (residue T v u d) z d))) := by
+          (accumulator T v (u + 2) (k + 1) d (residue T v u d))
+          (labR v (residue T v u d) z d))) := by
     unfold labAt
-    rw [recW_succ, writeBits_append, FormalRV.Audit.Gidney2025.HoareCompareCoherent.pack_shr _ _ _ hM,
-      writeBits_bits_congr _ _ M _ (fun t ht ↦ key_low _ _ _ _ hM ht)]
+    rw [recW_succ, writeBits_append, FormalRV.Audit.Gidney2025.HoareCompareCoherent.pack_shr
+      _ _ _ hM, writeBits_bits_congr _ _ M _ (fun t ht ↦ key_low _ _ _ _ hM ht)]
   have hrs : stepV v u k "rslot" = HoareLoop3Layout.slot v (u + 2) k := rfl
   have hhb : stepV v u k "helpBase" = v "helpBase" := rfl
   have hel : stepV v u k "ell" = v "ell" := rfl

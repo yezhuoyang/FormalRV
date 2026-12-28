@@ -34,7 +34,8 @@ theorem qPhase_norm : qPhase * star qPhase = 1 := by
     rw [this]; push_cast; ring
   simp only [qPhase, star_mul', Complex.star_def, Complex.conj_ofReal, map_sub, map_one,
     Complex.conj_I]
-  calc ((Real.sqrt 2 / 2 : ℝ) : ℂ) * (1 - Complex.I) * (((Real.sqrt 2 / 2 : ℝ) : ℂ) * (1 - -Complex.I))
+  calc ((Real.sqrt 2 / 2 : ℝ) : ℂ) * (1 - Complex.I) *
+    (((Real.sqrt 2 / 2 : ℝ) : ℂ) * (1 - -Complex.I))
       = (((Real.sqrt 2 / 2 : ℝ) : ℂ) * ((Real.sqrt 2 / 2 : ℝ) : ℂ)) *
           ((1 - Complex.I) * (1 + Complex.I)) := by ring
     _ = 1 := by rw [h2]; ring_nf; rw [Complex.I_sq]; ring
@@ -117,7 +118,8 @@ theorem winPhase_norm (fneg : Bool) : winPhase fneg * star (winPhase fneg) = 1 :
         (star qPhase ^ 4 * star (if fneg then Complex.I else -Complex.I) * star tPhase7 *
           star Complex.I)
       = (qPhase * star qPhase) ^ 4 *
-          ((if fneg then Complex.I else -Complex.I) * star (if fneg then Complex.I else -Complex.I)) *
+          ((if fneg then Complex.I else -Complex.I) *
+          star (if fneg then Complex.I else -Complex.I)) *
           (tPhase7 * star tPhase7) * (Complex.I * star Complex.I) := by ring
     _ = 1 := by rw [hq, hs, ht, hI]; ring
 

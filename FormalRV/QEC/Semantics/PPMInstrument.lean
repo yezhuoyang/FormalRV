@@ -120,7 +120,8 @@ noncomputable def bigProj : List (Matrix d d ℂ) → List Bool → Matrix d d �
 
 /-- **The ideal PPM instrument.**  Sub-normalised: the outcome probability is `tr (I_m ρ)`, so no
 division by zero can occur on a branch of probability zero. -/
-noncomputable def instrument (Ms : List (Matrix d d ℂ)) (m : List Bool) (ρ : Matrix d d ℂ) : Matrix d d ℂ :=
+noncomputable def instrument (Ms : List (Matrix d d ℂ)) (m : List Bool) (ρ : Matrix d d ℂ) :
+    Matrix d d ℂ :=
   bigProj Ms m * ρ * bigProj Ms m
 
 /-! ### Commutation bookkeeping. -/
@@ -170,7 +171,7 @@ theorem bigProj_append : ∀ (A : List (Matrix d d ℂ)) (a : List Bool), A.leng
   | _ :: _, [], h, _, _ => by simp at h
   | M :: As, x :: as, h, B, b => by
       show projHalf M x * bigProj (As ++ B) (as ++ b) = _
-      rw [bigProj_append As as (by simpa using! h) B b]
+      rw [bigProj_append As as (by simpa using h) B b]
       show _ = (projHalf M x * bigProj As as) * bigProj B b
       rw [Matrix.mul_assoc]
 
@@ -206,7 +207,7 @@ theorem prod_eigen :
       cases m with
       | nil => simp at hlen
       | cons b bs =>
-          have hlen' : Ms.length = bs.length := by simpa using! hlen
+          have hlen' : Ms.length = bs.length := by simpa using hlen
           have hMinv : M * M = 1 := hinv M List.mem_cons_self
           have hinv' : ∀ P ∈ Ms, P * P = 1 := fun P hP => hinv P (List.mem_cons_of_mem _ hP)
           have hcomm' : ∀ P ∈ Ms, ∀ Q ∈ Ms, P * Q = Q * P := fun P hP Q hQ =>
@@ -302,7 +303,7 @@ theorem instrument_collapses :
   unfold instrument
   rw [bigProj_cons, bigProj_nil_left, Matrix.mul_one, projHalf_Z1_false]
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_succ] <;> norm_num
+    simp [Matrix.mul_apply, Fin.sum_univ_succ]
 
 /-- **And the complementary branch is not zero either** — both outcomes occur, so the
 instrument is a genuine two-outcome measurement and not a disguised deterministic map. -/
@@ -393,11 +394,11 @@ theorem ZZ_inv : ZZ * ZZ = 1 := by mat4
 
 theorem XX_inv : XX * XX = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [XX, Matrix.mul_apply, Fin.sum_univ_succ] <;> norm_num
+    simp [XX, Matrix.mul_apply, Fin.sum_univ_succ]
 
 theorem ZZ_XX_comm : ZZ * XX = XX * ZZ := by
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [ZZ, XX, Matrix.mul_apply, Fin.sum_univ_succ] <;> norm_num
+    simp [ZZ, XX, Matrix.mul_apply, Fin.sum_univ_succ]
 
 /-- **A three-operator batch.**  `{Z⊗Z, X⊗X}` is the stabilizer group of the Bell state, and
 adding their product `−Y⊗Y` gives a three-element commuting family; the decode theorem applies at

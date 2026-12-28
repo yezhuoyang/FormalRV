@@ -57,7 +57,8 @@ theorem Sim.frame (hL : L.OK) (hw : WF L st) (h : resolve L st off P = some ws)
     suppAt_conjBy _ (paulis_comm_resource L.dim _ _ hm _) hx
   refine ⟨_, [conjBy (paulis L.dim (chanProduct ws)) τ], rfl, .cons ?_ .nil, by simp [hC]⟩
   refine ⟨⟨ω, hω, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have hA : ω.Lifts (rv L.dim (paulis L.dim (chanProduct ws))) (product L.lw (logicalWords ws)) := by
+  · have hA : ω.Lifts (rv L.dim (paulis L.dim (chanProduct ws)))
+      (product L.lw (logicalWords ws)) := by
       rw [rv_paulis _ hd hlt]; exact ω.lifts_product hrel
     rw [view_conj hA, ← hq]
     exact ω.clean_conj (fun w hw ↦ ω.offWire_product hrel w hw)
@@ -90,11 +91,11 @@ theorem prepOn_supp {dim : Nat} (sp : MagicSpecies) (s : Nat) (h : s + arity sp 
   | tState =>
     have hne : s ≠ w := by simp only [arity] at hw; omega
     rw [show prepOn dim s .tState = prepTCom dim s from rfl, prepT_channel dim s τ (hc 0 one_pos)]
-    exact suppAt_conjBy _ (Within.pad (S := [s]) (by simp) _ w (by simpa using! Ne.symm hne) _) hx
+    exact suppAt_conjBy _ (Within.pad (S := [s]) (by simp) _ w (by simpa using Ne.symm hne) _) hx
   | yState =>
     have hne : s ≠ w := by simp only [arity] at hw; omega
     rw [show prepOn dim s .yState = prepYComC dim s from rfl, prepY_channel dim s τ (hc 0 one_pos)]
-    exact suppAt_conjBy _ (Within.pad (S := [s]) (by simp) _ w (by simpa using! Ne.symm hne) _) hx
+    exact suppAt_conjBy _ (Within.pad (S := [s]) (by simp) _ w (by simpa using Ne.symm hne) _) hx
   | cczState =>
     have h3 : s + 3 ≤ dim := h
     have hw3 : w < s ∨ s + 3 ≤ w := hw
@@ -172,7 +173,8 @@ theorem Sim.prepare (hL : L.OK) (hw : WF L st) (sp : MagicSpecies) (a : Nat)
     | none =>
       have hne : ∀ t : Fin (arity sp), e.val ≠ L.ab + st.site + t := fun t he ↦
         portOf_none hp t (Fin.ext he.symm)
-      have hmem : ∀ v : Fin L.lw, v ∈ List.ofFn W ↔ L.dc + a ≤ v.val ∧ v.val < L.dc + a + arity sp := by
+      have hmem : ∀ v : Fin L.lw, v ∈ List.ofFn W ↔ L.dc + a ≤ v.val ∧ v.val <
+        L.dc + a + arity sp := by
         intro v
         rw [List.mem_ofFn]
         constructor

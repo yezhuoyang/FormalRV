@@ -6,11 +6,12 @@ import FormalRV.QParamSpec.Basis.Readout.IQFTLadder
 /-!
 # The parsed IQFT matrix on coherent inputs with untouched backgrounds
 
-This module shows that the parsed GE2021 IQFT matrix acts on coherent inputs with arbitrary untouched
-backgrounds (`giqft_ladders_over`, `parsed_matrix_basis_over`), and that its within-register input
-reversal and negative phases agree with the explicit amplitudes of `ModularFourier`
-(`phase_product`, `uniform_fourier_coefficient`, `parsed_matrix_uniform_fourier`). These are
-circuit-action identities, with no assumed output distribution and no replacement QFT semantics.
+This module shows that the parsed GE2021 IQFT matrix acts on coherent inputs with arbitrary
+untouched backgrounds (`giqft_ladders_over`, `parsed_matrix_basis_over`), and that its
+within-register input reversal and negative phases agree with the explicit amplitudes of
+`ModularFourier` (`phase_product`, `uniform_fourier_coefficient`, `parsed_matrix_uniform_fourier`).
+These are circuit-action identities, with no assumed output distribution and no replacement QFT
+semantics.
 -/
 
 set_option autoImplicit false

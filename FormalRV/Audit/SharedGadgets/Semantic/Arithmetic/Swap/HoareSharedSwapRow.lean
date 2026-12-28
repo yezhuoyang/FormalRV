@@ -4,12 +4,12 @@ import FormalRV.QParamSpec.QParam.QParamExpr
 /-!
 # Context bindings for the shared GE2021 `accYSwapG` row
 
-This module is organised to read GE2021's `accYSwapG` row from its `cxCascade` row: GE2021's shared file
-states both rows as double Σ-kets over `x, y < 2^n`, so neither `HoareSwapContracts.block_of_chain` nor
-the Gidney2025 and CainXu2026 cascade readings apply. It defines `SWCtx`, the binding of the swap row's
-parameter names (`dim`, `bits`, `aBase`, `aStride`, `yBase`, `yStride`) in a context, kept under a new
-amplitude by `SWCtx.amps`, and `SharedLeafRows.CCGeom.symm`, which exchanges the two registers of a
-cascade geometry.
+This module is organised to read GE2021's `accYSwapG` row from its `cxCascade` row: GE2021's shared
+file states both rows as double Σ-kets over `x, y < 2^n`, so neither
+`HoareSwapContracts.block_of_chain` nor the Gidney2025 and CainXu2026 cascade readings apply. It
+defines `SWCtx`, the binding of the swap row's parameter names (`dim`, `bits`, `aBase`, `aStride`,
+`yBase`, `yStride`) in a context, kept under a new amplitude by `SWCtx.amps`, and
+`SharedLeafRows.CCGeom.symm`, which exchanges the two registers of a cascade geometry.
 
 ## Scope
 
@@ -18,7 +18,6 @@ composition (§1–§5) and the parsed swap row and call (§7) hold no declarati
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1200000
 
 namespace FormalRV.Audit.GidneyEkera2021.SharedSwapRow
 

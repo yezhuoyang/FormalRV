@@ -5,11 +5,11 @@ import FormalRV.Compile.Lowering.Scoped.Port.ScopedPortHistory
 /-!
 # Callee allocation state returned with argument substitution
 
-This module returns a callee's local allocation state with simultaneous argument substitution (`port`, `next`,
-`close`). The callee's entire reserved extent is retained, independently of which ports a branch delivered
-(`Local`, `next_eval`, `patch_bound`, `covered`, `ready`), and `represents`, `history` and `tracks` give the
-returned port tracking. Flat record selectors are cleared, and the recursive record summary is returned
-separately.
+This module returns a callee's local allocation state with simultaneous argument substitution
+(`port`, `next`, `close`). The callee's entire reserved extent is retained, independently of which
+ports a branch delivered (`Local`, `next_eval`, `patch_bound`, `covered`, `ready`), and
+`represents`, `history` and `tracks` give the returned port tracking. Flat record selectors are
+cleared, and the recursive record summary is returned separately.
 -/
 
 namespace FormalRV.Compile.ScopedCallReturnState
@@ -95,10 +95,10 @@ theorem ready (callerReady : PlacedAllocation.Ready env base above caller)
     · exact False.elim (different rfl)
     · exact Or.inr (by simpa [OriginAllocationLedger.move, fresh,
         FormalRV.QParamQEC.Syntax.Band.at, Environment.eval, nexpr_eval]
-        using! callerReady.room b hb)
+        using callerReady.room b hb)
     · exact Or.inl (by simpa [OriginAllocationLedger.move, fresh,
         FormalRV.QParamQEC.Syntax.Band.at, Environment.eval, nexpr_eval]
-        using! callerReady.room a ha)
+        using callerReady.room a ha)
     · exact callerReady.separated a ha b hb different
   · intro r member
     change r ∈ OriginAllocationLedger.move base above ⟨depth, ⟨caller.next,
@@ -126,13 +126,13 @@ theorem represents (env : Environment) (args : List (String × IdxExpr))
         env.eval base + (env.eval start + env.eval (index args patch)), 0⟩]
       change writes = [⟨(bind env args).eval source, family,
         (bind env args).eval inner + (bind env args).eval patch, 0⟩] at valid
-      simpa only [CallSubstitution.index_eval, aligned, Nat.add_assoc] using! valid
+      simpa only [CallSubstitution.index_eval, aligned, Nat.add_assoc] using valid
   | barrier source =>
       cases source with
       | none => trivial
       | some source =>
           simpa [move, port, CallReturn.port, fresh, localPort, SymbolicPorts.Represents,
-            CallSubstitution.index_eval] using! valid
+            CallSubstitution.index_eval] using valid
 
 theorem history (env : Environment) (args : List (String × IdxExpr))
     (base inner : IdxExpr) (above depth innerAbove : Nat) (family : String)
@@ -153,7 +153,7 @@ theorem history (env : Environment) (args : List (String × IdxExpr))
       exact List.mem_map.mpr ⟨original, present, rfl⟩
     exact represents env args base caller.next inner above depth innerAbove family original.1
       original.2 fresh (localPorts _ originalMember) aligned (represented original present)
-  · simpa only [ScopedPortHistory.writes, List.flatMap_map, Function.comp_def] using! same
+  · simpa only [ScopedPortHistory.writes, List.flatMap_map, Function.comp_def] using same
 
 theorem tracks (valid : ScopedPortHistory.Delta env base above family before after input output)
     (tracked : SymbolicPorts.Tracks env family
@@ -168,7 +168,7 @@ theorem tracks (valid : ScopedPortHistory.Delta env base above family before aft
       exact represented original present)
   simpa only [shape, same, ScopedPortRelocation.erase, List.map_append, List.map_map,
     Function.comp_def, SymbolicPorts.history, ScopedPortHistory.writes, List.flatMap_map]
-    using! result
+    using result
 
 #verify_clean next_eval
 #verify_clean patch_bound

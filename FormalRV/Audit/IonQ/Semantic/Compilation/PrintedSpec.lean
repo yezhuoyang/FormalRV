@@ -45,7 +45,6 @@ readout's records and read the exponent wires as controls (`Callees.iq_windows_o
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation
 
@@ -136,8 +135,8 @@ theorem program_budgetR :
 fuel at which it instantiates. -/
 theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → Nat)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
-    {Gp : List QParamPPMAST} (hinst : inst iqArtifact.gadgets aenv f env iqArtifact.prog = some Gp) :
-    budget (ctEps aenv) Gp ≤
+    {Gp : List QParamPPMAST} (hinst : inst iqArtifact.gadgets aenv f env iqArtifact.prog =
+    some Gp) : budget (ctEps aenv) Gp ≤
       headWeight ctDepthEps (v "nWin") (v "wWin") (v "w0") (v "nb" + 1) := by
   refine (budget_of_reqOf (ctEps aenv) quiet_lib ctDepthEps
     (fun q e he ↦ ctEps_le_depth aenv q e he) hinst program_budgetR).trans (le_of_eq ?_)
@@ -203,7 +202,7 @@ theorem count_agree (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat
       c.lookupArr nm r = (FormalRV.Symbolic.tableOf aenv nm r : ℂ)) :
     AgreeOff countS countA env aenv c := by
   refine ⟨fun s hs ↦ ?_, fun nm hn j ↦ ?_⟩
-  · have : s ≠ "dim" := by simpa [countS] using! hs
+  · have : s ≠ "dim" := by simpa [countS] using hs
     rw [hv s, hargs s this]
   · rw [harr nm hn, FormalRV.Symbolic.NExpr.eval_idx]
     rfl
@@ -330,7 +329,7 @@ theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
       (eventProb iqRow_defs (F + 6) c dim (N ρ) iqEvent).re := by
   have h2 := (h.2.2 ρ hv ha hcl).2
   rw [row_clauses.2.2.2.2, source_outcomes] at h2
-  simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using! h2
+  simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using h2
 
 #verify_clean row_clauses
 #verify_clean row_bounds

@@ -9,17 +9,16 @@ import FormalRV.QParamSpec.Basis.CZBasis
 /-!
 # Coherent action of the parsed power-product release: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh` that
-read no program: `release_cell_pair`, `release_sweep_pair`, `release_pair`, `release_superposition`, and their
-forms after earlier record mixtures `release_pair_mix`, `release_superposition_mix`.
+The declarations of
+`FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh` that read no
+program: `release_cell_pair`, `release_sweep_pair`, `release_pair`, `release_superposition`, and
+their forms after earlier record mixtures `release_pair_mix`, `release_superposition_mix`.
 Gidney2025, GidneyEkera2021 and Pinnacle use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh` keeps the rows that read
-`GE2021.prog`.
+`FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh` keeps the rows
+that read `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh
 
@@ -127,7 +126,7 @@ theorem release_sweep_pair {ι : Type*} (dim : Nat)
           simpa only [update_neq _ _ _ _ (Ne.symm hdr.2.2),
             update_neq _ _ _ _ (Ne.symm hdr.1), update_neq _ _ _ _ (Ne.symm hdr.2.1),
             update_neq _ _ _ _ (Ne.symm hdd.1), update_neq _ _ _ _ hod.1,
-            update_neq _ _ _ _ hod.2] using! hf d (hm d h)
+            update_neq _ _ _ _ hod.2] using hf d (hm d h)
         · intro d h
           have hdr := hr c hc d (hm d h)
           have hdd := hdh d h
@@ -135,13 +134,13 @@ theorem release_sweep_pair {ι : Type*} (dim : Nat)
           simpa only [update_neq _ _ _ _ (Ne.symm hdr.2.2),
             update_neq _ _ _ _ (Ne.symm hdr.1), update_neq _ _ _ _ (Ne.symm hdr.2.1),
             update_neq _ _ _ _ (Ne.symm hdd.1), update_neq _ _ _ _ hod.1,
-            update_neq _ _ _ _ hod.2] using! hg d (hm d h)
+            update_neq _ _ _ _ hod.2] using hg d (hm d h)
         · intro d h
           simpa only [update_neq _ _ _ _ (Ne.symm (hdh d h).2),
-            update_neq _ _ _ _ (hr d (hm d h) c hc).2.2] using! hfr d (hm d h)
+            update_neq _ _ _ _ (hr d (hm d h) c hc).2.2] using hfr d (hm d h)
         · intro d h
           simpa only [update_neq _ _ _ _ (Ne.symm (hdh d h).2),
-            update_neq _ _ _ _ (hr d (hm d h) c hc).2.2] using! hgr d (hm d h)
+            update_neq _ _ _ _ (hr d (hm d h) c hc).2.2] using hgr d (hm d h)
       rw [at_state (blockProd_cons _ c L) (outerOf dim f g)]
       change c_eval (blockProd _ L) (c_eval (relCell dim (a c) (b c) (q c) (r c) lamCZ)
         (outerOf dim f g)) = _
@@ -155,10 +154,10 @@ theorem release_sweep_pair {ι : Type*} (dim : Nat)
         simp only [clearOn, ite_eq_right hrall, hgr c hc]
       have h0f : update (clearOn ((c :: L).map q) f) (r c) false =
           clearOn ((c :: L).map q) f := by
-        simpa only [hfc] using! update_self (clearOn ((c :: L).map q) f) (r c)
+        simpa only [hfc] using update_self (clearOn ((c :: L).map q) f) (r c)
       have h0g : update (clearOn ((c :: L).map q) g) (r c) false =
           clearOn ((c :: L).map q) g := by
-        simpa only [hgc] using! update_self (clearOn ((c :: L).map q) g) (r c)
+        simpa only [hgc] using update_self (clearOn ((c :: L).map q) g) (r c)
       have hx : outerOf dim (update (clearOn ((c :: L).map q) f) (r c) true)
           (update (clearOn ((c :: L).map q) g) (r c) true) =
           xConj dim (r c) (outerOf dim (clearOn ((c :: L).map q) f)
@@ -336,7 +335,7 @@ theorem undo_pair (dim k ab pp : Nat) (hsep : ab + k ≤ pp)
             (fun C i => Com.useq C (Com.embedU (BaseUCom.CNOT (ab + i) (pp + 2 ^ i))))
               Com.cskip) (outerOf dim f g)) = _
         rw [ih (by omega)]
-        simpa only [actFold, relUndoAct, one_smul] using!
+        simpa only [actFold, relUndoAct, one_smul] using
           embedU_CNOT_pair dim (ab + m) (pp + 2 ^ m) (by omega) (by omega) (by omega)
             (actFold (relUndoAct ab pp) m f) (actFold (relUndoAct ab pp) m g)
   change c_eval (Com.embedU (BaseUCom.X pp))
@@ -344,7 +343,7 @@ theorem undo_pair (dim k ab pp : Nat) (hsep : ab + k ≤ pp)
       (fun C i => Com.useq C (Com.embedU (BaseUCom.CNOT (ab + i) (pp + 2 ^ i))))
         Com.cskip) (outerOf dim f g)) = _
   rw [hl k le_rfl]
-  simpa only [relUndoAll, one_smul] using!
+  simpa only [relUndoAll, one_smul] using
     embedU_X_pair dim pp hp (actFold (relUndoAct ab pp) k f) (actFold (relUndoAct ab pp) k g)
 
 private theorem undo_XCov (dim k ab pp w : Nat) (hsep : ab + k ≤ pp)
@@ -413,7 +412,7 @@ theorem measured_sweep_pair (dim k ab pp cb : Nat)
       (cells_value k ab pp ag g hga hgv)]
   · have hlen : (cells k).length = wsum (relW k) k := by
       have h := congrArg List.length (cells_record_list k cb)
-      simpa only [List.length_map, List.length_range] using! h
+      simpa only [List.length_map, List.length_range] using h
     have hrecords : (cells k).map (cellR k cb) =
         (List.range (wsum (relW k) k)).map (fun j => cb + j) := cells_record_list k cb
     rw [hlen, hrecords, clear_cells_action, clear_cells_action]
@@ -421,12 +420,12 @@ theorem measured_sweep_pair (dim k ab pp cb : Nat)
     have hrp := cell_record_range k cb p hp
     have hj : wsum (relW k) p.1 + p.2 < wsum (relW k) k := by
       simp only [cellR] at hrp; omega
-    simpa only [cellR, Nat.add_assoc] using! hfr _ hj
+    simpa only [cellR, Nat.add_assoc] using hfr _ hj
   · intro p hp
     have hrp := cell_record_range k cb p hp
     have hj : wsum (relW k) p.1 + p.2 < wsum (relW k) k := by
       simp only [cellR] at hrp; omega
-    simpa only [cellR, Nat.add_assoc] using! hgr _ hj
+    simpa only [cellR, Nat.add_assoc] using hgr _ hj
 
 /-- Full recorded release, including copy-back and reset, on arbitrary coherent
 pairs. Its data action is the existing `relAct`; no branch-dependent phase remains. -/
@@ -472,7 +471,7 @@ theorem release_superposition {ι : Type} (dim k ab pp cb : Nat)
   let M : DensityMat dim →ₗ[ℂ] DensityMat dim :=
     { toFun := mix dim ((List.range (wsum (relW k) k)).map (fun j => cb + j))
       map_add' := mix_add dim _
-      map_smul' := fun c ρ => by simpa only [RingHom.id_apply] using! mix_smul dim _ c ρ }
+      map_smul' := fun c ρ => by simpa only [RingHom.id_apply] using mix_smul dim _ c ρ }
   change c_eval _ (superOf dim S α F) =
     (1 / 2 : ℂ) ^ wsum (relW k) k • M (superOf dim S α (fun x => relAct k ab pp (F x)))
   simp only [superOf, c_eval_finset_sum, c_eval_smul, map_sum, map_smul, Finset.smul_sum]
@@ -503,7 +502,7 @@ private theorem relAct_read_above (k ab pp w : Nat) (hsep : ab + k ≤ pp)
     (hw : pp + 2 ^ k ≤ w) (f : Nat → Bool) : relAct k ab pp f w = f w := by
   have h := congrArg (fun g : Nat → Bool => g w)
     (relAct_update_above k ab pp w hsep hw f (f w))
-  simpa only [update_self, update_eq] using! h
+  simpa only [update_self, update_eq] using h
 
 /-- Earlier measurement records can enter release as their existing mixture.
 They lie above the data band and below the fresh release records, and remain explicit. -/
@@ -524,7 +523,7 @@ theorem release_pair_mix (dim k ab pp cb : Nat)
           (outerOf dim (relAct k ab pp f) (relAct k ab pp g))) := by
   induction ws generalizing f g with
   | nil =>
-      simpa only [mix_nil] using! release_pair dim k ab pp cb hsep hcb hcbd f g af ag
+      simpa only [mix_nil] using release_pair dim k ab pp cb hsep hcb hcbd f g af ag
         hfa hga hfv hgv hfr hgr
   | cons w ws ih =>
       obtain ⟨hpw, hwc⟩ := hws w (List.mem_cons_self ..)
@@ -581,11 +580,11 @@ theorem release_superposition_mix {ι : Type} (dim k ab pp cb : Nat)
   let M0 : DensityMat dim →ₗ[ℂ] DensityMat dim :=
     { toFun := mix dim ws
       map_add' := mix_add dim _
-      map_smul' := fun c ρ => by simpa only [RingHom.id_apply] using! mix_smul dim _ c ρ }
+      map_smul' := fun c ρ => by simpa only [RingHom.id_apply] using mix_smul dim _ c ρ }
   let M1 : DensityMat dim →ₗ[ℂ] DensityMat dim :=
     { toFun := mix dim (ws ++ (List.range (wsum (relW k) k)).map (fun j => cb + j))
       map_add' := mix_add dim _
-      map_smul' := fun c ρ => by simpa only [RingHom.id_apply] using! mix_smul dim _ c ρ }
+      map_smul' := fun c ρ => by simpa only [RingHom.id_apply] using mix_smul dim _ c ρ }
   change c_eval _ (M0 (superOf dim S α F)) =
     (1 / 2 : ℂ) ^ wsum (relW k) k • M1 (superOf dim S α (fun x => relAct k ab pp (F x)))
   simp only [superOf, map_sum, map_smul, c_eval_finset_sum, c_eval_smul, Finset.smul_sum]

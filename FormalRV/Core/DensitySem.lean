@@ -6,16 +6,17 @@ import FormalRV.Core.PadAction
 # Density-matrix semantics for `Com`
 
 This module is a Lean translation of `SQIR/SQIR/DensitySem.v`: where `NDSem` gives non-deterministic
-semantics, it interprets each `BaseCom` program deterministically as a `Superoperator` on `DensityMat`
-matrices via `c_eval` (`ρ ↦ U ρ U†` for a unitary, a sum over both projector branches for a measurement).
-It defines the equivalence `c_equiv` (notation `⩮`) with reflexivity, symmetry, transitivity, `useq`
-associativity and congruence, the bridge `c_equiv_of_uc_equiv` from unitary equivalence, and the
-`embedU` lemmas `c_equiv_useq_embedU_embedU`, `c_equiv_useq_embedU_left`, `c_equiv_useq_embedU_ID_l` and
-`c_equiv_useq_embedU_X_X`. It also defines `measure`, proves that `c_eval` is linear (`c_eval_add`,
-`c_eval_smul`, `c_eval_finset_sum` and relatives), and proves `c_eval_meas_same`: a measurement with
-identical branches applies that branch to the measure-and-forget output. On pure states it gives the
-outer-product forms `outer_smul` and `outer_of_mul`, and a measurement of one pure state or of a sum of
-two (`c_eval_meas_pure1`, `c_eval_meas_pure2`).
+semantics, it interprets each `BaseCom` program deterministically as a `Superoperator` on
+`DensityMat` matrices via `c_eval` (`ρ ↦ U ρ U†` for a unitary, a sum over both projector branches
+for a measurement). It defines the equivalence `c_equiv` (notation `⩮`) with reflexivity, symmetry,
+transitivity, `useq` associativity and congruence, the bridge `c_equiv_of_uc_equiv` from unitary
+equivalence, and the `embedU` lemmas `c_equiv_useq_embedU_embedU`, `c_equiv_useq_embedU_left`,
+`c_equiv_useq_embedU_ID_l` and `c_equiv_useq_embedU_X_X`. It also defines `measure`, proves that
+`c_eval` is linear (`c_eval_add`, `c_eval_smul`, `c_eval_finset_sum` and relatives), and proves
+`c_eval_meas_same`: a measurement with identical branches applies that branch to the
+measure-and-forget output. On pure states it gives the outer-product forms `outer_smul` and
+`outer_of_mul`, and a measurement of one pure state or of a sum of two (`c_eval_meas_pure1`,
+`c_eval_meas_pure2`).
 -/
 
 namespace FormalRV.Framework
@@ -108,8 +109,8 @@ theorem c_meas_congr {dim : Nat} (n : Nat) {c₁ c₁' c₂ c₂' : BaseCom dim}
   rw [h₁, h₂]
 
 /-- `c_eval` on a `useq` runs the first command, then the second.  The proof is `Eq.trans rfl rfl`,
-    not `rfl`: `simp` then rewrites with this proof term instead of unfolding `c_eval` definitionally,
-    which hands the kernel the whole body and times out on large ones. -/
+    not `rfl`: `simp` then rewrites with this proof term instead of unfolding `c_eval`
+    definitionally, which hands the kernel the whole body and times out on large ones. -/
 @[simp] theorem c_eval_useq {dim : Nat} (c₁ c₂ : BaseCom dim) (ρ : DensityMat dim) :
     c_eval (Com.useq c₁ c₂) ρ = c_eval c₂ (c_eval c₁ ρ) := Eq.trans rfl rfl
 

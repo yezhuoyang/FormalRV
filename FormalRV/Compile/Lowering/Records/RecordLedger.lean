@@ -3,12 +3,12 @@ import FormalRV.Compile.Execution.ExecutionSimulation
 /-!
 # Latest-writer semantics of exported records
 
-This module gives the latest-writer semantics of exported records: a history of `Write`s is newest first, as
-in R1's export lists, and `latest`, `apply` and `lookup` read it. Calls concatenate histories
-(`latest_append`, `apply_append`), guards contribute only executed writes (`optional_absent`), and loop
-exports may summarize many writes (`affine_loop`); a skipped summary must prove absence of a matching key
-(`absent`, `unique`). `shifted` and `latest_shifted` translate record bands, and `resolve` with
-`resolve_sound` produces a sound lookup `Decision`.
+This module gives the latest-writer semantics of exported records: a history of `Write`s is newest
+first, as in R1's export lists, and `latest`, `apply` and `lookup` read it. Calls concatenate
+histories (`latest_append`, `apply_append`), guards contribute only executed writes
+(`optional_absent`), and loop exports may summarize many writes (`affine_loop`); a skipped summary
+must prove absence of a matching key (`absent`, `unique`). `shifted` and `latest_shifted` translate
+record bands, and `resolve` with `resolve_sound` produces a sound lookup `Decision`.
 -/
 
 namespace FormalRV.Compile.RecordLedger
@@ -46,7 +46,7 @@ theorem lookup (writes : List Write) (initial : Records) (reg : CReg) (index : N
       · have reverse : ¬ (reg = w.reg ∧ index = w.index) :=
           fun h ↦ key ⟨h.1.symm, h.2.symm⟩
         simpa only [apply, List.foldr_cons, Records.bind, ite_eq_right reverse,
-          latest, ite_eq_right key] using! ih
+          latest, ite_eq_right key] using ih
 
 theorem latest_append (newer older : List Write) (reg : CReg) (index : Nat) :
     latest reg index (newer ++ older) =
@@ -151,10 +151,10 @@ theorem resolve_sound (reg : CReg) (index : Nat) (chunks : List (List Write × D
       | hit pair =>
           change latest reg index writes = some pair at first
           have eq : some pair = result := Except.ok.inj accepted
-          simpa [latest_append, first, Sound] using! eq
+          simpa [latest_append, first, Sound] using eq
       | miss =>
           change latest reg index writes = none at first
-          simpa [latest_append, first] using! tail accepted
+          simpa [latest_append, first] using tail accepted
       | unknown => cases accepted
 
 #verify_clean lookup

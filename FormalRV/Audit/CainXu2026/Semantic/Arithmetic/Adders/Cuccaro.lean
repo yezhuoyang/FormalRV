@@ -3,10 +3,11 @@ import FormalRV.Audit.CainXu2026.Semantic.Bindings.Bindings
 /-!
 # Cain–Xu Cuccaro cells: parsed `cuccaroMAJ` and `cuccaroUMA` blocks
 
-This module binds the parsed `cuccaroMAJ` and `cuccaroUMA` blocks of `CainXu2026.prog` as `cxMAJReq` and
-`cxUMAReq`. It proves no row: its section notes (§2-§3d) describe how the three-wire cells are read — `maj3`
-through the parsed `cxDefs` (a `define` that does not resolve evaluates silently to `0`), the straight-line
-circuits at fuel `F+4`, the `assumes` assignment as three one-wire bands, and the block's binder prefix.
+This module binds the parsed `cuccaroMAJ` and `cuccaroUMA` blocks of `CainXu2026.prog` as `cxMAJReq`
+and `cxUMAReq`. It proves no row: its section notes (§2-§3d) describe how the three-wire cells are
+read — `maj3` through the parsed `cxDefs` (a `define` that does not resolve evaluates silently to
+`0`), the straight-line circuits at fuel `F+4`, the `assumes` assignment as three one-wire bands,
+and the block's binder prefix.
 -/
 
 set_option autoImplicit false

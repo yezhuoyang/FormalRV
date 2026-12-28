@@ -19,8 +19,6 @@ and the flip.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.IonQ.Driver
 
@@ -73,8 +71,8 @@ def eDepM : GExpr :=
 
 /-- The first lookup, as written. -/
 def eFirst : Circ :=
-  .call "iqQrom2" [.var "w0", .var "nb", eXw, .add eXw (.var "w0"), .add (.var "nb") (.lit 1), .lit 0,
-    eCtl, .lit 0, .lit 0, eQ] (MapExpr.gen (.var "#i"))
+  .call "iqQrom2" [.var "w0", .var "nb", eXw, .add eXw (.var "w0"),
+    .add (.var "nb") (.lit 1), .lit 0, eCtl, .lit 0, .lit 0, eQ] (MapExpr.gen (.var "#i"))
 
 /-- The point addition of window `m + 1`, as written. -/
 def eAdd : Circ :=

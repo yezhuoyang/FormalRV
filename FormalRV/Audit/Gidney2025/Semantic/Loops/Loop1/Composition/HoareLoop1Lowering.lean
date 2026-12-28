@@ -16,8 +16,6 @@ the loop's own call environment (`iteration_lower`); the whole body is the canon
 (`body_lower`). -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Lowering
 
@@ -341,7 +339,7 @@ theorem body_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (hD : 2 ≤ v 
     (elabAt gGadgets aenv (G + 27) (parentEnv v) body).toBaseCom
       aenv (v "dim") (parentEnv v) 0 = some (command v aenv) := by
   rw [body_shape, elab_forRange]
-  simp only [parentEnv, nexpr_eval, List.find?_cons, String.reduceBEq, beq_self_eq_true,
+  simp only [parentEnv, nexpr_eval, List.find?_cons, beq_self_eq_true,
     Option.map_some, Option.getD_some, Nat.sub_zero]
   rw [command, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   exact ExE.toBaseCom_unrollAsc_lt aenv (parentEnv v) 0 _ _ (v "W1")

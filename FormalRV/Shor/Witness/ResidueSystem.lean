@@ -59,7 +59,7 @@ theorem Seg.append {lo mid hi : ℕ} {l1 l2 : List ℕ} (h1 : Seg lo l1 mid) (h2
 /-- Discrete logs mod a prime with a primitive root. -/
 theorem exists_log {p g x : ℕ} (hp : p.Prime) (hg : orderOf (g : ZMod p) = p - 1)
     (hx : x % p ≠ 0) : ∃ e < p - 1, g ^ e % p = x % p := by
-  haveI := Fact.mk hp
+  have := Fact.mk hp
   have hp2 := hp.two_le
   have hg0 : (g : ZMod p) ≠ 0 := by
     intro h0
@@ -71,11 +71,11 @@ theorem exists_log {p g x : ℕ} (hp : p.Prime) (hg : orderOf (g : ZMod p) = p -
   set ug := Units.mk0 (g : ZMod p) hg0
   set ux := Units.mk0 (x : ZMod p) hx0
   have hord : orderOf ug = p - 1 := by
-    rw [← orderOf_units]; simpa [ug] using! hg
+    rw [← orderOf_units]; simpa [ug] using hg
   have hinj : Set.InjOn (fun e : ℕ => ug ^ e) (Finset.range (p - 1) : Set ℕ) := by
     intro a ha b hb hab
-    exact pow_injOn_Iio_orderOf (x := ug) (by rw [hord]; simpa using! ha)
-      (by rw [hord]; simpa using! hb) hab
+    exact pow_injOn_Iio_orderOf (x := ug) (by rw [hord]; simpa using ha)
+      (by rw [hord]; simpa using hb) hab
   have hcard : ((Finset.range (p - 1)).image (fun e : ℕ => ug ^ e)).card =
       Fintype.card (ZMod p)ˣ := by
     rw [Finset.card_image_of_injOn hinj, Finset.card_range, ZMod.card_units]
@@ -84,7 +84,7 @@ theorem exists_log {p g x : ℕ} (hp : p.Prime) (hg : orderOf (g : ZMod p) = p -
   refine ⟨e, Finset.mem_range.mp he, ?_⟩
   have h1 : ((g ^ e : ℕ) : ZMod p) = (x : ZMod p) := by
     have := congrArg (fun u : (ZMod p)ˣ => (u : ZMod p)) hpow
-    simpa [ug, ux] using! this
+    simpa [ug, ux] using this
   exact (ZMod.natCast_eq_natCast_iff' _ _ _).mp h1
 
 #verify_clean incAbove_spec

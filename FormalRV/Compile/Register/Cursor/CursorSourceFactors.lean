@@ -4,8 +4,8 @@ import FormalRV.Compile.Execution.CanonicalSourceExecution
 /-!
 # Source factors resolved to cursor observation ports
 
-Independently interpreted source factors resolve to the exact ports used by the generated cursor observation
-(`resolved`). Successful source bounds and target grounding are syntactic evidence.
+Independently interpreted source factors resolve to the exact ports used by the generated cursor
+observation (`resolved`). Successful source bounds and target grounding are syntactic evidence.
 -/
 
 namespace FormalRV.Compile.CursorSourceFactors

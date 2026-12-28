@@ -3,11 +3,11 @@ import FormalRV.Compile.Lowering.Records.SymbolicPorts
 /-!
 # Port exports of preparations
 
-Preparation exports describe reserved syntax independently of the execution branch. This module defines the
-exports `exports` and their actual writes `actual`, with `shape`, `represented`, `writes` and `prepare`. Each
-CCZ port receives its own export. Guarded exports are barriers even on the taken branch, so the same compiler
-environment is sound for either outcome; `escaping` shows that keeping a broad barrier is sound for an
-escaping loop.
+Preparation exports describe reserved syntax independently of the execution branch. This module
+defines the exports `exports` and their actual writes `actual`, with `shape`, `represented`,
+`writes` and `prepare`. Each CCZ port receives its own export. Guarded exports are barriers even on
+the taken branch, so the same compiler environment is sound for either outcome; `escaping` shows
+that keeping a broad barrier is sound for an escaping loop.
 -/
 
 namespace FormalRV.Compile.PortPreparation
@@ -85,7 +85,7 @@ theorem escaping (env : Environment) (family : String) (older : List Export)
     (ports : PortHistory.Map) (tracked : Tracks env family older ports)
     (writes : List PortHistory.Write) :
     Tracks env family (.barrier none :: older) (PortHistory.apply writes ports) := by
-  simpa [history] using! tracked.prepend env family older ports
+  simpa [history] using tracked.prepend env family older ports
     [(.barrier none, writes)] (by simp [Represents])
 
 #verify_clean shape

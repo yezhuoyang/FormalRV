@@ -6,12 +6,13 @@ import FormalRV.Compile.Execution.RankedExecution
 /-!
 # File-level quantum certificates with dynamic preparation
 
-This module gives file-level quantum certificates with dynamic preparation. The executable stage (`certify`,
-`check`, `check_sound`) produces a `Certificate` after checking the original source and target trees, all
-resource bands, code rank and signs, and the changing port and record derivation from the `initialCursor`. The
-semantic stage uses finite operator diagrams for delivery and observation (`Certificate.observed_correct`). An
-initial encoder and finite observation equations yield `Certificate.encoded_correct` for arbitrary logical
-input, without an assumed initial physical codespace or an assumed source/target channel equality.
+This module gives file-level quantum certificates with dynamic preparation. The executable stage
+(`certify`, `check`, `check_sound`) produces a `Certificate` after checking the original source and
+target trees, all resource bands, code rank and signs, and the changing port and record derivation
+from the `initialCursor`. The semantic stage uses finite operator diagrams for delivery and
+observation (`Certificate.observed_correct`). An initial encoder and finite observation equations
+yield `Certificate.encoded_correct` for arbitrary logical input, without an assumed initial physical
+codespace or an assumed source/target channel equality.
 -/
 
 namespace FormalRV.Compile.CheckedPreparationExecution
@@ -42,8 +43,8 @@ structure Certificate (source : SourceFile) (target : File) (environment : Envir
     (CheckedExecution.targetContext environment) target.body.spine = .ok instructions
   after : Cursor
   matched : PreparationMatch.Derivation code target.mergedDecls (initialCursor environment)
-    (SourceExecution.expand source.gadgets callFuel (CheckedExecution.sourceContext environment) body)
-    instructions after
+    (SourceExecution.expand source.gadgets callFuel (CheckedExecution.sourceContext environment)
+    body) instructions after
   operators : instructions.all (PreparationMatch.quantumCheck code width place inventory) = true
 
 def certify (source : SourceFile) (target : File) (environment : Environment)
@@ -52,7 +53,8 @@ def certify (source : SourceFile) (target : File) (environment : Environment)
     (loopBudget : Nat := 1000) (callFuel : Nat := 100) (syntaxBudget : Nat := 1000) :
     Except String (Certificate source target environment width place inventory
       loopBudget callFuel syntaxBudget) := do
-  if hshape : ValidationTraversal.checkFile source target environment loopBudget callFuel = true then
+  if hshape : ValidationTraversal.checkFile source target environment loopBudget callFuel =
+    true then
     match hc : target.codes with
     | [code] =>
       let some witness := producer code | throw "preparation certificate: missing code-rank witness"
@@ -70,8 +72,10 @@ def certify (source : SourceFile) (target : File) (environment : Environment)
               (SourceExecution.expand source.gadgets callFuel
                 (CheckedExecution.sourceContext environment) body) instructions
             | throw "preparation certificate: source/target action, port or record mismatch"
-          if ho : instructions.all (PreparationMatch.quantumCheck code width place inventory) = true then
-            return ⟨code, hc, rank, body, hs, hshape, instructions, he, matched.val, matched.property, ho⟩
+          if ho : instructions.all (PreparationMatch.quantumCheck code width place inventory) =
+            true then
+            return ⟨code, hc, rank, body, hs, hshape, instructions, he, matched.val,
+              matched.property, ho⟩
           else throw "preparation certificate: invalid observable supports or virtual placement"
     | _ => throw "preparation certificate: expected one declared code"
   else throw "preparation certificate: whole-file scope, protocol or resource check failed"
@@ -80,17 +84,21 @@ def check (source : SourceFile) (target : File) (environment : Environment)
     (width : Nat) (place : Placement) (inventory : List GroundFactor)
     (producer : RankedExecution.WitnessProducer)
     (loopBudget : Nat := 1000) (callFuel : Nat := 100) (syntaxBudget : Nat := 1000) : Bool :=
-  match certify source target environment width place inventory producer loopBudget callFuel syntaxBudget with
+  match certify source target environment width place inventory producer loopBudget callFuel
+    syntaxBudget with
   | .ok _ => true
   | .error _ => false
 
 theorem check_sound (source : SourceFile) (target : File) (environment : Environment)
     (width : Nat) (place : Placement) (inventory : List GroundFactor)
     (producer : RankedExecution.WitnessProducer) (loopBudget callFuel syntaxBudget : Nat)
-    (h : check source target environment width place inventory producer loopBudget callFuel syntaxBudget = true) :
-    Nonempty (Certificate source target environment width place inventory loopBudget callFuel syntaxBudget) := by
+    (h : check source target environment width place inventory producer loopBudget callFuel
+    syntaxBudget = true) :
+    Nonempty (Certificate source target environment width place inventory loopBudget callFuel
+    syntaxBudget) := by
   unfold check at h
-  cases hc : certify source target environment width place inventory producer loopBudget callFuel syntaxBudget with
+  cases hc : certify source target environment width place inventory producer loopBudget callFuel
+    syntaxBudget with
   | ok c => exact ⟨c⟩
   | error message => simp [hc] at h
 
@@ -99,10 +107,11 @@ variable {source : SourceFile} {target : File} {environment : Environment}
   {loopBudget callFuel syntaxBudget : Nat}
 
 theorem Certificate.observed_correct {L : Type*} [Fintype L] [DecidableEq L]
-    (c : Certificate source target environment width place inventory loopBudget callFuel syntaxBudget)
-    (logical : LogicalModel L) (services : DeliveryModel (Fin (2 ^ width)))
+    (c : Certificate source target environment width place inventory loopBudget callFuel
+    syntaxBudget) (logical : LogicalModel L) (services : DeliveryModel (Fin (2 ^ width)))
     (observations : Ports → Kraus (Fin (2 ^ width)) L)
-    (compatible : PreparationObservedSimulation.Compatible logical (AddressedExecution.model width place)
+    (compatible : PreparationObservedSimulation.Compatible logical
+    (AddressedExecution.model width place)
       c.code target.mergedDecls services observations c.matched)
     (servicesValid : ∀ action ∈ c.instructions,
       PreparationMatch.DeliveryLaws c.code width place inventory services action)
@@ -112,17 +121,19 @@ theorem Certificate.observed_correct {L : Type*} [Fintype L] [DecidableEq L]
       CodeRankCertificate.SignedConsistent c.code ∧
       ∃ outputs,
         TargetExecution.denote
-          (TargetExecution.densityLeaf (AddressedExecution.model width place) c.code (delivery services))
+          (TargetExecution.densityLeaf (AddressedExecution.model width place) c.code
+          (delivery services))
           target.gadgets syntaxBudget callFuel (CheckedExecution.targetContext environment)
           target.body state = .ok outputs ∧
         Instrument.eval (ObservedPreparationExecution.sourceLeaf logical) source.gadgets callFuel
           (CheckedExecution.sourceContext environment) c.body
           (observeState (observations (initialCursor environment).ports) {} initial state) =
             .ok (outputs.map (observeState (observations c.after.ports) c.after.records initial)) ∧
-        ExecutionSimulation.Valid (AddressedExecution.GlobalSpace c.code width place inventory) outputs := by
+        ExecutionSimulation.Valid (AddressedExecution.GlobalSpace c.code width place inventory)
+        outputs := by
   refine ⟨c.rank.rank_correct, c.rank.signed_consistent, ?_⟩
-  exact PreparationObservedSimulation.execution_correct logical c.code target.mergedDecls width place
-    inventory services observations initial source.gadgets target.gadgets
+  exact PreparationObservedSimulation.execution_correct logical c.code target.mergedDecls
+    width place inventory services observations initial source.gadgets target.gadgets
     (CheckedExecution.sourceContext environment) (CheckedExecution.targetContext environment)
     c.body target.body callFuel callFuel syntaxBudget c.instructions c.expanded
     (initialCursor environment) c.after c.matched compatible c.operators servicesValid state hs
@@ -131,34 +142,40 @@ theorem Certificate.observed_correct {L : Type*} [Fintype L] [DecidableEq L]
 follow from finite certificates. The remaining layout evidence is operator equality, not a
 postulated channel equation; concrete producers must discharge it for the actual allocation. -/
 theorem Certificate.encoded_correct {logicalWidth : Nat}
-    (c : Certificate source target environment width place inventory loopBudget callFuel syntaxBudget)
+    (c : Certificate source target environment width place inventory loopBudget callFuel
+    syntaxBudget)
     (logical : LogicalModel (Fin (2 ^ logicalWidth))) (services : DeliveryModel (Fin (2 ^ width)))
     (observations : Ports → Kraus (Fin (2 ^ width)) (Fin (2 ^ logicalWidth)))
-    (compatible : PreparationObservedSimulation.Compatible logical (AddressedExecution.model width place)
+    (compatible : PreparationObservedSimulation.Compatible logical
+    (AddressedExecution.model width place)
       c.code target.mergedDecls services observations c.matched)
     (servicesValid : ∀ action ∈ c.instructions,
       PreparationMatch.DeliveryLaws c.code width place inventory services action)
     (encoding : PreparationInitial.EncodingCertificate c.code width logicalWidth place inventory)
     (initialObservation : PreparationInitial.Certificate
       (observations (initialCursor environment).ports) encoding.matrix)
-    (initial : CReg → Nat → Bool) (outcomes : TargetExecution.Pair → Bool) (ρ : Density logicalWidth) :
-    encoding.matrix.conjTranspose * encoding.matrix = 1 ∧
+    (initial : CReg → Nat → Bool) (outcomes : TargetExecution.Pair → Bool)
+    (ρ : Density logicalWidth) : encoding.matrix.conjTranspose * encoding.matrix = 1 ∧
       Module.finrank (ZMod 2) (CodeRankCertificate.stabilizerSpan c.code) + c.code.k = c.code.n ∧
       CodeRankCertificate.SignedConsistent c.code ∧
       ∃ outputs,
         TargetExecution.denote
-          (TargetExecution.densityLeaf (AddressedExecution.model width place) c.code (delivery services))
+          (TargetExecution.densityLeaf (AddressedExecution.model width place) c.code
+          (delivery services))
           target.gadgets syntaxBudget callFuel (CheckedExecution.targetContext environment)
-          target.body { quantum := encodeDensity encoding.matrix ρ, outcomes := outcomes } = .ok outputs ∧
+          target.body { quantum := encodeDensity encoding.matrix ρ, outcomes := outcomes } =
+          .ok outputs ∧
         Instrument.eval (ObservedPreparationExecution.sourceLeaf logical) source.gadgets callFuel
           (CheckedExecution.sourceContext environment) c.body { quantum := ρ, records := initial } =
             .ok (outputs.map (observeState (observations c.after.ports) c.after.records initial)) ∧
-        ExecutionSimulation.Valid (AddressedExecution.GlobalSpace c.code width place inventory) outputs := by
+        ExecutionSimulation.Valid (AddressedExecution.GlobalSpace c.code width place inventory)
+          outputs := by
   have hobs : observeState (observations (initialCursor environment).ports) {} initial
       { quantum := encodeDensity encoding.matrix ρ, outcomes := outcomes } =
         { quantum := ρ, records := initial } := by
     change ({ quantum := ((observations (initialCursor environment).ports).run
-      (encodeDensity encoding.matrix ρ)), records := initial } : Instrument.State (Density logicalWidth)) = _
+      (encodeDensity encoding.matrix ρ)), records := initial } : Instrument.State
+      (Density logicalWidth)) = _
     rw [initialObservation.correct]
   have result := c.observed_correct logical services observations compatible servicesValid initial
     { quantum := encodeDensity encoding.matrix ρ, outcomes := outcomes } (encoding.codespace ρ)

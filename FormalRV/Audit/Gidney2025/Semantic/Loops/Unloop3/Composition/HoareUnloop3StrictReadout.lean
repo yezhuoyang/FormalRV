@@ -3,16 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 /-!
 # Strict reverse step: second readout, flag corrections and statement 14
 
-This module covers the second readout and the flag corrections of the third loop's strict reverse step: one
-readout outcome through its parsed row (`cond_readout_stage`), the classical records of that readout
-(`readout_classical_stage`), the statement-14 label map (`s14Label`, `s14LabelL`, `step14Cmd`), and the
-conditional arm on labels. `cond_after_flag` gives statement 15 at every outcome of the second readout, and
-`cond_marginal` gives it as one retained marginal.
+This module covers the second readout and the flag corrections of the third loop's strict reverse
+step: one readout outcome through its parsed row (`cond_readout_stage`), the classical records of
+that readout (`readout_classical_stage`), the statement-14 label map (`s14Label`, `s14LabelL`,
+`step14Cmd`), and the conditional arm on labels. `cond_after_flag` gives statement 15 at every
+outcome of the second readout, and `cond_marginal` gives it as one retained marginal.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.ReadoutGraphCaller
 
@@ -81,8 +79,6 @@ end FormalRV.Audit.Gidney2025.ReadoutGraphCaller
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -326,8 +322,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -492,7 +486,8 @@ theorem s14_transfer (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "ell" 
       (hf p hin')
   simp only [postCells, List.mem_append] at hp'
   rcases hp' with (((((((hr0 | hcz) | hfl) | hpz) | hl2) | hcm) | hm2) | hrl) | hrh
-  · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hr0
+  · obtain ⟨k, hk, rfl⟩ :=
+      (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hr0
     rw [update_neq _ _ _ _ (by dsimp only; omega)]
     have := addback_helper v h f r.val
       (result (v "ell") (v "modulus")
@@ -501,7 +496,8 @@ theorem s14_transfer (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "ell" 
     simp only [Nat.zero_testBit]
     rw [show v "helpBase" + 3 * k = v "helpBase" + (3 * k + 0) by omega]
     simpa using! this
-  · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hcz
+  · obtain ⟨k, hk, rfl⟩ :=
+      (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hcz
     rw [update_neq _ _ _ _ (by dsimp only; omega)]
     have := addback_helper v h f r.val
       (result (v "ell") (v "modulus")
@@ -623,8 +619,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -719,7 +713,8 @@ theorem lookup2_output_meets (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
       fit_app (fit_app (carryZ_fit v h) (flagC_fit v h)) (recCmp_fit v h) p hp'
     have hpos : (v "ppBase" + 2 ^ (2 * v "w3") ≤ p.1 ∨ p.1 < v "ppBase") ∧
         ∀ j < v "ell" + 1, p.1 ≠ v "helpBase" + 3 * j := by
-      simp only [carryZ, flagC, flag, recCmp, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
+      simp only [carryZ, flagC, flag, recCmp, List.mem_append,
+        FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
         mem_zeroBandCells, List.mem_singleton] at hp'
       rcases hp' with (⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩ <;> dsimp only <;>
         exact ⟨by omega, fun j hj ↦ by omega⟩
@@ -746,7 +741,7 @@ theorem lookup2_output_meets (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
       rw [testBit_bitWord _ _ _ hk]
       have := mem (rail0 v 0) (fun p hp' ↦ by simp only [postCells, List.mem_append]; tauto)
         _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
-      simpa [Nat.zero_testBit] using! this
+      simpa [Nat.zero_testBit] using this
     rw [hz, Bool.false_xor]
     rfl
   · intro p hp'
@@ -821,7 +816,8 @@ theorem supported_readout (v : String → Nat) (h : Layout v) (tbl : Nat → Nat
     (by
       intro m p hp' q hq
       have := hK q hq
-      simp only [L, List.mem_append, rail0, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp'
+      simp only [L, List.mem_append, rail0,
+        FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp'
       rcases hp' with ⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩ <;> dsimp only <;> omega)
     (by
       intro m
@@ -840,7 +836,8 @@ theorem supported_readout (v : String → Nat) (h : Layout v) (tbl : Nat → Nat
           have cellsOf (u : Nat → Bool) (hu : ReadoutAdm v tbl u)
               (hm : ewWord (v "addrBase") (2 * v "w3") u = m.val) : ∀ p ∈ L m, u p.1 = p.2 := by
             intro p hp'
-            simp only [L, List.mem_append, rail0, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp'
+            simp only [L, List.mem_append, rail0,
+              FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp'
             rcases hp' with ⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩
             · exact hu.1 k hk
             · have := hu.2 k hk
@@ -858,7 +855,8 @@ theorem supported_readout (v : String → Nat) (h : Layout v) (tbl : Nat → Nat
         labelOf (v "dim") z p.1 = p.2) : ReadoutAdm v tbl (labelOf (v "dim") z) := by
     refine ⟨fun k hk ↦ hz _ (List.mem_append_left _ ((mem_zeroBandCells _ _ _).mpr
       ⟨k, hk, rfl⟩)), fun k hk ↦ ?_⟩
-    exact hz _ (List.mem_append_right _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))
+    exact hz _ (List.mem_append_right _
+      ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))
   exact ⟨conv i hc.1, conv j hc.2⟩
 
 #verify_clean supported_readout
@@ -867,8 +865,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -1137,8 +1133,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -1185,7 +1179,8 @@ theorem postCells_rs (v : String → Nat) (h : Layout v) : ∀ p ∈ postCells v
   intro p hp' q hq
   obtain ⟨j, hj, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq
   simp only [postCells, rail0, carryZ, flagC, flag, ppZ, recL2, recCmp, recMx2, recRelL,
-    recRelH, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hp'
+    recRelH, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
+    mem_zeroBandCells, List.mem_singleton] at hp'
   rcases hp' with (((((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | rfl) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩ <;>
     dsimp only <;> omega
@@ -1314,10 +1309,10 @@ theorem unselected_after_flag :
       rcases List.mem_append.mp hq' with hq' | hq'
       · obtain ⟨k, hk, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq'
         have := recCmp_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using! this
+        simpa using this
       · obtain ⟨k, hk, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq'
         have := recL2_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using! this)
+        simpa using this)
     (Meets (postCells v)) (meets_invariant rs (postCells v) (postCells_fit v h)
       (postCells_rs v h))
     (recordProj (v "dim") (fixup v + 1) false) (fun f g ↦ uns f * star (uns g)) id
@@ -1330,12 +1325,12 @@ theorem unselected_after_flag :
     (fun f g _ _ ↦ by
       change forgetRest _ _ (BaseUCom.proj (fixup v + 1) (v "dim") false *
         outerOf (v "dim") f g * (BaseUCom.proj (fixup v + 1) (v "dim") false)ᴴ) = _
-      rw [proj_outerOf (v "dim") _ hq false f g] <;> rfl)
+      rw [proj_outerOf (v "dim") _ hq false f g]; rfl)
     _ (step14_supported F c v h hv aenv ht S a lab table hpp hrec hin lookupRow subRow clean
       cAB hcAB hrAB callees) Finset.univ w Fl Gl
     (fun x _ hw ↦ flag_meets F c v h hv aenv ht S a lab table hpp hrec lookupRow subRow clean
       x hw) hM
-  simpa only [condRecs, List.append_assoc, id] using! stage
+  simpa only [condRecs, List.append_assoc, id] using stage
 
 include h hv ht hpp hrec hin lookupRow subRow clean hcAB hrAB callees lookupRow2 cmpRow
   mxRow2 in
@@ -1420,10 +1415,10 @@ theorem cond_after_flag (m2 : Fin (2 ^ (v "ell" + 1))) :
       rcases List.mem_append.mp hq with hq | hq
       · obtain ⟨k, hk, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq
         have := recCmp_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using! this
+        simpa using this
       · obtain ⟨k, hk, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq
         have := recL2_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using! this)
+        simpa using this)
     (Meets (postCells v)) (meets_invariant rs (postCells v) (postCells_fit v h)
       (postCells_rs v h))
     (unselectedLin v m2)
@@ -1443,14 +1438,14 @@ theorem cond_after_flag (m2 : Fin (2 ^ (v "ell" + 1))) :
       rw [proj_outerOf (v "dim") _ hq false f g, RecordPartition.branch_smul,
         branch_outerOf hrec2 m2 f g, smul_smul]
       congr 2
-      simp only [uns, reads, id]
+      simp only [uns, reads]
       by_cases h1 : ewWord (rec2 v) (v "ell" + 1) f = m2.val <;>
         by_cases h2 : ewWord (rec2 v) (v "ell" + 1) g = m2.val <;> simp [h1, h2])
     sigma (step14_supported F c v h hv aenv ht S a lab table hpp hrec hin lookupRow subRow clean
       cAB hcAB hrAB callees) Finset.univ w Fl Gl
     (fun x _ hw ↦ flag_meets F c v h hv aenv ht S a lab table hpp hrec lookupRow subRow clean
       x hw) hM
-  simpa only [List.append_assoc, id] using! stage
+  simpa only [List.append_assoc, id] using stage
 
 include h hv ht hpp hrec hin lookupRow subRow clean hcAB hrAB callees lookupRow2 cmpRow
   mxRow2 in

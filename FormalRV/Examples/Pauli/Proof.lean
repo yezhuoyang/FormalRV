@@ -10,16 +10,17 @@ import FormalRV.Arithmetic.Correctness
 /-!
 # Source spec of `Pauli.prog` proved
 
-This module reads the `program` spec row of `FormalRV/Examples/Pauli/Pauli.prog` (`pauliReq`), pins its binders,
-`requires`, `assumes` and `ensures` against the parse by `rfl`, and proves the source triple `pauli_correct` for
-the one-gate program `X(0)`, following the primer's `probe_correct` arm for arm. `pauli_pre_gives_dim_pos`
-derives the `0 < dim` that the triple needs from the precondition, and `pauli_pre_is_satisfiable` exhibits a
-witness. `FormalRV.Examples.Pauli.PPMSpecSat` uses the triple to discharge the `.qppm` obligation.
+This module reads the `program` spec row of `FormalRV/Examples/Pauli/Pauli.prog` (`pauliReq`), pins
+its binders, `requires`, `assumes` and `ensures` against the parse by `rfl`, and proves the source
+triple `pauli_correct` for the one-gate program `X(0)`, following the primer's `probe_correct` arm
+for arm. `pauli_pre_gives_dim_pos` derives the `0 < dim` that the triple needs from the
+precondition, and `pauli_pre_is_satisfiable` exhibits a witness.
+`FormalRV.Examples.Pauli.PPMSpecSat` uses the triple to discharge the `.qppm` obligation.
 
 The `.qppm` obligation takes the source triple as a hypothesis at each admitted point
-(`ppmSpecSat_of_denote_cEquiv`, `ppmSpecSat_of_resourceLocal`); proving it here means the obligation rests on
-no assumed `.prog` spec. The `none` in each pinned `Assertion` is its `err` field: every block is an exact
-claim, with no `within` bound.
+(`ppmSpecSat_of_denote_cEquiv`, `ppmSpecSat_of_resourceLocal`); proving it here means the obligation
+rests on no assumed `.prog` spec. The `none` in each pinned `Assertion` is its `err` field: every
+block is an exact claim, with no `within` bound.
 -/
 
 namespace FormalRV.Examples.Pauli
@@ -114,7 +115,7 @@ theorem pauli_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h0 : 0 <
   -- …and the output wire value is the file's `1 ⊕ v`
   have e0 : G 0
       = Nat.testBit (toN (SExpr.evalF de fuel cc ((SExpr.lit 1).xor (SExpr.var "v")))) 0 := by
-    have hG0 : G 0 = !(g 0) := by simp [hG, update]
+    have hG0 : G 0 = !(g 0) := by simp [hG]
     rw [hG0, hgv]
     simp only [SExpr.evalF, rt]
     exact (hx _).symm
@@ -141,7 +142,7 @@ theorem pauli_pre_gives_dim_pos (de : DefEnv) (fuel : Nat) (dim : Nat) (e : List
   unfold SpecBlock.pre at h
   rw [pauli_binders] at h
   have h0 := h 0 (by simp [toN, toI, SExpr.evalF])
-  simp only [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar] at h0
+  simp only [Ctx.withVar] at h0
   obtain ⟨hn, hnd⟩ := h0
   simp [SProp'.holds, SExpr.evalF, Ctx.lookupVar, toI] at hn hnd
   omega
@@ -164,6 +165,6 @@ theorem pauli_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
   intro jv hjv
   show SProp'.holds de fuel _ pauliReq.requires
   rw [pauli_requires]
-  simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toI, toN]
+  simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toI]
 
 end FormalRV.Examples.Pauli

@@ -4,14 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.ModAddSub.HoareModA
 /-!
 # Readout cell layout and parsed source row for the adder readout
 
-This module fixes the readout cell layout (`readCells`), the argument values and context of the readout call
-(`readoutValues`, `readoutContext`), and discharges the measured operand through the actual parsed X-readout
-pre/post row (`readout_source`). It does not prove the whole-parent composition; that work is to be done
-through the parsed assertions, not through callee-body locality.
+This module fixes the readout cell layout (`readCells`), the argument values and context of the
+readout call (`readoutValues`, `readoutContext`), and discharges the measured operand through the
+actual parsed X-readout pre/post row (`readout_source`). It does not prove the whole-parent
+composition; that work is to be done through the parsed assertions, not through callee-body
+locality.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareAdderReadoutChain
 

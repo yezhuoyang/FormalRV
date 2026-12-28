@@ -9,8 +9,6 @@ namespace FormalRV.CompilerExportTests.RecordAliasControls
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation AddressedPauliMatrix
 open RecordAliasSnapshot (source target)
-set_option maxRecDepth 20000
-set_option maxHeartbeats 8000000
 
 def environment (i j : Nat) : Environment := { vars := [("i", i), ("j", j)] }
 def code := target.codes[0]

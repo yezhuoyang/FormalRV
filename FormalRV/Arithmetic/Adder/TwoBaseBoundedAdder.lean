@@ -3,15 +3,15 @@ import FormalRV.Arithmetic.Adder
 /-!
 # Two-base bounded adder interface
 
-This module defines `TwoBaseBoundedAdder`, a width-aware adder interface whose accumulator and addend
-live at independent base offsets `accBase` and `addBase`, as the faithful Gidney two-register product-add
-(`b += a*k`, `a -= b*kInv`) needs. Its indices `accIdx n accBase i` and `addIdx n addBase i` take the
-width, disjointness `acc_add_disjoint` is bounded to `i, j < n`, and every layout-dependent obligation
-(`sumCorrect`, `addendRestored`, `ancRestored`, `frame`, `wellTyped`) is conditioned on a predicate
-`valid n accBase addBase`; the footprint is the bounding interval
-`[accBase, accBase + span n accBase addBase)`. It also defines `Adder.toTwoBaseBounded`, which views every
-single-base `Adder` as the degenerate case `addBase = accBase`; the contiguous instance
-`contiguousPackedAdder` is in `ContiguousTransport.lean`.
+This module defines `TwoBaseBoundedAdder`, a width-aware adder interface whose accumulator and
+addend live at independent base offsets `accBase` and `addBase`, as the faithful Gidney two-register
+product-add (`b += a*k`, `a -= b*kInv`) needs. Its indices `accIdx n accBase i` and
+`addIdx n addBase i` take the width, disjointness `acc_add_disjoint` is bounded to `i, j < n`, and
+every layout-dependent obligation (`sumCorrect`, `addendRestored`, `ancRestored`, `frame`,
+`wellTyped`) is conditioned on a predicate `valid n accBase addBase`; the footprint is the bounding
+interval `[accBase, accBase + span n accBase addBase)`. It also defines `Adder.toTwoBaseBounded`,
+which views every single-base `Adder` as the degenerate case `addBase = accBase`; the contiguous
+instance `contiguousPackedAdder` is in `ContiguousTransport.lean`.
 
 ## Instances
 
@@ -23,8 +23,8 @@ single-base `Adder` as the degenerate case `addBase = accBase`; the contiguous i
 ## Scope
 
 The footprint used by `frame` and `wellTyped` is a single bounding interval anchored at `accBase`,
-so `valid` must place the addend block inside it (`accBase ≤ addBase`, addend fitting below the top).
-A fully relocatable footprint, with the addend block below `accBase` or far away under a
+so `valid` must place the addend block inside it (`accBase ≤ addBase`, addend fitting below the
+top). A fully relocatable footprint, with the addend block below `accBase` or far away under a
 disjoint-union footprint, is not provided by this interface.
 -/
 

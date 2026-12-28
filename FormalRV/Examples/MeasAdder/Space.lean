@@ -8,37 +8,38 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Space column of the measured Gidney adder: qubit wires and record slots
 
-This module proves the measured adder's space line on its two index spaces through three ledgers over the
-elaborated program: `WirL` for the merged `Circ.wires` (`measAdder_elab_wires`, `wAll_bnd`, `wAll_lower`),
-`QubL` for `Circ.qubitWires`, which is exactly `[0, 3n)` (`qAll_bnd`, `qAll_lower`), and `SloL` for
-`Circ.measSlots`, which is exactly the `n` slots `cb + i`, each written once, in ascending order
-(`sAll_eq_map_range`, `measAdder_measSlots_ascending`). From these it discharges `measAdder_R_space_holds` and
-`measAdder_R_space_split_holds`, derives `hNmoves` from `hS` (`measAdder_N_moves_of_S`), shows that a CX with
-an out-of-band target is the projector onto `|0⟩` of its control, hence the identity on a released wire
-(`cx_out_of_band_target_is_proj0`, `cx_out_of_band_channel_is_identity`), and assembles the records
-`measAdderSpec_repairedN` and `measAdderSpec_sixSlotsFilled`. Negative controls show the record slots escape
-the qubit band in `Circ.wires` (`wAll_records_escape_the_qubit_band`).
+This module proves the measured adder's space line on its two index spaces through three ledgers
+over the elaborated program: `WirL` for the merged `Circ.wires` (`measAdder_elab_wires`, `wAll_bnd`,
+`wAll_lower`), `QubL` for `Circ.qubitWires`, which is exactly `[0, 3n)` (`qAll_bnd`, `qAll_lower`),
+and `SloL` for `Circ.measSlots`, which is exactly the `n` slots `cb + i`, each written once, in
+ascending order (`sAll_eq_map_range`, `measAdder_measSlots_ascending`). From these it discharges
+`measAdder_R_space_holds` and `measAdder_R_space_split_holds`, derives `hNmoves` from `hS`
+(`measAdder_N_moves_of_S`), shows that a CX with an out-of-band target is the projector onto `|0⟩`
+of its control, hence the identity on a released wire (`cx_out_of_band_target_is_proj0`,
+`cx_out_of_band_channel_is_identity`), and assembles the records `measAdderSpec_repairedN` and
+`measAdderSpec_sixSlotsFilled`. Negative controls show the record slots escape the qubit band in
+`Circ.wires` (`wAll_records_escape_the_qubit_band`).
 
 ## Index spaces and the slot map
 
 The record base is `cb = 3n` (`cbOf`): the program passes `3·n` to `gidneyAddMeasured`, so the
 whole-program ledger rungs name `.mul (.lit 3) (.var "n")`, and `3n ≤ cbOf env` is the unconditional
 `measAdder_recSep` rather than a hypothesis. `Circ.wires` and `Layering.opSupports` put qubits and
-record slots in one index space, so `wAll_bnd` is stated against any `B` dominating both columns; the
-bound `3(j+2)` alone fails once the records sit above the qubits, and `wAll_bnd_of_cb_small` recovers it
-where it holds. That merged ledger is the true statement about `Circ.wires` but not the route to
-`measAdder_R_space_holds`, which is stated on `Circ.qubitWires` (which drops the record index) and
-`Circ.measSlots`, and pins the record band two-sidedly and write-once. `gidneyMeasReverse` allocates
-slots in time order, so slot `cb + k` is written by cell `n − 1 − k` and `Circ.measSlots` is ascending
-(`sAll_is_not_the_old_descending_order`); the per-gadget slot entries take the slot itself, and the
-qubit column does not depend on it. The ledgers rewrite through the elaborate instead of reducing it,
-so they hold at every `n`.
+record slots in one index space, so `wAll_bnd` is stated against any `B` dominating both columns;
+the bound `3(j+2)` alone fails once the records sit above the qubits, and `wAll_bnd_of_cb_small`
+recovers it where it holds. That merged ledger is the true statement about `Circ.wires` but not the
+route to `measAdder_R_space_holds`, which is stated on `Circ.qubitWires` (which drops the record
+index) and `Circ.measSlots`, and pins the record band two-sidedly and write-once.
+`gidneyMeasReverse` allocates slots in time order, so slot `cb + k` is written by cell `n − 1 − k`
+and `Circ.measSlots` is ascending (`sAll_is_not_the_old_descending_order`); the per-gadget slot
+entries take the slot itself, and the qubit column does not depend on it. The ledgers rewrite
+through the elaborate instead of reducing it, so they hold at every `n`.
 
 ## The earlier `N` disjunction
 
 Its two disjuncts were believed true of the shipped program, so `N` could not be refuted. The
-coherence disjunct was a falsifier for the superseded Z-basis release. The width-one route claimed that
-at `dim = 3` or `4` an out-of-band write is the zero matrix, but `pad_ctrl` splits as
+coherence disjunct was a falsifier for the superseded Z-basis release. The width-one route claimed
+that at `dim = 3` or `4` an out-of-band write is the zero matrix, but `pad_ctrl` splits as
 `pad_u m proj0 + pad_u m proj1 * pad_u n M` and an out-of-band target kills only the second summand:
 `CX 2 4` at `dim = 3` is `P₀` on wire 2 (`measAdder_cx24_at_dim3_is_proj0`), the identity on the
 released wire (`cx_out_of_band_channel_is_identity`). `FormalRV.Examples.MeasAdder.GadgetSpec` keeps
@@ -50,7 +51,6 @@ open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Examples.MeasAdder.Spec
 
@@ -134,13 +134,15 @@ private theorem wl_elab_ite_pos {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (
     (a b : Circ) (hp : p.eval eenv aenv = true) {L : List Nat}
     (ha : WirL lenv aenv (elabAt genv aenv f eenv a) L) :
     WirL lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) L :=
-  FormalRV.QParamSpec.Core.Ledger.elab_ite_pos (Q := fun c => WirL lenv aenv c L) genv aenv f eenv a b hp ha
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_pos (Q := fun c => WirL lenv aenv c L) genv aenv f eenv
+    a b hp ha
 
 private theorem wl_elab_ite_neg {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (p : GPred)
     (a b : Circ) (hp : p.eval eenv aenv = false) {L : List Nat}
     (hbb : WirL lenv aenv (elabAt genv aenv f eenv b) L) :
     WirL lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) L :=
-  FormalRV.QParamSpec.Core.Ledger.elab_ite_neg (Q := fun c => WirL lenv aenv c L) genv aenv f eenv a b hp hbb
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_neg (Q := fun c => WirL lenv aenv c L) genv aenv f eenv a
+    b hp hbb
 
 theorem WirL_unrollAsc (env : VarEnv) (aenv : ArrEnv) {g : Nat → Circ}
     (F : Nat → List Nat) (hg : ∀ k, WirL env aenv (g k) (F k))
@@ -642,9 +644,10 @@ theorem measAdder_N_moves_of_S
 
 /-- **`CX 2 4` at `dim = 3` is `P₀` on wire 2 — not the zero matrix.**
 `pad_ctrl dim m n M = pad_u dim m proj0 + pad_u dim m proj1 * pad_u dim n M`
-(`pad_ctrl` in `FormalRV/Core/UnitarySem/GateMatricesAndPadding.lean`).  `pad_u_ill_typed` kills only the second summand when the
-target is out of range; the first survives.  So the route `measAdder_S_at_width_one`'s (was `measAdder_N_false_at_width_one`)
-docstring names — "`pad_u` off the register is the zero matrix" — does not reach `c_eval … = 0`. -/
+(`pad_ctrl` in `FormalRV/Core/UnitarySem/GateMatricesAndPadding.lean`).  `pad_u_ill_typed` kills
+only the second summand when the target is out of range; the first survives.  So the route
+`measAdder_S_at_width_one`'s (was `measAdder_N_false_at_width_one`) docstring names — "`pad_u` off
+the register is the zero matrix" — does not reach `c_eval … = 0`. -/
 theorem cx_out_of_band_target_is_proj0 (dim m n : Nat) (h : dim ≤ n) :
     uc_eval (BaseUCom.CNOT m n : BaseUCom dim) = pad_u dim m proj0 := by
   show ueval_cnot dim m n = _
@@ -686,7 +689,8 @@ theorem cx_out_of_band_target_acts_as_identity (dim m n : Nat) (hn : dim ≤ n) 
     uc_eval (BaseUCom.CNOT m n : BaseUCom dim) * f_to_vec dim f = f_to_vec dim f := by
   rw [cx_out_of_band_target_is_proj0 dim m n hn]
   show FormalRV.Framework.BaseUCom.proj m dim false * f_to_vec dim f = _
-  rw [FormalRV.Framework.proj_false_on_f_to_vec dim m hm f, ite_eq_right (by rw [hf]; exact Bool.false_ne_true)]
+  rw [FormalRV.Framework.proj_false_on_f_to_vec dim m hm f,
+    ite_eq_right (by rw [hf]; exact Bool.false_ne_true)]
 
 /-- …and therefore the whole `Com.embedU` cell is the identity channel on that basis state. -/
 theorem cx_out_of_band_channel_is_identity (dim m n : Nat) (hn : dim ≤ n) (hm : m < dim)
@@ -758,13 +762,15 @@ private theorem ql_elab_ite_pos {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (
     (a b : Circ) (hp : p.eval eenv aenv = true) {L : List Nat}
     (ha : QubL lenv aenv (elabAt genv aenv f eenv a) L) :
     QubL lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) L :=
-  FormalRV.QParamSpec.Core.Ledger.elab_ite_pos (Q := fun c => QubL lenv aenv c L) genv aenv f eenv a b hp ha
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_pos (Q := fun c => QubL lenv aenv c L) genv aenv f eenv
+    a b hp ha
 
 private theorem ql_elab_ite_neg {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (p : GPred)
     (a b : Circ) (hp : p.eval eenv aenv = false) {L : List Nat}
     (hbb : QubL lenv aenv (elabAt genv aenv f eenv b) L) :
     QubL lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) L :=
-  FormalRV.QParamSpec.Core.Ledger.elab_ite_neg (Q := fun c => QubL lenv aenv c L) genv aenv f eenv a b hp hbb
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_neg (Q := fun c => QubL lenv aenv c L) genv aenv f eenv a
+    b hp hbb
 
 theorem QubL_unrollAsc (env : VarEnv) (aenv : ArrEnv) {g : Nat → Circ}
     (F : Nat → List Nat) (hg : ∀ k, QubL env aenv (g k) (F k))
@@ -1202,7 +1208,7 @@ theorem mem_sRevSeg (cb : Nat) : forall (m : Nat), forall s, s ∈ sRevSeg cb m 
       · obtain ⟨t, ht, hts⟩ := ih s h
         exact ⟨t, by omega, hts⟩
       · refine ⟨k, by omega, ?_⟩
-        simpa [sMInt] using! h
+        simpa [sMInt] using h
 
 /-- The converse membership rung — needed for the surjectivity half of the record band, which the
 `3i+2` form never had to supply. -/
@@ -1282,20 +1288,23 @@ private theorem sl_elab_ite_pos {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (
     (a b : Circ) (hp : p.eval eenv aenv = true) {L : List Nat}
     (ha : SloL lenv aenv (elabAt genv aenv f eenv a) L) :
     SloL lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) L :=
-  FormalRV.QParamSpec.Core.Ledger.elab_ite_pos (Q := fun c => SloL lenv aenv c L) genv aenv f eenv a b hp ha
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_pos (Q := fun c => SloL lenv aenv c L) genv aenv f eenv
+    a b hp ha
 
 private theorem sl_elab_ite_any {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (p : GPred)
     (a b : Circ)
     (ha : SloL lenv aenv (elabAt genv aenv f eenv a) [])
     (hb : SloL lenv aenv (elabAt genv aenv f eenv b) []) :
     SloL lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) [] :=
-  FormalRV.QParamSpec.Core.Ledger.elab_ite_any (Q := fun c => SloL lenv aenv c []) genv aenv f eenv p a b ha hb
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_any (Q := fun c => SloL lenv aenv c []) genv aenv f eenv
+    p a b ha hb
 
 private theorem sl_elab_ite_neg {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (p : GPred)
     (a b : Circ) (hp : p.eval eenv aenv = false) {L : List Nat}
     (hbb : SloL lenv aenv (elabAt genv aenv f eenv b) L) :
     SloL lenv aenv (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) L :=
-  FormalRV.QParamSpec.Core.Ledger.elab_ite_neg (Q := fun c => SloL lenv aenv c L) genv aenv f eenv a b hp hbb
+  FormalRV.QParamSpec.Core.Ledger.elab_ite_neg (Q := fun c => SloL lenv aenv c L) genv aenv f eenv a
+    b hp hbb
 
 theorem SloL_unrollAsc (env : VarEnv) (aenv : ArrEnv) {g : Nat → Circ}
     (F : Nat → List Nat) (hg : ∀ k, SloL env aenv (g k) (F k))
@@ -1563,12 +1572,12 @@ theorem sAll_carries (cb j : Nat) : ∀ s ∈ sAll cb j, ∃ i, i < j + 2 ∧ s 
   intro s hs
   replace hs : s ∈ sMLast cb ++ (sRevSeg cb j ++ sMFirst (cb + j + 1)) := hs
   rcases List.mem_append.mp hs with h | h
-  · exact ⟨0, by omega, by have : s = cb := by simpa [sMLast] using! h
+  · exact ⟨0, by omega, by have : s = cb := by simpa [sMLast] using h
                            omega⟩
   · rcases List.mem_append.mp h with h | h
     · obtain ⟨t, ht, hts⟩ := mem_sRevSeg cb j s h
       exact ⟨1 + t, by omega, by omega⟩
-    · exact ⟨j+1, by omega, by have : s = cb + j + 1 := by simpa [sMFirst] using! h
+    · exact ⟨j+1, by omega, by have : s = cb + j + 1 := by simpa [sMFirst] using h
                                omega⟩
 
 /-- The record band, as an interval — the form `measAdder_R_space`'s fourth conjunct asks for. -/
@@ -1606,7 +1615,8 @@ proof was `⟨wAll_bnd j, wAll_lower j⟩` on `Circ.wires`; that obligation is g
 false — see §W6. -/
 theorem measAdder_R_space_holds : measAdder_R_space := by
   intro dim env hw
-  obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by have := ((measAdder_W_eq dim env).mp hw).1; omega⟩
+  obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 :=
+    ⟨nOf env - 2, by have := ((measAdder_W_eq dim env).mp hw).1; omega⟩
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [measAdder_elab_qubitWires env j hj, hj]; exact qAll_bnd j
   · rw [measAdder_elab_qubitWires env j hj, hj]; exact qAll_lower j
@@ -1644,7 +1654,8 @@ theorem sAll_is_not_the_old_descending_order : sAll 9 1 ≠ [11, 10, 9] := by
 
 theorem measAdder_R_space_split_holds : measAdder_R_space_split := by
   intro dim env hw
-  obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by have := ((measAdder_W_eq dim env).mp hw).1; omega⟩
+  obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 :=
+    ⟨nOf env - 2, by have := ((measAdder_W_eq dim env).mp hw).1; omega⟩
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [measAdder_elab_qubitWires env j hj, hj]; exact qAll_bnd j
   · rw [measAdder_elab_qubitWires env j hj, hj]; exact qAll_lower j
@@ -1691,8 +1702,8 @@ noncomputable def measAdderSpec_sixSlotsFilled
 Measured on the shipped `elabProg` at `[("n", n)]`, where `cbOf = 3n`: `Circ.measSlots` is
 `[3,3]` / `[6,7]` / `[9,10,11]` / `[12,13,14,15]` at `n = 1,2,3,4`; `Circ.wires ⊆ [0,3n)` fails at
 every `n ∈ {2,…,8}` (`n = 2` gives `[0..7]`); `Circ.qubitWires` is exactly `[0,3n)` two-sidedly at
-`n ∈ {2,…,8}` and not at `n = 1`.  The control is stated at a named point (`cb = 9`, `j = 1`, which is
-the program's own base at `n = 3`) and, in `measAdder_wires_escape_the_qubit_band`, at every
+`n ∈ {2,…,8}` and not at `n = 1`.  The control is stated at a named point (`cb = 9`, `j = 1`, which
+is the program's own base at `n = 3`) and, in `measAdder_wires_escape_the_qubit_band`, at every
 `W`-admitted width, on `Circ.wires` of the actual `elabProg`. -/
 
 /-- **The `3(j+2)` bound on `Circ.wires` is refuted, at a named point.**  At `cb = 9`, `n = 3`

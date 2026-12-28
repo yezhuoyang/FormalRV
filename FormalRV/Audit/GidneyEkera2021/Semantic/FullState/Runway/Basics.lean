@@ -9,7 +9,6 @@ exponent expression `E`, in any define table, and proves its value `ampE_value`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace GERunway
 

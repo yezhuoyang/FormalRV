@@ -5,11 +5,12 @@ import FormalRV.Core.PadAction.PadActionGateEntry.EntryFormulaAndBasisAction
 /-!
 # Canonical reset partition versus padded circuit operators
 
-This module proves that the canonical source reset partition and the padded circuit operators `pad_u` have the
-same numeric basis after reversing the wire index. `pad_index` and `pad_entries` compare indices and entries,
-`partition_operator` and `partition_operator_at` move a padded operator into the partition, and
-`reset_operator` does the same for a reset Kraus term `reset`. The identities hold for arbitrary local
-matrices, so they apply to every reset Kraus term and to entangled spectator inputs.
+This module proves that the canonical source reset partition and the padded circuit operators
+`pad_u` have the same numeric basis after reversing the wire index. `pad_index` and `pad_entries`
+compare indices and entries, `partition_operator` and `partition_operator_at` move a padded operator
+into the partition, and `reset_operator` does the same for a reset Kraus term `reset`. The
+identities hold for arbitrary local matrices, so they apply to every reset Kraus term and to
+entangled spectator inputs.
 -/
 
 namespace FormalRV.Compile.CanonicalPaddedOperator
@@ -58,7 +59,7 @@ theorem partition_operator_at (width start : Nat) (bounds : start + 1 ≤ width)
         (Fin (2 ^ (width - start - 1) * 2 ^ start)) ℂ) ⊗ₖ M := by
   obtain ⟨extra, rfl⟩ := Nat.exists_eq_add_of_le bounds
   have he : start + 1 + extra - start - 1 = extra := by omega
-  simpa only [he] using! partition_operator start extra M
+  simpa only [he] using partition_operator start extra M
 
 noncomputable def reset (ψ : Fin 2 → ℂ) (old : Fin 2) : Matrix (Fin 2) (Fin 2) ℂ :=
   fun i j ↦ if j = old then ψ i else 0

@@ -201,7 +201,7 @@ theorem mathlib_nums_zero_eq (o m : Nat) (_h_m_pos : 0 < m) :
   rw [show ((((o : Nat) : ℝ) / ((m : Nat) : ℝ)) : ℝ)
       = ((((o : Nat) : ℚ) / ((m : Nat) : ℚ) : ℚ) : ℝ) from by push_cast; ring]
   rw [Rat.floor_cast, Rat.floor_natCast_div_natCast]
-  push_cast; rfl
+  rfl
 
 /-- **Mathlib's `dens 0` for `o/m`** (ℝ-version): direct from
 `zeroth_den_eq_one`. The 0-th convergent denominator is always 1. -/

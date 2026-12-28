@@ -4,12 +4,12 @@ import FormalRV.Compile.Lowering.Records.ScopedRecordOrigins
 /-!
 # Symbolic selectors for a single affine loop writer
 
-This module produces symbolic selectors for a single affine writer in a retained loop: `produce` (with
-`choose`) searches the arithmetic inverse and lexical reader binders, checks re-substitution and range
-containment, and returns a proof `Receipt`. The emitted band keeps the producer base and iteration pitch
-(`Receipt.band`, `Receipt.range`, `Receipt.band_at`), and `Receipt.latest`, `Receipt.lookup` and
-`Receipt.relocated` give the selected writer. No loop expansion, outcome history or index-inversion proof is
-supplied by the caller.
+This module produces symbolic selectors for a single affine writer in a retained loop: `produce`
+(with `choose`) searches the arithmetic inverse and lexical reader binders, checks re-substitution
+and range containment, and returns a proof `Receipt`. The emitted band keeps the producer base and
+iteration pitch (`Receipt.band`, `Receipt.range`, `Receipt.band_at`), and `Receipt.latest`,
+`Receipt.lookup` and `Receipt.relocated` give the selected writer. No loop expansion, outcome
+history or index-inversion proof is supplied by the caller.
 -/
 
 namespace FormalRV.Compile.SymbolicFamilySelector
@@ -107,7 +107,7 @@ theorem Receipt.latest (receipt : Receipt scope family reg index) (env : Environ
   have sites : family.sites = [0] := by simp [Family.sites, receipt.single, List.range_succ]
   have entry : family.entry 0 = receipt.entry := by simp [Family.entry, receipt.single]
   have active : taken trip 0 = true :=
-    known 0 (by simp [sites]) (by simpa [entry] using! receipt.certain) trip inside
+    known 0 (by simp [sites]) (by simpa [entry] using receipt.certain) trip inside
   have selected := SymbolicLoopAffine.candidate_sound receipt.identity
     (fun name ↦ (env.vars.lookup name).getD 0) env.arrays
   change receipt.entry.index.eval

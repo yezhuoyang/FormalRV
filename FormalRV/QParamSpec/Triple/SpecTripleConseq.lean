@@ -4,9 +4,9 @@ import FormalRV.QParamSpec.QParam.QParamCompose
 # Rule of consequence for spec triples
 
 This module proves the rule of consequence on the postcondition side of `specTriple`, which lets two
-gadget specs chain when the first's postcondition implies the second's precondition rather than equalling
-it. `postHolds` and `runPost` name the postcondition side, `specTriple_eq_runPost` restates `specTriple`
-through them, and `SpecTriple.weakenPost` is the rule.
+gadget specs chain when the first's postcondition implies the second's precondition rather than
+equalling it. `postHolds` and `runPost` name the postcondition side, `specTriple_eq_runPost`
+restates `specTriple` through them, and `SpecTriple.weakenPost` is the rule.
 
 Hoare logic sequences `{P} A {Q}` and `{P'} B {R}` into `{P} A ⨾ B {R}` given `Q ⟹ P'`; the middle
 premise is an implication, not textual equality. The sequence rules `SpecTriple.seqBlind` and

@@ -31,7 +31,6 @@ open FormalRV.Compile FormalRV.Compile.Passes FormalRV.Compile.Passes.Layout
 open FormalRV.QParamPPM (QParamPPMAST PPMGadgetEnv)
 
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 /-- Cache a parsed source program (gadgets and body) as a definition.  This proves nothing:
 each use proves the association with the file text separately, in the kernel. -/
@@ -57,8 +56,8 @@ def sourceProgram (text : String) : Option (PPMGadgetEnv × QParamPPMAST) :=
 merged types named by arity, data family `LogicData`. -/
 def validateFile (s : PPMGadgetEnv × QParamPPMAST) (t : FormalRV.QParamQEC.Syntax.File) : Bool :=
   match t.codes with
-  | [code] => validateProgram "LogicData" ⟨code.d, fun n ↦ "merged" ++ toString n, [], fun _ ↦ none, fun _ ↦ false, true⟩
-      code.stabs.length code.k s.1 s.2 t.gadgets t.body
+  | [code] => validateProgram "LogicData" ⟨code.d, fun n ↦ "merged" ++ toString n, [], fun _ ↦ none,
+    fun _ ↦ false, true⟩ code.stabs.length code.k s.1 s.2 t.gadgets t.body
   | _ => false
 
 /-! ### `PauliCall` -/

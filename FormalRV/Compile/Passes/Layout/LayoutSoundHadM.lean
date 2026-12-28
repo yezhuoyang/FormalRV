@@ -23,8 +23,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL PLayout PFam FusedGate Trio phiF phiO phiL
-  toffPorts toffRecords toffV toffVLeaves toffGItems
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
+  PLayout PFam FusedGate Trio phiF phiO phiL toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
@@ -37,7 +38,8 @@ open FormalRV.Compile.PreparationExecution (arity ket)
 open FormalRV.Compile.Passes.Layout
 open scoped Kronecker
 
-variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout} {dc lw k : Nat}
+variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout}
+    {dc lw k : Nat}
   {π π₁ π₂ π₃ : Protocol} {ck : String → Nat} {πm : ProtocolM} {sums : String → Option GSum}
   {C : IdxExpr} {bound : Nat} {F : List Fact}
 
@@ -51,8 +53,8 @@ each clean to `1/128 · √2H (view R) √2H†` (`hadBranches_view`); the gadge
 `1/32 · √2H (view R) √2H†` (`had_gate_density`, the ancilla dead); four equal parts of each
 target branch pair with the source branches. -/
 theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
-    (hR₁ : 0 < π₁.rounds) (hR₂ : 0 < π₂.rounds) (hR₃ : 0 < π₃.rounds) {vctx : VContext} {env : Env} (hA : Agrees fams vctx env)
-    (Γ : LState) {q : LFactor} {xFirst : Bool} {h : Trio} {w : Nat}
+    (hR₁ : 0 < π₁.rounds) (hR₂ : 0 < π₂.rounds) (hR₃ : 0 < π₃.rounds) {vctx : VContext} {env : Env}
+    (hA : Agrees fams vctx env) (Γ : LState) {q : LFactor} {xFirst : Bool} {h : Trio} {w : Nat}
     (width₁ reserve₁ width₂ reserve₂ width₃ reserve₃ : IdxExpr)
     (hq : q.lfam ∈ fams) (hfree : opsFree [.data q] = true)
     (hpfree : h.ports.all srcFree = true)
@@ -60,9 +62,11 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     (hdist : (sdistinct h.r₀ h.r₁ && sdistinct h.r₂ h.r₃ && sdistinct h.r₄ h.r₅) = true)
     (hports : (pdistinct h.a₀ h.a₁ && pdistinct h.a₀ h.a₂ && pdistinct h.a₁ h.a₂) = true)
     (hkind : q.lkind = .z)
-    (hwidth₁ : ∀ env : Env, env.eval width₁ = π₁.rounds * cksum ck (parentBlocks (env.target [q.asX, ancillaFactor Γ.cur.logical .z])))
+    (hwidth₁ : ∀ env : Env, env.eval width₁ =
+    π₁.rounds * cksum ck (parentBlocks (env.target [q.asX, ancillaFactor Γ.cur.logical .z])))
     (hwidth₂ : ∀ env : Env, env.eval width₂ = π₂.rounds * cksum ck (parentBlocks (env.target [q])))
-    (hwidth₃ : ∀ env : Env, env.eval width₃ = π₃.rounds * cksum ck (parentBlocks (env.target [ancillaFactor Γ.cur.logical .x, q.asX])))
+    (hwidth₃ : ∀ env : Env, env.eval width₃ =
+    π₃.rounds * cksum ck (parentBlocks (env.target [ancillaFactor Γ.cur.logical .x, q.asX])))
     (hw0 : 0 < w)
     (hmir : h.records.all (fun r ↦ !Γ.mirror.contains r.reg) = true)
     (hok : LeavesOK N dc lw callOK vctx (.leaf (.hadamard q xFirst h)))
@@ -71,7 +75,8 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     ∃ K, SimK E env Γ (Γ.afterHadM π₁ π₂ π₃ reserve₁ reserve₂ reserve₃ w h.ports h.records)
       (vevalBody (vLeafL N dc lw) vcall vctx (.leaf (.hadamard q xFirst h)))
       (runBody M qcall env
-        (hadBlockM π₁ π₂ π₃ q Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ width₃ reserve₃ w)) K := by
+        (hadBlockM π₁ π₂ π₃ q Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ width₃ reserve₃ w))
+        K := by
   /- §1. The premises. -/
   obtain ⟨⟨words, hwords⟩, hfit⟩ := hok
   obtain ⟨wq, hvq⟩ : ∃ wq, vWordL N dc lw vctx (.data q) = some wq := by
@@ -180,17 +185,24 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
   have hqx : yq ≠ xw := hport_q xw hxdc
   have hgq := groundWord_vdata (dc := dc) (lw := lw) (k := k) hA hq hqp hqg hvq
   have hgqx := groundWord_vdata (dc := dc) (lw := lw) (k := k) (f := q.asX) hA hq hqp hqg hvx
-  have hgz : groundWord N dc lw k (env.ground (ancillaFactor Γ.cur.logical .z)) = some (.z, xw.val) :=
+  have hgz : groundWord N dc lw k (env.ground (ancillaFactor Γ.cur.logical .z)) =
+    some (.z, xw.val) :=
     groundWord_anc hA.lfam Γ.cur.logical .z hb
-  have hgx : groundWord N dc lw k (env.ground (ancillaFactor Γ.cur.logical .x)) = some (.x, xw.val) :=
+  have hgx : groundWord N dc lw k (env.ground (ancillaFactor Γ.cur.logical .x)) =
+    some (.x, xw.val) :=
     groundWord_anc hA.lfam Γ.cur.logical .x hb
   have hqX : q.asX.lfam ∈ fams := hq
-  obtain ⟨hPV₁, hfix₁⟩ := E.logical _ [(.x, yq.val), (.z, xw.val)] P₁ (by simp [groundWords, Env.target, hgqx, hgz, hyq]) hP₁
-  obtain ⟨hPV₂, hfix₂⟩ := E.logical _ [(q.lkind, yq.val)] P₂ (by simp [groundWords, Env.target, hgq, hyq]) hP₂
-  obtain ⟨hPV₃, hfix₃⟩ := E.logical _ [(.x, xw.val), (.x, yq.val)] P₃ (by simp [groundWords, Env.target, hgqx, hgx, hyq]) hP₃
+  obtain ⟨hPV₁, hfix₁⟩ := E.logical _ [(.x, yq.val), (.z, xw.val)] P₁
+    (by simp [groundWords, Env.target, hgqx, hgz, hyq]) hP₁
+  obtain ⟨hPV₂, hfix₂⟩ := E.logical _ [(q.lkind, yq.val)] P₂
+    (by simp [groundWords, Env.target, hgq, hyq]) hP₂
+  obtain ⟨hPV₃, hfix₃⟩ := E.logical _ [(.x, xw.val), (.x, yq.val)] P₃
+    (by simp [groundWords, Env.target, hgqx, hgx, hyq]) hP₃
   obtain ⟨hPzV, -⟩ := E.logical _ [(.z, xw.val)] Pz (by simp [groundWords, Env.target, hgz]) hPz
-  obtain ⟨hPmV, -⟩ := E.logical _ [(.x, yq.val)] Pm (by simp [groundWords, Env.target, hgqx, hyq]) hPm
-  obtain ⟨hPqV, -⟩ := E.logical _ [(q.lkind, yq.val)] Pq (by simp [groundWords, Env.target, hgq, hyq]) hPq
+  obtain ⟨hPmV, -⟩ := E.logical _ [(.x, yq.val)] Pm (by simp [groundWords, Env.target, hgqx, hyq])
+    hPm
+  obtain ⟨hPqV, -⟩ := E.logical _ [(q.lkind, yq.val)] Pq
+    (by simp [groundWords, Env.target, hgq, hyq]) hPq
   have hZx : product lw [(.z, xw.val)] = wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix :=
     Fusion.product_port .z xw
   have hXx : product lw [(.x, xw.val)] = wireOp lw xw (FormalRV.BQCode.Pauli.X).toMatrix :=
@@ -313,15 +325,16 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
       dataWire N vctx q) else (q.lkind,
         dataWire N vctx q)] = wireOp lw yq (Fusion.hAxisM xFirst) := by
     cases xFirst
-    · simpa [Fusion.hAxisM] using! hZq_prod
-    · simpa [Fusion.hAxisM] using! hXq_prod
+    · simpa [Fusion.hAxisM] using hZq_prod
+    · simpa [Fusion.hAxisM] using hXq_prod
   have hax' : product lw [if xFirst then (q.lkind, dataWire N vctx q)
       else ((FormalRV.PPM.Prog.PKind.x), dataWire N vctx q)] =
       wireOp lw yq (Fusion.hAxisM' xFirst) := by
     cases xFirst
-    · simpa [Fusion.hAxisM'] using! hXq_prod
-    · simpa [Fusion.hAxisM'] using! hZq_prod
-  have hrun := Fusion.runBase_had (k := 1) vctx (phiF N lw q) xFirst h (vWord_phi_of hvq) (vWord_phi_asX hvx) hf happ s
+    · simpa [Fusion.hAxisM'] using hXq_prod
+    · simpa [Fusion.hAxisM'] using hZq_prod
+  have hrun := Fusion.runBase_had (k := 1) vctx (phiF N lw q) xFirst h (vWord_phi_of hvq)
+    (vWord_phi_asX hvx) hf happ s
   rw [hax, hax'] at hrun
   obtain ⟨S, hS, hSlen, hSq, hSr⟩ : ∃ S : List (SState lw),
       vevalBody (vLeafL N dc lw) vcall vctx (.leaf (.hadamard q xFirst h)) s = .ok S ∧
@@ -330,7 +343,8 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
         (1 / 128 : ℂ) • (wireOp lw yq Fusion.hMat * ω'.view Rx * (wireOp lw yq Fusion.hMat)ᴴ)) ∧
       (∀ s' ∈ S, ∀ reg i, (∀ x ∈ h.records, ¬ (reg = x.reg ∧ i = env.eval x.idx)) →
         s'.records reg i = s.records reg i) := by
-    refine ⟨_, (leafL_run N dc lw vcall vctx _ s).trans hrun, Fusion.trioBranches_length .., fun s' hs' ↦ ?_, fun s' hs' reg i hi ↦ ?_⟩
+    refine ⟨_, (leafL_run N dc lw vcall vctx _ s).trans hrun, Fusion.trioBranches_length ..,
+      fun s' hs' ↦ ?_, fun s' hs' reg i hi ↦ ?_⟩
     · exact Fusion.hadBranches_view xFirst hy01 hy02 hy12
         (fun v hv ↦ hport_q v (by
           simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
@@ -372,14 +386,16 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     simp only [hc₃, Env.recAt, Cursors.had₃M, Cursors.had₂, Cursors.fused₁, Cursors.advance,
       Env.eval_add, Env.eval_lit]
     omega
-  have hO₄ : env.recAt (c₄.readoutBand w).lo = env.recAt Γ.cur.records + 2 * π₁.rounds + 2 * π₂.rounds + 2 * π₃.rounds := by
+  have hO₄ : env.recAt (c₄.readoutBand w).lo = env.recAt Γ.cur.records + 2 * π₁.rounds + 2 *
+    π₂.rounds + 2 * π₃.rounds := by
     simp only [hc₄, Env.recAt, Cursors.readoutBand, Cursors.had₄M, Cursors.had₃M, Cursors.had₂,
       Cursors.fused₁, Cursors.advance, Env.eval_add, Env.eval_lit]
     omega
   have hO₄h : env.recAt (c₄.readoutBand w).hi = env.recAt (c₄.readoutBand w).lo + w := by
     simp only [Env.recAt, Cursors.readoutBand, Env.eval_add, Env.eval_lit]
     omega
-  have hsel : ∀ (π' : Protocol), 0 < π'.rounds → ∀ (c : Cursors), env.recAt (c.selector π').lo = env.recAt c.records + 2 * π'.rounds - 2 ∧
+  have hsel : ∀ (π' : Protocol), 0 < π'.rounds → ∀ (c : Cursors), env.recAt (c.selector π').lo =
+    env.recAt c.records + 2 * π'.rounds - 2 ∧
       env.recAt (c.selector π').hi = env.recAt c.records + 2 * π'.rounds := by
     intro π' hπ' c
     constructor <;>
@@ -450,7 +466,8 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     obtain ⟨a, -, hya⟩ := hys _ hm
     simp only at hya
     omega
-  have hPo' : PortsOK dc k env (Γ.afterHadM π₁ π₂ π₃ reserve₁ reserve₂ reserve₃ w h.ports h.records) ω' := by
+  have hPo' : PortsOK dc k env (Γ.afterHadM π₁ π₂ π₃ reserve₁ reserve₂ reserve₃ w h.ports h.records)
+    ω' := by
     refine ⟨hPo.lfam, hsrc_data, ?_, ?_⟩
     · show PHolds env dc k ω' (fun _ ↦ False) (h.ports.map PEntry.mask ++ Γ.ports)
       refine pholds_prepend env dc k ω' Γ.ports _ _ (fun e he _ ↦ ?_) ?_
@@ -554,7 +571,8 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
       (∀ j, j < env.recAt Γ.cur.records → u.records j = tr j) ∧
       ∃ Rf : Density lw, u.quantum = encoded E Rf ∧
         ω'.view ((1 / 4 : ℂ) • Rf) =
-          (1 / 128 : ℂ) • (wireOp lw yq Fusion.hMat * ω'.view Rx * (wireOp lw yq Fusion.hMat)ᴴ) := by
+          (1 / 128 : ℂ) • (wireOp lw yq Fusion.hMat * ω'.view Rx *
+          (wireOp lw yq Fusion.hMat)ᴴ) := by
     intro u hu
     rw [hT16] at hu
     obtain ⟨v, hv, hu⟩ := List.mem_flatMap.mp hu

@@ -4,12 +4,12 @@ import FormalRV.QEC.BlockAddressing
 /-!
 # The `codes:` declaration of a `.qec` file and its addressing
 
-This module defines the `codes:` declaration that opens a `.qec` file, listing every code block family
-the program uses (`BlockFamily`, `QecDecl`), and the addresses `family[block][logical]` it licenses
-(`Addr`, `addrOK`). It also defines the idle resources the declaration alone determines: physical and
-logical qubit totals (`totalPhys`, `totalLogical`) and the CNOTs per round (`familyCxPerRound`,
-`idleCxOver`), with `xWtAt` returning `none` for an address outside the declaration. The checks are in
-`LayoutPins.lean`.
+This module defines the `codes:` declaration that opens a `.qec` file, listing every code block
+family the program uses (`BlockFamily`, `QecDecl`), and the addresses `family[block][logical]` it
+licenses (`Addr`, `addrOK`). It also defines the idle resources the declaration alone determines:
+physical and logical qubit totals (`totalPhys`, `totalLogical`) and the CNOTs per round
+(`familyCxPerRound`, `idleCxOver`), with `xWtAt` returning `none` for an address outside the
+declaration. The checks are in `LayoutPins.lean`.
 
 The design is `docs/design/QEC_SURFACE_DESIGN.md` §2.
 
@@ -31,9 +31,10 @@ reports one footprint for all of them).
 ## Scope
 
 No program IR is declared here; the declaration is the context a program is read against. All costs
-here are idle costs, what the declared blocks cost while only holding state. They are not negligible:
-with thousands of blocks and two in surgery, idle syndrome extraction outweighs the active work by
-orders of magnitude, which is why program duration is a QEC-layer quantity (`idleCxOver`).
+here are idle costs, what the declared blocks cost while only holding state. They are not
+negligible: with thousands of blocks and two in surgery, idle syndrome extraction outweighs the
+active work by orders of magnitude, which is why program duration is a QEC-layer quantity
+(`idleCxOver`).
 -/
 
 namespace FormalRV.QParamQEC

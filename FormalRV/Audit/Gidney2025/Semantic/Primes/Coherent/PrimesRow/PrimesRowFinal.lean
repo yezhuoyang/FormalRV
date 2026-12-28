@@ -3,15 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesRowBlo
 /-!
 # The framed `gPrimes` row at the prime loop
 
-This module proves that the framed `gPrimes` row holds at the prime loop's command: the `assumes` family is
-the loop family before the first prime, the loop carries it prime by prime through each prime's framed pair
-rows, and once every prime's records are forgotten the state is the `ensures` family. `p_blockAt` gives the
-row at one context, `p_block` the block at the prime loop, and `p_row` the row from each prime's parsed row.
+This module proves that the framed `gPrimes` row holds at the prime loop's command: the `assumes`
+family is the loop family before the first prime, the loop carries it prime by prime through each
+prime's framed pair rows, and once every prime's records are forgotten the state is the `ensures`
+family. `p_blockAt` gives the row at one context, `p_block` the block at the prime loop, and `p_row`
+the row from each prime's parsed row.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.PrimesFramed
 
@@ -128,16 +127,17 @@ theorem p_blockAt :
 end row
 
 /-- the framed `gPrimes` block at the prime loop -/
-theorem p_block (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
-    (hu : ∀ s, c.lookupVar s = (u s : ℂ))
+theorem p_block (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv)
+    (tb : Nat → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (hT : TB.At c) :
     Block prow gDefs (pFuel F u) c (u "dim") (loopC TB u aenv tb (u "P")) := by
   unfold Block
   rw [prow_binders]
   intro α hr
-  exact p_blockAt F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using! hu s)
-    (fun n ↦ by simpa [Ctx.lookupArr] using! ht n) (fun n ↦ by simpa [Ctx.lookupArr] using! hb n) hT hr
+  exact p_blockAt F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hu s)
+    (fun n ↦ by simpa [Ctx.lookupArr] using ht n) (fun n ↦ by simpa [Ctx.lookupArr] using hb n) hT
+    hr
 
 /-- the framed `gPrimes` row at the prime loop, from each prime's parsed row -/
 theorem p_row (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)

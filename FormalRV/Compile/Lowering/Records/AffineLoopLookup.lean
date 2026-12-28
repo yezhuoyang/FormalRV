@@ -3,10 +3,11 @@ import FormalRV.Compile.Lowering.Records.AffineLoopSummary
 /-!
 # Affine loop-export selectors by inversion and range checking
 
-This module computes a loop-export selector by affine inversion and range checking (`readEntry`, `readSites`,
-`resolve`, with `inversion`). A certain hit has the same last writer for every allowed outcome history, and an
-uncertain hit is refused; `readEntry_sound`, `readSites_sound` and `resolve_sound` prove this, with the
-row-separation admission check connecting site-grouped lookup to actual iteration order.
+This module computes a loop-export selector by affine inversion and range checking (`readEntry`,
+`readSites`, `resolve`, with `inversion`). A certain hit has the same last writer for every allowed
+outcome history, and an uncertain hit is refused; `readEntry_sound`, `readSites_sound` and
+`resolve_sound` prove this, with the row-separation admission check connecting site-grouped lookup
+to actual iteration order.
 -/
 
 namespace FormalRV.Compile.AffineLoopLookup
@@ -124,8 +125,8 @@ theorem readSites_sound (count : Nat) (entries : Nat → Entry) (certain : Nat �
           cases value with
           | none =>
               exact ih (fun s hs ↦ executes s (by simp [hs]))
-                (by simpa [readSites, found, Except.bind, Bind.bind] using! accepted)
-          | some pair => simpa [readSites, found, Except.bind, Bind.bind] using! accepted
+                (by simpa [readSites, found, Except.bind, Bind.bind] using accepted)
+          | some pair => simpa [readSites, found, Except.bind, Bind.bind] using accepted
 
 def resolve (count : Nat) (sites : List Nat) (entries : Nat → Entry) (certain : Nat → Bool)
     (pairs : Nat → Nat → TargetExecution.Pair) (reg : CReg) (index : Nat) :

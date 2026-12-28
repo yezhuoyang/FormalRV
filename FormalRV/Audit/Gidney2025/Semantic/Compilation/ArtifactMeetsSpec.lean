@@ -6,8 +6,8 @@ import FormalRV.Descent.Passes.Ground.GroundSpec
 # `Gidney2025.qppm` meets the `gidney2025` specification
 
 The pass chain's endpoint with `S-ACCX` and `S-ACCX-OPEN`
-(`ground_endpoint_synth_with false .autoOpen`) composed with the source's proved row (`TopSemantic.top_semantic`, from `TopRow4`) by specification transport
-(`endpoint_spec`).
+(`ground_endpoint_synth_with false .autoOpen`) composed with the source's proved row
+(`TopSemantic.top_semantic`, from `TopRow4`) by specification transport (`endpoint_spec`).
 
 At every parameter point meeting the row's `requires`, the artifact on disk, read by
 `groundDenote` under a certified synthesis policy, meets the approximate contract
@@ -30,7 +30,6 @@ admission (`GroundChannel.source_tracePres`).
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Gidney2025.Compilation
 

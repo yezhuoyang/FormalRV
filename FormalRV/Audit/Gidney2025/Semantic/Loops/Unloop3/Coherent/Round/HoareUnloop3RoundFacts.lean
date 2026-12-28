@@ -3,17 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnlo
 /-!
 # Round geometry from its parsed requires
 
-This module reads the round's geometry from its parsed `requires`: the two new conjuncts (the forward records'
-base above `top`, the exponent register below the residue; `rd_extra`), the halves' layouts at their call
-values (`hlay_of_round`, `hlayB_of_round`), the round's geometry (`rdGeo_of`), and the vent's record band
-(`rlink_of`).
+This module reads the round's geometry from its parsed `requires`: the two new conjuncts (the
+forward records' base above `top`, the exponent register below the residue; `rd_extra`), the halves'
+layouts at their call values (`hlay_of_round`, `hlayB_of_round`), the round's geometry (`rdGeo_of`),
+and the vent's record band (`rlink_of`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -35,8 +31,8 @@ def dlogRegE : SExpr :=
 /-- The round's two new geometry conjuncts. -/
 theorem rd_extra (F : Nat) (c : Ctx) (w : String → Nat) (hv : ∀ s, c.lookupVar s = (w s : ℂ))
     (hr : SProp'.holds l3Defs F c draftRound.requires) :
-    w "top" + w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb" ∧
-      w "dlogBase" + 3 * (w "W3a" * w "w3") ≤ w "resBase" := by
+    w "top" + w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + HoareUnloop3RecordSource.fourthWidth
+    w ≤ w "cb" ∧ w "dlogBase" + 3 * (w "W3a" * w "w3") ≤ w "resBase" := by
   have geo := round_old F c w hv hr
   have hj := (geo.reqA 0 geo.pos).j2
   simp only [HoareUnloop3HalfLowering.trip_j] at hj
@@ -48,7 +44,8 @@ theorem rd_extra (F : Nat) (c : Ctx) (w : String → Nat) (hv : ∀ s, c.lookupV
     (evalF_add_nat _ _ _ _ _ _ _ (vv "top") (evalF_mul_nat _ _ _ _ _ _ _ (vv "u2")
       (bw2E_value F c w hv))) (cwfE_value F c w hv (by omega))) (l4wE_value F c w hv))
     (vv "cb") etop, le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase")
-      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3) (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3a") (vv "w3"))))
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3)
+      (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3a") (vv "w3"))))
     (vv "resBase") edl⟩
 
 /-- HalfB's step layouts at its call values. -/
@@ -67,8 +64,8 @@ theorem hlay_of_round {T : Tables} (w : String → Nat) (tanf tb : Nat → Nat) 
   hlay_of_facts w tanf tb geo.pos (fun k2 hk2 ↦
     ⟨geo.reqA k2 hk2, hN.mod_le, (hN.tabs k2 hk2).tabA, (hN.tabs k2 hk2).ventA⟩)
 
-theorem hlayB_of_round {T : Tables} (w : String → Nat) (ms : Nat) (tanf tb : Nat → Nat) (geo : Geometry w)
-    (hN : RoundNum T w tanf tb) : HLayB (vbOf w ms) :=
+theorem hlayB_of_round {T : Tables} (w : String → Nat) (ms : Nat) (tanf tb : Nat → Nat)
+    (geo : Geometry w) (hN : RoundNum T w tanf tb) : HLayB (vbOf w ms) :=
   hlayB_of_facts (vbOf w ms) tanf tb geo.pos (fun k2 hk2 ↦
     ⟨stepReq_vb w ms k2 (geo.reqB k2 hk2), hN.mod_le,
       (tabsAt_vb w ms tanf tb k2 (hN.tabs k2 hk2)).tabB,

@@ -82,8 +82,8 @@ theorem c_eval_foldl_useq_two {dim : Nat} (cells : Nat → BaseCom dim) (a b : N
 #verify_clean FormalRV.Shor.ProgramAdapters.BaseComFold.c_eval_foldl_useq_two
 
 /-- **The rule is not symmetric in the index list.**  Reversing the list reverses the
-    composite, so a consumer may not silently swap `forRange` for `forRangeDown`: the two conclusions
-    are `cells b ∘ cells a` and `cells a ∘ cells b`, in that order.
+    composite, so a consumer may not silently swap `forRange` for `forRangeDown`: the two
+    conclusions are `cells b ∘ cells a` and `cells a ∘ cells b`, in that order.
 
     This is the control `c_eval_foldl_useq_two` needs.  A rule that had accidentally symmetrised —
     e.g. by folding with `Com.useq (cells k) acc` instead of `Com.useq acc (cells k)` — could not
@@ -125,8 +125,8 @@ be *stated* until the composite is known to preserve it.
 **The hypothesis is bounded to the index list — `∀ k ∈ ks`, not `∀ k`.**  That is deliberate and
 load-bearing.  Cells are indexed by wires, and in every real loop the wire grows with `k`; a `∀ k`
 premise would demand trace preservation at indices that run off the device, be unsatisfiable, and
-make the conclusion vacuous while still passing the proof gate.  This repo has been bitten by exactly
-that shape before.  §3's premise mentions only the indices the fold actually visits. -/
+make the conclusion vacuous while still passing the proof gate.  This repo has been bitten by
+exactly that shape before.  §3's premise mentions only the indices the fold actually visits. -/
 
 /-- **Pure matrix algebra — a complete two-operator Kraus map preserves trace.**
 
@@ -195,7 +195,7 @@ theorem psd_kraus_two {n : Nat} (K₁ K₂ ρ : Matrix (Fin n) (Fin n) ℂ) (h :
     (K₁ * ρ * K₁.conjTranspose + K₂ * ρ * K₂.conjTranspose).PosSemidef := by
   have e : ∀ K : Matrix (Fin n) (Fin n) ℂ, (K * ρ * K.conjTranspose).PosSemidef := by
     intro K
-    simpa [Matrix.conjTranspose_conjTranspose] using! h.conjTranspose_mul_mul_same K.conjTranspose
+    simpa [Matrix.conjTranspose_conjTranspose] using h.conjTranspose_mul_mul_same K.conjTranspose
   exact Matrix.PosSemidef.add (e K₁) (e K₂)
 
 #verify_clean FormalRV.Shor.ProgramAdapters.BaseComFold.psd_kraus_two

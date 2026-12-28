@@ -4,17 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxModexp.ScatterBandFr
 /-!
 # Master labels of the approximate modexp
 
-This module defines the approximate modexp's master label `labA`, with every record (the primes' and the
-tail's) clean, and the layout `ALay` its lemmas read, and shows how the mask, the prime loop and the tail
-read and rewrite it. On the prime loop's region the loop's label is the master label (`labU_labA`); on the
-tail's region so is the tail's label, whatever its accumulator word (`tl_labA`); and the mask's input and
-output labels, read at a master label, are that label and the label with the mask word (`lin_labA`,
-`lout_labA`).
+This module defines the approximate modexp's master label `labA`, with every record (the primes' and
+the tail's) clean, and the layout `ALay` its lemmas read, and shows how the mask, the prime loop and
+the tail read and rewrite it. On the prime loop's region the loop's label is the master label
+(`labU_labA`); on the tail's region so is the tail's label, whatever its accumulator word
+(`tl_labA`); and the mask's input and output labels, read at a master label, are that label and the
+label with the mask word (`lin_labA`, `lout_labA`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.ApproxFramed
 
@@ -80,8 +78,8 @@ theorem dA_tv (TB : Tables) (u : String → Nat) (y : Nat) :
   rw [dAf_vk]; unfold dA; simp (disch := decide) only [tv_ne]
 
 /-- on the tail's region, the tail's label is the master label, whatever its accumulator word -/
-theorem tl_labA (TB : Tables) (u : String → Nat) (L : ALay u) (tanf : Nat → Nat) (n z z' y e q : Nat)
-    (hq : RegT (tv u) q) :
+theorem tl_labA (TB : Tables) (u : String → Nat) (L : ALay u) (tanf : Nat → Nat)
+    (n z z' y e q : Nat) (hq : RegT (tv u) q) :
     tl TB (tv u) tanf n (z, y) q =
       labA u z' y (HoareLoop1Coherent.dl (calleeValues (tv u)) tanf n (dA TB (tv u) y) y) e q := by
   have G := L.G

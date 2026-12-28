@@ -3,10 +3,11 @@ import FormalRV.QParamSpec.QParam.QParamCompose
 /-!
 # GidneyEkera2021 resource proof: `mulInPlaceConst`, the circuit half: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops.MulInPlaceCircuit` that
-read no program: `mulAccCliffN`. GidneyEkera2021 use them.
-`FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops.MulInPlaceCircuit` keeps the rows that read
-`GE2021.prog`.
+The declarations of
+`FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops.MulInPlaceCircuit` that read no
+program: `mulAccCliffN`. GidneyEkera2021 use them.
+`FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops.MulInPlaceCircuit` keeps the rows
+that read `GE2021.prog`.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra

@@ -4,9 +4,9 @@ import FormalRV.Compile.Lowering.Scoped.ScopedSurgeryLowering
 /-!
 # Origin and separation facts for generated surgery
 
-This module shows that the allocation context supplies the origin and separation facts for generated surgery
-(`lower`, `checked`, `measurement`). Individual reservations support interleaving, and no interval-per-depth
-certificate is required.
+This module shows that the allocation context supplies the origin and separation facts for generated
+surgery (`lower`, `checked`, `measurement`). Individual reservations support interleaving, and no
+interval-per-depth certificate is required.
 -/
 
 namespace FormalRV.Compile.ScopedAllocationSurgery

@@ -5,14 +5,13 @@ import FormalRV.QParamSpecPPM.Surface.PPMCompileNorm
 
 This module binds `primerProgC`, the `prog_def` parse of `primer.prog`, and `primerQppm`, the
 `qppm_file_def` parse of the shipped `primer.qppm`, as the two terms a compilation equation through
-`compilePPM` and `railNorm` relates. Because `primer` is a library whose top-level program is `.nop` on both
-sides, the whole-program equation would hold vacuously and is deliberately not stated; the gadget-level
-equation between these two parses is left open.
+`compilePPM` and `railNorm` relates. Because `primer` is a library whose top-level program is `.nop`
+on both sides, the whole-program equation would hold vacuously and is deliberately not stated; the
+gadget-level equation between these two parses is left open.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Examples.Primer.ArtifactIsTheCompilation
 

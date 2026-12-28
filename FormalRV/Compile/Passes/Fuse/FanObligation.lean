@@ -126,7 +126,8 @@ theorem fanStmtOK_c (M : Model d) (wire : GroundFactor → Prop) (env : Env) (i 
             simp only [Conv.cStmt, Option.map_some, Option.map_none, Conv.cExtract, FanStmtOK,
               Env.extractParents, Conv.target_c]
   | mergeOp t m => cases m <;> simp only [Conv.cStmt, Option.map_none, Option.map_some, FanStmtOK]
-  | magic kind c x => cases x <;> simp only [Conv.cStmt, Option.map_none, Option.map_some, FanStmtOK]
+  | magic kind c x => cases x <;>
+    simp only [Conv.cStmt, Option.map_none, Option.map_some, FanStmtOK]
   | split x => cases x <;> simp only [Conv.cStmt, Option.map_none, Option.map_some, FanStmtOK]
   | _ => simp only [Conv.cStmt, FanStmtOK]
 
@@ -179,7 +180,7 @@ theorem fanOK_conv (M : Model d) (wire : GroundFactor → Prop)
     {fcallOK : Env → String → List IdxExpr → Prop} (hq : Layout.QCallRespects fcallOK)
     {q q' : Prog} (hc : Conv.conv q q' = true) {env : Env}
     (h : FanOK M wire fcallOK env q') : FanOK M wire fcallOK env q := by
-  have hn : Conv.normal q = Conv.normal q' := by simpa [Conv.conv] using! hc
+  have hn : Conv.normal q = Conv.normal q' := by simpa [Conv.conv] using hc
   rw [← fanOK_c M wire hq q, ← fanOK_items]
   show FanOK M wire fcallOK env (Conv.normal q)
   rw [hn]
@@ -192,7 +193,7 @@ theorem fanOK_conv' (M : Model d) (wire : GroundFactor → Prop)
     {fcallOK : Env → String → List IdxExpr → Prop} (hq : Layout.QCallRespects fcallOK)
     {q q' : Prog} (hc : Conv.conv q q' = true) {env : Env}
     (h : FanOK M wire fcallOK env q) : FanOK M wire fcallOK env q' := by
-  have hn : Conv.normal q = Conv.normal q' := by simpa [Conv.conv] using! hc
+  have hn : Conv.normal q = Conv.normal q' := by simpa [Conv.conv] using hc
   rw [← fanOK_c M wire hq q', ← fanOK_items]
   show FanOK M wire fcallOK env (Conv.normal q')
   rw [← hn]

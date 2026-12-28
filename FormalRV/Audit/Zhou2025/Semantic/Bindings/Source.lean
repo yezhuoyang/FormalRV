@@ -19,7 +19,6 @@ No `sorry`, no `axiom`, no `native_decide`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
 set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Zhou2025.Semantic

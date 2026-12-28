@@ -5,19 +5,18 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.Cascade
 /-!
 # Full-state rows of `cxCascade` and `accYSwapG`
 
-This module parses the `cxCascade` and `accYSwapG` gadgets of `GE2021.prog` and proves their full-state
-rows. The cascade xors a strided control register into a strided target register; its leaf row is read
-from its own gates (`cc_fold_eq`, `cc_pairAction`, `cc_parsedCall`, `cc_rowAction`) under the strided
-`requires` shape `stridedReq`. The swap is three cascade rows (`sw_parsedCall`, `sw_rowAction`). Both
-rows are stated with the shared strided words `getRegS` and `xorRegS` at every stride the `requires`
-admits.
+This module parses the `cxCascade` and `accYSwapG` gadgets of `GE2021.prog` and proves their
+full-state rows. The cascade xors a strided control register into a strided target register; its
+leaf row is read from its own gates (`cc_fold_eq`, `cc_pairAction`, `cc_parsedCall`, `cc_rowAction`)
+under the strided `requires` shape `stridedReq`. The swap is three cascade rows (`sw_parsedCall`,
+`sw_rowAction`). Both rows are stated with the shared strided words `getRegS` and `xorRegS` at every
+stride the `requires` admits.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.Cascade`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `cxCascade` (leaf) and `accYSwapG` (from three `cxCascade` rows)
 
@@ -82,11 +81,11 @@ theorem strided_geom (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
   · obtain ⟨e1, e2⟩ := hfit i (by rw [valN_toN vn]; exact hin)
     have hci := hc.bind "i" hi (i : ℂ)
     exact ⟨lt_of_holds _ _ _ _ _ _ _
-        (aff_value _ _ _ _ _ _ _ _ _ (hci.get cBN cB) (hci.get cSN cS) (lookupVar_withVar_shadows _ _ _))
-        (valN_var _ _ _ _ _ (hci.get "dim" dim)) e1,
+        (aff_value _ _ _ _ _ _ _ _ _ (hci.get cBN cB) (hci.get cSN cS)
+        (lookupVar_withVar_shadows _ _ _)) (valN_var _ _ _ _ _ (hci.get "dim" dim)) e1,
       lt_of_holds _ _ _ _ _ _ _
-        (aff_value _ _ _ _ _ _ _ _ _ (hci.get tBN tB) (hci.get tSN tS) (lookupVar_withVar_shadows _ _ _))
-        (valN_var _ _ _ _ _ (hci.get "dim" dim)) e2⟩
+        (aff_value _ _ _ _ _ _ _ _ _ (hci.get tBN tB) (hci.get tSN tS)
+        (lookupVar_withVar_shadows _ _ _)) (valN_var _ _ _ _ _ (hci.get "dim" dim)) e2⟩
   · have hci := hc.bind "i" hi (i : ℂ)
     have e := hsep i (by rw [valN_toN vn]; exact hin) j
       (by rw [valN_toN (valN_var _ _ _ _ _ (hci.get nN n))]; exact hjn)
@@ -94,7 +93,8 @@ theorem strided_geom (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
     exact ne_of_holds _ _ _ _ _ _ _
       (aff_value _ _ _ _ _ _ _ _ _ (hcj.get cBN cB) (hcj.get cSN cS)
         (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
-      (aff_value _ _ _ _ _ _ _ _ _ (hcj.get tBN tB) (hcj.get tSN tS) (lookupVar_withVar_shadows _ _ _)) e
+      (aff_value _ _ _ _ _ _ _ _ _ (hcj.get tBN tB) (hcj.get tSN tS)
+        (lookupVar_withVar_shadows _ _ _)) e
 
 theorem strided_req (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
     {dim n cS cB tS tB : Nat} (hc : Binds c (stridedBinds nN cSN cBN tSN tBN dim n cS cB tS tB))
@@ -103,17 +103,18 @@ theorem strided_req (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
     (G : StridedGeom dim n cB cS tB tS) :
     SProp'.holds newDefs F c (stridedReq nN cSN cBN tSN tBN) := by
   have vn := valN_var newDefs F c _ _ (hc.get nN n)
-  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get cSN cS)) G.cS_pos,
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get cSN cS))
+    G.cS_pos,
     holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get tSN tS)) G.tS_pos,
     fun i hin ↦ ?_, fun i hin j hjn ↦ ?_⟩
   · rw [valN_toN vn] at hin
     have hci := hc.bind "i" hi (i : ℂ)
     exact ⟨holds_lt _ _ _ _ _ _ _
-        (aff_value _ _ _ _ _ _ _ _ _ (hci.get cBN cB) (hci.get cSN cS) (lookupVar_withVar_shadows _ _ _))
-        (valN_var _ _ _ _ _ (hci.get "dim" dim)) (G.fit i hin).1,
+        (aff_value _ _ _ _ _ _ _ _ _ (hci.get cBN cB) (hci.get cSN cS)
+        (lookupVar_withVar_shadows _ _ _)) (valN_var _ _ _ _ _ (hci.get "dim" dim)) (G.fit i hin).1,
       holds_lt _ _ _ _ _ _ _
-        (aff_value _ _ _ _ _ _ _ _ _ (hci.get tBN tB) (hci.get tSN tS) (lookupVar_withVar_shadows _ _ _))
-        (valN_var _ _ _ _ _ (hci.get "dim" dim)) (G.fit i hin).2⟩
+        (aff_value _ _ _ _ _ _ _ _ _ (hci.get tBN tB) (hci.get tSN tS)
+        (lookupVar_withVar_shadows _ _ _)) (valN_var _ _ _ _ _ (hci.get "dim" dim)) (G.fit i hin).2⟩
   · rw [valN_toN vn] at hin
     have hci := hc.bind "i" hi (i : ℂ)
     rw [valN_toN (valN_var _ _ _ _ _ (hci.get nN n))] at hjn
@@ -121,7 +122,8 @@ theorem strided_req (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
     exact holds_ne _ _ _ _ _ _ _
       (aff_value _ _ _ _ _ _ _ _ _ (hcj.get cBN cB) (hcj.get cSN cS)
         (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
-      (aff_value _ _ _ _ _ _ _ _ _ (hcj.get tBN tB) (hcj.get tSN tS) (lookupVar_withVar_shadows _ _ _))
+      (aff_value _ _ _ _ _ _ _ _ _ (hcj.get tBN tB) (hcj.get tSN tS)
+        (lookupVar_withVar_shadows _ _ _))
       (G.sep i j hin hjn)
 
 /-! ### The cascade's word arithmetic -/
@@ -222,12 +224,12 @@ theorem xorRegSN_getRegSN_bit {n cB cS tB tS : Nat} (hts : 0 < tS) (z q : Nat) :
     refine ⟨k, hk, he, ?_⟩
     have := bitN_eq_one (getRegSN z cB cS n) k
     rw [hb, testBit_getRegSN, decide_eq_true hk, Bool.true_and] at this
-    simpa using! this.symm
+    simpa using this.symm
   · rintro ⟨k, hk, he, hb⟩
     refine ⟨k, hk, he, ?_⟩
     have := bitN_eq_one (getRegSN z cB cS n) k
     rw [testBit_getRegSN, decide_eq_true hk, Bool.true_and, hb] at this
-    simpa using! this
+    simpa using this
 
 theorem cc_fold_eq {n cB cS tB tS : Nat} (hts : 0 < tS)
     (hsep : ∀ i j, i < n → j < n → cB + cS * i ≠ tB + tS * j) (z : Nat) :
@@ -411,7 +413,6 @@ theorem sw_parsedCall (F dim bits aB aS yB yS : Nat) (c : Ctx)
     have h := PairAction.seq (inp₂ := id)
       (fun z ↦ xorRegSN z yB yS bits (getRegSN z aB aS bits)) p1 h23 (fun z hz ↦ (hb z hz _).1)
     exact h.congr (fun z _ ↦ by
-      beta_reduce
       rw [swap_word G.cS_pos G.tS_pos G.sep])
 
 /-- the `accYSwapG` row's action, read from the row alone -/

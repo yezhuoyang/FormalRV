@@ -4,17 +4,16 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookPhaseupRow
 /-!
 # The parsed row of `ge2021UnlookPhaseup`
 
-This module states the row of `ge2021UnlookPhaseup`: the `phaseBits` define (`new_phaseBits_lookup`), the
-input, output and cleared words (`uppPreE`, `uppQE`, `uppHI`), and the binders, assumes and ensures. It
-derives the α-row from the `maskedPhaseParity` row (`upp_blockA`, `upp_callAction`) and reads the row's
-marginal action from the row alone (`upp_rowAction`).
+This module states the row of `ge2021UnlookPhaseup`: the `phaseBits` define
+(`new_phaseBits_lookup`), the input, output and cleared words (`uppPreE`, `uppQE`, `uppHI`), and the
+binders, assumes and ensures. It derives the α-row from the `maskedPhaseParity` row (`upp_blockA`,
+`upp_callAction`) and reads the row's marginal action from the row alone (`upp_rowAction`).
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookPhaseupRow`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### The `ge2021UnlookPhaseup` row -/
 
@@ -78,8 +77,10 @@ theorem phaseBits_value (G : Nat) (c : Ctx) (A1 A2 A3 A4 A5 A6 A7 : SExpr)
           (hv "ppHigh" ph rfl (by decide) _)
           (evalF_add_nat _ _ _ _ _ _ _
             (evalF_mul_nat _ _ _ _ _ _ _ (hv "tOff" tv rfl (by decide) _)
-              (evalF_mul_nat _ _ _ _ _ _ _ (hW _) (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (hkL _))))
-            (evalF_mul_nat _ _ _ _ _ _ _ (hi _) (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (hkL _))))
+              (evalF_mul_nat _ _ _ _ _ _ _ (hW _)
+              (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (hkL _))))
+            (evalF_mul_nat _ _ _ _ _ _ _ (hi _)
+              (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (hkL _))))
           (hv "z" z rfl (by decide) _))
         (evalF_lit_any _ _ _ _) (by decide))
       (valN_pow _ _ _ _ _ 2 i (evalF_lit_any _ _ _ _) (hi _))
@@ -189,7 +190,8 @@ theorem upp_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss kL kH pl ph tv cb : Nat}
     have hcn := hb _ "n" hcm (by decide) (j : ℂ)
     have hm : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "m" = (i : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
-    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) := lookupVar_withVar_shadows _ _ _
+    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) :=
+      lookupVar_withVar_shadows _ _ _
     have h := h4 i (by rw [hW]; exact hi) j
       (by rw [valN_toN (v _ _ _ (hcm.get "W" W) _)]; exact hj)
       (holds_ne _ _ _ _ _ _ _ (v _ _ _ hm _) (v _ _ _ hn _) hij)
@@ -203,7 +205,8 @@ theorem upp_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss kL kH pl ph tv cb : Nat}
       (by rw [valN_toN (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _)
         (v _ _ _ (hcm.get "kL" kL) _))]; exact hS)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "m" m hcS hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm S hS
     have hcm := hb _ "m" hc (by decide) (m : ℂ)
     have hcS := hb _ "S" hcm (by decide) (S : ℂ)
@@ -213,7 +216,8 @@ theorem upp_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss kL kH pl ph tv cb : Nat}
       (by rw [valN_toN (valN_pow _ _ _ _ _ 2 kH (evalF_lit_any _ _ _ _)
         (v _ _ _ (hcm.get "kH" kH) _))]; exact hS)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "m" m hcS hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm
     have hcm := hb _ "m" hc (by decide) (m : ℂ)
     exact lt_of_holds _ _ _ _ _ _ _ (pw _ "m" m hcm (lookupVar_withVar_shadows _ _ _))
@@ -269,29 +273,32 @@ theorem upp_req (F : Nat) (c : Ctx) {dim W pb ps sl ss kL kH pl ph tv cb : Nat}
     have hcn := hb _ "n" hcm (by decide) (j : ℂ)
     have hm : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "m" = (i : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
-    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) := lookupVar_withVar_shadows _ _ _
+    have hn : ((c.withVar "m" (i : ℂ)).withVar "n" (j : ℂ)).lookupVar "n" = (j : ℂ) :=
+      lookupVar_withVar_shadows _ _ _
     exact holds_ne _ _ _ _ _ _ _ (pw _ "m" i hcn hm) (pw _ "n" j hcn hn)
       (G.hinj i j hi hj (ne_of_holds _ _ _ _ _ _ _ (v _ _ _ hm _) (v _ _ _ hn _) hij))
   · intro m hm S hS
     rw [hW] at hm
     have hcm := hb _ "m" hc (by decide) (m : ℂ)
-    rw [valN_toN (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (v _ _ _ (hcm.get "kL" kL) _))] at hS
+    rw [valN_toN (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _)
+      (v _ _ _ (hcm.get "kL" kL) _))] at hS
     have hcS := hb _ "S" hcm (by decide) (S : ℂ)
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "S" (S : ℂ)).lookupVar "m" = (m : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (pw _ "m" m hcS hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
-      (G.hlo m hm S hS)
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) (G.hlo m hm S hS)
   · intro m hm S hS
     rw [hW] at hm
     have hcm := hb _ "m" hc (by decide) (m : ℂ)
-    rw [valN_toN (valN_pow _ _ _ _ _ 2 kH (evalF_lit_any _ _ _ _) (v _ _ _ (hcm.get "kH" kH) _))] at hS
+    rw [valN_toN (valN_pow _ _ _ _ _ 2 kH (evalF_lit_any _ _ _ _)
+      (v _ _ _ (hcm.get "kH" kH) _))] at hS
     have hcS := hb _ "S" hcm (by decide) (S : ℂ)
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "S" (S : ℂ)).lookupVar "m" = (m : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (pw _ "m" m hcS hmv)
-      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
-      (G.hhi m hm S hS)
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _)
+      (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) (G.hhi m hm S hS)
   · intro m hm
     rw [hW] at hm
     have hcm := hb _ "m" hc (by decide) (m : ℂ)

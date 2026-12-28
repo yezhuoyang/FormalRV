@@ -5,15 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLab
 /-!
 # Fourth-step masked add-back consumed at each first-readout branch
 
-The fourth step's masked add-back uses its supplied placed coherent row at each first-readout branch. Its
-marginal conclusion keeps every spectator required by the later flag correction. `context` and
-`context_values` give the add-back's call context, and `addback_marginal` is the marginal result on a finite
-coherent family.
+The fourth step's masked add-back uses its supplied placed coherent row at each first-readout
+branch. Its marginal conclusion keeps every spectator required by the later flag correction.
+`context` and `context_values` give the add-back's call context, and `addback_marginal` is the
+marginal result on a finite coherent family.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4AddBackConsume
 
@@ -68,7 +66,7 @@ theorem addback_marginal (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
     (context_values c v) (addback_geo v h) S α
     (fun x ↦ index v tanf (sp x) (acc x) (res x) m1)
     (fun x _ ↦ index_mem v tanf (sp x) (acc x) (res x) m1) _ (fun _ _ ↦ rfl)
-    rs (by simpa only [Nat.add_sub_cancel] using! hrs) C callee
+    rs (by simpa only [Nat.add_sub_cancel] using hrs) C callee
 
 #verify_clean context_values
 #verify_clean index_mem

@@ -12,7 +12,6 @@ state with a local one, and `Separate` is the side condition; `foreign_reads`, `
 namespace FormalRV.QParamSpecSys.ProtocolFraming
 open FormalRV.System.SysProg Protocol
 set_option autoImplicit false
-set_option maxHeartbeats 1600000
 
 def traffic (env : String → Nat) (op : SysOp) : List RecordKey :=
   recordKeys env op.reads ++ recordKeys env op.writes
@@ -36,7 +35,7 @@ theorem foreign_reads {env : String → Nat} {foreign : State} {op : SysOp}
     (recordKeys env op.reads).contains record.key = false := by
   apply Bool.eq_false_iff.mpr
   intro present
-  have present : record.key ∈ recordKeys env op.reads := by simpa using! present
+  have present : record.key ∈ recordKeys env op.reads := by simpa using present
   exact separate.1 record member (List.mem_append_left _ present)
 
 theorem foreign_writes {env : String → Nat} {foreign : State} {op : SysOp}
@@ -102,7 +101,7 @@ theorem valid_framed {env : String → Nat} {foreign localState : State} {op : S
           (fun k ↦ !(framed foreign localState).records.any (fun r ↦ r.key == k)) = true := by
       simp only [List.all_eq_true]
       intro h key member
-      simpa [framed, List.any_append, fresh key member] using! h key member
+      simpa [framed, List.any_append, fresh key member] using h key member
     have localRecords := valid.1.2
     simp only [recordsOK, Bool.and_eq_true] at localRecords ⊢
     obtain ⟨⟨⟨⟨readBands, writeBands⟩, adaptive⟩, freshLocal⟩, body⟩ := localRecords

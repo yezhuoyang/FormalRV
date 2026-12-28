@@ -3,11 +3,11 @@ import FormalRV.QParamSpec.Hoare.Record.RecordFamily
 /-!
 # Subnormalized branches and normalized state descriptions
 
-This module proves that subnormalized conditional branches and normalized state descriptions agree when
-the branch weight is nonzero (`branch_eq_iff_rescaled`, `branch_eq_iff_born_and_normalized`,
+This module proves that subnormalized conditional branches and normalized state descriptions agree
+when the branch weight is nonzero (`branch_eq_iff_rescaled`, `branch_eq_iff_born_and_normalized`,
 `branch_eq_scaled_ket_iff`). The unnormalized equation stays meaningful at zero weight
-(`zero_weight_branch`) and for arbitrary amplitude families. No probability or normalization is inferred
-from a source ket.
+(`zero_weight_branch`) and for arbitrary amplitude families. No probability or normalization is
+inferred from a source ket.
 -/
 
 set_option autoImplicit false
@@ -67,7 +67,7 @@ theorem zero_weight_branch {dim base width : Nat} (m : Fin (2 ^ width))
     (rho sigma : DensityMat dim) (h : branch dim base width m rho = (0 : ℂ) • sigma) :
     branch dim base width m rho = 0 ∧
       bandReadsProb dim (strideWires base 1 width) m.val rho = 0 := by
-  have hz : branch dim base width m rho = 0 := by simpa using! h
+  have hz : branch dim base width m rho = 0 := by simpa using h
   exact ⟨hz, by rw [← branch_trace, hz, Matrix.trace_zero]⟩
 
 #verify_clean density_sqrt_weight

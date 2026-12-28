@@ -5,17 +5,16 @@ import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.FoldColumns
 # Runway resource columns: folding and unfolding all runways
 
 This module proves the resource columns of `geFoldRunways` and `geUnfoldRunways`
-(`geFoldRunways_R_count_parsed_holds`, `geUnfoldRunways_R_count_parsed_holds`): `geFoldRunways` repeats
-`geFoldOne` over the `P − 1` runways and `geUnfoldRunways` repeats `geUnfoldOne` in descending order, every
-trip costing one runway's fold (`foldAllCost`, `unfoldAllCost`). `fold_res_values` evaluates the two
-columns' shared `resource` defines.
+(`geFoldRunways_R_count_parsed_holds`, `geUnfoldRunways_R_count_parsed_holds`): `geFoldRunways`
+repeats `geFoldOne` over the `P − 1` runways and `geUnfoldRunways` repeats `geUnfoldOne` in
+descending order, every trip costing one runway's fold (`foldAllCost`, `unfoldAllCost`).
+`fold_res_values` evaluates the two columns' shared `resource` defines.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.FoldColumns`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Resource columns: folding and unfolding all runways
 
@@ -99,7 +98,7 @@ theorem geFoldRunways_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (fun k ↦ geFoldOne_elab_cost _ lenv f _ _ _ _ _ (MapExpr.gen (.var "#i")) rfl _
       (by simp [nexpr_eval]))) ?_
   simp only [Option.some_inj, foldAllCost, fold1Cost, Cost.mk.injEq]
-  and_intros <;> first | trivial | ring
+  and_intros <;> trivial
 
 theorem geUnfoldRunways_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bE gE lE rE oE : GExpr) (m : MapExpr) (hm : m.isId = true) :
@@ -129,7 +128,7 @@ theorem geUnfoldRunways_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Finset.sum_const, Finset.card_range, smul_eq_mul, Option.some_inj, unfoldAllCost,
     unfold1Cost, Cost.mk.injEq]
   simp only [nexpr_eval]
-  and_intros <;> first | trivial | ring
+  and_intros <;> trivial
 
 theorem rsFoldAll_resource_is_the_parse :
     rsFoldAll.resource =
@@ -176,7 +175,8 @@ theorem fold_res_values (dim bits G L : Nat) (b : SpecBlock) (hb : 0 < bits) (hG
   have hLG : ∀ f, SExpr.evalF ResourceProof.geDefs f c (.sub (.var "pieceLen") (.var "gSep")) =
       ((L - G : ℕ) : ℂ) := fun f ↦ valN_sub _ _ _ _ _ _ _ (ll f) (lg f) hGL
   refine ⟨valN_sub _ _ _ _ _ _ _ (res_pc_value 62 c bits G hG lb lg) (evalF_lit_any _ _ _ _) hP1,
-    app_lin_value "toffRelocAdder" 2 FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup 63 c _ _
+    app_lin_value "toffRelocAdder" 2
+    FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup 63 c _ _
       (evalF_add_nat _ _ _ _ _ _ _ (hLG 63) (evalF_lit_any _ _ _ _)), fun k ↦ ?_⟩
   exact evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hLG 64))
     (evalF_lit_any _ _ _ _)

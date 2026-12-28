@@ -4,12 +4,13 @@ import FormalRV.Compile.Index.IndexSumBounds
 /-!
 # Allocation intervals in native plans
 
-This module checks allocation intervals in actual native plans: `leCheck`, `interval` and `monotone` with
-soundness `le_sound`, `interval_sound` and `monotone_sound`, and the plan checks `localCheck`, `check` and
-`checkFile`. Natural-index inequalities are checked without choosing a witness. Data containment
-(`data_contained`) uses an explicit source in-range assumption; it does not reprove QPPM well-formedness. Loop
-bounds reuse the certified native pitches (`loop_intervals`), and `old_new_separated` shows that previously
-allocated blocks cannot alias a newly rebased loop allocation.
+This module checks allocation intervals in actual native plans: `leCheck`, `interval` and `monotone`
+with soundness `le_sound`, `interval_sound` and `monotone_sound`, and the plan checks `localCheck`,
+`check` and `checkFile`. Natural-index inequalities are checked without choosing a witness. Data
+containment (`data_contained`) uses an explicit source in-range assumption; it does not reprove QPPM
+well-formedness. Loop bounds reuse the certified native pitches (`loop_intervals`), and
+`old_new_separated` shows that previously allocated blocks cannot alias a newly rebased loop
+allocation.
 -/
 
 namespace FormalRV.Compile.NativePlanAllocation
@@ -60,7 +61,7 @@ theorem residual_eval (a b : IdxExpr) (env : Environment) :
     (NativeParentCount.addDepth (NativePlanOperands.normal a) +
       NativeParentCount.addDepth (NativePlanOperands.normal b) + 1)
     (NativePlanOperands.normal a) (NativePlanOperands.normal b) env).1
-  simpa only [Environment.eval, NativePlanOperands.normal_eval] using! h
+  simpa only [Environment.eval, NativePlanOperands.normal_eval] using h
 
 def leCheck (a b : IdxExpr) : Bool :=
   residual a b == .lit 0 ||
@@ -70,14 +71,14 @@ theorem le_sound (accepted : leCheck a b = true) (env : Environment) :
     env.eval a ≤ env.eval b := by
   simp only [leCheck, Bool.or_eq_true] at accepted
   rcases accepted with old | sums
-  · have zero : residual a b = .lit 0 := by simpa using! old
+  · have zero : residual a b = .lit 0 := by simpa using old
     have h := residual_eval a b env
     rw [zero] at h
     change 0 = env.eval a - env.eval b at h
     omega
   · have bound := IndexSumBounds.check_sound sums (fun n ↦ (env.vars.lookup n).getD 0)
       env.arrays
-    simpa only [Environment.eval, NativePlanOperands.normal_eval] using! bound
+    simpa only [Environment.eval, NativePlanOperands.normal_eval] using bound
 
 def interval (start stop : IdxExpr) (band : Band) : Bool :=
   leCheck start band.lo && leCheck band.lo band.hi && leCheck band.hi stop

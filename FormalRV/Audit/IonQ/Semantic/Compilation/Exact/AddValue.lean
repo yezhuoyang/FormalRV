@@ -22,8 +22,8 @@ masks are reduced with the third table three times the first and the two masks o
 * **`affOut_sum`**: the run is the reduced affine sum modulo `p = 2^nb − cc`.
 * `IqAddInt`, `IqPoint`, `IqTabs`, **`iq_addExact`**: the model's `AddExact` at every point in
   reduced coordinates whose `x` is not the entry's.
-* `IqField`, `IqSecp`, `iqField_dig`, `iqPoint_field`, `iqPoint_secp`: secp256k1's field, the paper's
-  point on it, and the point's facts decided at their values.
+* `IqField`, `IqSecp`, `iqField_dig`, `iqPoint_field`, `iqPoint_secp`: secp256k1's field, the
+  paper's point on it, and the point's facts decided at their values.
 -/
 
 set_option autoImplicit false
@@ -236,7 +236,6 @@ theorem recStart_stW {nb gM x y : Nat} (hg : nb ≤ gM) (hx : x < 2 ^ nb) {B : W
     rw [seg_out (by omega), seg_out (by omega), seg_out (by omega), seg_out (by omega),
       hB _ (Or.inr ⟨by omega, by omega⟩)]
 
-set_option maxHeartbeats 4000000 in
 /-- **The recorded division on the registers**: `y` becomes `c`, `c·x = y`. -/
 theorem gcdDiv_stW {nb pad tr kap del tau nFix K gM nG x y : Nat} {c : ZMod (2 ^ nb - K)}
     (tape : Nat → Bool) (hg : nb + 2 ≤ gM)
@@ -263,7 +262,6 @@ theorem gcdDiv_stW {nb pad tr kap del tau nFix K gM nG x y : Nat} {c : ZMod (2 ^
     (fun i hi ↦ by unfold stW; rw [seg_out (by omega), seg_at hi]),
     stW_y1]
 
-set_option maxHeartbeats 4000000 in
 /-- **The recorded multiplication on the registers**: `y` becomes `x·y`. -/
 theorem gcdMul_stW {nb pad tr kap del tau nFix K gM nG x y : Nat}
     (tape : Nat → Bool) (hg : nb + 2 ≤ gM)
@@ -294,7 +292,6 @@ end St
 
 /-! ## The chain as one change of the word -/
 
-set_option maxHeartbeats 4000000 in
 /-- **The point addition's chain of steps, as one change of the word.** -/
 theorem affSteps_T (ae : ArrEnv) (tape : Nat → Bool) (nb gM w0 wWin kap del tau rho K gPad gTr gG
     gFix gwid hwid bRec bRpl bSq vw zw wi tOff : Nat) (sg t : Nat → Nat)
@@ -386,7 +383,6 @@ def AffIntOk (nb kap tau K gPad gTr gG gFix gw hw rr : Nat) (sg t : Nat → Nat)
     Run.NegOk nb kap tau K
       (Run.subVal nb kap K tx (affX5 nb kap K gw hw rr sg t x y tx ty t3 r rn))
 
-set_option maxHeartbeats 16000000 in
 /-- **The point addition's chain on the registers**: from `x`, `y` and the lookups' registers
 clear, over a word clear on the GCD's registers with the flag set, the chain leaves the integer
 run's `x` and `y` and the lookups' registers clear, when the run is exact, the operands are
@@ -501,7 +497,6 @@ theorem aff_word (ae : ArrEnv) (tape : Nat → Bool) {nb gM w0 wWin kap del tau 
     Nat.mod_eq_of_lt (show Run.subVal nb kap K Tx x5 < 2 ^ nb by omega), clrX_tx (by omega),
     clrX_ty (by omega)]
 
-set_option maxHeartbeats 4000000 in
 /-- **The integer run computes the reduced affine sum** modulo `p = 2^nb − K`, when exact, on
 reduced operands with `x` not the entry's, the third table three times the first and the two
 masks opposite. -/
@@ -517,7 +512,7 @@ theorem affOut_sum {nb kap tau K gPad gTr gG gFix gw hw rr : Nat} {sg t : Nat �
     (hok : AffIntOk nb kap tau K gPad gTr gG gFix gw hw rr sg t x y tx ty t3 r rn) :
     affOut nb kap tau K gw hw rr sg t x y tx ty t3 r rn = affSum (2 ^ nb - K) x y tx ty := by
   have hp0 : 0 < 2 ^ nb - K := (Fact.out : (2 ^ nb - K).Prime).pos
-  haveI : NeZero (2 ^ nb - K) := ⟨by omega⟩
+  have : NeZero (2 ^ nb - K) := ⟨by omega⟩
   obtain ⟨h1, h2, -, -, h5, h6, h7, h8, h9, -, -, h12, h13, h14⟩ := hok
   unfold affOut affY2 affX5 affL at *
   have cast_sub : ∀ {a b : Nat}, a < 2 ^ nb - K → b < 2 ^ nb - K →
@@ -677,7 +672,6 @@ structure IqTabs (aenv : ArrEnv) (v : String → Nat) (m a : Nat) : Prop where
   t3x : (iqT3 aenv v m a : ZMod (iqP v)) = 3 * iqTx aenv v m a
   neg : (maskVal aenv 1 m : ZMod (iqP v)) = -maskVal aenv 0 m
 
-set_option maxHeartbeats 4000000 in
 /-- **A word with a window's start data**: its registers are `x` and `y` over itself, it is clear
 on the GCD's registers, its flag is set, its window holds the address, and its other quantum
 wires are the data's. -/
@@ -715,11 +709,12 @@ theorem iqT_facts (v : String → Nat) {a x y : Nat} (A : IqAdm v) (hxn : x < 2 
           simp),
       seg_self (b := 0) (n := v "nb" + 1) (a := y.testBit) (f := B)
         (fun i hi ↦ by
-          rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, ite_eq_left (by omega),
-            Nat.zero_add]),
+          rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb,
+            ite_eq_left (by omega), Nat.zero_add]),
       seg_self (b := v "nb" + 1) (n := v "nb") (a := x.testBit) (f := B)
         (fun i hi ↦ by
-          rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, ite_eq_right (by omega),
+          rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb,
+            ite_eq_right (by omega),
             ite_eq_left (by omega), show v "nb" + 1 + i - (v "nb" + 1) = i by omega])]
   · rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, ite_eq_right (by omega)]
     split_ifs with h
@@ -733,7 +728,6 @@ theorem iqT_facts (v : String → Nat) {a x y : Nat} (A : IqAdm v) (hxn : x < 2 
       rw [ite_eq_left (by simp only [iqXw]; omega)]
       congr 1; simp only [iqXw]; omega), Nat.mod_eq_of_lt ha]
 
-set_option maxHeartbeats 16000000 in
 /-- **Window `m + 1` computes exactly when its integer run is exact**: from a point `(x, y)` in
 reduced coordinates whose `x` is not the entry's, the model's step is the reduced affine sum with
 the entry. -/
@@ -741,7 +735,7 @@ theorem iq_addExact (aenv : ArrEnv) (v : String → Nat) (m a x y : Nat) [hP : F
     (A : IqAdm v) (P : IqPoint v) (T : IqTabs aenv v m a) (ha : a < 2 ^ v "wWin")
     (hx : x < iqP v) (hy : y < iqP v) (hne : (x : ZMod (iqP v)) ≠ iqTx aenv v m a)
     (hok : IqAddInt aenv v m a x y) : AddExact aenv v m a (ptData v x y) := by
-  haveI : Fact (2 ^ v "nb" - v "cc").Prime := hP
+  have : Fact (2 ^ v "nb" - v "cc").Prime := hP
   have hnb := A.nb4; have hmK := A.mKap; have hkap := A.kapHalf; have hww := A.ww
   have hw2 := A.w2; have hcc := A.cc1; have hck := A.cck
   have hP0 : 0 < iqP v := hP.out.pos
@@ -785,7 +779,7 @@ theorem iq_addExact (aenv : ArrEnv) (v : String → Nat) (m a x y : Nat) [hP : F
       (affSum (iqP v) x y (iqTx aenv v m a) (iqTy aenv v m a)).2 0 0 B := by
     conv_lhs => rw [hB0]
     exact hw
-  haveI : NeZero (iqP v) := ⟨by omega⟩
+  have : NeZero (iqP v) := ⟨by omega⟩
   have hval : ∀ z : ZMod (iqP v), z.val < 2 ^ v "nb" := fun z ↦
     lt_of_lt_of_le (ZMod.val_lt z) (by unfold iqP; omega)
   have hXl : (affSum (iqP v) x y (iqTx aenv v m a) (iqTy aenv v m a)).1 < 2 ^ v "nb" := by

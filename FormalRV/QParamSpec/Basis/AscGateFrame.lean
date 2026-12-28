@@ -3,11 +3,11 @@ import FormalRV.QParamSpec.Basis.Rail
 /-!
 # Reading a loop of gate cells wire by wire
 
-This module proves three facts about an ascending loop of gate cells that depend only on which wires the
-cells touch: a wire no trip touches keeps its value (`ascGate_off`), a wire only trip `k₀` touches holds
-that trip's value when no earlier trip touches what it reads (`ascGate_at`), and a loop whose trips carry
-a sequence of states carries the first to the last (`ascGate_states`). `cxAsc_off` and `cxAsc_at` are the
-two facts for a loop of `CX` gates with arbitrary wire maps.
+This module proves three facts about an ascending loop of gate cells that depend only on which wires
+the cells touch: a wire no trip touches keeps its value (`ascGate_off`), a wire only trip `k₀`
+touches holds that trip's value when no earlier trip touches what it reads (`ascGate_at`), and a
+loop whose trips carry a sequence of states carries the first to the last (`ascGate_states`).
+`cxAsc_off` and `cxAsc_at` are the two facts for a loop of `CX` gates with arbitrary wire maps.
 -/
 
 set_option autoImplicit false

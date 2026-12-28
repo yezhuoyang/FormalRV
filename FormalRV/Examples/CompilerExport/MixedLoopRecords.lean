@@ -9,8 +9,6 @@ open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation AddressedPauliMatrix MixedLoopRecordsFixture
 open FormalRV.QEC.Parametric (IdxExpr)
 open GuardedPreparationCursor (Cursor)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 16000000
 
 def inventory : List GroundFactor := [("LogicData", 0, 0, .z)]
 def place : Placement := fun _ _ ↦ 0

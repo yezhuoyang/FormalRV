@@ -5,18 +5,17 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MultiplyAddRow
 /-!
 # The parsed row words of `gMultiplyAddRwLoaded`
 
-This module states the words of the `gMultiplyAddRwLoaded` row. Canonical-table defines are called with
-their argument values (`app_lits`, `ge_call`); the row's words are the target, source and cleared words
-(`maTgE`, `maSrE`, `maClrEc`), the input and output (`maPreEc`, `maQEc`, `maHI`) and the binding lists
-(`maBinds`, `maBindsC`, `zoneBindsC`). It also proves `GEWordContract.Binds.mono`: a context binding a
-list binds every sublist.
+This module states the words of the `gMultiplyAddRwLoaded` row. Canonical-table defines are called
+with their argument values (`app_lits`, `ge_call`); the row's words are the target, source and
+cleared words (`maTgE`, `maSrE`, `maClrEc`), the input and output (`maPreEc`, `maQEc`, `maHI`) and
+the binding lists (`maBinds`, `maBindsC`, `zoneBindsC`). It also proves `GEWordContract.Binds.mono`:
+a context binding a list binds every sublist.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MultiplyAddRow`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gMultiplyAddRwLoaded`: the parsed row -/
 

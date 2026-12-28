@@ -7,14 +7,13 @@ import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 # Fair records and the trace of a superposition of words
 
 This module proves that a record list's `mix` reads each record wire with either value at half the
-mixture's trace (`bandReadsProb_mix_mem`), and that the trace of a superposition of words depends only on
-which amplitudes share a word (`trace_wordKet_congr`). It also proves that a measuring row whose output
-map is injective on its admitted words, and which keeps a wire it does not record, keeps that wire's Born
-weight (`MargAction.bornWeight`).
+mixture's trace (`bandReadsProb_mix_mem`), and that the trace of a superposition of words depends
+only on which amplitudes share a word (`trace_wordKet_congr`). It also proves that a measuring row
+whose output map is injective on its admitted words, and which keeps a wire it does not record,
+keeps that wire's Born weight (`MargAction.bornWeight`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Fair records and the trace of a superposition of words
 
@@ -214,7 +213,7 @@ theorem eq_of_clrN {R : List Nat} {a b : Nat} (hR : ∀ w ∈ R, a.testBit w = b
   by_cases hw : w ∈ R
   · exact hR w hw
   · have := congrArg (fun x ↦ x.testBit w) h
-    simpa only [testBit_clrN, ite_eq_right hw] using! this
+    simpa only [testBit_clrN, ite_eq_right hw] using this
 
 open Classical in
 /-- a measuring row whose output map is injective on its admitted words, and keeps a wire

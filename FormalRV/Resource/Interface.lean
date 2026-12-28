@@ -4,9 +4,9 @@ import FormalRV.Resource.UComCount
 /-!
 # IR-agnostic resource-counting interface
 
-This module defines the typeclass `HasResourceCount`, through which every circuit IR exposes a CNOT count
-and a total gate count. Counters with no cross-IR meaning stay in their IR's own module. The interface
-depends only on the IRs, never on circuit builders or correctness proofs.
+This module defines the typeclass `HasResourceCount`, through which every circuit IR exposes a CNOT
+count and a total gate count. Counters with no cross-IR meaning stay in their IR's own module. The
+interface depends only on the IRs, never on circuit builders or correctness proofs.
 -/
 
 namespace FormalRV.Resource

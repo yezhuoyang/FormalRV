@@ -5,16 +5,17 @@ import FormalRV.Arithmetic.Correctness
 /-!
 # Unary lookup circuit: register layout, gate sequences and classical post-states
 
-This module defines the unary lookup circuit of Fig. 4(b) of the qianxu paper over the `Gate` IR. The
-layout puts the controller at `ulookup_ctrl_idx`, interleaves the address and AND-ancilla bits
+This module defines the unary lookup circuit of Fig. 4(b) of the qianxu paper over the `Gate` IR.
+The layout puts the controller at `ulookup_ctrl_idx`, interleaves the address and AND-ancilla bits
 (`ulookup_address_idx`, `ulookup_and_idx`) and places the word after them (`ulookup_word_idx`,
-`unary_lookup_n_qubits`). The gate sequences are the prefix-AND cascade `prefix_and_cascade`, its reverse
-`prefix_and_uncompute`, one lookup iteration `unary_lookup_iteration` (X flips, cascade, word CNOTs,
-uncompute, X flips) and the loop `unary_lookup_multi_iteration`, while
-`gray_code_unary_lookup_toffoli_count` is the Gray-code-amortized count `n_addr + (2^q_a - 1)`. It also
-defines the Boolean post-states used by the correctness proofs (`prefix_and_cascade_post_state`,
-`Lookup.iteration_post_state`, `Lookup.multi_iteration_post_state`) and the classical specification
-`Lookup.address_and`, `Lookup.effective_addr` and `Lookup.multi_iteration_xor_value_via_address_and`.
+`unary_lookup_n_qubits`). The gate sequences are the prefix-AND cascade `prefix_and_cascade`, its
+reverse `prefix_and_uncompute`, one lookup iteration `unary_lookup_iteration` (X flips, cascade,
+word CNOTs, uncompute, X flips) and the loop `unary_lookup_multi_iteration`, while
+`gray_code_unary_lookup_toffoli_count` is the Gray-code-amortized count `n_addr + (2^q_a - 1)`. It
+also defines the Boolean post-states used by the correctness proofs
+(`prefix_and_cascade_post_state`, `Lookup.iteration_post_state`,
+`Lookup.multi_iteration_post_state`) and the classical specification `Lookup.address_and`,
+`Lookup.effective_addr` and `Lookup.multi_iteration_xor_value_via_address_and`.
 -/
 
 namespace FormalRV.Arithmetic

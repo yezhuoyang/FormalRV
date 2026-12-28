@@ -4,11 +4,12 @@ import FormalRV.Compile.Lowering.Records.SymbolicFamilyOrder
 /-!
 # Origin-aware symbolic lookup over scalar and loop histories
 
-This module gives origin-aware symbolic lookup over mixed scalar and loop histories (`readOne`, `resolve`,
-with results `EntryRead` and `Read`). The single-writer and iteration-ordered multi-writer producers share the
-same newest-writer barriers and semantic relocation theorem (`EntryRead.latest`, `Read.history`,
-`Read.lookup`, `shift_writes`, `EntryRead.placed_latest`, `Read.placed_history`, `Read.placed_lookup`).
-Unsupported or uncertain newer histories stop resolution.
+This module gives origin-aware symbolic lookup over mixed scalar and loop histories (`readOne`,
+`resolve`, with results `EntryRead` and `Read`). The single-writer and iteration-ordered
+multi-writer producers share the same newest-writer barriers and semantic relocation theorem
+(`EntryRead.latest`, `Read.history`, `Read.lookup`, `shift_writes`, `EntryRead.placed_latest`,
+`Read.placed_history`, `Read.placed_lookup`). Unsupported or uncertain newer histories stop
+resolution.
 -/
 
 namespace FormalRV.Compile.SymbolicFamilySelector
@@ -124,7 +125,7 @@ theorem Read.history (read : Read scope reg index entries result) (env : Environ
           have tail := ih older (List.cons.inj shape).2
             (fun item member ↦ represented item (by simp [member]))
           simpa only [RecordFamilies.history, List.flatMap_cons, RecordLedger.latest_append,
-            selected, Option.map_none, Option.orElse] using! tail
+            selected, Option.map_none, Option.orElse] using tail
 
 theorem Read.lookup (read : Read scope reg index entries (some pair)) (env : Environment)
     (valid : Holds env scope) (records : ExecutionSimulation.Records)
@@ -176,7 +177,7 @@ theorem EntryRead.placed_latest (read : EntryRead scope reg index entry result)
     have original : RecordFamilies.Known env entry.entry taken := by
       have law : RecordFamilies.Known env (ScopedRecordOrigins.shift offset entry.entry) taken =
           RecordFamilies.Known env entry.entry taken := by cases entry.entry <;> rfl
-      simpa only [ScopedRecordOrigins.move, moved, ↓reduceIte, law] using! known
+      simpa only [ScopedRecordOrigins.move, moved, ↓reduceIte, law] using known
     have equal := read.latest env valid (RecordFamilies.writes env entry.entry taken)
       ⟨taken, original, rfl⟩
     simp only [ScopedRecordOrigins.move, moved, ↓reduceIte, shift_writes,
@@ -188,7 +189,7 @@ theorem EntryRead.placed_latest (read : EntryRead scope reg index entry result)
         simp only [Option.map_some, ScopedRecordOrigins.movePair, depth, moved, ↓reduceIte]
         rfl
   · have equal := read.latest env valid actual
-      (by simpa only [ScopedRecordOrigins.move, moved, ↓reduceIte] using! represented)
+      (by simpa only [ScopedRecordOrigins.move, moved, ↓reduceIte] using represented)
     rw [equal]
     cases result with
     | none => rfl
@@ -230,7 +231,7 @@ theorem Read.placed_history (read : Read scope reg index entries result) (env : 
           have tail := ih older (List.cons.inj shape).2
             (fun item member ↦ represented item (by simp [member]))
           simpa only [RecordFamilies.history, List.flatMap_cons, RecordLedger.latest_append,
-            selected, Option.map_none, Option.orElse] using! tail
+            selected, Option.map_none, Option.orElse] using tail
 
 theorem Read.placed_lookup (read : Read scope reg index entries (some pair)) (env : Environment)
     (valid : Holds env scope) (offset : IdxExpr) (above : Nat)

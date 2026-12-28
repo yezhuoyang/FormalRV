@@ -317,7 +317,8 @@ theorem ApproxSemanticAt.outcomes {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c 
 theorem semanticAt_of_gAt {gs : GadgetEnv} {ae : ArrEnv} {env : VarEnv} {p : Circ} {k : Nat}
     {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {reader : VarEnv} {Cs : BaseCom dim}
     (hsrc : ∀ f, ∃ B : BaseCom dim,
-      (elabAt gs ae (f + k) env p).toBaseCom ae dim reader 0 = some B ∧ SemanticAt b de fuel c dim B)
+      (elabAt gs ae (f + k) env p).toBaseCom ae dim reader 0 = some B ∧
+      SemanticAt b de fuel c dim B)
     (hg : GAt gs ae dim env 0 p Cs) : SemanticAt b de fuel c dim Cs := by
   obtain ⟨f, hf⟩ := hg
   obtain ⟨B, hB, hsem⟩ := hsrc f

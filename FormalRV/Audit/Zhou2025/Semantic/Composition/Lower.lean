@@ -18,7 +18,6 @@ record `K + i` after `(m·wExp + i) mod nA` rotations guarded by the records jus
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
 
 namespace FormalRV.Audit.Zhou2025.Driver
 
@@ -73,7 +72,8 @@ def zLoop (cbE : GExpr) : Circ := .forRange "m" (.lit 0) (.var "numMults") (zWin
 def zBody (cbE : GExpr) : Circ := .seq zSt0 (.seq zSt1 (.seq zSt2 (zLoop cbE)))
 
 /-- **The driver is these statements, text for text.** -/
-theorem driver_body : (GadgetEnv.find zhGadgets "zhRecycled").map (·.body) = some (zBody (.var "cb")) := rfl
+theorem driver_body : (GadgetEnv.find zhGadgets "zhRecycled").map (·.body) =
+    some (zBody (.var "cb")) := rfl
 
 theorem driver_params : (GadgetEnv.find zhGadgets "zhRecycled").map (·.params) = some ["cb"] := rfl
 
@@ -94,7 +94,7 @@ theorem win_var (env0 : VarEnv) (aenv : ArrEnv) (v : String → Nat) (k : Nat)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env0 aenv = v name)
     (s : String) (hs : s ≠ "dim") (hm : s ≠ "m") :
     (GExpr.var s).eval (winEnv env0 k) aenv = v s := by
-  have hb : ("m" == s) = false := by simpa using! Ne.symm hm
+  have hb : ("m" == s) = false := by simpa using Ne.symm hm
   have h1 : (GExpr.var s).eval (winEnv env0 k) aenv = (GExpr.var s).eval env0 aenv := by
     simp only [winEnv, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv,
       List.find?, hb]
@@ -112,7 +112,8 @@ theorem win_lower (dim F G : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : Stri
     (harrT : ∀ j, cM.lookupArr "T" j = ((T j : Nat) : ℂ))
     (harr : ∀ j, cM.lookupArr "Tbar" j = ((tb j : Nat) : ℂ)) :
     ∃ M : BaseCom dim,
-      Block newHad newDefs (F + 1) cH dim (hBandCom dim (v "expWire") (zWidth.eval (winEnv env0 k) aenv)) ∧
+      Block newHad newDefs (F + 1) cH dim
+      (hBandCom dim (v "expWire") (zWidth.eval (winEnv env0 k) aenv)) ∧
       Block rwMul newDefs (F + 3 * ((v "bits" + v "gSep" - 1) / v "gSep" - 1) + 14) cM dim M ∧
       (elabAt zhGadgets aenv (G + 6 * (v "wExp" + v "wMul") + 48) (winEnv env0 k)
         (zWin (.lit c0))).toBaseCom aenv dim venv 0 =
@@ -190,7 +191,8 @@ theorem win_lower (dim F G : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : Stri
 /-! ## The window loop and the program, lowered -/
 
 /-- The readout of window `k`, as the shared window of stages. -/
-noncomputable def zWinCells (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (c0 k : Nat) : BaseCom dim :=
+noncomputable def zWinCells (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (c0 k : Nat) :
+    BaseCom dim :=
   windowCells dim (zWidth.eval (winEnv env0 k) aenv)
     (fun i ↦ (zQ).eval (("i", i) :: winEnv env0 k) aenv)
     (fun i ↦ (zRec (.lit c0)).eval (("i", i) :: winEnv env0 k) aenv)
@@ -242,7 +244,7 @@ theorem prog_lower (dim F f : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : Str
           Mf) := by
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env0)).getD 0 = v s :=
-    fun s hs ↦ by simpa [FormalRV.Symbolic.NExpr.eval] using! hargs s hs
+    fun s hs ↦ by simpa [FormalRV.Symbolic.NExpr.eval] using hargs s hs
   -- the windows
   have hw : ∀ k, ∃ M : BaseCom dim, Block newHad newDefs (F + 1) (cH k) dim
         (hBandCom dim (v "expWire") (zWidth.eval (winEnv env0 k) aenv)) ∧

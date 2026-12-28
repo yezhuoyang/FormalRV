@@ -3,11 +3,12 @@ import FormalRV.Compile.Execution.TargetExecution
 /-!
 # Hierarchical execution view of emitted QEC
 
-This module gives an independent hierarchical execution view of emitted QEC (`expand`, `run`, `denote`).
-Ordinary atoms are decoded by the published flat target interpreter (`atomic_protocol`). Runtime block guards
-retain their selectors and full bodies; their predicate is evaluated once on entry (`run_guard_false`,
-`run_guard_true`, `run_single_guard`). Loops and calls expand only in this proof view. Expansion
-conservatively validates both branches, while execution visits only the selected one.
+This module gives an independent hierarchical execution view of emitted QEC (`expand`, `run`,
+`denote`). Ordinary atoms are decoded by the published flat target interpreter (`atomic_protocol`).
+Runtime block guards retain their selectors and full bodies; their predicate is evaluated once on
+entry (`run_guard_false`, `run_guard_true`, `run_single_guard`). Loops and calls expand only in this
+proof view. Expansion conservatively validates both branches, while execution visits only the
+selected one.
 -/
 
 namespace FormalRV.Compile.GuardedTargetExecution
@@ -116,7 +117,8 @@ theorem run_ofList (leaf : TargetExecution.Action → TargetExecution.Step α)
       simp only [ofList, List.map_cons, sequence, run, TargetExecution.run]
       exact congrArg (List.flatMap · (leaf instruction state)) (funext ih)
 
-theorem atoms_ofList (instructions : List TargetExecution.Action) : atoms (ofList instructions) = instructions := by
+theorem atoms_ofList (instructions : List TargetExecution.Action) :
+    atoms (ofList instructions) = instructions := by
   induction instructions with
   | nil => rfl
   | cons instruction rest ih =>
@@ -127,7 +129,8 @@ theorem atoms_ofList (instructions : List TargetExecution.Action) : atoms (ofLis
 /-- The hierarchical measurement atom uses the existing full canonical protocol decoder. -/
 theorem atomic_protocol (ctx : TargetExecution.Context) (protocol : Protocol) :
     atomic ctx protocol.instructions =
-      .ok (.atom (.measurement ctx.environment (ctx.frame.protocol ctx.logicalFamily protocol))) := by
+      .ok (.atom (.measurement ctx.environment
+      (ctx.frame.protocol ctx.logicalFamily protocol))) := by
   cases protocol
   rfl
 

@@ -9,22 +9,21 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePPRel
 /-!
 # Coherent action of the parsed power-product release
 
-This module proves the coherent action of the parsed power-product release with explicit fresh records,
-reusing the release pair rule and the source body's lowering. Each release cell preserves every pair
-whose ancilla holds the AND its `CZ` corrects (`release_cell_pair`); the measured sweep keeps all
-address coherences while clearing the product wires and writing independent fair bits to the record
-band (`measured_sweep_pair`); and the full recorded release, copy-back and reset included, acts on
-arbitrary coherent pairs and finite amplitude families (`release_pair`, `release_superposition`).
-`parsed_call_lower` binds this to the parsed GE2021 call (`parsed_call_superposition`), and
-`release_pair_mix` and `release_superposition_mix` let earlier record mixtures pass through.
+This module proves the coherent action of the parsed power-product release with explicit fresh
+records, reusing the release pair rule and the source body's lowering. Each release cell preserves
+every pair whose ancilla holds the AND its `CZ` corrects (`release_cell_pair`); the measured sweep
+keeps all address coherences while clearing the product wires and writing independent fair bits to
+the record band (`measured_sweep_pair`); and the full recorded release, copy-back and reset
+included, acts on arbitrary coherent pairs and finite amplitude families (`release_pair`,
+`release_superposition`). `parsed_call_lower` binds this to the parsed GE2021 call
+(`parsed_call_superposition`), and `release_pair_mix` and `release_superposition_mix` let earlier
+record mixtures pass through.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh
 

@@ -8,18 +8,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 /-!
 # Coherent gUnloop3Round requires read as numbers
 
-This module reads the coherent `gUnloop3Round` row's parsed `requires` as numbers (`RoundNum`, `round_num`).
-The old conjuncts give the round's geometry (`HoareUnloop3RoundCells.geometry_of_pieces`). The new ones give
-the prime, the two halves' table laws at every trip (`tabsAt_of_tripTables`), the round's table values (the
-first half's inverse terms, the second half's negated forward terms; `roundVal_read`) and the forward records'
-base. The prime and generator are the context's tables (`T.At c`); `2 ≤ pAt(i)` and the Fermat clause
+This module reads the coherent `gUnloop3Round` row's parsed `requires` as numbers (`RoundNum`,
+`round_num`). The old conjuncts give the round's geometry
+(`HoareUnloop3RoundCells.geometry_of_pieces`). The new ones give the prime, the two halves' table
+laws at every trip (`tabsAt_of_tripTables`), the round's table values (the first half's inverse
+terms, the second half's negated forward terms; `roundVal_read`) and the forward records' base. The
+prime and generator are the context's tables (`T.At c`); `2 ≤ pAt(i)` and the Fermat clause
 `powMod(gpAt(i), pAt(i) - 1, pAt(i)) = 1` are read off the row's own `requires`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -43,15 +41,9 @@ theorem round_old (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookup
       (h : SProp'.holds l3Defs F c p) : SProp'.holds gDefs F c p :=
     (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed F p hp c).mpr h
   have hAc := tr _ (by
-    simp [SProp'.appsOf, blockBody, SExpr.appsOf, HoareUnloop3HalfCells.jS,
-      HoareUnloop3HalfCells.kS, HoareUnloop3HalfCells.cbK, HoareUnloop3HalfCells.slotS,
-      HoareUnloop3HalfCells.slotAS, HoareUnloop3StepCells.widthE, HoareUnloop3StepCells.lkE,
-      HoareUnloop3StepCells.ellE, HoareUnloop3StepCells.relE]) hA
+    simp [SProp'.appsOf, SExpr.appsOf]) hA
   have hBc := tr _ (by
-    simp [SProp'.appsOf, blockBody, SExpr.appsOf, HoareUnloop3HalfCells.jS,
-      HoareUnloop3HalfCells.kS, HoareUnloop3HalfCells.cbK, HoareUnloop3HalfCells.slotS,
-      HoareUnloop3HalfCells.slotBS, HoareUnloop3StepCells.widthE, HoareUnloop3StepCells.lkE,
-      HoareUnloop3StepCells.ellE, HoareUnloop3StepCells.relE, cbB]) hB
+    simp [SProp'.appsOf, SExpr.appsOf]) hB
   exact geometry_of_pieces F c v hv (.var "cb") (v "cb")
     (fun k2 ↦ valN_var _ _ _ _ _
       (by rw [k2_values c v hv k2 "cb", HoareUnloop3HalfCells.withK2_ne v k2 "cb" (by decide)]))
@@ -115,8 +107,8 @@ theorem roundVal_read (G : Nat) (ck : Ctx) (w : String → Nat) (tanf : Nat → 
       l3iN T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr") ∧
     AnfFold.anfFoldN tanf (2 * w "w3") (w "ell" + 1) (tBk w (w "k") + 2 ^ (2 * w "w3"))
         (w "addr") (2 ^ (2 * w "w3")) =
-      (T.pr (w "i") - HoareLoop3TableAgreement.contribution T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr")) %
-        T.pr (w "i") := by
+      (T.pr (w "i") - HoareLoop3TableAgreement.contribution T (w "w3") (w "i")
+      (w "W3a" - 1 - w "u2") (w "k") (w "addr")) % T.pr (w "i") := by
   set K := AnfFold.anfFuel (2 * w "w3") (w "ell" + 1) (2 ^ (2 * w "w3")) with hK
   have vv (f : Nat) (s : String) := valN_var l3Defs f ck s (w s) (hw s)
   have lit (f n : Nat) := evalF_lit_any l3Defs f ck n
@@ -127,14 +119,18 @@ theorem roundVal_read (G : Nat) (ck : Ctx) (w : String → Nat) (tanf : Nat → 
       (by omega)
   have htA (f : Nat) : SExpr.evalF l3Defs f ck tAkE =
       ((tAk w (w "k") + 2 ^ (2 * w "w3") : Nat) : ℂ) :=
-    evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv f "tOff") (evalF_mul_nat _ _ _ _ _ _ _
-      (evalF_mul_nat _ _ _ _ _ _ _ (lit f 2) (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
+    evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (vv f "tOff") (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit f 2)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
         (hjE f) (evalF_mul_nat _ _ _ _ _ _ _ (lit f 2) (vv f "W3b"))) (vv f "k"))) (hp2 f)))
       (hp2 f)
   have htB (f : Nat) : SExpr.evalF l3Defs f ck tBkE =
       ((tBk w (w "k") + 2 ^ (2 * w "w3") : Nat) : ℂ) :=
-    evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv f "tOff") (evalF_mul_nat _ _ _ _ _ _ _
-      (evalF_mul_nat _ _ _ _ _ _ _ (lit f 2) (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (vv f "tOff") (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit f 2)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
         (evalF_mul_nat _ _ _ _ _ _ _ (hjE f) (evalF_mul_nat _ _ _ _ _ _ _ (lit f 2) (vv f "W3b")))
         (vv f "W3b")) (vv f "k"))) (hp2 f))) (hp2 f)
   have hLV (te : SExpr) (tv : Nat) (hte : ∀ f, SExpr.evalF l3Defs f ck te = (tv : ℂ)) :
@@ -160,7 +156,8 @@ theorem roundVal_read (G : Nat) (ck : Ctx) (w : String → Nat) (tanf : Nat → 
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames])]
     exact pAt_app_value f ck (.var "i") (w "i") (valN_var _ _ _ _ _ (hw "i")) T.pr hT.1
   have hL3 : SExpr.evalF l3Defs (G + K + 9) ck (.app "lookup3aVal" l3Args) =
-      ((HoareLoop3TableAgreement.contribution T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr") : Nat) : ℂ) := by
+      ((HoareLoop3TableAgreement.contribution T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k")
+      (w "addr") : Nat) : ℂ) := by
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames, l3Args, jE]),
       show G + K + 9 = (G + K + 5) + 4 by omega]
     have e (s : String) : SExpr.evalF gDefs (G + K + 5 + 3) ck (.var s) = (w s : ℂ) :=
@@ -171,7 +168,8 @@ theorem roundVal_read (G : Nat) (ck : Ctx) (w : String → Nat) (tanf : Nat → 
     exact HoareLoop3Values.lookup3a_app_value _ ck _ _ _ _ _ _ _ _ _ _ (e "w3") (e "i") hjg
       (e "k") (e "addr") T hT hp1
   have hpr := hp1
-  have hlt : HoareLoop3TableAgreement.contribution T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr") ≤ T.pr (w "i") :=
+  have hlt : HoareLoop3TableAgreement.contribution T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k")
+    (w "addr") ≤ T.pr (w "i") :=
     (Nat.mod_lt _ (by omega)).le
   obtain ⟨hA, hB⟩ := h
   refine ⟨eq_of_holds _ _ _ _ _ _ _ (hLV _ _ htA) hInv hA,
@@ -191,33 +189,37 @@ theorem tabsAt_of_tripTables (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb 
     (ht : ∀ n, ck.lookupArr "Tanf" n = (tanf n : ℂ))
     (hb : ∀ n, ck.lookupArr "Tbar" n = (tb n : ℂ)) (k2 : Nat) (hk2v : w "k2" = k2)
     (hk2 : k2 < w "W3b") (hj : 2 ≤ w "W3a" - 1 - w "u2")
-    (h : SProp'.holds gDefs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w) ck tripTables) :
-    w "modulus" ≤ 2 ^ w "ell" ∧ TabsAt w tanf tb k2 := by
+    (h : SProp'.holds gDefs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w) ck
+    tripTables) : w "modulus" ≤ 2 ^ w "ell" ∧ TabsAt w tanf tb k2 := by
   obtain ⟨hm, htA, hvA, -, htB, hvB⟩ := h
   have hmod : w "modulus" ≤ 2 ^ w "ell" :=
     le_of_holds _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "modulus"))
       (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hw "ell"))) hm
-  have tab (high : Bool) (hh : SProp'.holds gDefs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w) ck
+  have tab (high : Bool) (hh : SProp'.holds gDefs
+    (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w) ck
       (tabAddr (if high then tripTEB else tripTEA))) :
       TabNum w tanf (HoareUnloop3HalfLowering.trip w high k2 "tOff") :=
     (tabAddr_iff F ck w tanf hw ht hmod _ _ (fun f a ↦ by
       exact tripTE_value high f _ w k2 (fun s hs ↦ by
         have := bind_values ck w hw "addr" a s
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
-        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using! this)
+        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using this)
         hk2v hk2 hj)).mp hh
-  have vent (high : Bool) (hh : SProp'.holds gDefs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w) ck
+  have vent (high : Bool) (hh : SProp'.holds gDefs
+    (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w) ck
       (ventLaw (if high then tripTEB else tripTEA))) :
       VentNum w tanf tb (HoareUnloop3HalfLowering.trip w high k2 "tOff") := by
-    have hf : FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w = (F + AnfFold.anfFuel (2 * w "w3") (w "ell" + 1)
-        (2 ^ (2 * w "w3")) + 2) + 1 := by unfold FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
+    have hf : FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w =
+      (F + AnfFold.anfFuel (2 * w "w3") (w "ell" + 1)
+        (2 ^ (2 * w "w3")) + 2) +
+        1 := by unfold FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
     rw [hf] at hh
     exact (ventLaw_iff _ ck w tanf tb hw ht hb _ _ (fun f k b lo hi ↦ by
       exact tripTE_value high f _ w k2 (fun s hs ↦ by
         have := bind_values _ _ (bind_values _ _ (bind_values _ _ (bind_values ck w hw "cube" k)
           "b" b) "mL" lo) "mH" hi s
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
-        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using! this)
+        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using this)
         hk2v hk2 hj)).mp hh
   exact ⟨hmod, tab false htA, vent false hvA, tab true htB, vent true hvB⟩
 
@@ -242,7 +244,8 @@ structure RoundNum (T : Tables) (v : String → Nat) (tanf tb : Nat → Nat) : P
   valB : ∀ k < v "W3b", ∀ addr < 2 ^ (2 * v "w3"),
     AnfFold.anfFoldN tanf (2 * v "w3") (v "ell" + 1) (tBk v k + 2 ^ (2 * v "w3")) addr
       (2 ^ (2 * v "w3")) =
-      (T.pr (v "i") - HoareLoop3TableAgreement.contribution T (v "w3") (v "i") (v "W3a" - 1 - v "u2") k addr) % T.pr (v "i")
+      (T.pr (v "i") - HoareLoop3TableAgreement.contribution T (v "w3") (v "i")
+        (v "W3a" - 1 - v "u2") k addr) % T.pr (v "i")
 
 theorem round_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -252,7 +255,7 @@ theorem round_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Na
   have geo := round_old _ c v hv hr
   have hj : 2 ≤ v "W3a" - 1 - v "u2" := by
     have := (geo.reqA 0 geo.pos).j2
-    simpa [HoareUnloop3HalfLowering.trip_j] using! this
+    simpa [HoareUnloop3HalfLowering.trip_j] using this
   obtain ⟨-, -, -, -, -, -, -, -, -, e1, e2, e3, e4, e5, erv, eht, -⟩ := hr
   set fl := roundFuel F v with hfl
   have hfl2 : fl = (fl - 2) + 2 := by
@@ -292,8 +295,9 @@ theorem round_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Na
     have hk1 := bind_values c v hv "k" k
     have hp2 : SExpr.evalF l3Defs fl (c.withVar "k" (k : ℂ)) pow2wE =
         ((2 ^ (2 * v "w3") : Nat) : ℂ) :=
-      valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
-        (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using! hk1 "w3")))
+      valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2)
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
+        (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using hk1 "w3")))
     have h1 := erv k hk
     rw [allLt_iff_de _ _ _ _ _ _ _ hp2] at h1
     have h2 := h1 addr ha
@@ -302,28 +306,30 @@ theorem round_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Na
         AnfFold.anfFuel (2 * Symbolic.Env.update (Symbolic.Env.update v "k" k) "addr" addr "w3")
           (Symbolic.Env.update (Symbolic.Env.update v "k" k) "addr" addr "ell" + 1)
           (2 ^ (2 * Symbolic.Env.update (Symbolic.Env.update v "k" k) "addr" addr "w3")) + 9 := by
-      simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel, Symbolic.Env.update]; simp; omega
+      simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel,
+        Symbolic.Env.update]; simp; omega
     rw [hf] at h2
-    have r := roundVal_read _ _ (Symbolic.Env.update (Symbolic.Env.update v "k" k) "addr" addr) tanf hk2
-      (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n) T hT
+    have r := roundVal_read _ _ (Symbolic.Env.update (Symbolic.Env.update v "k" k) "addr" addr)
+      tanf hk2 (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n) T hT
       (by simp only [Symbolic.Env.update]; simp; omega)
-      (by simpa [Symbolic.Env.update] using! hj) h2
+      (by simpa [Symbolic.Env.update] using hj) h2
     simp only [tAk, tBk, Symbolic.Env.update] at r
-    simpa using! r
+    simpa using r
   refine ⟨geo, hmodp, hple, hp2, hferm, hell, hmod, fun k2 hk2 ↦ ?_,
  fun k hk addr ha ↦ ?_,
     fun k hk addr ha ↦ ?_⟩
   · have hvk := k2_values c v hv k2
     have h := (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed fl
       _ tripTables_calls _).mpr (eht k2 hk2)
-    have hf : fl = FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 9) (withK2 v k2) := rfl
+    have hf : fl = FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 9)
+      (withK2 v k2) := rfl
     rw [hf] at h
     exact tabsAt_unk2 v tanf tb k2 (tabsAt_of_tripTables _ _ (withK2 v k2) tanf tb hvk
-      (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n)
-      (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! hb n) k2 (by simp [withK2])
-      (by simpa [withK2] using! hk2) (by simpa [withK2] using! hj) h).2
-  · simpa [tAk] using! (vals k hk addr ha).1
-  · simpa [tBk] using! (vals k hk addr ha).2
+      (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n)
+      (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using hb n) k2 (by simp [withK2])
+      (by simpa [withK2] using hk2) (by simpa [withK2] using hj) h).2
+  · simpa [tAk] using (vals k hk addr ha).1
+  · simpa [tBk] using (vals k hk addr ha).2
 
 #verify_clean tabsAt_of_tripTables
 #verify_clean round_num

@@ -3,11 +3,12 @@ import FormalRV.QParam.GateLang
 /-!
 # The spec proposition language and its interpreter
 
-This module defines the proposition layer of the spec language as data, the spec-side twin of `Circ`:
-comparisons `CmpOp`, propositions `SProp` built by the parser, and the one interpreter `SProp.holds`. It
-adds scope functions (`SProp.freeVars`, `SProp.arrSyms`) so that a misspelled variable is not read as
-`0`, capture-avoiding substitution `SProp.substE` for expanding `define` calls, the declaration of a spec
-block `SpecDecl`, and `define` declarations (`DefBody`, `DefineDecl`).
+This module defines the proposition layer of the spec language as data, the spec-side twin of
+`Circ`: comparisons `CmpOp`, propositions `SProp` built by the parser, and the one interpreter
+`SProp.holds`. It adds scope functions (`SProp.freeVars`, `SProp.arrSyms`) so that a misspelled
+variable is not read as `0`, capture-avoiding substitution `SProp.substE` for expanding `define`
+calls, the declaration of a spec block `SpecDecl`, and `define` declarations (`DefBody`,
+`DefineDecl`).
 
 ## Design
 
@@ -37,12 +38,13 @@ fully expanded proposition, which keeps consumers' `Iff.rfl` pins working. A rec
 ## §0.1 Rules for extending the language
 
 0. New spec syntax needs the owner's approval: a new `SProp` or `GExpr` constructor, a new surface
-   keyword or line form, or an `Err` case that admits something previously refused. When the language
-   cannot say something, ask rather than add one; `LookupW.hlen` (arrays are total, so there is no
-   length operator) stays declared Lean glue for that reason.
-1. One proposition type: every new logical form is a constructor of `SProp`, never a new inductive or
-   a local `Prop` helper. A constructor costs one arm in each of `holdsIn`, `freeVars`, `arrSyms`,
-   `parseSProp`, `renderSProp` and `ToExpr`, which keeps parser, printer and meaning in step.
+   keyword or line form, or an `Err` case that admits something previously refused. When the
+   language cannot say something, ask rather than add one; `LookupW.hlen` (arrays are total, so
+   there is no length operator) stays declared Lean glue for that reason.
+1. One proposition type: every new logical form is a constructor of `SProp`, never a new inductive
+   or a local `Prop` helper. A constructor costs one arm in each of `holdsIn`, `freeVars`,
+   `arrSyms`, `parseSProp`, `renderSProp` and `ToExpr`, which keeps parser, printer and meaning in
+   step.
 2. One expression type: the arithmetic inside an `SProp` is `GExpr`, the type a wire index is
    written in.
 3. One interpreter: `SProp.holdsIn` is the only function from `SProp` to `Prop`; a different reading
@@ -58,7 +60,8 @@ set_option relaxedAutoImplicit false
 
 /-! ## §1 The six comparisons -/
 
-/-- The comparison relations of `FormalRV/QParamSpec/QParam/GRAMMAR.md` §2.  Non-associative, level 9. -/
+/-- The comparison relations of `FormalRV/QParamSpec/QParam/GRAMMAR.md` §2.  Non-associative,
+level 9. -/
 inductive CmpOp where
   | eq | ne | lt | le | gt | ge
   deriving Repr, DecidableEq, Inhabited
@@ -83,9 +86,9 @@ def CmpOp.spelling : CmpOp → String
 
 /-- **A specification proposition, as data.**
 
-    One constructor per production of `FormalRV/QParamSpec/QParam/GRAMMAR.md` §2.  `allLt`/`exLt` are the
-    **bounded** quantifiers — the grammar has no unbounded one, and an unbounded `∀` over ℕ is
-    exactly the shape whose bound a reader cannot check. -/
+    One constructor per production of `FormalRV/QParamSpec/QParam/GRAMMAR.md` §2.  `allLt`/`exLt`
+    are the **bounded** quantifiers — the grammar has no unbounded one, and an unbounded `∀` over ℕ
+    is exactly the shape whose bound a reader cannot check. -/
 inductive SProp where
   | tt
   | ff
@@ -101,8 +104,8 @@ inductive SProp where
   | exLt  (v : String) (bound : GExpr) (body : SProp)
   deriving Repr, DecidableEq, Inhabited
 
-/-- **The reserved ambient width.**  `FormalRV/QParamSpec/QParam/GRAMMAR.md` §4: `dim` is "a reserved name,
-    always in scope … not a `params` entry and must not be declared as one".
+/-- **The reserved ambient width.**  `FormalRV/QParamSpec/QParam/GRAMMAR.md` §4: `dim` is "a
+    reserved name, always in scope … not a `params` entry and must not be declared as one".
 
     It is an `abbrev` deliberately: `SProp.holds` conses `(dimVar, dim)` onto the environment,
     and a reducible constant is unfolded by `whnf` without thought, so the `String.beq` that
@@ -118,11 +121,12 @@ grow under a binder.  It is deliberately not `partial` — a `partial def` is ke
 nothing would reduce.
 
 **`and` denotes `∧`, and Lean's `∧` is right-associative.**  Together with right-associative
-parsing (`FormalRV/QParamSpec/Parser.lean` §8) this makes `a ∧ b ∧ c ∧ d ∧ e` denote a right-nested `And`,
-which is what an `obtain ⟨h₁, h₂, h₃, h₄, h₅⟩` destructuring needs.  A left-associative parse
+parsing (`FormalRV/QParamSpec/Parser.lean` §8) this makes `a ∧ b ∧ c ∧ d ∧ e` denote a right-nested
+`And`, which is what an `obtain ⟨h₁, h₂, h₃, h₄, h₅⟩` destructuring needs.  A left-associative parse
 would denote `(((a ∧ b) ∧ c) ∧ d) ∧ e`, and every five-way destructuring in the tree would break.
 This is a deliberate divergence from `GRAMMAR.md` §3, which lists `∧`/`∨` as left-associative.
-The reasoning is written out at `FormalRV/QParamSpec/Parser.lean` §2b, at the parser that makes the choice. -/
+The reasoning is written out at `FormalRV/QParamSpec/Parser.lean` §2b, at the parser that makes the
+choice. -/
 
 /-- The meaning of an `SProp` in an environment that already binds `dim`.  Use `SProp.holds`. -/
 def SProp.holdsIn : VarEnv → ArrEnv → SProp → Prop
@@ -146,7 +150,8 @@ def SProp.holdsIn : VarEnv → ArrEnv → SProp → Prop
     * consing at the front means `dim` shadows any homonym, and — because `"dim"` is a literal —
       `GExpr.eval`'s lookup of any other name steps past it definitionally.  So
       `(GExpr.var "n").eval (("dim", d) :: env) []` is defeq to `(GExpr.var "n").eval env []`
-      at a symbolic `env`, which is what keeps `FormalRV/Examples/DJ/GadgetSpec.lean`'s `djN env` visible.
+      at a symbolic `env`, which is what keeps `FormalRV/Examples/DJ/GadgetSpec.lean`'s `djN env`
+      visible.
 
     Without this binding, `dim` would parse as `GExpr.var "dim"` and `GExpr.eval` returns `0`
     for an unbound name — so `n + 1 ≤ dim` would silently become `n + 1 ≤ 0`, i.e. a precondition
@@ -226,9 +231,10 @@ def SProp.substE (σ : List (String × GExpr)) : SProp → SProp
 
 /-! ## §5 A whole `spec` block -/
 
-/-- **A `spec <unit>:` block.**  `FormalRV/QParamSpec/QParam/GRAMMAR.md` §7 mandates five lines; phase 1 reads
-    exactly one of them, `requires`, and `FormalRV/QParamSpec/Parser.lean` refuses the other four rather than
-    ignoring them — a line silently dropped is a spec that says less than it appears to.
+/-- **A `spec <unit>:` block.**  `FormalRV/QParamSpec/QParam/GRAMMAR.md` §7 mandates five lines;
+    phase 1 reads exactly one of them, `requires`, and `FormalRV/QParamSpec/Parser.lean` refuses the
+    other four rather than ignoring them — a line silently dropped is a spec that says less than it
+    appears to.
 
     `requires` has no default that could be mistaken for a parse: the parser refuses a `spec`
     block with no `requires` line, so `.tt` here is only ever the `Inhabited` witness. -/

@@ -6,8 +6,8 @@ import FormalRV.Descent.Passes.Ground.GroundAdmit
 /-!
 # `CainXu2026.qppm` meets the `cainxu2026` specification
 
-The pass chain's endpoint (`ground_endpoint_synth_with`, with `S-CCX` and `S-CCX-OPEN`) composed with the source's proved row
-(`CxTop.cx_top_semantic`) by specification transport (`endpoint_spec`).
+The pass chain's endpoint (`ground_endpoint_synth_with`, with `S-CCX` and `S-CCX-OPEN`) composed
+with the source's proved row (`CxTop.cx_top_semantic`) by specification transport (`endpoint_spec`).
 
 At every parameter point meeting the row's `requires`, the artifact on disk, read by
 `groundDenote` under a certified synthesis policy, meets the approximate contract
@@ -26,7 +26,6 @@ valid `TableContractRegression` point (`bits = 28`, `N = 437`, 5910 data wires).
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.CainXu2026.Compilation
 
@@ -49,7 +48,8 @@ theorem source_shift_free :
       cxSourceGadgets.all (fun d ↦ rawShiftFree d.body) = true := by
   decide +kernel
 
-theorem gadgets_are_the_rows : FormalRV.Audit.CainXu2026.SemanticProof.cxGadgets = cxSourceGadgets := rfl
+theorem gadgets_are_the_rows : FormalRV.Audit.CainXu2026.SemanticProof.cxGadgets =
+    cxSourceGadgets := rfl
 
 theorem program_is_the_row : FormalRV.Audit.CainXu2026.CxTop.cxNewProg = cxSourceProgram := rfl
 
@@ -64,13 +64,14 @@ theorem artifact_meets_spec
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
     (hrecord : ∃ width, FormalRV.Audit.CainXu2026.CxTop.sTop.qWidth = some width ∧
-      c.recBase = toN (SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c width))
+      c.recBase = toN (SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6)
+      c width))
     (hTT : ∀ row, arrAt aenv "T" row = T row)
     (hTB : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
     (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ))
-    (hreq : SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c FormalRV.Audit.CainXu2026.CxTop.sTop.requires)
-    (D Bmax Rmax ab mb ma n : Nat)
+    (hreq : SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c
+    FormalRV.Audit.CainXu2026.CxTop.sTop.requires) (D Bmax Rmax ab mb ma n : Nat)
     (hcert : ∀ genv, SynthCert genv aenv (v "dim") D Bmax Rmax policy eps)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < v "dim")
     (hadm : (dict cxSourceProgram).map (fun R ↦ admitLB D aenv
@@ -84,14 +85,16 @@ theorem artifact_meets_spec
       groundDenote policy cxArtifact.gadgets f F' aenv (v "dim") ab mb ma env cxArtifact.prog =
         some actual ∧
       inst cxArtifact.gadgets aenv f env cxArtifact.prog = some Gp ∧ ε ≤ budget eps Gp ∧
-      ApproxSemanticAt FormalRV.Audit.CainXu2026.CxTop.sTop FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c (v "dim") D
+      ApproxSemanticAt FormalRV.Audit.CainXu2026.CxTop.sTop
+      FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c (v "dim") D
         (pool ma mb (mb + r)) ε actual := by
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
   rw [compileGadgetsW_raw false .plainOpen] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
   have hlib : LibCompiledW false .plainOpen cxSourceGadgets L :=
-    libCompiledW_raw false .plainOpen cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
+    libCompiledW_raw false .plainOpen cxSourceGadgets L hL
+      (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
   have hadm' : ∀ R, dict cxSourceProgram = some R →
       AdmitL (AdmitCall cxSourceGadgets (SynthOK D aenv) D aenv n) (SynthOK D aenv) D aenv env 0
         R := by
@@ -99,16 +102,19 @@ theorem artifact_meets_spec
     have h := hadm
     rw [hR, Option.map_some, Option.some.injEq] at h
     exact admit_of_b cxSourceGadgets n env 0 R h
-  have hE := ground_endpoint_synth_with false .plainOpen cxSourceGadgets policy eps L aenv (v "dim") D Bmax Rmax ab mb
+  have hE := ground_endpoint_synth_with false .plainOpen cxSourceGadgets policy eps L aenv
+    (v "dim") D Bmax Rmax ab mb
     ma env cxSourceProgram T0 (hcert L) (gadgetsOK_of_b source_gadgets_ok) hlib hT0
     source_shift_free.1 hpol hD hA hR hM n hadm'
-  have hsrc : ∀ Cs : BaseCom (v "dim"), GAt cxSourceGadgets aenv (v "dim") env 0 cxSourceProgram Cs →
-      SemanticAt FormalRV.Audit.CainXu2026.CxTop.sTop FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c (v "dim") Cs := by
+  have hsrc : ∀ Cs : BaseCom (v "dim"), GAt cxSourceGadgets aenv (v "dim") env 0
+    cxSourceProgram Cs →
+      SemanticAt FormalRV.Audit.CainXu2026.CxTop.sTop
+      FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c (v "dim") Cs := by
     intro Cs hCs
     refine semanticAt_of_gAt (k := 6 * (v "wExp" + v "wMul") + 48) (reader := venv)
       (fun f ↦ ?_) hCs
-    have h := FormalRV.Audit.CainXu2026.CxTop.cx_top_semantic F f env venv aenv c v T tb hv hargs hrecord hTT hTB
-      hT hB hreq
+    have h := FormalRV.Audit.CainXu2026.CxTop.cx_top_semantic F f env venv aenv c v T tb hv hargs
+      hrecord hTT hTB hT hB hreq
     rwa [gadgets_are_the_rows, program_is_the_row] at h
   have hfit' : groundFit policy (printedLib L) f F' aenv ab mb ma env (printed T0) =
       some (sites, r) := by rw [hLp, hTp]; exact hfit

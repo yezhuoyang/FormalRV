@@ -170,15 +170,17 @@ def substOp (σ : List (String × IdxExpr)) (o : SysOp) : SysOp :=
     --   `request_magic`'s workspace kept the CALLEE's formals through a call that rewrote every
     --   other operand.  Harmless today only because `fresh_pa` hands out literal bands.
     work     := o.work.map (fun q => ⟨q.reg, substIdx σ q.idx, q.hi.map (substIdx σ), q.pauli⟩)
-    consumes := o.consumes.map (fun q => ⟨q.reg, substIdx σ q.idx, q.hi.map (substIdx σ), q.pauli⟩) }
+    consumes := o.consumes.map
+      (fun q => ⟨q.reg, substIdx σ q.idx, q.hi.map (substIdx σ), q.pauli⟩) }
 
 /-- Substitute through a program, and shift every start time by `off`.
 
 The loop variable shadows.  A gadget body containing `for 0 ≤ i < n` called with an argument
-mentioning `i` must not have the caller's `i` substituted into the body — the binder is the callee's.
-Dropping `v` from `σ` at the loop is what implements that, and it is the same capture hazard
-`QParamQEC/File.lean` records as needing the argument snapshot: *"a caller whose loop variable shares
-a name with an earlier formal reads the wrong value — no parse error, and a plausible number."* -/
+mentioning `i` must not have the caller's `i` substituted into the body — the binder is the
+callee's. Dropping `v` from `σ` at the loop is what implements that, and it is the same capture
+hazard `QParamQEC/File.lean` records as needing the argument snapshot: *"a caller whose loop
+variable shares a name with an earlier formal reads the wrong value — no parse error, and a
+plausible number."* -/
 def substProg (σ : List (String × IdxExpr)) (off : IdxExpr) : SysProg → SysProg
   | .skip => .skip
   | .op o => .op (substOp σ { o with startAt := ⟨.add off o.startAt.value, o.startAt.unit⟩ })
@@ -198,14 +200,14 @@ def substProg (σ : List (String × IdxExpr)) (off : IdxExpr) : SysProg → SysP
 `/-! … -/`, not `/-- … -/`: this note now documents the pair below, not one definition.
 
 **Fuel is the gadget count, and it cannot bind.**  A call may name only a gadget declared earlier
-(`Parser.parseBlockAcc` refuses otherwise), so the call graph is a DAG whose longest chain is at most
-the number of gadgets.  Running out is therefore a reader defect, not a file defect — and it is
+(`Parser.parseBlockAcc` refuses otherwise), so the call graph is a DAG whose longest chain is at
+most the number of gadgets.  Running out is therefore a reader defect, not a file defect — and it is
 reported as one rather than returning a partially-resolved program, which would price a listing at
 whatever depth the budget happened to reach.
 
 A call to an undeclared gadget is left as a `.call`, so `hasCall` still answers `true` on the
-result and no caller can mistake an unresolvable listing for a resolved one.  The parser refuses that
-case outright; this is the belt to its braces.
+result and no caller can mistake an unresolvable listing for a resolved one.  The parser refuses
+that case outright; this is the belt to its braces.
 
 **Split into one-step and iterate, and that is not style — it is what makes a spec provable.**
 
@@ -523,9 +525,10 @@ where
       --   timed in µs therefore had its starts read as ns and its holds in ns, compressing the
       --   whole schedule by 1000×.  `ParallelExtraction_d3` peaked at **32** concurrent gates
       --   and **32** routing corridors under that reading against a supply of 4 — an entirely
-      --   manufactured over-subscription.  `Time.toNs` had been proved correct at `conversion_is_exact` in `FormalRV/System/SysProg.lean`
-      --   and had zero callers on this rail, which is the shape this repo keeps finding: the fix
-      --   was written, verified, and never wired in.
+      --   manufactured over-subscription.  `Time.toNs` had been proved correct at
+      --   `conversion_is_exact` in `FormalRV/System/SysProg.lean` and had zero callers on this
+      --   rail, which is the shape this repo keeps finding: the fix was written, verified, and
+      --   never wired in.
       let s := off + Time.toNs env o.startAt
       -- `opHoldOf`, not `opHold`: a `route` costs `base + 3·n` and an `allocAncilla`
       --   `base + n`, so pricing them by opcode alone under-charges every multi-qubit route.
@@ -609,7 +612,8 @@ On any loop-free program the two agree, and `Pins.lean` checks that agreement ag
 
 `G` is optional and defaults to `[]`, so every existing call site keeps its exact meaning: with
 no gadget table there are no residual calls to price and this is the old fold verbatim.  A caller
-that has the table — `verdictOf`, `gadgetSpanOK` — passes it and gets the recursive callees counted. -/
+that has the table — `verdictOf`, `gadgetSpanOK` — passes it and gets the recursive callees
+counted. -/
 def makespan (P : SysParams) (env : String → Nat) (p : SysProg)
     (G : List SysGadget := []) : Nat :=
   max ((windows P env p).foldl (fun acc w => max acc w.2.1) 0)

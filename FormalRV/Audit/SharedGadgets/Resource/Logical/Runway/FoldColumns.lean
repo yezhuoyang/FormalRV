@@ -4,13 +4,13 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 /-!
 # Runway resource columns: folding and unfolding all runways: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.FoldColumns` that read no program:
-`foldAllCost`, `unfoldAllCost`. GidneyEkera2021 use them.
-`FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.FoldColumns` keeps the rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.FoldColumns` that read
+no program: `foldAllCost`, `unfoldAllCost`. GidneyEkera2021 use them.
+`FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.FoldColumns` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Resource columns: folding and unfolding all runways
 

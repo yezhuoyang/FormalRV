@@ -307,13 +307,15 @@ theorem batch3_grounds (e : String → Nat) :
 /-- **The loop arm reaches the trip count.**  ∀ n — a column blind to the loop would report the
 body's `3` at every `n`. -/
 theorem loop_of_batches (n : Nat) :
-    Resource.progMerges (Symbolic.Env.update env0 "k" n) (.forRange "j" (.lit 0) (.var "k") batch3) = n
-    ∧ progPPMRank (Symbolic.Env.update env0 "k" n) (.forRange "j" (.lit 0) (.var "k") batch3) = 3 * n := by
+    Resource.progMerges (Symbolic.Env.update env0 "k" n)
+    (.forRange "j" (.lit 0) (.var "k") batch3) = n
+    ∧ progPPMRank (Symbolic.Env.update env0 "k" n) (.forRange "j" (.lit 0) (.var "k") batch3) =
+    3 * n := by
   -- The body's rank is env-independent **here** — every patch in `batch3` is a `.lit`, so no
   --   `IdxExpr.eval` reads the environment.  Discharging it once at a universally quantified `e`
   --   is what keeps the uniformity hypothesis cheap; inlining `(fun _ => rfl)` at the loop's own
-  --   environment made the kernel re-run the whole GF(2) reduction under a non-closed `Symbolic.Env.update` chain
-  --   and blew the heartbeat budget.
+  --   environment made the kernel re-run the whole GF(2) reduction under a non-closed
+  --   `Symbolic.Env.update` chain and blew the heartbeat budget.
   --   Env-independence is a property of this batch, not of the column: `symbolic_aliasing_is_real`
   --   is a batch whose rank is 1 at `j = 0` and 2 at `j = 7`.
   have hb : ∀ (e : String → Nat), progPPMRank e batch3 = 3 := by
@@ -322,8 +324,8 @@ theorem loop_of_batches (n : Nat) :
             (encodeTarget (sitesOf ([oneOp, twoOp, threeOp].map (groundTarget e))))) = 3
     rw [batch3_grounds e]
     rfl
-  have h1 := Resource.progMerges_forRange_uniform (Symbolic.Env.update env0 "k" n) "j" (.lit 0) (.var "k")
-               batch3 1 (fun _ => rfl)
+  have h1 := Resource.progMerges_forRange_uniform (Symbolic.Env.update env0 "k" n) "j" (.lit 0)
+    (.var "k") batch3 1 (fun _ => rfl)
   have h2 := progPPMRank_forRange_uniform (Symbolic.Env.update env0 "k" n) "j" (.lit 0) (.var "k")
                batch3 3 (fun i => hb _)
   have hk : (IdxExpr.var "k").eval (Symbolic.Env.update env0 "k" n) = n := rfl

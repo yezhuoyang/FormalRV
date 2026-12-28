@@ -4,15 +4,13 @@ import FormalRV.QParamSpec.Hoare.Record.RecordPackedSequence
 /-!
 # Third-loop inner range from conditional coherent child rows
 
-This module states the actual third-loop inner range, composed from its conditional coherent child rows.
-`familyState` and `invariant` define the range invariant on finite coherent families, `singleton_classical`
-and `singleton_branch` treat a single family member, and `exact_input` shows that the invariant holds before
-the first iteration.
+This module states the actual third-loop inner range, composed from its conditional coherent child
+rows. `familyState` and `invariant` define the range invariant on finite coherent families,
+`singleton_classical` and `singleton_branch` treat a single family member, and `exact_input` shows
+that the invariant holds before the first iteration.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3CoherentRange
 
@@ -49,7 +47,7 @@ noncomputable def invariant (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat
 
 theorem singleton_classical (dim q : Nat) (rho : DensityMat dim) :
     ClassicalOnWires dim [q] rho ↔ RecordPartition.ClassicalOn dim q 1 rho := by
-  simpa [strideWires] using! classicalOnWires_stride dim q 1 rho
+  simpa [strideWires] using classicalOnWires_stride dim q 1 rho
 
 theorem singleton_branch (dim q : Nat) (n : Fin (2 ^ 1)) (rho : DensityMat dim) :
     RecordPackedSequence.branch dim [q] n.val rho =

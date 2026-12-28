@@ -6,19 +6,19 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookPhaseup
 /-!
 # The `ge2021UnlookPhaseup` loop under its measuring full-state row
 
-This module parses the `ge2021UnlookPhaseup` gadget of `GE2021.prog` and proves its loop's action. Trip
-`i` measures position wire `i` in the `X` basis into record `cb + i` and flips it back on `1`; one
-`maskedPhaseParity` call follows, read from its row alone, and multiplies a word with record band `r` by
-`(-1)^parityPhase(…, r, z)` (`upp_lower`, `uppOmega_flip`). When each position bit is the parity of its
-trip's masked phase (`phaseBitsN`), the signs cancel and the loop clears the position wires coherently:
-`upp_pair` on every admitted word pair, and `upp_margAction` with the records forgotten.
+This module parses the `ge2021UnlookPhaseup` gadget of `GE2021.prog` and proves its loop's action.
+Trip `i` measures position wire `i` in the `X` basis into record `cb + i` and flips it back on `1`;
+one `maskedPhaseParity` call follows, read from its row alone, and multiplies a word with record
+band `r` by `(-1)^parityPhase(…, r, z)` (`upp_lower`, `uppOmega_flip`). When each position bit is
+the parity of its trip's masked phase (`phaseBitsN`), the signs cancel and the loop clears the
+position wires coherently: `upp_pair` on every admitted word pair, and `upp_margAction` with the
+records forgotten.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookPhaseup`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `ge2021UnlookPhaseup` under its measuring full-state row
 
@@ -37,7 +37,8 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some toBaseCom_H toBaseCom_X
   toBaseCom_measure toBaseCom_cif)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets uppCell uppBody upp_defines posOf tripOff phAct phAct_off)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof
+  (geGadgets uppCell uppBody upp_defines posOf tripOff phAct phAct_off)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.QParamSpec.Basis (mix)
 open GEWordContract (relLoop0 relCell0 relLoopPar_pair recs)
@@ -73,8 +74,8 @@ theorem upp_trip_lower (dim g : Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
   have hi : (GExpr.var "i").eval env0 aenv = i := by
     show (0 + i) = i
     omega
-  have hpos : (FormalRV.Audit.GidneyEkera2021.ResourceProof.phPos (.lit pb) (.lit ss) (.lit sl) (.lit ps)).eval env0 aenv
-      = posOf pb ps sl ss i := by
+  have hpos : (FormalRV.Audit.GidneyEkera2021.ResourceProof.phPos (.lit pb) (.lit ss) (.lit sl)
+    (.lit ps)).eval env0 aenv = posOf pb ps sl ss i := by
     show pb + ss * ((GExpr.var "i").eval env0 aenv / sl)
         + ps * ((GExpr.var "i").eval env0 aenv % sl) = _
     rw [hi, posOf]
@@ -297,7 +298,8 @@ theorem upp_pair {dim W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat → Nat}
         (uppPreN W pb ps sl ss kL kH pl ph tv cb tb z).testBit (ph + S) = z.testBit (ph + S)) := by
     intro z
     refine ⟨fun S hS ↦ ?_, fun S hS ↦ ?_⟩
-    · rw [hnotpos _ (fun j hj he ↦ G.hlo j hj S hS he.symm), testBit_setRegN, ite_eq_right (by omega)]
+    · rw [hnotpos _ (fun j hj he ↦ G.hlo j hj S hS he.symm), testBit_setRegN,
+        ite_eq_right (by omega)]
     · rw [hnotpos _ (fun j hj he ↦ G.hhi j hj S hS he.symm), testBit_setRegN,
         ite_eq_right (by have := G.hhc; omega)]
   have hfv : ∀ z, z < 2 ^ dim → ∀ i, i < W →
@@ -346,7 +348,7 @@ theorem upp_pair {dim W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat → Nat}
   show f_to_vec dim _ * (f_to_vec dim _)ᴴ = f_to_vec dim _ * (f_to_vec dim _)ᴴ
   rw [f_to_vec_congr dim _ _ (hbits z),
     f_to_vec_congr dim _ _ (hbits z')]
-  try rfl
+  rfl
 
 /-- the loop on every admitted word pair, its records forgotten -/
 theorem upp_margAction {dim W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat → Nat}
@@ -367,7 +369,7 @@ theorem upp_margAction {dim W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat →
     (word dim (uppOutN W pb ps sl ss cb z) * (word dim (uppOutN W pb ps sl ss cb z'))ᴴ)
   rw [uppRec, List.length_map, List.length_range] at hmix
   rw [upp_pair G Cq hCq z z' hz hz', uppRec, hmix]
-  try rfl
+  rfl
 
 #verify_clean upp_lower
 #verify_clean upp_pair

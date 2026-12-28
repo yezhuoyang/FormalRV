@@ -3,9 +3,9 @@ import FormalRV.Compile.Artifact.ArtifactSurface
 /-!
 # Line splitting for large artifact certificates
 
-This module proves `splitLines_eq_splitOn`: the artifact surface's line splitter equals the standard list
-splitter. The existing reader remains the specification; the standard splitter avoids building a recursive
-continuation for every character of the complete input.
+This module proves `splitLines_eq_splitOn`: the artifact surface's line splitter equals the standard
+list splitter. The existing reader remains the specification; the standard splitter avoids building
+a recursive continuation for every character of the complete input.
 -/
 
 namespace FormalRV.Compile.ArtifactSurface

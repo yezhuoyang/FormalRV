@@ -4,14 +4,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.ExpMeasureRow
 /-!
 # Full-state basis row of `readout`: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow` that read no
-program: `roW`, `roA`, `ROGeomN`, `ROGeom`, `roA_le`, `roPN`, `roQN`, `ro_comOK` and 1 more. CainXu2026 and
-GidneyEkera2021 use them. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow` keeps the
-rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow` that read
+no program: `roW`, `roA`, `ROGeomN`, `ROGeom`, `roA_le`, `roPN`, `roQN`, `ro_comOK` and 1 more.
+CainXu2026 and GidneyEkera2021 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `readout` under its full-state basis row
 

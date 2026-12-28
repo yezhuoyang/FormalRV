@@ -4,10 +4,10 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.MulAcc
 /-!
 # Full-state rows of `mulAccConst` and `mulAccConstLow`
 
-This module parses the `mulAccConst` and `mulAccConstLow` gadgets of `GE2021.prog` and proves their rows
-from the `ctrlAddConst` row only. Trip `i` adds `bit(x, i) * (cst * 2^i mod 2^bits)` into the
-accumulator through one `ctrlAddConst` call; the loop is `PairAction.rangeOn` over that call's row, and
-the arithmetic is `mac_fold` over the spec words. The exported results are `mac_parsedCall`,
+This module parses the `mulAccConst` and `mulAccConstLow` gadgets of `GE2021.prog` and proves their
+rows from the `ctrlAddConst` row only. Trip `i` adds `bit(x, i) * (cst * 2^i mod 2^bits)` into the
+accumulator through one `ctrlAddConst` call; the loop is `PairAction.rangeOn` over that call's row,
+and the arithmetic is `mac_fold` over the spec words. The exported results are `mac_parsedCall`,
 `mac_rowAction`, `macl_parsedCall` and `macl_rowAction`.
 
 Its declarations that read no program are in
@@ -15,7 +15,6 @@ Its declarations that read no program are in
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `mulAccConst` and `mulAccConstLow` from the `ctrlAddConst` row only
 
@@ -94,7 +93,6 @@ theorem mac_loop {dim bits cst src acc add : Nat} (L : Layout dim bits acc add)
       unfold macStep addConstN
       rw [setRegN_comm (Or.inl (show acc + bits ≤ add by omega)), hw])
   refine hloop.congr (fun z _ ↦ ?_)
-  beta_reduce
   rw [mac_fold hsrc _ low hlow,
     getRegN_setRegN_off (show src + low ≤ add ∨ add + (bits + 1) ≤ src by omega)]
 

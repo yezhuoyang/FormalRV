@@ -12,20 +12,19 @@ import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedModExpWriters
 /-!
 # The outer modular-exponentiation quantum assertions as a finite family
 
-This module reads the outer modular-exponentiation quantum assertions of the source, with all complex
-amplitudes, both arithmetic words, the full exponent word and correlated spectators, through the common
-finite-family writer envelope. `familyKet` and `familyContext` are the parsed family and its context,
-`familyKet_toVec` evaluates it, and `familyKet_density` shows it denotes the coherent density family
-`writerFamily`. The band endpoints (`pEnd`, `zoneEnd`, `recordEnd`), the writer values
-(`sourceWriter`, `normalValue`) and the decoded `Layout` with `Layout.family` give its normal form.
+This module reads the outer modular-exponentiation quantum assertions of the source, with all
+complex amplitudes, both arithmetic words, the full exponent word and correlated spectators, through
+the common finite-family writer envelope. `familyKet` and `familyContext` are the parsed family and
+its context, `familyKet_toVec` evaluates it, and `familyKet_density` shows it denotes the coherent
+density family `writerFamily`. The band endpoints (`pEnd`, `zoneEnd`, `recordEnd`), the writer
+values (`sourceWriter`, `normalValue`) and the decoded `Layout` with `Layout.family` give its normal
+form.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedModExpWriters`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedModExpWriters
 

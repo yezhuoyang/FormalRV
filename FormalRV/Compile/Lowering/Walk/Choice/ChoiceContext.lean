@@ -4,12 +4,12 @@ import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalSparse
 /-!
 # Compiler contexts at a parameter-choice exit
 
-Parameter-choice exits retain the entry bindings in both arms and reserve disjoint bands. This module defines
-the second arm's entry `secondEntry`, which starts after the first arm's bands with the original active
-bindings, and the shared exit `join`. Only one arm contributes writes: `skipped` is the empty history of the
-unselected arm, and `left_history`, `right_history` and `second_history` give the relative history of each
-outcome. The shared exit weakens both new prefixes, matching the compiler's refusal to use an unresolved
-conditional output as a definite producer.
+Parameter-choice exits retain the entry bindings in both arms and reserve disjoint bands. This
+module defines the second arm's entry `secondEntry`, which starts after the first arm's bands with
+the original active bindings, and the shared exit `join`. Only one arm contributes writes: `skipped`
+is the empty history of the unselected arm, and `left_history`, `right_history` and `second_history`
+give the relative history of each outcome. The shared exit weakens both new prefixes, matching the
+compiler's refusal to use an unresolved conditional output as a definite producer.
 -/
 
 namespace FormalRV.Compile.ChoiceContext
@@ -103,14 +103,14 @@ theorem left_history (inside : Delta env before left input output) (right : Stat
       List.map_map, Function.comp_def, List.append_assoc]
   · simpa only [History.append, SymbolicPorts.history, List.flatMap_append,
       show List.flatMap Prod.snd (skipped before right).ports = [] from skipped_ports _ _,
-      List.append_nil, History.weaken, List.flatMap_map, Function.comp_def] using! h.addressing
+      List.append_nil, History.weaken, List.flatMap_map, Function.comp_def] using h.addressing
   · simp only [History.append, SymbolicRecordLookup.history, List.flatMap_append]
     change output.records = RecordLedger.apply
       (SymbolicRecordLookup.history env history.weaken.records ++
         SymbolicRecordLookup.history env (skipped before right).records) input.records
     rw [skipped_records, List.append_nil]
     simpa only [History.weaken, SymbolicRecordLookup.history, List.flatMap_map,
-      Function.comp_def, SymbolicRecordLookup.writes, GuardExports.record] using! h.ledger
+      Function.comp_def, SymbolicRecordLookup.writes, GuardExports.record] using h.ledger
 
 theorem right_history (inside : Delta env before right input output) (left : State) :
     Delta env before (join before left right) input output := by
@@ -123,14 +123,14 @@ theorem right_history (inside : Delta env before right input output) (left : Sta
       List.map_map, Function.comp_def, List.append_assoc]
   · simpa only [History.append, SymbolicPorts.history, List.flatMap_append,
       show List.flatMap Prod.snd (skipped before left).ports = [] from skipped_ports _ _,
-      List.nil_append, History.weaken, List.flatMap_map, Function.comp_def] using! h.addressing
+      List.nil_append, History.weaken, List.flatMap_map, Function.comp_def] using h.addressing
   · simp only [History.append, SymbolicRecordLookup.history, List.flatMap_append]
     change output.records = RecordLedger.apply
       (SymbolicRecordLookup.history env (skipped before left).records ++
         SymbolicRecordLookup.history env history.weaken.records) input.records
     rw [skipped_records, List.nil_append]
     simpa only [History.weaken, SymbolicRecordLookup.history, List.flatMap_map,
-      Function.comp_def, SymbolicRecordLookup.writes, GuardExports.record] using! h.ledger
+      Function.comp_def, SymbolicRecordLookup.writes, GuardExports.record] using h.ledger
 
 theorem second_history (inside : Delta env (secondEntry before left) right input output) :
     Delta env before right input output := by

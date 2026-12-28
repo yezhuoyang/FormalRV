@@ -8,13 +8,12 @@ import FormalRV.QParamSpec.Hoare.PairRange
 # Coherent ANF lookup action
 
 This module shows that the actual ANF lookup preserves coherent address/output correlations. The two
-power-product stages reuse the existing shared proofs (`whole_pair`, `release_pair`), and the table uses
-the canonical loop rule: `table_pair` gives the table loop's action on a pair of basis labels, and
-`lookup_action_off` shows that the lookup's action leaves every wire off its bands unchanged.
+power-product stages reuse the existing shared proofs (`whole_pair`, `release_pair`), and the table
+uses the canonical loop rule: `table_pair` gives the table loop's action on a pair of basis labels,
+and `lookup_action_off` shows that the lookup's action leaves every wire off its bands unchanged.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLookupCoherent
 
@@ -40,7 +39,7 @@ theorem table_pair (dim : Nat) (tanf : Nat → Nat) (tOff pp pb st W A : Nat)
   have ht : st * j < st * W := Nat.mul_lt_mul_of_pos_left hj hst
   unfold tblInnerCom tblInner
   split
-  · simpa only [one_smul] using!
+  · simpa only [one_smul] using
       embedU_CNOT_pair dim (pp + S) (pb + st * j) (by omega) (by omega) (by omega) u v
   · rfl
 

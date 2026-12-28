@@ -6,13 +6,13 @@ import FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.PatchedCarryLemma
 This module proves by induction that the patched reverse cascades clear the carry register:
 `patched_propagation_reverse_cascade_clears_carries` for the propagation cascade and
 `patched_full_reverse_cascade_clears_carries` for the full reverse cascade. The headline
-`gidney_adder_full_faithful_no_measurement_patched_clears_carries` states that the patched full adder on
-`adder_input_F (n + 2) a b` leaves every `carry_idx i` with `i ≤ n + 1` false. It also proves that each
-patched step agrees with its unpatched step off the patched carry
-(`patched_interior_reverse_eq_unpatched_at_non_ci` and its first and last variants), frame lemmas for the
-unpatched steps, and commutation lemmas such as
-`unpatched_propagation_reverse_commute_update_at_c_above` showing that the unpatched cascade commutes with
-an update at a carry above its range. It builds on `PatchedCarryLemmas`.
+`gidney_adder_full_faithful_no_measurement_patched_clears_carries` states that the patched full
+adder on `adder_input_F (n + 2) a b` leaves every `carry_idx i` with `i ≤ n + 1` false. It also
+proves that each patched step agrees with its unpatched step off the patched carry
+(`patched_interior_reverse_eq_unpatched_at_non_ci` and its first and last variants), frame lemmas
+for the unpatched steps, and commutation lemmas such as
+`unpatched_propagation_reverse_commute_update_at_c_above` showing that the unpatched cascade
+commutes with an update at a carry above its range. It builds on `PatchedCarryLemmas`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -73,7 +73,8 @@ theorem patched_propagation_reverse_cascade_clears_carries
         with hf'_def
       obtain ⟨h_c_k1, h_r_k1, h_t_k1⟩ := h_inv (k + 1) (by omega)
       obtain ⟨h_c_k, _, _⟩ := h_inv k (by omega)
-      have h_cm1_k1 : f (carry_idx ((k + 1) - 1)) = Adder.carry false (k + 1) a.testBit b.testBit := by
+      have h_cm1_k1 : f (carry_idx ((k + 1) - 1)) =
+        Adder.carry false (k + 1) a.testBit b.testBit := by
         have : (k + 1) - 1 = k := by omega
         rw [this]; exact h_c_k
       by_cases h_i_eq : i = k + 1
@@ -336,7 +337,8 @@ theorem unpatched_interior_reverse_commute_update_at_c_above
 theorem unpatched_last_reverse_commute_update_at_c_above
     (i : Nat) (hi : 0 < i) (f : Nat → Bool) (j : Nat) (hj : j > i) (v : Bool) :
     Gate.applyNat (gidney_adder_bit_step_faithful_last_reverse i) (update f (carry_idx j) v)
-      = update (Gate.applyNat (gidney_adder_bit_step_faithful_last_reverse i) f) (carry_idx j) v := by
+      = update (Gate.applyNat (gidney_adder_bit_step_faithful_last_reverse i) f)
+      (carry_idx j) v := by
   have h_cj_ci : carry_idx j ≠ carry_idx i := by unfold carry_idx; omega
   have h_cj_cm1 : carry_idx j ≠ carry_idx (i-1) := by unfold carry_idx; omega
   have h_cj_ri : carry_idx j ≠ read_idx i := by unfold carry_idx read_idx; omega

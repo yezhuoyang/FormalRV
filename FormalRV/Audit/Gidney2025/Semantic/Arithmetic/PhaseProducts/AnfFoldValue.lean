@@ -11,12 +11,13 @@ This module evaluates the `define`s behind `lookupPP`'s `ensures`, which writes
   define anfFold(s+1, a, W, tOff, addr)
     = bitXor(W, anfFold(s, a, W, tOff, addr), isSubmask(a, s, addr) * Tanf[tOff + s])
 
-It pins the parsed bodies (`g_bitXor_lookup`, `g_anfFold_lookup`, `g_lookupVal_lookup`) and evaluates them:
-`bitXor_value_at` at fuel `F + (n+1)`, `anfFold_value_at` against the Lean fold `anfFoldN`, and
-`lookupVal_value_at`, whose fuel `anfFuel` is exponential in `a`. No Möbius step is needed: the `ensures`
-cites `lookupVal`, which is the fold itself, so the row matches the circuit's own accumulation directly.
-`bitXor` is the rail's `xorN` define with `k` renamed `n`; §1 mirrors the rail's proof (value `xorNN`),
-since the lookup hypothesis pins the name and the recursion variable into the body term.
+It pins the parsed bodies (`g_bitXor_lookup`, `g_anfFold_lookup`, `g_lookupVal_lookup`) and
+evaluates them: `bitXor_value_at` at fuel `F + (n+1)`, `anfFold_value_at` against the Lean fold
+`anfFoldN`, and `lookupVal_value_at`, whose fuel `anfFuel` is exponential in `a`. No Möbius step is
+needed: the `ensures` cites `lookupVal`, which is the fold itself, so the row matches the circuit's
+own accumulation directly. `bitXor` is the rail's `xorN` define with `k` renamed `n`; §1 mirrors the
+rail's proof (value `xorNN`), since the lookup hypothesis pins the name and the recursion variable
+into the body term.
 -/
 
 set_option autoImplicit false
@@ -117,7 +118,7 @@ theorem bitXor_value_at (x y : Nat) :
         intro f
         have h := valN_sub gDefs f c' (SExpr.var "n") (SExpr.lit 1) (K+1) 1 (hvn f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using! h
+        simpa using h
       have hrec : SExpr.evalF gDefs (F + (K+1)) c'
           (SExpr.app "bitXor" [(SExpr.var "n").sub (SExpr.lit 1), SExpr.var "x", SExpr.var "y"])
           = ((xorNN K x y : Nat) : ℂ) := ih F c' _ _ _ (hpred _) (hvx _) (hvy _)
@@ -214,7 +215,7 @@ theorem anfFold_value_at (tanf : Nat → Nat) (a W tOff addr : Nat) :
         intro f
         have h := valN_sub gDefs f c' (SExpr.var "s") (SExpr.lit 1) (K+1) 1 (hvs f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using! h
+        simpa using h
       -- The fuel algebra, read off the body and checked here rather than guessed.
       --   Entering `anfFold` costs 1; the `bitXor` that combines the accumulator with this
       --   monomial costs `W + 1`.  So one level costs `W + 2`, and the base carries the `a + 1`

@@ -5,8 +5,8 @@ import FormalRV.QParamSpecSys.Certificate.ResourceReflection
 
 This module defines the tactic `sys_check_operations`, which checks instruction-local Boolean
 obligations in the reflected list chunks. Each chunk is checked synchronously by the kernel, and the
-final proof uses `List.all_append` (`checked_append`, `append_equal`, `checked_equal`); no native Boolean
-result, list reordering or unchecked equality is used as a proof.
+final proof uses `List.all_append` (`checked_append`, `append_equal`, `checked_equal`); no native
+Boolean result, list reordering or unchecked equality is used as a proof.
 -/
 namespace FormalRV.QParamSpecSys.OperationListChecks
 open FormalRV.System.SysProg
@@ -35,7 +35,7 @@ register_option sys.operationChecks.progressFile : String := {
 }
 
 private def obligation (predicate operations : Expr) : MetaM Expr :=
-  mkEq (mkApp3 (mkConst ``List.all [levelZero]) (mkConst ``SysOp) operations predicate)
+  mkEq (mkApp3 (mkConst ``List.all [Level.zero]) (mkConst ``SysOp) operations predicate)
     (toExpr true)
 
 private def saveProof (type value : Expr) : MetaM Expr :=
@@ -78,7 +78,7 @@ elab "sys_check_operations" : tactic => do
             let checked ← Meta.withFreshCache do
               -- Share the suffix in both data and proof types. Repeating the original
               -- append spine in each intermediate theorem would grow quadratically.
-              let value := mkApp3 (mkConst ``List.append [levelZero])
+              let value := mkApp3 (mkConst ``List.append [Level.zero])
                 (mkConst ``SysOp) firstData restData
               let data ← mkAuxDefinitionFor (← mkAuxDeclName `operation_list_data) value
                 (compile := false)

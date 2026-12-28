@@ -5,18 +5,17 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwReq
 /-!
 # The runway top `requires`, decoded
 
-This module reads every numeric, table, phase-table, factorisation and period premise of the runway top
-row off its parsed `requires`, clause by clause, into `RwTopReq` (`rw_req_of_requires`). The table
-clause is read with the `geTableValue` define (`table_of_clause`, `tbound_of_clause`); the phase-table
-clause supplies every packed word unlookup consumes (`phase_of_clause`); the factor and period clauses
-use the existing clause decoders.
+This module reads every numeric, table, phase-table, factorisation and period premise of the runway
+top row off its parsed `requires`, clause by clause, into `RwTopReq` (`rw_req_of_requires`). The
+table clause is read with the `geTableValue` define (`table_of_clause`, `tbound_of_clause`); the
+phase-table clause supplies every packed word unlookup consumes (`phase_of_clause`); the factor and
+period clauses use the existing clause decoders.
 
-Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwReq`.
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwReq`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 12000
 
 /-! ## The top `requires`, decoded
 
@@ -61,14 +60,14 @@ theorem table_of_clause_at (F : Nat) (c : Ctx) (v : String → Nat)
   have hnwc : ((c.withVar "m" (m : ℂ)).withVar "pass" (pass : ℂ)).lookupVar "numWinMul" =
       (v "numWinMul" : ℂ) := by
     simpa only [lookupVar_withVar_ne _ "pass" "numWinMul" _ rfl,
-      lookupVar_withVar_ne _ "m" "numWinMul" _ rfl] using! hv "numWinMul"
+      lookupVar_withVar_ne _ "m" "numWinMul" _ rfl] using hv "numWinMul"
   rw [evalF_var_any, hnwc, toN_natCast] at hc
   specialize hc k hk
   have htsc : (((c.withVar "m" (m : ℂ)).withVar "pass" (pass : ℂ)).withVar "k"
       (k : ℂ)).lookupVar "tSize" = (v "tSize" : ℂ) := by
     simpa only [lookupVar_withVar_ne _ "k" "tSize" _ rfl,
       lookupVar_withVar_ne _ "pass" "tSize" _ rfl, lookupVar_withVar_ne _ "m" "tSize" _ rfl]
-      using! hv "tSize"
+      using hv "tSize"
   rw [evalF_var_any, htsc, toN_natCast] at hc
   specialize hc a ha
   set c' := (((c.withVar "m" (m : ℂ)).withVar "pass" (pass : ℂ)).withVar "k" (k : ℂ)).withVar "a"
@@ -143,7 +142,7 @@ theorem tbound_of_clause (F : Nat) (c : Ctx) (v : String → Nat)
     rw [ha, toN_natCast]
     exact hT j
   have hW : cj.lookupVar "W" = (v "W" : ℂ) := by
-    simpa [cj, Ctx.withVar, Ctx.lookupVar] using! hv "W"
+    simpa [cj, Ctx.withVar, Ctx.lookupVar] using hv "W"
   exact lt_of_holds _ _ _ _ _ _ _ hread
     (valN_pow _ _ _ _ _ 2 (v "W") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hW)) hb
 
@@ -182,26 +181,26 @@ theorem phase_of_clause (F we wm W mults count ts : Nat) (c : Ctx) (T tb : Nat �
   let cb := c.withVar "b" (b : ℂ)
   have hi' : i < toN (SExpr.evalF ResourceProof.geDefs (F + 5) cb (.var "W")) := by
     rw [valN_toN (valN_var _ _ _ _ W (by
-      simpa [cb, Ctx.withVar, Ctx.lookupVar] using! hW))]
+      simpa [cb, Ctx.withVar, Ctx.lookupVar] using hW))]
     exact hi
   let ci := cb.withVar "i" (i : ℂ)
   have hwei : ci.lookupVar "wExp" = (we : ℂ) := by
-    simpa [ci, cb, Ctx.withVar, Ctx.lookupVar] using! hwe
+    simpa [ci, cb, Ctx.withVar, Ctx.lookupVar] using hwe
   have hwmi : ci.lookupVar "wMul" = (wm : ℂ) := by
-    simpa [ci, cb, Ctx.withVar, Ctx.lookupVar] using! hwm
+    simpa [ci, cb, Ctx.withVar, Ctx.lookupVar] using hwm
   have hlo' : lo < toN (SExpr.evalF ResourceProof.geDefs (F + 5) ci phHalf) := by
     rw [valN_toN (halfValue ci hwei hwmi)]
     exact hlo
   have hentry := hphase b hb' i hi' lo hlo'
   let cil := ci.withVar "lo" (lo : ℂ)
   have hweil : cil.lookupVar "wExp" = (we : ℂ) := by
-    simpa [cil, Ctx.withVar, Ctx.lookupVar] using! hwei
+    simpa [cil, Ctx.withVar, Ctx.lookupVar] using hwei
   have hwmil : cil.lookupVar "wMul" = (wm : ℂ) := by
-    simpa [cil, Ctx.withVar, Ctx.lookupVar] using! hwmi
+    simpa [cil, Ctx.withVar, Ctx.lookupVar] using hwmi
   have hWil : cil.lookupVar "W" = (W : ℂ) := by
-    simpa [cil, ci, cb, Ctx.withVar, Ctx.lookupVar] using! hW
+    simpa [cil, ci, cb, Ctx.withVar, Ctx.lookupVar] using hW
   have htil : cil.lookupVar "tSize" = (ts : ℂ) := by
-    simpa [cil, ci, cb, Ctx.withVar, Ctx.lookupVar] using! ht
+    simpa [cil, ci, cb, Ctx.withVar, Ctx.lookupVar] using ht
   have hbil : cil.lookupVar "b" = (b : ℂ) := by
     simp [cil, ci, cb, Ctx.withVar, Ctx.lookupVar]
   have hiil : cil.lookupVar "i" = (i : ℂ) := by
@@ -260,9 +259,11 @@ theorem rw_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
   have hp1 : 1 ≤ rwP v := Nat.div_pos (by omega) hG
   have budget := le_of_holds _ _ _ _ _ _ _
     (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 4 _ (evalF_lit_any _ _ _ _)
-      (evalF_add_nat _ _ _ _ _ _ _ (x _ "ehB") (evalF_lit_any _ _ _ _))) (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (x _ "ehB") (evalF_lit_any _ _ _ _)))
+      (evalF_mul_nat _ _ _ _ _ _ _
       (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x _ "numMults"))
-      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ hpc (x _ "numWinMul")) (evalF_lit_any _ _ _ _))))
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ hpc (x _ "numWinMul"))
+        (evalF_lit_any _ _ _ _))))
     (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (x _ "cm")) h8
   have wrap : rwP v = 1 ∨ 2 ^ ((rwP v - 1) * v "gSep" + v "cm" + 1) ≤ v "N" := by
     rcases h9 with h9 | h9
@@ -272,7 +273,8 @@ theorem rw_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
           (valN_sub _ _ _ _ _ _ _ hpc (evalF_lit_any _ _ _ _) hp1) (x _ "gSep")) (x _ "cm"))
           (evalF_lit_any _ _ _ _))) (x _ "N") h9)
   have odd := eq_of_holds _ _ _ _ _ _ _
-    (valN_mod _ _ _ _ _ _ _ (x _ "N") (evalF_lit_any _ _ _ 2) (by decide)) (evalF_lit_any _ _ _ _) h10
+    (valN_mod _ _ _ _ _ _ _ (x _ "N") (evalF_lit_any _ _ _ 2) (by decide))
+    (evalF_lit_any _ _ _ _) h10
   have Nbits := lt_of_holds _ _ _ _ _ _ _ (x _ "N")
     (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (x _ "bits")) h11
   have hpow2 := valN_pow newDefs (F + 6) c _ _ 2 _ (evalF_lit_any _ _ _ _)
@@ -290,8 +292,8 @@ theorem rw_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
     rw [ginv', Nat.mod_eq_of_lt (by omega)]
   have wM := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x _ "wMul") h19
   have ts := eq_of_holds _ _ _ _ _ _ _ (x _ "tSize")
-    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _ (x _ "wExp") (x _ "wMul")))
-    h21
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (x _ "wExp") (x _ "wMul"))) h21
   have nW := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x _ "numWinMul") h22
   have tbound := tbound_of_clause (F + 6) c v hv T hT h23
   have hph : SProp'.holds ResourceProof.geDefs (F + 1 + 5) c phField :=
@@ -344,13 +346,15 @@ theorem rw_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
     (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hmeas
       (x _ "nA")) (x _ "ehL")) hrw) h40
   have fitR := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-    (evalF_add_nat _ _ _ _ _ _ _ (x _ "ctrl") (evalF_lit_any _ _ _ _)) (x _ "recSlots")) (x _ "dim") h41
+    (evalF_add_nat _ _ _ _ _ _ _ (x _ "ctrl") (evalF_lit_any _ _ _ _)) (x _ "recSlots"))
+    (x _ "dim") h41
   have hzs : SExpr.evalF newDefs (F + 6) c (.app "zoneStride" [.var "wExp", .var "wMul"]) =
       ((2 * (v "wExp" + v "wMul") + 2 ^ ((v "wExp" + v "wMul") / 2) +
         2 ^ ((v "wExp" + v "wMul") - (v "wExp" + v "wMul") / 2) : Nat) : ℂ) := by
     rw [ge_eval _ _ _]
     exact HoareSourceLayoutValue.zone_stride_value (F + 3) _ _ c _ _ (xg _ "wExp") (xg _ "wMul")
-  have pw := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "pBase") hrw) (x _ "wBase") l1
+  have pw := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "pBase") hrw)
+    (x _ "wBase") l1
   have wo := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "wBase") hrw)
     (x _ "outBase") l2
   have oz := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x _ "outBase") how)

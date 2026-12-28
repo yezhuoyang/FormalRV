@@ -102,28 +102,32 @@ of restating it in ℕ — had no lemma at all.  See `Audit/Vanilla/RequiresDeco
 restatement of a conjunct is a different proposition that happens to read the same. -/
 
 theorem holds_le (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
-    (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
+    (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ))
+    (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
     (hab : a ≤ b) : SProp'.holds de fuel c (SProp'.cmp CmpOp.le l r) := by
   simp only [SProp'.holds, hl, hr, toI_natCast]
   show ((a : Nat) : ℤ) ≤ ((b : Nat) : ℤ)
   exact_mod_cast hab
 
 theorem holds_lt (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
-    (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
+    (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ))
+    (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
     (hab : a < b) : SProp'.holds de fuel c (SProp'.cmp CmpOp.lt l r) := by
   simp only [SProp'.holds, hl, hr, toI_natCast]
   show ((a : Nat) : ℤ) < ((b : Nat) : ℤ)
   exact_mod_cast hab
 
 theorem holds_eq (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
-    (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
+    (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ))
+    (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
     (hab : a = b) : SProp'.holds de fuel c (SProp'.cmp CmpOp.eq l r) := by
   simp only [SProp'.holds, hl, hr, toI_natCast]
   show ((a : Nat) : ℤ) = ((b : Nat) : ℤ)
   exact_mod_cast hab
 
 theorem holds_ne (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
-    (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
+    (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ))
+    (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
     (hab : a ≠ b) : SProp'.holds de fuel c (SProp'.cmp CmpOp.ne l r) := by
   simp only [SProp'.holds, hl, hr, toI_natCast]
   show ((a : Nat) : ℤ) ≠ ((b : Nat) : ℤ)
@@ -132,28 +136,32 @@ theorem holds_ne (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
 /-- **Reading a `≤` conjunct back out.**  `CmpOp.rel` does not unfold under
     `exact_mod_cast`; the ℤ ascription is what forces it. -/
 theorem le_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
-    (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
+    (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ))
+    (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
     (h : SProp'.holds de fuel c (SProp'.cmp CmpOp.le l r)) : a ≤ b := by
   simp only [SProp'.holds, hl, hr, toI_natCast] at h
   have h' : ((a : Nat) : ℤ) ≤ ((b : Nat) : ℤ) := h
   exact_mod_cast h'
 
 theorem lt_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
-    (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
+    (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ))
+    (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
     (h : SProp'.holds de fuel c (SProp'.cmp CmpOp.lt l r)) : a < b := by
   simp only [SProp'.holds, hl, hr, toI_natCast] at h
   have h' : ((a : Nat) : ℤ) < ((b : Nat) : ℤ) := h
   exact_mod_cast h'
 
 theorem eq_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
-    (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
+    (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ))
+    (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
     (h : SProp'.holds de fuel c (SProp'.cmp CmpOp.eq l r)) : a = b := by
   simp only [SProp'.holds, hl, hr, toI_natCast] at h
   have h' : ((a : Nat) : ℤ) = ((b : Nat) : ℤ) := h
   exact_mod_cast h'
 
 theorem ne_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
-    (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
+    (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ))
+    (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
     (h : SProp'.holds de fuel c (SProp'.cmp CmpOp.ne l r)) : a ≠ b := by
   simp only [SProp'.holds, hl, hr, toI_natCast] at h
   have h' : ((a : Nat) : ℤ) ≠ ((b : Nat) : ℤ) := h
@@ -369,7 +377,7 @@ theorem xorN_value_at (de : DefEnv)
         intro f
         have h := valN_sub de f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using! h
+        simpa using h
       have hrec : SExpr.evalF de (F + (K+1)) c'
           (SExpr.app "xorN" [SExpr.sub (.var "k") (.lit 1), .var "x", .var "y"])
           = ((xorNN K x y : Nat) : ℂ) := ih F c' _ _ _ (hpred _) (hvx _) (hvy _)
@@ -605,7 +613,7 @@ theorem andN_value_at (de : DefEnv)
         intro f
         have h := valN_sub de f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using! h
+        simpa using h
       have hrec : SExpr.evalF de (F + (K+1)) c'
           (SExpr.app "andN" [SExpr.sub (.var "k") (.lit 1), .var "x", .var "y"])
           = ((andNN K x y : Nat) : ℂ) := ih F c' _ _ _ (hpred _) (hvx _) (hvy _)

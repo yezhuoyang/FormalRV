@@ -3,12 +3,13 @@ import FormalRV.Compile.NativePlan.Resource.NativeResourceComposition
 /-!
 # Native resource calls derived from call admission
 
-This module turns an accepted native call check into the facts the resource composition needs about a
-call. In `NativePlanCalls`, `summary_initial` and `summary_widths` read the callee root's zero entry
-resources and its exit widths off `summaryCheck`, `SummaryRoot` packages them with the recursive-scope
-guard, and `checked_summary` extracts the summary check from `localCheck`. In `NativeResourceCalls`,
-`resolved` and `hidden_shape` decode the actual call and its hidden base arguments, and `call` and
-`call_from_root` build the active call from the native checks and the callee's induction hypothesis.
+This module turns an accepted native call check into the facts the resource composition needs about
+a call. In `NativePlanCalls`, `summary_initial` and `summary_widths` read the callee root's zero
+entry resources and its exit widths off `summaryCheck`, `SummaryRoot` packages them with the
+recursive-scope guard, and `checked_summary` extracts the summary check from `localCheck`. In
+`NativeResourceCalls`, `resolved` and `hidden_shape` decode the actual call and its hidden base
+arguments, and `call` and `call_from_root` build the active call from the native checks and the
+callee's induction hypothesis.
 -/
 
 namespace FormalRV.Compile.NativePlanCalls
@@ -141,10 +142,10 @@ theorem resolved (accepted : NativePlanCalls.localCheck source target roots owne
   have entered := hidden_entry b (suffix ▸ hidden) ctx sg.params (args.take sg.params.length)
   have resolution := CallConvention.resolved target.gadgets ctx name tg sg.params
     (args.take sg.params.length) b code dataWidth logicalWidth targetFound
-    (by simpa only [dataFamily, logicalFamily] using! formals)
+    (by simpa only [dataFamily, logicalFamily] using formals)
     (by simp [List.length_take, arity])
   rw [dataFamily, logicalFamily, ← actual, entered] at resolution
-  simpa only [nameEq] using! resolution
+  simpa only [nameEq] using resolution
 
 /-- Construct an active call from native checks and the callee induction hypothesis.
 The active-rank premise is trivial for ordinary calls and supplied by recursive control. -/
@@ -214,14 +215,15 @@ def call_from_root (accepted : NativePlanCalls.localCheck source target roots ow
     | none => rfl
     | some rank =>
         obtain ⟨rootEnv, actuals, visited⟩ := reached (by simp [rankSelected])
-        exact QecRecursiveScope.recursive_call_active (summary.guardChecked rank rankSelected) visited
+        exact QecRecursiveScope.recursive_call_active
+          (summary.guardChecked rank rankSelected) visited
   have converted :
       let inside := CallConvention.enter ctx sg.params (args.take sg.params.length)
         (callBases p.step.before.wireOffset p.step.before.resources)
       Certificate target.gadgets budget fuel inside tg.gbody.spine
         (bases inside.environment inside.frame zero)
         (bases inside.environment inside.frame c.widths) := by
-    simpa only [same_bases summary.initial, summary_bases summary] using! body
+    simpa only [same_bases summary.initial, summary_bases summary] using body
   exact call accepted sourceCall targetCall selected sourceFound targetFound families
     dataFamily logicalFamily active converted tail
 

@@ -20,7 +20,8 @@ open FormalRV.SQIRPort.ControlChannel
 open FormalRV.Shor.Program.GateLang FormalRV.QParam
 open FormalRV.Descent.Passes FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b
 
-variable {gs gs' : GadgetEnv} {ae : ArrEnv} {dim : Nat} {slots : SlotTable} {S : String → List String}
+variable {gs gs' : GadgetEnv} {ae : ArrEnv} {dim : Nat} {slots : SlotTable}
+    {S : String → List String}
 
 def noBindB (cwE ancE : GExpr) (b : Circ) : Bool :=
   (bindersC b).all (fun v ↦ !(cwE.freeVars []).contains v && !(ancE.freeVars []).contains v)
@@ -47,7 +48,8 @@ def winOKB (slots : SlotTable) (gs gs' : GadgetEnv) (S : String → List String)
     | .H _ => true
     | .Rz _ _ => true
     | .CCX _ _ _ => W.contains (off + av)
-    | .seq x y => winOKB slots gs gs' S ae F env off cv av W x && winOKB slots gs gs' S ae F env off cv av W y
+    | .seq x y => winOKB slots gs gs' S ae F env off cv av W x && winOKB slots gs gs' S ae F env off
+      cv av W y
     | .ite p x y =>
         if p.eval env ae then winOKB slots gs gs' S ae F env off cv av W x
         else winOKB slots gs gs' S ae F env off cv av W y
@@ -73,13 +75,16 @@ def winOKB (slots : SlotTable) (gs gs' : GadgetEnv) (S : String → List String)
         | none => false
     | _ => false
 
-theorem noBind_of_b {cwE ancE : GExpr} {b : Circ} (h : noBindB cwE ancE b = true) : NoBind cwE ancE b := by
+theorem noBind_of_b {cwE ancE : GExpr} {b : Circ} (h : noBindB cwE ancE b = true) :
+    NoBind cwE ancE b := by
   intro v hv
   have := List.all_eq_true.mp h v hv
-  simp only [Bool.and_eq_true, Bool.not_eq_true', List.contains_eq_mem, decide_eq_false_iff_not] at this
+  simp only [Bool.and_eq_true, Bool.not_eq_true', List.contains_eq_mem,
+    decide_eq_false_iff_not] at this
   exact this
 
-theorem twinOf_of_b {n : String} {d : GadgetDef} (h : twinOfB slots gs' n d = true) : TwinOf slots gs' n d := by
+theorem twinOf_of_b {n : String} {d : GadgetDef} (h : twinOfB slots gs' n d = true) :
+    TwinOf slots gs' n d := by
   unfold twinOfB at h
   split at h
   · rename_i t ht
@@ -89,11 +94,13 @@ theorem twinOf_of_b {n : String} {d : GadgetDef} (h : twinOfB slots gs' n d = tr
 
 theorem freshTwin_of_b {d : GadgetDef} (h : freshTwinB S d = true) : FreshTwin S d := by
   unfold freshTwinB at h
-  simp only [Bool.and_eq_true, Bool.not_eq_true', List.contains_eq_mem, decide_eq_false_iff_not] at h
+  simp only [Bool.and_eq_true, Bool.not_eq_true', List.contains_eq_mem,
+    decide_eq_false_iff_not] at h
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, noBind_of_b h.2⟩
 
 theorem winOK_of_b : ∀ (F : Nat) (env : VarEnv) (off cv av : Nat) (W : List Nat) (c : Circ),
-    winOKB slots gs gs' S ae F env off cv av W c = true → WinOK slots gs gs' S ae F env off cv av W c := by
+    winOKB slots gs gs' S ae F env off cv av W c = true → WinOK slots gs gs' S ae F env off cv av
+    W c := by
   intro F
   induction F with
   | zero => intro _ _ _ _ _ _ h; simp [winOKB] at h
@@ -105,7 +112,7 @@ theorem winOK_of_b : ∀ (F : Nat) (env : VarEnv) (off cv av : Nat) (W : List Na
     | CX _ _ => trivial
     | H _ => trivial
     | Rz _ _ => trivial
-    | CCX _ _ _ => simpa [winOKB, WinOK] using! h
+    | CCX _ _ _ => simpa [winOKB, WinOK] using h
     | seq x y =>
         simp only [winOKB, Bool.and_eq_true] at h
         exact ⟨ih _ _ _ _ _ _ h.1, ih _ _ _ _ _ _ h.2⟩
@@ -208,10 +215,10 @@ theorem progOK_of_b {anc : GExpr} {W : List Nat} {Fw Fs : Nat} (hgs : GadgetsOK 
         by_cases hrz : ∃ q k, b = .Rz q k
         · obtain ⟨q, k, rfl⟩ := hrz; trivial
         · have hb : ∀ q k, b ≠ .Rz q k := fun q k e ↦ hrz ⟨q, k, e⟩
-          have hb' : callOK gs b = true := by simpa [callOK] using! hc
+          have hb' : callOK gs b = true := by simpa [callOK] using hc
           have e1 : progOKB slots gs gs' S ae bd anc W Fw Fs (F + 1) env off (.ctrl cw b) =
-              (RzHeadFree b && decide (off + cw.eval env ae < bd) && !W.contains (off + cw.eval env ae) &&
-                noBindB cw anc b &&
+              (RzHeadFree b && decide (off + cw.eval env ae < bd) &&
+              !W.contains (off + cw.eval env ae) && noBindB cw anc b &&
                 winOKB slots gs gs' S ae Fw env off (cw.eval env ae) (anc.eval env ae) W b &&
                 bodyChkB gs ae bd Fs env off (off + cw.eval env ae) W b) := by
             cases b <;> first | exact absurd rfl (hb _ _) | rfl

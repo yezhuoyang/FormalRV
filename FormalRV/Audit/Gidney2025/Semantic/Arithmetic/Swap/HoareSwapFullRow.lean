@@ -10,16 +10,14 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 
 This module proves the full-register Gidney2025 `accYSwapG` row (the spectator form of GE2021 and
 CainXu2026) from the three parsed `cxCascade` rows alone. Each cascade row names every wire, so
-polarization (`BlockAt.pair_of_linear_kets`) reads the row's exact action on every pair of machine words
-(`cascade_pairAction`); no cascade body and no cascade locality is used. The swap's pair action
-`swap_pairAction` is the composition of the three row actions, and `block` proves the parsed row
-`swapRow` for its lowered body. `swap_frame` is the caller's cell reading of the row: the swapped
-registers and any retained cells off both registers, from the parsed row alone.
+polarization (`BlockAt.pair_of_linear_kets`) reads the row's exact action on every pair of machine
+words (`cascade_pairAction`); no cascade body and no cascade locality is used. The swap's pair
+action `swap_pairAction` is the composition of the three row actions, and `block` proves the parsed
+row `swapRow` for its lowered body. `swap_frame` is the caller's cell reading of the row: the
+swapped registers and any retained cells off both registers, from the parsed row alone.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.HoareSwapFullRow
 
@@ -105,7 +103,7 @@ theorem cascade_pairs (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry v)
     (Gidney2025.HoareCascadeContract.command v) _ _ []
     Gidney2025.SemanticProof.cc_assumes Gidney2025.SemanticProof.cc_ensures rfl rfl
     (famKet v (preT v)) (famKet v (postT v)) hin hout hrest (cascade_rows F c v h) a a'
-  simpa only [forgetRest_nil] using! hp
+  simpa only [forgetRest_nil] using hp
 
 /-! ### Machine words are family members -/
 
@@ -207,7 +205,6 @@ theorem swap_pairAction (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry (
   have h123 := PairAction.seq (inp₂ := id) (cascadeWord (forward v)) p1 h23
     (fun z hz ↦ cascadeWord_lt (forward v) h z hz)
   refine h123.congr (fun z _ ↦ ?_)
-  beta_reduce
   congr 1
   exact GEFullStatePilot.swap_word h.control_stride h.target_stride h.separated z
 

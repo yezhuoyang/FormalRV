@@ -6,10 +6,10 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.InsertRunways
 /-!
 # `geInsertRunways` from its `geInsertRunway` rows
 
-This module proves the row of `geInsertRunways` from its per-runway `geInsertRunway` rows only. After `k`
-insertions the register holds the partial encoding `rwPartN … k` of its binary value, in uniform
-superposition over the `k` runway digits (`irStateN`, `ir_step`, `ir_loop`). It parses the gadget
-(`rwInsAll`), states its row and output column (`irOut`), and proves `ir_parsedCall` and
+This module proves the row of `geInsertRunways` from its per-runway `geInsertRunway` rows only.
+After `k` insertions the register holds the partial encoding `rwPartN … k` of its binary value, in
+uniform superposition over the `k` runway digits (`irStateN`, `ir_step`, `ir_loop`). It parses the
+gadget (`rwInsAll`), states its row and output column (`irOut`), and proves `ir_parsedCall` and
 `ir_rowAction`.
 
 Its declarations that read no program are in
@@ -17,7 +17,6 @@ Its declarations that read no program are in
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `geInsertRunways` from its `geInsertRunway` rows only
 
@@ -109,7 +108,8 @@ theorem ir_value (z : Nat) :
   rw [testBit_getRegN, testBit_getRegN]
   by_cases hj2 : j < (bits + gSep - 1) / gSep * (gSep + cm)
   · rw [decide_eq_true hj2, Bool.true_and, testBit_setRegN,
-      ite_eq_right (show ¬(add ≤ reg + j ∧ reg + j < add + (bits + cm + 1)) by omega), testBit_setRegN]
+      ite_eq_right (show ¬(add ≤ reg + j ∧ reg + j < add + (bits + cm + 1)) by omega),
+      testBit_setRegN]
     by_cases hj : j < bits + cm
     · rw [ite_eq_right (show ¬(reg + bits + cm ≤ reg + j ∧ reg + j < reg + bits + cm +
         ((bits + gSep - 1) / gSep * (gSep + cm) - bits - cm)) by omega)]
@@ -286,7 +286,6 @@ theorem ir_loop {dim bits cm gSep reg add : Nat} (G : IrGeom dim bits cm gSep re
       (fun z t hz _ ↦ hS z t n hz)
     simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
     refine q.congr (fun z _ ↦ ?_)
-    beta_reduce
     rw [show (n + 1) * cm = n * cm + cm by ring, ← hadS_add, ← smul_smul, pow_add,
       ← sum_mixed (fun u ↦ word dim (irStateN bits cm gSep reg add z u (n + 1)))]
     congr 1
@@ -422,7 +421,8 @@ theorem ir_req (F : Nat) (c : Ctx) {dim bits cm gSep reg add : Nat}
   have vc := v _ _ h.cm
   have vg := v _ _ h.gSep
   have vpc := irPc_value h (by have := G.hcm; have := G.hcg; omega) G.hb F
-  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc G.hcm, holds_lt _ _ _ _ _ _ _ vc vg G.hcg,
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc G.hcm,
+    holds_lt _ _ _ _ _ _ _ vc vg G.hcg,
     holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ h.bits) G.hb,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.reg)
       (evalF_mul_nat _ _ _ _ _ _ _ vpc (evalF_add_nat _ _ _ _ _ _ _ vg vc))) (v _ _ h.add) G.hreg,

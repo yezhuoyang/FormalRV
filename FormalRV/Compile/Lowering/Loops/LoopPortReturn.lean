@@ -5,11 +5,11 @@ import FormalRV.Compile.Artifact.ArtifactSurface
 /-!
 # Port uncertainty barriers at loop exit
 
-This module proves that the production loop exit keeps uncertainty barriers for newly prepared ports: constant
-source slots keep precise barriers, and symbolic slots hide arbitrary writes. `prepend`, `tracked` and
-`lookup` preserve the actual active ports, including skipped branches, while definite caller reads must cross
-every barrier; `lookup_summary` shows that repeated iterations have the same lookup barrier as one symbolic
-body `summary`.
+This module proves that the production loop exit keeps uncertainty barriers for newly prepared
+ports: constant source slots keep precise barriers, and symbolic slots hide arbitrary writes.
+`prepend`, `tracked` and `lookup` preserve the actual active ports, including skipped branches,
+while definite caller reads must cross every barrier; `lookup_summary` shows that repeated
+iterations have the same lookup barrier as one symbolic body `summary`.
 -/
 
 namespace FormalRV.Compile.LoopPortReturn
@@ -34,7 +34,7 @@ theorem prepend (inside outside : Environment) (before after : State)
   have h := tracked.prepend outside input.family older input.addressing.ancilla lifted valid
   rw [related.family, related.addressing]
   simpa only [lifted, SymbolicPorts.history, List.map_map, List.flatMap_map,
-    Function.comp_def, ChoiceContext.ports_prefix related.ports] using! h
+    Function.comp_def, ChoiceContext.ports_prefix related.ports] using h
 
 theorem tracked (envs : Nat → Environment) (outside : Environment) (before after : State)
     (nodes : Nat → Cursor) (histories : Nat → ContextHistory.History) (count : Nat)
@@ -73,7 +73,7 @@ theorem lookup (envs : Nat → Environment) (outside : Environment) (before afte
     (by simpa only [List.map_map, Function.comp_def, escape] using! accepted) count
   have result := SymbolicPorts.Tracks.lookup outside (nodes count).family _ _ valid index patch
     (by simpa only [List.map_map, Function.comp_def, escape] using! accepted)
-  simpa only [last] using! result
+  simpa only [last] using result
 
 /-- Omit barriers only when the compiler proves that the loop is statically empty. -/
 def summary (lo hi : IdxExpr) (before after : State) (older : List Export) : List Export :=

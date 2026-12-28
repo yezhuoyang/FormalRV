@@ -48,8 +48,8 @@ abbrev CellE := IdxExpr × IdxExpr
 **`rect` is why this is an inductive and not a `List CellE`.**  A concrete cell list has a
 syntactic length, so no patch and no corridor could have a size that depends on a parameter — a
 register of width `W` was literally not writable, and `Routing.corridor_width_is_not_parametric`
-proved it.  That blocked every parametric statement about the board: "these two logical blocks do not
-share a data qubit" cannot even be stated when a block's footprint must be a numeral.
+proved it.  That blocked every parametric statement about the board: "these two logical blocks do
+not share a data qubit" cannot even be stated when a block's footprint must be a numeral.
 
 `rect row col0 width` is the row-`row` span of `width` cells starting at column `col0`, with `width`
 an `IdxExpr`.  The semantic side is unchanged — `evalRegion` still produces a plain `Region =
@@ -85,9 +85,9 @@ def RegionE.sizeE : RegionE → IdxExpr
   | .rect _ _ w => w
 
 /-- **The tile count is the symbolic size, evaluated.**  Replaces the old `evalRegion_length`,
-which said a region's length is independent of the environment.  That was true only because no region
-could be parametric; it is now false, and deliberately so — a board that scales with the modulus must
-depend on the modulus. -/
+which said a region's length is independent of the environment.  That was true only because no
+region could be parametric; it is now false, and deliberately so — a board that scales with the
+modulus must depend on the modulus. -/
 theorem evalRegion_length (env : String → Nat) (r : RegionE) :
     (evalRegion env r).length = r.sizeE.eval env := by
   cases r with
@@ -392,8 +392,8 @@ end QECProg
 
 /-! ## §4. Grounding a statement.
 
-`QECStmt` is symbolic syntax; `QECOp` (`ResourceKernel.lean`) is its ground instance.  `evalStmt` is the
-only bridge between them, and it is a definition — no theorem in this file. -/
+`QECStmt` is symbolic syntax; `QECOp` (`ResourceKernel.lean`) is its ground instance.  `evalStmt` is
+the only bridge between them, and it is a definition — no theorem in this file. -/
 
 def evalStmt (env : String → Nat) : QECStmt → QECOp
   | .alloc r => .alloc (evalRegion env r)
@@ -451,7 +451,8 @@ def QECStmt.pretty : QECStmt → String
   | .release => "syscall release"
   | .decode r _ => "syscall decode " ++ r.pretty
   | .magic k c _ =>
-      "syscall magic " ++ (match k with | .tState => "|T>" | .cczState => "|CCZ>") ++ " x" ++ c.pretty
+      "syscall magic " ++ (match k with | .tState => "|T>" | .cczState => "|CCZ>") ++ " x" ++
+        c.pretty
   | .frameUpd t => "frame " ++ fmtTarget t
   | .condFrame sel t =>
       "frame on parity[" ++ String.intercalate ", " (sel.map IdxExpr.pretty) ++ "] " ++ fmtTarget t

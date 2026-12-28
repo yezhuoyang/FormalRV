@@ -4,10 +4,10 @@ import FormalRV.QParamPPM.Parser
 # Whole-file reader for `.qppm` programs
 
 This module parses `.qppm` text into a `QppmFile` (`parseFile`), with block structure by indentation
-using the same `indentOf` as the `.prog` reader. It reads statements (`parseStmt`), loops (`parseFor`),
-calls (`parseCall`), blocks (`parseBlock`) and the program header (`parseProgHeader`), so that
-QParamPPM's `measure` and `frame` leaves sit inside QParam's `for` and `@ shift` structure. The spec
-block is kept as the text on disk.
+using the same `indentOf` as the `.prog` reader. It reads statements (`parseStmt`), loops
+(`parseFor`), calls (`parseCall`), blocks (`parseBlock`) and the program header (`parseProgHeader`),
+so that QParamPPM's `measure` and `frame` leaves sit inside QParam's `for` and `@ shift` structure.
+The spec block is kept as the text on disk.
 -/
 
 namespace FormalRV.QParamPPM.Parser
@@ -136,7 +136,8 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
       --   exponents contain their own `-` (`pi/2^(g-i-1+1)`, `pi/2^(m·wExp+i-u+2)`); anything that
       --   looks for a `-` anywhere in the angle reads a subtraction as the rotation's direction
       --   and silently inverts it.  Same shape as the `frameC`/`rot` readers.
-      let (neg, body) := if a.startsWith "-" then (true, (a.drop 1).toString.trimAscii.copy) else (false, a)
+      let (neg, body) := if a.startsWith
+        "-" then (true, (a.drop 1).toString.trimAscii.copy) else (false, a)
       if !body.startsWith "pi/2^" then
         .error s!"line {ln}: expected `ppmrot([-]pi/2^e) <P> with <m> magic states anc[lo,hi) c[lo,hi)`, got angle `{a}`"
       else
@@ -146,7 +147,8 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
           match res.trimAscii.copy.splitOn " magic states " with
           | [mS, sites] =>
             let m ← parseExpr mS
-            let parts := (sites.trimAscii.copy.splitOn " ").filter (fun x => !x.trimAscii.copy.isEmpty)
+            let parts := (sites.trimAscii.copy.splitOn " ").filter
+              (fun x => !x.trimAscii.copy.isEmpty)
             match parts with
             | [ancS, cS] =>
               let range (nm tag : String) : Except String (GExpr × GExpr) := do
@@ -168,7 +170,8 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
     match (l.drop 4).toString.splitOn " by " with
     | [pauli, ang] =>
         let a := ang.trimAscii.copy
-        let (neg, a) := if a.startsWith "-" then (true, (a.drop 1).toString.trimAscii.copy) else (false, a)
+        let (neg, a) := if a.startsWith
+          "-" then (true, (a.drop 1).toString.trimAscii.copy) else (false, a)
         if !a.startsWith "pi/2^" then
           .error s!"line {ln}: expected `rot <P> by [-]pi/2^e`, got angle `{a}`"
         else
@@ -209,8 +212,8 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
           else return (.prepMagic sp2 (← parseExpr ((d.drop 4).toString.dropEnd 1).copy), rest)
     | _ => .error s!"line {ln}: expected `prepare |T> -> anc[e]`"
   -- A record parity: `parity m[d] <- ⊕ v < n . (c[e] ∧ P)` (`docs/design/RECORD_PARITY_GUARD.md`
-  --   §4), the OCaml reader's production (`qppm_parse.ml`).  `v` is bound in the source site and the
-  --   mask only.  Tested before the gadget-call branch, which matches anything ending in `)`.
+  --   §4), the OCaml reader's production (`qppm_parse.ml`).  `v` is bound in the source site and
+  --   the mask only.  Tested before the gadget-call branch, which matches anything ending in `)`.
   else if l.startsWith "parity " then
     let bad : String → Except String (Body × Lines) := fun why =>
       .error s!"line {ln}: expected `parity m[d] <- ⊕ v < n . (c[e] ∧ P)` ({why}), got `{l}`"
@@ -225,13 +228,15 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
         | v :: nParts@(_ :: _) =>
           let n := String.intercalate "<" nParts
           let t := term.trimAscii.copy
-          let t := if t.startsWith "(" && t.endsWith ")" then ((t.drop 1).toString.dropEnd 1).copy.trimAscii.copy
+          let t := if t.startsWith "(" &&
+            t.endsWith ")" then ((t.drop 1).toString.dropEnd 1).copy.trimAscii.copy
                    else t
           match t.splitOn " ∧ " with
           | [srcS, maskS] =>
             let (q, neg) ← Exercise.Parser.parsePred maskS.trimAscii.copy
             if neg then .error s!"line {ln}: a record-parity mask must be a positive predicate"
-            else return (.parityC v.trimAscii.copy (← parseExpr n) (← parseSlot srcS) q (← parseSlot dstS), rest)
+            else return (.parityC v.trimAscii.copy (← parseExpr n) (← parseSlot srcS) q
+              (← parseSlot dstS), rest)
           | _ => bad "no ∧"
         | _ => bad "bad range"
       | _ => bad "no ` . `"
@@ -408,7 +413,8 @@ def parseFile (src : String) : Except String QppmFile := do
       | [nm, ps] =>
           if out.gadgets.any (fun g ↦ g.name == nm.trimAscii.copy) then
             throw s!"line {ln}: duplicate gadget declaration `{nm.trimAscii.copy}`"
-          let params := (((ps.dropEnd 1).copy.splitOn ",").map (·.trimAscii.copy)).filter (fun x => !x.isEmpty)
+          let params := (((ps.dropEnd 1).copy.splitOn ",").map (·.trimAscii.copy)).filter
+            (fun x => !x.isEmpty)
           let after := (ls.drop (i + 1)).dropWhile (fun (_, j, _) => j > ind)
           let (body, _) ← parseBlock ind (ls.drop (i + 1))
           if body.isEmpty then .error s!"line {ln}: `gadget` has an empty body"

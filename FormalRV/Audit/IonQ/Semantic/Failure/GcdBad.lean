@@ -128,7 +128,6 @@ theorem fixLow_div (F : GcdFacts P) {fix : Nat} {z : Bool} {B : Nat} (hB : B < 2
       rw [hzt, hB0, topAll_zero]
       rfl
 
-set_option maxHeartbeats 1000000 in
 /-- **A step of the division outside `DivBad` is exact and leaves no sign**, on reduced
 registers. -/
 theorem divStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
@@ -215,8 +214,8 @@ theorem divStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
           have hov : (A + (2 ^ P.nb - 1 - B)) % 2 ^ P.nb % 2 ^ P.kap +
               (if 2 ^ P.nb ≤ A + (2 ^ P.nb - 1 - B) then P.K else 0) < 2 ^ P.kap := by
             rw [ite_eq_left (by omega),
-              mod_lt_two (by omega : A + (2 ^ P.nb - 1 - B) < 2 * 2 ^ P.nb), ite_eq_right (by omega),
-              show A + (2 ^ P.nb - 1 - B) - 2 ^ P.nb = A - B - 1 by omega]
+              mod_lt_two (by omega : A + (2 ^ P.nb - 1 - B) < 2 * 2 ^ P.nb),
+              ite_eq_right (by omega), show A + (2 ^ P.nb - 1 - B) - 2 ^ P.nb = A - B - 1 by omega]
             rw [ite_eq_right (by omega), show A + (2 ^ P.nb - P.K) - B - (2 ^ P.nb - P.K) - 1 =
               A - B - 1 by omega] at h3'
             omega
@@ -288,7 +287,6 @@ theorem doubleVal_mod (F : GcdFacts P) {B : Nat} (hB : B < 2 ^ P.nb - P.K)
   · rw [Nat.mod_eq_of_lt h]
   · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]; omega
 
-set_option maxHeartbeats 1000000 in
 /-- **A step of the multiplication outside `MulBad` is exact and leaves no sign**, on reduced
 registers. -/
 theorem mulStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
@@ -387,8 +385,8 @@ theorem mulStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
         rw [Bool.and_eq_true] at hc
         have h4'' := h4' hf
         by_cases hc1 : 2 ^ P.nb ≤ A + D
-        · rw [ite_eq_left hc1, mod_lt_two (by omega : A + D < 2 * 2 ^ P.nb), ite_eq_right (by omega)]
-            at hc ⊢
+        · rw [ite_eq_left hc1, mod_lt_two (by omega : A + D < 2 * 2 ^ P.nb),
+            ite_eq_right (by omega)] at hc ⊢
           rw [ite_eq_right (by omega)] at h4''
           rw [show A + D - 2 ^ P.nb + P.K = A + D - (2 ^ P.nb - P.K) by omega] at hc
           exact absurd (Or.inl ⟨by omega, hc.2⟩) h4''
@@ -416,7 +414,7 @@ theorem mulStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
           · omega
           · have ht : topAll P.nb P.tau (A + D - (2 ^ P.nb - P.K)) = false := by
               by_contra ht
-              exact h4' hf (Or.inl ⟨by omega, by simpa using! ht⟩)
+              exact h4' hf (Or.inl ⟨by omega, by simpa using ht⟩)
             unfold zswapVal
             rw [ht, Bool.and_false, ite_eq_right (by simp), Nat.xor_zero]
             omega
@@ -429,7 +427,7 @@ theorem mulStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
                 by_contra ht
                 by_cases h0 : A + D = 0
                 · exact h7 ⟨by omega, hD0 (by omega)⟩
-                · exact h4' hf (Or.inl ⟨h0, by simpa using! ht⟩)
+                · exact h4' hf (Or.inl ⟨h0, by simpa using ht⟩)
               unfold zswapVal
               rw [ht, Bool.and_false, ite_eq_right (by simp), Nat.xor_zero]
               exact hp

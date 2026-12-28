@@ -5,24 +5,23 @@ import FormalRV.Shor.EkeraHastad.Normalization
 # Program mass of the single-shot recoverable event
 
 This module bounds the program's mass of the Ekerå–Håstad single-shot recoverable event `recEv`.
-`gidney2025`'s parsed `outcomes` column judges a run by the good-pair event `goodM`, one sample of the
-paper's multi-sample recovery, at `s = 8`. At Ekerå–Håstad `s = 1` (`mx − my = m`, `my = ℓ` with `ℓ`
-close to `m`) one run recovers the logarithm: the event `Recover.Recoverable ℓ m d A r₀` (phase within
-the cutoff `A`, no lattice vector shorter than `r₀`) puts `d` among the classical enumeration's
-candidates (`Recover.eh_recoverable_listed`), as GidneyEkera2021's recovery does.
+`gidney2025`'s parsed `outcomes` column judges a run by the good-pair event `goodM`, one sample of
+the paper's multi-sample recovery, at `s = 8`. At Ekerå–Håstad `s = 1` (`mx − my = m`, `my = ℓ` with
+`ℓ` close to `m`) one run recovers the logarithm: the event `Recover.Recoverable ℓ m d A r₀` (phase
+within the cutoff `A`, no lattice vector shorter than `r₀`) puts `d` among the classical
+enumeration's candidates (`Recover.eh_recoverable_listed`), as GidneyEkera2021's recovery does.
 
 ## The bound
 
-`recEv A r₀ u` is that event on the two frequency words. Its Ekerå–Håstad mass is at least `1 − ehTail`
-(`idealMassOn_recEv_ge`, from `Normalization.recoverable_mass_ge`), and under the paper's Assumption 2
-for it (`Assumption2On (recEv A r₀ u) u`, main.tex l.785-792: masking is an `S` chance of the shot
-failing) the program's mass of it is at least every `b` whose root, with the readout gap of T7 and the
-masked-state distance of T5, fits under `√((1 − S)(1 − ehTail))` (`progMassOn_recEv_ge`, with the margin
-`RecMargin`). Nothing here is specific to a parameter point.
+`recEv A r₀ u` is that event on the two frequency words. Its Ekerå–Håstad mass is at least
+`1 − ehTail` (`idealMassOn_recEv_ge`, from `Normalization.recoverable_mass_ge`), and under the
+paper's Assumption 2 for it (`Assumption2On (recEv A r₀ u) u`, main.tex l.785-792: masking is an `S`
+chance of the shot failing) the program's mass of it is at least every `b` whose root, with the
+readout gap of T7 and the masked-state distance of T5, fits under `√((1 − S)(1 − ehTail))`
+(`progMassOn_recEv_ge`, with the margin `RecMargin`). Nothing here is specific to a parameter point.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 

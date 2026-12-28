@@ -2,11 +2,11 @@
 # Reversible gate IR with resource accounting
 
 This module defines `Gate`, a minimal Lean-native reversible classical / Clifford+Toffoli circuit IR
-(`I`, `X`, `CX`, `CCX`, `seq`) that mirrors SQIR's `bccom` (RCIR) and `ucom` deep embeddings with just the
-gate set needed for Cuccaro, Gidney 2018 and windowed arithmetic. It defines the resource functions
-`Gate.tcount` (7 T per Toffoli under the textbook decomposition), `Gate.gcount` and the sequential
-`Gate.depth`, all `decide`-computable on small instances. This is the gate-IR layer: under a bit-vector
-semantics, arithmetic correctness over it can be proved without complex matrices.
+(`I`, `X`, `CX`, `CCX`, `seq`) that mirrors SQIR's `bccom` (RCIR) and `ucom` deep embeddings with
+just the gate set needed for Cuccaro, Gidney 2018 and windowed arithmetic. It defines the resource
+functions `Gate.tcount` (7 T per Toffoli under the textbook decomposition), `Gate.gcount` and the
+sequential `Gate.depth`, all `decide`-computable on small instances. This is the gate-IR layer:
+under a bit-vector semantics, arithmetic correctness over it can be proved without complex matrices.
 -/
 
 namespace FormalRV.Framework

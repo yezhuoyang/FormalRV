@@ -5,15 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4StepOutput
 /-!
 # Marginal transport for an explicitly supplied command
 
-This module proves abstract marginal transport for an explicitly supplied command: `marginal_transport` shows
-that a command avoiding a record interval inside the step's band preserves equality of the marginals that
-forget it. It contains no proof that uses callee-body locality, and none of the claims that depended on such
-proofs; it does not prove the whole-parent composition.
+This module proves abstract marginal transport for an explicitly supplied command:
+`marginal_transport` shows that a command avoiding a record interval inside the step's band
+preserves equality of the marginals that forget it. It contains no proof that uses callee-body
+locality, and none of the claims that depended on such proofs; it does not prove the whole-parent
+composition.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4ConditionalRows
 

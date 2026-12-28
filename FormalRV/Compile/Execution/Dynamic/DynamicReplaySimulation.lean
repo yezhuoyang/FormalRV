@@ -4,8 +4,8 @@ import FormalRV.Compile.Execution.Dynamic.DynamicReplayProducer
 # Quantum composition for generated source-aware replay
 
 This module composes generated source-aware replay quantumly: `related_output`, `correct` and
-`certified_correct` hold under explicit `LocalLaws`. The tracker and its physical erasure law are constructed
-rather than supplied by an example-specific model.
+`certified_correct` hold under explicit `LocalLaws`. The tracker and its physical erasure law are
+constructed rather than supplied by an example-specific model.
 -/
 
 namespace FormalRV.Compile.DynamicReplaySimulation

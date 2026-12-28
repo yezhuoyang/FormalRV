@@ -13,7 +13,8 @@ phase cutoff `A = 2^1030` and the separation `r₀ = 2^1006` (as GidneyEkera2021
 * `rec_margin_of` (at the point: `rec_margin_point`): the margin of `b = 0.887` at any program
   values that agree with the point's on the instance (`instNames`): `√0.887 ≤ 0.94181`, the
   readout gap `2π·3033/2^32 ≤ 5·10⁻⁶`, the masked-state distance `√(2·388853/2^30) ≤ 0.02692`,
-  and their sum `0.968735` is below `√((1 − 2^30/19015457861)(1 − ehTail(1005, 1023, 2^1030, 2^1006))) ≈ 0.96968`;
+  and their sum `0.968735` is below
+  `√((1 − 2^30/19015457861)(1 − ehTail(1005, 1023, 2^1030, 2^1006))) ≈ 0.96968`;
 * `point_rec_mass`: under the paper's Assumption 2 for the recoverable event, the program recovers
   with probability at least `0.887`;
 * `point_success_fault`: every realisation of the compiled artifact under independent stochastic

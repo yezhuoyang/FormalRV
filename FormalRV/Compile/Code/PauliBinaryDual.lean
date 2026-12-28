@@ -4,10 +4,10 @@ import FormalRV.Compile.Code.CodeRankCertificate
 /-!
 # Binary linear duals as Pauli commutation duals
 
-This module interprets a binary linear dual as a Pauli commutation dual by exchanging its X/Z halves: `word`
-turns a binary vector into a Pauli string, and `commutes_iff` shows that it commutes with a dense code
-operator exactly when the binary dot product with the operator's support vector vanishes (via
-`dot_overlap`).
+This module interprets a binary linear dual as a Pauli commutation dual by exchanging its X/Z
+halves: `word` turns a binary vector into a Pauli string, and `commutes_iff` shows that it commutes
+with a dense code operator exactly when the binary dot product with the operator's support vector
+vanishes (via `dot_overlap`).
 -/
 
 namespace FormalRV.Compile.PauliBinaryDual

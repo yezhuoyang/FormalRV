@@ -3,11 +3,11 @@ import FormalRV.Compile.Artifact.ArtifactSurface
 /-!
 # Data-register capacity of a QEC file
 
-This module resolves one data-register capacity before maintenance and physical totals are derived. `admit`
-returns the `Resolved` family and block count: the typed family is authoritative, and a redundant header
-must agree with it for every valuation (`equal`, `equal_eval`); an untyped legacy library retains an
-explicitly unknown capacity (`legacy`). `typed`, `missing_typed`, `checked` and `physical_exact` state what
-`admit`, `checkFile` and `physical` return.
+This module resolves one data-register capacity before maintenance and physical totals are derived.
+`admit` returns the `Resolved` family and block count: the typed family is authoritative, and a
+redundant header must agree with it for every valuation (`equal`, `equal_eval`); an untyped legacy
+library retains an explicitly unknown capacity (`legacy`). `typed`, `missing_typed`, `checked` and
+`physical_exact` state what `admit`, `checkFile` and `physical` return.
 -/
 
 namespace FormalRV.Compile.QecDataCapacity
@@ -28,11 +28,12 @@ def equal (a b : IdxExpr) : Bool :=
   a == b || ArtifactSurface.foldIndex a == ArtifactSurface.foldIndex b
 
 theorem equal_eval {a b : IdxExpr} (accepted : equal a b = true)
-    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) : a.eval env arrays = b.eval env arrays := by
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
+    a.eval env arrays = b.eval env arrays := by
   rcases Bool.or_eq_true_iff.mp accepted with direct | folded
   · exact congrArg (fun e : IdxExpr ↦ e.eval env arrays) (beq_iff_eq.mp direct)
   · have same := congrArg (fun e : IdxExpr ↦ e.eval env arrays) (beq_iff_eq.mp folded)
-    simpa only [ArtifactSurface.foldIndex_correct] using! same
+    simpa only [ArtifactSurface.foldIndex_correct] using same
 
 def admit (file : File) : Option Resolved :=
   match declared file.progFormals with

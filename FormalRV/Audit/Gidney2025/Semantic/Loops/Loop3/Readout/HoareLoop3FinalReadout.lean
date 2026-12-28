@@ -5,16 +5,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareMzCells
 /-!
 # Final Z readout of gLoop3
 
-The final source Z readout consumes the outer invariant and preserves the computed residue and exponent. Its
-fresh records are supplied by `gLoop3` itself. `statement`, `args` and `command` are the parsed call and its
-lowering (`lower`), `readValues` and `readContext` the readout row's values and context, and `triple` shows
-that the actual final readout consumes the parsed spectator-framed `mzDescending` row at its call and that its
-output supplies all the quantum bands named by `gLoop3`'s ensures.
+The final source Z readout consumes the outer invariant and preserves the computed residue and
+exponent. Its fresh records are supplied by `gLoop3` itself. `statement`, `args` and `command` are
+the parsed call and its lowering (`lower`), `readValues` and `readContext` the readout row's values
+and context, and `triple` shows that the actual final readout consumes the parsed spectator-framed
+`mzDescending` row at its call and that its output supplies all the quantum bands named by
+`gLoop3`'s ensures.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3FinalReadout
 

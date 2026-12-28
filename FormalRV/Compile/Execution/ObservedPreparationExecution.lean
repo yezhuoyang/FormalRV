@@ -6,11 +6,12 @@ import FormalRV.Compile.Code.EncodingIsometry
 # Observing active logical registers across physical allocation
 
 This module observes active logical registers while physical allocation leaves old blocks behind. An
-observation is a finite family of rectangular Kraus matrices (`Kraus`, `Kraus.run`, `Kraus.compose`);
-partial trace and decoding are instances. Local obligations are equations between Kraus operators
-(`Kraus.Equivalent`, `Kraus.sandwich`, `Kraus.conjugation`, `Kraus.measurement`), not assumed channel
-equalities. The logical source algebra (`LogicalModel`, `sourceLeaf`) never reads a physical port map or QEC
-action; `preparation_natural` and `ordinaryAtom_natural` transport preparation and ordinary atoms.
+observation is a finite family of rectangular Kraus matrices (`Kraus`, `Kraus.run`,
+`Kraus.compose`); partial trace and decoding are instances. Local obligations are equations between
+Kraus operators (`Kraus.Equivalent`, `Kraus.sandwich`, `Kraus.conjugation`, `Kraus.measurement`),
+not assumed channel equalities. The logical source algebra (`LogicalModel`, `sourceLeaf`) never
+reads a physical port map or QEC action; `preparation_natural` and `ordinaryAtom_natural` transport
+preparation and ordinary atoms.
 -/
 
 namespace FormalRV.Compile.ObservedPreparationExecution
@@ -82,7 +83,7 @@ theorem Kraus.conjugation (a : Kraus P L) (A : Matrix P P ℂ) (C : Matrix L L �
     a.run (A * ρ * A.conjTranspose) = C * a.run ρ * C.conjTranspose := by
   apply a.sandwich A A.conjTranspose C C.conjTranspose left
   intro i
-  simpa only [Matrix.conjTranspose_mul] using! congrArg Matrix.conjTranspose (left i)
+  simpa only [Matrix.conjTranspose_mul] using congrArg Matrix.conjTranspose (left i)
 
 variable [DecidableEq L] [DecidableEq P]
 
@@ -117,7 +118,8 @@ noncomputable def LogicalCarrier.carrier (c : LogicalCarrier L species) : Carrie
   ⟨c.spectators, 2 ^ arity species, c.partition, 1⟩
 
 omit [Fintype L] [DecidableEq L] in
-theorem LogicalCarrier.prepared (c : LogicalCarrier L species) : c.carrier.prepared = ket species := by
+theorem LogicalCarrier.prepared (c : LogicalCarrier L species) :
+    c.carrier.prepared = ket species := by
   simp only [LogicalCarrier.carrier, Carrier.prepared, Matrix.one_mulVec]
 
 structure LogicalModel (L : Type*) where
@@ -130,7 +132,8 @@ noncomputable def sourceLeaf (logical : LogicalModel L) : Instrument.LeafAlgebra
   fun ctx program state ↦ match program with
   | .meas qubit destination =>
       Instrument.sourceMeasurement (Instrument.sourcePlan
-        (logical.product ctx (ExecutionMatch.ordinaryFactors qubit))) .c (ctx.index destination) state
+        (logical.product ctx (ExecutionMatch.ordinaryFactors qubit))) .c
+        (ctx.index destination) state
   | .measP factors destination =>
       Instrument.sourceMeasurement (Instrument.sourcePlan (logical.product ctx factors))
         destination.reg (ctx.index destination.idx) state
@@ -179,7 +182,8 @@ omit [Fintype L] [DecidableEq L] [DecidableEq P] in
 private theorem measured_lift (observation : Kraus P L) (state : Instrument.State (Matrix P P ℂ))
     (reg : CReg) (index : Nat) (outcome : Bool) (ρ : Matrix P P ℂ) :
     liftState observation (Instrument.measuredState state reg index outcome ρ) =
-      Instrument.measuredState (liftState observation state) reg index outcome (observation.run ρ) := rfl
+      Instrument.measuredState (liftState observation state) reg index outcome
+      (observation.run ρ) := rfl
 
 theorem ordinaryLeaf_natural (logical : LogicalModel L) (physical : OperatorModel P)
     (code : FormalRV.QParamQEC.Syntax.CodeBlock) (ports : Ports) (observation : Kraus P L)
@@ -246,7 +250,8 @@ def AtomCompatible (logical : LogicalModel L) (physical : OperatorModel P)
     (observations : Ports → Kraus P L) (ports : Ports) : SourceExecution.Action → Prop
   | .leaf ctx (.prepMagic species destination) =>
       PreparationCompatible logical services observations ports ctx species destination
-  | .leaf ctx program => ProductCompatible logical physical code ports (observations ports) ctx program
+  | .leaf ctx program => ProductCompatible logical physical code ports (observations ports)
+    ctx program
   | .guard _ _ (.leaf ctx (.frameP factors)) =>
       ProductCompatible logical physical code ports (observations ports) ctx (.frameP factors)
   | _ => False

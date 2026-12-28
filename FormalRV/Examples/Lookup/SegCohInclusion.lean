@@ -4,13 +4,14 @@ import FormalRV.QParamSpec.ExprLemmas
 /-!
 # The record-band inclusion wire lemma at a general separated layout
 
-This module proves that the record band lies inside the unnamed wires of `unaryQROMSegCoh`'s `ensures`,
-`recBand cb d ⊆ restWires dim (…)` (`lkSeg_recBand_subset_restWires`), generic in `c : Ctx` and hence in the
-layout, the position stride and the table; `satisfiesKetStab_of_branches` needs only this membership form,
-whereas the equality of `SegCohSpecSide.lkSeg_restWires_generic` fails once `posStride > 1`
-(`inclusion_holds_and_equality_fails_at_posStride_two`). With the inclusion it discharges the driver
-hypothesis (`driver_hsub_at_a_general_layout`) and reduces the row at a general layout to the residual
-`lkSegResidualGen` (`lkSeg_row_at_a_general_layout_of_residual`), which reproves the packed row
+This module proves that the record band lies inside the unnamed wires of `unaryQROMSegCoh`'s
+`ensures`, `recBand cb d ⊆ restWires dim (…)` (`lkSeg_recBand_subset_restWires`), generic in
+`c : Ctx` and hence in the layout, the position stride and the table; `satisfiesKetStab_of_branches`
+needs only this membership form, whereas the equality of `SegCohSpecSide.lkSeg_restWires_generic`
+fails once `posStride > 1` (`inclusion_holds_and_equality_fails_at_posStride_two`). With the
+inclusion it discharges the driver hypothesis (`driver_hsub_at_a_general_layout`) and reduces the
+row at a general layout to the residual `lkSegResidualGen`
+(`lkSeg_row_at_a_general_layout_of_residual`), which reproves the packed row
 (`unaryQROMSegCoh_row_generic_at_packed_layout`). It also shows that the hypothesis
 `posBase + posStride*W ≤ ctlW`, supplied by the caller `unaryQROMCoh` but not by the block's own
 `requires`, is necessary (`inclusion_is_false_without_the_ordered_pos_ctl_bound`).
@@ -20,9 +21,6 @@ open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.unusedSimpArgs false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 800000
 
 namespace FormalRV.Examples.Lookup.SegCohInclusion
 
@@ -59,7 +57,7 @@ theorem gen_range_wires (c : Ctx) (nm : String) (a d : Nat)
     Band.wires lkDefs 64 c (Band.range .q (.var nm) (.add (.var nm) (.var "d")))
       = bandOf a d := by
   simp only [Band.wires, SExpr.evalF, ha, hd, cast_add, toN_natCast, bandOf]
-  simp [q_ne_c, Nat.add_sub_cancel_left]
+  simp [q_ne_c]
 
 theorem gen_ctl_wires (c : Ctx) (ct : Nat) (hct : c.lookupVar "ctlW" = ((ct:Nat):ℂ)) :
     Band.wires lkDefs 64 c (Band.one .q (.var "ctlW")) = [ct] := by

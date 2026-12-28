@@ -3,24 +3,22 @@ import FormalRV.Examples.Lookup.SegCohGeneric
 /-!
 # The lowering of `unaryQROMSegCoh` at a symbolic depth
 
-This module proves `SegCohGeneric.segChan_is_the_lowering` at a symbolic depth `d`, by induction on `d`,
-against the real elaborator and `Circ.toBaseCom`. It reads the gadget off the parse (`lkSegDef`), defines
-the substituted body `segB` the elaborator recurses on (pinned by `segB_unfold`), elaborates and lowers the
-`d = 0` table-loop leaf (`segLeaf_elab`, `segLeaf_lowering`) and one step of the body at fuel `6*(d+1)+7`
-(`segB_succ_elab`, `segElabStep_toBaseCom`), and combines them in `segB_lowering`. The main results,
+This module proves `SegCohGeneric.segChan_is_the_lowering` at a symbolic depth `d`, by induction on
+`d`, against the real elaborator and `Circ.toBaseCom`. It reads the gadget off the parse
+(`lkSegDef`), defines the substituted body `segB` the elaborator recurses on (pinned by
+`segB_unfold`), elaborates and lowers the `d = 0` table-loop leaf (`segLeaf_elab`,
+`segLeaf_lowering`) and one step of the body at fuel `6*(d+1)+7` (`segB_succ_elab`,
+`segElabStep_toBaseCom`), and combines them in `segB_lowering`. The main results,
 `segChan_is_the_lowering_at_generic` and `segChan_is_the_lowering_generic`, hold for every wire
-parameter and `dim` with `1 ≤ W`, under the table window `T[tOff+base+k] = 1` for `k < 2^d` and a `VarEnv`
-of the shape `segEnv`; the controls recover `SegCohD2.lkSegC` at `d = 2` (`generic_C_at_d2_is_lkSegC`)
-and check the fuel formula (`fuel_formula_is_the_floor`).
+parameter and `dim` with `1 ≤ W`, under the table window `T[tOff+base+k] = 1` for `k < 2^d` and a
+`VarEnv` of the shape `segEnv`; the controls recover `SegCohD2.lkSegC` at `d = 2`
+(`generic_C_at_d2_is_lkSegC`) and check the fuel formula (`fuel_formula_is_the_floor`).
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.unusedSimpArgs false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 800000
 
 namespace FormalRV.Examples.Lookup.SegCohLowering
 
@@ -70,7 +68,8 @@ def segLeafCell (W posB posS segL segS ctl base tOff : Nat) : Circ :=
       (((GExpr.lit W).sub (.lit 1)).sub (.var "j")))
     (Circ.CX (.lit ctl)
       (((GExpr.lit posB).add
-          ((GExpr.lit segS).mul ((((GExpr.lit W).sub (.lit 1)).sub (.var "j")).div (.lit segL)))).add
+          ((GExpr.lit segS).mul ((((GExpr.lit W).sub (.lit 1)).sub (.var "j")).div
+          (.lit segL)))).add
         ((GExpr.lit posS).mul ((((GExpr.lit W).sub (.lit 1)).sub (.var "j")).mod (.lit segL)))))
     Circ.skip
 
@@ -312,7 +311,8 @@ theorem toBaseCom_seq_some (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat
 theorem toBaseCom_CCX (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (a b c : Nat) :
     (Circ.CCX (.lit a) (.lit b) (.lit c)).toBaseCom aenv dim env 0
       = some (Com.embedU (BaseUCom.CCX a b c)) := by
-  show some (Com.embedU (FormalRV.Arithmetic.Gate.toUCom dim (Gate.CCX (0 + a) (0 + b) (0 + c)))) = _
+  show some (Com.embedU (FormalRV.Arithmetic.Gate.toUCom dim (Gate.CCX (0 + a) (0 + b) (0 + c)))) =
+    _
   rw [Nat.zero_add, Nat.zero_add, Nat.zero_add]
   rfl
 
@@ -389,8 +389,7 @@ theorem segElabStep_toBaseCom (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
 theorem segElabStep_ground (d addrB ancB ctl cb : Nat) (C1 C2 : Circ)
     (h1 : isGround C1 = true) (h2 : isGround C2 = true) :
     isGround (segElabStep d addrB ancB ctl cb C1 C2) = true := by
-  simp only [segElabStep, isGround, isLitE, h1, h2, Bool.and_self, Bool.and_true,
-    Bool.true_and]
+  simp only [segElabStep, isGround, isLitE, h1, h2, Bool.and_self]
 
 /-! ## §4 The induction on the recursion depth
 
@@ -584,8 +583,8 @@ theorem fuel_formula_overshoots_at_d0 :
 /-- **Anti-vacuity, on the whole hypothesis bundle.**  A concrete `(aenv, d, layout)` satisfying
     every conjunct of `segChan_is_the_lowering_at_generic`, at a table that is not identically
     zero, at `d = 3` (so the recursion really runs), together with the fact that the produced
-    channel is not the identity on some state.  `segChan_is_the_lowering_at_d2` is the stronger witness:
-    there the whole `unaryQROMSegCoh` row is closed on top of this lowering. -/
+    channel is not the identity on some state.  `segChan_is_the_lowering_at_d2` is the stronger
+    witness: there the whole `unaryQROMSegCoh` row is closed on top of this lowering. -/
 theorem generic_hypotheses_are_satisfiable :
     ∃ (aenv : ArrEnv) (d W addrB ancB posB posS segL segS ct base tOff cb dim : Nat),
       1 ≤ W ∧ (∀ k, k < 2 ^ d → arrAt aenv "T" (tOff + base + k) = 1)

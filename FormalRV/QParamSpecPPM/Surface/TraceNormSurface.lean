@@ -38,12 +38,12 @@ Two printed forms are read besides the plain row:
 bind: each would denote `0` at `SExpr.evalF` (the clauses are checked by `SpecParse`).
 
 **The located reader.**  Every gadget row states its own logical-error term `pL * NL_g(xs) + pT *
-NT_g(xs) + pI * N_I`; the count functions `NL_g`, `NT_g` are declared in the artifact's `noise` block,
-not as `define`s, so `rowOf` alone (the artifact's `define` table) refuses such a row.  `rowOfLoc`
-reads a row in the artifact's whole definition table — its `define`s followed by the noise block's
-count functions (`countDefines`) — and `qppm_locrow_def` makes that parse a constant.  A gadget row is
-read without parsing the gadget bodies (`stripBodies`): a row's parse reads the file's `params`,
-`amps`, `define` lines, noise block and `spec` blocks only.
+NT_g(xs) + pI * N_I`; the count functions `NL_g`, `NT_g` are declared in the artifact's `noise`
+block, not as `define`s, so `rowOf` alone (the artifact's `define` table) refuses such a row.
+`rowOfLoc` reads a row in the artifact's whole definition table — its `define`s followed by the
+noise block's count functions (`countDefines`) — and `qppm_locrow_def` makes that parse a constant.
+A gadget row is read without parsing the gadget bodies (`stripBodies`): a row's parse reads the
+file's `params`, `amps`, `define` lines, noise block and `spec` blocks only.
 -/
 
 set_option autoImplicit false
@@ -310,9 +310,11 @@ private def row : List String :=
   | .error _ => false
 -- The one-line form is refused by the strict reader without the split.
 #guard !(parseSpecBlock {} "u" (SpecParse.semanticLines
-  ["  requires  0 < n", "  assumes {{ |0⟩_q[0] }}", "  ensures {{ |0⟩_q[0] }} given c[0, 1) = m"]).1).isOk
+  ["  requires  0 < n", "  assumes {{ |0⟩_q[0] }}",
+  "  ensures {{ |0⟩_q[0] }} given c[0, 1) = m"]).1).isOk
 -- `given` text inside an assertion that does not close before it is left alone.
-#guard splitGiven "assumes {{ |0⟩_q[0] }} given c[0, 1) = m" == ["assumes {{ |0⟩_q[0] }} given c[0, 1) = m"]
+#guard splitGiven "assumes {{ |0⟩_q[0] }} given c[0, 1) = m" ==
+  ["assumes {{ |0⟩_q[0] }} given c[0, 1) = m"]
 -- `ensures unspecified`, however spaced; nothing else.
 #guard isUnspecified "ensures    unspecified" && isUnspecified "  ensures unspecified  " &&
   !isUnspecified "ensures {{ |0⟩_q[0] }}" && !isUnspecified "ensures unspecified x"

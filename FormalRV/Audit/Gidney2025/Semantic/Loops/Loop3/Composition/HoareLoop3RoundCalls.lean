@@ -6,16 +6,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareAdderReadoutChai
 /-!
 # Swap and X-readout calls after each inner multiplication
 
-This module covers the two actual calls after each inner multiplication: exchange residue and helper, then
-consume the helper's X-readout row at its allocated record band. `swapStatement` and `readoutStatement` are
-the parsed calls (`source_shape`), `record_partition` and `record_geometry` place the record band,
-`swap_lower`, `readout_lower` and `lower` give the lowering to `command`, and `swap_cells` and `readout_cells`
-the cell admissions.
+This module covers the two actual calls after each inner multiplication: exchange residue and
+helper, then consume the helper's X-readout row at its allocated record band. `swapStatement` and
+`readoutStatement` are the parsed calls (`source_shape`), `record_partition` and `record_geometry`
+place the record band, `swap_lower`, `readout_lower` and `lower` give the lowering to `command`, and
+`swap_cells` and `readout_cells` the cell admissions.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3RoundCalls
 

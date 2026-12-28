@@ -3,9 +3,10 @@ import FormalRV.Compile.Extraction.SignedExtraction
 /-!
 # Counting measurements in an accepted extraction circuit
 
-This module counts the actual measurement instructions in an accepted extraction circuit (`measured`,
-`tokenMeasured`, `check_measurements`, `decoded_count`, `source_measurements`). It connects the signed-code
-instrument checker to physical work, without a noise or decoder-correction theorem.
+This module counts the actual measurement instructions in an accepted extraction circuit
+(`measured`, `tokenMeasured`, `check_measurements`, `decoded_count`, `source_measurements`). It
+connects the signed-code instrument checker to physical work, without a noise or decoder-correction
+theorem.
 -/
 
 namespace FormalRV.Compile.ExtractionMeasurementCount

@@ -13,10 +13,6 @@ the dlog word it reached (`mlab_next`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
@@ -124,7 +120,7 @@ theorem mlab_next (R : RestLay) (t : Nat) (RG : RestGeo L R t)
     rw [mlab_dlog L LG tanf _ x0 y _ k q hk hq]
     rw [mlab_dlog L' LG' tanf _ _ y _ k q (by rw [hK]; exact hk)
       (by rw [hdl, hv]; exact hq)]
-    simp only [hdl, hv]
+    simp only [hdl]
     rfl
   have hd' : ∀ k < L.K, ¬ (L.dl k ≤ q ∧ q < L.dl k + 3 * L.v "D") := fun k hk h ↦ hd ⟨k, hk, h⟩
   -- a wire of lane `k` in one trip: its address or product wire in the other, or a record wire

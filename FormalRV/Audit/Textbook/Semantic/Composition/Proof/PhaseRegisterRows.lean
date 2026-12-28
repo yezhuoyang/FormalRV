@@ -3,10 +3,11 @@ import FormalRV.Audit.Textbook.Semantic.Composition.Proof.GateArrow
 /-!
 # The rows on the phase register: `nparH`, `measurePhase` and `qftInv`
 
-The Σ row `shNparH_correct` at this file's block; the measure-and-release row `measurePhase_correct`,
-with its parse pins and lowering, through `Examples.Grover.Readout.ez_recordBandAt`; and the
-inverse-QFT row: the parsed body `qftInvBody`, its lowering `qftInv_lower` to the ladder of
-`QParamSpec/Basis/Readout/IQFTLadder`, and `shQftInv_correct`.
+The Σ row `shNparH_correct` at this file's block; the measure-and-release row
+`measurePhase_correct`, with its parse pins and lowering, through
+`Examples.Grover.Readout.ez_recordBandAt`; and the inverse-QFT row: the parsed body `qftInvBody`,
+its lowering `qftInv_lower` to the ladder of `QParamSpec/Basis/Readout/IQFTLadder`, and
+`shQftInv_correct`.
 -/
 
 open FormalRV.QParamSpec.BasisZeroAt
@@ -112,7 +113,8 @@ the `dim`-wire density equality.  (`#eval`'d, not read off the gadget body: a bl
 can still be reachable — what decides it is the shape of the `ensures`.)
 
 The route, all borrowed:
-  * `FormalRV.Examples.Grover.Readout.ez_recordBandAt` releases wire `base + i` from a clean slot `cb + i`;
+  * `FormalRV.Examples.Grover.Readout.ez_recordBandAt` releases wire `base + i` from a clean slot
+    `cb + i`;
   * the input is clean at every `cb + i` because the `assumes` band is `q[base, base+n)` and
     `Ex1.bandAssign` is `false` off its own band;
   * `Meaning.satisfiesWriter_ketConst_of_support` turns the per-wire facts into the writer;
@@ -245,9 +247,9 @@ theorem measurePhase_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim n base rec c
     (fun x => by simp [nexpr_eval])
     (fun x => by simp [nexpr_eval])
     (fun a b ha _hb => by
-      have : a < n := by simpa [nexpr_eval] using! ha
+      have : a < n := by simpa [nexpr_eval] using ha
       omega)
-    i (by simpa [nexpr_eval] using! hi) C hC _ (hzin i hi)
+    i (by simpa [nexpr_eval] using hi) C hC _ (hzin i hi)
 
 /-! ### §17c The lowering, supplied -/
 
@@ -404,9 +406,9 @@ theorem qftInv_lower (dim base n F : Nat) (venv : VarEnv) :
                   (MapExpr.gen (.var "#i")))) (n / 2)) venv 0 with
         | some x, some y => some (Com.useq x y) | _, _ => none) = _
   rw [toBaseCom_unrollAsc [] dim venv 0 _ (stageCom dim base)
-        (fun k => by simpa using! stage_lower dim base n (0 + k) F venv) n,
+        (fun k => by simpa using stage_lower dim base n (0 + k) F venv) n,
       toBaseCom_unrollAsc [] dim venv 0 _ (fun k => swp dim (base + k) (base + n - 1 - k))
-        (fun k => by simpa using! swapcell_lower dim base n (0 + k) F venv) (n / 2)]
+        (fun k => by simpa using swapcell_lower dim base n (0 + k) F venv) (n / 2)]
   rfl
 
 /-! ## §Q.9 The parse, and the row -/

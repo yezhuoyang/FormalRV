@@ -3,8 +3,8 @@ import FormalRV.QParamSpec.Hoare.Record.RecordPackedSelection
 /-!
 # Sequential conditional rows over two ordered bands
 
-This module composes conditional Hoare rows while retaining both ordered record bands. It defines the
-band `branch` (`branch_eq_selectedRecord`) and proves `classical_sum`, `high_reading_lt` and the
+This module composes conditional Hoare rows while retaining both ordered record bands. It defines
+the band `branch` (`branch_eq_selectedRecord`) and proves `classical_sum`, `high_reading_lt` and the
 composition rule `conditional_sequence`.
 -/
 
@@ -40,7 +40,7 @@ theorem classical_sum {I : Type*} [Fintype I] (dim : Nat) (ws : List Nat)
 theorem high_reading_lt (ws vs : List Nat) (k : Fin (2 ^ (ws ++ vs).length)) :
     k.val / 2 ^ ws.length < 2 ^ vs.length := by
   apply (Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _)).mpr
-  simpa only [List.length_append, pow_add, Nat.mul_comm] using! k.isLt
+  simpa only [List.length_append, pow_add, Nat.mul_comm] using k.isLt
 
 /-- Both supplied rows are used at their intermediate states, including every old reading. -/
 theorem conditional_sequence (dim : Nat) (ws vs : List Nat)

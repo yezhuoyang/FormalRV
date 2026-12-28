@@ -5,14 +5,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.Cascade
 /-!
 # Full-state row of `mulFromLowConst` from its callees' rows: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MulFromLow` that read no
-program: `mflBinds`, `MflGeom`. CainXu2026 and GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MulFromLow` that
+read no program: `mflBinds`, `MflGeom`. CainXu2026 and GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MulFromLow` keeps the rows that read
 `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `mulFromLowConst` from its three callees' rows only
 

@@ -5,17 +5,16 @@ import FormalRV.QParamSpec.Basis.AscGateFrame
 /-!
 # Decoded lookup: words and states, bit by bit
 
-This module defines the words of Cain–Xu's decoded lookup and reads them bit by bit. It covers the copy
-band's blocks (`blk_lt`, `blk_cover`, `blk_inj`), the copy-band values `cvN` and `cvR` (after `r` doubling
-rounds), the flag values `fwN`, `fvJ` (after `j` levels) and `fvU` (inside an un-level), and the lookup's
-states `dqSt`: flag value, copy value and the entry XORed into the positions over the cleared input. Its
-lemmas read `dqSt` by region (`dq_cases`, `dqSt_flag`, `dqSt_copy`, `dqSt_pos`, `dqSt_slot`), show when a
-word is such a state (`eq_dqSt`, `dqSt_gate`) and that the cleared input is one (`dqSt_zero`). `DecLevel`
-builds on it.
+This module defines the words of Cain–Xu's decoded lookup and reads them bit by bit. It covers the
+copy band's blocks (`blk_lt`, `blk_cover`, `blk_inj`), the copy-band values `cvN` and `cvR` (after
+`r` doubling rounds), the flag values `fwN`, `fvJ` (after `j` levels) and `fvU` (inside an
+un-level), and the lookup's states `dqSt`: flag value, copy value and the entry XORed into the
+positions over the cleared input. Its lemmas read `dqSt` by region (`dq_cases`, `dqSt_flag`,
+`dqSt_copy`, `dqSt_pos`, `dqSt_slot`), show when a word is such a state (`eq_dqSt`, `dqSt_gate`) and
+that the cleared input is one (`dqSt_zero`). `DecLevel` builds on it.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The decoded lookup's words
 
@@ -170,7 +169,7 @@ theorem dq_cases (W pb ps sl ss fB d : Nat) (P : Nat → Prop)
   by_cases h3 : ∃ m, m < W ∧ q = posWireN pb ps sl ss m
   · obtain ⟨m, hm, rfl⟩ := h3
     exact hp m hm
-  · push_neg at h3
+  · push Not at h3
     by_cases h1 : fB ≤ q ∧ q < fB + 2 ^ d
     · have e : q = fB + (q - fB) := by omega
       rw [e]
@@ -310,16 +309,12 @@ theorem dqSt_gate (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (g : Gate)
     Gate.applyNat g (Nat.testBit (dqSt W pb ps sl ss fB cb d fv cv pv z)) q =
       (dqSt W pb ps sl ss fB cb d fv' cv' pv z).testBit q) ?_ ?_ ?_ ?_ q
   · intro i hi
-    beta_reduce
     rw [hf i hi, dqSt_flag G _ _ _ _ hi]
   · intro p hp
-    beta_reduce
     rw [hc p hp, dqSt_copy G _ _ _ _ hp]
   · intro m hm
-    beta_reduce
     rw [ho _ (G.pos_off hm), dqSt_pos G _ _ _ _ hm, dqSt_pos G _ _ _ _ hm]
   · intro q hq hpos
-    beta_reduce
     rw [ho q hq, dqSt_other _ _ _ _ hq hpos, dqSt_other _ _ _ _ hq hpos]
 
 /-- a word is the state `(fv, cv, pv)` when its bits say so -/
@@ -337,16 +332,12 @@ theorem eq_dqSt (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) {x fv cv pv z : Na
   refine dq_cases W pb ps sl ss fB d (fun q ↦
     x.testBit q = (dqSt W pb ps sl ss fB cb d fv cv pv z).testBit q) ?_ ?_ ?_ ?_ q
   · intro i hi
-    beta_reduce
     rw [hf i hi, dqSt_flag G _ _ _ _ hi]
   · intro p hp'
-    beta_reduce
     rw [hc p hp', dqSt_copy G _ _ _ _ hp']
   · intro m hm
-    beta_reduce
     rw [hp m hm, dqSt_pos G _ _ _ _ hm]
   · intro q hq hpos
-    beta_reduce
     rw [ho q hq hpos, dqSt_other _ _ _ _ hq hpos]
 
 /-- the cleared input is the state with no flag, no copy and no entry -/

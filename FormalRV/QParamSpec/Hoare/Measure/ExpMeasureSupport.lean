@@ -4,9 +4,10 @@ import FormalRV.QParamSpec.Hoare.PairSupport
 /-!
 # Universal support contracts for the exponent measurement loop
 
-This module proves universal support contracts for the exponent measurement loop. Only its record band
-`zeroBandCells` must be clean; the exponent, copy target and surrounding state may be arbitrary. The
-main results are `emLoop_support`, `emLoop_zero_source`, `emLoop_frame` and `emLoop_zero_input`.
+This module proves universal support contracts for the exponent measurement loop. Only its record
+band `zeroBandCells` must be clean; the exponent, copy target and surrounding state may be
+arbitrary. The main results are `emLoop_support`, `emLoop_zero_source`, `emLoop_frame` and
+`emLoop_zero_input`.
 -/
 
 set_option autoImplicit false

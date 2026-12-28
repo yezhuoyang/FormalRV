@@ -24,7 +24,6 @@ table's entry (`Model.AddExact`), so `hcurve` is a statement about the tables an
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Exact
 
@@ -167,13 +166,14 @@ theorem ptData_inj (v : String → Nat) {x y x' y' : Nat} (hx : x < 2 ^ (v "nb" 
   · by_cases hw : w < v "nb" + 1
     · have := hb (w + (v "nb" + 1))
       simpa only [ite_eq_right (show ¬ (w + (v "nb" + 1) < v "nb" + 1) by omega),
-        ite_eq_left (show w + (v "nb" + 1) < 2 * (v "nb" + 1) by omega), Nat.add_sub_cancel] using! this
+        ite_eq_left (show w + (v "nb" + 1) < 2 * (v "nb" + 1) by omega),
+        Nat.add_sub_cancel] using this
     · rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by norm_num)
         (by omega))), Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hx' (Nat.pow_le_pow_right
         (by norm_num) (by omega)))]
   · by_cases hw : w < v "nb" + 1
     · have := hb w
-      simpa only [ite_eq_left hw] using! this
+      simpa only [ite_eq_left hw] using this
     · rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hy (Nat.pow_le_pow_right (by norm_num)
         (by omega))), Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hy' (Nat.pow_le_pow_right
         (by norm_num) (by omega)))]
@@ -218,8 +218,8 @@ theorem firstNx_pt (aenv : ArrEnv) (v : String → Nat) (a : Nat)
           · rw [ite_eq_right h4, ite_eq_right h5]
             exact decide_eq_decide.mpr ⟨fun h ↦ h.symm, fun h ↦ h.symm⟩
   · rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le (regVal_lt _ _ _)
-      (Nat.pow_le_pow_right (by norm_num) (by omega))), ite_eq_right (by omega), ite_eq_right (by omega),
-      decide_eq_false (by omega)]
+      (Nat.pow_le_pow_right (by norm_num) (by omega))), ite_eq_right (by omega),
+      ite_eq_right (by omega), decide_eq_false (by omega)]
 
 /-! ## The affine sum is the group law -/
 
@@ -327,7 +327,7 @@ theorem tablesOk_paper (v : String → Nat) [Fact (iqP v).Prime]
   rcases P with _ | ⟨x, y, h⟩
   · exact absurd rfl h0
   · refine ⟨ZMod.val_lt x, ZMod.val_lt y, ?_, ?_⟩
-    · simpa only [ptX, ptY, ZMod.natCast_zmod_val] using! h
+    · simpa only [ptX, ptY, ZMod.natCast_zmod_val] using h
     · simp only [ptX, ptY, ZMod.natCast_zmod_val]
 
 /-- **Masks exist**: when each window has fewer addresses than the generator's order, some mask per
@@ -359,7 +359,6 @@ theorem tablesOk_exists (v : String → Nat) [Fact (iqP v).Prime]
   rw [← hord]
   exact addOrderOf_dvd_of_nsmul_eq_zero h0
 
-set_option maxHeartbeats 1000000 in
 /-- **On exact windows the data is the point the read bits stand for**: after the first `k ≥ 1`
 windows on a word `E` read so far, the data is the point `(c + o)·G` in reduced coordinates, `c`
 the scalar of the read bits and `o` the masks of those windows. -/

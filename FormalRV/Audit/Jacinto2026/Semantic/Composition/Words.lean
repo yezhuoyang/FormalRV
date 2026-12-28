@@ -19,7 +19,6 @@ wires it neither reads nor writes (`jcMulOut_clrN`) and clears its record band
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 

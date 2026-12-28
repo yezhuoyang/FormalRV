@@ -8,20 +8,20 @@ import FormalRV.Shor.EkeraHastad.SourceEvent
 /-!
 # Accumulator word against the ideal word (theorem T4)
 
-This module proves theorem T4 of finding S2, stage 6: the accumulator word stays near the ideal word.
-After the approximate modexp the accumulator holds `eA = (s + Σ table entries) mod trunc` (`TopStart`),
-and the ideal masked state holds `eI = (s + f(y) >> t) mod (N >> t)` (`IdealWord`). Under the parsed
-`requires` of `gidney2025` the two words are within cyclic distance `accDelta` modulo `trunc = N >> t`,
-for every exponent word `y < 2^m` and mask value `s` (`eA_near_eI_of_top`, and over the family of the
-masked state `eA_near_eI_on_S2_of_top`). `devDelta_paper_point` evaluates the budget at the RSA-2048
-point.
+This module proves theorem T4 of finding S2, stage 6: the accumulator word stays near the ideal
+word. After the approximate modexp the accumulator holds `eA = (s + Σ table entries) mod trunc`
+(`TopStart`), and the ideal masked state holds `eI = (s + f(y) >> t) mod (N >> t)` (`IdealWord`).
+Under the parsed `requires` of `gidney2025` the two words are within cyclic distance `accDelta`
+modulo `trunc = N >> t`, for every exponent word `y < 2^m` and mask value `s` (`eA_near_eI_of_top`,
+and over the family of the masked state `eA_near_eI_on_S2_of_top`). `devDelta_paper_point` evaluates
+the budget at the RSA-2048 point.
 
 ## The reconstruction law
 
 The statement is false without the reconstruction law `CrtUnits` (`HoareResidueReconstruction`). The
 program states it (finding S12 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md): the 65th and last
-conjunct of the parsed `requires` is `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (`c64`), and
-`crtUnits_of_top` reads `CrtUnits T (u "P")` off it. Two forms of each result are kept:
+conjunct of the parsed `requires` is `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (`c64`),
+and `crtUnits_of_top` reads `CrtUnits T (u "P")` off it. Two forms of each result are kept:
 
 * `eA_near_eI_of_crtUnits`, `eA_near_eI_on_S2`: the law is an explicit hypothesis on the instance's
   tables; these forms also serve a table whose law is known some other way
@@ -32,8 +32,6 @@ Every other fact is read off the parsed `requires` in both.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 

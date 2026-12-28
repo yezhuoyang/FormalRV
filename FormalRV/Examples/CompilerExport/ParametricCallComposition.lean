@@ -6,8 +6,6 @@ namespace FormalRV.CompilerExportTests.ParametricCallComposition
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation
 open ParametricRotationCertificate (code environment cursor request bodyTree)
-set_option maxRecDepth 30000
-set_option maxHeartbeats 8000000
 
 def source := ParametricRotationCall.source
 def target := ParametricRotationCall.target
@@ -89,14 +87,14 @@ def targetDerivation (count exponent : Nat) :
     (inside := calledContext count exponent i) ?_ ?_ .nil
   · simp [calledContext, TargetExecution.called, target, ParametricRotationCall.target,
       CheckedExecution.targetContext, environment, Environment.eval,
-      nexpr_eval, ValidationTraversal.hiddenScalarFormals] <;> rfl
+      nexpr_eval, ValidationTraversal.hiddenScalarFormals]; rfl
   · apply TargetComposition.Derivation.primitive (.rotation _) ?_ .nil
     simp [calledContext, GuardedTargetExecution.atomic, TargetExecution.expand,
-      TranslationValidation.readPrefix, CheckedExecution.targetContext, environment,
+      TranslationValidation.readPrefix, environment,
       Environment.eval, nexpr_eval,
       ValidationTraversal.offsetBand, FormalRV.QParamQEC.Syntax.Band.at,
       TargetExecution.Context.target, ValidationTraversal.CallFrame.target,
-      ValidationTraversal.CallFrame.factor, groundTarget, groundFactor, bodyTree, request]
+      ValidationTraversal.CallFrame.factor, groundTarget, groundFactor, request]
     rfl
 
 #verify_clean sourceDerivation

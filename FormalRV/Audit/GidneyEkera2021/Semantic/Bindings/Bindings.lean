@@ -7,12 +7,12 @@ import FormalRV.Audit.SharedGadgets.Semantic.Layout.HeaderDefines
 /-!
 # The GE2021 source bound: gadget and define tables
 
-This module binds `GE2021.prog` through the elaborator reading it off disk: `geGadgets` is its gadget
-table and `geDefs` its `define` table. It pins `bit`, the one define more than one row reads
-(`ge_bit_lookup`). Each row's own `qparmspec_def` lives with that row, in its own module; the bodies of the
-runway-layout defines the rows pin their tables to (`geRegWidthBody`, `geSlotWidthBody`,
-`gePieceCountBody`, `geCeilDivBody`) are in `SharedGadgets/Semantic/Layout/HeaderDefines`, which this
-module imports.
+This module binds `GE2021.prog` through the elaborator reading it off disk: `geGadgets` is its
+gadget table and `geDefs` its `define` table. It pins `bit`, the one define more than one row reads
+(`ge_bit_lookup`). Each row's own `qparmspec_def` lives with that row, in its own module; the bodies
+of the runway-layout defines the rows pin their tables to (`geRegWidthBody`, `geSlotWidthBody`,
+`gePieceCountBody`, `geCeilDivBody`) are in `SharedGadgets/Semantic/Layout/HeaderDefines`, which
+this module imports.
 -/
 
 set_option autoImplicit false

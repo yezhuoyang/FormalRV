@@ -3,18 +3,17 @@ import FormalRV.QParamSpecSys.Composition.ResourceTransport
 /-!
 # Execution proofs under injective renaming and changed environments
 
-This module reuses execution proofs under injective resource renaming and changed scalar environments.
-A `Renaming` (`Renaming.ofIndices`, `Renaming.comp`, `Renaming.resource`) maps identities, and the local
-relation `OpImage` checks evaluated instruction fields, never execution success or a resource bound:
-cardinalities, opcode payloads and times must agree, while identities may change injectively. The
-transport results are `memory_run`, `protocol_run` and `protocol_complete`. This resource and protocol
-rule does not establish a quantum channel equation or source expansion.
+This module reuses execution proofs under injective resource renaming and changed scalar
+environments. A `Renaming` (`Renaming.ofIndices`, `Renaming.comp`, `Renaming.resource`) maps
+identities, and the local relation `OpImage` checks evaluated instruction fields, never execution
+success or a resource bound: cardinalities, opcode payloads and times must agree, while identities
+may change injectively. The transport results are `memory_run`, `protocol_run` and
+`protocol_complete`. This resource and protocol rule does not establish a quantum channel equation
+or source expansion.
 -/
 namespace FormalRV.QParamSpecSys.IdentityTransport
 open FormalRV.System.SysProg FormalRV.QEC.Parametric
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 10000
 
 structure Renaming where
   qubit : Lifetimes.Key → Lifetimes.Key
@@ -145,7 +144,7 @@ instance (fromEnv toEnv : String → Nat) (source target : SysOp) :
 variable {ρ} {fromEnv toEnv : String → Nat} {source target : SysOp}
 
 /-- The legacy image supplies every equation required by general physical relocation. -/
-def OpImage.resource (h : OpImage ρ fromEnv toEnv source target) :
+theorem OpImage.resource (h : OpImage ρ fromEnv toEnv source target) :
     ResourceTransport.OpImage ρ.resource fromEnv toEnv source target :=
   ⟨h.kind, h.payloads, h.start, h.adaptive, h.qubits, h.allocation, h.release,
     h.work, h.shape, h.sitesValid, h.reads, h.writes, h.readsValid, h.writesValid⟩

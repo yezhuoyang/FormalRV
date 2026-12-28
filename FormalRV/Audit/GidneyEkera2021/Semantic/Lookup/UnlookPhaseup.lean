@@ -23,12 +23,12 @@ The masked `CZ` grid (`mpfCom`, §1), its per-trip measured cell (`phCell`, §2)
 gadget (`mpf_arg_lower`, §4) are used by Gidney2025 and CainXu2026, whose programs keep the
 per-bit unlookup.
 
-Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Semantic.Lookup.UnlookPhaseup`.
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.Lookup.UnlookPhaseup`.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
 
@@ -80,7 +80,7 @@ theorem MxLC_phCell (dim : Nat) (msk : Nat → Nat → Bool) (q ppLow ppHigh nL 
     (hne : ∀ i, i < nL → ∀ j, j < nH → ppLow + i ≠ ppHigh + j) :
     MxLC dim r 1 (phCell dim msk q ppLow ppHigh nL nH r) (fun f => update f q false) := by
   intro f hf
-  have hfs : f r = false := by simpa using! hf 0 (by omega)
+  have hfs : f r = false := by simpa using hf 0 (by omega)
   have hmix := mxInto_chan_mixture dim q r hq hr hqr (mpfCom dim msk ppLow ppHigh nL nH)
     (fun z g => mpf_fixes_smul_pureOf dim msk ppLow ppHigh nL nH hlo hhi hne z g) f hfs
   refine Eq.trans hmix ?_
@@ -124,7 +124,6 @@ abbrev MpfDefines (genv : GadgetEnv) : Prop :=
                   (Circ.Rz (GExpr.add (.var "ppHigh") (.var "mH")) (.lit 0)))
                 Circ.skip))
 
-set_option maxHeartbeats 2000000 in
 /-- the `maskedPhaseFlips` call, at arbitrary argument expressions, lowers to `mpfCom`. -/
 theorem mpf_arg_lower (genv : GadgetEnv) (hdef : MpfDefines genv) (dim f : Nat) (aenv : ArrEnv)
     (eenv venv : VarEnv)

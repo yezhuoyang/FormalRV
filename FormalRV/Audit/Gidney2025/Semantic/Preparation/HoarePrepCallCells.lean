@@ -4,14 +4,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Preparation.HoarePrepContracts
 # Preparation source blocks at the caller's cells
 
 This module instantiates the preparation source Blocks and retains the untouched caller cells:
-`source_cells` consumes the source Block rather than assuming the local cell transformer, and `frame` shows
-that the preparations change only the read rail, so all target, carry and record cells survive. Both
-constant-addition wrappers use this interface for preparation and unpreparation.
+`source_cells` consumes the source Block rather than assuming the local cell transformer, and
+`frame` shows that the preparations change only the read rail, so all target, carry and record cells
+survive. Both constant-addition wrappers use this interface for preparation and unpreparation.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 400000
 
 namespace FormalRV.Audit.Gidney2025.HoarePrepCallCells
 
@@ -46,8 +44,10 @@ theorem source_cells (masked : Bool) (dim W d flag s x : Nat) (c : Ctx)
   cases masked with
   | false =>
     let cc := (context c v).withVar "x" (x : ℂ)
-    have hw : cc.lookupVar "W" = (W : ℂ) := by simp [cc, context, v, values, Ctx.withVar, Ctx.lookupVar]
-    have hd : cc.lookupVar "d" = (d : ℂ) := by simp [cc, context, v, values, Ctx.withVar, Ctx.lookupVar]
+    have hw : cc.lookupVar "W" = (W : ℂ) := by
+      simp [cc, context, v, values, Ctx.withVar, Ctx.lookupVar]
+    have hd : cc.lookupVar "d" = (d : ℂ) := by
+      simp [cc, context, v, values, Ctx.withVar, Ctx.lookupVar]
     have hxx : cc.lookupVar "x" = (x : ℂ) := rfl
     have hc : Block constRow gDefs (W+1) (context c v) dim
         (gateCom dim (prepareConstRead W d)) := by
@@ -74,9 +74,12 @@ theorem source_cells (masked : Bool) (dim W d flag s x : Nat) (c : Ctx)
     exact hh
   | true =>
     let cc := ((context c v).withVar "b" (s : ℂ)).withVar "x" (x : ℂ)
-    have hw : cc.lookupVar "W" = (W : ℂ) := by simp [cc, context, v, values, Ctx.withVar, Ctx.lookupVar]
-    have hp : cc.lookupVar "p" = (d : ℂ) := by simp [cc, context, v, values, Ctx.withVar, Ctx.lookupVar]
-    have hf : cc.lookupVar "flag" = (flag : ℂ) := by simp [cc, context, v, values, Ctx.withVar, Ctx.lookupVar]
+    have hw : cc.lookupVar "W" = (W : ℂ) := by
+      simp [cc, context, v, values, Ctx.withVar, Ctx.lookupVar]
+    have hp : cc.lookupVar "p" = (d : ℂ) := by
+      simp [cc, context, v, values, Ctx.withVar, Ctx.lookupVar]
+    have hf : cc.lookupVar "flag" = (flag : ℂ) := by
+      simp [cc, context, v, values, Ctx.withVar, Ctx.lookupVar]
     have hs' : cc.lookupVar "b" = (s : ℂ) := by simp [cc, Ctx.withVar, Ctx.lookupVar]
     have hx' : cc.lookupVar "x" = (x : ℂ) := rfl
     have hc : Block maskedRow gDefs (W+1) (context c v) dim
@@ -94,7 +97,7 @@ theorem source_cells (masked : Bool) (dim W d flag s x : Nat) (c : Ctx)
       simp only [SProp'.holds, CmpOp.rel, evalF_mul_any, evalF_lit_any, evalF_var_any,
         context, Ctx.withVar, Ctx.lookupVar, cc, v, values, List.cons_append, List.nil_append,
         List.find?_cons, String.reduceBEq, Option.map_some, Option.getD_some,
-        Int.cast_ofNat, Nat.cast_ofNat, three_mul_value, toI_natCast, toN_natCast]
+        Nat.cast_ofNat, three_mul_value, toI_natCast, toN_natCast]
       have hgeom : 3*W ≤ dim ∧ flag < dim ∧ ∀ i < W, flag ≠ 3*i :=
         ⟨hW, (hflag rfl).1, (hflag rfl).2⟩
       exact_mod_cast hgeom

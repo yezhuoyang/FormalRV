@@ -3,10 +3,11 @@ import FormalRV.QParamSpec.Basis.Readout.IQFTLadder
 /-!
 # One trip of the semi-classical inverse QFT: `gIdealIQFTRead`: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.IdealIQFTRead` that read no
-program: `iqrFloor`, `iqrDepth`, `iqrCom`, `geRevBody`, `IQRParamsAt`. CainXu2026, Gidney2025 and
-GidneyEkera2021 use them. `FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.IdealIQFTRead` keeps the
-rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.IdealIQFTRead` that
+read no program: `iqrFloor`, `iqrDepth`, `iqrCom`, `geRevBody`, `IQRParamsAt`. CainXu2026,
+Gidney2025 and GidneyEkera2021 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.IdealIQFTRead` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
@@ -60,7 +61,7 @@ theorem iqr_writeBits_eq_bandOverW (b n V : Nat) (g : BasisFn) :
       FormalRV.QParam.Ex1W.bandOverW_at g (fun i => b + i) V n i hi
         (fun a c _ _ hh => Nat.add_left_cancel hh)
     rw [h1, h2]
-  · push_neg at h
+  · push Not at h
     have h1 : writeBits (strideWires b 1 n) V g w = g w :=
       writeBits_stride_off b 1 V n g w (fun i hi => by have := h i hi; omega)
     have h2 : bandOverW g (fun i => b + i) n V w = g w :=
@@ -101,7 +102,7 @@ theorem iqr_writeBits_splice (b D wd x z : Nat) (g : BasisFn) (hx : x < 2 ^ D) :
         FormalRV.QParam.Ex1W.bandOverW_at g (fun i => b + i) _ (D + wd) (D + j) (by omega)
           (fun a c _ _ hh => Nat.add_left_cancel hh)
       rw [hA, hC, tb_hi x z D j hx]
-    · push_neg at h1 h2
+    · push Not at h1 h2
       have hA : writeBits (strideWires (b + D) 1 wd) z
             (writeBits (strideWires b 1 D) x g) w = writeBits (strideWires b 1 D) x g w :=
         writeBits_stride_off (b + D) 1 z wd _ w

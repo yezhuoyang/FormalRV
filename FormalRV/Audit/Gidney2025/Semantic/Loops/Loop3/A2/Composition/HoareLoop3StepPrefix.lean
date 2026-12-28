@@ -6,17 +6,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 /-!
 # Forward third-loop step, statements 1-5: copies, product, table and subtraction
 
-This module covers statements 1-5 of the forward third-loop step `gLoop3Step`: the two address copies,
-the power product, the inline ANF table and the modular subtraction, each copy, product and subtraction
-through its parsed callee row. The input is the parsed coherent family. `prefix_family` takes it through
-statements 1-4 to the label `loadL`, and `sub_marginal` through statement 5 to `subL`, the subtraction's
-records forgotten, as its row states. `Geo` collects the step's layout facts and `recSub`, `recMx`,
-`recRel`, `recBack` and `band` name its record bands.
+This module covers statements 1-5 of the forward third-loop step `gLoop3Step`: the two address
+copies, the power product, the inline ANF table and the modular subtraction, each copy, product and
+subtraction through its parsed callee row. The input is the parsed coherent family. `prefix_family`
+takes it through statements 1-4 to the label `loadL`, and `sub_marginal` through statement 5 to
+`subL`, the subtraction's records forgotten, as its row states. `Geo` collects the step's layout
+facts and `recSub`, `recMx`, `recRel`, `recBack` and `band` name its record bands.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3StepCells
 
@@ -214,11 +212,9 @@ theorem sub_marginal (F R : Nat) (c : Ctx) (v : String → Nat)
     (v "dim") (v "helpBase") (v "ell") (v "cb") (HoareLoop3A2Callees.sub_values c v) hl
     S a (fun x ↦ loadL v aenv (lab x))
     (fun x hx k hk' ↦ by
-      change loadL v aenv (lab x) (v "helpBase" + (3 * k + 2)) = false
       rw [hframe x _ (fun i _ ↦ by omega) (Or.inl (by omega))]
       exact hcarry x hx k hk')
     (fun x hx k hk' ↦ by
-      change loadL v aenv (lab x) (v "cb" + k) = false
       rw [hframe x _ (fun i _ ↦ by omega) (Or.inr (by omega))]
       exact hrec x hx k hk')
     (recSub v) (fun q hlo hhi ↦ (mem_recs_iff _ _ _).mpr ⟨hlo, hhi⟩) (subtractC v)

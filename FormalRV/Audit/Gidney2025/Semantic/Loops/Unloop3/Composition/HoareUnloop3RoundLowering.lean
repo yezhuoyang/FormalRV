@@ -13,8 +13,6 @@ is pinned to the parsed gadget by `rfl` (§1).  The vent's record base is the pa
 expression evaluated as the source evaluates it (ℕ, monus), transcribed node for node (§2). -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3RoundLowering
 
@@ -31,7 +29,8 @@ open HoareUnloop3HalfLowering (widthG paramsA paramsB)
 def lkG : GExpr :=
   .sub (.sub (.pow (.lit 2) (.mul (.lit 2) (.var "w3"))) (.mul (.lit 2) (.var "w3"))) (.lit 1)
 
-def owG : GExpr := .add (.add (.mul (.var "W3b") HoareLoop3StepUse.stepSizeExpr) (.var "ell")) (.lit 1)
+def owG : GExpr := .add (.add (.mul (.var "W3b") HoareLoop3StepUse.stepSizeExpr) (.var "ell"))
+    (.lit 1)
 def ventAG : GExpr := .add (.var "cb") (.add (.add lkG (.mul (.sub (.sub (.var "W3a") (.lit 3))
   (.var "u2")) owG)) (.mul (.var "W3b") HoareLoop3StepUse.stepSizeExpr))
 def ventBG : GExpr := .mul (.var "u2") (.mul (.mul (.lit 2) (.var "W3b")) widthG)
@@ -106,7 +105,7 @@ def withCb (v : String → Nat) (cb0 : Nat) : String → Nat
 theorem withCb_cb (v : String → Nat) (cb0 : Nat) : withCb v cb0 "cb" = cb0 := rfl
 theorem withCb_ne (v : String → Nat) (cb0 : Nat) (s : String) (h : s ≠ "cb") :
     withCb v cb0 s = v s := by
-  simp [withCb, h]
+  simp [withCb]
 
 def halfBValues (v : String → Nat) : String → Nat :=
   withCb v (v "cb" + v "W3b" * bandWidth v)
@@ -136,7 +135,8 @@ theorem halfA_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv
     (elabAt gGadgets aenv (G + 38) env (halfACall.substE (substitution v))).toBaseCom
       aenv (v "dim") env 0 = some (HoareUnloop3HalfLowering.command v false aenv tb) := by
   refine HoareUnloop3HalfLowering.call_lower G v false aenv env tb hT hell _ ?_ hG
-  simp [halfAArgs, HoareUnloop3HalfLowering.params, paramsA, substitution, HoareUnloop3HalfLowering.paramsB, FormalRV.Symbolic.NExpr.subst,
+  simp [halfAArgs, HoareUnloop3HalfLowering.params, paramsA, substitution,
+    HoareUnloop3HalfLowering.paramsB, FormalRV.Symbolic.NExpr.subst,
     nexpr_eval]
 
 theorem halfB_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) (tb : Nat → Nat)
@@ -146,7 +146,8 @@ theorem halfB_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv
       aenv (v "dim") env 0 =
       some (HoareUnloop3HalfLowering.command (halfBValues v) true aenv tb) := by
   refine HoareUnloop3HalfLowering.call_lower G (halfBValues v) true aenv env tb hT hell _ ?_ hG
-  simp [halfBArgs, HoareUnloop3HalfLowering.params, paramsB, substitution, HoareUnloop3HalfLowering.paramsB, FormalRV.Symbolic.NExpr.subst,
+  simp [halfBArgs, HoareUnloop3HalfLowering.params, paramsB, substitution,
+    HoareUnloop3HalfLowering.paramsB, FormalRV.Symbolic.NExpr.subst,
     nexpr_eval, halfBValues, withCb, widthG, HoareUnloop3HalfLowering.lkG,
     HoareUnloop3HalfLowering.relG, bandWidth]
 
@@ -157,8 +158,10 @@ theorem vent_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
   obtain ⟨h1, h2, h3⟩ := hg
   simp only [nexpr_eval] at h1 h2 h3
   apply HoareVent.call_lower G (ventValues v) aenv env
-  simp [ventArgs, ventBaseG, ventAG, ventBG, ventCG, ventDG, lkG, HoareLoop3StepUse.stepSizeExpr, owG, widthG,
-    HoareUnloop3HalfLowering.lkG, HoareUnloop3HalfLowering.relG, substitution, HoareUnloop3HalfLowering.paramsB,
+  simp [ventArgs, ventBaseG, ventAG, ventBG, ventCG, ventDG, lkG, HoareLoop3StepUse.stepSizeExpr,
+    owG, widthG,
+    HoareUnloop3HalfLowering.lkG, HoareUnloop3HalfLowering.relG, substitution,
+    HoareUnloop3HalfLowering.paramsB,
     FormalRV.Symbolic.NExpr.subst, nexpr_eval, ventValues, ventBase, bandWidth, h1, h2, h3]
 
 theorem swap_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) :
@@ -169,7 +172,8 @@ theorem swap_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
       (fun e ↦ GExpr.lit (e.eval env aenv)) =
       [.lit (swapValues v "bits"), .lit (swapValues v "aBase"), .lit (swapValues v "aStride"),
         .lit (swapValues v "yBase"), .lit (swapValues v "yStride")] := by
-    simp [HoareLoop3RoundCalls.swapArgs, substitution, HoareUnloop3HalfLowering.paramsB, FormalRV.Symbolic.NExpr.subst, nexpr_eval, swapValues]
+    simp [HoareLoop3RoundCalls.swapArgs, substitution, HoareUnloop3HalfLowering.paramsB,
+      FormalRV.Symbolic.NExpr.subst, nexpr_eval, swapValues]
   have he : elabAt gGadgets aenv (G + 6) env (swapCall.substE (substitution v)) =
       elabAt gGadgets aenv (G + 6) env
         (FormalRV.Audit.HoareSwapContracts.call (swapValues v)) := by

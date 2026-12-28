@@ -8,11 +8,12 @@ import FormalRV.QParamSpecPPM.Certificates.ExactChannelBounds
 /-!
 # Local compiler certificates for the parsed Primer `mz` body
 
-This module gives local certificates for the actual parsed `mz` body: an explicit source measurement,
-followed by the outcome-controlled, locally applied X frame. `source_body_pin` and `target_body_pin`
-pin the bodies `sourceBody` and `targetBody`, `raw_compilation` and `artifact_is_compilation` show that
-the compiler produces them, and `x_certificate` and `certificate` certify the frame and the whole
-body; `source_pin` and `source_spec` reuse the source quantum proof.
+This module gives local certificates for the actual parsed `mz` body: an explicit source
+measurement, followed by the outcome-controlled, locally applied X frame. `source_body_pin` and
+`target_body_pin` pin the bodies `sourceBody` and `targetBody`, `raw_compilation` and
+`artifact_is_compilation` show that the compiler produces them, and `x_certificate` and
+`certificate` certify the frame and the whole body; `source_pin` and `source_spec` reuse the source
+quantum proof.
 -/
 
 set_option autoImplicit false
@@ -46,7 +47,8 @@ theorem source_body_pin : sourceBody = .seq (.measure q r) (.cif r (.X q)) := rf
 theorem target_body_pin : targetBody =
     .app (.measP [⟨q, .z, .q⟩] ⟨r, .c⟩) (.cond ⟨r, .c⟩ (.frameP axis)) := rfl
 theorem raw_compilation : Circ.toQParamPPMAST sourceBody = some rawTarget := by decide
-theorem artifact_is_compilation : (compilePPM sourceBody).map railNorm = some targetBody := by decide
+theorem artifact_is_compilation : (compilePPM sourceBody).map railNorm = some targetBody := by
+  decide
 
 noncomputable def model (dim Q CB : Nat) : BaseCom dim :=
   Com.useq (MeasurementCapsule.command dim Q CB) (MeasurementCapsule.command dim CB Q)
@@ -63,8 +65,8 @@ theorem x_certificate (dim : Nat) (env : VarEnv) (hq : q.eval env [] < dim) :
   have hd : ∀ ρ, idealRotations dim env [] 0 [rotation] ρ =
       c_eval (Com.embedU (BaseUCom.X (q.eval env []))) ρ := by
     intro ρ
-    simpa only [q, rotation, axis, xRotsSym, Nat.zero_add] using!
-      GateDictionary.ideal_x dim env [] 0 q (by simpa using! hq) ρ
+    simpa only [q, rotation, axis, xRotsSym, Nat.zero_add] using
+      GateDictionary.ideal_x dim env [] 0 q (by simpa using hq) ρ
   have hs : RunDictionary.Certificate dim env [] 0 (.X q) [rotation] []
       (Com.embedU (BaseUCom.X (q.eval env []))) :=
     .leaf (.X q) [rotation] _ rfl (by simp [Circ.toBaseCom]) hd
@@ -93,7 +95,7 @@ theorem certificate (dim : Nat) (env : VarEnv) (hq : q.eval env [] < dim) :
       (.cif r (.X q)) (.cond ⟨r, .c⟩ (.frameP axis)) []
       (MeasurementCapsule.command dim (r.eval env []) (q.eval env []))
       (MeasurementCapsule.command dim (r.eval env []) (q.eval env [])) id 0 := by
-    simpa only [zero_mul, MeasurementCapsule.command] using! hb
+    simpa only [zero_mul, MeasurementCapsule.command] using hb
   have hc := Certificate.enter_empty hb0
   have hs := Certificate.seq hm hc (seq_id
     (MeasurementCapsule.command dim (0 + q.eval env []) (r.eval env []))
@@ -115,8 +117,8 @@ theorem record_origin (dim Q CB theta phaseNum phaseDen : Nat) :
 theorem source_pin (dim Q CB theta phaseNum phaseDen : Nat) :
     PendingCompiler.SourceAt [] 0 [] dim (runEnv Q CB theta phaseNum phaseDen) 0 sourceBody
       (model dim Q CB) := by
-  simp [PendingCompiler.SourceAt, source_body_pin, FormalRV.QParam.elabAt, Circ.instantiate, Circ.toBaseCom,
-    model, MeasurementCapsule.command, q, r, nexpr_eval, runEnv]
+  simp [PendingCompiler.SourceAt, source_body_pin, FormalRV.QParam.elabAt, Circ.instantiate,
+    Circ.toBaseCom, model, MeasurementCapsule.command, q, r, nexpr_eval, runEnv]
 
 theorem source_spec (de : DefEnv) (fuel dim Q CB theta phaseNum phaseDen : Nat)
     (hCB : CB + 1 ≤ dim) (hQR : Q + 1 ≤ CB) :

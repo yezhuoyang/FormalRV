@@ -11,9 +11,6 @@ open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation
 open OriginAllocationContext (compiled inside inside_allocated imported compiled_factors)
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 4000000
-
 def testOffsets : ProgramRelocation.Offsets :=
   ⟨.add (.lit 11) (.mul (.var "u") (.lit 3)),
    .add (.lit 23) (.mul (.var "u") (.lit 5)),

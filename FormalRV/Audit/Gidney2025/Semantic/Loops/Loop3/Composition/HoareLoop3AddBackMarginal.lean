@@ -4,11 +4,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBack.HoareModAdd
 /-!
 # Third-loop add-back marginal hypotheses
 
-This module keeps the source interfaces for the third loop's add-back marginal: its section `Rows` fixes the
-add-back placement `Layout`, the record-base and footprint hypotheses and the parsed add-back row `row` as
-variables, and it declares no theorem over them. It contains no caller proof that uses a callee body or
-callee-body locality, and none of the semantic claims that depended on such proofs; the composition is to be
-rebuilt through parsed pre/postconditions.
+This module keeps the source interfaces for the third loop's add-back marginal: its section `Rows`
+fixes the add-back placement `Layout`, the record-base and footprint hypotheses and the parsed
+add-back row `row` as variables, and it declares no theorem over them. It contains no caller proof
+that uses a callee body or callee-body locality, and none of the semantic claims that depended on
+such proofs; the composition is to be rebuilt through parsed pre/postconditions.
 -/
 
 set_option autoImplicit false

@@ -53,7 +53,8 @@ theorem satisfiesKetStab_of_forgetRest_eq (de : DefEnv) (fuel : Nat) (c : Ctx) (
          = forgetRest dim (restWires dim (Ket.wires de fuel c kt)) ρ) :
     satisfiesKetStab de fuel c dim kt ρ' := by
   -- `satisfiesKetStab` opens with a `let rs := …`; `unfold` leaves it as a `have`, which `rw`
-  --   cannot see through.  `show`/`have … := h` zeta-reduce it (as `satisfiesKetStab_eq_full` does).
+  --   cannot see through.  `show`/`have … := h` zeta-reduce it (as `satisfiesKetStab_eq_full`
+  --   does).
   have h' : forgetRest dim (restWires dim (Ket.wires de fuel c kt)) ρ
       = forgetRest dim (restWires dim (Ket.wires de fuel c kt))
           (Ket.toVec de fuel c dim kt * (Ket.toVec de fuel c dim kt)ᴴ) := h

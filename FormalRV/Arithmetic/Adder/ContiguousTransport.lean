@@ -4,15 +4,17 @@ import FormalRV.Arithmetic.Adder.TwoBaseBoundedAdder
 /-!
 # Transport of the Cuccaro adder to a contiguous-accumulator layout
 
-This module transports the verified interleaved Cuccaro adder to a contiguous layout (accumulator bit `i`
-at `q + i`, addend bit `i` at `q + n + i`, clean carry-in at `q + 2n`) by a qubit permutation, with no new
-ripple-carry proof. It defines the generic index relabel `relabelGate`, which generalizes
-`GateShift.shiftBy`, and proves `applyNat_relabelGate`: for an injective `σ` the relabeled gate acts on
-`σ p` as the original acts on the state pulled back along `σ`. The de-interleaving map `deinterleave` is
-shown injective (`deinterleave_injective`), and `contiguous_sumCorrect`, `contiguous_addendRestored`,
-`contiguous_ancRestored`, `contiguous_frame` and `contiguous_wellTyped` follow from the Cuccaro facts;
-`contiguous_augend_addend_NOT_globally_disjoint` shows that the unbounded disjointness field of `Adder`
-fails for this layout, and `contiguousPackedAdder` packages it as a `TwoBaseBoundedAdder` instead.
+This module transports the verified interleaved Cuccaro adder to a contiguous layout (accumulator
+bit `i` at `q + i`, addend bit `i` at `q + n + i`, clean carry-in at `q + 2n`) by a qubit
+permutation, with no new ripple-carry proof. It defines the generic index relabel `relabelGate`,
+which generalizes `GateShift.shiftBy`, and proves `applyNat_relabelGate`: for an injective `σ` the
+relabeled gate acts on `σ p` as the original acts on the state pulled back along `σ`. The
+de-interleaving map `deinterleave` is shown injective (`deinterleave_injective`), and
+`contiguous_sumCorrect`, `contiguous_addendRestored`, `contiguous_ancRestored`, `contiguous_frame`
+and `contiguous_wellTyped` follow from the Cuccaro facts;
+`contiguous_augend_addend_NOT_globally_disjoint` shows that the unbounded disjointness field of
+`Adder` fails for this layout, and `contiguousPackedAdder` packages it as a `TwoBaseBoundedAdder`
+instead.
 -/
 
 namespace FormalRV.Arithmetic

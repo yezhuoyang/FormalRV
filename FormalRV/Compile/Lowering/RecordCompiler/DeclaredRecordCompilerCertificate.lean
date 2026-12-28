@@ -4,11 +4,12 @@ import FormalRV.Compile.Target.SparseReplayFuel
 /-!
 # Record-compiler receipts for the declared data family
 
-This module defines linked compiler receipts for environments that match the QEC file's declared data family:
-`Receipt`, built by `ofReceipt`, with `Receipt.decoding`, `Receipt.histories_at`, `Receipt.correct_context`
-and `Receipt.certifies_context`. Retained-call decoding checks that family explicitly, since requiring
-decoding under arbitrary, possibly conflicting family assignments would make legitimate call receipts
-impossible. The unrestricted receipt interface stays available for its clients.
+This module defines linked compiler receipts for environments that match the QEC file's declared
+data family: `Receipt`, built by `ofReceipt`, with `Receipt.decoding`, `Receipt.histories_at`,
+`Receipt.correct_context` and `Receipt.certifies_context`. Retained-call decoding checks that family
+explicitly, since requiring decoding under arbitrary, possibly conflicting family assignments would
+make legitimate call receipts impossible. The unrestricted receipt interface stays available for its
+clients.
 -/
 
 namespace FormalRV.Compile.DeclaredRecordCompilerCertificate

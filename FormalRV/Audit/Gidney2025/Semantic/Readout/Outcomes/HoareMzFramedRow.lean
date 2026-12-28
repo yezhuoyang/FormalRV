@@ -7,19 +7,18 @@ import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 /-!
 # The spectator-framed `mzDescending` row
 
-This module proves the spectator-framed `mzDescending` row: the same circuit, with the rest of the machine
+This module proves the spectator-framed `mzDescending` row: the same circuit, with the rest of the
+machine
 carried coherently (`Σ z < 2^dim . α(z) * |z⟩_q[0, dim) ⊗ …`), the measured rail `|x⟩` reset to `|0⟩` and
-the records `|x⟩_q[cb, cb + W)` named. `block` proves the row from the gadget's own lowered body (`mzChain`,
-a fold of measure/record and reset cells). `row_cells`, `row_frame`, `row_lists`, `chain_frame` and
-`chain_lists` are the caller's readings: they use the parsed row only, the caller's retained cells being
-carried by the row's spectator family. The last section adds the row's Born column
-(`HoareReadoutContracts.mz_semantic`) and binds every source binder row to the parsed gadget call
-(`mz_parsed_contract`).
+the records `|x⟩_q[cb, cb + W)` named. `block` proves the row from the gadget's own lowered body
+(`mzChain`, a fold of measure/record and reset cells). `row_cells`, `row_frame`, `row_lists`,
+`chain_frame` and `chain_lists` are the caller's readings: they use the parsed row only, the
+caller's retained cells being carried by the row's spectator family. The last section adds the row's
+Born column (`HoareReadoutContracts.mz_semantic`) and binds every source binder row to the parsed
+gadget call (`mz_parsed_contract`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareMzFramedRow
 
@@ -190,7 +189,7 @@ theorem lout_rec (v : String → Nat) (hg : Geometry v) (x z k : Nat) (hk : k < 
     lout v x z (v "cb" + k) = x.testBit k := by
   unfold lout clear
   rw [foldl_setAtBit_notMem]
-  · simpa only [Nat.one_mul] using!
+  · simpa only [Nat.one_mul] using
       writeBits_stride_at (v "cb") 1 x Nat.one_pos (v "W") (spect v z) k hk
   · intro hm
     obtain ⟨i, hi, he⟩ := (rail_mem v _).mp hm
@@ -203,7 +202,7 @@ theorem lout_off (v : String → Nat) (x z q : Nat)
   rw [foldl_setAtBit_notMem]
   · apply writeBits_stride_off
     intro k hk
-    simpa only [Nat.one_mul] using! (hq k hk).2
+    simpa only [Nat.one_mul] using (hq k hk).2
   · intro hm
     obtain ⟨k, hk, he⟩ := (rail_mem v q).mp hm
     exact (hq k hk).1 he
@@ -346,8 +345,8 @@ theorem fold_lin (v : String → Nat) (hg : Geometry v) (x z : Nat) :
       lin_rail v hg x z k hk, lout_rec v hg x z k hk]
   · by_cases hd : ∃ k < v "W", q = v "base" + v "stride" * k
     · obtain ⟨k, hk, rfl⟩ := hd
-      rw [HoareOutcomes.mzFold_wire_zero _ _ _ (v "W") hg.stride_pos hg.separated (v "W") le_rfl _ k hk,
-        lout_rail v x z k hk]
+      rw [HoareOutcomes.mzFold_wire_zero _ _ _ (v "W") hg.stride_pos hg.separated (v "W")
+      le_rfl _ k hk, lout_rail v x z k hk]
     · have hq : ∀ k < v "W", q ≠ v "base" + v "stride" * k ∧ q ≠ v "cb" + k :=
         fun k hk ↦ ⟨fun he ↦ hd ⟨k, hk, he⟩, fun he ↦ hr ⟨k, hk, he⟩⟩
       rw [mzFold_off _ _ _ _ _ _ hq, lin_off v x z q hq, lout_off v x z q hq]
@@ -358,7 +357,8 @@ theorem chain_family (v : String → Nat) (hg : Geometry v) (x : Nat) (a : Nat �
       superOf (v "dim") (Finset.range (2 ^ v "dim")) a (lout v x) := by
   rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map _ _ _ _ _
     (mzFold (v "base") (v "stride") (v "cb") (v "W"))]
-  · exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun z _ ↦ fold_lin v hg x z)
+  · exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _
+      (fun z _ ↦ fold_lin v hg x z)
   · intro z _ z' _
     exact chain_pair (v "dim") (v "base") (v "stride") (v "cb") (v "W") hg.stride_pos
       hg.data_fit hg.record_fit hg.separated (v "W") le_rfl _ _
@@ -551,7 +551,7 @@ theorem extend_row {dim : Nat} {C : BaseCom dim} {L M I O : List (Nat × Bool)}
   · intro p hp
     by_cases hmm : p ∈ M
     · exact List.mem_append_left _ hmm
-    · exact List.mem_append_right _ (List.mem_filter.mpr ⟨hp, by simpa using! hmm⟩)
+    · exact List.mem_append_right _ (List.mem_filter.mpr ⟨hp, by simpa using hmm⟩)
 
 /-- the row's spectator condition: off the measured rail and off the records -/
 def railAvoid (v : String → Nat) (q : Nat) : Prop :=

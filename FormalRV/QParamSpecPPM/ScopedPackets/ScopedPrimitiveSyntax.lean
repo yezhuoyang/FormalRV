@@ -4,10 +4,11 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Resource-scoping syntax of a primitive rotation
 
-This module gives the exact syntax of resource scoping for a production primitive rotation. The input
-handle is local, and each preparation receives the scoper's `next` fresh address. Positive T injection
-consumes two preparation sites, while negative T consumes three (`frame_inline`, `quarter_inline`,
-`injection_inline`). The compiler's conservative raw reservation is left unchanged.
+This module gives the exact syntax of resource scoping for a production primitive rotation. The
+input handle is local, and each preparation receives the scoper's `next` fresh address. Positive T
+injection consumes two preparation sites, while negative T consumes three (`frame_inline`,
+`quarter_inline`, `injection_inline`). The compiler's conservative raw reservation is left
+unchanged.
 -/
 
 set_option autoImplicit false
@@ -21,7 +22,7 @@ def next (base : GExpr) : GExpr := addIndex base (.lit 1)
 
 theorem next_eval (base : GExpr) (env : VarEnv) (ae : ArrEnv) :
     (next base).eval env ae = base.eval env ae + 1 := by
-  simpa only [next, nexpr_eval] using! addIndex_eval base (.lit 1) env ae
+  simpa only [next, nexpr_eval] using addIndex_eval base (.lit 1) env ae
 
 theorem axis_data (am : AMap) (P : List PFactorS) (hq : ∀ f ∈ P, f.reg = .q) :
     axis am P = some P := by

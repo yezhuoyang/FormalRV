@@ -8,15 +8,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareSourceLayoutValue
 /-!
 # The outer modular-exponentiation quantum assertions as a finite family: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExpWriters` that read no
-program: `familyKet`, `familyContext`, `familyIndices`, `writerFamily`, `familyKet_density`, `familyValues`,
-`family_lookup`, `family`. CainXu2026 and GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExpWriters` that
+read no program: `familyKet`, `familyContext`, `familyIndices`, `writerFamily`, `familyKet_density`,
+`familyValues`, `family_lookup`, `family`. CainXu2026 and GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExpWriters` keeps the rest.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedModExpWriters
 
@@ -50,13 +48,13 @@ theorem amplitude_value (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String → Nat
         (e + 2 ^ (v "numMults" * v "wExp") * (x + 2 ^ v "bits" * y))) := by
   let cx := familyContext c z e x y
   have hd : cx.lookupVar "dim" = (v "dim" : ℂ) := by
-    simpa [cx, familyContext, context4, Ctx.withVar, Ctx.lookupVar] using! hv "dim"
+    simpa [cx, familyContext, context4, Ctx.withVar, Ctx.lookupVar] using hv "dim"
   have hm : cx.lookupVar "numMults" = (v "numMults" : ℂ) := by
-    simpa [cx, familyContext, context4, Ctx.withVar, Ctx.lookupVar] using! hv "numMults"
+    simpa [cx, familyContext, context4, Ctx.withVar, Ctx.lookupVar] using hv "numMults"
   have hw : cx.lookupVar "wExp" = (v "wExp" : ℂ) := by
-    simpa [cx, familyContext, context4, Ctx.withVar, Ctx.lookupVar] using! hv "wExp"
+    simpa [cx, familyContext, context4, Ctx.withVar, Ctx.lookupVar] using hv "wExp"
   have hn : cx.lookupVar "bits" = (v "bits" : ℂ) := by
-    simpa [cx, familyContext, context4, Ctx.withVar, Ctx.lookupVar] using! hv "bits"
+    simpa [cx, familyContext, context4, Ctx.withVar, Ctx.lookupVar] using hv "bits"
   have hz : cx.lookupVar "z" = (z : ℂ) := by simp [cx, context4, Ctx.withVar, Ctx.lookupVar]
   have he : cx.lookupVar "e" = (e : ℂ) := by simp [cx, context4, Ctx.withVar, Ctx.lookupVar]
   have hx : cx.lookupVar "x" = (x : ℂ) := by simp [cx, context4, Ctx.withVar, Ctx.lookupVar]
@@ -94,21 +92,22 @@ theorem familyKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String →
           ∑ x ∈ Finset.range (2 ^ v "bits"), ∑ y ∈ Finset.range (2 ^ v "bits"),
             c.lookupAmp "α" (z + 2 ^ v "dim" *
               (e + 2 ^ (v "numMults" * v "wExp") * (x + 2 ^ v "bits" * y))) •
-                f_to_vec dim (basisOf de fuel (familyContext c z e x y) writer (fun _ => false)) := by
+                f_to_vec dim (basisOf de fuel (familyContext c z e x y) writer
+                (fun _ => false)) := by
   apply fourSum_toVec de fuel dim c "z" "e" "x" "y" _ _ _ _ _ writer
     (2 ^ v "dim") (2 ^ (v "numMults" * v "wExp")) (2 ^ v "bits") (2 ^ v "bits") _ hw
   · exact valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv _))
   · intro z _
     exact valN_pow _ _ _ _ _ 2 (v "numMults" * v "wExp") (evalF_lit_any _ _ _ _)
       (evalF_mul_nat _ _ _ _ _ (v "numMults") (v "wExp")
-        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hv "numMults"))
-        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hv "wExp")))
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "numMults"))
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "wExp")))
   · intro z _ e _
     exact valN_pow _ _ _ _ _ 2 (v "bits") (evalF_lit_any _ _ _ _)
-      (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hv "bits"))
+      (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "bits"))
   · intro z _ e _ x _
     exact valN_pow _ _ _ _ _ 2 (v "bits") (evalF_lit_any _ _ _ _)
-      (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hv "bits"))
+      (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "bits"))
   · intro z _ e _ x _ y _
     exact amplitude_value de fuel c v z e x y hv
 
@@ -199,22 +198,22 @@ theorem family_lookup (c : Ctx) (v : String → Nat) (z e x y : Nat)
   by_cases hz : name = "z"
   · subst name; simp [context4, Ctx.withVar, Ctx.lookupVar, familyValues]
   simpa [context4, Ctx.withVar, Ctx.lookupVar, familyValues, Function.update_apply,
-    hy, hx, he, hz, Ne.symm hy, Ne.symm hx, Ne.symm he, Ne.symm hz] using! hv name
+    hy, hx, he, hz, Ne.symm hy, Ne.symm hx, Ne.symm he, Ne.symm hz] using hv name
 
 theorem Layout.family (v : String → Nat) (h : Layout v) (z e x y : Nat) :
     Layout (familyValues v z e x y) := by
   rcases h with ⟨hn, hg, hp, hcover, hfit, hpw, hwz, hze, hec, hcr, hdim⟩
   constructor
-  · simpa [familyValues] using! hn
-  · simpa [familyValues] using! hg
-  · simpa [familyValues] using! hp
-  · simpa [familyValues] using! hcover
-  · simpa [familyValues] using! hfit
-  · simpa [familyValues] using! hpw
-  · simpa [familyValues] using! hwz
-  · simpa [familyValues, zoneStop] using! hze
-  · simpa [familyValues, exponentStop] using! hec
-  · simpa [familyValues] using! hcr
-  · simpa [familyValues, recordStop] using! hdim
+  · simpa [familyValues] using hn
+  · simpa [familyValues] using hg
+  · simpa [familyValues] using hp
+  · simpa [familyValues] using hcover
+  · simpa [familyValues] using hfit
+  · simpa [familyValues] using hpw
+  · simpa [familyValues] using hwz
+  · simpa [familyValues, zoneStop] using hze
+  · simpa [familyValues, exponentStop] using hec
+  · simpa [familyValues] using hcr
+  · simpa [familyValues, recordStop] using hdim
 
 end FormalRV.Audit.GidneyEkera2021.HoareLoadedModExpWriters

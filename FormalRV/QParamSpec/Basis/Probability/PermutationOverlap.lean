@@ -6,13 +6,13 @@ import FormalRV.Verifier.ProofGate
 # Support bounds for equal-amplitude states under permutations
 
 This module gives finite support bounds for equal-amplitude states under permutations, using the
-existing column-vector state type. Symmetric-difference counts obey a triangle inequality, are preserved
-by permutations and accumulate over steps (`card_symmDiff_triangle`, `card_symmDiff_image_perm`,
-`card_symmDiff_add_twice_inter`, `card_symmDiff_le_step_sum`); for equal amplitudes they give the exact
-squared distance and overlap (`sum_normSq_sub_eq_card_symmDiff`, `inner_eq_card_inter`,
-`inner_re_eq_one_sub_discrepancy`, `sum_normSq_sub_le_step_sum`). A circuit application must still
-establish its permutation action and the per-step support discrepancy; neither is an assumed output
-distribution.
+existing column-vector state type. Symmetric-difference counts obey a triangle inequality, are
+preserved by permutations and accumulate over steps (`card_symmDiff_triangle`,
+`card_symmDiff_image_perm`, `card_symmDiff_add_twice_inter`, `card_symmDiff_le_step_sum`); for equal
+amplitudes they give the exact squared distance and overlap (`sum_normSq_sub_eq_card_symmDiff`,
+`inner_eq_card_inter`, `inner_re_eq_one_sub_discrepancy`, `sum_normSq_sub_le_step_sum`). A circuit
+application must still establish its permutation action and the per-step support discrepancy;
+neither is an assumed output distribution.
 -/
 
 set_option autoImplicit false
@@ -112,7 +112,7 @@ theorem inner_re_eq_one_sub_discrepancy {n L : Nat} (s t : Finset (Fin n))
       1 - ((s ∆ t).card : ℝ) / (2 * L) := by
   rw [inner_eq_card_inter s t φ ψ c hφ hψ]
   have hcount : ((s ∆ t).card : ℝ) + 2 * (s ∩ t).card = 2 * L := by
-    exact_mod_cast (by simpa [hs, ht, two_mul] using! card_symmDiff_add_twice_inter s t)
+    exact_mod_cast (by simpa [hs, ht, two_mul] using card_symmDiff_add_twice_inter s t)
   have hL0 : (L : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hL
   simp only [Complex.mul_re, Complex.natCast_re, Complex.ofReal_re, Complex.natCast_im,
     Complex.ofReal_im, mul_zero, sub_zero, hc]

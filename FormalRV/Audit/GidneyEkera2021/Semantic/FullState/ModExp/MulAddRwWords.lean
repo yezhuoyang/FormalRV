@@ -7,18 +7,18 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MulAddRwWords
 /-!
 # The words of one runway multiply-add pass
 
-This module defines the words of one pass of `gMultiplyAddRwLoaded`: the source register is folded, each
-window's `gLaRwAtLoaded` row adds its entry into the target piece by piece, and the source is unfolded
-(`mrFN`, `mrStN`, `mrWN`, `mrQN`, layout `MRLay`). It proves that the fold writes and reads only its
-register (`bandFrame_rwFold`), that window `k`'s row admits and advances the word before it (`mr_adm`,
-`mr_step`), and composes the pass with the windows' rows sequenced by `margLoop` (`mr_chain`).
+This module defines the words of one pass of `gMultiplyAddRwLoaded`: the source register is folded,
+each window's `gLaRwAtLoaded` row adds its entry into the target piece by piece, and the source is
+unfolded (`mrFN`, `mrStN`, `mrWN`, `mrQN`, layout `MRLay`). It proves that the fold writes and reads
+only its register (`bandFrame_rwFold`), that window `k`'s row admits and advances the word before it
+(`mr_adm`, `mr_step`), and composes the pass with the windows' rows sequenced by `margLoop`
+(`mr_chain`).
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MulAddRwWords`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gMultiplyAddRwLoaded` with runways: the words of one pass
 
@@ -261,7 +261,7 @@ theorem mr_adm (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb) 
   rcases hts with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     rcases hr q with h | h | h | h | h | h <;>
     simp (disch := omega) only [mrStN, testBit_setRegN_in, testBit_setRegN_out, mrF_out hgL',
-      mrPreN, mrClrN, Nat.zero_testBit, Nat.sub_self]
+      mrPreN, mrClrN, Nat.zero_testBit]
 
 theorem mr_tgt (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb) (k z : Nat) :
     getRegN (mrStN T P g L pb wb ob tg sr az (lwS wE wM) ctrl cb (nW * laM (wE + wM) W)
@@ -339,7 +339,7 @@ theorem mr_step (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb)
   rcases hts with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     rcases hr q with h | h | h | h | h | h <;>
     simp (disch := omega) only [lwClrN, mrStN, testBit_setRegN_in, testBit_setRegN_out,
-      mrF_out hgL', mrPreN, mrClrN, Nat.zero_testBit, Nat.sub_self]
+      mrF_out hgL', mrPreN, mrClrN, Nat.zero_testBit]
 
 theorem mr_st0 (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb) (z : Nat) :
     mrStN T P g L pb wb ob tg sr az (lwS wE wM) ctrl cb (nW * laM (wE + wM) W)
@@ -462,7 +462,6 @@ theorem mr_fO (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb) {
       (bandFrame_setRegN _ _ 0 _ _ (Or.inl (by omega)))).comp
       (bandFrame_setRegN _ _ 1 _ _ (Or.inl (by omega)))
   · intro x y hxy
-    beta_reduce
     rw [getRegN_congr (fun j hj ↦ hxy (tg + j) (Or.inl (by omega))),
       getRegN_congr (y := y) (fun j hj ↦ hxy (eb + ew * wE + j) (Or.inl (by omega))),
       vw_congr (y := y) hP hg (le_of_lt hgL) (fun q h1 h2 ↦ hxy q (Or.inl (by omega)))]
@@ -539,7 +538,8 @@ theorem mr_chain (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb
   beta_reduce at s2
   rw [hfin] at s2
   -- the unfold
-  have hρ := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving ((List.range nW).foldl (fun a k ↦ Com.useq a (Cm k)) Com.cskip) _
+  have hρ := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
+    ((List.range nW).foldl (fun a k ↦ Com.useq a (Cm k)) Com.cskip) _
     (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving Cf _ (wordKet_posSemidef dim
       (mrPreN P L pb wb ob az (lwS wE wM) ctrl cb (nW * laM (wE + wM) W)) α))
   rw [s1] at hρ

@@ -5,8 +5,8 @@ import FormalRV.Compile.Register.WireObservationChart
 # Selected-wire reset independent of spectator ordering
 
 This module proves that reset of the selected wires is independent of the ordering of the untouched
-spectator wires: `independent` for two logical-subsystem certificates and `chart_independent` for wire
-observation charts. This permits the delivery and source-observation proofs to use one common
+spectator wires: `independent` for two logical-subsystem certificates and `chart_independent` for
+wire observation charts. This permits the delivery and source-observation proofs to use one common
 completion.
 -/
 

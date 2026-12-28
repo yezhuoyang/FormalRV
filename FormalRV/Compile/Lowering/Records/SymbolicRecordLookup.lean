@@ -4,10 +4,11 @@ import FormalRV.Compile.Artifact.ArtifactSurface
 /-!
 # Proof-producing symbolic newest-writer lookup
 
-This module defines a proof-producing symbolic newest-writer lookup: `compare` decides how two symbolic
-indices relate (`Comparison`, `offset`), and `resolve` searches the `Entry` history. Syntactic inequality is
-never evidence of distinct runtime indices, and possible guarded writes block lookup unless they are disjoint.
-`sound` and `selector` quantify over every parameter and table valuation and every allowed guard outcome.
+This module defines a proof-producing symbolic newest-writer lookup: `compare` decides how two
+symbolic indices relate (`Comparison`, `offset`), and `resolve` searches the `Entry` history.
+Syntactic inequality is never evidence of distinct runtime indices, and possible guarded writes
+block lookup unless they are disjoint. `sound` and `selector` quantify over every parameter and
+table valuation and every allowed guard outcome.
 -/
 
 namespace FormalRV.Compile.SymbolicRecordLookup
@@ -93,24 +94,24 @@ theorem sound (env : Environment) (reg : CReg) (index : IdxExpr)
             by_cases certain : e.certain = true
             · have active : taken = true := known (e, taken) (by simp) certain
               have eq : some e.band = result := by
-                simpa [resolve, register, hc, certain] using! accepted
+                simpa [resolve, register, hc, certain] using accepted
               rw [← eq]
               simp [history, writes, active, RecordLedger.latest, RecordLedger.sameKey,
                 register, Environment.eval, law]
             · simp [resolve, register, hc, certain] at accepted
         | apart law =>
             have next : resolve reg index (rest.map Prod.fst) = .ok result := by
-              simpa [resolve, register, hc] using! accepted
+              simpa [resolve, register, hc] using accepted
             have different : env.eval e.index ≠ env.eval index := law _ _
             cases taken <;>
               simpa [history, writes, RecordLedger.latest, RecordLedger.sameKey,
-                register, different] using! tail next
+                register, different] using tail next
         | unknown => simp [resolve, register, hc] at accepted
       · have next : resolve reg index (rest.map Prod.fst) = .ok result := by
-          simpa [resolve, register] using! accepted
+          simpa [resolve, register] using accepted
         cases taken <;>
           simpa [history, writes, RecordLedger.latest, RecordLedger.sameKey,
-            register] using! tail next
+            register] using tail next
 
 theorem selector (env : Environment) (reg : CReg) (index : IdxExpr)
     (actual : List (Entry × Bool)) (initial : ExecutionSimulation.Records)

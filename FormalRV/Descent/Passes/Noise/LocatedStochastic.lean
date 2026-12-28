@@ -74,7 +74,7 @@ theorem Chan.effect_dual {I : Square dim → Square dim} (hI : Chan I) {P : Squa
   obtain ⟨P', hO, e⟩ := hI.dual P hP.obs
   refine ⟨P', ⟨?_, hO.1⟩, e⟩
   have hH : P'.IsHermitian := by
-    simpa [sub_sub_cancel] using! Matrix.isHermitian_one.sub hO.1.isHermitian
+    simpa [sub_sub_cancel] using Matrix.isHermitian_one.sub hO.1.isHermitian
   refine Matrix.posSemidef_iff_dotProduct_mulVec.mpr ⟨hH, fun x ↦ ?_⟩
   have h0 := trace_mul_psd hP.1 (hI.psd _ (Matrix.posSemidef_vecMulVec_self_star x))
   rw [e] at h0
@@ -95,8 +95,7 @@ theorem chan_convex {N Φ : Square dim → Square dim} {q : ℝ} (h0 : 0 ≤ q) 
   have cb : (0 : ℂ) ≤ (q : ℂ) := by exact_mod_cast h0
   refine ⟨fun σ hσ ↦ ?_, fun σ hσ ↦ ?_, fun M hM ↦ ?_⟩
   · exact ((hN.psd σ hσ).smul ca).add ((hΦ.psd σ hσ).smul cb)
-  · beta_reduce
-    rw [Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul, smul_eq_mul, smul_eq_mul,
+  · rw [Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul, smul_eq_mul, smul_eq_mul,
       Complex.add_re, Complex.re_ofReal_mul, Complex.re_ofReal_mul]
     have t1 := hN.trace_le σ hσ
     have t2 := hΦ.trace_le σ hσ
@@ -160,7 +159,8 @@ theorem faultWeight_cons (q : ℝ) (qs : List ℝ) :
     faultWeight (q :: qs) = (1 - q) * faultWeight qs := by
   simp [faultWeight]
 
-theorem faultWeight_append (a b : List ℝ) : faultWeight (a ++ b) = faultWeight a * faultWeight b := by
+theorem faultWeight_append (a b : List ℝ) :
+    faultWeight (a ++ b) = faultWeight a * faultWeight b := by
   simp [faultWeight, List.prod_append]
 
 /-- Rates in `[0, 1]` give a weight in `[0, 1]`. -/

@@ -29,7 +29,6 @@ record mixture (`sum_branch_mix`): a window is `state j ↦ (1/2)^stride · mix 
 No `sorry`, no `axiom`, no `native_decide`. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 
@@ -43,7 +42,8 @@ open FormalRV.QParamSpec.BasisTransport
 open FormalRV.QParamSpec.BasisMeasChain (Frames Frames_fixes)
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_zero bandOverW_succ bandOverW_at bandOverW_off)
 open FormalRV.QParamSpec.Basis (xConj)
-open FormalRV.QParamSpec.Basis (mix mix_smul mix_append mix_nil mix_add mix_cons mix_xConj cEval_mix XCov)
+open FormalRV.QParamSpec.Basis
+  (mix mix_smul mix_append mix_nil mix_add mix_cons mix_xConj cEval_mix XCov)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Audit.Gidney2025.LookupPP (ppAct relAct ppAct_bands relAct_clears_pp
   FixesOn_ppAct FixesOn_relAct relFold_miss Frames_ppAct tblAcc_congr)
@@ -85,7 +85,7 @@ theorem cif_phase_superOf {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → �
   rw [c_eval_finset_sum]
   refine Finset.sum_congr rfl (fun y hy ↦ ?_)
   rw [c_eval_smul, cif_pair_channel dim n hn T id (fun f g ↦ ω f * star (ω g))
-    (fun f g ↦ by simpa using! hT f g) (F x) (F y)]
+    (fun f g ↦ by simpa using hT f g) (F x) (F y)]
   simp only [cifKappa, cifSem, id_eq, hF x hx, hF y hy, ite_self, ite_true, smul_smul]
   congr 1
   cases c
@@ -156,7 +156,8 @@ theorem sum_branch_mix {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)
       refine superOf_congr dim S α _ _ (fun x hx ↦ ?_)
       rw [bandOverW_succ, Nat.testBit_two_pow_add_eq,
         Nat.testBit_lt_two_pow (Finset.mem_range.mp hm),
-        FormalRV.QParam.Ex1W.bandOverW_congr (F x) wire n (2 ^ n + m) m (fun k hk ↦ Nat.testBit_two_pow_add_gt hk m),
+        FormalRV.QParam.Ex1W.bandOverW_congr (F x) wire n (2 ^ n + m) m
+          (fun k hk ↦ Nat.testBit_two_pow_add_gt hk m),
         h0 x hx m]
     rw [hsplit, Finset.sum_range_add, Finset.sum_congr rfl hlow, Finset.sum_congr rfl hhigh,
       ← xConj_finset_sum, ih, List.range_succ, List.map_append, List.map_cons, List.map_nil,
@@ -166,7 +167,7 @@ theorem sum_branch_mix {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)
 noncomputable def mixL (dim : Nat) (ws : List Nat) : DensityMat dim →ₗ[ℂ] DensityMat dim where
   toFun := mix dim ws
   map_add' := mix_add dim ws
-  map_smul' := fun c ρ ↦ by simpa only [RingHom.id_apply] using! mix_smul dim ws c ρ
+  map_smul' := fun c ρ ↦ by simpa only [RingHom.id_apply] using mix_smul dim ws c ρ
 
 theorem sum_smul_mix (dim : Nat) (s : Finset Nat) (W : List Nat) (c : ℂ)
     (X : Nat → DensityMat dim) :
@@ -323,14 +324,16 @@ theorem lab_pp (G : Geo v) (s : Nat) (hs : s < 2 ^ v "w1") :
     lab v tanf sp x0 y j (v "ppBase" + s) = false := by
   have := G.exp_dlog; have := G.dlog_addr; have := G.addr_pp
   unfold lab
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_left ⟨by omega, by omega⟩]
 
 theorem lab_rec (G : Geo v) (q : Nat)
     (hq : v "cb" ≤ q ∧ q < v "cb" + v "W1" * recordStride v) :
     lab v tanf sp x0 y j q = false := by
   have := G.exp_dlog; have := G.dlog_addr; have := G.addr_pp; have := G.pp_cb; have := G.w1_pow
   unfold lab
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hq]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_right (by omega), ite_eq_left hq]
 
 /-- a wire outside every named band -/
 abbrev Outside (v : String → Nat) (q : Nat) : Prop :=

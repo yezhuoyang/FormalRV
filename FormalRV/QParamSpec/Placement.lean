@@ -6,11 +6,11 @@ import FormalRV.QParam.EmbedIsAMap
 # The placement map of a gadget call is part of its meaning
 
 This module shows that the mandatory placement `MapExpr` of a `Circ.call` changes the circuit and is
-realized in its wires (`placement_changes_the_circuit`, `placement_is_realised_in_the_wires`). It shows
-that a placed call elaborates to a ground circuit (`placed_call_is_ground`), that placement refuses a
-`prim` (`place_refuses_a_prim`), that a shift-placed call lowers at the shifted offset
-(`shift_placed_lowers_at_shifted_offset`), and that the placed gadget lies inside the fragment of that
-transport (`placed_gadget_is_inside_the_transport`).
+realized in its wires (`placement_changes_the_circuit`, `placement_is_realised_in_the_wires`). It
+shows that a placed call elaborates to a ground circuit (`placed_call_is_ground`), that placement
+refuses a `prim` (`place_refuses_a_prim`), that a shift-placed call lowers at the shifted offset
+(`shift_placed_lowers_at_shifted_offset`), and that the placed gadget lies inside the fragment of
+that transport (`placed_gadget_is_inside_the_transport`).
 
 ## Elaboration of a placed call
 
@@ -18,20 +18,20 @@ transport (`placed_gadget_is_inside_the_transport`).
 `MapExpr.shift 3`; every wire moves up by 3, so the map is realized into wire indices at elaboration
 and cannot be recovered afterwards. `FormalRV/QParam/Elab.lean` states the three arms of a call:
 `elab_call_idM` (the identity map gives the body as written), `elab_call_placed` (the placement is
-realized) and `elab_call_place_refuses_is_the_identity`: `Circ.place` refuses a `prim`, and a `table`
-map met by a symbolic wire, and the fallback then returns the un-inlined call at every fuel. `isGround`
-and `hasCall` catch that fallback, so the groundness obligation also guards placement.
+realized) and `elab_call_place_refuses_is_the_identity`: `Circ.place` refuses a `prim`, and a
+`table` map met by a symbolic wire, and the fallback then returns the un-inlined call at every fuel.
+`isGround` and `hasCall` catch that fallback, so the groundness obligation also guards placement.
 
 ## The transport
 
-§3 is `place_toBaseCom` at `MapExpr.shift`, on the canonical lowering `toBaseCom`. Its side conditions
-are `MapTranslatesBy` (translations only; `translates_gen` shows a `table` map is not one),
-`EmbedsCaptureFree`, `CtrlArmStable` and independence of the offset from the loop binders. A placement
-addresses qubits only: records are one flat namespace for the whole circuit, so `Circ.place` and the
-lowering leave record slots fixed. The transport therefore holds on measuring bodies, including the
-release cell `Circ.mzInto` (`mzInto_is_inside_the_transport`), which is not `RecordFree`
-(`mzInto_would_have_been_excluded`). Composed with `andChain_basis_action`, which holds at every
-offset, it says a placed `andChain` means `andChainRun` at the shifted offset.
+§3 is `place_toBaseCom` at `MapExpr.shift`, on the canonical lowering `toBaseCom`. Its side
+conditions are `MapTranslatesBy` (translations only; `translates_gen` shows a `table` map is not
+one), `EmbedsCaptureFree`, `CtrlArmStable` and independence of the offset from the loop binders. A
+placement addresses qubits only: records are one flat namespace for the whole circuit, so
+`Circ.place` and the lowering leave record slots fixed. The transport therefore holds on measuring
+bodies, including the release cell `Circ.mzInto` (`mzInto_is_inside_the_transport`), which is not
+`RecordFree` (`mzInto_would_have_been_excluded`). Composed with `andChain_basis_action`, which holds
+at every offset, it says a placed `andChain` means `andChainRun` at the shifted offset.
 
 Not covered: maps other than translations (a permuting `gen` map, a `table` map) have no `toBaseCom`
 theorem, and that `place` commutes with `elabAt` (so that a placed call, not a placed body, composes
@@ -40,7 +40,6 @@ with a gadget contract) is not proved here.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 namespace FormalRV.QParamSpec.Placement
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
@@ -53,11 +52,13 @@ def callAt3 : Circ := Circ.call "andChain" [.lit 5, .lit 8] (MapExpr.shift (.lit
 
 -- §1  the map is load-bearing: it changes the circuit.  `rfl` on a closed Bool, not `decide`.
 theorem placement_changes_the_circuit :
-    (elabAt exerciseGadgets [] 20 [] callId == elabAt exerciseGadgets [] 20 [] callAt3) = false := by rfl
+    (elabAt exerciseGadgets [] 20 [] callId == elabAt exerciseGadgets [] 20 [] callAt3) =
+    false := by rfl
 
 theorem placement_is_realised_in_the_wires :
     Circ.wires [] [] (elabAt exerciseGadgets [] 20 [] callId) = [0, 1, 8, 2, 8, 9, 3, 9, 10]
-      ∧ Circ.wires [] [] (elabAt exerciseGadgets [] 20 [] callAt3) = [3, 4, 11, 5, 11, 12, 6, 12, 13] := by
+      ∧ Circ.wires [] [] (elabAt exerciseGadgets [] 20 [] callAt3) =
+      [3, 4, 11, 5, 11, 12, 6, 12, 13] := by
   constructor <;> rfl
 
 theorem placed_call_is_ground :

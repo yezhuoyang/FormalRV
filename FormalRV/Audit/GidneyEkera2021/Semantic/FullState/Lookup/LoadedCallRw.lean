@@ -12,7 +12,6 @@ This module states the `requires` of `gLaRwAtLoaded` with a folded source regist
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gLaRwAtLoaded` with a folded source: requires, lowering, parsed call, row action -/
 
@@ -100,7 +99,8 @@ theorem lr_geom (F : Nat) (c : Ctx) {dim wE wM W bits g L sb tg ob az eb ew m k 
       (hc.get "eWin" ew) (hc.get "wExp" wE)) h4,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "eBase" eb) _)
       (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "eWin" ew) _)
-        (evalF_lit_any _ _ _ _)) (v _ _ _ (hc.get "wExp" wE) _))) (v _ _ _ (hc.get "ctrl" ctrl) _) h5,
+        (evalF_lit_any _ _ _ _)) (v _ _ _ (hc.get "wExp" wE) _))) (v _ _ _ (hc.get "ctrl" ctrl) _)
+        h5,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "tgtBase" tg) _) hrw)
       (v _ _ _ (hc.get "outBase" ob) _) h6,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "srcBase" sb) _) hrw)
@@ -185,7 +185,8 @@ theorem lr_req (F : Nat) (c : Ctx) {dim wE wM W bits g L sb tg ob az eb ew m k c
     holds_le _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "pieceLen" L) _) G.hgL,
     holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "W" W) _) G.hW,
     holds_le _ _ _ _ _ _ _ (v _ _ _ (hc.get "W" W) _)
-      (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _) (lwPc_value (F + 2) c hc G.hg)) G.hWP,
+      (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _) (lwPc_value (F + 2) c hc G.hg))
+      G.hWP,
     ?_,
     tbar_encode F c (hc.get "W" W) (readsAt_add (hc.get "wExp" wE) (hc.get "wMul" wM)
       (by decide) (by decide) (by decide) (by decide))

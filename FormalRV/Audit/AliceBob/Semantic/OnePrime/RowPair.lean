@@ -4,22 +4,20 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRow.OnePrimePa
 /-!
 # The `abOnePrime` row's columns over its amplitude table
 
-This module reads the `abOnePrime` row's two columns as functions of the amplitude table `α`, which is
-what the row on a pair of its members takes (`ab_op_pair` of `RowFinal`): the row's `requires` reads no
-amplitude table (`abrow_amp_free`, `hr_amp`), the `ensures` leaves exactly this prime's records `oR`
-unnamed at every table (`out_rest`), and the two columns are the family columns of the input labels
-`L0` and of the output labels `outLabel` over the member encoding `oEnc` (`in_col`, `out_col`). It
-follows the lemmas of Gidney2025's `OnePrimeRow/OnePrimePair` that precede its pair row, whose records
-`oR`, member encoding `oEnc` and lemma `holds_ampC` on amplitude-free requirements are used as they
-are.
+This module reads the `abOnePrime` row's two columns as functions of the amplitude table `α`, which
+is what the row on a pair of its members takes (`ab_op_pair` of `RowFinal`): the row's `requires`
+reads no amplitude table (`abrow_amp_free`, `hr_amp`), the `ensures` leaves exactly this prime's
+records `oR` unnamed at every table (`out_rest`), and the two columns are the family columns of the
+input labels `L0` and of the output labels `outLabel` over the member encoding `oEnc` (`in_col`,
+`out_col`). It follows the lemmas of Gidney2025's `OnePrimeRow/OnePrimePair` that precede its pair
+row, whose records `oR`, member encoding `oEnc` and lemma `holds_ampC` on amplitude-free
+requirements are used as they are.
 
-The lemmas read this unit's `requires` through `ABNum`, `op_p` and `op_trunc_pos`; neither of the two
-bounds that `ABNum` weakens (`W3a*w3 ≤ cl + 1`, `ell ≤ W4*w4`) enters.
+The lemmas read this unit's `requires` through `ABNum`, `op_p` and `op_trunc_pos`; neither of the
+two bounds that `ABNum` weakens (`W3a*w3 ≤ cl + 1`, `ell ≤ W4*w4`) enters.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 

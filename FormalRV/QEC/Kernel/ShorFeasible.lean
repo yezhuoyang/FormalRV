@@ -52,8 +52,8 @@ Every block `ShorIndexed.shorI` compiles to is a `tBlock`: a magic draw, a corri
 seam, `d` rounds, a split, a release and a decode.  So each seam carries exactly one of each
 syscall, and the whole-program latency is a fixed multiple of the seam count. -/
 
-/-- Cycles one seam costs on top of extraction, at `ge2021Syscalls`: magic 135, request 1, release 1,
-decode 10. -/
+/-- Cycles one seam costs on top of extraction, at `ge2021Syscalls`: magic 135, request 1, release
+1, decode 10. -/
 def perSeamSyscall : Nat := 147
 
 set_option maxRecDepth 40000 in
@@ -102,8 +102,8 @@ theorem omission_factor : perSeamTotal * 100 = 27 * 644 + 12 := by decide
 /-! ## §3. The positive theorem.
 
 A concrete machine, with every system parameter fixed, on which a genuinely compiled Vanilla Shor
-program provably passes the full feasibility test.  The instance is small enough that every column is
-computed by the kernel rather than assumed — which is the point: nothing here is a closed form we
+program provably passes the full feasibility test.  The instance is small enough that every column
+is computed by the kernel rather than assumed — which is the point: nothing here is a closed form we
 chose. -/
 
 /-- A real, small Vanilla Shor: `R = 2` exponent qubits, `A = 1`, `T = 1`.  Compiled through the
@@ -142,11 +142,11 @@ budget.  No conjunct is skipped and no hypothesis is left dangling.
 This is the shape a resource claim should take.  What it costs is stated in §4.
 
 One conjunct is currently trivial, and saying so is part of the point.  `tinyShor` is built with
-`Compile.compileK`, which emits no `QECStmt.alloc`, so its board is zero and the patch conjunct holds by
-`Nat.zero_le`.  A positive theorem is only as strong as its weakest conjunct: this one is not yet
-testing the board.  `Board.compileB` supplies the register prologue that would make it bite, and
-`board_conjunct_is_trivial_here` below states the limitation rather than leaving a reader to assume
-all six conjuncts are equally load-bearing. -/
+`Compile.compileK`, which emits no `QECStmt.alloc`, so its board is zero and the patch conjunct
+holds by `Nat.zero_le`.  A positive theorem is only as strong as its weakest conjunct: this one is
+not yet testing the board.  `Board.compileB` supplies the register prologue that would make it bite,
+and `board_conjunct_is_trivial_here` below states the limitation rather than leaving a reader to
+assume all six conjuncts are equally load-bearing. -/
 theorem shor_is_feasible :
     Feasible shorMachine shorHW ge2021Syscalls tinyEnv 27
       (SyndromeLoad.loadOf 16 (Codes.Surface.rotatedSurface 27)) 3000000 tinyShor := by
@@ -175,8 +175,8 @@ theorem board_conjunct_is_trivial_here :
 
 /-! ## §3b. The board conjunct, made to bite.
 
-`tinyShor` allocates nothing, so its patch conjunct held for any device.  Recompiling the same source
-through `Board.compileB` adds the register prologue, and the conjunct becomes a real bound.
+`tinyShor` allocates nothing, so its patch conjunct held for any device.  Recompiling the same
+source through `Board.compileB` adds the register prologue, and the conjunct becomes a real bound.
 
 The layout stays `flatLayout`: `Feasible` does not check corridor adequacy (that is
 `Routing.RouterOK`, a separate obligation), and `parametricBus`'s symbolic width leaves the tile
@@ -223,16 +223,16 @@ theorem shor_is_feasible_with_board :
 
 /-! ## §4. What the positive theorem required — the disclosure.
 
-The gap is not a negative claim.  It is the list of parameters `shor_is_feasible` had to fix, and the
-observation that GE2021's cost model has no field for most of them. -/
+The gap is not a negative claim.  It is the list of parameters `shor_is_feasible` had to fix, and
+the observation that GE2021's cost model has no field for most of them. -/
 
 /-- **The syndrome service the proof needed**, read off the code object: a 16-patch board of
 `d = 27` rotated patches generates 11 648 checks per round, and `Feasible` required the decoder to
 retire all of them.
 
 GE2021's `Parameters` has no such field: its entire classical model is `reaction_time = 10 µs`.  So
-this requirement cannot be checked — or violated — inside the paper's model.  That is the disclosure,
-stated as a fact about our proof rather than as a claim about the paper's machine. -/
+this requirement cannot be checked — or violated — inside the paper's model.  That is the
+disclosure, stated as a fact about our proof rather than as a claim about the paper's machine. -/
 theorem required_service :
     SyndromeLoad.loadOf 16 (Codes.Surface.rotatedSurface 27) = 11648
       ∧ shorHW.decoderService = 11648

@@ -5,19 +5,17 @@ import FormalRV.Shor.EkeraHastad.RecoverEvent
 /-!
 # `gidney2025` judged by single-shot recovery
 
-This module states and proves the row `trowRec`: the parsed `gidney2025` row with its `outcomes` column
-replaced by the Ekerå–Håstad recoverable test `recPred` on the same two record words (the shape
-`RecoverEvent.recoverableTest` of a source's `ehRecoverable` define). The record words are the ones the
-parsed event reads (`tBand1`, `tBand2`: the two measured frequencies as recorded, finding S14). On a
-basis index the test is `Recoverable` of the index's key (`rec_event_key`), so the outcome column is a
-bound on the program's mass of the recoverable event (`rec_top_outcomes_iff`), and under the paper's
-Assumption 2 for that event and a margin it holds (`rec_top_outcomes`). Everything else of the row is
-`trow`'s.
+This module states and proves the row `trowRec`: the parsed `gidney2025` row with its `outcomes`
+column replaced by the Ekerå–Håstad recoverable test `recPred` on the same two record words (the
+shape `RecoverEvent.recoverableTest` of a source's `ehRecoverable` define). The record words are the
+ones the parsed event reads (`tBand1`, `tBand2`: the two measured frequencies as recorded, finding
+S14). On a basis index the test is `Recoverable` of the index's key (`rec_event_key`), so the
+outcome column is a bound on the program's mass of the recoverable event (`rec_top_outcomes_iff`),
+and under the paper's Assumption 2 for that event and a margin it holds (`rec_top_outcomes`).
+Everything else of the row is `trow`'s.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -58,7 +56,7 @@ theorem rec_cBands (A r₀ : Nat) :
 /-- the context with the test's bound variable set reads every other name as before -/
 theorem withVar_a_lookup (c : Ctx) (i : Nat) (name : String) (hn : name ≠ "a") :
     (c.withVar "a" (i : ℂ)).lookupVar name = c.lookupVar name := by
-  simp [Ctx.withVar, Ctx.lookupVar, List.find?, Ne.symm hn, hn]
+  simp [Ctx.withVar, Ctx.lookupVar, Ne.symm hn]
 
 /-- The recoverable test on a context is `Recoverable` of the two record words as recorded. -/
 theorem rec_source_event_iff (F : Nat) (c : Ctx) (v : String → Nat)
@@ -81,7 +79,7 @@ theorem rec_source_event_iff (F : Nat) (c : Ctx) (v : String → Nat)
     · refine ⟨fun name ↦ if name = "a" then i else v name, fun name ↦ ?_, rfl, rfl, rfl, rfl,
         rfl⟩
       by_cases hn : name = "a"
-      · subst hn; simp [Ctx.withVar, Ctx.lookupVar, List.find?]
+      · subst hn; simp [Ctx.withVar, Ctx.lookupVar]
       · rw [withVar_a_lookup c i name hn, hv name]; simp [hn]
   have hM : ∀ c', Scope c c' →
       SExpr.evalF gDefs F c' (.sub (.var "mx") (.var "my")) = ((v "mx" - v "my" : Nat) : ℂ) := by
@@ -233,7 +231,7 @@ theorem rec_top_outcome_iff_of (F3 : Nat) (hrb : c.recBase = u "top")
     unfold W6 at hw
     have hcb := cb_eq u N; have hmx := N.mx1
     rcases List.mem_append.mp hw with h | h
-    · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp (by simpa using! h)
+    · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp (by simpa using h)
       simp only [Q1, HoareQftMeasureValues.inst, v1, q1B] at hj ⊢; simp at hj ⊢; omega
     · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp h
       simp only [Q2, HoareQftMeasureValues.inst, v2, q2B, q1B] at hj ⊢; simp at hj ⊢; omega

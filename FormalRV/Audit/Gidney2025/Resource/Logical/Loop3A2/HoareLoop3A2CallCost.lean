@@ -4,16 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Step
 /-!
 # Third-loop A2 repair: the step's price at its call site
 
-This module prices the repaired third-loop step at its actual call site, after literal argument substitution
-(`substitution`, `subst_idM`). It prices each statement of the substituted body (`copy_cost`,
-`product_cost`, `table_cost`, `subtract_cost`, `readout_cost`, `release_cost`, `back_cost`, and the vent
-`vent_cost` at `literalVent`), then the instantiated body (`instantiated_cost`) and the call (`call_cost`).
-The caller environment is arbitrary, including variables shadowed by step parameters.
+This module prices the repaired third-loop step at its actual call site, after literal argument
+substitution (`substitution`, `subst_idM`). It prices each statement of the substituted body
+(`copy_cost`, `product_cost`, `table_cost`, `subtract_cost`, `readout_cost`, `release_cost`,
+`back_cost`, and the vent `vent_cost` at `literalVent`), then the instantiated body
+(`instantiated_cost`) and the call (`call_cost`). The caller environment is arbitrary, including
+variables shadowed by step parameters.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2CallCost
 
@@ -75,7 +74,7 @@ theorem subtract_cost (G : Nat) (v : String → Nat) (e : Nat) (he : v "ell" = e
     elab_embed, Circ.costN?]
   rw [HoareLoop3A2Calls.subtract]
   exact gidneyModAddSub_elab_cost env lenv (G + 14) _ _ .idM rfl e
-    (by simpa [substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval] using! he)
+    (by simpa [substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval] using he)
 
 theorem readout_cost (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env lenv : VarEnv) :
     (elabAt candidate aenv (G + 32) env (readoutS.substE (substitution v))).costN?
@@ -101,7 +100,7 @@ theorem back_cost (G : Nat) (v : String → Nat) (e : Nat) (he : v "ell" = e + 1
     elab_embed, Circ.costN?]
   rw [HoareLoop3A2Calls.addback]
   exact gidneyModAddBackRec_elab_cost env lenv (G + 8) _ _ _ _ .idM rfl e _
-    (by simpa [substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval] using! he)
+    (by simpa [substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval] using he)
     (by simp [substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval])
 
 def literalVent (v : String → Nat) : Circ :=

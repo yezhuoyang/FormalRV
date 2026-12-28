@@ -5,9 +5,10 @@ import FormalRV.Compile.Lowering.Walk.Local.LocalLowering
 # Decoding correspondence for call-local atomic primitives
 
 This module proves the exact decoding correspondence for call-local preparation, frame and rotation
-primitives: under the root target context (`CheckedExecution.targetContext`), `preparation`, `frame`,
-`rotation` and `conditional` decode the relocated primitive as the original one, and `target`, `selector` and `selectors` move the operands and
-record selectors. Delivery species and bands remain explicit in both syntaxes.
+primitives: under the root target context (`CheckedExecution.targetContext`), `preparation`,
+`frame`, `rotation` and `conditional` decode the relocated primitive as the original one, and
+`target`, `selector` and `selectors` move the operands and record selectors. Delivery species and
+bands remain explicit in both syntaxes.
 -/
 
 namespace FormalRV.Compile.CallAtomicCorrespondence
@@ -71,8 +72,8 @@ theorem rotation (env : Environment) (offset : ProgramRelocation.Offsets) (above
   simp only [GuardedTargetExecution.atomic, TargetExecution.expand, readPrefix,
     ProgramRelocation.statement]
   simp only [target env offset above spec.raxis held]
-  simp [targetContext, context, CallLocalOperands.frame, offsetBand, ProgramRelocation.band, Band.at,
-    Environment.eval, nexpr_eval]
+  simp [targetContext, context, CallLocalOperands.frame, offsetBand, ProgramRelocation.band,
+    Band.at, Environment.eval, nexpr_eval]
 
 theorem conditional (env : Environment) (offset : ProgramRelocation.Offsets) (above : Nat)
     (fs : LTarget) (site : CSel) (held : CallLocalOperands.Local above fs)

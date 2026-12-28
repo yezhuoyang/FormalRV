@@ -9,11 +9,12 @@ import FormalRV.Core.QuantumGate
 /-!
 # Matrix foundations: Kronecker reindexing, gate matrices and Pauli algebra
 
-This module sets up the matrix layer of the unitary semantics: the identity `Iₙ`, the `Square` matrix type, the
-reindexing equivalences `fin22` and `two_pow_split` for `Fin (2^dim)`, and Kronecker products of identities
-(`Iₙ_kron_Iₙ`, `Iₙ_kron_Iₙ_reindex`). It defines the single-qubit matrices `rotation`, `σx`, `σy`, `σz`, `σi`,
-`proj0` and `proj1`, and proves the Pauli algebra: squares, cyclic and anti-cyclic products (`σy_mul_σx`, ...),
-anti-commutation (`σx_mul_σy_eq_neg`, ...), the triplet `σx_mul_σy_mul_σz` and `pauli_squares_sum`.
+This module sets up the matrix layer of the unitary semantics: the identity `Iₙ`, the `Square`
+matrix type, the reindexing equivalences `fin22` and `two_pow_split` for `Fin (2^dim)`, and
+Kronecker products of identities (`Iₙ_kron_Iₙ`, `Iₙ_kron_Iₙ_reindex`). It defines the single-qubit
+matrices `rotation`, `σx`, `σy`, `σz`, `σi`, `proj0` and `proj1`, and proves the Pauli algebra:
+squares, cyclic and anti-cyclic products (`σy_mul_σx`, ...), anti-commutation (`σx_mul_σy_eq_neg`,
+...), the triplet `σx_mul_σy_mul_σz` and `pauli_squares_sum`.
 -/
 
 namespace FormalRV.Framework
@@ -141,8 +142,10 @@ theorem Iₙ_kron_Iₙ_reindex (a b : Nat) :
     With this single matrix all base single-qubit gates are recovered:
     H = R(π/2, 0, π), X = R(π, 0, π), Z = R(0, 0, π), T = R(0, 0, π/4), … -/
 noncomputable def rotation (θ ϕ lam : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
-  !![                         (Real.cos (θ/2) : ℂ),  -(Complex.exp (lam * I)) * (Real.sin (θ/2) : ℂ);
-     (Complex.exp (ϕ * I)) * (Real.sin (θ/2) : ℂ),  (Complex.exp ((ϕ + lam) * I)) * (Real.cos (θ/2) : ℂ)]
+  !![                         (Real.cos (θ/2) : ℂ),  -(Complex.exp (lam * I)) *
+    (Real.sin (θ/2) : ℂ);
+     (Complex.exp (ϕ * I)) * (Real.sin (θ/2) : ℂ),  (Complex.exp ((ϕ + lam) * I)) *
+     (Real.cos (θ/2) : ℂ)]
 
 /-- The Pauli X matrix. Used as the kernel of CNOT's pad_ctrl. -/
 def σx : Matrix (Fin 2) (Fin 2) ℂ :=

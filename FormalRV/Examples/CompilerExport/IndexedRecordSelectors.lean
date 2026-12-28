@@ -15,8 +15,6 @@ open ScopedEffectIterations (offset)
 open RecursiveRecordSelector (Read resolve)
 
 set_option Elab.async false
-set_option maxRecDepth 30000
-set_option maxHeartbeats 8000000
 
 def source : QParamPPMAST := match AffineLoopRecordsFixture.source.progBody with
   | some (.app first _) => first

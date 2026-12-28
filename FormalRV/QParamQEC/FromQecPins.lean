@@ -5,10 +5,10 @@ import FormalRV.QParamQEC.FromQec
 
 This module checks `cnotQec`, the parse of `FormalRV/Examples/QECLanguage/cnot_surface_d3.qec` by
 `qec_def`. The parse has exactly the shape the file spells (`cnotQec_shape`, `cnotQec_length`,
-`cnotQec_is_not_empty`), and malformed sources are refused, each beside an accepted sibling so that the
-refusal is attributable. Further checks cover merge and split with their ancillas, the `program[...]`
-header against the body, syndrome storage, the `syscall magic` production and the parallel seam in the
-ground reader.
+`cnotQec_is_not_empty`), and malformed sources are refused, each beside an accepted sibling so that
+the refusal is attributable. Further checks cover merge and split with their ancillas, the
+`program[...]` header against the body, syndrome storage, the `syscall magic` production and the
+parallel seam in the ground reader.
 -/
 
 namespace FormalRV.QParamQEC
@@ -26,10 +26,11 @@ qec_def cnotQec from "FormalRV/Examples/QECLanguage/cnot_surface_d3.qec"
 Horsman's CNOT is three seams, and each seam is **four statements**:
 `merge` / `extract rounds=3 -> c[lo,hi)` / `split` / `decode rounds=3 c[lo,hi)` — twelve in total,
 with the three seams writing disjoint syndrome ranges `c[0,24)`, `c[24,48)`, `c[48,72)`.
-Each range is 3 rounds x 8 checks = 24 bits, and §4 pins that any other width is refused.  An earlier draft of this file had three statements
-and no extraction at all, which is what the owner caught: a merge that does not say how many rounds
-it extracts cannot be priced, and a decoder that is an implicit background service cannot be charged
-for its bandwidth or latency (`QECStmt.decode`'s own docstring).
+Each range is 3 rounds x 8 checks = 24 bits, and §4 pins that any other width is refused.  An
+earlier draft of this file had three statements and no extraction at all, which is what the owner
+caught: a merge that does not say how many rounds it extracts cannot be priced, and a decoder that
+is an implicit background service cannot be charged for its bandwidth or latency (`QECStmt.decode`'s
+own docstring).
 
 The two Pauli-frame corrections are absent deliberately — see `Statements.lean` §2. -/
 
@@ -223,12 +224,14 @@ program[q: 1, c: 24, anc: 0] (Surface[1] P):
   extract P[0][0] rounds=3 -> c[0,24)
   decode rounds=3 c[0,24)
 " with
-  | .ok (_, sts, _, _) => (sts.filter (fun s => match s with | .magic _ _ _ => true | _ => false)).length
+  | .ok (_, sts, _, _) => (sts.filter
+    (fun s => match s with | .magic _ _ _ => true | _ => false)).length
   | .error _ => 0) == 2
 
 /-! The negative controls.  A production never seen to refuse is not known to parse anything. -/
 
-/-! **An unknown species is refused** — the bank stocks `|T>` and `|CCZ>`, not whatever was typed. -/
+/-! **An unknown species is refused** — the bank stocks `|T>` and `|CCZ>`, not whatever was
+typed. -/
 #guard (Parser.parseProgram "codes:
   Surface [[9,1,3]]
 program[q: 1, c: 24, anc: 0] (Surface[1] P):

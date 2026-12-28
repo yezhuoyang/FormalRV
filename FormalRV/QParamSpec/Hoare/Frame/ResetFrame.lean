@@ -14,7 +14,8 @@ import Mathlib.Analysis.Matrix.Order
 single-wire pad on `w` and `C`'s own Kraus operators are built from pads/projectors on other wires.
 
 The consequences transported here:
-* a Born read of a band disjoint from `rs` is blind to `forgetRest rs` (`bandReadsProb_forgetRest_eq`);
+* a Born read of a band disjoint from `rs` is blind to `forgetRest rs`
+  (`bandReadsProb_forgetRest_eq`);
 * cell support on wires disjoint from `rs` transports back through `forgetRest rs` for a
   positive-semidefinite state (`satCells_of_forgetRest`).
 

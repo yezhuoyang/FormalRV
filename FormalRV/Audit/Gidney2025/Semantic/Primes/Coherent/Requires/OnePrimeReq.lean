@@ -4,14 +4,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeRecordWidth
 /-!
 # The framed `gOnePrime` row as parsed
 
-This module parses the framed `gOnePrime` row as `oprow` and starts reading its `requires` as numbers: the
-unit's layout (`OPGeo`) and the scalar facts its calls use. `pW_int` shows that the unit's record width is
-the source's width.
+This module parses the framed `gOnePrime` row as `oprow` and starts reading its `requires` as
+numbers: the unit's layout (`OPGeo`) and the scalar facts its calls use. `pW_int` shows that the
+unit's record width is the source's width.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 

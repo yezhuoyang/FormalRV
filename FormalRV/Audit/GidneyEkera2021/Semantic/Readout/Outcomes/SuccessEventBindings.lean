@@ -6,10 +6,10 @@ import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
 # GidneyEkera2021's parsed success event
 
 The parsed `bmodAbs` definition of `GE2021.prog` is the balanced-residue expression of
-`FormalRV.Shor.EkeraHastad.SourceEvent` (`ge_bmodAbs_definition`), and GE2021's top `outcomes` row, and that of
-the requested draft, is Ekerå's recoverable-outcome test (`ge_outcomes_is_the_recoverable_test`,
-`ge_draft_outcomes_is_the_recoverable_test`). `HoareReadoutEvent` and `ReadBaseEvent` discharge their lookups
-with them.
+`FormalRV.Shor.EkeraHastad.SourceEvent` (`ge_bmodAbs_definition`), and GE2021's top `outcomes` row,
+and that of the requested draft, is Ekerå's recoverable-outcome test
+(`ge_outcomes_is_the_recoverable_test`, `ge_draft_outcomes_is_the_recoverable_test`).
+`HoareReadoutEvent` and `ReadBaseEvent` discharge their lookups with them.
 -/
 
 set_option autoImplicit false

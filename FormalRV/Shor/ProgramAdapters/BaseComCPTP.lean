@@ -97,8 +97,8 @@ theorem c_eval_trace_preserving {dim : Nat} :
 /-! ## §4. Positivity, for every well-formed program
 
 Note positivity does not need `n < dim` or well-typedness: `A ρ Aᴴ` is PSD for any `A`.  The two
-halves are independent, and only trace preservation spends the device bound.  The predicate is shared
-because a caller wants both. -/
+halves are independent, and only trace preservation spends the device bound.  The predicate is
+shared because a caller wants both. -/
 
 /-- **Every `BaseCom` preserves positive-semidefiniteness** — no side condition at all. -/
 theorem c_eval_psd_preserving {dim : Nat} :
@@ -109,13 +109,13 @@ theorem c_eval_psd_preserving {dim : Nat} :
   | embedU u =>
       intro ρ hρ
       show ((uc_eval u) * ρ * (uc_eval u).conjTranspose).PosSemidef
-      simpa [Matrix.conjTranspose_conjTranspose] using!
+      simpa [Matrix.conjTranspose_conjTranspose] using
         hρ.conjTranspose_mul_mul_same (uc_eval u).conjTranspose
   | useq c₁ c₂ ih₁ ih₂ => intro ρ hρ; exact ih₂ _ (ih₁ ρ hρ)
   | meas n c₁ c₂ ih₁ ih₂ =>
       intro ρ hρ
       refine Matrix.PosSemidef.add (ih₁ _ ?_) (ih₂ _ ?_) <;>
-        · simpa [Matrix.conjTranspose_conjTranspose] using!
+        · simpa [Matrix.conjTranspose_conjTranspose] using
             hρ.conjTranspose_mul_mul_same (BaseUCom.proj n dim _).conjTranspose
 
 #verify_clean FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
@@ -158,8 +158,8 @@ theorem comOK_foldr {dim : Nat} (cells : Nat → BaseCom dim) :
 
 /-- **The device bound is load-bearing for trace.**  At `dim = 1` measuring wire `1` — one
     past the device — the projectors do not sum to the identity: `proj 1 1 true + proj 1 1 false`
-    is not `1`.  So `c_eval_trace_preserving`'s `n < dim` premise is not decoration, and a caller who
-    drops it is not proving a channel property. -/
+    is not `1`.  So `c_eval_trace_preserving`'s `n < dim` premise is not decoration, and a caller
+    who drops it is not proving a channel property. -/
 theorem meas_off_device_breaks_completeness :
     BaseUCom.proj 1 1 true + BaseUCom.proj 1 1 false ≠ (1 : Square 1) := by
   intro h

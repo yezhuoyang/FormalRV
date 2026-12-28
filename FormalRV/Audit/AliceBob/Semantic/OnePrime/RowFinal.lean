@@ -8,33 +8,32 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRow.OnePrimeSt
 
 This module proves the `abOnePrime` row from the run of the unit's body on its master family. The
 `assumes` family is the master family on input (`in_density`, `in_names_all` of `RowCols`), the body
-carries it call by call (`ab_one_prime_run` of `ChainRun`), and once this prime's records are forgotten
-(`unitRecs_mem` of `RowRecs`) the state is the `ensures` family (`out_density`):
+carries it call by call (`ab_one_prime_run` of `ChainRun`), and once this prime's records are
+forgotten (`unitRecs_mem` of `RowRecs`) the state is the `ensures` family (`out_density`):
 
 - `ab_op_blockAt`: the row at one context, at the body `abBody`;
 - `ab_op_block`: the row under its amplitude binder, and `ab_op_row`: the resulting source row;
 - `ab_op_row_R`: the source row at `abBodyR`, the order in which the parsed body lowers;
-- `ab_op_pair`: the row on a pair of its members: polarized over its amplitude table, `abBodyR` moves
-  the pair of input labels to the pair of output labels once this prime's records `oR` are forgotten;
-- `ab_op_stage`: one prime as a stage of the branch invariant: the member labels are spectator-local on
-  the prime's region `RegP`, so the pair rows move every admitted label of the caller.
+- `ab_op_pair`: the row on a pair of its members: polarized over its amplitude table, `abBodyR`
+  moves the pair of input labels to the pair of output labels once this prime's records `oR` are
+  forgotten;
+- `ab_op_stage`: one prime as a stage of the branch invariant: the member labels are spectator-local
+  on the prime's region `RegP`, so the pair rows move every admitted label of the caller.
 
 It follows Gidney2025's `OnePrimeRow/OnePrimeRowFinal` (`op_blockAt`, `op_block`, `op_row`),
 `OnePrimeRow/OnePrimeLower2` (`op_row_R`), `OnePrimeRow/OnePrimePair` (`op_pair`) and
-`OnePrimeRow/OnePrimeStageP` (`op_stage`), with their premises in the same order: the context's bindings
-of the unit's names and of the tables `Tanf` and `Tbar`, the tables `TB` at the context and, where the
-statement is not the row under its own `requires`, the unit's `requires`. The region `RegP`, its words
-`wordsP`, its members `SxP` and the label lemmas `oneLab_spect`, `oneLab_reg` are Gidney2025's: the
-labels are those of `gOnePrime`.
+`OnePrimeRow/OnePrimeStageP` (`op_stage`), with their premises in the same order: the context's
+bindings of the unit's names and of the tables `Tanf` and `Tbar`, the tables `TB` at the context
+and, where the statement is not the row under its own `requires`, the unit's `requires`. The region
+`RegP`, its words `wordsP`, its members `SxP` and the label lemmas `oneLab_spect`, `oneLab_reg` are
+Gidney2025's: the labels are those of `gOnePrime`.
 
 Outside the body's run, the proofs read this unit's `requires` through `ABNum`, `op_p` and
-`op_trunc_pos`, and neither of the two bounds that `ABNum` weakens (`W3a*w3 ≤ cl + 1`, `ell ≤ W4*w4`)
-enters.
+`op_trunc_pos`, and neither of the two bounds that `ABNum` weakens (`W3a*w3 ≤ cl + 1`,
+`ell ≤ W4*w4`) enters.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
@@ -120,8 +119,8 @@ theorem ab_op_block (hv : ∀ s, c.lookupVar s = (v s : ℂ))
   unfold Block
   rw [abrow_binders, oprow_binders]
   intro α hr
-  exact ab_op_blockAt F _ TB v aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using! hv s)
-    (fun n ↦ by simpa [Ctx.lookupArr] using! ht n) (fun n ↦ by simpa [Ctx.lookupArr] using! hb n)
+  exact ab_op_blockAt F _ TB v aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hv s)
+    (fun n ↦ by simpa [Ctx.lookupArr] using ht n) (fun n ↦ by simpa [Ctx.lookupArr] using hb n)
     hT hr
 
 /-- the `abOnePrime` source row at the unit's body -/
@@ -197,9 +196,9 @@ theorem ab_op_stage (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (fun x hx q hq he ↦ hWreg q hq (he ▸ hRreg x hx)) (RegP v) hBreg hWreg (SxP v) (wordsP v)
     (wordsP_reg v G)
     (fun z x ↦ L0 TB v (dAf TB v) (z, x)) (fun z x ↦ outLabel TB v (z, x))
-    (fun z x q hq ↦ by beta_reduce; rw [L0_eq TB v N hp]; exact oneLab_spect v _ _ _ _ q hq)
+    (fun z x q hq ↦ by rw [L0_eq TB v N hp]; exact oneLab_spect v _ _ _ _ q hq)
     (fun z z' x q hq ↦ by
-      beta_reduce; rw [L0_eq TB v N hp, L0_eq TB v N hp]; exact oneLab_reg v _ _ _ _ _ q hq)
+      rw [L0_eq TB v N hp, L0_eq TB v N hp]; exact oneLab_reg v _ _ _ _ _ q hq)
     (fun z x q hq ↦ oneLab_spect v _ _ _ _ q hq)
     (fun z z' x q hq ↦ oneLab_reg v _ _ _ _ _ q hq)
     (fun _ ↦ 1) (abBodyR TB v aenv tb)

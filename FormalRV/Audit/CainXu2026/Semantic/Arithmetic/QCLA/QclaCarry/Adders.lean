@@ -7,11 +7,11 @@ import FormalRV.Arithmetic.Corpus.CorpusArithCuccaroRail
 `qclaCompute = InitG ; InitP ; Carry` lowered (`qclaInitG_lower_gate`, `qclaInitP_lower_gate`) and
 what it computes (`cmpP`, `cmpG`, `cPG_cmp_eq_carryAtB`); the value chains for `carryAt` and
 `carryWord` (`cx_carryAt_value`, `cx_carryWord_value`); the parsed blocks `cxComputeReq`,
-`cxComputeInvReq`, `cxOutOfPlaceReq` and `cxInPlaceReq`, and why their `requires` column separates the
-operand bands from the whole `qz` band. `qclaComputeInv`, the three stages reversed
+`cxComputeInvReq`, `cxOutOfPlaceReq` and `cxInPlaceReq`, and why their `requires` column separates
+the operand bands from the whole `qz` band. `qclaComputeInv`, the three stages reversed
 (`qclaComputeInv_lower`); `qclaInPlace`, eight stages lowered (`qclaInPlace_lower`), with the width
-idiom `lgIn` (`lgIn_bounds`) and the complemented sum `ipW`. The rows themselves are not proved in this
-module.
+idiom `lgIn` (`lgIn_bounds`) and the complemented sum `ipW`. The rows themselves are not proved in
+this module.
 -/
 
 set_option autoImplicit false
@@ -227,7 +227,6 @@ theorem carryAt_unfold (F : Nat) (c : Ctx) (Ke Ue Ve Ce : SExpr) :
           carryAtBody :=
   evalF_app_any cxDefs F c "carryAt" "carryAt" _ _ cx_carryAt_lookup
 
-set_option maxHeartbeats 2000000 in
 /-- **`carryAt(k, u, v, 0)` is `CarryTreeBasis.carryAtB`.**  Fuel `2k + 1`: the
 recursion descends through `maj3` as well as through itself. -/
 theorem cx_carryAt_value (uv vv : Nat) :
@@ -275,7 +274,7 @@ theorem cx_carryAt_value (uv vv : Nat) :
         intro f
         have h := valN_sub cxDefs f c' (.var "k") (.lit 1) (K + 1) 1 (hvk f)
           (evalF_lit_any _ _ _ _) (by omega)
-        simpa using! h
+        simpa using h
       have hrec : SExpr.evalF cxDefs (F + (2 * K + 1)) c'
           (SExpr.app "carryAt"
             [SExpr.sub (.var "k") (.lit 1), .var "u", .var "v", .var "cin"])
@@ -310,7 +309,6 @@ theorem carryWord_unfold (F : Nat) (c : Ctx) (Ne Ue Ve : SExpr) :
               ((SExpr.lit 2).pow (.var "j")))) :=
   evalF_app_any cxDefs F c "carryWord" "carryWord" _ _ cx_carryWord_lookup
 
-set_option maxHeartbeats 4000000 in
 /-- **`carryWord(n, u, v)` is the word whose bit `j` is the ripple carry into `j`.**
 
 Fuel `F + (2n + 2)`: the `Σ` costs one `.app`, and its body must afford `carryAt` at the largest
@@ -383,7 +381,6 @@ noncomputable def computeInvGate (n lg qa qb st qz qx : Nat) : Gate :=
     (Gate.seq (cxLevel (qa + st) st (qb + st) st (n - 1))
       (ccxLevel qa st qb st (qz + 1) 1 n))
 
-set_option maxHeartbeats 2000000 in
 theorem qclaComputeInv_lower (dim n lg qa qb st qz qx F : Nat) (env venv : VarEnv) :
     (elabAt cxGadgets [] (F + 14) env
         (Circ.call "qclaComputeInv"
@@ -438,9 +435,9 @@ word is the ripple carry, so that `c_j ⊕ u_j ⊕ v_j` is `testBit (u + v) j`.
 /-! ## §43 The `qclaOutOfPlace` row — `ensures |u + v⟩`
 
 The fuel drops back to `F + 2`.  `qclaCompute`'s row needs `F + (2n + 2)` because its `ensures`
-names `carryWord`; this one names `u + v`, which is an SExpr `add` and costs no fuel at all.  ⇒ A row's
-fuel is a property of its `ensures` text, not of its circuit — the circuit here is strictly bigger
-than `qclaCompute`'s. -/
+names `carryWord`; this one names `u + v`, which is an SExpr `add` and costs no fuel at all.  ⇒ A
+row's fuel is a property of its `ensures` text, not of its circuit — the circuit here is strictly
+bigger than `qclaCompute`'s. -/
 
 qparmspec_def cxOutOfPlaceReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaOutOfPlace"
@@ -504,7 +501,6 @@ theorem qclaSumIn_lower_gate (dim m qb st qz F : Nat) (env venv : VarEnv) :
   show some (Com.embedU (BaseUCom.CNOT (0 + (qz + (0 + k))) (0 + (qb + st * (0 + k))))) = _
   simp only [Nat.zero_add, cxCell, gateCom, Nat.one_mul]
 
-set_option maxHeartbeats 8000000 in
 theorem qclaInPlace_lower (dim n lg qa qb st qz qx F : Nat) (env venv : VarEnv) :
     (elabAt cxGadgets [] (F + 22) env
         (Circ.call "qclaInPlace"

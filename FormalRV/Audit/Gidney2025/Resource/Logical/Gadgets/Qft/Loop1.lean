@@ -13,7 +13,6 @@ the weld (`gLoop1_R_count_parsed_holds`) and the controls.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -77,8 +76,8 @@ theorem toffLk_app_value (F : Nat) (c : Ctx) (AE : SExpr) (av : Nat)
   have hva : c1.lookupVar "a" = ((av : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hA]
   exact evalF_sub_nat gDefs F c1 _ _ (2 ^ av - av) 1 (by omega)
     (evalF_sub_nat gDefs F c1 _ _ (2 ^ av) av (by omega)
-      (FormalRV.QParamSpec.BasisRail.valN_pow gDefs F c1 _ _ 2 av (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hva]))
-      (by rw [evalF_var_any, hva]))
+      (FormalRV.QParamSpec.BasisRail.valN_pow gDefs F c1 _ _ 2 av (evalF_lit_any _ _ _ _)
+      (by rw [evalF_var_any, hva])) (by rw [evalF_var_any, hva]))
     (evalF_lit_any _ _ _ _)
 
 theorem cliffLk_app_value (F : Nat) (c : Ctx) (AE WE TE : SExpr) (av Wv tv : Nat) (tb : Nat → Nat)
@@ -119,8 +118,8 @@ theorem cliffLk_app_value (F : Nat) (c : Ctx) (AE WE TE : SExpr) (av Wv tv : Nat
           (evalF_mul_nat gDefs (F + 2) c2 _ _ 5 (2 ^ av - av - 1) (evalF_lit_any _ _ _ _)
             (evalF_sub_nat gDefs (F + 2) c2 _ _ (2 ^ av - av) 1 (by omega)
               (evalF_sub_nat gDefs (F + 2) c2 _ _ (2 ^ av) av (by omega)
-                (FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 2) c2 _ _ 2 av (evalF_lit_any _ _ _ _)
-                  (by rw [evalF_var_any, hvk]))
+                (FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 2) c2 _ _ 2 av
+                (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hvk]))
                 (by rw [evalF_var_any, hvk]))
               (evalF_lit_any _ _ _ _)))
           (evalF_mul_nat gDefs (F + 2) c2 _ _ 2 av (evalF_lit_any _ _ _ _)
@@ -259,7 +258,7 @@ theorem gLoop1_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       simp only [gMaskCell, Cost.mk.injEq, apply_ite Cost.t, apply_ite Cost.toff,
         apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
       refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-      simpa using! FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount (tb (tv + s)) Wv
+      simpa using FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount (tb (tv + s)) Wv
   · congr 1
     simp [cxTableN]
 
@@ -323,11 +322,11 @@ theorem gLoop1_vent_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         (if (tb (tv + s)).testBit b then 1 else 0) =
         ∑ s ∈ Finset.range (2 ^ av), popCount (tb (tv + s)) Wv := by
       rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl (fun s _ => FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount (tb (tv + s)) Wv)
+      exact Finset.sum_congr rfl
+        (fun s _ => FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount (tb (tv + s)) Wv)
     simp only [Cost.mk.injEq, cxTableN]
     and_intros <;> first | exact hsum | simp
 
-set_option maxHeartbeats 1000000 in
 theorem gLoop1_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (W1E w1E mE DE ebE dbE abE pbE tE cbE : GExpr) (mm : MapExpr) (hm : mm.isId = true)
     (W1v w1v mv Dv tv : Nat) (tb : Nat → Nat)
@@ -482,7 +481,6 @@ theorem gCliffL1_lookup :
                  (SExpr.mul (.var "j") (SExpr.pow (.lit 2) (.var "wW")))])) :=
   ⟨_, rfl, rfl, rfl⟩
 
-set_option maxHeartbeats 1000000 in
 theorem toffL1_evalF (dim W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 1 ≤ D) :
     SExpr.evalF gDefs 64 (gCtxL1 dim W1 w1 m D tv tb)
         (.app "toffL1" [.var "W1", .var "w1", .var "D"])
@@ -514,7 +512,6 @@ theorem toffL1_evalF (dim W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 1 ≤ D) 
   congr 1
   omega
 
-set_option maxHeartbeats 1000000 in
 theorem measL1_evalF (dim W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 1 ≤ D) :
     SExpr.evalF gDefs 64 (gCtxL1 dim W1 w1 m D tv tb)
         (.app "measL1" [.var "W1", .var "w1", .var "D"])
@@ -547,7 +544,6 @@ theorem measL1_evalF (dim W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 1 ≤ D) 
   congr 1
   omega
 
-set_option maxHeartbeats 1000000 in
 theorem cliffL1_evalF (dim W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 2 ≤ D)
     (hm2 : W1 * w1 < m + w1) :
     SExpr.evalF gDefs 64 (gCtxL1 dim W1 w1 m D tv tb)
@@ -607,8 +603,8 @@ theorem cliffL1_evalF (dim W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 2 ≤ D)
                 (by rw [evalF_var_any, hw2]) (by rw [evalF_var_any, hD2])
                 (evalF_add_nat gDefs 62 c2 _ _ tv (i * 2 ^ w1) (by rw [evalF_var_any, ht2])
                   (evalF_mul_nat gDefs 62 c2 _ _ i (2 ^ w1) (by rw [evalF_var_any, hj2])
-                    (FormalRV.QParamSpec.BasisRail.valN_pow gDefs 62 c2 _ _ 2 w1 (evalF_lit_any _ _ _ _)
-                      (by rw [evalF_var_any, hw2]))))))
+                    (FormalRV.QParamSpec.BasisRail.valN_pow gDefs 62 c2 _ _ 2 w1
+                    (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hw2]))))))
             (cliffAdd_app_value 62 c2 _ D (by rw [evalF_var_any, hD2]) (by omega)))
           (evalF_mul_nat gDefs 63 c2 _ _ 2 D (evalF_lit_any _ _ _ _)
             (by rw [evalF_var_any, hD2])))

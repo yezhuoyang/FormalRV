@@ -5,18 +5,16 @@ import FormalRV.Shor.Witness.WindowProductWord
 /-!
 # The window residues of each prime
 
-This module proves the window residues (`window_residues`): the residue register of prime `i` after loops 1
-to 3 holds `X(y) mod pAt(i)`, where the window word `X(y)` (`wordX`) is the product over the `W1` loop-1
-windows of the window products `winProd(w1, mx, j, y_j)`, each already reduced modulo `modN`; hence
-`X(y) < modN ^ W1 ≤ resProd(P)` and the residue system holds `X(y)` exactly. Modulo `modN` the window word
-is the two-base power `baseG^x * baseH^y'` of the exponent word (`wordX_mod_modN`). Every fact is read off
-the parsed top `requires`; the residue value is `resAt_product_of_top`. This is theorem T1 of
-`docs/design/GIDNEY2025_S2_REPAIR.md`.
+This module proves the window residues (`window_residues`): the residue register of prime `i` after
+loops 1 to 3 holds `X(y) mod pAt(i)`, where the window word `X(y)` (`wordX`) is the product over the
+`W1` loop-1 windows of the window products `winProd(w1, mx, j, y_j)`, each already reduced modulo
+`modN`; hence `X(y) < modN ^ W1 ≤ resProd(P)` and the residue system holds `X(y)` exactly. Modulo
+`modN` the window word is the two-base power `baseG^x * baseH^y'` of the exponent word
+(`wordX_mod_modN`). Every fact is read off the parsed top `requires`; the residue value is
+`resAt_product_of_top`. This is theorem T1 of `docs/design/GIDNEY2025_S2_REPAIR.md`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.HoareResidueWindowWord
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning

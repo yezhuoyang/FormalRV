@@ -9,22 +9,21 @@ This module proves the completeness of the top's readout (finding S2, stage 6, t
 After the approximate modexp the top runs four commands: the measured accumulator, the gradient
 preparation and the two readouts. `TopFamChain.fam_chain_inv` gives, for any family `(S, a, L)` of
 admitted labels, the family of each branch `M` of the two readout words, whose vector is
-`famVec u S a L M`. `fam_complete` shows that, summed over the readout words, the squared norms of the
-branch vectors are the squared norm of the family's own vector.
+`famVec u S a L M`. `fam_complete` shows that, summed over the readout words, the squared norms of
+the branch vectors are the squared norm of the family's own vector.
 
 ## The proof
 
 The four commands are run on the family's pure state. Each preserves the trace (`readout_trace`: the
 measured accumulator and the two readouts are well-formed programs, `c_eval_trace_preserving`; the
-gradient preparation is a unitary, `trace_gpCom`), and the output's trace is the sum of its branches'
-traces (`TopDist.event_branches`), each the trace of the branch's family (`fam_branch_trace`). No
-property of the readout phases is used, and the labels need not be distinct: this is the statement
-that the readout is a complete measurement, on every vector the labels span.
+gradient preparation is a unitary, `trace_gpCom`), and the output's trace is the sum of its
+branches' traces (`TopDist.event_branches`), each the trace of the branch's family
+(`fam_branch_trace`). No property of the readout phases is used, and the labels need not be
+distinct: this is the statement that the readout is a complete measurement, on every vector the
+labels span.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -55,7 +54,7 @@ theorem W6_lt : ∀ w ∈ W6 u, w < u "dim" := by
   intro w hw
   unfold W6 at hw
   rcases List.mem_append.mp hw with h | h
-  · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp (by simpa using! h)
+  · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp (by simpa using h)
     simp only [Q1, HoareQftMeasureValues.inst, v1, q1B] at hj ⊢; simp at hj ⊢; omega
   · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp h
     simp only [Q2, HoareQftMeasureValues.inst, v2, q2B, q1B] at hj ⊢; simp at hj ⊢; omega
@@ -69,7 +68,7 @@ theorem W6_off_grad : ∀ q ∈ W6 u, ∀ i, i < u "gradBits" → u "gradBase" +
   intro q hq i hi
   unfold W6 at hq
   rcases List.mem_append.mp hq with h | h
-  · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ q).mp (by simpa using! h)
+  · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ q).mp (by simpa using h)
     simp only [Q1, HoareQftMeasureValues.inst, v1] at hj ⊢; simp at hj ⊢; omega
   · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ q).mp h
     simp only [Q2, HoareQftMeasureValues.inst, v2] at hj ⊢; simp at hj ⊢; omega

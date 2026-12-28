@@ -3,16 +3,14 @@ import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpInput
 /-!
 # Cain–Xu modexp input layout from the top guard
 
-This module derives the layout of the modexp input tensor from the parsed Cain–Xu top guard. `TopGeometry`
-is the numeric layout of the top row, shared by arithmetic and terminal admission, read through the source
-expressions `rwExpr`, `zsExpr`, `rcExpr` and `ewExpr`; `topGeometry_of_top` and `geometry_of_top` derive it
-and the input `Geometry` from the top row. The records hold the modexp's, the `nA + ehL` exponent bits' and
-the readout's.
+This module derives the layout of the modexp input tensor from the parsed Cain–Xu top guard.
+`TopGeometry` is the numeric layout of the top row, shared by arithmetic and terminal admission,
+read through the source expressions `rwExpr`, `zsExpr`, `rcExpr` and `ewExpr`; `topGeometry_of_top`
+and `geometry_of_top` derive it and the input `Geometry` from the top row. The records hold the
+modexp's, the `nA + ehL` exponent bits' and the readout's.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.CainXu2026.HoareModExpInputLayout
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning

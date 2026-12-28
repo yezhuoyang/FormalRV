@@ -213,9 +213,10 @@ theorem pair_x {p q u v : Fin n} (hpq : p ≠ q) (hup : u ≠ p) (huq : u ≠ q)
   congr 1
   congr 1
   funext i
-  simp only [hgp, hgq, bitOf_setB, ite_true, ite_eq_right hpq, ite_eq_right (Ne.symm hpq), ite_eq_right hup,
-    ite_eq_right huq, ite_eq_right hvp, ite_eq_right hvq, show decide ((0 : Fin 2) = 1) = false from rfl,
-    decide_true]
+  simp only [hgp, hgq, bitOf_setB, ite_true, ite_eq_right hpq, ite_eq_right (Ne.symm hpq),
+    ite_eq_right hup,
+    ite_eq_right huq, ite_eq_right hvp, ite_eq_right hvq, show decide ((0 : Fin 2) = 1) =
+    false from rfl, decide_true]
   have h := pr_x x1 x2 (bitOf i u) (bitOf i v)
   simp only [sgn] at h ⊢
   linear_combination g i * h
@@ -302,8 +303,8 @@ noncomputable def autoPhi (ma mb mc s1 s2 t1 t2 w1 w2 : Bool) (X Y Z : Bool) : �
   cczPhase X Y Z * brPhase ma s1 s2 Y Z * brPhase mb t1 t2 X Z * brPhase mc w1 w2 X Y
 
 /-- `|+>` on each routing site, then `N`. -/
-noncomputable abbrev plusPairs (p1 q1 p2 q2 p3 q3 : Fin n) (N : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
-    Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
+noncomputable abbrev plusPairs (p1 q1 p2 q2 p3 q3 : Fin n)
+    (N : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
   wireOp n p1 (col 1 1) * (wireOp n q1 (col 1 1) * (wireOp n p2 (col 1 1) *
     (wireOp n q2 (col 1 1) * (wireOp n p3 (col 1 1) * (wireOp n q3 (col 1 1) * N)))))
 
@@ -329,8 +330,12 @@ theorem three_pairs {x y z p1 q1 p2 q2 p3 q3 : Fin n}
       pr (bitOf i p1) (bitOf i q1) (bitOf i y) (bitOf i z) := by
     funext i; unfold autoPsi; ring
   rw [e1, plusPairs, pair_read hp1q1 hyp1 hyq1 hzp1 hzq1 _
-    (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxp1, bitOf_setB_ne _ _ hyp1, bitOf_setB_ne _ _ hzp1, bitOf_setB_ne _ _ (Ne.symm hp1p2), bitOf_setB_ne _ _ (Ne.symm hp1q2), bitOf_setB_ne _ _ (Ne.symm hp1p3), bitOf_setB_ne _ _ (Ne.symm hp1q3)])
-    (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxq1, bitOf_setB_ne _ _ hyq1, bitOf_setB_ne _ _ hzq1, bitOf_setB_ne _ _ (Ne.symm hq1p2), bitOf_setB_ne _ _ (Ne.symm hq1q2), bitOf_setB_ne _ _ (Ne.symm hq1p3), bitOf_setB_ne _ _ (Ne.symm hq1q3)])]
+    (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxp1, bitOf_setB_ne _ _ hyp1, bitOf_setB_ne _ _ hzp1,
+    bitOf_setB_ne _ _ (Ne.symm hp1p2), bitOf_setB_ne _ _ (Ne.symm hp1q2),
+    bitOf_setB_ne _ _ (Ne.symm hp1p3), bitOf_setB_ne _ _ (Ne.symm hp1q3)])
+    (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxq1, bitOf_setB_ne _ _ hyq1, bitOf_setB_ne _ _ hzq1,
+      bitOf_setB_ne _ _ (Ne.symm hq1p2), bitOf_setB_ne _ _ (Ne.symm hq1q2),
+      bitOf_setB_ne _ _ (Ne.symm hq1p3), bitOf_setB_ne _ _ (Ne.symm hq1q3)])]
   -- pair 2: the first pair's junk passes the second pair's columns
   rw [← wireOp_comm_mul _ (offWire_junkP hp1p2 hq1p2 ma s1 s2) (col 1 1),
     ← wireOp_comm_mul _ (offWire_junkP hp1q2 hq1q2 ma s1 s2) (col 1 1)]
@@ -344,8 +349,10 @@ theorem three_pairs {x y z p1 q1 p2 q2 p3 q3 : Fin n}
       pr (bitOf i p2) (bitOf i q2) (bitOf i x) (bitOf i z) := by
     funext i; ring
   rw [e2, pair_read hp2q2 hxp2 hxq2 hzp2 hzq2 _
-    (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxp2, bitOf_setB_ne _ _ hyp2, bitOf_setB_ne _ _ hzp2, bitOf_setB_ne _ _ (Ne.symm hp2p3), bitOf_setB_ne _ _ (Ne.symm hp2q3)])
-    (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxq2, bitOf_setB_ne _ _ hyq2, bitOf_setB_ne _ _ hzq2, bitOf_setB_ne _ _ (Ne.symm hq2p3), bitOf_setB_ne _ _ (Ne.symm hq2q3)])]
+    (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxp2, bitOf_setB_ne _ _ hyp2, bitOf_setB_ne _ _ hzp2,
+    bitOf_setB_ne _ _ (Ne.symm hp2p3), bitOf_setB_ne _ _ (Ne.symm hp2q3)])
+    (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxq2, bitOf_setB_ne _ _ hyq2, bitOf_setB_ne _ _ hzq2,
+      bitOf_setB_ne _ _ (Ne.symm hq2p3), bitOf_setB_ne _ _ (Ne.symm hq2q3)])]
   -- pair 3
   rw [← wireOp_comm_mul _ (offWire_junkP hp1p3 hq1p3 ma s1 s2) (col 1 1),
     ← wireOp_comm_mul _ (offWire_junkP hp1q3 hq1q3 ma s1 s2) (col 1 1),
@@ -360,8 +367,10 @@ theorem three_pairs {x y z p1 q1 p2 q2 p3 q3 : Fin n}
       pr (bitOf i p3) (bitOf i q3) (bitOf i x) (bitOf i y) := by
     funext i; ring
   rw [e3, pair_read hp3q3 hxp3 hxq3 hyp3 hyq3 _
-    (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxp3, bitOf_setB_ne _ _ hyp3, bitOf_setB_ne _ _ hzp3])
-    (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxq3, bitOf_setB_ne _ _ hyq3, bitOf_setB_ne _ _ hzq3])]
+    (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxp3, bitOf_setB_ne _ _ hyp3,
+    bitOf_setB_ne _ _ hzp3])
+    (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxq3, bitOf_setB_ne _ _ hyq3,
+      bitOf_setB_ne _ _ hzq3])]
   rfl
 
 /-- The constant one branch of the template leaves. -/
@@ -428,7 +437,7 @@ theorem comm_plus3 {x y z : Fin n} {M : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ}
 theorem comm_plus3' {x y z : Fin n} {M : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ}
     (hx : OffWire n x M) (hy : OffWire n y M) (hz : OffWire n z M) :
     M * plus3 x y z = plus3 x y z * M := by
-  simpa using! comm_plus3 hx hy hz 1
+  simpa using comm_plus3 hx hy hz 1
 
 /-- **One branch of the `|AutoCCZ>` template is `CCZ`**: the delivery of `|AutoCCZ>`, the three
 surgeries, the three `X` readouts and their frames, each routing pair read in the basis its
@@ -451,14 +460,20 @@ theorem auto_branch {a b c x y z p1 q1 p2 q2 p3 q3 : Fin n}
   have hd9 : [x, y, z, p1, q1, p2, q2, p3, q3].Nodup := (List.drop_sublist 3 _).nodup hd
   simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
     List.nodup_nil, and_true] at hd
-  obtain ⟨⟨hab, hac, hax, hay, haz, hap1, haq1, hap2, haq2, hap3, haq3⟩, ⟨hbc, hbx, hby, hbz, hbp1, hbq1, hbp2, hbq2, hbp3, hbq3⟩, ⟨hcx, hcy, hcz, hcp1, hcq1, hcp2, hcq2, hcp3, hcq3⟩, ⟨hxy, hxz, hxp1, hxq1, hxp2, hxq2, hxp3, hxq3⟩, ⟨hyz, hyp1, hyq1, hyp2, hyq2, hyp3, hyq3⟩, ⟨hzp1, hzq1, hzp2, hzq2, hzp3, hzq3⟩, ⟨hp1q1, hp1p2, hp1q2, hp1p3, hp1q3⟩, ⟨hq1p2, hq1q2, hq1p3, hq1q3⟩, ⟨hp2q2, hp2p3, hp2q3⟩, ⟨hq2p3, hq2q3⟩, hp3q3, -⟩ := hd
+  obtain ⟨⟨hab, hac, hax, hay, haz, hap1, haq1, hap2, haq2, hap3, haq3⟩,
+    ⟨hbc, hbx, hby, hbz, hbp1, hbq1, hbp2, hbq2, hbp3, hbq3⟩,
+    ⟨hcx, hcy, hcz, hcp1, hcq1, hcp2, hcq2, hcp3, hcq3⟩,
+    ⟨hxy, hxz, hxp1, hxq1, hxp2, hxq2, hxp3, hxq3⟩, ⟨hyz, hyp1, hyq1, hyp2, hyq2, hyp3, hyq3⟩,
+    ⟨hzp1, hzq1, hzp2, hzq2, hzp3, hzq3⟩, ⟨hp1q1, hp1p2, hp1q2, hp1p3, hp1q3⟩,
+    ⟨hq1p2, hq1q2, hq1p3, hq1q3⟩, ⟨hp2q2, hp2p3, hp2q3⟩, ⟨hq2p3, hq2q3⟩, hp3q3, -⟩ := hd
   -- the prefix: frames, readouts, surgeries
   set Pre := (zIf c sz * (zIf b sy * zIf a sx)) * (xR z sz * (xR y sy * (xR x sx *
       (zzR c z mc * (zzR b y mb * zzR a x ma))))) with hPre
   have off : ∀ w : Fin n, a ≠ w → b ≠ w → c ≠ w → x ≠ w → y ≠ w → z ≠ w → OffWire n w Pre :=
     fun w ha hb hc hx hy hz ↦ OffWire.mul
       (OffWire.mul (offWire_zIf hc sz) (OffWire.mul (offWire_zIf hb sy) (offWire_zIf ha sx)))
-      (OffWire.mul (offWire_xR hz sz) (OffWire.mul (offWire_xR hy sy) (OffWire.mul (offWire_xR hx sx)
+      (OffWire.mul (offWire_xR hz sz)
+        (OffWire.mul (offWire_xR hy sy) (OffWire.mul (offWire_xR hx sx)
         (OffWire.mul (offWire_zzR hc hz mc) (OffWire.mul (offWire_zzR hb hy mb)
           (offWire_zzR ha hx ma))))))
   rw [show (zIf c sz * (zIf b sy * zIf a sx)) * (xR z sz * (xR y sy * (xR x sx *
@@ -472,11 +487,14 @@ theorem auto_branch {a b c x y z p1 q1 p2 q2 p3 q3 : Fin n}
     readP_comm (off p3 hap3 hbp3 hcp3 hxp3 hyp3 hzp3) (off q3 haq3 hbq3 hcq3 hxq3 hyq3 hzq3),
     three_pairs hd9]
   -- the pairs' junk passes the CCZ state's columns
-  rw [comm_plus3' (offWire_junkP (Ne.symm hxp1) (Ne.symm hxq1) ma s1 s2) (offWire_junkP (Ne.symm hyp1) (Ne.symm hyq1) ma s1 s2)
+  rw [comm_plus3' (offWire_junkP (Ne.symm hxp1) (Ne.symm hxq1) ma s1 s2)
+    (offWire_junkP (Ne.symm hyp1) (Ne.symm hyq1) ma s1 s2)
       (offWire_junkP (Ne.symm hzp1) (Ne.symm hzq1) ma s1 s2),
-    comm_plus3 (offWire_junkP (Ne.symm hxp2) (Ne.symm hxq2) mb t1 t2) (offWire_junkP (Ne.symm hyp2) (Ne.symm hyq2) mb t1 t2)
+    comm_plus3 (offWire_junkP (Ne.symm hxp2) (Ne.symm hxq2) mb t1 t2)
+      (offWire_junkP (Ne.symm hyp2) (Ne.symm hyq2) mb t1 t2)
       (offWire_junkP (Ne.symm hzp2) (Ne.symm hzq2) mb t1 t2),
-    comm_plus3 (offWire_junkP (Ne.symm hxp3) (Ne.symm hxq3) mc w1 w2) (offWire_junkP (Ne.symm hyp3) (Ne.symm hyq3) mc w1 w2)
+    comm_plus3 (offWire_junkP (Ne.symm hxp3) (Ne.symm hxq3) mc w1 w2)
+      (offWire_junkP (Ne.symm hyp3) (Ne.symm hyq3) mc w1 w2)
       (offWire_junkP (Ne.symm hzp3) (Ne.symm hzq3) mc w1 w2)]
   -- the teleportation through the phase state
   rw [show Pre * (phaseW x y z (autoPhi ma mb mc s1 s2 t1 t2 w1 w2) *
@@ -610,7 +628,8 @@ theorem sqrt2_inv : ((Real.sqrt 2 : ℂ))⁻¹ = (Real.sqrt 2 / 2 : ℂ) := by
 
 theorem h_proj0 : hMatrix * proj0 = ((Real.sqrt 2 : ℂ))⁻¹ • col 1 1 := by
   rw [sqrt2_inv]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [hMatrix, proj0, col, Matrix.mul_apply, Fin.sum_univ_two]
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [hMatrix, proj0, col, Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- **`CZ` from a `CNOT` between two `H`s**, as a diagonal. -/
 theorem hzConj_cxW {p q : Fin n} (hpq : p ≠ q) :
@@ -719,18 +738,54 @@ theorem auto_prep {x y z p1 q1 p2 q2 p3 q3 : Fin n}
     pair_prep hp3q3 hxp3 hxq3 hyp3 hyq3, prep_eq_insert hxy hxz hyz, insertOp_ccz hW]
   simp only [Matrix.mul_smul, smul_smul, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  rw [wireOp_comm_mul q3 (offWire_diagonal (f := fun i => pr (bitOf i p2) (bitOf i q2) (bitOf i x) (bitOf i z)) (fun i c ↦ by simp only [bitOf_setB_ne _ _ hp2q3, bitOf_setB_ne _ _ hq2q3, bitOf_setB_ne _ _ hxq3, bitOf_setB_ne _ _ hzq3])),
-    wireOp_comm_mul p3 (offWire_diagonal (f := fun i => pr (bitOf i p2) (bitOf i q2) (bitOf i x) (bitOf i z)) (fun i c ↦ by simp only [bitOf_setB_ne _ _ hp2p3, bitOf_setB_ne _ _ hq2p3, bitOf_setB_ne _ _ hxp3, bitOf_setB_ne _ _ hzp3])),
-    wireOp_comm_mul q2 (offWire_diagonal (f := fun i => pr (bitOf i p1) (bitOf i q1) (bitOf i y) (bitOf i z)) (fun i c ↦ by simp only [bitOf_setB_ne _ _ hp1q2, bitOf_setB_ne _ _ hq1q2, bitOf_setB_ne _ _ hyq2, bitOf_setB_ne _ _ hzq2])),
-    wireOp_comm_mul p2 (offWire_diagonal (f := fun i => pr (bitOf i p1) (bitOf i q1) (bitOf i y) (bitOf i z)) (fun i c ↦ by simp only [bitOf_setB_ne _ _ hp1p2, bitOf_setB_ne _ _ hq1p2, bitOf_setB_ne _ _ hyp2, bitOf_setB_ne _ _ hzp2])),
-    wireOp_comm_mul q3 (offWire_diagonal (f := fun i => pr (bitOf i p1) (bitOf i q1) (bitOf i y) (bitOf i z)) (fun i c ↦ by simp only [bitOf_setB_ne _ _ hp1q3, bitOf_setB_ne _ _ hq1q3, bitOf_setB_ne _ _ hyq3, bitOf_setB_ne _ _ hzq3])),
-    wireOp_comm_mul p3 (offWire_diagonal (f := fun i => pr (bitOf i p1) (bitOf i q1) (bitOf i y) (bitOf i z)) (fun i c ↦ by simp only [bitOf_setB_ne _ _ hp1p3, bitOf_setB_ne _ _ hq1p3, bitOf_setB_ne _ _ hyp3, bitOf_setB_ne _ _ hzp3])),
-    wireOp_comm_mul q1 (offWire_diagonal (f := fun i => cczPhase (bitOf i x) (bitOf i y) (bitOf i z)) (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxq1, bitOf_setB_ne _ _ hyq1, bitOf_setB_ne _ _ hzq1])),
-    wireOp_comm_mul p1 (offWire_diagonal (f := fun i => cczPhase (bitOf i x) (bitOf i y) (bitOf i z)) (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxp1, bitOf_setB_ne _ _ hyp1, bitOf_setB_ne _ _ hzp1])),
-    wireOp_comm_mul q2 (offWire_diagonal (f := fun i => cczPhase (bitOf i x) (bitOf i y) (bitOf i z)) (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxq2, bitOf_setB_ne _ _ hyq2, bitOf_setB_ne _ _ hzq2])),
-    wireOp_comm_mul p2 (offWire_diagonal (f := fun i => cczPhase (bitOf i x) (bitOf i y) (bitOf i z)) (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxp2, bitOf_setB_ne _ _ hyp2, bitOf_setB_ne _ _ hzp2])),
-    wireOp_comm_mul q3 (offWire_diagonal (f := fun i => cczPhase (bitOf i x) (bitOf i y) (bitOf i z)) (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxq3, bitOf_setB_ne _ _ hyq3, bitOf_setB_ne _ _ hzq3])),
-    wireOp_comm_mul p3 (offWire_diagonal (f := fun i => cczPhase (bitOf i x) (bitOf i y) (bitOf i z)) (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxp3, bitOf_setB_ne _ _ hyp3, bitOf_setB_ne _ _ hzp3]))]
+  rw [wireOp_comm_mul q3 (offWire_diagonal
+    (f := fun i => pr (bitOf i p2) (bitOf i q2) (bitOf i x) (bitOf i z))
+    (fun i c ↦ by simp only [bitOf_setB_ne _ _ hp2q3, bitOf_setB_ne _ _ hq2q3,
+    bitOf_setB_ne _ _ hxq3, bitOf_setB_ne _ _ hzq3])),
+    wireOp_comm_mul p3 (offWire_diagonal
+    (f := fun i => pr (bitOf i p2) (bitOf i q2) (bitOf i x) (bitOf i z))
+    (fun i c ↦ by simp only [bitOf_setB_ne _ _ hp2p3, bitOf_setB_ne _ _ hq2p3,
+    bitOf_setB_ne _ _ hxp3, bitOf_setB_ne _ _ hzp3])),
+    wireOp_comm_mul q2 (offWire_diagonal
+      (f := fun i => pr (bitOf i p1) (bitOf i q1) (bitOf i y) (bitOf i z))
+      (fun i c ↦ by simp only [bitOf_setB_ne _ _ hp1q2, bitOf_setB_ne _ _ hq1q2,
+      bitOf_setB_ne _ _ hyq2, bitOf_setB_ne _ _ hzq2])),
+    wireOp_comm_mul p2 (offWire_diagonal
+      (f := fun i => pr (bitOf i p1) (bitOf i q1) (bitOf i y) (bitOf i z))
+      (fun i c ↦ by simp only [bitOf_setB_ne _ _ hp1p2, bitOf_setB_ne _ _ hq1p2,
+      bitOf_setB_ne _ _ hyp2, bitOf_setB_ne _ _ hzp2])),
+    wireOp_comm_mul q3 (offWire_diagonal
+      (f := fun i => pr (bitOf i p1) (bitOf i q1) (bitOf i y) (bitOf i z))
+      (fun i c ↦ by simp only [bitOf_setB_ne _ _ hp1q3, bitOf_setB_ne _ _ hq1q3,
+      bitOf_setB_ne _ _ hyq3, bitOf_setB_ne _ _ hzq3])),
+    wireOp_comm_mul p3 (offWire_diagonal
+      (f := fun i => pr (bitOf i p1) (bitOf i q1) (bitOf i y) (bitOf i z))
+      (fun i c ↦ by simp only [bitOf_setB_ne _ _ hp1p3, bitOf_setB_ne _ _ hq1p3,
+      bitOf_setB_ne _ _ hyp3, bitOf_setB_ne _ _ hzp3])),
+    wireOp_comm_mul q1 (offWire_diagonal
+      (f := fun i => cczPhase (bitOf i x) (bitOf i y) (bitOf i z))
+      (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxq1, bitOf_setB_ne _ _ hyq1,
+      bitOf_setB_ne _ _ hzq1])),
+    wireOp_comm_mul p1 (offWire_diagonal
+      (f := fun i => cczPhase (bitOf i x) (bitOf i y) (bitOf i z))
+      (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxp1, bitOf_setB_ne _ _ hyp1,
+      bitOf_setB_ne _ _ hzp1])),
+    wireOp_comm_mul q2 (offWire_diagonal
+      (f := fun i => cczPhase (bitOf i x) (bitOf i y) (bitOf i z))
+      (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxq2, bitOf_setB_ne _ _ hyq2,
+      bitOf_setB_ne _ _ hzq2])),
+    wireOp_comm_mul p2 (offWire_diagonal
+      (f := fun i => cczPhase (bitOf i x) (bitOf i y) (bitOf i z))
+      (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxp2, bitOf_setB_ne _ _ hyp2,
+      bitOf_setB_ne _ _ hzp2])),
+    wireOp_comm_mul q3 (offWire_diagonal
+      (f := fun i => cczPhase (bitOf i x) (bitOf i y) (bitOf i z))
+      (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxq3, bitOf_setB_ne _ _ hyq3,
+      bitOf_setB_ne _ _ hzq3])),
+    wireOp_comm_mul p3 (offWire_diagonal
+      (f := fun i => cczPhase (bitOf i x) (bitOf i y) (bitOf i z))
+      (fun i c ↦ by simp only [bitOf_setB_ne _ _ hxp3, bitOf_setB_ne _ _ hyp3,
+      bitOf_setB_ne _ _ hzp3]))]
   rw [← Matrix.mul_assoc (Matrix.diagonal _) (Matrix.diagonal (fun i ↦ cczPhase _ _ _)),
     Matrix.diagonal_mul_diagonal, ← Matrix.mul_assoc (Matrix.diagonal _) (Matrix.diagonal _),
     Matrix.diagonal_mul_diagonal, ← Matrix.mul_assoc (Matrix.diagonal _) (Matrix.diagonal _),
@@ -762,7 +817,8 @@ noncomputable def frW (u v : Fin n) (c s1 s2 su sv : Bool) : Matrix (Fin (2 ^ n)
 theorem offWire_frW {u v w : Fin n} (hu : u ≠ w) (hv : v ≠ w) (c s1 s2 su sv : Bool) :
     OffWire n w (frW u v c s1 s2 su sv) := by
   unfold frW; split
-  · exact (offWire_zIf hv _).mul ((offWire_zIf hv _).mul ((offWire_zIf hu _).mul (offWire_zIf hu _)))
+  · exact (offWire_zIf hv _).mul
+      ((offWire_zIf hv _).mul ((offWire_zIf hu _).mul (offWire_zIf hu _)))
   · exact (offWire_zIf hv _).mul (offWire_zIf hu _)
 
 theorem sgn_false' : sgn false = 1 := rfl
@@ -783,7 +839,8 @@ theorem frames_eq {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c
   have zb := fun s ↦ (zIf_sgn hab hac hbc s).2.1
   have zc := fun s ↦ (zIf_sgn hab hac hbc s).2.2
   cases ma <;> cases mb <;> cases mc <;>
-    simp only [frW, frU, frV, ite_true, Bool.false_eq_true, ite_false, za, zb, zc, diag3_mul htri] <;>
+    simp only [frW, frU, frV, ite_true, Bool.false_eq_true, ite_false, za, zb, zc,
+    diag3_mul htri] <;>
     refine diag3_congr fun P Q R ↦ ?_ <;>
     cases P <;> cases Q <;> cases R <;>
     simp only [Bool.true_and, Bool.false_and, sgn_false', show sgn true = -1 from rfl, one_mul,
@@ -808,7 +865,12 @@ theorem auto_branch_ch {a b c x y z p1 q1 p2 q2 p3 q3 : Fin n}
   have hd' := hd
   simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
     List.nodup_nil, and_true] at hd'
-  obtain ⟨⟨hab, hac, hax, hay, haz, hap1, haq1, hap2, haq2, hap3, haq3⟩, ⟨hbc, hbx, hby, hbz, hbp1, hbq1, hbp2, hbq2, hbp3, hbq3⟩, ⟨hcx, hcy, hcz, hcp1, hcq1, hcp2, hcq2, hcp3, hcq3⟩, ⟨hxy, hxz, hxp1, hxq1, hxp2, hxq2, hxp3, hxq3⟩, ⟨hyz, hyp1, hyq1, hyp2, hyq2, hyp3, hyq3⟩, ⟨hzp1, hzq1, hzp2, hzq2, hzp3, hzq3⟩, ⟨hp1q1, hp1p2, hp1q2, hp1p3, hp1q3⟩, ⟨hq1p2, hq1q2, hq1p3, hq1q3⟩, ⟨hp2q2, hp2p3, hp2q3⟩, ⟨hq2p3, hq2q3⟩, hp3q3, -⟩ := hd'
+  obtain ⟨⟨hab, hac, hax, hay, haz, hap1, haq1, hap2, haq2, hap3, haq3⟩,
+    ⟨hbc, hbx, hby, hbz, hbp1, hbq1, hbp2, hbq2, hbp3, hbq3⟩,
+    ⟨hcx, hcy, hcz, hcp1, hcq1, hcp2, hcq2, hcp3, hcq3⟩,
+    ⟨hxy, hxz, hxp1, hxq1, hxp2, hxq2, hxp3, hxq3⟩, ⟨hyz, hyp1, hyq1, hyp2, hyq2, hyp3, hyq3⟩,
+    ⟨hzp1, hzq1, hzp2, hzq2, hzp3, hzq3⟩, ⟨hp1q1, hp1p2, hp1q2, hp1p3, hp1q3⟩,
+    ⟨hq1p2, hq1q2, hq1p3, hq1q3⟩, ⟨hp2q2, hp2p3, hp2q3⟩, ⟨hq2p3, hq2q3⟩, hp3q3, -⟩ := hd'
   rw [readP_comm (offWire_frW hap3 hcp3 mb t1 t2 ma mc) (offWire_frW haq3 hcq3 mb t1 t2 ma mc),
     readP_comm (offWire_frW hbp2 hcp2 ma s1 s2 mb mc) (offWire_frW hbq2 hcq2 ma s1 s2 mb mc),
     readP_comm (offWire_frW hbp3 hcp3 ma s1 s2 mb mc) (offWire_frW hbq3 hcq3 ma s1 s2 mb mc)]

@@ -4,10 +4,10 @@ import FormalRV.Compile.FileCertificate.ConstructedTraversal
 /-!
 # Reader-fed source/target and allocation construction
 
-The independent readers feed the same source/target and allocation construction (`certify`, `Certificate`,
-`certify_isSome`, `Certificate.windows`); no OCaml-exported tree is supplied. This is structural
-correspondence and allocation evidence; the quantum endpoint additionally requires its existing code, source
-and layout checks.
+The independent readers feed the same source/target and allocation construction (`certify`,
+`Certificate`, `certify_isSome`, `Certificate.windows`); no OCaml-exported tree is supplied. This is
+structural correspondence and allocation evidence; the quantum endpoint additionally requires its
+existing code, source and layout checks.
 -/
 
 namespace FormalRV.Compile.ArtifactTraversal

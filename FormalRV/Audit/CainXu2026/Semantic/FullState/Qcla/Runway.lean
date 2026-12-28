@@ -3,11 +3,11 @@ import FormalRV.Audit.CainXu2026.Semantic.FullState.Qcla.InPlace
 /-!
 # Cain–Xu `qclaRunwayAddC` from the `qclaPieceAddC` row
 
-This module proves the full-state row of `qclaRunwayAddC` from the `qclaPieceAddC` row. It evaluates the
-runway defines (`new_runwaySum_lookup`, `new_pieceCount_lookup`, ...), defines the row's words (`runInE`,
-`runOutE`), places piece `k` inside the runway (`cell_bounds`, `setRegN_zero_in`) and proves
-`runway_parsedCall`. It then gives the row's pair action read from the row alone (`runway_rowAction`, with
-`run_req`) and the call as a parent writes it (`runway_parsedCallId`).
+This module proves the full-state row of `qclaRunwayAddC` from the `qclaPieceAddC` row. It evaluates
+the runway defines (`new_runwaySum_lookup`, `new_pieceCount_lookup`, ...), defines the row's words
+(`runInE`, `runOutE`), places piece `k` inside the runway (`cell_bounds`, `setRegN_zero_in`) and
+proves `runway_parsedCall`. It then gives the row's pair action read from the row alone
+(`runway_rowAction`, with `run_req`) and the call as a parent writes it (`runway_parsedCallId`).
 -/
 
 set_option autoImplicit false
@@ -55,7 +55,8 @@ theorem piece_rowAction {F dim n lg accBase addBase qanc : Nat} {cc : Ctx} {C : 
     PairAction C (fun z ↦ setRegN z qanc (2 * n + 1) 0)
       (fun z ↦ word dim (addN n accBase addBase (setRegN z qanc (2 * n + 1) 0))) := by
   refine pairAction_of_block sPiece cxNewDefs (F + 3) dim cc C pieceInE pieceOutE _ _ rfl rfl rfl
-    h.dim (fun a z ↦ fuel_cast (pieceInE_value (F + 2) (h.word a z) z (lookupVar_withVar_shadows _ _ _)) rfl)
+    h.dim (fun a z ↦ fuel_cast
+    (pieceInE_value (F + 2) (h.word a z) z (lookupVar_withVar_shadows _ _ _)) rfl)
     (fun a z ↦ pieceOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)) (fun a ↦ ?_) hrow
   have ha := h.amp a
   have vn := valN_var cxNewDefs (F + 3) (ampCtx cc a) "n" n ha.n
@@ -138,7 +139,8 @@ theorem runReq {fu : Nat} {c : Ctx} {dim bits gSep L lg runBase ancBase : Nat}
   have hg : 0 < gSep := lt_of_holds _ _ _ _ _ 0 gSep (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ h.gSep) h2
   have vL := valN_var cxNewDefs (fu + 3) c "pieceLen" L h.len
-  have vp := valN_pow cxNewDefs (fu + 3) c _ _ 2 lg (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.lg)
+  have vp := valN_pow cxNewDefs (fu + 3) c _ _ 2 lg (evalF_lit_any _ _ _ _)
+    (valN_var _ _ _ _ _ h.lg)
   exact ⟨hg, lt_of_holds _ _ _ _ _ 2 L (evalF_lit_any _ _ _ _) vL h3,
     le_of_holds _ _ _ _ _ _ L vp vL h4,
     lt_of_holds _ _ _ _ _ L _ vL (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vp) h5,
@@ -288,16 +290,17 @@ theorem run_req {fu : Nat} {c : Ctx} {dim bits gSep L lg runBase ancBase : Nat}
     (hdim : ancBase + (bits + gSep - 1) / gSep * (2 * L + 1) ≤ dim) :
     SProp'.holds cxNewDefs (fu + 3) c sRunway.requires := by
   have vL := valN_var cxNewDefs (fu + 3) c "pieceLen" L h.len
-  have vp := valN_pow cxNewDefs (fu + 3) c _ _ 2 lg (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.lg)
+  have vp := valN_pow cxNewDefs (fu + 3) c _ _ 2 lg (evalF_lit_any _ _ _ _)
+    (valN_var _ _ _ _ _ h.lg)
   exact ⟨holds_lt _ _ _ _ _ 0 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.bits) hb,
     holds_lt _ _ _ _ _ 0 gSep (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.gSep) hg,
     holds_lt _ _ _ _ _ 2 L (evalF_lit_any _ _ _ _) vL h2L,
     holds_le _ _ _ _ _ _ L vp vL hlo,
     holds_lt _ _ _ _ _ L _ vL (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vp) hhi,
-    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.run) (regW_val fu h hg))
-      (valN_var _ _ _ _ _ h.anc) hrb,
-    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.anc) (regW_val fu h hg))
-      (valN_var _ _ _ _ _ h.dim) hdim⟩
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.run)
+      (regW_val fu h hg)) (valN_var _ _ _ _ _ h.anc) hrb,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.anc)
+      (regW_val fu h hg)) (valN_var _ _ _ _ _ h.dim) hdim⟩
 
 /-- the runway row's pair action, read from the row alone -/
 theorem runway_rowAction (F dim bits gSep L lg runBase ancBase : Nat) (c : Ctx)
@@ -310,10 +313,11 @@ theorem runway_rowAction (F dim bits gSep L lg runBase ancBase : Nat) (c : Ctx)
       (fun z ↦ word dim (rwSumN ((bits + gSep - 1) / gSep) L runBase
         (setRegN z ancBase ((bits + gSep - 1) / gSep * (2 * L + 1)) 0))) :=
   pairAction_of_blockR sRunway cxNewDefs (F + 5) dim c C runInE _ _ _ rfl rfl rfl h.dim
-    (fun a _ z ↦ fuel_cast (runInE_value (F + 1) (h.word a z) hg z (lookupVar_withVar_shadows _ _ _)) rfl)
+    (fun a _ z ↦ fuel_cast (runInE_value (F + 1) (h.word a z) hg z
+    (lookupVar_withVar_shadows _ _ _)) rfl)
     (fun a _ ↦ fullKet_out1 cxNewDefs (F + 5) dim c runOutE _ h.dim a
       (fun z ↦ runOutE_value F (h.word a z) hg z (lookupVar_withVar_shadows _ _ _)))
-    (fun a _ ↦ fullKet_wires cxNewDefs (F + 5) dim _ runOutE h.dim)
+    (fun _a _ ↦ fullKet_wires cxNewDefs (F + 5) dim _ runOutE h.dim)
     (fun a ↦ run_req (fu := F + 2) (h.amp a) hb hg h2L hlo hhi hrb hdim) hrow
 
 /-- **the runway call as a parent writes it**, with the same row -/

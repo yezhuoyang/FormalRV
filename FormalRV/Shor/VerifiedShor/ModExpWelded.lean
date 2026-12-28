@@ -41,7 +41,8 @@ theorem tcount_verified_family_iterate (a ainv N bits i : Nat)
       = 112 * bits ^ 2 := by
   apply modmult_tcount
   · exact (ZMod.coprime_mod_iff_coprime (a ^ (2 ^ i)) N).mpr (coprime_pow a N (2 ^ i) hcop_a)
-  · exact (ZMod.coprime_mod_iff_coprime (ainv ^ (2 ^ i)) N).mpr (coprime_pow ainv N (2 ^ i) hcop_ainv)
+  · exact (ZMod.coprime_mod_iff_coprime (ainv ^ (2 ^ i)) N).mpr
+      (coprime_pow ainv N (2 ^ i) hcop_ainv)
   · exact coprime_pow_mod_pos ainv N (2 ^ i) h1 hcop_ainv
   · exact Nat.mod_lt _ (by omega)
   · exact hodd
@@ -130,7 +131,8 @@ theorem family_eq_toUCom_shorModExpGate (a ainv N bits : Nat) :
   funext i; exact (family_iterate_gate a ainv N bits i).symm
 
 /-- **WS1a' — Standard Shor: success and resource count on one syntactic gate. **  Both
-    (i) the order-finding success bound `≥ κ/(log₂N)⁴` and (ii) the exact total T-count `m·112·bits²`
+    (i) the order-finding success bound `≥ κ/(log₂N)⁴` and (ii) the exact total T-count
+        `m·112·bits²`
     are stated about the same per-iterate syntactic gate `shorModExpGate` — success via the
     proven `family_iterate_gate` lift (now load-bearing through `family_eq_toUCom_shorModExpGate`),
     count via the tree-walk counter `tcount` run on that gate.  No `Gate`-vs-`BaseUCom` look-alike:

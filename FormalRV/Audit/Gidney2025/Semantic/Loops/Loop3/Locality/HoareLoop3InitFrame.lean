@@ -3,15 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Init
 /-!
 # Frame of the third-loop initialization
 
-This module preserves the actual outer input's unused residue rails, complete helper, future local records and
-persistent records across initialization. `zeros`, `inputCells`, `padding`, `frame` and `ready` name the cell
-lists, and `core_input` and `frame_input` show that the cells of the initialization's core and of its frame
-are input cells.
+This module preserves the actual outer input's unused residue rails, complete helper, future local
+records and persistent records across initialization. `zeros`, `inputCells`, `padding`, `frame` and
+`ready` name the cell lists, and `core_input` and `frame_input` show that the cells of the
+initialization's core and of its frame are input cells.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3InitFrame
 
@@ -48,7 +46,7 @@ theorem mem_zeros (lo hi : Nat) (p : Nat × Bool) :
   · rintro ⟨j, hj, rfl⟩; exact ⟨by dsimp; omega, by dsimp; omega, rfl⟩
   · rintro ⟨hl, hh, hb⟩
     refine ⟨p.1 - lo, by omega, ?_⟩
-    apply Prod.ext (by dsimp; omega) (by simpa using! hb.symm)
+    apply Prod.ext (by dsimp; omega) (by simpa using hb.symm)
 
 theorem input_fit (v : String → Nat) (h : Layout v) (x : Nat) :
     ∀ p ∈ inputCells v x, p.1 < v "dim" := by

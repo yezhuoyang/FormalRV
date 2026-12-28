@@ -4,11 +4,11 @@ import FormalRV.Compile.NativePlan.NativePlanCalls
 # Header capacities of native plans
 
 This module checks native header capacities against the same body plans (`rootCheck`, `gadgetCheck`,
-`localCheck`, `checkFile`). Classical capacities bound the separate syndrome and record namespaces; they are
-not a count of emitted record events (`capacity`, `capacity_bounds`, `classical_bound`). Data capacity rounds
-the source width up by `code.k` (`dataBlocks`, `data_capacity`), and encoded ancillas use their own family.
-`root_bound` and `gadget_bound` state the bounds an accepted check gives. Operand range validity and
-allocation freshness are separate from these declaration bounds.
+`localCheck`, `checkFile`). Classical capacities bound the separate syndrome and record namespaces;
+they are not a count of emitted record events (`capacity`, `capacity_bounds`, `classical_bound`).
+Data capacity rounds the source width up by `code.k` (`dataBlocks`, `data_capacity`), and encoded
+ancillas use their own family. `root_bound` and `gadget_bound` state the bounds an accepted check
+gives. Operand range validity and allocation freshness are separate from these declaration bounds.
 -/
 
 namespace FormalRV.Compile.NativePlanHeaders
@@ -37,7 +37,7 @@ theorem raw_capacity_bounds (a b : IdxExpr) (env : Environment) :
 theorem capacity_bounds (a b : IdxExpr) (env : Environment) :
     env.eval a ≤ env.eval (capacity a b) ∧ env.eval b ≤ env.eval (capacity a b) := by
   have h := raw_capacity_bounds (ArtifactSurface.foldIndex a) (ArtifactSurface.foldIndex b) env
-  simpa only [Environment.eval, ArtifactSurface.foldIndex_correct, capacity] using! h
+  simpa only [Environment.eval, ArtifactSurface.foldIndex_correct, capacity] using h
 
 def bandsCheck (r : Resources) (physical classical : IdxExpr) : Bool :=
   equalIndex physical r.physical && equalIndex classical (capacity r.syndrome r.records)

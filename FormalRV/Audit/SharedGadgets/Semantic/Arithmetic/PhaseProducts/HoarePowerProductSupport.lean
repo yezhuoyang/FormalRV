@@ -5,13 +5,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PowerProdu
 /-!
 # Footprints of the power-product release command
 
-This module proves that each release cell avoids the wires it does not name (`release_cell_avoids`) and that
-every release record lies in its authored measurement budget (`release_avoids`). The compute command's
-footprint `command_avoids` is in `SharedGadgets/Semantic/Arithmetic/PhaseProducts/HoarePowerProductCoh`.
+This module proves that each release cell avoids the wires it does not name (`release_cell_avoids`)
+and that every release record lies in its authored measurement budget (`release_avoids`). The
+compute command's footprint `command_avoids` is in
+`SharedGadgets/Semantic/Arithmetic/PhaseProducts/HoarePowerProductCoh`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoarePowerProductSupport
 

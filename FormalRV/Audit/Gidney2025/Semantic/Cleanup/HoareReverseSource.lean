@@ -10,19 +10,18 @@ import FormalRV.Examples.MeasAdder.ShiftedLedger
 # Relation-class rows of the measured reverse cells
 
 This module proves the rows of the three measured reverse cells of Gidney's adder (`ReverseCell`):
-`∀ s < 2 . ∀α`, the words of relation class `s` with a clean record `|0⟩_q[cb]` go to the released words,
-the record unnamed after. `gidneyMeasFirstRev` and `gidneyMeasInteriorRev`, which the adder calls, carry
-placed rows (`∀ base < dim .` first; `placed_row`, `parsedP`): data wires move by `base`, the record `cb`
-stays absolute. The last cell's row is `block`, bound to the parsed gadget by `parsed`. Each row is proved
-from the cell's own gates (`CX`s, then `H`, the measurement, and the conditional `X`/`CZ`/`X`/`X`
-correction): on two words of one class the correction's phase cancels the `X`-basis readout's sign
-(`HoareRelClassCore.relCom_pair_cls`). The naive row over all words is false: on words of different
-classes the record branch keeps a relative sign, so their coherence is lost.
+`∀ s < 2 . ∀α`, the words of relation class `s` with a clean record `|0⟩_q[cb]` go to the released
+words, the record unnamed after. `gidneyMeasFirstRev` and `gidneyMeasInteriorRev`, which the adder
+calls, carry placed rows (`∀ base < dim .` first; `placed_row`, `parsedP`): data wires move by
+`base`, the record `cb` stays absolute. The last cell's row is `block`, bound to the parsed gadget
+by `parsed`. Each row is proved from the cell's own gates (`CX`s, then `H`, the measurement, and the
+conditional `X`/`CZ`/`X`/`X` correction): on two words of one class the correction's phase cancels
+the `X`-basis readout's sign (`HoareRelClassCore.relCom_pair_cls`). The naive row over all words is
+false: on words of different classes the record branch keeps a relative sign, so their coherence is
+lost.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareReverseSource
 
@@ -131,7 +130,7 @@ theorem geometry_of_requires_at (k : ReverseCell) (hk : k = .last) (F : Nat) (c 
       ← Nat.cast_mul, ← Nat.cast_add, toI_natCast] at hr
     norm_num at hr
     norm_cast at hr
-    simpa [Geometry, width] using! hr
+    simpa [Geometry, width] using hr
 
 theorem requires_of_geometry_at (k : ReverseCell) (hk : k = .last) (F : Nat) (c : Ctx)
     (v : String → Nat)
@@ -145,7 +144,7 @@ theorem requires_of_geometry_at (k : ReverseCell) (hk : k = .last) (F : Nat) (c 
       evalF_add_any, evalF_mul_any, hd, hi, hcb,
       ← Nat.cast_mul, ← Nat.cast_add, toI_natCast]
     norm_num
-    exact_mod_cast (by simpa [Geometry, width] using! h)
+    exact_mod_cast (by simpa [Geometry, width] using h)
 
 theorem context_dim (c : Ctx) (v : String → Nat) :
     (context c v).lookupVar "dim" = (v "dim" : ℂ) := by
@@ -177,10 +176,10 @@ theorem word_value (k : ReverseCell) (F : Nat) (c : Ctx) (i x : Nat)
   | first => exact ma_vMFirst_value (F+1) c _ x (valN_var _ _ _ _ _ hx)
   | interior =>
     exact ma_vMInt_value F c _ _ i x (valN_var _ _ _ _ _ hi)
-      (valN_var _ _ _ _ _ hx) (by simpa using! hk)
+      (valN_var _ _ _ _ _ hx) (by simpa using hk)
   | last =>
     exact ma_vMLast_value (F+2) c _ _ i x (valN_var _ _ _ _ _ hi)
-      (valN_var _ _ _ _ _ hx) (by simpa using! hk)
+      (valN_var _ _ _ _ _ hx) (by simpa using hk)
 
 /-! ### The class expression, evaluated -/
 
@@ -250,7 +249,7 @@ theorem cls_value (k : ReverseCell) (F : Nat) (c : Ctx) (i z : Nat)
     exact relCls_value (F+6) c _ _ _ _ 2 0 1 z (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
       (evalF_lit_any _ _ _ _) (vz _)
   | interior | last =>
-    have hi1 : 1 ≤ i := by simpa using! hk
+    have hi1 : 1 ≤ i := by simpa using hk
     have hcx : SExpr.evalF gDefs (F+7) c (.app "cxV"
         [.add (.mul (.lit 3) (.sub (.var "i") (.lit 1))) (.lit 2),
           .add (.mul (.lit 3) (.var "i")) (.lit 2), .var "z"]) =
@@ -312,7 +311,7 @@ theorem cell_pair (k : ReverseCell) (v : String → Nat) (h : Geometry k v) (f g
       (by simp (disch := omega) only [cxA, update_neq]; exact hfr)
       (by simp (disch := omega) only [cxA, update_neq]; exact hgr) hcls
   | interior =>
-    have hi : 1 ≤ v "i" := by simpa using! hk
+    have hi : 1 ≤ v "i" := by simpa using hk
     simp only [width] at hw
     simp only [command, maIntRevCom, c_eval_useq]
     rw [HoareAddNoCarryCoherent.cnot_pair _ _ _ (by omega) (by omega) (by omega),
@@ -323,7 +322,7 @@ theorem cell_pair (k : ReverseCell) (v : String → Nat) (h : Geometry k v) (f g
       (by simp (disch := omega) only [cxA, update_neq]; exact hfr)
       (by simp (disch := omega) only [cxA, update_neq]; exact hgr) hcls
   | last =>
-    have hi : 1 ≤ v "i" := by simpa using! hk
+    have hi : 1 ≤ v "i" := by simpa using hk
     simp only [width] at hw
     simp only [command, maLastRevCom, c_eval_useq]
     rw [HoareAddNoCarryCoherent.cnot_pair _ _ _ (by omega) (by omega) (by omega)]
@@ -355,7 +354,7 @@ theorem cls_pre (k : ReverseCell) (i : Nat) (hk : k = .first ∨ 1 ≤ i) (f : N
   cases k with
   | first => simp (disch := omega) only [clsL, pre, relW, q0W, q1W, cxA, update_neq]
   | interior =>
-    have hi : 1 ≤ i := by simpa using! hk
+    have hi : 1 ≤ i := by simpa using hk
     simp (disch := omega) only [clsL, pre, relW, q0W, q1W, cxA, update_neq,
       FormalRV.Audit.Shared.ConstCarry.update_at]
   | last => rfl
@@ -377,12 +376,12 @@ theorem cls_clr (k : ReverseCell) (i cb z : Nat) (hk : k = .first ∨ 1 ≤ i) (
     simp only [width] at hw
     simp (disch := omega) only [clsL, testBit_clr1, ite_eq_right]
   | interior =>
-    have hi : 1 ≤ i := by simpa using! hk
+    have hi : 1 ≤ i := by simpa using hk
     simp only [width] at hw
     simp (disch := omega) only [clsL, cxA, update_neq, FormalRV.Audit.Shared.ConstCarry.update_at,
       testBit_clr1, ite_eq_right]
   | last =>
-    have hi : 1 ≤ i := by simpa using! hk
+    have hi : 1 ≤ i := by simpa using hk
     simp only [width] at hw
     simp (disch := omega) only [clsL, cxA, update_neq, FormalRV.Audit.Shared.ConstCarry.update_at,
       testBit_clr1, ite_eq_right]
@@ -589,13 +588,13 @@ theorem lower_mixture (k : ReverseCell) (G : Nat) (v : String → Nat)
       aenv (v "dim") env 0 with
   | none => simp [hs] at he
   | some D =>
-    have hd : c_eval D = c_eval C := by simpa only [hs, Option.map_some, Option.some.injEq] using! he
+    have hd : c_eval D = c_eval C := by simpa only [hs, Option.map_some, Option.some.injEq] using he
     refine ⟨D, rfl, fun f hf ↦ ?_⟩
     rw [hd]
     apply hm f
     intro i hi
     have hi0 : i = 0 := by omega
-    simpa only [hi0, Nat.add_zero] using! hf
+    simpa only [hi0, Nat.add_zero] using hf
 
 /-- The unplaced last cell's source row is a universal Hoare contract for its parsed gadget. -/
 theorem parsed (k : ReverseCell) (hk : k = .last) (F G : Nat) (c : Ctx) (v : String → Nat)
@@ -724,7 +723,7 @@ theorem cell_pair_at (k : ReverseCell) (hk : k ≠ .last) (v : String → Nat) (
       (by simp (disch := omega) only [cxA, update_neq]; exact hfr)
       (by simp (disch := omega) only [cxA, update_neq]; exact hgr) hcls
   | interior =>
-    have hi : 1 ≤ v "i" := by simpa using! hk1
+    have hi : 1 ≤ v "i" := by simpa using hk1
     simp only [width] at hw
     show _ = (1 / 2 : ℂ) • mix (v "dim") [v "cb"]
       (outerOf (v "dim") (shiftMap off (vMInt (v "i")) f) (shiftMap off (vMInt (v "i")) g))
@@ -769,8 +768,8 @@ theorem action_word_at (k : ReverseCell) (dim i cb off z : Nat) (hw : off + widt
       by_cases h2 : j + off = cb
       · rw [ite_eq_left (by omega), ite_eq_left h2]
       · rw [ite_eq_right (by omega), ite_eq_right h2]
-  · rw [shiftMap_below _ _ _ q (by omega), testBit_clr1, ite_eq_right (by omega), ite_eq_left (by omega),
-      ite_eq_left (by omega)]
+  · rw [shiftMap_below _ _ _ q (by omega), testBit_clr1, ite_eq_right (by omega),
+      ite_eq_left (by omega), ite_eq_left (by omega)]
 
 /-- the pair action of a placed cell on the words of one class -/
 theorem cell_pairs_at (k : ReverseCell) (hk : k ≠ .last) (v : String → Nat) (off : Nat)
@@ -815,11 +814,11 @@ theorem geometry_of_requires_P (k : ReverseCell) (hk : k ≠ .last) (F : Nat) (c
   | first =>
     unfold row firstRow at hr
     simp only [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_lit_any,
-      evalF_add_any, evalF_mul_any, hd, hi, hcb, hb,
-      ← Nat.cast_mul, ← Nat.cast_add, toI_natCast] at hr
+      evalF_add_any, hd, hcb, hb,
+      ← Nat.cast_add, toI_natCast] at hr
     norm_num at hr
     norm_cast at hr
-    simpa [GeometryAt, width] using! hr
+    simpa [GeometryAt, width] using hr
   | interior =>
     unfold row interiorRow at hr
     simp only [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_lit_any,
@@ -844,7 +843,7 @@ theorem cls_value_P (k : ReverseCell) (hk : k ≠ .last) (F : Nat) (c : Ctx) (i 
     exact relCls_value (F+6) c _ _ _ _ 2 0 1 _ (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
       (evalF_lit_any _ _ _ _) (vx _ _)
   | interior =>
-    have hi1 : 1 ≤ i := by simpa using! hk1
+    have hi1 : 1 ≤ i := by simpa using hk1
     have hcx : SExpr.evalF gDefs (F+7) c (.app "cxV"
         [.add (.mul (.lit 3) (.sub (.var "i") (.lit 1))) (.lit 2),
           .add (.mul (.lit 3) (.var "i")) (.lit 2), zS]) =
@@ -879,7 +878,7 @@ theorem word_value_P (k : ReverseCell) (hk : k ≠ .last) (F : Nat) (c : Ctx) (a
     exact placed_value (F+8) c a off z "vMInt" [.var "i"]
       (vMIntNat i) hb
       (ma_vMInt_value F _ _ _ i _ (HoareForwardSource.var_value _ _ c a z "i" i (by decide) hi)
-        (shr_value _ c a off z hb) (by simpa using! hk1))
+        (shr_value _ c a off z hb) (by simpa using hk1))
   | last => exact absurd rfl hk
 
 /-- The placed relation-class row of each measured reverse cell the adder calls, from its
@@ -941,7 +940,7 @@ theorem requires_of_geometry_P (k : ReverseCell) (hk : k ≠ .last) (F : Nat) (c
         (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ hcb) h2,
       holds_lt _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb) (valN_var _ _ _ _ _ hd) h3⟩
   | interior =>
-    have hi1 : 1 ≤ v "i" := by simpa using! h1
+    have hi1 : 1 ≤ v "i" := by simpa using h1
     simp only [width] at h2
     exact ⟨holds_le _ _ _ _ _ 1 _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hi) hi1,
       holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _

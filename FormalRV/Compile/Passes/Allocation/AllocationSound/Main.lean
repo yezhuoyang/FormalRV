@@ -19,8 +19,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv NExpr)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext VGadget rvDatabase Visible vbinders vbelow vcalls
-  visible_bind staticCtx static_visible)
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext VGadget rvDatabase Visible vbinders
+  vbelow vcalls visible_bind staticCtx static_visible)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.Passes.Allocation
 
@@ -166,7 +167,8 @@ theorem allocBody_items (call : ACall) :
         | Except.error e => Except.error e
         | Except.ok L₁ => allocBody call env .skip L₁) = _
       have hf : (fun j ↦ allocBody call (env.bind v (env.eval lo + j))
-          (Conv.ofItems (Conv.items b))) = (fun j ↦ allocBody call (env.bind v (env.eval lo + j)) b) := by
+          (Conv.ofItems (Conv.items b))) =
+          (fun j ↦ allocBody call (env.bind v (env.eval lo + j)) b) := by
         funext j L'
         exact hb _ L'
       simp only [allocBody]
@@ -188,7 +190,7 @@ allocates exactly as the output does. -/
 theorem allocBody_conv {call : ACall} (hcall : ACallRespects call) {q q' : Prog}
     (h : Conv.conv q q' = true) (env : Env) (L : Ledger) :
     allocBody call env q' L = allocBody call env q L := by
-  have hn : Conv.normal q = Conv.normal q' := by simpa [Conv.conv] using! h
+  have hn : Conv.normal q = Conv.normal q' := by simpa [Conv.conv] using h
   have hnorm : ∀ x, allocBody call env (Conv.normal x) L = allocBody call env x L := fun x ↦ by
     simp only [Conv.normal]
     rw [allocBody_ofItems, allocBody_items, allocBody_cProg hcall]
@@ -397,9 +399,9 @@ theorem allocCallsOK_fuel {vgs : List VGadget} {qgs : List Gadget}
           ⟨zeroCursors, [], [], 0, sg.finish.mirror⟩ L := by
         refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_, fun s q hs ↦ absurd hs List.not_mem_nil⟩
         · have := hgood.phys i hi
-          simpa [Env.physAt, calleeEnv, zeroCursors, Env.eval_lit] using! this
+          simpa [Env.physAt, calleeEnv, zeroCursors, Env.eval_lit] using this
         · have := hgood.log i hi
-          simpa [calleeEnv, zeroCursors, Env.eval_lit] using! this
+          simpa [calleeEnv, zeroCursors, Env.eval_lit] using this
       obtain ⟨L2, hrun, hgood2, hgrow⟩ := lays_alloc ih (allocSelfCallsOK_of_callsOK hlaid hRg ih)
         hlays (staticCtx P vctx vg args δ) (calleeEnv env sg.params args δ Γ.cur) hAc
         (static_visible R P vctx vg args δ hlen2 hnb') (by simp [calleeEnv, hglob]) hbinders

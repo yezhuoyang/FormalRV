@@ -7,8 +7,8 @@ import FormalRV.Shor.Program.Layering
 -- claim has to name which of the two spaces it is about.  §10a-ter-bis and §10b.
 import FormalRV.Shor.Program.Elaborate
 -- `outcomeProb` — the shipped single-wire Born read-off; `N` reads one target wire, so no band
--- generalisation is needed here (contrast `FormalRV/Examples/DJ/GadgetSpec.lean` §3, which had to add one).
--- Its closure also supplies `CircTwoRailBridge.pureOf`.
+-- generalisation is needed here (contrast `FormalRV/Examples/DJ/GadgetSpec.lean` §3, which had to
+-- add one). Its closure also supplies `CircTwoRailBridge.pureOf`.
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 -- `conj_outer_product` (used by `demoStepU`) lives here.  `measANDUncompute_perfect`, the
 -- coherence theorem for Gidney's X-basis measured AND-uncompute, does not apply to the shipped
@@ -24,12 +24,12 @@ import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.RecordedRelease
 # Lookup spec: the program and the spec fields
 
 This part fixes `lookupProg`, its table environment `lookupAenv`, environment `lookupEnv`, fuel
-`lookupFuel` and lowering `lookupLower`, and defines the `GadgetSpec` fields: the layout precondition
-`LookupW`, the circuit-free ideal load `loadAt` with the states `inVec` and `outVec`, the coherent
-load `lookupS` with its record-sliced reading `lookupS_recorded` and the weaker per-address
-`lookup_S_classical`, ancilla cleanliness `lookupA` under `cleanInput`, the cost closed form
-`lookupCost` behind `lookupRcount` and `lookupRdepth`, and the non-vacuity clauses `lookupNmoves` and
-`lookupNfalse` at the demo point `demoTbl`.
+`lookupFuel` and lowering `lookupLower`, and defines the `GadgetSpec` fields: the layout
+precondition `LookupW`, the circuit-free ideal load `loadAt` with the states `inVec` and `outVec`,
+the coherent load `lookupS` with its record-sliced reading `lookupS_recorded` and the weaker
+per-address `lookup_S_classical`, ancilla cleanliness `lookupA` under `cleanInput`, the cost closed
+form `lookupCost` behind `lookupRcount` and `lookupRdepth`, and the non-vacuity clauses
+`lookupNmoves` and `lookupNfalse` at the demo point `demoTbl`.
 -/
 
 open FormalRV.QParamSpec
@@ -52,13 +52,15 @@ open Matrix
 
 /-! ## §1. The program, its environments, and its fuel — the `GadgetSpec` data fields -/
 
-/-- **The circuit.**  Not a copy: the canonical term of `lookup` in `FormalRV/QParamSpec/Programs.lean`. -/
+/-- **The circuit.**  Not a copy: the canonical term of `lookup` in
+`FormalRV/QParamSpec/Programs.lean`. -/
 def lookupProg : Circ := FormalRV.QParamSpec.Programs.lookup
 
 /-- Where its `call`s resolve.  Closure: `unaryQROM → unaryQROMSeg` (self-recursive), both in the
-Gidney library.  `FormalRV.QParamSpec.Oracles.exerciseGadgets` is prepended for uniformity with the other four
-lanes; `GadgetEnv.find` takes the first match and the two share no name, so this is the same
-environment `FormalRV.QParamSpec.GadgetLibrary.fullEnv` would give — without running `Emit`'s file-writing `#eval`. -/
+Gidney library.  `FormalRV.QParamSpec.Oracles.exerciseGadgets` is prepended for uniformity with the
+other four lanes; `GadgetEnv.find` takes the first match and the two share no name, so this is the
+same environment `FormalRV.QParamSpec.GadgetLibrary.fullEnv` would give — without running `Emit`'s
+file-writing `#eval`. -/
 def lookupGenv : GadgetEnv :=
   FormalRV.QParamSpec.Oracles.exerciseGadgets ++ FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets
 
@@ -98,8 +100,8 @@ fuel deeper (§10a-bis).  The `isGround` claim is not a `#guard`:
 `FormalRV/Examples/Lookup/Structure.lean`'s `lookupElab_isGround` proves it ∀ `d`, ∀ `W`, ∀ layout,
 ∀ table, by induction on the `unaryQROMSegCoh` recursion — the kernel never has to reduce
 `isGround` on a concrete term.  The law does not depend on `W` or on the layout, and that is
-proved rather than measured.  Fuel is the knob that fails silently (`elab_fuel_zero`); here it cannot,
-because too little fuel leaves a `.call` and `Circ.toBaseCom` then returns `none` — a failed
+proved rather than measured.  Fuel is the knob that fails silently (`elab_fuel_zero`); here it
+cannot, because too little fuel leaves a `.call` and `Circ.toBaseCom` then returns `none` — a failed
 `lookup_W`, not a weaker theorem. -/
 def lookupFuel (d : Nat) : VarEnv → Nat := fun _ => 6 * d + 10
 
@@ -118,19 +120,20 @@ noncomputable def lookupLower (tbl : List Nat)
 /-! ## §2. `W` — well-formedness.  Highest priority: without these the claim is about another
 operator (`SPEC_NORM.md` §1).
 
-Eight of the nine clauses are the parse of the `.prog` file.  `FormalRV/Examples/Lookup/LookupLegacy.prog`
-has a `spec program:` block whose `requires` line carries `hd`, `hW`, `hstride`, `hanc`, `hpos`,
-`hctrl`, `hdim`, `hword`, and `lookup_requires` below is its parse (`spec_def`, the same mechanism
-and the same `parseChecked` as `prog_def lookup`), so the precondition and the circuit it is about
-come from one text.
+Eight of the nine clauses are the parse of the `.prog` file.
+`FormalRV/Examples/Lookup/LookupLegacy.prog` has a `spec program:` block whose `requires` line
+carries `hd`, `hW`, `hstride`, `hanc`, `hpos`, `hctrl`, `hdim`, `hword`, and `lookup_requires` below
+is its parse (`spec_def`, the same mechanism and the same `parseChecked` as `prog_def lookup`), so
+the precondition and the circuit it is about come from one text.
 
 One clause is not in the `.prog` file and is Lean-side glue, as `env = groverEnv …` is for Grover.
 It is conjoined to the parse in `LookupW` below.
 
-  * `hlen : tbl.length = 2 ^ d` is not expressible, by design.  `FormalRV/QParamSpec/QParam/GRAMMAR.md` §4
-    declares array parameters total (*"indexed `T[e]`, total — `T[k]` defined ∀ k"*), and the
-    interpreter's `ArrEnv` is `List (String × (Nat → Nat))` with no length at all.  A length
-    operator would be a new `GExpr` constructor, which `GRAMMAR.md` deliberately excludes.
+  * `hlen : tbl.length = 2 ^ d` is not expressible, by design.
+    `FormalRV/QParamSpec/QParam/GRAMMAR.md` §4 declares array parameters total (*"indexed `T[e]`,
+    total — `T[k]` defined ∀ k"*), and the interpreter's `ArrEnv` is `List (String × (Nat → Nat))`
+    with no length at all.  A length operator would be a new `GExpr` constructor, which `GRAMMAR.md`
+    deliberately excludes.
 
 `hword` reads the table.  The line `∀ k < 2^d . T[k] < 2^W` parses (`SProp.allLt`, `GExpr.idx`, and
 `holdsIn`'s `allLt` arm is literally `∀ x, x < b.eval … → holdsIn ((v,x) :: env) …`).
@@ -147,9 +150,9 @@ would read `∀ k < 2^d, 0 < 2^W` — true at every table, asserting nothing abo
 `lookup_requires.holds` at the real `aenv` is `Iff.rfl`-equal to
 `… ∧ ∀ k, k < 2^d → tbl.getD k 0 < 2^W`. -/
 
-/-! **`lookup_requires` — the parsed `requires` of `FormalRV/Examples/Lookup/LookupLegacy.prog`**: eight of
-the nine `W` clauses, as data.  The `Prop` appears only when `SProp.holds` is applied, in `LookupW`.
-A `spec_def` cannot carry a `/-- … -/` docstring, hence this `/-! … -/`. -/
+/-! **`lookup_requires` — the parsed `requires` of `FormalRV/Examples/Lookup/LookupLegacy.prog`**:
+eight of the nine `W` clauses, as data.  The `Prop` appears only when `SProp.holds` is applied, in
+`LookupW`. A `spec_def` cannot carry a `/-- … -/` docstring, hence this `/-! … -/`. -/
 spec_def lookup_requires from "FormalRV/Examples/Lookup/LookupLegacy.prog" for "program"
 
 /-- **The preconditions**, on the numbers and on the table.  Nine clauses; sharpenings 1–5 of the
@@ -342,9 +345,9 @@ has no state argument.
 The third clause narrows `lookupS`/`lookupS_recorded`/`lookupA` (none of the three is proved),
 and it is needed: the X-basis measured AND-uncompute XORs its outcome into the record slot, so a
 slot that does not start at `|0⟩` carries the wrong outcome and the `cif` correction fires on the
-wrong branch.  That is the `hclear` hypothesis of `RecordedRelease.ff_mxAtCell_records_and_releases`,
-whose docstring marks it load-bearing; without it `S` is false for a reason unrelated to the
-algorithm.
+wrong branch.  That is the `hclear` hypothesis of
+`RecordedRelease.ff_mxAtCell_records_and_releases`, whose docstring marks it load-bearing; without
+it `S` is false for a reason unrelated to the algorithm.
 
 The band is `[ctrl+1, ctrl+2^d)` because the record base is the program's qubit width `ctrl + 1`.
 `LookupW.hdim` puts that band inside `dim`; this clause puts it in `|0⟩`.  Both are needed —
@@ -354,7 +357,8 @@ def cleanInput (d ancBase ctrl : Nat) (f : Nat → Bool) : Prop :=
     ∧ (∀ j, j < 2 ^ d - 1 → f (ctrl + 1 + j) = false)
 
 /-- The state is supported in the `b`-eigenspace of wire `q`: `P ρ Pᴴ = ρ`.  The `outcomeProb`
-shape (`outcomeProb` in `FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircBornRail.lean`), so `A` and the Born read-off speak the same projector. -/
+shape (`outcomeProb` in `FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircBornRail.lean`), so
+`A` and the Born read-off speak the same projector. -/
 def SupportedAt (dim q : Nat) (b : Bool) (ρ : DensityMat dim) : Prop :=
   proj q dim b * ρ * (proj q dim b)ᴴ = ρ
 
@@ -491,10 +495,10 @@ real only because `S` is not yet proved in general. -/
   dirty.  `SPECS.md` §4's `A` line does not mention this wire at all; `A3` is what makes the
   omission refutable rather than rhetorical.  Its hypothesis `∃ k < 2^d, α k ≠ 0` is not decoration:
   at `α = 0` the state is the zero matrix and every support claim holds trivially.
-  **And `A3` is not an independent guard** — the same honesty `FormalRV/Examples/DJ/GadgetSpec.lean` records
-  about its own `A3`.  Given `A2` and a non-zero state, `A3` follows (a state cannot be supported in
-  both eigenspaces of one wire).  It is kept for its documentary role — deleting it is what a
-  "tidying" hand would have to do — and must not be counted as a third independent clause.
+  **And `A3` is not an independent guard** — the same honesty `FormalRV/Examples/DJ/GadgetSpec.lean`
+  records about its own `A3`.  Given `A2` and a non-zero state, `A3` follows (a state cannot be
+  supported in both eigenspaces of one wire).  It is kept for its documentary role — deleting it is
+  what a "tidying" hand would have to do — and must not be counted as a third independent clause.
 
 Support-in-the-eigenspace rather than a partial trace: a state supported in the range of a rank-one
 `P` on one wire is that wire's pure state tensored with the rest.

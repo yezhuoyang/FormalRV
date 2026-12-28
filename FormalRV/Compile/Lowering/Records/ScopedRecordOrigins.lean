@@ -4,11 +4,12 @@ import FormalRV.Compile.Lowering.Records.RecordFamilies
 /-!
 # Record origins for scoped relocation
 
-This module tags record exports with their origin (`Export`), distinguishing imported producers from local
-producers during relocation (`erase`, `shift`, `move`, `movePair`). Scalar selector synthesis (`readOne`,
-`resolve`, `selector`) preserves newest-writer barriers, as `readOne_sound`, `resolve_sound`, `lookup`,
-`readOne_move`, `resolve_move` and `selector_move` prove. A retained family is refused explicitly here, since
-resolving it needs the index inversion that a symbolic family-selector rule supplies.
+This module tags record exports with their origin (`Export`), distinguishing imported producers from
+local producers during relocation (`erase`, `shift`, `move`, `movePair`). Scalar selector synthesis
+(`readOne`, `resolve`, `selector`) preserves newest-writer barriers, as `readOne_sound`,
+`resolve_sound`, `lookup`, `readOne_move`, `resolve_move` and `selector_move` prove. A retained
+family is refused explicitly here, since resolving it needs the index inversion that a symbolic
+family-selector rule supplies.
 -/
 
 namespace FormalRV.Compile.ScopedRecordOrigins
@@ -106,7 +107,7 @@ theorem readOne_sound (env : Environment) (reg : CReg) (index : IdxExpr) (entry 
       | error message => simp [readOne, found, Except.bind, Bind.bind] at accepted
       | ok band =>
           have equal : band.map (fun b ↦ (b, depth)) = result := by
-            simpa [readOne, found, Except.bind, Bind.bind, Except.pure, Pure.pure] using! accepted
+            simpa [readOne, found, Except.bind, Bind.bind, Except.pure, Pure.pure] using accepted
           rw [← equal]
           cases band <;>
             simp [RecordFamilies.readOne, found, Except.bind, Bind.bind, Except.pure, Pure.pure]
@@ -124,12 +125,12 @@ theorem resolve_sound (env : Environment) (reg : CReg) (index : IdxExpr) (entrie
           have head := readOne_sound env reg index entry band found
           cases band with
           | none =>
-              have tail := ih (by simpa [resolve, found, Except.bind, Bind.bind] using! accepted)
+              have tail := ih (by simpa [resolve, found, Except.bind, Bind.bind] using accepted)
               simpa only [erase, List.map_cons, RecordFamilies.resolve, head, Option.map_none,
-                Except.bind, Bind.bind] using! tail
+                Except.bind, Bind.bind] using tail
           | some pair =>
               have equal : some pair = result := by
-                simpa [resolve, found, Except.bind, Bind.bind] using! accepted
+                simpa [resolve, found, Except.bind, Bind.bind] using accepted
               rw [← equal]
               simp [erase, RecordFamilies.resolve, head, Except.bind, Bind.bind]
 

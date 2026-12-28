@@ -4,10 +4,10 @@ import FormalRV.QParamSpec.Hoare.Record.RecordNormalization
 /-!
 # Weights and scaled kets of the X-readout branches
 
-This module shows that the actual X-readout branches have weights determined by their phase-bearing family
-(`chain_family_weight`) and admit the explicit square-root ket scaling intended for conditional source
-assertions (`chain_family_scaled_ket`). These are instrument facts, not implementations of a parsed
-conditional contract.
+This module shows that the actual X-readout branches have weights determined by their phase-bearing
+family (`chain_family_weight`) and admit the explicit square-root ket scaling intended for
+conditional source assertions (`chain_family_scaled_ket`). These are instrument facts, not
+implementations of a parsed conditional contract.
 -/
 
 set_option autoImplicit false

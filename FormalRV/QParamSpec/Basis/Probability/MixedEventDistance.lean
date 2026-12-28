@@ -8,12 +8,12 @@ import FormalRV.QParamSpec.Basis.ForgetMix
 
 This module transports event-probability error bounds through convex mixtures, for the existing
 density-matrix event meaning and the exact record mixture used by coherent measured release. All
-branches use the same event and the same weights (`diagonal_mixture_error`, `pure_mixture_error`), and the
-parsed `Pr[predicate]` meaning is linear (`eventProb_add`, `eventProb_smul`) and obeys the same transport
-(`eventProb_mixture_error`). For the release mixture, `normalized_mix_eq_sum`,
-`record_mix_eventProb_error`, `forgetRest_normalized_mix`, `flipBy_born_error`, `record_mix_born_error`
-and `record_mix_isometry_error` give the bounds. The record mixture remains a density matrix; no pure
-superposition replaces its branches.
+branches use the same event and the same weights (`diagonal_mixture_error`, `pure_mixture_error`),
+and the parsed `Pr[predicate]` meaning is linear (`eventProb_add`, `eventProb_smul`) and obeys the
+same transport (`eventProb_mixture_error`). For the release mixture, `normalized_mix_eq_sum`,
+`record_mix_eventProb_error`, `forgetRest_normalized_mix`, `flipBy_born_error`,
+`record_mix_born_error` and `record_mix_isometry_error` give the bounds. The record mixture remains
+a density matrix; no pure superposition replaces its branches.
 -/
 
 set_option autoImplicit false
@@ -125,7 +125,7 @@ private theorem eventProb_weighted_sum {ι : Type*} (de : DefEnv) (fuel : Nat)
   | empty =>
     simp only [Finset.sum_empty]
     have h := eventProb_smul de fuel c dim 0 (0 : DensityMat dim) pr
-    simpa using! h
+    simpa using h
   | @insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha, eventProb_add, eventProb_smul, ih]
 
@@ -232,7 +232,7 @@ theorem flipBy_born_error (dim : Nat) (mask : List Nat)
   rw [hp ψ, hp φ]
   simp_rw [pure_diagonal]
   apply Real.le_sqrt_of_sq_le
-  simpa only [sq_abs] using! born_event_isometry_sub_sq_le event U hU ψ φ hψ hφ
+  simpa only [sq_abs] using born_event_isometry_sub_sq_le event U hU ψ φ hψ hφ
 
 /-- The actual normalized record mixture satisfies the pure-vector event bound, even while
 the records remain present. A single selected event is used in every paired mask branch. -/

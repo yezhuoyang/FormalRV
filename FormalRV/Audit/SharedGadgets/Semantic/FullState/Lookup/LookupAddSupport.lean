@@ -5,15 +5,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.QromRow
 /-!
 # What the three rows of `gLaRunwayAt` need: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddSupport` that read no
-program: `maskN_congr`, `posGetN_congr`, `bandFrame_setRegN_on`, `bandFrame_setRegN_dep`,
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddSupport` that
+read no program: `maskN_congr`, `posGetN_congr`, `bandFrame_setRegN_on`, `bandFrame_setRegN_dep`,
 `bandFrame_setRegSN0`, `gapRest_split2`. GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddSupport` keeps the rows that read
 `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gLaRunwayAt`: what its three rows need
 
@@ -71,7 +70,7 @@ theorem bandFrame_setRegSN0 (b s n lo hi : Nat) (hs : 0 < s)
   by_cases hq' : ∃ i, i < n ∧ q = b + s * i
   · obtain ⟨i, hi, rfl⟩ := hq'
     rw [setRegSN_at hs hi, setRegSN_at hs hi]
-  · push_neg at hq'
+  · push Not at hq'
     rw [setRegSN_off hs hq', setRegSN_off hs hq', hxy q hq]
 
 theorem gapRest_split2 {dim a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) (hc : c ≤ dim) :

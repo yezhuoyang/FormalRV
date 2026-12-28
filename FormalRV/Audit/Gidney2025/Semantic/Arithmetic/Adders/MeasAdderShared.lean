@@ -4,15 +4,17 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 /-!
 # Gidney 2025's measured-adder core is MeasAdder's, transported
 
-This module transports the measured adder of `MeasAdderLegacy.prog` to `Gidney2025.prog`. Eleven gadgets
-appear in both programs under the same names with the same bodies (`gidneyAddMeasured`, `gidneyForward`,
-`gidneyForwardProp`, `gidneyFirst`, `gidneyInterior`, `gidneyLast`, `finalCxCascade`, `gidneyMeasReverse`,
-`gidneyMeasLastRev`, `gidneyMeasInteriorRev`, `gidneyMeasFirstRev`); §1 shows that the two `prog_env`s emit
-the same `Circ` for each at symbolic arguments (`gidneyFirst_agrees`, ..., `gidneyAddMeasured_agrees`), so
-the lowerings transport (§2: `g_finalCxCascade_lower`, `g_gidneyForwardProp_lower`, ...). §3 lowers
-`gidneyAddNoCarry`, which MeasAdder does not have (`g_addNoCarry_lower`); §4 shows that the measured adder
-adds (`g_addMeasured_adds`); §5 identifies `ncCell` with MeasAdder's own cell command (`ncCell_eq_maCells`);
-§6 gives the carry-free tail's mixture ledger (`MxLC_ncTail`); §V holds the controls.
+This module transports the measured adder of `MeasAdderLegacy.prog` to `Gidney2025.prog`. Eleven
+gadgets appear in both programs under the same names with the same bodies (`gidneyAddMeasured`,
+`gidneyForward`, `gidneyForwardProp`, `gidneyFirst`, `gidneyInterior`, `gidneyLast`,
+`finalCxCascade`, `gidneyMeasReverse`, `gidneyMeasLastRev`, `gidneyMeasInteriorRev`,
+`gidneyMeasFirstRev`); §1 shows that the two `prog_env`s emit the same `Circ` for each at symbolic
+arguments (`gidneyFirst_agrees`, ..., `gidneyAddMeasured_agrees`), so the lowerings transport (§2:
+`g_finalCxCascade_lower`, `g_gidneyForwardProp_lower`, ...). §3 lowers `gidneyAddNoCarry`, which
+MeasAdder does not have (`g_addNoCarry_lower`); §4 shows that the measured adder adds
+(`g_addMeasured_adds`); §5 identifies `ncCell` with MeasAdder's own cell command
+(`ncCell_eq_maCells`); §6 gives the carry-free tail's mixture ledger (`MxLC_ncTail`); §V holds the
+controls.
 
 ## The one textual difference
 
@@ -28,14 +30,12 @@ Six gadgets have no counterpart there and sit between the transported core and `
 `addConstNoCarry`. `gidneyAddNoCarry` is the carry-free sibling of `gidneyAddMeasured`
 (`gidneyForwardProp(n-1)` and a measured-reverse tail instead of `gidneyForward(n)` and
 `gidneyMeasReverse`); the others are `prep; adder; prep` conjugations over it. The modular adders
-`maAddConst` / `maCondAdd` of `gidney_modadd.prog` have that conjugation shape but over the unmeasured
-adder, so they are a template for the argument, not a transport source.
+`maAddConst` / `maCondAdd` of `gidney_modadd.prog` have that conjugation shape but over the
+unmeasured adder, so they are a template for the argument, not a transport source.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 400000
-set_option maxHeartbeats 40000000
 
 namespace FormalRV.Audit.Gidney2025.MeasAdderShared
 
@@ -106,7 +106,8 @@ theorem gidneyMeasReverse_agrees (aenv : ArrEnv) (env : VarEnv) (n cb : Nat) :
 /-- **And the whole measured adder, at every width.**  One call pulling in
     `gidneyForward`, `gidneyForwardProp`, `gidneyFirst`, `gidneyInterior`, `gidneyLast`,
     `finalCxCascade`, `gidneyMeasReverse` and the three `Meas*Rev` cells — so it pins the entire
-    shared core in one equation, and it is the gadget `MeasAdderLegacy.prog`'s proved row is about. -/
+    shared core in one equation, and it is the gadget `MeasAdderLegacy.prog`'s proved row is
+    about. -/
 theorem gidneyAddMeasured_agrees (aenv : ArrEnv) (env : VarEnv) (n cb : Nat) :
     elabAt maGadgets aenv 20 env (Circ.call "gidneyAddMeasured" [.lit n, .lit cb] MapExpr.idM)
       = elabAt gGadgets aenv 20 env (Circ.call "gidneyAddMeasured" [.lit n, .lit cb] MapExpr.idM)
@@ -115,8 +116,8 @@ theorem gidneyAddMeasured_agrees (aenv : ArrEnv) (env : VarEnv) (n cb : Nat) :
 /-! ## §2 The transport — `Gidney2025.prog` inherits the lowerings
 
 §1 says the two artifacts emit the same `Circ`.  This turns that into usable facts: every lowering
-`FormalRV/Examples/MeasAdder/Proof.lean` proves — the elaborated gadget as an explicit `BaseCom` — now holds in
-`gGadgets` too, by one rewrite each.  Not a single circuit is re-lowered.
+`FormalRV/Examples/MeasAdder/Proof.lean` proves — the elaborated gadget as an explicit `BaseCom` —
+now holds in `gGadgets` too, by one rewrite each.  Not a single circuit is re-lowered.
 
 The `VarEnv`s here are MeasAdder's, because the arguments are passed as `GExpr.var` and read from
 the environment.  That costs nothing on the Gidney side: the env is used only to evaluate the
@@ -224,8 +225,8 @@ theorem g_maAdd_lower (dim off J CB : Nat) :
 
 `Gidney2025.prog`'s carry-free adder is `gidneyForwardProp(n-1)`, `finalCxCascade(n)`, and a
 measured-uncompute loop whose cell is an `if`.  All four callees are shared with
-`MeasAdderLegacy.prog` (§1), so this needs no new circuit reasoning — only the plumbing that puts the
-three parts together.
+`MeasAdderLegacy.prog` (§1), so this needs no new circuit reasoning — only the plumbing that puts
+the three parts together.
 
 **The loop cell's guard cannot be resolved structurally.**  `gidneyForwardProp`'s cell tests
 `i ≠ 0`, so `cases k` decides it; here the test is `n-2-k ≠ 0`, which depends on both the symbolic
@@ -261,8 +262,8 @@ noncomputable def ncCell (dim off N CB k : Nat) : BaseCom dim :=
 
 /-- **The carry-free adder, lowered, at a symbolic width.**
 
-The three parts are `MeasAdderLegacy.prog`'s own `fpCell` and `relCom` — nothing is re-derived.  This
-is the fact `addConstNoCarry` and `conditionalAddPNC` sit on, and through them `gLoop2Step`. -/
+The three parts are `MeasAdderLegacy.prog`'s own `fpCell` and `relCom` — nothing is re-derived.
+This is the fact `addConstNoCarry` and `conditionalAddPNC` sit on, and through them `gLoop2Step`. -/
 theorem g_addNoCarry_lower (dim off N CB F : Nat) (env venv : List (String × Nat))
     (aenv : ArrEnv := []) :
     (elabAt gGadgets aenv (F + 20) env

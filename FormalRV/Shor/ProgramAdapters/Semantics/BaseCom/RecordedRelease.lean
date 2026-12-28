@@ -22,8 +22,8 @@ depends on the record, and the cell releases the wire (`mxAtCell_hypotheses_inha
 record-aware recogniser for the shape.
 
 The output is a classical-quantum state, not a mixture: the program keeps the record (the paper's
-pass-2 XOR guard reads slot `s`), so each record branch is subnormalised and pure, and the data label
-`g` is the same in both summands. The theorem is an equation, not a bound.
+pass-2 XOR guard reads slot `s`), so each record branch is subnormalised and pure, and the data
+label `g` is the same in both summands. The theorem is an equation, not a bound.
 
 Scope: the statements are about the cell, quantified over `dim`, `recBase`, `off`, `q`, `s` and `f`,
 not about the frozen `gLoop3Step` term, which would need the limb expanded and a prefix- and
@@ -165,7 +165,7 @@ theorem h_branch_density (dim j : Nat) (hj : j < dim) (f : Nat → Bool) (bit : 
       * star ((if bit then (if f j then (-1 : ℂ) else 1) else 1) * (Real.sqrt 2 / 2 : ℂ))
       = (1 : ℂ) / 2 := by
     rcases hsgn with h | h <;> rw [h]
-    · simpa using! FormalRV.Shor.MeasuredANDUncompute.sqrt2_half_mul_star
+    · simpa using FormalRV.Shor.MeasuredANDUncompute.sqrt2_half_mul_star
     · rw [star_mul', star_neg, star_one]
       calc ((-1 : ℂ) * (Real.sqrt 2 / 2 : ℂ)) * ((-1 : ℂ) * star (Real.sqrt 2 / 2 : ℂ))
           = ((Real.sqrt 2 / 2 : ℂ) * star (Real.sqrt 2 / 2 : ℂ)) * ((-1 : ℂ) * (-1 : ℂ)) := by
@@ -195,8 +195,8 @@ Read the conclusion carefully; the shape is the content.
 `hclear` (`f (recBase+s) = false`) is `RecBandClear`'s content at this wire and it is load-bearing:
 without it the recording `X` flips a wire that already read 1 and the record is the negation of the
 outcome — measured, not assumed, at `CircBaseComFF` §FF-H.4's `#guard`s.
-`hne` is `RecBandDisjoint`'s content at this wire and is equally load-bearing: at `off+q = recBase+s`
-the recording `X` would hit the measured wire itself. -/
+`hne` is `RecBandDisjoint`'s content at this wire and is equally load-bearing: at
+`off+q = recBase+s` the recording `X` would hit the measured wire itself. -/
 
 /-- **The recorded X-basis release, on the FF rail.**  Two pure, half-weight branches, the
     same data label in both, distinguished by the record wire. -/
@@ -269,8 +269,8 @@ theorem ff_mxAtCell_records_and_releases (dim recBase off : Nat) (aenv : ArrEnv)
 /-! ## §5. The same fact in `BranchOnRecord` form — after slicing by the record
 
 **The slice is not decoration, and the brief's spelling needed this fix.**  `c_eval` of a
-`Com.meas` returns the sum of the two branches (`c_eval` in `FormalRV/Core/DensitySem.lean`), so the output of §4 is a
-rank-2 cq state.  A postcondition of the form
+`Com.meas` returns the sum of the two branches (`c_eval` in `FormalRV/Core/DensitySem.lean`), so the
+output of §4 is a rank-2 cq state.  A postcondition of the form
 
     BranchOnRecord dim (recBase+s) A B m (c_eval C (pureOf f))
 
@@ -416,7 +416,7 @@ theorem mxAtCell_postcondition_is_record_dependent (dim w : Nat) (hw : w < dim) 
     intro hh
     apply hlab
     have h2 := congrArg (fun M : DensityMat dim => (2 : ℂ) • M) hh
-    simpa [smul_smul, show (2 : ℂ) * ((1 : ℂ) / 2) = 1 by norm_num] using! h2
+    simpa [smul_smul, show (2 : ℂ) * ((1 : ℂ) / 2) = 1 by norm_num] using h2
   exact branchOnRecord_is_record_dependent dim w _ _ hsm
 
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.pureOf_ne_of_bit

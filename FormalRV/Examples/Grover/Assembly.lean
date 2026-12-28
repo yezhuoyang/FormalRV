@@ -5,14 +5,14 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Grover `grover_S` assembly from named pieces
 
-This module reduces the Grover success-probability obligation `grover_S` to named `Prop`s stated on the
-program's own sub-blocks: it splits `groverProg` by `rfl` into the opening Hadamard band `gH`, the iteration
-loop `gK` and the readout band `gR` (`groverProg_split`), states `HBandUniform` and `LoopIsIterate`, and proves
-`grover_S_of_pieces` from them using `L2`, `L3.groverProb_eq_sq` and `Read.grover_readsProb_of_premeasurement`.
-`hBandUniform_holds` discharges the first piece from `Ex1_ParallelH`, so `grover_S_of_loop` leaves
-`LoopIsIterate` as the one hypothesis. `loopIsIterate_interface_is_inhabited` and `loop_lowers_at_every_W`
-show that the remaining piece is not vacuous; `FormalRV.Examples.Grover.Init` gives an independent reduction
-of the same obligation.
+This module reduces the Grover success-probability obligation `grover_S` to named `Prop`s stated on
+the program's own sub-blocks: it splits `groverProg` by `rfl` into the opening Hadamard band `gH`,
+the iteration loop `gK` and the readout band `gR` (`groverProg_split`), states `HBandUniform` and
+`LoopIsIterate`, and proves `grover_S_of_pieces` from them using `L2`, `L3.groverProb_eq_sq` and
+`Read.grover_readsProb_of_premeasurement`. `hBandUniform_holds` discharges the first piece from
+`Ex1_ParallelH`, so `grover_S_of_loop` leaves `LoopIsIterate` as the one hypothesis.
+`loopIsIterate_interface_is_inhabited` and `loop_lowers_at_every_W` show that the remaining piece is
+not vacuous; `FormalRV.Examples.Grover.Init` gives an independent reduction of the same obligation.
 -/
 
 open FormalRV.QParamSpec
@@ -77,7 +77,8 @@ theorem seq_lower_inv (a b : Circ) (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (o
         | _, _ => none := rfl
   rw [hun] at h
   cases ha : a.toBaseCom aenv dim env off with
-  | none => rw [ha] at h; cases hb : b.toBaseCom aenv dim env off <;> rw [hb] at h <;> exact absurd h (by simp)
+  | none => rw [ha] at h; cases hb : b.toBaseCom aenv dim env off <;> rw [hb] at h <;>
+    exact absurd h (by simp)
   | some x =>
       cases hb : b.toBaseCom aenv dim env off with
       | none => rw [ha, hb] at h; exact absurd h (by simp)

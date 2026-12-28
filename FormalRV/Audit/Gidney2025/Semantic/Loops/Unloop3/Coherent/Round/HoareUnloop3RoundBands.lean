@@ -6,14 +6,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnlo
 # Bands of the round row at a context
 
 This module evaluates the round row's bands at a context: the forward records' base, their positions
-(`recPosW`, `recWires`) and every band's wires, as the parsed `assumes` and `ensures` of `gUnloop3Round`
-evaluate them (`rd_bands`); and writing a word on a duplicate-free mapped band (`writeBits_map_at`,
-`writeBits_map_off`).
+(`recPosW`, `recWires`) and every band's wires, as the parsed `assumes` and `ensures` of
+`gUnloop3Round` evaluate them (`rd_bands`); and writing a word on a duplicate-free mapped band
+(`writeBits_map_at`, `writeBits_map_off`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -92,7 +90,8 @@ theorem lkwE_value : SExpr.evalF l3Defs fl ck lkwE = ((lkN w : Nat) : ℂ) := by
   have hp := pw_facts w
   exact valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _
     (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w3")))
-    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w3")) (by omega)) (evalF_lit_any _ _ _ 1)
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w3")) (by omega))
+      (evalF_lit_any _ _ _ 1)
     (by omega)
 
 theorem swE_value : SExpr.evalF l3Defs fl ck HoareLoop3Input.stepExpr = ((swN w : Nat) : ℂ) := by
@@ -111,14 +110,16 @@ theorem cwfE_value (ha : 2 ≤ w "W3a") : SExpr.evalF l3Defs fl ck cwfE = ((CWFN
         (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (swE_value fl ck w hw)) (vv "ell"))
         (evalF_lit_any _ _ _ 1)))) (vv "ell")) (evalF_lit_any _ _ _ 1)
 
-theorem l4wE_value : SExpr.evalF l3Defs fl ck l4wE = ((HoareUnloop3RecordSource.fourthWidth w : Nat) : ℂ) := by
+theorem l4wE_value : SExpr.evalF l3Defs fl ck l4wE =
+    ((HoareUnloop3RecordSource.fourthWidth w : Nat) : ℂ) := by
   have vv (s : String) := valN_var l3Defs fl ck s (w s) (hw s)
   have h1 : w "w4" ≤ 2 ^ w "w4" := (Nat.lt_two_pow_self).le
   have h2 : w "w4" / 2 < 2 ^ (w "w4" / 2) := Nat.lt_two_pow_self
   have h3 : w "w4" - w "w4" / 2 < 2 ^ (w "w4" - w "w4" / 2) := Nat.lt_two_pow_self
   have hhalf := valN_fdiv l3Defs fl ck _ _ _ _ (vv "w4") (evalF_lit_any _ _ _ 2) (by norm_num)
   exact evalF_mul_nat _ _ _ _ _ _ _ (vv "W4") (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
+    (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
       (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w4")) (vv "w4")
         h1)) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 5) (vv "f")))
       (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) hhalf))
@@ -131,8 +132,8 @@ theorem bw2E_value : SExpr.evalF l3Defs fl ck bw2E =
     (valN_var _ _ _ _ _ (hw "W3b"))) (widthE_l3 fl ck w hw)
 
 theorem cbFE_value (ha : 2 ≤ w "W3a")
-    (htop : w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb") :
-    SExpr.evalF l3Defs fl ck cbFE = ((cbFN w : Nat) : ℂ) := by
+    (htop : w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤
+    w "cb") : SExpr.evalF l3Defs fl ck cbFE = ((cbFN w : Nat) : ℂ) := by
   have vv (s : String) := valN_var l3Defs fl ck s (w s) (hw s)
   exact valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "cb")
     (evalF_mul_nat _ _ _ _ _ _ _ (vv "u2") (bw2E_value fl ck w hw)) (by omega))
@@ -145,7 +146,8 @@ end vals
 section bands
 variable (F : Nat) (ck : Ctx) (w : String → Nat) (hw : ∀ s, ck.lookupVar s = (w s : ℂ))
   (ha : 2 ≤ w "W3a")
-  (htop : w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb")
+  (htop : w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤
+    w "cb")
 include hw ha htop
 
 theorem strided3 (fl : Nat) (lo hi : SExpr) (a n : Nat)
@@ -170,8 +172,8 @@ theorem rd_bands :
   have lit (fl n : Nat) := evalF_lit_any l3Defs fl ck n
   have hbw := bw2E_value (F + 1) ck w hw
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa using! wires_range_q l3Defs (F + 1) ck _ _ 0 (w "dim") (lit _ 0) (vv _ "dim")
-  · simpa using! wires_range_q l3Defs (F + 1) ck _ _ 0 (w "cb") (lit _ 0) (vv _ "cb")
+  · simpa using wires_range_q l3Defs (F + 1) ck _ _ 0 (w "dim") (lit _ 0) (vv _ "dim")
+  · simpa using wires_range_q l3Defs (F + 1) ck _ _ 0 (w "cb") (lit _ 0) (vv _ "cb")
   · exact wires_range_q l3Defs (F + 1) ck _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "cb") hbw)
       (vv _ "dim")
   · apply strided3 ck w hw ha htop (F + 1) _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "dlogBase")
@@ -179,8 +181,8 @@ theorem rd_bands :
     rw [show w "dlogBase" + 1 + 3 * (w "W3a" * w "w3") =
       w "dlogBase" + 3 * (w "W3a" * w "w3") + 1 by ring]
     exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "dlogBase")
-      (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 3) (evalF_mul_nat _ _ _ _ _ _ _ (vv _ "W3a") (vv _ "w3"))))
-      (lit _ 1)
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 3)
+      (evalF_mul_nat _ _ _ _ _ _ _ (vv _ "W3a") (vv _ "w3")))) (lit _ 1)
   · have hrw : SExpr.evalF l3Defs (F + 1) ck resWE = ((RWn w : Nat) : ℂ) := by
       have := l3ResW_app_value F ck (.var "W3b") (.var "w3") (.var "ell") (w "W3b") (w "w3")
         (w "ell") (vv _ "W3b") (vv _ "w3") (vv _ "ell")
@@ -199,7 +201,8 @@ theorem rd_bands :
     simp only [Band.wires]
     have hn : SExpr.evalF l3Defs (F + 1) ck recNE = ((recNN w : Nat) : ℂ) :=
       evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv _ "W3a") (lit _ 2) ha)
-        (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "W3b") (vv _ "ell")) (lit _ 1))
+        (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "W3b") (vv _ "ell"))
+        (lit _ 1))
     rw [valN_toN hn]
     have hsp : ((Space.q == Space.c) = false) := by decide
     simp only [hsp, Bool.false_eq_true, ite_false, zero_add]
@@ -209,16 +212,17 @@ theorem rd_bands :
     have vt (s : String) (hs : s ≠ "t") (fl : Nat) :
         SExpr.evalF l3Defs fl (ck.withVar "t" (t : ℂ)) (.var s) = (w s : ℂ) := by
       apply valN_var
-      simpa [Symbolic.Env.update, hs] using! hwt s
+      simpa [Symbolic.Env.update, hs] using hwt s
     have hcf : SExpr.evalF l3Defs F (ck.withVar "t" (t : ℂ)) cbFE = ((cbFN w : Nat) : ℂ) := by
       have hw' : ∀ s, (ck.withVar "t" (t : ℂ)).lookupVar s =
           (Symbolic.Env.update w "t" t s : ℂ) := hwt
       have := cbFE_value F _ (Symbolic.Env.update w "t" t) hw'
-        (by simpa [Symbolic.Env.update] using! ha)
-        (by simpa [Symbolic.Env.update, cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN,
-          bandWidth] using! htop)
+        (by simpa [Symbolic.Env.update] using ha)
+        (by simpa [Symbolic.Env.update, cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN,
+          owN, swN, bandWidth] using htop)
       rw [this]
-      simp [cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth, Symbolic.Env.update]
+      simp [cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth,
+        Symbolic.Env.update]
     have hp := l3RecPos_app_value F (ck.withVar "t" (t : ℂ)) (.var "t") (.var "w3") (.var "W3a")
       (.var "W3b") (.var "ell") (.var "recBase") cbFE t (w "w3") (w "W3a") (w "W3b") (w "ell")
       (w "recBase") (cbFN w)

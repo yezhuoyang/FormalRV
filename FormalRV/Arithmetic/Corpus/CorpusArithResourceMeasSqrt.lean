@@ -6,14 +6,15 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
 
 This module prices the three resource rows `msuMeasBitUncompute`, `msuMeasWordUncompute` and
 `msuAddThenUnlookup` of `MeasuredSqrtUnlookup/measuredsqrt.prog` over the file's own `prog_env msG`
-(40 gadgets). The callee `phPhaseupSkeleton_cost` from `CorpusArithResourcePhaseup` is reused through
-four gadget-lookup `rfl`s (`msG_has_gw`, `msG_has_oh`, `msG_has_pw`, `msG_has_ps`), and each `_cost`
-lemma carries a pricing env `lenv` separate from its elaboration env, so the loop of
+(40 gadgets). The callee `phPhaseupSkeleton_cost` from `CorpusArithResourcePhaseup` is reused
+through four gadget-lookup `rfl`s (`msG_has_gw`, `msG_has_oh`, `msG_has_pw`, `msG_has_ps`), and each
+`_cost` lemma carries a pricing env `lenv` separate from its elaboration env, so the loop of
 `msuMeasWordUncompute`, whose cell reaches the self-recursive `ulGrayWalk`, is priced by the raw
 `cost_call_forRange_sum` with no `groundAfter` side condition. `msuMeasBitUncompute_cost` prices the
-measurement-conditioned `Circ.cif` at its worst-case branch, and the skeleton's counts are named `skT`
-and `skC` (the `.prog` defines `skTof` and `skCliff`). Each row has a `_specCostOK` and a
-`_refutes_a_wrong_clifford` negative control, and `the_measured_addThenUnlookup` checks one instance.
+measurement-conditioned `Circ.cif` at its worst-case branch, and the skeleton's counts are named
+`skT` and `skC` (the `.prog` defines `skTof` and `skCliff`). Each row has a `_specCostOK` and a
+`_refutes_a_wrong_clifford` negative control, and `the_measured_addThenUnlookup` checks one
+instance.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -153,7 +154,7 @@ theorem msuMeasBitUncompute_cost (W1 W2 BASE TO f : Nat) (posE cbE : GExpr) (TVa
           (elabAt msG aenv (g+1) env (Circ.X (GExpr.lit (posE.eval env aenv))))) = _
     refine Eq.trans (cost_seq hSk hX) ?_
     simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq]
-    and_intros <;> first | trivial | omega
+    and_intros <;> trivial
   refine Eq.trans (cost_seq hH (cost_seq hM hcif)) ?_
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, skT, skC]
   and_intros <;> first | trivial | omega

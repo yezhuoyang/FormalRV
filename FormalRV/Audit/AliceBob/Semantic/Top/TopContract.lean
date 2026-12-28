@@ -9,8 +9,8 @@ This module states the row `alicebob` (`abtrow`) at Gidney2025's top command `to
 command `CA` in the place of the approximate modexp whose state after the Hadamards is Gidney2025's
 start invariant `StartInv T u CA`. Everything after the approximate modexp is Gidney2025's, and the
 row's `assumes`, `ensures` and `outcomes` are Gidney2025's top row's; the top `requires` is read
-through the numeric layout `ab_top_num` (`Success/TopClauses`) only, and the bound `2 ≤ mx - my` on the
-readout widths is a hypothesis of `ab_outcome_iff_of`.
+through the numeric layout `ab_top_num` (`Success/TopClauses`) only, and the bound `2 ≤ mx - my` on
+the readout widths is a hypothesis of `ab_outcome_iff_of`.
 
 * `ab_outcome_iff_of`: the row's `outcomes` column at the top's output state `ρ6` is the bound
   `1/8 ≤ Σ_M [goodM M] · topDist M` on the record distribution. It follows Gidney2025's
@@ -23,8 +23,6 @@ readout widths is a hypothesis of `ab_outcome_iff_of`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Top
 
@@ -82,7 +80,7 @@ theorem ab_outcome_iff_of (F3 : Nat) (hrb : c.recBase = u "top")
     unfold W6 at hw
     have hcb := cb_eq u N; have hmx := N.mx1
     rcases List.mem_append.mp hw with h | h
-    · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp (by simpa using! h)
+    · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp (by simpa using h)
       simp only [Q1, HoareQftMeasureValues.inst, v1, q1B] at hj ⊢; simp at hj ⊢; omega
     · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp h
       simp only [Q2, HoareQftMeasureValues.inst, v2, q2B, q1B] at hj ⊢; simp at hj ⊢; omega

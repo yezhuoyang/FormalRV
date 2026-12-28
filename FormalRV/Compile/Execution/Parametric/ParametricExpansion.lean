@@ -4,9 +4,9 @@ import FormalRV.Compile.Execution.Parametric.ParametricReplay
 # Structural loop laws for the source and target interpreters
 
 This module proves structural loop and call laws for the independent source and target interpreters
-(`target_range`, `spine_sequence`, `source_range_plan`, `target_call`, `source_call`). Body obligations are
-local to an arbitrary iteration, so nesting does not require enumerating parameter values. Bounds are
-evaluated before binding the loop variable, preserving lexical scope.
+(`target_range`, `spine_sequence`, `source_range_plan`, `target_call`, `source_call`). Body
+obligations are local to an arbitrary iteration, so nesting does not require enumerating parameter
+values. Bounds are evaluated before binding the loop variable, preserving lexical scope.
 -/
 
 namespace FormalRV.Compile.ParametricExpansion

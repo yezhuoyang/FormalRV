@@ -248,7 +248,8 @@ open FormalRV.QParamPPM (CSite CReg)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand rvDatabase FusedGate FuseKind Trio
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand rvDatabase FusedGate FuseKind Trio
   VContext
   toffPorts toffRecords toffV)
 open FormalRV.Compile.Passes.QecSemantics (surgeryBlock parentBlocks Env)
@@ -360,10 +361,10 @@ def fanTrips (vctx : VContext) (v : String) (lo hi : IdxExpr) (g : GPred) : List
 
 /-! ## §3. The rules -/
 
-/-- **The rules of L5.**  `fams` are the data families, `ck` the number of stabilizers per block of each family's
-code, and `π` gives each surgery its rounds from its target's families (`ProtocolM.at`).
-`C` is the rank ceiling of the body being laid out: every call's rank lies below it.  The
-index `F` lists the facts that hold wherever the judged program runs: the ranges of the
+/-- **The rules of L5.**  `fams` are the data families, `ck` the number of stabilizers per block of
+each family's code, and `π` gives each surgery its rounds from its target's families
+(`ProtocolM.at`). `C` is the rank ceiling of the body being laid out: every call's rank lies below
+it.  The index `F` lists the facts that hold wherever the judged program runs: the ranges of the
 enclosing loop trips and the brackets of the enclosing branch arms. -/
 inductive Lays (fams : List String) (π : ProtocolM) (ck : String → Nat)
     (sums : String → Option GSum)
@@ -386,7 +387,8 @@ inductive Lays (fams : List String) (π : ProtocolM) (ck : String → Nat)
       Lays fams π ck sums C F Γ (.leaf (.measure ops dst))
         (surgeryBlock target (Γ.cur.merged (π.at target) target Γ.blk) (.lit (π.at target).rounds)
           (Γ.cur.syndrome width) (Γ.cur.parent (π.at target) width))
-        { cur := Γ.cur.advance (π.at target) reserve, recs := .bound dst (Γ.cur.selector (π.at target)) :: Γ.recs
+        { cur := Γ.cur.advance (π.at target) reserve,
+          recs := .bound dst (Γ.cur.selector (π.at target)) :: Γ.recs
           ports := Γ.ports, blk := Γ.blk + 1, mirror := Γ.mirror }
   /-- A-MeasureStore: the surgery template, then the outcome stored into the slot's cell of the
   source record register, for a register the program keeps there. -/
@@ -400,10 +402,11 @@ inductive Lays (fams : List String) (π : ProtocolM) (ck : String → Nat)
       (hreserve : ∀ env : Env, env.eval width ≤ env.eval reserve)
       (hmir : dst.reg ∈ Γ.mirror) :
       Lays fams π ck sums C F Γ (.leaf (.measure ops dst))
-        (.seq (surgeryBlock target (Γ.cur.merged (π.at target) target Γ.blk) (.lit (π.at target).rounds)
-            (Γ.cur.syndrome width) (Γ.cur.parent (π.at target) width))
+        (.seq (surgeryBlock target (Γ.cur.merged (π.at target) target Γ.blk)
+        (.lit (π.at target).rounds) (Γ.cur.syndrome width) (Γ.cur.parent (π.at target) width))
           (.stmt (.storeSrc dst.reg dst.idx (.bits .cRec (Γ.cur.selector (π.at target)) 0))))
-        { cur := Γ.cur.advance (π.at target) reserve, recs := .bound dst (Γ.cur.selector (π.at target)) :: Γ.recs
+        { cur := Γ.cur.advance (π.at target) reserve,
+          recs := .bound dst (Γ.cur.selector (π.at target)) :: Γ.recs
           ports := Γ.ports, blk := Γ.blk + 1, mirror := Γ.mirror }
   /-- A-Readout: the destructive readout of a port, for a register the program does not keep;
   the slot is bound to the whole band, and the port is hidden. -/
@@ -436,18 +439,22 @@ inductive Lays (fams : List String) (π : ProtocolM) (ck : String → Nat)
       (hdist : (sdistinct r₀ r₁ && sdistinct r₂ r₃ && sdistinct r₄ r₅) = true)
       (hports : (pdistinct a₀ a₁ && pdistinct a₀ a₂ && pdistinct a₁ a₂) = true)
       (hkind : c.lkind = .z ∧ t.lkind = (match g with | .cx => .x | .cz => .z))
-      (hwidth₁ : ∀ env : Env, env.eval width₁ = (π.at ([c, ancillaFactor Γ.cur.logical .z])).rounds *
+      (hwidth₁ : ∀ env : Env, env.eval width₁ =
+        (π.at ([c, ancillaFactor Γ.cur.logical .z])).rounds *
         cksum ck (parentBlocks (env.target [c, ancillaFactor Γ.cur.logical .z])))
-      (hwidth₂ : ∀ env : Env, env.eval width₂ = (π.at ([ancillaFactor Γ.cur.logical .x, t])).rounds *
+      (hwidth₂ : ∀ env : Env, env.eval width₂ =
+        (π.at ([ancillaFactor Γ.cur.logical .x, t])).rounds *
         cksum ck (parentBlocks (env.target [ancillaFactor Γ.cur.logical .x, t])))
       (hreserve₁ : ∀ env : Env, env.eval width₁ ≤ env.eval reserve₁)
       (hreserve₂ : ∀ env : Env, env.eval width₂ ≤ env.eval reserve₂)
       (hw : π.base.readout .z = some w) (hw0 : 0 < w)
       (hmir : [r₀, r₁, r₂, r₃, r₄, r₅].all (fun r ↦ !Γ.mirror.contains r.reg) = true) :
       Lays fams π ck sums C F Γ (.leaf (.fused g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅))
-        (fusedBlockM (π.at [c, ancillaFactor Γ.cur.logical .z]) (π.at [ancillaFactor Γ.cur.logical .x, t])
+        (fusedBlockM (π.at [c, ancillaFactor Γ.cur.logical .z])
+        (π.at [ancillaFactor Γ.cur.logical .x, t])
           c [t] Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ w)
-        (Γ.afterFusedM (π.at [c, ancillaFactor Γ.cur.logical .z]) (π.at [ancillaFactor Γ.cur.logical .x, t])
+        (Γ.afterFusedM (π.at [c, ancillaFactor Γ.cur.logical .z])
+          (π.at [ancillaFactor Γ.cur.logical .x, t])
           reserve₁ reserve₂ w [a₀, a₁, a₂] [r₀, r₁, r₂, r₃, r₄, r₅])
   /-- A-FusedH: the lattice-surgery `CZ` on `c t` for `H_t CX(c, t) H_t` fused, for record
   registers the program does not keep; the pattern's eighteen records and nine ports are not
@@ -463,9 +470,11 @@ inductive Lays (fams : List String) (π : ProtocolM) (ck : String → Nat)
       (hports : [h₁, p, h₂].all (fun h ↦
         pdistinct h.a₀ h.a₁ && pdistinct h.a₀ h.a₂ && pdistinct h.a₁ h.a₂) = true)
       (hkind : c.lkind = .z ∧ t.lkind = .z)
-      (hwidth₁ : ∀ env : Env, env.eval width₁ = (π.at ([c, ancillaFactor Γ.cur.logical .z])).rounds *
+      (hwidth₁ : ∀ env : Env, env.eval width₁ =
+        (π.at ([c, ancillaFactor Γ.cur.logical .z])).rounds *
         cksum ck (parentBlocks (env.target [c, ancillaFactor Γ.cur.logical .z])))
-      (hwidth₂ : ∀ env : Env, env.eval width₂ = (π.at ([ancillaFactor Γ.cur.logical .x, t])).rounds *
+      (hwidth₂ : ∀ env : Env, env.eval width₂ =
+        (π.at ([ancillaFactor Γ.cur.logical .x, t])).rounds *
         cksum ck (parentBlocks (env.target [ancillaFactor Γ.cur.logical .x, t])))
       (hreserve₁ : ∀ env : Env, env.eval width₁ ≤ env.eval reserve₁)
       (hreserve₂ : ∀ env : Env, env.eval width₂ ≤ env.eval reserve₂)
@@ -473,9 +482,11 @@ inductive Lays (fams : List String) (π : ProtocolM) (ck : String → Nat)
       (hmir : (h₁.records ++ p.records ++ h₂.records).all (fun r ↦ !Γ.mirror.contains r.reg) =
         true) :
       Lays fams π ck sums C F Γ (.leaf (.fusedH c t h₁ p h₂))
-        (fusedBlockM (π.at [c, ancillaFactor Γ.cur.logical .z]) (π.at [ancillaFactor Γ.cur.logical .x, t])
+        (fusedBlockM (π.at [c, ancillaFactor Γ.cur.logical .z])
+        (π.at [ancillaFactor Γ.cur.logical .x, t])
           c [t] Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ w)
-        (Γ.afterFusedM (π.at [c, ancillaFactor Γ.cur.logical .z]) (π.at [ancillaFactor Γ.cur.logical .x, t])
+        (Γ.afterFusedM (π.at [c, ancillaFactor Γ.cur.logical .z])
+          (π.at [ancillaFactor Γ.cur.logical .x, t])
           reserve₁ reserve₂ w (h₁.ports ++ p.ports ++ h₂.ports)
           (h₁.records ++ p.records ++ h₂.records))
   /-- A-FusedPair: the lattice-surgery CNOT from `c` onto `X_t X_u` for `CX(c,t) CX(c,u)` fused,
@@ -490,18 +501,22 @@ inductive Lays (fams : List String) (π : ProtocolM) (ck : String → Nat)
       (hdist : (sdistinct p.r₀ p.r₁ && sdistinct p.r₂ p.r₃ && sdistinct p.r₄ p.r₅ &&
         sdistinct r₆ r₇) = true)
       (hkind : c.lkind = .z ∧ t.lkind = .x ∧ u.lkind = .x)
-      (hwidth₁ : ∀ env : Env, env.eval width₁ = (π.at ([c, ancillaFactor Γ.cur.logical .z])).rounds *
+      (hwidth₁ : ∀ env : Env, env.eval width₁ =
+        (π.at ([c, ancillaFactor Γ.cur.logical .z])).rounds *
         cksum ck (parentBlocks (env.target [c, ancillaFactor Γ.cur.logical .z])))
-      (hwidth₂ : ∀ env : Env, env.eval width₂ = (π.at ([ancillaFactor Γ.cur.logical .x, t, u])).rounds *
+      (hwidth₂ : ∀ env : Env, env.eval width₂ =
+        (π.at ([ancillaFactor Γ.cur.logical .x, t, u])).rounds *
         cksum ck (parentBlocks (env.target [ancillaFactor Γ.cur.logical .x, t, u])))
       (hreserve₁ : ∀ env : Env, env.eval width₁ ≤ env.eval reserve₁)
       (hreserve₂ : ∀ env : Env, env.eval width₂ ≤ env.eval reserve₂)
       (hw : π.base.readout .z = some w) (hw0 : 0 < w)
       (hmir : (p.records ++ [r₆, r₇]).all (fun r ↦ !Γ.mirror.contains r.reg) = true) :
       Lays fams π ck sums C F Γ (.leaf (.fusedPair c t u p a₃ r₆ r₇))
-        (fusedBlockM (π.at [c, ancillaFactor Γ.cur.logical .z]) (π.at [ancillaFactor Γ.cur.logical .x, t, u])
+        (fusedBlockM (π.at [c, ancillaFactor Γ.cur.logical .z])
+        (π.at [ancillaFactor Γ.cur.logical .x, t, u])
           c [t, u] Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ w)
-        (Γ.afterFusedM (π.at [c, ancillaFactor Γ.cur.logical .z]) (π.at [ancillaFactor Γ.cur.logical .x, t, u])
+        (Γ.afterFusedM (π.at [c, ancillaFactor Γ.cur.logical .z])
+          (π.at [ancillaFactor Γ.cur.logical .x, t, u])
           reserve₁ reserve₂ w (p.ports ++ [a₃]) (p.records ++ [r₆, r₇]))
   /-- A-Had: the `H` gadget for ppmc's `H` fused, for record registers the program does not
   keep; the quarters' six records and three ports are not produced (docs §8.11). -/
@@ -513,11 +528,13 @@ inductive Lays (fams : List String) (π : ProtocolM) (ck : String → Nat)
       (hdist : (sdistinct h.r₀ h.r₁ && sdistinct h.r₂ h.r₃ && sdistinct h.r₄ h.r₅) = true)
       (hports : (pdistinct h.a₀ h.a₁ && pdistinct h.a₀ h.a₂ && pdistinct h.a₁ h.a₂) = true)
       (hkind : q.lkind = .z)
-      (hwidth₁ : ∀ env : Env, env.eval width₁ = (π.at ([q.asX, ancillaFactor Γ.cur.logical .z])).rounds *
+      (hwidth₁ : ∀ env : Env, env.eval width₁ =
+        (π.at ([q.asX, ancillaFactor Γ.cur.logical .z])).rounds *
         cksum ck (parentBlocks (env.target [q.asX, ancillaFactor Γ.cur.logical .z])))
       (hwidth₂ : ∀ env : Env, env.eval width₂ = (π.at ([q])).rounds *
         cksum ck (parentBlocks (env.target [q])))
-      (hwidth₃ : ∀ env : Env, env.eval width₃ = (π.at ([ancillaFactor Γ.cur.logical .x, q.asX])).rounds *
+      (hwidth₃ : ∀ env : Env, env.eval width₃ =
+        (π.at ([ancillaFactor Γ.cur.logical .x, q.asX])).rounds *
         cksum ck (parentBlocks (env.target [ancillaFactor Γ.cur.logical .x, q.asX])))
       (hreserve₁ : ∀ env : Env, env.eval width₁ ≤ env.eval reserve₁)
       (hreserve₂ : ∀ env : Env, env.eval width₂ ≤ env.eval reserve₂)
@@ -525,9 +542,11 @@ inductive Lays (fams : List String) (π : ProtocolM) (ck : String → Nat)
       (hw : π.base.readout .z = some w) (hw0 : 0 < w)
       (hmir : h.records.all (fun r ↦ !Γ.mirror.contains r.reg) = true) :
       Lays fams π ck sums C F Γ (.leaf (.hadamard q xFirst h))
-        (hadBlockM (π.at [q.asX, ancillaFactor Γ.cur.logical .z]) (π.at [q]) (π.at [ancillaFactor Γ.cur.logical .x, q.asX])
+        (hadBlockM (π.at [q.asX, ancillaFactor Γ.cur.logical .z]) (π.at [q])
+        (π.at [ancillaFactor Γ.cur.logical .x, q.asX])
           q Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ width₃ reserve₃ w)
-        (Γ.afterHadM (π.at [q.asX, ancillaFactor Γ.cur.logical .z]) (π.at [q]) (π.at [ancillaFactor Γ.cur.logical .x, q.asX])
+        (Γ.afterHadM (π.at [q.asX, ancillaFactor Γ.cur.logical .z]) (π.at [q])
+          (π.at [ancillaFactor Γ.cur.logical .x, q.asX])
           reserve₁ reserve₂ reserve₃ w h.ports h.records)
   | frame {F : List Fact} {Γ : LState} {ops : List Operand} {target : LTarget}
       (htarget : portTargetM fams Γ.ports ops = some target) (hfree : opsFree ops = true) :
@@ -568,12 +587,13 @@ inductive Lays (fams : List String) (π : ProtocolM) (ck : String → Nat)
       (g : IdxExpr) (gv ev : String)
       (hg : ∀ (σ : VarEnv) (aenv : ArrEnv), g.eval σ aenv = if p.eval σ aenv then 1 else 0)
       (hgfree : srcFree g = true) (hgv : reserved gv = true) (hev : reserved ev = true)
-      (hgvΓ : gv ∉ Γ.freeVars) (hevΓ : ev ∉ (⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ : LState).freeVars)
+      (hgvΓ : gv ∉ Γ.freeVars)
+        (hevΓ : ev ∉ (⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ : LState).freeVars)
       (hgvF : gv ∉ factsFV F) (hevF : ev ∉ factsFV F)
       (hgvC : gv ∉ C.freeVars []) (hevC : ev ∉ C.freeVars [])
       (ha : Lays fams π ck sums C (.nz g :: F) Γ a qa Γ₁)
-      (hb : Lays fams π ck sums C (.nz (.sub (.lit 1) g) :: F) ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩
-        b qb Γ₂)
+      (hb : Lays fams π ck sums C (.nz (.sub (.lit 1) g) :: F)
+        ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ b qb Γ₂)
       (hgv₁ : gv ∉ Γ₁.cur.freeVars) (hev₂ : ev ∉ Γ₂.cur.freeVars) :
       Lays fams π ck sums C F Γ (.ite p a b)
         (.seq (.forRange gv (.lit 0) g qa) (.forRange ev (.lit 0) (.sub (.lit 1) g) qb))
@@ -599,7 +619,8 @@ inductive Lays (fams : List String) (π : ProtocolM) (ck : String → Nat)
       (hvW : v ∉ W.freeVars) (hvF : v ∉ factsFV F) (hvC : v ∉ C.freeVars [])
       (hbody : Lays fams π ck sums C (.range v lo hi :: F)
         (Γ.tripX sums b (.sub (.var v) lo) W (ex.map (·.entry lo (.var v)))) b qb Γb)
-      (hex : ∀ e ∈ ex, exportOK sums b v (Γ.tripX sums b (.sub (.var v) lo) W (ex.map (·.entry lo (.var v))))
+      (hex : ∀ e ∈ ex, exportOK sums b v
+        (Γ.tripX sums b (.sub (.var v) lo) W (ex.map (·.entry lo (.var v))))
         Γb e = true) (hexn : (ex.map (·.site.reg)).Nodup)
       (hpitch : ∀ env : Env, env.eval lo ≤ env.eval (.var v) → env.eval (.var v) < env.eval hi →
         Cursors.Within env (Γ.trip sums b (.sub (.var v) lo) W).cur Γb.cur W)
@@ -643,8 +664,8 @@ inductive Lays (fams : List String) (π : ProtocolM) (ck : String → Nat)
   | prepare {F : List Fact} {Γ : LState} {sp : FormalRV.QParamPPM.MagicSpecies} {slot : IdxExpr}
       (hslot : srcFree slot = true) :
       Lays fams π ck sums C F Γ (.leaf (.prepare sp slot))
-        (.seq (.stmt (.alloc .logical (Γ.cur.prepBand sp))) (.stmt (prepStmt sp (Γ.cur.prepBand sp))))
-        (Γ.afterPrep sp slot)
+        (.seq (.stmt (.alloc .logical (Γ.cur.prepBand sp)))
+        (.stmt (prepStmt sp (Γ.cur.prepBand sp)))) (Γ.afterPrep sp slot)
   /-- A-Call: the callee's summary, instantiated at the actuals (`Call_summary.instantiate`);
   the call's rank lies below the ceiling wherever the call runs. -/
   | call {F : List Fact} {Γ : LState} {g : String} {args : List IdxExpr} {δ : IdxExpr}
@@ -759,7 +780,8 @@ inductive Lays (fams : List String) (π : ProtocolM) (ck : String → Nat)
   | fan {F : List Fact} {Γ Γ' : LState} {v : String} {lo hi : IdxExpr} {g : GPred}
       {c t : LFactor} {a₀ a₁ a₂ : IdxExpr} {r₀ r₁ r₂ r₃ r₄ r₅ : CSite} {q : Prog} (p : GPred)
       (hp : ∀ vctx : VContext, p.eval vctx.scope vctx.aenv = false → fanTrips vctx v lo hi g = [])
-      (hite : Lays fams π ck sums C F Γ (.ite p (fanV v lo hi g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅) .skip)
+      (hite : Lays fams π ck sums C F Γ
+        (.ite p (fanV v lo hi g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅) .skip)
         q Γ') :
       Lays fams π ck sums C F Γ (fanV v lo hi g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅) q Γ'
   /-- Cursors equal to the derived ones at every parameter point may replace them: `derive`
@@ -793,47 +815,49 @@ theorem lays_of_single {F : List Fact} {Γ Γ' : LState} {v : VProg} {q : Prog}
   | seq _ _ iha ihb => exact .seq iha ihb
   | @measure F _ _ _ _ width reserve ht hfree hdst hwidth hreserve hmir =>
       have h := Lays.measure (fams := [fam]) (π := ProtocolM.single p) (ck := fun _ ↦ n)
-        (sums := sums) (C := C) (F := F) width reserve ((portTargetM_single fam _ _).trans ht) hfree hdst
-        (width_single hwidth) hreserve hmir
+        (sums := sums) (C := C) (F := F) width reserve ((portTargetM_single fam _ _).trans ht)
+        hfree hdst (width_single hwidth) hreserve hmir
       simp only [ProtocolM.single_at] at h
       exact h
   | @measureStore F _ _ _ _ width reserve ht hfree hdst hwidth hreserve hmir =>
       have h := Lays.measureStore (fams := [fam]) (π := ProtocolM.single p) (ck := fun _ ↦ n)
-        (sums := sums) (C := C) (F := F) width reserve ((portTargetM_single fam _ _).trans ht) hfree hdst
-        (width_single hwidth) hreserve hmir
+        (sums := sums) (C := C) (F := F) width reserve ((portTargetM_single fam _ _).trans ht)
+        hfree hdst (width_single hwidth) hreserve hmir
       simp only [ProtocolM.single_at] at h
       exact h
   | readout ht hfree hdst hw hw0 hmir =>
       exact .readout ((portTargetM_single fam _ _).trans ht) hfree hdst hw hw0 hmir
   | readoutStore ht hfree hdst hw hw0 hmir =>
       exact .readoutStore ((portTargetM_single fam _ _).trans ht) hfree hdst hw hw0 hmir
-  | @fused F _ _ _ _ _ _ _ _ _ _ _ _ _ _ w₁ r₁ w₂ r₂ hc ht hfree hrec hdist hports hkind hw₁ hw₂ hres₁ hres₂ hw hw0 hmir =>
+  | @fused F _ _ _ _ _ _ _ _ _ _ _ _ _ _ w₁ r₁ w₂ r₂ hc ht hfree hrec hdist hports hkind hw₁ hw₂
+    hres₁ hres₂ hw hw0 hmir =>
       have h := Lays.fused (fams := [fam]) (π := ProtocolM.single p) (ck := fun _ ↦ n)
         (sums := sums) (C := C) (F := F) w₁ r₁ w₂ r₂ (List.mem_singleton.mpr hc)
         (List.mem_singleton.mpr ht) hfree hrec hdist hports hkind (width_single hw₁)
         (width_single hw₂) hres₁ hres₂ hw hw0 hmir
       simp only [ProtocolM.single_at] at h
       exact h
-  | @fusedH F _ _ _ _ _ _ _ w₁ r₁ w₂ r₂ hc ht hfree hpfree hrec hdist hports hkind hw₁ hw₂ hres₁ hres₂ hw hw0
-      hmir =>
+  | @fusedH F _ _ _ _ _ _ _ w₁ r₁ w₂ r₂ hc ht hfree hpfree hrec hdist hports hkind hw₁ hw₂ hres₁
+    hres₂ hw hw0 hmir =>
       have h := Lays.fusedH (fams := [fam]) (π := ProtocolM.single p) (ck := fun _ ↦ n)
         (sums := sums) (C := C) (F := F) w₁ r₁ w₂ r₂ (List.mem_singleton.mpr hc)
         (List.mem_singleton.mpr ht) hfree hpfree hrec hdist hports hkind (width_single hw₁)
         (width_single hw₂) hres₁ hres₂ hw hw0 hmir
       simp only [ProtocolM.single_at] at h
       exact h
-  | @fusedPair F _ _ _ _ _ _ _ _ _ w₁ r₁ w₂ r₂ hc ht hu hfree hpfree hrec hdist hkind hw₁ hw₂ hres₁ hres₂ hw hw0
-      hmir =>
+  | @fusedPair F _ _ _ _ _ _ _ _ _ w₁ r₁ w₂ r₂ hc ht hu hfree hpfree hrec hdist hkind hw₁ hw₂ hres₁
+    hres₂ hw hw0 hmir =>
       have h := Lays.fusedPair (fams := [fam]) (π := ProtocolM.single p) (ck := fun _ ↦ n)
         (sums := sums) (C := C) (F := F) w₁ r₁ w₂ r₂ (List.mem_singleton.mpr hc)
         (List.mem_singleton.mpr ht) (List.mem_singleton.mpr hu) hfree hpfree hrec hdist hkind
         (width_single hw₁) (width_single hw₂) hres₁ hres₂ hw hw0 hmir
       simp only [ProtocolM.single_at] at h
       exact h
-  | @hadamard F _ _ xF _ _ w₁ r₁ w₂ r₂ w₃ r₃ hq hfree hpfree hrec hdist hports hkind hw₁ hw₂ hw₃ hres₁ hres₂
-      hres₃ hw hw0 hmir =>
+  | @hadamard F _ _ xF _ _ w₁ r₁ w₂ r₂ w₃ r₃ hq hfree hpfree hrec hdist hports hkind hw₁ hw₂ hw₃
+    hres₁ hres₂ hres₃ hw hw0 hmir =>
       have h := Lays.hadamard (fams := [fam]) (π := ProtocolM.single p) (ck := fun _ ↦ n)
-        (sums := sums) (C := C) (F := F) (xFirst := xF) w₁ r₁ w₂ r₂ w₃ r₃ (List.mem_singleton.mpr hq) hfree hpfree hrec
+        (sums := sums) (C := C) (F := F) (xFirst := xF) w₁ r₁ w₂ r₂ w₃ r₃
+        (List.mem_singleton.mpr hq) hfree hpfree hrec
         hdist hports hkind (width_single hw₁) (width_single hw₂) (width_single hw₃) hres₁ hres₂
         hres₃ hw hw0 hmir
       simp only [ProtocolM.single_at] at h
@@ -859,7 +883,8 @@ theorem lays_of_single {F : List Fact} {Γ Γ' : LState} {v : VProg} {q : Prog}
   | call hfind hlen hargs hδ hrank hmir => exact .call hfind hlen hargs hδ hrank hmir
   | selfCall hfind hrec hlen hargs hδ hrank hpos hmir =>
       exact .selfCall hfind hrec hlen hargs hδ hrank hpos hmir
-  | @ccz F _ _ _ _ _ _ _ _ wd ha hb hc hfree hpfree hrec hdist hkind hlen hwd hres hwx hwz hwx0 hwz0 hmir =>
+  | @ccz F _ _ _ _ _ _ _ _ wd ha hb hc hfree hpfree hrec hdist hkind hlen hwd hres hwx hwz hwx0
+    hwz0 hmir =>
       have h := Lays.ccz (fams := [fam]) (π := ProtocolM.single p) (ck := fun _ ↦ n)
         (sums := sums) (C := C) (F := F) wd (List.mem_singleton.mpr ha) (List.mem_singleton.mpr hb)
         (List.mem_singleton.mpr hc) hfree hpfree hrec hdist hkind hlen

@@ -4,15 +4,16 @@ import FormalRV.Arithmetic.UnaryLookup.UnaryLookupIterationCorrectness
 /-!
 # Selection lemma for the windowed QROM read
 
-This module proves that the babbush2018 unary-iteration read `lookupReadAt w pos W T`, with ctrl set, the
-address register holding `v < 2^w` and the AND ancillas clean, reads exactly the addressed table row:
-`lookupReadAt_selects_word` XORs `(T v).testBit j` into each word position `pos j`, `lookupReadAt_frame`
-leaves every position that is not a word target unchanged, and `lookupReadAt_selects` bundles both. It
-first bridges the gate semantics `Gate.applyNat` to the Boolean post-state model of the UnaryLookup proofs
-(`applyNat_unary_lookup_iteration`, `applyNat_unary_lookup_multi_iteration`). The core step is
-`addrFlips_trigger_eq_decide`: row `u`'s flip pattern makes the prefix-AND trigger fire iff `u = v`, so
-the multi-iteration XOR value collapses to the addressed row (`xor_value_windowed_rows`). The proofs build
-on `Lookup.unary_lookup_multi_iteration_correct` from `UnaryLookupIterationCorrectness`.
+This module proves that the babbush2018 unary-iteration read `lookupReadAt w pos W T`, with ctrl
+set, the address register holding `v < 2^w` and the AND ancillas clean, reads exactly the addressed
+table row: `lookupReadAt_selects_word` XORs `(T v).testBit j` into each word position `pos j`,
+`lookupReadAt_frame` leaves every position that is not a word target unchanged, and
+`lookupReadAt_selects` bundles both. It first bridges the gate semantics `Gate.applyNat` to the
+Boolean post-state model of the UnaryLookup proofs (`applyNat_unary_lookup_iteration`,
+`applyNat_unary_lookup_multi_iteration`). The core step is `addrFlips_trigger_eq_decide`: row `u`'s
+flip pattern makes the prefix-AND trigger fire iff `u = v`, so the multi-iteration XOR value
+collapses to the addressed row (`xor_value_windowed_rows`). The proofs build on
+`Lookup.unary_lookup_multi_iteration_correct` from `UnaryLookupIterationCorrectness`.
 -/
 
 namespace FormalRV.Shor.WindowedCircuit
@@ -141,7 +142,7 @@ theorem mem_addrFlips (w u x : Nat) :
     by_cases hbit : u.testBit i
     · rw [ite_eq_left hbit] at hsome; exact absurd hsome (by simp)
     · rw [ite_eq_right hbit] at hsome
-      exact ⟨i, hi, by simpa using! hbit, (Option.some_inj.mp hsome).symm⟩
+      exact ⟨i, hi, by simpa using hbit, (Option.some_inj.mp hsome).symm⟩
   · rintro ⟨i, hi, hbit, rfl⟩
     exact ⟨i, List.mem_range.mpr hi, by rw [hbit]; simp⟩
 

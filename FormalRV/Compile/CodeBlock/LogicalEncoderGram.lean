@@ -3,10 +3,11 @@ import FormalRV.Compile.CodeBlock.LogicalEncoderOrbit
 /-!
 # Orthogonality and normalization of the signed logical encoder
 
-This module proves orthogonality and exact normalization of the generated signed logical encoder. Distinct
-computational labels have different declared logical-Z eigenvalues (`column_eigen`, `differing_bit`), so
-the columns are orthogonal (`eigen_orthogonal`, `columns_orthogonal`); `candidate_gram` gives the Gram
-matrix, and `encoder_check_exists` shows some seed passes the exact encoder check.
+This module proves orthogonality and exact normalization of the generated signed logical encoder.
+Distinct computational labels have different declared logical-Z eigenvalues (`column_eigen`,
+`differing_bit`), so the columns are orthogonal (`eigen_orthogonal`, `columns_orthogonal`);
+`candidate_gram` gives the Gram matrix, and `encoder_check_exists` shows some seed passes the exact
+encoder check.
 -/
 
 namespace FormalRV.Compile.LogicalEncoderGram
@@ -47,7 +48,7 @@ theorem column_eigen (code : CodeBlock) (hc : checkCode code = true)
   have he := run_eigen (zExact code hc i) (xExact code hc) (fun l ↦ j.val.testBit l.val)
     (fun l ↦ if i = l then (-1 : GI) else 1) (zx_sign code hc i)
     (List.finRange code.k) (values (zeroColumn code seed)) 1
-    (by simpa using! zero_z_fixed code hc i seed)
+    (by simpa using zero_z_fixed code hc i seed)
   have hf : (fun l : Fin code.k ↦
       if j.val.testBit l.val then (if i = l then (-1 : GI) else 1) else 1) =
         (fun l ↦ if i = l then (if j.val.testBit i.val then (-1 : GI) else 1) else 1) := by

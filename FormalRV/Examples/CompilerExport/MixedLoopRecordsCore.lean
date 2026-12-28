@@ -12,8 +12,6 @@ open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation MixedLoopRecordsFixture
 open FormalRV.QEC.Parametric (IdxExpr)
 open GuardedPreparationCursor (Cursor)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 16000000
 
 def cfg : LocalLowering.Config := { code := target.codes[0] }
 

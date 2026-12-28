@@ -5,9 +5,9 @@ import FormalRV.Compile.Register.Logical.LogicalSubsystem
 
 This module generates one register decomposition from two disjoint injective wire selections. The
 combined selection `combine` is injective (`injective`) and fits in the register (`capacity`);
-`positions` and `generate` build the logical-subsystem layout, which includes every selected wire and a
-complete spectator complement. `left_wire` and `right_wire` state that the layout places each selected
-wire where its selection says.
+`positions` and `generate` build the logical-subsystem layout, which includes every selected wire
+and a complete spectator complement. `left_wire` and `right_wire` state that the layout places each
+selected wire where its selection says.
 -/
 
 namespace FormalRV.Compile.DisjointLogicalSelection
@@ -34,7 +34,7 @@ theorem injective (hp : Function.Injective p) (hq : Function.Injective q)
 
 theorem capacity (hp : Function.Injective p) (hq : Function.Injective q)
     (disjoint : ∀ i j, p i ≠ q j) : left + right ≤ width := by
-  simpa only [Fintype.card_fin] using!
+  simpa only [Fintype.card_fin] using
     Fintype.card_le_of_injective _ (injective p q hp hq disjoint)
 
 def positions (hp : Function.Injective p) (hq : Function.Injective q)

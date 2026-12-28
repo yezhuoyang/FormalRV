@@ -106,8 +106,8 @@ theorem cAddModN_lower_G (dim bits B N C CT FL F : Nat) (env venv : List (String
   by_cases hC : C = 0
   · rw [ite_eq_left (show (GPred.isZero (GExpr.lit C)).eval env [] = true by simp [GPred.eval, nexpr_eval, hC]), ite_eq_left hC]
     rfl
-  · rw [ite_eq_right (show ¬ ((GPred.isZero (GExpr.lit C)).eval env [] = true) by simp [GPred.eval, nexpr_eval, hC]),
-        ite_eq_right hC]
+  · rw [ite_eq_right (show ¬ ((GPred.isZero (GExpr.lit C)).eval env [] =
+      true) by simp [GPred.eval, nexpr_eval, hC]), ite_eq_right hC]
     show (Circ.seq
             (FormalRV.QParam.elabAt shGadgets [] (F+16) env
               (Circ.call "condAdd"
@@ -201,7 +201,7 @@ theorem cAddModN_arith (bits N C u : Nat) (bd : Bool)
     rw [ite_eq_right (by simp [hge]), Nat.zero_mul, Nat.add_zero,
         Nat.mod_eq_of_lt (by omega : a < 2^bits)]
     refine ⟨(Nat.mod_eq_of_lt (by omega : a < N)).symm, ?_⟩
-    rw [decide_eq_false (by simpa using! hge)]
+    rw [decide_eq_false (by simpa using hge)]
     cases bd with
     | false => rfl
     | true =>
@@ -586,7 +586,7 @@ theorem cAddModN_chain (bits B N C CT FL u : Nat) (bd : Bool)
         = (X + (if c then 1 else 0) * (2^bits - N)) % 2^bits := by
     intro c X; cases c <;> simp [Nat.add_comm]
   have hA : (if bd then C else 0) + u = u + (if bd then 1 else 0) * C := by
-    cases bd <;> simp <;> omega
+    cases bd <;> simp; omega
   simp only [hv2, hv1, Bool.false_xor, hA, hform]
   rw [hflag, hval]
 
@@ -698,7 +698,6 @@ theorem cn_basisOf (F : Nat) (c : Ctx) (B bits FL CT w jd : Nat) (val : SExpr)
 
 /-! ## The row -/
 
-set_option maxHeartbeats 4000000 in
 theorem cAddModN_correct (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
     (hNc : c.lookupVar "N" = (N : ℂ)) (hCc : c.lookupVar "cst" = (C : ℂ))
@@ -758,24 +757,24 @@ theorem cAddModN_correct (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
   intro ju hju jd hjd
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "d" ((jd : Nat) : ℂ) with hccx
   have hb : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "base") = (B : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
   have hn : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "bits") = (bits : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
   have hNe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "N") = (N : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hNc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hNc)
   have hCe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "cst") = (C : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hCc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hCc)
   have hCTe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "ctrl") = (CT : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hctc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hctc)
   have hFLe : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "flag") = (FL : ℂ) :=
-    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using! hfc)
+    fun g => valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hfc)
   have hu : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
     fun g => valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
   have hdv : ∀ g, SExpr.evalF shDefs g cc (SExpr.var "d") = ((jd : Nat) : ℂ) :=
     fun g => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
   have hjuN : ju < N := by rw [valN_toN (valN_var shDefs F c _ N hNc)] at hju; exact hju
   have hjd2 : jd < 2 := by
-    simpa [valN_toN (evalF_lit_any shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using! hjd
+    simpa [valN_toN (evalF_lit_any shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using hjd
   have hjub : ju < 2^bits := by omega
   have hdN : jd = (if Nat.testBit jd 0 then 1 else 0) := by interval_cases jd <;> simp
   have hVb : (ju + (if Nat.testBit jd 0 then 1 else 0) * C) % N < 2^bits := by
@@ -907,8 +906,8 @@ character.  When a corpus expression looks oddly un-simplified, grep `FormalRV/A
 verbatim before proving anything.
 
 I re-derived the accumulator arithmetic from scratch against Mathlib before searching —
-`modmult_acc_spec_from` (`ModMult/Internal/Spec.lean:20`) was already my definition, exactly.  All of
-it was discarded unlanded.  Search first.
+`modmult_acc_spec_from` (`ModMult/Internal/Spec.lean:20`) was already my definition, exactly.  All
+of it was discarded unlanded.  Search first.
 
 What this section buys: `c_eval_gateCom` (§12) turns every `Gate.applyNat` theorem in
 `FormalRV/Arithmetic/` into a `c_eval` theorem, so once the corpus's lowered command is a `gateCom`,
@@ -940,7 +939,7 @@ theorem caPM_eq_gateCom (dim B C FL : Nat) : ∀ bits,
                         (gateCom dim (cond (Nat.testBit C n) (Gate.CX FL (B + 2*n + 2)) Gate.I))
       congr 1
       unfold pmCell
-      cases Nat.testBit C n <;> simp only [cond_true, cond_false, ite_true,
+      cases Nat.testBit C n <;> simp only [Bool.cond_true, Bool.cond_false, ite_true,
         ite_false, Nat.zero_add, Bool.false_eq_true] <;> rfl
 
 /-- `condAdd`'s lowered command is the `sqir` conditional-add gate. -/

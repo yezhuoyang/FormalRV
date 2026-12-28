@@ -3,9 +3,10 @@ import FormalRV.Compile.Target.TargetDerivationProducer
 /-!
 # Completeness of the target derivation producer
 
-This module proves that the independent target producer accepts every existing compositional derivation
-at its stated budgets (`accepted`, with `iterations_accepted`) and returns the same decoded tree
-(`tree_eq`). Finite loop instances and callees are reconstructed by the producer itself.
+This module proves that the independent target producer accepts every existing compositional
+derivation at its stated budgets (`accepted`, with `iterations_accepted`) and returns the same
+decoded tree (`tree_eq`). Finite loop instances and callees are reconstructed by the producer
+itself.
 -/
 
 namespace FormalRV.Compile.TargetDerivationComplete
@@ -29,7 +30,7 @@ theorem iterations_accepted
   | zero => rfl
   | succ count ih =>
       simp only [iterations]
-      apply bind_some _ _ (by simpa using! accepted 0 (by omega))
+      apply bind_some _ _ (by simpa using accepted 0 (by omega))
       intro head
       apply bind_some _ _ (ih (start + 1) (by
         intro i hi

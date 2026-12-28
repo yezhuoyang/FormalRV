@@ -6,11 +6,12 @@ import FormalRV.Compile.Lowering.Walk.EnvironmentTransport
 /-!
 # Record-family semantics from per-iteration histories
 
-This module gives record-family semantics independent of a particular body compiler: per-iteration scalar
-histories establish the exact retained family, including duplicate and skipped measurement rows. `iteration`,
-`slot`, `row` and `actual` describe each iteration's rows, `row_eq`, `actual_eq`, `known` and `tracked` relate
-them to the family, and `exportsAt`, `exported_row`, `execute_eq` and `sequential_tracked` cover the exported
-rows and sequential execution. The declarations share the namespace `LoopRecordHistory`.
+This module gives record-family semantics independent of a particular body compiler: per-iteration
+scalar histories establish the exact retained family, including duplicate and skipped measurement
+rows. `iteration`, `slot`, `row` and `actual` describe each iteration's rows, `row_eq`, `actual_eq`,
+`known` and `tracked` relate them to the family, and `exportsAt`, `exported_row`, `execute_eq` and
+`sequential_tracked` cover the exported rows and sequential execution. The declarations share the
+namespace `LoopRecordHistory`.
 -/
 
 namespace FormalRV.Compile.LoopRecordHistory
@@ -30,7 +31,7 @@ theorem flatMap_sites (items : List α) (fallback : α) (f : α → List β) :
   | cons item rest ih =>
       simpa only [List.length_cons, List.range_succ_eq_map, List.flatMap_cons,
         List.flatMap_map, Function.comp_def, List.getElem?_cons_zero, Option.getD_some,
-        List.getElem?_cons_succ] using! congrArg (f item ++ ·) ih
+        List.getElem?_cons_succ] using congrArg (f item ++ ·) ih
 
 def iteration (env : Environment) (family : Family) (i : Nat) : Environment :=
   EnvironmentTransport.bind env family.binder (env.eval family.lower + i)
@@ -122,12 +123,12 @@ theorem known (env : Environment) (family : Family) (histories : Nat → History
   intro s member certain i inside
   have bound : s < (histories i).records.length := by
     simpa only [RecordFamilies.Family.sites, shape i inside, List.length_map,
-      List.mem_range] using! member
+      List.mem_range] using member
   have entry : family.entry s = (histories i).records[s].1 := by
     simp [RecordFamilies.Family.entry, shape i inside, bound]
   have yes := executes i inside (histories i).records[s] (List.getElem_mem bound)
-    (by simpa only [entry] using! certain)
-  simpa [recordOutcome, bound] using! yes
+    (by simpa only [entry] using certain)
+  simpa [recordOutcome, bound] using yes
 
 /-- Applying the translated body histories establishes the retained family in the caller. -/
 theorem tracked (env : Environment) (family : Family) (histories : Nat → History)

@@ -19,17 +19,17 @@ the interface a concrete phase-lookup circuit plugs into.
 The construction is Fig. C.2 of arXiv:1905.09749. The fixup hypothesis is
 `uc_eval (P j) * |f⟩ = (-1)^(φ j f) • |f⟩`, and each step is
 `H (pos j) ; meas (pos j) (P j ; X (pos j)) skip`. Bits are processed one at a time, which avoids a
-`2^W`-branch measurement tree, in increasing `j`: the recursion peels the last bit off the back, so bit
-`W-1` runs last. A concrete circuit realizing `P j` and its Toffoli count are not built here.
+`2^W`-branch measurement tree, in increasing `j`: the recursion peels the last bit off the back, so
+bit `W-1` runs last. A concrete circuit realizing `P j` and its Toffoli count are not built here.
 
 ## Proof structure
 
-The per-qubit step `measBitUncompute_perfect` has exactly the shape of `measANDUncompute_perfect`, with
-`φ j` in place of the AND. The word case is an induction over `W`: after bit `j` is cleared the family
-still meets the hypotheses for the remaining bits, by the word-independence of `φ` (`phase_clearWord`)
-and update commutation (`clearWord_apply_ne`). From `MeasuredANDUncompute` it reuses
-`conj_outer_product`, `smul_outer_product` and `measAND_branch0` (the outcome-0 branch does not depend
-on `φ`).
+The per-qubit step `measBitUncompute_perfect` has exactly the shape of `measANDUncompute_perfect`,
+with `φ j` in place of the AND. The word case is an induction over `W`: after bit `j` is cleared the
+family still meets the hypotheses for the remaining bits, by the word-independence of `φ`
+(`phase_clearWord`) and update commutation (`clearWord_apply_ne`). From `MeasuredANDUncompute` it
+reuses `conj_outer_product`, `smul_outer_product` and `measAND_branch0` (the outcome-0 branch does
+not depend on `φ`).
 -/
 
 namespace FormalRV.Shor.MeasuredLookupUncompute
@@ -260,7 +260,7 @@ theorem measWordUncompute_perfect {dim : Nat} {ι : Type*} (W : Nat)
                   hφ W (Nat.lt_succ_self W) k (Nat.lt_succ_of_lt hk) f v)
                 (g i)]
           exact hword i hi W (Nat.lt_succ_self W))
-      simpa only [clearWord] using! hstep
+      simpa only [clearWord] using hstep
 
 /-! ## QROM instantiation (thin: the concrete phase-lookup circuit plugs in here) -/
 
@@ -311,7 +311,7 @@ theorem measWordUncompute_basis {dim : Nat} (W : Nat)
           * (f_to_vec dim (clearWord pos W f))ᴴ := by
   have h := measWordUncompute_perfect (ι := Unit) W pos P φ hpos hinj hP hφ
       Finset.univ (fun _ => (1 : ℂ)) (fun _ => f) (fun _ _ j hj => hf j hj)
-  simpa using! h
+  simpa using h
 
 /-- Smoke check (W = 2, phases on): a 3-qubit register with the "address" at
     qubit 0 and a 2-bit word at qubits 1, 2; the phase data is `φ j f = f 0`

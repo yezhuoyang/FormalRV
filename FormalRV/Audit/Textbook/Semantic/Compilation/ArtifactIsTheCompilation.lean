@@ -4,10 +4,10 @@ import FormalRV.Examples.Shor.ArtifactIsTheCompilation
 # `Textbook.qppm` is the compilation of the audit's program
 
 The audit's program `Textbook.prog` is the distance-27 surface code and a `use` of
-`FormalRV/Examples/Shor/Shor.prog`; its logical-measurement stage `Textbook.qppm` is the artifact the OCaml
-compiler wrote for it.  Both are read here from the files on disk (`prog_env`/`prog_def` read the
-source with its `use`d file, `qppm_file_def` the artifact) and pinned to the two objects the
-proofs of `Examples/Shor` and of `Semantic/` are about:
+`FormalRV/Examples/Shor/Shor.prog`; its logical-measurement stage `Textbook.qppm` is the artifact
+the OCaml compiler wrote for it.  Both are read here from the files on disk (`prog_env`/`prog_def`
+read the source with its `use`d file, `qppm_file_def` the artifact) and pinned to the two objects
+the proofs of `Examples/Shor` and of `Semantic/` are about:
 
 * `source_is_shor`: the audit's source has the gadgets and the program of `Shor.prog`;
 * `artifact_is_shor`: `Textbook.qppm` has the gadgets and the program body of `Shor.qppm` (the two
@@ -21,7 +21,6 @@ body prepares an ancilla site twice or writes an outcome record twice, at any pa
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b

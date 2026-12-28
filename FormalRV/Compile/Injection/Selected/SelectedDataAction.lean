@@ -4,11 +4,12 @@ import FormalRV.Compile.Register.WireObservationOperators
 /-!
 # Source Pauli products acting on the selected data observation
 
-This module transports ordered source Pauli products and their rotations to the selected data observation:
-`words` places a source axis on the circuit wires, and `product`, `rotation` and `rotation_quantum` show the
-actual product and rotation act on the observed data as the source operators. The transport retains phases and
-permits repeated factors; no normalization is assumed. `reduce_mul` and `conjugate` reduce block conjugations,
-and `initial` and `canonical_initial` show the observation of an encoded input is the input itself.
+This module transports ordered source Pauli products and their rotations to the selected data
+observation: `words` places a source axis on the circuit wires, and `product`, `rotation` and
+`rotation_quantum` show the actual product and rotation act on the observed data as the source
+operators. The transport retains phases and permits repeated factors; no normalization is assumed.
+`reduce_mul` and `conjugate` reduce block conjugations, and `initial` and `canonical_initial` show
+the observation of an encoded input is the input itself.
 -/
 
 namespace FormalRV.Compile.SelectedDataAction
@@ -28,7 +29,7 @@ theorem product (data : WireObservationChart.Certificate ports H)
     (CanonicalSourceExecution.product width (words ports axis)).submatrix data.index data.index =
       (1 : Matrix H H ℂ) ⊗ₖ CanonicalSourceExecution.product source (words id axis) := by
   have bounds : source ≤ width := by
-    simpa only [Fintype.card_fin] using! Fintype.card_le_of_injective _ injective
+    simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ injective
   induction axis with
   | nil => simp [words, CanonicalSourceExecution.product]
   | cons w ws ih =>

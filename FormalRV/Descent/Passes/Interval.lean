@@ -197,7 +197,8 @@ def extremes (v : String) (lo hi : GExpr) : GExpr → Option (GExpr × GExpr)
   | .recBand l h s =>
       if notFree v (.recBand l h s) then some (.recBand l h s, .recBand l h s) else none
 
-/-- **The pitch** — `Prog.bound_over_e`: a `v`-free `W` dominating `e` at every trip `v ∈ [lo, hi)`. -/
+/-- **The pitch** — `Prog.bound_over_e`: a `v`-free `W` dominating `e` at every trip `v ∈ [lo,
+hi)`. -/
 def boundOver (v : String) (lo hi e : GExpr) : Option GExpr :=
   if notFree v e then some e
   else if !(notFree v lo) || !(notFree v hi) then none
@@ -459,7 +460,7 @@ theorem extremes_spec {v : String} {lo hi : GExpr} (hlo : v ∉ lo.freeVars [])
       · rename_i hnf
         simp only [Option.some.injEq, Prod.mk.injEq] at he
         obtain ⟨rfl, rfl⟩ := he
-        exact Brackets.self (by simpa [FormalRV.Symbolic.NExpr.freeVars] using! notFree_iff.1 hnf)
+        exact Brackets.self (by simpa [FormalRV.Symbolic.NExpr.freeVars] using notFree_iff.1 hnf)
       · simp at he
   | tableMax n b ihb =>
       intro l h he

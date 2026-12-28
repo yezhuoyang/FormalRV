@@ -3,8 +3,8 @@ import FormalRV.QParamSpecPPM.AllocatorTransport.NamedCXAllocation
 /-!
 # Relocation of local compiler models by wire-address equality
 
-This module relocates local compiler models exactly when their physical wire addresses are equal. The
-proof normalizes production gadgets before comparing scalar resource parameters. The results are
+This module relocates local compiler models exactly when their physical wire addresses are equal.
+The proof normalizes production gadgets before comparing scalar resource parameters. The results are
 `frame_ground`, `quarter_model` and `cx_model`.
 -/
 
@@ -57,7 +57,7 @@ theorem cx_model (cfg cfg' : Placement) (st st' : Cursor) (ae : ArrEnv)
   have hi (k : Nat) (r : RotSym) (hq : ∀ f ∈ r.axis, f.reg = .q) :
       leafCommand cfg st env ae dim site k r = leafCommand cfg' st' env ae dim site' k r := by
     apply quarter_model _ _ _ _ _ _ _ _ _ _ hq hD
-    · simpa only [nexpr_eval, ← Nat.add_assoc] using! congrArg (fun a => a+k) hA
+    · simpa only [nexpr_eval, ← Nat.add_assoc] using congrArg (fun a => a+k) hA
     · simp only [stage_base, ← Nat.add_assoc, hR]
     · exact hM
   unfold command

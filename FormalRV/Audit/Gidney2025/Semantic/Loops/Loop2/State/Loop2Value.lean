@@ -4,18 +4,19 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Adders
 /-!
 # `loop2Step` evaluates to `Loop2Arith.loop2StepNat`
 
-This module bridges `gLoop2Step`'s `ensures`, which names `loop2Step(cl, modulus, x, n)` as an `SExpr` in
-the artifact's own `DefEnv`, to the `Nat` that `Loop2Arith` computes. It is the standard `evalF_app_any`
-and `valN_*` descent, four defines deep and so four fuels (`loop2Step` → `l2fix` → `bit`, `l2thr`; and
-`l2sub` → `l2thr`): `gL2Thr_value`, `gL2Sub_value`, `gL2Fix_value` and `gLoop2Step_value`, and for the
-inverse chain `gU2Borrow_value`, `gU2Add_value` and `gUnloop2Step_value`.
+This module bridges `gLoop2Step`'s `ensures`, which names `loop2Step(cl, modulus, x, n)` as an
+`SExpr` in the artifact's own `DefEnv`, to the `Nat` that `Loop2Arith` computes. It is the standard
+`evalF_app_any` and `valN_*` descent, four defines deep and so four fuels (`loop2Step` → `l2fix` →
+`bit`, `l2thr`; and `l2sub` → `l2thr`): `gL2Thr_value`, `gL2Sub_value`, `gL2Fix_value` and
+`gLoop2Step_value`, and for the inverse chain `gU2Borrow_value`, `gU2Add_value` and
+`gUnloop2Step_value`.
 
 ## Subtraction side conditions
 
 Every `SExpr.sub` costs a side condition: `evalF` subtracts in ℂ and `Loop2Arith` subtracts in ℕ, so
 `valN_sub` demands `y ≤ x` at each of the four occurrences. Three are free (`m % k ≤ m`, and
-`thr % 2^(n+1) < 2^(n+1)`); the fourth, `clW ≤ n` inside `l2thr`, is a genuine hypothesis, the block's
-own `requires` conjunct `cl ≤ n`, so that conjunct is load-bearing too
+`thr % 2^(n+1) < 2^(n+1)`); the fourth, `clW ≤ n` inside `l2thr`, is a genuine hypothesis, the
+block's own `requires` conjunct `cl ≤ n`, so that conjunct is load-bearing too
 (`l2thr_exponent_diverges_without_cl_le_n`).
 -/
 
@@ -201,7 +202,7 @@ theorem gL2Fix_value (F : Nat) (c : Ctx) (CL MD Y N : SExpr) (clv mdv yv nv : Na
   · have hb : yv.testBit nv = false := by
       by_cases h : yv.testBit nv
       · simp [h] at hx
-      · simpa using! h
+      · simpa using h
     rw [l2fixNat, ite_eq_right (by simp [hb])]
     exact vy _
 
@@ -334,7 +335,7 @@ theorem gU2Borrow_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv :
   · have hb : xv.testBit nv = false := by
       by_cases h : xv.testBit nv
       · simp [h] at hx2
-      · simpa using! h
+      · simpa using h
     rw [u2borrowNat, ite_eq_right (by simp [hb])]
     exact vx _
 

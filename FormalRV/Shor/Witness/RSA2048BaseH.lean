@@ -7,9 +7,6 @@ import FormalRV.Verifier.ProofGate
 `g^d · h ≡ 1 (mod N)` (`baseH_rel`) is the `requires` conjunct `powMod(baseG, ehLogD, modN) * baseH
 % modN = 1` of every RSA-2048 instance of Gidney 2025's program, whatever its residue system. -/
 
-set_option maxHeartbeats 0
-set_option maxRecDepth 200000
-
 namespace FormalRV.Shor.Witness.RSA2048Residue
 
 open FormalRV.Shor.Witness

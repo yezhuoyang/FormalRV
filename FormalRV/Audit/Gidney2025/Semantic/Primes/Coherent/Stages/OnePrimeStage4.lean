@@ -5,14 +5,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Labels.OnePrimeLab5
 /-!
 # The fourth loop as a branch-invariant stage
 
-This module makes the fourth loop a stage of the branch invariant: its member labels are spectator-local off
-its accumulator rails, residue rail, address and product bands and record band (`Spect4`; `lab0_spect4`), so
-its parsed row's member pairs move every admitted label (`l4_stage`).
+This module makes the fourth loop a stage of the branch invariant: its member labels are
+spectator-local off its accumulator rails, residue rail, address and product bands and record band
+(`Spect4`; `lab0_spect4`), so its parsed row's member pairs move every admitted label (`l4_stage`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -56,7 +54,8 @@ theorem lab0_spect4 (w : String → Nat) (z a r q : Nat) (hq : Spect4 w q) :
     lab0 w (zr w z) a r q = z.testBit q := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hq
   unfold lab0 zr
-  rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6, ite_eq_right h7, ite_eq_right h8]
+  rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5,
+    ite_eq_right h6, ite_eq_right h7, ite_eq_right h8]
 
 theorem lab0_reg4 (w : String → Nat) (z z' a r q : Nat) (hq : ¬ Spect4 w q) :
     lab0 w (zr w z) a r q = lab0 w (zr w z') a r q := by

@@ -9,20 +9,19 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.MaskedPhase
 # Full-state phase rows of the masked-phase leaves
 
 This module proves the full-state phase rows of the masked-phase leaves. For `maskedPhaseFlips`
-(Gidney2025, CainXu2026), each `CZ` of the masked grid multiplies a word by `-1` when both of its wires
-hold `1`; the row keeps every word and records the sign (`mpf_pairAction`, `mpf_blockOf`,
+(Gidney2025, CainXu2026), each `CZ` of the masked grid multiplies a word by `-1` when both of its
+wires hold `1`; the row keeps every word and records the sign (`mpf_pairAction`, `mpf_blockOf`,
 `mpf_rowActionOf`), stated over the gadget table, the define table and the spec block so each paper
 instantiates it with its own parse. For `maskedPhaseParity` (GE2021), cell `(mL, mH)` applies
-`CZ(ppLow + mL, ppHigh + mH)` once for every selected record that reads `1`, so the grid multiplies a
-word with record band `r` by the sign of `parityPhase` (`mppCount_word`); the row and parsed call are
-`mpp_block`, `mpp_rowAction` and `mpp_parsedCall`.
+`CZ(ppLow + mL, ppHigh + mH)` once for every selected record that reads `1`, so the grid multiplies
+a word with record band `r` by the sign of `parityPhase` (`mppCount_word`); the row and parsed call
+are `mpp_block`, `mpp_rowAction` and `mpp_parsedCall`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.MaskedPhase`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The masked-phase leaves under their full-state phase rows
 
@@ -51,8 +50,8 @@ open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets mpfCom MpfDefines m
   tripOff)
 open GEWordContract
 open Matrix
-open FormalRV.Shor.ProgramAdapters.ParityGridPair (parCell mppCom ind ite_sign czCom_pair parCell_pair
-  ascCom_sign mppCount mpp_pair)
+open FormalRV.Shor.ProgramAdapters.ParityGridPair
+  (parCell mppCom ind ite_sign czCom_pair parCell_pair ascCom_sign mppCount mpp_pair)
 
 qparmspec_def newMPP from
   "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
@@ -208,7 +207,8 @@ theorem mpf_geomOf (b : SpecBlock) (hb : b.requires = mpfReq) (de : DefEnv) (F :
       (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" ppLow))
       (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
       (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh)) hr.1,
-    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh))
+    le_of_holds _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh))
       (valN_pow _ _ _ _ _ 2 kH (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) hr.2⟩
 
@@ -218,10 +218,12 @@ theorem mpf_reqOf (b : SpecBlock) (hb : b.requires = mpfReq) (de : DefEnv) (F : 
     (hsep : ppLow + 2 ^ kL ≤ ppHigh) (hdim : ppHigh + 2 ^ kH ≤ dim) :
     SProp'.holds de F c b.requires := by
   rw [hb]
-  exact ⟨holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" ppLow))
+  exact ⟨holds_le _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" ppLow))
       (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
       (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh)) hsep,
-    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh))
       (valN_pow _ _ _ _ _ 2 kH (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) hdim⟩
 
@@ -409,8 +411,10 @@ theorem parityPhase_valueD (de : DefEnv)
       (hv "ppHigh" ph rfl (by decide) _)
       (evalF_add_nat _ _ _ _ _ _ _
         (evalF_mul_nat _ _ _ _ _ _ _ (hv "tOff" tv rfl (by decide) _)
-          (evalF_mul_nat _ _ _ _ _ _ _ (hW _) (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (hkL _))))
-        (evalF_mul_nat _ _ _ _ _ _ _ (hi _) (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (hkL _))))
+          (evalF_mul_nat _ _ _ _ _ _ _ (hW _)
+          (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (hkL _))))
+        (evalF_mul_nat _ _ _ _ _ _ _ (hi _)
+          (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (hkL _))))
       (hv "z" z rfl (by decide) _))
 
 theorem new_parityPhase_lookup : newDefs.find? (fun p => p.1 == "parityPhase") =
@@ -602,7 +606,6 @@ theorem mpp_defines :
                   (Circ.Rz (GExpr.add (.var "ppHigh") (.var "mH")) (.lit 0))))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-set_option maxHeartbeats 4000000 in
 /-- the parsed `maskedPhaseParity` call lowers to the grid of parity cells -/
 theorem mpp_lower (dim g : Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
     (W kL kH pl ph tv cb : Nat) (tb : Nat → Nat)

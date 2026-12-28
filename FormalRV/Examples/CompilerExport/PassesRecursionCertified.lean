@@ -31,7 +31,6 @@ open FormalRV.Compile.AddressedPauliMatrix (Density)
 open FormalRV.CompilerArtifactTests.PassesCallValidation (sourceProgram)
 
 set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 artifact_text_def qppmText from "FormalRV/Examples/FiveQubitRecursion/FiveQubitRecursion.qppm"
 artifact_text_def qecText from "FormalRV/Examples/FiveQubitRecursion/FiveQubitRecursion.qec"

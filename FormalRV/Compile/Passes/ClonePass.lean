@@ -4,7 +4,8 @@ import FormalRV.Verifier.ProofGate
 /-!
 # The clone pass: soundness
 
-OCaml: `compiler/lib/qppm_to_qec/clone_by_family.ml` (`Lower_passes.compile`, automatic under a layout).
+OCaml: `compiler/lib/qppm_to_qec/clone_by_family.ml` (`Lower_passes.compile`, automatic under a
+layout).
 
 A gadget that two code families need is copied, once per family, under new names `g__F`, and each
 call site is sent to the copy of its own family.  Every copy has its source's parameters and its
@@ -28,8 +29,6 @@ no gadget name (`LeafNoName`); gadget errors arise only at calls.
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Compile.Passes.ClonePass
 
@@ -61,7 +60,8 @@ def eraseCalls (o : String → String) : QParamPPMAST → QParamPPMAST
   | .call n args m => .call (o n) args m
   | p => p
 
-/-- The library relation: names resolve together, to gadgets of one signature whose bodies rename. -/
+/-- The library relation: names resolve together, to gadgets of one signature whose bodies
+rename. -/
 def LibRel (o : String → String) (src tgt : PPMGadgetEnv) : Prop :=
   ∀ n, match tgt.find? (fun g ↦ g.name == n), src.find? (fun g ↦ g.name == o n) with
     | none, none => True
@@ -82,24 +82,26 @@ theorem collect_rename (o : String → String) (f : Step α) (ss : List (State �
       cases hf : f s with
       | error e =>
           have hg : Result.rename o (f s) = .error (Error.rename o e) := by rw [hf]; rfl
-          simp only [collect, hf, hg]
+          simp only [collect, hf]
           rfl
       | ok out =>
           have hg : Result.rename o (f s) = .ok out := by rw [hf]; rfl
           cases hc : collect f ss with
           | error e' =>
-              have hc' : collect (fun s ↦ Result.rename o (f s)) ss = .error (Error.rename o e') := by
+              have hc' : collect (fun s ↦ Result.rename o (f s)) ss =
+                .error (Error.rename o e') := by
                 rw [ih', hc]; rfl
-              simp only [collect, hf, hc, hg, hc']
+              simp only [collect, hf, hc, hc']
               rfl
           | ok rest =>
               have hc' : collect (fun s ↦ Result.rename o (f s)) ss = .ok rest := by
                 rw [ih', hc]; rfl
-              simp only [collect, hf, hc, hg, hc']
+              simp only [collect, hf, hc, hc']
               rfl
 
 theorem follow_rename (o : String → String) (xs : Result α) (f : Step α) :
-    Result.rename o (follow xs f) = follow (Result.rename o xs) (fun s ↦ Result.rename o (f s)) := by
+    Result.rename o (follow xs f) = follow (Result.rename o xs)
+    (fun s ↦ Result.rename o (f s)) := by
   cases xs with
   | error e => simp [follow, Result.rename]
   | ok ss => exact collect_rename o f ss
@@ -202,7 +204,7 @@ theorem eval_rename (o : String → String) (leaf : LeafAlgebra α) (hleaf : Lea
       cases ht : tgt.find? (fun g ↦ g.name == name) with
       | none =>
           cases hs : src.find? (fun g ↦ g.name == o name) with
-          | none => simp [ht, hs, Result.rename, Error.rename]
+          | none => simp [Result.rename, Error.rename]
           | some g => simp [ht, hs] at h
       | some g' =>
           cases hs : src.find? (fun g ↦ g.name == o name) with
@@ -212,13 +214,13 @@ theorem eval_rename (o : String → String) (leaf : LeafAlgebra α) (hleaf : Lea
               obtain ⟨hp, hb⟩ := h
               by_cases hl : g'.params.length = args.length
               · have hl' : g.params.length = args.length := by rw [← hp]; exact hl
-                simp only [ht, hs, hl, hl', ite_true]
+                simp only [hl, hl', ite_true]
                 have hc : ctx'.called g' args m = ctx'.called g args m := by
                   simp [Context.called, hp]
                 rw [hc, hb]
                 exact ih (ctx'.called g args m) g'.body s'
               · have hl' : ¬ g.params.length = args.length := by rw [← hp]; exact hl
-                simp [ht, hs, hl, hl', hp, Result.rename, Error.rename]
+                simp [hl', hp, Result.rename, Error.rename]
 
 end FormalRV.Compile.Passes.ClonePass
 

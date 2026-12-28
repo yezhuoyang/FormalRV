@@ -4,12 +4,12 @@ import FormalRV.Compile.Code.ExactCodeEncoder
 /-!
 # Normalization and code-space properties of preparation states
 
-This module proves normalization and code-space properties of the concrete preparation states. The logical T,
-Y and CCZ vectors are normalized (`ket_normalized`), and isometric encoding preserves the normalization
-(`encoded_normalized`). An accepted finite encoder certificate then gives the port encoder `portEncoder` and
-the block carrier `encodedCarrier`, with normalization and every declared stabilizer equation for the encoded
-T/Y carrier (`portEncoder_isometry`, `portEncoder_stabilizer`, `encodedCarrier_normalized`,
-`encodedCarrier_respects`).
+This module proves normalization and code-space properties of the concrete preparation states. The
+logical T, Y and CCZ vectors are normalized (`ket_normalized`), and isometric encoding preserves the
+normalization (`encoded_normalized`). An accepted finite encoder certificate then gives the port
+encoder `portEncoder` and the block carrier `encodedCarrier`, with normalization and every declared
+stabilizer equation for the encoded T/Y carrier (`portEncoder_isometry`, `portEncoder_stabilizer`,
+`encodedCarrier_normalized`, `encodedCarrier_respects`).
 -/
 
 namespace FormalRV.Compile.PreparationStates
@@ -39,7 +39,7 @@ theorem normalized_phases (n : Nat) (hn : 0 < n) (phase : Fin n → ℂ)
   simp only [star_div₀, show star (Real.sqrt n : ℂ) = (Real.sqrt n : ℂ) by simp,
     div_mul_div_comm, hp, hsquare,
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  simpa only [one_div] using! mul_inv_cancel₀ hn'
+  simpa only [one_div] using mul_inv_cancel₀ hn'
 
 /-- All three named resource states have unit norm, including the entangled CCZ state. -/
 theorem ket_normalized (species : MagicSpecies) :
@@ -54,9 +54,9 @@ theorem ket_normalized (species : MagicSpecies) :
         intro i
         fin_cases i
         · simp
-        · simpa [FormalRV.Framework.EightTToCCZ.ω] using! exp_phase_unit (Real.pi / 4)
+        · simpa [FormalRV.Framework.EightTToCCZ.ω] using exp_phase_unit (Real.pi / 4)
       simpa [ket, arity, FormalRV.Framework.MagicStateTeleport.tKet,
-        Fin.sum_univ_two] using! normalized_phases 2 (by decide) _ hphase
+        Fin.sum_univ_two] using normalized_phases 2 (by decide) _ hphase
   | yState =>
       change (∑ i : Fin 2, FormalRV.QParamPPM.QuarterRotChannel.yKet i 0 *
         star (FormalRV.QParamPPM.QuarterRotChannel.yKet i 0)) = 1
@@ -64,7 +64,7 @@ theorem ket_normalized (species : MagicSpecies) :
         intro i
         fin_cases i <;> simp
       simpa [ket, arity, FormalRV.QParamPPM.QuarterRotChannel.yKet,
-        Fin.sum_univ_two] using! normalized_phases 2 (by decide) _ hphase
+        Fin.sum_univ_two] using normalized_phases 2 (by decide) _ hphase
   | cczState =>
       exact normalized_phases 8 (by decide) (fun i ↦ if i.val = 7 then -1 else 1)
         (by intro i; split <;> simp)
@@ -94,7 +94,7 @@ theorem resetKraus_fixed {s : Type*} [Fintype s] [DecidableEq s] [DecidableEq p]
     simp only [↓reduceIte, one_mul, Finset.sum_ite_irrel, mul_zero, Finset.sum_const_zero]
     by_cases ho : b = old
     · simp only [ho, ↓reduceIte]
-      simpa [Matrix.mulVec, dotProduct] using! congrFun h a
+      simpa [Matrix.mulVec, dotProduct] using congrFun h a
     · simp [ho]
   · simp [hs]
 

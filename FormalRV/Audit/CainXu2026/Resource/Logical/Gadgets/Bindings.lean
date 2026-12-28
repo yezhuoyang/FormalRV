@@ -6,13 +6,14 @@ import FormalRV.QParamSpec.QParam.QParamCompose
 /-!
 # Cain–Xu resource lane: context, parse pins and cost witnesses
 
-This module opens the Cain–Xu `resource` lane in `FormalRV.Audit.CainXu2026.ResourceProof`. It defines the
-evaluation context `cxCtx` (with `cxCtx_vars` and the lookup `look_n`), pins the parsed `resource` lines of
-the first three leaf gadgets (`qclaInitG_resource_is_the_parse`, `qclaInitP_resource_is_the_parse`,
-`hadamards_resource_is_the_parse`) and gives their cost witnesses `initGCost`, `initPCost` and
-`hadamardsCost`, read off the fixed leaf gate costs. The parsed program bindings it reads come from
-`ProgramProof`. Every later module of the lane under `Resource/Logical/Gadgets/` builds on it; the lane
-constrains five of `specCostOK`'s nine keys (`toffoli t clifford rot meas`).
+This module opens the Cain–Xu `resource` lane in `FormalRV.Audit.CainXu2026.ResourceProof`. It
+defines the evaluation context `cxCtx` (with `cxCtx_vars` and the lookup `look_n`), pins the parsed
+`resource` lines of the first three leaf gadgets (`qclaInitG_resource_is_the_parse`,
+`qclaInitP_resource_is_the_parse`, `hadamards_resource_is_the_parse`) and gives their cost witnesses
+`initGCost`, `initPCost` and `hadamardsCost`, read off the fixed leaf gate costs. The parsed program
+bindings it reads come from `ProgramProof`. Every later module of the lane under
+`Resource/Logical/Gadgets/` builds on it; the lane constrains five of `specCostOK`'s nine keys
+(`toffoli t clifford rot meas`).
 -/
 
 set_option autoImplicit false
@@ -22,7 +23,8 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 
 -- `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is off above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets, for the same reason.
+--   `autoImplicit` is off above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets,
+--   for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding

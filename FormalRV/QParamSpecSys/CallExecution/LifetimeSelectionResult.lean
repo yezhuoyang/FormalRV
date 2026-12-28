@@ -3,9 +3,9 @@ import FormalRV.QParamSpecSys.CallExecution.LifetimeSelection
 /-!
 # Order-independent results of local lifetime selections
 
-This module proves `finish`: a local result is an ownership and readiness boundary, independent of the
-order in which its leases are stored. Retargeting requires the same complete leases, exact peak and exact
-clock.
+This module proves `finish`: a local result is an ownership and readiness boundary, independent of
+the order in which its leases are stored. Retargeting requires the same complete leases, exact peak
+and exact clock.
 -/
 namespace FormalRV.QParamSpecSys.LifetimeSelectionResult
 open FormalRV.System.SysProg Lifetimes LifetimeSelection LifetimeLeaseRefinement

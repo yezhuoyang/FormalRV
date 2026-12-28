@@ -9,14 +9,15 @@ import Mathlib.Order.MinMax
 /-!
 # Syntactic tier of the `Circ` contract instance
 
-This module holds the properties of an emitted `Circ` term that mention no interpretation, state space,
-`Circ.applyNat` or `Circ.denote`: well-formedness (`wellFormed`, `typedWithin`, `classicalSlotsOK`), the
-layout predicates `confinedTo`, `confinedIn` and `WritesAbove`, and their composition rules over `seq`
-and the loops (`confinedTo_seq`, `confinedTo_forRange`, `writesAbove_forRange`). It also proves the
-`GExpr.eval`, substitution and `Circ.instantiate` unfolding lemmas, the layout and space laws at the
-contract level (`layoutSafe_seq_typed`, `spaceBound_seq`), and the vector cost model `costModel` valued
-in `Option`, with `costBound_seq`, `exactCost_seq` and `no_costBound_of_undefined`. It shares the
-namespace `FormalRV.Contract.CircIR`, and `CircIR.lean` imports it.
+This module holds the properties of an emitted `Circ` term that mention no interpretation, state
+space, `Circ.applyNat` or `Circ.denote`: well-formedness (`wellFormed`, `typedWithin`,
+`classicalSlotsOK`), the layout predicates `confinedTo`, `confinedIn` and `WritesAbove`, and their
+composition rules over `seq` and the loops (`confinedTo_seq`, `confinedTo_forRange`,
+`writesAbove_forRange`). It also proves the `GExpr.eval`, substitution and `Circ.instantiate`
+unfolding lemmas, the layout and space laws at the contract level (`layoutSafe_seq_typed`,
+`spaceBound_seq`), and the vector cost model `costModel` valued in `Option`, with `costBound_seq`,
+`exactCost_seq` and `no_costBound_of_undefined`. It shares the namespace `FormalRV.Contract.CircIR`,
+and `CircIR.lean` imports it.
 
 ## Why the split
 
@@ -160,7 +161,8 @@ would be `rfl` for a pointwise structural predicate such as the per-`measure` al
 since every pointwise predicate is a homomorphism on `seq` for free.
 
 `Circ.classicalOK` is a whole-program discipline over a real record file (`recWrites` write-once,
-`recReadOK` read-after-write in execution order), and **neither clause splits — in either direction**:
+`recReadOK` read-after-write in execution order), and **neither clause splits — in either
+direction**:
 
 * **`←` fails.**  `a` and `b` may each be write-once and still write the same slot, and a record
   write is an XOR, so the second one cancels the first.  `a.classicalOK && b.classicalOK` is then
@@ -350,9 +352,9 @@ theorem mem_wires_cifPar (env : VarEnv) (aenv : ArrEnv) (v : String) (n c : GExp
 /-! ### `writeWires` — the same inversions, for the target-only footprint
 
 `Circ.wires` lists every wire a circuit mentions, controls included; `Circ.writeWires` lists only
-the ones it drives (`.CX _ b => [b]`, `.CCX _ _ c => [c]`).  That distinction is what a frame about a
-register a circuit reads but never writes needs — an address register consulted as a CCX control is
-in `wires` and not in `writeWires`.
+the ones it drives (`.CX _ b => [b]`, `.CCX _ _ c => [c]`).  That distinction is what a frame about
+a register a circuit reads but never writes needs — an address register consulted as a CCX control
+is in `wires` and not in `writeWires`.
 
 The inversions below mirror the `wires` ones exactly; `mem_foldl_append` is shared. -/
 
@@ -729,7 +731,8 @@ theorem instantiate_call (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : 
     (hr : isRev n = false := by rfl) :
     Circ.instantiate genv aenv (fuel + 1) env (.call n args MapExpr.idM)
       = Circ.instantiate genv aenv fuel env
-          (g.body.substE (g.params.zip (args.map (fun (e : GExpr) => GExpr.lit (e.eval env aenv))))) := by
+          (g.body.substE (g.params.zip
+          (args.map (fun (e : GExpr) => GExpr.lit (e.eval env aenv))))) := by
   simp only [Circ.instantiate, hr, Bool.false_eq_true, ite_false, hg]
   rfl
 
@@ -750,8 +753,8 @@ theorem instantiate_ite_neg (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env
 theorem instantiate_X (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv) (q : GExpr) :
     Circ.instantiate genv aenv (fuel + 1) env (.X q) = .X (.lit (q.eval env aenv)) := rfl
 
-theorem instantiate_CX (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv) (a b : GExpr) :
-    Circ.instantiate genv aenv (fuel + 1) env (.CX a b)
+theorem instantiate_CX (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
+    (a b : GExpr) : Circ.instantiate genv aenv (fuel + 1) env (.CX a b)
       = .CX (.lit (a.eval env aenv)) (.lit (b.eval env aenv)) := rfl
 
 theorem instantiate_CCX (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
@@ -772,7 +775,8 @@ theorem instantiate_cifPar (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env 
     Circ.instantiate genv aenv (fuel + 1) env (.cifPar v n c q b)
       = if Circ.parBody b && !((Circ.freeVars [] b).contains v) then
           .cifPar v (.lit (n.eval env aenv))
-            (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k => c.eval ((v, k) :: env) aenv))
+            (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k => c.eval
+            ((v, k) :: env) aenv))
             (.nonzero (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k =>
               if q.eval ((v, k) :: env) aenv then 1 else 0)))
             (Circ.instantiate genv aenv fuel env b)

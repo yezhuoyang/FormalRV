@@ -48,7 +48,6 @@ Verify: `lake build FormalRV.Examples.Primer.MzPPMSpecSat`.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Examples.Primer.MzPPMSpecSat
 
@@ -177,10 +176,12 @@ theorem mz_input_clean (de : DefEnv) (fuel dim : Nat) (env : VarEnv) (aenv : Arr
   unfold Ket.toVec
   apply proj_false_on_denote_sum dim k hk
   show ∀ p ∈ [(SExpr.evalF de fuel (ctxOfEnv dim env) (.cos (.var "theta")) * 1,
-                setAt (fun _ => false) (0 + toN (SExpr.evalF de fuel (ctxOfEnv dim env) (.var "q0"))) false),
+                setAt (fun _ => false) (0 +
+                toN (SExpr.evalF de fuel (ctxOfEnv dim env) (.var "q0"))) false),
               (SExpr.evalF de fuel (ctxOfEnv dim env)
                   (.mul (.omega (.var "phaseNum") (.var "phaseDen")) (.sin (.var "theta"))) * 1,
-                setAt (fun _ => false) (0 + toN (SExpr.evalF de fuel (ctxOfEnv dim env) (.var "q0"))) true)],
+                setAt (fun _ => false) (0 +
+                  toN (SExpr.evalF de fuel (ctxOfEnv dim env) (.var "q0"))) true)],
       p.2 k = false
   rw [hq0, Nat.zero_add]
   intro p hp

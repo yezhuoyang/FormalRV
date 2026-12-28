@@ -4,8 +4,6 @@ import FormalRV.Compile.Code.CodeRankCertificate
 
 namespace FormalRV.Examples.CompilerExport.CodeRankControls
 
-set_option maxRecDepth 10000
-
 open FormalRV.QParamQEC.Syntax
 open FormalRV.Compile.CodeInterpretation
 open FormalRV.Compile.CodeRankCertificate
@@ -15,9 +13,16 @@ def unitVector (n index : Nat) : BinaryVector n := fun j ↦ if j.val = index th
 /-- The compiler's distance-three rotated-surface declaration, read back in execution controls. -/
 def surface3 : CodeBlock :=
   { name := "Surface", n := 9, k := 1, d := 3
-    stabs := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [1, 2]), (FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0, 1, 3, 4]), (FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [4, 5, 7, 8]), (FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [6, 7]),
-      (FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [0, 3]), (FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [1, 2, 4, 5]), (FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [3, 4, 6, 7]), (FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [5, 8])]
-    logX := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0, 3, 6])], logZ := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [0, 1, 2])] }
+    stabs := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [1, 2]),
+    (FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0, 1, 3, 4]),
+    (FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [4, 5, 7, 8]),
+    (FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [6, 7]),
+      (FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [0, 3]),
+      (FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [1, 2, 4, 5]),
+      (FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [3, 4, 6, 7]),
+      (FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [5, 8])]
+    logX := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0, 3, 6])], logZ :=
+      [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [0, 1, 2])] }
 
 def surface3Witness : Witness surface3 where
   rank := 8
@@ -57,7 +62,8 @@ theorem steane_logical_count :
 
 def underdeclared : CodeBlock :=
   { name := "Underdeclared", n := 2, k := 1, d := 1, stabs := []
-    logX := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0])], logZ := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [0])] }
+    logX := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0])], logZ :=
+    [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [0])] }
 
 theorem underdeclared_old_checker_accepts : checkCode underdeclared = true := by decide
 
@@ -73,8 +79,11 @@ theorem underdeclared_no_certificate (c : Certificate underdeclared) : False := 
 
 def inconsistent : CodeBlock :=
   { name := "Inconsistent", n := 3, k := 1, d := 1
-    stabs := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0, 1]), (FormalRV.QParamQEC.Syntax.CodeOper.uniform .y [0, 1]), (FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [0, 1])]
-    logX := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [2])], logZ := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [2])] }
+    stabs := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0, 1]),
+    (FormalRV.QParamQEC.Syntax.CodeOper.uniform .y [0, 1]),
+    (FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [0, 1])]
+    logX := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [2])], logZ :=
+      [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [2])] }
 
 theorem inconsistent_old_checker_accepts : checkCode inconsistent = true := by decide
 theorem inconsistent_signed_refusal : ¬ SignedConsistent inconsistent := by decide
@@ -96,8 +105,10 @@ theorem inconsistent_rank_alone_correct :
 /-- A positive Y generator is supported; CSS shape is not required for rank/sign checking. -/
 def noncss : CodeBlock :=
   { name := "YYXX", n := 3, k := 1, d := 1
-    stabs := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .y [0, 1]), (FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0, 1])]
-    logX := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [2])], logZ := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [2])] }
+    stabs := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .y [0, 1]),
+    (FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0, 1])]
+    logX := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [2])], logZ :=
+      [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [2])] }
 
 def noncssWitness : Witness noncss where
   rank := 2
@@ -110,8 +121,11 @@ theorem noncss_accepts : check noncss noncssWitness = true := by decide
 /-- Repeated checks are legal and do not inflate the rank. -/
 def redundant : CodeBlock :=
   { name := "Redundant", n := 3, k := 1, d := 1
-    stabs := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0, 1]), (FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [0, 1]), (FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0, 1])]
-    logX := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [2])], logZ := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [2])] }
+    stabs := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0, 1]),
+    (FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [0, 1]),
+    (FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0, 1])]
+    logX := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [2])], logZ :=
+      [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [2])] }
 
 def redundantWitness : Witness redundant where
   rank := 2
@@ -129,8 +143,10 @@ theorem wrong_dual_refused :
 theorem wrong_reconstruction_refused :
     check redundant { redundantWitness with coefficients := fun _ _ ↦ 0 } = false := by decide
 
-def steaneX : BinaryVector 7 := supportVector 7 (FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0, 1, 2])
-def steaneZdual : BinaryVector 7 := supportVector 7 (FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0, 1, 2])
+def steaneX : BinaryVector 7 :=
+  supportVector 7 (FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0, 1, 2])
+def steaneZdual : BinaryVector 7 :=
+  supportVector 7 (FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0, 1, 2])
 
 theorem steane_target_separated : separates steaneWitness steaneX steaneZdual = true := by decide
 theorem stabilizer_target_not_separated :

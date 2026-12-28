@@ -21,7 +21,6 @@ along the data it meets (`trExact`):
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Shared.Semiclassical
 

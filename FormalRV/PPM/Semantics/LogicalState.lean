@@ -76,8 +76,8 @@ example :
 /-! ## Pauli.mul ↔ matrix-mul consistency checks
 
     Verify that the inductive `Pauli.mul` agrees with the
-    matrix-multiplication of `Pauli.toMatrix` on specific entries. These act as structural consistency
-    checks: they confirm the inductive Pauli phase convention
+    matrix-multiplication of `Pauli.toMatrix` on specific entries. These act as structural
+    consistency checks: they confirm the inductive Pauli phase convention
     matches the standard textbook matrix convention.
 
     Self-product cases (e.g., X·X = I) are easy. Off-diagonal
@@ -359,7 +359,7 @@ theorem Pauli.toMatrix_comm_of_commutes (p q : Pauli)
     (h : commutes p q = true) :
     Pauli.toMatrix p * Pauli.toMatrix q
       = Pauli.toMatrix q * Pauli.toMatrix p := by
-  cases p <;> cases q <;> (try simp [commutes, Pauli.mul] at h) <;>
+  cases p <;> cases q <;> (simp [commutes, Pauli.mul] at h) <;>
     (ext i j; fin_cases i <;> fin_cases j <;>
       simp [Pauli.toMatrix, Matrix.mul_apply, Fin.sum_univ_two])
 

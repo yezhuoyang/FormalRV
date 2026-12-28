@@ -4,21 +4,20 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesRowBlo
 /-!
 # The `abPrimes` row at the prime loop
 
-This module proves that the `abPrimes` row holds at the prime loop's command `abLoopC`: the `assumes`
-family is the loop family before the first prime, the loop carries it prime by prime (`ab_loop_inv`), and
-once every prime's records are forgotten the state is the `ensures` family. `ab_p_blockAt` gives the row
-at one context, `ab_p_block` the block at the prime loop, and `ab_p_row` the row. It follows Gidney2025's
-`PrimesRow/PrimesRowFinal` (`p_blockAt`, `p_block`, `p_row`).
+This module proves that the `abPrimes` row holds at the prime loop's command `abLoopC`: the
+`assumes` family is the loop family before the first prime, the loop carries it prime by prime
+(`ab_loop_inv`), and once every prime's records are forgotten the state is the `ensures` family.
+`ab_p_blockAt` gives the row at one context, `ab_p_block` the block at the prime loop, and
+`ab_p_row` the row. It follows Gidney2025's `PrimesRow/PrimesRowFinal` (`p_blockAt`, `p_block`,
+`p_row`).
 
-The row's columns are Gidney2025's family `pfam` on its writers `pIn` and `pOut`, so the columns are read
-by Gidney2025's `in_basis`, `out_basis`, `pIn_covers` and `pOut_mem`, which take the layout facts and not
-the `requires`; this module supplies the layout from the `abPrimes` row's `requires` (`ab_in_density`,
-`ab_out_density`, `ab_in_names_all`, `ab_Bk_rest`).
+The row's columns are Gidney2025's family `pfam` on its writers `pIn` and `pOut`, so the columns are
+read by Gidney2025's `in_basis`, `out_basis`, `pIn_covers` and `pOut_mem`, which take the layout
+facts and not the `requires`; this module supplies the layout from the `abPrimes` row's `requires`
+(`ab_in_density`, `ab_out_density`, `ab_in_names_all`, `ab_Bk_rest`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Primes
 
@@ -145,8 +144,9 @@ theorem ab_p_block (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv 
   unfold Block
   rw [abprow_binders_amp]
   intro α hr
-  exact ab_p_blockAt F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using! hu s)
-    (fun n ↦ by simpa [Ctx.lookupArr] using! ht n) (fun n ↦ by simpa [Ctx.lookupArr] using! hb n) hT hr
+  exact ab_p_blockAt F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hu s)
+    (fun n ↦ by simpa [Ctx.lookupArr] using ht n) (fun n ↦ by simpa [Ctx.lookupArr] using hb n) hT
+    hr
 
 /-- the `abPrimes` row at the prime loop -/
 theorem ab_p_row (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv)

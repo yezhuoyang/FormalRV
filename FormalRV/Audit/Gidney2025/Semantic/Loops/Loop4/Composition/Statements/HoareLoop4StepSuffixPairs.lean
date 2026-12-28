@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 /-!
 # Fourth-loop step suffix on one pair of labels
 
-This module carries the fourth-loop step's products, the two phaseup grids and the releases on one pair of
-labels. The data labels return, multiplied by the grids' coefficients on the product labels (`suffix_pair`,
-with `ventPhase` the coefficient); `products_pair`, `vent_loop_pair` and `releases_pair` treat the three
-stages.
+This module carries the fourth-loop step's products, the two phaseup grids and the releases on one
+pair of labels. The data labels return, multiplied by the grids' coefficients on the product labels
+(`suffix_pair`, with `ventPhase` the coefficient); `products_pair`, `vent_loop_pair` and
+`releases_pair` treat the three stages.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -32,7 +30,8 @@ open scoped BigOperators ComplexOrder
 theorem vent_loop_pair (v : String → Nat) (h : Layout v) (tb : Nat → Nat) (rec base : Nat)
     (hc : v "cb" ≤ rec) (hr : rec + (v "f" + 1) ≤ v "dim") (f g : Nat → Bool) :
     c_eval (phaseCom v tb rec base) (outerOf (v "dim") f g) =
-      FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa (phaseMask v tb base) (v "ppBase") (v "ppBase" + 2 ^ half v) rec
+      FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa (phaseMask v tb base) (v "ppBase")
+      (v "ppBase" + 2 ^ half v) rec
         (v "f" + 1) (2 ^ half v) (2 ^ rest v) f g • outerOf (v "dim") f g := by
   obtain ⟨_, _, _, _, _, hpc⟩ := split_geo v h
   exact HoareLoop4PhaseConsume.vent_grid_pair v tb rec base (by omega) hr f g
@@ -77,9 +76,11 @@ theorem releases_pair (c : Ctx) (v : String → Nat) (h : Layout v)
 
 /-- The two phaseup grids' coefficients on a pair of product labels. -/
 noncomputable def ventPhase (v : String → Nat) (tb : Nat → Nat) (f g : Nat → Bool) : ℂ :=
-  FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa (phaseMask v tb (v "tOff" * 4096)) (v "ppBase")
+  FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa (phaseMask v tb (v "tOff" * 4096))
+    (v "ppBase")
       (v "ppBase" + 2 ^ half v) (recordBase v + v "f") (v "f" + 1) (2 ^ half v) (2 ^ rest v) f g *
-    FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa (phaseMask v tb ((v "tOff" + 2 ^ v "w4") * 4096)) (v "ppBase")
+    FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa
+      (phaseMask v tb ((v "tOff" + 2 ^ v "w4") * 4096)) (v "ppBase")
       (v "ppBase" + 2 ^ half v) (mx2Base v) (v "f" + 1) (2 ^ half v) (2 ^ rest v) f g
 
 /-- Both products, both vent loops and both releases on a pair: the data labels return,

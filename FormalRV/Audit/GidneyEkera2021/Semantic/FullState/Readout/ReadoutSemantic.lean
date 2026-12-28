@@ -3,15 +3,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ExpMeasureSeman
 /-!
 # The whole row of `readout` with its records and outcomes
 
-This module proves the authored row of `readout`, records and `outcomes` included, for the leaf's own
-command (`ro_semantic`). At each word the row's input is that word alone, so the leaf's output is the
-post word: the records hold the active register's word and read it with probability `1`
-(`ro_ensures_eq`, `ro_outcomes`). The record band is read from the row's record base and the gadget's
-declared width.
+This module proves the authored row of `readout`, records and `outcomes` included, for the leaf's
+own command (`ro_semantic`). At each word the row's input is that word alone, so the leaf's output
+is the post word: the records hold the active register's word and read it with probability `1`
+(`ro_ensures_eq`, `ro_outcomes`). The record band is read from the row's record base and the
+gadget's declared width.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `readout`'s whole row: `ensures` (records included) and `outcomes` on valid inputs
 
@@ -97,7 +96,7 @@ theorem ro_semantic (F dim bits g L pb wb nM cb : Nat) (c : Ctx)
     ⟨⟨?_, ?_⟩, ?_⟩⟩
   · rw [ro_ensures_eq, basis_holds_iff newDefs (F + 5) dim _ roQ _ hd' (ro_Q F c hc (by omega) z)
       _ rfl]
-    simpa only [one_smul] using! satCells_allCells_smul hql 1
+    simpa only [one_smul] using satCells_allCells_smul hql 1
   · rw [ro_ensures_eq]
     intro p hp
     simp only [List.mem_singleton] at hp

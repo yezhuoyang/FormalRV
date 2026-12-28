@@ -28,7 +28,8 @@ open FormalRV.Compile.Passes.Layout
 open FormalRV.Compile.Passes.Resolve (Def PDef DEntry DPEntry RExport ROperand RRead RLeaf RProg
   Live RSum RRec RState dlookup dplookup)
 open FormalRV.Compile.Passes.Split
-open FormalRV.Compile.Passes.Allocate (Interp CallInfo bandOf blockOf toTarget toFactor toSel liveFV ASum
+open FormalRV.Compile.Passes.Allocate
+  (Interp CallInfo bandOf blockOf toTarget toFactor toSel liveFV ASum
   AState exportBandOK)
 open FormalRV.Compile.PreparationExecution (arity)
 
@@ -219,8 +220,8 @@ theorem resolveBase_sound (l : VLeaf) :
       simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
       obtain ⟨⟨⟨⟨⟨⟨⟨hcf, htf⟩, hfree⟩, hrec⟩, hdist⟩, hports⟩, hkind⟩, hmir⟩ := hc
       cases h
-      exact .fused hcf htf hfree hrec (by simpa only [Bool.and_eq_true] using! hdist)
-        (by simpa only [Bool.and_eq_true] using! hports) hkind hmir
+      exact .fused hcf htf hfree hrec (by simpa only [Bool.and_eq_true] using hdist)
+        (by simpa only [Bool.and_eq_true] using hports) hkind hmir
   | fusedH c t h₁ p h₂ =>
       simp only [resolveBase] at h
       split_ifs at h with hc
@@ -235,15 +236,15 @@ theorem resolveBase_sound (l : VLeaf) :
       obtain ⟨⟨⟨⟨⟨⟨⟨⟨hcf, htf⟩, huf⟩, hfree⟩, hpfree⟩, hrec⟩, hdist⟩, hkind⟩, hmir⟩ := hc
       cases h
       exact .fusedPair hcf htf huf hfree hpfree hrec
-        (by simpa only [Bool.and_eq_true] using! hdist) hkind hmir
+        (by simpa only [Bool.and_eq_true] using hdist) hkind hmir
   | hadamard q xFirst h' =>
       simp only [resolveBase] at h
       split_ifs at h with hc
       simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
       obtain ⟨⟨⟨⟨⟨⟨⟨hqf, hfree⟩, hpfree⟩, hrec⟩, hdist⟩, hports⟩, hkind⟩, hmir⟩ := hc
       cases h
-      exact .hadamard hqf hfree hpfree hrec (by simpa only [Bool.and_eq_true] using! hdist)
-        (by simpa only [Bool.and_eq_true] using! hports) hkind hmir
+      exact .hadamard hqf hfree hpfree hrec (by simpa only [Bool.and_eq_true] using hdist)
+        (by simpa only [Bool.and_eq_true] using hports) hkind hmir
   | readout e kind dst =>
       simp only [resolveBase] at h
       split at h
@@ -499,7 +500,7 @@ theorem resolveDown_sound {v : String} {hi : IdxExpr} {b : VProg} {rb : RRecF}
       exact .forDown hvd hk hhi (not_mem_of_contains hkhi) (not_mem_of_contains hvhi) hvk
         (not_mem_of_contains hvF) (not_mem_of_contains hkF) (not_mem_of_contains hvC)
         (not_mem_of_contains hkC) (hb _ _ _ _ _ _ h₁) (atLeastOnce (.lit 0) hi)
-        (fun h env ↦ by have := atLeastOnce_sound h env; simpa using! this)
+        (fun h env ↦ by have := atLeastOnce_sound h env; simpa using this)
   · cases h
 
 theorem resolveCall_sound (g : String) (args : List IdxExpr) (δ : IdxExpr) :
@@ -581,8 +582,10 @@ def collect (base : Interp) : Table → AState → RProg → Option (AState × T
       | none => none
       | some (Γ₁, t₁) => collect base t₁ Γ₁ b
   | t, Γ, .leaf (.measure ops _ l _) =>
-      some (⟨Γ.cur.advance (π.at (toTarget (interpOf asums base t) ops)) (reserveE π ck (toTarget (interpOf asums base t) ops)), Γ.blk + 1⟩,
-        { t with leaf := (l, Γ.cur.selector (π.at (toTarget (interpOf asums base t) ops))) :: t.leaf })
+      some (⟨Γ.cur.advance (π.at (toTarget (interpOf asums base t) ops))
+        (reserveE π ck (toTarget (interpOf asums base t) ops)), Γ.blk + 1⟩,
+        { t with leaf := (l, Γ.cur.selector (π.at (toTarget (interpOf asums base t) ops))) ::
+        t.leaf })
   | t, Γ, .leaf (.readout _ kind _ l _) =>
       match π.base.readout kind with
       | some w => some (⟨{ Γ.cur with records := .add Γ.cur.records (.lit w) }, Γ.blk⟩,
@@ -592,7 +595,10 @@ def collect (base : Interp) : Table → AState → RProg → Option (AState × T
   | t, Γ, .leaf (.condFrame _ _) => some (Γ, t)
   | t, Γ, .leaf (.fused _ c fs) =>
       match π.base.readout .z with
-      | some w => some (⟨Γ.cur.fused₄M (π.at [c, ancillaFactor Γ.cur.logical .z]) (π.at (ancillaFactor Γ.cur.logical .x :: fs)) (reserveE π ck [c, ancillaFactor Γ.cur.logical .z]) (reserveE π ck (ancillaFactor Γ.cur.logical .x :: fs)) w, Γ.blk + 2⟩, t)
+      | some w => some (⟨Γ.cur.fused₄M (π.at [c, ancillaFactor Γ.cur.logical .z])
+        (π.at (ancillaFactor Γ.cur.logical .x :: fs))
+        (reserveE π ck [c, ancillaFactor Γ.cur.logical .z])
+        (reserveE π ck (ancillaFactor Γ.cur.logical .x :: fs)) w, Γ.blk + 2⟩, t)
       | none => none
   | t, Γ, .leaf (.ccz a b c) =>
       match π.base.readout .x, π.base.readout .z with
@@ -602,8 +608,10 @@ def collect (base : Interp) : Table → AState → RProg → Option (AState × T
       | _, _ => none
   | t, Γ, .leaf (.had q) =>
       match π.base.readout .z with
-      | some w => some (⟨Γ.cur.had₅M (π.at [q.asX, ancillaFactor Γ.cur.logical .z]) (π.at [q]) (π.at [ancillaFactor Γ.cur.logical .x, q.asX]) (reserveE π ck [q.asX, ancillaFactor Γ.cur.logical .z]) (reserveE π ck [q]) (reserveE π ck [ancillaFactor Γ.cur.logical .x, q.asX]) w,
-          Γ.blk + 3⟩, t)
+      | some w => some (⟨Γ.cur.had₅M (π.at [q.asX, ancillaFactor Γ.cur.logical .z]) (π.at [q])
+        (π.at [ancillaFactor Γ.cur.logical .x, q.asX])
+        (reserveE π ck [q.asX, ancillaFactor Γ.cur.logical .z]) (reserveE π ck [q])
+        (reserveE π ck [ancillaFactor Γ.cur.logical .x, q.asX]) w, Γ.blk + 3⟩, t)
       | none => none
   | t, Γ, .leaf (.prepare sp _ l) =>
       some (⟨{ Γ.cur with logical := .add Γ.cur.logical (.lit (arity sp)) }, Γ.blk⟩,
@@ -664,11 +672,15 @@ def alloc (base : Interp) (t : Table) : AState → RProg → Option (Prog × ASt
       let target := toTarget (interpOf asums base t) ops
       if (interpOf asums base t).leaf l = Γ.cur.selector (π.at target) then
         some (if store then
-            .seq (surgeryBlock target (Γ.cur.merged (π.at target) target Γ.blk) (.lit (π.at target).rounds)
-                (Γ.cur.syndrome (widthE π ck target)) (Γ.cur.parent (π.at target) (widthE π ck target)))
+            .seq (surgeryBlock target (Γ.cur.merged (π.at target) target Γ.blk)
+              (.lit (π.at target).rounds)
+                (Γ.cur.syndrome (widthE π ck target))
+                (Γ.cur.parent (π.at target) (widthE π ck target)))
               (.stmt (.storeSrc dst.reg dst.idx (.bits .cRec (Γ.cur.selector (π.at target)) 0)))
-          else surgeryBlock target (Γ.cur.merged (π.at target) target Γ.blk) (.lit (π.at target).rounds)
-              (Γ.cur.syndrome (widthE π ck target)) (Γ.cur.parent (π.at target) (widthE π ck target)),
+          else surgeryBlock target (Γ.cur.merged (π.at target) target Γ.blk)
+            (.lit (π.at target).rounds)
+              (Γ.cur.syndrome (widthE π ck target))
+              (Γ.cur.parent (π.at target) (widthE π ck target)),
           ⟨Γ.cur.advance (π.at target) (reserveE π ck target), Γ.blk + 1⟩)
       else none
   | Γ, .leaf (.readout p kind dst l store) =>
@@ -677,9 +689,11 @@ def alloc (base : Interp) (t : Table) : AState → RProg → Option (Prog × ASt
       | some w =>
           if 0 < w ∧ (interpOf asums base t).leaf l = Γ.cur.readoutBand w then
             some (if store then
-                .seq (readoutBlock (toFactor (interpOf asums base t) (.port p kind)) (Γ.cur.readoutBand w))
+                .seq (readoutBlock (toFactor (interpOf asums base t) (.port p kind))
+                  (Γ.cur.readoutBand w))
                   (.stmt (.storeSrc dst.reg dst.idx (.bits .cRec (Γ.cur.readoutBand w) 0)))
-              else readoutBlock (toFactor (interpOf asums base t) (.port p kind)) (Γ.cur.readoutBand w),
+              else readoutBlock (toFactor (interpOf asums base t) (.port p kind))
+                (Γ.cur.readoutBand w),
               ⟨{ Γ.cur with records := .add Γ.cur.records (.lit w) }, Γ.blk⟩)
           else none
   | Γ, .leaf (.fused _ c fs) =>
@@ -687,11 +701,16 @@ def alloc (base : Interp) (t : Table) : AState → RProg → Option (Prog × ASt
       | none => none
       | some w =>
           if 0 < w then
-            some (fusedBlockM (π.at [c, ancillaFactor Γ.cur.logical .z]) (π.at (ancillaFactor Γ.cur.logical .x :: fs)) c fs Γ.cur Γ.blk (widthE π ck [c, ancillaFactor Γ.cur.logical .z])
+            some (fusedBlockM (π.at [c, ancillaFactor Γ.cur.logical .z])
+              (π.at (ancillaFactor Γ.cur.logical .x :: fs)) c fs Γ.cur Γ.blk
+              (widthE π ck [c, ancillaFactor Γ.cur.logical .z])
                 (reserveE π ck [c, ancillaFactor Γ.cur.logical .z])
                 (widthE π ck (ancillaFactor Γ.cur.logical .x :: fs))
                 (reserveE π ck (ancillaFactor Γ.cur.logical .x :: fs)) w,
-              ⟨Γ.cur.fused₄M (π.at [c, ancillaFactor Γ.cur.logical .z]) (π.at (ancillaFactor Γ.cur.logical .x :: fs)) (reserveE π ck [c, ancillaFactor Γ.cur.logical .z]) (reserveE π ck (ancillaFactor Γ.cur.logical .x :: fs)) w, Γ.blk + 2⟩)
+              ⟨Γ.cur.fused₄M (π.at [c, ancillaFactor Γ.cur.logical .z])
+                (π.at (ancillaFactor Γ.cur.logical .x :: fs))
+                (reserveE π ck [c, ancillaFactor Γ.cur.logical .z])
+                (reserveE π ck (ancillaFactor Γ.cur.logical .x :: fs)) w, Γ.blk + 2⟩)
           else none
   | Γ, .leaf (.ccz a b c) =>
       match π.base.readout .x with
@@ -711,24 +730,31 @@ def alloc (base : Interp) (t : Table) : AState → RProg → Option (Prog × ASt
       | none => none
       | some w =>
           if 0 < w then
-            some (hadBlockM (π.at [q.asX, ancillaFactor Γ.cur.logical .z]) (π.at [q]) (π.at [ancillaFactor Γ.cur.logical .x, q.asX]) q Γ.cur Γ.blk
+            some (hadBlockM (π.at [q.asX, ancillaFactor Γ.cur.logical .z]) (π.at [q])
+              (π.at [ancillaFactor Γ.cur.logical .x, q.asX]) q Γ.cur Γ.blk
                 (widthE π ck [q.asX, ancillaFactor Γ.cur.logical .z])
                 (reserveE π ck [q.asX, ancillaFactor Γ.cur.logical .z])
                 (widthE π ck [q]) (reserveE π ck [q])
                 (widthE π ck [ancillaFactor Γ.cur.logical .x, q.asX])
                 (reserveE π ck [ancillaFactor Γ.cur.logical .x, q.asX]) w,
-              ⟨Γ.cur.had₅M (π.at [q.asX, ancillaFactor Γ.cur.logical .z]) (π.at [q]) (π.at [ancillaFactor Γ.cur.logical .x, q.asX]) (reserveE π ck [q.asX, ancillaFactor Γ.cur.logical .z]) (reserveE π ck [q]) (reserveE π ck [ancillaFactor Γ.cur.logical .x, q.asX]) w, Γ.blk + 3⟩)
+              ⟨Γ.cur.had₅M (π.at [q.asX, ancillaFactor Γ.cur.logical .z]) (π.at [q])
+                (π.at [ancillaFactor Γ.cur.logical .x, q.asX])
+                (reserveE π ck [q.asX, ancillaFactor Γ.cur.logical .z]) (reserveE π ck [q])
+                (reserveE π ck [ancillaFactor Γ.cur.logical .x, q.asX]) w, Γ.blk + 3⟩)
           else none
   | Γ, .leaf (.frame ops) => some (.stmt (.frame (toTarget (interpOf asums base t) ops)), Γ)
   | Γ, .leaf (.condFrame r ops) =>
-      some (.stmt (.condFrame [toSel (interpOf asums base t) r] (toTarget (interpOf asums base t) ops)), Γ)
+      some (.stmt (.condFrame [toSel (interpOf asums base t) r]
+        (toTarget (interpOf asums base t) ops)), Γ)
   | Γ, .leaf (.prepare sp _ l) =>
       if (interpOf asums base t).prep l = Γ.cur.logical then
-        some (.seq (.stmt (.alloc .logical (Γ.cur.prepBand sp))) (.stmt (prepStmt sp (Γ.cur.prepBand sp))),
+        some (.seq (.stmt (.alloc .logical (Γ.cur.prepBand sp)))
+          (.stmt (prepStmt sp (Γ.cur.prepBand sp))),
           ⟨{ Γ.cur with logical := .add Γ.cur.logical (.lit (arity sp)) }, Γ.blk⟩)
       else none
   | Γ, .leaf (.rotate ng ops exp magic al ah cl ch) =>
-      some (.stmt (.ppmRot (Γ.cur.rotSpec π.base ng (toTarget (interpOf asums base t) ops) exp magic al ah cl ch)),
+      some (.stmt (.ppmRot (Γ.cur.rotSpec π.base ng (toTarget (interpOf asums base t) ops) exp magic
+        al ah cl ch)),
         ⟨{ Γ.cur with phys := .add Γ.cur.phys ah, records := .add Γ.cur.records ch }, Γ.blk⟩)
   | Γ, .guard r b =>
       match alloc base t Γ b with
@@ -745,7 +771,8 @@ def alloc (base : Interp) (t : Table) : AState → RProg → Option (Prog × ASt
               | none => none
               | some (qb, Γ₂) =>
                   if !Γ₂.cur.freeVars.contains ev then
-                    some (.seq (.forRange gv (.lit 0) g qa) (.forRange ev (.lit 0) (.sub (.lit 1) g) qb), Γ₂)
+                    some (.seq (.forRange gv (.lit 0) g qa)
+                      (.forRange ev (.lit 0) (.sub (.lit 1) g) qb), Γ₂)
                   else none
             else none
       else none
@@ -782,8 +809,10 @@ def alloc (base : Interp) (t : Table) : AState → RProg → Option (Prog × ASt
                   match alloc base t ⟨Γ.cur.shift (.var kv) W, Γ.blk⟩ b with
                   | none => none
                   | some (qb, Γb) =>
-                      if pitchOK (Γ.cur.shift (.var kv) W) Γb.cur (cCursors (Γp.cur.since Γ.cur)) then
-                        some (.forRange kv (.lit 0) hi (.forRange v (.sub (.sub hi (.lit 1)) (.var kv))
+                      if pitchOK (Γ.cur.shift (.var kv) W) Γb.cur
+                        (cCursors (Γp.cur.since Γ.cur)) then
+                        some (.forRange kv (.lit 0) hi
+                          (.forRange v (.sub (.sub hi (.lit 1)) (.var kv))
                             (.add (.sub (.sub hi (.lit 1)) (.var kv)) (.lit 1)) qb),
                           ⟨Γ.cur.shift hi W, Γb.blk⟩)
                       else none

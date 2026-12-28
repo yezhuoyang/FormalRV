@@ -4,10 +4,10 @@ import FormalRV.QParamSpec.Hoare.Record.RecordRelativePlacement
 /-!
 # Add-back conditional clause and its record endpoints
 
-This module ties the proposed add-back clause to the actual persistent record: its relative endpoints (`lo`,
-`hi`) denote that record only at the declared record base (`endpoints`), the declaration width is tied to
-the parsed add-back source (`declarationWidth`, `source_width`, `width_value`), and `conditionalPost_iff`
-reads the clause `condition`.
+This module ties the proposed add-back clause to the actual persistent record: its relative
+endpoints (`lo`, `hi`) denote that record only at the declared record base (`endpoints`), the
+declaration width is tied to the parsed add-back source (`declarationWidth`, `source_width`,
+`width_value`), and `conditionalPost_iff` reads the clause `condition`.
 -/
 
 set_option autoImplicit false

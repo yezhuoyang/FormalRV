@@ -7,14 +7,14 @@ import FormalRV.Core.FoldMax
 /-!
 # Laws for resolution, resource comparison, sorting and timing windows
 
-This module proves general laws for the system-program spec layer. Resolution is a no-op on a program
-with no calls (`resolve_id_of_noCall`), `machineFits` is `demand ≤ supply` over a key table
+This module proves general laws for the system-program spec layer. Resolution is a no-op on a
+program with no calls (`resolve_id_of_noCall`), `machineFits` is `demand ≤ supply` over a key table
 (`machineFits_iff_no_oversupply`), and the sweep's peak bounds the load at every instant
-(`loadAt_le_peakSpec`), with `sortBy` a sorted permutation (`sortBy_perm`, `sortBy_sorted`). The timing
-model has positive durations and nondegenerate windows (`windows_nondegenerate`,
-`bank_windows_nondegenerate`), with degenerate windows treated as a side condition, and for the space
-dimension `occDisjoint_tail` shows that the disjointness check `occDisjoint` passes on every tail of a
-list it accepts.
+(`loadAt_le_peakSpec`), with `sortBy` a sorted permutation (`sortBy_perm`, `sortBy_sorted`). The
+timing model has positive durations and nondegenerate windows (`windows_nondegenerate`,
+`bank_windows_nondegenerate`), with degenerate windows treated as a side condition, and for the
+space dimension `occDisjoint_tail` shows that the disjointness check `occDisjoint` passes on every
+tail of a list it accepts.
 -/
 
 namespace FormalRV.QParamSpecSys.Laws
@@ -250,7 +250,8 @@ theorem loadAt_le_peakSpec (w : SysOp → Nat) (ws : List Window) (t : Nat) :
       have hmem : loadAt w ws x.1 ∈ ws.map (fun z : Window => loadAt w ws z.1) :=
         List.mem_map.mpr ⟨x, hxws, rfl⟩
       have hle : loadAt w ws x.1 ≤ (ws.map (fun z : Window => loadAt w ws z.1)).foldl max 0 :=
-        FormalRV.Core.le_foldl_max (ws.map (fun z : Window => loadAt w ws z.1)) 0 (loadAt w ws x.1) hmem
+        FormalRV.Core.le_foldl_max (ws.map (fun z : Window => loadAt w ws z.1)) 0
+          (loadAt w ws x.1) hmem
       exact Nat.le_trans hsum hle
 
 /-! ## §3b. What is not proved.
@@ -272,10 +273,11 @@ remains is the fold invariant alone. -/
 
 /-! ## §3c. `sortBy` is a sorted permutation — the two prerequisites §3b named.
 
-These are about the real `sortBy`, the one `peakOf` calls.  `gadgetSpanOK` in `FormalRV/QParamSpecSys/Core/Spec/Invariants.lean` records that its shape
-— a `foldl` over a descending accumulator, reversed — is forced by a stack overflow at 77 758 sweep
-events and not chosen, so the textbook `insertionSort` correctness proof does not apply to it and
-these had to be proved about the shape that actually ships.
+These are about the real `sortBy`, the one `peakOf` calls.  `gadgetSpanOK` in
+`FormalRV/QParamSpecSys/Core/Spec/Invariants.lean` records that its shape — a `foldl` over a
+descending accumulator, reversed — is forced by a stack overflow at 77 758 sweep events and not
+chosen, so the textbook `insertionSort` correctness proof does not apply to it and these had to be
+proved about the shape that actually ships.
 
 `insertDesc` is the only recursion left in that shape, so both proofs run through it. -/
 
@@ -312,7 +314,7 @@ something else. -/
 theorem sortBy_perm (le : α → α → Bool) (l : List α) : (sortBy le l).Perm l := by
   unfold sortBy
   refine (List.reverse_perm _).trans ?_
-  simpa using! foldl_insertDesc_perm le l []
+  simpa using foldl_insertDesc_perm le l []
 
 /-- The accumulator is descending, so the pairwise relation proved here is `le b a` — the reversal
 at the end of `sortBy` is what turns it into the ascending order the sweep needs. -/
@@ -341,7 +343,7 @@ theorem insertDesc_pairwise (le : α → α → Bool)
         have hxy : le x y = true := by
           rcases htot x y with h1 | h1
           · exact h1
-          · exact absurd h1 (by simpa using! h)
+          · exact absurd h1 (by simpa using h)
         rw [List.pairwise_cons]
         refine ⟨?_, ih hys⟩
         intro z hz
@@ -358,7 +360,7 @@ theorem foldl_insertDesc_pairwise (le : α → α → Bool)
       (l.foldl (fun a x => insertDesc le x a) acc).Pairwise (fun a b => le b a = true) := by
   intro l
   induction l with
-  | nil => intro acc h; simpa using! h
+  | nil => intro acc h; simpa using h
   | cons x xs ih =>
       intro acc h
       simp only [List.foldl_cons]
@@ -536,7 +538,8 @@ consumes, and each opcode's duration really is the atomic parameter it names —
 not a code distance.
 
 The machine block used here is the one `renderMachine` writes into every listing, built from
-`Machine.surface_d3_bank`.  So this is not a hand-made fixture: it is the text the corpus carries. -/
+`Machine.surface_d3_bank`.  So this is not a hand-made fixture: it is the text the corpus
+carries. -/
 
 /-- The `machine { … }` key/value list every listing built from the bank preset declares. -/
 private def bankBlock : List (String × Nat) :=

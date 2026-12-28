@@ -19,7 +19,6 @@ and uses `n + 1` carries; the replays use `n`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -69,7 +68,6 @@ def recPart (n pad tr M nG K uB wB zB : Nat) : Part :=
   ⟨gcdRecordDesc tape n pad tr nG, gcdRecordW n pad tr M nG K uB wB zB,
     recOk n pad tr M nG K uB wB zB, n + 1 + nG * (3 * (n + 2 + tr))⟩
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqGcdRecord` is the part `recPart`** from its record wire. -/
 theorem gcdRecord_runs (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
     (n pad tr M nG K uB wB zB cB cb cw cb0 rw : Nat)
@@ -111,7 +109,6 @@ def unrecPart (n pad tr M nG K uB wB zB : Nat) : Part :=
   ⟨gcdUnrecordDesc tape n pad tr nG, gcdUnrecordW n pad tr M nG K uB wB zB, fun _ ↦ True,
     nG * (3 * (n + 2 + tr)) + (n + 1)⟩
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqGcdUnrecord` is the part `unrecPart`** from its record wire. -/
 theorem gcdUnrecord_runs (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr)
     (x : GExpr) (n pad tr M nG K uB wB zB cB cb cw cb0 rw : Nat)

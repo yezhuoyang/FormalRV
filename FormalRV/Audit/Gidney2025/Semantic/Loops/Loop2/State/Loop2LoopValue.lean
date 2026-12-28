@@ -4,25 +4,25 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2Value
 # Recursive `pyLoop2At` evaluates to the `loop2StepNat` fold
 
 This module evaluates the loop: `pyLoop2At`, which the parser compiles into a single body guarded by
-`iteCmp .eq k 0`, and `pyLoop2` on top of it (`gPyLoop2At_value`, `gPyLoop2_value`). This is the value
-column `gLoop2`'s `ensures` cites, and the partner of `Loop2Row`'s state column; `Loop2Value` evaluates
-the four non-recursive defines behind one long-division step. `pyLoop2_trip_is_loop2StepNat` shows that
-the reference model's trip is `loop2StepNat`; it is stated on the raw arithmetic of the model's fold
-body, and this module does not cite the model itself.
+`iteCmp .eq k 0`, and `pyLoop2` on top of it (`gPyLoop2At_value`, `gPyLoop2_value`). This is the
+value column `gLoop2`'s `ensures` cites, and the partner of `Loop2Row`'s state column; `Loop2Value`
+evaluates the four non-recursive defines behind one long-division step.
+`pyLoop2_trip_is_loop2StepNat` shows that the reference model's trip is `loop2StepNat`; it is stated
+on the raw arithmetic of the model's fold body, and this module does not cite the model itself.
 
 ## Fuel
 
-A recursive `define` is fuel-bounded, and the bound is in the statement. `SExpr.evalF`'s `.app` arm is
-the only fuel-consuming one, so past the fuel the recursion bottoms out at `0` and the clause silently
-reads `= 0` (`pyLoop2At_at_zero_fuel_reads_zero`). Here the cost is exactly two per level (the
-`.app "pyLoop2At"` and the `.app "loop2Step"` carrying it) on top of `loop2Step`'s own four, which is
-why every statement is at `2*k + F + 5` and never at a numeral; `iteCmp` consumes none.
+A recursive `define` is fuel-bounded, and the bound is in the statement. `SExpr.evalF`'s `.app` arm
+is the only fuel-consuming one, so past the fuel the recursion bottoms out at `0` and the clause
+silently reads `= 0` (`pyLoop2At_at_zero_fuel_reads_zero`). Here the cost is exactly two per level
+(the `.app "pyLoop2At"` and the `.app "loop2Step"` carrying it) on top of `loop2Step`'s own four,
+which is why every statement is at `2*k + F + 5` and never at a numeral; `iteCmp` consumes none.
 
 ## Numerical check
 
-The reference model, the `loop2StepNat` fold and the `iteCmp` recursion the parser produced agree over
-`D ∈ [3,12]`, every `cl ∈ [2,D]`, every `modulus < 2^cl`, every `x0` in the block's domain (capped at
-200), and every prefix length `k`.
+The reference model, the `loop2StepNat` fold and the `iteCmp` recursion the parser produced agree
+over `D ∈ [3,12]`, every `cl ∈ [2,D]`, every `modulus < 2^cl`, every `x0` in the block's domain
+(capped at 200), and every prefix length `k`.
 -/
 
 set_option autoImplicit false
@@ -158,7 +158,7 @@ theorem gPyLoop2At_value :
         intro f
         have := valN_sub gDefs f c2 (SExpr.var "k") (SExpr.lit 1) (k + 1) 1
           (vk f) (evalF_lit_any _ _ _ _) (by omega)
-        simpa using! this
+        simpa using this
       -- the index this level runs at: `(DW-1) - (k-1) = Dv - 1 - k`
       have vN : ∀ f, SExpr.evalF gDefs f c2
           (((SExpr.var "DW").sub (SExpr.lit 1)).sub ((SExpr.var "k").sub (SExpr.lit 1)))
@@ -187,9 +187,10 @@ theorem gPyLoop2At_value :
 /-- **`pyLoop2(D, cl, md, x0)` is the full `D-cl`-trip fold.**
 
 The trip count is the artifact's own `DW - clW`, and the fold is over `loop2StepNat` at index
-`D-1-t` on trip `t` — which is exactly the order and the index `FormalRV/Audit/Gidney2025/Semantic/Loops/Loop2/Composition/Loop2Row.lean`'s state
-column runs (`l2F`'s trip `u` is at `m = D-3-u`, i.e. `n = m+2 = D-1-u`).  The value column and the
-state column therefore meet without any re-indexing. -/
+`D-1-t` on trip `t` — which is exactly the order and the index
+`FormalRV/Audit/Gidney2025/Semantic/Loops/Loop2/Composition/Loop2Row.lean`'s state column runs
+(`l2F`'s trip `u` is at `m = D-3-u`, i.e. `n = m+2 = D-1-u`).  The value column and the state column
+therefore meet without any re-indexing. -/
 theorem gPyLoop2_value (F : Nat) (c : Ctx) (DW CL MD X0 : SExpr) (Dv clv mdv x0v : Nat)
     (hDW : SExpr.evalF gDefs (2 * (Dv - clv) + F + 5) c DW = ((Dv : Nat) : ℂ))
     (hCL : SExpr.evalF gDefs (2 * (Dv - clv) + F + 5) c CL = ((clv : Nat) : ℂ))

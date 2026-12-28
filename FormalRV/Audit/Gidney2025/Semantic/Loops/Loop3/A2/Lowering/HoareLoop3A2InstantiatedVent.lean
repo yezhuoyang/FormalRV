@@ -3,14 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2In
 /-!
 # A2 candidate vent after literal substitution
 
-This module lowers the parsed candidate vent after call-by-value substitution, in any caller environment:
-`source_shape` reads the substituted vent, and `cell_lower`, `row_lower` and `vent_lower` lower one cell,
-one row and the whole vent.
+This module lowers the parsed candidate vent after call-by-value substitution, in any caller
+environment: `source_shape` reads the substituted vent, and `cell_lower`, `row_lower` and
+`vent_lower` lower one cell, one row and the whole vent.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2InstantiatedVent
 
@@ -31,8 +29,8 @@ theorem source_shape (v : String → Nat) : ventS.substE (substitution v) =
         (.forRange "S" (.lit 0) (.pow (.lit 2) (.mul (.lit 2) (.lit (v "w3"))))
           (cell v))) := by
   rw [ventS, HoareLoop3A2VentLowering.source_shape]
-  simp [HoareLoop3A2VentLowering.cell, cell, Circ.substE, GPred.subst, FormalRV.Symbolic.NExpr.subst,
-    substitution, HoareLoop3StepCall.params]
+  simp [HoareLoop3A2VentLowering.cell, cell, Circ.substE, GPred.subst,
+    FormalRV.Symbolic.NExpr.subst, substitution, HoareLoop3StepCall.params]
 
 theorem cell_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
     (b s : Nat) (hb : (GExpr.var "b").eval eenv aenv = b)
@@ -68,7 +66,7 @@ theorem row_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) 
       aenv (v "dim") env 0 = _
   rw [Nat.sub_zero, zRow, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (2 ^ (2 * v "w3")) (fun s _ ↦ ?_)
-  simpa [values, HoareLoop3A2VentLowering.values] using! cell_lower G v aenv _ env b s
+  simpa [values, HoareLoop3A2VentLowering.values] using cell_lower G v aenv _ env b s
     (by simp [nexpr_eval]) (by simp [nexpr_eval])
 
 theorem vent_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) :

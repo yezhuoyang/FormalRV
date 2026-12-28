@@ -3,14 +3,14 @@ import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
 /-!
 # The parsed row of `ge2021Unlookup`: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupRow` that read no
-program: `tbarLaw`, `readsAt_var`, `readsAt_add`, `hLoE`, `hHiE`, `unlPreE`, `unlQE`, `unlHI` and 1 more.
-CainXu2026 and GidneyEkera2021 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupRow` keeps the rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupRow` that read
+no program: `tbarLaw`, `readsAt_var`, `readsAt_add`, `hLoE`, `hHiE`, `unlPreE`, `unlQE`, `unlHI` and
+1 more. CainXu2026 and GidneyEkera2021 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupRow` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `ge2021Unlookup`: the row, the parsed call and its action -/
 

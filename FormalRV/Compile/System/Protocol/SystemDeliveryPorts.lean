@@ -4,13 +4,13 @@ import FormalRV.Compile.System.Protocol.SystemMagicPreparation
 /-!
 # Code-sized ports for batches of factory deliveries
 
-This module defines code-sized ports for a parametric batch of typed factory deliveries: `width` (one
-encoded block for T, three for CCZ), the counted operand `port` of each draw and the batch
+This module defines code-sized ports for a parametric batch of typed factory deliveries: `width`
+(one encoded block for T, three for CCZ), the counted operand `port` of each draw and the batch
 `allocation`. Ownership is proved per batch slot (`port_contained`, `ports_disjoint`, `port_unique`,
-`complete_cover`, with `port_size`, `batch_size` and `encoded_capacity`); callers reuse these interval
-laws instead of expanding all physical qubits. These are address and allocation laws. The encoded state
-produced by a factory remains its separate quantum contract, and its workspace/time/service costs remain
-the system resource obligations.
+`complete_cover`, with `port_size`, `batch_size` and `encoded_capacity`); callers reuse these
+interval laws instead of expanding all physical qubits. These are address and allocation laws. The
+encoded state produced by a factory remains its separate quantum contract, and its
+workspace/time/service costs remain the system resource obligations.
 -/
 
 namespace FormalRV.Compile.SystemDeliveryPorts
@@ -99,7 +99,7 @@ theorem complete_cover (code : CodeBlock) (species : MagicKind) (base count : Id
     simp only [port, SystemSites.mem_keys, nexpr_eval]
     have offset_eq : base.eval env + offset = key.2 := by dsimp [offset]; omega
     have split : offset % width code species + index * width code species = offset := by
-      simpa [index, Nat.mul_comm] using! decomposed
+      simpa [index, Nat.mul_comm] using decomposed
     exact ⟨member.1, by omega, by omega⟩
   · rintro ⟨index, inside, member⟩
     exact port_contained code species base count (.lit index) env inside member

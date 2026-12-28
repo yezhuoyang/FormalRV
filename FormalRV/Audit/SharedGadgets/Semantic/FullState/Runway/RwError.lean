@@ -5,13 +5,12 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwTable
 /-!
 # The runway modular exponentiation stays near the ideal coset family: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwError` that read no program:
-`eWin`, `stepT`, `idealT`, `ideal_step_good`. Beverland2022 and GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwError` that read no
+program: `eWin`, `stepT`, `idealT`, `ideal_step_good`. Beverland2022 and GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwError` keeps the rest.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The runway modular exponentiation stays near the ideal coset family
 
@@ -115,8 +114,8 @@ theorem ideal_step_good (r F Fi : Nat → Nat → Nat) {k e n : Nat} (hL : L = G
     (g1 : GoodIx P cm nW a1) (g2 : GoodIx P cm nW a2) :
     stepT T P G L wE W nW tSize k (idealT G cm P N r k ((a1, a2), e)) ∈
       (ixSet (P * cm) n).image (idealT G cm P N r (k + 1)) :=
-  ideal_step_goodJ T r F Fi hL hP hG hN hcap (by rwa [Nat.one_mul]) hr hres hFF h0 h0lt h1 h1lt ha1 ha2 he
-    g1 g2
+  ideal_step_goodJ T r F Fi hL hP hG hN hcap (by rwa [Nat.one_mul]) hr hres hFF h0 h0lt h1 h1lt
+    ha1 ha2 he g1 g2
 
 end Step
 

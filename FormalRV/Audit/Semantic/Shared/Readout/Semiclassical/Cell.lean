@@ -162,7 +162,7 @@ theorem stageCell_superOf {ι : Type} (dim q k D : Nat) (wire : Nat → Nat) (an
     smul_add, smul_smul, smul_smul]
   congr 1 <;> congr 1 <;> unfold stageFactor <;> rw [star_mul', star_mul', hs, ← hhalf] <;>
     cases hfx : F x q <;> cases hfy : F y q <;>
-    simp only [hfx, hfy, ite_true, ite_false, Bool.false_eq_true, star_one, star_mul', star_neg] <;>
+    simp only [hfx, ite_true, ite_false, Bool.false_eq_true, star_one, star_mul', star_neg] <;>
     ring_nf
 
 #verify_clean rotCells_pair

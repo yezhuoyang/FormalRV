@@ -80,7 +80,8 @@ theorem mathlib_dens_int_gen_eq_OF_post_step (n o m : Nat) :
 
 
 
--- (General bridge scaffold moved later — needs `mathlib_OF_post_step_nat_eq_OF_post_step_div_general`.)
+-- (General bridge scaffold moved later — needs
+-- `mathlib_OF_post_step_nat_eq_OF_post_step_div_general`.)
 
 /-- **Bridge for general n in the divisible case**: when `o % 2^m = 0`, both sides equal 1
 for all n. Combines `OF_post_step_div_general` and `mathlib_dens_div_general`. -/
@@ -132,7 +133,8 @@ theorem mathlib_OF_post_step_nat_eq_OF_post_step_nonboundary
   | succ k =>
     -- n = k+1. Apply strong at n' = k. Need ¬ Terminated at (k+1) = n.
     -- From h_not_term (¬ Terminated at n+1) by stable contrapositive.
-    have h_term_n : ¬ (GenContFract.of (((o : Nat) : ℝ) / ((2^m : Nat) : ℝ))).TerminatedAt (k+1) := by
+    have h_term_n : ¬ (GenContFract.of (((o : Nat) : ℝ) / ((2^m : Nat) : ℝ))).TerminatedAt
+      (k+1) := by
       intro h
       exact h_not_term (GenContFract.terminated_stable (by omega : k+1 ≤ k+2) h)
     have h_2pm : 0 < (2^m : Nat) := Nat.two_pow_pos m

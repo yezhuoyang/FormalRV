@@ -16,11 +16,11 @@ scheduler, and `shor15_schedule_denote` instantiates it at the verified Shor-15 
 three phase qubits. The oracle enters as the QPE black box on the same wire pool, and the closed
 operator form is not related here to `IQFT_matrix` or `uc_eval`.
 
-Block matrices are kept scalar-free (the H layer uses the unnormalized `Z + X`), and every `√2/2`, `−i` and
-rotation phase is collected in the one global phase. The oracle is any Gate-IR circuit within the width
-(`opsOK`, `width ≤ n`); the controlled-powers wiring belongs to the QPE side. The banded IQFT keeps only each
-target's adjacent controlled-S†; the error of the dropped rotations is not bounded here but in
-`FormalRV/Core/ApproxQFT.lean` (`aqft_ladder_error_budget`).
+Block matrices are kept scalar-free (the H layer uses the unnormalized `Z + X`), and every `√2/2`,
+`−i` and rotation phase is collected in the one global phase. The oracle is any Gate-IR circuit
+within the width (`opsOK`, `width ≤ n`); the controlled-powers wiring belongs to the QPE side. The
+banded IQFT keeps only each target's adjacent controlled-S†; the error of the dropped rotations is
+not bounded here but in `FormalRV/Core/ApproxQFT.lean` (`aqft_ladder_error_budget`).
 -/
 
 namespace FormalRV.PauliRotation

@@ -3,16 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Statements.Hoa
 /-!
 # Fourth-loop step: conditional arm on the flag record
 
-This module carries the fourth-loop step's conditional arm on the flag record. The selected reading runs the
-parsed second lookup, comparator and second readout; the unselected reading is the identity. Both are carried
-as one retained marginal through statement 15. `s15Label` and `s15Weight` are the marginal's labels and
-weights, `cond_after_addback` treats each outcome of the second readout, and `cond_marginal` gives the
-statement as one retained marginal.
+This module carries the fourth-loop step's conditional arm on the flag record. The selected reading
+runs the parsed second lookup, comparator and second readout; the unselected reading is the
+identity. Both are carried as one retained marginal through statement 15. `s15Label` and `s15Weight`
+are the marginal's labels and weights, `cond_after_addback` treats each outcome of the second
+readout, and `cond_marginal` gives the statement as one retained marginal.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -263,8 +261,6 @@ end
 end FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -316,7 +312,8 @@ theorem postCells_rs (v : String → Nat) (h : Layout v) : ∀ p ∈ postCells v
   intro p hp' q hq
   obtain ⟨j, hj, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq
   simp only [postCells, rail0, carryZ, flagC, flag, ModAddBackRow.flagW, ppZ, recL2, recCmp,
-    recMx2, recRelL, recRelH, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
+    recMx2, recRelL, recRelH, List.mem_append,
+    FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
     List.mem_singleton] at hp'
   rcases hp' with (((((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | rfl) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩ <;>
@@ -446,10 +443,10 @@ theorem unselected_after_addback :
       rcases List.mem_append.mp hq' with hq' | hq'
       · obtain ⟨k, hk, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq'
         have := recCmp_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using! this
+        simpa using this
       · obtain ⟨k, hk, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq'
         have := recL2_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using! this)
+        simpa using this)
     (Meets (postCells v)) (meets_invariant rs (postCells v) (postCells_fit v h)
       (postCells_rs v h))
     (recordProj (v "dim") (fixSlot v) false) (fun f g ↦ uns f * star (uns g)) id
@@ -462,12 +459,12 @@ theorem unselected_after_addback :
     (fun f g _ _ ↦ by
       change forgetRest _ _ (BaseUCom.proj (fixSlot v) (v "dim") false *
         outerOf (v "dim") f g * (BaseUCom.proj (fixSlot v) (v "dim") false)ᴴ) = _
-      rw [proj_outerOf (v "dim") _ hq false f g] <;> rfl)
+      rw [proj_outerOf (v "dim") _ hq false f g]; rfl)
     _ (step14_supported F c v h hv aenv ht S a lab table hpp hrec hin lookupRow subRow clean
       cAB hcAB hrAB callees) Finset.univ w Fl Gl
     (fun x _ hw ↦ flag_meets F c v h hv aenv ht S a lab table hpp hrec lookupRow subRow clean
       x hw) hM
-  simpa only [condRecs, List.append_assoc, id] using! stage
+  simpa only [condRecs, List.append_assoc, id] using stage
 
 include h hv ht hpp hrec hin lookupRow subRow clean hcAB hrAB callees lookupRow2 cmpRow
   mxRow2 in
@@ -553,10 +550,10 @@ theorem cond_after_addback (m2 : Fin (2 ^ (v "f" + 1))) :
       rcases List.mem_append.mp hq with hq | hq
       · obtain ⟨k, hk, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq
         have := recCmp_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using! this
+        simpa using this
       · obtain ⟨k, hk, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq
         have := recL2_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
-        simpa using! this)
+        simpa using this)
     (Meets (postCells v)) (meets_invariant rs (postCells v) (postCells_fit v h)
       (postCells_rs v h))
     (unselectedLin v m2)
@@ -576,14 +573,14 @@ theorem cond_after_addback (m2 : Fin (2 ^ (v "f" + 1))) :
       rw [proj_outerOf (v "dim") _ hq false f g, RecordPartition.branch_smul,
         branch_outerOf hrec2 m2 f g, smul_smul]
       congr 2
-      simp only [uns, reads, id]
+      simp only [uns, reads]
       by_cases h1 : ewWord (rec2 v) (v "f" + 1) f = m2.val <;>
         by_cases h2 : ewWord (rec2 v) (v "f" + 1) g = m2.val <;> simp [h1, h2])
     sigma (step14_supported F c v h hv aenv ht S a lab table hpp hrec hin lookupRow subRow clean
       cAB hcAB hrAB callees) Finset.univ w Fl Gl
     (fun x _ hw ↦ flag_meets F c v h hv aenv ht S a lab table hpp hrec lookupRow subRow clean
       x hw) hM
-  simpa only [List.append_assoc, id] using! stage
+  simpa only [List.append_assoc, id] using stage
 
 include h hv ht hpp hrec hin lookupRow subRow clean hcAB hrAB callees lookupRow2 cmpRow
   mxRow2 in

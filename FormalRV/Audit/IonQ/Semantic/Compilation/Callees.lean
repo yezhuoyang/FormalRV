@@ -32,11 +32,7 @@ on every input (`Contracts.WinOK`), at every parameter point meeting the row's `
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedTactic false
-set_option linter.unreachableTactic false
-set_option linter.unnecessarySeqFocus false
 
 namespace FormalRV.Audit.IonQ.Compilation.Admission
 
@@ -58,7 +54,6 @@ section Contracts
 
 variable (D : Nat) (ae : ArrEnv)
 
-set_option maxHeartbeats 4000000 in
 /-- **The two callees' call sites meet their contracts**, at every parameter point whose values
 meet the clauses of the row's `requires`, with quantum width `iqQ` and a data width covering the
 callees' records (`iqR0 ≤ D`). -/
@@ -72,7 +67,7 @@ theorem calls_contracts (u : String → Nat) (env : VarEnv)
           ([m, 2 ^ u "w0" + m * 2 ^ u "wWin", iqQ u + (2 ^ u "w0" - 1 + m * u "bAff")].map
             GExpr.lit) MapExpr.idM env 0 := by
   have hu : ∀ s, (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = u s :=
-    fun s ↦ by simpa [nexpr_eval] using! hu s
+    fun s ↦ by simpa [nexpr_eval] using hu s
   obtain ⟨nb4, even, kap1, kapHalf, del1, delHalf, tau3, tauFit, d1, d2, d3, d4, dFit, hw2, gw,
     gwFit, gG2, tr1, trFit, mKap, mRho, mGw, mG, shrink, tape, w2, ww, hb1, hb2, bSq, bAff⟩ := A
   have hb3 := sq_budget _ _ _ _ _ _ _ even bSq
@@ -90,14 +85,14 @@ theorem calls_contracts (u : String → Nat) (env : VarEnv)
   rw [show iqQ u = Q from hL.symm]
   clear hD
   refine ⟨?_, fun m hm ↦ ?_⟩
-  · callk <;> (try simp only [hu]) <;> (repeat' (first | apply And.intro | intro))
+  · callk <;> (repeat' (first | apply And.intro | intro))
     all_goals (first
       | (clear hb1 hb2 hb3 hb4; omega)
       | (clear hb1 hb2 hb3 hb4
          refine Nat.le_trans ?_ (Nat.add_le_add_right hR.out 1)
          omega))
   · have F1 := mul_succ_le m (u "nWin") (u "bAff") hm
-    callk <;> (try simp only [hu]) <;> (repeat' (first | apply And.intro | intro))
+    callk <;> (simp only [hu]) <;> (repeat' (first | apply And.intro | intro))
     all_goals (first
       | (show _ ≤ u "bRec"; clear * - hb1; omega)
       | (show _ ≤ u "bRpl"; clear * - hb2; omega)
@@ -133,7 +128,6 @@ theorem calls_contracts_of (v : String → Nat) (env : VarEnv)
   have h := calls_contracts D ae _ env hu A' hD
   exact h
 
-set_option maxHeartbeats 4000000 in
 /-- **The two call sites meet their callees' control contracts** for an exponent window wire
 `q`: an address wire of the first lookup, off its ancillas and its outputs; one of the window
 wires the point addition's contract names. -/
@@ -149,21 +143,21 @@ theorem calls_control (u : String → Nat) (env : VarEnv)
             GExpr.lit) MapExpr.idM env 0 := by
   obtain ⟨h1, h2⟩ := calls_contracts D ae u env hu A hD
   have hu' : ∀ s, (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = u s :=
-    fun s ↦ by simpa [nexpr_eval] using! hu s
+    fun s ↦ by simpa [nexpr_eval] using hu s
   simp only [iqXw] at hq1 hq2
   refine ⟨callKC_of_callKP (fun g e ↦ Control.KC_rank q _ D _ D g e) h1 ?_, fun m hm ↦
     callKC_of_callKP (fun g e ↦ Control.KC_rank q _ D _ D g e) (h2 m hm) ?_⟩
   · refine upgC_id _ (params_of_find rfl) rfl ?_
-    simp only [Control.KC, Control.X, String.reduceEq, or_self, or_false, false_or, or_true,
-      true_or, ↓reduceIte]
+    simp only [Control.KC, Control.X, String.reduceEq, or_self, or_false,
+      ↓reduceIte]
     refine fun h _ ↦ ⟨h, ?_⟩
     simp only [val, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip, List.zipWith,
       List.cons_append, List.nil_append, List.find?, nexpr_eval, Off, iqXw, iqAnc, iqCtl, iqQ]
     simp
     omega
   · refine upgC_id _ (params_of_find rfl) rfl ?_
-    simp only [Control.KC, Control.X, String.reduceEq, or_self, or_false, false_or, or_true,
-      true_or, ↓reduceIte]
+    simp only [Control.KC, Control.X, String.reduceEq, or_true,
+      ↓reduceIte]
     refine fun h _ ↦ ⟨h, ?_⟩
     simp only [val, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip, List.zipWith,
       List.cons_append, List.nil_append, List.find?, nexpr_eval]
@@ -301,7 +295,7 @@ theorem calls_lit (g : String) (ns : List Nat) (n : Nat)
   | none => rw [hfind] at hf; simp at hf
   | some d =>
       rw [hfind] at hf
-      have hn : d.params.length = n := by simpa using! hf
+      have hn : d.params.length = n := by simpa using hf
       simp [callsOK, MapExpr.idM, hfind, hn, hl]
 
 /-- **The run of a forward call with literal arguments in the authored library is its run in the

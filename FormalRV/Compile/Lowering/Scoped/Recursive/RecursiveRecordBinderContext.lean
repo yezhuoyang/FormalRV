@@ -4,10 +4,10 @@ import FormalRV.Compile.Lowering.Walk.RecordFamilyBinderContext
 /-!
 # Recursive record imports across a checked rebinding
 
-Recursive record imports survive a checked rebinding. `free` checks that a summary does not mention the
-rebound binder; range bounds are evaluated in their enclosing scope, and an inner binder shadows the changed
-name only inside its body (`shadow`, `commute`). `remove`, `represented` and `tracks` show that the summary's
-meaning is unchanged by the rebinding.
+Recursive record imports survive a checked rebinding. `free` checks that a summary does not mention
+the rebound binder; range bounds are evaluated in their enclosing scope, and an inner binder shadows
+the changed name only inside its body (`shadow`, `commute`). `remove`, `represented` and `tracks`
+show that the summary's meaning is unchanged by the rebinding.
 -/
 
 namespace FormalRV.Compile.RecursiveRecordBinderContext
@@ -91,7 +91,7 @@ theorem remove (env : Environment) (binder : String) (value : Nat) (summary : Su
           · subst inner
             exact RecursiveContextTransport.represents (shadow env binder value _) current
           · have bodyFree : free binder body = true := by
-              simpa only [beq_eq_false_iff_ne.mpr equal, Bool.false_or] using! bodyFree
+              simpa only [beq_eq_false_iff_ne.mpr equal, Bool.false_or] using bodyFree
             exact ih _ bodyFree (RecursiveContextTransport.represents
               (commute env binder inner value _ equal) current)
 

@@ -16,7 +16,6 @@ a 60-digit recomputation of every word's error) are recorded in
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation
 

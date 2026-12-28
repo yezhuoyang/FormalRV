@@ -199,10 +199,10 @@ theorem tBlock_branch_10 (n : Nat) (P : PauliProduct)
 
 /-! ### The two `X`-on-the-`a=1`-branch cases — what the emitter does, not what `lowerRot` does.
 
-`lowerRot`'s π/8 arm measures a twisted basis on the `a = 1` branch (`measureSel [c] (Y | X)`), which
-is what `tBlock_branch_10`/`_11` above are about.  `CoherentPPM`'s `injectTRot` cannot express that —
-the parametric AST has `cond` but no negated `cond`, so it cannot select between two axes — and it
-measures `X` on both branches instead, repairing the difference with a gated `quarterRot`.
+`lowerRot`'s π/8 arm measures a twisted basis on the `a = 1` branch (`measureSel [c] (Y | X)`),
+which is what `tBlock_branch_10`/`_11` above are about.  `CoherentPPM`'s `injectTRot` cannot express
+that — the parametric AST has `cond` but no negated `cond`, so it cannot select between two axes —
+and it measures `X` on both branches instead, repairing the difference with a gated `quarterRot`.
 
 The repair is necessary, and these two lemmas are why: measuring `X` on the `a = 1` branch lands
 on `rotOf (−π/8)`, the rotation with the wrong sign.  Composing with the gated π/4 gives

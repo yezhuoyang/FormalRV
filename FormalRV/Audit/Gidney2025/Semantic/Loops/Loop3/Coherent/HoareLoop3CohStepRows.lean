@@ -8,15 +8,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnlo
 This module reads the parsed `gLoop3Step` row by its caller on admitted labels. The installed row
 (`HoareLoop3StepCells.step_rows`), consumed on any family of admitted labels through
 `HoareLoop3A2PhysicalFamily.row_on_superposition`, gives the output classical on the saved slot
-(`step_classical`) and, on each saved reading, a half-weight family of the closed-form output labels `stepOut`
-with the closed-form phase `stepPh`, the step's own record band forgotten (`step_pair`). `step_rest` shows
-that the step's local record band is exactly what its `ensures` leaves unnamed.
+(`step_classical`) and, on each saved reading, a half-weight family of the closed-form output labels
+`stepOut` with the closed-form phase `stepPh`, the step's own record band forgotten (`step_pair`).
+`step_rest` shows that the step's local record band is exactly what its `ensures` leaves unnamed.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent
@@ -246,7 +244,7 @@ theorem step_rest (a : Nat → ℂ) (m : Nat) :
   apply HoareUnloop3StepCells.restWires_eq_recs
   · have := HoareLoop3StepCells.recordCount_eq V g; have := g.slot; have := g.slot_dim
     simp only [HoareLoop3State.recordCount, HoareModAddBackDelta.values] at *
-    simp only [show ("dim" = "m") = False by decide, show ("cb" = "m") = False by decide,
+    simp only [show ("cb" = "m") = False by decide,
       show ("w3" = "m") = False by decide, show ("ell" = "m") = False by decide, ite_false]
     omega
   · intro w hw

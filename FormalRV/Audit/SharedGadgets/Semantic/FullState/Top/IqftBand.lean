@@ -6,13 +6,12 @@ import FormalRV.Audit.Semantic.Shared.FullState.Top.Generic
 /-!
 # The inverse QFT row's output is a band superposition
 
-This module proves `iqftState_bandSup`: the per-word output of `gIdealIQFT` superposes the exponent band
-`[expWire, expWire + numMults·wExp)` with coefficients read from that band only. So its row commutes
-with forgetting wires off the band (`forget_comm_bandSup`).
+This module proves `iqftState_bandSup`: the per-word output of `gIdealIQFT` superposes the exponent
+band `[expWire, expWire + numMults·wExp)` with coefficients read from that band only. So its row
+commutes with forgetting wires off the band (`forget_comm_bandSup`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The inverse QFT row's output is a band superposition
 

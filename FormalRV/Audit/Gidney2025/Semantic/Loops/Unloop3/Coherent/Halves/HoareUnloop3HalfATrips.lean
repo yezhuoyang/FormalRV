@@ -7,17 +7,15 @@ import FormalRV.QParamSpec.Basis.BandProjBasis
 # Trips of gUnloop3HalfA through the parsed step row
 
 This module runs the trips of `gUnloop3HalfA`, each through the parsed `gUnloop3Step` row
-(`HoareUnloop3StepCells.source_row_closed`) at the trip's context on the mixed state of the loop: after `k`
-trips, forgetting the record bands of those trips, the state is the half's family at the `k`-th accumulator
-(`tripsA`). The step's `requires` at each trip is rebuilt from the half's parsed `requires` (`trip_blockAt`);
-the saved reading of every trip is the spare slot, `0`. `piK` is the trip row's exit label map, and
-`supported_avoids_of_marginal` transports band avoidance through a record-forgetting marginal.
+(`HoareUnloop3StepCells.source_row_closed`) at the trip's context on the mixed state of the loop:
+after `k` trips, forgetting the record bands of those trips, the state is the half's family at the
+`k`-th accumulator (`tripsA`). The step's `requires` at each trip is rebuilt from the half's parsed
+`requires` (`trip_blockAt`); the saved reading of every trip is the spare slot, `0`. `piK` is the
+trip row's exit label map, and `supported_avoids_of_marginal` transports band avoidance through a
+record-forgetting marginal.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -281,7 +279,7 @@ theorem tripCtx_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s
   · subst s; simp [tripCtx, Ctx.lookupVar]
   rw [HoareUnloop3HalfLowering.trip_ne v false k s h0 h1 h2 h3 h4]
   simpa [tripCtx, Ctx.lookupVar, h0, h1, h2, h3, h4, Ne.symm h0, Ne.symm h1, Ne.symm h2,
-    Ne.symm h3, Ne.symm h4] using! hv s
+    Ne.symm h3, Ne.symm h4] using hv s
 
 theorem tripCtx_arr (c : Ctx) (v : String → Nat) (k : Nat) (nm : String) (n : Nat) :
     (tripCtx c v k).lookupArr nm n = c.lookupArr nm n := rfl
@@ -290,7 +288,7 @@ theorem stepReq_bm {w : String → Nat} (h : StepReq w) (m : Nat) :
     StepReq (Symbolic.Env.update w "m" m) := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17⟩ := h
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simpa [Symbolic.Env.update, bandWidth] using! ‹_›
+    simpa [Symbolic.Env.update, bandWidth] using ‹_›
 
 theorem tabNum_congr (w w' : String → Nat) (tanf : Nat → Nat) (T : Nat)
     (h3 : w' "w3" = w "w3") (he : w' "ell" = w "ell") (hm : w' "modulus" = w "modulus")
@@ -316,7 +314,8 @@ theorem trip_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (t
     (HoareUnloop3StepCells.source_row_closed F (tripCtx c v k) (trip v false k) aenv tb hvR
       (fun n ↦ by rw [tripCtx_arr]; exact ht n) (fun n ↦ by rw [tripCtx_arr]; exact hb n))
   apply blockAt_of_block _ _ _ _ hB 0 (by norm_num) g
-  have hrf : rowFuel F (Symbolic.Env.update (trip v false k) "m" 0) = rowFuel F (trip v false k) := by
+  have hrf : rowFuel F (Symbolic.Env.update (trip v false k) "m" 0) =
+    rowFuel F (trip v false k) := by
     simp [rowFuel, Symbolic.Env.update]
   rw [← hrf]
   exact step_requires_of F _ _ (arrAt aenv "Tanf") tb (rowCtx_values _ _ hvR 0 g)
@@ -324,9 +323,9 @@ theorem trip_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (t
     (fun n ↦ by rw [rowCtx_arr, tripCtx_arr]; exact hb n) (stepReq_bm hfk.req 0)
     (by simpa [Symbolic.Env.update] using! hfk.mod_le)
     (tabNum_congr v _ _ _ (by simp [Symbolic.Env.update]; rfl) (by simp [Symbolic.Env.update]; rfl)
-      (by simp [Symbolic.Env.update]; rfl) (by simpa [Symbolic.Env.update] using! hfk.tabA))
-    (ventNum_congr v _ _ _ _ (by simp [Symbolic.Env.update]; rfl) (by simp [Symbolic.Env.update]; rfl)
-      (by simpa [Symbolic.Env.update] using! hfk.ventA))
+      (by simp [Symbolic.Env.update]; rfl) (by simpa [Symbolic.Env.update] using hfk.tabA))
+    (ventNum_congr v _ _ _ _ (by simp [Symbolic.Env.update]; rfl)
+      (by simp [Symbolic.Env.update]; rfl) (by simpa [Symbolic.Env.update] using hfk.ventA))
 
 
 /-! ### The loop invariant -/

@@ -3,14 +3,13 @@ import FormalRV.QParamSpecPPM.Semantics.Obligation
 /-!
 # Fold inductions for parametric loop lowerings
 
-This module proves the two inductions that reconcile a loop's `Option`-valued lowering with plain folds:
-`foldl_option_some` strips the `Option` when every trip lowers, and `c_equiv_foldl` moves a per-trip
-channel equality through the fold.
+This module proves the two inductions that reconcile a loop's `Option`-valued lowering with plain
+folds: `foldl_option_some` strips the `Option` when every trip lowers, and `c_equiv_foldl` moves a
+per-trip channel equality through the fold.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.QParamSpecPPM.FoldInduction
 
@@ -33,7 +32,7 @@ theorem foldl_option_some {dim : Nat} (F : Nat → BaseCom dim) :
         | _, _ => none) (some A)
       = some (l.foldl (fun acc k => Com.useq acc (F k)) A)
   | [],     _ => rfl
-  | a :: t, A => by simpa using! foldl_option_some F t (Com.useq A (F a))
+  | a :: t, A => by simpa using foldl_option_some F t (Com.useq A (F a))
 
 /-- **A per-trip channel equality lifts to the whole fold.**  The accumulator is generalised —
 the induction is false with it fixed, because each step changes it. -/
@@ -43,7 +42,7 @@ theorem c_equiv_foldl {dim : Nat} (F G : Nat → BaseCom dim) (h : ∀ k, c_equi
               (l.foldl (fun acc k => Com.useq acc (G k)) B)
   | [],     _, _, hAB => hAB
   | a :: t, A, B, hAB => by
-      simpa using! c_equiv_foldl F G h t (Com.useq A (F a)) (Com.useq B (G a))
+      simpa using c_equiv_foldl F G h t (Com.useq A (F a)) (Com.useq B (G a))
         (c_useq_congr _ _ _ _ hAB (h a))
 
 end FormalRV.QParamSpecPPM.FoldInduction

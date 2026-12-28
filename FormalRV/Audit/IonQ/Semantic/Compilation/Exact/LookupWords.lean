@@ -264,7 +264,8 @@ theorem look_step_word {tx ty txH tyH : Nat → Nat} {e n1 n2 addrB ancB o1 o2 c
       · by_cases hb2 : cb + 2 ^ e - 1 ≤ w ∧ w < cb + 2 ^ e - 1 + (2 ^ e - 1)
         · rw [hg4]
           simp only [lookWord]
-          rw [ite_eq_left hb2, ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
+          rw [ite_eq_left hb2, ite_eq_left (by omega), ite_eq_right (by omega),
+            ite_eq_left (by omega)]
           congr 1
           omega
         · by_cases ho1 : o1 ≤ w ∧ w < o1 + n1

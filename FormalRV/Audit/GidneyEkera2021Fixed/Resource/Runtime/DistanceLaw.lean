@@ -22,7 +22,8 @@ open FormalRV.QParamSpecSys FormalRV.Resource.Runtime
 open FormalRV.Audit.GidneyEkera2021Fixed.HierarchicalRuntime
 
 machine_times ge2021 from "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/paper_title.machine"
-machine_times pointOfRecord from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Inputs/GE2021Fixed.machine"
+machine_times pointOfRecord
+  from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Inputs/GE2021Fixed.machine"
 machine_times step1 from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Sensitivity/ge2021_point_d31/GE2021Fixed.machine"
 machine_times step2 from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Reports/Steps/2_w33_s512/step.machine"
 machine_times step3 from "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Reports/Steps/3_w33_s512_rl/step.machine"
@@ -50,13 +51,14 @@ theorem every_machine_scaled :
 
 /-- The layer services charge the point of record's times: the program's carry Toffoli and the
 PPM program's reaction wait one decode, a joint measurement takes `d` cycles of 1 µs, a rotation's T
-step is a joint measurement, a readout and a decode, and every state is ready one factory cycle after
-its request. -/
+step is a joint measurement, a readout and a decode, and every state is ready one factory cycle
+after its request. -/
 theorem services_priced :
     progServices.services.map Service.ticks = [0, pointOfRecord.decoderLatencyNs, 15500] ∧
       qppmServices.services.map Service.ticks =
         [0, law.d * 1000, 1000, pointOfRecord.decoderLatencyNs, pointOfRecord.magicStateLatencyNs,
-          pointOfRecord.magicStateLatencyNs, 0, law.d * 1000 + 1000 + pointOfRecord.decoderLatencyNs] ∧
+          pointOfRecord.magicStateLatencyNs, 0, law.d * 1000 + 1000 +
+          pointOfRecord.decoderLatencyNs] ∧
       qecServices.services.map Service.ticks =
         [0, 1000, 1000, pointOfRecord.decoderLatencyNs, pointOfRecord.magicStateLatencyNs] := by
   refine ⟨?_, ?_, ?_⟩ <;> decide

@@ -14,7 +14,6 @@ address into the target (`jc_window_mix`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
@@ -40,9 +39,10 @@ theorem jc_addr (eB E sB Du cB : Nat) (hsc : sB + Du + 1 ≤ cB) (F : Nat → Bo
   have hlo : addrOf (jcAw eB E sB) F E = uAddr eB F E :=
     addrOf_wire_congr _ E (fun i hi ↦ by unfold jcAw; rw [ite_eq_left hi])
   have hhi : addrOf (fun i ↦ jcAw eB E sB (E + i)) F Du = addrOf (sB + ·) F Du :=
-    addrOf_wire_congr _ Du (fun i hi ↦ by unfold jcAw; rw [ite_eq_right (by omega), Nat.add_sub_cancel_left])
+    addrOf_wire_congr _ Du (fun i
+      hi ↦ by unfold jcAw; rw [ite_eq_right (by omega), Nat.add_sub_cancel_left])
   have hhot : addrOf (sB + ·) (hotLab eB E cB F) Du = addrOf (sB + ·) F Du :=
-    addrOf_congr (sB + ·) Du (fun i hi ↦ oneLab_off (by beta_reduce; omega))
+    addrOf_congr (sB + ·) Du (fun i hi ↦ oneLab_off (by omega))
   have hm : hotLab eB E cB F (sB + Du) = F (sB + Du) := oneLab_off (by omega)
   unfold splitAddr
   rw [addrOf_add, hlo, hhi, hhot, hm, pow_add]
@@ -166,7 +166,8 @@ theorem jcWin_geom (Wn : JcWin dim eB E sB Du yB cB tB W jL cb rb nR) :
       ⟨by bomega, fun j hj ↦ by bomega, fun h ↦ by have := hSw w h; omega,
         fun h ↦ by have := hDe w h; bomega⟩, by bomega, fun i hi ↦ ⟨by bomega, by bomega⟩⟩
   refine ⟨by bomega, hQ (2 ^ (E + Du)) cb (fun w hw ↦ ?_), hQ 0 (cb + 2 ^ (E + Du) - 1)
-    (fun w hw ↦ ?_), fun w hw hw' ↦ ?_, ?_, ?_, ?_, ?_, ?_, fun k hk ↦ hOff _ (by bomega) (by bomega),
+    (fun w hw ↦ ?_), fun w hw hw' ↦ ?_, ?_, ?_, ?_, ?_, ?_, fun k hk ↦
+    hOff _ (by bomega) (by bomega),
     fun q hq ↦ ⟨by bomega, by bomega⟩, fun j hj ↦ ⟨by bomega, by bomega⟩,
     fun w hw ↦ by have := hSw w hw; exact ⟨by bomega, by bomega⟩,
     fun w hw ↦ by have := hDe w hw; exact ⟨by bomega, by bomega⟩,
@@ -207,7 +208,8 @@ theorem jc_window_mix (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (tOff : Nat
         (cb + 2 ^ (E + Du + 1) - 2 + jL - 1) E cB (cB + 2 ^ E) Du
         (levelRec (cb + 2 ^ (E + Du + 1) - 2 + jL - 1 + W) Du)
         (cb + 2 ^ (E + Du + 1) - 2 + jL - 1 + W + 2 ^ (Du + 1) - 2))
-      (laRecs W jL (cb + 2 ^ (E + Du + 1) - 2) (E + Du) cbRec cb (cb + 2 ^ (E + Du + 1) - 2 + jL - 1)
+      (laRecs W jL (cb + 2 ^ (E + Du + 1) - 2) (E + Du) cbRec cb
+      (cb + 2 ^ (E + Du + 1) - 2 + jL - 1)
         E Du (levelRec (cb + 2 ^ (E + Du + 1) - 2 + jL - 1 + W) Du)
         (cb + 2 ^ (E + Du + 1) - 2 + jL - 1 + W + 2 ^ (Du + 1) - 2))
       (laOut (jcEntry aenv tOff) W yB jL (jcAw eB E sB) (sB + Du) (E + Du)) :=

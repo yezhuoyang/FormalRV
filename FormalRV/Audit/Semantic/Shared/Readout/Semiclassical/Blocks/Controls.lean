@@ -27,7 +27,6 @@ the readout's records and read the exponent wires as controls.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
@@ -187,7 +186,8 @@ theorem recFlip_word (hfit : R0 + nE ≤ dim) (a r z : Nat) :
         have h0 : σx 0 ⟨0, by omega⟩ = 0 := by simp [σx]
         have h1 : σx 1 ⟨0, by omega⟩ = 1 := by simp [σx]
         simp only [Bool.false_eq_true, ite_false, h0, h1, zero_smul, one_smul, zero_add]
-        show _ = f_to_vec dim (Nat.testBit (blkWord xw wE R0 nE a (r % 2 ^ j + 2 ^ j * bnat true) z))
+        show _ = f_to_vec dim (Nat.testBit
+          (blkWord xw wE R0 nE a (r % 2 ^ j + 2 ^ j * bnat true) z))
         apply f_to_vec_congr
         intro q _
         have hlt : r % 2 ^ j < 2 ^ j := Nat.mod_lt _ (Nat.two_pow_pos j)
@@ -209,7 +209,7 @@ theorem recFlip_word (hfit : R0 + nE ≤ dim) (a r z : Nat) :
               simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not]
               left; omega
           · rw [ite_eq_right hR, ite_eq_right hR]
-      · have hb' : r.testBit j = false := by simpa using! hb
+      · have hb' : r.testBit j = false := by simpa using hb
         rw [ite_eq_right hb, hb', Matrix.one_mul]
         simp [bnat]
 

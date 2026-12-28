@@ -5,23 +5,21 @@ import FormalRV.Audit.AliceBob.Semantic.OnePrime.RowFinal
 /-!
 # The prime loop of `abPrimes` on the master family
 
-This module runs the prime loop `abLoopC` on the master family: `ab_loop_inv` states that after the first
-`n` primes, with their records forgotten, the state is the family of Gidney2025's loop labels `glab`
-after `n` primes. It follows Gidney2025's `PrimesRow/PrimesLoop3` (`loop_inv`) and the input half of
-`PrimesRow/PrimesLoop2` (`stage_in`).
+This module runs the prime loop `abLoopC` on the master family: `ab_loop_inv` states that after the
+first `n` primes, with their records forgotten, the state is the family of Gidney2025's loop labels
+`glab` after `n` primes. It follows Gidney2025's `PrimesRow/PrimesLoop3` (`loop_inv`) and the input
+half of `PrimesRow/PrimesLoop2` (`stage_in`).
 
 Each prime is consumed through one statement only, the unit `abOnePrime` as a stage of the branch
-invariant (`OnePrime.ab_op_stage`), at the prime's context `ck c u n` and under the unit's `requires`
-that the loop's `requires` gives there (`ab_prime_req_unit`).
+invariant (`OnePrime.ab_op_stage`), at the prime's context `ck c u n` and under the unit's
+`requires` that the loop's `requires` gives there (`ab_prime_req_unit`).
 
-`ab_stage_in` reads the unit's input label `L0` at a loop label; the label is the master label with no
-given record (`OnePrime.L0_eq`). The loop's members `PT`, its labels, the records `Bk` the primes forget,
-and the output half `stage_out` are Gidney2025's.
+`ab_stage_in` reads the unit's input label `L0` at a loop label; the label is the master label with
+no given record (`OnePrime.L0_eq`). The loop's members `PT`, its labels, the records `Bk` the primes
+forget, and the output half `stage_out` are Gidney2025's.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Primes
 

@@ -6,11 +6,11 @@ import FormalRV.Audit.SharedGadgets.Semantic.Lookup.ChainUnlookup
 # Live-product ANF lookup prefix
 
 This module proves the live-product lookup prefix that the third loop's A2 proof uses. Product
-preparation consumes its canonical source row, and the inline ANF table that follows is proved from its
-maintained lowered body (`table_channel`) and keeps the product tree live. The label `loaded` after the
-product and the table holds the power products on the product band (`tree`), the ANF word on the output
-cells (`word`), and the input elsewhere (`table_off`, `outside`); `channel_of_product_row` gives the
-prefix's channel from the parsed product row.
+preparation consumes its canonical source row, and the inline ANF table that follows is proved from
+its maintained lowered body (`table_channel`) and keeps the product tree live. The label `loaded`
+after the product and the table holds the power products on the product band (`tree`), the ANF word
+on the output cells (`word`), and the input elsewhere (`table_off`, `outside`);
+`channel_of_product_row` gives the prefix's channel from the parsed product row.
 -/
 
 set_option autoImplicit false

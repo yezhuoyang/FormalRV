@@ -26,7 +26,8 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
 
-open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
+open FormalRV.QParamSpec.BasisRail
+  (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
 /-! ## §16 Draper's out-of-place adder — four more columns on top of the carry tree
 
@@ -332,7 +333,7 @@ theorem oopToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
     simp only [carryToffN]; omega
   have h2 := congrArg (fun m : ℕ => ((m : ℕ) : ℂ)) key
   push_cast at h2 ⊢
-  first | linear_combination -h2 | linear_combination h2
+  linear_combination -h2
 
 /-- **`oopCliffD(n) = 3n − 1` reads as the circuit's own Clifford count.**  Needs `1 ≤ n`:
     the ℂ-valued line is `3n − 1` outright while the circuit's is `(n−1) + n + 1 + (n−1)` under ℕ
@@ -347,7 +348,7 @@ theorem oopCliffD_value (F : Nat) (c : Ctx) (nv : Nat) (hn : c.lookupVar "n" = (
   simp only [evalF_var_any, hn, evalF_sub_any, evalF_mul_any, evalF_lit_any, hl]
   have h2 := congrArg (fun m : ℕ => ((m : ℕ) : ℂ)) (show (3 * nv - 1) + 1 = 3 * nv by omega)
   push_cast at h2 ⊢
-  first | linear_combination -h2 | linear_combination h2
+  linear_combination -h2
 
 /-! ### §16e The spec halves -/
 
@@ -394,7 +395,7 @@ theorem n_sub_one_at_ctx (dim n lg : Nat) (hpos : 1 ≤ n) :
   rw [evalF_sub_any, evalF_var_any, evalF_lit_any, look_nNL]
   have h2 := congrArg (fun m : ℕ => ((m : ℕ) : ℂ)) (show (n - 1) + 1 = n by omega)
   push_cast at h2 ⊢
-  first | linear_combination -h2 | linear_combination h2
+  linear_combination -h2
 
 theorem oopToff_at_ctx (dim n lg : Nat) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) :
     SExpr.evalF cxDefs 64 (cxCtxNL dim n lg) (SExpr.app "oopToff" [.var "n", .var "lg"])

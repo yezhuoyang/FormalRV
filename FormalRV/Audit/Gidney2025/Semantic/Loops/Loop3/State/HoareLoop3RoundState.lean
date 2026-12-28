@@ -5,15 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Roun
 /-!
 # Round-boundary view of the third-loop inner state
 
-A reordered view of the existing inner state isolates the two value rails exchanged at a round boundary. This
-is only cell-list bookkeeping: `helperValue`, `helperKeep`, `common` and `boundary` split the cells,
-`inner_assertion` shows that the view and the inner state hold on the same states, and `future_after` places
-the future records.
+A reordered view of the existing inner state isolates the two value rails exchanged at a round
+boundary. This is only cell-list bookkeeping: `helperValue`, `helperKeep`, `common` and `boundary`
+split the cells, `inner_assertion` shows that the view and the inner state hold on the same states,
+and `future_after` places the future records.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3RoundState
 
@@ -80,7 +78,7 @@ theorem common_outside (v : String → Nat) (h : Layout v) (x : Nat) :
       exact ⟨fun he ↦ ho (List.mem_map.mpr ⟨i, List.mem_range.mpr hi, he.symm⟩), by omega⟩
     · rcases List.mem_append.mp hp with hp | hp
       · have he : p = (v "helpBase" + ModAddBackRow.flagW (v "ell"), false) := by
-          simpa using! hp
+          simpa using hp
         subst p; unfold ModAddBackRow.flagW
         refine ⟨by dsimp; omega, ?_⟩
         intro i hi; dsimp; constructor <;> omega

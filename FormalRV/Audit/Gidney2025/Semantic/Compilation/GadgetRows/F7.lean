@@ -9,7 +9,6 @@ that the source `define` table with the count functions is fresh for the locatio
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Gidney2025.Compilation.GadgetRows
 

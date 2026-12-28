@@ -3,10 +3,11 @@ import FormalRV.Compile.Lowering.Records.SymbolicFamilySelector
 /-!
 # Rebasing record families to the caller's depth
 
-This module proves that an offset independent of a family's binder may move from its body bands (`body`) to
-its base (`base`), preserving every write, including duplicate sites and arbitrary skipped outcomes (`sites`,
-`entry`, `known`, `cell`, `writes`, `represents`, `tracks_head`, `tracks`). This is the semantic rebasing law
-needed when a body-depth family escapes to its caller's depth.
+This module proves that an offset independent of a family's binder may move from its body bands
+(`body`) to its base (`base`), preserving every write, including duplicate sites and arbitrary
+skipped outcomes (`sites`, `entry`, `known`, `cell`, `writes`, `represents`, `tracks_head`,
+`tracks`). This is the semantic rebasing law needed when a body-depth family escapes to its caller's
+depth.
 -/
 
 namespace FormalRV.Compile.RecordFamilyRebase
@@ -97,7 +98,7 @@ theorem tracks_head
       have head : entry = first := (List.cons.inj shape).1
       subst entry
       refine ⟨(second, chunk) :: rest, initial, ?_, ?_, same⟩
-      · simpa only [List.map_cons] using! congrArg (second :: ·) (List.cons.inj shape).2
+      · simpa only [List.map_cons] using congrArg (second :: ·) (List.cons.inj shape).2
       · intro item member
         rcases List.mem_cons.mp member with rfl | member
         · exact equivalent chunk (represented _ List.mem_cons_self)

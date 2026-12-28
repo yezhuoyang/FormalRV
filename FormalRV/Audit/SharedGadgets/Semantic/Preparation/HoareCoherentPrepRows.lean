@@ -6,16 +6,14 @@ import FormalRV.QParamSpec.Hoare.MarginalComposition
 /-!
 # Coherent preparation contracts of the GE2021 source: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareCoherentPrepRows` that read no
-program: `amplitudeOver`. CainXu2026 and GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareCoherentPrepRows` that
+read no program: `amplitudeOver`. CainXu2026 and GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareCoherentPrepRows` keeps the rows that read
 `GE2021.prog`.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows
 

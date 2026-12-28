@@ -8,9 +8,10 @@ import FormalRV.Descent.Passes.Noise.StochasticValue
 # `Zhou2025.qppm` under independent stochastic faults, and the bound at Table II
 
 `PrintedSpec.success_probability_value` subtracts the located logical error from the noiseless
-bound.  Under independent stochastic faults (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`: each location
-of the run, whatever happened before it, runs as intended with probability at least `1 − q`),
-every realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at most `Λ` satisfies
+bound.  Under independent stochastic faults (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`:
+each location of the run, whatever happened before it, runs as intended with probability at least
+`1 − q`), every realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at most `Λ`
+satisfies
 
     Pr[ ehRecoverable(…) ]  ≥  exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)
 
@@ -35,8 +36,8 @@ off the row's own premises, so no theorem here assumes it: `artifact_meets_row` 
 * `zh_budget`, `zh_value`: the locations of the listing of record `Zhou2025.sysprog` at the paper
   point on the machine of the seven-audit standard (merges by lattice surgery at full distance; VM
   `0a2ebfcc` verdict `RESOURCE_VALIDATED`, 779,219,265,470,382,416 ns = 9,019 days,
-  `Resource/Reports/PaperPoint/vm.json`; every Toffoli through one `|AutoCCZ>`), at the paper's rates,
-  give `Λ ≤ 6.83`, and then the run recovers with probability at least `0.0010`.
+  `Resource/Reports/PaperPoint/vm.json`; every Toffoli through one `|AutoCCZ>`), at the paper's
+  rates, give `Λ ≤ 6.83`, and then the run recovers with probability at least `0.0010`.
 
 The location counts and the rates are stated inputs, not proved here:
 * `6,717,061,430,619,217` rounds of the maintained `d = 27` blocks (`1,201,000 ns` rounds) and the
@@ -55,7 +56,6 @@ The location counts and the rates are stated inputs, not proved here:
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Zhou2025.Compilation
 

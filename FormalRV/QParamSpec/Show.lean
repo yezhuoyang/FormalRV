@@ -3,11 +3,12 @@ import FormalRV.QParamSpec.Parser
 /-!
 # Printer for the `.prog` surface syntax
 
-This module prints `Circ` back to `.prog` text, the partner of `FormalRV/QParamSpec/Parser.lean`; the
-contract `parse (print c) = c`, up to `seq` association, is checked on the exercise files by
-`FormalRV/QParamSpec/ParserCheck.lean`. It renders circuits (`render`), gadgets (`renderGadget`), wire
-maps (`renderMap`), spec propositions and blocks (`renderSProp`, `renderSpec`) and whole files
-(`renderFile`), and `roundTrips` tests the contract. It is distinct from the debug printer `Circ.render`.
+This module prints `Circ` back to `.prog` text, the partner of `FormalRV/QParamSpec/Parser.lean`;
+the contract `parse (print c) = c`, up to `seq` association, is checked on the exercise files by
+`FormalRV/QParamSpec/ParserCheck.lean`. It renders circuits (`render`), gadgets (`renderGadget`),
+wire maps (`renderMap`), spec propositions and blocks (`renderSProp`, `renderSpec`) and whole files
+(`renderFile`), and `roundTrips` tests the contract. It is distinct from the debug printer
+`Circ.render`.
 -/
 
 namespace FormalRV.QParamSpec.Show
@@ -38,7 +39,8 @@ private def placeSuffix (m : MapExpr) : String :=
   else match m with
     -- `shift(off)` is `#i ↦ off + #i`; the parser writes it that way round, so that is the one
     -- shape with a spelling.  Anything else gets the loud marker rather than a plausible lie.
-    | .gen (.add off i) => if i == idxV then " @ shift(" ++ GExpr.pretty off ++ ")" else " @ <<UNPRINTABLE>>"
+    | .gen (.add off i) => if i == idxV then " @ shift(" ++ GExpr.pretty off ++
+      ")" else " @ <<UNPRINTABLE>>"
     | .table es         => " @ table[" ++ String.intercalate ", " (es.map GExpr.pretty) ++ "]"
     | _                 => " @ <<UNPRINTABLE>>"
 
@@ -70,7 +72,8 @@ partial def render (base : GExpr) (k : Nat) : Circ → List String
   | .measure q c       =>
       [ind k ++ "measure " ++ q.pretty ++ " -> c[" ++ (unbase base c).pretty ++ "]"]
   -- the read names the same register slot the write named.
-  | .cif c b           => (ind k ++ "when c[" ++ (unbase base c).pretty ++ "]:") :: render base (k + 1) b
+  | .cif c b           => (ind k ++ "when c[" ++ (unbase base c).pretty ++ "]:") ::
+    render base (k + 1) b
   -- the record parity prints the form it parses from: `when ⊕ v < n . (c[k] ∧ P):`
   | .cifPar v n c q b  =>
       (ind k ++ "when ⊕ " ++ v ++ " < " ++ n.pretty ++ " . (c[" ++ (unbase base c).pretty ++ "] ∧ "
@@ -89,7 +92,8 @@ partial def render (base : GExpr) (k : Nat) : Circ → List String
         [ind k ++ n ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ") @ shift("
           ++ o.pretty ++ ")"]
       else [ind k ++ "<<UNPRINTABLE embed over a call with a map>>"]
-  | .embed o b         => (ind k ++ "<<UNPRINTABLE placed block @ shift(" ++ o.pretty ++ ")>>") :: render base (k + 1) b
+  | .embed o b         => (ind k ++ "<<UNPRINTABLE placed block @ shift(" ++ o.pretty ++ ")>>") ::
+    render base (k + 1) b
   -- `ite p a skip` ⟹ `if p:`;  `ite p skip b` ⟹ `if not p:`;  otherwise `if p:` / `else:`.
   | .ite p a b         =>
       if b == .skip then (ind k ++ "if " ++ predStr p ++ ":") :: render base (k + 1) a
@@ -146,8 +150,9 @@ The round-trip is why this exists.  `roundTrips` below re-parses this printer's 
 the gate would go green on a file whose spec had been silently dropped.  Printing it, and comparing
 `specs` below, is what makes the gate cover the new column. -/
 
-/-- Precedence level of a proposition — the mirror of `FormalRV/QParamSpec/Parser.lean` §2b.  Higher binds
-    looser, so a sub-proposition is parenthesised exactly when its level exceeds its context. -/
+/-- Precedence level of a proposition — the mirror of `FormalRV/QParamSpec/Parser.lean` §2b.  Higher
+    binds looser, so a sub-proposition is parenthesised exactly when its level exceeds its
+    context. -/
 private def spLevel : SProp → Nat
   | .tt | .ff | .cmp .. => 0
   | .not _              => 1
@@ -157,9 +162,9 @@ private def spLevel : SProp → Nat
   | .iff ..             => 5
   | .allLt .. | .exLt .. => 6
 
-/-- Print a proposition in the canonical Unicode spelling of `FormalRV/QParamSpec/QParam/GRAMMAR.md`.
-    `∧`/`∨`/`→` are printed right-associated (left operand at the tighter context), matching what
-    the parser reads and what Lean's connectives denote. -/
+/-- Print a proposition in the canonical Unicode spelling of
+    `FormalRV/QParamSpec/QParam/GRAMMAR.md`. `∧`/`∨`/`→` are printed right-associated (left operand
+    at the tighter context), matching what the parser reads and what Lean's connectives denote. -/
 partial def renderSProp (ctx : Nat) (p : SProp) : String :=
   let s :=
     match p with
@@ -182,11 +187,11 @@ def renderSpec (s : SpecDecl) : List String :=
 /-! ### `define` declarations — and what the round-trip can and cannot mean here
 
 **The honest statement, because the easy one would be false.**  `define` is implemented by
-parse-time expansion (`FormalRV/QParamSpec/Parser.lean` §1c): by the time a `requires` reaches `SpecDecl`, the
-call `Order(a, r, N)` has been substituted away and **the call site does not exist in the data**.
-No printer can recover it.  So `roundTrips` cannot compare pre-expansion text, and printing an
-expanded `requires` beside the `define` that produced it is not a fiction — it is the whole truth
-about what the file means.
+parse-time expansion (`FormalRV/QParamSpec/Parser.lean` §1c): by the time a `requires` reaches
+`SpecDecl`, the call `Order(a, r, N)` has been substituted away and **the call site does not exist
+in the data**. No printer can recover it.  So `roundTrips` cannot compare pre-expansion text, and
+printing an expanded `requires` beside the `define` that produced it is not a fiction — it is the
+whole truth about what the file means.
 
 What `roundTrips` therefore compares, and why it still means something:
 
@@ -200,8 +205,9 @@ What `roundTrips` therefore compares, and why it still means something:
   * the `specs`, post-expansion on both sides.  The second parse re-reads an already-expanded
     proposition and expands nothing, so equality here says the expansion is stable — printing it
     and reading it back is the identity.  It does not say the expansion was correct; nothing a
-    printer does could say that.  What does pin correctness is `FormalRV/QParamSpec/ParserCheck.lean` §15's
-    accept-controls, which compare a `define`d `requires` against the same clause written out.
+    printer does could say that.  What does pin correctness is
+    `FormalRV/QParamSpec/ParserCheck.lean` §15's accept-controls, which compare a `define`d
+    `requires` against the same clause written out.
 
 Consequence, stated plainly: `renderFile` is not a source-recovering pretty-printer for a file
 that uses `define`.  It prints a file with the same meaning and fewer abbreviations.  A `define`
@@ -216,7 +222,8 @@ def renderFile (hdr : List String) (f : ProgFile) : String :=
     ++ (if f.arrays.isEmpty then [] else ["arrays  " ++ String.intercalate ", " f.arrays])
 
   let mapLines := if f.maps.isEmpty then [] else "" :: f.maps.map renderMap
-  let gadgetLines := f.gadgets.flatMap (fun d => "" :: renderGadget (.var Exercise.Parser.recBaseVar) d)
+  let gadgetLines := f.gadgets.flatMap
+    (fun d => "" :: renderGadget (.var Exercise.Parser.recBaseVar) d)
   let specLines := f.specs.flatMap (fun s => "" :: renderSpec s)
   String.intercalate "\n"
     (hdrLines ++ decls ++ mapLines ++ gadgetLines ++ ["", "program[q: " ++ f.qubits.pretty

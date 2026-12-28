@@ -6,17 +6,15 @@ import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
 /-!
 # Approved coherent gLoop3 block bound from the source
 
-This module binds the approved coherent `gLoop3` block from the source: its binders, `requires`, `assumes`,
-`ensures` and `given` fields, pinned by `rfl` to named writers and expressions (`binders_shape`,
-`assumes_shape`, `ensures_shape`, `given_shape`); its define table `l3Defs`, which agrees with `gDefs` on
-every define the block reaches; and the density of a two-index spectator family (`fam2_vector`,
-`fam2_density`). `draft_eq` identifies the parsed block with the production row
-`HoareLoop3RecordGuard.loopRow`.
+This module binds the approved coherent `gLoop3` block from the source: its binders, `requires`,
+`assumes`, `ensures` and `given` fields, pinned by `rfl` to named writers and expressions
+(`binders_shape`, `assumes_shape`, `ensures_shape`, `given_shape`); its define table `l3Defs`, which
+agrees with `gDefs` on every define the block reaches; and the density of a two-index spectator
+family (`fam2_vector`, `fam2_density`). `draft_eq` identifies the parsed block with the production
+row `HoareLoop3RecordGuard.loopRow`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent
 
@@ -135,7 +133,8 @@ def outW : Writer :=
 theorem binders_shape : draft.binders =
     [("i", some (.var "P")), ("rec", some ((SExpr.lit 2).pow NE)), ("α", none)] := rfl
 
-theorem assumes_shape : draft.assumes = some { ket := HoareUnloop3Coherent.rdFam (.amp "α" idxE) inW } := rfl
+theorem assumes_shape : draft.assumes =
+    some { ket := HoareUnloop3Coherent.rdFam (.amp "α" idxE) inW } := rfl
 
 theorem ensures_shape : draft.ensures = some { ket := HoareUnloop3Coherent.rdFam coefE outW } := rfl
 
@@ -173,9 +172,9 @@ theorem fam2_vector (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
   apply Finset.sum_congr rfl
   intro z _
   have ha : (c.withVar "z" (z : ℂ)).lookupVar "W3a" = (v "W3a" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "W3a"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "W3a"
   have hw3 : (c.withVar "z" (z : ℂ)).lookupVar "w3" = (v "w3" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "w3"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "W3a" * v "w3") (evalF_lit_any _ _ _ _)
       (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hw3)))]
@@ -205,9 +204,9 @@ theorem fam2_mem (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
     (Nat.two_pow_pos _)
   intro z hz
   have ha : (c.withVar "z" (z : ℂ)).lookupVar "W3a" = (v "W3a" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "W3a"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "W3a"
   have hw3 : (c.withVar "z" (z : ℂ)).lookupVar "w3" = (v "w3" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "w3"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
   apply HoareLoop3A2Footprint.sum_mem_const defs F _ "dlog" _ _ (2 ^ (v "W3a" * v "w3")) q P
     (valN_pow _ _ _ _ _ 2 (v "W3a" * v "w3") (evalF_lit_any _ _ _ _)
       (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hw3)))
@@ -233,12 +232,12 @@ theorem rowCtx_values (cs : Ctx) (vs : String → Nat) (hv : ∀ s, cs.lookupVar
   · subst s; simp [rowCtx, rowVals, Ctx.withVar, Ctx.lookupVar]
   by_cases hr : s = "rec"
   · subst s; simp [rowCtx, rowVals, Ctx.withVar, Ctx.lookupVar]
-  simpa [rowCtx, rowVals, Ctx.withVar, Ctx.lookupVar, hi, hr, Ne.symm hi, Ne.symm hr] using! hv s
+  simpa [rowCtx, rowVals, Ctx.withVar, Ctx.lookupVar, hi, hr, Ne.symm hi, Ne.symm hr] using hv s
 
 theorem ctx2_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (p : Idx) (s : String) (hz : s ≠ "z") (hd : s ≠ "dlog") :
     (ctx2 c p).lookupVar s = (v s : ℂ) := by
-  simpa [ctx2, Ctx.withVar, Ctx.lookupVar, Ne.symm hz, Ne.symm hd] using! hv s
+  simpa [ctx2, Ctx.withVar, Ctx.lookupVar, Ne.symm hz, Ne.symm hd] using hv s
 
 #verify_clean draft_eq
 #verify_clean agree

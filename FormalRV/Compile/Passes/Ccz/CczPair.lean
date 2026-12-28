@@ -182,20 +182,20 @@ theorem ccz_fibre (j : I9) (hj : j ∈ cczJ) :
     rw [hg₁]
     cases ma
     · obtain ⟨rfl, rfl, -⟩ := hv₁ rfl
-      cases sx <;> simp [tbitsL, Fusion.quadB, tbWt] <;> norm_num
-    · cases sx <;> cases a₁ <;> cases β₁ <;> simp [tbitsL, Fusion.quadB, tbWt] <;> norm_num
+      cases sx <;> simp [tbitsL, Fusion.quadB, tbWt]
+    · cases sx <;> cases a₁ <;> cases β₁ <;> simp [tbitsL, Fusion.quadB, tbWt]
   have hS₂ : ((tbitsL false).map g₂).sum = 1 / 4 * (if mb then 1 / 4 else 1) := by
     rw [hg₂]
     cases mb
     · obtain ⟨rfl, rfl, -⟩ := hv₂ rfl
-      cases sy <;> simp [tbitsL, Fusion.quadB, tbWt] <;> norm_num
-    · cases sy <;> cases a₂ <;> cases β₂ <;> simp [tbitsL, Fusion.quadB, tbWt] <;> norm_num
+      cases sy <;> simp [tbitsL, Fusion.quadB, tbWt]
+    · cases sy <;> cases a₂ <;> cases β₂ <;> simp [tbitsL, Fusion.quadB, tbWt]
   have hS₃ : ((tbitsL false).map g₃).sum = 1 / 4 * (if mc then 1 / 4 else 1) := by
     rw [hg₃]
     cases mc
     · obtain ⟨rfl, rfl, -⟩ := hv₃ rfl
-      cases sz <;> simp [tbitsL, Fusion.quadB, tbWt] <;> norm_num
-    · cases sz <;> cases a₃ <;> cases β₃ <;> simp [tbitsL, Fusion.quadB, tbWt] <;> norm_num
+      cases sz <;> simp [tbitsL, Fusion.quadB, tbWt]
+    · cases sz <;> cases a₃ <;> cases β₃ <;> simp [tbitsL, Fusion.quadB, tbWt]
   have hS₄ : ((tbitsL true).map g₄).sum = if ma then 1 / 2 else 1 := by
     rw [hg₄]
     cases ma

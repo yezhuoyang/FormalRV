@@ -3,16 +3,14 @@ import FormalRV.Shor.Program.GateLangLower
 /-!
 # Table-free circuits lower alike under every array environment
 
-A circuit that reads no table, over a gadget closure that reads none either, elaborates and lowers alike
-under every array environment. This module defines the table-free expressions, predicates and circuits
-(`eAF`, `pAF`, `cAF`), the closure condition `Closed` on a set of gadgets, and the covering condition
-`Good`, and proves `lower_congr`: a covered circuit elaborates and lowers alike under every array
-environment.
+A circuit that reads no table, over a gadget closure that reads none either, elaborates and lowers
+alike under every array environment. This module defines the table-free expressions, predicates and
+circuits (`eAF`, `pAF`, `cAF`), the closure condition `Closed` on a set of gadgets, and the covering
+condition `Good`, and proves `lower_congr`: a covered circuit elaborates and lowers alike under
+every array environment.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.ArrFreeLower
 
@@ -139,7 +137,7 @@ theorem isId_subst (σ : List (String × NExpr)) (m : MapExpr) (h : m.isId = tru
         rw [List.find?_eq_none]
         intro p hp
         simp only [List.mem_filter, bne_iff_ne, ne_eq] at hp
-        simpa using! hp.2
+        simpa using hp.2
       rw [hn]
       simp [MapExpr.isId]
 

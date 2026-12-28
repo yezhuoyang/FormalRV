@@ -71,7 +71,7 @@ theorem code_of {F : String} {c : CodeBlock} (h : S.code anc F = some c) :
     exact Or.inl ⟨hF, (Option.some.inj h).symm⟩
   · rename_i hF
     obtain ⟨⟨nb, c', count⟩, hf, hc⟩ := Option.map_eq_some_iff.mp h
-    exact Or.inr ⟨hF, nb, count, by simpa [← hc] using! hf⟩
+    exact Or.inr ⟨hF, nb, count, by simpa [← hc] using hf⟩
 
 theorem place_eq {a : Address} {c : CodeBlock} (h : S.code anc a.1 = some c) (i : Nat) :
     S.place anc a i = S.lo a.1 + (c.n * a.2 + i) ∧

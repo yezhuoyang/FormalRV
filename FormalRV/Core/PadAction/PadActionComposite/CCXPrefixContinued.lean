@@ -3,9 +3,10 @@ import FormalRV.Core.PadAction.PadActionComposite.ChainValidationAndCCXPrefix
 /-!
 # The CCX prefix from eleven to fourteen gates
 
-This module continues the basis-state computation of the Toffoli decomposition with `f_to_vec_CCX_prefix_11`
-(the second `CNOT a b`, which restores the `b` bit), `f_to_vec_CCX_prefix_12` (`T a`), `f_to_vec_CCX_prefix_13`
-(`T b`) and `f_to_vec_CCX_prefix_14` (`T c`). `CCXToffoliComplete` adds the final `H c` and the phase cancellation.
+This module continues the basis-state computation of the Toffoli decomposition with
+`f_to_vec_CCX_prefix_11` (the second `CNOT a b`, which restores the `b` bit),
+`f_to_vec_CCX_prefix_12` (`T a`), `f_to_vec_CCX_prefix_13` (`T b`) and `f_to_vec_CCX_prefix_14`
+(`T c`). `CCXToffoliComplete` adds the final `H c` and the phase cancellation.
 -/
 
 namespace FormalRV.Framework
@@ -22,7 +23,8 @@ open scoped Kronecker
 theorem f_to_vec_CCX_prefix_11 (dim a b c : Nat)
     (ha : a < dim) (hb : b < dim) (hc : c < dim)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (f : Nat → Bool) :
-    uc_eval (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq
+    uc_eval (UCom.seq (UCom.seq
+    (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq
         (BaseUCom.H c : BaseUCom dim) (BaseUCom.CNOT b c)) (BaseUCom.TDAG c))
         (BaseUCom.CNOT a c))
         (BaseUCom.T c))
@@ -88,7 +90,8 @@ theorem f_to_vec_CCX_prefix_11 (dim a b c : Nat)
 theorem f_to_vec_CCX_prefix_12 (dim a b c : Nat)
     (ha : a < dim) (hb : b < dim) (hc : c < dim)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (f : Nat → Bool) :
-    uc_eval (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq
+    uc_eval (UCom.seq (UCom.seq
+    (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq
         (BaseUCom.H c : BaseUCom dim) (BaseUCom.CNOT b c)) (BaseUCom.TDAG c))
         (BaseUCom.CNOT a c))
         (BaseUCom.T c))
@@ -134,7 +137,9 @@ theorem f_to_vec_CCX_prefix_12 (dim a b c : Nat)
 theorem f_to_vec_CCX_prefix_13 (dim a b c : Nat)
     (ha : a < dim) (hb : b < dim) (hc : c < dim)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (f : Nat → Bool) :
-    uc_eval (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq
+    uc_eval (UCom.seq (UCom.seq
+    (UCom.seq (UCom.seq (UCom.seq
+    (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq
         (BaseUCom.H c : BaseUCom dim) (BaseUCom.CNOT b c)) (BaseUCom.TDAG c))
         (BaseUCom.CNOT a c))
         (BaseUCom.T c))
@@ -184,7 +189,9 @@ theorem f_to_vec_CCX_prefix_13 (dim a b c : Nat)
 theorem f_to_vec_CCX_prefix_14 (dim a b c : Nat)
     (ha : a < dim) (hb : b < dim) (hc : c < dim)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (f : Nat → Bool) :
-    uc_eval (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq
+    uc_eval (UCom.seq (UCom.seq
+    (UCom.seq (UCom.seq (UCom.seq
+    (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq (UCom.seq
         (BaseUCom.H c : BaseUCom dim) (BaseUCom.CNOT b c)) (BaseUCom.TDAG c))
         (BaseUCom.CNOT a c))
         (BaseUCom.T c))

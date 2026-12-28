@@ -22,7 +22,6 @@ registers it reads), the words on which it leaves no sign, and its records.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -53,7 +52,6 @@ def addAtPart (n kap del K aB bB : Nat) : Part :=
   ⟨wrapDesc tape n kap del, addAtX n kap K aB bB,
     fun T ↦ wrapOk n kap del 0 K (regVal aB n T) (regVal bB n T), n + kap + del - 1⟩
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqModAddAt` is the part `addAtPart`** from its record wire. -/
 theorem modAddAt_runs (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
     (n kap del K cb aB bB cB cw cb0 rw : Nat)
@@ -68,7 +66,7 @@ theorem modAddAt_runs (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GE
   have lbr := lay.br
   refine ⟨fun _ _ ↦ rfl, wrapDesc_fits tape n kap del, ?_, ?_, ?_⟩
   · exact (offRec_seg (a := fun R ↦ (wrapVal n kap 0 K (regVal aB n R) (regVal bB n R)).testBit)
-      hbr fun R R' h _ _ ↦ by beta_reduce; rw [regVal_off har h, regVal_off hbr h] :
+      hbr fun R R' h _ _ ↦ by rw [regVal_off har h, regVal_off hbr h] :
       OffRec cb0 rw (addAtX n kap K aB bB))
   · intro R u h1 h2
     exact seg_out (by unfold Disj at hbc; omega)
@@ -134,7 +132,6 @@ def subAtPart (n kap del K aB bB : Nat) : Part :=
     fun T ↦ wrapOk n kap del 0 K (regVal aB n T) (complVal n kap K (regVal bB n T)),
     n + 3 * kap + del - 3⟩
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqModSubAt` is the part `subAtPart`** from its record wire. -/
 theorem subAt_runs (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
     (n kap del K cb aB bB cB cw cb0 rw : Nat)
@@ -149,7 +146,7 @@ theorem subAt_runs (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr
   have lbr := lay.br
   refine ⟨fun _ _ ↦ rfl, subAtDesc_fits tape n kap del (by omega), ?_, ?_, ?_⟩
   · exact (offRec_seg (a := fun R ↦ (subVal n kap K (regVal aB n R) (regVal bB n R)).testBit)
-      hbr fun R R' h _ _ ↦ by beta_reduce; rw [regVal_off har h, regVal_off hbr h] :
+      hbr fun R R' h _ _ ↦ by rw [regVal_off har h, regVal_off hbr h] :
       OffRec cb0 rw (subAtX n kap K aB bB))
   · intro R u h1 h2
     exact seg_out (by unfold Disj at hbc; omega)
@@ -215,7 +212,6 @@ def negX (n kap tau K bB : Nat) (R : Word) : Word :=
 def negPart (n kap tau K bB : Nat) : Part :=
   ⟨negDesc tape kap tau, negX n kap tau K bB, fun _ ↦ True, kap + tau - 2⟩
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqModNegAt` is the part `negPart`** from its record wire. -/
 theorem negAt_runs (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
     (n kap tau K cb aB bB cB cw cb0 rw : Nat)
@@ -232,7 +228,7 @@ theorem negAt_runs (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr
       (negPart tape n kap tau K bB) := by
   refine ⟨fun _ _ ↦ rfl, negDesc_fits tape kap tau (by omega) (by omega), ?_, ?_, ?_⟩
   · exact (offRec_seg (a := fun R ↦ (negVal n kap tau K (regVal bB n R)).testBit) hbr
-      fun R R' h _ _ ↦ by beta_reduce; rw [regVal_off hbr h] : OffRec cb0 rw (negX n kap tau K bB))
+      fun R R' h _ _ ↦ by rw [regVal_off hbr h] : OffRec cb0 rw (negX n kap tau K bB))
   · intro R u h1 h2
     exact seg_out (by unfold Disj at hbc; omega)
   · intro t T hi ht hT hhi _
@@ -271,7 +267,6 @@ noncomputable def maskPart (neg wi nb gM kap del K : Nat) : Part :=
     fun T ↦ (∀ i < nb, T (2 * nb + 9 + 2 * gM + i) = false) ∧
       wrapOk nb kap del 0 K (maskVal ae neg wi) (regVal (nb + 1) nb T), nb + kap + del - 1⟩
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqAddMask` is the part `maskPart`** from its record wire. -/
 theorem addMask_runs (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
     (neg wi cb nb gM kap del K cB cw cb0 rw : Nat)
@@ -292,7 +287,7 @@ theorem addMask_runs (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GEx
   refine ⟨fun _ _ ↦ rfl, wrapDesc_fits tape nb kap del, ?_, ?_, ?_⟩
   · exact (offRec_seg (a := fun R ↦
       (wrapVal nb kap 0 K (maskVal ae neg wi) (regVal (nb + 1) nb R)).testBit) hbr
-      fun R R' h _ _ ↦ by beta_reduce; rw [regVal_off hbr h] :
+      fun R R' h _ _ ↦ by rw [regVal_off hbr h] :
       OffRec cb0 rw (maskX nb kap K (maskVal ae neg wi)))
   · intro R u h1 h2
     exact seg_out (by unfold Disj at hbc; omega)
@@ -336,7 +331,6 @@ def sqSubPart (sg t : Nat → Nat) (n kap del K gw hw rr xB pB vB tB zB gB hB vw
       squareSubOk sg t n kap del K gw hw rr (regVal xB (n + 1) T) (regVal tB n T),
     squareSubK n kap del gw hw rr⟩
 
-set_option maxHeartbeats 2000000 in
 /-- **`iqSquareSub` is the part `sqSubPart`** from its record wire. -/
 theorem squareSub_runs (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr)
     (x : GExpr) (n kap del rr K gw hw xB pB vB tB cB zB gB hB cb vw cw zw cb0 rw : Nat)
@@ -369,7 +363,6 @@ theorem squareSub_runs (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List 
     ?_⟩
   · exact (offRec_seg (a := fun R ↦ (squareSubVal sg t n kap K gw hw rr (regVal xB (n + 1) R)
       (regVal tB n R)).testBit) htr fun R R' h _ _ ↦ by
-        beta_reduce
         rw [regVal_off hxr h, regVal_off htr h] :
       OffRec cb0 rw (sqSubX sg t n kap K gw hw rr xB tB))
   · intro R u h1 h2

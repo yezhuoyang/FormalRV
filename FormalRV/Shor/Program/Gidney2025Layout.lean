@@ -18,8 +18,8 @@ qubit column, which a gate count cannot see (moving a register changes no gate c
 
 ## The register decomposition
 
-The `Qubits` column is `m + 2f + 2ℓ + len m` on all seven rows with zero error, while `f` (28 to 40),
-`ℓ` (18, 21 or 24), `m` (640 to 5120) and `len m` vary independently between rows, so it is a
+The `Qubits` column is `m + 2f + 2ℓ + len m` on all seven rows with zero error, while `f` (28 to
+40), `ℓ` (18, 21 or 24), `m` (640 to 5120) and `len m` vary independently between rows, so it is a
 decomposition rather than a fit:
 
       m              Q_exponent
@@ -46,8 +46,8 @@ Two prose sentences do not match the formulas printed beside them; both are sing
 with no downstream consequence (the cost table uses 1399, the physical estimate 131). main.tex:1167
 names the loop4 row and its formula, correctly the maximum, then prints 1409, the loop1 value; its
 claim holds either way since 1432 > 1409. main.tex:1169 writes "the remaining `3f+2ℓ+len m` = 131":
-the formula gives 152, but `3f + ℓ + len m` is 131 exactly, so the two differ by one `ℓ`; 131 is used
-consistently for every physical figure downstream (177112, 1537, 897864). `tableQubits` is the
+the formula gives 152, but `3f + ℓ + len m` is 131 exactly, so the two differ by one `ℓ`; 131 is
+used consistently for every physical figure downstream (177112, 1537, 897864). `tableQubits` is the
 formula a rebuilt program should reproduce: the generated table and the shipped config agree on it,
 and it is a register sum, the one thing a wire-indexed DSL with no allocator can express.
 -/
@@ -147,7 +147,8 @@ def regsOf (r : Row) : Regs :=
 
 /-! ## §2. The three published qubit formulas, kept separate
 
-Each is named for the number it actually produces. See the module docstring for why they disagree. -/
+Each is named for the number it actually produces. See the module docstring for why they
+disagree. -/
 
 /-- **`logical-cost-table.tex`'s `Qubits` column** — the generated table, and the number the
     shipped `ExecutionConfig` calls `estimated_logical_qubits`. Exact on all seven rows. -/

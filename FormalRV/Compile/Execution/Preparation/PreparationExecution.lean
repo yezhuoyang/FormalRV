@@ -4,16 +4,16 @@ import FormalRV.QParamPPM.Quarter.QuarterRotChannel
 /-!
 # Ideal preparation channels and dynamic source ancilla ports
 
-This module defines concrete ideal preparation channels and dynamic source ancilla ports. Preparation
-discards the old carrier, including its entanglement with spectators, and inserts the named state. The
-target channel is a Kraus sum (`resetKraus`, `deliver`); the source channel is replacement after partial
-trace (`replace`, `partialTrace`). Their equality is proved for every density matrix
-(`deliver_eq_replace`, `Carrier.channel_correct`, `Carrier.target_eq_kraus`) rather than supplied as a
-service axiom; `Ports` tracks the source ancilla ports, and `preparation_correct` is the source-level
-statement.
+This module defines concrete ideal preparation channels and dynamic source ancilla ports.
+Preparation discards the old carrier, including its entanglement with spectators, and inserts the
+named state. The target channel is a Kraus sum (`resetKraus`, `deliver`); the source channel is
+replacement after partial trace (`replace`, `partialTrace`). Their equality is proved for every
+density matrix (`deliver_eq_replace`, `Carrier.channel_correct`, `Carrier.target_eq_kraus`) rather
+than supplied as a service axiom; `Ports` tracks the source ancilla ports, and `preparation_correct`
+is the source-level statement.
 
-An explicit subsystem equivalence and encoder matrix describe physical delivery (`DeliveryModel`). Their
-isometry and code-range properties are separate from the channel identity proved here.
+An explicit subsystem equivalence and encoder matrix describe physical delivery (`DeliveryModel`).
+Their isometry and code-range properties are separate from the channel identity proved here.
 -/
 
 namespace FormalRV.Compile.PreparationExecution

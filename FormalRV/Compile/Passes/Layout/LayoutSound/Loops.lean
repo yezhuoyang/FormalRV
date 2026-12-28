@@ -18,8 +18,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords vLeaf vFrame FusedGate Trio
-  toffPorts toffRecords toffV toffVLeaves toffGItems
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords vLeaf vFrame
+  FusedGate Trio toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
@@ -128,7 +129,7 @@ theorem exportOK_facts {b : VProg} {v : String} {start stop : LState} {e : Expor
   unfold exportOK at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨_, hxv⟩, hvs⟩, hvl⟩, hvh⟩, hmono⟩, hmatch⟩, hall⟩, _⟩ := h
-  refine ⟨by simpa using! hxv, by simpa using! hvs, by simpa using! hvl, by simpa using! hvh, hmono,
+  refine ⟨by simpa using hxv, by simpa using hvs, by simpa using hvl, by simpa using hvh, hmono,
     ?_, ?_⟩
   · split at hmatch
     · rename_i band hb
@@ -141,7 +142,7 @@ theorem exportOK_facts {b : VProg} {v : String} {start stop : LState} {e : Expor
     rcases this with hne | hb
     · exact absurd hreg hne
     · cases en with
-      | bound s band => exact ⟨s, band, rfl, by simpa using! hb⟩
+      | bound s band => exact ⟨s, band, rfl, by simpa using hb⟩
       | barrier _ => simp at hb
       | family _ _ _ _ _ => simp at hb
       | frozen _ _ => simp at hb

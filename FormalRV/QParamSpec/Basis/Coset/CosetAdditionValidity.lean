@@ -5,13 +5,13 @@ import FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis
 # Finite coset addition preserves the logical residue
 
 This module proves that a finite coset addition preserves the logical residue away from its final
-representative (`coset_add_index_lt`, `coset_add_lt`, `coset_add_residue`, `coset_add_failure_boundary`).
-The circuit theorems use the existing relocated Cuccaro adder and its proved sum action
-(`relocAdder_coset_residue`, `relocAdder_encReloc`, `relocAdder_coherent_sum`): the adder's coherent
-coset error is exactly its two boundary basis vectors (`coset_add_sum_boundary`,
-`relocAdder_coset_boundary`), and one normalized coherent coset addition has squared L2 vector error at
-most `2/2^cm` (`relocAdder_coset_squared_error`). These are basis-state arithmetic facts, not a
-trace-distance or whole-program error bound.
+representative (`coset_add_index_lt`, `coset_add_lt`, `coset_add_residue`,
+`coset_add_failure_boundary`). The circuit theorems use the existing relocated Cuccaro adder and its
+proved sum action (`relocAdder_coset_residue`, `relocAdder_encReloc`, `relocAdder_coherent_sum`):
+the adder's coherent coset error is exactly its two boundary basis vectors
+(`coset_add_sum_boundary`, `relocAdder_coset_boundary`), and one normalized coherent coset addition
+has squared L2 vector error at most `2/2^cm` (`relocAdder_coset_squared_error`). These are
+basis-state arithmetic facts, not a trace-distance or whole-program error bound.
 -/
 
 set_option autoImplicit false
@@ -178,7 +178,7 @@ theorem coset_add_sum_boundary {β : Type*} [AddCommGroup β] (f : Nat → β)
         (Nat.div_lt_iff_lt_mul hN).mpr (by omega)
       omega
     have hsplit : (offset + addend) % N + N = offset + addend := by
-      simpa only [hdiv, Nat.mul_one] using! Nat.mod_add_div (offset + addend) N
+      simpa only [hdiv, Nat.mul_one] using Nat.mod_add_div (offset + addend) N
     have hlast : 2 ^ cm - 1 + 1 = 2 ^ cm := by have := Nat.two_pow_pos cm; omega
     have hleft := Finset.sum_range_succ
       (fun j ↦ f ((offset + j * N + addend) % 2 ^ bits)) (2 ^ cm - 1)

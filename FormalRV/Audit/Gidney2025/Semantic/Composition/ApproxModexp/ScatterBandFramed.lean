@@ -6,15 +6,13 @@ import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 # Spectator-framed `scatterBand` row
 
 This module proves the spectator-framed `scatterBand` row `row`: the rest of the machine is carried
-coherently (`Σ z < 2^dim . α(z) * |z⟩_q[0, dim) ⊗ …`) while the mask band goes from `|0⟩` to the uniform
-superposition. The proof uses the gadget's own lowered body (`hBandComW`), acting on every family member
-through `bandMatW_on_band_zero`. `hfit_of_requires` reads the band's fit from the parsed `requires`, and
-`blockAt` and `block` give the row.
+coherently (`Σ z < 2^dim . α(z) * |z⟩_q[0, dim) ⊗ …`) while the mask band goes from `|0⟩` to the
+uniform superposition. The proof uses the gadget's own lowered body (`hBandComW`), acting on every
+family member through `bandMatW_on_band_zero`. `hfit_of_requires` reads the band's fit from the
+parsed `requires`, and `blockAt` and `block` give the row.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.ScatterBandFramed
 
@@ -78,7 +76,8 @@ theorem band_wires (F : Nat) {dim A M : Nat} {c : Ctx} (h : Vals dim A M c) :
 
 theorem spect_wires (F : Nat) {dim A M : Nat} {c : Ctx} (h : Vals dim A M c) :
     spectBand.wires gDefs F c = List.range dim := by
-  rw [spectBand, wires_range_q gDefs F c _ _ 0 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.hd)]
+  rw [spectBand, wires_range_q gDefs F c _ _ 0 dim (evalF_lit_any _ _ _ _)
+    (valN_var _ _ _ _ _ h.hd)]
   simp [strideWires]
 
 /-! ### Family members -/
@@ -189,7 +188,8 @@ theorem vec_out (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c) :
     valN_toN (valN_var _ _ _ _ _ (by
       rw [lookupVar_withVar_ne' _ _ _ _ (by decide), lookupVar_withVar_shadows]))
   rw [normE, evalF_div_any, evalF_amp, hzv, evalF_sqrt_any,
-    valN_pow gDefs F _ _ _ 2 M (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hzs.hM), Complex.natCast_re]
+    valN_pow gDefs F _ _ _ 2 M (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hzs.hM),
+    Complex.natCast_re]
   simp [Ctx.withVar, Ctx.lookupAmp]
 
 /-! ### The body on the family -/
@@ -262,7 +262,7 @@ theorem hfit_of_requires (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c)
       (.add (.add (.var "accBase") (.mul (.lit 3) (.var "k"))) (.lit 1))
       (.var "dim")))) at hr
   intro i hi
-  have hh := hr.2 i (by simpa only [evalF_var_any, h.hM, toN_natCast] using! hi)
+  have hh := hr.2 i (by simpa only [evalF_var_any, h.hM, toN_natCast] using hi)
   have hk := h.bind "k" (by decide) (by decide) (by decide) (i : ℂ)
   have hki : (c.withVar "k" (i : ℂ)).lookupVar "k" = (i : ℂ) := lookupVar_withVar_shadows _ _ _
   have he : SExpr.evalF gDefs F (c.withVar "k" (i : ℂ))

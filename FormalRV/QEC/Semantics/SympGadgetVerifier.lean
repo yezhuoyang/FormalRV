@@ -25,9 +25,9 @@ Conventions: `xs` is the first `m` bits and `zs` the last `m`; `sympBit m p q` i
 `x₁·z₂ + z₁·x₂` over GF(2), `false` meaning that `p` and `q` commute; a data Pauli is lifted onto
 the ancillas sector by sector (`liftS`), not by appending zeros.
 
-`isotropic` replaces the CSS pair condition `orthogonal hx hz` and also constrains row pairs within a
-sector, so it can describe a merged group with a mixed-type generator, which a CSS pair cannot. The
-rank clauses are written additively, so no `Nat` truncation can satisfy them. The ledger is a
+`isotropic` replaces the CSS pair condition `orthogonal hx hz` and also constrains row pairs within
+a sector, so it can describe a merged group with a mixed-type generator, which a CSS pair cannot.
+The rank clauses are written additively, so no `Nat` truncation can satisfy them. The ledger is a
 consequence of `releaseOK`, `independentModStabOK` and `ancZSaturatedOK`, so `verify` does not check
 it as a clause. `targetsAreLogicalOK` stays a checked clause although it is derivable from the
 others; that derivation is not written here (see its docstring).
@@ -554,7 +554,8 @@ theorem cohenSymp_ledger : (1 : Nat) + cohenSymp.targets.length = 2 :=
   cohenSymp.k_ledger_verified 2 1 (by decide) (by decide) cohenSymp_verifies
 
 /-- **The old positive controls were all in the easy case** — each has an undeformed data code,
-which is why a suite of three could not see the defect.  Pinned so the suite cannot regress to it. -/
+which is why a suite of three could not see the defect.  Pinned so the suite cannot regress to
+it. -/
 theorem old_controls_were_all_undeformed :
     inRowspace goodX.mergedS (goodX.lift (d422.getD 1 []))= true
     ∧ inRowspace cohenSymp.mergedS (cohenSymp.lift (d422.getD 1 [])) = false := by

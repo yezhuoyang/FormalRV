@@ -54,15 +54,15 @@ theorem bandProj_recWires (dim rec n : Nat) (bitAt : Nat → Bool) :
     induction m with
     | zero => intro k P; rfl
     | succ t ih => intro k P; simpa using! ih (k + 1) (P * BaseUCom.proj (rec + k) dim (bitAt k))
-  simpa [bandProj, recWires, List.range_eq_range'] using! key n 0 1
+  simpa [bandProj, recWires, List.range_eq_range'] using key n 0 1
 
 /-- **A record band supports a state as soon as each of its wires does.**
 
 The `outcomes` companion of `padBand_stabilises`, on the shape the lanes actually have.  A Born
 read is `trace (P * ρ)`, so a `Pr[…] = 1` line needs the one-sided `P * ρ = ρ`; and what a lane
-proves is per-wire (`FormalRV.Examples.DJ.Spec.proj_minusAt_eq`, `Grover.ZeroAt`).  Going through `bandProj_recWires`
-turns the band into a plain `List.range` fold, so this is an induction on `n` and nothing else —
-no `zipIdx`, no `Nodup`, no commutation. -/
+proves is per-wire (`FormalRV.Examples.DJ.Spec.proj_minusAt_eq`, `Grover.ZeroAt`).  Going through
+`bandProj_recWires` turns the band into a plain `List.range` fold, so this is an induction on `n`
+and nothing else — no `zipIdx`, no `Nodup`, no commutation. -/
 theorem range_foldl_proj_support {dim : Nat} (ρ : Square dim) (base : Nat) (bitAt : Nat → Bool) :
     ∀ n : Nat, (∀ i, i < n → BaseUCom.proj (base + i) dim (bitAt i) * ρ = ρ) →
       (List.range n).foldl (fun M i => M * BaseUCom.proj (base + i) dim (bitAt i)) 1 * ρ = ρ
@@ -85,7 +85,8 @@ theorem bandProj_recWires_support {dim : Nat} (ρ : Square dim) (base n : Nat)
 
 An earlier revision of this file carried its own `prod_conjTranspose`, `prod_idem`,
 `bandFactors`, `bandFactors_pairwise` and a bespoke `trace_sandwich_eq`.  All of that has moved
-into `FormalRV/QParamSpec/QParam/QParamMeaning.lean` §1c and been generalised from `bandProj` to `padBand`, so
+into `FormalRV/QParamSpec/QParam/QParamMeaning.lean` §1c and been generalised from `bandProj` to
+`padBand`, so
 it now serves every `Writer` flavour — `|0⟩`/`|e⟩` bands and `|+⟩`/`|−⟩` bands alike — instead of
 only the computational-basis one.  A bridge should alias, not own theory. -/
 
@@ -94,7 +95,8 @@ theorem recWires_nodup (rec n : Nat) : (recWires rec n).Nodup :=
   List.Nodup.map (fun _ _ hab => by omega) List.nodup_range
 
 /-- Two adjacent record bands are one: `[a, a+m)` followed by `[a+m, a+m+k)` is `[a, a+m+k)`. -/
-theorem recWires_append (a m k : Nat) : recWires a m ++ recWires (a + m) k = recWires a (m + k) := by
+theorem recWires_append (a m k : Nat) :
+    recWires a m ++ recWires (a + m) k = recWires a (m + k) := by
   simp only [recWires]
   rw [List.range_add, List.map_append, List.map_map]
   refine congrArg₂ (· ++ ·) rfl (List.map_congr_left (fun j _ => ?_))

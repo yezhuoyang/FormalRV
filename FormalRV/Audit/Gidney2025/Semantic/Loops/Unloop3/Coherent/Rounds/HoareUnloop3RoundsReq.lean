@@ -5,16 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 /-!
 # Coherent gUnloop3Rounds requires read trip by trip
 
-This module reads the coherent `gUnloop3Rounds` row's parsed `requires` trip by trip as the round's numbers
-(`RoundNum`, `RdGeo` at the trip's values, collected in `RdsTrip`; `rounds_trips`), from which `roundReq_of`
-rebuilds the round's own parsed `requires` at any context reading the trip's values.
+This module reads the coherent `gUnloop3Rounds` row's parsed `requires` trip by trip as the round's
+numbers (`RoundNum`, `RdGeo` at the trip's values, collected in `RdsTrip`; `rounds_trips`), from
+which `roundReq_of` rebuilds the round's own parsed `requires` at any context reading the trip's
+values.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -120,8 +117,10 @@ theorem rounds_trips (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat →
       have vku : SExpr.evalF gDefs fl ((c.withVar "u2" (u2 : ℂ)).withVar "k2" (k2 : ℂ))
           (.var "u2") = (u2 : ℂ) :=
         valN_var _ _ _ _ _ (by rw [hvk "u2", withK2_ne _ k2 "u2" (by decide)]; rfl)
-      have litk (n : Nat) := evalF_lit_any gDefs fl ((c.withVar "u2" (u2 : ℂ)).withVar "k2" (k2 : ℂ)) n
-      exact evalF_add_nat _ _ _ _ _ _ _ (vk "cb" (by decide) (by decide)) (evalF_mul_nat _ _ _ _ _ _ _ vku
+      have litk (n : Nat) := evalF_lit_any gDefs fl
+        ((c.withVar "u2" (u2 : ℂ)).withVar "k2" (k2 : ℂ)) n
+      exact evalF_add_nat _ _ _ _ _ _ _ (vk "cb" (by decide) (by decide))
+        (evalF_mul_nat _ _ _ _ _ _ _ vku
         (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (litk 2)
           (vk "W3b" (by decide) (by decide)))
           (width_at fl _ v (vk "w3" (by decide) (by decide)) (vk "ell" (by decide) (by decide)))))
@@ -166,19 +165,24 @@ theorem rounds_trips (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat →
     have hk1 := bind_values _ (withU2 v u2) hvu "k" k
     have hp2 : SExpr.evalF l3Defs fl ((c.withVar "u2" (u2 : ℂ)).withVar "k" (k : ℂ)) pow2wE =
         ((2 ^ (2 * v "w3") : Nat) : ℂ) :=
-      valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
+      valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2)
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
         (valN_var _ _ _ _ _ (by simpa [withU2, Symbolic.Env.update] using! hk1 "w3")))
     have h1 := erv k hk
     rw [allLt_iff_de _ _ _ _ _ _ _ hp2] at h1
     have h2 := h1 addr ha
     have hk2 := bind_values _ _ hk1 "addr" addr
     have hf : fl = (F + 2 * v "W3b" + 3) +
-        AnfFold.anfFuel (2 * Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr "w3")
+        AnfFold.anfFuel (2 * Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr"
+        addr "w3")
           (Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr "ell" + 1)
-          (2 ^ (2 * Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr "w3")) + 9 := by
-      simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel, Symbolic.Env.update, withU2]; simp; omega
+          (2 ^ (2 * Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr
+            "w3")) + 9 := by
+      simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel,
+        Symbolic.Env.update, withU2]; simp; omega
     rw [hf] at h2
-    have r := roundVal_read _ _ (Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr) tanf hk2
+    have r := roundVal_read _ _
+      (Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr) tanf hk2
       (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n) T hT
       (by simp only [Symbolic.Env.update, withU2]; simp; omega)
       (by simpa [Symbolic.Env.update] using! hj) h2
@@ -190,7 +194,8 @@ theorem rounds_trips (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat →
     · have hvk := k2_values _ (withU2 v u2) hvu k2
       have h := (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed fl
         _ tripTables_calls _).mpr (eht k2 hk2)
-      have hf : fl = FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 9) (withK2 (withU2 v u2) k2) := rfl
+      have hf : fl = FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 9)
+        (withK2 (withU2 v u2) k2) := rfl
       rw [hf] at h
       have r := (tabsAt_of_tripTables _ _ (withK2 (withU2 v u2) k2) tanf tb hvk
         (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n)
@@ -204,8 +209,8 @@ theorem rounds_trips (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat →
       simpa [tBk, trip] using! this
   have htopT : trip v u2 "top" + trip v u2 "u2" * (2 * trip v u2 "W3b" * bandWidth (trip v u2)) +
       CWFN (trip v u2) + HoareUnloop3RecordSource.fourthWidth (trip v u2) ≤ trip v u2 "cb" := by
-    change v "top" + u2 * (2 * v "W3b" * bandWidth v) + CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤
-      v "cb" + u2 * (2 * v "W3b" * bandWidth v)
+    change v "top" + u2 * (2 * v "W3b" * bandWidth v) + CWFN v +
+      HoareUnloop3RecordSource.fourthWidth v ≤ v "cb" + u2 * (2 * v "W3b" * bandWidth v)
     omega
   exact ⟨hN, ⟨hlay_of_round _ tanf tb g hN, g.res_help, htopT, g.band_rec,
     by simpa [trip] using! hdl⟩⟩

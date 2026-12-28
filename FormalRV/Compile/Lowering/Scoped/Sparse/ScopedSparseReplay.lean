@@ -4,13 +4,13 @@ import FormalRV.Compile.Target.SparseReplayBounds
 /-!
 # Scoped replay with unused allocation slots
 
-This module defines scoped replay with unused allocation slots. The static cursor `staticCursor` retains the
-compiler's reservation boundary (`boundary`); the actual cursor retains precisely the active ports and record
-history, as the sparse `Invariant` states. The canonical sparse producer determines administrative advances
-from emitted preparations. `correct` proves that accepted scoped lowering generates sparse replay, output
-contexts and resource floors, `producer_after` that the independent producer returns the exact output cursors
-of canonical replay, and `certifies` that one accepted lowering receipt constructs independent replay
-acceptance.
+This module defines scoped replay with unused allocation slots. The static cursor `staticCursor`
+retains the compiler's reservation boundary (`boundary`); the actual cursor retains precisely the
+active ports and record history, as the sparse `Invariant` states. The canonical sparse producer
+determines administrative advances from emitted preparations. `correct` proves that accepted scoped
+lowering generates sparse replay, output contexts and resource floors, `producer_after` that the
+independent producer returns the exact output cursors of canonical replay, and `certifies` that one
+accepted lowering receipt constructs independent replay acceptance.
 -/
 
 namespace FormalRV.Compile.ScopedSparseReplay
@@ -43,7 +43,7 @@ theorem of_dense (valid : ScopedCursorContext.Invariant cfg offset above env ctx
           staticCursor env offset state { shadow with reserved := actual.reserved } :=
         congrArg (staticCursor env offset state) related.2
       _ = shadow := by simp only [staticCursor, reserved]
-  exact ⟨by simpa only [reserved] using! related.1, same.symm ▸ valid⟩
+  exact ⟨by simpa only [reserved] using related.1, same.symm ▸ valid⟩
 
 theorem contexts (related : List.Forall₂ SparseReplay.Below actual shadow)
     (valid : ∀ c ∈ shadow, ScopedCursorContext.Invariant cfg offset above env ctx state c) :

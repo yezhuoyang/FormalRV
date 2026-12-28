@@ -110,7 +110,8 @@ theorem control_inj (q : Nat) : ∀ u v : BaseUCom dim, control q u = control q 
           subst hθ hφ hl ht
           rfl
       | BaseUnitary.R θ φ lam, UCom.app2 BaseUnitary.CNOT m n, h =>
-          simp only [control_app1_R, controlled_R, control_app2_CNOT, BaseUCom.CCX, BaseUCom.Rz] at h
+          simp only [control_app1_R, controlled_R, control_app2_CNOT, BaseUCom.CCX,
+            BaseUCom.Rz] at h
           injection h with h1 _
           injection h1
       | _, UCom.app3 u _ _ _, _ => nomatch u
@@ -122,7 +123,8 @@ theorem control_inj (q : Nat) : ∀ u v : BaseUCom dim, control q u = control q 
           injection h with h1 _
           exact absurd h1.symm (control_head_ne_H q _ c _)
       | BaseUnitary.CNOT, UCom.app1 (BaseUnitary.R θ φ lam) t, h =>
-          simp only [control_app1_R, controlled_R, control_app2_CNOT, BaseUCom.CCX, BaseUCom.Rz] at h
+          simp only [control_app1_R, controlled_R, control_app2_CNOT, BaseUCom.CCX,
+            BaseUCom.Rz] at h
           injection h with h1 _
           injection h1
       | BaseUnitary.CNOT, UCom.app2 BaseUnitary.CNOT m' n', h =>
@@ -134,7 +136,8 @@ theorem control_inj (q : Nat) : ∀ u v : BaseUCom dim, control q u = control q 
   | app3 w _ _ _ => exact nomatch w
 
 theorem control?_inj (q : Nat) :
-    ∀ (B₁ B₂ C : BaseCom dim), Com.control? q B₁ = some C → Com.control? q B₂ = some C → B₁ = B₂ := by
+    ∀ (B₁ B₂ C : BaseCom dim), Com.control? q B₁ = some C → Com.control? q B₂ = some C → B₁ =
+    B₂ := by
   intro B₁
   induction B₁ with
   | cskip =>

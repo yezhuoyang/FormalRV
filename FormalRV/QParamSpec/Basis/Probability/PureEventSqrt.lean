@@ -3,16 +3,17 @@ import FormalRV.QParamSpec.Basis.Probability.PureEventDistance
 /-!
 # Square-root forms of the pure-state event bounds
 
-This module gives square-root forms of the event bounds of `PureEventDistance`. `born_event_sub_sq_le`
-bounds the change of an event's probability by the vector distance; a success bound obtained that way is
-additive (`|ΔP| ≤ ‖ψ − φ‖`). The root of the event's mass is itself Lipschitz with constant one
-(`sqrt_event_sub_le`: the triangle inequality of the Euclidean norm restricted to the event, from
-`sum_re_inner_sq_le` and `sqrt_sum_normSq_le_add`), which gives the stronger `√P_ψ ≥ √P_φ − ‖ψ − φ‖`
-and needs no normalisation of either vector. `sqrt_branch_event_sub_le` is the same statement for a
-family of branch vectors with an event on the branch keys (a measured register's record), and
-`sqrt_born_event_isometry_sub_le` the sibling of `born_event_isometry_sub_sq_le` under a shared isometry.
-`trace_mul_conjTranspose_re` reads the trace of `|v⟩⟨v|` as the squared norm of `v`. No trace-distance
-semantics or output distribution is introduced here.
+This module gives square-root forms of the event bounds of `PureEventDistance`.
+`born_event_sub_sq_le` bounds the change of an event's probability by the vector distance; a success
+bound obtained that way is additive (`|ΔP| ≤ ‖ψ − φ‖`). The root of the event's mass is itself
+Lipschitz with constant one (`sqrt_event_sub_le`: the triangle inequality of the Euclidean norm
+restricted to the event, from `sum_re_inner_sq_le` and `sqrt_sum_normSq_le_add`), which gives the
+stronger `√P_ψ ≥ √P_φ − ‖ψ − φ‖` and needs no normalisation of either vector.
+`sqrt_branch_event_sub_le` is the same statement for a family of branch vectors with an event on the
+branch keys (a measured register's record), and `sqrt_born_event_isometry_sub_le` the sibling of
+`born_event_isometry_sub_sq_le` under a shared isometry. `trace_mul_conjTranspose_re` reads the
+trace of `|v⟩⟨v|` as the squared norm of `v`. No trace-distance semantics or output distribution is
+introduced here.
 -/
 
 set_option autoImplicit false
@@ -29,7 +30,7 @@ theorem sum_re_inner_sq_le {ι : Type*} (s : Finset ι) (f g : ι → ℂ) :
     (Sum.elim (fun i ↦ (f i).re) (fun i ↦ (f i).im))
     (Sum.elim (fun i ↦ (g i).re) (fun i ↦ (g i).im))
   simpa only [Finset.sum_disjSum, Sum.elim_inl, Sum.elim_inr, Complex.normSq_apply,
-    Finset.sum_add_distrib, pow_two] using! h
+    Finset.sum_add_distrib, pow_two] using h
 
 /-- The triangle inequality of the Euclidean norm, on the roots of finite sums of squared
 moduli. -/

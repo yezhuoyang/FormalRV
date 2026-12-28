@@ -12,7 +12,6 @@ GE2021's form (`jc_pass_value`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
@@ -38,7 +37,8 @@ theorem jc_addr_word (eB E sB Du : Nat) (F : Nat → Bool) :
   by_cases h : F (sB + Du) <;> simp [h]; ring
 
 /-- a window on a label whose target holds `ν`: the target then holds the entry plus `ν` -/
-theorem jcWinOut_oneLab (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (W eB E jL Du sB yB tOff : Nat)
+theorem jcWinOut_oneLab (aenv : FormalRV.Shor.Program.GateLang.ArrEnv)
+    (W eB E jL Du sB yB tOff : Nat)
     (F ν : Nat → Bool) (he : eB + E ≤ yB ∨ yB + jL ≤ eB) (hs : sB + Du + 1 ≤ yB ∨ yB + jL ≤ sB) :
     jcWinOut aenv W eB E jL Du sB yB tOff (oneLab yB jL F ν) =
       oneLab yB jL F (Nat.testBit (jcEntry aenv tOff
@@ -61,8 +61,8 @@ abbrev jcEnt (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (eB E Du sB tOff : N
   jcEntry aenv tOff (splitAddr (jcAw eB E sB) (E + Du) (sB + Du) F)
 
 /-- the full windows leave the target holding its word plus their entries -/
-theorem jc_loop_value (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (W eB E jL wM src yB tO tS : Nat)
-    (F : Nat → Bool) (he : eB + E ≤ yB ∨ yB + jL ≤ eB) :
+theorem jc_loop_value (aenv : FormalRV.Shor.Program.GateLang.ArrEnv)
+    (W eB E jL wM src yB tO tS : Nat) (F : Nat → Bool) (he : eB + E ≤ yB ∨ yB + jL ≤ eB) :
     ∀ n, (∀ k, k < n → src + k * wM + (wM - 1) + 1 ≤ yB ∨ yB + jL ≤ src + k * wM) →
       loopAct (fun k ↦ jcWinOut aenv W eB E jL (wM - 1) (src + k * wM) yB ((tO + k) * tS)) n F =
         oneLab yB jL F (Nat.testBit (targetOf yB jL F + ∑ k ∈ Finset.range n,
@@ -73,8 +73,8 @@ theorem jc_loop_value (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (W eB E jL 
   | n + 1, hs => by
       show jcWinOut aenv W eB E jL (wM - 1) (src + n * wM) yB ((tO + n) * tS) (loopAct _ n F) = _
       rw [jc_loop_value aenv W eB E jL wM src yB tO tS F he n (fun k hk ↦ hs k (by omega)),
-        jcWinOut_oneLab aenv W eB E jL (wM - 1) _ yB _ F _ he (hs n (by omega)), QParamSpec.Hoare.bitWord_testBit_mod,
-        Finset.sum_range_succ]
+        jcWinOut_oneLab aenv W eB E jL (wM - 1) _ yB _ F _ he (hs n (by omega)),
+        QParamSpec.Hoare.bitWord_testBit_mod, Finset.sum_range_succ]
       apply oneLab_testBit_mod
       rw [Nat.add_mod_mod]
       congr 1
@@ -116,10 +116,12 @@ theorem jc_pass_value (Pl : JcPassLay dim eB E src yB cB tB W jL wM nF cbP S rb 
     have : (k + 1) * wM = k * wM + wM := by ring
     omega
   show jcWinOut aenv W eB E jL (jL - nF * wM - 1) (src + nF * wM) yB ((tO + nF) * tS)
-      (loopAct (fun k ↦ jcWinOut aenv W eB E jL (wM - 1) (src + k * wM) yB ((tO + k) * tS)) nF F) = _
+      (loopAct (fun k ↦ jcWinOut aenv W eB E jL (wM - 1) (src + k * wM) yB ((tO + k) * tS)) nF F) =
+      _
   rw [jc_loop_value aenv W eB E jL wM src yB tO tS F (by omega) nF
       (fun k hk' ↦ by have := hk k hk'; omega),
-    jcWinOut_oneLab aenv W eB E jL _ _ yB _ F _ (by omega) (by omega), QParamSpec.Hoare.bitWord_testBit_mod,
+    jcWinOut_oneLab aenv W eB E jL _ _ yB _ F _ (by omega) (by omega),
+      QParamSpec.Hoare.bitWord_testBit_mod,
     Finset.sum_range_succ]
   apply oneLab_testBit_mod
   rw [Nat.add_mod_mod]

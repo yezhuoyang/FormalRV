@@ -6,18 +6,17 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.LookupAddRow
 /-!
 # The parsed row of `gLaRunwayAt`
 
-This module parses the `gLaRunwayAt` gadget of `GE2021.prog` (`newLA`) and states its row. It reads the
-lookup-add's record count through the source's own evaluation lemma (`measLookupAdd_new`), pins the
-`runwayLookupAdd` define (`new_rla_lookup`) and the defines the words read (`laBuild`, `la_ev`), and
-defines the cleared, input and output words (`laClrE`, `laPreE`, `laQE`) with the row's binders, assumes
-and ensures (`la_binders`, `la_assumes`, `la_ensures`).
+This module parses the `gLaRunwayAt` gadget of `GE2021.prog` (`newLA`) and states its row. It reads
+the lookup-add's record count through the source's own evaluation lemma (`measLookupAdd_new`), pins
+the `runwayLookupAdd` define (`new_rla_lookup`) and the defines the words read (`laBuild`, `la_ev`),
+and defines the cleared, input and output words (`laClrE`, `laPreE`, `laQE`) with the row's binders,
+assumes and ensures (`la_binders`, `la_assumes`, `la_ensures`).
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.LookupAddRow`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gLaRunwayAt`: the parsed row, the parsed call and its action -/
 
@@ -334,7 +333,8 @@ theorem laQEc_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de laBuild) (F : Na
     exact harrT _
   exact setReg_value de ((hde _ (by simp [laBuild])).symm.trans new_setReg_lookup) (F + 7) cc
     _ _ _ _ _ rb _ _ (laClrEc_valueD de hde F cc h hZ hOb hOw) (v _ _ (h.get "runBase" rb) _)
-    (evalF_mul_nat _ _ _ _ _ _ _ (laPc_valueD de hde (F + 5) cc h hg) (v _ _ (h.get "pieceLen" L) _))
+    (evalF_mul_nat _ _ _ _ _ _ _ (laPc_valueD de hde (F + 5) cc h hg)
+      (v _ _ (h.get "pieceLen" L) _))
     (rla_valueD de hde (F + 4) cc _ _ _ _ _ bits g L _ _ hg (v _ _ (h.get "bits" bits) _)
       (v _ _ (h.get "gSep" g) _) (v _ _ (h.get "pieceLen" L) _)
       (getReg_value de hgr (F + 5) cc _ _ _ z rb _ (hZ _ (by omega))

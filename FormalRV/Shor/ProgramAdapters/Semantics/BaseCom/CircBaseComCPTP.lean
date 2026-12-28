@@ -17,9 +17,9 @@ image is a channel, not which channel.
 
 `wireOK` has the shape of `CircMzFragment.dSafe` but covers the whole language; `dSafe` cannot be
 reused because it is `False` on a bare `.H`, which it only accepts inside its `isMx`/`isMxRz`
-patterns. `toBaseCom_comOK` closes `call` and `prim` by absurdity from `lowerReady`, and covers `ctrl`
-only through `ctrlRz_inv`, so a controlled general body is out of scope. The layout hypothesis is
-needed only for the trace half. `wireOK` constrains wires, not record slots.
+patterns. `toBaseCom_comOK` closes `call` and `prim` by absurdity from `lowerReady`, and covers
+`ctrl` only through `ctrlRz_inv`, so a controlled general body is out of scope. The layout
+hypothesis is needed only for the trace half. `wireOK` constrains wires, not record slots.
 -/
 
 namespace FormalRV.Shor.ProgramAdapters.CircBaseComCPTP
@@ -143,9 +143,9 @@ theorem toBaseCom_comOK (dim : Nat) (aenv : ArrEnv) :
             else b.toBaseCom aenv dim env off) = some C := hC
       by_cases hp : p.eval env aenv
       · rw [ite_eq_left hp] at hCsplit
-        exact iha hf.1 env off (by simpa [wireOK, hp] using! hw) C hCsplit
+        exact iha hf.1 env off (by simpa [wireOK, hp] using hw) C hCsplit
       · rw [ite_eq_right hp] at hCsplit
-        exact ihb hf.2 env off (by simpa [wireOK, hp] using! hw) C hCsplit
+        exact ihb hf.2 env off (by simpa [wireOK, hp] using hw) C hCsplit
   | seq a b iha ihb =>
       intro hlr env off hw C hC
       have hf : lowerReady a = true ∧ lowerReady b = true := by

@@ -4,17 +4,17 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaTreeWords
 # The QCLA generate and carry tree words, as the source defines them
 
 This module evaluates the carry-lookahead generate and carry words of the source `define`s.
-`gTreeWord(L, n, p, g)` is the `qz` band after the first `L` generate levels: wire `j ≥ 1` holds the block
-generate `gSpan p g (j - 2^e) (2^e)`, with `e` the largest level at most `L` whose block boundary divides
-`j` (`lowPow(L, j)`), and wire `0` holds the zero carry-in. `cTreeWord(s, n, p, g)` is that band once every
-carry level `≥ s` has run: wires of valuation `≥ s` hold the true carry `gSpan p g 0 j`, the others their
-generate-level value. The module defines the mirrors `lowPowN`, `gTreeBitB`, `gTreeWordN`, `cTreeBitB` and
-`cTreeWordN`, pins the parsed bodies (`GCTreeDefs`) and evaluates them (`gBlock_value`, `lowPow_value`,
-`gTreeWord_value`, `cTreeWord_value`). Nothing here is about a channel.
+`gTreeWord(L, n, p, g)` is the `qz` band after the first `L` generate levels: wire `j ≥ 1` holds the
+block generate `gSpan p g (j - 2^e) (2^e)`, with `e` the largest level at most `L` whose block
+boundary divides `j` (`lowPow(L, j)`), and wire `0` holds the zero carry-in. `cTreeWord(s, n, p, g)`
+is that band once every carry level `≥ s` has run: wires of valuation `≥ s` hold the true carry
+`gSpan p g 0 j`, the others their generate-level value. The module defines the mirrors `lowPowN`,
+`gTreeBitB`, `gTreeWordN`, `cTreeBitB` and `cTreeWordN`, pins the parsed bodies (`GCTreeDefs`) and
+evaluates them (`gBlock_value`, `lowPow_value`, `gTreeWord_value`, `cTreeWord_value`). Nothing here
+is about a channel.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.CainXu2026.QclaTreeWords
 
@@ -148,7 +148,7 @@ theorem gBlock_value (de : DefEnv) (hd : GCTreeDefs de) (pv gv a : Nat) :
         intro f
         have h := valN_sub de f cc (.var "m") (.lit 1) (K + 1) 1 (hvm f) (evalF_lit_any _ _ _ _)
           (by omega)
-        simpa using! h
+        simpa using h
       have hidx : ∀ f, SExpr.evalF de f cc (SExpr.add (.var "a") (SExpr.sub (.var "m") (.lit 1)))
           = ((a + K : Nat) : ℂ) := fun f => evalF_add_nat _ _ _ _ _ _ _ (hva f) (hpred f)
       have hrec : SExpr.evalF de (F + (K + 1)) cc
@@ -217,9 +217,10 @@ theorem lowPow_value (de : DefEnv) (hd : GCTreeDefs de) (j : Nat) :
         intro f
         have h := valN_sub de f cc (.var "e") (.lit 1) (K + 1) 1 (hve f) (evalF_lit_any _ _ _ _)
           (by omega)
-        simpa using! h
+        simpa using h
       have hsucc : ∀ f, SExpr.evalF de f cc (SExpr.add (SExpr.sub (.var "e") (.lit 1)) (.lit 1))
-          = ((K + 1 : Nat) : ℂ) := fun f => evalF_add_nat _ _ _ _ _ _ _ (hpred f) (evalF_lit_any _ _ _ _)
+          = ((K + 1 : Nat) : ℂ) :=
+          fun f => evalF_add_nat _ _ _ _ _ _ _ (hpred f) (evalF_lit_any _ _ _ _)
       have hmod : ∀ f, SExpr.evalF de f cc
           (SExpr.mod (.var "j")
             ((SExpr.lit 2).pow (SExpr.add (SExpr.sub (.var "e") (.lit 1)) (.lit 1))))
@@ -344,7 +345,8 @@ theorem gTreeWord_value (de : DefEnv) (hd : GCTreeDefs de) (L n pv gv F : Nat) (
                                     ("g", (gv : ℂ))] ++ c.vars } with hcc
   refine Eq.trans (valN_sum de (F + n + L + 3) cc "j" _ _ (n + 1)
     (fun j => boolN (gTreeBitB L pv gv j) * 2 ^ j)
-    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)) (fun j hj => ?_)) ?_
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)) (fun j hj => ?_))
+      ?_
   · refine evalF_mul_nat _ _ _ _ _ _ _ ?_
       (valN_pow _ _ _ _ _ 2 j (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))
     exact gTreeBit_value de hd L n pv gv j (by omega) F _ _ _ _ _ (valN_var _ _ _ _ _ rfl)
@@ -433,7 +435,8 @@ theorem cTreeWord_value (de : DefEnv) (hd : GCTreeDefs de) (s n pv gv F : Nat) (
                                     ("g", (gv : ℂ))] ++ c.vars } with hcc
   refine Eq.trans (valN_sum de (F + 2 * n + 4) cc "j" _ _ (n + 1)
     (fun j => boolN (cTreeBitB s n pv gv j) * 2 ^ j)
-    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)) (fun j hj => ?_)) ?_
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)) (fun j hj => ?_))
+      ?_
   · refine evalF_mul_nat _ _ _ _ _ _ _ ?_
       (valN_pow _ _ _ _ _ 2 j (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))
     exact cTreeBit_value de hd s n pv gv j (by omega) F _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl)

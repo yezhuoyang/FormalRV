@@ -23,8 +23,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL PLayout PFam FusedGate Trio phiF phiO phiL
-  toffPorts toffRecords toffV toffVLeaves toffGItems
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
+  PLayout PFam FusedGate Trio phiF phiO phiL toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
@@ -37,8 +38,8 @@ open FormalRV.Compile.PreparationExecution (arity ket)
 open FormalRV.Compile.Passes.Layout
 open scoped Kronecker
 
-variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout} {dc lw k : Nat}
-  {π π₁ π₂ π₃ : Protocol} {ck : String → Nat} {πm : ProtocolM}
+variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout}
+    {dc lw k : Nat} {π π₁ π₂ π₃ : Protocol} {ck : String → Nat} {πm : ProtocolM}
 
 variable (E : Encoding M N dc lw k) (qcall : CallAlgebra (Fin (2 ^ width)))
   (qcallOK : Env → String → List IdxExpr → Prop)
@@ -55,7 +56,8 @@ def fbRecs (env : Env) (π₁ π₂ : Protocol) (cur : Cursors) (reserve₁ rese
 theorem fbRecs_below (env : Env) (π₁ π₂ : Protocol) (cur : Cursors) (reserve₁ reserve₂ : IdxExpr)
     (w : Nat) (tr : Nat → Bool) (a β e : Bool) (j : Nat) (hj : j < env.recAt cur.records) :
     fbRecs env π₁ π₂ cur reserve₁ reserve₂ w tr a β e j = tr j := by
-  have hO₂ : env.recAt (cur.fused₂ π₁ reserve₁).records = env.recAt cur.records + 2 * π₁.rounds := by
+  have hO₂ : env.recAt (cur.fused₂ π₁ reserve₁).records = env.recAt cur.records + 2 *
+    π₁.rounds := by
     simp only [Env.recAt, Cursors.fused₂, Cursors.fused₁, Cursors.advance, Env.eval_add,
       Env.eval_lit]
     omega
@@ -73,8 +75,8 @@ theorem fbRecs_below (env : Env) (π₁ π₂ : Protocol) (cur : Cursors) (reser
 branches, one per outcome triple `a β e`, each the encoding of
 `1/8 · G (|e⟩⟨e|_x ⊗ reset_x ρ) G†`, `G = Π₊(Z_c) + Π₋(Z_c) P_t` and `x` the block's ancilla. -/
 theorem fusedBlock_mix (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
-    (hR₁ : 0 < π₁.rounds) (hR₂ : 0 < π₂.rounds) {vctx : VContext} {env : Env} (hA : Agrees fams vctx env)
-    (cur : Cursors) (blk : Nat) {c : LFactor} {ts : LTarget} {w : Nat}
+    (hR₁ : 0 < π₁.rounds) (hR₂ : 0 < π₂.rounds) {vctx : VContext} {env : Env}
+    (hA : Agrees fams vctx env) (cur : Cursors) (blk : Nat) {c : LFactor} {ts : LTarget} {w : Nat}
     (width₁ reserve₁ width₂ reserve₂ : IdxExpr)
     (hc : c.lfam ∈ fams) (hts : ∀ f ∈ ts, f.lfam ∈ fams)
     (hfree : opsFree (.data c :: ts.map .data) = true)
@@ -82,8 +84,10 @@ theorem fusedBlock_mix (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
     {tws : List Word} (hvts : vWordsL N dc lw vctx (ts.map .data) = some tws)
     (htws : Fusion.DataWords dc lw tws) (hyct : ∀ v ∈ tws, v.2 ≠ yc.val) (hkc : c.lkind = .z)
     (hBsq : product lw tws * product lw tws = 1) (hBh : (product lw tws)ᴴ = product lw tws)
-    (hwidth₁ : env.eval width₁ = π₁.rounds * cksum ck (parentBlocks (env.target [c, ancillaFactor cur.logical .z])))
-    (hwidth₂ : env.eval width₂ = π₂.rounds * cksum ck (parentBlocks (env.target (ancillaFactor cur.logical .x :: ts))))
+    (hwidth₁ : env.eval width₁ =
+    π₁.rounds * cksum ck (parentBlocks (env.target [c, ancillaFactor cur.logical .z])))
+    (hwidth₂ : env.eval width₂ =
+    π₂.rounds * cksum ck (parentBlocks (env.target (ancillaFactor cur.logical .x :: ts))))
     (hw0 : 0 < w)
     (hq : QOK M qcallOK env (fusedBlockM π₁ π₂ c ts cur blk width₁ reserve₁ width₂ reserve₂ w)) :
     ∃ (K : Kernel (Fin (2 ^ width)))
@@ -150,11 +154,13 @@ theorem fusedBlock_mix (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
     groundWord_anc hA.lfam cur.logical .z hb
   have hgx : groundWord N dc lw k (env.ground (ancillaFactor cur.logical .x)) = some (.x, xw.val) :=
     groundWord_anc hA.lfam cur.logical .x hb
-  obtain ⟨hPV₁, hfix₁⟩ := E.logical _ [(c.lkind, yc.val), (.z, xw.val)] P₁ (by simp [groundWords, Env.target, hgc, hgz]) hP₁
+  obtain ⟨hPV₁, hfix₁⟩ := E.logical _ [(c.lkind, yc.val), (.z, xw.val)] P₁
+    (by simp [groundWords, Env.target, hgc, hgz]) hP₁
   obtain ⟨hPV₂, hfix₂⟩ := E.logical _ ((.x, xw.val) :: tws) P₂
     (by simp [groundWords, Env.target, hgx, hgts']) hP₂
   obtain ⟨hPzV, -⟩ := E.logical _ [(.z, xw.val)] Pz (by simp [groundWords, Env.target, hgz]) hPz
-  obtain ⟨hPcV, -⟩ := E.logical _ [(c.lkind, yc.val)] Pc (by simp [groundWords, Env.target, hgc]) hPc
+  obtain ⟨hPcV, -⟩ := E.logical _ [(c.lkind, yc.val)] Pc
+    (by simp [groundWords, Env.target, hgc]) hPc
   obtain ⟨hPtV, -⟩ := E.logical _ tws Pt hgts hPt
   have hZx : product lw [(.z, xw.val)] = wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix :=
     Fusion.product_port .z xw
@@ -224,7 +230,8 @@ theorem fusedBlock_mix (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
     (blockKernel M env (ancillaFactor cur.logical .x :: ts)
       ((cur.fused₂ π₁ reserve₁).merged π₂ (ancillaFactor cur.logical .x :: ts) (blk + 1)) P₂
       π₂.rounds ((cur.fused₂ π₁ reserve₁).syndrome width₂)))).andThen
-    (Kernel.readout Pz (env.recAt ((cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w).lo) w)).andThen
+    (Kernel.readout Pz (env.recAt ((cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w).lo)
+      w)).andThen
     Kf with hK
   have hKC : Carries K (fun cf ↦ cf.seam = .idle) (fun cf ↦ cf.seam = .idle) :=
     carries_andThen (carries_andThen (carries_andThen hpreC (carries_andThen hS₁.2 hS₂.2)) hROC)
@@ -336,8 +343,8 @@ theorem fusedBlock_mix (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
       simp only [Env.recAt, Cursors.selector, Cursors.outcome, Env.eval_sub, Env.eval_add,
         Env.eval_lit] <;> omega
   have hpar : ∀ a β e : Bool,
-      parity (fbRecs env π₁ π₂ cur reserve₁ reserve₂ w tr a β e) (env.recAt (cur.fused₁.selector π₁).lo)
-          (env.recAt (cur.fused₁.selector π₁).hi) = a ∧
+      parity (fbRecs env π₁ π₂ cur reserve₁ reserve₂ w tr a β e)
+      (env.recAt (cur.fused₁.selector π₁).lo) (env.recAt (cur.fused₁.selector π₁).hi) = a ∧
       parity (fbRecs env π₁ π₂ cur reserve₁ reserve₂ w tr a β e)
           (env.recAt ((cur.fused₂ π₁ reserve₁).selector π₂).lo)
           (env.recAt ((cur.fused₂ π₁ reserve₁).selector π₂).hi) = β ∧
@@ -376,7 +383,8 @@ theorem fusedBlock_mix (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
           ((Fusion.eigP A + Fusion.eigM A * B) *
             (wireOp lw xw (Fusion.ecol e) * reset0 lw xw Rx * (wireOp lw xw (Fusion.ecol e))ᴴ) *
             (Fusion.eigP A + Fusion.eigM A * B)ᴴ)),
-          fbRecs env π₁ π₂ cur reserve₁ reserve₂ w tr a β e, y₂' a, .idle, tsrc⟩ : TState width)] := by
+          fbRecs env π₁ π₂ cur reserve₁ reserve₂ w tr a β e, y₂' a, .idle, tsrc⟩ : TState
+            width)] := by
     intro a β e v hv
     have hvrec : v.records = fbRecs env π₁ π₂ cur reserve₁ reserve₂ w tr a β e := by rw [hv]; rfl
     rw [hKf_apply v _ (by rw [hv]; rfl)]
@@ -430,7 +438,8 @@ theorem stage_block {K : Kernel (Fin (2 ^ width))} (hK : K.Additive) (F : Densit
       mix (L.flatMap K.apply) =
         mix ((xs.flatMap fun i ↦ [false, true].map (Prod.mk i)).map f') ∧
       ∀ p ∈ xs.flatMap (fun i ↦ [false, true].map (Prod.mk i)),
-        Enc E (f' p) (projHalf F p.2 * ρf p.1 * projHalf F p.2) (mergedRecords (rf p.1) o p.2 R) z := by
+        Enc E (f' p) (projHalf F p.2 * ρf p.1 * projHalf F p.2)
+        (mergedRecords (rf p.1) o p.2 R) z := by
   choose Y hY using hmix
   set f' : ι × Bool → TState width := fun p ↦
     ⟨encodeDensity E.V (projHalf F p.2 * ρf p.1 * projHalf F p.2) ⊗ₖ zeroState,
@@ -539,8 +548,8 @@ theorem stage_gframe (env : Env) (band₁ band₂ : Band)
     (hβ₂ : ∀ i ∈ xs, parity (rf i) (env.recAt band₂.lo) (env.recAt band₂.hi) = β₂ i) :
     ∃ f' : ι → TState width,
       mix (L.flatMap (Kernel.branch env band₁
-        (Kernel.branch env band₂ (Kernel.conjBy P) (Kernel.relabel id)) (Kernel.relabel id)).apply) =
-        mix (xs.map f') ∧
+        (Kernel.branch env band₂ (Kernel.conjBy P) (Kernel.relabel id))
+        (Kernel.relabel id)).apply) = mix (xs.map f') ∧
       ∀ i ∈ xs, Enc E (f' i) (Fusion.frameIf F (β₁ i && β₂ i) (ρf i)) (rf i) z := by
   refine ⟨fun i ↦ ⟨encodeDensity E.V (Fusion.frameIf F (β₁ i && β₂ i) (ρf i)) ⊗ₖ zeroState, rf i,
       (f i).syndrome, .idle, z⟩,

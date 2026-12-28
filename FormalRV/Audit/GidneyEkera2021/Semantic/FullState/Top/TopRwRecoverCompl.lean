@@ -4,17 +4,16 @@ import FormalRV.QParamSpec.Basis.Probability.PureEventComplement
 /-!
 # The actual runway family's recoverable outcome, through the complement
 
-`rw_pure_selected_ge_recoverableJ` loses `2√δ` to the coset deviation, `δ = 2·nM·(P·nW + J0 + 1)/2^cm`,
-which the padding guard then rounds to a power of two: `2^{-3}` per run at `c_pad = 28`. The states are
-normalised, so the failure mass moves less than that: the ideal family fails with probability at most
-`ehTail`, and the actual family with probability at most `(√ehTail + √(2δ))²`
-(`rw_pure_selected_ge_recoverableJ_compl`, by `PureEventComplement.pure_isometry_event_ge_compl`).
-At zero tail the loss is `2δ`, linear in the number of additions: twice `2^{-cm}` per step. No padding
-guard is needed.
+`rw_pure_selected_ge_recoverableJ` loses `2√δ` to the coset deviation,
+`δ = 2·nM·(P·nW + J0 + 1)/2^cm`, which the padding guard then rounds to a power of two: `2^{-3}` per
+run at `c_pad = 28`. The states are normalised, so the failure mass moves less than that: the ideal
+family fails with probability at most `ehTail`, and the actual family with probability at most
+`(√ehTail + √(2δ))²` (`rw_pure_selected_ge_recoverableJ_compl`, by
+`PureEventComplement.pure_isometry_event_ge_compl`). At zero tail the loss is `2δ`, linear in the
+number of additions: twice `2^{-cm}` per step. No padding guard is needed.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace GERunway
 
@@ -33,8 +32,8 @@ noncomputable def rwComplBound (tail : ℝ) (K cm : Nat) : ℝ :=
   1 - (Real.sqrt tail + Real.sqrt (2 * ((K : ℝ) / (2 : ℝ) ^ cm))) ^ 2
 
 /-- **The parsed inverse QFT on the actual runway family reads a recoverable outcome with
-probability at least `1 − (√ehTail + √(2δ))²`**, `δ = 2·nM·(P·nW + J0 + 1)/2^cm`. Only numeric, table,
-factorisation and period premises. -/
+probability at least `1 − (√ehTail + √(2δ))²`**, `δ = 2·nM·(P·nW + J0 + 1)/2^cm`. Only numeric,
+table, factorisation and period premises. -/
 theorem rw_pure_selected_ge_recoverableJ_compl
     (dim P G L cm N g gInv p q d wE wM nM nW tSize pb wb xw ctrl ℓ m A r₀ J0 : Nat)
     (T : Nat → Nat)

@@ -5,62 +5,66 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Per-leaf PPM tallies of the emitter and the tight seam table
 
-Every system-time bound in this lane prices a `.prog` cost vector (`Cost`: `t`, `toff`, `cliff`, `rot`,
-`meas`) in PPMs, the joint Pauli-product measurements a lattice-surgery machine performs, through a seam
-table: how many PPMs one unit of each cost column can hide. This module measures that table, as theorems,
-against the emitter's own lowering `Circ.toQParamPPMAST` and its counter `QParamPPMAST.countsWith`
-(through `measOf` and `magicOf`). Its headline tallies are `ccx_ppm_tally` (a `CCX` lowers to exactly 42
-PPMs), `t_ppm_tally` (6 PPMs and one magic state), `crz1_ppm_tally` and `ctrlH_ppm_tally` (36 PPMs and 2
-magic states). From them it defines the tight seam table `seamsTight = ⟨6, 0, 8, 16, 1⟩` (against
-`seamsEmitterLoose = ⟨6, 42, 8, 16, 1⟩`) and the per-T floor `ppmFloor6 c = 6 * c.t + c.meas`, and proves
-both sound at the leaves `Shor` contains (`leafBracket`, `seamsTight_sound_at_leaves`).
+Every system-time bound in this lane prices a `.prog` cost vector (`Cost`: `t`, `toff`, `cliff`,
+`rot`, `meas`) in PPMs, the joint Pauli-product measurements a lattice-surgery machine performs,
+through a seam table: how many PPMs one unit of each cost column can hide. This module measures that
+table, as theorems, against the emitter's own lowering `Circ.toQParamPPMAST` and its counter
+`QParamPPMAST.countsWith` (through `measOf` and `magicOf`). Its headline tallies are `ccx_ppm_tally`
+(a `CCX` lowers to exactly 42 PPMs), `t_ppm_tally` (6 PPMs and one magic state), `crz1_ppm_tally`
+and `ctrlH_ppm_tally` (36 PPMs and 2 magic states). From them it defines the tight seam table
+`seamsTight = ⟨6, 0, 8, 16, 1⟩` (against `seamsEmitterLoose = ⟨6, 42, 8, 16, 1⟩`) and the per-T
+floor `ppmFloor6 c = 6 * c.t + c.meas`, and proves both sound at the leaves `Shor` contains
+(`leafBracket`, `seamsTight_sound_at_leaves`).
 
 ## Consequences
 
-- The `toff` column is a double count: `Circ.costN?` prices one `CCX` as `{ t := 7, toff := 1 }`, and the
-  emitter lowers it to exactly `42 = 6 · 7` PPMs, so the `t` column already pays for it and `perToff` may
-  be `0`.
+- The `toff` column is a double count: `Circ.costN?` prices one `CCX` as `{ t := 7, toff := 1 }`,
+  and the emitter lowers it to exactly `42 = 6 · 7` PPMs, so the `t` column already pays for it and
+  `perToff` may be `0`.
 - The per-T floor is 6, not 2: the emitter's `injectTRot` runs a `quarterRot` S-correction under
-  `cond m[0]`, and `countsWith` counts a `.cond` body in full, so a positive injection is 4 PPMs and a
-  negative one 6; every `t` this program produces is negative (`rzRotSym` sets `neg := true`) or comes
-  from a `CCX`.
+  `cond m[0]`, and `countsWith` counts a `.cond` body in full, so a positive injection is 4 PPMs and
+  a negative one 6; every `t` this program produces is negative (`rzRotSym` sets `neg := true`) or
+  comes from a `CCX`.
 
 ## Method
 
 Every tally is a closed equation whose left side applies the emitter and its counter; nothing is
-transcribed from a `.qppm` file. The route is a structural rail, one `rfl` lemma per AST constructor on a
-term of size O(1), then `simp` with a bounded, named unfolding set, so the kernel never reduces the whole
-gadget tree (`rfl` on a whole `CCX` lowering times out, and `decide` is worse).
+transcribed from a `.qppm` file. The route is a structural rail, one `rfl` lemma per AST constructor
+on a term of size O(1), then `simp` with a bounded, named unfolding set, so the kernel never reduces
+the whole gadget tree (`rfl` on a whole `CCX` lowering times out, and `decide` is worse).
 `rz_leaf_tallies_by_index` states all four rotation index classes: at `k = 2` the rotation is a π/8
-T-injection with 6 measurements, and at `k = 3` it becomes a `ppmRot` synthesis stub with 0 measurements.
+T-injection with 6 measurements, and at `k = 3` it becomes a `ppmRot` synthesis stub with 0
+measurements.
 
 ## The `ctrlH` tally
 
 `CtrlGadget.ctrlH cw q = ryNegC q ⨾ ctrl cw (Rz q 0) ⨾ ryPosC q` is the control-eliminated form that
-`ctrlOneG`'s `.H` arm emits; the emitter lowers it to 36 PPMs and 2 magic states (`ctrlH_ppm_tally`). The
-raw `ctrl _ (H _)` is refused (`ctrlH_emitter_refuses`: `Circ.toPPMPending` lowers `ctrl _ (Rz _ _)`
-natively and sends every other quantum control to `none`), and control elimination always runs first.
-The two are priced differently (`hCtrlCost 1` charges the raw form `{ cliff := 2, rot := 4 }`, the
-eliminated form costs `{ t := 2, cliff := 15 }`), and `leafBracket_ctrlH` (12 ≤ 36 ≤ 132) is stated
-against the lowered, eliminated term.
+`ctrlOneG`'s `.H` arm emits; the emitter lowers it to 36 PPMs and 2 magic states
+(`ctrlH_ppm_tally`). The raw `ctrl _ (H _)` is refused (`ctrlH_emitter_refuses`: `Circ.toPPMPending`
+lowers `ctrl _ (Rz _ _)` natively and sends every other quantum control to `none`), and control
+elimination always runs first. The two are priced differently (`hCtrlCost 1` charges the raw form
+`{ cliff := 2, rot := 4 }`, the eliminated form costs `{ t := 2, cliff := 15 }`), and
+`leafBracket_ctrlH` (12 ≤ 36 ≤ 132) is stated against the lowered, eliminated term.
 
 ## Scope and limitations
 
-- No ceiling at rotation depth ≥ 4: `rotToPPM` sends those to a `ppmRot` synthesis stub that names its
-  resource (`tSynth[e]`) instead of carrying a circuit, so its PPM count and magic demand read 0
+- No ceiling at rotation depth ≥ 4: `rotToPPM` sends those to a `ppmRot` synthesis stub that names
+  its resource (`tSynth[e]`) instead of carrying a circuit, so its PPM count and magic demand read 0
   (`rz_leaf_synthesis_stub_hides_its_magic`). That is an under-count, not a bound.
-- No whole-program statement: these are leaf facts. For `ppmFloor6` the lift is false one step above the
-  leaf, because the emitter's Clifford merge runs across gate boundaries. Two Toffolis cost
+- No whole-program statement: these are leaf facts. For `ppmFloor6` the lift is false one step above
+  the leaf, because the emitter's Clifford merge runs across gate boundaries. Two Toffolis cost
   `{ t := 14, toff := 2 }`, so `ppmFloor6 = 84`, while the emitter emits exactly 80
-  (`ppmFloor6_fails_at_two_toffolis`); at program scale `6 · 23274 + 4 = 139648` exceeds the artifact's
-  measurement count 137920 (`ppmFloor6_is_not_a_program_floor_on_transcribed_literals`, on transcribed
-  literals). `ppmFloor2` (`2 · t + meas`) must remain the whole-program floor.
-- `seamsTight` is sound at every leaf and covers the artifact at the witness, but only under the side
-  condition `7 * c.toff ≤ c.t` (`seamsTight_is_only_sound_under_the_toffoli_t_invariant`) and only on the
-  `t`/`toff`/`cliff`/`meas` columns: `perRot := 16` is bracketed against synthesis stubs that score 0, so
-  the `rot` column is unverified. The ceiling half survives (84 → 42 at a Toffoli); the floor cannot rise.
+  (`ppmFloor6_fails_at_two_toffolis`); at program scale `6 · 23274 + 4 = 139648` exceeds the
+  artifact's measurement count 137920 (`ppmFloor6_is_not_a_program_floor_on_transcribed_literals`,
+  on transcribed literals). `ppmFloor2` (`2 · t + meas`) must remain the whole-program floor.
+- `seamsTight` is sound at every leaf and covers the artifact at the witness, but only under the
+  side condition `7 * c.toff ≤ c.t` (`seamsTight_is_only_sound_under_the_toffoli_t_invariant`) and
+  only on the `t`/`toff`/`cliff`/`meas` columns: `perRot := 16` is bracketed against synthesis stubs
+  that score 0, so the `rot` column is unverified. The ceiling half survives (84 → 42 at a Toffoli);
+  the floor cannot rise.
 
-The `#eval`/`#guard` results under the "computed, not verified" header at the end are labelled as such.
+The `#eval`/`#guard` results under the "computed, not verified" header at the end are labelled as
+such.
 -/
 
 open FormalRV.QParamPPM
@@ -116,7 +120,8 @@ these, so no single kernel reduction ever sees the whole term. -/
 @[simp] theorem magicOf_frameP (p : List PFactorS) : magicOf (.frameP p) = 0 := rfl
 @[simp] theorem magicOf_frameC (r : RotSym) : magicOf (.frameC r) = 0 := rfl
 @[simp] theorem magicOf_cond (c : CSite) (b : QParamPPMAST) : magicOf (.cond c b) = magicOf b := rfl
-@[simp] theorem magicOf_embed (o : GExpr) (b : QParamPPMAST) : magicOf (.embed o b) = magicOf b := rfl
+@[simp] theorem magicOf_embed (o : GExpr) (b : QParamPPMAST) : magicOf (.embed o b) = magicOf b :=
+  rfl
 @[simp] theorem magicOf_nop : magicOf .nop = 0 := rfl
 @[simp] theorem magicOf_prepT (a : GExpr) : magicOf (.prepMagic .tState a) = 1 := rfl
 @[simp] theorem magicOf_prepY (a : GExpr) : magicOf (.prepMagic .yState a) = 0 := rfl
@@ -227,9 +232,10 @@ theorem measOf_rotToPPM_synth (site : GExpr) (r : RotSym)
 
 /-! ### §1b. The `Rz` tallies — all four index classes, stated
 
-The leaf costs 6 PPMs at `k = 2` and 0 at `k = 3`, not 2 and 6.  The reason is a shift: `rzRotSym q k` builds `exp = k + 1`, so the gate index and the rotation depth
-are off by one, and `rzRotSym` sets `neg := true` unconditionally, which costs two more PPMs at
-the T class.  The corrected row is stated here for every class the shift produces. -/
+The leaf costs 6 PPMs at `k = 2` and 0 at `k = 3`, not 2 and 6.  The reason is a shift:
+`rzRotSym q k` builds `exp = k + 1`, so the gate index and the rotation depth are off by one, and
+`rzRotSym` sets `neg := true` unconditionally, which costs two more PPMs at the T class.  The
+corrected row is stated here for every class the shift produces. -/
 
 /-- **The `Rz` leaf at every index class** — 0 / 2 / 6 / 0 PPMs at `k = 0, 1, 2, 3`, at every
 wire (the statement is ∀-quantified over the site).
@@ -314,9 +320,10 @@ def crz1ToPPM (a b : GExpr) : QParamPPMAST :=
   (Circ.toQParamPPMAST (.ctrl a (.Rz b (.lit 1)))).getD .nop
 
 /-- **The emitter's lowering of one control-eliminated controlled-`H`** — `CtrlGadget.ctrlH cw q =
-ryNegC q ⨾ ctrl cw (Rz q 0) ⨾ ryPosC q` (`ctrlH` in `FormalRV/Descent/CtrlGadget.lean`), the term `ctrlOneG`'s `.H` arm
-produces.  This is the subject of design §A.3's "ctrlH → 36"; the raw `ctrl cw (H q)` is a
-different term that the emitter refuses (`ctrlH_emitter_refuses`). -/
+ryNegC q ⨾ ctrl cw (Rz q 0) ⨾ ryPosC
+q` (`ctrlH` in `FormalRV/Descent/CtrlGadget.lean`), the term `ctrlOneG`'s `.H` arm produces.  This
+is the subject of design §A.3's "ctrlH → 36"; the raw `ctrl cw (H q)` is a different term that the
+emitter refuses (`ctrlH_emitter_refuses`). -/
 def ctrlHToPPM (cw q : GExpr) : QParamPPMAST :=
   (Circ.toQParamPPMAST (CtrlGadget.ctrlH cw q)).getD .nop
 
@@ -357,7 +364,6 @@ theorem ctrlH_is_the_emitters_output (cw q : GExpr) :
 
 /-! ### §2a. The four headline tallies -/
 
-set_option maxHeartbeats 2000000 in
 /-- **One Toffoli is 42 PPMs and 7 magic states.**
 
 42 = 6 · 7, and `Circ.costN?` prices this same `CCX` as `{ t := 7, toff := 1 }`.  So the `t`
@@ -385,7 +391,6 @@ theorem ccx_ppm_tally :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ccx_ppm_tally
 
-set_option maxHeartbeats 2000000 in
 /-- **The 46 → 42 merge needs no distinctness witness** — the same Toffoli rotation list, merged
 under the empty witness, still lowers to 42.  So the §2 wires being named and distinct is a
 convenience of statement, not a hypothesis the tally rests on: within one `CCX` the merge only
@@ -404,7 +409,6 @@ theorem ccx_merge_is_witness_independent :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ccx_merge_is_witness_independent
 
-set_option maxHeartbeats 800000 in
 /-- **One `T` gate is 6 PPMs and 1 magic state** — the coefficient `ppmFloor6` is named for.
 
 `rzRotSym q 2` builds `⟨neg := true, exp := 2 + 1, [Z q]⟩`, so a `T` is a negative π/8 rotation:
@@ -422,7 +426,6 @@ theorem t_ppm_tally : measOf (tToPPM wireA) = 6 ∧ magicOf (tToPPM wireA) = 1 :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.t_ppm_tally
 
-set_option maxHeartbeats 800000 in
 /-- **One coherent controlled-`Rz` at index 1 is 16 PPMs and 3 magic states.**
 
 `cpRungSym 1 a b` is three `Z`-type π/8 rotations with signs `−, −, +`: 6 + 6 + 4 = 16.
@@ -448,14 +451,13 @@ theorem crz1_ppm_tally :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.crz1_ppm_tally
 
-set_option maxHeartbeats 4000000 in
 /-- **One control-eliminated controlled-`H` is 36 PPMs and 2 magic states** — design §A.3's
 fourth tally, on the term that is actually lowered.
 
 `CtrlGadget.ctrlH cw q = ryNegC q ⨾ ctrl cw (Rz q 0) ⨾ ryPosC q`: two `Ry(±π/4)` conjugations
-(`S† · H · T^(†) · H · S`, `ryPosC`, `ryNegC` in `FormalRV/Descent/CtrlGadget.lean`) around a native `CZ` rung
-(`cpRungSym 0`: three `Z`-type π/4 rotations, exponent `0 + 2`).  The one `T†` and the one `T`
-(the latter spelled `Z·S†·T†`) are the 2 magic states; everything else is π/4 or Pauli, and the
+(`S† · H · T^(†) · H · S`, `ryPosC`, `ryNegC` in `FormalRV/Descent/CtrlGadget.lean`) around a native
+`CZ` rung (`cpRungSym 0`: three `Z`-type π/4 rotations, exponent `0 + 2`).  The one `T†` and the one
+`T` (the latter spelled `Z·S†·T†`) are the 2 magic states; everything else is π/4 or Pauli, and the
 straight-line merge (`RotMerge.mergeCliffords`) runs across the whole gadget.
 
 Which price the bracket uses.  `Circ.cost?` prices this term `{ t := 2, cliff := 15 }` (so
@@ -487,9 +489,9 @@ theorem ctrlH_ppm_tally :
 control falls to `| .ctrl _ _ => none`, because `Gate.ctrlBy` cannot express it and costing the
 body unchanged would be a silent under-count.  This is a fact about the emitter's input language,
 not a missing tally: the eliminated form `CtrlGadget.ctrlH` is what the descent hands the emitter
-(`ctrlOneG`'s `.H` arm, `FormalRV/Descent/CtrlGadget.lean`), it is accepted (`ctrlH_not_refused`), and it is
-the 36 of `ctrlH_ppm_tally`.  A previous version of this docstring presented this theorem as the
-"replacement" for `ctrlH_ppm_tally` on the grounds that "there is no such lowering"; that was
+(`ctrlOneG`'s `.H` arm, `FormalRV/Descent/CtrlGadget.lean`), it is accepted (`ctrlH_not_refused`),
+and it is the 36 of `ctrlH_ppm_tally`.  A previous version of this docstring presented this theorem
+as the "replacement" for `ctrlH_ppm_tally` on the grounds that "there is no such lowering"; that was
 false.  The theorem stays because it says which of the two `ctrlH` terms the emitter can see. -/
 theorem ctrlH_emitter_refuses (a q : GExpr) :
     Circ.toQParamPPMAST (.ctrl a (.H q)) = none := by
@@ -517,7 +519,6 @@ rather than computing counts.  That is excluded by
 `ccx_tally_route_recomputes_and_refuses_the_wrong_numbers` at the end of this section, whose
 should-FAIL half was measured outside the tree. -/
 
-set_option maxHeartbeats 2000000 in
 /-- Negative control: the Toffoli tally refuses the neighbouring value, so the 42 is not an
 off-by-one that nothing would have caught.
 
@@ -546,7 +547,6 @@ theorem leaf_lowerings_are_nonzero :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.leaf_lowerings_are_nonzero
 
-set_option maxHeartbeats 2000000 in
 /-- **The strong negative control: the `simp` rail itself discriminates — measured.**
 
 Every control above is derived (`rw [ccx_ppm_tally.1]; decide`), so each one tests the arithmetic
@@ -707,7 +707,6 @@ def leafBracket (g : Circ) : Prop :=
     Circ.cost? [] [] g = some c ∧ Circ.toQParamPPMAST g = some q
       ∧ ppmFloor6 c ≤ measOf q ∧ measOf q ≤ seamsTight.ops c
 
-set_option maxHeartbeats 2000000 in
 theorem leafBracket_CCX : leafBracket (.CCX wireA wireB wireT) := by
   refine ⟨{ t := 7, toff := 1 }, ccxToPPM wireA wireB wireT, rfl,
           ccx_is_the_emitters_output _ _ _, ?_, ?_⟩ <;>
@@ -715,14 +714,12 @@ theorem leafBracket_CCX : leafBracket (.CCX wireA wireB wireT) := by
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.leafBracket_CCX
 
-set_option maxHeartbeats 800000 in
 theorem leafBracket_T : leafBracket (.Rz wireA (.lit 2)) := by
   refine ⟨{ t := 1 }, tToPPM wireA, rfl, t_is_the_emitters_output _, ?_, ?_⟩ <;>
     rw [t_ppm_tally.1] <;> decide
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.leafBracket_T
 
-set_option maxHeartbeats 800000 in
 theorem leafBracket_crz1 : leafBracket (.ctrl wireA (.Rz wireB (.lit 1))) := by
   refine ⟨{ t := 2, cliff := 2 }, crz1ToPPM wireA wireB, rfl,
           crz1_is_the_emitters_output _ _, ?_, ?_⟩ <;>
@@ -730,7 +727,6 @@ theorem leafBracket_crz1 : leafBracket (.ctrl wireA (.Rz wireB (.lit 1))) := by
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.leafBracket_crz1
 
-set_option maxHeartbeats 4000000 in
 /-- The control-eliminated `ctrlH` leaf, bracketed against its own price `{ t := 2, cliff := 15 }`
 (`ppmFloor6 = 12 ≤ 36 ≤ 132`).  Not `Shor`'s leaf — the artifact has no `H` under `ctrl` —
 but the one design §A.3 lists, so it is stated on the same footing as the other three. -/
@@ -763,7 +759,6 @@ def cliffordLeafBrackets : Prop :=
     ∧ leafBracket (.Rz wireA (.lit 3))
     ∧ leafBracket (.ctrl wireA (.Rz wireB (.lit 2)))
 
-set_option maxHeartbeats 2000000 in
 theorem clifford_leaves_bracketed : cliffordLeafBrackets := by
   refine ⟨⟨{ cliff := 1 }, _, rfl, eq_some_getD_of_isSome (d := .nop) ?_, ?_, ?_⟩,
           ⟨{ cliff := 1 }, _, rfl, eq_some_getD_of_isSome (d := .nop) ?_, ?_, ?_⟩,
@@ -822,7 +817,8 @@ theorem seamsTight_sound_at_leaves :
 /-- Anti-vacuity: `leafBracket` is refutable — lowering `perT` from 6 to 5 breaks the Toffoli leaf.
 So the coefficient 6 is not slack that happens to hold; it is the smallest one that does. -/
 theorem perT_cannot_be_five :
-    ¬ (measOf (ccxToPPM wireA wireB wireT) ≤ (LeafSeamTable.mk 5 0 8 16 1).ops { t := 7, toff := 1 }) := by
+    ¬ (measOf (ccxToPPM wireA wireB wireT) ≤
+    (LeafSeamTable.mk 5 0 8 16 1).ops { t := 7, toff := 1 }) := by
   rw [ccx_ppm_tally.1]; decide
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.perT_cannot_be_five
@@ -843,13 +839,12 @@ raised floor one step above the leaf, over the emitter itself, and it is the rea
 may not be consumed by any composite statement.  The fourth (§5d) is the same failure re-measured
 at program scale on transcribed numbers, kept only as corroboration. -/
 
-set_option maxHeartbeats 2000000 in
 /-- **`seamsTight` is sound for the merged emitter, not for the leaf-local rule.**  `gateToPPM`
 — the rule that compiles a gate in isolation, without the straight-line run's Clifford merge —
 emits **46** PPMs for the same Toffoli, which exceeds `seamsTight.ops { t := 7, toff := 1 } = 42`.
 The artifact is written by the merged emitter (`Circ.toQParamPPMAST`, via
-`scripts/emitters/EmitQppmExamples.lean`), so §4 is the statement that matters; but any future consumer
-that prices `gateToPPM` output must use 7 per `t`, not 6. -/
+`scripts/emitters/EmitQppmExamples.lean`), so §4 is the statement that matters; but any future
+consumer that prices `gateToPPM` output must use 7 per `t`, not 6. -/
 theorem ccx_leaf_local_rule_is_looser :
     measOf (gateToPPM (.CCX wireA wireB wireT)) = 46
       ∧ ¬ (measOf (gateToPPM (.CCX wireA wireB wireT)) ≤ seamsTight.ops { t := 7, toff := 1 }) := by
@@ -894,7 +889,6 @@ def twoCCX : Circ := .seq (.CCX wireA wireB wireT) (.CCX wireA wireB wireT)
 /-- The emitter's lowering of that pair. -/
 def twoCCXppm : QParamPPMAST := (Circ.toQParamPPMAST twoCCX).getD .nop
 
-set_option maxHeartbeats 4000000 in
 /-- **`ppmFloor6` is not a floor above one leaf — proved on the emitter, nothing
 transcribed.**
 
@@ -1078,10 +1072,11 @@ floor6 demands {ppmFloor6 { t := 14, toff := 2 }}, ceiling allows \
 
 /-! ### The program-scale refutation, on the lane's own numbers
 
-`FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/Parse.lean` (`#guard shCEfree.eval (shorEnv 4 3 3 2 2 19) [] == { t := 23274, toff := 3324,
-cliff := 142, rot := 6, meas := 4 }`) and `Bridge.lean:250` (`#guard measC = 137920`).  Both are
-computed facts in their own modules; the arithmetic on them is the kernel theorem
-`ppmFloor6_is_not_a_program_floor_on_transcribed_literals`.  These guards are the numerical
+`FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/Parse.lean`
+(`#guard shCEfree.eval (shorEnv 4 3 3 2 2 19) [] == { t := 23274, toff := 3324, cliff := 142, rot :=
+6, meas := 4 }`) and `Bridge.lean:250` (`#guard measC =
+137920`).  Both are computed facts in their own modules; the arithmetic on them is the kernel
+theorem `ppmFloor6_is_not_a_program_floor_on_transcribed_literals`.  These guards are the numerical
 restatement. -/
 #guard ppmFloor6 { t := 23274, toff := 3324, cliff := 142, rot := 6, meas := 4 } == 139648
 #guard ¬ (ppmFloor6 { t := 23274, toff := 3324, cliff := 142, rot := 6, meas := 4 } ≤ 137920)

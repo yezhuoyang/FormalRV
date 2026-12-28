@@ -8,8 +8,6 @@ namespace FormalRV.CompilerExportTests.GuardComposition.Nested
 open FormalRV.Compile FormalRV.QParamPPM
 open FormalRV.CompilerArtifactTests
 open AddressedPauliMatrix
-set_option maxRecDepth 30000
-set_option maxHeartbeats 16000000
 
 def produced := DynamicFileQuantum.certify source target {} rfl 2 0 1
   DynamicGuardedArtifact.place DynamicGuardedArtifact.inventory 128 8 128
@@ -46,8 +44,6 @@ namespace FormalRV.CompilerExportTests.GuardComposition.Empty
 open FormalRV.Compile FormalRV.QParamPPM
 open FormalRV.CompilerArtifactTests
 open AddressedPauliMatrix
-set_option maxRecDepth 30000
-set_option maxHeartbeats 16000000
 
 def produced := DynamicFileQuantum.certify source target {} rfl 2 0 1
   DynamicGuardedArtifact.place DynamicGuardedArtifact.inventory 128 8 128

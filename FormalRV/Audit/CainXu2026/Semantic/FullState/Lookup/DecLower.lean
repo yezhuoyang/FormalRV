@@ -3,15 +3,14 @@ import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecUnlevel
 /-!
 # Decoded lookup: the lowered command `dqCom`
 
-This module lowers the parsed calls of Cain–Xu's decoded lookup. It gives the copy trees as ground circuits
-(`cpRoundC`, `cpFirstC`) and proves that the parsed `decQROMCopies` and `decQROMCopiesInv` calls lower to
-the copy tree and its inverse (`cp_lower`, `cpInv_lower`). It defines the whole lookup's lowered command
-`dqCom` and proves `dq_lower`: the parsed `decodedQROMSegCoh` call lowers to `dqCom` at fuel 17 or more.
-`DecodedQromRow` builds on it.
+This module lowers the parsed calls of Cain–Xu's decoded lookup. It gives the copy trees as ground
+circuits (`cpRoundC`, `cpFirstC`) and proves that the parsed `decQROMCopies` and `decQROMCopiesInv`
+calls lower to the copy tree and its inverse (`cp_lower`, `cpInv_lower`). It defines the whole
+lookup's lowered command `dqCom` and proves `dq_lower`: the parsed `decodedQROMSegCoh` call lowers
+to `dqCom` at fuel 17 or more. `DecodedQromRow` builds on it.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 
 /-! ## `decodedQROMSegCoh`: the lowered command
 
@@ -43,7 +42,7 @@ theorem cpRoundC_lower (dim d cB r : Nat) (aenv : ArrEnv) (venv : VarEnv) :
   toBaseCom_unrollAsc_gate aenv venv 0 _ (fun j ↦ cpDbl cB r (r + 1 + j)) (fun j ↦
     toBaseCom_unrollAsc_gate aenv venv 0 _
       (fun i ↦ Gate.CX (cB + 2 ^ (r + 1 + j) - 1 + i) (cB + 2 ^ (r + 1 + j) - 1 + 2 ^ r + i))
-      (fun i ↦ toBaseCom_CX aenv dim venv _ _) (2 ^ r)) (d - 1 - r)
+      (fun _i ↦ toBaseCom_CX aenv dim venv _ _) (2 ^ r)) (d - 1 - r)
 
 /-- the first copies, as a ground circuit -/
 def cpFirstC (d ab cB : Nat) : Circ :=
@@ -52,7 +51,7 @@ def cpFirstC (d ab cB : Nat) : Circ :=
 theorem cpFirstC_lower (dim d ab cB : Nat) (aenv : ArrEnv) (venv : VarEnv) :
     (cpFirstC d ab cB).toBaseCom aenv dim venv 0 = some (gateCom dim (cpFirst d ab cB)) :=
   toBaseCom_unrollAsc_gate aenv venv 0 _ (fun j ↦ Gate.CX (ab + j) (cB + 2 ^ j - 1))
-    (fun j ↦ toBaseCom_CX aenv dim venv _ _) d
+    (fun _j ↦ toBaseCom_CX aenv dim venv _ _) d
 
 /-- the parsed `decQROMCopies` call lowers to the copy tree -/
 theorem cp_lower (dim d ab cB F : Nat) (aenv : ArrEnv) (env venv : VarEnv) :
@@ -96,7 +95,6 @@ theorem cpInv_lower (dim d ab cB F : Nat) (aenv : ArrEnv) (env venv : VarEnv) :
   · exact toBaseCom_unrollAsc_gate aenv venv 0 _ (fun t ↦ cpRound d cB (d - 2 - t))
       (fun t ↦ cpRoundC_lower dim d cB (d - 2 - t) aenv venv) (d - 1)
   · intro t ht
-    beta_reduce
     unfold cpRoundC
     rw [show d - 1 - t = d - 2 - t + 1 by omega, show t + 1 = d - 1 - (d - 2 - t) by omega]
 

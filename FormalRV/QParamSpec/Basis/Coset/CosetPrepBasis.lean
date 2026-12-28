@@ -4,11 +4,11 @@ import FormalRV.QParamSpec.ExprLemmas
 /-!
 # Shared coset preparation
 
-This module proves `cosetPrepFromZero`, which `CainXu2026.prog` and `GE2021.prog` declare with the same
-body and spec, once for both papers: a Hadamard layer on the low `cm` wires, a multiplication by `N` and
-an addition of `kOff` prepare the uniform superposition over the coset `{kOff + j·N}`. It defines the
-circuit `cosetGate`, proves its action term by term (`cosetGate_applyNat`, `cosetGate_term`) and its
-lowering `cosetCom`, and states the row as `specTriple_of_cosetPrep`.
+This module proves `cosetPrepFromZero`, which `CainXu2026.prog` and `GE2021.prog` declare with the
+same body and spec, once for both papers: a Hadamard layer on the low `cm` wires, a multiplication
+by `N` and an addition of `kOff` prepare the uniform superposition over the coset `{kOff + j·N}`. It
+defines the circuit `cosetGate`, proves its action term by term (`cosetGate_applyNat`,
+`cosetGate_term`) and its lowering `cosetCom`, and states the row as `specTriple_of_cosetPrep`.
 -/
 
 set_option autoImplicit false
@@ -40,7 +40,8 @@ def cosetGate (bits cm N Ninv kOff regBase accBase addBase : Nat) : Gate :=
 theorem cosetGate_wellTyped (dim bits cm N Ninv kOff regBase accBase addBase : Nat)
     (h0 : 0 < dim) (hcmb : cm ≤ bits) (hsrc : regBase + bits ≤ accBase)
     (hv : accBase + bits ≤ addBase) (hdim : addBase + bits + 1 ≤ dim) :
-    FormalRV.Arithmetic.Gate.WellTyped dim (cosetGate bits cm N Ninv kOff regBase accBase addBase) :=
+    FormalRV.Arithmetic.Gate.WellTyped dim
+    (cosetGate bits cm N Ninv kOff regBase accBase addBase) :=
   ⟨mipGate_wellTyped dim bits N Ninv regBase accBase addBase cm h0 hcmb hsrc hv hdim,
    acGateAll_wellTyped dim bits kOff regBase addBase h0 (by omega) (by omega)⟩
 
@@ -50,7 +51,6 @@ theorem cosetGate_wellTyped (dim bits cm N Ninv kOff regBase accBase addBase : N
 multiply; `acGateAll_spec` does the add; `acGateAll_gap` is what keeps the accumulator band clean
 across the second stage. -/
 
-set_option maxHeartbeats 2000000 in
 theorem cosetGate_applyNat (bits cm N Ninv kOff regBase accBase addBase x : Nat)
     (hcmb : cm ≤ bits) (hkN : kOff < N) (hN : N < 2 ^ bits)
     (hinv : N * Ninv % 2 ^ bits = 1) (hNi : Ninv < 2 ^ bits)
@@ -149,7 +149,6 @@ theorem cosetGate_off (bits cm N Ninv kOff regBase accBase addBase : Nat)
 values and the frame, the two assignments agree at every wire — which is what a vector equality
 needs and what a basis row's `satisfiesKetStab` would have let us skip. -/
 
-set_option maxHeartbeats 2000000 in
 theorem cosetGate_term (bits cm N Ninv kOff regBase accBase addBase x : Nat)
     (hcmb : cm ≤ bits) (hkN : kOff < N) (hN : N < 2 ^ bits)
     (hinv : N * Ninv % 2 ^ bits = 1) (hNi : Ninv < 2 ^ bits)
@@ -170,7 +169,7 @@ theorem cosetGate_term (bits cm N Ninv kOff regBase accBase addBase x : Nat)
   by_cases h3 : ∃ j, j ≤ bits ∧ w = addBase + j
   · obtain ⟨j, hj, rfl⟩ := h3
     rw [hd j hj, mcEnc_add bits regBase accBase addBase _ j hj]
-  · push_neg at h1 h2 h3
+  · push Not at h1 h2 h3
     have hout : mcOutside regBase accBase addBase bits w := by
       rcases Nat.lt_or_ge w regBase with h | h
       · exact Or.inl h
@@ -204,7 +203,6 @@ noncomputable def cosetCom (dim bits cm N Ninv kOff regBase accBase addBase : Na
   Com.useq (FormalRV.QParam.Ex1.hBandCom dim regBase cm)
     (gateCom dim (cosetGate bits cm N Ninv kOff regBase accBase addBase))
 
-set_option maxHeartbeats 1000000 in
 /-- the `ensures`, as a scaled `Finset` sum of encodings — the Σ counterpart of `mcEnc`. -/
 theorem toVec_coset_post (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (jv : String)
     (valE : SExpr) (bits cm N kOff regBase accBase addBase : Nat)
@@ -258,7 +256,6 @@ theorem toVec_coset_post (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (jv : Str
     simp only [basisOf, hRw, hAw, hDw, hVal j, mcEnc]
   simp [hbr, List.smul_sum, finset_range_sum_eq_list, map_flatMap_singleton, Function.comp_def]
 
-set_option maxHeartbeats 4000000 in
 /-- **Coset preparation meets its spec.**  `|0…0⟩` ↦ the uniform superposition over
 `{ (kOff + j·N) mod 2^bits : j < 2^cm }`, accumulator and addend band clean.
 
@@ -320,8 +317,8 @@ theorem specTriple_of_cosetPrep
       rw [FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_eq _ _ (fun _ => rfl),
         FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_eq _ _ (fun _ => rfl)]
       exact FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_eq _ _ (fun _ => rfl)
-    show uc_eval (FormalRV.Arithmetic.Gate.toUCom dim G) * FormalRV.QParam.Ex1.bandMat dim regBase cm
-        * Ket.toVec de F c dim _ = Ket.toVec de F c dim _
+    show uc_eval (FormalRV.Arithmetic.Gate.toUCom dim G) * FormalRV.QParam.Ex1.bandMat dim
+      regBase cm * Ket.toVec de F c dim _ = Ket.toVec de F c dim _
     rw [hpre, Matrix.mul_assoc,
       FormalRV.QParam.Ex1.bandMat_on_zeros_norm dim regBase cm (by omega),
       toVec_coset_post de F c dim jv valE bits cm N kOff regBase accBase addBase hNv

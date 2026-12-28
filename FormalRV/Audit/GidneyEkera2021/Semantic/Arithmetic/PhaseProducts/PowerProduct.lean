@@ -5,9 +5,10 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PowerProdu
 # `powerProduct` in GE2021's parse: the `ppSpec` value chain and the lowering
 
 This module ties the shared model of `powerProduct`
-(`SharedGadgets/Semantic/Arithmetic/PhaseProducts/PowerProduct`) to `GE2021.prog`: the parsed `ppSpec` define
-is `ppSpecBody` (`ge_ppSpec_lookup`) and evaluates to the model (`ge_ppFactor_value`, `ge_ppSpec_value`), and the
-body lowers to the shared commands at GE2021's gadget table (`pp_inner_lower`, `pp_outer_lower`, `pp_lower`).
+(`SharedGadgets/Semantic/Arithmetic/PhaseProducts/PowerProduct`) to `GE2021.prog`: the parsed
+`ppSpec` define is `ppSpecBody` (`ge_ppSpec_lookup`) and evaluates to the model
+(`ge_ppFactor_value`, `ge_ppSpec_value`), and the body lowers to the shared commands at GE2021's
+gadget table (`pp_inner_lower`, `pp_outer_lower`, `pp_lower`).
 -/
 
 set_option autoImplicit false
@@ -26,9 +27,10 @@ open FormalRV.Framework.BaseCom
 
 /-! ### §6b The value chain — `ppSpec` evaluates to `ppProd`
 
-This ties the shared `ppSpec` model (§6, in `SharedGadgets/Semantic/Arithmetic/PhaseProducts/PowerProduct`)
-to `GE2021.prog`: the `rfl` pin below is the artifact's own `define`, and the theorem after it says the parser's
-`Π` arm computes the model.
+This ties the shared `ppSpec` model (§6, in
+`SharedGadgets/Semantic/Arithmetic/PhaseProducts/PowerProduct`) to `GE2021.prog`: the `rfl` pin
+below is the artifact's own `define`, and the theorem after it says the parser's `Π` arm computes
+the model.
 
 Fuel `F + 2`: the `Π` body contains `bit(…)` applications, and `.app` is the one fuel-consuming
 arm.  `valN_prod` reads the body at the same fuel it is handed, so the `bit`s must still have one
@@ -172,9 +174,9 @@ theorem pp_outer_lower {aenv : ArrEnv} (dim addrBase ppBase k gf : Nat) (env : V
         : Option (BaseCom dim)) = _
     rw [hab (1 + t), hpb (1 + t), hiv]
     simp only [Nat.zero_add]
-  · exact pp_inner_lower (aenv := aenv) dim addrBase ppBase (1 + t) gf (("i", 1 + t) :: env) venv hiv
-      (fun x => by simpa [nexpr_eval] using! hab (1 + t))
-      (fun x => by simpa [nexpr_eval] using! hpb (1 + t))
+  · exact pp_inner_lower (aenv := aenv) dim addrBase ppBase (1 + t) gf (("i", 1 + t) :: env)
+      venv hiv (fun x => by simpa [nexpr_eval] using hab (1 + t))
+      (fun x => by simpa [nexpr_eval] using hpb (1 + t))
       (fun x => by simp [nexpr_eval])
 
 /-- **The whole body lowers** — prefix, then the outer fold.

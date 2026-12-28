@@ -5,20 +5,19 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Qft.QftMeasure
 
 The cost model of `lookupPP`, measured and exact: `powerProduct(k)` costs `k + 1` Cliffords and
 `2^k − k − 1` Toffolis, `powerProductRelease(k)` `5·(2^k − k − 1) + k + 1` Cliffords and
-`2^k − k − 1` measurements, and the only table term is `cxTable` (`lookupPP_cliffPPTotal_at_four_widths`,
-`lookupPP_cxTable_is_the_only_table_term`); `ctxOf` has no array channel, which would make the
-column hollow. Then the column, the first with a real table on both channels: the geometric sums
-(`ppGeomFwd`, `ppGeomRev`, `lookupPPCost`), the rule for a `for` over a body
-(`cost_forRange_body_sum`), the AND-tree and its measurement-based uncompute at abstract width
-(`gPowerProduct_elab_cost`, `gPowerProductRelease_elab_cost`), the circuit half with the table on
-the `ArrEnv` channel (`gLookupPP_elab_cost`), the spec half in a context that carries the table
+`2^k − k − 1` measurements, and the only table term is `cxTable`
+(`lookupPP_cliffPPTotal_at_four_widths`, `lookupPP_cxTable_is_the_only_table_term`); `ctxOf` has no
+array channel, which would make the column hollow. Then the column, the first with a real table on
+both channels: the geometric sums (`ppGeomFwd`, `ppGeomRev`, `lookupPPCost`), the rule for a `for`
+over a body (`cost_forRange_body_sum`), the AND-tree and its measurement-based uncompute at abstract
+width (`gPowerProduct_elab_cost`, `gPowerProductRelease_elab_cost`), the circuit half with the table
+on the `ArrEnv` channel (`gLookupPP_elab_cost`), the spec half in a context that carries the table
 (`gCtxPP`, `toffLk_evalF`, `cliffLk_evalF`), the weld (`gLookupPP_R_count_parsed_holds`) and the
 controls.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -279,7 +278,6 @@ theorem gPowerProduct_defines :
 def ppTrip (u : Nat) : Cost :=
   { t := (2 ^ (u + 1) - 1) * 7, toff := 2 ^ (u + 1) - 1, cliff := 1 }
 
-set_option maxHeartbeats 1000000 in
 theorem gPowerProduct_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (kE abE pbE : GExpr) (m : MapExpr) (hm : m.isId = true) (kv : Nat)
     (hkE : kE.eval eenv aenv = kv) (hk : 1 ≤ kv) :
@@ -418,7 +416,6 @@ def ppRelTrip (k u : Nat) : Cost :=
 theorem ppRelSum (k : Nat) : ∑ u ∈ Finset.range k, (2 ^ (k - 1 - u) - 1) = 2 ^ k - 1 - k := by
   rw [Finset.sum_range_reflect (fun j => 2 ^ j - 1) k, ppGeomRev k]
 
-set_option maxHeartbeats 1000000 in
 theorem gPowerProductRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (kE abE pbE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (kv : Nat)
     (hkE : kE.eval eenv aenv = kv) :
@@ -567,8 +564,8 @@ theorem gLookupPP_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       by_cases hb : (tb (tv + s)).testBit j
       · have hq : (GPred.testBit (GExpr.idx "Tanf" (GExpr.add (.lit tv) (.var "S")))
             (GExpr.var "jOut")).eval
-              (("jOut", (GExpr.lit 0).eval (("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv + j)
-                :: ("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv = true := by
+              (("jOut", (GExpr.lit 0).eval (("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv +
+              j) :: ("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv = true := by
           simp [GPred.eval, nexpr_eval, haenv, hb]
         rw [show f + 1 = f + 1 from rfl, FormalRV.QParam.elab_ite_true gGadgets aenv f _ hq,
             gMaskCell, ite_eq_left hb]
@@ -577,8 +574,8 @@ theorem gLookupPP_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         | succ g => exact cost_elab_CX lenv _ g _ _
       · have hq : (GPred.testBit (GExpr.idx "Tanf" (GExpr.add (.lit tv) (.var "S")))
             (GExpr.var "jOut")).eval
-              (("jOut", (GExpr.lit 0).eval (("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv + j)
-                :: ("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv = false := by
+              (("jOut", (GExpr.lit 0).eval (("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv +
+              j) :: ("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv = false := by
           simp [GPred.eval, nexpr_eval, haenv, hb]
         rw [FormalRV.QParam.elab_ite_false gGadgets aenv f _ hq, gMaskCell, ite_eq_right hb]
         cases f with
@@ -588,11 +585,10 @@ theorem gLookupPP_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       simp only [gMaskCell, Cost.mk.injEq, apply_ite Cost.t, apply_ite Cost.toff,
         apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
       refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-      simpa using! FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount (tb (tv + s)) Wv
+      simpa using FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount (tb (tv + s)) Wv
   · congr 1
     simp [cxTableN]
 
-set_option maxHeartbeats 1000000 in
 theorem gLookupPP_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (aE WE abE pbE posbE possE tE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
     (av Wv tv : Nat) (tb : Nat → Nat)
@@ -718,8 +714,8 @@ theorem cxTable_app_value (F : Nat) (c : Ctx) (AE WE TE : SExpr) (av Wv tv : Nat
     rw [hc1]; exact harr
   refine Eq.trans (evalF_app_sum_nat gDefs (F + 2) c "cxTable" "cxTable" [AE, WE, TE] d "s"
     _ _ (2 ^ av) (fun s => popCount (tb (tv + s)) Wv) hfind hbody ?_ ?_) ?_
-  · rw [← hc1, FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 2) c1 _ _ 2 av (evalF_lit_any _ _ _ _)
-      (by rw [evalF_var_any, hva])]
+  · rw [← hc1, FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 2) c1 _ _ 2 av
+      (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hva])]
     exact toN_natCast _
   · intro i _
     have hsW : (c1.withVar "s" ((i : ℕ) : ℂ)).lookupVar "W" = ((Wv : ℕ) : ℂ) := by

@@ -5,10 +5,11 @@ import FormalRV.Compile.Target.TargetDerivationProducer
 /-!
 # Native contracts for the finite call-graph rule
 
-This module gives native contracts for the finite call-graph rule. Protocol resources and call frames come
-from native admission (`measurement`, `call`). A call refers to a body contract in the graph, a finite graph
-edge; it never receives an expanded child-body allocation certificate. The decoder producer supplies actual
-syntax derivations at the public instance boundary (`produced`, `file_checked`).
+This module gives native contracts for the finite call-graph rule. Protocol resources and call
+frames come from native admission (`measurement`, `call`). A call refers to a body contract in the
+graph, a finite graph edge; it never receives an expanded child-body allocation certificate. The
+decoder producer supplies actual syntax derivations at the public instance boundary (`produced`,
+`file_checked`).
 -/
 
 namespace FormalRV.Compile.NativeResourceContract

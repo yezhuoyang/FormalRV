@@ -20,7 +20,8 @@ open FormalRV.Framework.Gate
 open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
 
-/-! ## §1. Count (uncontrolled): `n` Toffoli — final-CX and the measured reverse are Toffoli-free. -/
+/-! ## §1. Count (uncontrolled): `n` Toffoli — final-CX and the measured reverse are
+Toffoli-free. -/
 
 /-- **Toffoli count of the measured adder is exactly the forward sweep's `n`** (here
 `n+2` at width `n+2`): the final-CX cascade and the measured reverse cascade

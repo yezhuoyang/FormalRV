@@ -8,8 +8,6 @@ open FormalRV.QParamQEC.Syntax
 open NativePlanPortBounds
 open NestedPortBoundsPlanFixture (source target plans)
 set_option Elab.async false
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def root : Plan := plans[0].2
 def code : CodeBlock := target.codes[0]

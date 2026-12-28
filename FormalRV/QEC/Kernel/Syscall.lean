@@ -201,7 +201,8 @@ theorem iterate_preserves_flags (M : Device) (env : String → Nat) (v : String)
     (hbody : ∀ (e : String → Nat) (s t : Kern),
       flagsOf s = σ → exec M e body s = some t → flagsOf t = σ) :
     ∀ (n start : Nat) (s t : Kern), flagsOf s = σ →
-      iterate (fun i x => exec M (Symbolic.Env.update env v i) body x) start n s = some t → flagsOf t = σ
+      iterate (fun i x => exec M (Symbolic.Env.update env v i) body x) start n s = some t →
+      flagsOf t = σ
   | 0, _, s, t, hs, h => by rw [iterate] at h; cases h; exact hs
   | n + 1, start, s, t, hs, h => by
       rw [iterate] at h
@@ -296,7 +297,8 @@ theorem leaky_loop_is_rejected : syscallOK leakyLoop = false := by decide
 single iteration would have passed this program. -/
 theorem leaky_loop_deadlocks_on_second_trip :
     (exec tinyBoard (fun t => if t = "k" then 1 else 0) leakyLoop emptyKern).isSome = true
-      ∧ (exec tinyBoard (fun t => if t = "k" then 2 else 0) leakyLoop emptyKern).isSome = false := by
+      ∧ (exec tinyBoard (fun t => if t = "k" then 2 else 0) leakyLoop emptyKern).isSome =
+      false := by
   refine ⟨by decide, by decide⟩
 
 /-- **The balanced version is accepted.**  Without this the check could be rejecting everything. -/

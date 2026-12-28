@@ -3,14 +3,15 @@ import FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.ForwardInvariant
 /-!
 # Final-CX layer of the Gidney adder and the first reverse-step lemmas
 
-This module proves the frame and action lemmas of the final-CX cascade (`target_j ⊕= read_j`), such as
-`gidney_final_cx_cascade_preserves_carry` and `gidney_final_cx_cascade_target_action`, and composes them
-into `Gidney.post_forward_final_cx_invariant_holds`, which leaves `a_j ⊕ b_j` in each target position. The
-negations `gidney_classical_action_without_reverse_is_false` and
-`gidney_classical_action_unprovable_at_1_plus_1` show that forward plus final-CX alone does not compute the
-sum. It then gives the reverse-step lemmas `gidney_interior_bit_reverse_post_state_in_bits`,
-`gidney_last_bit_reverse_post_state_in_bits` and `gidney_first_bit_reverse_preserves`, with `decide`
-witnesses that the reverse cascade restores the sum bits. It builds on `ForwardInvariant`.
+This module proves the frame and action lemmas of the final-CX cascade (`target_j ⊕= read_j`), such
+as `gidney_final_cx_cascade_preserves_carry` and `gidney_final_cx_cascade_target_action`, and
+composes them into `Gidney.post_forward_final_cx_invariant_holds`, which leaves `a_j ⊕ b_j` in each
+target position. The negations `gidney_classical_action_without_reverse_is_false` and
+`gidney_classical_action_unprovable_at_1_plus_1` show that forward plus final-CX alone does not
+compute the sum. It then gives the reverse-step lemmas
+`gidney_interior_bit_reverse_post_state_in_bits`, `gidney_last_bit_reverse_post_state_in_bits` and
+`gidney_first_bit_reverse_preserves`, with `decide` witnesses that the reverse cascade restores the
+sum bits. It builds on `ForwardInvariant`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -223,8 +224,8 @@ example :
     ∧ post (target_idx 2) = adder_sum_bit_classical 3 1 2 := by decide
 
 /-- **Interior-bit reverse in-bits structural lemma**. Analog of
-    `gidney_interior_bit_post_state_in_bits` for the reverse direction. Captures the pure structural action of
-    `gidney_interior_bit_reverse_post_state i` on an arbitrary input
+    `gidney_interior_bit_post_state_in_bits` for the reverse direction. Captures the pure structural
+    action of `gidney_interior_bit_reverse_post_state i` on an arbitrary input
     `f` (no input invariant assumed).
 
     Computed by walking the 4 chained updates of the def:

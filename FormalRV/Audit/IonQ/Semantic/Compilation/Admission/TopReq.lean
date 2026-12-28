@@ -16,8 +16,6 @@ square-subtract and of one point addition as the gadgets lay them out (`Contract
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Admission
 
@@ -122,14 +120,14 @@ theorem iq_adm_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
       mRho := le_of_holds _ _ _ _ _ _ _ (by iqval x) (by iqval x) h30
       mGw := le_of_holds _ _ _ _ _ _ _ (by iqval x) (by iqval x) h31
       mG := le_of_holds _ _ _ _ _ _ _ (by iqval x) (by iqval x) h32
-      shrink := le_of_holds _ _ _ _ _ _ _ (by iqval x <;> omega) (by iqval x) h34
+      shrink := le_of_holds _ _ _ _ _ _ _ (by iqval x; omega) (by iqval x) h34
       tape := le_of_holds _ _ _ _ _ _ _ (by iqval x) (by iqval x) h35
       w2 := w2
       ww := le_of_holds _ _ _ _ _ _ _ (by iqval x) (by iqval x) h37
       bRec := le_of_holds _ _ _ _ _ _ _ (by iqval x) (by iqval x) h38
-      bRpl := le_of_holds _ _ _ _ _ _ _ (by iqval x <;> omega) (by iqval x) h39
+      bRpl := le_of_holds _ _ _ _ _ _ _ (by iqval x; omega) (by iqval x) h39
       bSq := le_of_holds _ _ _ _ _ _ _ (by iqval x) (by iqval x) h40
-      bAff := le_of_holds _ _ _ _ _ _ _ (by iqval x <;> omega) (by iqval x) h41
+      bAff := le_of_holds _ _ _ _ _ _ _ (by iqval x; omega) (by iqval x) h41
       cc1 := cc1
       cck := cck }
 

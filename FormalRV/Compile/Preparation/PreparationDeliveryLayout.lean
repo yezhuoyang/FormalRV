@@ -3,12 +3,13 @@ import FormalRV.Compile.Preparation.CanonicalDelivery
 /-!
 # Address certificates for delivery at virtual placements
 
-This module gives finite address certificates for ideal delivery at arbitrary virtual placements. In a
-`Certificate`, checked by `check`, the carrier's `selected` bits are exactly the emitted band, its
-`spectators` are the remaining physical bits (gathered by `bits`, position zero least significant), and its
-encoder is the checked code's fixed one-port or three-block resource encoder (`Certificate.addresses`,
-`Certificate.declared_block`, `Certificate.isometry`, `Certificate.normalized`, `Certificate.trace`). These
-conditions prevent a service and an observation from silently agreeing on the wrong block.
+This module gives finite address certificates for ideal delivery at arbitrary virtual placements. In
+a `Certificate`, checked by `check`, the carrier's `selected` bits are exactly the emitted band, its
+`spectators` are the remaining physical bits (gathered by `bits`, position zero least significant),
+and its encoder is the checked code's fixed one-port or three-block resource encoder
+(`Certificate.addresses`, `Certificate.declared_block`, `Certificate.isometry`,
+`Certificate.normalized`, `Certificate.trace`). These conditions prevent a service and an
+observation from silently agreeing on the wrong block.
 -/
 
 namespace FormalRV.Compile.PreparationDeliveryLayout
@@ -80,7 +81,7 @@ theorem Certificate.isometry
     (c : Certificate code width place inventory species family band carrier encoder) :
     carrier.encoder.conjTranspose * carrier.encoder = 1 := by
   rw [c.encoder_eq, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
-  simpa using! CanonicalDelivery.encoder_isometry encoder c.logical species
+  simpa using CanonicalDelivery.encoder_isometry encoder c.logical species
 
 theorem Certificate.normalized
     (c : Certificate code width place inventory species family band carrier encoder) :

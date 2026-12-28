@@ -106,8 +106,8 @@ theorem branch_laws : ∀ (σs : List (Matrix d d ℂ)), Factors σs → ∀ (b 
           Pb = projHalf σ c * Pb' := by
         simp only [readoutBranches, List.mem_append, List.mem_map] at hPb
         rcases hPb with ⟨Pb', h', rfl⟩ | ⟨Pb', h', rfl⟩
-        · exact ⟨false, Pb', by simpa using! h', rfl⟩
-        · exact ⟨true, Pb', by simpa using! h', rfl⟩
+        · exact ⟨false, Pb', by simpa using h', rfl⟩
+        · exact ⟨true, Pb', by simpa using h', rfl⟩
       obtain ⟨hidem, hcomm⟩ := branch_laws rest h.tail _ Pb' hPb'
       -- the head's projector commutes with the rest's factors, hence with Pb'
       have hpc : projHalf σ c * Pb' = Pb' * projHalf σ c :=

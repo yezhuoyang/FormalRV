@@ -50,7 +50,8 @@ def pieces (genv : GadgetEnv) (aenv : ArrEnv) (opened : List String) :
       match opened.contains n && !isRev n && m.isId, genv.find n with
       | true, some gd =>
           pieces genv aenv opened d f env
-            (gd.body.substE (gd.params.zip (args.map (fun (e : GExpr) => GExpr.lit (e.eval env aenv)))))
+            (gd.body.substE (gd.params.zip
+            (args.map (fun (e : GExpr) => GExpr.lit (e.eval env aenv)))))
       | _, _ => [(f + 1, env, .call n args m)]
   | _, f, env, c => [(f, env, c)]
 
@@ -97,7 +98,7 @@ private theorem cost_of_unrolled {aenv : ArrEnv} {cenv : VarEnv} {n : Nat}
   induction N with
   | zero =>
     intro vs h
-    have hv : vs = [] := by simpa using! h.symm
+    have hv : vs = [] := by simpa using h.symm
     subst hv
     rfl
   | succ N ihN =>
@@ -106,7 +107,7 @@ private theorem cost_of_unrolled {aenv : ArrEnv} {cenv : VarEnv} {n : Nat}
     obtain ⟨v1, v2, rfl, h1, h2⟩ := List.map_eq_append_iff.mp h.symm
     rw [FormalRV.QParam.unrollAsc_succ, total_append]
     refine cost_seq (ihN v1 h1.symm) (hk N v2 ?_)
-    simpa using! h2.symm
+    simpa using h2.symm
 
 /-- **A program costs the sum of its parts.** If the parts of the elaboration of `c` cost `vs`, in
     order, the elaborated `c` costs their total. -/
@@ -177,7 +178,8 @@ theorem costN?_of_pieces (genv : GadgetEnv) (aenv : ArrEnv) (opened : List Strin
                 | true, some gd =>
                       pieces genv aenv opened d f env
                         (gd.body.substE
-                          (gd.params.zip (args.map (fun (e : GExpr) => GExpr.lit (e.eval env aenv)))))
+                          (gd.params.zip (args.map
+                          (fun (e : GExpr) => GExpr.lit (e.eval env aenv)))))
                 | _, _ => [(f + 1, env, .call nm args m)]) = _
               rw [hc, hfind]
             rw [hp] at h
@@ -186,12 +188,14 @@ theorem costN?_of_pieces (genv : GadgetEnv) (aenv : ArrEnv) (opened : List Strin
             have hp : pieces genv aenv opened (d + 1) (f + 1) env (.call nm args m)
                 = pieces genv aenv opened d f env
                     (gd.body.substE
-                      (gd.params.zip (args.map (fun (e : GExpr) => GExpr.lit (e.eval env aenv))))) := by
+                      (gd.params.zip (args.map
+                      (fun (e : GExpr) => GExpr.lit (e.eval env aenv))))) := by
               show (match opened.contains nm && !isRev nm && m.isId, genv.find nm with
                 | true, some gd =>
                       pieces genv aenv opened d f env
                         (gd.body.substE
-                          (gd.params.zip (args.map (fun (e : GExpr) => GExpr.lit (e.eval env aenv)))))
+                          (gd.params.zip (args.map
+                          (fun (e : GExpr) => GExpr.lit (e.eval env aenv)))))
                 | _, _ => [(f + 1, env, .call nm args m)]) = _
               rw [hc, hfind]
             rw [hp] at h
@@ -218,11 +222,11 @@ theorem cost?_of_pieces {genv : GadgetEnv} {aenv : ArrEnv} (opened : List String
   apply List.ext_getElem
   · simp [hlen]
   · intro i h1 h2
-    have hi : i < vs.length := by simpa using! h2
-    have hi' : i < (pieces genv aenv opened d f env c).length := by simpa using! h1
+    have hi : i < vs.length := by simpa using h2
+    have hi' : i < (pieces genv aenv opened d f env c).length := by simpa using h1
     have hpi := h i hi
     simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi',
       List.getElem?_eq_getElem hi, Option.getD_some] at hpi
-    simpa using! hpi
+    simpa using hpi
 
 end FormalRV.QParamSpec.BasisCostPieces

@@ -66,14 +66,14 @@ theorem view_comp (η : Wiring k m) (ω : Wiring m m2)
     intro x a ha
     constructor
     · refine fun h ↦ ⟨fun w u hw hl ↦ ?_, fun w hl ↦ ?_⟩
-      · have := h w hl; simpa [Wiring.lift, hw] using! this
+      · have := h w hl; simpa [Wiring.lift, hw] using this
       · cases hw : η.src w with
-        | none => have := h w hl; simpa [Wiring.lift, hw] using! this
+        | none => have := h w hl; simpa [Wiring.lift, hw] using this
         | some u => exact ha w (by simp [hw])
     · rintro ⟨h1, h2⟩ w hl
       cases hw : η.src w with
-      | none => simpa [Wiring.lift, hw] using! h2 w hl
-      | some u => simpa [Wiring.lift, hw] using! h1 w u hw hl
+      | none => simpa [Wiring.lift, hw] using h2 w hl
+      | some u => simpa [Wiring.lift, hw] using h1 w u hw hl
   ext i j
   simp only [Wiring.view, Equiv.apply_symm_apply]
   by_cases hx : (Wiring.comp η ω).ZeroOK (bits i) ∧ (Wiring.comp η ω).ZeroOK (bits j)
@@ -116,7 +116,7 @@ theorem view_comp (η : Wiring k m) (ω : Wiring m m2)
       intro e he
       obtain ⟨u, hu⟩ := Option.isSome_iff_exists.mp he
       obtain ⟨w, h1, h2⟩ := Option.bind_eq_some_iff.mp hu
-      simpa [Wiring.lift, h1] using! hp.1.1 w (by simp [h2])
+      simpa [Wiring.lift, h1] using hp.1.1 w (by simp [h2])
     · intro c hc
       simp only [Finset.mem_product, Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
       refine ⟨⟨fun w hw ↦ ?_, fun w hl ↦ dite_eq_right hl⟩, fun e he ↦ ?_⟩
@@ -133,7 +133,7 @@ theorem view_comp (η : Wiring k m) (ω : Wiring m m2)
         · simp only [dite_eq_right hl]; exact (hp.1.2 w hl).symm
       · cases he : ω.src e with
         | none => simp [Wiring.lift, he]
-        | some w => simpa [he] using! (hp.2 e (by simp [he])).symm
+        | some w => simpa [he] using (hp.2 e (by simp [he])).symm
     · intro c hc
       funext e
       cases he : ω.src e with
@@ -146,7 +146,8 @@ theorem view_comp (η : Wiring k m) (ω : Wiring m m2)
 
 /-! ## Resetting a wire that is not read -/
 
-theorem sum_ketBra_adj : ∑ c : Fin 2, (ketBra 0 c)ᴴ * ketBra 0 c = (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+theorem sum_ketBra_adj : ∑ c :
+    Fin 2, (ketBra 0 c)ᴴ * ketBra 0 c = (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [ketBra, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.sum_apply]
@@ -159,7 +160,8 @@ theorem view_reset_dead (ω : Wiring k m) {e : Fin m} (he : ω.src e = none)
     rw [Matrix.mul_assoc, view_wireOp_dead ω he, Matrix.mul_assoc, wireOp_conjTranspose,
       wireOp_mul_same]
   simp only [this]
-  rw [Fin.sum_univ_two, ← ω.view_add, ← Matrix.mul_add, ← wireOp_add, ← Fin.sum_univ_two (f := fun c ↦
+  rw [Fin.sum_univ_two, ← ω.view_add, ← Matrix.mul_add, ← wireOp_add,
+    ← Fin.sum_univ_two (f := fun c ↦
     (ketBra 0 c)ᴴ * ketBra 0 c), sum_ketBra_adj, wireOp_one, Matrix.mul_one]
 
 theorem view_resets_dead (ω : Wiring k m) (R : Matrix (Fin (2 ^ m)) (Fin (2 ^ m)) ℂ) :

@@ -4,15 +4,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Core.BasisRow
 /-!
 # Full-state basis row of `gExpAllMeasure`: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ExpMeasureRow` that read no
-program: `emBinds`, `EMGeom`, `emPN`, `emQN`, `emCom`, `em_comOK`, `emQN_bit`, `emPN_lt` and 4 more.
-CainXu2026 and GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ExpMeasureRow` that
+read no program: `emBinds`, `EMGeom`, `emPN`, `emQN`, `emCom`, `em_comOK`, `emQN_bit`, `emPN_lt` and
+4 more. CainXu2026 and GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ExpMeasureRow` keeps the rows that read
 `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gExpAllMeasure` under its full-state basis row
 
@@ -113,7 +112,8 @@ theorem em_action {dim wE xw rb nM cb : Nat} (G : EMGeom dim wE xw rb nM cb) (z 
   have hbands := FormalRV.QParamSpec.BasisMeasBasis.emFold_bands xw cb rb n (getRegN z xw n)
     (Nat.testBit p) (fun a b ha hb ↦ by omega) (fun a b ha hb ↦ by omega)
     (fun a b ha hb ↦ by omega)
-    (fun i hi ↦ by rw [hpb, ite_eq_right (by omega), ite_eq_right (by omega), testBit_getRegN]; simp [hi])
+    (fun i hi ↦ by rw [hpb, ite_eq_right (by omega), ite_eq_right (by omega),
+      testBit_getRegN]; simp [hi])
     (fun i hi ↦ by rw [hpb, ite_eq_right (by omega), ite_eq_left (by omega)])
     (fun i hi ↦ by rw [hpb, ite_eq_left (by omega)]) n le_rfl
   have h := FormalRV.QParamSpec.BasisMeasBasis.emLoop_basis dim xw cb rb n (fun k hk ↦ by omega)
@@ -142,7 +142,8 @@ theorem em_action {dim wE xw rb nM cb : Nat} (G : EMGeom dim wE xw rb nM cb) (z 
       · obtain ⟨i, rfl⟩ : ∃ i, q = xw + i := ⟨q - xw, by omega⟩
         rw [(hbands i (by omega)).1, ite_eq_left (by omega), ite_eq_left h3]
       · rw [ite_eq_right h3, FormalRV.QParamSpec.BasisMeasBasis.emFold_off xw cb rb n _ q
-          (fun k hk ↦ ⟨by omega, by omega, by omega⟩) n le_rfl, hpb, ite_eq_right h1, ite_eq_right h2]
+          (fun k hk ↦ ⟨by omega, by omega, by omega⟩) n le_rfl, hpb, ite_eq_right h1,
+          ite_eq_right h2]
 
 /-! ### GE2021's `gExpAllMeasure` row -/
 

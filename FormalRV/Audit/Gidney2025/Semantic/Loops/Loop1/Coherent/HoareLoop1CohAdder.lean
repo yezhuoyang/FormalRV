@@ -6,18 +6,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Cohe
 /-!
 # Measured adder of a `gLoop1` window, from its placed row
 
-This module reads the measured adder of a `gLoop1` window from the adder's placed row alone. The row at
-one placement, polarized over its amplitude table (`BlockAt.pair_of_linear_kets`), moves every pair of
-members to the pair of added members once the record band is forgotten (`word_pair`). A clean machine
-word is the member at its own spectator and lane words (`member_self`), so on labels whose carry rail and
-record band are clean (`AdderAdm`) the row moves the pair to the pair of `addAct` labels
-(`adder_label_pair`).
+This module reads the measured adder of a `gLoop1` window from the adder's placed row alone. The row
+at one placement, polarized over its amplitude table (`BlockAt.pair_of_linear_kets`), moves every
+pair of members to the pair of added members once the record band is forgotten (`word_pair`). A
+clean machine word is the member at its own spectator and lane words (`member_self`), so on labels
+whose carry rail and record band are clean (`AdderAdm`) the row moves the pair to the pair of
+`addAct` labels (`adder_label_pair`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 

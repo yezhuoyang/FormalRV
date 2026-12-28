@@ -40,7 +40,6 @@ and counts: the readout's requests sit in the driver's full-window loop and its 
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Jacinto2026.Compilation
 
@@ -117,15 +116,15 @@ theorem program_budgetR :
 which it instantiates. -/
 theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → Nat)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
-    {Gp : List QParamPPMAST} (hinst : inst jcArtifact.gadgets aenv f env jcArtifact.prog = some Gp) :
-    budget (ctEps aenv) Gp ≤
+    {Gp : List QParamPPMAST} (hinst : inst jcArtifact.gadgets aenv f env jcArtifact.prog =
+    some Gp) : budget (ctEps aenv) Gp ≤
       splitWeight ctDepthEps (v "numFullExp") (v "wExp") (v "ehL" + v "nA") (v "nA") := by
   refine (budget_of_reqOf (ctEps aenv) quiet_lib ctDepthEps
     (fun q e he ↦ ctEps_le_depth aenv q e he) hinst program_budgetR).trans (le_of_eq ?_)
   rw [ReqE.eval]
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x ↦ x.2) (List.find? (fun p ↦ p.1 == s) env)).getD 0 = v s :=
-    fun s hs ↦ by simpa [nexpr_eval] using! hargs s hs
+    fun s hs ↦ by simpa [nexpr_eval] using hargs s hs
   apply splitLoopR_eval
   all_goals simp [nexpr_eval, e "numFullExp" (by decide), e "wExp" (by decide),
     e "ehL" (by decide), e "nA" (by decide)]
@@ -196,7 +195,7 @@ theorem count_agree (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat
     (hKCbT : ∀ r, FormalRV.Symbolic.tableOf aenv "KCbar" r = KCbar r) :
     AgreeOff countS countA env aenv c := by
   refine ⟨fun s hs ↦ ?_, fun nm hn j ↦ ?_⟩
-  · have : s ≠ "dim" := by simpa [countS] using! hs
+  · have : s ≠ "dim" := by simpa [countS] using hs
     rw [hv s, hargs s this]
   · simp only [countA, List.contains_cons, List.contains_nil, Bool.or_false, Bool.or_eq_true,
       beq_iff_eq] at hn
@@ -349,7 +348,7 @@ theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
       (eventProb jcRow_defs (F + 6) c dim (N ρ) eventRec).re := by
   have h2 := (h.2.2 ρ hv ha hcl).2
   rw [row_clauses.2.2.2.2, source_outcomes] at h2
-  simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using! h2
+  simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using h2
 
 /-- **The printed success bound, evaluated**: the outcome is recoverable by Ekerå's lattice step
 with probability at least `1 − ehTail(ℓ, m, A, r₀) − 2^{−B} − E − L`, the names `ehM, ehL, ehA,

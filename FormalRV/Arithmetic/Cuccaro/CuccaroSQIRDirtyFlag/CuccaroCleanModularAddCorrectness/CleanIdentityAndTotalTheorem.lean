@@ -145,7 +145,8 @@ theorem sqir_style_modAddConst_clean_candidate_target_decode
   have h_flag_distinct : ∀ j, j < bits → (1 : Nat) ≠ 2 + 2 * j + 2 := fun j _ => by omega
   rw [sqir_style_modAddConst_dirtyFlag_state_eq bits 2 N c x 1
         hbits hN_pos hN hN2 hx hc h_flag_distinct hflag_out]
-  -- Goal: target_val of (applyNat (X 1) (applyNat compareConst(c) (update (cuccaro_input_F ((x+c)%N)) 1 (decide)))) = (x+c) % N.
+  -- Goal: target_val of (applyNat (X 1) (applyNat compareConst(c) (update (cuccaro_input_F
+  -- ((x+c)%N)) 1 (decide)))) = (x+c) % N.
   have h_xc_mod_N_lt : (x + c) % N < 2 ^ bits :=
     Nat.lt_of_lt_of_le (Nat.mod_lt _ hN_pos) hN
   have h_eq : cuccaro_target_val bits 2

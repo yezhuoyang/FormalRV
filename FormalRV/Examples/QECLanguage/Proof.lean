@@ -7,20 +7,23 @@ import FormalRV.QEC.Semantics.BatchRank
 /-!
 # The `.qec` language examples bound to Lean
 
-This module reads each `.qec` file of `FormalRV/Examples/QECLanguage/` with `qec_def`: four memory programs
-(surface code at `d = 3` and `d = 5`, Steane, and the `k = 7` LP39 block) and five merge programs. It proves that
-each memory is an extraction followed by a decode with no merge (`mem_d3_is_two_statements`, `d3_extracts_3_rounds`),
-that the costly and cheap one-block merges differ only in the logical indices they name
-(`costly_merge_names_logicals_1_and_6`, `costly_and_cheap_differ`), the shapes of the cross-code and two-block
-merges, and that `merge_batch` is one seam measuring two independent logical products (`batch2_is_one_seam`,
-`batch2_products_are_independent`). Binding a file shows only what it parses to; no declared cost is checked here.
+This module reads each `.qec` file of `FormalRV/Examples/QECLanguage/` with `qec_def`: four memory
+programs (surface code at `d = 3` and `d = 5`, Steane, and the `k = 7` LP39 block) and five merge
+programs. It proves that each memory is an extraction followed by a decode with no merge
+(`mem_d3_is_two_statements`, `d3_extracts_3_rounds`), that the costly and cheap one-block merges
+differ only in the logical indices they name (`costly_merge_names_logicals_1_and_6`,
+`costly_and_cheap_differ`), the shapes of the cross-code and two-block merges, and that
+`merge_batch` is one seam measuring two independent logical products (`batch2_is_one_seam`,
+`batch2_products_are_independent`). Binding a file shows only what it parses to; no declared cost is
+checked here.
 
 ## The pair to read
 
-`merge_two_logicals_one_block` and `merge_cheap_logicals_one_block` share structure, code, distance and
-block; only the two logical indices differ (1 and 6 against 1 and 2), and the ancilla demand drops from
-13 (weights 4 + 10) to 7 (weights 4 + 4). A resource model parameterised by `(code, distance)` cannot
-tell them apart: `T5e_lp39_identical_footprints` shows `surgeryPhysQubits` reports 78 for both.
+`merge_two_logicals_one_block` and `merge_cheap_logicals_one_block` share structure, code, distance
+and block; only the two logical indices differ (1 and 6 against 1 and 2), and the ancilla demand
+drops from 13 (weights 4 + 10) to 7 (weights 4 + 4). A resource model parameterised by
+`(code, distance)` cannot tell them apart: `T5e_lp39_identical_footprints` shows `surgeryPhysQubits`
+reports 78 for both.
 -/
 
 namespace FormalRV.QParamQEC

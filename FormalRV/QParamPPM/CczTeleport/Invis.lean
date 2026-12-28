@@ -41,17 +41,22 @@ theorem trace_recs {O : Square dim} {m₁ m₂ m₃ s₁ s₂ s₃ : Nat}
     (hO : ∀ r ∈ [m₁, m₂, m₃, s₁, s₂, s₃], CommutesAt O r) (p : Idx) (Z : DensityMat dim) :
     (O * recs m₁ m₂ m₃ s₁ s₂ s₃ p Z).trace = (O * Z).trace := by
   unfold recs
-  rw [trace_flip (hlt s₃ (by simp)) (hO s₃ (by simp)), trace_flip (hlt s₂ (by simp)) (hO s₂ (by simp)),
-    trace_flip (hlt s₁ (by simp)) (hO s₁ (by simp)), trace_flip (hlt m₃ (by simp)) (hO m₃ (by simp)),
-    trace_flip (hlt m₂ (by simp)) (hO m₂ (by simp)), trace_flip (hlt m₁ (by simp)) (hO m₁ (by simp))]
+  rw [trace_flip (hlt s₃ (by simp)) (hO s₃ (by simp)),
+    trace_flip (hlt s₂ (by simp)) (hO s₂ (by simp)),
+    trace_flip (hlt s₁ (by simp)) (hO s₁ (by simp)), trace_flip (hlt m₃ (by simp))
+    (hO m₃ (by simp)),
+    trace_flip (hlt m₂ (by simp)) (hO m₂ (by simp)), trace_flip (hlt m₁ (by simp))
+      (hO m₁ (by simp))]
 
 private theorem col_sq (s : ℂ) (hs : s * star s = 1) :
-    (FormalRV.Compile.Passes.Fusion.col 1 s)ᴴ * FormalRV.Compile.Passes.Fusion.col 1 s = (2 : ℂ) • proj0 := by
-  have hs' : (starRingEnd ℂ) s * s = 1 := by rw [mul_comm]; simpa [Complex.star_def] using! hs
+    (FormalRV.Compile.Passes.Fusion.col 1 s)ᴴ * FormalRV.Compile.Passes.Fusion.col 1 s =
+    (2 : ℂ) • proj0 := by
+  have hs' : (starRingEnd ℂ) s * s = 1 := by rw [mul_comm]; simpa [Complex.star_def] using hs
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [FormalRV.Compile.Passes.Fusion.col, proj0, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply] <;>
-    (try rw [hs']); norm_num
+    simp [FormalRV.Compile.Passes.Fusion.col, proj0, Matrix.mul_apply, Fin.sum_univ_two,
+    Matrix.conjTranspose_apply] <;>
+    (rw [hs']); norm_num
 
 /-- One ancilla's readout state, against an observable that commutes on its wire. -/
 theorem trace_conj_col {O : Square dim} {w : Nat} (hO : CommutesAt O w) (s : ℂ)
@@ -229,10 +234,13 @@ theorem invis_cczJunk {D : Nat} (x y z : Fin dim) (rx ry rz m₁ m₂ m₃ s₁ 
         8 * (O * pad_u dim x proj0 * pad_u dim y proj0 * pad_u dim z proj0 * W).trace := by
       unfold ancP
       rw [conjBy_mul, conjBy_mul, trace_conj_col (hO x (hxyz x (by simp))) _ (hs p.sx),
-        show O * pad_u dim x proj0 * conjBy (pad_u dim y (FormalRV.Compile.Passes.Fusion.col 1 (if p.sy then -1 else 1)))
+        show O * pad_u dim x proj0 *
+        conjBy (pad_u dim y (FormalRV.Compile.Passes.Fusion.col 1 (if p.sy then -1 else 1)))
           (conjBy (pad_u dim z (FormalRV.Compile.Passes.Fusion.col 1 (if p.sz then -1 else 1))) W) =
-          (O * pad_u dim x proj0) * conjBy (pad_u dim y (FormalRV.Compile.Passes.Fusion.col 1 (if p.sy then -1 else 1)))
-          (conjBy (pad_u dim z (FormalRV.Compile.Passes.Fusion.col 1 (if p.sz then -1 else 1))) W) from rfl,
+          (O * pad_u dim x proj0) *
+            conjBy (pad_u dim y (FormalRV.Compile.Passes.Fusion.col 1 (if p.sy then -1 else 1)))
+          (conjBy (pad_u dim z (FormalRV.Compile.Passes.Fusion.col 1 (if p.sz then -1 else 1))) W)
+            from rfl,
         trace_conj_col cxy _ (hs p.sy), trace_conj_col cxz _ (hs p.sz)]
       ring
     have hkill : O * pad_u dim x proj0 * pad_u dim y proj0 * pad_u dim z proj0 * W = O * W := by

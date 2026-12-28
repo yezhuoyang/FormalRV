@@ -19,10 +19,10 @@ unselected ones (`decode_flips_with_a_selected_check`, `decode_ignores_unselecte
 `SympGadget.verify` establishes, through `measuresOK`, that each target lies in the row span of the
 merged checks `mergedS`; it says nothing about how to read the outcome. A recipe is the witness of
 that membership. It is supplied rather than computed because `inRowspace` decides membership
-without producing a witness, and a wrong recipe is rejected however it is annotated. The surface-code
-case of the rule is Gidney, arXiv:2505.15917 (`main.tex` line 1315): qubits are Z-merged by
-measuring all but one of them in the X basis and correcting the remaining one by the parity of
-those outcomes.
+without producing a witness, and a wrong recipe is rejected however it is annotated. The
+surface-code case of the rule is Gidney, arXiv:2505.15917 (`main.tex` line 1315): qubits are
+Z-merged by measuring all but one of them in the X basis and correcting the remaining one by the
+parity of those outcomes.
 -/
 
 namespace FormalRV.QEC.Semantics.BD

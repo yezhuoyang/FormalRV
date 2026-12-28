@@ -49,6 +49,6 @@ theorem obs_trace_le {O σ : Square dim} (hO : Obs O) (hσ : σ.PosSemidef) :
   have him : (O * σ).trace.im = 0 := by linarith [h1.2, h0.2]
   have hre : |(O * σ).trace.re| ≤ σ.trace.re := abs_le.mpr ⟨by linarith, by linarith⟩
   rw [← Complex.re_add_im ((O * σ).trace), him]
-  simpa using! hre
+  simpa using hre
 
 end FormalRV.Descent.Passes

@@ -9,15 +9,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3CallerL
 /-!
 # Lowering the second and third loop calls of `gOnePrime`
 
-This module shows that the second loop's and its reversal's calls lower at the program's array environment
-(`loop2_lower`, `unloop2_lower`), since their closure `R2` reads no table, and that the third loop's call
-lowers to its parent command (`loop3_lower`), since its closure `R3` reads only parameters and binders and
-elaborates completely at fuel 52.
+This module shows that the second loop's and its reversal's calls lower at the program's array
+environment (`loop2_lower`, `unloop2_lower`), since their closure `R2` reads no table, and that the
+third loop's call lowers to its parent command (`loop3_lower`), since its closure `R3` reads only
+parameters and binders and elaborates completely at fuel 52.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -130,7 +128,7 @@ theorem loop3_lower (G : Nat) (w : String → Nat) (aenv : ArrEnv) (env : VarEnv
     EnvLower.inst_env_congr gGadgets R3 R3_closed aenv 52 _ (HoareLoop3StepUse.parentEnv w ++ [])
       d.body parameters hc hcalls (fun s hs ↦ get_append_mem _ _ _ s (by
         simp only [HoareLoop3StepUse.parentEnv, List.map_map]
-        simpa [parameters] using! hs)),
+        simpa [parameters] using hs)),
     List.append_nil,
     FormalRV.QParamSpec.Hoare.toBaseCom_env_congr
       (Circ.instantiate gGadgets aenv 52 (HoareLoop3StepUse.parentEnv w) d.body)

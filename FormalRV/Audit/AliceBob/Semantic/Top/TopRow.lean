@@ -17,8 +17,6 @@ clause of Gidney2025's row off this row's `requires`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Top
 

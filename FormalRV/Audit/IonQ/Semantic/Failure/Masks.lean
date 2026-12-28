@@ -53,7 +53,7 @@ theorem winInt_of (hM : MaskedArrays aenv v W Gpt off R) {m a x y : Nat} (hm : m
     (hw : WinOk (winPar v) x y (iqTx aenv v m a) (iqTy aenv v m a) (R m)) :
     IqWinInt aenv v m a (x, y) := by
   obtain ⟨hne, hint, hsg⟩ := hw
-  obtain ⟨htx, hty, -⟩ := hM.tab (m + 1) (by omega) a (by simpa [iqWid] using! ha)
+  obtain ⟨htx, hty, -⟩ := hM.tab (m + 1) (by omega) a (by simpa [iqWid] using ha)
   have hp0 : 0 < iqP v := (Fact.out : (iqP v).Prime).pos
   refine ⟨hx, hy, hne, ⟨htx, hty, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
   · rw [hM.t3]; exact Nat.mod_lt _ hp0
@@ -70,7 +70,6 @@ theorem winInt_of (hM : MaskedArrays aenv v W Gpt off R) {m a x y : Nat} (hm : m
 
 /-! ## The integer trajectory on the curve -/
 
-set_option maxHeartbeats 1000000 in
 /-- **On the integer event the trajectory is the masked point**: after the first `k ≥ 1` windows
 on a word `E`, the integer trajectory is the reduced coordinates of `(c + o)·G`, `c` the scalar of
 the read bits and `o` the masks of those windows, an affine point. -/

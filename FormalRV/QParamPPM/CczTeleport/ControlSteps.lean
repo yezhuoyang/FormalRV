@@ -52,7 +52,8 @@ theorem add {A B : Square dim} (hA : Within S A) (hB : Within S B) : Within S (A
 theorem smul {A : Square dim} (c : ℂ) (hA : Within S A) : Within S (c • A) :=
   fun w hw ↦ CommutesAt.smul' c (hA w hw)
 
-theorem pad {q : Nat} (hq : q ∈ S) (V : Matrix (Fin 2) (Fin 2) ℂ) : Within (dim := dim) S (pad_u dim q V) :=
+theorem pad {q : Nat} (hq : q ∈ S) (V : Matrix (Fin 2) (Fin 2) ℂ) :
+    Within (dim := dim) S (pad_u dim q V) :=
   fun w hw ↦ pad_commutesAt (fun h ↦ hw (by subst h; exact hq)) V
 
 theorem projHalf' {A : Square dim} (hA : Within S A) (b : Bool) : Within S (projHalf A b) := by
@@ -106,14 +107,14 @@ theorem flip_supp_self {r : Nat} (hr : r < dim) (b : Bool) {σ : DensityMat dim}
     (h : SuppAt dim r false σ) : SuppAt dim r b (flip r b σ) := by
   cases b
   · exact h
-  · simpa only [flip, ite_true, conjBy, pad_u_conjTranspose, σx_conjTranspose] using!
+  · simpa only [flip, ite_true, conjBy, pad_u_conjTranspose, σx_conjTranspose] using
       suppAt_flip_ft hr h
 
 theorem flip_supp_other {r w : Nat} (hrw : r ≠ w) (b b' : Bool) {σ : DensityMat dim}
     (h : SuppAt dim w b' σ) : SuppAt dim w b' (flip r b σ) := by
   cases b
   · exact h
-  · simpa only [flip, ite_true, conjBy, pad_u_conjTranspose, σx_conjTranspose] using!
+  · simpa only [flip, ite_true, conjBy, pad_u_conjTranspose, σx_conjTranspose] using
       suppAt_X_other hrw h
 
 /-! ## One branch -/
@@ -152,7 +153,8 @@ theorem frame_step (r : Nat) (F : BaseCom dim) (D : Square dim)
   · simp only [hi, Bool.false_eq_true, ite_false, Matrix.one_mul]
 
 /-- A gadget block, `C` and then its junk `J`, when the record `r` is set. -/
-theorem block_step (r : Nat) (B : BaseCom dim) (C : Square dim) (J : DensityMat dim → DensityMat dim)
+theorem block_step (r : Nat) (B : BaseCom dim) (C : Square dim)
+    (J : DensityMat dim → DensityMat dim)
     (WB : List Nat) (hB : ∀ σ, CleanOn dim WB σ → c_eval B σ = J (conjBy C σ))
     (WJ : List Nat) (hCJ : ∀ w ∈ WJ, CommutesAt C w)
     (G : ι → DensityMat dim → DensityMat dim) (hG : ∀ i, LocalJ WJ (G i)) (hrJ : r ∉ WJ)

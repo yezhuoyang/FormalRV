@@ -39,9 +39,9 @@ theorem five_qubit_layout : VirtualLayout.Valid 5 GeneralCodeEncoding.code.n
     exact hi
   · intro a ha b hb i hi j hj equal
     have aa : a = ("LogicData", 0) := by
-      simpa [GeneralCodeEncoding.inventory, addresses, address] using! ha
+      simpa [GeneralCodeEncoding.inventory, addresses, address] using ha
     have bb : b = ("LogicData", 0) := by
-      simpa [GeneralCodeEncoding.inventory, addresses, address] using! hb
+      simpa [GeneralCodeEncoding.inventory, addresses, address] using hb
     exact ⟨aa.trans bb.symm, equal⟩
 
 theorem mixed_code_every_axis (kind : FormalRV.PPM.Prog.PKind) :

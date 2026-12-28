@@ -4,14 +4,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTelescoping
 # Source evaluation of `dlogAfter`
 
 This module evaluates the source's `dlogAfter` recurrence. The accumulator invariant is the selected
-previous-prime table sum modulo `2^D`, including the final clearing iteration: `dlogAfter_app_value` shows
-that the recurrence telescopes across all processed primes, and `dlogAfter_tail_zero` that the final source
-iteration clears the accumulator for every exponent word.
+previous-prime table sum modulo `2^D`, including the final clearing iteration: `dlogAfter_app_value`
+shows that the recurrence telescopes across all processed primes, and `dlogAfter_tail_zero` that the
+final source iteration clears the accumulator for every exponent word.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.Gidney2025.HoareDlogAfter
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -51,15 +49,15 @@ theorem dlogAfter_app_value (i F : Nat) (c : Ctx) (I Y : SExpr)
     rw [show F + 2 * (i + 1) + j + w + 9 = F + 2 * i + j + w + 11 by omega]
     change SExpr.evalF gDefs (F + 2 * i + j + w + 11) cc _ = _
     have chp : cc.lookupVar "P" = (p : ℂ) := by
-      simpa [cc, Ctx.lookupVar] using! hp
+      simpa [cc, Ctx.lookupVar] using hp
     have chm : cc.lookupVar "mx" = (mx : ℂ) := by
-      simpa [cc, Ctx.lookupVar] using! hm
+      simpa [cc, Ctx.lookupVar] using hm
     have chd : cc.lookupVar "D" = (d : ℂ) := by
-      simpa [cc, Ctx.lookupVar] using! hd
+      simpa [cc, Ctx.lookupVar] using hd
     have chw : cc.lookupVar "w1" = (w : ℂ) := by
-      simpa [cc, Ctx.lookupVar] using! hw
+      simpa [cc, Ctx.lookupVar] using hw
     have chj : cc.lookupVar "W1" = (j : ℂ) := by
-      simpa [cc, Ctx.lookupVar] using! hj
+      simpa [cc, Ctx.lookupVar] using hj
     have vi (f : Nat) : SExpr.evalF gDefs f cc (.var "i") = ((i + 1 : Nat) : ℂ) := by
       simp [cc, evalF_var_any, Ctx.lookupVar]
     have vy (f : Nat) : SExpr.evalF gDefs f cc (.var "y") = (y : ℂ) := by
@@ -83,7 +81,7 @@ theorem dlogAfter_app_value (i F : Nat) (c : Ctx) (I Y : SExpr)
         rw [show F + 2 * i + 2 + j + w + 8 = F + 2 * i + j + w + 10 by omega]
         exact hrec) (vy _) (Nat.mod_lt _ (Nat.two_pow_pos _))
     rw [show F + 2 * i + 2 + j + w + 9 = F + 2 * i + j + w + 11 by omega] at hloop
-    simpa only [iteration_telescopes, previous_succ] using! hloop
+    simpa only [iteration_telescopes, previous_succ] using hloop
 
 /-- The final source iteration clears the accumulator for every exponent word. -/
 theorem dlogAfter_tail_zero (F : Nat) (c : Ctx) (P Y : SExpr) (p mx d w j y : Nat)

@@ -4,11 +4,11 @@ import FormalRV.Compile.Lowering.Scoped.ScopedDescendingBudget
 /-!
 # Descending-binder loop bodies at ascending resource positions
 
-This module constructs a decreasing-binder body at increasing resource positions: `lower` produces a `Result`
-placed by `place`, and the second pass is checked against its own emitted cursor increments (`Result.entry`,
-`Result.initial_context`, `Result.initial_ready`, `Result.iteration_ready`, `Result.lexical`). It constructs
-source execution histories; target counter lowering and caller record-summary packaging are separate
-interfaces.
+This module constructs a decreasing-binder body at increasing resource positions: `lower` produces a
+`Result` placed by `place`, and the second pass is checked against its own emitted cursor increments
+(`Result.entry`, `Result.initial_context`, `Result.initial_ready`, `Result.iteration_ready`,
+`Result.lexical`). It constructs source execution histories; target counter lowering and caller
+record-summary packaging are separate interfaces.
 -/
 
 namespace FormalRV.Compile.RecordCompilerDescending
@@ -142,16 +142,16 @@ theorem Result.initial_ready
     result.ledger
   refine ⟨?_, ?_, ?_⟩
   · simpa only [OriginAllocationLedger.Covers, ledger] using! entered.covered
-  · simpa only [ledger] using! entered.separated
+  · simpa only [ledger] using entered.separated
   · intro r member
-    have room := entered.room r (by simpa only [ledger] using! member)
+    have room := entered.room r (by simpa only [ledger] using member)
     unfold Result.entry
     rw [result.budget.logical.initial env]
     change (bind env binder (env.eval hi - 1)).eval r.band.hi ≤
       (bind env binder (env.eval hi - 1)).eval offset.logical +
         (bind env binder (env.eval hi - 1)).eval caller.core.position.bindings.next at room
     simpa only [LoopBinderContext.eval_free env binder _ caller.core.position.bindings.next
-      result.budget.logical.initialFree] using! room
+      result.budget.logical.initialFree] using room
 
 theorem Result.iteration_ready
     (result : Result cfg scope offset above depth serial caller gadgets decls binder hi source)

@@ -10,15 +10,15 @@ import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDecideWitnesses
 /-!
 # Semantic correctness of the Gidney adder with its reverse cascade
 
-This module proves that forward, final-CX and reverse cascades together compute the classical sum. The
-headline `gidney_classical_action_with_reverse` states that for `1 < n` and `a b < 2^n` every target bit
-`i < n` of the resulting state equals `adder_sum_bit_classical a b i`; it is assembled from the cases
-`j = 0`, `j = 1` and `gidney_classical_action_with_reverse_target_geq_2`. The read-side cases
-`gidney_classical_action_with_reverse_read_0`, `_read_1` and `_read_geq_2`, built on
-`gidney_propagation_reverse_at_read_eq_interior_reverse`, show that each read bit returns to `a.testBit j`,
-and `Gidney.post_full_reverse_invariant_holds` combines both sides into the full post-reverse invariant.
-Examples instantiate the faithful adder's T-count at the RSA-2048 size `q_A = 33` (462). The patched
-carry-clearance results are in `CarryClearanceBackbone`.
+This module proves that forward, final-CX and reverse cascades together compute the classical sum.
+The headline `gidney_classical_action_with_reverse` states that for `1 < n` and `a b < 2^n` every
+target bit `i < n` of the resulting state equals `adder_sum_bit_classical a b i`; it is assembled
+from the cases `j = 0`, `j = 1` and `gidney_classical_action_with_reverse_target_geq_2`. The
+read-side cases `gidney_classical_action_with_reverse_read_0`, `_read_1` and `_read_geq_2`, built on
+`gidney_propagation_reverse_at_read_eq_interior_reverse`, show that each read bit returns to
+`a.testBit j`, and `Gidney.post_full_reverse_invariant_holds` combines both sides into the full
+post-reverse invariant. Examples instantiate the faithful adder's T-count at the RSA-2048 size
+`q_A = 33` (462). The patched carry-clearance results are in `CarryClearanceBackbone`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -65,7 +65,7 @@ theorem gidney_propagation_reverse_at_read_eq_interior_reverse
                 (by unfold carry_idx; omega)
                 (by unfold carry_idx read_idx; omega)
                 (by unfold carry_idx target_idx; omega))
-            simpa [hjeq] using! key
+            simpa [hjeq] using key
 
 /-- **Headline j ≥ 2 case.** For
     j ∈ [2, n-1], target_idx j after full forward+CX+reverse equals

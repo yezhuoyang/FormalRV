@@ -74,7 +74,7 @@ theorem valN_sum (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String) (bd bo : SExp
   rw [hstep, valN_toN hbd]
   have h := foldl_add_castC (fun z => SExpr.evalF de fuel (c.withVar v z) bo) g
     (List.range n) (fun k hk => hbo k (List.mem_range.mp hk)) 0
-  simpa using! h
+  simpa using h
 
 /-- Anti-vacuity for §8b: it computes — `Σ i < 3 . i` is `3`. -/
 theorem valN_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
@@ -87,9 +87,10 @@ theorem valN_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
 /-! ### §8b′ The Π arm — the twin `SExpr.prod` never had
 
 **`SExpr.prod` has existed since the grammar was written and had no value lemma.**
-`SExpr` (`FormalRV/QParamSpec/QParam/QParamExpr.lean`) declares it, `SExpr.evalF` folds it — and §8b shipped `valN_sum` alone,
-so every `Π`-`define` in the corpus was unreadable.  There are two, one per paper, and they are the
-same formula: `GE2021.prog:ppSpec` and `Gidney2025.prog`'s power-product spec
+`SExpr` (`FormalRV/QParamSpec/QParam/QParamExpr.lean`) declares it, `SExpr.evalF` folds it — and §8b
+shipped `valN_sum` alone, so every `Π`-`define` in the corpus was unreadable.  There are two, one
+per paper, and they are the same formula: `GE2021.prog:ppSpec` and `Gidney2025.prog`'s power-product
+spec
 
     define ppSpec(k, a, S) = Π j < k . (1 - bit(S, j) + bit(S, j)*bit(a, j))
 
@@ -132,7 +133,7 @@ theorem valN_prod (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String) (bd bo : SEx
   rw [hstep, valN_toN hbd]
   have h := foldl_mul_castC (fun z => SExpr.evalF de fuel (c.withVar v z) bo) g
     (List.range n) (fun k hk => hbo k (List.mem_range.mp hk)) 1
-  simpa using! h
+  simpa using h
 
 /-- Anti-vacuity for §8b′: it computes, and at a body that is not constant — `Π j < 3 . (j+1)`
     is `6`.  A witness at `Π j < n . 1` would pass with the fold's monoid wrong. -/
@@ -176,9 +177,10 @@ theorem valN_pow_neg_one_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
 /-- **The `List.foldl` `valN_sum` hands back is a `Finset.range` sum.**
 
 Needed because the two halves of the resource rail speak different dialects: `SExpr.evalF`'s
-`.sum` arm is a `List.range` fold (`SExpr.evalF` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`) while `Grover.cost_unrollAsc_sum` and
-`Meaning.ResourceSumOver` state their answers as `∑ k ∈ Finset.range m`.  Without this bridge a
-Σ-valued `resource` line cannot be compared with a varying-cell loop's cost at all. -/
+`.sum` arm is a `List.range` fold (`SExpr.evalF` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`)
+while `Grover.cost_unrollAsc_sum` and `Meaning.ResourceSumOver` state their answers as
+`∑ k ∈ Finset.range m`.  Without this bridge a Σ-valued `resource` line cannot be compared with a
+varying-cell loop's cost at all. -/
 theorem foldl_range_add_eq_sum (g : Nat → Nat) : ∀ m : Nat,
     (List.range m).foldl (fun acc k => acc + g k) 0 = ∑ k ∈ Finset.range m, g k := by
   intro m
@@ -204,8 +206,9 @@ is built is the two things Mathlib cannot supply:
 1. **the stationary-bound generalisation** — the paper's Σ runs to `⌊log n⌋`, but a `.prog` loop
    runs to whatever bound its own `for` says, so the identity is needed at any `b` with `n < 2ᵇ`;
 2. **the transport into `evalF`** — the hard half.  `SExpr.evalF` lands in ℂ and `toN` is
-   `noncomputable` (`toN` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`), so this can never be `#eval`'d; it is discharged
-   symbolically through §8b's Σ arm, §8's `valN_shr`/`evalF_add_nat`/`valN_var`, and nothing else.
+   `noncomputable` (`toN` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`), so this can never be
+   `#eval`'d; it is discharged symbolically through §8b's Σ arm, §8's
+   `valN_shr`/`evalF_add_nat`/`valN_var`, and nothing else.
 
 **`w` is not in the grammar and cannot be added** (`never-add-spec-syntax-and-fix-defective-specs`).
 `SExpr` has `sum`, `shr` and `ilog2` and no popcount, so a `.prog` `resource` line cannot be
@@ -230,7 +233,7 @@ theorem sum_shr_eq_sub_binWeight (n b : Nat) (hb : n < 2 ^ b) :
     ∑ i ∈ Finset.range b, n / 2 ^ (i + 1) = n - binWeight n := by
   have key : ∑ i ∈ Finset.range (Nat.log 2 n + 1), n / 2 ^ (i + 1) = n - binWeight n := by
     have h := Nat.sub_one_mul_sum_log_div_pow_eq_sub_sum_digits (p := 2) n
-    simpa [binWeight] using! h
+    simpa [binWeight] using h
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp [binWeight]
   · have hlog : Nat.log 2 n + 1 ≤ b := Nat.log_lt_of_lt_pow hn.ne' hb
@@ -457,10 +460,10 @@ theorem popCount_below_top (n lg : Nat) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ 
     popCount_eq_binWeight n (lg + 1) (by rw [pow_succ]; omega)
   have hbit : n.testBit lg = true := by
     rw [Nat.testBit_eq_decide_div_mod_eq,
-        show n / 2 ^ lg = 1 from Nat.div_eq_of_lt_le (by simpa using! hlo) (by omega)]
+        show n / 2 ^ lg = 1 from Nat.div_eq_of_lt_le (by simpa using hlo) (by omega)]
     simp
   rw [popCount_succ, hbit] at h1
-  simpa using! h1
+  simpa using h1
 
 /-- **Draper's P-rounds sum** — `log-adder.tex:370`, *"The total number of gates is thus
     n − w(n) − ⌊log n⌋."*  The circuit runs levels `s = 1 … lg−1`, level `s` contributing
@@ -482,7 +485,7 @@ theorem draperPSum (n lg : Nat) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) :
       have htot := sum_shr_add_binWeight n (m + 1) (by rw [pow_succ]; omega)
       rw [Finset.sum_range_succ,
           show n / 2 ^ (m + 1) = 1 from
-            Nat.div_eq_of_lt_le (by simpa using! hlo) (by rw [pow_succ] at hhi ⊢; omega)] at htot
+            Nat.div_eq_of_lt_le (by simpa using hlo) (by rw [pow_succ] at hhi ⊢; omega)] at htot
       omega
 
 /-- **Draper's G-rounds sum** — `log-adder.tex:379`, *"The total number of gates is
@@ -552,14 +555,15 @@ theorem valN_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
 /-! ### §8c The array-Σ bridge — a `Σ` whose cell reads a table, over any `DefEnv`
 
 **The premise this section was built on was already false, and that is the finding.**  Three
-separate handoffs carried *"`ge2021Unlookup`, `maskedPhaseFlips` and `cliffQROM`'s entries evaluate a
-`Σ` over an array read (`T`/`Tbar`), which needs the `.idx` arm of `evalF_sum_nat` bridged to
+separate handoffs carried *"`ge2021Unlookup`, `maskedPhaseFlips` and `cliffQROM`'s entries evaluate
+a `Σ` over an array read (`T`/`Tbar`), which needs the `.idx` arm of `evalF_sum_nat` bridged to
 `GPred.testBit` on the circuit side — a real gap, not effort."*  **There is no such gap and there
 never was.**  `evalF_idx_any` (`QParamEval` §1), `bit_value_gen` (§8a) and `valN_sum` (§8b) already
-compose to exactly that bridge, and `v_leaf` in `FormalRV/Arithmetic/Corpus/CorpusArithResourceBabbushQROM.lean`
-already spends the composition on a real `T` read.  What was missing was not a rule but a name: the
-composition had to be re-derived by hand, at a hard-wired `Ctx`, in every lane that wanted it
-(`GidneyEkera2021/ResourceProof.lean` §13 and §15a are two such derivations, ~60 lines each).
+compose to exactly that bridge, and `v_leaf` in
+`FormalRV/Arithmetic/Corpus/CorpusArithResourceBabbushQROM.lean` already spends the composition on a
+real `T` read.  What was missing was not a rule but a name: the composition had to be re-derived by
+hand, at a hard-wired `Ctx`, in every lane that wanted it (`GidneyEkera2021/ResourceProof.lean` §13
+and §15a are two such derivations, ~60 lines each).
 
 **This section is the name.**  It adds no mathematics — every step below is a `rw` through §8a/§8b
 — and it is stated `DefEnv`-general and `Ctx`-general so a lane supplies only (a) its table and

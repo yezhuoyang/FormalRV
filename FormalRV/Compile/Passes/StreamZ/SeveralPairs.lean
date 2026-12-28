@@ -10,7 +10,6 @@ Independent pairs on different wires (`Indep`), whose derived operators and chan
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 open scoped Matrix
@@ -337,7 +336,7 @@ theorem Wires.sigma_P (W : Wires d) (Y : Matrix d d ℂ) : W.sigma Y * W.P = W.s
   refine Finset.sum_congr rfl fun b0 _ => Finset.sum_congr rfl fun b1 _ => ?_
   have h : (W.splitK b0 b1)ᴴ * W.P = (W.splitK b0 b1)ᴴ := by
     have := congrArg Matrix.conjTranspose (W.P_mul_splitK b0 b1)
-    simpa [Matrix.conjTranspose_mul, W.P_herm] using! this
+    simpa [Matrix.conjTranspose_mul, W.P_herm] using this
   rw [mul_assoc, h]
 
 theorem sigmaRun_left {X : Matrix d d ℂ} :
@@ -375,8 +374,8 @@ theorem pallRun_sigmaRun_left : ∀ {is : List Nat}, Family W is → ∀ (Y : Ma
   | [], _, Y => by rw [pallRun_nil, sigmaRun_nil, one_mul]
   | i :: is, hF, Y => by
       rw [pallRun_cons, sigmaRun_cons, mul_assoc, pallRun_sigmaRun_left hF.tail ((W i).sigma Y),
-        ← sigmaRun_left (fun j hj b0 b1 => ((hF.head_indep j hj).P_splitK b0 b1).eq) ((W i).sigma Y),
-        (W i).P_sigma Y]
+        ← sigmaRun_left (fun j hj b0 b1 => ((hF.head_indep j hj).P_splitK b0 b1).eq)
+        ((W i).sigma Y), (W i).P_sigma Y]
 
 theorem pallRun_sigmaRun_right : ∀ {is : List Nat}, Family W is → ∀ (Y : Matrix d d ℂ),
     sigmaRun W is Y * pallRun W is = sigmaRun W is Y
@@ -397,7 +396,7 @@ theorem sand_replace {K K' Pall Y : Matrix d d ℂ} (hH : Pallᴴ = Pall) (hL : 
       _ = K * Y := by rw [hL]
   have hh : Pall * K'ᴴ = Pall * Kᴴ := by
     have := congrArg Matrix.conjTranspose hP
-    simpa [Matrix.conjTranspose_mul, hH] using! this
+    simpa [Matrix.conjTranspose_mul, hH] using this
   have e2 : Y * K'ᴴ = Y * Kᴴ := by
     calc Y * K'ᴴ = (Y * Pall) * K'ᴴ := by rw [hR]
       _ = Y * (Pall * K'ᴴ) := by rw [mul_assoc]
@@ -423,7 +422,8 @@ theorem coreN_same : ∀ {is : List Nat}, Family W is → ∀ (K ρ : Matrix d d
         resetRun_comm hF.head_indep (sand K ρ)]
 
 /-- **`coreN`.**  `K` commutes with the operators of every pair, and `K'` agrees with it on the
-intersection of the supports `Z_c Z_h = +1`: `splits ;; K' ;; erases` is `K` followed by the resets. -/
+intersection of the supports `Z_c Z_h = +1`: `splits ;; K' ;; erases` is `K` followed by the
+resets. -/
 theorem coreN {is : List Nat} (hF : Family W is) (K K' ρ : Matrix d d ℂ)
     (hK : ∀ i ∈ is, K * (W i).Z = (W i).Z * K ∧ K * (W i).A = (W i).A * K ∧
       K * (W i).B = (W i).B * K)

@@ -158,7 +158,8 @@ theorem ccx_channel (a b c x y z : Fin dim) (rx ry rz M m₁ m₂ m₃ s₁ s₂
       · exact fun e ↦ (hBD w h).1 (by rw [e]; simp)
     exact suppAt_conjBy _ (pad_u_disjoint_comm' dim c w _ _ (Ne.symm hwc)) (hρ w hw)
   rw [ccz_channel a b c x y z rx ry rz M m₁ m₂ m₃ s₁ s₂ s₃ Fa Fb Fc B₁ B₂ B₃ J₁ J₂ J₃
-    WB₁ WB₂ WB₃ WJ₁ WJ₂ WJ₃ (by simp [hab, hac, hax, hay, haz, hbc, hbx, hby, hbz, hcx, hcy, hcz, hxy, hxz, hyz,
+    WB₁ WB₂ WB₃ WJ₁ WJ₂ WJ₃ (by simp [hab, hac, hax, hay, haz, hbc, hbx, hby, hbz, hcx, hcy, hcz,
+    hxy, hxz, hyz,
       List.nodup_cons]) hR hRlt hRD hBlt hBD hJD hW₂ hW₃ hFa hFb hFc hB₁ hB₂ hB₃ hJ₁ hJ₂ hJ₃ _ hρ']
   unfold ccxJunk
   refine congrArg (conjBy (hP dim c))

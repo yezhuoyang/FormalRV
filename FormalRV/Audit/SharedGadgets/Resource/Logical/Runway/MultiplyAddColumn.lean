@@ -7,14 +7,13 @@ import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.LoadedAddColumn
 /-!
 # Runway resource column: one multiplication pass with folded runways: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.MultiplyAddColumn` that read no
-program: `laSumCost`, `maRwCost`, `maCliffN`, `maRwCost_fields`. GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.MultiplyAddColumn` that
+read no program: `laSumCost`, `maRwCost`, `maCliffN`, `maRwCost_fields`. GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.MultiplyAddColumn` keeps the rows that read
 `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Resource column: one multiplication pass with folded runways
 
@@ -72,7 +71,7 @@ theorem maRwCost_fields (we wm Wv b g p mv passv nwm tsz : Nat) (tT tB : Nat →
       c.rot = 0 ∧ c.meas = nwm * measLookupAddN (we + wm) Wv := by
   intro P c
   simp only [c, maRwCost, laSumCost, foldAllCost, unfoldAllCost, laRwCost, cost_add_eq,
-    Finset.sum_const, Finset.card_range, smul_eq_mul, maCliffN, Finset.sum_const_zero]
+    Finset.sum_const, Finset.card_range, smul_eq_mul, maCliffN]
   refine ⟨by ring, by ring, ?_, by ring, by ring⟩
   have hs : ∑ k ∈ Finset.range nwm, (2 * we + 2 * cfTrips P g p wm k
       + cliffLookupAddN (we + wm) Wv b g p (((2 * mv + passv) * nwm + k) * tsz) tT) =

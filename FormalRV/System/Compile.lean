@@ -9,23 +9,23 @@ import FormalRV.Verifier.ProofGate
 
 This module defines the compiler `sched` from a `QecProgS` program to a timed `SysProg`, structure
 preserving: a sequence shifts its second operand past the first, and a loop keeps its variable and
-symbolic bounds with a period derived from the body's span (`stmtSpan`, `spanCapAll`). It proves that the
-compiler preserves the magic-state count (`sched_draws`), that the schedule agrees with the compiled
-program (`sched_matches_compiled`), and that the emitted period is large enough for the loop trips not to
-conflict (`sched_period_dominates`, `compiled_body_no_cross_trip_conflict`).
+symbolic bounds with a period derived from the body's span (`stmtSpan`, `spanCapAll`). It proves
+that the compiler preserves the magic-state count (`sched_draws`), that the schedule agrees with the
+compiled program (`sched_matches_compiled`), and that the emitted period is large enough for the
+loop trips not to conflict (`sched_period_dominates`, `compiled_body_no_cross_trip_conflict`).
 
-A matching magic-state count alone would not catch a schedule with the wrong wires; `sched` makes the
-schedule a function of the source program. Deriving the period is the content: a hand-written
+A matching magic-state count alone would not catch a schedule with the wrong wires; `sched` makes
+the schedule a function of the source program. Deriving the period is the content: a hand-written
 schedule may declare any period and leave the VM to check it, while a compiled one cannot declare a
 period its body does not fit in.
 
-`sched` handles every `QecStmtS` constructor and the whole of `shorI`, modular exponentiation and the
-triangular inverse QFT. A `forRange` carries one period for all its trips, so a body whose span varies
-with the loop variable (the inverse QFT's inner bound is `rotWeight (i − k)`) needs a period that
-dominates every trip; §1b's `spanCapAll` builds one, with `spanCapCore_sound` behind it.
+`sched` handles every `QecStmtS` constructor and the whole of `shorI`, modular exponentiation and
+the triangular inverse QFT. A `forRange` carries one period for all its trips, so a body whose span
+varies with the loop variable (the inverse QFT's inner bound is `rotWeight (i − k)`) needs a period
+that dominates every trip; §1b's `spanCapAll` builds one, with `spanCapCore_sound` behind it.
 
-The periods are upper bounds: the compiled schedule is correct but may be slower than optimal, since a
-period that is too long never creates a conflict. Runtime figures derived from it bound what this
+The periods are upper bounds: the compiled schedule is correct but may be slower than optimal, since
+a period that is too long never creates a conflict. Runtime figures derived from it bound what this
 schedule achieves, not what the algorithm requires. The module is about resources and causality; it
 does not prove that the schedule computes anything (`docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` §4).
 -/
@@ -56,9 +56,9 @@ falls with it.  Restating C1 against a magic-specific walk (rather than the all-
 prerequisite, and it moves the reported syscall figure, which `crosscheck_shor` compares against the
 VM.  That is a deliberate change to a headline number and is staged separately.
 
-These two are the compiler's half of a seam, and the header will close it.  The VM computes a route's
-and a reset's duration as `base + per_qubit x n` from `SystemParams`; `opHold` is keyed on the
-opcode alone and cannot express the `n`.  Rather than let the two drift, the emitted listing now
+These two are the compiler's half of a seam, and the header will close it.  The VM computes a
+route's and a reset's duration as `base + per_qubit x n` from `SystemParams`; `opHold` is keyed on
+the opcode alone and cannot express the `n`.  Rather than let the two drift, the emitted listing now
 carries the cost model in its provenance header (`alloc=B+Pn route=B+Pn`) and `check_provenance`
 compares it against the machine, exactly as it already does for `d`, the bank size and the hold
 table.  A compiled listing therefore cannot be priced on a machine whose routing or reset costs
@@ -111,8 +111,8 @@ compiled listing consumed 8 states per 312-cycle repeat from a bank that could m
 def strideF (d react F : Nat) : Nat := max (stride d react) ((135 + F - 1) / F)
 
 /-- Magic states one statement draws.  **Eight for a `magicCCZ`**, matching
-`FormalRV.QEC.Kernel.Compile.compileStmt`'s Cain–Xu lowering — three would be the count if a `|CCZ⟩` state were
-supplied whole, and that is the source layer's assumption, not the compiled one. -/
+`FormalRV.QEC.Kernel.Compile.compileStmt`'s Cain–Xu lowering — three would be the count if a `|CCZ⟩`
+state were supplied whole, and that is the source layer's assumption, not the compiled one. -/
 def stmtDraws : QecStmtS → Nat
   | .magicT _ _ => 1
   | .magicCCZ _ _ _ _ _ _ => 8
@@ -181,12 +181,13 @@ def powOK (v : String) : IdxExpr → Prop
   | .mod a _b => powOK v a
   -- A table read cannot be capped at all.  `tSynth[e]` is data — `IdxExpr`'s docstring is explicit
   --   that it is *"a free array parameter … It is data, not a formula"* — so nothing syntactic
-  --   bounds it as `e` grows.  `spanCapCore` leaves the whole node alone, which is sound only if its
-  --   subscript cannot move with `v`.
+  --   bounds it as `e` grows.  `spanCapCore` leaves the whole node alone, which is sound only if
+  --   its subscript cannot move with `v`.
   | .arr _ i | .tableMax _ i => vFree v i
   -- Neither constructor is capped: a comparison can flip a branch and a register decode is not
   --   monotone in its indices, so both are left whole and every sub-expression must be free of `v`
-  --   — the same regime as a table read (never written by the `.sysprog` grammar; here for the carrier).
+  --   — the same regime as a table read (never written by the `.sysprog` grammar; here for the
+  --   carrier).
   | .ifLt x y a b => vFree v x ∧ vFree v y ∧ vFree v a ∧ vFree v b
   | .recBand lo hi st => vFree v lo ∧ vFree v hi ∧ vFree v st
 
@@ -249,14 +250,15 @@ theorem eval_vFree (v : String) (i : Nat) (env : String → Nat) :
 /-- **The bound is sound** — at every trip value the body's span is at most the period. -/
 theorem spanCapCore_sound (v : String) (hi : IdxExpr) (env : String → Nat) (i : Nat)
     (hle : i ≤ hi.eval env) :
-    ∀ t : IdxExpr, powOK v t → t.eval (Symbolic.Env.update env v i) ≤ (spanCapCore v hi t).eval env := by
+    ∀ t : IdxExpr, powOK v t → t.eval (Symbolic.Env.update env v i) ≤
+    (spanCapCore v hi t).eval env := by
   intro t
   induction t with
   | lit n => intro _; exact Nat.le_refl _
   | var w =>
       intro _
       by_cases h : w = v
-      · subst h; simpa [spanCapCore, nexpr_eval, Symbolic.Env.update] using! hle
+      · subst h; simpa [spanCapCore, nexpr_eval, Symbolic.Env.update] using hle
       · simp only [spanCapCore, nexpr_eval, Symbolic.Env.update, ite_eq_right h]
         exact Nat.le_refl _
   | add a b iha ihb => intro h; exact Nat.add_le_add (iha h.1) (ihb h.2)
@@ -314,7 +316,7 @@ theorem spanCapCore_vFree (v : String) (hi : IdxExpr) (hhi : vFree v hi) :
   | var w =>
       intro _
       by_cases h : w = v
-      · subst h; simpa [spanCapCore] using! hhi
+      · subst h; simpa [spanCapCore] using hhi
       · simp only [spanCapCore, ite_eq_right h]; exact h
   | add a b iha ihb => intro hp; exact ⟨iha hp.1, ihb hp.2⟩
   | sub a b iha _ => intro hp; exact iha hp.1
@@ -344,7 +346,7 @@ theorem spanCapCore_powOK (v w : String) (hi : IdxExpr) (hhi : powOK w hi) :
   | var u =>
       intro _
       by_cases h : u = v
-      · simpa [spanCapCore, h] using! hhi
+      · simpa [spanCapCore, h] using hhi
       · simp only [spanCapCore, ite_eq_right h]; trivial
   | add a b iha ihb => intro hp; exact ⟨iha hp.1, ihb hp.2⟩
   | sub a b iha _ => intro hp; exact iha hp.1
@@ -389,7 +391,7 @@ theorem spanCapAll_sound : ∀ (ctx : List (String × IdxExpr)) (t : IdxExpr) (e
       have hv : t.eval env ≤ (spanCapCore hd.1 hd.2 t).eval env := by
         have hle : env hd.1 ≤ hd.2.eval env := hin hd (by simp)
         have := spanCapCore_sound hd.1 hd.2 env (env hd.1) hle t (hpow hd (by simp))
-        simpa [upd_self] using! this
+        simpa [upd_self] using this
       refine Nat.le_trans hv ?_
       simp only [spanCapAll]
       exact ih (spanCapCore hd.1 hd.2 t) env
@@ -463,9 +465,10 @@ def shift (t : IdxExpr) : SysProg → SysProg
   | .call nm args at' => .call nm args ⟨.add t at'.value, at'.unit⟩
 
 /-- The eight teleportations a `magicCCZ` becomes, on the same wire pairs and in the same order as
-`FormalRV.QEC.Kernel.Compile.compileStmt` — `(a,mA) (b,mB) (c,mC) (a,mA) (b,mB) (c,mC) (a,mA) (b,mB)`.  Matching
-the order is what lets the resource theorem be proved by structural recursion rather than by
-arithmetic that happens to agree. -/
+`FormalRV.QEC.Kernel.Compile.compileStmt` —
+`(a,mA) (b,mB) (c,mC) (a,mA) (b,mB) (c,mC) (a,mA) (b,mB)`.  Matching the order is what lets the
+resource theorem be proved by structural recursion rather than by arithmetic that happens to
+agree. -/
 def cczOps (d react F : Nat) (a b c mA mB mC : IdxExpr) : SysProg :=
   -- A8: the factory index is `k % F`, not `k`.  It was `k`, so a compiled Toffoli claimed eight
   -- factory positions whatever the bank size — including the 1-factory preset the compiled listing
@@ -582,9 +585,9 @@ def opHold (d : Nat) : SysOpKind → Nat
   --
   -- This is sound only while the compiler emits neither, which it currently does not — `schedStmt`
   -- emits `requestMagic` and `measure` and nothing else.  The moment it emits a `route` or an
-  -- `allocAncilla`, `opHold` must take the arity too, or the compiler's span arithmetic and the VM's
-  -- occupancy will disagree by `per_qubit x n` per op.  Recorded here because a seam that is known
-  -- and written down is a different object from one that is discovered later.
+  -- `allocAncilla`, `opHold` must take the arity too, or the compiler's span arithmetic and the
+  -- VM's occupancy will disagree by `per_qubit x n` per op.  Recorded here because a seam that is
+  -- known and written down is a different object from one that is discovered later.
   -- Arity-exact for what the compiler emits, and that is why the seam closes rather than widens.
   -- The VM's cost is `base + per_qubit x n`; this table is keyed on the opcode alone.  `schedStmt`
   -- emits `allocAncilla` on exactly one wire (the magic patch) and `route` on exactly two (the data
@@ -669,13 +672,14 @@ about the emitted program rather than about itself.
 
 The `magicCCZ` arm is the content: eight blocks placed at `k · strideF` each holding
 `holdCycles d`, so the last releases at `7 · strideF + (d + 2)`, and the span is `8 · strideF`.
-The inequality is exactly `d + 2 ≤ strideF`, which holds because `strideF ≥ stride = d + 2 + react`. -/
+The inequality is exactly `d + 2 ≤ strideF`, which holds because `strideF ≥ stride = d + 2 +
+react`. -/
 theorem schedStmt_ops_fit_span (d react F : Nat) (env : String → Nat) (s : QecStmtS) :
     lastEndAt d env (schedStmt d react F s) ≤ stmtSpan d react F s := by
   have hs : holdCycles d ≤ strideF d react F :=
     Nat.le_trans (Nat.le_add_right _ _) (Nat.le_max_left _ _)
   cases s with
-  | magicT q m => simpa [schedStmt, lastEndAt, opHold, stmtSpan, nexpr_eval] using! hs
+  | magicT q m => simpa [schedStmt, lastEndAt, opHold, stmtSpan, nexpr_eval] using hs
   | magicCCZ a b c mA mB mC =>
       simp only [schedStmt, cczOps, lastEndAt, opHold, stmtSpan, nexpr_eval]
       omega
@@ -703,7 +707,7 @@ theorem spanCapAll_lit (n : Nat) : ∀ ctx : List (String × IdxExpr),
   intro ctx
   induction ctx with
   | nil => rfl
-  | cons hd tl ih => simpa [spanCapAll, spanCapCore] using! ih
+  | cons hd tl ih => simpa [spanCapAll, spanCapCore] using ih
 
 /-- The arithmetic of trip containment: a trip that starts at `i · per` and lasts at most `per`
 finishes inside `n · per`, for every `i < n`. -/
@@ -780,8 +784,8 @@ def toTrace (d : Nat) : SysProg → (String → Nat) → VM.Trace
         VM.shift ((lo.eval env + k) * per.value.eval env)
           (toTrace d body (Symbolic.Env.update env v (lo.eval env + k))))).flatten
   -- An unresolved call contributes no intervals, which is an ownership check that sees nothing.
-  --   `VM.Occ.OK` over a trace containing no interval passes vacuously, so a listing whose work sits
-  --   inside gadgets would be waved through here.  `sched` emits no calls, so this arm is
+  --   `VM.Occ.OK` over a trace containing no interval passes vacuously, so a listing whose work
+  --   sits inside gadgets would be waved through here.  `sched` emits no calls, so this arm is
   --   unreachable from the compiler; a caller holding a `.call` must `QParamSpecSys.resolve` it
   --   first, and `SysProg.hasCall` is the predicate that says whether it did.
   | .call _ _ _, _ => []
@@ -791,15 +795,15 @@ def toTrace (d : Nat) : SysProg → (String → Nat) → VM.Trace
 Stated over `Schedule.bodyFitsPeriod`, the exact predicate `body_fits_no_cross_trip_conflict`
 consumes.  Unconditional, every constructor. -/
 theorem compiled_stmt_fits_period (d react F : Nat) (env : String → Nat) (s : QecStmtS) :
-    Schedule.bodyFitsPeriod (toTrace d (schedStmt d react F s) env) (stmtSpan d react F s) = true := by
+    Schedule.bodyFitsPeriod (toTrace d (schedStmt d react F s) env) (stmtSpan d react F s) =
+    true := by
   have hs : holdCycles d ≤ strideF d react F :=
     Nat.le_trans (Nat.le_add_right _ _) (Nat.le_max_left _ _)
   cases s with
   | magicT q m =>
       simp only [schedStmt, toTrace, Schedule.bodyFitsPeriod, opHold, stmtSpan, nexpr_eval,
                  List.all_cons, List.all_nil, Bool.and_true]
-      repeat' apply And.intro
-      all_goals exact decide_eq_true (by omega)
+      exact decide_eq_true (by omega)
   | magicCCZ a b c mA mB mC =>
       simp only [schedStmt, cczOps, toTrace, Schedule.bodyFitsPeriod, opHold, stmtSpan,
                  nexpr_eval, List.all_append, List.all_cons, List.all_nil,
@@ -809,13 +813,11 @@ theorem compiled_stmt_fits_period (d react F : Nat) (env : String → Nat) (s : 
   | meas _ op =>
       simp only [schedStmt, toTrace, Schedule.bodyFitsPeriod, opHold, stmtSpan, nexpr_eval,
                  List.all_cons, List.all_nil, Bool.and_true]
-      repeat' apply And.intro
-      all_goals exact decide_eq_true (by omega)
+      exact decide_eq_true (by omega)
   | measSel _ _ opT _ =>
       simp only [schedStmt, toTrace, Schedule.bodyFitsPeriod, opHold, stmtSpan, nexpr_eval,
                  List.all_cons, List.all_nil, Bool.and_true]
-      repeat' apply And.intro
-      all_goals exact decide_eq_true (by omega)
+      exact decide_eq_true (by omega)
   | frameUpd _ => simp [schedStmt, toTrace, Schedule.bodyFitsPeriod]
   | condFrame _ _ => simp [schedStmt, toTrace, Schedule.bodyFitsPeriod]
 
@@ -852,7 +854,7 @@ theorem fits_shift (t : VM.Trace) (Δ₀ Δ : Nat)
             refine ih ?_
             simp only [Schedule.bodyFitsPeriod, List.all_eq_true, decide_eq_true_eq]
             exact fun y hy => hf y (by simp [hy])
-          simpa [Schedule.bodyFitsPeriod, List.all_eq_true, decide_eq_true_eq] using! this
+          simpa [Schedule.bodyFitsPeriod, List.all_eq_true, decide_eq_true_eq] using this
         exact hrest x hx
 
 /-- No loop binder in `prog` captures a variable of `t`.
@@ -896,7 +898,8 @@ theorem toTrace_shift (d : Nat) (t : IdxExpr) :
   | forRange v lo hi per body ih =>
       intro env hc
       simp only [shift, toTrace]
-      have hev : ∀ i, t.eval (Symbolic.Env.update env v i) = t.eval env := fun i => eval_vFree v i env t hc.1
+      have hev : ∀ i, t.eval (Symbolic.Env.update env v i) = t.eval env :=
+        fun i => eval_vFree v i env t hc.1
       have hbody : ∀ i, toTrace d (shift t body) (Symbolic.Env.update env v i)
           = VM.shift (t.eval env) (toTrace d body (Symbolic.Env.update env v i)) := by
         intro i; rw [ih (Symbolic.Env.update env v i) hc.2, hev i]
@@ -930,7 +933,8 @@ theorem trips_fit (d : Nat) (env : String → Nat) (v : String) (bodyP : SysProg
     ∀ n : Nat, (∀ k, k < n → (base + k) * P + P ≤ cap) →
       Schedule.bodyFitsPeriod
         (((List.range n).map (fun k =>
-            VM.shift ((base + k) * P) (toTrace d bodyP (Symbolic.Env.update env v (base + k))))).flatten) cap
+            VM.shift ((base + k) * P)
+            (toTrace d bodyP (Symbolic.Env.update env v (base + k))))).flatten) cap
         = true := by
   intro n
   induction n with
@@ -942,7 +946,8 @@ theorem trips_fit (d : Nat) (env : String → Nat) (v : String) (bodyP : SysProg
                  fits_append, Bool.and_eq_true]
       refine ⟨ihm (fun k hk => hcap k (by omega)), ?_⟩
       exact fits_mono _ _ _ (hcap m (by omega))
-        (fits_shift (toTrace d bodyP (Symbolic.Env.update env v (base + m))) ((base + m) * P) P (hfit _))
+        (fits_shift (toTrace d bodyP (Symbolic.Env.update env v (base + m))) ((base + m) * P) P
+        (hfit _))
 
 /-- **The loop case: every trip of a compiled `forRange` fits the loop's own extent.**
 
@@ -1044,8 +1049,8 @@ theorem sumOver_congr (f g : Nat → Nat) (h : ∀ i, f i = g i) :
 
 /-- Shifting moves operations in time and creates none.
 
-The induction generalises the environment: a loop body is counted at `Symbolic.Env.update env v i`, not at `env`,
-so a proof that fixes `env` before the induction cannot close the `forRange` case. -/
+The induction generalises the environment: a loop body is counted at `Symbolic.Env.update env v i`,
+not at `env`, so a proof that fixes `env` before the induction cannot close the `forRange` case. -/
 theorem progSyscalls_shift (t : IdxExpr) :
     ∀ (p : SysProg) (env : String → Nat),
       SysProg.progSyscalls env (shift t p) = SysProg.progSyscalls env p := by
@@ -1079,7 +1084,7 @@ theorem schedIn_draws (d react F : Nat) :
   intro p
   induction p with
   | skip => intro _ _; rfl
-  | stmt s => intro _ env; simpa [schedIn, srcDraws] using! schedStmt_syscalls env d react F s
+  | stmt s => intro _ env; simpa [schedIn, srcDraws] using schedStmt_syscalls env d react F s
   | seq a b iha ihb =>
       intro ctx env
       simp only [schedIn, SysProg.progSyscalls, srcDraws, progSyscalls_shift, iha, ihb]
@@ -1099,7 +1104,8 @@ theorem sched_draws (d react F : Nat) :
 `8` is earned rather than asserted: `compileStmt` emits eight `tBlock`s for a `magicCCZ`, each
 carrying one `|T⟩`, and if `stmtDraws` said `3` — the source layer's own figure — this would not
 close. -/
-theorem stmtDraws_eq (L : FormalRV.QEC.Kernel.Compile.Layout) (dE : IdxExpr) (env : String → Nat) (s : QecStmtS) :
+theorem stmtDraws_eq (L : FormalRV.QEC.Kernel.Compile.Layout) (dE : IdxExpr) (env : String → Nat)
+    (s : QecStmtS) :
     stmtDraws s = Resource.progMagic env (FormalRV.QEC.Kernel.Compile.compileStmt L dE s) := by
   cases s <;> rfl
 

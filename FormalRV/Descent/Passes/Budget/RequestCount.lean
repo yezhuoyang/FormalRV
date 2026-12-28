@@ -120,7 +120,7 @@ theorem countAll_instOver (ks : List Nat) (g : Nat → Option (List QParamPPMAST
 
 theorem find_mem {genv : PPMGadgetEnv} {n : String} {g : PPMGadget}
     (h : genv.find? (fun g ↦ g.name == n) = some g) : g ∈ genv ∧ g.name = n :=
-  ⟨List.mem_of_find?_eq_some h, by simpa using! List.find?_some h⟩
+  ⟨List.mem_of_find?_eq_some h, by simpa using List.find?_some h⟩
 
 /-- A call's ground program counts as its callee's: the placement wraps it at most once. -/
 theorem countAll_placed (x : List QParamPPMAST) (s : Option GExpr) :

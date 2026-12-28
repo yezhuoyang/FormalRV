@@ -3,14 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesLoop1
 /-!
 # The loop label at each prime
 
-This module relates the loop label to each prime: on the prime's region `RegU` it is the prime's input label
-(`stage_in`), off it the prime keeps it (`labU_off`), and after the prime it is the next loop label
-(`stage_out`); the records earlier primes forget lie below `dim` and off the prime's region (`Bk_off`).
+This module relates the loop label to each prime: on the prime's region `RegU` it is the prime's
+input label (`stage_in`), off it the prime keeps it (`labU_off`), and after the prime it is the next
+loop label (`stage_out`); the records earlier primes forget lie below `dim` and off the prime's
+region (`Bk_off`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.PrimesFramed
 
@@ -120,8 +119,7 @@ theorem words_glab (x : Nat × Nat × Nat) (hy : x.2.1 < 2 ^ u "m") :
     HoareUnloop3StepCells.bitWord_testBit_mod, HoareUnloop3StepCells.bitWord_testBit_mod,
     Nat.mod_eq_of_lt hy, Nat.mod_eq_of_lt he]
   all_goals
-    beta_reduce
-    try simp only [glab, labU]
+    simp only [glab, labU]
     first
       | (rw [ite_eq_left ⟨by omega, by omega⟩]; congr 1; omega)
       | (rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩,
@@ -162,7 +160,8 @@ theorem Bk_off (q : Nat) (hq : q ∈ Bk u k) :
 theorem stage_in (N : OnePrimeFramed.OPNum (vk u k)) (hp : 2 ≤ TB.pr (vk u k "i"))
     (x : Nat × Nat × Nat) (hy : x.2.1 < 2 ^ u "m") (q : Nat) (hq : q < u "dim") :
     OnePrimeFramed.L0 TB (vk u k) (dAf TB (vk u k))
-        (bitWord (glab TB u k x) (u "dim"), wordsP (vk u k) (glab TB u k x)) q = glab TB u k x q := by
+        (bitWord (glab TB u k x) (u "dim"), wordsP (vk u k) (glab TB u k x)) q =
+        glab TB u k x q := by
   have hdim : vk u k "dim" = u "dim" := vk_ne u k "dim" (by decide)
   rw [(words_mem TB u G k x hy).1, OnePrimeFramed.L0_eq TB (vk u k) N hp, oneLab_vk u k hk.le]
   by_cases hR : RegU u (u "cb" + k * pW u) (u "recBase" + k * rs u) q
@@ -173,7 +172,8 @@ theorem stage_in (N : OnePrimeFramed.OPNum (vk u k)) (hp : 2 ≤ TB.pr (vk u k "
 theorem stage_out (hp1 : 1 < TB.pr k) (x : Nat × Nat × Nat) (hy : x.2.1 < 2 ^ u "m")
     (q : Nat) (hq : q < u "dim") :
     OnePrimeFramed.outLabel TB (vk u k)
-        (bitWord (glab TB u k x) (u "dim"), wordsP (vk u k) (glab TB u k x)) q = glab TB u (k + 1) x q := by
+        (bitWord (glab TB u k x) (u "dim"), wordsP (vk u k) (glab TB u k x)) q =
+        glab TB u (k + 1) x q := by
   rw [(words_mem TB u G k x hy).1]
   unfold OnePrimeFramed.outLabel
   dsimp only

@@ -23,8 +23,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL PLayout PFam FusedGate Trio phiF phiO phiL
-  toffPorts toffRecords toffV toffVLeaves toffGItems
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
+  PLayout PFam FusedGate Trio phiF phiO phiL toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
@@ -37,7 +38,8 @@ open FormalRV.Compile.PreparationExecution (arity ket)
 open FormalRV.Compile.Passes.Layout
 open scoped Kronecker
 
-variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout} {dc lw k : Nat}
+variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout}
+    {dc lw k : Nat}
   {π π₁ π₂ π₃ : Protocol} {ck : String → Nat} {πm : ProtocolM} {sums : String → Option GSum}
   {C : IdxExpr} {bound : Nat} {F : List Fact}
 
@@ -50,7 +52,8 @@ variable (E : Encoding M N dc lw k) (vcall : VCallAlgebra (Density lw))
 `CX(c,t) CX(c,u)` with its two `Z_c` quarters merged: its five steps run into `4⁴` branches
 (`FuseSteps`), each `1/256 · G (view R) G†` with `G = Π₊(Z_c) + Π₋(Z_c) X_t X_u` (`pair_op`). -/
 theorem simK_fusedPair (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
-    (hR₁ : 0 < π₁.rounds) (hR₂ : 0 < π₂.rounds) {vctx : VContext} {env : Env} (hA : Agrees fams vctx env)
+    (hR₁ : 0 < π₁.rounds) (hR₂ : 0 < π₂.rounds) {vctx : VContext} {env : Env}
+    (hA : Agrees fams vctx env)
     (Γ : LState) {c t u : LFactor} {p : Trio} {a₃ : IdxExpr} {r₆ r₇ : CSite} {w : Nat}
     (width₁ reserve₁ width₂ reserve₂ : IdxExpr)
     (hc : c.lfam ∈ fams) (ht : t.lfam ∈ fams) (hu : u.lfam ∈ fams)
@@ -60,14 +63,17 @@ theorem simK_fusedPair (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
     (hdist : (sdistinct p.r₀ p.r₁ && sdistinct p.r₂ p.r₃ && sdistinct p.r₄ p.r₅ &&
       sdistinct r₆ r₇) = true)
     (hkind : c.lkind = .z ∧ t.lkind = .x ∧ u.lkind = .x)
-    (hwidth₁ : ∀ env : Env, env.eval width₁ = π₁.rounds * cksum ck (parentBlocks (env.target [c, ancillaFactor Γ.cur.logical .z])))
-    (hwidth₂ : ∀ env : Env, env.eval width₂ = π₂.rounds * cksum ck (parentBlocks (env.target [ancillaFactor Γ.cur.logical .x, t, u])))
+    (hwidth₁ : ∀ env : Env, env.eval width₁ =
+    π₁.rounds * cksum ck (parentBlocks (env.target [c, ancillaFactor Γ.cur.logical .z])))
+    (hwidth₂ : ∀ env : Env, env.eval width₂ =
+    π₂.rounds * cksum ck (parentBlocks (env.target [ancillaFactor Γ.cur.logical .x, t, u])))
     (hw0 : 0 < w)
     (hmir : (p.records ++ [r₆, r₇]).all (fun r ↦ !Γ.mirror.contains r.reg) = true)
     (hok : LeavesOK N dc lw callOK vctx (.leaf (.fusedPair c t u p a₃ r₆ r₇)))
     (hq : QOK M qcallOK env
       (fusedBlockM π₁ π₂ c [t, u] Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ w)) :
-    ∃ K, SimK E env Γ (Γ.afterFusedM π₁ π₂ reserve₁ reserve₂ w (p.ports ++ [a₃]) (p.records ++ [r₆, r₇]))
+    ∃ K, SimK E env Γ (Γ.afterFusedM π₁ π₂ reserve₁ reserve₂ w (p.ports ++ [a₃])
+    (p.records ++ [r₆, r₇]))
       (vevalBody (vLeafL N dc lw) vcall vctx (.leaf (.fusedPair c t u p a₃ r₆ r₇)))
       (runBody M qcall env
         (fusedBlockM π₁ π₂ c [t, u] Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ w)) K := by
@@ -148,7 +154,8 @@ theorem simK_fusedPair (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
   have hmP : ∀ a, a = p.a₀ ∨ a = p.a₁ ∨ a = p.a₂ ∨ a = a₃ → a ∈ p.ports ++ [a₃] := by
     intro a ha
     rcases ha with rfl | rfl | rfl | rfl <;> simp [Trio.ports]
-  have hsteps : ∀ st ∈ Fusion.pairSteps (phiF N lw c) (phiF N lw t) (phiF N lw u) p a₃ r₆ r₇, st.OK dc lw 1 vctx := by
+  have hsteps : ∀ st ∈ Fusion.pairSteps (phiF N lw c) (phiF N lw t) (phiF N lw u) p a₃ r₆ r₇,
+    st.OK dc lw 1 vctx := by
     intro st hst
     simp only [Fusion.pairSteps, List.mem_cons, List.not_mem_nil, or_false] at hst
     rcases hst with rfl | rfl | rfl | rfl | rfl
@@ -186,7 +193,8 @@ theorem simK_fusedPair (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
       · rw [List.mem_singleton.mp hv]; exact ⟨hud, hul⟩
       · rw [hXu_prod]; exact hXusq
       · rw [hXu_prod]; exact hXuh
-  have hop : Fusion.stepsOp dc lw 1 vctx (Fusion.pairSteps (phiF N lw c) (phiF N lw t) (phiF N lw u) p a₃ r₆ r₇) =
+  have hop : Fusion.stepsOp dc lw 1 vctx
+    (Fusion.pairSteps (phiF N lw c) (phiF N lw t) (phiF N lw u) p a₃ r₆ r₇) =
       Fusion.eigP A + Fusion.eigM A * product lw tws := by
     rw [hB, ← Fusion.pair_op hAsq hXtsq hXusq hAXt hAXu hXtXu]
     simp only [Fusion.stepsOp, Fusion.PStep.op, Fusion.pairSteps, vWords_two_phi hvc hvt,
@@ -199,16 +207,21 @@ theorem simK_fusedPair (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
     hwidth₁ hwidth₂ hw0 (p.ports ++ [a₃]) (p.records ++ [r₆, r₇]) hmir' 32 (by norm_num) _ ?_ hq
   intro s ω Rx hfix hsq
   have hfix' := hfix.killSrcs
-    (Fusion.stepsPorts_ge (dc := dc) (lw := lw) vctx (Fusion.pairSteps (phiF N lw c) (phiF N lw t) (phiF N lw u) p a₃ r₆ r₇))
-  have hlA : (ω.killSrcs (Fusion.stepsPorts dc lw vctx (Fusion.pairSteps (phiF N lw c) (phiF N lw t) (phiF N lw u) p a₃ r₆ r₇))).Lifts
+    (Fusion.stepsPorts_ge (dc := dc) (lw := lw) vctx
+    (Fusion.pairSteps (phiF N lw c) (phiF N lw t) (phiF N lw u) p a₃ r₆ r₇))
+  have hlA : (ω.killSrcs (Fusion.stepsPorts dc lw vctx
+    (Fusion.pairSteps (phiF N lw c) (phiF N lw t) (phiF N lw u) p a₃ r₆ r₇))).Lifts
       A A := (ω.killSrcs _).lifts_wireOp (hfix' yc.val yc.isLt hcd) _
-  have hG : (ω.killSrcs (Fusion.stepsPorts dc lw vctx (Fusion.pairSteps (phiF N lw c) (phiF N lw t) (phiF N lw u) p a₃ r₆ r₇))).Lifts
+  have hG : (ω.killSrcs (Fusion.stepsPorts dc lw vctx
+    (Fusion.pairSteps (phiF N lw c) (phiF N lw t) (phiF N lw u) p a₃ r₆ r₇))).Lifts
       (Fusion.eigP A + Fusion.eigM A * product lw tws)
       (Fusion.eigP A + Fusion.eigM A * product lw tws) :=
     (ω.killSrcs _).lifts_add (Fusion.lifts_eigP hlA)
       ((ω.killSrcs _).lifts_mul (Fusion.lifts_eigM hlA) (hfix'.lifts htws))
-  refine ⟨Fusion.stepsPorts dc lw vctx (Fusion.pairSteps (phiF N lw c) (phiF N lw t) (phiF N lw u) p a₃ r₆ r₇),
-    Fusion.stepsBranches dc lw 1 vctx (Fusion.pairSteps (phiF N lw c) (phiF N lw t) (phiF N lw u) p a₃ r₆ r₇) s, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨Fusion.stepsPorts dc lw vctx
+    (Fusion.pairSteps (phiF N lw c) (phiF N lw t) (phiF N lw u) p a₃ r₆ r₇),
+    Fusion.stepsBranches dc lw 1 vctx
+    (Fusion.pairSteps (phiF N lw c) (phiF N lw t) (phiF N lw u) p a₃ r₆ r₇) s, ?_, ?_, ?_, ?_, ?_⟩
   · intro y hy
     obtain ⟨ops, a, ra, rb, u', hm, hya⟩ := Fusion.stepsPorts_mem vctx _ y hy
     simp only [Fusion.pairSteps, List.mem_cons, List.not_mem_nil, or_false] at hm

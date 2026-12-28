@@ -3,10 +3,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.MeasAdderShared
 /-!
 # Flag-release primitives shared by the arithmetic callers
 
-This module holds the release primitives shared by the arithmetic callers: `flagW` is the flag wire, the
-top carry slot of the width-`bits+1` layout, and `releaseCell` is the release as a `BaseCom`. `cx_lower`
-and `release_lower` lower the two primitive legs, and `MxLC_release` shows that the release is a one-slot
-mixture, `mxInto_chan_mixture` at the empty fixup.
+This module holds the release primitives shared by the arithmetic callers: `flagW` is the flag wire,
+the top carry slot of the width-`bits+1` layout, and `releaseCell` is the release as a `BaseCom`.
+`cx_lower` and `release_lower` lower the two primitive legs, and `MxLC_release` shows that the
+release is a one-slot mixture, `mxInto_chan_mixture` at the empty fixup.
 -/
 
 set_option autoImplicit false
@@ -35,7 +35,8 @@ for a symbolic `w`, because `Nat.add` recurses on its second argument.  `marFix_
 exactly this and normalised the zero first; so does this.
 
 Note the record index is deliberately not shifted by `off` (`Circ.toBaseCom`'s `.measure` arm
-says so in as many words), which is why `S` appears bare on both sides while `F` needs the rewrite. -/
+says so in as many words), which is why `S` appears bare on both sides while `F` needs the
+rewrite. -/
 
 theorem cx_lower (dim a b : Nat) (venv : List (String × Nat)) :
     (Circ.CX (GExpr.lit a) (GExpr.lit b)).toBaseCom [] dim venv 0
@@ -55,7 +56,7 @@ theorem release_lower (dim F S : Nat) (venv : List (String × Nat)) :
 theorem MxLC_release (dim F S : Nat) (hF : F < dim) (hS : S < dim) (hFS : F ≠ S) :
     MxLC dim S 1 (releaseCell dim F S) (fun f => update f F false) := by
   intro f hf
-  have hfS : f S = false := by simpa using! hf 0 (by omega)
+  have hfS : f S = false := by simpa using hf 0 (by omega)
   -- Two obstacles, both about syntax rather than content, and one answer to both.
   --   (i) `Com.useq` is a constructor, so `Com.useq Com.cskip A` is not the term `A` -- only
   --       `c_eval` of the two agree, which is what `marCell_channel`'s docstring calls the

@@ -3,13 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Spec.HoareL3Pai
 /-!
 # Parsed coherent gUnloop3Round row
 
-This module parses the coherent `gUnloop3Round` row (binders `∀ i ∀ rec ∀α`) from the source as `draftRound`;
-an `example` destructures its `requires` into its conjuncts and `#eval` prints its binders. It states no
-theorem.
+This module parses the coherent `gUnloop3Round` row (binders `∀ i ∀ rec ∀α`) from the source as
+`draftRound`; an `example` destructures its `requires` into its conjuncts and `#eval` prints its
+binders. It states no theorem.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 

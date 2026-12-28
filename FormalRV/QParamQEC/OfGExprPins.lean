@@ -4,18 +4,18 @@ import FormalRV.QParamQEC.OfGExpr
 # Evaluator controls for the source-to-QEC index translation
 
 This module checks the source-to-QEC index translation `ofGExpr` and `ofGPred`. The finite harness
-compares natural-number expressions and 0/1 predicates at explicit scalar environments. Controls cover
-arithmetic tree shape, truncated subtraction, conditional indices, division, remainder, table reads, and
-bit tests. Populated-table controls matter: if both sides use an empty table environment, an incorrect
-translation that replaces a table read by zero can pass. The deliberately incorrect zeroing and
-conditional translators retain that negative coverage; they are test subjects, not executable
-compilation paths.
+compares natural-number expressions and 0/1 predicates at explicit scalar environments. Controls
+cover arithmetic tree shape, truncated subtraction, conditional indices, division, remainder, table
+reads, and bit tests. Populated-table controls matter: if both sides use an empty table environment,
+an incorrect translation that replaces a table read by zero can pass. The deliberately incorrect
+zeroing and conditional translators retain that negative coverage; they are test subjects, not
+executable compilation paths.
 
 `ifLt_image_eval`, `ofGExpr_ifLt_shape`, and `ofGPred_is_guard` are general theorems with the exact
 environment parameters shown in their statements. In particular, the guard bound prevents a
 parameter-branch loop from running twice. The finite comparisons alone are not a universal
-evaluator-equivalence theorem, and the Lean Nat controls do not establish agreement with OCaml machine
-arithmetic or its exception on division by zero.
+evaluator-equivalence theorem, and the Lean Nat controls do not establish agreement with OCaml
+machine arithmetic or its exception on division by zero.
 -/
 
 namespace FormalRV.QParamQEC

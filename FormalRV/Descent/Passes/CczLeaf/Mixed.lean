@@ -175,8 +175,8 @@ theorem matchCcx_spec {d : PauliAlgebra.DistinctWires} {opn : Bool} {rs rest : L
               set W : List RotSym := [⟨false, qz1.exp, [⟨c', .z, .q⟩]⟩,
                 ⟨false, qx1.exp, [⟨c', .x, .q⟩]⟩, ⟨fn, fe, [⟨c', .z, .q⟩]⟩] ++
                 (cczRotsSym a' b' c' ++ [⟨false, qx2.exp, [⟨c', .x, .q⟩]⟩]) with hW
-              have hr : qz1 :: qx1 :: ⟨fn, fe, [⟨c', .z, .q⟩]⟩ :: (cczRotsSym a' b' c' ++ qx2 :: rest') =
-                  W ++ rest' := by
+              have hr : qz1 :: qx1 :: ⟨fn, fe, [⟨c', .z, .q⟩]⟩ ::
+                (cczRotsSym a' b' c' ++ qx2 :: rest') = W ++ rest' := by
                 rw [hW, e1, e2, e5]
                 simp
               have hw : ccxWindow a' b' c' qz1.exp qx1.exp fe qx2.exp e₅ fn ++ rest =
@@ -306,11 +306,11 @@ theorem acc_selects_append (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (
       ∃ G, Inst genv ae env (QParamPPMAST.seqAll (blockList σ n mn (xs.map select ++ B))) G ∧
         ∃ G', rsv pol (G.map measNorm) = some G' ∧
           RotsSound genv ae dim D Bmax Rmax eps cfg env G G' (xs ++ rs)
-  | [], n, mn, _, h => by simpa [Block.anc, Block.recs] using! h
+  | [], n, mn, _, h => by simpa [Block.anc, Block.recs] using h
   | x :: xs, n, mn, hax, h => by
       refine acc_select_cons hcert cfg hL env σ x (hax x (by simp)) ?_
       refine acc_selects_append hcert cfg hL env σ xs _ _ (fun y hy ↦ hax y (by simp [hy])) ?_
-      simpa [Block.anc, Block.recs, Nat.add_assoc] using! h
+      simpa [Block.anc, Block.recs, Nat.add_assoc] using h
 
 /-- **The rotations of a run under the window rules and the cat form's rules, threaded.**  Where
 the head of the run is a Toffoli window and the window rule is on, its template; else, where it is
@@ -339,7 +339,7 @@ theorem mixed_acc_withR (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg
         have hmx' : matchCcx d tof.opens (r :: rs) = some ((a, b, t), rest) := by
           cases hw : tof.window
           · simp [hw] at hmx
-          · simpa [hw] using! hmx
+          · simpa [hw] using hmx
         obtain ⟨e₁, e₂, e₃, e₄, e₅, fneg, hid, hrx, hrl0, d1, d2, d3, d4, d5, hab, hac, hbc⟩ :=
           matchCcx_spec hmx'
         have hrl : rest.length ≤ fuel := by
@@ -361,7 +361,8 @@ theorem mixed_acc_withR (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg
           ⟨t, .z, .q⟩ (by simp)
         simp only [wire, PReg.offset] at ha hb hc
         by_cases hpl : tof.tmpl a b t = .ccxTel a b t
-        · obtain ⟨G2, hi2, G2', hv2, h2⟩ := mixed_acc_withR hcert cfg hL env σ ccz tof d hd read fuel rest
+        · obtain ⟨G2, hi2, G2', hv2, h2⟩ :=
+            mixed_acc_withR hcert cfg hL env σ ccz tof d hd read fuel rest
             (n + 12) (mn + 24) hrl (fun x hx ↦ hax' x (List.mem_append_right _ hx))
           have e : selectRunR ccz tof d read (fuel + 1) (r :: rs) =
               .ccxTel a b t :: selectRunR ccz tof d read fuel rest := by
@@ -383,7 +384,8 @@ theorem mixed_acc_withR (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg
             · rfl
             · exact absurd rfl hpl
             · rfl
-          obtain ⟨G2, hi2, G2', hv2, h2⟩ := mixed_acc_withR hcert cfg hL env σ ccz tof d hd read fuel rest
+          obtain ⟨G2, hi2, G2', hv2, h2⟩ :=
+            mixed_acc_withR hcert cfg hL env σ ccz tof d hd read fuel rest
             (n + 9) (mn + 18) hrl (fun x hx ↦ hax' x (List.mem_append_right _ hx))
           have e : selectRunR ccz tof d read (fuel + 1) (r :: rs) =
               .accxTel a b t :: selectRunR ccz tof d read fuel rest := by
@@ -414,7 +416,8 @@ theorem mixed_acc_withR (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg
           omega
         have hax' : ∀ x ∈ cczRotsSym a b c ++ rest,
             DataAxis D env ae (cfg.dataOff.eval env ae) x.axis := fun x hx ↦ hax x (hrs ▸ hx)
-        obtain ⟨G2, hi2, G2', hv2, h2⟩ := mixed_acc_withR hcert cfg hL env σ true tof d hd read fuel rest
+        obtain ⟨G2, hi2, G2', hv2, h2⟩ :=
+          mixed_acc_withR hcert cfg hL env σ true tof d hd read fuel rest
           (n + 12) (mn + 24) hrl (fun x hx ↦ hax' x (List.mem_append_right _ hx))
         have ha := (hax' ⟨false, .lit 3, [⟨a, .z, .q⟩]⟩ (by simp [cczRotsSym])).bounded
           ⟨a, .z, .q⟩ (by simp)
@@ -466,7 +469,7 @@ theorem mixed_acc_withR (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg
             (rotsSound_quarterX cfg hL env _ _ qx hqc hqe (hax' qx (by simp))).append h2⟩
         rw [← hsel]
         exact acc_select_cons hcert cfg hL env σ qz (hax' qz (by simp))
-          (by rw [hsel]; simpa only [Tmpl.anc, Tmpl.recs] using! hqx)
+          (by rw [hsel]; simpa only [Tmpl.anc, Tmpl.recs] using hqx)
       | none =>
       cases hmp : (if tof.cat then matchCxPair (r :: rs) else none) with
       | some v =>
@@ -562,7 +565,8 @@ theorem mixed_sound_core (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cf
     (hax : ∀ r ∈ ms, DataAxis D env ae (cfg.dataOff.eval env ae) r.axis)
     (hid : check dim env ae (cfg.dataOff.eval env ae) c = true → ∀ ρ,
       idealRotations dim env ae (cfg.dataOff.eval env ae) ms ρ =
-        idealRotations dim env ae (cfg.dataOff.eval env ae) (RunCertificateProducer.rotations c) ρ) :
+        idealRotations dim env ae (cfg.dataOff.eval env ae)
+        (RunCertificateProducer.rotations c) ρ) :
     Sound gs genv ae dim D Bmax Rmax pol eps cfg env st bb am c
       (QParamPPMAST.seqAll (blockList σ n mn
         (selectRunR ccz tof (RunCertificateProducer.distinct c) read ms.length ms))) := by
@@ -586,8 +590,8 @@ theorem mixed_sound_core (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cf
   rw [← hCs.ideal_eq ρ, ← hid hdim ρ, hoff]
 
 /-- **A run at a parameter point, under the window rule.**  A checked source run, compiled
-with or without `S-CCZ` and `S-CCX` and resolved by a certified policy, is sound against the source run
-within the sum of `eps` over its synthesis requests. -/
+with or without `S-CCZ` and `S-CCX` and resolved by a certified policy, is sound against the source
+run within the sum of `eps` over its synthesis requests. -/
 theorem mixed_sound_with (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg : Placement)
     (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv) (σ : Cursor) (ccz : Bool)
     (tof : TofForm)

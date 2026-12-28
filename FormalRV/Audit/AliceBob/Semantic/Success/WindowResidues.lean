@@ -18,8 +18,6 @@ clause 61. The window word and the residue values are Gidney2025's definitions.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Success
 

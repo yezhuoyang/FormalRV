@@ -6,39 +6,40 @@ import FormalRV.Arithmetic.GateShift
 # Lowering of the constant-preparation gadgets `prepConst` and `prepMaskedP`
 
 This module lowers the two constant-preparation gadgets of `Gidney2025.prog` over `gGadgets`.
-`g_prepConst_lower` shows that `prepConst` lowers to the `Gate` `prepareConstRead` and `g_prepMaskedP_lower`
-that `prepMaskedP` lowers to `prepareMaskedConstRead`, at a symbolic width; `g_prepConst_lowerAt` and
-`g_prepMaskedP_lowerAt` give the same at a base offset through `shiftGate`, and `g_prepConst_is_not_trivial`
-and `g_prepMaskedP_is_not_trivial` are anti-vacuity checks. The explicit source rows of both gadgets are
-proved in `HoarePrepContracts`; composition into the higher arithmetic callers is separate.
+`g_prepConst_lower` shows that `prepConst` lowers to the `Gate` `prepareConstRead` and
+`g_prepMaskedP_lower` that `prepMaskedP` lowers to `prepareMaskedConstRead`, at a symbolic width;
+`g_prepConst_lowerAt` and `g_prepMaskedP_lowerAt` give the same at a base offset through
+`shiftGate`, and `g_prepConst_is_not_trivial` and `g_prepMaskedP_is_not_trivial` are anti-vacuity
+checks. The explicit source rows of both gadgets are proved in `HoarePrepContracts`; composition
+into the higher arithmetic callers is separate.
 
 ## Why the gadgets are lowered here
 
 The two gadgets are the pieces between the adder lowerings of `MeasAdderShared` and `gLoop2Step`:
 
     addConstNoCarry(W, d, cb)      = prepConst(W, d)    ; gidneyAddNoCarry(W, cb) ; prepConst(W, d)
-    conditionalAddPNC(W, f, p, cb) = prepMaskedP(W,p,f) ; gidneyAddNoCarry(W, cb) ; prepMaskedP(W,p,f)
+    conditionalAddPNC(W, f, p, cb) = prepMaskedP(W,p,f) ; gidneyAddNoCarry(W, cb) ;
+    prepMaskedP(W,p,f)
 
-They are the same circuits that `FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog` ships, modulo the
-names:
+They are the same circuits that `FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog` ships, modulo
+the names:
 
     Gidney2025.prog     prepMaskedP(W, p, flag):   for 0 ≤ j < W: if (p >> j) % 2 = 1: CX(flag, 3*j)
-    gidney_modadd.prog  maPrepMasked(bits,N,flag): for 0 ≤ k < bits: if (N >> k) % 2 = 1: CX(flag, 3*k)
+    gidney_modadd.prog  maPrepMasked(bits,N,flag): for 0 ≤ k < bits: if (N >> k) % 2 = 1: CX(flag,
+    3*k)
 
-so the `Gate`-level content (`prepareConstRead`, `prepareMaskedConstRead` and their `ascGate` identities) is
-reused, not re-derived. The local part is the elaboration plumbing: the two artifacts differ in the loop
-binder (`j` against `k`), which sits in the `VarEnv` the cell is elaborated under, so the cell lemmas of
-`CorpusArithModularAdder` do not apply as stated.
+so the `Gate`-level content (`prepareConstRead`, `prepareMaskedConstRead` and their `ascGate`
+identities) is reused, not re-derived. The local part is the elaboration plumbing: the two artifacts
+differ in the loop binder (`j` against `k`), which sits in the `VarEnv` the cell is elaborated
+under, so the cell lemmas of `CorpusArithModularAdder` do not apply as stated.
 
-Also `gGadgets` is not `maGadgets`: `elabAt` recurses with the whole gadget list and `List.find?` returns
-the first match, so no lowering transfers for free between two parses. Every statement here is about
-`gGadgets`, settled against `Gidney2025.prog`'s own parse.
+Also `gGadgets` is not `maGadgets`: `elabAt` recurses with the whole gadget list and `List.find?`
+returns the first match, so no lowering transfers for free between two parses. Every statement here
+is about `gGadgets`, settled against `Gidney2025.prog`'s own parse.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 400000
-set_option maxHeartbeats 40000000
 
 namespace FormalRV.Audit.Gidney2025.PrepGadgets
 
@@ -179,15 +180,16 @@ theorem gpcCell_lowerAt (dim off D k F : Nat) (env venv : List (String × Nat))
       hbit
     rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     rfl
-  · have hp : (GPred.testBit (GExpr.lit D) (GExpr.var "j")).eval (("j", k) :: env) aenv = false := by
+  · have hp : (GPred.testBit (GExpr.lit D) (GExpr.var "j")).eval (("j", k) :: env) aenv =
+      false := by
       simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
 theorem gpmCell_lowerAt (dim off P flag k F : Nat) (env venv : List (String × Nat))
     (aenv : ArrEnv := []) :
-    (elabAt gGadgets aenv (F + 6) (("j", 0 + k) :: env) (gpmBody P flag)).toBaseCom aenv dim venv off
-      = some (gateCom dim (prepMaskedCellAt off P flag k)) := by
+    (elabAt gGadgets aenv (F + 6) (("j", 0 + k) :: env) (gpmBody P flag)).toBaseCom aenv dim
+      venv off = some (gateCom dim (prepMaskedCellAt off P flag k)) := by
   rw [Nat.zero_add]
   unfold prepMaskedCellAt
   by_cases hbit : Nat.testBit P k
@@ -195,7 +197,8 @@ theorem gpmCell_lowerAt (dim off P flag k F : Nat) (env venv : List (String × N
       hbit
     rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     rfl
-  · have hp : (GPred.testBit (GExpr.lit P) (GExpr.var "j")).eval (("j", k) :: env) aenv = false := by
+  · have hp : (GPred.testBit (GExpr.lit P) (GExpr.var "j")).eval (("j", k) :: env) aenv =
+      false := by
       simpa using! hbit
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
@@ -224,7 +227,8 @@ theorem g_prepMaskedP_lowerAt (dim off W P flag F : Nat) (env venv : List (Strin
           MapExpr.idM)).toBaseCom aenv dim venv off
       = some (gateCom dim (shiftGate off (prepareMaskedConstRead W P flag))) := by
   show (FormalRV.QParam.unrollAsc
-          (fun k => elabAt gGadgets aenv (F + 6) (("j", 0 + k) :: env) (gpmBody P flag)) W).toBaseCom
+          (fun k => elabAt gGadgets aenv (F + 6) (("j", 0 + k) :: env) (gpmBody P flag))
+          W).toBaseCom
         aenv dim venv off = _
   rw [toBaseCom_unrollAsc_gate aenv venv off _ (prepMaskedCellAt off P flag)
         (fun k => gpmCell_lowerAt dim off P flag k F env venv aenv) W]

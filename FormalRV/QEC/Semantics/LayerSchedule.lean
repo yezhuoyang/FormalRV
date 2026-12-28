@@ -86,7 +86,7 @@ theorem layeringOK_ne_nil {compat : α → α → Bool} {w : Nat} {p : List α} 
     (h : layeringOK compat w p ls = true) : ∀ c ∈ ls, c ≠ [] := by
   intro c hc
   have := (List.all_eq_true.mp (layeringOK_parts h).2.2.1) c hc
-  simpa using! this
+  simpa using this
 
 /-- **Every layer is pairwise compatible** — what a consumer relies on when building the layer's
 gadget. -/
@@ -141,7 +141,7 @@ theorem layeringOK_of {compat : α → α → Bool} {w : Nat} {p : List α} {ls 
     rw [List.all_eq_true]; intro c hcm; exact decide_eq_true (hw c hcm)
   have h3 : ls.all (fun c => !c.isEmpty) = true := by
     rw [List.all_eq_true]; intro c hcm
-    simpa [List.isEmpty_iff] using! hne c hcm
+    simpa [List.isEmpty_iff] using hne c hcm
   have h4 : ls.all (fun c => decide c.Nodup) = true := by
     rw [List.all_eq_true]; intro c hcm; exact decide_eq_true (hnd c hcm)
   have h5 : admissible compat ls = true := by
@@ -253,7 +253,8 @@ theorem serial_layering_always_ok :
     layeringOK neverCompat 1 [0, 1, 2, 3] [[0], [1], [2], [3]] = true := by decide
 
 omit [DecidableEq α] in
-/-- The serial layering runs exactly the program: nothing lost, nothing invented, order preserved. -/
+/-- The serial layering runs exactly the program: nothing lost, nothing invented, order
+preserved. -/
 theorem serial_flatten (p : List α) : (p.map (fun s => [s])).flatten = p := by
   induction p with
   | nil => rfl
@@ -287,11 +288,11 @@ theorem four_measurements_two_merges :
 
 /-! ## §4c. A verified width-2 scheduler — and why the certificate-only rule is amended.
 
-The certificate design of §1 leaves the scheduler deliberately unwritten, because the caller can exhibit the
-certificate.  That reasoning holds **exactly as far as `decide` reaches**.  It does not reach the
-object this development actually schedules: `Descent.groundPPM 2 3 2 2` is 4 998 statements and the
-LP15 ledger counts 25 097 seams, where `decide` is banned on parameters (standing constraint) and
-would not terminate anyway.
+The certificate design of §1 leaves the scheduler deliberately unwritten, because the caller can
+exhibit the certificate.  That reasoning holds **exactly as far as `decide` reaches**.  It does not
+reach the object this development actually schedules: `Descent.groundPPM 2 3 2 2` is 4 998
+statements and the LP15 ledger counts 25 097 seams, where `decide` is banned on parameters (standing
+constraint) and would not terminate anyway.
 
 `serial_layering_ok` is the width-1 escape and it is not enough: it licenses **no parallelism at
 all**.  So the scheduler is written here, once, and *proved* rather than trusted — which keeps the
@@ -314,8 +315,9 @@ def pairable (r : α → α → Bool) (s t : α) : Bool := decide (s ≠ t) && r
 /-- **The greedy width-2 scheduler.**  Walk the program left to right; emit a pair when the next two
 statements pass, otherwise emit the head alone and retry from the next one.
 
-Greedy and adjacent — the weakest useful strategy, so it cannot flatter itself: on a program of forced-sequential pairs it degenerates to the serial layering
-(`greedyLayers_never_is_serial`), and every layer it does merge is one the relation licensed. -/
+Greedy and adjacent — the weakest useful strategy, so it cannot flatter itself: on a program of
+forced-sequential pairs it degenerates to the serial layering (`greedyLayers_never_is_serial`), and
+every layer it does merge is one the relation licensed. -/
 def greedyLayers (r : α → α → Bool) : List α → List (List α)
   | [] => []
   | [s] => [[s]]
@@ -365,7 +367,7 @@ theorem greedyLayers_spec (r : α → α → Bool) : ∀ p : List α,
       · exact hall c hc
   | case4 s t rest hp ih =>
       obtain ⟨hf, hall⟩ := ih
-      have hf' : pairable r s t = false := by simpa using! hp
+      have hf' : pairable r s t = false := by simpa using hp
       rw [greedyLayers_split r s t rest hf']
       refine ⟨by simp [hf], ?_⟩
       intro c hc
@@ -376,8 +378,8 @@ theorem greedyLayers_spec (r : α → α → Bool) : ∀ p : List α,
 /-- **The scheduler emits a checked layering, for every program and every relation.**
 
 This is the width-2 counterpart of `serial_layering_ok`, and it is what makes a *parallel* schedule
-of a thousands-statement program constructible at all.  No hypothesis: whatever the relation refuses,
-the scheduler serialises. -/
+of a thousands-statement program constructible at all.  No hypothesis: whatever the relation
+refuses, the scheduler serialises. -/
 theorem greedy_layering_ok (r : α → α → Bool) (p : List α) :
     layeringOK r 2 p (greedyLayers r p) = true := by
   obtain ⟨hf, hall⟩ := greedyLayers_spec r p
@@ -395,7 +397,7 @@ theorem greedyLayers_length_le (r : α → α → Bool) : ∀ p : List α,
       rw [greedyLayers_pair r s t rest hp]
       simp only [List.length_cons] at *; omega
   | case4 s t rest hp ih =>
-      rw [greedyLayers_split r s t rest (by simpa using! hp)]
+      rw [greedyLayers_split r s t rest (by simpa using hp)]
       simp only [List.length_cons] at *; omega
 
 /-- **…and it cannot beat halving.**  `2 · layers ≥ |p|` at width 2, unconditionally.
@@ -415,7 +417,7 @@ theorem greedyLayers_length_ge (r : α → α → Bool) : ∀ p : List α,
       rw [greedyLayers_pair r s t rest hp]
       simp only [List.length_cons] at *; omega
   | case4 s t rest hp ih =>
-      rw [greedyLayers_split r s t rest (by simpa using! hp)]
+      rw [greedyLayers_split r s t rest (by simpa using hp)]
       simp only [List.length_cons] at *; omega
 
 /-! ### The negative controls — the layer count must be attributable to the relation. -/
@@ -433,7 +435,7 @@ theorem greedyLayers_of_never {r : α → α → Bool} (hr : ∀ a b, r a b = fa
   | case2 s => rfl
   | case3 s t rest hp ih => simp [pairable, hr] at hp
   | case4 s t rest hp ih =>
-      rw [greedyLayers_split r s t rest (by simpa using! hp)]; simp [ih]
+      rw [greedyLayers_split r s t rest (by simpa using hp)]; simp [ih]
 
 /-- The instance, on the relation `§4`'s controls use. -/
 theorem greedyLayers_never_is_serial : ∀ p : List α,

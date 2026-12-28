@@ -3,11 +3,12 @@ import FormalRV.Compile.Lowering.Walk.Choice.ChoiceLowering
 /-!
 # Transport across administrative scalar bindings
 
-This module defines extensional transport across administrative scalar bindings: `Equivalent` relates two
-environments with the same scalar values, tables and resource counters, and `bind` adds an administrative
-binding (`bind_equivalent`). The target environment is retained in measurement actions; only index-dependent
-context assertions are transported (`Equivalent.ports`, `Equivalent.records`, `Equivalent.invariant`,
-`Equivalent.sparse`, `Equivalent.conditions`, `Equivalent.branches`).
+This module defines extensional transport across administrative scalar bindings: `Equivalent`
+relates two environments with the same scalar values, tables and resource counters, and `bind` adds
+an administrative binding (`bind_equivalent`). The target environment is retained in measurement
+actions; only index-dependent context assertions are transported (`Equivalent.ports`,
+`Equivalent.records`, `Equivalent.invariant`, `Equivalent.sparse`, `Equivalent.conditions`,
+`Equivalent.branches`).
 -/
 
 namespace FormalRV.Compile.EnvironmentTransport
@@ -42,7 +43,7 @@ theorem bind_equivalent (env : Environment) (name : String) (value : Nat)
   funext key
   by_cases equal : key = name
   · subst key
-    simpa [bind, List.lookup] using! same.symm
+    simpa [bind, List.lookup] using same.symm
   · simp [bind, List.lookup, beq_eq_false_iff_ne.mpr equal]
 
 theorem Equivalent.represents (h : Equivalent a b) (entry : SymbolicPorts.Export) :
@@ -72,18 +73,18 @@ theorem Equivalent.invariant (h : Equivalent a b)
     valid.bindings.scope.arrays.trans h.arrays, ?_, h.ports.mp valid.bindings.scope.ports⟩,
     h.records.mp valid.bindings.records, ?_⟩, valid.family, valid.dataFamily, ?_, ?_, ?_, ?_,
     valid.names⟩
-  · simpa only [h.eval] using! valid.bindings.scope.placement
-  · simpa only [h.eval] using! valid.bindings.reserved
-  · simpa only [h.eval] using! valid.recordCeiling
-  · simpa only [h.eval, h.physical] using! valid.physicalFloor
-  · simpa only [h.eval, h.syndrome] using! valid.syndromeFloor
-  · simpa only [h.eval, h.record] using! valid.recordFloor
+  · simpa only [h.eval] using valid.bindings.scope.placement
+  · simpa only [h.eval] using valid.bindings.reserved
+  · simpa only [h.eval] using valid.recordCeiling
+  · simpa only [h.eval, h.physical] using valid.physicalFloor
+  · simpa only [h.eval, h.syndrome] using valid.syndromeFloor
+  · simpa only [h.eval, h.record] using valid.recordFloor
 
 theorem Equivalent.sparse (h : Equivalent a b)
     (valid : HierarchicalLowering.SparseInvariant cfg a ctx state cursor) :
     HierarchicalLowering.SparseInvariant cfg b ctx state cursor := by
-  refine ⟨by simpa only [h.eval] using! valid.bound, ?_⟩
-  simpa only [HierarchicalLowering.staticCursor, h.eval] using! h.invariant valid.exact
+  refine ⟨by simpa only [h.eval] using valid.bound, ?_⟩
+  simpa only [HierarchicalLowering.staticCursor, h.eval] using h.invariant valid.exact
 
 theorem Equivalent.conditions (h : Equivalent a b) (op : LocalLowering.Op) :
     LocalLowering.LocalConditions cfg a decls op ↔
@@ -103,7 +104,7 @@ theorem Equivalent.branches (h : Equivalent a b)
     related.records, related.family, related.addressing, ?_⟩⟩
   · intro item member
     exact (h.represents item.1).mp (related.valid.ports item member)
-  · simpa only [h.record_history] using! related.ledger
+  · simpa only [h.record_history] using related.ledger
 
 #verify_clean Equivalent.symm
 #verify_clean Equivalent.eval

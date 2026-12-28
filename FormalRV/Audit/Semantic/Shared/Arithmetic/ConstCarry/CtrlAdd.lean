@@ -14,7 +14,6 @@ label, as functions; the closed form after the release of carries `j, …, nL - 
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Shared.ConstCarry
 
@@ -23,7 +22,8 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair embedU_CCX_pair MixAct XCov_czCom XCov_writeCell)
 open FormalRV.QParamSpec.BasisCZ (czCom)
-open FormalRV.QParamSpec.Basis (mix mix_smul cEval_mix XCov XCov_useq XCov_skip XCov_CNOT XCov_H XCov_X XCov_meas)
+open FormalRV.QParamSpec.Basis
+  (mix mix_smul cEval_mix XCov XCov_useq XCov_skip XCov_CNOT XCov_H XCov_X XCov_meas)
 open GEWordContract (relCell)
 open FormalRV.QParamSpec.BasisCarryTree (carryAtB carryAtB_succ maj3B testBit_add_eq_carry_xor)
 open FormalRV.QParamSpec.BasisRail (bitWord testBit_bitWord)
@@ -87,7 +87,8 @@ include hctl hsep
 
 /-- the top bit takes its sum -/
 theorem top_step {F : Nat → Bool} (h2 : 2 ≤ nL) :
-    topA zB cB nL ctl K (fwdLab zB cB nL (addC ctl K) F (nL - 1)) = revLab zB cB nL ctl K F (nL - 1) := by
+    topA zB cB nL ctl K (fwdLab zB cB nL (addC ctl K) F (nL - 1)) =
+    revLab zB cB nL ctl K F (nL - 1) := by
   unfold ChainW at hctl
   funext w
   unfold topA
@@ -106,14 +107,15 @@ theorem top_step {F : Nat → Bool} (h2 : 2 ≤ nL) :
 AND of the toggled carry below and the register bit -/
 theorem rev_release {F : Nat → Bool} {j : Nat} (h1 : 1 ≤ j) (hj : j + 1 < nL) :
     let G1 := update (revLab zB cB nL ctl K F (j + 1)) (cB + j)
-      (xor (revLab zB cB nL ctl K F (j + 1) (cB + j)) (revLab zB cB nL ctl K F (j + 1) (cB + j - 1)))
+      (xor (revLab zB cB nL ctl K F (j + 1) (cB + j))
+      (revLab zB cB nL ctl K F (j + 1) (cB + j - 1)))
     let G2 := togA cB (addC ctl K) j G1
     G2 (cB + j) = (G2 (cB + j - 1) && G2 (zB + j)) := by
   unfold ChainW at hctl
   have hZ : (zWord zB nL F).testBit j = F (zB + j) := testBit_bitWord _ _ _ (by omega)
   have hA : (addC ctl K (update (revLab zB cB nL ctl K F (j + 1)) (cB + j)
-      (xor (revLab zB cB nL ctl K F (j + 1) (cB + j)) (revLab zB cB nL ctl K F (j + 1) (cB + j - 1)))))
-      = addC ctl K F := by
+      (xor (revLab zB cB nL ctl K F (j + 1) (cB + j))
+      (revLab zB cB nL ctl K F (j + 1) (cB + j - 1))))) = addC ctl K F := by
     unfold addC
     simp (disch := omega) only [update_neq, revLab, ite_eq_right]
   simp only [togA, hA]
@@ -284,7 +286,8 @@ theorem ctlTog2_pair (hc : ctl < dim) {j : Nat} (hw : cB + j - 1 < dim) (hz : zB
         (update (togA cB (addC ctl K) j G) (zB + j)
           (xor (togA cB (addC ctl K) j G (zB + j)) (togA cB (addC ctl K) j G ctl && K.testBit j)))
         (update (togA cB (addC ctl K) j G') (zB + j)
-          (xor (togA cB (addC ctl K) j G' (zB + j)) (togA cB (addC ctl K) j G' ctl && K.testBit j))) := by
+          (xor (togA cB (addC ctl K) j G' (zB + j))
+          (togA cB (addC ctl K) j G' ctl && K.testBit j))) := by
   unfold ctlTog2 togA
   simp only [testBit_addC]
   cases hK : K.testBit j
@@ -321,12 +324,17 @@ variable {r0 : Nat}
 the toggled carry below and the register bit: carry `j` released, its record a fair bit -/
 theorem revC_pair (Ly : AddLay dim zB cB nL ctl r0) {j k : Nat} (h1 : 1 ≤ j) (hj : j + 1 < nL)
     (hk : k < nL - 1) (L L' : Nat → Bool) (hLr : L (r0 + k) = false) (hLr' : L' (r0 + k) = false)
-    (hL : (togA cB (addC ctl K) j (update L (cB + j) (xor (L (cB + j)) (L (cB + j - 1))))) (cB + j) =
-      ((togA cB (addC ctl K) j (update L (cB + j) (xor (L (cB + j)) (L (cB + j - 1))))) (cB + j - 1) &&
+    (hL : (togA cB (addC ctl K) j (update L (cB + j) (xor (L (cB + j)) (L (cB + j - 1)))))
+    (cB + j) =
+      ((togA cB (addC ctl K) j (update L (cB + j) (xor (L (cB + j)) (L (cB + j - 1)))))
+      (cB + j - 1) &&
         (togA cB (addC ctl K) j (update L (cB + j) (xor (L (cB + j)) (L (cB + j - 1))))) (zB + j)))
-    (hL' : (togA cB (addC ctl K) j (update L' (cB + j) (xor (L' (cB + j)) (L' (cB + j - 1))))) (cB + j) =
-      ((togA cB (addC ctl K) j (update L' (cB + j) (xor (L' (cB + j)) (L' (cB + j - 1))))) (cB + j - 1) &&
-        (togA cB (addC ctl K) j (update L' (cB + j) (xor (L' (cB + j)) (L' (cB + j - 1))))) (zB + j))) :
+    (hL' : (togA cB (addC ctl K) j (update L' (cB + j) (xor (L' (cB + j)) (L' (cB + j - 1)))))
+    (cB + j) =
+      ((togA cB (addC ctl K) j (update L' (cB + j) (xor (L' (cB + j)) (L' (cB + j - 1)))))
+      (cB + j - 1) &&
+        (togA cB (addC ctl K) j (update L' (cB + j) (xor (L' (cB + j)) (L' (cB + j - 1)))))
+        (zB + j))) :
     c_eval (revC (dim := dim) zB cB ctl K j (r0 + k)) (outerOf dim L L') =
       (1 / 2 : ℂ) • mix dim [r0 + k]
         (outerOf dim (revCellA zB cB ctl K j L) (revCellA zB cB ctl K j L')) := by
@@ -369,7 +377,8 @@ theorem finC_pair (Ly : AddLay dim zB cB nL ctl r0) (hK : K.testBit 0 = true) (L
       c_eval (Com.embedU (BaseUCom.CNOT ctl zB))
         (c_eval (relCell (czCom dim ctl zB) cB (r0 + (nL - 2))) ρ) := fun ρ ↦ by
     simp only [finC, hK, ite_true, relCell, c_eval_useq]
-  have hX : ∀ w ∈ [r0 + (nL - 2)], XCov dim w (Com.embedU (BaseUCom.CNOT ctl zB) : BaseCom dim) := by
+  have hX : ∀ w ∈ [r0 + (nL - 2)],
+    XCov dim w (Com.embedU (BaseUCom.CNOT ctl zB) : BaseCom dim) := by
     intro w hw
     rw [List.mem_singleton] at hw
     subst hw
@@ -406,8 +415,8 @@ theorem top_pair (Ly : AddLay dim zB cB nL ctl r0) (L L' : Nat → Bool) :
 
 /-- reverse cell `j` does not see an `X` on a wire it does not touch -/
 theorem revC_xcov (Ly : AddLay dim zB cB nL ctl r0) {j r w : Nat} (h1 : 1 ≤ j) (hj : j + 1 < nL)
-    (hw : w < dim) (hwz : w ≠ zB + j) (hwc : w ≠ cB + j) (hwc' : w ≠ cB + j - 1) (hwctl : w ≠ ctl) (hwr : w ≠ r) :
-    XCov dim w (revC (dim := dim) zB cB ctl K j r) := by
+    (hw : w < dim) (hwz : w ≠ zB + j) (hwc : w ≠ cB + j) (hwc' : w ≠ cB + j - 1) (hwctl : w ≠ ctl)
+    (hwr : w ≠ r) : XCov dim w (revC (dim := dim) zB cB ctl K j r) := by
   add_facts Ly
   have hT : XCov dim w (ctlTog (dim := dim) cB ctl K j) := by
     unfold ctlTog; split
@@ -448,7 +457,8 @@ variable {dim : Nat} (zB cB nL ctl K r0 : Nat)
 sweep, the top bit, the reverse sweep (records `r0 + k`), the last release (record `r0 + nL - 2`) -/
 noncomputable def ctrlAddCom : BaseCom dim :=
   Com.useq (initC zB cB ctl K)
-    (Com.useq (FormalRV.QParam.ExE.comAsc (fun k ↦ fwdCell zB cB (ctlTog (dim := dim) cB ctl K) (1 + k))
+    (Com.useq (FormalRV.QParam.ExE.comAsc
+    (fun k ↦ fwdCell zB cB (ctlTog (dim := dim) cB ctl K) (1 + k))
         (nL - 2))
       (Com.useq (Com.embedU (BaseUCom.CNOT (cB + nL - 2) (zB + nL - 1)))
         (Com.useq (topTog zB nL ctl K)

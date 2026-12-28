@@ -105,7 +105,8 @@ theorem bitWeight_le (w : Nat → ℝ) (C : ℝ) (hw : ∀ k, 0 ≤ w k)
     simp only [List.range_one, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero,
       zero_add, Nat.mul_one]
     set r := m - na * (m / na)
-    have hr : ∀ j ∈ List.range r, 3 * w (m - (na * (m / na) + j) + 2) = 3 * w ((r - 1 - j) + 3) := by
+    have hr : ∀ j ∈ List.range r, 3 * w (m - (na * (m / na) + j) + 2) =
+      3 * w ((r - 1 - j) + 3) := by
       intro j hj
       have := List.mem_range.mp hj
       congr 2
@@ -125,7 +126,8 @@ theorem bitWeight_le (w : Nat → ℝ) (C : ℝ) (hw : ∀ k, 0 ≤ w k)
     _ = ne * (3 * C) := by simp [List.sum_replicate, nsmul_eq_mul]
 
 /-- **The printed bit-serial budget under the certified Clifford+T policy is at most
-`nE · 3 · (29·10⁻⁹ + 2⁻²⁸)`**, when the context's `synthEps` table is the policy's per-depth error. -/
+`nE · 3 · (29·10⁻⁹ + 2⁻²⁸)`**, when the context's `synthEps` table is the policy's per-depth
+error. -/
 theorem bitBound_le_cert (de : DefEnv) (fuel : Nat) (c : Ctx) (nE : SExpr) (ne na : Nat)
     (hne : toN (SExpr.evalF de fuel c nE) = ne) (hna : c.lookupVar "nA" = (na : ℂ))
     (hsynEq : ∀ k, (c.lookupArr "synthEps" k).re = ctDepthEps k) :

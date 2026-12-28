@@ -4,11 +4,11 @@ import FormalRV.Compile.Execution.ExecutionMatch
 # Exact rotation contract for the execution matcher
 
 This module checks the exact rotation contract independently of the compiler's commutation flag.
-`accepted_iff` characterizes when `checkAtom` accepts a `ppmRot` leaf against a rotation request, `metadata`
-and `resource_manifest` extract the sign, evaluated exponent and cost, reserved bands, declared code rounds
-and complete addressed axis, `flag_independent` shows the commutation flag does not matter, and
-`noncommuting_refused` rejects non-commuting factors. No particular parameter valuation or logical index is
-privileged.
+`accepted_iff` characterizes when `checkAtom` accepts a `ppmRot` leaf against a rotation request,
+`metadata` and `resource_manifest` extract the sign, evaluated exponent and cost, reserved bands,
+declared code rounds and complete addressed axis, `flag_independent` shows the commutation flag does
+not matter, and `noncommuting_refused` rejects non-commuting factors. No particular parameter
+valuation or logical index is privileged.
 -/
 
 namespace FormalRV.Compile.RotationMatching

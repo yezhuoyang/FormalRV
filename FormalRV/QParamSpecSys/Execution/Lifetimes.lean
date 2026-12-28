@@ -4,21 +4,23 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Allocation ledger for finite system regions
 
-This module defines an explicit allocation ledger for the system AST and nanosecond timing table: keys,
-`Lease` and `Ledger`, the per-operation key lists (`allocationKeys`, `workspaceKeys`, `releasedKeys`,
-`usedKeys`), the transition `validStep`, `advance`, `step` and `run`, and the whole-program `check`. It
-proves validity, ownership, peak and uniqueness facts such as `step_owned_ready`, `run_peak_mono`,
-`run_unique`, `run_peak_attained` and `prefix_live_le_final_peak`.
+This module defines an explicit allocation ledger for the system AST and nanosecond timing table:
+keys, `Lease` and `Ledger`, the per-operation key lists (`allocationKeys`, `workspaceKeys`,
+`releasedKeys`, `usedKeys`), the transition `validStep`, `advance`, `step` and `run`, and the
+whole-program `check`. It proves validity, ownership, peak and uniqueness facts such as
+`step_owned_ready`, `run_peak_mono`, `run_unique`, `run_peak_attained` and
+`prefix_live_le_final_peak`.
 
 ## Scope
 
-This certificate checks finite, straight-line regions. Calls, loops and runtime guards are refused by
-`flatten` (`unsupported_refused`); they require a separately justified composition rule rather than the
-last-iteration projection used by the reporting walks. The initial live sites are an explicit caller
-obligation. Measurement preserves ownership; only `releaseAncilla` releases it, including factory
-workspace. The checker validates identities, allocation widths, allocation readiness, operation exclusion
-and release readiness. It does not establish a stabilizer circuit's quantum meaning, syndrome decoding
-completeness or a physical implementation of a factory; those are separate contracts.
+This certificate checks finite, straight-line regions. Calls, loops and runtime guards are refused
+by `flatten` (`unsupported_refused`); they require a separately justified composition rule rather
+than the last-iteration projection used by the reporting walks. The initial live sites are an
+explicit caller obligation. Measurement preserves ownership; only `releaseAncilla` releases it,
+including factory workspace. The checker validates identities, allocation widths, allocation
+readiness, operation exclusion and release readiness. It does not establish a stabilizer circuit's
+quantum meaning, syndrome decoding completeness or a physical implementation of a factory; those are
+separate contracts.
 -/
 
 namespace FormalRV.QParamSpecSys.Lifetimes
@@ -136,7 +138,7 @@ theorem initial_live_le_peak (ks : List Key) : (initial ks).live.length ≤ (ini
 
 theorem initial_unique (ks : List Key) (h : unique ks = true) :
     ((initial ks).live.map Lease.key).Nodup := by
-  simpa [initial, List.map_map, Function.comp_def] using! (of_decide_eq_true h : ks.Nodup)
+  simpa [initial, List.map_map, Function.comp_def] using (of_decide_eq_true h : ks.Nodup)
 
 /-- A program certificate is tied to its exact supported AST and explicit input allocation. -/
 def check (P : SysParams) (env : String → Nat) (inputs : List Key) (p : SysProg) :
@@ -167,7 +169,7 @@ theorem step_owned_ready {P : SysParams} {env : String → Nat} {L L' : Ledger} 
   have hv := step_valid h
   simp only [validStep, Bool.and_eq_true] at hv
   have ha := List.all_eq_true.mp hv.1.2 k hk
-  simpa [available, List.any_eq_true] using! ha
+  simpa [available, List.any_eq_true] using ha
 
 /-- Recorded peaks never fall when ownership is returned. -/
 theorem step_peak_mono {P : SysParams} {env : String → Nat} {L L' : Ledger} {o : SysOp}
@@ -281,7 +283,7 @@ theorem run_peak_attained {P : SysParams} {env : String → Nat} {os : List SysO
               · exact heq.trans (hmax.trans (Nat.max_eq_right hle))
             · exact Or.inl (heq.trans (hmax.trans (Nat.max_eq_left (by omega))))
           · refine Or.inr ⟨o :: a, b, mid, by simp [hab], ?_, hpeak⟩
-            simpa [run, hs] using! hrun
+            simpa [run, hs] using hrun
 
 /-- One final bound controls every checked prefix, including allocations idle between gates. -/
 theorem prefix_live_le_final_peak {P : SysParams} {env : String → Nat}

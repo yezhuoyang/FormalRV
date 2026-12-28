@@ -6,13 +6,12 @@ import FormalRV.QParamSpec.Hoare.Record.RecordRelativePlacement
 # The conditional readout row of the parsed specification
 
 This module proves the conditional Hoare row owned by the actual parsed readout specification at the
-implementation `mxChain`: the geometry it needs (`geometry`), the exact prepared input (`input_exact`), the
-classicality of the record band (`classical`), and the row at each admitted reading (`row_at`).
+implementation `mxChain`: the geometry it needs (`geometry`), the exact prepared input
+(`input_exact`), the classicality of the record band (`classical`), and the row at each admitted
+reading (`row_at`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025
 
@@ -35,7 +34,7 @@ theorem values_bind {c : Ctx} {v : String → Nat} (hc : Values c v)
     (name : String) (hn : name ∉ names) (z : ℂ) : Values (c.withVar name z) v := by
   intro s hs
   have hne : s ≠ name := by intro he; subst s; exact hn hs
-  simpa [Ctx.withVar, Ctx.lookupVar, hne, Ne.symm hne] using! hc s hs
+  simpa [Ctx.withVar, Ctx.lookupVar, hne, Ne.symm hne] using hc s hs
 
 theorem geometry (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     (hreq : SProp'.holds defs F c row.requires) : Geometry v ∧ v "top" ≤ v "cb" := by

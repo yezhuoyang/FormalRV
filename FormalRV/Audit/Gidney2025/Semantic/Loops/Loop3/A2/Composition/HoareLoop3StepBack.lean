@@ -3,17 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3S
 /-!
 # Forward third-loop step, statements 9-11: add-back and uncopies
 
-This module covers statements 9-11 of the forward third-loop step on a retained pair-sum marginal: the
-saved-sign modular add-back through its parsed conditional row, one record branch at a time
+This module covers statements 9-11 of the forward third-loop step on a retained pair-sum marginal:
+the saved-sign modular add-back through its parsed conditional row, one record branch at a time
 (`back_rows`, `back_pair`, `back_stage`), then the two uncopies through their parsed cascade rows
-(`uncopy_pair`, `uncopy_stage`). The add-back's placement is `backVals`/`backCtx`, its clean input cells
-`backCells`, and its output label and phase of a reading of the saved sign `backL` and `backPhase`. The
-uncopies commute with every branch of the saved record (`uncopy_branch`).
+(`uncopy_pair`, `uncopy_stage`). The add-back's placement is `backVals`/`backCtx`, its clean input
+cells `backCells`, and its output label and phase of a reading of the saved sign `backL` and
+`backPhase`. The uncopies commute with every branch of the saved record (`uncopy_branch`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3StepCells
 
@@ -63,7 +61,7 @@ theorem back_vals (c : Ctx) (v : String → Nat) (hv : ∀ n, c.lookupVar n = (v
   by_cases h4 : n = "rOff"
   · subst n; simp [backCtx, backVals, Ctx.lookupVar]
   simpa [backCtx, backVals, Ctx.lookupVar, h0, h1, h2, h3, h4,
-    Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4] using! hv n
+    Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, Ne.symm h4] using hv n
 
 /-- The parsed add-back row at its placement. -/
 theorem back_rows (B : Nat) (c : Ctx) (v : String → Nat)
@@ -242,8 +240,8 @@ theorem backL_keep (v : String → Nat) (g : Geo v) (m : Nat) (f : Nat → Bool)
   have := g.help_addr; have := g.addr_pp; have := g.pp_cb; have := g.back_eq
   have := g.slot; have := g.slot_dim; have := g.pow_gt
   unfold backL HoareModAddBackFamily.label HoareConstAddCoherent.labIn
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by unfold ModAddBackRow.flagW; omega),
-    ite_eq_right (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_right (by unfold ModAddBackRow.flagW; omega), ite_eq_right (by omega)]
   exact testBit_bitWord _ _ _ (by omega)
 
 theorem rail1W_congr (v : String → Nat) (f f' : Nat → Bool)

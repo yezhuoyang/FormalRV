@@ -11,13 +11,13 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 
 This module proves the position facts the modular-multiplier proofs rely on: `mult_control_idx` lies
 outside the modular-adder workspace and is injective (`mult_control_idx_outside_modadd_workspace`,
-`mult_control_idx_injective`), and `modmult_input_F` decodes to the expected multiplier bits, target,
-read register and clean flags (`mult_input_control_bit`, `mult_input_target_decode`). It gives the
-recursion and range of the accumulator spec (`modmult_acc_spec_succ_true`, `modmult_acc_spec_lt`) and
-the unfolding `modmult_prefix_gate_succ_eq`. It shows that the controlled modular add-constant gate
-commutes with `update` at positions outside its workspace, flag and control
-(`style_controlledModAddConst_gate_commute_update_outside_fun` and its `_qstart` port), and how
-`install_mult_bits_skip_j` acts at each position, e.g. `install_mult_bits_skip_j_at_mult_k_eq`.
+`mult_control_idx_injective`), and `modmult_input_F` decodes to the expected multiplier bits,
+target, read register and clean flags (`mult_input_control_bit`, `mult_input_target_decode`). It
+gives the recursion and range of the accumulator spec (`modmult_acc_spec_succ_true`,
+`modmult_acc_spec_lt`) and the unfolding `modmult_prefix_gate_succ_eq`. It shows that the controlled
+modular add-constant gate commutes with `update` at positions outside its workspace, flag and
+control (`style_controlledModAddConst_gate_commute_update_outside_fun` and its `_qstart` port), and
+how `install_mult_bits_skip_j` acts at each position, e.g. `install_mult_bits_skip_j_at_mult_k_eq`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -292,7 +292,8 @@ its workspace and distinct from both `controlIdx` and `flagPos`.
 
 All sub-helpers are already q_start-parametric:
 - `sqir_conditionalAddConstGate_commute_update_outside_fun`
-  (`sqir_conditionalAddConstGate_commute_update_outside_fun` in `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroControlledModularAddCorrectness.lean`);
+  (`sqir_conditionalAddConstGate_commute_update_outside_fun` in
+  `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroControlledModularAddCorrectness.lean`);
 - `sqir_style_compareConst_candidate_commute_update_outside_fun` (:3132);
 - `sqir_conditionalSubConstGate_commute_update_outside_fun` (:3174);
 - `controlledCompareConst_commute_update_outside_fun` (this file:249);

@@ -5,15 +5,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.ArtifactIsTheCompilat
 /-!
 # GE2021 library rows and parameters
 
-This module fixes the parameters of the library row theorem for the GE2021 library: the artifact's gadget
-rows `geRows`, the count functions `geCnt`, the count names `countS` and `countA`, the gadgets that request
-no synthesis (`quietGadgets`), the record-conditioned rows (`geGivenNames`) and the gadgets with no source
-spec (`geBare`).
+This module fixes the parameters of the library row theorem for the GE2021 library: the artifact's
+gadget rows `geRows`, the count functions `geCnt`, the count names `countS` and `countA`, the
+gadgets that request no synthesis (`quietGadgets`), the record-conditioned rows (`geGivenNames`) and
+the gadgets with no source spec (`geBare`).
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.GadgetRows
 

@@ -4,13 +4,13 @@ import FormalRV.Compile.Artifact.SourceFileEquality
 /-!
 # Total reader for the QPPM/QEC artifact surface
 
-This module is a total reader for a restricted, information-bearing QPPM/QEC surface: `source` reads a
-source file and `target` a QEC file. It preserves parameter expressions and ascending loops, and refuses
-unsupported forms. It constructs ASTs directly from the artifact's lines; no OCaml-exported AST is an
-input, and resource-only legacy projections and partial string parsers are not used. The accepted QEC
-measurement protocol spells out its allocation, `|+>` preparation, named merge, parent extraction, decoded
-records and split. The reader also parses the `noise` block (`readNoise`), and `toSource_correct` shows
-that converting an index expression to source syntax preserves its value.
+This module is a total reader for a restricted, information-bearing QPPM/QEC surface: `source` reads
+a source file and `target` a QEC file. It preserves parameter expressions and ascending loops, and
+refuses unsupported forms. It constructs ASTs directly from the artifact's lines; no OCaml-exported
+AST is an input, and resource-only legacy projections and partial string parsers are not used. The
+accepted QEC measurement protocol spells out its allocation, `|+>` preparation, named merge, parent
+extraction, decoded records and split. The reader also parses the `noise` block (`readNoise`), and
+`toSource_correct` shows that converting an index expression to source syntax preserves its value.
 -/
 
 namespace FormalRV.Compile.ArtifactRead
@@ -404,7 +404,8 @@ def readSourceBlock : Nat → Nat → Lines → Option (List QParamPPMAST × Lin
             else if let some cond := consumePrefix "when " text then do
               let slot ← suffix ":" cond >>= readSlot
               let (items, remaining) ← readSourceBlock fuel (ind + 2) rest
-              if items.isEmpty then none else return (QParamPPMAST.cond slot (sourceSeq items), remaining)
+              if items.isEmpty then none else return (QParamPPMAST.cond slot (sourceSeq items),
+                remaining)
             else return (← readSourceLeaf text, rest)
           let (body, rest) ← step
           let (more, remaining) ← readSourceBlock fuel ind rest
@@ -437,15 +438,18 @@ def readCodeRows : Nat → CodeBlock → Lines → Option (CodeBlock × Lines)
         if ind < 4 then return (code, input)
         if ind != 4 then none else do
           if let some op := consumePrefix "stab " text then
-            readCodeRows fuel { code with stabs := code.stabs ++ [← readCodeOperator (op.length + 1) op] } rest
+            readCodeRows fuel { code with stabs := code.stabs ++
+              [← readCodeOperator (op.length + 1) op] } rest
           else if let some row := consumePrefix "logX" text then
             let (i, op) ← between '[' ']' row
             if (← nat i) != code.logX.length then none else
-              readCodeRows fuel { code with logX := code.logX ++ [← readCodeOperator (op.length + 1) op] } rest
+              readCodeRows fuel { code with logX := code.logX ++
+                [← readCodeOperator (op.length + 1) op] } rest
           else if let some row := consumePrefix "logZ" text then
             let (i, op) ← between '[' ']' row
             if (← nat i) != code.logZ.length then none else
-              readCodeRows fuel { code with logZ := code.logZ ++ [← readCodeOperator (op.length + 1) op] } rest
+              readCodeRows fuel { code with logZ := code.logZ ++
+                [← readCodeOperator (op.length + 1) op] } rest
           else if let some row := consumePrefix "phase " text then
             -- `phase <name> every <period> checks [lo,hi)` (YOKED_COLD_STORAGE_PROPOSAL.md, P1)
             let (name, row) ← cut " every " row
@@ -472,7 +476,8 @@ def readCodeRows : Nat → CodeBlock → Lines → Option (CodeBlock × Lines)
                 let (args, tail) ← between '[' ']' (w.drop g.length)
                 if g.isEmpty || !(trim tail).isEmpty then none else
                   pure (String.ofList g, ← (splitChars ',' args).mapM nat)
-              readCodeRows fuel { code with gates := code.gates ++ [⟨String.ofList name, ops, relabel⟩] } rest
+              readCodeRows fuel { code with gates := code.gates ++
+                [⟨String.ofList name, ops, relabel⟩] } rest
           else none
 
 def readCodeHeader (text : List Char) : Option CodeBlock := do
@@ -525,7 +530,8 @@ def noiseTokens : Nat → List Char → Option (List NoiseTok)
       if c == ' ' then noiseTokens fuel cs
       else if c.isDigit then
         let (ds, rest) := noiseSpan Char.isDigit (c :: cs)
-        return .num (ds.foldl (fun n d ↦ 10 * n + (d.toNat - '0'.toNat)) 0) :: (← noiseTokens fuel rest)
+        return .num (ds.foldl (fun n d ↦ 10 * n + (d.toNat - '0'.toNat)) 0) ::
+          (← noiseTokens fuel rest)
       else if noiseWordStart c then
         let (w, rest) := noiseSpan noiseWordChar (c :: cs)
         return .word (String.ofList w) :: (← noiseTokens fuel rest)
@@ -737,7 +743,8 @@ def readSourceHeaders : Nat → SourceFile → Lines → Option SourceFile
           -- The block continues on the indented lines below the keyword.
           let block := (rest.takeWhile fun line ↦ line.1 != 0).map fun line ↦ trim line.2
           let noise ← readNoise (trim first :: block)
-          readSourceHeaders fuel { f with noise := some noise } (rest.dropWhile fun line ↦ line.1 != 0)
+          readSourceHeaders fuel { f with noise := some noise }
+            (rest.dropWhile fun line ↦ line.1 != 0)
       else if (consumePrefix "amps " text).isSome || (consumePrefix "define " text).isSome then
         -- Like the native parser, these source-specification declarations have no
         -- executable AST field. An unsupported function in an index still fails sourceExpr.
@@ -828,7 +835,8 @@ def readMergeAxis (text : List Char) : Option (LTarget × Option Fan) :=
       let axis ← readTarget (fixed.length + 1) fixed
       return (axis, some (← readFan prod))
 
-def readRecord (text : List Char) : Option ((FormalRV.QParamQEC.Syntax.CReg × Band) × List Char) := do
+def readRecord (text : List Char) : Option ((FormalRV.QParamQEC.Syntax.CReg × Band) × List Char) :=
+  do
   if let some rest := consumePrefix "c" (trim text) then
     let (b, tail) ← readBand rest
     return ((.cRec, b), tail)
@@ -920,7 +928,8 @@ def readTargetLeafWithFamilies (families : List String) (depth : Nat) (parents :
     let comm ← if same rest "commuting=proved" then some true
       else if same rest "commuting=required" then some false else none
     if parents.any (fun pair ↦ equal pair.1 name) then none else
-      return (.mergeOp axis (some ⟨ty, name, anc, checks, out, comm, fan⟩), (name, axis, fan) :: parents)
+      return (.mergeOp axis (some ⟨ty, name, anc, checks, out, comm, fan⟩), (name, axis, fan) ::
+        parents)
   else if let some rest := consumePrefix "extract " text then
     let (addr, rest) ← cut " rounds=" rest
     let addr ← readAddress addr
@@ -979,7 +988,8 @@ def readTargetLeafWithFamilies (families : List String) (depth : Nat) (parents :
       return (.condFrame [wrap (.src reg idx)] (← readTarget (rest.length + 1) rest), parents)
     else
       let ((reg, band), rest) ← readRecord rest
-      return (.condFrame [wrap (.bits reg band depth)] (← readTarget (rest.length + 1) rest), parents)
+      return (.condFrame [wrap (.bits reg band depth)] (← readTarget (rest.length + 1) rest),
+        parents)
   else if let some rest := consumePrefix "frame " text then
     return (.frame (← readTarget (rest.length + 1) rest), parents)
   else none
@@ -1021,13 +1031,15 @@ def readTargetBlockWithFamilies (families : List String) :
             else if let some (v, lo, hi) := readFor text then do
               let (items, _, remaining) ←
                 readTargetBlockWithFamilies families fuel (ind + 2) (depth + 1) parents rest
-              if items.isEmpty then none else return (Prog.forRange v lo hi (targetSeq items), parents, remaining)
+              if items.isEmpty then none else return (Prog.forRange v lo hi (targetSeq items),
+                parents, remaining)
             else if let some selectorText := consumePrefix "when " text then do
               let selectorText ← suffix ":" selectorText
               let selectors ← readSelectors (selectorText.length + 1) depth selectorText
               let (items, _, remaining) ←
                 readTargetBlockWithFamilies families fuel (ind + 2) depth parents rest
-              if items.isEmpty then none else return (Prog.guard selectors (targetSeq items), parents, remaining)
+              if items.isEmpty then none else return (Prog.guard selectors (targetSeq items),
+                parents, remaining)
             else if let some (statement, nextParents) :=
                 readTargetLeafWithFamilies families depth parents text then
               some (Prog.stmt statement, nextParents, rest)

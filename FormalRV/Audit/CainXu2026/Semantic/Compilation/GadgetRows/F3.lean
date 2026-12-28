@@ -4,12 +4,11 @@ import FormalRV.Audit.CainXu2026.Semantic.Compilation.GadgetRows.Defs
 # Cain–Xu gadget rows: the row table's define table
 
 This module proves `cx_defs`: the row table's define table `xCX_defs` is the source's `define` table
-`xCX_srcDefs` followed by the count functions `cxCnt`, checked by `qppm_kernel_rfl`. `Facts` assembles it
-with the other kernel facts of the library.
+`xCX_srcDefs` followed by the count functions `cxCnt`, checked by `qppm_kernel_rfl`. `Facts`
+assembles it with the other kernel facts of the library.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.CainXu2026.Compilation.GadgetRows
 

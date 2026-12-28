@@ -9,30 +9,31 @@ import Mathlib.Tactic.FieldSimp
 # Gidney–Ekerå abstract-circuit cost formulas
 
 This module formalizes over `ℚ` the cost formulas of Gidney–Ekerå's abstract circuit model
-(arXiv:1905.09749, main.tex:685–731) with the paper's parameters `g_exp = g_mul = 5`, `g_sep = 1024`,
-`g_pad ≈ 3 lg n + 10` and `n_e = 1.5 n`; these are the paper's accounting formulas, not counts derived
-from a circuit, which live in `WindowedCircuit` (`windowedMulCircuit_toffoli`, `composedModExp_toffoli`,
-`width`). It defines `lookupAdditionCount`, `perLookupToffoli` and `toffoliCount`, proves the exact closed
-form `toffoliCount_closed` (leading coefficient `123/512 ≈ 0.2402`, which the paper rounds up to `0.3`),
-and proves `toffoliCount_le_paper`, `toffoliCount_rsa2048` and `measurementDepth_le_paper` against the
-reported `0.3 n³ + 0.0005 n³ lg n` Toffolis and `500 n² + n² lg n` measurement depth. It also covers the
-`3n` work-register qubits (`workRegisterQubits_eq`), the constant approximation deviation
-(`totalDeviation_eq_const`, `totalDeviation_le`) and the same formulas with the windows, runway separation
-and padding as arguments (`toffoliCountAt`, `toffoliCount_eq_at`). The per-lookup Toffoli term uses
-`2^{g_exp+g_mul}` in place of the printed `2^{g_exp+g_pad}` (main.tex:712), since only `g_mul` reproduces
-the reported `0.2 n_e n²`.
+(arXiv:1905.09749, main.tex:685–731) with the paper's parameters `g_exp = g_mul = 5`,
+`g_sep = 1024`, `g_pad ≈ 3 lg n + 10` and `n_e = 1.5 n`; these are the paper's accounting formulas,
+not counts derived from a circuit, which live in `WindowedCircuit` (`windowedMulCircuit_toffoli`,
+`composedModExp_toffoli`, `width`). It defines `lookupAdditionCount`, `perLookupToffoli` and
+`toffoliCount`, proves the exact closed form `toffoliCount_closed` (leading coefficient
+`123/512 ≈ 0.2402`, which the paper rounds up to `0.3`), and proves `toffoliCount_le_paper`,
+`toffoliCount_rsa2048` and `measurementDepth_le_paper` against the reported
+`0.3 n³ + 0.0005 n³ lg n` Toffolis and `500 n² + n² lg n` measurement depth. It also covers the `3n`
+work-register qubits (`workRegisterQubits_eq`), the constant approximation deviation
+(`totalDeviation_eq_const`, `totalDeviation_le`) and the same formulas with the windows, runway
+separation and padding as arguments (`toffoliCountAt`, `toffoliCount_eq_at`). The per-lookup Toffoli
+term uses `2^{g_exp+g_mul}` in place of the printed `2^{g_exp+g_pad}` (main.tex:712), since only
+`g_mul` reproduces the reported `0.2 n_e n²`.
 
 ## Scope
 
 The formulas check that the paper's accounting is internally consistent; this module does not claim
-that they are the T-count of a verified circuit. The paper calls its figures approximate upper bounds
-(l.731), and its `0.3` comes from rounding `LookupAdditionCount ≈ 0.08·n·n_e` up to `0.1·n·n_e`
-(l.704–705); the module proves both the exact coefficients and that they lie below the reported ones.
-The circuit-derived counts in `WindowedCircuit` are for the unoptimized construction:
-`windowedMulCircuit_toffoli_padded` and `width_windowedMulCircuit_padding` show that the `lg n` terms
-are the adder over, and the qubits of, the coset padding. The paper's `0.3 n³` additionally relies on
-Gray-code lookup with measurement-based uncomputation (the `4·w·2^w` to `2^w` lookup saving) and on
-oblivious carry runways.
+that they are the T-count of a verified circuit. The paper calls its figures approximate upper
+bounds (l.731), and its `0.3` comes from rounding `LookupAdditionCount ≈ 0.08·n·n_e` up to
+`0.1·n·n_e` (l.704–705); the module proves both the exact coefficients and that they lie below the
+reported ones. The circuit-derived counts in `WindowedCircuit` are for the unoptimized construction:
+`windowedMulCircuit_toffoli_padded` and `width_windowedMulCircuit_padding` show that the `lg n`
+terms are the adder over, and the qubits of, the coset padding. The paper's `0.3 n³` additionally
+relies on Gray-code lookup with measurement-based uncomputation (the `4·w·2^w` to `2^w` lookup
+saving) and on oblivious carry runways.
 
 Parameters (main.tex:690): `g_pad = 2 lg n + lg n_e + 10 ≈ 3 lg n + 10`, with `n_e = 1.5 n` the
 Ekerå–Håstad exponent length. The `g_mul` correction follows l.594, where the lookup table is

@@ -150,7 +150,8 @@ theorem card_not_subOk {n kap K X : Nat} (hk : kap ≤ n) (hK : K ≤ 2 ^ n) (hX
       exact ⟨Nat.mod_lt _ (by omega), hT.2⟩
     · simp only [mem_coe, mem_filter, mem_range] at ha hb
       have e : (X + (p - 1 - a)) % p = (X + (p - 1 - b)) % p := by
-        rw [show p - 1 - a = 2 ^ n - 1 - a - K by omega, show p - 1 - b = 2 ^ n - 1 - b - K by omega]
+        rw [show p - 1 - a = 2 ^ n - 1 - a -
+          K by omega, show p - 1 - b = 2 ^ n - 1 - b - K by omega]
         exact h
       have e2 := Nat.ModEq.add_left_cancel' X e
       unfold Nat.ModEq at e2
@@ -333,7 +334,8 @@ theorem eq_of_bits_const {tau y : Nat} {b : Bool} (hy : y < 2 ^ tau)
 /-- **A number of `n` bits whose top `tau` bits equal its low bit**: its top `tau` bits are all
 clear or all set. -/
 theorem top_of_topAll {n tau V : Nat} (htn : tau ≤ n)
-    (h : topAll n tau V = true) : V / 2 ^ (n - tau) % 2 ^ tau ∈ ({0, 2 ^ tau - 1} : Finset Nat) := by
+    (h : topAll n tau V = true) :
+    V / 2 ^ (n - tau) % 2 ^ tau ∈ ({0, 2 ^ tau - 1} : Finset Nat) := by
   have hl : ∀ k, ladd (fun m ↦ !(xor (V.testBit m) (V.testBit 0))) n k = true →
       ∀ i < k, V.testBit (n - 1 - i) = V.testBit 0 := by
     intro k

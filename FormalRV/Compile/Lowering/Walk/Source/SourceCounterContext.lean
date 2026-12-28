@@ -3,10 +3,10 @@ import FormalRV.Compile.Lowering.Walk.Source.SourceContextTransport
 /-!
 # Source contexts that differ in one administrative scalar
 
-This module defines agreement away from one administrative scalar (`Apart`). A fresh target loop counter may
-differ without changing source indices, placements or record addresses (`Apart.index`, `Apart.predicate`,
-`Apart.site`, `hidden`). This is weaker than agreement on every name; no equality of stored source or target
-environments is asserted.
+This module defines agreement away from one administrative scalar (`Apart`). A fresh target loop
+counter may differ without changing source indices, placements or record addresses (`Apart.index`,
+`Apart.predicate`, `Apart.site`, `hidden`). This is weaker than agreement on every name; no equality
+of stored source or target environments is asserted.
 -/
 
 namespace FormalRV.Compile.SourceCounterContext

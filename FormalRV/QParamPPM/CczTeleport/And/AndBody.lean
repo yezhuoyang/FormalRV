@@ -139,7 +139,8 @@ theorem andXG_parity (val : Nat → Bool) :
 
 theorem andKG_parity (val : Nat → Bool) (u : List Nat) :
     parityOf val (andKG R u) =
-      (u.all val && andKz (andK1 (val (R 0)) (val (R 1)) (val (R 2))) (val (R 9)) (val (R 11))) := by
+      (u.all val && andKz (andK1 (val (R 0)) (val (R 1)) (val (R 2))) (val (R 9))
+      (val (R 11))) := by
   simp only [andKG, parityOf, List.all_append, List.all_cons, List.all_nil, Bool.and_true]
   generalize u.all val = a
   generalize val (R 0) = v0

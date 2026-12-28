@@ -9,7 +9,6 @@ another that agrees on those names (`QParamSpec.Hoare.assertionHolds_defEnv_cong
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The top-level row's definitions: production and proposed tables agree
 

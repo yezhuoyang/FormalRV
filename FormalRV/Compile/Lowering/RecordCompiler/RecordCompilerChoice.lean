@@ -3,9 +3,9 @@ import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerControl
 /-!
 # Parameter-choice composition for recursive receipts
 
-This module composes parameter choices for recursive receipts: `certificate` builds the receipt of a choice
-and `output` its returned state. Both arms reserve storage, the selected arm supplies the actual histories,
-and only the redundant flat record cache is erased.
+This module composes parameter choices for recursive receipts: `certificate` builds the receipt of a
+choice and `output` its returned state. Both arms reserve storage, the selected arm supplies the
+actual histories, and only the redundant flat record cache is erased.
 -/
 
 namespace FormalRV.Compile.RecordCompilerChoice
@@ -60,7 +60,7 @@ def certificate (indexed : ProductionPredicate.lower predicate = some index)
       fun c member ↦ RecursiveContextTransport.tracks equivalent.symm (tracked c member)
     have chosenHeld : SymbolicSelectorRange.Holds chosen scope := by
       intro bound member
-      simpa only [equivalent.eval] using! held bound member
+      simpa only [equivalent.eval] using held bound member
     have chosenNames := RecursiveChoice.fresh_transport equivalent.symm names
     have chosenReady := PlacedRecursiveAllocation.transport equivalent.symm ready
     have leftOrder := left.ordered chosen
@@ -85,7 +85,7 @@ def certificate (indexed : ProductionPredicate.lower predicate = some index)
               (RecordChoiceSyntax.tree env serial index left.tree right.tree)) _
           rw [selectedSpine]
           simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-            ite_true, chosen] using! replay
+            ite_true, chosen] using replay
         · intro c member
           exact equivalent.scoped_sparse
             (ScopedChoiceContext.left_return (before := erase before.core)
@@ -125,7 +125,7 @@ def certificate (indexed : ProductionPredicate.lower predicate = some index)
               (RecordChoiceSyntax.tree env serial index left.tree right.tree)) _
           rw [selectedSpine]
           simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-            Bool.false_eq_true, ite_false, chosen] using! replay
+            Bool.false_eq_true, ite_false, chosen] using replay
         · intro c member
           exact equivalent.scoped_sparse
             (ScopedChoiceContext.right_return (before := erase before.core)

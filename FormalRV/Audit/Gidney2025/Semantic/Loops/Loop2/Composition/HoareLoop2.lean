@@ -12,8 +12,6 @@ No universal extension of the old prepared-input specification is assumed.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop2
 

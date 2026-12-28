@@ -4,7 +4,8 @@ import FormalRV.Compile.Passes.Validate.ValidateM
 /-!
 # Validation against a renamed program given as data, over a family table
 
-The multi-family form of `FormalRV/Compile/Passes/Validate/ValidateRenamed.lean`: the same lemmas over a family table.
+The multi-family form of `FormalRV/Compile/Passes/Validate/ValidateRenamed.lean`: the same lemmas
+over a family table.
 
 `validateRenamedWith` and `compile_sound_renamedWith` over the layout `L`, `sel`, `μ`, the families
 `fams` and one protocol per target (`π : ProtocolM`); the library form; the program body in parts
@@ -23,8 +24,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL PLayout PFam FusedGate Trio phiF phiO phiL
-  toffPorts toffRecords toffV toffVLeaves toffGItems
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
+  PLayout PFam FusedGate Trio phiF phiO phiL toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.Passes.QecSemantics (FanOK FCallOK)
@@ -46,13 +48,15 @@ open FormalRV.QParamPPM.Instrument (LeafAlgebra Context)
 
 /-- Translation validation of the source `gs`, `p` through the renamed program `gs'`, `p'`
 (the renaming checked under the read map `Rd`), against the summaries `entries`. -/
-def validateRenamedWith (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout) (sel : Chooser) (μ : String → Mode) (Rd : Hygiene.SReads)
+def validateRenamedWith (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout)
+    (sel : Chooser) (μ : String → Mode) (Rd : Hygiene.SReads)
     (gs : PPMGadgetEnv) (p : QParamPPMAST) (gs' : PPMGadgetEnv) (p' : QParamPPMAST)
     (entries : List (String × GSum)) (qgs : List FormalRV.QParamQEC.Syntax.Gadget)
     (body : FormalRV.QParamQEC.Syntax.Prog) : Bool :=
   hygieneOKWith Rd gs gs' p p' && validateProgramWith fams π ck L sel μ gs' entries p' qgs body
 
-variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout} {dc lw k : Nat}
+variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout}
+    {dc lw k : Nat}
   {π : ProtocolM} {ck : String → Nat} {L : FamLayout} {sel : Chooser} {μ : String → Mode}
 
 /-- **The whole program through a given renaming**, as `compile_sound_hygienic`: the printed
@@ -69,8 +73,10 @@ theorem compile_sound_renamedWith (hM : M.Laws) (E : Encoding M N dc lw k)
       (programCeiling L sel μ π.base.eligible entries p') ≤ fuel)
     (hok : ∀ vgs v, frontGadgets L sel μ π.base.eligible gs' = some vgs →
       frontBodyPL L sel μ π.base.eligible p' = some v →
-      LeavesOK N dc lw (CallOKs (sumsOf entries) N dc lw env vgs fuel) { env := env, aenv := aenv, base := 0 } v)
-    (hinfam : InFamilies L sel N dc μ (desugared gs') fuel .global [] (.lit 0) { env := env, aenv := aenv, base := 0 } (desugar p'))
+      LeavesOK N dc lw (CallOKs (sumsOf entries) N dc lw env vgs fuel)
+        { env := env, aenv := aenv, base := 0 } v)
+    (hinfam : InFamilies L sel N dc μ (desugared gs') fuel .global [] (.lit 0)
+      { env := env, aenv := aenv, base := 0 } (desugar p'))
     (hq : QOK M (QCallOK M qgs fuel) (qenv { env := env, aenv := aenv, base := 0 }) body)
     (hfan : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs fuel)
       (qenv { env := env, aenv := aenv, base := 0 }) body)
@@ -82,10 +88,12 @@ theorem compile_sound_renamedWith (hM : M.Laws) (E : Encoding M N dc lw k)
       Sim E (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T := by
   simp only [validateRenamedWith, Bool.and_eq_true] at hvalid
   rw [← eval_hygieneWith _ (Hygiene.sourceLeaf_respects dc lw) hvalid.1]
-  exact compile_sound_programWith hM E hfams hchecks hR hk hvalid.2 fuel env aenv hfuel hok hinfam hq hfan R src r y
+  exact compile_sound_programWith hM E hfams hchecks hR hk hvalid.2 fuel env aenv hfuel hok hinfam
+    hq hfan R src r y
 
 /-- A library through the renamed gadgets `gs'`, against the summaries `entries`. -/
-def validateLibraryRenamedWith (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout) (sel : Chooser) (μ : String → Mode)
+def validateLibraryRenamedWith (fams : List String) (π : ProtocolM) (ck : String → Nat)
+    (L : FamLayout) (sel : Chooser) (μ : String → Mode)
     (Rd : Hygiene.SReads) (gs gs' : PPMGadgetEnv) (entries : List (String × GSum))
     (qgs : List FormalRV.QParamQEC.Syntax.Gadget) : Bool :=
   gadgetsHygienicWith Rd gs gs' && validateLibraryWith fams π ck L sel μ gs' entries qgs
@@ -104,7 +112,8 @@ theorem compile_sound_library_renamedWith (hM : M.Laws) (E : Encoding M N dc lw 
     ∃ c : Certificate, c.entries = entries ∧ frontGadgets L sel μ π.base.eligible gs' = some c.vgs ∧
       (∀ vg ∈ c.vgs, ∃ sg, sumsOf c.entries vg.name = some sg) ∧
       ∀ (P : VarEnv) n, CallsOK E (vcallAlg (N := N) (dc := dc) (lw := lw) c.vgs n)
-        (qcallAlg M qgs n) c.reads.get P (CallOKs (sumsOf c.entries) N dc lw P c.vgs n) (QCallOK M qgs n)
+        (qcallAlg M qgs n) c.reads.get P (CallOKs (sumsOf c.entries) N dc lw P c.vgs n)
+        (QCallOK M qgs n)
         (FCallOK M (wireOf N dc lw k) qgs n) (sums := sumsOf c.entries) (fams := fams) n := by
   simp only [validateLibraryRenamedWith, Bool.and_eq_true] at hvalid
   refine ⟨fun p hp fuel ctx ↦ eval_hygieneWith (Rd := Rd) _ (Hygiene.sourceLeaf_respects dc lw) ?_
@@ -121,14 +130,16 @@ A large program body is checked as its layout (`validateBodyCore`) and its conve
 printed body, which a kernel check then splits into chunks. -/
 
 /-- The laid-out program body. -/
-def bodyLaid (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout) (sel : Chooser) (μ : String → Mode) (sums : String → Option GSum)
+def bodyLaid (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout)
+    (sel : Chooser) (μ : String → Mode) (sums : String → Option GSum)
     (C : FormalRV.QEC.Parametric.IdxExpr) (p : QParamPPMAST) :
     Option FormalRV.QParamQEC.Syntax.Prog :=
   (frontBodyPL L sel μ π.base.eligible p).bind fun v ↦
     (derive fams π ck sums C [] ⟨zeroCursors, [], [], 0, π.base.mirror⟩ 0 v).map (·.1)
 
 /-- `validateBody` without the conversion. -/
-def validateBodyCore (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout) (sel : Chooser) (μ : String → Mode)
+def validateBodyCore (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout)
+    (sel : Chooser) (μ : String → Mode)
     (sums : String → Option GSum) (C : FormalRV.QEC.Parametric.IdxExpr) (p : QParamPPMAST) :
     Bool :=
   match frontBodyPL L sel μ π.base.eligible p with
@@ -138,7 +149,8 @@ def validateBodyCore (fams : List String) (π : ProtocolM) (ck : String → Nat)
       | none => false
       | some _ => freshPlacements p && reservedFree p
 
-theorem validateBody_of_core {fams : List String} {π : ProtocolM} {ck : String → Nat} {L : FamLayout} {sel : Chooser} {μ : String → Mode}
+theorem validateBody_of_core {fams : List String} {π : ProtocolM} {ck : String → Nat}
+    {L : FamLayout} {sel : Chooser} {μ : String → Mode}
     {sums : String → Option GSum} {C : FormalRV.QEC.Parametric.IdxExpr} {p : QParamPPMAST}
     {body : FormalRV.QParamQEC.Syntax.Prog}
     (hc : validateBodyCore fams π ck L sel μ sums C p = true)

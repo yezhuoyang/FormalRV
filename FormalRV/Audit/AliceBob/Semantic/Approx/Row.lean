@@ -3,23 +3,21 @@ import FormalRV.Audit.AliceBob.Semantic.Approx.Run
 /-!
 # The `abApproxModexp` row at its body's lowering
 
-This module proves the row of `abApproxModexp` at its body's lowering `abACmd` (the mask, the prime loop
-`abLoopC` and the tail, in the parsed order). The `assumes` family is the clean input family
+This module proves the row of `abApproxModexp` at its body's lowering `abACmd` (the mask, the prime
+loop `abLoopC` and the tail, in the parsed order). The `assumes` family is the clean input family
 (`ab_a_in_density`); the mask, the prime loop and the tail carry it to the output family
 (`ab_approx_run`); and once every record is forgotten the state is the `ensures` family
-(`ab_a_out_density`, `ab_a_rest`). `ab_a_blockAt` proves the row at one context, and `ab_a_block` and
-`ab_a_row` give the block and the row at the body's lowering.
+(`ab_a_out_density`, `ab_a_rest`). `ab_a_blockAt` proves the row at one context, and `ab_a_block`
+and `ab_a_row` give the block and the row at the body's lowering.
 
 The row's columns are Gidney2025's families `famIn` and `famOut` (`abarow_assumes_fam`,
 `abarow_ensures_fam`), so their vectors, their wires and the writers' labels are that audit's
-(`Composition/ApproxModexp/ApproxBlock`, `ApproxBasis`, `ApproxBasis2`). The module follows Gidney2025's
-`Composition/ApproxModexp/ApproxRow` (`a_blockAt`, `a_block`, `a_row`), which reads the `gApproxModexp`
-row.
+(`Composition/ApproxModexp/ApproxBlock`, `ApproxBasis`, `ApproxBasis2`). The module follows
+Gidney2025's `Composition/ApproxModexp/ApproxRow` (`a_blockAt`, `a_block`, `a_row`), which reads the
+`gApproxModexp` row.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Approx
 
@@ -153,8 +151,9 @@ theorem ab_a_block (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv 
   unfold Block
   rw [abarow_binders_amp]
   intro α hr
-  exact ab_a_blockAt F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using! hu s)
-    (fun n ↦ by simpa [Ctx.lookupArr] using! ht n) (fun n ↦ by simpa [Ctx.lookupArr] using! hb n) hT hr
+  exact ab_a_blockAt F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hu s)
+    (fun n ↦ by simpa [Ctx.lookupArr] using ht n) (fun n ↦ by simpa [Ctx.lookupArr] using hb n) hT
+    hr
 
 /-- the `abApproxModexp` row at its body's lowering -/
 theorem ab_a_row (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv)

@@ -5,10 +5,11 @@ import FormalRV.QParamPPM.Pauli.PauliAlgebra
 
 This module implements the deferred Clifford frame as one local rewrite of the rotation stream: two
 rotations about the same axis at the same depth merge into one rotation a depth shallower, and an
-opposite-signed pair cancels, so two `π/4` rotations become a Pauli frame update. `findPartner` searches
-for a partner that can be reordered past the rotations in between, `mergeRotsAtDepth` rewrites at one
-depth, and `mergeCliffords` is the pass. Structural pins check the reordering and depth side conditions,
-and an operator harness checks that every pinned rewrite preserves the unitary and shortens the stream.
+opposite-signed pair cancels, so two `π/4` rotations become a Pauli frame update. `findPartner`
+searches for a partner that can be reordered past the rotations in between, `mergeRotsAtDepth`
+rewrites at one depth, and `mergeCliffords` is the pass. Structural pins check the reordering and
+depth side conditions, and an operator harness checks that every pinned rewrite preserves the
+unitary and shortens the stream.
 
 The rewrite is the identity
 
@@ -83,7 +84,8 @@ def findPartner (distinct : DistinctWires) (r : RotSym) :
       else none
 
 /-- **The partner is removed, so the list gets exactly one shorter.**  This is the measure
-`mergeRotsAtDepth` terminates on, and it is why that function is a `def` rather than a `partial def`.
+`mergeRotsAtDepth` terminates on, and it is why that function is a `def` rather than a
+`partial def`.
 
 It was `partial` until this lemma existed, and that made the whole pass unprovable.  A `partial
 def` has no equation lemmas, so no theorem anywhere could unfold it — `#guard`s could observe it and
@@ -195,11 +197,13 @@ parameter point `i = j`.  The three-valued rule refuses, and the stream is retur
 private def zv (v : String) : List PFactorS := [⟨.var v, .z, .q⟩]
 private def xv (v : String) : List PFactorS := [⟨.var v, .x, .q⟩]
 
-#guard mergeRotsAtDepth [] 2 [⟨false, .lit 2, zv "j"⟩, ⟨false, .lit 2, xv "i"⟩, ⟨false, .lit 2, zv "j"⟩]
+#guard mergeRotsAtDepth [] 2
+  [⟨false, .lit 2, zv "j"⟩, ⟨false, .lit 2, xv "i"⟩, ⟨false, .lit 2, zv "j"⟩]
         == [⟨false, .lit 2, zv "j"⟩, ⟨false, .lit 2, xv "i"⟩, ⟨false, .lit 2, zv "j"⟩]
 -- The mutant that must still merge — otherwise the fix is just "refuse everything symbolic".
 --   `Z q[i]` between two `Z q[j]`: same kind, so no wire question is asked and the walk proceeds.
-#guard mergeRotsAtDepth [] 2 [⟨false, .lit 2, zv "j"⟩, ⟨false, .lit 2, zv "i"⟩, ⟨false, .lit 2, zv "j"⟩]
+#guard mergeRotsAtDepth [] 2
+  [⟨false, .lit 2, zv "j"⟩, ⟨false, .lit 2, zv "i"⟩, ⟨false, .lit 2, zv "j"⟩]
         == [⟨false, .lit 1, zv "j"⟩, ⟨false, .lit 2, zv "i"⟩]
 -- And the old rule really did merge the first one — so the two answers differ, and this pin is
 --   observing a behaviour change rather than restating the fix.
@@ -234,7 +238,8 @@ merge did not get weaker, it got a place to put its reason. -/
 #guard mergeCliffords [] [⟨false, .lit 3, zq 0⟩, ⟨false, .lit 3, zq 0⟩]
         == [⟨false, .lit 3, zq 0⟩, ⟨false, .lit 3, zq 0⟩]
 -- …though the rule itself is available at depth 3 when a caller asks for it.
-#guard mergeRotsAtDepth [] 3 [⟨false, .lit 3, zq 0⟩, ⟨false, .lit 3, zq 0⟩] == [⟨false, .lit 2, zq 0⟩]
+#guard mergeRotsAtDepth [] 3 [⟨false, .lit 3, zq 0⟩, ⟨false, .lit 3, zq 0⟩] ==
+  [⟨false, .lit 2, zq 0⟩]
 
 /-! ### §3c. Anti-vacuity — the pass is not the identity, and not a shredder. -/
 #guard (mergeCliffords [] [q4 false 0, q4 false 0]).length < 2
@@ -310,8 +315,8 @@ private def sameOp (n : Nat) (a b : List RotSym) : Bool :=
 -- a two-wire axis, stepped over by a commuting single
 #guard sameOp 3 [⟨false, .lit 2, [⟨.lit 0, .z, .q⟩, ⟨.lit 1, .z, .q⟩]⟩, q4 false 2,
                  ⟨false, .lit 2, [⟨.lit 0, .z, .q⟩, ⟨.lit 1, .z, .q⟩]⟩]
-                (mergeCliffords [] [⟨false, .lit 2, [⟨.lit 0, .z, .q⟩, ⟨.lit 1, .z, .q⟩]⟩, q4 false 2,
-                                 ⟨false, .lit 2, [⟨.lit 0, .z, .q⟩, ⟨.lit 1, .z, .q⟩]⟩])
+                (mergeCliffords [] [⟨false, .lit 2, [⟨.lit 0, .z, .q⟩, ⟨.lit 1, .z, .q⟩]⟩,
+                  q4 false 2, ⟨false, .lit 2, [⟨.lit 0, .z, .q⟩, ⟨.lit 1, .z, .q⟩]⟩])
 -- and a mixed stream where only some pairs merge
 #guard sameOp 3 [q4 false 0, q4 true 1, q4 false 0, q4 false 1, q4 false 2]
                 (mergeCliffords [] [q4 false 0, q4 true 1, q4 false 0, q4 false 1, q4 false 2])

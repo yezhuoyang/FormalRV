@@ -3,10 +3,11 @@ import FormalRV.Compile.Lowering.Walk.PredicateLowering
 /-!
 # Lean model of the production predicate shapes
 
-This module models the predicate shapes used by the OCaml `gexpr.ml`: equality is the product of complementary
-strict comparisons, and a bit test is its zero/one remainder. `raw` builds the index expression and `lower`
-folds it; `raw_sound`, `sound` and `scope_sound` show that folding preserves exact semantics. This is a Lean
-model of those rules, not a proof about execution of the OCaml implementation.
+This module models the predicate shapes used by the OCaml `gexpr.ml`: equality is the product of
+complementary strict comparisons, and a bit test is its zero/one remainder. `raw` builds the index
+expression and `lower` folds it; `raw_sound`, `sound` and `scope_sound` show that folding preserves
+exact semantics. This is a Lean model of those rules, not a proof about execution of the OCaml
+implementation.
 -/
 
 namespace FormalRV.Compile.ProductionPredicate
@@ -80,7 +81,7 @@ theorem scope_sound (scope : FactorCompilation.Scope env ctx cursor base exports
     (accepted : lower predicate = some target) :
     env.eval target = if predicate.eval ctx.env ctx.aenv then 1 else 0 := by
   have law := sound predicate target ctx.env ctx.aenv accepted
-  simpa only [TranslationValidation.Environment.eval, scope.scalars, scope.arrays] using! law
+  simpa only [TranslationValidation.Environment.eval, scope.scalars, scope.arrays] using law
 
 #verify_clean raw_sound
 #verify_clean sound

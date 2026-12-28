@@ -124,7 +124,7 @@ theorem rotsSound_and (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (e
         (c_eval (resetAt dim (cfg.dataOff.eval [] ae + t.eval env ae)) ρ)) := by
   intro st bb am hst
   have hoff : cfg.dataOff.eval env ae = cfg.dataOff.eval [] ae := hL.closed.data env
-  have hm : Function.Injective (litFrom K) := fun i j h ↦ by simpa [litFrom] using! h
+  have hm : Function.Injective (litFrom K) := fun i j h ↦ by simpa [litFrom] using h
   have hbase : (andAfter cfg st (litFrom K)).base.eval [] ae = st.base.eval [] ae + 36 :=
     andAfter_base cfg ae [] st _ _ rfl
   have hclosed : ClosedE ae (andAfter cfg st (litFrom K)).base := fun e ↦ by

@@ -664,8 +664,8 @@ theorem normSq_sum_ite_of_unique {ι : Type*} (A : Finset ι) (P : ι → Prop) 
         ite_eq_right fun hPs => hne (huniq s hs s0 hs0 hPs hP)).trans (ite_eq_left hP)
     rw [e1, e2]
   · have h0 : ∀ s ∈ A, ¬ P s := fun s hs hPs => h ⟨s, hs, hPs⟩
-    rw [sum_eq_zero fun s hs => ite_eq_right (h0 s hs), sum_eq_zero fun s hs => ite_eq_right (h0 s hs),
-      map_zero]
+    rw [sum_eq_zero fun s hs => ite_eq_right (h0 s hs),
+    sum_eq_zero fun s hs => ite_eq_right (h0 s hs), map_zero]
 
 /-- The amplitude of the readings `p.1 = r1 + 2^w1 · r2` on the class `p.2`, for two readouts `K1`,
 `K2` in sequence on the two data words of the class inputs `ψ`. -/

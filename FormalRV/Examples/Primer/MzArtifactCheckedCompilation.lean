@@ -43,7 +43,7 @@ theorem declared_resources (dim Q CB theta phaseNum phaseDen fuel : Nat)
     Q < dim ∧ CB + 2 ≤ dim ∧ Q + 1 ≤ CB := by
   have h := MzPPMSpecSat.mz_pre_reads checkedTarget_defs fuel dim
     (runEnv Q CB theta phaseNum phaseDen) [] hpre
-  simpa [nexpr_eval, runEnv] using! h
+  simpa [nexpr_eval, runEnv] using h
 
 theorem printed_denote (dim Q CB theta phaseNum phaseDen : Nat) :
     Synthesis.denote Synthesis.truncate [] 8 [] dim (.lit 0) (.lit 0) (.add r (.lit 1))
@@ -59,14 +59,16 @@ theorem printed_denote (dim Q CB theta phaseNum phaseDen : Nat) :
 theorem printed_input_channel (dim Q CB theta phaseNum phaseDen fuel : Nat)
     (hCB : CB + 2 ≤ dim) (hQR : Q + 1 ≤ CB) :
     c_eval (mzComC dim Q (CB + 1) CB)
-        (QParamSpec.Hoare.PreparedState checkedTarget_defs fuel (specCtx dim Q CB theta phaseNum phaseDen) dim pre) =
+        (QParamSpec.Hoare.PreparedState checkedTarget_defs fuel
+        (specCtx dim Q CB theta phaseNum phaseDen) dim pre) =
       c_eval (model dim Q CB)
-        (QParamSpec.Hoare.PreparedState checkedTarget_defs fuel (specCtx dim Q CB theta phaseNum phaseDen) dim pre) := by
+        (QParamSpec.Hoare.PreparedState checkedTarget_defs fuel
+        (specCtx dim Q CB theta phaseNum phaseDen) dim pre) := by
   apply MzArtifactChannel.printed_channel dim Q (CB + 1) CB
     (by omega) (by omega) (by omega) (by omega) (by omega)
   have hh := MzPPMSpecSat.mz_input_clean checkedTarget_defs fuel dim
     (runEnv Q CB theta phaseNum phaseDen) [] (CB + 1) (by omega)
-    (by simpa [nexpr_eval, runEnv] using! (show CB + 1 ≠ Q by omega))
+    (by simpa [nexpr_eval, runEnv] using (show CB + 1 ≠ Q by omega))
   exact hh
 
 theorem printed_quantum_spec (dim Q CB theta phaseNum phaseDen fuel : Nat)
@@ -81,11 +83,14 @@ theorem printed_quantum_spec (dim Q CB theta phaseNum phaseDen fuel : Nat)
   refine ⟨?_, ?_⟩
   · simp [post, errorWellFormed, errorArraysBound, errorInputsSupplied, errorValue]
   · change ‖c_eval (mzComC dim Q (CB + 1) CB)
-        (QParamSpec.Hoare.PreparedState checkedTarget_defs fuel (specCtx dim Q CB theta phaseNum phaseDen) dim pre) -
+        (QParamSpec.Hoare.PreparedState checkedTarget_defs fuel
+        (specCtx dim Q CB theta phaseNum phaseDen) dim pre) -
       c_eval (model dim Q CB)
-        (QParamSpec.Hoare.PreparedState checkedTarget_defs fuel (specCtx dim Q CB theta phaseNum phaseDen) dim pre)‖ ≤
+        (QParamSpec.Hoare.PreparedState checkedTarget_defs fuel
+        (specCtx dim Q CB theta phaseNum phaseDen) dim pre)‖ ≤
       errorValue checkedTarget_defs fuel (specCtx dim Q CB theta phaseNum phaseDen) post *
-        ‖QParamSpec.Hoare.PreparedState checkedTarget_defs fuel (specCtx dim Q CB theta phaseNum phaseDen) dim pre‖
+        ‖QParamSpec.Hoare.PreparedState checkedTarget_defs fuel
+        (specCtx dim Q CB theta phaseNum phaseDen) dim pre‖
     rw [printed_input_channel dim Q CB theta phaseNum phaseDen fuel hCB hQR]
     simp [post, errorValue]
 

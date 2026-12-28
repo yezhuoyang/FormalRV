@@ -5,11 +5,12 @@ import FormalRV.QParamSpecSys.Execution.LifetimeFrame
 /-!
 # Released private names stay absent
 
-This module proves that historical SSA and successful ownership execution make a released private name
-permanently absent: `step_untouched`, `run_untouched`, `live_origin`, `released_private`,
+This module proves that historical SSA and successful ownership execution make a released private
+name permanently absent: `step_untouched`, `run_untouched`, `live_origin`, `released_private`,
 `certificate_retired` and `certificate_retired_at`. This is the structural premise needed to defer a
 quantum partial trace across the remaining local operations. It includes factory workspace and every
-actual touched key. No alternative lifetime checker or quantum interpretation of release is introduced.
+actual touched key. No alternative lifetime checker or quantum interpretation of release is
+introduced.
 -/
 
 namespace FormalRV.QParamSpecSys.LifetimeRetirement
@@ -56,7 +57,7 @@ theorem run_untouched {before after : Ledger} {ops : List SysOp}
       exact unopened (List.mem_append_right _ h)
     obtain ⟨head, absentMiddle⟩ := step_untouched first absent unopenedHead
     obtain ⟨tail, absentFinal⟩ := ih rest absentMiddle unopenedTail
-    exact ⟨by simpa only [List.mem_cons, forall_eq_or_imp] using! ⟨head, tail⟩, absentFinal⟩
+    exact ⟨by simpa only [List.mem_cons, forall_eq_or_imp] using ⟨head, tail⟩, absentFinal⟩
 
 /-- Every live identity comes from an explicit input or an actual prior allocation/workspace. -/
 theorem live_origin {before after : Ledger} {ops : List SysOp}

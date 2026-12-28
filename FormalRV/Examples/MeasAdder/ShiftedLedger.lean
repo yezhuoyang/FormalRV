@@ -5,13 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.MeasAdderShared
 /-!
 # The measured adder's reverse-sweep and forward cells at an offset
 
-This module gives the channel half of placing the measured adder under `@ shift(off)`, as the step gadgets of
-`Gidney2025.prog` are: quantum wires move to `off + q` while the record index stays unshifted, so `MxLC dim CB m`
-does not move and the data maps become `shiftMap off (...)` from `MeasAdder.Shift`. It proves the offset fixup
-and release (`mlrFixAt_fixes`, `ma_release_chanAt`), the two reverse-sweep cell lemmas `MxLC_maFirstRevAt` and
-`MxLC_maIntRevAt`, the loop and the carry-free tail at a base (`MxLC_revLoopAt`, `MxLC_ncTailAt`), and on the
-forward side the shifted cell actions (`cxAct_shift`, `vFirstAct_shift`, `vIntAct_shift`), the fold lemma
-`foldl_shiftMap` and the forward cells' basis action (`fpCell_zero_basisAt`, `fpCell_succ_basisAt`), with
+This module gives the channel half of placing the measured adder under `@ shift(off)`, as the step
+gadgets of `Gidney2025.prog` are: quantum wires move to `off + q` while the record index stays
+unshifted, so `MxLC dim CB m` does not move and the data maps become `shiftMap off (...)` from
+`MeasAdder.Shift`. It proves the offset fixup and release (`mlrFixAt_fixes`, `ma_release_chanAt`),
+the two reverse-sweep cell lemmas `MxLC_maFirstRevAt` and `MxLC_maIntRevAt`, the loop and the
+carry-free tail at a base (`MxLC_revLoopAt`, `MxLC_ncTailAt`), and on the forward side the shifted
+cell actions (`cxAct_shift`, `vFirstAct_shift`, `vIntAct_shift`), the fold lemma `foldl_shiftMap`
+and the forward cells' basis action (`fpCell_zero_basisAt`, `fpCell_succ_basisAt`), with
 anti-vacuity checks that the shifted cell differs from the unshifted one.
 -/
 
@@ -19,7 +20,6 @@ open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Examples.MeasAdder
 
@@ -97,8 +97,8 @@ theorem MxLC_maFirstRevAt (dim off CB : Nat) (hd : off + 4 < dim) (hsd : CB < di
       (fun f => ma_cx_chan dim (off + 2) (off + 3) (by omega) (by omega) (by omega) f)
       (fun h hh => by
         have := ma_release_chanAt dim off 0 CB (by omega) hsd (by omega) h
-          (by have := hh 0 (by omega); simpa using! this)
-        simpa using! this)
+          (by have := hh 0 (by omega); simpa using this)
+        simpa using this)
       (Frames_cxA CB (off + 2) (off + 3) (by omega) (by omega))
   exact MxLC_pure_seq (dim := dim) CB CB 1
     (Com.embedU (BaseUCom.CNOT (off + 2) (off + 4)))
@@ -148,7 +148,7 @@ theorem MxLC_maIntRevAt (dim off I CB : Nat) (hI : 1 ≤ I) (hd : off + (3 * I +
       (fun f => ma_cx_chan dim (off + (3 * (I - 1) + 2)) (off + (3 * I + 2))
         (by omega) (by omega) (by omega) f)
       (fun h hh => ma_release_chanAt dim off I CB (by omega) hsd (by omega) h
-        (by have := hh 0 (by omega); simpa using! this))
+        (by have := hh 0 (by omega); simpa using this))
       (Frames_cxA CB (off + (3 * (I - 1) + 2)) (off + (3 * I + 2)) (by omega) (by omega))
   have h2 : MxLC dim CB 1
       (Com.useq (Com.embedU (BaseUCom.CNOT (off + (3 * I + 2)) (off + 3 * (I + 1))))

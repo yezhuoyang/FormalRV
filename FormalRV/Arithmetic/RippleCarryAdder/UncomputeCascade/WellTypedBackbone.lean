@@ -4,13 +4,14 @@ import FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.Correctness
 # Well-typedness of the patched Gidney adder and the bundled adder primitive
 
 This module proves that the patched full faithful no-measurement Gidney adder is `Gate.WellTyped` at
-`adder_n_qubits bits = 3 * bits + 2`: per-step lemmas such as `gidney_adder_bit_step_faithful_first_wellTyped`
-and `gidney_adder_bit_step_faithful_interior_reverse_patched_wellTyped`, cascade lemmas such as
-`gidney_adder_forward_faithful_full_wellTyped` and `gidney_final_cx_cascade_wellTyped`, and the composite
-`gidney_adder_full_faithful_no_measurement_patched_wellTyped`. It then proves
-`gidney_adder_correct_full`, which bundles well-typedness, the target decoding to `(a + b) % 2^bits`,
-the preserved read register and the cleared carry register; it is the theorem the modular-addition layer
-calls. It builds on `Correctness`.
+`adder_n_qubits bits = 3 * bits + 2`: per-step lemmas such as
+`gidney_adder_bit_step_faithful_first_wellTyped` and
+`gidney_adder_bit_step_faithful_interior_reverse_patched_wellTyped`, cascade lemmas such as
+`gidney_adder_forward_faithful_full_wellTyped` and `gidney_final_cx_cascade_wellTyped`, and the
+composite `gidney_adder_full_faithful_no_measurement_patched_wellTyped`. It then proves
+`gidney_adder_correct_full`, which bundles well-typedness, the target decoding to
+`(a + b) % 2^bits`, the preserved read register and the cleared carry register; it is the theorem
+the modular-addition layer calls. It builds on `Correctness`.
 -/
 
 namespace FormalRV.Arithmetic

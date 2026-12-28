@@ -3,12 +3,12 @@ import FormalRV.Arithmetic.Windowed.WindowedModN.CondSub
 /-!
 # Register mod-N reduction with a comparison flag
 
-This module, part of `WindowedModN`, defines `modNReduceFlag`, a constant compare against `N` followed by
-a flag-conditional subtract of `N`, which takes an accumulator in `[0, 2N)` to `[0, N)` and leaves
-`[N ≤ acc]` in the flag. It proves the arithmetic fact `modNReduce_arith` and the general-state bundle
-`modNReduceFlag_state_general`: on a state with clear carry-in, read register and flag and accumulator
-`x < 2N`, the accumulator becomes `x mod N`, read and carry stay clear, the flag holds `[N ≤ x]`, and
-everything outside the workspace and the flag is untouched.
+This module, part of `WindowedModN`, defines `modNReduceFlag`, a constant compare against `N`
+followed by a flag-conditional subtract of `N`, which takes an accumulator in `[0, 2N)` to `[0, N)`
+and leaves `[N ≤ acc]` in the flag. It proves the arithmetic fact `modNReduce_arith` and the
+general-state bundle `modNReduceFlag_state_general`: on a state with clear carry-in, read register
+and flag and accumulator `x < 2N`, the accumulator becomes `x mod N`, read and carry stay clear, the
+flag holds `[N ≤ x]`, and everything outside the workspace and the flag is untouched.
 -/
 
 namespace FormalRV.Shor.WindowedCircuit

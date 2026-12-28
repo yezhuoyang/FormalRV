@@ -111,11 +111,12 @@ def parseRoundsE (s : String) : Option IdxExpr :=
 /-- `c[e]` — one outcome slot, spelled exactly as `Render.cslotOf` prints it. -/
 def parseCSlot (s : String) : Option IdxExpr :=
   let t := s.trimAscii.copy
-  if t.startsWith "c[" && t.endsWith "]" then parseIdx ((t.drop 2).toString.dropEnd 1).copy else none
+  if t.startsWith "c[" && t.endsWith "]" then parseIdx
+    ((t.drop 2).toString.dropEnd 1).copy else none
 
 /-- The corridor a `request` presents.  `route[r,c0,w)` keeps the row (a corridor's row is what
-distinguishes it from the ancilla band, `routeRegionOf` in `FormalRV/QParamQEC/Render.lean`); `anc[lo,hi)` is read into row 2,
-which is the routing band by the same declared convention. -/
+distinguishes it from the ancilla band, `routeRegionOf` in `FormalRV/QParamQEC/Render.lean`);
+`anc[lo,hi)` is read into row 2, which is the routing band by the same declared convention. -/
 def parseRouteE (s : String) : Option RegionE :=
   let t := s.trimAscii.copy
   if t.startsWith "route[" && t.endsWith ")" then
@@ -130,9 +131,9 @@ def parseRouteE (s : String) : Option RegionE :=
 
 /-- The ancilla band an `alloc` opens.
 
-The width is built as `.sub hi lo`, literally.  `Render.halfOpen` (`FormalRV/QParamQEC/Render.lean`) recovers
-`hi` exactly when the width is that difference and writes `lo + w` otherwise — the same number, a
-different `IdxExpr`, and no normaliser may be used to make the two one. -/
+The width is built as `.sub hi lo`, literally.  `Render.halfOpen` (`FormalRV/QParamQEC/Render.lean`)
+recovers `hi` exactly when the width is that difference and writes `lo + w` otherwise — the same
+number, a different `IdxExpr`, and no normaliser may be used to make the two one. -/
 def ancRegionE (r : RangeE) : RegionE := .rect (.lit 1) r.lo (.sub r.hi r.lo)
 
 /-- `for LO <= v < HI:`.  `≤` is normalised before the split, exactly as the `.prog` and
@@ -272,7 +273,8 @@ def nextInd : Lines → Nat
 **Dispatch order is the hazard.**  A gadget call matches "anything ending in `)`", and
 `extract … -> c[lo,hi)`, `decode … c[lo,hi)`, `magic … -> anc[lo,hi)` and `ppmrotQEC(…) …` all end
 in `)`.  Every keyword production is therefore tested before the call, and the call is last.
-`.qppm`'s `parseBlock` in `FormalRV/QParamPPM/File.lean` records this defect class from the other side. -/
+`.qppm`'s `parseBlock` in `FormalRV/QParamPPM/File.lean` records this defect class from the other
+side. -/
 def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
     Except String (QECProg × RState) :=
   if l.startsWith "extract " then
@@ -610,10 +612,10 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
         -- already become a base and its name is gone).  This is the one point where both are known.
         --
         -- And it is a **syntactic** refusal, not an `Oblig`.  An obligation under a zero-trip
-        --   loop is vacuous at that witness point (§9), so `for 0 <= i < n:` with a point at `n = 0`
-        --   would silently un-check every call in the body.  Register arguments are written text
-        --   and are the same at every parameter point, so nothing is deferred and nothing can be
-        --   skipped.
+        --   loop is vacuous at that witness point (§9), so `for 0 <= i < n:` with a point at
+        --   `n = 0` would silently un-check every call in the body.  Register arguments are written
+        --   text and are the same at every parameter point, so nothing is deferred and nothing can
+        --   be skipped.
         --
         -- The register parameters are the last `nReg` formals, because `readTop` builds
         --   `formals := ixs ++ regs.map regBaseName` — one order, stated in one place.
@@ -646,7 +648,8 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
         --   overlapping support.  Do not try to fix this by re-keying on `patchAt`: the
         --   `BlockKey` docstring records why a base and a prefix sum were both rejected, and those
         --   reasons stand.  Distinctness here is what makes the key faithful — by induction on call
-        --   depth, since the program's own registers are laid out by prefix sum over distinct names.
+        --   depth, since the program's own registers are laid out by prefix sum over distinct
+        --   names.
         match regArgs.zipIdx.findSome? (fun (an, i) =>
                 if (regArgs.take i).contains an then some an else none) with
         | some an =>
@@ -682,7 +685,8 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
 block: every line after a gadget call vanished, all fourteen artifacts silently lost lines
 (`Gidney2025` 1158 → 1000), and the emitter's gate could not see it because the dropped
 statements were inside gadget bodies and the gadget tally was still exactly right
-(`parseCall`, `parseBlock` in `FormalRV/QParamPPM/File.lean`).  This is the single most expensive defect class on this rail.
+(`parseCall`, `parseBlock` in `FormalRV/QParamPPM/File.lean`).  This is the single most expensive
+defect class on this rail.
 
 **The sibling recursion is an accumulator.**  Written the obvious way — recurse for the rest of
 the block, then cons — the descent is once per line, and `GE2021` is 11,082.  `QParamSys` records
@@ -834,10 +838,12 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                     match readBlockAt f cInd C st0 rest [] with
                     | .error e => .error e
                     | .ok (body, st', rest') =>
-                      if body.isEmpty then .error s!"line {ln}: `{nmS.trimAscii.copy}` has an empty body" else
+                      if body.isEmpty then .error
+                        s!"line {ln}: `{nmS.trimAscii.copy}` has an empty body" else
                       readBlockAt f ind C { st' with merges := st.merges } rest'
                         (seqAll ([QECProg.stmt
-                                    (QECStmt.condMerge sel (targetAt C.bases fT) (targetAt C.bases fE))]
+                                    (QECStmt.condMerge sel (targetAt C.bases fT)
+                                    (targetAt C.bases fE))]
                                   ++ body ++ [QECProg.stmt QECStmt.split]) :: acc)
                   | _, _, _, _, _ =>
                     .error s!"line {ln}: expected `<code>[[n,k,d]] T = when parity[c[e]] merge <F> : <F> with anc[lo,hi):`"
@@ -888,7 +894,8 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                 match readBlockAt f cInd C st0 rest [] with
                 | .error e => .error e
                 | .ok (body, st', rest') =>
-                  if body.isEmpty then .error s!"line {ln}: `{nmS.trimAscii.copy}` has an empty body" else
+                  if body.isEmpty then .error
+                    s!"line {ln}: `{nmS.trimAscii.copy}` has an empty body" else
                   readBlockAt f ind C { st' with merges := st.merges } rest'
                     (seqAll ([QECProg.stmt (QECStmt.mergeBatch (tgts.map (targetAt C.bases)))]
                               ++ body ++ [QECProg.stmt QECStmt.split]) :: acc)
@@ -928,7 +935,8 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                 match readBlockAt f cInd C st0 rest [] with
                 | .error e => .error e
                 | .ok (body, st', rest') =>
-                  if body.isEmpty then .error s!"line {ln}: `{nmS.trimAscii.copy}` has an empty body" else
+                  if body.isEmpty then .error
+                    s!"line {ln}: `{nmS.trimAscii.copy}` has an empty body" else
                   readBlockAt f ind C { st' with merges := st.merges } rest'
                     (seqAll ([QECProg.stmt (QECStmt.mergeOp (targetAt C.bases fac)
                                  (some ⟨dp.1, nmS.trimAscii.copy, dp.2.1, dp.2.2, ⟨ar.lo, ar.hi⟩⟩))]

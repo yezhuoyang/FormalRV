@@ -58,7 +58,8 @@ theorem prepW_comm {k k' : Nat} {W : Fin k → Fin n} {W' : Fin k' → Fin n}
     offWire_insertOp (fun t ↦ hd t t') ψ
   have hcomm : insertOp n W ψ * insertOp n W' ψ' = insertOp n W' ψ' * insertOp n W ψ :=
     insertOp_comm_of_offWire ψ hI'
-  have hcommH : (insertOp n W' ψ')ᴴ * (insertOp n W ψ)ᴴ = (insertOp n W ψ)ᴴ * (insertOp n W' ψ')ᴴ := by
+  have hcommH : (insertOp n W' ψ')ᴴ * (insertOp n W ψ)ᴴ = (insertOp n W ψ)ᴴ *
+    (insertOp n W' ψ')ᴴ := by
     rw [← Matrix.conjTranspose_mul, ← Matrix.conjTranspose_mul, hcomm]
   have hres : ∀ σ, resets n (List.ofFn W) (insertOp n W' ψ' * σ * (insertOp n W' ψ')ᴴ) =
       insertOp n W' ψ' * resets n (List.ofFn W) σ * (insertOp n W' ψ')ᴴ := fun σ ↦
@@ -119,7 +120,8 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.CanonicalSourceExecution (Word product)
 open FormalRV.Compile.EncodingIsometry (encodeDensity)
-open FormalRV.Compile.Passes.WireView (prepW bits OffWire offWire_product prepW_mul_left prepW_mul_right)
+open FormalRV.Compile.Passes.WireView
+  (prepW bits OffWire offWire_product prepW_mul_left prepW_mul_right)
 open FormalRV.Compile.PreparationExecution (arity ket)
 open scoped Kronecker
 
@@ -151,7 +153,8 @@ every encoded state: the product's logical words are off the prepared wires, and
 the encoding (`Encoding.logical`).  The product's Hermiticity is the model law. -/
 theorem Encoding.deliver_logical (E : Encoding M fam dc lw k)
     {sp : FormalRV.QParamPPM.MagicSpecies} {b : Nat}
-    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ → Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
+    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ →
+    Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
     (hch : M.deliver (deliveryOf sp) ("LogicalAncilla", b, b + arity sp) = some ch)
     {t : List GroundFactor} {words : List Word} {P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
     (hfam : ∀ f ∈ t, f.1 = fam ∨ f.1 = "LogicalAncilla")
@@ -169,7 +172,7 @@ theorem Encoding.deliver_logical (E : Encoding M fam dc lw k)
   -- V† P = L† V†, from P V = V L and P Hermitian
   have hVP : E.Vᴴ * P = Lᴴ * E.Vᴴ := by
     have := congrArg Matrix.conjTranspose hPV
-    simpa [Matrix.conjTranspose_mul, hPh] using! this
+    simpa [Matrix.conjTranspose_mul, hPh] using this
   constructor
   · have h1 : P * encodeDensity E.V R = encodeDensity E.V (L * R) := by
       simp only [encodeDensity, ← Matrix.mul_assoc, hPV]
@@ -185,7 +188,8 @@ theorem Encoding.deliver_logical (E : Encoding M fam dc lw k)
 target addresses: `S * V = V`), on both sides, on every encoded state. -/
 theorem Encoding.deliver_check (E : Encoding M fam dc lw k)
     {sp : FormalRV.QParamPPM.MagicSpecies} {b : Nat}
-    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ → Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
+    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ →
+    Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
     (hch : M.deliver (deliveryOf sp) ("LogicalAncilla", b, b + arity sp) = some ch)
     {S : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ} (hSV : S * E.V = E.V) (hSh : Sᴴ = S)
     (R : Matrix (Fin (2 ^ lw)) (Fin (2 ^ lw)) ℂ) :
@@ -194,7 +198,7 @@ theorem Encoding.deliver_check (E : Encoding M fam dc lw k)
   obtain ⟨hb, -, hch'⟩ := E.deliver sp b ch hch
   have hVS : E.Vᴴ * S = E.Vᴴ := by
     have := congrArg Matrix.conjTranspose hSV
-    simpa [Matrix.conjTranspose_mul, hSh] using! this
+    simpa [Matrix.conjTranspose_mul, hSh] using this
   have hl : S * encodeDensity E.V R = encodeDensity E.V R := by
     simp only [encodeDensity, ← Matrix.mul_assoc, hSV]
   have hr : encodeDensity E.V R * S = encodeDensity E.V R := by
@@ -210,7 +214,8 @@ theorem Encoding.deliver_check (E : Encoding M fam dc lw k)
 /-- **Deliveries on disjoint logical-ancilla ranges commute**, on every encoded state. -/
 theorem Encoding.deliver_deliver (E : Encoding M fam dc lw k) (hk : 1 ≤ k)
     {sp sp' : FormalRV.QParamPPM.MagicSpecies} {b b' : Nat}
-    {ch ch' : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ → Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
+    {ch ch' : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ →
+    Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
     (hch : M.deliver (deliveryOf sp) ("LogicalAncilla", b, b + arity sp) = some ch)
     (hch2 : M.deliver (deliveryOf sp') ("LogicalAncilla", b', b' + arity sp') = some ch')
     (hd : b + arity sp ≤ b' ∨ b' + arity sp' ≤ b)
@@ -235,7 +240,8 @@ theorem Encoding.deliver_deliver (E : Encoding M fam dc lw k) (hk : 1 ≤ k)
 encoded state. -/
 theorem Encoding.deliver_conj (E : Encoding M fam dc lw k)
     {sp : FormalRV.QParamPPM.MagicSpecies} {b : Nat}
-    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ → Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
+    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ →
+    Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
     (hch : M.deliver (deliveryOf sp) ("LogicalAncilla", b, b + arity sp) = some ch)
     {t : List GroundFactor} {words : List Word} {P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
     (hfam : ∀ f ∈ t, f.1 = fam ∨ f.1 = "LogicalAncilla")
@@ -251,7 +257,7 @@ theorem Encoding.deliver_conj (E : Encoding M fam dc lw k)
     offWire_product words fun u hu ↦ ⟨hlt u hu, fun h ↦ hoff u hu s (congrArg Fin.val h)⟩
   have hVP : E.Vᴴ * P = Lᴴ * E.Vᴴ := by
     have := congrArg Matrix.conjTranspose hPV
-    simpa [Matrix.conjTranspose_mul, hPh] using! this
+    simpa [Matrix.conjTranspose_mul, hPh] using this
   have h1 : P * encodeDensity E.V R * Pᴴ = encodeDensity E.V (L * R * Lᴴ) := by
     simp only [encodeDensity, hPh, ← Matrix.mul_assoc, hPV]
     simp only [Matrix.mul_assoc, hVP]
@@ -265,7 +271,8 @@ gives what conjugating then delivering gives (QecSemantics' `magic` step:
 `channel (discardAncilla q) ⊗ₖ zeroState`; its `frame` step: `conj P`). -/
 theorem Encoding.magic_frame_comm (E : Encoding M fam dc lw k)
     {sp : FormalRV.QParamPPM.MagicSpecies} {b : Nat}
-    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ → Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
+    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ →
+    Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
     (hch : M.deliver (deliveryOf sp) ("LogicalAncilla", b, b + arity sp) = some ch)
     {t : List GroundFactor} {words : List Word} {P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
     (hfam : ∀ f ∈ t, f.1 = fam ∨ f.1 = "LogicalAncilla")
@@ -292,17 +299,18 @@ operator off the prepared wires** (`A * V = V * A_L`), on every encoded state.  
 product) and measurement projectors (A = projHalf P b) are instances. -/
 theorem Encoding.deliver_intertwined (E : Encoding M fam dc lw k)
     {sp : FormalRV.QParamPPM.MagicSpecies} {b : Nat}
-    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ → Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
+    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ →
+    Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
     (hch : M.deliver (deliveryOf sp) ("LogicalAncilla", b, b + arity sp) = some ch)
     {A : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ} {AL : Matrix (Fin (2 ^ lw)) (Fin (2 ^ lw)) ℂ}
     (hAV : A * E.V = E.V * AL)
-    (hAL : ∀ (s : Fin (arity sp)) (h : ancWire dc k (b + s) 0 < lw), OffWire lw ⟨ancWire dc k (b + s) 0, h⟩ AL)
-    (R : Matrix (Fin (2 ^ lw)) (Fin (2 ^ lw)) ℂ) :
+    (hAL : ∀ (s : Fin (arity sp)) (h : ancWire dc k (b + s) 0 < lw),
+    OffWire lw ⟨ancWire dc k (b + s) 0, h⟩ AL) (R : Matrix (Fin (2 ^ lw)) (Fin (2 ^ lw)) ℂ) :
     ch (A * encodeDensity E.V R * Aᴴ) = A * ch (encodeDensity E.V R) * Aᴴ := by
   obtain ⟨hb, -, hch'⟩ := E.deliver sp b ch hch
   have hVA : E.Vᴴ * Aᴴ = ALᴴ * E.Vᴴ := by
     have := congrArg Matrix.conjTranspose hAV
-    simpa [Matrix.conjTranspose_mul] using! this
+    simpa [Matrix.conjTranspose_mul] using this
   have h1 : A * encodeDensity E.V R * Aᴴ = encodeDensity E.V (AL * R * ALᴴ) := by
     simp only [encodeDensity, ← Matrix.mul_assoc, hAV]
     simp only [Matrix.mul_assoc, hVA]
@@ -315,18 +323,22 @@ theorem Encoding.deliver_intertwined (E : Encoding M fam dc lw k)
 statement's branch `projHalf P b * ρ * projHalf P b`), on every encoded state. -/
 theorem Encoding.deliver_proj (E : Encoding M fam dc lw k)
     {sp : FormalRV.QParamPPM.MagicSpecies} {b : Nat}
-    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ → Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
+    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ →
+    Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
     (hch : M.deliver (deliveryOf sp) ("LogicalAncilla", b, b + arity sp) = some ch)
     {t : List GroundFactor} {words : List Word} {P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
     (hfam : ∀ f ∈ t, f.1 = fam ∨ f.1 = "LogicalAncilla")
     (hw : groundWords dc lw k t = some words) (hP : M.logical t = some P)
     (hoff : ∀ u ∈ words, ∀ s : Fin (arity sp), u.2 ≠ ancWire dc k (b + s) 0)
     (o : Bool) (R : Matrix (Fin (2 ^ lw)) (Fin (2 ^ lw)) ℂ) :
-    ch (FormalRV.PauliRotation.projHalf P o * encodeDensity E.V R * (FormalRV.PauliRotation.projHalf P o)ᴴ) =
-      FormalRV.PauliRotation.projHalf P o * ch (encodeDensity E.V R) * (FormalRV.PauliRotation.projHalf P o)ᴴ := by
+    ch (FormalRV.PauliRotation.projHalf P o * encodeDensity E.V R *
+    (FormalRV.PauliRotation.projHalf P o)ᴴ) =
+      FormalRV.PauliRotation.projHalf P o * ch (encodeDensity E.V R) *
+      (FormalRV.PauliRotation.projHalf P o)ᴴ := by
   obtain ⟨hPV, -⟩ := E.logical t words P hfam hw hP
   have hlt := groundWords_lt hw
-  refine E.deliver_intertwined hch (AL := FormalRV.PauliRotation.projHalf (product lw words) o) ?_ ?_ R
+  refine E.deliver_intertwined hch (AL := FormalRV.PauliRotation.projHalf (product lw words) o) ?_
+    ?_ R
   · simp only [FormalRV.PauliRotation.projHalf, Matrix.smul_mul, Matrix.mul_smul, Matrix.add_mul,
       Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, hPV]
   · intro s h
@@ -340,7 +352,8 @@ holds `sourceBranch P ρ o`) for a Hermitian logical product of other blocks, on
 state. -/
 theorem Encoding.deliver_sourceBranch (E : Encoding M fam dc lw k)
     {sp : FormalRV.QParamPPM.MagicSpecies} {b : Nat}
-    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ → Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
+    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ →
+    Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
     (hch : M.deliver (deliveryOf sp) ("LogicalAncilla", b, b + arity sp) = some ch)
     {t : List GroundFactor} {words : List Word} {P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
     (hfam : ∀ f ∈ t, f.1 = fam ∨ f.1 = "LogicalAncilla")
@@ -350,10 +363,10 @@ theorem Encoding.deliver_sourceBranch (E : Encoding M fam dc lw k)
     ch (FormalRV.QEC.Semantics.CanonicalSurgery.sourceBranch P (encodeDensity E.V R) o) =
       FormalRV.QEC.Semantics.CanonicalSurgery.sourceBranch P (ch (encodeDensity E.V R)) o := by
   have hPiH : (FormalRV.PauliRotation.projHalf P o)ᴴ = FormalRV.PauliRotation.projHalf P o := by
-    cases o <;> simp [FormalRV.PauliRotation.projHalf, Matrix.conjTranspose_smul, Matrix.conjTranspose_add,
-      Matrix.conjTranspose_neg, hPh]
+    cases o <;> simp [FormalRV.PauliRotation.projHalf, Matrix.conjTranspose_smul,
+      Matrix.conjTranspose_add, Matrix.conjTranspose_neg, hPh]
   have := E.deliver_proj hch hfam hw hP hoff o R
   rw [hPiH] at this
-  simpa [FormalRV.QEC.Semantics.CanonicalSurgery.sourceBranch] using! this
+  simpa [FormalRV.QEC.Semantics.CanonicalSurgery.sourceBranch] using this
 
 end FormalRV.Compile.Passes.Layout

@@ -11,8 +11,6 @@ open BlockEncoding SignedPauliMatrix ExactCodeEncoder
 open scoped Matrix Kronecker
 
 set_option Elab.async false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 8000000
 
 theorem logical_checked : CertifiedCodeBlock.logicalCheck code witness = true := by
   decide +kernel

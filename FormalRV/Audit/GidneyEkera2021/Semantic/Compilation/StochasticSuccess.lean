@@ -6,9 +6,9 @@ import FormalRV.Descent.Passes.Noise.StochasticValue
 
 `PrintedSpec.success_probability_value` subtracts the located logical error from the noiseless
 bound; once that error exceeds `1 − ehTail − 2^{−ehB} − E` the printed row proves nothing.  Under
-independent stochastic faults (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`: each location of the run,
-whatever happened before it, runs as intended with probability at least `1 − q`), the run keeps
-its fault-free branch, and every realisation of the artifact whose locations' budget
+independent stochastic faults (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`: each location
+of the run, whatever happened before it, runs as intended with probability at least `1 − q`), the
+run keeps its fault-free branch, and every realisation of the artifact whose locations' budget
 `Σ q/(1 − q)` is at most `Λ` satisfies
 
     Pr[ ehRecoverable(…) ]  ≥  exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)
@@ -36,7 +36,6 @@ recovery a probability of at least `5.88·10⁻⁶` per run.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation
 
@@ -212,7 +211,8 @@ theorem expected_runs_printed (F : Nat) (c : Ctx) (Λ : ℝ) (b : SExpr)
     (_hb : geNoise.shots = some b)
     (hpos : 0 < (SExpr.evalF geRow_defs (F + 6) (zeroCtx F c) b).re) (fail : ℕ → ℝ)
     (h0 : ∀ i, 0 ≤ fail i)
-    (hfail : ∀ i, fail i ≤ 1 - Real.exp (-Λ) * (SExpr.evalF geRow_defs (F + 6) (zeroCtx F c) b).re) :
+    (hfail : ∀ i, fail i ≤ 1 - Real.exp (-Λ) *
+    (SExpr.evalF geRow_defs (F + 6) (zeroCtx F c) b).re) :
     Summable (fun k ↦ ∏ i ∈ Finset.range k, fail i) ∧
       ∑' k, ∏ i ∈ Finset.range k, fail i ≤
         1 / (Real.exp (-Λ) * (SExpr.evalF geRow_defs (F + 6) (zeroCtx F c) b).re) :=
@@ -222,10 +222,11 @@ theorem expected_runs_printed (F : Nat) (c : Ctx) (Λ : ℝ) (b : SExpr)
 
 `ge_budget` and `ge_value` are arithmetic on stated inputs, not proved here.  The shot count is
 proved at the `.qppm` layer: its locations are the installed `.qppm`'s, at the paper's published
-rates (Sec. 2.13 and `anc/estimate_costs.py`), as `compiler/analysis/system_sensitivity/shot_count.ml`
-reads them (`export_hierarchy.exe --expected-attempts`).  The layers below are assumed to realise
-these rates and supply only the time of an attempt; here, that of the System row, the written
-deadline `1,224,263,449,561,664 ns` = 14.17 days of the VM-validated listing on the machine of the
+rates (Sec. 2.13 and `anc/estimate_costs.py`), as
+`compiler/analysis/system_sensitivity/shot_count.ml` reads them
+(`export_hierarchy.exe --expected-attempts`).  The layers below are assumed to realise these rates
+and supply only the time of an attempt; here, that of the System row, the written deadline
+`1,224,263,449,561,664 ns` = 14.17 days of the VM-validated listing on the machine of the
 seven-audit standard (`Resource/Reports/HierarchicalRuntime/GE2021.system.json`):
 * the `.qppm`'s printed counts: `N_L = 9,688,187,154,868` logical measurements and `|Y+>`
   preparations, each one logical measurement's `d = 27` rounds at the memory rate, `27·10⁻¹⁵`; and

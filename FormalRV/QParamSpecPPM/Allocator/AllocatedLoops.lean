@@ -4,10 +4,10 @@ import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComBridge
 /-!
 # Allocator representations of loops
 
-This module represents loops through the actual allocator, used once, with exact body representations at
-each parameter value. `eval_foldl_congr` is the fold lemma, and `AllocatedAs.forRange` and
-`AllocatedAs.forRange_uniform` give the loop representations. No loop-channel equality is supplied as a
-premise.
+This module represents loops through the actual allocator, used once, with exact body
+representations at each parameter value. `eval_foldl_congr` is the fold lemma, and
+`AllocatedAs.forRange` and `AllocatedAs.forRange_uniform` give the loop representations. No
+loop-channel equality is supplied as a premise.
 -/
 
 set_option autoImplicit false
@@ -83,9 +83,9 @@ theorem AllocatedAs.forRange_uniform {cfg : Placement} {before bodyAfter : Curso
         (fun c k => Com.useq c (F k)) Com.cskip) := by
   have hp := FormalRV.QParam.ExprBounds.upperBound_of_not_free v hi (mWidth p) hfree
   have hl : recordLayoutOK v hi p = true := by simp only [recordLayoutOK, hp]; rfl
-  simpa only [recordPitch, hp, Option.getD_some] using!
+  simpa only [recordPitch, hp, Option.getD_some] using
     AllocatedAs.forRange v lo hi p F hl
-      (by simpa only [recordPitch, hp, Option.getD_some] using! hbody)
+      (by simpa only [recordPitch, hp, Option.getD_some] using hbody)
 
 #verify_clean AllocatedAs.forRange_uniform
 

@@ -6,19 +6,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnlo
 /-!
 # Record branches through a chain of callee rows
 
-This module carries record branches through a chain of callee rows without framing any callee. A state is
-tracked by its records written so far (classical on them) and, for every reading of them, the retained
-marginal of its branch as a finite family; this is the branch invariant `BrInv`. A later callee is consumed
-through its pair rows only; that it keeps the old records' branches apart is read from positivity and the
-retained marginal (a branch whose marginal family holds one reading is its own branch), never from the
-callee's body. `lin_stage` is a retained-marginal stage through a linear map, `stage_plain` a stage that
-writes no record and `stage_branch` a stage that writes records.
+This module carries record branches through a chain of callee rows without framing any callee. A
+state is tracked by its records written so far (classical on them) and, for every reading of them,
+the retained marginal of its branch as a finite family; this is the branch invariant `BrInv`. A
+later callee is consumed through its pair rows only; that it keeps the old records' branches apart
+is read from positivity and the retained marginal (a branch whose marginal family holds one reading
+is its own branch), never from the callee's body. `lin_stage` is a retained-marginal stage through a
+linear map, `stage_plain` a stage that writes no record and `stage_branch` a stage that writes
+records.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent

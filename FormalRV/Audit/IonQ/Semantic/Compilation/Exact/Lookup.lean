@@ -33,8 +33,6 @@ run of the lookups by the reference interpreter (`Run/Lookup`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.IonQ.Compilation.Exact
 
@@ -75,7 +73,7 @@ theorem ite_cx_inv {gs : GadgetEnv} {env : VarEnv} {p : GPred} {a t : GExpr} {A 
     have e := GAt.toBaseCom_of_check (by simp [check, ha, ht, hat]) h'
     simp [Circ.toBaseCom] at e
     rw [ite_eq_left hp, ← e]
-  · have hp' : p.eval env ae = false := by simpa using! hp
+  · have hp' : p.eval env ae = false := by simpa using hp
     rw [hp'] at h'
     simp only [Bool.false_eq_true, ite_false] at h'
     rw [ite_eq_right hp, h'.skip_inv]
@@ -190,7 +188,6 @@ theorem leaf_computes {n o1 o2 ctl : Nat} (hctl : ctl < dim) (ho1 : o1 + n ≤ d
 
 /-! ## The lookup -/
 
-set_option maxHeartbeats 4000000 in
 /-- **The lookup computes on words**: each Kraus operator of the command a call of `iqQrom2`
 lowers to is zero on the words with clear ancillas and records, or sends each of them to
 `(√2/2)^(2^d − 1)` times the word with the outputs XORed by the tables' entries at the address
@@ -379,7 +376,6 @@ theorem qrom2_computes (Q D : Nat) (hD : D ≤ dim) :
       hq1 hq2 hc han hca hcn hc1 hc2 hn1 hn2 hcb h1 h2 h12 f (hf.1 e (by omega)) oa ob b
       _ _ _ _ _ rfl rfl rfl rfl rfl
     refine ⟨?_, fun w _ ↦ kw w⟩
-    beta_reduce
     rw [k5a, k5c, k5t]
     have hk : 2 ^ (e + 1) - 1 = (2 ^ e - 1) + (2 ^ e - 1) + 1 := by omega
     rw [hk, pow_add, pow_add, pow_one]

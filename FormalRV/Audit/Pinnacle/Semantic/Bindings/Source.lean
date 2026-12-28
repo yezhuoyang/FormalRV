@@ -12,8 +12,6 @@ its compact placements, the opt-in map normalization, or a factoring success pro
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Pinnacle.Semantic
 

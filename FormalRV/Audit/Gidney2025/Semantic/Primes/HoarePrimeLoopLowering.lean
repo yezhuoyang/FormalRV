@@ -9,14 +9,13 @@ import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold
 
 This module shows that the canonical prime-loop body lowers to the same ascending fold used by
 `Hoare.Triple.range` and `Hoare.Triple.marginal_range`; no second loop is introduced.
-`BasisMxLCFold.comAsc_eq_foldl` identifies the ascending command representation with the Hoare loop fold, `body_lower` elaborates each
-required cell as the source call at its loop index, and `parsed_call_lower` resolves the source-named
-`gPrimes` call to that fold through the checked gadget binding.
+`BasisMxLCFold.comAsc_eq_foldl` identifies the ascending command representation with the Hoare loop
+fold, `body_lower` elaborates each required cell as the source call at its loop index, and
+`parsed_call_lower` resolves the source-named `gPrimes` call to that fold through the checked gadget
+binding.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 400000
 
 namespace FormalRV.Audit.Gidney2025.HoarePrimeLoopLowering
 open FormalRV.Framework FormalRV.Shor.Program.GateLang FormalRV.QParam
@@ -78,9 +77,9 @@ theorem step_arguments_eval (env : VarEnv) (aenv : ArrEnv) (v : String → Nat)
   have hv' (name : String) : (GExpr.var name).eval (("i", i) :: env) aenv = vi name := by
     by_cases hi : name = "i"
     · subst name; simp [nexpr_eval, vi]
-    · simpa [nexpr_eval, vi, hi, Ne.symm hi] using! hv name
+    · simpa [nexpr_eval, vi, hi, Ne.symm hi] using hv name
   have hw := record_width_eval (("i", i) :: env) aenv vi hv'
-    (by simpa [vi] using! hD) (by simpa [vi] using! hcl) (by simpa [vi] using! ha)
+    (by simpa [vi] using hD) (by simpa [vi] using hcl) (by simpa [vi] using ha)
   have hwv : HoarePrimeStepAdmission.recordWidth vi = HoarePrimeStepAdmission.recordWidth v := by
     simp [HoarePrimeStepAdmission.recordWidth, HoarePrimeRecordWidth.widthInt, vi]
   change v "cb" + i * recordWidthExpr.eval (("i", i) :: env) aenv = _

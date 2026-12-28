@@ -16,7 +16,6 @@ open FormalRV.QParamSpec.BasisCostAlgebra
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -214,7 +213,6 @@ is the ledger, and what this file needs from it is a welded column at a point it
 admits.  Stating it at `.lit` arguments removes ~40 `x.eval eenv aenv = v` side conditions whose
 only content is `rfl`.  The lemma that does get spent under a binder — `gLoop3Step_elab_cost`,
 §22 — is fully general, and that is the one the two loop levels below apply. -/
-set_option maxHeartbeats 1000000 in
 theorem gLoop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (mm : MapExpr) (hm : mm.isId = true)
     (w3v W3av W3bv e mdv dbv rbv abv pbv hbv tv rcv cbv : Nat) (tb : Nat → Nat)
@@ -268,15 +266,15 @@ theorem gLoop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       simp only [nexpr_eval, List.find?_cons, beq_self_eq_true, Option.map_some, Option.getD_some,
         hkj, l3InnerT]
       ring
-    · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, l3Trip, mxDescCost,
-        Cost.mk.injEq]
-      and_intros <;> first | omega | trivial
+    · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, l3Trip,
+        mxDescCost, Cost.mk.injEq]
+      and_intros <;> omega
   -- `lookupPPCost` is in the simp set for the `rot` key and nothing else.  `omega` does not
   -- reduce a structure projection, so `(lookupPPCost …).rot` stays an opaque atom and the `rot`
   -- conjunct — `0 + (atom + (0 + (Σ + 0))) = Σ` — becomes unprovable.  Measured.
-  · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, l3Total, cxCascadeCost,
-      mzDescCost, lookupPPCost, Cost.mk.injEq]
-    and_intros <;> first | omega | trivial
+  · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, l3Total,
+      cxCascadeCost, mzDescCost, lookupPPCost, Cost.mk.injEq]
+    and_intros <;> omega
 
 /-! ### §23e The ledger reductions
 
@@ -440,7 +438,6 @@ theorem gCliffL3_lookup :
           (.lit 1) :=
   ⟨_, rfl, rfl, rfl⟩
 
-set_option maxHeartbeats 1000000 in
 theorem toffL3_evalF (dim w3 W3a W3b e md tv : Nat) (tb : Nat → Nat) (hWa : 2 ≤ W3a) :
     SExpr.evalF gDefs 64 (gCtxL3 dim w3 W3a W3b (e + 1) md tv tb)
         (.app "toffL3" [.var "w3", .var "W3a", .var "W3b", .var "ell"])
@@ -478,7 +475,6 @@ theorem toffL3_evalF (dim w3 W3a W3b e md tv : Nat) (tb : Nat → Nat) (hWa : 2 
           (by rw [evalF_var_any, hell])))]
   rw [l3Total_toff]
 
-set_option maxHeartbeats 1000000 in
 theorem measL3_evalF (dim w3 W3a W3b e md tv : Nat) (tb : Nat → Nat) (hWa : 2 ≤ W3a) :
     SExpr.evalF gDefs 64 (gCtxL3 dim w3 W3a W3b (e + 1) md tv tb)
         (.app "measL3" [.var "w3", .var "W3a", .var "W3b", .var "ell"])
@@ -533,7 +529,6 @@ theorem measL3_evalF (dim w3 W3a W3b e md tv : Nat) (tb : Nat → Nat) (hWa : 2 
       (evalF_lit_any _ _ _ _)]
   rw [l3Total_meas]
 
-set_option maxHeartbeats 4000000 in
 theorem cliffL3_evalF (dim w3 W3a W3b e md tv : Nat) (tb : Nat → Nat) (hWa : 2 ≤ W3a) :
     SExpr.evalF gDefs 64 (gCtxL3 dim w3 W3a W3b (e + 1) md tv tb)
         (.app "cliffL3"

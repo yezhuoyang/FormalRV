@@ -4,19 +4,19 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Requires.OnePrimeCallR
 /-!
 # Call `requires` of the third loop at every reading
 
-This module derives the third loop's `requires` at its call context `ctx3` and at every reading from the
-`abOnePrime` unit's `requires` (`req3`). It follows Gidney2025's `OnePrimeCallReq3`, whose call context
-`ctx3`, call values `w3v` and value-tree tactic `valnx` it uses as they are.
+This module derives the third loop's `requires` at its call context `ctx3` and at every reading from
+the `abOnePrime` unit's `requires` (`req3`). It follows Gidney2025's `OnePrimeCallReq3`, whose call
+context `ctx3`, call values `w3v` and value-tree tactic `valnx` it uses as they are.
 
-The call is `gOnePrime`'s third call, with the same arguments on the same record band, and the unit's
-two table laws are clauses 51 and 52 of its `requires` as in `gOnePrime`'s. The statement is Gidney2025's
-`req3` with this unit's row and `ABNum` in the hypotheses. The third loop's row bounds its window by the
-register, `W3a*w3 ≤ D`, and not by `cl`; neither of the two bounds that `ABNum` weakens enters.
+The call is `gOnePrime`'s third call, with the same arguments on the same record band, and the
+unit's two table laws are clauses 51 and 52 of its `requires` as in `gOnePrime`'s. The statement is
+Gidney2025's `req3` with this unit's row and `ABNum` in the hypotheses. The third loop's row bounds
+its window by the register, `W3a*w3 ≤ D`, and not by `cl`; neither of the two bounds that `ABNum`
+weakens enters.
 -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
@@ -94,7 +94,8 @@ theorem req3 (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String →
   have e1 : Symbolic.Env.update (w3v TB v) "rec" k "cb" = cb3 v := rfl
   have e2 : Symbolic.Env.update (w3v TB v) "rec" k "recBase" = rb v := rfl
   have e3 : Symbolic.Env.update (w3v TB v) "rec" k "modulus" = TB.pr (v "i") := rfl
-  have e4 : Symbolic.Env.update (w3v TB v) "rec" k "tOff" = v "i" * v "primeStride" + v "offL3c" := rfl
+  have e4 : Symbolic.Env.update (w3v TB v) "rec" k "tOff" = v "i" * v "primeStride" + v "offL3c" :=
+    rfl
   unfold HoareLoop3Coherent.draft
   simp only [SProp'.holds]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
@@ -103,9 +104,9 @@ theorem req3 (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String →
     | (apply holds_le <;> valnx hvv, hw, hpA
        all_goals first | omega | (simp only [e1, e2, e3, HoareLoop3Coherent.spanN] at *; omega))
     | (apply holds_lt <;> valnx hvv, hw, hpA
-       all_goals omega)
+       omega)
     | (apply holds_eq <;> valnx hvv, hw, hpA
-       all_goals rfl)
+       rfl)
 
 #verify_clean req3
 

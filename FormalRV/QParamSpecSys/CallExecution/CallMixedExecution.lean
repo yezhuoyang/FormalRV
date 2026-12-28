@@ -4,12 +4,12 @@ import FormalRV.QParamSpecSys.CallExecution.CallCallerSnapshot
 /-!
 # Physical execution of mixed caller instructions and opaque calls
 
-This module constructs the canonical physical execution of mixed caller instructions and opaque calls
-from local contracts (`Contract`, `Cursor`, `Running`). `Plan` is an ordering and admission proof, not
-another physical interpreter: its only transitions are the reservation steps, and its conclusion
-(`Plan.execute`, `Plan.from_initial`) uses `Lifetimes.run`. Nested bodies stay inside their immediate
-callee's certificate and are not double-reserved. Protocol composition and extraction of this plan from
-the source planner are separate obligations.
+This module constructs the canonical physical execution of mixed caller instructions and opaque
+calls from local contracts (`Contract`, `Cursor`, `Running`). `Plan` is an ordering and admission
+proof, not another physical interpreter: its only transitions are the reservation steps, and its
+conclusion (`Plan.execute`, `Plan.from_initial`) uses `Lifetimes.run`. Nested bodies stay inside
+their immediate callee's certificate and are not double-reserved. Protocol composition and
+extraction of this plan from the source planner are separate obligations.
 -/
 namespace FormalRV.QParamSpecSys.CallMixedExecution
 open FormalRV.System.SysProg Lifetimes SourceServices CallLifetimeContract
@@ -47,7 +47,7 @@ def Cursor.advance {timing : SysParams} {env : String → Nat}
     (cursor : Cursor timing env) (op : SysOp) (tail : List SysOp)
     (next : cursor.todo = op :: tail) : Cursor timing env :=
   ⟨cursor.id, cursor.contract, cursor.done ++ [op], tail, by
-    simpa [next, List.append_assoc] using! cursor.partition⟩
+    simpa [next, List.append_assoc] using cursor.partition⟩
 
 def Running {timing : SysParams} {env : String → Nat}
     (cursor : Cursor timing env) (callee : LocalSnapshot) : Prop :=
@@ -65,7 +65,8 @@ inductive Plan (timing : SysParams) (env : String → Nat) (limit : Nat) :
       (accepted : CallMemory.step timing env before (.primitive op) = some middle)
       (capacity : CallMemory.demand middle ≤ limit)
       (later : clock ≤ op.startAt.toNs env)
-      (tail : Plan timing env limit active middle (op.startAt.toNs env) ops final after finalClock) :
+      (tail : Plan timing env limit active middle (op.startAt.toNs env) ops final after
+        finalClock) :
       Plan timing env limit active before clock (op :: ops) final after finalClock
   | enter {active before middle after clock finalClock ops final}
       (id : Nat) (contract : Contract timing env)
@@ -107,7 +108,8 @@ theorem matching_split {α β : Type} {relation : α → β → Prop}
     {front rest : List α} {item : α} {items : List β}
     (matching : List.Forall₂ relation (front ++ item :: rest) items) :
     ∃ left value right, items = left ++ value :: right ∧
-      List.Forall₂ relation front left ∧ relation item value ∧ List.Forall₂ relation rest right := by
+      List.Forall₂ relation front left ∧ relation item value ∧
+      List.Forall₂ relation rest right := by
   induction front generalizing items with
   | nil =>
     cases matching with
@@ -142,7 +144,8 @@ theorem Plan.execute {timing : SysParams} {env : String → Nat} {limit : Nat}
       CallCallerSnapshot.step_preserves snapshot coherent separated locked accepted
         (atClock ▸ later)
     obtain ⟨output, result, executed, matched, coherentFinal, separatedFinal, lockedFinal,
-      clockFinal, boundFinal⟩ := ih middle (locals ▸ matching) coherentNext separatedNext lockedNext rfl
+      clockFinal, boundFinal⟩ := ih middle (locals ▸ matching) coherentNext separatedNext
+      lockedNext rfl
     refine ⟨output, result, ?_, matched, coherentFinal, separatedFinal, lockedFinal, clockFinal, ?_⟩
     · simp only [run, ran, Option.bind_some]; exact executed
     · exact boundFinal.trans (max_le (bound.trans (max_le_max_left _ capacity))
@@ -215,7 +218,8 @@ theorem Plan.from_initial {timing : SysParams} {env : String → Nat} {limit : N
   have frames := result.frames
   simp only [empty, List.map_nil] at frames
   change (output.live.map Lease.key).Perm
-    (after.outside.live.map Lease.key ++ result.locals.flatMap LocalSnapshot.privateKeys) at ownership
+    (after.outside.live.map Lease.key ++
+    result.locals.flatMap LocalSnapshot.privateKeys) at ownership
   simp only [empty, List.flatMap_nil, List.append_nil] at ownership
   exact ⟨output, ran, bound, ownership, frames⟩
 

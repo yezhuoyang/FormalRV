@@ -30,13 +30,13 @@ makes available to `Circ`.
   instantiated": a residual `.ite` or `.forRange` satisfies it, which is sound here because `denote`
   interprets them natively, but it is no substitute for a fuel or `hasCall` obligation.
 * `mzOnly`: `Circ.cif` reads the classical register, which `EGate` does not have, so a general `cif`
-  is untranslatable. The peephole `measure q → c ; if c then X q` is translatable: the bit it branches
-  on is the one the preceding `measure` just wrote, `s.1 q`, so its qubit action is
-  `Function.update s.1 q false`, which is `EGate.mz q`. `mzOnly` says every `measure` and `cif` occurs
-  inside that peephole; `Circ.mz q` is the case `c := q`.
-* `ctrlFree`: `EGate` has no controlled-block constructor, so `toEGate` drops a `Circ.ctrl`'s control
-  as `Circ.toGate` does and the body would fire unconditionally; `ctrl_is_load_bearing` exhibits a
-  state at which the two sides differ.
+  is untranslatable. The peephole `measure q → c ; if c then X q` is translatable: the bit it
+  branches on is the one the preceding `measure` just wrote, `s.1 q`, so its qubit action is
+  `Function.update s.1 q false`, which is `EGate.mz q`. `mzOnly` says every `measure` and `cif`
+  occurs inside that peephole; `Circ.mz q` is the case `c := q`.
+* `ctrlFree`: `EGate` has no controlled-block constructor, so `toEGate` drops a `Circ.ctrl`'s
+  control as `Circ.toGate` does and the body would fire unconditionally; `ctrl_is_load_bearing`
+  exhibits a state at which the two sides differ.
 
 The induction hypothesis is quantified over every state, so the `seq` arm composes although the
 classical component is arbitrary.
@@ -52,7 +52,6 @@ open FormalRV.Shor.EGateShift (shiftEGate applyNat_shiftEGate)
 open FormalRV.Shor.ProgramAdapters.EGateFlatten (eflat)
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 /-! ## §1. The measure-and-reset peephole
 
@@ -258,7 +257,8 @@ theorem eflat_toEGate_seq_assoc (env : VarEnv) (aenv : ArrEnv) (a b c : Circ)
 
 Under `Circ.denote` the peephole's `true` branch flips the wire to `false` and its `false` branch is
 literally the identity, while `EGate.mz` is `Function.update _ q false` in both.  The `false` branch
-therefore closes only by `funext` plus the measured bit's own value; there is no definitional path. -/
+therefore closes only by `funext` plus the measured bit's own value; there is no definitional
+path. -/
 
 /-- **The peephole's qubit action is `EGate.mz`'s.** -/
 theorem denote_mzPeepOf (env : VarEnv) (aenv : ArrEnv) (q c : GExpr)
@@ -291,7 +291,7 @@ theorem denote_mzPeepOf (env : VarEnv) (aenv : ArrEnv) (q c : GExpr)
     show s.1 j = _
     rw [Function.update_apply]
     by_cases hj : j = q.eval env aenv
-    · rw [ite_eq_left hj, hj]; simpa using! h
+    · rw [ite_eq_left hj, hj]; simpa using h
     · rw [ite_eq_right hj]
 
 theorem denote_mz (env : VarEnv) (aenv : ArrEnv) (q : GExpr)
@@ -367,8 +367,9 @@ theorem toEGate_forRange_fixed (env : VarEnv) (aenv : ArrEnv) (v : String) (lo h
 /-- **The `seqAll` shape.**  `Shor.WindowedComposed.seqAll` is `List.foldl EGate.seq (base I)`, so
 this equation says a lowered `forRange` **is** `seqAll` of its mapped bodies — definitionally, with
 no unfolding on the consumer's side.  That is what makes `tcount_seqAll_const`
-(`tcount_seqAll_const` in `FormalRV/Shor/WindowedComposed.lean`) and `tcount_foldl_seq_const` apply to the frozen program's
-loops.  Stated with the fold spelled out so this module keeps its four-import closure. -/
+(`tcount_seqAll_const` in `FormalRV/Shor/WindowedComposed.lean`) and `tcount_foldl_seq_const` apply
+to the frozen program's loops.  Stated with the fold spelled out so this module keeps its
+four-import closure. -/
 theorem toEGate_forRange_foldl_map (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi : GExpr)
     (b : Circ) :
     toEGate env aenv (.forRange v lo hi b)
@@ -383,10 +384,10 @@ theorem toEGate_forRange_foldl_map (env : VarEnv) (aenv : ArrEnv) (v : String) (
 /-- **`forRangeH` (right fold), map form.**  The head-first association shape.  There is
 deliberately no `_fixed` accumulator variant here: `List.range (n+1) = List.range n ++ [n]` grows at
 the tail, which a `foldr` consumes last, so no `rec (n+1) = seq (cell n) (rec n)` recursion matches
-it — `CircGateBridge.toGate_forRangeH` (`FormalRV/Shor/ProgramAdapters/Equiv.lean`) needs the separate `foldr_range_stride2`
-engine for the same reason.  What is true and cheap is the map form, and at the level of the action
-the distinction vanishes anyway: `applyNat_foldl_eseq` and `applyNat_foldr_eseq` both reduce to the
-same left fold of actions. -/
+it — `CircGateBridge.toGate_forRangeH` (`FormalRV/Shor/ProgramAdapters/Equiv.lean`) needs the
+separate `foldr_range_stride2` engine for the same reason.  What is true and cheap is the map form,
+and at the level of the action the distinction vanishes anyway: `applyNat_foldl_eseq` and
+`applyNat_foldr_eseq` both reduce to the same left fold of actions. -/
 theorem toEGate_forRangeH_foldr_map (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi : GExpr)
     (b : Circ) :
     toEGate env aenv (.forRangeH v lo hi b)
@@ -628,7 +629,8 @@ use must be paired with a `hasCall = false` obligation (plan §8.1).  Here the t
 over an un-inlined call has the same action as `skip`. -/
 theorem toEGate_forRange_call_is_identity (f : Nat → Bool) :
     EGate.applyNat
-        (toEGate [] [] (Circ.forRange "k" (.lit 0) (.lit 2) (Circ.call "unaryQROMSeg" [] MapExpr.idM))) f
+        (toEGate [] [] (Circ.forRange "k" (.lit 0) (.lit 2)
+        (Circ.call "unaryQROMSeg" [] MapExpr.idM))) f
       = EGate.applyNat (toEGate [] [] Circ.skip) f := by
   rfl
 
@@ -693,7 +695,8 @@ def segProg : Circ :=
   Circ.instantiate gidneyGadgets arrs 23 segEnv
     (.call "unaryQROMSeg"
       [.var "d", .var "W", .var "addrBase", .var "ancBase", .var "posBase", .var "posStride",
-       .var "segLen", .var "segStride", .var "ctrl", .var "base", .var "tOff", .var "cb"] MapExpr.idM)
+       .var "segLen", .var "segStride", .var "ctrl", .var "base", .var "tOff", .var "cb"]
+       MapExpr.idM)
 
 /-- The paired fuel obligation.  Without it the residual `.call` would read as the identity under
 both `Circ.denote` and `EGate.applyNat`, and every statement below would be about a no-op. -/

@@ -97,7 +97,7 @@ theorem Rel.pred {σ : List (String × GExpr)} {π : Option GExpr} {Fi Fo D : Va
     (p.subst σ).eval (Fi ++ D) ae = p.eval (Fo ++ D) ae := by
   rw [eval_subst_pred]
   exact pred_congr_mentions ae _ _ p (fun x hx ↦ (R.look x (hp x (by
-    cases p <;> simpa [pmentions] using! hx))).symm)
+    cases p <;> simpa [pmentions] using hx))).symm)
 
 /-- A wire of the term lands alike. -/
 theorem Rel.wireAt {σ : List (String × GExpr)} {π : Option GExpr} {Fi Fo D : VarEnv}
@@ -144,7 +144,7 @@ theorem get_filter_cons_self (A B : VarEnv) (v : String) (j : Nat) :
     List.find?_eq_none.mpr (fun a ha ↦ by
       have := (List.mem_filter.mp ha).2
       simp only [bne_iff_ne, ne_eq] at this
-      simpa using! this)
+      simpa using this)
   simp [FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?_append, hn]
 
 theorem bindV_some {v : String} {σ σ' : List (String × GExpr)} {π : Option GExpr}
@@ -310,7 +310,8 @@ theorem Rel.mapEval {σ : List (String × GExpr)} {π : Option GExpr} {Fi Fo D :
     exact (R.look y (hx y hy hyi)).symm
 
 theorem sigVals_zip (params : List String) (actuals : List GExpr) (Fi D : VarEnv) :
-    sigVals ae (params.zip actuals) Fi D = params.zip (actuals.map (fun a => a.eval (Fi ++ D) ae)) := by
+    sigVals ae (params.zip actuals) Fi D =
+    params.zip (actuals.map (fun a => a.eval (Fi ++ D) ae)) := by
   induction params generalizing actuals with
   | nil => rfl
   | cons p ps ih =>
@@ -323,7 +324,7 @@ theorem sigVals_zip (params : List String) (actuals : List GExpr) (Fi D : VarEnv
 theorem get_append_of_not_key (A B : VarEnv) (y : String) (hy : ∀ p ∈ A, p.1 ≠ y) :
     FormalRV.Symbolic.ScalarEnv.get (A ++ B) y = FormalRV.Symbolic.ScalarEnv.get B y := by
   have hn : A.find? (fun p => p.1 == y) = none :=
-    List.find?_eq_none.mpr (fun p hp ↦ by simpa using! hy p hp)
+    List.find?_eq_none.mpr (fun p hp ↦ by simpa using hy p hp)
   simp [FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?_append, hn]
 
 theorem get_append_of_key (A B C : VarEnv) (y : String) (hy : ∃ p ∈ A, p.1 = y) :
@@ -495,7 +496,7 @@ theorem find_of_forall₂ {P : GadgetDef → GadgetDef → Prop} : ∀ {L L' : L
       · simp only [hg] at hd' ⊢
         cases hd'
         exact ⟨a, rfl, hab.2⟩
-      · have hg' : (a.name == g) = false := by simpa using! hg
+      · have hg' : (a.name == g) = false := by simpa using hg
         simp only [hg'] at hd' ⊢
         exact find_of_forall₂ hrest g d' hd'
 
@@ -540,7 +541,6 @@ theorem pred_rel {σ : List (String × GExpr)} {π : Option GExpr} {Ti To D : Va
 
 /-! ## The walk keeps what the source executes to -/
 
-set_option maxHeartbeats 8000000 in
 /-- **The walk keeps what the source executes to**: when the inlined term, placed and
 substituted as the elaborator would (`ei`, `Ti`), executes from fuel `f` on in the inlined library,
 the source term, placed and substituted in the related context (`eo`, `To`), executes to the same
@@ -1212,8 +1212,8 @@ def libOKB (gs : GadgetEnv) : Bool :=
 
 theorem libOK_of_b {gs : GadgetEnv} (h : libOKB gs = true) : LibOK gs := by
   simp only [libOKB, Bool.and_eq_true, List.all_eq_true] at h
-  refine ⟨by simpa [libShapeB, List.all_eq_true] using! h.1.1, fun d hd ↦ h.1.2 d hd,
-    fun d hd p hp ↦ by simpa using! h.2 d hd p hp⟩
+  refine ⟨by simpa [libShapeB, List.all_eq_true] using h.1.1, fun d hd ↦ h.1.2 d hd,
+    fun d hd p hp ↦ by simpa using h.2 d hd p hp⟩
 
 /-- `AmbientOK`, decided. -/
 def ambientOKB (gs : GadgetEnv) : Bool :=
@@ -1227,7 +1227,7 @@ theorem ambientOK_of_b {gs : GadgetEnv} (h : ambientOKB gs = true) : AmbientOK g
   simp only [hy, Bool.not_true, Bool.false_or, Bool.or_eq_true, List.contains_iff_mem] at h2
   rcases h2 with h2 | h2
   · exact absurd h2 hyp
-  · simpa using! h2
+  · simpa using h2
 
 /-- `IdxOK`, decided. -/
 def idxOKB (gs : GadgetEnv) : Bool := gs.all (fun d => idxFree d.body)

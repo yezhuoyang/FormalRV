@@ -7,14 +7,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Prefix
 /-!
 # Statements 1-5 of `ge2021Ideal` with runways: prepared cosets and exponentiation
 
-This module proves `rw_prefix`: the two runway preparations, the exponent Hadamards and `X(ctrl)` give
-`Σ x ∈ ixSet(P·cm, n)  hadS(P·cm)²·hadS(n) |rtw(x.2, cosetEnc 1 x.1.1, cosetEnc 0 x.1.2)⟩` (`rwU4`,
-`rwV4`). The mod-exp row admits these words and writes the actual register pair of `physT` with its
-records clear; each call enters only through its row's pair action.
+This module proves `rw_prefix`: the two runway preparations, the exponent Hadamards and `X(ctrl)`
+give `Σ x ∈ ixSet(P·cm, n)  hadS(P·cm)²·hadS(n) |rtw(x.2, cosetEnc 1 x.1.1, cosetEnc 0 x.1.2)⟩`
+(`rwU4`, `rwV4`). The mod-exp row admits these words and writes the actual register pair of `physT`
+with its records clear; each call enters only through its row's pair action.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `ge2021Ideal` with runways, statements 1-5: the prepared cosets and the exponentiation
 
@@ -87,7 +86,8 @@ theorem rw_prefix {dim bits cm N G pb wb acc add xw n ctrl : Nat}
   have lt3 : ∀ x, u3 x < 2 ^ dim := fun x ↦ setRegN_lt (lt2 _) (by omega)
   have fixP : ∀ j, prepZeroN (bits + cm) wb acc add (u1 j) = u1 j := fun j ↦ by
     unfold prepZeroN
-    rw [setRegN_zero_self (fun S hS ↦ by rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN,
+    rw [setRegN_zero_self (fun S
+      hS ↦ by rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN,
       ite_eq_right (by omega), b1, ite_eq_right (by omega)]), setRegN_zero_self (fun S hS ↦ by
         rw [testBit_setRegN, ite_eq_right (by omega), b1, ite_eq_right (by omega)]),
       setRegN_zero_self (fun S hS ↦ by rw [b1, ite_eq_right (by omega)])]

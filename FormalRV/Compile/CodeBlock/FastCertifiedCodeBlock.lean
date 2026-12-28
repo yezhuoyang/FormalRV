@@ -166,8 +166,8 @@ def stabilizerCheck (code : CodeBlock) (cols : Fin (2 ^ code.k) → Sparse (Fin 
   code.stabs.all fun op ↦
     decide (∀ j, same (action code.n (denseOper code.n op) (cols j)) (cols j) = true)
 
-theorem stabilizerCheck_sound {code : CodeBlock} {cols : Fin (2 ^ code.k) → Sparse (Fin (2 ^ code.n))}
-    (h : stabilizerCheck code cols = true) :
+theorem stabilizerCheck_sound {code : CodeBlock}
+    {cols : Fin (2 ^ code.k) → Sparse (Fin (2 ^ code.n))} (h : stabilizerCheck code cols = true) :
     code.stabs.all (fun op ↦ decide
       (exactSigned code.n (denseOper code.n op) * columns cols = columns cols)) = true := by
   apply List.all_eq_true.mpr

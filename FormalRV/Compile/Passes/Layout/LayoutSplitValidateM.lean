@@ -7,10 +7,11 @@ import FormalRV.Compile.Passes.Layout.LayoutCallS
 /-!
 # Translation validation through S6 and S7, over a family table
 
-`validateProgramSplit` is `validateProgram` with L5 run as its two stages, over the layout `L`, `sel`, `μ`,
-the families `fams` and one protocol per target (`π : ProtocolM`); `compile_sound_program_split` concludes what
-`compile_sound_program` concludes.  The program-level theorems take the point check (`InFamilies`) and the
-operand obligation of the summarised gadgets (`CallOKs`), as `ValidateM`.
+`validateProgramSplit` is `validateProgram` with L5 run as its two stages, over the layout `L`,
+`sel`, `μ`, the families `fams` and one protocol per target (`π : ProtocolM`);
+`compile_sound_program_split` concludes what `compile_sound_program` concludes.  The program-level
+theorems take the point check (`InFamilies`) and the operand obligation of the summarised gadgets
+(`CallOKs`), as `ValidateM`.
 -/
 
 set_option autoImplicit false
@@ -34,17 +35,19 @@ open FormalRV.Compile.Passes.Resolve (Def DEntry RSum RRec RState)
 open FormalRV.Compile.Passes.Allocate (Interp ASum AState)
 open FormalRV.Compile.Passes.Bridge (toLState combine SumAgree SumsAgree)
 open FormalRV.Compile.Passes.Split (Table baseInterp interpOf)
-open FormalRV.Compile.Passes.SplitValidate (SEntry toG rsumsOf asumsOf famsOf agreeB sumAgree_of find_toG
+open FormalRV.Compile.Passes.SplitValidate
+  (SEntry toG rsumsOf asumsOf famsOf agreeB sumAgree_of find_toG
   sumsAgree_of)
 
 section conv
 
-variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout} {dc lw k : Nat}
+variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout}
+    {dc lw k : Nat}
   {πm : ProtocolM} {ck : String → Nat} {sums : String → Option GSum} {rd : String → List String}
   {L : FamLayout} {sel : Chooser} {μ : String → Mode}
 
-/-- **A layout followed by the conversion to the printed body**: `compile_soundMP` for a printed body `q'` convertible from
-the laid-out `q`. -/
+/-- **A layout followed by the conversion to the printed body**: `compile_soundMP` for a printed
+body `q'` convertible from the laid-out `q`. -/
 theorem compile_sound_convM (hM : M.Laws) (E : Encoding M N dc lw k)
     (hfams : ∀ F ∈ fams, F ≠ "LogicalAncilla")
     (hchecks : ∀ b, (M.checks b).length = ck b.1) (hR : 0 < πm.floor) (hk : 0 < k)
@@ -76,7 +79,8 @@ theorem compile_sound_convM (hM : M.Laws) (E : Encoding M N dc lw k)
       run M qgs fuel (qenv { env := env, aenv := aenv, base := 0 }) q'
           ⟨encoded E R, r, y, .idle, src⟩ = .ok T ∧
       Sim E (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T := by
-  obtain ⟨S, T, hS, hT, hsim⟩ := compile_soundMP hM E hfams hchecks hR hk hg hlaid hclosed hRg fuel p
+  obtain ⟨S, T, hS, hT, hsim⟩ :=
+    compile_soundMP hM E hfams hchecks hR hk hg hlaid hclosed hRg fuel p
     v q hv hfresh hfree cur hlays hbind env aenv hinfam hok
     (qok_conv (qcallOK_respects M qgs fuel) hconv hq)
     (fanOK_conv M _ (fcallOK_respects M _ qgs fuel) hconv hfan) hC R src r y
@@ -139,7 +143,8 @@ def recursiveSplit (acc : List SEntry) (vg : VGadget) (sites : List (List IdxExp
         ⟨vg.params, zeroCursors, 0, baseInterp, [], some ⟨r, sites.length, L, pb⟩⟩
       let lay (pb : List IdxExpr) (L : Cursors) :=
         layUnit fams π ck (rsumsOf (acc ++ [(vg.name, rstub pb, astub pb L)]))
-          (asumsOf (acc ++ [(vg.name, rstub pb, astub pb L)])) (rstub pb).ceiling π.base.mirror vg.body
+          (asumsOf (acc ++ [(vg.name, rstub pb, astub pb L)])) (rstub pb).ceiling
+          π.base.mirror vg.body
       let attempt (pb : List IdxExpr) : Option SEntry :=
         match lay pb zeroCursors with
         | none => none
@@ -196,13 +201,14 @@ def checkGadgetSplit (entries : List SEntry) (R : String → List String) (vgs :
       sg.params.all (fun x ↦ !baseNames.contains x && !(R g).contains x) &&
       (vbinders vg.body).all (fun x ↦ !(vbelow R vg.body).contains x) &&
       sg.params.all (fun x ↦ !(vbelow R vg.body).contains x) &&
-      sg.finish.freeVars.all (fun x ↦ sg.params.contains x || x == rvDatabase || (R g).contains x) &&
+      sg.finish.freeVars.all (fun x ↦ sg.params.contains x || x == rvDatabase ||
+        (R g).contains x) &&
       (sg.depth.freeVars []).all (fun x ↦ sg.params.contains x || x == rvDatabase ||
         (R g).contains x) &&
       (match sg.recur with
        | none => true
-       | some ri => recOK sg ri (selfSites g vg.body) && ri.solved.freeVars.all (scopedB sg (R g)) &&
-           pbarOK ri.pbar sg.finish.ports)
+       | some ri => recOK sg ri (selfSites g vg.body) && ri.solved.freeVars.all
+         (scopedB sg (R g)) && pbarOK ri.pbar sg.finish.ports)
   | _, _ => false
 
 def checkGadgetsSplit (entries : List SEntry) (R : String → List String) (vgs : List VGadget)
@@ -221,7 +227,7 @@ theorem checkGadgetsSplit_sound {entries : List SEntry} {R : String → List Str
   simp only [sumsOf, Option.map_eq_some_iff] at hg
   obtain ⟨e, he, rfl⟩ := hg
   have hmem := List.mem_of_find?_eq_some he
-  have hname : e.1 = g := by simpa using! List.find?_some he
+  have hname : e.1 = g := by simpa using List.find?_some he
   have hc := List.all_eq_true.mp hall e hmem
   rw [hname] at hc
   unfold checkGadgetSplit at hc
@@ -244,9 +250,9 @@ theorem checkGadgetsSplit_sound {entries : List SEntry} {R : String → List Str
       simp only [List.contains_eq_mem, decide_eq_false_iff_not] at this
       exact this
     · intro x hx
-      simpa using! hbind x hx
+      simpa using hbind x hx
     · intro x hx
-      simpa using! hnb x hx
+      simpa using hnb x hx
     · intro x hx
       have := hfv x hx
       simp only [Bool.or_eq_true, List.contains_iff_mem, beq_iff_eq] at this
@@ -283,7 +289,8 @@ def validateBodySplit (entries : List SEntry) (C : IdxExpr) (p : QParamPPMAST)
 
 /-- The summaries a program is validated against, from both stages. -/
 def certifySplit (gs : PPMGadgetEnv) : Option (List VGadget × List SEntry) :=
-  (frontGadgets L sel μ π.base.eligible gs).map fun vgs ↦ (vgs, summariesSplit fams π ck vgs vgs.length [])
+  (frontGadgets L sel μ π.base.eligible gs).map fun vgs ↦
+    (vgs, summariesSplit fams π ck vgs vgs.length [])
 
 /-- **Translation validation through S6 and S7.** -/
 def validateProgramSplit (gs : PPMGadgetEnv) (p : QParamPPMAST)
@@ -293,13 +300,15 @@ def validateProgramSplit (gs : PPMGadgetEnv) (p : QParamPPMAST)
   | some (vgs, entries) =>
       checkGadgetsSplit fams π ck entries (readsOf vgs).get vgs qgs && vclosedB (readsOf vgs) vgs &&
         readsB (readsOf vgs) && bindersB L sel μ π.base.eligible (readsOf vgs).get p &&
-        validateBodySplit fams π ck L sel μ entries (programCeiling L sel μ π.base.eligible (entries.map toG) p) p body
+        validateBodySplit fams π ck L sel μ entries
+          (programCeiling L sel μ π.base.eligible (entries.map toG) p) p body
 
 /-- The call budget a program validated through the split needs at a parameter point. -/
 def programFuelSplit (gs : PPMGadgetEnv) (p : QParamPPMAST) (env : VarEnv) (aenv : ArrEnv) : Nat :=
   match certifySplit fams π ck L sel μ gs with
   | some (_, entries) =>
-      (qenv { env := env, aenv := aenv, base := 0 }).eval (programCeiling L sel μ π.base.eligible (entries.map toG) p)
+      (qenv { env := env, aenv := aenv, base := 0 }).eval
+        (programCeiling L sel μ π.base.eligible (entries.map toG) p)
   | none => 0
 
 variable {width : Nat} {M : Model (Fin (2 ^ width))} {N : PLayout} {dc lw k : Nat}
@@ -341,7 +350,7 @@ theorem compile_sound_program_split (hM : M.Laws) (E : Encoding M N dc lw k)
       exact hf
     have hC : (qenv { env := env, aenv := aenv, base := 0 }).eval
         (programCeiling L sel μ π.base.eligible (entries.map toG) p) ≤ fuel := by
-      simpa only [programFuelSplit, hc] using! hfuel
+      simpa only [programFuelSplit, hc] using hfuel
     unfold validateBodySplit at hbody
     split at hbody
     · cases hbody
@@ -359,7 +368,7 @@ theorem compile_sound_program_split (hM : M.Laws) (E : Encoding M N dc lw k)
           (reads_of hglob) fuel p v q body hv hfresh hfree zeroCursors hlays hconv
           (fun x hx ↦ by
             simp only [bindersB, hv, List.all_eq_true] at hbind
-            simpa using! hbind x hx)
+            simpa using hbind x hx)
           env aenv hinfam (hok vgs entries hc v hv) hq hfan hC R src r y
         exact ⟨L, S, T, hS', hT, hsim⟩
 
@@ -383,8 +392,10 @@ theorem compile_sound_library_split (hM : M.Laws) (E : Encoding M N dc lw k)
       frontGadgets L sel μ π.base.eligible gs = some vgs ∧
       (∀ vg ∈ vgs, ∃ sg, sumsOf (entries.map toG) vg.name = some sg) ∧
       ∀ (P : VarEnv) n, CallsOK E (vcallAlg (N := N) (dc := dc) (lw := lw) vgs n)
-        (qcallAlg M qgs n) (readsOf vgs).get P (CallOKs (sumsOf (entries.map toG)) N dc lw P vgs n) (QCallOK M qgs n)
-        (FCallOK M (wireOf N dc lw k) qgs n) (sums := sumsOf (entries.map toG)) (fams := fams) n := by
+        (qcallAlg M qgs n) (readsOf vgs).get P (CallOKs (sumsOf (entries.map toG)) N dc lw P vgs n)
+        (QCallOK M qgs n)
+        (FCallOK M (wireOf N dc lw k) qgs n) (sums := sumsOf (entries.map toG))
+          (fams := fams) n := by
   unfold validateLibrarySplit at hvalid
   split at hvalid
   · cases hvalid

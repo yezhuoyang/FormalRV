@@ -22,9 +22,9 @@ SQIR, `examples/shor/ModMult.v`: `modmult_rev_anc n = 3 * n + 11` (line 72), thr
     comparator01 n := (bcx 0; negator0 n); highb01 n; bcinv (bcx 0; negator0 n)
     highb01 n      := MAJseq n; bccnot (1 + n) 1; bcinv (MAJseq n)
 
-with position 1 the flag and `bccnot (1 + n) 1` the copy of the top carry into it. Here the flag is the
-explicit qubit `flagPos`, which must lie outside the workspace; well-typedness needs `flagPos < dim`
-and `flagPos ≠ q_start + 2 * bits`.
+with position 1 the flag and `bccnot (1 + n) 1` the copy of the top carry into it. Here the flag is
+the explicit qubit `flagPos`, which must lie outside the workspace; well-typedness needs
+`flagPos < dim` and `flagPos ≠ q_start + 2 * bits`.
 -/
 
 namespace FormalRV.Arithmetic

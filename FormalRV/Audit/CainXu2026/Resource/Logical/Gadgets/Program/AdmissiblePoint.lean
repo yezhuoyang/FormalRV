@@ -17,8 +17,8 @@ program exceeds its limits of memory and time. The parsed `resource` line reads 
 (`cxTopCost_at_the_admissible_point`), and `cainxu2026_column_is_satisfiable` states the
 `requires` and the welded column at one context. The readout ladder and the lookup-addition chain
 are checked on one-parameter perturbations of the point
-(`cainxu2026_ladder_columns_agree_on_the_nA_axis`, `cainxu2026_chain_column_agrees_on_the_wMul_axis`).
-`Gadgets/Status.lean` imports this module.
+(`cainxu2026_ladder_columns_agree_on_the_nA_axis`,
+`cainxu2026_chain_column_agrees_on_the_wMul_axis`). `Gadgets/Status.lean` imports this module.
 -/
 
 set_option autoImplicit false
@@ -143,7 +143,8 @@ theorem cxAdm_req : CxTopReq cxAdmV cxAdmT cxAdmTbar := by
   all_goals decide +kernel
 
 /-- **The admissible point satisfies the program's parsed top `requires`.**  Every conjunct of
-    `cxTopReq.requires`, the `requires` parsed from `CainXu2026.prog` itself, holds at `cxAdmCtx`. -/
+    `cxTopReq.requires`, the `requires` parsed from `CainXu2026.prog` itself, holds at
+    `cxAdmCtx`. -/
 theorem cainxu2026_admissible_point_satisfies_its_requires (F : Nat) :
     SProp'.holds cxDefs (F + 6) cxAdmCtx cxTopReq.requires :=
   cx_requires_of_req F cxAdmCtx cxAdmV cxAdmT cxAdmTbar cxAdmCtx_var cxAdmCtx_T cxAdmCtx_Tbar

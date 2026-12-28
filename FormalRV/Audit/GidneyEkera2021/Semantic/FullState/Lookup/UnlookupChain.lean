@@ -6,17 +6,16 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookupChain
 # The five rows of `ge2021Unlookup` in sequence
 
 This module composes the five rows of `ge2021Unlookup`, each used only through its row's action
-(`unl_chain`). It defines the words after each row (`unlU1` to `unlU5`), proves that each row admits the
-word its predecessor leaves (`unl_adm3`, `unl_adm4`, `unl_adm5`), and shows that after the five rows both
-bands, every position wire and every record are clear (`unl_final`). `unl_products`, `unl_upp_step` and
-`unl_release_tail` are the three stages of the composition.
+(`unl_chain`). It defines the words after each row (`unlU1` to `unlU5`), proves that each row admits
+the word its predecessor leaves (`unl_adm3`, `unl_adm4`, `unl_adm5`), and shows that after the five
+rows both bands, every position wire and every record are clear (`unl_final`). `unl_products`,
+`unl_upp_step` and `unl_release_tail` are the three stages of the composition.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.UnlookupChain`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `ge2021Unlookup`: the five rows in sequence -/
 
@@ -64,13 +63,13 @@ theorem unl_adm3 (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : Nat �
         Nat.add_sub_cancel_left, testBit_ppWordN, unlP_getRegN G z]
     have hhi' : ∀ S, S < 2 ^ kH → (unlU2 W pb ps sl ss w kL kH ab pl ph tOff cb T z).testBit
         (ph + S) = ppUpto (getRegN z (ab + kL) kH) S kH := fun S hS ↦ by
-      simp (disch := omega) only [unlU2, unlU1, ppPostN, testBit_setRegN_out, testBit_setRegN_in,
+      simp (disch := omega) only [unlU2, unlU1, ppPostN, testBit_setRegN_in,
         Nat.add_sub_cancel_left, testBit_ppWordN, getRegN_setRegN_off, unlP_getRegN G z]
     have hp := unl_parity hk hT hj hlo' hhi'
     rw [h]
     simp only [hp, bitN]
     cases (T (tOff + getRegN z ab w)).testBit j <;> simp
-  · push_neg at hq
+  · push Not at hq
     rcases unl_regions G q with h | h | h | h | h | h <;>
       simp (disch := omega) only [uppPreN, unlU2, unlU1, ppPostN, testBit_setRegN_out,
         testBit_setRegN_in, Nat.zero_testBit, testBit_posSetN_off _ _ _ _ _ _ _ q hq,
@@ -160,7 +159,8 @@ theorem unl_chain (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : Nat 
           (cb + W + pprM kL + pprM kH - cb) 0) α)ᴴ := by
   have s2 := unl_products (tOff := tOff) (T := T) G C1 C2 h1 h2 α
   have s3 := unl_upp_step G hT C3 h3 α _ s2
-  have hρ3 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C3 _ (s2 ▸ wordKet_posSemidef dim _ α)
+  have hρ3 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C3 _
+    (s2 ▸ wordKet_posSemidef dim _ α)
   rw [c_eval_useq, c_eval_useq, c_eval_useq, c_eval_useq]
   exact unl_release_tail G C4 C5 h4 h5 _ hρ3 α s3
 

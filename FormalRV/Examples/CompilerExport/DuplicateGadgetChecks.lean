@@ -11,8 +11,6 @@ open FormalRV.Compile
 open DuplicateGadgetBefore (source target)
 
 set_option Elab.async false
-set_option maxRecDepth 30000
-set_option maxHeartbeats 4000000
 
 theorem source_names_collide : ¬ (source.gadgets.map (·.name)).Nodup := by
   decide +kernel

@@ -3,15 +3,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.ShiftUp
 /-!
 # The word arithmetic of `geInsertRunway`
 
-This module parses the `geInsertRunway` gadget of `GE2021.prog` (`rwIns`) and composes its three callees'
-rows only: the upper part moves up by the runway length, the freed runway is put in uniform
-superposition by the `hadamards` row, and the `geSubRunway` row subtracts the runway value from the upper
-part. In branch `d` the runway holds `d` and the upper part has lost `d` modulo its width (`insOutN`,
-`ins_action`); `valN_modSubAny` reads the parser's `(a - b) % m` for every `b`.
+This module parses the `geInsertRunway` gadget of `GE2021.prog` (`rwIns`) and composes its three
+callees' rows only: the upper part moves up by the runway length, the freed runway is put in uniform
+superposition by the `hadamards` row, and the `geSubRunway` row subtracts the runway value from the
+upper part. In branch `d` the runway holds `d` and the upper part has lost `d` modulo its width
+(`insOutN`, `ins_action`); `valN_modSubAny` reads the parser's `(a - b) % m` for every `b`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `geInsertRunway` from its three callees' rows only
 
@@ -42,7 +41,7 @@ theorem valN_modSubAny (de : DefEnv) (fuel : Nat) (c : Ctx) (a b m : SExpr) (x y
   have hMz : (M : ℤ) ≠ 0 := by exact_mod_cast hM.ne'
   have hyl : y ≤ x + M * y := le_trans (Nat.le_mul_of_pos_left y hM) (Nat.le_add_left _ _)
   have hk : ((x : ℤ) - (y : ℤ)).emod (M : ℤ) = (((x + M * y - y) % M : Nat) : ℤ) := by
-    rw [Int.natCast_mod, Nat.cast_sub hyl, Nat.cast_add, Nat.cast_mul]
+    rw [Int.natCast_emod, Nat.cast_sub hyl, Nat.cast_add, Nat.cast_mul]
     rw [show (x : ℤ) + (M : ℤ) * (y : ℤ) - (y : ℤ) = ((x : ℤ) - (y : ℤ)) + (M : ℤ) * (y : ℤ) by
       ring, Int.add_mul_emod_self_left]
     rfl
@@ -188,7 +187,6 @@ theorem ins_action {dim bits cm gSep p reg add : Nat} (G : InsGeom dim bits cm g
     (hadS cm) (2 ^ cm) (fun z x ↦ setRegN (Y z) B cm x) q2 p3
     (fun z x hz _ ↦ setRegN_lt (hY z hz) (by omega))
   refine (q1.then q23).congr (fun z _ ↦ ?_)
-  beta_reduce
   congr 1
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
   have hx' : x < 2 ^ cm := Finset.mem_range.mp hx

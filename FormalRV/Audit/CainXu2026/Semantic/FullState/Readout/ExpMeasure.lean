@@ -7,15 +7,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.ExpMeasureSemanti
 # Cain–Xu `cxExpMeasure`: the measure-and-copy row
 
 This module proves the full-state row of `cxExpMeasure`, which measures the exponent and copies the
-outcomes. It states the row's words and geometry (`emP`, `emQ`, `emSep`, `emReq`), proves the row on the
-shared definitions from the leaf's own cells (`em_block`), shows that the shared and Cain–Xu tables give one
-row (`emx_block_congr`) and that the call elaborates to the shared loop (`emx_call`, `emx_lower`), and
-proves `emx_parsedCall` with its word action `emx_rowAction`. It then proves the authored row with records
-and `outcomes` included (`em_semantic`, `emx_semAt`, `emx_semantic`).
+outcomes. It states the row's words and geometry (`emP`, `emQ`, `emSep`, `emReq`), proves the row on
+the shared definitions from the leaf's own cells (`em_block`), shows that the shared and Cain–Xu
+tables give one row (`emx_block_congr`) and that the call elaborates to the shared loop (`emx_call`,
+`emx_lower`), and proves `emx_parsedCall` with its word action `emx_rowAction`. It then proves the
+authored row with records and `outcomes` included (`em_semantic`, `emx_semAt`, `emx_semantic`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `cxExpMeasure`: the measure-and-copy row
 
@@ -92,7 +91,8 @@ theorem em_E (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
     SExpr.evalF newDefs (F + 1) (c.withVar "z" (z : ℂ)) emE = (getRegN z xw (nM * wE) : ℂ) := by
   have h := hc.bind "z" (by simp) (z : ℂ)
   exact getReg_value newDefs new_getReg_lookup F _ _ _ _ z xw (nM * wE)
-    (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "expWire" xw))
+    (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ)))
+    (valN_var _ _ _ _ _ (h.get "expWire" xw))
     (emN_value _ _ (h.get "wExp" wE) (h.get "numMults" nM))
 
 theorem em_Q (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
@@ -104,8 +104,8 @@ theorem em_Q (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
   exact setReg_value newDefs new_setReg_lookup (F + 2) _ _ _ _ _ _ cb (nM * wE) _
     (setReg_value newDefs new_setReg_lookup (F + 1) _ _ _ _ _ _ rb (nM * wE) _
       (setReg_value newDefs new_setReg_lookup F _ _ _ _ _ z xw (nM * wE) 0
-        (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "expWire" xw))
-        (hn F) (evalF_lit_any _ _ _ _))
+        (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ)))
+        (valN_var _ _ _ _ _ (h.get "expWire" xw)) (hn F) (evalF_lit_any _ _ _ _))
       (valN_var _ _ _ _ _ (h.get "recBase" rb)) (hn (F + 1)) (em_E F c hc z))
     (valN_var _ _ _ _ _ (h.get "cb" cb)) (hn (F + 2)) (em_E (F + 1) c hc z)
 
@@ -137,7 +137,8 @@ theorem em_sep (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
   rw [valN_toN (emN_value F _ (hci.get "wExp" wE) (hci.get "numMults" nM))] at hj
   have hcj := hci.bind "j" (by simp) (j : ℂ)
   exact holds_ne _ _ _ _ _ _ _
-    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (Ne.symm hAj) (lk_ne _ (Ne.symm hAi) hA)))
+    (evalF_add_nat _ _ _ _ _ _ _
+    (valN_var _ _ _ _ _ (lk_ne _ (Ne.symm hAj) (lk_ne _ (Ne.symm hAi) hA)))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))))
     (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcj.get "cb" cb))
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) (hsep i j hi hj)
@@ -182,8 +183,10 @@ theorem em_block (F dim wE xw rb nM cb : Nat) (c : Ctx)
 
 /-- the row on the shared definitions and on CainXu's table are one row -/
 theorem emx_block_congr (F dim : Nat) (c : Ctx) (C : BaseCom dim) :
-    Block sEMx newDefs (F + 3) c dim C ↔ Block sEMx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) c dim C :=
-  block_defEnv_congr newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs CxShared.sharedDefs CxShared.shared_agree
+    Block sEMx newDefs (F + 3) c dim C ↔ Block sEMx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs
+    (F + 3) c dim C :=
+  block_defEnv_congr newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs CxShared.sharedDefs
+    CxShared.shared_agree
     CxShared.shared_closed (F + 3) sEMx (by apps_ok sEMx) (by apps_ok sEMx) dim C c
 
 /-- CainXu's call elaborates to the shared loop -/
@@ -220,7 +223,8 @@ theorem emx_parsedCall (F G dim wE xw rb nM cb : Nat) (c : Ctx)
 /-- the `cxExpMeasure` row's word action, read from the row and well-formedness alone -/
 theorem emx_rowAction (F dim wE xw rb nM cb : Nat) (c : Ctx)
     (hc : Binds c (emBinds dim wE xw rb nM cb)) (hG : EMGeom dim wE xw rb nM cb)
-    (C : BaseCom dim) (hOK : ComOK C) (hrow : Block sEMx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) c dim C)
+    (C : BaseCom dim) (hOK : ComOK C)
+    (hrow : Block sEMx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) c dim C)
     (z : Nat) (hz : z < 2 ^ dim) :
     c_eval C (word dim (emPN rb cb (nM * wE) z) * (word dim (emPN rb cb (nM * wE) z))ᴴ) =
       word dim (emQN xw rb cb (nM * wE) z) * (word dim (emQN xw rb cb (nM * wE) z))ᴴ := by
@@ -287,7 +291,7 @@ theorem em_semantic (F dim wE xw rb nM cb : Nat) (c : Ctx)
   refine ⟨⟨Matrix.posSemidef_self_mul_conjTranspose _, trace_word_outer dim _ hql⟩,
     ⟨⟨?_, ?_⟩, ?_⟩⟩
   · rw [emx_ensures, basis_holds_iff newDefs (F + 3) dim _ emQ _ hd' (em_Q F c hc z) _ rfl]
-    simpa only [one_smul] using! satCells_allCells_smul hql 1
+    simpa only [one_smul] using satCells_allCells_smul hql 1
   · rw [emx_ensures]
     simp only [cregHolds, List.not_mem_nil, false_implies, implies_true]
   · unfold specOutcomes
@@ -321,14 +325,15 @@ theorem emx_semAt (fuel dim : Nat) (c : Ctx) (C : BaseCom dim) :
   have hag := CxShared.shared_agree
   have hcl := CxShared.shared_closed
   have hA : StateAssertionHolds newDefs fuel c dim sEMx.assumes =
-      StateAssertionHolds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fuel c dim sEMx.assumes := by
+      StateAssertionHolds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fuel c dim
+      sEMx.assumes := by
     funext ρ
     rw [emx_assumes]
     unfold StateAssertionHolds
     rw [assertionHolds_defEnv_congr _ _ _ hag hcl fuel dim _ (by
       simp [Assertion.appsOf, Ket.appsOf, Writer.appsOf, Band.appsOf, SExpr.appsOf, basisKet,
         emP, emN, CxShared.sharedDefs]) c ρ]
-    all_goals simp [cregHolds]
+    simp [cregHolds]
   have hP : SemanticPost sEMx newDefs fuel c dim =
       SemanticPost sEMx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fuel c dim := by
     funext ρ
@@ -345,7 +350,7 @@ theorem emx_semAt (fuel dim : Nat) (c : Ctx) (C : BaseCom dim) :
       evalF_defEnv_congr _ _ _ hag hcl fuel emE (by
         simp [CallsWithin, SExpr.appsOf, emE, emN, CxShared.sharedDefs]) c,
       evalF_defEnv_congr _ _ _ hag hcl fuel (.lit 1) (by simp [CallsWithin, SExpr.appsOf]) c]
-    all_goals simp [cregHolds]
+    simp [cregHolds]
   unfold SemanticAt
   rw [hA, hP]
 
@@ -355,7 +360,8 @@ theorem emx_semantic (F dim wE xw rb nM cb : Nat) (c : Ctx)
     (hc : Binds c (emBinds dim wE xw rb nM cb)) (hrb : c.recBase = rb + nM * wE) :
     underBinders FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) sEMx.binders c (fun cc ↦
       SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) cc sEMx.requires →
-        SemanticAt sEMx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) cc dim (emCom dim xw rb cb (nM * wE))) := by
+        SemanticAt sEMx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) cc dim
+        (emCom dim xw rb cb (nM * wE))) := by
   have h := em_semantic F dim wE xw rb nM cb c hc hrb
   rw [emx_binders] at h
   rw [emx_binders]

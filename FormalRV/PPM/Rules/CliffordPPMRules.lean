@@ -14,9 +14,10 @@ on the stabilizer evolution. Only the `+1` outcome branches are evaluated here; 
 differ by a Pauli byproduct.
 
 The H truth table is `|0⟩ ↦ |+⟩`, `|1⟩ ↦ |−⟩`, `|+⟩ ↦ |0⟩`, `|−⟩ ↦ |1⟩`: the output qubit's effective
-stabilizer is the `H`-conjugate of the input's (`X ↔ Z`). `apply_PPM_pos` and `apply_PPM_neg` are the two
-outcome branches of the Gottesman update, so this is the stabilizer semantics with measurement back-action,
-not a deterministic Boolean model; the byproduct of a `-1` branch is tracked classically in the Pauli frame.
+stabilizer is the `H`-conjugate of the input's (`X ↔ Z`). `apply_PPM_pos` and `apply_PPM_neg` are
+the two outcome branches of the Gottesman update, so this is the stabilizer semantics with
+measurement back-action, not a deterministic Boolean model; the byproduct of a `-1` branch is
+tracked classically in the Pauli frame.
 -/
 
 namespace FormalRV.Framework.CliffordPPMRules

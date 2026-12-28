@@ -38,7 +38,8 @@ theorem fct_useq {c : Nat} {W : List Nat} {X Y : BaseCom dim} (h : Fct c W (Com.
   simp only [Com.leafWires_useq, List.mem_append, not_or] at hc hW
   exact ⟨⟨hx, hc.1, fun w hw ↦ (hW w hw).1⟩, ⟨hy, hc.2, fun w hw ↦ (hW w hw).2⟩⟩
 
-theorem rel_skip {c : Nat} (hc : c < dim) (W : List Nat) : Rel c W (Com.cskip : BaseCom dim) Com.cskip :=
+theorem rel_skip {c : Nat} (hc : c < dim) (W : List Nat) :
+    Rel c W (Com.cskip : BaseCom dim) Com.cskip :=
   ⟨trivial, trivial, fun _ ↦ by rw [comMat_cskip, frameM_one hc]; rfl⟩
 
 theorem rel_useq {c : Nat} {W : List Nat} (hcW : c ∉ W) {X Y X' Y' : BaseCom dim}
@@ -64,7 +65,8 @@ theorem rel_foldr {c : Nat} {W : List Nat} (hc : c < dim) (hcW : c ∉ W) (X Y :
       Rel c W (ks.foldr (fun k acc ↦ Com.useq (X k) acc) Com.cskip)
         (ks.foldr (fun k acc ↦ Com.useq (Y k) acc) Com.cskip)
   | [], _ => rel_skip hc W
-  | k :: ks, hk => rel_useq hcW (hk k (by simp)) (rel_foldr hc hcW X Y ks (fun j hj ↦ hk j (by simp [hj])))
+  | k :: ks, hk => rel_useq hcW (hk k (by simp))
+    (rel_foldr hc hcW X Y ks (fun j hj ↦ hk j (by simp [hj])))
 
 /-! ## The window -/
 
@@ -75,8 +77,8 @@ theorem agreeOn_apply {W : List Nat} (hW : ∀ w ∈ W, w < dim) {M N : Square d
   simp only [Matrix.mul_assoc, cleanP_clean hW hf] at this
   exact this
 
-theorem frame_apply_off {q : Nat} (hq : q < dim) {f : Nat → Bool} (hfq : f q = false) {M : Square dim}
-    (hM : pad_u dim q proj1 * M = M * pad_u dim q proj1) :
+theorem frame_apply_off {q : Nat} (hq : q < dim) {f : Nat → Bool} (hfq : f q = false)
+    {M : Square dim} (hM : pad_u dim q proj1 * M = M * pad_u dim q proj1) :
     frameM dim q M * f_to_vec dim f = f_to_vec dim f := by
   unfold frameM
   rw [Matrix.add_mul, hM, Matrix.mul_assoc, pad_u_proj0_on_f_to_vec dim q hq f,
@@ -102,8 +104,8 @@ theorem window_agree {W : List Nat} (hW : ∀ w ∈ W, w < dim) {c c' : Nat} (hc
     (hMc'1 : pad_u dim c' proj1 * M = M * pad_u dim c' proj1)
     (hMc'x : pad_u dim c' σx * M = M * pad_u dim c' σx)
     (hT : AgreeOn (W.filter (fun w ↦ w ≠ c')) T (frameM dim c' M)) :
-    AgreeOn W (uc_eval (BaseUCom.CNOT c c' : BaseUCom dim) * (T * uc_eval (BaseUCom.CNOT c c' : BaseUCom dim)))
-      (frameM dim c M) := by
+    AgreeOn W (uc_eval (BaseUCom.CNOT c c' : BaseUCom dim) *
+    (T * uc_eval (BaseUCom.CNOT c c' : BaseUCom dim))) (frameM dim c M) := by
   have hc' : c' < dim := hW c' hc'W
   have hcc' : c ≠ c' := fun h ↦ hcW (h ▸ hc'W)
   have hW' : ∀ w ∈ W.filter (fun w ↦ w ≠ c'), w < dim :=
@@ -117,11 +119,12 @@ theorem window_agree {W : List Nat} (hW : ∀ w ∈ W, w < dim) {c c' : Nat} (hc
   have hgclean : CleanF (W.filter (fun w ↦ w ≠ c')) g := by
     intro w hw
     obtain ⟨hwW, hwc⟩ := List.mem_filter.mp hw
-    have hwc' : w ≠ c' := by simpa using! hwc
+    have hwc' : w ≠ c' := by simpa using hwc
     rw [hg, update_neq _ _ _ _ hwc']
     exact hf w hwW
   rw [agreeOn_apply hW' hT hgclean]
-  have hcnotM : uc_eval (BaseUCom.CNOT c c' : BaseUCom dim) * M = M * uc_eval (BaseUCom.CNOT c c' : BaseUCom dim) := by
+  have hcnotM : uc_eval (BaseUCom.CNOT c c' : BaseUCom dim) * M =
+    M * uc_eval (BaseUCom.CNOT c c' : BaseUCom dim) := by
     rw [uc_eval_CNOT, Matrix.add_mul, Matrix.mul_add, hMc0, Matrix.mul_assoc, hMc'x,
       ← Matrix.mul_assoc, hMc1, Matrix.mul_assoc]
   cases hfc : f c
@@ -142,7 +145,8 @@ execution `Pw` becomes the outer frame `(c, W)` around copy ⨾ `Pw` ⨾ uncopy.
 theorem rel_window {W : List Nat} (hW : ∀ w ∈ W, w < dim) {c c' : Nat} (hc : c < dim)
     (hc'W : c' ∈ W) (hcW : c ∉ W) {B Pw : BaseCom dim}
     (h : Rel c' (W.filter (fun w ↦ w ≠ c')) B Pw) :
-    Rel c W B (Com.useq (Com.useq (Com.embedU (BaseUCom.CNOT c c')) Pw) (Com.embedU (BaseUCom.CNOT c c'))) := by
+    Rel c W B (Com.useq (Com.useq (Com.embedU (BaseUCom.CNOT c c')) Pw)
+    (Com.embedU (BaseUCom.CNOT c c'))) := by
   obtain ⟨mB, mP, hag⟩ := h
   refine ⟨mB, ⟨⟨trivial, mP⟩, trivial⟩, fun hf ↦ ?_⟩
   obtain ⟨hwt, hcB, hWB⟩ := hf

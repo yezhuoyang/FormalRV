@@ -71,11 +71,14 @@ theorem wordsRel (hL : L.OK) (hw : WF L st) {ω : Wiring L.lw L.dim} (hω : Carr
   simp only [Wiring.WordsRel, groundWords, chanProduct, logicalWords, List.map_map,
     List.forall₂_map_left_iff, List.forall₂_map_right_iff, List.forall₂_same]
   intro x hx
-  have h2 : x.2.1 < L.dim := hlt ⟨x.2.1, x.1⟩ (List.mem_map_of_mem (f := fun x ↦ (⟨x.2.1, x.1⟩ : PFactor)) hx)
+  have h2 : x.2.1 < L.dim :=
+    hlt ⟨x.2.1, x.1⟩ (List.mem_map_of_mem (f := fun x ↦ (⟨x.2.1, x.1⟩ : PFactor)) hx)
   have hd := hL.data
   rcases hf x hx with ⟨h1, he⟩ | ⟨j, k, hj, _, _, hlw, he⟩
-  · refine ⟨rfl, h2, by rw [he]; omega, (hω _ _).mpr (.inl ⟨by simp [he], by simp only [he]; exact h1⟩)⟩
-  · refine ⟨rfl, h2, by rw [he]; exact hlw, (hω _ _).mpr (.inr ⟨j, k, hj, by simp [he], by simp [he]⟩)⟩
+  · refine ⟨rfl, h2, by rw [he]; omega, (hω _ _).mpr (.inl
+      ⟨by simp [he], by simp only [he]; exact h1⟩)⟩
+  · refine ⟨rfl, h2, by rw [he]; exact hlw, (hω _ _).mpr (.inr
+      ⟨j, k, hj, by simp [he], by simp [he]⟩)⟩
 
 /-- The placement the walk's offset stands for. -/
 def placedAt (off : Nat) : Nat → Option Nat := fun i ↦ some (off + i)

@@ -242,12 +242,14 @@ theorem liftMat_entry (ℓ : Nat) (A : List (List Circ)) (C : Nat)
   have hpra : A[a]? = some (A[a]?.getD []) := by rw [List.getElem?_eq_getElem ha]; rfl
   have houter : (liftMat ℓ A)[a * ℓ + r]?
       = ((List.range ℓ).map (fun r' =>
-          ((A[a]?.getD []).map (fun e => circulant ℓ e)).flatMap (fun blk => blk.getD r' [])))[r]? := by
+          ((A[a]?.getD []).map (fun e => circulant ℓ e)).flatMap
+            (fun blk => blk.getD r' [])))[r]? := by
     unfold liftMat
     exact getElem?_flatMap_uniform _ ℓ A (by intro pr _; simp) a r (A[a]?.getD []) hr hpra
   rw [houter, List.getElem?_map, List.getElem?_range hr]
   simp only [Option.map_some, Option.getD_some]
-  have hcirc : ∀ blk ∈ (A[a]?.getD []).map (fun e => circulant ℓ e), (blk.getD r []).length = ℓ := by
+  have hcirc : ∀ blk ∈ (A[a]?.getD []).map (fun e => circulant ℓ e),
+    (blk.getD r []).length = ℓ := by
     intro blk hblk; rw [List.mem_map] at hblk; obtain ⟨e, _, rfl⟩ := hblk
     exact circulant_row_length ℓ e r hr
   have hmem : A[a]?.getD [] ∈ A := by
@@ -288,7 +290,8 @@ theorem pHcat_row_length (L R : List (List Circ)) (cL cR : Nat)
     ∀ row ∈ pHcat L R, row.length = cL + cR := by
   intro row hrow; unfold pHcat at hrow; rw [List.mem_iff_getElem] at hrow
   obtain ⟨i, hi, rfl⟩ := hrow
-  rw [List.getElem_zipWith, List.length_append, hL _ (List.getElem_mem _), hR _ (List.getElem_mem _)]
+  rw [List.getElem_zipWith, List.length_append, hL _ (List.getElem_mem _),
+    hR _ (List.getElem_mem _)]
 
 /-- Each `pIdent n` row has length `n`. -/
 theorem pIdent_row_length (n : Nat) : ∀ row ∈ pIdent n, row.length = n := by
@@ -297,7 +300,8 @@ theorem pIdent_row_length (n : Nat) : ∀ row ∈ pIdent n, row.length = n := by
 /-- Each `pDagger ℓ A` row has length `A.length` (the conjugate transpose flips dimensions). -/
 theorem pDagger_row_length (ℓ : Nat) (A : List (List Circ)) :
     ∀ row ∈ pDagger ℓ A, row.length = A.length := by
-  intro row hrow; unfold pDagger at hrow; rw [List.mem_map] at hrow; obtain ⟨j, _, rfl⟩ := hrow; simp
+  intro row hrow; unfold pDagger at hrow; rw [List.mem_map] at hrow
+  obtain ⟨j, _, rfl⟩ := hrow; simp
 
 /-- A matrix whose every row has length `n` passes `matrix_has_n_cols`. -/
 theorem matrix_has_n_cols_of (M : BoolMat) (n : Nat) (h : ∀ row ∈ M, row.length = n) :
@@ -360,7 +364,8 @@ theorem circulant_rows_zip (ℓ : Nat) (p q : Circ) (r r' : Nat) (hr : r < ℓ) 
       Nat.mod_eq_of_lt hr, Nat.mod_eq_of_lt hr',
       show ((List.range ℓ).map (fun s => p.contains ((s + ℓ - r) % ℓ))).zip
             ((List.range ℓ).map (fun s => q.contains ((s + ℓ - r') % ℓ)))
-        = (List.range ℓ).map (fun s => (p.contains ((s + ℓ - r) % ℓ), q.contains ((s + ℓ - r') % ℓ)))
+        = (List.range ℓ).map (fun s =>
+          (p.contains ((s + ℓ - r) % ℓ), q.contains ((s + ℓ - r') % ℓ)))
         from by rw [List.zip_map'],
       List.countP_map, ← List.countP_eq_length_filter]
   rfl
@@ -373,9 +378,9 @@ overlap count.  So the whole condition follows from one arithmetic fact:
 > the overlap of two lifted rows is even.
 
 §10 supplies the decomposition that makes that fact provable at any code size.  A lifted row is the
-concatenation of one `ℓ`-wide circulant row per ring column, so the overlap of two lifted rows is the
-sum of the per-ring-column overlaps — `overlap_liftRow` below.  Nothing here computes on a matrix:
-the statements are ∀-`ℓ`, ∀-seed, and they hold at `n = 5278` exactly as at `n = 15`.
+concatenation of one `ℓ`-wide circulant row per ring column, so the overlap of two lifted rows is
+the sum of the per-ring-column overlaps — `overlap_liftRow` below.  Nothing here computes on a
+matrix: the statements are ∀-`ℓ`, ∀-seed, and they hold at `n = 5278` exactly as at `n = 15`.
 
 **Why this is the right decomposition, and not merely a convenient one.**  For the lifted product
 the two halves of `Hx = [A ⊗ I | I ⊗ A†]` and `Hz = [I ⊗ A | A† ⊗ I]` contribute the ring elements
@@ -567,7 +572,8 @@ theorem mem_liftMat (ℓ : Nat) (A : List (List Circ)) (row : List Bool) :
   · rintro ⟨prow, hp, r, hr, rfl⟩; exact ⟨prow, hp, r, hr, rfl⟩
   · rintro ⟨prow, hp, r, hr, rfl⟩; exact ⟨prow, hp, r, hr, rfl⟩
 
-/-- Decidable form of `MonomialRow`, so a concrete seed can discharge it by `decide` at ring size. -/
+/-- Decidable form of `MonomialRow`, so a concrete seed can discharge it by `decide` at ring
+size. -/
 def monomialRowB (ℓ : Nat) (prow : List Circ) : Bool :=
   prow.all (fun e => e.isEmpty || (e.length == 1 && e.all (fun k => decide (k < ℓ))))
 

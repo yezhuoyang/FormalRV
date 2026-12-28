@@ -14,26 +14,26 @@ gadget gUnloop2Step[q: dlogBase + 3*(n+2), c: cb + 2*n - 1](n, cl, modulus, dlog
 ensures {{ |unloop2Step(cl, modulus, x, n)⟩_q[dlogBase+1, dlogBase+3*(n+2)+1 : 3) }}
 ```
 
-It runs the same two units as `gLoop2Step`, in the other order and with other constants. Nothing about the
-adders is re-proved: `ConstAdderMaps` states `cB1`/`cB2` at an arbitrary constant. `MxLC_gUnloop2Step`
-assembles the mixture ledger (the record band splits `m+1` then `m+2`, not `m+2` then `m+1`);
-`u2sMap_eq_shift` names the two maps as shifts of `cB2`/`cB1`; `u2sBoth_state` and its width-generic form
-`u2sBoth_state_at`, which a loop over this gadget composes through, compose them into `unloop2Step`;
-`u2Map_target` reads the composite at the strided band; and `gU2SReq_is_a_full_triple` pins the row.
+It runs the same two units as `gLoop2Step`, in the other order and with other constants. Nothing
+about the adders is re-proved: `ConstAdderMaps` states `cB1`/`cB2` at an arbitrary constant.
+`MxLC_gUnloop2Step` assembles the mixture ledger (the record band splits `m+1` then `m+2`, not `m+2`
+then `m+1`); `u2sMap_eq_shift` names the two maps as shifts of `cB2`/`cB1`; `u2sBoth_state` and its
+width-generic form `u2sBoth_state_at`, which a loop over this gadget composes through, compose them
+into `unloop2Step`; `u2Map_target` reads the composite at the strided band; and
+`gU2SReq_is_a_full_triple` pins the row.
 
 ## Record and data bands
 
-Both blocks' `requires` separate the record band from the data band: `dlogBase + 3*(n+2) ≤ cb` (this file's
-`hqcb`). Without it, `cb = dlogBase + 1` (target bit 0 of the register the `ensures` describes) would be
-admitted; under that overlap the measured adders write their release outcomes onto data wires, and a released
-slot is a 50/50 mixture that no computational-basis projector fixes, so the `ensures` is false, not merely
-unprovable. `ConstAdderMaps.overlap_refutes_the_ensures` is the compiled counterexample.
+Both blocks' `requires` separate the record band from the data band: `dlogBase + 3*(n+2) ≤ cb` (this
+file's `hqcb`). Without it, `cb = dlogBase + 1` (target bit 0 of the register the `ensures`
+describes) would be admitted; under that overlap the measured adders write their release outcomes
+onto data wires, and a released slot is a 50/50 mixture that no computational-basis projector fixes,
+so the `ensures` is false, not merely unprovable. `ConstAdderMaps.overlap_refutes_the_ensures` is
+the compiled counterexample.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 400000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.Unloop2StepRow
 
@@ -41,7 +41,9 @@ open FormalRV.Framework
 open FormalRV.QParamSpec.QParamSpec (BasisFn writeBits SExpr Band Ctx Writer)
 open FormalRV.QParamSpec.QParamSpec.Meaning (basisOf specTriple)
 open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.QParamSpec.BasisRail (pureOf gateCom strideWires writeBits_stride_at writeBits_stride_off valN_var valN_toN writer_proj_support)
+open FormalRV.QParamSpec.BasisRail
+  (pureOf gateCom strideWires writeBits_stride_at writeBits_stride_off valN_var valN_toN
+  writer_proj_support)
 open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_at shiftMap_comp Frames Frames_mono
   Frames_comp Frames_shiftMap Frames_vFwd Frames_vCas Frames_vRevSeg Frames_vMFirst
   vCas vFwd vMFirst vRevSeg)

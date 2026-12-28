@@ -4,13 +4,12 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Uma
 # Full-state row of `relocUmaChainRev` from the `cuccaroUMA` contract
 
 This module parses the `relocUmaChainRev` gadget of `GE2021.prog` and proves its row using only
-`uma_parsedCall` for each trip's command. The row starts where the `relocMajChain` row ends and ends at
-the sum word `addQ`; the UMA ripple (`umaInv`, `umaInv_final`, `uchain_bits`) is about the spec map and
-the arithmetic carry. The parent's loop is lowered to opaque calls in `uchain_parsedCall`.
+`uma_parsedCall` for each trip's command. The row starts where the `relocMajChain` row ends and ends
+at the sum word `addQ`; the UMA ripple (`umaInv`, `umaInv_final`, `uchain_bits`) is about the spec
+map and the arithmetic carry. The parent's loop is lowered to opaque calls in `uchain_parsedCall`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `relocUmaChainRev` from the `cuccaroUMA` contract only
 
@@ -115,7 +114,7 @@ theorem umaInv_step {n accBase addBase x y k : Nat} (f : BasisFn) (hsep : accBas
     · rw [umaA_last h0]
       unfold umaInv
       rw [ite_eq_left rfl, ite_eq_right (show ¬(k = n) by omega), h0, carryB_zero]
-      all_goals cases y.testBit 0 <;> rfl
+      cases y.testBit 0 <;> rfl
     · rw [umaA_mid h0]
       unfold umaInv
       rw [ite_eq_right (show ¬(addBase + (n - 1 - k - 1) = addBase + n) by omega),
@@ -130,8 +129,10 @@ theorem umaInv_step {n accBase addBase x y k : Nat} (f : BasisFn) (hsep : accBas
       xor (x.testBit (n - 1 - k)) (y.testBit (n - 1 - k)) := by
     unfold umaInv
     rw [ite_eq_right (show ¬(accBase + (n - 1 - k) = addBase + n) by omega),
-      ite_eq_left (show accBase ≤ accBase + (n - 1 - k) ∧ accBase + (n - 1 - k) < accBase + n by omega),
-      ite_eq_right (show ¬(n - k ≤ accBase + (n - 1 - k) - accBase) by omega), Nat.add_sub_cancel_left]
+      ite_eq_left (show accBase ≤ accBase + (n - 1 - k) ∧ accBase + (n - 1 - k) <
+      accBase + n by omega),
+      ite_eq_right (show ¬(n - k ≤ accBase + (n - 1 - k) - accBase) by omega),
+        Nat.add_sub_cancel_left]
   have hC : umaInv n accBase addBase x y k f (addBase + (n - 1 - k)) = carryB (n - k) x y := by
     unfold umaInv
     rw [ite_eq_right (show ¬(addBase + (n - 1 - k) = addBase + n) by omega),
@@ -164,7 +165,8 @@ theorem umaInv_step {n accBase addBase x y k : Nat} (f : BasisFn) (hsep : accBas
     rw [FormalRV.Framework.update_eq, (uma_bool _ _ _).2.2, ← sum_bit]
     unfold umaInv
     rw [ite_eq_right (show ¬(accBase + (n - 1 - k) = addBase + n) by omega),
-      ite_eq_left (show accBase ≤ accBase + (n - 1 - k) ∧ accBase + (n - 1 - k) < accBase + n by omega),
+      ite_eq_left (show accBase ≤ accBase + (n - 1 - k) ∧ accBase + (n - 1 - k) <
+      accBase + n by omega),
       ite_eq_left (show n - (k + 1) ≤ accBase + (n - 1 - k) - accBase by omega),
       Nat.add_sub_cancel_left]
   rw [FormalRV.Framework.update_neq _ _ _ _ qb]
@@ -219,14 +221,15 @@ theorem umaInv_zero {n accBase addBase : Nat} (hsep : accBase + n ≤ addBase) (
     exact (Nat.testBit_xor _ _ _).symm
   rw [ite_eq_right h2, ite_eq_right h2]
   by_cases h3 : addBase ≤ q ∧ q < addBase + n
-  · rw [ite_eq_left h3, ite_eq_left h3, ite_eq_right (show ¬(n - 0 ≤ q - addBase) by omega), middleN,
-      testBit_bitWord _ n _ (show q - addBase < n by omega)]
+  · rw [ite_eq_left h3, ite_eq_left h3, ite_eq_right (show ¬(n - 0 ≤ q - addBase) by omega),
+      middleN, testBit_bitWord _ n _ (show q - addBase < n by omega)]
     by_cases h4 : q - addBase + 1 = n - 0
     · have e : q - addBase + 1 = n := by omega
       rw [ite_eq_left h4]
       simp only [e, Nat.sub_zero, Nat.testBit_lt_two_pow hy, Bool.xor_false]
     · rw [ite_eq_right h4]
-  · rw [ite_eq_right h3, ite_eq_right h3, chainN_bit hsep w q, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3]
+  · rw [ite_eq_right h3, ite_eq_right h3, chainN_bit hsep w q, ite_eq_right h1, ite_eq_right h2,
+      ite_eq_right h3]
 
 /-- after all `n` trips the invariant is the sum word -/
 theorem umaInv_final {n accBase addBase : Nat} (hsep : accBase + n ≤ addBase) (w q : Nat)
@@ -311,12 +314,12 @@ theorem uma_cell_elab (F n accBase addBase k : Nat) (aenv : ArrEnv) (env : VarEn
           GExpr.lit (addBase + (n - 1 - k))] MapExpr.idM) := by
   rw [FormalRV.QParam.elab_ite]
   by_cases hk : n - 1 - k = 0
-  · rw [ite_eq_left (by simp [GPred.eval, nexpr_eval] <;> omega)]
+  · rw [ite_eq_left (by simp [GPred.eval, nexpr_eval]; omega)]
     exact call3_args "cuccaroUMA" ⟨_, rfl⟩ rfl (F + 3) aenv _ _ _ _ _
-      (by rw [umaA_last hk]; simp [nexpr_eval] <;> omega)
+      (by rw [umaA_last hk]; simp [nexpr_eval]; omega)
   · rw [ite_eq_right (by simp [GPred.eval, nexpr_eval]; omega)]
     exact call3_args "cuccaroUMA" ⟨_, rfl⟩ rfl (F + 3) aenv _ _ _ _ _
-      (by rw [umaA_mid hk]; simp [nexpr_eval] <;> omega)
+      (by rw [umaA_mid hk]; simp [nexpr_eval]; omega)
 
 /-- the parent's `requires` at any context binding the same parameters -/
 theorem chain_requires_of (F : Nat) (c : Ctx) {dim n accBase addBase : Nat}

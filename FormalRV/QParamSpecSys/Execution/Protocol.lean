@@ -4,25 +4,25 @@ import FormalRV.QParamSpecSys.Execution.Lifetimes
 # Routing and classical-record protocol for system traces
 
 This module checks routing and classical-record discipline for the same finite trace checked by
-`Lifetimes`. It defines `Record`, `Route` and `State`, the readiness tests `rawReady`, `controlReady`,
-`frameReady` and `routeReady`, the transition `validStep`, `advance`, `step` and `run`, `complete`, and
-`check`. It proves `run_sound` for the `Execution` relation and the guarantees
-`gate_has_ready_route`, `decode_has_ready_inputs`, `frame_inputs_are_decoded` and
+`Lifetimes`. It defines `Record`, `Route` and `State`, the readiness tests `rawReady`,
+`controlReady`, `frameReady` and `routeReady`, the transition `validStep`, `advance`, `step` and
+`run`, `complete`, and `check`. It proves `run_sound` for the `Execution` relation and the
+guarantees `gate_has_ready_route`, `decode_has_ready_inputs`, `frame_inputs_are_decoded` and
 `frame_has_decoded_inputs`.
 
 ## Rules
 
-Every two-qubit gate needs a completed route containing both operands. A release, fresh allocation or
-overlapping route invalidates the previous route capability. Syndrome outputs stay pending until an
-explicit decoder reads them, and syndrome-controlled operations wait for decoding to finish. The final
-check refuses orphan syndrome outputs. Measurement does not release a qubit.
+Every two-qubit gate needs a completed route containing both operands. A release, fresh allocation
+or overlapping route invalidates the previous route capability. Syndrome outputs stay pending until
+an explicit decoder reads them, and syndrome-controlled operations wait for decoding to finish. The
+final check refuses orphan syndrome outputs. Measurement does not release a qubit.
 
 ## Scope
 
 This is a protocol certificate, not a proof that a measured operator is the requested stabilizer or
-that a decoder corrects physical faults. Input classical records are an explicit caller premise. Record
-overwrites and symbolic synthesis are refused. Calls, loops and runtime guards use the same fail-closed
-flattening boundary as the allocation checker; no body projection is certified.
+that a decoder corrects physical faults. Input classical records are an explicit caller premise.
+Record overwrites and symbolic synthesis are refused. Calls, loops and runtime guards use the same
+fail-closed flattening boundary as the allocation checker; no body projection is certified.
 -/
 
 namespace FormalRV.QParamSpecSys.Protocol
@@ -193,7 +193,7 @@ theorem gate_has_ready_route {P : SysParams} {env : String → Nat} {s s' : Stat
   simp only [validStep, Bool.and_eq_true] at all
   have hv := all.1.1
   simp only [routeOK, hk, Bool.and_eq_true] at hv
-  simpa [routeReady, List.any_eq_true, List.all_eq_true] using! hv.2
+  simpa [routeReady, List.any_eq_true, List.all_eq_true] using hv.2
 
 /-- A decoder cannot start before the measurements producing its named input bits finish. -/
 theorem decode_has_ready_inputs {P : SysParams} {env : String → Nat} {s s' : State}
@@ -206,7 +206,7 @@ theorem decode_has_ready_inputs {P : SysParams} {env : String → Nat} {s s' : S
   have hv := all.1.2
   simp only [recordsOK, hop, Bool.and_eq_true] at hv
   have hr := List.all_eq_true.mp hv.2.2 k hk
-  simpa [rawReady, List.any_eq_true] using! hr
+  simpa [rawReady, List.any_eq_true] using hr
 
 /-- Frame inputs are decoded/ready in either register, not only in the syndrome register. -/
 theorem frame_inputs_are_decoded {P : SysParams} {env : String → Nat} {s s' : State}
@@ -219,7 +219,7 @@ theorem frame_inputs_are_decoded {P : SysParams} {env : String → Nat} {s s' : 
   have hv := all.1.2
   simp only [recordsOK, hop, Bool.and_eq_true] at hv
   have hr := List.all_eq_true.mp hv.2.2 k hk
-  simpa [frameReady, List.any_eq_true, Option.any_eq_true, and_assoc] using! hr
+  simpa [frameReady, List.any_eq_true, Option.any_eq_true, and_assoc] using hr
 
 /-- Syndrome-controlled frame updates wait for the explicit decoder's completion time. -/
 theorem frame_has_decoded_inputs {P : SysParams} {env : String → Nat} {s s' : State}

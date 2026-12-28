@@ -36,7 +36,6 @@ after the parts' slots, so it is no part: it is a step on the word tracked betwe
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -259,7 +258,8 @@ theorem steps_sign {R : Word} {c : Bool} {ent : Nat → Nat} :
         xor (c && recPar R cx (ent cx) n) (stepsPar R c ent ss (cx + n))
       have ho : ∀ m < n, (fun i ↦ tape (p + 2 * i)) m = R (cx + m) := fun m hm' ↦ by
         rw [hR (cx + m) (by omega) (by omega)]
-        simp only [stepsO, ite_eq_left (show cx + m < cx + n by omega), show cx + m - cx = m by omega]
+        simp only [stepsO, ite_eq_left (show cx + m < cx + n by omega), show cx + m - cx =
+          m by omega]
       have hR' : ∀ u, cx + n ≤ u → u < stepsCx ss (cx + n) →
           R u = stepsO tape ss (p + 2 * n) lo (cx + n) u := fun u h1 h2 ↦ by
         rw [hR u (by omega) h2]
@@ -453,7 +453,6 @@ def StepsOk (cB cw cb tot hi : Nat) : List AStep → Nat → Nat → Prop
           cx ∧ base + n ≤ cb ∧ Disj base n cB cw ∧ cx + n ≤ cb + tot ∧
         StepsOk cB cw cb tot hi ss lo (cx + n)
 
-set_option maxHeartbeats 1000000 in
 /-- **The run of a chain of steps**, then `rest`: from a tracked word whose far records are
 clear and whose data meets the parts' conditions, the steps' description with the clearings'
 signs, the word `stepsW`, then the run of `rest` from it. -/
@@ -586,8 +585,8 @@ theorem steps_far {cB cw cb tot hi : Nat} (hcb : cb ≤ hi) :
       show stepsW tape ss (p + 2 * m) lo (cx + m) _ u =
         if u < cx + m then tape (p + 2 * (u - cx)) else stepsO tape ss (p + 2 * m) lo (cx + m) u
       by_cases hu : u < cx + m
-      · rw [ite_eq_left hu, steps_keep ae dim tape gs d E hcb ss (p + 2 * m) lo (cx + m) _ _ hok hT' u
-          (by omega) hu
+      · rw [ite_eq_left hu, steps_keep ae dim tape gs d E hcb ss (p + 2 * m) lo (cx + m) _ _
+          hok hT' u (by omega) hu
           (by omega), show u = cx + (u - cx) by omega,
           clearWord_rec _ R m (u - cx) (by omega) (by omega)]
         simp only [show cx + (u - cx) - cx = u - cx by omega]

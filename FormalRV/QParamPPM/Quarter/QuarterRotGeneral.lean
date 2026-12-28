@@ -7,12 +7,12 @@ import FormalRV.QParamPPM.Quarter.QuarterRotAlgebra
 /-!
 # The `π/4` gadget at every axis
 
-This module proves the four branches of the `quarterRot` gadget at an arbitrary axis from a few algebraic
-relations between the measured joint Pauli, the ancilla's `X`, the correction and the prepared state,
-without tensor-product structure (`branch_00` through `branch_11`, with `BA_apply`). It identifies the
-operator on the right-hand side (`V_sq`, `C_mul_V`) and checks that the relations hold of the gadgets the
-corpus emits at the `Z` and `X` axes (`zzOp_anticomm_ixOp`, `xzOp_anticomm_ixOp`), re-deriving the
-`Z`-axis branch `quarterRot_00` (an `example`, §4.3).
+This module proves the four branches of the `quarterRot` gadget at an arbitrary axis from a few
+algebraic relations between the measured joint Pauli, the ancilla's `X`, the correction and the
+prepared state, without tensor-product structure (`branch_00` through `branch_11`, with `BA_apply`).
+It identifies the operator on the right-hand side (`V_sq`, `C_mul_V`) and checks that the relations
+hold of the gadgets the corpus emits at the `Z` and `X` axes (`zzOp_anticomm_ixOp`,
+`xzOp_anticomm_ixOp`), re-deriving the `Z`-axis branch `quarterRot_00` (an `example`, §4.3).
 
 ## The relations
 
@@ -28,8 +28,8 @@ dimension `D` is arbitrary, `A`, `B`, `C` are any matrices satisfying the relati
 two-qubit `Z ⊗ X` and a many-qubit product are one theorem.
 
 §3 shows that the right-hand operator `1 - i·C` is `√2` times a unitary of order eight up to phase
-(`V_mul_Vinv`, `V_sq`) and that applying the correction once more inverts it (`C_mul_V`); that is the
-extra `frame` the emitter appends for a negative rotation, the rotation-level counterpart of
+(`V_mul_Vinv`, `V_sq`) and that applying the correction once more inverts it (`C_mul_V`); that is
+the extra `frame` the emitter appends for a negative rotation, the rotation-level counterpart of
 `QuarterRotAlgebra.neg_arm_flips_parity`.
 
 Scope: that a concrete axis satisfies the relations is a separate fact. §4 checks it for the `Z` and
@@ -229,11 +229,11 @@ theorem projZZ0_eq : projZZ0 = ((2 : ℂ)⁻¹) • ((1 : Matrix (Fin 4) (Fin 4)
 
 theorem projIX0_eq : projIX0 = ((2 : ℂ)⁻¹) • ((1 : Matrix (Fin 4) (Fin 4) ℂ) + ixOp) := by
   funext i j; fin_cases i <;> fin_cases j <;>
-    simp [projIX0, ixOp, Matrix.smul_apply] <;> norm_num
+    simp [projIX0, ixOp, Matrix.smul_apply]
 
 theorem projXZ0_eq : projXZ0 = ((2 : ℂ)⁻¹) • ((1 : Matrix (Fin 4) (Fin 4) ℂ) + xzOp) := by
   funext i j; fin_cases i <;> fin_cases j <;>
-    simp [projXZ0, xzOp, Matrix.smul_apply] <;> norm_num
+    simp [projXZ0, xzOp, Matrix.smul_apply]
 
 /-- **`A * A = 1` at the `Z` axis.** -/
 theorem zzOp_sq : zzOp * zzOp = 1 := by
@@ -264,7 +264,7 @@ theorem hY_Z (ψ : StateVec 1) :
   funext i j; fin_cases i <;> fin_cases j <;>
     simp [ixOp, Zhigh, zzOp, yKet, Matrix.mul_apply, Fin.sum_univ_four, kron_vec_apply,
           kron_vec_high, kron_vec_low, Matrix.smul_apply, Matrix.vecMul, dotProduct] <;>
-    ring_nf <;> simp [Complex.I_sq] <;> ring
+    ring_nf <;> simp [Complex.I_sq]
 
 /-! ### §4.2 The `X` axis — the other half of `H` -/
 
@@ -291,7 +291,7 @@ theorem hY_X (ψ : StateVec 1) :
   funext i j; fin_cases i <;> fin_cases j <;>
     simp [ixOp, Xhigh, xzOp, yKet, Matrix.mul_apply, Fin.sum_univ_four, kron_vec_apply,
           kron_vec_high, kron_vec_low, Matrix.smul_apply, Matrix.vecMul, dotProduct] <;>
-    ring_nf <;> simp [Complex.I_sq] <;> ring
+    ring_nf <;> simp [Complex.I_sq]
 
 /-! ### §4.3 The loop closed — the shipped `Z`-axis theorem, re-derived from §2
 

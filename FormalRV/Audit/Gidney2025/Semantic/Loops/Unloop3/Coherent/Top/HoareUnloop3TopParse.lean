@@ -3,17 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Top.HoareUnloop
 /-!
 # Top row's parsed assumes and ensures as finite superpositions
 
-This module reads the top row's parsed `assumes` and `ensures` as finite superpositions over the members
-`(z, dlog)`: the labels are `tpIn`/`tpOut` (`tp_in_vector`, `tp_out_vector`), the `assumes` residue is
-`pyLoop3 = l3Old(W3a-2)` (`py_value`), the `ensures` coefficient carries the rounds' sign; the `assumes` names
-every wire (`tp_in_rest`) and the `ensures` leaves the top's record region unnamed (`tp_out_region`).
+This module reads the top row's parsed `assumes` and `ensures` as finite superpositions over the
+members `(z, dlog)`: the labels are `tpIn`/`tpOut` (`tp_in_vector`, `tp_out_vector`), the `assumes`
+residue is `pyLoop3 = l3Old(W3a-2)` (`py_value`), the `ensures` coefficient carries the rounds'
+sign; the `assumes` names every wire (`tp_in_rest`) and the `ensures` leaves the top's record region
+unnamed (`tp_out_region`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -43,10 +40,11 @@ theorem relE_value :
   have vv (s : String) := valN_var l3Defs fl ck s (v s) (hw s)
   have h1 : v "w3" < 2 ^ v "w3" := Nat.lt_two_pow_self
   exact evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (valN_sub _ _ _ _ _ _ _
-    (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w3")) (vv "w3") h1.le)
-    (evalF_lit_any _ _ _ 1) (by omega))
+    (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w3"))
+    (vv "w3") h1.le) (evalF_lit_any _ _ _ 1) (by omega))
 
-theorem topEndE_value (ha : 2 ≤ v "W3a") (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb") :
+theorem topEndE_value (ha : 2 ≤ v "W3a")
+    (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb") :
     SExpr.evalF l3Defs fl ck topEndE = ((v "cb" + topW v : Nat) : ℂ) := by
   have e : v "cb" + topW v = v "cb" + allW v + 2 * v "ell" + 2 + 2 * relW v := by
     unfold topW; ring
@@ -162,8 +160,8 @@ theorem tp_in_basis (p : Nat × Nat) :
     rs_bands F (ctxR c p) (valsR v p) hw ha' ht'
   obtain ⟨bt, -⟩ := tp_bands F (ctxR c p) (valsR v p) hw ha' ht'
   have hcap' : T.pr (valsR v p "i") ≤ 2 ^ (valsR v p "W3b" * valsR v p "w3") := by
-    simpa [valsR, Symbolic.Env.update] using! hcap
-  have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, Symbolic.Env.update] using! hp1
+    simpa [valsR, Symbolic.Env.update] using hcap
+  have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, Symbolic.Env.update] using hp1
   have hpy := py_value (F + 1) (ctxR c p) (valsR v p) hw ha' T hT hp1' hcap'
     (by rw [valsR_ne v p "W3a" (by decide) (by decide),
       valsR_ne v p "W3b" (by decide) (by decide)]; omega)
@@ -240,12 +238,12 @@ theorem tp_out_region (tanf tb : Nat → Nat) (N : TopNum T v tanf tb) (q : Nat)
   have eSl : slotA (valsR v p) = slotA v := by simp [slotA, valsR, Symbolic.Env.update]
   simp only [tpOutW, Writer.wires, List.mem_append, bl, bhi, bd, br, brec, ba, bp, b0r, b1r, b2r,
     bf, bs, eRW, eTW, eFl, eSl, recWires0_vals, e "cb" (by decide) (by decide),
-    e "dim" (by decide) (by decide), e "W3b" (by decide) (by decide),
+    e "dim" (by decide) (by decide),
     e "dlogBase" (by decide) (by decide), e "W3a" (by decide) (by decide),
     e "w3" (by decide) (by decide), e "resBase" (by decide) (by decide),
     e "addrBase" (by decide) (by decide), e "ppBase" (by decide) (by decide),
     e "helpBase" (by decide) (by decide), e "ell" (by decide) (by decide),
-    mem_stride1, mem_strideWires, List.mem_singleton, iff_false]
+    mem_strideWires, List.mem_singleton, iff_false]
   rintro (((((((((((h | h) | ⟨i, hi, h⟩) | ⟨i, hi, h⟩) | h) | h) | ⟨i, hi, h⟩) |
     ⟨i, hi, h⟩) | ⟨i, hi, h⟩) | h) | h) | h)
   · omega

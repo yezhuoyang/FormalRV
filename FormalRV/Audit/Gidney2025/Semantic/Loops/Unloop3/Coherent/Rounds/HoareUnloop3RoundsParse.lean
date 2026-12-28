@@ -3,16 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Rounds.HoareUnl
 /-!
 # Rounds row's parsed assumes and ensures as finite superpositions
 
-This module reads the rounds row's parsed `assumes` and `ensures` as finite superpositions over the members
-`(z, dlog)`: the labels are `rsIn`/`rsOut` (`rs_in_basis`, `rs_out_basis`), the `ensures` coefficient carries
-`(-1)^(l3Phase + popCountBelow)` (`rs_sign_value`); the `assumes` names every wire (`rs_in_rest`) and the
-`ensures` leaves the rounds' record region unnamed (`rs_out_region`).
+This module reads the rounds row's parsed `assumes` and `ensures` as finite superpositions over the
+members `(z, dlog)`: the labels are `rsIn`/`rsOut` (`rs_in_basis`, `rs_out_basis`), the `ensures`
+coefficient carries `(-1)^(l3Phase + popCountBelow)` (`rs_sign_value`); the `assumes` names every
+wire (`rs_in_rest`) and the `ensures` leaves the rounds' record region unnamed (`rs_out_region`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
@@ -42,7 +39,8 @@ theorem allE_value (fl : Nat) : SExpr.evalF l3Defs fl ck allE = ((allW v : Nat) 
 theorem cbFsE_value (fl : Nat) :
     SExpr.evalF l3Defs fl ck cbFsE = ((cbFN (withU2 v 0) : Nat) : ℂ) := by
   have e : cbFN (withU2 v 0) = v "cb" - CWFN v - HoareUnloop3RecordSource.fourthWidth v := by
-    show v "cb" - 0 * (2 * v "W3b" * bandWidth v) - CWFN v - HoareUnloop3RecordSource.fourthWidth v = _
+    show v "cb" - 0 * (2 * v "W3b" * bandWidth v) - CWFN v -
+      HoareUnloop3RecordSource.fourthWidth v = _
     rw [Nat.zero_mul, Nat.sub_zero]
   rw [e]
   exact valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "cb"))
@@ -57,7 +55,8 @@ theorem rs_bands :
     dlogFullBand.wires l3Defs (F + 1) ck = strideWires (v "dlogBase" + 1) 3 (v "W3a" * v "w3") ∧
     resWBand.wires l3Defs (F + 1) ck = strideWires (v "resBase" + 1) 3 (RWn v) ∧
     addrBand.wires l3Defs (F + 1) ck = strideWires (v "addrBase") 1 (2 * v "w3") ∧
-    HoareLoop3StepWriters.productBand.wires l3Defs (F + 1) ck = strideWires (v "ppBase") 1 (2 ^ (2 * v "w3")) ∧
+    HoareLoop3StepWriters.productBand.wires l3Defs (F + 1) ck = strideWires (v "ppBase") 1
+    (2 ^ (2 * v "w3")) ∧
     rail0Band.wires l3Defs (F + 1) ck = strideWires (v "helpBase") 3 (v "ell" + 1) ∧
     rail1Band.wires l3Defs (F + 1) ck = strideWires (v "helpBase" + 1) 3 (v "ell" + 1) ∧
     carryBand.wires l3Defs (F + 1) ck = strideWires (v "helpBase" + 2) 3 (v "ell" + 1) ∧
@@ -83,8 +82,8 @@ theorem rs_bands :
     rw [show v "dlogBase" + 1 + 3 * (v "W3a" * v "w3") =
       v "dlogBase" + 3 * (v "W3a" * v "w3") + 1 by ring]
     exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "dlogBase")
-      (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 3) (evalF_mul_nat _ _ _ _ _ _ _ (vv _ "W3a") (vv _ "w3"))))
-      (lit _ 1)
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 3)
+      (evalF_mul_nat _ _ _ _ _ _ _ (vv _ "W3a") (vv _ "w3")))) (lit _ 1)
   · have hrw : SExpr.evalF l3Defs (F + 1) ck resWE = ((RWn v : Nat) : ℂ) := by
       have := l3ResW_app_value F ck (.var "W3b") (.var "w3") (.var "ell") (v "W3b") (v "w3")
         (v "ell") (vv _ "W3b") (vv _ "w3") (vv _ "ell")
@@ -111,19 +110,21 @@ theorem rs_bands :
       (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 3) (evalF_add_nat _ _ _ _ _ _ _ (vv _ "ell") (lit _ 1))))
       (lit _ 2)
   · exact wires_one_q _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-      (vv _ "helpBase") (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 3) (evalF_add_nat _ _ _ _ _ _ _ (vv _ "ell")
-        (lit _ 1)))) (lit _ 2))
+      (vv _ "helpBase") (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 3)
+      (evalF_add_nat _ _ _ _ _ _ _ (vv _ "ell") (lit _ 1)))) (lit _ 2))
   · have := wires_range_q l3Defs (F + 1) ck _ _ _ _ (vv _ "cb")
       (evalF_add_nat _ _ _ _ _ _ _ (vv _ "cb") (allE_value ck v hw ha htop0 _))
     rw [show v "cb" + allW v - v "cb" = allW v by omega] at this
     exact this
-  · exact wires_one_q _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "recBase") (evalF_mul_nat _ _ _ _ _ _ _
+  · exact wires_one_q _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (vv _ "recBase") (evalF_mul_nat _ _ _ _ _ _ _
       (valN_sub _ _ _ _ _ _ _ (vv _ "W3a") (lit _ 2) ha) (vv _ "W3b")))
   · unfold recMapSBand recWires
     simp only [Band.wires]
     have hn : SExpr.evalF l3Defs (F + 1) ck recNE = ((recNN v : Nat) : ℂ) :=
       evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv _ "W3a") (lit _ 2) ha)
-        (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "W3b") (vv _ "ell")) (lit _ 1))
+        (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "W3b") (vv _ "ell"))
+        (lit _ 1))
     rw [valN_toN hn]
     have hsp : ((Space.q == Space.c) = false) := by decide
     simp only [hsp, Bool.false_eq_true, ite_false, zero_add]
@@ -138,9 +139,11 @@ theorem rs_bands :
         ((cbFN (withU2 v 0) : Nat) : ℂ) := by
       have := cbFsE_value (ck.withVar "t" (t : ℂ)) (Symbolic.Env.update v "t" t) hwt
         (by simpa [Symbolic.Env.update] using! ha)
-        (by simpa [Symbolic.Env.update, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN] using! htop0) F
+        (by simpa [Symbolic.Env.update, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN,
+          swN] using! htop0) F
       rw [this]
-      simp [cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth, Symbolic.Env.update, withU2]
+      simp [cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth,
+        Symbolic.Env.update, withU2]
     have hp := l3RecPos_app_value F (ck.withVar "t" (t : ℂ)) (.var "t") (.var "w3") (.var "W3a")
       (.var "W3b") (.var "ell") (.var "recBase") cbFsE t (v "w3") (v "W3a") (v "W3b") (v "ell")
       (v "recBase") (cbFN (withU2 v 0))
@@ -162,7 +165,8 @@ variable (T : Tables) (v : String → Nat) (p : Nat × Nat)
 
 theorem recPosW0_vals : recPosW (withU2 (valsR v p) 0) = recPosW (withU2 v 0) := by
   funext t
-  simp [recPosW, recPosN, cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth, valsR, Symbolic.Env.update, withU2]
+  simp [recPosW, recPosN, cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN,
+    bandWidth, valsR, Symbolic.Env.update, withU2]
 
 theorem recWires0_vals : recWires (withU2 (valsR v p) 0) = recWires (withU2 v 0) := by
   unfold recWires
@@ -212,7 +216,8 @@ theorem rsIn_eq_rsOut (T : Tables) (v : String → Nat) (hn : v "W3a" - 2 = 0) (
     by_cases hi : v "cb" ≤ q
     · rw [ite_eq_left ⟨by omega, by omega⟩, ite_eq_left ⟨Nat.zero_le _, by omega⟩, Nat.testBit_shiftRight]
       congr 1; omega
-    · rw [ite_eq_right (by omega), ite_eq_left ⟨Nat.zero_le _, by omega⟩, ite_eq_left ⟨Nat.zero_le _, by omega⟩]
+    · rw [ite_eq_right (by omega), ite_eq_left ⟨Nat.zero_le _, by omega⟩,
+        ite_eq_left ⟨Nat.zero_le _, by omega⟩]
   rw [e]
 
 /-! ### The parsed kets -/
@@ -245,8 +250,8 @@ theorem rs_in_basis (p : Nat × Nat) :
       ((oldN T (valsR v p "w3") (valsR v p "i") (valsR v p "dlog") (valsR v p "W3a" - 2) : Nat) :
         ℂ) := by
     have hcap' : T.pr (valsR v p "i") ≤ 2 ^ (valsR v p "W3b" * valsR v p "w3") := by
-      simpa [valsR, Symbolic.Env.update] using! hcap
-    have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, Symbolic.Env.update] using! hp1
+      simpa [valsR, Symbolic.Env.update] using hcap
+    have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, Symbolic.Env.update] using hp1
     apply l3Old_value_ge _ (F + 1) _ _ _ _ _ _ _ _ _ _
       (by rw [valsR_ne v p "W3a" (by decide) (by decide),
         valsR_ne v p "W3b" (by decide) (by decide)]; omega)
@@ -266,8 +271,8 @@ theorem rs_out_basis (p : Nat × Nat) :
   have hold : SExpr.evalF l3Defs (F + 1) (ctxR c p) (oldAppE (.lit 0)) =
       ((oldN T (valsR v p "w3") (valsR v p "i") (valsR v p "dlog") 0 : Nat) : ℂ) := by
     have hcap' : T.pr (valsR v p "i") ≤ 2 ^ (valsR v p "W3b" * valsR v p "w3") := by
-      simpa [valsR, Symbolic.Env.update] using! hcap
-    have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, Symbolic.Env.update] using! hp1
+      simpa [valsR, Symbolic.Env.update] using hcap
+    have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, Symbolic.Env.update] using hp1
     apply l3Old_value_ge _ (F + 1) _ _ _ _ _ _ _ _ _ _
       (by rw [valsR_ne v p "W3b" (by decide) (by decide)]; omega)
       (evalF_lit_any _ _ _ 0) (vv _ "w3") (vv _ "W3b") (vv _ "i") (vv _ "dlog") T hT hp1'
@@ -361,12 +366,12 @@ theorem rs_out_region (g0 : RdGeo (HoareUnloop3RoundsLowering.trip v 0))
   have eSl : slotA (valsR v p) = slotA v := by simp [slotA, valsR, Symbolic.Env.update]
   simp only [rsOutW, Writer.wires, List.mem_append, bl, bhi, bd, br, brec, ba, bp, b0r, b1r, b2r,
     bf, bs, eRW, eAW, eFl, eSl, recWires0_vals, e "cb" (by decide) (by decide),
-    e "dim" (by decide) (by decide), e "W3b" (by decide) (by decide),
+    e "dim" (by decide) (by decide),
     e "dlogBase" (by decide) (by decide), e "W3a" (by decide) (by decide),
     e "w3" (by decide) (by decide), e "resBase" (by decide) (by decide),
     e "addrBase" (by decide) (by decide), e "ppBase" (by decide) (by decide),
     e "helpBase" (by decide) (by decide), e "ell" (by decide) (by decide),
-    mem_stride1, mem_strideWires, List.mem_singleton, iff_false]
+    mem_strideWires, List.mem_singleton, iff_false]
   rintro (((((((((((h | h) | ⟨i, hi, h⟩) | ⟨i, hi, h⟩) | h) | h) | ⟨i, hi, h⟩) |
     ⟨i, hi, h⟩) | ⟨i, hi, h⟩) | h) | h) | h)
   · omega

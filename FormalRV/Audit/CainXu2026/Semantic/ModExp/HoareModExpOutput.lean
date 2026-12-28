@@ -5,15 +5,13 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 /-!
 # Cain–Xu modexp output tensor
 
-This module defines `outputWriter`, the parsed output tensor of the Cain–Xu modexp call, as the source
-writer at the post-state words of the finite-register recurrence, and lists the source `define`s the
-recurrence uses (`definitions`). The source evaluator and the arithmetic recurrence are reused, with no
-circuit hypothesis.
+This module defines `outputWriter`, the parsed output tensor of the Cain–Xu modexp call, as the
+source writer at the post-state words of the finite-register recurrence, and lists the source
+`define`s the recurrence uses (`definitions`). The source evaluator and the arithmetic recurrence
+are reused, with no circuit hypothesis.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.CainXu2026.HoareModExpOutput
 open FormalRV.Framework FormalRV.QParamSpec.QParamSpec

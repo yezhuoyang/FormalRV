@@ -57,7 +57,8 @@ def leavesB (callB : VContext → String → List IdxExpr → IdxExpr → Bool) 
       (match vWords dc lw k vctx [.data c, .data t] with
        | some [wc, wt] => wc.2 != wt.2
        | _ => false) &&
-        decide (dc + vctx.eval a₀ + 1 ≤ lw ∧ dc + vctx.eval a₁ + 1 ≤ lw ∧ dc + vctx.eval a₂ + 1 ≤ lw)
+        decide (dc + vctx.eval a₀ + 1 ≤ lw ∧ dc + vctx.eval a₁ + 1 ≤ lw ∧
+        dc + vctx.eval a₂ + 1 ≤ lw)
   | .leaf (.fusedH c t h₁ p h₂) =>
       (match vWords dc lw k vctx [.data c, .data t] with
        | some [wc, wt] => wc.2 != wt.2
@@ -126,7 +127,7 @@ theorem leavesB_sound {cb : VContext → String → List IdxExpr → IdxExpr →
   | .leaf (.measure _ _), _, h => Option.isSome_iff_exists.mp h
   | .leaf (.frame _), _, h => Option.isSome_iff_exists.mp h
   | .leaf (.condFrame _ _), _, h => Option.isSome_iff_exists.mp h
-  | .leaf (.prepare _ _), _, h => by simpa [leavesB, LeavesOK] using! h
+  | .leaf (.prepare _ _), _, h => by simpa [leavesB, LeavesOK] using h
   | .leaf (.rotate _ _ _ _ _ _ _ _), _, h => by
       simp only [LeavesOK]; exact Option.isSome_iff_exists.mp h
   | .leaf (.readout _ _ _), _, h => Option.isSome_iff_exists.mp h
@@ -136,7 +137,7 @@ theorem leavesB_sound {cb : VContext → String → List IdxExpr → IdxExpr →
       refine ⟨?_, hp⟩
       split at hw
       · rename_i wc wt hwords
-        exact ⟨wc, wt, hwords, by simpa using! hw⟩
+        exact ⟨wc, wt, hwords, by simpa using hw⟩
       · cases hw
   | .leaf (.fusedH c t h₁ p h₂), vctx, h => by
       simp only [leavesB, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
@@ -144,7 +145,7 @@ theorem leavesB_sound {cb : VContext → String → List IdxExpr → IdxExpr →
       refine ⟨?_, hp⟩
       split at hw
       · rename_i wc wt hwords
-        exact ⟨wc, wt, hwords, by simpa using! hw⟩
+        exact ⟨wc, wt, hwords, by simpa using hw⟩
       · cases hw
   | .leaf (.hadamard q _ h'), vctx, h => by
       simp only [leavesB, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
@@ -398,13 +399,14 @@ theorem compile_sound_certified {code : CodeBlock} (c : CertifiedCodeBlock.Certi
     (hvalid : validateProgram fam π code.stabs.length code.k gs p qgs body = true)
     (fuel : Nat) (env : VarEnv) (aenv : ArrEnv)
     (hfuel : programFuel fam π code.stabs.length code.k gs p env aenv ≤ fuel)
-    (hops : operandsB (code.k * cd) (code.k * (cd + ca)) code.k fam gs p env aenv fuel π.eligible = true)
-    (hq : qokB (codeLogicalB code (code.n * (cd + ca)) (famPlacement code.n cd))
+    (hops : operandsB (code.k * cd) (code.k * (cd + ca)) code.k fam gs p env aenv fuel π.eligible =
+    true) (hq : qokB (codeLogicalB code (code.n * (cd + ca)) (famPlacement code.n cd))
       (encDeliverB (code.k * (cd + ca)) (code.k * cd) code.k) qgs fuel
       (qenv { env := env, aenv := aenv, base := 0 }) body = true)
     (R : Density (code.k * (cd + ca))) (src : CReg → Nat → Bool) (r y : Nat → Bool) :
     ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf (code.k * cd) (code.k * (cd + ca))) gs fuel
-          { env := env, aenv := aenv } p ⟨(dataWiring (code.k * cd) (code.k * (cd + ca))).view R, src⟩
+          { env := env, aenv := aenv } p
+          ⟨(dataWiring (code.k * cd) (code.k * (cd + ca))).view R, src⟩
           = .ok S ∧
       run (codeModel code (code.n * (cd + ca)) (famPlacement code.n cd)
             (encDeliver (BlockRegister.certificate c.block (cd + ca)).matrix (code.k * cd) code.k))
@@ -434,7 +436,8 @@ theorem compile_sound_certified_hygienic {code : CodeBlock}
       (qenv { env := env, aenv := aenv, base := 0 }) body = true)
     (R : Density (code.k * (cd + ca))) (src : CReg → Nat → Bool) (r y : Nat → Bool) :
     ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf (code.k * cd) (code.k * (cd + ca))) gs fuel
-          { env := env, aenv := aenv } p ⟨(dataWiring (code.k * cd) (code.k * (cd + ca))).view R, src⟩
+          { env := env, aenv := aenv } p
+          ⟨(dataWiring (code.k * cd) (code.k * (cd + ca))).view R, src⟩
           = .ok S ∧
       run (codeModel code (code.n * (cd + ca)) (famPlacement code.n cd)
             (encDeliver (BlockRegister.certificate c.block (cd + ca)).matrix (code.k * cd) code.k))

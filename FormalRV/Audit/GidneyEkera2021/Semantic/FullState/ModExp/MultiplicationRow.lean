@@ -6,16 +6,15 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MultiplicationRow
 /-!
 # The parsed row words of `gMultiplicationRwLoaded`
 
-This module states the words of the `gMultiplicationRwLoaded` row, reading `geMulP` and `geMulW` through
-the production value lemma: the input and output words (`mulPreEc`, `mulQEc`, `mulHI`), the pass
-arguments (`mulArgsc`) and the binding lists (`mulBinds`, `mulBindsC`, `mulBinds_sub`).
+This module states the words of the `gMultiplicationRwLoaded` row, reading `geMulP` and `geMulW`
+through the production value lemma: the input and output words (`mulPreEc`, `mulQEc`, `mulHI`), the
+pass arguments (`mulArgsc`) and the binding lists (`mulBinds`, `mulBindsC`, `mulBinds_sub`).
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MultiplicationRow`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gMultiplicationRwLoaded`: the parsed row -/
 

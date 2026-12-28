@@ -5,17 +5,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Calls.HoareLoo
 /-!
 # Comparator inside the parsed fourth-loop conditional
 
-This module places the comparator inside the parsed fourth-loop conditional. Its geometry and fresh records
-follow from the parent row (`geometry`, `records_within_step`, `fresh_subset`). The callee's row
-(`spec gidneyCompare`, `∀ base < dim . ∀α .` at spectator scope, `HoareCompareCoherent`) is supplied at its
-placement binder `base := accBase` under every amplitude (`parsed_contract`), and applied at the collected
-amplitude of any admitted coherent family (`parsed_family_marginal`); the surrounding conditional's coherent
-state handoff remains a separate obligation.
+This module places the comparator inside the parsed fourth-loop conditional. Its geometry and fresh
+records follow from the parent row (`geometry`, `records_within_step`, `fresh_subset`). The callee's
+row (`spec gidneyCompare`, `∀ base < dim . ∀α .` at spectator scope, `HoareCompareCoherent`) is
+supplied at its placement binder `base := accBase` under every amplitude (`parsed_contract`), and
+applied at the collected amplitude of any admitted coherent family (`parsed_family_marginal`); the
+surrounding conditional's coherent state handoff remains a separate obligation.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4Compare
 

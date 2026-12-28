@@ -5,13 +5,14 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Semantic correctness of the Babbush QROM read
 
-This module proves, in the `Gate.applyNat` Boolean-function semantics, that on a clean input the Babbush
-QROM read XORs `T[address]` into the word register. It builds the result bottom-up: the controlled word
-copy `leafCopyFrom` (`leafCopyFrom_frame`, `leafCopyFrom_at_word`), the frame of the shared selection tree
-(`qromTree_frame`), and the tree's word-wire action `qromTree_word_action`, proved by induction. The
-headline `babbushQROMRead_word_action` states that with the root control set and address value
-`a < 2^nAddr` on the address wires, each word wire `word J` becomes `f (word J) XOR (T a).testBit J`.
-Kernel-checked `decide` smoke tests on a two-bit address and word layout close the file.
+This module proves, in the `Gate.applyNat` Boolean-function semantics, that on a clean input the
+Babbush QROM read XORs `T[address]` into the word register. It builds the result bottom-up: the
+controlled word copy `leafCopyFrom` (`leafCopyFrom_frame`, `leafCopyFrom_at_word`), the frame of the
+shared selection tree (`qromTree_frame`), and the tree's word-wire action `qromTree_word_action`,
+proved by induction. The headline `babbushQROMRead_word_action` states that with the root control
+set and address value `a < 2^nAddr` on the address wires, each word wire `word J` becomes
+`f (word J) XOR (T a).testBit J`. Kernel-checked `decide` smoke tests on a two-bit address and word
+layout close the file.
 -/
 
 namespace FormalRV.Arithmetic.BabbushQROM
@@ -505,9 +506,12 @@ private def smT : Nat → Nat := fun v => v + 1
 private def smf2 : Nat → Bool := fun p => p == 1 || p == 30
 example : Gate.applyNat (babbushQROMRead 2 2 smA smW smAn 30 smT) smf2 10 = true := by decide
 example : Gate.applyNat (babbushQROMRead 2 2 smA smW smAn 30 smT) smf2 11 = true := by decide
-example : Gate.applyNat (babbushQROMRead 2 2 smA smW smAn 30 smT) smf2 0 = false := by decide  -- addr 0 preserved
-example : Gate.applyNat (babbushQROMRead 2 2 smA smW smAn 30 smT) smf2 1 = true := by decide   -- addr 1 preserved
-example : Gate.applyNat (babbushQROMRead 2 2 smA smW smAn 30 smT) smf2 30 = true := by decide   -- root preserved
+-- addr 0 preserved
+example : Gate.applyNat (babbushQROMRead 2 2 smA smW smAn 30 smT) smf2 0 = false := by decide
+-- addr 1 preserved
+example : Gate.applyNat (babbushQROMRead 2 2 smA smW smAn 30 smT) smf2 1 = true := by decide
+-- root preserved
+example : Gate.applyNat (babbushQROMRead 2 2 smA smW smAn 30 smT) smf2 30 = true := by decide
 
 /-- Address 0: reads `T 0 = 1 = 01₂` → word bit 0 set, bit 1 clear. -/
 private def smf0 : Nat → Bool := fun p => p == 30

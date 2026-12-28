@@ -3,14 +3,15 @@ import FormalRV.Compile.Preparation.PhysicalPreparation
 /-!
 # Total physical branch trace of preparation executions
 
-This module proves total physical branch trace for accepted preparation executions, with `mass` the summed
-trace of a list of branches. Checked ordinary observables give complete projective measurements and unitary
-frames (`projective_trace`, `frame_trace`), and isometric named-state delivery gives trace-preserving resets.
-The actual global code-space invariant justifies every surgery step (`checked_leaf_mass`,
-`checked_leaf_preserves`), and list execution preserves total trace through all branches, calls, loops and
-frame guards (`run_mass`). `PhysicalPreparation.Evidence.mass_preserved` and
-`PhysicalPreparation.Evidence.output_mass` apply this to the accepted target execution. The result concerns
-arbitrary complex input operators; normalized inputs have total mass one.
+This module proves total physical branch trace for accepted preparation executions, with `mass` the
+summed trace of a list of branches. Checked ordinary observables give complete projective
+measurements and unitary frames (`projective_trace`, `frame_trace`), and isometric named-state
+delivery gives trace-preserving resets. The actual global code-space invariant justifies every
+surgery step (`checked_leaf_mass`, `checked_leaf_preserves`), and list execution preserves total
+trace through all branches, calls, loops and frame guards (`run_mass`).
+`PhysicalPreparation.Evidence.mass_preserved` and `PhysicalPreparation.Evidence.output_mass` apply
+this to the accepted target execution. The result concerns arbitrary complex input operators;
+normalized inputs have total mass one.
 -/
 
 namespace FormalRV.Compile.PreparationMass
@@ -76,11 +77,13 @@ theorem checked_leaf_mass (code : CodeBlock) (width : Nat) (place : Placement)
       exact projective_trace _ _
         (AddressedExecution.checked_action_laws code width place inventory _ hq).2.1
   | frame factors =>
-      obtain ⟨hh, hi, _⟩ := AddressedExecution.checked_action_laws code width place inventory factors hq
+      obtain ⟨hh, hi, _⟩ := AddressedExecution.checked_action_laws code width place inventory
+        factors hq
       simpa only [TargetExecution.densityLeaf, mass, List.map_cons, List.map_nil,
-        List.sum_cons, List.sum_nil, add_zero] using! frame_trace _ state.quantum hh hi
+        List.sum_cons, List.sum_nil, add_zero] using frame_trace _ state.quantum hh hi
   | conditional pair factors =>
-      obtain ⟨hh, hi, _⟩ := AddressedExecution.checked_action_laws code width place inventory factors hq
+      obtain ⟨hh, hi, _⟩ := AddressedExecution.checked_action_laws code width place inventory
+        factors hq
       simp only [TargetExecution.densityLeaf, mass, List.map_cons, List.map_nil,
         List.sum_cons, List.sum_nil, add_zero]
       split
@@ -90,12 +93,12 @@ theorem checked_leaf_mass (code : CodeBlock) (width : Nat) (place : Placement)
       obtain ⟨hh, hi, _⟩ := AddressedExecution.checked_action_laws code width place inventory
         request.factors hq
       simpa only [TargetExecution.densityLeaf, mass, List.map_cons, List.map_nil,
-        List.sum_cons, List.sum_nil, add_zero] using!
+        List.sum_cons, List.sum_nil, add_zero] using
           RotationPrimitive.trace _ state.quantum hh hi
             (RotationPrimitive.angle request.negative request.exponent)
   | preparation species family band =>
       simpa only [TargetExecution.densityLeaf, delivery, mass, List.map_cons, List.map_nil,
-        List.sum_cons, List.sum_nil, add_zero] using!
+        List.sum_cons, List.sum_nil, add_zero] using
           PreparationTrace.carrier_trace (services species family band) hn state.quantum
 
 theorem checked_leaf_preserves (code : CodeBlock) (width : Nat) (place : Placement)
@@ -128,8 +131,10 @@ theorem checked_leaf_preserves (code : CodeBlock) (width : Nat) (place : Placeme
 theorem run_mass (code : CodeBlock) (width : Nat) (place : Placement)
     (inventory : List GroundFactor) (services : DeliveryModel (Fin (2 ^ width)))
     (instructions : List TargetExecution.Action)
-    (hq : ∀ action ∈ instructions, PreparationMatch.quantumCheck code width place inventory action = true)
-    (hl : ∀ action ∈ instructions, PreparationMatch.DeliveryLaws code width place inventory services action)
+    (hq : ∀ action ∈ instructions, PreparationMatch.quantumCheck code width place inventory action =
+    true)
+    (hl : ∀ action ∈ instructions, PreparationMatch.DeliveryLaws code width place inventory
+    services action)
     (hn : ∀ action ∈ instructions, PreparationTrace.DeliveryNormalized services action)
     (state : TargetExecution.State (Density width))
     (hs : AddressedExecution.GlobalSpace code width place inventory state.quantum) :
@@ -184,7 +189,8 @@ theorem Evidence.mass_preserved
     (e : Evidence c logical services observations)
     (outcomes : TargetExecution.Pair → Bool) (ρ : Density logicalWidth) :
     (TargetExecution.denote
-      (TargetExecution.densityLeaf (AddressedExecution.model width place) c.code (delivery services))
+      (TargetExecution.densityLeaf (AddressedExecution.model width place) c.code
+      (delivery services))
       target.gadgets syntaxBudget callFuel (CheckedExecution.targetContext environment)
       target.body { quantum := encodeDensity e.encoding.matrix ρ, outcomes := outcomes }).map
         PreparationMass.mass = .ok (Matrix.trace ρ) := by
@@ -206,12 +212,14 @@ theorem Evidence.output_mass
     (outcomes : TargetExecution.Pair → Bool) (ρ : Density logicalWidth)
     (outputs : List (TargetExecution.State (Density width)))
     (h : TargetExecution.denote
-      (TargetExecution.densityLeaf (AddressedExecution.model width place) c.code (delivery services))
+      (TargetExecution.densityLeaf (AddressedExecution.model width place) c.code
+      (delivery services))
       target.gadgets syntaxBudget callFuel (CheckedExecution.targetContext environment)
-      target.body { quantum := encodeDensity e.encoding.matrix ρ, outcomes := outcomes } = .ok outputs) :
+      target.body { quantum := encodeDensity e.encoding.matrix ρ, outcomes := outcomes } =
+      .ok outputs) :
     PreparationMass.mass outputs = Matrix.trace ρ := by
   have hm := e.mass_preserved c logical services observations outcomes ρ
-  simpa only [h, Except.map, Except.ok.injEq] using! hm
+  simpa only [h, Except.map, Except.ok.injEq] using hm
 
 #verify_clean Evidence.mass_preserved
 #verify_clean Evidence.output_mass

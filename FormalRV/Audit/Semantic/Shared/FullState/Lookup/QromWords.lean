@@ -10,7 +10,6 @@ release cell `relCell` around it; `hcxh_outer` is its action on basis pairs. The
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace GEFullStatePilot
 

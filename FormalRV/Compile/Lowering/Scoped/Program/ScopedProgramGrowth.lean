@@ -3,9 +3,10 @@ import FormalRV.Compile.Lowering.Scoped.Program.ScopedProgramLowering
 /-!
 # Export growth of scoped program lowering
 
-Accepted program lowering appends scoped exports and advances all reservation counters. This module proves
-these structural facts for ports (`ports`), records (`records`) and reservation order (`ordered`), with `slot`
-for a bounded loop slot; they also cover zero-trip retained loops and are available at guard return.
+Accepted program lowering appends scoped exports and advances all reservation counters. This module
+proves these structural facts for ports (`ports`), records (`records`) and reservation order
+(`ordered`), with `slot` for a bounded loop slot; they also cover zero-trip retained loops and are
+available at guard return.
 -/
 
 namespace FormalRV.Compile.ScopedProgramGrowth
@@ -38,7 +39,7 @@ theorem ports (d : Lowered cfg scope offset above depth gadgets decls serial bef
   | seq left right ia ib =>
       obtain ⟨a, ha⟩ := ia
       obtain ⟨b, hb⟩ := ib
-      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using! hb⟩
+      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using hb⟩
 
 theorem records
     (d : Lowered cfg scope offset above depth gadgets decls serial before source output) :
@@ -49,7 +50,7 @@ theorem records
   | seq left right ia ib =>
       obtain ⟨a, ha⟩ := ia
       obtain ⟨b, hb⟩ := ib
-      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using! hb⟩
+      exact ⟨b ++ a, by simpa only [List.append_assoc, ha] using hb⟩
 
 theorem ordered
     (d : Lowered cfg scope offset above depth gadgets decls serial before source output)

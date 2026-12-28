@@ -9,14 +9,13 @@ import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFT
 /-!
 # Cain–Xu preparation admission from the top row
 
-This module derives the preparation admission facts from the caller's parsed Cain–Xu row. `source_fields`
-reads the preparation fields from the source, with the register width `registerWidth`, and
-`conditions_of_top` gives the existing numeric preparation interface with no extra geometric hypotheses.
+This module derives the preparation admission facts from the caller's parsed Cain–Xu row.
+`source_fields` reads the preparation fields from the source, with the register width
+`registerWidth`, and `conditions_of_top` gives the existing numeric preparation interface with no
+extra geometric hypotheses.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.CainXu2026.HoarePreparationRequires
 open FormalRV.Framework
@@ -46,7 +45,8 @@ private def fields : SProp' :=
     .cmp .le (.add (.var "recBase") (.mul (.var "numMults") (.var "wExp"))) (.var "ctrlWire"),
     .cmp .lt (.var "ctrlWire") (.var "dim"),
     .cmp .eq (.mod (.var "N") (.lit 2)) (.lit 1),
-    .cmp .lt (.lit 0) (.var "numMults"), .cmp .lt (.lit 0) (.var "wExp")] : List SProp').foldr .and .tt
+    .cmp .lt (.lit 0) (.var "numMults"), .cmp .lt (.lit 0) (.var "wExp")] : List SProp').foldr
+      .and .tt
 
 private theorem source_fields (de : DefEnv) (fuel : Nat) (c : Ctx)
     (hreq : SProp'.holds de fuel c cxTopReq.requires) : SProp'.holds de fuel c fields := by
@@ -83,7 +83,7 @@ theorem conditions_of_top (F : Nat) (c : Ctx) (v : String → Nat)
       (v "bits") (v "bits") (v "bits") (varValue _ "bits")
       (by rw [varValue, hgap']) (by rw [varValue, hpiece']) (by omega)
     simpa only [registerWidth, ResourceProof.regWidthN, ResourceProof.pieceCountN,
-      hpieces, Nat.one_mul] using! h
+      hpieces, Nat.one_mul] using h
   have hg' := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (varValue _ "g") hg
   have hgN' := lt_of_holds _ _ _ _ _ _ _ (varValue _ "g") (varValue _ "N") hgN
   have hN' := lt_of_holds _ _ _ _ _ _ _ (varValue _ "N") (powValue "bits") hN
@@ -114,7 +114,8 @@ theorem conditions_of_top (F : Nat) (c : Ctx) (v : String → Nat)
       exact le_add_of_nonneg_right (mul_nonneg (Nat.cast_nonneg _) hz)
     omega
   have hAD' := le_of_holds _ _ _ _ _ _ _
-    (evalF_add_nat _ _ _ _ _ _ _ (varValue _ "accBase") (varValue _ "bits")) (varValue _ "addBase") hAD
+    (evalF_add_nat _ _ _ _ _ _ _ (varValue _ "accBase") (varValue _ "bits"))
+    (varValue _ "addBase") hAD
   have hDE' := le_of_holds _ _ _ _ _ _ _
     (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (varValue _ "addBase")
       (varValue _ "bits")) (evalF_lit_any _ _ _ _)) (varValue _ "expWire") hDE

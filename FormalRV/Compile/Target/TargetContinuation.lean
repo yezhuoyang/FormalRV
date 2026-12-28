@@ -5,10 +5,10 @@ import FormalRV.Compile.Source.SourceComposition
 # Target derivations composed with their continuation
 
 This module composes emitted target syntax and its continuation without assuming a new expansion
-receipt. `attach` joins two decoded trees (`spine_attach`, `atoms_attach`, `run_attach`), and `append`
-with `budget` and `expanded` composes two derivations: internal loop and call bodies keep their
-original trees and only the outer suffix is attached. The resulting spine is exactly the source
-sequence's concatenation (`source_sequence`).
+receipt. `attach` joins two decoded trees (`spine_attach`, `atoms_attach`, `run_attach`), and
+`append` with `budget` and `expanded` composes two derivations: internal loop and call bodies keep
+their original trees and only the outer suffix is attached. The resulting spine is exactly the
+source sequence's concatenation (`source_sequence`).
 -/
 
 namespace FormalRV.Compile.TargetContinuation
@@ -56,40 +56,40 @@ theorem run_attach (leaf : TargetExecution.Action → TargetExecution.Step α)
 noncomputable def budget (d : Derivation gadgets depth fuel ctx program tree) (extra : Nat) :
     Derivation gadgets (depth + extra) fuel ctx program tree := by
   induction d with
-  | nil => simpa [Nat.add_right_comm] using! (Derivation.nil (budget := _ + extra))
+  | nil => simpa [Nat.add_right_comm] using (Derivation.nil (budget := _ + extra))
   | protocol p continuation ih =>
-      simpa [Nat.add_right_comm] using! (Derivation.protocol p ih)
+      simpa [Nat.add_right_comm] using (Derivation.protocol p ih)
   | primitive kind decoded continuation ih =>
-      simpa [Nat.add_right_comm] using! (Derivation.primitive kind decoded ih)
+      simpa [Nat.add_right_comm] using (Derivation.primitive kind decoded ih)
   | preparation decoded continuation ih =>
-      simpa [Nat.add_right_comm] using! (Derivation.preparation decoded ih)
+      simpa [Nat.add_right_comm] using (Derivation.preparation decoded ih)
   | guard selected inside continuation ih₁ ih₂ =>
-      simpa [Nat.add_right_comm] using! (Derivation.guard selected ih₁ ih₂)
+      simpa [Nat.add_right_comm] using (Derivation.guard selected ih₁ ih₂)
   | range trees steps continuation ih₁ ih₂ =>
-      simpa [Nat.add_right_comm] using! (Derivation.range trees ih₁ ih₂)
+      simpa [Nat.add_right_comm] using (Derivation.range trees ih₁ ih₂)
   | call resolved body continuation ih₁ ih₂ =>
-      simpa [Nat.add_right_comm] using! (Derivation.call resolved ih₁ ih₂)
+      simpa [Nat.add_right_comm] using (Derivation.call resolved ih₁ ih₂)
 
 noncomputable def append (first : Derivation gadgets depth fuel ctx program tree)
     (second : Derivation gadgets extra fuel ctx suffix next) :
     Derivation gadgets (depth + extra) fuel ctx (program ++ suffix) (attach tree next) := by
   induction first with
-  | nil => simpa [attach, Nat.add_comm] using! budget second (_ + 1)
+  | nil => simpa [attach, Nat.add_comm] using budget second (_ + 1)
   | protocol p continuation ih =>
-      simpa [attach, List.append_assoc, Nat.add_right_comm] using!
+      simpa [attach, List.append_assoc, Nat.add_right_comm] using
         (Derivation.protocol p (ih second))
   | primitive kind decoded continuation ih =>
-      simpa [attach, Nat.add_right_comm] using! (Derivation.primitive kind decoded (ih second))
+      simpa [attach, Nat.add_right_comm] using (Derivation.primitive kind decoded (ih second))
   | preparation decoded continuation ih =>
-      simpa [attach, Nat.add_right_comm] using! (Derivation.preparation decoded (ih second))
+      simpa [attach, Nat.add_right_comm] using (Derivation.preparation decoded (ih second))
   | guard selected inside continuation ih₁ ih₂ =>
-      simpa [attach, Nat.add_right_comm] using!
+      simpa [attach, Nat.add_right_comm] using
         (Derivation.guard selected (budget inside extra) (ih₂ second))
   | range trees steps continuation ih₁ ih₂ =>
-      simpa [attach, Nat.add_right_comm] using!
+      simpa [attach, Nat.add_right_comm] using
         (Derivation.range trees (fun i hi ↦ budget (steps i hi) extra) (ih₂ second))
   | call resolved body continuation ih₁ ih₂ =>
-      simpa [attach, Nat.add_right_comm] using!
+      simpa [attach, Nat.add_right_comm] using
         (Derivation.call resolved (budget body extra) (ih₂ second))
 
 theorem expanded (first : Derivation gadgets depth fuel ctx program tree)

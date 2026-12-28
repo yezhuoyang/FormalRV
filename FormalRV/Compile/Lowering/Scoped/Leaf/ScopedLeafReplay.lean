@@ -3,9 +3,9 @@ import FormalRV.Compile.Lowering.Scoped.ScopedRotationReplay
 /-!
 # Quantum matcher of accepted plain source leaves
 
-This module proves `matched`: every accepted plain source leaf constructs its quantum matcher under explicit
-local code, axis and band `Conditions` and generated context invariants. Conditional leaves are excluded:
-`source_leaf` shows that a plain emitted operation comes from a source leaf.
+This module proves `matched`: every accepted plain source leaf constructs its quantum matcher under
+explicit local code, axis and band `Conditions` and generated context invariants. Conditional leaves
+are excluded: `source_leaf` shows that a plain emitted operation comes from a source leaf.
 -/
 
 namespace FormalRV.Compile.ScopedLeafReplay
@@ -47,7 +47,7 @@ theorem source_leaf (result : ScopedLeafEmission.Result cfg caller initial sourc
             | ok target =>
                 have operation : result.op = .conditional pair target := by
                   simpa [ScopedLeafLowering.leaf, hi, hr, hf,
-                    Except.bind, Bind.bind, Except.pure, Pure.pure] using! accepted.symm
+                    Except.bind, Bind.bind, Except.pure, Pure.pure] using accepted.symm
                 simp only [operation, ScopedSequenceRecords.Plain] at plain
   | _ => simp [ScopedLeafLowering.leaf] at accepted
 
@@ -75,18 +75,18 @@ theorem matched (result : ScopedLeafEmission.Result cfg before.position.bindings
       refine ⟨trivial, ScopedMeasurementReplay.matched result valid resources allocated imports
         data positive rounds ?_⟩
       obtain ⟨index, operation⟩ := result.surgery_op
-      simpa only [operation, Conditions] using! conditions
+      simpa only [operation, Conditions] using conditions
   | meas qubit destination =>
       refine ⟨trivial, ScopedMeasurementReplay.ordinary result valid resources allocated imports
         data positive rounds ?_⟩
       obtain ⟨index, operation⟩ := (ScopedMeasurementReplay.asPauli result).surgery_op
       change result.op = .measure _ _ _ at operation
-      simpa only [operation, Conditions] using! conditions
+      simpa only [operation, Conditions] using conditions
   | frameP factors => exact ⟨trivial, ScopedFrameReplay.frame result valid positive⟩
   | ppmRot negative factors exponent magic ancLo ancHi bitLo bitHi =>
       refine ⟨trivial, ScopedRotationReplay.matched result valid positive rounds ?_⟩
       cases operation : result.op <;> try trivial
-      simpa only [Conditions, operation] using! conditions
+      simpa only [Conditions, operation] using conditions
   | cond site body => exact False.elim (source_leaf result plain)
   | _ => simp [ScopedLeafLowering.leaf] at accepted
 

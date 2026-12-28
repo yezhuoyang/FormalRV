@@ -5,15 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLab
 /-!
 # Comparison readout of the fourth step with its retained address
 
-The fourth step's comparison readout consumes the row with its retained address. `values` are the readout's
-call values (placed by `geometry`), `Loop4FirstReadoutGraph.address` and `beta` the retained address and rail word,
-`retained_address` and `measured_word` read them off the caller's labels, and `second_readout` is the
-readout's result.
+The fourth step's comparison readout consumes the row with its retained address. `values` are the
+readout's call values (placed by `geometry`), `Loop4FirstReadoutGraph.address` and `beta` the
+retained address and rail word, `retained_address` and `measured_word` read them off the caller's
+labels, and `second_readout` is the readout's result.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2500000
 
 namespace FormalRV.Audit.Gidney2025
 
@@ -108,7 +106,7 @@ theorem second_readout (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
         familyState (v "dim") (v "accBase") 3 (mx2Base v) (v "f" + 1) S a
           (fun i ↦ g8 v tanf (sp i) (acc i) (res i) m1) m at he
   rw [he]
-  simp only [values, familyState, g10, Finset.smul_sum]
+  simp only [familyState, g10, Finset.smul_sum]
   exact Fin.sum_univ_eq_sum_range (fun m : Nat ↦ (1 / 2 : ℂ) ^ (v "f" + 1) •
     superOf (v "dim") S (fun i ↦ a i * phase (v "accBase") 3 (v "f" + 1) m
       (g8 v tanf (sp i) (acc i) (res i) m1))

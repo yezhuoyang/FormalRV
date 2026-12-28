@@ -102,7 +102,7 @@ theorem FamTable.lookup_layout (T : FamTable) (F : String) :
   | nil => rfl
   | cons e T ih =>
       cases h : (e.fam == F)
-      · simpa [FamTable.layout, PLayout.lookup, FamTable.find, h] using! ih
+      · simp [FamTable.layout, PLayout.lookup, FamTable.find, h]
       · simp [FamTable.layout, PLayout.lookup, FamTable.find, h]
 
 /-! ## §3. The model of several declared codes -/

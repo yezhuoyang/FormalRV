@@ -5,15 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Compilation.ArtifactIsTheCompilation
 /-!
 # Gidney2025 library rows and parameters
 
-This module fixes the parameters of the library row theorem for the Gidney2025 library: the artifact's
-gadget rows `g25Rows`, the count functions `g25Cnt`, the count names `countS` and `countA`, the gadgets that
-request no synthesis (`quietGadgets`), the record-conditioned rows (`g25GivenNames`) and the gadgets with no
-source spec (`g25Bare`).
+This module fixes the parameters of the library row theorem for the Gidney2025 library: the
+artifact's gadget rows `g25Rows`, the count functions `g25Cnt`, the count names `countS` and
+`countA`, the gadgets that request no synthesis (`quietGadgets`), the record-conditioned rows
+(`g25GivenNames`) and the gadgets with no source spec (`g25Bare`).
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Gidney2025.Compilation.GadgetRows
 
@@ -42,7 +41,8 @@ def quietGadgets : List String :=
   (g25Artifact.gadgets.map (·.name)).filter (fun n ↦ n != "gGradientPrep")
 
 /-- The record-conditioned rows (`given`). -/
-def g25GivenNames : List String := ["gQftStage", "gQftMeasure", "gLoop3Step", "gLoop3", "mxDescending", "gidneyModAddBackRec"]
+def g25GivenNames : List String :=
+  ["gQftStage", "gQftMeasure", "gLoop3Step", "gLoop3", "mxDescending", "gidneyModAddBackRec"]
 
 /-- The gadgets with no source spec (`ensures unspecified within …`): no row in the list. -/
 def g25Bare : List String := ["gidneyAddMeasured", "addConstMeasured"]

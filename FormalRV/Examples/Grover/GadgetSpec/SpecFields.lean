@@ -1,7 +1,7 @@
 import FormalRV.QParamSpec.Norm
 import FormalRV.QParamSpec.Programs
--- The one structural traversal (`FormalRV/QParamSpec/Core/Ledger.lean`): §13.3's cost loop rule is an
--- Instance of it, at the `Cost` carrier, and so is MeasAdder's head/rest variant.
+-- The one structural traversal (`FormalRV/QParamSpec/Core/Ledger.lean`): §13.3's cost loop rule is
+-- an Instance of it, at the `Cost` carrier, and so is MeasAdder's head/rest variant.
 import FormalRV.QParamSpec.Core.Ledger
 import FormalRV.QParamSpec.Basis.CostAlgebra
 import FormalRV.QParamSpec.Basis.ZeroAtCalculus
@@ -17,7 +17,8 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 -- condition — which would let a proof pick a `θ` that suits it.
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 -- §21's ripple rule: the general scheduling lemma lives in `FormalRV.QParam.DepthOne`, beside the
--- depth merge, not in this spec file. Acyclic: nothing under `FormalRV/` imports `FormalRV/QParamSpec/`.
+-- depth merge, not in this spec file. Acyclic: nothing under `FormalRV/` imports
+-- `FormalRV/QParamSpec/`.
 import FormalRV.QParam.DepthOne
 -- the core's Born read-off, which `grover_readsProb_eq` ties `readsProb` to.
 import FormalRV.QParamSpec.QParam.QParamBridge
@@ -25,11 +26,11 @@ import FormalRV.QParamSpec.QParam.QParamBridge
 /-!
 # Grover spec: the program and the spec fields
 
-This part fixes the program `groverProg`, its environment `groverEnv`, fuel `groverFuel` and lowering
-`groverLower`, and defines the `GadgetSpec` fields: the layout precondition `GroverW`, the semantic
-line `groverS` on the record-band marginal `readsProb`, the ancilla line `groverA`, the resource lines
-`groverRcount` and `groverRdepth`, and the non-vacuity clauses `groverNmoves` and `groverNfalse`. It
-keeps the compiled controls that pin the resource and vacuity findings (such as
+This part fixes the program `groverProg`, its environment `groverEnv`, fuel `groverFuel` and
+lowering `groverLower`, and defines the `GadgetSpec` fields: the layout precondition `GroverW`, the
+semantic line `groverS` on the record-band marginal `readsProb`, the ancilla line `groverA`, the
+resource lines `groverRcount` and `groverRdepth`, and the non-vacuity clauses `groverNmoves` and
+`groverNfalse`. It keeps the compiled controls that pin the resource and vacuity findings (such as
 `grover_loopsLive_is_vacuous` and `grover_W_separates`), names the obligations `grover_W` through
 `grover_N`, and assembles them as `groverSpec`.
 -/
@@ -93,9 +94,9 @@ operator (`SPEC_NORM.md` §1).  The language cannot state any of them. -/
 * `s < 2^n` — the marked string is an `n`-bit string.  (There is no hypothesis that the oracle
   "realises a phase flip": `groverOracle` is defined and `s` is a number — sharpening 2.)
   **this clause is decorative and is kept as documentation only.**  §7's "`hs` is decorative"
-  `#guard` block pins that the elaborate at `s` and at `s + 2^n` are the same term, and `recProj` reads only
-  `s.testBit i` for `i < n`; so every obligation below at `s` is the same proposition as at
-  `s % 2^n`, and dropping this clause would change no truth value.  Do not cite it as a
+  `#guard` block pins that the elaborate at `s` and at `s + 2^n` are the same term, and `recProj`
+  reads only `s.testBit i` for `i < n`; so every obligation below at `s` is the same proposition as
+  at `s % 2^n`, and dropping this clause would change no truth value.  Do not cite it as a
   precondition anything needs.
 * the ordered band layout — inputs `[0,n)`, then ancillas `[anc, anc+n−2)`, then records
   `[rec+n, rec+2n)`, all inside `dim` (sharpening 1).
@@ -210,10 +211,10 @@ The obligation is about `C`, the program's own lowering — the circuit is not d
 **The band base is `rec + n`.**  The
 `.prog` surface writes `measure i -> c[i]` into the program's private, 0-based classical register,
 and the parser resolves `c[i]` to the physical wire `<program qubits> + i`; with
-`program[q: rec + n, c: n]` that is `(rec + n) + i`.  `FormalRV.QParamSpec.Programs.grover`'s readout band is
-therefore `Circ.mzInto (v "i") (add (add (v "rec") (v "n")) (v "i"))`, and an `S` still reading
-`[rec, rec+n)` would be a claim about `n` wires the program never writes — true and empty at every
-`W`-admitted point rather than false, which is the worse failure. -/
+`program[q: rec + n, c: n]` that is `(rec + n) + i`.  `FormalRV.QParamSpec.Programs.grover`'s
+readout band is therefore `Circ.mzInto (v "i") (add (add (v "rec") (v "n")) (v "i"))`, and an `S`
+still reading `[rec, rec+n)` would be a claim about `n` wires the program never writes — true and
+empty at every `W`-admitted point rather than false, which is the worse failure. -/
 def groverS : ∀ dim : Nat, VarEnv → BaseCom dim → Prop :=
   fun dim env C => ∀ n k s anc rec : Nat, env = groverEnv n k s anc rec →
     GroverW dim n k s anc rec →
@@ -343,8 +344,8 @@ survives deleting the circuit.
 
 1. **The loop is load-bearing (on the value).**  `groverProb 2 1 = groverProb 2 0` says one
    iteration changes nothing.  False: `1 ≠ 1/4`.  (This is what `SPECS.md` §2's "false at `k = 0`"
-   was reaching for; `k = 0` itself is a point where the spec is true — sharpening 6.)  Discriminates
-   a `k`-independent reference formula, not a `k`-independent circuit claim.
+   was reaching for; `k = 0` itself is a point where the spec is true — sharpening 6.)
+   Discriminates a `k`-independent reference formula, not a `k`-independent circuit claim.
 2. **The spec is about one solution (on the value).**  `groverProb 2 1 = groverProbTwo 2 1` says an
    oracle marking two strings would give the same number.  False: `1 ≠ 1/4`.  This is `SPECS.md`
    §2's headline falsifier, stated on the value because sharpening 2 removed the free oracle the

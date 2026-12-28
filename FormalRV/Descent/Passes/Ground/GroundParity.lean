@@ -149,7 +149,7 @@ theorem GAt.cifPar_chain {gs : GadgetEnv} {ae : ArrEnv} {env : VarEnv} {off : Na
     have := rel_foldl_filter (fun j ↦ q.eval ((v, j) :: env) ae)
       (fun j ↦ Com.meas (k.eval ((v, j) :: env) ae) Bs Com.cskip) (List.range (n.eval env ae))
       Com.cskip Com.cskip (Related.refl _)
-    refine rel_trans (by simpa [X] using! this) ?_
+    refine rel_trans (by simpa [X] using this) ?_
     simp only [chainCom, paritySel, List.foldl_map]
     exact Related.refl _
 
@@ -306,7 +306,7 @@ theorem GP.parity {s0 s2 : ACursor} {hi : Nat} {v : String} {n k : GExpr} {q : G
   refine ⟨Cs, ⟨hCs, ?_, ?_⟩⟩
   · have := allocated_parity (v := v) (rs := paritySel env ae v n ⟨k, .c⟩ q) hbody.allocated
     rw [hbase] at this
-    simpa [QParamPPMAST.seqAll] using! this
+    simpa [QParamPPMAST.seqAll] using this
   · exact (parity_capsule _ hbody.region hlo hrs hinv hfr hfw).source_congr (rel_symm hrel)
 
 #verify_clean GAt_leaf

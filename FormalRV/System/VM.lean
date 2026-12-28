@@ -7,26 +7,26 @@ import FormalRV.Verifier.ProofGate
 This module defines the VM core, which knows only that an operation occupies a set of qubits over a
 half-open time interval (`Occ`) and that a qubit has at most one owner at a time: `conflict`,
 `conflictsAny`, `traceOK` and the machine board `admits`. It has no gate semantics
-(`vm_is_semantics_blind`). The adversarial tests reject simultaneous use (`rejects_simultaneous_use`),
-accept sequential reuse and disjoint parallel use, and bind the qubit count (`finite_qubits_bind`); the
-lifting `loop_safe_of_body_safe` extends a body's safety to any trip count, while overlapping trips can
-conflict (`overlapping_trips_can_conflict`).
+(`vm_is_semantics_blind`). The adversarial tests reject simultaneous use
+(`rejects_simultaneous_use`), accept sequential reuse and disjoint parallel use, and bind the qubit
+count (`finite_qubits_bind`); the lifting `loop_safe_of_body_safe` extends a body's safety to any
+trip count, while overlapping trips can conflict (`overlapping_trips_can_conflict`).
 
 ## Adversarial by construction
 
-The VM does not know what a gate does, what a qubit is for, what code protects it or what the program
-computes: an operation is a set of qubits and a duration, with no `CodeSpec`, no rounds per operation
-and no logical operation. The ways a compiler could cheat are closed:
+The VM does not know what a gate does, what a qubit is for, what code protects it or what the
+program computes: an operation is a set of qubits and a duration, with no `CodeSpec`, no rounds per
+operation and no logical operation. The ways a compiler could cheat are closed:
 
 - a zero-duration operation overlaps nothing and would hide every conflict, so `admits` requires
   `0 < dur` of every operation (`Occ.OK`, `zero_duration_hides_conflicts`);
-- there is no allocator in the core, so occupancies name explicit sites and a fungible ancilla cannot
-  paper over a collision;
-- an operation touching no qubits is allowed but consumes nothing, since `footprint` counts only what
-  is named;
+- there is no allocator in the core, so occupancies name explicit sites and a fungible ancilla
+  cannot paper over a collision;
+- an operation touching no qubits is allowed but consumes nothing, since `footprint` counts only
+  what is named;
 - only a body checked once and run in sequential trips is lifted (§4): trips of a `forRange` do not
-  overlap in time, so the loop is conflict-free whatever qubits they name, which is how the VM reaches
-  RSA scale without unrolling.
+  overlap in time, so the loop is conflict-free whatever qubits they name, which is how the VM
+  reaches RSA scale without unrolling.
 -/
 
 namespace FormalRV.System.VM
@@ -36,7 +36,8 @@ open FormalRV.QEC.Kernel
 
 /-! ## §1. Occupancy — the only primitive. -/
 
-/-- **An operation, as the VM sees it.**  A set of explicitly named qubits, held over `[start, start+dur)`.
+/-- **An operation, as the VM sees it.**  A set of explicitly named qubits, held over
+`[start, start+dur)`.
 
 No gate id, no basis, no code, no meaning.  The VM does not care what the operation is for. -/
 structure Occ where
@@ -181,14 +182,15 @@ theorem traceOK_shift (Δ : Nat) : ∀ t : Trace, traceOK (shift Δ t) = traceOK
 /-- **One body check suffices for every trip.**  A conflict-free body remains conflict-free at
 trip `k`, at every `k` — so the VM checks the body once and the loop is safe at `10¹¹` trips.
 
-This is what replaces the FTQ-VM's `_expand_repeat`: a proof obligation instead of an enumeration. -/
+This is what replaces the FTQ-VM's `_expand_repeat`: a proof obligation instead of an
+enumeration. -/
 theorem loop_safe_of_body_safe (body : Trace) (h : traceOK body = true) (k Δ : Nat) :
     traceOK (shift (k * Δ) body) = true := by
   rw [traceOK_shift]; exact h
 
 /-- **And the footprint does not grow with trips.**  A shifted body names the same qubits, so a
-loop's space demand is its body's — the space/time asymmetry that makes a finite board sufficient for
-an unbounded computation. -/
+loop's space demand is its body's — the space/time asymmetry that makes a finite board sufficient
+for an unbounded computation. -/
 theorem footprint_shift (Δ : Nat) : ∀ t : Trace, footprint (shift Δ t) = footprint t
   | [] => rfl
   | o :: os => by simp only [shift, footprint, footprint_shift Δ os]

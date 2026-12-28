@@ -6,12 +6,13 @@ import FormalRV.Compile.Lowering.Resources.ReservationProducer
 /-!
 # One construction recovering source and target derivations
 
-One construction (`certify`, `Certificate`, `certifyAllocated`) recovers both composition derivations from
-the source and emitted file. The target is decoded first; the source walk then computes call-return
-cursors, loop paths and guard joins against exactly that decoded tree (`Certificate.replay`,
-`Certificate.executed`, `Certificate.reservations`, `Certificate.replayAccepted`). No intermediate history or
-derivation is an argument. This checks structural correspondence; code, physical layout and resource
-validation remain the responsibilities of the existing whole-file quantum certificate.
+One construction (`certify`, `Certificate`, `certifyAllocated`) recovers both composition
+derivations from the source and emitted file. The target is decoded first; the source walk then
+computes call-return cursors, loop paths and guard joins against exactly that decoded tree
+(`Certificate.replay`, `Certificate.executed`, `Certificate.reservations`,
+`Certificate.replayAccepted`). No intermediate history or derivation is an argument. This checks
+structural correspondence; code, physical layout and resource validation remain the responsibilities
+of the existing whole-file quantum certificate.
 -/
 
 namespace FormalRV.Compile.ConstructedTraversal
@@ -67,7 +68,7 @@ theorem Certificate.reservations (result : Certificate source target environment
     (initial : state.cursor = DynamicFileStructure.initialCursor environment) :
     ∀ next ∈ result.replay.plan.run leaf state,
       next.cursor.reserved = GuardedExecutionSimulation.reservations result.emitted.tree := by
-  simpa only [DynamicFileStructure.initialCursor, Nat.zero_add] using!
+  simpa only [DynamicFileStructure.initialCursor, Nat.zero_add] using
     result.replay.reservations leaf state initial
 
 /-- The existing replay producer accepts the computed source traversal. Its successful

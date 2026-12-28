@@ -3,10 +3,11 @@ import FormalRV.Compile.Execution.EncodedExecution
 /-!
 # Observable consequences of the checked logical encoder
 
-This module states the observable consequences of the checked logical encoder. Decoding (`decodeState`)
-returns the actual logical source branch density (`decode_branches`), and every Boolean event on the
-source-visible C/M records has the same weight (`eventWeight_branches`); `logical_execution_correct`
-combines them. These statements retain unnormalized branches and therefore retain their probabilities.
+This module states the observable consequences of the checked logical encoder. Decoding
+(`decodeState`) returns the actual logical source branch density (`decode_branches`), and every
+Boolean event on the source-visible C/M records has the same weight (`eventWeight_branches`);
+`logical_execution_correct` combines them. These statements retain unnormalized branches and
+therefore retain their probabilities.
 -/
 
 namespace FormalRV.Compile.ExecutionObservation
@@ -68,13 +69,15 @@ theorem logical_execution_correct
     (c : EncodedExecution.Certificate source target environment physicalWidth logicalWidth place
       inventory loopBudget callFuel syntaxBudget)
     (initial : CReg → Nat → Bool)
-    (delivery : MagicSpecies → String → TargetExecution.Pair → TargetExecution.Step (Density physicalWidth))
+    (delivery : MagicSpecies → String → TargetExecution.Pair →
+    TargetExecution.Step (Density physicalWidth))
     (ρ : Density logicalWidth) (outcomes : TargetExecution.Pair → Bool) :
     ∃ after logicalOutputs,
       Instrument.eval
           (ExecutionLaws.sourceLeaf (ExecutionEncoding.logicalModel c.encoding.witness)
             c.ranked.execution.code (CheckedExecution.addressing environment))
-          source.gadgets callFuel (CheckedExecution.sourceContext environment) c.ranked.execution.body
+          source.gadgets callFuel (CheckedExecution.sourceContext environment)
+          c.ranked.execution.body
           (observe {} initial { quantum := ρ, outcomes := outcomes }) = .ok logicalOutputs ∧
         (TargetExecution.denote
             (TargetExecution.densityLeaf (AddressedExecution.model physicalWidth place)
@@ -91,7 +94,7 @@ theorem logical_execution_correct
   congr 1
   have hd := decode_branches c.encoding.matrix hE logical
     (physical.map (observe after initial)) heq
-  simpa only [List.map_map, Function.comp_def] using! hd
+  simpa only [List.map_map, Function.comp_def] using hd
 
 #verify_clean decode_stateMap
 #verify_clean eventWeight_stateMap

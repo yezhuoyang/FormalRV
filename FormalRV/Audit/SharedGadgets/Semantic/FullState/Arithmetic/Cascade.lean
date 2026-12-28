@@ -4,13 +4,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.MulAcc
 /-!
 # Full-state rows of `cxCascade` and `accYSwapG`: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Cascade` that read no
-program: `stridedBinds`, `ccBinds`. GidneyEkera2021 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Cascade` keeps the rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Cascade` that read
+no program: `stridedBinds`, `ccBinds`. GidneyEkera2021 use them.
+`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Cascade` keeps the rows that read
+`GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `cxCascade` (leaf) and `accYSwapG` (from three `cxCascade` rows)
 
@@ -42,9 +42,9 @@ theorem cx_gate_bits (c t w q : Nat) :
   by_cases hq : q = t
   · subst hq
     rw [FormalRV.Framework.update_eq]
-    cases hc : w.testBit c <;> simp [testBit_flip]
+    cases hc : w.testBit c <;> simp
   · rw [FormalRV.Framework.update_neq _ _ _ _ hq]
-    cases hc : w.testBit c <;> simp [testBit_flip, Ne.symm hq]
+    cases hc : w.testBit c <;> simp [Ne.symm hq]
 
 /-! ### The `cxCascade` leaf -/
 

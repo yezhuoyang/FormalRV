@@ -41,7 +41,6 @@ open FormalRV.Audit.ShorSucceedsWithBoundedProbability (vanillaShorBound)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Vanilla.Compilation
 

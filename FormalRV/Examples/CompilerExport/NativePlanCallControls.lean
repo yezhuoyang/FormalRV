@@ -7,8 +7,6 @@ open FormalRV.Compile NativeLoweringPlan NativePlanReservations
 open FormalRV.QParamQEC.Syntax
 open RecursivePortPlanFixture (normalizedSource target plans)
 set_option Elab.async false
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def root : Plan := (plans.find? (fun entry ↦ entry.1 == none)).getD plans[0] |>.2
 

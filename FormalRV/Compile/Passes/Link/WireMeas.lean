@@ -18,7 +18,8 @@ open Matrix
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.PauliRotation (projHalf)
 open FormalRV.PPM.Prog (PKind PFactor PauliProduct)
-open FormalRV.QParamPPM.CczTeleport (rv rv_mul rv_one rv_add rv_smul rv_conjTranspose rv_rv rv_wireOp)
+open FormalRV.QParamPPM.CczTeleport
+  (rv rv_mul rv_one rv_add rv_smul rv_conjTranspose rv_rv rv_wireOp)
 open FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.PauliBasisConjugation (paulis)
 open FormalRV.QParamSpecPPM.Junk

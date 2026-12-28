@@ -5,17 +5,16 @@ import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.MultiplyAddColumn
 # Runway resource column: one multiplication pass with folded runways
 
 This module proves the runway resource column of `gMultiplyAddRwLoaded`
-(`gMultiplyAddRwLoaded_rw_R_count_parsed_holds`): one pass folds the source's runways, runs the unchanged
-window loop over the loaded lookup-addition with a folded window, and unfolds (`maRwCost`). Its `toffoli`
-line adds `toffFoldPair` and its `clifford` line `cliffFoldPair`; `maSum_value` evaluates the per-window
-`clifford` sum.
+(`gMultiplyAddRwLoaded_rw_R_count_parsed_holds`): one pass folds the source's runways, runs the
+unchanged window loop over the loaded lookup-addition with a folded window, and unfolds
+(`maRwCost`). Its `toffoli` line adds `toffFoldPair` and its `clifford` line `cliffFoldPair`;
+`maSum_value` evaluates the per-window `clifford` sum.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.MultiplyAddColumn`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Resource column: one multiplication pass with folded runways
 
@@ -62,7 +61,6 @@ theorem gMultiplyAddRwLoaded_rw_defines :
           (.var "cb") :=
   ⟨_, rfl, rfl, rfl⟩
 
-set_option maxHeartbeats 2000000 in
 theorem gMultiplyAddRwLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (weE wmE WE bE gE pE pbE wbE obE azE ebE ewE mE passE nwE nwmE tszE ctE cbE : GExpr)
     (m : MapExpr) (hm : m.isId = true) (tT : Nat → Nat)
@@ -154,9 +152,9 @@ theorem gMultiplyAddRwLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (
           (.lit (tszE.eval eenv aenv)))
         (.add (.lit (cbE.eval eenv aenv)) (.mul (.var "k") (maStride (.lit we) (.lit wm)
           (.lit (WE.eval eenv aenv)))))
-        (MapExpr.gen (.var "#i")) rfl tT hTT (by simpa [nexpr_eval] using! hw2)
+        (MapExpr.gen (.var "#i")) rfl tT hTT (by simpa [nexpr_eval] using hw2)
       simp only [nexpr_eval] at h
-      simpa [nexpr_eval, hW6] using! h)
+      simpa [nexpr_eval, hW6] using h)
     ((GExpr.lit (nwmE.eval eenv aenv)).eval eenv aenv - (GExpr.lit 0).eval eenv aenv)
   refine Eq.trans (cost_seq hfold (cost_seq hloop hunfold)) ?_
   simp only [nexpr_eval, maRwCost, laSumCost, Nat.sub_zero]
@@ -206,7 +204,8 @@ theorem maSum_value (F : Nat) (c : Ctx) (ps : String) (hps : ps ≠ "k")
     le_trans (Nat.mul_le_mul_right wm (by omega)) hnw
   have hvw := vwWidth_value (F + 2) ck _ _ _ b g p hb hg (xs _ _ (u _ (by decide) _ hbv) _)
     (xs _ _ (u _ (by decide) _ hgv) _) (xs _ _ (u _ (by decide) _ hpv) _)
-  have hmin := FormalRV.QParamSpec.QParamSpec.evalF_min_nat _ _ _ _ _ _ _ (xs _ _ (u _ (by decide) _ hwm) _)
+  have hmin := FormalRV.QParamSpec.QParamSpec.evalF_min_nat _ _ _ _ _ _ _
+    (xs _ _ (u _ (by decide) _ hwm) _)
     (valN_sub _ _ _ _ _ _ _ hvw (evalF_mul_nat _ _ _ _ _ _ _ (xs _ _ lk _)
       (xs _ _ (u _ (by decide) _ hwm) _)) hk')
   have hcl : SExpr.evalF ResourceProof.geDefs (F + 6) ck (.app "cliffLookupAdd" [.add (.var "wExp")
@@ -270,8 +269,10 @@ theorem foldPair_values (F : Nat) (c : Ctx) (b g p : Nat) (hb : 0 < b) (hg : 0 <
     unfold tfpBody
     exact evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
       (valN_sub _ _ _ _ _ _ _ (res_pc_value (F + 1) c1 b g hg lb lg) (evalF_lit_any _ _ _ _) hP1))
-      (app_lin_value "toffRelocAdder" 2 FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup (F + 2) c1 _ _
-        (evalF_add_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (lp _) (lg _) hgp) (evalF_lit_any _ _ _ _)))
+      (app_lin_value "toffRelocAdder" 2
+        FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup (F + 2) c1 _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (lp _) (lg _) hgp)
+        (evalF_lit_any _ _ _ _)))
   · rw [evalF_app_any ResourceProof.geDefs (F + 3) c _ _ _ _ res_cliffFoldPair_lookup]
     simp only [List.map_cons, List.map_nil, valN_var _ _ _ _ _ hbv, valN_var _ _ _ _ _ hgv,
       valN_var _ _ _ _ _ hpv, List.zip_cons_cons, List.zip_nil_right, List.cons_append,
@@ -337,8 +338,8 @@ theorem gMultiplyAddRwLoaded_rw_R_count_parsed (dim we wm Wv b g p mv passv nwm 
     valN_var ResourceProof.geDefs f c s x h
   have lws : ∀ f, SExpr.evalF ResourceProof.geDefs f c (.add (.var "wExp") (.var "wMul")) =
       ((we + wm : ℕ) : ℂ) := fun f ↦
-    evalF_add_nat _ _ _ _ _ _ _ (xg _ _ (look "wExp" we (by simp)) f) (xg _ _ (look "wMul" wm (by simp))
-        f)
+    evalF_add_nat _ _ _ _ _ _ _ (xg _ _ (look "wExp" we (by simp)) f)
+      (xg _ _ (look "wMul" wm (by simp)) f)
   have ht : SExpr.evalF ResourceProof.geDefs 64 c (.app "toffLookupAdd"
       [.add (.var "wExp") (.var "wMul"), .var "bits", .var "gSep", .var "pieceLen"]) =
       ((toffLookupAddN (we + wm) b g p : ℕ) : ℂ) := by

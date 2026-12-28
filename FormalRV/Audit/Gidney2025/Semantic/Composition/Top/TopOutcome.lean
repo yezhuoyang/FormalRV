@@ -8,25 +8,24 @@ import FormalRV.Audit.Semantic.Shared.Composition.ShorSucceedsWithBoundedProbabi
 /-!
 # Parsed `outcomes` event of the framed `gidney2025` row
 
-This module reads the parsed `outcomes` event of the framed `gidney2025` row as a bound on the output
-density's selected diagonal (`t_source_outcome_iff`). It transcribes `OutcomesChain`'s reading, whose
-module this tree cannot import here, for `trow`; the event predicate `tPred` is the artifact's own, by
-`rfl`. `t_source_event_iff` shows that the parsed event is the analytic good-pair test on the two record
-words as recorded, with the first word nonzero, and `t_source_event_width` that the probability reader
-covers exactly the two output words and their intervening records.
+This module reads the parsed `outcomes` event of the framed `gidney2025` row as a bound on the
+output density's selected diagonal (`t_source_outcome_iff`). It transcribes `OutcomesChain`'s
+reading, whose module this tree cannot import here, for `trow`; the event predicate `tPred` is the
+artifact's own, by `rfl`. `t_source_event_iff` shows that the parsed event is the analytic good-pair
+test on the two record words as recorded, with the first word nonzero, and `t_source_event_width`
+that the probability reader covers exactly the two output words and their intervening records.
 
 ## The record words
 
 The event reads the two record words as recorded (finding S14 of
 docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md): `c[cb, cb + mx)` and
 `c[cb + mx + (mx-1)*(gradBits-1), … + my)` (`tBand1`, `tBand2`), with record `base + j` at bit `j`
-(`bitWord`). They are the two measured frequencies (`TopQftKernel.qφ_kernel`); no bit reversal is applied
-to them. The reversal `wordRev` belongs to the data wires, where the `ensures` of `gQftMeasure` has it
-(`HoareQftMeasureValues`).
+(`bitWord`). They are the two measured frequencies (`TopQftKernel.qφ_kernel`); no bit reversal is
+applied to them. The reversal `wordRev` belongs to the data wires, where the `ensures` of
+`gQftMeasure` has it (`HoareQftMeasureValues`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 

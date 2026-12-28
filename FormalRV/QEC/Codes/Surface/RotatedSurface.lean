@@ -123,7 +123,8 @@ theorem countP_range_mem (n : Nat) (P : Nat → Bool) (s : List Nat) (hs : s.Nod
 /-- The inner product of two support rows is the parity of the number of common qubits. -/
 theorem dotBit_suppRow (d : Nat) (s t : List Nat) :
     dotBit (suppRow d s) (suppRow d t)
-      = decide ((List.range (d * d)).countP (fun q => decide (q ∈ s) && decide (q ∈ t)) % 2 = 1) := by
+      = decide ((List.range (d * d)).countP (fun q => decide (q ∈ s) && decide (q ∈ t)) % 2 =
+      1) := by
   unfold dotBit suppRow
   rw [List.zip_map', List.countP_map]
   rfl
@@ -303,8 +304,8 @@ theorem rotatedSurface7_valid : (rotatedSurface 7).valid = true := rotatedSurfac
 
 /-! ## §5. Syndrome-qubit accounting (footprint-exact).
 
-`hx` is `(colourFaces d _).map suppRow`, and each `suppRow` is a `d²`-element Boolean list. Asking the
-kernel for `hx.length` on the matrix forces it to build every row: at `d = 27` that is
+`hx` is `(colourFaces d _).map suppRow`, and each `suppRow` is a `d²`-element Boolean list. Asking
+the kernel for `hx.length` on the matrix forces it to build every row: at `d = 27` that is
 364 × 729 ≈ 265 000 booleans per axis.
 
 `List.length_map` says the length of a map is the length of the underlying list, so the rows are

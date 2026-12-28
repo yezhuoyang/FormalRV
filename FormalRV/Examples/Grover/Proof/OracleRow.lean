@@ -59,10 +59,10 @@ statement about `BasisFn`s — and `mczMat_sign_bits` takes the marker as a `Boo
 `↔` characterisation, so the oracle simply supplies `decide (x = s)`.
 
 `oracleMat_act` (§O7) is `Grover.L1.BasisAct.conj_perm`'s content on the corpus rail's own
-`ConjBy`/`PermAct` pair (`BasisAct.conj_perm` in `FormalRV/Examples/Grover/Iterate.lean` is stated over `Square dim`/`BasisAct`, a
-different column that the rail does not import).  The mask cancels because `maskFold_involutive`,
-which is proved pointwise — the cells commute, and a fold-level involution argument would have had
-to say so.
+`ConjBy`/`PermAct` pair (`BasisAct.conj_perm` in `FormalRV/Examples/Grover/Iterate.lean` is stated
+over `Square dim`/`BasisAct`, a different column that the rail does not import).  The mask cancels
+because `maskFold_involutive`, which is proved pointwise — the cells commute, and a fold-level
+involution argument would have had to say so.
 
 **The `.prog`'s `if (s >> i) % 2 = 0:` parses with the branches swapped.**  `Parser.lean:1029`
 returns `(GPred.testBit s i, NEGATED)` and `Parser.lean:1222` turns the polarity bit into
@@ -400,7 +400,6 @@ theorem czMat_sign_bits (dim : Nat) (h0 : 0 < dim) (h1 : 1 < dim)
 
 /-! ## §O6 `grvMark`, as a value -/
 
-set_option maxHeartbeats 1000000 in
 theorem gr_grvMark_value (F : Nat) (c : Ctx) (sv j : Nat)
     (hs : c.lookupVar "s" = ((sv : Nat) : ℂ))
     (hx : c.lookupVar "x" = ((j : Nat) : ℂ)) :
@@ -466,7 +465,6 @@ theorem oracleMat_act (dim s n : Nat) (hn : n ≤ dim)
   rw [Matrix.mul_assoc, Matrix.mul_assoc, maskMat_perm dim s n hn g, hsg, Matrix.mul_smul,
       maskMat_perm dim s n hn (maskFold s n g), maskFold_involutive]
 
-set_option maxHeartbeats 4000000 in
 theorem oracle_branch (F : Nat) (dim n s anc j : Nat) (cx : Ctx)
     (MK : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
     (hsign : ∀ (h : BasisFn) (b : Bool), (∀ p, p < n-2 → h (anc+p) = false) →
@@ -557,7 +555,6 @@ theorem oracle_branch (F : Nat) (dim n s anc j : Nat) (cx : Ctx)
 
 /-! ## §O8 The row, once, at a symbolic `n` -/
 
-set_option maxHeartbeats 4000000 in
 /-- **The `groverOracle` row, kernel-parametric.**  Everything that is about the oracle —
     the X-mask, the Σ, `grvMark` — is here, at a symbolic `n`; everything that is about the
     multi-controlled `Z` is in the `hsign` hypothesis.  Both arms of `mcz`'s compile-time
@@ -587,9 +584,9 @@ theorem groverOracle_correct_of_kernel (F : Nat) (c : Ctx) (dim n s anc : Nat)
   refine congrArg List.sum (List.map_congr_left ?_)
   intro j hj
   exact oracle_branch F dim n s anc j _ MK hsign
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc)
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hsc)
-    (by simpa [Ctx.withVar, Ctx.lookupVar] using! hac)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using hsc)
+    (by simpa [Ctx.withVar, Ctx.lookupVar] using hac)
     (by simp [Ctx.withVar, Ctx.lookupVar])
     h2n hanc hdim (List.mem_range.mp hj) hslt
 
@@ -675,7 +672,7 @@ theorem groverOracle_flips_the_marked_word (dim m0 s anc : Nat)
   have h := oracleMat_act dim s (m0+3) (by omega) (mczMat dim m0 anc)
       (writeBits (strideWires 0 1 (m0+3)) s (fun _ => false)) true
       (mczMat_sign_bits dim m0 anc hanc hdim _ hy true ⟨fun _ => hall, fun _ => rfl⟩)
-  simpa using! h
+  simpa using h
 
 /-- **The parameter point, and why it is real.**  `n = 4`, i.e. `m0 = 1`, so the AND-chain's
     `List.range m0` really has a cell (at `n = 3` it is the empty fold and no chain cell would be

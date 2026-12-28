@@ -9,7 +9,6 @@ The coarse contracts of `gLoop2Step` and `gUnloop2Step` (an add-constant and a c
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Clean
 

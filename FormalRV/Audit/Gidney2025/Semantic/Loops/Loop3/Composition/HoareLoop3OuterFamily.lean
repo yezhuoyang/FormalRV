@@ -9,20 +9,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.Loop3SavedRecordS
 # Outer third-loop families, record geometry and phase products
 
 This module keeps source interfaces, geometry and label algebra for the third loop's outer family.
-`HoareLoop3RoundFamily` and `HoareLoop3OuterFamily` define the round and outer families (`evolve`), prove that
-every chronological reading satisfies the next round's cell admission (`admitted`) and that no branch is
-normalized (`weight_succ`), and identify the executed record list with the source's packed record band up to
-permutation (`records_chronological`, `records_perm_selected`). `HoareLoop3RoundGeometry` and
-`HoareLoop3OuterGeometry` place the records, and `HoareLoop3InnerPhaseProduct` and
-`HoareLoop3OuterPhaseProduct` show that the family's `coefficient` carries every inner borrow sign and every
-helper-readout sign. It contains no caller proof that uses a callee body or callee-body locality, and none of
-the semantic claims that depended on such proofs; the composition is to be rebuilt through parsed
-pre/postconditions.
+`HoareLoop3RoundFamily` and `HoareLoop3OuterFamily` define the round and outer families (`evolve`),
+prove that every chronological reading satisfies the next round's cell admission (`admitted`) and
+that no branch is normalized (`weight_succ`), and identify the executed record list with the
+source's packed record band up to permutation (`records_chronological`, `records_perm_selected`).
+`HoareLoop3RoundGeometry` and `HoareLoop3OuterGeometry` place the records, and
+`HoareLoop3InnerPhaseProduct` and `HoareLoop3OuterPhaseProduct` show that the family's `coefficient`
+carries every inner borrow sign and every helper-readout sign. It contains no caller proof that uses
+a callee body or callee-body locality, and none of the semantic claims that depended on such proofs;
+the composition is to be rebuilt through parsed pre/postconditions.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3RoundFamily
 
@@ -398,7 +396,7 @@ theorem round_before (v : String → Nat) (h : Layout v) (u : Nat)
     have hs := (HoareLoop3Layout.step_records v h (u + 2) k
       (by omega) (by omega) hk).2.2.1
     refine Or.inr ⟨hs, ?_⟩
-    simp only [slot, Nat.add_sub_cancel, Nat.zero_mul, Nat.add_zero,
+    simp only [slot, Nat.add_sub_cancel, Nat.add_zero,
       Nat.add_mul, Nat.one_mul]
     omega
   · obtain ⟨k, hk, rfl⟩ := (mem_strideWires_one _ _ _).mp hh
@@ -522,7 +520,7 @@ theorem top_digit (m offset size : Nat) (h : m < 2 ^ (offset + size)) :
     digit m offset size = m / 2 ^ offset := by
   apply Nat.mod_eq_of_lt
   apply (Nat.div_lt_iff_lt_mul (by positivity : 0 < 2 ^ offset)).mpr
-  simpa only [pow_add, Nat.mul_comm] using! h
+  simpa only [pow_add, Nat.mul_comm] using h
 
 noncomputable def phase (T : Tables) (v : String → Nat) (j k x r m : Nat) : ℂ :=
   ∏ t ∈ Finset.range k, (-1 : ℂ) ^
@@ -580,7 +578,7 @@ theorem phase_prefix (T : Tables) (v : String → Nat) (u total x m : Nat) (h : 
   have ht' : t + 1 ≤ total := by have := Finset.mem_range.mp ht; omega
   have hb := Nat.mul_le_mul_right (width v) ht'
   rw [digit_prefix m (total * width v) (t * width v) (width v) (by
-    simpa only [Nat.add_mul, Nat.one_mul] using! hb)]
+    simpa only [Nat.add_mul, Nat.one_mul] using hb)]
 
 theorem round_coefficient (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat) (u : Nat) {I : Type}
     (S : Finset I) (x : I → Nat) (a : I → ℂ) (f : I → Nat → Bool) (m : Nat) (i : I) :
@@ -609,7 +607,7 @@ theorem coefficient (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat) {I : T
     rw [round_coefficient T Q c v u S x _ _ _ i,
       ih _ (Nat.mod_lt _ (by positivity)), phase_prefix T v u u _ m (Nat.le_refl u)]
     have hm' : m < 2 ^ (u * width v + width v) := by
-      simpa only [Nat.add_mul, Nat.one_mul] using! hm
+      simpa only [Nat.add_mul, Nat.one_mul] using hm
     simp only [phase, Finset.prod_range_succ, top_digit m (u * width v) (width v) hm',
       mul_assoc]
 

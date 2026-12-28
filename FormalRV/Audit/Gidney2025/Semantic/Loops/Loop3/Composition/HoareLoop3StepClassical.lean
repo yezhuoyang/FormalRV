@@ -5,13 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Cohe
 /-!
 # Classical saved record of the third-step tail
 
-The actual third-step tail makes its saved record classical for every full input state. `release_classical`
-and `back_classical` treat the release and add-back stages, and `command_classical` the whole tail; only the
-measurement and its untouched record are used, while active data uses source rows.
+The actual third-step tail makes its saved record classical for every full input state.
+`release_classical` and `back_classical` treat the release and add-back stages, and
+`command_classical` the whole tail; only the measurement and its untouched record are used, while
+active data uses source rows.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3StepClassical
 
@@ -55,7 +55,7 @@ theorem command_classical (v : String → Nat) (h : StepLayout v) (aenv : ArrEnv
   apply classical_avoids
     (.useq (copyC v false) (copyC v true)) (by
       intro q hq
-      have hq' : q = v "rslot" := by simpa [strideWires] using! hq
+      have hq' : q = v "rslot" := by simpa [strideWires] using hq
       subst q
       exact .useq (HoareLoop3CoherentCopies.record_avoids v h false _ hr)
         (HoareLoop3CoherentCopies.record_avoids v h true _ hr))

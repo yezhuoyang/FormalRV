@@ -5,17 +5,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Rounds.HoareUnl
 /-!
 # Rounds row's member labels
 
-This module gives the rounds row's member labels `rsIn` and `rsOut`, as its parsed `assumes` and `ensures`
-writers write them at a member `(z, dlog)`, and the trip values (`rt_` lemmas) through which they meet each
-trip's round labels: after `u` trips the running label is the `assumes` label with its residue slots holding
-`l3Old(W3a-2-u)`, which is a member of trip `u`'s round at `z` with the rounds' record region cleared.
+This module gives the rounds row's member labels `rsIn` and `rsOut`, as its parsed `assumes` and
+`ensures` writers write them at a member `(z, dlog)`, and the trip values (`rt_` lemmas) through
+which they meet each trip's round labels: after `u` trips the running label is the `assumes` label
+with its residue slots holding `l3Old(W3a-2-u)`, which is a member of trip `u`'s round at `z` with
+the rounds' record region cleared.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
@@ -55,7 +52,8 @@ theorem rt_flag : flag (trip v u) = flag v := rfl
 theorem rt_RWn : RWn (trip v u) = RWn v := rfl
 theorem rt_recNN : recNN (trip v u) = recNN v := rfl
 theorem rt_CWFN : CWFN (trip v u) = CWFN v := rfl
-theorem rt_L4WN : HoareUnloop3RecordSource.fourthWidth (trip v u) = HoareUnloop3RecordSource.fourthWidth v := rfl
+theorem rt_L4WN : HoareUnloop3RecordSource.fourthWidth (trip v u) =
+    HoareUnloop3RecordSource.fourthWidth v := rfl
 theorem rt_isRes (q : Nat) : isRes (trip v u) q ↔ isRes v q := Iff.rfl
 theorem rt_updRes : updRes (trip v u) = updRes v := rfl
 

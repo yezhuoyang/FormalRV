@@ -6,16 +6,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareOutcomes
 /-!
 # Lowering of the top program's statements
 
-This module lowers the top program's statements: its six statements lower in sequence, each call at its
-parsed arguments, which evaluate to the callees' parameters (the record bases after the approximate
-modexp's records and the measured accumulator's). `cwaG_eval` evaluates the parsed record width of the
-approximate modexp, `hloop_lower` lowers the exponent band of Hadamards `hloopC`, and `gp_call_lower`
-lowers the parsed call `gGradientPrep(g, gradBase)` to its body at any environment.
+This module lowers the top program's statements: its six statements lower in sequence, each call at
+its parsed arguments, which evaluate to the callees' parameters (the record bases after the
+approximate modexp's records and the measured accumulator's). `cwaG_eval` evaluates the parsed
+record width of the approximate modexp, `hloop_lower` lowers the exponent band of Hadamards
+`hloopC`, and `gp_call_lower` lowers the parsed call `gGradientPrep(g, gradBase)` to its body at any
+environment.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -83,7 +82,7 @@ theorem hloop_lower (F : Nat) (aenv : ArrEnv) (env : VarEnv) (dim E m : Nat)
   have hEk : (GExpr.var "expBase").eval (("b", 0 + k) :: env) aenv = E := by
     have := hE
     simp only [Symbolic.NExpr.eval, Symbolic.ScalarEnv.get_varEnv] at this ⊢
-    simpa [List.find?] using! this
+    simpa [List.find?] using this
   have hbk : (GExpr.var "b").eval (("b", 0 + k) :: env) aenv = k := by
     simp [Symbolic.NExpr.eval, List.find?]
   show some (Com.embedU (BaseUCom.H (0 + ((GExpr.var "expBase").eval (("b", 0 + k) :: env) aenv +

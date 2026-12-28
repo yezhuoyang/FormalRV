@@ -19,8 +19,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords vLeaf vFrame FusedGate Trio
-  toffPorts toffRecords toffV toffVLeaves toffGItems
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords vLeaf vFrame
+  FusedGate Trio toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
@@ -120,12 +121,13 @@ theorem readout_implements (env : Env) (f : LFactor) (band : Band)
 
 /-- A delivered channel on the blocks, after the helper is discarded. -/
 noncomputable def Kernel.deliver
-    (ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ → Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ) :
-    Kernel (Fin (2 ^ width)) := fun c ↦
+    (ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ →
+    Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ) : Kernel (Fin (2 ^ width)) := fun c ↦
   [(c, fun q ↦ ch (discardAncilla q) ⊗ₖ zeroState)]
 
 theorem Kernel.deliver_additive
-    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ → Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
+    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ →
+    Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
     (hch : ∀ x y, ch (x + y) = ch x + ch y) : (Kernel.deliver ch).Additive := by
   intro c p hp x y
   simp only [Kernel.deliver, List.mem_singleton] at hp
@@ -138,7 +140,8 @@ theorem stmtOK_prep (env : Env) (sp : FormalRV.QParamPPM.MagicSpecies) (band : B
   cases sp <;> rfl
 
 theorem stmt_prep (env : Env) (sp : FormalRV.QParamPPM.MagicSpecies) (band : Band)
-    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ → Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
+    {ch : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ →
+    Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
     (hch : M.deliver (deliveryOf sp) (env.logicalFamily,
       env.frame.logical + env.eval band.lo, env.frame.logical + env.eval band.hi) = some ch)
     (t : TState width) (ht : t.seam = .idle) :

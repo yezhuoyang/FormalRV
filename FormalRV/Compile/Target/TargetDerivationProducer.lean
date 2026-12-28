@@ -4,10 +4,10 @@ import FormalRV.Compile.Target.TargetComposition
 # Target composition derivations produced from emitted syntax
 
 This module constructs target composition derivations from the emitted syntax. `certify` builds a
-`Certificate` (with `Certificate.expands`), recognizing protocols with the existing decoder, including
-explicit helper preparation, and primitives with `primitive`; loops are handled by `Iterations` and
-`iterations`. Loops and gadget bodies are visited automatically; neither a target tree nor its
-derivation is an input.
+`Certificate` (with `Certificate.expands`), recognizing protocols with the existing decoder,
+including explicit helper preparation, and primitives with `primitive`; loops are handled by
+`Iterations` and `iterations`. Loops and gadget bodies are visited automatically; neither a target
+tree nor its derivation is an input.
 -/
 
 namespace FormalRV.Compile.TargetDerivationProducer
@@ -37,9 +37,9 @@ def iterations (step : ∀ ctx input, Option (Certificate gadgets budget fuel ct
       return ⟨(fun i ↦ match i with | 0 => head.tree | i + 1 => tail.trees i), by
         intro i hi
         cases i with
-        | zero => simpa only [Nat.add_zero] using! head.derivation
+        | zero => simpa only [Nat.add_zero] using head.derivation
         | succ i =>
-            simpa only [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using!
+            simpa only [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
               tail.steps i (by omega)⟩
 
 def primitive (instruction : Stmt) : Option (PLift (Primitive instruction)) :=
@@ -83,7 +83,7 @@ def certify (gadgets : List Gadget) : (budget fuel : Nat) → (ctx : TargetExecu
                     ((List.range (ctx.environment.eval hi - ctx.environment.eval lo)).map
                       result.trees)) tail.tree,
                     .range result.trees (fun i hi ↦ by
-                      simpa only [Nat.zero_add] using! result.steps i hi) tail.derivation⟩
+                      simpa only [Nat.zero_add] using result.steps i hi) tail.derivation⟩
               | .call name args :: rest =>
                   match fuel with
                   | 0 => none

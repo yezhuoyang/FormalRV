@@ -161,8 +161,8 @@ def opSupports (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat
   | .prim _ _    => none
   | .call _ _ _  => none
   -- Paired with the two cost walks: `opSupports_countP_eq_costN_toff`
-  -- (`FormalRV/Examples/Grover/GadgetSpec.lean`) relates this to `costN?`, so leaving this at `none` while
-  -- `costN?` charges the body would refute that theorem at `.inv (.CCX a b d)`.
+  -- (`FormalRV/Examples/Grover/GadgetSpec.lean`) relates this to `costN?`, so leaving this at
+  -- `none` while `costN?` charges the body would refute that theorem at `.inv (.CCX a b d)`.
   | .cif c b     =>
       if ctrls.isEmpty then opSupports env aenv off [] ((off + c.eval env aenv) :: deps) b else none
   -- Paired with `costN?`'s `.cifPar` arm: the body once, depending on every selected record.
@@ -265,7 +265,8 @@ Cain–Xu main.tex:762: at each step the number of Toffolis executed is `min(P, 
 current layer)`.  Summed over layers that is `∑_ℓ ⌈w_ℓ / P⌉` — which equals the layer count only
 when every layer fits in one batch. -/
 
-/-- `∑_ℓ ⌈w_ℓ / P⌉` — the number of magic-state batches a width histogram needs at parallelism `P`. -/
+/-- `∑_ℓ ⌈w_ℓ / P⌉` — the number of magic-state batches a width histogram needs at parallelism
+`P`. -/
 def batchCount (P : Nat) (ws : List Nat) : Nat :=
   if P = 0 then 0 else ws.foldl (fun acc w => acc + (w + P - 1) / P) 0
 
@@ -289,8 +290,8 @@ open GExpr Circ
 
 /-- A chain of `n` Toffolis all writing the same target: fully serial, depth `n`, every width 1. -/
 private def serialChain (n : Nat) : Circ :=
-  (List.range n).foldl (fun acc i => Circ.seq acc (Circ.CCX (lit (2 * i + 1)) (lit (2 * i + 2)) (lit 0)))
-    Circ.skip
+  (List.range n).foldl (fun acc i => Circ.seq acc
+    (Circ.CCX (lit (2 * i + 1)) (lit (2 * i + 2)) (lit 0))) Circ.skip
 
 /-- `n` Toffolis on pairwise disjoint triples: fully parallel, depth 1, one layer of width `n`. -/
 private def disjointLayer (n : Nat) : Circ :=
@@ -308,7 +309,8 @@ private def disjointCXLayer (n : Nat) : Circ :=
     as `disjointLayer n`, but every one of them touching wire 9999.
 
     This is the controlled-adder situation in miniature, and the reason `toffSupports` carries
-    `ctrls`: the gates still commute, but they are no longer disjoint, so no two can share a layer. -/
+    `ctrls`: the gates still commute, but they are no longer disjoint, so no two can share a
+    layer. -/
 private def sharedControlLayer (n : Nat) : Circ :=
   Circ.ctrl (lit 9999) (disjointCXLayer n)
 
@@ -341,7 +343,8 @@ private def sharedControlLayer (n : Nat) : Circ :=
         && maxLayerWidth [] [] (sharedControlLayer n) == 1
         -- same Toffoli count as the disjoint version, so the collapse is about the shared wire
         && toffTotal [] [] (sharedControlLayer n) == toffTotal [] [] (disjointLayer n)
-        && (n == 1 || toffoliDepth [] [] (sharedControlLayer n) != toffoliDepth [] [] (disjointLayer n)))
+        && (n == 1 || toffoliDepth [] [] (sharedControlLayer n) !=
+          toffoliDepth [] [] (disjointLayer n)))
 
 -- A controlled Toffoli has a cost and a layer structure.  `Circ.toBaseCom` accepts
 --     `ctrl w (CCX a b c)`: its `.ctrl` arm lowers the body and calls `Com.control?`, which

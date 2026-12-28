@@ -4,10 +4,10 @@ import FormalRV.QParamSpec.Hoare.Record.RecordMeasurement
 /-!
 # Add-back as a classical record mixture
 
-This module proves that the actual persistent-record add-back command reconstructs as a classical record
-mixture (`command_classical`, and for the parsed call `parsed_classical`). The last read-and-reset gives
-this for every incoming matrix, with no fact about the conditional adder's internal records; the conditional
-source post-state is separate.
+This module proves that the actual persistent-record add-back command reconstructs as a classical
+record mixture (`command_classical`, and for the parsed call `parsed_classical`). The last
+read-and-reset gives this for every incoming matrix, with no fact about the conditional adder's
+internal records; the conditional source post-state is separate.
 -/
 
 set_option autoImplicit false

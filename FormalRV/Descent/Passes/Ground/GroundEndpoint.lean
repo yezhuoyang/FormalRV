@@ -44,7 +44,7 @@ def CallFree : QParamPPMAST → Bool
 theorem callFree_seqAll : ∀ L : List QParamPPMAST, (∀ x ∈ L, CallFree x = true) →
     CallFree (QParamPPMAST.seqAll L) = true
   | [], _ => rfl
-  | [x], h => by simpa [QParamPPMAST.seqAll] using! h x (by simp)
+  | [x], h => by simpa [QParamPPMAST.seqAll] using h x (by simp)
   | x :: y :: L, h => by
       simp only [QParamPPMAST.seqAll, CallFree, Bool.and_eq_true]
       exact ⟨h x (by simp), callFree_seqAll (y :: L) (fun z hz ↦ h z (by simp_all))⟩
@@ -255,7 +255,8 @@ theorem callFree_resolve (pol : Synthesis.Policy)
       obtain ⟨b', hb, h⟩ := Option.bind_eq_some_iff.mp h
       simp only [Option.some.injEq] at h
       subst h
-      simp [CallFree, callFree_resolve pol hpol a a' hx.1 ha, callFree_resolve pol hpol b b' hx.2 hb]
+      simp [CallFree, callFree_resolve pol hpol a a' hx.1 ha,
+        callFree_resolve pol hpol b b' hx.2 hb]
   | .cond c b, y, hx, h => by
       simp only [Synthesis.resolve, Option.bind_eq_bind, Option.pure_def] at h
       obtain ⟨b', hb, h⟩ := Option.bind_eq_some_iff.mp h
@@ -281,7 +282,8 @@ theorem callFree_resolve (pol : Synthesis.Policy)
       obtain ⟨b', hb, h⟩ := Option.bind_eq_some_iff.mp h
       simp only [Option.some.injEq] at h
       subst h
-      simp [CallFree, callFree_resolve pol hpol a a' hx.1 ha, callFree_resolve pol hpol b b' hx.2 hb]
+      simp [CallFree, callFree_resolve pol hpol a a' hx.1 ha,
+        callFree_resolve pol hpol b b' hx.2 hb]
   | .forRange v l hi b, y, hx, h => by
       simp only [Synthesis.resolve, Option.bind_eq_bind, Option.pure_def] at h
       obtain ⟨b', hb, h⟩ := Option.bind_eq_some_iff.mp h

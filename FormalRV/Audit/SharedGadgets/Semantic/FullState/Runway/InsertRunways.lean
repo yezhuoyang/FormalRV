@@ -9,13 +9,12 @@ import FormalRV.QParamSpec.GenvCongr
 /-!
 # `geInsertRunways` from its `geInsertRunway` rows: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.InsertRunways` that read no
-program: `IrLk`. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.InsertRunways` keeps the rows that
-read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.InsertRunways` that
+read no program: `IrLk`. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.InsertRunways`
+keeps the rows that read `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `geInsertRunways` from its `geInsertRunway` rows only
 

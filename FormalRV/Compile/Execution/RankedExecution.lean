@@ -69,8 +69,8 @@ theorem Certificate.correct
     {source : SourceFile} {target : File} {environment : Environment}
     {width : Nat} {place : Placement} {inventory : List GroundFactor}
     {loopBudget callFuel syntaxBudget : Nat}
-    (c : Certificate source target environment width place inventory loopBudget callFuel syntaxBudget)
-    (initial : FormalRV.QParamPPM.CReg → Nat → Bool)
+    (c : Certificate source target environment width place inventory loopBudget callFuel
+    syntaxBudget) (initial : FormalRV.QParamPPM.CReg → Nat → Bool)
     (delivery : MagicSpecies → String → TargetExecution.Pair → TargetExecution.Step (Density width))
     (state : TargetExecution.State (Density width))
     (hstate : AddressedExecution.GlobalSpace c.execution.code width place inventory state.quantum) :
@@ -79,7 +79,8 @@ theorem Certificate.correct
       CodeRankCertificate.SignedConsistent c.execution.code ∧
       ∃ after outputs,
         TargetExecution.denote
-          (TargetExecution.densityLeaf (AddressedExecution.model width place) c.execution.code delivery)
+          (TargetExecution.densityLeaf (AddressedExecution.model width place) c.execution.code
+          delivery)
           target.gadgets syntaxBudget callFuel (CheckedExecution.targetContext environment)
           target.body state = .ok outputs ∧
         Instrument.eval

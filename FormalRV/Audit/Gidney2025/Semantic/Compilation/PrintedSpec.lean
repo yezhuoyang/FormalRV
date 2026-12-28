@@ -22,7 +22,8 @@ The artifact's global `noise` specification (`qppm_noise_def`) and its `spec pro
     assumes   {{ |0⟩_q[0, dim) }}
     ensures   {{ |0⟩ on the discrete-log rail ⊗ |0⟩ on the accumulator rail }}
               within ||Tr_anc(.)||_1 <= E + 2 * (pL * N_L + pT * N_T + pI * N_I)
-    outcomes  Pr[ ehGoodPair(…) ∧ c[cb, cb + mx) ≠ 0 ]  ≥  1/8 - E - (pL * N_L + pT * N_T + pI * N_I)
+    outcomes  Pr[ ehGoodPair(…) ∧ c[cb, cb + mx) ≠ 0 ]  ≥  1/8 - E - (pL * N_L + pT * N_T + pI *
+    N_I)
 
 with `E = Σ rv_i < gradBits . synthEps[gradBits - (rv_i + 1) + 1]` the synthesis error of the
 phase-gradient preparation, the only gadget that requests rotation synthesis, and
@@ -48,7 +49,6 @@ there).  `N_I = V` is a free quantity of the `.qppm`, which has no time; the sch
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Gidney2025.Compilation
 
@@ -129,8 +129,8 @@ theorem gradLoopR_eval (w : Nat → ℝ) (ae : ArrEnv) (env : VarEnv) (g gb : Na
 of one request of each depth `g - i`, `i < gradBits`. -/
 theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (u : String → Nat)
     (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
-    {Gp : List QParamPPMAST} (hinst : inst g25Artifact.gadgets aenv f env g25Artifact.prog = some Gp) :
-    budget (ctEps aenv) Gp ≤
+    {Gp : List QParamPPMAST} (hinst : inst g25Artifact.gadgets aenv f env g25Artifact.prog =
+    some Gp) : budget (ctEps aenv) Gp ≤
       ((List.range (u "gradBits")).map (fun i ↦ ctDepthEps (u "gradBits" - (i + 1) + 1))).sum := by
   refine (budget_of_reqOf (ctEps aenv) quiet_lib ctDepthEps
     (fun q e he ↦ ctEps_le_depth aenv q e he) hinst program_budgetR).trans (le_of_eq ?_)
@@ -159,8 +159,8 @@ theorem requests_of_countE (G : PPMGadgetEnv) (S : List String) (prog : QParamPP
 /-- **The instantiated artifact has `gradBits` synthesis requests.** -/
 theorem program_requests (aenv : ArrEnv) (f : Nat) (env : VarEnv) (u : String → Nat)
     (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
-    {Gp : List QParamPPMAST} (hinst : inst g25Artifact.gadgets aenv f env g25Artifact.prog = some Gp) :
-    countAll Gp = u "gradBits" :=
+    {Gp : List QParamPPMAST} (hinst : inst g25Artifact.gadgets aenv f env g25Artifact.prog =
+    some Gp) : countAll Gp = u "gradBits" :=
   requests_of_countE _ _ _ quiet_lib program_countE aenv f env u hv hinst
 
 /-- The certified per-depth errors are at most the printed `E`, when the context's `synthEps`

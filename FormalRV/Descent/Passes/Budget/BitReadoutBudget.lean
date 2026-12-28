@@ -40,9 +40,9 @@ theorem bitLoopE_eval (ae : ArrEnv) (env : VarEnv) (ne na : Nat)
     (hne : (GExpr.var "nE").eval env ae = ne) (hna : (GExpr.var "nA").eval env ae = na) :
     bitLoopE.eval ae env = windowCount ne 1 na := by
   have hne' : (Option.map (fun p ↦ p.2) (List.find? (fun p ↦ p.1 == "nE") env)).getD 0
-      = ne := by simpa [nexpr_eval] using! hne
+      = ne := by simpa [nexpr_eval] using hne
   have hna' : (Option.map (fun p ↦ p.2) (List.find? (fun p ↦ p.1 == "nA") env)).getD 0
-      = na := by simpa [nexpr_eval] using! hna
+      = na := by simpa [nexpr_eval] using hna
   simp only [bitLoopE, windowCount, CountE.eval]
   simp [nexpr_eval, hne', hna']
   exact congrArg List.sum (List.map_congr_left fun p _ ↦ Nat.mul_comm _ _)
@@ -63,9 +63,9 @@ theorem bitLoopR_eval (w : Nat → ℝ) (ae : ArrEnv) (env : VarEnv) (ne na : Na
     (hne : (GExpr.var "nE").eval env ae = ne) (hna : (GExpr.var "nA").eval env ae = na) :
     bitLoopR.eval w ae env = windowWeight w ne 1 na := by
   have hne' : (Option.map (fun p ↦ p.2) (List.find? (fun p ↦ p.1 == "nE") env)).getD 0
-      = ne := by simpa [nexpr_eval] using! hne
+      = ne := by simpa [nexpr_eval] using hne
   have hna' : (Option.map (fun p ↦ p.2) (List.find? (fun p ↦ p.1 == "nA") env)).getD 0
-      = na := by simpa [nexpr_eval] using! hna
+      = na := by simpa [nexpr_eval] using hna
   simp only [bitLoopR, windowWeight, windowDepth, ReqE.eval]
   simp [nexpr_eval, hne', hna']
   simp only [List.sum_map_mul_left]

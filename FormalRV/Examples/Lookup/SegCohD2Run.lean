@@ -8,38 +8,39 @@ import FormalRV.QPE.ControlledGates
 /-!
 # The `unaryQROMSegCoh` and `unaryQROMCoh` rows at `d = 2`, on the real lowering
 
-This module discharges `SegCohD2.lkSegResidual` (`lkSegResidual_holds`) by computing the run of the lowered
-channel `lkSegC` (`seg_run`), so `unaryQROMSegCoh_row_at_d2 : specTriple lkSegReq lkDefs 64 ctx2 10 lkSegC` holds
-with no hypothesis, and `unaryQROMCoh_row_at_d2` follows through `CohD2.lkCoh_row_at_d2_of_lkSeg_residual`.
-One parametric `block_run` describes each measure-uncompute level of the recursion; `branch1` shows that the
-`when` body's `CZ` carries an address-dependent relative phase, which `SegCohGeneric.recC5g` cancels,
-and `posOut` is where the binder bound `u < 2` is used. The context `ctx2` fixes `d = 2`, `W = 2`, the wire layout and the constant
-table `T = [1,1,1,1]`, at which the target is the input under `CNOT 6 4` (`outVec_is_cnot`), so the rows
-are point instances rather than generic `_correct` theorems.
+This module discharges `SegCohD2.lkSegResidual` (`lkSegResidual_holds`) by computing the run of the
+lowered channel `lkSegC` (`seg_run`), so
+`unaryQROMSegCoh_row_at_d2 : specTriple lkSegReq lkDefs 64 ctx2 10 lkSegC` holds with no hypothesis,
+and `unaryQROMCoh_row_at_d2` follows through `CohD2.lkCoh_row_at_d2_of_lkSeg_residual`. One
+parametric `block_run` describes each measure-uncompute level of the recursion; `branch1` shows that
+the `when` body's `CZ` carries an address-dependent relative phase, which `SegCohGeneric.recC5g`
+cancels, and `posOut` is where the binder bound `u < 2` is used. The context `ctx2` fixes `d = 2`,
+`W = 2`, the wire layout and the constant table `T = [1,1,1,1]`, at which the target is the input
+under `CNOT 6 4` (`outVec_is_cnot`), so the rows are point instances rather than generic `_correct`
+theorems.
 
 ## Scope
-The point `ctx2` is `addr [0,1]`, `anc [2,3]`, `pos [4,5]` (stride 1), `ctlW 6`, records `[7,8,9]`, `dim 10`.
-At its constant table the `ensures` value `xorLow(W, y, u*T[k])` does not depend on the address `k`, so a
-single `CNOT 6 4` with no address register, ancilla or measurement meets the same triple: these rows do not
-exercise the address-to-data dependence. The generic rows, at an arbitrary table, are
-`FormalRV.Examples.Lookup.ArbCtx.lkSeg_row_at_an_arbitrary_ctx` and `Rows.unaryQROMCoh_correct`. That `ctx2` satisfies the block's thirteen
-`requires` conjuncts is not proved here; `specTriple` does not consume `requires`.
+The point `ctx2` is `addr [0,1]`, `anc [2,3]`, `pos [4,5]` (stride 1), `ctlW 6`, records `[7,8,9]`,
+`dim 10`. At its constant table the `ensures` value `xorLow(W, y, u*T[k])` does not depend on the
+address `k`, so a single `CNOT 6 4` with no address register, ancilla or measurement meets the same
+triple: these rows do not exercise the address-to-data dependence. The generic rows, at an arbitrary
+table, are `FormalRV.Examples.Lookup.ArbCtx.lkSeg_row_at_an_arbitrary_ctx` and
+`Rows.unaryQROMCoh_correct`. That `ctx2` satisfies the block's thirteen `requires` conjuncts is not
+proved here; `specTriple` does not consume `requires`.
 
 ## Proof notes
-At `d = 2` the net data unitary of the inner level is a single `CX(an, tg)`, so the outer prefix has the same
-five-gate shape as the inner one and `block_run` is instantiated three times. The `branch1` sign
-`(-1)^(f ct ∧ f ad)` is a relative phase inside the address superposition: reading `H;CX;H` as invisible
-breaks the data marginal. In `posOut` the `assumes` sees only bit 0 of `u` (`ctlW` is one wire) while
-`xorLow` also sees bit 1; this is the constructive side of `SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable`.
+At `d = 2` the net data unitary of the inner level is a single `CX(an, tg)`, so the outer prefix has
+the same five-gate shape as the inner one and `block_run` is instantiated three times. The `branch1`
+sign `(-1)^(f ct ∧ f ad)` is a relative phase inside the address superposition: reading `H;CX;H` as
+invisible breaks the data marginal. In `posOut` the `assumes` sees only bit 0 of `u` (`ctlW` is one
+wire) while `xorLow` also sees bit 1; this is the constructive side of
+`SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable`.
 -/
 
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option linter.unusedSimpArgs false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 100000
 
 namespace FormalRV.Examples.Lookup.SegCohD2Run
 
@@ -63,7 +64,8 @@ noncomputable def vU (an ct ad tg : Nat) : Square 10 :=
   uc_eval (BaseUCom.CNOT ct an : BaseUCom 10) *
     (uc_eval (BaseUCom.CNOT an tg : BaseUCom 10) *
       (uc_eval (BaseUCom.CNOT ct an : BaseUCom 10) *
-        (uc_eval (BaseUCom.CNOT an tg : BaseUCom 10) * uc_eval (BaseUCom.CCX ct ad an : BaseUCom 10))))
+        (uc_eval (BaseUCom.CNOT an tg : BaseUCom 10) *
+        uc_eval (BaseUCom.CCX ct ad an : BaseUCom 10))))
 
 theorem vU_basis (an ct ad tg : Nat)
     (han : an < 10) (hct : ct < 10) (had : ad < 10) (htg : tg < 10)
@@ -85,11 +87,11 @@ theorem vU_basis (an ct ad tg : Nat)
   by_cases hia : i = an
   · subst hia
     rcases hc : f ct <;> rcases hd : f ad <;>
-      simp [update, hf, hc, hd, k1, k2, k3, k4, k5, k6, j1, j2, j3, j4, j5, j6]
+      simp [update, hf, hc, k2, k4, k5]
   · by_cases hit : i = tg
     · subst hit
       rcases hc : f ct <;> rcases hd : f ad <;> rcases ht : f i <;>
-        simp [update, hf, hc, hd, ht, hia, k1, k2, k3, k4, k5, k6, j1, j2, j3, j4, j5, j6]
+        simp [update, hf, hc, ht, hia, k2, k4, k5]
     · simp [update, hia, hit]
 
 /-! ## the two branch identities
@@ -118,7 +120,8 @@ theorem branch0 (an ct ad tg : Nat)
       rw [proj_false_on_f_to_vec 10 an han (update (update f tg (xor (f tg) (f ct))) an false),
         proj_false_on_f_to_vec 10 an han (update (update f tg (xor (f tg) (f ct))) an true),
         update_eq, update_eq]
-      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, add_zero]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero,
+        add_zero]
       rw [show update (update f tg (xor (f tg) (f ct))) an false
             = update f tg (xor (f tg) (f ct)) from by
           rw [show (false : Bool) = (update f tg (xor (f tg) (f ct))) an from by
@@ -131,7 +134,8 @@ theorem branch1 (an ct ad tg : Nat)
     (h4 : an ≠ tg) (h5 : ct ≠ tg) (h6 : ad ≠ tg) :
     BaseUCom.proj an 10 true
         * (uc_eval (BaseUCom.H an : BaseUCom 10) * (vU an ct ad tg * BaseUCom.proj an 10 false))
-      = hh • (SegCohGeneric.bodyMg 10 an ct ad * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * BaseUCom.proj an 10 false)) := by
+      = hh • (SegCohGeneric.bodyMg 10 an ct ad *
+      (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * BaseUCom.proj an 10 false)) := by
   refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.smul_mul]
   simp only [Matrix.mul_assoc]
@@ -147,7 +151,8 @@ theorem branch1 (an ct ad tg : Nat)
       rw [proj_true_on_f_to_vec 10 an han (update (update f tg (xor (f tg) (f ct))) an false),
         proj_true_on_f_to_vec 10 an han (update (update f tg (xor (f tg) (f ct))) an true),
         update_eq, update_eq]
-      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, zero_add]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero,
+        zero_add]
       rw [SegCohGeneric.bodyMg_basis 10 an ct ad han hct had h1 (update f tg (xor (f tg) (f ct)))]
       rw [update_neq _ _ _ _ h5, update_neq _ _ _ _ h6,
         update_neq _ _ _ _ h4, hfa]
@@ -196,9 +201,11 @@ theorem recC1 (han : an < 10) (hct : ct < 10) (had : ad < 10) (htg : tg < 10) (h
     (h1 : ct ≠ ad) (h5 : ct ≠ tg) (hrt : r ≠ tg) (hra : r ≠ an) :
     BaseUCom.proj r 10 true
         * (uc_eval (BaseUCom.X r : BaseUCom 10)
-            * (SegCohGeneric.bodyMg 10 an ct ad * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * BaseUCom.proj r 10 false)))
+            * (SegCohGeneric.bodyMg 10 an ct ad *
+            (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * BaseUCom.proj r 10 false)))
       = uc_eval (BaseUCom.X r : BaseUCom 10)
-          * (SegCohGeneric.bodyMg 10 an ct ad * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * BaseUCom.proj r 10 false)) := by
+          * (SegCohGeneric.bodyMg 10 an ct ad *
+          (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * BaseUCom.proj r 10 false)) := by
   refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec 10 r hr f]
@@ -219,7 +226,8 @@ theorem recC2 (han : an < 10) (hct : ct < 10) (had : ad < 10) (htg : tg < 10) (h
     (h1 : ct ≠ ad) (h5 : ct ≠ tg) (hrt : r ≠ tg) (hra : r ≠ an) :
     BaseUCom.proj r 10 false
         * (uc_eval (BaseUCom.X r : BaseUCom 10)
-            * (SegCohGeneric.bodyMg 10 an ct ad * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * BaseUCom.proj r 10 false)))
+            * (SegCohGeneric.bodyMg 10 an ct ad *
+            (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * BaseUCom.proj r 10 false)))
       = 0 := by
   refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
@@ -252,8 +260,10 @@ theorem block_run (an ct ad tg r : Nat)
     c_eval (SegCohGeneric.blockComg 10 an ct ad r) ((vU an ct ad tg * v) * (vU an ct ad tg * v)ᴴ)
       = (2 : ℂ)⁻¹ • ((uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v)
             * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v)ᴴ)
-        + (2 : ℂ)⁻¹ • ((uc_eval (BaseUCom.X r : BaseUCom 10) * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v))
-            * (uc_eval (BaseUCom.X r : BaseUCom 10) * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v))ᴴ) := by
+        + (2 : ℂ)⁻¹ • ((uc_eval (BaseUCom.X r : BaseUCom 10) *
+        (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v))
+            * (uc_eval (BaseUCom.X r : BaseUCom 10) *
+            (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v))ᴴ) := by
   have hP0 : BaseUCom.proj an 10 false
       * (uc_eval (BaseUCom.H an : BaseUCom 10) * (vU an ct ad tg * v))
         = hh • (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v) := by
@@ -263,7 +273,8 @@ theorem block_run (an ct ad tg r : Nat)
     rwa [hva] at h
   have hP1 : BaseUCom.proj an 10 true
       * (uc_eval (BaseUCom.H an : BaseUCom 10) * (vU an ct ad tg * v))
-        = hh • (SegCohGeneric.bodyMg 10 an ct ad * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v)) := by
+        = hh • (SegCohGeneric.bodyMg 10 an ct ad *
+        (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v)) := by
     have h := congrArg (fun M : Square 10 => M * v)
       (branch1 an ct ad tg han hct had htg h1 h2 h3 h4 h5 h6)
     simp only [Matrix.mul_assoc, Matrix.smul_mul] at h
@@ -283,7 +294,8 @@ theorem block_run (an ct ad tg r : Nat)
       * (uc_eval (BaseUCom.X r : BaseUCom 10)
           * (SegCohGeneric.bodyMg 10 an ct ad * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v)))
         = uc_eval (BaseUCom.X r : BaseUCom 10)
-            * (SegCohGeneric.bodyMg 10 an ct ad * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v)) := by
+            * (SegCohGeneric.bodyMg 10 an ct ad *
+            (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v)) := by
     have h := congrArg (fun M : Square 10 => M * v)
       (recC1 (an := an) (ct := ct) (ad := ad) (tg := tg) (r := r)
         han hct had htg hr h1 h5 hrt hra)
@@ -291,7 +303,8 @@ theorem block_run (an ct ad tg r : Nat)
     rwa [hvr] at h
   have hR0 : BaseUCom.proj r 10 false
       * (uc_eval (BaseUCom.X r : BaseUCom 10)
-          * (SegCohGeneric.bodyMg 10 an ct ad * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v))) = 0 := by
+          * (SegCohGeneric.bodyMg 10 an ct ad *
+          (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v))) = 0 := by
     have h := congrArg (fun M : Square 10 => M * v)
       (recC2 (an := an) (ct := ct) (ad := ad) (tg := tg) (r := r)
         han hct had htg hr h1 h5 hrt hra)
@@ -300,10 +313,11 @@ theorem block_run (an ct ad tg r : Nat)
   have hbody : SegCohGeneric.bodyMg 10 an ct ad
       * (uc_eval (BaseUCom.X r : BaseUCom 10)
           * (SegCohGeneric.bodyMg 10 an ct ad * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v)))
-        = uc_eval (BaseUCom.X r : BaseUCom 10) * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v) := by
+        = uc_eval (BaseUCom.X r : BaseUCom 10) *
+          (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v) := by
     have h := congrArg (fun M : Square 10 => M * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v))
       (SegCohGeneric.recC5g 10 an ct ad r han hct had hr h1 h2 h3 hra hrc hrd)
-    simpa only [Matrix.mul_assoc] using! h
+    simpa only [Matrix.mul_assoc] using h
   rw [SegCohGeneric.blockComg, FormalRV.Framework.BaseCom.c_eval_useq]
   rw [c_eval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_useq]
   rw [BaseCom.c_eval_meas_pure1 10 an, hP0, hP1, c_eval_embedU_pure,
@@ -452,38 +466,113 @@ theorem X_vU (w : Nat) (hw : w < 10) (hw1 : w ≠ 1) (hw3 : w ≠ 3) (hw4 : w �
 
 theorem seg_run (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
     (hv2 : BaseUCom.proj 2 10 false * v = v) (hv3 : BaseUCom.proj 3 10 false * v = v)
-    (hv7 : BaseUCom.proj 7 10 false * v = v) (hv8 : BaseUCom.proj 8 10 false * v = v) (hv9 : BaseUCom.proj 9 10 false * v = v) :
-    c_eval segCom (v * vᴴ)
+    (hv7 : BaseUCom.proj 7 10 false * v = v) (hv8 : BaseUCom.proj 8 10 false * v = v)
+    (hv9 : BaseUCom.proj 9 10 false * v = v) : c_eval segCom (v * vᴴ)
       = branchSum 10 (allMasks [7, 8, 9])
-          ((8 : ℂ)⁻¹ • ((uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * v) * (uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * v)ᴴ)) := by
-  have S1 : BaseUCom.proj 2 10 false * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v) = uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v :=
-    suppPush 10 2 _ _ (PR_CCX 2 6 1 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)) hv2
-  have S2 : BaseUCom.proj 7 10 false * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v) = uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v :=
-    suppPush 10 7 _ _ (PR_CCX 7 6 1 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)) hv7
-  have S3 : BaseUCom.proj 2 10 false * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))) = uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)) :=
-    suppPush 10 2 _ _ (PR_CNOT 2 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
-      (suppPush 10 2 _ _ (PR_CNOT 2 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)) S1)
-  have S4 : BaseUCom.proj 8 10 false * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))) = uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)) :=
-    suppPush 10 8 _ _ (PR_CNOT 8 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
-      (suppPush 10 8 _ _ (PR_CNOT 8 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
-        (suppPush 10 8 _ _ (PR_CCX 8 6 1 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)) hv8))
-  have S5 : BaseUCom.proj 2 10 false * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)))) = uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))) := suppPush 10 2 _ _ (PR_X 10 2 7 (by norm_num)) S3
-  have S6 : BaseUCom.proj 8 10 false * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)))) = uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))) := suppPush 10 8 _ _ (PR_X 10 8 7 (by norm_num)) S4
-  have S8a : BaseUCom.proj 3 10 false * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * v) = uc_eval (BaseUCom.X 8 : BaseUCom 10) * v := suppPush 10 3 _ _ (PR_X 10 3 8 (by norm_num)) hv3
-  have S8b : BaseUCom.proj 9 10 false * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * v) = uc_eval (BaseUCom.X 8 : BaseUCom 10) * v := suppPush 10 9 _ _ (PR_X 10 9 8 (by norm_num)) hv9
-  have S9a : BaseUCom.proj 3 10 false * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) = uc_eval (BaseUCom.X 7 : BaseUCom 10) * v := suppPush 10 3 _ _ (PR_X 10 3 7 (by norm_num)) hv3
-  have S9b : BaseUCom.proj 9 10 false * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) = uc_eval (BaseUCom.X 7 : BaseUCom 10) * v := suppPush 10 9 _ _ (PR_X 10 9 7 (by norm_num)) hv9
-  have S10a : BaseUCom.proj 3 10 false * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v)) = uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) := suppPush 10 3 _ _ (PR_X 10 3 8 (by norm_num)) S9a
-  have S10b : BaseUCom.proj 9 10 false * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v)) = uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) := suppPush 10 9 _ _ (PR_X 10 9 8 (by norm_num)) S9b
-  have hT1 : uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)))) = vU 3 6 1 4 * v := by simp only [vU, Matrix.mul_assoc]
-  have hT2 : uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))))) = vU 3 6 1 4 * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * v) := by
-    rw [pushComm (X_CNOT 8 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).symm, hT1]
+          ((8 : ℂ)⁻¹ • ((uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * v) *
+          (uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * v)ᴴ)) := by
+  have S1 : BaseUCom.proj 2 10 false * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v) =
+    uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v :=
+    suppPush 10 2 _ _ (PR_CCX 2 6 1 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num)) hv2
+  have S2 : BaseUCom.proj 7 10 false * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v) =
+    uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v :=
+    suppPush 10 7 _ _ (PR_CCX 7 6 1 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num)) hv7
+  have S3 : BaseUCom.proj 2 10 false *
+    (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))) = uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)) :=
+    suppPush 10 2 _ _ (PR_CNOT 2 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num))
+      (suppPush 10 2 _ _ (PR_CNOT 2 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)) S1)
+  have S4 : BaseUCom.proj 8 10 false *
+    (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))) = uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)) :=
+    suppPush 10 8 _ _ (PR_CNOT 8 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num))
+      (suppPush 10 8 _ _ (PR_CNOT 8 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num))
+        (suppPush 10 8 _ _ (PR_CCX 8 6 1 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num)) hv8))
+  have S5 : BaseUCom.proj 2 10 false *
+    (uc_eval (BaseUCom.X 7 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)))) = uc_eval (BaseUCom.X 7 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))) := suppPush 10 2 _ _
+    (PR_X 10 2 7 (by norm_num)) S3
+  have S6 : BaseUCom.proj 8 10 false *
+    (uc_eval (BaseUCom.X 7 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)))) = uc_eval (BaseUCom.X 7 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))) := suppPush 10 8 _ _
+    (PR_X 10 8 7 (by norm_num)) S4
+  have S8a : BaseUCom.proj 3 10 false * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * v) =
+    uc_eval (BaseUCom.X 8 : BaseUCom 10) * v := suppPush 10 3 _ _ (PR_X 10 3 8 (by norm_num)) hv3
+  have S8b : BaseUCom.proj 9 10 false * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * v) =
+    uc_eval (BaseUCom.X 8 : BaseUCom 10) * v := suppPush 10 9 _ _ (PR_X 10 9 8 (by norm_num)) hv9
+  have S9a : BaseUCom.proj 3 10 false * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) =
+    uc_eval (BaseUCom.X 7 : BaseUCom 10) * v := suppPush 10 3 _ _ (PR_X 10 3 7 (by norm_num)) hv3
+  have S9b : BaseUCom.proj 9 10 false * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) =
+    uc_eval (BaseUCom.X 7 : BaseUCom 10) * v := suppPush 10 9 _ _ (PR_X 10 9 7 (by norm_num)) hv9
+  have S10a : BaseUCom.proj 3 10 false *
+    (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v)) =
+    uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) :=
+    suppPush 10 3 _ _ (PR_X 10 3 8 (by norm_num)) S9a
+  have S10b : BaseUCom.proj 9 10 false *
+    (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v)) =
+    uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) :=
+    suppPush 10 9 _ _ (PR_X 10 9 8 (by norm_num)) S9b
+  have hT1 : uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)))) = vU 3 6 1 4 *
+    v := by simp only [vU, Matrix.mul_assoc]
+  have hT2 : uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) *
+    (uc_eval (BaseUCom.X 8 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))))) = vU 3 6 1 4 *
+    (uc_eval (BaseUCom.X 8 : BaseUCom 10) * v) := by
+    rw [pushComm (X_CNOT 8 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)).symm, hT1]
     exact pushComm (X_vU 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
-  have hT3 : uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))))) = vU 3 6 1 4 * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) := by
-    rw [pushComm (X_CNOT 7 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).symm, pushComm (X_CNOT 7 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).symm, hT1]
+  have hT3 : uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.X 7 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v))))) = vU 3 6 1 4 *
+    (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) := by
+    rw [pushComm (X_CNOT 7 3 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)).symm, pushComm
+      (X_CNOT 7 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)).symm, hT1]
     exact pushComm (X_vU 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
-  have hT4 : uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)))))) = vU 3 6 1 4 * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v)) := by
-    rw [pushComm (X_CNOT 8 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).symm, hT3]
+  have hT4 : uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) *
+    (uc_eval (BaseUCom.X 8 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.X 7 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)))))) = vU 3 6 1 4 *
+    (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v)) := by
+    rw [pushComm (X_CNOT 8 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)).symm, hT3]
     exact pushComm (X_vU 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
   rw [segCom, show FormalRV.Arithmetic.Gate.toUCom 10 (Gate.CCX 6 1 3)
     = (BaseUCom.CCX 6 1 3 : BaseUCom 10) from rfl]
@@ -492,21 +581,44 @@ theorem seg_run (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
   rw [inner_run 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) _ S1 S2]
   simp only [FormalRV.Framework.BaseCom.c_eval_add, FormalRV.Framework.BaseCom.c_eval_smul,
     c_eval_embedU_pure]
-  rw [pushComm (X_CNOT 7 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).symm]
-  rw [inner_run 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) _ S3 S4, inner_run 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) _ S5 S6]
+  rw [pushComm (X_CNOT 7 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num)).symm]
+  rw [inner_run 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) _ S3 S4,
+    inner_run 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) _ S5 S6]
   simp only [FormalRV.Framework.BaseCom.c_eval_add, FormalRV.Framework.BaseCom.c_eval_smul,
     c_eval_embedU_pure]
   rw [hT1, hT2, hT3, hT4]
-  rw [block_run 3 6 1 4 9 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) v hv3 hv9]
-  rw [block_run 3 6 1 4 9 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (uc_eval (BaseUCom.X 8 : BaseUCom 10) * v) S8a S8b]
-  rw [block_run 3 6 1 4 9 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) S9a S9b]
-  rw [block_run 3 6 1 4 9 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v)) S10a S10b]
-  have hE8 : uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * v) = uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * v) :=
-    pushComm (X_CNOT 8 6 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).symm
-  have hE7 : uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) = uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * v) :=
-    pushComm (X_CNOT 7 6 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).symm
-  have hE87 : uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v)) = uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * v)) := by
-    rw [pushComm (X_CNOT 8 6 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).symm, hE7]
+  rw [block_run 3 6 1 4 9 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) v hv3 hv9]
+  rw [block_run 3 6 1 4 9 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (uc_eval (BaseUCom.X 8 : BaseUCom 10) * v) S8a S8b]
+  rw [block_run 3 6 1 4 9 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) S9a S9b]
+  rw [block_run 3 6 1 4 9 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v)) S10a S10b]
+  have hE8 : uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.X 8 : BaseUCom 10) * v) = uc_eval (BaseUCom.X 8 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * v) :=
+    pushComm (X_CNOT 8 6 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)).symm
+  have hE7 : uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v) = uc_eval (BaseUCom.X 7 : BaseUCom 10) *
+    (uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * v) :=
+    pushComm (X_CNOT 7 6 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)).symm
+  have hE87 : uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) *
+    (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v)) =
+    uc_eval (BaseUCom.X 8 : BaseUCom 10) *
+    (uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * v)) := by
+    rw [pushComm (X_CNOT 8 6 4 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)).symm, hE7]
   rw [hE8, hE7, hE87]
   rw [show allMasks [7, 8, 9] = [[], [9], [8], [8, 9], [7], [7, 9], [7, 8], [7, 8, 9]] from rfl]
   simp only [branchSum_cons, branchSum_nil, flipBy_cons, flipBy_nil, add_zero,
@@ -589,9 +701,9 @@ theorem wrapW_at (e : SExpr) (jy ju : Nat) (g : ℕ → ℂ) (j : Nat) (i : Nat)
          else if i = 6 then Nat.testBit ju 0
          else false) := by
   simp [wrapW, posBand, basisOf, cK, ctxAt, ctx2, Ctx.withVar, Band.wires,
-    SExpr.evalF, Ctx.lookupVar, toN, toI, writeBits, setAt, four,
+    SExpr.evalF, Ctx.lookupVar, toN, toI, writeBits, setAt,
     List.range_succ, List.range_zero, List.zipIdx_nil, List.zipIdx_cons,
-    List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil, List.append_nil]
+    List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil]
   rcases Nat.lt_or_ge i 7 with h | h
   · interval_cases i <;> norm_num
   · have e0 : ¬ (i = 0) := by omega
@@ -609,11 +721,10 @@ theorem xorVal (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → ℂ) (j 
     toN (SExpr.evalF lkDefs 64 (cK jy ju g j) xorE) = jy ^^^ ju := by
   interval_cases jy <;> interval_cases ju <;>
     simp [xorE, cK, ctxAt, ctx2, Ctx.withVar, SExpr.evalF, Ctx.lookupVar, Ctx.lookupArr,
-      toN, toI, find_bit, find_xorLow, cmpHolds, four,
-      show ((2:ℂ) - 1) = 1 from by norm_num,
-      show ((1:ℂ) - 1) = 0 from by norm_num] <;>
+      toN, toI, find_bit, find_xorLow, cmpHolds,
+      show ((2:ℂ) - 1) = 1 from by norm_num] <;>
     norm_num [Int.emod_def, show Nat.xor 0 0 = 0 from rfl, show Nat.xor 0 1 = 1 from rfl,
-      show Nat.xor 1 0 = 1 from rfl, show Nat.xor 1 1 = 0 from rfl] <;> rfl
+      show Nat.xor 1 0 = 1 from rfl, show Nat.xor 1 1 = 0 from rfl]
 
 /-- **And on the two pos wires it is `y XOR u` / `y` — bit 1 of `u` is invisible.**
     That is exactly why the row is false at `u = 2` (`lkSeg_outVec_differs_u0_u2`) and true on the

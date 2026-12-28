@@ -8,8 +8,6 @@ namespace FormalRV.CompilerExportTests.LocalSharedParent
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation LocalLowering SharedParentFixture
 open SharedParentCorrect (environment)
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 def cfg : Config := { code := target.codes[0] }
 def body := source.progBody.getD .nop

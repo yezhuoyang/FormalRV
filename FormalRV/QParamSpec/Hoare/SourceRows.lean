@@ -4,8 +4,8 @@ import FormalRV.QParamSpec.Hoare.Record.RecordColumns
 # Source-owned row judgments
 
 This module defines the row judgments `SourceRowAt`, `SourceRow`, `SourcePreparedAt` and
-`SourceSemanticAt`, with the columns `sourceStateColumn` and `sourceClassicalColumn`; every condition
-comes from the reflected `SpecBlock` itself. Absent clauses reduce to the plain judgments
+`SourceSemanticAt`, with the columns `sourceStateColumn` and `sourceClassicalColumn`; every
+condition comes from the reflected `SpecBlock` itself. Absent clauses reduce to the plain judgments
 (`sourceRowAt_none` and its companions). Present clauses select both the quantum and the classical
 postcondition (`sourceRowAt_some`, `sourceRowAt_prepared`); outcome bounds still concern the actual
 complete output (`sourceSemantic_outcomes`).

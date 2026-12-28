@@ -4,14 +4,13 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Preparation.CopyWindow
 /-!
 # Full-state row of `gRunwayAdd` from its `relocAdder` rows: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.RunwayAdd` that read no
-program: `rwClearN`, `rwClear_lt`, `RwLk`, `bind`, `RwaGeom`. GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.RunwayAdd` that
+read no program: `rwClearN`, `rwClear_lt`, `RwLk`, `bind`, `RwaGeom`. GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.RunwayAdd` keeps the rows that read
 `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `gRunwayAdd` from its `relocAdder` rows only
 

@@ -3,16 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopStages.TopQftStage
 /-!
 # Readout as a record-writing stage in the gradient frame
 
-This module proves `qft_stage`: the framed `gQftMeasure` given row is a record-writing stage of the branch
-invariant in the gradient frame. Each branch of its reading `r` moves an admitted label to the label with
-the data word reversed and the records written, weighted by the parsed readout phase `qφ`, once the
-adders' records are forgotten. `frameL` reads a command in the gradient frame, and `classical_frame`
-shows that a classical state stays classical under a frame change that fixes the record projectors.
+This module proves `qft_stage`: the framed `gQftMeasure` given row is a record-writing stage of the
+branch invariant in the gradient frame. Each branch of its reading `r` moves an admitted label to
+the label with the data word reversed and the records written, weighted by the parsed readout phase
+`qφ`, once the adders' records are forgotten. `frameL` reads a command in the gradient frame, and
+`classical_frame` shows that a classical state stays classical under a frame change that fixes the
+record projectors.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
@@ -67,7 +66,8 @@ theorem frame_outer (dim A M : Nat) (a b : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
 theorem outer_out (Q : Inst) (G : Geo Q) (f g : Nat → Bool) (k : Nat)
     (hk : k < 2 ^ Q.w) :
     outV Q k (αf Q f) * (outV Q k (αf Q g))ᴴ = (qφ Q k f * star (qφ Q k g)) •
-      (gU Q.dim Q.gradBase Q.g * outerOf Q.dim (qπ Q k f) (qπ Q k g) * (gU Q.dim Q.gradBase Q.g)ᴴ) := by
+      (gU Q.dim Q.gradBase Q.g * outerOf Q.dim (qπ Q k f) (qπ Q k g) *
+      (gU Q.dim Q.gradBase Q.g)ᴴ) := by
   rw [out_f Q G f k hk, out_f Q G g k hk, conjTranspose_smul, Matrix.smul_mul,
     Matrix.mul_smul, smul_smul, outerOf, frame_outer]
 
@@ -201,8 +201,8 @@ theorem qft_stage {ι : Type} (W B : List Nat)
     rw [QftMeasureFramed.Wr_length] at hk
     exact QftMeasureFramed.keyL_clab Q G Q.w k (bitWord f Q.dim, 0, 0, 0) le_rfl hk
   exact stage_branchL W B (Bn Q (v "w" - 1)) (Wr Q (v "w")) hW hB hR hNN hWB hWR hNB hNR S amp lab
-    rho I Adm hAdm hlab (frameL (v "dim") (v "gradBase") (v "g") C) (frameL_psd _ _ _ C) (qφ Q) (qπ Q)
-    (fun k f _ w hw ↦ spect k f w (hB w hw) (hoff w (Or.inr hw)).2)
+    rho I Adm hAdm hlab (frameL (v "dim") (v "gradBase") (v "g") C) (frameL_psd _ _ _ C)
+    (qφ Q) (qπ Q) (fun k f _ w hw ↦ spect k f w (hB w hw) (hoff w (Or.inr hw)).2)
     (fun k f _ w hw ↦ spect k f w (hW w hw) (hoff w (Or.inl hw)).2)
     hkey
     (fun k f f' _ _ hag w hw hwB ↦ by

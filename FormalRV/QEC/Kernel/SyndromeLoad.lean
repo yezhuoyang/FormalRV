@@ -98,8 +98,8 @@ theorem small_board_meets_load : MeetsSyndromeLoad 1000 100 (rotatedSurface 3) :
 
 /-- **The `d = 27` patch measures 728 checks — in the kernel.**
 
-Was a hypothesis, because the repository proved it only by `native_decide`.  The count is now kernel-
-clean (see the header), so this is discharged outright. -/
+Was a hypothesis, because the repository proved it only by `native_decide`.  The count is now
+kernel- clean (see the header), so this is discharged outright. -/
 theorem patchChecks_rotated27 : patchChecks (rotatedSurface 27) = 728 := by
   obtain ⟨-, hx, hz⟩ := rotatedSurface27_counts
   rw [patchChecks, hx, hz]
@@ -113,8 +113,8 @@ theorem load_at_27 (W : Nat) : loadOf W (rotatedSurface 27) = 728 * W := by
 
 GE2021's own board in our verified model is `226 · 63 = 14 238` patches; the Vanilla Shor board we
 costed is `10 240`.  So the paper's published machine carries the larger syndrome load — 39% more.
-A load-based objection therefore cannot be a criticism of our algorithm, and cannot be a criticism of
-GE2021's either: it is a property of surface-code machines at this scale.
+A load-based objection therefore cannot be a criticism of our algorithm, and cannot be a criticism
+of GE2021's either: it is a property of surface-code machines at this scale.
 
 Unconditional: both sides read the same kernel-verified check count. -/
 theorem ge2021_board_load_exceeds_ours :
@@ -132,8 +132,9 @@ theorem ge2021_board_load_exceeds_ours :
 relationship being written down.
 
 `Gadgets.progChecks ResourceLayers.rotatedPhys` (as `ShorD25` uses it) counts with `rotatedPhys`;
-the `checksPerCycle` that `ShorFeasible` passes to `DeviceContract.Feasible` is `loadOf`.  Reconciling
-them is a modelling decision, not an arithmetic one — recorded here rather than silently resolved. -/
+the `checksPerCycle` that `ShorFeasible` passes to `DeviceContract.Feasible` is `loadOf`.
+Reconciling them is a modelling decision, not an arithmetic one — recorded here rather than silently
+resolved. -/
 theorem rival_definitions_differ_by_the_seam (k d : Nat) :
     FormalRV.QEC.Parametric.ResourceLayers.rotatedPhys.checksPerRound k d
       = k * (d * d - 1) + 1 := rfl

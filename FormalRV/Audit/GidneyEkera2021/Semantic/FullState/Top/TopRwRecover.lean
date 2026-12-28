@@ -13,7 +13,6 @@ every event, `δ = 2·nM·(P·nW + 2)/2^cm` (`pure_isometry_event_error`); the p
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace GERunway
 
@@ -177,7 +176,8 @@ theorem rw_pure_selected_ge_recoverable
           (bitWord (fun i ↦ Nat.testBit v ((ℓ + m) + i)) ℓ)
       then (bandReadsProb dim ((List.range ((ℓ + m) + ℓ)).map (fun i ↦ xw + i)) v
         ((U * actual) * (U * actual)ᴴ)).re else 0 :=
-  rw_pure_selected_ge_recoverableJ dim P G L cm N g gInv p q d wE wM nM nW tSize pb wb xw ctrl ℓ m A r₀
+  rw_pure_selected_ge_recoverableJ dim P G L cm N g gInv p q d wE wM nM nW tSize pb wb xw ctrl
+    ℓ m A r₀
     B 1 T hL hP hG hGL hL2 hN1 hpp hqq hpq hNpq hodd hD hg hInv hcap (by rwa [Nat.one_mul]) hcover
     hT hpw hwx hxc hcd hℓ hexp hsum hguard hℓm hA hr0 hr hbudget
 

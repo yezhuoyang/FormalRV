@@ -39,8 +39,6 @@ def actFold (act : Nat → BasisFn → BasisFn) : Nat → BasisFn → BasisFn
 
 end FormalRV.Audit.Gidney2025.PPRelease
 
-set_option maxRecDepth 8000
-
 namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
 
 open FormalRV.QParamSpec.QParamSpec

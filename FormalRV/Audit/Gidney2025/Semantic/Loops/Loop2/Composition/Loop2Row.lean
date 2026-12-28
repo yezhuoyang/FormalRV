@@ -8,24 +8,26 @@ import FormalRV.Audit.Gidney2025.Semantic.Bindings.Elaboration
 /-!
 # `gLoop2`: parse, record/data separation and mixture ledger
 
-This module pins the parsed rows of `gLoop2` and `gUnloop2` (`gL2Row`, `gU2Row`), lowers the loop and
-proves its mixture ledger. `gLoop2` is `for 0 ≤ u < D - cl: gLoop2Step(D-1-u, …, cb + u*(2D-2-u))`:
-`l2Trip_lower` lowers one trip and `gLoop2_lower` the whole call, and `MxLC_gLoop2` and
-`MxLC_gLoop2_full` give the loop's mixture ledger, the latter on the block's own declared record band
-(`l2_full_band_is_the_prog_record_width`, `gLoop2_call_is_a_mixture_ledger`).
+This module pins the parsed rows of `gLoop2` and `gUnloop2` (`gL2Row`, `gU2Row`), lowers the loop
+and proves its mixture ledger. `gLoop2` is
+`for 0 ≤ u < D - cl: gLoop2Step(D-1-u, …, cb + u*(2D-2-u))`: `l2Trip_lower` lowers one trip and
+`gLoop2_lower` the whole call, and `MxLC_gLoop2` and `MxLC_gLoop2_full` give the loop's mixture
+ledger, the latter on the block's own declared record band (`l2_full_band_is_the_prog_record_width`,
+`gLoop2_call_is_a_mixture_ledger`).
 
 ## The record/data separation clause
 
 A `requires` stating only `cb + (D-cl)*(D+cl-2) ≤ dim` bounds where the record band ends and says
-nothing about where it starts, and so admits `cb = dlogBase + 1`, target bit 0 of the very register the
-`ensures` describes. That would be a false spec, not a missing hypothesis:
-`ConstAdderMaps.overlap_refutes_the_ensures` proves that a released slot is a half-and-half mixture that
-no basis projector fixes, so under overlap the `ensures` cannot hold of any circuit. The rows therefore
-carry the separation clause `dlogBase + 3*(D+2) ≤ cb`. It is derived, not guessed: trip `u` runs the
-step at `n = D-1-u`, and `MxLC_gLoop2Step` demands `dlogBase + 3*(n+2) ≤ cb + u*(2D-2-u)`; the tightest
-case is the first trip, so the clause covers every trip, and it is exactly the gadget's declared `q:`
-width. `gL2_requires_has_six_conjuncts` and `gU2_requires_has_five_conjuncts` pin the clause by counting
-the parsed conjuncts, so a drift of the `.prog` breaks the build.
+nothing about where it starts, and so admits `cb = dlogBase + 1`, target bit 0 of the very register
+the `ensures` describes. That would be a false spec, not a missing hypothesis:
+`ConstAdderMaps.overlap_refutes_the_ensures` proves that a released slot is a half-and-half mixture
+that no basis projector fixes, so under overlap the `ensures` cannot hold of any circuit. The rows
+therefore carry the separation clause `dlogBase + 3*(D+2) ≤ cb`. It is derived, not guessed: trip
+`u` runs the step at `n = D-1-u`, and `MxLC_gLoop2Step` demands
+`dlogBase + 3*(n+2) ≤ cb + u*(2D-2-u)`; the tightest case is the first trip, so the clause covers
+every trip, and it is exactly the gadget's declared `q:` width. `gL2_requires_has_six_conjuncts` and
+`gU2_requires_has_five_conjuncts` pin the clause by counting the parsed conjuncts, so a drift of the
+`.prog` breaks the build.
 
 ## Controls
 

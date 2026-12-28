@@ -3,18 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Body.OnePrimeChain
 /-!
 # The framed `gOnePrime` body after its first loop
 
-This module runs the framed `gOnePrime` body after its first loop (`restBody`) on its master family: the
-five later calls' stages composed on the branch invariant, from the family the first loop leaves.
-`rest_chain` states that once every call's records (`restRecs`) are forgotten, each member holds its dlog
-word and its accumulator plus the prime's contributions, modulo `trunc`. A caller that runs the first loop
-elsewhere (the window-major prime lanes of `Gidney2025Fixed`, which run loop 1 one window at a time)
-composes this chain after its own first loop.
+This module runs the framed `gOnePrime` body after its first loop (`restBody`) on its master family:
+the five later calls' stages composed on the branch invariant, from the family the first loop
+leaves. `rest_chain` states that once every call's records (`restRecs`) are forgotten, each member
+holds its dlog word and its accumulator plus the prime's contributions, modulo `trunc`. A caller
+that runs the first loop elsewhere (the window-major prime lanes of `Gidney2025Fixed`, which run
+loop 1 one window at a time) composes this chain after its own first loop.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -144,7 +141,8 @@ theorem rest_chain (rho1 : DensityMat (v "dim"))
     exact lt_of_lt_of_le (Nat.mod_lt _ (by omega))
       (le_trans hpl (Nat.pow_le_pow_right (by norm_num) (by omega)))
   -- the five calls
-  have I2 := run2 (TB := TB) (v := v) (h := g) (F := F2) (aenv := aenv) (c2 := c2) (md := md) (hv2 := hv2)
+  have I2 := run2 (TB := TB) (v := v) (h := g) (F := F2) (aenv := aenv) (c2 := c2) (md := md)
+    (hv2 := hv2)
     (hr2 := hr2) (R3 := R3r) (S := S) (a := a) (dA := dAf TB v) (hS := hS1) (hmd := hmd) []
     (fun x hx ↦ absurd hx List.not_mem_nil) _ I1
   have I3' := run3 (TB := TB) (v := v) (h := g) (F := F3) (aenv := aenv) (md := md) (cc3 := cc3)
@@ -174,9 +172,10 @@ theorem rest_chain (rho1 : DensityMat (v "dim"))
     rcases h2 with h2 | h2
     · rcases hWpos q hq with h3 | h3 <;> omega
     · exact h2 hq
-  have I4 := run4 (TB := TB) (v := v) (h := g) (F := F4) (aenv := aenv) (tb := tb) (md := md) (cc4 := cc4)
-    (hv4 := hv4) (ht4 := ht4) (hb4 := hb4) (hT4 := hT4) (hr4 := hr4) (R4 := R4r) (hres := N.ellW4) (S := S)
-    (dA := dAf TB v)
+  have I4 := run4 (TB := TB) (v := v) (h := g) (F := F4) (aenv := aenv) (tb := tb) (md := md)
+    (cc4 := cc4)
+    (hv4 := hv4) (ht4 := ht4) (hb4 := hb4) (hT4 := hT4) (hr4 := hr4) (R4 := R4r) (hres := N.ellW4)
+    (S := S) (dA := dAf TB v)
     (κ3 := fun M x ↦ a x * l3κ TB (Symbolic.Env.update (w3v TB v) "rec" M)
       (E2 v aenv md (dAf TB v) x.2.1 % 2 ^ (v "W3a" * v "w3")))
     (hS4 := fun x hx ↦ ⟨(hS x hx).2, N.trunc_f⟩) (hpy := hpy) g.i_lt
@@ -198,12 +197,14 @@ theorem rest_chain (rho1 : DensityMat (v "dim"))
     (hv5 := hv5) (ht5 := ht5) (hb5 := hb5) (hT5 := hT5) (hr5 := hr5) (U3 := U3)
     (hcb := by show cb5 v ≤ v "dim"; omega)
     (hdd := by show v "dlogBase" + 1 + 3 * (v "W3a" * v "w3") ≤ v "dim"; have := N.w3D; omega)
-    (hWR := fun x hx q hq he ↦ (rest5 F5 cc5 TB v N hp aenv tb hv5 ht5 hb5 hT5 hr5 x hx).2 (he ▸ hq))
+    (hWR := fun x hx q hq he ↦ (rest5 F5 cc5 TB v N hp aenv tb hv5 ht5 hb5 hT5 hr5 x hx).2
+      (he ▸ hq))
     (S := S) (a := a) (dA := dAf TB v) (md := md)
     (A4 := fun x ↦ A4 TB v (py3 TB v aenv md (dAf TB v) x.2.1) x.2.2) (hp := ⟨by omega, hpl⟩) _
     (fun x hx ↦ by have := (hB4 x hx).1; omega) (fun x hx ↦ (hB4 x hx).2)
     (fun x hx ↦ B4_spectU3 TB v N hp x (hB4 x hx).1) _ I4
-  have I6 := run6 (TB := TB) (v := v) (h := g) (F := F6) (aenv := aenv) (c6 := c6) (md := md) (hv6 := hv6)
+  have I6 := run6 (TB := TB) (v := v) (h := g) (F := F6) (aenv := aenv) (c6 := c6) (md := md)
+    (hv6 := hv6)
     (hr6 := hr6) (R3 := R3r) (S := S) (a := a) (dA := dAf TB v) (hS := hS1) (hmd := hmd)
     (A4 := fun x ↦ A4 TB v (py3 TB v aenv md (dAf TB v) x.2.1) x.2.2) _
     (fun x hx ↦ by

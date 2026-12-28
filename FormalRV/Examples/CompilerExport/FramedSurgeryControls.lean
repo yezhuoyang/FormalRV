@@ -12,8 +12,6 @@ open TranslationValidation ValidationTraversal
 open CallReturnFixture (target)
 
 set_option Elab.async false
-set_option maxRecDepth 30000
-set_option maxHeartbeats 800000
 
 def candidate := ((List.range target.body.spine.length).filterMap fun i ↦
   (readPrefix (target.body.spine.drop i)).map Prod.fst).getLast?

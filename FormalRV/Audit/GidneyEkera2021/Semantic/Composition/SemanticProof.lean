@@ -34,10 +34,10 @@ import FormalRV.Audit.SharedGadgets.Semantic.Lookup.ChainUnlookup
 /-!
 # The GE2021 assumes/ensures column, gathered
 
-This module declares nothing; importing it brings in the per-topic modules of GE2021's semantic column,
-most of which declare into the namespace `FormalRV.Audit.GidneyEkera2021.SemanticProof`. They are the
-source bindings (`Bindings`); the rows and lowerings of `copyWindowTo`, `holdCtrl` and `hadamards`,
-`readout` and `gExpAllMeasure`, `powerProduct`, `relocAdder`, `cosetPrepFromZero` and
+This module declares nothing; importing it brings in the per-topic modules of GE2021's semantic
+column, most of which declare into the namespace `FormalRV.Audit.GidneyEkera2021.SemanticProof`.
+They are the source bindings (`Bindings`); the rows and lowerings of `copyWindowTo`, `holdCtrl` and
+`hadamards`, `readout` and `gExpAllMeasure`, `powerProduct`, `relocAdder`, `cosetPrepFromZero` and
 `maskedPhaseFlips`, with the shared runway-add basis; the `unaryQROMSegCoh` transport
 (`SegCohTransport`); the measuring blocks `powerProductRelease` and `ge2021UnlookPhaseup` and the
 windowed inverse QFT read; the `gIdealIQFT` chain (`ChainIdealIQFT`); and the unlookup chain across

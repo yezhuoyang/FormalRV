@@ -7,13 +7,12 @@ import FormalRV.QParamSpec.Basis.Phase.PhaseTablePacking
 This module connects the GE source's natural-number phase coefficients and packed words to the
 power-product predicate and finite-set ANF inversion (`ppUpto_iff`, `ppUpto_iff_subset`). The
 coefficient `phaseCoeffN` is `gePhaseCoeff` as natural arithmetic, and its monomials evaluate to the
-original lookup bit (`phaseCoeffN_evaluation`); `phaseWordN` is the word layout of `gePhaseWord`, and
-`packed_grid_parity` gives the exact parity of the masked-phase grid on the two power-product registers.
-The arithmetic does not assume phase cancellation.
+original lookup bit (`phaseCoeffN_evaluation`); `phaseWordN` is the word layout of `gePhaseWord`,
+and `packed_grid_parity` gives the exact parity of the masked-phase grid on the two power-product
+registers. The arithmetic does not assume phase cancellation.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoarePhaseTablePacking
 
@@ -98,14 +97,14 @@ theorem phaseCoeffN_evaluation (w : Nat) (truth : Nat → Nat) (address : Nat)
     · rw [ite_eq_right hb, ite_eq_right (fun hs ↦ hb (hp.mpr hs))]
       simp only [Nat.cast_zero, mul_zero]
   have hv := congrArg ZMod.val he
-  simpa only [ZMod.val_natCast, Nat.mod_eq_of_lt htruth] using! hv
+  simpa only [ZMod.val_natCast, Nat.mod_eq_of_lt htruth] using hv
 
 theorem ppUpto_split (a lo hi kL kH : Nat) (hlo : lo < 2 ^ kL) :
     ppUpto a (lo + 2 ^ kL * hi) (kL + kH) =
       (ppUpto a lo kL && ppUpto (a / 2 ^ kL) hi kH) := by
   have hb (j : Nat) : (lo + 2 ^ kL * hi).testBit j =
       if j < kL then lo.testBit j else hi.testBit (j - kL) := by
-    simpa only [Nat.add_comm] using! Nat.testBit_two_pow_mul_add hi hlo j
+    simpa only [Nat.add_comm] using Nat.testBit_two_pow_mul_add hi hlo j
   suffices he : (ppUpto a (lo + 2 ^ kL * hi) (kL + kH) = true) ↔
       ((ppUpto a lo kL && ppUpto (a / 2 ^ kL) hi kH) = true) by
     cases h1 : ppUpto a (lo + 2 ^ kL * hi) (kL + kH) <;>
@@ -116,19 +115,19 @@ theorem ppUpto_split (a lo hi kL kH : Nat) (hlo : lo < 2 ^ kL) :
     constructor
     · intro j hj hs
       apply h j (by omega)
-      simpa only [hb, ite_eq_left hj] using! hs
+      simpa only [hb, ite_eq_left hj] using hs
     · intro j hj hs
       rw [Nat.testBit_div_two_pow]
       apply h (j + kL) (by omega)
-      simpa only [hb, ite_eq_right (by omega : ¬ j + kL < kL), Nat.add_sub_cancel_right] using! hs
+      simpa only [hb, ite_eq_right (by omega : ¬ j + kL < kL), Nat.add_sub_cancel_right] using hs
   · intro h j hj hs
     by_cases hl : j < kL
     · apply h.1 j hl
-      simpa only [hb, ite_eq_left hl] using! hs
+      simpa only [hb, ite_eq_left hl] using hs
     · have hv := h.2 (j - kL) (by omega)
       rw [Nat.testBit_div_two_pow, Nat.sub_add_cancel (by omega)] at hv
       apply hv
-      simpa only [hb, ite_eq_right hl] using! hs
+      simpa only [hb, ite_eq_right hl] using hs
 
 private theorem sum_range_packed {M : Type*} [AddCommMonoid M]
     (L H : Nat) (hL : 0 < L) (f : Nat → M) :
@@ -155,7 +154,7 @@ private theorem sum_range_packed {M : Type*} [AddCommMonoid M]
   · intro s hs
     refine ⟨(s % L, s / L), mem_product.mpr ⟨mem_range.mpr (Nat.mod_lt s hL),
       mem_range.mpr ?_⟩, Nat.mod_add_div s L⟩
-    exact (Nat.div_lt_iff_lt_mul hL).mpr (by simpa [Nat.mul_comm] using! mem_range.mp hs)
+    exact (Nat.div_lt_iff_lt_mul hL).mpr (by simpa [Nat.mul_comm] using mem_range.mp hs)
 
 /-- The word layout used by `gePhaseWord`, with low selectors in the table address. -/
 def phaseWordN (kL kH : Nat) (truth : Nat → Nat) (lo : Nat) : Nat :=
@@ -171,7 +170,7 @@ theorem phaseWordN_testBit (kL kH : Nat) (truth : Nat → Nat) (lo hi : Nat)
   have hc := phaseCoeffN_lt (kL + kH) truth (lo + 2 ^ kL * hi)
   change ((phaseWordN kL kH truth lo).testBit hi = true ↔ _) at h
   by_cases hb : (phaseWordN kL kH truth lo).testBit hi = true
-  · simpa only [hb, ↓reduceIte] using! (h.mp hb).2.symm
+  · simpa only [hb, ↓reduceIte] using (h.mp hb).2.symm
   · rw [ite_eq_right hb]
     have hn : phaseCoeffN (kL + kH) truth (lo + 2 ^ kL * hi) ≠ 1 :=
       fun he ↦ hb (h.mpr ⟨hhi, he⟩)

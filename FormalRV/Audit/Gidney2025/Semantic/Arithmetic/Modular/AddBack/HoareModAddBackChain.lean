@@ -4,16 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Cleanup.FlagRelease
 /-!
 # Add-back chain: copy the wrap bit, conditional add, release
 
-This module composes the add-back: it copies the wrap bit, consumes the conditional-adder source contract,
-and releases the copied bit into its separate fresh persistent record. It states the `Layout`, data and
-records, the input and output assertions and the wrap bit (`wrap`, `result`, with
+This module composes the add-back: it copies the wrap bit, consumes the conditional-adder source
+contract, and releases the copied bit into its separate fresh persistent record. It states the
+`Layout`, data and records, the input and output assertions and the wrap bit (`wrap`, `result`, with
 `result_encoded_subtraction` and `result_encoded_subtraction_mod`), the steps `copy_cells` and
 `release_cells`, and the composite `command` with `sequence`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackChain
 
@@ -79,7 +77,7 @@ theorem result_encoded_subtraction_mod (bits p acc x : Nat)
       ((acc + (if x = 0 then 0 else 2 ^ (bits + 1) - p + x)) % 2 ^ (bits + 1)) =
       (acc + x) % p := by
   by_cases hs : acc + x < p
-  · simpa only [Nat.mod_eq_of_lt hs] using! result_encoded_subtraction bits p acc x hp hs
+  · simpa only [Nat.mod_eq_of_lt hs] using result_encoded_subtraction bits p acc x hp hs
   · unfold result wrap
     have hn : x ≠ 0 := by omega
     have hpow : 2 ^ (bits + 1) = 2 * 2 ^ bits := by rw [pow_succ]; omega
@@ -89,7 +87,8 @@ theorem result_encoded_subtraction_mod (bits p acc x : Nat)
     have he : acc + (2 ^ (bits + 1) - p + x) = 2 ^ (bits + 1) + (acc + x - p) := by omega
     have hb : (acc + (2 ^ (bits + 1) - p + x)) % 2 ^ (bits + 1) = acc + x - p := by
       rw [he, Nat.add_mod_left, Nat.mod_eq_of_lt hl'']
-    simp only [hn, ite_false, hb, Nat.testBit_eq_false_of_lt hl', Bool.false_eq_true, zero_mul, add_zero]
+    simp only [hn, ite_false, hb, Nat.testBit_eq_false_of_lt hl', Bool.false_eq_true, zero_mul,
+      add_zero]
     rw [Nat.mod_eq_of_lt hl'', Nat.mod_eq_sub_mod (by omega : acc + x ≥ p),
       Nat.mod_eq_of_lt hl]
 
@@ -112,7 +111,7 @@ theorem input_fit (dim bits cb rOff b : Nat) (h : Layout dim bits cb rOff) :
   rcases List.mem_append.mp hp with hp | hp
   · obtain ⟨i, hi, rfl⟩ := (mem_zeroBandCells _ _ _).mp hp
     have := h.persistent_after; have := h.records_fit; omega
-  · have hp' : p = (cb+rOff, false) := by simpa using! hp
+  · have hp' : p = (cb+rOff, false) := by simpa using hp
     subst p; have := h.records_fit; dsimp; omega
 
 /-- A copied classical bit retains every other cell of the current caller assertion. -/
@@ -165,7 +164,7 @@ theorem release_cells (dim flag slot : Nat) (b : Bool) (L : List (Nat × Bool))
     intro i hi
     have hi0 : i = 0 := by omega
     subst i
-    simpa using! hmeet (slot,false) (List.mem_append_right _ (List.mem_cons_self)))]
+    simpa using hmeet (slot,false) (List.mem_append_right _ (List.mem_cons_self)))]
   apply (FormalRV.QParamSpec.MeasFrame.satCells_bandMix_iff dim slot 1 _ (by
     intro p hp
     rcases List.mem_cons.mp hp with rfl | hp
@@ -189,7 +188,8 @@ noncomputable def command (dim bits p cb rOff : Nat) : BaseCom dim :=
     (Com.useq (HoareConstAddChain.command true dim (bits+1) cb p (flagW bits))
       (releaseCell dim (flagW bits) (cb+rOff)))
 
-/-- Both intermediate state handoffs are supplied; the persistent record stays fresh until release. -/
+/-- Both intermediate state handoffs are supplied; the persistent record stays fresh until
+release. -/
 theorem sequence (dim bits p cb rOff b : Nat) (c : Ctx) (h : Layout dim bits cb rOff)
     (hb : b < 2^(bits+1)) :
     CellStep dim (command dim bits p cb rOff) (input bits cb rOff b)
@@ -208,7 +208,7 @@ theorem sequence (dim bits p cb rOff b : Nat) (c : Ctx) (h : Layout dim bits cb 
       · have := dataCells_bound _ _ _ p hp; unfold flagW; omega
       · rcases List.mem_append.mp hp with hp | hp
         · obtain ⟨i, hi, rfl⟩ := (mem_zeroBandCells _ _ _).mp hp; dsimp; omega
-        · have hp' : p = (cb+rOff,false) := by simpa using! hp
+        · have hp' : p = (cb+rOff,false) := by simpa using hp
           subst p; dsimp; omega) (by
       apply List.mem_append_left
       apply List.mem_append_left
@@ -224,12 +224,12 @@ theorem sequence (dim bits p cb rOff b : Nat) (c : Ctx) (h : Layout dim bits cb 
   have hcall' : CellStep dim (HoareConstAddChain.command true dim (bits+1) cb p (flagW bits))
       (((flagW bits,b.testBit bits)::data bits b) ++ zeroBandCells cb bits)
       ((flagW bits,b.testBit bits)::data bits (result bits p b)) := by
-    simpa only [data, dataCells, result, List.cons_append, List.append_assoc] using! hcall
+    simpa only [data, dataCells, result, List.cons_append, List.append_assoc] using hcall
   have hframe := HoareConstAddCaller.frame dim (bits+1) cb p (flagW bits)
-    [(cb+rOff,false)] h.child (by simpa using! (show cb+rOff < dim by omega))
-    (by intro q hq; have hq' : q = (cb+rOff,false) := by simpa using! hq
+    [(cb+rOff,false)] h.child (by simpa using (show cb+rOff < dim by omega))
+    (by intro q hq; have hq' : q = (cb+rOff,false) := by simpa using hq
         subst q; dsimp; omega)
-    (by intro q hq i hi; have hq' : q = (cb+rOff,false) := by simpa using! hq
+    (by intro q hq i hi; have hq' : q = (cb+rOff,false) := by simpa using hq
         subst q; dsimp; omega)
   simp only [Nat.add_sub_cancel] at hframe
   have hmid : CellStep dim (HoareConstAddChain.command true dim (bits+1) cb p (flagW bits))
@@ -246,7 +246,7 @@ theorem sequence (dim bits p cb rOff b : Nat) (c : Ctx) (h : Layout dim bits cb 
     · apply hcall' ρ
       apply satCells_of_sub _ _ _ hfit' _ ρ hρ
       intro q hq
-      simpa only [records, List.mem_append, List.mem_cons, or_assoc] using!
+      simpa only [records, List.mem_append, List.mem_cons, or_assoc] using
         (Or.inl hq : q ∈ ((flagW bits,b.testBit bits)::data bits b) ++ zeroBandCells cb bits ∨
           q ∈ [(cb+rOff,false)])
     · apply hframe ρ

@@ -3,12 +3,12 @@ import FormalRV.Compile.Lowering.Scoped.Control.ScopedControlContext
 /-!
 # Exact record-store histories for scoped lowering
 
-This module defines exact record-store extensions for scoped lowering: a `History` pairs each export with its
-record writes, and `Valid` and `Delta` relate an incoming store to its extension. Unlike an absolute lookup
-invariant, these histories fix the incoming store, retain producer origins, and describe only new writes. A
-skipped guard contributes empty histories while retaining its uncertain export barriers (`skipped`). `leaf`,
-`sequence`, `sequence_cursor` and `control` construct the histories from accepted leaf, sequence and control
-lowering.
+This module defines exact record-store extensions for scoped lowering: a `History` pairs each export
+with its record writes, and `Valid` and `Delta` relate an incoming store to its extension. Unlike an
+absolute lookup invariant, these histories fix the incoming store, retain producer origins, and
+describe only new writes. A skipped guard contributes empty histories while retaining its uncertain
+export barriers (`skipped`). `leaf`, `sequence`, `sequence_cursor` and `control` construct the
+histories from accepted leaf, sequence and control lowering.
 -/
 
 namespace FormalRV.Compile.ScopedRecordHistory
@@ -61,7 +61,7 @@ theorem taken (inside : Delta env offset above before.records.exports after.reco
     obtain ⟨original, originalMember, rfl⟩ := List.mem_map.mp member
     rw [ScopedGuardReturn.record_move]
     exact RecordFamilyGuards.represented (valid original originalMember)
-  · simpa only [writes, List.flatMap_map, Function.comp_def] using! ledger
+  · simpa only [writes, List.flatMap_map, Function.comp_def] using ledger
 
 theorem skipped (env : Environment) (offset : IdxExpr) (above : Nat)
     (before after : State) (input : Records) :

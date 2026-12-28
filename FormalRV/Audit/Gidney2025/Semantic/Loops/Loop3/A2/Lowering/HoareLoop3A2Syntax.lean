@@ -7,13 +7,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupTableSyntax
 
 This module extracts the candidate's parsed body and vent syntax, independent of semantic and cost
 proofs. In `HoareLoop3A2VentLowering` it names the parsed body, the vent statement and its cell
-(`source_shape`) and the vent's values `values`; in `HoareLoop3A2Lowering` it names the body's statements
-(`copyS`, `productS`, `tableS`, `subtractS`, `readoutS`, `ventS`, `releaseS`, `backS`) and proves
-`body_shape`, the body as their sequence.
+(`source_shape`) and the vent's values `values`; in `HoareLoop3A2Lowering` it names the body's
+statements (`copyS`, `productS`, `tableS`, `subtractS`, `readoutS`, `ventS`, `releaseS`, `backS`)
+and proves `body_shape`, the body as their sequence.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025
 

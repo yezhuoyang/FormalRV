@@ -5,15 +5,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Stages.OnePrimeMerge
 /-!
 # Fifth call of the framed `gOnePrime` body on its master family
 
-This module runs the framed `gOnePrime` body's fifth call on its master family (`run5`): the reverse third
-loop, with call values `w5v` and read at each reading of the forward records, clears the residue band; with
-the forward branch sign its sign leaves the reading's own sign `κrec`.
+This module runs the framed `gOnePrime` body's fifth call on its master family (`run5`): the reverse
+third loop, with call values `w5v` and read at each reading of the forward records, clears the
+residue band; with the forward branch sign its sign leaves the reading's own sign `κrec`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -101,7 +98,8 @@ theorem run5 (B4 : List Nat) (hB4d : ∀ x ∈ B4, x < v "dim")
     rw [U3.W3a, U3.w3, U3.dlog] at *
     omega
   have hdl (x : Nat × Nat × Nat) (k : Nat) : ∀ c, c < w5v TB v "W3a" * w5v TB v "w3" →
-      oneLab v (givenW (w3v TB v)) x.1 x.2.1 (E2 v aenv md dA x.2.1) (A4 x) (py3 TB v aenv md dA x.2.1)
+      oneLab v (givenW (w3v TB v)) x.1 x.2.1 (E2 v aenv md dA x.2.1) (A4 x)
+      (py3 TB v aenv md dA x.2.1)
         k (w5v TB v "dlogBase" + 1 + 3 * c) = (E2 v aenv md dA x.2.1).testBit c := by
     intro c hc'
     have := h.exp_dlog; have := h.dlog_acc; have := U3.dlogw
@@ -111,7 +109,8 @@ theorem run5 (B4 : List Nat) (hB4d : ∀ x ∈ B4, x < v "dim")
       have := (u3_wpos v (w5v TB v) _ h U3 _ hm).1; have := h.res_help; have := h.help_addr
       have := h.addr_top; have := h.acc_res; omega
     unfold oneLab
-    rw [ite_eq_right hn, ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩, ite_eq_left (by omega)]
+    rw [ite_eq_right hn, ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩,
+      ite_eq_left (by omega)]
     congr 1
     omega
   have hpl (y : Nat) : py3 TB v aenv md dA y < 2 ^ (v "ell" + 1) := by
@@ -126,8 +125,10 @@ theorem run5 (B4 : List Nat) (hB4d : ∀ x ∈ B4, x < v "dim")
   have I5 := u3_stage F cc5 (w5v TB v) aenv tb hv5 ht5 hb5 TB hT5 hr5 hWn hcb hWd hdW hdd
     (fun x hx q hq ↦ hWR x hx q (U3.recw ▸ hq)) B4 hB4d
     (fun x hx q hq ↦ hB4W x hx q (U3.recw ▸ hq)) hB4s S _ _ rho4 I4' (fun m _ x _ ↦ by
-      have hA := u3_adm TB v (Symbolic.Env.update (w5v TB v) "rec" m) _ h (U3Rel_bind v (w5v TB v) _ U3 m) x.1 x.2.1
-        (E2 v aenv md dA x.2.1) (A4 x) (py3 TB v aenv md dA x.2.1) m (by simp [Symbolic.Env.update]) rfl
+      have hA := u3_adm TB v (Symbolic.Env.update (w5v TB v) "rec" m) _ h
+        (U3Rel_bind v (w5v TB v) _ U3 m) x.1 x.2.1
+        (E2 v aenv md dA x.2.1) (A4 x) (py3 TB v aenv md dA x.2.1) m
+        (by simp [Symbolic.Env.update]) rfl
       exact ⟨(Finset.mem_product.mp hA.1).2, fun q hq ↦ hA.2 q hq⟩)
   have I6 := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I5 hWd
     (amp' := fun M x ↦ κrec (w3v TB v) M * a x)
@@ -137,10 +138,12 @@ theorem run5 (B4 : List Nat) (hB4d : ∀ x ∈ B4, x < v "dim")
       rw [canon3_dlog (w5v TB v) _ _ (hdl x M), mul_assoc,
         show sgnS TB (Symbolic.Env.update (w5v TB v) "rec" M)
             (E2 v aenv md dA x.2.1 % 2 ^ (w5v TB v "W3a" * w5v TB v "w3")) =
-          sgnS TB (Symbolic.Env.update (w5v TB v) "rec" M) (E2 v aenv md dA x.2.1 % 2 ^ (v "W3a" * v "w3"))
+          sgnS TB (Symbolic.Env.update (w5v TB v) "rec" M)
+            (E2 v aenv md dA x.2.1 % 2 ^ (v "W3a" * v "w3"))
           from rfl,
         sign_cancel TB (w3v TB v) (w5v TB v) rfl rfl rfl rfl rfl M, mul_comm])
-    (fun M _ x _ q hq ↦ u3_move TB v (Symbolic.Env.update (w5v TB v) "rec" M) _ h (U3Rel_bind v (w5v TB v) _ U3 M)
+    (fun M _ x _ q hq ↦ u3_move TB v (Symbolic.Env.update (w5v TB v) "rec" M) _ h
+      (U3Rel_bind v (w5v TB v) _ U3 M)
       x.1 x.2.1 _ (A4 x) (py3 TB v aenv md dA x.2.1) M (by simp [Symbolic.Env.update]) (hpl x.2.1) q
       (by rw [← U3.dim]; exact hq))
   exact brInv_keys U3.recw I6

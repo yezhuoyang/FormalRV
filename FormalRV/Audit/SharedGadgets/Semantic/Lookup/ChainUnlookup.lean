@@ -6,8 +6,8 @@ import FormalRV.Audit.SharedGadgets.Semantic.Lookup.UnlookPhaseup
 # Window-local callee actions and the two-window cell rule for `ge2021Unlookup`
 
 The gadget `ge2021Unlookup` of `GE2021.prog` mixes a unitary prefix with a measuring tail: two
-`powerProduct` calls, then the measuring `ge2021UnlookPhaseup` and two measuring `powerProductRelease`
-calls.
+`powerProduct` calls, then the measuring `ge2021UnlookPhaseup` and two measuring
+`powerProductRelease` calls.
 
     gadget ge2021Unlookup[q: dim, c: cb + W + (2^(w//2) - w//2 - 1) + (2^(w - w//2) - …)]
                          (W, posBase, posStride, segLen, segStride,
@@ -19,23 +19,22 @@ calls.
       powerProductRelease((w - w//2), addrBase + (w//2), ppHigh, …) @ id()
 
 This module proves the window facts a chain through these five callee rows needs. The `powerProduct`
-and `powerProductRelease` actions read the address band and the power-product band and write only the
-latter (`ppOut`, `Frames_relAct`, `ppAct_off`, `relAct_off`), so the caller's address band rides the
-call. `meets_ofRW` gives the cell half of an `MxStep` from a callee row with a read window and a write
-window, and `ofCallRW_is_a_meets_ofRW_instance` shows that the call rule `CellStep.ofCallRW` is this rule
-plus the density argument (`QParamSpec.CallFrame.CellStep.ofCallRW`).
+and `powerProductRelease` actions read the address band and the power-product band and write only
+the latter (`ppOut`, `Frames_relAct`, `ppAct_off`, `relAct_off`), so the caller's address band rides
+the call. `meets_ofRW` gives the cell half of an `MxStep` from a callee row with a read window and a
+write window, and `ofCallRW_is_a_meets_ofRW_instance` shows that the call rule `CellStep.ofCallRW`
+is this rule plus the density argument (`QParamSpec.CallFrame.CellStep.ofCallRW`).
 
 ## Scope
 
 This module does not prove the chain through the five callee rows or the row `spec ge2021Unlookup`.
 That chain needs one hypothesis the source does not state, `0 < w / 2`: `powerProduct`'s `requires`
-opens with `0 < k` while `ge2021Unlookup`'s says only `0 < w`, so at `w = 1` the low half is empty and
-the callee's precondition is not entailed.
+opens with `0 < k` while `ge2021Unlookup`'s says only `0 < w`, so at `w = 1` the low half is empty
+and the callee's precondition is not entailed.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
 

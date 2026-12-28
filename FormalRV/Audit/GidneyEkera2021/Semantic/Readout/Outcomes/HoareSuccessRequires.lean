@@ -11,20 +11,19 @@ import FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareSuccessRequir
 /-!
 # GE2021 top requirement: decoding the factoring and period clauses
 
-This module decodes the remaining analytic and number-theoretic input conditions from the actual authored
-GE2021 top requirement; no output distribution is an input. It defines the authored factor expressions
-`factorExpr` and their values `factorN`, proves `factor_definition` and `factor_value` (one application
-level evaluates them), and decodes the clause list `factorFields` into the factorization of `N` into two
-distinct primes with `d = p + q` (`factorization_of_fields`). `period_guard_of_clause` decodes the finite
-no-collision clause `periodClause` independently of its containing program row.
+This module decodes the remaining analytic and number-theoretic input conditions from the actual
+authored GE2021 top requirement; no output distribution is an input. It defines the authored factor
+expressions `factorExpr` and their values `factorN`, proves `factor_definition` and `factor_value`
+(one application level evaluates them), and decodes the clause list `factorFields` into the
+factorization of `N` into two distinct primes with `d = p + q` (`factorization_of_fields`).
+`period_guard_of_clause` decodes the finite no-collision clause `periodClause` independently of its
+containing program row.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareSuccessRequires`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareSuccessRequires
 
@@ -92,9 +91,9 @@ private theorem prime_of_source_clause (F : Nat) (high : Bool) (d N : Nat) (c : 
   specialize h a halt
   let ca := c.withVar "a" (a : ℂ)
   have hda : ca.lookupVar "ehD" = (d : ℂ) := by
-    simpa [ca, Ctx.withVar, Ctx.lookupVar] using! hD
+    simpa [ca, Ctx.withVar, Ctx.lookupVar] using hD
   have hna : ca.lookupVar "N" = (N : ℂ) := by
-    simpa [ca, Ctx.withVar, Ctx.lookupVar] using! hN
+    simpa [ca, Ctx.withVar, Ctx.lookupVar] using hN
   have haV : SExpr.evalF geDefs (F + 1) ca (.var "a") = (a : ℂ) := by
     simp [ca, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   rcases h with h | h

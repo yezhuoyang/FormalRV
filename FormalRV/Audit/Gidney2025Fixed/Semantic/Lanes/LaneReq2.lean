@@ -11,9 +11,6 @@ layout (`vr_num`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
@@ -53,18 +50,20 @@ theorem ag9 (c : Ctx) (u : String → Nat) (k t : Nat) : Ag S9 (cL c u k t) c :=
   refine ⟨fun s hs ↦ ?_, rfl, rfl⟩
   simp only [S9, List.mem_cons, List.not_mem_nil, or_false, not_or] at hs
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := hs
-  simp only [cL, lookupVar_withVar, ite_eq_right (Ne.symm h1), ite_eq_right (Ne.symm h2), ite_eq_right (Ne.symm h3),
-    ite_eq_right (Ne.symm h4), ite_eq_right (Ne.symm h5), ite_eq_right (Ne.symm h6), ite_eq_right (Ne.symm h7),
-    ite_eq_right (Ne.symm h8), ite_eq_right (Ne.symm h9)]
+  simp only [cL, lookupVar_withVar, ite_eq_right (Ne.symm h1), ite_eq_right (Ne.symm h2),
+    ite_eq_right (Ne.symm h3),
+    ite_eq_right (Ne.symm h4), ite_eq_right (Ne.symm h5), ite_eq_right (Ne.symm h6),
+    ite_eq_right (Ne.symm h7), ite_eq_right (Ne.symm h8), ite_eq_right (Ne.symm h9)]
 
 theorem ag8 (c : Ctx) (u : String → Nat) (k t : Nat) :
     Ag S8 (cL c u k t) (c.withVar "i" ((k * (u "P" / u "K") + t : Nat) : ℂ)) := by
   refine ⟨fun s hs ↦ ?_, rfl, rfl⟩
   simp only [S8, List.mem_cons, List.not_mem_nil, or_false, not_or] at hs
   obtain ⟨h1, h2, h3, h4, h5, h7, h8, h9⟩ := hs
-  simp only [cL, lookupVar_withVar, ite_eq_right (Ne.symm h1), ite_eq_right (Ne.symm h2), ite_eq_right (Ne.symm h3),
-    ite_eq_right (Ne.symm h4), ite_eq_right (Ne.symm h5), ite_eq_right (Ne.symm h7), ite_eq_right (Ne.symm h8),
-    ite_eq_right (Ne.symm h9)]
+  simp only [cL, lookupVar_withVar, ite_eq_right (Ne.symm h1), ite_eq_right (Ne.symm h2),
+    ite_eq_right (Ne.symm h3),
+    ite_eq_right (Ne.symm h4), ite_eq_right (Ne.symm h5), ite_eq_right (Ne.symm h7),
+    ite_eq_right (Ne.symm h8), ite_eq_right (Ne.symm h9)]
   rfl
 
 theorem envOK8 : OnePrimeFramed.Subst.envOK gDefs S8 = true := by decide
@@ -224,7 +223,8 @@ theorem lane_req (k t : Nat) (hk : k < u "K") (ht : t < u "P" / u "K") :
   · exact holds_le _ _ _ _ _ _ _ (by valn hw, hw) (by valn hw, hw) N.pp_top4
   · exact via_globL FL c u hr k t 42 46 rfl (by decide)
   · exact holds_le _ _ _ _ _ _ _ (V "top" FL) (V "cb" FL) G.top_cb
-  · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "cb" FL) (cwv _ 1 (evalF_lit_any _ _ _ _)))
+  · exact holds_le _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (V "cb" FL) (cwv _ 1 (evalF_lit_any _ _ _ _)))
       (V "recBase" FL) (by omega)
   · exact holds_le _ _ _ _ _ _ _ (V "top" FL) (valN_sub _ _ _ _ _ _ _ (V "cb" FL)
       (evalF_mul_nat _ _ _ _ _ _ _ (V "i" FL) (cwv _ 1 (evalF_lit_any _ _ _ _)))
@@ -232,7 +232,7 @@ theorem lane_req (k t : Nat) (hk : k < u "K") (ht : t < u "P" / u "K") :
   · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "cb" FL)
       (cwv _ (v "P" - v "i") (valN_sub _ _ _ _ _ _ _ (V "P" _) (V "i" _) hiP.le)))
       (V "recBase" FL) hrecs
-  · exact holds_le _ _ _ _ _ _ _ (by valn hw, hw; all_goals exact N.W3a2) (V "recTop" FL)
+  · exact holds_le _ _ _ _ _ _ _ (by valn hw, hw; exact N.W3a2) (V "recTop" FL)
       (by rw [Nat.succ_mul]; omega)
   · exact holds_le _ _ _ _ _ _ _ (V "recTop" FL) (V "dim" FL) G.recTop_dim
   · exact holds_le _ _ _ _ _ _ _ (by valn hw, hw) (by valn hw, hw) N.res_pad

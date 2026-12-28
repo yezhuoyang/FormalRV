@@ -6,11 +6,12 @@ import FormalRV.Compile.Lowering.Resources.SymbolicBoundWalk
 /-!
 # Loop-body exports and resource envelopes from recursive lowering
 
-This module constructs a loop body's exports and four resource envelopes from accepted recursive lowering:
-`lower` produces a `Result`, whose `Result.family` is the returned record family. The body entry uses the
-caller's chosen local coordinate system. `Result.free`, `Result.bounds`, `Result.records_known` and
-`Result.correct` give binder freedom, the envelope bounds, the known records and the body's correctness.
-Relocation into iteration slots and replay of the retained outer loop are separate obligations.
+This module constructs a loop body's exports and four resource envelopes from accepted recursive
+lowering: `lower` produces a `Result`, whose `Result.family` is the returned record family. The body
+entry uses the caller's chosen local coordinate system. `Result.free`, `Result.bounds`,
+`Result.records_known` and `Result.correct` give binder freedom, the envelope bounds, the known
+records and the body's correctness. Relocation into iteration slots and replay of the retained outer
+loop are separate obligations.
 -/
 
 namespace FormalRV.Compile.LoopBodyLowering
@@ -85,12 +86,12 @@ theorem Result.records_known (result : Result cfg entry serial source binder lo 
   have shape := ChoiceContext.records_prefix related.records
   have bound : site < history.records.length := by
     simpa only [RecordFamilies.Family.sites, Result.family, shape, List.length_map,
-      List.mem_range] using! member
+      List.mem_range] using member
   have indexed : (result.family base).entry site = history.records[site].1 := by
     simp [RecordFamilies.Family.entry, Result.family, shape, bound]
   have executes := related.valid.records history.records[site] (List.getElem_mem bound)
-    (by simpa only [indexed] using! certain)
-  simpa [recordOutcome, bound] using! executes
+    (by simpa only [indexed] using certain)
+  simpa [recordOutcome, bound] using executes
 /-- Body replay and its exported record histories are constructed together. In particular,
 no externally supplied list of body export sites or branch history appears in the inputs. -/
 theorem Result.correct (result : Result cfg entry serial source binder lo hi)

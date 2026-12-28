@@ -3,14 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphAsserti
 /-!
 # Prepared source states and the selected readout branch
 
-This module computes the exact prepared source states of the readout row and their selected readout branch:
-the input and output vectors and densities (`input_vector`, `input_density`, `output_density`), the selected
-branch at each reading `m` (`selected`), and the uniform branch weight (`uniform`).
+This module computes the exact prepared source states of the readout row and their selected readout
+branch: the input and output vectors and densities (`input_vector`, `input_density`,
+`output_density`), the selected branch at each reading `m` (`selected`), and the uniform branch
+weight (`uniform`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025
 

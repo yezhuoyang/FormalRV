@@ -3,9 +3,9 @@ import FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun
 /-!
 # Root execution of a checked compact run
 
-This module proves `correct`, the root execution of a checked compact run. Both production compiler and
-scoper pins are derived internally, so the client supplies the same finite input and resource obligations
-as the composable packet endpoint.
+This module proves `correct`, the root execution of a checked compact run. Both production compiler
+and scoper pins are derived internally, so the client supplies the same finite input and resource
+obligations as the composable packet endpoint.
 -/
 
 set_option autoImplicit false

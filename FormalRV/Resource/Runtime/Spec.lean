@@ -48,7 +48,8 @@ theorem satisfies_runtime {c : Contract} {ready : List ℕ} {events : List Event
 
 /-- A larger written bound is still satisfied. -/
 theorem satisfies_mono {c : Contract} {ready : List ℕ} {events : List Event} {s s' : WrittenSpec}
-    (h : Satisfies c ready events s) (hle : s.boundNs ≤ s'.boundNs) : Satisfies c ready events s' := by
+    (h : Satisfies c ready events s) (hle : s.boundNs ≤ s'.boundNs) :
+    Satisfies c ready events s' := by
   obtain ⟨ts, hev, hv, hb⟩ := h
   exact ⟨ts, hev, hv, le_trans hb hle⟩
 

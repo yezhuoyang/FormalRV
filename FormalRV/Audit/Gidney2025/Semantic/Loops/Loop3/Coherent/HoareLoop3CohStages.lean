@@ -3,17 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohMxRo
 /-!
 # Pair rows for branch stages from two-point families
 
-This module turns a callee's reading on every two-point family of admitted labels into the pair rows the
-branch stages consume, with any older forgotten bands appended. `two` is the two-point family of a pair of
-labels; `rows_of_two` gives the pair rows of a plain stage, `branch_rows_of_two` the branch rows of a
-record-writing stage, and `rows_of_exact` exact pair rows with the older bands appended.
+This module turns a callee's reading on every two-point family of admitted labels into the pair rows
+the branch stages consume, with any older forgotten bands appended. `two` is the two-point family of
+a pair of labels; `rows_of_two` gives the pair rows of a plain stage, `branch_rows_of_two` the
+branch rows of a record-writing stage, and `rows_of_exact` exact pair rows with the older bands
+appended.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent
 

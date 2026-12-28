@@ -17,7 +17,6 @@ import FormalRV.Audit.IonQ.Semantic.Compilation.Run.ModAdd
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -55,7 +54,6 @@ structure ComplLay (n kap bB cB cb dim : Nat) : Prop where
   br : bB + n ≤ cb ∨ cb + (kap - 1) ≤ bB
   cr : cB + 2 * kap ≤ cb ∨ cb + (kap - 1) ≤ cB
 
-set_option maxHeartbeats 2000000 in
 /-- **`iqModComplAt(n, kap, K, cb, bB, cB)` on words**, called on the caller's wires.  The
 register `T` on `[bB, bB + n)` becomes `complVal n kap K T`; the carries `[cB, cB + kap − 1)`
 and the pad `[cB + kap, cB + 2·kap)` are clear before and after, the records hold the outcomes
@@ -261,7 +259,6 @@ theorem ModLay.compl {n r aB bB cB cb dim : Nat} (L : ModLay n r aB bB cB cb dim
 def subVal (n kap K X T : Nat) : Nat :=
   complVal n kap K (wrapVal n kap 0 K X (complVal n kap K T))
 
-set_option maxHeartbeats 2000000 in
 /-- **`iqModSubAt(n, kap, del, K, cb, aB, bB, cB)` on words**, called on the caller's wires: a
 complement, the wrap addition of the first operand `X`, a complement.  The second operand `T`
 on `[bB, bB + n)` becomes `subVal n kap K X T`; the carries are clear before and after and the

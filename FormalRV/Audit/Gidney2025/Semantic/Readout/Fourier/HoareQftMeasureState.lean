@@ -14,7 +14,6 @@ is `k ↦ (kickWord + k) % 2^g` on the gradient rail and nothing else (§5), the
 the stage-split of the labels (§7).  The channel steps are `HoareQftMeasureSteps`. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareQftMeasureState
 
@@ -94,13 +93,15 @@ theorem lab_rail0 (Q : Inst) (G : Geo Q) (sd sr x k j : Nat) (hj : j < Q.g) :
     lab Q sd sr x k (rail0 Q j) = false := by
   have := G.grad_sep; have := G.base_cb
   unfold lab rail0
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_right (by omega)]
 
 theorem lab_rail2 (Q : Inst) (G : Geo Q) (sd sr x k j : Nat) (hj : j < Q.g) :
     lab Q sd sr x k (rail2 Q j) = false := by
   have := G.grad_sep; have := G.base_cb
   unfold lab rail2
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_right (by omega)]
 
 theorem lab_data_lo (Q : Inst) (G : Geo Q) (sd sr x k j : Nat) (hj : j < Q.w - sd) :
     lab Q sd sr x k (Q.base + j) = x.testBit j := by
@@ -120,7 +121,8 @@ theorem lab_rec (Q : Inst) (G : Geo Q) (sd sr x k j : Nat) (hj : j < sr) :
     lab Q sd sr x k (Q.cb + j) = Q.r.testBit j := by
   have := G.grad_sep; have := G.base_cb
   unfold lab
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_left ⟨by omega, by omega⟩]
   congr 1; omega
 
 theorem lab_zero (Q : Inst) (sd sr x k i : Nat) (h1 : ∀ j, j < 3 * Q.g → i ≠ Q.gradBase + j)
@@ -354,7 +356,7 @@ theorem kickAct_spec (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (f : Nat �
           · simp [cxA, ht, hq]
         · cases hb : Q.r.testBit (u - 1 - n)
           · simp [hi]
-          · simp [cxA, update_neq _ _ _ _ hi, hi]
+          · simp [cxA, hi]
       rw [hcell]
       refine ⟨fun i hi ↦ ?_, fun m hm ↦ ?_⟩
       · dsimp only
@@ -588,7 +590,8 @@ theorem lab_next_data : lab Q (u + 1) u x k (dataW Q u) = Q.r.testBit u := by
 theorem lab_next_rec : lab Q (u + 1) u x k (Q.cb + u) = false := by
   have := G.grad_sep; have := G.base_cb
   unfold lab
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_right (by omega)]
 
 /-- away from the stage wire, the stage-`u` label at `x` is the next label at `x` -/
 theorem lab_stage_lo_off (i : Nat) (hi : i ≠ dataW Q u) :

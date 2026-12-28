@@ -3,11 +3,12 @@ import FormalRV.Compile.Lowering.RecordCompiler.Context.RecordContextLoopReentry
 /-!
 # Cursor paths of retained record-context loop iterations
 
-This module proves that retained iterations of an accepted record-context body construct their own cursor
-paths (`histories`): the exact suffix of each body summary is composed along actual predecessor branches,
-including recursive ranges and optional histories, without treating reservations as writes. `tree`, `program`
-and `decoding` give the retained loop syntax and its decoding, and `source_range` and `range_records` give the
-source replay and the returned range records.
+This module proves that retained iterations of an accepted record-context body construct their own
+cursor paths (`histories`): the exact suffix of each body summary is composed along actual
+predecessor branches, including recursive ranges and optional histories, without treating
+reservations as writes. `tree`, `program` and `decoding` give the retained loop syntax and its
+decoding, and `source_range` and `range_records` give the source replay and the returned range
+records.
 -/
 
 namespace FormalRV.Compile.RecordContextLoopExecution
@@ -86,13 +87,13 @@ theorem histories (d : Lowered cfg scope offset above depth gadgets decls serial
         (fun c member ↦ ((invariants count le_rfl).2 c member).2.2)
         (ready count (by omega)) fresh data positive rounds (held count (by omega))
         (names count (by omega)) fuel (ordered count (by omega))
-      refine ⟨Function.update cursors (count + 1) after, by simpa using! origin, ?_, ?_⟩
+      refine ⟨Function.update cursors (count + 1) after, by simpa using origin, ?_, ?_⟩
       · intro i inside
         by_cases last : i = count + 1
         · subst i
           simpa using! And.intro (replay.nonempty (invariants count le_rfl).1) reentered
         · have earlier : i ≤ count := by omega
-          simpa [Function.update_of_ne last] using! invariants i earlier
+          simpa [Function.update_of_ne last] using invariants i earlier
       · intro i inside
         by_cases last : i = count
         · subst i
@@ -100,7 +101,7 @@ theorem histories (d : Lowered cfg scope offset above depth gadgets decls serial
         · have earlier : i < count := by omega
           have unequal : i ≠ count + 1 := by omega
           have successor : i + 1 ≠ count + 1 := by omega
-          simpa [Function.update_of_ne unequal, Function.update_of_ne successor] using!
+          simpa [Function.update_of_ne unequal, Function.update_of_ne successor] using
             steps i earlier
 
 def tree (d : Lowered cfg scope offset above depth gadgets decls serial before source output)
@@ -159,7 +160,7 @@ theorem source_range (d : Lowered cfg scope offset above depth gadgets decls ser
   rw [lower, upper]
   simpa only [SourceComposition.expansion, tree, DynamicPreparationMatch.spine,
     ParametricExpansion.spine_sequence, List.append_nil, List.range'_eq_map_range, List.map_map,
-    Function.comp_def, Nat.zero_add, LoopSourceContext.iteration, LoopSourceContext.bind] using!
+    Function.comp_def, Nat.zero_add, LoopSourceContext.iteration, LoopSourceContext.bind] using
       result
 
 theorem range_records (env : Environment) (binder : String)

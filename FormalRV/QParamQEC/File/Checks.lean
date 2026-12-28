@@ -123,15 +123,16 @@ def groundPatches (aenv : FormalRV.Symbolic.ArrEnv) (env : String → Nat) (as :
 
 /-! ## §9a. Physical support — the parallel seam's non-interference criterion.
 
-`QECStmt.mergeBatch` (`QECStmt` in `FormalRV/QEC/Kernel/Syntax.lean`) is Cain–Xu 2026 App. C.1: one gadget measuring
-`t` logical products at once, served by an ancilla system that is *"a union of **disjoint**,
-graph-based ancilla systems"* — one graph per measured product, built on that product's physical
-support.  Two products sharing a data qubit cannot be given disjoint ancilla graphs.
+`QECStmt.mergeBatch` (`QECStmt` in `FormalRV/QEC/Kernel/Syntax.lean`) is Cain–Xu 2026 App. C.1: one
+gadget measuring `t` logical products at once, served by an ancilla system that is *"a union of
+**disjoint**, graph-based ancilla systems"* — one graph per measured product, built on that
+product's physical support.  Two products sharing a data qubit cannot be given disjoint ancilla
+graphs.
 
 Until §0c there was no way to state that: the reader could see a logical address and nothing about
 what physical qubits it touched.  A declared `logX[j]`/`logZ[j]` block is exactly that missing data,
-so the criterion `pairwiseDisjoint` in `FormalRV/QEC/Kernel/ResourceKernel.lean` already formalises —
-`pairwiseDisjoint` over `ringSupport`, i.e. over physical qubits — is now checkable from text.
+so the criterion `pairwiseDisjoint` in `FormalRV/QEC/Kernel/ResourceKernel.lean` already formalises
+— `pairwiseDisjoint` over `ringSupport`, i.e. over physical qubits — is now checkable from text.
 
 **`LPauli.sameSite` (`FormalRV/QEC/Kernel/LPauli.lean`) is the cheap wrong predicate.**  It is
 `patch = patch && logical = logical` — logical-address equality.  On a high-rate LDPC block distinct
@@ -169,17 +170,17 @@ unit-local by construction, and needs no table at all.
 
 **And it is faithful only because the call site refuses an aliased register argument.**  Inside
 a gadget the `family` component is a register FORMAL's name, so `Z[P[0][0]]` and `Z[Q[0][1]]` key
-differently *whatever the caller passed* — and `seam(…, P, P)` was accepted as a two-block seam while
-the resolved program put both targets on one block with supports `{1,3}` and `{2,3}`.  Measured, not
-supposed.  The repair is §0b′ in the call production, not a change here: a caller may not pass one
-register for two register parameters, so distinct formals denote disjoint block ranges by induction
-on call depth (the program's own registers are laid out by prefix sum over distinct names).  If you
-are about to re-key this on a base or a prefix sum to "fix" aliasing — the two paragraphs above are
-why that does not work.
+differently *whatever the caller passed* — and `seam(…, P, P)` was accepted as a two-block seam
+while the resolved program put both targets on one block with supports `{1,3}` and `{2,3}`.
+Measured, not supposed.  The repair is §0b′ in the call production, not a change here: a caller may
+not pass one register for two register parameters, so distinct formals denote disjoint block ranges
+by induction on call depth (the program's own registers are laid out by prefix sum over distinct
+names).  If you are about to re-key this on a base or a prefix sum to "fix" aliasing — the two
+paragraphs above are why that does not work.
 
 The basis the supports are read in is the **unit's own**, so a gadget declaring a different
-`codes:` type for the register it is handed answers a different question with the same text.  That is
-refused at the same call site, and for the same reason it cannot be refused anywhere else. -/
+`codes:` type for the register it is handed answers a different question with the same text.  That
+is refused at the same call site, and for the same reason it cannot be refused anywhere else. -/
 abbrev BlockKey := String × Nat
 
 /-- One target's physical support: `(family, block) ↦ mask`, masks OR-ed per block. -/
@@ -380,8 +381,8 @@ def obBatchIndep (ln : Nat) (bs : List (String × IdxExpr × IdxExpr))
 
 **Over distinct patches, not over operands.**  An intra-block merge joins two logical qubits of
 one patch: the data qubits are counted once, because merging two logicals inside a block adds no
-data.  `parseProgram` in `FormalRV/QParamQEC/ParserProgram.lean` records that summing per operand double-counted it and that the
-`n` check is what caught it. -/
+data.  `parseProgram` in `FormalRV/QParamQEC/ParserProgram.lean` records that summing per operand
+double-counted it and that the `n` check is what caught it. -/
 def obMergedN (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (n : Nat) (as : List AddrE) :
     Oblig :=
   { line := ln, binders := bs,
@@ -466,7 +467,8 @@ names is either a legal address in a declared family or an enclosing merged bloc
 
 A merged block's check count is modelled as the sum of its operands' checks.  That is a
 first-order model, not a derivation — a real merged code gains seam stabilizers and loses boundary
-ones — and `parseDeclaredParams` in `FormalRV/QParamQEC/ParserProgram.lean` is where the tree already states it. -/
+ones — and `parseDeclaredParams` in `FormalRV/QParamQEC/ParserProgram.lean` is where the tree
+already states it. -/
 def obExtract (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (ms : List OpenMerge)
     (ad : AddrE) (rounds : IdxExpr) (r : RangeE) : Oblig :=
   { line := ln, binders := bs,

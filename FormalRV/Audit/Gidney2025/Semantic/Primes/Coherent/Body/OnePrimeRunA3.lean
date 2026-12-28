@@ -3,14 +3,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Body.OnePrimeRunA
 /-!
 # Third call of the framed `gOnePrime` body on its master family
 
-This module runs the framed `gOnePrime` body's third call on its master family (`run3`): the loop branches
-on its given records, writing the residue `py3 y` and the reading, with the reading's sign.
+This module runs the framed `gOnePrime` body's third call on its master family (`run3`): the loop
+branches on its given records, writing the residue `py3 y` and the reading, with the reading's sign.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -33,7 +30,8 @@ variable (TB : Tables) (v : String → Nat) (h : OPGeo v) (F : Nat) (aenv : ArrE
   (ht3 : ∀ n, cc3.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hT3 : TB.At cc3)
   (hr3 : ∀ (k : Nat) α, SProp'.holds l3Defs (rowFuel F (Symbolic.Env.update (w3v TB v) "rec" k))
     (ampC (cc3.withVar "rec" (k : ℂ)) α) draft.requires)
-  (hrb3 : cc3.recBase = w3v TB v "top") (G3 : L3Geo (w3v TB v)) (hend3 : endN (w3v TB v) ≤ w3v TB v "recBase")
+  (hrb3 : cc3.recBase = w3v TB v "top") (G3 : L3Geo (w3v TB v))
+    (hend3 : endN (w3v TB v) ≤ w3v TB v "recBase")
   (R3 : L3Rel v (w3v TB v))
   (S : Finset (Nat × Nat × Nat)) (a : Nat × Nat × Nat → ℂ) (dA : Nat → Nat)
   (hp : 0 < TB.pr (v "i") ∧ TB.pr (v "i") ≤ 2 ^ v "ell") (hW3a : 2 ≤ v "W3a")
@@ -78,7 +76,8 @@ theorem run3 (B2 : List Nat) (hB2 : ∀ x ∈ B2, v "cb" ≤ x ∧ x < cb3 v)
       have := wpos_top v (w3v TB v) h R3 _ hm; have := h.res_help; have := h.help_addr
       have := h.addr_top; have := h.acc_res; omega
     unfold oneLab
-    rw [ite_eq_right hn, ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩, ite_eq_left (by omega)]
+    rw [ite_eq_right hn, ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩,
+      ite_eq_left (by omega)]
     congr 1
     omega
   have I3 := l3_stage F cc3 (w3v TB v) aenv hv3 ht3 TB hT3 hr3 hrb3 G3 hend3 [] B2 (by simp)
@@ -97,8 +96,8 @@ theorem run3 (B2 : List Nat) (hB2 : ∀ x ∈ B2, v "cb" ≤ x ∧ x < cb3 v)
     rfl
   · simp only [List.length_nil, pow_zero, Nat.div_one]
     have hpy : oldN TB (w3v TB v "w3") (w3v TB v "i")
-        (canon3 (w3v TB v) (oneLab v (givenW (w3v TB v)) x.1 x.2.1 (E2 v aenv md dA x.2.1) x.2.2 0 0)).2
-        (w3v TB v "W3a" - 2) = py3 TB v aenv md dA x.2.1 := by
+        (canon3 (w3v TB v) (oneLab v (givenW (w3v TB v)) x.1 x.2.1 (E2 v aenv md dA x.2.1)
+        x.2.2 0 0)).2 (w3v TB v "W3a" - 2) = py3 TB v aenv md dA x.2.1 := by
       rw [canon3_dlog (w3v TB v) _ _ (hdl x)]
       show oldN TB (v "w3") (v "i") (E2 v aenv md dA x.2.1 % 2 ^ (v "W3a" * v "w3"))
         (v "W3a" - 2) = oldN TB (v "w3") (v "i") (E2 v aenv md dA x.2.1) (v "W3a" - 2)

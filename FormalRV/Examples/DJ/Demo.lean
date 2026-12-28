@@ -3,11 +3,12 @@ import FormalRV.QParamSpec.Programs
 /-!
 # Deutsch–Jozsa demo instances and regression guards
 
-This module instantiates the Deutsch–Jozsa program `FormalRV.QParamSpec.Programs.dj` with the oracle gadgets
-`exerciseGadgets` at `n = 3`: `balancedEnv` (`a = 1`) and `constantEnv` (`a = 0`), giving the circuits
-`djBalancedInst` and `djConstantInst`. The oracle `f_a(x) = a·x mod 2` is constant when `a = 0` and balanced
-otherwise, so one parametric oracle covers the whole promise class. Its `#guard` checks (well-formed calls,
-scoping, non-empty and distinct instances) run the untrusted evaluator and are regression guards, not proofs.
+This module instantiates the Deutsch–Jozsa program `FormalRV.QParamSpec.Programs.dj` with the oracle
+gadgets `exerciseGadgets` at `n = 3`: `balancedEnv` (`a = 1`) and `constantEnv` (`a = 0`), giving
+the circuits `djBalancedInst` and `djConstantInst`. The oracle `f_a(x) = a·x mod 2` is constant when
+`a = 0` and balanced otherwise, so one parametric oracle covers the whole promise class. Its
+`#guard` checks (well-formed calls, scoping, non-empty and distinct instances) run the untrusted
+evaluator and are regression guards, not proofs.
 -/
 
 open FormalRV.QParamSpec

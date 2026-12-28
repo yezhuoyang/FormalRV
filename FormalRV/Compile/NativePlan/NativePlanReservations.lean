@@ -5,12 +5,12 @@ import FormalRV.Compile.Lowering.Resources.SymbolicBoundWalk
 /-!
 # Native loop allocator against the emitted body
 
-This module checks the native loop allocator against its actual emitted body and four cursor spaces. The
-existing symbolic bound certificates justify pitches (`pitchCheck`, `pitch_bound`, `reservation`, `pitches`),
-and the existing scoped relocation defines placement (`loopCheck`, `loop_placement`). Preparation widths
-(`preparationCheck`, `preparation_width`) and control-region cursor seams are checked too; `localCheck`,
-`check` and `checkFile` are the gate. Measurement and call leaf demands and source operand resolution are
-separate obligations.
+This module checks the native loop allocator against its actual emitted body and four cursor spaces.
+The existing symbolic bound certificates justify pitches (`pitchCheck`, `pitch_bound`,
+`reservation`, `pitches`), and the existing scoped relocation defines placement (`loopCheck`,
+`loop_placement`). Preparation widths (`preparationCheck`, `preparation_width`) and control-region
+cursor seams are checked too; `localCheck`, `check` and `checkFile` are the gate. Measurement and
+call leaf demands and source operand resolution are separate obligations.
 -/
 
 namespace FormalRV.Compile.NativePlanReservations
@@ -26,8 +26,8 @@ theorem equalIndex_eval (accepted : equalIndex a b = true)
     a.eval env arrays = b.eval env arrays := by
   have same : IndexNormalization.normalize (ArtifactSurface.foldIndex a) =
       IndexNormalization.normalize (ArtifactSurface.foldIndex b) := by
-    simpa [equalIndex] using! accepted
-  simpa only [IndexNormalization.normalize_correct, ArtifactSurface.foldIndex_correct] using!
+    simpa [equalIndex] using accepted
+  simpa only [IndexNormalization.normalize_correct, ArtifactSurface.foldIndex_correct] using
     congrArg (fun e : IdxExpr ↦ e.eval env arrays) same
 
 def sameResources (a b : Resources) : Bool :=
@@ -55,7 +55,7 @@ theorem pitch_bound (accepted : pitchCheck v lo hi demand pitch = true)
   | none => simp [pitchCheck, found] at accepted
   | some ceiling =>
     have same : equalIndex pitch ceiling = true := by
-      simpa [pitchCheck, found] using! accepted
+      simpa [pitchCheck, found] using accepted
     rw [equalIndex_eval same env arrays]
     exact (SymbolicBoundWalk.sound v lo hi demand ceiling found).2 env arrays i lower upper
 

@@ -4,10 +4,10 @@ import FormalRV.QParamSpecPPM.GateDictionary.GateDictionaryPauli
 /-!
 # Commutation of Pauli-product rotation axes
 
-This module proves when the Pauli products of rotation axes commute. `products` shows that two lists of
-pairwise commuting monoid elements have commuting products, `same_kind` that one Pauli on two wires
-commutes with itself, and `axes` that the axis products of two rotations with distinct, in-range wires
-commute when their factors commute pairwise.
+This module proves when the Pauli products of rotation axes commute. `products` shows that two lists
+of pairwise commuting monoid elements have commuting products, `same_kind` that one Pauli on two
+wires commutes with itself, and `axes` that the axis products of two rotations with distinct,
+in-range wires commute when their factors commute pairwise.
 -/
 
 set_option autoImplicit false
@@ -52,7 +52,7 @@ theorem axes (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat) (r s : RotSy
     obtain ⟨g, hg, rfl⟩ := List.mem_map.mp hy
     exact hc f hf g hg
   have hh := congrArg (fun N ↦ Dictionary.revPerm dim * N * Dictionary.revPerm dim) h
-  simpa only [Dictionary.revPerm_conj_conj] using! hh
+  simpa only [Dictionary.revPerm_conj_conj] using hh
 
 theorem same_kind (dim i j : Nat) (k : PKind) :
     pad_u dim i (GateDictionary.pauliMatrix k) * pad_u dim j (GateDictionary.pauliMatrix k) =

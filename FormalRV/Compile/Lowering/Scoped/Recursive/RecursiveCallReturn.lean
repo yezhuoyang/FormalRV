@@ -4,11 +4,12 @@ import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveRecordExtension
 /-!
 # Recursive record history returned from a callee
 
-This module returns exactly the new recursive record history of a callee. The executable `Certificate`, built
-by `generate`, checks substitution through nested binders before returning to caller names; its
-`Certificate.execution`, `Certificate.returned` and `Certificate.tracked` show that imported caller records
-are retained, including under guards and empty loops. Relocation is separate: `Certificate.relocated` applies
-it once to the newly produced writes, never to the imported caller store.
+This module returns exactly the new recursive record history of a callee. The executable
+`Certificate`, built by `generate`, checks substitution through nested binders before returning to
+caller names; its `Certificate.execution`, `Certificate.returned` and `Certificate.tracked` show
+that imported caller records are retained, including under guards and empty loops. Relocation is
+separate: `Certificate.relocated` applies it once to the newly produced writes, never to the
+imported caller store.
 -/
 
 namespace FormalRV.Compile.RecursiveCallReturn

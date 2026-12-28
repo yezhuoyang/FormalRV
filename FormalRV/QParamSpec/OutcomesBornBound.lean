@@ -3,12 +3,13 @@ import FormalRV.QParamSpec.QParam.QParamMeaning
 /-!
 # Parsed `outcomes` rows as Born bounds
 
-This module shows that a parsed `outcomes` row of a spec block is a genuine bound on the Born probability
-of the lowered program, so that a theorem using it cannot hold for an artifact that computes nothing.
-`specOutcomesOf_born_bound_nil` and `specOutcomesOf_born_bound_one` unfold the row to the inequality on
-the output state `rowOutputState`, and `none_outcomes_carries_no_bound` shows that an empty row carries
-no bound. The rules for the `Pr[P] ≥ β` shape (`specOutcomes_prPred_of_goodMass`,
-`specOutcomesOf_nil_of_goodMass`) derive the row from the mass of good outcomes.
+This module shows that a parsed `outcomes` row of a spec block is a genuine bound on the Born
+probability of the lowered program, so that a theorem using it cannot hold for an artifact that
+computes nothing. `specOutcomesOf_born_bound_nil` and `specOutcomesOf_born_bound_one` unfold the row
+to the inequality on the output state `rowOutputState`, and `none_outcomes_carries_no_bound` shows
+that an empty row carries no bound. The rules for the `Pr[P] ≥ β` shape
+(`specOutcomes_prPred_of_goodMass`, `specOutcomesOf_nil_of_goodMass`) derive the row from the mass
+of good outcomes.
 
 ## The convention this enforces
 
@@ -103,14 +104,14 @@ theorem none_outcomes_carries_no_bound (de : DefEnv) (fuel : Nat) (c : Ctx) (dim
 
 /-! ## §3  The missing composition rule — the `Pr[P] ≥ β` shape
 
-`FormalRV/Audit/Semantic/Shared/Readout/Outcomes/DeterministicOutcomes.lean` supplies the `= 1` shape and says, in its own header, that the
-`≥` shape has nothing.  This is the `≥` shape, derived from `eventProb`'s definition and nothing
-else: `eventProb` is a sum of Born reads filtered by the predicate, so any finite set of record
-values the predicate accepts lower-bounds it by its own mass.
+`FormalRV/Audit/Semantic/Shared/Readout/Outcomes/DeterministicOutcomes.lean` supplies the `= 1`
+shape and says, in its own header, that the `≥` shape has nothing.  This is the `≥` shape, derived
+from `eventProb`'s definition and nothing else: `eventProb` is a sum of Born reads filtered by the
+predicate, so any finite set of record values the predicate accepts lower-bounds it by its own mass.
 
 `hnn` is a hypothesis and not a theorem **on purpose**: `DensityMat dim` is `abbrev DensityMat :=
-Square dim` (`DensityMat` in `FormalRV/Core/DensitySem.lean`) with no positivity carried, so "a Born read is non-negative"
-is not available from the type.  Stating it is the honest price. -/
+Square dim` (`DensityMat` in `FormalRV/Core/DensitySem.lean`) with no positivity carried, so "a Born
+read is non-negative" is not available from the type.  Stating it is the honest price. -/
 
 /-- the Born reads `eventProb` sums, at the width the predicate asks for. -/
 noncomputable abbrev eventReads (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)

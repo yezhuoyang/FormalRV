@@ -90,8 +90,8 @@ Without this, `maModAddConst` would need its four-band `basisOf` proof written o
 peels off and the row reduces to the bridge that is already proved.
 
 The content is exactly "setting a bit that is already set changes nothing", lifted through the
-`foldl`.  `basisOf` applies the right writer last (`FormalRV/QParamSpec/QParam/QParamMeaning.lean`), so the peeled factor
-is the outermost one — which is where a borrowed ancilla is always written. -/
+`foldl`.  `basisOf` applies the right writer last (`FormalRV/QParamSpec/QParam/QParamMeaning.lean`),
+so the peeled factor is the outermost one — which is where a borrowed ancilla is always written. -/
 
 theorem basisOf_ketConst_of_agrees (de : DefEnv) (fuel : Nat) (c : Ctx)
     (bit : Bool) (b : Band) (g : BasisFn)
@@ -136,22 +136,24 @@ theorem basisOf_ketConst_witness_band_is_one_wire :
 /-! ### §11c `setAt` is `update` — the corpus's write and the prior design's, identified
 
 They are not the same function.  `setAt f w b = fun k => if k == w then b else f k`
-(`setAt` in `FormalRV/QParamSpec/QParam/QParamAst.lean`, a **`Bool` `==`**) and `update f c v = fun i => if i = c then v else f i`
-(`update` in `FormalRV/Core/QuantumLib.lean`, a **`Prop` `=`**, matching SQIR's).  They are propositionally equal and
-not definitionally so — `rfl` will not close it, which is exactly the kind of near-miss that looks
-like it should already work.
+(`setAt` in `FormalRV/QParamSpec/QParam/QParamAst.lean`, a **`Bool` `==`**) and
+`update f c v = fun i => if i = c then v else f i` (`update` in `FormalRV/Core/QuantumLib.lean`, a
+**`Prop` `=`**, matching SQIR's).  They are propositionally equal and not definitionally so — `rfl`
+will not close it, which is exactly the kind of near-miss that looks like it should already work.
 
 Every controlled row needs this.  The prior design states its controlled theorems over
 `update (adder_input_F …) controlIdx controlBit` (e.g. `controlledModAddConstGate_correct`,
-`controlledModAddConstGate_correct` in `FormalRV/Arithmetic/ModularAdder/Gidney/ControlledPipeline/MultiplierStepBaseCases.lean`), while a corpus `ketE` band over a one-wire band writes with
-`setAt`.  Without this bridge the two sides never meet, however right both are. -/
+`controlledModAddConstGate_correct` in
+`FormalRV/Arithmetic/ModularAdder/Gidney/ControlledPipeline/MultiplierStepBaseCases.lean`), while a
+corpus `ketE` band over a one-wire band writes with `setAt`.  Without this bridge the two sides
+never meet, however right both are. -/
 
 theorem setAt_eq_update (f : BasisFn) (w : Nat) (b : Bool) : setAt f w b = update f w b := by
   funext k
   show (if (k == w) = true then b else f k) = (if k = w then b else f k)
   by_cases h : k = w
   · rw [ite_eq_left h, ite_eq_left (by simp [h])]
-  · rw [ite_eq_right h, ite_eq_right (by simpa using! h)]
+  · rw [ite_eq_right h, ite_eq_right (by simpa using h)]
 
 -- I wrote a second `writeBits_one` here and deleted it: `writeBits_one` already exists at
 --   Rail:1187, with the same statement and the same observation in its docstring.  Search the rail
@@ -395,8 +397,8 @@ open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product) in
 `djOracle` lowers to a `foldl` of `useq` over `cskip`, and so do `dj`, `nparH`, `mcz` and
 `groverOracle` — every loop does.  `comUnitary` extracts the composite unitary of a
 measurement-free `BaseCom` and `c_eval_of_comUnitary`
-(`c_eval_of_comUnitary` in `FormalRV/Shor/ProgramAdapters/SignedCircBridge.lean`) says that extraction is faithful, so the whole
-obligation becomes one equation between vectors:
+(`c_eval_of_comUnitary` in `FormalRV/Shor/ProgramAdapters/SignedCircBridge.lean`) says that
+extraction is faithful, so the whole obligation becomes one equation between vectors:
 
     uc_eval U * toVec pre  =  toVec post
 
@@ -485,10 +487,11 @@ theorem specTriple_of_phase_eigen_is_satisfiable
 
 /-! ### §14b The `|−⟩` arm of `toVec` — the normalisation every phase row needs
 
-`FormalRV/Examples/DJ/Parsed.lean` recorded this as **owed, not proved**: "`branchOver` over a one-wire band
-emits exactly `minusAt`'s two branches and the coefficients agree (`1/√2 = √2/2`) … but the
-`List.map`/`List.sum` normalisation and the `•`-scalar matching did not close under `simp`/`ring_nf`
-in the time budgeted.  It is a computation, not a mathematical gap."  Discharged here.
+`FormalRV/Examples/DJ/Parsed.lean` recorded this as **owed, not proved**: "`branchOver` over a
+one-wire band emits exactly `minusAt`'s two branches and the coefficients agree (`1/√2 = √2/2`) …
+but the `List.map`/`List.sum` normalisation and the `•`-scalar matching did not close under
+`simp`/`ring_nf` in the time budgeted.  It is a computation, not a mathematical gap."  Discharged
+here.
 
 In rail, not in `DJParsed`, because `kickbackCX`, `djOracle`, `dj`, `mcz` and `groverOracle` all
 need the same object.  Stated against `Basis.minusAt` (`Basis/MinusKickback.lean`) rather than
@@ -517,8 +520,8 @@ private theorem inv_sqrt2_C :
 -- `setAt_eq_update'` was here, private, and is deleted: §11c's public `setAt_eq_update` is the
 --   same statement and sits above its only consumer.  Its own docstring asked for exactly this
 --   ("should be re-pointed here"), so the private copy was retired rather than kept beside a
---   public twin.  A third copy still lives at `FormalRV/Examples/DJ/Parsed.lean` — out of this lane, but it is
---   now the only remaining duplicate (`one-canonical-proof-path-no-second-rail`).
+--   public twin.  A third copy still lives at `FormalRV/Examples/DJ/Parsed.lean` — out of this
+--   lane, but it is now the only remaining duplicate (`one-canonical-proof-path-no-second-rail`).
 
 /-- **`|−⟩_q[e]` on top of a basis writer is `minusAt`.**  The `⊗` runs the right
     writer on the single branch the left one produced, so the whole state is `minusAt` at the

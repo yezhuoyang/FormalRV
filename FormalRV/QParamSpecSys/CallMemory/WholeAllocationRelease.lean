@@ -6,8 +6,8 @@ import FormalRV.QParamSpecSys.SSA.WholeTraceSSA
 
 This module returns a complete owned allocation using linear premises (`keys_unique`, `step_all`,
 `memory`). It proves the lifetime transition, including shape, distinct identities, readiness and
-chronology, and avoids repeatedly searching the whole live ledger once per released key during a closed
-kernel computation.
+chronology, and avoids repeatedly searching the whole live ledger once per released key during a
+closed kernel computation.
 -/
 namespace FormalRV.QParamSpecSys.WholeAllocationRelease
 open FormalRV.System.SysProg Lifetimes
@@ -38,7 +38,7 @@ theorem step_all (timing : SysParams) (env : String → Nat) (before : Ledger)
     obtain ⟨lease, liveMember, equal⟩ := List.mem_map.mp member
     subst key
     apply List.any_eq_true.mpr
-    exact ⟨lease, liveMember, by simpa using! List.all_eq_true.mp ready lease liveMember⟩
+    exact ⟨lease, liveMember, by simpa using List.all_eq_true.mp ready lease liveMember⟩
   have emptyWork : workspaceKeys env op = [] := by
     simp only [workspaceKeys, noWork, keysOf, List.flatMap_nil]
   have shape : shapeOK env op = true := by

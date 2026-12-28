@@ -10,9 +10,6 @@ open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation
 open FormalRV.Shor.Program.GateLang
 
-set_option maxRecDepth 20000
-set_option maxHeartbeats 2000000
-
 def environment (count base : Nat) : Environment := { vars := [("n", count), ("base", base)] }
 
 def expanded (source : FormalRV.QParamQEC.Syntax.SourceFile) (count base : Nat) :=
@@ -42,7 +39,7 @@ theorem loop_bounds (count base : Nat) :
   obtain ⟨trip, inside, rfl⟩ := List.mem_map.mp member
   have hi : trip < count := by
     simpa [CheckedExecution.sourceContext, environment, Instrument.Context.index, nexpr_eval]
-      using! List.mem_range.mp inside
+      using List.mem_range.mp inside
   simp [DynamicFileScope.sourceBounds, DynamicFileScope.dataFactor,
     CheckedExecution.sourceContext, environment, Instrument.Context.site,
     Instrument.Context.index, nexpr_eval, addressed_pairs count base trip hi]
@@ -57,7 +54,7 @@ theorem gadget_bounds (count base : Nat) :
   obtain ⟨trip, inside, rfl⟩ := List.mem_map.mp member
   have hi : trip < count := by
     simpa [CheckedExecution.sourceContext, environment, Instrument.Context.index, nexpr_eval]
-      using! List.mem_range.mp inside
+      using List.mem_range.mp inside
   simp [DynamicFileScope.sourceBounds, DynamicFileScope.dataFactor,
     CheckedExecution.sourceContext, environment, Instrument.Context.site,
     Instrument.Context.called, Instrument.mapAt, Instrument.Context.index, nexpr_eval,
@@ -70,7 +67,7 @@ theorem loop_declared_bounds (count base : Nat) :
       ((CorpusLoopMerge.source.progQubits.getD (.lit 0)).eval
         (environment count base).vars (environment count base).arrays)
       (expanded CorpusLoopMerge.source count base) = true := by
-  simpa [CorpusLoopMerge.source, environment, nexpr_eval] using! loop_bounds count base
+  simpa [CorpusLoopMerge.source, environment, nexpr_eval] using loop_bounds count base
 
 /-- Gadget formal arguments and the actual identity placement preserve the declared bounds. -/
 theorem gadget_declared_bounds (count base : Nat) :
@@ -78,7 +75,7 @@ theorem gadget_declared_bounds (count base : Nat) :
       ((CorpusGadgetLoop.source.progQubits.getD (.lit 0)).eval
         (environment count base).vars (environment count base).arrays)
       (expanded CorpusGadgetLoop.source count base) = true := by
-  simpa [CorpusGadgetLoop.source, environment, nexpr_eval] using! gadget_bounds count base
+  simpa [CorpusGadgetLoop.source, environment, nexpr_eval] using gadget_bounds count base
 
 theorem old_loop_width_refused :
     DynamicFileScope.sourceBounds 2 (expanded CorpusLoopMerge.source 1 1) = false := by

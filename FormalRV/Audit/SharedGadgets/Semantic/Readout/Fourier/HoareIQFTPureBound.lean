@@ -14,8 +14,8 @@ import FormalRV.Shor.EkeraHastad.EkeraHastad
 /-!
 # The good-pair bound for the pure readout state: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTPureBound` that read no
-program: `pure_isometry_event_error`. CainXu2026 and GidneyEkera2021 use them.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTPureBound`
+that read no program: `pure_isometry_event_error`. CainXu2026 and GidneyEkera2021 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTPureBound` keeps the rest.
 -/
 
@@ -60,6 +60,6 @@ theorem pure_isometry_event_error (dim : Nat) (event : Finset (Fin (2 ^ dim)))
     rw [← Matrix.mul_sub, sum_normSq_isometry U hU]
   have he := born_event_sub_le_twice_sqrt event (U * ψ) (U * φ) δ hδ hp hq
     (by rw [heq]; exact hd)
-  simpa only [pure_diagonal_re] using! he
+  simpa only [pure_diagonal_re] using he
 
 end FormalRV.Audit.GidneyEkera2021.HoareIQFTPureBound

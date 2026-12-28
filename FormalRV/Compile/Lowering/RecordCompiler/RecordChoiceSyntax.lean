@@ -3,10 +3,11 @@ import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveSyntax
 /-!
 # Decoding of complementary retained choice loops
 
-This module gives reusable decoding and branch selection for two complementary retained choice loops:
-`instructions` and `tree` give the syntax, `loop_decoding` and `decoding` its decoding, and `selected_spine`
-selects the taken branch. Bodies are supplied uniformly in their actual target environments, so retained loops
-inside an arm use the same decoding interface as ordinary statements.
+This module gives reusable decoding and branch selection for two complementary retained choice
+loops: `instructions` and `tree` give the syntax, `loop_decoding` and `decoding` its decoding, and
+`selected_spine` selects the taken branch. Bodies are supplied uniformly in their actual target
+environments, so retained loops inside an arm use the same decoding interface as ordinary
+statements.
 -/
 
 namespace FormalRV.Compile.RecordChoiceSyntax
@@ -39,7 +40,7 @@ noncomputable def loop_decoding (env : Environment) (name : String) (bound : Idx
     have receipt := inside (EnvironmentTransport.bind env name i)
     rw [ScopedControlLowering.pack_spine, ScopedControlLowering.normalized receipt]
     simpa only [CheckedExecution.targetContext, EnvironmentTransport.bind, Environment.eval,
-      nexpr_eval, Nat.zero_add] using! TargetContinuation.budget receipt 1
+      nexpr_eval, Nat.zero_add] using TargetContinuation.budget receipt 1
   · exact .nil
 
 noncomputable def decoding (env : Environment) (serial : Nat) (guard : IdxExpr)

@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBackConditional.
 /-!
 # Add-back cell callers from the canonical conditional row
 
-This module lets the existing cell callers consume both readings of the canonical conditional add-back
-source row: `rows_of_source` gives the two readings, `context` and `parameters` the caller's context
-(`context_values`, `context_record_base`), and `cells_from_source`, `cells` and `source_contract` the cell
-contracts.
+This module lets the existing cell callers consume both readings of the canonical conditional
+add-back source row: `rows_of_source` gives the two readings, `context` and `parameters` the
+caller's context (`context_values`, `context_record_base`), and `cells_from_source`, `cells` and
+`source_contract` the cell contracts.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackSourceCells
 
@@ -59,7 +57,7 @@ theorem context_values (c : Ctx) (dim off bits p cb rOff : Nat) :
     ∀ n, (context c dim off bits p cb rOff).lookupVar n =
       (parameters dim off bits p cb rOff n : ℂ) := by
   intro n
-  simp [context, parameters, Ctx.lookupVar] <;> split_ifs <;> simp_all
+  simp [context, parameters, Ctx.lookupVar]; split_ifs <;> simp_all
 
 theorem context_record_base (F : Nat) (c : Ctx) (dim off bits p cb rOff : Nat) :
     ∃ w, row.qWidth = some w ∧ (context c dim off bits p cb rOff).recBase =

@@ -134,7 +134,7 @@ theorem Capsule.close {gs : GadgetEnv} {sfuel : Nat} {policy : Synthesis.Policy}
     have h := PendingApproximation.seq hp.approximation hflush hc.commutes hc.initial
       hc.preserves hc.error_nonneg hc.ideal_amp_nonneg hc.target_bound hc.ideal_lipschitz
     have hh := PendingApproximation.empty_iff.mp h
-    simpa only [ApproxLowersUpToJunkOn, c_eval_useq, c_eval] using! hh
+    simpa only [ApproxLowersUpToJunkOn, c_eval_useq, c_eval] using hh
 
 /-- A closed top-level capsule yields successful actual compilation and interpretation, with
 its already-constructed bound. Source calls are interpreted through the existing elaborator. -/

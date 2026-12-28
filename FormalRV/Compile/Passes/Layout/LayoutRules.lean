@@ -8,7 +8,8 @@ import FormalRV.Compile.Admission.RecursiveResourceEnvelope
 /-!
 # L5 — layout, VQEC → QEC, as inference rules
 
-Design: `docs/design/QPPM_TO_QEC_PASSES.md` §3.3.  OCaml twin: `compiler/lib/qppm_to_qec/lower_resolve.ml` and `compiler/lib/qppm_to_qec/lower_alloc.ml`.
+Design: `docs/design/QPPM_TO_QEC_PASSES.md` §3.3.  OCaml twin:
+`compiler/lib/qppm_to_qec/lower_resolve.ml` and `compiler/lib/qppm_to_qec/lower_alloc.ml`.
 
 The judgement `Lays Γ v q Γ'` has three components in `Γ`:
 
@@ -58,7 +59,8 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Compile.RecursiveResourceEnvelope (levels)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand rvDatabase FusedGate FuseKind Trio
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand rvDatabase FusedGate FuseKind Trio
   toffPorts toffRecords toffV)
 open FormalRV.Compile.Passes.QecSemantics (surgeryBlock parentBlocks Env)
 open FormalRV.Compile.PreparationExecution (arity)
@@ -160,7 +162,8 @@ def slotEq (a b : IdxExpr) : Bool :=
 
 /-- One slot lies above the other as polynomials, at every point. -/
 def sepPoly (a b : IdxExpr) : Bool :=
-  FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm (.add a (.lit 1))) (FormalRV.Symbolic.norm b) ||
+  FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm (.add a (.lit 1)))
+    (FormalRV.Symbolic.norm b) ||
     FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm (.add b (.lit 1))) (FormalRV.Symbolic.norm a)
 
 /-- Two slots that differ at every parameter point: different literals, a difference that
@@ -378,7 +381,8 @@ def portTarget (fam : String) (ports : List PEntry) : List Operand → Option LT
   | .data f :: ops => if f.lfam = fam then (portTarget fam ports ops).map (f :: ·) else none
   | .port e kind :: ops =>
       match plookup e ports with
-      | some patch => (portTarget fam ports ops).map (⟨"LogicalAncilla", patch, .lit 0, kind, 0⟩ :: ·)
+      | some patch => (portTarget fam ports ops).map
+        (⟨"LogicalAncilla", patch, .lit 0, kind, 0⟩ :: ·)
       | none => none
 
 /-- The source expressions of a request: data factors and port slots. -/
@@ -422,7 +426,8 @@ parent-extraction ancillas.  `width` is the parent syndrome width. -/
 def Cursors.helper (c : Cursors) : Band := ⟨c.phys, .add c.phys (.lit 1)⟩
 def Cursors.checks (c : Cursors) (π : Protocol) : Band :=
   ⟨.add c.phys (.lit 1), .add (.add c.phys (.lit 1)) (.lit (2 * π.rounds))⟩
-def Cursors.outcome (c : Cursors) (π : Protocol) : Band := ⟨c.records, .add c.records (.lit (2 * π.rounds))⟩
+def Cursors.outcome (c : Cursors) (π : Protocol) : Band :=
+  ⟨c.records, .add c.records (.lit (2 * π.rounds))⟩
 def Cursors.syndrome (c : Cursors) (width : IdxExpr) : Band := ⟨c.syn, .add c.syn width⟩
 def Cursors.parent (c : Cursors) (π : Protocol) (width : IdxExpr) : Band :=
   ⟨(c.checks π).hi, .add (c.checks π).hi width⟩
@@ -556,7 +561,8 @@ def Cursors.EvalEq (env : Env) (c d : Cursors) : Prop :=
 /-- A self-call's reservations at the actuals: the solved recurrence, guarded by the rank. -/
 def RecInfo.reservation (ri : RecInfo) (σ : List (String × IdxExpr)) : Cursors :=
   ⟨selfReserve ri.rank (ri.solved.syn.subst σ), selfReserve ri.rank (ri.solved.phys.subst σ),
-    selfReserve ri.rank (ri.solved.logical.subst σ), selfReserve ri.rank (ri.solved.records.subst σ)⟩
+    selfReserve ri.rank (ri.solved.logical.subst σ),
+    selfReserve ri.rank (ri.solved.records.subst σ)⟩
 
 /-- The state after a self-call inside the recursive gadget's own body: the cursors past the
 solved recurrence at the actuals, reserved only at nonzero rank; every record slot a barrier
@@ -596,7 +602,8 @@ def callSlots (sums : String → Option GSum) (g : String) (args : List IdxExpr)
   | none => callWrites
 
 /-- The source slots a VQEC body may write. -/
-abbrev written (sums : String → Option GSum) (b : VProg) : List CSite := writtenBy (callSlots sums) b
+abbrev written (sums : String → Option GSum) (b : VProg) : List CSite :=
+  writtenBy (callSlots sums) b
 
 /-- The source ancilla slot a callee's port entry may hide, in the caller's terms. -/
 def PEntry.pcover (σ : List (String × IdxExpr)) : PEntry → IdxExpr
@@ -627,12 +634,14 @@ abbrev pmasks (sums : String → Option GSum) (b : VProg) : List PEntry :=
 
 /-- Where a loop trip over body `b` starts: `off` pitches past the loop's cursors, with every
 slot the body may write a barrier. -/
-def LState.trip (sums : String → Option GSum) (Γ : LState) (b : VProg) (off : IdxExpr) (W : Cursors) : LState :=
+def LState.trip (sums : String → Option GSum) (Γ : LState) (b : VProg) (off : IdxExpr)
+    (W : Cursors) : LState :=
   { cur := Γ.cur.shift off W, recs := (written sums b).map .barrier ++ Γ.recs
     ports := (pwritten sums b).map .barrier ++ Γ.ports, blk := Γ.blk, mirror := Γ.mirror }
 
 /-- After a loop of `n` trips at pitch `W`. -/
-def LState.afterLoop (sums : String → Option GSum) (Γ : LState) (b : VProg) (n : IdxExpr) (W : Cursors) (blk : Nat) : LState :=
+def LState.afterLoop (sums : String → Option GSum) (Γ : LState) (b : VProg) (n : IdxExpr)
+    (W : Cursors) (blk : Nat) : LState :=
   { cur := Γ.cur.shift n W, recs := (written sums b).map .barrier ++ Γ.recs
     ports := (pwritten sums b).map .barrier ++ Γ.ports, blk := blk, mirror := Γ.mirror }
 
@@ -650,13 +659,13 @@ abbrev famTrip (ex : List Export) (lo : IdxExpr) (v : String) : List Entry :=
   ex.map (·.entry lo (.var v))
 
 /-- A trip's entry state with the records of the trips before it: `X`, newest. -/
-def LState.tripX (sums : String → Option GSum) (Γ : LState) (b : VProg) (off : IdxExpr) (W : Cursors) (X : List Entry) :
-    LState :=
+def LState.tripX (sums : String → Option GSum) (Γ : LState) (b : VProg) (off : IdxExpr)
+    (W : Cursors) (X : List Entry) : LState :=
   { Γ.trip sums b off W with recs := X ++ (Γ.trip sums b off W).recs }
 
 /-- After a loop, with the families `X` it exports. -/
-def LState.afterLoopX (sums : String → Option GSum) (Γ : LState) (b : VProg) (n : IdxExpr) (W : Cursors) (blk : Nat)
-    (X : List Entry) : LState :=
+def LState.afterLoopX (sums : String → Option GSum) (Γ : LState) (b : VProg) (n : IdxExpr)
+    (W : Cursors) (blk : Nat) (X : List Entry) : LState :=
   { Γ.afterLoop sums b n W blk with recs := X ++ (Γ.afterLoop sums b n W blk).recs }
 
 /-- A binding a loop's last trip made, read after the loop: the trip's name `x` at its value
@@ -692,19 +701,22 @@ reserved name; its slot increases strictly with the trip, so trips write differe
 trip ends with `e`'s slot at `v` bound to `e`'s band at `v`; every entry the trip added in that
 register binds that same slot; and the family's slot at `v` is, up to normal form, a slot the
 body writes, whose barrier covers the family. -/
-def exportOK (sums : String → Option GSum) (b : VProg) (v : String) (start stop : LState) (e : Export) : Bool :=
+def exportOK (sums : String → Option GSum) (b : VProg) (v : String) (start stop : LState)
+    (e : Export) : Bool :=
   let atv (i : IdxExpr) : IdxExpr := i.subst [(e.x, .var v)]
   reserved e.x && e.x != v &&
     !(e.site.idx.freeVars []).contains v && !(e.band.lo.freeVars []).contains v &&
     !(e.band.hi.freeVars []).contains v &&
     posConst (.sub (e.site.idx.subst [(e.x, .add (.var e.x) (.lit 1))]) e.site.idx) &&
     (match lookup [] ⟨atv e.site.idx, e.site.reg⟩ stop.recs with
-     | some band => decide (FormalRV.Symbolic.norm (atv e.band.lo) = FormalRV.Symbolic.norm band.lo) &&
+     | some band => decide (FormalRV.Symbolic.norm (atv e.band.lo) =
+       FormalRV.Symbolic.norm band.lo) &&
          decide (FormalRV.Symbolic.norm (atv e.band.hi) = FormalRV.Symbolic.norm band.hi)
      | none => false) &&
     (stop.recs.take (stop.recs.length - start.recs.length)).all (fun en ↦
       en.slot.reg != e.site.reg || match en with
-        | .bound s _ => decide (FormalRV.Symbolic.norm s.idx = FormalRV.Symbolic.norm (atv e.site.idx))
+        | .bound s _ => decide (FormalRV.Symbolic.norm s.idx =
+          FormalRV.Symbolic.norm (atv e.site.idx))
         | _ => false) &&
     (written sums b).any (fun w ↦ w.reg == e.site.reg &&
       decide (FormalRV.Symbolic.norm w.idx = FormalRV.Symbolic.norm (atv e.site.idx)))
@@ -1133,12 +1145,13 @@ inductive Lays (fam : String) (π : Protocol) (nchecks : Nat) (sums : String →
       (g : IdxExpr) (gv ev : String)
       (hg : ∀ (σ : VarEnv) (aenv : ArrEnv), g.eval σ aenv = if p.eval σ aenv then 1 else 0)
       (hgfree : srcFree g = true) (hgv : reserved gv = true) (hev : reserved ev = true)
-      (hgvΓ : gv ∉ Γ.freeVars) (hevΓ : ev ∉ (⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ : LState).freeVars)
+      (hgvΓ : gv ∉ Γ.freeVars)
+        (hevΓ : ev ∉ (⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ : LState).freeVars)
       (hgvF : gv ∉ factsFV F) (hevF : ev ∉ factsFV F)
       (hgvC : gv ∉ C.freeVars []) (hevC : ev ∉ C.freeVars [])
       (ha : Lays fam π nchecks sums C (.nz g :: F) Γ a qa Γ₁)
-      (hb : Lays fam π nchecks sums C (.nz (.sub (.lit 1) g) :: F) ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩
-        b qb Γ₂)
+      (hb : Lays fam π nchecks sums C (.nz (.sub (.lit 1) g) :: F)
+        ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ b qb Γ₂)
       (hgv₁ : gv ∉ Γ₁.cur.freeVars) (hev₂ : ev ∉ Γ₂.cur.freeVars) :
       Lays fam π nchecks sums C F Γ (.ite p a b)
         (.seq (.forRange gv (.lit 0) g qa) (.forRange ev (.lit 0) (.sub (.lit 1) g) qb))
@@ -1164,7 +1177,8 @@ inductive Lays (fam : String) (π : Protocol) (nchecks : Nat) (sums : String →
       (hvW : v ∉ W.freeVars) (hvF : v ∉ factsFV F) (hvC : v ∉ C.freeVars [])
       (hbody : Lays fam π nchecks sums C (.range v lo hi :: F)
         (Γ.tripX sums b (.sub (.var v) lo) W (ex.map (·.entry lo (.var v)))) b qb Γb)
-      (hex : ∀ e ∈ ex, exportOK sums b v (Γ.tripX sums b (.sub (.var v) lo) W (ex.map (·.entry lo (.var v))))
+      (hex : ∀ e ∈ ex, exportOK sums b v
+        (Γ.tripX sums b (.sub (.var v) lo) W (ex.map (·.entry lo (.var v))))
         Γb e = true) (hexn : (ex.map (·.site.reg)).Nodup)
       (hpitch : ∀ env : Env, env.eval lo ≤ env.eval (.var v) → env.eval (.var v) < env.eval hi →
         Cursors.Within env (Γ.trip sums b (.sub (.var v) lo) W).cur Γb.cur W)
@@ -1208,8 +1222,8 @@ inductive Lays (fam : String) (π : Protocol) (nchecks : Nat) (sums : String →
   | prepare {F : List Fact} {Γ : LState} {sp : FormalRV.QParamPPM.MagicSpecies} {slot : IdxExpr}
       (hslot : srcFree slot = true) :
       Lays fam π nchecks sums C F Γ (.leaf (.prepare sp slot))
-        (.seq (.stmt (.alloc .logical (Γ.cur.prepBand sp))) (.stmt (prepStmt sp (Γ.cur.prepBand sp))))
-        (Γ.afterPrep sp slot)
+        (.seq (.stmt (.alloc .logical (Γ.cur.prepBand sp)))
+        (.stmt (prepStmt sp (Γ.cur.prepBand sp)))) (Γ.afterPrep sp slot)
   /-- A-Call: the callee's summary, instantiated at the actuals (`Call_summary.instantiate`);
   the call's rank lies below the ceiling wherever the call runs. -/
   | call {F : List Fact} {Γ : LState} {g : String} {args : List IdxExpr} {δ : IdxExpr}

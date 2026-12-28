@@ -5,11 +5,11 @@ import FormalRV.QParamSpec.Basis.Arithmetic.ConstPrepBasis
 /-!
 # Cain–Xu `if`-celled rows: `cPrepConst` and `cPrepMasked` lowerings
 
-This module binds the parsed `cPrepConst` and `cPrepMasked` blocks of `CainXu2026.prog` as `cxPrepConstReq`
-and `cxPrepMaskedReq`, the rows whose cell is an `if` (with a control wire in `cPrepMasked`), and proves
-their lowerings at `cxGadgets`: `cPrepConst_lower` and `cPrepMasked_lower`, each the shared theorem plus an
-`rfl` that checks the gadget's body. The `if` must be split before `elab_ite`. The rows themselves (§6b,
-§7b) are not proved in this module.
+This module binds the parsed `cPrepConst` and `cPrepMasked` blocks of `CainXu2026.prog` as
+`cxPrepConstReq` and `cxPrepMaskedReq`, the rows whose cell is an `if` (with a control wire in
+`cPrepMasked`), and proves their lowerings at `cxGadgets`: `cPrepConst_lower` and
+`cPrepMasked_lower`, each the shared theorem plus an `rfl` that checks the gadget's body. The `if`
+must be split before `elab_ite`. The rows themselves (§6b, §7b) are not proved in this module.
 -/
 
 set_option autoImplicit false
@@ -56,7 +56,8 @@ same family.
 
 What is **not** reusable: `ccPrepareConstRead`'s row goes through §12c's `gateCom` transplant
 because a `cuccaro_prepareConstRead` gate exists to transplant from.  Cain–Xu's `cPrepConst` has no
-`Gate`-level twin, so this row goes through §4 + §5 directly.  The `if` handling transfers; the transplant does not. -/
+`Gate`-level twin, so this row goes through §4 + §5 directly.  The `if` handling transfers; the
+transplant does not. -/
 
 -- `constFlip_fold_eq` is in `ConstPrepBasis` (opened above as `BasisConstPrep`): `cPrepConst` is
 --   byte-identical in `GE2021.prog`, and both papers' `mulInPlaceConst` reaches this family.

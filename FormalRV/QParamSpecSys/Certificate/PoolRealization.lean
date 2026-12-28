@@ -5,17 +5,17 @@ import FormalRV.QParamSpecSys.Core.PoolEmbedding
 # Persistent physical-slot placement for the lifetime ledger
 
 This module gives persistent physical-slot placement for the lifetime ledger. A `Placement` is only
-auxiliary proof data: the allocation transitions, identities, readiness and peak computation stay those
-of `Lifetimes`, and retained names keep their slots across every instruction (`Stable`,
+auxiliary proof data: the allocation transitions, identities, readiness and peak computation stay
+those of `Lifetimes`, and retained names keep their slots across every instruction (`Stable`,
 `step_placement`). `Realizes` relates a run to a placement (`Realizes.run`, `Realizes.append`,
 `Realizes.split`, `Realizes.peak_le`), and `run_realizes`, `initial_pool_minimal`,
 `certificate_realizes` and `certificate_pool_minimal` are the main results.
 
 ## Scope
 
-Slots are homogeneous capacity units. This does not establish geometric packing, routing latency, reset
-or partial-trace semantics, or a physical factory implementation. A returned slot is not presumed to
-contain a fresh quantum state; reuse still requires the checked reset.
+Slots are homogeneous capacity units. This does not establish geometric packing, routing latency,
+reset or partial-trace semantics, or a physical factory implementation. A returned slot is not
+presumed to contain a fresh quantum state; reuse still requires the checked reset.
 -/
 
 namespace FormalRV.QParamSpecSys.PoolRealization
@@ -40,7 +40,7 @@ theorem placement_live_le {capacity : Nat} {ledger : Ledger}
     (placement : Placement capacity ledger) (unique : (ledger.live.map Lease.key).Nodup) :
     ledger.live.length ≤ capacity := by
   have bound := Fintype.card_le_of_embedding placement
-  simpa [Fintype.card_coe, liveKeys_card ledger unique] using! bound
+  simpa [Fintype.card_coe, liveKeys_card ledger unique] using bound
 
 theorem placement_exists (capacity : Nat) (ledger : Ledger)
     (unique : (ledger.live.map Lease.key).Nodup) (bound : ledger.live.length ≤ capacity) :
@@ -202,7 +202,7 @@ theorem initial_pool_minimal {P : SysParams} {env : String → Nat} {ops : List 
   constructor
   · rintro ⟨incoming, outgoing, realized⟩
     have inputBound := placement_live_le incoming (initial_unique inputs unique)
-    exact realized.peak_le (initial_unique inputs unique) (by simpa [initial] using! inputBound)
+    exact realized.peak_le (initial_unique inputs unique) (by simpa [initial] using inputBound)
   · intro bound
     have inputBound := (initial_live_le_peak inputs).trans ((run_peak_mono checked).trans bound)
     obtain ⟨incoming⟩ := placement_exists capacity (initial inputs)

@@ -4,31 +4,35 @@ import FormalRV.Examples.Grover.GadgetSpec
 /-!
 # Grover level 3: the closed form of the marked amplitude
 
-This module is the circuit-free third level of the Grover success proof and works on the two-real amplitude
-summary only, with no `Circ`, `c_eval` or `Matrix`. `rawStep` is one Grover iterate on the (marked, unmarked)
-amplitude pair, `rot` the rotation by `2θ` and `phys` the change of variables between them; `rot_closed` and
-`rawStep_iterate` give the closed form, so that `groverAmp n k`, the pair after `k` iterates from the uniform
-state, is `(sin((2k+1)θ), cos((2k+1)θ) / √(2^n - 1))` with `θ = groverAngle n` (`groverAmp_closed`). The
-headline `groverProb_eq_sq` proves `groverProb n k = (groverAmp n k).1 ^ 2` for `2 ≤ n` (`groverProb_eq_sq_of`
-needs only `1 < 2^n`), the `L2Shim` section joins the iterate to a local copy of L2's recursion, also at L2's
-natural-number base (`aSeqR_eq_groverAmp_natCast`), and controls at `n = 2` and `n = 3` close the file.
+This module is the circuit-free third level of the Grover success proof and works on the two-real
+amplitude summary only, with no `Circ`, `c_eval` or `Matrix`. `rawStep` is one Grover iterate on the
+(marked, unmarked) amplitude pair, `rot` the rotation by `2θ` and `phys` the change of variables
+between them; `rot_closed` and `rawStep_iterate` give the closed form, so that `groverAmp n k`, the
+pair after `k` iterates from the uniform state, is `(sin((2k+1)θ), cos((2k+1)θ) / √(2^n - 1))` with
+`θ = groverAngle n` (`groverAmp_closed`). The headline `groverProb_eq_sq` proves
+`groverProb n k = (groverAmp n k).1 ^ 2` for `2 ≤ n` (`groverProb_eq_sq_of` needs only `1 < 2^n`),
+the `L2Shim` section joins the iterate to a local copy of L2's recursion, also at L2's
+natural-number base (`aSeqR_eq_groverAmp_natCast`), and controls at `n = 2` and `n = 3` close the
+file.
 
-The proof has three levels: L1, circuit to state (one iterate maps `superOf S α F` to `superOf S α' F`);
-L2, state to amplitudes (the unmarked amplitudes stay equal, leaving a two-real linear recurrence,
-`Grover/L2.lean`); L3, this file, amplitudes to `a k = sin((2k+1)θ)`. `groverProb` is the reference
-value inside the shipped `groverS`, so `groverProb_eq_sq` says that the paper's `sin²((2k+1)θ)` is the
-squared marked amplitude. The `2 ≤ n` that `GroverW.hn` supplies is carried, not needed:
-`one_lt_two_pow_of_ne_zero` and `groverProb_eq_sq_of_ne_zero` need only `n ≠ 0`.
+The proof has three levels: L1, circuit to state (one iterate maps `superOf S α F` to
+`superOf S α' F`); L2, state to amplitudes (the unmarked amplitudes stay equal, leaving a two-real
+linear recurrence, `Grover/L2.lean`); L3, this file, amplitudes to `a k = sin((2k+1)θ)`.
+`groverProb` is the reference value inside the shipped `groverS`, so `groverProb_eq_sq` says that
+the paper's `sin²((2k+1)θ)` is the squared marked amplitude. The `2 ≤ n` that `GroverW.hn` supplies
+is carried, not needed: `one_lt_two_pow_of_ne_zero` and `groverProb_eq_sq_of_ne_zero` need only
+`n ≠ 0`.
 
 ## Scope
 
-`rawStep_apply` restates `rawStep` (closed by `ring`); that `rawStep` is what one iterate of the program
-does is proved in L2 (`l1Update_twoValR`), not here. `L2Shim` (§7) is a local copy of L2's recursion
-kept so the join can be stated; it is a self-consistency check, not an import. At `n = 2` the unmarked
-amplitude vanishes (`groverAmp 2 1 = (1, 0)`), so a wrong `/√(N−1)` denominator would pass there; the
-`n = 3` controls (`groverAmp_three_zero`, `groverAmp_three_one`) discriminate. `twoTheta_satisfiable`
-exhibits `θ = arcsin (1/√N)` at every `1 < N`, so the general lemmas are not vacuous. Every control is a
-theorem: the file uses no `sorry`, `decide`, `native_decide` or `#guard`.
+`rawStep_apply` restates `rawStep` (closed by `ring`); that `rawStep` is what one iterate of the
+program does is proved in L2 (`l1Update_twoValR`), not here. `L2Shim` (§7) is a local copy of L2's
+recursion kept so the join can be stated; it is a self-consistency check, not an import. At `n = 2`
+the unmarked amplitude vanishes (`groverAmp 2 1 = (1, 0)`), so a wrong `/√(N−1)` denominator would
+pass there; the `n = 3` controls (`groverAmp_three_zero`, `groverAmp_three_one`) discriminate.
+`twoTheta_satisfiable` exhibits `θ = arcsin (1/√N)` at every `1 < N`, so the general lemmas are not
+vacuous. Every control is a theorem: the file uses no `sorry`, `decide`, `native_decide` or
+`#guard`.
 -/
 
 namespace FormalRV.Examples.Grover.Spec.L3
@@ -84,7 +88,7 @@ theorem rot_closed (θ : ℝ) (k : ℕ) :
       push_cast; ring
     rw [Prod.ext_iff]
     refine ⟨?_, ?_⟩ <;>
-      simp only [rot, h, Real.sin_add, Real.cos_add] <;> ring
+      simp only [rot, h, Real.sin_add, Real.cos_add]; ring
 
 /-! ## §3.  The bridge. -/
 
@@ -172,7 +176,7 @@ theorem twoTheta_satisfiable (hN : 1 < N) :
   have hN0 : (0:ℝ) < N := by linarith
   have h1 : (1:ℝ) ≤ Real.sqrt N := by
     have := Real.sqrt_le_sqrt hN.le
-    simpa using! this
+    simpa using this
   have hb1 : 1 / Real.sqrt N ≤ 1 := by rw [div_le_one (by linarith)]; linarith
   have hb2 : -1 ≤ 1 / Real.sqrt N := by
     have : (0:ℝ) ≤ 1 / Real.sqrt N := by positivity
@@ -190,7 +194,7 @@ theorem one_le_two_pow (n : ℕ) : (1:ℝ) ≤ (2:ℝ) ^ n := one_le_pow₀ (by 
 
 theorem one_le_sqrt_two_pow (n : ℕ) : (1:ℝ) ≤ Real.sqrt ((2:ℝ) ^ n) := by
   have := Real.sqrt_le_sqrt (one_le_two_pow n)
-  simpa using! this
+  simpa using this
 
 /-- The `Real.sin_arcsin` side conditions, discharged — at every `n`, no hypothesis. -/
 theorem arcsin_arg_bounds (n : ℕ) :

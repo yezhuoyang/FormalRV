@@ -249,7 +249,6 @@ theorem sqAdd_hi {n si X j : Nat} (hj : j < 2) :
 
 /-! ## Complement, add, complement -/
 
-set_option maxHeartbeats 2000000 in
 /-- **Complement by a loop of `X`, the padded addition, complement**: the addend `A`, on the
 slice wires and the pad, is subtracted from the window.  A run of `w + rr − 1` releases. -/
 theorem xSub_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (v1 v3 : String)
@@ -329,7 +328,6 @@ theorem xSub_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (v1 v3 : String)
 
 /-! ## The steps -/
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqSquareStep(n, si, xB, pB, vB, cB, cb)` on words**, called on the caller's wires.  With
 the argument `X`, a clear pad, the window `Y` of `n + 1 − si` wires from bit `2·si + 1` of the
 square, and clear carries and records, the step's addend is subtracted from the window; the
@@ -444,7 +442,6 @@ theorem squareStep_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List G
   · simp [nexpr_eval]
   · simp [nexpr_eval]
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqSquareUnstep(n, si, xB, pB, vB, cB, cb)` on words**, called on the caller's wires: the
 step's addend is added into the window of `n + 1 − si` wires from bit `2·si + 1`. -/
 theorem squareUnstep_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr)
@@ -733,7 +730,6 @@ theorem cx_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (a t : GExpr) (ca ct :
   rw [exec_CX iqGadgets ae dim true tape d env W hs a t (by rw [ha]; exact hca)
     (by rw [ht]; exact hct) (by rw [ha, ht]; exact hne), ha, ht]
 
-set_option maxHeartbeats 4000000 in
 /-- **The sign extension and the step of bit `k`**, from a word whose square register holds
 `Vk` over `r` records of earlier steps: the register becomes the step's value and the step's
 `n − k` records follow the earlier ones. -/
@@ -808,7 +804,6 @@ theorem squareBody_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (a t : GExpr)
     cw rw cb0 hargs hW hk (by omega) L (by omega) (by omega) X (sqExt n k Vk >>> (2 * k + 1))
     ⟨c, g1, none, p0 + 2 * r⟩ rfl hX1 hP1 hY1 hC1 hR1) conv2
 
-set_option maxHeartbeats 4000000 in
 /-- **The inverse step of bit `i` and the sign extension undone**, from a word whose square
 register holds `Vk` over `r` records of earlier steps. -/
 theorem squareInvBody_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr)
@@ -883,7 +878,6 @@ theorem squareInvBody_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : Lis
 
 /-! ## The squarer -/
 
-set_option maxHeartbeats 8000000 in
 /-- **`iqSquare(n, xB, pB, vB, cB, cb)` on words**, called on the caller's wires.  With the
 argument `X` on `[xB, xB + n)`, a clear pad, the square register `V` on `[vB, vB + 2·n)`, and
 clear carries and records, the register becomes `sqVal n X V`; the argument, the pad and the
@@ -992,7 +986,6 @@ theorem square_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr
       simp [nexpr_eval]) (by simp [nexpr_eval]) (by omega) (by omega) (by omega) ⟨_, _, none, _⟩
       rfl).trans (congrArg (fun G ↦ WRun.st (WState.setWord ⟨_, _, none, _⟩ G)) convF)
 
-set_option maxHeartbeats 8000000 in
 /-- **`iqSquareInv(n, xB, pB, vB, cB, cb)` on words**, called on the caller's wires, `n ≥ 2`:
 the squarer's steps in reverse, each adding its addend back.  The square register `V` becomes
 `sqInvVal n X V`, and the `sqRel n` records hold the outcomes in order. -/

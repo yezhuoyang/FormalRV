@@ -3,10 +3,10 @@ import FormalRV.QParamSpecSys.SourceAssembly.SourceServices
 /-!
 # Attaching a proved memory peak to the source certificate
 
-This module attaches an already proved memory peak to the canonical source certificate (`ofPeak`, with
-`copyMemoryActions` and `copyMemoryActions_final`). Arithmetic is proved on an explicit natural number
-before specializing to a large closed caller; the same memory execution, declarations, source layout and
-service admission are kept.
+This module attaches an already proved memory peak to the canonical source certificate (`ofPeak`,
+with `copyMemoryActions` and `copyMemoryActions_final`). Arithmetic is proved on an explicit natural
+number before specializing to a large closed caller; the same memory execution, declarations, source
+layout and service admission are kept.
 -/
 namespace FormalRV.QParamSpecSys.SourceAdmissionAssembly
 open FormalRV.System.SysProg FormalRV.QParamSys.Parser MachineContract

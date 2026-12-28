@@ -6,18 +6,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3InitValue
 /-!
 # Copy, lookup and uncopy of the coherent gLoop3 row on label pairs
 
-This module reads the coherent `gLoop3` row's first three calls (copy, lookup, uncopy) from their parsed rows
-on pairs of labels: the cascade's row moves a pair exactly by the cascade map (`cx_pair_gen`); the lookup's
-row, with its release records forgotten, moves a pair of labels with clean products and records to the
-looked-up labels (`lk_rows`). `init_labels` shows that the three calls take the input label to `labR` with the
-residue lane holding `g^(dlog mod 2^(2w3)) mod p`.
+This module reads the coherent `gLoop3` row's first three calls (copy, lookup, uncopy) from their
+parsed rows on pairs of labels: the cascade's row moves a pair exactly by the cascade map
+(`cx_pair_gen`); the lookup's row, with its release records forgotten, moves a pair of labels with
+clean products and records to the looked-up labels (`lk_rows`). `init_labels` shows that the three
+calls take the input label to `labR` with the residue lane holding `g^(dlog mod 2^(2w3)) mod p`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent
 
@@ -153,20 +149,20 @@ theorem init_labels (z d q : Nat) (hq : q < v "dim") :
       v "addrBase" + 1 * i ≠ v "addrBase" + 1 * k := by intro i k _ _ hne; omega
   -- the input label
   have l0_addr (t : Nat) (ht' : t < 2 * v "w3") : lab0 v z d (v "addrBase" + t) = false := by
-    rw [lab0_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
+    rw [lab0_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
   have l0_ctrl (i : Nat) (hi : i < 2 * v "w3") :
       lab0 v z d (v "dlogBase" + 1 + 3 * i) = d.testBit i := by
     rw [lab0_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
     congr 1; omega
   have l0_target (j : Nat) (hj : j < v "ell" + 1) :
       lab0 v z d (v "resBase" + 1 + 3 * j) = false := by
-    rw [lab0_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
+    rw [lab0_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
   have l0_pp (k : Nat) (hk : k < 2 ^ (2 * v "w3")) : lab0 v z d (v "ppBase" + k) = false := by
-    rw [lab0_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
+    rw [lab0_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
   have l0_rec (k : Nat)
       (hk : k < HoareLookupWriters.records (HoareLoop3InitCalls.lookupValues v)) :
       lab0 v z d (v "cb" + k) = false := by
-    rw [lab0_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
+    rw [lab0_ite]; simp (disch := omega) only [ite_eq_left, ite_self]
   -- after the copy
   set X := cpMap v (lab0 v z d) with hX
   have X_off (q : Nat) (hq' : ∀ i < 2 * v "w3", q ≠ v "addrBase" + 1 * i) :

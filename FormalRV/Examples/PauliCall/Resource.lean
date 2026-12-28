@@ -7,19 +7,20 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
 # Resource column of `PauliCall.prog`
 
 This module reads the gadgets, program, defines and both spec rows of
-`FormalRV/Examples/PauliCall/PauliCall.prog` as parses (`g94`, `p94`, `d94`, `r94`, `r94L`) and computes costs
-through `elabAt`: `loadConst_cost` gives the gadget's Clifford count as the popcount of the constant, and
-`p94_cost` the program's. It proves that both declared resource lines hold (`r94L_specCostOK`,
-`r94_specCostOK`), that a wrong Clifford count is rejected (`r94_refutes_a_wrong_clifford`,
-`r94L_refutes_a_wrong_clifford`), and that the register width is the wrong count at a sparse constant
-(`r94_refutes_the_width_at_a_sparse_constant`) and agrees only when all bits are set
-(`r94_width_is_right_at_all_bits_set`).
+`FormalRV/Examples/PauliCall/PauliCall.prog` as parses (`g94`, `p94`, `d94`, `r94`, `r94L`) and
+computes costs through `elabAt`: `loadConst_cost` gives the gadget's Clifford count as the popcount
+of the constant, and `p94_cost` the program's. It proves that both declared resource lines hold
+(`r94L_specCostOK`, `r94_specCostOK`), that a wrong Clifford count is rejected
+(`r94_refutes_a_wrong_clifford`, `r94L_refutes_a_wrong_clifford`), and that the register width is
+the wrong count at a sparse constant (`r94_refutes_the_width_at_a_sparse_constant`) and agrees only
+when all bits are set (`r94_width_is_right_at_all_bits_set`).
 
-The `if` in `loadConst` is decided at elaboration, so cell `i` is an `X` when bit `i` of the constant is set
-and `skip` otherwise: the Clifford count is `popc(n, cst)`, which equals the width `n` only at
-`cst = 2^n - 1`, the point a check of "the loop runs `n` times" would pick. The costs are those of the `elabAt`
-rail; the `toCircFreshInlined` rail inlines the call by another route and is not covered. Only the five
-`Cost` keys are checked by `specCostOK`; the declared `depth`, `width`, `ops` and `qubits` are not proved here.
+The `if` in `loadConst` is decided at elaboration, so cell `i` is an `X` when bit `i` of the
+constant is set and `skip` otherwise: the Clifford count is `popc(n, cst)`, which equals the width
+`n` only at `cst = 2^n - 1`, the point a check of "the loop runs `n` times" would pick. The costs
+are those of the `elabAt` rail; the `toCircFreshInlined` rail inlines the call by another route and
+is not covered. Only the five `Cost` keys are checked by `specCostOK`; the declared `depth`,
+`width`, `ops` and `qubits` are not proved here.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -30,7 +31,8 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
-open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ sum_bitmask cost_unrollAsc_const cost_unrollAsc_sum)
+open FormalRV.QParamSpec.BasisCostAlgebra
+  (popcN popcN_succ sum_bitmask cost_unrollAsc_const cost_unrollAsc_sum)
 
 -- The parse environment `PauliCall`'s cost lemmas elaborate against.
 prog_env g94 from "FormalRV/Examples/PauliCall/PauliCall.prog"

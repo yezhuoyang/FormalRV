@@ -4,9 +4,9 @@ import FormalRV.QParamSpecPPM.Capsules.QuarterFrameClosure
 /-!
 # Frame closure of conditional gadget junk
 
-This module proves strong data-marginal closure and future-resource cleanliness for conditional gadget
-junk (`projected_clean`, `frameClosed`, `preserves_clean`). The guarding record is erased with the other
-resources, so its dephasing does not alter data.
+This module proves strong data-marginal closure and future-resource cleanliness for conditional
+gadget junk (`projected_clean`, `frameClosed`, `preserves_clean`). The guarding record is erased
+with the other resources, so its dephasing does not alter data.
 -/
 
 set_option autoImplicit false
@@ -38,7 +38,7 @@ theorem frameClosed {dim r : Nat} {data clean : List Nat}
     (J (BaseUCom.proj r dim true * ρ * BaseUCom.proj r dim true) +
       BaseUCom.proj r dim false * ρ * BaseUCom.proj r dim false) = _
   rw [forgetRest_add, hJ _ hp, ← forgetRest_add]
-  simpa only [conjBy, BaseUCom.proj_conjTranspose] using!
+  simpa only [conjBy, BaseUCom.proj_conjTranspose] using
     forgetRest_dephase dim r (restWires dim data) hm ρ
 
 /-- Untaken-branch identity and child preservation keep every future fresh record clean. -/

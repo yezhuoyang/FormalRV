@@ -3,14 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphCells
 /-!
 # The parsed coherent readout row and its reset guarantee
 
-This module states the parsed coherent readout row and its derived reset guarantee for arithmetic callers:
-`mx_source_rows` shows that all authored conditional state rows hold for the maintained readout command, and
-`mx_reset_cells` recovers the reset of the measured cells by consuming the actual coherent source row.
+This module states the parsed coherent readout row and its derived reset guarantee for arithmetic
+callers: `mx_source_rows` shows that all authored conditional state rows hold for the maintained
+readout command, and `mx_reset_cells` recovers the reset of the measured cells by consuming the
+actual coherent source row.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareReadoutContracts
 

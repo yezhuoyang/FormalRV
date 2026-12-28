@@ -30,16 +30,21 @@ qparmspec_defs cucGD from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
 
 qparmspec_def ccMAJR from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccMAJ"
 
-theorem ccMAJ_resource_is_the_parse : ccMAJR.resource = [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7), (ResKey.clifford, SExpr.lit 2), (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0), (ResKey.depth, SExpr.lit 3), (ResKey.toffdepth, SExpr.lit 1), (ResKey.width, SExpr.lit 1), (ResKey.ops, SExpr.lit 3)] := rfl
+theorem ccMAJ_resource_is_the_parse : ccMAJR.resource =
+    [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7), (ResKey.clifford, SExpr.lit 2),
+    (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0), (ResKey.depth, SExpr.lit 3),
+    (ResKey.toffdepth, SExpr.lit 1), (ResKey.width, SExpr.lit 1), (ResKey.ops, SExpr.lit 3)] := rfl
 
 theorem ccMAJ_resource_is_not_empty : ccMAJR.resource ≠ [] := by
   rw [ccMAJ_resource_is_the_parse]; simp
 
 theorem ccMAJ_cost (a : Nat) (b : Nat) (cw : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt cucG [] 16 env
-        (Circ.call "ccMAJ" [GExpr.lit a, GExpr.lit b, GExpr.lit cw] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := rfl
+        (Circ.call "ccMAJ" [GExpr.lit a, GExpr.lit b, GExpr.lit cw] MapExpr.idM)) =
+        some { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := rfl
 
-theorem ccMAJ_specCostOK (F : Nat) (c : Ctx) : specCostOK ccMAJR cucGD F c { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := by
+theorem ccMAJ_specCostOK (F : Nat) (c : Ctx) :
+    specCostOK ccMAJR cucGD F c { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := by
   intro key val hmem
   rw [ccMAJ_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
@@ -66,16 +71,21 @@ theorem ccMAJ_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cl
 
 qparmspec_def ccUMAR from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccUMA"
 
-theorem ccUMA_resource_is_the_parse : ccUMAR.resource = [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7), (ResKey.clifford, SExpr.lit 2), (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0), (ResKey.depth, SExpr.lit 3), (ResKey.toffdepth, SExpr.lit 1), (ResKey.width, SExpr.lit 1), (ResKey.ops, SExpr.lit 3)] := rfl
+theorem ccUMA_resource_is_the_parse : ccUMAR.resource =
+    [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7), (ResKey.clifford, SExpr.lit 2),
+    (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0), (ResKey.depth, SExpr.lit 3),
+    (ResKey.toffdepth, SExpr.lit 1), (ResKey.width, SExpr.lit 1), (ResKey.ops, SExpr.lit 3)] := rfl
 
 theorem ccUMA_resource_is_not_empty : ccUMAR.resource ≠ [] := by
   rw [ccUMA_resource_is_the_parse]; simp
 
 theorem ccUMA_cost (a : Nat) (b : Nat) (cw : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt cucG [] 16 env
-        (Circ.call "ccUMA" [GExpr.lit a, GExpr.lit b, GExpr.lit cw] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := rfl
+        (Circ.call "ccUMA" [GExpr.lit a, GExpr.lit b, GExpr.lit cw] MapExpr.idM)) =
+        some { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := rfl
 
-theorem ccUMA_specCostOK (F : Nat) (c : Ctx) : specCostOK ccUMAR cucGD F c { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := by
+theorem ccUMA_specCostOK (F : Nat) (c : Ctx) :
+    specCostOK ccUMAR cucGD F c { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := by
   intro key val hmem
   rw [ccUMA_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
@@ -102,16 +112,21 @@ theorem ccUMA_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cl
 
 qparmspec_def ccMAJinvR from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccMAJinv"
 
-theorem ccMAJinv_resource_is_the_parse : ccMAJinvR.resource = [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7), (ResKey.clifford, SExpr.lit 2), (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0), (ResKey.depth, SExpr.lit 3), (ResKey.toffdepth, SExpr.lit 1), (ResKey.width, SExpr.lit 1), (ResKey.ops, SExpr.lit 3)] := rfl
+theorem ccMAJinv_resource_is_the_parse : ccMAJinvR.resource =
+    [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7), (ResKey.clifford, SExpr.lit 2),
+    (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0), (ResKey.depth, SExpr.lit 3),
+    (ResKey.toffdepth, SExpr.lit 1), (ResKey.width, SExpr.lit 1), (ResKey.ops, SExpr.lit 3)] := rfl
 
 theorem ccMAJinv_resource_is_not_empty : ccMAJinvR.resource ≠ [] := by
   rw [ccMAJinv_resource_is_the_parse]; simp
 
 theorem ccMAJinv_cost (a : Nat) (b : Nat) (cw : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt cucG [] 16 env
-        (Circ.call "ccMAJinv" [GExpr.lit a, GExpr.lit b, GExpr.lit cw] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := rfl
+        (Circ.call "ccMAJinv" [GExpr.lit a, GExpr.lit b, GExpr.lit cw] MapExpr.idM)) =
+        some { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := rfl
 
-theorem ccMAJinv_specCostOK (F : Nat) (c : Ctx) : specCostOK ccMAJinvR cucGD F c { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := by
+theorem ccMAJinv_specCostOK (F : Nat) (c : Ctx) :
+    specCostOK ccMAJinvR cucGD F c { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := by
   intro key val hmem
   rw [ccMAJinv_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
@@ -143,16 +158,22 @@ qparmspec_defs maddGD from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 
 qparmspec_def gidneyInteriorR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyInterior"
 
-theorem gidneyInterior_resource_is_the_parse : gidneyInteriorR.resource = [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7), (ResKey.clifford, SExpr.lit 3), (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0), (ResKey.depth, SExpr.lit 4), (ResKey.toffdepth, SExpr.lit 1), (ResKey.width, SExpr.lit 1), (ResKey.ops, SExpr.lit 4), (ResKey.qubits, SExpr.lit 6)] := rfl
+theorem gidneyInterior_resource_is_the_parse : gidneyInteriorR.resource =
+    [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7), (ResKey.clifford, SExpr.lit 3),
+    (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0), (ResKey.depth, SExpr.lit 4),
+    (ResKey.toffdepth, SExpr.lit 1), (ResKey.width, SExpr.lit 1), (ResKey.ops, SExpr.lit 4),
+    (ResKey.qubits, SExpr.lit 6)] := rfl
 
 theorem gidneyInterior_resource_is_not_empty : gidneyInteriorR.resource ≠ [] := by
   rw [gidneyInterior_resource_is_the_parse]; simp
 
 theorem gidneyInterior_cost (i : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt maddG [] 16 env
-        (Circ.call "gidneyInterior" [GExpr.lit i] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
+        (Circ.call "gidneyInterior" [GExpr.lit i] MapExpr.idM)) =
+        some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
 
-theorem gidneyInterior_specCostOK (F : Nat) (c : Ctx) : specCostOK gidneyInteriorR maddGD F c { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := by
+theorem gidneyInterior_specCostOK (F : Nat) (c : Ctx) : specCostOK gidneyInteriorR maddGD F c
+    { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := by
   intro key val hmem
   rw [gidneyInterior_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
@@ -180,7 +201,11 @@ theorem gidneyInterior_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (
 
 qparmspec_def gidneyFirstR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyFirst"
 
-theorem gidneyFirst_resource_is_the_parse : gidneyFirstR.resource = [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7), (ResKey.clifford, SExpr.lit 2), (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0), (ResKey.depth, SExpr.lit 3), (ResKey.toffdepth, SExpr.lit 1), (ResKey.width, SExpr.lit 1), (ResKey.ops, SExpr.lit 3), (ResKey.qubits, SExpr.lit 5)] := rfl
+theorem gidneyFirst_resource_is_the_parse : gidneyFirstR.resource =
+    [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7), (ResKey.clifford, SExpr.lit 2),
+    (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0), (ResKey.depth, SExpr.lit 3),
+    (ResKey.toffdepth, SExpr.lit 1), (ResKey.width, SExpr.lit 1), (ResKey.ops, SExpr.lit 3),
+    (ResKey.qubits, SExpr.lit 5)] := rfl
 
 theorem gidneyFirst_resource_is_not_empty : gidneyFirstR.resource ≠ [] := by
   rw [gidneyFirst_resource_is_the_parse]; simp
@@ -189,7 +214,8 @@ theorem gidneyFirst_cost  (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt maddG [] 16 env
         (Circ.call "gidneyFirst" [] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := rfl
 
-theorem gidneyFirst_specCostOK (F : Nat) (c : Ctx) : specCostOK gidneyFirstR maddGD F c { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := by
+theorem gidneyFirst_specCostOK (F : Nat) (c : Ctx) :
+    specCostOK gidneyFirstR maddGD F c { t := 7, toff := 1, cliff := 2, rot := 0, meas := 0 } := by
   intro key val hmem
   rw [gidneyFirst_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
@@ -217,16 +243,22 @@ theorem gidneyFirst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk 
 
 qparmspec_def gidneyLastR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyLast"
 
-theorem gidneyLast_resource_is_the_parse : gidneyLastR.resource = [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7), (ResKey.clifford, SExpr.lit 1), (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0), (ResKey.depth, SExpr.lit 2), (ResKey.toffdepth, SExpr.lit 1), (ResKey.width, SExpr.lit 1), (ResKey.ops, SExpr.lit 2), (ResKey.qubits, SExpr.lit 4)] := rfl
+theorem gidneyLast_resource_is_the_parse : gidneyLastR.resource =
+    [(ResKey.toffoli, SExpr.lit 1), (ResKey.t, SExpr.lit 7), (ResKey.clifford, SExpr.lit 1),
+    (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0), (ResKey.depth, SExpr.lit 2),
+    (ResKey.toffdepth, SExpr.lit 1), (ResKey.width, SExpr.lit 1), (ResKey.ops, SExpr.lit 2),
+    (ResKey.qubits, SExpr.lit 4)] := rfl
 
 theorem gidneyLast_resource_is_not_empty : gidneyLastR.resource ≠ [] := by
   rw [gidneyLast_resource_is_the_parse]; simp
 
 theorem gidneyLast_cost (m : Nat)  (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt maddG [] 16 env
-        (Circ.call "gidneyLast" [GExpr.lit (m+1)] MapExpr.idM)) = some { t := 7, toff := 1, cliff := 1, rot := 0, meas := 0 } := rfl
+        (Circ.call "gidneyLast" [GExpr.lit (m+1)] MapExpr.idM)) =
+        some { t := 7, toff := 1, cliff := 1, rot := 0, meas := 0 } := rfl
 
-theorem gidneyLast_specCostOK (F : Nat) (c : Ctx) : specCostOK gidneyLastR maddGD F c { t := 7, toff := 1, cliff := 1, rot := 0, meas := 0 } := by
+theorem gidneyLast_specCostOK (F : Nat) (c : Ctx) :
+    specCostOK gidneyLastR maddGD F c { t := 7, toff := 1, cliff := 1, rot := 0, meas := 0 } := by
   intro key val hmem
   rw [gidneyLast_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem

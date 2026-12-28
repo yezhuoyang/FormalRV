@@ -17,7 +17,8 @@ composed measure-clears of the measured-uncompute primitive `mzList`.
 semantics `mz q ↦ Function.update f q false`, the computational effect of measurement-based
 uncomputation. The reversible fragment is lowered by the existing rotation pipeline (`gateRots`,
 `lowerFlat`, `lowerGate_denote`); the new node lowers to the PPM primitives
-`mz q ↦ c = Measure Z[q] ; if c == 1 then X[q]`, a Pauli-product measurement plus a frame correction.
+`mz q ↦ c = Measure Z[q] ; if c == 1 then X[q]`, a Pauli-product measurement plus a frame
+correction.
 
 Sections: §1 the lowering and its ancilla and slot bookkeeping; §2 resource preservation
 (`countMagicT (lowerEGate g) = EGate.tcount g`, since `mz` uses no magic state); §3 the measurement
@@ -139,7 +140,7 @@ theorem clearBitFin_testBit (m q : Nat) (hq : q < m) (x : Fin (2 ^ m)) (b : Nat)
       simp
   · rw [ite_eq_right h]
     by_cases hb : b = q
-    · subst hb; rw [Function.update_self]; simpa using! h
+    · subst hb; rw [Function.update_self]; simpa using h
     · rw [Function.update_of_ne hb]
 
 /-- `M · |x⟩ = column `x` of `M` (acting on a computational basis vector). -/

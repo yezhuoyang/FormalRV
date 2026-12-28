@@ -3,11 +3,12 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
 /-!
 # `holdCtrl` notes and the `hadamards` lowering
 
-This module concerns the two GE2021 rows that are one gate or one driver instantiation, `holdCtrl` and
-`hadamards`. It proves `hadamards_lower`: the parsed `hadamards` call lowers to the contiguous Hadamard band
-`Ex1.hBandCom`. The canonical coherent `hadamards` contract is proved in `HoareCoherentPrepRows`, which
-reuses this lowering. The `holdCtrl` sections record the parsed block, the fuel at which a one-gate gadget
-lowers (`F+2`) and the row's basis action, and contain no theorem.
+This module concerns the two GE2021 rows that are one gate or one driver instantiation, `holdCtrl`
+and `hadamards`. It proves `hadamards_lower`: the parsed `hadamards` call lowers to the contiguous
+Hadamard band `Ex1.hBandCom`. The canonical coherent `hadamards` contract is proved in
+`HoareCoherentPrepRows`, which reuses this lowering. The `holdCtrl` sections record the parsed
+block, the fuel at which a one-gate gadget lowers (`F+2`) and the row's basis action, and contain no
+theorem.
 -/
 
 set_option autoImplicit false
@@ -60,7 +61,6 @@ The canonical coherent contract is proved in HoareCoherentPrepRows, which reuses
 lowering and the existing band matrix. The former zero-background row has been retired.
 -/
 
-set_option maxHeartbeats 1000000 in
 /-- the Hadamard layer, reached through a call.  `Ex1.hBandCom` is the contiguous band, and
 `hBandCom_eq_hBandComW` is what lets §14d′'s family-indexed bridge lower it. -/
 theorem hadamards_lower {aenv : ArrEnv} (dim regBase cm F : Nat) (env venv : List (String × Nat)) :

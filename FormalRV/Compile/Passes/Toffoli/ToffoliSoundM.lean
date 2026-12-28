@@ -22,8 +22,9 @@ open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL PLayout PFam FusedGate Trio phiF phiO phiL
-  toffPorts toffRecords toffV toffVLeaves toffGItems
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
+  PLayout PFam FusedGate Trio phiF phiO phiL toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
@@ -55,8 +56,8 @@ theorem vWord_asX {N : PLayout} {dc lw : Nat} {vctx : VContext} {t : LFactor} {w
       · simp only [hh, and_self, ↓reduceIte, Option.some.injEq, Prod.mk.injEq, true_and] at h ⊢
         exact h.2
 
-variable {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout} {dc k : Nat} {π : Protocol}
-  {ck : String → Nat} {πm : ProtocolM}
+variable {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout} {dc k : Nat}
+    {π : Protocol} {ck : String → Nat} {πm : ProtocolM}
 
 variable (E : Encoding M N dc lw k) (vcall : VCallAlgebra (Density lw))
   (qcall : CallAlgebra (Fin (2 ^ width)))
@@ -143,9 +144,11 @@ theorem simK_toffoli {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) {
     exact h1 _ (by simp)
   have h₁01 := h01 x₁ hx₁P
   have h₂01 := h01 x₂ hx₂P
-  have hpre01 : ∀ q₀ ∈ pre, ¬ (q₀.r₁.reg = q₀.r₀.reg ∧ vctx.eval q₀.r₁.idx = vctx.eval q₀.r₀.idx) := by
+  have hpre01 : ∀ q₀ ∈ pre,
+    ¬ (q₀.r₁.reg = q₀.r₀.reg ∧ vctx.eval q₀.r₁.idx = vctx.eval q₀.r₀.idx) := by
     intro q₀ hq₀; simp only [Option.mem_def] at hq₀; subst hq₀; exact h01 q₀ hpreP
-  have hpost01 : ∀ q₀ ∈ post, ¬ (q₀.r₁.reg = q₀.r₀.reg ∧ vctx.eval q₀.r₁.idx = vctx.eval q₀.r₀.idx) := by
+  have hpost01 : ∀ q₀ ∈ post,
+    ¬ (q₀.r₁.reg = q₀.r₀.reg ∧ vctx.eval q₀.r₁.idx = vctx.eval q₀.r₀.idx) := by
     intro q₀ hq₀; simp only [Option.mem_def] at hq₀; subst hq₀; exact h01 q₀ hpostP
   obtain ⟨hu, hn⟩ := units_apart hcczP
   have hfitc : ∀ e ∈ cczPorts us ns, dc + vctx.eval e + 1 ≤ lw :=
@@ -156,11 +159,11 @@ theorem simK_toffoli {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) {
     simp only [toffRecords, List.mem_append]; exact Or.inl (Or.inl (Or.inr hr))
   /- §3. The `CCZ` units on `Z_t`, the pattern’s, and on `X_t`, the program’s. -/
   obtain ⟨Us, hUL, hUneg, hUgood, hUQ, hUrun, hUports, hUcells⟩ := Fusion.ccz_source (k := 1) vctx
-    (Or.inl rfl) (vWord_phi_of hvA₂) (vWord_phi_of hvB₂) (vWord_phi_of hvT₂) had hbd htd hab hat hbt u₁ u₂ u₃ u₄ u₅ u₆ u₇ n₄ n₅ n₆ hfitc
-    (fun u hu₀ ↦ ⟨(hu u hu₀).1, (hu u hu₀).2⟩) hn
+    (Or.inl rfl) (vWord_phi_of hvA₂) (vWord_phi_of hvB₂) (vWord_phi_of hvT₂) had hbd htd hab hat hbt
+    u₁ u₂ u₃ u₄ u₅ u₆ u₇ n₄ n₅ n₆ hfitc (fun u hu₀ ↦ ⟨(hu u hu₀).1, (hu u hu₀).2⟩) hn
   obtain ⟨Vs, hVL, hVneg, hVgood, hVQ, hVrun, hVports, hVcells⟩ := Fusion.ccz_source (k := 1) vctx
-    (Or.inr rfl) (vWord_phi_of hvA₂) (vWord_phi_of hvB₂) (vWord_phi_asX hvX) had hbd htd hab hat hbt u₁ u₂ u₃ u₄ u₅ u₆ u₇ n₄ n₅ n₆ hfitc
-    (fun u hu₀ ↦ ⟨(hu u hu₀).1, (hu u hu₀).2⟩) hn
+    (Or.inr rfl) (vWord_phi_of hvA₂) (vWord_phi_of hvB₂) (vWord_phi_asX hvX) had hbd htd hab hat hbt
+    u₁ u₂ u₃ u₄ u₅ u₆ u₇ n₄ n₅ n₆ hfitc (fun u hu₀ ↦ ⟨(hu u hu₀).1, (hu u hu₀).2⟩) hn
   /- §4. The quarters and the words. -/
   have hfx₁ : dc + vctx.eval x₁.a + 1 ≤ lw := hfit _ (by simp [toffPorts, Quart.ports])
   have hfx₂ : dc + vctx.eval x₂.a + 1 ≤ lw := hfit _ (by simp [toffPorts, Quart.ports])
@@ -208,11 +211,13 @@ theorem simK_toffoli {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) {
       EnvAgreeOn.rfl' le_rfl rfl hr₁
   refine ⟨hV.1, fun s tt hr ↦ ?_⟩
   obtain ⟨SV, hSV, hsim⟩ := hV.2 s tt hr
-  rw [vevalBody_toffV_phi, Fusion.vevalBody_toffV (k := 1) vcall vctx hwz hfx₁ hfx₂ h₁01 h₂01 Vs hVrun s] at hSV
+  rw [vevalBody_toffV_phi, Fusion.vevalBody_toffV (k := 1) vcall vctx hwz hfx₁ hfx₂ h₁01 h₂01 Vs
+    hVrun s] at hSV
   injection hSV with hSV
   subst hSV
   refine ⟨Fusion.toffS preV x₁V Us x₂V postV Pz Px s,
-    (leafL_run N dc lw vcall vctx _ s).trans (Fusion.runGItems_toff (k := 1) vctx hwz hwx hfpre hfpost hfx₁ hfx₂
+    (leafL_run N dc lw vcall vctx _ s).trans
+    (Fusion.runGItems_toff (k := 1) vctx hwz hwx hfpre hfpost hfx₁ hfx₂
       hpre01 hpost01 h₁01 h₂01 Us hUrun s),
     ?_⟩
   have hsim₂ := simR_mono (fun _ _ h ↦ hexit hr.fresh h) hsim
@@ -250,8 +255,10 @@ theorem simK_toffoli {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) {
       ([x₁V.y] ++ Fusion.optP preV))) with hPS
     set PV : List (Fin lw) := Fusion.optP n₂ ++ (Fusion.unitsPorts Vs ++ Fusion.optP n₁) with hPV
     set PU := PS ++ PV with hPU
-    have hquart : ∀ (x : Quart) (hx : dc + vctx.eval x.a + 1 ≤ lw), x.a ∈ toffPorts pre x₁ us ns x₂ post →
-        ∃ e ∈ toffPorts pre x₁ us ns x₂ post, (Fusion.quartV dc lw vctx x hx).y.val = dc + env.eval e :=
+    have hquart : ∀ (x : Quart) (hx : dc + vctx.eval x.a + 1 ≤ lw),
+      x.a ∈ toffPorts pre x₁ us ns x₂ post →
+        ∃ e ∈ toffPorts pre x₁ us ns x₂ post, (Fusion.quartV dc lw vctx x hx).y.val =
+        dc + env.eval e :=
       fun x hx hxa ↦ ⟨x.a, hxa, by rw [hpe x.a hxa]; rfl⟩
     have hoptP : ∀ (v : Option (Fusion.QV lw)), (∀ y ∈ Fusion.optP v, y = x₁V.y ∨ y = x₂V.y ∨
         (∃ q₀ ∈ pre, ∃ h, y = (Fusion.quartV dc lw vctx q₀ h).y) ∨
@@ -383,7 +390,8 @@ theorem simK_toffoli {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) {
       have hq : ∀ x : Quart, x.r₀ ∈ toffRecords pre x₁ us ns x₂ post →
           x.r₁ ∈ toffRecords pre x₁ us ns x₂ post →
           ∀ (hx : dc + vctx.eval x.a + 1 ≤ lw),
-          (n, reg) ≠ (Fusion.quartV dc lw vctx x hx).ra ∧ (n, reg) ≠ (Fusion.quartV dc lw vctx x hx).rb := by
+          (n, reg) ≠ (Fusion.quartV dc lw vctx x hx).ra ∧ (n, reg) ≠
+            (Fusion.quartV dc lw vctx x hx).rb := by
         intro x h0 h1 hx
         refine ⟨fun h ↦ hn₀ _ h0 ⟨?_, ?_⟩, fun h ↦ hn₀ _ h1 ⟨?_, ?_⟩⟩ <;>
           simp only [Fusion.quartV, Prod.mk.injEq] at h
@@ -391,10 +399,10 @@ theorem simK_toffoli {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) {
         · rw [hre _ h0]; exact h.1
         · exact h.2
         · rw [hre _ h1]; exact h.1
-      have hq₁ := hq x₁ (by simp [toffRecords, Quart.records]) (by simp [toffRecords, Quart.records])
-        hfx₁
-      have hq₂ := hq x₂ (by simp [toffRecords, Quart.records]) (by simp [toffRecords, Quart.records])
-        hfx₂
+      have hq₁ := hq x₁ (by simp [toffRecords, Quart.records])
+        (by simp [toffRecords, Quart.records]) hfx₁
+      have hq₂ := hq x₂ (by simp [toffRecords, Quart.records])
+        (by simp [toffRecords, Quart.records]) hfx₂
       have hopt : ∀ (qo : Option Quart) (hqo : ∀ q₀ ∈ qo, dc + vctx.eval q₀.a + 1 ≤ lw),
           (∀ q₀ ∈ qo, q₀.r₀ ∈ toffRecords pre x₁ us ns x₂ post ∧
             q₀.r₁ ∈ toffRecords pre x₁ us ns x₂ post) →
@@ -408,7 +416,8 @@ theorem simK_toffoli {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) {
             simp only [Fusion.optV, Fusion.optC, List.mem_cons, List.not_mem_nil, or_false, not_or]
             exact this
       have hneg : ∀ (x : Quart) (hx : dc + vctx.eval x.a + 1 ≤ lw) (qo : Option Quart),
-          (n, reg) ≠ (Fusion.quartV dc lw vctx x hx).ra ∧ (n, reg) ≠ (Fusion.quartV dc lw vctx x hx).rb →
+          (n, reg) ≠ (Fusion.quartV dc lw vctx x hx).ra ∧ (n, reg) ≠
+          (Fusion.quartV dc lw vctx x hx).rb →
           (n, reg) ∉ Fusion.optC (Fusion.negV (Fusion.quartV dc lw vctx x hx) qo) := by
         intro x hx qo h
         cases qo with
@@ -464,7 +473,8 @@ theorem simK_toffoli {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) {
 
 /-! ## §5. The laid-out program’s obligations, from the leaf’s -/
 
-theorem leavesOK_leavesV {N : PLayout} {dc lw : Nat} {callOK : VContext → String → List IdxExpr → IdxExpr → Prop}
+theorem leavesOK_leavesV {N : PLayout} {dc lw : Nat}
+    {callOK : VContext → String → List IdxExpr → IdxExpr → Prop}
     {vctx : VContext} : ∀ ls : List VLeaf, (∀ l ∈ ls, LeavesOK N dc lw callOK vctx (.leaf l)) →
       LeavesOK N dc lw callOK vctx (leavesV ls)
   | [], _ => trivial
@@ -472,7 +482,8 @@ theorem leavesOK_leavesV {N : PLayout} {dc lw : Nat} {callOK : VContext → Stri
       leavesOK_leavesV ls (fun l₂ hl₂ ↦ h l₂ (List.mem_cons_of_mem _ hl₂))⟩
 
 /-- The leaves of a negative quarter on `Z_t` meet their obligations. -/
-theorem leavesOK_neg {N : PLayout} {dc lw : Nat} {callOK : VContext → String → List IdxExpr → IdxExpr → Prop}
+theorem leavesOK_neg {N : PLayout} {dc lw : Nat}
+    {callOK : VContext → String → List IdxExpr → IdxExpr → Prop}
     {vctx : VContext} {t : LFactor} {wt : Word} (hvt : vWordL N dc lw vctx (.data t) = some wt)
     (x : Quart) (hx : dc + vctx.eval x.a + 1 ≤ lw) :
     ∀ l ∈ injectLeaves [.data t] x.a x.r₀ x.r₁ true, LeavesOK N dc lw callOK vctx (.leaf l) := by

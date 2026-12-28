@@ -7,8 +7,6 @@ namespace FormalRV.CompilerExportTests.LocalFileStructure
 
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation LocalLowering LocalSequence LocalSequenceFixture
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 
 theorem actions_checked (i : Nat) :
     (GuardedTargetExecution.atoms (LocalFile.tree i)).all

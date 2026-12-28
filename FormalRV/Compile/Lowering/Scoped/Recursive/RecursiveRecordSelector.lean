@@ -9,12 +9,12 @@ import FormalRV.Compile.Lowering.Records.RecordBandNormalization
 /-!
 # Symbolic selection through recursive record summaries
 
-This module defines symbolic selection through retained recursive record summaries: the receipt `Read` and the
-selectors `indexed`, `indexedAt` and `resolve`. Substitutions are simultaneous and evaluated in the reader's
-environment, keeping the requested source index outside producer binders, and a later uncertain write stops
-lookup. Range selection requires a proved nonempty range (`nonempty`, `nonempty_sound`) and a definite write
-in its last iteration; it never unrolls a loop. `Read.latest`, `Read.lookup` and `Read.execution` give the
-semantics of an accepted read.
+This module defines symbolic selection through retained recursive record summaries: the receipt
+`Read` and the selectors `indexed`, `indexedAt` and `resolve`. Substitutions are simultaneous and
+evaluated in the reader's environment, keeping the requested source index outside producer binders,
+and a later uncertain write stops lookup. Range selection requires a proved nonempty range
+(`nonempty`, `nonempty_sound`) and a definite write in its last iteration; it never unrolls a loop.
+`Read.latest`, `Read.lookup` and `Read.execution` give the semantics of an accepted read.
 -/
 
 namespace FormalRV.Compile.RecursiveRecordSelector
@@ -112,7 +112,7 @@ theorem scalar_latest (env : Environment) (args : List (String × IdxExpr))
     (by intro item member; obtain rfl := List.mem_singleton.mp member; exact known) result checked
   simpa [SymbolicRecordLookup.history, List.flatMap_cons, List.flatMap_nil, List.append_nil,
     CallReturn.record_writes, RecordLedger.latest_shifted, Environment.eval, nexpr_eval,
-    Nat.zero_add, Prod.mk.eta, Option.map_id, RecordFamilies.writes] using! found
+    Nat.zero_add, Prod.mk.eta, Option.map_id, RecordFamilies.writes] using found
 
 theorem Read.latest (receipt : Read scope reg query args summary result)
     (env : Environment) (held : Holds env scope) (actual : List RecordLedger.Write)
@@ -123,7 +123,7 @@ theorem Read.latest (receipt : Read scope reg query args summary result)
   | barrier outside => cases valid with
     | barrier allowed => exact RecursiveRecordSummary.latest_outside allowed outside
   | normalized body ih =>
-      simpa only [Option.map_some, RecordBandNormalization.band_at] using! ih actual valid
+      simpa only [Option.map_some, RecordBandNormalization.band_at] using ih actual valid
   | disjoint checked => exact RecursiveRecordDisjoint.sound _ checked env actual valid
   | scalar entry checked =>
       cases valid with
@@ -131,7 +131,7 @@ theorem Read.latest (receipt : Read scope reg query args summary result)
   | leaf checked =>
       cases valid with
       | leaf represented =>
-          simpa only [Option.map_map, Function.comp_def] using!
+          simpa only [Option.map_map, Function.comp_def] using
             checked.latest env held actual represented
   | hit second ih =>
       cases valid with
@@ -185,15 +185,15 @@ theorem Read.latest (receipt : Read scope reg query args summary result)
           rw [countEq, RecursiveRecordHistory.iterations_succ, RecordLedger.latest_append, selected]
           rfl
   | indexed rows checked =>
-      simpa only [Option.map_map, Function.comp_def] using!
+      simpa only [Option.map_map, Function.comp_def] using
         checked.latest env held actual (rows.range env valid)
   | familyAt free checked =>
       cases valid with
       | leaf represented =>
-          simpa only [Option.map_map, Function.comp_def] using! checked.latest env held actual
+          simpa only [Option.map_map, Function.comp_def] using checked.latest env held actual
             (RecordFamilySubstitution.represented env _ _ free represented)
   | indexedAt rows free checked =>
-      simpa only [Option.map_map, Function.comp_def] using! checked.latest env held actual
+      simpa only [Option.map_map, Function.comp_def] using checked.latest env held actual
         (RecordFamilySubstitution.represented env _ _ free (rows.range (bind env _) valid))
 
 def indexed (scope : List Bound) (reg : CReg) (query : IdxExpr)

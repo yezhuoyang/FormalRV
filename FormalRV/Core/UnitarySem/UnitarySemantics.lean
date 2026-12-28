@@ -4,10 +4,11 @@ import FormalRV.Core.UnitarySem.GateMatricesAndPadding
 # Disjoint commutation of padded gates and the unitary semantics `uc_eval`
 
 This module proves that padded gates on different qubits commute (`pad_u_disjoint_comm`,
-`pad_u_pad_ctrl_disjoint_comm`, `pad_ctrl_disjoint_comm`) by writing both through one five-block Kronecker reindex
-(`E_m_unified`, `E_n_unified`, `E_m_eq_E_n_unified`). It then defines the per-gate semantics `ueval_r` and
-`ueval_cnot`, the circuit semantics `uc_eval`, and circuit equivalence `UCom.equiv`, which it shows is an
-equivalence relation for which sequencing is associative (`useq_assoc`).
+`pad_u_pad_ctrl_disjoint_comm`, `pad_ctrl_disjoint_comm`) by writing both through one five-block
+Kronecker reindex (`E_m_unified`, `E_n_unified`, `E_m_eq_E_n_unified`). It then defines the per-gate
+semantics `ueval_r` and `ueval_cnot`, the circuit semantics `uc_eval`, and circuit equivalence
+`UCom.equiv`, which it shows is an equivalence relation for which sequencing is associative
+(`useq_assoc`).
 -/
 
 namespace FormalRV.Framework

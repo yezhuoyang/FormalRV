@@ -16,7 +16,7 @@ theorem canonical_zero_is_low :
 
 theorem framework_zero_is_high : pad_u 2 0 σz 1 1 = 1 := by
   norm_num [pad_u, Iₙ, σz, Matrix.reindex_apply, Matrix.kroneckerMap_apply, finProdFinEquiv,
-    Fin.divNat, Fin.modNat, Equiv.refl_symm] <;> rfl
+    Fin.divNat, Fin.modNat, Equiv.refl_symm]; rfl
 
 theorem unconverted_index_is_wrong :
     SignedPauliMatrix.signedMatrix 2 (ExactCodeEncoder.logicalWord 2 .z 0) ≠ pad_u 2 0 σz := by

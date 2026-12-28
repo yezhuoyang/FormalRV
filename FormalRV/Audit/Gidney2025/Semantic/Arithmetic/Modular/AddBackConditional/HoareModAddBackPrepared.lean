@@ -4,10 +4,10 @@ import FormalRV.QParamSpec.Hoare.Record.RecordNormalization
 /-!
 # Add-back: prepared input to selected source ket
 
-This module proves `prepared_selected`: the actual placed add-back command maps the proposed prepared input
-to its selected source ket (`target_density`) after forgetting exactly the scratch band, consuming the
-conditional-adder source row. It is a source-independent bridge; the canonical conditional row is not
-installed here.
+This module proves `prepared_selected`: the actual placed add-back command maps the proposed
+prepared input to its selected source ket (`target_density`) after forgetting exactly the scratch
+band, consuming the conditional-adder source row. It is a source-independent bridge; the canonical
+conditional row is not installed here.
 -/
 
 set_option autoImplicit false

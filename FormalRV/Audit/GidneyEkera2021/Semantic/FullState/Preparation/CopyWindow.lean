@@ -5,17 +5,17 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Preparation.CopyWindow
 /-!
 # Full-state row of the `copyWindowTo` leaf
 
-This module parses the `copyWindowTo` gadget of `GE2021.prog` and proves its full-state row from its own
-gates: the leaf's `CX` trips copy window `j` of the exponent register onto the address register
-(`cw_fold_eq`, `cw_pairAction`). The row keeps the source's recursive `copyWindow` define, whose value is
-the canonical table's (`cw_transfer`). The results are `cw_block`, `cw_parsedCall` and `cw_rowAction`.
+This module parses the `copyWindowTo` gadget of `GE2021.prog` and proves its full-state row from its
+own gates: the leaf's `CX` trips copy window `j` of the exponent register onto the address register
+(`cw_fold_eq`, `cw_pairAction`). The row keeps the source's recursive `copyWindow` define, whose
+value is the canonical table's (`cw_transfer`). The results are `cw_block`, `cw_parsedCall` and
+`cw_rowAction`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Preparation.CopyWindow`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The `copyWindowTo` leaf under its full-state row
 
@@ -91,7 +91,7 @@ theorem cw_value (F : Nat) (cc : Ctx) {z w yBase j addrBase : Nat}
 theorem cw_fold_eq {w yBase j addrBase : Nat}
     (hdisj : ∀ i, i < w → ∀ i2, i2 < w → yBase + j * w + i ≠ addrBase + i2) (z : Nat) :
     foldWord (ccStep (yBase + j * w) 1 addrBase 1) w z = copyWindowN z w yBase j addrBase w := by
-  rw [cc_fold_eq Nat.one_pos (fun i i2 hi hi2 h ↦ hdisj i hi i2 hi2 (by simpa using! h)),
+  rw [cc_fold_eq Nat.one_pos (fun i i2 hi hi2 h ↦ hdisj i hi i2 hi2 (by simpa using h)),
     getRegSN_one, xorRegSN_one]
   apply Nat.eq_of_testBit_eq
   intro q

@@ -108,7 +108,8 @@ where
               | [v, n] => pure (v.trimAscii.copy, ← parseExpr n.trimAscii.copy)
               | _ => throw s!"a record parity binds `v < n`: `when ⊕ v < n . (c[k] ∧ P):`, got `{head}`"
             if vn.isEmpty then throw s!"a record parity needs a binder: {head}"
-            let g := if guard.startsWith "(" && guard.endsWith ")" then (drpR (drp guard 1) 1).trimAscii.copy else guard
+            let g := if guard.startsWith "(" &&
+              guard.endsWith ")" then (drpR (drp guard 1) 1).trimAscii.copy else guard
             let (slotS, predS) := match g.splitOn "∧" with
               | [s] => (s.trimAscii.copy, "")
               | s :: ps => (s.trimAscii.copy, (String.intercalate "∧" ps).trimAscii.copy)
@@ -174,11 +175,13 @@ where
           match (drpR d 4).splitOn ">" with
           | [hi, vn] => return (Circ.forRangeDown vn.trimAscii.copy (← parseExpr hi) inner, rem)
           | _ => throw s!"malformed descending loop: {head}  (expected `for hi > v >= 0:`)"
-        let (d, headFirst) := if d.endsWith " headfirst" then ((drpR d 10).trimAscii.copy, true) else (d, false)
+        let (d, headFirst) := if d.endsWith " headfirst" then ((drpR d 10).trimAscii.copy,
+          true) else (d, false)
         -- ascending: `lo <= v < hi` or `lo < v < hi`
         match d.splitOn "<" with
         | [lo, mid, hi] =>
-            -- `lo <= v < hi` splits as ["lo ", "= v ", " hi"]; `lo < v < hi` as ["lo ", " v ", " hi"]
+            -- `lo <= v < hi` splits as ["lo ", "= v ", " hi"]; `lo < v < hi` as ["lo ", " v ", "
+            -- hi"]
             let m := mid.trimAscii.copy
             let loRaw ← parseExpr lo
             -- `lo < v < hi` is sugar for `(lo+1) <= v < hi`, and it is desugared here so the
@@ -210,7 +213,8 @@ where
       let body := (drp t 8).trimAscii.copy
       -- `GRAMMAR.md:540`: the measure arrow is `↦`.
       match (body.replace "↦" "->").splitOn "->" with
-      | [qs, cs] => return (Circ.measure (← parseExpr qs.trimAscii.copy) (← parseSlot cs.trimAscii.copy), rest)
+      | [qs, cs] => return (Circ.measure (← parseExpr qs.trimAscii.copy)
+        (← parseSlot cs.trimAscii.copy), rest)
       | _ =>
         throw s!"`measure` must say where the outcome goes — write `measure {body} -> c[k]`.                   The qubit and the classical slot are different indices and the program must                  name both."
     -- `g(args) @ map(margs)` — a placed call.  The placement is mandatory (see the leaf-form
@@ -352,7 +356,8 @@ def parseMapDef (t : String) : Except String MapDef := do
           | parts@(_ :: _ :: _ :: _) =>
               -- `nm(p…)(v)` — three or more parts after splitting on '('
               let last := parts[parts.length - 1]!
-              (String.intercalate "(" (parts.take (parts.length - 1)), some (drpR last 1).trimAscii.copy)
+              (String.intercalate "(" (parts.take (parts.length - 1)),
+                some (drpR last 1).trimAscii.copy)
           | _ => (lhs, none)
         else (lhs, none)
       match headPart.splitOn "(" with
@@ -476,14 +481,15 @@ unbounded amplitude binder like `∀α .`, up to the separating `.`. -/
 private def prefixBinders (t : String) : List String :=
   let frags := (t.splitOn "∀").flatMap (fun u => u.splitOn "∃")
   frags.filterMap (fun frag =>
-    let nm := (String.ofList (frag.trimAscii.copy.toList.takeWhile (fun c => c != '<' && c != '.'))).trimAscii.copy
+    let nm := (String.ofList
+      (frag.trimAscii.copy.toList.takeWhile (fun c => c != '<' && c != '.'))).trimAscii.copy
     if nm.isEmpty then none else some nm)
 
 /-! ### `assumes` / `ensures` — read by `QParamParser`, not by a second reader
 
 §6's state language (`Band` / `Writer` / `Ket` / `Assertion`) has exactly one reader in this tree,
-`FormalRV/QParamSpec/QParam/QParamParser.lean`, and these three helpers call it.  Nothing below defines a
-band, a writer or a ket: the AST is `QParamAst`'s and the parse is `parseAssertion`'s. -/
+`FormalRV/QParamSpec/QParam/QParamParser.lean`, and these three helpers call it.  Nothing below
+defines a band, a writer or a ket: the AST is `QParamAst`'s and the parse is `parseAssertion`'s. -/
 
 /-- The index space a band names.  A one-line destructor, not a new notion — `Band` carries the
     `Space` in every constructor and `Band.wires` already branches on it. -/
@@ -516,11 +522,11 @@ half-read spec column on the program rail beside the fully-read one on the spec 
 (`QParamParser.SpecBlock.assumes`).  What is bought is the refusal: a line that does not parse, or
 that parses into an assertion the grammar bans, now stops the file instead of being skipped.
 
-**`|v⟩_c[…]` is banned and was accepted by every reader in the tree.**  `setAt` in `FormalRV/QParamSpec/QParam/QParamAst.lean`
-states the rule — *"`|x⟩_c[…]` remains illegal (§7) … and the checker refuses it rather than
-silently accepting a ket over the classical register"* — and `Assertion.creg` repeats it: a record
-is not a quantum state, so what a record holds is written as an equation (`∧ c[lo, hi) = e`), never
-as a ket.  There was no such checker.  This is it. -/
+**`|v⟩_c[…]` is banned and was accepted by every reader in the tree.**  `setAt` in
+`FormalRV/QParamSpec/QParam/QParamAst.lean` states the rule — *"`|x⟩_c[…]` remains illegal (§7) …
+and the checker refuses it rather than silently accepting a ket over the classical register"* — and
+`Assertion.creg` repeats it: a record is not a quantum state, so what a record holds is written as
+an equation (`∧ c[lo, hi) = e`), never as a ket.  There was no such checker.  This is it. -/
 private def readAssertionLine (amps : List String) (unit kw body : String) : ExpM Unit := do
   let pc : FormalRV.QParamSpec.QParamSpec.Parser.PCtx := { amps := amps }
   match FormalRV.QParamSpec.QParamSpec.Parser.parseAssertion pc body with

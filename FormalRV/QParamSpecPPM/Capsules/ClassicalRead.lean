@@ -4,11 +4,11 @@ import FormalRV.QParamSpecPPM.Capsules.RetainedConditionalFrame
 # Read-only access to retained records
 
 This module defines `ReadOnly`, structural read-only access to a retained record: a measurement node
-reads its guard and only its branches can write it. This differs from `ComFresh`, which forbids reads as
-well as writes (`ReadOnly.of_fresh`). It proves that read-only commands commute with the record
-projectors and dephasing (`ReadOnly.commutesOp`, `ReadOnly.dephase_commutes`) and preserve classicality
-(`ReadOnly.preserves_classical`, `conditional_preserves_classical`). The predicate contains no
-channel-correctness premise.
+reads its guard and only its branches can write it. This differs from `ComFresh`, which forbids
+reads as well as writes (`ReadOnly.of_fresh`). It proves that read-only commands commute with the
+record projectors and dephasing (`ReadOnly.commutesOp`, `ReadOnly.dephase_commutes`) and preserve
+classicality (`ReadOnly.preserves_classical`, `conditional_preserves_classical`). The predicate
+contains no channel-correctness premise.
 -/
 
 set_option autoImplicit false
@@ -92,7 +92,7 @@ theorem projected_classical {dim r q : Nat} (hr : r < dim) (b : Bool)
   have hf := projectors_commute dim r q false b hr
   have he := dephaseOn_resourceLocal_of_comm (BaseUCom.proj q dim b) ht hf ρ
   change dephaseOn dim r ρ = ρ at h
-  simpa only [ClassicalAt, BaseUCom.proj_conjTranspose, h] using! he.symm
+  simpa only [ClassicalAt, BaseUCom.proj_conjTranspose, h] using he.symm
 
 theorem conditional_preserves_classical {dim r q : Nat} (hr : r < dim)
     {J : DensityMat dim → DensityMat dim}

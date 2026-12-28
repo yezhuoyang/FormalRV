@@ -10,7 +10,6 @@ words: `posWire_valueN`, `posXor_value`, `posGet_value` and `posSet_value`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## Position-register defines at the proposed table
 

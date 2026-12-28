@@ -4,24 +4,24 @@ import FormalRV.Audit.Textbook.Semantic.Readout.Outcomes.OutcomesOrbit
 /-!
 # Textbook Shor: closing the `outcomes` column of `Shor.prog`
 
-`RequiresDecode` reduces the parsed `outcomes` column to one obligation, a lower bound on the record-band
-Born read (`vanillaShor_outcomes_row_of_bound`); `OutcomesOrbit` computes that read in closed form
-(`shorBandRead_eq_avg_qpe_prob`) and packages the per-outcome probability with its Dirichlet peak (`qpeAvg`,
-`qpeAvg_peak`); and `Shor.shor_bound_of_peak` turns a peak into the headline bound over an abstract
-per-outcome probability. This module is the joint: `eventProb_shPred_eq_weighted` identifies `eventProb`'s
-filtered sum with `shor_bound_of_peak`'s weighted sum, and `vanillaShor_outcomes_closed` proves the parsed
-column `specOutcomesOf shShorReq`. Its remaining circuit input is `hterm`, the per-outcome fact that the
-lowered program's action on its own `assumes` state is the post-IQFT superposition with the record loop
-applied; the Born read, the predicate decode, the peak and the totient bound
-(`shor_bound_of_peak_invFact`) are theorems.
+`RequiresDecode` reduces the parsed `outcomes` column to one obligation, a lower bound on the
+record-band Born read (`vanillaShor_outcomes_row_of_bound`); `OutcomesOrbit` computes that read in
+closed form (`shorBandRead_eq_avg_qpe_prob`) and packages the per-outcome probability with its
+Dirichlet peak (`qpeAvg`, `qpeAvg_peak`); and `Shor.shor_bound_of_peak` turns a peak into the
+headline bound over an abstract per-outcome probability. This module is the joint:
+`eventProb_shPred_eq_weighted` identifies `eventProb`'s filtered sum with `shor_bound_of_peak`'s
+weighted sum, and `vanillaShor_outcomes_closed` proves the parsed column `specOutcomesOf shShorReq`.
+Its remaining circuit input is `hterm`, the per-outcome fact that the lowered program's action on
+its own `assumes` state is the post-IQFT superposition with the record loop applied; the Born read,
+the predicate decode, the peak and the totient bound (`shor_bound_of_peak_invFact`) are theorems.
 
 ## The two sums
 
 `eventProb` sums `bandReadsProb` over the record values that satisfy the predicate, while
-`shor_bound_of_peak` sums `r_found x · P x` over all of `range (2^m)`. `rFound_is_r_found` converts the
-filter into the 0/1 weight, and `sum_range_revN` absorbs the endianness: the artifact's outcome `v` is
-SQIR's `x = revN m v`. This module is separate from both because `RequiresDecode` and `OutcomesOrbit` are
-siblings: each imports `RowClose`, and neither imports the other.
+`shor_bound_of_peak` sums `r_found x · P x` over all of `range (2^m)`. `rFound_is_r_found` converts
+the filter into the 0/1 weight, and `sum_range_revN` absorbs the endianness: the artifact's outcome
+`v` is SQIR's `x = revN m v`. This module is separate from both because `RequiresDecode` and
+`OutcomesOrbit` are siblings: each imports `RowClose`, and neither imports the other.
 -/
 
 namespace FormalRV.QParamSpec.CorpusShorRow.OutcomesClose
@@ -67,8 +67,8 @@ latter are proved elsewhere and are passed in so this file states only the joint
 theorem eventProb_shPred_eq_weighted
     (de : DefEnv) (F : Nat) (c : Ctx) (dim m r aa N : Nat) (ρ : DensityMat dim)
     -- the window is `Meaning.eventWidth`, the maximum band extent.  For `shPred` it equals the
-    --   maximum band width (`c[0,m)` has `lo = 0`; `eventProb_is_unchanged_when_every_band_starts_at_zero`
-    --   is the general statement).
+    --   maximum band width (`c[0,m)` has `lo = 0`;
+    --   `eventProb_is_unchanged_when_every_band_starts_at_zero` is the general statement).
     (hw : eventWidth de F c shPred = m)
     (hterm : ∀ v, v < 2 ^ m →
       (if SProp'.holds de F { c with regs := fun k => Nat.testBit v k } shPred
@@ -81,7 +81,8 @@ theorem eventProb_shPred_eq_weighted
   have hE : eventProb de F c dim ρ shPred
       = ((List.range (2 ^ m)).map (fun v =>
           if SProp'.holds de F { c with regs := fun k => Nat.testBit v k } shPred
-          then bandReadsProb dim ((List.range m).map (fun j => c.recBase + j)) v ρ else 0)).sum := by
+          then bandReadsProb dim ((List.range m).map (fun j => c.recBase + j)) v
+            ρ else 0)).sum := by
     show eventProbAtWidth de F c dim ρ shPred (eventWidth de F c shPred) = _
     rw [hw]
     rfl

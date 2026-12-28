@@ -9,13 +9,13 @@ import FormalRV.QParamSpec.Congr.DefEnvCongr
 /-!
 # The parsed row words of `gModExpIdealLoaded`: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRow` that read no program:
-`meStEc`, `meNRE`, `mePreEc`, `meQEc`, `meHI`, `meBindsC`, `meBuild`. CainXu2026 and GidneyEkera2021 use them.
-`FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRow` keeps the rows that read `GE2021.prog`.
+The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRow` that read
+no program: `meStEc`, `meNRE`, `mePreEc`, `meQEc`, `meHI`, `meBindsC`, `meBuild`. CainXu2026 and
+GidneyEkera2021 use them. `FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRow` keeps
+the rows that read `GE2021.prog`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ### `gModExpIdealLoaded`: the parsed row -/
 

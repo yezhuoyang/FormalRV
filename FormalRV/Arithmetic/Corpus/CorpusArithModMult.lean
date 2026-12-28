@@ -6,15 +6,16 @@ import FormalRV.Arithmetic.ModMult.ModMultCorrectness
 
 This module binds `FormalRV/Arithmetic/ModMult/modmult.prog` to Lean through `mmGadgets` and
 `mmDefs`: its 5 gadgets plus the 23 read through `use ../Cuccaro/cuccaro.prog` (pinned by
-`mmGadgets_count`), so its registers follow the stride-2 Cuccaro layout, not the stride-3 Gidney one.
-It lowers each parse to a `Gate` term: the three-CNOT swap `mmSwapG` acts as `BasisRail`'s `swapAct`
-(`mmSwapG_applyNat`), the swap loop `mmSwapAccMult` as `swapFold` (`mmSwapAccMultG_applyNat`), and
-`mmStep_lower`, `mmConstGate_lower` and `mmInPlace_lower` lower the multiply-accumulate chain, the
-last through the fuel lifts `mmConstGate_lower_ge` and `mmSwapAccMult_lower_ge`. The lowered gates
-are not term-equal to the legacy `Arithmetic/` definitions: `mmInPlaceG_ne_legacy` and its companions
-refute the equality at a non-degenerate witness and trace it to one re-association in
-`ccCompareConstG`, so `modmult_inplace_candidate_state_eq` cannot be quoted through a `gateCom`
-equality and the spec half needs an `applyNat`-level bridge.
+`mmGadgets_count`), so its registers follow the stride-2 Cuccaro layout, not the stride-3 Gidney
+one. It lowers each parse to a `Gate` term: the three-CNOT swap `mmSwapG` acts as `BasisRail`'s
+`swapAct` (`mmSwapG_applyNat`), the swap loop `mmSwapAccMult` as `swapFold`
+(`mmSwapAccMultG_applyNat`), and `mmStep_lower`, `mmConstGate_lower` and `mmInPlace_lower` lower the
+multiply-accumulate chain, the last through the fuel lifts `mmConstGate_lower_ge` and
+`mmSwapAccMult_lower_ge`. The lowered gates are not term-equal to the legacy `Arithmetic/`
+definitions: `mmInPlaceG_ne_legacy` and its companions refute the equality at a non-degenerate
+witness and trace it to one re-association in `ccCompareConstG`, so
+`modmult_inplace_candidate_state_eq` cannot be quoted through a `gateCom` equality and the spec half
+needs an `applyNat`-level bridge.
 -/
 
 namespace FormalRV.QParamSpec.CorpusArithModMult
@@ -74,8 +75,8 @@ theorem mmSwapG_applyNat (x y : Nat) (hne : x ≠ y) (f : BasisFn) :
   --   three-wire case split plus `simp_all` is what closes it; the residue is one `Bool` identity,
   --   `f x ^^ (f y ^^ f x) = f y`, which the `cases` tail discharges.
   simp only [mmSwapG, Gate.applyNat, update, swapAct]
-  by_cases hwx : w = x <;> by_cases hwy : w = y <;> simp_all <;>
-    cases f x <;> cases f y <;> simp_all
+  by_cases hwx : w = x <;> by_cases hwy : w = y <;> simp_all
+  cases f x <;> cases f y <;> simp_all
 
 /-- Anti-vacuity: the swap computes and actually exchanges — a witness where both wires held
     the same bit would be met by the identity and would prove nothing. -/
@@ -173,14 +174,14 @@ theorem mmSwapAccMultG_applyNat_is_satisfiable :
     (fun i j hi hj h => by simp only [mmAccW] at h; omega)
     (fun i j hi hj h => by simp only [mmMulW] at h; omega)
     (fun i j hi hj => by show 2*i + 3 ≠ 2*2 + 3 + j; omega) 2 (le_refl _) 0 (by omega)).1
-  simpa using! h
+  simpa using h
 
 /-! ## §4 `mmStep` — and the environment question again
 
 `mmGadgets` is not `ccGadgets`.  Every Cuccaro lowering is stated over `ccGadgets`; this file
-parses `mmGadgets` (5 own + the 23 read through `use ../Cuccaro/cuccaro.prog`), and `elabAt` recurses
-with the whole list, so `ccCtrlModAddConst_lower` does not transfer for free.  Same question
-`gidAdder_env_agrees_at17` settled on the Gidney side, and the same answer: `rfl`-true at a
+parses `mmGadgets` (5 own + the 23 read through `use ../Cuccaro/cuccaro.prog`), and `elabAt`
+recurses with the whole list, so `ccCtrlModAddConst_lower` does not transfer for free.  Same
+question `gidAdder_env_agrees_at17` settled on the Gidney side, and the same answer: `rfl`-true at a
 concrete fuel, not provable under a variable, because `elabAt` recurses on the fuel. -/
 
 theorem ccCtrlModAddConst_env_agrees_at19 (bits B N C ctl flag : Nat)
@@ -280,7 +281,7 @@ theorem mmInPlaceG_middle_is_not_trivial :
     (fun i j hi hj h => by simp only [mmAccW] at h; omega)
     (fun i j hi hj h => by simp only [mmMulW] at h; omega)
     (fun i j hi hj => by show 2*i + 3 ≠ 2*1 + 3 + j; omega) 1 (le_refl _) 0 (by omega)).1
-  simpa using! h
+  simpa using h
 
 /-! ### §6a The two fuel lifts -/
 
@@ -361,11 +362,12 @@ theorem mmInPlace_lower (dim bits N a ainv : Nat) (env venv : List (String × Na
 Found while trying to make the ledger count this row, and it is the reason it still does not.
 
 `mmInPlace_lower` pins the parse to **`mmInPlaceG`**, a gate defined in this file.  `PROGS.md`'s
-gadget table reads `mmInPlace` ↦ `modmult_inplace_candidate` (`FormalRV/Arithmetic/ModMult/ModMultDef.lean`) without
-qualification, and the two definitions look identical — same three factors, same order.  **They are
-not equal as terms, and the witnesses below prove it**, at `bits = 2, N = 3, a = 1, ainv = 1`, where
-every constant the chain sees (`1, 2, 2, 2, 1`) is nonzero so the `if C = 0 then Gate.I` guard
-cannot make the two sides agree trivially.
+gadget table reads `mmInPlace` ↦ `modmult_inplace_candidate`
+(`FormalRV/Arithmetic/ModMult/ModMultDef.lean`) without qualification, and the two definitions look
+identical — same three factors, same order.  **They are not equal as terms, and the witnesses below
+prove it**, at `bits = 2, N = 3, a = 1, ainv = 1`, where every constant the chain sees
+(`1, 2, 2, 2, 1`) is nonzero so the `if C = 0 then Gate.I` guard cannot make the two sides agree
+trivially.
 
 **My first witness was `1 1 1 1` and it was vacuous** — there `(a * 2^j) % N = 0`, both sides
 collapse to `Gate.I`, and `decide` reported the disequality false.  The guard is exactly the
@@ -374,21 +376,23 @@ degeneracy an anti-vacuity witness has to dodge.
 **The divergence is a single re-association, and it is in the Cuccaro file, not here.**
 `ccCompareConstG` (`CorpusArithCuccaro:705`) is `seq (compareConstForwardGate) (seq CX (seq
 majChainInv prepConstRead))` — four factors whose head is itself `seq prep majChain`
-(`cuccaro_compareConstForwardGate` in `FormalRV/Arithmetic/Cuccaro/CuccaroCompare.lean`) — while the legacy `sqir_style_compareConst_candidate`
-(`sqir_style_compareConst_candidate` in `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean`) is the same five factors nested to the right throughout.  Same
-circuit, different tree.  It propagates: `ccCtrlModAddConstG` → `mmStepG` → `mmConstGateG` →
-`mmInPlaceG`.
+(`cuccaro_compareConstForwardGate` in `FormalRV/Arithmetic/Cuccaro/CuccaroCompare.lean`) — while the
+legacy `sqir_style_compareConst_candidate` (`sqir_style_compareConst_candidate` in
+`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean`) is the same five factors nested to the right
+throughout.  Same circuit, different tree.  It propagates: `ccCtrlModAddConstG` → `mmStepG` →
+`mmConstGateG` → `mmInPlaceG`.
 
 The other three links are fine — the conditional adder and the masked comparator are the legacy
 `sqir_conditionalAddConstGate` and `sqir_controlledCompareConst`, and `mmSwapG` is term-equal to
 `qubit_swap` by `rfl` (proved below).  So exactly one re-association blocks the whole chain.
 
 **Consequence for the spec half, which is the point.**  `modmult_inplace_candidate_state_eq`
-(`modmult_inplace_candidate_state_eq` in `FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/InverseAndInPlace.lean`) is stated about `modmult_inplace_candidate`, so it cannot be quoted
-for `mmInPlaceG` through a `gateCom` equality — the equality does not exist.  The route is an
-`applyNat`-level bridge, where associativity vanishes, exactly as
-`CorpusArithGidney` §2b records for the three `RippleCarryAdder` cascades.  **This is the same
-class of obstruction, newly found on the Cuccaro side.** -/
+(`modmult_inplace_candidate_state_eq` in
+`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/InverseAndInPlace.lean`) is stated about
+`modmult_inplace_candidate`, so it cannot be quoted for `mmInPlaceG` through a `gateCom` equality —
+the equality does not exist.  The route is an `applyNat`-level bridge, where associativity vanishes,
+exactly as `CorpusArithGidney` §2b records for the three `RippleCarryAdder` cascades.  **This is the
+same class of obstruction, newly found on the Cuccaro side.** -/
 
 theorem mmSwapG_eq (x y : Nat) : mmSwapG x y = qubit_swap x y := rfl
 

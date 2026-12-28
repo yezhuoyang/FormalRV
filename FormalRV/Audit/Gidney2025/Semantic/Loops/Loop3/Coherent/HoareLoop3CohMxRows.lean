@@ -6,17 +6,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSemanti
 # Parsed mxDescending readout row read by its caller
 
 This module reads the parsed `mxDescending` row on admitted labels. The row
-(`ReadoutGraphSemantic.state_rows`), consumed on any family whose records are clean and whose rail is a fixed
-function `beta` of the rest of the label (`ReadoutGraphCaller.row_on_graph`), is classical on its records at
-every admitted pair (`mx_classical`), and each reading `k` moves the pair to its `k` branch with the readout
-sign, at weight `(1/2)^W` (`mx_pair`). `MxAdm` is the admission and `mxPhi` the branch amplitude.
+(`ReadoutGraphSemantic.state_rows`), consumed on any family whose records are clean and whose rail
+is a fixed function `beta` of the rest of the label (`ReadoutGraphCaller.row_on_graph`), is
+classical on its records at every admitted pair (`mx_classical`), and each reading `k` moves the
+pair to its `k` branch with the readout sign, at weight `(1/2)^W` (`mx_pair`). `MxAdm` is the
+admission and `mxPhi` the branch amplitude.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent
 
@@ -97,9 +94,9 @@ theorem pow_half_superOf {ι : Type} (dim : Nat) (S : Finset ι) (a : ι → ℂ
 theorem keyL_branch (base stride cb W m : Nat) (hm : m < 2 ^ W) (f : Nat → Bool) :
     keyL (strideWires cb 1 W) (branch base stride cb W m f) = m := by
   unfold keyL
-  apply (FormalRV.QParamSpec.Hoare.bitWord_eq_iff _ _ _ (by simpa [strideWires] using! hm)).mpr
+  apply (FormalRV.QParamSpec.Hoare.bitWord_eq_iff _ _ _ (by simpa [strideWires] using hm)).mpr
   intro j hj
-  have hj' : j < W := by simpa [strideWires] using! hj
+  have hj' : j < W := by simpa [strideWires] using hj
   simp only [strideWires, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hj',
     Option.map_some, Option.getD_some, Nat.one_mul]
   exact HoareXReadoutInstrument.branch_record _ _ _ _ _ _ _ hj'

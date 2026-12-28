@@ -3,14 +3,15 @@ import FormalRV.QParamSpec.GateLocality
 /-!
 # Call rule with separate read and write windows
 
-This module splits the single window of `CellStep.ofCall` into a read window and a write window, so that
-a band a callee only reads, such as the address band of GE2021's `powerProduct`, can ride a call.
-`WindowLocalRW` is locality with the two windows separated, and `gOut` is the write footprint of a
-`Gate`, the dual of `gIn` (`applyNat_frame_gOut`). `CellStep.ofMeet` states the density argument once,
-and the two-window rules `CellStep.ofCallRW`, `CellStep.ofCallCellsRW` and `CellStep.ofRowRW` are the
-one-window rules of `Triple/SpecTripleCallFrame.lean` and `GateLocality.lean` when the windows coincide
-(`WindowLocalRW W W π = WindowLocal W π` is `rfl`, `WindowLocalRW_self_eq_WindowLocal`).
-`ofCallCellsRW_is_strictly_stronger_than_ofCallCells` shows that the generalization is strict.
+This module splits the single window of `CellStep.ofCall` into a read window and a write window, so
+that a band a callee only reads, such as the address band of GE2021's `powerProduct`, can ride a
+call. `WindowLocalRW` is locality with the two windows separated, and `gOut` is the write footprint
+of a `Gate`, the dual of `gIn` (`applyNat_frame_gOut`). `CellStep.ofMeet` states the density
+argument once, and the two-window rules `CellStep.ofCallRW`, `CellStep.ofCallCellsRW` and
+`CellStep.ofRowRW` are the one-window rules of `Triple/SpecTripleCallFrame.lean` and
+`GateLocality.lean` when the windows coincide (`WindowLocalRW W W π = WindowLocal W π` is `rfl`,
+`WindowLocalRW_self_eq_WindowLocal`). `ofCallCellsRW_is_strictly_stronger_than_ofCallCells` shows
+that the generalization is strict.
 
 ## The two windows
 

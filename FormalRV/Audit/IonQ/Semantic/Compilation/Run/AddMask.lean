@@ -16,7 +16,6 @@ are program constants, read from the caller's environment.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -46,7 +45,7 @@ theorem maskLoop_word (d : Nat) (E : VarEnv) (v : String) (top : GExpr) (z p0 p1
   refine forRange_word iqGadgets ae dim true tape d E (fun w ↦ w) s v (.lit 0) top _ n 0 rfl
     (by rw [hn, Nat.zero_add])
     (fun k ↦ seg M k (fun i ↦ xor (s.word (M + i)) (K.testBit i)) s.word)
-    (fun k hk s' hs' hw' ↦ ?_) hs (by beta_reduce; rw [seg_zero])
+    (fun k hk s' hs' hw' ↦ ?_) hs (by rw [seg_zero])
   beta_reduce at hw' ⊢
   have hout : seg M k (fun i ↦ xor (s.word (M + i)) (K.testBit i)) s.word (M + k) =
       s.word (M + k) := seg_out (by omega)
@@ -58,8 +57,8 @@ theorem maskLoop_word (d : Nat) (E : VarEnv) (v : String) (top : GExpr) (z p0 p1
     intro q hq
     by_cases hbk : K.testBit k = true
     · rw [ite_eq_left hbk, exec_X iqGadgets ae dim true tape d _ (fun w ↦ w) hs' q
-        (by rw [hq]; beta_reduce; omega), hq, hw', hout, ← seg_grow_up, hbk, Bool.xor_true]
-    · have hb0 : K.testBit k = false := by simpa using! hbk
+        (by rw [hq]; omega), hq, hw', hout, ← seg_grow_up, hbk, Bool.xor_true]
+    · have hb0 : K.testBit k = false := by simpa using hbk
       rw [ite_eq_right hbk, exec_skip]
       obtain ⟨c', f', p', pos'⟩ := s'
       cases hs'
@@ -82,7 +81,6 @@ theorem maskLoop_word (d : Nat) (E : VarEnv) (v : String) (top : GExpr) (z p0 p1
 noncomputable def maskVal (neg wi : Nat) : Nat :=
   if neg = 0 then tableOf ae "Rp" wi else tableOf ae "Rn" wi
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqAddMask(neg, wi, cb)` on words**: on a word with the mask register
 `[2·nb + 9 + 2·gM, …)`, the carries and the records clear, the coordinate `T` on
 `[nb + 1, 2·nb + 1)` becomes `wrapVal nb kap 0 K (maskVal neg wi) T` with the wrap addition's

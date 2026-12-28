@@ -4,16 +4,16 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.InsertRunwayRow
 /-!
 # The parsed row of `geInsertRunway`
 
-This module states the row of `geInsertRunway` (`insP`, `insE`, `insQk`, with its binders, assumes and
-ensures), decodes its `requires` (`ins_geom`, `ins_req`), and proves the parsed call from its three
-calls' rows (`ins_parsedCall`) with the row's action read from the row alone (`ins_rowAction`).
+This module states the row of `geInsertRunway` (`insP`, `insE`, `insQk`, with its binders, assumes
+and ensures), decodes its `requires` (`ins_geom`, `ins_req`), and proves the parsed call from its
+three calls' rows (`ins_parsedCall`) with the row's action read from the row alone
+(`ins_rowAction`).
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.InsertRunwayRow`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## `geInsertRunway`: the parsed row -/
 
@@ -157,8 +157,8 @@ theorem ins_geom (F : Nat) (c : Ctx) {dim bits cm gSep p reg add : Nat}
   have hgp : 0 < gSep := by omega
   have vpc := pc_value h hgp F
   exact ⟨hcm, hcg,
-    lt_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.p) (evalF_lit_any _ _ _ _)) vpc h3,
-    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.reg)
+    lt_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.p) (evalF_lit_any _ _ _ _)) vpc
+    h3, le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.reg)
       (evalF_mul_nat _ _ _ _ _ _ _ vpc (evalF_add_nat _ _ _ _ _ _ _ vg vc))) (v _ _ h.add) h4,
     le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.add) (v _ _ h.bits)) vc) (evalF_lit_any _ _ _ _))
@@ -174,9 +174,10 @@ theorem ins_req (F : Nat) (c : Ctx) {dim bits cm gSep p reg add : Nat}
   have vg := v _ _ h.gSep
   have hgp : 0 < gSep := by have := G.hcm; have := G.hcg; omega
   have vpc := pc_value h hgp F
-  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc G.hcm, holds_lt _ _ _ _ _ _ _ vc vg G.hcg,
-    holds_lt _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.p) (evalF_lit_any _ _ _ _)) vpc G.hp,
-    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.reg)
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc G.hcm,
+    holds_lt _ _ _ _ _ _ _ vc vg G.hcg,
+    holds_lt _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.p) (evalF_lit_any _ _ _ _))
+    vpc G.hp, holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.reg)
       (evalF_mul_nat _ _ _ _ _ _ _ vpc (evalF_add_nat _ _ _ _ _ _ _ vg vc))) (v _ _ h.add) G.hreg,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.add) (v _ _ h.bits)) vc) (evalF_lit_any _ _ _ _))

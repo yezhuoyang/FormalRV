@@ -4,11 +4,11 @@ import FormalRV.Compile.Register.Encoded.EncodedResourceReset
 /-!
 # Signed one-port resource observation
 
-This module decodes a signed resource block using its full encoder, with the first logical bit active
-and the remaining logical bits discarded (`logicalSplit`, `splitBlock`, `decode`). `prepared_eq_onePort`
-and `fresh_correct` show that the physical ket is exactly the one used by signed T/Y delivery, and
-`decode_trace` gives the trace law. This connects the emitted one-port ket to the reset theorem for
-arbitrary positive declared `k`, including non-CSS codes.
+This module decodes a signed resource block using its full encoder, with the first logical bit
+active and the remaining logical bits discarded (`logicalSplit`, `splitBlock`, `decode`).
+`prepared_eq_onePort` and `fresh_correct` show that the physical ket is exactly the one used by
+signed T/Y delivery, and `decode_trace` gives the trace law. This connects the emitted one-port ket
+to the reset theorem for arbitrary positive declared `k`, including non-CSS codes.
 -/
 
 namespace FormalRV.Compile.SignedResourceObservation

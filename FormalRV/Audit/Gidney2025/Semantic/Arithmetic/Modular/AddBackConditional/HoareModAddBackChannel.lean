@@ -4,10 +4,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 /-!
 # Add-back command's selected coherent branches
 
-This module gives the placed add-back command's selected coherent branches, consuming its conditional-adder
-row through the existing command and its sign-copy gate: `copy_family` and `command_selected`. An authored
-source family has to establish the input facts and identify its conditional postcondition with these
-branches.
+This module gives the placed add-back command's selected coherent branches, consuming its
+conditional-adder row through the existing command and its sign-copy gate: `copy_family` and
+`command_selected`. An authored source family has to establish the input facts and identify its
+conditional postcondition with these branches.
 -/
 
 set_option autoImplicit false
@@ -74,7 +74,7 @@ theorem command_selected (F dim off bits p cb rOff : Nat) (c : Ctx)
     (fun i hi ↦ HoareModAddBackLabels.index_mem dim off bits (b i) (f i) (hb i hi))
     _ (fun _ _ ↦ rfl)
     (fun i hi ↦ HoareModAddBackLabels.afterAdd_persistent dim off bits cb rOff p
-      (b i) (f i) h (hf i hi)) rs (by simpa only [Nat.add_sub_cancel] using! hcover) hdis rows m
+      (b i) (f i) h (hf i hi)) rs (by simpa only [Nat.add_sub_cancel] using hcover) hdis rows m
 
 #verify_clean copy_family
 #verify_clean command_selected

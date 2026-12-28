@@ -8,9 +8,6 @@ namespace FormalRV.CompilerArtifactTests.DynamicQuantumControls
 open FormalRV.Compile FormalRV.QParamPPM
 open AddressedPauliMatrix
 
-set_option maxRecDepth 20000
-set_option maxHeartbeats 8000000
-
 def place : Placement := fun address _ ↦
   if address.1 = "LogicData" then 0 else address.2 + 1
 

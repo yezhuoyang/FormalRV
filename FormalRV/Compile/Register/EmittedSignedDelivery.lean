@@ -5,11 +5,11 @@ import FormalRV.Compile.Preparation.PreparationPositivity
 /-!
 # Signed delivery from the emitted band
 
-This module generates signed magic-state delivery from the emitted band and actual virtual placement. From an
-accepted delivery check (`checked_parts`), `wire` and `positions` tie every resource bit to that band's
-selected wire (`wire_injective`, `capacity`, `selected_bit`), and `placed` and `carrier` build the delivery
-with `encoder_exact`, `isometry`, `trace` and `positive`. No caller-supplied permutation, encoder matrix or
-delivery equation enters the construction.
+This module generates signed magic-state delivery from the emitted band and actual virtual
+placement. From an accepted delivery check (`checked_parts`), `wire` and `positions` tie every
+resource bit to that band's selected wire (`wire_injective`, `capacity`, `selected_bit`), and
+`placed` and `carrier` build the delivery with `encoder_exact`, `isometry`, `trace` and `positive`.
+No caller-supplied permutation, encoder matrix or delivery equation enters the construction.
 -/
 
 namespace FormalRV.Compile.EmittedSignedDelivery
@@ -39,17 +39,17 @@ theorem wire_injective (h : check code width place inventory species family band
   intro i j he
   have hn := (checked_parts h).2.2.2.1
   have hi : i.val < (selected code place species family band).length := by
-    simpa [selected] using! i.isLt
+    simp [selected]
   have hj : j.val < (selected code place species family band).length := by
-    simpa [selected] using! j.isLt
+    simp [selected]
   have hv : (selected code place species family band)[i.val] =
       (selected code place species family band)[j.val] := by
-    simpa [selected, wire] using! congrArg Fin.val he
+    simpa [selected, wire] using congrArg Fin.val he
   exact Fin.ext (hn.getElem_inj_iff.mp hv)
 
 theorem capacity (h : check code width place inventory species family band = true) :
     code.n * arity species ≤ width := by
-  simpa only [Fintype.card_fin] using! Fintype.card_le_of_injective _ (wire_injective h)
+  simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ (wire_injective h)
 
 def positions (h : check code width place inventory species family band = true) :
     Fin (code.n * arity species) →

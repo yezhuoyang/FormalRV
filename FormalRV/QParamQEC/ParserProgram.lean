@@ -3,11 +3,11 @@ import FormalRV.QParamQEC.Parser
 /-!
 # Reader for the `program[...]` section of a `.qec` file
 
-This module reads the `program[...]` section, in which a merge creates a new code block and consumes an
-ancilla range: `alloc`, `merge` and `mergeBatch` with their `with anc[lo,hi)` ranges, `extract`, `split`
-and `decode`. It parses the header and its register declarations (`parseHeader`, `parseRegDeclP`), the
-declared parameters and ancilla ranges, and the program (`parseProgram`), checking among other things
-that every ancilla range used by a merge was allocated.
+This module reads the `program[...]` section, in which a merge creates a new code block and consumes
+an ancilla range: `alloc`, `merge` and `mergeBatch` with their `with anc[lo,hi)` ranges, `extract`,
+`split` and `decode`. It parses the header and its register declarations (`parseHeader`,
+`parseRegDeclP`), the declared parameters and ancilla ranges, and the program (`parseProgram`),
+checking among other things that every ancilla range used by a merge was allocated.
 
 The main statement shapes, as the reader's error messages spell them:
 
@@ -83,8 +83,8 @@ def parseCodeTypeP (l : String) : Except String (String × CSSCode × Nat × Nat
                       .error s!"declared [[{dn},{dk},…]] but `{nm}` has k = {FormalRV.QEC.derivedK c}"
                     else .ok (nm, c, dk, dn)
                 -- Declared only — a merged block cannot be constructed.  `default` is never used
-                --   as a code: `parseRegDeclP`'s caller refuses a declared-only type for a register,
-                --   and a merge binding reads only `n`/`k`.
+                --   as a code: `parseRegDeclP`'s caller refuses a declared-only type for a
+                --   register, and a merge binding reads only `n`/`k`.
                 | none => .ok (nm, default, dk, dn)
             | _, _ => .error s!"expected [[n,k,d]] with numeric n and k in `{t}`"
         | _ => .error s!"expected [[n,k,d]] in `{t}`"
@@ -138,7 +138,8 @@ def headerRegs (l : String) : String :=
   match t.splitOn "]" with
   | _ :: rest =>
       let tail := (String.intercalate "]" rest).trimAscii.copy
-      if tail.startsWith "(" && tail.endsWith ")" then ((tail.drop 1).toString.dropEnd 1).copy else ""
+      if tail.startsWith "(" &&
+        tail.endsWith ")" then ((tail.drop 1).toString.dropEnd 1).copy else ""
   | _ => ""
 
 /-- Parse `program[q: 2, c: 24, anc: 10] (Surface[2] P):`.
@@ -256,7 +257,8 @@ def parseProgram (src : String) :
       --   lines would refuse every `qec_def` binding of `FormalRV/Examples/QECLanguage/Proof.lean`.
       --   A `.qec` edit does not invalidate the olean of the module that parses it: `touch` that
       --   module before believing a green build.
-      if (l.trimAscii.copy.startsWith "stab" || l.trimAscii.copy.startsWith "logX" || l.trimAscii.copy.startsWith "logZ") then
+      if (l.trimAscii.copy.startsWith "stab" || l.trimAscii.copy.startsWith "logX" ||
+        l.trimAscii.copy.startsWith "logZ") then
         pure ()
       else
       match parseCodeTypeP l with
@@ -283,7 +285,8 @@ def parseProgram (src : String) :
             else if k.trimAscii.copy == "|CCZ>" then some .cczState
             else none
           let n : Option Nat :=
-            if cnt.trimAscii.copy.startsWith "x" then ((cnt.trimAscii.copy.drop 1).toString.trimAscii.copy).toNat? else none
+            if cnt.trimAscii.copy.startsWith
+              "x" then ((cnt.trimAscii.copy.drop 1).toString.trimAscii.copy).toNat? else none
           match kind, n with
           | some kk, some nn =>
             if nn == 0 then

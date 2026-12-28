@@ -15,7 +15,6 @@ same entry as the lookup's (`hent`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.Shared.LookupAdd
 
@@ -76,8 +75,10 @@ structure LAGeom : Prop where
   ug : UnlGeom (dim := dim) W cbm aU LU uB awU ancU msbU DU recU cbd
   up : UnlPos (dim := dim) (tB + ·) W cbm aU LU uB awU ancU msbU DU recU cbd
   lrec_add : ∀ w ∈ splitRecs recL D cbL, OffRegs tB yB cB W L w ∧ ∀ k, k < L - 1 → w ≠ r0 + k
-  lrec_unl : ∀ w ∈ splitRecs recL D cbL, UnlOff (dim := dim) W tB cbm aU LU uB awU ancU msbU DU recU cbd w
-  arec_unl : ∀ k, k < L - 1 → UnlOff (dim := dim) W tB cbm aU LU uB awU ancU msbU DU recU cbd (r0 + k)
+  lrec_unl : ∀ w ∈ splitRecs recL D cbL, UnlOff (dim := dim) W tB cbm aU LU uB awU ancU msbU DU
+    recU cbd w
+  arec_unl : ∀ k, k < L - 1 → UnlOff (dim := dim) W tB cbm aU LU uB awU ancU msbU DU recU cbd
+    (r0 + k)
   u_ty : ∀ q, q < 2 ^ LU → TYOff W tB yB L (uB + q)
   anc_ty : ∀ j, j < DU → TYOff W tB yB L (ancU + j)
   sweep_ty : ∀ w ∈ sweepRecs DU recU, TYOff W tB yB L w

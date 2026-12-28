@@ -8,13 +8,12 @@ import FormalRV.Audit.CainXu2026.Semantic.Composition.HoareProgram
 /-!
 # Cain–Xu IQFT contract: define dependencies
 
-This module lists the source `define`s (`definitions`: `rev` and `bit`) that the coherent Cain–Xu IQFT row
-reads, for reusing the existing GE circuit proof of that row through the shared IQFT family.
+This module lists the source `define`s (`definitions`: `rev` and `bit`) that the coherent Cain–Xu
+IQFT row reads, for reusing the existing GE circuit proof of that row through the shared IQFT
+family.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 12000
-set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.CainXu2026.HoareIQFTContract
 

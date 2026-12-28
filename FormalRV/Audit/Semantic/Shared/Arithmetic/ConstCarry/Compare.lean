@@ -13,7 +13,6 @@ command is that sign, its records a uniform mixture.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Shared.ConstCarry
 
@@ -22,7 +21,8 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf embedU_X_pair embedU_Rz
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair MixAct XCov_czCom XCov_writeCell)
 open FormalRV.QParamSpec.BasisCZ (czCom)
-open FormalRV.QParamSpec.Basis (mix mix_smul cEval_mix XCov XCov_useq XCov_skip XCov_CNOT XCov_H XCov_X XCov_meas)
+open FormalRV.QParamSpec.Basis
+  (mix mix_smul cEval_mix XCov XCov_useq XCov_skip XCov_CNOT XCov_H XCov_X XCov_meas)
 open GEWordContract (relCell)
 open FormalRV.QParamSpec.BasisCarryTree (carryAtB carryAtB_succ maj3B)
 open FormalRV.QParamSpec.BasisRail (bitWord testBit_bitWord)
@@ -103,7 +103,8 @@ theorem cmp_release {F : Nat → Bool} {j : Nat} (h1 : 1 ≤ j) (hj : j < nL) :
 /-- reverse cell `j` releases carry `j` and restores register bit `j` -/
 theorem cmp_rev_step {F : Nat → Bool} {j : Nat} (h1 : 1 ≤ j) (hj : j < nL)
     (hF : F (cB + j) = false) :
-    cmpRevA xB cB Kb j (fwdLab xB cB nL (fun _ ↦ Kb) F (j + 1)) = fwdLab xB cB nL (fun _ ↦ Kb) F j := by
+    cmpRevA xB cB Kb j (fwdLab xB cB nL (fun _ ↦ Kb) F (j + 1)) =
+    fwdLab xB cB nL (fun _ ↦ Kb) F j := by
   funext w
   unfold cmpRevA
   simp only [togA]
@@ -153,11 +154,12 @@ noncomputable def cmpRevC (j r : Nat) : BaseCom dim :=
 sweep, `Z` on the top carry, the reverse sweep (records `r0 + k`), the first carry uncomputed -/
 noncomputable def cmpCom (r0 : Nat) : BaseCom dim :=
   Com.useq (cmpInitC xB cB Kb)
-    (Com.useq (FormalRV.QParam.ExE.comAsc (fun k ↦ fwdCell xB cB (constTog (dim := dim) cB Kb) (1 + k))
+    (Com.useq (FormalRV.QParam.ExE.comAsc
+    (fun k ↦ fwdCell xB cB (constTog (dim := dim) cB Kb) (1 + k))
         (nL - 1))
       (Com.useq (Com.embedU (BaseUCom.Rz (-Real.pi) (cB + nL - 1)))
-        (Com.useq (FormalRV.QParam.ExE.comAsc (fun k ↦ cmpRevC xB cB Kb (nL - 1 - k) (r0 + k)) (nL - 1))
-          (cmpInitC xB cB Kb))))
+        (Com.useq (FormalRV.QParam.ExE.comAsc (fun k ↦ cmpRevC xB cB Kb (nL - 1 - k) (r0 + k))
+        (nL - 1)) (cmpInitC xB cB Kb))))
 
 /-- The comparator's wires. -/
 structure CmpLay (dim xB cB nL r0 : Nat) : Prop where
@@ -199,14 +201,20 @@ variable {r0 : Nat}
 /-- reverse cell `j` on a pair meeting its release condition -/
 theorem cmpRevC_pair (Ly : CmpLay dim xB cB nL r0) {j k : Nat} (h1 : 1 ≤ j) (hj : j < nL)
     (hk : k < nL - 1) (L L' : Nat → Bool) (hLr : L (r0 + k) = false) (hLr' : L' (r0 + k) = false)
-    (hL : (togA cB (fun _ ↦ Kb) j (update L (cB + j) (xor (L (cB + j)) (L (cB + j - 1))))) (cB + j) =
-      ((togA cB (fun _ ↦ Kb) j (update L (cB + j) (xor (L (cB + j)) (L (cB + j - 1))))) (cB + j - 1) &&
+    (hL : (togA cB (fun _ ↦ Kb) j (update L (cB + j) (xor (L (cB + j)) (L (cB + j - 1)))))
+    (cB + j) =
+      ((togA cB (fun _ ↦ Kb) j (update L (cB + j) (xor (L (cB + j)) (L (cB + j - 1)))))
+      (cB + j - 1) &&
         (togA cB (fun _ ↦ Kb) j (update L (cB + j) (xor (L (cB + j)) (L (cB + j - 1))))) (xB + j)))
-    (hL' : (togA cB (fun _ ↦ Kb) j (update L' (cB + j) (xor (L' (cB + j)) (L' (cB + j - 1))))) (cB + j) =
-      ((togA cB (fun _ ↦ Kb) j (update L' (cB + j) (xor (L' (cB + j)) (L' (cB + j - 1))))) (cB + j - 1) &&
-        (togA cB (fun _ ↦ Kb) j (update L' (cB + j) (xor (L' (cB + j)) (L' (cB + j - 1))))) (xB + j))) :
+    (hL' : (togA cB (fun _ ↦ Kb) j (update L' (cB + j) (xor (L' (cB + j)) (L' (cB + j - 1)))))
+    (cB + j) =
+      ((togA cB (fun _ ↦ Kb) j (update L' (cB + j) (xor (L' (cB + j)) (L' (cB + j - 1)))))
+      (cB + j - 1) &&
+        (togA cB (fun _ ↦ Kb) j (update L' (cB + j) (xor (L' (cB + j)) (L' (cB + j - 1)))))
+        (xB + j))) :
     c_eval (cmpRevC (dim := dim) xB cB Kb j (r0 + k)) (outerOf dim L L') =
-      (1 / 2 : ℂ) • mix dim [r0 + k] (outerOf dim (cmpRevA xB cB Kb j L) (cmpRevA xB cB Kb j L')) := by
+      (1 / 2 : ℂ) • mix dim [r0 + k]
+      (outerOf dim (cmpRevA xB cB Kb j L) (cmpRevA xB cB Kb j L')) := by
   cmp_facts Ly
   have e : ∀ ρ, c_eval (cmpRevC (dim := dim) xB cB Kb j (r0 + k)) ρ =
       c_eval (Com.embedU (BaseUCom.CNOT (cB + j - 1) (xB + j)))
@@ -267,7 +275,9 @@ theorem cmp_xcov (Ly : CmpLay dim xB cB nL r0) {w : Nat} (hw : w < dim)
   · exact XCov_X dim _ _ (by omega)
   · exact XCov_skip dim _
 
-open FormalRV.QParamSpec.Hoare (ComAvoids ComAvoids_CNOT ComAvoids_CCX ComAvoids_H ComAvoids_X ComAvoids_Rz ComAvoids_czCom ComAvoids_comAsc) in
+open FormalRV.QParamSpec.Hoare
+  (ComAvoids ComAvoids_CNOT ComAvoids_CCX ComAvoids_H ComAvoids_X ComAvoids_Rz ComAvoids_czCom
+  ComAvoids_comAsc) in
 /-- the comparator never touches a wire off its register, carries and records -/
 theorem cmp_avoids (Ly : CmpLay dim xB cB nL r0) {w : Nat} (hwx : w < xB ∨ xB + nL ≤ w)
     (hwc : w < cB ∨ cB + nL ≤ w) (hwr : w < r0 ∨ r0 + (nL - 1) ≤ w) :
@@ -281,12 +291,14 @@ theorem cmp_avoids (Ly : CmpLay dim xB cB nL r0) {w : Nat} (hwx : w < xB ∨ xB 
     unfold cmpInitC; split
     · exact ComAvoids_CNOT (by omega) (by omega)
     · exact .cskip
-  refine .useq hI (.useq (ComAvoids_comAsc _ _ (fun k hk ↦ fwdCell_avoids (hT _ (by omega) (by omega))
+  refine .useq hI (.useq (ComAvoids_comAsc _ _
+    (fun k hk ↦ fwdCell_avoids (hT _ (by omega) (by omega))
     (by omega) (by omega) (by omega))) (.useq (ComAvoids_Rz _ (by omega)) (.useq
       (ComAvoids_comAsc _ _ (fun k hk ↦ ?_)) hI)))
   unfold cmpRevC
   exact .useq (ComAvoids_CNOT (by omega) (by omega)) (.useq (hT _ (by omega) (by omega))
-    (.useq (ComAvoids_H (by omega)) (.useq (FormalRV.QParamSpec.Hoare.ComAvoids.writeCell _ _ _ (by omega) (by omega))
+    (.useq (ComAvoids_H (by omega))
+    (.useq (FormalRV.QParamSpec.Hoare.ComAvoids.writeCell _ _ _ (by omega) (by omega))
       (.useq (.meas _ (by omega) (.useq (ComAvoids_czCom (by omega) (by omega))
         (ComAvoids_X (by omega))) .cskip) (.useq (hT _ (by omega) (by omega))
           (ComAvoids_CNOT (by omega) (by omega)))))))
@@ -303,7 +315,8 @@ theorem cmp_pair (Ly : CmpLay dim xB cB nL r0) (F G : Nat → Bool)
     c_eval (cmpCom (dim := dim) xB cB nL Kb r0) (outerOf dim F G) =
       (cmpSign xB nL Kb F * star (cmpSign xB nL Kb G)) •
         ((1 / 2 : ℂ) ^ (FormalRV.QParamSpec.Hoare.loopRecs (fun k ↦ [r0 + k]) (nL - 1)).length •
-          mix dim (FormalRV.QParamSpec.Hoare.loopRecs (fun k ↦ [r0 + k]) (nL - 1)) (outerOf dim F G)) := by
+          mix dim (FormalRV.QParamSpec.Hoare.loopRecs (fun k ↦ [r0 + k]) (nL - 1))
+          (outerOf dim F G)) := by
   cmp_facts Ly
   have hsep := Ly.sep
   have hT : TogPair cB nL (fun _ ↦ Kb) (constTog (dim := dim) cB Kb) :=
@@ -315,8 +328,8 @@ theorem cmp_pair (Ly : CmpLay dim xB cB nL r0) (F G : Nat → Bool)
   have htop : ∀ F : Nat → Bool, fwdLab xB cB nL (fun _ ↦ Kb) F nL (cB + nL - 1) =
       cin xB nL (fun _ ↦ Kb) F nL := fun F ↦ by
     unfold fwdLab; rw [ite_eq_left (by omega), show cB + nL - 1 - cB + 1 = nL by omega]
-  have hF0 : F cB = false := by simpa using! hF.1 0 (by omega)
-  have hG0 : G cB = false := by simpa using! hG.1 0 (by omega)
+  have hF0 : F cB = false := by simpa using hF.1 0 (by omega)
+  have hG0 : G cB = false := by simpa using hG.1 0 (by omega)
   simp only [cmpCom, c_eval_useq]
   rw [cmpInitC_pair (by omega) (by omega) (by omega), cmp_init (nL := nL) (by omega) hF0,
     cmp_init (nL := nL) (by omega) hG0,
@@ -334,7 +347,8 @@ theorem cmp_pair (Ly : CmpLay dim xB cB nL r0) (F G : Nat → Bool)
         (by rw [hoff G _ k (by omega) (by omega)]; exact hG.2 k (by omega))
         (cmp_release hsep (by omega) (by omega)) (cmp_release hsep (by omega) (by omega)),
         cmp_rev_step hsep (by omega) (by omega) (hF.1 _ (by omega)),
-        cmp_rev_step hsep (by omega) (by omega) (hG.1 _ (by omega)), List.length_singleton, pow_one])
+        cmp_rev_step hsep (by omega) (by omega) (hG.1 _ (by omega)), List.length_singleton,
+          pow_one])
     (fun k hk w hw ↦ by
       obtain ⟨k', hk', hw'⟩ := FormalRV.QParamSpec.Hoare.mem_loopRecs hw
       rw [List.mem_singleton] at hw'

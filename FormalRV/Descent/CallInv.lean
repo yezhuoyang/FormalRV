@@ -6,45 +6,48 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Compiling `call` by inlining and `inv` by rotation reversal
 
-This module removes the `call` and `inv` refusals of `Circ.rots?`. For `call`, `expand_stable` shows that
-enough inlining fuel yields the same term at every larger fuel, `shorProgram_expand9_noCall` fixes the
-threshold 9 for `shorProgram`, and `expand_hasCall_false_of_rank` bounds the fuel of a `Stratified`
-environment. The beta rule for an inlined call is proved constructor by constructor (`R_X` through
-`R_ForRangeDown`) and assembled as `beta_call` under ground substitutions and `beta_call_avoids` under
-capture-freedom. For `inv`, `revRots` reverses a rotation list and flips each sign, and `revRots_denote`
-proves it denotes the inverse. `Circ.rotsI?` re-gives the recursive arms of `Circ.rots?` and agrees with it
-on call-free programs (`rotsI?_eq_rots?`); the `Circ` AST has no `inv` node (a reversed gadget
-is a `Circ.callRev` call), so `rotsI?` adds no arm of its own.
+This module removes the `call` and `inv` refusals of `Circ.rots?`. For `call`, `expand_stable` shows
+that enough inlining fuel yields the same term at every larger fuel, `shorProgram_expand9_noCall`
+fixes the threshold 9 for `shorProgram`, and `expand_hasCall_false_of_rank` bounds the fuel of a
+`Stratified` environment. The beta rule for an inlined call is proved constructor by constructor
+(`R_X` through `R_ForRangeDown`) and assembled as `beta_call` under ground substitutions and
+`beta_call_avoids` under capture-freedom. For `inv`, `revRots` reverses a rotation list and flips
+each sign, and `revRots_denote` proves it denotes the inverse. `Circ.rotsI?` re-gives the recursive
+arms of `Circ.rots?` and agrees with it on call-free programs (`rotsI?_eq_rots?`); the `Circ` AST
+has no `inv` node (a reversed gadget is a `Circ.callRev` call), so `rotsI?` adds no arm of its own.
 
 ## Structure
 
 * §1: `expand1_id`, `expand_add`, `expand_stable`: "enough fuel" is the decidable predicate
   `(expand genv fuel c).hasCall = false`, and above it the inlined term is fixed;
-* §1b: the threshold 9 for `shorProgram`, located by `#guard` (8 is not enough) and checked by `decide`;
-* §1c: a `Stratified` environment (a rank on gadget names that decreases along calls) needs fuel bounded
-  by the rank; `shorGadgets` is stratified by library position, giving the loose bound 22
+* §1b: the threshold 9 for `shorProgram`, located by `#guard` (8 is not enough) and checked by
+  `decide`;
+* §1c: a `Stratified` environment (a rank on gadget names that decreases along calls) needs fuel
+  bounded by the rank; `shorGadgets` is stratified by library position, giving the loose bound 22
   (`shorProgram_expand22`) against the measured 9;
 * §2: the beta rule, one rule per constructor, assembled under `GroundSub` (§2d) and under the
   hereditary capture-freedom condition `AvoidsB` (§2h), which composes through nested inlining;
 * §4: `revRots` at the rotation level; §5: the compiler `Circ.rotsI?`; §6: `#verify_clean` gates.
 
-Inlining reuses `Circ.expand`, `Circ.expand1`, `Circ.substE` and `Circ.hasCall` from `QParam/GateLang`,
-the substitution lemmas `eval_subst`/`eval_subst_pred` of `Contract/Instances/CircSyntax`, and the
-single-rotation facts `Rot.inv`, `Rot.denote_mul_inv` of `PauliRotation/Semantics/Core`.
+Inlining reuses `Circ.expand`, `Circ.expand1`, `Circ.substE` and `Circ.hasCall` from
+`QParam/GateLang`, the substitution lemmas `eval_subst`/`eval_subst_pred` of
+`Contract/Instances/CircSyntax`, and the single-rotation facts `Rot.inv`, `Rot.denote_mul_inv` of
+`PauliRotation/Semantics/Core`.
 
 ## Scope
 
-1. No universal fuel exists: `unaryQROM` is self-recursive and `Circ.expand` does not fold `ite`, so it
-   expands forever. Stratification is sufficient, not necessary: an `ite`-guarded recursion can terminate
-   without being stratified (which `Circ.pevalAt` exploits and `Circ.expand` does not).
-2. `applyNat` of an un-inlined `call` is the identity, so `applyNat (expand genv fuel c) = applyNat c` is
-   false (`expand1_not_applyNat_preserving`); the meaning of a program with calls is `applyNat ∘ expand`,
-   and the beta rule says what an inlined call means: the gadget body in the extended environment.
-3. Capture is real: `Circ.substE` drops a substitution entry named by a loop binder but does not protect
-   a free occurrence of that binder inside a substituted argument (`substE_capture`). The loop rules
-   therefore assume the substitution's values are stable under the binder, with the sufficient
-   conditions `GroundSub` (simple, does not compose) and `AvoidsB` (hereditary, checked at every call
-   site of `shorGadgets` by `calleeSafe`).
+1. No universal fuel exists: `unaryQROM` is self-recursive and `Circ.expand` does not fold `ite`, so
+   it expands forever. Stratification is sufficient, not necessary: an `ite`-guarded recursion can
+   terminate without being stratified (which `Circ.pevalAt` exploits and `Circ.expand` does not).
+2. `applyNat` of an un-inlined `call` is the identity, so
+   `applyNat (expand genv fuel c) = applyNat c` is false (`expand1_not_applyNat_preserving`); the
+   meaning of a program with calls is `applyNat ∘ expand`, and the beta rule says what an inlined
+   call means: the gadget body in the extended environment.
+3. Capture is real: `Circ.substE` drops a substitution entry named by a loop binder but does not
+   protect a free occurrence of that binder inside a substituted argument (`substE_capture`). The
+   loop rules therefore assume the substitution's values are stable under the binder, with the
+   sufficient conditions `GroundSub` (simple, does not compose) and `AvoidsB` (hereditary, checked
+   at every call site of `shorGadgets` by `calleeSafe`).
 4. `ctrl` is not handled here; it stays a refusal of `Circ.rots?` and `Circ.rotsI?`.
 -/
 
@@ -267,7 +270,7 @@ theorem find_spec {genv : GadgetEnv} {n : String} {d : GadgetDef} (h : genv.find
     d ∈ genv ∧ d.name = n := by
   refine ⟨List.mem_of_find?_eq_some h, ?_⟩
   have := List.find?_some h
-  simpa using! this
+  simpa using this
 
 /-! ### §1c-0.  The two guards the descent needs, given `expand1`'s placement and direction.
 
@@ -299,13 +302,13 @@ theorem isId_subst (σ : List (String × GExpr)) (m : MapExpr) (hm : m.isId = tr
   | gen e =>
       cases e
       case var s =>
-        have hs : s = idxVar := by simpa [MapExpr.isId] using! hm
+        have hs : s = idxVar := by simpa [MapExpr.isId] using hm
         subst hs
         have hnone : (σ.filter (fun p => p.1 != idxVar)).find? (fun p => p.1 == idxVar) = none := by
           rw [List.find?_eq_none]
           intro x hx
           have := (List.mem_filter.mp hx).2
-          simpa using! this
+          simpa using this
         simp only [MapExpr.subst, FormalRV.Symbolic.NExpr.subst, hnone]
         simp [MapExpr.isId]
       all_goals simp [MapExpr.isId] at hm
@@ -527,10 +530,10 @@ decidable criterion remains the complete answer; §1c is the structural sufficie
 
 /-! ## §2. What an inlined call means — the β-rule, rule by rule.
 
-`Circ.applyNat env (.call n args) = f` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`): an un-inlined call is the identity,
-deliberately, because "a call has no meaning until inlined".  So there is no theorem
-`applyNat (expand genv fuel c) = applyNat c` — it is false, and §1's honest answer is that the
-meaning of a program with calls is `applyNat ∘ expand`.
+`Circ.applyNat env (.call n args) = f` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`): an
+un-inlined call is the identity, deliberately, because "a call has no meaning until inlined".  So
+there is no theorem `applyNat (expand genv fuel c) = applyNat c` — it is false, and §1's honest
+answer is that the meaning of a program with calls is `applyNat ∘ expand`.
 
 The compositional content is one level down: what does the *inlined body* mean?  `expand1`
 replaces `call n args` by `d.body.substE (d.params.zip args)`, so the question is entirely about
@@ -551,7 +554,8 @@ and they must be, because substitution reassociates the environment (`σ` in fro
 versus a binder in front of `σ`) without changing any answer. -/
 
 /-- Two variable environments answer every lookup alike. -/
-def EnvEq (e₁ e₂ : VarEnv) : Prop := ∀ s : String, (GExpr.var s).eval e₁ [] = (GExpr.var s).eval e₂ []
+def EnvEq (e₁ e₂ : VarEnv) : Prop :=
+  ∀ s : String, (GExpr.var s).eval e₁ [] = (GExpr.var s).eval e₂ []
 
 theorem EnvEq.refl (e : VarEnv) : EnvEq e e := fun _ => rfl
 
@@ -560,9 +564,9 @@ theorem EnvEq.cons {e₁ e₂ : VarEnv} (h : EnvEq e₁ e₂) (v : String) (k : 
     EnvEq ((v, k) :: e₁) ((v, k) :: e₂) := by
   intro s
   by_cases hv : (v == s) = true
-  · have : v = s := by simpa using! hv
+  · have : v = s := by simpa using hv
     subst this; rw [eval_var_here, eval_var_here]
-  · have hv' : (v == s) = false := by simpa using! hv
+  · have hv' : (v == s) = false := by simpa using hv
     rw [eval_var_skip s v k e₁ [] hv', eval_var_skip s v k e₂ [] hv']; exact h s
 
 /-- The whole point of §2a: `GExpr.eval` only ever sees the lookup answers. -/
@@ -655,9 +659,9 @@ theorem EnvEq.shadow (v : String) (k k' : Nat) (env : VarEnv) :
     EnvEq ((v, k) :: env) ((v, k) :: ((v, k') :: env)) := by
   intro s
   by_cases hv : (v == s) = true
-  · have : v = s := by simpa using! hv
+  · have : v = s := by simpa using hv
     subst this; rw [eval_var_here, eval_var_here]
-  · have hv' : (v == s) = false := by simpa using! hv
+  · have hv' : (v == s) = false := by simpa using hv
     rw [eval_var_skip s v k env [] hv', eval_var_skip s v k _ [] hv',
         eval_var_skip s v k' env [] hv']
 
@@ -666,17 +670,17 @@ theorem EnvEq.swap {a b : String} (hab : (a == b) = false) (x y : Nat) (env : Va
     EnvEq ((a, x) :: ((b, y) :: env)) ((b, y) :: ((a, x) :: env)) := by
   intro s
   by_cases ha : (a == s) = true
-  · have hae : a = s := by simpa using! ha
+  · have hae : a = s := by simpa using ha
     have hbs : (b == s) = false := by
-      subst hae; simpa [BEq.comm] using! hab
+      subst hae; simpa [BEq.comm] using hab
     subst hae
     rw [eval_var_here, eval_var_skip a b y _ [] hbs, eval_var_here]
-  · have ha' : (a == s) = false := by simpa using! ha
+  · have ha' : (a == s) = false := by simpa using ha
     by_cases hb : (b == s) = true
-    · have : b = s := by simpa using! hb
+    · have : b = s := by simpa using hb
       subst this
       rw [eval_var_skip b a x _ [] ha', eval_var_here, eval_var_here]
-    · have hb' : (b == s) = false := by simpa using! hb
+    · have hb' : (b == s) = false := by simpa using hb
       rw [eval_var_skip s a x _ [] ha', eval_var_skip s b y env [] hb',
           eval_var_skip s b y _ [] hb', eval_var_skip s a x env [] ha']
 
@@ -786,7 +790,7 @@ theorem sigmaEval_ground : ∀ (σ : List (String × GExpr)), GroundSub σ = tru
   | cons p t ih =>
       intro h e₁ e₂
       simp only [GroundSub, List.all_cons, Bool.and_eq_true] at h
-      simp only [sigmaEval_cons, ih (by simpa [GroundSub] using! h.2) e₁ e₂,
+      simp only [sigmaEval_cons, ih (by simpa [GroundSub] using h.2) e₁ e₂,
                  eval_ground p.2 h.1 e₁ e₂ []]
 
 theorem GroundSub_filter (P : String × GExpr → Bool) : ∀ (σ : List (String × GExpr)),
@@ -799,9 +803,9 @@ theorem GroundSub_filter (P : String × GExpr → Bool) : ∀ (σ : List (String
       simp only [GroundSub, List.all_cons, Bool.and_eq_true] at h
       by_cases hp : P p = true
       · rw [List.filter_cons_of_pos hp]
-        simpa [GroundSub, h.1] using! ih (by simpa [GroundSub] using! h.2)
-      · rw [List.filter_cons_of_neg (by simpa using! hp)]
-        exact ih (by simpa [GroundSub] using! h.2)
+        simpa [GroundSub, h.1] using ih (by simpa [GroundSub] using h.2)
+      · rw [List.filter_cons_of_neg (by simpa using hp)]
+        exact ih (by simpa [GroundSub] using h.2)
 
 /-- **The re-association lemma.**  Substituting under a binder puts `σ` outside the binder;
 evaluating in the extended environment puts the binder outside `σ`.  Those two environments are
@@ -819,14 +823,14 @@ theorem envEq_bind (v : String) (k : Nat) (env : VarEnv) : ∀ (σ : List (Strin
   | cons p t ih =>
       by_cases hpv : (p.1 != v) = true
       · -- kept by `filter`: pull it out in front, then swap it past the binder
-        have hne : (p.1 == v) = false := by simpa using! hpv
+        have hne : (p.1 == v) = false := by simpa using hpv
         have hf : (p :: t).filter (fun q => q.1 != v) = p :: t.filter (fun q => q.1 != v) := by
           simp [hpv]
         rw [hf]
         refine EnvEq.trans (EnvEq.cons ih p.1 (p.2.eval env [])) ?_
         exact EnvEq.swap hne _ _ _
       · -- dropped by `filter`: its name is the binder, so the binder shadows it
-        have hp : p.1 = v := by simpa using! hpv
+        have hp : p.1 = v := by simpa using hpv
         have hf : (p :: t).filter (fun q => q.1 != v) = t.filter (fun q => q.1 != v) := by
           simp [hpv]
         rw [hf]
@@ -871,9 +875,9 @@ theorem R_CCX (σ env) (a b c : GExpr) : SubstAt σ env (.CCX a b c) := by
 /-! #### Rules for the constructors `applyNat` does not interpret.
 
 `H`, `Rz`, `measure`, `cif`, `cifPar`, `prim` and `call` all denote the identity in this semantics
-(`Circ.applyNat` in `QParam/GateLang.lean`), so substitution is trivially sound on them — both sides are `f`.  That
-is not a gap being papered over: it is the reason `applyNat ∘ expand` (and not `applyNat`) is the
-meaning of a program with calls, which §1 states and §2e uses. -/
+(`Circ.applyNat` in `QParam/GateLang.lean`), so substitution is trivially sound on them — both sides
+are `f`.  That is not a gap being papered over: it is the reason `applyNat ∘ expand` (and not
+`applyNat`) is the meaning of a program with calls, which §1 states and §2e uses. -/
 
 theorem R_H (σ env) (q : GExpr) : SubstAt σ env (.H q) := rfl
 theorem R_Rz (σ env) (q k : GExpr) : SubstAt σ env (.Rz q k) := rfl
@@ -882,7 +886,8 @@ theorem R_Cif (σ env) (c : GExpr) (b : Circ) : SubstAt σ env (.cif c b) := rfl
 theorem R_CifPar (σ env) (v : String) (n c : GExpr) (q : GPred) (b : Circ) :
     SubstAt σ env (.cifPar v n c q b) := rfl
 theorem R_Prim (σ env) (n : String) (args : List GExpr) : SubstAt σ env (.prim n args) := rfl
-theorem R_Call (σ env) (n : String) (args : List GExpr) : SubstAt σ env (.call n args MapExpr.idM) := rfl
+theorem R_Call (σ env) (n : String) (args : List GExpr) :
+    SubstAt σ env (.call n args MapExpr.idM) := rfl
 /-! #### Structural rules — the hypothesis is the sub-obligation. -/
 
 /-- `[R-Seq]`  Assume both subprograms; conclude the composite. -/
@@ -1054,7 +1059,7 @@ theorem GroundSub_of_lits (params : List String) : ∀ (ns : List Nat),
       intro ns
       cases ns with
       | nil => rfl
-      | cons k ks => simpa [GroundSub, GroundE, FormalRV.Symbolic.NExpr.freeVars] using! ih ks
+      | cons k ks => simpa [GroundSub, GroundE, FormalRV.Symbolic.NExpr.freeVars] using ih ks
 
 /-! ### §2h. The condition that composes — capture-freedom, not groundness.
 
@@ -1162,7 +1167,7 @@ theorem AvoidsB_of_ground {σ : List (String × GExpr)} (hg : GroundSub σ = tru
   intro p hp s hs
   have : GroundE p.2 = true := by
     have := List.all_eq_true.mp hg p hp
-    simpa using! this
+    simpa using this
   rw [groundE_iff] at this
   rw [this] at hs
   exact absurd hs List.not_mem_nil
@@ -1291,22 +1296,27 @@ def demoGenv : GadgetEnv := [{ name := "flip2", params := ["q"], body := demoBod
   Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3] MapExpr.idM)) (fun _ => false) i
     == Circ.applyNat (sigmaEval [("q", GExpr.lit 3)] [] ++ []) demoBody (fun _ => false) i)
 -- and it is not vacuous: the gadget really does something at wires 3 and 4
-#guard Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3] MapExpr.idM)) (fun _ => false) 3 = true
-#guard Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3] MapExpr.idM)) (fun _ => false) 4 = true
+#guard Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3] MapExpr.idM))
+  (fun _ => false) 3 = true
+#guard Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3] MapExpr.idM))
+  (fun _ => false) 4 = true
 -- the un-inlined call is the identity — which is why no preservation theorem can exist
 #guard Circ.applyNat [] (.call "flip2" [.lit 3] MapExpr.idM) (fun _ => false) 3 = false
 
 /-- **The obstruction to "`expand` preserves `applyNat`", proved.**  `applyNat` sends an
-un-inlined `call` to the identity (`Circ.applyNat` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), so inlining changes the denotation — by
-design.  Scope point 2 of the module docstring is therefore a theorem, not an excuse: the meaning of a program with
-calls is `applyNat ∘ expand`, and `beta_call` / `beta_call_avoids` say what that meaning is. -/
+un-inlined `call` to the identity (`Circ.applyNat` in
+`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so inlining changes the denotation — by design.
+Scope point 2 of the module docstring is therefore a theorem, not an excuse: the meaning of a
+program with calls is `applyNat ∘ expand`, and `beta_call` / `beta_call_avoids` say what that
+meaning is. -/
 theorem expand1_not_applyNat_preserving :
     Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3] MapExpr.idM))
       ≠ Circ.applyNat [] (.call "flip2" [.lit 3] MapExpr.idM) := by
   intro h
   have h1 : Circ.applyNat [] (Circ.expand1 demoGenv (.call "flip2" [.lit 3] MapExpr.idM))
               (fun _ => false) 3 = true := by decide
-  have h2 : Circ.applyNat [] (Circ.call "flip2" [.lit 3] MapExpr.idM) (fun _ => false) 3 = false := by decide
+  have h2 : Circ.applyNat [] (Circ.call "flip2" [.lit 3] MapExpr.idM) (fun _ => false) 3 =
+    false := by decide
   rw [h] at h1
   exact absurd (h1.symm.trans h2) (by decide)
 
@@ -1315,9 +1325,9 @@ theorem expand1_not_applyNat_preserving :
 A rotation sequence `r₁ … rₙ` executes left to right, so its inverse is `rₙ⁻¹ … r₁⁻¹`: reverse
 the list and invert each rotation.  `Rot` carries a `neg` field and the inverse of `e^{-iθP}` is
 `e^{+iθP}`, so "invert a rotation" is exactly "flip `neg`" — which is `Rot.inv`, already defined
-(`Rot.inv` in `FormalRV/PauliRotation/Semantics/Core.lean`) with its angle law `Rot.inv_theta` and its cancellation law
-`Rot.denote_mul_inv`.  Nothing about rotations is re-proved here; §4 lifts those two facts from
-one rotation to a sequence. -/
+(`Rot.inv` in `FormalRV/PauliRotation/Semantics/Core.lean`) with its angle law `Rot.inv_theta` and
+its cancellation law `Rot.denote_mul_inv`.  Nothing about rotations is re-proved here; §4 lifts
+those two facts from one rotation to a sequence. -/
 
 /-- **The inverse of a rotation sequence**: reverse it, and flip every `neg`.
 Built from the existing `Rot.inv` — no new rotation-level notion. -/

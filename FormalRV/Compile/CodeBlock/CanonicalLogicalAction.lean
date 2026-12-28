@@ -4,9 +4,10 @@ import FormalRV.PauliRotation.Correctness.CCXRow
 /-!
 # Canonical logical matrices on little-endian labels
 
-This module shows that the canonical logical matrices used by the certifier act on the same little-endian
-bit labels used to enumerate encoder columns: `x_entry`, `z_entry` and `y_entry` give their entries, and
-`mul_x`, `mul_z` and `mul_y` their action by multiplication. The bridge reuses the existing gate semantics.
+This module shows that the canonical logical matrices used by the certifier act on the same
+little-endian bit labels used to enumerate encoder columns: `x_entry`, `z_entry` and `y_entry` give
+their entries, and `mul_x`, `mul_z` and `mul_y` their action by multiplication. The bridge reuses
+the existing gate semantics.
 -/
 
 namespace FormalRV.Compile.CanonicalLogicalAction

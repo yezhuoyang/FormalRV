@@ -11,13 +11,13 @@ import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.SwapQStart
 /-!
 # Accumulator-multiplier register swap on the fixed modular-multiplier layout
 
-This module proves how the swap ladder `modmult_swap_acc_mult_aux bits k` acts on each position of the
-`q_start = 2` modular-multiplier layout: accumulator and multiplier bits with index below `k` take the
-value of their matched partner (`modmult_swap_acc_mult_aux_at_target_in_range`,
-`modmult_swap_acc_mult_aux_at_mult_in_range`), while bits with index at least `k` and all other positions
-keep their value (`modmult_swap_acc_mult_aux_at_other`). The headline `modmult_swap_acc_mult_apply`
-states that the full swap `modmult_swap_acc_mult bits` sends `modmult_input_F bits m acc` to
-`modmult_input_F bits acc m`.
+This module proves how the swap ladder `modmult_swap_acc_mult_aux bits k` acts on each position of
+the `q_start = 2` modular-multiplier layout: accumulator and multiplier bits with index below `k`
+take the value of their matched partner (`modmult_swap_acc_mult_aux_at_target_in_range`,
+`modmult_swap_acc_mult_aux_at_mult_in_range`), while bits with index at least `k` and all other
+positions keep their value (`modmult_swap_acc_mult_aux_at_other`). The headline
+`modmult_swap_acc_mult_apply` states that the full swap `modmult_swap_acc_mult bits` sends
+`modmult_input_F bits m acc` to `modmult_input_F bits acc m`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -213,8 +213,8 @@ theorem modmult_swap_acc_mult_apply
               -- But we said q is not a target bit; in cuccaro_input_F, the
               -- "b position" is q_start + 2*i + 1 for some i.  We have q ≥ 2, q - 2 = 2*i + 1
               -- for some i ≥ 0.  Need i < bits for it to be a "target bit" in our layout.
-              -- Since q < 2 + 2*bits + 1, q - 2 < 2*bits + 1, so 2*i + 1 < 2*bits + 1, i.e., i < bits.
-              -- So q is a target bit (modmult_target_idx i = 2 + 2*i + 1 = q).
+              -- Since q < 2 + 2*bits + 1, q - 2 < 2*bits + 1, so 2*i + 1 < 2*bits + 1, i.e., i <
+              -- bits. So q is a target bit (modmult_target_idx i = 2 + 2*i + 1 = q).
               -- Contradiction with h_not_target.
               exfalso
               have hi_bound : (q - 2 - 1) / 2 < bits := by omega

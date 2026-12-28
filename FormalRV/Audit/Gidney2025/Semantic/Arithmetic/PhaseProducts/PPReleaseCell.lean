@@ -7,8 +7,8 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PPReleaseC
 /-!
 # `powerProductRelease`'s cell and body as an `MxLC` ledger
 
-This module gives the semantics of `powerProductRelease`, Gidney's measurement-based AND-uncompute, as an
-`MxLC` mixture ledger. One cell per power-product ancilla is
+This module gives the semantics of `powerProductRelease`, Gidney's measurement-based AND-uncompute,
+as an `MxLC` mixture ledger. One cell per power-product ancilla is
 
   H(ppBase + S + 2^(k-1-i))
   measure (ppBase + S + 2^(k-1-i)) ↦ c[slot]
@@ -16,20 +16,20 @@ This module gives the semantics of `powerProductRelease`, Gidney's measurement-b
     CZ(ppBase + S, addrBase + k - 1 - i)
     X(ppBase + S + 2^(k-1-i))
 
-and `MxLC_relCell` states it, from `MeasAdderState.mxInto_chan_mixture`, whose `when`-body prefix must fix
-every scaled basis state (`cphase_fixes_smul_pureOf`). The module gives generic `MxLC` loop rules, flat and
-variable-width (`MxLC_loop`, `MxLC_loopVar`), the measured phase as one ledger (`MxLC_relMeasPhase`), and
-the trailing pure loops (`relUndo`, `relUndo_pure`). `PPReleaseLowering` shows that the parsed body lowers
-to the command described here.
+and `MxLC_relCell` states it, from `MeasAdderState.mxInto_chan_mixture`, whose `when`-body prefix
+must fix every scaled basis state (`cphase_fixes_smul_pureOf`). The module gives generic `MxLC` loop
+rules, flat and variable-width (`MxLC_loop`, `MxLC_loopVar`), the measured phase as one ledger
+(`MxLC_relMeasPhase`), and the trailing pure loops (`relUndo`, `relUndo_pure`). `PPReleaseLowering`
+shows that the parsed body lowers to the command described here.
 
 ## Notes
 
-The `.prog`'s `CZ` lowers to `controlled_Rz`, not to `BaseUCom.CZ`: `Circ.CZ a b` is `.ctrl a (.Rz b 0)`,
-which takes `Circ.toBaseCom`'s controlled-phase arm, so the fixup hypothesis is discharged by
-`CircMzFragment.cphase_channel_pureOf`. The AND constraint `f c = f a && f b` that
-`measANDUncompute_perfect` needs for coherence is not needed here: on a single basis state the released
-ancilla lands at `|0⟩` in both branches and the phases are global, and `lookupPP`'s `assumes` is a basis
-state.
+The `.prog`'s `CZ` lowers to `controlled_Rz`, not to `BaseUCom.CZ`: `Circ.CZ a b` is
+`.ctrl a (.Rz b 0)`, which takes `Circ.toBaseCom`'s controlled-phase arm, so the fixup hypothesis is
+discharged by `CircMzFragment.cphase_channel_pureOf`. The AND constraint `f c = f a && f b` that
+`measANDUncompute_perfect` needs for coherence is not needed here: on a single basis state the
+released ancilla lands at `|0⟩` in both branches and the phases are global, and `lookupPP`'s
+`assumes` is a basis state.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PPReleaseCell`.
@@ -74,7 +74,7 @@ theorem MxLC_relCell (dim a b anc slot : Nat) (hanc : anc < dim) (hslot : slot <
     (hne : anc ≠ slot) (ha : a < dim) (hb : b < dim) (hab : a ≠ b) (lam : ℝ) :
     MxLC dim slot 1 (relCell dim a b anc slot lam) (fun f => update f anc false) := by
   intro f hf
-  have hfs : f slot = false := by simpa using! hf 0 (by omega)
+  have hfs : f slot = false := by simpa using hf 0 (by omega)
   have hmix := mxInto_chan_mixture dim anc slot
     hanc hslot hne (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz a b lam))
     (fun z g => cphase_fixes_smul_pureOf dim a b ha hb hab lam z g) f hfs

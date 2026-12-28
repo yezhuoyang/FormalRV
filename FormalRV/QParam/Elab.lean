@@ -6,12 +6,12 @@ import FormalRV.Verifier.ProofGate
 
 This module defines the elaboration of the parametric circuit language `Circ` as a map `elabAt` from
 `Circ` to ground `Circ`, equal to `Circ.instantiate` (`elabAt_eq_instantiate`): loops unroll, calls
-inline and are placed, `ite` resolves and index expressions become literals. It proves one equation per
-constructor (`elab_X`, `elab_seq`, `elab_call_placed`, `elab_forRange`, ...), the loop peel rules, and
-groundness facts: ground circuits are fixed points (`elab_id_of_ground`), elaboration is idempotent
-(`elab_idem`) and saturates in its fuel (`elab_saturates`, `elab_ge_of_groundAfter`). It states no
-quantum fact; what an elaborated circuit does to a state is the subject of `Circ.toBaseCom` and the
-exercise files.
+inline and are placed, `ite` resolves and index expressions become literals. It proves one equation
+per constructor (`elab_X`, `elab_seq`, `elab_call_placed`, `elab_forRange`, ...), the loop peel
+rules, and groundness facts: ground circuits are fixed points (`elab_id_of_ground`), elaboration is
+idempotent (`elab_idem`) and saturates in its fuel (`elab_saturates`, `elab_ge_of_groundAfter`). It
+states no quantum fact; what an elaborated circuit does to a state is the subject of
+`Circ.toBaseCom` and the exercise files.
 
 ## Two layers
 
@@ -161,11 +161,12 @@ theorem elab_ite_false {p : GPred} (hp : p.eval env aenv = false) (a b : Circ) :
 Call arguments are literalised before substitution, which is what makes elaboration capture-safe:
 no free variable can cross into a callee that rebinds the same name.
 
-**A call carries a placement (`Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), and the placement is realised here.** The arm
-`Circ.instantiate` actually runs (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`) is a three-way split, not one rule:
-identity placement, successful placement, and *refused* placement. The third branch is a `.getD`
-that silently hands back the un-inlined call, so it gets its own theorem below rather than hiding
-inside a general statement. -/
+**A call carries a placement (`Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), and the
+placement is realised here.** The arm `Circ.instantiate` actually runs
+(`FormalRV/QParam/GateLang/CostAndInstantiation.lean`) is a three-way split, not one rule: identity
+placement, successful placement, and *refused* placement. The third branch is a `.getD` that
+silently hands back the un-inlined call, so it gets its own theorem below rather than hiding inside
+a general statement. -/
 
 /-- **The call rule, in full.** Arguments are evaluated to literals in the CALLER's environment,
     zipped onto the callee's formals, substituted into the callee body; the body is then placed
@@ -184,8 +185,11 @@ theorem elab_call {n : String} {d : GadgetDef}
     (hr : isRev n = false := by rfl) :
     elabAt genv aenv (f + 1) env (.call n args m)
       = elabAt genv aenv f env
-          (if m.isId then d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))
-           else (Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv)))))).getD (.call n args m)) := by
+          (if m.isId then d.body.substE
+          (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))
+           else (Circ.place (m.freeze env aenv)
+           (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv)))))).getD
+           (.call n args m)) := by
   simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, ite_false, h]
 
 /-- **The reversed-call step** — the replacement for the deleted `elab_inv`, and a strictly
@@ -253,7 +257,8 @@ theorem elab_call_idM {n : String} {d : GadgetDef}
     (args : List GExpr) {m : MapExpr} (hm : m.isId = true)
     (hr : isRev n = false := by rfl) :
     elabAt genv aenv (f + 1) env (.call n args m)
-      = elabAt genv aenv f env (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) := by
+      = elabAt genv aenv f env
+      (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) := by
   simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, ite_false, h, hm, ite_true]
 
 /-- **A placed call inlines its placed body.** When the map is non-trivial and `Circ.place`
@@ -262,7 +267,8 @@ theorem elab_call_idM {n : String} {d : GadgetDef}
 theorem elab_call_placed {n : String} {d : GadgetDef}
     (h : genv.find n = some d)
     (args : List GExpr) {m : MapExpr} (hm : m.isId = false) {b : Circ}
-    (hp : Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = some b)
+    (hp : Circ.place (m.freeze env aenv)
+    (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = some b)
     (hr : isRev n = false := by rfl) :
     elabAt genv aenv (f + 1) env (.call n args m) = elabAt genv aenv f env b := by
   simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, ite_false, h, hm] at hp ⊢
@@ -270,18 +276,20 @@ theorem elab_call_placed {n : String} {d : GadgetDef}
 
 /-- **The placement-refusal defect, stated rather than silent.**
 
-    `Circ.instantiate` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean` reads `(Circ.place m body).getD (.call n args m)`. When `place` refuses —
-    which it does on a `prim` under the map, and on a `table` map met by a symbolic wire
-    (`Circ.place` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`) — elaboration does not fail and does not report anything: it hands
-    back the **un-inlined call**, and then loops on it until the fuel runs out. So the result is the
-    original call term, at every fuel.
+    `Circ.instantiate` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean` reads
+    `(Circ.place m body).getD (.call n args m)`. When `place` refuses — which it does on a `prim`
+    under the map, and on a `table` map met by a symbolic wire (`Circ.place` in
+    `FormalRV/QParam/GateLang/CircAndGadgets.lean`) — elaboration does not fail and does not report
+    anything: it hands back the **un-inlined call**, and then loops on it until the fuel runs out.
+    So the result is the original call term, at every fuel.
 
     Proved by induction on the fuel, so it is a statement about the real recursion, not about one
     step of it. This is the theorem that makes the `.getD` fallback auditable; the anti-vacuity
     companion `elab_call_place_refuses_is_not_ground` says the failure is detectable. -/
 theorem elab_call_place_refuses_is_the_identity {n : String} {d : GadgetDef}
     (h : genv.find n = some d) (args : List GExpr) {m : MapExpr} (hm : m.isId = false)
-    (hp : Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = none)
+    (hp : Circ.place (m.freeze env aenv)
+    (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = none)
     (hr : isRev n = false := by rfl) :
     ∀ (f : Nat), elabAt genv aenv f env (.call n args m) = .call n args m := by
   intro f
@@ -360,7 +368,8 @@ theorem elab_cifPar (v : String) (n c : GExpr) (q : GPred) (b : Circ) :
     elabAt genv aenv (f + 1) env (.cifPar v n c q b)
       = if parKeeps v b then
           .cifPar v (.lit (n.eval env aenv))
-            (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k => c.eval ((v, k) :: env) aenv))
+            (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k => c.eval
+            ((v, k) :: env) aenv))
             (.nonzero (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k =>
               if q.eval ((v, k) :: env) aenv then 1 else 0)))
             (elabAt genv aenv f env b)
@@ -372,7 +381,8 @@ theorem elab_cifPar_keep {v : String} {n c : GExpr} {q : GPred} {b : Circ}
     (h : parKeeps v b = true) :
     elabAt genv aenv (f + 1) env (.cifPar v n c q b)
       = .cifPar v (.lit (n.eval env aenv))
-          (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k => c.eval ((v, k) :: env) aenv))
+          (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k => c.eval
+          ((v, k) :: env) aenv))
           (.nonzero (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k =>
             if q.eval ((v, k) :: env) aenv then 1 else 0)))
           (elabAt genv aenv f env b) := by
@@ -439,11 +449,11 @@ theorem unrollAsc_map (g : Nat → Circ) (n : Nat) :
   simp only [unrollAsc, List.foldl_map]
 
 /-- **Negative control — the two ascending loop constructors do not elaborate to the same circuit.**
-    `forRange` and `forRangeH` are documented as "identical in action" (`Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`),
-    and they are, on any Layer-2 interpretation — but Layer 1 distinguishes them, so no Layer-1
-    theorem transfers between them. Witnessed at the emptiest possible body, so the difference is
-    purely associativity, not content. (Small, closed, and deliberately so: this is a refutation,
-    not a claim.) -/
+    `forRange` and `forRangeH` are documented as "identical in action" (`Circ` in
+    `FormalRV/QParam/GateLang/CircAndGadgets.lean`), and they are, on any Layer-2 interpretation —
+    but Layer 1 distinguishes them, so no Layer-1 theorem transfers between them. Witnessed at the
+    emptiest possible body, so the difference is purely associativity, not content. (Small, closed,
+    and deliberately so: this is a refutation, not a claim.) -/
 theorem unrollAsc_ne_unrollHead :
     unrollAsc (fun _ => Circ.skip) 2 ≠ unrollHead (fun _ => Circ.skip) 2 := by
   intro h
@@ -546,8 +556,8 @@ theorem parTable_map_self (v : String) :
 /-- Rebuilding a 0/1 selection table through `nonzero` gives the same list. -/
 theorem parTable_map_sel (v : String) (N : Nat) (fq : Nat → Bool) :
     (List.range N).map (fun k =>
-        if (GPred.nonzero (GExpr.parTable v 0 ((List.range N).map fun j => if fq j then 1 else 0))).eval
-            [(v, k)] [] then 1 else 0)
+        if (GPred.nonzero (GExpr.parTable v 0
+        ((List.range N).map fun j => if fq j then 1 else 0))).eval [(v, k)] [] then 1 else 0)
       = (List.range N).map fun j => if fq j then 1 else 0 := by
   apply List.map_congr_left
   intro k hk
@@ -597,7 +607,8 @@ theorem parTable_subst_filter (v : String) (σ : List (String × GExpr)) :
 theorem isGround_parNode (v : String) (N : Nat) (fc : Nat → Nat) (fq : Nat → Bool) (B : Circ)
     (hk : parKeeps v B = true) (hB : isGround B = true) :
     isGround (.cifPar v (.lit N) (GExpr.parTable v 0 ((List.range N).map fc))
-      (.nonzero (GExpr.parTable v 0 ((List.range N).map fun k => if fq k then 1 else 0))) B) = true := by
+      (.nonzero (GExpr.parTable v 0 ((List.range N).map fun k => if fq k then 1 else 0))) B) =
+      true := by
   have hc := parTable_map_self v N ((List.range N).map fc) (by simp)
   have hq := parTable_map_sel v N fq
   simp only [isGround, Bool.and_eq_true, beq_iff_eq]
@@ -606,8 +617,8 @@ theorem isGround_parNode (v : String) (N : Nat) (fc : Nat → Nat) (fq : Nat →
         (GExpr.parTable v 0 ((List.range N).map fc)).eval [(v, k)] [])
     rw [hc]
   · show _ = GPred.nonzero (GExpr.parTable v 0 ((List.range N).map fun k =>
-        if (GPred.nonzero (GExpr.parTable v 0 ((List.range N).map fun j => if fq j then 1 else 0))).eval
-          [(v, k)] [] then 1 else 0))
+        if (GPred.nonzero (GExpr.parTable v 0
+          ((List.range N).map fun j => if fq j then 1 else 0))).eval [(v, k)] [] then 1 else 0))
     rw [hq]
 
 /-- A parity leaf is its own reversal. -/
@@ -752,13 +763,15 @@ theorem substE_of_isGround_cifPar {v : String} {n c : GExpr} {q : GPred} {b : Ci
 
 /-- **The placement refusal is detectable.** The un-inlined call that
     `elab_call_place_refuses_is_the_identity` (§4) produces fails `isGround`, so the ground
-    guarantee (`ground_of_elab`, below) is not weakened by `Circ.instantiate` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean`'s `.getD` — a
-    dropped placement can never be mistaken for a fully elaborated program. `isGround`'s `call` arm
-    ignores the placement field precisely so that this holds at every map, identity included. -/
+    guarantee (`ground_of_elab`, below) is not weakened by `Circ.instantiate` in
+    `FormalRV/QParam/GateLang/CostAndInstantiation.lean`'s `.getD` — a dropped placement can never
+    be mistaken for a fully elaborated program. `isGround`'s `call` arm ignores the placement field
+    precisely so that this holds at every map, identity included. -/
 theorem elab_call_place_refuses_is_not_ground {n : String} {d : GadgetDef}
     (h : genv.find n = some d) (args : List GExpr) {m : MapExpr} (hm : m.isId = false)
-    (hp : Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = none) (f : Nat)
-    (hr : isRev n = false := by rfl) :
+    (hp : Circ.place (m.freeze env aenv)
+    (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = none)
+    (f : Nat) (hr : isRev n = false := by rfl) :
     isGround (elabAt genv aenv f env (.call n args m)) = false := by
   rw [elab_call_place_refuses_is_the_identity genv aenv env h args hm hp hr f]
   rfl
@@ -1313,9 +1326,9 @@ theorem isGround_downFrom_cell : ∀ (n : Nat) {g : Nat → Circ} (seed : Circ),
     **The induction is on the fuel, and that is the whole trick.** At `.call` the elaboration
     continues on `d.body.substE …`, which is not a subterm of `c`; a term induction has no
     hypothesis for it, while a fuel induction has one for every circuit. The three-way placement
-    split of `Circ.instantiate` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`) needs no case analysis beyond
-    `genv.find`, because all three branches recurse at the same fuel on a term that does not mention
-    the fuel — so the two sides differ only in the fuel handed to the recursion.
+    split of `Circ.instantiate` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`) needs no case
+    analysis beyond `genv.find`, because all three branches recurse at the same fuel on a term that
+    does not mention the fuel — so the two sides differ only in the fuel handed to the recursion.
 
     The `fuel = 0` case is where the refuted shapes die: there `elabAt` is the identity, so the
     hypothesis reads `isGround c` and the conclusion is §6's `elab_id_of_ground` — exactly the step
@@ -1503,9 +1516,10 @@ private theorem subst_idxVar_filter (σ : List (String × GExpr)) :
   simp only [FormalRV.Symbolic.NExpr.subst]
   rw [show (σ.filter (fun p => p.1 != idxVar)).find? (fun p => p.1 == idxVar) = none from by simp]
 
-/-- `Circ.substE` substitutes the placement too (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so a certificate that
-    requires `m.isId` has to know `isId` survives it. It does: `MapExpr.subst` filters `#i` out of
-    the substitution before applying it, exactly so the binder cannot be captured. -/
+/-- `Circ.substE` substitutes the placement too (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so
+    a certificate that requires `m.isId` has to know `isId` survives it. It does: `MapExpr.subst`
+    filters `#i` out of the substitution before applying it, exactly so the binder cannot be
+    captured. -/
 theorem MapExpr_isId_subst (m : MapExpr) (σ : List (String × GExpr)) (h : m.isId = true) :
     (m.subst σ).isId = true := by
   cases m with
@@ -1637,8 +1651,8 @@ theorem isGround_of_groundAfter (genv : GadgetEnv) (aenv : ArrEnv) :
           cases hkp : parKeeps v b
           · rw [elab_cifPar_unroll _ _ _ _ hkp]
             refine isGround_unrollAsc (g := fun k => if q.eval ((v, k) :: env) aenv
-                then .cif (.lit (c.eval ((v, k) :: env) aenv)) (elabAt genv aenv f ((v, k) :: env) b)
-                else .skip) (fun k => ?_) _
+                then .cif (.lit (c.eval ((v, k) :: env) aenv))
+                (elabAt genv aenv f ((v, k) :: env) b) else .skip) (fun k => ?_) _
             cases hq : q.eval ((v, k) :: env) aenv
             · simp [isGround]
             · simp only [ite_true, isGround, Bool.and_eq_true]

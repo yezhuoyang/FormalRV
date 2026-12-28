@@ -7,15 +7,16 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwProg
 # The runway top program, its `ensures` and its outcome event
 
 This module reads the shape of the runway top row. The parsed program is the two runway preparations
-followed by the unchanged statements 2-7, text for text (`rwProg_split`, `rwProg_elab`). The `ensures`
-clears the exponent band, the address zones and the lookup-output area, read as cell support on those
-bands (`rw_ensures_iff_cells`), and the outcome event reads only unchanged defines (`rw_event_eq`).
+followed by the unchanged statements 2-7, text for text (`rwProg_split`, `rwProg_elab`). The
+`ensures` clears the exponent band, the address zones and the lookup-output area, read as cell
+support on those bands (`rw_ensures_iff_cells`), and the outcome event reads only unchanged defines
+(`rw_event_eq`).
 
-Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwProg`.
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwProg`.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 /-! ## The top program, its `ensures` and its outcome event
 
@@ -82,7 +83,7 @@ private theorem zero_range_cells (de : DefEnv) (fuel : Nat) (c : Ctx)
     writerCells de fuel c (.ketConst false (.range .q lo hi)) = zeroBandCells a n := by
   have hw := wires_range_q de fuel c lo hi a (a + n) hl hh
   rw [Nat.add_sub_cancel_left] at hw
-  simpa only [zeroBandCells, Nat.one_mul] using!
+  simpa only [zeroBandCells, Nat.one_mul] using
     cellsEq_ketConst_stride de fuel c false (.range .q lo hi) a 1 n hw
 
 /-- the `ensures`, as cells -/

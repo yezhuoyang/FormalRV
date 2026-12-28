@@ -3,10 +3,10 @@ import FormalRV.Compile.Execution.Parametric.ParametricReplay
 /-!
 # A uniform preparation, measurement and conditional-overwrite cycle
 
-This module describes a uniform preparation/measurement/conditional-overwrite cycle (`prepared`, `measured`,
-`body`, `targetBody`, `plan`). Incoming active ancilla ports may differ on every branch. The unconditional
-preparation restores the port used by measurement (`prepared_port`); only reservation and record freshness
-are carried between iterations (`Ready`, `outputs_ready`).
+This module describes a uniform preparation/measurement/conditional-overwrite cycle (`prepared`,
+`measured`, `body`, `targetBody`, `plan`). Incoming active ancilla ports may differ on every branch.
+The unconditional preparation restores the port used by measurement (`prepared_port`); only
+reservation and record freshness are carried between iterations (`Ready`, `outputs_ready`).
 -/
 
 namespace FormalRV.Compile.GuardedCycle
@@ -76,7 +76,7 @@ def plan (code : CodeBlock) (decls : List (String × String × Nat))
     intro c hc
     have h := GuardedPreparationCursor.true_matches c code decls ctx .tState (.lit 0) positive
     simpa [GuardedPreparationCursor.Cursor.band, PreparationExecution.arity,
-      (ready c hc).1, (ready c hc).2.1, Instrument.Context.index, nexpr_eval] using! h
+      (ready c hc).1, (ready c hc).2.1, Instrument.Context.index, nexpr_eval] using h
   have second : DynamicReplay.Plan code decls (prepared before)
       (.leaf ctx (.measP [⟨.lit 0, .z, .anc⟩] site)) [.atom (.measurement env p)]
       (measured ctx site (finalPair env p) before) := by
@@ -106,7 +106,7 @@ def plan (code : CodeBlock) (decls : List (String × String × Nat))
     simpa [GuardedPreparationCursor.Cursor.band, GuardedPreparationCursor.Cursor.write,
       GuardedPreparationCursor.Cursor.prepare, PreparationExecution.arity,
       (ready old hold).1, (ready old hold).2.1, Instrument.Context.index,
-      nexpr_eval, Nat.add_assoc] using! h
+      nexpr_eval, Nat.add_assoc] using h
   have guard := DynamicReplay.Plan.guard
     (ctx := ctx) (site := site) (pair := finalPair env p)
     (target := .seq (.atom (.preparation .yState family (slot + 1, slot + 2))) .skip)
@@ -115,7 +115,7 @@ def plan (code : CodeBlock) (decls : List (String × String × Nat))
       obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hc
       simp [GuardedPreparationCursor.Cursor.write, ExecutionSimulation.Records.bind])
   simpa [body, targetBody, DynamicPreparationMatch.spine, outputs,
-    GuardedExecutionSimulation.reservations, PreparationExecution.arity] using!
+    GuardedExecutionSimulation.reservations, PreparationExecution.arity] using
     DynamicReplay.Plan.seq first (DynamicReplay.Plan.seq second guard)
 
 theorem outputs_ready (family : String) (slot record : Nat) (ctx : Instrument.Context)
