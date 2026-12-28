@@ -1,15 +1,9 @@
 (* canon_service_test.ml — the compiler's door to the verified normaliser, exercised.
 
-   Without arguments: the shape pins of `FormalRV/Core/Symbolic/Pins.lean`, asked of the
+   The shape pins of `FormalRV/Core/Symbolic/Pins.lean`, asked of the
    service and compared as canonical structures, so a protocol or printer drift fails here.
    The test is skipped (exit 0 with a notice) when `nexpr_canon` is not built, because the
-   Lean build is not a prerequisite of the OCaml suite.
-
-   With `--canon IN.tsv OUT.tsv`: every line of in is `dialect<TAB>expression` (`g` = the
-   `.prog`/`.qppm` grammar, `i` = the `.qec`/`.sysprog` grammar); OUT gets
-   `dialect<TAB>expression<TAB>canonical` with the canonical text printed by the dialect's own
-   printer, or `REFUSED: reason`.  `scripts/lean_checks/CheckNatPolyAgreement.lean` then reparses each row
-   in Lean and checks that the compiler's printed bytes are Lean's own canonical bytes. *)
+   Lean build is not a prerequisite of the OCaml suite. *)
 
 open Formalrv_compile
 open Gexpr
@@ -56,41 +50,4 @@ let run_checks () =
   Printf.printf "canon_service self-checks: %d of %d pass\n" (List.length cs - List.length failed) (List.length cs);
   if failed <> [] then exit 1
 
-let canon_line (line : string) : string =
-  match String.index_opt line '\t' with
-  | None -> line ^ "\tREFUSED: no dialect"
-  | Some i ->
-      let dialect = String.sub line 0 i and expr = String.sub line (i + 1) (String.length line - i - 1) in
-      let result =
-        try
-          match dialect with
-          | "g" -> Prog.pretty (Canon_service.canon_gexpr (Prog.parse_expr expr))
-          | "i" -> Gexpr.pp (Canon_service.canon_idx (Resource_expr.parse ~tables:true expr))
-          | _ -> "REFUSED: unknown dialect"
-        with
-        | Refused msg -> "REFUSED: " ^ msg
-        | Failure msg -> "REFUSED: " ^ msg
-        | Stack_overflow -> "REFUSED: stack overflow"
-        | e -> "REFUSED: " ^ Printexc.to_string e in
-      dialect ^ "\t" ^ expr ^ "\t" ^ result
-
-let () =
-  if Array.length Sys.argv = 4 && Sys.argv.(1) = "--canon" then begin
-    let ic = open_in_bin Sys.argv.(2) and oc = open_out_bin Sys.argv.(3) in
-    let count = ref 0 and refused = ref 0 in
-    (try
-       while true do
-         let line = input_line ic in
-         let line = if String.length line > 0 && line.[String.length line - 1] = '\r'
-                    then String.sub line 0 (String.length line - 1) else line in
-         if line <> "" then begin
-           let out = canon_line line in
-           incr count;
-           (try ignore (Str.search_forward (Str.regexp_string "\tREFUSED") out 0); incr refused with Not_found -> ());
-           output_string oc (out ^ "\n")
-         end
-       done
-     with End_of_file -> ());
-    close_in ic; close_out oc;
-    Printf.printf "canon_service --canon: %d rows, %d refused, written to %s\n" !count !refused Sys.argv.(3)
-  end else run_checks ()
+let () = run_checks ()

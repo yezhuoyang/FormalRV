@@ -2,8 +2,8 @@
 Read the declarations of the example system programs with the library's own readers.
 
 Goes through every `.sysprog` program under `FormalRV/Examples` and checks that the machine
-capacities, the resource specification of the program, that of the factory and one for each gadget
-can be read. It prints one line per file and fails on the first declaration it cannot read. A
+capacities, the resource specification of the program, one for each gadget and, if the program
+requests magic states, that of the factory can be read. It prints one line per file and fails on the first declaration it cannot read. A
 `#guard` also checks that the printed machine `surface_d3` reads back unchanged.
 
 It does not read the instructions in the gadget bodies, and it does not check that a program meets
@@ -33,8 +33,11 @@ def checkListing (path : System.FilePath) : IO Nat := do
     | .error error => throw <| IO.userError s!"{path}: {error}"
   unless (MachineContract.supplyOf machine).toOption.isSome do
     throw <| IO.userError s!"{path}: missing machine capacities"
-  unless (readBudget fields).isSome && (readFactory fields 0).isSome do
-    throw <| IO.userError s!"{path}: missing program or factory specification"
+  unless (readBudget fields).isSome do
+    throw <| IO.userError s!"{path}: missing program specification"
+  -- A listing that requests no magic state has no factory to specify.
+  unless (readFactory fields 0).isSome || (source.splitOn "request_magic").length == 1 do
+    throw <| IO.userError s!"{path}: missing factory specification"
   let mut count := 0
   for line in source.splitOn "\n" do
     if line.startsWith "gadget " then
@@ -44,7 +47,7 @@ def checkListing (path : System.FilePath) : IO Nat := do
           unless (readBudget fields (name ++ "_")).isSome do
             throw <| IO.userError s!"{path}: missing gadget specification for {name}"
           count := count + 1
-  IO.println s!"{path}: program, factory and {count} gadget specifications read"
+  IO.println s!"{path}: program specification and {count} gadget specifications read"
   return count
 
 partial def checkDirectory (path : System.FilePath) : IO (Nat × Nat) := do

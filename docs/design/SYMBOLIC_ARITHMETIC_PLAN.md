@@ -223,10 +223,6 @@ program with its own arithmetic.
 The first two compiler tests skip the questions to the child process when `nexpr_canon` is not built. The CI
 workflows build it first.
 
-`scripts/lean_checks/CheckNatPolyAgreement.lean` compares a table of expressions normalized by the compiler
-with Lean's own result, by value and by text. `canon_service_test.exe --canon IN.tsv OUT.tsv` writes such a
-table. The script reads it from `compiler/_scratch/nat_poly/corpus_canon.tsv`.
-
 ## Limits
 
 - The normal form does not decide every equality. Two expressions with different normal forms may still be

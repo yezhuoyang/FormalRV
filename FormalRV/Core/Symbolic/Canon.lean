@@ -8,8 +8,7 @@ This module defines `NExpr.canon`, the canonical re-spelling of an index express
 proves `NExpr.canon_eval` (the re-spelling has the same value in every environment, list-shaped or
 function-shaped), `NExpr.eval_eq_of_norm_eq` (equal normal forms give equal values) and
 `le_of_norm_le` (in `Poly`; a decided `Poly.le?` between normal forms gives `≤` everywhere). Its
-consumers include `QParamPPM/CanonExprs.lean`, `scripts/lean_checks/CheckNatPolyAgreement.lean` and
-the symbolic tactics' pins.
+consumers include `QParamPPM/CanonExprs.lean` and the symbolic tactics' pins.
 -/
 
 namespace FormalRV.Symbolic
