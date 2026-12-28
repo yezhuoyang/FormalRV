@@ -93,11 +93,11 @@ pip install ./python
 ```
 
 The programs of the compiler and the VM are looked for in the package's `bin/` directory, then in the FormalRV
-checkout named by `FORMALRV_HOME`, then on `PATH`.  A wheel for one platform carries them in `bin/`
-(`formalrv-qppm`, `formalrv-qec`, `formalrv-sys`, `formalrv-vm`, `nexpr_canon`, and on Windows
-`libgmp-10.dll`), so nothing else has to be installed:
+checkout named by `FORMALRV_HOME`, then on `PATH`.  A wheel for one platform carries them, so nothing else has
+to be installed; `bundle_programs.sh` copies them there from a built checkout:
 
 ```sh
+sh python/bundle_programs.sh
 pip wheel ./python --no-deps --config-settings=--build-option=--plat-name=win_amd64
 ```
 
