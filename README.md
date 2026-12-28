@@ -17,7 +17,8 @@ resource VM** replays the final schedule against the machine's capacities. Nine 
 audited this way.
 
 [Results](#results) · [Design](#design) · [One gadget through four layers](#one-gadget-through-four-layers) ·
-[Quick start](#quick-start) · [Repository map](#repository-map) · [Paper audits](FormalRV/Audit/README.md)
+[Hoare logic in Lean](#hoare-logic-in-lean) · [Quick start](#quick-start) ·
+[Repository map](#repository-map) · [Paper audits](FormalRV/Audit/README.md)
 
 ## Results
 
@@ -113,6 +114,40 @@ The full specification grammar is [GRAMMAR.md](FormalRV/QParamSpec/QParam/GRAMMA
 system layers are described in [QEC_SURFACE_DESIGN](docs/design/QEC_SURFACE_DESIGN.md) and
 [SYSTEM_LAYER_DESIGN](docs/design/SYSTEM_LAYER_DESIGN.md). To compile this example yourself and get the VM's
 verdict (18 qubits, 36,875 ns), follow [MeasureReset](FormalRV/Examples/MeasureReset/README.md).
+
+## Hoare logic in Lean
+
+In Lean, a program and its triple are written as in a textbook Hoare logic: commands in concrete syntax
+(`skip`, `C₁ ;; C₂`, `if measure q then C₁ else C₀ end`, `for k < n do C end`), `{{ P }} C {{ Q }}` for a
+triple, one rule and one tactic per command form, and decorated programs. The measure-and-reset command of
+the example above ends with its qubit in `|0⟩` from every state, and with an `X` after it in `|1⟩`:
+
+```lean
+theorem reset_lands_in_zero (hq : q < dim) :
+    {{ fun _ ↦ True }} if measure q then X q else skip end {{ SuppAt dim q false }} := by
+  hoare_meas SuppAt dim q true, SuppAt dim q false, SuppAt dim q false, SuppAt dim q false
+  case one => exact flip_one hq
+  case zero => hoare_skip
+  case pre =>
+    intro ρ _
+    rw [BaseUCom.proj_conjTranspose, BaseUCom.proj_conjTranspose]
+    exact ⟨suppAt_of_proj dim q true ρ, suppAt_of_proj dim q false ρ⟩
+  case post => exact fun _ _ ↦ suppAt_add
+
+theorem set_lands_in_one (hq : q < dim) :
+    {{ fun _ ↦ True }} if measure q then X q else skip end ;; X q {{ SuppAt dim q true }} :=
+  decorated
+    {{ fun _ ↦ True }}
+    if measure q then X q else skip end by exact reset_lands_in_zero hq
+    {{ SuppAt dim q false }}
+    X q by exact flip_zero hq
+    {{ SuppAt dim q true }}
+```
+
+The file is [MeasureReset/Proof.lean](FormalRV/Examples/MeasureReset/Proof.lean). The rules, the tactics
+(`hoare_skip`, `hoare_seq`, `hoare_gate`, `hoare_meas`, `hoare_loop`, `hoare_conseq`, `hoare_frame`) and the
+triples that hold up to an error, `{{ P }} C {{ Q }} within[d] ε`, are described in
+[QParamSpec/Hoare](FormalRV/QParamSpec/Hoare/README.md).
 
 ## Quick start
 
