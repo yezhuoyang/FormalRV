@@ -1,7 +1,18 @@
 """The builders' programs through the compiler and the resource VM."""
 
+from dataclasses import replace
+
 import pytest
-from programs import bell, deutsch_jozsa, joint_measurement, read_z, reset
+from programs import (
+    bell,
+    deutsch_jozsa,
+    joint_measurement,
+    move,
+    read_z,
+    reset,
+    timed,
+    two_t_states,
+)
 
 from formalrv import CompileError, Prog
 
@@ -30,6 +41,25 @@ def test_lower_layers_compile(program, machine):
 def test_a_listing_is_replayed_as_written(machine):
     verdict = bell(machine).compile(machine).verdict
     assert verdict.valid and verdict.qubits == 2
+
+
+def test_a_gadget_on_blocks_costs_what_the_compiled_program_costs(machine):
+    by_hand = two_t_states().compile(machine).verdict
+    compiled = joint_measurement().compile(machine).verdict
+    assert by_hand.valid and compiled.valid
+    assert (by_hand.qubits, by_hand.seconds) == (compiled.qubits, compiled.seconds)
+
+
+def test_a_stored_record_controls_a_frame(machine):
+    machine = replace(machine, classical_data_bandwidth=160)
+    assert move().compile(machine).verdict.valid
+
+
+def test_a_timed_gadget_a_factory_and_a_parity(machine):
+    machine = replace(machine, classical_data_bandwidth=1024, max_parallel_gates=3)
+    verdict = timed(machine).compile(machine).verdict
+    assert (verdict.status, verdict.qubits) == ("RESOURCE_VALIDATED", 831)
+    assert verdict.seconds == pytest.approx(147125e-9)
 
 
 def test_without_a_machine_the_compilation_ends_at_codes():

@@ -4,6 +4,7 @@ from formalrv import (
     IDENTITY,
     PLUS,
     T_STATE,
+    ZERO,
     Prog,
     Qec,
     Qppm,
@@ -18,6 +19,7 @@ from formalrv import (
     ite,
     ket,
     logic,
+    logic_ancilla,
     m,
     minus,
     pr,
@@ -159,6 +161,72 @@ def read_z() -> Qec:
     return qec
 
 
+def two_t_states() -> Qec:
+    """`joint_measurement` as the compiler writes it on blocks: a gadget that uses one T state."""
+    qec = Qec(surface(d=3))
+
+    def surgery(product, *, at, to, checks, ports):
+        """One joint measurement; its registers start at the four given places."""
+        qec.alloc(ancilla[at : at + 1])
+        qec.prepare(PLUS, into=ancilla[at : at + 1])
+        qec.alloc(ancilla[at + 1 : at + 7])
+        link, band = ancilla[at : at + 1], ancilla[at + 1 : at + 7]
+        seam = qec.merge(product, link=link, checks=band, into=c[to : to + 6], proved=True)
+        syndromes = syndrome[checks : checks + 24 * ports]
+        qec.extract(seam, rounds=3, using=ancilla[at + 7 : at + 7 + 24 * ports], into=syndromes)
+        qec.decode(syndromes, rounds=3)
+        qec.decode(c[to : to + 6], rounds=3)
+        qec.split(seam)
+
+    @qec.gadget
+    def use_port(wire):
+        qec.registers(blocks=2, c=72, ancilla=86, logical_ancilla=2)
+        qec.alloc(logic_ancilla[0:1])
+        qec.magic(T_STATE, into=logic_ancilla[0:1])
+        surgery(Z(logic[wire]) * Z(logic_ancilla[0]), at=0, to=0, checks=0, ports=2)
+        surgery(X(logic_ancilla[0]), at=55, to=6, checks=48, ports=1)
+        qec.frame(Z(logic[wire]), on=c[10:12])
+
+    @qec.program
+    def main():
+        qec.registers(blocks=2, c=192, ancilla=227, logical_ancilla=2)
+        with qec.loop(0, 2) as i:
+            qec.call(
+                use_port, i, ancilla=i * 86, logical_ancilla=i, syndrome=i * 72, records=i * 12
+            )
+        surgery(X(logic[0]) * X(logic[1]), at=172, to=24, checks=144, ports=2)
+
+    return qec
+
+
+def move() -> Qec:
+    """Block 0 moved to block 1: a joint measurement, then a read whose record is stored."""
+    qec = Qec(surface(d=3))
+
+    @qec.program
+    def main():
+        qec.registers(blocks=2, c=9, ancilla=55)
+        qec.prepare(ZERO, into=logic[1])
+        qec.alloc(ancilla[0:1])
+        qec.prepare(PLUS, into=ancilla[0:1])
+        qec.alloc(ancilla[1:7])
+        product = X(logic[0]) * X(logic[1])
+        link, band = ancilla[0:1], ancilla[1:7]
+        seam = qec.merge(product, link=link, checks=band, into=c[0:6], proved=True)
+        qec.extract(seam, rounds=3, using=ancilla[7:55], into=syndrome[0:48])
+        qec.decode(syndrome[0:48], rounds=3)
+        qec.decode(c[0:6], rounds=3)
+        qec.split(seam)
+        qec.frame(Z(logic[1]), on=c[4:6])
+        qec.measure(Z(logic[0]), into=c[6:9])
+        qec.decode(c[6:9], rounds=1)
+        kept = qec.store(c[6:9], into=c[0])
+        with qec.when(kept):
+            qec.frame(X(logic[1]))
+
+    return qec
+
+
 def bell(machine) -> Sys:
     """Two physical qubits entangled and measured."""
     sys = Sys(machine)
@@ -175,5 +243,45 @@ def bell(machine) -> Sys:
     @sys.spec(main)
     def _():
         sys.resource(qubits=2, runtime=2175)
+
+    return sys
+
+
+def timed(machine) -> Sys:
+    """Three physical qubits: a timed gadget, a T state from a factory and a record parity."""
+    sys = Sys(machine)
+
+    @sys.gadget
+    def flip(k):
+        sys.registers(data=3, c=4, duration=75)
+        sys.x(data[k], at=0)
+        sys.s(data[k], at=25)
+        sys.sdg(data[k], at=50)
+
+    @sys.program
+    def main():
+        sys.registers(data=3, c=4, ancilla=828)
+        with sys.loop(0, 3, every=0) as i:
+            sys.h(data[i], at=0)
+        sys.route(data[0], data[1], at=25)
+        sys.cy(data[0], data[1], at=1025)
+        sys.request_ancilla(ancilla[0:9], at=1075)
+        sys.request_magic(T_STATE, into=ancilla[0:9], workspace=ancilla[9:828], at=1325)
+        sys.release_ancilla(ancilla[0:828], at=136325)
+        sys.call(flip, 2, at=136325)
+        with sys.loop(0, 3, every=0) as i:
+            sys.measure_z(data[i], into=c[i], at=136500)
+        sys.decode(c[0:3], rounds=1, at=137050)
+        sys.parity(3, lambda v: (c[v], 5 // 2**v % 2), into=c[3], at=147050)
+        sys.frame(X(data[1]), on=c[3], at=147075)
+        sys.frame(Z(data[2]), at=147100)
+
+    @sys.spec(flip)
+    def _():
+        sys.resource(qubits=3, runtime=75)
+
+    @sys.spec(main)
+    def _():
+        sys.resource(qubits=831, runtime=147125, factories=1, decoders=1)
 
     return sys

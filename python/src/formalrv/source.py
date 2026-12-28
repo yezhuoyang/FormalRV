@@ -66,9 +66,22 @@ class Unit:
 
 @dataclass(frozen=True)
 class Placement:
-    """A wire map applied to its parameters, ready to stand after `@`."""
+    """A wire map applied to its parameters, ready to stand after `@`.
+
+    `declaration` is the line that declares the map where the language does not have it built in.
+    """
 
     text: str
+    declaration: str | None = None
+
+
+# The two placements every program has: the wires of a call stay, or move up by an offset.
+IDENTITY = Placement("id()", "map id()(i) = i")
+
+
+def shift(offset) -> Placement:
+    """The placement that moves every wire of a call up by `offset`."""
+    return Placement(f"shift({num(offset).text})", "map shift(base)(i) = base + i")
 
 
 @dataclass(frozen=True)
@@ -92,6 +105,7 @@ class Source(Document):
     needs_requires = False
     at_most = "≤"
     at_least = "≥"
+    division = "//"
 
     def __init__(self) -> None:
         self.param = Names(Num)
@@ -224,11 +238,7 @@ class Source(Document):
 
     def call(self, gadget: Unit, *args, at: Placement) -> None:
         """Run a gadget, with its wires placed by the map `at`."""
-        self._say(_invocation(gadget, args, at))
-
-    def uncompute(self, gadget: Unit, *args, at: Placement) -> None:
-        """Run the inverse of a gadget, with its wires placed by the map `at`."""
-        self._say("uncompute " + _invocation(gadget, args, at))
+        self._say(invocation(gadget, args, at))
 
     # Blocks.
 
@@ -407,7 +417,7 @@ class Source(Document):
             blocks.append("\n".join([self._head(unit) + ":", *unit.lines]))
             if unit.spec:
                 blocks.append("\n".join([f"spec {self._title(unit)}:", *unit.spec]))
-        return "\n\n".join(blocks) + "\n"
+        return "\n\n".join(blocks).replace(" // ", f" {self.division} ") + "\n"
 
     def _title(self, unit: Unit) -> str:
         """The name a specification uses for the unit."""
@@ -439,7 +449,8 @@ def slot(place: Any, registers: tuple[str, ...] = ("c",)) -> str:
     return place.text
 
 
-def _invocation(gadget: Unit, args: tuple, at: Placement) -> str:
+def invocation(gadget: Unit, args: tuple, at: Placement) -> str:
+    """A call as it is written: the gadget, its arguments and its placement."""
     if not isinstance(gadget, Unit) or gadget.kind != "gadget":
         raise TypeError(f"{gadget!r} is not a gadget")
     if not isinstance(at, Placement):

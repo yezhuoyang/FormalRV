@@ -10,17 +10,21 @@
         sys.measure_z(data[0], into=c[0], at=75)
         sys.measure_z(data[1], into=c[1], at=75)
 
-Times are in nanoseconds from the start of the enclosing block.
+Times are in nanoseconds from the start of the enclosing block.  A gate or a measurement acts
+on one qubit; a loop with `every=0` runs it on several at the same time.
+
+Not covered: streamed decoding, background maintenance and synthesised rotations.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 
-from .expr import TENSOR, Band, Num, num
+from .expr import TENSOR, Band, Num, num, variable_of
 from .machine import Machine
 from .pauli import Pauli
+from .qppm import Magic
 from .source import Source, Unit
 
 # What a contract may bound, and in which unit.
@@ -41,16 +45,23 @@ class Sys(Source):
 
     layer = "sys"
     resources = tuple(BOUNDS)
-    at_most, at_least = "<=", ">="
+    at_most, at_least, division = "<=", ">=", "/"
 
     def __init__(self, machine: Machine) -> None:
         super().__init__()
         self.machine = machine
 
-    def registers(self, *, data, ancilla=0, c=0, syndrome=0) -> None:
-        """Declare the physical qubits and record bits the unit uses."""
+    def registers(self, *, data, ancilla=0, c=0, syndrome=0, duration=None) -> None:
+        """Declare the physical qubits and record bits the unit uses.
+
+        A gadget also declares its `duration` in nanoseconds, the time a call takes.
+        """
         self.wires(q=data, c=c)
+        if (duration is None) == (self._unit.kind == "gadget"):
+            raise TypeError("a gadget declares its duration, and a program does not")
         self._unit.extra = {"ancilla": num(ancilla), "syndrome": num(syndrome)}
+        if duration is not None:
+            self._unit.extra["duration"] = num(duration)
 
     def _at(self, at, text: str) -> None:
         self._say(f"@{num(at).text} ns  {text}")
@@ -61,9 +72,33 @@ class Sys(Source):
         """Hadamard."""
         self._at(at, f"H  {_site(qubit)}")
 
+    def x(self, qubit: Band, *, at) -> None:
+        """Pauli X."""
+        self._at(at, f"X  {_site(qubit)}")
+
+    def y(self, qubit: Band, *, at) -> None:
+        """Pauli Y."""
+        self._at(at, f"Y  {_site(qubit)}")
+
+    def z(self, qubit: Band, *, at) -> None:
+        """Pauli Z."""
+        self._at(at, f"Z  {_site(qubit)}")
+
+    def s(self, qubit: Band, *, at) -> None:
+        """Phase gate, diag(1, i)."""
+        self._at(at, f"S  {_site(qubit)}")
+
+    def sdg(self, qubit: Band, *, at) -> None:
+        """Inverse phase gate, diag(1, -i)."""
+        self._at(at, f"Sdg  {_site(qubit)}")
+
     def cnot(self, control: Band, target: Band, *, at) -> None:
         """Flip `target` where `control` is 1."""
         self._at(at, f"CNOT  {_site(control)}, {_site(target)}")
+
+    def cy(self, control: Band, target: Band, *, at) -> None:
+        """Pauli Y on `target` where `control` is 1."""
+        self._at(at, f"CY  {_site(control)}, {_site(target)}")
 
     def cz(self, a: Band, b: Band, *, at) -> None:
         """Phase flip where both qubits are 1."""
@@ -87,6 +122,17 @@ class Sys(Source):
         """Give ancillas back to the machine."""
         self._at(at, f"release_ancilla  count={_length(band)}  {_site(band)}")
 
+    def request_magic(self, state: Magic, *, into: Band, workspace: Band, at) -> None:
+        """Ask a factory for a state on the ancillas `into`.
+
+        The request also takes the band `workspace`, the room the factory works in; release it
+        when the state is ready.
+        """
+        if not isinstance(state, Magic):
+            raise TypeError(f"{state!r} is not a factory state, such as T_STATE")
+        text = f"{_site(into)} request_magic  state={state.text}  with {_site(workspace)}"
+        self._at(at, text)
+
     def route(self, *sites: Band, at) -> None:
         """Bring qubits next to each other."""
         self._at(at, f"route  {', '.join(_site(s) for s in sites)}")
@@ -95,9 +141,27 @@ class Sys(Source):
         """Send records to a decoder."""
         self._at(at, f"{_site(records)} -> decode_syndrome  rounds={num(rounds).text}")
 
-    def frame(self, product: Pauli, *, on: Band, at) -> None:
-        """Update the Pauli frame on the parity of decoded records."""
-        self._at(at, f"{_site(on)} -> pauli_frame_update  {', '.join(product.factors)}")
+    def frame(self, product: Pauli, *, on: Band | None = None, at) -> None:
+        """Update the Pauli frame, on the parity of the decoded records `on` when they are given."""
+        records = "" if on is None else f"{_site(on)} -> "
+        self._at(at, f"{records}pauli_frame_update  {', '.join(product.factors)}")
+
+    def parity(self, bound, term: Callable, *, into: Band, at) -> None:
+        """Write the parity of the selected records to `into`.
+
+        `term` takes `v < bound` and returns a record slot, which moves up with `v`, and a number:
+        the slot is read where it is 1 and left out where it is 0.
+        """
+        v = variable_of(term)
+        record, mask = term(Num(v))
+        count = num(bound).within(TENSOR)
+        first, last = term(num(0))[0], term(num(bound) - 1)[0]
+        read = _site(Band(record.sigil, slice(first.low, last.high)))
+        self._at(
+            at,
+            f"{read} -> parity  bits={count}  "
+            f"⊕ {v} < {count} . ({_site(record)} ∧ {num(mask).within(TENSOR)})  -> {_site(into)}",
+        )
 
     def call(self, gadget: Unit, *args, at) -> None:
         """Run a gadget from the time `at`."""
@@ -131,11 +195,10 @@ class Sys(Source):
             f"[data: {unit.wires.text}, ancilla: {unit.extra['ancilla'].text}, "
             f"c: {unit.records.text}, syndrome: {unit.extra['syndrome'].text}]"
         )
-        return (
-            "program" + bands
-            if unit.kind == "program"
-            else (f"gadget {unit.name}{bands}({', '.join(unit.formals)})")
-        )
+        if unit.kind == "program":
+            return f"program{bands}"
+        duration = unit.extra["duration"].text
+        return f"gadget {unit.name}{bands}({', '.join(unit.formals)}) spans {duration} ns"
 
 
 def _length(band: Band) -> str:

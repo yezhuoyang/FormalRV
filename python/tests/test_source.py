@@ -4,10 +4,12 @@ from fractions import Fraction
 from pathlib import Path
 
 import pytest
-from programs import deutsch_jozsa, joint_measurement, reset
+from programs import deutsch_jozsa, joint_measurement, reset, timed, two_t_states
 
 from formalrv import (
+    IDENTITY,
     Prog,
+    Sys,
     c,
     dim,
     every,
@@ -21,6 +23,7 @@ from formalrv import (
     pr,
     product,
     q,
+    shift,
     sqrt,
     total,
 )
@@ -112,7 +115,24 @@ def test_recursion_and_branches():
 
 def test_other_layers():
     assert "  for 0 <= i < 2:\n    use_port(i, i, 2*i) @ id()\n" in str(joint_measurement())
+    blocks = str(two_t_states())
+    assert "gadget use_port[LogicData: 2, c: 72, ancilla: 86](wire, rv_database, " in blocks
+    assert "  frame on c[10,12) Z[LogicData[rv_database + wire][0]]\n" in blocks
+    assert "    use_port(i, 0, i*86, i, i*72, i*12, LogicData, LogicalAncilla)\n" in blocks
     assert "djOracle" not in str(deutsch_jozsa()[0])
+
+
+def test_gadgets_of_a_listing(machine):
+    listing = str(timed(machine))
+    assert "gadget flip[data: 3, ancilla: 0, c: 4, syndrome: 0](k) spans 75 ns:\n" in listing
+    assert "  for 0 <= i < 3 every 0 ns:\n    @0 ns  H  data[i]\n" in listing
+
+    sys = Sys(machine)
+    with pytest.raises(TypeError, match="declares its duration"):
+
+        @sys.gadget
+        def no_duration():
+            sys.registers(data=1)
 
 
 @pytest.mark.parametrize(
@@ -194,3 +214,35 @@ def test_optional_clauses():
 def test_specifications_the_reader_would_refuse(claims, message):
     with pytest.raises((SyntaxError, TypeError), match=message):
         specified(claims)
+
+
+def test_the_standard_placements_are_declared():
+    prog = Prog()
+
+    @prog.gadget
+    def flip(k):
+        prog.wires(q=2)
+        prog.cx(0, k)
+
+    @prog.program
+    def main():
+        prog.wires(q=4)
+        prog.call(flip, 1, at=IDENTITY)
+        prog.uncompute(flip, 1, at=shift(2))
+
+    text = str(prog)
+    assert "map id()(i) = i\nmap shift(base)(i) = base + i\n" in text
+    assert "  flip(1) @ id()\n  uncompute flip(1) @ shift(2)\n" in text
+
+    other = Prog()
+
+    @other.map
+    def id():
+        return lambda i: i + 1
+
+    with pytest.raises(NameError, match="its own map id"):
+
+        @other.program
+        def one():
+            other.wires(q=2)
+            other.call(flip, 1, at=IDENTITY)

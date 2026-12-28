@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 from .expr import TENSOR, Band, Num, num, prop, variable_of
 from .pauli import Angle, Pauli
-from .source import Placement, Source, Unit, slot
+from .source import Source, Unit, slot
 
 RECORDS = ("c", "m")
 
@@ -33,14 +33,6 @@ T_STATE = Magic("|T>")
 CCZ_STATE = Magic("|CCZ>")
 AUTO_CCZ_STATE = Magic("|AutoCCZ>")
 Y_STATE = Magic("|Y+>")
-
-# The two placements of a call: its wires stay, or move up by an offset.
-IDENTITY = Placement("id()")
-
-
-def shift(offset) -> Placement:
-    """The placement that moves every wire of a call up by `offset`."""
-    return Placement(f"shift({num(offset).text})")
 
 
 class Qppm(Source):

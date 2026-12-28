@@ -41,12 +41,17 @@ class Logical:
 
 
 class Blocks:
-    """The encoded blocks of a program: `logic[b]` is logical qubit 0 of block `b`."""
+    """The encoded blocks of a program: `logic[b]` is logical qubit 0 of block `b`.
+
+    `logic[b, j]` is its logical qubit `j`, and `logic[0:2]` is the band of blocks 0 and 1.
+    """
 
     def __init__(self, name: str):
         self.name = name
 
-    def __getitem__(self, index) -> Logical:
+    def __getitem__(self, index) -> Logical | Band:
+        if isinstance(index, slice):
+            return Band(self.name, index)
         block, qubit = index if isinstance(index, tuple) else (index, 0)
         return Logical(f"{self.name}[{num(block).text}][{num(qubit).text}]")
 

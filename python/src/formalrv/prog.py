@@ -13,7 +13,7 @@ def maj(a, b, carry):
 from __future__ import annotations
 
 from .expr import Band, num
-from .source import Source, slot
+from .source import Placement, Source, Unit, invocation, slot
 
 
 class Prog(Source):
@@ -68,3 +68,22 @@ class Prog(Source):
     def measure(self, wire, into: Band) -> None:
         """Measure `wire` in the Z basis and write the outcome to the record slot `into`."""
         self._say(f"measure {num(wire).text} ↦ {slot(into)}")
+
+    def call(self, gadget: Unit, *args, at: Placement) -> None:
+        """Run a gadget, with its wires placed by the map `at`."""
+        self._declare(at)
+        super().call(gadget, *args, at=at)
+
+    def uncompute(self, gadget: Unit, *args, at: Placement) -> None:
+        """Run the inverse of a gadget; the other languages have no such statement."""
+        self._declare(at)
+        self._say("uncompute " + invocation(gadget, args, at))
+
+    def _declare(self, at: Placement) -> None:
+        """Declare the map of `IDENTITY` or `shift`, which `.prog` does not have built in."""
+        if isinstance(at, Placement) and at.declaration is not None:
+            name = at.text.partition("(")[0]
+            if self._maps.setdefault(name, at.declaration) != at.declaration:
+                raise NameError(
+                    f"this program has its own map {name}; place the call with that one"
+                )

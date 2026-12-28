@@ -41,8 +41,8 @@ from .machine import Factory, Machine
 from .pauli import X, Y, Z, angle, logic, logic_ancilla
 from .prog import Prog
 from .qec import PLUS, Y_PLUS, ZERO, Qec
-from .qppm import AUTO_CCZ_STATE, CCZ_STATE, IDENTITY, T_STATE, Y_STATE, Qppm, shift
-from .source import surface
+from .qppm import AUTO_CCZ_STATE, CCZ_STATE, T_STATE, Y_STATE, Qppm
+from .source import IDENTITY, shift, surface
 from .system import Sys
 from .toolchain import CompileError, ToolchainError
 

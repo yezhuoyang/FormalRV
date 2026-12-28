@@ -14,15 +14,31 @@ def read_z():
     qec.decode(c[0:6], rounds=3)
     qec.split(seam)
     qec.frame(X(logic[0]), on=c[4:6])
+
+Not covered: transversal gates, several products in one merge, surgery systems of high-rate codes
+and cat-state measurements.
 """
 
 from __future__ import annotations
 
+import re
+from collections.abc import Callable
 from dataclasses import dataclass
 
-from .expr import Band, num
-from .pauli import Pauli
-from .source import Code, Source, Unit
+from .expr import TENSOR, Band, Num, num, variable_of
+from .pauli import Angle, Logical, Pauli
+from .qppm import Magic
+from .source import Code, Source, Unit, slot
+
+# A gadget numbers its registers from 0.  These formals, which every gadget has, are the places
+# where a call puts them.
+PLACES = {
+    "blocks": "rv_database",
+    "ancilla": "rv_ancillabase",
+    "logical_ancilla": "rv_logicalancillabase",
+    "syndrome": "rv_synbase",
+    "records": "rv_recbase",
+}
 
 
 @dataclass(frozen=True)
@@ -43,11 +59,18 @@ class Seam:
     product: Pauli
 
 
+@dataclass(frozen=True)
+class Stored:
+    """A source record that keeps the outcome of a logical measurement."""
+
+    text: str
+
+
 class Qec(Source):
     """One `.qec` source file: code blocks, merges, syndrome extraction, decoding and frames."""
 
     layer = "qec"
-    at_most, at_least = "<=", ">="
+    at_most, at_least, division = "<=", ">=", "/"
 
     def __init__(self, code: Code) -> None:
         super().__init__()
@@ -55,18 +78,27 @@ class Qec(Source):
         self._seams = 0
         self._factors = 1
 
-    def registers(self, *, blocks, c, ancilla, logical_ancilla=0) -> None:
-        """Declare the code blocks, record slots and physical ancillas the program uses."""
+    def registers(self, *, blocks, c=0, ancilla=0, logical_ancilla=0) -> None:
+        """Declare the code blocks, record slots and ancillas the unit uses."""
         self.wires(q=blocks, c=c)
         self._unit.extra = {"ancilla": num(ancilla), "logical_ancilla": num(logical_ancilla)}
 
     def alloc(self, band: Band) -> None:
-        """Bring a band of fresh ancillas online."""
+        """Bring a band of fresh ancillas, or of ancilla blocks, online."""
         self._say(f"alloc {_band(band)}")
 
-    def prepare(self, state: State, into: Band) -> None:
-        """Prepare a freshly allocated band in a known state."""
-        self._say(f"prepare {state.text} -> {_band(into)}")
+    def prepare(self, state: State, into: Band | Logical) -> None:
+        """Prepare a freshly allocated band, or one logical qubit, in a known state."""
+        if not isinstance(state, State):
+            raise TypeError(f"{state!r} is not a state, such as PLUS; magic() takes T_STATE")
+        target = into.text if isinstance(into, Logical) else _band(into)
+        self._say(f"prepare {state.text} -> {target}")
+
+    def magic(self, state: Magic, into: Band) -> None:
+        """Take a state from a factory and place it on freshly allocated ancilla blocks."""
+        if not isinstance(state, Magic):
+            raise TypeError(f"{state!r} is not a factory state, such as T_STATE")
+        self._say(f"1 magic {state.text} -> {_band(into)}")
 
     def merge(
         self, product: Pauli, *, link: Band, checks: Band, into: Band, proved: bool = False
@@ -101,10 +133,83 @@ class Qec(Source):
         """Separate the merged blocks again."""
         self._say(f"{seam.product.text} = split {seam.name}")
 
-    def frame(self, product: Pauli, on: Band | None = None) -> None:
+    def frame(self, product: Pauli, on: Band | Stored | None = None) -> None:
         """Update the Pauli frame, on the parity of the records `on` when they are given."""
-        condition = "" if on is None else f"on {_band(on)} "
+        condition = "" if on is None else f"on {_records(on)} "
         self._say(f"frame {condition}{product.text}")
+
+    def measure(self, product: Pauli, into: Band) -> None:
+        """Read one logical qubit by measuring every qubit of its block."""
+        if len(product.factors) != 1:
+            raise TypeError(f"measure() reads one logical qubit; merge() measures {product.text}")
+        self._say(f"measure {product.text} -> {_band(into)}")
+
+    def rotate_with_magic(
+        self, product: Pauli, by: Angle, *, states, rounds, ancilla: Band, records: Band
+    ) -> None:
+        """Rotate about a logical Pauli product with `states` magic states."""
+        self._say(
+            f"ppmrot({by.text}) {product.text} with {num(states).text} magic states "
+            f"rounds={num(rounds).text} {_band(ancilla)} {_band(records)} "
+            f"requires=commuting_factors(P) commuting="
+            f"{'proved' if len(product.factors) == 1 else 'required'}"
+        )
+
+    # Records of the source program.
+
+    def store(self, records: Band, into: Band) -> Stored:
+        """Keep the parity of `records` in the source record `into`; returns the stored record."""
+        kept = self.stored(into)
+        self._say(f"{kept.text} <- {_band(records)}")
+        return kept
+
+    def stored(self, record: Band) -> Stored:
+        """The outcome that a `store` put in the source record `record`."""
+        return Stored(f"source {slot(record, ('c', 'm'))}")
+
+    def parity(self, bound, term: Callable, into: Band) -> None:
+        """Write the parity of the selected stored records to `into`.
+
+        `term` takes `v < bound` and returns a stored record and a number: the record is read where
+        it is 1 and left out where it is 0.
+        """
+        v = variable_of(term)
+        record, mask = term(Num(v))
+        self._say(
+            f"parity {_band(into)} <- ⊕ {v} < {num(bound).within(TENSOR)} . "
+            f"({_records(record)} ∧ {num(mask).within(TENSOR)})"
+        )
+
+    def when(self, records: Band | Stored):
+        """Run the block where the parity of the records is 1."""
+        return self._nested(f"when {_records(records)}")
+
+    def when_not(self, records: Band | Stored):
+        """Run the block where the parity of the records is 0."""
+        return self._nested(f"when ¬{_records(records)}")
+
+    # Gadgets.
+
+    def call(
+        self, gadget: Unit, *args, blocks=0, ancilla=0, logical_ancilla=0, syndrome=0, records=0
+    ) -> None:
+        """Run a gadget; the keywords say where each of its registers starts in the caller's."""
+        if not isinstance(gadget, Unit) or gadget.kind != "gadget":
+            raise TypeError(f"{gadget!r} is not a gadget")
+        if len(args) != len(gadget.formals):
+            raise TypeError(
+                f"{gadget.name} takes ({', '.join(gadget.formals)}), got {len(args)} argument(s)"
+            )
+        if self._unit is not None and self._unit.kind == "gadget":
+            blocks = Num(PLACES["blocks"]) + num(blocks)
+        places = (*args, blocks, ancilla, logical_ancilla, syndrome, records)
+        listed = ", ".join(num(place).text for place in places)
+        self._say(f"{gadget.name}({listed}, LogicData, LogicalAncilla)")
+
+    def _say(self, text: str) -> None:
+        if self._unit is not None and self._unit.kind == "gadget":
+            text = _moved(text)
+        super()._say(text)
 
     def _preamble(self) -> list[str]:
         from .toolchain import code_definitions
@@ -114,14 +219,30 @@ class Qec(Source):
     def _head(self, unit: Unit) -> str:
         code = "Surface" if self.chosen_code.family == "surface" else self.chosen_code.family
         blocks, spare = unit.wires.text, unit.extra["logical_ancilla"].text
-        return (
-            f"program[LogicData: {blocks}, c: {unit.records.text}, "
-            f"ancilla: {unit.extra['ancilla'].text}] "
-            f"({code}[{blocks}] LogicData, {code}[{spare}] LogicalAncilla)"
-        )
+        ancilla = unit.extra["ancilla"].text
+        bands = f"[LogicData: {blocks}, c: {unit.records.text}, ancilla: {ancilla}]"
+        registers = f"{code}[{blocks}] LogicData, {code}[{spare}] LogicalAncilla"
+        if unit.kind == "program":
+            return f"program{bands} ({registers})"
+        formals = ", ".join((*unit.formals, *PLACES.values(), registers))
+        return f"gadget {unit.name}{bands}({formals})"
+
+
+def _moved(text: str) -> str:
+    """The statement of a gadget with its block numbers counted from the gadget's first block."""
+
+    def move(match: re.Match) -> str:
+        block = f"({match[1]})" if " - " in match[1] else match[1]
+        return f"LogicData[{PLACES['blocks']} + {block}]["
+
+    return re.sub(r"\bLogicData\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\[", move, text)
 
 
 def _band(band: Band) -> str:
     if not isinstance(band, Band):
         raise TypeError(f"{band!r} is not a register band; write ancilla[0:6]")
     return f"{band.sigil}[{band.low.text},{band.high.text})"
+
+
+def _records(place: Band | Stored) -> str:
+    return place.text if isinstance(place, Stored) else _band(place)
