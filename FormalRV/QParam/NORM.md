@@ -62,7 +62,7 @@ Functions that exist outside the rule are recorded in a list per carrier type:
 
 | Carrier | List | Tags |
 |---|---|---|
-| `Circ` | [SEMANTICS_ALLOWLIST.txt](SEMANTICS_ALLOWLIST.txt) | `CANONICAL`, `CANONICAL-HELPER`, `LEGACY`, `UNREVIEWED` |
+| `Circ` | [SEMANTICS_ALLOWLIST.txt](SEMANTICS_ALLOWLIST.txt) | `CANONICAL`, `CANONICAL-HELPER`, `LEGACY`, `RECORDED` |
 | `QParamPPMAST` | [../QParamPPM/SEMANTICS_ALLOWLIST.txt](../QParamPPM/SEMANTICS_ALLOWLIST.txt) | `CANDIDATE`, `RECORDED`, `BUDGET` |
 
 A list can shrink but not grow unnoticed. An entry that names no existing function is an error, so a deleted
@@ -92,6 +92,6 @@ answer. `scripts/check_duplication.py` runs it together with the other duplicati
   function, not a plain alias, is not reported.
 - A module is in scope only when it imports the module that defines the carrier, directly or indirectly. The
   files under `scripts/` are not scanned.
-- Entries tagged `UNREVIEWED` are recorded, not justified.
+- Entries tagged `RECORDED` are in use and not yet classified.
 - The checker finds second meanings. It does not prove that two listed functions agree; the theorems named in
   [CANONICAL.md](CANONICAL.md) do that where they exist.

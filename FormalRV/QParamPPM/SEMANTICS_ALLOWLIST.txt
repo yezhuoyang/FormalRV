@@ -1,38 +1,29 @@
-# ============================================================================
-#  THE `QParamPPMAST` SEMANTICS ALLOWLIST            (rule: FormalRV/QParam/NORM.md)
-#  Enforced by: scripts/checks/check_semantics_rails.py (carrier `QParamPPMAST`)
+# The meanings of `.qppm` programs (`QParamPPMAST`) that this repository allows
+# (rule: FormalRV/QParam/NORM.md). Checked by scripts/checks/check_semantics_rails.py.
 #
-#  THIS FILE MAY ONLY SHRINK.
+# Each line is a function that takes a `.qppm` program and returns a semantic object: a command, a
+# state, a probability, or a circuit it is translated back to. FormalRV/QParam/SEMANTICS_ALLOWLIST.txt
+# is the same list for `Circ`, and the same rule holds: the list may only shrink.
 #
-#  Every line is a function that takes a `.qppm` program and returns a semantic object: a
-#  command, a state, a probability, or a circuit it is translated back to. It is the list
-#  FormalRV/QParam/SEMANTICS_ALLOWLIST.txt keeps for `Circ`, one layer down, and the same two
-#  teeth hold it: a stale line fails the check, and the entry count is budgeted in CARRIERS.
-#
-#  First recorded 2026-10-10: every function the detector finds in the tree that day. No line
-#  is an endorsement. No theorem equates `groundDenote` with `ppmDenote`; until one does, or
-#  one of them is deleted, the `.qppm` layer has more than one meaning.
-#
-#  Format: <module>::<declaration>    <TAG>    # note
-#  Tags:  CANDIDATE  — proposed as the one semantics (inventory of 2026-10-10); owner decision.
-#         RECORDED   — exists today; to be tied to the one semantics or retired.
-#         BUDGET     — real-valued noise budget of a program: a quantity, not a denotation.
-#                      Listed because the detector cannot tell a probability from a bound.
-# ============================================================================
+# Format: <module>::<declaration>    <TAG>    # note
+# Tags:   CANDIDATE  the meaning that the audits' `artifact_means_source` is stated on
+#         RECORDED   in use beside it
+#         BUDGET     a real-valued noise budget of a program: a quantity, not a meaning. It is
+#                    listed because the checker cannot tell a probability from a bound
 
-# ── to BaseCom ───────────────────────────────────────────────────────────────
-FormalRV.Descent.Passes.Ground.GroundEndpoint::groundDenote                     CANDIDATE  # the audits' `artifact_means_source` is stated on it.
+# To BaseCom
+FormalRV.Descent.Passes.Ground.GroundEndpoint::groundDenote                     CANDIDATE
 FormalRV.QParamSpecPPM.Semantics.Obligation::ppmDenote                   RECORDED
 FormalRV.QParamSpecPPM.Allocator.ScopedInterpretation::denote            RECORDED
 FormalRV.QParamSpecPPM.Allocator.ScopedInterpretation::denoteExact       RECORDED
 FormalRV.QParamPPM.Synthesis::denote                                     RECORDED
-FormalRV.QParamPPM.ToCirc::toBaseComVia                                  RECORDED   # through the translation back to `Circ`.
+FormalRV.QParamPPM.ToCirc::toBaseComVia                                  RECORDED   # through the translation back to `Circ`
 FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::physical     RECORDED
 
-# ── value semantics ──────────────────────────────────────────────────────────
-FormalRV.QParamPPM.Denote::QParamPPMAST.denote                           RECORDED   # -> PSt.
+# Value semantics
+FormalRV.QParamPPM.Denote::QParamPPMAST.denote                           RECORDED   # to `PSt`
 
-# ── translation back to Circ ─────────────────────────────────────────────────
+# Translation back to Circ
 FormalRV.QParamPPM.ToCirc::toCircAt                                      RECORDED
 FormalRV.QParamPPM.ToCirc::toCirc                                        RECORDED
 FormalRV.QParamPPM.ToCirc::toCircInlined                                 RECORDED
@@ -42,14 +33,14 @@ FormalRV.QParamPPM.ToCirc::allocCircAt                                   RECORDE
 FormalRV.QParamPPM.ToCirc::toCircFresh                                   RECORDED
 FormalRV.QParamPPM.ToCirc::toCircFreshInlined                            RECORDED
 
-# ── matrix states ────────────────────────────────────────────────────────────
+# Matrix states
 FormalRV.Compile.Validation.ValidatedAdaptive::denoteSource              RECORDED
 FormalRV.Compile.Validation.ValidatedAdaptive::denoteTarget              RECORDED
 FormalRV.Compile.Validation.ValidatedSequence::denoteSource              RECORDED
 FormalRV.Compile.Validation.ValidatedSequence::runSource                 RECORDED
 FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::resourceMap  RECORDED
 
-# ── real-valued ──────────────────────────────────────────────────────────────
+# Real-valued
 FormalRV.Descent.Passes.Ground.GroundBudget::reqBudget                          BUDGET
 FormalRV.Descent.Passes.Ground.GroundBudget::budget                             BUDGET
 FormalRV.Descent.Passes.Noise.LocatedNoise::locRate                            BUDGET

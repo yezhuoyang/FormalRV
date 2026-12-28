@@ -197,7 +197,7 @@ def audit(name, exe):
     folder = DEST/name
     folder.mkdir(parents=True,exist_ok=True)
     checks = len(hx)+len(hz)
-    # LP24's basis is in orbit form (owner decision A1, 2026-10-07): the lift shift of order 91 over 16 free orbits
+    # LP24's basis is in orbit form: the lift shift of order 91 acts on 16 free orbits
     symmetry = ('sigma', 91, 16) if name=='LP24' else None
     text = 'params rounds\nwitness rounds=1\n'+declaration(name,n,k,d,hx,hz,lx,lz,symmetry)
     text += (f'\nprogram[LogicData: 1, c: 0, ancilla: {checks}*rounds] ({name}[1] LogicData):\n'

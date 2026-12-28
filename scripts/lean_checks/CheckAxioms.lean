@@ -1,20 +1,26 @@
-import Lean
+/-
+Check that the theorems of the library rest on the three standard axioms.
 
-/-!
-# Every theorem rests on the three standard axioms
+Loads the given modules (default `FormalRV.Targets.All`) and follows every constant declared in the
+`FormalRV` modules among their imports down to the axioms. It prints the number of theorems and
+declarations. For each axiom other than `propext`, `Classical.choice` and `Quot.sound` it also
+prints up to 20 declarations that name it directly, and it then exits with 1. `sorryAx` and the
+axioms of `native_decide` are such axioms.
 
-`lake env lean --run scripts/lean_checks/CheckAxioms.lean [MODULE…]` loads the modules (by default
-`FormalRV.Targets.All`) and walks every constant their `FormalRV` modules declare, down to the axioms. It prints
-the number of theorems and exits with 1 when an axiom other than `propext`, `Classical.choice` and `Quot.sound`
-is reached (`sorryAx` and the axioms of `native_decide` are such axioms), naming the declarations that use it.
+It reads compiled modules, so the modules must be built first. A module that the given ones do not
+import is not checked.
+
+Run: lake env lean --run scripts/lean_checks/CheckAxioms.lean [MODULE…]
 -/
+import Lean
 
 open Lean
 
-/-- The axioms a declaration may use. -/
+/-- The axioms that a declaration may use. -/
 def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
-/-- The constants that the type and the value of `info` name. -/
+/-- The constants that `info` names in its type and value, and the constructors of an inductive
+type. -/
 def namedConstants (info : ConstantInfo) : Array Name :=
   let ofValue := match info.value? (allowOpaque := true) with
     | some value => value.getUsedConstants

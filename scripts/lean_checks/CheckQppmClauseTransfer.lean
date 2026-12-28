@@ -1,34 +1,17 @@
 /-
-  scripts/lean_checks/CheckQppmClauseTransfer.lean
-  ────────────────────────────────────
-  **STEP 0 OF THE TRANSPORT: IS THE `.qppm`'s SPEC REALLY THE `.prog`'s SPEC?**
+Check that a spec block of a `.qppm` program has the clauses of its `.prog` source.
 
-      LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckQppmClauseTransfer.lean
+The emitter `scripts/emitters/EmitQppmExamples.lean` copies the clauses of a source block and adds a
+`resource` line, a suffix `within ||.|| <= …`, a suffix `within probability <= …` and, for an
+approximate unit without a postcondition, a line `ensures    unspecified`. The program removes these
+additions from every block of every unit in `corpusUnits`, compares the rest with the source block
+line by line, and prints the first difference. It also counts the units whose source states both
+`assumes` and `ensures`; only these have a triple that a transport theorem can use.
 
-  EVERY TRANSPORT ARGUMENT FOR THIS LAYER STARTS FROM ONE PREMISE:
+It compares text, not meaning. It does not know the suffix `within ||Tr_anc(.)||_1 <= …` or outcome
+bounds relaxed by an error term, so it reports a block that has them as different.
 
-        `Circ.toQParamPPMAST` compiles the SAME circuit, so the states a gadget assumes and ensures are
-        unchanged by lowering; the PPM layer adds an ERROR TERM and nothing else.
-
-  which is why the emitter transfers `assumes`/`ensures`/`outcomes`/`requires` VERBATIM rather than
-  re-deriving them.  If that premise is false — if a clause was dropped, truncated or re-indented
-  on the way across — then a `.qppm` states something its `.prog` does not, and no transport
-  theorem built on top of it means anything.  Every resource number would still check out.
-
-  AND THE TRANSFER IS A HAND-ROLLED LINE SLICER WITH FOUR SKIP RULES (`specBlocksOf`): it drops
-  the `resource` line and its continuations, drops blanks, drops `#` comments, and re-indents to
-  two spaces.  It had never been checked against its own sources.  This holds all 217 units to it,
-  by INVERTING the emitter's two edits and demanding the text that comes back be equal:
-
-      qppm block  −  the appended `resource { … }` line
-                  −  the appended `within ||.|| <= …` suffix
-                  −  an `ensures unspecified` line the emitter ADDS when there was no `ensures`
-      ==          the `.prog` block, sliced by the SAME `specBlocksOf`
-
-  AND IT REPORTS HOW MANY UNITS HAVE NO CLAUSES AT ALL.  A unit whose `.prog` never stated an
-  `assumes`/`ensures` transports nothing — its `.qppm` block is a resource line and silence.  That
-  number is the honest ceiling on what a transport theorem could ever discharge, and quoting "217
-  units" without it would describe the corpus as specified when most of it is not.
+Run: lake env lean --run scripts/lean_checks/CheckQppmClauseTransfer.lean
 -/
 import FormalRV.QParamPPM.Render
 import FormalRV.QParamPPM.File
@@ -45,21 +28,18 @@ open FormalRV.QParamPPM
 open FormalRV.QParamSpec.Core
 open FormalRV.QParamSpecPPM.SourceSpecs
 
-/-- WAS A HAND-WRITTEN 14 AGAINST AN EMITTER THAT WRITES 22 — see `corpusUnits`.  AND THIS
-FILE ALREADY IMPORTED `SourceSpecs` FOR `specBlocksOf` WHILE ADDRESSING THE ARTIFACT BY HAND: the
-resolver it needed was in scope the whole time. -/
+/-- The units to check: every unit in `corpusUnits`. -/
 def corpus : List String := corpusUnits
 
-/-- THE SUFFIX AS THE EMITTER APPENDS IT, LEADING SPACES AND ALL — cutting at anything shorter
-would not restore the original line. -/
+/-- The suffix as the emitter appends it. The two leading spaces belong to it, so that the cut
+restores the source line. -/
 def withinSuffix : String := "  within ||.|| <= "
 
-/-- The line the emitter invents when a unit approximates but had no `ensures` to hang it on. -/
+/-- The line that the emitter adds to an approximate unit whose source has no `ensures`. -/
 def unspecifiedEnsures : String := "  ensures    unspecified"
 
-/-- **INVERT THE EMITTER'S EDITS**, so what remains should be the inherited text exactly.
-Returns `none` if the block does not end in the `resource` line the emitter always appends —
-that is a malformed block, not a mismatched one, and the two must not be reported as one. -/
+/-- The block without the emitter's `resource` line, `within ||.|| <=` suffixes and added `ensures`
+line. `none` if the last line is not a `resource` line; such a block is malformed. -/
 def stripEmitted (lines : List String) : Option (List String) :=
   match lines.reverse with
   | [] => none
@@ -73,8 +53,8 @@ def stripEmitted (lines : List String) : Option (List String) :=
           | _           => l)
         some (cut.filter (fun l => l != unspecifiedEnsures))
 
-/-- The production inverse validates a probability annotation before stripping it. The legacy
-resource/state-only helper remains available with its original signature. -/
+/-- `stripEmitted` after a valid `within probability <=` suffix is removed. An invalid or misplaced
+suffix is an error. -/
 def stripEmittedChecked (pc : FormalRV.QParamSpec.QParamSpec.Parser.PCtx)
     (lines : List String) : Except String (List String) := do
   let (cleaned, _) ← FormalRV.QParamSpecPPM.OutcomeErrorSurface.read pc lines
@@ -86,7 +66,8 @@ structure Fail where
   unit : String
   what : String
 
-/-- The `.prog` block this unit inherits from, using the emitter's OWN lookup order. -/
+/-- The `.prog` block that a unit inherits from, found in the emitter's lookup order. The main
+program uses the block with the program's name, or else the block named `program`. -/
 def inheritedFor (srcSpecs : List (String × List String)) (progName unit : String) :
     List String :=
   if unit == "program" then
@@ -94,21 +75,15 @@ def inheritedFor (srcSpecs : List (String × List String)) (progName unit : Stri
       (((srcSpecs.find? (fun s => s.1 == "program")).map Prod.snd).getD [])
   else ((srcSpecs.find? (fun s => s.1 == unit)).map Prod.snd).getD []
 
-/-- THE UNIT IS TRANSPORTABLE ONLY IF IT HAS **BOTH** CLAUSES.
-
-`specTriple` (`QParamMeaning.lean`) dispatches `match b.assumes, b.ensures with | some, some => …
-| _, _ => False` — **an omitted `ensures` is `False`, not `True`**, deliberately, so that a spec
-promising nothing does not read as satisfied.  So a unit missing either clause is not a unit whose
-transport is easy; it is a unit that has no triple to transport at all. -/
+/-- Whether the source block states both `assumes` and `ensures`. `specTriple`
+(`QParamMeaning.lean`) is `False` for a block that lacks one of them, so such a unit has no triple
+to transfer. -/
 def hasTriple (want : List String) : Bool :=
   want.any (fun l => l.trim.startsWith "assumes") && want.any (fun l => l.trim.startsWith "ensures")
 
-/-- Returns (units checked, units with a full triple, failures). -/
+/-- (units checked, units with both `assumes` and `ensures`, failures) -/
 def checkFile (nm : String) : IO (Nat × Nat × List Fail) := do
-  -- **THE HARDCODED `PPM/Examples/` PATH — the papers do not live there.**  `dstOf` routes
-  --   `GE2021`, `Gidney2025` and `CainXu2026` to `Audit/<Paper>/`, so this read two
-  --   abandoned 2026-08-29 orphans and never saw a shipping paper artifact.  `resolveQppm` consults
-  --   the same table the emitter writes through.
+  -- `resolveQppm` finds the programs under `FormalRV/Examples` and under `FormalRV/Audit`.
   let txt ← FormalRV.ProgramSource.readText (← resolveQppm nm)
   let src ← try SourceLoad.loadProg (srcOf nm) catch e => pure s!"\x00{e}"
   if src.startsWith "\x00" || src.isEmpty then
@@ -138,7 +113,7 @@ def checkFile (nm : String) : IO (Nat × Nat × List Fail) := do
           fails := fails ++ [⟨nm, unit, e⟩]
       | .ok got =>
           if got != want then
-            -- report the FIRST line that differs, which is the only form that says what to fix
+            -- Report the first line that differs.
             let d := (got.zip want).findSome? (fun (a, b) => if a == b then none else some (a, b))
             let msg :=
               match d with
@@ -148,9 +123,8 @@ def checkFile (nm : String) : IO (Nat × Nat × List Fail) := do
     return (checked, withClauses, fails)
 
 def main : IO Unit := do
-  -- A CHECK THAT CANNOT FAIL IS NOT A CHECK.  The inverter is shown removing exactly the three
-  --   things the emitter adds, REFUSING a block with no resource line, and — the one that matters —
-  --   still reporting a difference when a clause has been mangled.
+  -- Self-test: the additions must be removed, a block without a `resource` line refused, and a
+  -- changed or missing clause still reported.
   let inherited := ["  requires    0 < n", "  ensures     {{ |y⟩_q[0] }}"]
   let emittedExact := inherited ++ ["  resource   { meas: 1 }"]
   let emittedApprox :=
@@ -175,7 +149,7 @@ def main : IO Unit := do
     , ("invented ensures removed",    stripEmitted emittedInvented == some ["  requires    0 < n"])
     , ("no resource line refused",    (stripEmitted ["  requires 0 < n"]).isNone)
     , ("empty block refused",         (stripEmitted []).isNone)
-    , -- THE LOAD-BEARING ONE: a MANGLED clause must still come back different.
+    , -- a changed clause must still differ
       ("mangled clause still differs",
         stripEmitted ["  requires    0 < m", "  ensures     {{ |y⟩_q[0] }}", "  resource   { }"]
           != some inherited)

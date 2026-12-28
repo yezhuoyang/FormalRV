@@ -1,39 +1,35 @@
 /-
-  scripts/emitters/print_qec_program.lean
-  ──────────────────────────────
-  Generates `docs/QEC_PROGRAM.pp.txt` — the human-readable listing of a parametric
-  surface-code program.
+Write and print `docs/QEC_PROGRAM.pp.txt`, the listing of a parametric surface-code program.
 
-  Run:  lake env lean scripts/emitters/print_qec_program.lean
+The program `shorShaped` is written by hand after the stages of Shor's algorithm. It is not the
+output of a compiler, and nothing is proved about it. The listing keeps the loops, so it has the
+same number of lines for all parameters. A footer gives the number of surgeries for two values of
+`k` and the syndrome rounds for the larger one, computed from the syntax without unrolling the
+loops.
 
-  The point of the listing: it is a FIXED number of lines at EVERY value of the parameters,
-  because the loops are printed as loops.  A flat surface-code circuit for the same program is
-  ~10^10 physical operations and cannot be printed, evaluated, or checked by anyone.
+Run: lake env lean scripts/emitters/print_qec_program.lean
 -/
 import FormalRV.QEC.Parametric.Render
 
 open FormalRV.QEC.Parametric
 open FormalRV.PPM.Prog
 
-/-- Distance-27 rotated surface patches — GE2021's operating point. -/
+/-- Rotated surface-code patches at distance 27, the distance of the GE2021 estimate. -/
 def d27 : BoardStyle := { patch := "sd27", d := 27 }
 
-/-- Shorthand for a symbolic wire. -/
+/-- A symbolic wire. -/
 def v (s : String) : IdxExpr := .var s
 def n (k : Nat) : IdxExpr := .lit k
 
-/-- **A SHOR-SHAPED PARAMETRIC QEC PROGRAM.**
+/-- A parametric QEC program with the shape of Shor's algorithm:
 
-  stage 1   Hadamard layer on the phase register        (frame-only at PPM level)
-  stage 2   controlled modular exponentiation           — the windowed loop
-  stage 3   inverse QFT ladder                          — the phase-rotation loop
-  stage 4   the measurement sweep
+* stage 2: controlled modular exponentiation, one window for each phase bit
+* stage 3: the ladder of the inverse QFT
+* stage 4: the measurement of the phase register
 
-HAND-WRITTEN.  This has the SHAPE of the Shor program but is not `exactShorPPMFrame`; see
-`RenderCheck.lean` §6 for why the proven Shor program cannot be reached through the repo's
-existing parametric syntax. -/
+Stage 1, the Hadamard layer on the phase register, is not in the program. -/
 def shorShaped : QecProgS :=
-  -- stage 2: modular exponentiation, one window per phase bit
+  -- Stage 2: modular exponentiation, one window for each phase bit.
   .seq
     (.forRange "j" (n 0) (v "k")
       (.seq
@@ -46,14 +42,14 @@ def shorShaped : QecProgS :=
                      (.add (v "M") (.add (v "j") (n 1)))
                      (.add (v "M") (.add (v "j") (n 2)))))
             (.stmt (.condFrame [v "j"] ⟨PKind.x, [.add (v "w") (v "j")]⟩))))))
-    -- stage 3: the inverse-QFT ladder, adaptive axis from earlier outcomes
+    -- Stage 3: the inverse QFT ladder. An earlier outcome selects the axis of each measurement.
     (.seq
       (.forRange "i" (n 0) (v "k")
         (.forRange "t" (n 0) (.sub (v "k") (.add (v "i") (n 1)))
           (.stmt (.measSel (.add (v "i") (v "t")) [v "t"]
                    ⟨PKind.z, [v "i"]⟩
                    ⟨PKind.x, [v "i"]⟩))))
-      -- stage 4: the sweep
+      -- Stage 4: the measurement of the phase register.
       (.forRange "m" (n 0) (v "k")
         (.stmt (.meas (v "m") ⟨PKind.z, [v "m"]⟩))))
 
@@ -61,7 +57,7 @@ def listing : String :=
   render d27 ["k  — phase-register width", "w  — work-register base",
               "M  — magic-patch base"] shorShaped
 
-/-- Environment setting the phase-register width. -/
+/-- The environment that sets `k`, the width of the phase register. All other parameters are 0. -/
 def envK (k : Nat) : String → Nat := fun s => if s = "k" then k else 0
 
 def lines8 : Nat := (renderProgram d27 [] shorShaped).length

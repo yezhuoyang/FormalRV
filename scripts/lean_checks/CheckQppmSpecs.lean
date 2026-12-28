@@ -1,49 +1,17 @@
 /-
-  scripts/lean_checks/CheckQppmSpecs.lean — **EVERY `.qppm` SPEC, CHECKED AGAINST THE FILE THAT CARRIES IT.**
+Check the `resource` row of every `.qppm` spec block against the program in the same file.
 
-      LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckQppmSpecs.lean
+For every unit in `corpusUnits` the program parses the `.qppm` text and counts the measurements,
+frame updates, magic states and synthesis error in the body of each gadget and of the main program.
+It compares the counts with the keys `meas`, `frame`, `magicT` and `synthEps` of the block with the
+unit's name, up to associativity and commutativity of `+` and `·`. It also compares the bound of a
+`within` suffix with `synthEps`, and it demands the suffix exactly when `synthEps` is not zero.
 
-  THE EMITTER DERIVING A NUMBER IS NOT EVIDENCE THAT THE NUMBER IS RIGHT.  It derived them from
-  the `QParamPPMAST` it held in memory; this reads the FILE BACK OFF DISK, recounts from the PARSED
-  program, and compares.  A printer bug, a reader bug, or a spec attached to the wrong unit all
-  show up here and cannot show up in the emitter.
+Only `.ppmRot` contributes to `synthEps`. The bound of a `within ||Tr_anc(.)||_1 <= …` suffix can
+also contain logical-error terms, and the program reports such a unit. It does not check the other
+clauses of a specification or any key other than these four.
 
-  What is checked, per unit (every gadget, and the program):
-
-    resource.meas     ==  measurements counted in the parsed body
-    resource.frame    ==  frame updates counted in the parsed body
-    resource.magicT   ==  magic states counted in the parsed body
-    resource.synthEps ==  synthesis error counted in the parsed body
-    within            ==  resource.synthEps      (the bound must be the count it is built from)
-    within present   <=>  synthEps ≠ 0           (both directions — see below)
-
-  THE `<=>` IS THE LOAD-BEARING ONE.  The convention is that an EXACT postcondition carries no
-  `within` suffix, so a unit that DOES approximate and is missing one claims exactness BY OMISSION.
-  Checking only "if present then right" would pass that file.  Both directions are checked.
-
-  ## TWO DEFECTS THIS FILE SHIPPED, BOTH OF WHICH MADE IT AGREE WITH NOTHING
-
-  **1. IT TESTED THE OLD ERROR RULE.**  It required `within == magicT·epsT`.  That model was
-  retired: a distilled `|T⟩` is PERFECT, so injection is EXACT and π/2, π/4, π/8 all compile with
-  zero error — a Toffoli-only gadget approximates NOTHING.  Error enters only where a rotation has
-  no exact Clifford+T form (`ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT`), i.e. `ppmRot`
-  and only `ppmRot`.  That is `synthEps`.  Under the old rule every magic-consuming gadget in the
-  corpus was reported as "exact by omission" — 223 problems, essentially all of them spurious.
-
-  **2. IT LOOKED FOR A SPELLING THAT DOES NOT OCCUR.**  `withinOf` split on `within ‖·‖ ≤ `
-  (unicode) while the emitter writes `within ||.|| <= ` (ASCII).  So it found NO bound anywhere in
-  the corpus — and its self-test passed, because the self-test used the unicode spelling too.  A
-  self-test written against a fiction is the "check that cannot fail" trap wearing a different hat.
-  The constant is now shared with the emitter's spelling and the self-test asserts it against a
-  line lifted from a real artifact.
-
-  COMPARISON IS UP TO ASSOCIATIVITY AND COMMUTATIVITY, NOT ON THE STRING, AND NOT ON `foldE`
-  ALONE.  `foldE` folds only a literal-against-a-literal, so it cannot reassociate: the reader's
-  `seqAll` builds a right-nested `.app` chain, so a body the emitter counted as `14` comes back
-  from the parse as `1+(1+(1+…))` — the same number, a different tree, and 223 reported
-  differences that were not differences.  `+` and `·` are associative and commutative over `ℕ`, so
-  a count may legitimately be built either way; `normE` puts both in one normal form.  `-` is
-  MONUS and is left opaque.
+Run: lake env lean --run scripts/lean_checks/CheckQppmSpecs.lean
 -/
 import FormalRV.QParamPPM.Render
 import FormalRV.QParamPPM.File
@@ -55,30 +23,25 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.SourceSpecs
 
-/-- The `.qppm` corpus.  IT WAS WRITTEN OUT HERE — a hand-written 14 against an emitter that
-writes 22, so `Shor`, `ShorLegacy`, `CainXu2026` and the `9x` ladder had no spec check at all.
-The reasoning "written out, so a file DISAPPEARING is visible" is right about deletion and blind to
-ADDITION, which is the direction this corpus actually moves.  `corpusUnits` sits beside
-`srcOf`/`dstOf`, so a program lands in the emitter and in every gate at once. -/
+/-- The units to check: every unit in `corpusUnits`. -/
 def corpus : List String := corpusUnits
 
-/-- THE ONE SPELLING OF THE BOUND, shared by the printer and this reader.  The two drifting
-apart is exactly what made this checker blind. -/
+/-- The operator-norm suffix of an approximate clause, as the emitter writes it. -/
 def withinMark : String := "within ||.|| <= "
 
-/-- The trace-norm spelling, printed for units compiled through the verified pass chain
-(`QParamSpecPPM/TraceNormSurface.lean`).  Its budget is written in the spec surface, where
+/-- The trace-norm suffix, printed for units compiled by the pass chain in `FormalRV/Descent/Passes`
+(`QParamSpecPPM/Surface/TraceNormSurface.lean`). Its bound uses the specification syntax, where
 floor division is `//`. -/
 def traceNormMark : String := "within ||Tr_anc(.)||_1 <= "
 
-/-! ## §1. AC NORMALISATION — the counts are equal as NUMBERS, not as TREES. -/
+/-! ## §1. Normal form up to associativity and commutativity -/
 
-/-- Flatten a `+` chain. -/
+/-- The terms of a sum. -/
 partial def addends : GExpr → List GExpr
   | .add a b => addends a ++ addends b
   | e => [e]
 
-/-- Flatten a `·` chain. -/
+/-- The factors of a product. -/
 partial def factors : GExpr → List GExpr
   | .mul a b => factors a ++ factors b
   | e => [e]
@@ -87,18 +50,16 @@ def isLit : GExpr → Bool
   | .lit _ => true
   | _      => false
 
-/-- Insertion sort on the printed form — a total order, which is all a canonical shape needs. -/
+/-- Insert into a list that is sorted by the printed form. -/
 def insertE (x : GExpr) : List GExpr → List GExpr
   | []      => [x]
   | y :: ys => if x.pretty < y.pretty then x :: y :: ys else y :: insertE x ys
 
 def sortE (l : List GExpr) : List GExpr := l.foldl (fun acc x => insertE x acc) []
 
-/-- **THE NORMAL FORM.**  `+` and `·` are flattened, their literals folded into one, the remaining
-terms sorted, and the chain rebuilt left-nested.  Everything else recurses into its children.
-
-`-` IS MONUS AND STAYS OPAQUE.  It is neither associative nor commutative over `ℕ`, so
-reassociating it would make this checker accept counts that are genuinely different. -/
+/-- The normal form of a count. Sums and products are flattened, their literals folded into one and
+the other terms sorted. Every other operation keeps its shape. In particular `-`, which is truncated
+on `ℕ`, is not reassociated, since that can change the value. -/
 partial def normE : GExpr → GExpr
   | .add a b =>
       let ts := (addends (.add a b)).map normE
@@ -125,15 +86,15 @@ partial def normE : GExpr → GExpr
   | .ifLt x y a b => .ifLt (normE x) (normE y) (normE a) (normE b)
   | e            => e
 
-/-- `foldE` first (literal arithmetic under `-`, `·`, …), then AC. -/
+/-- Fold the literals with `foldE`, then bring the result to normal form. -/
 def canon (e : GExpr) : GExpr := normE (foldE (normE (foldE e)))
 
-/-- Is this count zero? -/
+/-- Whether the count is the literal zero in normal form. -/
 def isZeroE (e : GExpr) : Bool := (canon e).pretty == "0"
 
-/-! ## §2. Reading the spec block. -/
+/-! ## §2. Reading the spec block -/
 
-/-- Pull `k: v` out of a `resource { … }` line.  Returns the raw text. -/
+/-- The text of the entry `k: v` in the `resource { … }` line. -/
 def resourceKey (lines : List String) (k : String) : Option String :=
   match lines.find? (fun l => l.trim.startsWith "resource") with
   | none => none
@@ -145,7 +106,7 @@ def resourceKey (lines : List String) (k : String) : Option String :=
         | [a, b] => if a.trim == k then some b.trim else none
         | _      => none)
 
-/-- The `within ||.|| <= <e>` suffix on whichever clause carries it, if any. -/
+/-- The bound of the first `within` suffix, in either spelling. -/
 def withinOf (lines : List String) : Option String :=
   lines.findSome? (fun l =>
     [withinMark, traceNormMark].findSome? (fun m =>
@@ -153,9 +114,8 @@ def withinOf (lines : List String) : Option String :=
       | [_, rhs] => some rhs.trim
       | _        => none))
 
-/-- COMPARE COUNTS, NOT TEXT — and say which side failed.  A value the expression reader cannot
-read is a DIFFERENT defect from a value that disagrees, and reporting them as one sent the last
-session looking for arithmetic bugs that were parse failures. -/
+/-- The result of comparing a declared count with a counted one. `unreadable` means that the
+declared text does not parse, which is not the same as a different count. -/
 inductive CmpResult | agree | differs | unreadable
   deriving DecidableEq
 
@@ -170,10 +130,7 @@ structure Fail where
   what : String
 
 def checkFile (nm : String) : IO (Nat × List Fail) := do
-  -- **THE HARDCODED `PPM/Examples/` PATH — the papers do not live there.**  `dstOf` routes
-  --   `GE2021`, `Gidney2025` and `CainXu2026` to `Audit/<Paper>/`, so this read two
-  --   abandoned 2026-08-29 orphans and never saw a shipping paper artifact.  `resolveQppm` consults
-  --   the same table the emitter writes through.
+  -- `resolveQppm` finds the programs under `FormalRV/Examples` and under `FormalRV/Audit`.
   let txt ← FormalRV.ProgramSource.readText (← resolveQppm nm)
   match Parser.parseFile txt with
   | .error e => return (0, [⟨nm, "<file>", "REFUSED BY ITS OWN READER: " ++ (e.take 60).toString⟩])
@@ -181,7 +138,7 @@ def checkFile (nm : String) : IO (Nat × List Fail) := do
     let memo := buildMemo f.gadgets
     let mut fails : List Fail := []
     let mut checked := 0
-    -- every gadget, then the program, against the block that names it
+    -- Every gadget and the main program, each against the block with its name.
     let units : List (String × QParamPPMAST) :=
       (f.gadgets.map (fun g => (g.name, g.body))) ++ [("program", f.prog)]
     for (unit, body) in units do
@@ -190,8 +147,7 @@ def checkFile (nm : String) : IO (Nat × List Fail) := do
       | some (_, lines) =>
         let c := (body.countsWith memo).fold
         checked := checked + 1
-        -- THE FOUR COUNTED KEYS.  `synthEps` is one of them: it is the key the error bound is
-        --   built from, and leaving it unchecked let the bound be checked against nothing.
+        -- The four counted keys.
         for (k, actual) in [("meas", c.meas), ("frame", c.frame), ("magicT", c.magicT),
                             ("synthEps", c.synthEps)] do
           match resourceKey lines k with
@@ -204,9 +160,8 @@ def checkFile (nm : String) : IO (Nat × List Fail) := do
               | .differs =>
                   fails := fails ++
                     [⟨nm, unit, s!"{k}: file says `{d}`, body counts `{(canon actual).pretty}`"⟩]
-        -- THE ERROR BOUND, BOTH DIRECTIONS — AND IT RIDES ON `synthEps`, NOT ON `magicT`.
-        --   A distilled |T⟩ is perfect, so consuming one is exact; a gadget of nothing but
-        --   Toffolis approximates nothing and must carry NO bound.
+        -- Without synthesis error the unit must have no bound. Using magic states adds no synthesis
+        -- error.
         let exact := isZeroE c.synthEps
         match withinOf lines, exact with
         | none,   false => fails := fails ++
@@ -214,11 +169,11 @@ def checkFile (nm : String) : IO (Nat × List Fail) := do
 — exact by omission"⟩]
         | some w, true  => fails := fails ++
             [⟨nm, unit, s!"synthesises nothing yet states a bound `{w}`"⟩]
-        | none,   true  => pure ()      -- exact, correctly silent
+        | none,   true  => pure ()      -- exact, and no bound
         | some w, false =>
-            -- A BOUND IS SPEC TEXT: `//` is floor division there and `/` is EXACT, so a bare
-            --   `/` does not denote the count's floor division.  Translate `//` to the body
-            --   surface's `/` and refuse the bare one.
+            -- In a specification `//` is floor division and `/` is exact division. In a program
+            -- body `/` is floor division. So `//` is translated to `/`, and a single `/` is
+            -- refused.
             if (w.replace "//" "").contains '/' then
               fails := fails ++ [⟨nm, unit, s!"within `{w}` divides exactly with `/`; a spec budget spells floor division `//`"⟩]
             else
@@ -232,25 +187,22 @@ def checkFile (nm : String) : IO (Nat × List Fail) := do
     return (checked, fails)
 
 def main : IO Unit := do
-  -- A CHECKER THAT CANNOT FAIL IS NOT A CHECKER.  Each comparison is shown ACCEPTING a value
-  --   that differs only by association and REJECTING one that is genuinely wrong — and the bound
-  --   reader is shown against a line lifted verbatim from an artifact, which is the assertion the
-  --   previous version got wrong by testing a spelling nothing emits.
+  -- Self-test: each comparison must accept a count that differs only in the order of its terms and
+  -- reject a wrong one, and the readers must find the suffixes and the resource keys.
   let realLine := "  ensures      {{ |y⟩_q[b] }}  " ++ withinMark ++ "(n·synthEps[k+1])"
   let checks : List (String × Bool) :=
-    [ -- AC: the same count built the two ways the emitter and the reader build it
-      -- THE MONUS SHAPE MUST MATCH ON BOTH SIDES — `n-3` and `n-2-1` are deliberately NOT
-      --   equated, since reassociating monus would let a genuinely different count through.
+    [ -- The same count, associated in two ways.
+      -- `n-3` and `n-2-1` count as different, because `-` is not reassociated.
       ("reassociation accepted",
         cmpCount "14+(n-2-1)·14" (.add (.lit 1) (.add (.lit 1) (.add (.lit 12)
           (.mul (.sub (.sub (.var "n") (.lit 2)) (.lit 1)) (.lit 14))))) == .agree)
     , ("commutation accepted", cmpCount "3+n" (.add (.var "n") (.lit 3)) == .agree)
-    , -- and a genuinely wrong one is still caught
+    , -- a wrong count
       ("wrong literal rejected", cmpCount "n·8" (.mul (.var "n") (.lit 7)) == .differs)
     , ("wrong term rejected", cmpCount "n+3" (.add (.var "m") (.lit 3)) == .differs)
     , ("monus not reassociated", cmpCount "n-(2-1)" (.sub (.sub (.var "n") (.lit 2)) (.lit 1))
         == .differs)
-    , -- the bound reader, against the spelling that is actually on disk
+    , -- the bound of a suffix in the emitter's spelling
       ("bound read off a real line", withinOf [realLine] == some "(n·synthEps[k+1])")
     , ("trace-norm bound read", withinOf ["  ensures {{ |y⟩_q[b] }}  " ++ traceNormMark ++
         "(synthEps[n//2])"] == some "(synthEps[n//2])")

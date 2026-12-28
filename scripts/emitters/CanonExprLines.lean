@@ -1,17 +1,19 @@
 /-
-  scripts/emitters/CanonExprLines.lean — **CANONICALISE EXPRESSION TEXT, ONE LINE AT A TIME, VERIFIED.**
+The canonical spelling of expressions, one line at a time, computed by the verified normaliser.
 
-  The in-place canonicaliser of the artifact corpus (`scripts/canon_artifact_text.py`) finds the
-  expression spans of a `.qppm` / `.qec` / `.sysprog` file and asks this program for their
-  canonical spelling.  Input: a TSV `dialect<TAB>expression` per line, dialect `g` (the
-  `.prog`/`.qppm` grammar) or `i` (the `.qec`/`.sysprog` grammar).  Output: `expression<TAB>canon`
-  per line, where `canon` is the layer's printing of `NExpr.canon`, `<same>` when the parsed tree
-  IS its normal form already (printer spacing is not a difference) — or `<refused>` when the
-  expression does not parse in that dialect, or when the printed canonical text does not parse
-  back to the SAME normal form (the parse/print round trip is the one unverified step, so it is
-  checked here on every row; the normaliser itself is proved value-preserving, `canon_eval`).
+`scripts/artifact_checks/check_artifact_canonical.py` finds the expressions of a `.qppm`, `.qec` or
+`.sysprog` file and asks this program for their canonical spelling.
 
-  Run:  lake env lean --run scripts/emitters/CanonExprLines.lean IN.tsv OUT.tsv
+* Input: a TSV with one `dialect<TAB>expression` per line. Dialect `g` is the `.prog`/`.qppm`
+  grammar, `i` the `.qec`/`.sysprog` grammar.
+* Output: `expression<TAB>canon` per line. `canon` is the layer's printing of `NExpr.canon`,
+  `<same>` when the expression is already in normal form up to spacing, or `<refused>` when it does
+  not parse or its canonical text does not parse back to the same normal form.
+
+`canon_eval` proves that the normaliser keeps the value. Printing and parsing are not verified, so
+the round trip is checked on every row.
+
+Run: lake env lean --run scripts/emitters/CanonExprLines.lean IN.tsv OUT.tsv
 -/
 import FormalRV.QParamSpec.Parser
 import FormalRV.QParamQEC.IdxRead

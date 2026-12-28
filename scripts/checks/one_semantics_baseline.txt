@@ -1,19 +1,16 @@
 # ============================================================================
-#  BASELINE OF THE CONSOLIDATION GATE          scripts/checks/check_one_semantics.py
+#  KNOWN DEFINITION SITES          read by scripts/checks/check_one_semantics.py
 #
-#  THIS FILE MAY ONLY SHRINK.
-#
-#  One line per definition site that exists today (first recorded 2026-10-10), filed under its
-#  concept.  A site the gate finds that is not here is a NEW COPY and fails the gate; a line
-#  whose site is gone fails it too, so deleting a copy forces deleting its line.  Adding a line
-#  is a design decision for the owner, not a fix for a red check.
+#  One line per definition site of a concept that should have one definition.  The check fails on
+#  a site that is not listed (a new copy) and on a line whose site no longer exists.  The list may
+#  only shrink: use the definition marked HOME instead of adding a line.
 #
 #  Format: <site>  <concept>  <note>        `#` starts a comment
 #  A site is <module>::<declaration>, or <path>::<function> for a source under ftq_vm/.
 #  Notes: HOME            the one definition to extend
-#         HOME candidate  proposed as the home (duplication inventory of 2026-10-10); owner decision
-#         anything else   what the copy is, and what the inventory proposes for it
-#  A line without a note has not been classified.  An evaluator line must begin with its role.
+#         HOME candidate  the definition proposed as the home
+#         anything else   what the copy is and how it can be removed
+#  A line of the evaluator section begins its note with the evaluator's role.
 # ============================================================================
 
 # ── CONSOLIDATED CONCEPTS ───────────────────────────────────────────────────
@@ -30,7 +27,7 @@ FormalRV.Examples.DJ.GadgetSpec.SpecFields::minusProj  pm-projector      copy; p
 FormalRV.QParamSpec.QParam.QParamMeaning::bandReadsProb                            born-readoff      HOME
 FormalRV.Examples.DJ.GadgetSpec.SpecFields::probAllRecordsZero                         born-readoff      copy; pinned by `dj_probAllRecordsZero_is_bandReadsProb`
 FormalRV.Examples.Grover.GadgetSpec.SpecFields::readsProb                              born-readoff      copy; pinned by `grover_readsProb_eq`
-FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail::outcomeProb  born-readoff      copy outside the folders the gate scanned before 2026-10-10; no pin
+FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail::outcomeProb  born-readoff      copy outside the folders the check scans first; no equation to the home
 
 # band -> wire list  (Band -> List Nat)
 FormalRV.QParamSpec.QParam.QParamAst::Band.wires  band-wires        HOME
@@ -38,7 +35,7 @@ FormalRV.QParamSpec.QParam.QParamAst::Band.wires  band-wires        HOME
 
 # ── HOARE TRIPLES ───────────────────────────────────────────────────────────
 # a triple-like definition that is not defined from `Hoare.Triple`
-FormalRV.QParamSpec.Hoare::Triple                                              triple            HOME: the only triple (owner decision 2026-10-10): `∀ ρ, P ρ → Q (c_eval C ρ)`, with the rules
+FormalRV.QParamSpec.Hoare::Triple                                              triple            HOME: the only triple: `∀ ρ, P ρ → Q (c_eval C ρ)`, with the rules
 FormalRV.Descent.Passes.GadgetRowGiven::ApproxGiven                            triple            relation between two commands, not a triple
 FormalRV.Descent.Passes.P2bContract.Program::PRel                              triple            relation between two commands, not a triple
 FormalRV.Descent.Passes.SpecTransport::ApproxSemanticAt                        triple            relation between two commands, not a triple
@@ -172,9 +169,9 @@ FormalRV.Compile.Artifact.ArtifactSurface::countStatement  cost:Prog
 #   model        a Lean model of the machine that no listing is run through
 #   interpreter  a Lean interpreter that proofs are stated on
 #   driver       launches, audits or tests an evaluator; evaluates nothing itself
-ftq_vm/ocaml/resource_vm.ml::interpret                        evaluator         record: the OCaml VM (owner decision 2026-10-10); the paper verdicts are its output (`run-symbolic`)
-ftq_vm/sysprog.py::execute                                    evaluator         oracle: Python text VM, test-only (owner decision 2026-10-10); tests, small audits, the reference of ftq_vm/differential; retired once its rules are ported to the OCaml VM (owner decision 2026-10-11)
-FormalRV.System.VM::admits                                    evaluator         model: the Lean VM model (occupancy, time, ownership); kept only if tied to the interpreters the proofs use (owner decision 2026-10-10)
+ftq_vm/ocaml/resource_vm.ml::interpret                        evaluator         record: the OCaml VM; the paper verdicts are its output (`run-symbolic`)
+ftq_vm/sysprog.py::execute                                    evaluator         oracle: Python text VM, test-only; tests, small audits, the reference of ftq_vm/differential; to be removed when its rules are ported to the OCaml VM
+FormalRV.System.VM::admits                                    evaluator         model: the Lean VM model (occupancy, time, ownership); kept only if tied to the interpreters the proofs use
 FormalRV.QEC.Kernel.Exec::exec                                evaluator         interpreter: kernel `.qec` program run over `ResourceKernel`
 FormalRV.QEC.Kernel.ResourceKernel::run                       evaluator         interpreter: of the kernel `.qec` operations (2,110 dependents)
 FormalRV.QParamSpecSys.CallMemory.CallMemory::run             evaluator         interpreter: proofs use it (840 dependents)

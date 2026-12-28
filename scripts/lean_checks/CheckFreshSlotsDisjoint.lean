@@ -1,21 +1,17 @@
 /-
-  scripts/lean_checks/CheckFreshSlotsDisjoint.lean — **DOES `toCircFresh` ACTUALLY FRESHEN?**
+Check that the circuit of `toCircFresh` writes no slot of the outcome register `m` twice.
 
-      LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckFreshSlotsDisjoint.lean
+Reads the `.qppm` program of every unit in `corpusUnits`, translates its main program with
+`toCircFreshInlined` and unrolls all loops at the parameter point `envFor`. It then counts how often
+each `m` record is written. A record write is an XOR, so a second write to the same wire destroys
+both outcomes.
 
-  THE REASON THIS FILE EXISTS.  One commit ago I reported "199/227 units translate" as if reach
-  were correctness; it was not — `recOf` did not freshen the `m` slot, and the sound number was
-  14/227.  `toCircFresh` (ToCirc §5c) now allocates a distinct slot per site and a distinct BLOCK
-  per loop trip, and the coverage census is back to 199/227.
+The result holds for this one parameter point, where a parameter that `envFor` does not name reads
+as 0. The gadgets are covered only as far as the main program calls them. A unit without a main
+program has no writes and is labelled vacuous. The program does not check that the record wires are
+disjoint from the data qubits and the ancillas; the caller of `toCircFresh` has to ensure that.
 
-  **THAT NUMBER IS AGAIN A REACH CLAIM.**  So this script tests the property the reach depends on,
-  directly on the produced circuit: unroll every loop at a concrete parameter point, collect every
-  record wire a `Circ.measure` writes, and count duplicates.  A single duplicate means an XOR that
-  cancels two outcomes, which is the whole defect.
-
-  IT ALSO REPORTS THE WIRE RANGE, because freshness is not enough on its own: the allocated
-  record band must not overlap the data qubits, the `anc` region, or the parity ancilla.  Those are
-  caller obligations and this prints what a caller has to separate.
+Run: lake env lean --run scripts/lean_checks/CheckFreshSlotsDisjoint.lean
 -/
 import FormalRV.QParamPPM.ToCirc
 import FormalRV.QParamPPM.File
@@ -28,9 +24,8 @@ open FormalRV.QParamPPM
 open FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM.SourceSpecs
 
-/-- Every record wire a `Circ` writes, with loops UNROLLED at `env`.  Unrolling is the point: a
-static walk sees one `measure` per site and would report perfect freshness for a loop that writes
-the same wire on every trip. -/
+/-- Every record wire that a `Circ` writes, with the loops unrolled at the given environment.
+Without unrolling, a loop that writes the same wire on every trip would count as one write. -/
 partial def recWrites (aenv : ArrEnv) : VarEnv → Circ → List Nat
   | env, .measure _ c    => [c.eval env aenv]
   | env, .cif _ b        => recWrites aenv env b
@@ -51,7 +46,7 @@ partial def recWrites (aenv : ArrEnv) : VarEnv → Circ → List Nat
 def envFor : VarEnv := [("n", 3), ("a", 5), ("dim", 8), ("k", 2), ("w", 2), ("m", 2)]
 def pad (s : String) (w : Nat) : String := s ++ String.ofList (List.replicate (w - s.length) ' ')
 
-/-- (writes, distinct, worst multiplicity, lo, hi) -/
+/-- (writes, distinct wires, largest number of writes to one wire, lowest wire, highest wire) -/
 def census (ws : List Nat) : Nat × Nat × Nat × Nat × Nat :=
   let d := ws.eraseDups
   let worst := d.foldl (fun acc s => max acc (ws.countP (· == s))) 0
@@ -59,8 +54,8 @@ def census (ws : List Nat) : Nat × Nat × Nat × Nat × Nat :=
   let hi := ws.foldl (fun acc s => max acc s) 0
   (ws.length, d.length, worst, lo, hi)
 
-/-- The `m` region starts at 2000 here, so an allocated slot is `≥ 2000` and a source record
-(`c`) is below it.  Both are counted, separately. -/
+/-- The census of the `m` records of a program: writes, distinct wires and largest number of writes
+to one wire. `mBase` is 2000 here, so the records of `c`, which lie below 2000, are left out. -/
 def probeUnit (genv : PPMGadgetEnv) (nm : String) (p : QParamPPMAST) : Option (Nat × Nat × Nat) :=
   match toCircFreshInlined genv 64 (.lit 1000) (.lit 2000) (.lit 999) p with
   | none   => none
@@ -70,9 +65,7 @@ def probeUnit (genv : PPMGadgetEnv) (nm : String) (p : QParamPPMAST) : Option (N
       some (t, d, worst)
 
 def probe (nm : String) : IO (Nat × Nat × Nat) := do
-  -- HARDCODED `PPM/Examples/` + `catch _ => pure ""` = A UNIT THAT SILENTLY SCORES NOTHING.
-  --   The papers live under `Audit/<Paper>/` (`dstOf`); this addressed the old directory, so every
-  --   paper row in this report was either an abandoned orphan or an empty string.
+  -- `resolveQppm` finds the programs under `FormalRV/Examples` and under `FormalRV/Audit`.
   let txt ← try FormalRV.ProgramSource.readText (← resolveQppm nm) catch _ => pure ""
   if txt.isEmpty then IO.println s!"  {pad nm 16} ⚠ UNREADABLE"; return (0, 0, 0)
   match Parser.parseFile txt with
@@ -82,17 +75,16 @@ def probe (nm : String) : IO (Nat × Nat × Nat) := do
     | none => IO.println s!"  {pad nm 16} — program does not translate (see the coverage census)"
               return (0, 0, 0)
     | some (t, d, worst) =>
-      -- ZERO WRITES SATISFIES "all distinct" VACUOUSLY.  `cuccaro`/`gidney`/`modmult` are
-      --   LIBRARIES — gadget definitions with no top-level program — so their program body is
-      --   empty and a ✅ there would be evidence of nothing.  Labelled, not counted.
+      -- A program without writes meets "all distinct" vacuously. The library units `cuccaro`,
+      -- `gidney` and `modmult` have gadgets and no main program.
       let verdict := if t == 0 then "— library: no program, VACUOUS"
                      else if t == d then "✅ ALL DISTINCT" else s!"⚠ COLLIDES ×{worst}"
       IO.println s!"  {pad nm 16} {pad s!"{t} writes" 13}{pad s!"{d} distinct slots" 20}{verdict}"
       return (t, d, if t == d then 0 else 1)
 
 def main : IO Unit := do
-  -- SELF-TEST.  `recWrites` returning [] would report every file as perfectly fresh, and a
-  --   version that did not UNROLL would miss exactly the defect this checks.  Both are shown.
+  -- Self-test: a loop that writes one slot three times and a loop that writes three slots must be
+  -- told apart, so `recWrites` neither returns an empty list nor skips the unrolling.
   let loopSame : Circ := .forRange "i" (.lit 0) (.lit 3) (.measure (.lit 9) (.lit 2000))
   let loopFresh : Circ := .forRange "i" (.lit 0) (.lit 3) (.measure (.lit 9) (.add (.lit 2000) (.var "i")))
   let a := recWrites [] envFor loopSame
@@ -106,7 +98,6 @@ def main : IO Unit := do
   IO.println ""
   let mut bad := 0
   let mut tot := 0
-  -- WAS A HAND-WRITTEN SUBSET; `corpusUnits` is the one list every gate reads.
   for nm in corpusUnits do
     let (t, _, b) ← probe nm
     tot := tot + t; bad := bad + b

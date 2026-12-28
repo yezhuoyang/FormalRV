@@ -18,7 +18,7 @@ from scripts.program_sources import is_stage_folder, read_program_bytes
 
 PAPERS = (
     'FormalRV/Audit/GidneyEkera2021/GE2021.sysprog',
-    'FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q2M/Gidney2025.sysprog',  # the paper-root hot listing was deleted 2026-10-09
+    'FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q2M/Gidney2025.sysprog',
     'FormalRV/Audit/CainXu2026/CainXu2026.sysprog',
 )
 

@@ -1,13 +1,20 @@
+/-
+Check that no spec block of the installed `.qppm` programs has a `verify` line.
+
+Reads the `.qppm` program of every unit in `corpusUnits`. The word `verify` is not specification
+syntax, and the check fails on the first spec block that has such a line.
+
+With `--write` the program first removes these lines and keeps every other line as it is. Before it
+writes a file, it compares the parsed program, gadgets, parameters, resource row and spec blocks
+with those of the old text. It refuses a spec block without a `resource` line, and a file that
+changes while it runs.
+
+Run: lake env lean --run scripts/lean_checks/CheckQppmCompilationChecks.lean [--write]
+-/
 import FormalRV.QParamSpecPPM.Surface.CompilationChecks
 import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamPPM.File
 import FormalRV.QParamSpec.Core.ProgramSource
-
-/-! Check that no artifact's spec block contains a `verify` line (not specification syntax).
-By default this is a read-only corpus check. The optional `--write` migration removes such lines,
-preserving every other line byte-for-byte, and checks the reader's program/gadget/parameter/spec
-views before writing.
--/
 
 open FormalRV.QParamPPM FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.SourceSpecs

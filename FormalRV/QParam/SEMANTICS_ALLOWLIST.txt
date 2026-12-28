@@ -1,99 +1,78 @@
-# ============================================================================
-#  THE `Circ` SEMANTICS ALLOWLIST                    (rule: FormalRV/QParam/NORM.md)
-#  Enforced by: scripts/checks/check_semantics_rails.py  (CI: .github/workflows/lean_action_ci.yml)
+# The meanings of `Circ` that this repository allows (rule: FormalRV/QParam/NORM.md).
+# Checked by scripts/checks/check_semantics_rails.py.
 #
-#  ⚠⚠⚠  THIS FILE MAY ONLY EVER SHRINK.  ⚠⚠⚠
+# Each line is a function that takes a circuit and returns a semantic object: a state, a
+# probability, or a program of another language. Two such functions can disagree on one program
+# (`dSem_denote_diverge_at_cif` in TwoSemanticsBridge.lean proves it of `dSem` and `Circ.denote`),
+# and then "the program is correct" depends on the one that is meant. So a new one fails the check.
 #
-#  Every line below is a function that takes a CIRCUIT and returns a SEMANTIC OBJECT —
-#  a state, a probability, or a rival target IR.  Each one is a place where "what this
-#  program means" can be answered differently from the canonical path.  Two of them are
-#  PROVED to disagree (`dSem` vs `Circ.denote`, see TwoSemanticsBridge.lean
-#  `dSem_denote_diverge_at_cif`), which is why "the program is correct" stopped being
-#  falsifiable: there was always some rail on which it was.
+# The list may only shrink. The check fails on a line whose function is gone, and the number of
+# lines is bounded by `budget` in the checker, so a longer list needs a change to both files.
 #
-#  ADDING A LINE HERE IS NOT A FIX FOR A RED BUILD.  It is a decision to accept a
-#  seventeenth semantics, and the checker will not let you take it quietly: the entry
-#  count is separately budgeted by `budget` in CARRIERS, scripts/checks/check_semantics_rails.py,
-#  so growing this file requires editing the checker too — in a diff a reviewer sees.
+# Format: <module>::<declaration>    <TAG>    # note
+# Tags:   CANONICAL         on the canonical path
+#         CANONICAL-HELPER  part of the canonical path's definitions, not a meaning of its own
+#         LEGACY            from before the canonical path; to be replaced by it, not extended
+#         RECORDED          in use, not yet classified as one of the above
 #
-#  DELETING a line is always right when the rail is gone; the checker FAILS on a stale
-#  entry, so removing a rail forces removing its line. That is the ratchet.
-#
-#  Format: <module>::<declaration>    <TAG>    # why it exists / what replaces it
-#  Tags:  CANONICAL         — on the canonical path; keep.
-#         CANONICAL-HELPER  — called by the canonical lowering; not a rail of its own.
-#         LEGACY            — a rail that predates the norm. Retire by MERGING what it
-#                             provides into the canonical path, never by adding a rail.
-#         UNREVIEWED        — in the tree on 2026-10-10 and never on this list (see the last
-#                             section). Recorded so that the list is the tree; not accepted.
-#
-#  The `.qppm` AST has the same list: FormalRV/QParamPPM/SEMANTICS_ALLOWLIST.txt.
-# ============================================================================
+# The list for `.qppm` programs is FormalRV/QParamPPM/SEMANTICS_ALLOWLIST.txt.
 
-# ── THE CANONICAL PATH ───────────────────────────────────────────────────────
-# Circ --Circ.instantiate--> Circ (ground) --Circ.toBaseCom--> BaseCom --c_eval--> state.
-# `instantiate` is NOT listed here: it is `Circ → Circ`, so it is not a semantics at
-# all — that is exactly why elaboration was put there. See FormalRV/QParam/Elab.lean.
-FormalRV.Shor.Program.GateLangLower::Circ.toBaseCom         CANONICAL         # THE lowering. Only one that covers H/Rz/measure/cif.
-FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.toGate?                CANONICAL-HELPER  # toBaseCom calls it for the `.ctrl` arm (GateLangLower.lean:112-118).
-FormalRV.QParam.Unitary::circUnitary?                         CANONICAL         # elab ⨟ toBaseCom ⨟ comUnitary, in one call. NOT a new meaning: `circUnitary?_eq` is `rfl` and it is DEFINITIONALLY the composition of the two lines above with `SignedBasis.comUnitary`. Listed only because rule A cannot see through a composition. ⇒ Retires `denoteU` (below): it exists solely because this arrow was missing.
+# The canonical path: elaborate, lower to `BaseCom`, then `c_eval`. Elaboration maps `Circ` to `Circ`
+# and is therefore not on this list.
+FormalRV.Shor.Program.GateLangLower::Circ.toBaseCom                                       CANONICAL         # the lowering; the only one that covers `H`, `Rz`, `measure` and `cif`
+FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.toGate?                                 CANONICAL-HELPER  # the reversible gates `X`, `CX`, `CCX`; refuses everything else
+FormalRV.QParam.Unitary::circUnitary?                                                     CANONICAL         # elaborate, `Circ.toBaseCom`, then the unitary; `circUnitary?_eq` is `rfl`
 
-# ── LEGACY: rival lowerings to the same target IR ───────────────────────────
-FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF::toBaseComFF  LEGACY  # second BaseCom lowering, with a record band.
-FormalRV.Shor.ProgramAdapters.DenoteU::denoteU              LEGACY  # Circ → BaseUCom. Existed because there was NO `Com → BaseUCom` extractor. ⇒ THAT GAP IS NOW CLOSED (`FormalRV/QParam/Unitary.lean`); this line is RETIRABLE — delete `DenoteU.lean` and this entry together.
+# Other lowerings to `BaseCom` and `BaseUCom`
+FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF::toBaseComFF                LEGACY            # a second lowering to `BaseCom`, with a band of record wires
+FormalRV.Shor.ProgramAdapters.DenoteU::denoteU                                            LEGACY            # to `BaseUCom`; `circUnitary?` covers it
 
-# ── LEGACY: basis-state (bit-function) rails ────────────────────────────────
-FormalRV.QParam.GateLang.CircAndGadgets::Circ.applyNat               LEGACY  # reversible-only; predates H/Rz/measure.
-FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.denote                 LEGACY  # (qubits, classical slots) pair. ERASES five constructors.
-FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.runAt                  LEGACY  # `St`-threaded run with an explicit offset.
-FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.runOn                  LEGACY  # runAt wrapper: read back nq wires.
-FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.runOn?                 LEGACY  # runAt wrapper, partial.
-FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.runOnC                 LEGACY  # runAt wrapper, qubits+classical.
-FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment.FragmentAndCarrier::dSem  LEGACY  # ⚠ PROVED to disagree with Circ.denote at feed-forward `cif`.
+# Basis states
+FormalRV.QParam.GateLang.CircAndGadgets::Circ.applyNat                                    LEGACY            # the reversible fragment on bit functions
+FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.denote                                  LEGACY            # qubits and classical slots; five constructors are ignored
+FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.runAt                                   LEGACY            # a run on `St` with an explicit offset
+FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.runOn                                   LEGACY            # `Circ.runAt`, read back on the first wires
+FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.runOn?                                  LEGACY            # `Circ.runAt`, partial
+FormalRV.QParam.GateLang.GuardsAndSemantics::Circ.runOnC                                  LEGACY            # `Circ.runAt`, qubits and classical slots
+FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment.FragmentAndCarrier::dSem  LEGACY            # differs from `Circ.denote` at a `cif` on a measured record (`dSem_denote_diverge_at_cif`)
 
-# ── LEGACY: gate-IR rails ───────────────────────────────────────────────────
-FormalRV.QParam.GateLang.CircAndGadgets::Circ.toGate                 LEGACY  # total version: maps `.H` to `.I` — a silent erasure. ⚠ NOT RETIRABLE: census 2026-08-13 found 174 CODE uses in 19 live files (`CircGateBridge.applyNat_eq_toGate`, `Descent/CtrlElim`, `ProgramAdapters/Equiv`, the GE2021 Coset/Runway/QROM anchors, `LibraryAnchor`, `SpecTransplant`). Retiring it is a migration, not a deletion.
-FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircEGateBridge::toEGate  LEGACY  # Gate + measurement. Exists because dSem did not fit.
+# Gate lists
+FormalRV.QParam.GateLang.CircAndGadgets::Circ.toGate                                      LEGACY            # the total version of `Circ.toGate?`: maps `H` to the identity; many proofs use it
+FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircEGateBridge::toEGate                     LEGACY            # gates with measurement
 
-# ── LEGACY: probability / value rails ───────────────────────────────────────
-FormalRV.Shor.ProgramAdapters.Denote::denoteShorProgram     LEGACY  # Circ → Option ℝ via a syntactic skeleton match.
-FormalRV.Shor.ProgramAdapters.DenoteU::denoteProbU          LEGACY  # Circ → Option ℝ via denoteU.
+# Probabilities
+FormalRV.Shor.ProgramAdapters.Denote::denoteShorProgram                                   LEGACY            # a probability, by matching the skeleton of the program
+FormalRV.Shor.ProgramAdapters.DenoteU::denoteProbU                                        LEGACY            # a probability, through `denoteU`
 
-# ── LEGACY: PPM / lattice-surgery lowerings ─────────────────────────────────
-# Owner: "we only care about LOGIC level semantics, not lowering to PPM." These stay
-# out of the proof path; they are listed so they cannot grow.
-FormalRV.Descent.PPMCompile::Circ.toPPM?                    LEGACY  # base Circ → PPMProg.
-FormalRV.Descent.CallInv::Circ.toPPMI?                      LEGACY  # + `.call`/`.inv`.
-FormalRV.Descent.Prims::Circ.toPPMH?                        LEGACY  # + H/prims.
-FormalRV.Descent.CoherentPPM.Events::lower                         LEGACY  # coherent-PPM route.
-FormalRV.Descent.CoherentPPM.Events::lowerPooled                   LEGACY  # coherent-PPM route, pooled ancillas.
-FormalRV.Descent.PPMCompile::Circ.rots?                     LEGACY  # Circ → List Rot.
-FormalRV.Descent.CallInv::Circ.rotsI?                       LEGACY  # + `.call`/`.inv`.
-FormalRV.Descent.Prims::Circ.rotsH?                         LEGACY  # + H/prims.
-FormalRV.Descent.Parametric::Circ.toPPMSym                  LEGACY  # symbolic PPM.
+# Pauli-product measurement programs and rotations
+FormalRV.Descent.PPMCompile::Circ.toPPM?                                                  LEGACY            # to `PPMProg`
+FormalRV.Descent.CallInv::Circ.toPPMI?                                                    LEGACY            # the same with `call` and `inv`
+FormalRV.Descent.Prims::Circ.toPPMH?                                                      LEGACY            # the same with `H` and `prim`
+FormalRV.Descent.CoherentPPM.Events::lower                                                LEGACY            # the coherent compiler
+FormalRV.Descent.CoherentPPM.Events::lowerPooled                                          LEGACY            # the coherent compiler with pooled ancillas
+FormalRV.Descent.PPMCompile::Circ.rots?                                                   LEGACY            # to a list of rotations
+FormalRV.Descent.CallInv::Circ.rotsI?                                                     LEGACY            # the same with `call` and `inv`
+FormalRV.Descent.Prims::Circ.rotsH?                                                       LEGACY            # the same with `H` and `prim`
+FormalRV.Descent.Parametric::Circ.toPPMSym                                                LEGACY            # to a parametric PPM program
 
-# ── UNREVIEWED: found off the list on 2026-10-10 ─────────────────────────────
-# The check was failing and its CI step was not reached, so these arrived unseen. The first
-# nine are visible only since `QParamPPMAST` and `PSt` became result heads. Recording them
-# is what lets the check refuse the next one; it is NOT the decision this file's header asks
-# for. The owner decides, line by line: canonical helper, rail to retire, or not a semantics.
-FormalRV.Descent.CoherentPPM.Compiler::Circ.toQParamPPMAST           UNREVIEWED  # Circ -> .qppm AST (the Lean-side lowering).
-FormalRV.Descent.CoherentPPM.Compiler::Circ.toPPMPending             UNREVIEWED  # the same, with the pending run.
-FormalRV.Descent.Passes.AllocFunction::compile              UNREVIEWED  # Circ -> .qppm AST, pass chain. Open question: are `compile`, `compileK`, `compileKW` one compiler under three names, or three rails.
-FormalRV.Descent.Passes.Kernel::compileK                    UNREVIEWED  # Circ -> .qppm AST, pass chain.
-FormalRV.Descent.Passes.CczLeaf.Level::compileKW            UNREVIEWED  # Circ -> .qppm AST, pass chain with the window option.
-FormalRV.QParamSpecPPM.Surface.PPMCompileNorm::compilePPM   UNREVIEWED  # Circ -> .qppm AST.
-FormalRV.QParamPPM.Denote::Circ.denoteP                     UNREVIEWED  # Circ -> PSt, the value state of the `.qppm` layer.
-FormalRV.QParamSpecPPM.Production.ProductionCompile::At.raw UNREVIEWED  # -> .qppm AST.
-FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::target        UNREVIEWED  # -> .qppm AST.
-FormalRV.Descent.CoherentPPM.Events::lowerIn                       UNREVIEWED  # Circ -> PPMProg, beside `lower`.
-FormalRV.Descent.Passes.Ground.GroundParity::leafCom               UNREVIEWED  # -> BaseCom.
-FormalRV.Descent.Passes.Ground.GroundSource::cellCom               UNREVIEWED  # -> BaseCom.
-FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::command       UNREVIEWED  # -> BaseCom.
-FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::junk          UNREVIEWED  # -> DensityMat.
-FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::runFactor     UNREVIEWED  # -> ℝ.
-FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::ideal    UNREVIEWED  # -> BaseCom.
-FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::physical UNREVIEWED  # -> BaseCom.
-FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::resourceMap UNREVIEWED  # -> DensityMat.
-FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::resourceAmp UNREVIEWED  # -> ℝ.
-FormalRV.QParamSpecPPM.ScopedPackets.ScopedProductionCore::sourceCommand UNREVIEWED  # -> BaseCom.
+# Recorded, not tied to the canonical path by a theorem named here
+FormalRV.Descent.CoherentPPM.Compiler::Circ.toQParamPPMAST                                RECORDED          # to the `.qppm` syntax
+FormalRV.Descent.CoherentPPM.Compiler::Circ.toPPMPending                                  RECORDED          # the same, with the pending run
+FormalRV.Descent.Passes.AllocFunction::compile                                            RECORDED          # to the `.qppm` syntax, through the pass chain
+FormalRV.Descent.Passes.Kernel::compileK                                                  RECORDED          # to the `.qppm` syntax, through the pass chain
+FormalRV.Descent.Passes.CczLeaf.Level::compileKW                                          RECORDED          # to the `.qppm` syntax, through the pass chain with the window option
+FormalRV.QParamSpecPPM.Surface.PPMCompileNorm::compilePPM                                 RECORDED          # to the `.qppm` syntax
+FormalRV.QParamPPM.Denote::Circ.denoteP                                                   RECORDED          # to `PSt`, the value state of the `.qppm` layer
+FormalRV.QParamSpecPPM.Production.ProductionCompile::At.raw                               RECORDED          # to the `.qppm` syntax
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::target                             RECORDED          # to the `.qppm` syntax
+FormalRV.Descent.CoherentPPM.Events::lowerIn                                              RECORDED          # to `PPMProg`, beside `lower`
+FormalRV.Descent.Passes.Ground.GroundParity::leafCom                                      RECORDED          # to `BaseCom`
+FormalRV.Descent.Passes.Ground.GroundSource::cellCom                                      RECORDED          # to `BaseCom`
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::command                            RECORDED          # to `BaseCom`
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::junk                               RECORDED          # to `DensityMat`
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::runFactor                          RECORDED          # to `ℝ`
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::ideal                         RECORDED          # to `BaseCom`
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::physical                      RECORDED          # to `BaseCom`
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::resourceMap                   RECORDED          # to `DensityMat`
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::resourceAmp                   RECORDED          # to `ℝ`
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedProductionCore::sourceCommand                  RECORDED          # to `BaseCom`

@@ -1,33 +1,18 @@
 /-
-  scripts/lean_checks/CheckQppmSpecParse.lean
-  ───────────────────────────────
-  **CAN A `.qppm`'s OWN SPEC TEXT BECOME AN OBLIGATION — AND WOULD IT MEAN ANYTHING?**
+Check that the spec blocks of the `.qppm` programs parse and use only names that the file declares.
 
-      LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckQppmSpecParse.lean
+`SExpr.evalF` reads an undeclared function name as 0, so a block with such a name parses but states
+something else than intended. For every spec block of every unit in `corpusUnits` the program parses
+the lines as they are stored and again as `semanticLines`. In the second parse it looks for `define`
+names and amplitude families that the file's own `define` and `amps` lines do not declare, and it
+says which of them the `.prog` source declares. As a control it first reads `Grover` without its
+tables, which must give undeclared names.
 
-  THE PLAN THIS CHECKS.  `QppmFile.specs : List (String × List String)` is RAW TEXT; there is no
-  `specTriple` on the PPM side.  The fix is to parse those lines into the `SpecBlock` that
-  `QParamMeaning.specTriple` already consumes — and `QParamParser.parseSpecBlock` takes EXACTLY the
-  `(unit, lines)` pair the field already stores.  So step one is: does it parse?
+`semanticLines` removes the suffix `within ||.|| <= …` and not `within ||Tr_anc(.)||_1 <= …`, so a
+block with the second suffix does not parse here. The program does not check array parameters, and
+it does not check that a specification holds.
 
-  AND STEP TWO IS THE ONE THAT MATTERS, BECAUSE PARSING IS NOT MEANING.  `SExpr.evalF`'s `.app`
-  arm is `| none => 0` (`QParamExpr.lean:439`) and `parseAtom` emits `.app f ps` for ANY name,
-  declared or not.  A spec block parsed against an EMPTY `DefEnv` therefore reads every call to a
-  `define`d function as the number ZERO — silently, with no error and no warning.  `SpecFile.defenv`
-  carries a docstring about precisely this: until 2026-08-21 the `.prog` rail threw its `define`
-  table away, and `outcomes Pr[ c[0,n) = s ] = groverProb(n,k)` MEANT `Pr[…] = 0`.
-
-  NO `.qppm` IN THE CORPUS CARRIES A `define` LINE OR AN `amps` LINE.  Their `.prog` sources carry
-  both.  So parsing a `.qppm`'s spec text against what the `.qppm` ITSELF affords would reintroduce
-  the 2026-08-21 bug on the new rail — and every resource number would still check out, and
-  `CheckQppmClauseTransfer` would still be byte-green, because the TEXT is identical.  The defect is
-  not in the text; it is in what the text can be read AGAINST.
-
-  This script measures that gap instead of asserting it: for every spec block in the corpus it
-  parses the block, walks the parse for every applied `define` name / amplitude family / array
-  parameter, and reports which of those the artifact supplies no binding for — and confirms the
-  missing names ARE defined in the `.prog` the artifact was compiled from.  The conclusion is a
-  count, not a claim: the table has to ride into the artifact.
+Run: lake env lean --run scripts/lean_checks/CheckQppmSpecParse.lean
 -/
 import FormalRV.QParamPPM.File
 import FormalRV.QParamSpec.QParam.QParamParser
@@ -44,17 +29,14 @@ open FormalRV.QParamSpec.Core
 open FormalRV.QParamSpecPPM.SourceSpecs
 open FormalRV.QParamSpecPPM.SpecParse
 
-/-- WAS A HAND-WRITTEN 14 AGAINST AN EMITTER THAT WRITES 22 — so `Shor`, `ShorLegacy`,
-`CainXu2026` and the `9x` ladder were measured by no gate.  `corpusUnits` is the one list. -/
+/-- The units to check: every unit in `corpusUnits`. -/
 def corpus : List String := corpusUnits
 
-/-! The audit uses the maintained name walker and semantic-column reader from
-`SpecParse`. Keeping another copy here previously hid multiline resources and new
-compilation clauses from this audit. -/
+/-! The name walk `namesOfBlock` and `semanticLines` are those of `SpecParse`. -/
 
-/-! ## §3 THE REPORT -/
+/-! ## §3 The report -/
 
-/-- Why a block was refused, bucketed so 227 failures do not read as 227 problems. -/
+/-- Why the reader refuses a block. The report counts the refusals by cause. -/
 inductive Cause where
   | resourceKey | dotOperator | withinSuffix | other (msg : String)
   deriving Inhabited
@@ -74,28 +56,25 @@ def classify (e : String) : Cause :=
 structure Row where
   file        : String
   unit        : String
-  /-- refusal when the block is fed to the reader RAW -/
+  /-- why the reader refuses the stored lines -/
   rawErr      : Option Cause
-  /-- refusal when the block is fed as its SEMANTIC lines (§2) -/
+  /-- why the reader refuses the semantic lines -/
   normErr     : Option String
   hasTriple   : Bool
-  /-- applied `define` names with NO binding available from the artifact -/
+  /-- applied `define` names that the file does not declare -/
   unboundApps : List String
-  /-- amplitude families not declared by an `amps` line in the artifact -/
+  /-- amplitude families that no `amps` line of the file declares -/
   unboundAmps : List String
 
-/-- `useTable := false` runs the file as it stood BEFORE the table was carried across — the
-negative control for §3's headline number.  WITHOUT IT, "0 unbound" is indistinguishable from a
-filter that never fires, which is this corpus's most-repeated defect (two counters agreeing on
-zero is not agreement). -/
+/-- One row per spec block of a unit. `useTable := false` ignores the file's `define` and `amps`
+lines. That run is the control: it must find undeclared names. -/
 def checkFile (nm : String) (useTable : Bool := true) : IO (List Row) := do
   let txt ← FormalRV.ProgramSource.readText (← resolveQppm nm)
   match Parser.parseFile txt with
   | .error e => return [⟨nm, "<file>", some (.other ((e.take 60).toString)), some "file", false, [], []⟩]
   | .ok f =>
-    -- THE ENVIRONMENT THE ARTIFACT ITSELF AFFORDS — no other file is consulted, which is the
-    --   whole point: an obligation read against a DIFFERENT file's dictionary is the pairing risk
-    --   `QParamFromProg` §2 names, and it is not a parse of this artifact.
+    -- Only the tables of the file itself are used. Another file can define the same name
+    -- differently.
     let fAmps := if useTable then f.amps else []
     let fDefs := if useTable then f.defines else []
     let defLines := logicalLines ["define"] fDefs
@@ -119,14 +98,13 @@ def checkFile (nm : String) (useTable : Bool := true) : IO (List Row) := do
       | .ok b =>
           let ns := namesOfBlock b
           let triple := b.assumes.isSome && b.ensures.isSome
-          -- THE MEASUREMENT: which applied names the artifact's OWN table fails to resolve.
-          --   Each of these would denote `0` — silently — at `SExpr.evalF`.
+          -- The undeclared names. `SExpr.evalF` reads an undeclared function name as 0.
           let badApps := ns.apps.filter (fun x => !defNames.contains x)
           let badAmps := ns.amps.filter (fun x => !fAmps.contains x)
           rows := rows ++ [⟨nm, unit, rawErr, none, triple, badApps, badAmps⟩]
     return rows
 
-/-- The `define` names and `amps` names the SOURCE `.prog` declares. -/
+/-- The `define` names and the `amps` names that the `.prog` source declares. -/
 def progTables (nm : String) : IO (List String × List String) := do
   let src ← try SourceLoad.loadProg (← resolveProg nm) catch _ => pure ""
   if src.isEmpty then return ([], [])
@@ -135,7 +113,8 @@ def progTables (nm : String) : IO (List String × List String) := do
   | .ok sf   => return (sf.defenv.map Prod.fst |>.eraseDups, sf.amps)
 
 def main : IO Unit := do
-  -- ═══ SELF-TESTS — a walk that returned `{}` for everything would report a clean corpus ═══
+  -- Self-test: the name walk must find the calls in each kind of term, and nothing in a term
+  -- without calls.
   let eApp   : SExpr := .app "groverProb" [.var "n", .var "k"]
   let eNest  : SExpr := .add (.lit 1) (.mul (.var "n") (.app "hIter" [.lit 2]))
   let eFun   : SExpr := .appFun "grvMark" [.var "s", .var "α"] (.var "x")
@@ -151,8 +130,7 @@ def main : IO Unit := do
     , ("amp name found",            (namesE (.amp "α" (.var "x"))).amps == ["α"])
     , ("idx name found",            (namesE (.idx "synthEps" (.lit 1))).idxs == ["synthEps"])
     , ("ampAt found",               (namesK (.ampAt "α" (.lit 0))).amps == ["α"])
-    , -- THE NEGATIVE CONTROL: an app-free expression must come back EMPTY, or "every block has
-      --   an unbound name" would be an artifact of the walk rather than a finding.
+    , -- a term without calls gives no names
       ("app-free expression is empty", (namesE (.add (.var "n") (.lit 1))).isEmpty)
     , ("app-free ket is empty",
         (namesK (.w (.tensor (.ketConst false (.one .q (.var "a")))
@@ -172,9 +150,7 @@ def main : IO Unit := do
 {if selfOK then s!"{checks.length}/{checks.length} OK" else "FAILED"}"
   if !selfOK then IO.println "⚠ self-test FAILED — not reporting"; return
 
-  -- ═══ THE NEGATIVE CONTROL, ON THE REAL CORPUS ═══
-  -- `Grover` with its table SUPPRESSED must report a gap.  If this comes back clean, the
-  --   headline "0 unbound" below measures a filter that never fires, not a corpus that resolves.
+  -- Control: `Grover` read without its tables must have undeclared names.
   let ctlOff ← checkFile "Grover" (useTable := false)
   let ctlOn  ← checkFile "Grover" (useTable := true)
   let gapOff := (ctlOff.filter (fun r => !(r.unboundApps ++ r.unboundAmps).isEmpty)).length
@@ -192,11 +168,11 @@ def main : IO Unit := do
   let mut rawParsed := 0
   let mut totalParsed := 0
   let mut totalTriples := 0
-  let mut triplesClean := 0     -- a triple whose every name the artifact could resolve
-  let mut triplesUnbound := 0   -- a triple that would silently read a `define` call as 0
+  let mut triplesClean := 0     -- all names are declared in the file
+  let mut triplesUnbound := 0   -- some name is not declared in the file
   let mut allUnbound : List String := []
-  let mut recoverable : List String := []   -- unbound here, but DEFINED in the `.prog`
-  let mut orphan : List String := []        -- unbound here and not in the `.prog` either
+  let mut recoverable : List String := []   -- not in the file, but in the `.prog`
+  let mut orphan : List String := []        -- neither in the file nor in the `.prog`
   let mut causes : List String := []
   let mut normFails : List Row := []
   for nm in corpus do
@@ -246,9 +222,7 @@ def main : IO Unit := do
       IO.println s!"      {r.file} / {r.unit}: {r.normErr.getD ""}"
   IO.println ""
   IO.println "═══ (3) WOULD THE PARSE MEAN ANYTHING? ═══"
-  -- A RATIO OFF A ZERO DENOMINATOR IS NOT A RESULT.  The first draft of this script printed
-  --   "NO GAP — every triple resolves" when NOTHING had parsed, which is the corpus's own named
-  --   failure mode (a tally is not a text) reproduced inside the tool built to catch it.
+  -- Without a parsed block there is nothing to count.
   if totalParsed == 0 then
     IO.println "  ⛔ NOT MEASURABLE — no block parsed, so there is no denominator and no verdict."
     IO.println "     Fix (1) before reading anything below as a number."

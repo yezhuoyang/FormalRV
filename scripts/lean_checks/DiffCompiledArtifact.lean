@@ -1,21 +1,18 @@
 /-
-  scripts/lean_checks/DiffCompiledArtifact.lean — **WHERE DOES THE ARTIFACT DIFFER FROM THE COMPILER'S OUTPUT?**
+Show where an installed `.qppm` program differs from the output of `compilePPM`.
 
-      LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/DiffCompiledArtifact.lean
+For 15 of the units in `corpusUnits` the program compiles the main program of the `.prog` source
+with `compilePPM`, normalises it with `railNorm` and walks it together with the main program of the
+`.qppm` file. It prints the first differences, each with its path in the program. The source is read
+both by `parseChecked`, which `prog_def` uses, and by `parseFile`, which leaves the record-base
+arguments of calls unresolved.
 
-  `decide` PROVED FALSE, TWICE:
+`FormalRV/Examples/Lookup/ArtifactIsTheCompilation.lean` proves the equality for `Lookup`, and the
+file of the same name does so for `MeasAdder`. A program compiled by the verified pass chain
+(`compileK`, `FormalRV/Descent/Passes`), such as `DJ` or `Grover`, need not agree with `compilePPM`.
+Gadget bodies are not compared, so the comparison of a library without a main program is vacuous.
 
-      (compilePPM measAddProgC).map railNorm = some measAddQppm.prog     -- FALSE
-      (compilePPM lookupProgC).map railNorm  = some lookupQppm.prog      -- FALSE
-
-  while the SAME statement is TRUE for `DJ` and `Grover`.  A refutation with no location is
-  not a diagnosis: the two readings — a MISSING NORMALISATION (bookkeeping) and a REAL DISCREPANCY
-  (the shipped artifact is not the compiler's output) — have completely different consequences, and
-  nothing in a `decide` failure distinguishes them.
-
-  SO THIS WALKS BOTH TERMS AND NAMES THE FIRST DIVERGENCES WITH THEIR PATHS.  DJ and Grover are
-  run too, as POSITIVE CONTROLS: a differ that reports "no difference" on a pair known to be equal
-  is the only evidence that its silence means anything.
+Run: lake env lean --run scripts/lean_checks/DiffCompiledArtifact.lean
 -/
 import FormalRV.QParamSpecPPM.Surface.PPMCompileNorm
 import FormalRV.QParamSpecPPM.Surface.SourceSpecs
@@ -29,7 +26,7 @@ open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.SourceSpecs
 open FormalRV.QParamSpecPPM.DJTransport (compilePPM railNorm)
 
-/-- The constructor name, so a mismatch reports WHICH shapes met. -/
+/-- The name of the constructor, for the report. -/
 def ctorTag : QParamPPMAST → String
   | .gate _             => "gate"
   | .rot _              => "rot"
@@ -52,8 +49,8 @@ def ctorTag : QParamPPMAST → String
   | .prepAutoCcz _      => "prepAutoCcz"
   | .condNot _ _        => "condNot"
 
-/-- `.app` flattened and `.nop` dropped — the form `railNorm` normalises INTO, so comparing at this
-level cannot report a pure bracketing difference as a real one. -/
+/-- The parts of a sequence, with `.app` flattened and `.nop` dropped, so that a different
+bracketing is no difference. -/
 partial def flatApp : QParamPPMAST → List QParamPPMAST
   | .app a b => flatApp a ++ flatApp b
   | .nop     => []
@@ -63,7 +60,7 @@ def shortRepr (p : QParamPPMAST) : String := ((toString (repr p)).take 260).toSt
 
 mutual
 
-/-- Every divergence between two programs, each with the path that reaches it. -/
+/-- Every difference between two programs, each with the path that leads to it. -/
 partial def diffAt (path : String) (l r : QParamPPMAST) : List String :=
   match l, r with
   | .app _ _, _ | _, .app _ _ =>
@@ -92,9 +89,8 @@ partial def diffAt (path : String) (l r : QParamPPMAST) : List String :=
       (if v₁ == v₂ && hi₁ == hi₂ then []
        else [s!"{path}: forRangeDown HEADER differs: {v₁} ..{repr hi₁} vs {v₂} ..{repr hi₂}"])
         ++ diffAt (path ++ s!"/forDown {v₁}") b₁ b₂
-  -- A `call` MATCHES A `call` AND STILL DIFFERS, so report the THREE FIELDS separately: a
-  --   whole-term `repr` truncates before reaching the placement map, which is exactly where the
-  --   difference turned out to live.
+  -- Report the name, the arguments and the placement map of a call separately. The printed form of
+  -- a whole call can be cut off before the map.
   | .call n₁ as₁ m₁, .call n₂ as₂ m₂ =>
       (if n₁ == n₂ then [] else [s!"{path}: call NAME: {n₁} vs {n₂}"])
       ++ (if as₁ == as₂ then []
@@ -120,7 +116,7 @@ partial def diffList (path : String) (i : Nat) : List QParamPPMAST → List QPar
 
 end
 
-/-- Leaves at every depth, for a size comparison that a bracketing difference cannot move. -/
+/-- The number of leaves, which does not depend on the bracketing. -/
 partial def leafCount : QParamPPMAST → Nat
   | .app a b            => leafCount a + leafCount b
   | .nop                => 0
@@ -151,16 +147,9 @@ def tagHistogram (p : QParamPPMAST) : List (String × Nat) := Id.run do
     out := out ++ [(t, tags.countP (· == t))]
   return out
 
-/-- `SourceLoad.loadProg`, NOT `IO.FS.readFile`.  `DJ.prog` opens with
-`use ../Primer/primer.prog`, which the raw parser refuses — so a plain read makes the POSITIVE
-CONTROL fail to load, and a differ whose control never ran proves nothing.  This is the loader
-`prog_def` itself uses, so the circuit here is the one the theorem is about.
-
-**BOTH DOORS, because the two differ and that difference is the finding.**  `parseChecked` =
-`parseFile` + `resolveRecArgs`, the §9.6 surface→physical resolution of a call's record-base
-argument.  `prog_def` (hence the theorem's LEFT side) goes through `parseChecked`;
-`scripts/emitters/EmitQppmExamples.lean:63` — which produced the artifact on the RIGHT — goes through
-`parseFile`. -/
+/-- The main program of the source, read by `parseChecked` and by `parseFile`. `parseChecked` also
+applies `resolveRecArgs`, which replaces the record-base argument of a call by the physical record
+base. `SourceLoad.loadProg` expands the `use` lines, which the parser refuses. -/
 def loadProgCircs (nm : String) : IO (Circ × Circ) := do
   let p ← resolveProg nm
   let src ← FormalRV.QParamSpec.Core.SourceLoad.loadProg p
@@ -186,12 +175,10 @@ def report (nm : String) : IO Unit := do
       IO.println s!"  leaves:  compiler {leafCount comp}   artifact {leafCount a}"
       IO.println s!"  top-level `.app` spine: compiler {(flatApp comp).length}   artifact {(flatApp a).length}"
       IO.println s!"  histograms {if tagHistogram comp == tagHistogram a then "AGREE" else "DIFFER"}: {tagHistogram comp}"
-      -- THE DECISIVE PAIR.  Which of the two parses is the artifact the compilation OF?
+      -- Which of the two parses compiles to the installed program?
       let hitChecked := comp == a
       let hitRaw     := compRaw == a
-      -- A LIBRARY'S PROGRAM IS `.nop` ON BOTH SIDES, so the equation holds VACUOUSLY and says
-      --   nothing about the gadgets that carry the file's content.  Labelled, never counted as a
-      --   pass: a vacuous match beside real ones is how a corpus comes to look uniformly verified.
+      -- A library has no main program, so the equation says nothing about its gadgets.
       if leafCount comp == 0 && leafCount a == 0 then
         IO.println s!"  ⚠ LIBRARY — no top-level program; the equation is VACUOUS here."
       IO.println s!"  parseChecked (= `prog_def`, the theorem's LHS) matches artifact : {hitChecked}"
@@ -213,9 +200,7 @@ def report (nm : String) : IO Unit := do
 def main : IO Unit := do
   IO.println "── §2 DIAGNOSIS: compiler output vs shipped artifact ──"
   IO.println "   (DJ and Grover are POSITIVE CONTROLS — both are `decide`-proved equal)"
-  -- THE WHOLE CORPUS, not the four with theorems.  `decide` does not scale to `Gidney2025`,
-  --   but this walk does — and "is the artifact the compilation?" is a question about every file,
-  --   so the ones no theorem covers are exactly the ones a hand-written list would omit.
+  -- The units without `Shor`, `ShorLegacy` and the five Pauli examples.
   for nm in [ "primer", "DJ", "Grover", "MeasAdder", "Lookup"
             , "GE2021", "Gidney2025", "CainXu2026"
             , "cuccaro", "gidney", "modmult"

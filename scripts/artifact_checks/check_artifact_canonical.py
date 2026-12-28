@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""check_artifact_canonical.py — IS EVERY EXPRESSION OF AN ARTIFACT ITS OWN CANONICAL FORM?
+"""check_artifact_canonical.py: is every expression of an artifact its own canonical form?
 
-  The compiler spells every emitted index through the one verified normaliser (there is no
-  switch any more, 2026-09-24).  This checker is the independent test of that claim: it scans a
+  The compiler spells every emitted index through the one verified normaliser.  This
+  checker tests that independently: it scans a
   `.qppm` / `.qec` / `.sysprog` file for expression spans, asks `scripts/emitters/CanonExprLines.lean`
   (the same normaliser, through the layer's parser and printer, round trip verified) for the
   canonical spelling of each DISTINCT span, and reports every span whose canonical spelling

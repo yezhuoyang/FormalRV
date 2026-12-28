@@ -1,13 +1,12 @@
 /-
-  scripts/emitters/DumpCodeMatrices.lean — dump named CSS codes' check matrices for the
-  EXTERNAL logical-operator solver (`scripts/validation/find_logicals.py`).
+Print the check matrices of four CSS codes for the search for logical operators.
 
-  Division of labour (John, 2026-06-10): heavy GF(2) search (kernel bases,
-  symplectic pairing) runs OUTSIDE Lean; Lean re-verifies the imported result
-  via the cheap `LogicalBasis.valid` certificate (dot products only) and the
-  parametric `LogicalGenuine.valid_basis_genuine`.  No `native_decide`.
+For each of the codes `lpTiny`, `bbSmall`, `lp16` and `lp20` the program prints a line `CODE name n`
+and the matrices as the lines `HX …` and `HZ …`. `scripts/validation/find_logicals.py` reads this
+output and searches for logical bases outside Lean. A basis that it finds is checked in Lean with
+`LogicalBasis.valid`. This program checks nothing.
 
-  Run:  lake env lean --run scripts/emitters/DumpCodeMatrices.lean > PyCircuits/code_matrices.txt
+Run: lake env lean --run scripts/emitters/DumpCodeMatrices.lean > code_matrices.txt
 -/
 import FormalRV.QEC.Instances
 import FormalRV.QEC.LogicalFinder
@@ -23,6 +22,6 @@ def dumpCode (name : String) (c : CSSCode) : IO Unit := do
 def main : IO Unit := do
   dumpCode "lpTiny" lpTiny
   dumpCode "bbSmall" bbSmall
-  -- paper-scale targets (matrices are large; same pipeline):
+  -- The two larger codes print large matrices.
   dumpCode "lp16" lp16
   dumpCode "lp20" lp20

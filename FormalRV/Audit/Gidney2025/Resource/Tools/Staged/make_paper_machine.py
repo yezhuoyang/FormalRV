@@ -22,7 +22,7 @@ board_tiles = qubits // tile            # 739 tile-equivalents of the one-millio
 patches = 7 * 18 + 8 * 18 + 1280        # fig. space-overview: compute, hot storage, cold logicals
 routing_tiles = 3 * 18 + 6 * 6          # compute workspace columns (l.1170-1171) + hot-storage corridors (figure)
 cycle_ns = 1000                         # l.1158, l.1223: 1 us surface code cycle
-window_rounds = 10                      # owner decision 2026-10-06: decoder_window_rounds (OURS)
+window_rounds = 10                      # decoder_window_rounds (OURS)
 factories = 6                           # l.1171: six magic state factories
 ccz_rounds = 150                        # l.1189: 114.7 rounds per CCZ, rounded up to 150
 factory_tiles = 3 * 4                   # l.1171: each factory covers 3 x 4 hot patches
@@ -41,17 +41,17 @@ fac = ("  resource {{ output_qubits: {o} total, workspace_qubits: {w} total, lat
 with open(out + "/paper.machine", "w", encoding="utf-8", newline="\n") as f:
     f.write(machine + "\n\nspec factory:\n")
     f.write(fac.format(o=block, w=tile, l=t_rounds * cycle_ns, g=measure_per_tile, k=1, c=2 * measure_per_tile) + "\n\n")
-    # The workspace is the factory's tiles WITHOUT the tiles its output lands on (owner decision
-    # 2026-10-13).  A listing requests the output blocks before the state and holds them, with their
-    # maintenance, while the factory works; the paper's 3 x 4 area contains the state until it leaves
-    # (l.1171, l.1580).  With the whole area as workspace the output's tiles were counted twice during
-    # the 150 us of production.  The services below are still those of every tile (OURS, an over-count
-    # that binds nothing).
+    # The workspace is the factory's tiles without the tiles its output lands on.  A listing
+    # requests the output blocks before the state and holds them, with their maintenance, while the
+    # factory works; the paper's 3 x 4 area contains the state until it leaves (l.1171, l.1580).
+    # With the whole area as workspace the output's tiles would be counted twice during the 150 us
+    # of production.  The services below are still those of every tile (OURS, an over-count that
+    # binds nothing).
     f.write("spec factory_ccz:\n")
     f.write(fac.format(o=3 * block, w=(factory_tiles - 3) * tile, l=ccz_rounds * cycle_ns,
                        g=factory_tiles * measure_per_tile, k=factory_tiles,
                        c=2 * factory_tiles * measure_per_tile) + "\n")
-    # |AutoCCZ> (owner decision 2026-10-09: the program's Toffolis are S-ACCX): the CCZ state and one
+    # |AutoCCZ> (the program's Toffolis are S-ACCX): the CCZ state and one
     # routing pair per possible CZ fixup, nine blocks.  OURS: the paper corrects through delayed-choice
     # routing qubits it does not tally as a factory (l.1346-1349); the pairs are prepared beside the
     # factory on six more tiles, at the CCZ factory's latency (the fixup overlaps the routing of the

@@ -1,18 +1,14 @@
 # ============================================================================
-#  BASELINE OF THE DUPLICATE-THEOREM RATCHET     scripts/check_duplicate_theorems.py --check
-#
-#  THIS FILE MAY ONLY SHRINK.
+#  KNOWN REPEATED THEOREMS          read by scripts/check_duplicate_theorems.py --check
 #
 #  One line per theorem name that two or more files state with the same normalised statement,
-#  with the number of those files (first recorded 2026-10-10).  A name that is not here, or a
+#  with the number of those files.  The list may only shrink: a name that is not here, or a
 #  number above the one here, is a new copy and fails the check; when a copy is removed the
 #  check fails until the number is lowered or the line deleted.  The copies under
-#  FormalRV/Examples/ are listed (owner decision 2026-10-10: per-example boilerplate is not
-#  exempt).  The one exemption is a name whose copies all lie in the generated certificate
+#  FormalRV/Examples/ are listed too.  The one exemption is a name whose copies all lie in the generated certificate
 #  chunks FormalRV/Shor/Witness/RSA2048Residue/Chunk*.lean (see the script's docstring).
 #
-#  This is a debt register, not a list of accepted duplicates: the copies to remove and their
-#  homes are in docs/maintenance/REORGANIZATION_2026-10-28.md.
+#  These copies are to be removed; their homes are in docs/maintenance/REORGANIZATION_2026-10-28.md.
 #
 #  Format: <theorem name>  <number of files>
 # ============================================================================
@@ -321,8 +317,7 @@ window_value                       2
 wires_in                           2
 wires_out                          2
 
-# Emitted witness data (owner decisions 2026-11-02, Gidney2025 F02's 20,980-prime install, and
-# 2026-11-16, the AliceBob audit's 22,658-prime install): the OCaml emitter
+# Emitted witness data: the OCaml emitter
 # compiler/analysis/residue_instance/emit_residue_lean.ml writes the same lemma names, each about
 # its own instance's constants, for FormalRV/Shor/Witness/RSA2048Residue/ (Gidney2025),
 # FormalRV/Shor/Witness/RSA2048ResidueL16/ (Gidney2025Fixed) and

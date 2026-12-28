@@ -1,16 +1,19 @@
-import Lean
+/-
+Find duplicate statements in the built library.
 
-/-!
-# Duplicate statements in the built environment
+Groups the `FormalRV` theorems by statement and the definitions by type and value, both up to
+alpha-equivalence. Each declaration in a group of two or more gives one line of the output file
+(default `dups.tsv`), with the columns `group`, `kind`, `name` and `module` separated by tabs.
+`scripts/check_duplication.py` compares names and source text; this program also finds copies under
+different names.
 
-Groups the `FormalRV` theorems by elaborated statement, and the definitions by type and value, up to
-alpha-equivalence, and writes one tab-separated line per declaration in a group of two or more:
-`group  kind  name  module`. Unlike `scripts/check_duplication.py`, which compares names and source text,
-this finds copies under different names. Generated modules (`Examples/CompilerExport`, `Shor/Witness`)
-appear in the output and are filtered by the reader. Run after a full build:
+It needs a full build. The generated modules under `Examples/CompilerExport` and `Shor/Witness` are
+in the output, so filter them out when you read it. Statements that are equal only after unfolding
+or reordering are not found.
 
-    LEAN_NUM_THREADS=3 lake env lean --run scripts/lean_checks/DuplicateStatements.lean OUT.tsv
+Run: lake env lean --run scripts/lean_checks/DuplicateStatements.lean OUT.tsv
 -/
+import Lean
 
 open Lean
 
@@ -49,7 +52,7 @@ unsafe def main (args : List String) : IO Unit := do
   let mut nDecls := 0
   for (_, cs) in groups.toList do
     if cs.size < 2 then continue
-    -- split the hash bucket into classes of alpha-equivalent statements (and values)
+    -- Split the hash bucket into classes of alpha-equivalent statements and values.
     let mut classes : Array (Array (Name × String × Expr × Option Expr)) := #[]
     for x in cs do
       match classes.findIdx? (fun cl => let y := cl[0]!; y.2.1 == x.2.1 && y.2.2.1 == x.2.2.1 && y.2.2.2 == x.2.2.2) with

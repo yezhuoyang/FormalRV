@@ -1,17 +1,15 @@
 /-
-  scripts/lean_checks/CheckNatPolyAgreement.lean — THE LEAN SIDE OF THE OCaml/LEAN AGREEMENT TEST.
+Agreement of the OCaml printers with the Lean normal form, checked row by row.
 
-  Reads `compiler/_scratch/nat_poly/corpus_canon.tsv` (rows `dialect<TAB>source<TAB>canonical`
-  written by `compiler/test/nat_poly_agreement.ml --canon`) and checks, per row:
+Reads `compiler/_scratch/nat_poly/corpus_canon.tsv`, with rows `dialect<TAB>source<TAB>canonical`
+written by `compiler/test/canon_service_test.ml --canon IN.tsv OUT.tsv`, and checks for each row:
 
-    values  — `norm source = norm canonical` in the VERIFIED normaliser, which by
-              `eq_of_norm_eq` means the OCaml canonical text denotes the source's value in
-              every environment (this is the soundness check of the unverified twin);
-    bytes   — Lean's own canonical text (`NExpr.canon` through the layer's
-              printer) equals the OCaml bytes, which is what byte-stable emission across the
-              two implementations needs.
+* value: `norm source = norm canonical`. By `eq_of_norm_eq` the two texts then have the same value
+  in every environment.
+* bytes: the canonical text that Lean prints (`NExpr.canon` through the layer's printer) equals the
+  text of the compiler.
 
-  Run: lake env lean scripts/lean_checks/CheckNatPolyAgreement.lean
+Run: lake env lean scripts/lean_checks/CheckNatPolyAgreement.lean
 -/
 import FormalRV.QParamSpec.Parser
 import FormalRV.QParamQEC.IdxRead
@@ -42,7 +40,7 @@ def checkG (t : Tally) (src canon : String) : Tally :=
     match Exercise.Parser.parseExpr canon with
     | .error e => note { t with unparsedCanon := t.unparsedCanon + 1 } s!"g canonical unparsed: {canon.take 80} ({e.take 60})"
     | .ok gc =>
-      -- `GExpr` IS the carrier: the parses are the normaliser's inputs
+      -- A `GExpr` needs no conversion before `norm`.
       if norm ns != norm nc then
         note { t with valueMismatch := t.valueMismatch + 1 } s!"g VALUE mismatch: {src.take 80}  vs  {canon.take 80}"
       else
