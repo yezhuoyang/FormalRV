@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.ModAddLeaves
-import FormalRV.Audit.Gidney2025.Resource.Logical.Loop3A2.HoareLoop3A2ResourceArguments
+import FormalRV.Audit.Gidney2025.Resource.Logical.Loop3Step.HoareLoop3BodyResourceArguments
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Qft
 import FormalRV.QParamSpec.Cost.CostEnvCongr
 
@@ -41,7 +41,7 @@ theorem gLoop3Step_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "gLoop3Step" = some d
       ∧ d.params = ["w3", "ell", "modulus", "dlogBase", "resBase", "addrBase", "ppBase",
                     "helpBase", "j", "k", "tOff", "rslot", "cb"]
-      ∧ d.body = HoareLoop3A2Lowering.body :=
+      ∧ d.body = HoareLoop3BodyLowering.body :=
   ⟨_, rfl, rfl, rfl⟩
 
 /-- the step's vector, written at `ell = e + 1` so that every field is additive.  `2 ≤ ell` is
@@ -66,7 +66,7 @@ theorem gLoop3Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         (Circ.call "gLoop3Step" [wE, eE, mdE, dbE, rbE, abE, pbE, hbE, jE, kE, tE, rsE, cbE]
           mm)).costN? 0 lenv aenv
       = some (l3StepCost w3v e tv mdv tb) := by
-  have hc := HoareLoop3A2ResourceArguments.call_cost eenv lenv f
+  have hc := HoareLoop3BodyResourceArguments.call_cost eenv lenv f
     wE eE mdE dbE rbE abE pbE hbE jE kE tE rsE cbE mm hm
     w3v e mdv tv tb haenv hwE heE hmdE htE hw
   simpa only [l3StepCost, l3StepCoreCost, cost_add_eq, Nat.add_zero] using! hc

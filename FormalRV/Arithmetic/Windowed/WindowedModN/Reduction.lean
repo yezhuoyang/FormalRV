@@ -38,7 +38,7 @@ theorem modNReduce_arith (bits N x : Nat)
     Takes an accumulator in `[0, 2N)` to `[0, N)`; the flag picks up
     `[N ≤ acc]` (uncomputed later by `regCompareXor` against the addend). -/
 def modNReduceFlag (bits q_start N flagPos : Nat) : Gate :=
-  Gate.seq (sqir_style_compareConst_candidate bits q_start N flagPos)
+  Gate.seq (sqir_style_compareConst bits q_start N flagPos)
            (sqir_conditionalSubConstGate bits q_start N flagPos)
 
 /-- **Headline general-state bundle for the mod-N reduction.**  On any state

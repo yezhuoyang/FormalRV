@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CoherentInnerCall
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2InnerInvariant
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Composition.HoareLoop3BodyInnerInvariant
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3StepClassical
 import FormalRV.QParamSpec.Hoare.Record.RecordMarginalRow
 
@@ -25,7 +25,7 @@ open HoareLoop3Layout (values stepBase stepSize slot)
 open HoareLoop3InnerState (inner)
 open HoareLoop3TableAgreement (fuel)
 open HoareLoop3RecordGuard (loopRow)
-open HoareLoop3A2PostFamily (target output)
+open HoareLoop3BodyPostFamily (target output)
 open HoareLoop3CoherentInnerCall (reading entry)
 open ResourceProof (gDefs)
 open HoareDlogTables (Tables)
@@ -57,7 +57,7 @@ theorem used_before (v : String → Nat) (j k q : Nat) (hq : q ∈ usedScratch v
 theorem used_outside (v : String → Nat) (h : HoareLoop3Layout.Layout v)
     (j k : Nat) (hj0 : 2 ≤ j) (hj : j < v "W3a") (hk : k < v "W3b")
     (hs : HoareLoop3LookupContract.StepLayout (values v j k)) :
-    ∀ q ∈ usedScratch v j k, HoareLoop3A2Frame.Outside (values v j k) q := by
+    ∀ q ∈ usedScratch v j k, HoareLoop3BodyFrame.Outside (values v j k) q := by
   obtain ⟨_, hl, hslot, _⟩ := HoareLoop3Layout.step_records v h j k hj0 hj hk
   have hh := h.helper_address
   have ha := h.address_product
@@ -96,9 +96,9 @@ theorem source_scratch (F : Nat) (c : Ctx) (v : String → Nat) (j k m : Nat)
   apply List.filter_congr
   intro q hq
   have hq' := List.mem_range.mp hq
-  have hm := HoareLoop3A2Footprint.target_mem F c
+  have hm := HoareLoop3BodyFootprint.target_mem F c
     (HoareModAddBackDelta.values (values v j k) m) hv
-    (HoareLoop3A2Consume.reading_layout _ m h) q
+    (HoareLoop3BodyConsume.reading_layout _ m h) q
   change (q ∈ Ket.wires gDefs F c target ↔ q < v "dim" ∧
     ¬(stepBase v j k ≤ q ∧ q < stepBase v j k + stepSize v)) at hm
   simp only [hm, hq', true_and, not_not]

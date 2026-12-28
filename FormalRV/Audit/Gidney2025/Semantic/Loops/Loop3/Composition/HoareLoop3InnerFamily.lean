@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CoherentInnerCall
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2InnerInvariant
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Composition.HoareLoop3BodyInnerInvariant
 
 /-!
 # Finite coherent family at each third-loop inner iteration
@@ -17,7 +17,7 @@ open FormalRV.Core FormalRV.QParamSpec
 open FormalRV.QParamSpec.Meaning
 open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open HoareLoop3A2InnerInvariant (accumulator)
+open HoareLoop3BodyInnerInvariant (accumulator)
 open HoareLoop3InnerState (inner)
 open HoareLoop3TableAgreement (fuel)
 open HoareLoop3RecordGuard (loopRow)
@@ -36,7 +36,7 @@ noncomputable def evolve (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat) (
         (m * HoareLoop3CoherentArithmetic.borrow T v j k (x i) (r i) (b i))),
       fun i ↦ basisOf gDefs (HoareLoop3StepValue.fuel Q (HoareLoop3Layout.values v j k))
         (HoareLoop3CoherentInnerCall.entry c v j k S previous.1 previous.2 x r b m i)
-        HoareLoop3A2PostFamily.output (fun _ ↦ false))
+        HoareLoop3BodyPostFamily.output (fun _ ↦ false))
 
 /-- Every generated label supplies the next child's complete cell precondition. -/
 theorem admitted (F Q : Nat) (c : Ctx) (v : String → Nat)
@@ -56,7 +56,7 @@ theorem admitted (F Q : Nat) (c : Ctx) (v : String → Nat)
   have hF : fuel F v = (fuel F v - 2) + 2 := by unfold fuel; omega
   have hm := HoareLoop3TableAgreement.modulus_facts (fuel F v - 2) c v hv T hT (by rwa [← hF])
   induction k generalizing mr with
-  | zero => simpa only [evolve, HoareLoop3A2InnerInvariant.accumulator_zero] using hf
+  | zero => simpa only [evolve, HoareLoop3BodyInnerInvariant.accumulator_zero] using hf
   | succ k ih =>
     have hk' : k < v "W3b" := by omega
     have ha := ih (by omega) (mr % 2 ^ k)
@@ -69,7 +69,7 @@ theorem admitted (F Q : Nat) (c : Ctx) (v : String → Nat)
     have he : HoareLoop3CoherentArithmetic.result T v (u + 2) k (x i) (r i)
         (accumulator T v (u + 2) k (x i) (r i)) =
         accumulator T v (u + 2) (k + 1) (x i) (r i) :=
-      HoareLoop3A2InnerInvariant.accumulator_succ T v (u + 2) k (x i) (r i) hm.1
+      HoareLoop3BodyInnerInvariant.accumulator_succ T v (u + 2) k (x i) (r i) hm.1
     rw [he] at hs
     exact hs p hp
 

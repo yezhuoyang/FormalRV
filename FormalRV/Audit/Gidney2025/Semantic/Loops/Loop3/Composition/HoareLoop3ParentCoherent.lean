@@ -2,7 +2,7 @@ import FormalRV.QParamSpec.Hoare.Record.RecordOrderSelection
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3OuterCoherent
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3InitCoherent
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Readout.HoareLoop3FinalReadout
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2ParentContract
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Composition.HoareLoop3BodyParentContract
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 
 /-!
@@ -52,7 +52,7 @@ open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLoop3InnerState (inner)
-open HoareLoop3A2OuterInvariant (residue)
+open HoareLoop3BodyOuterInvariant (residue)
 open HoareLoop3TableAgreement (fuel)
 open HoareLoop3RecordGuard (loopRow)
 open HoareLoop3InitCoherent (scratch output)

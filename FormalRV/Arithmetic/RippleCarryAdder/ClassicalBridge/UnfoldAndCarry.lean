@@ -128,8 +128,7 @@ theorem gidney_adder_full_faithful_no_measurement_unfold
   rw [h_fwd_cx]
 
 /-- First-bit step on zero input gives zero. Each of the three
-    updates writes `xor false false = false`, hence is a no-op by
-    `Function.update_eq_self`. -/
+    updates writes `xor false false = false`, hence changes nothing. -/
 theorem gidney_first_bit_post_state_on_zero :
     gidney_first_bit_post_state zeroF = zeroF := by
   unfold gidney_first_bit_post_state zeroF

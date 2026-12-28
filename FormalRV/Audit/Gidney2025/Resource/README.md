@@ -87,7 +87,7 @@ Physical result limits also include route-before-gate validation, contracted fac
 | Read this | For |
 |---|---|
 | [Logical/Gadgets](Logical/Gadgets/README.md) | Source-operation counts composed through gadget calls |
-| [Logical/Loop3A2](Logical/Loop3A2/README.md) | Third-step repair candidate costs and their scope |
+| [Logical/Loop3Step](Logical/Loop3Step/README.md) | The price of the third loop’s step |
 | [Logical/Summary](Logical/Summary/README.md) | Parsed definitions and resource-column bindings |
 | [Logical/Witnesses](Logical/Witnesses/README.md) | Admissible witnesses; no vacuous cost claims |
 | [Paper inputs](Inputs/Paper/README.md) | Paper values versus derived engineering assumptions |

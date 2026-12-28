@@ -311,7 +311,7 @@ theorem half_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → N
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (tanf n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ))
-    (hr : SProp'.holds l3Defs (rowFuel F v) c draftHA.requires) :
+    (hr : SProp'.holds l3Defs (rowFuel F v) c halfARow.requires) :
     0 < v "W3b" ∧ ∀ k2 < v "W3b", TripFacts v tanf tb k2 := by
   rw [ha_requires] at hr
   obtain ⟨h0, hblk, htab⟩ := hr

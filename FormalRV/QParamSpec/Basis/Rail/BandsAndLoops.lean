@@ -359,7 +359,7 @@ every band row; a spelling bridge is a rail fact, not a paper's. -/
 theorem nat_xor_eq (x y : Nat) : Nat.xor x y = x ^^^ y := rfl
 
 /-- …and the same gap for and.  `Nat.land` is what `andNN` is written over; core's
-`Nat.testBit_land` is stated at `&&&`. -/
+`Nat.testBit_and` is stated at `&&&`. -/
 theorem nat_land_eq (x y : Nat) : Nat.land x y = x &&& y := rfl
 
 /-- **One update on a strided band** — §9c's twin, at stride 2 (the corpus's only stride).

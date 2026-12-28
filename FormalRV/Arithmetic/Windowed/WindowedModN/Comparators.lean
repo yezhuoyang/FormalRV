@@ -5,7 +5,7 @@ import FormalRV.Arithmetic.Windowed.WindowedModN.Helpers
 
 This module, part of `WindowedModN`, proves the comparator stages of the per-window mod-N reduction
 on an arbitrary state rather than a fixed input family. `compareConstXor_state_general` shows that
-the constant comparator `sqir_style_compareConst_candidate` preserves the whole state except the
+the constant comparator `sqir_style_compareConst` preserves the whole state except the
 flag, which is XORed with `[N ≤ x]`. It defines the register-register comparator `regCompareXor`,
 which conjugates the MAJ chain by X on every accumulator bit so that its top carry is
 `[acc < addend]`, and proves `regCompareXor_frame_outside` and `regCompareXor_state_general` (the
@@ -17,7 +17,7 @@ open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 
 /-! ## §3. General-state constant comparator.
 
-`sqir_style_compareConst_candidate` (prepare K=2^bits−N ; MAJ chain ;
+`sqir_style_compareConst` (prepare K=2^bits−N ; MAJ chain ;
 CX top→flag ; inverse MAJ chain ; unprepare) on an arbitrary state whose
 carry-in is clear, read register is clear, and target register holds `x`:
 the whole state is preserved except the flag, which is XOR'd with
@@ -31,7 +31,7 @@ theorem compareConstXor_state_general
     (h_cin : f q_start = false)
     (h_tgt : ∀ i, i < bits → f (q_start + 2 * i + 1) = x.testBit i)
     (h_read : ∀ i, i < bits → f (q_start + 2 * i + 2) = false) :
-    Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos) f
+    Gate.applyNat (sqir_style_compareConst bits q_start N flagPos) f
       = update f flagPos (xor (f flagPos) (decide (N ≤ x))) := by
   funext q
   by_cases hq : q = flagPos
@@ -112,7 +112,7 @@ theorem compareConstXor_state_general
       exact add_twos_complement_carry_out_eq bits N x hN_pos hN hx
   · rw [update_neq _ _ _ _ hq]
     by_cases h_q_ws : q_start ≤ q ∧ q < q_start + 2 * bits + 1
-    · exact sqir_style_compareConst_candidate_workspace_restored_at_general
+    · exact sqir_style_compareConst_workspace_restored_at_general
         bits q_start N flagPos f hflag_out q h_q_ws.1 h_q_ws.2
     · push Not at h_q_ws
       have h_q_outside : q < q_start ∨ q_start + 2 * bits + 1 ≤ q := by
@@ -120,7 +120,7 @@ theorem compareConstXor_state_general
         · left; exact h
         · push Not at h
           right; exact h_q_ws h
-      exact sqir_style_compareConst_candidate_frame_outside bits q_start N flagPos
+      exact sqir_style_compareConst_frame_outside bits q_start N flagPos
         f q hq h_q_outside
 
 /-! ## §4. The register-register comparator (new primitive).

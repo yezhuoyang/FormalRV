@@ -575,7 +575,7 @@ theorem valN_sum_bit_idx (de : DefEnv)
   rfl
 
 /-- The double `Σ` over a table, `Σ vO < BO . (Σ vI < BI . bit(A[ie], vI))`, the shape of the
-`clifford` line of a windowed table lookup (`czMasked`, `cliffQROM`).
+`clifford` line of a windowed table lookup (`cliffQROM`).
 
 The index `ie` may depend on the outer binder, and `rowf m` is the row that trip `m` reads. It may
 not depend on the inner binder, as in `valN_sum_bit_idx`. -/

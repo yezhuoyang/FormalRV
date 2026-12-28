@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnloop3RoundFacts
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Footprint
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Locality.HoareLoop3BodyFootprint
 
 /-!
 # Round row's parsed assumes and ensures as finite superpositions
@@ -73,7 +73,7 @@ theorem rd_fam_mem (F : Nat) (c : Ctx) (v : String → Nat)
     (hw : ∀ p ∈ S0R v, q ∈ Writer.wires l3Defs F (ctxR c p) W ↔ P) :
     q ∈ Ket.wires l3Defs F c (rdFam coef W) ↔ P := by
   unfold rdFam
-  apply HoareLoop3A2Footprint.sum_mem_const l3Defs F c "z" _ _ (2 ^ v "dim") q P
+  apply HoareLoop3BodyFootprint.sum_mem_const l3Defs F c "z" _ _ (2 ^ v "dim") q P
     (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))
     (Nat.two_pow_pos _)
   intro z hz
@@ -81,7 +81,7 @@ theorem rd_fam_mem (F : Nat) (c : Ctx) (v : String → Nat)
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "W3a"
   have hw3 : (c.withVar "z" (z : ℂ)).lookupVar "w3" = (v "w3" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
-  apply HoareLoop3A2Footprint.sum_mem_const l3Defs F _ "dlog" _ _ (2 ^ (v "W3a" * v "w3")) q P
+  apply HoareLoop3BodyFootprint.sum_mem_const l3Defs F _ "dlog" _ _ (2 ^ (v "W3a" * v "w3")) q P
     (valN_pow _ _ _ _ _ 2 (v "W3a" * v "w3") (evalF_lit_any _ _ _ _)
       (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hw3)))
     (Nat.two_pow_pos _)

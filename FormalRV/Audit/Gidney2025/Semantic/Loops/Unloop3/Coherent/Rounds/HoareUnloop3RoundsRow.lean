@@ -36,7 +36,7 @@ def rsFuel (F : Nat) (v : String → Nat) : Nat :=
 fits the residue width. -/
 theorem rounds_extra (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (T : Tables) (hTa : T.At c)
-    (hr : SProp'.holds l3Defs (roundFuel F v) c draftRounds.requires) :
+    (hr : SProp'.holds l3Defs (roundFuel F v) c roundsRow.requires) :
     CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb" ∧ T.pr (v "i") ≤
     2 ^ (v "W3b" * v "w3") := by
   obtain ⟨hW, -, -, e2, e3, -, -, -, htop⟩ := hr
@@ -63,7 +63,7 @@ theorem rounds_extra (F : Nat) (c : Ctx) (v : String → Nat)
 /-- The rounds' prime is at least `2`: the row's own `2 ≤ pAt(i)`. -/
 theorem rounds_p_two (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (T : Tables) (hTa : T.At c)
-    (hr : SProp'.holds l3Defs (roundFuel F v) c draftRounds.requires) :
+    (hr : SProp'.holds l3Defs (roundFuel F v) c roundsRow.requires) :
     2 ≤ T.pr (v "i") := by
   obtain ⟨-, -, -, -, -, e4, -, -, -⟩ := hr
   set fl := roundFuel F v with hfl
@@ -80,8 +80,8 @@ theorem rs_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, cc.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hTa : T.At cc)
     (hS : ∀ w', RdGeo w' → SwapRow w')
-    (hr : SProp'.holds l3Defs (rsFuel F w) cc draftRounds.requires) :
-    BlockAt draftRounds l3Defs (rsFuel F w) cc (w "dim")
+    (hr : SProp'.holds l3Defs (rsFuel F w) cc roundsRow.requires) :
+    BlockAt roundsRow l3Defs (rsFuel F w) cc (w "dim")
       (HoareUnloop3RoundsLowering.command w aenv tb) := by
   obtain ⟨hW2, hT⟩ := rounds_trips (F + 2 * w "W3a" + 2 * w "W3b" + 31) cc w (arrAt aenv "Tanf")
     tb hv ht hb T hTa hr
@@ -152,7 +152,7 @@ theorem rs_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : 
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hTa : T.At c)
     (hS : ∀ w : String → Nat, RdGeo w → SwapRow w) :
-    Block draftRounds l3Defs (rsFuel F v) c (v "dim")
+    Block roundsRow l3Defs (rsFuel F v) c (v "dim")
       (HoareUnloop3RoundsLowering.command v aenv tb) := by
   unfold Block
   rw [rs_binders]
@@ -167,7 +167,7 @@ theorem rs_source_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hTa : T.At c)
     (hS : ∀ w : String → Nat, RdGeo w → SwapRow w) :
-    SourceRow draftRounds l3Defs (rsFuel F v) c (v "dim")
+    SourceRow roundsRow l3Defs (rsFuel F v) c (v "dim")
       (HoareUnloop3RoundsLowering.command v aenv tb) :=
   (sourceRow_none _ _ _ _ _ _ rs_given).mpr (rs_block F c v aenv tb hv ht hb T hTa hS)
 

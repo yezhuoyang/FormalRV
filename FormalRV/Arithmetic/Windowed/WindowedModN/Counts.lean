@@ -82,7 +82,7 @@ theorem tcount_regCompareXor (bits q_start flagPos : Nat) :
   ring
 
 private theorem tcount_compareConstC (bits q_start N flagPos : Nat) :
-    tcount (sqir_style_compareConst_candidate bits q_start N flagPos) = 14 * bits := by
+    tcount (sqir_style_compareConst bits q_start N flagPos) = 14 * bits := by
   show tcount (cuccaro_prepareConstRead bits q_start (2 ^ bits - N))
       + (tcount (cuccaro_maj_chain bits q_start)
         + (tcount (Gate.CX (q_start + 2 * bits) flagPos)
@@ -104,7 +104,7 @@ private theorem tcount_condSub (bits q_start N flagPos : Nat) :
 /-- The mod-N reduction (compare + conditional subtract): `28·bits` T. -/
 theorem tcount_modNReduceFlag (bits q_start N flagPos : Nat) :
     tcount (modNReduceFlag bits q_start N flagPos) = 28 * bits := by
-  show tcount (sqir_style_compareConst_candidate bits q_start N flagPos)
+  show tcount (sqir_style_compareConst bits q_start N flagPos)
       + tcount (sqir_conditionalSubConstGate bits q_start N flagPos) = 28 * bits
   rw [tcount_compareConstC, tcount_condSub]
   ring

@@ -85,7 +85,7 @@ def code? (nm : String) : Option CSSCode :=
 
 /-- `(n, k)` — the two numbers `[[n,k,d]]` is checked against.
 
-`k` is the length of the registry's logical basis (`lxBits`), which a `#guard` below checks. No
+`k` is the length of the registry's logical basis, which a `#guard` below checks. No
 check ties it to `derivedK c = n − rank Hx − rank Hz`: that computation takes several minutes for
 `lp20` and would be repeated by every parse of a file naming the code. -/
 def nk? (nm : String) : Option (Nat × Nat) :=

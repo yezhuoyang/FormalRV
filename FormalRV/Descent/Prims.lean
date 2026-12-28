@@ -610,7 +610,7 @@ first (at slot `s`), wire `m−1` last (at slot `s + m − 1`). -/
 def sweepWires (m : Nat) : List Nat := (List.range m).reverse
 
 /-- **The `measure_phase` PPM program**, emitted directly — no rotation tier involved.
-`a` is unused (a measurement consumes no ancilla; `ancIndep` below proves it). -/
+`a` is unused (a measurement consumes no ancilla; `measurePhasePPM_ancIndep` below proves it). -/
 def measurePhasePPM (a s m : Nat) : PPMProg := lowerEGate a s (mzList (sweepWires m))
 
 /-- The measurement sweep is ancilla-free: the emitted program does not depend on `a` at all. -/

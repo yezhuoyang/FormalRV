@@ -102,18 +102,18 @@ theorem real_QFTinv_on_one : real_QFTinv_on 1 = (H 0 : BaseUCom 1) := rfl
 /-- The real 0-qubit inverse QFT is `SKIP`. -/
 theorem real_QFTinv_on_zero : real_QFTinv_on 0 = (SKIP : BaseUCom 0) := rfl
 
-/-- **At `n = 2`, the recursive layer matches the hand-written candidate.**
+/-- **At `n = 2`, the recursive layer matches the hand-written layer.**
 
 Both circuits evaluate to `H 0 · CR(-π/2) · H 1 · SWAP` as a 4×4 matrix.
 The recursive layer has a trailing `SKIP`, which collapses via
 `uc_eval_ID_eq_one`. -/
-theorem real_QFTinv_layer_two_eq_candidate :
+theorem real_QFTinv_layer_two_eq :
     FormalRV.Core.uc_eval (real_QFTinv_layer 2)
-      = FormalRV.Core.uc_eval real_QFTinv2_candidate := by
+      = FormalRV.Core.uc_eval real_QFTinv2 := by
   show FormalRV.Core.uc_eval (UCom.seq (bit_reversal_swaps 2)
         (real_QFTinv_layer.countdown 2 2))
-      = FormalRV.Core.uc_eval real_QFTinv2_candidate
-  unfold bit_reversal_swaps real_QFTinv2_candidate
+      = FormalRV.Core.uc_eval real_QFTinv2
+  unfold bit_reversal_swaps real_QFTinv2
   simp [real_QFTinv_layer.countdown, bit_reversal_swaps.loop,
         inverse_qft_phase_ladder, inverse_qft_phase_ladder.loop,
         show (SKIP : FormalRV.Core.BaseUCom 2) = ID 0 from rfl,
@@ -175,7 +175,7 @@ theorem real_QFTinv_one_on_fourier_state (θ : ℝ) :
 
 /-! ## §4. Building blocks for the 2-qubit matrix-equality theorem
 
-The headline theorem `uc_eval real_QFTinv2_candidate = IQFT_matrix 2`
+The headline theorem `uc_eval real_QFTinv2 = IQFT_matrix 2`
 is established via `matrix_eq_of_basis_action` (Framework/PadAction):
 suffices to show both matrices act identically on each of the four
 basis vectors `basis_vector 4 k` for `k ∈ {0, 1, 2, 3}`.
@@ -188,7 +188,7 @@ This section lands:
   exponential form of `IQFT_matrix 2 * basis_vector 4 k` for each k.
 
 The remaining work for the next pass is: prove the analogous
-explicit form of `uc_eval real_QFTinv2_candidate * basis_vector 4 k`
+explicit form of `uc_eval real_QFTinv2 * basis_vector 4 k`
 for each k by chaining SWAP → H 1 → controlled_Rz → H 0 actions, then
 compose via `matrix_eq_of_basis_action`. -/
 

@@ -24,8 +24,8 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
-open HoareLoop3A2OuterInvariant (residue)
-open HoareLoop3A2InnerInvariant (accumulator)
+open HoareLoop3BodyOuterInvariant (residue)
+open HoareLoop3BodyInnerInvariant (accumulator)
 open ResourceProof (gDefs)
 open HoareDlogTables (Tables)
 open ReadoutGraphSupport (Meets)
@@ -272,7 +272,7 @@ theorem mx_label (u M m z d : Nat) (hu : u < v "W3a" - 2)
   unfold labAt
   rw [htr, writeBits_append, FormalRV.Audit.Gidney2025.HoareCompareCoherent.pack_shr _ _ _ hM,
     writeBits_bits_congr _ _ M _ (fun t ht ↦ key_low _ _ _ _ hM ht),
-    HoareLoop3A2InnerInvariant.accumulator_zero]
+    HoareLoop3BodyInnerInvariant.accumulator_zero]
   by_cases hr : ∃ k < v "ell" + 1, q = HoareLoop3RoundCalls.recordBase v (u + 2) + k
   · obtain ⟨k, hk, rfl⟩ := hr
     rw [HoareXReadoutInstrument.branch_record _ _ _ _ _ _ k hk, mxW,

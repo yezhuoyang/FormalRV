@@ -162,8 +162,7 @@ theorem dotBit_cons (a b : Bool) (as bs : BoolVec) :
   cases a <;> cases b <;> simp [parity_succ, dotBit]
 
 /-- Pure Boolean rearrangement.  `xor` is associative and commutative, so this is AC-normalisation
-— not a case split.  (An earlier draft proved it by sixteen `rfl`s; that was enumeration standing
-in for algebra.) -/
+— not a case split. -/
 theorem xor_rearrange (P Q U V : Bool) :
     xor (xor P Q) (xor U V) = xor (xor P U) (xor Q V) := by
   simp only [Bool.xor_assoc, Bool.xor_left_comm]

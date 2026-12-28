@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CleanupCoherent
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3InnerFamilyStep
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2OuterInvariant
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Composition.HoareLoop3BodyOuterInvariant
 import FormalRV.QParamSpec.Hoare.Record.RecordPackedSequence
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.Loop3SavedRecordOrder
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.Loop3SavedRecordSource
@@ -31,9 +31,9 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareLoop3TableAgreement (fuel)
 open HoareLoop3RecordGuard (loopRow)
-open HoareLoop3A2InnerInvariant (accumulator)
+open HoareLoop3BodyInnerInvariant (accumulator)
 open HoareDlogTables (Tables)
-open HoareLoop3A2OuterInvariant (residue)
+open HoareLoop3BodyOuterInvariant (residue)
 open HoareLoop3InnerState (inner)
 open HoareLoop3InnerFamilyStep (weight)
 open ResourceProof (gDefs)
@@ -74,7 +74,7 @@ theorem final_accumulator (F : Nat) (c : Ctx) (v : String → Nat)
     Nat.mod_eq_of_lt ((hrmod.trans_le hm.2).trans_le
       (Nat.pow_le_pow_right (by decide) h.covers_residue))
   rw [accumulator, hend]
-  exact HoareLoop3A2OuterInvariant.residue_succ T v u x
+  exact HoareLoop3BodyOuterInvariant.residue_succ T v u x
 
 /-- Every reading of both executed loops supplies the next outer child's entire input. -/
 theorem admitted (F Q : Nat) (c : Ctx) (v : String → Nat)
@@ -209,7 +209,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareLoop3TableAgreement (fuel)
 open HoareLoop3RecordGuard (loopRow)
 open HoareLoop3InnerState (inner)
-open HoareLoop3A2OuterInvariant (residue)
+open HoareLoop3BodyOuterInvariant (residue)
 open HoareLoop3InnerFamilyStep (weight)
 open HoareLoop3RoundGeometry (roundRecords round_length)
 open ResourceProof (gDefs)
@@ -445,7 +445,7 @@ theorem before_cleanup (v : String → Nat) (h : Layout v) (u q : Nat)
 theorem before_inner (v : String → Nat) (h : Layout v) (u k q : Nat)
     (hu : u < v "W3a" - 2) (hk : k < v "W3b")
     (hs : HoareLoop3LookupContract.StepLayout (values v (u + 2) k))
-    (hq : Before v u q) : HoareLoop3A2Frame.Outside (values v (u + 2) k) q := by
+    (hq : Before v u q) : HoareLoop3BodyFrame.Outside (values v (u + 2) k) q := by
   obtain ⟨hbase, hend, hslot, _⟩ := HoareLoop3Layout.step_records v h (u + 2) k
     (by omega) (by omega) hk
   have hh := h.helper_address
@@ -504,7 +504,7 @@ namespace FormalRV.Audit.Gidney2025.HoareLoop3InnerPhaseProduct
 
 open scoped BigOperators
 open FormalRV.QParamSpec
-open HoareLoop3A2InnerInvariant (accumulator)
+open HoareLoop3BodyInnerInvariant (accumulator)
 open HoareDlogTables (Tables)
 
 def digit (m offset size : Nat) : Nat := m / 2 ^ offset % 2 ^ size
@@ -558,7 +558,7 @@ namespace FormalRV.Audit.Gidney2025.HoareLoop3OuterPhaseProduct
 
 open scoped BigOperators
 open FormalRV.QParamSpec
-open HoareLoop3A2OuterInvariant (residue)
+open HoareLoop3BodyOuterInvariant (residue)
 open HoareDlogTables (Tables)
 open HoareLoop3InnerPhaseProduct (digit digit_prefix top_digit)
 open HoareLoop3OuterFamily (width)

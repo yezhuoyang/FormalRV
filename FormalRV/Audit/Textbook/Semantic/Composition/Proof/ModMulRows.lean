@@ -252,7 +252,7 @@ well-typed at `3*bits+3` instead — one more than its highest wire, the top of 
 `requires` alone.
 
 Every sub-gate has a dim-parametric `_wellTyped`
-(`sqir_conditionalAddConstGate_wellTyped`, `sqir_style_compareConst_candidate_wellTyped`,
+(`sqir_conditionalAddConstGate_wellTyped`, `sqir_style_compareConst_wellTyped`,
 `sqir_conditionalSubConstGate_wellTyped`, `sqir_prepareMaskedConstRead_wellTyped`,
 `cuccaro_maj_chain{,_inv}_wellTyped`).  The one of `sqir_controlledCompareConst` is proved here from
 five of them.
@@ -287,7 +287,7 @@ theorem modmult_step_gate_wellTyped_tight (bits N a j dim : Nat)
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · exact sqir_conditionalAddConstGate_wellTyped bits 2 _ (mult_control_idx bits j) dim
         (by omega) (by rw [hmc]; omega) (by intro i hi; rw [hmc]; omega)
-    · exact sqir_style_compareConst_candidate_wellTyped bits 2 N 1 dim
+    · exact sqir_style_compareConst_wellTyped bits 2 N 1 dim
         (by omega) (by omega) (by omega)
     · exact sqir_conditionalSubConstGate_wellTyped bits 2 N 1 dim
         (by omega) (by omega) (by intro i hi; omega)
@@ -484,9 +484,9 @@ theorem modMulConst_row_is_satisfiable (F : Nat) (c : Ctx)
 
 /-! ## §N.33 The `modMulInPlace` row
 
-`modmult_inplace_candidate bits N a ainv` is the corpus's three statements
+`modmult_inplace bits N a ainv` is the corpus's three statements
 (`ModMultDef.lean`): `seq (const_gate a) (seq swap_acc_mult (const_gate ((N-ainv)%N)))`.  And
-`modmult_inplace_candidate_state_eq` maps `modmult_input_F bits u 0` to
+`modmult_inplace_state_eq` maps `modmult_input_F bits u 0` to
 `modmult_input_F bits ((a*u)%N) 0` — the block's `assumes` and `ensures`, with the accumulator
 cleared. So this row needs no new arithmetic.
 
@@ -534,9 +534,9 @@ theorem modmult_swap_acc_mult_wellTyped_tight (bits dim : Nat) (hb1 : 1 ≤ bits
       exact qubit_swap_wellTyped dim _ _ (by rw [ht]; omega) (by rw [hc]; omega)
         (by rw [ht, hc]; omega)
 
-theorem modmult_inplace_candidate_wellTyped_tight (bits N a ainv dim : Nat)
+theorem modmult_inplace_wellTyped_tight (bits N a ainv dim : Nat)
     (hb1 : 1 ≤ bits) (hdim : 3*bits+3 ≤ dim) :
-    Gate.WellTyped dim (modmult_inplace_candidate bits N a ainv) :=
+    Gate.WellTyped dim (modmult_inplace bits N a ainv) :=
   ⟨modmult_prefix_gate_wellTyped_tight bits N a dim hb1 hdim bits (le_refl _),
    modmult_swap_acc_mult_wellTyped_tight bits dim hb1 hdim bits (le_refl _),
    modmult_prefix_gate_wellTyped_tight bits N ((N - ainv) % N) dim hb1 hdim bits (le_refl _)⟩
@@ -546,7 +546,7 @@ theorem modMulInPlace_lower_G (dim bits N a ainv F : Nat) (env venv : List (Stri
         (Circ.call "modMulInPlace"
           [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
           MapExpr.idM)).toBaseCom [] dim venv 0
-      = some (gateCom dim (modmult_inplace_candidate bits N a ainv)) := by
+      = some (gateCom dim (modmult_inplace bits N a ainv)) := by
   show (Circ.seq
       (FormalRV.QParam.elabAt shGadgets [] (F+1+21) env
         (Circ.call "modMulConst" [GExpr.lit bits, GExpr.lit N, GExpr.lit a] MapExpr.idM))
@@ -688,12 +688,12 @@ theorem modMulInPlace_correct (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
     (hb1 : 1 ≤ bits) (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits)
     (hle : ainv ≤ N) (hinv : (a * ainv) % N = 1) (hdim : 3*bits+3 ≤ dim) :
     specTriple shModMulInPlaceReq shDefs F c dim
-      (gateCom dim (modmult_inplace_candidate bits N a ainv)) := by
+      (gateCom dim (modmult_inplace bits N a ainv)) := by
   refine specTriple_of_gate_transplant shModMulInPlaceReq shDefs F c dim
-    (modmult_inplace_candidate bits N a ainv) _ _
+    (modmult_inplace bits N a ainv) _ _
     (fun c' => modmult_input_F bits (toN (SExpr.evalF shDefs F c' (.var "u"))) 0)
     rfl modMulInPlace_ensures rfl rfl
-    (modmult_inplace_candidate_wellTyped_tight bits N a ainv dim hb1 hdim) ?_
+    (modmult_inplace_wellTyped_tight bits N a ainv dim hb1 hdim) ?_
   rw [modMulInPlace_binders]
   intro ju hju
   set cc := c.withVar "u" ((ju : Nat) : ℂ) with hccx
@@ -716,7 +716,7 @@ theorem modMulInPlace_correct (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
     exact modMulInPlace_basisOf F cc bits ju (hn _) (valN_toN (hu _)) hb1
   · intro p hp
     simp only [valN_toN (hu _)]
-    rw [modmult_inplace_candidate_state_eq bits N a ainv ju hb1 hN0 (by omega) h2N hle hjuN hinv]
+    rw [modmult_inplace_state_eq bits N a ainv ju hb1 hN0 (by omega) h2N hle hjuN hinv]
     exact mcCells0 F cc dim bits ((a*ju) % N) _ (hn _) hens hb1 hdim p hp
 
 theorem modMulInPlace_meets_its_spec (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
@@ -740,7 +740,7 @@ theorem modMulInPlace_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "bits" = ((3 : Nat) : ℂ)) (hNc : c.lookupVar "N" = ((3 : Nat) : ℂ))
     (hac : c.lookupVar "a" = ((1 : Nat) : ℂ)) :
     specTriple shModMulInPlaceReq shDefs F c 15
-      (gateCom 15 (modmult_inplace_candidate 3 3 1 1)) :=
+      (gateCom 15 (modmult_inplace 3 3 1 1)) :=
   modMulInPlace_meets_its_spec F c 15 3 3 1 1 hnc hNc hac
     (by omega) (by omega) (by norm_num) (by omega) (by norm_num) (by omega)
     0 [] [] _ (modMulInPlace_lower_G 15 3 3 1 1 0 [] [])

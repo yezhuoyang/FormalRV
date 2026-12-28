@@ -1,13 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 
 /-!
-# Bindings for the readout-resource draft of GE2021
+# Bindings for the readout-resource source of GE2021
 
-This module binds the draft source
+This module binds the source
 `FormalRV/Audit/GidneyEkera2021/Semantic/Inputs/GE2021.readout_resource.prog` independently of the
-semantic proof modules: its gadget table `draftGadgets`, its `gIdealIQFTRead` block `draftRead`, its
-program `draftProgram` and its top block `readoutTopRow`. `draft_gadgets` shows that the draft's
-gadget table is the production `geGadgets`. The namespaces `HoareIQFTRead`, `HoareProgram` and
+semantic proof modules: its gadget table `readoutGadgets`, its `gIdealIQFTRead` block `readoutRow`,
+its program `readoutProgram` and its top block `readoutTopRow`. `readoutGadgets_eq` shows that its
+gadget table is the program's, `geGadgets`. The namespaces `HoareIQFTRead`, `HoareProgram` and
 `HoareGeometry` keep the downstream theorem statements' names.
 -/
 
@@ -19,12 +19,14 @@ open FormalRV.QParamSpec
 open FormalRV.QParam.GateLang
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs geGadgets)
 
-prog_env draftGadgets from "FormalRV/Audit/GidneyEkera2021/Semantic/Inputs/GE2021.readout_resource.prog"
-qparmspec_def draftRead from "FormalRV/Audit/GidneyEkera2021/Semantic/Inputs/GE2021.readout_resource.prog"
+prog_env readoutGadgets from
+  "FormalRV/Audit/GidneyEkera2021/Semantic/Inputs/GE2021.readout_resource.prog"
+qparmspec_def readoutRow from
+  "FormalRV/Audit/GidneyEkera2021/Semantic/Inputs/GE2021.readout_resource.prog"
   for "gIdealIQFTRead"
-theorem draft_gadgets : draftGadgets = geGadgets := rfl
+theorem readoutGadgets_eq : readoutGadgets = geGadgets := rfl
 
-#verify_clean draft_gadgets
+#verify_clean readoutGadgets_eq
 
 end FormalRV.Audit.GidneyEkera2021.HoareIQFTRead
 
@@ -32,7 +34,8 @@ namespace FormalRV.Audit.GidneyEkera2021.HoareProgram
 
 open FormalRV.QParam.GateLang
 
-prog_def draftProgram from "FormalRV/Audit/GidneyEkera2021/Semantic/Inputs/GE2021.readout_resource.prog"
+prog_def readoutProgram from
+  "FormalRV/Audit/GidneyEkera2021/Semantic/Inputs/GE2021.readout_resource.prog"
 
 
 end FormalRV.Audit.GidneyEkera2021.HoareProgram

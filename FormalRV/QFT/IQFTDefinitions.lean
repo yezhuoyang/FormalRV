@@ -5,7 +5,7 @@ import FormalRV.QPE.QPEAmplitude
 # Definitions for the inverse-QFT correctness proofs
 
 This module defines the ideal inverse-QFT matrix `IQFT_matrix` and the `n`-qubit inverse-QFT circuit
-in namespace `FormalRV.SQIRPort` (`real_QFTinv_on`, `real_QFTinv2_candidate`,
+in namespace `FormalRV.SQIRPort` (`real_QFTinv_on`, `real_QFTinv2`,
 `inverse_qft_phase_ladder`, `bit_reversal_swaps`, `real_QFTinv_layer`), together with the QPE
 circuits `real_QPE` and `real_QPE_layer`. It also defines the helpers the correctness proofs work
 with: basis actions of the SWAP cascade and the phase ladder (`swapBits`, `applySwapsFrom`,
@@ -40,7 +40,7 @@ case to certify against `IQFT_matrix`. -/
 
 /-- **Real inverse-QFT circuit.** Base cases for `n ≤ 2`; the
 recursive case for `n ≥ 3` is provided by `real_QFTinv_layer` below.
-For `n = 2`, uses the verified `real_QFTinv2_candidate`. -/
+For `n = 2`, uses the verified `real_QFTinv2`. -/
 noncomputable def real_QFTinv_on : (n : Nat) → BaseUCom n
   | 0 => SKIP
   | 1 => H 0
@@ -64,7 +64,7 @@ Its **inverse** (reverse order + adjoint angles) is:
 
     SWAP 0 1 ;  H 1 ;  controlled_Rz 1 0 (-π/2) ;  H 0
 
-The latter is the `real_QFTinv2_candidate` defined below. Hand
+The latter is the `real_QFTinv2` defined below. Hand
 verification (see the docstring): the matrix product
 `H 0 · CR · H 1 · SWAP` evaluates entry-by-entry to
 `(1/2) · [[1,1,1,1]; [1,-i,-1,i]; [1,-1,1,-1]; [1,i,-1,-i]]`,
@@ -80,7 +80,7 @@ Action analysis (each basis vector `|x_0 x_1⟩`):
 - `|10⟩ → (1/2)(|00⟩ - |01⟩ + |10⟩ - |11⟩)`
 - `|11⟩ → (1/2)(|00⟩ + i|01⟩ - |10⟩ - i|11⟩)`
 matching `IQFT_matrix 2`'s columns. -/
-noncomputable def real_QFTinv2_candidate : BaseUCom 2 :=
+noncomputable def real_QFTinv2 : BaseUCom 2 :=
   UCom.seq
     (UCom.seq
       (UCom.seq (SWAP 0 1) (H 1))

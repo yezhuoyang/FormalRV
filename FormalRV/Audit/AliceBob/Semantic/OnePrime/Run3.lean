@@ -59,7 +59,7 @@ theorem run3_word (B2 : List Nat) (hB2 : ∀ x ∈ B2, v "cb" ≤ x ∧ x < cb3 
         (dw x % 2 ^ (v "W3a" * v "w3")))
       (fun M x ↦ oneLab v (givenW (w3v TB v)) x.1 x.2.1 (dw x) x.2.2
         (oldN TB (v "w3") (v "i") (dw x) (v "W3a" - 2)) M)
-      (c_eval (HoareLoop3A2ParentContract.command (w3v TB v) aenv) rho2) := by
+      (c_eval (HoareLoop3BodyParentContract.command (w3v TB v) aenv) rho2) := by
   have := h.top_dim; have := h.recs_fit; have := h.rb_top; have := h.recTop_dim
   have hb := one_prime_band v h; have hr := rb_ge' v h
   have hc : cb3 v ≤ v "cb" + pW v := by unfold cb3 cb2 pW; omega
@@ -121,7 +121,7 @@ example (md : Nat) (dA : Nat → Nat) (B2 : List Nat) (hB2 : ∀ x ∈ B2, v "cb
         (E2 v aenv md dA x.2.1 % 2 ^ (v "W3a" * v "w3")))
       (fun M x ↦ oneLab v (givenW (w3v TB v)) x.1 x.2.1 (E2 v aenv md dA x.2.1) x.2.2
         (py3 TB v aenv md dA x.2.1) M)
-      (c_eval (HoareLoop3A2ParentContract.command (w3v TB v) aenv) rho2) :=
+      (c_eval (HoareLoop3BodyParentContract.command (w3v TB v) aenv) rho2) :=
   run3_word TB v h F aenv cc3 hv3 ht3 hT3 hr3 hrb3 G3 hend3 R3 S a
     (fun x ↦ E2 v aenv md dA x.2.1) hp hW3a B2 hB2 rho2 I2
 

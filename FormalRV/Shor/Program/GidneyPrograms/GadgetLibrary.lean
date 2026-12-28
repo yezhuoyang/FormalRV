@@ -1123,7 +1123,7 @@ def gidneyGadgets : GadgetEnv :=
     , body := forRange "i" n0 (v "bits") (X (add (add (v "q") (mul n2 (v "i"))) n1)) }
 
   , { name := "sqirCompareConst", params := ["bits","q","N","flagPos"]
-    , doc := "sqir_style_compareConst_candidate"
+    , doc := "sqir_style_compareConst"
     , body := gc "cucPrepConstRead" [v "bits", v "q", sub (pow n2 (v "bits")) (v "N")]
                 ⨾ gc "cuccaroMajChain" [v "bits", v "q"]
                 ⨾ CX (add (v "q") (mul n2 (v "bits"))) (v "flagPos")

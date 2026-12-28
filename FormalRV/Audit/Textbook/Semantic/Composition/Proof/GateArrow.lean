@@ -559,7 +559,7 @@ theorem compareConst_toGate (bits B N FL F : Nat) (env1 env2 : VarEnv) :
     (FormalRV.QParam.elabAt shGadgets [] (F+13) env1
         (Circ.call "compareConst" [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit FL]
           MapExpr.idM)).toGate? env2 []
-      = some (sqir_style_compareConst_candidate bits B N FL) := by
+      = some (sqir_style_compareConst bits B N FL) := by
   show (Circ.seq _ (Circ.seq _ (Circ.seq _ (Circ.seq _ _)))).toGate? env2 [] = _
   exact toGate?_seq env2 [] _ _ _ _ (prepConst_toGate bits B (2^bits - N) (F+3) env1 env2)
     (toGate?_seq env2 [] _ _ _ _ (majChain_toGate bits B (F+2) env1 env2)
@@ -606,7 +606,7 @@ theorem ctrlCompare_straightLine (bits B C CT FL F : Nat) (env : VarEnv) :
 /-! ### the `Gate`-arrow tower, top: `cAddModN` → `modMulConst` → `modMulInPlace`
 
 The tower is complete: `modMulInPlace`'s parse, on the `Gate` arrow, is
-`modmult_inplace_candidate` — and it is straight-line, which is the pair
+`modmult_inplace` — and it is straight-line, which is the pair
 `embed_c_eval_pureOf` asks for.  `modMulMCP`'s embedded statement is now reachable.
 
 `mcCell_toGate` is where the two envs earn their keep: the cell is elaborated under
@@ -740,7 +740,7 @@ theorem modMulInPlace_toGate (bits N a ainv F : Nat) (env1 env2 : VarEnv) :
         (Circ.call "modMulInPlace"
           [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
           MapExpr.idM)).toGate? env2 []
-      = some (modmult_inplace_candidate bits N a ainv) := by
+      = some (modmult_inplace bits N a ainv) := by
   show (Circ.seq
       (FormalRV.QParam.elabAt shGadgets [] (F+1+21) env1
         (Circ.call "modMulConst" [GExpr.lit bits, GExpr.lit N, GExpr.lit a] MapExpr.idM))
@@ -916,11 +916,11 @@ theorem modMulMCP_channel (dim bits N a ainv F : Nat) (env venv : List (String �
     c_eval Cm (pureOf dim f)
       = pureOf dim (Gate.applyNat (modmult_MCP_gate bits N a ainv) f) := by
   have hwtI : Gate.WellTyped dim (gateShift (0 + bits)
-      (modmult_inplace_candidate bits N a ainv)) := by
+      (modmult_inplace bits N a ainv)) := by
     rw [FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift, Nat.zero_add]
     refine Gate.WellTyped.mono (dim := bits + (3*bits+3)) ?_ (by omega)
     exact Gate.shift_wellTyped
-      (modmult_inplace_candidate_wellTyped_tight bits N a ainv (3*bits+3) hb1 (le_refl _))
+      (modmult_inplace_wellTyped_tight bits N a ainv (3*bits+3) hb1 (le_refl _))
   obtain ⟨e', he'⟩ : ∃ e', (FormalRV.QParam.elabAt shGadgets [] (F+24) env
       (Circ.call "modMulInPlace"
         [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]

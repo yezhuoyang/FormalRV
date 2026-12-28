@@ -7,7 +7,7 @@ import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
 
 The parsed `bmodAbs` definition of `GE2021.prog` is the balanced-residue expression of
 `FormalRV.Shor.EkeraHastad.SourceEvent` (`ge_bmodAbs_definition`), and GE2021's top `outcomes` row,
-and that of the requested draft, is Ekerå's recoverable-outcome test
+and that of the readout-resource source, is Ekerå's recoverable-outcome test
 (`ge_outcomes_is_the_recoverable_test`, `ge_readoutTop_outcomes_is_the_recoverable_test`).
 `HoareReadoutEvent` and `ReadBaseEvent` discharge their lookups with them.
 -/
@@ -37,7 +37,7 @@ theorem ge_outcomes_is_the_recoverable_test :
         .ge (.sub (.sub (.lit 1) (.app "ehTail" [.var "ehM", .var "ehL", .var "ehA", .var "ehR0"]))
           (.div (.lit 1) (.pow (.lit 2) (.var "ehB")))) := ⟨_, _, rfl⟩
 
-/-- This equality is against the exact requested draft's existing source binding. -/
+/-- The same equality for the readout-resource source. -/
 theorem ge_readoutTop_outcomes_is_the_recoverable_test :
     ∃ J K : SExpr,
       readoutTopRow.outcomes = .prPred

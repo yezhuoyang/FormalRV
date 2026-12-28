@@ -123,7 +123,7 @@ theorem gLoop3_lower (G : Nat) (w : String → Nat) (aenv : ArrEnv) (env : VarEn
     (args : List GExpr)
     (he : args.map (fun e ↦ e.eval env aenv) = HoareLoop3CallerLayout.parameters.map w) :
     (elabAt abGadgets aenv (G + 53) env (.call "gLoop3" args .idM)).toBaseCom
-      aenv (w "dim") env 0 = some (HoareLoop3A2ParentContract.command w aenv) := by
+      aenv (w "dim") env 0 = some (HoareLoop3BodyParentContract.command w aenv) := by
   rw [g25_call_elab aenv (G + 53) env "gLoop3" (by decide) rfl]
   exact loop3_lower G w aenv env args he
 

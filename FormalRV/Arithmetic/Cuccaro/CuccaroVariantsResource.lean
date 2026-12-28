@@ -19,7 +19,7 @@ uncompute, account for `modmult_tcount = 112·bits²`.
 The T-free preparations are `cuccaro_prepareConstRead` and `sqir_prepareMaskedConstRead` (X and CX
 only). One MAJ chain, forward (`cuccaro_compareConstForwardGate` and the subtract-forward and
 subtract-reverse halves) or inverse (`cuccaro_maj_chain_inv`), costs `7 * bits`; the SQIR comparator
-`sqir_style_compareConst_candidate` (compute, CX, uncompute), `sqir_controlledCompareConst` and the
+`sqir_style_compareConst` (compute, CX, uncompute), `sqir_controlledCompareConst` and the
 flag-conditioned `sqir_conditionalAddConstGate` and `sqir_conditionalSubConstGate` cost `14 * bits`
 each. `Gate.tcount` agrees with the independent counter `countT` of
 `FormalRV/Resource/GateCount.lean` by `countT_eq_tcount`.
@@ -107,9 +107,9 @@ private theorem tcount_cuccaro_maj_chain_inv (n q_start : Nat) :
 /-! ## §5. The SQIR-style comparator: compute (7·bits) ; CX ; uncompute (7·bits). -/
 
 /-- **SQIR comparator T-count = 14·bits** — the object verified by
-`sqir_style_compareConst_candidate_flag` / `…_workspace_restored_at`. -/
-private theorem tcount_sqir_style_compareConst_candidate (bits q_start N flagPos : Nat) :
-    tcount (sqir_style_compareConst_candidate bits q_start N flagPos) = 14 * bits := by
+`sqir_style_compareConst_flag` / `…_workspace_restored_at`. -/
+private theorem tcount_sqir_style_compareConst (bits q_start N flagPos : Nat) :
+    tcount (sqir_style_compareConst bits q_start N flagPos) = 14 * bits := by
   show tcount (seq (cuccaro_prepareConstRead bits q_start (2 ^ bits - N))
                    (seq (cuccaro_maj_chain bits q_start)
                         (seq (Gate.CX (q_start + 2 * bits) flagPos)
@@ -154,34 +154,34 @@ private theorem tcount_sqir_conditionalSubConstGate (bits q_start N flagPos : Na
 theorem tcount_sqir_style_modAddConst_skeleton (bits q_start N c flagPos : Nat) :
     tcount (sqir_style_modAddConst_skeleton bits q_start N c flagPos) = 28 * bits := by
   show tcount (seq (cuccaro_addConstGate bits q_start c)
-                   (sqir_style_compareConst_candidate bits q_start N flagPos)) = 28 * bits
-  simp [tcount, tcount_cuccaro_addConstGate, tcount_sqir_style_compareConst_candidate]
+                   (sqir_style_compareConst bits q_start N flagPos)) = 28 * bits
+  simp [tcount, tcount_cuccaro_addConstGate, tcount_sqir_style_compareConst]
   omega
 
 /-- Dirty-flag pipeline (add ; compare ; conditional-sub): `42·bits` —
 the object verified by `sqir_style_modAddConst_dirtyFlag_clean_except_flag`. -/
-theorem tcount_sqir_style_modAddConst_dirtyFlag_candidate
+theorem tcount_sqir_style_modAddConst_dirtyFlag
     (bits q_start N c flagPos : Nat) :
-    tcount (sqir_style_modAddConst_dirtyFlag_candidate bits q_start N c flagPos)
+    tcount (sqir_style_modAddConst_dirtyFlag bits q_start N c flagPos)
       = 42 * bits := by
   show tcount (seq (cuccaro_addConstGate bits q_start c)
-                   (seq (sqir_style_compareConst_candidate bits q_start N flagPos)
+                   (seq (sqir_style_compareConst bits q_start N flagPos)
                         (sqir_conditionalSubConstGate bits q_start N flagPos))) = 42 * bits
-  simp [tcount, tcount_cuccaro_addConstGate, tcount_sqir_style_compareConst_candidate,
+  simp [tcount, tcount_cuccaro_addConstGate, tcount_sqir_style_compareConst,
         tcount_sqir_conditionalSubConstGate]
   omega
 
 /-- Clean pipeline (dirty ; flag-uncompute compare ; X): `56·bits` —
-the object verified by `sqir_style_modAddConst_clean_candidate_clean`. -/
-theorem tcount_sqir_style_modAddConst_clean_candidate
+the object verified by `sqir_style_modAddConst_clean_clean`. -/
+theorem tcount_sqir_style_modAddConst_clean
     (bits q_start N c flagPos : Nat) :
-    tcount (sqir_style_modAddConst_clean_candidate bits q_start N c flagPos)
+    tcount (sqir_style_modAddConst_clean bits q_start N c flagPos)
       = 56 * bits := by
-  show tcount (seq (sqir_style_modAddConst_dirtyFlag_candidate bits q_start N c flagPos)
-                   (seq (sqir_style_compareConst_candidate bits q_start c flagPos)
+  show tcount (seq (sqir_style_modAddConst_dirtyFlag bits q_start N c flagPos)
+                   (seq (sqir_style_compareConst bits q_start c flagPos)
                         (Gate.X flagPos))) = 56 * bits
-  simp [tcount, tcount_sqir_style_modAddConst_dirtyFlag_candidate,
-        tcount_sqir_style_compareConst_candidate]
+  simp [tcount, tcount_sqir_style_modAddConst_dirtyFlag,
+        tcount_sqir_style_compareConst]
   omega
 
 /-- **The clean modular add-constant gate (= `ModularAdder/Cuccaro`'s gate):
@@ -192,23 +192,23 @@ theorem tcount_sqir_style_modAddConst_clean_gate (bits N c : Nat) :
       = if c = 0 then 0 else 56 * bits := by
   by_cases hc : c = 0 <;>
     simp [sqir_style_modAddConst_clean_gate, hc,
-          tcount_sqir_style_modAddConst_clean_candidate, tcount]
+          tcount_sqir_style_modAddConst_clean, tcount]
 
 /-! ## §8. The controlled modular-add pipeline (ModMult's per-bit primitive). -/
 
-/-- Controlled candidate (cond-add ; compare ; cond-sub ; ctrl-compare ; CX):
+/-- Controlled adder (cond-add ; compare ; cond-sub ; ctrl-compare ; CX):
 `14·4 = 56·bits` — the object verified by
-`sqir_style_controlledModAddConst_candidate_clean_qstart`. -/
-private theorem tcount_sqir_style_controlledModAddConst_candidate
+`sqir_style_controlledModAddConst_clean_qstart`. -/
+private theorem tcount_sqir_style_controlledModAddConst
     (bits q_start N c controlIdx flagPos : Nat) :
-    tcount (sqir_style_controlledModAddConst_candidate bits q_start N c controlIdx flagPos)
+    tcount (sqir_style_controlledModAddConst bits q_start N c controlIdx flagPos)
       = 56 * bits := by
   show tcount (seq (sqir_conditionalAddConstGate bits q_start c controlIdx)
-                   (seq (sqir_style_compareConst_candidate bits q_start N flagPos)
+                   (seq (sqir_style_compareConst bits q_start N flagPos)
                         (seq (sqir_conditionalSubConstGate bits q_start N flagPos)
                              (seq (sqir_controlledCompareConst bits q_start c controlIdx flagPos)
                                   (Gate.CX controlIdx flagPos))))) = 56 * bits
-  simp [tcount, tcount_sqir_conditionalAddConstGate, tcount_sqir_style_compareConst_candidate,
+  simp [tcount, tcount_sqir_conditionalAddConstGate, tcount_sqir_style_compareConst,
         tcount_sqir_conditionalSubConstGate, tcount_sqir_controlledCompareConst]
   omega
 
@@ -221,7 +221,7 @@ theorem tcount_sqir_style_controlledModAddConst_gate
       = if c = 0 then 0 else 56 * bits := by
   by_cases hc : c = 0 <;>
     simp [sqir_style_controlledModAddConst_gate, hc,
-          tcount_sqir_style_controlledModAddConst_candidate, tcount]
+          tcount_sqir_style_controlledModAddConst, tcount]
 
 /-! ## §9. Smoke instances (third-party `#eval`-testable closed forms). -/
 

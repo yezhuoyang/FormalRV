@@ -32,35 +32,35 @@ stages:
 - the modular adder with a dirty flag restores the carry-in
   (`sqir_style_modAddConst_dirtyFlag_carry_in_restored_general`);
 - the comparison with `c` restores the workspace
-  (`sqir_style_compareConst_candidate_workspace_restored_at_general`);
+  (`sqir_style_compareConst_workspace_restored_at_general`);
 - `X(1)` does not touch position 2. -/
-theorem style_modAddConst_clean_candidate_carry_in_restored
+theorem style_modAddConst_clean_carry_in_restored
     (bits N c x : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (hc : c < N) (hx : x < N) :
-    Gate.applyNat (sqir_style_modAddConst_clean_candidate bits 2 N c 1)
+    Gate.applyNat (sqir_style_modAddConst_clean bits 2 N c 1)
         (update (cuccaro_input_F 2 false 0 x) 1 false) 2 = false := by
   show Gate.applyNat
-      (seq (sqir_style_modAddConst_dirtyFlag_candidate bits 2 N c 1)
-        (seq (sqir_style_compareConst_candidate bits 2 c 1) (Gate.X 1)))
+      (seq (sqir_style_modAddConst_dirtyFlag bits 2 N c 1)
+        (seq (sqir_style_compareConst bits 2 c 1) (Gate.X 1)))
       (update (cuccaro_input_F 2 false 0 x) 1 false) 2 = false
   simp only [Gate.applyNat_seq, Gate.applyNat_X]
   rw [update_neq _ _ _ _ (by decide : (2 : Nat) ≠ 1)]
-  rw [sqir_style_compareConst_candidate_workspace_restored_at_general bits 2 c 1
+  rw [sqir_style_compareConst_workspace_restored_at_general bits 2 c 1
         _ (Or.inl (by omega)) 2 (by omega) (by omega)]
   exact sqir_style_modAddConst_dirtyFlag_carry_in_restored_general bits 2 N c x 1
     hbits hN_pos hN hN2 hx hc (fun j _ => by omega) (Or.inl (by omega))
 
 /-- **The controlled modular adder restores its carry-in.** For `control = false` the gate is the
-identity (`sqir_style_controlledModAddConst_candidate_control_false_state_eq`); for `control = true`
-it is the clean modular adder (`style_modAddConst_clean_candidate_carry_in_restored`). -/
-theorem style_controlledModAddConst_candidate_carry_in_restored
+identity (`sqir_style_controlledModAddConst_control_false_state_eq`); for `control = true`
+it is the clean modular adder (`style_modAddConst_clean_carry_in_restored`). -/
+theorem style_controlledModAddConst_carry_in_restored
     (bits N c x controlIdx : Nat) (control : Bool)
     (hbits : 1 ≤ bits) (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (hc_pos : 0 < c) (hc : c < N) (hx : x < N)
     (hcontrol_out : controlIdx < 2 ∨ 2 + 2 * bits + 1 ≤ controlIdx)
     (hcontrol_ne_flag : controlIdx ≠ 1) :
-    Gate.applyNat (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+    Gate.applyNat (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
         (update (cuccaro_input_F 2 false 0 x) controlIdx control) 2 = false := by
   have h_ctrl_ne_2 : controlIdx ≠ 2 := by
     rcases hcontrol_out with h | h
@@ -68,19 +68,19 @@ theorem style_controlledModAddConst_candidate_carry_in_restored
     · omega
   cases control with
   | false =>
-    rw [sqir_style_controlledModAddConst_candidate_control_false_state_eq bits N c x controlIdx
+    rw [sqir_style_controlledModAddConst_control_false_state_eq bits N c x controlIdx
           hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag]
     rw [update_neq _ _ _ _ (Ne.symm h_ctrl_ne_2)]
     exact cuccaro_input_F_at_c_in 2 false 0 x
   | true =>
-    rw [sqir_style_controlledModAddConst_candidate_control_true_state_eq bits N c x controlIdx
+    rw [sqir_style_controlledModAddConst_control_true_state_eq bits N c x controlIdx
           hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag]
     rw [update_neq _ _ _ _ (Ne.symm h_ctrl_ne_2)]
-    exact style_modAddConst_clean_candidate_carry_in_restored bits N c x
+    exact style_modAddConst_clean_carry_in_restored bits N c x
       hbits hN_pos hN hN2 hc hx
 
 /-- **Wrapper-level controlled mod-add carry-in restored.** Adds the
-`c = 0` identity case to the candidate version. -/
+`c = 0` identity case to the `0 < c` version. -/
 theorem style_controlledModAddConst_gate_carry_in_restored
     (bits N c x controlIdx : Nat) (control : Bool)
     (hbits : 1 ≤ bits) (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -100,7 +100,7 @@ theorem style_controlledModAddConst_gate_carry_in_restored
     exact cuccaro_input_F_at_c_in 2 false 0 x
   · have hc_pos : 0 < c := Nat.pos_of_ne_zero hc0
     simp only [hc0, ite_false]
-    exact style_controlledModAddConst_candidate_carry_in_restored bits N c x controlIdx control
+    exact style_controlledModAddConst_carry_in_restored bits N c x controlIdx control
       hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag
 
 /-! ## Step gate position-wise facts. -/

@@ -38,7 +38,7 @@ theorem step_layout (F : Nat) (c : Ctx) (v : String → Nat)
   have h := HoareLoop3Layout.layout_of_requires _ c v hv hr
   have hv' := HoareLoop3CoherentInnerCall.call_context_values c v (u + 2) k hv
   exact HoareLoop3LookupContract.step_layout F
-    (HoareLoop3A2ParentCall.context c v (u + 2) k) (values v (u + 2) k) hv'
+    (HoareLoop3BodyParentCall.context c v (u + 2) k) (values v (u + 2) k) hv'
     (HoareLoop3Layout.step_requires F _ v h (u + 2) k (by omega) (by omega) hk hv')
 
 

@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CoherentCopies
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2LoadedHandoff
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Composition.HoareLoop3BodyLoadedHandoff
 
 /-!
 # Copied address preserved through the corrected middle
@@ -19,7 +19,7 @@ open HoareLoop3CoherentCopies
 open HoareLoop3CopyContract (values)
 open HoareLoop3LookupContract (StepLayout)
 open HoareAnfLookupPrefix (loaded)
-open HoareLoop3A2LoadedHandoff (loaded_carry loaded_frame)
+open HoareLoop3BodyLoadedHandoff (loaded_carry loaded_frame)
 open HoareAddNoCarryLabels (addAct final_rest)
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_off)
 

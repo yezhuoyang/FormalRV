@@ -24,8 +24,8 @@ open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open HoareLoop3A2OuterInvariant (residue)
-open HoareLoop3A2InnerInvariant (accumulator)
+open HoareLoop3BodyOuterInvariant (residue)
+open HoareLoop3BodyInnerInvariant (accumulator)
 open ResourceProof (gDefs)
 open HoareDlogTables (Tables)
 open HoareLoop3InnerState (window)
@@ -253,7 +253,7 @@ theorem step_words (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
       _ ≤ 2 ^ v "ell" := hmle
       _ ≤ 2 ^ (v "ell" + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
   have ha2 : accumulator T v (u + 2) k d (residue T v u d) < 2 ^ (v "ell" + 1) := by
-    have := Nat.mod_lt (residue T v u d % 2 ^ (k * v "w3") * HoareLoop3A2InnerInvariant.factor T v
+    have := Nat.mod_lt (residue T v u d % 2 ^ (k * v "w3") * HoareLoop3BodyInnerInvariant.factor T v
       (u + 2) d) hpos
     unfold accumulator
     calc _ < v "modulus" := this
@@ -317,12 +317,12 @@ theorem key_low (n M s t : Nat) (hM : M < 2 ^ n) (ht : t < n) :
 
 theorem middle_word (V : String → Nat) (aenv : ArrEnv) (a b : Nat) :
     HoareLoop3Middle.result V aenv a b = HoareModAddBackChain.result (V "ell") (V "modulus")
-      (HoareAnfMiddleConsume.word (HoareLoop3A2Lowering.values V) 0 aenv a b) := by
+      (HoareAnfMiddleConsume.word (HoareLoop3BodyLowering.values V) 0 aenv a b) := by
   unfold HoareLoop3Middle.result HoareLoop3LookupArithmetic.operand
   rw [HoareConstAddChain.xor_zero_mod,
     Nat.mod_eq_of_lt (WitnessTables.anfFoldN_lt _ _ _ _ _ _)]
-  simp [HoareAnfMiddleConsume.word, HoareLoop3A2Lowering.values,
-    HoareLoop3A2VentLowering.values]
+  simp [HoareAnfMiddleConsume.word, HoareLoop3BodyLowering.values,
+    HoareLoop3BodyVentLowering.values]
 
 /-- The parent table's borrow at trip `u`, step `k`. -/
 noncomputable def borrowAt (T : Tables) (v : String → Nat) (u k d : Nat) : Nat :=
@@ -354,7 +354,7 @@ theorem step_res (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
   rw [HoareLoop3TableAgreement.intended_result F c v hv hold aenv ht T hT u k
     (HoareLoop3Address.copied v (window (v "w3") (u + 2) d) (window (v "w3") k (residue T v u d)) 0)
     (accumulator T v (u + 2) k d (residue T v u d)) hu hk (xorNN_lt _ _ _) (Nat.mod_lt _ hpos)]
-  exact HoareLoop3A2InnerInvariant.accumulator_succ T v (u + 2) k d (residue T v u d) hmod
+  exact HoareLoop3BodyInnerInvariant.accumulator_succ T v (u + 2) k d (residue T v u d) hmod
 
 /-- The step's wrap on a trip label is the parent table's borrow. -/
 theorem step_wrap (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
@@ -365,7 +365,7 @@ theorem step_wrap (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
   unfold stepWord
   rw [h1, h2, h3]
   change HoareModAddBackChain.wrap (v "ell") (HoareAnfMiddleConsume.word
-    (HoareLoop3A2Lowering.values (HoareLoop3Layout.values v (u + 2) k)) 0 aenv
+    (HoareLoop3BodyLowering.values (HoareLoop3Layout.values v (u + 2) k)) 0 aenv
     (HoareLoop3Address.copied v (window (v "w3") (u + 2) d)
       (window (v "w3") k (residue T v u d)) 0)
     (accumulator T v (u + 2) k d (residue T v u d))) = _

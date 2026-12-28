@@ -156,7 +156,7 @@ def posConst (e : IdxExpr) : Bool :=
   | none => false
 
 /-- Two slots that denote one slot at every parameter point: equal normal forms (R1 keys a
-port by its folded normal form, `anc_key`). -/
+port by its folded normal form). -/
 def slotEq (a b : IdxExpr) : Bool :=
   a == b || decide (FormalRV.Core.Symbolic.norm a = FormalRV.Core.Symbolic.norm b)
 

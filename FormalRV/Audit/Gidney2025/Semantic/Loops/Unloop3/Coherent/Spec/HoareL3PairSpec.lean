@@ -20,9 +20,9 @@ open FormalRV.QParamSpec
 open HoareUnloop3StepCells (widthE addrBand carryBand flagBand rail0Band rail1Band)
 open HoareUnloop3HalfCells (jS slotAS blockBody)
 
-qparmspec_def draftHA from
+qparmspec_def halfARow from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop3HalfA"
-qparmspec_def draftVent from
+qparmspec_def ventRow from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "ventCorrectAt"
 qparmspec_defs l3Defs from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog"
@@ -89,10 +89,10 @@ def haOutW : Writer :=
 def haInKet : Ket := haFam haInW
 def haOutKet : Ket := haFam haOutW
 
-theorem ha_binders : draftHA.binders = [("α", none)] := rfl
-theorem ha_given : draftHA.given = none := rfl
-theorem ha_assumes : draftHA.assumes = some { ket := haInKet } := rfl
-theorem ha_ensures : draftHA.ensures = some { ket := haOutKet } := rfl
+theorem ha_binders : halfARow.binders = [("α", none)] := rfl
+theorem ha_given : halfARow.given = none := rfl
+theorem ha_assumes : halfARow.assumes = some { ket := haInKet } := rfl
+theorem ha_ensures : halfARow.ensures = some { ket := haOutKet } := rfl
 
 /-! ### `gUnloop3HalfA`: the parsed `requires` -/
 
@@ -134,7 +134,7 @@ def tripTables : SProp' :=
   .and modLe (.and (tabAddr tripTEA) (.and (ventLaw tripTEA)
     (.and modLe (.and (tabAddr tripTEB) (ventLaw tripTEB)))))
 
-theorem ha_requires : draftHA.requires =
+theorem ha_requires : halfARow.requires =
     .and (.cmp .lt (.lit 0) (.var "W3b"))
       (.and (.allLt "k2" (.var "W3b") (blockBody false (.var "cb")))
         (.allLt "k2" (.var "W3b") tripTables)) := rfl

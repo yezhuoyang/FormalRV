@@ -366,9 +366,8 @@ theorem xorN_value_at (de : DefEnv)
           (evalF_mul_nat _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hbx hby)
             (valN_pow _ _ _ _ _ 2 K (evalF_lit_any _ _ _ _) (hpred _)))
 
-/-- the `∀ f` form, kept so every existing caller (`CorpusShor`, `CorpusArithCuccaro`,
-`CorpusArithGidney`, …) is unchanged.  It is `xorN_value_at` with each hypothesis instantiated at
-the one fuel the proof uses. -/
+/-- The `∀ f` form of `xorN_value_at`: each hypothesis is instantiated at the one fuel the proof
+uses. -/
 theorem xorN_value_gen (de : DefEnv)
     (hlkX : de.find? (fun p => p.1 == "xorN")
       = some ("xorN", { params := ["k","x","y"], body := xorNBody }))

@@ -15,8 +15,7 @@ Cuccaro chains as loop trees (`cuccaro_maj_chain_eq_headGate`,
 Cuccaro's input encoding (`wires_carry`, `wires_odd`, `wires_even`, `adder_basisOf`); the `maj3` and
 `carryAt` defines are `maj3N` and `carryAtN`, with `maj3N_eq_majority`; the constant-preparation
 cell's fold is `cuccaro_prepareConstRead` (`pcCell`, `pcFold_eq_gateCom`, `wires_pc`); and
-`wires_range2` reads a contiguous band, and `val_var` a bound variable. The declarations keep the namespace
-`FormalRV.QParamSpec.CorpusShor` of the Textbook binding they come from.
+`wires_range2` reads a contiguous band, and `val_var` a bound variable.
 -/
 
 namespace FormalRV.Arithmetic.Corpus

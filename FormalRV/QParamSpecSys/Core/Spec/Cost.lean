@@ -325,9 +325,9 @@ def volumeOf (env : String → Nat) (p : SysProg) : Volume :=
 
 /-! ### The timing model — atomic, in nanoseconds, and with no `d` in it.
 
-**`d` is a code parameter and has no business in the system layer.**  `Compile.opHold d` prices
+**`d` is a code parameter and has no business in the system layer.**  A logical cost model prices
 `gate2q` at `d`, `measure` at `d`, `route` at `d + 3n` — every duration in units of a surface-code
-round.  That is the logical cost model, and it is wrong here twice over:
+round.  That is wrong here twice over:
 
 1. **The listings are physical.**  A census of `DJ` finds `H`, `CNOT`, `measure`,
    `alloc_ancilla`, `route`, `decode_syndrome`, `request_magic`, `pauli_frame_update` — and not one
@@ -374,9 +374,8 @@ def paramsOf (ms : List (String × Nat)) : Option SysParams := do
 
 /-- **One instruction's duration, in nanoseconds.**
 
-The route is constant in the operand count — `Compile.routeHold d n = d + 3*n` is affine and this
-deliberately is not.  Bringing a group together costs a fixed average time whatever its size.
-`Compile.route_hold_grows_with_arity` is about the affine model, which this layer does not use. -/
+The route is constant in the operand count: bringing a group together costs a fixed average time
+whatever its size. -/
 def opHoldNs (P : SysParams) (k : SysOpKind) : Nat :=
   match k with
   | .gate1q _         => P.gate1qNs
@@ -504,8 +503,7 @@ where
 
 /-- The listing's makespan: the last window to close, or the last residual call to finish.
 
-`Compile.lastEndAt` recurses on the `seq` spine and answers `0` on a `forRange`. This function folds
-over `windows` instead, so it is stack-safe and includes loop bodies.
+It folds over `windows`, so it is stack-safe and includes loop bodies.
 
 `G` is the gadget table used to price calls that remain after resolution. With the default `[]` they
 are not counted. -/

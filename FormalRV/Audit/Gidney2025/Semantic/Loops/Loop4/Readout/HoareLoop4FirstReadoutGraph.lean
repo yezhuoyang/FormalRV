@@ -4,7 +4,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLab
 /-!
 # First readout of the fourth step on its caller family
 
-The fourth step's first readout consumes the candidate row on its actual caller family. `values` are
+The fourth step's first readout consumes the readout row on its actual caller family. `values` are
 the readout's call values (placed by `geometry`), `address` and `beta` the retained address and rail
 word, `retained_address` and `measured_word` read them off the caller's labels, and `first_readout`
 is the readout's result.

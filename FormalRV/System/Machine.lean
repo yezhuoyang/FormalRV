@@ -73,8 +73,7 @@ structure Machine where
   /-- **Routing latency — constant in the operand count.**
 
   Bringing a group of qubits together costs a fixed average time in this model, whatever the size of
-  the group. `Compile.routeHold d n = d + 3*n` belongs to a different model, in which the cost grows
-  with the number of qubits. -/
+  the group. -/
   routeLatencyNs : Nat := 1000
   /-- Reaction latency.  GE2021: 10000 ns. -/
   reactionNs : Nat

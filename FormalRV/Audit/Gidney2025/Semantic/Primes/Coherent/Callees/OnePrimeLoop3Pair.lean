@@ -81,11 +81,11 @@ theorem enc3_inj (dim : Nat) (v : String → Nat) (hd : v "dim" = dim) :
 /-- the row at one amplitude table, read as a column pair -/
 theorem l3_post (α : ℕ → ℂ) :
     ClassicalOnWires (w "dim") (givenW w)
-        (c_eval (HoareLoop3A2ParentContract.command w aenv)
+        (c_eval (HoareLoop3BodyParentContract.command w aenv)
           (famCol (w "dim") (S0 w) (enc3 (w "dim")) (fun p ↦ lab0 w p.1 p.2) α *
             (famCol (w "dim") (S0 w) (enc3 (w "dim")) (fun p ↦ lab0 w p.1 p.2) α)ᴴ)) ∧
       forgetRest (w "dim") (l3Rest F cc w) (keyBranch (w "dim") (givenW w) (w "rec")
-        (c_eval (HoareLoop3A2ParentContract.command w aenv)
+        (c_eval (HoareLoop3BodyParentContract.command w aenv)
           (famCol (w "dim") (S0 w) (enc3 (w "dim")) (fun p ↦ lab0 w p.1 p.2) α *
             (famCol (w "dim") (S0 w) (enc3 (w "dim")) (fun p ↦ lab0 w p.1 p.2) α)ᴴ))) =
         forgetRest (w "dim") (l3Rest F cc w)
@@ -166,14 +166,14 @@ theorem l3_post (α : ℕ → ℂ) :
   exact hsel
 /-- the third loop's given row on a pair of its members at the bound reading -/
 theorem l3_branch (p q : Idx) (hp : p ∈ S0 w) (hq : q ∈ S0 w) :
-    ClassicalOnWires (w "dim") (givenW w) (c_eval (HoareLoop3A2ParentContract.command w aenv)
+    ClassicalOnWires (w "dim") (givenW w) (c_eval (HoareLoop3BodyParentContract.command w aenv)
         (outerOf (w "dim") (lab0 w p.1 p.2) (lab0 w q.1 q.2))) ∧
       forgetRest (w "dim") (l3Rest F cc w) (keyBranch (w "dim") (givenW w) (w "rec")
-        (c_eval (HoareLoop3A2ParentContract.command w aenv)
+        (c_eval (HoareLoop3BodyParentContract.command w aenv)
           (outerOf (w "dim") (lab0 w p.1 p.2) (lab0 w q.1 q.2)))) =
         forgetRest (w "dim") (l3Rest F cc w) ((l3κ T w p.2 * star (l3κ T w q.2)) •
           outerOf (w "dim") (l3Out T w p) (l3Out T w q)) := by
-  set C := HoareLoop3A2ParentContract.command w aenv
+  set C := HoareLoop3BodyParentContract.command w aenv
   have henc := enc3_inj (w "dim") w rfl
   have hinp (x : Idx) (hx : x ∈ S0 w) :
       famCol (w "dim") (S0 w) (enc3 (w "dim")) (fun p ↦ lab0 w p.1 p.2)

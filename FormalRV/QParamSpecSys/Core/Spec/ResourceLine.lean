@@ -352,8 +352,7 @@ def machineTunables (M : FormalRV.System.Machine.Machine) : List (String × Nat)
    ("gate1q_ns", M.gate1qNs), ("gate2q_ns", M.gate2qNs),
    ("measure_ns", M.measureNs), ("reset_ns", M.resetNs),
    -- Tunable constant latencies, in nanoseconds.
-   -- `route_latency_ns` is constant in the operand count by design — see `Machine.routeLatencyNs`
-   --   and the conflict it declares with `Compile.routeHold`'s affine `d + 3n`.
+   -- `route_latency_ns` is constant in the operand count by design — see `Machine.routeLatencyNs`.
    ("route_latency_ns", M.routeLatencyNs),
    ("decoder_latency_ns", M.reactionNs),
    ("magic_state_latency_ns", M.factoryPeriodCycles * M.cycleTimeNs)]

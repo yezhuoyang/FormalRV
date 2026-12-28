@@ -47,9 +47,9 @@ abbrev CellE := IdxExpr × IdxExpr
 
 **`rect` is why this is an inductive and not a `List CellE`.**  A concrete cell list has a
 syntactic length, so no patch and no corridor could have a size that depends on a parameter — a
-register of width `W` was literally not writable, and `Routing.corridor_width_is_not_parametric`
-proved it.  That blocked every parametric statement about the board: "these two logical blocks do
-not share a data qubit" cannot even be stated when a block's footprint must be a numeral.
+register of width `W` would not be writable.  That would block every parametric statement about the
+board: "these two logical blocks do not share a data qubit" cannot even be stated when a block's
+footprint must be a numeral.
 
 `rect row col0 width` is the row-`row` span of `width` cells starting at column `col0`, with `width`
 an `IdxExpr`.  The semantic side is unchanged — `evalRegion` still produces a plain `Region =

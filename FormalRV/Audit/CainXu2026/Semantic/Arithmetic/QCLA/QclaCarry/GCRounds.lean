@@ -393,9 +393,8 @@ theorem cLevel_zero_value (n qb st qz p g : Nat) (hst : 0 < st) (f : BasisFn)
 
 /-- **Level `t+1` is `gSpan_C_step`.**  Same three reads, one block up.
 
-Every cell is fitted from its own index (`hfitc`).  An earlier draft bounded cell `j`'s wire by
-cell `k`'s — but `j` and `k` are independent indices of the same level and there is no `j ≤ k`.
-`omega` refused it, and it was right to. -/
+Every cell is fitted from its own index (`hfitc`): `j` and `k` are independent indices of the same
+level, so cell `j`'s wire is not bounded by cell `k`'s. -/
 theorem cLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
     (hztgt : ∀ r, 1 ≤ r → 2 ^ (t + 1) * (2 * r + 1) ≤ n →
       f (qz + 2 ^ (t + 1) * (2 * r + 1)) = gSpan p g (2 ^ (t + 2) * r) (2 ^ (t + 1)))

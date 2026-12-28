@@ -1,11 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohSpec
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2PhysicalFamily
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Lowering.HoareLoop3BodyPhysicalFamily
 
 /-!
 # Parsed gLoop3Step row on a pair of basis labels
 
 This module consumes the parsed `gLoop3Step` row on a pair of basis labels. Only the step's parsed
-row is used (through `HoareLoop3A2PhysicalFamily.row_on_superposition`, which consumes a
+row is used (through `HoareLoop3BodyPhysicalFamily.row_on_superposition`, which consumes a
 `SourceRow`), together with the step's parsed ensures read at each family index: its output writer
 and its phase. For a label whose fixed step cells are clean, the row gives the saved record as a
 classical bit, and each branch moves the pair to the closed-form output labels with the closed-form
@@ -27,8 +27,8 @@ open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open HoareLoop3LookupContract (StepLayout)
-open HoareLoop3A2Family (row Index context)
-open HoareLoop3A2PostFamily (target output phase)
+open HoareLoop3BodyFamily (row Index context)
+open HoareLoop3BodyPostFamily (target output phase)
 open HoareModAddBackDelta (reading reading_values)
 open HoareModAddBackChain (wrap result)
 open HoareLoop3StepCells (Geo geo band mem_band)
@@ -56,7 +56,7 @@ def stepCells (V : String → Nat) : List (Nat × Bool) :=
 
 /-- The modular word the step's parsed ensures reads. -/
 noncomputable def stepWord (V : String → Nat) (aenv : ArrEnv) (f : Nat → Bool) : Nat :=
-  HoareAnfMiddleConsume.word (HoareLoop3A2Lowering.values V) 0 aenv
+  HoareAnfMiddleConsume.word (HoareLoop3BodyLowering.values V) 0 aenv
     (HoareLoop3Address.copied V (dlogWin V f) (resWin V f) 0) (accW V f)
 
 noncomputable def stepRes (V : String → Nat) (aenv : ArrEnv) (f : Nat → Bool) : Nat :=

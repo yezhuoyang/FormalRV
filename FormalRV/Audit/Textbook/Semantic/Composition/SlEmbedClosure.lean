@@ -41,7 +41,7 @@ open FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge
 open FormalRV.Audit.Textbook.WorkBand
 open FormalRV.Audit.Textbook (shGadgets modMulMCP_toGate encodeAdapter_straightLine
-  modMulInPlace_straightLine modMulMCP_channel modmult_inplace_candidate_wellTyped_tight)
+  modMulInPlace_straightLine modMulMCP_channel modmult_inplace_wellTyped_tight)
 open FormalRV.QParam (elabAt)
 open FormalRV.Arithmetic
 open Matrix
@@ -596,7 +596,7 @@ theorem modMulMCP_outerRelabel_of_bounds (dim bits N a ainv F : Nat) (env venv :
 `4*bits+3` and takes `hwtA` as a hypothesis instead.  So the two hypothesis lists differ. This pair
 uses the list of the channel: `modmult_MCP_gate`'s well-typedness at the corpus width is derivable
 from `modMulMCP_channel`'s own `hb1`, `hdim` and `hwtA` — the middle factor is
-`Gate.shift bits (modmult_inplace_candidate …)`, which is `modMulMCP_channel`'s own `hwtI`. -/
+`Gate.shift bits (modmult_inplace …)`, which is `modMulMCP_channel`'s own `hwtI`. -/
 
 /-- The corpus-width well-typedness, from `modMulMCP_channel`'s own hypotheses. -/
 theorem modmult_MCP_gate_wellTyped_at_corpus_width (dim bits N a ainv : Nat)
@@ -604,10 +604,10 @@ theorem modmult_MCP_gate_wellTyped_at_corpus_width (dim bits N a ainv : Nat)
     (hwtA : Gate.WellTyped dim (encode_to_mult_adapter bits)) :
     Gate.WellTyped dim (modmult_MCP_gate bits N a ainv) := by
   refine ⟨hwtA, ?_, hwtA⟩
-  show Gate.WellTyped dim (Gate.shift bits (modmult_inplace_candidate bits N a ainv))
+  show Gate.WellTyped dim (Gate.shift bits (modmult_inplace bits N a ainv))
   refine Gate.WellTyped.mono (dim := bits + (3*bits+3)) ?_ (by omega)
   exact Gate.shift_wellTyped
-    (modmult_inplace_candidate_wellTyped_tight bits N a ainv (3*bits+3) hb1 (le_refl _))
+    (modmult_inplace_wellTyped_tight bits N a ainv (3*bits+3) hb1 (le_refl _))
 
 /-- **The upgrade at `modMulMCP_channel`'s exact hypothesis list** — same eight hypotheses,
 `OuterRelabel` instead of the diagonal `pureOf` equation. -/

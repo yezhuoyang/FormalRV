@@ -7,7 +7,7 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCor
 /-!
 # Correctness of the dirty-flag stage of the SQIR-style modular adder
 
-This module re-exports its four submodules on `sqir_style_modAddConst_dirtyFlag_candidate`:
+This module re-exports its four submodules on `sqir_style_modAddConst_dirtyFlag`:
 `DirtyFlagArithmeticAndPostState` (target decode and the clean-except-flag bundle with the flag
 above the workspace), `WellTypedAndSizing` (typing at the SQIR layout, the `BasicSetting` sizing
 `bits := n + 1`, and below-workspace flag variants), `ExactLayoutAndFlagUncompute` (exact

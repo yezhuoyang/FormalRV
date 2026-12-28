@@ -11,7 +11,7 @@ import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.InverseAndInPlace
 /-!
 # In-place modular multiplier clean bundle and MultiplyCircuitProperty bridge
 
-This module proves `modmult_inplace_candidate_clean`: after `modmult_inplace_candidate` acts on
+This module proves `modmult_inplace_clean`: after `modmult_inplace` acts on
 `modmult_input_F bits x 0`, the decoded target and read registers are `0`, the flag and top-carry
 bits are `false`, and the multiplier register holds `(a * x) % N`. It then connects the internal
 layout to the external `encodeDataZeroAnc` layout through shift lemmas (`Gate.applyNat_shift_at_lo`,
@@ -27,54 +27,54 @@ open FormalRV.Core
 open FormalRV.Core.Gate
 /-! ## Task 6: Clean workspace bundle for in-place wrapper. -/
 
-/-- **In-place modular multiplier candidate, target decoded.** -/
-theorem modmult_inplace_candidate_target_decode
+/-- **In-place modular multiplier, target decoded.** -/
+theorem modmult_inplace_target_decode
     (bits N a ainv x : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (h_ainv_le : ainv ≤ N) (hx : x < N)
     (h_inv : (a * ainv) % N = 1) :
     cuccaro_target_val bits 2
-        (Gate.applyNat (modmult_inplace_candidate bits N a ainv) (modmult_input_F bits x 0))
+        (Gate.applyNat (modmult_inplace bits N a ainv) (modmult_input_F bits x 0))
       = 0 := by
-  rw [modmult_inplace_candidate_state_eq bits N a ainv x hbits hN_pos hN hN2 h_ainv_le hx h_inv]
+  rw [modmult_inplace_state_eq bits N a ainv x hbits hN_pos hN hN2 h_ainv_le hx h_inv]
   exact mult_input_target_decode bits ((a * x) % N) 0 (Nat.two_pow_pos bits)
 
-/-- **In-place modular multiplier candidate, multiplier register decoded
+/-- **In-place modular multiplier, multiplier register decoded
 to `(a*x) % N`.** -/
-theorem modmult_inplace_candidate_mult_bit
+theorem modmult_inplace_mult_bit
     (bits N a ainv x k : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (h_ainv_le : ainv ≤ N) (hx : x < N)
     (h_inv : (a * ainv) % N = 1) (hk : k < bits) :
-    Gate.applyNat (modmult_inplace_candidate bits N a ainv)
+    Gate.applyNat (modmult_inplace bits N a ainv)
         (modmult_input_F bits x 0) (mult_control_idx bits k)
       = ((a * x) % N).testBit k := by
-  rw [modmult_inplace_candidate_state_eq bits N a ainv x hbits hN_pos hN hN2 h_ainv_le hx h_inv]
+  rw [modmult_inplace_state_eq bits N a ainv x hbits hN_pos hN hN2 h_ainv_le hx h_inv]
   exact mult_input_control_bit bits ((a * x) % N) 0 k hk
 
 /-- **In-place modular multiplier — clean bundle.** -/
-theorem modmult_inplace_candidate_clean
+theorem modmult_inplace_clean
     (bits N a ainv x : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (h_ainv_le : ainv ≤ N) (hx : x < N)
     (h_inv : (a * ainv) % N = 1) :
     cuccaro_target_val bits 2
-        (Gate.applyNat (modmult_inplace_candidate bits N a ainv)
+        (Gate.applyNat (modmult_inplace bits N a ainv)
           (modmult_input_F bits x 0)) = 0
     ∧ cuccaro_read_val bits 2
-        (Gate.applyNat (modmult_inplace_candidate bits N a ainv)
+        (Gate.applyNat (modmult_inplace bits N a ainv)
           (modmult_input_F bits x 0)) = 0
-    ∧ Gate.applyNat (modmult_inplace_candidate bits N a ainv)
+    ∧ Gate.applyNat (modmult_inplace bits N a ainv)
           (modmult_input_F bits x 0) 0 = false
-    ∧ Gate.applyNat (modmult_inplace_candidate bits N a ainv)
+    ∧ Gate.applyNat (modmult_inplace bits N a ainv)
           (modmult_input_F bits x 0) 1 = false
-    ∧ Gate.applyNat (modmult_inplace_candidate bits N a ainv)
+    ∧ Gate.applyNat (modmult_inplace bits N a ainv)
           (modmult_input_F bits x 0) (2 + 2 * bits) = false
     ∧ ∀ k, k < bits →
-        Gate.applyNat (modmult_inplace_candidate bits N a ainv)
+        Gate.applyNat (modmult_inplace bits N a ainv)
           (modmult_input_F bits x 0) (mult_control_idx bits k)
           = ((a * x) % N).testBit k := by
-  have h_state := modmult_inplace_candidate_state_eq bits N a ainv x
+  have h_state := modmult_inplace_state_eq bits N a ainv x
     hbits hN_pos hN hN2 h_ainv_le hx h_inv
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [h_state]; exact mult_input_target_decode bits ((a * x) % N) 0 (Nat.two_pow_pos bits)
@@ -430,7 +430,7 @@ theorem modmult_inplace_shifted_correct
       rw [mult_input_F_shifted_above_bits bits x 0 (bits + r) (by omega)]
       congr 1; omega
     rw [h_inner_eq]
-    rw [modmult_inplace_candidate_state_eq bits N a ainv x hbits hN_pos hN hN2 h_ainv_le hx h_inv]
+    rw [modmult_inplace_state_eq bits N a ainv x hbits hN_pos hN hN2 h_ainv_le hx h_inv]
 
 theorem modmult_inplace_shifted_wellTyped
     (bits N a ainv : Nat) (hbits : 1 ≤ bits) (hN_pos : 0 < N)
@@ -438,9 +438,9 @@ theorem modmult_inplace_shifted_wellTyped
     Gate.WellTyped (modmult_total_dim bits) (modmult_inplace_shifted bits N a ainv) := by
   unfold modmult_inplace_shifted modmult_total_dim
   apply Gate.shift_wellTyped
-  -- Need: WellTyped (sqir_modmult_rev_anc bits) (modmult_inplace_candidate bits N a ainv).
-  -- The in-place candidate = seq const_gate (seq swap const_gate).
-  unfold modmult_inplace_candidate
+  -- Need: WellTyped (sqir_modmult_rev_anc bits) (modmult_inplace bits N a ainv).
+  -- The in-place multiplier = seq const_gate (seq swap const_gate).
+  unfold modmult_inplace
   refine ⟨?_, ?_, ?_⟩
   · exact modmult_prefix_gate_wellTyped bits N a bits hbits hN_pos hN hN2 (le_refl _)
   · exact modmult_swap_acc_mult_wellTyped bits hbits

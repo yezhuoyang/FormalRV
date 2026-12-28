@@ -985,7 +985,7 @@ peel-order-blind at every width, `bandMix_succ_low`). -/
 
 /-! ### §8b. `measAdder_A`, discharged — both conjuncts, at every `W`-admitted point -/
 
-/-- **`A`, discharged.**  `A1` (per-branch, `MeasAdderClassical`) and `A2` (the
+/-- **`A`, discharged.**  `A1` (per-branch, `Classical`) and `A2` (the
     outcome-averaged channel, §8) in one term.  Neither half implies the other and neither is
     weakened here: this is the record's own `measAdder_A`, unedited, taken as the goal. -/
 theorem measAdder_A_holds :

@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRow.EnvLower
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.HoareLoop2Coherent
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.Composition.HoareUnloop2Coherent
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2ParentContract
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Composition.HoareLoop3BodyParentContract
 import FormalRV.QParamSpec.Hoare.LoweringEnv
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3CallerLayout
 
@@ -110,9 +110,9 @@ theorem get_append_mem (β E1 E2 : VarEnv) (s : String) (hs : s ∈ β.map Prod.
 theorem loop3_lower (G : Nat) (w : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (args : List GExpr) (he : args.map (fun e ↦ e.eval env aenv) = parameters.map w) :
     (elabAt gGadgets aenv (G + 53) env (.call "gLoop3" args .idM)).toBaseCom aenv (w "dim") env 0 =
-      some (HoareLoop3A2ParentContract.command w aenv) := by
+      some (HoareLoop3BodyParentContract.command w aenv) := by
   obtain ⟨d, hd, hp, hb⟩ : ∃ d : GadgetDef, GadgetEnv.find gGadgets "gLoop3" = some d ∧
-      d.params = parameters ∧ d.body = HoareLoop3A2ParentContract.statement := ⟨_, rfl, rfl, rfl⟩
+      d.params = parameters ∧ d.body = HoareLoop3BodyParentContract.statement := ⟨_, rfl, rfl, rfl⟩
   have hg : groundAfter gGadgets 52 d.body = true := by rw [hb]; decide
   obtain ⟨hc, hcalls⟩ := R3_closed "gLoop3" (by decide) d hd
   rw [hp] at hc
@@ -136,6 +136,6 @@ theorem loop3_lower (G : Nat) (w : String → Nat) (aenv : ArrEnv) (env : VarEnv
       (HoareLoop3StepUse.parentEnv w) 0,
     ← FormalRV.QParam.elabAt_eq_instantiate,
     ← elab_ge_of_groundAfter gGadgets aenv 52 _ _ hg (show 52 ≤ G + 52 by omega), hb]
-  exact HoareLoop3A2ParentContract.lower G w aenv
+  exact HoareLoop3BodyParentContract.lower G w aenv
 
 end FormalRV.Audit.Gidney2025.OnePrimeFramed

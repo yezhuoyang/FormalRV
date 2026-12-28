@@ -20,10 +20,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3RangeFr
 import FormalRV.QParamSpec.Hoare.Record.RecordPackedSequence
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.Loop3SavedRecordOrigin
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3ParentPhase
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2CoherentUse
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2FiberUse
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2CoherentParentCall
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2PhysicalFamily
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Lowering.HoareLoop3BodyCoherentUse
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Lowering.HoareLoop3BodyFiberUse
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Composition.HoareLoop3BodyCoherentParentCall
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Lowering.HoareLoop3BodyPhysicalFamily
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3CallerOrigin
 import FormalRV.QParamSpec.IndexedBandChecks
 import FormalRV.QParamSpec.Hoare.Record.RecordPackedSelection
@@ -38,19 +38,19 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Readout.HoareLoop4Conditio
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Readout.HoareLoop4ReadoutGraphBindings
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphOutcomeConsume
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphReset
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Channel
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2WorkAdmission
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Footprint
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2TargetDensity
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2InputExact
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Condition
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2Callees
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2DefEnv
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Physical
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2Call
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2ParentContract
-import FormalRV.Audit.Gidney2025.Resource.Logical.Loop3A2.HoareLoop3A2Resource
-import FormalRV.Audit.Gidney2025.Resource.Logical.Loop3A2.HoareLoop3A2CallResource
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Lowering.HoareLoop3BodyChannel
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Composition.HoareLoop3BodyWorkAdmission
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Locality.HoareLoop3BodyFootprint
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.State.HoareLoop3BodyTargetDensity
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.State.HoareLoop3BodyInputExact
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Lowering.HoareLoop3BodyCondition
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Composition.HoareLoop3BodyCallees
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Lowering.HoareLoop3BodyDefEnv
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Lowering.HoareLoop3BodyPhysical
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Composition.HoareLoop3BodyCall
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Composition.HoareLoop3BodyParentContract
+import FormalRV.Audit.Gidney2025.Resource.Logical.Loop3Step.HoareLoop3BodyResource
+import FormalRV.Audit.Gidney2025.Resource.Logical.Loop3Step.HoareLoop3BodyCallResource
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareReverseCallUse
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareReverseSweep
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddCoherent
@@ -297,7 +297,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeLoopLowering
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeResidueValue
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareRecordReuse
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.OutcomesChain
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3StepRow
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Composition.HoareLoop3StepRow
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.TrivialCircuitFailsTheOutcomesColumn
 
 /-!

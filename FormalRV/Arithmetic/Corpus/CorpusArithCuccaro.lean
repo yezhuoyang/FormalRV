@@ -17,16 +17,16 @@ the parsed gadget and define environments (23 gadgets, pinned by `ccGadgets_coun
 through the `BasisRail` transplant driver `specTriple_of_gate_transplant`, quoting
 `cuccaro_adder_correct_full` and `cuccaro_prepareConstRead_at_read` instead of re-deriving the
 arithmetic, and `ccAdder_meets_its_spec` and `ccPrep_meets_its_spec` apply them to the parsed
-circuit. The `DefEnv`-general `CorpusShor` lemmas of `CorpusArithCuccaroRail` (`adder_basisOf`,
+circuit. The `DefEnv`-general lemmas of `CorpusArithCuccaroRail` (`adder_basisOf`,
 `wires_carry` and the chain-shape lemmas) are reused at this file's environments. The other gadgets,
 up to the guarded `ccCtrlModAddConst`, get lowering lemmas such as `ccCtrlModAddConst_lower` that
 identify each parse with a `Gate` term.
 
 A row counts as bound only when its Lean obligation is the parse of the `.prog` block (a
 `qparmspec_def` constant), never a theorem restating the same mathematics beside it; this file
-proves no arithmetic itself. The `CorpusShor` lemmas are stated over an arbitrary `DefEnv` and
-environment so they can be quoted here; if a lemma ever seems to need a `ccDefs`-specific copy,
-generalise the original instead of forking it.
+proves no arithmetic itself. The `CorpusArithCuccaroRail` lemmas are stated over an arbitrary
+`DefEnv` and environment so they can be quoted here; if a lemma ever seems to need a
+`ccDefs`-specific copy, generalise the original instead of forking it.
 
 ## Rebuilding
 
@@ -68,8 +68,8 @@ theorem ccPrepReq_present : (ccPrepReq.assumes.isSome && ccPrepReq.ensures.isSom
 
 The two chain-shape lemmas (`cuccaro_maj_chain_eq_headGate`,
 `cuccaro_uma_chain_reverse_eq_downGate`) are pure `Gate` facts with no env in them at all, so they
-are quoted from `CorpusShor` unchanged.  What is genuinely new is only that the cells lower in
-this file's gadget env — and since `elabAt` literalises arguments immediately, that is `rfl`.
+are quoted from `CorpusArithCuccaroRail` unchanged.  What is genuinely new is only that the cells
+lower in this file's gadget env — and since `elabAt` literalises arguments immediately, that is `rfl`.
 
 The fuel is part of the statement.  A `.seq` decrements it (`elab_seq` is `f+1 ↦ f`), so from an
 outer `F+8` the two chain calls sit at `F+4` after the call and one `seq`.  Stating a cell pin at

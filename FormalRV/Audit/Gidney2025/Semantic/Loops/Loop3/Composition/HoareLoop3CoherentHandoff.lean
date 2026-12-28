@@ -1,7 +1,7 @@
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2InnerHandoff
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2WriterAction
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2BasisLabels
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Channel
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Composition.HoareLoop3BodyInnerHandoff
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.State.HoareLoop3BodyWriterAction
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Locality.HoareLoop3BodyBasisLabels
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Lowering.HoareLoop3BodyChannel
 
 /-!
 # Next coherent caller's cell facts from the conditional output writer
@@ -20,13 +20,13 @@ open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
 open HoareLoop3State
-open HoareLoop3A2Frame (Outside)
+open HoareLoop3BodyFrame (Outside)
 open HoareLoop3StepWriters (common common_mem)
 open HoareLoop3StepValue (resultExpr)
-open HoareLoop3A2PostFamily (output)
+open HoareLoop3BodyPostFamily (output)
 open HoareLoop3Layout (Layout values)
 open HoareLoop3InnerState (inner window stable future)
-open HoareLoop3A2InnerHandoff
+open HoareLoop3BodyInnerHandoff
 open ResourceProof (gDefs)
 
 theorem outside_cells (v : String → Nat) (q : Nat) (ho : Outside v q)
@@ -65,19 +65,19 @@ theorem writer_outside (F : Nat) (c : Ctx) (v : String → Nat)
     (hz : v "z" = bitWord f (v "dim")) (q : Nat) (hq : q < v "dim")
     (ho : Outside v q) :
     basisOf gDefs F c output (fun _ ↦ false) q = f q := by
-  rw [HoareLoop3A2PostWriter.source_shape]
+  rw [HoareLoop3BodyPostWriter.source_shape]
   change writeBits (Band.wires gDefs F c (.one .q (.var "rslot")))
     (toN (SExpr.evalF gDefs F c (.var "m"))) _ q = f q
   rw [wires_one_q _ _ _ _ _ (valN_var _ _ _ _ _ (hv "rslot")),
     HoareConstAddCoherent.writeBits_one_ite, ite_eq_right ho.slot,
-    HoareLoop3A2PostWriter.prepend_basis,
-    HoareLoop3A2WriterAction.basis_off F c (common resultExpr) rfl _ q
+    HoareLoop3BodyPostWriter.prepend_basis,
+    HoareLoop3BodyWriterAction.basis_off F c (common resultExpr) rfl _ q
       (common_not_mem F c v hv resultExpr q ho),
-    HoareLoop3A2WriterAction.spectator_value F c v hv q hq (by
+    HoareLoop3BodyWriterAction.spectator_value F c v hv q hq (by
       have hh := ho.records; omega), hz, testBit_bitWord f (v "dim") q hq]
 
 def sourceValues (v : String → Nat) (j k : Nat) (f : Nat → Bool) (x r b m : Nat) :=
-  HoareLoop3A2Contexts.values (HoareModAddBackDelta.values (values v j k) m)
+  HoareLoop3BodyContexts.values (HoareModAddBackDelta.values (values v j k) m)
     (bitWord f (v "dim"), 0, window (v "w3") j x, window (v "w3") k r, b)
 
 theorem source_layout (v : String → Nat) (j k : Nat) (f : Nat → Bool) (x r b m : Nat)
@@ -101,7 +101,7 @@ theorem next_inner (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
     (hf : ∀ p ∈ inner v j k x r b, f p.1 = p.2) :
     ∀ p ∈ inner v j (k + 1) x r z,
       basisOf gDefs F c output (fun _ ↦ false) p.1 = p.2 := by
-  have hdata := HoareLoop3A2BasisLabels.output_meets F c
+  have hdata := HoareLoop3BodyBasisLabels.output_meets F c
     (sourceValues v j k f x r b m) hv (source_layout v j k f x r b m hs) z hz
   have hkeep (p : Nat × Bool) (hp : p ∈ kept v j k x r) :
       basisOf gDefs F c output (fun _ ↦ false) p.1 = p.2 := by

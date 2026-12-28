@@ -12,7 +12,7 @@ the stage lemmas: `sqir_conditionalAddConstGate_target_decode`, the reductions o
 (`sqir_controlledCompareConst_at_control_true_eq_unmasked_fun`,
 `sqir_controlledCompareConst_at_control_false_on_input_F_eq_id_fun`), the `c = 0` bundle
 `sqir_style_controlledModAddConst_gate_zero_clean`, and
-`sqir_style_compareConst_candidate_on_input_F_x_lt_N_eq_id_fun`.
+`sqir_style_compareConst_on_input_F_x_lt_N_eq_id_fun`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -36,7 +36,7 @@ computes `decide(c ≤ x)` and leaves a spurious flag. -/
 **Controlled construction** (5 stages):
   1. `sqir_conditionalAddConstGate(bits, q_start, c, controlIdx)` — adds
      `c` to target iff `controlIdx`.
-  2. `sqir_style_compareConst_candidate(bits, q_start, N, flagPos)` —
+  2. `sqir_style_compareConst(bits, q_start, N, flagPos)` —
      unconditional: flag XOR `decide(N ≤ target)`.
   3. `sqir_conditionalSubConstGate(bits, q_start, N, flagPos)` —
      conditional on flag.
@@ -59,7 +59,7 @@ When `control = true`:
 - Stages 2-3 = unconditional dirtyFlag's compareConst(N) and conditionalSub(N).
 - Stage 4 = `compareConst(c)` (masked prepare with control=true = unmasked).
 - Stage 5 (CX with control=true) = `X(flagPos)`.
-- Net = `sqir_style_modAddConst_clean_candidate`'s chain: target = (x+c) % N, flag = false.
+- Net = `sqir_style_modAddConst_clean`'s chain: target = (x+c) % N, flag = false.
 -/
 
 /-! ## Controlled add-mod-2^bits theorem (alias)
@@ -69,10 +69,10 @@ restated under the controlled-add name. -/
 
 /-! ## Controlled comparator at a true control
 
-The semantic theorems of the controlled candidate case-split on
+The semantic theorems of the controlled adder case-split on
 `control`: its target decode
-`sqir_style_controlledModAddConst_candidate_target_decode` and clean
-bundle `sqir_style_controlledModAddConst_candidate_clean` are in
+`sqir_style_controlledModAddConst_target_decode` and clean
+bundle `sqir_style_controlledModAddConst_clean` are in
 `CuccaroControlledModularAddCorrectness`.  This section reduces the
 controlled comparator to the unmasked one when the control is true. -/
 
@@ -85,7 +85,7 @@ theorem sqir_controlledCompareConst_at_control_true_eq_unmasked_fun
     (h_control_ne_flag : controlIdx ≠ flagPos)
     (h_control_true : g controlIdx = true) :
     Gate.applyNat (sqir_controlledCompareConst bits q_start c controlIdx flagPos) g
-      = Gate.applyNat (sqir_style_compareConst_candidate bits q_start c flagPos) g := by
+      = Gate.applyNat (sqir_style_compareConst bits q_start c flagPos) g := by
   show Gate.applyNat
       (seq (sqir_prepareMaskedConstRead bits q_start (2^bits - c) controlIdx)
             (seq (cuccaro_maj_chain bits q_start)
@@ -224,7 +224,7 @@ theorem sqir_style_controlledModAddConst_gate_zero_clean
 
 /-! ## Closing the controlled mod-N add chain.
 
-Stage helpers to compose into the full controlled candidate's
+Stage helpers to compose into the full controlled adder's
 semantic theorem. -/
 
 /-- **CX with control = false is identity.** -/
@@ -311,10 +311,10 @@ theorem sqir_controlledCompareConst_at_control_false_on_input_F_eq_id_fun
 /-- **Uncontrolled comparator identity on `cuccaro_input_F`
 when `x < N`.**  Since `decide(N ≤ x) = false`, the comparator XORs false
 into flagPos (no change), and workspace + outside positions are preserved. -/
-theorem sqir_style_compareConst_candidate_on_input_F_x_lt_N_eq_id_fun
+theorem sqir_style_compareConst_on_input_F_x_lt_N_eq_id_fun
     (bits N x : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hx : x < N) :
-    Gate.applyNat (sqir_style_compareConst_candidate bits 2 N 1)
+    Gate.applyNat (sqir_style_compareConst bits 2 N 1)
         (cuccaro_input_F 2 false 0 x)
       = cuccaro_input_F 2 false 0 x := by
   have h_x_lt : x < 2 ^ bits := Nat.lt_of_lt_of_le hx hN
@@ -322,21 +322,21 @@ theorem sqir_style_compareConst_candidate_on_input_F_x_lt_N_eq_id_fun
   funext q
   by_cases hq_flag : q = 1
   · rw [hq_flag]
-    rw [sqir_style_compareConst_candidate_flag_general bits 2 N x 1
+    rw [sqir_style_compareConst_flag_general bits 2 N x 1
           hN_pos hN h_x_lt hflag_out]
     have h_F1 : cuccaro_input_F 2 false 0 x 1 = false := by
       unfold cuccaro_input_F; rw [ite_eq_left (by omega : (1 : Nat) < 2)]
     rw [h_F1]
     exact decide_eq_false (Nat.not_le.mpr hx)
   · by_cases hq_ws : 2 ≤ q ∧ q < 2 + 2 * bits + 1
-    · exact sqir_style_compareConst_candidate_workspace_restored_at_general bits 2 N 1
+    · exact sqir_style_compareConst_workspace_restored_at_general bits 2 N 1
         _ hflag_out q hq_ws.1 hq_ws.2
     · push Not at hq_ws
       have h_q_outside : q < 2 ∨ 2 + 2 * bits + 1 ≤ q := by
         by_cases h : q < 2
         · left; exact h
         · push Not at h; right; exact hq_ws h
-      exact sqir_style_compareConst_candidate_frame_outside bits 2 N 1
+      exact sqir_style_compareConst_frame_outside bits 2 N 1
         _ q hq_flag h_q_outside
 
 end FormalRV.Arithmetic

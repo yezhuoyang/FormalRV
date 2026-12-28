@@ -16,7 +16,7 @@ namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 open FormalRV.QParamSpec
 open HoareUnloop3StepCells (widthE addrBand carryBand flagBand rail0Band rail1Band)
 
-qparmspec_def draftRounds from
+qparmspec_def roundsRow from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop3Rounds"
 
 /-- The rounds' whole record region width `(W3a-2)*(2*W3b*S)`. -/
@@ -62,13 +62,13 @@ def rsSignE : SExpr := (SExpr.lit 1).neg.pow rsPhaseE
 def rsInKet : Ket := rdFam (.amp "α" rdIdx) rsInW
 def rsOutKet : Ket := rdFam ((SExpr.amp "α" rdIdx).mul rsSignE) rsOutW
 
-theorem rs_binders : draftRounds.binders =
+theorem rs_binders : roundsRow.binders =
     [("i", some (.var "P")), ("rec", some ((SExpr.lit 2).pow recNE)), ("α", none)] := rfl
-theorem rs_given : draftRounds.given = none := rfl
-theorem rs_assumes : draftRounds.assumes = some { ket := rsInKet } := rfl
-theorem rs_ensures : draftRounds.ensures = some { ket := rsOutKet } := rfl
+theorem rs_given : roundsRow.given = none := rfl
+theorem rs_assumes : roundsRow.assumes = some { ket := rsInKet } := rfl
+theorem rs_ensures : roundsRow.ensures = some { ket := rsOutKet } := rfl
 
-example (F : Nat) (c : Ctx) (hr : SProp'.holds l3Defs F c draftRounds.requires) : True := by
+example (F : Nat) (c : Ctx) (hr : SProp'.holds l3Defs F c roundsRow.requires) : True := by
   obtain ⟨h1, hU, e1, e2, e3, e4, e5, hT, htop⟩ := hr
   trivial
 

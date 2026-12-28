@@ -635,11 +635,11 @@ def cCompareConstG (bits q : Nat) (NE flagE : GExpr) : Circ :=
     ⨾ .forRangeDown "k" (.lit bits) (cMajInvBody q)
     ⨾ cPrepConstG bits q (gComplement bits NE)
 
-/-- **Syntactic equality**: AST `compareConst` ≡ repo `sqir_style_compareConst_candidate`. -/
+/-- **Syntactic equality**: AST `compareConst` ≡ repo `sqir_style_compareConst`. -/
 theorem compareConstG_toGate (env) (bits q : Nat) (NE flagE : GExpr)
     (hN : noVar "b" NE = true) :
     Circ.toGate env (cCompareConstG bits q NE flagE)
-      = sqir_style_compareConst_candidate bits q (NE.eval env) (flagE.eval env) := by
+      = sqir_style_compareConst bits q (NE.eval env) (flagE.eval env) := by
   rw [cCompareConstG, toGate_seq, toGate_seq, toGate_seq, toGate_seq,
       prepConstG_toGate env bits q (gComplement bits NE) (noVar_gComplement _ _ _ hN),
       majChain_toGate_env, toGate_CX, majChainInv_toGate]
@@ -690,7 +690,7 @@ theorem cAddModNG_toGate (env) (bits q : Nat) (NE cE ctrlE flagE : GExpr)
     simp [toGate_skip]
   · have hp : (GPred.isZero cE).eval env = false := by simp [GPred.eval, h0]
     rw [hp, sqir_style_controlledModAddConst_gate, ite_eq_right h0,
-        sqir_style_controlledModAddConst_candidate]
+        sqir_style_controlledModAddConst]
     simp only [Bool.false_eq_true, ite_false]
     rw [toGate_seq, toGate_seq, toGate_seq, toGate_seq,
         condAddG_toGate env bits q cE ctrlE hc hctrl,
@@ -761,13 +761,13 @@ theorem modMulConst_toGate (env) (bits N a : Nat) :
 def cModMulInPlaceG (bits : Nat) (NE aE ainvE : GExpr) : Circ :=
   cModMulConstG bits NE aE ⨾ cSwapAccMult bits ⨾ cModMulConstG bits NE (.mod (.sub NE ainvE) NE)
 
-/-- **Syntactic equality**: AST `modMulInPlace` ≡ repo `modmult_inplace_candidate`. -/
+/-- **Syntactic equality**: AST `modMulInPlace` ≡ repo `modmult_inplace`. -/
 theorem modMulInPlaceG_toGate (env) (bits : Nat) (NE aE ainvE : GExpr)
     (hNb : noVar "b" NE = true) (hNw : noVar "w" NE = true)
     (hab : noVar "b" aE = true) (haw : noVar "w" aE = true)
     (hib : noVar "b" ainvE = true) (hiw : noVar "w" ainvE = true) :
     Circ.toGate env (cModMulInPlaceG bits NE aE ainvE)
-      = modmult_inplace_candidate bits (NE.eval env) (aE.eval env) (ainvE.eval env) := by
+      = modmult_inplace bits (NE.eval env) (aE.eval env) (ainvE.eval env) := by
   rw [cModMulInPlaceG, toGate_seq, toGate_seq,
       modMulConstG_toGate env bits NE aE hNb hNw hab haw,
       swapAccMult_toGate,

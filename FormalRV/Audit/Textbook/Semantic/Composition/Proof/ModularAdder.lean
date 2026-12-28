@@ -897,7 +897,7 @@ theorem cAddModN_row_is_satisfiable (F : Nat) (c : Ctx)
 /-! ## §N.26 The bridge to `FormalRV/Arithmetic/ModMult/` — a shape identity
 
 `Shor.prog`'s `cAddModN`
-body is a transcription of `sqir_style_controlledModAddConst_candidate`
+body is a transcription of `sqir_style_controlledModAddConst`
 (`Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean`): five statements, same order,
 same arguments.  The control wire of `modMulConst` agrees too: the `.prog` writes `2+(2*bits+1)+w`,
 and `mult_control_idx bits j := 2 + (2*bits+1) + j`.
@@ -944,7 +944,7 @@ theorem cmCondAdd_eq (dim bits B C CT : Nat) :
 /-- `compareConst`'s lowered command is the `sqir` compare candidate — `rfl`, because
     `ccPrep bits B N` is `cuccaro_prepareConstRead bits B (2^bits - N)` by definition. -/
 theorem cmCompare_eq (dim bits B N FL : Nat) :
-    cmCompare dim bits B N FL = gateCom dim (sqir_style_compareConst_candidate bits B N FL) := rfl
+    cmCompare dim bits B N FL = gateCom dim (sqir_style_compareConst bits B N FL) := rfl
 
 /-- `ctrlCompare`'s lowered command is the `sqir` controlled-compare gate. -/
 theorem cmCtrlCompare_eq (dim bits B C CT FL : Nat) :
@@ -954,14 +954,14 @@ theorem cmCtrlCompare_eq (dim bits B C CT FL : Nat) :
   rw [caPM_eq_gateCom]; rfl
 
 /-- **The bridge**: the corpus's five-statement `cAddModN` body, lowered, is the previous
-    design's `sqir_style_controlledModAddConst_candidate`.  A shape identity — no mathematics. -/
+    design's `sqir_style_controlledModAddConst`.  A shape identity — no mathematics. -/
 theorem cAddModN_com_eq_gateCom (dim bits B N C CT FL : Nat) :
     Com.useq (cmCondAdd dim bits B C CT)
       (Com.useq (cmCompare dim bits B N FL)
         (Com.useq (cmCondAdd dim bits B (2^bits - N) FL)
           (Com.useq (cmCtrlCompare dim bits B C CT FL)
             (Com.embedU (BaseUCom.CNOT CT FL)))))
-      = gateCom dim (sqir_style_controlledModAddConst_candidate bits B N C CT FL) := by
+      = gateCom dim (sqir_style_controlledModAddConst bits B N C CT FL) := by
   rw [cmCondAdd_eq, cmCompare_eq, cmCondAdd_eq, cmCtrlCompare_eq]
   rfl
 

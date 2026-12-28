@@ -45,7 +45,7 @@ theorem rounds_trips (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat →
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (tanf n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hT : T.At c)
-    (hr : SProp'.holds l3Defs (roundFuel F v) c draftRounds.requires) :
+    (hr : SProp'.holds l3Defs (roundFuel F v) c roundsRow.requires) :
     2 ≤ v "W3a" ∧ ∀ u2, u2 < v "W3a" - 2 → RdsTrip T v tanf tb u2 := by
   obtain ⟨hW, hU, e1, e2, e3, e4, e5, hTr, htop⟩ := hr
   set fl := roundFuel F v with hfl

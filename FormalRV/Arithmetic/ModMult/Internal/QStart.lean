@@ -7,7 +7,7 @@ This module ports the modular multiplier's gate chain and input encoding to a fr
 `q_start`: the multiplier-bit position `mult_control_idx_qstart`, the input state
 `mult_input_F_qstart`, the step, prefix and constant-multiplier gates `modmult_step_gate_qstart`,
 `modmult_prefix_gate_qstart` and `modmult_const_gate_qstart`, the accumulator-multiplier swap
-`modmult_swap_acc_mult_qstart`, and the in-place multiplier `modmult_inplace_candidate_qstart`. It
+`modmult_swap_acc_mult_qstart`, and the in-place multiplier `modmult_inplace_qstart`. It
 also defines the multiplier-bit install helpers `install_mult_bits_skip_j` and
 `install_mult_bits_skip_j_qstart`. These are consumed by the prefix-invariant correctness proofs;
 the module contains definitions only.
@@ -76,7 +76,7 @@ def modmult_swap_acc_mult_qstart (bits q_start : Nat) : Gate :=
   modmult_swap_acc_mult_aux_qstart bits q_start bits
 
 /-- q_start-parametric in-place modular multiplier (requires `a·ainv ≡ 1 mod N`). -/
-def modmult_inplace_candidate_qstart (bits q_start N a ainv flagPos : Nat) : Gate :=
+def modmult_inplace_qstart (bits q_start N a ainv flagPos : Nat) : Gate :=
   Gate.seq (modmult_const_gate_qstart bits q_start N a flagPos)
     (Gate.seq (modmult_swap_acc_mult_qstart bits q_start)
               (modmult_const_gate_qstart bits q_start N ((N - ainv) % N) flagPos))

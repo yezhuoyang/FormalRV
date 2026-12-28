@@ -5,7 +5,7 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroModularAddDefinit
 # Correctness of the dirty-flag SQIR-style modular adder, flag above the workspace
 
 This module proves the dirty-flag modular add-constant stage
-`sqir_style_modAddConst_dirtyFlag_candidate` correct when the flag sits above the workspace. The
+`sqir_style_modAddConst_dirtyFlag` correct when the flag sits above the workspace. The
 arithmetic core `sqir_dirty_modadd_arith` shows that conditionally adding `2^bits - N` after the
 comparison yields `(x + c) % N` for `x, c < N` and `2*N ≤ 2^bits`; function-level state equalities
 after the add-constant and compare stages (`cuccaro_addConstGate_output_eq_cuccaro_input_F`,
@@ -163,16 +163,16 @@ theorem sqir_dirty_modadd_after_add_state_eq
 
 /-! ## Frame for compareConst at outside positions. -/
 
-/-- **`sqir_style_compareConst_candidate` frame at positions outside
+/-- **`sqir_style_compareConst` frame at positions outside
 workspace ∪ {flagPos}.**
 
 Layer order after `simp [applyNat_seq]` (outermost first):
 prepare₂ → maj_inv → CX → maj → prepare₁.  We strip from the outside in. -/
-theorem sqir_style_compareConst_candidate_frame_outside
+theorem sqir_style_compareConst_frame_outside
     (bits q_start N flagPos : Nat) (f : Nat → Bool)
     (q : Nat) (h_q_ne_flagPos : q ≠ flagPos)
     (h_q_outside : q < q_start ∨ q_start + 2 * bits + 1 ≤ q) :
-    Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos) f q = f q := by
+    Gate.applyNat (sqir_style_compareConst bits q_start N flagPos) f q = f q := by
   show Gate.applyNat
       (seq (cuccaro_prepareConstRead bits q_start (2^bits - N))
             (seq (cuccaro_maj_chain bits q_start)
@@ -215,7 +215,7 @@ theorem sqir_dirty_modadd_after_compare_state_eq
     (hx : x < N) (hc : c < N)
     (h_flag_distinct : ∀ i, i < bits → flagPos ≠ q_start + 2 * i + 2)
     (h_flag_above : q_start + 2 * bits + 1 ≤ flagPos) :
-    Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+    Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
         (update (cuccaro_input_F q_start false 0 (x + c)) flagPos false)
       = update (cuccaro_input_F q_start false 0 (x + c)) flagPos (decide (N ≤ x + c)) := by
   -- update at flagPos with false is no-op (input is already false there).
@@ -232,11 +232,11 @@ theorem sqir_dirty_modadd_after_compare_state_eq
   funext q
   by_cases hq : q = flagPos
   · rw [hq, update_eq]
-    exact sqir_style_compareConst_candidate_flag bits q_start N (x + c) flagPos
+    exact sqir_style_compareConst_flag bits q_start N (x + c) flagPos
       hN_pos hN (by omega) h_flag_above
   · rw [update_neq _ _ _ _ hq]
     by_cases h_q_workspace : q_start ≤ q ∧ q < q_start + 2 * bits + 1
-    · exact sqir_style_compareConst_candidate_workspace_restored_at bits q_start N flagPos
+    · exact sqir_style_compareConst_workspace_restored_at bits q_start N flagPos
         _ h_flag_above q h_q_workspace.1 h_q_workspace.2
     · push Not at h_q_workspace
       have h_q_outside : q < q_start ∨ q_start + 2 * bits + 1 ≤ q := by
@@ -244,7 +244,7 @@ theorem sqir_dirty_modadd_after_compare_state_eq
         · left; exact h
         · push Not at h
           right; exact h_q_workspace h
-      exact sqir_style_compareConst_candidate_frame_outside bits q_start N flagPos
+      exact sqir_style_compareConst_frame_outside bits q_start N flagPos
         _ q hq h_q_outside
 
 /-! ## Dirty-flag target theorem -/
@@ -259,14 +259,14 @@ theorem sqir_style_modAddConst_dirtyFlag_target_decode
     (h_flag_above : q_start + 2 * bits + 1 ≤ flagPos) :
     cuccaro_target_val bits q_start
         (Gate.applyNat
-          (sqir_style_modAddConst_dirtyFlag_candidate bits q_start N c flagPos)
+          (sqir_style_modAddConst_dirtyFlag bits q_start N c flagPos)
           (update (cuccaro_input_F q_start false 0 x) flagPos false))
       = (x + c) % N := by
-  -- Unfold candidate.
+  -- Unfold the adder.
   show cuccaro_target_val bits q_start
       (Gate.applyNat
         (seq (cuccaro_addConstGate bits q_start c)
-              (seq (sqir_style_compareConst_candidate bits q_start N flagPos)
+              (seq (sqir_style_compareConst bits q_start N flagPos)
                    (sqir_conditionalSubConstGate bits q_start N flagPos)))
         (update (cuccaro_input_F q_start false 0 x) flagPos false)) = _
   simp only [Gate.applyNat_seq]
@@ -284,15 +284,15 @@ theorem sqir_style_modAddConst_dirtyFlag_target_decode
   -- Apply arithmetic.
   exact sqir_dirty_modadd_arith bits N x c hN_pos hN hN2 hx hc
 
-/-! ## Workspace theorem for the dirty-flag candidate.
+/-! ## Workspace theorem for the dirty-flag adder.
 
-After the candidate, the read register and carry-in are restored to
+After the adder, the read register and carry-in are restored to
 zero, and the flag holds `decide (N ≤ x + c)`.  These follow by
 composing the post-add and post-compare state equalities with the SQIR-style
 conditionalAdd's workspace/flag lemmas (with `K := 2^bits - N`). -/
 
 /-- **Read register restored after the
-dirty-flag candidate.** -/
+dirty-flag adder.** -/
 theorem sqir_style_modAddConst_dirtyFlag_read_decode
     (bits q_start N c x flagPos : Nat)
     (hbits : 1 ≤ bits)
@@ -302,13 +302,13 @@ theorem sqir_style_modAddConst_dirtyFlag_read_decode
     (h_flag_above : q_start + 2 * bits + 1 ≤ flagPos) :
     cuccaro_read_val bits q_start
         (Gate.applyNat
-          (sqir_style_modAddConst_dirtyFlag_candidate bits q_start N c flagPos)
+          (sqir_style_modAddConst_dirtyFlag bits q_start N c flagPos)
           (update (cuccaro_input_F q_start false 0 x) flagPos false))
       = 0 := by
   show cuccaro_read_val bits q_start
       (Gate.applyNat
         (seq (cuccaro_addConstGate bits q_start c)
-              (seq (sqir_style_compareConst_candidate bits q_start N flagPos)
+              (seq (sqir_style_compareConst bits q_start N flagPos)
                    (sqir_conditionalSubConstGate bits q_start N flagPos)))
         (update (cuccaro_input_F q_start false 0 x) flagPos false)) = _
   simp only [Gate.applyNat_seq]
@@ -331,12 +331,12 @@ theorem sqir_style_modAddConst_dirtyFlag_carry_in_restored
     (h_flag_distinct : ∀ i, i < bits → flagPos ≠ q_start + 2 * i + 2)
     (h_flag_above : q_start + 2 * bits + 1 ≤ flagPos) :
     Gate.applyNat
-        (sqir_style_modAddConst_dirtyFlag_candidate bits q_start N c flagPos)
+        (sqir_style_modAddConst_dirtyFlag bits q_start N c flagPos)
         (update (cuccaro_input_F q_start false 0 x) flagPos false) q_start
       = false := by
   show Gate.applyNat
       (seq (cuccaro_addConstGate bits q_start c)
-            (seq (sqir_style_compareConst_candidate bits q_start N flagPos)
+            (seq (sqir_style_compareConst bits q_start N flagPos)
                  (sqir_conditionalSubConstGate bits q_start N flagPos)))
       (update (cuccaro_input_F q_start false 0 x) flagPos false) q_start = _
   simp only [Gate.applyNat_seq]
@@ -361,12 +361,12 @@ theorem sqir_style_modAddConst_dirtyFlag_flag_value
     (h_flag_distinct : ∀ i, i < bits → flagPos ≠ q_start + 2 * i + 2)
     (h_flag_above : q_start + 2 * bits + 1 ≤ flagPos) :
     Gate.applyNat
-        (sqir_style_modAddConst_dirtyFlag_candidate bits q_start N c flagPos)
+        (sqir_style_modAddConst_dirtyFlag bits q_start N c flagPos)
         (update (cuccaro_input_F q_start false 0 x) flagPos false) flagPos
       = decide (N ≤ x + c) := by
   show Gate.applyNat
       (seq (cuccaro_addConstGate bits q_start c)
-            (seq (sqir_style_compareConst_candidate bits q_start N flagPos)
+            (seq (sqir_style_compareConst bits q_start N flagPos)
                  (sqir_conditionalSubConstGate bits q_start N flagPos)))
       (update (cuccaro_input_F q_start false 0 x) flagPos false) flagPos = _
   simp only [Gate.applyNat_seq]
@@ -384,15 +384,15 @@ theorem sqir_style_modAddConst_dirtyFlag_flag_value
 
 /-- **WellTyped at the SQIR-faithful dimension
 `sqir_modmult_rev_anc bits = 3 * bits + 11`.** -/
-theorem sqir_style_modAddConst_dirtyFlag_candidate_wellTyped_sqir_dim
+theorem sqir_style_modAddConst_dirtyFlag_wellTyped_sqir_dim
     (bits q_start N c flagPos : Nat) (hbits : 1 ≤ bits)
     (h_workspace : q_start + 2 * bits + 1 ≤ sqir_modmult_rev_anc bits)
     (h_flag : flagPos < sqir_modmult_rev_anc bits)
     (h_flag_distinct : ∀ i, i < bits → flagPos ≠ q_start + 2 * i + 2)
     (h_flag_distinct_top : flagPos ≠ q_start + 2 * bits) :
     Gate.WellTyped (sqir_modmult_rev_anc bits)
-        (sqir_style_modAddConst_dirtyFlag_candidate bits q_start N c flagPos) :=
-  sqir_style_modAddConst_dirtyFlag_candidate_wellTyped bits q_start N c flagPos
+        (sqir_style_modAddConst_dirtyFlag bits q_start N c flagPos) :=
+  sqir_style_modAddConst_dirtyFlag_wellTyped bits q_start N c flagPos
     (sqir_modmult_rev_anc bits) h_workspace h_flag h_flag_distinct h_flag_distinct_top
 
 /-! ## Clean-except-flag bundle -/
@@ -411,28 +411,28 @@ theorem sqir_style_modAddConst_dirtyFlag_clean_except_flag
     (h_flag_distinct : ∀ i, i < bits → flagPos ≠ q_start + 2 * i + 2)
     (h_flag_above : q_start + 2 * bits + 1 ≤ flagPos) :
     Gate.WellTyped dim
-        (sqir_style_modAddConst_dirtyFlag_candidate bits q_start N c flagPos)
+        (sqir_style_modAddConst_dirtyFlag bits q_start N c flagPos)
     ∧ cuccaro_target_val bits q_start
           (Gate.applyNat
-            (sqir_style_modAddConst_dirtyFlag_candidate bits q_start N c flagPos)
+            (sqir_style_modAddConst_dirtyFlag bits q_start N c flagPos)
             (update (cuccaro_input_F q_start false 0 x) flagPos false))
         = (x + c) % N
     ∧ cuccaro_read_val bits q_start
           (Gate.applyNat
-            (sqir_style_modAddConst_dirtyFlag_candidate bits q_start N c flagPos)
+            (sqir_style_modAddConst_dirtyFlag bits q_start N c flagPos)
             (update (cuccaro_input_F q_start false 0 x) flagPos false))
         = 0
     ∧ Gate.applyNat
-          (sqir_style_modAddConst_dirtyFlag_candidate bits q_start N c flagPos)
+          (sqir_style_modAddConst_dirtyFlag bits q_start N c flagPos)
           (update (cuccaro_input_F q_start false 0 x) flagPos false) q_start
         = false
     ∧ Gate.applyNat
-          (sqir_style_modAddConst_dirtyFlag_candidate bits q_start N c flagPos)
+          (sqir_style_modAddConst_dirtyFlag bits q_start N c flagPos)
           (update (cuccaro_input_F q_start false 0 x) flagPos false) flagPos
         = decide (N ≤ x + c) := by
   have h_flag_distinct_top : flagPos ≠ q_start + 2 * bits := by omega
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · exact sqir_style_modAddConst_dirtyFlag_candidate_wellTyped bits q_start N c flagPos dim
+  · exact sqir_style_modAddConst_dirtyFlag_wellTyped bits q_start N c flagPos dim
       h_workspace h_flag h_flag_distinct h_flag_distinct_top
   · exact sqir_style_modAddConst_dirtyFlag_target_decode bits q_start N c x flagPos
       hbits hN_pos hN hN2 hx hc h_flag_distinct h_flag_above

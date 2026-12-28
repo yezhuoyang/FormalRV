@@ -216,11 +216,11 @@ theorem style_controlledModAddConst_gate_commute_update_outside_fun
   by_cases hc : c = 0
   · simp [hc, Gate.applyNat_I]
   · simp only [hc, ite_false]
-    unfold sqir_style_controlledModAddConst_candidate
+    unfold sqir_style_controlledModAddConst
     simp only [Gate.applyNat_seq]
     rw [sqir_conditionalAddConstGate_commute_update_outside_fun bits 2 c controlIdx updateIdx v f
           hupdate_out hupdate_ne_control]
-    rw [sqir_style_compareConst_candidate_commute_update_outside_fun bits 2 N 1 updateIdx v _
+    rw [sqir_style_compareConst_commute_update_outside_fun bits 2 N 1 updateIdx v _
           hupdate_out hupdate_ne_flag]
     rw [sqir_conditionalSubConstGate_commute_update_outside_fun bits 2 N 1 updateIdx v _
           hupdate_out hupdate_ne_flag]
@@ -294,7 +294,7 @@ All sub-helpers are already q_start-parametric:
 - `sqir_conditionalAddConstGate_commute_update_outside_fun`
   (`sqir_conditionalAddConstGate_commute_update_outside_fun` in
   `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroControlledModularAddCorrectness.lean`);
-- `sqir_style_compareConst_candidate_commute_update_outside_fun`;
+- `sqir_style_compareConst_commute_update_outside_fun`;
 - `sqir_conditionalSubConstGate_commute_update_outside_fun`;
 - `controlledCompareConst_commute_update_outside_fun` (this file:249);
 - `Gate.applyNat_CX_commute_update_outside_fun` (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroControlledModularAddCorrectness.lean`). -/
@@ -312,11 +312,11 @@ theorem style_controlledModAddConst_gate_commute_update_outside_fun_qstart
   by_cases hc : c = 0
   · simp [hc, Gate.applyNat_I]
   · simp only [hc, ite_false]
-    unfold sqir_style_controlledModAddConst_candidate
+    unfold sqir_style_controlledModAddConst
     simp only [Gate.applyNat_seq]
     rw [sqir_conditionalAddConstGate_commute_update_outside_fun bits q_start c controlIdx
           updateIdx v f hupdate_out hupdate_ne_control]
-    rw [sqir_style_compareConst_candidate_commute_update_outside_fun bits q_start N flagPos
+    rw [sqir_style_compareConst_commute_update_outside_fun bits q_start N flagPos
           updateIdx v _ hupdate_out hupdate_ne_flag]
     rw [sqir_conditionalSubConstGate_commute_update_outside_fun bits q_start N flagPos
           updateIdx v _ hupdate_out hupdate_ne_flag]

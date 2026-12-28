@@ -9,9 +9,9 @@ This module ports the structure of SQIR's `comparator01` (`ModMult.v`) to the `G
 chain and the preparation. It defines the inverses `cuccaro_MAJ_inv` and `cuccaro_maj_chain_inv`
 with the identity `cuccaro_maj_chain_followed_by_inv_eq_id`, the SQIR ancilla count
 `sqir_modmult_rev_anc n = 3 * n + 11` (exceeding the placeholder `SQIRPort.modmult_rev_anc` by
-`n + 10`), and the comparator `sqir_style_compareConst_candidate`. It proves the flag theorem
-`sqir_style_compareConst_candidate_flag` (`decide (N ≤ x)`, flag above the workspace) and the bundle
-`sqir_style_compareConst_candidate_clean`: well-typed at `3*bits + 11` qubits with the target, read
+`n + 10`), and the comparator `sqir_style_compareConst`. It proves the flag theorem
+`sqir_style_compareConst_flag` (`decide (N ≤ x)`, flag above the workspace) and the bundle
+`sqir_style_compareConst_clean`: well-typed at `3*bits + 11` qubits with the target, read
 register, carry-in and top carry all restored.
 
 ## Source
@@ -220,7 +220,7 @@ theorem cuccaro_maj_chain_followed_by_inv_eq_id
         (Gate.applyNat (cuccaro_maj_chain n q_start) f) q = f q
   rw [cuccaro_maj_chain_inv_after_chain_eq_id n q_start f]
 
-/-! ## SQIR-style compute-CNOT-uncompute comparator candidate.
+/-! ## SQIR-style compute-CNOT-uncompute comparator.
 
 The pattern (from SQIR's `comparator01` + `highb01`):
 1. Prepare constant `K = 2^bits - N` in the read register.
@@ -236,10 +236,10 @@ After this:
 The flag qubit `flagPos` must be outside the workspace range
 `[q_start, q_start + 2*bits]`. -/
 
-/-- **SQIR-style compare-constant candidate gate** with explicit flag
+/-- **SQIR-style compare-constant gate** with explicit flag
 position.  Uses the compute-CNOT-uncompute pattern: workspace restored,
 flag XOR'd with the comparison result. -/
-def sqir_style_compareConst_candidate
+def sqir_style_compareConst
     (bits q_start N flagPos : Nat) : Gate :=
   seq (cuccaro_prepareConstRead bits q_start (2^bits - N))
       (seq (cuccaro_maj_chain bits q_start)
@@ -247,17 +247,17 @@ def sqir_style_compareConst_candidate
                 (seq (cuccaro_maj_chain_inv bits q_start)
                      (cuccaro_prepareConstRead bits q_start (2^bits - N)))))
 
-/-- **WellTyped for the SQIR-style comparator candidate.**  Requires
+/-- **WellTyped for the SQIR-style comparator.**  Requires
 both the workspace range `q_start + 2*bits + 1 ≤ dim` and
 `flagPos < dim`, plus `flagPos ≠ q_start + 2 * bits` (the CNOT's
 controls and targets must differ). -/
-theorem sqir_style_compareConst_candidate_wellTyped
+theorem sqir_style_compareConst_wellTyped
     (bits q_start N flagPos dim : Nat)
     (h_workspace : q_start + 2 * bits + 1 ≤ dim)
     (h_flag : flagPos < dim)
     (h_distinct : flagPos ≠ q_start + 2 * bits) :
     Gate.WellTyped dim
-        (sqir_style_compareConst_candidate bits q_start N flagPos) := by
+        (sqir_style_compareConst bits q_start N flagPos) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · exact cuccaro_prepareConstRead_wellTyped bits q_start (2^bits - N) dim h_workspace
   · exact cuccaro_maj_chain_wellTyped bits q_start dim h_workspace
@@ -329,19 +329,19 @@ theorem cuccaro_input_F_above_eq_false
 
 /-! ## Flag theorem.
 
-The SQIR-style candidate's output at `flagPos` equals
+The SQIR-style comparator's output at `flagPos` equals
 `decide (N ≤ x)`, when the input is `cuccaro_input_F q_start false 0 x`
 and `flagPos > q_start + 2*bits`. -/
 
 /-- **Headline — flag-copy theorem.**  After running the SQIR-style
-comparator candidate on the input encoding `cuccaro_input_F q_start
+comparator on the input encoding `cuccaro_input_F q_start
 false 0 x`, the external flag qubit at `flagPos` holds
 `decide (N ≤ x)`. -/
-theorem sqir_style_compareConst_candidate_flag
+theorem sqir_style_compareConst_flag
     (bits q_start N x flagPos : Nat)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hx : x < 2^bits)
     (h_flag_above : q_start + 2 * bits + 1 ≤ flagPos) :
-    Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+    Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
         (cuccaro_input_F q_start false 0 x) flagPos
       = decide (N ≤ x) := by
   show Gate.applyNat
@@ -380,14 +380,14 @@ theorem sqir_style_compareConst_candidate_flag
 /-! ## Underflow polarity corollary. -/
 
 /-- **Underflow polarity**: negation of the flag gives `decide (x < N)`. -/
-theorem sqir_style_compareConst_candidate_underflow_flag
+theorem sqir_style_compareConst_underflow_flag
     (bits q_start N x flagPos : Nat)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hx : x < 2^bits)
     (h_flag_above : q_start + 2 * bits + 1 ≤ flagPos) :
-    !(Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+    !(Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
         (cuccaro_input_F q_start false 0 x) flagPos)
       = decide (x < N) := by
-  rw [sqir_style_compareConst_candidate_flag bits q_start N x flagPos
+  rw [sqir_style_compareConst_flag bits q_start N x flagPos
         hN_pos hN hx h_flag_above]
   by_cases h : N ≤ x
   · simp [h, Nat.not_lt.mpr h]
@@ -402,22 +402,22 @@ theorem.  Workspace restoration is established structurally by
 construction (forward-CX-uncompute pattern) but the full per-position
 bit-level workspace-restoration theorem requires a "function locality"
 lemma not yet proved — see status note below. -/
-theorem sqir_style_compareConst_candidate_clean_flag
+theorem sqir_style_compareConst_clean_flag
     (bits q_start N x flagPos dim : Nat)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hx : x < 2^bits)
     (h_workspace : q_start + 2 * bits + 1 ≤ dim)
     (h_flag : flagPos < dim)
     (h_flag_above : q_start + 2 * bits + 1 ≤ flagPos) :
     Gate.WellTyped dim
-        (sqir_style_compareConst_candidate bits q_start N flagPos)
-    ∧ Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+        (sqir_style_compareConst bits q_start N flagPos)
+    ∧ Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
           (cuccaro_input_F q_start false 0 x) flagPos
         = decide (N ≤ x) := by
   refine ⟨?_, ?_⟩
-  · apply sqir_style_compareConst_candidate_wellTyped bits q_start N flagPos dim
+  · apply sqir_style_compareConst_wellTyped bits q_start N flagPos dim
       h_workspace h_flag
     omega
-  · exact sqir_style_compareConst_candidate_flag bits q_start N x flagPos
+  · exact sqir_style_compareConst_flag bits q_start N x flagPos
       hN_pos hN hx h_flag_above
 
 /-! ## `cuccaro_prepareConstRead` self-inverse.
@@ -560,12 +560,12 @@ theorem cuccaro_maj_chain_inv_commute_update_outside_workspace
 
 /-- **Headline — workspace restoration (at-position).**  At any
 workspace position `q ∈ [q_start, q_start + 2*bits]`, the
-SQIR-style comparator candidate restores the input value. -/
-theorem sqir_style_compareConst_candidate_workspace_restored_at
+SQIR-style comparator restores the input value. -/
+theorem sqir_style_compareConst_workspace_restored_at
     (bits q_start N flagPos : Nat) (f : Nat → Bool)
     (h_flag_above : q_start + 2 * bits + 1 ≤ flagPos)
     (q : Nat) (hq_lower : q_start ≤ q) (hq_upper : q < q_start + 2 * bits + 1) :
-    Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos) f q
+    Gate.applyNat (sqir_style_compareConst bits q_start N flagPos) f q
       = f q := by
   show Gate.applyNat
       (seq (cuccaro_prepareConstRead bits q_start (2^bits - N))
@@ -616,32 +616,32 @@ theorem sqir_style_compareConst_candidate_workspace_restored_at
 
 /-- **Target register restored**: at each target position `q_start + 2*i
 + 1` for `i < bits`, the output equals `x.testBit i`. -/
-theorem sqir_style_compareConst_candidate_target_restored
+theorem sqir_style_compareConst_target_restored
     (bits q_start N x flagPos : Nat)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hx : x < 2^bits)
     (h_flag_above : q_start + 2 * bits + 1 ≤ flagPos) :
     ∀ i, i < bits →
-      Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+      Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
         (cuccaro_input_F q_start false 0 x) (q_start + 2 * i + 1)
       = x.testBit i := by
   intro i hi
-  rw [sqir_style_compareConst_candidate_workspace_restored_at bits q_start N
+  rw [sqir_style_compareConst_workspace_restored_at bits q_start N
         flagPos (cuccaro_input_F q_start false 0 x) h_flag_above
         (q_start + 2 * i + 1) (by omega) (by omega)]
   exact cuccaro_input_F_at_b q_start i false 0 x
 
 /-- **Read register restored**: at each read position `q_start + 2*i +
 2` for `i < bits`, the output equals `false`. -/
-theorem sqir_style_compareConst_candidate_read_restored
+theorem sqir_style_compareConst_read_restored
     (bits q_start N x flagPos : Nat)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hx : x < 2^bits)
     (h_flag_above : q_start + 2 * bits + 1 ≤ flagPos) :
     ∀ i, i < bits →
-      Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+      Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
         (cuccaro_input_F q_start false 0 x) (q_start + 2 * i + 2)
       = false := by
   intro i hi
-  rw [sqir_style_compareConst_candidate_workspace_restored_at bits q_start N
+  rw [sqir_style_compareConst_workspace_restored_at bits q_start N
         flagPos (cuccaro_input_F q_start false 0 x) h_flag_above
         (q_start + 2 * i + 2) (by omega) (by omega)]
   rw [cuccaro_input_F_at_a q_start i false 0 x]
@@ -649,13 +649,13 @@ theorem sqir_style_compareConst_candidate_read_restored
 
 /-- **Carry-in qubit restored**: at position `q_start`, the output
 equals `false`. -/
-theorem sqir_style_compareConst_candidate_carry_in_restored
+theorem sqir_style_compareConst_carry_in_restored
     (bits q_start N x flagPos : Nat)
     (hbits : 1 ≤ bits) (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hx : x < 2^bits)
     (h_flag_above : q_start + 2 * bits + 1 ≤ flagPos) :
-    Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+    Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
         (cuccaro_input_F q_start false 0 x) q_start = false := by
-  rw [sqir_style_compareConst_candidate_workspace_restored_at bits q_start N
+  rw [sqir_style_compareConst_workspace_restored_at bits q_start N
         flagPos (cuccaro_input_F q_start false 0 x) h_flag_above
         q_start (by omega) (by omega)]
   exact cuccaro_input_F_at_c_in q_start false 0 x
@@ -663,13 +663,13 @@ theorem sqir_style_compareConst_candidate_carry_in_restored
 /-- **Top-carry qubit restored**: at position `q_start + 2*bits`, the
 output equals the input value (= `0.testBit (bits - 1)` for `a = 0`,
 which is `false`). -/
-theorem sqir_style_compareConst_candidate_top_carry_restored
+theorem sqir_style_compareConst_top_carry_restored
     (bits q_start N x flagPos : Nat)
     (hbits : 1 ≤ bits) (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hx : x < 2^bits)
     (h_flag_above : q_start + 2 * bits + 1 ≤ flagPos) :
-    Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+    Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
         (cuccaro_input_F q_start false 0 x) (q_start + 2 * bits) = false := by
-  rw [sqir_style_compareConst_candidate_workspace_restored_at bits q_start N
+  rw [sqir_style_compareConst_workspace_restored_at bits q_start N
         flagPos (cuccaro_input_F q_start false 0 x) h_flag_above
         (q_start + 2 * bits) (by omega) (by omega)]
   -- input at q_start + 2*bits = q_start + 2*(bits-1) + 2 = a.testBit (bits-1) = 0.
@@ -689,63 +689,63 @@ At the SQIR-faithful dimension `3*bits + 11`:
 - target register fully restored to `x.testBit`;
 - carry-in qubit restored to `false`;
 - top-carry qubit restored to `false`. -/
-theorem sqir_style_compareConst_candidate_clean
+theorem sqir_style_compareConst_clean
     (bits q_start N x flagPos : Nat)
     (hbits : 1 ≤ bits) (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hx : x < 2^bits)
     (h_workspace : q_start + 2 * bits + 1 ≤ sqir_modmult_rev_anc bits)
     (h_flag : flagPos < sqir_modmult_rev_anc bits)
     (h_flag_above : q_start + 2 * bits + 1 ≤ flagPos) :
     Gate.WellTyped (sqir_modmult_rev_anc bits)
-        (sqir_style_compareConst_candidate bits q_start N flagPos)
-    ∧ Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+        (sqir_style_compareConst bits q_start N flagPos)
+    ∧ Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
           (cuccaro_input_F q_start false 0 x) flagPos
         = decide (N ≤ x)
     ∧ (∀ i, i < bits →
-        Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+        Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
           (cuccaro_input_F q_start false 0 x) (q_start + 2 * i + 1)
           = x.testBit i)
     ∧ (∀ i, i < bits →
-        Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+        Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
           (cuccaro_input_F q_start false 0 x) (q_start + 2 * i + 2)
           = false)
-    ∧ Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+    ∧ Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
           (cuccaro_input_F q_start false 0 x) q_start = false
-    ∧ Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+    ∧ Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
           (cuccaro_input_F q_start false 0 x) (q_start + 2 * bits) = false := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · apply sqir_style_compareConst_candidate_wellTyped bits q_start N flagPos
+  · apply sqir_style_compareConst_wellTyped bits q_start N flagPos
       (sqir_modmult_rev_anc bits) h_workspace h_flag
     omega
-  · exact sqir_style_compareConst_candidate_flag bits q_start N x flagPos
+  · exact sqir_style_compareConst_flag bits q_start N x flagPos
       hN_pos hN hx h_flag_above
-  · exact sqir_style_compareConst_candidate_target_restored bits q_start N x
+  · exact sqir_style_compareConst_target_restored bits q_start N x
       flagPos hN_pos hN hx h_flag_above
-  · exact sqir_style_compareConst_candidate_read_restored bits q_start N x
+  · exact sqir_style_compareConst_read_restored bits q_start N x
       flagPos hN_pos hN hx h_flag_above
-  · exact sqir_style_compareConst_candidate_carry_in_restored bits q_start N x
+  · exact sqir_style_compareConst_carry_in_restored bits q_start N x
       flagPos hbits hN_pos hN hx h_flag_above
-  · exact sqir_style_compareConst_candidate_top_carry_restored bits q_start N x
+  · exact sqir_style_compareConst_top_carry_restored bits q_start N x
       flagPos hbits hN_pos hN hx h_flag_above
 
 /-! ## Decoded target restoration corollary. -/
 
 /-- **Decoded target restoration**: the decoded target register after
 the comparator equals `x`. -/
-theorem sqir_style_compareConst_candidate_target_decode_restored
+theorem sqir_style_compareConst_target_decode_restored
     (bits q_start N x flagPos : Nat)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hx : x < 2^bits)
     (h_flag_above : q_start + 2 * bits + 1 ≤ flagPos) :
     cuccaro_target_val bits q_start
-        (Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+        (Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
           (cuccaro_input_F q_start false 0 x))
       = x := by
   have h_eq : cuccaro_target_val bits q_start
-        (Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+        (Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
           (cuccaro_input_F q_start false 0 x))
       = x % 2^bits := by
     apply cuccaro_target_val_eq_sum_when_bits_match bits q_start x _
     intro i hi
-    exact sqir_style_compareConst_candidate_target_restored bits q_start N x
+    exact sqir_style_compareConst_target_restored bits q_start N x
       flagPos hN_pos hN hx h_flag_above i hi
   rw [h_eq]
   exact Nat.mod_eq_of_lt hx
@@ -753,17 +753,17 @@ theorem sqir_style_compareConst_candidate_target_decode_restored
 /-! ## WellTyped at SQIR-faithful dimension. -/
 
 /-- **WellTyped at the SQIR-faithful dimension `sqir_modmult_rev_anc bits
-= 3 * bits + 11`.**  The SQIR-style candidate fits comfortably: it uses
+= 3 * bits + 11`.**  The SQIR-style comparator fits comfortably: it uses
 `q_start + 2*bits + 1` workspace + 1 flag qubit = much less than the
 full SQIR ancilla budget. -/
-theorem sqir_style_compareConst_candidate_wellTyped_sqir_dim
+theorem sqir_style_compareConst_wellTyped_sqir_dim
     (bits q_start N flagPos : Nat) (hbits : 1 ≤ bits)
     (h_workspace : q_start + 2 * bits + 1 ≤ sqir_modmult_rev_anc bits)
     (h_flag : flagPos < sqir_modmult_rev_anc bits)
     (h_distinct : flagPos ≠ q_start + 2 * bits) :
     Gate.WellTyped (sqir_modmult_rev_anc bits)
-        (sqir_style_compareConst_candidate bits q_start N flagPos) :=
-  sqir_style_compareConst_candidate_wellTyped bits q_start N flagPos
+        (sqir_style_compareConst bits q_start N flagPos) :=
+  sqir_style_compareConst_wellTyped bits q_start N flagPos
     (sqir_modmult_rev_anc bits) h_workspace h_flag h_distinct
 
 end FormalRV.Arithmetic

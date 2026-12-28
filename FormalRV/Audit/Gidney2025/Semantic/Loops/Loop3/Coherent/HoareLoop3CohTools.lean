@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.Basis.Readout.AdaptiveReadout
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3StepRow
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Composition.HoareLoop3StepRow
 
 /-!
 # Generic tools for the coherent gLoop3 row

@@ -354,11 +354,11 @@ This section proves, for an arbitrary `q_start`:
   (`modmult_const_gate_state_eq_from_qstart`, from `modmult_prefix_state_eq_from_qstart`);
 - the distinctness of the indices and the unfolding of the recursions for the swap registers of
   `Internal.QStart` (`modmult_target_idx_qstart`, `modmult_swap_acc_mult_aux_qstart`,
-  `modmult_swap_acc_mult_qstart`, `modmult_inplace_candidate_qstart`).
+  `modmult_swap_acc_mult_qstart`, `modmult_inplace_qstart`).
 
 The arithmetic of `modmult_acc_spec_from` does not depend on `q_start` and is used as it is. The
 swap lemmas `modmult_swap_acc_mult_apply_qstart` are in `AccumulatorRange/SwapQStart.lean`, and the
-state equality `modmult_inplace_candidate_state_eq_qstart` is in
+state equality `modmult_inplace_state_eq_qstart` is in
 `AccumulatorRange/InverseAndInPlace.lean`. -/
 
 /-- q_start-parametric: prefix state-eq generalised to an arbitrary

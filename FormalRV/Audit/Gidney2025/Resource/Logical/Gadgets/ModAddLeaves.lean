@@ -8,7 +8,7 @@ third loop's body and its resource row: it pins and prices `gidneyModAddSub`
 (`gidneyModAddSub_defines`, `gidneyModAddSub_elab_cost`) and `gidneyModAddBackRec`
 (`gidneyModAddBackRec_defines`, `gidneyModAddBackRec_elab_cost`), and defines the step core's cost
 `l3StepCoreCost`. The declaration names and proof terms are those of the third-loop resource module.
-`HoareLoop3A2Cost` builds on it.
+`HoareLoop3BodyCost` builds on it.
 -/
 
 set_option autoImplicit false

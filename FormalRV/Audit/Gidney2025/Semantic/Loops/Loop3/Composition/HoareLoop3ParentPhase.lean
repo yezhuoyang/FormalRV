@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3TableMeaning
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2ValueBridge
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Lowering.HoareLoop3BodyValueBridge
 
 /-!
 # Saved third-loop phase from the parent's table law
@@ -61,7 +61,7 @@ theorem source_word (F : Nat) (c : Ctx) (v : String → Nat)
     (T : Tables) (hT : T.At c)
     (u k addr b : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b")
     (ha : addr < 2 ^ (2 * v "w3")) :
-    HoareAnfMiddleConsume.word (HoareLoop3A2Lowering.values (values v (u + 2) k))
+    HoareAnfMiddleConsume.word (HoareLoop3BodyLowering.values (values v (u + 2) k))
       0 aenv addr b = (encoded T v (u + 2) k addr + b) % 2 ^ (v "ell" + 1) := by
   change (AnfFold.anfFoldN (arrAt aenv "Tanf") (2 * v "w3") (v "ell" + 1)
     (tableOffset v (u + 2) k + 0 * 2 ^ (2 * v "w3")) addr (2 ^ (2 * v "w3")) + b) %
@@ -79,7 +79,7 @@ theorem source_wrap (F : Nat) (c : Ctx) (v : String → Nat)
     (u k addr b : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b")
     (ha : addr < 2 ^ (2 * v "w3")) (hb : b < v "modulus") :
     wrap (v "ell") (HoareAnfMiddleConsume.word
-      (HoareLoop3A2Lowering.values (values v (u + 2) k)) 0 aenv addr b) =
+      (HoareLoop3BodyLowering.values (values v (u + 2) k)) 0 aenv addr b) =
         if b < (v "modulus" - contribution T (v "w3") (v "i") (u + 2) k addr) %
           v "modulus" then 1 else 0 := by
   have hf : fuel F v = (fuel F v - 2) + 2 := by unfold fuel; omega
@@ -98,14 +98,14 @@ theorem source_phase (F Q : Nat) (c cs : Ctx) (v : String → Nat)
     (hts : ∀ n, cs.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : v "b" < v "modulus") :
     SExpr.evalF gDefs (HoareLoop3StepValue.fuel Q (values v (u + 2) k)) cs
-      HoareLoop3A2PostFamily.phase =
+      HoareLoop3BodyPostFamily.phase =
         (-1 : ℂ) ^ (v "m" * (if v "b" < (v "modulus" -
           contribution T (v "w3") (v "i") (u + 2) k
             (HoareLoop3Address.copied v (v "x") (v "y") (v "addr"))) % v "modulus"
               then 1 else 0)) := by
-  rw [HoareLoop3A2ValueBridge.phase_value Q cs (values v (u + 2) k) hvs aenv hts]
+  rw [HoareLoop3BodyValueBridge.phase_value Q cs (values v (u + 2) k) hvs aenv hts]
   change (-1 : ℂ) ^ (v "m" * wrap (v "ell") (HoareAnfMiddleConsume.word
-    (HoareLoop3A2Lowering.values (values v (u + 2) k)) 0 aenv
+    (HoareLoop3BodyLowering.values (values v (u + 2) k)) 0 aenv
       (HoareLoop3Address.copied v (v "x") (v "y") (v "addr")) (v "b"))) = _
   rw [source_wrap F c v hv hr aenv ht T hT u k
     (HoareLoop3Address.copied v (v "x") (v "y") (v "addr")) (v "b") hu hk

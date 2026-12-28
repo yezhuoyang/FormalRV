@@ -9,7 +9,7 @@ This module defines, as concrete `Gate`-IR data, the in-place modular multiplier
 `modmult_MCP_gate bits N a ainv`, which maps the data register `x ↦ (a · x) mod N` on
 `modmult_total_dim bits` qubits (it needs `2N ≤ 2^bits`). It is built bottom-up: `modmult_step_gate`
 adds `(a·2^j) mod N` to the accumulator under multiplier bit `j`, `modmult_prefix_gate` and
-`modmult_const_gate` run the steps over all bits, `modmult_inplace_candidate` computes, swaps the
+`modmult_const_gate` run the steps over all bits, `modmult_inplace` computes, swaps the
 accumulator into the multiplier register (`modmult_swap_acc_mult`) and uncomputes with
 `(N - ainv) % N`, and `Gate.shift` with `encode_to_mult_adapter` embeds it in the
 `MultiplyCircuitProperty` layout. Its correctness is `modmult_correct` in `ModMultCorrectness` and
@@ -62,7 +62,7 @@ def modmult_swap_acc_mult (bits : Nat) : Gate := modmult_swap_acc_mult_aux bits 
 /-- In-place modular multiplier (requires `a · ainv ≡ 1 mod N`):
 compute `(a·x) mod N` into the accumulator, swap it into the `x` register, then
 uncompute the old `x` by accumulating `(N - ainv)·(a·x) ≡ -x (mod N)`. -/
-def modmult_inplace_candidate (bits N a ainv : Nat) : Gate :=
+def modmult_inplace (bits N a ainv : Nat) : Gate :=
   Gate.seq (modmult_const_gate bits N a)
     (Gate.seq (modmult_swap_acc_mult bits)
               (modmult_const_gate bits N ((N - ainv) % N)))
@@ -89,7 +89,7 @@ def encode_to_mult_adapter (bits : Nat) : Gate :=
 
 /-- The in-place multiplier embedded at the shifted SQIR layout. -/
 def modmult_inplace_shifted (bits N a ainv : Nat) : Gate :=
-  Gate.shift bits (modmult_inplace_candidate bits N a ainv)
+  Gate.shift bits (modmult_inplace bits N a ainv)
 
 /-- **The SQIR modular multiplier** (MCP layout): `encode adapter` →
 `shifted in-place multiplier` → `decode adapter`. Maps `x ↦ (a·x) mod N`.

@@ -191,7 +191,7 @@ clean subtract leaves no borrow flag.  Extracting one needs a qubit
 beyond the `2*bits + 1` adder budget: either a flag qubit outside the
 adder — the forward comparator `cuccaro_compareConstForwardGate`
 exposes the top carry before any uncompute, and the SQIR-style
-comparator `sqir_style_compareConst_candidate` copies it to an external
+comparator `sqir_style_compareConst` copies it to an external
 `flagPos` — or a `(2*bits + 2)`-qubit layout with an internal flag. -/
 
 end FormalRV.Arithmetic

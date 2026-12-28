@@ -26,8 +26,8 @@ open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open HoareLookupWriters (clearBand)
 open HoareLoop4LawNumeric (bind_values)
-open HoareLoop3A2OuterInvariant (residue)
-open HoareLoop3A2InnerInvariant (accumulator)
+open HoareLoop3BodyOuterInvariant (residue)
+open HoareLoop3BodyInnerInvariant (accumulator)
 
 /-- The local region's end. -/
 def endN (v : String → Nat) : Nat := v "cb" + spanN v
@@ -283,7 +283,7 @@ theorem borrow_wrapN (T : Tables) (v : String → Nat) (hmod : v "modulus" = T.p
   unfold borrowAt HoareLoop3CoherentArithmetic.borrow HoareLoop3CoherentArithmetic.address
   unfold HoareLoop3Address.copied
   rw [HoareLoop1LookupAgreement.xor_zero_bounded _ _ (HoareCascadeFamily.packed_lt _ _ _ hy hx)]
-  unfold accumulator HoareLoop3A2InnerInvariant.factor HoareCascadeFamily.packed
+  unfold accumulator HoareLoop3BodyInnerInvariant.factor HoareCascadeFamily.packed
     HoareLoop3InnerState.window HoareUnloop3Coherent.wrapN
   rw [hmod, hres, contribution_eq, Nat.add_comm (HoareUnloop3Coherent.oldN T (v "w3") (v "i") d u /
     2 ^ (k * v "w3") % 2 ^ v "w3"), Nat.mul_comm (2 ^ v "w3")]

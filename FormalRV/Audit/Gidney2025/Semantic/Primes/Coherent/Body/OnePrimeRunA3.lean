@@ -61,7 +61,7 @@ theorem run3 (B2 : List Nat) (hB2 : ∀ x ∈ B2, v "cb" ≤ x ∧ x < cb3 v)
         (E2 v aenv md dA x.2.1 % 2 ^ (v "W3a" * v "w3")))
       (fun M x ↦ oneLab v (givenW (w3v TB v)) x.1 x.2.1 (E2 v aenv md dA x.2.1) x.2.2
         (py3 TB v aenv md dA x.2.1) M)
-      (c_eval (HoareLoop3A2ParentContract.command (w3v TB v) aenv) rho2) := by
+      (c_eval (HoareLoop3BodyParentContract.command (w3v TB v) aenv) rho2) := by
   have := h.top_dim; have := h.recs_fit; have := h.rb_top; have := h.recTop_dim
   have hb := one_prime_band v h; have hr := rb_ge' v h
   have hc : cb3 v ≤ v "cb" + pW v := by unfold cb3 cb2 pW; omega

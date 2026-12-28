@@ -55,7 +55,7 @@ theorem blockAt_of_block (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (hr : SProp'.holds gDefs fuel (rowCtx c m g) ResourceProof.gU3SReq.requires) :
     BlockAt ResourceProof.gU3SReq gDefs fuel (rowCtx c m g) dim C := by
   unfold Block at hB
-  rw [HoareUnloop3StepCells.draft_binders] at hB
+  rw [HoareUnloop3StepCells.stepRow_binders] at hB
   exact hB m (by rw [valN_toN (evalF_lit_any gDefs fuel c 2)]; exact hm) g hr
 
 /-! ### The row's value maps do not read the saved reading's name -/
@@ -170,11 +170,11 @@ theorem row_family (Fs : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv)
     rwa [hdim, bandWidth_bm, bm_ne w m "cb" (by decide)] at h
   have hA : AssertionHolds gDefs (rowFuel Fs w) cc (w "dim") ResourceProof.gU3SReq.assumes
       (vIn w m g * (vIn w m g)ᴴ) := by
-    rw [HoareUnloop3StepCells.draft_assumes]
+    rw [HoareUnloop3StepCells.stepRow_assumes]
     apply satisfiesKetStab_of_eq
     rw [hin]
   have hE := hBA _ hA
-  rw [HoareUnloop3StepCells.draft_ensures] at hE
+  rw [HoareUnloop3StepCells.stepRow_ensures] at hE
   change forgetRest (w "dim") (restWires (w "dim") (Ket.wires gDefs (rowFuel Fs w) cc outKet)) _ =
     forgetRest (w "dim") (restWires (w "dim") (Ket.wires gDefs (rowFuel Fs w) cc outKet))
       (Ket.toVec gDefs (rowFuel Fs w) cc (w "dim") outKet *

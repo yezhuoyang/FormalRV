@@ -3,13 +3,12 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.HoareBindings
 import FormalRV.QParamSpec.Hoare
 
 /-!
-# Hoare certificates for the requested GE2021 draft
+# Hoare certificates for the GE2021 IQFT read
 
-The canonical program and the requested draft include `GE2021.shared.prog` and each
-declare one explicit `gIdealIQFTRead` spec. The checked program parser therefore accepts
-the exact draft without implicit overriding. Its state columns coincide with the existing
-semantic backbone, while its resource column adds `qubits`. The bindings and equalities
-below keep the parsed draft, definitions, and circuit together. They use the repository's
+The program and the readout-resource source both include `GE2021.shared.prog`, and each
+declares one explicit `gIdealIQFTRead` spec, so neither overrides the other. The two agree on
+the state columns, and the readout-resource source adds the `qubits` count. The bindings and
+equalities below keep the parsed row, definitions, and circuit together. They use the repository's
 existing elaboration-time parser/reflection boundary; rebuilding checks source freshness.
 
 The loop certificate keeps the complex amplitudes of every intermediate state. It applies

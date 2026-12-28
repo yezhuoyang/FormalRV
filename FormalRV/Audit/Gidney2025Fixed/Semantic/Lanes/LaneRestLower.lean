@@ -85,7 +85,7 @@ noncomputable def restBodyR (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (
     BaseCom (v "dim") :=
   .useq (HoareLoop2Coherent.command (v "dim") (v "D") (v "cl") (TB.pr (v "i") - 1) (v "dlogBase")
       (cb2 v))
-    (.useq (HoareLoop3A2ParentContract.command (w3v TB v) aenv)
+    (.useq (HoareLoop3BodyParentContract.command (w3v TB v) aenv)
     (.useq (HoareLoop4LoopLowering.command (w4v v) aenv tb)
     (.useq (HoareUnloop3TopLowering.command (w5v TB v) aenv tb)
       (HoareUnloop2Coherent.command (v "dim") (v "D") (v "cl") (TB.pr (v "i") - 1) (v "dlogBase")

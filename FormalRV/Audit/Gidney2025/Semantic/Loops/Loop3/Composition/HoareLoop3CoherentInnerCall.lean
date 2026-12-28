@@ -1,4 +1,4 @@
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2PhysicalFamily
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Lowering.HoareLoop3BodyPhysicalFamily
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3CoherentArithmetic
 
 /-!
@@ -23,43 +23,43 @@ open HoareLoop3Layout (values)
 open HoareLoop3InnerState (inner window)
 open HoareLoop3TableAgreement (fuel)
 open HoareLoop3RecordGuard (loopRow)
-open HoareLoop3A2PostFamily (target output)
+open HoareLoop3BodyPostFamily (target output)
 open ResourceProof (gDefs)
 open HoareDlogTables (Tables)
 
 theorem call_values_eq (v : String → Nat) (j k : Nat) :
-    HoareLoop3A2ParentCall.values v j k = values v j k := by
+    HoareLoop3BodyParentCall.values v j k = values v j k := by
   funext s
   by_cases hs : s = "top"
   · subst s; rfl
-  · simp [HoareLoop3A2ParentCall.values]
+  · simp [HoareLoop3BodyParentCall.values]
 
 theorem call_context_values (c : Ctx) (v : String → Nat) (j k : Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) :
-    ∀ s, (HoareLoop3A2ParentCall.context c v j k).lookupVar s = (values v j k s : ℂ) := by
+    ∀ s, (HoareLoop3BodyParentCall.context c v j k).lookupVar s = (values v j k s : ℂ) := by
   rw [← call_values_eq]
-  exact HoareLoop3A2ParentCall.context_values c v j k hv
+  exact HoareLoop3BodyParentCall.context_values c v j k hv
 
 noncomputable def canonical (v : String → Nat) (j k : Nat) {I : Type}
-    (f : I → Nat → Bool) (x r b : I → Nat) (i : I) : HoareLoop3A2Family.Index :=
-  HoareLoop3A2PhysicalFamily.canonical (values v j k) (f i) 0
+    (f : I → Nat → Bool) (x r b : I → Nat) (i : I) : HoareLoop3BodyFamily.Index :=
+  HoareLoop3BodyPhysicalFamily.canonical (values v j k) (f i) 0
     (window (v "w3") j (x i)) (window (v "w3") k (r i)) (b i)
 
 noncomputable def reading (c : Ctx) (v : String → Nat) (j k : Nat) {I : Type}
     (S : Finset I) (a : I → ℂ) (f : I → Nat → Bool) (x r b : I → Nat) (m : Nat) : Ctx :=
-  HoareModAddBackDelta.reading (HoareLoop3A2ParentCall.context c v j k)
-    (HoareLoop3A2FiberUse.fiberAmp (values v j k) S a (canonical v j k f x r b)) m
+  HoareModAddBackDelta.reading (HoareLoop3BodyParentCall.context c v j k)
+    (HoareLoop3BodyFiberUse.fiberAmp (values v j k) S a (canonical v j k f x r b)) m
 
 noncomputable def entry (c : Ctx) (v : String → Nat) (j k : Nat) {I : Type}
     (S : Finset I) (a : I → ℂ) (f : I → Nat → Bool) (x r b : I → Nat) (m : Nat) (i : I) : Ctx :=
-  HoareLoop3A2Family.context (reading c v j k S a f x r b m) (canonical v j k f x r b i)
+  HoareLoop3BodyFamily.context (reading c v j k S a f x r b m) (canonical v j k f x r b i)
 
 theorem entry_values (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (j k : Nat) {I : Type}
     (S : Finset I) (a : I → ℂ) (f : I → Nat → Bool) (x r b : I → Nat) (m : Nat) (i : I) :
     ∀ s, (entry c v j k S a f x r b m i).lookupVar s =
       (HoareLoop3CoherentHandoff.sourceValues v j k (f i) (x i) (r i) (b i) m s : ℂ) :=
-  HoareLoop3A2Contexts.context_values _ _ _ (HoareModAddBackDelta.reading_values _ _ _ _
+  HoareLoop3BodyContexts.context_values _ _ _ (HoareModAddBackDelta.reading_values _ _ _ _
     (call_context_values c v j k hv))
 
 noncomputable def post (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat) (j k : Nat) {I : Type}
@@ -86,9 +86,9 @@ theorem post_of_source (F Q : Nat) (c : Ctx) (v : String → Nat)
     (u k : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") {I : Type}
     (S : Finset I) (a : I → ℂ) (f : I → Nat → Bool) (x r b : I → Nat)
     (hb : ∀ i ∈ S, b i < v "modulus") (rho : DensityMat (v "dim"))
-    (hout : HoareLoop3A2CoherentParentCall.post
+    (hout : HoareLoop3BodyCoherentParentCall.post
       (HoareLoop3StepValue.fuel Q (values v (u + 2) k))
-      (HoareLoop3A2ParentCall.context c v (u + 2) k) (values v (u + 2) k)
+      (HoareLoop3BodyParentCall.context c v (u + 2) k) (values v (u + 2) k)
       S a (canonical v (u + 2) k f x r b) rho) :
     post T Q c v (u + 2) k S a f x r b rho := by
   refine ⟨hout.1, ?_⟩

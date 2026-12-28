@@ -113,7 +113,7 @@ theorem l3_stage (hrb : cc.recBase = w "top") (G3 : L3Geo w) (hend : endN w ≤ 
       (fun M x ↦ outLab w (HoareUnloop3Coherent.oldN TB (w "w3") (w "i")
           (canon3 w (lb (M % 2 ^ W.length) x)).2 (w "W3a" - 2)) (M / 2 ^ W.length)
         (bitWord (lb (M % 2 ^ W.length) x) (w "dim")) (canon3 w (lb (M % 2 ^ W.length) x)).2)
-      (c_eval (HoareLoop3A2ParentContract.command w aenv) rho) := by
+      (c_eval (HoareLoop3BodyParentContract.command w aenv) rho) := by
   have hbr (k : Nat) := l3_branch F (cc.withVar "rec" (k : ℂ)) (Symbolic.Env.update w "rec" k) aenv
     (bind_values cc w hw "rec" k) (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using! ht n)
     TB hT (by simpa [Ctx.withVar, Symbolic.Env.update] using! hrb) (hr k)
@@ -134,7 +134,8 @@ theorem l3_stage (hrb : cc.recBase = w "top") (G3 : L3Geo w) (hend : endN w ≤ 
     (fun k z x q hq ↦ outLab_spect3 G3 _ k z x q (not_not.mp hq))
     (fun k z z' x q hq ↦ outLab_reg3 G3 _ k z z' x q hq)
     (fun k hk z x ↦ outLab_key G3 hend _ k z x hk)
-    (fun k d ↦ l3κ TB (Symbolic.Env.update w "rec" k) d) (HoareLoop3A2ParentContract.command w aenv)
+    (fun k d ↦ l3κ TB (Symbolic.Env.update w "rec" k) d)
+    (HoareLoop3BodyParentContract.command w aenv)
     (fun z hz x hx z' hz' x' hx' ↦ (hbr 0 (z, x) (z', x') (hmem z x hz hx 0)
       (hmem z' x' hz' hx' 0)).1)
     (fun k hk z hz x hx z' hz' x' hx' ↦ by

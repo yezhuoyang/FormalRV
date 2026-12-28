@@ -929,7 +929,7 @@ Under the three-rotation emission of `rzCtrlCost`'s docstring (a single `embedU`
     k ≥ 1 → 3 × rzCost (k+2)   = { rot := 3 }  + { cliff := 2 }   ⇒  t   0
 
 A line declaring `t: 3` and `rot: 3` at the same point `k = 0` therefore counts six rotation-class
-leaves out of a five-leaf term that has three (§9b, `the_old_line_double_counted_at_k_zero`).
+leaves out of a five-leaf term that has three.
 
 `crzCost` and `rzCost` are fixed leaf prices — `crzCost 0 = 3` is read by every `CZ`/`cphase` in
 the tree — and the row is met with them.  The `crzCost`-vs-`rzCtrlCost` disagreement is real and is

@@ -105,7 +105,7 @@ noncomputable def body : BaseCom (v "dim") :=
   .useq (.useq (.useq (.useq (.useq (HoareLoop1Lowering.command (w1v v) aenv)
     (HoareLoop2Coherent.command (v "dim") (v "D") (v "cl") (TB.pr (v "i") - 1) (v "dlogBase")
       (cb2 v)))
-    (HoareLoop3A2ParentContract.command (w3v TB v) aenv))
+    (HoareLoop3BodyParentContract.command (w3v TB v) aenv))
     (HoareLoop4LoopLowering.command (w4v v) aenv tb))
     (HoareUnloop3TopLowering.command (w5v TB v) aenv tb))
     (HoareUnloop2Coherent.command (v "dim") (v "D") (v "cl") (TB.pr (v "i") - 1) (v "dlogBase")

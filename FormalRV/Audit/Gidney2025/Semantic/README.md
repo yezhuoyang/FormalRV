@@ -68,7 +68,7 @@ This is a bound on the stated good-record event: the Ekerå–Håstad good-pair 
 | Final readout | [Preparation](Preparation/README.md), [Fourier](Readout/Fourier/README.md), [outcomes](Readout/Outcomes/README.md) | A distribution on classical records |
 | Whole program | [Composition](Composition/README.md), [compilation](Compilation/README.md) | Top row, success event and error transport |
 
-[Bindings](Bindings/README.md) and [contracts](Contracts/README.md) identify source objects and call requirements. Each subject guide links its proof modules. “A2” under `Loops/Loop3/A2` names a repair candidate; it does not mean the paper’s Assumption 2.
+[Bindings](Bindings/README.md) and [contracts](Contracts/README.md) identify source objects and call requirements. Each subject guide links its proof modules.
 
 ## Recheck
 
@@ -84,7 +84,7 @@ This explicit target includes the paper-point certificate and compiler-specifica
 <summary>Historical investigations and repair evidence</summary>
 
 - [Loop-1 investigation](Reports/LOOP1_PAPER_FAITHFUL_GAP.md): retains the unresolved reference cost-formula discrepancy.
-- Earlier source repairs included the strict-comparison boundary and the missing third-loop ANF vent. Current [reverse-loop composition](Loops/Unloop3/Composition/README.md) and [repair candidate](Loops/Loop3/A2/Composition/README.md) distinguish installed source results from candidate evidence.
+- Earlier source repairs included the strict-comparison boundary and the missing third-loop ANF vent. Current [reverse-loop composition](Loops/Unloop3/Composition/README.md) and [repair candidate](Loops/Loop3/Step/Composition/README.md) distinguish installed source results from candidate evidence.
 
 The Loop-1 note preserves its dated findings, including failed attempts. Its progress counts and old path references are not present-day certification statements. Earlier progress logs and gap maps are in git history.
 

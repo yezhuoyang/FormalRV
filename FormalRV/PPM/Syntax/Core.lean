@@ -8,7 +8,7 @@ with commutation and length lemmas for Pauli strings. On these it builds the [[4
 (`Code4_stabilizers` and logical operators such as `Code4_X_L1`) and the five-PPM CNOT
 lattice-surgery schedule between two patches (`Code4Code4_CNOT_surgery_schedule`).
 `Code4Code4_surgery_schedule_logical_identity` proves that every PPM of the schedule commutes with
-every logical operator, and the four `TODO_emergent_CNOT_image_*` theorems state the logical-CNOT
+every logical operator, and the four `cnot_image_*_eq` theorems state the logical-CNOT
 images of the logical operators, which hold by `rfl` at the Pauli-algebra level; that the schedule
 implements a logical CNOT on states is not proved here.
 -/
@@ -731,7 +731,7 @@ theorem PauliString.toSymplectic_length (P : PauliString) :
 /-- **Symplectic representation of the identity string**: maps to a
     list of `2*n` `false` bits (no X bits, no Z bits). Direct unfold +
     `List.map_replicate` (each Pauli.I has `(false, false)` per
-    `Pauli.toSymplectic`) + `List.append_replicate`. -/
+    `Pauli.toSymplectic`), then the two runs of `false` join. -/
 theorem PauliString.toSymplectic_id (n : Nat) :
     (PauliString.id n).toSymplectic = List.replicate (2 * n) false := by
   unfold PauliString.toSymplectic PauliString.id

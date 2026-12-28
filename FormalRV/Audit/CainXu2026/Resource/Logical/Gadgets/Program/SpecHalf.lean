@@ -28,11 +28,9 @@ open FormalRV.QParamSpec.BasisRail
 
 /-! ### §21e The Clifford and measurement chains — the `Σ`s, and the two lookup tables
 
-`cliffDecQROM` reads `T[…]` (and, until S2, `czMasked` read `Tbar[…]`): the Clifford column is a
-function of the lookup data, not of the parameters alone.  §20 flagged that the numbers it
-reported were taken at `aenv = []`, where both tables read `0`, and warned that a future column
-"must not be validated only there".  These lemmas are stated at an arbitrary `tf : ℕ → ℕ`, so that
-warning is discharged for the spec side. -/
+`cliffDecQROM` reads `T[…]`: the Clifford column is a function of the lookup data, not of the
+parameters alone.  These lemmas are stated at an arbitrary table `tf : ℕ → ℕ`, not at the
+empty one. -/
 
 private theorem toN_of_natCast (n : Nat) : toN (((n : ℕ) : ℂ)) = n := by
   simp [toN, toI_natCast]

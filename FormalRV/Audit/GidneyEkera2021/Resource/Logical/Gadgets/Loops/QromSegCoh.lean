@@ -426,8 +426,7 @@ theorem measQROM_value (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
   exact evalF_sub_nat geDefs 63 c1 _ _ (2 ^ dv) 1 Nat.one_le_two_pow
     (evalF_pow_two_var geDefs 63 c1 "d" dv l1) (evalF_lit_any geDefs 63 c1 1)
 
-/-- **The array-Σ, two levels deep, over a `T` read.**  Same recipe as §13's `czMasked_value`;
-the extra `.app` level and the three-term index `tOff + base + a` are the only differences. -/
+/-- **The value of `cliffQROM`**, a double `Σ` over the table `T` read at `tOff + base + a`. -/
 theorem cliffQROM_value (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
     SExpr.evalF geDefs 64 (geCtxQ dim dv Wv base tOff tb)
         (SExpr.app "cliffQROM" [.var "d", .var "W", .var "base", .var "tOff"])

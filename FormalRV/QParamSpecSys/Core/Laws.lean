@@ -532,11 +532,9 @@ atomic latency yields `none` and the checker refuses rather than defaulting. -/
 theorem bank_params_parse :
     paramsOf bankBlock = some ⟨25, 50, 550, 250, 1000, 10000, 135000, 25⟩ := by decide
 
-/-- **Every duration is an atomic parameter, read from the parse.**
-
-Compare `Compile.opHold 3`: a `gate2q` at `d = 3` cycles = 3 000 ns against this machine's own
-50 ns — sixty times — and a `route` at `d + 3n`, growing with the operand count where this model is
-flat.  Those are the two conflicts the atomic model resolves, and this is them resolved. -/
+/-- **Every duration is an atomic parameter, read from the parse**, in nanoseconds: a `gate2q` takes
+this machine's own 50 ns, not a multiple of a code cycle, and a `route` is flat in the operand
+count. -/
 theorem bank_holds_are_atomic :
     (paramsOf bankBlock).map (fun P => opHoldNs P (.gate1q 0)) = some 25
       ∧ (paramsOf bankBlock).map (fun P => opHoldNs P (.gate2q 0)) = some 50
@@ -547,8 +545,7 @@ theorem bank_holds_are_atomic :
       ∧ (paramsOf bankBlock).map (fun P => opHoldNs P (.requestMagic 0)) = some 135000 := by
   decide
 
-/-- The route is flat in the operand count, unlike `Compile.routeHold`
-(`Compile.route_hold_grows_with_arity`). Routing two qubits and routing five cost the same. -/
+/-- The route is flat in the operand count: routing two qubits and routing five cost the same. -/
 theorem route_is_constant (P : SysParams) : opHoldNs P .route = P.routeLatencyNs := rfl
 
 /-! ## §3f. The side-condition, discharged by the artifact.

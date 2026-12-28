@@ -7,10 +7,10 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroCleanModularAddCo
 
 This module proves the controlled modular add-constant gate `sqir_style_controlledModAddConst_gate`
 correct. It shows every stage preserves the control qubit outside the workspace
-(`sqir_style_controlledModAddConst_candidate_preserves_control`), builds a locality stack of
+(`sqir_style_controlledModAddConst_preserves_control`), builds a locality stack of
 commutation lemmas with updates outside the workspace, and reduces the control-true branch to the
-clean modular adder (`sqir_style_controlledModAddConst_candidate_control_true_state_eq`). Combining
-both branches gives `sqir_style_controlledModAddConst_candidate_target_decode` (target
+clean modular adder (`sqir_style_controlledModAddConst_control_true_state_eq`). Combining
+both branches gives `sqir_style_controlledModAddConst_target_decode` (target
 `if control then (x + c) % N else x`) and the total theorem
 `sqir_style_controlledModAddConst_gate_clean`: well-typed on `sqir_modmult_rev_anc bits` qubits,
 read register 0, top carry and flag `false`, control preserved, with `q_start`-parametric and
@@ -99,13 +99,13 @@ theorem sqir_controlledCompareConst_preserves_control_outside
       controlIdx h_control_distinct g
 
 /-- **Control bit is preserved through the controlled
-mod-N add candidate.** -/
-theorem sqir_style_controlledModAddConst_candidate_preserves_control
+mod-N adder.** -/
+theorem sqir_style_controlledModAddConst_preserves_control
     (bits N c x controlIdx : Nat) (control : Bool)
     (hcontrol_out : controlIdx < 2 ∨ 2 + 2 * bits + 1 ≤ controlIdx)
     (hcontrol_ne_flag : controlIdx ≠ 1) :
     Gate.applyNat
-        (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+        (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
         (update (cuccaro_input_F 2 false 0 x) controlIdx control) controlIdx
       = control := by
   have h_control_distinct : ∀ i, i < bits → controlIdx ≠ 2 + 2 * i + 2 := by
@@ -115,7 +115,7 @@ theorem sqir_style_controlledModAddConst_candidate_preserves_control
     · omega
   show Gate.applyNat
       (seq (sqir_conditionalAddConstGate bits 2 c controlIdx)
-            (seq (sqir_style_compareConst_candidate bits 2 N 1)
+            (seq (sqir_style_compareConst bits 2 N 1)
                  (seq (sqir_conditionalSubConstGate bits 2 N 1)
                       (seq (sqir_controlledCompareConst bits 2 c controlIdx 1)
                            (Gate.CX controlIdx 1)))))
@@ -130,7 +130,7 @@ theorem sqir_style_controlledModAddConst_candidate_preserves_control
   rw [sqir_conditionalSubConstGate_preserves_outside bits 2 N 1 controlIdx
         _ h_control_distinct hcontrol_out]
   -- Stage 2 (compareConst N): preserves controlIdx via frame_outside.
-  rw [sqir_style_compareConst_candidate_frame_outside bits 2 N 1 _ controlIdx
+  rw [sqir_style_compareConst_frame_outside bits 2 N 1 _ controlIdx
         hcontrol_ne_flag hcontrol_out]
   -- Stage 1 (condAdd c controlIdx): the controlled add preserves its own flagPos = controlIdx.
   exact sqir_conditionalAddConstGate_flag_preserved bits 2 c x controlIdx control
@@ -138,10 +138,10 @@ theorem sqir_style_controlledModAddConst_candidate_preserves_control
 
 /-! ## X/CX commute helpers for locality
 
-The locality of the clean candidate needs per-stage commute lemmas
+The locality of the clean adder needs per-stage commute lemmas
 (addConst, compareConst, condSub, compareConst, X).  This section
 proves the X and CX ones; the sections below prove the others, the
-clean-candidate locality and the control=true state equality. -/
+clean-adder locality and the control=true state equality. -/
 
 /-- **X commute with update at outside position.** -/
 theorem Gate.applyNat_X_commute_update_outside_fun
@@ -237,15 +237,15 @@ theorem cuccaro_maj_chain_inv_commute_update_outside_workspace_fun
         exact (cuccaro_maj_chain_inv_frame_above bits q_start f p hp_above).symm
 
 /-- **Comparator commutes with `update` at outside position.** -/
-theorem sqir_style_compareConst_candidate_commute_update_outside_fun
+theorem sqir_style_compareConst_commute_update_outside_fun
     (bits q_start N flagPos controlIdx : Nat) (v : Bool) (f : Nat → Bool)
     (hcontrol_out : controlIdx < q_start ∨ q_start + 2 * bits + 1 ≤ controlIdx)
     (hcontrol_ne_flag : controlIdx ≠ flagPos) :
-    Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+    Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
         (update f controlIdx v)
-      = update (Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos) f)
+      = update (Gate.applyNat (sqir_style_compareConst bits q_start N flagPos) f)
               controlIdx v := by
-  unfold sqir_style_compareConst_candidate
+  unfold sqir_style_compareConst
   simp only [Gate.applyNat_seq]
   have h_ctrl_ne_top : controlIdx ≠ q_start + 2 * bits := by
     rcases hcontrol_out with hl | hr
@@ -290,63 +290,62 @@ theorem sqir_conditionalSubConstGate_commute_update_outside_fun
   exact sqir_conditionalAddConstGate_commute_update_outside_fun bits q_start (2^bits - N)
     flagPos controlIdx v f hcontrol_out hcontrol_ne_flag
 
-/-- **q_start-parametric clean modadd
-candidate commutes with `update` at controlIdx outside workspace ∪
-{flagPos}.**
+/-- **q_start-parametric clean modular adder commutes with `update` at controlIdx outside
+workspace ∪ {flagPos}.**
 
 q_start-parametric port of
-`sqir_style_modAddConst_clean_candidate_commute_update_control_outside`.
+`sqir_style_modAddConst_clean_commute_update_control_outside`.
 All sub-deps are q_start-parametric:
 - `cuccaro_addConstGate_commute_update_outside_workspace`
   (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean`);
-- `sqir_style_compareConst_candidate_commute_update_outside_fun` (CuccaroSQIRDirtyFlag.lean:3132);
+- `sqir_style_compareConst_commute_update_outside_fun` (CuccaroSQIRDirtyFlag.lean:3132);
 - `sqir_conditionalSubConstGate_commute_update_outside_fun` (:3174);
 - `Gate.applyNat_X_commute_update_outside_fun` (:3039, generic). -/
-theorem sqir_style_modAddConst_clean_candidate_commute_update_control_outside_qstart
+theorem sqir_style_modAddConst_clean_commute_update_control_outside_qstart
     (bits q_start N c controlIdx flagPos : Nat) (v : Bool) (f : Nat → Bool)
     (hcontrol_out : controlIdx < q_start ∨ q_start + 2 * bits + 1 ≤ controlIdx)
     (hcontrol_ne_flag : controlIdx ≠ flagPos) :
-    Gate.applyNat (sqir_style_modAddConst_clean_candidate bits q_start N c flagPos)
+    Gate.applyNat (sqir_style_modAddConst_clean bits q_start N c flagPos)
         (update f controlIdx v)
-      = update (Gate.applyNat (sqir_style_modAddConst_clean_candidate bits q_start N c flagPos) f)
+      = update (Gate.applyNat (sqir_style_modAddConst_clean bits q_start N c flagPos) f)
               controlIdx v := by
-  unfold sqir_style_modAddConst_clean_candidate sqir_style_modAddConst_dirtyFlag_candidate
+  unfold sqir_style_modAddConst_clean sqir_style_modAddConst_dirtyFlag
   simp only [Gate.applyNat_seq]
   rw [cuccaro_addConstGate_commute_update_outside_workspace bits q_start c controlIdx v f
         hcontrol_out]
-  rw [sqir_style_compareConst_candidate_commute_update_outside_fun bits q_start N flagPos
+  rw [sqir_style_compareConst_commute_update_outside_fun bits q_start N flagPos
         controlIdx v _ hcontrol_out hcontrol_ne_flag]
   rw [sqir_conditionalSubConstGate_commute_update_outside_fun bits q_start N flagPos
         controlIdx v _ hcontrol_out hcontrol_ne_flag]
-  rw [sqir_style_compareConst_candidate_commute_update_outside_fun bits q_start c flagPos
+  rw [sqir_style_compareConst_commute_update_outside_fun bits q_start c flagPos
         controlIdx v _ hcontrol_out hcontrol_ne_flag]
   rw [Gate.applyNat_X_commute_update_outside_fun flagPos controlIdx v _ hcontrol_ne_flag]
 
 /-- **q_start-parametric control=true
-state equality for the controlled mod-N add candidate.**
+state equality for the controlled mod-N adder.**
 
 q_start-parametric port of
-`sqir_style_controlledModAddConst_candidate_control_true_state_eq`.
+`sqir_style_controlledModAddConst_control_true_state_eq`.
 The 5-stage rewrite chain is mirrored with `2 → q_start`, `1 →
 flagPos`, free `controlIdx`, with the standard outside-workspace
 hypotheses on both `controlIdx` and `flagPos`, plus distinctness.
 
-The state-equality lifts the controlled candidate's action (under
-external control = true) to the uncontrolled clean candidate
+The state-equality lifts the controlled adder's action (under
+external control = true) to the uncontrolled clean adder
 applied to `cuccaro_input_F q_start false 0 x`, with the
 `controlIdx` slot pinned to `true` on both sides.
 
 Dependencies (all q_start-parametric):
-- `sqir_style_modAddConst_clean_candidate_commute_update_control_outside_qstart`
+- `sqir_style_modAddConst_clean_commute_update_control_outside_qstart`
   (above);
 - `sqir_conditionalAddConstGate_apply_true_fun`
   (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean`);
 - `sqir_conditionalSubConstGate_preserves_outside` (:2951);
-- `sqir_style_compareConst_candidate_frame_outside` (:175);
+- `sqir_style_compareConst_frame_outside` (:175);
 - `cuccaro_addConstGate_preserves_outside_workspace_at` (:2918);
 - `sqir_controlledCompareConst_at_control_true_eq_unmasked_fun` (:2091);
 - `Gate.applyNat_CX_at_control_true_eq_X_fun` (generic CX). -/
-theorem sqir_style_controlledModAddConst_candidate_control_true_state_eq_qstart
+theorem sqir_style_controlledModAddConst_control_true_state_eq_qstart
     (bits q_start N c x controlIdx flagPos : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (hc_pos : 0 < c) (hc : c < N) (hx : x < N)
@@ -354,10 +353,10 @@ theorem sqir_style_controlledModAddConst_candidate_control_true_state_eq_qstart
     (hflag_out : flagPos < q_start ∨ q_start + 2 * bits + 1 ≤ flagPos)
     (hcontrol_ne_flag : controlIdx ≠ flagPos) :
     Gate.applyNat
-        (sqir_style_controlledModAddConst_candidate bits q_start N c controlIdx flagPos)
+        (sqir_style_controlledModAddConst bits q_start N c controlIdx flagPos)
         (update (cuccaro_input_F q_start false 0 x) controlIdx true)
       = update (Gate.applyNat
-                  (sqir_style_modAddConst_clean_candidate bits q_start N c flagPos)
+                  (sqir_style_modAddConst_clean bits q_start N c flagPos)
                   (update (cuccaro_input_F q_start false 0 x) flagPos false))
               controlIdx true := by
   have h_x_lt : x < 2 ^ bits := Nat.lt_of_lt_of_le hx hN
@@ -370,11 +369,11 @@ theorem sqir_style_controlledModAddConst_candidate_control_true_state_eq_qstart
     · rw [hq, update_eq]; exact h_F_at_flag.symm
     · rw [update_neq _ _ _ _ hq]
   rw [h_F_flag_eq]
-  rw [← sqir_style_modAddConst_clean_candidate_commute_update_control_outside_qstart bits q_start
+  rw [← sqir_style_modAddConst_clean_commute_update_control_outside_qstart bits q_start
         N c controlIdx flagPos true (cuccaro_input_F q_start false 0 x) hcontrol_out
         hcontrol_ne_flag]
-  unfold sqir_style_controlledModAddConst_candidate sqir_style_modAddConst_clean_candidate
-    sqir_style_modAddConst_dirtyFlag_candidate
+  unfold sqir_style_controlledModAddConst sqir_style_modAddConst_clean
+    sqir_style_modAddConst_dirtyFlag
   simp only [Gate.applyNat_seq]
   have h_input_ctrl :
       (update (cuccaro_input_F q_start false 0 x) controlIdx true) controlIdx = true :=
@@ -389,12 +388,12 @@ theorem sqir_style_controlledModAddConst_candidate_control_true_state_eq_qstart
         h_input_ctrl hcontrol_out]
   have h_state3_ctrl :
       Gate.applyNat (sqir_conditionalSubConstGate bits q_start N flagPos)
-        (Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+        (Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
           (Gate.applyNat (cuccaro_addConstGate bits q_start c)
             (update (cuccaro_input_F q_start false 0 x) controlIdx true))) controlIdx = true := by
     rw [sqir_conditionalSubConstGate_preserves_outside bits q_start N flagPos controlIdx _
           h_control_distinct hcontrol_out]
-    rw [sqir_style_compareConst_candidate_frame_outside bits q_start N flagPos _ controlIdx
+    rw [sqir_style_compareConst_frame_outside bits q_start N flagPos _ controlIdx
           hcontrol_ne_flag hcontrol_out]
     rw [cuccaro_addConstGate_preserves_outside_workspace_at bits q_start c controlIdx _
           hcontrol_out]
@@ -402,35 +401,35 @@ theorem sqir_style_controlledModAddConst_candidate_control_true_state_eq_qstart
   rw [sqir_controlledCompareConst_at_control_true_eq_unmasked_fun bits q_start c controlIdx
         flagPos _ h_control_distinct hcontrol_out hcontrol_ne_flag h_state3_ctrl]
   have h_state4_ctrl :
-      Gate.applyNat (sqir_style_compareConst_candidate bits q_start c flagPos)
+      Gate.applyNat (sqir_style_compareConst bits q_start c flagPos)
         (Gate.applyNat (sqir_conditionalSubConstGate bits q_start N flagPos)
-          (Gate.applyNat (sqir_style_compareConst_candidate bits q_start N flagPos)
+          (Gate.applyNat (sqir_style_compareConst bits q_start N flagPos)
             (Gate.applyNat (cuccaro_addConstGate bits q_start c)
               (update (cuccaro_input_F q_start false 0 x) controlIdx true)))) controlIdx =
               true := by
-    rw [sqir_style_compareConst_candidate_frame_outside bits q_start c flagPos _ controlIdx
+    rw [sqir_style_compareConst_frame_outside bits q_start c flagPos _ controlIdx
           hcontrol_ne_flag hcontrol_out]
     exact h_state3_ctrl
   rw [Gate.applyNat_CX_at_control_true_eq_X_fun controlIdx flagPos _ h_state4_ctrl]
 
-/-- **Clean modadd candidate commutes with `update` at
+/-- **Clean modular adder commutes with `update` at
 controlIdx outside workspace ∪ {flagPos = 1}.** -/
-theorem sqir_style_modAddConst_clean_candidate_commute_update_control_outside
+theorem sqir_style_modAddConst_clean_commute_update_control_outside
     (bits N c controlIdx : Nat) (v : Bool) (f : Nat → Bool)
     (hcontrol_out : controlIdx < 2 ∨ 2 + 2 * bits + 1 ≤ controlIdx)
     (hcontrol_ne_flag : controlIdx ≠ 1) :
-    Gate.applyNat (sqir_style_modAddConst_clean_candidate bits 2 N c 1)
+    Gate.applyNat (sqir_style_modAddConst_clean bits 2 N c 1)
         (update f controlIdx v)
-      = update (Gate.applyNat (sqir_style_modAddConst_clean_candidate bits 2 N c 1) f)
+      = update (Gate.applyNat (sqir_style_modAddConst_clean bits 2 N c 1) f)
               controlIdx v := by
-  unfold sqir_style_modAddConst_clean_candidate sqir_style_modAddConst_dirtyFlag_candidate
+  unfold sqir_style_modAddConst_clean sqir_style_modAddConst_dirtyFlag
   simp only [Gate.applyNat_seq]
   rw [cuccaro_addConstGate_commute_update_outside_workspace bits 2 c controlIdx v f hcontrol_out]
-  rw [sqir_style_compareConst_candidate_commute_update_outside_fun bits 2 N 1 controlIdx v _
+  rw [sqir_style_compareConst_commute_update_outside_fun bits 2 N 1 controlIdx v _
         hcontrol_out hcontrol_ne_flag]
   rw [sqir_conditionalSubConstGate_commute_update_outside_fun bits 2 N 1 controlIdx v _
         hcontrol_out hcontrol_ne_flag]
-  rw [sqir_style_compareConst_candidate_commute_update_outside_fun bits 2 c 1 controlIdx v _
+  rw [sqir_style_compareConst_commute_update_outside_fun bits 2 c 1 controlIdx v _
         hcontrol_out hcontrol_ne_flag]
   rw [Gate.applyNat_X_commute_update_outside_fun 1 controlIdx v _ hcontrol_ne_flag]
 
@@ -479,16 +478,16 @@ theorem cuccaro_read_val_update_outside_workspace
     rw [ih h_ih]
 
 /-- **control=true state equality for the controlled
-mod-N add candidate.** -/
-theorem sqir_style_controlledModAddConst_candidate_control_true_state_eq
+mod-N adder.** -/
+theorem sqir_style_controlledModAddConst_control_true_state_eq
     (bits N c x controlIdx : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (hc_pos : 0 < c) (hc : c < N) (hx : x < N)
     (hcontrol_out : controlIdx < 2 ∨ 2 + 2 * bits + 1 ≤ controlIdx)
     (hcontrol_ne_flag : controlIdx ≠ 1) :
-    Gate.applyNat (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+    Gate.applyNat (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
         (update (cuccaro_input_F 2 false 0 x) controlIdx true)
-      = update (Gate.applyNat (sqir_style_modAddConst_clean_candidate bits 2 N c 1)
+      = update (Gate.applyNat (sqir_style_modAddConst_clean bits 2 N c 1)
                   (update (cuccaro_input_F 2 false 0 x) 1 false)) controlIdx true := by
   have h_F_at_1 : cuccaro_input_F 2 false 0 x 1 = false := by
     unfold cuccaro_input_F; rw [ite_eq_left (by omega : (1 : Nat) < 2)]
@@ -499,10 +498,10 @@ theorem sqir_style_controlledModAddConst_candidate_control_true_state_eq
     · rw [hq, update_eq]; exact h_F_at_1.symm
     · rw [update_neq _ _ _ _ hq]
   rw [h_F_1_eq]
-  rw [← sqir_style_modAddConst_clean_candidate_commute_update_control_outside bits N c
+  rw [← sqir_style_modAddConst_clean_commute_update_control_outside bits N c
         controlIdx true (cuccaro_input_F 2 false 0 x) hcontrol_out hcontrol_ne_flag]
-  unfold sqir_style_controlledModAddConst_candidate sqir_style_modAddConst_clean_candidate
-    sqir_style_modAddConst_dirtyFlag_candidate
+  unfold sqir_style_controlledModAddConst sqir_style_modAddConst_clean
+    sqir_style_modAddConst_dirtyFlag
   simp only [Gate.applyNat_seq]
   have h_input_ctrl : (update (cuccaro_input_F 2 false 0 x) controlIdx true) controlIdx = true :=
     update_eq _ _ _
@@ -516,24 +515,24 @@ theorem sqir_style_controlledModAddConst_candidate_control_true_state_eq
         h_input_ctrl hcontrol_out]
   have h_state3_ctrl :
       Gate.applyNat (sqir_conditionalSubConstGate bits 2 N 1)
-        (Gate.applyNat (sqir_style_compareConst_candidate bits 2 N 1)
+        (Gate.applyNat (sqir_style_compareConst bits 2 N 1)
           (Gate.applyNat (cuccaro_addConstGate bits 2 c)
             (update (cuccaro_input_F 2 false 0 x) controlIdx true))) controlIdx = true := by
     rw [sqir_conditionalSubConstGate_preserves_outside bits 2 N 1 controlIdx _
           h_control_distinct hcontrol_out]
-    rw [sqir_style_compareConst_candidate_frame_outside bits 2 N 1 _ controlIdx
+    rw [sqir_style_compareConst_frame_outside bits 2 N 1 _ controlIdx
           hcontrol_ne_flag hcontrol_out]
     rw [cuccaro_addConstGate_preserves_outside_workspace_at bits 2 c controlIdx _ hcontrol_out]
     exact h_input_ctrl
   rw [sqir_controlledCompareConst_at_control_true_eq_unmasked_fun bits 2 c controlIdx 1 _
         h_control_distinct hcontrol_out hcontrol_ne_flag h_state3_ctrl]
   have h_state4_ctrl :
-      Gate.applyNat (sqir_style_compareConst_candidate bits 2 c 1)
+      Gate.applyNat (sqir_style_compareConst bits 2 c 1)
         (Gate.applyNat (sqir_conditionalSubConstGate bits 2 N 1)
-          (Gate.applyNat (sqir_style_compareConst_candidate bits 2 N 1)
+          (Gate.applyNat (sqir_style_compareConst bits 2 N 1)
             (Gate.applyNat (cuccaro_addConstGate bits 2 c)
               (update (cuccaro_input_F 2 false 0 x) controlIdx true)))) controlIdx = true := by
-    rw [sqir_style_compareConst_candidate_frame_outside bits 2 c 1 _ controlIdx
+    rw [sqir_style_compareConst_frame_outside bits 2 c 1 _ controlIdx
           hcontrol_ne_flag hcontrol_out]
     exact h_state3_ctrl
   rw [Gate.applyNat_CX_at_control_true_eq_X_fun controlIdx 1 _ h_state4_ctrl]
@@ -541,17 +540,17 @@ theorem sqir_style_controlledModAddConst_candidate_control_true_state_eq
 /-- **q_start-parametric control=true target decode.**
 
 q_start-parametric port of
-`sqir_style_controlledModAddConst_candidate_target_decode_control_true`.
+`sqir_style_controlledModAddConst_target_decode_control_true`.
 Three-step thin consequence of the state equality
-`sqir_style_controlledModAddConst_candidate_control_true_state_eq_qstart`:
+`sqir_style_controlledModAddConst_control_true_state_eq_qstart`:
 1. rewrite via `_control_true_state_eq_qstart` to expose the
-   uncontrolled clean candidate applied to `cuccaro_input_F q_start`
+   uncontrolled clean adder applied to `cuccaro_input_F q_start`
    with the `controlIdx` slot wrapped in `update _ controlIdx true`;
 2. strip the outer `update controlIdx true` via
    `cuccaro_target_val_update_outside_workspace` (controlIdx lies
    outside the workspace by hypothesis);
 3. close with `_modAddConst_clean_candidate_target_decode_qstart`. -/
-theorem sqir_style_controlledModAddConst_candidate_target_decode_control_true_qstart
+theorem sqir_style_controlledModAddConst_target_decode_control_true_qstart
     (bits q_start N c x controlIdx flagPos : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (hc_pos : 0 < c) (hc : c < N) (hx : x < N)
@@ -560,50 +559,50 @@ theorem sqir_style_controlledModAddConst_candidate_target_decode_control_true_qs
     (hcontrol_ne_flag : controlIdx ≠ flagPos) :
     cuccaro_target_val bits q_start
         (Gate.applyNat
-          (sqir_style_controlledModAddConst_candidate bits q_start N c controlIdx flagPos)
+          (sqir_style_controlledModAddConst bits q_start N c controlIdx flagPos)
           (update (cuccaro_input_F q_start false 0 x) controlIdx true))
       = (x + c) % N := by
-  rw [sqir_style_controlledModAddConst_candidate_control_true_state_eq_qstart
+  rw [sqir_style_controlledModAddConst_control_true_state_eq_qstart
         bits q_start N c x controlIdx flagPos hbits hN_pos hN hN2 hc_pos hc hx
         hcontrol_out hflag_out hcontrol_ne_flag]
   rw [cuccaro_target_val_update_outside_workspace bits q_start controlIdx true _ hcontrol_out]
-  exact sqir_style_modAddConst_clean_candidate_target_decode_qstart
+  exact sqir_style_modAddConst_clean_target_decode_qstart
     bits q_start N c x flagPos hbits hN_pos hN hN2 hc_pos hc hx hflag_out
 
 /-- **control=true target decode.** -/
-theorem sqir_style_controlledModAddConst_candidate_target_decode_control_true
+theorem sqir_style_controlledModAddConst_target_decode_control_true
     (bits N c x controlIdx : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (hc_pos : 0 < c) (hc : c < N) (hx : x < N)
     (hcontrol_out : controlIdx < 2 ∨ 2 + 2 * bits + 1 ≤ controlIdx)
     (hcontrol_ne_flag : controlIdx ≠ 1) :
     cuccaro_target_val bits 2
-        (Gate.applyNat (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+        (Gate.applyNat (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
           (update (cuccaro_input_F 2 false 0 x) controlIdx true))
       = (x + c) % N := by
-  rw [sqir_style_controlledModAddConst_candidate_control_true_state_eq bits N c x controlIdx
+  rw [sqir_style_controlledModAddConst_control_true_state_eq bits N c x controlIdx
         hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag]
   rw [cuccaro_target_val_update_outside_workspace bits 2 controlIdx true _ hcontrol_out]
-  exact sqir_style_modAddConst_clean_candidate_target_decode bits N c x hbits hN_pos hN hN2
+  exact sqir_style_modAddConst_clean_target_decode bits N c x hbits hN_pos hN hN2
     hc_pos hc hx
 
-/-- **q_start-parametric clean-candidate
-flag restoration.**  At `flagPos`, the uncontrolled clean candidate
+/-- **q_start-parametric clean-adder
+flag restoration.**  At `flagPos`, the uncontrolled clean adder
 restores the flag to `false`.  Direct q_start port of
-`sqir_style_modAddConst_clean_candidate_flag_restored` (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroCleanModularAddCorrectness/CleanIdentityAndTotalTheorem.lean`). -/
-theorem sqir_style_modAddConst_clean_candidate_flag_restored_qstart
+`sqir_style_modAddConst_clean_flag_restored` (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroCleanModularAddCorrectness/CleanIdentityAndTotalTheorem.lean`). -/
+theorem sqir_style_modAddConst_clean_flag_restored_qstart
     (bits q_start N c x flagPos : Nat)
     (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (hc_pos : 0 < c) (hc : c < N) (hx : x < N)
     (hflag_out : flagPos < q_start ∨ q_start + 2 * bits + 1 ≤ flagPos) :
     Gate.applyNat
-        (sqir_style_modAddConst_clean_candidate bits q_start N c flagPos)
+        (sqir_style_modAddConst_clean bits q_start N c flagPos)
         (update (cuccaro_input_F q_start false 0 x) flagPos false) flagPos
       = false := by
   show Gate.applyNat
-      (seq (sqir_style_modAddConst_dirtyFlag_candidate bits q_start N c flagPos)
-            (seq (sqir_style_compareConst_candidate bits q_start c flagPos)
+      (seq (sqir_style_modAddConst_dirtyFlag bits q_start N c flagPos)
+            (seq (sqir_style_compareConst bits q_start c flagPos)
                  (Gate.X flagPos)))
       _ _ = _
   simp only [Gate.applyNat_seq]
@@ -618,7 +617,7 @@ theorem sqir_style_modAddConst_clean_candidate_flag_restored_qstart
     Nat.lt_of_lt_of_le (Nat.mod_lt _ hN_pos) hN
   rw [Gate.applyNat_X]
   rw [update_eq]
-  rw [sqir_style_compareConst_candidate_flag_xor bits q_start c ((x + c) % N) flagPos
+  rw [sqir_style_compareConst_flag_xor bits q_start c ((x + c) % N) flagPos
         (decide (N ≤ x + c)) hc_pos (by omega : c ≤ 2 ^ bits) h_xc_mod_N_lt hflag_out]
   rw [decide_c_le_xc_mod_N_eq_not_decide_N_le_xc N x c hN_pos hc_pos hx hc]
   cases decide (N ≤ x + c) <;> rfl
@@ -626,7 +625,7 @@ theorem sqir_style_modAddConst_clean_candidate_flag_restored_qstart
 /-- **q_start-parametric control=true workspace bundle.**
 
 4-conjunct workspace bundle when the external control bit is
-`true`.  After applying the controlled mod-N add candidate to
+`true`.  After applying the controlled mod-N adder to
 `(update (cuccaro_input_F q_start false 0 x) controlIdx true)`:
 
 1. `cuccaro_read_val` (read register) = 0;
@@ -637,7 +636,7 @@ theorem sqir_style_modAddConst_clean_candidate_flag_restored_qstart
 Proof strategy mirrors the hard-coded version (line 3481+) but uses
 the `_control_true_state_eq_qstart` state-eq + inline read/top-carry computation +
 `_flag_restored_qstart` (helper above). -/
-theorem sqir_style_controlledModAddConst_candidate_workspace_control_true_qstart
+theorem sqir_style_controlledModAddConst_workspace_control_true_qstart
     (bits q_start N c x controlIdx flagPos : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (hc_pos : 0 < c) (hc : c < N) (hx : x < N)
@@ -646,22 +645,22 @@ theorem sqir_style_controlledModAddConst_candidate_workspace_control_true_qstart
     (hcontrol_ne_flag : controlIdx ≠ flagPos) :
     cuccaro_read_val bits q_start
           (Gate.applyNat
-            (sqir_style_controlledModAddConst_candidate bits q_start N c controlIdx flagPos)
+            (sqir_style_controlledModAddConst bits q_start N c controlIdx flagPos)
             (update (cuccaro_input_F q_start false 0 x) controlIdx true))
         = 0
     ∧ Gate.applyNat
-          (sqir_style_controlledModAddConst_candidate bits q_start N c controlIdx flagPos)
+          (sqir_style_controlledModAddConst bits q_start N c controlIdx flagPos)
           (update (cuccaro_input_F q_start false 0 x) controlIdx true) (q_start + 2 * bits)
         = false
     ∧ Gate.applyNat
-          (sqir_style_controlledModAddConst_candidate bits q_start N c controlIdx flagPos)
+          (sqir_style_controlledModAddConst bits q_start N c controlIdx flagPos)
           (update (cuccaro_input_F q_start false 0 x) controlIdx true) flagPos
         = false
     ∧ Gate.applyNat
-          (sqir_style_controlledModAddConst_candidate bits q_start N c controlIdx flagPos)
+          (sqir_style_controlledModAddConst bits q_start N c controlIdx flagPos)
           (update (cuccaro_input_F q_start false 0 x) controlIdx true) controlIdx
         = true := by
-  rw [sqir_style_controlledModAddConst_candidate_control_true_state_eq_qstart
+  rw [sqir_style_controlledModAddConst_control_true_state_eq_qstart
         bits q_start N c x controlIdx flagPos hbits hN_pos hN hN2 hc_pos hc hx
         hcontrol_out hflag_out hcontrol_ne_flag]
   have h_flag_distinct : ∀ j, j < bits → flagPos ≠ q_start + 2 * j + 2 := by
@@ -676,15 +675,15 @@ theorem sqir_style_controlledModAddConst_candidate_workspace_control_true_qstart
     rw [cuccaro_read_val_update_outside_workspace bits q_start controlIdx true _ hcontrol_out]
     show cuccaro_read_val bits q_start
         (Gate.applyNat
-          (seq (sqir_style_modAddConst_dirtyFlag_candidate bits q_start N c flagPos)
-                (seq (sqir_style_compareConst_candidate bits q_start c flagPos)
+          (seq (sqir_style_modAddConst_dirtyFlag bits q_start N c flagPos)
+                (seq (sqir_style_compareConst bits q_start c flagPos)
                      (Gate.X flagPos))) _) = 0
     simp only [Gate.applyNat_seq]
     rw [sqir_style_modAddConst_dirtyFlag_state_eq bits q_start N c x flagPos
           hbits hN_pos hN hN2 hx hc h_flag_distinct hflag_out]
     have h_eq : cuccaro_read_val bits q_start
         (Gate.applyNat (Gate.X flagPos)
-          (Gate.applyNat (sqir_style_compareConst_candidate bits q_start c flagPos)
+          (Gate.applyNat (sqir_style_compareConst bits q_start c flagPos)
             (update (cuccaro_input_F q_start false 0 ((x + c) % N)) flagPos
               (decide (N ≤ x + c)))))
       = 0 % 2 ^ bits := by
@@ -696,7 +695,7 @@ theorem sqir_style_controlledModAddConst_candidate_workspace_control_true_qstart
         · omega
       rw [Gate.applyNat_X]
       rw [update_neq _ _ _ _ h_pos_ne_flag]
-      rw [sqir_style_compareConst_candidate_workspace_restored_at_general bits q_start c flagPos _
+      rw [sqir_style_compareConst_workspace_restored_at_general bits q_start c flagPos _
             hflag_out (q_start + 2 * i + 2) (by omega) (by omega)]
       rw [update_neq _ _ _ _ h_pos_ne_flag]
       rw [cuccaro_input_F_at_a q_start i false 0 ((x + c) % N)]
@@ -708,8 +707,8 @@ theorem sqir_style_controlledModAddConst_candidate_workspace_control_true_qstart
       · omega
     rw [update_neq _ _ _ _ h_top_ne_ctrl]
     show Gate.applyNat
-        (seq (sqir_style_modAddConst_dirtyFlag_candidate bits q_start N c flagPos)
-              (seq (sqir_style_compareConst_candidate bits q_start c flagPos)
+        (seq (sqir_style_modAddConst_dirtyFlag bits q_start N c flagPos)
+              (seq (sqir_style_compareConst bits q_start c flagPos)
                    (Gate.X flagPos))) _ _ = _
     simp only [Gate.applyNat_seq]
     rw [sqir_style_modAddConst_dirtyFlag_state_eq bits q_start N c x flagPos
@@ -720,7 +719,7 @@ theorem sqir_style_controlledModAddConst_candidate_workspace_control_true_qstart
       · omega
     rw [Gate.applyNat_X]
     rw [update_neq _ _ _ _ h_top_ne_flag]
-    rw [sqir_style_compareConst_candidate_workspace_restored_at_general bits q_start c flagPos _
+    rw [sqir_style_compareConst_workspace_restored_at_general bits q_start c flagPos _
           hflag_out (q_start + 2 * bits) (by omega) (by omega)]
     rw [update_neq _ _ _ _ h_top_ne_flag]
     have h_eq : q_start + 2 * bits = q_start + 2 * (bits - 1) + 2 := by omega
@@ -728,35 +727,35 @@ theorem sqir_style_controlledModAddConst_candidate_workspace_control_true_qstart
     simp [Nat.zero_testBit]
   · -- flag = false.
     rw [update_neq _ _ _ _ hcontrol_ne_flag.symm]
-    exact sqir_style_modAddConst_clean_candidate_flag_restored_qstart bits q_start N c x flagPos
+    exact sqir_style_modAddConst_clean_flag_restored_qstart bits q_start N c x flagPos
       hbits hN_pos hN hN2 hc_pos hc hx hflag_out
   · -- controlIdx = true.
     exact update_eq _ _ _
 
 /-- **control=true workspace bundle (4-conjunct).** -/
-theorem sqir_style_controlledModAddConst_candidate_workspace_control_true
+theorem sqir_style_controlledModAddConst_workspace_control_true
     (bits N c x controlIdx : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (hc_pos : 0 < c) (hc : c < N) (hx : x < N)
     (hcontrol_out : controlIdx < 2 ∨ 2 + 2 * bits + 1 ≤ controlIdx)
     (hcontrol_ne_flag : controlIdx ≠ 1) :
     cuccaro_read_val bits 2
-          (Gate.applyNat (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+          (Gate.applyNat (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
             (update (cuccaro_input_F 2 false 0 x) controlIdx true))
         = 0
-    ∧ Gate.applyNat (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+    ∧ Gate.applyNat (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
           (update (cuccaro_input_F 2 false 0 x) controlIdx true) (2 + 2 * bits)
         = false
-    ∧ Gate.applyNat (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+    ∧ Gate.applyNat (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
           (update (cuccaro_input_F 2 false 0 x) controlIdx true) 1
         = false
-    ∧ Gate.applyNat (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+    ∧ Gate.applyNat (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
           (update (cuccaro_input_F 2 false 0 x) controlIdx true) controlIdx
         = true := by
-  rw [sqir_style_controlledModAddConst_candidate_control_true_state_eq bits N c x controlIdx
+  rw [sqir_style_controlledModAddConst_control_true_state_eq bits N c x controlIdx
         hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag]
   obtain ⟨_, _, h_rd, h_tc, h_fl⟩ :=
-    sqir_style_modAddConst_clean_candidate_clean bits N c x hbits hN_pos hN hN2 hc_pos hc hx
+    sqir_style_modAddConst_clean_clean bits N c x hbits hN_pos hN hN2 hc_pos hc hx
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [cuccaro_read_val_update_outside_workspace bits 2 controlIdx true _ hcontrol_out]
     exact h_rd
@@ -773,59 +772,59 @@ theorem sqir_style_controlledModAddConst_candidate_workspace_control_true
 /-! ## Combined theorems (case-split on control). -/
 
 /-- **Combined controlled target decode.** -/
-theorem sqir_style_controlledModAddConst_candidate_target_decode
+theorem sqir_style_controlledModAddConst_target_decode
     (bits N c x controlIdx : Nat) (control : Bool) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (hc_pos : 0 < c) (hc : c < N) (hx : x < N)
     (hcontrol_out : controlIdx < 2 ∨ 2 + 2 * bits + 1 ≤ controlIdx)
     (hcontrol_ne_flag : controlIdx ≠ 1) :
     cuccaro_target_val bits 2
-        (Gate.applyNat (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+        (Gate.applyNat (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
           (update (cuccaro_input_F 2 false 0 x) controlIdx control))
       = if control then (x + c) % N else x := by
   cases control
   · simp only [Bool.false_eq_true, ite_false]
-    exact sqir_style_controlledModAddConst_candidate_target_decode_control_false bits N c x
+    exact sqir_style_controlledModAddConst_target_decode_control_false bits N c x
       controlIdx hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag
   · simp only [ite_true]
-    exact sqir_style_controlledModAddConst_candidate_target_decode_control_true bits N c x
+    exact sqir_style_controlledModAddConst_target_decode_control_true bits N c x
       controlIdx hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag
 
 /-- **Combined workspace bundle.** -/
-theorem sqir_style_controlledModAddConst_candidate_workspace
+theorem sqir_style_controlledModAddConst_workspace
     (bits N c x controlIdx : Nat) (control : Bool) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (hc_pos : 0 < c) (hc : c < N) (hx : x < N)
     (hcontrol_out : controlIdx < 2 ∨ 2 + 2 * bits + 1 ≤ controlIdx)
     (hcontrol_ne_flag : controlIdx ≠ 1) :
     cuccaro_read_val bits 2
-          (Gate.applyNat (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+          (Gate.applyNat (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
             (update (cuccaro_input_F 2 false 0 x) controlIdx control))
         = 0
-    ∧ Gate.applyNat (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+    ∧ Gate.applyNat (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
           (update (cuccaro_input_F 2 false 0 x) controlIdx control) (2 + 2 * bits)
         = false
-    ∧ Gate.applyNat (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+    ∧ Gate.applyNat (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
           (update (cuccaro_input_F 2 false 0 x) controlIdx control) 1
         = false
-    ∧ Gate.applyNat (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+    ∧ Gate.applyNat (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
           (update (cuccaro_input_F 2 false 0 x) controlIdx control) controlIdx
         = control := by
   cases control
-  · exact sqir_style_controlledModAddConst_candidate_workspace_control_false bits N c x
+  · exact sqir_style_controlledModAddConst_workspace_control_false bits N c x
       controlIdx hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag
-  · exact sqir_style_controlledModAddConst_candidate_workspace_control_true bits N c x
+  · exact sqir_style_controlledModAddConst_workspace_control_true bits N c x
       controlIdx hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag
 
-/-! ## Candidate clean bundle and total wrapper. -/
+/-! ## Clean bundle and total wrapper. -/
 
 /-- **q_start-parametric controlled
-candidate clean bundle (combined over both control branches).**
+adder clean bundle (combined over both control branches).**
 
 6-conjunct bundle parametric in `q_start`, `flagPos`, `controlIdx`,
 `dim`, and `control : Bool`:
 
-1. `Gate.WellTyped dim` of the candidate gate;
+1. `Gate.WellTyped dim` of the gate;
 2. target decode = `if control then (x + c) % N else x`;
 3. read register = 0;
 4. position `q_start + 2 * bits` (top carry) = false;
@@ -839,7 +838,7 @@ control-independent `Gate.WellTyped`, then assembles the remaining
 five conjuncts from `_target_decode_control_true_qstart`
 and `_workspace_control_true_qstart`.  No further
 arithmetic. -/
-theorem sqir_style_controlledModAddConst_candidate_clean_qstart
+theorem sqir_style_controlledModAddConst_clean_qstart
     (bits q_start N c x dim controlIdx flagPos : Nat) (control : Bool)
     (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -851,32 +850,32 @@ theorem sqir_style_controlledModAddConst_candidate_clean_qstart
     (h_control_lt_dim : controlIdx < dim)
     (h_flag_lt_dim : flagPos < dim) :
     Gate.WellTyped dim
-        (sqir_style_controlledModAddConst_candidate bits q_start N c controlIdx flagPos)
+        (sqir_style_controlledModAddConst bits q_start N c controlIdx flagPos)
     ∧ cuccaro_target_val bits q_start
           (Gate.applyNat
-            (sqir_style_controlledModAddConst_candidate bits q_start N c controlIdx flagPos)
+            (sqir_style_controlledModAddConst bits q_start N c controlIdx flagPos)
             (update (cuccaro_input_F q_start false 0 x) controlIdx control))
         = (if control then (x + c) % N else x)
     ∧ cuccaro_read_val bits q_start
           (Gate.applyNat
-            (sqir_style_controlledModAddConst_candidate bits q_start N c controlIdx flagPos)
+            (sqir_style_controlledModAddConst bits q_start N c controlIdx flagPos)
             (update (cuccaro_input_F q_start false 0 x) controlIdx control)) = 0
     ∧ Gate.applyNat
-          (sqir_style_controlledModAddConst_candidate bits q_start N c controlIdx flagPos)
+          (sqir_style_controlledModAddConst bits q_start N c controlIdx flagPos)
           (update (cuccaro_input_F q_start false 0 x) controlIdx control) (q_start + 2 * bits)
         = false
     ∧ Gate.applyNat
-          (sqir_style_controlledModAddConst_candidate bits q_start N c controlIdx flagPos)
+          (sqir_style_controlledModAddConst bits q_start N c controlIdx flagPos)
           (update (cuccaro_input_F q_start false 0 x) controlIdx control) flagPos
         = false
     ∧ Gate.applyNat
-          (sqir_style_controlledModAddConst_candidate bits q_start N c controlIdx flagPos)
+          (sqir_style_controlledModAddConst bits q_start N c controlIdx flagPos)
           (update (cuccaro_input_F q_start false 0 x) controlIdx control) controlIdx
         = control := by
   cases control with
   | false =>
     obtain ⟨h_wt, h_tgt, h_rd, h_tc, h_fl, h_ctrl⟩ :=
-      sqir_style_controlledModAddConst_candidate_clean_control_false_qstart
+      sqir_style_controlledModAddConst_clean_control_false_qstart
         bits q_start N c x dim controlIdx flagPos hbits hN_pos hN hN2 hc_pos hc hx
         hcontrol_out hflag_out hcontrol_ne_flag h_workspace h_control_lt_dim h_flag_lt_dim
     refine ⟨h_wt, ?_, h_rd, h_tc, h_fl, h_ctrl⟩
@@ -884,23 +883,23 @@ theorem sqir_style_controlledModAddConst_candidate_clean_qstart
     exact h_tgt
   | true =>
     obtain ⟨h_wt, _, _, _, _, _⟩ :=
-      sqir_style_controlledModAddConst_candidate_clean_control_false_qstart
+      sqir_style_controlledModAddConst_clean_control_false_qstart
         bits q_start N c x dim controlIdx flagPos hbits hN_pos hN hN2 hc_pos hc hx
         hcontrol_out hflag_out hcontrol_ne_flag h_workspace h_control_lt_dim h_flag_lt_dim
     have h_tgt :=
-      sqir_style_controlledModAddConst_candidate_target_decode_control_true_qstart
+      sqir_style_controlledModAddConst_target_decode_control_true_qstart
         bits q_start N c x controlIdx flagPos hbits hN_pos hN hN2 hc_pos hc hx
         hcontrol_out hflag_out hcontrol_ne_flag
     obtain ⟨h_rd, h_tc, h_fl, h_ctrl⟩ :=
-      sqir_style_controlledModAddConst_candidate_workspace_control_true_qstart
+      sqir_style_controlledModAddConst_workspace_control_true_qstart
         bits q_start N c x controlIdx flagPos hbits hN_pos hN hN2 hc_pos hc hx
         hcontrol_out hflag_out hcontrol_ne_flag
     refine ⟨h_wt, ?_, h_rd, h_tc, h_fl, h_ctrl⟩
     show _ = (x + c) % N
     exact h_tgt
 
-/-- **Controlled candidate clean bundle for c > 0.** -/
-theorem sqir_style_controlledModAddConst_candidate_clean
+/-- **Controlled adder clean bundle for c > 0.** -/
+theorem sqir_style_controlledModAddConst_clean
     (bits N c x controlIdx : Nat) (control : Bool) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (hc_pos : 0 < c) (hc : c < N) (hx : x < N)
@@ -908,28 +907,28 @@ theorem sqir_style_controlledModAddConst_candidate_clean
     (hcontrol_ne_flag : controlIdx ≠ 1)
     (h_control_workspace_lt : controlIdx < sqir_modmult_rev_anc bits) :
     Gate.WellTyped (sqir_modmult_rev_anc bits)
-        (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+        (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
     ∧ cuccaro_target_val bits 2
-          (Gate.applyNat (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+          (Gate.applyNat (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
             (update (cuccaro_input_F 2 false 0 x) controlIdx control))
         = (if control then (x + c) % N else x)
     ∧ cuccaro_read_val bits 2
-          (Gate.applyNat (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+          (Gate.applyNat (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
             (update (cuccaro_input_F 2 false 0 x) controlIdx control)) = 0
-    ∧ Gate.applyNat (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+    ∧ Gate.applyNat (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
           (update (cuccaro_input_F 2 false 0 x) controlIdx control) (2 + 2 * bits) = false
-    ∧ Gate.applyNat (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+    ∧ Gate.applyNat (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
           (update (cuccaro_input_F 2 false 0 x) controlIdx control) 1 = false
-    ∧ Gate.applyNat (sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1)
+    ∧ Gate.applyNat (sqir_style_controlledModAddConst bits 2 N c controlIdx 1)
           (update (cuccaro_input_F 2 false 0 x) controlIdx control) controlIdx = control := by
   obtain ⟨h_rd, h_tc, h_fl, h_ctrl⟩ :=
-    sqir_style_controlledModAddConst_candidate_workspace bits N c x controlIdx control hbits
+    sqir_style_controlledModAddConst_workspace bits N c x controlIdx control hbits
       hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag
   refine ⟨?_, ?_, h_rd, h_tc, h_fl, h_ctrl⟩
   · -- WellTyped.
     show Gate.WellTyped (sqir_modmult_rev_anc bits)
         (seq (sqir_conditionalAddConstGate bits 2 c controlIdx)
-              (seq (sqir_style_compareConst_candidate bits 2 N 1)
+              (seq (sqir_style_compareConst bits 2 N 1)
                    (seq (sqir_conditionalSubConstGate bits 2 N 1)
                         (seq (sqir_controlledCompareConst bits 2 c controlIdx 1)
                              (Gate.CX controlIdx 1)))))
@@ -946,7 +945,7 @@ theorem sqir_style_controlledModAddConst_candidate_clean
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · exact sqir_conditionalAddConstGate_wellTyped bits 2 c controlIdx (sqir_modmult_rev_anc bits)
         h_workspace h_control_workspace_lt h_control_distinct
-    · apply sqir_style_compareConst_candidate_wellTyped bits 2 N 1 (sqir_modmult_rev_anc bits)
+    · apply sqir_style_compareConst_wellTyped bits 2 N 1 (sqir_modmult_rev_anc bits)
         h_workspace h_flag_lt
       omega
     · exact sqir_conditionalSubConstGate_wellTyped bits 2 N 1 (sqir_modmult_rev_anc bits)
@@ -973,7 +972,7 @@ theorem sqir_style_controlledModAddConst_candidate_clean
       · exact h_control_workspace_lt
       · exact h_flag_lt
       · exact hcontrol_ne_flag
-  · exact sqir_style_controlledModAddConst_candidate_target_decode bits N c x controlIdx control
+  · exact sqir_style_controlledModAddConst_target_decode bits N c x controlIdx control
       hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag
 
 /-- **q_start-parametric `c = 0` reduction.**
@@ -1135,11 +1134,11 @@ theorem sqir_style_controlledModAddConst_gate_clean_qstart
   · have hc_pos : 0 < c := Nat.pos_of_ne_zero hc0
     have h_unfold :
         sqir_style_controlledModAddConst_gate bits q_start N c controlIdx flagPos
-          = sqir_style_controlledModAddConst_candidate bits q_start N c controlIdx flagPos := by
+          = sqir_style_controlledModAddConst bits q_start N c controlIdx flagPos := by
       unfold sqir_style_controlledModAddConst_gate
       simp [hc0]
     rw [h_unfold]
-    exact sqir_style_controlledModAddConst_candidate_clean_qstart bits q_start N c x dim
+    exact sqir_style_controlledModAddConst_clean_qstart bits q_start N c x dim
       controlIdx flagPos control hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hflag_out
       hcontrol_ne_flag h_workspace h_control_lt_dim h_flag_lt_dim
 
@@ -1178,11 +1177,11 @@ theorem sqir_style_controlledModAddConst_gate_clean
     · simp; exact (Nat.mod_eq_of_lt hx).symm
   · have hc_pos : 0 < c := Nat.pos_of_ne_zero hc0
     have h_unfold : sqir_style_controlledModAddConst_gate bits 2 N c controlIdx 1
-        = sqir_style_controlledModAddConst_candidate bits 2 N c controlIdx 1 := by
+        = sqir_style_controlledModAddConst bits 2 N c controlIdx 1 := by
       unfold sqir_style_controlledModAddConst_gate
       simp [hc0]
     rw [h_unfold]
-    exact sqir_style_controlledModAddConst_candidate_clean bits N c x controlIdx control hbits
+    exact sqir_style_controlledModAddConst_clean bits N c x controlIdx control hbits
       hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag h_control_workspace_lt
 
 /-- **BasicSetting-derived total wrapper clean theorem.** -/

@@ -219,7 +219,7 @@ theorem halfReq_of (high : Bool) (F : Nat) (c : Ctx) (v : String → Nat) (tanf 
     (hreq : ∀ k2 < v "W3b", StepReq (trip v high k2))
     (htab : ∀ k2 < v "W3b", TabsAt v tanf tb k2) (hmod : v "modulus" ≤ 2 ^ v "ell") :
     SProp'.holds l3Defs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v) c
-      (if high then draftHB.requires else draftHA.requires) := by
+      (if high then halfBRow.requires else halfARow.requires) := by
   have body : SProp'.holds l3Defs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v) c
       (.and (.cmp .lt (.lit 0) (.var "W3b"))
         (.and (.allLt "k2" (.var "W3b") (blockBody high (.var "cb")))

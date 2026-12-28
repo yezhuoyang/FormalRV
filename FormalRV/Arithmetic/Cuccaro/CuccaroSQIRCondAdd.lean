@@ -7,7 +7,7 @@ This module builds flag-controlled add- and subtract-constant gates by masked co
 `sqir_prepareMaskedConstRead` applies `CX flagPos (q_start + 2*i + 2)` for each set bit of `N`,
 since the `Gate` IR has no controlled `CCX`. `sqir_conditionalAddConstGate` is masked preparation,
 `cuccaro_n_bit_adder_full`, then masked preparation again; `sqir_conditionalSubConstGate`
-conditionally adds `2^bits - N`; and `sqir_style_modAddConst_dirtyFlag_candidate` composes
+conditionally adds `2^bits - N`; and `sqir_style_modAddConst_dirtyFlag` composes
 add-constant, comparison and conditional subtraction, leaving the flag dirty. It proves locality
 lemmas showing the adder and `cuccaro_addConstGate` commute with updates outside the workspace, the
 clean bundle `sqir_conditionalAddConstGate_clean` (target `(x + (if flag then N else 0)) % 2^bits`,
@@ -215,9 +215,9 @@ theorem sqir_conditionalSubConstGate_wellTyped
   exact sqir_conditionalAddConstGate_wellTyped bits q_start (2^bits - N) flagPos dim
     h_workspace h_flag h_flag_distinct
 
-/-! ## Dirty-flag modular adder candidate. -/
+/-! ## Dirty-flag modular adder. -/
 
-/-- **Dirty-flag modular add-constant candidate**:
+/-- **Dirty-flag modular add-constant gate**:
 addConst(c) ; compareConst(N) ; conditionalSubConst(N).
 
 After this gate:
@@ -235,25 +235,25 @@ modular add-constant requires either:
 
 For Shor's modular multiplier, the inner loops typically need a
 clean flag — so the next milestone is to uncompute the flag. -/
-def sqir_style_modAddConst_dirtyFlag_candidate
+def sqir_style_modAddConst_dirtyFlag
     (bits q_start N c flagPos : Nat) : Gate :=
   seq (cuccaro_addConstGate bits q_start c)
-      (seq (sqir_style_compareConst_candidate bits q_start N flagPos)
+      (seq (sqir_style_compareConst bits q_start N flagPos)
            (sqir_conditionalSubConstGate bits q_start N flagPos))
 
-/-! ## WellTyped for the dirty-flag candidate. -/
+/-! ## WellTyped for the dirty-flag adder. -/
 
-theorem sqir_style_modAddConst_dirtyFlag_candidate_wellTyped
+theorem sqir_style_modAddConst_dirtyFlag_wellTyped
     (bits q_start N c flagPos dim : Nat)
     (h_workspace : q_start + 2 * bits + 1 ≤ dim)
     (h_flag : flagPos < dim)
     (h_flag_distinct : ∀ i, i < bits → flagPos ≠ q_start + 2 * i + 2)
     (h_flag_distinct_top : flagPos ≠ q_start + 2 * bits) :
     Gate.WellTyped dim
-        (sqir_style_modAddConst_dirtyFlag_candidate bits q_start N c flagPos) := by
+        (sqir_style_modAddConst_dirtyFlag bits q_start N c flagPos) := by
   refine ⟨?_, ?_, ?_⟩
   · exact cuccaro_addConstGate_wellTyped bits q_start c dim h_workspace
-  · exact sqir_style_compareConst_candidate_wellTyped bits q_start N flagPos dim
+  · exact sqir_style_compareConst_wellTyped bits q_start N flagPos dim
       h_workspace h_flag h_flag_distinct_top
   · exact sqir_conditionalSubConstGate_wellTyped bits q_start N flagPos dim
       h_workspace h_flag h_flag_distinct

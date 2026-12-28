@@ -38,7 +38,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Shor.EkeraHastad.SourceEvent
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs geTopReq)
 open FormalRV.Audit.GidneyEkera2021.HoareGeometry (readoutTopRow)
-open FormalRV.Audit.GidneyEkera2021.HoareIQFTRead (draftGadgets)
+open FormalRV.Audit.GidneyEkera2021.HoareIQFTRead (readoutGadgets)
 open FormalRV.Audit.GidneyEkera2021.HoareProgram
 open FormalRV.Audit.GidneyEkera2021.ZeroTableWitness
 open Matrix

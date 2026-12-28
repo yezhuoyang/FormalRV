@@ -2,9 +2,9 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTRead
 import FormalRV.Shor.Program.WiresFootprint
 
 /-!
-# Resource checks for the exact GE2021 IQFT-read draft
+# Resource checks for the GE2021 IQFT-read row
 
-The five gate-count fields use the existing resource backbone. The draft's additional
+The five gate-count fields use the existing resource backbone. The row's additional
 `qubits` field is checked against the number of distinct wires in its resolved, call-free
 body. This is the grammar's touched-wire metric, including control wires. It is not the
 declared wire extent. The global `resourceIsFullyMeant` gate still has no `qubits` adapter;
@@ -45,7 +45,7 @@ theorem cell_wires_iff (wExp expWire mv nA j q : Nat) :
     · exact Or.inr heq
     · exact Or.inl ⟨q - (expWire + iqrFloor wExp mv nA), by omega, Or.inl (by omega)⟩
 
-/-- The increasing ladder stages cover one interval whenever the draft requires `wExp > 0`. -/
+/-- The increasing ladder stages cover one interval whenever the row requires `wExp > 0`. -/
 theorem loop_wires_iff (wExp expWire mv nA q : Nat) (hw : 0 < wExp) :
     q ∈ (Circ.forRange "i" (.lit 0) (.lit wExp) (iqrCell wExp expWire mv nA)).wires [] [] ↔
       expWire + iqrFloor wExp mv nA ≤ q ∧ q < expWire + (mv + 1) * wExp := by
@@ -72,21 +72,21 @@ theorem loop_wire_count (wExp expWire mv nA : Nat) (hw : 0 < wExp) :
   simp only [iqrDepth, Nat.add_mul, Nat.one_mul]
   omega
 
-/-- A source lookup and exact substitution connect the footprint to the checked draft body. -/
-theorem draft_body_wire_count (wExp expWire mv nA : Nat) (hw : 0 < wExp) :
-    ∃ d : GadgetDef, GadgetEnv.find draftGadgets "gIdealIQFTRead" = some d ∧
+/-- A source lookup and exact substitution connect the footprint to the parsed body. -/
+theorem readout_body_wire_count (wExp expWire mv nA : Nat) (hw : 0 < wExp) :
+    ∃ d : GadgetDef, GadgetEnv.find readoutGadgets "gIdealIQFTRead" = some d ∧
       ((d.body.substE (d.params.zip [.lit wExp, .lit expWire, .lit mv, .lit nA])).wires
         [] []).toFinset.card =
         iqrDepth wExp mv nA + wExp := by
   obtain ⟨d, hd, hbody⟩ := iqr_body_subst (aenv := []) wExp expWire mv nA []
     (.lit wExp) (.lit expWire) (.lit mv) (.lit nA) rfl rfl rfl rfl
   refine ⟨d, ?_, ?_⟩
-  · simpa only [draft_gadgets] using! hd
+  · simpa only [readoutGadgets_eq] using! hd
   · simp only [nexpr_eval, List.map_cons, List.map_nil] at hbody
     rw [hbody]
     exact loop_wire_count wExp expWire mv nA hw
 
-theorem draft_resource_shape : draftRead.resource =
+theorem readoutRow_resource_shape : readoutRow.resource =
     [(ResKey.toffoli, .lit 0),
      (.t, .app "tIdealRead" [.var "wExp", .var "nA", .var "m"]),
      (.clifford, .app "cliffIdealRead" [.var "wExp", .var "nA", .var "m"]),

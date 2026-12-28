@@ -5,7 +5,7 @@ import FormalRV.QParamPPM.CczTeleport.Auto.AutoCcx
 # The S-ACCX template (`|AutoCCZ>` on a whole Toffoli) as a channel
 
 `autoComX` is the reset followed by `autoBodyX`, the template with the target coupled through `X`.
-It is `autoCom` seen through `H` on the target (`hrel_autoCom`), so on every input clean on its
+It is `autoCom` seen through `H` on the target (`hrel_autoBody`), so on every input clean on its
 records it is `CCX` on `a b c` followed by `autoJunkX` (`auto_ccx_channel`).
 -/
 

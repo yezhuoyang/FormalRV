@@ -715,7 +715,7 @@ promotes the `Gate`-level facts
 
   * `encodeAdapter_straightLine` + `encodeAdapter_toGate` + `encode_to_mult_adapter_wellTyped_tight`
   * `modMulInPlace_straightLine` + `modMulInPlace_toGate` +
-    `modmult_inplace_candidate_wellTyped_tight`
+    `modmult_inplace_wellTyped_tight`
 
 to `KF`.  The reading is the physical one: *a straight-line block is fresh at every wire at or above
 `off + W`, for any width `W` its `Gate` is well-typed in.*  `Gate.WellTyped W g` already says "every
@@ -1011,9 +1011,9 @@ theorem kf_modMulMCP_call {dim q : Nat} (env envL : VarEnv) (F bits N a ainv off
       (encode_to_mult_adapter_wellTyped_tight bits (4 * bits + 3) hb1 (le_refl _)) hq
   · show KF dim q [] envL (off + bits) _
     exact kf_of_straightLine [] _ (modMulInPlace_straightLine bits N a ainv F env) envL
-      (off + bits) (modmult_inplace_candidate bits N a ainv)
+      (off + bits) (modmult_inplace bits N a ainv)
       (modMulInPlace_toGate bits N a ainv F env envL)
-      (modmult_inplace_candidate_wellTyped_tight bits N a ainv (3 * bits + 3) hb1 (le_refl _))
+      (modmult_inplace_wellTyped_tight bits N a ainv (3 * bits + 3) hb1 (le_refl _))
       (by omega)
   · exact kf_of_straightLine [] _ (encodeAdapter_straightLine bits (F + 13) env) envL off
       (encode_to_mult_adapter bits) (encodeAdapter_toGate bits (F + 13) env envL)

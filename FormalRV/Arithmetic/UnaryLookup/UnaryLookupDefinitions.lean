@@ -287,7 +287,7 @@ def gray_code_residual_ratio (n_addr q_a : Nat) : Nat × Nat :=
     Mirror of the adder-side zero-input theorems. On the all-zero
     input (every qubit false), the lookup prefix-AND cascade produces
     all-zero output: each CCX writes `xor false (false ∧ false) = false`,
-    a no-op via `Function.update_eq_self`.
+    which changes nothing.
 
     Combined with the matrix identity cascade · uncompute = 1
     (`prefix_and_cascade_uncompute_eq_one`), the prefix-AND cascade

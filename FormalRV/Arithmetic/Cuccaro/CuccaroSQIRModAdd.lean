@@ -7,7 +7,7 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroAddConst
 This module adapts SQIR's register-to-register `modadder21` (`ModMult.v`) to a register-to-constant
 modular addition `target ← (target + c) mod N` and defines its first two stages as
 `sqir_style_modAddConst_skeleton`: `cuccaro_addConstGate c` followed by the comparator
-`sqir_style_compareConst_candidate N`, which writes `decide (N ≤ target)` to an external flag; the
+`sqir_style_compareConst N`, which writes `decide (N ≤ target)` to an external flag; the
 conditional subtraction and flag uncompute are not part of this module. It proves well-typedness and
 the bit-level and decoded behavior of the skeleton, packaged in
 `sqir_style_modAddConst_skeleton_clean`: target `(x + c) % 2^bits`, read register 0 and carry-in
@@ -20,7 +20,7 @@ SQIR's `modadder21` (`ModMult.v`, lines 134-137) computes `[M][x][y] → [M][(x+
 `decide (M ≤ target)`), `bygatectrl 1 subtractor01; bcx 1` (conditional subtraction of `M`, flag
 flip), then `swapper02; bcinv comparator01; swapper02` to uncompute the flag. Shor's multiplier
 multiplies by a classical constant, so the adapted sequence is `cuccaro_addConstGate c`, then
-`sqir_style_compareConst_candidate N`, then a conditional subtraction of `N`, then the flag
+`sqir_style_compareConst N`, then a conditional subtraction of `N`, then the flag
 uncompute. The conditional subtraction needs a controlled `CCX`, which the `Gate` IR lacks, so it
 is built by masked constant preparation in `CuccaroSQIRCondAdd`.
 -/
@@ -39,7 +39,7 @@ holding `decide (N ≤ x + c)`. -/
 def sqir_style_modAddConst_skeleton
     (bits q_start N c flagPos : Nat) : Gate :=
   seq (cuccaro_addConstGate bits q_start c)
-      (sqir_style_compareConst_candidate bits q_start N flagPos)
+      (sqir_style_compareConst bits q_start N flagPos)
 
 /-! ## WellTyped. -/
 
@@ -52,7 +52,7 @@ theorem sqir_style_modAddConst_skeleton_wellTyped
         (sqir_style_modAddConst_skeleton bits q_start N c flagPos) := by
   refine ⟨?_, ?_⟩
   · exact cuccaro_addConstGate_wellTyped bits q_start c dim h_workspace
-  · exact sqir_style_compareConst_candidate_wellTyped bits q_start N flagPos dim
+  · exact sqir_style_compareConst_wellTyped bits q_start N flagPos dim
       h_workspace h_flag h_flag_distinct
 
 /-! ## Workspace bit-level theorems for the skeleton.
@@ -76,11 +76,11 @@ theorem sqir_style_modAddConst_skeleton_target_bit
   intro i hi
   show Gate.applyNat
       (seq (cuccaro_addConstGate bits q_start c)
-            (sqir_style_compareConst_candidate bits q_start N flagPos))
+            (sqir_style_compareConst bits q_start N flagPos))
       (cuccaro_input_F q_start false 0 x) (q_start + 2 * i + 1) = _
   simp only [Gate.applyNat_seq]
   -- compareConst restores the target position (workspace restoration).
-  rw [sqir_style_compareConst_candidate_workspace_restored_at bits q_start N
+  rw [sqir_style_compareConst_workspace_restored_at bits q_start N
         flagPos _ h_flag_above (q_start + 2 * i + 1) (by omega) (by omega)]
   -- And addConst writes (x+c).testBit i to target position.
   exact cuccaro_addConstGate_target_bit bits q_start c x i hi hc
@@ -98,10 +98,10 @@ theorem sqir_style_modAddConst_skeleton_read_bit
   intro i hi
   show Gate.applyNat
       (seq (cuccaro_addConstGate bits q_start c)
-            (sqir_style_compareConst_candidate bits q_start N flagPos))
+            (sqir_style_compareConst bits q_start N flagPos))
       (cuccaro_input_F q_start false 0 x) (q_start + 2 * i + 2) = _
   simp only [Gate.applyNat_seq]
-  rw [sqir_style_compareConst_candidate_workspace_restored_at bits q_start N
+  rw [sqir_style_compareConst_workspace_restored_at bits q_start N
         flagPos _ h_flag_above (q_start + 2 * i + 2) (by omega) (by omega)]
   exact cuccaro_addConstGate_read_bit bits q_start c x i hi
 
@@ -115,10 +115,10 @@ theorem sqir_style_modAddConst_skeleton_carry_in_bit
         (cuccaro_input_F q_start false 0 x) q_start = false := by
   show Gate.applyNat
       (seq (cuccaro_addConstGate bits q_start c)
-            (sqir_style_compareConst_candidate bits q_start N flagPos))
+            (sqir_style_compareConst bits q_start N flagPos))
       (cuccaro_input_F q_start false 0 x) q_start = _
   simp only [Gate.applyNat_seq]
-  rw [sqir_style_compareConst_candidate_workspace_restored_at bits q_start N
+  rw [sqir_style_compareConst_workspace_restored_at bits q_start N
         flagPos _ h_flag_above q_start (by omega) (by omega)]
   exact cuccaro_addConstGate_carry_in_bit bits q_start c x
 
@@ -164,7 +164,7 @@ theorem sqir_style_modAddConst_skeleton_read_decode
 
 /-- **Packaged skeleton primitive.**  Bundles WellTyped +
 target decode + read restored + carry-in restored.  The flag value is
-not part of this bundle; for the full dirty-flag candidate it is
+not part of this bundle; for the full dirty-flag adder it is
 `sqir_style_modAddConst_dirtyFlag_flag_value`. -/
 theorem sqir_style_modAddConst_skeleton_clean
     (bits q_start N c x flagPos dim : Nat)

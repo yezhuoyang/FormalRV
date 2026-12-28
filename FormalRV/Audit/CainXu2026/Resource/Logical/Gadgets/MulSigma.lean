@@ -151,7 +151,7 @@ theorem mulInPlaceConst_defines :
                 (MapExpr.gen (.var "#i")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! #### §19a′ The `low`-wide family (`00143407`, the coset-prep overcharge fix)
+/-! #### §19a′ The `low`-wide family
 
 `mulAccConstLow` / `mulFromLowConst` are a second family, not an edit to the first: `mulAccConst`
 and `mulInPlaceConst` keep their full-width loops and every `mulInPlaceConst_*` theorem below is

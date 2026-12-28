@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohOut
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Top.HoareUnloop3TopTail
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2ParentContract
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Composition.HoareLoop3BodyParentContract
 
 /-!
 # Closed coherent gLoop3 row
@@ -28,8 +28,8 @@ open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
-open HoareLoop3A2OuterInvariant (residue)
-open HoareLoop3A2InnerInvariant (accumulator)
+open HoareLoop3BodyOuterInvariant (residue)
+open HoareLoop3BodyInnerInvariant (accumulator)
 open HoareUnloop3Coherent (natOf natOf_testBit natOf_lt outerOf_congr)
 open HoareMzFramedRow (lin lout)
 open HoareLoop4LawNumeric (bind_values)
@@ -211,7 +211,7 @@ theorem final_adm (M z d : Nat) :
   · unfold tripLab labAt
     rw [writeBits_notMem _ _ _ _ (hnot _ (Or.inl (by omega))), rail1W,
       HoareConstAddCoherent.writeBits_ite3, ite_eq_left ⟨by omega, by omega, by omega⟩,
-      HoareLoop3A2InnerInvariant.accumulator_zero, Nat.zero_testBit]
+      HoareLoop3BodyInnerInvariant.accumulator_zero, Nat.zero_testBit]
   · unfold tripLab labAt
     have hloc : v "cb" ≤ HoareLoop3Layout.localEnd v := by
       unfold HoareLoop3Layout.localEnd; omega
@@ -270,7 +270,7 @@ theorem final_stage (a : Idx → ℂ) (rho : DensityMat (v "dim"))
 theorem parent_inv (a : Idx → ℂ) :
     BrInv (tripsW v (v "W3a" - 2)) (tripBands v (v "W3a" - 2)) (S0 v) (tripAmp T v (nRec v) a)
         (tripLab T v (v "W3a" - 2) 0)
-        (c_eval (HoareLoop3A2ParentContract.command v aenv)
+        (c_eval (HoareLoop3BodyParentContract.command v aenv)
           (superOf (v "dim") (S0 v) a (fun p ↦ lab0 v p.1 p.2))) ∧
       BandOK v (v "W3a" - 2) 0 (tripBands v (v "W3a" - 2)) := by
   have I0 := init_chain F c v hv h aenv ht T hT hold a
@@ -348,7 +348,7 @@ theorem tripLab_off (M z d q : Nat) (hq : q ∉ tripsW v (v "W3a" - 2)) :
     tripLab T v (v "W3a" - 2) 0 M (z, d) q =
       writeBits (rail1W v) 0 (labR v (residue T v (v "W3a" - 2) d) z d) q := by
   unfold tripLab labAt
-  rw [recW_zero, writeBits_notMem _ _ _ _ hq, HoareLoop3A2InnerInvariant.accumulator_zero]
+  rw [recW_zero, writeBits_notMem _ _ _ _ hq, HoareLoop3BodyInnerInvariant.accumulator_zero]
 
 /-- On every wire the `ensures` leaves unnamed, both labels are clean. -/
 theorem labels_unnamed (rec M z d q : Nat) (hq : q < v "dim") (hn : q ∉ outWires v) :
@@ -583,7 +583,7 @@ theorem l3_at (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
     (hrb : cc.recBase = w "top")
     (hr : SProp'.holds l3Defs (rowFuel F w) cc coherentRow.requires) :
     RecordRows.At coherentRow.given coherentRow l3Defs (rowFuel F w) cc (w "dim")
-      (HoareLoop3A2ParentContract.command w aenv) := by
+      (HoareLoop3BodyParentContract.command w aenv) := by
   have hold : SProp'.holds gDefs
       (HoareLoop3TableAgreement.fuel (F + 2 * w "W3a" + 2 * w "W3b" + 40) w) cc
       HoareLoop3RecordGuard.loopRow.requires := loopRow_requires_of_coherentRow _ cc hr
@@ -626,12 +626,12 @@ theorem l3_at (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
     exact RecordOrderSelection.classical_perm _ _ _ (stageW_perm w h) (givenW_nodup w h) _ I.cl
   · have hsel : selectedRecord l3Defs (G + 1) cc (w "dim")
         (Band.mapped .c "t" NE (recPosE.sub (.var "top")), SExpr.var "rec")
-        (c_eval (HoareLoop3A2ParentContract.command w aenv)
+        (c_eval (HoareLoop3BodyParentContract.command w aenv)
           (superOf (w "dim") (S0 w) (fun p ↦ cc.lookupAmp "α" (p.1 + 2 ^ w "dim" * p.2))
             (fun p ↦ lab0 w p.1 p.2))) =
         keyBranch (w "dim") (tripsW w (w "W3a" - 2))
           (RecordOrderSelection.reorderReading (tripsW w (w "W3a" - 2)) (givenW w) (w "rec"))
-          (c_eval (HoareLoop3A2ParentContract.command w aenv)
+          (c_eval (HoareLoop3BodyParentContract.command w aenv)
             (superOf (w "dim") (S0 w) (fun p ↦ cc.lookupAmp "α" (p.1 + 2 ^ w "dim" * p.2))
               (fun p ↦ lab0 w p.1 p.2))) := by
       unfold selectedRecord
@@ -639,7 +639,7 @@ theorem l3_at (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
       rw [given_wires G cc w hw h htop hrb, evalF_var_any, hw, toN_natCast]
       have hb := RecordOrderSelection.branch_reorder (w "dim") (tripsW w (w "W3a" - 2))
         (givenW w) (w "rec") (stageW_perm w h) (givenW_nodup w h)
-        (c_eval (HoareLoop3A2ParentContract.command w aenv)
+        (c_eval (HoareLoop3BodyParentContract.command w aenv)
           (superOf (w "dim") (S0 w) (fun p ↦ cc.lookupAmp "α" (p.1 + 2 ^ w "dim" * p.2))
             (fun p ↦ lab0 w p.1 p.2)))
       unfold RecordPackedSequence.branch at hb
@@ -716,7 +716,7 @@ theorem l3_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (T : Tables) (hT : T.At c)
     (hrb : c.recBase = v "top") :
     SourceRow coherentRow l3Defs (rowFuel F v) c (v "dim")
-      (HoareLoop3A2ParentContract.command v aenv) := by
+      (HoareLoop3BodyParentContract.command v aenv) := by
   unfold SourceRow RecordRows.Row
   rw [binders_shape]
   intro i _ rec _ g hr

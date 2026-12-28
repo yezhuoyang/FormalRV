@@ -9,11 +9,9 @@ Cliffords, so the rows read `mcz` `3`, `groverDiffusion` `4n + 3`, `groverOracle
 `2 · zeroBits(n, s) + 3` and `+ 6` per step for the step, iterate and program rows. `rfl` pins fix
 the parsed lines (`mcz_resource_is_the_parse`, `diffusion_resource_is_the_parse`); `mcz_is_priced`,
 `diffusion_is_priced`, `oracle_is_priced` and `step_and_iterate_are_priced` price each row with
-`Circ.cost?` on the parse at four concrete widths, and regression guards such as
-`program_refutes_the_old_form` show that counts charging `mcz` one Clifford disagree with that
-measurement. `mcz_specCostOK` and `diffusion_specCostOK` prove the two columns at every width
-`n = m + 2`, and `mcz_refutes_a_wrong_clifford` and `diffusion_refutes_a_wrong_clifford` show the
-columns can reject; the link from the stated `Cost` to the circuit is pinned only at the concrete
+`Circ.cost?` on the parse at four concrete widths. `mcz_specCostOK` and `diffusion_specCostOK`
+prove the two columns at every width `n = m + 2`, and `mcz_refutes_a_wrong_clifford` and
+`diffusion_refutes_a_wrong_clifford` show the columns can reject; the link from the stated `Cost` to the circuit is pinned only at the concrete
 widths, not parametrically over `grGadgets`.
 
 ## Scope

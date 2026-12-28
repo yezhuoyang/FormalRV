@@ -12,7 +12,7 @@ above the flag of the Architecture D input (`sqir_modAdd_qstart_preserves_at_out
 `sqir_modAdd_qstart_preserves_data_on_gidneyComputeInput`,
 `sqir_modAdd_qstart_preserves_above_flag_on_gidneyComputeInput`). For a control reading `false` it
 gives the target decode, workspace and clean bundle of the controlled modular add at the
-Architecture D positions (`sqir_style_controlledModAddConst_candidate_clean_control_false_gidney`),
+Architecture D positions (`sqir_style_controlledModAddConst_clean_control_false_gidney`),
 with the second ancilla `gidneyFlagPos'`.
 -/
 
@@ -230,7 +230,7 @@ theorem sqir_style_controlledModAddConst_gate_qstart_zero_noop
 
 /-! ## Architecture D control=false target-decode
 
-The control=false target-decode of the controlled mod-add candidate
+The control=false target-decode of the controlled modular adder
 is parametric in q_start + flagPos
 (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag.lean`).
 
@@ -258,17 +258,17 @@ theorem gidneyFlagPos'_above_workspace (bits : Nat) :
 
 /-- **Architecture D control=false target-decode.** When the
 external control at `gidneyFlagPos' bits` is `false`, the controlled
-mod-add candidate (with `q_start = bits`, controlIdx = `gidneyFlagPos'
+modular adder (with `q_start = bits`, controlIdx = `gidneyFlagPos'
 bits`, internal flagPos = `gidneyFlagPos bits`) preserves the
 target's decoded value at `x`. -/
-theorem sqir_style_controlledModAddConst_candidate_target_decode_control_false_gidney
+theorem sqir_style_controlledModAddConst_target_decode_control_false_gidney
     (bits N c x : Nat)
     (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (hc_pos : 0 < c) (hc : c < N) (hx : x < N) :
     cuccaro_target_val bits bits
         (Gate.applyNat
-          (sqir_style_controlledModAddConst_candidate bits bits N c
+          (sqir_style_controlledModAddConst bits bits N c
             (gidneyFlagPos' bits) (gidneyFlagPos bits))
           (update (cuccaro_input_F bits false 0 x) (gidneyFlagPos' bits) false))
       = x := by
@@ -282,7 +282,7 @@ theorem sqir_style_controlledModAddConst_candidate_target_decode_control_false_g
   have h_flag_out :
       gidneyFlagPos bits < bits ∨ bits + 2 * bits + 1 ≤ gidneyFlagPos bits :=
     Or.inr h_flagPos_above
-  exact sqir_style_controlledModAddConst_candidate_target_decode_control_false_qstart
+  exact sqir_style_controlledModAddConst_target_decode_control_false_qstart
     bits bits N c x (gidneyFlagPos' bits) (gidneyFlagPos bits)
     hbits hN_pos hN hN2 hc_pos hc hx h_ctrl_out h_flag_out
     (gidneyFlagPos'_ne_gidneyFlagPos bits)
@@ -292,31 +292,31 @@ control=false).**  The Architecture-D controlled mod-add (external
 control = `gidneyFlagPos' bits`, internal flagPos = `gidneyFlagPos
 bits`) preserves the four workspace conjuncts after applying to the
 shifted-workspace `cuccaro_input_F` base with control=false. -/
-theorem sqir_style_controlledModAddConst_candidate_workspace_control_false_gidney
+theorem sqir_style_controlledModAddConst_workspace_control_false_gidney
     (bits N c x : Nat)
     (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (hc_pos : 0 < c) (hc : c < N) (hx : x < N) :
     cuccaro_read_val bits bits
           (Gate.applyNat
-            (sqir_style_controlledModAddConst_candidate bits bits N c
+            (sqir_style_controlledModAddConst bits bits N c
               (gidneyFlagPos' bits) (gidneyFlagPos bits))
             (update (cuccaro_input_F bits false 0 x) (gidneyFlagPos' bits) false))
         = 0
     ∧ Gate.applyNat
-          (sqir_style_controlledModAddConst_candidate bits bits N c
+          (sqir_style_controlledModAddConst bits bits N c
             (gidneyFlagPos' bits) (gidneyFlagPos bits))
           (update (cuccaro_input_F bits false 0 x) (gidneyFlagPos' bits) false)
           (bits + 2 * bits)
         = false
     ∧ Gate.applyNat
-          (sqir_style_controlledModAddConst_candidate bits bits N c
+          (sqir_style_controlledModAddConst bits bits N c
             (gidneyFlagPos' bits) (gidneyFlagPos bits))
           (update (cuccaro_input_F bits false 0 x) (gidneyFlagPos' bits) false)
           (gidneyFlagPos bits)
         = false
     ∧ Gate.applyNat
-          (sqir_style_controlledModAddConst_candidate bits bits N c
+          (sqir_style_controlledModAddConst bits bits N c
             (gidneyFlagPos' bits) (gidneyFlagPos bits))
           (update (cuccaro_input_F bits false 0 x) (gidneyFlagPos' bits) false)
           (gidneyFlagPos' bits)
@@ -331,7 +331,7 @@ theorem sqir_style_controlledModAddConst_candidate_workspace_control_false_gidne
   have h_flag_out :
       gidneyFlagPos bits < bits ∨ bits + 2 * bits + 1 ≤ gidneyFlagPos bits :=
     Or.inr h_flagPos_above
-  exact sqir_style_controlledModAddConst_candidate_workspace_control_false_qstart
+  exact sqir_style_controlledModAddConst_workspace_control_false_qstart
     bits bits N c x (gidneyFlagPos' bits) (gidneyFlagPos bits)
     hbits hN_pos hN hN2 hc_pos hc hx h_ctrl_out h_flag_out
     (gidneyFlagPos'_ne_gidneyFlagPos bits)
@@ -347,8 +347,8 @@ Parametric in `dim` with the three standard dimension hypotheses:
 - `gidneyFlagPos bits < dim`.
 
 Trivial wrapper over
-`sqir_style_controlledModAddConst_candidate_clean_control_false_qstart`. -/
-theorem sqir_style_controlledModAddConst_candidate_clean_control_false_gidney
+`sqir_style_controlledModAddConst_clean_control_false_qstart`. -/
+theorem sqir_style_controlledModAddConst_clean_control_false_gidney
     (bits N c x dim : Nat)
     (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -357,34 +357,34 @@ theorem sqir_style_controlledModAddConst_candidate_clean_control_false_gidney
     (h_flagPos'_lt_dim : gidneyFlagPos' bits < dim)
     (h_flagPos_lt_dim  : gidneyFlagPos bits  < dim) :
     Gate.WellTyped dim
-        (sqir_style_controlledModAddConst_candidate bits bits N c
+        (sqir_style_controlledModAddConst bits bits N c
           (gidneyFlagPos' bits) (gidneyFlagPos bits))
     ∧ cuccaro_target_val bits bits
           (Gate.applyNat
-            (sqir_style_controlledModAddConst_candidate bits bits N c
+            (sqir_style_controlledModAddConst bits bits N c
               (gidneyFlagPos' bits) (gidneyFlagPos bits))
             (update (cuccaro_input_F bits false 0 x) (gidneyFlagPos' bits) false))
         = x
     ∧ cuccaro_read_val bits bits
           (Gate.applyNat
-            (sqir_style_controlledModAddConst_candidate bits bits N c
+            (sqir_style_controlledModAddConst bits bits N c
               (gidneyFlagPos' bits) (gidneyFlagPos bits))
             (update (cuccaro_input_F bits false 0 x) (gidneyFlagPos' bits) false))
         = 0
     ∧ Gate.applyNat
-          (sqir_style_controlledModAddConst_candidate bits bits N c
+          (sqir_style_controlledModAddConst bits bits N c
             (gidneyFlagPos' bits) (gidneyFlagPos bits))
           (update (cuccaro_input_F bits false 0 x) (gidneyFlagPos' bits) false)
           (bits + 2 * bits)
         = false
     ∧ Gate.applyNat
-          (sqir_style_controlledModAddConst_candidate bits bits N c
+          (sqir_style_controlledModAddConst bits bits N c
             (gidneyFlagPos' bits) (gidneyFlagPos bits))
           (update (cuccaro_input_F bits false 0 x) (gidneyFlagPos' bits) false)
           (gidneyFlagPos bits)
         = false
     ∧ Gate.applyNat
-          (sqir_style_controlledModAddConst_candidate bits bits N c
+          (sqir_style_controlledModAddConst bits bits N c
             (gidneyFlagPos' bits) (gidneyFlagPos bits))
           (update (cuccaro_input_F bits false 0 x) (gidneyFlagPos' bits) false)
           (gidneyFlagPos' bits)
@@ -399,7 +399,7 @@ theorem sqir_style_controlledModAddConst_candidate_clean_control_false_gidney
   have h_flag_out :
       gidneyFlagPos bits < bits ∨ bits + 2 * bits + 1 ≤ gidneyFlagPos bits :=
     Or.inr h_flagPos_above
-  exact sqir_style_controlledModAddConst_candidate_clean_control_false_qstart
+  exact sqir_style_controlledModAddConst_clean_control_false_qstart
     bits bits N c x dim (gidneyFlagPos' bits) (gidneyFlagPos bits)
     hbits hN_pos hN hN2 hc_pos hc hx h_ctrl_out h_flag_out
     (gidneyFlagPos'_ne_gidneyFlagPos bits)

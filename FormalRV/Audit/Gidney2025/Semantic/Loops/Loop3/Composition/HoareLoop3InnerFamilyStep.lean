@@ -18,7 +18,7 @@ open FormalRV.Core FormalRV.QParamSpec
 open FormalRV.QParamSpec.Meaning
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareLoop3InnerFamily (evolve)
-open HoareLoop3A2InnerInvariant (accumulator)
+open HoareLoop3BodyInnerInvariant (accumulator)
 open HoareLoop3InnerMarginal (selectedTarget)
 open ResourceProof (gDefs)
 open HoareDlogTables (Tables)
@@ -65,7 +65,7 @@ theorem records_fit (v : String → Nat) (h : HoareLoop3Layout.Layout v)
 theorem records_outside (v : String → Nat) (h : HoareLoop3Layout.Layout v)
     (j k : Nat) (hj0 : 2 ≤ j) (hj : j < v "W3a") (hk : k < v "W3b")
     (hs : HoareLoop3LookupContract.StepLayout (HoareLoop3Layout.values v j k)) :
-    ∀ q ∈ records v j k, HoareLoop3A2Frame.Outside (HoareLoop3Layout.values v j k) q := by
+    ∀ q ∈ records v j k, HoareLoop3BodyFrame.Outside (HoareLoop3Layout.values v j k) q := by
   obtain ⟨hbase, hend, _, _⟩ := HoareLoop3Layout.step_records v h j k hj0 hj hk
   have hrec := h.local_before_persistent
   have hh := h.helper_address

@@ -674,8 +674,8 @@ theorem hb_blockAt (F : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb
     (hv : ∀ s, cc.lookupVar s = (v s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, cc.lookupArr "Tbar" n = (tb n : ℂ))
-    (hr : SProp'.holds l3Defs (roundFuel F v) cc draftHB.requires) :
-    BlockAt draftHB l3Defs (roundFuel F v) cc (v "dim")
+    (hr : SProp'.holds l3Defs (roundFuel F v) cc halfBRow.requires) :
+    BlockAt halfBRow l3Defs (roundFuel F v) cc (v "dim")
       (HoareUnloop3HalfLowering.command v true aenv tb) := by
   obtain ⟨hW, hf⟩ := halfB_facts (F + 2 * v "W3b" + 9) cc v _ tb hv ht hb hr
   have h := hlayB_of_facts v _ tb hW hf
@@ -702,7 +702,7 @@ theorem hb_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : 
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) :
-    Block draftHB l3Defs (roundFuel F v) c (v "dim")
+    Block halfBRow l3Defs (roundFuel F v) c (v "dim")
       (HoareUnloop3HalfLowering.command v true aenv tb) := by
   unfold Block
   rw [hb_binders]
@@ -719,7 +719,7 @@ theorem hb_source_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) :
-    SourceRow draftHB l3Defs (roundFuel F v) c (v "dim")
+    SourceRow halfBRow l3Defs (roundFuel F v) c (v "dim")
       (HoareUnloop3HalfLowering.command v true aenv tb) :=
   (sourceRow_none _ _ _ _ _ _ hb_given).mpr (hb_block F c v aenv tb hv ht hb)
 

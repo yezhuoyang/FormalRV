@@ -32,8 +32,6 @@ open HoareLoop4LawNumeric (bind_values allLt_iff)
 open FormalRV.QParamSpec.Hoare (evalF_amp lookupAmp_withVar)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 
--- The candidate coherent reverse-step row, parsed from the scratch source copy.
-
 /-! ### The parsed families -/
 
 def spectBand : Band := .range .q (.lit 0) (.var "dim")
@@ -87,9 +85,9 @@ def outWriter : Writer :=
 def inKet : Ket := famKet (.smul (.amp "α" ampIdx) (.w inWriter))
 def outKet : Ket := famKet (.smul (.amp "α" ampIdx) (.smul phaseE (.w outWriter)))
 
-theorem draft_binders : ResourceProof.gU3SReq.binders = [("m", some (.lit 2)), ("α", none)] := rfl
-theorem draft_assumes : ResourceProof.gU3SReq.assumes = some { ket := inKet } := rfl
-theorem draft_ensures : ResourceProof.gU3SReq.ensures = some { ket := outKet } := rfl
+theorem stepRow_binders : ResourceProof.gU3SReq.binders = [("m", some (.lit 2)), ("α", none)] := rfl
+theorem stepRow_assumes : ResourceProof.gU3SReq.assumes = some { ket := inKet } := rfl
+theorem stepRow_ensures : ResourceProof.gU3SReq.ensures = some { ket := outKet } := rfl
 
 /-! ### The families' basis labels -/
 
@@ -1570,8 +1568,8 @@ theorem famLab_wIn (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (tb : Nat
   by_cases hlt : p.2.2.2 < v "modulus" - table2 v aenv (p.2.2.1 + 2 ^ v "w3" * p.2.1) <;>
     simp [hlt]
 
-/-- The candidate coherent reverse-step row at one saved reading, from the parsed callee rows. -/
-theorem draft_blockAt (F Fc : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv)
+/-- The coherent reverse-step row at one saved reading, from the parsed callee rows. -/
+theorem stepRow_blockAt (F Fc : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hvR : ∀ s, cc.lookupVar s = (v s : ℂ))
     (htR : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hbR : ∀ n, cc.lookupArr "Tbar" n = (tb n : ℂ)) (hm2 : v "m" < 2)
@@ -1611,8 +1609,8 @@ theorem draft_blockAt (F Fc : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEn
   have hBd : ∀ w ∈ stepBand v, w < v "dim" := fun w hw ↦ by
     have := (mem_stepBand v w).mp hw; have := hL.band_top; have := hL.rec_dim; omega
   intro ρ hρ
-  rw [draft_assumes] at hρ
-  rw [draft_ensures]
+  rw [stepRow_assumes] at hρ
+  rw [stepRow_ensures]
   change satisfiesKetStab gDefs _ cc _ inKet ρ at hρ
   change satisfiesKetStab gDefs _ cc _ outKet (c_eval (strictStep v aenv tb) ρ)
   rw [satisfiesKetStab_eq_full _ _ _ _ _ _ (in_names _ cc v hvR (by omega)),
@@ -1705,31 +1703,31 @@ structure StepCallees (Fc : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) 
     (HoareCascadeContract.context c (HoareLoop3CopyContract.values v high)) (v "dim")
     (HoareCascadeContract.command (HoareLoop3CopyContract.values v high))
 
-/-- The candidate coherent reverse-step row, over both saved readings and every amplitude family,
+/-- The coherent reverse-step row, over both saved readings and every amplitude family,
 from the parsed callee rows at each binding of the saved reading. -/
-theorem draft_block (F Fc : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEnv)
+theorem stepRow_block (F Fc : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hvR : ∀ s, cRow.lookupVar s = (v s : ℂ))
     (htR : ∀ n, cRow.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hbR : ∀ n, cRow.lookupArr "Tbar" n = (tb n : ℂ)) (c : Ctx)
     (K : ∀ j < 2, StepCallees Fc c (Symbolic.Env.update v "m" j) aenv tb) :
     Block ResourceProof.gU3SReq gDefs (rowFuel F v) cRow (v "dim") (strictStep v aenv tb) := by
   unfold Block
-  rw [draft_binders]
+  rw [stepRow_binders]
   intro j hj α hr
   simp only [valN_toN (evalF_lit_any gDefs (rowFuel F v) cRow 2)] at hj
   have hj2 : j < 2 := by simpa using! hj
   have hv' := HoareLoop4LawNumeric.bind_values cRow v hvR "m" j
   have k := K j hj2
-  exact draft_blockAt F Fc _ (Symbolic.Env.update v "m" j) aenv tb (fun s ↦ hv' s) htR hbR
+  exact stepRow_blockAt F Fc _ (Symbolic.Env.update v "m" j) aenv tb (fun s ↦ hv' s) htR hbR
     (by simp [Symbolic.Env.update]; omega) hr c k.hv k.ht k.lookupRow k.subRow k.cAB k.hcAB k.hrAB
     k.callees k.lookupRow2 k.cmpRow k.mxRow2 k.htb k.copyRows
 
 #verify_clean outLabel_band
 #verify_clean famLab_saved
 #verify_clean famLab_wIn
-#verify_clean draft_blockAt
+#verify_clean stepRow_blockAt
 #verify_clean strictStep_m
-#verify_clean draft_block
+#verify_clean stepRow_block
 
 end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -1778,7 +1776,7 @@ theorem source_row (F Fc : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEnv
     SourceRow gU3SReq gDefs (rowFuel F v) cRow (v "dim") (command v aenv tb) :=
   (sourceRow_none _ _ _ _ _ _ rfl).mpr
     (block_of_eval_eq (fun ρ ↦ (command_eval v aenv tb ρ).symm)
-      (draft_block F Fc cRow v aenv tb hvR htR hbR c K))
+      (stepRow_block F Fc cRow v aenv tb hvR htR hbR c K))
 
 #verify_clean command_eval
 #verify_clean block_of_eval_eq

@@ -21,8 +21,8 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
-open HoareLoop3A2OuterInvariant (residue)
-open HoareLoop3A2InnerInvariant (accumulator)
+open HoareLoop3BodyOuterInvariant (residue)
+open HoareLoop3BodyInnerInvariant (accumulator)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareUnloop3Coherent (oldN)
 open ResourceProof (gDefs)
@@ -33,29 +33,30 @@ open HoareDlogTables (Tables)
 /-- The first `k` steps of trip `u`. -/
 noncomputable def stepsCmd (v : String → Nat) (aenv : ArrEnv) (u k : Nat) : BaseCom (v "dim") :=
   (List.range k).foldl
-    (fun C k' ↦ .useq C (HoareLoop3A2Lowering.command (HoareLoop3Layout.values v (u + 2) k') aenv))
+    (fun C k' ↦ .useq C
+      (HoareLoop3BodyLowering.command (HoareLoop3Layout.values v (u + 2) k') aenv))
     .cskip
 
 theorem stepsCmd_succ (v : String → Nat) (aenv : ArrEnv) (u k : Nat) :
     stepsCmd v aenv u (k + 1) =
-      .useq (stepsCmd v aenv u k) (HoareLoop3A2Lowering.command (stepV v u k) aenv) := by
+      .useq (stepsCmd v aenv u k) (HoareLoop3BodyLowering.command (stepV v u k) aenv) := by
   simp [stepsCmd, List.range_succ, List.foldl_append]
 
 theorem inner_eq (v : String → Nat) (aenv : ArrEnv) (u : Nat) :
-    HoareLoop3A2InnerInvariant.command v (u + 2) aenv = stepsCmd v aenv u (v "W3b") := rfl
+    HoareLoop3BodyInnerInvariant.command v (u + 2) aenv = stepsCmd v aenv u (v "W3b") := rfl
 
 /-- The first `u` trips. -/
 noncomputable def tripsCmd (v : String → Nat) (aenv : ArrEnv) (u : Nat) : BaseCom (v "dim") :=
   (List.range u).foldl
-    (fun C u' ↦ .useq C (HoareLoop3A2OuterInvariant.iterationCommand v (u' + 2) aenv)) .cskip
+    (fun C u' ↦ .useq C (HoareLoop3BodyOuterInvariant.iterationCommand v (u' + 2) aenv)) .cskip
 
 theorem tripsCmd_succ (v : String → Nat) (aenv : ArrEnv) (u : Nat) :
     tripsCmd v aenv (u + 1) =
-      .useq (tripsCmd v aenv u) (HoareLoop3A2OuterInvariant.iterationCommand v (u + 2) aenv) := by
+      .useq (tripsCmd v aenv u) (HoareLoop3BodyOuterInvariant.iterationCommand v (u + 2) aenv) := by
   simp [tripsCmd, List.range_succ, List.foldl_append]
 
 theorem outer_eq (v : String → Nat) (aenv : ArrEnv) :
-    HoareLoop3A2OuterInvariant.command v aenv = tripsCmd v aenv (v "W3a" - 2) := rfl
+    HoareLoop3BodyOuterInvariant.command v aenv = tripsCmd v aenv (v "W3a" - 2) := rfl
 
 /-- The bands forgotten after `k` steps of trip `u`, from `B0`. -/
 def stepBands (v : String → Nat) (u : Nat) (B0 : List Nat) : Nat → List Nat
@@ -107,7 +108,7 @@ theorem trip_stage (u : Nat) (hu : u < v "W3a" - 2) (B0 : List Nat) (hB0 : BandO
     (I : BrInv (recW v u 0) B0 (S0 v) (tripAmp T v (recW v u 0).length a) (tripLab T v u 0) rho) :
     BrInv (recW v (u + 1) 0) (stepBands v u B0 (v "W3b")) (S0 v)
         (tripAmp T v (recW v (u + 1) 0).length a) (tripLab T v (u + 1) 0)
-        (c_eval (HoareLoop3A2OuterInvariant.iterationCommand v (u + 2) aenv) rho) ∧
+        (c_eval (HoareLoop3BodyOuterInvariant.iterationCommand v (u + 2) aenv) rho) ∧
       BandOK v (u + 1) 0 (stepBands v u B0 (v "W3b")) := by
   obtain ⟨I1, hB1⟩ := steps_stage F c v hv h aenv ht T hT hold u hu B0 hB0 a rho I (v "W3b") le_rfl
   exact round_stage F c v hv h aenv ht T hT hold u hu _ hB1 a _ I1
@@ -145,7 +146,7 @@ theorem start_labels (M z d q : Nat) (hq : q < v "dim") :
   rw [hnil]
   change writeBits (rail1W v) (accumulator T v 2 0 d (residue T v 0 d))
     (labR v (residue T v 0 d) z d) q = _
-  rw [HoareLoop3A2InnerInvariant.accumulator_zero, hres, rail1W,
+  rw [HoareLoop3BodyInnerInvariant.accumulator_zero, hres, rail1W,
     HoareConstAddCoherent.writeBits_ite3]
   split_ifs with h1
   · rw [Nat.zero_testBit]

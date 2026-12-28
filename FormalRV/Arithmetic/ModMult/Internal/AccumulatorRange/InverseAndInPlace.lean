@@ -13,12 +13,12 @@ import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.SwapConcrete
 
 This module proves `modmult_inverse_clear_arith`: when `(a * ainv) % N = 1`, adding
 `((N - ainv) % N) * ((a * x) % N)` to `x` gives `0` mod `N`. With it,
-`modmult_inplace_candidate_state_eq` shows that the in-place wrapper (multiply by `a`, swap
+`modmult_inplace_state_eq` shows that the in-place wrapper (multiply by `a`, swap
 accumulator and multiplier, multiply by `(N - ainv) % N`) sends `modmult_input_F bits x 0` to
-`modmult_input_F bits ((a * x) % N) 0`, and `modmult_inplace_candidate_state_eq_qstart` is the same
+`modmult_input_F bits ((a * x) % N) 0`, and `modmult_inplace_state_eq_qstart` is the same
 statement for the `q_start`-parametric wrapper. The `q_start` clean bundle
-`modmult_inplace_candidate_clean_qstart` (with `modmult_inplace_candidate_target_decode_qstart` and
-`modmult_inplace_candidate_mult_bit_qstart`) reads off a zero target and read register, `false` at
+`modmult_inplace_clean_qstart` (with `modmult_inplace_target_decode_qstart` and
+`modmult_inplace_mult_bit_qstart`) reads off a zero target and read register, `false` at
 every position below `q_start` and at the top carry, and the multiplier register decoding to
 `(a * x) % N`.
 -/
@@ -94,19 +94,19 @@ theorem modmult_inverse_clear_arith
 
 /-! ## Task 5: In-place target theorem. -/
 
-/-- **In-place modular multiplier candidate target theorem.**
+/-- **In-place modular multiplier target theorem.**
 
 After applying the in-place wrapper to `(x, 0)`, the resulting state is
 `((a*x) % N, 0)` — i.e., the original "multiplier" register now holds
 the product, and the accumulator is cleared. -/
-theorem modmult_inplace_candidate_state_eq
+theorem modmult_inplace_state_eq
     (bits N a ainv x : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (h_ainv_le : ainv ≤ N) (hx : x < N)
     (h_inv : (a * ainv) % N = 1) :
-    Gate.applyNat (modmult_inplace_candidate bits N a ainv) (modmult_input_F bits x 0)
+    Gate.applyNat (modmult_inplace bits N a ainv) (modmult_input_F bits x 0)
       = modmult_input_F bits ((a * x) % N) 0 := by
-  unfold modmult_inplace_candidate
+  unfold modmult_inplace
   simp only [Gate.applyNat_seq]
   -- Step 1: Compute (x, 0) → (x, (a*x) % N).
   have hx_lt_pow : x < 2^bits := Nat.lt_of_lt_of_le hx hN
@@ -132,12 +132,12 @@ Built on:
 - `modmult_swap_acc_mult_apply_qstart` (`AccumulatorRange/SwapQStart.lean`).
 - `modmult_inverse_clear_arith` (q_start-independent, above). -/
 
-/-- q_start port of `modmult_inplace_candidate_state_eq`.
+/-- q_start port of `modmult_inplace_state_eq`.
 
 After applying the q_start in-place wrapper to `(x, 0)`, the resulting
 state is `((a*x) % N, 0)` — the original "multiplier" register now
 holds the product, and the accumulator is cleared. -/
-theorem modmult_inplace_candidate_state_eq_qstart
+theorem modmult_inplace_state_eq_qstart
     (bits q_start N a ainv x flagPos dim : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (h_ainv_le : ainv ≤ N) (hx : x < N)
@@ -146,10 +146,10 @@ theorem modmult_inplace_candidate_state_eq_qstart
     (h_workspace : q_start + 2 * bits + 1 ≤ dim)
     (h_dim_covers_mult : q_start + (2 * bits + 1) + bits ≤ dim) :
     Gate.applyNat
-        (modmult_inplace_candidate_qstart bits q_start N a ainv flagPos)
+        (modmult_inplace_qstart bits q_start N a ainv flagPos)
         (mult_input_F_qstart bits q_start x 0)
       = mult_input_F_qstart bits q_start ((a * x) % N) 0 := by
-  unfold modmult_inplace_candidate_qstart
+  unfold modmult_inplace_qstart
   simp only [Gate.applyNat_seq]
   -- Step 1: compute (x, 0) → (x, (a*x) % N).
   have hx_lt_pow : x < 2^bits := Nat.lt_of_lt_of_le hx hN
@@ -173,7 +173,7 @@ theorem modmult_inplace_candidate_state_eq_qstart
 /-! ## The clean bundle of the in-place multiplier at a general `q_start`
 
 This section states the state equality of the in-place multiplier position by position, for an
-arbitrary `q_start`; `modmult_inplace_candidate_clean` (`CleanBundleAndAdapter.lean`) is the same
+arbitrary `q_start`; `modmult_inplace_clean` (`CleanBundleAndAdapter.lean`) is the same
 statement at `q_start = 2`. After the gate the decoded target and read values are 0, every position
 below `q_start` and the top carry are `false`, and the multiplier register decodes to `(a*x) % N`.
 
@@ -182,10 +182,10 @@ in an adapter between the external layout `encodeDataZeroAnc` and the internal o
 defined for `q_start = 2` only, so there is no version of `modmult_MCP_gate` for a general `q_start`
 here. -/
 
-/-- q_start port of `modmult_inplace_candidate_target_decode`
+/-- q_start port of `modmult_inplace_target_decode`
 (`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/CleanBundleAndAdapter.lean`): after the
 in-place wrapper, the decoded target value is `0`. -/
-theorem modmult_inplace_candidate_target_decode_qstart
+theorem modmult_inplace_target_decode_qstart
     (bits q_start N a ainv x flagPos dim : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (h_ainv_le : ainv ≤ N) (hx : x < N)
@@ -195,19 +195,19 @@ theorem modmult_inplace_candidate_target_decode_qstart
     (h_dim_covers_mult : q_start + (2 * bits + 1) + bits ≤ dim) :
     cuccaro_target_val bits q_start
         (Gate.applyNat
-          (modmult_inplace_candidate_qstart bits q_start N a ainv flagPos)
+          (modmult_inplace_qstart bits q_start N a ainv flagPos)
           (mult_input_F_qstart bits q_start x 0))
       = 0 := by
-  rw [modmult_inplace_candidate_state_eq_qstart bits q_start N a ainv x
+  rw [modmult_inplace_state_eq_qstart bits q_start N a ainv x
         flagPos dim hbits hN_pos hN hN2 h_ainv_le hx h_inv
         h_flag_lt_qstart h_workspace h_dim_covers_mult]
   exact mult_input_target_decode_qstart bits q_start ((a * x) % N) 0
           (Nat.two_pow_pos bits)
 
-/-- q_start port of `modmult_inplace_candidate_mult_bit`
+/-- q_start port of `modmult_inplace_mult_bit`
 (`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/CleanBundleAndAdapter.lean`): the multiplier
 register decodes bit-by-bit to `((a*x) % N).testBit k`. -/
-theorem modmult_inplace_candidate_mult_bit_qstart
+theorem modmult_inplace_mult_bit_qstart
     (bits q_start N a ainv x k flagPos dim : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (h_ainv_le : ainv ≤ N) (hx : x < N)
@@ -216,16 +216,16 @@ theorem modmult_inplace_candidate_mult_bit_qstart
     (h_workspace : q_start + 2 * bits + 1 ≤ dim)
     (h_dim_covers_mult : q_start + (2 * bits + 1) + bits ≤ dim) :
     Gate.applyNat
-        (modmult_inplace_candidate_qstart bits q_start N a ainv flagPos)
+        (modmult_inplace_qstart bits q_start N a ainv flagPos)
         (mult_input_F_qstart bits q_start x 0)
         (mult_control_idx_qstart bits q_start k)
       = ((a * x) % N).testBit k := by
-  rw [modmult_inplace_candidate_state_eq_qstart bits q_start N a ainv x
+  rw [modmult_inplace_state_eq_qstart bits q_start N a ainv x
         flagPos dim hbits hN_pos hN hN2 h_ainv_le hx h_inv
         h_flag_lt_qstart h_workspace h_dim_covers_mult]
   exact mult_input_control_bit_qstart bits q_start ((a * x) % N) 0 k hk
 
-/-- q_start port of `modmult_inplace_candidate_clean`
+/-- q_start port of `modmult_inplace_clean`
 (`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/CleanBundleAndAdapter.lean`).
 
 The clean bundle restating the in-place state-eq pointwise:
@@ -235,7 +235,7 @@ The clean bundle restating the in-place state-eq pointwise:
 * top-carry position `q_start + 2*bits` is `false`;
 * multiplier-bit decoding at every `mult_control_idx_qstart bits q_start k`
   equals `((a*x) % N).testBit k`. -/
-theorem modmult_inplace_candidate_clean_qstart
+theorem modmult_inplace_clean_qstart
     (bits q_start N a ainv x flagPos dim : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (h_ainv_le : ainv ≤ N) (hx : x < N)
@@ -245,26 +245,26 @@ theorem modmult_inplace_candidate_clean_qstart
     (h_dim_covers_mult : q_start + (2 * bits + 1) + bits ≤ dim) :
     cuccaro_target_val bits q_start
         (Gate.applyNat
-          (modmult_inplace_candidate_qstart bits q_start N a ainv flagPos)
+          (modmult_inplace_qstart bits q_start N a ainv flagPos)
           (mult_input_F_qstart bits q_start x 0)) = 0
     ∧ cuccaro_read_val bits q_start
         (Gate.applyNat
-          (modmult_inplace_candidate_qstart bits q_start N a ainv flagPos)
+          (modmult_inplace_qstart bits q_start N a ainv flagPos)
           (mult_input_F_qstart bits q_start x 0)) = 0
     ∧ (∀ q, q < q_start →
         Gate.applyNat
-          (modmult_inplace_candidate_qstart bits q_start N a ainv flagPos)
+          (modmult_inplace_qstart bits q_start N a ainv flagPos)
           (mult_input_F_qstart bits q_start x 0) q = false)
     ∧ Gate.applyNat
-          (modmult_inplace_candidate_qstart bits q_start N a ainv flagPos)
+          (modmult_inplace_qstart bits q_start N a ainv flagPos)
           (mult_input_F_qstart bits q_start x 0) (q_start + 2 * bits) = false
     ∧ ∀ k, k < bits →
         Gate.applyNat
-          (modmult_inplace_candidate_qstart bits q_start N a ainv flagPos)
+          (modmult_inplace_qstart bits q_start N a ainv flagPos)
           (mult_input_F_qstart bits q_start x 0)
           (mult_control_idx_qstart bits q_start k)
           = ((a * x) % N).testBit k := by
-  have h_state := modmult_inplace_candidate_state_eq_qstart bits q_start N a ainv x
+  have h_state := modmult_inplace_state_eq_qstart bits q_start N a ainv x
     flagPos dim hbits hN_pos hN hN2 h_ainv_le hx h_inv
     h_flag_lt_qstart h_workspace h_dim_covers_mult
   refine ⟨?_, ?_, ?_, ?_, ?_⟩

@@ -116,7 +116,7 @@ theorem rs_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (tanf n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hTa : T.At c)
-    (hr : SProp'.holds l3Defs (roundFuel F v) c draftRounds.requires) : RsNum T v tanf tb := by
+    (hr : SProp'.holds l3Defs (roundFuel F v) c roundsRow.requires) : RsNum T v tanf tb := by
   obtain ⟨hW2, hT⟩ := rounds_trips F c v tanf tb hv ht hb T hTa hr
   obtain ⟨_, -, e1, e2, e3, e4, e5, -, htop⟩ := hr
   set fl := roundFuel F v with hfl
@@ -200,7 +200,7 @@ theorem rsR_family (g : Nat → ℂ) :
     refine Finset.sum_congr rfl (fun p _ ↦ ?_)
     rw [ampCtxA_amp]; rfl
   rw [hG] at hBA
-  have hA : AssertionHolds l3Defs (G + 1) cc (w "dim") draftRounds.assumes
+  have hA : AssertionHolds l3Defs (G + 1) cc (w "dim") roundsRow.assumes
       (vInS T w g * (vInS T w g)ᴴ) := by
     rw [rs_assumes]
     apply satisfiesKetStab_of_eq

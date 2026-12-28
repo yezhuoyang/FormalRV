@@ -14,7 +14,7 @@ multiply-accumulate chain, the last through the fuel lifts `mmConstGate_lower_ge
 `mmSwapAccMult_lower_ge`. The lowered gates are not term-equal to the library `Arithmetic/`
 definitions: `mmInPlaceG_ne_library_multiplier` and its companions refute the equality at a
 non-degenerate witness and trace it to one re-association in `ccCompareConstG`, so
-`modmult_inplace_candidate_state_eq` cannot be quoted through a `gateCom` equality and the spec half
+`modmult_inplace_state_eq` cannot be quoted through a `gateCom` equality and the spec half
 needs an `applyNat`-level bridge.
 -/
 
@@ -359,7 +359,7 @@ theorem mmInPlace_lower (dim bits N a ainv : Nat) (env venv : List (String × Na
 /-! ## §6c `mmInPlaceG` is not the library multiplier as a term
 
 `mmInPlace_lower` pins the parse to `mmInPlaceG`, a gate defined in this file. It has the same three
-factors in the same order as the library `modmult_inplace_candidate`
+factors in the same order as the library `modmult_inplace`
 (`FormalRV/Arithmetic/ModMult/ModMultDef.lean`), but the two are not equal as terms. The theorems
 below prove this at `bits = 2, N = 3, a = 1, ainv = 1`, where every constant of the chain is
 nonzero. At a point where some `(a * 2^j) % N` is 0, the guard `if C = 0 then Gate.I` makes both
@@ -368,13 +368,13 @@ sides `Gate.I` and hides the difference.
 The difference is one re-association in the comparator. `ccCompareConstG` (`CorpusArithCuccaro`) is
 `seq (compareConstForwardGate) (seq CX (seq majChainInv prepConstRead))`, whose first factor
 `cuccaro_compareConstForwardGate` is itself `seq prep majChain`, while the library
-`sqir_style_compareConst_candidate` (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean`) nests the
+`sqir_style_compareConst` (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean`) nests the
 same five factors to the right throughout. It propagates through `ccCtrlModAddConstG`, `mmStepG` and
 `mmConstGateG` to `mmInPlaceG`. The other links agree as terms: the conditional adder and the masked
 comparator are the library `sqir_conditionalAddConstGate` and `sqir_controlledCompareConst`, and
 `mmSwapG` is `qubit_swap` by `rfl`.
 
-Therefore `modmult_inplace_candidate_state_eq`
+Therefore `modmult_inplace_state_eq`
 (`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/InverseAndInPlace.lean`) cannot be used for
 `mmInPlaceG` through a `gateCom` equality. The bridge is at the level of `applyNat`, where
 associativity vanishes, as `CorpusArithGidney` §2b does for the three `RippleCarryAdder`
@@ -384,7 +384,7 @@ theorem mmSwapG_eq (x y : Nat) : mmSwapG x y = qubit_swap x y := rfl
 
 /-- The two comparators differ as terms, at `bits = 1`. -/
 theorem ccCompareConstG_ne_library_comparator :
-    ccCompareConstG 1 0 1 5 ≠ sqir_style_compareConst_candidate 1 0 1 5 := by decide
+    ccCompareConstG 1 0 1 5 ≠ sqir_style_compareConst 1 0 1 5 := by decide
 
 theorem mmStepG_ne_library_step : mmStepG 2 3 1 0 ≠ modmult_step_gate 2 3 1 0 := by decide
 
@@ -392,7 +392,7 @@ theorem mmConstGateG_ne_library_gate : mmConstGateG 2 3 1 ≠ modmult_const_gate
 
 /-- The in-place multiplier of this file differs from the library one as a term. -/
 theorem mmInPlaceG_ne_library_multiplier :
-    mmInPlaceG 2 3 1 1 ≠ modmult_inplace_candidate 2 3 1 1 := by decide
+    mmInPlaceG 2 3 1 1 ≠ modmult_inplace 2 3 1 1 := by decide
 
 /-- Anti-vacuity for the witness itself: at these parameters every constant the chain branches on
     is nonzero, so none of the four disequalities above is about a pair of `Gate.I`s. -/

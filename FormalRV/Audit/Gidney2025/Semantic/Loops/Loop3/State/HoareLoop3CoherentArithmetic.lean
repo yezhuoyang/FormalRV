@@ -65,12 +65,12 @@ theorem phase_value (F Q : Nat) (c cs : Ctx) (v : String → Nat)
     (hcs : ∀ s, cs.lookupVar s = (sourceValues v (u + 2) k f x r b m s : ℂ))
     (hts : ∀ n, cs.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) :
     SExpr.evalF gDefs (HoareLoop3StepValue.fuel Q (values v (u + 2) k)) cs
-      HoareLoop3A2PostFamily.phase = (-1 : ℂ) ^ (m * borrow T v (u + 2) k x r b) := by
-  have he := HoareLoop3A2ValueBridge.phase_value Q cs
+      HoareLoop3BodyPostFamily.phase = (-1 : ℂ) ^ (m * borrow T v (u + 2) k x r b) := by
+  have he := HoareLoop3BodyValueBridge.phase_value Q cs
     (sourceValues v (u + 2) k f x r b m) hcs aenv hts
   change SExpr.evalF gDefs (HoareLoop3StepValue.fuel Q (values v (u + 2) k)) cs
-    HoareLoop3A2PostFamily.phase = (-1 : ℂ) ^ (m * HoareModAddBackChain.wrap (v "ell")
-      (HoareAnfMiddleConsume.word (HoareLoop3A2Lowering.values (values v (u + 2) k))
+    HoareLoop3BodyPostFamily.phase = (-1 : ℂ) ^ (m * HoareModAddBackChain.wrap (v "ell")
+      (HoareAnfMiddleConsume.word (HoareLoop3BodyLowering.values (values v (u + 2) k))
         0 aenv (address v (u + 2) k x r) b)) at he
   rw [HoareLoop3ParentPhase.source_wrap F c v hv hr aenv ht T hT u k
     (address v (u + 2) k x r) b hu hk (xorNN_lt _ _ _) hb] at he
@@ -89,7 +89,7 @@ theorem next_inner (F Q : Nat) (c cs : Ctx) (v : String → Nat)
     (hf : ∀ p ∈ inner v (u + 2) k x r b, f p.1 = p.2) :
     ∀ p ∈ inner v (u + 2) (k + 1) x r (result T v (u + 2) k x r b),
       basisOf gDefs (HoareLoop3StepValue.fuel Q (values v (u + 2) k)) cs
-        HoareLoop3A2PostFamily.output (fun _ ↦ false) p.1 = p.2 := by
+        HoareLoop3BodyPostFamily.output (fun _ ↦ false) p.1 = p.2 := by
   have h := HoareLoop3Layout.layout_of_requires _ c v hv hr
   have hj : u + 2 < v "W3a" := by omega
   let ctx := HoareLoop3StepUse.context c v (u + 2) k

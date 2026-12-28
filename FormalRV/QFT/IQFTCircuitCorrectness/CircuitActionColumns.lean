@@ -3,10 +3,10 @@ import FormalRV.QFT.IQFTCircuitCorrectness.OneAndTwoQubitCorrectness
 /-!
 # Two-qubit inverse-QFT correctness by basis columns
 
-This module, part 2 of `IQFTCircuitCorrectness`, computes the action of `real_QFTinv2_candidate` on
-each two-qubit basis vector (`real_QFTinv2_candidate_on_basis_zero` to
-`real_QFTinv2_candidate_on_basis_three`) and assembles the matrix equality
-`uc_eval_real_QFTinv2_candidate_eq_IQFT_matrix`, hence `uc_eval_real_QFTinv_eq_IQFT_matrix_two`. It
+This module, part 2 of `IQFTCircuitCorrectness`, computes the action of `real_QFTinv2` on
+each two-qubit basis vector (`real_QFTinv2_on_basis_zero` to
+`real_QFTinv2_on_basis_three`) and assembles the matrix equality
+`uc_eval_real_QFTinv2_eq_IQFT_matrix`, hence `uc_eval_real_QFTinv_eq_IQFT_matrix_two`. It
 derives the two-qubit action on a Fourier state (`real_QFTinv_two_on_fourier_state`) and, given
 matrix correctness, on Fourier-weighted Kronecker states
 (`real_QFTinv_on_fourier_weighted_kron_state_from_matrix_correct`). It also collects index-split and
@@ -21,7 +21,7 @@ open FormalRV.Core.BaseUCom
 /-! ## §5. LHS circuit-action columns
 
 For each k ∈ {0,1,2,3}, we prove
-`uc_eval real_QFTinv2_candidate * basis_vector 4 k = IQFT_matrix 2 * basis_vector 4 k`
+`uc_eval real_QFTinv2 * basis_vector 4 k = IQFT_matrix 2 * basis_vector 4 k`
 by chaining the gate-action lemmas (SWAP → H 1 → controlled_Rz → H 0)
 and matching the resulting sum of basis vectors against the RHS
 column lemmas from §4. -/
@@ -90,14 +90,14 @@ lemma sqrt_two_half_smul_sandwich (e : ℂ) :
         = ((Real.sqrt 2 / 2 : ℂ) * (Real.sqrt 2 / 2 : ℂ)) * e from by ring]
   rw [sqrt2_div2_sq]
 
-/-- **Column 0: candidate on `|0⟩`.** Direct chain via `f_to_vec_SWAP`,
+/-- **Column 0: the circuit on `|0⟩`.** Direct chain via `f_to_vec_SWAP`,
 `f_to_vec_H_uc_eval`, `controlled_Rz_acts_on_basis_correct`. -/
-theorem real_QFTinv2_candidate_on_basis_zero :
-    FormalRV.Core.uc_eval real_QFTinv2_candidate *
+theorem real_QFTinv2_on_basis_zero :
+    FormalRV.Core.uc_eval real_QFTinv2 *
         FormalRV.Core.basis_vector 4 0
       = IQFT_matrix 2 * FormalRV.Core.basis_vector 4 0 := by
   rw [IQFT_matrix_two_on_basis_zero]
-  unfold real_QFTinv2_candidate
+  unfold real_QFTinv2
   rw [uc_eval_seq_mul, uc_eval_seq_mul, uc_eval_seq_mul]
   conv_lhs =>
     rw [show (FormalRV.Core.basis_vector 4 0 : Matrix (Fin 4) (Fin 1) ℂ)
@@ -124,13 +124,13 @@ theorem real_QFTinv2_candidate_on_basis_zero :
   rw [show ((1 : ℂ) / 2) = 2⁻¹ from by ring]
   module
 
-/-- **Column 1: candidate on `|1⟩`.** -/
-theorem real_QFTinv2_candidate_on_basis_one :
-    FormalRV.Core.uc_eval real_QFTinv2_candidate *
+/-- **Column 1: the circuit on `|1⟩`.** -/
+theorem real_QFTinv2_on_basis_one :
+    FormalRV.Core.uc_eval real_QFTinv2 *
         FormalRV.Core.basis_vector 4 1
       = IQFT_matrix 2 * FormalRV.Core.basis_vector 4 1 := by
   rw [IQFT_matrix_two_on_basis_one]
-  unfold real_QFTinv2_candidate
+  unfold real_QFTinv2
   rw [uc_eval_seq_mul, uc_eval_seq_mul, uc_eval_seq_mul]
   conv_lhs =>
     rw [show (FormalRV.Core.basis_vector 4 1 : Matrix (Fin 4) (Fin 1) ℂ)
@@ -158,13 +158,13 @@ theorem real_QFTinv2_candidate_on_basis_one :
   rw [show ((1 : ℂ) / 2) = 2⁻¹ from by ring]
   module
 
-/-- **Column 2: candidate on `|2⟩`.** -/
-theorem real_QFTinv2_candidate_on_basis_two :
-    FormalRV.Core.uc_eval real_QFTinv2_candidate *
+/-- **Column 2: the circuit on `|2⟩`.** -/
+theorem real_QFTinv2_on_basis_two :
+    FormalRV.Core.uc_eval real_QFTinv2 *
         FormalRV.Core.basis_vector 4 2
       = IQFT_matrix 2 * FormalRV.Core.basis_vector 4 2 := by
   rw [IQFT_matrix_two_on_basis_two]
-  unfold real_QFTinv2_candidate
+  unfold real_QFTinv2
   rw [uc_eval_seq_mul, uc_eval_seq_mul, uc_eval_seq_mul]
   conv_lhs =>
     rw [show (FormalRV.Core.basis_vector 4 2 : Matrix (Fin 4) (Fin 1) ℂ)
@@ -192,13 +192,13 @@ theorem real_QFTinv2_candidate_on_basis_two :
   rw [show ((1 : ℂ) / 2) = 2⁻¹ from by ring]
   module
 
-/-- **Column 3: candidate on `|3⟩`.** -/
-theorem real_QFTinv2_candidate_on_basis_three :
-    FormalRV.Core.uc_eval real_QFTinv2_candidate *
+/-- **Column 3: the circuit on `|3⟩`.** -/
+theorem real_QFTinv2_on_basis_three :
+    FormalRV.Core.uc_eval real_QFTinv2 *
         FormalRV.Core.basis_vector 4 3
       = IQFT_matrix 2 * FormalRV.Core.basis_vector 4 3 := by
   rw [IQFT_matrix_two_on_basis_three]
-  unfold real_QFTinv2_candidate
+  unfold real_QFTinv2
   rw [uc_eval_seq_mul, uc_eval_seq_mul, uc_eval_seq_mul]
   conv_lhs =>
     rw [show (FormalRV.Core.basis_vector 4 3 : Matrix (Fin 4) (Fin 1) ℂ)
@@ -228,26 +228,26 @@ theorem real_QFTinv2_candidate_on_basis_three :
 
 /-- **Headline: 2-qubit IQFT matrix equality.** Lifts the four column
 lemmas to matrix equality via `matrix_eq_of_basis_action`. -/
-theorem uc_eval_real_QFTinv2_candidate_eq_IQFT_matrix :
-    FormalRV.Core.uc_eval real_QFTinv2_candidate = IQFT_matrix 2 := by
+theorem uc_eval_real_QFTinv2_eq_IQFT_matrix :
+    FormalRV.Core.uc_eval real_QFTinv2 = IQFT_matrix 2 := by
   apply matrix_eq_of_basis_action
   intro k
   fin_cases k
-  · exact real_QFTinv2_candidate_on_basis_zero
-  · exact real_QFTinv2_candidate_on_basis_one
-  · exact real_QFTinv2_candidate_on_basis_two
-  · exact real_QFTinv2_candidate_on_basis_three
+  · exact real_QFTinv2_on_basis_zero
+  · exact real_QFTinv2_on_basis_one
+  · exact real_QFTinv2_on_basis_two
+  · exact real_QFTinv2_on_basis_three
 
 /-- The `n = 2` case of `real_QFTinv_on` is syntactically equal to
-`real_QFTinv2_candidate`. -/
-theorem real_QFTinv_on_two : real_QFTinv_on 2 = real_QFTinv2_candidate := rfl
+`real_QFTinv2`. -/
+theorem real_QFTinv_on_two : real_QFTinv_on 2 = real_QFTinv2 := rfl
 
 /-- **m=2 circuit correctness.** `uc_eval (real_QFTinv_on 2) = IQFT_matrix 2`,
 the 2-qubit counterpart to `uc_eval_real_QFTinv_eq_IQFT_matrix_one`. -/
 theorem uc_eval_real_QFTinv_eq_IQFT_matrix_two :
     FormalRV.Core.uc_eval (real_QFTinv_on 2 : BaseUCom 2) = IQFT_matrix 2 := by
   rw [real_QFTinv_on_two]
-  exact uc_eval_real_QFTinv2_candidate_eq_IQFT_matrix
+  exact uc_eval_real_QFTinv2_eq_IQFT_matrix
 
 /-- **2-qubit semantic theorem.** Mirrors `real_QFTinv_one_on_fourier_state`:
 the real 2-qubit inverse QFT applied to the Fourier-weighted superposition
@@ -340,13 +340,13 @@ theorem IQFT_matrix_apply (m : Nat) (y x : Fin (2^m)) :
 /-- **At `n = 2`, the recursive `real_QFTinv_layer` produces `IQFT_matrix 2`.**
 This is the first nontrivial inductive-base instance of the
 arbitrary-n correctness `uc_eval_real_QFTinv_layer_eq_IQFT_matrix`,
-proved by chaining `real_QFTinv_layer_two_eq_candidate` with
-`uc_eval_real_QFTinv2_candidate_eq_IQFT_matrix`. -/
+proved by chaining `real_QFTinv_layer_two_eq` with
+`uc_eval_real_QFTinv2_eq_IQFT_matrix`. -/
 theorem uc_eval_real_QFTinv_layer_eq_IQFT_matrix_two :
     FormalRV.Core.uc_eval (real_QFTinv_layer 2 : BaseUCom 2)
       = IQFT_matrix 2 := by
-  rw [real_QFTinv_layer_two_eq_candidate]
-  exact uc_eval_real_QFTinv2_candidate_eq_IQFT_matrix
+  rw [real_QFTinv_layer_two_eq]
+  exact uc_eval_real_QFTinv2_eq_IQFT_matrix
 
 /-- **Matrix-arithmetic index decomposition.** Pure scalar identity
 underlying the recursive `IQFT_matrix` decomposition: when an index

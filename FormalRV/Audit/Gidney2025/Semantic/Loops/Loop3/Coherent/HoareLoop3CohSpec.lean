@@ -200,7 +200,7 @@ theorem fam2_mem (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
     (hw : ∀ p ∈ S0 v, q ∈ Writer.wires defs F (ctx2 c p) w ↔ P) :
     q ∈ Ket.wires defs F c (HoareUnloop3Coherent.rdFam coef w) ↔ P := by
   unfold HoareUnloop3Coherent.rdFam
-  apply HoareLoop3A2Footprint.sum_mem_const defs F c "z" _ _ (2 ^ v "dim") q P
+  apply HoareLoop3BodyFootprint.sum_mem_const defs F c "z" _ _ (2 ^ v "dim") q P
     (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))
     (Nat.two_pow_pos _)
   intro z hz
@@ -208,7 +208,7 @@ theorem fam2_mem (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "W3a"
   have hw3 : (c.withVar "z" (z : ℂ)).lookupVar "w3" = (v "w3" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
-  apply HoareLoop3A2Footprint.sum_mem_const defs F _ "dlog" _ _ (2 ^ (v "W3a" * v "w3")) q P
+  apply HoareLoop3BodyFootprint.sum_mem_const defs F _ "dlog" _ _ (2 ^ (v "W3a" * v "w3")) q P
     (valN_pow _ _ _ _ _ 2 (v "W3a" * v "w3") (evalF_lit_any _ _ _ _)
       (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hw3)))
     (Nat.two_pow_pos _)

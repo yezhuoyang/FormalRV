@@ -1,4 +1,4 @@
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2LoadedHandoff
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Composition.HoareLoop3BodyLoadedHandoff
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareAnfSubCleanup
 
 /-!
@@ -15,8 +15,8 @@ namespace FormalRV.Audit.Gidney2025.HoareAnfLoadedCore
 
 open HoareAnfLookupPrefix (loaded)
 open HoareAddNoCarryLabels (addAct final_read final_rest)
-open HoareLoop3A2LoadedHandoff (loaded_frame loaded_carry after_release_input)
-open HoareLoop3A2ArithmeticLabels (afterRead)
+open HoareLoop3BodyLoadedHandoff (loaded_frame loaded_carry after_release_input)
+open HoareLoop3BodyArithmeticLabels (afterRead)
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_off)
 open HoareModAddBackLabels (InputFacts)
 open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
@@ -53,7 +53,7 @@ theorem add_word (ad : Nat)
     ∀ i < bits + 1,
       addAct off (bits - 1) (loaded k (bits + 1) off ab pp tOff tanf f) (off + 3 * i) =
         (anfFoldN tanf k (bits + 1) tOff ad (2 ^ k)).testBit i := by
-  exact HoareLoop3A2ArithmeticLabels.read_word off bits _ hw
+  exact HoareLoop3BodyArithmeticLabels.read_word off bits _ hw
     (loaded_carry k bits off ab pp tOff tanf f hk hd ha hc) _
     (HoareAnfLookupPrefix.word k (bits + 1) off ab pp tOff tanf hk ha (by omega)
       f ad hpp had hz)

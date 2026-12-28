@@ -21,20 +21,20 @@ open Matrix FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisTransport FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail
-open FormalRV.Audit.Gidney2025.HoareUnloop3Coherent (draftVent l3Defs)
+open FormalRV.Audit.Gidney2025.HoareUnloop3Coherent (ventRow l3Defs)
 open FormalRV.Audit.Gidney2025.HoareVent (Values Geometry command names lab coef)
 open FormalRV.Audit.Gidney2025.SemanticProof (gVentReq vcFamily)
 
 /-! ### The parsed row -/
 
 theorem defs_eq : l3Defs = ResourceProof.gDefs := rfl
-theorem vent_eq : draftVent = gVentReq := rfl
+theorem vent_eq : ventRow = gVentReq := rfl
 
 def inK : Ket := vcFamily false
 def outK : Ket := vcFamily true
 
-theorem draft_assumes : draftVent.assumes = some { ket := inK } := rfl
-theorem draft_ensures : draftVent.ensures = some { ket := outK } := rfl
+theorem ventRow_assumes : ventRow.assumes = some { ket := inK } := rfl
+theorem ventRow_ensures : ventRow.ensures = some { ket := outK } := rfl
 
 /-! ### Labels and their vent sign -/
 
@@ -57,11 +57,11 @@ theorem wires_rest (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) :
   HoareVent.wires_rest F c v hv false
 
 theorem blockAt (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) (h : Geometry v) :
-    BlockAt draftVent l3Defs (F + 2) c (v "dim") (command v) :=
+    BlockAt ventRow l3Defs (F + 2) c (v "dim") (command v) :=
   HoareVent.blockAt F c v hv h
 
 theorem block (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) :
-    Block draftVent l3Defs (F + 2) c (v "dim") (command v) :=
+    Block ventRow l3Defs (F + 2) c (v "dim") (command v) :=
   HoareVent.block F c v hv
 
 #verify_clean family_density

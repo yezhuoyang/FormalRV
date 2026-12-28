@@ -86,7 +86,7 @@ that axis and is **never dropped in a rename**.
   |-------------|-------------|
   | `ehTwoBaseWindowedInPlaceReducedFoldAtMul` | `ge2021Oracle` |
   | `ehTwoBaseWindowedInPlaceReducedFoldAtMulMeasuredUnarySplitPC` | `ge2021MeasuredOracle` |
-  | `sqir_style_controlledModAddConst_candidate` | `sqirCModAdd` |
+  | `sqir_style_controlledModAddConst` | `sqirCModAdd` |
 
   Then `ge2021MeasuredOracle_comRVecCU_toffoli` (38 chars) replaces the 78-char chained name. The
   long name stays as the definition; the alias is **additive** — zero breakage.

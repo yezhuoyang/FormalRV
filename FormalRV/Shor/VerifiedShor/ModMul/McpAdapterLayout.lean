@@ -10,9 +10,9 @@ adapter facts are the `FormalRV.Arithmetic` lemmas about the instance's fields
 (`encodeDataZeroAnc_data`, `Gate.applyNat_shift_at_lo`, `encode_to_mult_adapter_correct`,
 `encode_to_mult_adapter_reverse`), and the MCP gate's facts are `ModMul.gateMCP_apply_encode`,
 `ModMul.gateMCP_wellTyped` and `ModMul.satisfiesMultiplyCircuitProperty`. This module states them
-through the layout's fields: the in-place candidate state equality, the MCP gate's action on encoded
-inputs and its well-typedness, and that it satisfies `MultiplyCircuitProperty`
-(`sqirCuccaro_inplace_candidate_state_eq_via_interface`,
+through the layout's fields: the in-place multiplier's state equality, the MCP gate's action on
+encoded inputs and its well-typedness, and that it satisfies `MultiplyCircuitProperty`
+(`sqirCuccaro_inplace_state_eq_via_interface`,
 `sqirCuccaro_gateMCP_apply_encode_via_interfaces`,
 `sqirCuccaro_gateMCP_wellTyped_via_interfaces`,
 `sqirCuccaro_satisfiesMultiplyCircuitProperty_via_interfaces`).
@@ -73,14 +73,14 @@ theorem sqirCuccaro_mcpEncode_eq (bits anc x : Nat) :
 The statements use the fields of the MCP adapter layout. The proofs call the SQIR theorems directly
 and do not use the abstract contract. -/
 
-theorem sqirCuccaro_inplace_candidate_state_eq_via_interface
+theorem sqirCuccaro_inplace_state_eq_via_interface
     (bits N a ainv x : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (h_ainv_le : ainv ≤ N) (hx : x < N) (h_inv : (a * ainv) % N = 1) :
-    Gate.applyNat (modmult_inplace_candidate bits N a ainv)
+    Gate.applyNat (modmult_inplace bits N a ainv)
         (MultiplierStep.sqirCuccaroLayout.multInputEncode bits x 0)
       = MultiplierStep.sqirCuccaroLayout.multInputEncode bits ((a * x) % N) 0 :=
-  modmult_inplace_candidate_state_eq bits N a ainv x hbits hN_pos hN hN2 h_ainv_le hx h_inv
+  modmult_inplace_state_eq bits N a ainv x hbits hN_pos hN hN2 h_ainv_le hx h_inv
 
 theorem sqirCuccaro_gateMCP_apply_encode_via_interfaces
     (bits N a ainv x : Nat) (hbits : 1 ≤ bits)

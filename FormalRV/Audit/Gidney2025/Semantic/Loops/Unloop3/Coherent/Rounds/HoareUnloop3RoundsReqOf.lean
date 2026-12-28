@@ -296,7 +296,7 @@ theorem roundsReq_of (F : Nat) (ck : Ctx) (v : String → Nat) (tanf tb : Nat �
     (ht : ∀ n, ck.lookupArr "Tanf" n = (tanf n : ℂ))
     (hb : ∀ n, ck.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hTa : T.At ck)
     (N : RsNum T v tanf tb) :
-    SProp'.holds l3Defs (roundFuel F v) ck draftRounds.requires := by
+    SProp'.holds l3Defs (roundFuel F v) ck roundsRow.requires := by
   set fl := roundFuel F v with hfl
   have vv (s : String) := valN_var l3Defs fl ck s (v s) (hv s)
   have lit (n : Nat) := evalF_lit_any l3Defs fl ck n

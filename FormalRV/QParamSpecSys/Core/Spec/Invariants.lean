@@ -519,16 +519,14 @@ def peakWidth (ws : List Window) : Nat := peakOf (fun o => o.qubits.length) ws
 
 /-! ### Total running time, with its unit.
 
-`makespan` is a bare `Nat` of cycles, and `SysProg.lean` §1b spends a page arguing that a bare
+`makespan` is a bare `Nat` of nanoseconds, and `SysProg.lean` §1b spends a page arguing that a bare
 number is not a time — *"Two definitions of the GE2021 magic bank coexisted, one quoting 12000 and
 the other 135, both bare `Nat`s.  They were not in disagreement by 89× — they were in different
 units."*  A spec that a machine is sized by must not repeat that. -/
 
-/-- The makespan as a `Time`.  `.us` because `opHold` counts surface-code cycles and this corpus
-declares `# cycle = 1000 ns`; a listing at another cycle duration must convert at its own header. -/
+/-- The makespan as a `Time`, in nanoseconds: `makespan` folds over `windows`, whose ends are
+`opHoldNs`. -/
 def makespanTime (P : SysParams) (env : String → Nat) (p : SysProg) : Time :=
-  -- `.ns`, not `.us`.  `makespan` is a fold over `windows`, whose ends are `opHoldNs` —
-  --   Nanoseconds.
   ⟨.lit (makespan P env p), .ns⟩
 
 /-! ### The six columns, over a program. -/

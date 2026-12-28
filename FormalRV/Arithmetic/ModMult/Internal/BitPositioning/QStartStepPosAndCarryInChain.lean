@@ -101,22 +101,22 @@ theorem modmult_step_above_layout_false_qstart
     omega
 
 /-! ### Carry-in restored chain (port of CuccaroSQIRDirtyFlag.lean
-clean-candidate carry-in + this file's controlled wrapper). -/
+clean-adder carry-in + this file's controlled wrapper). -/
 
-/-- q_start-parametric: the uncontrolled clean modular-add candidate
+/-- q_start-parametric: the uncontrolled clean modular adder
 restores the carry-in to `false`.  Port of
-`style_modAddConst_clean_candidate_carry_in_restored`
+`style_modAddConst_clean_carry_in_restored`
 (`FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/StepPositions.lean`). -/
-theorem style_modAddConst_clean_candidate_carry_in_restored_qstart
+theorem style_modAddConst_clean_carry_in_restored_qstart
     (bits q_start N c x flagPos : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (hc : c < N) (hx : x < N)
     (hflag_out : flagPos < q_start ∨ q_start + 2 * bits + 1 ≤ flagPos) :
-    Gate.applyNat (sqir_style_modAddConst_clean_candidate bits q_start N c flagPos)
+    Gate.applyNat (sqir_style_modAddConst_clean bits q_start N c flagPos)
         (update (cuccaro_input_F q_start false 0 x) flagPos false) q_start = false := by
   show Gate.applyNat
-      (seq (sqir_style_modAddConst_dirtyFlag_candidate bits q_start N c flagPos)
-        (seq (sqir_style_compareConst_candidate bits q_start c flagPos) (Gate.X flagPos)))
+      (seq (sqir_style_modAddConst_dirtyFlag bits q_start N c flagPos)
+        (seq (sqir_style_compareConst bits q_start c flagPos) (Gate.X flagPos)))
       (update (cuccaro_input_F q_start false 0 x) flagPos false) q_start = false
   simp only [Gate.applyNat_seq, Gate.applyNat_X]
   have h_qs_ne_flag : (q_start : Nat) ≠ flagPos := by
@@ -126,7 +126,7 @@ theorem style_modAddConst_clean_candidate_carry_in_restored_qstart
   rw [update_neq _ _ _ _ h_qs_ne_flag]
   have h_qs_in_ws_lo : q_start ≤ q_start := le_refl _
   have h_qs_in_ws_hi : q_start < q_start + 2 * bits + 1 := by omega
-  rw [sqir_style_compareConst_candidate_workspace_restored_at_general bits q_start c flagPos
+  rw [sqir_style_compareConst_workspace_restored_at_general bits q_start c flagPos
         _ hflag_out q_start h_qs_in_ws_lo h_qs_in_ws_hi]
   have h_flag_distinct : ∀ j, j < bits → flagPos ≠ q_start + 2 * j + 2 := by
     intros j _ heq
@@ -136,18 +136,18 @@ theorem style_modAddConst_clean_candidate_carry_in_restored_qstart
   exact sqir_style_modAddConst_dirtyFlag_carry_in_restored_general bits q_start N c x flagPos
     hbits hN_pos hN hN2 hx hc h_flag_distinct hflag_out
 
-/-- q_start-parametric: controlled candidate carry-in restored.
+/-- q_start-parametric: controlled adder carry-in restored.
 Dispatches on `control`.  Port of
-`style_controlledModAddConst_candidate_carry_in_restored`
+`style_controlledModAddConst_carry_in_restored`
 (`FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/StepPositions.lean`). -/
-theorem style_controlledModAddConst_candidate_carry_in_restored_qstart
+theorem style_controlledModAddConst_carry_in_restored_qstart
     (bits q_start N c x controlIdx flagPos : Nat) (control : Bool)
     (hbits : 1 ≤ bits) (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
     (hc_pos : 0 < c) (hc : c < N) (hx : x < N)
     (hcontrol_out : controlIdx < q_start ∨ q_start + 2 * bits + 1 ≤ controlIdx)
     (hflag_out : flagPos < q_start ∨ q_start + 2 * bits + 1 ≤ flagPos)
     (hcontrol_ne_flag : controlIdx ≠ flagPos) :
-    Gate.applyNat (sqir_style_controlledModAddConst_candidate bits q_start N c controlIdx flagPos)
+    Gate.applyNat (sqir_style_controlledModAddConst bits q_start N c controlIdx flagPos)
         (update (cuccaro_input_F q_start false 0 x) controlIdx control) q_start = false := by
   have h_ctrl_ne_qs : controlIdx ≠ q_start := by
     rcases hcontrol_out with h | h
@@ -155,17 +155,17 @@ theorem style_controlledModAddConst_candidate_carry_in_restored_qstart
     · omega
   cases control with
   | false =>
-    rw [sqir_style_controlledModAddConst_candidate_control_false_state_eq_qstart
+    rw [sqir_style_controlledModAddConst_control_false_state_eq_qstart
           bits q_start N c x controlIdx flagPos hbits hN_pos hN hN2 hc_pos hc hx
           hcontrol_out hflag_out hcontrol_ne_flag]
     rw [update_neq _ _ _ _ (Ne.symm h_ctrl_ne_qs)]
     exact cuccaro_input_F_at_c_in q_start false 0 x
   | true =>
-    rw [sqir_style_controlledModAddConst_candidate_control_true_state_eq_qstart
+    rw [sqir_style_controlledModAddConst_control_true_state_eq_qstart
           bits q_start N c x controlIdx flagPos hbits hN_pos hN hN2 hc_pos hc hx
           hcontrol_out hflag_out hcontrol_ne_flag]
     rw [update_neq _ _ _ _ (Ne.symm h_ctrl_ne_qs)]
-    exact style_modAddConst_clean_candidate_carry_in_restored_qstart bits q_start N c x
+    exact style_modAddConst_clean_carry_in_restored_qstart bits q_start N c x
       flagPos hbits hN_pos hN hN2 hc hx hflag_out
 
 /-- q_start-parametric: wrapper-level controlled mod-add carry-in
@@ -192,7 +192,7 @@ theorem style_controlledModAddConst_gate_carry_in_restored_qstart
     exact cuccaro_input_F_at_c_in q_start false 0 x
   · have hc_pos : 0 < c := Nat.pos_of_ne_zero hc0
     simp only [hc0, ite_false]
-    exact style_controlledModAddConst_candidate_carry_in_restored_qstart bits q_start N c x
+    exact style_controlledModAddConst_carry_in_restored_qstart bits q_start N c x
       controlIdx flagPos control hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hflag_out
       hcontrol_ne_flag
 

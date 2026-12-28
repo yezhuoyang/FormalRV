@@ -359,7 +359,7 @@ theorem specTriple_of_expMeasure (b : SpecBlock) (genv : GadgetEnv)
     (hEWg : ∀ k : Nat, (GExpr.var "expWire").eval (("g", k) :: env) [] = EW)
     (hCBg : ∀ k : Nat, (GExpr.var "cb").eval (("g", k) :: env) [] = CB)
     (hRBg : ∀ k : Nat, (GExpr.var "recBase").eval (("g", k) :: env) [] = RB)
-    -- The `requires`, verbatim.  `hEC`/`hRC` are the conjuncts added in `02893ce9`.
+    -- The `requires`, verbatim.
     (hEd : ∀ k : Nat, k < N → EW + k < dim) (hRd : ∀ k : Nat, k < N → RB + k < dim)
     (hCd : ∀ k : Nat, k < N → CB + k < dim)
     (hER : ∀ a b : Nat, a < N → b < N → EW + a ≠ RB + b)

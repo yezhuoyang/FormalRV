@@ -16,7 +16,7 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Contracts.HoareArithmeti
 This module states the numeric obligations that remain at the preparation/arithmetic boundary of
 GE2021, as the structure `Conditions` (the preparation conditions, widths, the table size and the
 disjoint layout of the work, zone, exponent and record bands). `readoutTopRow_requires_eq` shows
-that the canonical source and the requested draft share the authored top requirement, and
+that the program and the readout-resource source share the authored top requirement, and
 `block_index_lt` bounds the block indices every multiplication pass uses. The derivation of
 `Conditions` from the parsed source requirement is not in this module.
 
@@ -43,7 +43,7 @@ open FormalRV.Audit.SharedGadgets.HoareLoadedPreparation
 open FormalRV.Audit.SharedGadgets.HoareLoadedPass FormalRV.Audit.SharedGadgets.HoareLoadedModExp
 open FormalRV.Audit.SharedGadgets.HoareLoadedNormalization
 
-/-- The canonical source and requested draft share exactly this authored top requirement. -/
+/-- The program and the readout-resource source share exactly this authored top requirement. -/
 theorem readoutTopRow_requires_eq : HoareGeometry.readoutTopRow.requires =
     ResourceProof.geTopReq.requires := rfl
 

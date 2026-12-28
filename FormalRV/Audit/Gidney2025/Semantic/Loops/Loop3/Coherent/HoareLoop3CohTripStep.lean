@@ -24,8 +24,8 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
-open HoareLoop3A2OuterInvariant (residue)
-open HoareLoop3A2InnerInvariant (accumulator)
+open HoareLoop3BodyOuterInvariant (residue)
+open HoareLoop3BodyInnerInvariant (accumulator)
 open ResourceProof (gDefs)
 open HoareDlogTables (Tables)
 open ReadoutGraphSupport (Meets)
@@ -295,13 +295,13 @@ theorem step_stage (u k : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") (B : Li
     (I : BrInv (recW v u k) B (S0 v) (tripAmp T v (recW v u k).length a) (tripLab T v u k) rho) :
     BrInv (recW v u (k + 1)) (HoareLoop3StepCells.band (stepV v u k) ++ B) (S0 v)
       (tripAmp T v (recW v u (k + 1)).length a) (tripLab T v u (k + 1))
-      (c_eval (HoareLoop3A2Lowering.command (stepV v u k) aenv) rho) := by
-  have hvs : ∀ s, (HoareLoop3A2ParentCall.context c v (u + 2) k).lookupVar s =
+      (c_eval (HoareLoop3BodyLowering.command (stepV v u k) aenv) rho) := by
+  have hvs : ∀ s, (HoareLoop3BodyParentCall.context c v (u + 2) k).lookupVar s =
       (stepV v u k s : ℂ) := HoareLoop3CoherentInnerCall.call_context_values c v (u + 2) k hv
-  have hts : ∀ n, (HoareLoop3A2ParentCall.context c v (u + 2) k).lookupArr "Tanf" n =
+  have hts : ∀ n, (HoareLoop3BodyParentCall.context c v (u + 2) k).lookupArr "Tanf" n =
       (arrAt aenv "Tanf" n : ℂ) := fun n ↦ ht n
-  have hrs : (HoareLoop3A2ParentCall.context c v (u + 2) k).recBase = stepV v u k "top" := rfl
-  have hreq := HoareLoop3A2ParentCall.requires (HoareLoop3StepValue.fuel 0 (stepV v u k)) c v h
+  have hrs : (HoareLoop3BodyParentCall.context c v (u + 2) k).recBase = stepV v u k "top" := rfl
+  have hreq := HoareLoop3BodyParentCall.requires (HoareLoop3StepValue.fuel 0 (stepV v u k)) c v h
     hv (u + 2) k (by omega) (by omega) hk
   have hs := h.local_before_persistent; have hlf := h.local_fit; have hrf := h.records_fit
   have e3 := h.residue_helper; have e4 := h.helper_address; have e5 := h.address_product
@@ -346,7 +346,7 @@ theorem step_stage (u k : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") (B : Li
     (fun f f' hag hf p hp ↦ by
       rw [← hag p.1 (hcells p hp).1 (hcells p hp).2]; exact hf p hp)
     (fun m _ x _ ↦ labAt_meets F c v hv h aenv ht T hT hold u k m x.1 x.2 hu hk)
-    (HoareLoop3A2Lowering.command (stepV v u k) aenv) (stepPhi (stepV v u k) aenv)
+    (HoareLoop3BodyLowering.command (stepV v u k) aenv) (stepPhi (stepV v u k) aenv)
     (stepOut (stepV v u k) aenv)
     (fun s f _ w hw ↦ by
       have := hB w hw
@@ -379,12 +379,12 @@ theorem step_stage (u k : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") (B : Li
       unfold stepPhi stepPh
       rw [stepWord_congr F c v hv h aenv ht T hT hold u k hu hk f f' (fun q hq ↦
         hag q (by omega) (fun hqB ↦ by have := hB q hqB; omega))])
-    (fun f g hf hg ↦ step_classical 0 aenv (HoareLoop3A2ParentCall.context c v (u + 2) k)
+    (fun f g hf hg ↦ step_classical 0 aenv (HoareLoop3BodyParentCall.context c v (u + 2) k)
       (stepV v u k) hvs hts hrs hreq f g hf hg)
     (fun s hs f g hf hg ↦ by
       rw [forgetRest_append, forgetRest_append]
       exact congrArg (forgetRest (v "dim") B)
-        (step_pair 0 aenv (HoareLoop3A2ParentCall.context c v (u + 2) k) (stepV v u k) hvs hts
+        (step_pair 0 aenv (HoareLoop3BodyParentCall.context c v (u + 2) k) (stepV v u k) hvs hts
           hrs hreq s (by simpa [strideWires] using hs) f g hf hg))
   have hWN : recW v u k ++ strideWires (stepV v u k "rslot") 1 1 = recW v u (k + 1) := by
     rw [recW_succ]

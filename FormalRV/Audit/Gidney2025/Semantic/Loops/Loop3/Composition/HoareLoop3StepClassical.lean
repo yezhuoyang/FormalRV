@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.Hoare.Record.RecordMeasurementFrame
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Parameters
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Step.Lowering.HoareLoop3BodyParameters
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CoherentCopies
 
 /-!
@@ -20,7 +20,7 @@ open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisRail (strideWires)
 open FormalRV.QParam.GateLang (ArrEnv)
 open HoareLoop3LookupContract (StepLayout)
-open HoareLoop3A2Lowering
+open HoareLoop3BodyLowering
 open HoareLoop3CopyContract (copyC)
 open RecordPartition RecordMeasurementFrame
 
@@ -33,8 +33,8 @@ theorem release_classical (dim flag rec : Nat) (hr : rec < dim) (hne : rec ≠ f
 theorem back_classical (v : String → Nat) (h : StepLayout v)
     (rho : DensityMat (v "dim")) :
     ClassicalOn (v "dim") (v "rslot") 1 (c_eval (backC v) rho) := by
-  have hb := HoareLoop3A2Parameters.back_layout v h
-  have he := HoareLoop3A2Parameters.persistent v h
+  have hb := HoareLoop3BodyParameters.back_layout v h
+  have he := HoareLoop3BodyParameters.persistent v h
   have hr := hb.records_fit
   have hd := hb.records_after
   unfold backC HoareModAddBackPlacement.command
@@ -49,9 +49,9 @@ theorem command_classical (v : String → Nat) (h : StepLayout v) (aenv : ArrEnv
     (rho : DensityMat (v "dim")) :
     ClassicalOn (v "dim") (v "rslot") 1 (c_eval (command v aenv) rho) := by
   have hp := Nat.lt_two_pow_self (n := 2 * v "w3")
-  have he := HoareLoop3A2Parameters.persistent v h
+  have he := HoareLoop3BodyParameters.persistent v h
   have hr : v "cb" ≤ v "rslot" := by unfold backBase at he; omega
-  rw [HoareLoop3A2Parameters.command_eval]
+  rw [HoareLoop3BodyParameters.command_eval]
   apply classical_avoids
     (.useq (copyC v false) (copyC v true)) (by
       intro q hq
@@ -59,7 +59,7 @@ theorem command_classical (v : String → Nat) (h : StepLayout v) (aenv : ArrEnv
       subst q
       exact .useq (HoareLoop3CoherentCopies.record_avoids v h false _ hr)
         (HoareLoop3CoherentCopies.record_avoids v h true _ hr))
-  simp only [HoareLoop3A2Parameters.middle, c_eval_useq]
+  simp only [HoareLoop3BodyParameters.middle, c_eval_useq]
   exact back_classical v h _
 
 #verify_clean release_classical

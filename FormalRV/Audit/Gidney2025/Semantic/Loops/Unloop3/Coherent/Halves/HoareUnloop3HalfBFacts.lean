@@ -45,7 +45,7 @@ theorem halfB_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → 
     (ht : ∀ n, c.lookupArr "Tanf" n = (tanf n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ))
     (hr : SProp'.holds l3Defs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v) c
-    draftHB.requires) : 0 < v "W3b" ∧ ∀ k2 < v "W3b", TripFactsB v tanf tb k2 := by
+    halfBRow.requires) : 0 < v "W3b" ∧ ∀ k2 < v "W3b", TripFactsB v tanf tb k2 := by
   rw [hb_requires] at hr
   obtain ⟨h0, hblk, htab⟩ := hr
   have vW := valN_var l3Defs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v) c "W3b"

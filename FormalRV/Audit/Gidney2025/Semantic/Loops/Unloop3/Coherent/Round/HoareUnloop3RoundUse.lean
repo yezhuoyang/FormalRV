@@ -67,7 +67,7 @@ theorem rowA_family (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ))
-    (hr : ∀ g, SProp'.holds l3Defs (haFuel F v) (ampCtxA c g) draftHA.requires)
+    (hr : ∀ g, SProp'.holds l3Defs (haFuel F v) (ampCtxA c g) halfARow.requires)
     (h : HLay v) (g : Nat → ℂ) :
     forgetRest (v "dim") (recs (v "cb") (v "W3b" * bandWidth v))
       (c_eval (HoareUnloop3HalfLowering.command v false aenv tb) (vInA v g * (vInA v g)ᴴ)) =
@@ -87,7 +87,7 @@ theorem rowA_family (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb
     rw [ha_out_vector F cc v aenv hvc htc h, vOutA_apply]
     refine Finset.sum_congr rfl (fun p _ ↦ ?_)
     rw [ampCtxA_amp]
-  have hA : AssertionHolds l3Defs (haFuel F v) cc (v "dim") draftHA.assumes
+  have hA : AssertionHolds l3Defs (haFuel F v) cc (v "dim") halfARow.assumes
       (vInA v g * (vInA v g)ᴴ) := by
     rw [ha_assumes]
     apply satisfiesKetStab_of_eq
@@ -124,7 +124,7 @@ theorem rowA_members (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (t
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ))
-    (hr : ∀ g, SProp'.holds l3Defs (haFuel F v) (ampCtxA c g) draftHA.requires)
+    (hr : ∀ g, SProp'.holds l3Defs (haFuel F v) (ampCtxA c g) halfARow.requires)
     (h : HLay v) (p q : Nat × Nat × Nat) (hp : p ∈ hIdx v) (hq : q ∈ hIdx v) :
     forgetRest (v "dim") (recs (v "cb") (v "W3b" * bandWidth v))
       (c_eval (HoareUnloop3HalfLowering.command v false aenv tb)
@@ -189,7 +189,7 @@ theorem rowB_family (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ))
-    (hr : ∀ g, SProp'.holds l3Defs (roundFuel F v) (ampCtxA c g) draftHB.requires)
+    (hr : ∀ g, SProp'.holds l3Defs (roundFuel F v) (ampCtxA c g) halfBRow.requires)
     (h : HLayB v) (hmod : 0 < v "modulus") (g : Nat → ℂ) :
     forgetRest (v "dim") (recs (v "cb") (v "W3b" * bandWidth v))
       (c_eval (HoareUnloop3HalfLowering.command v true aenv tb) (vInB v g * (vInB v g)ᴴ)) =
@@ -209,7 +209,7 @@ theorem rowB_family (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb
     rw [hb_out_vector F cc v aenv hvc htc h, vOutB_apply]
     refine Finset.sum_congr rfl (fun p _ ↦ ?_)
     rw [ampCtxA_amp]
-  have hA : AssertionHolds l3Defs (roundFuel F v) cc (v "dim") draftHB.assumes
+  have hA : AssertionHolds l3Defs (roundFuel F v) cc (v "dim") halfBRow.assumes
       (vInB v g * (vInB v g)ᴴ) := by
     rw [hb_assumes]
     apply satisfiesKetStab_of_eq
@@ -251,7 +251,7 @@ theorem rowB_members (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (t
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ))
-    (hr : ∀ g, SProp'.holds l3Defs (roundFuel F v) (ampCtxA c g) draftHB.requires)
+    (hr : ∀ g, SProp'.holds l3Defs (roundFuel F v) (ampCtxA c g) halfBRow.requires)
     (h : HLayB v) (hmod : 0 < v "modulus") (p q : Nat × Nat × Nat × Nat)
     (hp : p ∈ hbIdxS v) (hq : q ∈ hbIdxS v) :
     forgetRest (v "dim") (recs (v "cb") (v "W3b" * bandWidth v))
@@ -288,7 +288,7 @@ theorem rowB_members (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (t
 
 /-! ### The vent on labels carrying its record word -/
 
-open HoareVentFull (inK outK draft_assumes draft_ensures wires_rest)
+open HoareVentFull (inK outK ventRow_assumes ventRow_ensures wires_rest)
 open HoareVent (Values Geometry lab)
 
 noncomputable def vInV (v : String → Nat) :
@@ -330,14 +330,14 @@ theorem rowV_family (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
       superOf (v "dim") (Finset.range (2 ^ v "dim")) (HoareVent.coef cc v true)
         (lab v) := by
     rw [FormalRV.QParamSpec.BasisTransport.superOf_eq_ket, hvec2]
-  have hA : AssertionHolds l3Defs (F + 2) cc (v "dim") draftVent.assumes
+  have hA : AssertionHolds l3Defs (F + 2) cc (v "dim") ventRow.assumes
       (vInV v g * (vInV v g)ᴴ) := by
-    rw [draft_assumes]
+    rw [ventRow_assumes]
     apply satisfiesKetStab_of_eq
     rw [hv1, ← hin]
     rfl
   have hE := hBA _ hA
-  rw [draft_ensures] at hE
+  rw [ventRow_ensures] at hE
   change forgetRest (v "dim") (restWires (v "dim") (Ket.wires l3Defs (F + 2) cc outK)) _ =
     forgetRest (v "dim") (restWires (v "dim") (Ket.wires l3Defs (F + 2) cc outK))
       (Ket.toVec l3Defs (F + 2) cc (v "dim") outK *

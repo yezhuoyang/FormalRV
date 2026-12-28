@@ -634,9 +634,9 @@ theorem groverOracle_meets_its_spec_n2 (F : Nat) (c : Ctx) (dim s anc : Nat)
 
 /-! ## §O10 Anti-vacuity -/
 
-/-- The circuit side: the oracle really is `-1` at the searched word `s` — so `oracleMat` is
-    not the identity, the mask is not cancelling the sign, and the row is not a fixed-point
-    claim. -/
+/-- The circuit side: the oracle really is `-1` at the searched word `s` — so the
+    oracle is not the identity, the mask is not cancelling the sign, and the row is not a
+    fixed-point claim. -/
 theorem groverOracle_flips_the_marked_word (dim m0 s anc : Nat)
     (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) :
     ((maskMat dim s (m0+3) * mczMat dim m0 anc) * maskMat dim s (m0+3))

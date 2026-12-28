@@ -17,7 +17,7 @@ open FormalRV.QParamSpec
 open HoareUnloop3StepCells (widthE addrBand carryBand flagBand rail0Band rail1Band)
 open HoareUnloop3HalfCells (jS kS blockBody)
 
-qparmspec_def draftHB from
+qparmspec_def halfBRow from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop3HalfB"
 
 /-- The half's saved band `[recBase + (W3a-3-u2)*W3b, recBase + (W3a-2-u2)*W3b)`. -/
@@ -76,12 +76,12 @@ def hbInKet : Ket := hbFam (.w hbInW)
 def hbOutKet : Ket := hbFam (.smul signBE (.w hbOutW))
 
 theorem hb_binders :
-    draftHB.binders = [("ms", some ((SExpr.lit 2).pow (.var "W3b"))), ("α", none)] := rfl
-theorem hb_given : draftHB.given = none := rfl
-theorem hb_assumes : draftHB.assumes = some { ket := hbInKet } := rfl
-theorem hb_ensures : draftHB.ensures = some { ket := hbOutKet } := rfl
+    halfBRow.binders = [("ms", some ((SExpr.lit 2).pow (.var "W3b"))), ("α", none)] := rfl
+theorem hb_given : halfBRow.given = none := rfl
+theorem hb_assumes : halfBRow.assumes = some { ket := hbInKet } := rfl
+theorem hb_ensures : halfBRow.ensures = some { ket := hbOutKet } := rfl
 
-theorem hb_requires : draftHB.requires =
+theorem hb_requires : halfBRow.requires =
     .and (.cmp .lt (.lit 0) (.var "W3b"))
       (.and (.allLt "k2" (.var "W3b") (blockBody true (.var "cb")))
         (.allLt "k2" (.var "W3b") tripTables)) := rfl

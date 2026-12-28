@@ -78,8 +78,7 @@ theorem zeroAt_useq :
   fun _d _q _c1 _c2 h1 h2 ρ h => h2 _ (h1 ρ h)
 
 /-- `ZeroAt` is closed under `+` — consumed by `zeroAt_meas` below.  (Contrast "is a pure
-    state", which is not closed under `+`.)  It discharges nothing for `HoareDensity`:
-    `HTriple` is not in this file's import closure. -/
+    state", which is not closed under `+`.) -/
 theorem zeroAt_add :
     ∀ (d q : Nat) (ρ σ : DensityMat d), ZeroAt d q ρ → ZeroAt d q σ → ZeroAt d q (ρ + σ) := by
   intro d q ρ σ h1 h2

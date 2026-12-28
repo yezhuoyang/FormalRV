@@ -67,9 +67,9 @@ theorem tcount_sqir_conditionalSubConstGate (bits q N f : Nat) :
     tcount (sqir_conditionalSubConstGate bits q N f) = 14 * bits := by
   simp [sqir_conditionalSubConstGate, tcount_sqir_conditionalAddConstGate]
 
-theorem tcount_sqir_style_compareConst_candidate (bits q N f : Nat) :
-    tcount (sqir_style_compareConst_candidate bits q N f) = 14 * bits := by
-  simp [sqir_style_compareConst_candidate, tcount,
+theorem tcount_sqir_style_compareConst (bits q N f : Nat) :
+    tcount (sqir_style_compareConst bits q N f) = 14 * bits := by
+  simp [sqir_style_compareConst, tcount,
         tcount_cuccaro_maj_chain, tcount_cuccaro_maj_chain_inv]
   omega
 
@@ -81,10 +81,10 @@ theorem tcount_sqir_controlledCompareConst (bits q c ci f : Nat) :
 
 /-! ## §4. The controlled modular addition: `56·bits`; the wrapped gate: `≤ 56·bits`. -/
 
-theorem tcount_sqir_style_controlledModAddConst_candidate (bits q N c ci f : Nat) :
-    tcount (sqir_style_controlledModAddConst_candidate bits q N c ci f) = 56 * bits := by
-  simp [sqir_style_controlledModAddConst_candidate, tcount,
-        tcount_sqir_conditionalAddConstGate, tcount_sqir_style_compareConst_candidate,
+theorem tcount_sqir_style_controlledModAddConst (bits q N c ci f : Nat) :
+    tcount (sqir_style_controlledModAddConst bits q N c ci f) = 56 * bits := by
+  simp [sqir_style_controlledModAddConst, tcount,
+        tcount_sqir_conditionalAddConstGate, tcount_sqir_style_compareConst,
         tcount_sqir_conditionalSubConstGate, tcount_sqir_controlledCompareConst]
   omega
 
@@ -93,7 +93,7 @@ theorem tcount_sqir_style_controlledModAddConst_gate_le (bits q N c ci f : Nat) 
   unfold sqir_style_controlledModAddConst_gate
   split
   · simp [tcount]
-  · rw [tcount_sqir_style_controlledModAddConst_candidate]
+  · rw [tcount_sqir_style_controlledModAddConst]
 
 /-! ## §5. The modular multiplier: prefix `≤ k·56·bits`, const `≤ 56·bits²`. -/
 
@@ -134,7 +134,7 @@ theorem tcount_sqir_style_controlledModAddConst_gate_eq
     (bits q N c ci f : Nat) (hc : c ≠ 0) :
     tcount (sqir_style_controlledModAddConst_gate bits q N c ci f) = 56 * bits := by
   unfold sqir_style_controlledModAddConst_gate
-  rw [ite_eq_right hc, tcount_sqir_style_controlledModAddConst_candidate]
+  rw [ite_eq_right hc, tcount_sqir_style_controlledModAddConst]
 
 theorem tcount_sqir_modmult_step_gate_eq
     (bits N a j : Nat) (h : (a * 2 ^ j) % N ≠ 0) :
@@ -230,12 +230,12 @@ theorem tcount_sqir_encode_to_mult_adapter (bits : Nat) :
 
 /-- Exact T-count of the in-place modular multiplier = `112·bits²` when both constant
     multipliers (`a` and `(N-ainv)%N`) have all non-zero steps. -/
-theorem tcount_sqir_modmult_inplace_candidate_eq
+theorem tcount_sqir_modmult_inplace_eq
     (bits N a ainv : Nat)
     (ha : ∀ j, j < bits → (a * 2 ^ j) % N ≠ 0)
     (hb : ∀ j, j < bits → ((N - ainv) % N * 2 ^ j) % N ≠ 0) :
-    tcount (modmult_inplace_candidate bits N a ainv) = 112 * bits ^ 2 := by
-  simp only [modmult_inplace_candidate, tcount, tcount_sqir_swap_acc_mult]
+    tcount (modmult_inplace bits N a ainv) = 112 * bits ^ 2 := by
+  simp only [modmult_inplace, tcount, tcount_sqir_swap_acc_mult]
   rw [tcount_sqir_modmult_const_gate_eq bits N a ha,
       tcount_sqir_modmult_const_gate_eq bits N ((N - ainv) % N) hb]
   ring
@@ -248,7 +248,7 @@ theorem tcount_sqir_modmult_MCP_gate_eq
     tcount (modmult_MCP_gate bits N a ainv) = 112 * bits ^ 2 := by
   simp only [modmult_MCP_gate, modmult_inplace_shifted, tcount,
              tcount_sqir_encode_to_mult_adapter, tcount_Gate_shift,
-             tcount_sqir_modmult_inplace_candidate_eq bits N a ainv ha hb]
+             tcount_sqir_modmult_inplace_eq bits N a ainv ha hb]
   omega
 
 /-- The uncompute constant `(N-ainv)%N` is coprime to `N` when `ainv` is (and `0<ainv<N`). -/
