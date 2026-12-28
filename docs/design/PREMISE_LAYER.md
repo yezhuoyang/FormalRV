@@ -16,6 +16,23 @@ spec premise.NAME:
 
 `Premise_decl` (`compiler/lib/inputs/premise_decl.ml`) reads it; a missing or empty `source` line is refused. The staged compiler prints the declaration back in the listing, after the factory contracts (`Sysc.machine_specs`), so a canonical machine file under `derive-contracts` keeps it in that place. A value the paper does not state (a service count the paper is silent on, a round time) is declared and named as ours in the input's README; the premise is the paper's claim, not our value.
 
+## Attributing a gap
+
+The premises divide the distance between a published figure and the audited one. Four figures are compared:
+
+- **P**, the published figure.
+- **S**, the figure of record of the audit.
+- **C**, the figure with every feature of the paper that the compiler can express switched on.
+- **A**, the figure of C with every premise the paper states granted at the paper's own claim. Its verdict says
+  `conditional_on_premises`, so it is never a figure of record.
+
+S − C is what the additional features save. C − A is what the paper's premises account for; it is given for each
+premise alone and for all together, because savings need not add. A − P is the remainder: a construction whose
+cost the paper does not state, or one that is not implemented here, and it is named after inspection. A claim
+without a stated cost cannot be priced and gets no number. `compiler/bin/premise_attribution.exe --base C --with …
+--all A --paper P` computes the table. Only premises that the paper states are used, at the paper's claim, and an
+unspecified construction is not replaced by another one.
+
 ## Lowering to a premise
 
 `qec_sys_staged --opt premise=NAME` (repeatable) lowers the construction NAME names to one listing operation, `premise  name=NAME  <the blocks it acts on>  -> <the records it writes>`, priced by the machine's `spec premise.NAME`. An option naming a premise the machine does not declare, or a name no lowering knows, is refused. The kinds (`Sysc_expand.premise_kinds`):

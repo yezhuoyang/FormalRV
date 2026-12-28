@@ -1,6 +1,6 @@
 # Machine with the paper's premises declared (draft, gap attribution phase 1)
 
-[Strict point](../Strict_q1054k_shares/README.md) · [Gap attribution method](../../../../../../docs/maintenance/CLOSURE_SPLIT_2026-11-02.md) · [Premise layer](../../../../../../docs/design/PREMISE_LAYER.md) · [Faithfulness ledger](../../Reports/FAITHFULNESS_LEDGER.md) · [Gap attribution, 2026-10-09](../../Reports/GAP_ATTRIBUTION.md)
+[Strict point](../Strict_q1054k_shares/README.md) · [Gap attribution method](../../../../../../docs/design/PREMISE_LAYER.md#attributing-a-gap) · [Premise layer](../../../../../../docs/design/PREMISE_LAYER.md) · [Faithfulness ledger](../../Reports/FAITHFULNESS_LEDGER.md) · [Gap attribution, 2026-10-09](../../Reports/GAP_ATTRIBUTION.md)
 
 This is the strict point's machine ([`../Strict_q1054k_shares/local_q1054k.machine`](../Strict_q1054k_shares/README.md)) with three premises declared: `spec premise.bridged_measure` (item 4), `spec premise.addition` and `spec premise.lookup` (items 9 and 10, through the `call` kind). A figure compiled with `qec_sys_staged --opt premise=…` is conditional on each premise it uses. The audited figure is the one without it.
 
@@ -148,7 +148,7 @@ The compiler is `closure/missing-features` 47e6eb929 with the shared fixes r12; 
 
 The reason for both raises is the uncovered inline lookup and its consequence. They are our assumptions, not the paper's.
 
-**Figures on the raised machine.** Compiler `closure/missing-features` 47e6eb929 + r12; VM `070b95d3`, `--require-specs`. All four, and C on the stored premise machine below, were rerun on the VM of record `3e1d8ee4` on 6–7 November 2026 with the same status, runtime and peak ([lane mac](../../../../../../docs/maintenance/CLOSURE_SPLIT_2026-11-02.md#vm-of-record-3e1d8ee4-6-november-2026)). C and A share the C recipe, `ancilla-headroom=4000` and the machine:
+**Figures on the raised machine.** Compiler `closure/missing-features` 47e6eb929 + r12; VM `070b95d3`, `--require-specs`. All four, and C on the stored premise machine below, were rerun on the VM of record `3e1d8ee4` on 6–7 November 2026 with the same status, runtime and peak. C and A share the C recipe, `ancilla-headroom=4000` and the machine:
 
 | Figure | Premises | Runtime | Peak qubits | Executions | Share of the gap C − P closed |
 |---|---|---:|---:|---:|---:|

@@ -1,6 +1,6 @@
 # S9: the rules only the Python VM enforces, rule by rule
 
-[Soundness audit](SOUNDNESS_AUDIT_2026-10-10.md) (S9) · [Evaluator inventory](EVALUATOR_INVENTORY_2026-10-11.md) · [Python migration](../design/PYTHON_TO_OCAML_MIGRATION.md)
+[Soundness audit](SOUNDNESS_AUDIT_2026-10-10.md) (S9) · [Python migration](../design/PYTHON_TO_OCAML_MIGRATION.md)
 
 2026-10-11; VM and compiler sources of `929effbe`; read-only investigation. Tags: **[run]** observed,
 **[read]** read in code or documents, **[inf]** inferred. Reproducers (98 violation/control pairs),

@@ -1,6 +1,6 @@
 # Jacinto2026: the paper's undemonstrated claims, for the gap attribution
 
-[Inputs](../README.md) · [Feature closure](../../../../../../docs/maintenance/FEATURE_CLOSURE_2026-11-01.md) · [Two-lane split](../../../../../../docs/maintenance/CLOSURE_SPLIT_2026-11-02.md) · [Premise layer](../../../../../../docs/design/PREMISE_LAYER.md)
+[Inputs](../README.md) · [Feature closure](../../../../../../docs/maintenance/FEATURE_CLOSURE_2026-11-01.md) · [Premise layer](../../../../../../docs/design/PREMISE_LAYER.md)
 
 The inventory for the per-paper gap attribution (owner decision, 3 November 2026; method in [#27](https://github.com/yezhuoyang/FormalRV/issues/27#issuecomment-6605721869)). It lists every claim the paper relies on, without demonstrating it, that bears on the runtime or the qubits. Line numbers are in arXiv:2504.08891v2's source (`Library/2504.08891/src`).
 
@@ -37,7 +37,7 @@ The lowering is in the shared batch 048b629fa (`docs/design/PREMISE_LAYER.md`).
 
 ## The A run (3 November 2026)
 
-- **Recipe:** C's, the closure recipe at the paper point ([Two-lane split](../../../../../../docs/maintenance/CLOSURE_SPLIT_2026-11-02.md), Jacinto2026), plus System `premise=expected_fixup`, on this machine with [`monolithic.inputs`](../monolithic.inputs) and background maintenance. The QEC listing is C's: the compiler, lane big's #34 fix 3aef26d3f on verify-mac 0dc3004b8, prepares it byte for byte (md5 `f6d0332d`).
+- **Recipe:** C's, the closure recipe at the paper point ([method](../../../../../../docs/design/PREMISE_LAYER.md#attributing-a-gap)), plus System `premise=expected_fixup`, on this machine with [`monolithic.inputs`](../monolithic.inputs) and background maintenance. The QEC listing is C's: the compiler, lane big's #34 fix 3aef26d3f on verify-mac 0dc3004b8, prepares it byte for byte (md5 `f6d0332d`).
 - **Compile:** 14 constructions lowered to `expected_fixup`, 0 to `expected_fixup2`. It took 1,200 s and 8.6 GB.
 - **Strict VM** (`070b95d3`, `FORMALRV_VM_STRUCTURE_LIMIT=4000000000`): `RESOURCE_VALIDATED`, `conditional_on_premises`, at **1,487,740,536,997,510 ns = 17.219 d** with 22,790,265 peak qubits (C's peak), in 1,078 CPU-s and 14.3 GB. Listing md5 `a6088939`, machine md5 `966a48ad`, in scratch.
 - **Before #34's fix:** at 6b10e7645 (listing `1667396a`) it validated at 1,487,738,672,010,228 ns. The fix starts frame-table updates that follow a guard's last read 1 ns later, which adds 1.9 s.

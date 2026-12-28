@@ -1,6 +1,6 @@
 # System: the .sysprog syntax, the machine record and the older Lean system layer
 
-[FormalRV](../../README.md) · [Reader: QParamSys](../QParamSys/README.md) · [Specifications: QParamSpecSys](../QParamSpecSys/README.md) · [Resource VM](../../ftq_vm/README.md) · [System design](../../docs/design/SYSTEM_LAYER_DESIGN.md)
+[FormalRV](../../README.md) · [Reader: QParamSys](../QParamSys/README.md) · [Specifications: QParamSpecSys](../QParamSpecSys/README.md) · [Resource VM](../../ftq_vm/README.md) · [Machine specification](../../MachineSpectable.md)
 
 This is the older Lean system layer. Two of its modules are still the definitions the current pipeline
 uses: [SysProg.lean](SysProg.lean), the syntax of a `.sysprog` listing that

@@ -4,7 +4,7 @@
 
 The proof follows the **parsed program’s own assertions**, from arithmetic gadgets through the prime loop to readout. The installed source composition establishes the top state row; the success theorem additionally assumes the paper’s masked-period-finding Assumption 2. The compiled `.qppm` has separate synthesis and located-noise error terms.
 
-The [September 30 closure record](../../../../docs/maintenance/GIDNEY2025_CLOSURE_2026-09-30.md) documents the installed proof chain and its later build checks. Earlier “19/52”, “39/52” and “final outcome open” notes in historical reports describe earlier sources, not today’s completion status. Conversely, a source proof does not close the provisional cold physical compiler’s proof gaps.
+Every `spec` row of `Gidney2025.prog` on the path from the top program to its leaves is proved at its lowered body, and each proof uses only the pre- and postconditions of the rows it calls. A proof about the source says nothing about the steps of the physical compiler that are checked by certificates instead of proved.
 
 ## The proof pattern
 

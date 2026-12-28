@@ -155,9 +155,9 @@ it; red marks what is not proved.
 | `.qec` | `codes:` (`stab`, `logX`, `logZ`), `alloc`, `prepare`, `merge`, `mergeBatch`, `extract`, `decode`, `split`, `frame on` | `resource { merges, ppms, extracts, decodes, … }` |
 | `.sysprog` | `@t ns` `request_ancilla`, `route`, `CNOT`, `measure`, `decode_syndrome`, `pauli_frame_update`, `request_magic`, `call`, `for … every`, `machine { … }` | `spec … resource { qubits, runtime, … }` per gadget and program |
 
-The full specification grammar is [GRAMMAR.md](FormalRV/QParamSpec/QParam/GRAMMAR.md); the `.qec` and
-system layers are described in [QEC_SURFACE_DESIGN](docs/design/QEC_SURFACE_DESIGN.md) and
-[SYSTEM_LAYER_DESIGN](docs/design/SYSTEM_LAYER_DESIGN.md). To compile this example yourself and get the VM's
+The full specification grammar is [GRAMMAR.md](FormalRV/QParamSpec/QParam/GRAMMAR.md); the `.qec`
+language is described in [QParamQEC](FormalRV/QParamQEC/README.md), the instructions of a `.sysprog` in the
+[VM guide](ftq_vm/README.md#instruction-reference) and its machine in [MachineSpectable](MachineSpectable.md). To compile this example yourself and get the VM's
 verdict (18 qubits, 36,875 ns), follow [MeasureReset](FormalRV/Examples/MeasureReset/README.md).
 
 ## Hoare logic in Lean

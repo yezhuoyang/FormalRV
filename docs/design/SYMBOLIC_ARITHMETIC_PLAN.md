@@ -117,8 +117,7 @@ mechanical edit. Each guarantee is checkable:
 - **G2 No artifact changes by default.** Canonical emission sits behind a flag. An artifact that
   a proof binds to is regenerated only in a change that rebuilds that lane green, and only after
   its owner has been told; paper roots under `Audit/` change only on the owner's ruling. This is
-  the existing policy that paper snapshots keep their bytes because other audits bind to them
-  (`docs/design/PAPER_PIPELINE_CONTINUATION.md`).
+  the existing policy that paper snapshots keep their bytes because other audits bind to them.
 - **G3 Values by theorem, trees where proofs match trees.** `norm_eval` and `toExpr_eval` make
   every canonical re-spelling value-preserving. Where a proof pattern-matches a parsed tree, the
   tree itself is preserved: Phase 5's inlining is tree-identical, checked by `decide`, so the

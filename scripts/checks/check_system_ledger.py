@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Every module of `FormalRV/System/` is part of the system model or explained on a list.
 
-The model is what the modules in `AUDITED_ROOTS` import; `docs/design/SYSTEM_LAYER_DESIGN.md` and
-`docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` describe it. Any other module of the folder needs a row in
-`scripts/checks/system_ledger.tsv` with a status and a reason, so that a second model of a quantity
-cannot appear beside the first without notice:
+The model is what the modules in `AUDITED_ROOTS` import (FormalRV/System/README.md). Any other module
+of the folder needs a row in `scripts/checks/system_ledger.tsv` with a status and a reason, so that a
+second model of a quantity cannot appear beside the first without notice:
 
   SUPERSEDED    an older model; the row names what replaced it
   EXPLORATORY   a model of something the system model does not compute

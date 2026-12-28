@@ -5,8 +5,7 @@ two-qubit gate routed; core path first, optimizations later as separate passes).
 OCaml: `compiler/lib/qec_to_sys/sysc_*.ml`, executable `compiler/bin/qec_sys_staged.ml`.
 Lean rulebook: `FormalRV/Compile/SysPasses/`.
 Companion documents: [QPPM_TO_QEC_PASSES.md](QPPM_TO_QEC_PASSES.md) (the layer above, same
-method), [SYSTEM_LAYER_DESIGN.md](SYSTEM_LAYER_DESIGN.md) (historical; its opcode table predates
-the current `.sysprog` dialect).
+method).
 
 ## 1. Why
 

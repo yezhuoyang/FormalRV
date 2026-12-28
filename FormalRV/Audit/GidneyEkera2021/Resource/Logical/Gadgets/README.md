@@ -17,4 +17,3 @@ modules here prove that the parsed `resource` lines equal them.
 - [Leaves](Leaves.lean)
 - [Loops](Loops.lean)
 - [Program](Program.lean)
-- [Status](Status.lean)

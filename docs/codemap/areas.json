@@ -966,7 +966,7 @@
     "name": "docs/ (the home for lasting documentation)",
     "paths": "docs/{design,maintenance,reference}",
     "status": "core",
-    "purpose": "Lasting documentation: design (one document per compiler stage or design decision), reference (architecture, conventions, glossary) and maintenance (dated records and inventories). docs/README.md is the guide; the code map is docs/codemap.",
+    "purpose": "Lasting documentation: design (one document per compiler stage or design decision), reference (architecture, conventions, glossary) and maintenance (work that is still open). docs/README.md is the guide; the code map is docs/codemap.",
     "add_here": "",
     "entry_points": "",
     "level": "component"
@@ -1279,7 +1279,7 @@
   },
   {
     "name": "Design docs, older or historical",
-    "paths": "docs/design/{SYSTEM_LAYER_DESIGN,SYSTEM_MODEL_ASSUMPTIONS,QEC_SURFACE_DESIGN,QEC_STORAGE_SURGERY_CAPABILITIES,PAPER_PIPELINE_CONTINUATION,SYMBOLIC_ARITHMETIC_PLAN}.md",
+    "paths": "docs/design/{QEC_STORAGE_SURGERY_CAPABILITIES,SYMBOLIC_ARITHMETIC_PLAN}.md",
     "status": "legacy",
     "purpose": "Design notes of earlier stages, kept for the reasoning they record; the current designs are the per-stage documents.",
     "add_here": "",
@@ -1287,10 +1287,10 @@
     "level": "component"
   },
   {
-    "name": "Maintenance records and live handoffs",
+    "name": "Open maintenance work",
     "paths": "docs/maintenance/*.md",
     "status": "active",
-    "purpose": "Inventories, consolidation records and technical debt.",
+    "purpose": "The soundness audit, the VM rules not yet in OCaml, the state of the paper features and the open items of the reorganization.",
     "add_here": "",
     "entry_points": "",
     "level": "component"

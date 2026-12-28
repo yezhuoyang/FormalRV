@@ -2,8 +2,8 @@
 
 This is the reference for `.prog`, the source language of FormalRV: programs of gates, measurements and
 gadget calls, each with a specification of what it does and what it costs. The lower stages (`.qppm`, `.qec`,
-`.sysprog`) are described in [QEC_SURFACE_DESIGN](../../../docs/design/QEC_SURFACE_DESIGN.md) and
-[SYSTEM_LAYER_DESIGN](../../../docs/design/SYSTEM_LAYER_DESIGN.md).
+`.sysprog`) are described in [QParamPPM](../../QParamPPM/README.md), [QParamQEC](../../QParamQEC/README.md) and
+[QParamSys](../../QParamSys/README.md).
 
 A complete program, [MeasureReset](../../Examples/MeasureReset/README.md):
 

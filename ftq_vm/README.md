@@ -14,7 +14,7 @@ amplitudes. It has two implementations:
   [SYMBOLIC_OCAML.md](SYMBOLIC_OCAML.md).
 - The Python VM, [`sysprog.py`](sysprog.py), is a test oracle for small concrete listings. A
   `PASS` from it is a comparison, not an admission. It is retired once the rules only it checks
-  are ported to OCaml ([evaluator inventory](../docs/maintenance/EVALUATOR_INVENTORY_2026-10-11.md));
+  are ported to OCaml ([migration plan](../docs/design/PYTHON_TO_OCAML_MIGRATION.md));
   no Python check is added or extended.
 
 Verdicts are stored in machine point folders (machine input, parameter point, listing, compile

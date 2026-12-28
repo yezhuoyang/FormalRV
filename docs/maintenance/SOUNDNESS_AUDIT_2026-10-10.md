@@ -339,7 +339,7 @@ The OCaml VM is the evaluator of record, but the Python text VM (`ftq_vm/sysprog
 counterpart for by name: a route before a gate, a decode before a parity read, a pending syndrome, authored lower bounds; 146 of the 169
 `ftq_vm` test modules exercise only the Python VM. Whether the OCaml VM covers each rule another way or admits a violation is being
 established rule by rule, with a reproducer each; the missing ones are then ported under the rules of this audit
-([evaluator inventory](EVALUATOR_INVENTORY_2026-10-11.md)).
+([migration plan](../design/PYTHON_TO_OCAML_MIGRATION.md)).
 
 **Results (2026-10-11, [rule by rule](VM_RULES_PYTHON_ONLY_2026-10-11.md)).** Of 98 violation/control pairs, 58 Python refusals are refused by
 the OCaml VM too; 29 violations in 13 rule families are validated in every configuration. High: a two-qubit gate with no route; a

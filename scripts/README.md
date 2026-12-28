@@ -8,8 +8,7 @@ need Python 3.10 or later.
 
 Python is leaving the repository. No new Python file is added and no existing checker, guard or evaluator is
 extended: a check that matters is written in OCaml (`compiler/` or `ftq_vm/ocaml`, with dune tests) and the
-Python one is deleted. The order of the port is in the
-[evaluator inventory](../docs/maintenance/EVALUATOR_INVENTORY_2026-10-11.md), the rules in the
+Python one is deleted. The rules and the order of the port are in the
 [migration plan](../docs/design/PYTHON_TO_OCAML_MIGRATION.md). CI fails when the tree has more tracked `.py`
 files than [`docs/design/python_budget.txt`](../docs/design/python_budget.txt), and that number only goes down.
 

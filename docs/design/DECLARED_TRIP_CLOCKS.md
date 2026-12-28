@@ -2,8 +2,7 @@
 
 Owner decisions (2026-09-28): loops whose per-trip cost depends on the loop variable are summed
 symbolically, never by unrolling or per-trip splitting, "even in the VM"; the sum is a **declared trip
-clock** (the program declares WHEN, the machine HOW LONG, the VM checks — `SYSTEM_LAYER_DESIGN.md`
-§1.4); a synthesized rotation keeps the certified word's **exact item order** at the system layer; the
+clock** (the program declares WHEN, the machine HOW LONG, the VM checks); a synthesized rotation keeps the certified word's **exact item order** at the system layer; the
 loop-peeling version of rotation synthesis is replaced by this design.
 
 ## 1. `.sysprog` additions (general)
