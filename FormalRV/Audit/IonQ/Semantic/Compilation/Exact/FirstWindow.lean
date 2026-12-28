@@ -25,6 +25,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare (krausList Computes Word)
 open FormalRV.Audit.IonQ.Compilation
 open FormalRV.Audit.IonQ.Compilation.Admission
+open FormalRV.Descent.Passes.Admission
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
 open FormalRV.Audit.IonQ.Driver (iqQ iqR0 iqNE iqRb iqXw iqAnc iqCtl firstCall IqWin IqModel
   iqWid)
