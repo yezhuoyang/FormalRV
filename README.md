@@ -58,7 +58,7 @@ the VM, noise) are on the [videos page](https://formalrv.org/videos/); the [cour
 and the [exercises](https://formalrv.org/exercises/) go through the same material step by step.
 
 [Results](#results) · [Design](#design) · [One gadget through four layers](#one-gadget-through-four-layers) ·
-[Hoare logic in Lean](#hoare-logic-in-lean) · [Quick start](#quick-start) ·
+[Hoare logic in Lean](#hoare-logic-in-lean) · [Python](#programs-in-python) · [Quick start](#quick-start) ·
 [Repository map](#repository-map) · [Contributing](#contributing) · [Paper audits](FormalRV/Audit/README.md)
 
 <p align="center">
@@ -194,6 +194,40 @@ The file is [MeasureReset/Proof.lean](FormalRV/Examples/MeasureReset/Proof.lean)
 triples that hold up to an error, `{{ P }} C {{ Q }} within[d] ε`, are described in
 [QParamSpec/Hoare](FormalRV/QParamSpec/Hoare/README.md).
 
+## Programs in Python
+
+The [`formalrv` package](python/README.md) writes the same four languages in Python, one class for each and one
+method for each statement. It compiles a program, returns the VM's verdict, draws every layer as
+[formalrv.org](https://formalrv.org) does, and shows Lean theorems with the axioms they rest on. This is the
+measure-and-reset program with its specification:
+
+```python
+import formalrv as frv
+from formalrv import c, dim, ket, pr, q
+
+prog = frv.Prog()
+prog.code(frv.surface(d=3))
+
+@prog.program
+def reset():
+    prog.wires(q=1, c=1)
+    prog.measure(0, into=c[0])
+    with prog.when(c[0]):
+        prog.x(0)
+
+@prog.spec(reset)
+def _():
+    b = prog.forall(b=2)
+    prog.requires(1 <= dim)
+    prog.assumes(ket(b, q[0]))
+    prog.ensures(ket(0, q[0]) & (c[0] == b))
+    prog.outcomes(pr(c[0] == b) == 1)
+
+prog.show()
+```
+
+Install it from a checkout with `pip install ./python`.
+
 ## Quick start
 
 Lean as pinned in [lean-toolchain](lean-toolchain); OCaml 5.3 with Dune 3, Zarith and Yojson for the
@@ -229,6 +263,7 @@ FormalRV.Targets.All` is what CI builds; the default `lake build` covers the cor
 | [`FormalRV/Targets`](FormalRV/Targets/README.md) | Build targets: one per paper, `Examples`, and `All` |
 | [`compiler/`](compiler/README.md) | The OCaml compiler `.prog` → `.qppm` → `.qec` → `.sysprog`, its tests and tools |
 | [`ftq_vm/`](ftq_vm/README.md) | The independent resource VM (OCaml) and machine points |
+| [`python/`](python/README.md) | The `formalrv` package: programs, compilation, drawings and Lean checks from Python |
 | [`scripts/`](scripts/README.md) | Repository guards run by CI, generators and the code map |
 | [`docs/`](docs/README.md) | Design documents, reference, maintenance records, the code map and the [README figures](docs/readme-figures/README.md) |
 
