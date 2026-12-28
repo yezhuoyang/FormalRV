@@ -1,0 +1,100 @@
+# The Python package under python/: lint, then one wheel for each system. A wheel carries the compiler, the
+# resource VM and the Lean normaliser, and is tested in a clean environment outside the repository.
+# Publishing to PyPI is a separate, manual step.
+name: python-wheels
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install ruff
+      - run: ruff check python && ruff format --check python
+
+  wheel:
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest supported images: a program runs on systems at least as new as the one it is built on.
+          - { os: ubuntu-22.04, platform: manylinux_2_35_x86_64 }
+          - { os: macos-14, platform: macosx_14_0_arm64 }
+          - { os: windows-latest, platform: win_amd64 }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+
+      - name: Set up OCaml 5.3
+        uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.3"
+
+      # Without the shared library the linker takes GMP from its archive, and the programs need no GMP at run time.
+      - name: Link GMP into the programs
+        if: runner.os != 'Windows'
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            brew list gmp > /dev/null 2>&1 || brew install gmp
+            rm -f "$(brew --prefix gmp)"/lib/libgmp*.dylib
+          else
+            sudo apt-get install -y libgmp-dev
+            sudo rm -f /usr/lib/x86_64-linux-gnu/libgmp.so
+          fi
+
+      - name: Build the compiler and the VM
+        run: |
+          opam install --yes dune zarith yojson
+          opam exec -- dune build --root compiler ./bin
+          opam exec -- dune build --root ftq_vm/ocaml ./resource_vm.exe
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            .lake/packages
+          key: nexpr-canon-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+      - name: Build the Lean normaliser
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake build nexpr_canon
+
+      - name: Build the wheel
+        run: |
+          opam exec -- bash python/bundle_programs.sh
+          pip wheel ./python --no-deps --wheel-dir dist \
+            --config-settings=--build-option=--plat-name=${{ matrix.platform }}
+
+      - name: Test the wheel outside the repository
+        run: |
+          work="$(mktemp -d)"
+          cp -r python/tests "$work/"
+          python -m venv "$work/venv"
+          if [ "$RUNNER_OS" = Windows ]; then py="$work/venv/Scripts/python"; else py="$work/venv/bin/python"; fi
+          "$py" -m pip install pytest dist/*.whl
+          cd "$work"
+          "$py" -m pytest -q tests
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.platform }}
+          path: dist/*.whl

@@ -134,24 +134,13 @@ def code_definitions(code: Code, factors: int) -> str:
 
 
 def _explain(output: str, units: Mapping[str, Unit]) -> str:
-    """A stage's message without its OCaml wrapping, and the Python place of the unit it names."""
-    text = output.strip()
-    if wrapped := re.search(r'\w\("(.*)"\)\s*$', text, re.S):
-        text = _unescape(wrapped.group(1))
-    text = re.sub(r"^error\s+", "", text)
+    """A stage's refusal without its prefix, and the Python place of the unit it names."""
+    text = re.split(r"^[\w ]+ refused: (?:error )?", output.strip(), maxsplit=1, flags=re.M)[-1]
     if named := re.match(r"\[(\w+)\]\s*", text):
         unit = units.get(named.group(1))
         place = f"{named.group(1)} ({unit.origin})" if unit else named.group(1)
         text = f"{place}: {text[named.end() :]}"
     return text
-
-
-def _unescape(text: str) -> str:
-    """The text of an OCaml string literal, whose other bytes are written in decimal."""
-    data = re.sub(
-        rb"\\(\d{3})", lambda byte: bytes([int(byte.group(1)) % 256]), text.encode("utf-8")
-    )
-    return data.decode("utf-8", errors="replace").replace('\\"', '"').replace("\\n", "\n")
 
 
 def compile_document(
