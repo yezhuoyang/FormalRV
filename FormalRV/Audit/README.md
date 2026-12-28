@@ -45,7 +45,7 @@ These keep a paper's program (a `use` of its source, no copy) and change what th
 
 The construction of parallel surgery on canonical lifted-product codes is in
 [CANONICAL_LP_SURGERY](../../docs/design/CANONICAL_LP_SURGERY.md); the audits were chosen with the
-[literature survey](../../docs/reference/SHOR_AUDIT_LITERATURE_2026-10-17.md).
+[literature survey](../../docs/reference/SHOR_RESOURCE_ESTIMATES.md).
 
 ## Evidence and what it establishes
 

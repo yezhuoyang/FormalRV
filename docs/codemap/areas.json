@@ -1,7 +1,7 @@
 [
   {
     "name": "Literature on Shor resource estimates",
-    "paths": "docs/reference/SHOR_AUDIT_LITERATURE_2026-10-17.md",
+    "paths": "docs/reference/SHOR_RESOURCE_ESTIMATES.md",
     "status": "active",
     "level": "component",
     "purpose": "Survey of primary sources for Shor resource estimates: which layers each paper specifies, what can be reconstructed, and how audits are selected. Conclusions about the literature are not audit evidence.",

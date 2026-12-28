@@ -15,7 +15,7 @@ then follow the stage that answers your question.
 | What makes a resource estimate admissible? | [VM guide and syscall reference](../ftq_vm/README.md), [machine fields](../MachineSpectable.md) |
 | How is the runtime of a `.prog`, `.qppm` or `.qec` stage defined? | [Resource counters and layer runtimes](../FormalRV/Resource/README.md), [hierarchical runtime](design/HIERARCHICAL_RUNTIME.md) |
 | Which paper claims have been reproduced? | [Audit index](../FormalRV/Audit/README.md), then the paper's `Resource` and `Semantic` pages |
-| Which further Shor estimates could we audit, and why select them? | [Literature survey and audit selection](reference/SHOR_AUDIT_LITERATURE_2026-10-17.md) |
+| Which further Shor estimates could we audit, and why select them? | [Literature survey and audit selection](reference/SHOR_RESOURCE_ESTIMATES.md) |
 | How do the compiler, the VM and the Lean library fit together? | [Architecture](reference/ARCHITECTURE.md) |
 | Where should a new component go, and how is it named? | [Code map](codemap/README.md), [conventions](reference/CONVENTIONS.md), [repository rules](../AGENTS.md) |
 | Which checks run in CI, and which scripts write tracked files? | [Scripts](../scripts/README.md) |
