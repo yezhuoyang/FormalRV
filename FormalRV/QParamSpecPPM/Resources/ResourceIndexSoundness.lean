@@ -31,7 +31,7 @@ def IndexInputs (env : VarEnv) (ae : ArrEnv) (c : Ctx) : GExpr → Prop
       c.lookupArr name (i.eval env ae) = ((GExpr.idx name i).eval env ae : ℂ)
   | .ifLt a b x y => IndexInputs env ae c a ∧ IndexInputs env ae c b ∧
       IndexInputs env ae c x ∧ IndexInputs env ae c y
-  | .recBand .. => True
+  | .recBand .. | .tableMax .. => True
 
 theorem IndexContext.inputs {env : VarEnv} {ae : ArrEnv} {c : Ctx}
     (h : IndexContext env ae c) (e : GExpr) : IndexInputs env ae c e := by
@@ -39,6 +39,7 @@ theorem IndexContext.inputs {env : VarEnv} {ae : ArrEnv} {c : Ctx}
   | var name => exact h.vars name
   | lit n => trivial
   | recBand lo hi stride ihlo ihhi ihstride => trivial
+  | tableMax name bound ih => trivial
   | add a b iha ihb | sub a b iha ihb | mul a b iha ihb
   | div a b iha ihb | pow a b iha ihb | mod a b iha ihb => exact ⟨iha, ihb⟩
   | idx name i ih => exact ⟨ih, by simpa [nexpr_eval] using! h.arrays name (i.eval env ae)⟩
@@ -126,9 +127,11 @@ theorem index_value_local (e : GExpr) (s : SExpr) (translated : index e = .ok s)
     simp only [cmpHolds, Complex.natCast_re, nexpr_eval, decide_eq_true_eq]
     split_ifs <;> norm_cast at *
   | recBand lo hi stride ihlo ihhi ihstride => simp [index] at translated
+  | tableMax name bound ih => simp [index] at translated
 
 /-- A successful existing translation is correct for every valuation and evaluator fuel.
-The record-dependent constructor is refused by the emitter and cannot satisfy `translated`. -/
+The emitter refuses the record-dependent constructor and the table maximum, so neither satisfies
+`translated`. -/
 theorem index_value (e : GExpr) (s : SExpr) (translated : index e = .ok s)
     (de : DefEnv) (fuel : Nat) (env : VarEnv) (ae : ArrEnv) (c : Ctx)
     (context : IndexContext env ae c) :
