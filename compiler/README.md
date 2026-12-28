@@ -53,6 +53,14 @@ compiler/_build/default/bin/qec_sys_staged.exe compiler/_scratch/reset/reset.qec
 ftq_vm/ocaml/_build/default/resource_vm.exe compiler/_scratch/reset/reset.sysprog --json --validate-resources
 ```
 
+**Installed commands.** `dune install` in `compiler/` (opam package `formalrv`) installs one program per
+stage and the command `formalrv`, which runs them: `formalrv qppm`, `formalrv qec` and `formalrv sys` are
+`prepare_qppm.exe`, `prepare_qec.exe` and `qec_sys_staged.exe` above, with the same arguments, and
+`formalrv vm` is the resource VM once its package `formalrv-vm` (`ftq_vm/ocaml`) is installed too. The VM
+stays a separate package so that it shares no code with the compiler. `formalrv sys` asks the verified
+normaliser `nexpr_canon`: the one built in the repository it runs in, else the file the variable
+`FORMALRV_NEXPR_CANON` names, else the one installed beside it.
+
 What each stage adds in this example:
 
 - `.qppm`: `measure Z q[0] -> c[1+0]` and a guarded `frame X q[0]`; the X gate becomes a Pauli

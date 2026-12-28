@@ -1209,7 +1209,7 @@
     "status": "active",
     "purpose": "main (qppmc: progc, qec, sys, lower, census, corpus, selftest; 55 KB monolith, warnings off) ; prepare_qppm (.prog->.qppm candidate); prog_passes (pass-chain front end tool, untracked); prepare_qec (.qppm->.qec, chain or R1, --opt/--specialize/--requires); qec_sys (R2); qec_sys_staged (staged, untracked); qec_data_probe (memory precheck); export_lean / export_plan / export_recursion (Lean data). prepare_qec --codes-from accepts either a strict declarations-only codes section or a complete QEC catalog through the existing parsers; conflicting code names still refuse, and complete QEC catalogs retain surgery symmetries. No new code declaration syntax is added.",
     "add_here": "",
-    "entry_points": "prepare_qppm, prepare_qec, qec_sys_staged",
+    "entry_points": "prepare_qppm, prepare_qec, qec_sys_staged; installed by the opam package formalrv (compiler/dune-project) as formalrv-qppm, formalrv-qec, formalrv-sys, with the command formalrv (bin/formalrv.ml) that runs the program of a stage, and formalrv-vm of the package formalrv-vm (ftq_vm/ocaml)",
     "level": "component",
     "inventory": "ocaml-compiler"
   },

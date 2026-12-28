@@ -27,14 +27,27 @@ let rec find_root (dir : string) : string option =
     let parent = Filename.dirname dir in
     if parent = dir then None else find_root parent
 
+(* The executable, in this order: the one built in the repository the working directory is in; the file
+   the variable FORMALRV_NEXPR_CANON names; the one installed beside the running program (an installed
+   package carries it there). *)
 let exe_path () : string =
-  match find_root (Sys.getcwd ()) with
-  | None -> raise (Unavailable "not inside the repository (no lakefile.toml above the working directory)")
-  | Some root ->
-      let name = if Sys.win32 then "nexpr_canon.exe" else "nexpr_canon" in
-      let p = List.fold_left Filename.concat root [ ".lake"; "build"; "bin"; name ] in
-      if Sys.file_exists p then p
-      else raise (Unavailable ("the verified normaliser is not built: run `lake build nexpr_canon` (expected " ^ p ^ ")"))
+  let name = if Sys.win32 then "nexpr_canon.exe" else "nexpr_canon" in
+  let built =
+    Option.map
+      (fun root -> List.fold_left Filename.concat root [ ".lake"; "build"; "bin"; name ])
+      (find_root (Sys.getcwd ())) in
+  let named = Sys.getenv_opt "FORMALRV_NEXPR_CANON" in
+  let beside = Filename.concat (Filename.dirname Sys.executable_name) name in
+  match List.find_opt Sys.file_exists (Option.to_list built @ Option.to_list named @ [ beside ]) with
+  | Some p -> p
+  | None ->
+      raise (Unavailable (match built, named with
+        | _, Some p -> "FORMALRV_NEXPR_CANON names no file: " ^ p
+        | Some p, None ->
+            "the verified normaliser is not built: run `lake build nexpr_canon` (expected " ^ p ^ ")"
+        | None, None ->
+            "not inside the repository (no lakefile.toml above the working directory), "
+            ^ "FORMALRV_NEXPR_CANON is not set and no " ^ name ^ " is installed beside this program"))
 
 (* The child process *)
 
