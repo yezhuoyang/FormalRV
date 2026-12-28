@@ -73,7 +73,7 @@ theorem beverland_readout_window_lower (dim : Nat) (aenv : ArrEnv)
       ((GExpr.var "nA").eval env aenv)) _ rfl (fun _ ↦ rfl)]
   · congr 2
     simp only [nexpr_eval, Nat.sub_zero]
-    split_ifs <;> omega
+    exact (min_def_lt _ _).symm
   · intro k
     have h := beverland_readout_cell_lower dim aenv (("i", 0 + k) :: env) off
     rw [beverland_readout_cell_present] at h

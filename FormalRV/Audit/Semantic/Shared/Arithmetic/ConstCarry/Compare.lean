@@ -329,7 +329,6 @@ theorem cmp_pair (Ly : CmpLay dim xB cB nL r0) (F G : Nat → Bool)
     (fun k hk F G hF hG ↦ by
       have e1 : nL - k = (nL - 1 - k) + 1 := by omega
       have e2 : nL - (k + 1) = nL - 1 - k := by omega
-      simp only []
       rw [e1, e2, cmpRevC_pair Ly (by omega) (by omega) (by omega) _ _
         (by rw [hoff F _ k (by omega) (by omega)]; exact hF.2 k (by omega))
         (by rw [hoff G _ k (by omega) (by omega)]; exact hG.2 k (by omega))

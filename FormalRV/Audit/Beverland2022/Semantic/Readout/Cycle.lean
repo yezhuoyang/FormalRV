@@ -105,7 +105,7 @@ theorem beverland_readout_window_elab_lower (dim G : Nat) (aenv : ArrEnv)
   · funext k
     simp [nexpr_eval, Nat.add_assoc]
   · simp only [nexpr_eval, Nat.sub_zero]
-    split_ifs <;> omega
+    exact (min_def_lt _ _).symm
 
 /-- All three commands are bound to the authored body at the same source elaboration
 fuel. The multiplication witness is supplied by its verified arithmetic contract below. -/

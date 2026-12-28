@@ -83,7 +83,7 @@ theorem frame_disjoint (v : String → Nat) (h : StepGuard v) (b : Nat) :
   simp at hq
   rcases hm with ⟨i, hi, he | he⟩ | he | he <;>
     rcases hq with ((⟨k, hk, heq⟩ | ⟨k, hk, heq⟩) | ⟨k, hk, heq⟩) | ⟨k, hk, heq⟩ <;>
-    simp only [recordBase, flag] at * <;> omega
+    (try simp only [recordBase, flag] at *) <;> omega
 
 /-- The actual child postcondition supplies the operand expected by the arithmetic row. -/
 theorem handoff (v : String → Nat) (h : StepGuard v) (addr a b : Nat) :

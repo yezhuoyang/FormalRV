@@ -446,10 +446,8 @@ theorem phase_body_value (Q : Inst) (F : Nat) (c : Ctx) (x : Nat)
           (d : ℂ) := lookupVar_withVar_shadows _ _ _
       refine valN_iteCmp_eq gDefs (F + 1) _ _ _ _ _ d 0 _ (valN_var _ _ _ _ _ hdd)
         (evalF_lit_any _ _ _ _) (fun h0 ↦ ?_) (fun hne ↦ ?_)
-      · dsimp only
-        rw [ite_eq_left h0]; exact evalF_lit_any _ _ _ _
-      · dsimp only
-        rw [ite_eq_right hne]
+      · rw [ite_eq_left h0]; exact evalF_lit_any _ _ _ _
+      · rw [ite_eq_right hne]
         exact evalF_mul_nat _ _ _ _ _ _ _
           (gBit_app_value F _ _ _ Q.r (u - d) (valN_var _ _ _ _ _ hrd)
             (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hud) (valN_var _ _ _ _ _ hdd) hdu))

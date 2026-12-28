@@ -971,7 +971,6 @@ theorem vent_fold (G : Geo v) (j : Nat) (hj : j < v "W1") (m : Nat) (β : ι →
         (m.testBit n) (fun x _ ↦ g5_rec v (arrAt aenv "Tanf") (sp x) (x0 x) (y x) j m n
           (by omega))]
     refine superOf_congr_amp _ _ _ _ _ (fun x _ ↦ ?_)
-    dsimp only
     rw [Finset.prod_range_succ, mul_assoc]
 
 /-- The vent: on branch `m` it multiplies the readout's phase away and leaves the label -/
@@ -985,7 +984,6 @@ theorem vent_step (G : Geo v) (j : Nat) (hj : j < v "W1") (m : Nat) :
   unfold ventCommand
   rw [vent_fold v aenv S x0 y sp G j hj m _ (v "D") le_rfl]
   refine superOf_congr_amp _ _ _ _ _ (fun x _ ↦ ?_)
-  dsimp only
   rw [mul_assoc, phase_cancel v (arrAt aenv "Tanf") (sp x) (x0 x) (y x) j m G hj, mul_one]
 
 

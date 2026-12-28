@@ -258,7 +258,6 @@ theorem reindex (Q : Inst) (u : Nat) :
     simp only [amp, preAmp]
     have := shift_sum Q (-(P Q u x : ℤ)) (kickWord Q u x) (nrm Q u)
       (fun k ↦ f_to_vec Q.dim (lab Q u u x k))
-    simp only at this
     rw [this]
     refine Finset.sum_congr rfl (fun k _ ↦ ?_)
     rw [mul_assoc]

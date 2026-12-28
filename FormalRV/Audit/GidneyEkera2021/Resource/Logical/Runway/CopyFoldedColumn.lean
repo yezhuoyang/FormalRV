@@ -47,6 +47,17 @@ abbrev cfLo (K W : GExpr) : GExpr := .mul K W
 abbrev cfHi (K W : GExpr) : GExpr := .mul (.add K (.lit 1)) W
 abbrev gmin (a b : GExpr) : GExpr := .ifLt a b a b
 abbrev gmax (a b : GExpr) : GExpr := .ifLt a b b a
+
+/-- `gmin` evaluates to the minimum of its operands. -/
+theorem gmin_eval (a b : GExpr) (env : VarEnv) (aenv : ArrEnv) :
+    (gmin a b).eval env aenv = min (a.eval env aenv) (b.eval env aenv) :=
+  (min_def_lt _ _).symm
+
+/-- `gmax` evaluates to the maximum of its operands. -/
+theorem gmax_eval (a b : GExpr) (env : VarEnv) (aenv : ArrEnv) :
+    (gmax a b).eval env aenv = max (a.eval env aenv) (b.eval env aenv) :=
+  (max_def_lt _ _).symm
+
 abbrev cfTgt (A K W : GExpr) : GExpr := .sub (.add A (.var "v")) (cfLo K W)
 
 abbrev cfBody (B G L R W K A : GExpr) : Circ :=
@@ -94,10 +105,10 @@ theorem geCopyFoldedWindow_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : N
     (cost_unrollAsc_const lenv aenv 0 ({ cliff := 1 } : Cost) (fun _ ↦ rfl) _)
     (cost_seq (cost_unrollAsc_const lenv aenv 0 ({ cliff := 1 } : Cost) (fun _ ↦ rfl) _)
       (cost_unrollAsc_const lenv aenv 0 ({ cliff := 1 } : Cost) (fun _ ↦ rfl) _))) ?_
-  simp only [Option.some_inj, cost_add_eq, cfCost, Cost.mk.injEq, cfTrips, nexpr_eval]
+  simp only [Option.some_inj, cost_add_eq, cfCost, Cost.mk.injEq, cfTrips, gmin_eval, gmax_eval]
+  simp only [nexpr_eval]
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-  simp only [Nat.mul_one, Nat.min_def, Nat.max_def]
-  split_ifs <;> omega
+  simp only [Nat.mul_one]
 
 theorem rsCopyW_resource_is_the_parse :
     rsCopyW.resource =

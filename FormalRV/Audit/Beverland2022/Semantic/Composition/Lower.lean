@@ -93,7 +93,7 @@ theorem bv_width_eval (env0 : VarEnv) (aenv : ArrEnv) (v : String → Nat)
   have hk : (GExpr.var "m").eval (winEnv env0 k) aenv = k := by
     simp [winEnv, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv]
   simp only [bvWidth, FormalRV.Symbolic.NExpr.eval] at hk e ⊢
-  rw [hk, e "nA" (by decide) (by decide), e "ehL" (by decide) (by decide)]
+  simp only [hk, e "nA" (by decide) (by decide), e "ehL" (by decide) (by decide)]
   rfl
 
 /-- **A window lowers to the parsed Hadamards and multiplication, then the shared readout

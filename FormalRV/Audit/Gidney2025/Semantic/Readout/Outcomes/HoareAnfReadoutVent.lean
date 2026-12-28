@@ -87,7 +87,6 @@ theorem family_fold {I : Type} (v : String → Nat) (aenv : ArrEnv) (j m : Nat)
         (zRow v j aenv n) (zph v (arrAt aenv "Tanf") j n)
         (row_pair v aenv j n hfit) (m.testBit n) (fun x hx ↦ hr x hx n (by omega))]
     refine superOf_congr_amp _ _ _ _ _ (fun x _ ↦ ?_)
-    dsimp only
     rw [Finset.prod_range_succ, mul_assoc]
 
 theorem cancellation (v : String → Nat) (tanf : Nat → Nat) (j m ad : Nat)
@@ -123,7 +122,6 @@ theorem vent_cancels {I : Type} (v : String → Nat) (aenv : ArrEnv) (j m : Nat)
   unfold ventCommand
   rw [family_fold v aenv j m hfit hrec S _ g hr (v "D") le_rfl]
   refine superOf_congr_amp _ _ _ _ _ (fun x hx ↦ ?_)
-  dsimp only
   rw [mul_assoc, cancellation v (arrAt aenv "Tanf") j m (ad x) (f x) (g x)
     (hword x hx) (htree x hx), mul_one]
 

@@ -501,7 +501,7 @@ theorem classical (v : String → Nat) (h : Layout v) (j : Nat)
     RecordPartition.ClassicalOn (v "dim") (recordBase v j) (v "ell" + 1)
       (c_eval (command v j) rho) := by
   have hg := HoareLoop3CleanupLabels.read_geometry v h j hj0 hj
-  rw [command, c_eval_useq]
+  unfold command
   apply (classicalOnWires_stride (v "dim") (recordBase v j) (v "ell" + 1) _).mp
   exact HoareReadoutClassical.chain_classical (v "dim") (v "helpBase" + 1) 3
     (recordBase v j) (v "ell" + 1) hg.record_fit hg.separated _

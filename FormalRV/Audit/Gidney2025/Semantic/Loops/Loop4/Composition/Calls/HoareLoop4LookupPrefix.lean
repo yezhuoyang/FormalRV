@@ -217,7 +217,7 @@ theorem kept_geometry (v : String → Nat) (h : StepGuard v) (r addr : Nat) :
     simp only [kept, extra, wordCells, zeroBandCells, List.mem_append, List.mem_map,
       List.mem_range, Nat.one_mul] at hm
     rcases hm with (⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩ <;>
-      dsimp <;> simp only [tailBase, nextBase, recordBase] at * <;> omega
+      dsimp <;> (try simp only [tailBase, nextBase, recordBase] at *) <;> omega
 
 /-- Lookup's own postcondition retains address/product cells; outside cells use its frame. -/
 theorem kept_handoff (v : String → Nat) (h : StepGuard v) (r addr a : Nat) :

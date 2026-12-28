@@ -47,7 +47,7 @@ theorem width_eval (env0 : VarEnv) (aenv : ArrEnv) (v : String → Nat)
   have hk : (GExpr.var "m").eval (winEnv env0 k) aenv = k := by
     simp [winEnv, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv]
   simp only [zWidth, FormalRV.Symbolic.NExpr.eval] at hk e ⊢
-  rw [hk, e "wExp" (by decide) (by decide), e "nA" (by decide) (by decide),
+  simp only [hk, e "wExp" (by decide) (by decide), e "nA" (by decide) (by decide),
     e "ehL" (by decide) (by decide)]
   rfl
 
